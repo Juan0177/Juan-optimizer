@@ -98,6 +98,7 @@ export function TeamOptInspector({
   view,
   onView,
   rotationTime,
+  preview,
 }: {
   characterKey: CharacterKey
   /** The run's best team build */
@@ -112,6 +113,7 @@ export function TeamOptInspector({
   view: TeamOptPickView | undefined
   onView: (view: TeamOptPickView | undefined) => void
   rotationTime?: number
+  preview?: TeamOptResult
 }) {
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
@@ -259,7 +261,9 @@ export function TeamOptInspector({
     const key = teamOptSetKey(choice)
     if (key) setChoices.set(key, choice)
   }
-  const shortfalls = (view ?? result).after.shortfalls?.[characterKey] ?? []
+  const shortfalls =
+    (preview ?? view ?? result).after.shortfalls?.[characterKey] ?? []
+  const shownTime = preview?.rotationTime ?? rotationTime
   const equipment = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <TextField
@@ -361,10 +365,10 @@ export function TeamOptInspector({
                 }}
               >
                 <Typography sx={type.stat}>
-                  {formatRateFull(total, rotationTime)}
+                  {formatRateFull(preview?.after.total ?? total, shownTime)}
                 </Typography>
                 <Typography sx={{ ...type.label, fontSize: 12 }}>
-                  {rotationTime
+                  {shownTime
                     ? t('teamOpt.kqm.teamDps', 'team DPS')
                     : t('teamOpt.kqm.teamDmg', 'team DMG')}
                 </Typography>

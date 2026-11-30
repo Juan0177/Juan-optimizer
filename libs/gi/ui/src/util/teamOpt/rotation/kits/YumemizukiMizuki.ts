@@ -107,6 +107,8 @@ const SWIRL_DMG = [
 interface MizukiState {
   /** Dreamdrifter is up until this frame (undefined: not in it); A1 extends it */
   dreamEnd?: number
+  /** When she returns to cloud range during the current Dreamdrifter. */
+  outOfRangeUntil: number
   /** The running Dreamdrifter (its clouds, C1 ticks and timer): a new one starts a new id */
   src: number
   /** A1: extensions left in this Dreamdrifter, and its ICD */
@@ -178,26 +180,34 @@ function setC1(c: SimContext, s: MizukiState, on: boolean) {
 /** A cloud launches (while the Dreamdrifter lasts) and the next one 44f later */
 function cloud(c: SimContext, s: MizukiState, src: number) {
   if (s.src !== src || !dreaming(s, c.now)) return
-  // Revelation: the cloud after a Swirl deals +1000% EM (and, in Stellar Swirl radiance, an extra
-  // Stellar Swirl hit when it lands)
-  const enhanced = s.revelation
+  if (c.now < s.outOfRangeUntil) {
+    // Acquire the target on return. The next cloud's interval starts at this delayed launch.
+    c.at(s.outOfRangeUntil - c.now, (next) => cloud(next, s, src))
+    return
+  }
+  // A cloud can gain Revelation in flight from a Swirl caused by Mizuki's Burst.
+  // An enhancement it was launched with is kept if Dreamdrifter ends before impact.
+  const enhancedAtLaunch = s.revelation
   s.revelation = false
-  c.hit(CLOUD_TRAVEL, {
-    path: enhanced ? ['lockedPassive', 'skillContDmg'] : ['skill', 'contDmg'],
-    tag: 'skill',
-    element: 'anemo',
-    applies: true,
-    icd: 'Mizuki_Eart_Attack',
-    icdGroup: 'MizukiSkill',
-    label: enhanced
-      ? 'Dreamdrifter Continuous Attack (Revelation)'
-      : 'Dreamdrifter Continuous Attack',
-    statSnapshots: s.cloudSnapshot,
-  })
-  if (enhanced)
-    c.at(CLOUD_TRAVEL, (c2) => {
-      if (c2.radiance !== 'swirl' && !c2.hasStellarSwirl) return
-      c2.hit(2, {
+  const statSnapshots = s.cloudSnapshot
+  c.at(CLOUD_TRAVEL, (impact) => {
+    const enhancedInFlight = !enhancedAtLaunch && s.src === src && s.revelation
+    if (enhancedInFlight) s.revelation = false
+    const enhanced = enhancedAtLaunch || enhancedInFlight
+    impact.hit(0, {
+      path: enhanced ? ['lockedPassive', 'skillContDmg'] : ['skill', 'contDmg'],
+      tag: 'skill',
+      element: 'anemo',
+      applies: true,
+      icd: 'Mizuki_Eart_Attack',
+      icdGroup: 'MizukiSkill',
+      label: enhanced
+        ? 'Dreamdrifter Continuous Attack (Revelation)'
+        : 'Dreamdrifter Continuous Attack',
+      statSnapshots,
+    })
+    if (enhanced && (impact.radiance === 'swirl' || impact.hasStellarSwirl))
+      impact.hit(2, {
         path: ['lockedPassive', 'skillContSsDmg'],
         tag: 'directStellarSwirl',
         element: 'anemo',
@@ -211,7 +221,7 @@ function cloud(c: SimContext, s: MizukiState, src: number) {
           },
         ],
       })
-    })
+  })
   c.atCharacter('YumemizukiMizuki', CLOUD_INTERVAL, (c2) => cloud(c2, s, src))
 }
 
@@ -233,6 +243,7 @@ export const kit: KitModel = {
   source: `${GCSIM}/mizuki`,
   init: (): MizukiState => ({
     src: -1,
+    outOfRangeUntil: -1,
     a1Left: 0,
     a1IcdUntil: -1,
     a4IcdUntil: -1,
@@ -259,6 +270,14 @@ export const kit: KitModel = {
   },
   // In Dreamdrifter only E (which ends it), dash, swap and the burst are possible: other actions
   // wait for it to end (gcsim's ActionReady)
+  waitDuring: (s: MizukiState, now) =>
+    dreaming(s, now) ? 'Dreamdrifter' : undefined,
+  onWait(ctx, s: MizukiState, frames, action) {
+    if (!action.outOfRange) return
+    if (dreaming(s, ctx.now)) s.outOfRangeUntil = ctx.now + frames
+    else
+      ctx.warn(`Mizuki: ${action.text} only delays clouds during Dreamdrifter.`)
+  },
   actionReadyAt: (ctx, s: MizukiState, action) =>
     (action.kind === 'normal' ||
       action.kind === 'charged' ||
@@ -267,11 +286,12 @@ export const kit: KitModel = {
     dreaming(s, ctx.now)
       ? s.dreamEnd!
       : ctx.now,
-  // The Dreamdrifter's E is a cancel (no cooldown); the cooldown is on the activation
+  // The Dreamdrifter's E is a cancel (no cooldown); the cooldown is on the activation. An
+  // optional E in it ("[E E]?", a Sacrificial reset's recast) is ready only with the Skill ready.
   cooldownKey: (s: MizukiState, action, now) =>
     action.kind === 'burst'
       ? 'burst'
-      : action.kind === 'skill' && !dreaming(s, now)
+      : action.kind === 'skill' && (!dreaming(s, now) || action.optional)
         ? 'skill'
         : undefined,
   onHit(ctx, s: MizukiState, hit) {
@@ -442,6 +462,7 @@ function act(
       const src = ctx.now
       s.src = src
       s.dreamEnd = ctx.now + DREAM
+      s.outOfRangeUntil = -1
       s.a1Left = A1_MAX
       s.revelation = false
       setDream(ctx, true)

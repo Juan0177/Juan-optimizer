@@ -67,6 +67,28 @@ export function memberCtx(
 export const teamRuleOptions = { enabled: true }
 
 const ruleCache = new WeakMap<object, Map<string, TeamRules>>()
+const timedTtds = new WeakMap<object, boolean>()
+/**
+ * Whether the rotation times Thrilling Tales of Dragon Slayers itself, per attack list: the rules
+ * are read for every unset conditional the simulation looks up, and scanning hundreds of attacks
+ * each time took seconds of a run's preparation
+ */
+function hasTimedTtds(attacks: TeamOpt['attacks']) {
+  let timed = timedTtds.get(attacks)
+  if (timed === undefined) {
+    timed = Object.values(attacks).some((list) =>
+      list?.some(
+        (a) =>
+          a.states?.some(
+            (s) => s.path[0] === 'ThrillingTalesOfDragonSlayers'
+          ) ||
+          a.limits?.some((l) => l.path[0] === 'ThrillingTalesOfDragonSlayers')
+      )
+    )
+    timedTtds.set(attacks, timed)
+  }
+  return timed
+}
 const CONTEXTS_KEPT = 256
 const byContext = new Map<string, IConditionalValues>()
 type TeamRules = Partial<Record<CharacterKey, IConditionalValues>>
@@ -83,14 +105,7 @@ export function teamRuleConditionals(
 ): TeamRules {
   if (!teamRuleOptions.enabled) return {}
   const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
-  const hasTimedTtds = Object.values(attacks).some((list) =>
-    list?.some(
-      (a) =>
-        a.states?.some((s) => s.path[0] === 'ThrillingTalesOfDragonSlayers') ||
-        a.limits?.some((l) => l.path[0] === 'ThrillingTalesOfDragonSlayers')
-    )
-  )
-  const rotationTime = hasTimedTtds
+  const rotationTime = hasTimedTtds(attacks)
     ? undefined
     : database.teams.get(teamId)?.teamOpt?.rotationTime
   const key = JSON.stringify([

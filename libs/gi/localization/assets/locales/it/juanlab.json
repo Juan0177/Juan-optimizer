@@ -6,13 +6,10 @@
     "hint": "Vengono importati i personaggi della vetrina del gioco (con i dettagli visibili), con armi e manufatti equipaggiati. Dati da <enka>Enka.network</enka>.",
     "uidInvalid": "Scrivi un UID di 9 o 10 cifre.",
     "empty": "La vetrina è vuota oppure i dettagli dei personaggi sono nascosti nelle impostazioni del gioco.",
-    "loaded_one": "{{count}} personaggio in vetrina, con armi e manufatti. Controlla l'anteprima qui sotto e conferma l'import.",
-    "loaded_other": "{{count}} personaggi in vetrina, con armi e manufatti. Controlla l'anteprima qui sotto e conferma l'import.",
     "skipped": "Non riconosciuti (forse troppo nuovi per questa versione): {{list}}.",
     "skippedChar": "personaggio {{id}}",
     "skippedWeapon": "arma {{id}}",
     "skippedArtifact": "manufatto del set {{id}}",
-    "showcaseOf": "Vetrina di {{who}}",
     "network": "Non riesco a leggere la vetrina: controlla la connessione e riprova.",
     "errors": {
       "400": "UID non valido.",
@@ -29,9 +26,6 @@
     "hintAkasha": "Vengono importate tutte le build salvate su <akasha>Akasha</akasha> (anche di personaggi non più in vetrina), più build per personaggio: ognuna diventa una build di Genshin Optimizer (arma e 5 manufatti) che trovi nel menu delle build del personaggio, nella pagina Squadre. La build «current», o la più recente, resta equipaggiata.",
     "akashaProgress": "Lettura dei manufatti da Akasha: {{done}} di {{total}} build…",
     "akashaEmpty": "Akasha non ha build per questo UID: apri il profilo su akasha.cv per crearlo e aggiornarlo, poi riprova.",
-    "akashaOf": "Build di Akasha dell'UID {{uid}}",
-    "akashaLoaded_one": "{{count}} personaggio con {{builds}} build. Controlla l'anteprima qui sotto e conferma l'import.",
-    "akashaLoaded_other": "{{count}} personaggi con {{builds}} build. Controlla l'anteprima qui sotto e conferma l'import.",
     "akashaNetwork": "Non riesco a leggere da Akasha: controlla la connessione e riprova.",
     "akashaErrors": {
       "400": "Il Worker di JuanLab non conosce ancora Akasha: va aggiornato con il nuovo worker.js (tools/enka-proxy).",
@@ -39,7 +33,14 @@
       "429": "Troppe richieste ad Akasha: aspetta un minuto e riprova.",
       "502": "Akasha non ha risposto con dei dati (forse la verifica anti-bot): riprova più tardi.",
       "other": "Errore {{status}} da Akasha."
-    }
+    },
+    "akashaNick_one": "Akasha · {{count}} build",
+    "akashaNick_other": "Akasha · {{count}} build",
+    "failed": "Importazione non riuscita.",
+    "again": "Importa un altro UID",
+    "akashaBuilds_one": "Con {{count}} build salvata: diventa una build nel menu delle build del personaggio; la più recente resta equipaggiata.",
+    "akashaBuilds_other": "Con {{count}} build salvate: ognuna diventa una build nel menu delle build del personaggio; la più recente resta equipaggiata.",
+    "akashaNoBuilds": "Senza armi e manufatti le build salvate non vengono importate."
   },
   "home": {
     "intro": "Il calcolatore di build di <gi>Genshin Impact</gi> di <juanlab>JuanLab</juanlab>, basato su Stellar Optimizer e Genshin Optimizer. Importa i personaggi con l'UID (Enka o Akasha), trova la build migliore con quello che hai e simula le rotazioni della squadra, anche con i personaggi della beta.",
@@ -138,6 +139,46 @@
       "juanlab": "Solo in Juan-optimizer"
     },
     "entries": [
+      {
+        "date": "2026-11-30",
+        "title": "Aggiornamento a Stellar Optimizer 1.57.0",
+        "summary": "Arrivano le versioni da 1.50.3 a 1.57.0 di Stellar Optimizer.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Statistiche dirette in Ottimizza squadra**: scrivi le statistiche complete di ogni membro (una scheda per membro) e calcola il DPS della rotazione senza aggiungere manufatti; puoi applicare più build insieme e caricarle da Enka con il tuo UID.",
+              "**Ricalcola il DPS** dell'equipaggiamento mostrato con talenti, passive, buff e rotazione attuali; i risultati segnalano le statistiche bonus del personaggio.",
+              "**Mizuki fuori portata**: la scorciatoia OUT (W0.8 OUT0.8) ritarda la nuvola successiva; il Tripudio può potenziare una nuvola già in volo.",
+              "**Gruppi a scelta** nella rotazione scritta: [E? A : B] gioca A se l'abilità è pronta, altrimenti B."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Importa squadra** ridisegnato: arma, manufatti e statistiche di ogni membro a colpo d'occhio, rotazione a passi, DPS di riferimento della fonte accanto a Importa, avanzamento subito visibile e import di più squadre più veloce.",
+              "**Standard dei manufatti**: Buono arriva fino a 228 di CV e Ottimo a 261 (31 e 36 roll utili); il CV mostrato comprende la corona critica. I risultati KQM fatti con Buono o Ottimo chiedono di essere rifatti.",
+              "Ripartizione del danno: passando su un membro vedi Risonanza Cryo e Campo Polestar solo per lui; i tooltip di confronto mostrano equipaggiamento indossato e ottimizzato fianco a fianco."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Gli attacchi aggiunti o modificati a mano restano nelle esecuzioni di Ottimizza squadra e KQM; le rotazioni incollate leggono abbreviazioni come 2(N1CE) e (Q/N3C)E, e Val E E C tiene entrambe le abilità.",
+              "**Mitya**: totale della Detonazione del nucleo stabile con i fari a gradiente e Detonazione a gradiente indicata come Sovraccarico; tempi di Danica e Qiqi corretti; il tempo di ricarica dei Racconti di ammazzadraghi conta l'hitlag di chi li porta.",
+              "L'anteprima KQM usa le armi bloccate già prima della prima esecuzione; KQM resta reattivo con rotazioni lunghe."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Importa da UID con anteprima**: le due fonti restano (Enka · vetrina attuale, Akasha · tutte le build salvate), ma ora vedi i personaggi come nell'import di Stellar: scegli quali importare, vedi se sono Nuovi, da Aggiornare o già Aggiornati, decidi se portare armi e manufatti (da Akasha anche le build salvate) e importi direttamente nel database.",
+              "Anche i nuovi testi sono in italiano (statistiche dirette, importa squadra, Mizuki, standard dei manufatti).",
+              "Le nostre aggiunte restano: reazioni del personaggio in campo, gear dei compagni fisso nelle versioni KQM, guadagni e numeri nel formato della lingua scelta."
+            ]
+          }
+        ]
+      },
       {
         "date": "2026-11-28",
         "title": "Aggiornamento a Stellar Optimizer 1.50.2",

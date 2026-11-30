@@ -32,6 +32,52 @@ interface RemorsePath {
 /** Weapon audit batch polearm1 (2026-11-16), as kqmsim and the game's text */
 export const polearm1: WeaponModule[] = [
   {
+    // Skill or Burst grants ATK. A shield the wielder creates while that ATK buff
+    // is up starts a separate Lunar-Charged buff for the party.
+    weapon: 'FracturedHalo',
+    timed: [
+      {
+        cond: 'afterSkillBurst',
+        on: [{ kind: 'action', actions: ['skill', 'burst'] }],
+        duration: 1200,
+      },
+    ],
+    custom: ({ members, holds, window }) => {
+      const edict = ['FracturedHalo', 'afterShield']
+      const refreshedAt = new Map<CharacterKey, number>()
+      return {
+        declare() {
+          for (const member of members)
+            if (holds(member)) window(member, edict, 'on', 0, 0)
+        },
+        onHit(ctx, hit) {
+          const owner = hit.characterKey
+          if (
+            hit.path[0] !== '_marker' ||
+            hit.path[1] !== 'shield' ||
+            !holds(owner) ||
+            !ctx
+              .snapshot(owner)
+              .states?.some(
+                (s) =>
+                  s.owner === owner &&
+                  s.path[0] === 'FracturedHalo' &&
+                  s.path[1] === 'afterSkillBurst' &&
+                  s.value === 'on'
+              )
+          )
+            return
+          const start = ctx.now
+          refreshedAt.set(owner, start)
+          ctx.state(owner, edict, 'on')
+          ctx.atCharacter(owner, 1200, (c) => {
+            if (refreshedAt.get(owner) === start) c.state(owner, edict, '')
+          })
+        },
+      }
+    },
+  },
+  {
     // Bloodsoaked Ruins (as kqmsim bloodsoakedruins.go): Lunar-Charged DMG for 3.5 s after the
     // wielder's Burst on the field; Requiem of Ruin (CRIT DMG, 6 s) and 12–16 Energy (once per 14 s)
     // when the wielder triggers Lunar-Charged on the field

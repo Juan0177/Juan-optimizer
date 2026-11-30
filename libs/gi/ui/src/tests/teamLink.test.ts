@@ -232,14 +232,48 @@ describe('team links', () => {
     ).toMatchObject({ code: 'setCount', value: '6' })
     expect(
       errorOf((d) => {
-        d.teams[0].members[0].artifacts!.sets = { NoblesseOblige: 1 }
+        d.teams[0].members[0].artifacts!.sets = { NoblesseOblige: 6 }
       })
-    ).toMatchObject({ code: 'setCount', value: '1' })
+    ).toMatchObject({ code: 'setCount', value: '6' })
     expect(
       errorOf((d) => {
         d.teams[0].members.push({ character: 'Fischl' })
       })
     ).toMatchObject({ code: 'members', value: '5' })
+  })
+
+  it('keeps actual piece counts as active set bonuses', () => {
+    const data = link()
+    data.teams[0].members[0].artifacts!.sets = { EmblemOfSeveredFate: 5 }
+    data.teams[0].members[2].artifacts!.sets = {
+      NoblesseOblige: 3,
+      PrayersForWisdom: 1,
+      EmblemOfSeveredFate: 1,
+    }
+    const [{ team, problems }] = readTeamLink(data).teams
+    expect(problems).toEqual([])
+    expect(team!.members[0].build!.sets).toEqual({ EmblemOfSeveredFate: 4 })
+    expect(team!.members[2].build!.sets).toEqual({
+      NoblesseOblige: 2,
+      PrayersForWisdom: 1,
+    })
+  })
+
+  it('warns about malformed optional URL and freeze fields while preserving the team', () => {
+    const data = link()
+    data.source = { url: 'https://[' }
+    data.teams[0].url = 'https://example.com:invalid'
+    const enemy = data.teams[0].enemy as Record<string, unknown>
+    enemy['freezeImmune'] = 'false'
+    const read = readTeamLink(data)
+    expect(read.source).toBeUndefined()
+    expect(read.problems).toMatchObject([{ code: 'url', at: 'source.url' }])
+    expect(read.teams[0].team?.url).toBeUndefined()
+    expect(read.teams[0].team!.enemy!.freezeImmune).toBeUndefined()
+    expect(read.teams[0].problems).toMatchObject([
+      { code: 'url', at: 'teams[0].url' },
+      { code: 'boolean', at: 'teams[0].enemy.freezeImmune' },
+    ])
   })
 
   it('creates the team: theorycraft builds at the link’s constellations and talents, its ER, enemy and buffs', () => {
@@ -310,6 +344,8 @@ describe('team links', () => {
     })
     expect(database.teams.get(teamId)!.importedFrom).toEqual({
       name: 'Example calcs',
+      referenceDps: 41234,
+      referenceRotationSeconds: 21,
       url: 'https://example.com/raiden#national',
       added: ['Bennett', 'Xingqiu', 'Xiangling'],
     })

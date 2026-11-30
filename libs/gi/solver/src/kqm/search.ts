@@ -34,8 +34,8 @@ export const KQM_CUSTOM_ROLLS = kqmCustomRollRange
  * piece's lines, `lines` are on stats the build wants and the rest random, on stats it does not use
  * (spread evenly over them; on the others only when too few are left); of its upgrades, `ups` land
  * on those wanted lines and the rest on its random lines. So a tier's wanted rolls are all the rolls
- * that help: Good 25, Great 35, Top 45. `highest`: every roll at its highest value instead of the
- * average.
+ * that help: Casual 20, Good 31, Great 36, Top 45. `highest`: every roll at its highest value
+ * instead of the average.
  */
 export interface KqmTier {
   /** A piece's rolls: its 4 lines and its upgrades */
@@ -48,16 +48,20 @@ export interface KqmTier {
 }
 /**
  * The tiers' model: a run made with an older one is out of date (2: random rolls only on stats the
- * build does not use, Casual, Good and Great re-split)
+ * build does not use, Casual, Good and Great re-split; 3: Good 31 and Great 36 wanted rolls)
  */
-export const KQM_TIER_MODEL = 2
+export const KQM_TIER_MODEL = 3
+/** The model a standard's rolls last changed in: a run made with an older one is out of date */
+export const kqmTierModelOf = (standard: KqmStandard) =>
+  standard === 'good' || standard === 'great' ? KQM_TIER_MODEL : 2
 export const KQM_TIERS: Record<Exclude<KqmStandardKey, 'kqms'>, KqmTier> = {
   // (an artifact of average luck: 2 useful lines, half its upgrades on them; 20 useful rolls)
   casual: { pieceRolls: 8, lines: 2, ups: 2 },
   // (upgrades land on a piece's own lines, so with 4 useful lines all 5 are: Good and Great keep a
-  // line on a stat the build does not use, 4 or all 5 upgrades on the others; 35, 40, 45 useful)
-  good: { pieceRolls: 9, lines: 3, ups: 4 },
-  great: { pieceRolls: 9, lines: 3, ups: 5 },
+  // line on a stat the build does not use, 3 or 4 upgrades on the others, one more on the flower;
+  // up to about 230 and 260 CV with a crit circlet)
+  good: spreadTier(31),
+  great: spreadTier(36),
   top: { pieceRolls: 9, lines: 4, ups: 5 },
   perfect: { pieceRolls: 9, lines: 4, ups: 5, highest: true },
 }
@@ -72,20 +76,23 @@ const customTiers = new Map<number, KqmTier>()
 export function kqmCustomTier(wanted: number): KqmTier {
   let tier = customTiers.get(wanted)
   if (!tier) {
-    const pieces = [0, 1, 2, 3, 4].map((i) => {
-      const w = Math.floor(wanted / 5) + (i < wanted % 5 ? 1 : 0)
-      const lines = w >= 9 ? 4 : Math.min(3, Math.ceil(w / 2))
-      return { lines, ups: w - lines }
-    })
-    tier = {
-      pieceRolls: 9,
-      lines: Math.max(...pieces.map((p) => p.lines)),
-      ups: Math.max(...pieces.map((p) => p.ups)),
-      pieces,
-    }
+    tier = spreadTier(wanted)
     customTiers.set(wanted, tier)
   }
   return tier
+}
+function spreadTier(wanted: number): KqmTier {
+  const pieces = [0, 1, 2, 3, 4].map((i) => {
+    const w = Math.floor(wanted / 5) + (i < wanted % 5 ? 1 : 0)
+    const lines = w >= 9 ? 4 : Math.min(3, Math.ceil(w / 2))
+    return { lines, ups: w - lines }
+  })
+  return {
+    pieceRolls: 9,
+    lines: Math.max(...pieces.map((p) => p.lines)),
+    ups: Math.max(...pieces.map((p) => p.ups)),
+    pieces,
+  }
 }
 /** A standard's tier (undefined: KQMS) */
 export const kqmTier = (standard?: KqmStandard): KqmTier | undefined =>

@@ -72,6 +72,7 @@ export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
             sx={{
               mt: 0.375,
               display: 'flex',
+              flexWrap: 'wrap',
               alignItems: 'center',
               gap: 0.75,
               color: 'text.secondary',

@@ -155,6 +155,11 @@ export interface Team {
   importedFrom?: {
     name?: string
     url?: string
+    /** The original source’s benchmark DPS. */
+    referenceDps?: number
+    referenceDamage?: number
+    referenceRotationSeconds?: number
+    referenceNote?: string
     /** The characters the player did not have: the import added them (not theirs until built) */
     added?: CharacterKey[]
   }
@@ -385,12 +390,26 @@ export class TeamDataManager extends DataManager<
         typeof v === 'string' && v.length <= max ? v : undefined
       const name = text(importedFrom.name, 60)
       const url = text(importedFrom.url, 500)
+      const positive = (value: unknown) =>
+        typeof value === 'number' && Number.isFinite(value) && value > 0
+          ? value
+          : undefined
+      const dps = positive(importedFrom.referenceDps)
+      const damage = positive(importedFrom.referenceDamage)
+      const rotationSeconds = positive(importedFrom.referenceRotationSeconds)
+      const note = text(importedFrom.referenceNote, 200)
       const added = Array.isArray(importedFrom.added)
         ? importedFrom.added.filter((k) => allCharacterKeys.includes(k))
         : []
       validated.importedFrom = {
         ...(name ? { name } : {}),
         ...(url?.startsWith('https://') ? { url } : {}),
+        ...(dps ? { referenceDps: dps } : {}),
+        ...(damage ? { referenceDamage: damage } : {}),
+        ...(rotationSeconds
+          ? { referenceRotationSeconds: rotationSeconds }
+          : {}),
+        ...(note ? { referenceNote: note } : {}),
         ...(added.length ? { added } : {}),
       }
     }
@@ -462,18 +481,35 @@ export class TeamDataManager extends DataManager<
     field: RotationDocumentField,
     value: string | null
   ) {
+    this.setRotationFields(rotationId, { [field]: value })
+  }
+
+  /** Save a rotation edit in one pass through team validation and persistence. */
+  setRotationFields(
+    rotationId: string,
+    fields: Partial<Record<RotationDocumentField, string | null>>
+  ) {
     const kqm = rotationId.endsWith('_kqm')
     const teamId = kqm ? rotationId.slice(0, -4) : rotationId
     const mode = kqm ? 'kqm' : 'inventory'
-    if (
-      !this.get(teamId) ||
-      this.getRotationField(rotationId, field) === (value ?? undefined)
+    const team = this.get(teamId)
+    if (!team) return
+    const before = team.rotationDocuments?.[mode]
+    const changed = rotationDocumentFields.filter(
+      (field) =>
+        fields[field] !== undefined &&
+        (fields[field] ?? undefined) !== before?.[field]
     )
-      return
+    if (!changed.length) return
+    const next = { ...before }
+    for (const field of changed) {
+      const value = fields[field]
+      if (value == null) delete next[field]
+      else next[field] = value
+    }
     this.set(teamId, (team) => {
-      const document = ((team.rotationDocuments ??= {})[mode] ??= {})
-      if (value === null) delete document[field]
-      else document[field] = value
+      const documents = (team.rotationDocuments ??= {})
+      documents[mode] = next
     })
   }
 

@@ -189,11 +189,19 @@ export function startTeamOptWorker(
       }
     }
     try {
-      const { entries } = databaseSnapshot(database, {
-        teamId: job.teamId,
-        artifacts: 'all',
-        allEquipment: true,
-      })
+      const { refreshFrom } = job
+      const { entries } = databaseSnapshot(
+        database,
+        refreshFrom
+          ? {
+              teamId: job.teamId,
+              extraArtifactIds: Object.values(refreshFrom.builds).flatMap(
+                (build) => Object.values(build ?? {})
+              ),
+              extraWeaponIds: Object.values(refreshFrom.weapons),
+            }
+          : { teamId: job.teamId, artifacts: 'all', allEquipment: true }
+      )
       worker.postMessage({
         ...job,
         dbIndex: database.dbIndex,

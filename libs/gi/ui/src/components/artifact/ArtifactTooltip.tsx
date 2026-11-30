@@ -44,7 +44,7 @@ export function ArtifactTooltip({
     <Suspense
       fallback={<Skeleton variant="rectangular" width={256} height={220} />}
     >
-      <ArtifactData art={art} />
+      <ArtifactDetails art={art} />
     </Suspense>
   )
 
@@ -56,7 +56,7 @@ export function ArtifactTooltip({
 }
 
 /** The artifact at a glance: piece, main stat, substats (in their roll colours), set and wearer. */
-function ArtifactData({ art }: { art: ICachedArtifact }) {
+export function ArtifactDetails({ art }: { art: ICachedArtifact }) {
   const { t: tk } = useTranslation('statKey_gen')
   const {
     setKey,
@@ -73,6 +73,7 @@ function ArtifactData({ art }: { art: ICachedArtifact }) {
     <Box
       sx={{
         width: 264,
+        maxWidth: '100%',
         py: 0.5,
         display: 'flex',
         flexDirection: 'column',

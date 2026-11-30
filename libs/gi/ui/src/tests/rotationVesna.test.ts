@@ -214,3 +214,42 @@ it('counts overlapping world-time hitlag once while allowing a wait on the initi
     sim.hits.filter((h) => h.path[1] === 'hitlag').map((h) => h.animationPause)
   ).toEqual([6, 3])
 })
+
+it('plays the worksheet shorthand and uses the fourth max-level sword at C2 when written', () => {
+  const members: CharacterKey[] = ['Vesna', 'Faruzan', 'Odette', 'Vodyanitsa']
+  const setup = 'Odette EE -> Faruzan EQ -> Vodyanitsa E -> Vesna '
+  const sheet = setup + 'E 2 (N1CE) (Q/N3C)E 2(N1CE)'
+  const expanded = setup + 'E 2[N1C E] Q/N3C E 2[N1C E]'
+  const options: Partial<Parameters<typeof simulateRotation>[0]> = {
+    members,
+    elements: {
+      Vesna: 'anemo',
+      Faruzan: 'anemo',
+      Odette: 'cryo',
+      Vodyanitsa: 'hydro',
+    },
+    constellations: { Vesna: 2, Faruzan: 6, Odette: 2 },
+    gear: {
+      Vesna: { weapon: 'BeyondTheChrysalis', refinement: 1 },
+      Faruzan: { weapon: 'BreezeborneRefrain', refinement: 5 },
+      Odette: { weapon: 'PrimordialJadeCutter', refinement: 1 },
+      Vodyanitsa: { weapon: 'ThrillingTalesOfDragonSlayers', refinement: 5 },
+    },
+    repeats: 4,
+    keep: 'last2',
+    swapFrames: 5,
+  }
+  const played = run(sheet, options)
+  const fourSwords = run(sheet + ' E', options)
+  expect(played.warnings).toEqual([])
+  expect(fourSwords.warnings).toEqual([])
+  expect(played).toEqual(run(expanded, options))
+  const finals = (sim: typeof played) =>
+    sim.hits.filter((hit) => hit.path[1]?.startsWith('sword3SpiritFinal'))
+  expect(finals(played)).toHaveLength(6)
+  expect(finals(fourSwords)).toHaveLength(8)
+  expect(fourSwords.frames).toBe(played.frames)
+  expect(played.stalls?.['Faruzan Q'] ?? 0).toBeGreaterThan(
+    fourSwords.stalls?.['Faruzan Q'] ?? 0
+  )
+})

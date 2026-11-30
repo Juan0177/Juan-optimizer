@@ -152,6 +152,8 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/ui', () => ({
   startsWithoutEnergy: () => false,
+  // (the rotation played again in the background: a replay given, nothing played)
+  backgroundKqmReplay: () => ({ replay: () => undefined, close: () => {} }),
   CharacterName: ({ characterKey }: { characterKey: string }) => (
     <>{characterKey}</>
   ),
@@ -569,18 +571,18 @@ describe('KQM first-time setup', () => {
     await choose(row('KamisatoAyaka')!, /^Great/)
     expect(all().textContent).toBe('Great')
     expect(generated().memberStandards).toBeUndefined()
-    // Custom: a box per member, at the wanted rolls closest to its standard (Great: 40)
+    // Custom: a box per member, at the wanted rolls closest to its standard (Great: 36)
     await choose(all(), /^Custom/)
     for (const key of keys) {
       expect(row(key)).toBeNull()
-      expect(box(key)!.value).toBe('40')
+      expect(box(key)!.value).toBe('36')
     }
-    expect(generated()).toMatchObject({ standard: 40 })
+    expect(generated()).toMatchObject({ standard: 36 })
     fireEvent.change(box('Shenhe')!, { target: { value: '4' } })
     expect(box('Shenhe')!.getAttribute('aria-invalid')).toBe('true')
     fireEvent.change(box('Shenhe')!, { target: { value: '30' } })
     expect(generated()).toMatchObject({
-      standard: 40,
+      standard: 36,
       memberStandards: { Shenhe: 30 },
     })
     await choose(all(), /^KQM Standard/)

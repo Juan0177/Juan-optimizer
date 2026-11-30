@@ -154,6 +154,35 @@ function setup() {
 }
 
 describe('linked KQM comparisons', () => {
+  it('gets the same rankings and preview when rotation replays resolve asynchronously', async () => {
+    const args = { ...setup(), gender: 'F' as const }
+    args.teamOpt.kqm!.excludedWeapons = allWeaponKeys.filter(
+      (key) =>
+        !['AmenomaKageuchi', 'SacrificialSword', 'FavoniusLance'].includes(key)
+    )
+    const result = (await optimizeTeamKqm({ ...args, maxRounds: 1 }))!
+    const rotation = { attacks: args.teamOpt.attacks, rotationTime: 20 }
+    const pick = {
+      ...args,
+      result,
+      characterKey: 'KamisatoAyaka' as const,
+      sets: result.builds.KamisatoAyaka!.sets,
+      weapon: { key: 'SacrificialSword' as const, refinement: 5 },
+    }
+    const expected = await compareTeamKqm({ ...pick, replay: () => rotation })
+    const { promise, resolve } = Promise.withResolvers<typeof rotation>()
+    const previews: KqmResult[] = []
+    const pending = compareTeamKqm({
+      ...pick,
+      replay: () => promise,
+      onPreview: (preview) => previews.push(preview),
+    })
+    expect(previews).toEqual([])
+    resolve(rotation)
+    expect(await pending).toEqual(expected)
+    expect(previews[0].after).toEqual(expected?.after)
+  })
+
   it('re-optimizes each side for the selected equipment, preserves teammates and measures every rank against the best', async () => {
     const args = { ...setup(), gender: 'F' as const }
     args.teamOpt.keep = []

@@ -6,13 +6,10 @@
     "hint": "Imports the characters in the in-game showcase (with details visible), with their equipped weapons and artifacts. Data from <enka>Enka.network</enka>.",
     "uidInvalid": "Enter a UID with 9 or 10 digits.",
     "empty": "The showcase is empty, or character details are hidden in the game settings.",
-    "loaded_one": "{{count}} character in the showcase, with weapons and artifacts. Check the preview below and confirm the import.",
-    "loaded_other": "{{count}} characters in the showcase, with weapons and artifacts. Check the preview below and confirm the import.",
     "skipped": "Not recognized (maybe too new for this version): {{list}}.",
     "skippedChar": "character {{id}}",
     "skippedWeapon": "weapon {{id}}",
     "skippedArtifact": "artifact from set {{id}}",
-    "showcaseOf": "Showcase of {{who}}",
     "network": "Can't read the showcase: check your connection and try again.",
     "errors": {
       "400": "Invalid UID.",
@@ -29,9 +26,6 @@
     "hintAkasha": "Imports every build saved on <akasha>Akasha</akasha> (also of characters no longer in the showcase), several per character: each becomes a Genshin Optimizer build (weapon and 5 artifacts) in the character's build menu, on the Teams page. The “current” build, or the latest, stays equipped.",
     "akashaProgress": "Reading artifacts from Akasha: {{done}} of {{total}} builds…",
     "akashaEmpty": "Akasha has no builds for this UID: open the profile on akasha.cv to create and refresh it, then try again.",
-    "akashaOf": "Akasha builds of UID {{uid}}",
-    "akashaLoaded_one": "{{count}} character with {{builds}} builds. Check the preview below and confirm the import.",
-    "akashaLoaded_other": "{{count}} characters with {{builds}} builds. Check the preview below and confirm the import.",
     "akashaNetwork": "Cannot read from Akasha: check the connection and try again.",
     "akashaErrors": {
       "400": "The JuanLab Worker does not know Akasha yet: update it with the new worker.js (tools/enka-proxy).",
@@ -39,7 +33,14 @@
       "429": "Too many requests to Akasha: wait a minute and try again.",
       "502": "Akasha did not answer with data (maybe its bot check): try again later.",
       "other": "Error {{status}} from Akasha."
-    }
+    },
+    "akashaNick_one": "Akasha · {{count}} build",
+    "akashaNick_other": "Akasha · {{count}} builds",
+    "failed": "Import failed.",
+    "again": "Import another UID",
+    "akashaBuilds_one": "With {{count}} saved build: it becomes a build in the character’s build menu; the most recent one stays equipped.",
+    "akashaBuilds_other": "With {{count}} saved builds: each becomes a build in the character’s build menu; the most recent one stays equipped.",
+    "akashaNoBuilds": "Without weapons and artifacts, the saved builds are not imported."
   },
   "home": {
     "intro": "The <gi>Genshin Impact</gi> build calculator by <juanlab>JuanLab</juanlab>, based on Stellar Optimizer and Genshin Optimizer. Import your characters with your UID (Enka or Akasha), find the best build with what you have and simulate team rotations, beta characters included.",
@@ -138,6 +139,46 @@
       "juanlab": "Only in Juan-optimizer"
     },
     "entries": [
+      {
+        "date": "2026-11-30",
+        "title": "Update to Stellar Optimizer 1.57.0",
+        "summary": "Stellar Optimizer’s releases 1.50.3 to 1.57.0 arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Direct stats in Team Optimize**: enter each member’s full stats (one tab per member) and get rotation DPS without adding artifacts; apply several builds together and load them from Enka with your UID.",
+              "**Recalculate DPS** for the equipment shown with the current talents, passives, buffs and rotation; results flag character bonus stats.",
+              "**Mizuki out of range**: the OUT shortcut (W0.8 OUT0.8) delays her next cloud; her Burst can empower a cloud already in flight.",
+              "**Either-or groups** in written rotations: [E? A : B] plays A when the Skill is ready, else B."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team import** redesigned: each member’s weapon, artifacts and stats at a glance, the rotation as steps, the source’s reference DPS beside Import, progress shown at once and faster batch import.",
+              "**Artifact standards**: Good reaches up to 228 CV and Great 261 (31 and 36 useful rolls); CV shown includes a crit circlet. KQM results made with Good or Great ask to be run again.",
+              "Damage share: hover a member for Cryo Resonance and Polestar Field for them alone; comparison tooltips show equipped and optimized items side by side."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Attacks added or edited by hand stay in Team Optimize and KQM runs; pasted rotations read shorthand like 2(N1CE) and (Q/N3C)E, and Val E E C keeps both Skills.",
+              "**Mitya**: total Steady State Core Detonation with Gradient Beacons, Gradient Detonation named as Overload; Danica and Qiqi timings fixed; Thrilling Tales’ cooldown counts its wielder’s hitlag.",
+              "KQM previews use locked weapons before the first run; KQM stays responsive with long rotations."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Import from UID with a preview**: both sources stay (Enka · current showcase, Akasha · all saved builds), and now you see the characters as in Stellar’s import: pick which to bring in, see whether each is New, an Update or Up to date, choose whether to bring weapons and artifacts (and Akasha’s saved builds), and import straight into the database.",
+              "The new texts are in Italian too (direct stats, team import, Mizuki, artifact standards).",
+              "Our additions stay: on-field reactions, fixed teammate gear in KQM versions, gains and numbers in the chosen language’s format."
+            ]
+          }
+        ]
+      },
       {
         "date": "2026-11-28",
         "title": "Update to Stellar Optimizer 1.50.2",

@@ -1,10 +1,13 @@
 import { PageHeader } from '@genshin-optimizer/common/ui'
-import type { SubstatKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { nextPaint } from '@genshin-optimizer/gi/solver'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   RotationMember,
   RotationStep,
+  TeamLink,
   TeamLinkMember,
   TeamLinkProblem,
   TeamLinkTeam,
@@ -13,12 +16,15 @@ import {
   CharacterName,
   decodeTeamLink,
   parseRotation,
+  pingToSwapFrames,
   readTeamLink,
   TEAM_LINK_PARAM,
   teamLinkBuildTc,
 } from '@genshin-optimizer/gi/ui'
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import {
@@ -26,13 +32,22 @@ import {
   Box,
   Button,
   CircularProgress,
-  IconButton,
+  LinearProgress,
   Link,
   Tooltip,
   Typography,
 } from '@mui/material'
+import { keyframes, type Theme } from '@mui/material/styles'
 import type { TFunction } from 'i18next'
-import { Fragment, useMemo, useState } from 'react'
+import {
+  Fragment,
+  memo,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Link as RouterLink,
@@ -40,19 +55,17 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import { mainStatLabel } from './TeamOptimize/format'
-import { MemberAvatar } from './TeamOptimize/MemberAvatar'
-import { laneColor } from './TeamOptimize/RotationTimeline'
-import { memberNamesOf } from './TeamOptimize/RotationWriter'
+import { MemberAvatar, VersionPortrait } from './TeamOptimize/MemberAvatar'
+import { memberNamesOf } from './TeamOptimize/memberNames'
 import { TcBuildGear } from './TeamOptimize/TcBuildGear'
 import { hairline, insetSx, numSx, tokens, type } from './TeamOptimize/ui'
-import { importTeamFromLink } from './teamLinkApply'
 
 /**
  * A team link opened (`#/teams/import?data=…`, from another site's button): each team as it will
  * be added, what is wrong with it, and Import. Nothing is saved until Import, and then only as new
  * teams: the player's teams, characters and gear stay as they are.
  */
-export function TeamLinkImportPage() {
+export default function TeamLinkImportPage() {
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -63,9 +76,21 @@ export function TeamLinkImportPage() {
     () => (payload ? readTeamLink(decodeTeamLink(payload)) : undefined),
     [payload]
   )
-  const [busy, setBusy] = useState(false)
-  const importable = (link?.teams ?? []).flatMap(({ team }) =>
-    team ? [team] : []
+  const task = useRef<AbortController | null>(null)
+  useEffect(() => () => task.current?.abort(), [])
+  const [progress, setProgress] = useState<{
+    team?: TeamLinkTeam
+    current: number
+    total: number
+  }>()
+  const [imported, setImported] = useState<Set<TeamLinkTeam>>(() => new Set())
+  const [failed, setFailed] = useState(false)
+  const importable = useMemo(
+    () =>
+      (link?.teams ?? []).flatMap(({ team }) =>
+        team && !imported.has(team) ? [team] : []
+      ),
+    [link, imported]
   )
   const buildName = link?.source?.name
     ? t('teamLink.buildName', {
@@ -73,27 +98,48 @@ export function TeamLinkImportPage() {
         source: link.source.name,
       })
     : t('teamLink.buildNameLink', 'From a team link')
-  const importTeams = (teams: TeamLinkTeam[]) => {
-    setBusy(true)
-    // (after the page has shown the busy state: playing the rotations takes a moment)
-    requestAnimationFrame(() =>
-      setTimeout(() => {
-        const ids = teams
-          .map((team) =>
-            importTeamFromLink(database, team, {
-              i18n,
-              gender,
-              buildName,
-              source: link?.source,
-            })
-          )
-          .filter(Boolean)
-        // (replaced: going back does not import it again)
-        navigate(ids.length === 1 ? `/teams/${ids[0]}/optimize` : '/teams', {
-          replace: true,
+  const importTeams = async (teams: TeamLinkTeam[]) => {
+    if (task.current) return
+    const abort = new AbortController()
+    task.current = abort
+    const total = teams.length
+    setProgress({ team: teams[0], current: 1, total })
+    setFailed(false)
+    const ids: string[] = []
+    const completed = new Set(imported)
+    try {
+      await nextPaint()
+      const { importTeamFromLink } = await import('./teamLinkApply.js')
+      for (const [index, team] of teams.entries()) {
+        if (abort.signal.aborted) return
+        if (index) {
+          setProgress({ team, current: index + 1, total })
+          await nextPaint()
+          if (abort.signal.aborted) return
+        }
+        const id = await importTeamFromLink(database, team, {
+          i18n,
+          gender,
+          buildName,
+          source: link?.source,
         })
+        if (!id) throw new Error('Team import did not return a team ID')
+        completed.add(team)
+        ids.push(id)
+      }
+      if (abort.signal.aborted) return
+      navigate(ids.length === 1 ? `/teams/${ids[0]}/optimize` : '/teams', {
+        replace: true,
       })
-    )
+    } catch {
+      if (!abort.signal.aborted) {
+        setImported(completed)
+        setFailed(true)
+      }
+    } finally {
+      task.current = null
+      if (!abort.signal.aborted) setProgress(undefined)
+    }
   }
   const fatal = link?.problems.find((p) => p.level === 'error')
 
@@ -103,7 +149,7 @@ export function TeamLinkImportPage() {
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        maxWidth: 960,
+        maxWidth: 1200,
         mx: 'auto',
         width: '100%',
       }}
@@ -113,12 +159,21 @@ export function TeamLinkImportPage() {
         actions={
           importable.length > 1 && !fatal ? (
             <ImportButton
-              busy={busy}
-              onClick={() => importTeams(importable)}
-              label={t('teamLink.importAll', {
-                defaultValue: 'Import all {{count}}',
-                count: importable.length,
-              })}
+              disabled={!!progress}
+              pending={!!progress && progress.total > 1}
+              onClick={() => void importTeams(importable)}
+              label={
+                progress && progress.total > 1
+                  ? t('teamLink.importProgress', {
+                      defaultValue: 'Importing {{current}} of {{total}}',
+                      current: progress.current,
+                      total: progress.total,
+                    })
+                  : t('teamLink.importAll', {
+                      defaultValue: 'Import all {{count}}',
+                      count: importable.length,
+                    })
+              }
             />
           ) : undefined
         }
@@ -151,10 +206,13 @@ export function TeamLinkImportPage() {
         </Card>
       ) : (
         <>
-          {(link.source?.name || link.source?.url) && (
-            <Box sx={{ mt: -0.5 }}>
-              <SourceChip name={link.source.name} url={link.source.url} />
-            </Box>
+          {failed && (
+            <Typography role="alert" color="error.main" variant="body2">
+              {t(
+                'teamLink.importFailed',
+                'Import stopped. You can retry the remaining teams.'
+              )}
+            </Typography>
           )}
           {link.teams.map(({ team, name, problems }, i) => (
             <TeamPreview
@@ -162,9 +220,16 @@ export function TeamLinkImportPage() {
               team={team}
               name={name}
               problems={problems}
-              busy={busy}
-              onImport={team ? () => importTeams([team]) : undefined}
-              sourceName={link.source?.name}
+              disabled={!!progress}
+              pending={!!team && progress?.team === team}
+              imported={!!team && imported.has(team)}
+              initiallyExpanded={team === importable[0]}
+              onImport={
+                team && !imported.has(team)
+                  ? () => void importTeams([team])
+                  : undefined
+              }
+              source={link.source}
             />
           ))}
           {link.problems.length > 0 && <Problems problems={link.problems} />}
@@ -174,6 +239,15 @@ export function TeamLinkImportPage() {
   )
 }
 
+const appear = keyframes`
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+`
+const appearSx = {
+  animation: `${appear} 180ms ease-out both`,
+  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+} as const
+
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <Box
@@ -182,11 +256,9 @@ function Card({ children }: { children: React.ReactNode }) {
         bgcolor: tokens.panel,
         border: hairline,
         borderRadius: tokens.radius.panel,
-        p: { xs: 1.75, sm: 2.25 },
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
         minWidth: 0,
+        p: { xs: 2, sm: 2.75 },
+        ...appearSx,
       }}
     >
       {children}
@@ -195,11 +267,13 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function ImportButton({
-  busy,
+  disabled,
+  pending,
   onClick,
   label,
 }: {
-  busy: boolean
+  disabled: boolean
+  pending: boolean
   onClick: () => void
   label: string
 }) {
@@ -207,163 +281,346 @@ function ImportButton({
     <Button
       sx={{
         ...giCtaSx,
-        minWidth: 128,
-        flexShrink: 0,
+        minHeight: 42,
+        minWidth: 142,
         width: { xs: '100%', sm: 'auto' },
+        transition:
+          'background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease',
+        '&:hover': {
+          boxShadow: `0 4px 20px ${alpha(giTokens.gold, 0.18)}`,
+          transform: 'translateY(-1px)',
+        },
+        '&:active': { transform: 'translateY(0)' },
+        '@media (prefers-reduced-motion: reduce)': {
+          transition: 'none',
+          transform: 'none',
+          '&:hover': { transform: 'none' },
+        },
+        '& .MuiCircularProgress-root, & .MuiCircularProgress-circle': {
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        },
       }}
-      disabled={busy}
+      disabled={disabled}
       onClick={onClick}
-      startIcon={busy ? <CircularProgress size={14} color="inherit" /> : null}
+      endIcon={
+        pending ? (
+          <CircularProgress size={15} color="inherit" />
+        ) : (
+          <ArrowForwardRoundedIcon />
+        )
+      }
     >
-      {label}
+      <span role={pending ? 'status' : undefined}>{label}</span>
     </Button>
   )
 }
 
-/** Where the link came from: a pill, linking back when it has a site */
-function SourceChip({ name, url }: { name?: string; url?: string }) {
-  const label = name || (url ? new URL(url).hostname : '')
-  const sx = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 0.5,
-    px: 1.25,
-    py: 0.375,
-    borderRadius: tokens.radius.pill,
-    border: `1px solid ${giTokens.hairlineStrong}`,
-    bgcolor: tokens.raised,
-    fontSize: 13,
-    fontWeight: 600,
-    color: 'text.primary',
-    textDecoration: 'none',
-  }
-  return url ? (
-    <Link href={url} target="_blank" rel="noopener noreferrer" sx={sx}>
-      {label}
-      <OpenInNewRoundedIcon sx={{ fontSize: 13, opacity: 0.7 }} />
-    </Link>
-  ) : (
-    <Box component="span" sx={sx}>
-      {label}
-    </Box>
-  )
-}
+const characterTint = (theme: Theme, characterKey: CharacterKey) =>
+  theme.palette[getCharEle(characterKey)]?.main ?? giTokens.gold
 
 function TeamPreview({
   team,
   name,
   problems,
-  busy,
+  disabled,
+  pending,
+  imported,
+  initiallyExpanded,
   onImport,
-  sourceName,
+  source,
 }: {
   team?: TeamLinkTeam
   name?: string
   problems: TeamLinkProblem[]
-  busy: boolean
+  disabled: boolean
+  pending: boolean
+  imported: boolean
+  initiallyExpanded: boolean
   onImport?: () => void
-  sourceName?: string
+  source?: TeamLink['source']
 }) {
-  const { t, i18n } = useTranslation('page_team')
-  const { gender } = useDBMeta()
-  const names = useMemo(
-    () => (team ? memberNamesOf(team.members, i18n, gender) : []),
-    [team, i18n, gender]
-  )
-  const dps = team?.reference?.dps
+  const { t } = useTranslation('page_team')
+  const [showDetails, setShowDetails] = useState(false)
+  const expanded = initiallyExpanded || showDetails
+  const detailsId = useId()
+  const reference = team?.reference
+  const dps = reference?.dps
+  const sourceUrl = team?.url ?? source?.url
+  const sourceName = source?.name || (sourceUrl && new URL(sourceUrl).hostname)
   return (
-    <Card>
+    <Box
+      component="section"
+      aria-busy={pending}
+      sx={{
+        bgcolor: tokens.panel,
+        border: hairline,
+        borderRadius: { xs: 2.5, md: 3.5 },
+        minWidth: 0,
+        overflow: 'hidden',
+        ...appearSx,
+      }}
+    >
       <Box
         sx={{
-          display: 'flex',
+          position: 'relative',
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'minmax(0, 1fr) auto auto',
+          },
           alignItems: 'center',
-          flexWrap: 'wrap',
-          columnGap: 2,
-          rowGap: 1.25,
+          gap: { xs: 1.75, sm: 3 },
+          p: { xs: 2, sm: 2.75 },
+          bgcolor: tokens.raised,
+          backgroundImage: `radial-gradient(ellipse at 0 0, ${alpha(giTokens.gold, 0.13)}, transparent 72%)`,
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            minWidth: 0,
-            flexGrow: 1,
-          }}
-        >
-          <Typography component="h2" sx={{ ...type.step }} noWrap>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h2"
+            sx={{
+              fontSize: { xs: 22, md: 29 },
+              letterSpacing: '-0.035em',
+              fontWeight: 700,
+              lineHeight: 1.15,
+              overflowWrap: 'anywhere',
+            }}
+          >
             {team?.name ??
               name ??
               t('teamLink.unreadable', 'A team that cannot be imported')}
           </Typography>
-          {team?.url && (
-            <Tooltip
-              title={t('teamLink.original', {
-                defaultValue: 'Open on {{source}}',
-                source: sourceName || new URL(team.url).hostname,
-              })}
+          {sourceName && (
+            <Typography
+              component="div"
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 0.5 }}
             >
-              <IconButton
-                size="small"
-                href={team.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ color: 'text.secondary' }}
-              >
-                <OpenInNewRoundedIcon sx={{ fontSize: 17 }} />
-              </IconButton>
-            </Tooltip>
+              {sourceUrl ? (
+                <Link
+                  href={sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  color="inherit"
+                  underline="hover"
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                  }}
+                >
+                  {sourceName}
+                  <OpenInNewRoundedIcon sx={{ fontSize: 13 }} />
+                </Link>
+              ) : (
+                sourceName
+              )}
+            </Typography>
           )}
         </Box>
-        {dps ? (
-          <Box sx={{ textAlign: 'right', lineHeight: 1.1 }}>
-            <Typography sx={{ ...type.stat }}>
+        {reference && !!dps && (
+          <Box
+            sx={{ pl: { sm: 2.25 }, borderLeft: { sm: hairline }, minWidth: 0 }}
+          >
+            <Typography sx={type.label}>
+              {t('teamLink.referenceDps', 'Source reference DPS')}
+            </Typography>
+            <Typography
+              sx={{
+                ...numSx,
+                fontSize: { xs: 27, md: 33 },
+                fontWeight: 720,
+                letterSpacing: '-0.035em',
+                color: giTokens.goldLight,
+                lineHeight: 1.05,
+              }}
+            >
               {Math.round(dps).toLocaleString()}
             </Typography>
-            <Typography sx={{ ...type.label, fontSize: 12 }}>
-              {t('teamLink.reference', 'DPS, their result')}
-            </Typography>
+            {!!reference.rotationSeconds && (
+              <Typography variant="caption" color="text.secondary" sx={numSx}>
+                {t('teamLink.referenceDuration', {
+                  defaultValue: '{{seconds}} s per source rotation',
+                  seconds: reference.rotationSeconds.toLocaleString(undefined, {
+                    maximumFractionDigits: 2,
+                  }),
+                })}
+              </Typography>
+            )}
           </Box>
-        ) : null}
-        {onImport && (
+        )}
+        {onImport ? (
           <ImportButton
-            busy={busy}
+            disabled={disabled}
+            pending={pending}
             onClick={onImport}
-            label={t('teamLink.import', 'Import team')}
+            label={
+              pending
+                ? t('teamLink.importing', 'Importing…')
+                : t('teamLink.import', 'Import team')
+            }
+          />
+        ) : (
+          imported && (
+            <Typography variant="body2" color="success.main">
+              {t('teamLink.imported', 'Imported')}
+            </Typography>
+          )
+        )}
+        {pending && (
+          <LinearProgress
+            aria-label={t('teamLink.importing', 'Importing…')}
+            sx={{
+              position: 'absolute',
+              inset: 'auto 0 0',
+              height: 2,
+              '@media (prefers-reduced-motion: reduce)': {
+                '& .MuiLinearProgress-bar': {
+                  animation: 'none',
+                  transform: 'scaleX(0.4)',
+                  transformOrigin: 'left',
+                },
+              },
+            }}
           />
         )}
       </Box>
-      {team && (
-        <>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                sm: 'repeat(2, minmax(0, 1fr))',
-                md: `repeat(${Math.min(team.members.length, 4)}, minmax(0, 1fr))`,
-              },
-              gap: 1,
-            }}
-          >
-            {team.members.map((member) => (
-              <MemberTile key={member.characterKey} member={member} />
-            ))}
-          </Box>
-          {team.rotation && (
-            <RotationRows
-              text={team.rotation.text}
-              opener={team.rotation.opener}
-              names={names}
+      {team && !initiallyExpanded && (
+        <Button
+          size="small"
+          color="inherit"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          endIcon={
+            <ExpandMoreRoundedIcon
+              sx={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
             />
-          )}
-          <Facts team={team} />
-        </>
+          }
+          sx={{ mx: 1.5, my: 0.75 }}
+          onClick={() => setShowDetails((open) => !open)}
+        >
+          {expanded
+            ? t('teamLink.hideDetails', 'Hide team details')
+            : t('teamLink.reviewDetails', 'Review builds and rotation')}
+        </Button>
       )}
-      {problems.length > 0 && <Problems problems={problems} />}
-    </Card>
+      {team && (
+        <Box id={detailsId} hidden={!expanded}>
+          {expanded && <TeamDetails team={team} />}
+        </Box>
+      )}
+      {problems.length > 0 && (
+        <Box sx={{ px: { xs: 2, sm: 2.75 }, py: 1.25 }}>
+          <Problems problems={problems} />
+        </Box>
+      )}
+    </Box>
   )
 }
+
+const TeamDetails = memo(function TeamDetails({
+  team,
+}: {
+  team: TeamLinkTeam
+}) {
+  const { t, i18n } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  const [allStats, setAllStats] = useState(false)
+  const buildsId = useId()
+  const names = useMemo(
+    () => memberNamesOf(team.members, i18n, gender),
+    [team, i18n, gender]
+  )
+  const hasStats = team.members.some(
+    ({ build }) =>
+      build &&
+      SUBSTAT_ORDER.some(
+        (key) => build.substats[key] > 0 && !featuredStats.includes(key)
+      )
+  )
+  return (
+    <Box
+      sx={{ display: 'grid', gap: 1.5, minWidth: 0, p: { xs: 2, sm: 2.75 } }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
+        <Typography component="h3" sx={type.section}>
+          {t('teamLink.builds', 'Team builds')}
+        </Typography>
+        {hasStats && (
+          <Button
+            size="small"
+            color="inherit"
+            aria-expanded={allStats}
+            aria-controls={buildsId}
+            endIcon={
+              <ExpandMoreRoundedIcon
+                sx={{ transform: allStats ? 'rotate(180deg)' : 'none' }}
+              />
+            }
+            onClick={() => setAllStats((show) => !show)}
+          >
+            {allStats
+              ? t('teamLink.hideSubstats', 'Hide extra substats')
+              : t('teamLink.showSubstats', 'Show all substats')}
+          </Button>
+        )}
+      </Box>
+      <Box
+        id={buildsId}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: `repeat(${Math.min(team.members.length, 2)}, minmax(0, 1fr))`,
+            md: `repeat(${team.members.length}, minmax(0, 1fr))`,
+          },
+          gap: 1.25,
+        }}
+      >
+        {team.members.map((member) => (
+          <MemberTile
+            key={member.characterKey}
+            member={member}
+            allStats={allStats}
+          />
+        ))}
+      </Box>
+      {team.rotation && (
+        <RotationRows
+          text={team.rotation.text}
+          opener={team.rotation.opener}
+          names={names}
+        />
+      )}
+      <Facts team={team} />
+      {team.reference?.note && (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ overflowWrap: 'anywhere' }}
+        >
+          {team.reference.note}
+        </Typography>
+      )}
+      {!!team.reference?.dps && (
+        <Typography variant="caption" color="text.secondary">
+          {t(
+            'teamLink.benchmarkHint',
+            'Team Optimize calculates its own DPS after import.'
+          )}
+        </Typography>
+      )}
+    </Box>
+  )
+})
 
 /** The order substats read in: crit first, then what most builds care about */
 const SUBSTAT_ORDER: readonly SubstatKey[] = [
@@ -383,152 +640,177 @@ const formatStat = (key: string, value: number) =>
     ? `${value.toFixed(1)}%`
     : Math.round(value).toLocaleString()
 
-/** A label and its value on one line, the value lined up on the right */
-function StatRow({
-  icon,
-  label,
-  value,
-}: {
-  icon?: React.ReactNode
-  label: React.ReactNode
-  value?: React.ReactNode
-}) {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.75,
-        minWidth: 0,
-        fontSize: 12.5,
-        lineHeight: 1.6,
-      }}
-    >
-      {icon}
-      <Box
-        component="span"
-        sx={{
-          color: 'text.secondary',
-          minWidth: 0,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          flexGrow: 1,
-        }}
-      >
-        {label}
-      </Box>
-      {value !== undefined && (
-        <Box component="span" sx={{ fontWeight: 600, ...numSx }}>
-          {value}
-        </Box>
-      )}
-    </Box>
-  )
-}
-
 const tileDivider = { borderTop: hairline, pt: 1 } as const
-/** A group of stat rows: as many columns as the tile's width fits */
-const statGrid = {
-  ...tileDivider,
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-  columnGap: 2,
-} as const
+const featuredStats: readonly SubstatKey[] = [
+  'critRate_',
+  'critDMG_',
+  'enerRech_',
+]
 
-/** A member as it comes: portrait and constellation, talents, then its whole build */
-function MemberTile({ member }: { member: TeamLinkMember }) {
+const MemberTile = memo(function MemberTile({
+  member,
+  allStats,
+}: {
+  member: TeamLinkMember
+  allStats: boolean
+}) {
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
-  const { build, talent } = member
-  const substats = build
-    ? SUBSTAT_ORDER.filter((key) => build.substats[key] > 0)
+  const { build, talent, characterKey } = member
+  const gear = useMemo(
+    () => build && teamLinkBuildTc(member, build),
+    [member, build]
+  )
+  const featured = build
+    ? featuredStats.filter((key) => build.substats[key] > 0)
     : []
+  const extra =
+    build && allStats
+      ? SUBSTAT_ORDER.filter(
+          (key) => !featuredStats.includes(key) && build.substats[key] > 0
+        )
+      : []
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
         ...insetSx,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
+        display: 'grid',
+        alignContent: 'start',
+        gap: 1.25,
         p: 1.25,
         minWidth: 0,
-      }}
+        backgroundImage: `linear-gradient(155deg, ${alpha(characterTint(theme, characterKey), 0.105)}, transparent 54%)`,
+      })}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-        <Box sx={{ position: 'relative', flexShrink: 0 }}>
-          <MemberAvatar characterKey={member.characterKey} size={40} />
-          <Box
-            component="span"
+        <VersionPortrait
+          characterKey={characterKey}
+          size={48}
+          constellation={build ? member.constellation : undefined}
+        />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
             sx={{
-              position: 'absolute',
-              right: -4,
-              bottom: -2,
-              px: 0.5,
-              borderRadius: tokens.radius.pill,
-              bgcolor: tokens.raised,
-              border: `1px solid ${giTokens.hairlineStrong}`,
-              fontSize: 10.5,
+              fontSize: 15,
               fontWeight: 700,
-              lineHeight: 1.5,
-              ...numSx,
+              lineHeight: 1.25,
+              overflowWrap: 'anywhere',
             }}
           >
-            C{member.constellation}
-          </Box>
-        </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ ...type.body, fontWeight: 650 }} noWrap>
-            <CharacterName characterKey={member.characterKey} gender={gender} />
+            <CharacterName characterKey={characterKey} gender={gender} />
           </Typography>
-          <Tooltip
-            title={t('teamLink.talents', {
-              defaultValue:
-                'Talents: Normal Attack {{auto}}, Skill {{skill}}, Burst {{burst}}',
-              ...talent,
-            })}
-          >
-            <Typography
-              component="span"
-              sx={{ ...type.label, fontSize: 12, ...numSx }}
+          {build ? (
+            <Tooltip
+              title={t('teamLink.talents', {
+                defaultValue:
+                  'Talents: Normal Attack {{auto}}, Skill {{skill}}, Burst {{burst}}',
+                ...talent,
+              })}
             >
-              {talent.auto} · {talent.skill} · {talent.burst}
-              {member.level !== 90 ? ` · Lv. ${member.level}` : ''}
+              <Typography
+                component="span"
+                sx={{ ...type.label, ...numSx, fontSize: 11.5 }}
+              >
+                {t('teamLink.levelAndTalents', {
+                  defaultValue: 'Lv. {{level}} · {{auto}}/{{skill}}/{{burst}}',
+                  level: member.level,
+                  ...talent,
+                })}
+              </Typography>
+            </Tooltip>
+          ) : (
+            <Typography sx={{ ...type.label, fontSize: 12 }}>
+              {t('teamLink.ownBuild', 'Uses your character and equipment')}
             </Typography>
-          </Tooltip>
+          )}
         </Box>
       </Box>
-      {build ? (
-        <>
-          <TcBuildGear buildTc={teamLinkBuildTc(member, build)} />
-          {!!substats.length && (
-            <Box sx={statGrid}>
-              {substats.map((key) => (
-                <StatRow
-                  key={key}
-                  label={mainStatLabel(key)}
-                  value={formatStat(key, build.substats[key])}
-                />
-              ))}
+      {gear && <TcBuildGear buildTc={gear} weaponFirst />}
+      {!!featured.length && build && (
+        <Box
+          component="dl"
+          aria-label={t('teamLink.artifactSubstats', 'Artifact substats')}
+          sx={{
+            ...tileDivider,
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: `repeat(${featured.length}, minmax(0, 1fr))`,
+            gap: 0.75,
+          }}
+        >
+          {featured.map((key) => (
+            <Box key={key} sx={{ minWidth: 0 }}>
+              <Typography
+                component="dt"
+                sx={{ ...type.label, fontSize: 11, lineHeight: 1.2 }}
+              >
+                {key === 'enerRech_'
+                  ? t('teamLink.shortEr', 'ER')
+                  : mainStatLabel(key)}
+              </Typography>
+              <Typography
+                component="dd"
+                sx={{ ...numSx, m: 0, fontSize: 15, fontWeight: 650 }}
+              >
+                {formatStat(key, build.substats[key])}
+              </Typography>
             </Box>
+          ))}
+        </Box>
+      )}
+      {!!extra.length && build && (
+        <Box
+          component="dl"
+          aria-label={t(
+            'teamLink.extraSubstats',
+            'Additional artifact substats'
           )}
-          {member.minEnergyRecharge !== undefined && (
-            <Box sx={tileDivider}>
-              <StatRow
-                label={t('teamLink.minEr', 'Min Energy Recharge')}
-                value={`${member.minEnergyRecharge}%`}
-              />
-            </Box>
-          )}
-        </>
-      ) : (
-        <Typography sx={{ ...type.label, fontSize: 12.5, ...tileDivider }}>
-          {t('teamLink.ownGear', 'Your own weapon and artifacts')}
+          sx={{
+            ...tileDivider,
+            ...appearSx,
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) auto',
+            gap: 0.5,
+            columnGap: 1,
+          }}
+        >
+          {extra.map((key) => (
+            <Fragment key={key}>
+              <Typography component="dt" sx={type.label}>
+                {mainStatLabel(key)}
+              </Typography>
+              <Typography
+                component="dd"
+                sx={{
+                  ...numSx,
+                  m: 0,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  textAlign: 'right',
+                }}
+              >
+                {formatStat(key, build.substats[key])}
+              </Typography>
+            </Fragment>
+          ))}
+        </Box>
+      )}
+      {member.minEnergyRecharge !== undefined && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ ...numSx, ...tileDivider }}
+        >
+          {t('teamLink.importedErTarget', {
+            defaultValue: 'Minimum ER {{percent}}%',
+            percent: member.minEnergyRecharge,
+          })}
         </Typography>
       )}
     </Box>
   )
-}
+})
 
 /** The rotation in two rows, the opener (when there is one) and the rotation: one pill a step */
 function RotationRows({
@@ -580,18 +862,42 @@ function RotationRows({
           >
             {label}
           </Typography>
-          {parsed.warnings.length || !parsed.steps.length ? (
-            // (what the reader cannot show as steps is shown as written)
-            <Box
-              component="span"
-              sx={{
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                fontSize: 13,
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-              }}
-            >
-              {text}
+          {parsed.warnings.length ||
+          !parsed.steps.some((step) => step.actions.length) ? (
+            <Box sx={{ minWidth: 0 }}>
+              <Box
+                sx={{
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  fontSize: 13,
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {text}
+              </Box>
+              <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2 }}>
+                {[
+                  ...new Set(
+                    parsed.warnings.length
+                      ? parsed.warnings
+                      : [
+                          t(
+                            'teamLink.noRotationActions',
+                            'This rotation has no playable actions.'
+                          ),
+                        ]
+                  ),
+                ].map((warning) => (
+                  <Typography
+                    component="li"
+                    key={warning}
+                    variant="body2"
+                    color="warning.main"
+                  >
+                    {warning}
+                  </Typography>
+                ))}
+              </Box>
             </Box>
           ) : (
             <Box
@@ -609,7 +915,16 @@ function RotationRows({
                 )
                 const last = i === parsed.steps.length - 1
                 return (
-                  <Fragment key={i}>
+                  <Box
+                    key={i}
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      minWidth: 0,
+                      maxWidth: '100%',
+                    }}
+                  >
                     {i > 0 && (
                       <ChevronRightRoundedIcon
                         sx={{
@@ -626,7 +941,7 @@ function RotationRows({
                         sx={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          whiteSpace: 'nowrap',
+                          minWidth: 0,
                         }}
                       >
                         {pill}
@@ -657,7 +972,7 @@ function RotationRows({
                     ) : (
                       pill
                     )}
-                  </Fragment>
+                  </Box>
                 )
               })}
             </Box>
@@ -675,9 +990,11 @@ function StepPill({ step, name }: { step: RotationStep; name: string }) {
       <Box
         component="span"
         sx={(theme) => {
-          const color = laneColor(theme, step.characterKey)
+          const color = characterTint(theme, step.characterKey)
           return {
             display: 'inline-flex',
+            minWidth: 0,
+            maxWidth: '100%',
             alignItems: 'center',
             gap: 0.625,
             pl: 0.375,
@@ -695,7 +1012,7 @@ function StepPill({ step, name }: { step: RotationStep; name: string }) {
           sx={{
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
             fontSize: 12.5,
-            whiteSpace: 'nowrap',
+            overflowWrap: 'anywhere',
           }}
         >
           {step.actions.map((a) => a.text).join(' ')}
@@ -730,8 +1047,37 @@ function Facts({ team }: { team: TeamLinkTeam }) {
         })
       )
   }
+  if (team.enemy?.freezeImmune === true)
+    facts.push(t('teamLink.freezeImmune', 'Freeze-immune enemy'))
+  if (team.enemy?.freezeImmune === false)
+    facts.push(t('teamLink.freezable', 'Freezable enemy'))
+  if (team.enemy?.enemyHp)
+    facts.push(
+      t('teamLink.enemyHp', {
+        defaultValue: '{{hp}} enemy HP',
+        hp: team.enemy.enemyHp.toLocaleString(),
+      })
+    )
+  const timing = team.rotation
+  const swapFrames =
+    timing?.swapFrames ??
+    (timing?.pingMs === undefined ? undefined : pingToSwapFrames(timing.pingMs))
+  if (swapFrames !== undefined)
+    facts.push(
+      t('teamLink.swapFrames', {
+        defaultValue: 'Swap time {{frames}}f',
+        frames: swapFrames,
+      })
+    )
+  if (timing?.rotations)
+    facts.push(
+      t('teamLink.countedRotations', {
+        defaultValue_one: '{{count}} rotation counted',
+        defaultValue_other: '{{count}} rotations counted',
+        count: timing.rotations,
+      })
+    )
   if (team.buffs) facts.push(t('teamLink.buffs', 'Extra buffs'))
-  if (team.reference?.note) facts.push(team.reference.note)
   if (!facts.length) return null
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
@@ -885,7 +1231,7 @@ export function problemText(
     case 'setCount':
       return t('teamLink.problem.setCount', {
         defaultValue:
-          'The artifact sets don’t fit: {{value}} ({{at}}). Use 2 or 4 of a set, 5 pieces at most.',
+          'The artifact sets don’t fit: {{value}} ({{at}}). Use up to 5 pieces total.',
         ...values,
       })
     case 'mainStat':
@@ -901,6 +1247,11 @@ export function problemText(
     case 'number':
       return t('teamLink.problem.number', {
         defaultValue: '{{at}}: {{value}} is out of range, {{used}} used.',
+        ...values,
+      })
+    case 'boolean':
+      return t('teamLink.problem.boolean', {
+        defaultValue: '{{at}} expected true or false. Using the default.',
         ...values,
       })
     case 'text':

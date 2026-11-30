@@ -37,9 +37,10 @@ li{margin:3px 0}
 <body>
 <main>
 <h1>Team link format</h1>
-<p class="sub">Version 1 · for sites that add an <b>Open in Stellar Optimizer</b> button</p>
-<p>A team link opens one or more teams (members, builds, rotation) in Stellar Optimizer. The player previews them and imports each as a new team. Everything rides in the link: no server, API key or CORS setup on either side.</p>
-<nav><a href="#link">Link</a><a href="#json">JSON</a><a href="#rotation">Rotation</a><a href="#code">Code</a><a href="#behavior">What happens</a><a href="#rules">Rules</a></nav>
+<p class="sub">Version 1 · exporter integration · updated November 30, 2026</p>
+<p>Use this format for an <b>Open in Stellar Optimizer</b> button. A link carries up to ten teams, their builds, and their scripted rotations. Players preview the teams and choose which to import. The entire payload travels in the URL fragment.</p>
+<div class="note"><b>Stellar Optimizer v1.56.3 and later.</b> Team links support <code>enemy.freezeImmune</code>, <code>rotation.swapFrames</code>, literal artifact piece counts, and saved benchmark details. For earlier versions, use <code>ping</code> for swap timing and send active 2- and 4-piece artifact bonuses.</div>
+<nav><a href="#link">Link</a><a href="#json">JSON</a><a href="#rotation">Rotation</a><a href="#benchmark">Benchmark matching</a><a href="#code">Code</a><a href="#behavior">What happens</a><a href="#rules">Rules</a></nav>
 
 <h2 id="link">1. The link</h2>
 <pre><code>https://stellaroptimizer.com/#/teams/import?data=&lt;payload&gt;
@@ -74,11 +75,11 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><td><code>name</code></td><td>string</td><td>member names</td><td>≤ 60 characters</td></tr>
 <tr><td><code>description</code></td><td>string</td><td></td><td>≤ 2,000 characters</td></tr>
 <tr><td><code>url</code></td><td>string</td><td></td><td><code>https://</code> link to this team on your site</td></tr>
-<tr><td><code>members</code> <span class="req">*</span></td><td>Member[]</td><td></td><td>1–4, each character once. The first starts on the field.</td></tr>
+<tr><td><code>members</code> <span class="req">*</span></td><td>Member[]</td><td></td><td>1–4, each character once. The opener or rotation determines who acts first. The first listed member is the default on-field character without a rotation.</td></tr>
 <tr><td><code>rotation</code></td><td>object</td><td></td><td>See <a href="#rotation">Rotation</a></td></tr>
-<tr><td><code>enemy</code></td><td>object</td><td>level 100, 10% RES</td><td><code>level</code> integer 1–200 · <code>resistance</code> % for every element · <code>resistances</code> % per element, over <code>resistance</code> (keys <code>physical pyro hydro electro cryo anemo geo dendro</code>) · <code>defenseReduction</code> % · <code>defenseIgnore</code> % · <code>hp</code> number</td></tr>
-<tr><td><code>buffs</code></td><td>object</td><td></td><td>Buffs the game data doesn't model (food, blessings): <code>{ "team": Stats, "&lt;CharacterKey&gt;": Stats }</code>, where Stats is <code>{ "&lt;StatKey&gt;": number }</code></td></tr>
-<tr><td><code>reference</code></td><td>object</td><td></td><td>Your result, shown beside the team: <code>dps</code>, <code>damage</code> (one rotation), <code>rotationSeconds</code>, <code>note</code> ≤ 200</td></tr>
+<tr><td><code>enemy</code></td><td>object</td><td>level 100, 10% RES</td><td><code>level</code> integer 1–200 · <code>resistance</code> % for every element · <code>resistances</code> % per element, over <code>resistance</code> (keys <code>physical pyro hydro electro cryo anemo geo dendro</code>) · <code>defenseReduction</code> % · <code>defenseIgnore</code> % · <code>hp</code> integer 1–1,000,000,000,000 · <code>freezeImmune</code> boolean. The default target can be Frozen.</td></tr>
+<tr><td><code>buffs</code></td><td>object</td><td></td><td>Constant bonus stats such as food or blessings. Use <code>{ "team": Stats, "&lt;CharacterKey&gt;": Stats }</code>, where Stats maps artifact main-stat and substat keys to numbers. Team-wide and member bonuses add together.</td></tr>
+<tr><td><code>reference</code></td><td>object</td><td></td><td>Source benchmark. Supply <code>dps</code>, <code>damage</code>, and <code>rotationSeconds</code> for the same averaging period. Use <code>note</code> (up to 200 characters) for scoring assumptions. Stellar keeps the benchmark beside the team after import.</td></tr>
 <tr><td><code>extensions</code></td><td>object</td><td></td><td>Never read</td></tr>
 </table></div>
 
@@ -87,25 +88,25 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><th>Field</th><th>Type</th><th>Default</th><th>Rules</th></tr>
 <tr><td><code>character</code> <span class="req">*</span></td><td>CharacterKey</td><td></td><td>e.g. <code>RaidenShogun</code>, <code>TravelerAnemo</code></td></tr>
 <tr><td><code>level</code></td><td>integer</td><td>90</td><td>1–100</td></tr>
-<tr><td><code>ascension</code></td><td>integer</td><td>what the level needs</td><td>0–6. Only needed to tell 80/80 from 80/90.</td></tr>
+<tr><td><code>ascension</code></td><td>integer</td><td>what the level needs</td><td>0–6. Use this to distinguish levels shared by two ascension stages, such as 80/80 and 80/90.</td></tr>
 <tr><td><code>constellation</code></td><td>integer</td><td>0</td><td>0–6</td></tr>
 <tr><td><code>talents</code></td><td>object</td><td>10 each</td><td><code>{ "auto", "skill", "burst" }</code>, integers 1–10, <b>without</b> constellation +3 bonuses</td></tr>
-<tr><td><code>weapon</code></td><td>object</td><td></td><td><code>{ "key": WeaponKey, "level": 1–90 (90), "refinement": 1–5 (1) }</code>. The key must be this character's weapon type.</td></tr>
+<tr><td><code>weapon</code></td><td>object</td><td></td><td><code>{ "key": WeaponKey, "level": 1–90 (90), "ascension": 0–6, "refinement": 1–5 (1) }</code>. Use a weapon the character can equip. The importer adjusts level and ascension for weapon rarity.</td></tr>
 <tr><td><code>artifacts</code></td><td>object</td><td></td><td>See below</td></tr>
-<tr><td><code>minEnergyRecharge</code></td><td>number</td><td></td><td>% the build must keep when the player re-optimizes it</td></tr>
+<tr><td><code>minEnergyRecharge</code></td><td>number</td><td></td><td>Minimum displayed Energy Recharge in percent, from 0 to 1000. This sets the inventory optimization target and the KQM manual ER target.</td></tr>
 <tr><td><code>extensions</code></td><td>object</td><td></td><td>Never read</td></tr>
 </table></div>
-<p>A member with <code>weapon</code> or <code>artifacts</code> gets your build. A member with neither uses the player's own weapon and artifacts.</p>
+<p>Include both <code>weapon</code> and <code>artifacts</code> to reproduce a source build. A member with either field gets a theorycraft build. When both fields are absent, Team Optimize uses the player's character stats and equipped gear. KQM uses the supplied constellation independently of that equipped build.</p>
 
 <h3>Member artifacts</h3>
 <div class="scroll"><table>
 <tr><th>Field</th><th>Type</th><th>Default</th><th>Rules</th></tr>
-<tr><td><code>sets</code></td><td>object</td><td><code>{}</code></td><td><code>{ "&lt;ArtifactSetKey&gt;": 2 | 4 }</code>, 5 pieces at most. <code>{}</code> means no set bonus.</td></tr>
+<tr><td><code>sets</code></td><td>object</td><td><code>{}</code></td><td><code>{ "&lt;ArtifactSetKey&gt;": count }</code>. Send up to five pieces total. Stellar keeps the active bonuses from literal counts of 1–5. Prayer sets accept one piece. <code>{}</code> means no set bonus.</td></tr>
 <tr><td><code>mainStats</code></td><td>object</td><td><code>atk_</code> each</td><td><code>{ "sands", "goblet", "circlet" }</code>. Flower is HP and plume ATK. Allowed: sands <code>hp_ atk_ def_ eleMas enerRech_</code> · goblet <code>hp_ atk_ def_ eleMas physical_dmg_ &lt;element&gt;_dmg_</code> · circlet <code>hp_ atk_ def_ eleMas critRate_ critDMG_ heal_</code></td></tr>
 <tr><td><code>substats</code></td><td>object</td><td>0 each</td><td><code>{ "&lt;SubstatKey&gt;": number }</code>: the <b>total</b> over all 5 pieces, as shown in game. SubstatKeys: <code>hp hp_ atk atk_ def def_ eleMas enerRech_ critRate_ critDMG_</code></td></tr>
-<tr><td><code>pieces</code></td><td>object</td><td>5★ at max level</td><td><code>{ "&lt;slot&gt;": { "rarity": 3 | 4 | 5, "level": 0–20 } }</code>, only for pieces that aren't 5★ +20. Slots: <code>flower plume sands goblet circlet</code></td></tr>
+<tr><td><code>pieces</code></td><td>object</td><td>5★ +20</td><td><code>{ "&lt;slot&gt;": { "rarity": 3 | 4 | 5, "level": number } }</code>. The level limit is +12, +16, or +20 for 3★, 4★, or 5★, respectively. Slots: <code>flower plume sands goblet circlet</code></td></tr>
 </table></div>
-<p>Main stat values come from each piece's rarity and level: don't send them.</p>
+<p>Send main-stat keys and aggregate substat values. Stellar derives the main-stat amounts from rarity and level. Keep character base stats, weapon stats, set bonuses, and temporary buffs out of the aggregate. The Team Optimize stat editor and Enka import handle full character stats in the app.</p>
 
 <h3>Full example</h3>
 <pre><code>{
@@ -130,8 +131,8 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
       { "character": "Bennett", "constellation": 6,
         "weapon": { "key": "SapwoodBlade", "refinement": 5 },
         "artifacts": { "sets": { "NoblesseOblige": 4 } } },
-      { "character": "Xingqiu", "constellation": 6 },
-      { "character": "Xiangling", "constellation": 6 }
+      { "character": "Xingqiu" },
+      { "character": "Xiangling" }
     ],
     "rotation": {
       "text": "Xingqiu E D Q N1 -> Bennett Q N1 E -> Xiangling N1 Q N1 E D -> Bennett N1 E -> Raiden N1 Q N4 E N4 D N4 D N4 -> Bennett N2 E -> Xingqiu",
@@ -141,7 +142,7 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
     "reference": { "dps": 41234, "rotationSeconds": 21.3 }
   }]
 }</code></pre>
-<p>Raiden and Bennett come with builds. Xingqiu and Xiangling use the player's own gear.</p>
+<p>Raiden and Bennett come with builds. Xingqiu and Xiangling use the player's own character stats and gear.</p>
 
 <h2 id="rotation">3. Rotation</h2>
 <div class="scroll"><table>
@@ -149,29 +150,64 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><td><code>text</code> <span class="req">*</span></td><td>string</td><td></td><td>The repeating rotation, ≤ 5,000 characters</td></tr>
 <tr><td><code>opener</code></td><td>string</td><td></td><td>A different first rotation, same syntax</td></tr>
 <tr><td><code>ping</code></td><td>number</td><td>100</td><td>ms, 0–500. Sets swap time (100 ms = 12 frames).</td></tr>
+<tr><td><code>swapFrames</code></td><td>integer</td><td></td><td>0–60 at 60 FPS. Takes precedence over <code>ping</code>. Set <code>12</code> for a 0.2-second swap.</td></tr>
 <tr><td><code>rotations</code></td><td><code>"steady"</code> or integer</td><td><code>"steady"</code></td><td><code>"steady"</code>: the settled pace (rotations 3–4). 1–6: that many rotations counted from the start.</td></tr>
 <tr><td><code>countOpener</code></td><td>boolean</td><td>false</td><td>With <code>rotations</code> 1–6: the opener counts as the first rotation</td></tr>
 </table></div>
-<p>Rotation text is <code>Who actions -&gt; Who actions -&gt; …</code>. Stellar Optimizer plays it on import, so timing and buffs come from the game data. Check a rotation by pasting it into Team optimize › Rotation › Write.</p>
+<p>Write each step as <code>Who actions -&gt; Who actions -&gt; …</code>. Stellar plays the actions using its own timings, kit rules, and gear effects. Preview the parsed rotation on the import page, then inspect the replay in Team Optimize › Rotation.</p>
 <ul>
-<li><b>Who</b>: the character key, the English name, or a unique start of either (3+ letters): <code>RaidenShogun</code>, <code>Raiden</code>, <code>rai</code>.</li>
-<li><b>Separators</b>: <code>-&gt;</code> (or a new line, <code>,</code>, <code>;</code>, <code>→</code>).</li>
-<li><b>Loop</b>: end with an action-less step (<code>-&gt; Xingqiu</code>) to mark who the rotation loops back to.</li>
+<li><b>Character names.</b> Use the exact character key for language-independent links. Display names, built-in nicknames such as <code>Raiden</code>, and unique prefixes of at least three characters also work.</li>
+<li><b>Step separators.</b> Use <code>-&gt;</code>. The parser also accepts arrows, line breaks, commas, and semicolons.</li>
+<li><b>Loop boundary.</b> End with a character name such as <code>-&gt; Xingqiu</code> to mark the swap that closes the rotation.</li>
 </ul>
 <div class="scroll"><table>
 <tr><th>Write</th><th>Means</th></tr>
-<tr><td><code>E</code> · <code>hE</code></td><td>Elemental Skill, tapped · held</td></tr>
+<tr><td><code>E</code> or <code>tE</code> · <code>hE</code></td><td>Tap Skill · Hold Skill</td></tr>
 <tr><td><code>Q</code></td><td>Elemental Burst</td></tr>
 <tr><td><code>N1</code>–<code>N6</code></td><td>Normal Attack string of that many hits</td></tr>
 <tr><td><code>N3-4</code></td><td>The string carrying on: its 3rd to 4th hits (a plain <code>N2</code> after a Skill starts over at hit 1)</td></tr>
-<tr><td><code>CA</code> · <code>P</code> · <code>HP</code> · <code>LP</code></td><td>Charged Attack · plunge · high plunge · low plunge</td></tr>
-<tr><td><code>D</code> · <code>J</code> · <code>WK</code></td><td>Dash · jump · walk</td></tr>
+<tr><td><code>CA</code> or <code>C</code> · <code>P</code> · <code>HP</code> · <code>LP</code></td><td>Charged Attack · plunge · high plunge · low plunge. <code>HP[collision]</code> adds a collision hit.</td></tr>
+<tr><td><code>D</code> · <code>J</code> · <code>WK</code> · <code>WK11f</code></td><td>Dash · jump · walk for 1 frame by default · walk for 11 frames</td></tr>
 <tr><td><code>W1.5</code> · <code>W90f</code></td><td>Wait 1.5 s · 90 frames, from when the next action could start (as gcsim's <code>wait</code>)</td></tr>
-<tr><td><code>E?</code> · <code>Q?</code></td><td>Only if ready, otherwise skipped</td></tr>
-<tr><td><code>3[N4 D]</code></td><td>Repeat the group 3 times (1–20)</td></tr>
-<tr><td><code>(…)</code></td><td>Comment, ignored</td></tr>
+<tr><td><code>E?</code> · <code>Q?</code></td><td>Cast only when ready. The rotation continues immediately when the ability is on cooldown.</td></tr>
+<tr><td><code>Q?/N3CA</code> · <code>(Q/N3C)E</code></td><td>Use the Normal Attack string and Charged Attack as the Burst fallback. In the second example, the final Skill follows either branch.</td></tr>
+<tr><td><code>D?</code> · <code>D?/CA</code></td><td>Dash only when the kit allows it. The second form uses a Charged Attack as the fallback.</td></tr>
+<tr><td><code>[Q E E]?/[N3 CA]</code> · <code>[Q? E E : N3 CA]</code></td><td>Play the whole Burst-led group when the Burst is ready. Otherwise play the fallback group.</td></tr>
+<tr><td><code>3[N4 D]</code> · <code>2(N1CE)</code></td><td>Repeat an action group 1–20 times. Spaced bracket notation and compact worksheet notation both work.</td></tr>
+<tr><td><code>(setup note)</code></td><td>Parentheses can hold notes. The parser plays text in parentheses when it recognizes it as action notation.</td></tr>
+<tr><td><code>entry</code> · <code>swap</code></td><td>Swap in for the character’s entry effects, then continue to the next step.</td></tr>
+<tr><td><code>OUT0.8</code> · <code>OUT48f</code></td><td>During Mizuki's Dreamdrifter, spend 0.8 seconds or 48 frames beyond cloud range and then return.</td></tr>
 </table></div>
-<p>Character-specific options exist, e.g. <code>CA[beams=2]</code> (Sandrone), <code>CA[bullets=4]</code> (Chasca), <code>C3F</code> (Mavuika), <code>hE[stacks=1]</code> (Beidou), <code>N3[movement=4]</code> (metres moved). The writer lists them.</p>
+<p>For Mizuki's pull-out technique, try <code>YumemizukiMizuki E W0.8 OUT0.8 W7.4</code>. The <code>W0.8</code> gives the first cloud time to fire. The <code>OUT</code> segment changes cloud contact timing during the Skill.</p>
+<p>For a Sacrificial weapon, use <code>E?</code> for a recast that depends on the reset. Team Optimize samples the imported weapon's proc chance at its refinement. In KQM, lock the weapon and its refinement to preview that setup.</p>
+<p>Character-specific options include <code>CA[beams=2]</code> for Sandrone, <code>CA[bullets=4]</code> for Chasca, <code>C3F</code> for Mavuika, <code>hE[stacks=1]</code> for Beidou, and <code>N3[movement=4]</code> for Iansan's movement tracking. The rotation writer lists supported options.</p>
+
+<h2 id="benchmark">Match the source benchmark</h2>
+<ol>
+<li>Send a build for each team member, including weapon refinement, artifact sets, main stats, aggregate substats, and the original character and talent levels.</li>
+<li>Set enemy level, resistance, and freeze immunity explicitly. If the source records seconds per swap, convert to frames at 60 FPS. For example, <code>0.2 × 60 = 12</code> frames.</li>
+<li>For a score averaged over rotations 2–4, put rotation 1 in <code>opener</code>. Write all three scored rotations in order in <code>text</code>, set <code>rotations</code> to <code>1</code>, and leave <code>countOpener</code> false. Write each Burst and no-Burst branch explicitly when the source alternates them. Stellar counts the flattened sequence as one rotation.</li>
+<li>Send the source damage and time as a matched pair. For example, a 3-rotation average of 6,346,000 damage over 19 seconds per cycle yields 334,000 DPS. State the window, swap time, and enemy assumptions in <code>reference.note</code>.</li>
+</ol>
+<p>For example, this team fragment scores three loops in the order without Burst, with Burst, without Burst. The opener plays the Burst version first to establish the rotation state. The benchmark values are illustrative. Supply the members and builds alongside this fragment.</p>
+<pre><code>{
+  "rotation": {
+    "opener": "Odette EE -&gt; Faruzan EQ -&gt; Vodyanitsa E -&gt; Vesna E 2(N1CE) Q E 2(N1CE)",
+    "text": "Odette EE -&gt; Faruzan EQ -&gt; Vodyanitsa E -&gt; Vesna E 2(N1CE) N3C E 2(N1CE) -&gt; Odette EE -&gt; Faruzan EQ -&gt; Vodyanitsa E -&gt; Vesna E 2(N1CE) Q E 2(N1CE) -&gt; Odette EE -&gt; Faruzan EQ -&gt; Vodyanitsa E -&gt; Vesna E 2(N1CE) N3C E 2(N1CE) -&gt; Odette",
+    "rotations": 1,
+    "countOpener": false,
+    "ping": 100,
+    "swapFrames": 12
+  },
+  "enemy": { "level": 100, "resistance": 10, "freezeImmune": true },
+  "reference": {
+    "dps": 334000,
+    "damage": 6346000,
+    "rotationSeconds": 19,
+    "note": "Average of rotations 2–4. 0.2 s swap. Freeze-immune enemy."
+  }
+}</code></pre>
+<p>When comparing results, use Team Optimize with the imported builds. The benchmark comes from your source, and Stellar calculates DPS from its own replay. Explicit waits such as <code>W45f</code> carry scripted gaps. Per-hit timestamps, frame overrides, timed manual buffs, and combat logs belong to the source calculation. Constant stat bonuses can go in <code>buffs</code>.</p>
 
 <h2 id="code">4. Code</h2>
 <div class="note"><b>Build each link when the page renders</b> and put it on a plain <code>&lt;a target="_blank"&gt;</code>. Building it inside a click handler and then calling <code>window.open</code> after an <code>await</code> gets the new tab blocked as a popup.</div>
@@ -197,18 +233,19 @@ const link = 'https://stellaroptimizer.com/#/teams/import?data=z.' +
 
 <h2 id="behavior">5. What happens</h2>
 <ol>
-<li>The link opens a preview of each team: source, members, builds, rotation, your <code>reference</code>, and any problems. Nothing is saved yet.</li>
-<li><b>Import team</b> adds a new team. Your builds become theorycraft builds, and the rotation is played on Team optimize and KQM. The player's existing teams, characters and artifacts are never changed.</li>
-<li>On the team, the player picks <b>Imported builds</b> (run your builds as they are) or <b>My builds</b> (switch to their own characters, weapons and artifacts and optimize them). Members they don't own keep your build.</li>
+<li>The preview shows the source, members, builds, rotation, and benchmark. The rotation preview flags skipped actions and unrecognized character names.</li>
+<li><b>Import team</b> creates a new team and saves the supplied builds as theorycraft builds. Team Optimize evaluates those builds. KQM uses its own build search and assumptions, with supported imported settings such as constellation and manual ER targets.</li>
+<li><b>Calculate DPS</b> evaluates a fully fixed imported team. <b>My builds</b> switches available members to the player's own gear for optimization.</li>
 </ol>
 
 <h2 id="rules">6. Rules</h2>
 <ul>
-<li><b>Errors</b> stop that team from being imported, with a message; other teams in the link still import. An error is: an unknown character, weapon, set or stat key; a weapon of the wrong type; a main stat a slot can't have; sets over 5 pieces or counts other than 2 and 4; a character twice; 0 or more than 4 members.</li>
+<li><b>Errors</b> stop that team from being imported, with a message; other teams in the link still import. An error is: an unknown character, weapon, set or stat key; a weapon of the wrong type; a main stat a slot can't have; sets over 5 pieces or counts outside 1–5; a character twice; 0 or more than 4 members.</li>
+<li>Artifact set counts describe equipped pieces. Stellar keeps the active bonuses, so 3 and 5 pieces give the 2- and 4-piece bonuses and one Prayer piece keeps its one-piece bonus.</li>
 <li><b>Numbers</b> out of range are clamped to it. A value of the wrong type uses the default. Both are noted.</li>
-<li><b>Unknown fields</b> are ignored and listed as notes, which helps catch typos. Put your own data in <code>extensions</code>.</li>
+<li>Put exporter-specific metadata in <code>extensions</code>. Unknown fields are ignored. The preview reports unrecognized fields in the objects it validates.</li>
 <li><b>Compatibility</b>: new fields will be optional, so links made today keep working. A change that is not backward compatible gets a new <code>version</code>, and older versions stay readable. A link with a newer <code>version</code> than the site supports asks the player to reload.</li>
-<li><b>Limits</b>: 10 teams per link, 60,000 characters of payload, 512 KB of JSON after decompressing.</li>
+<li><b>Limits.</b> 10 teams per link, 60,000 payload characters, and 512,000 bytes of decoded JSON. Source links must be valid HTTPS URLs up to 500 characters. For keys available only in beta game data, use <code>https://gi-beta73.github.io</code> as the link origin.</li>
 </ul>
 </main>
 </body>

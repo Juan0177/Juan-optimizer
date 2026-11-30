@@ -129,7 +129,7 @@ export interface InventoryInvestJob {
   teamOpt: TeamOpt
   result: Pick<
     TeamOptResult,
-    'builds' | 'weapons' | 'attackStates' | 'rotationTime'
+    'builds' | 'weapons' | 'attackStates' | 'rotationTime' | 'writtenRotation'
   >
   cons: Partial<Record<CharacterKey, number>>
   signatures?: Partial<Record<CharacterKey, number>>
@@ -437,8 +437,13 @@ function runInventoryInvestJob(
   database: ArtCharDatabase,
   job: InventoryInvestJob
 ): InvestResult | undefined {
-  const { teamId, gender, teamOpt, result, cons, signatures, rotation, text } =
-    job
+  const { teamId, gender, teamOpt, result, cons, signatures, text } = job
+  const customText = text?.trim()
+  // Use the rotation that actually produced the result. A saved draft can coexist with
+  // hand-edited attack counts and a manually chosen rotation time.
+  const rotation = customText
+    ? (job.rotation ?? result.writtenRotation)
+    : result.writtenRotation
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
@@ -511,8 +516,8 @@ function runInventoryInvestJob(
   const useCalc =
     teamOpt.energySource === 'calculator' && !!teamOpt.energyCalculator
   const canSkipReplay =
-    !text?.trim() && Object.keys(cons).length === 0 && !weaponSimChanged
-  const activeText = text?.trim() || rotation?.text?.trim() || ''
+    !customText && Object.keys(cons).length === 0 && !weaponSimChanged
+  const activeText = customText || rotation?.text.trim() || ''
   if (!canSkipReplay && activeText && rotation) {
     const baseGear = simTeamOf(members, database).gear
     const gear: Partial<Record<CharacterKey, SimGear>> = { ...baseGear }

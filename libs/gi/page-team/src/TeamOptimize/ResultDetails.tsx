@@ -1,24 +1,71 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOpt } from '@genshin-optimizer/gi/db'
+import { objPathValue } from '@genshin-optimizer/common/util'
+import {
+  allLunarReactionKeys,
+  allStellarReactionKeys,
+  type CharacterKey,
+  type GenderKey,
+} from '@genshin-optimizer/gi/consts'
+import type { TeamOpt, TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import type { TeamOptHit, TeamOptResult } from '@genshin-optimizer/gi/ui'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
+import type {
+  TeamData,
+  TeamOptHit,
+  TeamOptResult,
+} from '@genshin-optimizer/gi/ui'
 import {
   DataContext,
   FieldDisplayList,
   NodeFieldDisplay,
+  resolveInfo,
   teamOptBonusStats,
   teamOptMembers,
   teamOptResultGear,
   teamOptUIData,
-  teamRotationHits,
+  teamRotationHitsAsync,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
-import type { NumNode } from '@genshin-optimizer/gi/wr'
-import { Box, ListItem, Skeleton, Typography } from '@mui/material'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { input, type NumNode } from '@genshin-optimizer/gi/wr'
+import {
+  allAdditive,
+  allAmplifying,
+  allElements,
+  allInputPremodKeys,
+  allTransformative,
+} from '@genshin-optimizer/gi/wr-types'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import {
+  alpha,
+  Box,
+  ButtonBase,
+  Collapse,
+  ListItem,
+  Skeleton,
+  Typography,
+} from '@mui/material'
+import {
+  memo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { useTranslation } from 'react-i18next'
+import { AttackName, useAttackInfo, variantColor } from './AttackName'
+import { groupAttacks, type MemberGear, totalHits } from './attackGroups'
+import { buffsForAttacker, type TeamBuff } from './buffs'
+import type { ExpandStore } from './expandStore'
 import { formatGain, formatHits, formatRate } from './format'
-import { numSx, type } from './ui'
+import {
+  PartConditions,
+  type PartLabel,
+  PartName,
+  useGroupParts,
+} from './MemberRotation'
+import { Unfold } from './Unfold'
+import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
 
 /** Each member's final stats and attacks with the result, and with what is equipped now */
 export interface ResultDetailsData {
@@ -28,10 +75,17 @@ export interface ResultDetailsData {
   now: Partial<Record<CharacterKey, Partial<Record<string, CalcResult>>>>
   /** Per member: its data with the result (where the formulas' values come from) */
   data: Partial<Record<CharacterKey, UIData>>
-  /** Per member and attack: its hits with the result, run by run, each with its formula */
-  hits: Partial<Record<CharacterKey, TeamOptHit[][]>>
+  /** Per member: its other damage stats that are not 0 (DMG Bonus, crit for one attack type...) */
+  extras: Partial<Record<CharacterKey, [string, CalcResult][]>>
   /** ...and with what is equipped now */
-  nowHits: Partial<Record<CharacterKey, TeamOptHit[][]>>
+  nowExtras: Partial<Record<CharacterKey, Partial<Record<string, CalcResult>>>>
+  /**
+   * Per member and attack: its hits with the result, run by run, each with its formula (absent:
+   * still computing, after the stats)
+   */
+  hits?: Partial<Record<CharacterKey, TeamOptHit[][]>>
+  /** ...and with what is equipped now */
+  nowHits?: Partial<Record<CharacterKey, TeamOptHit[][]>>
 }
 
 /** A member's Basic Stats, as its page lists them (HP, ATK, ..., its element's DMG Bonus) */
@@ -47,71 +101,249 @@ export function basicStats(data: UIData): [string, CalcResult][] {
   return [...nodes].map(([key, node]) => [key, data.get(node)])
 }
 
+/**
+ * The stats behind a member's damage that its Basic Stats leave out: DMG Bonus by attack, element
+ * and reaction, flat DMG increases, crit for one attack type, Lunar and Stellar multipliers, the
+ * enemy's DEF taken away, Shield Strength
+ */
+const EXTRA_STATS = allInputPremodKeys.filter(
+  (key) =>
+    /(_dmg_|_dmgInc|_critRate_|_critDMG_|_baseDmg_|_specialDmg_|_reactionDmgInc|_directDmgInc|_mult_)$/.test(
+      key
+    ) ||
+    key === 'enemyDefRed_' ||
+    key === 'enemyDefIgn_' ||
+    key === 'shield_'
+)
+
+const REACTIONS: ReadonlySet<string> = new Set([
+  ...allTransformative,
+  ...allAmplifying,
+  ...allAdditive,
+  ...allLunarReactionKeys,
+  ...allStellarReactionKeys,
+])
+const ELEMENTS: ReadonlySet<string> = new Set(allElements)
+
+/** The elements and reactions a member's attacks deal (as their display names the hits) */
+export function attackKinds(
+  data: UIData,
+  attacks: readonly TeamOptAttack[]
+): Set<string> {
+  const kinds = new Set<string>()
+  const display = data.getDisplay()
+  for (const attack of attacks) {
+    const node = objPathValue(display, attack.path) as CalcResult | undefined
+    const info = node?.info && resolveInfo(node.info)
+    for (const kind of [
+      info?.variant,
+      info?.subVariant,
+      attack.reaction,
+      attack.element,
+    ])
+      if (kind) kinds.add(kind)
+  }
+  return kinds
+}
+
+/**
+ * A member's extra stats (`EXTRA_STATS`) that are not 0 and not among `shown`; one for an element
+ * or a reaction only when its attacks deal it (a team's Lunar-Bloom bonus means nothing to a
+ * member who never triggers it)
+ */
+export function extraStats(
+  data: UIData,
+  shown: readonly string[],
+  kinds: ReadonlySet<string>
+): [string, CalcResult][] {
+  return EXTRA_STATS.flatMap((key) => {
+    if (shown.includes(key)) return []
+    const prefix = key.slice(0, key.indexOf('_'))
+    if ((REACTIONS.has(prefix) || ELEMENTS.has(prefix)) && !kinds.has(prefix))
+      return []
+    const calc = data.get(input.total[key as keyof typeof input.total])
+    return calc.value ? [[key, calc] as [string, CalcResult]] : []
+  })
+}
+
 /** An attack's damage per rotation: each run's hits times one of its hits */
 const attackTotal = (runs: readonly TeamOptHit[] | undefined) =>
   runs?.reduce((total, run) => total + run.hits * (run.hit?.value ?? 0), 0)
 
 const cache = new WeakMap<TeamOptResult, Map<string, ResultDetailsData>>()
+/** A computation under way (a prefetch and an opening share it), and its stats once known */
+interface Pending {
+  task: Promise<ResultDetailsData>
+  stats?: ResultDetailsData
+  listeners: Set<(stats: ResultDetailsData) => void>
+}
+const pending = new WeakMap<TeamOptResult, Map<string, Pending>>()
+
+/** The details of `result` for `key`, computed in slices with the page's other tasks between them */
+async function computeDetails(
+  database: ReturnType<typeof useDatabase>,
+  teamId: string,
+  gender: GenderKey,
+  teamOpt: TeamOpt,
+  result: TeamOptResult,
+  /** The stats, before the hits (most of the time) are computed */
+  onStats: (stats: ResultDetailsData) => void
+): Promise<ResultDetailsData> {
+  await yieldTask()
+  const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+  const gear = teamOptResultGear(database, teamId, result)
+  const rotation = {
+    attacks: teamOpt.attacks,
+    mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
+    onField: teamOpt.onField,
+    bonusStats: teamOptBonusStats(teamOpt, keys),
+  }
+  const after = teamOptUIData(database, teamId, gender, teamOpt, result)
+  const now = teamOptUIData(database, teamId, gender, teamOpt)
+  const value: ResultDetailsData = {
+    after: {},
+    now: {},
+    extras: {},
+    nowExtras: {},
+    data: after ?? {},
+  }
+  for (const characterKey of keys) {
+    const a = after?.[characterKey]
+    const n = now?.[characterKey]
+    const basic = a && basicStats(a)
+    const shown = basic?.map(([k]) => k) ?? []
+    if (a && basic) {
+      value.after[characterKey] = basic
+      value.extras[characterKey] = extraStats(
+        a,
+        shown,
+        attackKinds(a, teamOpt.attacks[characterKey] ?? [])
+      )
+    }
+    if (n) {
+      value.now[characterKey] = Object.fromEntries(basicStats(n))
+      value.nowExtras[characterKey] = Object.fromEntries(
+        (value.extras[characterKey] ?? []).map(([k]) => [
+          k,
+          n.get(input.total[k as keyof typeof input.total]),
+        ])
+      )
+    }
+  }
+  onStats({ ...value })
+  const hits = await teamRotationHitsAsync([
+    database,
+    teamId,
+    gender,
+    { ...rotation, ...gear },
+  ])
+  const nowHits = await teamRotationHitsAsync([
+    database,
+    teamId,
+    gender,
+    rotation,
+  ])
+  return { ...value, hits: hits ?? {}, nowHits: nowHits ?? {} }
+}
 
 /**
- * What the expanded result cards show, computed once they are opened (in the background) and
- * kept per result; `version` (e.g. after equipping the result) computes "now" again.
+ * What the expanded result cards show, kept per result: computed once the page is idle after the
+ * result shows (so the cards open on it at once), or at once when they are opened first, in slices
+ * either way (a team's hits take up to a second); `version` (e.g. after equipping the result)
+ * computes "now" again.
  */
 export function useResultDetails(
   teamId: string,
   teamOpt: TeamOpt,
   result: TeamOptResult,
-  open: boolean,
+  /** The cards are open: computed at once then (else once the page is idle) */
+  open: ExpandStore,
   version: unknown
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const key = JSON.stringify([gender, version])
-  const [details, setDetails] = useState(() => cache.get(result)?.get(key))
+  // (whose they are: a result's details are never shown for another)
+  const [state, setState] = useState<{
+    result: TeamOptResult
+    key: string
+    details: ResultDetailsData
+  }>()
+  const setDetails = (details: ResultDetailsData) =>
+    setState({ result, key, details })
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `gender` and `version`
   useEffect(() => {
-    if (!open) return undefined
     const cached = cache.get(result)?.get(key)
     if (cached) {
       setDetails(cached)
       return undefined
     }
-    const timer = setTimeout(() => {
-      const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      const gear = teamOptResultGear(database, teamId, result)
-      const rotation = {
-        attacks: teamOpt.attacks,
-        mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
-        onField: teamOpt.onField,
-        bonusStats: teamOptBonusStats(teamOpt, keys),
+    let cancelled = false
+    const onStats = (stats: ResultDetailsData) => {
+      if (!cancelled) setDetails(stats)
+    }
+    let entry: Pending | undefined
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      const perResult = pending.get(result) ?? new Map<string, Pending>()
+      pending.set(result, perResult)
+      entry = perResult.get(key)
+      if (!entry) {
+        const created: Pending = {
+          listeners: new Set(),
+          task: undefined as never,
+        }
+        created.task = computeDetails(
+          database,
+          teamId,
+          gender,
+          teamOpt,
+          result,
+          (stats) => {
+            created.stats = stats
+            for (const listener of created.listeners) listener(stats)
+          }
+        ).then((value) => {
+          const done = cache.get(result) ?? new Map()
+          done.set(key, value)
+          cache.set(result, done)
+          perResult.delete(key)
+          return value
+        })
+        entry = created
+        perResult.set(key, created)
       }
-      const after = teamOptUIData(database, teamId, gender, teamOpt, result)
-      const now = teamOptUIData(database, teamId, gender, teamOpt)
-      const value: ResultDetailsData = {
-        after: {},
-        now: {},
-        data: after ?? {},
-        hits:
-          teamRotationHits(database, teamId, gender, {
-            ...rotation,
-            ...gear,
-          }) ?? {},
-        nowHits: teamRotationHits(database, teamId, gender, rotation) ?? {},
-      }
-      for (const characterKey of keys) {
-        const a = after?.[characterKey]
-        const n = now?.[characterKey]
-        if (a) value.after[characterKey] = basicStats(a)
-        if (n) value.now[characterKey] = Object.fromEntries(basicStats(n))
-      }
-      const perResult = cache.get(result) ?? new Map()
-      perResult.set(key, value)
-      cache.set(result, perResult)
-      setDetails(value)
-    }, 0)
-    return () => clearTimeout(timer)
+      if (entry.stats) onStats(entry.stats)
+      entry.listeners.add(onStats)
+      const own = entry
+      void own.task.then((value) => {
+        own.listeners.delete(onStats)
+        if (!cancelled) setDetails(value)
+      })
+    }
+    if (open.get()) start()
+    const unsubscribe = open.subscribe(() => {
+      if (open.get()) start()
+    })
+    const idle =
+      typeof requestIdleCallback === 'function'
+        ? requestIdleCallback(start, { timeout: 4000 })
+        : undefined
+    const timer = idle === undefined ? setTimeout(start, 1500) : undefined
+    return () => {
+      cancelled = true
+      unsubscribe()
+      entry?.listeners.delete(onStats)
+      if (idle !== undefined) cancelIdleCallback(idle)
+      clearTimeout(timer)
+    }
   }, [open, database, teamId, teamOpt, result, key])
-  return open ? details : undefined
+  // (kept while the cards fold away: they show it until they are closed)
+  return state?.result === result && state.key === key
+    ? state.details
+    : cache.get(result)?.get(key)
 }
 
 /** A section's label in an expanded card (sentence case, as every label) */
@@ -124,23 +356,36 @@ export const listSx = {
   '& .MuiTypography-root': { fontSize: '0.8125rem' },
 } as const
 
+/** A card's stat rows: plain lines between hairlines; a row's formula (?) comes up on hover */
+const statsSx = {
+  m: 0,
+  borderRadius: 0,
+  bgcolor: 'transparent',
+  '> .MuiListItem-root:nth-of-type(odd), > .MuiListItem-root:nth-of-type(even)':
+    { backgroundColor: 'transparent' },
+  '> .MuiListItem-root + .MuiListItem-root': { borderTop: hairline },
+  '& .MuiListItem-root': { px: 0.25, py: 0.375 },
+  '& .MuiTypography-root': { fontSize: '0.8125rem' },
+  '@media (hover: hover)': {
+    '& [data-testid="HelpIcon"]': { opacity: 0, transition: 'opacity .12s' },
+    '& .MuiListItem-root:hover [data-testid="HelpIcon"]': { opacity: 0.8 },
+  },
+} as const
+
 /**
- * A member's final stats with the result and the damage of each of its attacks, as its page
- * shows them: every value with its formula (the ? on each row), against what is equipped now.
- * An attack's hits that get different buffs (a buff for its first hits only) are listed apart.
+ * A member's final stats with the result, as its page shows them: every value with its formula
+ * (the ? on each row), against what is equipped now. Stats that are 0 are left out, but for its
+ * element's DMG Bonus; its other damage stats follow when not 0 (its attacks' damage is folded
+ * under them, `MemberDamageFold`).
  * Memoized: its card re-renders on a toggle's press, these rows need not.
  */
 export const MemberDetails = memo(function MemberDetails({
   characterKey,
   details,
-  teamOpt,
-  rotationTime,
   compare = false,
 }: {
   characterKey: CharacterKey
   details: ResultDetailsData | undefined
-  teamOpt: TeamOpt
-  rotationTime?: number
   /** Changes against the equipped build are shown */
   compare?: boolean
 }) {
@@ -148,9 +393,8 @@ export const MemberDetails = memo(function MemberDetails({
   const data = details?.data[characterKey]
   const stats = details?.after[characterKey]
   const now = compare ? details?.now[characterKey] : undefined
-  const attacks = teamOpt.attacks[characterKey] ?? []
-  const hits = details?.hits[characterKey]
-  const nowHits = compare ? details?.nowHits[characterKey] : undefined
+  const extras = details?.extras[characterKey]
+  const nowExtras = compare ? details?.nowExtras[characterKey] : undefined
   // the rows' formulas are this member's
   const context = useMemo(() => data && { data, teamData: {} as never }, [data])
   if (!details)
@@ -167,141 +411,601 @@ export const MemberDetails = memo(function MemberDetails({
       </Box>
     )
   if (!context) return null
+  const ownBonus = `${getCharEle(characterKey)}_dmg_`
+  const section = (title: string, body: ReactNode, aside?: ReactNode) => (
+    <Box component="section" aria-label={title}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: 1,
+          mb: 0.5,
+        }}
+      >
+        <Typography component="span" sx={labelSx}>
+          {title}
+        </Typography>
+        {aside && (
+          <Typography sx={{ ...type.label, fontWeight: 400 }}>
+            {aside}
+          </Typography>
+        )}
+      </Box>
+      {body}
+    </Box>
+  )
   return (
     <DataContext.Provider value={context}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Box>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              gap: 1,
-              mb: 0.75,
-            }}
-          >
-            <Typography component="span" sx={labelSx}>
-              {t('teamOpt.result.stats', 'Final stats')}
-            </Typography>
-            {compare && (
-              <Typography sx={{ ...type.label, fontWeight: 400 }}>
-                {t('teamOpt.result.vsNow', 'change vs equipped now')}
-              </Typography>
-            )}
-          </Box>
-          <FieldDisplayList sx={listSx}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {section(
+          t('teamOpt.result.stats', 'Final stats'),
+          <FieldDisplayList sx={statsSx}>
             {stats?.map(([key, calc]) => (
               <NodeFieldDisplay
                 key={key}
                 calcRes={calc}
                 compareCalcRes={now?.[key]}
                 component={ListItem}
-                // as on the character's page: these are listed at 0 too
-                showZero={
-                  key === 'eleMas' || key.endsWith('dmg_') || key === 'heal_'
-                }
+                showZero={key === 'eleMas' || key === ownBonus}
               />
             ))}
-          </FieldDisplayList>
-        </Box>
-        <Box>
-          <Typography component="span" sx={{ ...labelSx, mb: 0.75 }}>
-            {t('teamOpt.result.hitsTitle', 'Damage per hit, in the rotation')}
-          </Typography>
-          {!attacks.length ? (
-            <Typography sx={{ ...type.label, fontWeight: 400 }}>
-              {t('teamOpt.result.noAttacks', 'No attacks in the rotation.')}
-            </Typography>
-          ) : (
-            <FieldDisplayList sx={listSx}>
-              {attacks.map((attack, i) => {
-                const runs = hits?.[i] ?? []
-                const total = attackTotal(runs) ?? 0
-                const before = attackTotal(nowHits?.[i])
-                const change =
-                  before !== undefined && before > 0
-                    ? total / before - 1
-                    : undefined
-                return (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the rotation's attacks, in order
-                  <ListItem key={i} sx={{ display: 'block' }}>
-                    {runs.map((run, r) => (
-                      <Box
-                        // biome-ignore lint/suspicious/noArrayIndexKey: an attack's runs, in order
-                        key={r}
-                        sx={{ '& > *': { py: 0 } }}
-                      >
-                        <NodeFieldDisplay
-                          calcRes={run.hit}
-                          compareCalcRes={nowHits?.[i]?.[r]?.hit}
-                          component={Box}
-                          showZero
-                        />
-                        {runs.length > 1 && (
-                          <Typography
-                            component="div"
-                            sx={{ ...type.label, ...numSx, fontWeight: 400 }}
-                          >
-                            {run.excluded.length
-                              ? t('teamOpt.result.runWithout', {
-                                  count: run.excluded.length,
-                                  hits: formatHits(run.hits),
-                                  defaultValue:
-                                    '×{{hits}} without {{count}} limited buff',
-                                })
-                              : t('teamOpt.result.runWith', {
-                                  hits: formatHits(run.hits),
-                                  defaultValue: '×{{hits}} with every buff',
-                                })}
-                          </Typography>
-                        )}
-                      </Box>
-                    ))}
-                    {/* the attack in the rotation: its hits, what they add up to */}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'baseline',
-                        justifyContent: 'space-between',
-                        gap: 1,
-                      }}
-                    >
-                      <Typography
-                        sx={{ ...type.label, ...numSx, fontWeight: 400 }}
-                      >
-                        {t('teamOpt.result.attackHits', {
-                          hits: formatHits(attack.hits),
-                          defaultValue: '×{{hits}} per rotation',
-                        })}
-                      </Typography>
-                      <Typography
-                        sx={{ ...numSx, fontSize: 12.5, whiteSpace: 'nowrap' }}
-                      >
-                        <Box component="span" sx={{ fontWeight: 600 }}>
-                          {formatRate(total, rotationTime)}
-                          {rotationTime ? ' DPS' : ''}
-                        </Box>
-                        {change !== undefined && Math.abs(change) >= 0.0005 && (
-                          <Box
-                            component="span"
-                            sx={{
-                              ml: 0.75,
-                              fontWeight: 600,
-                              color: change > 0 ? 'success.main' : 'error.main',
-                            }}
-                          >
-                            {formatGain(change, i18n?.language)}
-                          </Box>
-                        )}
-                      </Typography>
-                    </Box>
-                  </ListItem>
-                )
-              })}
+          </FieldDisplayList>,
+          compare && t('teamOpt.result.vsNow', 'change vs equipped now')
+        )}
+        {!!extras?.length &&
+          section(
+            t('teamOpt.result.bonuses', 'Bonuses'),
+            <FieldDisplayList sx={statsSx}>
+              {extras.map(([key, calc]) => (
+                <NodeFieldDisplay
+                  key={key}
+                  calcRes={calc}
+                  compareCalcRes={nowExtras?.[key]}
+                  component={ListItem}
+                />
+              ))}
             </FieldDisplayList>
           )}
-        </Box>
       </Box>
     </DataContext.Provider>
   )
 })
+
+/**
+ * A member's attacks' damage, folded under its stats (the rotation above lists it too): the
+ * header opens it on every card (`damageOpen`), its rows mount then
+ */
+export const MemberDamageFold = memo(function MemberDamageFold({
+  characterKey,
+  details,
+  teamOpt,
+  rotationTime,
+  compare = false,
+  teamData,
+  buffs,
+  onField,
+  gear,
+  damageOpen,
+}: {
+  characterKey: CharacterKey
+  details: ResultDetailsData | undefined
+  teamOpt: TeamOpt
+  rotationTime?: number
+  /** Changes against the equipped build are shown */
+  compare?: boolean
+  teamData: TeamData | undefined
+  /** The team's buffs: the parts are named as the rotation names them */
+  buffs: readonly TeamBuff[]
+  /** Who is on the field by default */
+  onField: CharacterKey
+  /** The result's weapons and sets: parts that differ only in gear nobody holds are one */
+  gear?: MemberGear
+  /** The cards' fold (shared: they open together) */
+  damageOpen: ExpandStore
+}) {
+  const { t } = useTranslation('page_team')
+  const open = useSyncExternalStore(
+    damageOpen.subscribe,
+    damageOpen.get,
+    damageOpen.get
+  )
+  const data = details?.data[characterKey]
+  const context = useMemo(() => data && { data, teamData: {} as never }, [data])
+  return (
+    <Box component="section">
+      <ButtonBase
+        onClick={damageOpen.toggle}
+        aria-expanded={open}
+        sx={(theme) => ({
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'flex-start',
+          alignItems: 'center',
+          gap: 0.5,
+          mx: -0.25,
+          px: 0.25,
+          py: 0.5,
+          borderRadius: 1,
+          textAlign: 'left',
+          ...quickSx,
+          '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.035) },
+          ...focusSx,
+        })}
+      >
+        <ExpandMoreIcon
+          aria-hidden
+          sx={{
+            fontSize: 18,
+            color: 'text.secondary',
+            transform: open ? 'none' : 'rotate(-90deg)',
+            transition: `transform .18s ${tokens.ease}`,
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          }}
+        />
+        <Typography component="span" sx={labelSx}>
+          {t('teamOpt.result.damageTitle', 'Damage in the rotation')}
+        </Typography>
+      </ButtonBase>
+      {/* (mounted folded, filled in once idle: opening only unfolds it) */}
+      <Unfold open={open} duration={180} bleed={0.5}>
+        <Box sx={{ pt: 0.5 }}>
+          {context ? (
+            <DataContext.Provider value={context}>
+              <MemberDamage
+                characterKey={characterKey}
+                data={context.data}
+                attacks={teamOpt.attacks[characterKey]}
+                hits={details?.hits?.[characterKey]}
+                nowHits={compare ? details?.nowHits?.[characterKey] : undefined}
+                pending={!details?.hits}
+                rotationTime={rotationTime}
+                teamData={teamData}
+                buffs={buffs}
+                onField={onField}
+                gear={gear}
+              />
+            </DataContext.Provider>
+          ) : (
+            <Skeleton variant="rounded" height={38} />
+          )}
+        </Box>
+      </Unfold>
+    </Box>
+  )
+})
+
+/**
+ * A member's attacks' damage: grouped as the rotation groups them, most damage first; one opens
+ * to its hits (and a group to its parts), an attack's hits that get different buffs listed apart
+ */
+const MemberDamage = memo(function MemberDamage({
+  characterKey,
+  data,
+  attacks,
+  hits,
+  nowHits,
+  pending,
+  rotationTime,
+  teamData,
+  buffs,
+  onField,
+  gear,
+}: {
+  characterKey: CharacterKey
+  data: UIData
+  attacks: readonly TeamOptAttack[] | undefined
+  hits: TeamOptHit[][] | undefined
+  nowHits: TeamOptHit[][] | undefined
+  /** The hits are still being computed */
+  pending: boolean
+  rotationTime?: number
+  teamData: TeamData | undefined
+  buffs: readonly TeamBuff[]
+  onField: CharacterKey
+  gear?: MemberGear
+}) {
+  const { t, i18n } = useTranslation('page_team')
+  const groups = useMemo(() => groupAttacks(attacks ?? []), [attacks])
+  const ownBuffs = useMemo(
+    () => buffsForAttacker(buffs, characterKey),
+    [buffs, characterKey]
+  )
+  const parts = useGroupParts(
+    groups,
+    attacks ?? [],
+    onField,
+    ownBuffs,
+    teamData,
+    gear
+  )
+  const list = attacks ?? []
+  if (!list.length)
+    return (
+      <Typography sx={{ ...type.label, fontWeight: 400 }}>
+        {t('teamOpt.result.noAttacks', 'No attacks in the rotation.')}
+      </Typography>
+    )
+  if (pending)
+    return (
+      <Box
+        aria-busy
+        sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
+      >
+        {groups.slice(0, 6).map(({ key }) => (
+          <Skeleton key={key} variant="rounded" height={38} />
+        ))}
+      </Box>
+    )
+  const totalOf = (of: readonly number[]) =>
+    of.reduce((sum, i) => sum + (attackTotal(hits?.[i]) ?? 0), 0)
+  const beforeOf = (of: readonly number[]) => {
+    if (!nowHits) return undefined
+    let sum = 0
+    for (const i of of) {
+      const before = attackTotal(nowHits[i])
+      if (before === undefined) return undefined
+      sum += before
+    }
+    return sum
+  }
+  // (parts that differ only in gear nobody holds: their runs side by side, hits added)
+  const runsOf = (
+    source: TeamOptHit[][] | undefined,
+    of: readonly number[]
+  ) => {
+    const lists = of.map((i) => source?.[i] ?? [])
+    const [first = []] = lists
+    return lists.every((l) => l.length === first.length)
+      ? first.map((run, r) => ({
+          ...run,
+          hits: lists.reduce((sum, l) => sum + l[r].hits, 0),
+        }))
+      : first
+  }
+  const hitRuns = (of: readonly number[], part: boolean) => (
+    <HitRuns
+      runs={runsOf(hits, of)}
+      nowRuns={nowHits && runsOf(nowHits, of)}
+      hits={part ? totalHits(of.map((i) => list[i])) : undefined}
+    />
+  )
+  const rows = groups
+    .map((group) => ({ ...group, total: totalOf(group.indices) }))
+    .sort((a, b) => b.total - a.total)
+  const memberTotal = rows.reduce((sum, row) => sum + row.total, 0)
+  return (
+    <Box
+      role="list"
+      sx={{
+        '& > [role=listitem] + [role=listitem]': { borderTop: hairline },
+      }}
+    >
+      {rows.map(({ key, indices, total }) => {
+        const groupParts =
+          indices.length > 1 && (parts.get(key)?.length ?? 2) > 1
+            ? (parts.get(key) ??
+              indices.map((i) => ({
+                indices: [i],
+                label: undefined as PartLabel | undefined,
+              })))
+            : undefined
+        const hitCount = formatHits(totalHits(indices.map((i) => list[i])))
+        return (
+          <DamageRow
+            key={key}
+            data={data}
+            attack={list[indices[0]]}
+            meta={[
+              ...(groupParts
+                ? [
+                    t('teamOpt.rotation.parts', {
+                      defaultValue: '{{count}} parts',
+                      count: groupParts.length,
+                    }),
+                  ]
+                : []),
+              t('teamOpt.result.attackHits', {
+                hits: hitCount,
+                defaultValue: '×{{hits}} per rotation',
+              }),
+            ].join(' · ')}
+            total={total}
+            before={beforeOf(indices)}
+            share={memberTotal > 0 ? total / memberTotal : 0}
+            rotationTime={rotationTime}
+          >
+            {groupParts
+              ? groupParts.map(({ indices: of, label }) => (
+                  <Box key={of[0]} sx={{ minWidth: 0 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        minWidth: 0,
+                        mb: 0.25,
+                      }}
+                    >
+                      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                        {label ? (
+                          <PartName
+                            part={label}
+                            onField={list[of[0]].onField ?? onField}
+                          />
+                        ) : (
+                          <AttackName
+                            data={data}
+                            path={list[of[0]].path}
+                            oneLine
+                            playedElement={list[of[0]].element}
+                          />
+                        )}
+                      </Box>
+                      <DamageFigure
+                        total={totalOf(of)}
+                        before={beforeOf(of)}
+                        rotationTime={rotationTime}
+                        small
+                      />
+                    </Box>
+                    {label && <PartConditions part={label} indent={false} />}
+                    {hitRuns(of, true)}
+                  </Box>
+                ))
+              : hitRuns(indices, false)}
+          </DamageRow>
+        )
+      })}
+    </Box>
+  )
+})
+
+/**
+ * An attack (or a group of them) in a card: its name with its damage beside it, its hits and share
+ * of the member's damage under it, then a bar of that share in its color; it opens to its hits
+ */
+function DamageRow({
+  data,
+  attack,
+  meta,
+  total,
+  before,
+  share,
+  rotationTime,
+  children,
+}: {
+  data: UIData
+  /** Its first attack (a group's share the name) */
+  attack: TeamOptAttack
+  /** Its parts and hits */
+  meta: string
+  total: number
+  before: number | undefined
+  /** Of the member's damage */
+  share: number
+  rotationTime?: number
+  children: ReactNode
+}) {
+  const info = useAttackInfo(data, attack.path, attack.element)
+  // (its own: opening one re-renders it alone)
+  const [open, setOpen] = useState(false)
+  return (
+    <Box role="listitem">
+      <ButtonBase
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        sx={(theme) => ({
+          width: '100%',
+          display: 'grid',
+          gridTemplateColumns: '16px minmax(0, 1fr) auto',
+          columnGap: 0.75,
+          rowGap: 0.25,
+          alignItems: 'center',
+          textAlign: 'left',
+          px: 0.25,
+          py: 0.875,
+          borderRadius: 1,
+          ...quickSx,
+          '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.035) },
+          ...focusSx,
+        })}
+      >
+        <ExpandMoreIcon
+          aria-hidden
+          sx={{
+            fontSize: 18,
+            ml: -0.25,
+            color: 'text.secondary',
+            transform: open ? 'none' : 'rotate(-90deg)',
+            transition: `transform .18s ${tokens.ease}`,
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          }}
+        />
+        <Box sx={{ minWidth: 0 }}>
+          <AttackName
+            data={data}
+            path={attack.path}
+            oneLine
+            wrap
+            playedElement={attack.element}
+          />
+        </Box>
+        <DamageFigure
+          total={total}
+          before={before}
+          rotationTime={rotationTime}
+        />
+        <Typography
+          noWrap
+          sx={{ gridColumn: 2, ...type.label, ...numSx, fontWeight: 400 }}
+        >
+          {meta}
+        </Typography>
+        <Typography
+          sx={{
+            ...type.label,
+            ...numSx,
+            fontWeight: 400,
+            textAlign: 'right',
+          }}
+        >
+          {formatShare(share)}
+        </Typography>
+        <Box
+          aria-hidden
+          sx={(theme) => ({
+            gridColumn: '2 / 4',
+            height: 3,
+            mt: 0.375,
+            borderRadius: 2,
+            overflow: 'hidden',
+            bgcolor: alpha(theme.palette.text.primary, 0.07),
+          })}
+        >
+          <Box
+            sx={{
+              width: `${Math.min(100, share * 100)}%`,
+              height: '100%',
+              borderRadius: 'inherit',
+              bgcolor: variantColor(info?.element),
+              opacity: 0.75,
+            }}
+          />
+        </Box>
+      </ButtonBase>
+      <Collapse in={open} timeout={180} unmountOnExit>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1,
+            ml: '11px',
+            mb: 1,
+            pl: '13px',
+            borderLeft: hairline,
+          }}
+        >
+          {children}
+        </Box>
+      </Collapse>
+    </Box>
+  )
+}
+
+/** A share as the cards write it: one decimal under 10% */
+const formatShare = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`
+
+/** Damage per second (or per rotation), and its change against the equipped build */
+function DamageFigure({
+  total,
+  before,
+  rotationTime,
+  small = false,
+}: {
+  total: number
+  before: number | undefined
+  rotationTime?: number
+  /** A part's, under its attack's */
+  small?: boolean
+}) {
+  const { i18n } = useTranslation() // juanlab: the gain in the site's language
+  const change =
+    before !== undefined && before > 0 ? total / before - 1 : undefined
+  return (
+    <Typography
+      component="span"
+      sx={{
+        ...numSx,
+        fontSize: small ? 12 : 13,
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
+        textAlign: 'right',
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          fontWeight: small ? 500 : 650,
+          color: small ? 'text.secondary' : 'text.primary',
+        }}
+      >
+        {formatRate(total, rotationTime)}
+        {rotationTime ? ' DPS' : ''}
+      </Box>
+      {change !== undefined && Math.abs(change) >= 0.0005 && (
+        <Box
+          component="span"
+          sx={{
+            ml: 0.75,
+            fontWeight: 600,
+            color: change > 0 ? 'success.main' : 'error.main',
+          }}
+        >
+          {formatGain(change, i18n?.language)}
+        </Box>
+      )}
+    </Typography>
+  )
+}
+
+/**
+ * An attack's hit, with its formula: one line saying its hits per rotation, or one per run of
+ * hits that get different buffs; the value is one hit's damage
+ */
+function HitRuns({
+  runs,
+  nowRuns,
+  hits,
+}: {
+  runs: readonly TeamOptHit[]
+  nowRuns?: readonly TeamOptHit[]
+  /** A part's hits per rotation (its attack's row says them otherwise) */
+  hits?: number
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box
+      sx={{
+        '& > *': { py: '1px !important' },
+        '& .MuiTypography-root': { fontSize: 12.5 },
+      }}
+    >
+      {runs.map((run, r) => (
+        <NodeFieldDisplay
+          // biome-ignore lint/suspicious/noArrayIndexKey: an attack's runs, in order
+          key={r}
+          calcRes={run.hit}
+          compareCalcRes={nowRuns?.[r]?.hit}
+          component={Box}
+          showZero
+          label={
+            <Typography
+              component="span"
+              noWrap
+              sx={{ ...type.label, ...numSx, fontWeight: 400 }}
+            >
+              {runs.length === 1
+                ? hits === undefined
+                  ? t('teamOpt.result.hitOne', 'Each hit')
+                  : t('teamOpt.result.hitEach', {
+                      hits: formatHits(hits),
+                      defaultValue: 'Each hit · ×{{hits}} per rotation',
+                    })
+                : run.excluded.length
+                  ? t('teamOpt.result.runWithout', {
+                      count: run.excluded.length,
+                      hits: formatHits(run.hits),
+                      defaultValue: '×{{hits}} without {{count}} limited buff',
+                    })
+                  : t('teamOpt.result.runWith', {
+                      hits: formatHits(run.hits),
+                      defaultValue: '×{{hits}} with every buff',
+                    })}
+            </Typography>
+          }
+        />
+      ))}
+    </Box>
+  )
+}

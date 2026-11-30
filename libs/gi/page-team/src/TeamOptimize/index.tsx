@@ -35,6 +35,7 @@ import {
   kqmResultStandardChanged,
   kqmTeamOverrides,
   MOONGECKO_BOSS,
+  runEnemyOf,
   sameRunEnemy,
   startsWithoutEnergy,
   teamEnergyAuto,
@@ -87,6 +88,7 @@ import {
   useTeamOptBuffs,
 } from './buffs'
 import { DamageShare } from './DamageShare'
+import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
 import {
@@ -110,11 +112,14 @@ import { RotationTransfer } from './RotationTransfer'
 import {
   copyRotationFromKqm,
   copyRotationToKqm,
+  noteHandEdit,
   RotationConfigureButton,
   rotationIdOf,
   type SearchButton,
   setRotationDraft,
+  teamRunRotationForRun,
   useAppliedRotation,
+  useEditedByHand,
   useMemberNames,
   useRotationWriter,
   useSameRotations,
@@ -161,6 +166,7 @@ import {
   teamOptRunKey,
   useTeamOpt,
 } from './useTeamOpt'
+import { useTeamOptRefresh } from './useTeamOptRefresh'
 import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
 
@@ -335,6 +341,9 @@ export default function TeamBuildWorkspace({
   const writtenRotation = useAppliedRotation(
     rotationIdOf(teamId, mode === 'kqm')
   )
+  // (what a KQM run plays: none when its attacks were changed by hand since)
+  const kqmEditedByHand = useEditedByHand(teamId, true)
+  const kqmRunText = mode === 'kqm' && kqmEditedByHand ? '' : writtenRotation
   const { manual, chooseManual } = useManualStart(teamId, mode === 'kqm')
   // (each tab: its own rotation)
   const showStart = !attackCount && !writtenRotation && !manual
@@ -416,6 +425,16 @@ export default function TeamBuildWorkspace({
     ? teamLinkOwnGear(database, teamId)
     : undefined
   const poolSize = usePoolSize(members, teamOpt)
+  const hasDirectStats = members.some(
+    (member) =>
+      member.isTc &&
+      database.buildTcs.get(member.loadoutDatum.buildTcId)?.directStats
+  )
+  const calculateSelected =
+    (hasDirectStats && (!poolSize || !optimizable.length)) ||
+    (!!team?.importedFrom && members.every((member) => member.isTc))
+  const importSource = team?.importedFrom
+  const importReference = importSource?.referenceDps
   const [runDialog, setRunDialog] = useState(false)
   const startedHere = useRef<{ previous?: number; scroll: number }>()
   useEffect(() => setRunDialog(false), [mode])
@@ -429,12 +448,32 @@ export default function TeamBuildWorkspace({
       rotationOpen.set(false)
     hadAttacks.current = attackCount > 0
   }, [attackCount, writtenRotation, rotationOpen])
-  // Extra buffs: their count, and the section open when there are some
-  const extraCount = Object.values(teamOpt.bonusStats ?? {}).reduce(
-    (n, stats) => n + Object.values(stats ?? {}).filter((v) => !!v).length,
-    0
-  )
+  const extraBuffsId = useId()
+  const bonusCount = (stats: BonusStats | undefined) =>
+    Object.values(stats ?? {}).filter((value) => !!value).length
+  const characterBonusCount =
+    mode === 'inventory'
+      ? members.reduce(
+          (count, m) => count + bonusCount(m.teamChar.bonusStats),
+          0
+        )
+      : 0
+  const extraCount =
+    characterBonusCount +
+    (['team', ...memberKeys] as const).reduce(
+      (count, key) => count + bonusCount(teamOpt.bonusStats?.[key]),
+      0
+    )
   const [extraOpen, setExtraOpen] = useState(() => extraCount > 0)
+  useEffect(() => {
+    if (extraCount) setExtraOpen(true)
+  }, [mode, extraCount])
+  const showExtraBuffs = () => {
+    setExtraOpen(true)
+    requestAnimationFrame(() =>
+      document.getElementById(extraBuffsId)?.scrollIntoView({ block: 'start' })
+    )
+  }
   // (while it runs: its builds so far once it has some, else the last result)
   const roster = teamRoster(database, teamId)
   // (a run's builds: its members not on a theorycraft build, which it keeps as they are)
@@ -478,7 +517,7 @@ export default function TeamBuildWorkspace({
     kqmResult &&
     kqmRunKey(kqmResult.teamOpt) === kqmRunKey(teamOpt) &&
     !kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) &&
-    (kqmResult.rotation === 'played') === !!writtenRotation.trim() &&
+    (kqmResult.rotation === 'played') === !!kqmRunText.trim() &&
     !enemyChanged(kqmResult.enemy)
       ? kqmResult
       : undefined
@@ -553,16 +592,77 @@ export default function TeamBuildWorkspace({
     // (the biggest damage dealer's, as the KQM tab opens on its first member)
     setInspected(firstOptimized)
   }, [result?.savedAt])
-  // the result's settings with the attacks its run played (`TeamOptResult.attacks`); no result: the
-  // tab's
-  const resultAttacks =
-    gearComparison?.attacks ?? pickView?.attacks ?? result?.result.attacks
+  const hasPicks = !!gearComparison || Object.keys(picks).length > 0
+  const shownBase = useMemo(
+    () =>
+      picked && gearComparison
+        ? { ...picked, ...gearComparison }
+        : pickView && picked && hasPicks
+          ? { ...picked, ...pickView }
+          : picked,
+    [picked, gearComparison, pickView, hasPicks]
+  )
+  const inventoryRotationDocument = team?.rotationDocuments?.inventory
+  // Expose the preview only while these are still the inputs it was requested for.
+  const refreshInputs = useMemo(
+    () =>
+      mode === 'inventory' && shownBase && !running
+        ? {
+            shownBase,
+            teamOpt,
+            teamData,
+            requirementsKey,
+            inventoryRotationDocument,
+            enemyTeam,
+            roster,
+          }
+        : undefined,
+    [
+      mode,
+      shownBase,
+      running,
+      teamOpt,
+      teamData,
+      requirementsKey,
+      inventoryRotationDocument,
+      enemyTeam,
+      roster,
+    ]
+  )
+  const refresh = useTeamOptRefresh(database, refreshInputs)
+  const refreshed = refresh.state?.result
+  const shown = useMemo(
+    () =>
+      shownBase && refreshed
+        ? {
+            ...shownBase,
+            before: refreshed.before,
+            after: refreshed.after,
+            attacks: refreshed.attacks,
+            rotationTime: refreshed.rotationTime,
+            beforeRotationTime: refreshed.beforeRotationTime,
+            energy: refreshed.energy,
+            attackStates: refreshed.attackStates,
+            writtenRotation: refreshed.writtenRotation,
+          }
+        : shownBase,
+    [shownBase, refreshed]
+  )
   const savedSettings = result?.teamOpt
-  const resultSettings = savedSettings ?? teamOpt
+  const resultSettings = refreshed ? teamOpt : (savedSettings ?? teamOpt)
+  const replayedEnergyCalculator = refreshed?.refreshedEnergyCalculator
+  const resultAttacks =
+    refreshed?.attacks ??
+    gearComparison?.attacks ??
+    pickView?.attacks ??
+    picked?.attacks
   const baseResultTime =
-    picked?.rotationTime ?? resultSettings.rotationTime ?? rotationTime
+    picked?.rotationTime ?? savedSettings?.rotationTime ?? rotationTime
   const shownResultTime =
-    gearComparison?.rotationTime ?? pickView?.rotationTime ?? baseResultTime
+    refreshed?.rotationTime ??
+    gearComparison?.rotationTime ??
+    pickView?.rotationTime ??
+    baseResultTime
   const resultSettingsChanged = useMemo(
     () =>
       !!savedSettings &&
@@ -573,17 +673,13 @@ export default function TeamBuildWorkspace({
     () => ({
       ...resultSettings,
       ...(resultAttacks && { attacks: resultAttacks }),
+      ...(replayedEnergyCalculator && {
+        energyCalculator: replayedEnergyCalculator,
+      }),
       rotationTime: shownResultTime,
     }),
-    [resultAttacks, shownResultTime, resultSettings]
+    [resultAttacks, replayedEnergyCalculator, shownResultTime, resultSettings]
   )
-  const hasPicks = !!gearComparison || Object.keys(picks).length > 0
-  const shown =
-    picked && gearComparison
-      ? { ...picked, ...gearComparison }
-      : pickView && picked && Object.keys(picks).length
-        ? { ...picked, ...pickView }
-        : picked
   // (each tab's rotation search, on the rotation's line and in its writer: with the builds shown;
   // a rotation it finds opens in the writer, to be played there and used)
   const kqmRunTeamOpt = kqmRotation?.runTeamOpt
@@ -621,7 +717,7 @@ export default function TeamBuildWorkspace({
     !!kqmResult &&
     (kqmRunKey(kqmResult.teamOpt) !== kqmRunKey(teamOpt) ||
       kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-      (kqmResult.rotation === 'played') !== !!writtenRotation.trim() ||
+      (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
       enemyChanged(kqmResult.enemy))
   const teamBaseStale =
     !!result &&
@@ -630,7 +726,7 @@ export default function TeamBuildWorkspace({
       enemyChanged(result.enemy))
   // The Team optimize result for the current rotation & settings (absent when none or stale)
   const teamShown =
-    mode === 'inventory' && result && shown && !teamBaseStale
+    mode === 'inventory' && result && shown && (!teamBaseStale || refreshed)
       ? shown
       : undefined
   const teamShownTime = teamShown ? shownResultTime : rotationTime
@@ -744,10 +840,12 @@ export default function TeamBuildWorkspace({
   // equipped builds', or the KQM builds' played)
   const hasOpening = !!applications?.opening
   const liveOpening = hasOpening && startsWithoutEnergy(enemyTeam)
+  const resultEnemy = useMemo(
+    () => (refreshed && enemyTeam ? runEnemyOf(enemyTeam) : result?.enemy),
+    [refreshed, enemyTeam, result?.enemy]
+  )
   const resultFightEnemy =
-    result?.enemy && team && sameRunEnemy(result.enemy, team)
-      ? team
-      : result?.enemy
+    resultEnemy && team && sameRunEnemy(resultEnemy, team) ? team : resultEnemy
   const resultOpening = hasOpening && startsWithoutEnergy(resultFightEnemy)
   const cocoonSettings = useMemo(
     () =>
@@ -824,6 +922,20 @@ export default function TeamBuildWorkspace({
       : undefined
   }, [enemyTeam, fightNow, members])
   attackStatesNow.current = lowHp?.states
+  const recalculateDps = () => {
+    if (!shownBase) return
+    const { builds, weapons, optimized } = shownBase
+    void refresh.run({
+      teamId,
+      gender,
+      teamOpt: { ...teamOpt, rotationTime },
+      rotation: teamRunRotationForRun(database, gender, namesI18n, teamId),
+      attackStates: attackStatesNow.current,
+      maxWorkers: 1,
+      lowImpact: true,
+      refreshFrom: { builds, weapons, optimized },
+    })
+  }
   // the equipped builds' figures with that uptime too, as a run's: the fight they make sets it, so
   // it settles in a step or two (two states taking turns: the first kept)
   const wolfHistory = useRef<string[]>([])
@@ -861,6 +973,7 @@ export default function TeamBuildWorkspace({
     (characterKey: CharacterKey) =>
       (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => {
         if (running) return
+        noteHandEdit(database, teamId, mode === 'kqm')
         const shownList = teamShown
           ? shownTeamOpt.attacks[characterKey]
           : undefined
@@ -870,7 +983,15 @@ export default function TeamBuildWorkspace({
           )
         })
       },
-    [setTeamOpt, running, teamShown, shownTeamOpt.attacks]
+    [
+      setTeamOpt,
+      running,
+      teamShown,
+      shownTeamOpt.attacks,
+      database,
+      teamId,
+      mode,
+    ]
   )
   // the shown builds' rotation timeline: the written rotation played with their weapons and sets,
   // an attack's figures read with their builds (as the run counted them)
@@ -915,16 +1036,16 @@ export default function TeamBuildWorkspace({
   const resultCocoonSettings = useMemo(
     () =>
       shownOverrides &&
-      result?.enemy &&
-      (appliedStygianPreset(result.enemy) || resultOpening)
+      resultEnemy &&
+      (appliedStygianPreset(resultEnemy) || resultOpening)
         ? { ...shownOverrides, attacks: shownTeamOpt.attacks }
         : undefined,
-    [shownOverrides, result?.enemy, shownTeamOpt.attacks, resultOpening]
+    [shownOverrides, resultEnemy, shownTeamOpt.attacks, resultOpening]
   )
   const resultCocoon = useCocoonEvaluations(teamId, resultCocoonSettings, {
     cocoon:
-      !!result?.enemy &&
-      appliedStygianPreset(result.enemy)?.boss.id === MOONGECKO_BOSS,
+      !!resultEnemy &&
+      appliedStygianPreset(resultEnemy)?.boss.id === MOONGECKO_BOSS,
     opening: resultOpening ? applications?.opening?.attacks : undefined,
   })
   // Reveal only a result that this visit started. Rankings and restored results stay in place.
@@ -956,6 +1077,18 @@ export default function TeamBuildWorkspace({
     })
     return () => cancelAnimationFrame(frame)
   }, [mode, resultTime, teamId, rotationOpen])
+
+  const startInventoryRun = (useSelectedBuilds = calculateSelected) => {
+    startedHere.current = {
+      previous: resultTime,
+      scroll: window.scrollY,
+    }
+    void run(lowHp?.states, fightBuffs, useSelectedBuilds)
+  }
+  const openInventoryRun = () => {
+    if (calculateSelected) startInventoryRun()
+    else setRunDialog(true)
+  }
 
   if (!members.length) return <EmptyTeam teamId={teamId} />
 
@@ -1036,6 +1169,13 @@ export default function TeamBuildWorkspace({
                 )}
               />
             </Box>
+          )}
+          {mode === 'inventory' && (
+            <DirectStatsButton
+              teamId={teamId}
+              members={members}
+              disabled={running}
+            />
           )}
           {/* (the start screen has its own ways in: write, add attacks, import) */}
           {!showStart && (
@@ -1123,6 +1263,53 @@ export default function TeamBuildWorkspace({
             />
           )}
         </Box>
+        {mode === 'inventory' && importSource && !!importReference && (
+          <Box sx={{ mt: 0.75, display: 'grid', gap: 0.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={numSx}>
+              {importSource.name
+                ? t(
+                    'teamLink.headerReferenceNamed',
+                    '{{source}} reference · {{dps}} DPS',
+                    {
+                      source: importSource.name,
+                      dps: Math.round(importReference).toLocaleString(),
+                    }
+                  )
+                : t(
+                    'teamLink.headerReference',
+                    'Source reference · {{dps}} DPS',
+                    { dps: Math.round(importReference).toLocaleString() }
+                  )}
+            </Typography>
+            {(importSource.referenceRotationSeconds ||
+              importSource.referenceDamage ||
+              importSource.referenceNote) && (
+              <Typography variant="caption" color="text.secondary">
+                {[
+                  importSource.referenceRotationSeconds &&
+                    t('teamLink.referenceDuration', {
+                      defaultValue: '{{seconds}} s per source rotation',
+                      seconds:
+                        importSource.referenceRotationSeconds.toLocaleString(
+                          undefined,
+                          { maximumFractionDigits: 2 }
+                        ),
+                    }),
+                  importSource.referenceDamage &&
+                    t('teamLink.referenceDamage', {
+                      defaultValue: '{{damage}} damage',
+                      damage: Math.round(
+                        importSource.referenceDamage
+                      ).toLocaleString(),
+                    }),
+                  importSource.referenceNote,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Typography>
+            )}
+          </Box>
+        )}
         {writer.element}
         {mode === 'kqm' && showStart && (
           <Box
@@ -1394,34 +1581,37 @@ export default function TeamBuildWorkspace({
               </Box>
             )}
             {/* buffs the game data does not have (food, an Abyss blessing…): the panel's footer */}
-            <Disclosure
-              label={t(
-                'teamOpt.bonus.advanced',
-                'Extra buffs (food, blessings…)'
-              )}
-              count={
-                extraCount > 0
-                  ? t('teamOpt.extra.count', {
-                      defaultValue: '{{count}} buffs',
-                      count: extraCount,
-                    })
-                  : undefined
-              }
-              info={t(
-                'teamOpt.extra.info',
-                'Buffs the game data does not have, like food, an Abyss blessing or your own numbers. For the whole team or one member: they count on its hits and in its stats and requirements.'
-              )}
-              open={extraOpen}
-              onToggle={() => setExtraOpen((open) => !open)}
-              sx={{ ml: -0.25, pt: 1.5, borderTop: hairline }}
-            >
-              <ExtraBuffs
-                members={members}
-                teamOpt={teamOpt}
-                setTeamOpt={setTeamOpt}
-                disabled={running}
-              />
-            </Disclosure>
+            <Box id={extraBuffsId} sx={{ scrollMarginTop: 88 }}>
+              <Disclosure
+                label={t(
+                  'teamOpt.bonus.advanced',
+                  'Extra buffs (food, blessings…)'
+                )}
+                count={
+                  extraCount > 0
+                    ? t('teamOpt.extra.count', {
+                        defaultValue: '{{count}} buffs',
+                        count: extraCount,
+                      })
+                    : undefined
+                }
+                info={t(
+                  'teamOpt.extra.info',
+                  'Buffs the game data does not have, like food, an Abyss blessing or your own numbers. For the whole team or one member: they count on its hits and in its stats and requirements.'
+                )}
+                open={extraOpen}
+                onToggle={() => setExtraOpen((open) => !open)}
+                sx={{ ml: -0.25, pt: 1.5, borderTop: hairline }}
+              >
+                <ExtraBuffs
+                  members={members}
+                  teamOpt={teamOpt}
+                  setTeamOpt={setTeamOpt}
+                  disabled={running}
+                  showCharacterBonuses={mode === 'inventory'}
+                />
+              </Disclosure>
+            </Box>
           </>
         )}
       </Box>
@@ -1451,13 +1641,10 @@ export default function TeamBuildWorkspace({
         <RunDialog
           open
           onClose={() => setRunDialog(false)}
-          onStart={() => {
-            startedHere.current = {
-              previous: resultTime,
-              scroll: window.scrollY,
-            }
-            void run(lowHp?.states, fightBuffs)
-          }}
+          onStart={() => startInventoryRun()}
+          onEvaluate={
+            hasDirectStats ? () => startInventoryRun(true) : undefined
+          }
           teamId={teamId}
           members={members}
           teamData={teamData}
@@ -1499,7 +1686,7 @@ export default function TeamBuildWorkspace({
             stale={
               kqmRunKey(kqmResult.teamOpt) !== kqmRunKey(teamOpt) ||
               kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-              (kqmResult.rotation === 'played') !== !!writtenRotation.trim() ||
+              (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
               enemyChanged(kqmResult.enemy)
             }
             now={teamOpt}
@@ -1578,8 +1765,29 @@ export default function TeamBuildWorkspace({
               Date.now() - result.savedAt < FRESH_MS
             }
             seconds={result.seconds}
+            refreshDps={{
+              applied: !!refreshed,
+              running: !!refresh.state?.running,
+              error: refresh.state?.error,
+              onRefresh:
+                refreshInputs && !result.optionsRunning
+                  ? recalculateDps
+                  : undefined,
+              onReset: refresh.reset,
+            }}
+            characterBonuses={
+              characterBonusCount
+                ? {
+                    count: characterBonusCount,
+                    onShow: showExtraBuffs,
+                  }
+                : undefined
+            }
             runTeamOpt={shownTeamOpt}
             rotationTime={shownResultTime}
+            buffs={buffs}
+            onField={onField}
+            gear={shownSimGear}
             // (trying other equipment)
             selected={inspected}
             onSelect={setInspected}
@@ -1606,7 +1814,8 @@ export default function TeamBuildWorkspace({
                   onPicks={setPicks}
                   view={pickView}
                   onView={setPickView}
-                  rotationTime={shownResultTime}
+                  rotationTime={pickView?.rotationTime ?? baseResultTime}
+                  preview={refreshed}
                 />
               )
             }
@@ -1684,11 +1893,13 @@ export default function TeamBuildWorkspace({
               resultSettingsChanged ||
               enemyChanged(result.enemy)
             }
-            enemy={result.enemy}
-            enemyNow={enemyChanged(result.enemy) ? team : undefined}
+            enemy={resultEnemy}
+            enemyNow={
+              !refreshed && enemyChanged(result.enemy) ? team : undefined
+            }
             applications={applications}
             cocoon={resultCocoon}
-            onRunAgain={() => setRunDialog(true)}
+            onRunAgain={openInventoryRun}
             onCompareInvestments={() =>
               document
                 .getElementById(`teamopt-invest-${teamId}`)
@@ -1747,7 +1958,7 @@ export default function TeamBuildWorkspace({
           // (the result's: its rotation and settings, as it was found)
           teamOpt={shownTeamOpt}
           result={shown}
-          savedAt={result.savedAt}
+          savedAt={refreshed ? undefined : result.savedAt}
           index={0}
         />
       )}
@@ -1775,7 +1986,8 @@ export default function TeamBuildWorkspace({
           attackCount={attackCount}
           optimizable={optimizable}
           ownGear={ownGear}
-          onRun={() => setRunDialog(true)}
+          calculateSelected={calculateSelected}
+          onRun={openInventoryRun}
           onBuilds={(own) =>
             own
               ? teamLinkUseOwnGear(database, teamId)
@@ -2233,6 +2445,7 @@ function RunBar({
   attackCount,
   optimizable,
   ownGear,
+  calculateSelected,
   onBuilds,
   onRun,
   onCancel,
@@ -2250,6 +2463,7 @@ function RunBar({
     missing: CharacterKey[]
     onOwn: CharacterKey[]
   }
+  calculateSelected: boolean
   /** An imported team: its builds (false) or the player's own (true) */
   onBuilds: (own: boolean) => void
   /** Opens the run's dialog (it starts the run) */
@@ -2277,7 +2491,7 @@ function RunBar({
       : undefined
   const blocked = !attackCount
     ? t('teamOpt.run.noAttacks', 'Add the rotation’s attacks first.')
-    : tcCount === members.length && !imported
+    : tcCount === members.length && !imported && !calculateSelected
       ? t(
           'teamOpt.run.allTc',
           'Every member uses a TC build, which Team optimize keeps as it is. Switch members to their equipped builds, or use KQM Theorycrafting.'
@@ -2300,7 +2514,7 @@ function RunBar({
         : undefined
   // every member switched off: the button still opens Optimize team, where they are switched on
   const allOff =
-    !blocked && !optimizable.length
+    !blocked && !calculateSelected && !optimizable.length
       ? t(
           'teamOpt.run.allSwitchedOff',
           'Every member is switched off: turn members on in Optimize gear.'
@@ -2409,6 +2623,12 @@ function RunBar({
             >
               {blocked ??
                 ownGearNote ??
+                (calculateSelected
+                  ? t(
+                      'teamOpt.directStats.runNote',
+                      'Uses the team’s selected builds.'
+                    )
+                  : undefined) ??
                 allOff ??
                 t('teamOpt.run.toOptimize', {
                   defaultValue: '{{count}} of {{total}} to optimize',
@@ -2442,7 +2662,9 @@ function RunBar({
             !blocked && giCtaSx,
           ]}
         >
-          {t('teamOpt.run.gear', 'Optimize gear')}
+          {calculateSelected
+            ? t('teamOpt.directStats.run', 'Calculate DPS')
+            : t('teamOpt.run.gear', 'Optimize gear')}
         </Button>
       )}
     </Box>

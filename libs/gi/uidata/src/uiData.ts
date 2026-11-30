@@ -75,14 +75,19 @@ export class UIData {
   teamBuff: any = undefined
   bonusStats: any = undefined
   characterStats: any = undefined
+  private conditionVariants?: Map<string, UIData>
 
-  constructor(data: Data, parent: UIData | undefined) {
+  constructor(
+    data: Data | undefined,
+    parent: UIData | undefined,
+    private readonly clearedCharacterConditions?: ReadonlySet<string>
+  ) {
     if (data === undefined) {
       // Secret *origin* initializer
       this.data = []
       this.origin = this
     } else {
-      if (!parent) parent = new UIData(undefined as any, undefined)
+      if (!parent) parent = new UIData(undefined, undefined)
 
       this.data = [data, ...parent.data]
       this.origin = parent.origin
@@ -96,6 +101,25 @@ export class UIData {
       this.children.set(data, child)
     }
     return child
+  }
+
+  /** Re-evaluate a sheet preview after a character's condition ends, including its team buffs. */
+  withoutCharacterCondition(member: CharacterKey, name: string): UIData {
+    const cache = (this.conditionVariants ??= new Map())
+    const key = `${member}.${name}`
+    let result = cache.get(key)
+    if (!result) {
+      const cleared = new Set(this.origin.clearedCharacterConditions)
+      cleared.add(key)
+      // Team buffs reset to their source's data using this same origin.
+      const origin = new UIData(undefined, undefined, cleared)
+      result = this.data.reduceRight(
+        (parent, data) => parent.child(data),
+        origin
+      )
+      cache.set(key, result)
+    }
+    return result
   }
 
   getDisplay(): {
@@ -279,6 +303,15 @@ export class UIData {
     node: ReadNode<number | string | undefined>
   ): CalcResult<number | string | undefined> {
     const { path } = node
+    const isConditional = path[0] === 'conditional'
+    if (
+      isConditional &&
+      node.type === 'string' &&
+      path.length === 3 &&
+      this.origin.clearedCharacterConditions?.has(`${path[1]}.${path[2]}`)
+    )
+      return illformedStr
+
     let result: CalcResult<number | string | undefined>
     if (node.accu === undefined) {
       result =
@@ -296,7 +329,7 @@ export class UIData {
             )
     }
     const meta = { ...result.meta, path }
-    if (path[0] === 'conditional') meta.conds = [path, ...meta.conds]
+    if (isConditional) meta.conds = [path, ...meta.conds]
     return { ...result, meta }
   }
   private _lookup(
@@ -613,7 +646,7 @@ export function uiDataForTeam(
     })
   )
 
-  const origin = new UIData(undefined as any, undefined)
+  const origin = new UIData(undefined, undefined)
   return Object.fromEntries(
     keys.map((k, i) => [k, { target: origin.child(target[i]).child(own[i]) }])
   )

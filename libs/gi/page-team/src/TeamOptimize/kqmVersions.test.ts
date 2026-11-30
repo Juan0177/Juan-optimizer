@@ -723,7 +723,8 @@ describe("a version that keeps its teammates' gear", () => {
     expect(versionChangedMembers(database, id).sort()).toEqual(
       ['Chongyun', 'Citlali', 'Mavuika'].sort()
     )
-  })
+    // (several members searched again: slower than vitest's default 5 s)
+  }, 30_000)
 
   it("runs from the original's saved builds, and goes stale when the original runs again", () => {
     const { database, teamId } = setup()

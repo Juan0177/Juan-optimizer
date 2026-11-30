@@ -513,8 +513,12 @@ export function buffEffects(
     try {
       if (field.canShow && !field.canShow(data)) return
       if ('node' in field) {
-        const calc = data.get(field.node)
+        const calc =
+          typeof field.node === 'function'
+            ? field.node(data)?.result
+            : data.get(field.node)
         if (
+          !calc ||
           calc.isEmpty ||
           typeof calc.value !== 'number' ||
           !calc.value ||

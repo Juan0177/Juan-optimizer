@@ -40,10 +40,14 @@ import {
   evaluateTeamRotation,
   getTeamDataCalc,
   hitFormulaParts,
+  initStatus,
   kqmWeapons,
   meetsSetRules,
   optimizeTeam,
   partTerms,
+  recalculateTeamOpt,
+  runInvestmentJob,
+  runTeamOpt,
   statGains,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
@@ -197,6 +201,148 @@ const attack = (
   hits,
   hitMode: 'avgHit',
   ...(limits ? { limits } : {}),
+})
+
+describe('recalculate displayed team gear', () => {
+  it('updates for live talents and character bonuses using the selected gear', async () => {
+    const { database, teamId, ayakaId, shenheId, ids } = setup()
+    const weapon = database.weapons.new({
+      key: 'PrimordialJadeCutter',
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: '',
+      lock: false,
+    })
+    const teamOpt = {
+      ...initTeamOpt(),
+      attacks: { [ayaka]: [attack(['skill', 'press'], 1)] },
+      rotationTime: 20,
+    }
+    const gear = {
+      builds: { [ayaka]: ids.crit, [shenhe]: ids.atk },
+      weapons: { [ayaka]: weapon },
+      optimized: [ayaka, shenhe],
+    }
+    const job = {
+      teamId,
+      gender: 'F' as const,
+      teamOpt,
+      maxWorkers: 1,
+      lowImpact: true,
+    }
+    const first = recalculateTeamOpt(database, job, gear)
+    database.chars.set(ayaka, (char) => {
+      char.talent.skill = 10
+    })
+    const talent = recalculateTeamOpt(database, job, gear)
+    expect(talent.after.total).toBeGreaterThan(first.after.total)
+    database.teamChars.set(ayakaId, (char) => {
+      char.bonusStats.atk_ = 20
+    })
+    const options = vi.fn()
+    const result = vi.fn()
+    await runTeamOpt(database, { ...job, refreshFrom: gear }, initStatus(), {
+      onResult: result,
+      onOptions: options,
+    })
+    expect(result).toHaveBeenCalledTimes(1)
+    const refreshed: TeamOptResult = result.mock.calls[0][0]
+    const selected = teamOptResultGear(database, teamId, gear)
+    expect(refreshed.after).toEqual(
+      evaluateTeamRotation(database, teamId, 'F', {
+        ...selected,
+        attacks: teamOpt.attacks,
+      })
+    )
+    expect(refreshed.after.total).toBeGreaterThan(talent.after.total)
+    expect(refreshed.before.total).not.toBe(refreshed.after.total)
+    expect(refreshed.builds).toEqual(gear.builds)
+    expect(refreshed.weapons).toEqual(gear.weapons)
+    expect(refreshed.rotationTime).toBe(20)
+    expect(refreshed.rounds).toBe(0)
+    expect(options).not.toHaveBeenCalled()
+    database.teamChars.set(shenheId, { conditional: {} })
+    expect(recalculateTeamOpt(database, job, gear).after.total).toBeLessThan(
+      refreshed.after.total
+    )
+    expect(() =>
+      recalculateTeamOpt(database, job, {
+        ...gear,
+        weapons: { [ayaka]: 'weapon_missing' },
+      })
+    ).toThrow('A weapon in these builds is missing')
+  })
+})
+
+it('uses the same recorded rotation for inventory DPS and investments', async () => {
+  const { database, teamId, ids } = setup()
+  const teamOpt = {
+    ...initTeamOpt(),
+    rotationTime: 12,
+    attacks: { [ayaka]: [attack(['skill', 'press'], 1)] },
+    optimizeWeapons: false,
+  }
+  const rotation = {
+    text: 'Shenhe E -> Ayaka E W15',
+    opener: '',
+    timing: { edits: {} },
+    frameData: {},
+    names: [
+      { characterKey: ayaka, name: 'Ayaka' },
+      { characterKey: shenhe, name: 'Shenhe' },
+    ],
+  }
+  const from = {
+    builds: { [ayaka]: ids.crit, [shenhe]: ids.atk },
+    weapons: {},
+    optimized: [ayaka, shenhe],
+  }
+  const onResult = vi.fn()
+  await runTeamOpt(
+    database,
+    {
+      teamId,
+      gender: 'F',
+      teamOpt,
+      rotation,
+      rankFrom: from,
+      ranking: false,
+      lowImpact: true,
+      maxWorkers: 1,
+    },
+    initStatus(),
+    { onResult, onOptions: vi.fn() }
+  )
+  const result: TeamOptResult = onResult.mock.calls[0][0]
+  expect(result.rotationTime).toBeGreaterThan(15)
+  expect(result.writtenRotation).toEqual(rotation)
+  const job = {
+    mode: 'inventory' as const,
+    teamId,
+    gender: 'F' as const,
+    teamOpt: { ...teamOpt, attacks: result.attacks! },
+    result,
+    rotation: { ...rotation, text: 'Shenhe E -> Ayaka E W25' },
+    cons: { [ayaka]: 1 },
+  }
+  const upgrade = await runInvestmentJob(database, job)
+  expect(upgrade?.seconds).toBe(result.rotationTime)
+
+  const custom = await runInvestmentJob(database, {
+    ...job,
+    text: job.rotation.text,
+  })
+  expect(custom?.seconds).toBeGreaterThan(25)
+  const manual = await runInvestmentJob(database, {
+    ...job,
+    result: {
+      ...result,
+      writtenRotation: undefined,
+      rotationTime: teamOpt.rotationTime,
+    },
+  })
+  expect(manual?.seconds).toBe(teamOpt.rotationTime)
 })
 
 /** The value the app shows for `path` of `characterKey`, computed the regular way */

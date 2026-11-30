@@ -21,6 +21,7 @@ import {
   applySavedRotation,
   kqmRotationId,
   memberNamesOf,
+  runPlayedRotationKey,
   savedPlayedRotationKey,
   setWrittenRotation,
   writtenRotationOf,
@@ -152,8 +153,7 @@ export function kqmRunFresh(database: ArtCharDatabase, teamId: string) {
   return (
     !!summary &&
     summary.settings === kqmSharedKey(database, teamId) &&
-    summary.rotation ===
-      savedPlayedRotationKey(database, kqmRotationId(teamId)) &&
+    summary.rotation === runPlayedRotationKey(database, teamId) &&
     summary.members.length === members.length &&
     summary.members.every((m) => members.includes(m))
   )

@@ -7,7 +7,11 @@ import {
   validateTeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { describe, expect, it, vi } from 'vitest'
-import { evaluateTeamRotation, teamOptRotationForRun } from '../'
+import {
+  evaluateTeamRotation,
+  recalculateTeamOpt,
+  teamOptRotationForRun,
+} from '../'
 import { energyFromRotation } from '../util/teamOpt/energyCalc'
 import { rotationWeaponKey } from '../util/teamOpt/rotation/gearEffects'
 import { parseRotation } from '../util/teamOpt/rotation/parse'
@@ -48,6 +52,42 @@ function baizhu() {
   } as never)
   return { db, teamId, buildTcId }
 }
+
+it('finds a matching buff by owner and only within its active window', () => {
+  const path = ['test', 'buff']
+  const seen: boolean[][] = []
+  const kit: KitModel = {
+    characterKey: 'Razor',
+    element: 'electro',
+    source: 'test',
+    act(c) {
+      c.buff('Razor', path, 'on', 5, 15)
+      c.buff('team', path, '', 0, 25)
+      for (const t of [0, 5, 19, 20])
+        c.at(t, (now) => {
+          seen.push([now.hasBuff('Razor', path), now.hasBuff('team', path)])
+        })
+      return { frames: 25 }
+    },
+  }
+  simulateRotation({
+    rotation: parseRotation('Razor E', [
+      { characterKey: 'Razor', name: 'Razor' },
+    ]),
+    members: ['Razor'],
+    constellations: {},
+    elements: { Razor: 'electro' },
+    kits: { Razor: kit },
+    repeats: 1,
+    keep: 'all',
+  })
+  expect(seen).toEqual([
+    [false, false],
+    [true, false],
+    [true, false],
+    [false, false],
+  ])
+})
 
 it('gains Pale Flame only from eligible skill damage, shares the gain cooldown and expires refreshed stacks on the wearer clock', () => {
   const kit: KitModel = {
@@ -406,18 +446,21 @@ describe('rotation gear activation', () => {
         key: 'IronSting',
         location: '',
       })
-      const replay = teamOptRotationForRun(database, {
+      const job = {
         teamId,
-        gender: 'F',
+        gender: 'F' as const,
         teamOpt: { ...initTeamOpt(), optimizeWeapons: true },
         rotation: {
-          names: [{ characterKey: 'Xingqiu', name: 'Xingqiu' }],
+          names: [{ characterKey: 'Xingqiu' as const, name: 'Xingqiu' }],
           text: 'Xingqiu E E?',
           opener: '',
           timing: { rotations: 1, edits: {} },
           frameData: {},
         },
-      })
+        maxWorkers: 1,
+        lowImpact: true,
+      }
+      const replay = teamOptRotationForRun(database, job)
       const withSac = replay?.forWeapons?.({
         Xingqiu: database.weapons.get(sac),
       })
@@ -437,6 +480,17 @@ describe('rotation gear activation', () => {
       expect(
         replay?.forWeapons?.({ Xingqiu: database.weapons.get(sting) })
       ).toBe(withFav)
+      const refreshed = recalculateTeamOpt(database, job, {
+        builds: {},
+        weapons: { Xingqiu: fav },
+        optimized: ['Xingqiu'],
+      })
+      expect(hits(refreshed)).toBe(hits(withFav))
+      expect(refreshed.rotationTime).toBe(withFav?.rotationTime)
+      expect(refreshed.beforeRotationTime).toBe(withSac?.rotationTime)
+      expect(refreshed.beforeRotationTime).toBeGreaterThan(
+        refreshed.rotationTime!
+      )
     })
 
     it('skips a missed extra Skill immediately and omits its hits and particles', () => {
@@ -564,6 +618,47 @@ describe('rotation gear activation', () => {
         [0.99, 0]
       )
       expect(result.optionalSkills?.[0]?.played).toBe(false)
+    })
+
+    it('plays Mizuki\'s "[E? E W8 : W8]" in Dreamdrifter only when Sacrificial reset her Skill', () => {
+      const run = (text: string, extra: object) =>
+        simulateRotation({
+          rotation: parseRotation(text, [
+            { characterKey: 'YumemizukiMizuki', name: 'YumemizukiMizuki' },
+          ]),
+          members: ['YumemizukiMizuki'] as CharacterKey[],
+          constellations: { YumemizukiMizuki: 0 },
+          elements: { YumemizukiMizuki: 'anemo' as const },
+          repeats: 1,
+          gear: {
+            YumemizukiMizuki: { weapon: 'SacrificialFragments', refinement: 5 },
+          },
+          ...extra,
+        })
+      const text = 'YumemizukiMizuki E W2 [E? E W8 : W8]'
+      // reset: the E leaving Dreamdrifter, then a new one
+      const reset = run(text, { sacrificialRandom: () => 0 })
+      expect(reset.optionalSkills?.[0]?.played).toBe(true)
+      // (her waits are spent in Dreamdrifter: the timeline shows them as it)
+      expect(reset.waits?.map((w) => w.during)).toEqual([
+        'Dreamdrifter',
+        'Dreamdrifter',
+      ])
+      expect(reset.actions.map((a) => a.text)).toEqual(['E', 'E?', 'E'])
+      // no reset: she stays in Dreamdrifter (the E there is free, but its "?" asks for the Skill)
+      const none = run(text, { sacrificial: false })
+      expect(none.optionalSkills?.[0]?.played).toBe(false)
+      expect(none.actions.map((a) => a.text)).toEqual(['E'])
+      expect(none.stalls ?? {}).toEqual({})
+      // (an E without "?" still leaves Dreamdrifter, the Skill ready or not)
+      const leave = run('YumemizukiMizuki E W2 E W1', { sacrificial: false })
+      expect(leave.actions.map((a) => a.text)).toEqual(['E', 'E'])
+      expect(leave.stalls ?? {}).toEqual({})
+      // (a wait after she left it is idle time)
+      expect(leave.waits?.map((w) => w.during)).toEqual([
+        'Dreamdrifter',
+        undefined,
+      ])
     })
 
     it('lets Mizuki recast after the E to leave Dreamdrifter', () => {

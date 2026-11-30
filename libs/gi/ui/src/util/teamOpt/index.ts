@@ -1,5 +1,6 @@
 export * from './consRotationHints'
 export * from './data'
+export * from './directStats'
 export * from './display'
 export * from './energyCalc'
 export * from './energyCalcHelp'
@@ -16,6 +17,7 @@ export {
   setKqmBuildThreads,
 } from './kqmBuildPool'
 export * from './kqmStats'
+export { backgroundKqmReplay } from './kqmReplayClient'
 export * from './kqmWeaponSources'
 export * from './lowHpUptime'
 export * from './objective'

@@ -20,6 +20,7 @@ import type {
   OptConfig,
   StatFilters,
   TeamOpt,
+  TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import {
@@ -223,6 +224,10 @@ export interface TeamOptResult {
   attacks?: TeamOpt['attacks']
   /** The written rotation's average length with the result's weapons. */
   rotationTime?: number
+  /** The reference rotation time when evaluating the equipped gear separately. */
+  beforeRotationTime?: number
+  /** Energy calculator inputs replayed for the displayed gear. */
+  refreshedEnergyCalculator?: TeamOptEnergyCalculator
   /** Saved with weapon-dependent rotations so the equipment inspector can replay them. */
   writtenRotation?: TeamOptRunRotation
   /** Each optimized member's other builds: with each weapon it may take, in each set it may wear */

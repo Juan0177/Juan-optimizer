@@ -1,6 +1,7 @@
 import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import {
   constant,
   equal,
@@ -117,7 +118,8 @@ const [condCorePath, condCore] = cond(key, 'detectionCore')
 const coreActive = unequal(condCore, undefined, 1)
 
 // Number of Gradient Beacons Mitya currently has (A1 EM, C2/C1 context)
-const [condBeaconsPath, condBeacons] = cond(key, 'gradientBeacons')
+const gradientBeacons = 'gradientBeacons'
+const [condBeaconsPath, condBeacons] = cond(key, gradientBeacons)
 const beaconsArr = range(1, C1_MAX_BEACONS)
 const beaconCount = lookup(
   condBeacons,
@@ -300,6 +302,31 @@ const dmgFormulas = {
 const skillC3 = greaterEq(input.constellation, 3, 3)
 const autoC5 = greaterEq(input.constellation, 5, 3)
 
+const steadyDetonationPerBeacon = infoMut(dmgFormulas.skill.steadyDetonateDmg, {
+  name: ct.chg('skill.skillParams.4'),
+  textSuffix: ct.ch('perBeacon'),
+})
+const steadyDetonationTotals = objKeyMap(beaconsArr, (count) => ({
+  display: {
+    skill: {
+      steadyDetonationTotal: infoMut(
+        prod(count, dmgFormulas.skill.steadyDetonateDmg),
+        {
+          name: ct.ch('steadyDetonateAll'),
+          variant: 'electro',
+        }
+      ),
+    },
+  },
+}))
+const steadyBeaconCount = (data: UIData) =>
+  data.get(condCore).value === 'steady' ? data.get(beaconCount).value : 0
+// The core consumes its beacons before the hit, ending A1's EM buff.
+const afterDetonationConsumption = (data: UIData) =>
+  steadyBeaconCount(data) > 0
+    ? data.withoutCharacterCondition(key, gradientBeacons)
+    : data
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC3,
@@ -414,10 +441,21 @@ const sheet: TalentSheet = {
           }),
         },
         {
-          node: infoMut(dmgFormulas.skill.steadyDetonateDmg, {
-            name: ct.chg('skill.skillParams.4'),
-            textSuffix: ct.ch('perBeacon'),
-          }),
+          node: (data) => {
+            const after = afterDetonationConsumption(data)
+            return { data: after, result: after.get(steadyDetonationPerBeacon) }
+          },
+        },
+        {
+          node: (data) => {
+            const total = steadyDetonationTotals[steadyBeaconCount(data)]
+            if (!total) return
+            const after = afterDetonationConsumption(data).child(total)
+            return {
+              data: after,
+              result: after.get(total.display.skill.steadyDetonationTotal),
+            }
+          },
         },
         {
           text: ct.chg('skill.skillParams.5'),

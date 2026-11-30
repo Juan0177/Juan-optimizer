@@ -13,6 +13,15 @@ export function getBuildTcArtifactData(buildTc: BuildTc): Data {
       sets,
     },
   } = buildTc
+  const artSet = objMap(sets, (v) => constant(v))
+  if (buildTc.directStats)
+    return {
+      art: objMap(buildTc.directStats.adjustments, (v, k) =>
+        k.endsWith('_') ? percent(v / 100) : constant(v)
+      ),
+      artSet,
+    }
+
   const allStats: Partial<Record<MainStatKey | SubstatKey, number>> = objMap(
     substats,
     (v, k) => toDecimal(v, k)
@@ -26,7 +35,7 @@ export function getBuildTcArtifactData(buildTc: BuildTc): Data {
     art: objMap(allStats, (v, k) =>
       k.endsWith('_') ? percent(v) : constant(v)
     ),
-    artSet: objMap(sets, (v) => constant(v)),
+    artSet,
   }
 }
 

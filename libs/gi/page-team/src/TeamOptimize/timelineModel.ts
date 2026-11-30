@@ -199,6 +199,8 @@ export interface RotationConditions {
     time: number
     /** Share of the damage that can crit dealt then (no transformative reactions) */
     damage?: number
+    /** Each member's own: of their hits that can crit (all, on the field or off), and of that damage */
+    members?: { characterKey: CharacterKey; hits: number; damage?: number }[]
   }
   polestar?: {
     /** Share of the rotation the field is up */
@@ -209,6 +211,13 @@ export interface RotationConditions {
     damageStacks?: number
     /** Members adding stacks to each field record (counted in `stacks`) */
     bonus: { characterKey: CharacterKey; stacks: number }[]
+    /** Each member's own, on the hits it boosts: of them while up, their stacks, by their damage */
+    members?: {
+      characterKey: CharacterKey
+      hits: number
+      stacks?: number
+      damageStacks?: number
+    }[]
   }
 }
 
@@ -224,7 +233,9 @@ export function rotationConditions(
   const from = sim.start
   const to = sim.start + sim.frames
   if (!(sim.frames > 0)) return {}
-  const inRotation = sim.hits.filter((h) => h.t >= from && h.t < to)
+  const inRotation = sim.hits.filter(
+    (h) => h.t >= from && h.t < to && !h.path[0]?.startsWith('_')
+  )
   const dealt = (h: SimHit) => {
     const d = damage?.(h)
     return d !== undefined && Number.isFinite(d) && d > 0 ? d : 0
@@ -252,22 +263,50 @@ export function rotationConditions(
     }
     let on = 0
     let total = 0
-    if (damage)
-      for (const h of inRotation) {
-        if (h.tag === 'other') continue
-        const d = dealt(h)
-        if (!d) continue
-        total += d
-        if (
-          h.states?.some(
-            (s) => s.path.join('.') === 'resonance.ShatteringIce' && s.value
-          )
-        )
-          on += d
+    const byMember = new Map<
+      CharacterKey,
+      { hits: number; onHits: number; on: number; total: number }
+    >()
+    for (const h of inRotation) {
+      if (h.tag === 'other') continue
+      const resonance = h.states?.some(
+        (s) => s.path.join('.') === 'resonance.ShatteringIce' && s.value
+      )
+      const member = byMember.get(h.characterKey) ?? {
+        hits: 0,
+        onHits: 0,
+        on: 0,
+        total: 0,
       }
+      byMember.set(h.characterKey, member)
+      const weight = h.weight ?? 1
+      member.hits += weight
+      if (resonance) member.onHits += weight
+      const d = dealt(h)
+      if (!d) continue
+      total += d
+      member.total += d
+      if (resonance) {
+        on += d
+        member.on += d
+      }
+    }
+    const perMember = members.flatMap((characterKey) => {
+      const m = byMember.get(characterKey)
+      return m && m.hits > 0
+        ? [
+            {
+              characterKey,
+              hits: m.onHits / m.hits,
+              ...(m.total > 0 && { damage: m.on / m.total }),
+            },
+          ]
+        : []
+    })
     out.cryo = {
       time: Math.min(1, cryoFrames / sim.frames),
-      ...(total > 0 ? { damage: on / total } : {}),
+      ...(total > 0 && { damage: on / total }),
+      ...(perMember.length > 0 && { members: perMember }),
     }
   }
 
@@ -278,9 +317,10 @@ export function rotationConditions(
     const fieldTrack = tracks.find(
       (x) => x.owner === 'team' && x.path.join('.') === 'reaction.oppInsidePole'
     )
-    let up = 0
-    for (const seg of (fieldTrack ?? stacksTrack).segments)
-      if (fieldTrack ? seg.value : +seg.value > 0) up += seg.end - seg.start
+    const upSegments = (fieldTrack ?? stacksTrack).segments.filter((seg) =>
+      fieldTrack ? seg.value : +seg.value > 0
+    )
+    const up = upSegments.reduce((n, seg) => n + seg.end - seg.start, 0)
     let stackFrames = 0
     let weighted = 0
     for (const seg of stacksTrack.segments) {
@@ -291,20 +331,64 @@ export function rotationConditions(
     }
     let dmg = 0
     let dmgStacks = 0
-    if (damage)
-      for (const h of inRotation) {
-        if (
-          h.tag !== 'directStellarConduct' &&
-          h.element !== 'cryo' &&
-          h.element !== 'electro'
-        )
-          continue
-        if (h.tag === 'other' && h.path[0] === 'reaction') continue
-        const d = dealt(h)
-        if (!d) continue
-        dmg += d
-        dmgStacks += d * (+(segmentAt(stacksTrack, h.t)?.value ?? 0) || 0)
+    const byMember = new Map<
+      CharacterKey,
+      {
+        hits: number
+        upHits: number
+        stackHits: number
+        stacks: number
+        dmg: number
+        dmgStacks: number
       }
+    >()
+    // (the hits it boosts: Cryo, Electro and Stellar-Conduct)
+    for (const h of inRotation) {
+      if (
+        h.tag !== 'directStellarConduct' &&
+        h.element !== 'cryo' &&
+        h.element !== 'electro'
+      )
+        continue
+      if (h.tag === 'other' && h.path[0] === 'reaction') continue
+      const n = +(segmentAt(stacksTrack, h.t)?.value ?? 0) || 0
+      const member = byMember.get(h.characterKey) ?? {
+        hits: 0,
+        upHits: 0,
+        stackHits: 0,
+        stacks: 0,
+        dmg: 0,
+        dmgStacks: 0,
+      }
+      byMember.set(h.characterKey, member)
+      const weight = h.weight ?? 1
+      member.hits += weight
+      if (upSegments.some((seg) => seg.start <= h.t && h.t < seg.end))
+        member.upHits += weight
+      if (n > 0) {
+        member.stackHits += weight
+        member.stacks += weight * n
+      }
+      const d = dealt(h)
+      if (!d) continue
+      dmg += d
+      dmgStacks += d * n
+      member.dmg += d
+      member.dmgStacks += d * n
+    }
+    const perMember = members.flatMap((characterKey) => {
+      const m = byMember.get(characterKey)
+      return m && m.hits > 0
+        ? [
+            {
+              characterKey,
+              hits: m.upHits / m.hits,
+              ...(m.stackHits > 0 && { stacks: m.stacks / m.stackHits }),
+              ...(m.dmg > 0 && { damageStacks: m.dmgStacks / m.dmg }),
+            },
+          ]
+        : []
+    })
     out.polestar = {
       time: Math.min(1, up / sim.frames),
       stacks: stackFrames > 0 ? weighted / stackFrames : 0,
@@ -313,6 +397,7 @@ export function rotationConditions(
         const stacks = polestarBonus[characterKey] ?? 0
         return stacks > 0 ? [{ characterKey, stacks }] : []
       }),
+      ...(perMember.length > 0 && { members: perMember }),
     }
   }
   return out

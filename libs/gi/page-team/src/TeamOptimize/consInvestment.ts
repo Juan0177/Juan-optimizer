@@ -755,6 +755,7 @@ export async function evaluateInventoryInvestment({
         weapons: result.weapons,
         attackStates: result.attackStates,
         rotationTime: result.rotationTime,
+        writtenRotation: result.writtenRotation,
       },
       cons,
       signatures,

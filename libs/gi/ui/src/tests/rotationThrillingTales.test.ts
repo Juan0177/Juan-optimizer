@@ -14,11 +14,19 @@ import {
 import type { KitModel } from '../util/teamOpt/rotation/types'
 
 /** A member whose every action takes 60 frames and hits at 10 */
-const probe = (characterKey: CharacterKey): KitModel => ({
+const probe = (characterKey: CharacterKey, pause = 0): KitModel => ({
   characterKey,
   element: 'anemo',
   source: 'test',
   act(ctx) {
+    if (pause)
+      ctx.hit(5, {
+        path: ['_marker', 'hitlag'],
+        tag: 'other',
+        element: 'anemo',
+        label: 'Hitlag',
+        animationPause: pause,
+      })
     ctx.hit(10, {
       path: ['skill', 'dmg'],
       tag: 'skill',
@@ -29,7 +37,10 @@ const probe = (characterKey: CharacterKey): KitModel => ({
   },
 })
 
-const play = (text: string) => {
+const play = (
+  text: string,
+  pauses?: { Sucrose?: number; Xiangling?: number }
+) => {
   const members: CharacterKey[] = ['Sucrose', 'Xiangling']
   const sim = simulateRotation({
     rotation: parseRotation(
@@ -41,7 +52,10 @@ const play = (text: string) => {
     constellations: {},
     repeats: 1,
     keep: 'all',
-    kits: { Sucrose: probe('Sucrose'), Xiangling: probe('Xiangling') },
+    kits: {
+      Sucrose: probe('Sucrose', pauses?.Sucrose),
+      Xiangling: probe('Xiangling', pauses?.Xiangling),
+    },
     reactions: { onHit() {} },
     gear: { Sucrose: { weapon: 'ThrillingTalesOfDragonSlayers' } },
   })
@@ -94,6 +108,29 @@ describe('Thrilling Tales of Dragon Slayers', () => {
       { recipient: 'Xiangling', frames: 600 },
       { recipient: 'Xiangling', frames: 600 },
     ])
+  })
+
+  it('uses the holder’s clock at the cooldown boundary', () => {
+    // Hold the swap frames fixed and freeze only one character’s clock.
+    const loop = (wait = '') =>
+      `Sucrose E -> Xiangling E ${wait} -> Sucrose E -> Xiangling E`
+    const [first, second] = play(loop()).arrivals
+    const untilReady = 1200 - (second - first)
+    for (const [elapsed, expectCount] of [
+      [1199, 1],
+      [1200, 2],
+      [1218, 2],
+    ]) {
+      const result = play(loop(`W${untilReady + elapsed - 1200}f`))
+      expect(result.arrivals[1] - result.arrivals[0]).toBe(elapsed)
+      expect(result.on).toHaveLength(expectCount)
+    }
+    const short = loop(`W${untilReady + 18}f`)
+    expect(play(short, { Sucrose: 24 }).on).toHaveLength(1)
+    expect(play(short, { Xiangling: 24 }).on).toHaveLength(2)
+    expect(play(loop(`W${untilReady + 24}f`), { Sucrose: 24 }).on).toHaveLength(
+      2
+    )
   })
 })
 

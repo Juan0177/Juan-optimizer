@@ -134,13 +134,9 @@ export function UploadCard({
       <CardContent>
         {/* juanlab: import dalla vetrina di Enka o da Akasha; i pezzi non importati restano nel database */}
         <EnkaUidImport
+          index={index}
           initialUid={initialUid}
-          onData={(json, label) => {
-            setErrorMsg('')
-            if (json) setKeepWepArtiNotInImport(true)
-            setfilename(label)
-            setdata(json)
-          }}
+          onClose={onReplace}
         />
         <GcwebSettingsBox />
         <Grid container spacing={2} sx={{ mb: 1 }}>

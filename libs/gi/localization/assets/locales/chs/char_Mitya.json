@@ -1,5 +1,7 @@
 {
   "perBeacon": "（每枚递变信标）",
+  "gradientAll": "递变聚爆伤害（过载，消耗全部信标）",
+  "steadyDetonateAll": "稳态炉心引爆伤害（消耗全部信标）",
   "coreCond": "侦测炉心在场",
   "steady": "稳态",
   "overloaded": "过载",

@@ -5,10 +5,15 @@ import type { TeamLinkJson } from '@genshin-optimizer/gi/ui'
 import {
   evaluateTeamRotation,
   readTeamLink,
+  recalculateTeamOpt,
   teamOptMembers,
 } from '@genshin-optimizer/gi/ui'
 import { describe, expect, it } from 'vitest'
-import { kqmRotationId, writtenRotationOf } from './TeamOptimize/RotationWriter'
+import {
+  kqmRotationId,
+  teamRunRotationForRun,
+  writtenRotationOf,
+} from './TeamOptimize/RotationWriter'
 import { importTeamFromLink } from './teamLinkApply'
 
 const i18n = { t: (k: string) => k.split(':').pop() } as never
@@ -20,6 +25,12 @@ const link: TeamLinkJson = {
   teams: [
     {
       name: 'Raiden National',
+      reference: {
+        dps: 41234,
+        rotationSeconds: 21.3,
+        damage: 878284,
+        note: 'First loop excluded',
+      },
       members: [
         {
           character: 'RaidenShogun',
@@ -73,16 +84,23 @@ const link: TeamLinkJson = {
 }
 
 describe('a team link imported', () => {
-  it('plays its rotation on both tabs, with its builds and constellations', () => {
+  it('plays its rotation on both tabs, with its builds and constellations', async () => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     const [{ team }] = readTeamLink(link).teams
-    const teamId = importTeamFromLink(database, team!, {
+    const teamId = await importTeamFromLink(database, team!, {
       i18n,
       gender: 'F',
       buildName: 'From Example calcs',
       source: { name: 'Example calcs' },
     })
     const saved = database.teams.get(teamId)!
+    expect(saved.importedFrom).toMatchObject({
+      name: 'Example calcs',
+      referenceDps: 41234,
+      referenceRotationSeconds: 21.3,
+      referenceDamage: 878284,
+      referenceNote: 'First loop excluded',
+    })
     // the rotation, written and played: every member attacks, on Team optimize and on KQM
     expect(writtenRotationOf(database, teamId).text).toBe(
       link.teams[0].rotation!.text
@@ -113,7 +131,86 @@ describe('a team link imported', () => {
       onField: saved.teamOpt!.onField,
     })!.total
     expect(total).toBeGreaterThan(100_000)
+    expect(
+      saved.teamOpt!.attacks.RaidenShogun?.some((attack) =>
+        attack.states?.some(
+          ({ path, value }) =>
+            path.join('.') === 'NoblesseOblige.set4' && value === 'on'
+        )
+      )
+    ).toBe(true)
+    expect(
+      saved.teamOpt!.attacks.Xingqiu?.some((attack) =>
+        attack.limits?.some(
+          ({ path, hits }) =>
+            path.join('.') === 'NoblesseOblige.set4' && hits === 0
+        )
+      )
+    ).toBe(true)
+    const replay = recalculateTeamOpt(
+      database,
+      {
+        teamId,
+        gender: 'F',
+        teamOpt: saved.teamOpt!,
+        rotation: teamRunRotationForRun(database, 'F', i18n, teamId),
+        maxWorkers: 1,
+        lowImpact: true,
+      },
+      { builds: {}, weapons: {}, optimized: [] }
+    )
+    expect(replay.rotationTime).toBe(saved.teamOpt!.rotationTime)
+    expect(replay.after.total).toBeCloseTo(total)
     // the player's own characters were not touched (the builds carry their own levels)
     expect(database.chars.get('RaidenShogun')?.constellation ?? 0).toBe(0)
+  })
+  it.each([
+    false,
+    true,
+  ])('plays both tabs with explicit freeze immunity %s and exact swap frames', async (freezeImmune) => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const data: TeamLinkJson = {
+      format: 'stellar-team',
+      version: 1,
+      teams: [
+        {
+          members: [
+            { character: 'Kaeya', weapon: { key: 'DullBlade' } },
+            { character: 'Barbara', weapon: { key: 'ApprenticesNotes' } },
+            { character: 'Noelle', weapon: { key: 'WasterGreatsword' } },
+          ],
+          rotation: {
+            text: 'Kaeya E -> Barbara N1 -> Noelle N1 W2 -> Kaeya',
+            ping: 100,
+            swapFrames: 7,
+            rotations: 1,
+          },
+          enemy: { freezeImmune },
+        },
+      ],
+    }
+    const read = readTeamLink(data).teams[0]
+    expect(read.problems).toEqual([])
+    const id = await importTeamFromLink(db, read.team!, {
+      i18n,
+      gender: 'F',
+      buildName: 'Import',
+    })
+    const saved = db.teams.get(id)!
+    expect(saved.freezeImmune).toBe(freezeImmune)
+    expect(saved.teamOpt?.kqm?.enemy?.freezeImmune).toBe(freezeImmune)
+    for (const tab of [id, kqmRotationId(id)])
+      expect(JSON.parse(writtenRotationOf(db, tab).timing)).toEqual({
+        edits: {},
+        rotations: 1,
+        swapFrames: 7,
+      })
+    for (const opt of [saved.teamOpt, saved.teamOpt?.kqm]) {
+      expect(
+        opt?.attacks?.Noelle?.some(
+          ({ path }) => path.join('.') === 'reaction.shattered'
+        )
+      ).toBe(!freezeImmune)
+    }
   })
 })

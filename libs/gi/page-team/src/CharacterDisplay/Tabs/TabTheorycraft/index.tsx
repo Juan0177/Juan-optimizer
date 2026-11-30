@@ -23,12 +23,14 @@ import {
   initialBuildStatus,
   optimizeNodesForScaling,
   StatDisplayComponent,
+  teamOptMembers,
 } from '@genshin-optimizer/gi/ui'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
 import { Box, Button, CardContent, Grid, Skeleton, Stack } from '@mui/material'
 import { useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { BuildTcContext } from '../../../BuildTcContext'
 import CharacterProfileCard from '../../../CharProfileCard'
+import { DirectStatsButton } from '../../../TeamOptimize/DirectStatsButton'
 import useCompareData from '../../../useCompareData'
 import BonusStatsModal from '../../BonusStatsModal'
 import { CustomMultiTargetModal } from '../../CustomMultiTarget/CustomMultiTargetModal'
@@ -42,6 +44,35 @@ import { TcHeader } from './TcHeader'
 import { tcRollCapacity, tcRollsUsed } from './tcRolls'
 import { WeaponEditorCard } from './WeaponEditorCard'
 export default function TabTheorycraft() {
+  const { buildTc } = useContext(BuildTcContext)
+  return buildTc.directStats ? <DirectStatsOverview /> : <ArtifactTheorycraft />
+}
+
+function DirectStatsOverview() {
+  const database = useDatabase()
+  const { teamId, teamCharId } = useContext(TeamCharacterContext)
+  const compareData = useCompareData()
+  const data = useContext(DataContext)
+  const members = teamOptMembers(database, teamId).filter(
+    (member) => member.teamCharId === teamCharId
+  )
+  return (
+    <Stack spacing={1.5} alignItems="flex-start">
+      <DirectStatsButton teamId={teamId} members={members} />
+      <Box sx={{ width: '100%' }}>
+        <DataContext.Provider value={{ ...data, compareData }}>
+          <StatDisplayComponent
+            columns={{ xs: 1, sm: 2, lg: 3 }}
+            BonusStatEditor={BonusStatsModal}
+            CustomMTargetEditor={CustomMultiTargetModal}
+          />
+        </DataContext.Provider>
+      </Box>
+    </Stack>
+  )
+}
+
+function ArtifactTheorycraft() {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const {

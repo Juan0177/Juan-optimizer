@@ -94,6 +94,7 @@ export interface TeamLinkTeamJson {
     text: string
     opener?: string
     ping?: number
+    swapFrames?: number
     rotations?: 'steady' | number
     countOpener?: boolean
   }
@@ -104,6 +105,7 @@ export interface TeamLinkTeamJson {
     defenseReduction?: number
     defenseIgnore?: number
     hp?: number
+    freezeImmune?: boolean
   }
   buffs?: Record<string, Record<string, number>>
   reference?: {
@@ -143,6 +145,7 @@ export interface TeamLinkProblem {
     | 'mainStat'
     | 'stat'
     | 'number'
+    | 'boolean'
     | 'text'
     | 'url'
     | 'unused'
@@ -186,10 +189,11 @@ export interface TeamLinkTeam {
     text: string
     opener: string
     pingMs?: number
+    swapFrames?: number
     rotations?: number
     countOpener?: boolean
   }
-  enemy?: { enemyOverride: Team['enemyOverride']; enemyHp?: number }
+  enemy?: Pick<Team, 'enemyOverride' | 'enemyHp' | 'freezeImmune'>
   buffs?: NonNullable<TeamOpt['bonusStats']>
   reference?: {
     dps?: number
@@ -356,8 +360,15 @@ function url(value: unknown, at: string, problems: TeamLinkProblem[]) {
     typeof value === 'string' &&
     value.length <= TEAM_LINK_LIMITS.url &&
     /^https:\/\/[^\s]+$/i.test(value)
-  )
-    return value
+  ) {
+    try {
+      const parsed = new URL(value)
+      if (parsed.protocol === 'https:' && !parsed.username && !parsed.password)
+        return parsed.href
+    } catch {
+      // A URL must also parse before the preview can use its hostname.
+    }
+  }
   problems.push({ level: 'warning', code: 'url', at, value: String(value) })
   return undefined
 }
@@ -417,6 +428,11 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         used: String(used),
       })
     return used
+  }
+  const bool = (value: unknown, at: string) => {
+    if (typeof value === 'boolean' || value === undefined) return value
+    problem({ level: 'warning', code: 'boolean', at, value: String(value) })
+    return undefined
   }
   if (!isObject(raw)) {
     problem({ level: 'error', code: 'members', at: base })
@@ -547,7 +563,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
     } else {
       unused(
         rotation,
-        ['text', 'opener', 'ping', 'rotations', 'countOpener'],
+        ['text', 'opener', 'ping', 'swapFrames', 'rotations', 'countOpener'],
         at,
         problems,
         index
@@ -565,16 +581,28 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         return s.slice(0, TEAM_LINK_LIMITS.rotation).trim()
       }
       const counted = rotation['rotations']
+      const countOpener = bool(rotation['countOpener'], `${at}.countOpener`)
       team.rotation = {
         text: long(rotation['text'], 'text'),
         opener: long(rotation['opener'], 'opener'),
         ...(rotation['ping'] !== undefined
           ? { pingMs: num(rotation['ping'], `${at}.ping`, 0, 500, 100) }
           : {}),
+        ...(rotation['swapFrames'] !== undefined
+          ? {
+              swapFrames: num(
+                rotation['swapFrames'],
+                `${at}.swapFrames`,
+                0,
+                60,
+                12
+              ),
+            }
+          : {}),
         ...(counted !== undefined && counted !== 'steady'
           ? { rotations: num(counted, `${at}.rotations`, 1, 6, 1) }
           : {}),
-        ...(rotation['countOpener'] === true ? { countOpener: true } : {}),
+        ...(countOpener ? { countOpener } : {}),
       }
       if (!team.rotation.text) delete team.rotation
     }
@@ -592,6 +620,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         'defenseReduction',
         'defenseIgnore',
         'hp',
+        'freezeImmune',
       ],
       at,
       problems,
@@ -641,7 +670,11 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         all,
         false
       )
-    team.enemy = { enemyOverride }
+    const freezeImmune = bool(enemy['freezeImmune'], `${at}.freezeImmune`)
+    team.enemy = {
+      enemyOverride,
+      ...(freezeImmune !== undefined ? { freezeImmune } : {}),
+    }
     if (enemy['hp'] !== undefined) {
       const hp = num(enemy['hp'], `${at}.hp`, 1, 1e12, 0)
       if (hp > 0) team.enemy.enemyHp = hp
@@ -767,7 +800,13 @@ function readBuild(
       })
       return undefined
     }
-    if (count !== 2 && count !== 4) {
+    const prayer = key.startsWith('PrayersFor')
+    if (
+      typeof count !== 'number' ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > (prayer ? 1 : 5)
+    ) {
       problem({
         level: 'error',
         code: 'setCount',
@@ -776,8 +815,10 @@ function readBuild(
       })
       return undefined
     }
-    sets[key] = count
     pieces += count
+    if (count >= 4) sets[key] = 4
+    else if (count >= 2) sets[key] = 2
+    else if (prayer) sets[key] = 1
   }
   if (pieces > 5) {
     problem({
@@ -963,8 +1004,8 @@ export function createTeamFromLink(
       ...(team.enemy
         ? {
             enemy: {
+              ...team.enemy,
               enemyOverride: { ...team.enemy.enemyOverride },
-              ...(team.enemy.enemyHp ? { enemyHp: team.enemy.enemyHp } : {}),
             },
           }
         : {}),
@@ -981,6 +1022,12 @@ export function createTeamFromLink(
   if (source?.name) importedFrom.name = source.name
   if (team.url ?? source?.url) importedFrom.url = team.url ?? source?.url
   if (added.length) importedFrom.added = added
+  if (team.reference?.dps) importedFrom.referenceDps = team.reference.dps
+  if (team.reference?.damage)
+    importedFrom.referenceDamage = team.reference.damage
+  if (team.reference?.rotationSeconds)
+    importedFrom.referenceRotationSeconds = team.reference.rotationSeconds
+  if (team.reference?.note) importedFrom.referenceNote = team.reference.note
   return database.teams.new({
     name: team.name,
     description,
@@ -988,8 +1035,8 @@ export function createTeamFromLink(
     loadoutData,
     ...(team.enemy
       ? {
+          ...team.enemy,
           enemyOverride: { ...team.enemy.enemyOverride },
-          ...(team.enemy.enemyHp ? { enemyHp: team.enemy.enemyHp } : {}),
         }
       : {}),
     teamOpt: { ...teamOpt, onField: keys[0] },

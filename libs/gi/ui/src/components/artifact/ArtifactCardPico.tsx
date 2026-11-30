@@ -9,9 +9,11 @@ import { ArtifactTooltip } from './ArtifactTooltip'
 export function ArtifactCardPico({
   artifactObj: art,
   slotKey: key,
+  disableTooltip = false,
 }: {
   artifactObj: ICachedArtifact | undefined
   slotKey: ArtifactSlotKey
+  disableTooltip?: boolean
 }) {
   // Blank artifact slot icon
   if (!art)
@@ -41,51 +43,54 @@ export function ArtifactCardPico({
   // Actual artifact icon + info
   const { mainStatKey, rarity, level } = art
 
-  return (
-    <ArtifactTooltip art={art}>
-      <CardThemed
-        sx={{ display: 'flex', flexDirection: 'column', position: 'relative' }}
+  const card = (
+    <CardThemed
+      sx={{ display: 'flex', flexDirection: 'column', position: 'relative' }}
+    >
+      <Box
+        component="img"
+        loading="lazy"
+        className={`grad-${rarity}star`}
+        src={artifactAsset(art.setKey, art.slotKey)}
+        maxWidth="100%"
+        maxHeight="100%"
+      />
+      <Typography
+        sx={{
+          position: 'absolute',
+          fontSize: '0.6875rem',
+          lineHeight: 1,
+          // readable on any icon
+          textShadow:
+            '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
+          opacity: 0.85,
+          pointerEvents: 'none',
+          p: 0.25,
+        }}
       >
-        <Box
-          component="img"
-          loading="lazy"
-          className={`grad-${rarity}star`}
-          src={artifactAsset(art.setKey, art.slotKey)}
-          maxWidth="100%"
-          maxHeight="100%"
-        />
-        <Typography
-          sx={{
-            position: 'absolute',
-            fontSize: '0.6875rem',
-            lineHeight: 1,
-            // readable on any icon
-            textShadow:
-              '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
-            opacity: 0.85,
-            pointerEvents: 'none',
-            p: 0.25,
-          }}
-        >
-          <strong>+{level}</strong>
-        </Typography>
-        <Typography
-          sx={{
-            position: 'absolute',
-            fontSize: '0.6875rem',
-            lineHeight: 1,
-            // readable on any icon
-            textShadow:
-              '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
-            pointerEvents: 'none',
-            bottom: 0,
-            right: 0,
-            p: 0.25,
-          }}
-        >
-          <StatIcon statKey={mainStatKey} iconProps={{ fontSize: 'inherit' }} />
-        </Typography>
-      </CardThemed>
-    </ArtifactTooltip>
+        <strong>+{level}</strong>
+      </Typography>
+      <Typography
+        sx={{
+          position: 'absolute',
+          fontSize: '0.6875rem',
+          lineHeight: 1,
+          // readable on any icon
+          textShadow:
+            '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
+          pointerEvents: 'none',
+          bottom: 0,
+          right: 0,
+          p: 0.25,
+        }}
+      >
+        <StatIcon statKey={mainStatKey} iconProps={{ fontSize: 'inherit' }} />
+      </Typography>
+    </CardThemed>
+  )
+  return disableTooltip ? (
+    card
+  ) : (
+    <ArtifactTooltip art={art}>{card}</ArtifactTooltip>
   )
 }
