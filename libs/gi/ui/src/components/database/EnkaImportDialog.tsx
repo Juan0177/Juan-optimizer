@@ -356,7 +356,8 @@ function UidForm({
   )
 }
 
-function Preview({
+// juanlab: also the preview of our UID import (Enka or Akasha)
+export function Preview({
   showcase,
   data,
   selected,
@@ -735,7 +736,7 @@ function ShowcaseTile({
   )
 }
 
-function Done({ result }: { result: ImportResult }) {
+export function Done({ result }: { result: ImportResult }) {
   const { t } = useTranslation('ui')
   const { characters, weapons, artifacts } = result
   const matched = (r: ImportResult['artifacts' | 'weapons']) =>

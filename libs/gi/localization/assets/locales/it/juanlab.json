@@ -6,13 +6,10 @@
     "hint": "Vengono importati i personaggi della vetrina del gioco (con i dettagli visibili), con armi e manufatti equipaggiati. Dati da <enka>Enka.network</enka>.",
     "uidInvalid": "Scrivi un UID di 9 o 10 cifre.",
     "empty": "La vetrina è vuota oppure i dettagli dei personaggi sono nascosti nelle impostazioni del gioco.",
-    "loaded_one": "{{count}} personaggio in vetrina, con armi e manufatti. Controlla l'anteprima qui sotto e conferma l'import.",
-    "loaded_other": "{{count}} personaggi in vetrina, con armi e manufatti. Controlla l'anteprima qui sotto e conferma l'import.",
     "skipped": "Non riconosciuti (forse troppo nuovi per questa versione): {{list}}.",
     "skippedChar": "personaggio {{id}}",
     "skippedWeapon": "arma {{id}}",
     "skippedArtifact": "manufatto del set {{id}}",
-    "showcaseOf": "Vetrina di {{who}}",
     "network": "Non riesco a leggere la vetrina: controlla la connessione e riprova.",
     "errors": {
       "400": "UID non valido.",
@@ -29,9 +26,6 @@
     "hintAkasha": "Vengono importate tutte le build salvate su <akasha>Akasha</akasha> (anche di personaggi non più in vetrina), più build per personaggio: ognuna diventa una build di Genshin Optimizer (arma e 5 manufatti) che trovi nel menu delle build del personaggio, nella pagina Squadre. La build «current», o la più recente, resta equipaggiata.",
     "akashaProgress": "Lettura dei manufatti da Akasha: {{done}} di {{total}} build…",
     "akashaEmpty": "Akasha non ha build per questo UID: apri il profilo su akasha.cv per crearlo e aggiornarlo, poi riprova.",
-    "akashaOf": "Build di Akasha dell'UID {{uid}}",
-    "akashaLoaded_one": "{{count}} personaggio con {{builds}} build. Controlla l'anteprima qui sotto e conferma l'import.",
-    "akashaLoaded_other": "{{count}} personaggi con {{builds}} build. Controlla l'anteprima qui sotto e conferma l'import.",
     "akashaNetwork": "Non riesco a leggere da Akasha: controlla la connessione e riprova.",
     "akashaErrors": {
       "400": "Il Worker di JuanLab non conosce ancora Akasha: va aggiornato con il nuovo worker.js (tools/enka-proxy).",
@@ -39,7 +33,14 @@
       "429": "Troppe richieste ad Akasha: aspetta un minuto e riprova.",
       "502": "Akasha non ha risposto con dei dati (forse la verifica anti-bot): riprova più tardi.",
       "other": "Errore {{status}} da Akasha."
-    }
+    },
+    "akashaNick_one": "Akasha · {{count}} build",
+    "akashaNick_other": "Akasha · {{count}} build",
+    "failed": "Importazione non riuscita.",
+    "again": "Importa un altro UID",
+    "akashaBuilds_one": "Con {{count}} build salvata: diventa una build nel menu delle build del personaggio; la più recente resta equipaggiata.",
+    "akashaBuilds_other": "Con {{count}} build salvate: ognuna diventa una build nel menu delle build del personaggio; la più recente resta equipaggiata.",
+    "akashaNoBuilds": "Senza armi e manufatti le build salvate non vengono importate."
   },
   "home": {
     "intro": "Il calcolatore di build di <gi>Genshin Impact</gi> di <juanlab>JuanLab</juanlab>, basato su Stellar Optimizer e Genshin Optimizer. Importa i personaggi con l'UID (Enka o Akasha), trova la build migliore con quello che hai e simula le rotazioni della squadra, anche con i personaggi della beta.",
@@ -171,6 +172,7 @@
           {
             "kind": "juanlab",
             "items": [
+              "**Importa da UID con anteprima**: le due fonti restano (Enka · vetrina attuale, Akasha · tutte le build salvate), ma ora vedi i personaggi come nell'import di Stellar: scegli quali importare, vedi se sono Nuovi, da Aggiornare o già Aggiornati, decidi se portare armi e manufatti (da Akasha anche le build salvate) e importi direttamente nel database.",
               "Anche i nuovi testi sono in italiano (statistiche dirette, importa squadra, Mizuki, standard dei manufatti).",
               "Le nostre aggiunte restano: reazioni del personaggio in campo, gear dei compagni fisso nelle versioni KQM, guadagni e numeri nel formato della lingua scelta."
             ]

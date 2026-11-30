@@ -6,13 +6,10 @@
     "hint": "Imports the characters in the in-game showcase (with details visible), with their equipped weapons and artifacts. Data from <enka>Enka.network</enka>.",
     "uidInvalid": "Enter a UID with 9 or 10 digits.",
     "empty": "The showcase is empty, or character details are hidden in the game settings.",
-    "loaded_one": "{{count}} character in the showcase, with weapons and artifacts. Check the preview below and confirm the import.",
-    "loaded_other": "{{count}} characters in the showcase, with weapons and artifacts. Check the preview below and confirm the import.",
     "skipped": "Not recognized (maybe too new for this version): {{list}}.",
     "skippedChar": "character {{id}}",
     "skippedWeapon": "weapon {{id}}",
     "skippedArtifact": "artifact from set {{id}}",
-    "showcaseOf": "Showcase of {{who}}",
     "network": "Can't read the showcase: check your connection and try again.",
     "errors": {
       "400": "Invalid UID.",
@@ -29,9 +26,6 @@
     "hintAkasha": "Imports every build saved on <akasha>Akasha</akasha> (also of characters no longer in the showcase), several per character: each becomes a Genshin Optimizer build (weapon and 5 artifacts) in the character's build menu, on the Teams page. The “current” build, or the latest, stays equipped.",
     "akashaProgress": "Reading artifacts from Akasha: {{done}} of {{total}} builds…",
     "akashaEmpty": "Akasha has no builds for this UID: open the profile on akasha.cv to create and refresh it, then try again.",
-    "akashaOf": "Akasha builds of UID {{uid}}",
-    "akashaLoaded_one": "{{count}} character with {{builds}} builds. Check the preview below and confirm the import.",
-    "akashaLoaded_other": "{{count}} characters with {{builds}} builds. Check the preview below and confirm the import.",
     "akashaNetwork": "Cannot read from Akasha: check the connection and try again.",
     "akashaErrors": {
       "400": "The JuanLab Worker does not know Akasha yet: update it with the new worker.js (tools/enka-proxy).",
@@ -39,7 +33,14 @@
       "429": "Too many requests to Akasha: wait a minute and try again.",
       "502": "Akasha did not answer with data (maybe its bot check): try again later.",
       "other": "Error {{status}} from Akasha."
-    }
+    },
+    "akashaNick_one": "Akasha · {{count}} build",
+    "akashaNick_other": "Akasha · {{count}} builds",
+    "failed": "Import failed.",
+    "again": "Import another UID",
+    "akashaBuilds_one": "With {{count}} saved build: it becomes a build in the character’s build menu; the most recent one stays equipped.",
+    "akashaBuilds_other": "With {{count}} saved builds: each becomes a build in the character’s build menu; the most recent one stays equipped.",
+    "akashaNoBuilds": "Without weapons and artifacts, the saved builds are not imported."
   },
   "home": {
     "intro": "The <gi>Genshin Impact</gi> build calculator by <juanlab>JuanLab</juanlab>, based on Stellar Optimizer and Genshin Optimizer. Import your characters with your UID (Enka or Akasha), find the best build with what you have and simulate team rotations, beta characters included.",
@@ -171,6 +172,7 @@
           {
             "kind": "juanlab",
             "items": [
+              "**Import from UID with a preview**: both sources stay (Enka · current showcase, Akasha · all saved builds), and now you see the characters as in Stellar’s import: pick which to bring in, see whether each is New, an Update or Up to date, choose whether to bring weapons and artifacts (and Akasha’s saved builds), and import straight into the database.",
               "The new texts are in Italian too (direct stats, team import, Mizuki, artifact standards).",
               "Our additions stay: on-field reactions, fixed teammate gear in KQM versions, gains and numbers in the chosen language’s format."
             ]
