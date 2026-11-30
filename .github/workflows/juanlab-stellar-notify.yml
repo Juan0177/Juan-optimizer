@@ -1,4 +1,4 @@
-# JuanLab: avvisa su Discord (#commit-stellar) quando Stellar Optimizer ha commit nuovi. Non unisce niente:
+# JuanLab: avvisa su Discord (#stellar-commits) quando Stellar Optimizer ha commit nuovi. Non unisce niente:
 # il sync resta quello a mano di juanlab-pages.yml.
 # - Ogni ora (GitHub può ritardare un giro programmato), e a mano (Actions > "JuanLab - avvisi commit di Stellar" > Run workflow).
 # - Ogni commit è annunciato una volta: l'ultimo annunciato resta nella cache delle Actions.
