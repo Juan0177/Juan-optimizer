@@ -22,18 +22,21 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
  *   C3 / C3F / CF  Mavuika's Flamestrider Charged Attack held for 3 spins (1 by default), then
  *                its finisher waited for (F): KQM's "C3FD C3FD CF"
  *   D       dash                             J    jump
- *   4[N5 CD] / 4N5CD  a group written once with how many times (1 to 20)
+ *   4[N5 CD] / 4N5CD / 4(N5 CD)  a group written once with how many times (1 to 20)
  *   W1.5    wait 1.5 s (W90f: 90 frames; Mualani in her blessing walks on Sharky meanwhile)
+ *   OUT0.8  Mizuki stays outside Dreamdrifter cloud range for 0.8 s (OUT48f: 48 frames)
  *   WK / WK11f  walk (gcsim's walk: 1 frame by default; Tartaglia's next Skill is his walking one)
  *   E? / Q?  only when ready (left out, not waited for, when it is not: "Sucrose N1 E? D")
  *   [Q EEE]?/[N3 N3 N3]  a group played only when its first Skill or Burst is ready, the
  *                alternative instead of all of it ("[Q EEE]?" alone: left out)
+ *   [Q? EEE : N3 N3 N3]  the same group as a ternary (the "?" on its first Skill or Burst; no
+ *                ": …": left out when not ready)
  *   D? / D?/CA  a dash only when the kit allows it (Wanderer: Descent up), else left out or the
  *                alternative
  *   entry / swap  swap in and straight out again (a name alone mid-rotation is the same): her
  *                swap-in effects only, e.g. Danica's Entry Skill once Will to Cleanse is full
  * A trailing step with no actions ("-> bina") marks the swap back to that member: where the
- * rotation loops. "A/B" alternatives take the first one; "(…)" comments are ignored.
+ * rotation loops. "(Q/N3C)" is a Burst with a fallback; other parenthetical notes are ignored.
  */
 
 export type RotationActionKind =
@@ -63,6 +66,8 @@ export interface RotationAction {
   from?: number
   /** Wait: a walk ("WK", gcsim's walk), not idle time */
   walk?: boolean
+  /** Wait: Mizuki moves beyond Dreamdrifter cloud range for this duration (OUT0.8). */
+  outOfRange?: true
   /** Used only when ready ("E?", "Q?"): left out, not waited for, when it is not */
   optional?: boolean
   /** An optional action's alternative ("Q?/N3", "E?/N2 CA"): played instead when it is not ready */
@@ -74,6 +79,8 @@ export interface RotationAction {
   group?: number
   /** The rest of a group ("E E E" in "[Q EEE]?"): played only when the group's first action is */
   inGroup?: number
+  /** A group's first action as written alone ("Q" in "[Q EEE]?"): its label when the group plays */
+  leadText?: string
   /** The metres the active member moves with it, per normal attack of a string ("N3[movement=4]") */
   movement?: number
   /** Charged: Sandrone's condensed beams before she releases it ("CA[beams=2]") */
@@ -193,18 +200,12 @@ export function splitOnNames(
   members: readonly RotationMember[]
 ): string[] {
   const words = part.split(/\s+/)
-  /** How many words from `i` name a member exactly (the longest), 0 if none */
   const nameAt = (i: number) =>
-    [3, 2, 1].find(
-      (n) =>
-        i + n <= words.length &&
-        !words.slice(i, i + n).some((w) => /[()]/.test(w)) &&
-        !!exactMember(words.slice(i, i + n).join(' '), members)
-    ) ?? 0
+    memberHead(words.slice(i, i + 3), members, true)?.length ?? 0
   const parts: string[][] = [[]]
   let depth = 0
   // (the words of a name just matched: "Kaedehara Kazuha" is one name, not two steps)
-  let inName = nameAt(0)
+  let inName = memberHead(words, members)?.length ?? 0
   for (let i = 0; i < words.length; i++) {
     const word = words[i]
     if (i > 0 && depth === 0 && inName <= 0) {
@@ -231,10 +232,9 @@ export function matchMember(
   word: string,
   members: readonly RotationMember[]
 ): CharacterKey | undefined {
-  const w = norm(word)
-  if (!w) return undefined
   const exact = exactMember(word, members)
   if (exact) return exact
+  const w = norm(word)
   if (w.length < 3) return undefined
   const prefix = members.filter(
     (m) =>
@@ -243,6 +243,36 @@ export function matchMember(
       m.name.split(/\s+/).some((part) => norm(part).startsWith(w))
   )
   return prefix.length === 1 ? prefix[0].characterKey : undefined
+}
+
+/** The first words of a step that name a member, shared by the parser and the writer. */
+function memberHead(
+  words: readonly string[],
+  members: readonly RotationMember[],
+  exactOnly = false
+) {
+  const names: string[] = []
+  for (const word of words.slice(0, 3)) {
+    if (/[()]/.test(word)) break
+    names.push(names.length ? `${names[names.length - 1]} ${word}` : word)
+  }
+  const match = exactOnly ? exactMember : matchMember
+  for (let length = names.length; length > 0; length--) {
+    const characterKey = match(names[length - 1], members)
+    if (!characterKey) continue
+    // An action can complete a longer name after normalization ("Arl E" becomes "arle").
+    const includesAction = names.slice(0, length - 1).some((name, i) => {
+      const shorter = matchMember(name, members)
+      if (!shorter) return false
+      const warnings: string[] = []
+      return (
+        parseActions(words[i + 1], warnings, name, shorter).length > 0 &&
+        !warnings.length
+      )
+    })
+    if (!includesAction) return { characterKey, length }
+  }
+  return undefined
 }
 
 /** Members whose Charged Attack takes a number of beams ("CA[beams=2]"), and the most it can take */
@@ -362,6 +392,33 @@ function optionalBurstAlt(word: string): string | undefined {
   return undefined
 }
 
+/** The index of the first `sep` outside brackets and parentheses (-1: none) */
+function topLevelIndex(text: string, sep: string) {
+  let depth = 0
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (c === '[' || c === '(') depth++
+    else if (c === ']' || c === ')') depth--
+    else if (c === sep && depth === 0) return i
+  }
+  return -1
+}
+/**
+ * A ternary group, "[Q? EEE : N3 N3 N3]" or "[Q? EEE]": the group "[Q EEE]?/[N3 N3 N3]" it
+ * stands for (undefined: not one, its first word is not a Skill or Burst with "?")
+ */
+function ternaryGroup(inner: string) {
+  const colon = topLevelIndex(inner, ':')
+  const then = colon < 0 ? inner : inner.slice(0, colon)
+  const m = /^\s*([^\s[\]()/?]+)\?(?=\s|$)/.exec(then)
+  if (!m || !/^[ht]?e$|^q$/i.test(m[1])) return undefined
+  const alt = colon < 0 ? undefined : inner.slice(colon + 1).trim()
+  return {
+    inner: `${m[1]}${then.slice(m[0].length)}`.trim(),
+    alt: alt || undefined,
+  }
+}
+
 /** The index of the "]" closing the "[" at `open` (-1: none) */
 function closingBracket(text: string, open: number) {
   let depth = 0
@@ -402,9 +459,14 @@ function findGroup(text: string) {
         end = stop
       }
     }
-    // (a bare "[…]" is not one)
-    if (!optional && alt === undefined) continue
-    return { start: i, end, inner, alt }
+    if (!optional && alt === undefined) {
+      // (a ternary, "[Q? EEE : N3]", is one; another bare "[…]" is not)
+      const ternary = ternaryGroup(inner)
+      if (ternary)
+        return { start: i, end, ...ternary, written: text.slice(i, end) }
+      continue
+    }
+    return { start: i, end, inner, alt, written: undefined }
   }
   return undefined
 }
@@ -423,7 +485,9 @@ function parseGroup(
   const before = parse(text.slice(0, group.start))
   const after = parse(text.slice(group.end))
   const [lead, ...rest] = parse(group.inner)
-  const written = `[${group.inner.trim()}]?${group.alt === undefined ? '' : `/${group.alt.includes(' ') ? `[${group.alt.trim()}]` : group.alt}`}`
+  const written =
+    group.written ??
+    `[${group.inner.trim()}]?${group.alt === undefined ? '' : `/${group.alt.includes(' ') ? `[${group.alt.trim()}]` : group.alt}`}`
   if (!lead || (lead.kind !== 'burst' && lead.kind !== 'skill')) {
     warnings.push(
       `${who}: "${written}": a group starts with the Skill or Burst it waits for, as "[Q E E E]?" (played as written)`
@@ -439,11 +503,42 @@ function parseGroup(
       optional: true,
       group: id,
       text: written,
+      leadText: lead.text,
       ...(otherwise?.length ? { otherwise } : {}),
     },
     ...rest.map((a) => ({ ...a, inGroup: id })),
     ...after,
   ]
+}
+
+// A repeat count starts at a word boundary so "N2 (note)" keeps its Normal Attack count.
+const PARENTHESES = /(?:(?<!\S)(\d+)\s*(?:[x×]\s*)?)?\(([^)]*)\)/gi
+
+function parentheticalAction(
+  count: string | undefined,
+  inner: string,
+  characterKey?: CharacterKey
+) {
+  if (inner.includes('(')) return undefined
+  const actions = inner.trim().replace(/\s*\/\s*/g, '/')
+  if (!count && !SKILL_BURST_ALT.test(actions) && !optionalBurstAlt(actions))
+    return undefined
+  const problems: string[] = []
+  if (
+    !parseActions(actions, problems, '', characterKey).length ||
+    problems.length
+  )
+    return undefined
+  return count ? `${count}[${actions}]` : actions
+}
+
+function normalizeParentheses(text: string, characterKey?: CharacterKey) {
+  return text.includes('(')
+    ? text.replace(PARENTHESES, (_, count, inner) => {
+        const action = parentheticalAction(count, inner, characterKey)
+        return action ? ` ${action} ` : ` ${count ?? ''} `
+      })
+    : text
 }
 
 /** One step's actions: "EQ", "E N1 E N4", "tE CA", "N1E", "W1.5" (seconds), "W90f" (frames) */
@@ -453,6 +548,7 @@ function parseActions(
   who: string,
   characterKey?: CharacterKey
 ): RotationAction[] {
+  text = normalizeParentheses(text, characterKey)
   // a group played only when its first action is ready ("[Q EEE]?/[N3 N3 N3]")
   const group = findGroup(text)
   if (group) return parseGroup(text, group, warnings, who, characterKey)
@@ -460,7 +556,6 @@ function parseActions(
   // alternatives: the first one, unless it is a Skill's or Burst's ("Q?/N3" or "Q/N3": N3 when Q
   // is not ready; "EQ/E" or "E/EQ": E with an optional Q)
   const cleaned = text
-    .replace(/\([^)]*\)/g, ' ')
     .split(/\s+/)
     .map((word) => {
       const burstAlt = optionalBurstAlt(word)
@@ -468,6 +563,7 @@ function parseActions(
       return SKILL_BURST_ALT.test(word) ? word : word.split('/')[0]
     })
     .join(' ')
+  const rangeWord = /\s*out(?![a-z])([^\s]*)/iy
   const token =
     /\s*(?:(w)\s*((?:k\s*)?[\d.]+f?|k)|(h|t)?(e)(\?)?|(q)(\?)?|(n)\s*([1-6](?:-[1-6])?)|(ca|c)(\d+)?(f)?(?:\[\s*(?:((?:beams|bullets)\s*=\s*\d+)|(cancel|early_cancel\s*=\s*1)|(weakspot(?:\s*=\s*1)?))\s*\])?|([hl])?(p)(\[\s*collision(?:\s*=\s*([\d.]+))?\s*\])?|(d)(\?)?|(j))/iy
   let i = 0
@@ -480,6 +576,25 @@ function parseActions(
     if (sw) {
       actions.push({ kind: 'swap', text: sw[1] })
       i = swapWord.lastIndex
+      continue
+    }
+    rangeWord.lastIndex = i
+    const range = rangeWord.exec(s)
+    if (range) {
+      i = rangeWord.lastIndex
+      const text = range[0].trim()
+      const length = /^(\d+(?:\.\d+)?|\.\d+)(f)?$/i.exec(range[1])
+      const count = length ? Number(length[1]) / (length[2] ? 60 : 1) : 0
+      const frames = Math.round(count * 60)
+      if (characterKey !== 'YumemizukiMizuki')
+        warnings.push(
+          `${who}: "${text}" is only used in Mizuki's rotation (skipped)`
+        )
+      else if (!Number.isSafeInteger(frames) || frames < 1)
+        warnings.push(
+          `${who}: "${text}" needs a duration, such as OUT0.8 or OUT48f (skipped)`
+        )
+      else actions.push({ kind: 'wait', count, outOfRange: true, text })
       continue
     }
     token.lastIndex = i
@@ -731,29 +846,14 @@ export function parseRotation(
   // steps naming no member: said once, with every name that was not found
   const unknown: string[] = []
   let loopsTo: CharacterKey | undefined
-  const parts = text
-    .split(SEPARATOR)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .flatMap((p) => splitOnNames(p, members))
+  const parts = writtenSteps(text, members)
   parts.forEach((part, index) => {
-    // the name is the first word, or the longest start of the part that names a member
-    const words = part.split(/\s+/)
-    let characterKey: CharacterKey | undefined
-    let name = ''
-    let rest = ''
-    for (let n = Math.min(words.length, 3); n >= 1 && !characterKey; n--) {
-      const candidate = words.slice(0, n).join(' ')
-      characterKey = matchMember(candidate, members)
-      if (characterKey) {
-        name = candidate
-        rest = words.slice(n).join(' ')
-      }
-    }
-    if (!characterKey) {
-      unknown.push(words[0])
+    const head = stepHead(part, members)
+    if (!head) {
+      unknown.push(part.split(/\s+/, 1)[0])
       return
     }
+    const { characterKey, name, rest } = head
     const actions = parseActions(rest, warnings, name, characterKey)
     // (gcsim's charge[early_cancel=1]: only a dash or jump cancels it)
     actions.forEach((action, i) => {
@@ -788,11 +888,13 @@ export function parseRotation(
 /** A written step's member and the rest of its text, named as `parseRotation` reads it */
 function stepHead(part: string, members: readonly RotationMember[]) {
   const words = part.split(/\s+/)
-  for (let n = Math.min(words.length, 3); n >= 1; n--) {
-    const characterKey = matchMember(words.slice(0, n).join(' '), members)
-    if (characterKey) return { characterKey, rest: words.slice(n).join(' ') }
+  const head = memberHead(words, members)
+  if (!head) return undefined
+  return {
+    characterKey: head.characterKey,
+    name: words.slice(0, head.length).join(' '),
+    rest: words.slice(head.length).join(' '),
   }
-  return undefined
 }
 const writtenSteps = (text: string, members: readonly RotationMember[]) =>
   text
@@ -864,8 +966,8 @@ export function rotationWords(
   return writtenSteps(text, members).flatMap((part) => {
     const head = stepHead(part, members)
     if (!head) return []
-    const name = part.slice(0, part.length - head.rest.length).trim()
-    const rest = head.rest.replace(/\([^)]*\)/g, ' ').trim()
+    const { name } = head
+    const rest = normalizeParentheses(head.rest, head.characterKey).trim()
     return [
       {
         characterKey: head.characterKey,
@@ -940,8 +1042,7 @@ export function swapRotationMembers(
       return
     }
     if (!swap) {
-      const name = head ? part.slice(0, part.length - head.rest.length) : part
-      out.push({ text: part, name: name.trim() })
+      out.push({ text: part, name: head?.name ?? part })
       return
     }
     if (at.get(swap.from) === index)
@@ -997,29 +1098,36 @@ export function rotationSpans(
     let inName = 0
     /** A repeated group's words ("4[N5 CD]"): its last word and how it reads */
     let group: { last: number; kind: RotationSpanKind } | undefined
-    const nameAt = (i: number, exact: boolean) => {
-      for (let n = Math.min(3, words.length - i); n >= 1; n--) {
-        const slice = words.slice(i, i + n)
-        if (slice.some((w) => /[()]/.test(w.word))) continue
-        const candidate = slice.map((w) => w.word).join(' ')
-        const found = exact
-          ? exactMember(candidate, members)
-          : matchMember(candidate, members)
-        if (found) return { n, found }
-      }
-      return undefined
-    }
+    const tokens = words.map(({ word }) => word)
+    const parentheses = [...text.slice(from, to).matchAll(PARENTHESES)]
     words.forEach((w, i) => {
       const opens = w.word.match(/\(/g)?.length ?? 0
       const closes = w.word.match(/\)/g)?.length ?? 0
       if (depth === 0 && inName <= 0 && !/^\(/.test(w.word)) {
         // the part's first words name its member; a later exact name starts a new step
-        const name = nameAt(i, i > 0)
+        const name = memberHead(tokens.slice(i, i + 3), members, i > 0)
         if (name) {
-          key = name.found
+          key = name.characterKey
           named = true
-          inName = name.n
+          inName = name.length
         } else if (i === 0) named = false
+      }
+      const parenthesesHere =
+        named &&
+        depth === 0 &&
+        parentheses.find((m) => {
+          const start = from + m.index
+          return w.from <= start && start < w.to
+        })
+      if (
+        parenthesesHere &&
+        parentheticalAction(parenthesesHere[1], parenthesesHere[2], key)
+      ) {
+        const end = from + parenthesesHere.index + parenthesesHere[0].length
+        group = {
+          last: words.findIndex((word) => word.to >= end),
+          kind: 'action',
+        }
       }
       if (inName > 0) {
         spans.push({
@@ -1029,13 +1137,13 @@ export function rotationSpans(
           characterKey: key,
         })
         inName--
+      } else if (group && i <= group.last) {
+        // A group written with spaces is read as one.
+        spans.push({ from: w.from, to: w.to, kind: group.kind })
       } else if (depth > 0 || opens) {
         spans.push({ from: w.from, to: w.to, kind: 'note' })
       } else if (!named) {
         spans.push({ from: w.from, to: w.to, kind: 'unknown' })
-      } else if (group && i <= group.last) {
-        // (a repeated group written with spaces, "4[N5 CD]": read as one)
-        spans.push({ from: w.from, to: w.to, kind: group.kind })
       } else if (/^\[/.test(w.word) && !/^\[\s*[a-z_]+\s*=/i.test(w.word)) {
         // (a group, "[Q EEE]?/[N3 N3 N3]", written with spaces: read as one, to where its
         // brackets close)
@@ -1088,7 +1196,7 @@ export function rotationSpans(
           to: w.from + played.length,
           kind: problems.length
             ? 'unknown'
-            : /^w\s*[\d.]+f?$/i.test(played)
+            : /^(?:w|out)\s*[\d.]+f?$/i.test(played)
               ? 'wait'
               : 'action',
         })

@@ -13,8 +13,18 @@ import {
   SetEffectDisplay,
 } from '@genshin-optimizer/gi/ui'
 import ClearIcon from '@mui/icons-material/Clear'
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import InfoIcon from '@mui/icons-material/Info'
-import { Box, Button, ButtonGroup, MenuItem, Stack } from '@mui/material'
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  IconButton,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../../BuildTcContext'
@@ -23,12 +33,14 @@ export function ArtifactSetEditor({
   setKey,
   remaining,
   disabled = false,
+  compact = false,
 }: {
   setKey: ArtifactSetKey
   remaining: number
   disabled?: boolean
+  compact?: boolean
 }) {
-  const { t } = useTranslation('page_character')
+  const { t } = useTranslation(['page_team', 'page_character'])
   const {
     buildTc: {
       artifact: { sets },
@@ -64,6 +76,111 @@ export function ArtifactSetEditor({
     )
   }, [artifactSheet, value])
 
+  const tiers = Object.keys(artifactSheet.setEffects)
+    .map(Number)
+    .filter((tier): tier is 1 | 2 | 4 => tier === 1 || tier === 2 || tier === 4)
+  if (compact)
+    return (
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={0.75}
+        sx={{
+          minWidth: 0,
+          minHeight: 45,
+          px: 0.75,
+          py: 0.5,
+          borderRadius: 1.5,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <ArtifactSetTooltip setKey={setKey} numInSet={value}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={0.75}
+            tabIndex={0}
+            sx={{ flex: 1, minWidth: 0 }}
+          >
+            <Box
+              component="img"
+              src={artifactDefIcon(setKey)}
+              alt=""
+              sx={{ width: 25, height: 25, flexShrink: 0 }}
+            />
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: 550,
+                fontSize: 13,
+                lineHeight: 1.35,
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: 2,
+                overflow: 'hidden',
+              }}
+            >
+              <ArtifactSetName setKey={setKey} />
+            </Typography>
+          </Stack>
+        </ArtifactSetTooltip>
+        {tiers.length > 1 ? (
+          <TextField
+            select
+            size="small"
+            value={value ?? ''}
+            onChange={(event) =>
+              setValue(Number(event.target.value) as 1 | 2 | 4)
+            }
+            disabled={disabled}
+            SelectProps={{
+              inputProps: {
+                'aria-label': t('teamOpt.directStats.setPieces', 'Set pieces'),
+              },
+            }}
+            sx={{
+              flexShrink: 0,
+              '& .MuiSelect-select': {
+                fontSize: 12,
+                px: 0.75,
+                py: 0.5,
+                fontWeight: 600,
+              },
+            }}
+          >
+            {tiers.map((tier) => (
+              <MenuItem
+                key={tier}
+                value={tier}
+                disabled={tier > remaining + (value ?? 0)}
+              >
+                {t('teamOpt.directStats.pieces', '{{count}} pc', {
+                  count: tier,
+                })}
+              </MenuItem>
+            ))}
+          </TextField>
+        ) : (
+          <Typography
+            sx={{ fontSize: 12, color: 'text.secondary', whiteSpace: 'nowrap' }}
+          >
+            {t('teamOpt.directStats.pieces', '{{count}} pc', { count: value })}
+          </Typography>
+        )}
+        <IconButton
+          size="small"
+          onClick={deleteValue}
+          disabled={disabled}
+          aria-label={t('teamOpt.directStats.removeSet', 'Remove artifact set')}
+          sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+        >
+          <CloseRoundedIcon sx={{ fontSize: 17 }} />
+        </IconButton>
+      </Stack>
+    )
+
   return (
     <CardThemed bgt="light">
       <Box display="flex">
@@ -81,7 +198,7 @@ export function ArtifactSetEditor({
             size="small"
             title={
               <Box whiteSpace="nowrap">
-                {t('tabTheorycraft.setPieces', {
+                {t('page_character:tabTheorycraft.setPieces', {
                   defaultValue: '{{count}}-set',
                   count: value ?? 0,
                 })}
@@ -89,22 +206,18 @@ export function ArtifactSetEditor({
             }
             disabled={disabled}
           >
-            {Object.keys(artifactSheet.setEffects)
-              .map((setKey) => Number.parseInt(setKey))
-              .map((setKey) => (
-                <MenuItem
-                  key={setKey}
-                  disabled={
-                    value === setKey || setKey > remaining + (value ?? 0)
-                  }
-                  onClick={() => setValue(setKey as 1 | 2 | 4)}
-                >
-                  {t('tabTheorycraft.setPieces', {
-                    defaultValue: '{{count}}-set',
-                    count: setKey,
-                  })}
-                </MenuItem>
-              ))}
+            {tiers.map((setKey) => (
+              <MenuItem
+                key={setKey}
+                disabled={value === setKey || setKey > remaining + (value ?? 0)}
+                onClick={() => setValue(setKey as 1 | 2 | 4)}
+              >
+                {t('page_character:tabTheorycraft.setPieces', {
+                  defaultValue: '{{count}}-set',
+                  count: setKey,
+                })}
+              </MenuItem>
+            ))}
           </DropdownButton>
           <Button
             color="error"

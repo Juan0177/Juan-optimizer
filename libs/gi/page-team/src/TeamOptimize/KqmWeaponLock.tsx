@@ -10,7 +10,7 @@ import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
+import type { KqmWeapon, TeamOptMember } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
   KQM_ONE_COPY,
@@ -39,14 +39,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { KeyboardEvent, ReactNode } from 'react'
-import {
-  useDeferredValue,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mainStatLabel } from './format'
 import { MemberAvatar } from './MemberAvatar'
@@ -135,12 +128,6 @@ export function KqmWeaponLock({
   setTeamOpt: (update: TeamOptUpdate) => void
   compact?: boolean
 }) {
-  const { t } = useTranslation(['page_team', 'weaponNames_gen'])
-  const { gender } = useDBMeta()
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const [search, setSearch] = useState('')
-  const query = useDeferredValue(search).trim().toLocaleLowerCase()
-  const locked = kqmLockedWeapon(characterKey, kqm)
   const weapons = useMemo(
     () => kqmWeapons(characterKey, kqm, { all: true }),
     [characterKey, kqm]
@@ -150,6 +137,63 @@ export function KqmWeaponLock({
     () => lockedElsewhere(characterKey, members, kqm),
     [characterKey, members, kqm]
   )
+  return (
+    <CharacterWeaponPicker
+      characterKey={characterKey}
+      weapons={weapons}
+      selected={kqmLockedWeapon(characterKey, kqm)}
+      excluded={excluded}
+      taken={taken}
+      compact={compact}
+      allowAny
+      onSelect={(key) =>
+        setTeamOpt((o) => {
+          lockWeapon((o.kqm ??= { ...defaultTeamOptKqm }), characterKey, key)
+        })
+      }
+      onRefinement={(key, refinement) =>
+        setTeamOpt((o) => {
+          setLockedRefinement(
+            (o.kqm ??= { ...defaultTeamOptKqm }),
+            characterKey,
+            key,
+            refinement
+          )
+        })
+      }
+    />
+  )
+}
+
+const noExcluded = new Set<WeaponKey>()
+const noTaken = new Map<WeaponKey, CharacterKey>()
+
+export function CharacterWeaponPicker({
+  characterKey,
+  weapons,
+  selected: locked,
+  onSelect,
+  onRefinement,
+  compact = false,
+  allowAny = false,
+  excluded = noExcluded,
+  taken = noTaken,
+}: {
+  characterKey: CharacterKey
+  weapons: readonly KqmWeapon[]
+  selected?: KqmWeapon
+  onSelect: (key: WeaponKey | undefined) => void
+  onRefinement?: (key: WeaponKey, refinement: number) => void
+  compact?: boolean
+  allowAny?: boolean
+  excluded?: ReadonlySet<WeaponKey>
+  taken?: ReadonlyMap<WeaponKey, CharacterKey>
+}) {
+  const { t } = useTranslation(['page_team', 'weaponNames_gen'])
+  const { gender } = useDBMeta()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [search, setSearch] = useState('')
+  const query = useDeferredValue(search).trim().toLocaleLowerCase()
   const shown = query
     ? weapons.filter((w) =>
         `${t(`weaponNames_gen:${w.key}`, w.key)} ${w.key}`
@@ -157,29 +201,17 @@ export function KqmWeaponLock({
           .includes(query)
       )
     : weapons
-  // (a weapon stays open for its refinement, below; Any, or the weapon already locked, closes)
+  const showAny = allowAny && !query
   const lock = (key: WeaponKey | undefined) => {
     if (key && key === locked?.key) return setAnchor(null)
-    setTeamOpt((o) => {
-      lockWeapon((o.kqm ??= { ...defaultTeamOptKqm }), characterKey, key)
-    })
-    if (!key) setAnchor(null)
+    onSelect(key)
+    if (!key || !onRefinement) setAnchor(null)
   }
-  const setRefinement = (key: WeaponKey, refinement: number) =>
-    setTeamOpt((o) => {
-      setLockedRefinement(
-        (o.kqm ??= { ...defaultTeamOptKqm }),
-        characterKey,
-        key,
-        refinement
-      )
-    })
   const close = () => setAnchor(null)
   const weaponType = getCharWeaponType(characterKey)
   // the list: the signature weapon first, then by rarity (each option's place for the arrow keys;
   // Any is the first while nothing is searched)
   const listId = useId()
-  const listRef = useRef<HTMLDivElement>(null)
   // (where the arrow keys are, for the search it was moved in: a new search starts at its first
   // match)
   const [cursor, setCursor] = useState({ query: '', index: -1 })
@@ -199,7 +231,7 @@ export function KqmWeaponLock({
         .filter((g) => g !== 'signature')
         .sort((a, b) => Number(b) - Number(a)),
     ].filter((g) => byGroup.has(g))
-    let index = query ? 0 : 1
+    let index = showAny ? 1 : 0
     const groups = order.map((g) => ({
       key: g,
       label:
@@ -218,7 +250,7 @@ export function KqmWeaponLock({
         .map(({ weapon }) => ({ weapon, index: index++ })),
     }))
     const options: { key?: WeaponKey; disabled: boolean }[] = [
-      ...(query ? [] : [{ disabled: false }]),
+      ...(showAny ? [{ disabled: false }] : []),
       ...groups.flatMap((g) =>
         g.items.map(({ weapon }) => ({
           key: weapon.key,
@@ -227,7 +259,7 @@ export function KqmWeaponLock({
       ),
     ]
     return { groups, options }
-  }, [shown, signature, query, taken, excluded, t])
+  }, [shown, signature, showAny, taken, excluded, t])
   const active =
     cursor.query === query
       ? cursor.index
@@ -271,11 +303,17 @@ export function KqmWeaponLock({
     },
     'aria-haspopup': 'dialog' as const,
     'aria-expanded': !!anchor,
-    'aria-label': t('teamOpt.kqm.weaponLockLabel', {
-      defaultValue: '{{character}} weapon: {{weapon}}',
-      character: characterKey,
-      weapon: lockedName || anyLabel,
-    }),
+    'aria-label': allowAny
+      ? t('teamOpt.kqm.weaponLockLabel', {
+          defaultValue: '{{character}} weapon: {{weapon}}',
+          character: characterKey,
+          weapon: lockedName || anyLabel,
+        })
+      : t('teamOpt.directStats.changeWeapon', 'Change weapon, {{weapon}}', {
+          weapon: locked
+            ? t(`weaponNames_gen:${locked.key}`, locked.key)
+            : anyLabel,
+        }),
   }
   const trigger = compact ? (
     <Tooltip
@@ -349,15 +387,16 @@ export function KqmWeaponLock({
         ...focusSx,
         width: '100%',
         minWidth: 0,
-        height: 36,
+        height: allowAny ? 36 : 44,
+        bgcolor: allowAny ? undefined : tokens.panel,
         display: 'flex',
         alignItems: 'center',
         gap: 0.75,
         pl: locked ? 0.5 : 1.25,
         pr: 0.25,
-        borderRadius: 1,
+        borderRadius: allowAny ? 1 : 1.5,
         border: `1px solid ${
-          locked
+          locked && allowAny
             ? alpha(theme.palette.primary.main, 0.6)
             : alpha(theme.palette.text.primary, 0.23)
         }`,
@@ -376,6 +415,7 @@ export function KqmWeaponLock({
             weapon={kqmWeaponData(locked, characterKey)}
             highlight={false}
             size={26}
+            showRefinement={allowAny}
           />
           <Box
             component="span"
@@ -385,17 +425,20 @@ export function KqmWeaponLock({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
-              color: 'primary.main',
+              color: allowAny ? 'primary.main' : 'text.primary',
+              fontWeight: allowAny ? undefined : 650,
             }}
           >
             <WeaponName weaponKey={locked.key} />
           </Box>
-          <Box
-            component="span"
-            sx={{ ...numSx, color: 'text.secondary', fontSize: 13 }}
-          >
-            R{locked.refinement}
-          </Box>
+          {allowAny && (
+            <Box
+              component="span"
+              sx={{ ...numSx, color: 'text.secondary', fontSize: 13 }}
+            >
+              R{locked.refinement}
+            </Box>
+          )}
         </>
       ) : (
         <Box
@@ -502,10 +545,9 @@ export function KqmWeaponLock({
         <Box
           id={listId}
           role="listbox"
-          ref={listRef}
           sx={{ overflowY: 'auto', flex: 1, minHeight: 0, px: 0.5, py: 0.5 }}
         >
-          {!query && (
+          {showAny && (
             <LockOption
               id={`${listId}-0`}
               active={active === 0}
@@ -584,6 +626,7 @@ export function KqmWeaponLock({
                         weapon={kqmWeaponData(w, characterKey)}
                         highlight={false}
                         size={26}
+                        showRefinement={allowAny}
                       />
                     }
                     title={<WeaponName weaponKey={w.key} />}
@@ -628,7 +671,7 @@ export function KqmWeaponLock({
           )}
         </Box>
         {/* the locked one's refinement */}
-        {locked && (
+        {locked && onRefinement && (
           <Box
             sx={{
               display: 'flex',
@@ -648,7 +691,7 @@ export function KqmWeaponLock({
                 value: r,
                 label: `R${r}`,
               }))}
-              onChange={(r) => setRefinement(locked.key, r)}
+              onChange={(r) => onRefinement(locked.key, r)}
             />
             <Button
               size="small"

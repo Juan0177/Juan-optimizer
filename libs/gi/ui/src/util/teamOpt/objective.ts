@@ -9,6 +9,7 @@ import type {
   TeamOptAttack,
 } from '@genshin-optimizer/gi/db'
 import type { IConditionalValues } from '@genshin-optimizer/gi/sheets'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import type { Data, NumNode, OptNode } from '@genshin-optimizer/gi/wr'
@@ -32,7 +33,6 @@ import {
   sum,
 } from '@genshin-optimizer/gi/wr'
 import { statFilterToNumNode } from '../statFilterToNumNode'
-import { teamRuleConditionals } from './ruleConditionals'
 import type {
   BonusStats,
   BuffContext,
@@ -46,6 +46,7 @@ import {
   getTeamDataWith,
   teamOptMembers,
 } from './data'
+import { teamRuleConditionals } from './ruleConditionals'
 
 /** A run of an attack's hits that all get the same buffs */
 export interface AttackSegment {
@@ -963,6 +964,35 @@ export interface TeamOptHit extends AttackSegment {
  * buffs. The rotation's damage per attack is the sum of `hits × hit` over its runs.
  */
 export function teamRotationHits(
+  ...args: Parameters<typeof teamRotationHitSteps>
+): Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined {
+  const steps = teamRotationHitSteps(...args)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/**
+ * `teamRotationHits`, in slices of a few milliseconds with the page's other tasks between them (a
+ * team's hits take up to a second)
+ */
+export async function teamRotationHitsAsync(
+  args: Parameters<typeof teamRotationHitSteps>
+): Promise<Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
+  const steps = teamRotationHitSteps(...args)
+  let slice = performance.now()
+  let step = steps.next()
+  while (!step.done) {
+    if (performance.now() - slice > 8) {
+      await yieldTask()
+      slice = performance.now()
+    }
+    step = steps.next()
+  }
+  return step.value
+}
+
+function* teamRotationHitSteps(
   database: ArtCharDatabase,
   teamId: string,
   gender: GenderKey,
@@ -984,7 +1014,7 @@ export function teamRotationHits(
     /** Extra bonus stats per member (`teamOptBonusStats`) */
     bonusStats?: Partial<Record<CharacterKey, BonusStats>>
   }
-): Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined {
+): Generator<void, Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
   const defaultActive =
@@ -1028,13 +1058,17 @@ export function teamRotationHits(
     return teams.get(key)
   }
   const result: Partial<Record<CharacterKey, TeamOptHit[][]>> = {}
-  for (const { characterKey, teamChar } of members)
-    result[characterKey] = (attacks[characterKey] ?? []).map((def) => {
+  for (const { characterKey, teamChar } of members) {
+    const list: TeamOptHit[][] = []
+    result[characterKey] = list
+    for (const def of attacks[characterKey] ?? []) {
       const active =
         def.onField && memberKeys.includes(def.onField)
           ? def.onField
           : defaultActive
-      return attackSegments(def).map(({ hits, excluded }) => {
+      const runs: TeamOptHit[] = []
+      list.push(runs)
+      for (const { hits, excluded } of attackSegments(def)) {
         const team = teamFor(excluded, def.states ?? [], active)
         const target = team?.[characterKey]?.target
         const workerData = target?.data[0]
@@ -1049,13 +1083,15 @@ export function teamRotationHits(
             snapshotFor,
             source
           )
-        return {
+        runs.push({
           hits,
           excluded,
           hit: node && target ? target.get(node) : undefined,
-        }
-      })
-    })
+        })
+        yield
+      }
+    }
+  }
   return result
 }
 

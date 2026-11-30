@@ -28,6 +28,7 @@ export interface EnkaAvatar {
   propMap?: Record<string, { val?: string }>
   talentIdList?: number[]
   skillLevelMap?: Record<string, number>
+  fightPropMap?: Record<string, number>
   equipList?: EnkaEquip[]
 }
 interface EnkaEquip {
@@ -106,6 +107,47 @@ const TRAVELER_GENDER: Record<number, 'F' | 'M'> = {
   10000005: 'M',
   10000007: 'F',
 }
+/** https://github.com/EnkaNetwork/API-docs/blob/master/docs/gi/api.md#fightprop */
+const FIGHT_PROP = {
+  hp: 2000,
+  atk: 2001,
+  def: 2002,
+  eleMas: 28,
+  critRate_: 20,
+  critDMG_: 22,
+  enerRech_: 23,
+  heal_: 26,
+  physical_dmg_: 30,
+  pyro_dmg_: 40,
+  electro_dmg_: 41,
+  hydro_dmg_: 42,
+  dendro_dmg_: 43,
+  anemo_dmg_: 44,
+  geo_dmg_: 45,
+  cryo_dmg_: 46,
+} as const
+
+/** Character-sheet totals in game units, with percentages in percentage points. */
+export function enkaFightStats(
+  avatar: EnkaAvatar
+): Partial<Record<keyof typeof FIGHT_PROP, number>> {
+  return Object.fromEntries(
+    Object.entries(FIGHT_PROP).flatMap(([stat, id]) => {
+      const value = avatar.fightPropMap?.[id]
+      return typeof value === 'number' && Number.isFinite(value)
+        ? [[stat, value * (stat.endsWith('_') ? 100 : 1)]]
+        : []
+    })
+  )
+}
+
+export function enkaAvatarCharacterKey(avatar: EnkaAvatar) {
+  const { travelers, characters } = tables()
+  return TRAVELER_GENDER[avatar.avatarId]
+    ? travelers.get(avatar.skillDepotId ?? 0)
+    : characters.get(avatar.avatarId)
+}
+
 const SLOT: Record<string, ArtifactSlotKey> = {
   EQUIP_BRACER: 'flower',
   EQUIP_NECKLACE: 'plume',
@@ -154,9 +196,7 @@ export function enkaToGood(showcase: EnkaShowcase): EnkaImport {
   let gender: EnkaImport['gender']
   for (const avatar of showcase.avatarInfoList ?? []) {
     const travelerGender = TRAVELER_GENDER[avatar.avatarId]
-    const key = travelerGender
-      ? t.travelers.get(avatar.skillDepotId ?? 0)
-      : t.characters.get(avatar.avatarId)
+    const key = enkaAvatarCharacterKey(avatar)
     if (!key) {
       skipped.push({ avatarId: avatar.avatarId, item: 'character' })
       continue

@@ -17,5 +17,6 @@
   "overloaded": "Sovraccarico",
   "perBeacon": "(per Faro a gradiente)",
   "steady": "Stabile",
-  "gradientAll": "Detonazione a gradiente, consumando tutti i suoi Fari a gradiente"
+  "gradientAll": "DAN Detonazione a gradiente (Sovraccarico, tutti i fari)",
+  "steadyDetonateAll": "DAN Detonazione del nucleo stabile (tutti i fari)"
 }

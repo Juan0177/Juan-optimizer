@@ -17,8 +17,8 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import { Box, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { WeaponThumb } from './TeamOptResults'
 import { numSx, type } from './ui'
+import { WeaponThumb } from './WeaponThumb'
 
 /**
  * A theorycraft build's pieces as artifacts to show: each slot's rarity, level and main stat, its
@@ -59,93 +59,112 @@ export function tcPieces(
  */
 export function TcBuildGear({
   buildTc,
+  weaponFirst = false,
 }: {
-  buildTc: Pick<BuildTc, 'artifact' | 'weapon'>
+  buildTc: Pick<BuildTc, 'artifact' | 'weapon' | 'directStats'>
+  weaponFirst?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const sets = (
     Object.entries(buildTc.artifact.sets) as [ArtifactSetKey, number][]
-  ).filter(([, n]) => n >= 2)
-  const pieces = sets.length ? tcPieces(buildTc.artifact) : undefined
+  ).filter(([, n]) => buildTc.directStats || n >= 2)
+  const pieces =
+    sets.length && !buildTc.directStats ? tcPieces(buildTc.artifact) : undefined
   const weapon = {
     id: 'tc:weapon',
     ...buildTc.weapon,
     location: '',
     lock: false,
   } as ICachedWeapon
-  return (
-    <>
+  const artifacts = buildTc.directStats ? (
+    <Typography variant="caption" color="text.secondary">
+      {t('teamOpt.directStats.build', 'Direct stats')}
+    </Typography>
+  ) : (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+        gap: 0.5,
+      }}
+    >
+      {allArtifactSlotKeys.map((slotKey) => (
+        <ArtifactCardPico
+          key={slotKey}
+          artifactObj={pieces?.[slotKey]}
+          slotKey={slotKey}
+        />
+      ))}
+    </Box>
+  )
+  const equipment = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
       <Box
         sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-          gap: 0.5,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          minWidth: 0,
+          minHeight: weaponFirst ? 54 : undefined,
         }}
       >
-        {allArtifactSlotKeys.map((slotKey) => (
-          <ArtifactCardPico
-            key={slotKey}
-            artifactObj={pieces?.[slotKey]}
-            slotKey={slotKey}
-          />
-        ))}
+        <WeaponThumb weapon={weapon} highlight={false} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.35 }}
+            noWrap={!weaponFirst}
+          >
+            <WeaponName weaponKey={weapon.key} />
+          </Typography>
+          <Typography
+            sx={{
+              ...type.label,
+              ...numSx,
+              fontWeight: 400,
+              lineHeight: 1.35,
+            }}
+          >
+            {t('teamOpt.weapons.levelRef', {
+              defaultValue: 'Lv. {{level}} · R{{refinement}}',
+              level: weapon.level,
+              refinement: weapon.refinement,
+            })}
+          </Typography>
+        </Box>
       </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-        <Box
-          sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}
-        >
-          <WeaponThumb weapon={weapon} highlight={false} />
-          <Box sx={{ minWidth: 0 }}>
+      {sets.map(([setKey, n]) => (
+        <ArtifactSetTooltip key={setKey} setKey={setKey} numInSet={n}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+              alignSelf: 'flex-start',
+              maxWidth: '100%',
+              cursor: 'default',
+            }}
+          >
+            <Box
+              component="img"
+              src={artifactAsset(setKey, 'flower')}
+              alt=""
+              sx={{ width: 18, height: 18, flexShrink: 0 }}
+            />
             <Typography
-              sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.35 }}
-              noWrap
+              sx={{ ...type.label, fontWeight: 400, ...numSx }}
+              noWrap={!weaponFirst}
             >
-              <WeaponName weaponKey={weapon.key} />
-            </Typography>
-            <Typography
-              sx={{
-                ...type.label,
-                ...numSx,
-                fontWeight: 400,
-                lineHeight: 1.35,
-              }}
-            >
-              {t('teamOpt.weapons.levelRef', {
-                defaultValue: 'Lv. {{level}} · R{{refinement}}',
-                level: weapon.level,
-                refinement: weapon.refinement,
-              })}
+              {n}× <ArtifactSetName setKey={setKey} />
             </Typography>
           </Box>
-        </Box>
-        {sets.map(([setKey, n]) => (
-          <ArtifactSetTooltip key={setKey} setKey={setKey} numInSet={n}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-                alignSelf: 'flex-start',
-                maxWidth: '100%',
-                cursor: 'default',
-              }}
-            >
-              <Box
-                component="img"
-                src={artifactAsset(setKey, 'flower')}
-                alt=""
-                sx={{ width: 18, height: 18, flexShrink: 0 }}
-              />
-              <Typography
-                sx={{ ...type.label, fontWeight: 400, ...numSx }}
-                noWrap
-              >
-                {n >= 4 ? 4 : 2}× <ArtifactSetName setKey={setKey} />
-              </Typography>
-            </Box>
-          </ArtifactSetTooltip>
-        ))}
-      </Box>
+        </ArtifactSetTooltip>
+      ))}
+    </Box>
+  )
+  return (
+    <>
+      {weaponFirst ? equipment : artifacts}
+      {weaponFirst ? artifacts : equipment}
     </>
   )
 }

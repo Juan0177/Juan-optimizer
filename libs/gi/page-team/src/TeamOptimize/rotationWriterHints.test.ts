@@ -37,6 +37,32 @@ describe('rotationWriterHints', () => {
       )
     ).toBe(true)
   })
+  it('shows a named range shortcut and valid example only for Mizuki teams', () => {
+    const { members, names } = makeTeam(['YumemizukiMizuki', 'Odette'])
+    const quick = teamQuickTokens(members, names, t).find(
+      (tok) => tok.key === 'mizukiOutOfRange'
+    )
+    expect(quick).toMatchObject({ caption: 'Mizuki out of range' })
+    const rows = teamSyntaxRows(members, names, t).teamRows.filter(
+      (row) =>
+        row.characterKey === 'YumemizukiMizuki' && row.code.includes('OUT')
+    )
+    expect(rows).toHaveLength(2)
+    for (const actions of [
+      `E ${quick?.text}`,
+      ...rows.map((row) => row.code),
+    ]) {
+      const rotation = parseRotation(`Mizuki ${actions}`, names)
+      expect(rotation.warnings).toEqual([])
+      expect(rotation.steps[0].actions).toContainEqual(
+        expect.objectContaining({
+          kind: 'wait',
+          count: 0.8,
+          outOfRange: true,
+        })
+      )
+    }
+  })
   it('omits entry, plunge, and unrelated kit tips on a standard team', () => {
     const { members, names } = makeTeam([
       'KamisatoAyaka',
@@ -47,6 +73,7 @@ describe('rotationWriterHints', () => {
     const tokens = teamQuickTokens(members, names, t)
     const texts = tokens.map((tok) => tok.text)
 
+    expect(tokens.some((tok) => tok.key === 'mizukiOutOfRange')).toBe(false)
     expect(texts).not.toContain('entry')
     expect(texts).not.toContain('P')
     expect(texts).not.toContain('hE')

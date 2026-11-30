@@ -88,6 +88,7 @@ export function RunDialog({
   open,
   onClose,
   onStart,
+  onEvaluate,
   teamId,
   members,
   teamData,
@@ -99,6 +100,7 @@ export function RunDialog({
   open: boolean
   onClose: () => void
   onStart: () => void
+  onEvaluate?: () => void
   teamId: string
   members: TeamOptMember[]
   teamData: TeamData | undefined
@@ -453,6 +455,19 @@ export function RunDialog({
               <Button color="inherit" size="small" onClick={onClose}>
                 {t('teamOpt.editor.close', 'Close')}
               </Button>
+              {onEvaluate && (
+                <Button
+                  color="inherit"
+                  size="small"
+                  disabled={energy.updating || !!energy.blockedBurst}
+                  onClick={() => {
+                    onClose()
+                    onEvaluate()
+                  }}
+                >
+                  {t('teamOpt.directStats.run', 'Calculate DPS')}
+                </Button>
+              )}
               <Button
                 variant="contained"
                 startIcon={<TrendingUpIcon />}

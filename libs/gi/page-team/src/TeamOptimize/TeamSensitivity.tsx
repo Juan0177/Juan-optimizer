@@ -164,10 +164,9 @@ function useTeamSensitivity(
       else database.teamOptResults.setSensitivity(teamId, savedAt, index, value)
     }
     let sensitivity:
-      | Pick<
-          ReturnType<typeof teamSensitivity>,
-          'base' | 'substats' | 'character'
-        >
+      | (Pick<ReturnType<typeof teamSensitivity>, 'base' | 'character'> & {
+          substats: ReturnType<typeof kqmTeamSensitivity>['substats']
+        })
       | undefined
     const has = (member: TeamOptMember, row: RowId) =>
       cells[member.characterKey]?.[row] !== undefined
@@ -185,16 +184,22 @@ function useTeamSensitivity(
     const members = teamOptMembers(database, teamId)
     // the cells still to compute (the team's calculation first, when any is)
     const todo: (() => void)[] = [
-      // the substat rolls first: one compiled problem per member, all ten rolls at once
-      ...members
-        .filter((member) =>
-          sensitivitySubstats.some((key) => !has(member, `sub:${key}`))
+      // KQM evaluates a full team formula per roll. Let the page draw between
+      // those evaluations. Inventory reuses one compiled problem for the rolls.
+      ...members.flatMap((member) => {
+        const keys = sensitivitySubstats.filter(
+          (key) => !has(member, `sub:${key}`)
         )
-        .map((member) => () => {
-          const totals = sensitivity?.substats(member) ?? {}
-          for (const key of sensitivitySubstats)
-            set(member, `sub:${key}`, totals[key])
-        }),
+        const groups = kqm
+          ? keys.map((key) => [key])
+          : keys.length
+            ? [keys]
+            : []
+        return groups.map((group) => () => {
+          const totals = sensitivity?.substats(member, group) ?? {}
+          for (const key of group) set(member, `sub:${key}`, totals[key])
+        })
+      }),
       ...members.flatMap((member) =>
         sensitivityTalents
           .filter((talent) => !has(member, `talent:${talent}`))

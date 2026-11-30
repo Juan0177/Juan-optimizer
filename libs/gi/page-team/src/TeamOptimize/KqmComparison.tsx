@@ -70,7 +70,7 @@ import {
   tokens,
   type,
 } from './ui'
-import { type KqmRotation, kqmReplayOf } from './useKqmRun'
+import { type KqmRotation, kqmBackgroundReplayOf } from './useKqmRun'
 
 const cache = new WeakMap<KqmResult, Map<string, KqmResult>>()
 const choices = new WeakMap<
@@ -198,6 +198,14 @@ export function KqmCompare({
       return
     }
     setPending('figures')
+    const player = kqmBackgroundReplayOf(
+      database,
+      gender,
+      i18n,
+      teamId,
+      runSettings,
+      rotation
+    )
     compareTeamKqm({
       database,
       teamId,
@@ -207,16 +215,7 @@ export function KqmCompare({
       characterKey,
       ...choice,
       // (played again with the picked gear: what its effects change for the whole team)
-      replay: kqmReplayOf(
-        database,
-        gender,
-        i18n,
-        teamId,
-        runSettings,
-        rotation?.text,
-        rotation?.opener,
-        rotation?.timing
-      ),
+      replay: player?.replay,
       isCancelled: () => cancelled,
       // (the figures as soon as the pick's build is found; the rankings after)
       onPreview: (preview) => {
@@ -234,10 +233,12 @@ export function KqmCompare({
         if (!cancelled) setError(String(reason?.message ?? reason))
       })
       .finally(() => {
+        player?.close()
         if (!cancelled) setPending(undefined)
       })
     return () => {
       cancelled = true
+      player?.close()
     }
   }, [
     database,

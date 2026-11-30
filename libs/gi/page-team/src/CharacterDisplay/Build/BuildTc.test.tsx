@@ -73,7 +73,9 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
 vi.mock('@genshin-optimizer/gi/sheets', () => ({ getWeaponSheet: () => ({}) }))
 vi.mock('@genshin-optimizer/gi/assets', () => ({ artifactAsset: () => '' }))
 vi.mock('@genshin-optimizer/gi/svgicons', () => ({ SlotIcon: () => null }))
-vi.mock('@genshin-optimizer/common/ui', () => ({
+vi.mock('@genshin-optimizer/common/ui', async (importOriginal) => ({
+  // (the rest as it is: the theme, which Stellar's build pieces read)
+  ...(await importOriginal<typeof import('@genshin-optimizer/common/ui')>()),
   CardThemed: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   ImgIcon: () => null,
   ModalWrapper: () => null,

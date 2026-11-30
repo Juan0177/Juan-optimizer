@@ -71,7 +71,24 @@ export function ArtifactSubCard({
   return (
     <CardThemed bgt="light" sx={{ p: 1, height: '100%' }}>
       <Stack spacing={1}>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+        <Box>
+          <Typography variant="subtitle2">
+            {t('tabTheorycraft.statTotals', 'Artifact stat totals')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t(
+              'tabTheorycraft.statTotalsHint',
+              'Type the stat bonuses you want to add on top of your main stats. Use New Artifact Set to choose the set effects.'
+            )}
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: { xs: 'wrap', sm: 'nowrap' },
+            gap: 1,
+          }}
+        >
           <DropdownButton
             sx={{ flexGrow: 1 }}
             title={t(`tabTheorycraft.substatType.${substatsType}`)}

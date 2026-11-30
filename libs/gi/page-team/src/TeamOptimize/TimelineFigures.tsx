@@ -57,6 +57,7 @@ export function useTimelineFigures(
   const database = useDatabase()
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
+  const explicitGear = !overrides
   const mapped = useMemo<Mapped | undefined>(() => {
     if (!sim || !enabled) return undefined
     const hitAttacks: HitAttacks = new Map()
@@ -65,10 +66,11 @@ export function useTimelineFigures(
       { ...sim, samples: undefined },
       own,
       [],
-      hitAttacks
+      hitAttacks,
+      explicitGear
     )
     return { attacks, hitAttacks }
-  }, [sim, own, enabled])
+  }, [sim, own, enabled, explicitGear])
   const [evaluated, setEvaluated] = useState<{
     mapped: Mapped
     evaluation: TeamOptEvaluation

@@ -1,5 +1,4 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   TeamOpt,
@@ -24,6 +23,7 @@ import {
   type FrameData,
   firstRotations,
   frameOverrides,
+  GEAR_KEYS,
   kitModels,
   lastRotation,
   needsRotationCalculation,
@@ -382,12 +382,16 @@ function prepareWritten({
           owner,
           path
         ))
+    const attacksOf = () =>
+      timelineOnly
+        ? {}
+        : rotationAttacks(sim, own, [], undefined, !kqm && !current)
     if (!steady)
       return {
         rotation,
         sim,
         own,
-        attacks: timelineOnly ? {} : rotationAttacks(sim, own),
+        attacks: attacksOf(),
         counted: undefined,
         loops,
         fromStart,
@@ -399,9 +403,7 @@ function prepareWritten({
       sim: first ? sim : lastRotation(sim),
       own,
       // per rotation: the hits of those counted, averaged
-      attacks: timelineOnly
-        ? {}
-        : perRotation(rotationAttacks(sim, own), counted),
+      attacks: perRotation(attacksOf(), counted),
       counted: { sim, rotations: counted, openerCounted },
       loops,
       fromStart,
@@ -618,11 +620,6 @@ export function kqmConditional(
 }
 export type WrittenRotation = NonNullable<ReturnType<typeof simulateWritten>>
 
-/** Weapons and artifact sets: KQM never takes a member's own switches for them */
-export const GEAR_KEYS = new Set<string>([
-  ...allWeaponKeys,
-  ...allArtifactSetKeys,
-])
 /** Rotations played for KQM builds, and the last ones counted (the steady pace, past the start) */
 export const KQM_REPEATS = 4
 export const KQM_COUNTED = 2

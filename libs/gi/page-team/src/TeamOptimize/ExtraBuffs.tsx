@@ -2,7 +2,7 @@ import { NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
-import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { StatOption, TeamOptMember } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
@@ -55,13 +55,16 @@ export function ExtraBuffs({
   teamOpt,
   setTeamOpt,
   disabled,
+  showCharacterBonuses,
 }: {
   members: TeamOptMember[]
   teamOpt: TeamOpt
   setTeamOpt: (update: TeamOptUpdate) => void
   disabled?: boolean
+  showCharacterBonuses?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  const database = useDatabase()
   const options = useStatKeyOptions(extraStatKeys)
   const [target, setTarget] = useState<Target>('team')
   /** The buff just added: its value field takes the focus */
@@ -81,6 +84,34 @@ export function ExtraBuffs({
       else delete o.bonusStats
     })
 
+  const groups = [
+    ...listed.map((key) => ({
+      id: key,
+      key,
+      stats: all[key] ?? {},
+      change: (edit: (stats: Stats) => Stats) => update(key, edit),
+      characterBonus: false,
+    })),
+    ...(showCharacterBonuses
+      ? members.flatMap(({ characterKey, teamCharId, teamChar }) =>
+          Object.keys(teamChar.bonusStats).length
+            ? [
+                {
+                  id: teamCharId,
+                  key: characterKey,
+                  stats: teamChar.bonusStats,
+                  characterBonus: true,
+                  change: (edit: (stats: Stats) => Stats) =>
+                    database.teamChars.set(teamCharId, (character) => {
+                      character.bonusStats = edit({ ...character.bonusStats })
+                    }),
+                },
+              ]
+            : []
+        )
+      : []),
+  ]
+
   return (
     // (its title, count and explanation are on the section that opens it)
     <Box
@@ -92,49 +123,58 @@ export function ExtraBuffs({
         gap: 1.5,
       }}
     >
-      {listed.map((key) => {
-        const stats = all[key] ?? {}
-        return (
+      {groups.map(({ id, key, stats, change, characterBonus }) => (
+        <Box
+          key={id}
+          sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
+        >
           <Box
-            key={key}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
           >
             <TargetName target={key} />
-            {(Object.entries(stats) as [InputPremodKey, number][]).map(
-              ([statKey, value]) => (
-                <BuffRow
-                  key={statKey}
-                  options={options}
-                  statKey={statKey}
-                  value={value}
-                  taken={stats}
-                  focus={added === `${key}:${statKey}`}
-                  disabled={disabled}
-                  onStat={(next) =>
-                    update(key, (s) =>
-                      Object.fromEntries(
-                        Object.entries(s).map(([k, v]) => [
-                          k === statKey ? next : k,
-                          v,
-                        ])
-                      )
-                    )
-                  }
-                  onValue={(next) =>
-                    update(key, (s) => ({ ...s, [statKey]: next }))
-                  }
-                  onRemove={() =>
-                    update(key, (s) => {
-                      delete s[statKey]
-                      return s
-                    })
-                  }
-                />
-              )
+            {characterBonus && (
+              <Typography variant="caption" color="text.secondary">
+                {t('teamOpt.extra.characterBonus', 'Character bonus stats')}
+              </Typography>
             )}
           </Box>
-        )
-      })}
+          {(Object.entries(stats) as [InputPremodKey, number][]).map(
+            ([statKey, value]) => (
+              <BuffRow
+                key={statKey}
+                options={options}
+                statKey={statKey}
+                value={value}
+                taken={stats}
+                focus={!characterBonus && added === `${key}:${statKey}`}
+                disabled={disabled}
+                onStat={(next) =>
+                  change((s) =>
+                    Object.fromEntries(
+                      Object.entries(s).map(([k, v]) => [
+                        k === statKey ? next : k,
+                        v,
+                      ])
+                    )
+                  )
+                }
+                onValue={(next) => change((s) => ({ ...s, [statKey]: next }))}
+                onRemove={() =>
+                  change((s) => {
+                    delete s[statKey]
+                    return s
+                  })
+                }
+              />
+            )
+          )}
+        </Box>
+      ))}
       {/* the last line adds one: for whom, then which stat */}
       <Box
         sx={{
@@ -142,7 +182,7 @@ export function ExtraBuffs({
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: 1,
-          ...(listed.length ? { pt: 1.5, borderTop: hairline } : {}),
+          ...(groups.length ? { pt: 1.5, borderTop: hairline } : {}),
         }}
       >
         <TextField

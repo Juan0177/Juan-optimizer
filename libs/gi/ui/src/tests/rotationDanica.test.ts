@@ -195,6 +195,49 @@ describe('Danica', () => {
     expect(sim.notes.some((n) => n.includes('Waited'))).toBe(false)
   })
 
+  it('keeps Cleaner and Burst through the fifth Purge then clears them for the following normal', () => {
+    const sim = run(
+      'Danica E -> Kaeya Q -> Danica Q N4 E E N2 E N2 E N1 E N1 W1',
+      ['Danica', 'Kaeya']
+    )
+    const purges = sim.hits.filter(
+      (hit) => hit.path.join('.') === 'skill.onFieldDmg'
+    )
+    expect(purges).toHaveLength(5)
+    const lastPurge = purges[4]
+    for (const [name, value] of [
+      ['maidForm', 'battle'],
+      ['burstEnhanced', 'on'],
+      ['anchor', 'on'],
+    ]) {
+      expect(sim.buffWindows).toContainEqual(
+        expect.objectContaining({
+          path: ['Danica', name],
+          value,
+          end: lastPurge.t + 1,
+        })
+      )
+    }
+    const attacks = rotationAttacks(sim).Danica!
+    const buffs = ['maidForm', 'burstEnhanced']
+    const enhanced = attacks.filter(
+      (attack) =>
+        attack.path.join('.') === 'skill.onFieldDmg' &&
+        buffs.every((name) =>
+          attack.states?.some((state) => state.path[1] === name && state.value)
+        )
+    )
+    expect(enhanced.reduce((total, attack) => total + attack.hits, 0)).toBe(5)
+    expect(
+      sim.hits.find(
+        (hit) =>
+          hit.characterKey === 'Danica' &&
+          hit.t > lastPurge.t &&
+          hit.tag === 'normal'
+      )?.element
+    ).toBe('physical')
+  })
+
   it('uses 18 s Burst CD (from 0.4 s into the cast: 18.4 s press to press) and 16 s Will to Protect CD', () => {
     const burst = run('Danica Q Q', ['Danica'])
     const qs = burst.actions.filter(

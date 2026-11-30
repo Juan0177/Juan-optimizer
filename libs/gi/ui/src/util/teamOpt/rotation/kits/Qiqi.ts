@@ -63,6 +63,8 @@ interface QiqiState {
   heraldSrc: number
   heraldStart: number
   heraldEnd: number
+  /** Revelation flag attached when the Herald spawns, separate from the deployable ticks. */
+  revelationEnd: number
   /** Coordinated Attack's 2.2 s ICD, on each triggering character's own clock. */
   coordIcd: Record<string, number>
   /** The newest Talisman on the enemy, whether it is up, and its heal's 1 s ICD (world time) */
@@ -111,6 +113,7 @@ export const kit: KitModel = {
     heraldSrc: -1,
     heraldStart: -1,
     heraldEnd: -1,
+    revelationEnd: -1,
     coordIcd: {},
     talismanSrc: 0,
     talismanOn: false,
@@ -118,6 +121,7 @@ export const kit: KitModel = {
   }),
   onStart(ctx) {
     ctx.state('Qiqi', ['Qiqi', 'lockRevelation'], 'on')
+    ctx.state('Qiqi', ['Qiqi', 'QiqiLk'], '')
   },
   act(ctx, s: QiqiState, action, previous) {
     switch (action.kind) {
@@ -165,6 +169,17 @@ export const kit: KitModel = {
         s.heraldStart = ctx.now
         s.heraldEnd = ctx.now + 901
         ctx.at(32, (c2) => {
+          if (s.heraldSrc !== src) return
+          // The Herald gives its owner a 17 s active flag on spawn (game data:
+          // UNIQUE_Qiqi_ElementalArt_Active_Flag). Both coordinated attacks and Revelation's
+          // team DMG buff use the flag, while the Herald's own swipes and heals use heraldEnd.
+          const revelationEnd = c2.now + 17 * 60
+          s.revelationEnd = revelationEnd
+          c2.state('Qiqi', ['Qiqi', 'QiqiLk'], 'on')
+          c2.at(17 * 60, (end) => {
+            if (s.revelationEnd === revelationEnd)
+              end.state('Qiqi', ['Qiqi', 'QiqiLk'], '')
+          })
           // Native captures both instances before the initial hit can grant Tenacity.
           const snapshot = c2.snapshot('Qiqi')
           const statSnapshots = (
@@ -371,7 +386,6 @@ export const kit: KitModel = {
       ['Qiqi', 'lockStellarRadianceSc'],
       ctx.radiance === 'conduct' ? 'on' : ctx.radiance === 'swirl' ? 'ss' : ''
     )
-    ctx.state('Qiqi', ['Qiqi', 'QiqiLk'], ctx.now < s.heraldEnd ? 'on' : '')
     if (!hit.path[0].startsWith('_')) {
       // Herald of Frost: her Normal and Charged hits heal the party (kqmsim qiqi/skill.go:240)
       if (
@@ -425,10 +439,10 @@ export const kit: KitModel = {
     )
       return
 
-    // Coordinated Attack: while Herald of Frost is up, a hit by the active character (2.2 s ICD
-    // per character) makes a Cryo hit 1 frame later
+    // During the Revelation flag, an active character hit (2.2 s ICD per character)
+    // makes a Cryo hit 1 frame later.
     if (hit.characterKey !== hit.onField) return
-    if (hit.t < s.heraldStart || hit.t >= s.heraldEnd) return
+    if (hit.t >= s.revelationEnd) return
     const frame = ctx.characterFrame(hit.characterKey)
     if ((s.coordIcd[hit.characterKey] ?? -1) > frame) return
     s.coordIcd[hit.characterKey] = frame + 132

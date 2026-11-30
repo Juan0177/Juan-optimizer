@@ -48,7 +48,12 @@ import type { FormEvent } from 'react'
 import { useContext, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
-import { iconAsset } from '../../util'
+import {
+  enkaErrorMessage,
+  fetchEnkaShowcase,
+  iconAsset,
+  readEnkaUid,
+} from '../../util'
 import { CharacterName } from '../character/Trans'
 import {
   darkChip,
@@ -60,15 +65,6 @@ import {
   WeaponThumb,
 } from '../team/itemTile'
 
-/** The stellar-enka Worker (tools/enka-worker); on a local page, its `wrangler dev` */
-const ENKA_URL = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(
-  globalThis.location?.host ?? ''
-)
-  ? 'http://127.0.0.1:8788/enka/'
-  : 'https://stellaroptimizer.com/api/enka/'
-const UID_KEY = 'GOEnkaUid'
-const UID = /^[1-9]\d{8,9}$/
-
 type Stage =
   | { step: 'form'; error?: string }
   | { step: 'loading' }
@@ -77,21 +73,6 @@ type Stage =
   | { step: 'done'; result: ImportResult }
 type Status = 'new' | 'update' | 'same'
 
-const readUid = () => {
-  try {
-    return localStorage.getItem(UID_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-const saveUid = (uid: string) => {
-  try {
-    localStorage.setItem(UID_KEY, uid)
-  } catch {
-    // (a private window: the UID is just not remembered)
-  }
-}
-
 export default function EnkaImportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('ui')
   const theme = useTheme()
@@ -99,39 +80,28 @@ export default function EnkaImportDialog({ onClose }: { onClose: () => void }) {
   const database = useDatabase()
   const { setDatabase } = useContext(DatabaseContext)
   const navigate = useNavigate()
-  const [uid, setUid] = useState(readUid)
+  const [uid, setUid] = useState(readEnkaUid)
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [selected, setSelected] = useState<Set<CharacterKey>>(new Set())
   const [withGear, setWithGear] = useState(true)
 
   const fetchShowcase = async (e?: FormEvent) => {
     e?.preventDefault()
-    const value = uid.trim()
-    if (!UID.test(value)) {
-      setStage({ step: 'form', error: 'wrong_uid' })
+    setStage({ step: 'loading' })
+    const fetched = await fetchEnkaShowcase(uid)
+    if ('error' in fetched) {
+      setStage({ step: 'form', error: fetched.error })
       return
     }
-    setStage({ step: 'loading' })
     try {
-      const response = await fetch(`${ENKA_URL}${value}`)
-      const body = (await response.json().catch(() => ({}))) as EnkaShowcase & {
-        error?: string
-      }
-      if (!response.ok) {
-        setStage({ step: 'form', error: body.error ?? 'upstream_fail' })
-        return
-      }
-      saveUid(value)
-      const data = enkaToGood(body)
+      const { showcase } = fetched
+      const data = enkaToGood(showcase)
       if (!data.characters.length) {
-        setStage({
-          step: 'form',
-          error: body.avatarInfoList?.length ? 'unknown' : 'empty',
-        })
+        setStage({ step: 'form', error: 'unknown' })
         return
       }
       setSelected(new Set(data.characters))
-      setStage({ step: 'preview', showcase: body, data })
+      setStage({ step: 'preview', showcase, data })
     } catch {
       setStage({ step: 'form', error: 'upstream_fail' })
     }
@@ -302,37 +272,6 @@ function UidForm({
   onSubmit: (e: FormEvent) => void
 }) {
   const { t } = useTranslation('ui')
-  const errors: Record<string, string> = {
-    wrong_uid: t(
-      'enka.error.wrongUid',
-      'A UID has 9 or 10 digits. You can find yours at the bottom right of the game screen.'
-    ),
-    not_found: t('enka.error.notFound', 'No player has this UID.'),
-    profile_unavailable: t(
-      'enka.error.unavailable',
-      'The game is not sharing this profile right now. Try again later.'
-    ),
-    maintenance: t(
-      'enka.error.maintenance',
-      'Genshin Impact is under maintenance. Try again once it is over.'
-    ),
-    busy: t(
-      'enka.error.busy',
-      'Too many requests right now. Try again in a minute.'
-    ),
-    empty: t(
-      'enka.error.empty',
-      'This profile shows no characters. Add characters to your Character Showcase and turn on Show Character Details, then try again in a few minutes.'
-    ),
-    unknown: t(
-      'enka.error.unknown',
-      'The characters on this showcase are not in Stellar Optimizer yet.'
-    ),
-    upstream_fail: t(
-      'enka.error.fail',
-      'Enka.Network could not be reached. Try again in a moment.'
-    ),
-  }
   return (
     <>
       <Box
@@ -363,7 +302,7 @@ function UidForm({
       </Box>
       {error && (
         <Alert severity="warning" sx={{ alignItems: 'center' }}>
-          {errors[error] ?? errors['upstream_fail']}
+          {enkaErrorMessage(t, error)}
         </Alert>
       )}
       <Box
@@ -581,7 +520,7 @@ function Preview({
         <Alert severity="info">
           {t('enka.skipped', {
             defaultValue:
-              'Some characters on this showcase are not in Stellar Optimizer yet ({{count}}).',
+              'Some characters on this showcase are not in Juan-optimizer yet ({{count}}).',
             count: skippedChars,
           })}
         </Alert>

@@ -1,14 +1,19 @@
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type {
   RotationTimingSettings,
   TeamLink,
   TeamLinkTeam,
 } from '@genshin-optimizer/gi/ui'
-import { createTeamFromLink, withPing } from '@genshin-optimizer/gi/ui'
+import {
+  createTeamFromLink,
+  withPing,
+  withSwapFrames,
+} from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import {
-  applySavedRotation,
+  applySavedRotationAsync,
   rotationIdOf,
   setWrittenRotation,
 } from './TeamOptimize/RotationWriter'
@@ -17,7 +22,7 @@ import {
  * A link's team imported as a new team (`createTeamFromLink`), its rotation written and played on
  * both tabs (Team optimize with the link's builds, KQM at its constellations). Returns its id.
  */
-export function importTeamFromLink(
+export async function importTeamFromLink(
   database: ArtCharDatabase,
   team: TeamLinkTeam,
   {
@@ -31,12 +36,14 @@ export function importTeamFromLink(
     buildName: string
     source?: TeamLink['source']
   }
-): string {
+): Promise<string> {
   const teamId = createTeamFromLink(database, team, { buildName, source })
   if (!teamId || !team.rotation) return teamId
-  const { text, opener, pingMs, rotations, countOpener } = team.rotation
+  const { text, opener, pingMs, swapFrames, rotations, countOpener } =
+    team.rotation
   let timing: RotationTimingSettings = { edits: {} }
-  if (pingMs !== undefined) timing = withPing(timing, pingMs)
+  if (swapFrames !== undefined) timing = withSwapFrames(timing, swapFrames)
+  else if (pingMs !== undefined) timing = withPing(timing, pingMs)
   if (rotations)
     timing = { ...timing, rotations, ...(countOpener ? { countOpener } : {}) }
   const changed = Object.keys(timing).length > 1
@@ -46,7 +53,8 @@ export function importTeamFromLink(
       opener,
       timing: changed ? JSON.stringify(timing) : '',
     })
-    applySavedRotation(database, teamId, { kqm, i18n, gender })
+    await nextPaint()
+    await applySavedRotationAsync(database, teamId, { kqm, i18n, gender })
   }
   return teamId
 }

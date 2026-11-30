@@ -1,4 +1,9 @@
-import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allWeaponKeys,
+  type CharacterKey,
+  type WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   getCharEle,
   getCharWeaponType,
@@ -16,6 +21,11 @@ import type {
 } from './types'
 import { weaponEffects } from './weaponEffects'
 import { WEAPON_MODULES } from './weapons'
+
+export const GEAR_KEYS = new Set<string>([
+  ...allWeaponKeys,
+  ...allArtifactSetKeys,
+])
 
 // Timed-only effects run for every candidate. Custom effects can inspect what is worn,
 // and damage procs only run for the equipped weapon.
@@ -111,7 +121,6 @@ const HEALED_WEAPONS = ['TidalShadow', 'SongOfStillness']
 const SHIELD_CREATED: [string, string, string][] = [
   ['AngelosHeptades', 'shield', 'on'],
   ['StarcallersWatch', 'shield', 'on'],
-  ['FracturedHalo', 'afterShield', 'on'],
 ]
 /**
  * Effects while the wearer is protected by a shield (kqmsim's CharacterIsShielded): item,
@@ -431,8 +440,6 @@ export function gearEffects({
   }[] = []
   /** Who is on the field from when, in turn */
   const fieldLog: [number, CharacterKey][] = [[0, onField]]
-  /** Fractured Halo: until when its wielder's ATK bonus from a Skill or Burst is up */
-  const haloUntil = new Map<CharacterKey, number>()
   for (const k of members) {
     for (const [item, path, value] of SHIELD_CREATED)
       if (holds(k, item)) window(k, [item, path], value, 0, 0)
@@ -464,10 +471,6 @@ export function gearEffects({
       ready(`starcaller.${owner}`, t, 840)
     )
       ctx.buff(owner, ['StarcallersWatch', 'shield'], 'on', 0, 900)
-    // Fractured Halo: a shield while its Skill-or-Burst ATK bonus is up gives the party
-    // Lunar-Charged DMG for 20 s
-    if (holds(owner, 'FracturedHalo') && t < (haloUntil.get(owner) ?? -1))
-      ctx.buff(owner, ['FracturedHalo', 'afterShield'], 'on', 0, 1200)
   }
   /**
    * When `k` is protected by a shield up to `end` (kqmsim's CharacterIsShielded): a party shield
@@ -1291,13 +1294,6 @@ export function gearEffects({
           })
         }
       }
-      // Fractured Halo: its ATK bonus for 20 s after the wielder's Skill or Burst on the field
-      if (
-        (action.kind === 'skill' || action.kind === 'burst') &&
-        actor === active &&
-        holds(actor, 'FracturedHalo')
-      )
-        haloUntil.set(actor, ctx.now + 1200)
       // Heretic's Molten Blade: Gleam of First Light after the wielder's Skill while it is on the
       // field, for 14 s, once per 14 s, removed when it leaves the field (gcsim). Its ATK bonus
       // follows the distance travelled each second, which is not modelled: counted at its most.
@@ -1444,9 +1440,9 @@ export function gearEffects({
       fieldLog.push([t, to])
       if (ctx) pickUp(ctx)
       // Thrilling Tales of Dragon Slayers: the wielder's swap-out gives the incoming member
-      // its ATK for 10 s (hitlag-extended), once per 20 s (gcsim)
+      // its ATK for 10 s. The 20 s cooldown runs on the holder's clock (gcsim).
       const ttds = triedGear(from, 'ThrillingTalesOfDragonSlayers')
-      if (ctx && ttds && ready(`ttds.${from}`, t, 1200))
+      if (ctx && ttds && ready(`ttds.${from}`, ctx.characterFrame(from), 1200))
         ctx.buff(
           from,
           ['ThrillingTalesOfDragonSlayers', 'Heritage'],

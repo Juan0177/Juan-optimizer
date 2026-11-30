@@ -114,6 +114,7 @@ vi.mock('./apply', async (importOriginal) => ({
   undoTeamEquip: vi.fn(),
 }))
 vi.mock('./ResultDetails', () => ({
+  MemberDamageFold: () => null,
   MemberDetails: () => null,
   useResultDetails: () => undefined,
 }))
@@ -287,6 +288,7 @@ describe('TeamOptResults ER requirement display', () => {
     render(
       <ThemeProvider theme={theme}>
         <TeamOptResults
+          buffs={[]}
           teamId="team_1"
           members={baseMembers}
           result={makeResult()}
@@ -320,6 +322,7 @@ describe('TeamOptResults ER requirement display', () => {
     render(
       <ThemeProvider theme={theme}>
         <TeamOptResults
+          buffs={[]}
           teamId="team_1"
           members={baseMembers}
           result={makeResult({
@@ -353,6 +356,7 @@ describe('TeamOptResults ER requirement display', () => {
     render(
       <ThemeProvider theme={theme}>
         <TeamOptResults
+          buffs={[]}
           teamId="team_1"
           members={baseMembers}
           result={makeResult({
@@ -383,6 +387,7 @@ describe('TeamOptResults ER requirement display', () => {
     render(
       <ThemeProvider theme={theme}>
         <TeamOptResults
+          buffs={[]}
           teamId="team_1"
           members={baseMembers}
           result={makeResult({
@@ -446,6 +451,7 @@ describe('TeamOptResults ER requirement display', () => {
     render(
       <ThemeProvider theme={theme}>
         <TeamOptResults
+          buffs={[]}
           teamId="team_1"
           members={baseMembers}
           result={makeResult()}

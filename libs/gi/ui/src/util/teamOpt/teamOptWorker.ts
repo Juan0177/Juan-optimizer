@@ -17,9 +17,11 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
   const req = data as Exclude<TeamOptWorkerMessage, { type: 'visibility' }>
   if (req.visible !== undefined) setGpuPageVisible(req.visible)
   try {
-    if (typeof Worker === 'undefined')
-      throw new Error('Nested workers unavailable')
-    prewarmSolver()
+    if (!req.refreshFrom) {
+      if (typeof Worker === 'undefined')
+        throw new Error('Nested workers unavailable')
+      prewarmSolver()
+    }
   } catch (error) {
     post({
       type: 'unavailable',

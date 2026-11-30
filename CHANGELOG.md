@@ -4,6 +4,123 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.57.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.57.0) (2026-11-30)
+
+### Improved
+
+- The team import page has a new layout. Each member’s weapon, artifacts, and key stats are shown at a glance, the rotation appears as character steps, and the source’s reference DPS sits beside the Import button. All substats are one click away.
+- Importing shows its progress right away. Importing several teams at once is faster and no longer freezes the page.
+
+## [v1.56.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.56.3) (2026-11-30)
+
+### Improved
+
+- Team links can specify freeze immunity and exact swap frames. Imported teams keep the source’s benchmark damage, duration, and notes beside the DPS.
+- The team-link spec now includes current rotation syntax and an example of how to match the source’s scored rotations.
+
+### Fixed
+
+- Team import previews report skipped rotation actions and keep working when a source URL is malformed. Artifact piece counts now apply the correct set bonuses.
+
+## [v1.56.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.56.2) (2026-11-30)
+
+### Improved
+
+- Imported teams show the source’s benchmark DPS separately from Team Optimize’s calculation. When every member uses a fixed build, Calculate DPS runs those builds directly.
+
+### Fixed
+
+- Imported rotations respect timed weapon and artifact buffs from the first preview, so Calculate DPS agrees when the builds and settings stay the same.
+- Danica’s fifth Will to Purge now lands before Maid: Cleaner and her Burst enhancement end.
+- Qiqi’s coordinated attacks and Stellar team buff now use the separate 17-second window. The Herald’s regular swipes and healing still use their 15-second duration.
+
+## [v1.56.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.56.0) (2026-11-30)
+
+### New
+
+- Enter full character stats directly in Team Optimize to calculate rotation DPS without adding individual artifacts. Each team member has a tab, and you can review and apply several builds together.
+- Import from Enka in the team stat editor. One UID loads the matching characters from your showcase, including their stats, talents, weapons, and artifact sets. You can also import only the selected member.
+
+### Improved
+
+- Team Optimize comparison tooltips show the equipped and optimized items side by side.
+- The team stat editor uses the searchable weapon picker from KQM Theorycrafting. Weapon level, refinement, and set pieces are easier to edit on smaller screens.
+
+### Fixed
+
+- Pasted rotations now play spreadsheet shorthand such as 2(N1CE) and (Q/N3C)E. The writer, timeline, and rotation search read the same actions.
+- Team Optimize investment comparisons now use the played rotation when evaluating upgrades with inventory gear.
+- The Thrilling Tales of Dragon Slayers cooldown now accounts for hitlag on its wielder.
+- Manual substat entry in Theorycrafting is easier to use on mobile.
+
+## [v1.55.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.55.0) (2026-11-30)
+
+### New
+
+- Mizuki’s pull-out technique is now available in Team Optimize and KQM Theorycrafting. Place the cursor after Mizuki’s Skill (E) and click Mizuki out of range to insert W0.8 OUT0.8. This waits 0.8 s, moves her out of cloud range for 0.8 s, then returns. Try E W0.8 OUT0.8 W7.4 and check the OUT segment in the timeline. How to write it has more examples.
+
+### Fixed
+
+- Mizuki’s Burst can now empower a cloud already in flight when Burst triggers a Swirl and Revelation is ready.
+
+## [v1.54.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.54.4) (2026-11-30)
+
+### Fixed
+
+- The KQM Theorycrafting rotation preview now uses locked weapons before the first run. When you lock a Sacrificial weapon, repeat Skills and cooldown waits reflect the reset chance at the selected refinement.
+
+## [v1.54.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.54.3) (2026-11-29)
+
+### Fixed
+
+- Mitya’s Talent tab now shows total Steady State Core Detonation damage under Elemental Skill when he has Gradient Beacons. The per-beacon value uses his Elemental Mastery after the beacons are consumed, matching the rotation simulator.
+- Mitya’s Charged Attack total now identifies Gradient Detonation as the Overload attack.
+
+## [v1.54.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.54.2) (2026-11-29)
+
+### Fixed
+
+- Attacks you add or edit by hand are kept in Team optimize and KQM runs; playing the written rotation again replaces them, as before.
+
+## [v1.53.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.53.0) (2026-11-29)
+
+### Improved
+
+- KQM artifact standards: Good now reaches up to 228 CV and Great up to 261 (they were 254 and 287), so Good, Great and Top each sit at their own level. Good is 31 useful rolls, Great 36. KQM results made with Good or Great ask to be run again.
+- Artifact standards show total CV, a crit circlet’s main stat included, as builds count it: KQM Standard up to 208, Top 287, Perfect 327.
+
+## [v1.52.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.52.0) (2026-11-29)
+
+### New
+
+- Damage share: hover a member to see Cryo Resonance and Polestar Field for that member alone: the share of their hits and damage under Cryo Resonance, and their Polestar Field hits, stacks and stacks by damage. Off-field hits count too.
+
+### Fixed
+
+- Damage share’s Cryo Resonance and Polestar Field damage figures now count every hit. Many hits used to be left out, often in teams with Furina.
+
+## [v1.51.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.51.1) (2026-11-29)
+
+### Fixed
+
+- Written rotations keep both Skills in sequences like Val E E C. The rotation search, writer, and timeline read the same actions.
+
+## [v1.51.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.51.0) (2026-11-29)
+
+### New
+
+- Recalculate Team DPS for the equipment shown using current talents, passives, buffs, and rotation.
+
+### Improved
+
+- Team Optimize results flag character bonus stats. Extra buffs opens automatically so you can edit or remove them.
+
+## [v1.50.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.50.3) (2026-11-29)
+
+### Fixed
+
+- KQM Theorycrafting stays responsive while generating builds or comparing weapons for long rotations.
+
 ## [v1.50.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.50.2) (2026-11-28)
 
 ### Fixed

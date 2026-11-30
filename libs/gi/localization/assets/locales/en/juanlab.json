@@ -139,6 +139,45 @@
     },
     "entries": [
       {
+        "date": "2026-11-30",
+        "title": "Update to Stellar Optimizer 1.57.0",
+        "summary": "Stellar Optimizer’s releases 1.50.3 to 1.57.0 arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Direct stats in Team Optimize**: enter each member’s full stats (one tab per member) and get rotation DPS without adding artifacts; apply several builds together and load them from Enka with your UID.",
+              "**Recalculate DPS** for the equipment shown with the current talents, passives, buffs and rotation; results flag character bonus stats.",
+              "**Mizuki out of range**: the OUT shortcut (W0.8 OUT0.8) delays her next cloud; her Burst can empower a cloud already in flight.",
+              "**Either-or groups** in written rotations: [E? A : B] plays A when the Skill is ready, else B."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team import** redesigned: each member’s weapon, artifacts and stats at a glance, the rotation as steps, the source’s reference DPS beside Import, progress shown at once and faster batch import.",
+              "**Artifact standards**: Good reaches up to 228 CV and Great 261 (31 and 36 useful rolls); CV shown includes a crit circlet. KQM results made with Good or Great ask to be run again.",
+              "Damage share: hover a member for Cryo Resonance and Polestar Field for them alone; comparison tooltips show equipped and optimized items side by side."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Attacks added or edited by hand stay in Team Optimize and KQM runs; pasted rotations read shorthand like 2(N1CE) and (Q/N3C)E, and Val E E C keeps both Skills.",
+              "**Mitya**: total Steady State Core Detonation with Gradient Beacons, Gradient Detonation named as Overload; Danica and Qiqi timings fixed; Thrilling Tales’ cooldown counts its wielder’s hitlag.",
+              "KQM previews use locked weapons before the first run; KQM stays responsive with long rotations."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts are in Italian too (direct stats, team import, Mizuki, artifact standards).",
+              "Our additions stay: on-field reactions, fixed teammate gear in KQM versions, gains and numbers in the chosen language’s format."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-11-28",
         "title": "Update to Stellar Optimizer 1.50.2",
         "summary": "Stellar Optimizer’s releases 1.48.0 to 1.50.2 arrive.",

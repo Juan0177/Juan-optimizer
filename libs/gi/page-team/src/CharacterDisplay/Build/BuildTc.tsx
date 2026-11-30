@@ -43,6 +43,8 @@ import {
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TcBuildGear } from '../../TeamOptimize/TcBuildGear'
+
 export default function BuildTc({
   buildTcId,
   active = false,
@@ -110,7 +112,11 @@ export default function BuildTc({
           )
         }
       >
-        <TcEquip buildTcId={buildTcId} />
+        {buildTc.directStats ? (
+          <TcBuildGear buildTc={buildTc} />
+        ) : (
+          <TcEquip buildTcId={buildTcId} />
+        )}
       </BuildCard>
     </>
   )

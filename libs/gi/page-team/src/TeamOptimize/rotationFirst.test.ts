@@ -7,15 +7,24 @@
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
+import {
+  ArtCharDatabase,
+  defaultTeamOptKqm,
+  initTeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { rotationBuffDefaults, teamOptMembers } from '@genshin-optimizer/gi/ui'
+import {
+  type KqmBuild,
+  rotationBuffDefaults,
+  teamOptMembers,
+} from '@genshin-optimizer/gi/ui'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { firstRotations, STEADY_REPEATS } from './RotationTiming'
 import {
   applyWritten,
   kqmRotationReplay,
+  simTeamFor,
   simulateWritten,
   writtenSeconds,
   writtenWaits,
@@ -67,6 +76,81 @@ function setup() {
   }))
   return { database, teamId, members, names }
 }
+
+describe('KQM rotation preview weapon locks', () => {
+  const locked: TeamOptKqm = {
+    ...defaultTeamOptKqm,
+    constellations: { Sucrose: 1 },
+    lockedWeapons: { Sucrose: 'SacrificialFragments' },
+  }
+
+  it('samples Sacrificial resets at the locked refinement before a build exists', () => {
+    const { database, teamId, members, names } = setup()
+    const optionalSkillRate = (kqm: TeamOptKqm) => {
+      const played = simulateWritten({
+        text: 'Sucrose E E E? -> Bennett N1',
+        opener: '',
+        timing: { edits: {}, rotations: 1 },
+        frameData: {},
+        team: simTeamFor(members, database, kqm),
+        names,
+        members,
+        database,
+        teamId,
+        gender: 'F',
+        openerWarning: (warning) => warning,
+        kqm: true,
+      })!.counted!.sim
+      return (played.samples ?? [{ probability: 1, result: played }]).reduce(
+        (rate, { probability, result }) =>
+          rate + (result.optionalSkills?.[0]?.played ? probability : 0),
+        0
+      )
+    }
+    const r1 = optionalSkillRate({
+      ...locked,
+      refinements: { SacrificialFragments: 1 },
+    })
+    const r5 = optionalSkillRate(locked)
+    expect(r1).toBeGreaterThan(0)
+    expect(r5).toBeGreaterThan(r1)
+    expect(r5).toBeLessThan(1)
+    expect(optionalSkillRate({ ...locked, lockedWeapons: undefined })).toBe(0)
+  })
+
+  it('keeps the shown KQM build and respects Team optimize’s equipped weapon', () => {
+    const { database, teamId } = setup()
+    database.weapons.new({
+      key: 'MagicGuide',
+      level: 90,
+      ascension: 6,
+      refinement: 4,
+      lock: false,
+      location: 'Sucrose',
+    })
+    const members = teamOptMembers(database, teamId)
+    const shown: KqmBuild = {
+      weapon: { key: 'MappaMare', refinement: 2 },
+      sets: { ViridescentVenerer: 4 },
+      mains: { sands: 'eleMas', goblet: 'eleMas', circlet: 'eleMas' },
+      rolls: {},
+    }
+    expect(
+      simTeamFor(members, database, locked, { Sucrose: shown }).gear.Sucrose
+    ).toEqual({
+      weapon: 'MappaMare',
+      refinement: 2,
+      sets: { ViridescentVenerer: 4 },
+    })
+    expect(
+      simTeamFor(members, database, defaultTeamOptKqm).gear.Sucrose
+    ).toBeUndefined()
+    expect(simTeamFor(members, database).gear.Sucrose).toMatchObject({
+      weapon: 'MagicGuide',
+      refinement: 4,
+    })
+  })
+})
 
 describe('the first rotations from the start', () => {
   const { database, teamId, members, names } = setup()

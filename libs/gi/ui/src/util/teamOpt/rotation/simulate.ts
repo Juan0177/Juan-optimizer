@@ -3,7 +3,7 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
 import { Cooldowns } from './cooldowns'
-import { gearEffects } from './gearEffects'
+import { GEAR_KEYS, gearEffects } from './gearEffects'
 import { Health } from './health'
 import { kitFramesInto, kitModels } from './kits/index'
 import { NORMAL_START_DELAYS } from './normalDelays'
@@ -115,6 +115,10 @@ export interface SimulationResult {
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
     optional?: true
+    /** A written wait: what the member is still doing in it (its kit's `waitDuring`) */
+    during?: string
+    /** A written interval outside Mizuki’s Dreamdrifter cloud range. */
+    outOfRange?: true
   }[]
   /** The kept rotation's written waits (W1.5), in the same form as `actions` */
   waits?: SimulationResult['actions']
@@ -419,6 +423,7 @@ export function simulateRotation({
   }
   const hits: SimHit[] = []
   const windows: SimBuffWindow[] = []
+  const windowsByRef = new Map<string, SimBuffWindow[]>()
   /**
    * The attack-speed windows among them: every context reads its attack speed from these, and a
    * context is made each frame for every Natlan member (the Nightsoul poll), so scanning all the
@@ -427,6 +432,10 @@ export function simulateRotation({
   const speedWindows: SimBuffWindow[] = []
   const addWindow = (w: SimBuffWindow) => {
     windows.push(w)
+    const key = refKey(w)
+    const own = windowsByRef.get(key)
+    if (own) own.push(w)
+    else windowsByRef.set(key, [w])
     if (
       w.path[1] === '_attackSpeed' ||
       w.path[1] === '_selfAttackSpeed' ||
@@ -1009,13 +1018,8 @@ export function simulateRotation({
       )
     },
     hasBuff: (owner, path) =>
-      windows.some(
-        (w) =>
-          w.owner === owner &&
-          w.path.join('.') === path.join('.') &&
-          w.value !== '' &&
-          w.start <= t &&
-          t < w.end
+      (windowsByRef.get(refKey({ owner, path })) ?? []).some(
+        (w) => w.value !== '' && w.start <= t && t < w.end
       ),
     constructs: constructs.filter((x) => x.end > t).length,
     constructsSpawned,
@@ -1691,9 +1695,17 @@ export function simulateRotation({
         frames,
         index: own ? i : undefined,
         ...(opener && !alternative && { openerIndex: i }),
+        ...(action.outOfRange && { outOfRange: true }),
         defaultFrames,
       })
-      kit.onWait?.(ctxAt(now, characterKey), states.get(characterKey), frames)
+      const during = kit.waitDuring?.(states.get(characterKey), now)
+      if (during) waits[waits.length - 1].during = during
+      kit.onWait?.(
+        ctxAt(now, characterKey),
+        states.get(characterKey),
+        frames,
+        action
+      )
       now += frames
       return
     }
@@ -2006,10 +2018,14 @@ export function simulateRotation({
       frames = Math.max(1, Math.round(edited))
     actions.push({
       characterKey,
-      // (an action with an alternative, "Q/N3", played as itself: shown as what was played, "Q")
-      text: action.otherwise?.length
-        ? action.text.slice(0, action.text.indexOf('/')).replace(/\?$/, '')
-        : action.text,
+      // (a group's first action as itself, "Q?" in "[Q EEE]?"; an action with an alternative,
+      // "Q/N3", as what was played, "Q")
+      text:
+        action.leadText !== undefined
+          ? `${action.leadText.replace(/\?$/, '')}?`
+          : action.otherwise?.length
+            ? action.text.slice(0, action.text.indexOf('/')).replace(/\?$/, '')
+            : action.text,
       start: now,
       frames,
       index: own ? i : undefined,
@@ -2540,10 +2556,9 @@ function buffStates(
   }
   const windowsOf = byKey(sim.buffWindows)
   const countedOf = byKey(sim.countedBuffs)
+  const offOnly = keys.map((key) => windowsOf.get(key)?.every((w) => w.offOnly))
   const blank = refs.map(
-    (ref, r) =>
-      !!windowsOf.get(keys[r])?.every((w) => w.offOnly) &&
-      !current?.(ref.owner, ref.path)
+    (ref, r) => offOnly[r] && !current?.(ref.owner, ref.path)
   )
   const lateWindows = sim.buffWindows.filter((w) => w.late && w.end > w.start)
   /** The buffs with a window written after the fact (`SimBuffWindow.late`) on at `t` */
@@ -2597,7 +2612,7 @@ function buffStates(
     }
     return keys.map((key) => by.get(key) ?? '')
   }
-  return { refs, keys, stateAt, valuesFrom, lateAt }
+  return { refs, keys, stateAt, valuesFrom, lateAt, offOnly }
 }
 
 /**
@@ -2659,7 +2674,9 @@ export function rotationAttacks(
    * Filled with each hit's attack (its member's attack at `index`), for a simulation without
    * samples: what a timeline reads a hit's damage from
    */
-  hitAttacks?: Map<SimHit, { characterKey: CharacterKey; index: number }>
+  hitAttacks?: Map<SimHit, { characterKey: CharacterKey; index: number }>,
+  /** Keep simulated gear states independent of defaults derived from the attack list. */
+  explicitGear = false
 ): Partial<Record<CharacterKey, TeamOptAttack[]>> {
   if (sim.samples) {
     // A buff that exists only in one sample must still be explicitly off in
@@ -2679,7 +2696,7 @@ export function rotationAttacks(
     >()
     for (const { probability, result } of sim.samples)
       for (const [member, attacks] of Object.entries(
-        rotationAttacks(result, current, refs)
+        rotationAttacks(result, current, refs, undefined, explicitGear)
       ))
         for (const attack of attacks) {
           const key = JSON.stringify([member, { ...attack, hits: undefined }])
@@ -2696,7 +2713,7 @@ export function rotationAttacks(
       (out[member] ??= []).push(attack)
     return out
   }
-  const { refs, keys, stateAt, valuesFrom, lateAt } = buffStates(
+  const { refs, keys, stateAt, valuesFrom, lateAt, offOnly } = buffStates(
     sim,
     declared,
     current
@@ -2712,6 +2729,14 @@ export function rotationAttacks(
       sources: SimHit[]
     }
   >()
+  const explicit = refs.map(
+    (ref, i) => explicitGear && !offOnly[i] && GEAR_KEYS.has(ref.path[0])
+  )
+  // The saved baseline is fixed for this conversion. Resolve it once per buff,
+  // since a lookup can read the team database and evaluate gear rules.
+  const defaults = refs.map((ref, i) =>
+    explicit[i] ? undefined : current(ref.owner, ref.path)
+  )
   const add = (hit: SimHit, states: string[], w: number, source: SimHit) => {
     const contributorStates = hit.contributors?.length
       ? Object.fromEntries(
@@ -2931,12 +2956,12 @@ export function rotationAttacks(
         : hit.label,
     }
     const on = refs.flatMap((ref, i) =>
-      states[i] && current(ref.owner, ref.path) !== states[i]
+      states[i] && (explicit[i] || defaults[i] !== states[i])
         ? [{ owner: ref.owner, path: ref.path, value: states[i] }]
         : []
     )
     const off = refs.flatMap((ref, i) =>
-      !states[i] && current(ref.owner, ref.path)
+      !states[i] && (explicit[i] || defaults[i])
         ? [{ owner: ref.owner, path: ref.path, hits: 0 }]
         : []
     )

@@ -54,7 +54,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }))
 
 vi.mock('./RotationWriter', () => ({
-  teamRunRotation: () => undefined,
+  teamRunRotationForRun: () => undefined,
   playedRotationKey: () => 'rot_key',
 }))
 

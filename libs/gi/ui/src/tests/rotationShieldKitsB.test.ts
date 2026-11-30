@@ -87,6 +87,55 @@ describe('shield markers (kqmsim Shields.Add)', () => {
     ])
   })
 
+  it("Fractured Halo: ATK for 20 s from its wielder's Skill on the field; the wielder's shield then starts Electrifying Edict for 20 s", () => {
+    const halo = { weapon: 'FracturedHalo', refinement: 1 }
+    const windows = ({ sim }: ReturnType<typeof run>, path: string) =>
+      sim.buffWindows
+        .filter(
+          (w) => w.path.join('.') === path && !!w.value && w.end > w.start
+        )
+        .map((w) => [w.owner, w.start, w.end])
+    const apart = run(
+      'Ineffa E W22 Ineffa E W1',
+      ['Ineffa'],
+      {},
+      { Ineffa: halo }
+    )
+    const [a1, a2] = [apart.start('Ineffa', 'E'), apart.start('Ineffa', 'E', 1)]
+    expect(windows(apart, 'FracturedHalo.afterSkillBurst')).toEqual([
+      ['Ineffa', a1, a1 + 1200],
+      ['Ineffa', a2, a2 + 1200],
+    ])
+    // (her shield 4 frames into the skill, the ATK up)
+    expect(windows(apart, 'FracturedHalo.afterShield')).toEqual([
+      ['Ineffa', a1 + 4, a1 + 1204],
+      ['Ineffa', a2 + 4, a2 + 1204],
+    ])
+    // a new shield while it is up refreshes it
+    const close = run(
+      'Ineffa E W17 Ineffa E W1',
+      ['Ineffa'],
+      {},
+      { Ineffa: halo }
+    )
+    const [c1, c2] = [close.start('Ineffa', 'E'), close.start('Ineffa', 'E', 1)]
+    expect(windows(close, 'FracturedHalo.afterShield')).toEqual([
+      ['Ineffa', c1 + 4, c2 + 1204],
+    ])
+    // another member's shield starts none, the wielder's ATK up or not
+    const other = run(
+      'Flins E -> Ineffa E W1',
+      ['Ineffa', 'Flins'],
+      {},
+      { Flins: halo }
+    )
+    const f = other.start('Flins', 'E')
+    expect(windows(other, 'FracturedHalo.afterSkillBurst')).toEqual([
+      ['Flins', f, f + 1200],
+    ])
+    expect(windows(other, 'FracturedHalo.afterShield')).toEqual([])
+  })
+
   it('Kaeya: none (C4 needs his HP below 20%)', () => {
     expect(run('Kaeya E Q W1', ['Kaeya'], { Kaeya: 6 }).shields).toEqual([])
   })

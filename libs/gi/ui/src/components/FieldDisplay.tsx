@@ -13,7 +13,7 @@ import type {
   IBasicFieldDisplay,
   IFieldDisplay,
 } from '@genshin-optimizer/gi/sheets'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
+import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp'
 import GroupsIcon from '@mui/icons-material/Groups'
@@ -66,18 +66,23 @@ function FieldDisplay({
   const canShow = useMemo(() => field?.canShow?.(data) ?? true, [field, data])
   if (!canShow) return null
   if ('node' in field) {
-    const node = data.get(field.node)
-    if (node.isEmpty) return null
-    if (compareData) {
-      const compareNode = compareData.get(field.node)
-      return (
-        <NodeFieldDisplay
-          calcRes={node}
-          compareCalcRes={compareNode}
-          component={component}
-        />
-      )
-    } else return <NodeFieldDisplay calcRes={node} component={component} />
+    const { node } = field
+    const evaluated =
+      typeof node === 'function' ? node(data) : { data, result: data.get(node) }
+    if (!evaluated || evaluated.result.isEmpty) return null
+    const compare =
+      compareData &&
+      (typeof node === 'function'
+        ? node(compareData)?.result
+        : compareData.get(node))
+    return (
+      <NodeFieldDisplay
+        calcRes={evaluated.result}
+        compareCalcRes={compare}
+        formulaData={evaluated.data}
+        component={component}
+      />
+    )
   }
   return <BasicFieldDisplay field={field} component={component} />
 }
@@ -120,14 +125,19 @@ export function BasicFieldDisplay({
 export function NodeFieldDisplay({
   calcRes,
   compareCalcRes,
+  formulaData,
   component = ListItem,
   emphasize,
   showZero = false,
+  label,
 }: {
   calcRes?: CalcResult
   compareCalcRes?: CalcResult
+  formulaData?: UIData
   component?: React.ElementType
   emphasize?: boolean
+  /** In place of the node's name */
+  label?: ReactNode
 
   // Show field, even if the value is zero
   showZero?: boolean
@@ -135,9 +145,10 @@ export function NodeFieldDisplay({
   const { t } = useTranslation('ui')
   const { data } = useContext(DataContext)
   const { setFormulaData } = useContext(FormulaDataContext)
+  const evaluationData = formulaData ?? data
   const onClick = useCallback(
-    () => setFormulaData(data, calcRes),
-    [setFormulaData, data, calcRes]
+    () => setFormulaData(evaluationData, calcRes),
+    [setFormulaData, evaluationData, calcRes]
   )
   if (!calcRes && !compareCalcRes) return null
   const { multi, strikethrough } = calcRes?.info ?? compareCalcRes?.info ?? {}
@@ -242,7 +253,7 @@ export function NodeFieldDisplay({
           />
         </BootstrapTooltip>
       )}
-      <NodeFieldDisplayText node={(calcRes ?? compareCalcRes)!} />
+      {label ?? <NodeFieldDisplayText node={(calcRes ?? compareCalcRes)!} />}
       <Typography
         sx={{
           ml: 'auto',

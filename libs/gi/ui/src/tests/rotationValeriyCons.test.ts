@@ -35,6 +35,15 @@ describe('Valeriy tooltip and constellations', () => {
     ).toBe(false)
   })
 
+  it('plays both written Skills and counts the cooldown wait between them', () => {
+    const sim = run('Val E E C', ['Valeriy'], { Valeriy: 6 })
+    const [first, second] = sim.actions.filter(({ text }) => text === 'E')
+    expect(first).toBeDefined()
+    expect(second).toBeDefined()
+    expect(second.start - first.start).toBeGreaterThanOrEqual(600)
+    expect(sim.stalls?.['Valeriy E']).toBeGreaterThan(0)
+  })
+
   it('C2 grants 100 EM for 18 s', () => {
     const sim = run('Valeriy E W20', ['Valeriy'], { Valeriy: 2 })
     const c2 = sim.buffWindows.find(

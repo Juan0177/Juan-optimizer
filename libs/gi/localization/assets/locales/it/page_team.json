@@ -794,19 +794,19 @@
       "ruleArtifactsStandard": "Manufatti +20: {{standard}}",
       "standard20Short": "KQMS",
       "standardAll": "Manufatti di tutti i membri",
-      "standardAllTipCustom": "Imposta i manufatti di tutti i membri; ognuno si può cambiare nella sua riga. Lo Standard KQM è quello di KQM: 20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica. Casual, Buono, Ottimo, Eccellente e Perfetto sono di questo sito: ogni pezzo è costruito come lo fa il gioco (4 righe diverse, mai la sua statistica principale, e 4 o 5 potenziamenti); i suoi roll utili vanno sulle statistiche che la build vuole, il resto su statistiche che non usa. Un pezzo che non può avere così tante righe volute (perché la sua statistica principale è una di esse) ne ha di più casuali. Perfetto sono i cinque migliori manufatti che il gioco può creare. Personalizzato: scrivi quanti dei 45 roll di un membro finiscono su statistiche volute (ogni pezzo una parte uguale, il resto su statistiche che non usa). Un pezzo 4★ ha 2 roll in meno, ognuno 0,8 di quello di un 5★. Ogni roll vale il roll medio di KQM (Tasso di CRIT 3,31%, DAN da CRIT 6,62%), tranne quelli di Perfetto, al massimo. CV delle secondarie: il valore critico più alto che le secondarie possono raggiungere, senza contare la statistica principale della corona (Ottimo ed Eccellente arrivano allo stesso: il critico occupa 2 righe, e la quarta riga utile di Eccellente è un'altra statistica). Con una corona critica, aggiungi i suoi 62,2 e togli un po' alle secondarie (ci sta una riga critica in meno): Buono fa 192 + 62 = 254 di CV.",
+      "standardAllTipCustom": "Imposta i manufatti di tutti i membri; ognuno si può cambiare nella sua riga. Lo Standard KQM è quello di KQM: 20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica. Casual, Buono, Ottimo, Eccellente e Perfetto sono di questo sito: ogni pezzo è costruito come lo fa il gioco (4 righe diverse, mai la sua statistica principale, e 4 o 5 potenziamenti); i suoi roll utili vanno sulle statistiche che la build vuole, il resto su statistiche che non usa. Un pezzo che non può avere così tante righe volute (perché la sua statistica principale è una di esse) ne ha di più casuali. Perfetto sono i cinque migliori manufatti che il gioco può creare. Personalizzato: scrivi quanti dei 45 roll di un membro finiscono su statistiche volute (ogni pezzo una parte uguale, il resto su statistiche che non usa). Un pezzo 4★ ha 2 roll in meno, ognuno 0,8 di quello di un 5★. Ogni roll vale il roll medio di KQM (Tasso di CRIT 3,31%, DAN da CRIT 6,62%), tranne quelli di Perfetto, al massimo. CV: il valore critico più alto che i cinque manufatti possono raggiungere, compresi i 62,2 di una corona critica. Senza corona critica sono solo le secondarie: Buono 172, Ottimo 205, Eccellente 232.",
       "standardMixed": "Misti",
       "substatRolls": "Roll delle statistiche secondarie",
       "subtitleConsStandard": "Build KQM standard per questa rotazione: livello 90; 4★ C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard impostato qui sotto ({{standard}}).",
       "tierGood": "Buono",
-      "tierGoodDetail": "35 roll utili: 3 delle 4 righe di un pezzo e 4 dei suoi 5 potenziamenti su statistiche volute, il resto su una statistica che non usa · CV delle secondarie fino a 199",
+      "tierGoodDetail": "31 roll utili: 3 delle 4 righe di un pezzo e 3 dei suoi 5 potenziamenti su statistiche volute (4 sul fiore), il resto su una statistica che non usa · fino a 228 di CV",
       "tierGreat": "Ottimo",
-      "tierGreatDetail": "40 roll utili: 3 delle 4 righe di un pezzo e tutti e 5 i potenziamenti su statistiche volute · CV delle secondarie fino a 232",
-      "tierKqmsDetail": "20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica · CV delle secondarie fino a 159",
+      "tierGreatDetail": "36 roll utili: 3 delle 4 righe di un pezzo e 4 dei suoi 5 potenziamenti su statistiche volute (tutti e 5 sul fiore), il resto su una statistica che non usa · fino a 261 di CV",
+      "tierKqmsDetail": "20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica · fino a 208 di CV",
       "tierPerfect": "Perfetto",
-      "tierPerfectDetail": "Eccellente con ogni roll al valore più alto: il meglio che il gioco può creare · CV delle secondarie fino a 272",
+      "tierPerfectDetail": "Eccellente con ogni roll al valore più alto: il meglio che il gioco può creare · fino a 327 di CV",
       "tierTop": "Eccellente",
-      "tierTopDetail": "45 roll utili: ogni riga e ogni potenziamento su statistiche volute · CV delle secondarie fino a 232",
+      "tierTopDetail": "45 roll utili: ogni riga e ogni potenziamento su statistiche volute · fino a 287 di CV",
       "wantedUnit": "voluti",
       "weaponAny": "Qualsiasi",
       "weaponAnyHelp": "La ricerca sceglie tra le armi spuntate",
@@ -831,7 +831,7 @@
       "passiveRotation": "{{percent}}% dei colpi di questa rotazione",
       "passiveRotationDamage": "attiva per il {{percent}}% del danno che può potenziare in questa rotazione",
       "tierCasual": "Casual",
-      "tierCasualDetail": "20 roll utili: 2 delle 4 righe di un pezzo e 2 dei suoi 4 potenziamenti su statistiche volute, il resto su statistiche che non usa · CV delle secondarie fino a 132",
+      "tierCasualDetail": "20 roll utili: 2 delle 4 righe di un pezzo e 2 dei suoi 4 potenziamenti su statistiche volute, il resto su statistiche che non usa · fino a 188 di CV",
       "weaponGroupSignature": "Signature",
       "weaponLockClose": "Chiudi",
       "weaponAnyTitle": "Qualsiasi arma",
@@ -981,7 +981,24 @@
       "saveConfirm": "Salva",
       "saveAsHint": "Salva come «{{name}}» per ogni membro cambiato. Niente passa da un personaggio all'altro.",
       "saveCountHint_one": "Crea {{count}} nuova build usata da questa squadra. L'equipaggiamento indossato non cambia.",
-      "saveCountHint_other": "Crea {{count}} nuove build usate da questa squadra. L'equipaggiamento indossato non cambia."
+      "saveCountHint_other": "Crea {{count}} nuove build usate da questa squadra. L'equipaggiamento indossato non cambia.",
+      "bonuses": "Bonus",
+      "damageTitle": "Danno nella rotazione",
+      "hitOne": "Ogni colpo",
+      "hitEach": "Ogni colpo · ×{{hits}} per rotazione",
+      "earlierSearchTip": "La ricerca dell'equipaggiamento ha usato impostazioni precedenti.",
+      "earlierSearch": "Ottimizzazione precedente",
+      "refreshedTip": "Il danno usa le impostazioni attuali e l'equipaggiamento mostrato. Le classifiche dell'equipaggiamento usano l'esecuzione originale.",
+      "originalDps": "Mostra il DPS originale",
+      "refreshed": "Impostazioni attuali",
+      "recalculateTip": "Calcola il danno dell'equipaggiamento mostrato con i talenti, le passive e i buff attuali.",
+      "recalculating": "Ricalcolo…",
+      "recalculate": "Ricalcola il DPS",
+      "compareArtifact": "Confronta il manufatto",
+      "compareWeapon": "Confronta le armi",
+      "optimized": "Ottimizzato",
+      "emptySlot": "Slot vuoto",
+      "characterBonuses": "Statistiche bonus del personaggio ({{count}})"
     },
     "editor": {
       "close": "Chiudi",
@@ -1061,7 +1078,8 @@
       "useAuto": "Usa auto",
       "useAutoTip": "Impostato a mano. Lascia invece che sia Ottimizza squadra a deciderlo per questa rotazione e squadra.",
       "fromRotationTip": "Il suo interruttore è spento: la tua rotazione lo attiva per i colpi in cui è attivo, e lo spegne per gli altri.",
-      "fromRotation": "Dalla rotazione"
+      "fromRotation": "Dalla rotazione",
+      "cancel": "Annulla"
     },
     "weapons": {
       "teamEnergyHint": "Quanta Ricarica di energia in meno serve a ogni membro mentre qualcuno in squadra impugna quest'arma.",
@@ -1195,7 +1213,9 @@
         "caSandroneC1": "Sandrone (C1+): CA da solo resta a 3 raggi; scrivi CA[beams=6] per la carica completa della C1 (da 1 a 6)",
         "plungeSimple": "Attacco in picchiata",
         "caWeakspot": "{{names}}: CA[weakspot] conta un colpo mirato sul punto debole (attiva la Luna crescente prototipo)",
-        "plungeHeights": "Attacco in picchiata ({{names}}: HP alta, LP bassa, HP[collision] aggiunge il colpo d'impatto)"
+        "plungeHeights": "Attacco in picchiata ({{names}}: HP alta, LP bassa, HP[collision] aggiunge il colpo d'impatto)",
+        "mizukiOutOfRange": "Mizuki fuori portata",
+        "mizukiOutOfRangeTip": "Inseriscilo dopo l'Abilità di Mizuki (E). Aspetta 0,8 s, poi passa 0,8 s fuori dalla portata della nuvola per ritardare la nuvola successiva. Adatta i tempi alla tua rotazione."
       },
       "hitCount_one": "{{count, number}} colpo",
       "hitCount_other": "{{count, number}} colpi",
@@ -1241,7 +1261,10 @@
         "weakspotTeam": "{{names}}: tiro mirato caricato su un punto debole (attiva la Luna crescente prototipo)",
         "plungeTeam": "{{names}}: picchiata alta o bassa (P da sola: l'altezza solita); HP[collision] aggiunge il colpo d'impatto durante la discesa (HP[collision=0.5] su metà)",
         "examples": "Esempi",
-        "group": "Un gruppo usato solo se la sua prima Abilità o il suo primo Tripudio è pronto, altrimenti al suo posto gioca tutto il gruppo alternativo. Senza /[…] l'intero gruppo viene saltato. Dentro le parentesi gli spazi vanno bene."
+        "group": "Un gruppo usato solo se la sua prima Abilità o il suo primo Tripudio è pronto, altrimenti al suo posto gioca tutto il gruppo alternativo. Senza /[…] l'intero gruppo viene saltato. Dentro le parentesi gli spazi vanno bene.",
+        "mizukiOutOfRange": "La tecnica di uscita di Mizuki. Dopo E e una breve attesa, esci dalla portata della nuvola per 0,8 s e torna. Una nuvola prevista durante OUT aspetta che lei torni. OUT48f è la stessa durata in frame.",
+        "mizukiOutOfRangeBurst": "Variante con il Tripudio a tempo. Se la Q fa Turbinio dopo che Rivelazione è pronta, può potenziare l'11ª nuvola mentre è in volo. Controlla i tempi e l'aura Cryo nella cronologia della squadra.",
+        "ternary": "O l'uno o l'altro: quando l'Abilità o il Tripudio segnato con \"?\" è pronto si gioca lui e il resto, altrimenti quello dopo \":\" (come [E E W8]?/[W8]). Senza \": …\" al suo posto non si gioca niente."
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -1290,7 +1313,8 @@
         "fallback": "Un'azione al posto del Tripudio quando non è pronto: N4 invece di Q.",
         "ready": "Abilità e Tripudio solo se pronti, altrimenti saltati (mai attesi); N3 CA giocato tre volte.",
         "group": "Se la Q è pronta: Q, poi di nuovo l'Abilità. Se non lo è: N3 N3 al posto di entrambe. Con una ricarica del Tripudio più lunga della rotazione, succede una rotazione sì e una no; Tripudio: Una su 2 o Una su 3 nel calcolatore di ER ne fissa invece la frequenza."
-      }
+      },
+      "mizukiOutOfRangeHint": "Usa la scorciatoia di Mizuki subito dopo la sua Abilità (E). OUT0.8 significa passare 0,8 s fuori dalla portata della nuvola, poi tornare."
     },
     "timeline": {
       "aura": {
@@ -1383,7 +1407,8 @@
       "avgStacks": "accumuli medi",
       "stacksByDamage": "per danno",
       "polestarStacksTipBonus": "Accumuli medi: mentre il campo è attivo, inclusi {{bonus}}.",
-      "polestarBonus": "+{{stacks}} da {{name}}"
+      "polestarBonus": "+{{stacks}} da {{name}}",
+      "ofHits": "dei colpi"
     },
     "member": {
       "setsCount": "{{allowed}}/{{total}} set",
@@ -1637,7 +1662,8 @@
         "chargedSpinsFinal_one": "Attacco caricato, {{count}} giro e il colpo finale",
         "chargedSpinsFinal_other": "Attacco caricato, {{count}} giri e il colpo finale",
         "swap": "Entrata in campo",
-        "skillHoldStacks": "Abilità (prolungata, {{count}} cariche)"
+        "skillHoldStacks": "Abilità (prolungata, {{count}} cariche)",
+        "outOfRange": "Fuori portata"
       },
       "openerCounted": "Apertura conteggiata",
       "openerCountedTip": "La tua «Solo prima rotazione» (nell'editor della rotazione). Attiva: è la prima rotazione e viene contata. Disattivata: viene giocata prima dell'inizio come preparazione e non viene contata; i suoi tempi di ricarica, le invocazioni e le aure proseguono nelle rotazioni.",
@@ -1707,7 +1733,8 @@
       "team": "Tutta la squadra",
       "title": "Buff extra",
       "value": "Valore",
-      "zero": "A 0 non fa niente: inserisci il suo valore."
+      "zero": "A 0 non fa niente: inserisci il suo valore.",
+      "characterBonus": "Statistiche bonus del personaggio"
     },
     "frames": {
       "button": "Dati dei frame",
@@ -2210,6 +2237,54 @@
       "needsConsRot": "Imposta la rot. {{name}} C{{cons}}",
       "customRotPill": "Rot. C{{cons}}",
       "editConsRotAria": "Modifica la rotazione {{name}} C{{cons}}"
+    },
+    "directStats": {
+      "setPieces": "Pezzi del set",
+      "pieces": "{{count}} pz.",
+      "removeSet": "Rimuovi il set di manufatti",
+      "addSet": "Aggiungi un set di manufatti",
+      "title": "Inserisci le statistiche del personaggio",
+      "close": "Chiudi",
+      "build": "Statistiche dirette",
+      "members": "Membri della squadra",
+      "pending": "Modifiche in sospeso",
+      "equippedPending": "Quando applichi le modifiche questo membro userà la build equipaggiata.",
+      "characterLevel": "Liv. {{level}} · C{{constellation}} · Talenti {{auto}}/{{skill}}/{{burst}}",
+      "error": "Impossibile ottenere questi totali. Controlla i numeri inseriti e le impostazioni dell'arma.",
+      "undoEquipped": "Tieni le statistiche dirette",
+      "equipped": "Usa la build equipaggiata",
+      "applyChanges": "Applica le modifiche",
+      "useTeam_one": "Applica {{count}} build",
+      "useTeam_other": "Applica {{count}} build",
+      "use": "Usa queste statistiche",
+      "sheet": "Scheda del personaggio",
+      "hint": "Usa i totali della scheda del personaggio con i buff temporanei disattivati. I campi vuoti usano il valore senza buff e senza manufatti.",
+      "more": "Altre statistiche",
+      "enka": {
+        "missingCharacter": "Non è nella vetrina",
+        "missingStats": "Totali delle statistiche non disponibili",
+        "missingWeapon": "Arma non disponibile",
+        "incompleteSets": "Controlla i set di manufatti",
+        "intro": "Carica le build corrispondenti dalla vetrina di Genshin.",
+        "open": "Importa da Enka",
+        "hint": "Aggiungi i membri della squadra alla vetrina dei personaggi del gioco e attiva Mostra dettagli personaggio.",
+        "uid": "UID di Genshin",
+        "loading": "Caricamento…",
+        "loadMember": "Carica il personaggio",
+        "loadTeam": "Carica le build della squadra",
+        "selectedOnly": "Importa solo il membro selezionato",
+        "memberLoaded": "Build della vetrina caricata",
+        "memberUnavailable": "Build della vetrina non disponibile",
+        "teamLoaded": "Caricati {{loaded}} membri su {{total}}"
+      },
+      "equipment": "Equipaggiamento",
+      "weapon": "Arma",
+      "refinement": "Raffinamento",
+      "sets": "Set di manufatti",
+      "effectsHint": "Gli effetti di arma e set valgono durante la rotazione.",
+      "changeWeapon": "Cambia arma, {{weapon}}",
+      "run": "Calcola il DPS",
+      "runNote": "Usa le build scelte per la squadra."
     }
   },
   "tcNoOptimize": {
@@ -2418,14 +2493,15 @@
       "number": "{{at}}: {{value}} è fuori dai limiti, usato {{used}}.",
       "payload": "Non si riesce a leggere la squadra di questo link. Forse è stato tagliato quando è stato copiato: riaprilo dal suo sito.",
       "set": "Set di manufatti sconosciuto «{{value}}»: potrebbe essere più recente di questo sito.",
-      "setCount": "I set di manufatti non tornano: {{value}} ({{at}}). Usa 2 o 4 pezzi di un set, al massimo 5 pezzi.",
+      "setCount": "I set di manufatti non tornano: {{value}} ({{at}}). Usa al massimo 5 pezzi in tutto.",
       "stat": "Statistica sconosciuta «{{value}}» ({{at}}).",
       "text": "{{at}}: mancante o troppo lungo (tagliato a {{used}} caratteri).",
       "unused": "{{at}}: non usato da questa versione del sito.",
       "url": "{{at}}: escluso (si tengono solo i link https).",
       "version": "Questo link è stato creato per una versione più recente del formato (versione {{value}}). Ricarica la pagina per aggiornarla, poi riapri il link.",
       "weapon": "Arma sconosciuta «{{value}}»: potrebbe essere più recente di questo sito.",
-      "weaponType": "«{{value}}» è un'arma che questo personaggio non può usare ({{at}})."
+      "weaponType": "«{{value}}» è un'arma che questo personaggio non può usare ({{at}}).",
+      "boolean": "{{at}}: atteso vero o falso. Uso il valore predefinito."
     },
     "reference": "DPS, il loro risultato",
     "resMixed": "per elemento",
@@ -2433,7 +2509,33 @@
     "talents": "Talenti: Attacco normale {{auto}}, Abilità {{skill}}, Tripudio {{burst}}",
     "title": "Importa squadra",
     "toTeams": "Vai alle squadre",
-    "unreadable": "Una squadra che non si può importare"
+    "unreadable": "Una squadra che non si può importare",
+    "importFailed": "Importazione interrotta. Puoi riprovare con le squadre rimaste.",
+    "referenceDps": "DPS di riferimento della fonte",
+    "importing": "Importazione…",
+    "imported": "Importata",
+    "hideDetails": "Nascondi i dettagli della squadra",
+    "reviewDetails": "Controlla build e rotazione",
+    "builds": "Build della squadra",
+    "hideSubstats": "Nascondi le secondarie in più",
+    "showSubstats": "Mostra tutte le secondarie",
+    "benchmarkHint": "Ottimizza squadra calcola il proprio DPS dopo l'importazione.",
+    "ownBuild": "Usa il tuo personaggio e il tuo equipaggiamento",
+    "artifactSubstats": "Secondarie dei manufatti",
+    "shortEr": "ER",
+    "extraSubstats": "Altre secondarie dei manufatti",
+    "noRotationActions": "Questa rotazione non ha azioni giocabili.",
+    "freezeImmune": "Nemico immune al congelamento",
+    "freezable": "Nemico congelabile",
+    "importProgress": "Importazione {{current}} di {{total}}",
+    "referenceDuration": "{{seconds}} s per rotazione della fonte",
+    "levelAndTalents": "Liv. {{level}} · {{auto}}/{{skill}}/{{burst}}",
+    "importedErTarget": "ER minima {{percent}}%",
+    "enemyHp": "{{hp}} PS del nemico",
+    "swapFrames": "Tempo di cambio {{frames}}f",
+    "headerReferenceNamed": "Riferimento di {{source}} · {{dps}} DPS",
+    "headerReference": "Riferimento della fonte · {{dps}} DPS",
+    "referenceDamage": "{{damage}} di danno"
   },
   "artifactBenchmarks": {
     "title": "Benchmark dei manufatti",
@@ -2450,5 +2552,17 @@
     "above_other": "{{rolls}} roll sopra",
     "short_one": "manca {{rolls}} roll",
     "short_other": "mancano {{rolls}} roll"
+  },
+  "enka": {
+    "error": {
+      "wrongUid": "Inserisci l'UID di 9 o 10 cifre che vedi nel gioco.",
+      "notFound": "Nessun giocatore ha questo UID.",
+      "unavailable": "Il gioco al momento non condivide questo profilo. Riprova più tardi.",
+      "maintenance": "Genshin Impact è in manutenzione. Riprova quando sarà finita.",
+      "busy": "Troppe richieste in questo momento. Riprova tra un minuto.",
+      "empty": "Aggiungi un personaggio alla vetrina dei personaggi e attiva Mostra dettagli personaggio, poi riprova tra qualche minuto.",
+      "unknown": "I personaggi di questa vetrina non sono ancora in Juan-optimizer.",
+      "fail": "Impossibile raggiungere Enka.Network. Riprova tra un momento."
+    }
   }
 }

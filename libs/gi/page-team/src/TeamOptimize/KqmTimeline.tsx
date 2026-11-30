@@ -99,13 +99,9 @@ const isGearRef = (entry: { owner: string; path: string[] }) =>
   entry.owner !== 'team' &&
   (WEAPON_KEYS.has(entry.path[0]) || SET_KEYS.has(entry.path[0]))
 
-/**
- * An attack as one of a member's: matches buff states and exclusions for held gear (`anyGear`:
- * none of the gear's, as Team optimize's saved attacks carry the gear held when they were written)
- */
-const sameAttack = (
-  a: TeamOptAttack,
-  b: TeamOptAttack,
+/** An attack's key, including its buff states and limits for the held gear. */
+const attackKey = (
+  attack: TeamOptAttack,
   held?: Partial<Record<CharacterKey, SimGear>>,
   anyGear = false
 ) => {
@@ -115,30 +111,19 @@ const sameAttack = (
     anyGear
       ? (list ?? []).filter((entry) => !isGearRef(entry))
       : filterHeldRefs(list, held)
-  const normalize = (x: TeamOptAttack) => {
-    const {
-      hits: _hits,
-      limits,
-      states,
-      ...rest
-    } = x as TeamOptAttack & {
-      limits?: NonNullable<TeamOptAttack['limits']>
-    }
-    const total = x.hits || 1
-    return {
-      ...rest,
-      states: refs(states)
-        .map((s) => `${s.owner}|${s.path.join('.')}=${s.value}`)
-        .sort(),
-      limits: refs(limits)
-        .map(
-          (l) =>
-            `${l.owner}|${l.path.join('.')}=${l.hits <= 0 ? '0' : (l.hits / total).toFixed(3)}`
-        )
-        .sort(),
-    }
-  }
-  return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b))
+  const { hits, limits, states, ...rest } = attack
+  return JSON.stringify({
+    ...rest,
+    states: refs(states)
+      .map((s) => `${s.owner}|${s.path.join('.')}=${s.value}`)
+      .sort(),
+    limits: refs(limits)
+      .map(
+        (l) =>
+          `${l.owner}|${l.path.join('.')}=${l.hits <= 0 ? '0' : (l.hits / (hits || 1)).toFixed(3)}`
+      )
+      .sort(),
+  })
 }
 
 /**
@@ -474,7 +459,9 @@ export function KqmTimeline({
     )
     return {
       attack:
-        samePath.find((x) => sameAttack(x, mine, heldGear)) ??
+        samePath.find(
+          (x) => attackKey(x, heldGear) === attackKey(mine, heldGear)
+        ) ??
         (loose ? samePath[0] : undefined) ??
         mine,
       moment: {
@@ -483,27 +470,54 @@ export function KqmTimeline({
       },
     }
   }
-  // a hit's damage with these builds: its attack's (the run's same one) over its hits
-  const hitDamage = useCallback(
-    (hit: SimHit) => {
-      const at = mapping?.hitAttacks.get(hit)
-      const mine = at && mapping?.attacks[at.characterKey]?.[at.index]
-      if (!at || !mine) return undefined
-      const listed = kqmAttacks?.[at.characterKey] ?? []
-      const samePath = (x: TeamOptAttack) =>
-        JSON.stringify(x.path) === JSON.stringify(mine.path)
-      let i = listed.findIndex(
-        (x) => samePath(x) && sameAttack(x, mine, heldGear)
+  // Match each distinct timeline attack once, with the same first-match rule
+  // as the attack list. Every hit of that attack uses its per-hit damage.
+  const hitDamage = useMemo(() => {
+    if (!mapping || !kqmDamage) return undefined
+    const damage = new Map<CharacterKey, (number | undefined)[]>()
+    for (const [ck, attacks] of Object.entries(mapping.attacks) as [
+      CharacterKey,
+      TeamOptAttack[],
+    ][]) {
+      const exact = new Map<string, number>()
+      const withoutGear = new Map<string, number>()
+      const byPath = new Map<string, { sum: number; hits: number }>()
+      const listed = kqmAttacks?.[ck] ?? []
+      for (const [i, attack] of listed.entries()) {
+        const full = attackKey(attack, heldGear)
+        const loose = attackKey(attack, heldGear, true)
+        if (!exact.has(full)) exact.set(full, i)
+        if (!withoutGear.has(loose)) withoutGear.set(loose, i)
+        const total = kqmDamage[ck]?.[i]
+        if (total === undefined) continue
+        const path = JSON.stringify(attack.path)
+        const sums = byPath.get(path) ?? { sum: 0, hits: 0 }
+        sums.sum += total
+        sums.hits += attack.hits || 1
+        byPath.set(path, sums)
+      }
+      damage.set(
+        ck,
+        attacks.map((attack) => {
+          const i =
+            exact.get(attackKey(attack, heldGear)) ??
+            withoutGear.get(attackKey(attack, heldGear, true))
+          if (i === undefined) {
+            // (a state the run sampled apart from this play, e.g. Furina's Fanfare: the run's
+            // average hit of that attack)
+            const sums = byPath.get(JSON.stringify(attack.path))
+            return sums?.hits ? sums.sum / sums.hits : undefined
+          }
+          const total = kqmDamage[ck]?.[i]
+          return total === undefined ? undefined : total / (listed[i].hits || 1)
+        })
       )
-      if (i < 0)
-        i = listed.findIndex(
-          (x) => samePath(x) && sameAttack(x, mine, heldGear, true)
-        )
-      const total = i < 0 ? undefined : kqmDamage?.[at.characterKey]?.[i]
-      return total === undefined ? undefined : total / (listed[i].hits || 1)
-    },
-    [mapping, kqmAttacks, kqmDamage, heldGear]
-  )
+    }
+    return (hit: SimHit) => {
+      const at = mapping.hitAttacks.get(hit)
+      return at && damage.get(at.characterKey)?.[at.index]
+    }
+  }, [mapping, kqmAttacks, kqmDamage, heldGear])
   // (the rotation's Cryo Resonance and Polestar Field, for Damage share beside it)
   const conditions = useMemo(
     () =>
@@ -512,10 +526,10 @@ export function KqmTimeline({
             result.sim,
             timelineTracks(result.sim),
             memberKeys,
-            kqmDamage ? hitDamage : undefined
+            hitDamage
           )
         : undefined,
-    [result, memberKeys, kqmDamage, hitDamage]
+    [result, memberKeys, hitDamage]
   )
   const shownKey = conditionsKey(teamId, isKqm ? 'kqm' : 'team')
   useEffect(() => {

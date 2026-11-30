@@ -76,6 +76,7 @@ export function ArtifactSubstatEditor({
 
   const unit = getUnitStr(statKey)
   const displayValue = rolls * substatValue
+  const label = statName(statKey)
 
   const rv = ((rolls * substatValue) / getSubstatValue(statKey)) * 100
   const numMains = mainStatKeys.reduce(
@@ -97,20 +98,24 @@ export function ArtifactSubstatEditor({
         gap={1}
         justifyContent="space-between"
         alignItems="center"
+        sx={{ flexWrap: { xs: detailed ? 'wrap' : 'nowrap', sm: 'nowrap' } }}
       >
         <NumberInputLazy
+          disabled={disabled}
           color={displayValue ? 'success' : 'primary'}
-          float={getUnitStr(statKey) === '%'}
+          float={unit === '%'}
           value={Number.parseFloat(displayValue.toFixed(2))}
           onChange={(v) => v !== undefined && setValue(v)}
           size="small"
           inputProps={{
+            'aria-label': label,
+            inputMode: unit === '%' ? 'decimal' : 'numeric',
             sx: {
               width: '4em',
               textAlign: 'right',
             },
             min: 0,
-            max: 9999,
+            max: unit === '%' ? 9999 : 999999,
           }}
           InputProps={{
             endAdornment: getUnitStr(statKey) || (
@@ -122,8 +127,9 @@ export function ArtifactSubstatEditor({
         <CardThemed
           sx={{
             p: 0.5,
-            minWidth: '11em',
+            minWidth: { xs: 0, sm: '11em' },
             flexGrow: 1,
+            order: { xs: -1, sm: 0 },
             display: 'flex',
             gap: 1,
             alignItems: 'center',
@@ -131,10 +137,17 @@ export function ArtifactSubstatEditor({
           }}
         >
           <StatIcon statKey={statKey} iconProps={{ fontSize: 'inherit' }} />
-          {statName(statKey)}
-          {getUnitStr(statKey)}
+          {label}
+          {unit}
         </CardThemed>
         <NumberInputLazy
+          disabled={disabled}
+          sx={{
+            display: {
+              xs: detailed ? 'inline-flex' : 'none',
+              sm: 'inline-flex',
+            },
+          }}
           color={value ? (invalid ? 'warning' : 'success') : 'primary'}
           float
           value={Number.parseFloat(rolls.toFixed(2))}
@@ -170,7 +183,14 @@ export function ArtifactSubstatEditor({
           }}
           focused
         />
-        <CardThemed sx={{ textAlign: 'center', p: 0.5, minWidth: '6em' }}>
+        <CardThemed
+          sx={{
+            display: { xs: detailed ? 'block' : 'none', sm: 'block' },
+            textAlign: 'center',
+            p: 0.5,
+            minWidth: '6em',
+          }}
+        >
           <ColorText color={invalid ? 'warning' : undefined}>
             RV: <strong>{rv.toFixed()}%</strong>
             <BootstrapTooltip

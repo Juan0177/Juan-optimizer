@@ -62,6 +62,7 @@ import { TargetSelectorModal } from '../CharacterDisplay/Tabs/TabOptimize/Compon
 import { AttackEditor, AttackFiguresContext } from './AttackEditor'
 import { AttackName } from './AttackName'
 import {
+  type AttackGroup,
   groupAttacks,
   holdsItem,
   type MemberGear,
@@ -232,44 +233,7 @@ export function MemberRotation({
     []
   )
   const hits = totalHits(attacks)
-  const buffOf = useBuffNames(buffs, teamData)
-  const offText = t('teamOpt.rotation.conditionOff', 'off')
-  // each grouped attack's parts, named by what sets them apart; with `gear`, parts that differ only
-  // in the effects of gear nobody holds are one
-  const parts = useMemo(
-    () =>
-      new Map(
-        groups
-          .filter(({ indices }) => indices.length > 1)
-          .map(({ key, indices }) => {
-            const labels = partLabels(
-              indices.map((i) => attacks[i]),
-              onField,
-              buffOf,
-              offText,
-              gear && ((owner, item) => holdsItem(gear, owner, item))
-            )
-            if (!gear)
-              return [
-                key,
-                indices.map((i, n) => ({ indices: [i], label: labels[n] })),
-              ]
-            const byLabel = new Map<
-              string,
-              { indices: number[]; label: PartLabel }
-            >()
-            indices.forEach((i, n) => {
-              const label = labels[n]
-              const id = `${label.onField ? (attacks[i].onField ?? onField) : ''}|${label.conditions.map((c) => c.key).join('/')}`
-              const part = byLabel.get(id)
-              if (part) part.indices.push(i)
-              else byLabel.set(id, { indices: [i], label })
-            })
-            return [key, [...byLabel.values()]]
-          })
-      ),
-    [groups, attacks, onField, buffOf, offText, gear]
-  )
+  const parts = useGroupParts(groups, attacks, onField, buffs, teamData, gear)
 
   const damage = evaluation?.members[characterKey]
   const share =
@@ -1227,10 +1191,61 @@ const AttackGroupRow = memo(function AttackGroupRow({
   )
 })
 
+/**
+ * Each grouped attack's parts, named by what sets them apart; with `gear`, parts that differ only
+ * in the effects of gear nobody holds are one
+ */
+export function useGroupParts(
+  groups: readonly AttackGroup[],
+  attacks: readonly TeamOptAttack[],
+  onField: CharacterKey,
+  buffs: readonly TeamBuff[],
+  teamData: TeamData | undefined,
+  gear: MemberGear | undefined
+) {
+  const { t } = useTranslation('page_team')
+  const buffOf = useBuffNames(buffs, teamData)
+  const offText = t('teamOpt.rotation.conditionOff', 'off')
+  return useMemo(
+    () =>
+      new Map(
+        groups
+          .filter(({ indices }) => indices.length > 1)
+          .map(({ key, indices }) => {
+            const labels = partLabels(
+              indices.map((i) => attacks[i]),
+              onField,
+              buffOf,
+              offText,
+              gear && ((owner, item) => holdsItem(gear, owner, item))
+            )
+            if (!gear)
+              return [
+                key,
+                indices.map((i, n) => ({ indices: [i], label: labels[n] })),
+              ]
+            const byLabel = new Map<
+              string,
+              { indices: number[]; label: PartLabel }
+            >()
+            indices.forEach((i, n) => {
+              const label = labels[n]
+              const id = `${label.onField ? (attacks[i].onField ?? onField) : ''}|${label.conditions.map((c) => c.key).join('/')}`
+              const part = byLabel.get(id)
+              if (part) part.indices.push(i)
+              else byLabel.set(id, { indices: [i], label })
+            })
+            return [key, [...byLabel.values()]]
+          })
+      ),
+    [groups, attacks, onField, buffOf, offText, gear]
+  )
+}
+
 type Selection = 'all' | 'some' | 'none'
 
 /** What sets a part of a grouped attack apart from the group's other parts */
-interface PartLabel {
+export interface PartLabel {
   /** The parts differ in who is on the field: say it */
   onField: boolean
   /**
@@ -1314,7 +1329,7 @@ function partLabels(
  * A part's name: who is on the field when that tells the parts apart (its other differences then
  * get a line of their own, see PartConditions), else what differs
  */
-function PartName({
+export function PartName({
   part,
   onField,
 }: {
@@ -1336,7 +1351,7 @@ function PartName({
 }
 
 /** The buffs that set a part apart besides its on-field member: a full-width line under the row */
-function PartConditions({
+export function PartConditions({
   part,
   indent,
 }: {

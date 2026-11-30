@@ -93,10 +93,8 @@ const PageCharacters = lazyPage(
 )
 const PageTeams = lazyPage(() => import('@genshin-optimizer/gi/page-teams'))
 const PageTeam = lazyPage(() => import('@genshin-optimizer/gi/page-team'))
-const PageTeamImport = lazyPage(() =>
-  import('@genshin-optimizer/gi/page-team').then((m) => ({
-    default: m.TeamLinkImportPage,
-  }))
+const PageTeamImport = lazyPage(
+  () => import('@genshin-optimizer/gi/page-team/import')
 )
 
 // Most visited first. Prefetched one at a time while the browser is idle (see usePrefetchPages).

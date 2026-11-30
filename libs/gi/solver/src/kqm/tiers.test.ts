@@ -82,8 +82,8 @@ describe('KQM artifact tiers', () => {
     const table: [KqmStandard, number, number][] = [
       ['casual', 125.8, 132.4],
       ['kqms', 145.6, 158.9],
-      ['good', 192.0, 198.6],
-      ['great', 225.1, 231.7],
+      ['good', 165.5, 172.1],
+      ['great', 198.6, 205.2],
       ['top', 225.1, 231.7],
       ['perfect', 264.4, 272.2],
     ]
@@ -150,7 +150,7 @@ describe('KQM artifact tiers', () => {
     }
   })
 
-  it('puts only the wanted rolls on stats the build reads: Casual 20, Good 35, Great 40, Top 45', () => {
+  it('puts only the wanted rolls on stats the build reads: Casual 20, Good 31, Great 36, Top 45', () => {
     const wantedOf = (
       rolls: Record<string, number | undefined>,
       keys: string[]
@@ -173,8 +173,8 @@ describe('KQM artifact tiers', () => {
     } as const
     for (const [standard, wanted, total] of [
       ['casual', 20, 40],
-      ['good', 35, 45],
-      ['great', 40, 45],
+      ['good', 31, 45],
+      ['great', 36, 45],
       ['top', 45, 45],
     ] as const) {
       const { rolls } = placeRolls(linear(weights, standard), {}, mains, {})
@@ -198,9 +198,9 @@ describe('KQM artifact tiers', () => {
       {}
     )
     expect(layout![4].lines).toEqual(['critDMG_'])
-    // (Good wants 3 lines a piece; crit is 2 of them, the circlet's only 1: 4 pieces of 2 lines +
-    // 4 upgrades, the circlet 1 + 4: 29 wanted, the other 16 random)
-    expect((rolls.critRate_ ?? 0) + (rolls.critDMG_ ?? 0)).toBeCloseTo(29, 6)
+    // (Good wants 3 lines a piece; crit is 2 of them, the circlet's only 1: the flower 2 lines + 4
+    // upgrades, 3 pieces of 2 + 3, the circlet 1 + 3: 25 wanted, the other 20 random)
+    expect((rolls.critRate_ ?? 0) + (rolls.critDMG_ ?? 0)).toBeCloseTo(25, 6)
     const total = Object.values(rolls).reduce((a, n) => a + (n ?? 0), 0)
     expect(total).toBeCloseTo(45, 6)
     // (each piece's random rolls: its lines and upgrades left, on the stats it can have)
@@ -267,14 +267,14 @@ describe('KQM artifact tiers', () => {
   })
 
   it('Custom: the wanted rolls typed in, an even share a piece, as the tiers split theirs', () => {
-    // 20 is Casual's split (on 9-roll pieces), 35 Good's, 40 Great's, 45 Top's
+    // 20 is Casual's split (on 9-roll pieces), 31 Good's, 36 Great's, 45 Top's
     for (const circlet of ['critRate_', 'atk_'] as const) {
       expect(critValue(20, circlet)).toBeCloseTo(
         critValue('casual', circlet),
         6
       )
-      expect(critValue(35, circlet)).toBeCloseTo(critValue('good', circlet), 6)
-      expect(critValue(40, circlet)).toBeCloseTo(critValue('great', circlet), 6)
+      expect(critValue(31, circlet)).toBeCloseTo(critValue('good', circlet), 6)
+      expect(critValue(36, circlet)).toBeCloseTo(critValue('great', circlet), 6)
       expect(critValue(45, circlet)).toBeCloseTo(critValue('top', circlet), 6)
       let last = 0
       for (let n = KQM_CUSTOM_ROLLS.min; n <= KQM_CUSTOM_ROLLS.max; n++) {

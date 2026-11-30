@@ -658,7 +658,9 @@ export function actionName(
     case 'jump':
       return t('teamOpt.timing.kind.jump', 'Jump')
     case 'wait':
-      return t('teamOpt.timing.kind.wait', 'Wait')
+      return a.outOfRange
+        ? t('teamOpt.timing.kind.outOfRange', 'Out of range')
+        : t('teamOpt.timing.kind.wait', 'Wait')
     case 'swap':
       return t('teamOpt.timing.kind.swap', 'Swap in')
   }

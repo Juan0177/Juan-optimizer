@@ -253,23 +253,21 @@ function onFieldE2(c: SimContext, s: State): ActionResult {
   )
   // (entering Cleaner inside a lit Burst window fills Will to Cleanse again: Combat_State)
   syncMaid(c, s)
+  const lastPurge = s.battleUses >= 5
   c.at(ON_FIELD_HITMARK, (c2) => {
     radiance(c2)
-    // the DMG increase is read at the hit (E2_Field_Attack checks FormalDress_StarMode_State)
+    // The strike still has Cleaner's live Burst enhancement and any remaining Toast.
     syncMaid(c2, s)
     hit(c2, 0, ['skill', 'onFieldDmg'], 'On-Field Skill E2 (Stellar-Conduct)')
+    if (lastPurge)
+      c2.at(1, (after) => {
+        s.anchorEnd = after.now
+        s.expiryNoted = ++s.anchorId
+        set(after, 'anchor', '')
+        s.toast = {}
+        endMaid(after, s)
+      })
   })
-  // After 5 uses Danica leaves Battle Maid and the Anchor is destroyed.
-  if (s.battleUses >= 5)
-    c.at(ON_FIELD_HITMARK, (c2) => {
-      s.anchorEnd = c2.now
-      ++s.anchorId
-      // (destroyed by her 5th Purge, not run out: nothing for a swap-in to explain)
-      s.expiryNoted = s.anchorId
-      set(c2, 'anchor', '')
-      s.toast = {}
-      endMaid(c2, s)
-    })
   return {
     frames: ON_FIELD_FRAMES,
     framesInto: { normal: ON_FIELD_INTO_NORMAL },

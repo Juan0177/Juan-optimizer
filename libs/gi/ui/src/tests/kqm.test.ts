@@ -408,6 +408,11 @@ describe('KQM Standards builds', () => {
     expect(kqmResultStandardChanged({ ...result, tiers: undefined }, kqm)).toBe(
       true
     )
+    // (model 3 re-split Good and Great only: Shenhe's Great is out of date, Ayaka's Top is not)
+    expect(kqmResultStandardChanged({ ...result, tiers: 2 }, kqm)).toBe(true)
+    expect(
+      kqmResultStandardChanged({ ...result, tiers: 2, optimized: [ayaka] }, kqm)
+    ).toBe(false)
     // (a better standard on one member: more damage than the team's Great for both)
     const even = (await run(database, teamId, {
       ...teamOpt,

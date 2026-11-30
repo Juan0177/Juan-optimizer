@@ -1,6 +1,7 @@
 {
   "perBeacon": "(per Gradient Beacon)",
-  "gradientAll": "Gradient Detonation, consuming all his Gradient Beacons",
+  "gradientAll": "Gradient Detonation DMG (Overload, all beacons)",
+  "steadyDetonateAll": "Steady State Core Detonation DMG (all beacons)",
   "coreCond": "Detection Core on the field",
   "steady": "Steady State",
   "overloaded": "Overloaded",

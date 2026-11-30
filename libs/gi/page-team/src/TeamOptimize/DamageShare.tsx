@@ -156,6 +156,8 @@ export function DamageShare({
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen', 'sheet_gen'])
   const conditions = useRotationConditions(conditionsKey)
+  // (the member hovered in the member ring: the conditions show theirs)
+  const [member, setMember] = useState<CharacterKey>()
   const byMember = useMemo<Slice[]>(() => {
     // (members of one element: the second its other shade, so the parts stay apart)
     const used = new Map<string, number>()
@@ -271,6 +273,7 @@ export function DamageShare({
           title={t('teamOpt.kqm.shareMembers', 'By member')}
           slices={byMember}
           rotationTime={rotationTime}
+          onHover={(key) => setMember(key as CharacterKey | undefined)}
         />
         {byElement.length > 0 && (
           <Ring
@@ -281,18 +284,32 @@ export function DamageShare({
             lead
           />
         )}
-        {conditions && <Conditions conditions={conditions} />}
+        {conditions && <Conditions conditions={conditions} member={member} />}
       </Box>
     </Box>
   )
 }
 
 /** What the rotation's damage was dealt under (Cryo Resonance, the Polestar Field): a row under the rings, each in a ring's column */
-function Conditions({ conditions }: { conditions: RotationConditions }) {
+function Conditions({
+  conditions,
+  member,
+}: {
+  conditions: RotationConditions
+  /** Hovered in the member ring: the conditions as this member had them */
+  member?: CharacterKey
+}) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const { cryo, polestar } = conditions
   if (!cryo && !polestar) return null
+  const ownCryo = cryo?.members?.find((m) => m.characterKey === member)
+  const ownPolestar = polestar?.members?.find((m) => m.characterKey === member)
+  const who = member && t(`charNames_gen:${member}`, member)
   const pct = (x: number) => `${Math.round(x * 100)}%`
+  // (a member without hits it counts: a dash, the figures in their places)
+  const or = (x: number | undefined, show: (x: number) => string) =>
+    x === undefined ? '–' : show(x)
+  const stacks = (x: number) => x.toFixed(1)
   const figure = (value: string, caption: string) => (
     <Box key={caption} sx={{ minWidth: 0 }}>
       <Typography noWrap sx={{ ...type.stat, fontSize: 16 }}>
@@ -325,6 +342,11 @@ function Conditions({ conditions }: { conditions: RotationConditions }) {
       >
         {icon}
         {label}
+        {who && (
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            · {who}
+          </Box>
+        )}
         <InfoTooltipInline title={tip} />
       </Typography>
       <Box
@@ -334,6 +356,11 @@ function Conditions({ conditions }: { conditions: RotationConditions }) {
       </Box>
     </Box>
   )
+  const ofHits = t('teamOpt.timeline.ofHits', 'of hits')
+  const ofDamage = t('teamOpt.timeline.ofDamageShort', 'of damage')
+  const uptime = t('teamOpt.timeline.uptime', 'uptime')
+  const avgStacks = t('teamOpt.timeline.avgStacks', 'avg stacks')
+  const byDamage = t('teamOpt.timeline.stacksByDamage', 'by damage')
   return (
     <Box
       sx={{
@@ -360,13 +387,15 @@ function Conditions({ conditions }: { conditions: RotationConditions }) {
                 '+15% CRIT Rate while the enemy has Cryo or is Frozen. Damage counts only hits that can crit.'
               ),
           [
-            figure(pct(cryo.time), t('teamOpt.timeline.uptime', 'uptime')),
+            member
+              ? figure(or(ownCryo?.hits, pct), ofHits)
+              : figure(pct(cryo.time), uptime),
             ...(cryo.damage === undefined
               ? []
               : [
                   figure(
-                    pct(cryo.damage),
-                    t('teamOpt.timeline.ofDamageShort', 'of damage')
+                    member ? or(ownCryo?.damage, pct) : pct(cryo.damage),
+                    ofDamage
                   ),
                 ]),
           ]
@@ -405,17 +434,23 @@ function Conditions({ conditions }: { conditions: RotationConditions }) {
                 ]),
           ].join(' '),
           [
-            figure(pct(polestar.time), t('teamOpt.timeline.uptime', 'uptime')),
+            member
+              ? figure(or(ownPolestar?.hits, pct), ofHits)
+              : figure(pct(polestar.time), uptime),
             figure(
-              polestar.stacks.toFixed(1),
-              t('teamOpt.timeline.avgStacks', 'avg stacks')
+              member
+                ? or(ownPolestar?.stacks, stacks)
+                : stacks(polestar.stacks),
+              avgStacks
             ),
             ...(polestar.damageStacks === undefined
               ? []
               : [
                   figure(
-                    polestar.damageStacks.toFixed(1),
-                    t('teamOpt.timeline.stacksByDamage', 'by damage')
+                    member
+                      ? or(ownPolestar?.damageStacks, stacks)
+                      : stacks(polestar.damageStacks),
+                    byDamage
                   ),
                 ]),
           ]
@@ -450,16 +485,22 @@ function Ring({
   slices,
   rotationTime,
   lead,
+  onHover,
 }: {
   title: string
   slices: Slice[]
   rotationTime?: number
   /** In the middle, the largest part (not the total) when nothing is hovered */
   lead?: boolean
+  onHover?: (key: string | undefined) => void
 }) {
   const { t, i18n } = useTranslation('page_team')
   const titleId = useId()
-  const [hover, setHover] = useState<string>()
+  const [hover, setHoverState] = useState<string>()
+  const setHover = (key: string | undefined) => {
+    setHoverState(key)
+    onHover?.(key)
+  }
   const total = slices.reduce((s, x) => s + x.value, 0)
   const shown = slices.filter((s) => s.value > 0)
   const r = SIZE / 2 - 1

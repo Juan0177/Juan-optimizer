@@ -24,6 +24,7 @@ import {
   allArtifactSlotKeys,
   allAscensionKeys,
   allCharacterKeys,
+  allElementWithPhyKeys,
   allMainStatKeys,
   allRefinementKeys,
   allSubstatKeys,
@@ -167,6 +168,26 @@ const buildTcOptimizationSchema = z.object({
   maxSubstats: zodNumberRecord(allSubstatKeys, 0).catch(defaultMaxSubstats()),
 })
 
+export const directStatKeys = [
+  'hp',
+  'atk',
+  'def',
+  'eleMas',
+  'critRate_',
+  'critDMG_',
+  'enerRech_',
+  ...allElementWithPhyKeys.map((element) => `${element}_dmg_` as const),
+  'heal_',
+] as const
+
+export type DirectStatKey = (typeof directStatKeys)[number]
+const directStatValues = z.partialRecord(z.enum(directStatKeys), z.number())
+export const directStatsSchema = z.object({
+  totals: directStatValues,
+  adjustments: directStatValues,
+})
+export type DirectStats = z.infer<typeof directStatsSchema>
+
 const buildTcSchema = z.object({
   name: zodString('Build(TC) Name'),
   description: zodString(),
@@ -182,6 +203,7 @@ const buildTcSchema = z.object({
     },
     sets: {},
   }),
+  directStats: directStatsSchema.optional().catch(undefined),
   optimization: zodObject(buildTcOptimizationSchema.shape).catch({
     distributedSubstats: 45,
     maxSubstats: defaultMaxSubstats(),

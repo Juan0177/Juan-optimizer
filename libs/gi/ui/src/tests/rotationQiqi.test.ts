@@ -110,6 +110,47 @@ describe('Qiqi Herald of Frost', () => {
     ).toEqual([1, 143])
   })
 
+  it('keeps coordinated attacks and the Stellar buff for 17 seconds after the Herald spawns', () => {
+    const probe: KitModel = {
+      characterKey: 'Keqing',
+      element: 'electro',
+      source: 'test',
+      act(c) {
+        c.hit(0, {
+          path: ['skill', 'probe'],
+          tag: 'skill',
+          element: 'electro',
+          label: 'Probe',
+        })
+        return { frames: 1 }
+      },
+    }
+    const beforeExpiry = run('Qiqi E -> Keqing W975f E W1', probe)
+    const afterExpiry = run('Qiqi E -> Keqing W976f E W1', probe)
+    const coord = (sim: typeof beforeExpiry) =>
+      sim.hits.filter(
+        (h) =>
+          h.path.join('.') === 'skill.frostCoordDmg' && h.onField === 'Keqing'
+      )
+    expect(coord(beforeExpiry)).toHaveLength(1)
+    expect(coord(beforeExpiry)[0].t).toBe(1052)
+    expect(coord(afterExpiry)).toHaveLength(0)
+    const herald = beforeExpiry.hits.find(
+      (hit) => hit.path.join('.') === 'skill.castDmg'
+    )!
+    expect(afterExpiry.buffWindows).toContainEqual(
+      expect.objectContaining({
+        path: ['Qiqi', 'QiqiLk'],
+        value: 'on',
+        start: herald.t,
+        end: herald.t + 1020,
+      })
+    )
+    expect(
+      afterExpiry.hits.filter((hit) => hit.label === 'Herald of Frost (tick)')
+    ).toHaveLength(9)
+  })
+
   it('tags the additional burst hit as direct Stellar Conduct', () => {
     const hit = run('Qiqi Q').hits.find((h) =>
       h.label.includes('(Stellar-Conduct)')

@@ -329,5 +329,7 @@
     "skipped": "Alcuni personaggi di questa vetrina non sono ancora in Juan-optimizer ({{count}}).",
     "level": "Liv. {{level}}",
     "note": "I dati vengono da <enka>Enka.Network</enka>. Si importa solo quello che indossano i personaggi della vetrina: per tutto l'inventario usa uno <scanner>scanner</scanner>."
-  }
+  },
+  "weaponLevel": "Livello dell'arma",
+  "weaponAscensionToggle": "Cambia l'ascensione dell'arma al livello {{level}}"
 }

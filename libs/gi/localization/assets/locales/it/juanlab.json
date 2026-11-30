@@ -139,6 +139,45 @@
     },
     "entries": [
       {
+        "date": "2026-11-30",
+        "title": "Aggiornamento a Stellar Optimizer 1.57.0",
+        "summary": "Arrivano le versioni da 1.50.3 a 1.57.0 di Stellar Optimizer.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Statistiche dirette in Ottimizza squadra**: scrivi le statistiche complete di ogni membro (una scheda per membro) e calcola il DPS della rotazione senza aggiungere manufatti; puoi applicare più build insieme e caricarle da Enka con il tuo UID.",
+              "**Ricalcola il DPS** dell'equipaggiamento mostrato con talenti, passive, buff e rotazione attuali; i risultati segnalano le statistiche bonus del personaggio.",
+              "**Mizuki fuori portata**: la scorciatoia OUT (W0.8 OUT0.8) ritarda la nuvola successiva; il Tripudio può potenziare una nuvola già in volo.",
+              "**Gruppi a scelta** nella rotazione scritta: [E? A : B] gioca A se l'abilità è pronta, altrimenti B."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Importa squadra** ridisegnato: arma, manufatti e statistiche di ogni membro a colpo d'occhio, rotazione a passi, DPS di riferimento della fonte accanto a Importa, avanzamento subito visibile e import di più squadre più veloce.",
+              "**Standard dei manufatti**: Buono arriva fino a 228 di CV e Ottimo a 261 (31 e 36 roll utili); il CV mostrato comprende la corona critica. I risultati KQM fatti con Buono o Ottimo chiedono di essere rifatti.",
+              "Ripartizione del danno: passando su un membro vedi Risonanza Cryo e Campo Polestar solo per lui; i tooltip di confronto mostrano equipaggiamento indossato e ottimizzato fianco a fianco."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Gli attacchi aggiunti o modificati a mano restano nelle esecuzioni di Ottimizza squadra e KQM; le rotazioni incollate leggono abbreviazioni come 2(N1CE) e (Q/N3C)E, e Val E E C tiene entrambe le abilità.",
+              "**Mitya**: totale della Detonazione del nucleo stabile con i fari a gradiente e Detonazione a gradiente indicata come Sovraccarico; tempi di Danica e Qiqi corretti; il tempo di ricarica dei Racconti di ammazzadraghi conta l'hitlag di chi li porta.",
+              "L'anteprima KQM usa le armi bloccate già prima della prima esecuzione; KQM resta reattivo con rotazioni lunghe."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Anche i nuovi testi sono in italiano (statistiche dirette, importa squadra, Mizuki, standard dei manufatti).",
+              "Le nostre aggiunte restano: reazioni del personaggio in campo, gear dei compagni fisso nelle versioni KQM, guadagni e numeri nel formato della lingua scelta."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-11-28",
         "title": "Aggiornamento a Stellar Optimizer 1.50.2",
         "summary": "Arrivano le versioni da 1.48.0 a 1.50.2 di Stellar Optimizer.",

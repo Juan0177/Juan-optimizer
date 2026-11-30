@@ -86,6 +86,9 @@
         "./libs/gi/page-settings/src/index.tsx"
       ],
       "@genshin-optimizer/gi/page-team": ["./libs/gi/page-team/src/index.tsx"],
+      "@genshin-optimizer/gi/page-team/import": [
+        "./libs/gi/page-team/src/TeamLinkImport.tsx"
+      ],
       "@genshin-optimizer/gi/page-teams": [
         "./libs/gi/page-teams/src/index.tsx"
       ],

@@ -4,7 +4,7 @@ import { ArtCharDatabase, type LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { getCharSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { type UIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import type { NumNode } from '@genshin-optimizer/gi/wr'
+import { input, type NumNode } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { getTeamDataWith } from '../'
 import { kitModels } from '../util/teamOpt/rotation/kits'
@@ -41,7 +41,11 @@ function sheet(constellation: number, detectionCore: string) {
 }
 
 /** Mitya's UI data (his Talent tab in a team) with his own switches */
-function mitya(constellation: number, conditional: Record<string, string>) {
+function mitya(
+  constellation: number,
+  conditional: Record<string, string>,
+  withSucrose = false
+) {
   const db = new ArtCharDatabase(1, new SandboxStorage({}))
   db.chars.set('Mitya', {
     key: 'Mitya',
@@ -61,18 +65,36 @@ function mitya(constellation: number, conditional: Record<string, string>) {
   const id = db.teamChars.new('Mitya', {
     conditional: { Mitya: conditional },
   })
+  const teamCharIds = [id]
+  if (withSucrose) {
+    db.chars.set('Sucrose', { key: 'Sucrose', level: 90, ascension: 6 })
+    db.weapons.new({
+      key: 'SacrificialFragments',
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: 'Sucrose',
+      lock: false,
+    })
+    const sucrose = db.teamChars.new('Sucrose', {
+      conditional: { Sucrose: { skillHit: 'hit' } },
+    })
+    teamCharIds.push(sucrose)
+  }
   const teamId = db.teams.new({
-    loadoutData: [{ teamCharId: id }] as LoadoutDatum[],
+    loadoutData: teamCharIds.map((teamCharId) => ({
+      teamCharId,
+    })) as LoadoutDatum[],
   })
-  return uiDataForTeam(getTeamDataWith(db, teamId, {})! as never, 'F', 'Mitya')
-    .Mitya!.target
+  return uiDataForTeam(getTeamDataWith(db, teamId, {})!, 'F', 'Mitya').Mitya!
+    .target
 }
 
 describe('Mitya’s Talent tab', () => {
-  it('shows Gradient Detonation for all the Beacons he has, with an Overloaded core only (a player report)', () => {
+  it('shows the total Gradient Detonation Charged Attack damage only in Overload', () => {
     const fields = getCharSheet('Mitya', 'F')
       .getTalentOfKey('auto')!
-      .sections.flatMap((s) => s.fields ?? [])
+      .sections.flatMap((s) => ('fields' in s ? (s.fields ?? []) : []))
     const total = fields.find(
       (f) => 'node' in f && f.canShow !== undefined
     ) as unknown as { node: NumNode; canShow: (data: UIData) => boolean }
@@ -94,6 +116,71 @@ describe('Mitya’s Talent tab', () => {
     // (Gradient Detonation needs an Overloaded core and a Beacon)
     expect(at('steady', '4').shown).toBe(false)
     expect(at('overloaded', '').shown).toBe(false)
+  })
+
+  it('shows Steady State detonation per beacon and in total at post-consumption EM', () => {
+    const fields = getCharSheet('Mitya', 'F')
+      .getTalentOfKey('skill')!
+      .sections.flatMap((s) => ('fields' in s ? (s.fields ?? []) : []))
+    const [perBeacon, total] = fields.filter(
+      (field) => 'node' in field && typeof field.node === 'function'
+    )
+    if (
+      !perBeacon ||
+      !('node' in perBeacon) ||
+      typeof perBeacon.node !== 'function' ||
+      !total ||
+      !('node' in total) ||
+      typeof total.node !== 'function'
+    )
+      throw new Error('Missing Steady State detonation fields')
+
+    for (const [constellation, count] of [
+      [0, 1],
+      [0, 4],
+      [6, 5],
+    ]) {
+      const steady = { detectionCore: 'steady', a0StellarRadianceSc: 'on' }
+      const before = mitya(
+        constellation,
+        { ...steady, gradientBeacons: `${count}` },
+        true
+      )
+      const after = mitya(constellation, steady, true)
+      const beforeSkill = before.getDisplay()['skill']
+      const afterSkill = after.getDisplay()['skill']
+
+      // Sucrose shares 20% of her EM, including Mitya's pre-detonation A1 buff.
+      expect(
+        before.get(input.total.eleMas).value -
+          after.get(input.total.eleMas).value
+      ).toBeCloseTo(30 * count * 1.2, 6)
+      expect(beforeSkill['steadyConsumeDmg'].value).toBeGreaterThan(
+        afterSkill['steadyConsumeDmg'].value
+      )
+      const preview = perBeacon.node(before)!
+      expect(preview.result.value).toBeCloseTo(
+        afterSkill['steadyDetonateDmg'].value,
+        6
+      )
+      expect(preview.data.getDisplay()['skill']['steadyDetonateDmg']).toBe(
+        preview.result
+      )
+      const totalPreview = total.node(before)!
+      expect(totalPreview.result.value).toBeCloseTo(
+        count * preview.result.value,
+        6
+      )
+      expect(
+        totalPreview.data.getDisplay()['skill']['steadyDetonationTotal']
+      ).toBe(totalPreview.result)
+      expect(total.node(after)).toBeUndefined()
+    }
+
+    for (const detectionCore of ['overloaded', '']) {
+      const ui = mitya(0, { detectionCore, gradientBeacons: '4' })
+      expect(total.node(ui)).toBeUndefined()
+    }
   })
 })
 

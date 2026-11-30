@@ -118,7 +118,9 @@
     "setPieces": "Set da {{count}}",
     "newSet": "Nuovo set di manufatti",
     "mainStats": "Statistiche principali",
-    "rollsLabel": "Roll:"
+    "rollsLabel": "Roll:",
+    "statTotals": "Totali delle statistiche dei manufatti",
+    "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set."
   },
   "tabTeambuff": {
     "team_reso": "Risonanza elementale",

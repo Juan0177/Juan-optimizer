@@ -1,4 +1,5 @@
 export * from './commandPaletteSearch'
+export * from './enkaShowcase'
 export * from './getBuildTcData'
 export * from './getCalcDisplay'
 export * from './getDisplayUtil'
