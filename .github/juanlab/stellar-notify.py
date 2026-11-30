@@ -48,7 +48,7 @@ def message(source: str, last: str, base: str) -> dict | None:
 
     lines = []
     if releases:
-        lines.append('Versioni: ' + ', '.join(f'**{v}**' for v in reversed(releases)))
+        lines.append('Versions: ' + ', '.join(f'**{v}**' for v in reversed(releases)))
         lines.append('')
     shown = 0
     for full, short, subject, _ in changes:
@@ -59,20 +59,20 @@ def message(source: str, last: str, base: str) -> dict | None:
         lines.append(line)
         shown += 1
     if shown < len(changes):
-        lines.append(f'… e {plural(len(changes) - shown, "altro commit", "altri commit")}')
+        lines.append(f'… and {plural(len(changes) - shown, "more commit", "more commits")}')
 
     pending = int(git('rev-list', '--count', f'{base}..{head}'))
     aligned = git('log', '-1', '--format=%s', '--grep=^chore(release): v', base)
-    fields = [{'name': 'Non ancora in Juan-optimizer', 'value': plural(pending, 'commit', 'commit'), 'inline': True}]
+    fields = [{'name': 'Not yet in Juan-optimizer', 'value': plural(pending, 'commit', 'commits'), 'inline': True}]
     if aligned:
-        fields.append({'name': 'Ultima versione allineata', 'value': aligned.split(': ', 1)[1], 'inline': True})
+        fields.append({'name': 'Last version merged', 'value': aligned.split(': ', 1)[1], 'inline': True})
     n = len(commits)
     return {
         'head': head,
         'payload': {
             'allowed_mentions': {'parse': []},
             'embeds': [{
-                'title': f'Stellar Optimizer: {plural(n, "commit nuovo", "commit nuovi")}',
+                'title': f'Stellar Optimizer: {plural(n, "new commit", "new commits")}',
                 'url': f'{REPO_URL}/compare/{last[:12]}...{head[:12]}',
                 'description': '\n'.join(lines),
                 'color': COLOR,
@@ -109,24 +109,24 @@ def main() -> int:
         last = git('merge-base', args.base, args.source)
     built = message(args.source, last, args.base)
     if built is None:
-        print('Nessun commit nuovo su Stellar Optimizer.')
+        print('No new commits on Stellar Optimizer.')
         return 0
     if args.dry_run:
         print(json.dumps(built['payload'], ensure_ascii=False, indent=2))
         return 0
     url = os.environ.get('DISCORD_WEBHOOK', '').strip()
     if not url:
-        print('::warning::Manca il secret STELLAR_DISCORD_WEBHOOK: nessun avviso inviato.')
+        print('::warning::The STELLAR_DISCORD_WEBHOOK secret is missing: no notice sent.')
         return 0
     try:
         post(url, built['payload'])
     except urllib.error.HTTPError as error:
-        print(f'::error::Discord ha risposto {error.code}: {error.read().decode(errors="replace")[:300]}')
+        print(f'::error::Discord answered {error.code}: {error.read().decode(errors="replace")[:300]}')
         return 1
     os.makedirs(os.path.dirname(args.state) or '.', exist_ok=True)
     with open(args.state, 'w') as file:
         file.write(built['head'] + '\n')
-    print(f"Avviso inviato: {built['payload']['embeds'][0]['title']}")
+    print(f"Notice sent: {built['payload']['embeds'][0]['title']}")
     return 0
 
 
