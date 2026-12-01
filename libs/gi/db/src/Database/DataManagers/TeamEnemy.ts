@@ -61,6 +61,53 @@ export interface TeamEnemy {
    * (no Shatter, nothing that needs it Frozen)
    */
   freezeImmune?: boolean
+  /** The custom enemy as it was when a boss was picked: Custom again brings it back */
+  customEnemy?: CustomEnemy
+}
+
+/** A custom enemy kept while a boss is set: its stats, its HP and whether it can be frozen */
+export interface CustomEnemy {
+  enemyOverride: EnemyOverride
+  enemyHp?: number
+  freezeImmune?: boolean
+}
+
+const validHp = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= MAX_ENEMY_HP
+
+/** A kept `CustomEnemy` from saved data (undefined: none kept) */
+export function validateCustomEnemy(value: unknown): CustomEnemy | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const { enemyOverride, enemyHp, freezeImmune } = value as CustomEnemy
+  return {
+    enemyOverride: validateEnemyOverride(enemyOverride),
+    ...(validHp(enemyHp) ? { enemyHp: Math.round(enemyHp) } : {}),
+    ...(typeof freezeImmune === 'boolean' ? { freezeImmune } : {}),
+  }
+}
+
+/** A boss is picked: the custom enemy is kept first (not when one boss replaces another) */
+export function keepCustomEnemy(enemy: TeamEnemy) {
+  if (enemy.enemyPreset) return
+  enemy.customEnemy = {
+    enemyOverride: structuredClone(enemy.enemyOverride),
+    ...(enemy.enemyHp ? { enemyHp: enemy.enemyHp } : {}),
+    ...(enemy.freezeImmune !== undefined
+      ? { freezeImmune: enemy.freezeImmune }
+      : {}),
+  }
+}
+
+/** Custom again: the custom enemy kept when the boss was picked, else a default one */
+export function restoreCustomEnemy(enemy: TeamEnemy) {
+  const kept = enemy.customEnemy
+  delete enemy.enemyPreset
+  delete enemy.customEnemy
+  enemy.enemyOverride = validateEnemyOverride(kept?.enemyOverride)
+  if (kept?.enemyHp) enemy.enemyHp = kept.enemyHp
+  else delete enemy.enemyHp
+  if (kept?.freezeImmune !== undefined) enemy.freezeImmune = kept.freezeImmune
+  else delete enemy.freezeImmune
 }
 
 /** `enemyOverride` with every stat a number (level 100, no DEF changes, 10% RES by default) */
@@ -83,9 +130,16 @@ export function validateEnemyOverride(value: unknown): EnemyOverride {
 /** A `TeamEnemy` from saved data (undefined: none saved) */
 export function validateTeamEnemy(value: unknown): TeamEnemy | undefined {
   if (!value || typeof value !== 'object') return undefined
-  const { enemyOverride, enemyPreset, enemyHp, fightSettings, freezeImmune } =
-    value as TeamEnemy
+  const {
+    enemyOverride,
+    enemyPreset,
+    enemyHp,
+    fightSettings,
+    freezeImmune,
+    customEnemy,
+  } = value as TeamEnemy
   const fight = validateFightSettings(fightSettings)
+  const kept = validateCustomEnemy(customEnemy)
   return {
     enemyOverride: validateEnemyOverride(enemyOverride),
     ...(typeof enemyPreset === 'string' &&
@@ -93,13 +147,9 @@ export function validateTeamEnemy(value: unknown): TeamEnemy | undefined {
     enemyPreset.length <= 64
       ? { enemyPreset }
       : {}),
-    ...(typeof enemyHp === 'number' &&
-    Number.isFinite(enemyHp) &&
-    enemyHp >= 1 &&
-    enemyHp <= MAX_ENEMY_HP
-      ? { enemyHp: Math.round(enemyHp) }
-      : {}),
+    ...(validHp(enemyHp) ? { enemyHp: Math.round(enemyHp) } : {}),
     ...(fight ? { fightSettings: fight } : {}),
     ...(typeof freezeImmune === 'boolean' ? { freezeImmune } : {}),
+    ...(kept ? { customEnemy: kept } : {}),
   }
 }

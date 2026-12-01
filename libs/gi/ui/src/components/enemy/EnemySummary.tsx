@@ -3,6 +3,7 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
 import { Box, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
+import { Fragment, isValidElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatCompact } from '../../util/siteNumber'
 import {
@@ -67,6 +68,54 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
   ) as StygianRes
   const defRed = enemyOverride.enemyDefRed_ ?? 0
   const defIgn = enemyOverride.enemyDefIgn_ ?? 0
+  const parts = [
+    preset && (
+      <Box
+        key="preset"
+        component="span"
+        sx={{ fontWeight: 650, color: 'text.primary' }}
+      >
+        {stygianBossName(t, preset.boss.id)}
+        {preset.phase.key !== preset.boss.main &&
+          ` · ${stygianPhaseName(t, preset.phase.key)}`}
+      </Box>
+    ),
+    <span key="level">
+      {t('enemyEditor.summaryLevel', {
+        defaultValue: 'Lv. {{level}}',
+        level: enemyOverride.enemyLevel ?? 100,
+      })}
+    </span>,
+    <Box
+      key="res"
+      component="span"
+      sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.5 }}
+    >
+      {t('enemyEditor.summaryRes', 'RES')}
+      <StygianResSummary res={res} />
+    </Box>,
+    !!defRed && (
+      <span key="defRed">
+        {t('enemyEditor.summaryDefRed', {
+          defaultValue: 'DEF −{{value}}%',
+          value: defRed,
+        })}
+      </span>
+    ),
+    !!defIgn && (
+      <span key="defIgn">
+        {t('enemyEditor.summaryDefIgn', {
+          defaultValue: 'DEF ignored {{value}}%',
+          value: defIgn,
+        })}
+      </span>
+    ),
+    enemyFreezeImmune(enemy) && (
+      <span key="freeze">
+        {t('enemyEditor.summaryFreezeImmune', 'Immune to freeze')}
+      </span>
+    ),
+  ].filter(Boolean)
   return (
     <Box
       component="span"
@@ -74,7 +123,7 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
         display: 'inline-flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        columnGap: 1,
+        columnGap: 0.75,
         rowGap: 0.25,
         minWidth: 0,
         fontVariantNumeric: 'tabular-nums',
@@ -89,39 +138,16 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
           sx={{ width: 22, height: 22, borderRadius: 1, flexShrink: 0 }}
         />
       )}
-      {preset && (
-        <Box component="span" sx={{ fontWeight: 650, color: 'text.primary' }}>
-          {stygianBossName(t, preset.boss.id)}
-          {preset.phase.key !== preset.boss.main &&
-            ` · ${stygianPhaseName(t, preset.phase.key)}`}
-        </Box>
-      )}
-      <span>
-        {t('enemyEditor.summaryLevel', {
-          defaultValue: 'Lv. {{level}}',
-          level: enemyOverride.enemyLevel ?? 100,
-        })}
-      </span>
-      <StygianResSummary res={res} />
-      {!!defRed && (
-        <span>
-          {t('enemyEditor.summaryDefRed', {
-            defaultValue: 'DEF −{{value}}%',
-            value: defRed,
-          })}
-        </span>
-      )}
-      {!!defIgn && (
-        <span>
-          {t('enemyEditor.summaryDefIgn', {
-            defaultValue: 'DEF ignored {{value}}%',
-            value: defIgn,
-          })}
-        </span>
-      )}
-      {enemyFreezeImmune(enemy) && (
-        <span>{t('enemyEditor.summaryFreezeImmune', 'Can’t be frozen')}</span>
-      )}
+      {parts.map((part, i) => (
+        <Fragment key={isValidElement(part) ? part.key : i}>
+          {i > 0 && (
+            <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+              ·
+            </Box>
+          )}
+          {part}
+        </Fragment>
+      ))}
     </Box>
   )
 }

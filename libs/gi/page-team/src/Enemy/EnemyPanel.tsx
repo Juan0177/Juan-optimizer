@@ -2,7 +2,11 @@ import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
-import { MAX_ENEMY_HP } from '@genshin-optimizer/gi/db'
+import {
+  keepCustomEnemy,
+  MAX_ENEMY_HP,
+  restoreCustomEnemy,
+} from '@genshin-optimizer/gi/db'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
@@ -80,15 +84,11 @@ export function EnemyPanel({ teamId }: { teamId: string }) {
   const applied = team && appliedStygianPreset(team)
   const setEnemy = useSetEnemy(teamId)
   const [mode, setMode] = useState<Mode>(applied ? 'stygian' : 'custom')
-  // Custom: the enemy is the team's own from now on (the boss's level and RES, to edit; not its
-  // HP); a boss is set by picking one in the catalogue
+  // Custom: the custom enemy as it was before the boss (kept when it was picked), else a default
+  // one; a boss is set by picking one in the catalogue
   const pickMode = (next: Mode) => {
     setMode(next)
-    if (next === 'custom' && team?.enemyPreset)
-      setEnemy((team) => {
-        delete team.enemyPreset
-        delete team.enemyHp
-      })
+    if (next === 'custom' && team?.enemyPreset) setEnemy(restoreCustomEnemy)
   }
   if (!team) return null
   return (
@@ -485,6 +485,7 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
   const season = currentStygianSeason()
   const apply = (boss: StygianBoss, phase: StygianPhaseKey = boss.main) =>
     setEnemy((team) => {
+      keepCustomEnemy(team)
       Object.assign(
         team.enemyOverride,
         stygianEnemy(boss.id, phase, levelOf(difficulty))
@@ -1068,18 +1069,23 @@ export function ResGrid({ team }: { team: Team }) {
                 justifyContent: 'space-between',
                 gap: 0.5,
                 minWidth: 0,
-                px: 0.75,
-                py: 0.5,
-                borderRadius: tokens.radius.control,
-                bgcolor: alpha(
-                  theme.palette[e].main,
-                  value === 10 ? 0.04 : 0.1
-                ),
-                boxShadow: `inset 0 0 0 1px ${alpha(theme.palette[e].main, value === 10 ? 0.12 : 0.3)}`,
-                color: value === 10 ? 'text.secondary' : theme.palette[e].main,
+                px: 1,
+                py: 0.625,
+                borderRadius: '10px',
+                // (as usual, 10%: quiet; else its element's tint)
+                bgcolor:
+                  value === 10
+                    ? alpha(giTokens.parchment, 0.035)
+                    : alpha(theme.palette[e].main, 0.14),
+                boxShadow:
+                  value === 10
+                    ? 'none'
+                    : `inset 0 0 0 1px ${alpha(theme.palette[e].main, 0.35)}`,
+                color: value === 10 ? 'text.secondary' : theme.palette[e].light,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: value === 10 ? 550 : 700,
                 ...numSx,
+                '& svg': { color: theme.palette[e].main, opacity: 0.9 },
               })}
             >
               <ElementIcon ele={e} iconProps={{ sx: { fontSize: 16 } }} />

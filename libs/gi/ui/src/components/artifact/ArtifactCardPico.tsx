@@ -1,6 +1,6 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
-import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
+import { type ArtifactSlotKey, artMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Typography } from '@mui/material'
@@ -10,10 +10,16 @@ export function ArtifactCardPico({
   artifactObj: art,
   slotKey: key,
   disableTooltip = false,
+  hideMaxLevel = false,
+  hideMainStat = false,
 }: {
   artifactObj: ICachedArtifact | undefined
   slotKey: ArtifactSlotKey
   disableTooltip?: boolean
+  /** The level is shown only below its rarity's maximum */
+  hideMaxLevel?: boolean
+  /** No main stat icon (it is written under the piece instead) */
+  hideMainStat?: boolean
 }) {
   // Blank artifact slot icon
   if (!art)
@@ -55,37 +61,41 @@ export function ArtifactCardPico({
         maxWidth="100%"
         maxHeight="100%"
       />
-      <Typography
-        sx={{
-          position: 'absolute',
-          fontSize: '0.6875rem',
-          lineHeight: 1,
-          // readable on any icon
-          textShadow:
-            '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
-          opacity: 0.85,
-          pointerEvents: 'none',
-          p: 0.25,
-        }}
-      >
-        <strong>+{level}</strong>
-      </Typography>
-      <Typography
-        sx={{
-          position: 'absolute',
-          fontSize: '0.6875rem',
-          lineHeight: 1,
-          // readable on any icon
-          textShadow:
-            '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
-          pointerEvents: 'none',
-          bottom: 0,
-          right: 0,
-          p: 0.25,
-        }}
-      >
-        <StatIcon statKey={mainStatKey} iconProps={{ fontSize: 'inherit' }} />
-      </Typography>
+      {!(hideMaxLevel && level >= artMaxLevel[rarity]) && (
+        <Typography
+          sx={{
+            position: 'absolute',
+            fontSize: '0.6875rem',
+            lineHeight: 1,
+            // readable on any icon
+            textShadow:
+              '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
+            opacity: 0.85,
+            pointerEvents: 'none',
+            p: 0.25,
+          }}
+        >
+          <strong>+{level}</strong>
+        </Typography>
+      )}
+      {!hideMainStat && (
+        <Typography
+          sx={{
+            position: 'absolute',
+            fontSize: '0.6875rem',
+            lineHeight: 1,
+            // readable on any icon
+            textShadow:
+              '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
+            pointerEvents: 'none',
+            bottom: 0,
+            right: 0,
+            p: 0.25,
+          }}
+        >
+          <StatIcon statKey={mainStatKey} iconProps={{ fontSize: 'inherit' }} />
+        </Typography>
+      )}
     </CardThemed>
   )
   return disableTooltip ? (

@@ -11,11 +11,13 @@ import type {
   TeamOptResult,
 } from '@genshin-optimizer/gi/ui'
 import {
+  bentoTileSx,
   CharacterName,
   kqmTeamSensitivity,
   sensitivityLevels,
   sensitivitySubstats,
   sensitivityTalents,
+  TILE,
   teamOptMembers,
   teamSensitivity,
 } from '@genshin-optimizer/gi/ui'
@@ -25,11 +27,10 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import {
+  capsLabelSx,
   focusSx,
   hairline,
-  insetSx,
   numSx,
-  Panel,
   quickSx,
   tokens,
   type,
@@ -409,7 +410,7 @@ export function TeamSensitivity({
     position: 'sticky' as const,
     left: 0,
     zIndex: 1,
-    bgcolor: tokens.inset,
+    bgcolor: TILE,
   }
   const info = (
     <>
@@ -432,9 +433,11 @@ export function TeamSensitivity({
 
   return (
     // half the page's width on large screens (as the user prefers), the whole width below that
-    <Panel
+    <Box
       component="section"
       sx={{
+        ...bentoTileSx,
+        p: { xs: 1.5, sm: 2 },
         minWidth: 0,
         width: { xs: '100%', lg: 'calc(50% - 8px)' },
         alignSelf: 'flex-start',
@@ -445,13 +448,14 @@ export function TeamSensitivity({
           display: 'flex',
           alignItems: 'center',
           minHeight: 32,
-          mb: 1.25,
+          mb: 1,
         }}
       >
         <Typography
           component="h2"
           sx={{
             ...type.title,
+            fontSize: 16,
             display: 'flex',
             alignItems: 'center',
             gap: 0.75,
@@ -461,7 +465,9 @@ export function TeamSensitivity({
           <InfoTooltipInline title={info} />
         </Typography>
       </Box>
-      <Box sx={{ ...insetSx, overflowX: 'auto', overflowY: 'hidden' }}>
+      {/* the table's best change, in a line: what to work on first */}
+      <BestLine best={done ? best : undefined} />
+      <Box sx={{ overflowX: 'auto', overflowY: 'hidden', mx: -0.5 }}>
         <Box
           component="table"
           sx={(theme) => ({
@@ -513,7 +519,7 @@ export function TeamSensitivity({
                       minWidth: 0,
                     }}
                   >
-                    <MemberAvatar characterKey={characterKey} size={24} />
+                    <MemberAvatar characterKey={characterKey} size={26} />
                     <Typography
                       component="span"
                       sx={{
@@ -557,8 +563,7 @@ export function TeamSensitivity({
                     scope="rowgroup"
                     sx={{
                       ...stickySx,
-                      ...type.label,
-                      fontWeight: 600,
+                      ...capsLabelSx,
                       textAlign: 'left',
                       whiteSpace: 'nowrap',
                     }}
@@ -576,6 +581,7 @@ export function TeamSensitivity({
                       scope="row"
                       sx={{
                         ...stickySx,
+                        '&&': { borderTop: 'none' },
                         textAlign: 'left',
                         fontWeight: 400,
                         color: 'text.secondary',
@@ -642,7 +648,7 @@ export function TeamSensitivity({
           </ButtonBase>
         </Typography>
       )}
-    </Panel>
+    </Box>
   )
 }
 
@@ -651,6 +657,10 @@ const talentNames: Record<SensitivityTalent, string> = {
   skill: 'Elemental Skill',
   burst: 'Elemental Burst',
 }
+
+/** A gain's and a loss's hues (the heatmap's) */
+const GAIN = '#34d399'
+const LOSS = '#fb7185'
 
 function SensitivityCell({
   value,
@@ -665,41 +675,134 @@ function SensitivityCell({
   const { t } = useTranslation('page_team')
   if (value === undefined)
     return (
-      <Box component="td" sx={{ textAlign: 'center' }}>
-        <Skeleton variant="text" width={48} sx={{ mx: 'auto' }} />
+      <Box component="td" sx={cellSx}>
+        <Skeleton variant="rounded" height={30} sx={{ borderRadius: '8px' }} />
       </Box>
     )
   const zero = value === null || Math.abs(value) < 0.00005
+  const share = !zero && value > 0 && max > 0 ? value / max : 0
+  return (
+    <Box component="td" sx={cellSx}>
+      {/* a heatmap tile: a gain deeper and brighter as it grows (the table's largest, the
+          deepest), a loss in rose, nothing a faint dash on an empty tile */}
+      <Box
+        sx={{
+          display: 'grid',
+          placeItems: 'center',
+          minHeight: 30,
+          borderRadius: '8px',
+          whiteSpace: 'nowrap',
+          fontSize: 13,
+          transition: 'background-color .2s, color .2s',
+          ...(zero
+            ? {
+                bgcolor: alpha(giTokens.parchment, 0.025),
+                color: 'text.disabled',
+              }
+            : value < 0
+              ? {
+                  bgcolor: alpha(LOSS, 0.14),
+                  color: '#fecdd3',
+                  fontWeight: 600,
+                }
+              : {
+                  bgcolor: alpha(GAIN, 0.07 + 0.4 * share),
+                  color:
+                    share > 0.55 || highlight
+                      ? '#ecfdf5'
+                      : alpha(giTokens.parchment, 0.82),
+                  fontWeight: highlight ? 700 : share > 0.55 ? 600 : 500,
+                }),
+        }}
+      >
+        {/* "max": a talent already at its highest; a faint dash: no gain (quieter than "0.00%") */}
+        {value === null
+          ? t('teamOpt.sens.max', 'max')
+          : zero
+            ? '–'
+            : formatChange(value)}
+      </Box>
+    </Box>
+  )
+}
+/** A value's cell: no line of its own, its tile spaced from the next */
+const cellSx = { '&&': { p: '3px', borderTop: 'none' } } as const
+
+/** The table's best substat roll, above it: who, which stat and how much (its place kept until known) */
+function BestLine({
+  best,
+}: {
+  best: { characterKey: CharacterKey; id: RowId; value: number } | undefined
+}) {
+  const { t } = useTranslation(['page_team', 'statKey_gen'])
+  const { gender } = useDBMeta()
+  const shown = best && best.value > 0.00005 ? best : undefined
+  const which = shown?.id.split(':')[1] ?? ''
   return (
     <Box
-      component="td"
-      sx={(theme) => ({
-        textAlign: 'center',
-        whiteSpace: 'nowrap',
-        color: zero
-          ? 'text.disabled'
-          : highlight
-            ? theme.palette.success.light
-            : 'text.primary',
-        fontWeight: highlight ? 700 : 400,
-        // a gain's shade grows with it (the table's largest, the strongest)
-        bgcolor:
-          value === null || zero
-            ? undefined
-            : value < 0
-              ? alpha(theme.palette.error.main, 0.1)
-              : alpha(
-                  theme.palette.success.main,
-                  0.04 + 0.26 * (max > 0 ? value / max : 0)
-                ),
-      })}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.25,
+        minHeight: 56,
+        mb: 1.25,
+        px: 1.5,
+        py: 1,
+        borderRadius: '14px',
+        bgcolor: alpha(giTokens.parchment, 0.03),
+        border: `1px solid ${alpha(giTokens.parchment, 0.05)}`,
+        ...(shown && {
+          backgroundImage: `radial-gradient(240px 90px at 0% 50%, ${alpha(GAIN, 0.14)}, transparent 75%)`,
+        }),
+      }}
     >
-      {/* "max": a talent already at its highest; a faint dash: no gain (quieter than "0.00%") */}
-      {value === null
-        ? t('teamOpt.sens.max', 'max')
-        : zero
-          ? '–'
-          : formatChange(value)}
+      {shown ? (
+        <>
+          <MemberAvatar characterKey={shown.characterKey} size={32} />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              component="span"
+              sx={{ ...capsLabelSx, display: 'block' }}
+            >
+              {t('teamOpt.sens.bestLabel', 'Best next step')}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: 14,
+                fontWeight: 600,
+                mt: 0.25,
+                lineHeight: 1.35,
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: 2,
+                overflow: 'hidden',
+              }}
+            >
+              {t('teamOpt.sens.bestRoll', {
+                defaultValue: '+1 {{stat}} roll on',
+                stat: `${t(`statKey_gen:${which}`)}${percentKeys.includes(which as SubstatKey) ? '%' : ''}`,
+              })}{' '}
+              <CharacterName
+                characterKey={shown.characterKey}
+                gender={gender}
+              />
+            </Typography>
+          </Box>
+          <Typography
+            sx={{
+              fontSize: 20,
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              color: GAIN,
+              ...numSx,
+            }}
+          >
+            +{formatChange(shown.value)}
+          </Typography>
+        </>
+      ) : (
+        <Skeleton variant="text" width="60%" sx={{ fontSize: 14 }} />
+      )}
     </Box>
   )
 }

@@ -87,8 +87,13 @@ import {
   MAX_ENEMY_HP,
   validateFightSettings,
 } from './TeamDataManager'
-import type { EnemyOverride, TeamEnemy } from './TeamEnemy'
-import { validateEnemyOverride, validateTeamEnemy } from './TeamEnemy'
+import type { CustomEnemy, EnemyOverride, TeamEnemy } from './TeamEnemy'
+import {
+  keepCustomEnemy,
+  restoreCustomEnemy,
+  validateEnemyOverride,
+  validateTeamEnemy,
+} from './TeamEnemy'
 import type {
   TeamEnergyEvent,
   TeamEnergyTimeline,
@@ -138,6 +143,7 @@ export type {
   BonusStats,
   BuildTc,
   BuildTcArtifactSlot,
+  CustomEnemy,
   CustomMultiTarget,
   CustomTarget,
   EnemyOverride,
@@ -205,6 +211,7 @@ export {
   initTeamOptAttack,
   isPandoTeamCharacterKey,
   isSetRule,
+  keepCustomEnemy,
   MAX_DESC_LENGTH,
   MAX_ENEMY_HP,
   MAX_NAME_LENGTH,
@@ -219,6 +226,7 @@ export {
   pandoTeammateMembers,
   pandoTeamSrcKeys,
   parseTeamRotation,
+  restoreCustomEnemy,
   TEAM_OPT_MAX_ATTACKS,
   TEAM_ROTATION_TYPE,
   teamOptEnergyRotationFields,

@@ -105,6 +105,8 @@ export interface SimHit {
   snapshotDelay?: number
   /** Frames from its arrow's release to this hit, for Amos' Bow (gcsim's default 10) */
   travel?: number
+  /** The talent it comes from when its path is a passive's (Mizuki's Revelation clouds: her Skill) */
+  talent?: 'skill' | 'burst'
   /** (set by the simulation) frame and active member of that snapshot */
   snapshotT?: number
   snapshotOnField?: CharacterKey

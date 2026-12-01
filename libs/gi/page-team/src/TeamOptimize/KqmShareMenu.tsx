@@ -560,7 +560,7 @@ function shareRecord(
   }
 }
 
-function TeamPicture({
+export function TeamPicture({
   onClose,
   ...props
 }: ShareProps & { onClose: () => void }) {
@@ -594,8 +594,10 @@ function TeamPicture({
   const rotation = useTeam(teamId)?.rotationDocuments?.kqm
   const rotationText = rotation?.UseAttacks === '1' ? undefined : rotation?.Text
   const data = useMemo((): KqmCardData => {
-    // (field time: the ER calculator's, from the rotation or as typed)
+    // (field time: as the run played the rotation; a result saved before it was kept: the ER
+    // calculator's, from the rotation or as typed)
     const calc = setup.kqm?.energyCalculator
+    const played = result.played?.fieldTime
     return kqmTeamCardData({
       t: s.t,
       gender: s.gender,
@@ -607,6 +609,7 @@ function TeamPicture({
         damage: result.after.members[ck] ?? 0,
         er: result.energyRecharge[ck]?.value,
         fieldTime: calc?.members[ck]?.fieldTime,
+        playedField: played?.[ck],
         stats: stats?.[ck],
       })),
       total: result.after.total,

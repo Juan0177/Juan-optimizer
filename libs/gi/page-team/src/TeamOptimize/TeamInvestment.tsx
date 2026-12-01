@@ -25,6 +25,9 @@ import type {
 } from '@genshin-optimizer/gi/ui'
 import {
   BETA_LABEL,
+  bentoActionTileSx,
+  bentoTileInSx,
+  bentoTileSx,
   CardImageDialog,
   CharacterName,
   COMPARE_CHART_HEIGHT,
@@ -38,6 +41,7 @@ import {
   kqmCardFace,
   kqmRotationSearchSetup,
   kqmTalentLevel,
+  MemberArt,
   mergeMemberRotations,
   parseRotation,
   renderInvestmentChart,
@@ -47,6 +51,7 @@ import {
   stepDiffSummary,
   suggestConstellationRotations,
   TeamOptCancelled,
+  TILE,
   teamOptBonusStats,
   teamOptResultGear,
   teamRotationSearchSetup,
@@ -59,7 +64,6 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded'
 import StopRoundedIcon from '@mui/icons-material/StopRounded'
-import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
@@ -124,6 +128,7 @@ import {
   useMemberNames,
 } from './RotationWriter'
 import {
+  capsLabelSx,
   focusSx,
   hairline,
   insetSx,
@@ -2358,88 +2363,61 @@ export function TeamInvestment({
         </Box>
       )}
 
-      {/* ── Modern Inviting Idle Card (before first comparison) */}
+      {/* ── Before the first comparison: what it does, the team as portraits, the budget and start */}
       {!running && !plan && (
         <Box
           sx={{
-            ...insetSx,
-            borderColor: tokens.hairlineStrong,
+            ...bentoTileSx,
+            ...bentoTileInSx,
             mt: 1.75,
-            px: { xs: 2, sm: 2.5 },
-            py: 2,
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            alignItems: { xs: 'flex-start', md: 'center' },
-            justifyContent: 'space-between',
-            gap: 2,
-            backgroundImage: `radial-gradient(420px 180px at 0% 0%, ${alpha(tokens.gold, 0.08)}, transparent 70%)`,
+            overflow: 'hidden',
+            p: { xs: 2, sm: 2.5 },
+            display: 'grid',
+            gap: { xs: 2, md: 3 },
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: 'minmax(0, 1fr) auto',
+            },
+            alignItems: 'center',
+            backgroundImage: `radial-gradient(480px 220px at 0% 0%, ${alpha(giTokens.parchment, 0.06)}, transparent 70%)`,
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: 1.5,
-              minWidth: 0,
-            }}
-          >
-            <Box
-              aria-hidden
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: 2,
-                flexShrink: 0,
-                display: 'grid',
-                placeItems: 'center',
-                color: tokens.gold,
-                bgcolor: alpha(tokens.gold, 0.1),
-                border: `1px solid ${alpha(tokens.gold, 0.24)}`,
-              }}
-            >
-              <TrendingUpRoundedIcon sx={{ fontSize: 19 }} />
-            </Box>
+          <Box sx={{ minWidth: 0 }}>
             <Box sx={{ minWidth: 0 }}>
+              <Typography component="span" sx={capsLabelSx}>
+                {t('teamOpt.invest.idleLabel', '5★ pulls')}
+              </Typography>
               <Typography
-                sx={{ ...type.title, fontSize: 14.5, lineHeight: 1.3 }}
+                sx={{
+                  mt: 0.75,
+                  fontSize: { xs: 19, sm: 22 },
+                  fontWeight: 700,
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.2,
+                }}
               >
                 {t(
                   'teamOpt.invest.idleHeadline',
                   'Find your highest-value 5★ pulls'
                 )}
               </Typography>
-              <Typography
-                sx={{
-                  ...type.label,
-                  mt: 0.375,
-                  lineHeight: 1.45,
-                  maxWidth: 500,
-                }}
-              >
-                {totalRoom > 0
-                  ? t('teamOpt.invest.readySimple', {
-                      defaultValue:
-                        'Rank constellations{{sigPart}} across {{members}} members for your pull budget{{invPart}}.',
-                      members: effectiveIncluded.filter(Boolean).length,
-                      sigPart: canAddSig.some(Boolean)
-                        ? t(
-                            'teamOpt.invest.readySigPart2',
-                            ' and R1 signatures'
-                          )
-                        : '',
-                      invPart:
-                        mode === 'inventory'
-                          ? t(
-                              'teamOpt.invest.readyInvPart',
-                              ' using this run’s artifacts'
-                            )
-                          : '',
-                    })
-                  : t(
-                      'teamOpt.invest.noRoom',
-                      'Select at least one member with available upgrades in Options.'
-                    )}
-              </Typography>
+              {/* (only when there is nothing to compare: what to change first) */}
+              {totalRoom === 0 && (
+                <Typography
+                  sx={{
+                    ...type.label,
+                    mt: 0.75,
+                    lineHeight: 1.5,
+                    maxWidth: 520,
+                    color: 'warning.main',
+                  }}
+                >
+                  {t(
+                    'teamOpt.invest.noRoom',
+                    'Select at least one member with available upgrades in Options.'
+                  )}
+                </Typography>
+              )}
               {inScopeHints.length > 0 &&
                 (() => {
                   const autoHints = inScopeHints.filter(
@@ -2535,34 +2513,41 @@ export function TeamInvestment({
                   )
                 })()}
             </Box>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 1.25,
-              flexShrink: 0,
-            }}
-          >
-            {budgetSelector}
-            <Button
-              size="small"
-              variant="contained"
-              disabled={disabled || totalRoom === 0}
-              startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
-              onClick={() => void runComparison()}
+            <Box
               sx={{
-                ...giCtaSx,
-                minHeight: 34,
-                px: 2,
-                fontSize: 13,
-                borderRadius: tokens.radius.control,
+                mt: 2,
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1.25,
               }}
             >
-              {t('teamOpt.invest.compare', 'Compare investments')}
-            </Button>
+              {budgetSelector}
+              <Button
+                size="small"
+                variant="contained"
+                disabled={disabled || totalRoom === 0}
+                startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
+                onClick={() => void runComparison()}
+                sx={{
+                  ...giCtaSx,
+                  minHeight: 36,
+                  px: 2,
+                  fontSize: 13.5,
+                  borderRadius: tokens.radius.control,
+                }}
+              >
+                {t('teamOpt.invest.compare', 'Compare investments')}
+              </Button>
+            </Box>
           </Box>
+          <InvestLineup
+            members={keys.map((ck, i) => ({
+              characterKey: ck,
+              constellation: baseCons[i],
+              included: !!effectiveIncluded[i],
+            }))}
+          />
         </Box>
       )}
 
@@ -3227,39 +3212,91 @@ export function TeamInvestment({
                     <Box
                       key={ck}
                       sx={{
-                        ...insetSx,
-                        borderColor: tokens.hairlineStrong,
-                        px: 1.5,
-                        py: 1.25,
+                        ...bentoTileSx,
+                        borderRadius: '16px',
+                        overflow: 'hidden',
                         minWidth: 0,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 0.75,
+                        '& .member-art img': {
+                          transition: `transform .9s ${tokens.ease}`,
+                        },
+                        '@media (hover: hover)': {
+                          '&:hover .member-art img:nth-of-type(2)': {
+                            transform: 'translateX(-4px) scale(1.04)',
+                          },
+                        },
+                        '@media (prefers-reduced-motion: reduce)': {
+                          '& .member-art img': { transition: 'none' },
+                        },
                       }}
                     >
+                      {/* its art behind its name and constellation now */}
                       <Box
                         sx={{
+                          position: 'relative',
+                          minHeight: 60,
                           display: 'flex',
                           alignItems: 'center',
-                          gap: 0.875,
-                          pb: 0.75,
+                          gap: 1,
+                          px: 1.5,
                           borderBottom: hairline,
                         }}
                       >
-                        <MemberAvatar characterKey={ck} size={24} />
+                        <MemberArt
+                          characterKey={ck}
+                          zoom={10}
+                          byHeight
+                          anchorX={0.72}
+                          anchorY={0.5}
+                          sizes="600px"
+                          className="member-art"
+                        />
+                        <Box
+                          aria-hidden
+                          sx={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: `linear-gradient(90deg, ${TILE} 0%, ${alpha(TILE, 0.88)} 42%, ${alpha(TILE, 0.25)} 78%, ${alpha(TILE, 0.55)} 100%)`,
+                          }}
+                        />
                         <Typography
                           noWrap
-                          sx={{ fontSize: 13.5, fontWeight: 650, flex: 1 }}
+                          sx={{
+                            position: 'relative',
+                            fontSize: 15,
+                            fontWeight: 700,
+                            letterSpacing: '-0.01em',
+                            flex: 1,
+                          }}
                         >
                           {charName(ck)}
                         </Typography>
                         <Typography
-                          sx={{ ...type.label, fontSize: 12, ...numSx }}
+                          sx={{
+                            position: 'relative',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            px: 0.75,
+                            py: 0.25,
+                            borderRadius: 999,
+                            bgcolor: alpha(TILE, 0.7),
+                            color: 'text.secondary',
+                            ...numSx,
+                          }}
                         >
                           C{baseC}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: 'grid', gap: 0.5 }}>
+                      <Box
+                        sx={{
+                          display: 'grid',
+                          gap: 0.5,
+                          px: 1.5,
+                          pt: 1,
+                          pb: 1.25,
+                        }}
+                      >
                         {entries.map((entry) => {
                           const isTop1 = bestSingleId === entry.tagId
                           const diffLine =
@@ -3569,5 +3606,98 @@ export function TeamInvestment({
         />
       )}
     </Panel>
+  )
+}
+
+/**
+ * The team as portraits beside the idle card's headline: their constellation now; the members
+ * the comparison leaves out (no room, or not ticked in Options) dimmed
+ */
+function InvestLineup({
+  members,
+}: {
+  members: {
+    characterKey: CharacterKey
+    constellation: number
+    included: boolean
+  }[]
+}) {
+  const { gender } = useDBMeta()
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: `repeat(${members.length}, minmax(0, 1fr))`,
+        gap: 1,
+        width: { xs: '100%', md: 92 * members.length },
+      }}
+    >
+      {members.map(({ characterKey, constellation, included }, i) => (
+        <Box
+          key={characterKey}
+          sx={(theme) => ({
+            ...bentoActionTileSx(theme, false, 80 + i * 70),
+            borderRadius: '16px',
+            height: { xs: 96, sm: 116 },
+            cursor: 'default',
+            opacity: included ? 1 : 0.4,
+            filter: included ? undefined : 'grayscale(.8)',
+            '&:active': { transform: 'none' },
+          })}
+        >
+          <MemberArt
+            characterKey={characterKey}
+            zoom={5.2}
+            byHeight
+            anchorX={0.5}
+            anchorY={0.4}
+            sizes="600px"
+            className="member-art"
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              background: `linear-gradient(180deg, transparent 40%, ${alpha(TILE, 0.92)} 100%)`,
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              left: 8,
+              right: 8,
+              bottom: 6,
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: { xs: 'center', sm: 'space-between' },
+              gap: 0.5,
+            }}
+          >
+            <Typography
+              noWrap
+              sx={{
+                display: { xs: 'none', sm: 'block' },
+                fontSize: 11.5,
+                fontWeight: 600,
+                minWidth: 0,
+              }}
+            >
+              <CharacterName characterKey={characterKey} gender={gender} />
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: 11.5,
+                fontWeight: 700,
+                color: 'text.secondary',
+                ...numSx,
+              }}
+            >
+              C{constellation}
+            </Typography>
+          </Box>
+        </Box>
+      ))}
+    </Box>
   )
 }

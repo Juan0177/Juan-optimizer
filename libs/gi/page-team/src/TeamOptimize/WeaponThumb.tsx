@@ -19,7 +19,7 @@ export function WeaponThumb({
   const { rarity } = getWeaponStat(weapon.key)
   return (
     <Box
-      sx={(theme) => ({
+      sx={{
         position: 'relative',
         width: size,
         height: size,
@@ -27,11 +27,9 @@ export function WeaponThumb({
         borderRadius: 1.5,
         overflow: 'hidden',
         boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.12)}`,
-        outline: highlight
-          ? `2px solid ${alpha(theme.palette.primary.main, 0.8)}`
-          : undefined,
+        outline: highlight ? `2px solid ${giTokens.signal}` : undefined,
         outlineOffset: 1,
-      })}
+      }}
       className={`grad-${rarity}star`}
     >
       <Box

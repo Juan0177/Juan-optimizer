@@ -244,16 +244,22 @@ function runSummary(
         e && Number.isFinite(e.minimum) ? [[k, e.minimum]] : []
       )
     ),
-    // (the ER calculator's field time, of the rotation as played)
+    // (each member's field time as the rotation played: the run's own, else the ER calculator's)
     ...(time !== undefined
       ? {
-          field: Object.fromEntries(
-            Object.entries(calculator?.members ?? {}).flatMap(([k, m]) =>
-              m && Number.isFinite(m.fieldTime)
-                ? [[k, (m.fieldTime / 100) * time]]
-                : []
-            )
-          ),
+          field: run.result.played?.fieldTime
+            ? Object.fromEntries(
+                Object.entries(run.result.played.fieldTime).flatMap(([k, v]) =>
+                  typeof v === 'number' && Number.isFinite(v) ? [[k, v]] : []
+                )
+              )
+            : Object.fromEntries(
+                Object.entries(calculator?.members ?? {}).flatMap(([k, m]) =>
+                  m && Number.isFinite(m.fieldTime)
+                    ? [[k, (m.fieldTime / 100) * time]]
+                    : []
+                )
+              ),
           rotationTime: time,
         }
       : {}),

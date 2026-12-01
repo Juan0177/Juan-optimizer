@@ -199,6 +199,12 @@ export function playedWeaponPassiveUptime(
   return total > 0 ? Math.min(1, on / total) : undefined
 }
 
+/** Each run's rule conditionals for its whole team (`kqmRuleConditionals`, a long scan) */
+const teamRules = new WeakMap<
+  KqmResult,
+  ReturnType<typeof kqmRuleConditionals>
+>()
+
 /**
  * Per weapon, its passives a KQM run counts on for this member: by rule, KQM mode's switch, or for
  * a share of the fight against the enemy (Wolf's Gravestone) or rotation (TTDS, timed passives)
@@ -211,11 +217,16 @@ export function useCountedPassives(
 ) {
   const database = useDatabase()
   return useMemo(() => {
-    const rules =
-      kqmRuleConditionals(database, teamId, {
+    // (the team's rules, worked out once per run: switching members reuses them)
+    let team = teamRules.get(result)
+    if (!team) {
+      team = kqmRuleConditionals(database, teamId, {
         attacks: result.played?.attacks ?? runSettings.attacks,
         rotationTime: result.played ? undefined : runSettings.rotationTime,
-      })[characterKey]?.conditional ?? {}
+      })
+      teamRules.set(result, team)
+    }
+    const rules = team[characterKey]?.conditional ?? {}
     const kqm = runSettings.kqm?.passives?.[characterKey] ?? {}
     const played = new Map(
       (playedAttackStates(result.played) ?? [])

@@ -129,7 +129,7 @@ const CHART: Record<string, [string, string]> = {
   dendro: ['#7fa51b', '#3f7005'],
   physical: ['#69625d', '#99928d'],
 }
-const chartColor = (element: string, shade = 0) =>
+export const chartColor = (element: string, shade = 0) =>
   (CHART[element] ?? CHART['physical'])[shade % 2]
 
 /**

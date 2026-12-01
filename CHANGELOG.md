@@ -4,6 +4,50 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.59.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.59.0) (2026-12-01)
+
+### New
+
+- Choose how Team optimize and KQM theorycrafting results look: Compact (every build side by side, the default again), Tiles (with the character art) or Sheet (a theorycrafting table). The switch is at the top of the result, and your choice is remembered for both tabs.
+
+### Improved
+
+- The Sheet is one table in both tabs: each member’s weapon, sets and artifacts (KQM: substat rolls) beside their damage, share, field time and ER, then the totals, the rotation and notes. On a phone, each member’s gear sits above their numbers.
+- Switches now clearly show when they’re on.
+- With Compare with equipped on, the artifacts and weapon new to a member are marked with a green ring and dot.
+- Danica and Anastasya have their official splash art.
+- The enemy section shows the RES values instead of “RES set by hand”.
+- The equipment comparison starts with just the member’s name: pick weapons and sets from the rankings below it.
+- KQM theorycrafting runs the Traveler at C6 by default, since their constellations are free in the game.
+
+### Fixed
+
+- Field time on the KQM team card and in the Sheet now matches the rotation as played. Teams with a Sacrificial weapon showed the wrong split.
+- Moving quickly between artifacts no longer leaves the previous comparison box on screen.
+
+## [v1.58.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.58.0) (2026-12-01)
+
+### New
+
+- Simple view shows a Team optimize result as a theorycrafting sheet: each member’s face, weapon and sets beside their damage, share, field time and ER, then the rotation. Turn it on from the result’s ⋯ menu; it’s remembered.
+- Team sheet: a picture of a Team optimize result with the builds, damage table and written rotation, like the KQM team card. Open it from the result’s ⋯ menu.
+- View stats opens a member’s final stats and damage in a window. Switch members with their portraits or the arrow keys.
+
+### Improved
+
+- Team optimize and KQM results have a new look: each member gets a tile with their art, framed on their face, and the biggest damage dealer gets the large tile. The gold accent is replaced across the site.
+- Weapons and artifact sets are ranked side by side, each with a bar and how much switching to it would change the team’s damage.
+- Constellations and Energy Recharge are shown as badges, so a C6 or a missed ER requirement stands out.
+- What raises team damage starts with the best next step, and its gains read as a heatmap.
+- The enemy section is simpler: the level as a badge, a compact view when nothing is set, and Energy at the start and Immune to freeze right in the section.
+- Investment comparison and the home page tiles are refreshed, and character art loads smaller images where tiles are small.
+
+### Fixed
+
+- Switching the enemy to a Stygian Onslaught boss and back to Custom now brings back your custom level, RES and HP instead of keeping the boss’s.
+- The Feedback button no longer covers Calculate DPS on short pages.
+- Short blocks in the rotation timeline no longer cut their labels mid-letter.
+
 ## [v1.57.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.57.0) (2026-11-30)
 
 ### Improved

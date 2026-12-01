@@ -18,6 +18,9 @@ export const enemyOfTeam = (team: Team): TeamEnemy => ({
   ...(team.freezeImmune !== undefined
     ? { freezeImmune: team.freezeImmune }
     : {}),
+  ...(team.customEnemy
+    ? { customEnemy: structuredClone(team.customEnemy) }
+    : {}),
 })
 
 /** The team with the KQM tab's own enemy in place of its own (not set up yet: the team's) */
@@ -29,6 +32,7 @@ export function kqmEnemyTeam(team: Team): Team {
     enemyHp: _hp,
     fightSettings: _fight,
     freezeImmune: _freeze,
+    customEnemy: _custom,
     ...rest
   } = team
   return { ...rest, ...enemy }

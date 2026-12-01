@@ -61,7 +61,8 @@ export const kqmStandardNote = (
 ) =>
   standard
     ? t('juanlab:card.standardRolls', {
-        defaultValue: 'KQM Standards · Talents {{talents}} · Artifacts: {{standard}}',
+        defaultValue:
+          'KQM Standards · Talents {{talents}} · Artifacts: {{standard}}',
         standard,
         talents: `${talents}/${talents}/${talents}`,
       })
@@ -82,6 +83,8 @@ export interface KqmTeamCardMember {
   er?: number
   /** Its share of the rotation's field time (%), as the ER calculator has it */
   fieldTime?: number
+  /** Its field time (s) as the run played the rotation; given: shown instead of `fieldTime`'s */
+  playedField?: number
   /** Its build's stats out of combat (`kqmOutOfCombatStats`); given: the detailed sheet's block */
   stats?: KqmMemberStats
 }
@@ -288,11 +291,17 @@ export function kqmTeamCardData({
       })),
       damage: formatRateFull(m.damage, undefined, locale),
       share: total > 0 ? m.damage / total : 0,
-      // (field time: the ER calculator's, from the rotation or as typed)
+      // (field time: as the run played the rotation; a result saved before it was kept: the ER
+      // calculator's, from the rotation or as typed)
       field:
-        rotationTime && m.fieldTime !== undefined
-          ? secondsText(((m.fieldTime / 100) * rotationTime).toFixed(1), locale)
-          : undefined,
+        m.playedField !== undefined
+          ? secondsText(m.playedField.toFixed(1), locale)
+          : rotationTime && m.fieldTime !== undefined
+            ? secondsText(
+                ((m.fieldTime / 100) * rotationTime).toFixed(1),
+                locale
+              )
+            : undefined,
       er: `${Math.round(m.er ?? 100)}%`,
       // (the detailed sheet only: the usual one stays as it was)
       ...(m.stats ? { details: kqmCardDetails(t, m.stats, locale) } : {}),

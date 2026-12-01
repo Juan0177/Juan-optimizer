@@ -17,7 +17,8 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import { Box, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { numSx, type } from './ui'
+import { mainStatCaption } from './format'
+import { numSx, pieceCaptionSx, type } from './ui'
 import { WeaponThumb } from './WeaponThumb'
 
 /**
@@ -88,13 +89,24 @@ export function TcBuildGear({
         gap: 0.5,
       }}
     >
-      {allArtifactSlotKeys.map((slotKey) => (
-        <ArtifactCardPico
-          key={slotKey}
-          artifactObj={pieces?.[slotKey]}
-          slotKey={slotKey}
-        />
-      ))}
+      {allArtifactSlotKeys.map((slotKey) => {
+        const piece = pieces?.[slotKey]
+        return (
+          <Box key={slotKey} sx={{ minWidth: 0 }}>
+            <ArtifactCardPico
+              artifactObj={piece}
+              slotKey={slotKey}
+              hideMaxLevel
+              hideMainStat
+            />
+            {piece && (
+              <Typography noWrap sx={pieceCaptionSx}>
+                {mainStatCaption(piece.mainStatKey, t)}
+              </Typography>
+            )}
+          </Box>
+        )
+      })}
     </Box>
   )
   const equipment = (
@@ -108,7 +120,7 @@ export function TcBuildGear({
           minHeight: weaponFirst ? 54 : undefined,
         }}
       >
-        <WeaponThumb weapon={weapon} highlight={false} />
+        <WeaponThumb weapon={weapon} highlight={false} showRefinement={false} />
         <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.35 }}
@@ -154,7 +166,13 @@ export function TcBuildGear({
               sx={{ ...type.label, fontWeight: 400, ...numSx }}
               noWrap={!weaponFirst}
             >
-              {n}× <ArtifactSetName setKey={setKey} />
+              <Box
+                component="span"
+                sx={{ fontWeight: 650, color: 'text.primary' }}
+              >
+                {n}×
+              </Box>{' '}
+              <ArtifactSetName setKey={setKey} />
             </Typography>
           </Box>
         </ArtifactSetTooltip>

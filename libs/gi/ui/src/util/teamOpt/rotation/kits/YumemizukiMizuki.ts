@@ -205,6 +205,7 @@ function cloud(c: SimContext, s: MizukiState, src: number) {
         ? 'Dreamdrifter Continuous Attack (Revelation)'
         : 'Dreamdrifter Continuous Attack',
       statSnapshots,
+      talent: 'skill',
     })
     if (enhanced && (impact.radiance === 'swirl' || impact.hasStellarSwirl))
       impact.hit(2, {
@@ -213,6 +214,7 @@ function cloud(c: SimContext, s: MizukiState, src: number) {
         element: 'anemo',
         applies: false,
         label: 'Mizuki Revelation: Radiance (Stellar Swirl)',
+        talent: 'skill',
         states: [
           {
             owner: 'YumemizukiMizuki',

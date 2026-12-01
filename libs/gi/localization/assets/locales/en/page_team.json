@@ -1126,7 +1126,8 @@
       "topBuildsChangesTip": "Below #1, only the member each team changes",
       "topBuildsAllGear": "All gear",
       "topBuildsAllGearTip": "Every member’s gear, the change lit in gold",
-      "sameAsBest": "Same as #1"
+      "sameAsBest": "Same as #1",
+      "erPill": "ER {{value}}%"
     },
     "frames": {
       "title": "Frame data",

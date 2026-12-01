@@ -124,6 +124,7 @@ import YumemizukiMizuki from './Character_YumemizukiMizuki_Card.jpg'
 import YunJin from './Character_Yun_Jin_Card.jpg'
 import Zhongli from './Character_Zhongli_Card.png'
 import Zibai from './Character_Zibai_Card.webp'
+import { splashFaces } from './splashFaces.js'
 import TravelerF from './Traveler_Female_Card.jpg'
 import TravelerM from './Traveler_Male_Card.jpg'
 
@@ -289,6 +290,38 @@ export function charSplash(
 ): string | undefined {
   const key = charKey.startsWith('Traveler') ? `Traveler${gender}` : charKey
   return splashArt[`./splash/${key}.webp`]
+}
+
+/** The splash art at 1024 px wide, for tiles that draw it small (`charSplashSet`) */
+const splashSmall = import.meta.glob<string>('./splash-1024/*.webp', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+})
+
+/**
+ * The splash art as an image's `srcSet`: the 1024 px copy and the full one, for the browser to pick
+ * by the size it is drawn at; undefined when there is no splash
+ */
+export function charSplashSet(
+  charKey: CharacterKey,
+  gender: GenderKey
+): string | undefined {
+  const key = charKey.startsWith('Traveler') ? `Traveler${gender}` : charKey
+  const full = splashArt[`./splash/${key}.webp`]
+  if (!full) return undefined
+  const small = splashSmall[`./splash-1024/${key}.webp`]
+  return small ? `${small} 1024w, ${full} 2048w` : `${full} 2048w`
+}
+
+/** Where the face is in the character's splash art (fractions of its width and height), if known */
+export function charSplashFace(
+  charKey: CharacterKey,
+  gender: GenderKey
+): readonly [number, number] | undefined {
+  return splashFaces[
+    charKey.startsWith('Traveler') ? `Traveler${gender}` : charKey
+  ]
 }
 
 /**
