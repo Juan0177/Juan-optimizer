@@ -4,6 +4,11 @@
       "implementation": "./src/executors/gen-hakushin/executor",
       "schema": "./src/executors/gen-hakushin/schema.json",
       "description": "gen-hakushin executor"
+    },
+    "gen-stats": {
+      "implementation": "./src/executors/gen-stats/executor",
+      "schema": "./src/executors/gen-stats/schema.json",
+      "description": "Generates engine/packages/data/stats (gi/stats) from the datamine"
     }
   }
 }

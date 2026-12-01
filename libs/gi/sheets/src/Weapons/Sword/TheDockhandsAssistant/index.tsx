@@ -1,40 +1,19 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TheDockhandsAssistant'
-const [, trm] = trans('weapon', key)
-
-const eleMasArr = [-1, 40, 50, 60, 70, 80]
-
-const [condSymbolsConsumedPath, condSymbolsConsumed] = cond(
-  key,
-  'symbolsConsumed'
-)
-const symbolsConsumedArr = range(1, 3)
-const eleMas = lookup(
+const {
   condSymbolsConsumed,
-  objKeyMap(symbolsConsumedArr, (symbol) =>
-    prod(symbol, subscript(input.weapon.refinement, eleMasArr))
-  ),
-  naught
-)
+  condSymbolsConsumedPath,
+  data,
+  eleMas,
+  key,
+  symbolsConsumedArr,
+} = weaponFormulas.TheDockhandsAssistant
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas,
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

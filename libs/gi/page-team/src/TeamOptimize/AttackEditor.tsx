@@ -6,6 +6,24 @@ import {
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
+import type { StatGain } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  hitFormulaParts,
+  partTerms,
+  partUncapped,
+  statGains,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  BuffRef,
+  TeamDataOverrides,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
+import {
+  attackHitData,
+  sameBuff,
+  teamOptBonusStats,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
 import type {
   AdditiveReactionKey,
   AmpReactionKey,
@@ -22,30 +40,16 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  BuffRef,
-  StatGain,
-  TeamDataOverrides,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
 import {
   AdditiveReactionModeText,
   AmpReactionModeText,
-  attackHitData,
   CharacterName,
   DataContext,
   FieldDisplayList,
   GetCalcDisplay,
-  hitFormulaParts,
   NodeFieldDisplay,
-  partTerms,
-  partUncapped,
   StatEditorList,
-  sameBuff,
-  statGains,
   statName,
-  teamOptBonusStats,
-  teamOptMembers,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'

@@ -3,7 +3,7 @@
 Stygian Onslaught seasons and boss names, from the game dump (YuanShenResources).
 
 Writes:
-  libs/gi/ui/src/components/enemy/stygianSeasons.gen.json
+  engine/packages/fight/src/stygianSeasons.gen.json
     the released seasons (dates, the three bosses), and each difficulty's enemy level
   libs/gi/localization/assets/locales/<lang>/stygian.json
     each boss's Fearless/Dire stage name ("Wavebinder: Stormfang"), the game's own description of
@@ -13,7 +13,7 @@ Writes:
     each boss's icon (the game's, from gi.yatta.moe: `--no-icons` keeps the ones there)
 
 The bosses' RES per phase is not in the dump's tables (the fights' abilities change it): it is
-kept by hand in libs/gi/ui/src/components/enemy/stygianBosses.ts, from stygian.moe checked
+kept by hand in engine/packages/fight/src/stygianBosses.ts, from stygian.moe checked
 against the dump's monster table and the Fandom wiki's Stygian Onslaught sections.
 
 A boss is keyed by its Fearless/Dire stage config id (LeyLineLevelConfig, e.g. 1013061 for
@@ -115,8 +115,8 @@ for b in boss_ids:
         freeze_immune.append(b)
 
 
-os.makedirs(os.path.join(ROOT, 'libs/gi/ui/src/components/enemy'), exist_ok=True)
-with open(os.path.join(ROOT, 'libs/gi/ui/src/components/enemy/stygianSeasons.gen.json'), 'w') as f:
+os.makedirs(os.path.join(ROOT, 'engine/packages/fight/src'), exist_ok=True)
+with open(os.path.join(ROOT, 'engine/packages/fight/src/stygianSeasons.gen.json'), 'w') as f:
     json.dump({
         'levels': level_of,
         'seasons': [{k: v for k, v in s.items() if k != 'nameHash'} for s in seasons],

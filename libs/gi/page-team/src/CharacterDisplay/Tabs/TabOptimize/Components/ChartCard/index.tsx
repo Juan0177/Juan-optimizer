@@ -391,7 +391,7 @@ function Chart({
     [setGraphBuilds, graphBuilds]
   )
   const chartOnClick = useCallback(
-    (props) => {
+    (props: { chartX?: number; chartY?: number } | null) => {
       if (props?.chartX && props.chartY)
         setSelectedPoint(
           getNearestPoint(props.chartX, props.chartY, 20, displayData)

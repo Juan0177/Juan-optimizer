@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import Aino from './Character_Aino_Card.webp'
 import Albedo from './Character_Albedo_Card.png'

@@ -1,40 +1,21 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'VividNotions'
-const [, trm] = trans('weapon', key)
-
-const atk_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-const atk_ = subscript(input.weapon.refinement, atk_arr)
-
-const [condDawnPath, condDawn] = cond(key, 'dawn')
-const dawn_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-const dawn_plunging_critDMG_ = equal(
+const {
+  atk_,
   condDawn,
-  'on',
-  subscript(input.weapon.refinement, dawn_arr),
-  { path: 'plunging_critDMG_' }
-)
-
-const [condTwilightPath, condTwilight] = cond(key, 'twilight')
-const twilight_arr = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-const twilight_plunging_critDMG_ = equal(
+  condDawnPath,
   condTwilight,
-  'on',
-  subscript(input.weapon.refinement, twilight_arr),
-  { path: 'plunging_critDMG_' }
-)
+  condTwilightPath,
+  data,
+  dawn_plunging_critDMG_,
+  key,
+  twilight_plunging_critDMG_,
+} = weaponFormulas.VividNotions
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    plunging_critDMG_: sum(dawn_plunging_critDMG_, twilight_plunging_critDMG_),
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

@@ -1,38 +1,9 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, prod, subscript } from '@genshin-optimizer/gi/wr'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'PrimordialJadeCutter'
-
-const hpSrc = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const atkSrc = [-1, 0.012, 0.015, 0.018, 0.021, 0.024]
-const hp_ = subscript(input.weapon.refinement, hpSrc)
-const atk = equal(
-  input.weapon.key,
-  key,
-  prod(
-    subscript(input.weapon.refinement, atkSrc, { unit: '%' }),
-    input.premod.hp
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      hp_,
-    },
-    total: {
-      atk,
-    },
-  },
-  {
-    atk,
-  }
-)
+const { atk, data, hp_, key } = weaponFormulas.PrimordialJadeCutter
 
 const sheet: IWeaponSheet = {
   document: [

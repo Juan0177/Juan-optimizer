@@ -1,34 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'DodocoTales'
-
-const chargedDmgInc = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const atkInc = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-
-const [condNormalPath, condNormal] = cond(key, 'DodoventureNormal')
-const [condChargedPath, condCharged] = cond(key, 'DodoventureCharged')
-const charged_dmg_ = equal(
-  'on',
-  condNormal,
-  subscript(input.weapon.refinement, chargedDmgInc)
-)
-const atk_ = equal(
-  'on',
+const {
+  atk_,
+  charged_dmg_,
   condCharged,
-  subscript(input.weapon.refinement, atkInc)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    charged_dmg_,
-    atk_,
-  },
-})
+  condChargedPath,
+  condNormal,
+  condNormalPath,
+  data,
+  key,
+} = weaponFormulas.DodocoTales
 
 const sheet: IWeaponSheet = {
   document: [

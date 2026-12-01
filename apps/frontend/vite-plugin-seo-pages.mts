@@ -17,7 +17,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code reads the same character list the app uses
-import * as charConsts from '../../libs/gi/consts/src/character'
+import * as charConsts from '../../engine/packages/data/consts/src/character'
 
 type Options = {
   /** Absolute site URL with a trailing slash, e.g. `https://example.github.io/` */
@@ -319,7 +319,7 @@ function withoutExcluded(
 }
 
 function loadCharacters(builds: Builds, opts: Options): Character[] {
-  const allStats = readJson('libs/gi/stats/src/allStat_gen.json')
+  const allStats = readJson('engine/packages/data/stats/src/allStat_gen.json')
   const stats = allStats.char.data
   const skillParams: Record<string, SkillParams> = allStats.char.skillParam
   const names: Record<string, string> = readJson(`${LOC}charNames_gen.json`)

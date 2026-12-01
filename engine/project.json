@@ -1,0 +1,11 @@
+{
+  "name": "engine",
+  "projectType": "library",
+  "tags": ["scope:engine"],
+  "targets": {
+    "check": {
+      "command": "node tools/check.mjs",
+      "options": { "cwd": "{projectRoot}" }
+    }
+  }
+}

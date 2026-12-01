@@ -1,10 +1,10 @@
+import { kqmMemberStandard } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allKqmStandardKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { KQM_CUSTOM_ROLLS, kqmStandardOf } from '@genshin-optimizer/gi/solver'
-import { kqmMemberStandard } from '@genshin-optimizer/gi/ui'
 import {
   Box,
   InputAdornment,

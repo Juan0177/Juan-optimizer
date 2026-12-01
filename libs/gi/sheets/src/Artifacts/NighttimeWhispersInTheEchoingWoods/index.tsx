@@ -1,40 +1,22 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal } from '@genshin-optimizer/gi/wr'
+import { st } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'NighttimeWhispersInTheEchoingWoods'
+const {
+  afterSkill_geo_dmg_,
+  condAfterSkill,
+  condAfterSkillPath,
+  condCrystallize,
+  condCrystallizePath,
+  crystallize_geo_dmg_,
+  data,
+  key,
+  set2,
+} = artifactFormulas.NighttimeWhispersInTheEchoingWoods
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.NighttimeWhispersInTheEchoingWoods, 2, 0.18)
-
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const afterSkill_geo_dmg_ = greaterEq(
-  input.artSet.NighttimeWhispersInTheEchoingWoods,
-  4,
-  equal(condAfterSkill, 'on', 0.2, { path: 'geo_dmg_' })
-)
-
-const [condCrystallizePath, condCrystallize] = cond(key, 'crystallize')
-const crystallize_geo_dmg_ = greaterEq(
-  input.artSet.NighttimeWhispersInTheEchoingWoods,
-  4,
-  equal(
-    condAfterSkill,
-    'on',
-    equal(condCrystallize, 'on', 0.2 * 1.5, { path: 'geo_dmg_' })
-  )
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: set2,
-    geo_dmg_: sum(afterSkill_geo_dmg_, crystallize_geo_dmg_),
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

@@ -1,23 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'OathswornEye'
-
-const refinementVals = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-
-const [condSkillBurstPath, condSkillBurst] = cond(key, 'faLight')
-const refineVal = subscript(input.weapon.refinement, refinementVals)
-const enerRech_ = equal('skillBurst', condSkillBurst, refineVal)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    enerRech_,
-  },
-})
+const { condSkillBurst, condSkillBurstPath, data, enerRech_, key } =
+  weaponFormulas.OathswornEye
 
 const sheet: IWeaponSheet = {
   document: [

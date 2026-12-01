@@ -1,37 +1,13 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'AlleyHunter'
+const { all_dmg_, condPassive, condPassivePath, data, key } =
+  weaponFormulas.AlleyHunter
+
 const [, trm] = trans('weapon', key)
-const dmgInc = [-1, 0.02, 0.025, 0.03, 0.035, 0.04]
-
-const [condPassivePath, condPassive] = cond(key, 'OppidanAmbush')
-const all_dmg_ = lookup(
-  condPassive,
-  {
-    ...objKeyMap(range(1, 10), (i) =>
-      prod(subscript(input.weapon.refinement, dmgInc), i)
-    ),
-  },
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    all_dmg_,
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [

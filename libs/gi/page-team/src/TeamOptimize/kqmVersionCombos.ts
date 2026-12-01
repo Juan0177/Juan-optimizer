@@ -1,10 +1,6 @@
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
-import type { RotationTemplate } from '@genshin-optimizer/gi/ui'
+import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { RotationTemplate } from '@genshin-optimizer/engine/sim'
 import {
-  kqmMemberConstellation,
   mainPart,
   mainPartSuggestions,
   memberSteps,
@@ -12,9 +8,13 @@ import {
   rotationTemplates,
   supportPart,
   supportPartSuggestions,
-  teamOptMembers,
   templatesForTeam,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { i18n } from 'i18next'
 import type { VersionSwap } from './kqmVersions'
 import {
@@ -23,12 +23,9 @@ import {
   versionRotation,
   versionsOf,
 } from './kqmVersions'
-import { templateText } from './RotationTemplates'
-import {
-  kqmRotationId,
-  memberNamesOf,
-  writtenRotationOf,
-} from './RotationWriter'
+import { memberNamesOf } from './memberNames'
+import { kqmRotationId, writtenRotationOf } from './rotationStore'
+import { templateText } from './rotationText'
 
 /** Maximum total characters allowed in the batch combinations pool (original + flex) */
 export const MAX_COMBO_POOL = 8

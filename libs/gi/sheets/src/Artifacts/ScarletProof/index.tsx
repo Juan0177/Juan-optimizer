@@ -1,35 +1,19 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'ScarletProof'
+const {
+  cond4Ss,
+  cond4SsPath,
+  data,
+  key,
+  set2_atk_,
+  set4_critRate_,
+  set4_stellarswirl_dmg_,
+} = artifactFormulas.ScarletProof
+
 const setHeader = setHeaderTemplate(key)
-
-const set2_atk_ = greaterEq(input.artSet[key], 2, 0.18)
-
-const [cond4SsPath, cond4Ss] = cond(key, '4Ss')
-const set4_critRate_ = greaterEq(
-  input.artSet[key],
-  4,
-  equal(cond4Ss, 'on', 0.16)
-)
-const set4_stellarswirl_dmg_ = greaterEq(
-  input.artSet[key],
-  4,
-  equal(cond4Ss, 'on', 0.4)
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: set2_atk_,
-    critRate_: set4_critRate_,
-    stellarswirl_dmg_: set4_stellarswirl_dmg_,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: {

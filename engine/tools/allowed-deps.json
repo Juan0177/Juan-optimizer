@@ -1,0 +1,208 @@
+{
+  "calc/uidata": {
+    "alias": "@genshin-optimizer/gi/uidata",
+    "engine": ["calc/wr", "common/util", "data/consts", "data/keymap"],
+    "external": []
+  },
+  "calc/wr": {
+    "alias": "@genshin-optimizer/gi/wr",
+    "engine": [
+      "calc/wr-types",
+      "common/util",
+      "data/consts",
+      "data/keymap",
+      "model/db",
+      "model/good",
+      "model/util"
+    ],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "calc/wr-types": {
+    "alias": "@genshin-optimizer/gi/wr-types",
+    "engine": ["data/consts", "data/keymap"],
+    "external": []
+  },
+  "common/database": {
+    "alias": "@genshin-optimizer/common/database",
+    "engine": ["common/util"],
+    "external": ["zod"]
+  },
+  "common/util": {
+    "alias": "@genshin-optimizer/common/util",
+    "engine": [],
+    "external": ["fflate"]
+  },
+  "data/consts": {
+    "alias": "@genshin-optimizer/gi/consts",
+    "engine": ["common/util"],
+    "external": []
+  },
+  "data/keymap": {
+    "alias": "@genshin-optimizer/gi/keymap",
+    "engine": ["data/consts"],
+    "external": []
+  },
+  "data/stats": {
+    "alias": "@genshin-optimizer/gi/stats",
+    "engine": ["common/util", "data/consts"],
+    "external": []
+  },
+  "energy": {
+    "engine": ["data/consts", "data/stats", "model/db", "sim"],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "fight": {
+    "engine": ["data/consts", "model/db"],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "formulas": {
+    "engine": [
+      "calc/uidata",
+      "calc/wr",
+      "calc/wr-types",
+      "common/util",
+      "data/consts",
+      "data/keymap",
+      "data/stats",
+      "model/db"
+    ],
+    "external": []
+  },
+  "model/db": {
+    "alias": "@genshin-optimizer/gi/db",
+    "engine": [
+      "calc/wr-types",
+      "common/database",
+      "common/util",
+      "data/consts",
+      "data/keymap",
+      "data/stats",
+      "model/good",
+      "model/schema",
+      "model/util"
+    ],
+    "external": ["zod"],
+    "testExternal": ["vitest"]
+  },
+  "model/good": {
+    "alias": "@genshin-optimizer/gi/good",
+    "engine": ["data/consts", "model/schema"],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "model/schema": {
+    "alias": "@genshin-optimizer/gi/schema",
+    "engine": ["common/database", "common/util", "data/consts", "data/stats"],
+    "external": ["zod"]
+  },
+  "model/util": {
+    "alias": "@genshin-optimizer/gi/util",
+    "engine": ["common/util", "data/consts", "data/stats", "model/schema"],
+    "testEngine": ["model/good"],
+    "external": []
+  },
+  "optimizers/character": {
+    "alias": "@genshin-optimizer/gi/solver",
+    "engine": ["calc/wr", "common/util", "data/consts", "model/db"],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "optimizers/kqm": {
+    "engine": [
+      "calc/wr",
+      "common/database",
+      "common/util",
+      "data/consts",
+      "data/stats",
+      "energy",
+      "formulas",
+      "model/db",
+      "model/util",
+      "optimizers/character",
+      "optimizers/team",
+      "sim",
+      "team"
+    ],
+    "external": [],
+    "testExternal": ["node:fs", "vitest"]
+  },
+  "optimizers/rotation": {
+    "engine": [
+      "calc/wr",
+      "common/database",
+      "data/consts",
+      "data/stats",
+      "energy",
+      "model/db",
+      "optimizers/character",
+      "optimizers/kqm",
+      "optimizers/team",
+      "sim",
+      "team"
+    ],
+    "external": [],
+    "testExternal": ["vitest"]
+  },
+  "optimizers/team": {
+    "engine": [
+      "calc/uidata",
+      "calc/wr",
+      "common/database",
+      "common/util",
+      "data/consts",
+      "data/keymap",
+      "energy",
+      "formulas",
+      "model/db",
+      "model/util",
+      "optimizers/character",
+      "optimizers/theorycraft",
+      "sim",
+      "team"
+    ],
+    "testEngine": ["data/stats"],
+    "external": [],
+    "testExternal": ["node:fs", "vitest"]
+  },
+  "optimizers/theorycraft": {
+    "alias": "@genshin-optimizer/gi/solver-tc",
+    "engine": [
+      "calc/wr",
+      "common/util",
+      "data/consts",
+      "model/db",
+      "model/util",
+      "optimizers/character"
+    ],
+    "external": []
+  },
+  "sim": {
+    "engine": ["calc/wr-types", "data/consts", "data/stats", "model/db"],
+    "testEngine": ["calc/uidata", "calc/wr", "formulas"],
+    "external": [],
+    "testExternal": ["node:fs", "node:path", "vitest"]
+  },
+  "team": {
+    "engine": [
+      "calc/uidata",
+      "calc/wr",
+      "calc/wr-types",
+      "common/util",
+      "data/consts",
+      "data/stats",
+      "energy",
+      "fight",
+      "formulas",
+      "model/db",
+      "model/good",
+      "optimizers/character",
+      "sim"
+    ],
+    "testEngine": ["common/database"],
+    "external": [],
+    "testExternal": ["vitest"]
+  }
+}

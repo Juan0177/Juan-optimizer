@@ -1,32 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TwinNephrite'
-
-const refineInc = [-1, 0.12, 0.14, 0.16, 0.18, 0.2]
-
-const [condPassivePath, condPassive] = cond(key, 'GuerillaTactics')
-const atk_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, refineInc)
-)
-const moveSPD_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, refineInc)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    moveSPD_,
-  },
-})
+const { atk_, condPassive, condPassivePath, data, key, moveSPD_ } =
+  weaponFormulas.TwinNephrite
 
 const sheet: IWeaponSheet = {
   document: [

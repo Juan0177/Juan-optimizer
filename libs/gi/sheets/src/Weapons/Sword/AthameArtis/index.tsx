@@ -1,80 +1,22 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  greaterEq,
-  infoMut,
-  input,
-  percent,
-  prod,
-  subscript,
-  sum,
-  tally,
-  target,
-  unequal,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal, greaterEq, infoMut, tally } from '@genshin-optimizer/gi/wr'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'AthameArtis'
-const [, trm] = trans('weapon', key)
-
-const burstCritDmg_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const self_atk_arr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const team_atk_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-
-const burstCritDMG_disp = equal(
-  input.weapon.key,
+const {
+  burstCritDMG_disp,
+  burstHit_selfAtk_,
+  burstHit_teamAtk_disp,
+  condBurstHit,
+  condBurstHitPath,
+  data,
+  hexerei_selfAtk_,
+  hexerei_teamAtk_disp,
   key,
-  subscript(input.weapon.refinement, burstCritDmg_arr)
-)
-const burstCritDMG_ = equal(input.hit.move, 'burst', burstCritDMG_disp)
+} = weaponFormulas.AthameArtis
 
-const [condBurstHitPath, condBurstHit] = cond(key, 'burstHit')
-const burstHit_selfAtk_ = equal(
-  condBurstHit,
-  'on',
-  subscript(input.weapon.refinement, self_atk_arr)
-)
-const burstHit_teamAtk_disp = equal(
-  condBurstHit,
-  'on',
-  subscript(input.weapon.refinement, team_atk_arr)
-)
-const burstHit_teamAtk_ = equal(
-  input.activeCharKey,
-  target.charKey,
-  unequal(input.activeCharKey, input.charKey, burstHit_teamAtk_disp)
-)
-
-const hexerei_selfAtk_ = greaterEq(
-  tally.hexerei,
-  2,
-  prod(percent(0.75), burstHit_selfAtk_)
-)
-const hexerei_teamAtk_disp = greaterEq(
-  tally.hexerei,
-  2,
-  prod(percent(0.75), burstHit_teamAtk_disp)
-)
-const hexerei_teamAtk_ = equal(
-  input.activeCharKey,
-  target.charKey,
-  unequal(input.activeCharKey, input.charKey, hexerei_teamAtk_disp)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    critDMG_: burstCritDMG_,
-    atk_: sum(burstHit_selfAtk_, hexerei_selfAtk_),
-  },
-  teamBuff: {
-    premod: {
-      atk_: sum(burstHit_teamAtk_, hexerei_teamAtk_),
-    },
-  },
-})
+const [, trm] = trans('weapon', key)
 const sheet: IWeaponSheet = {
   document: [
     {
@@ -101,13 +43,10 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(burstHit_selfAtk_, { path: 'atk_' }),
+              node: burstHit_selfAtk_,
             },
             {
-              node: infoMut(burstHit_teamAtk_disp, {
-                path: 'atk_',
-                isTeamBuff: true,
-              }),
+              node: burstHit_teamAtk_disp,
             },
             {
               text: stg('duration'),
@@ -124,13 +63,10 @@ const sheet: IWeaponSheet = {
       canShow: greaterEq(tally.hexerei, 2, equal(condBurstHit, 'on', 1)),
       fields: [
         {
-          node: infoMut(hexerei_selfAtk_, { path: 'atk_' }),
+          node: hexerei_selfAtk_,
         },
         {
-          node: infoMut(hexerei_teamAtk_disp, {
-            path: 'atk_',
-            isTeamBuff: true,
-          }),
+          node: hexerei_teamAtk_disp,
         },
         {
           text: stg('duration'),

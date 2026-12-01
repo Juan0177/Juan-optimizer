@@ -1,6 +1,6 @@
+import { kqmLockedWeapon } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
-import { kqmLockedWeapon } from '@genshin-optimizer/gi/ui'
 import { describe, expect, it } from 'vitest'
 import { lockWeapon, setLockedRefinement } from './KqmWeaponLock'
 

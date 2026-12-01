@@ -1,13 +1,10 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'PrayersForIllumination'
-const setHeader = setHeaderTemplate(key)
+const { data, key } = artifactFormulas.PrayersForIllumination
 
-export const data: Data = dataObjForArtifactSheet(key)
+const setHeader = setHeaderTemplate(key)
 
 const sheet: SetEffectSheet = {
   1: { document: [{ header: setHeader(1), fields: [] }] },

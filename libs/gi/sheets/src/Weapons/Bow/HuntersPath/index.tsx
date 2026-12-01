@@ -1,38 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allElementKeys } from '@genshin-optimizer/gi/consts'
-import { equal, input, prod, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'HuntersPath'
-
-const allEle_dmg_arr = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const allEle_dmg_ = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    `${ele}_dmg_`,
-    subscript(input.weapon.refinement, allEle_dmg_arr, { unit: '%' }),
-  ])
-)
-
-const charged_dmgIncArr = [-1, 1.6, 2, 2.4, 2.8, 3.2]
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const charged_dmgInc = equal(
-  condPassive,
-  'on',
-  prod(
-    subscript(input.weapon.refinement, charged_dmgIncArr, { unit: '%' }),
-    input.total.eleMas
-  )
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    ...allEle_dmg_,
-    charged_dmgInc,
-  },
-})
+const { allEle_dmg_, charged_dmgInc, condPassive, condPassivePath, data, key } =
+  weaponFormulas.HuntersPath
 
 const sheet: IWeaponSheet = {
   document: [

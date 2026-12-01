@@ -1,172 +1,29 @@
 import { range } from '@genshin-optimizer/common/util'
-import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  compareEq,
-  constant,
-  equal,
-  greaterEq,
-  infoMut,
-  input,
-  lookup,
-  naught,
-  percent,
-  subscript,
-  target,
-  unequal,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal, infoMut, input, subscript } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Aloy'
-const elementKey: ElementKey = 'cryo'
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p1 = 0,
-  p2 = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++], // 1.1
-      skillParam_gen.auto[a++], // 1.2
-      skillParam_gen.auto[a++], // 2
-      skillParam_gen.auto[a++], // 3
-      skillParam_gen.auto[a++], // 4
-    ],
-  },
-  charged: {
-    aimed: skillParam_gen.auto[a++],
-    aimedCharged: skillParam_gen.auto[a++],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    freezeBombDmg: skillParam_gen.skill[s++],
-    chillWaterBomblets: skillParam_gen.skill[s++],
-    atkDecrease: skillParam_gen.skill[s++],
-    atkDecreaseDuration: skillParam_gen.skill[s++][0],
-    coilNormalDmgBonus1: skillParam_gen.skill[s++],
-    coilNormalDmgBonus2: skillParam_gen.skill[s++],
-    coilNormalDmgBonus3: skillParam_gen.skill[s++],
-    rushingNormalDmgBonus: skillParam_gen.skill[s++],
-    rushingDuration: skillParam_gen.skill[s++][0],
-    cd: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    dmg: skillParam_gen.burst[b++],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    atkInc: 0.16,
-    teamAtkInc: skillParam_gen.passive1[p1++][0],
-    duration: skillParam_gen.passive1[p1++][0],
-  },
-  passive2: {
-    cryoDmgBonus: skillParam_gen.passive2[p2++][0],
-  },
-} as const
-
-const [condCoilPath, condCoil] = cond(key, 'coil')
-const normal_dmg_ = lookup(
+const {
+  atk_,
+  condA1,
+  condA1Path,
+  condA4,
+  condA4Path,
   condCoil,
-  {
-    coil1: subscript(input.total.skillIndex, dm.skill.coilNormalDmgBonus1, {
-      unit: '%',
-    }),
-    coil2: subscript(input.total.skillIndex, dm.skill.coilNormalDmgBonus2, {
-      unit: '%',
-    }),
-    coil3: subscript(input.total.skillIndex, dm.skill.coilNormalDmgBonus3, {
-      unit: '%',
-    }),
-    rush: subscript(input.total.skillIndex, dm.skill.rushingNormalDmgBonus, {
-      unit: '%',
-    }),
-  },
-  naught
-)
+  condCoilPath,
+  cryo_dmg_,
+  data,
+  dm,
+  dmgFormulas,
+  key,
+  normal_dmg_,
+  teamAtk_disp,
+} = characterFormulas.Aloy
 
-const [condA1Path, condA1] = cond(key, 'A1')
-const atk_ = greaterEq(
-  input.asc,
-  1,
-  // (her own premod: `target` is not Aloy here, so a target check never matched)
-  equal(condA1, 'on', percent(dm.passive1.atkInc))
-)
-const teamAtk_disp = greaterEq(
-  input.asc,
-  1,
-  equal(condA1, 'on', percent(dm.passive1.teamAtkInc))
-)
-const teamAtk_ = unequal(target.charKey, key, teamAtk_disp)
-
-const [condA4Path, condA4] = cond(key, 'A4')
-const cryo_dmg_ = greaterEq(
-  input.asc,
-  4,
-  lookup(
-    condA4,
-    Object.fromEntries(
-      range(1, 10).map((i) => [i, percent(dm.passive2.cryoDmgBonus * i)])
-    ),
-    naught
-  )
-)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [
-      i,
-      dmgNode('atk', arr, 'normal', {
-        hit: {
-          ele: compareEq('rush', condCoil, elementKey, 'physical'),
-        },
-      }),
-    ])
-  ),
-  charged: {
-    aimed: dmgNode('atk', dm.charged.aimed, 'charged'),
-    aimedCharged: dmgNode('atk', dm.charged.aimedCharged, 'charged', {
-      hit: { ele: constant('cryo') },
-    }),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    freezeBombDmg: dmgNode('atk', dm.skill.freezeBombDmg, 'skill'),
-    chillWaterBomblets: dmgNode('atk', dm.skill.chillWaterBomblets, 'skill'),
-  },
-  burst: {
-    dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
-  },
-}
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    normal_dmg_,
-    atk_,
-    cryo_dmg_,
-  },
-  teamBuff: {
-    premod: {
-      atk_: teamAtk_,
-    },
-  },
-})
+const ct = charTemplates(key)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -325,10 +182,10 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(teamAtk_disp, { path: 'atk_', isTeamBuff: true }),
+              node: teamAtk_disp,
             },
             {
-              node: infoMut(atk_, { path: 'atk_' }),
+              node: atk_,
             },
             {
               text: stg('duration'),

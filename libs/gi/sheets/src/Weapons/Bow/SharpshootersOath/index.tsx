@@ -1,20 +1,9 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { input, subscript } from '@genshin-optimizer/gi/wr'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SharpshootersOath'
-
-const weakspotDMG_s = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-const weakspotDMG_ = subscript(input.weapon.refinement, weakspotDMG_s)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    weakspotDMG_,
-  },
-})
+const { data, key, weakspotDMG_ } = weaponFormulas.SharpshootersOath
 
 const sheet: IWeaponSheet = {
   document: [

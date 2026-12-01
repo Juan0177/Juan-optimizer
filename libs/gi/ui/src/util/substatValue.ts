@@ -6,13 +6,13 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys, artSlotMainKeys } from '@genshin-optimizer/gi/consts'
+import type { RollSize } from '@genshin-optimizer/gi/util'
 import { getMainStatValue, getSubstatValue } from '@genshin-optimizer/gi/util'
 import { precompute } from '@genshin-optimizer/gi/wr'
 import type { TeamData } from '../type'
 import { optimizeNodesForScaling } from './optimizeNodesForScaling'
 
 /** Size of one substat roll: the highest tier, the average of the four tiers, or the lowest. */
-export type RollSize = 'max' | 'mid' | 'min'
 
 export interface SubstatGain {
   key: SubstatKey

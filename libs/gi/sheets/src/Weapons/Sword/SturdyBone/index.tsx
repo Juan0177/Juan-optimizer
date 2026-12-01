@@ -1,37 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, prod, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SturdyBone'
+const { condAfterSprint, condAfterSprintPath, data, key, normal_dmgInc } =
+  weaponFormulas.SturdyBone
 
-const normal_dmgInc_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-
-const [condAfterSprintPath, condAfterSprint] = cond(key, 'afterSprint')
-const normal_dmgInc = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condAfterSprint,
-    'on',
-    prod(
-      subscript(input.weapon.refinement, normal_dmgInc_arr, { unit: '%' }),
-      input.total.atk
-    )
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      normal_dmgInc,
-    },
-  },
-  { normal_dmgInc }
-)
 const sheet: IWeaponSheet = {
   document: [
     {

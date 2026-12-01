@@ -77,7 +77,6 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { CustomNumberTextField } from '../../CustomNumberTextField'
 import { LocationAutocomplete } from '../../character'
 import { ArtifactCardObj } from '../ArtifactCard'
 import { ArtifactRarityDropdown } from '../ArtifactRarityDropdown'
@@ -89,6 +88,7 @@ import {
 } from '../ArtifactStatKeyDisplay'
 import { ArtifactSetSlotName } from '../ArtifactTrans'
 import { artifactReducer } from './ArtifactReducer'
+import { CustomNumberTextField } from './CustomNumberTextField'
 import { textsFromImage } from './ScanningUtil'
 import { SubstatEfficiencyDisplayCard } from './SubstatEfficiencyDisplayCard'
 import { SubstatInput } from './SubstatInput'

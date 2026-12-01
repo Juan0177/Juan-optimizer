@@ -5,7 +5,7 @@ import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { statPercent } from '../util'
+import { statPercent } from '../stat/statPercent'
 
 // Special consideration for artifact stats, by displaying % behind hp_, atk_ and def_.
 export function ArtifactStatWithUnit({

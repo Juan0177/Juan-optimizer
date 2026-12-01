@@ -6,12 +6,10 @@ import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import {
-  computeMainStatValue,
-  computeSubstatValue,
   getBuildTcArtifactData,
   getBuildTcWeaponData,
-  getTeamDataCalc,
-} from '../'
+} from '@genshin-optimizer/gi/wr'
+import { computeMainStatValue, computeSubstatValue, getTeamDataCalc } from '../'
 
 /** The value the app displays for `target`, computed the regular way for `buildTc`'s stats */
 function displayedTarget(

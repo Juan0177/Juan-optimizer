@@ -1,26 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SongOfStillness'
-
-const dmg_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-
-const [condAfterHealPath, condAfterHeal] = cond(key, 'afterHeal')
-const all_dmg_ = equal(
-  condAfterHeal,
-  'on',
-  subscript(input.weapon.refinement, dmg_arr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    all_dmg_,
-  },
-})
+const { all_dmg_, condAfterHeal, condAfterHealPath, data, key } =
+  weaponFormulas.SongOfStillness
 
 const sheet: IWeaponSheet = {
   document: [

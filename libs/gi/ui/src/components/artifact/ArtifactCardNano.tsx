@@ -26,7 +26,7 @@ import {
 import type { ReactNode } from 'react'
 import { useCallback } from 'react'
 import { CharIconSide } from '../character'
-import { StatColoredWithUnit } from '../StatDisplay'
+import { StatColoredWithUnit } from '../stat/StatDisplay'
 import { ArtifactTooltip } from './ArtifactTooltip'
 import { artifactLevelVariant } from './util'
 

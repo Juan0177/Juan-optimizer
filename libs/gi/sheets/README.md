@@ -1,7 +1,3 @@
 # gi-sheets
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-sheets` to execute the unit tests via [Jest](https://jestjs.io).
+The display half of every character, weapon and artifact sheet (talent text, documents, images); the formulas are in `engine/packages/formulas`. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

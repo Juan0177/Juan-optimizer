@@ -1,196 +1,35 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  constant,
-  equal,
-  equalStr,
-  greaterEq,
-  infoMut,
-  input,
-  lookup,
-  naught,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal, infoMut, input } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  customDmgNode,
-  customHealNode,
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet'
 
-const key: CharacterKey = 'Kaveh'
-const elementKey: ElementKey = 'dendro'
-
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++], // 1
-      skillParam_gen.auto[a++], // 2
-      skillParam_gen.auto[a++], // 3
-      skillParam_gen.auto[a++], // 4
-    ],
-  },
-  charged: {
-    spin: skillParam_gen.auto[a++],
-    final: skillParam_gen.auto[a++],
-    stamina: skillParam_gen.auto[a++][0],
-    duration: skillParam_gen.auto[a++][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    dmg: skillParam_gen.skill[s++],
-    cd: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    dmg: skillParam_gen.burst[b++],
-    duration: skillParam_gen.burst[b++][0],
-    bloom_dmg_: skillParam_gen.burst[b++],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    cd: skillParam_gen.passive1[0][0],
-    heal_eleMas: skillParam_gen.passive1[1][0],
-  },
-  passive2: {
-    maxStacks: skillParam_gen.passive2[0][0],
-    eleMas: skillParam_gen.passive2[1][0],
-  },
-  c1: {
-    duration: skillParam_gen.constellation1[0],
-    dendro_res_: skillParam_gen.constellation1[1],
-    incHeal_: skillParam_gen.constellation1[2],
-  },
-  c2: {
-    atkSPD_: skillParam_gen.constellation2[0],
-  },
-  c4: {
-    bloom_dmg_: skillParam_gen.constellation4[0],
-  },
-  c6: {
-    dmg_: skillParam_gen.constellation6[0],
-    cd: skillParam_gen.constellation6[1],
-  },
-} as const
-
-const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
-const afterBurst_infusion = equalStr(condAfterBurst, 'on', constant(elementKey))
-const afterBurst_bloom_dmg_ = equal(
+const {
+  a4StacksArr,
+  a4_eleMas,
+  afterBurst_bloom_dmg_,
+  burstC3,
+  c1AfterSkill_dendro_res_,
+  c1AfterSkill_incHeal_,
+  c2_atkSPD_,
+  c4_bloom_dmg_,
+  condA4Stacks,
+  condA4StacksPath,
   condAfterBurst,
-  'on',
-  subscript(input.total.burstIndex, dm.burst.bloom_dmg_)
-)
+  condAfterBurstPath,
+  condC1AfterSkill,
+  condC1AfterSkillPath,
+  data,
+  dm,
+  dmgFormulas,
+  key,
+  skillC5,
+} = characterFormulas.Kaveh
 
-const [condA4StacksPath, condA4Stacks] = cond(key, 'a4Stacks')
-const a4StacksArr = range(1, dm.passive2.maxStacks)
-const a4_eleMas = greaterEq(
-  input.asc,
-  4,
-  equal(
-    condAfterBurst,
-    'on',
-    lookup(
-      condA4Stacks,
-      objKeyMap(a4StacksArr, (stack) => prod(stack, dm.passive2.eleMas)),
-      naught
-    )
-  )
-)
-
-const [condC1AfterSkillPath, condC1AfterSkill] = cond(key, 'c1AfterSkill')
-const c1AfterSkill_dendro_res_ = greaterEq(
-  input.constellation,
-  1,
-  equal(condC1AfterSkill, 'on', percent(dm.c1.dendro_res_))
-)
-const c1AfterSkill_incHeal_ = greaterEq(
-  input.constellation,
-  1,
-  equal(condC1AfterSkill, 'on', percent(dm.c1.incHeal_))
-)
-
-const c2_atkSPD_ = greaterEq(
-  input.constellation,
-  2,
-  equal(condAfterBurst, 'on', dm.c2.atkSPD_)
-)
-
-const c4_bloom_dmg_ = greaterEq(input.constellation, 4, dm.c4.bloom_dmg_)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    spin: dmgNode('atk', dm.charged.spin, 'charged'),
-    final: dmgNode('atk', dm.charged.final, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    dmg: dmgNode('atk', dm.skill.dmg, 'skill'),
-  },
-  burst: {
-    dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
-  },
-  passive1: {
-    heal: greaterEq(
-      input.asc,
-      1,
-      customHealNode(prod(percent(dm.passive1.heal_eleMas), input.total.eleMas))
-    ),
-  },
-  constellation6: {
-    dmg: greaterEq(
-      input.constellation,
-      6,
-      customDmgNode(prod(percent(dm.c6.dmg_), input.total.atk), 'elemental', {
-        hit: { ele: constant(elementKey) },
-      })
-    ),
-  },
-} as const
-
-const burstC3 = greaterEq(input.constellation, 3, 3)
-const skillC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    burstBoost: burstC3,
-    skillBoost: skillC5,
-    eleMas: a4_eleMas,
-    dendro_res_: c1AfterSkill_dendro_res_,
-    incHeal_: c1AfterSkill_incHeal_,
-    atkSPD_: c2_atkSPD_,
-    bloom_dmg_: c4_bloom_dmg_,
-  },
-  teamBuff: {
-    premod: {
-      bloom_dmg_: afterBurst_bloom_dmg_,
-    },
-  },
-  infusion: {
-    nonOverridableSelf: afterBurst_infusion,
-  },
-})
+const ct = charTemplates(key)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [

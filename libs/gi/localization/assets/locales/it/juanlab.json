@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-01",
+        "title": "Aggiornamento a Stellar Optimizer 1.59.1",
+        "summary": "Arriva la versione 1.59.1 di Stellar Optimizer, con il suo nuovo «engine»: i calcoli (simulazione, ottimizzatori, KQM, dati) sono ora pacchetti separati dal sito.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM: un'arma di cui hai una sola copia, se la tiene un compagno, compare anche nelle classifiche degli altri membri, presa da chi la tiene (con scritto da chi); viene data al compagno con cui la squadra fa più danno.",
+              "Calcoli più veloci nella simulazione delle reazioni."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Con l'ER automatica, Ottimizza l'equipaggiamento non trova più meno danno che con l'ER manuale per le rotazioni con un Tripudio facoltativo (Q?), e scriverle è di nuovo veloce.",
+              "Le rotazioni giocano solo le cadenze del Tripudio impostate a mano, non quelle misurate dal calcolatore ER."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le nostre aggiunte sono passate nel nuovo engine: le versioni KQM con il gear dei compagni fisso (solo i membri cambiati vengono ricalcolati), i nomi italiani delle statistiche e le statistiche fuori combattimento della card dettagliata.",
+              "Anche il nuovo testo è in italiano.",
+              "Dopo l'aggiornamento i risultati KQM salvati prima mostrano «Configurazione modificata»: Stellar non salva più la cadenza del Tripudio misurata dal calcolatore ER. Basta rieseguirli una volta."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-01",
         "title": "Immagini e riquadri seguono il tema",
         "summary": "Le immagini da condividere prendono i colori del tema scelto nelle impostazioni.",
         "sections": [

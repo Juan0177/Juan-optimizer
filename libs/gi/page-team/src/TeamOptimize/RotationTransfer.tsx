@@ -5,12 +5,12 @@ import {
   InfoTooltipInline,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamRotation } from '@genshin-optimizer/gi/db'
 import { parseTeamRotation, teamRotationExport } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'

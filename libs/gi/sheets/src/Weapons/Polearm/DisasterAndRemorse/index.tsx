@@ -1,54 +1,22 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  greaterEq,
-  input,
-  one,
-  percent,
-  prod,
-  subscript,
-  sum,
-  tally,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'DisasterAndRemorse'
-const [, trm] = trans('weapon', key)
-
-const dmg_ = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-const [condUnforgivablePath, condUnforgivable] = cond(key, 'unforgivable')
-const unforgivable_normal_dmg_ = equal(
-  'on',
-  condUnforgivable,
-  prod(
-    sum(one, greaterEq(tally.hexerei, 2, percent(0.75))),
-    subscript(input.weapon.refinement, dmg_, { unit: '%' })
-  )
-)
-const unforgivable_charged_dmg_ = { ...unforgivable_normal_dmg_ }
-
-const [condIrreparablePath, condIrreparaable] = cond(key, 'irreparable')
-const irreparable_skill_dmg_ = equal(
+const {
   condIrreparaable,
-  'on',
-  prod(
-    sum(one, greaterEq(tally.hexerei, 2, percent(0.75))),
-    subscript(input.weapon.refinement, dmg_, { unit: '%' })
-  )
-)
-const irreparable_burst_dmg_ = { ...irreparable_skill_dmg_ }
+  condIrreparablePath,
+  condUnforgivable,
+  condUnforgivablePath,
+  data,
+  irreparable_burst_dmg_,
+  irreparable_skill_dmg_,
+  key,
+  unforgivable_charged_dmg_,
+  unforgivable_normal_dmg_,
+} = weaponFormulas.DisasterAndRemorse
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    normal_dmg_: unforgivable_normal_dmg_,
-    charged_dmg_: unforgivable_charged_dmg_,
-    skill_dmg_: irreparable_skill_dmg_,
-    burst_dmg_: irreparable_burst_dmg_,
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

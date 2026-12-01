@@ -1,38 +1,11 @@
-import { objKeyMap, objKeyValMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allElementKeys } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap, range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'MappaMare'
-
-const [condPassivePath, condPassive] = cond(key, 'InfusionScroll')
-
-const dmgBonus = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const allDmgInc = subscript(input.weapon.refinement, dmgBonus)
-const eleDmgs = objKeyValMap(allElementKeys, (e) => [
-  `${e}_dmg_`,
-  lookup(
-    condPassive,
-    {
-      ...objKeyMap(range(1, 2), (i) => prod(allDmgInc, i)),
-    },
-    naught
-  ),
-])
-
-const data = dataObjForWeaponSheet(key, {
-  premod: eleDmgs,
-})
+const { condPassive, condPassivePath, data, eleDmgs, key } =
+  weaponFormulas.MappaMare
 
 const sheet: IWeaponSheet = {
   document: [

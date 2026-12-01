@@ -1,30 +1,17 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FleuveCendreFerryman'
-
-const skill_critRate_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const enerRech_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-
-const skill_critRate_ = subscript(input.weapon.refinement, skill_critRate_arr)
-
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const enerRech_ = equal(
+const {
   condAfterSkill,
-  'on',
-  subscript(input.weapon.refinement, enerRech_arr)
-)
+  condAfterSkillPath,
+  data,
+  enerRech_,
+  key,
+  skill_critRate_,
+} = weaponFormulas.FleuveCendreFerryman
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    skill_critRate_,
-    enerRech_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

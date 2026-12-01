@@ -1,34 +1,21 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'ThunderingFury'
+const {
+  aggravate_dmg_,
+  data,
+  electrocharged_dmg_,
+  hyperbloom_dmg_,
+  key,
+  lunarcharged_dmg_,
+  overloaded_dmg_,
+  set2,
+  stellarconduct_dmg_,
+  superconduct_dmg_,
+} = artifactFormulas.ThunderingFury
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.ThunderingFury, 2, percent(0.15))
-const overloaded_dmg_ = greaterEq(input.artSet.ThunderingFury, 4, percent(0.4))
-const electrocharged_dmg_ = { ...overloaded_dmg_ }
-const superconduct_dmg_ = { ...overloaded_dmg_ }
-const hyperbloom_dmg_ = { ...overloaded_dmg_ }
-const aggravate_dmg_ = greaterEq(input.artSet.ThunderingFury, 4, percent(0.2))
-const lunarcharged_dmg_ = { ...aggravate_dmg_ }
-const stellarconduct_dmg_ = { ...aggravate_dmg_ }
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    electro_dmg_: set2,
-    overloaded_dmg_,
-    electrocharged_dmg_,
-    lunarcharged_dmg_,
-    superconduct_dmg_,
-    hyperbloom_dmg_,
-    aggravate_dmg_,
-    stellarconduct_dmg_,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

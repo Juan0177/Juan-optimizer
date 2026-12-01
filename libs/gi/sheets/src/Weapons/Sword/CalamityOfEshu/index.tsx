@@ -1,36 +1,19 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'CalamityOfEshu'
-
-const dmg_arr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const critRate_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const normal_dmg_ = equal(
-  'on',
+const {
+  charged_critRate_,
+  charged_dmg_,
   condPassive,
-  subscript(input.weapon.refinement, dmg_arr, { unit: '%' })
-)
-const charged_dmg_ = { ...normal_dmg_ }
-const normal_critRate_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, critRate_arr, { unit: '%' })
-)
-const charged_critRate_ = { ...normal_critRate_ }
+  condPassivePath,
+  data,
+  key,
+  normal_critRate_,
+  normal_dmg_,
+} = weaponFormulas.CalamityOfEshu
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    normal_dmg_,
-    charged_dmg_,
-    normal_critRate_,
-    charged_critRate_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

@@ -1,51 +1,21 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SplendorOfTranquilWaters'
-
-const skill_dmg_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const hp_arr = [-1, 0.14, 0.175, 0.21, 0.245, 0.28]
-
-const [condSelfHpChangePath, condSelfHpChange] = cond(key, 'selfHpChange')
-const selfHpChangeArr = range(1, 3)
-const skill_dmg_ = lookup(
+const {
   condSelfHpChange,
-  objKeyMap(selfHpChangeArr, (stack) =>
-    prod(
-      stack,
-      subscript(input.weapon.refinement, skill_dmg_arr, { unit: '%' })
-    )
-  ),
-  naught
-)
-
-const [condTeamHpChangePath, condTeamHpChange] = cond(key, 'teamHpChange')
-const teamHpChangeArr = range(1, 2)
-const hp_ = lookup(
+  condSelfHpChangePath,
   condTeamHpChange,
-  objKeyMap(teamHpChangeArr, (stack) =>
-    prod(stack, subscript(input.weapon.refinement, hp_arr, { unit: '%' }))
-  ),
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    hp_,
-    skill_dmg_,
-  },
-})
+  condTeamHpChangePath,
+  data,
+  hp_,
+  key,
+  selfHpChangeArr,
+  skill_dmg_,
+  teamHpChangeArr,
+} = weaponFormulas.SplendorOfTranquilWaters
 
 const sheet: IWeaponSheet = {
   document: [

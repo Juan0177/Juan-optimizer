@@ -3,6 +3,18 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import {
+  kqmEnergyRequirement,
+  kqmMemberConstellation,
+  kqmTalentLevel,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import {
+  parseRotation,
+  rotationTemplateKinds,
+  templatesForTeam,
+} from '@genshin-optimizer/engine/sim'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -14,7 +26,6 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type {
-  RotationMember,
   VersionsCardData,
   VersionsCardTeam,
 } from '@genshin-optimizer/gi/ui'
@@ -25,15 +36,8 @@ import {
   CharacterSingleSelectionModal,
   currentRelease,
   kqmCardFace,
-  kqmEnergyRequirement,
-  kqmMemberConstellation,
-  kqmTalentLevel,
-  parseRotation,
   renderVersionsCard,
-  rotationTemplateKinds,
   safeName,
-  teamOptMembers,
-  templatesForTeam,
   versionsCardHeight,
   versionsCardWidth,
 } from '@genshin-optimizer/gi/ui'
@@ -132,20 +136,19 @@ import {
   versionsOf,
 } from './kqmVersions'
 import { MemberAvatar, VersionPortrait } from './MemberAvatar'
+import { memberNamesOf } from './memberNames'
 import { RotationReadout } from './RotationInline'
-import { templateText } from './RotationTemplates'
 import { firstRotations, STEADY_RANGE } from './RotationTiming'
+import { insertWord, WriterQuickRow } from './RotationWriter'
+import { applySavedRotation } from './rotationReplay'
 import {
-  applySavedRotation,
-  insertWord,
   kqmRotationId,
-  memberNamesOf,
   runPlayedRotationKey,
   savedTimingOf,
   setWrittenRotation,
-  WriterQuickRow,
   writtenRotationOf,
-} from './RotationWriter'
+} from './rotationStore'
+import { templateText } from './rotationText'
 import { sortedJson } from './useTeamOpt'
 import { VersionCombosDialog } from './VersionCombosDialog'
 

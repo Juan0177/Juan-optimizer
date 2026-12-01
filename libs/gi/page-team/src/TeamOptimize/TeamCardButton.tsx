@@ -1,6 +1,9 @@
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptUIData } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import type { TeamCardData, TeamOptResult } from '@genshin-optimizer/gi/ui'
+import type { TeamCardData } from '@genshin-optimizer/gi/ui'
 import {
   CardImageDialog,
   makeBuildCardData,
@@ -10,8 +13,6 @@ import {
   safeName,
   TEAM_CARD_HEIGHT,
   TEAM_CARD_WIDTH,
-  teamOptMembers,
-  teamOptUIData,
 } from '@genshin-optimizer/gi/ui'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import { Button, useTheme } from '@mui/material'

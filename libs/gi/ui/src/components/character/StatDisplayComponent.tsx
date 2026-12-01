@@ -15,7 +15,7 @@ import { memo, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext, OptTargetContext } from '../../context'
 import { getDisplayHeader, getDisplaySections } from '../../util'
-import { FieldDisplayList, NodeFieldDisplay } from '../FieldDisplay'
+import { FieldDisplayList, NodeFieldDisplay } from '../sheet/FieldDisplay'
 
 type EditorModalProps = {
   open: boolean

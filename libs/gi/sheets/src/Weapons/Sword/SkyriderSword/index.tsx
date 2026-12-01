@@ -1,31 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkyriderSword'
+const { atk_, condPassive, condPassivePath, data, key, moveSPD_ } =
+  weaponFormulas.SkyriderSword
 
-const [condPassivePath, condPassive] = cond(key, 'Determination')
-const bonusInc = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const atk_ = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, bonusInc, { unit: '%' })
-)
-const moveSPD_ = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, bonusInc, { unit: '%' })
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    moveSPD_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

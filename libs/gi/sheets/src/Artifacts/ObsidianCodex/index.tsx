@@ -1,41 +1,21 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
-import { cond, stg, trans } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { stg, trans } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'ObsidianCodex'
+const {
+  cond2NightsoulBlessing,
+  cond2NightsoulBlessingPath,
+  cond4NightsoulConsume,
+  cond4NightsoulConsumePath,
+  data,
+  key,
+  set2_dmg_,
+  set4_critRate_,
+} = artifactFormulas.ObsidianCodex
+
 const [, trm] = trans('artifact', key)
 const setHeader = setHeaderTemplate(key)
-
-const [cond2NightsoulBlessingPath, cond2NightsoulBlessing] = cond(
-  key,
-  '2NightsoulBlessing'
-)
-const set2_dmg_ = greaterEq(
-  input.artSet.ObsidianCodex,
-  2,
-  equal(cond2NightsoulBlessing, 'on', percent(0.15))
-)
-
-const [cond4NightsoulConsumePath, cond4NightsoulConsume] = cond(
-  key,
-  '4NightsoulConsume'
-)
-const set4_critRate_ = greaterEq(
-  input.artSet.ObsidianCodex,
-  4,
-  equal(cond4NightsoulConsume, 'on', percent(0.4))
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    all_dmg_: set2_dmg_,
-    critRate_: set4_critRate_,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: {

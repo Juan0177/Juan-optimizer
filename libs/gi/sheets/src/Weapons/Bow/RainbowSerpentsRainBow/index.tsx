@@ -1,27 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'RainbowSerpentsRainBow'
-
-const atk_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-
-const [condPassivePath, condPassive] = cond(key, 'passive')
-
-const atk_ = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, atk_arr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-  },
-})
+const { atk_, condPassive, condPassivePath, data, key } =
+  weaponFormulas.RainbowSerpentsRainBow
 
 const sheet: IWeaponSheet = {
   document: [

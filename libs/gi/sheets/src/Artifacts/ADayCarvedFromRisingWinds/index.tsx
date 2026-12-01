@@ -1,36 +1,13 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { greaterEq } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'ADayCarvedFromRisingWinds'
+const { condSet4, condSet4Path, data, key, set2, set4Cond, set4Hex } =
+  artifactFormulas.ADayCarvedFromRisingWinds
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet[key], 2, 0.18, {
-  path: 'atk_',
-})
-
-const [condSet4Path, condSet4] = cond(key, 'set4')
-const set4Cond = greaterEq(
-  input.artSet[key],
-  4,
-  equal(condSet4, 'on', 0.25, { path: 'atk_' })
-)
-const set4Hex = greaterEq(
-  input.artSet[key],
-  4,
-  equal(condSet4, 'on', equal(input.flags.isHexerei, 1, 0.2))
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: sum(set2, set4Cond),
-    critRate_: set4Hex,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

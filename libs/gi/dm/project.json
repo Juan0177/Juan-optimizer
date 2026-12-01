@@ -17,6 +17,13 @@
     "get-hakushin": {
       "executor": "@genshin-optimizer/gi/dm:gen-hakushin",
       "outputs": ["{projectRoot}/HakushinData/**/*"]
+    },
+    "gen-file": {
+      "executor": "@genshin-optimizer/gi/dm:gen-stats",
+      "outputs": [
+        "{workspaceRoot}/engine/packages/data/stats/Data/**/*",
+        "{workspaceRoot}/engine/packages/data/stats/src/allStat_gen.json"
+      ]
     }
   },
   "tags": []

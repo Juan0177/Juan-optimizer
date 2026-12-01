@@ -1,35 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { input, lookup, naught, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FadingTwilight'
+const { condState, condStatePath, data, key, state_dmg_, state_dmg_dict } =
+  weaponFormulas.FadingTwilight
+
 const [, trm] = trans('weapon', key)
-
-const [condStatePath, condState] = cond(key, 'state')
-const state_dmg_dict = {
-  evengleam: subscript(
-    input.weapon.refinement,
-    [-1, 0.06, 0.075, 0.09, 0.105, 0.12]
-  ),
-  afterglow: subscript(
-    input.weapon.refinement,
-    [-1, 0.1, 0.125, 0.15, 0.175, 0.2]
-  ),
-  dawnblaze: subscript(
-    input.weapon.refinement,
-    [-1, 0.14, 0.175, 0.21, 0.245, 0.28]
-  ),
-}
-const state_dmg_ = lookup(condState, state_dmg_dict, naught)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    all_dmg_: state_dmg_,
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [

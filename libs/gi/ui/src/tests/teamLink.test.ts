@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { deflateSync, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +14,6 @@ import {
   teamLinkUrl,
   teamLinkUseImported,
   teamLinkUseOwnGear,
-  teamOptMembers,
 } from '../'
 
 const link = (): TeamLinkJson => ({

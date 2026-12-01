@@ -1,4 +1,44 @@
 import { InfoTooltipInline, useBottomBar } from '@genshin-optimizer/common/ui'
+import {
+  appliedStygianPreset,
+  enemyFight,
+  fightBuffShare,
+  MOONGECKO_BOSS,
+  startsWithoutEnergy,
+} from '@genshin-optimizer/engine/fight'
+import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmResultStandardChanged,
+  kqmTeamOverrides,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  TeamOptEvaluation,
+  TeamOptGearComparison,
+  TeamOptPicks,
+  TeamOptPickView,
+  TeamOptShortfall,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  evaluateTeamRotation,
+  teamOptPool,
+  teamOptResultGear,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { SimGear } from '@genshin-optimizer/engine/sim'
+import type {
+  BonusStats,
+  RunAttackState,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
+import {
+  teamEnergyAuto,
+  teamOptBonusStats,
+  teamOptCurrentWeapons,
+  teamOptMembers,
+  teamStatFilters,
+  withAttackStates,
+  wolfsGravestoneStates,
+  wolfsGravestoneUptime,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamOpt,
@@ -12,45 +52,14 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  BonusStats,
-  KqmResult,
-  RunAttackState,
-  RunEnemy,
-  SimGear,
-  TeamData,
-  TeamOptEvaluation,
-  TeamOptGearComparison,
-  TeamOptMember,
-  TeamOptPicks,
-  TeamOptPickView,
-  TeamOptShortfall,
-} from '@genshin-optimizer/gi/ui'
+import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
-  appliedStygianPreset,
   CharacterName,
-  enemyFight,
-  evaluateTeamRotation,
-  fightBuffShare,
-  kqmResultStandardChanged,
-  kqmTeamOverrides,
-  MOONGECKO_BOSS,
   runEnemyOf,
   sameRunEnemy,
-  startsWithoutEnergy,
-  teamEnergyAuto,
   teamLinkOwnGear,
   teamLinkUseImported,
   teamLinkUseOwnGear,
-  teamOptBonusStats,
-  teamOptCurrentWeapons,
-  teamOptMembers,
-  teamOptPool,
-  teamOptResultGear,
-  teamStatFilters,
-  withAttackStates,
-  wolfsGravestoneStates,
-  wolfsGravestoneUptime,
 } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import GroupsIcon from '@mui/icons-material/Groups'
@@ -106,27 +115,32 @@ import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
 import { RotationCompareButton } from './RotationCompare'
 import { RotationInline, RotationsSetting } from './RotationInline'
-import { type RotationSearchBase, RotationSearchButton } from './RotationSearch'
-import { starterRotation } from './RotationTemplates'
+import { RotationSearchButton } from './RotationSearch'
 import { RotationTransfer } from './RotationTransfer'
+import {
+  RotationConfigureButton,
+  type SearchButton,
+  useRotationWriter,
+} from './RotationWriter'
+import { RunDialog } from './RunDialog'
+import { conditionsKey } from './rotationConditionsStore'
+import {
+  teamRunRotationForRun,
+  useMemberNames,
+  useSimTeam,
+} from './rotationReplay'
+import type { RotationSearchBase } from './rotationSearchSource'
 import {
   copyRotationFromKqm,
   copyRotationToKqm,
   noteHandEdit,
-  RotationConfigureButton,
   rotationIdOf,
-  type SearchButton,
   setRotationDraft,
-  teamRunRotationForRun,
   useAppliedRotation,
   useEditedByHand,
-  useMemberNames,
-  useRotationWriter,
   useSameRotations,
-  useSimTeam,
-} from './RotationWriter'
-import { RunDialog } from './RunDialog'
-import { conditionsKey } from './rotationConditionsStore'
+} from './rotationStore'
+import { starterRotation } from './rotationText'
 import { sameBuildRoster, teamRoster } from './runScope'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'

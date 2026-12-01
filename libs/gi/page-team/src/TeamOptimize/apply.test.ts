@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
   ArtCharDatabase,
   initTeamOpt,
@@ -7,7 +8,6 @@ import {
   type LoadoutDatum,
   randomDevArtifact,
 } from '@genshin-optimizer/gi/db'
-import type { TeamOptResult } from '@genshin-optimizer/gi/ui'
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_BUILD_NAME_FORMAT,

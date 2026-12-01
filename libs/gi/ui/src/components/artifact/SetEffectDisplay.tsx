@@ -1,7 +1,7 @@
 import type { ArtifactSetKey, SetNum } from '@genshin-optimizer/gi/consts'
 import { getArtSheet } from '@genshin-optimizer/gi/sheets'
 import { Box } from '@mui/material'
-import { DocumentDisplay } from '../DocumentDisplay'
+import { DocumentDisplay } from '../sheet/DocumentDisplay'
 
 type Data = {
   setKey: ArtifactSetKey

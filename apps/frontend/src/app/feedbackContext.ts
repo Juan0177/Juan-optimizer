@@ -1,5 +1,5 @@
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { teamOptMembers } from '@genshin-optimizer/gi/ui'
 
 // juanlab: da Stellar Optimizer (apps/frontend/src/app/feedbackContext.ts), con le rotazioni lette dalla
 // squadra (rotationDocuments) dove ora sono salvate.

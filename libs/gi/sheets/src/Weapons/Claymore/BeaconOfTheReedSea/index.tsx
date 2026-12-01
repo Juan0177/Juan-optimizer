@@ -1,64 +1,22 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'BeaconOfTheReedSea'
-
-const afterSkillAtkArr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const afterSkill_atk_ = equal(
-  input.weapon.key,
+const {
+  afterDmg_atk_,
+  afterSkill_atk_,
+  condAfterDmg,
+  condAfterDmgPath,
+  condAfterSkill,
+  condAfterSkillPath,
+  condNoShield,
+  condNoShieldPath,
+  data,
   key,
-  equal(
-    condAfterSkill,
-    'on',
-    subscript(input.weapon.refinement, afterSkillAtkArr, {
-      path: 'atk_',
-    })
-  )
-)
+  noShield_hp_,
+} = weaponFormulas.BeaconOfTheReedSea
 
-const afterDmgAtkArr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const [condAfterDmgPath, condAfterDmg] = cond(key, 'afterDmg')
-const afterDmg_atk_ = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condAfterDmg,
-    'on',
-    subscript(input.weapon.refinement, afterDmgAtkArr, {
-      path: 'atk_',
-    })
-  )
-)
-
-const noShieldHpArr = [-1, 0.32, 0.4, 0.48, 0.56, 0.64]
-const [condNoShieldPath, condNoShield] = cond(key, 'noShield')
-const noShield_hp_ = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condNoShield,
-    'on',
-    subscript(input.weapon.refinement, noShieldHpArr, {
-      path: 'hp_',
-    })
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      atk_: sum(afterSkill_atk_, afterDmg_atk_),
-      hp_: noShield_hp_,
-    },
-  },
-  {}
-)
 const sheet: IWeaponSheet = {
   document: [
     {

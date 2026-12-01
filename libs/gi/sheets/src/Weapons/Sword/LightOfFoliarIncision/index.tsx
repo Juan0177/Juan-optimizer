@@ -1,50 +1,17 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, prod, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'LightOfFoliarIncision'
-
-const critRate_arr = [-1, 0.04, 0.05, 0.06, 0.07, 0.08]
-const critRate_ = equal(
-  input.weapon.key,
+const {
+  condAfterNormalEle,
+  condAfterNormalElePath,
+  critRate_,
+  data,
   key,
-  subscript(input.weapon.refinement, critRate_arr)
-)
-
-const [condAfterNormalElePath, condAfterNormalEle] = cond(key, 'afterNormalEle')
-const dmgIncArr = [-1, 1.2, 1.5, 1.8, 2.1, 2.4]
-// TODO: Check if this is total or premod. Probably will be total since it is dmgInc
-const normal_dmgInc = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condAfterNormalEle,
-    'on',
-    prod(
-      subscript(input.weapon.refinement, dmgIncArr, { unit: '%' }),
-      input.total.eleMas
-    )
-  )
-)
-const skill_dmgInc = { ...normal_dmgInc }
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      normal_dmgInc,
-      skill_dmgInc,
-      critRate_,
-    },
-  },
-  {
-    normal_dmgInc,
-    skill_dmgInc,
-  }
-)
+  normal_dmgInc,
+  skill_dmgInc,
+} = weaponFormulas.LightOfFoliarIncision
 
 const sheet: IWeaponSheet = {
   document: [

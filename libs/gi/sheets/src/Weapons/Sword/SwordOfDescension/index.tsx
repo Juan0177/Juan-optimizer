@@ -1,49 +1,11 @@
-import { objKeyMap } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  lookup,
-  naught,
-  percent,
-  prod,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SwordOfDescension'
+const { atk, data, dmg_, key } = weaponFormulas.SwordOfDescension
 
-// Check equipped character is Traveler
-const atk = lookup(
-  input.charKey,
-  objKeyMap(allTravelerKeys, (_) => constant(66)),
-  naught
-)
-const dmg_ = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(prod(percent(2), input.total.atk), 'elemental', {
-    hit: { ele: constant('physical') },
-  })
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      atk,
-    },
-  },
-  {
-    dmg_,
-  }
-)
 const sheet: IWeaponSheet = {
   document: [
     {

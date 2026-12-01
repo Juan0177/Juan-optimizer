@@ -1,49 +1,12 @@
-import { range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FruitOfFulfillment'
+const { atk_, condStacks, condStacksPath, data, eleMas, key, stacksArr } =
+  weaponFormulas.FruitOfFulfillment
+
 const [, trm] = trans('weapon', key)
-
-const eleMasArr = [-1, 24, 27, 30, 33, 36]
-const [condStacksPath, condStacks] = cond(key, 'stacks')
-const stacksArr = range(1, 5)
-const eleMas = lookup(
-  condStacks,
-  Object.fromEntries(
-    stacksArr.map((stacks) => [
-      stacks,
-      prod(subscript(input.weapon.refinement, eleMasArr), stacks),
-    ])
-  ),
-  naught
-)
-
-const atk_ = lookup(
-  condStacks,
-  Object.fromEntries(
-    stacksArr.map((stacks) => [stacks, prod(percent(-0.05), stacks)])
-  ),
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas,
-    atk_,
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [

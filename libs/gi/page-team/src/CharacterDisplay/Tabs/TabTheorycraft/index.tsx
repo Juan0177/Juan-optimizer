@@ -1,5 +1,6 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { isDev, objMap, toPercent } from '@genshin-optimizer/common/util'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
@@ -17,15 +18,16 @@ import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import type { dataContextObj } from '@genshin-optimizer/gi/ui'
 import {
   DataContext,
-  getBuildTcArtifactData,
-  getBuildTcWeaponData,
   getTeamDataCalc,
   initialBuildStatus,
   optimizeNodesForScaling,
   StatDisplayComponent,
-  teamOptMembers,
 } from '@genshin-optimizer/gi/ui'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
+import {
+  getBuildTcArtifactData,
+  getBuildTcWeaponData,
+} from '@genshin-optimizer/gi/wr'
 import { Box, Button, CardContent, Grid, Skeleton, Stack } from '@mui/material'
 import { useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { BuildTcContext } from '../../../BuildTcContext'

@@ -1,11 +1,9 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'IronPoint'
+const { data } = weaponFormulas.IronPoint
 
-export const data = dataObjForWeaponSheet(key)
 const sheet: IWeaponSheet = {
   document: [],
 }

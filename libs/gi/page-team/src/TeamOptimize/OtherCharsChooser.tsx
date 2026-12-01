@@ -1,6 +1,7 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   ElementKey,
@@ -14,7 +15,6 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, Checkbox, Tooltip, Typography } from '@mui/material'
 import { useId, useMemo } from 'react'

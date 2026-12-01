@@ -1,33 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, infoMut, input, subscript, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'DawningFrost'
-
-const charged_eleMasArr = [-1, 72, 90, 108, 126, 144]
-const skill_eleMasArr = [-1, 48, 60, 72, 84, 96]
-
-const [condChargedHitPath, condChargedHit] = cond(key, 'chargedHit')
-const [condSkillHitPath, condSkillHit] = cond(key, 'skillHit')
-const charged_eleMas = equal(
-  'on',
+const {
+  charged_eleMas,
   condChargedHit,
-  subscript(input.weapon.refinement, charged_eleMasArr)
-)
-const skill_eleMas = equal(
-  'on',
+  condChargedHitPath,
   condSkillHit,
-  subscript(input.weapon.refinement, skill_eleMasArr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas: sum(charged_eleMas, skill_eleMas),
-  },
-})
+  condSkillHitPath,
+  data,
+  key,
+  skill_eleMas,
+} = weaponFormulas.DawningFrost
 
 const sheet: IWeaponSheet = {
   document: [
@@ -40,7 +25,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(charged_eleMas, { path: 'eleMas' }),
+              node: charged_eleMas,
             },
             {
               text: stg('duration'),
@@ -60,7 +45,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(skill_eleMas, { path: 'eleMas' }),
+              node: skill_eleMas,
             },
             {
               text: stg('duration'),

@@ -1,54 +1,20 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customShieldNode } from '../../../Characters/dataUtil'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TheBell'
-
-const shieldSrc = [-1, 0.2, 0.23, 0.26, 0.29, 0.32]
-const allDmgSrc = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const [condPassivePath, condPassive] = cond(key, 'RebelliousGuardian')
-const shield = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condPassive,
-    'on',
-    customShieldNode(
-      prod(
-        subscript(input.weapon.refinement, shieldSrc, { unit: '%' }),
-        input.total.hp
-      )
-    )
-  )
-)
-const [condWithShieldPath, condWithShield] = cond(key, 'WithShield')
-const all_dmg_ = equal(
+const {
+  all_dmg_,
+  condPassive,
+  condPassivePath,
   condWithShield,
-  'protected',
-  subscript(input.weapon.refinement, allDmgSrc, { unit: '%' })
-)
-
-const data = dataObjForWeaponSheet(
+  condWithShieldPath,
+  data,
   key,
-  {
-    premod: {
-      all_dmg_,
-    },
-  },
-  {
-    shield,
-  }
-)
+  shield,
+} = weaponFormulas.TheBell
+
 const sheet: IWeaponSheet = {
   document: [
     {

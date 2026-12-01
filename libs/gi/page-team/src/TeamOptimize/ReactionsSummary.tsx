@@ -1,6 +1,7 @@
+import type { SimulationResult } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import type { SimulationResult, TeamData } from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, Typography } from '@mui/material'
 import type { Theme } from '@mui/material/styles'

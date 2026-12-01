@@ -1,4 +1,4 @@
-// Writes libs/gi/good/src/enka/enkaData_gen.json: what an Enka.Network showcase's game ids are in this
+// Writes engine/packages/model/good/src/enka/enkaData_gen.json: what an Enka.Network showcase's game ids are in this
 // app, keyed by the app's own keys (so the released build drops the beta items' entries):
 //   characters:   key → [avatarId, skillDepotId, Normal Attack id, Skill id, Burst id]
 //   travelers:    TravelerAnemo… → [[skillDepotId, Normal Attack id, Skill id, Burst id], …]
@@ -16,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DUMP = resolve(
   process.argv[2] ?? join(homedir(), 'Experiments/gens/YuanShenResources')
 )
-const OUT = join(ROOT, 'libs/gi/good/src/enka/enkaData_gen.json')
+const OUT = join(ROOT, 'engine/packages/model/good/src/enka/enkaData_gen.json')
 
 const excel = (name) =>
   JSON.parse(readFileSync(join(DUMP, 'ExcelBinOutput', `${name}.json`), 'utf8'))

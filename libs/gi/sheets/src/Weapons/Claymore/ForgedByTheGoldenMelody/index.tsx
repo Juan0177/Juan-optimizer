@@ -1,77 +1,24 @@
-import { objKeyValMap } from '@genshin-optimizer/common/util'
-import {
-  allStellarReactionKeys,
-  type WeaponKey,
-} from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  inferInfoMut,
-  input,
-  mergeData,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'ForgedByTheGoldenMelody'
-const [, trm] = trans('weapon', key)
-
-const atk_arr = [-1, 0.18, 0.225, 0.27, 0.315, 0.36]
-const eleMasArr = [-1, 120, 150, 180, 210, 240]
-const stellar_dmg_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-
-const [condMovementPath, condMovement] = cond(key, 'movement')
-const [condContraPath, condContra] = cond(key, 'contra')
-const movement_atk_ = equal(
-  condMovement,
-  '1',
-  subscript(input.weapon.refinement, atk_arr)
-)
-const contra_atk_ = equal(
+const {
   condContra,
-  '1',
-  subscript(input.weapon.refinement, atk_arr)
-)
-const movement_eleMas = equal(
+  condContraPath,
   condMovement,
-  '2',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-const contra_eleMas = equal(
-  condContra,
-  '2',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-const movement_stellar_dmg_obj = objKeyValMap(allStellarReactionKeys, (key) => [
-  `${key}_dmg_`,
-  equal(condMovement, '3', subscript(input.weapon.refinement, stellar_dmg_arr)),
-])
-const contra_stellar_dmg_obj = objKeyValMap(allStellarReactionKeys, (key) => [
-  `${key}_dmg_`,
-  equal(condContra, '3', subscript(input.weapon.refinement, stellar_dmg_arr)),
-])
-
-const data = dataObjForWeaponSheet(
+  condMovementPath,
+  contra_atk_,
+  contra_eleMas,
+  contra_stellar_dmg_obj,
+  data,
   key,
-  mergeData([
-    inferInfoMut({
-      premod: {
-        atk_: movement_atk_,
-        eleMas: movement_eleMas,
-        ...movement_stellar_dmg_obj,
-      },
-    }),
-    inferInfoMut({
-      premod: {
-        atk_: contra_atk_,
-        eleMas: contra_eleMas,
-        ...contra_stellar_dmg_obj,
-      },
-    }),
-  ])
-)
+  movement_atk_,
+  movement_eleMas,
+  movement_stellar_dmg_obj,
+} = weaponFormulas.ForgedByTheGoldenMelody
+
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

@@ -1,32 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'Messenger'
-
-const dmg_s = [-1, 1, 1.25, 1.5, 1.75, 2]
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(subscript(input.weapon.refinement, dmg_s), input.total.atk),
-    'elemental',
-    { hit: { ele: constant('physical') } }
-  )
-)
-
-const data = dataObjForWeaponSheet(key, undefined, { dmg })
+const { data, dmg, key } = weaponFormulas.Messenger
 
 const sheet: IWeaponSheet = {
   document: [

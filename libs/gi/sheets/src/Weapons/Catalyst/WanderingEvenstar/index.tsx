@@ -1,50 +1,9 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  percent,
-  prod,
-  subscript,
-  unequal,
-} from '@genshin-optimizer/gi/wr'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'WanderingEvenstar'
-
-const atkArr = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-const selfAtk = equal(
-  input.weapon.key,
-  key,
-  prod(
-    subscript(input.weapon.refinement, atkArr, { unit: '%' }),
-    input.premod.eleMas
-  )
-)
-const teamAtkDisp = equal(input.weapon.key, key, prod(percent(0.3), selfAtk))
-// Apply to non-equipped character
-const teamAtk = unequal(input.activeCharKey, input.charKey, teamAtkDisp)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    total: {
-      atk: selfAtk,
-    },
-    teamBuff: {
-      total: {
-        atk: teamAtk,
-      },
-    },
-  },
-  {
-    selfAtk,
-    teamAtkDisp,
-  }
-)
+const { data, key, selfAtk, teamAtkDisp } = weaponFormulas.WanderingEvenstar
 
 const sheet: IWeaponSheet = {
   document: [
@@ -61,10 +20,7 @@ const sheet: IWeaponSheet = {
       teamBuff: true,
       fields: [
         {
-          node: infoMut(teamAtkDisp, {
-            path: 'atk',
-            isTeamBuff: true,
-          }),
+          node: teamAtkDisp,
         },
       ],
     },

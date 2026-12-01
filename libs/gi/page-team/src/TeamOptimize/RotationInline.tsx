@@ -1,19 +1,24 @@
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  RotationAction,
+  RotationMember,
+  RotationStep,
+} from '@genshin-optimizer/engine/sim'
+import {
+  isSacrificialWeapon,
+  parseRotation,
+} from '@genshin-optimizer/engine/sim'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import {
+  simulateWritten,
+  simulateWrittenAsync,
+  type WrittenRotation,
+  writtenSeconds,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  KqmBuild,
-  RotationAction,
-  RotationMember,
-  RotationStep,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
-import {
-  isSacrificialWeapon,
-  parseRotation,
-  simulateWrittenAsync,
-} from '@genshin-optimizer/gi/ui'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -49,28 +54,29 @@ import {
   STEADY_RANGE,
 } from './RotationTiming'
 import {
-  applyWritten,
   editorSx,
-  exampleRotation,
   insertWord,
   OptionalSyntaxHint,
   type RotationWriterHandle,
-  rotationIdOf,
-  saveRotationTiming,
-  simulateWritten,
-  useAppliedRotation,
-  useEditedByHand,
-  useMemberNames,
-  useRotationSettings,
-  useRotationText,
-  useSimTeam,
   useWriterOpen,
   WriterQuickRow,
-  type WrittenRotation,
-  writtenHits,
-  writtenSeconds,
 } from './RotationWriter'
 import { useSimText } from './simText'
+import {
+  applyWritten,
+  useMemberNames,
+  useSimTeam,
+  writtenHits,
+} from './rotationReplay'
+import {
+  exampleRotation,
+  rotationIdOf,
+  saveRotationTiming,
+  useAppliedRotation,
+  useEditedByHand,
+  useRotationSettings,
+  useRotationText,
+} from './rotationStore'
 import {
   FieldLabel,
   focusSx,

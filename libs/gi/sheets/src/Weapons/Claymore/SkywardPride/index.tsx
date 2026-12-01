@@ -1,49 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkywardPride'
-
-const dmgInc = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const dmgPerc = [-1, 0.8, 1, 1.2, 1.4, 1.6]
-const all_dmg_ = subscript(input.weapon.refinement, dmgInc)
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmgPerc, { unit: '%' }),
-      input.total.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      all_dmg_,
-    },
-  },
-  {
-    dmg,
-  }
-)
+const { all_dmg_, data, dmg, key } = weaponFormulas.SkywardPride
 
 const sheet: IWeaponSheet = {
   document: [

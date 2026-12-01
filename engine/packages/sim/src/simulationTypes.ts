@@ -1,0 +1,194 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { RotationAction } from './parse'
+import type {
+  ActionVariant,
+  HitElement,
+  SimBuffWindow,
+  SimContext,
+  SimCountedBuff,
+  SimHit,
+} from './types'
+
+export const MELEE: string[] = ['sword', 'claymore', 'polearm']
+
+export interface RotationReactions {
+  /** Called for every hit in time order, after the kits' `onHit`: may add reaction hits */
+  onHit(ctx: SimContext, hit: SimHit): void
+  radianceAt?: (t: number) => 'conduct' | 'swirl' | undefined
+  stellarSwirlAt?: (t: number) => boolean
+  absorbAt?: (
+    t: number,
+    priority?: readonly HitElement[]
+  ) => HitElement | undefined
+  moondriftsAt?: (t: number) => number
+  burningAt?: (t: number) => boolean
+  frozenAt?: (t: number) => boolean
+  dewAt?: (t: number) => number
+  consumeDewAt?: (t: number, amount: number) => number
+  addMoonridgeDew?: () => void
+  /** Verdant Dew accrues `rate` times faster from `from` until `until` */
+  boostDew?: (from: number, until: number, rate: number) => void
+  endDewBoost?: (now: number) => void
+  /** Bursts every live Dendro Core */
+  ruptureCores?: (ctx: SimContext) => void
+  suppressCores?: (now: number, duration: number) => number
+  triggerForcedHarmony?: (
+    ctx: SimContext,
+    owner: CharacterKey,
+    emitSync?: (hit: SimHit) => void
+  ) => void
+}
+
+export interface SimulationResult {
+  /** Independent complete runs; hits/actions above describe the first sample. */
+  samples?: { probability: number; result: SimulationResult }[]
+  /** The steady-state rotation's hits (the middle of three back-to-back runs), in time order */
+  hits: SimHit[]
+  /** Its length, frames */
+  frames: number
+  /** Start frame of the kept rotation (hits' `t` are absolute) */
+  start: number
+  /**
+   * The kept rotations' start frames, when several are kept (`keep` 'last2' or 'all'): the last
+   * ends at `start + frames`. See `lastRotation`.
+   */
+  rotationStarts?: number[]
+  /** Every played rotation's length, frames: the first from a fresh start, nothing waited for */
+  rotationFrames?: number[]
+  buffWindows: SimBuffWindow[]
+  countedBuffs: SimCountedBuff[]
+  /** Buffs only the rotation turns on (`KitModel.simOnlyBuffs`): off where it doesn't */
+  simOnlyBuffs?: { owner: CharacterKey; path: string[] }[]
+  /** Each member's Nightsoul's Blessing, on the field or off (its kit's own state), in frames */
+  nightsoulSpans?: { characterKey: CharacterKey; start: number; end: number }[]
+  /**
+   * The enemy's auras over the kept rotation (with `auraTimeline`): from each frame, the auras
+   * there (by aura, their durability) until the next entry
+   */
+  auras?: { t: number; auras: Record<string, number> }[]
+  /** Character-clock pauses across all passes, including before the retained interval. */
+  hitlagEvents?: Pick<
+    SimHit,
+    'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
+  >[]
+  notes: string[]
+  warnings: string[]
+  /** Members without a kit model: their actions were skipped */
+  unsupported: CharacterKey[]
+  /** The kept rotation's actions: who, which, when it started (frame) and how long it took */
+  actions: {
+    characterKey: CharacterKey
+    text: string
+    start: number
+    frames: number
+    /** Position in the written rotation (its actions in order; absent for automatic entries) */
+    index?: number
+    /** Position in the opener (its actions in order), for the opener's own actions */
+    openerIndex?: number
+    /** The kit's own frame count, before a `frameOverrides` edit */
+    defaultFrames?: number
+    /** Its frame-data key (`actionFrameKey`, with the version its kit played) */
+    frameKey?: string
+    /** The version its kit played (a mode or stance's), if not the ordinary one */
+    variant?: ActionVariant
+    /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
+    optional?: true
+    /** A written wait: what the member is still doing in it (its kit's `waitDuring`) */
+    during?: string
+    /** A written interval outside Mizuki’s Dreamdrifter cloud range. */
+    outOfRange?: true
+  }[]
+  /** The kept rotation's written waits (W1.5), in the same form as `actions` */
+  waits?: SimulationResult['actions']
+  /**
+   * The kept rotation's Skill uses: each time a member's Skill cooldown starts (frame), held or
+   * pressed (what an ER calculator counts as a use: Durin's recast is not one)
+   */
+  skillUses?: { characterKey: CharacterKey; t: number; hold: boolean }[]
+  /** Each optional Skill the writer tried, including skips at the end of a loop. */
+  optionalSkills?: {
+    characterKey: CharacterKey
+    text: string
+    t: number
+    rotationStart: number
+    played: boolean
+  }[]
+  /**
+   * Optional full Bursts in the kept span that were skipped (not ready, or left out by
+   * `everyNthBursts`): lets `energyFromRotation` tell a cooldown-skipped `Q?` apart from one
+   * that fired every rotation.
+   */
+  skippedOptionalBursts?: { characterKey: CharacterKey; t: number }[]
+  /**
+   * The kept rotation's swaps: who to whom, when the swap began (frame), how long it took (the
+   * swap time) and how long it first waited for the 1 s swap cooldown
+   */
+  swaps?: {
+    from: CharacterKey
+    to: CharacterKey
+    start: number
+    frames: number
+    cooldown: number
+    /** A kit's own swap (Chiori's Tapestry) */
+    forced?: boolean
+  }[]
+  /**
+   * Time spent waiting for an action (or a swap) to be ready, in the kept rotations, frames: by
+   * what waited (`<member> <action>`, or `swap <member>`); a rotation that cannot keep its pace
+   * shows here
+   */
+  stalls?: Record<string, number>
+  /** The same waits one by one: what waited, from which frame, for how long */
+  stallSpans?: { label: string; t: number; frames: number }[]
+  /** Each member's actions' own frame data (before `frameData` edits), by `actionFrameKey` */
+  actionData?: Partial<
+    Record<
+      CharacterKey,
+      Record<
+        string,
+        {
+          frames: number
+          framesInto: Partial<Record<FrameKind, number>>
+          /** The action (for a version's row: its button) */
+          action?: Pick<RotationAction, 'kind' | 'count' | 'hold' | 'text'>
+          /** The version, for a mode or stance's own version of the action */
+          variant?: ActionVariant
+        }
+      >
+    >
+  >
+}
+
+/** The action kinds an action can cancel into (and `swap`: the next action is another member's) */
+export type FrameKind = RotationAction['kind'] | 'swap'
+
+/**
+ * A player's edit to a character's frame data for one action (see `actionFrameKey`): its length,
+ * its cancels into the next action, and a delay added to each of its hits.
+ */
+export interface ActionFrameEdit {
+  /** Its length; its own cancels shift by the same amount */
+  frames?: number
+  framesInto?: Partial<Record<FrameKind, number>>
+  hitDelay?: number
+}
+
+export type FrameData = Partial<
+  Record<CharacterKey, Record<string, ActionFrameEdit>>
+>
+
+/**
+ * The frame-data key of an action: skill / skillHold / burst / normal1…normal6 / charged / …, and
+ * `<key>@<version>` for a mode or stance's version of it (`skill@stride`)
+ */
+export const actionFrameKey = (
+  a: RotationAction,
+  variant?: Pick<ActionVariant, 'key'>
+) =>
+  (a.kind === 'skill'
+    ? a.hold
+      ? 'skillHold'
+      : 'skill'
+    : a.kind === 'normal'
+      ? `normal${a.count ?? 1}`
+      : a.kind) + (variant ? `@${variant.key}` : '')

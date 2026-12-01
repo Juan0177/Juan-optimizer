@@ -1,13 +1,13 @@
 import {
+  calibrateDirectStats,
+  type TeamOptMember,
+} from '@genshin-optimizer/engine/team'
+import {
   type ArtCharDatabase,
   type BuildTc,
   type DirectStatKey,
   initCharTC,
 } from '@genshin-optimizer/gi/db'
-import {
-  calibrateDirectStats,
-  type TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
 import { directStatsSets, type EnkaStatDraft } from './directStatsEnka'
 
 export type StatText = Partial<Record<DirectStatKey, string>>

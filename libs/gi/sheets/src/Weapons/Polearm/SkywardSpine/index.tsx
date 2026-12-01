@@ -1,51 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkywardSpine'
-
-const critRateInc = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const dmgPerc = [-1, 0.4, 0.55, 0.7, 0.85, 1]
-const atkSPD_ = percent(0.12)
-const critRate_ = subscript(input.weapon.refinement, critRateInc)
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmgPerc, { unit: '%' }),
-      input.total.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      critRate_,
-      atkSPD_,
-    },
-  },
-  {
-    dmg,
-  }
-)
+const { atkSPD_, critRate_, data, dmg, key } = weaponFormulas.SkywardSpine
 
 const sheet: IWeaponSheet = {
   document: [

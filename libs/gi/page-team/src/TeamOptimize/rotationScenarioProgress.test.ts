@@ -1,4 +1,4 @@
-import type { TeamOptStep } from '@genshin-optimizer/gi/ui'
+import type { TeamOptStep } from '@genshin-optimizer/engine/optimizers/team'
 import { describe, expect, it } from 'vitest'
 import { createTeamProgressTracker } from './rotationScenarioRun'
 

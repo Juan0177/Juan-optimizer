@@ -1,4 +1,4 @@
-import { KEEP_BASE_ROTATION } from '@genshin-optimizer/gi/ui'
+import { KEEP_BASE_ROTATION } from '@genshin-optimizer/engine/optimizers/rotation'
 import { describe, expect, it } from 'vitest'
 import { comboRotationOf, consRotationOf } from './ConsRotations'
 

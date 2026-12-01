@@ -1,8 +1,8 @@
 import { objKeyMap } from '@genshin-optimizer/common/util'
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, Team } from '@genshin-optimizer/gi/db'
-import type { TeamOptResult } from '@genshin-optimizer/gi/ui'
-import { teamOptMembers } from '@genshin-optimizer/gi/ui'
 
 /** The optimized members whose build differs from what they have now */
 export function changedMembers(

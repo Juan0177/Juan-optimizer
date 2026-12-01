@@ -1,11 +1,9 @@
-import type {
-  CharacterKey,
-  CharacterSheetKey,
-} from '@genshin-optimizer/gi/consts'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import { travelerSheet } from '../Traveler'
 import anemo from '../TravelerAnemoF/anemo'
 
-const key: CharacterSheetKey = 'TravelerAnemoM'
-const charKey: CharacterKey = 'TravelerAnemo'
-
-export default travelerSheet(key, charKey, anemo)
+export default travelerSheet(
+  'TravelerAnemoM',
+  characterFormulas.TravelerAnemoM,
+  anemo
+)

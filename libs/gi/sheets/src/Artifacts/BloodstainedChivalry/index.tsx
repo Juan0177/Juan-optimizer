@@ -1,34 +1,12 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'BloodstainedChivalry'
+const { condNode, condPath, data, key, set2, set4Charged, set4StamDec } =
+  artifactFormulas.BloodstainedChivalry
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.BloodstainedChivalry, 2, percent(0.25))
-const [condPath, condNode] = cond(key, 'defeat')
-const set4Charged = greaterEq(
-  input.artSet.BloodstainedChivalry,
-  4,
-  equal('hit', condNode, percent(0.5))
-)
-const set4StamDec = greaterEq(
-  input.artSet.BloodstainedChivalry,
-  4,
-  equal('hit', condNode, percent(1))
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    physical_dmg_: set2,
-    charged_dmg_: set4Charged,
-    staminaChargedDec_: set4StamDec,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

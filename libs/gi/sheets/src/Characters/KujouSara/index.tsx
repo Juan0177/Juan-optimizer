@@ -1,118 +1,38 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import {
-  constant,
   equal,
   greaterEq,
   infoMut,
   input,
   percent,
   prod,
-  subscript,
-  sum,
-  target,
-  unequal,
 } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'KujouSara'
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p2 = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-    ],
-  },
-  charged: {
-    aimed: skillParam_gen.auto[a++],
-    fullyAimed: skillParam_gen.auto[a++],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    dmg: skillParam_gen.skill[s++],
-    atkBonus: skillParam_gen.skill[s++],
-    duration: skillParam_gen.skill[s++][0],
-    cd: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    titanBreakerDmg: skillParam_gen.burst[b++],
-    stormClusterDmg: skillParam_gen.burst[b++],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive2: {
-    energyGen: skillParam_gen.passive2[p2++][0],
-    er: skillParam_gen.passive2[p2++][0],
-  },
-  constellation2: {
-    crowfeatherDmg: skillParam_gen.constellation2[0],
-  },
-  constellation6: {
-    atkInc: skillParam_gen.constellation6[0],
-  },
-} as const
-
-const [condSkillTenguAmbushPath, condSkillTenguAmbush] = cond(
+const {
+  atkIncRatio,
+  condC6,
+  condC6Path,
+  condSkillTenguAmbush,
+  condSkillTenguAmbushPath,
+  data,
+  dm,
+  dmgFormulas,
   key,
-  'TenguJuuraiAmbush'
-)
-const atkIncRatio = subscript(
-  input.total.skillIndex,
-  dm.skill.atkBonus.map((x) => x),
-  { unit: '%' }
-)
+  nodeC3,
+  nodeC5,
+} = characterFormulas.KujouSara
+
+const ct = charTemplates(key)
 const skillTenguAmbush_disp = equal(
   'TenguJuuraiAmbush',
   condSkillTenguAmbush,
   prod(input.base.atk, atkIncRatio),
   { path: 'atk', isTeamBuff: true }
 )
-// The rotation simulator's timeline: the buff is on the member that was on the field when a Tengu
-// Juurai took effect, for its 6 s (off the field too), as in game; otherwise the active character
-const [, condTimeline] = cond(key, 'timeline')
-const [, condTenguRecipient] = cond(key, 'tenguRecipient')
-const tenguOnTarget = sum(
-  equal(condTimeline, 'on', equal(condTenguRecipient, 'on', 1)),
-  unequal(
-    condTimeline,
-    'on',
-    equal(
-      condSkillTenguAmbush,
-      'TenguJuuraiAmbush',
-      equal(input.activeCharKey, target.charKey, 1)
-    )
-  )
-)
-const skillTenguAmbush_ = equal(
-  tenguOnTarget,
-  1,
-  prod(input.base.atk, atkIncRatio),
-  { path: 'atk', isTeamBuff: true }
-)
-
-const [condC6Path, condC6] = cond(key, 'c6')
 const c6ElectroCritDmg_disp = greaterEq(
   input.constellation,
   6,
@@ -122,82 +42,6 @@ const c6ElectroCritDmg_disp = greaterEq(
     equal('c6', condC6, percent(dm.constellation6.atkInc))
   )
 )
-// C6: only the characters whose ATK the Tengu Juurai increased
-const c6ElectroCritDmg_ = greaterEq(
-  input.constellation,
-  6,
-  equal(
-    tenguOnTarget,
-    1,
-    sum(
-      equal(condTimeline, 'on', percent(dm.constellation6.atkInc)),
-      unequal(
-        condTimeline,
-        'on',
-        equal('c6', condC6, percent(dm.constellation6.atkInc))
-      )
-    )
-  )
-)
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    aimed: dmgNode('atk', dm.charged.aimed, 'charged'),
-    fullyAimed: dmgNode('atk', dm.charged.fullyAimed, 'charged', {
-      hit: { ele: constant('electro') },
-    }),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    dmg: dmgNode('atk', dm.skill.dmg, 'skill'),
-    skillTenguAmbush_,
-  },
-  burst: {
-    titanbreaker: dmgNode('atk', dm.burst.titanBreakerDmg, 'burst'),
-    stormcluster: dmgNode('atk', dm.burst.stormClusterDmg, 'burst'),
-  },
-  passive2: {
-    energyRegen: infoMut(
-      greaterEq(
-        input.asc,
-        4,
-        prod(input.total.enerRech_, dm.passive2.energyGen)
-      ),
-      { name: stg('energyRegen'), fixed: 2 }
-    ),
-  },
-  constellation2: {
-    // 30% of the Ambush's multiplier (flat additions such as Aggravate are not scaled down)
-    dmg: greaterEq(
-      input.constellation,
-      2,
-      dmgNode(
-        'atk',
-        dm.skill.dmg.map((x) => x * dm.constellation2.crowfeatherDmg),
-        'skill'
-      )
-    ),
-  },
-}
-const nodeC3 = greaterEq(input.constellation, 3, 3)
-const nodeC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: nodeC5,
-    burstBoost: nodeC3,
-  },
-  teamBuff: {
-    premod: {
-      electro_critDMG_: c6ElectroCritDmg_,
-    },
-    total: {
-      atk: skillTenguAmbush_,
-    },
-  },
-})
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [

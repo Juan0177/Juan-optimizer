@@ -1,27 +1,29 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import type { Team } from '@genshin-optimizer/gi/db'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   FightEstimate,
   FightTeam,
   StygianRes,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/fight'
 import {
   appliedStygianPreset,
   enemyFight,
   enemyHpOf,
   FIGHT_LIMIT,
+  MOONGECKO_BOSS,
+  stygianDifficulties,
+  stygianFightModelled,
+  teamDps,
+} from '@genshin-optimizer/engine/fight'
+import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import type { Team } from '@genshin-optimizer/gi/db'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import {
   FightBreakdown,
   formatCompact,
   formatDuration,
-  MOONGECKO_BOSS,
   StygianResSummary,
-  stygianDifficulties,
-  stygianFightModelled,
   stygianPhaseName,
-  teamDps,
 } from '@genshin-optimizer/gi/ui'
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded'
 import {

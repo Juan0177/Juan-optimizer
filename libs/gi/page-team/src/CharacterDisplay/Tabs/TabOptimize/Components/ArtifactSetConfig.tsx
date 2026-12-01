@@ -462,7 +462,7 @@ function SetConfigDialog({
     [artSetExclusion, saveExclusion]
   )
   // the basic view: a set used (both its bonuses allowed) or not (neither)
-  const useSets = useCallback(
+  const allowSets = useCallback(
     (setKeys: readonly ArtifactSetKey[], use: boolean) => {
       const next = deepClone(artSetExclusion)
       for (const setKey of setKeys) {
@@ -474,9 +474,9 @@ function SetConfigDialog({
     },
     [artSetExclusion, saveExclusion]
   )
-  const useSet = useCallback(
-    (setKey: ArtifactSetKey, use: boolean) => useSets([setKey], use),
-    [useSets]
+  const allowSet = useCallback(
+    (setKey: ArtifactSetKey, use: boolean) => allowSets([setKey], use),
+    [allowSets]
   )
   const forced = forcedSet(
     artSetExclusion,
@@ -634,8 +634,8 @@ function SetConfigDialog({
             label={t('artSetConfig.bulk.sets', 'Sets')}
             allowed={used}
             total={total}
-            onAll={() => useSets(configurableSetKeys, true)}
-            onNone={() => useSets(configurableSetKeys, false)}
+            onAll={() => allowSets(configurableSetKeys, true)}
+            onNone={() => allowSets(configurableSetKeys, false)}
           />
         )}
         <Tooltip
@@ -721,7 +721,7 @@ function SetConfigDialog({
               conditional[setKey] as Record<string, string> | undefined
             }
             advanced={advanced}
-            onUse={useSet}
+            onUse={allowSet}
             onToggle={toggleSet}
             onOnly4={onlyThis4}
             onCondition={setCondition}

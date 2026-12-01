@@ -1,29 +1,11 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data, Info } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, percent, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'Berserker'
+const { condNode, condPath, data, key, set2, set4 } = artifactFormulas.Berserker
+
 const setHeader = setHeaderTemplate(key)
-
-const critRate_info: Info = { path: 'critRate_' }
-const set2 = greaterEq(input.artSet.Berserker, 2, percent(0.12), critRate_info)
-const [condPath, condNode] = cond(key, 'hp')
-const set4 = greaterEq(
-  input.artSet.Berserker,
-  4,
-  equal('70', condNode, percent(0.24)),
-  critRate_info
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    critRate_: sum(set2, set4),
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

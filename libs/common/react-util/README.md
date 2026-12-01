@@ -1,7 +1,3 @@
 # react-util
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test react-util` to execute the unit tests via [Vitest](https://vitest.dev/).
+Generic React hooks. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

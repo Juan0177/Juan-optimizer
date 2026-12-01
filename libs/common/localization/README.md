@@ -1,3 +1,3 @@
 # common-localization
 
-This library was generated with [Nx](https://nx.dev).
+The localization generator (an Nx executor). Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

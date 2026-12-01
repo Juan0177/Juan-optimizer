@@ -1,39 +1,16 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customHealNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TravelersHandySword'
-
-const hpRegenSrc = [-1, 0.01, 0.0125, 0.015, 0.0175, 0.02]
-const heal = equal(
-  input.weapon.key,
-  key,
-  customHealNode(
-    prod(
-      subscript(input.weapon.refinement, hpRegenSrc, { unit: '%' }),
-      input.total.hp
-    )
-  )
-)
-const data = dataObjForWeaponSheet(key, undefined, { heal })
+const { data, heal, key } = weaponFormulas.TravelersHandySword
 
 const sheet: IWeaponSheet = {
   document: [
     {
       header: headerTemplate(key, st('base')),
-      fields: [
-        { node: infoMut(heal, { name: stg('healing'), variant: 'heal' }) },
-      ],
+      fields: [{ node: infoMut(heal, { name: stg('healing') }) }],
     },
   ],
 }

@@ -1,9 +1,9 @@
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type {
-  KqmBuild,
   KqmCardData,
   KqmCardDetails,
   KqmMemberStats,

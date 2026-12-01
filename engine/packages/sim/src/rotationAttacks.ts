@@ -1,0 +1,654 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
+import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import { GEAR_KEYS } from './gearEffects'
+import type { SimulationResult } from './simulationTypes'
+import type { SimBuffOwner, SimBuffWindow, SimHit } from './types'
+
+/**
+ * The last of the kept rotations alone (what a timeline shows), from a run that kept several:
+ * its hits (the counted buffs' hit indices remapped), actions, waits, swaps and auras; waits per
+ * rotation (`stalls`, averaged). Each sample is cut the same way. A run that kept one: itself.
+ */
+export function lastRotation(sim: SimulationResult): SimulationResult {
+  if (sim.samples?.length) {
+    const samples = sim.samples.map(({ probability, result }) => ({
+      probability,
+      result: lastRotation(result),
+    }))
+    const first = samples[0].result
+    return {
+      ...sim,
+      hits: first.hits,
+      start: first.start,
+      rotationStarts: first.rotationStarts,
+      countedBuffs: first.countedBuffs,
+      actions: first.actions,
+      waits: first.waits,
+      skillUses: first.skillUses,
+      optionalSkills: first.optionalSkills,
+      skippedOptionalBursts: first.skippedOptionalBursts,
+      swaps: first.swaps,
+      stallSpans: first.stallSpans,
+      ...(first.auras && { auras: first.auras }),
+      samples,
+      frames: samples.reduce((n, s) => n + s.probability * s.result.frames, 0),
+      stalls: samples.reduce<Record<string, number>>((out, s) => {
+        for (const [label, frames] of Object.entries(s.result.stalls ?? {}))
+          out[label] = (out[label] ?? 0) + s.probability * frames
+        return out
+      }, {}),
+    }
+  }
+  const starts = sim.rotationStarts
+  if (!starts || starts.length < 2) return sim
+  let from = starts[starts.length - 1]
+  let end = sim.start + sim.frames
+  // A rotation that starts by waiting for a cooldown left from the one before (Odette EE alone):
+  // shown from its first action, the wait at its end. (The one before it, played the same, from
+  // its first action to the last one's.)
+  const firstAt = (a: number, b: number) =>
+    Math.min(
+      ...[...sim.actions, ...(sim.waits ?? [])]
+        .filter((x) => x.index === 0 && x.start >= a && x.start < b)
+        .map((x) => x.start)
+    )
+  const prev = starts[starts.length - 2]
+  const lastFirst = firstAt(from, end)
+  const prevFirst = firstAt(prev, from)
+  if (
+    Number.isFinite(lastFirst) &&
+    Number.isFinite(prevFirst) &&
+    sim.stallSpans?.some((w) => w.t >= from && w.t < lastFirst)
+  ) {
+    from = prevFirst
+    end = lastFirst
+  }
+  const within = (t: number) => t >= from && t < end
+  const index = new Map<number, number>()
+  const hits: SimHit[] = []
+  sim.hits.forEach((h, i) => {
+    if (!within(h.t)) return
+    index.set(i, hits.length)
+    hits.push(h)
+  })
+  const countedBuffs = sim.countedBuffs
+    .map((b) => ({
+      ...b,
+      hits: new Set(
+        [...b.hits].flatMap((i) => (index.has(i) ? [index.get(i)!] : []))
+      ),
+    }))
+    .filter((b) => b.hits.size)
+  const auras = sim.auras && [
+    { t: from, auras: sim.auras.filter((a) => a.t <= from).pop()?.auras ?? {} },
+    ...sim.auras.filter((a) => a.t > from && a.t < end),
+  ]
+  return {
+    ...sim,
+    ...(auras && { auras }),
+    hits,
+    start: from,
+    frames: end - from,
+    rotationStarts: [from],
+    countedBuffs,
+    actions: sim.actions.filter((a) => within(a.start)),
+    waits: sim.waits?.filter((a) => within(a.start)),
+    skillUses: sim.skillUses?.filter((u) => within(u.t)),
+    optionalSkills: sim.optionalSkills?.filter(
+      (s) => s.rotationStart === from || (from !== starts.at(-1) && within(s.t))
+    ),
+    skippedOptionalBursts: sim.skippedOptionalBursts?.filter((s) =>
+      within(s.t)
+    ),
+    swaps: sim.swaps?.filter((w) => within(w.start)),
+    stallSpans: sim.stallSpans?.filter((w) => within(w.t)),
+    stalls: Object.fromEntries(
+      Object.entries(sim.stalls ?? {}).map(([label, frames]) => [
+        label,
+        frames / starts.length,
+      ])
+    ),
+  }
+}
+
+/** gcsim's Lunar / Stellar Swirl contributor multipliers, by rank */
+export const REACTION_NAMES: Record<string, string> = {
+  vaporize: 'Vaporize',
+  melt: 'Melt',
+  aggravate: 'Aggravate',
+  spread: 'Spread',
+}
+
+export const sameRef = (
+  a: { owner: string; path: string[] },
+  b: { owner: string; path: string[] }
+) => a.owner === b.owner && a.path.join('.') === b.path.join('.')
+
+/** A buff's key: its owner and path (`sameRef` as one string) */
+export const refKey = (a: { owner: string; path: string[] }) =>
+  `${a.owner}|${a.path.join('.')}`
+
+/** A hitlag window's end so far, and the enemy's pause read last (`extendHitlagEnd`) */
+export type HitlagEnd = { end: number; enemyPauseEnd: number }
+
+/**
+ * A hitlag window's end for a character: lengthened by the pauses in it, read in order from the
+ * `from`th (the character's own, or the enemy's for an enemy window). Updates `at` and returns it
+ */
+export function extendHitlagEnd(
+  window: SimBuffWindow,
+  character: CharacterKey,
+  pauses: readonly Pick<
+    SimHit,
+    'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
+  >[],
+  from: number,
+  at: HitlagEnd
+) {
+  for (let i = from; i < pauses.length; i++) {
+    const pause = pauses[i]
+    if (
+      (window.hitlag === 'enemy' || pause.characterKey === character) &&
+      pause.t >= window.start &&
+      pause.t < at.end
+    ) {
+      if (window.hitlag === 'enemy') {
+        const next =
+          pause.t + (pause.enemyAnimationPause ?? pause.animationPause ?? 0)
+        at.end += Math.max(0, next - Math.max(pause.t, at.enemyPauseEnd))
+        at.enemyPauseEnd = Math.max(at.enemyPauseEnd, next)
+      } else at.end += pause.animationPause ?? 0
+    }
+  }
+  return at
+}
+
+/** A buff's state from its windows on at a moment ('' when none is) */
+export function windowsValue(path: string[], on: SimBuffWindow[]) {
+  if (!on.length) return ''
+  // stacking windows (e.g. Columbina's A1, one per Gravity Interference): the count
+  if (
+    on.every((w) => w.value === '1') &&
+    (path[1]?.toLowerCase().includes('stack') ||
+      on.some((w) => w.max !== undefined))
+  )
+    return `${Math.min(Math.max(...on.map((w) => w.max ?? 3)), on.length)}`
+  return on.reduce((latest, w) => (w.start >= latest.start ? w : latest)).value
+}
+
+/** Every buff the simulation decides, and its state at each hit ('' when off) */
+function buffStates(
+  sim: SimulationResult,
+  declared: { owner: SimBuffOwner; path: string[] }[] = [],
+  /** The members' own states (`SimBuffWindow.offOnly` buffs count only where one is saved) */
+  current?: (owner: SimBuffOwner, path: string[]) => string | undefined
+) {
+  const pauses =
+    sim.hitlagEvents ??
+    sim.hits.filter((h) => h.path.join('.') === '_marker.hitlag')
+  const ends = new Map<SimBuffWindow, Map<CharacterKey, number>>()
+  const endAt = (window: SimBuffWindow, character: CharacterKey) => {
+    if (!window.hitlag) return window.end
+    let byCharacter = ends.get(window)
+    if (!byCharacter) ends.set(window, (byCharacter = new Map()))
+    const cached = byCharacter.get(character)
+    if (cached !== undefined) return cached
+    const { end } = extendHitlagEnd(window, character, pauses, 0, {
+      end: window.end,
+      enemyPauseEnd: -1,
+    })
+    byCharacter.set(character, end)
+    return end
+  }
+  // (every lookup by a buff's key, made once: a rotation has thousands of hits and windows)
+  const refs = [...declared]
+  const known = new Set(declared.map(refKey))
+  for (const b of [
+    ...(sim.simOnlyBuffs ?? []),
+    ...sim.buffWindows,
+    ...sim.countedBuffs,
+    ...sim.hits.flatMap((h) => h.states ?? []),
+  ]) {
+    if (b.path[1]?.startsWith('_')) continue
+    const key = refKey(b)
+    if (known.has(key)) continue
+    known.add(key)
+    refs.push({ owner: b.owner, path: b.path })
+  }
+  const keys = refs.map(refKey)
+  /** Each buff's entries, in the simulation's order */
+  const byKey = <T extends { owner: string; path: string[] }>(list: T[]) => {
+    const map = new Map<string, T[]>()
+    for (const item of list) {
+      const key = refKey(item)
+      const entries = map.get(key)
+      if (entries) entries.push(item)
+      else map.set(key, [item])
+    }
+    return map
+  }
+  const windowsOf = byKey(sim.buffWindows)
+  const countedOf = byKey(sim.countedBuffs)
+  const offOnly = keys.map((key) => windowsOf.get(key)?.every((w) => w.offOnly))
+  const blank = refs.map(
+    (ref, r) => offOnly[r] && !current?.(ref.owner, ref.path)
+  )
+  const lateWindows = sim.buffWindows.filter((w) => w.late && w.end > w.start)
+  /** The buffs with a window written after the fact (`SimBuffWindow.late`) on at `t` */
+  const lateAt = (t: number, character: CharacterKey) => {
+    const late = new Set<string>()
+    for (const w of lateWindows)
+      if (
+        w.start <= t &&
+        t < endAt(w, character) &&
+        (!w.recipient || w.recipient === character)
+      )
+        late.add(refKey(w))
+    return late
+  }
+  const stateAt = (hit: SimHit, index: number) => {
+    // (the hit's own states by buff; the first one for a buff, as `find` took it)
+    let snapshots: Map<string, string> | undefined
+    if (hit.states?.length) {
+      snapshots = new Map()
+      for (const s of hit.states) {
+        const key = refKey(s)
+        if (!snapshots.has(key)) snapshots.set(key, s.value)
+      }
+    }
+    return refs.map((ref, r) => {
+      if (blank[r]) return ''
+      const key = keys[r]
+      const snapshot = snapshots?.get(key)
+      if (snapshot !== undefined) return snapshot
+      // counted buffs (one entry per cast or value): the entry that counts this hit
+      const counted = countedOf.get(key)
+      if (counted?.length)
+        return counted.find((c) => c.hits.has(index))?.value ?? ''
+      const on = (windowsOf.get(key) ?? []).filter(
+        (w) =>
+          w.start <= hit.t &&
+          hit.t < endAt(w, hit.characterKey) &&
+          (!w.recipient || w.recipient === hit.characterKey)
+      )
+      return windowsValue(ref.path, on)
+    })
+  }
+  /** A list of states as each buff's value (the first one for a buff; '' if none) */
+  const valuesFrom = (
+    states: { owner: string; path: string[]; value: string }[]
+  ) => {
+    const by = new Map<string, string>()
+    for (const s of states) {
+      const key = refKey(s)
+      if (!by.has(key)) by.set(key, s.value)
+    }
+    return keys.map((key) => by.get(key) ?? '')
+  }
+  return { refs, keys, stateAt, valuesFrom, lateAt, offOnly }
+}
+
+/**
+ * The state each buff the simulation decides is in for most of the rotation's damage (by hits),
+ * among the hits it covers: the team's own conditional is set to it, so the buff shows on in
+ * Team Optimize, and the attacks outside it turn it off.
+ */
+export function rotationBuffDefaults(
+  sim: SimulationResult
+): { owner: SimBuffOwner; path: string[]; value: string }[] {
+  const refs: { owner: SimBuffOwner; path: string[] }[] = []
+  const indexOf = new Map<string, number>()
+  const weights: Map<string, number>[] = []
+  for (const { result, probability } of sim.samples ?? [
+    { result: sim, probability: 1 },
+  ]) {
+    const { refs: sampleRefs, keys, stateAt } = buffStates(result)
+    const indices = sampleRefs.map((ref, r) => {
+      const found = indexOf.get(keys[r])
+      if (found !== undefined) return found
+      indexOf.set(keys[r], refs.length)
+      refs.push(ref)
+      weights.push(new Map())
+      return refs.length - 1
+    })
+    result.hits.forEach((hit, index) => {
+      if (hit.path[0].startsWith('_')) return
+      stateAt(hit, index).forEach((state, i) => {
+        const weight = weights[indices[i]]
+        if (state)
+          weight.set(
+            state,
+            (weight.get(state) ?? 0) + probability * (hit.weight ?? 1)
+          )
+      })
+    })
+  }
+  return refs.flatMap((ref, i) => {
+    const best = [...weights[i]].sort((a, b) => b[1] - a[1])[0]
+    return best ? [{ ...ref, value: best[0] }] : []
+  })
+}
+
+/**
+ * The simulation as Team Optimize attacks: hits of the same node, member on the field and buff
+ * states are one attack; each modelled buff is set on (`states`) or off (a 0-hit `limits` entry)
+ * for it, whatever the member's own conditional says.
+ */
+export function rotationAttacks(
+  sim: SimulationResult,
+  /**
+   * The member's own state of a conditional (its loadout's): an attack only carries the buffs
+   * whose state differs from it (on when it is off, off when it is on)
+   */
+  current: (owner: SimBuffOwner, path: string[]) => string | undefined = () =>
+    undefined,
+  declared: { owner: SimBuffOwner; path: string[] }[] = [],
+  /**
+   * Filled with each hit's attack (its member's attack at `index`), for a simulation without
+   * samples: what a timeline reads a hit's damage from
+   */
+  hitAttacks?: Map<SimHit, { characterKey: CharacterKey; index: number }>,
+  /** Keep simulated gear states independent of defaults derived from the attack list. */
+  explicitGear = false
+): Partial<Record<CharacterKey, TeamOptAttack[]>> {
+  if (sim.samples) {
+    // A buff that exists only in one sample must still be explicitly off in
+    // the others, including when the saved loadout/default has it enabled.
+    const refs = [...declared]
+    const known = new Set(declared.map(refKey))
+    for (const { result } of sim.samples)
+      for (const ref of buffStates(result).refs) {
+        const key = refKey(ref)
+        if (known.has(key)) continue
+        known.add(key)
+        refs.push(ref)
+      }
+    const groups = new Map<
+      string,
+      { member: CharacterKey; attack: TeamOptAttack }
+    >()
+    for (const { probability, result } of sim.samples)
+      for (const [member, attacks] of Object.entries(
+        rotationAttacks(result, current, refs, undefined, explicitGear)
+      ))
+        for (const attack of attacks) {
+          const key = JSON.stringify([member, { ...attack, hits: undefined }])
+          const group = groups.get(key)
+          if (group) group.attack.hits += attack.hits * probability
+          else
+            groups.set(key, {
+              member: member as CharacterKey,
+              attack: { ...attack, hits: attack.hits * probability },
+            })
+        }
+    const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
+    for (const { member, attack } of groups.values())
+      (out[member] ??= []).push(attack)
+    return out
+  }
+  const { refs, keys, stateAt, valuesFrom, lateAt, offOnly } = buffStates(
+    sim,
+    declared,
+    current
+  )
+  const groups = new Map<
+    string,
+    {
+      hit: SimHit
+      states: string[]
+      count: number
+      contributorStates?: TeamOptAttack['reactionContributorStates']
+      /** The simulation's hits it stands for */
+      sources: SimHit[]
+    }
+  >()
+  const explicit = refs.map(
+    (ref, i) => explicitGear && !offOnly[i] && GEAR_KEYS.has(ref.path[0])
+  )
+  // The saved baseline is fixed for this conversion. Resolve it once per buff,
+  // since a lookup can read the team database and evaluate gear rules.
+  const defaults = refs.map((ref, i) =>
+    explicit[i] ? undefined : current(ref.owner, ref.path)
+  )
+  const add = (hit: SimHit, states: string[], w: number, source: SimHit) => {
+    const contributorStates = hit.contributors?.length
+      ? Object.fromEntries(
+          [...new Set(hit.contributors)].slice(0, 4).map((characterKey) => {
+            const values = stateAt({ ...hit, characterKey }, -1)
+            return [
+              characterKey,
+              refs.map((ref, i) => ({ ...ref, value: values[i] })),
+            ]
+          })
+        )
+      : undefined
+    const key = [
+      JSON.stringify(contributorStates ?? {}),
+      hit.characterKey,
+      hit.path.join('.'),
+      hit.label,
+      hit.element,
+      JSON.stringify(hit.contributors ?? []),
+      hit.onField,
+      hit.reaction ?? '',
+      JSON.stringify(hit.healing ?? []),
+      snapshotKeys.get(hit) ?? JSON.stringify(hit.statSnapshots ?? []),
+      hit.talentMultiplier ?? 1,
+      JSON.stringify(hit.bonusStats ?? {}),
+      ...states,
+    ].join('|')
+    const g = groups.get(key)
+    if (g) {
+      g.count += w
+      g.sources.push(source)
+    } else
+      groups.set(key, {
+        hit,
+        states,
+        count: w,
+        contributorStates,
+        sources: [source],
+      })
+  }
+  /**
+   * gcsim's snapshotDelay: a hit whose attacker's buffs changed between its snapshot and its
+   * impact takes its offensive stats as they were at the snapshot (enemy debuffs at impact).
+   */
+  const snapshotKeys = new WeakMap<SimHit, string>()
+  const withCastSnapshot = (
+    hit: SimHit,
+    states: string[],
+    index: number
+  ): SimHit => {
+    if (hit.snapshotT === undefined) return hit
+    const onField = hit.snapshotOnField ?? hit.onField ?? hit.characterKey
+    const atSnapshot = () =>
+      stateAt({ ...hit, t: hit.snapshotT!, onField, states: undefined }, index)
+    // (a set's or weapon's window written after the snapshot, for frames before it: as it was)
+    let snapshotStates = hit.snapshotStates
+    if (snapshotStates) {
+      const late = lateAt(hit.snapshotT, hit.characterKey)
+      if (late.size) {
+        const settled = atSnapshot()
+        snapshotStates = [
+          ...refs.flatMap((ref, i) =>
+            late.has(keys[i]) ? [{ ...ref, value: settled[i] }] : []
+          ),
+          ...snapshotStates.filter((x) => !late.has(refKey(x))),
+        ]
+      }
+    }
+    const then = snapshotStates ? valuesFrom(snapshotStates) : atSnapshot()
+    // (the hit's own snapshotted states stand at both times)
+    const own = new Set(hit.states?.map(refKey))
+    if (then.every((v, i) => v === states[i] || own.has(keys[i]))) return hit
+    const move =
+      hit.tag === 'plunge'
+        ? 'plunging'
+        : (['normal', 'charged', 'skill', 'burst'] as const).find(
+            (m) => m === hit.tag
+          )
+    const stats = [
+      'atk',
+      'hp',
+      'def',
+      'eleMas',
+      'critRate_',
+      'critDMG_',
+      'all_dmg_',
+      `${hit.element}_dmg_`,
+      ...(move ? [`${move}_dmg_`] : []),
+    ] as InputPremodKey[]
+    const out: SimHit = {
+      ...hit,
+      statSnapshots: [
+        ...(hit.statSnapshots ?? []),
+        ...stats
+          .filter(
+            (stat) =>
+              !hit.statSnapshots?.some(
+                (s) =>
+                  (!s.characterKey || s.characterKey === hit.characterKey) &&
+                  s.stat === stat &&
+                  s.path.join('.') === `total.${stat}`
+              )
+          )
+          .map((stat) => ({
+            stat,
+            path: ['total', stat],
+            t: hit.snapshotT!,
+            onField,
+            // (the hit's own states hold at the snapshot too, unless it snapshotted another value)
+            ...(snapshotStates
+              ? {
+                  states: [
+                    ...snapshotStates,
+                    ...(hit.states ?? []).filter(
+                      (x) => !snapshotStates!.some((y) => sameRef(x, y))
+                    ),
+                  ],
+                }
+              : {}),
+          })),
+      ],
+    }
+    // (grouped by the buffs it snapshotted, not by its frame)
+    snapshotKeys.set(
+      out,
+      `${onField}|${stats.join(',')}|${then.join('|')}|${JSON.stringify(hit.statSnapshots ?? [])}`
+    )
+    return out
+  }
+  sim.hits.forEach((h, index) => {
+    if (h.path[0].startsWith('_')) return
+    const states = stateAt(h, index)
+    const hit = withCastSnapshot(h, states, index)
+    const w = hit.weight ?? 1
+    // (a reaction with contributors stays on its trigger: they roll crit independently before
+    // ranking, so a static split of average damage cannot represent the native expectation)
+    add(hit, states, w, h)
+  })
+  const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
+  for (const {
+    hit,
+    states,
+    count,
+    contributorStates,
+    sources,
+  } of groups.values()) {
+    const attack: TeamOptAttack = {
+      path: hit.path,
+      hits: Math.round(count * 100) / 100,
+      hitMode: 'avgHit',
+      element: hit.element,
+      ...(hit.talentMultiplier !== undefined
+        ? { talentMultiplier: hit.talentMultiplier }
+        : {}),
+      ...(hit.bonusStats ? { bonusStats: hit.bonusStats } : {}),
+      ...(hit.contributors?.length
+        ? {
+            reactionContributors: [...new Set(hit.contributors)].slice(0, 4),
+            reactionContributorStates: contributorStates,
+          }
+        : {}),
+      ...(hit.onField ? { onField: hit.onField } : {}),
+      ...(hit.reaction ? { reaction: hit.reaction } : {}),
+      ...(hit.healing ? { healing: hit.healing } : {}),
+      ...(hit.statSnapshots
+        ? {
+            statSnapshots: hit.statSnapshots.map((snapshot) => {
+              const values = snapshot.states
+                ? valuesFrom(snapshot.states)
+                : stateAt(
+                    {
+                      ...hit,
+                      characterKey: snapshot.characterKey ?? hit.characterKey,
+                      t: snapshot.t,
+                      onField: snapshot.onField,
+                      states: undefined,
+                    },
+                    -1
+                  )
+              // Native attack modifiers stay live even when the attack's base stats snapshot.
+              if (
+                ['total', 'premod'].includes(snapshot.path[0]) &&
+                (!snapshot.characterKey ||
+                  snapshot.characterKey === hit.characterKey)
+              )
+                refs.forEach((ref, i) => {
+                  if (
+                    (snapshot.stat === 'critRate_' &&
+                      [
+                        'resonance.ShatteringIce',
+                        'BlizzardStrayer.state',
+                        'Lavawalker.state',
+                        'Thundersoother.state',
+                      ].includes(ref.path.join('.'))) ||
+                    (snapshot.stat === 'all_dmg_' &&
+                      ref.path.join('.') === 'Furina.burstFanfare')
+                  )
+                    values[i] = states[i]
+                })
+              return {
+                ...(snapshot.characterKey
+                  ? { characterKey: snapshot.characterKey }
+                  : {}),
+                ...(snapshot.recipient
+                  ? { recipient: snapshot.recipient }
+                  : {}),
+                stat: snapshot.stat,
+                path: snapshot.path,
+                onField: snapshot.onField,
+                states: refs.map((ref, i) => ({ ...ref, value: values[i] })),
+              }
+            }),
+          }
+        : {}),
+      description: hit.reaction
+        ? `${hit.label} (${REACTION_NAMES[hit.reaction]})`
+        : hit.label,
+    }
+    const on = refs.flatMap((ref, i) =>
+      states[i] && (explicit[i] || defaults[i] !== states[i])
+        ? [{ owner: ref.owner, path: ref.path, value: states[i] }]
+        : []
+    )
+    const off = refs.flatMap((ref, i) =>
+      !states[i] && (explicit[i] || defaults[i])
+        ? [{ owner: ref.owner, path: ref.path, hits: 0 }]
+        : []
+    )
+    if (on.length) attack.states = on
+    if (off.length) attack.limits = off
+    const list = (out[hit.characterKey] ??= [])
+    if (hitAttacks)
+      for (const source of sources)
+        hitAttacks.set(source, {
+          characterKey: hit.characterKey,
+          index: list.length,
+        })
+    list.push(attack)
+  }
+  return out
+}

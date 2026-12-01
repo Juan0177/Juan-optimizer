@@ -1,42 +1,19 @@
-import { objKeyMap, objKeyValMap, range } from '@genshin-optimizer/common/util'
-import {
-  allStellarReactionKeys,
-  type WeaponKey,
-} from '@genshin-optimizer/gi/consts'
-import { equal, input, lookup, prod, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'WhitelakeFrostfeather'
-
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const passiveRange = range(1, 3)
-const atk_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const atk_ = lookup(
+const {
+  atk_,
   condPassive,
-  objKeyMap(passiveRange, (i) =>
-    prod(i, subscript(input.weapon.refinement, atk_arr, { unit: '%' }))
-  ),
-  0
-)
-const stellar_critDMG_arr = [-1, 0.5, 0.65, 0.8, 0.95, 1.1]
-const stellar_critDMG_obj = objKeyValMap(allStellarReactionKeys, (k) => [
-  `${k}_critDMG_`,
-  equal(
-    condPassive,
-    '3',
-    subscript(input.weapon.refinement, stellar_critDMG_arr)
-  ),
-])
+  condPassivePath,
+  data,
+  key,
+  passiveRange,
+  stellar_critDMG_obj,
+} = weaponFormulas.WhitelakeFrostfeather
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_: atk_,
-    ...stellar_critDMG_obj,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

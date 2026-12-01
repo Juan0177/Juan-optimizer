@@ -1,33 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'MailedFlower'
+const { atk_, condPassive, condPassivePath, data, eleMas, key } =
+  weaponFormulas.MailedFlower
 
 const [, trm] = trans('weapon', key)
-
-const atk_arr = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const eleMasArr = [-1, 48, 60, 72, 84, 96]
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const atk_ = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, atk_arr, { unit: '%' })
-)
-const eleMas = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    eleMas,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

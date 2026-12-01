@@ -1,17 +1,15 @@
+import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmTalentLevel,
+  kqmWeaponData,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  KqmResult,
-  RunEnemy,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
-import {
-  EnemySummary,
-  kqmTalentLevel,
-  kqmWeaponData,
-} from '@genshin-optimizer/gi/ui'
+import type { RunEnemy } from '@genshin-optimizer/gi/ui'
+import { EnemySummary } from '@genshin-optimizer/gi/ui'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'

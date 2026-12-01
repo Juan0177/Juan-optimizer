@@ -2,6 +2,13 @@ import {
   BootstrapTooltip,
   InfoTooltipInline,
 } from '@genshin-optimizer/common/ui'
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmArtifactStats,
+  kqmBuildRarity,
+  kqmChosenRolls,
+  kqmWeaponData,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSetKey,
@@ -9,17 +16,12 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import { KQM_FIXED_ROLLS } from '@genshin-optimizer/gi/solver'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
-import type { KqmBuild } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactSetName,
   ArtifactSetTooltip,
-  KQM_FIXED_ROLLS,
-  kqmArtifactStats,
-  kqmBuildRarity,
-  kqmChosenRolls,
-  kqmWeaponData,
   quickTooltipProps,
   statName,
   WeaponName,

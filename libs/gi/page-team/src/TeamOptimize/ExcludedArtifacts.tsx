@@ -5,6 +5,7 @@ import {
   InfoTooltipInline,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
@@ -17,7 +18,6 @@ import {
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactCardNano,
   ArtifactSetAutocomplete,

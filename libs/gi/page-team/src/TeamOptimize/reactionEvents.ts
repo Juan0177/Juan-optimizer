@@ -1,5 +1,5 @@
+import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimHit, SimulationResult } from '@genshin-optimizer/gi/ui'
 
 /** The reactions a damaging hit carries itself (`SimHit.reaction`); the others are hits of their own */
 const ON_THE_HIT = new Set(['vaporize', 'melt', 'aggravate', 'spread'])

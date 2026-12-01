@@ -1,65 +1,13 @@
-import { objKeyMap } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { allElementKeys } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  input,
-  lookup,
-  naught,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'MistsplitterReforged'
+const { condNode, condPath, data, key, passive_dmg_, stacks, stacks_dmg_ } =
+  weaponFormulas.MistsplitterReforged
+
 const [, trm] = trans('weapon', key)
-
-const stacks = ['1', '2', '3'] as const
-const passiveRefine = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const stacksRefine = {
-  '1': [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
-  '2': [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
-  '3': [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
-}
-const [condPath, condNode] = cond(key, 'MistsplittersEmblem')
-const passive_dmg_ = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    `${ele}_dmg_`,
-    subscript(input.weapon.refinement, passiveRefine, { path: `${ele}_dmg_` }),
-  ])
-)
-const stacks_dmg_ = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    `${ele}_dmg_`,
-    equal(
-      input.charEle,
-      ele,
-      lookup(
-        condNode,
-        objKeyMap(stacks, (stack) =>
-          subscript(input.weapon.refinement, stacksRefine[stack])
-        ),
-        naught,
-        { path: `${ele}_dmg_` }
-      )
-    ),
-  ])
-)
-const allEle_dmg_ = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    `${ele}_dmg_`,
-    sum(passive_dmg_[`${ele}_dmg_`], stacks_dmg_[`${ele}_dmg_`]),
-  ])
-)
-
-export const data = dataObjForWeaponSheet(key, {
-  premod: {
-    ...allEle_dmg_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

@@ -1,34 +1,21 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
-import { cond, stg, trans } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { stg, trans } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'ShimenawasReminiscence'
+const {
+  data,
+  key,
+  set2,
+  set4Charged,
+  set4Norm,
+  set4Plunge,
+  usedEnergyState,
+  usedEnergyStatePath,
+} = artifactFormulas.ShimenawasReminiscence
+
 const setHeader = setHeaderTemplate(key)
 const [, trm] = trans('artifact', key)
-
-const [usedEnergyStatePath, usedEnergyState] = cond(key, 'usedEnergy')
-
-const set2 = greaterEq(input.artSet.ShimenawasReminiscence, 2, percent(0.18))
-const set4Norm = greaterEq(
-  input.artSet.ShimenawasReminiscence,
-  4,
-  equal('used', usedEnergyState, percent(0.5))
-)
-const set4Charged = { ...set4Norm }
-const set4Plunge = { ...set4Norm }
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: set2,
-    normal_dmg_: set4Norm,
-    charged_dmg_: set4Charged,
-    plunging_dmg_: set4Plunge,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

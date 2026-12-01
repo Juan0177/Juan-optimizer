@@ -1,36 +1,11 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'RoyalBow'
-
-const critRate_s = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const [condPassivePath, condPassive] = cond(key, 'Focus')
-const critRate_ = lookup(
-  condPassive,
-  {
-    ...objKeyMap(range(1, 5), (i) =>
-      prod(subscript(input.weapon.refinement, critRate_s), i)
-    ),
-  },
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    critRate_,
-  },
-})
+const { condPassive, condPassivePath, critRate_, data, key } =
+  weaponFormulas.RoyalBow
 
 const sheet: IWeaponSheet = {
   document: [

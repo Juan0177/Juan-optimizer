@@ -1,6 +1,17 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
 import { aboveBottomBar, BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import { clamp, objPathValue } from '@genshin-optimizer/common/util'
+import {
+  calculateEnergyRecharge,
+  isCalcEnergyWeapon,
+  isFavonius,
+} from '@genshin-optimizer/engine/energy'
+import type {
+  TeamOptResult,
+  TeamOptShortfall,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamEnergyNeeds } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
@@ -13,13 +24,7 @@ import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  RunEnemy,
-  TeamData,
-  TeamOptMember,
-  TeamOptResult,
-  TeamOptShortfall,
-} from '@genshin-optimizer/gi/ui'
+import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactCardPico,
   ArtifactDetails,
@@ -27,15 +32,11 @@ import {
   ArtifactSetTooltip,
   ArtifactSlotName,
   CharacterName,
-  calculateEnergyRecharge,
   EnemyDefeatTime,
   EnemySummary,
   ExcludeIcon,
-  isCalcEnergyWeapon,
-  isFavonius,
   resolveInfo,
   sameRunEnemy,
-  teamEnergyNeeds,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'

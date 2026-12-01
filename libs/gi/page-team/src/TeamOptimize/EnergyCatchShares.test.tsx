@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 
+import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamOptEnergyCalculator,
   TeamOptEnergyMember,
 } from '@genshin-optimizer/gi/db'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
-import { defaultEnergyCalculator } from '@genshin-optimizer/gi/ui'
 import { createTheme, ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { EnergyGear } from './KqmEnergyCalculator'
+import type { EnergyGear } from './energyEstimate'
 import { KqmEnergyCalculator } from './KqmEnergyCalculator'
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({

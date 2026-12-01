@@ -66,15 +66,10 @@ export default function CustomTooltip({
       [database.arts, selectedPoint]
     ) ?? objKeyMap(allArtifactSlotKeys, () => undefined)
   const clickAwayHandler = useCallback(
-    (e) => {
-      if (
-        !(
-          e.target.id.includes('customShape') ||
-          e.target.id.includes('chartContainer')
-        )
-      ) {
+    (e: MouseEvent | TouchEvent) => {
+      const { id } = e.target as Element
+      if (!(id.includes('customShape') || id.includes('chartContainer')))
         setSelectedPoint(undefined)
-      }
     },
     [setSelectedPoint]
   )

@@ -1,54 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'KingsSquire'
-
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const eleMasArr = [-1, 60, 80, 100, 120, 140]
-const eleMas = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-const dmg_arr = [-1, 1, 1.2, 1.4, 1.6, 1.8]
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmg_arr, { unit: '%' }),
-      input.total.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      eleMas,
-    },
-  },
-  {
-    dmg,
-  }
-)
+const { condPassive, condPassivePath, data, dmg, eleMas, key } =
+  weaponFormulas.KingsSquire
 
 const sheet: IWeaponSheet = {
   document: [

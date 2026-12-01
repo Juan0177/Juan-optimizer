@@ -1,116 +1,26 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allElementKeys } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  equal,
-  greaterEq,
-  infoMut,
-  input,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, stg } from '../../SheetUtil'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Ningguang'
-const skillParam_gen = allStats.char.skillParam[key]
+const {
+  condA4,
+  condA4Path,
+  condC4,
+  condC4Path,
+  data,
+  dm,
+  dmgFormulas,
+  key,
+  nodeA4GeoDmgBonus_,
+  nodeC3,
+  nodeC5,
+  nodesC4,
+} = characterFormulas.Ningguang
+
 const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p1 = 0
-const dm = {
-  normal: {
-    hitArr: [skillParam_gen.auto[a++]],
-  },
-  charged: {
-    dmg: skillParam_gen.auto[a++],
-    jadeDmg: skillParam_gen.auto[a++],
-    stamina: skillParam_gen.auto[a++][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    screenHpMod: skillParam_gen.skill[s++], // 100% + skillParam_gen.skill[s++] * 100
-    skillDmg: skillParam_gen.skill[s++],
-    screenHp: skillParam_gen.skill[s++], // screenHp * 100%
-    cd: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    dmgPerGem: skillParam_gen.burst[b++],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive2: {
-    geoDmgBonus_: skillParam_gen.passive2[p1++][0],
-    duration: skillParam_gen.passive2[p1++][0],
-  },
-} as const
-
-const [condA4Path, condA4] = cond(key, 'Ascension4') // 12% Geo DMG bonus after passing through the Jade Screen
-const [condC4Path, condC4] = cond(key, 'Constellation4')
-
-const nodeA4GeoDmgBonus_ = greaterEq(
-  input.asc,
-  4,
-  equal(condA4, 'on', percent(dm.passive2.geoDmgBonus_))
-)
-
-const nodesC4 = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    `${ele}_res_`,
-    greaterEq(input.constellation, 4, equal(condC4, 'on', percent(0.1))),
-  ])
-)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    baseDmg: dmgNode('atk', dm.charged.dmg, 'charged'),
-    jadeDmg: dmgNode('atk', dm.charged.jadeDmg, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    screenHp: prod(
-      subscript(input.total.skillIndex, dm.skill.screenHp, { unit: '%' }),
-      input.total.hp
-    ),
-    dmg: dmgNode('atk', dm.skill.skillDmg, 'skill'),
-  },
-  burst: {
-    gemDmg: dmgNode('atk', dm.burst.dmgPerGem, 'burst'),
-  },
-}
-
-const nodeC3 = greaterEq(input.constellation, 3, 3)
-const nodeC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: nodeC5,
-    burstBoost: nodeC3,
-  },
-  teamBuff: {
-    premod: {
-      geo_dmg_: nodeA4GeoDmgBonus_,
-      ...nodesC4,
-    },
-  },
-})
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [

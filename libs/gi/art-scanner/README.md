@@ -1,7 +1,3 @@
 # gi-art-scanner
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-art-scanner` to execute the unit tests via [Jest](https://jestjs.io).
+Reads artifacts from screenshots. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

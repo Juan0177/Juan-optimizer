@@ -1,46 +1,13 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'ScionOfTheBlazingSun'
+const { charged_dmg_, condAfterHit, condAfterHitPath, data, dmg, key } =
+  weaponFormulas.ScionOfTheBlazingSun
+
 const [, trm] = trans('weapon', key)
-
-const dmgArr = [-1, 0.6, 0.75, 0.9, 1.05, 1.2]
-const charged_dmg_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-
-const dmg = customDmgNode(
-  prod(
-    subscript(input.weapon.refinement, dmgArr, { unit: '%' }),
-    input.total.atk
-  ),
-  'elemental'
-)
-const [condAfterHitPath, condAfterHit] = cond(key, 'afterHit')
-const charged_dmg_ = equal(
-  condAfterHit,
-  'on',
-  subscript(input.weapon.refinement, charged_dmg_arr)
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      charged_dmg_,
-    },
-  },
-  { dmg }
-)
 
 const sheet: IWeaponSheet = {
   document: [

@@ -5,8 +5,14 @@
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  kitModels,
+  parseRotation,
+  simulateRotation,
+} from '@genshin-optimizer/engine/sim'
+import { getTeamDataWith } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   allWeaponKeys,
@@ -21,10 +27,6 @@ import {
 } from '@genshin-optimizer/gi/stats'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { describe, expect, it } from 'vitest'
-import { getTeamDataWith } from '../'
-import { kitModels } from '../util/teamOpt/rotation/kits'
-import { parseRotation } from '../util/teamOpt/rotation/parse'
-import { simulateRotation } from '../util/teamOpt/rotation/simulate'
 
 const only = process.env['KIT']?.split(',')
 const keys = (Object.keys(kitModels) as CharacterKey[]).filter(
@@ -35,7 +37,15 @@ const ROTATION = 'X E N3 CA hE Q N4 D J P'
 /** The sheet sources of a character (Travelers: the female folder) */
 const SHEETS = join(__dirname, '../../../sheets/src/Characters')
 const SHEET_ROOT = join(SHEETS, '..')
-const readDir = (dir: string) => {
+const FORMULAS = join(__dirname, '../../../../../engine/packages/formulas/src')
+const readFile = (file: string) => {
+  try {
+    return readFileSync(file, 'utf8')
+  } catch {
+    return ''
+  }
+}
+const readFiles = (dir: string) => {
   try {
     return readdirSync(dir)
       .filter((f) => /\.tsx?$/.test(f))
@@ -45,6 +55,22 @@ const readDir = (dir: string) => {
     return ''
   }
 }
+/** A sheet folder's display half and, from engine/formulas, its formula half */
+function formulaHalf(dir: string) {
+  const [kind, a, b] = relative(SHEET_ROOT, dir).split(sep)
+  if (kind === 'Characters')
+    return a?.startsWith('Traveler')
+      ? readFiles(join(FORMULAS, 'characters/traveler'))
+      : readFile(join(FORMULAS, `characters/${a}.ts`))
+  if (kind === 'Artifacts') return readFile(join(FORMULAS, `artifacts/${a}.ts`))
+  if (kind === 'Weapons')
+    return readFile(join(FORMULAS, `weapons/${a}/${b}.ts`))
+  return ''
+}
+const readDir = (dir: string) => {
+  const display = readFiles(dir)
+  return display && `${display}\n${formulaHalf(dir)}`
+}
 /**
  * The sheet sources a buff can live in: the team's own conditionals (resonance, reactions), the
  * shared Traveler sheet, an artifact set's or weapon's sheet, or the owner's character sheet
@@ -52,14 +78,13 @@ const readDir = (dir: string) => {
  */
 function sheetSource(owner: string, sheetKey: string) {
   if (owner === 'team')
-    return ['Resonance.tsx', 'Reaction.tsx']
-      .map((f) => {
-        try {
-          return readFileSync(join(SHEET_ROOT, f), 'utf8')
-        } catch {
-          return ''
-        }
-      })
+    return [
+      join(SHEET_ROOT, 'Resonance.tsx'),
+      join(SHEET_ROOT, 'Reaction.tsx'),
+      join(FORMULAS, 'resonance.ts'),
+      join(FORMULAS, 'reaction.ts'),
+    ]
+      .map(readFile)
       .join('\n')
   if (sheetKey === 'Traveler')
     return [

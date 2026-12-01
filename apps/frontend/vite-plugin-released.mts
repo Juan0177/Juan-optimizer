@@ -126,7 +126,8 @@ export function releasedOnlyPlugin(
     },
     transform(code, id) {
       const path = normalizePath(id).split('?')[0]
-      if (!path.includes('/libs/')) return null
+      if (!/\/(libs|engine)\//.test(path) || path.includes('/node_modules/'))
+        return null
       if (path.endsWith('.json')) {
         const data = JSON.parse(code)
         let changed = stripBetaKeys(data, isBeta)

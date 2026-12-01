@@ -1,8 +1,14 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import type {
+  KqmResult,
+  KqmTeamOption,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmSetsId,
+  kqmTopTeams,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type { KqmResult, KqmTeamOption } from '@genshin-optimizer/gi/ui'
-import { kqmSetsId, kqmTopTeams } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import {
   alpha,

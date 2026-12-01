@@ -1,20 +1,10 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'Scholar'
+const { data, key, set2 } = artifactFormulas.Scholar
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.Scholar, 2, percent(0.2))
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    enerRech_: set2,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

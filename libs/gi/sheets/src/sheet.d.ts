@@ -1,8 +1,3 @@
-import type {
-  ArtifactSetKey,
-  CharacterKey,
-  WeaponKey,
-} from '@genshin-optimizer/gi/consts'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import type { NumNode, ReadNode } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
@@ -67,10 +62,7 @@ export interface IDocumentConditionalMultiple
 export type DocumentConditional =
   | IDocumentConditionalExclusive
   | IDocumentConditionalMultiple
-type Keys = CharacterKey | ArtifactSetKey | WeaponKey
-export type IConditionalValues = Partial<
-  Record<Keys, { [key: string]: string }>
->
+export type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
 // export type ConditionalStateType = "exclusive" | "multiple"
 
 export interface IDocumentFields extends IDocumentText {

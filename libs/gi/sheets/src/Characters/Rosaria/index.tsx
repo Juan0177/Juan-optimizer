@@ -1,172 +1,33 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  equal,
-  greaterEq,
-  infoMut,
-  input,
-  min,
-  percent,
-  prod,
-  target,
-  unequal,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal, infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Rosaria'
-const skillParam_gen = allStats.char.skillParam[key]
+const {
+  condA1,
+  condA1Path,
+  condA4,
+  condA4Path,
+  condC1,
+  condC1Path,
+  condC6,
+  condC6Path,
+  data,
+  dm,
+  dmgFormulas,
+  key,
+  nodeA1CritInc,
+  nodeA4CritBonusDisp,
+  nodeC1AtkSpd,
+  nodeC1NormalInc,
+  nodeC3,
+  nodeC5,
+  nodeC6PhysShred,
+} = characterFormulas.Rosaria
+
 const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p1 = 0,
-  p2 = 0,
-  c1i = 0,
-  c6i = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++], // 1
-      skillParam_gen.auto[a++], // 2
-      skillParam_gen.auto[a++], // 3x2
-      skillParam_gen.auto[a++], // 4
-      skillParam_gen.auto[a++], // 5.1
-      skillParam_gen.auto[a++], // 5.2
-    ],
-  },
-  charged: {
-    dmg: skillParam_gen.auto[a++],
-    stamina: skillParam_gen.auto[a++][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    hit1: skillParam_gen.skill[s++],
-    hit2: skillParam_gen.skill[s++],
-    cd: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    hit1: skillParam_gen.burst[b++],
-    hit2: skillParam_gen.burst[b++],
-    dotDmg: skillParam_gen.burst[b++],
-    duration: skillParam_gen.burst[b++][0],
-    cd: skillParam_gen.burst[b++][0],
-    cost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    crInc: skillParam_gen.passive1[p1++][0],
-    duration: skillParam_gen.passive1[p1++][0],
-  },
-  passive2: {
-    crBonus: skillParam_gen.passive2[p2++][0],
-    duration: skillParam_gen.passive2[p2++][0],
-    maxBonus: skillParam_gen.passive2[p2++][0],
-  },
-  constellation1: {
-    atkSpdInc: skillParam_gen.constellation1[c1i++],
-    dmgInc: skillParam_gen.constellation1[c1i++],
-    duration: skillParam_gen.constellation1[c1i++],
-  },
-  constellation6: {
-    physShred: skillParam_gen.constellation6[c6i++],
-    duration: skillParam_gen.constellation6[c6i++],
-  },
-} as const
-
-const [condA1Path, condA1] = cond(key, 'RosariaA1')
-const [condA4Path, condA4] = cond(key, 'RosariaA4')
-const [condC1Path, condC1] = cond(key, 'RosariaC1')
-const [condC6Path, condC6] = cond(key, 'DilucC6')
-
-const nodeA1CritInc = greaterEq(
-  input.asc,
-  1,
-  equal(condA1, 'on', dm.passive1.crInc)
-)
-const nodeA4OptTarget = infoMut(
-  greaterEq(
-    input.asc,
-    4,
-    min(
-      prod(percent(dm.passive2.crBonus), input.premod.critRate_),
-      percent(dm.passive2.maxBonus)
-    )
-  ),
-  { path: 'critRate_', isTeamBuff: true }
-)
-const nodeA4CritBonusDisp = equal(condA4, 'on', nodeA4OptTarget)
-const nodeA4CritBonus = unequal(target.charKey, key, nodeA4CritBonusDisp)
-
-const nodeC1AtkSpd = greaterEq(
-  input.constellation,
-  1,
-  equal(condC1, 'on', dm.constellation1.atkSpdInc)
-)
-const nodeC1NormalInc = greaterEq(
-  input.constellation,
-  1,
-  equal(condC1, 'on', dm.constellation1.dmgInc)
-)
-const nodeC6PhysShred = greaterEq(
-  input.constellation,
-  6,
-  equal(condC6, 'on', -dm.constellation6.physShred)
-)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    dmg: dmgNode('atk', dm.charged.dmg, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    hit1: dmgNode('atk', dm.skill.hit1, 'skill'),
-    hit2: dmgNode('atk', dm.skill.hit2, 'skill'),
-  },
-  burst: {
-    hit1: dmgNode('atk', dm.burst.hit1, 'burst'),
-    hit2: dmgNode('atk', dm.burst.hit2, 'burst'),
-    dotDmg: dmgNode('atk', dm.burst.dotDmg, 'burst'),
-  },
-  passive1: { critRate: nodeA1CritInc },
-  passive2: {
-    nodeA4OptTarget,
-  },
-}
-
-const nodeC3 = greaterEq(input.constellation, 3, 3)
-const nodeC5 = greaterEq(input.constellation, 5, 3)
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: nodeC3,
-    burstBoost: nodeC5,
-    critRate_: nodeA1CritInc,
-    atkSPD_: nodeC1AtkSpd,
-    normal_dmg_: nodeC1NormalInc,
-  },
-  teamBuff: {
-    premod: {
-      physical_enemyRes_: nodeC6PhysShred,
-    },
-    total: {
-      critRate_: nodeA4CritBonus,
-    },
-  },
-})
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -330,10 +191,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(nodeA4CritBonusDisp, {
-                path: 'critRate_',
-                isTeamBuff: true,
-              }),
+              node: nodeA4CritBonusDisp,
             },
             {
               text: stg('duration'),

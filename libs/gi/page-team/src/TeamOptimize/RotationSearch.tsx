@@ -1,31 +1,30 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOpt } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type {
-  BonusStats,
-  FrameData,
-  KqmResult,
   RotationCandidate,
   RotationEditKinds,
-  RotationMember,
   RotationSearchProgress,
   RotationSearchResult,
-  RotationTimingSettings,
-  RotationWordStep,
-  RunAttackState,
-  TeamOptResult,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   allRotationEdits,
   candidateRank,
   erCostOf,
   rotationSearchPlayer,
-  rotationWords,
   searchRotations,
-  useNumWorkers,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/rotation'
+import type {
+  FrameData,
+  RotationMember,
+  RotationTimingSettings,
+  RotationWordStep,
+} from '@genshin-optimizer/engine/sim'
+import { rotationWords } from '@genshin-optimizer/engine/sim'
+import type { RunAttackState } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { TeamOpt } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import { useNumWorkers } from '@genshin-optimizer/gi/ui'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
@@ -56,13 +55,14 @@ import { MemberAvatar } from './MemberAvatar'
 import { DialogHead } from './OptionTile'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
-import { kqmRotationId, useRotationSettings } from './RotationWriter'
 import { type FullSearchStage, fullRotationSearch } from './rotationSearchFull'
 import {
   kqmSearchSource,
+  type RotationSearchBase,
   type RotationSearchSource,
   teamSearchSource,
 } from './rotationSearchSource'
+import { kqmRotationId, useRotationSettings } from './rotationStore'
 import { kqmRollGains } from './TeamSensitivity'
 import { focusSx, insetSx, numSx, quickSx, Segmented, tokens, type } from './ui'
 
@@ -83,27 +83,6 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 /** Portion of a Quick search budget reserved for confirming the best rotations' own builds (ms) */
 export const confirmReserveMs = (budgetSeconds: number) =>
   Math.min(45_000, Math.max(10_000, Math.round(budgetSeconds * 1000 * 0.25)))
-
-/** The builds a search starts from: the KQM tab's shown result, or Team optimize's team build */
-export type RotationSearchBase =
-  | {
-      tab: 'kqm'
-      result: KqmResult
-      /** The settings it was run with */
-      teamOpt: TeamOpt
-      rotationKey?: string
-    }
-  | {
-      tab: 'team'
-      /** The team build shown (the result, or one of its next best) */
-      result: TeamOptResult
-      teamOpt: TeamOpt
-      rotationKey?: string
-      /** The bonus stats a run ranks builds with now (the fight's averaged buffs) */
-      rankingBonusStats?: RefObject<
-        Partial<Record<CharacterKey, BonusStats>> | undefined
-      >
-    }
 
 /**
  * A tab's rotation search, from the rotation in the writer: thousands of rotations a change or a
@@ -1310,7 +1289,6 @@ function useListMotion(ref: RefObject<HTMLElement>, order: string) {
   }, [ref, order])
 }
 
-/** A rotation as the bar shows it: each member, then their actions */
 /**
  * Per step, which of its words `from` doesn't have at the same member's same turn on the field
  * (those its words' longest common run leaves out): every word of a turn it doesn't have

@@ -1,10 +1,3 @@
 # biome
 
-This library was generated with [Nx](https://nx.dev).
-
-
-This auto-injects a `lint` and `format` task into every project, using `biome`.
-
-## Building
-
-Run `nx build biome` to build the library.
+Nx plugin that adds Biome's lint and format tasks to every project. Where it sits: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).

@@ -1,28 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FlameForgedInsight'
+const { condPassive, condPassivePath, data, eleMas, key } =
+  weaponFormulas.FlameForgedInsight
+
 const [, trm] = trans('weapon', key)
-
-const [condPassivePath, condPassive] = cond(key, 'passive')
-
-const eleMasArr = [-1, 60, 75, 90, 105, 120]
-
-const eleMas = equal(
-  condPassive,
-  'on',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas,
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [

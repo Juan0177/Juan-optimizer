@@ -5,7 +5,7 @@ import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../../context'
 import { resolveInfo } from '../../../util'
-import { FieldDisplayList, NodeFieldDisplay } from '../../FieldDisplay'
+import { FieldDisplayList, NodeFieldDisplay } from '../../sheet/FieldDisplay'
 
 export function CharacterCardStats({ bgt }: { bgt?: CardBackgroundColor }) {
   const { t } = useTranslation('page_character_optimize')

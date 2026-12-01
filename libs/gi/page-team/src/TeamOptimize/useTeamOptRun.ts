@@ -1,13 +1,4 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import { initTeamOpt } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { i18n } from '@genshin-optimizer/gi/i18n'
-import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type {
-  BonusStats,
-  RunAttackState,
-  RunEnemy,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -15,22 +6,28 @@ import type {
   TeamOptShortfall,
   TeamOptStatus,
   TeamOptStep,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   initStatus,
   optimizeTeam,
-  runEnemyOf,
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
   TeamOptWorkerUnavailable,
-  teamOptMembers,
   teamOptRotationForRun,
   teamOptSolver,
-  useNumWorkers,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { nextPaint } from '@genshin-optimizer/gi/solver'
+import type { RunEnemy } from '@genshin-optimizer/gi/ui'
+import { runEnemyOf, useNumWorkers } from '@genshin-optimizer/gi/ui'
 import {
   startTransition,
   useCallback,
@@ -41,12 +38,16 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readAutoRankEquipment } from './autoRankEquipment'
-import { playedRotationKey, teamRunRotationForRun } from './RotationWriter'
+import { teamRunRotationForRun } from './rotationReplay'
+import { playedRotationKey } from './rotationStore'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
 import { inventoryRequirementsKey } from './useTeamOpt'
 
-export type { TeamOptStatus } from '@genshin-optimizer/gi/ui'
-export { initStatus, teamOptSolver } from '@genshin-optimizer/gi/ui'
+export type { TeamOptStatus } from '@genshin-optimizer/engine/optimizers/team'
+export {
+  initStatus,
+  teamOptSolver,
+} from '@genshin-optimizer/engine/optimizers/team'
 
 export type TeamOptRunState =
   | { type: 'idle' }

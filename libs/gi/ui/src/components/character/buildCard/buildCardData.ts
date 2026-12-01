@@ -32,7 +32,11 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import type { TalentSheetElementKey } from '@genshin-optimizer/gi/sheets'
-import { getCharSheet, getWeaponSheet } from '@genshin-optimizer/gi/sheets'
+import {
+  getCharDataBundle,
+  getCharSheet,
+  getWeaponSheet,
+} from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { computeUIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
@@ -49,7 +53,6 @@ import type { TFunction } from 'i18next'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../../context'
-import { getCharDataBundle } from '../../../hooks/useTeamData'
 import { GetCalcDisplay, statName } from '../../../util'
 
 /** A stat on the card: its key (for its icon), name and formatted value */

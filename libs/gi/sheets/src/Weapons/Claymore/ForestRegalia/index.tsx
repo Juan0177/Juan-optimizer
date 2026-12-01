@@ -1,40 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  equalStr,
-  infoMut,
-  input,
-  subscript,
-  target,
-} from '@genshin-optimizer/gi/wr'
-import { cond, nonStackBuff, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'ForestRegalia'
+const {
+  condPassive,
+  condPassivePath,
+  data,
+  eleMas_disp,
+  eleMas_dispInactive,
+  key,
+} = weaponFormulas.ForestRegalia
+
 const [, trm] = trans('weapon', key)
-
-const [condPassivePath, condPassive] = cond(key, 'passive')
-const eleMasArr = [-1, 60, 75, 90, 105, 120]
-const nonstackWrite = equalStr(condPassive, 'on', input.charKey)
-const [eleMas_disp, eleMas_dispInactive] = nonStackBuff(
-  'leafCon',
-  'eleMas',
-  subscript(input.weapon.refinement, eleMasArr)
-)
-const eleMas = equal(input.activeCharKey, target.charKey, eleMas_disp)
-
-const data = dataObjForWeaponSheet(key, {
-  teamBuff: {
-    premod: {
-      eleMas,
-    },
-    nonStacking: {
-      leafCon: nonstackWrite,
-    },
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [
@@ -48,7 +26,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(eleMas_disp, { path: 'eleMas' }),
+              node: eleMas_disp,
             },
             {
               node: eleMas_dispInactive,

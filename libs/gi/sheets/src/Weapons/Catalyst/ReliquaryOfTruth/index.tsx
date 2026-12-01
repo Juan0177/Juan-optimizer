@@ -1,64 +1,19 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  compareEq,
-  equal,
-  input,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'ReliquaryOfTruth'
-
-const critRate_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const eleMasArr = [-1, 80, 100, 120, 140, 160]
-const critDMG_arr = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-const boost = 1.5
-
-const critRate_ = equal(
-  input.weapon.key,
-  key,
-  subscript(input.weapon.refinement, critRate_arr)
-)
-
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const [condAfterLunarBloomPath, condAfterLunarBloom] = cond(
-  key,
-  'afterLunarBloom'
-)
-const afterSkillEleMas = equal(
-  condAfterSkill,
-  'on',
-  compareEq(
-    condAfterLunarBloom,
-    'on',
-    prod(percent(boost), subscript(input.weapon.refinement, eleMasArr)),
-    subscript(input.weapon.refinement, eleMasArr)
-  )
-)
-
-const afterLunarBloomCritDMG_ = equal(
+const {
+  afterLunarBloomCritDMG_,
+  afterSkillEleMas,
   condAfterLunarBloom,
-  'on',
-  compareEq(
-    condAfterSkill,
-    'on',
-    prod(percent(boost), subscript(input.weapon.refinement, critDMG_arr)),
-    subscript(input.weapon.refinement, critDMG_arr)
-  )
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    critRate_,
-    eleMas: afterSkillEleMas,
-    critDMG_: afterLunarBloomCritDMG_,
-  },
-})
+  condAfterLunarBloomPath,
+  condAfterSkill,
+  condAfterSkillPath,
+  critRate_,
+  data,
+  key,
+} = weaponFormulas.ReliquaryOfTruth
 
 const sheet: IWeaponSheet = {
   document: [

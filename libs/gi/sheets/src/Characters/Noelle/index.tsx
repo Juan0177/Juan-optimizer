@@ -1,119 +1,33 @@
-import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import {
-  constant,
   equal,
-  equalStr,
-  greaterEq,
   infoMut,
   input,
   percent,
-  prod,
   subscript,
-  sum,
   unequal,
 } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  customDmgNode,
-  dataObjForCharacterSheet,
-  dmgNode,
-  healNodeTalent,
-  plungingDmgNodes,
-  shieldElement,
-  shieldNode,
-  shieldNodeTalent,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Noelle'
-const elementKey: ElementKey = 'geo'
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p1 = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-      skillParam_gen.auto[a++],
-    ],
-  },
-  charged: {
-    spinningDmg: skillParam_gen.auto[a++],
-    finalDmg: skillParam_gen.auto[a++],
-    stamina: skillParam_gen.auto[a++][0],
-    duration: skillParam_gen.auto[a++][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    shieldDef: skillParam_gen.skill[s++],
-    healDef: skillParam_gen.skill[s++],
-    healChance: skillParam_gen.skill[s++],
-    shieldDuration: skillParam_gen.skill[s++][0],
-    cd: skillParam_gen.skill[s++][0],
-    skillDmg: skillParam_gen.skill[s++],
-    shieldFlat: skillParam_gen.skill[s++],
-    healFlat: skillParam_gen.skill[s++],
-  },
-  burst: {
-    burstDmg: skillParam_gen.burst[b++],
-    skillDmg: skillParam_gen.burst[b++],
-    defToAtk: skillParam_gen.burst[b++],
-    duration: skillParam_gen.burst[b++][0],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    // Devotion Shield
-    hpThreshold: skillParam_gen.passive1[p1++][0],
-    shield: skillParam_gen.passive1[p1++][0],
-    duration: skillParam_gen.passive1[p1++][0],
-    cooldown: skillParam_gen.passive1[p1++][0],
-  },
-  constellation1: {
-    healingChance: skillParam_gen.constellation1[0],
-  },
-  constellation2: {
-    chargeStamina: skillParam_gen.constellation2[0],
-    chargeDmg_: skillParam_gen.constellation2[1],
-  },
-  constellation4: {
-    skillDmg: skillParam_gen.constellation4[0],
-  },
-  constellation6: {
-    burstAtkBonus: skillParam_gen.constellation6[0],
-  },
-} as const
-
-const [condBurstPath, condBurst] = cond(key, 'SweepingTime')
-const nodeBurstInfusion = equalStr(condBurst, 'on', 'geo')
-const nodeBurstAtk = equal(
-  'on',
+const {
   condBurst,
-  prod(
-    input.total.def,
-    sum(
-      subscript(input.total.burstIndex, dm.burst.defToAtk, { unit: '%' }),
-      greaterEq(
-        input.constellation,
-        6,
-        percent(dm.constellation6.burstAtkBonus)
-      )
-    )
-  )
-)
+  condBurstPath,
+  data,
+  dm,
+  dmgFormulas,
+  key,
+  nodeBurstAtk,
+  nodeC2ChargeDMG,
+  nodeC2ChargeDec,
+  nodeC3,
+  nodeC4dmg,
+  nodeC5,
+} = characterFormulas.Noelle
+
+const ct = charTemplates(key)
 
 const nodeSkillHealChanceBase = infoMut(
   subscript(input.total.skillIndex, dm.skill.healChance),
@@ -128,76 +42,6 @@ const nodeSkillHealChanceC1BurstOff = unequal(
   condBurst,
   nodeSkillHealChanceBase
 )
-
-const nodeC2ChargeDMG = greaterEq(
-  input.constellation,
-  2,
-  percent(dm.constellation2.chargeDmg_)
-)
-const nodeC2ChargeDec = greaterEq(
-  input.constellation,
-  2,
-  percent(-dm.constellation2.chargeStamina)
-)
-const nodeC4dmg = greaterEq(
-  input.constellation,
-  4,
-  customDmgNode(
-    prod(input.total.atk, percent(dm.constellation4.skillDmg)),
-    'elemental',
-    { hit: { ele: constant(elementKey) } }
-  )
-)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    spinningDmg: dmgNode('atk', dm.charged.spinningDmg, 'charged'),
-    finalDmg: dmgNode('atk', dm.charged.finalDmg, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    dmg: dmgNode('def', dm.skill.skillDmg, 'skill'),
-    shield: shieldElement(
-      'geo',
-      shieldNodeTalent('def', dm.skill.shieldDef, dm.skill.shieldFlat, 'skill')
-    ),
-    heal: healNodeTalent('def', dm.skill.healDef, dm.skill.healFlat, 'skill'),
-  },
-  burst: {
-    defConv: nodeBurstAtk,
-    burstDmg: dmgNode('atk', dm.burst.burstDmg, 'burst'),
-    skillDmg: dmgNode('atk', dm.burst.skillDmg, 'burst'),
-  },
-  passive1: {
-    devotionShield: greaterEq(
-      input.asc,
-      1,
-      shieldElement('geo', shieldNode('def', percent(dm.passive1.shield), 0))
-    ),
-  },
-  constellation4: {
-    dmg: nodeC4dmg,
-  },
-}
-
-const nodeC3 = greaterEq(input.constellation, 3, 3)
-const nodeC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: nodeC3,
-    burstBoost: nodeC5,
-    charged_dmg_: nodeC2ChargeDMG,
-    atk: nodeBurstAtk,
-    staminaChargedDec_: nodeC2ChargeDec,
-  },
-  infusion: {
-    nonOverridableSelf: nodeBurstInfusion,
-  },
-})
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [

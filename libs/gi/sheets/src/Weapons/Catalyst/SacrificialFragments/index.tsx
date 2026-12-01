@@ -1,11 +1,8 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SacrificialFragments'
-
-const data = dataObjForWeaponSheet(key)
+const { data, key } = weaponFormulas.SacrificialFragments
 
 const sheet: IWeaponSheet = {
   document: [{ header: headerTemplate(key), fields: [] }],

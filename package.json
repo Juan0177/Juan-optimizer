@@ -1,10 +1,11 @@
 {
   "name": "genshin-optimizer",
-  "version": "1.59.0",
+  "version": "1.59.1",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "scripts": {
     "preinstall": "node tools/scripts/check-node.mjs",
+    "check": "node tools/check.mjs && node engine/tools/check.mjs",
     "frontend": "nx serve frontend",
     "build-all": "nx run-many -t build",
     "mini-ci": "nx affected -t format && nx affected -t typecheck && nx affected -t lint && CI=true nx affected -t test",

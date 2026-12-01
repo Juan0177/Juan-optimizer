@@ -1,243 +1,31 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import { absorbableEle } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  constant,
-  greaterEq,
-  infoMut,
-  input,
-  lookup,
-  min,
-  naught,
-  percent,
-  prod,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  customHealNode,
-  dataObjForCharacterSheet,
-  dmgNode,
-  healNodeTalent,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Sayu'
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let s = 0,
-  b = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[0], // 1
-      skillParam_gen.auto[1], // 2
-      skillParam_gen.auto[2], // 3x2
-      skillParam_gen.auto[4], // 4
-    ],
-  },
-  charged: {
-    spin: skillParam_gen.auto[5],
-    final: skillParam_gen.auto[6],
-    stamina: skillParam_gen.auto[7][0],
-    duration: skillParam_gen.auto[8][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[9],
-    low: skillParam_gen.auto[10],
-    high: skillParam_gen.auto[11],
-  },
-  skill: {
-    wheelDmg: skillParam_gen.skill[s++],
-    eleWheelDmg: skillParam_gen.skill[s++],
-    kickPressDmg: skillParam_gen.skill[s++],
-    kickHoldDmg: skillParam_gen.skill[s++],
-    eleKickDmg: skillParam_gen.skill[s++],
-    duration: skillParam_gen.skill[s++][0],
-    cdMin: skillParam_gen.skill[s++][0],
-    cdMax: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    pressDmg: skillParam_gen.burst[b++],
-    pressBaseHeal: skillParam_gen.burst[b++],
-    pressAtkHeal: skillParam_gen.burst[b++],
-    darumaDmg: skillParam_gen.burst[b++],
-    darumaBaseHeal: skillParam_gen.burst[b++],
-    darumaAtkHeal: skillParam_gen.burst[b++],
-    darumaHits: 7,
-    duration: skillParam_gen.burst[b++][0],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    baseHeal: skillParam_gen.passive1[0][0],
-    emHeal: skillParam_gen.passive1[1][0],
-    cd: skillParam_gen.passive1[2][0],
-  },
-  passive2: {
-    nearHeal: skillParam_gen.passive2[0][0],
-  },
-  constellation2: {
-    dmgInc: skillParam_gen.constellation2[0],
-    maxStacks: skillParam_gen.constellation2[1],
-  },
-  constellation4: {
-    ener: skillParam_gen.constellation4[0],
-    cd: skillParam_gen.constellation4[1],
-  },
-  constellation6: {
-    darumaDmgInc: skillParam_gen.constellation6[0],
-    maxStacks:
-      skillParam_gen.constellation6[1] / skillParam_gen.constellation6[0],
-    darumaHealInc: skillParam_gen.constellation6[2],
-  },
-} as const
-
-const [condSkillAbsorptionPath, condSkillAbsorption] = cond(
+const {
+  burstC3,
+  c2_kickDmg_,
+  c2_kickPressDmg_,
+  c6_daruma_dmg_inc,
+  c6_daruma_heal_inc,
+  condC2SkillStack,
+  condC2SkillStackPath,
+  condSkillAbsorption,
+  condSkillAbsorptionPath,
+  data,
+  dm,
+  dmgFormulas,
   key,
-  'skillAbsorption'
-)
+  skillC5,
+} = characterFormulas.Sayu
 
-const [condC2SkillStackPath, condC2SkillStack] = cond(key, 'c2SkillStack')
-const c2_kickPressDmg_ = greaterEq(
-  input.constellation,
-  2,
-  percent(dm.constellation2.dmgInc)
-)
-const c2_kickDmg_ = greaterEq(
-  input.constellation,
-  2,
-  lookup(
-    condC2SkillStack,
-    Object.fromEntries(
-      range(1, dm.constellation2.maxStacks).map((stack) => [
-        stack,
-        prod(stack, percent(dm.constellation2.dmgInc)),
-      ])
-    ),
-    naught
-  )
-)
-
-const c6_daruma_dmg_inc = greaterEq(
-  input.constellation,
-  6,
-  prod(
-    min(input.total.eleMas, dm.constellation6.maxStacks),
-    dm.constellation6.darumaDmgInc,
-    input.total.atk
-  )
-)
-const c6_daruma_heal_inc = greaterEq(
-  input.constellation,
-  6,
-  prod(
-    min(input.total.eleMas, dm.constellation6.maxStacks),
-    dm.constellation6.darumaHealInc
-  )
-)
-// Using customHealNode so I can have healInc
-const darumaHeal = customHealNode(
-  sum(
-    prod(
-      subscript(input.total.burstIndex, dm.burst.darumaAtkHeal, { unit: '%' }),
-      input.total.atk
-    ),
-    subscript(input.total.burstIndex, dm.burst.darumaBaseHeal),
-    c6_daruma_heal_inc
-  )
-)
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    spin: dmgNode('atk', dm.charged.spin, 'charged'),
-    final: dmgNode('atk', dm.charged.final, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    wheelDmg: dmgNode('atk', dm.skill.wheelDmg, 'skill'),
-    kickPressDmg: dmgNode('atk', dm.skill.kickPressDmg, 'skill', {
-      premod: { skill_dmg_: c2_kickPressDmg_ },
-    }),
-    kickHoldDmg: dmgNode('atk', dm.skill.kickHoldDmg, 'skill', {
-      premod: { skill_dmg_: c2_kickDmg_ },
-    }),
-    eleWheelDmg: lookup(
-      condSkillAbsorption,
-      Object.fromEntries(
-        absorbableEle.map((eleKey) => [
-          eleKey,
-          dmgNode('atk', dm.skill.eleWheelDmg, 'skill', {
-            hit: { ele: constant(eleKey) },
-          }),
-        ])
-      ),
-      naught
-    ),
-    eleKickDmg: lookup(
-      condSkillAbsorption,
-      Object.fromEntries(
-        absorbableEle.map((eleKey) => [
-          eleKey,
-          dmgNode('atk', dm.skill.eleKickDmg, 'skill', {
-            hit: { ele: constant(eleKey) },
-            premod: { skill_dmg_: c2_kickDmg_ },
-          }),
-        ])
-      ),
-      naught
-    ),
-  },
-  burst: {
-    pressDmg: dmgNode('atk', dm.burst.pressDmg, 'burst'),
-    pressHeal: healNodeTalent(
-      'atk',
-      dm.burst.pressAtkHeal,
-      dm.burst.pressBaseHeal,
-      'burst'
-    ),
-    darumaDmg: dmgNode('atk', dm.burst.darumaDmg, 'burst', {
-      premod: { burst_dmgInc: c6_daruma_dmg_inc },
-    }),
-    darumaHeal,
-  },
-  passive1: {
-    heal: greaterEq(
-      input.asc,
-      1,
-      customHealNode(
-        sum(dm.passive1.baseHeal, prod(dm.passive1.emHeal, input.total.eleMas))
-      )
-    ),
-  },
-  passive2: {
-    extraHeal: greaterEq(
-      input.asc,
-      4,
-      prod(darumaHeal, percent(dm.passive2.nearHeal))
-    ),
-  },
-}
-
-const burstC3 = greaterEq(input.constellation, 3, 3)
-const skillC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: skillC5,
-    burstBoost: burstC3,
-  },
-})
+const ct = charTemplates(key)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -357,10 +145,7 @@ const sheet: TalentSheet = {
     ct.headerTem('constellation2', {
       fields: [
         {
-          node: infoMut(c2_kickPressDmg_, {
-            name: ct.ch('c2KickPressDmg_'),
-            unit: '%',
-          }),
+          node: infoMut(c2_kickPressDmg_, { name: ct.ch('c2KickPressDmg_') }),
         },
       ],
     }),
@@ -421,7 +206,6 @@ const sheet: TalentSheet = {
         {
           node: infoMut(dmgFormulas.passive2.extraHeal, {
             name: ct.ch('p2Heal'),
-            variant: 'heal',
           }),
         },
       ],
@@ -429,16 +213,10 @@ const sheet: TalentSheet = {
     ct.headerTem('constellation6', {
       fields: [
         {
-          node: infoMut(c6_daruma_dmg_inc, {
-            name: ct.ch('c6DarumaDmgInc'),
-            variant: 'anemo',
-          }),
+          node: infoMut(c6_daruma_dmg_inc, { name: ct.ch('c6DarumaDmgInc') }),
         },
         {
-          node: infoMut(c6_daruma_heal_inc, {
-            name: ct.ch('c6DarumaHealInc'),
-            variant: 'heal',
-          }),
+          node: infoMut(c6_daruma_heal_inc, { name: ct.ch('c6DarumaHealInc') }),
         },
       ],
     }),

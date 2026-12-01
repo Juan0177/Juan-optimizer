@@ -1,222 +1,38 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import {
-  constant,
-  equal,
-  greaterEq,
-  infoMut,
-  input,
-  lookup,
-  naught,
-  percent,
-  prod,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
-import {
-  customDmgNode,
-  dataObjForCharacterSheet,
-  dmgNode,
-  plungingDmgNodes,
-} from '../dataUtil'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
-const key: CharacterKey = 'Eula'
-const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
-
-let a = 0,
-  s = 0,
-  b = 0,
-  p1 = 0
-const dm = {
-  normal: {
-    hitArr: [
-      skillParam_gen.auto[a++], // 1
-      skillParam_gen.auto[a++], // 2
-      skillParam_gen.auto[a++], // 3
-      skillParam_gen.auto[a++], // 4
-      skillParam_gen.auto[a++], // 5
-    ],
-  },
-  charged: {
-    spinningDmg: skillParam_gen.auto[a++],
-    finalDmg: skillParam_gen.auto[a++],
-    stamina: skillParam_gen.auto[a++][0],
-    duration: skillParam_gen.auto[a++][0],
-  },
-  plunging: {
-    dmg: skillParam_gen.auto[a++],
-    low: skillParam_gen.auto[a++],
-    high: skillParam_gen.auto[a++],
-  },
-  skill: {
-    press: skillParam_gen.skill[s++],
-    hold: skillParam_gen.skill[s++],
-    icewhirl: skillParam_gen.skill[s++],
-    physResDec: skillParam_gen.skill[s++],
-    cryoResDec: skillParam_gen.skill[s++],
-    resDecDuration: skillParam_gen.skill[s++][0],
-    pressCd: skillParam_gen.skill[s++][0],
-    holdCd: skillParam_gen.skill[s++][0],
-    defBonus: skillParam_gen.skill[s++][0],
-    unknown: skillParam_gen.skill[s++][0], // combined cooldown?
-    physResDecNegative: skillParam_gen.skill[s++],
-    cryoResDecNegative: skillParam_gen.skill[s++],
-    grimheartDuration: skillParam_gen.skill[s++][0],
-  },
-  burst: {
-    dmg: skillParam_gen.burst[b++],
-    lightfallDmg: skillParam_gen.burst[b++],
-    dmgPerStack: skillParam_gen.burst[b++],
-    maxStack: skillParam_gen.burst[b++][0],
-    cd: skillParam_gen.burst[b++][0],
-    enerCost: skillParam_gen.burst[b++][0],
-  },
-  passive1: {
-    percentage: skillParam_gen.passive1[p1++][0],
-  },
-  constellation1: {
-    physInc: skillParam_gen.constellation1[0],
-  },
-  constellation4: {
-    dmgInc: skillParam_gen.constellation4[0],
-  },
-} as const
-
-const [condGrimheartStacksPath, condGrimheartStacks] = cond(key, 'Grimheart')
-const [condGrimheartConsumedPath, condGrimheartConsumed] = cond(
-  key,
-  'grimheartConsumed'
-)
-const [condLightfallSwordPath, condLightfallSword] = cond(key, 'LightfallSword')
-const [condC4Path, condC4] = cond(key, 'LightfallSwordC4')
-const [condTidalIllusionPath, condTidalIllusion] = cond(key, 'TidalIllusion')
-
-const lightfallSwordStacks = range(1, 30)
-const lightfallSwordBonusScaling = prod(
-  infoMut(subscript(input.total.burstIndex, dm.burst.dmgPerStack), {
-    name: ct.ch('burstC.bonusScaling'),
-    unit: '%',
-    variant: 'physical',
-  }),
-  infoMut(
-    lookup(
-      condLightfallSword,
-      objKeyMap(lightfallSwordStacks, (stack) => constant(stack)),
-      naught
-    ),
-    { name: ct.ch('burstC.name') }
-  )
-)
-
-const def_ = lookup(
+const {
+  c4_sword_dmg_,
+  condC4,
+  condC4Path,
+  condGrimheartConsumed,
+  condGrimheartConsumedPath,
   condGrimheartStacks,
-  {
-    stack1: percent(dm.skill.defBonus),
-    stack2: percent(2 * dm.skill.defBonus),
-  },
-  naught
-)
-const cryo_enemyRes_ = equal(
-  'on',
-  condGrimheartConsumed,
-  subscript(input.total.skillIndex, dm.skill.cryoResDecNegative)
-)
-const physical_enemyRes_ = equal(
-  'on',
-  condGrimheartConsumed,
-  subscript(input.total.skillIndex, dm.skill.physResDecNegative)
-)
-const physical_dmg_ = greaterEq(
-  input.constellation,
-  1,
-  equal('on', condTidalIllusion, percent(dm.constellation1.physInc))
-)
+  condGrimheartStacksPath,
+  condLightfallSword,
+  condLightfallSwordPath,
+  condTidalIllusion,
+  condTidalIllusionPath,
+  cryo_enemyRes_,
+  data,
+  def_,
+  dm,
+  dmgFormulas,
+  key,
+  lightfallSwordBonusScaling,
+  lightfallSwordStacks,
+  nodeC3,
+  nodeC5,
+  physical_dmg_,
+  physical_enemyRes_,
+} = characterFormulas.Eula
 
-const c4_sword_dmg_ = infoMut(
-  greaterEq(
-    input.constellation,
-    4,
-    equal(condC4, 'on', constant(dm.constellation4.dmgInc))
-  ),
-  { name: ct.ch('c4C.dmgBonus') }
-)
-const lightSwordAdditional: Data = {
-  premod: { burst_dmg_: c4_sword_dmg_ },
-  hit: { ele: constant('physical') },
-}
-
-const dmgFormulas = {
-  normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
-  ),
-  charged: {
-    spinningDmg: dmgNode('atk', dm.charged.spinningDmg, 'charged'),
-    finalDmg: dmgNode('atk', dm.charged.finalDmg, 'charged'),
-  },
-  plunging: plungingDmgNodes('atk', dm.plunging),
-  skill: {
-    press: dmgNode('atk', dm.skill.press, 'skill'),
-    hold: dmgNode('atk', dm.skill.hold, 'skill'),
-    icewhirl: dmgNode('atk', dm.skill.icewhirl, 'skill'),
-  },
-  burst: {
-    dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
-    lightFallSwordNew: customDmgNode(
-      prod(
-        sum(
-          subscript(input.total.burstIndex, dm.burst.lightfallDmg, {
-            unit: '%',
-          }),
-          lightfallSwordBonusScaling
-        ),
-        input.total.atk
-      ),
-      'burst',
-      lightSwordAdditional
-    ),
-  },
-  passive1: {
-    shatteredLightfallSword: greaterEq(
-      input.asc,
-      1,
-      prod(
-        dmgNode(
-          'atk',
-          dm.burst.lightfallDmg,
-          'burst',
-          lightSwordAdditional,
-          percent(dm.passive1.percentage)
-        )
-      )
-    ),
-  },
-}
-
-const nodeC3 = greaterEq(input.constellation, 3, 3)
-const nodeC5 = greaterEq(input.constellation, 5, 3)
-
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {
-  premod: {
-    skillBoost: nodeC5,
-    burstBoost: nodeC3,
-    def_,
-    physical_dmg_,
-  },
-  // Icetide Vortex's RES decrease is on the enemy: every party member's DMG benefits
-  teamBuff: {
-    premod: {
-      cryo_enemyRes_,
-      physical_enemyRes_,
-    },
-  },
-})
+const ct = charTemplates(key)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -436,11 +252,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(c4_sword_dmg_, {
-                name: ct.ch('c4C.dmgBonus'),
-                unit: '%',
-                variant: 'physical',
-              }),
+              node: infoMut(c4_sword_dmg_, { name: ct.ch('c4C.dmgBonus') }),
             },
           ],
         },

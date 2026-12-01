@@ -11,11 +11,11 @@
  *   there each Frostfall Storm tick only reverse-melts and Mavuika refreshes the Pyro, so none
  *   of her hits melt.
  */
+
+import { parseRotation, simulateRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
-import { parseRotation } from '../util/teamOpt/rotation/parse'
-import { simulateRotation } from '../util/teamOpt/rotation/simulate'
 
 const members: CharacterKey[] = ['Mavuika', 'Bennett', 'Xilonen', 'Citlali']
 const combo = 'Mavuika E C Q CD C3F D CF D CF D CD C2'

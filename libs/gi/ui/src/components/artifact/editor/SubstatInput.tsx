@@ -36,8 +36,8 @@ import {
 import Checkbox from '@mui/material/Checkbox'
 import { useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { PercentBadge } from '../../PercentBadge'
 import { ArtifactStatWithUnit } from '../ArtifactStatKeyDisplay'
+import { PercentBadge } from '../PercentBadge'
 import type { RollColorKey } from '../util'
 
 function getCorrectSubstats(

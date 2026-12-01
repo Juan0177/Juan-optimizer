@@ -7,9 +7,8 @@ import { optimizeTcUsingNodes } from '@genshin-optimizer/gi/solver-tc'
 import {
   getBuildTcArtifactData,
   getBuildTcWeaponData,
-  getTeamDataCalc,
-  optimizeNodesForScaling,
-} from '../'
+} from '@genshin-optimizer/gi/wr'
+import { getTeamDataCalc, optimizeNodesForScaling } from '../'
 
 describe('A general optimizeTC usecase', () => {
   function optimizeWithMinEnerRech(minEnerRech_: number) {

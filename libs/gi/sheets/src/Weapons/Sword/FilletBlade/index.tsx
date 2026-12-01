@@ -1,40 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut, input } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FilletBlade'
+const { data, dmg_, key } = weaponFormulas.FilletBlade
 
-const dmg_Src = [-1, 2.4, 2.8, 3.2, 3.6, 4]
 const cd_Src = [-1, 15, 14, 13, 12, 11]
-const dmg_ = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmg_Src, { unit: '%' }),
-      input.premod.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-
-const data = dataObjForWeaponSheet(key, undefined, {
-  dmg_,
-})
 const sheet: IWeaponSheet = {
   document: [
     {

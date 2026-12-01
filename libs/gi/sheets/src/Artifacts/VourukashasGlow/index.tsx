@@ -1,61 +1,23 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import {
-  constant,
-  greaterEq,
-  input,
-  lookup,
-  naught,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'VourukashasGlow'
+const {
+  condSet4,
+  condSet4Path,
+  data,
+  key,
+  set2,
+  set4_burst_dmg_,
+  set4_skill_dmg_,
+  set4_stacks_burst_dmg_,
+  set4_stacks_skill_dmg_,
+  stacksArr,
+} = artifactFormulas.VourukashasGlow
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.VourukashasGlow, 2, 0.2)
-
-const set4_skill_dmg_ = greaterEq(input.artSet.VourukashasGlow, 4, 0.1, {
-  path: 'skill_dmg_',
-})
-const set4_burst_dmg_ = greaterEq(input.artSet.VourukashasGlow, 4, 0.1, {
-  path: 'burst_dmg_',
-})
-
-const [condSet4Path, condSet4] = cond(key, 'set4')
-const stacksArr = range(1, 5)
-const set4_stacks_skill_dmg_ = greaterEq(
-  input.artSet.VourukashasGlow,
-  4,
-  lookup(
-    condSet4,
-    objKeyMap(stacksArr, (stack) => constant(stack * 0.08)),
-    naught
-  ),
-  { path: 'skill_dmg_' }
-)
-const set4_stacks_burst_dmg_ = greaterEq(
-  input.artSet.VourukashasGlow,
-  4,
-  lookup(
-    condSet4,
-    objKeyMap(stacksArr, (stack) => constant(stack * 0.08)),
-    naught
-  ),
-  { path: 'burst_dmg_' }
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    hp_: set2,
-    skill_dmg_: sum(set4_skill_dmg_, set4_stacks_skill_dmg_),
-    burst_dmg_: sum(set4_burst_dmg_, set4_stacks_burst_dmg_),
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

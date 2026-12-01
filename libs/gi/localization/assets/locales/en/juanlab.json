@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-01",
+        "title": "Update to Stellar Optimizer 1.59.1",
+        "summary": "Stellar Optimizer’s release 1.59.1 arrives, with its new engine: the calculations (simulation, optimizers, KQM, data) are now packages apart from the site.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM: a weapon you have one copy of, held by a teammate, also shows in the other members’ rankings, taken from its holder (saying whose); it goes to the teammate the team does more damage with.",
+              "Faster reaction calculations in the simulation."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "With Automatic ER, Optimize gear no longer finds less damage than with Manual for rotations with an optional Burst (Q?), and writing such a rotation is fast again.",
+              "Rotations play only Burst cadences set by hand, not ones the ER calculator measured."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our additions moved into the new engine: KQM versions with fixed teammate gear (only the changed members searched again), Italian stat names, and the detailed card’s out-of-combat stats.",
+              "The new text is in Italian too.",
+              "After the update, KQM results saved before show “Settings changed”: Stellar no longer saves the Burst cadence the ER calculator measured. Run them again once."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-01",
         "title": "Pictures and tiles follow the theme",
         "summary": "The pictures you share take the colours of the theme chosen in Settings.",
         "sections": [

@@ -11,6 +11,7 @@ import {
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
 import InfoIcon from '@mui/icons-material/Info'
 import PersonIcon from '@mui/icons-material/Person'
@@ -19,7 +20,6 @@ import { Suspense, useMemo } from 'react'
 import type { dataContextObj } from '../../context'
 import { DataContext } from '../../context'
 import { useCharData } from '../../hooks'
-import { getBuildTcArtifactData } from '../../util'
 import {
   BlankCharacterCardPico,
   CharacterCardEquipmentRow,

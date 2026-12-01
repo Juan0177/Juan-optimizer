@@ -1,37 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customHealNode } from '../../../Characters/dataUtil'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'WhiteIronGreatsword'
+const { condNode, condPath, data, heal, key } =
+  weaponFormulas.WhiteIronGreatsword
 
-const hpRegen = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const [condPath, condNode] = cond(key, 'CullTheWeak')
-const heal = equal(
-  input.weapon.key,
-  key,
-  equal(
-    condNode,
-    'on',
-    customHealNode(
-      prod(
-        subscript(input.weapon.refinement, hpRegen, { unit: '%' }),
-        input.total.hp
-      )
-    )
-  )
-)
-
-export const data = dataObjForWeaponSheet(key, undefined, { heal })
 const sheet: IWeaponSheet = {
   document: [
     {
@@ -43,7 +18,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(heal, { name: stg('healing'), variant: 'heal' }),
+              node: infoMut(heal, { name: stg('healing') }),
             },
           ],
         },

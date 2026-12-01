@@ -1,41 +1,20 @@
-import { objKeyMap } from '@genshin-optimizer/common/util'
-import { allElementKeys, type WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TalkingStick'
-const [, trm] = trans('weapon', key)
-
-const atk_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const all_ele_dmg_arr = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-
-const [condAffectedPyroPath, condAffectedPyro] = cond(key, 'affectedPyro')
-const atk_ = equal(
-  condAffectedPyro,
-  'on',
-  subscript(input.weapon.refinement, atk_arr)
-)
-
-const [condAffectedOtherPath, condAffectedOther] = cond(key, 'affectedOther')
-const all_ele_dmg_ = equal(
+const {
+  all_ele_dmg_map,
+  atk_,
   condAffectedOther,
-  'on',
-  subscript(input.weapon.refinement, all_ele_dmg_arr)
-)
-const all_ele_dmg_map = objKeyMap(
-  allElementKeys.map((ele) => `${ele}_dmg_`),
-  () => ({ ...all_ele_dmg_ })
-)
+  condAffectedOtherPath,
+  condAffectedPyro,
+  condAffectedPyroPath,
+  data,
+  key,
+} = weaponFormulas.TalkingStick
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    ...all_ele_dmg_map,
-  },
-})
+const [, trm] = trans('weapon', key)
 const sheet: IWeaponSheet = {
   document: [
     {

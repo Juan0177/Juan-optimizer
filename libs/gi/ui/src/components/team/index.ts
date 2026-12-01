@@ -1,3 +1,4 @@
+export * from './AddTeamInfo'
 export * from './TeamCard'
 export * from './TeamCardCompact'
 export * from './TeamDelModal'

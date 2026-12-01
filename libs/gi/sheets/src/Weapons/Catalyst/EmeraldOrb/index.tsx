@@ -1,26 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'EmeraldOrb'
-
-const atkInc = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-
-const [condPassivePath, condPassive] = cond(key, 'Rapids')
-const atk_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, atkInc)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-  },
-})
+const { atk_, condPassive, condPassivePath, data, key } =
+  weaponFormulas.EmeraldOrb
 
 const sheet: IWeaponSheet = {
   document: [

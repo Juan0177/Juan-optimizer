@@ -1,0 +1,106 @@
+import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  LocationCharacterKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  charKeyToLocCharKey,
+} from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  LoadoutDatum,
+  TeamCharacter,
+  TeamOpt,
+  TeamOptBuffOwner,
+} from '@genshin-optimizer/gi/db'
+import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+
+/** Bonus stats (percent points for `_` stats), as a character's own */
+export type BonusStats = Partial<Record<InputPremodKey, number>>
+
+/** `a` and `b` added up */
+export function addBonusStats(
+  a: BonusStats | undefined,
+  b: BonusStats | undefined
+): BonusStats {
+  const result: BonusStats = { ...a }
+  for (const [key, value] of Object.entries(b ?? {}) as [
+    InputPremodKey,
+    number,
+  ][])
+    result[key] = (result[key] ?? 0) + value
+  return result
+}
+
+/** Each member's extra buffs (`TeamOpt.bonusStats`): the whole team's and its own */
+export function teamOptBonusStats(
+  teamOpt: Pick<TeamOpt, 'bonusStats'>,
+  characterKeys: readonly CharacterKey[]
+): Partial<Record<CharacterKey, BonusStats>> {
+  const { bonusStats } = teamOpt
+  if (!bonusStats) return {}
+  return Object.fromEntries(
+    characterKeys.map((characterKey) => [
+      characterKey,
+      addBonusStats(bonusStats.team, bonusStats[characterKey]),
+    ])
+  )
+}
+
+/** A conditional of the team, by whose it is and its path */
+export interface BuffRef {
+  owner: TeamOptBuffOwner
+  path: readonly string[]
+}
+
+export const buffRefKey = ({ owner, path }: BuffRef) =>
+  `${owner}|${path.join('|')}`
+
+export const sameBuff = (a: BuffRef, b: BuffRef) =>
+  buffRefKey(a) === buffRefKey(b)
+
+/** A team member, as Team Optimize sees it */
+export interface TeamOptMember {
+  characterKey: CharacterKey
+  teamCharId: string
+  teamChar: TeamCharacter
+  loadoutDatum: LoadoutDatum
+  /** Where the member's equipped artifacts are, in the database */
+  location: LocationCharacterKey
+  /** The artifacts of the member's build, per slot (none for a TC build) */
+  artifactIds: Record<ArtifactSlotKey, string | undefined>
+  /** The weapon of the member's build ('invalid' for a TC build) */
+  weaponId: string
+  /** The member uses a TC build: no real artifacts, kept as it is */
+  isTc: boolean
+}
+
+/** The team's members, in team order (the first one is the active character, by default) */
+export function teamOptMembers(
+  database: ArtCharDatabase,
+  teamId: string
+): TeamOptMember[] {
+  const team = database.teams.get(teamId)
+  if (!team) return []
+  return team.loadoutData.filter(notEmpty).flatMap((loadoutDatum) => {
+    const teamChar = database.teamChars.get(loadoutDatum.teamCharId)
+    if (!teamChar) return []
+    const isTc = loadoutDatum.buildType === 'tc' && !!loadoutDatum.buildTcId
+    return [
+      {
+        characterKey: teamChar.key,
+        teamCharId: loadoutDatum.teamCharId,
+        teamChar,
+        loadoutDatum,
+        location: charKeyToLocCharKey(teamChar.key),
+        artifactIds: isTc
+          ? objKeyMap(allArtifactSlotKeys, () => undefined)
+          : { ...database.teams.getLoadoutArtifactIds(loadoutDatum) },
+        weaponId: database.teams.getLoadoutWeapon(loadoutDatum).id,
+        isTc,
+      },
+    ]
+  })
+}

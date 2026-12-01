@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.59.1",
+    "date": "2026-12-01",
+    "fixed": [
+      "With Automatic ER, Optimize gear no longer finds less damage than with Manual for rotations with an optional Burst (Q?), and writing such a rotation is fast again."
+    ]
+  },
+  {
     "version": "1.59.0",
     "date": "2026-12-01",
     "new": [

@@ -1,0 +1,329 @@
+import type {
+  ArtifactSetKey,
+  ElementKey,
+  MainStatKey,
+  SubstatKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allMainStatKeys,
+  allSubstatKeys,
+} from '@genshin-optimizer/gi/consts'
+import type {
+  KqmMains,
+  KqmMainValues,
+  KqmRolls,
+  KqmSets,
+} from '@genshin-optimizer/gi/solver'
+import {
+  KQM_FIXED_ROLLS,
+  KQM_ROLLS,
+  KQM_SUBSTAT_ROLLS,
+  kqmRarity,
+  kqmRollCaps,
+  kqmRollValue,
+  kqmStandardOf,
+  kqmStatValues,
+  kqmTier,
+  kqmWantedRolls,
+} from '@genshin-optimizer/gi/solver'
+import { getArtSetStat } from '@genshin-optimizer/gi/stats'
+import { getMainStatValue } from '@genshin-optimizer/gi/util'
+import type { Data } from '@genshin-optimizer/gi/wr'
+import { constant, percent } from '@genshin-optimizer/gi/wr'
+import type { KqmBuild, KqmCatchUp } from './kqmTypes'
+
+export const kqmSandsKeys = [
+  'atk_',
+  'hp_',
+  'def_',
+  'eleMas',
+  'enerRech_',
+] as const satisfies readonly MainStatKey[]
+
+export const kqmCircletKeys = [
+  'critRate_',
+  'critDMG_',
+  'atk_',
+  'hp_',
+  'def_',
+  'eleMas',
+  'heal_',
+] as const satisfies readonly MainStatKey[]
+
+const gobletBaseKeys = [
+  'atk_',
+  'hp_',
+  'def_',
+  'eleMas',
+  'physical_dmg_',
+] as const satisfies readonly MainStatKey[]
+
+export const kqmGobletKeys = (element: ElementKey): MainStatKey[] => [
+  `${element}_dmg_` as MainStatKey,
+  ...gobletBaseKeys,
+]
+
+const mainValue = (key: MainStatKey) => getMainStatValue(key, 5, 20)
+
+const slotMains = (m: KqmMains): MainStatKey[] => [
+  'hp',
+  'atk',
+  m.sands,
+  m.goblet,
+  m.circlet,
+]
+
+/**
+ * The 4★ sets KQM builds may use (KQMS: their pieces are 4★ artifacts: 0.8 of the substats, 2
+ * fewer distributed rolls each, 4★ +16 main stats; a 4-piece bonus leaves one 5★ off-piece)
+ */
+export const KQM_FOUR_STAR_SETS: readonly ArtifactSetKey[] = [
+  'Instructor',
+  'TheExile',
+]
+
+/**
+ * Every 5★ +20 main stat's value (for the search kernel, which has no stat data), with the 4★
+ * sets and a 4★ +16 main stat's values
+ */
+let mainValuesTable: KqmMainValues | undefined
+
+export const kqmMainValues = () =>
+  (mainValuesTable ??= {
+    ...(Object.fromEntries(
+      allMainStatKeys.map((k) => [k, mainValue(k)])
+    ) as KqmMainValues),
+    fourStarSets: KQM_FOUR_STAR_SETS,
+    fourStarMains: Object.fromEntries(
+      allMainStatKeys.map((k) => [k, getMainStatValue(k, 4, 16)])
+    ),
+  })
+
+/** KQMS for a build's artifact rarities (see `kqmRarity`): its substat scale and its rolls */
+export const kqmBuildRarity = (build: Pick<KqmBuild, 'sets'>) =>
+  kqmRarity(build.sets, kqmMainValues())
+
+/** One of a build's rolls of `key` (KQMS: its 4★ pieces' share in; a tier's rolls count it already) */
+export const kqmBuildRollValue = (
+  build: Pick<KqmBuild, 'sets' | 'standard'>,
+  key: SubstatKey
+) =>
+  kqmTier(build.standard)
+    ? kqmRollValue(key, build.standard)
+    : KQM_SUBSTAT_ROLLS[key] * kqmBuildRarity(build).subScale
+
+/**
+ * Of a build's rolls, those placed where it wants them (KQMS: its distributed rolls; a tier: its
+ * wanted lines and the upgrades on them, the rest being random)
+ */
+export const kqmChosenRolls = (
+  build: Pick<KqmBuild, 'sets' | 'mains' | 'rolls' | 'standard' | 'layout'>
+): KqmRolls =>
+  kqmTier(build.standard)
+    ? kqmWantedRolls(
+        build.layout ?? [],
+        build.sets,
+        build.mains,
+        kqmMainValues(),
+        kqmStandardOf(build.standard)
+      )
+    : build.rolls
+
+/** A build's artifact stats, as the solver reads them (`dyn`: fractions for % stats) */
+export function kqmValues(
+  build: Pick<KqmBuild, 'sets' | 'mains' | 'rolls' | 'standard'>
+): Record<string, number> {
+  return kqmStatValues(build, kqmMainValues())
+}
+
+export interface KqmArtifactStat {
+  key: MainStatKey | SubstatKey
+  main: number
+  fixed: number
+  distributed: number
+  total: number
+  rolls: number
+}
+
+/**
+ * Artifact contributions only, without character base stats, weapons or set bonuses. In a tier
+ * there are no fixed rolls: every roll is in `distributed` (`rolls` of them, fractional).
+ */
+export function kqmArtifactStats(
+  build: Pick<KqmBuild, 'mains' | 'rolls'> &
+    Partial<Pick<KqmBuild, 'sets' | 'standard'>>
+): KqmArtifactStat[] {
+  // (4★ sets: their pieces' main stats and the substats' scale, as the search counts them)
+  const sets = build.sets ?? {}
+  const { subScale } = kqmBuildRarity({ sets })
+  const tier = !!kqmTier(build.standard)
+  const fixedRolls = tier ? 0 : KQM_FIXED_ROLLS
+  const asBuilt = kqmStatValues(
+    { sets, mains: build.mains, rolls: {}, standard: build.standard },
+    kqmMainValues()
+  )
+  const keys = [
+    ...new Set<MainStatKey | SubstatKey>([
+      ...allSubstatKeys,
+      ...slotMains(build.mains),
+    ]),
+  ]
+  return keys
+    .map((key) => {
+      const mainCount = slotMains(build.mains).filter((k) => k === key).length
+      const sub = allSubstatKeys.includes(key as SubstatKey)
+      const rollValue = !sub
+        ? 0
+        : tier
+          ? kqmRollValue(key as SubstatKey, build.standard)
+          : KQM_SUBSTAT_ROLLS[key as SubstatKey] * subScale
+      // (its main stats: what the build has of it beyond its two fixed rolls)
+      const main = mainCount ? (asBuilt[key] ?? 0) - fixedRolls * rollValue : 0
+      const fixed = fixedRolls * rollValue
+      const rolls = build.rolls[key as SubstatKey] ?? 0
+      const distributed = rolls * rollValue
+      return {
+        key,
+        main,
+        fixed,
+        distributed,
+        total: main + fixed + distributed,
+        rolls,
+      }
+    })
+    .filter((stat) => stat.total > 0)
+}
+
+/**
+ * Greedy damage-equivalent estimate, re-evaluated for each added roll and a fractional last roll.
+ * It adds up to 20 hypothetical rolls beyond the artifact standard while respecting its per-stat
+ * placement caps. The build, equipment, main stats, teammates and ER constraints remain fixed.
+ */
+export function estimateKqmCatchUp(
+  build: KqmBuild,
+  target: number,
+  evaluate: (values: Record<string, number>) => {
+    total: number
+    valid: boolean
+  }
+): KqmCatchUp {
+  const values = kqmValues(build)
+  const rolls: KqmRolls = {}
+  const caps = kqmRollCaps(build.mains, build.standard)
+  // (a roll is worth what this build's rolls are: less with 4★ pieces)
+  const subRoll = (key: SubstatKey) => kqmBuildRollValue(build, key)
+  let { total, valid } = evaluate(values)
+  const tolerance = Math.max(1e-6, Math.abs(target) * 1e-9)
+  const result = (status: KqmCatchUp['status']): KqmCatchUp => ({
+    status,
+    rolls: { ...rolls },
+    count: Object.values(rolls).reduce((sum, n) => sum + (n ?? 0), 0),
+    total,
+    target,
+  })
+  if (!valid) return result('limit')
+  if (total + tolerance >= target) return result('tied')
+  for (let i = 0; i < KQM_ROLLS; i++) {
+    let chosen: SubstatKey | undefined
+    let chosenTotal = total
+    for (const key of allSubstatKeys) {
+      if ((build.rolls[key] ?? 0) + (rolls[key] ?? 0) + 1 > caps[key]) continue
+      values[key] += subRoll(key)
+      const candidate = evaluate(values)
+      values[key] -= subRoll(key)
+      if (candidate.valid && candidate.total > chosenTotal + tolerance * 0.01) {
+        chosen = key
+        chosenTotal = candidate.total
+      }
+    }
+    if (!chosen) return result('limit')
+    let added = 1
+    if (chosenTotal + tolerance >= target) {
+      let lo = 0
+      let hi = 1
+      for (let j = 0; j < 24; j++) {
+        const mid = (lo + hi) / 2
+        values[chosen] += mid * subRoll(chosen)
+        const candidate = evaluate(values)
+        values[chosen] -= mid * subRoll(chosen)
+        if (candidate.valid && candidate.total + tolerance >= target) hi = mid
+        else lo = mid
+      }
+      added = hi
+    }
+    rolls[chosen] = (rolls[chosen] ?? 0) + added
+    values[chosen] += added * subRoll(chosen)
+    ;({ total, valid } = evaluate(values))
+    if (valid && total + tolerance >= target) return result('matched')
+  }
+  return result('limit')
+}
+
+/** A build's artifacts as calculation data (what `getTeamDataWith` takes for a member) */
+export function kqmArtData(
+  build: Pick<KqmBuild, 'sets' | 'mains' | 'rolls' | 'standard'>
+): Data {
+  const values = kqmValues(build)
+  const art: Record<string, ReturnType<typeof constant>> = {}
+  const artSet: Record<string, ReturnType<typeof constant>> = {}
+  for (const [k, v] of Object.entries(values)) {
+    if (k in build.sets) artSet[k] = constant(v)
+    else art[k] = k.endsWith('_') ? percent(v) : constant(v)
+  }
+  return { art, artSet } as Data
+}
+
+/** The artifact sets KQM builds are made of: every 5★ one, and the 4★ ones KQM guides use */
+export const kqmSets = (): ArtifactSetKey[] => [
+  ...fiveStarSets(),
+  ...KQM_FOUR_STAR_SETS.filter((k) =>
+    (allArtifactSetKeys as readonly string[]).includes(k)
+  ),
+]
+
+const fiveStarSets = () =>
+  (allArtifactSetKeys as readonly ArtifactSetKey[]).filter((k) =>
+    (getArtSetStat(k)?.rarities as readonly number[] | undefined)?.includes(5)
+  )
+
+/** Sets whose 2-piece is a plain, well-known stat: preferred as the name of a 2-piece bonus */
+const WELL_KNOWN_2PC: readonly string[] = [
+  'GladiatorsFinale',
+  'ShimenawasReminiscence',
+  'EmblemOfSeveredFate',
+  'NoblesseOblige',
+  'WanderersTroupe',
+  'GildedDreams',
+  'TenacityOfTheMillelith',
+  'VermillionHereafter',
+  'HuskOfOpulentDreams',
+  'HeartOfDepth',
+  'CrimsonWitchOfFlames',
+  'ThunderingFury',
+  'BlizzardStrayer',
+  'ViridescentVenerer',
+  'ArchaicPetra',
+  'DeepwoodMemories',
+  'MaidenBeloved',
+  'BloodstainedChivalry',
+  'PaleFlame',
+]
+
+export const pref = (k: string) => {
+  const i = WELL_KNOWN_2PC.indexOf(k)
+  return i < 0 ? WELL_KNOWN_2PC.length : i
+}
+
+export const mainsId = (m: KqmMains) =>
+  [m.sands, m.goblet, m.circlet].sort().join('+')
+
+export const kqmSetsId = (sets: KqmSets) =>
+  Object.entries(sets)
+    .filter(([, n]) => n)
+    .map(([k, n]) => `${k}:${n}`)
+    .sort()
+    .join('+')
+
+export const buildId = (b: KqmBuild) =>
+  `${b.weapon.key}@${b.weapon.refinement}|${kqmSetsId(b.sets)}|${b.mains.sands},${b.mains.goblet},${b.mains.circlet},${b.mains.off ?? ''}|${JSON.stringify(Object.entries(b.rolls).sort())}`

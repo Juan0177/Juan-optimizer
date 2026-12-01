@@ -1,0 +1,19 @@
+{
+  "name": "engine-data-consts",
+  "projectType": "library",
+  "tags": ["scope:engine"],
+  "targets": {
+    "publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node tools/scripts/publish.mjs gi-consts {args.ver} {args.tag}"
+      }
+    },
+    "typecheck": {
+      "command": "node ../../../tools/typecheck.mjs .",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

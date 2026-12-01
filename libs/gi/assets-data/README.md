@@ -1,3 +1,3 @@
 # gi-assets-data
 
-This library was generated with [Nx](https://nx.dev).
+Generated asset metadata. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

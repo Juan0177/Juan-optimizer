@@ -1,87 +1,20 @@
-import { range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  equalStr,
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, nonStackBuff, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal } from '@genshin-optimizer/gi/wr'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'KeyOfKhajNisut'
-
-const selfEmSrc = [-1, 0.0012, 0.0015, 0.0018, 0.0021, 0.0024]
-const teamEmSrc = [-1, 0.002, 0.0025, 0.003, 0.0035, 0.004]
-const stacksArr = range(1, 3)
-const hp_arr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const hp_ = equal(
-  input.weapon.key,
+const {
+  condAfterSkillStacks,
+  condAfterSkillStacksPath,
+  data,
+  hp_,
   key,
-  subscript(input.weapon.refinement, hp_arr, { unit: '%' })
-)
-
-const [condAfterSkillStacksPath, condAfterSkillStacks] = cond(key, 'afterSkill')
-const selfEleMas = equal(
-  input.weapon.key,
-  key,
-  lookup(
-    condAfterSkillStacks,
-    Object.fromEntries(
-      stacksArr.map((stack) => [
-        stack,
-        prod(
-          stack,
-          subscript(input.weapon.refinement, selfEmSrc, {
-            unit: '%',
-            fixed: 2,
-          }),
-          input.total.hp
-        ),
-      ])
-    ),
-    naught
-  )
-)
-
-const nonstackWrite = equalStr(condAfterSkillStacks, '3', input.charKey)
-const [teamEleMas, teamEleMasInactive] = nonStackBuff(
-  'key',
-  'eleMas',
-  prod(
-    subscript(input.weapon.refinement, teamEmSrc, { unit: '%', fixed: 2 }),
-    input.total.hp
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      hp_,
-    },
-    total: {
-      eleMas: selfEleMas,
-    },
-    teamBuff: {
-      total: {
-        eleMas: teamEleMas,
-      },
-      nonStacking: {
-        key: nonstackWrite,
-      },
-    },
-  },
-  {
-    selfEleMas,
-    teamEleMas,
-  }
-)
+  selfEleMas,
+  stacksArr,
+  teamEleMas,
+  teamEleMasInactive,
+} = weaponFormulas.KeyOfKhajNisut
 
 const sheet: IWeaponSheet = {
   document: [

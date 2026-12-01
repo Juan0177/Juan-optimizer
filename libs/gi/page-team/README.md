@@ -1,7 +1,3 @@
 # gi-page-team
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-page-team` to execute the unit tests via [Jest](https://jestjs.io).
+A team: its members' builds, Team optimize, KQM, rotations, investments, the enemy; also team links (`/teams/import`). Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

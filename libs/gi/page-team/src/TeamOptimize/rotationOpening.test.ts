@@ -3,6 +3,19 @@
  * An automatic opener omits Bursts. A written opener can require a Burst at a particular time.
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  calculateEnergyRecharge,
+  defaultEnergyCalculator,
+  solverEnergyTargets,
+  timedEnergyStatus,
+  UNREACHABLE_OPENING_ER,
+  withRotationEnergy,
+} from '@genshin-optimizer/engine/energy'
+import {
+  simulateWritten,
+  teamOptMembers,
+  writtenKqmReplay,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import {
@@ -12,18 +25,8 @@ import {
   validateTeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import {
-  calculateEnergyRecharge,
-  defaultEnergyCalculator,
-  solverEnergyTargets,
-  teamOptMembers,
-  timedEnergyStatus,
-  UNREACHABLE_OPENING_ER,
-  withRotationEnergy,
-  writtenKqmReplay,
-} from '@genshin-optimizer/gi/ui'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { simulateWritten, teamRotationEnergy } from './RotationWriter'
+import { teamRotationEnergy } from './rotationReplay'
 
 const MEMBERS: CharacterKey[] = ['Bennett', 'Sucrose']
 const stored = new Map<string, string>()

@@ -1,40 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, prod, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'CinnabarSpindle'
+const { condPassive, condPassivePath, data, key, skill_dmgInc } =
+  weaponFormulas.CinnabarSpindle
+
 const [, trm] = trans('weapon', key)
-
-const eleDmgIncSrc = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-const [condPassivePath, condPassive] = cond(key, 'SpotlessHeart')
-const skill_dmgInc = equal(
-  input.weapon.key,
-  key,
-  equal(
-    'on',
-    condPassive,
-    prod(
-      subscript(input.weapon.refinement, eleDmgIncSrc, { unit: '%' }),
-      input.premod.def
-    )
-  )
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      // TODO: should be total
-      skill_dmgInc,
-    },
-  },
-  {
-    skill_dmgInc,
-  }
-)
 const sheet: IWeaponSheet = {
   document: [
     {
