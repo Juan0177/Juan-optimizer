@@ -1,3 +1,4 @@
+import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 import { hexRgb } from './renderBuildCard'
 import {
   BAR,
@@ -149,7 +150,7 @@ export async function renderInvestmentChart(
     ink(ctx, text, x, 312, {
       size: 16,
       weight: 650,
-      color: 'rgba(236, 229, 216, 0.55)',
+      color: `rgba(${CARD.text}, 0.55)`,
       align,
       tracking: 0.3,
     })
@@ -165,14 +166,14 @@ export async function renderInvestmentChart(
     const cy = y + ROW_H / 2
     if (i % 2 === 0) {
       rounded(ctx, M - 16, y + 3, W - 2 * M + 32, ROW_H - 6, 14)
-      ctx.fillStyle = 'rgba(236, 229, 216, 0.035)'
+      ctx.fillStyle = `rgba(${CARD.text}, 0.035)`
       ctx.fill()
     }
     // the cost
     ink(ctx, `${row.cost}`, M + COST_W / 2 - 6, cy + 10, {
       size: 28,
       weight: 750,
-      color: i ? FIGURE : 'rgba(230, 213, 177, 0.6)',
+      color: i ? FIGURE : `rgba(${CARD.accentLight}, 0.6)`,
       align: 'center',
     })
     // each member's constellation (and optional R1 sig): upgraded ones in gold, the others faint
@@ -182,9 +183,9 @@ export async function renderInvestmentChart(
       const x = colX(j)
       const pillW = addedSig ? 88 : 68
       if (raised) {
-        const rgb = hexRgb(data.members[j]?.elementColor ?? '#d3bc8e')
+        const rgb = hexRgb(data.members[j]?.elementColor ?? CARD.accentHex)
         rounded(ctx, x - pillW / 2, cy - 18, pillW, 36, 18)
-        ctx.fillStyle = 'rgba(211, 188, 142, 0.2)'
+        ctx.fillStyle = `rgba(${CARD.accent}, 0.2)`
         ctx.fill()
         ctx.strokeStyle = `rgba(${rgb}, 0.7)`
         ctx.lineWidth = 1.5
@@ -193,7 +194,7 @@ export async function renderInvestmentChart(
       ink(ctx, addedSig ? `C${c}R1` : `C${c}`, x, cy + (addedSig ? 8 : 9), {
         size: addedSig ? 21 : raised ? 25 : 22,
         weight: raised ? 800 : 650,
-        color: raised ? '#f4e3bc' : 'rgba(236, 229, 216, 0.3)',
+        color: raised ? CARD.accentPaleHex : `rgba(${CARD.text}, 0.3)`,
         align: 'center',
       })
     })
@@ -220,7 +221,7 @@ export async function renderInvestmentChart(
     ctx.font = `750 28px ${FONT}`
     ctx.lineJoin = 'round'
     ctx.lineWidth = 5
-    ctx.strokeStyle = 'rgba(12, 12, 16, 0.8)'
+    ctx.strokeStyle = `rgba(${CARD.shadeLine}, 0.8)`
     ctx.strokeText(pct, BAR_X + w + 12, cy + 10)
     ctx.restore()
     ink(ctx, pct, BAR_X + w + 12, cy + 10, {
@@ -236,14 +237,14 @@ export async function renderInvestmentChart(
     ink(ctx, data.labels.note, M, fmid + 7, {
       size: 19,
       weight: 600,
-      color: 'rgba(236, 229, 216, 0.82)',
+      color: `rgba(${CARD.text}, 0.82)`,
       maxWidth: W - 2 * M - 360,
       minSize: 13,
     })
     ink(ctx, data.labels.siteName, W - M, fmid + 6, {
       size: 15,
       weight: 500,
-      color: 'rgba(236, 229, 216, 0.7)',
+      color: `rgba(${CARD.text}, 0.7)`,
       align: 'right',
     })
   })

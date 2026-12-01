@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import type { BuildCardData } from './buildCardData'
+import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 
 /**
  * The card's width in CSS pixels (drawn at `scale` times that). Its height follows the content
@@ -21,13 +22,13 @@ export const SANS =
   'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif'
 export const SERIF =
   '"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif'
-export const NIGHT = '#0e1020'
-export const TEXT = '#ece5d8'
-export const MUTED = 'rgba(236, 229, 216, 0.62)'
-export const FAINT = 'rgba(236, 229, 216, 0.38)'
-export const HAIRLINE = 'rgba(236, 229, 216, 0.10)'
-export const GOLD = '#d3bc8e'
-export const TILE = 'rgba(14, 16, 32, 0.55)'
+export const NIGHT = CARD.nightHex
+export const TEXT = CARD.textHex
+export const MUTED = `rgba(${CARD.text}, 0.62)`
+export const FAINT = `rgba(${CARD.text}, 0.38)`
+export const HAIRLINE = `rgba(${CARD.text}, 0.10)`
+export const GOLD = CARD.accentHex
+export const TILE = `rgba(${CARD.night}, 0.55)`
 export const RARITY: Record<number, string> = {
   1: '#8a8a93',
   2: '#6fa982',
@@ -427,13 +428,13 @@ function twinkle(
   alpha: number
 ) {
   const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 6)
-  halo.addColorStop(0, `rgba(236, 229, 216, ${alpha * 0.35})`)
-  halo.addColorStop(1, 'rgba(236, 229, 216, 0)')
+  halo.addColorStop(0, `rgba(${CARD.text}, ${alpha * 0.35})`)
+  halo.addColorStop(1, `rgba(${CARD.text}, 0)`)
   ctx.fillStyle = halo
   ctx.fillRect(x - r * 6, y - r * 6, r * 12, r * 12)
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
-  ctx.fillStyle = `rgba(246, 241, 232, ${alpha})`
+  ctx.fillStyle = `rgba(${CARD.pale}, ${alpha})`
   ctx.fill()
 }
 
@@ -471,8 +472,8 @@ export function milkyWay(
       const r = (110 + rand() * 150) * k
       const g = h.createRadialGradient(cx, cy, 0, cx, cy, r)
       const warm = i % 3 !== 0
-      g.addColorStop(0, warm ? 'rgba(236, 229, 216, 0.07)' : `${tint}1c`)
-      g.addColorStop(1, warm ? 'rgba(236, 229, 216, 0)' : `${tint}00`)
+      g.addColorStop(0, warm ? `rgba(${CARD.text}, 0.07)` : `${tint}1c`)
+      g.addColorStop(1, warm ? `rgba(${CARD.text}, 0)` : `${tint}00`)
       h.fillStyle = g
       h.fillRect(0, 0, haze.width, haze.height)
     }
@@ -487,7 +488,7 @@ export function milkyWay(
     const r = 0.3 + rand() ** 3 * 1.1
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(236, 229, 216, ${0.1 + rand() * 0.35})`
+    ctx.fillStyle = `rgba(${CARD.text}, ${0.1 + rand() * 0.35})`
     ctx.fill()
   }
   for (let i = 0; i < 5; i++) {
@@ -722,7 +723,7 @@ export async function renderBuildCard(
       ctx.restore()
     }
   }
-  ctx.fillStyle = 'rgba(14, 16, 32, 0.78)'
+  ctx.fillStyle = `rgba(${CARD.night}, 0.78)`
   ctx.fillRect(0, 0, W, H)
   // the art's own colors, blurred to a wash and spread over the build's side
   const washSource = splash ?? cardArt
@@ -752,14 +753,14 @@ export async function renderBuildCard(
     const r = 0.4 + rand() * 1.1
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(236, 229, 216, ${0.08 + rand() * 0.3})`
+    ctx.fillStyle = `rgba(${CARD.text}, ${0.08 + rand() * 0.3})`
     ctx.fill()
   }
   // the right side a little darker, for the text
   const shade = ctx.createLinearGradient(RIGHT_X - 160, 0, W, 0)
-  shade.addColorStop(0, 'rgba(14, 16, 32, 0)')
-  shade.addColorStop(0.35, 'rgba(14, 16, 32, 0.3)')
-  shade.addColorStop(1, 'rgba(14, 16, 32, 0.45)')
+  shade.addColorStop(0, `rgba(${CARD.night}, 0)`)
+  shade.addColorStop(0.35, `rgba(${CARD.night}, 0.3)`)
+  shade.addColorStop(1, `rgba(${CARD.night}, 0.45)`)
   ctx.fillStyle = shade
   ctx.fillRect(RIGHT_X - 160, 0, W - RIGHT_X + 160, H)
   milkyWay(ctx, W, H, rand, data.elementColor)
@@ -779,9 +780,9 @@ export async function renderBuildCard(
   ctx.translate(ART_W * 0.42, H)
   ctx.scale(1.45, 1)
   const foot = ctx.createRadialGradient(0, 0, 0, 0, 0, H * 0.5)
-  foot.addColorStop(0, 'rgba(14, 16, 32, 0.92)')
-  foot.addColorStop(0.55, 'rgba(14, 16, 32, 0.72)')
-  foot.addColorStop(1, 'rgba(14, 16, 32, 0)')
+  foot.addColorStop(0, `rgba(${CARD.night}, 0.92)`)
+  foot.addColorStop(0.55, `rgba(${CARD.night}, 0.72)`)
+  foot.addColorStop(1, `rgba(${CARD.night}, 0)`)
   ctx.fillStyle = foot
   ctx.fillRect(-W, -H, W * 2, H)
   ctx.restore()
@@ -817,13 +818,13 @@ export async function renderBuildCard(
     ctx.lineTo(medX, medY0 + (i + 1) * medStep - medR - 10)
     ctx.strokeStyle = lit
       ? `${data.elementColor}99`
-      : 'rgba(236, 229, 216, 0.14)'
+      : `rgba(${CARD.text}, 0.14)`
     ctx.stroke()
   }
   data.constellationIcons.forEach((_, i) => {
     const cy = medY0 + i * medStep
     const lit = i < data.constellation
-    const accent = lit ? data.elementColor : 'rgba(236, 229, 216, 0.22)'
+    const accent = lit ? data.elementColor : `rgba(${CARD.text}, 0.22)`
     ctx.save()
     // the disc, with a soft light when unlocked
     if (lit) {
@@ -832,7 +833,9 @@ export async function renderBuildCard(
     }
     ctx.beginPath()
     ctx.arc(medX, cy, medR, 0, Math.PI * 2)
-    ctx.fillStyle = lit ? 'rgba(14, 16, 32, 0.9)' : 'rgba(14, 16, 32, 0.6)'
+    ctx.fillStyle = lit
+      ? `rgba(${CARD.night}, 0.9)`
+      : `rgba(${CARD.night}, 0.6)`
     ctx.fill()
     ctx.shadowBlur = 0
     ctx.lineWidth = lit ? 1.6 : 1.2
@@ -844,7 +847,7 @@ export async function renderBuildCard(
     ctx.lineWidth = 1
     ctx.strokeStyle = lit
       ? `${data.elementColor}55`
-      : 'rgba(236, 229, 216, 0.08)'
+      : `rgba(${CARD.text}, 0.08)`
     ctx.stroke()
     ctx.fillStyle = accent
     for (const [dx, dy] of [
@@ -873,10 +876,10 @@ export async function renderBuildCard(
     const cy = nameY - 122
     ctx.beginPath()
     ctx.arc(cx, cy, 26, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(14, 16, 32, 0.75)'
+    ctx.fillStyle = `rgba(${CARD.night}, 0.75)`
     ctx.fill()
     ctx.lineWidth = 1.2
-    ctx.strokeStyle = talent.boosted ? GOLD : 'rgba(236, 229, 216, 0.16)'
+    ctx.strokeStyle = talent.boosted ? GOLD : `rgba(${CARD.text}, 0.16)`
     ctx.stroke()
     const icon = talentIcons[i]
     if (icon) ctx.drawImage(icon, cx - 17, cy - 17, 34, 34)
@@ -931,7 +934,7 @@ export async function renderBuildCard(
     for (let i = 0; i < w.rarity; i++) {
       star(ctx, starsX + i * starStep, topY + 96, 8)
       ctx.lineWidth = 2.5
-      ctx.strokeStyle = 'rgba(14, 16, 32, 0.85)'
+      ctx.strokeStyle = `rgba(${CARD.night}, 0.85)`
       ctx.stroke()
       ctx.fillStyle = '#f2c84b'
       ctx.fill()
@@ -1033,7 +1036,7 @@ export async function renderBuildCard(
       weight: 700,
       align: 'right',
     })
-    ctx.fillStyle = 'rgba(236, 229, 216, 0.05)'
+    ctx.fillStyle = `rgba(${CARD.text}, 0.05)`
     ctx.fillRect(x, y + STAT_ROW_H - 1, colW, 1)
   })
 
@@ -1065,7 +1068,7 @@ export async function renderBuildCard(
     if (icon) ctx.drawImage(icon, cx - 44, artY + 18, 88, 88)
     // level, top right
     roundRect(ctx, x + tileW - 52, artY + 12, 40, 22, 11)
-    ctx.fillStyle = 'rgba(14, 16, 32, 0.75)'
+    ctx.fillStyle = `rgba(${CARD.night}, 0.75)`
     ctx.fill()
     text(ctx, `+${a.level}`, x + tileW - 32, artY + 28, {
       size: 13,
@@ -1168,7 +1171,7 @@ export async function renderBuildCard(
     text(ctx, data.labels.siteName, RIGHT_END, H - 22, {
       size: 12,
       weight: 500,
-      color: 'rgba(236, 229, 216, 0.24)',
+      color: `rgba(${CARD.text}, 0.24)`,
       align: 'right',
     })
   return canvas
