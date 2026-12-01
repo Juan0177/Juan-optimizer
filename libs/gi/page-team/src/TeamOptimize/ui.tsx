@@ -65,6 +65,28 @@ export const focusSx = {
     outlineOffset: 2,
   },
 } as const
+/** A small caps label over a figure or a section (Team DPS, Damage share) */
+export const capsLabelSx = {
+  m: 0,
+  fontSize: 11,
+  fontWeight: 650,
+  letterSpacing: '0.09em',
+  textTransform: 'uppercase',
+  lineHeight: 1.2,
+  color: alpha(giTokens.parchment, 0.46),
+} as const
+/** A piece's main stat, under its icon */
+export const pieceCaptionSx = {
+  display: 'block',
+  px: 0.25,
+  py: 0.5,
+  fontSize: 11,
+  fontWeight: 600,
+  lineHeight: 1.15,
+  textAlign: 'center',
+  letterSpacing: '0.01em',
+  color: alpha(giTokens.parchment, 0.55),
+} as const
 /** A selected item: a gold ring and tint */
 export const selectedSx = (theme: Theme) => ({
   bgcolor: alpha(theme.palette.primary.main, 0.1),
@@ -120,26 +142,23 @@ export const type = {
 
 /**
  * A step's heading: its number in a ring, then the title (and its ⓘ). The page's steps read top
- * to bottom (KQM: write the rotation, set it up, the builds); the result's step is gold.
+ * to bottom (KQM: write the rotation, set it up, the builds); the result's number is solid.
  */
 export function StepTitle({
   step,
   id,
   info,
   result,
-  accent = result ? 'result' : 'setup',
   children,
 }: {
   step: number
   id?: string
   info?: ReactNode
-  /** The step that shows the outcome: a gold badge */
+  /** The step that shows the outcome: a solid badge */
   result?: boolean
-  /** Its colour (`stepAccents`): the badge's */
-  accent?: StepAccent
   children: ReactNode
 }) {
-  const color = stepAccents[accent]
+  const color = giTokens.parchment
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
       <Box
@@ -157,14 +176,14 @@ export function StepTitle({
           ...numSx,
           ...(result
             ? {
-                bgcolor: giTokens.gold,
-                color: '#17181f',
-                boxShadow: `0 0 0 3px ${alpha(giTokens.gold, 0.14)}`,
+                bgcolor: giTokens.parchment,
+                color: '#121214',
+                boxShadow: `0 0 0 3px ${alpha(giTokens.parchment, 0.1)}`,
               }
             : {
                 color,
-                bgcolor: alpha(color, 0.12),
-                boxShadow: `inset 0 0 0 1px ${alpha(color, 0.32)}`,
+                bgcolor: alpha(color, 0.06),
+                boxShadow: `inset 0 0 0 1px ${alpha(color, 0.2)}`,
               }),
         }}
       >
@@ -252,59 +271,14 @@ export const subsectionSx = {
   borderTop: hairline,
 } as const
 
-/** A step's surface: inputs on the panel; the outcome raised, with a gold top edge */
-/** Each step's colour, so the page's parts read apart at a glance: the rotation, the setup, the result */
-export const stepAccents = {
-  rotation: '#7db4e6',
-  setup: '#ab95e0',
-  result: giTokens.gold,
-} as const
-export type StepAccent = keyof typeof stepAccents
-
-/** A step's colour on its surface: a line along the top and a tint fading down from its head */
-export const stepAccentSx = (accent: StepAccent) => {
-  const c = stepAccents[accent]
-  return {
-    position: 'relative',
-    borderColor: alpha(c, 0.2),
-    backgroundImage: `linear-gradient(180deg, ${alpha(c, 0.085)}, ${alpha(c, 0)} 200px)`,
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      top: -1,
-      left: 24,
-      right: 24,
-      height: 2,
-      borderRadius: 2,
-      pointerEvents: 'none',
-      background: `linear-gradient(90deg, transparent, ${alpha(c, 0.9)} 18%, ${alpha(c, 0.9)} 82%, transparent)`,
-    },
-  } as const
-}
-
-export const stepSurfaceSx = (result?: boolean) =>
+/** A step's surface (the result's as well): the page's tiles */
+export const stepSurfaceSx = () =>
   ({
-    bgcolor: result ? giTokens.panelRaised : tokens.panel,
+    bgcolor: tokens.panel,
     border: hairline,
     borderRadius: tokens.radius.panel,
     minWidth: 0,
     position: 'relative',
-    ...(result && {
-      borderColor: alpha(giTokens.gold, 0.22),
-      boxShadow: `0 18px 48px ${alpha('#000', 0.35)}`,
-      backgroundImage: `linear-gradient(180deg, ${alpha(giTokens.gold, 0.085)}, ${alpha(giTokens.gold, 0)} 200px)`,
-      // (a thin gold line along the top: the outcome)
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: -1,
-        left: 24,
-        right: 24,
-        height: 2,
-        borderRadius: 2,
-        background: `linear-gradient(90deg, transparent, ${alpha(giTokens.gold, 0.85)} 18%, ${alpha(giTokens.gold, 0.85)} 82%, transparent)`,
-      },
-    }),
   }) as const
 
 /* ---------- surfaces ---------- */
@@ -566,7 +540,14 @@ export function Segmented<T extends string | number>({
   'aria-label': ariaLabel,
 }: {
   value: T | undefined
-  options: { value: T; label: ReactNode; tip?: ReactNode; disabled?: boolean }[]
+  options: {
+    value: T
+    label: ReactNode
+    tip?: ReactNode
+    disabled?: boolean
+    /** Its name, for an option labelled by an icon */
+    ariaLabel?: string
+  }[]
   onChange: (value: T) => void
   size?: 'small' | 'medium'
   fullWidth?: boolean
@@ -668,6 +649,7 @@ export function Segmented<T extends string | number>({
             key={String(o.value)}
             role="radio"
             aria-checked={on}
+            aria-label={o.ariaLabel}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
             sx={{

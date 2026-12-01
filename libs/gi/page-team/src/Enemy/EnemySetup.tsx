@@ -1,8 +1,13 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type { FightEstimate, FightTeam } from '@genshin-optimizer/gi/ui'
+import type {
+  FightEstimate,
+  FightTeam,
+  StygianRes,
+} from '@genshin-optimizer/gi/ui'
 import {
   appliedStygianPreset,
   enemyFight,
@@ -12,11 +17,13 @@ import {
   formatCompact,
   formatDuration,
   MOONGECKO_BOSS,
+  StygianResSummary,
   stygianDifficulties,
   stygianFightModelled,
   stygianPhaseName,
   teamDps,
 } from '@genshin-optimizer/gi/ui'
+import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded'
 import {
   alpha,
   Box,
@@ -28,6 +35,7 @@ import {
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import {
+  capsLabelSx,
   focusSx,
   hairline,
   insetSx,
@@ -41,7 +49,20 @@ import { EnemyDialog } from './EnemyDialog'
 import { EnemyHeadline, levelOf, ResGrid } from './EnemyPanel'
 import { useEnemyTeam, useSetEnemy } from './enemyScope'
 import { formatHp } from './hp'
-import { MoongeckoSettings, StartEnergySetting } from './MoongeckoSettings'
+import {
+  FreezeSetting,
+  MoongeckoSettings,
+  StartEnergySetting,
+} from './MoongeckoSettings'
+
+/** An enemy's RES as the summary shows it (an immune element: 'immune') */
+const resOf = (enemyOverride: Team['enemyOverride']) =>
+  Object.fromEntries(
+    allElementWithPhyKeys.map((e) => {
+      const v = enemyOverride[`${e}_enemyRes_`] ?? 10
+      return [e, v === Number.MAX_VALUE ? 'immune' : v]
+    })
+  ) as StygianRes
 
 // juanlab: 13.5M; in Italian 13,5M (the site's decimal separator)
 const compact = (digits: number) => ({
@@ -69,6 +90,58 @@ export function EnemySetup({
   const [open, onOpen, onClose] = useBoolState()
   if (!team) return null
   const stygian = appliedStygianPreset(team)
+  const { enemyOverride } = team
+  const level = enemyOverride.enemyLevel ?? 100
+  const allTen = allElementWithPhyKeys.every(
+    (e) => (enemyOverride[`${e}_enemyRes_`] ?? 10) === 10
+  )
+  // (a custom enemy with nothing set but its level: one line, not tiles with nothing in them)
+  const minimal = !stygian && enemyHpOf(team) === undefined && allTen
+  const defParts = [
+    !!enemyOverride.enemyDefRed_ &&
+      t('enemy.defRedShort', {
+        defaultValue: 'DEF −{{value}}%',
+        value: enemyOverride.enemyDefRed_,
+      }),
+    !!enemyOverride.enemyDefIgn_ &&
+      t('enemy.defIgnShort', {
+        defaultValue: '{{value}}% DEF ignored',
+        value: enemyOverride.enemyDefIgn_,
+      }),
+  ].filter(Boolean)
+  const customIdentity = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+      <LevelEmblem level={level} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontSize: 15, fontWeight: 650, lineHeight: 1.3 }}>
+          {t('enemy.customShort', 'Custom enemy')}
+        </Typography>
+        <Typography
+          component="div"
+          sx={{
+            ...type.label,
+            ...numSx,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: 0.75,
+          }}
+        >
+          {/* (its RES as values: the common one, then the elements set apart) */}
+          <Box
+            component="span"
+            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+          >
+            {t('enemy.resLabel', 'RES')}
+            <StygianResSummary res={resOf(enemyOverride)} />
+          </Box>
+          {defParts.map((part) => (
+            <span key={String(part)}>· {part}</span>
+          ))}
+        </Typography>
+      </Box>
+    </Box>
+  )
   return (
     <Box sx={{ ...insetSx, overflow: 'hidden', minWidth: 0, height: '100%' }}>
       <Box
@@ -112,57 +185,130 @@ export function EnemySetup({
         </Button>
       </Box>
       {/* one column (KQM's setup, beside the members); a wide panel (Team optimize's): the enemy,
-          its figures and its RES side by side */}
+          its figures and its RES side by side, each a tile */}
       <Box sx={{ px: 1.5, py: 1.5, containerType: 'inline-size' }}>
-        <Box
-          sx={{
-            display: 'grid',
-            gap: 1.5,
-            '@container (min-width: 860px)': {
-              gridTemplateColumns:
-                'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr)',
-              columnGap: 3,
-              alignItems: 'start',
-            },
-          }}
-        >
-          <Box sx={{ display: 'grid', gap: 1.5, minWidth: 0 }}>
-            <EnemyHeadline team={team} large hideHp hideRes />
-            {stygian && (
-              /* its difficulty, at once */
-              <Segmented
-                size="small"
-                value={stygian.difficulty}
-                onChange={(key) =>
-                  setEnemy((team) => {
-                    team.enemyOverride.enemyLevel = levelOf(key)
-                  })
-                }
-                aria-label={t('enemy.difficulty', 'Difficulty')}
-                options={stygianDifficulties.map((d) => ({
-                  value: d.key,
-                  label:
-                    d.key === 'fearless'
-                      ? t('enemy.fearless', {
-                          defaultValue: 'Fearless · Lv. {{level}}',
-                          level: d.level,
-                        })
-                      : t('enemy.dire', {
-                          defaultValue: 'Dire · Lv. {{level}}',
-                          level: d.level,
-                        }),
-                }))}
-              />
-            )}
+        {minimal ? (
+          <Box
+            sx={{
+              ...enemyTileSx,
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              columnGap: 2,
+              rowGap: 1.25,
+              backgroundImage: `radial-gradient(160px 110px at 0% 50%, ${alpha(giTokens.parchment, 0.07)}, transparent 75%)`,
+            }}
+          >
+            <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>{customIdentity}</Box>
+            <Typography sx={{ ...type.label, fontWeight: 400 }}>
+              {t(
+                'enemy.minimalHint',
+                'Give it HP to see how long the team takes to defeat it.'
+              )}
+            </Typography>
+            <Button
+              size="small"
+              color="inherit"
+              variant="outlined"
+              startIcon={<FavoriteBorderRoundedIcon sx={{ fontSize: 16 }} />}
+              onClick={onOpen}
+              disabled={disabled}
+              sx={{ flexShrink: 0 }}
+            >
+              {t('enemy.setHp', 'Set its HP')}
+            </Button>
           </Box>
-          <EnemyFigures
-            team={team}
-            fight={fight}
-            onEdit={disabled ? undefined : onOpen}
-          />
-          {/* its RES, all eight */}
-          <ResGrid team={team} />
-        </Box>
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1,
+              '@container (min-width: 860px)': {
+                gridTemplateColumns:
+                  'minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.15fr)',
+              },
+            }}
+          >
+            <Box
+              sx={{
+                ...enemyTileSx,
+                display: 'grid',
+                gap: 1.5,
+                alignContent: 'center',
+                backgroundImage: `radial-gradient(160px 110px at 0% 50%, ${alpha(giTokens.parchment, 0.07)}, transparent 75%)`,
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  minWidth: 0,
+                }}
+              >
+                {stygian ? (
+                  <EnemyHeadline team={team} large hideHp hideRes />
+                ) : (
+                  customIdentity
+                )}
+              </Box>
+              {stygian && (
+                /* its difficulty, at once */
+                <Segmented
+                  size="small"
+                  value={stygian.difficulty}
+                  onChange={(key) =>
+                    setEnemy((team) => {
+                      team.enemyOverride.enemyLevel = levelOf(key)
+                    })
+                  }
+                  aria-label={t('enemy.difficulty', 'Difficulty')}
+                  options={stygianDifficulties.map((d) => ({
+                    value: d.key,
+                    label:
+                      d.key === 'fearless'
+                        ? t('enemy.fearless', {
+                            defaultValue: 'Fearless · Lv. {{level}}',
+                            level: d.level,
+                          })
+                        : t('enemy.dire', {
+                            defaultValue: 'Dire · Lv. {{level}}',
+                            level: d.level,
+                          }),
+                  }))}
+                />
+              )}
+            </Box>
+            <EnemyFigures
+              team={team}
+              fight={fight}
+              onEdit={disabled ? undefined : onOpen}
+            />
+            {/* its RES: all eight, or one figure when they are all the same */}
+            <Box
+              sx={{
+                ...enemyTileSx,
+                display: 'grid',
+                gap: allTen ? 0.5 : 1,
+                alignContent: 'start',
+              }}
+            >
+              <Typography component="span" sx={capsLabelSx}>
+                {t('enemy.resLabel', 'RES')}
+              </Typography>
+              {allTen ? (
+                <>
+                  <Typography sx={figureSx}>10%</Typography>
+                  <Typography sx={{ ...type.label, fontWeight: 400 }}>
+                    {t('enemy.resAllElements', 'Every element')}
+                  </Typography>
+                </>
+              ) : (
+                <ResGrid team={team} />
+              )}
+            </Box>
+          </Box>
+        )}
         <Box
           sx={{
             display: 'grid',
@@ -172,7 +318,28 @@ export function EnemySetup({
             borderTop: `1px solid ${giTokens.hairline}`,
           }}
         >
-          <StartEnergySetting teamId={teamId} team={team} disabled={disabled} />
+          {/* (how the fight starts, and whether it can be frozen: side by side when there is room) */}
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              columnGap: 5,
+              rowGap: 1.25,
+            }}
+          >
+            <StartEnergySetting
+              teamId={teamId}
+              team={team}
+              disabled={disabled}
+              inline
+            />
+            <FreezeSetting
+              teamId={teamId}
+              team={team}
+              disabled={disabled}
+              inline
+            />
+          </Box>
           {stygian?.boss.id === MOONGECKO_BOSS && (
             <MoongeckoSettings
               teamId={teamId}
@@ -278,7 +445,8 @@ function EnemyFigures({
   const hp = enemyHpOf(team)
   const estimate =
     hp !== undefined && fight ? enemyFight(team, fight) : undefined
-  const none = { ...type.figure, color: 'text.disabled' }
+  const figure = figureSx
+  const none = { ...figure, color: 'text.disabled', fontWeight: 500 }
   const meta = { ...type.label, fontWeight: 400, ...numSx }
   // what the time is worked out from
   const from =
@@ -298,12 +466,15 @@ function EnemyFigures({
     <Box
       sx={{
         display: 'grid',
+        gap: 1,
         gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
       }}
     >
-      <Box sx={{ minWidth: 0, pr: 1.5 }}>
-        <Typography sx={type.label}>{t('enemy.hpLabel', 'HP')}</Typography>
-        <Typography sx={hp === undefined ? none : type.figure}>
+      <Box sx={{ ...enemyTileSx, display: 'grid', gap: 0.5 }}>
+        <Typography component="span" sx={capsLabelSx}>
+          {t('enemy.hpLabel', 'HP')}
+        </Typography>
+        <Typography sx={hp === undefined ? none : figure}>
           {hp === undefined ? '–' : compact(3).format(hp)}
         </Typography>
         {hp === undefined && onEdit ? (
@@ -311,6 +482,7 @@ function EnemyFigures({
             onClick={onEdit}
             sx={{
               ...meta,
+              justifySelf: 'start',
               color: 'text.primary',
               fontWeight: 600,
               textDecoration: 'underline',
@@ -330,8 +502,8 @@ function EnemyFigures({
           </Typography>
         )}
       </Box>
-      <Box sx={{ minWidth: 0, pl: 1.5, borderLeft: hairline }}>
-        <Typography sx={type.label}>
+      <Box sx={{ ...enemyTileSx, display: 'grid', gap: 0.5 }}>
+        <Typography component="span" sx={capsLabelSx}>
           {t('enemy.timeToDefeat', 'Time to defeat')}
         </Typography>
         <Tooltip
@@ -347,7 +519,7 @@ function EnemyFigures({
           <Typography
             component="div"
             sx={{
-              ...(estimate ? type.figure : none),
+              ...(estimate ? figure : none),
               cursor: estimate ? 'help' : undefined,
               width: 'fit-content',
             }}
@@ -371,6 +543,72 @@ function EnemyFigures({
           {from}
         </Typography>
       </Box>
+    </Box>
+  )
+}
+
+/** A tile's figure (its HP, time to defeat, RES all alike) */
+const figureSx = {
+  fontSize: { xs: 24, sm: 28 },
+  fontWeight: 700,
+  letterSpacing: '-0.025em',
+  lineHeight: 1.1,
+  ...numSx,
+} as const
+
+/** A part of the enemy (who it is, its figures, its RES): a quiet tile */
+const enemyTileSx = {
+  minWidth: 0,
+  p: 1.5,
+  borderRadius: '14px',
+  bgcolor: alpha(giTokens.parchment, 0.028),
+  border: `1px solid ${alpha(giTokens.parchment, 0.05)}`,
+} as const
+
+/** A custom enemy's badge beside its name: its level (a Stygian boss shows its icon instead) */
+function LevelEmblem({ level }: { level: number }) {
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        width: 56,
+        height: 56,
+        flexShrink: 0,
+        display: 'grid',
+        placeItems: 'center',
+        alignContent: 'center',
+        borderRadius: 2.5,
+        bgcolor: alpha(giTokens.parchment, 0.05),
+        boxShadow: `inset 0 0 0 1px ${giTokens.hairlineStrong}`,
+        lineHeight: 1,
+        textAlign: 'center',
+      }}
+    >
+      <Typography
+        component="span"
+        sx={{
+          display: 'block',
+          fontSize: 9,
+          fontWeight: 700,
+          letterSpacing: '0.12em',
+          color: 'text.secondary',
+        }}
+      >
+        LV
+      </Typography>
+      <Typography
+        component="span"
+        sx={{
+          display: 'block',
+          mt: 0.25,
+          fontSize: 19,
+          fontWeight: 700,
+          letterSpacing: '-0.02em',
+          ...numSx,
+        }}
+      >
+        {level}
+      </Typography>
     </Box>
   )
 }

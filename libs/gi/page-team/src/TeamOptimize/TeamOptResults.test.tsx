@@ -114,7 +114,7 @@ vi.mock('./apply', async (importOriginal) => ({
   undoTeamEquip: vi.fn(),
 }))
 vi.mock('./ResultDetails', () => ({
-  MemberDamageFold: () => null,
+  MemberDamagePanel: () => null,
   MemberDetails: () => null,
   useResultDetails: () => undefined,
 }))

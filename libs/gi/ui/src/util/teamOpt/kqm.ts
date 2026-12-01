@@ -11,6 +11,7 @@ import {
   allArtifactSetKeys,
   allMainStatKeys,
   allSubstatKeys,
+  allTravelerKeys,
   allWeaponKeys,
   signatureWeapons,
 } from '@genshin-optimizer/gi/consts'
@@ -174,10 +175,12 @@ const FREE_CONSTELLATION_FIVE_STARS: ReadonlySet<CharacterKey> = new Set([
 ])
 /**
  * The constellation a KQM build uses unless the team sets one, independent of the saved
- * character: 4★ C6; standard 5★ C2; the free constellation event's limited 5★ C1; other 5★ C0
+ * character: 4★ C6; the Traveler C6 (its constellations are free in the game); standard 5★ C2;
+ * the free constellation event's limited 5★ C1; other 5★ C0
  */
 export const kqmConstellation = (key: CharacterKey): 0 | 1 | 2 | 6 =>
-  getCharStat(key).rarity === 4
+  getCharStat(key).rarity === 4 ||
+  (allTravelerKeys as readonly string[]).includes(key)
     ? 6
     : STANDARD_FIVE_STARS.has(key)
       ? 2
@@ -360,6 +363,11 @@ export interface KqmPlayed {
   energyRotationTime?: number
   /** What each rotation waits for to be ready, seconds */
   stalls?: { label: string; seconds: number }[]
+  /**
+   * Seconds each member is on the field a rotation, as played with the builds' weapons (the ER
+   * calculator's field time is from the play without Sacrificial resets, `energyRotationTime`)
+   */
+  fieldTime?: Partial<Record<CharacterKey, number>>
 }
 /**
  * What a KQM replay plays the rotation with: the KQM constellations, the builds' weapons and sets

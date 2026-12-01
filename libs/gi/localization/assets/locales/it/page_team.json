@@ -198,7 +198,8 @@
         "stacks3": "3 accumuli"
       }
     },
-    "summaryFreezeImmune": "Non si può congelare"
+    "summaryFreezeImmune": "Non si può congelare",
+    "summaryRes": "RES"
   },
   "teamComponents": {
     "teamBuffs": "Buff di squadra ricevuti",
@@ -838,7 +839,14 @@
       "weaponLockDone": "Fatto",
       "weaponLockedTip": "Arma bloccata: {{weapon}}",
       "weaponSearchCount": "Cerca tra {{count}} armi",
-      "weaponNoMatchFor": "Nessuna arma corrisponde a «{{query}}»"
+      "weaponNoMatchFor": "Nessuna arma corrisponde a «{{query}}»",
+      "rankWeapons": "Armi",
+      "rankSets": "Set di manufatti",
+      "picked": "Scelta",
+      "vsPickedHeader": "vs scelta",
+      "vsPickedHeaderTip": "Di quanto cambia il danno della squadra passando a questa, rispetto a quella scelta ora.",
+      "erPill": "ER {{value}}%",
+      "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e il Viaggiatore C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, gli altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard scelto qui sotto ({{standard}})."
     },
     "card": {
       "button": "Card della squadra",
@@ -856,7 +864,8 @@
       },
       "mains": "Statistiche principali",
       "outOfCombat": "Statistiche (fuori combattimento)",
-      "erNote": "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione."
+      "erNote": "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione.",
+      "menuHint": "Un'immagine di questo risultato"
     },
     "result": {
       "dps": "DPS della squadra",
@@ -921,7 +930,7 @@
       "untickedWeapon": "Non spuntata: tenuta, nessuna arma spuntata era libera",
       "vsNow": "variazione rispetto all'attuale",
       "timelineTip": "La rotazione scritta come la giocano queste build: azioni e cambi di ogni membro, con queste armi e questi set di manufatti. Scegli un attacco per vederne il danno e i buff attivi.",
-      "enemy": "Per",
+      "enemy": "Nemico",
       "enemyNow": "→ ora",
       "equipWarnMove_one": "Equipaggia la nuova build su {{count}} membro. Manufatti e armi vengono tolti a chi li ha ora, e un membro con una build salvata passa alla build equipaggiata.",
       "equipWarnMove_other": "Equipaggia le nuove build su {{count}} membri. Manufatti e armi vengono tolti a chi li ha ora, e un membro con una build salvata passa alla build equipaggiata.",
@@ -998,7 +1007,29 @@
       "compareWeapon": "Confronta le armi",
       "optimized": "Ottimizzato",
       "emptySlot": "Slot vuoto",
-      "characterBonuses": "Statistiche bonus del personaggio ({{count}})"
+      "characterBonuses": "Statistiche bonus del personaggio ({{count}})",
+      "mainDps": "DPS principale",
+      "shareOfTeam": "{{share}} della squadra",
+      "statsMembers": "Membri",
+      "statsView": "Mostra",
+      "statsTab": "Statistiche",
+      "damageTab": "Danno",
+      "closeStats": "Chiudi",
+      "statsTitle": "Statistiche",
+      "statsBuild": "Build",
+      "layout": "Layout",
+      "layoutCompact": "Compatto",
+      "layoutCompactTip": "Compatto: tutte le build una accanto all'altra",
+      "layoutTiles": "Riquadri",
+      "layoutTilesTip": "Riquadri: le build con le immagini dei personaggi",
+      "layoutSheet": "Tabella",
+      "layoutSheetTip": "Tabella: il risultato come una tabella da theorycrafting",
+      "recalculateShort": "Ricalcola",
+      "saveAndUseShort": "Salva e usa",
+      "more": "Altre azioni",
+      "viewStats": "Vedi le statistiche",
+      "dpsByMember": "DPS per membro",
+      "damageByMember": "Danno per membro"
     },
     "editor": {
       "close": "Chiudi",
@@ -1615,7 +1646,9 @@
       "substatsAverage": "+1 roll medio di statistica secondaria",
       "infoKqm": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è un roll dello Standard KQM (0,8 su un pezzo 4★); talenti e livelli salgono da quelli di KQM.",
       "infoKqmStandard": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è un roll dello standard di manufatti del membro (medio, il più alto per Perfetto; 0,8 su un pezzo 4★); talenti e livelli salgono da quelli di KQM.",
-      "substatsKqm": "+1 roll di statistica secondaria KQM"
+      "substatsKqm": "+1 roll di statistica secondaria KQM",
+      "bestLabel": "Il miglior passo successivo",
+      "bestRoll": "+1 roll di {{stat}} su"
     },
     "short": {
       "eleMas": "ME",
@@ -2098,7 +2131,9 @@
       "rankTitle": "Classifica armi e set di manufatti",
       "rankBody": "Confronta armi e set di manufatti alternativi del tuo inventario mentre i compagni tengono le loro build.",
       "rankingWait": "Ricerca di armi e set di manufatti alternativi nel tuo inventario…",
-      "rankStale": "Esegui di nuovo Ottimizza squadra per classificare l'equipaggiamento con queste impostazioni."
+      "rankStale": "Esegui di nuovo Ottimizza squadra per classificare l'equipaggiamento con queste impostazioni.",
+      "noWeapons": "In questa esecuzione non sono state confrontate altre armi: spuntane di più tra le armi dell'esecuzione.",
+      "noSets": "In questa esecuzione non sono stati confrontati altri set di manufatti."
     },
     "compare": {
       "everyShort": "Sempre",
@@ -2236,7 +2271,9 @@
       "setConsRotShort": "Imposta la rotazione C{{cons}}",
       "needsConsRot": "Imposta la rot. {{name}} C{{cons}}",
       "customRotPill": "Rot. C{{cons}}",
-      "editConsRotAria": "Modifica la rotazione {{name}} C{{cons}}"
+      "editConsRotAria": "Modifica la rotazione {{name}} C{{cons}}",
+      "idleLabel": "Tiri di 5★",
+      "menuHint": "Costellazioni, armi signature e rotazioni"
     },
     "directStats": {
       "setPieces": "Pezzi del set",
@@ -2285,6 +2322,21 @@
       "changeWeapon": "Cambia arma, {{weapon}}",
       "run": "Calcola il DPS",
       "runNote": "Usa le build scelte per la squadra."
+    },
+    "sheet": {
+      "inspectTip": "Esamina la sua build qui sotto",
+      "colRolls": "Roll",
+      "notesOptimized": "Ottimizzate con i tuoi manufatti",
+      "notesAsIs": "Build usate così come sono",
+      "pictureTitle": "Tabella della squadra",
+      "pictureAlt": "Le build e la rotazione di {{team}}",
+      "menuHint": "Un'immagine con le build e la rotazione",
+      "compareTip": "Confronta il suo equipaggiamento qui sotto",
+      "colArtifacts": "Manufatti",
+      "table": "Danno della squadra",
+      "colWeapon": "Arma",
+      "colSets": "Set",
+      "pictureButton": "Immagine"
     }
   },
   "tcNoOptimize": {
@@ -2466,7 +2518,10 @@
     "freezable": "Si può congelare",
     "freeze": "Congelamento",
     "freezeImmune": "Non si può congelare",
-    "freezeImmuneHint": "Hydro e Cryo reagiscono comunque, ma non resta mai congelato: niente Frantumazione e niente che richieda il Congelamento"
+    "freezeImmuneHint": "Hydro e Cryo reagiscono comunque, ma non resta mai congelato: niente Frantumazione e niente che richieda il Congelamento",
+    "resLabel": "RES",
+    "minimalHint": "Dagli dei PS per vedere quanto ci mette la squadra a sconfiggerlo.",
+    "resAllElements": "Tutti gli elementi"
   },
   "teamLink": {
     "buffs": "Buff extra",

@@ -140,6 +140,44 @@
     },
     "entries": [
       {
+        "date": "2026-12-01",
+        "title": "Aggiornamento a Stellar Optimizer 1.59.0",
+        "summary": "Arrivano le versioni da 1.57.1 a 1.59.0 di Stellar Optimizer.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Layout dei risultati** in Ottimizza squadra e KQM Theorycrafting: **Compatto** (tutte le build una accanto all'altra, predefinito), **Riquadri** (con le immagini dei personaggi) o **Tabella** (una tabella da theorycrafting). Il selettore è in cima al risultato e la scelta vale per entrambe le schede.",
+              "**Tabella della squadra**: un'immagine di un risultato di Ottimizza squadra con le build, la tabella dei danni e la rotazione scritta, come la card KQM della squadra.",
+              "**Vedi le statistiche**: le statistiche finali e il danno di un membro in una finestra; si passa da un membro all'altro con i ritratti o con le frecce."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Armi e set di manufatti classificati affiancati, ognuno con una barra e di quanto cambierebbe il danno della squadra passando a quello.",
+              "Costellazioni ed ER come badge, così una C6 o un requisito di ER mancato saltano all'occhio; con Confronta con l'equipaggiato i pezzi nuovi hanno un anello e un punto verdi.",
+              "KQM Theorycrafting usa il Viaggiatore C6 di base (le sue costellazioni nel gioco sono gratuite); la sezione del nemico mostra i valori di RES; Danica e Anastasya hanno le loro immagini ufficiali."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Il tempo in campo nella card KQM della squadra e nella Tabella segue la rotazione come è stata giocata (con un'arma Sacrificale la ripartizione era sbagliata).",
+              "La finestra Abilità di Mizuki elenca le nuvole e i colpi di Rivelazione; un'azione e le attese di stato che la seguono sono un unico blocco nella cronologia."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Anche i nuovi testi sono in italiano, con i numeri nel formato della lingua scelta (percentuali e DPS abbreviati compresi).",
+              "Stellar ha sostituito l'accento oro con il pergamena: lo segue il tema **Stellar**; i temi **Notte JuanLab** e **Genshin Optimizer** tengono i loro colori.",
+              "Restano le nostre aggiunte nei risultati KQM: il team B di KQM Compare in sola lettura con la sua rotazione, i membri bloccati segnati con il lucchetto."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-11-30",
         "title": "Aggiornamento a Stellar Optimizer 1.57.0",
         "summary": "Arrivano le versioni da 1.50.3 a 1.57.0 di Stellar Optimizer.",

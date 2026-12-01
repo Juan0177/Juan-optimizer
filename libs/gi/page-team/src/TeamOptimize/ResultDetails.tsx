@@ -44,14 +44,7 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material'
-import {
-  memo,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { memo, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AttackName, useAttackInfo, variantColor } from './AttackName'
 import { groupAttacks, type MemberGear, totalHits } from './attackGroups'
@@ -64,7 +57,6 @@ import {
   PartName,
   useGroupParts,
 } from './MemberRotation'
-import { Unfold } from './Unfold'
 import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
 
 /** Each member's final stats and attacks with the result, and with what is equipped now */
@@ -472,11 +464,8 @@ export const MemberDetails = memo(function MemberDetails({
   )
 })
 
-/**
- * A member's attacks' damage, folded under its stats (the rotation above lists it too): the
- * header opens it on every card (`damageOpen`), its rows mount then
- */
-export const MemberDamageFold = memo(function MemberDamageFold({
+/** A member's attacks' damage, unfolded (the stats modal's own section) */
+export const MemberDamagePanel = memo(function MemberDamagePanel({
   characterKey,
   details,
   teamOpt,
@@ -486,92 +475,36 @@ export const MemberDamageFold = memo(function MemberDamageFold({
   buffs,
   onField,
   gear,
-  damageOpen,
 }: {
   characterKey: CharacterKey
   details: ResultDetailsData | undefined
   teamOpt: TeamOpt
   rotationTime?: number
-  /** Changes against the equipped build are shown */
   compare?: boolean
   teamData: TeamData | undefined
-  /** The team's buffs: the parts are named as the rotation names them */
   buffs: readonly TeamBuff[]
-  /** Who is on the field by default */
   onField: CharacterKey
-  /** The result's weapons and sets: parts that differ only in gear nobody holds are one */
   gear?: MemberGear
-  /** The cards' fold (shared: they open together) */
-  damageOpen: ExpandStore
 }) {
-  const { t } = useTranslation('page_team')
-  const open = useSyncExternalStore(
-    damageOpen.subscribe,
-    damageOpen.get,
-    damageOpen.get
-  )
   const data = details?.data[characterKey]
   const context = useMemo(() => data && { data, teamData: {} as never }, [data])
+  if (!context) return <Skeleton variant="rounded" height={120} />
   return (
-    <Box component="section">
-      <ButtonBase
-        onClick={damageOpen.toggle}
-        aria-expanded={open}
-        sx={(theme) => ({
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'flex-start',
-          alignItems: 'center',
-          gap: 0.5,
-          mx: -0.25,
-          px: 0.25,
-          py: 0.5,
-          borderRadius: 1,
-          textAlign: 'left',
-          ...quickSx,
-          '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.035) },
-          ...focusSx,
-        })}
-      >
-        <ExpandMoreIcon
-          aria-hidden
-          sx={{
-            fontSize: 18,
-            color: 'text.secondary',
-            transform: open ? 'none' : 'rotate(-90deg)',
-            transition: `transform .18s ${tokens.ease}`,
-            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-          }}
-        />
-        <Typography component="span" sx={labelSx}>
-          {t('teamOpt.result.damageTitle', 'Damage in the rotation')}
-        </Typography>
-      </ButtonBase>
-      {/* (mounted folded, filled in once idle: opening only unfolds it) */}
-      <Unfold open={open} duration={180} bleed={0.5}>
-        <Box sx={{ pt: 0.5 }}>
-          {context ? (
-            <DataContext.Provider value={context}>
-              <MemberDamage
-                characterKey={characterKey}
-                data={context.data}
-                attacks={teamOpt.attacks[characterKey]}
-                hits={details?.hits?.[characterKey]}
-                nowHits={compare ? details?.nowHits?.[characterKey] : undefined}
-                pending={!details?.hits}
-                rotationTime={rotationTime}
-                teamData={teamData}
-                buffs={buffs}
-                onField={onField}
-                gear={gear}
-              />
-            </DataContext.Provider>
-          ) : (
-            <Skeleton variant="rounded" height={38} />
-          )}
-        </Box>
-      </Unfold>
-    </Box>
+    <DataContext.Provider value={context}>
+      <MemberDamage
+        characterKey={characterKey}
+        data={context.data}
+        attacks={teamOpt.attacks[characterKey]}
+        hits={details?.hits?.[characterKey]}
+        nowHits={compare ? details?.nowHits?.[characterKey] : undefined}
+        pending={!details?.hits}
+        rotationTime={rotationTime}
+        teamData={teamData}
+        buffs={buffs}
+        onField={onField}
+        gear={gear}
+      />
+    </DataContext.Provider>
   )
 })
 

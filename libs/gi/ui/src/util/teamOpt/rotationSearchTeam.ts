@@ -3,6 +3,7 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamDataOverrides, TeamOptMember } from './data'
 import { teamOptMembers } from './data'
 import type { RotationEnergy } from './energyCalc'
+import { fieldFrames } from './energyCalc'
 import type { KqmPlayed, KqmReplayInput } from './kqm'
 import type { RunAttackState } from './lowHpUptime'
 import type {
@@ -110,11 +111,15 @@ export function writtenTeamReplay({
         : undefined
     const energySim = energyPlay?.counted?.sim ?? energyPlay?.sim
     const exactTime = sim.frames / 60 / rotations
+    const field = fieldFrames(sim, own.members)
     return {
       attacks,
       rotationTime: Math.round(exactTime * 10) / 10,
       exactTime,
       stalls,
+      fieldTime: Object.fromEntries(
+        own.members.map((k) => [k, (field.get(k) ?? 0) / 60 / rotations])
+      ),
       ...(includeEnergy && {
         energy: writtenEnergy(
           energySim ?? sim,

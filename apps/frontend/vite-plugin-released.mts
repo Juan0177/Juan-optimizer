@@ -151,7 +151,7 @@ export function releasedOnlyPlugin(
         .join('\n')
       // the char-cards art globs: without the beta characters' files
       out = out.replace(
-        /import\.meta\.glob<string>\(\s*'\.\/(splash|art)\/\*\.webp'/g,
+        /import\.meta\.glob<string>\(\s*'\.\/(splash|splash-1024|art)\/\*\.webp'/g,
         (_, dir: string) =>
           `import.meta.glob<string>(${JSON.stringify([
             `./${dir}/*.webp`,

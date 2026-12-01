@@ -193,9 +193,10 @@ declare module '@mui/material/SvgIcon' {
 
 /**
  * Design tokens of the GI frontend — "Teyvat archive".
- * Graphite surfaces, parchment text and one gold accent. Element colours stay the data colours; the
- * gold is for interactive chrome (actions, the active nav item, focus). Everything else is quiet so
- * numbers, art and element colours carry the screen.
+ * Graphite surfaces and parchment text, the accent parchment too (the page's main action is solid
+ * parchment on ink). Element colours stay the data colours. Everything else is quiet so numbers,
+ * art and element colours carry the screen. Until 2026-11-30 the accent was gold (#d3bc8e): the
+ * `gold*` names are kept for the components written against it.
  */
 /**
  * Surfaces ("graphite"): a flat near-black page and nav (ink; `glow` is the top of the page's radial
@@ -288,9 +289,10 @@ const themePalettes = {
       muted: '#3f3f45',
     },
     text: [236, 229, 216],
-    accent: '#d3bc8e',
-    accentLight: '#e6d5b1',
-    accentDark: '#a99260',
+    // (as Stellar since 1.58: parchment, the gold accent replaced)
+    accent: '#ece5d8',
+    accentLight: '#fbf8f2',
+    accentDark: '#bdb6aa',
     info: '#7aa7d9',
     neutral200: '#d6cfc2',
     neutral300: '#a9a397',
@@ -338,6 +340,11 @@ export const giTokens = {
   goldDark: P.accentDark,
   /** kept for components written against the first token set */
   starlight: gold,
+  /**
+   * A state that must read at a glance (a switch on, a piece new to a build): parchment on
+   * parchment did not
+   */
+  signal: '#34d399',
   hairline: textRgba(0.08),
   hairlineStrong: textRgba(0.16),
   fontFamily: [
@@ -360,7 +367,13 @@ export const giCtaSx = {
   backgroundColor: gold,
   color: '#0b101b',
   boxShadow: 'none',
+  transition:
+    'background-color 150ms ease, box-shadow 150ms ease, color 150ms ease, transform 150ms cubic-bezier(.2, .7, .2, 1)',
   '&:hover': { backgroundColor: giTokens.goldLight, boxShadow: 'none' },
+  '&:active': { transform: 'scale(.98)' },
+  '@media (prefers-reduced-motion: reduce)': {
+    '&:active': { transform: 'none' },
+  },
 } as const
 
 const augment = (main: string, name: string, extra?: Partial<PaletteColor>) =>
@@ -522,7 +535,10 @@ const elementTheme = createTheme({
 })
 
 const { hairline, hairlineStrong } = giTokens
-const focusRing = { outline: `2px solid ${gold}`, outlineOffset: 2 }
+const focusRing = {
+  outline: `2px solid ${alpha(gold, 0.8)}`,
+  outlineOffset: 2,
+}
 
 /**
  * Contained buttons are tonal: a soft tint of their colour with the colour as text, instead of a
@@ -578,7 +594,7 @@ const components: ThemeOptions['components'] = {
         fontVariantNumeric: 'tabular-nums',
         fontFamily: giTokens.fontFamily,
       },
-      '::selection': { backgroundColor: alpha(gold, 0.32) },
+      '::selection': { backgroundColor: alpha(gold, 0.24) },
       '*': {
         scrollbarWidth: 'thin',
         scrollbarColor: `${alpha(parchment, 0.18)} transparent`,
@@ -634,6 +650,24 @@ const components: ThemeOptions['components'] = {
     defaultProps: { disableElevation: true },
     styleOverrides: {
       grouped: { borderColor: `${hairline} !important` },
+    },
+  },
+  // (on: a solid emerald track and a white thumb; off: a muted thumb on a faint track)
+  MuiSwitch: {
+    styleOverrides: {
+      switchBase: {
+        color: '#8c877f',
+        '&.MuiSwitch-colorPrimary.Mui-checked': { color: '#ffffff' },
+        '&.MuiSwitch-colorPrimary.Mui-checked + .MuiSwitch-track': {
+          backgroundColor: '#34d399',
+          opacity: 1,
+        },
+        '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.3 },
+      },
+      track: {
+        backgroundColor: 'rgba(236, 229, 216, 0.2)',
+        opacity: 1,
+      },
     },
   },
   MuiToggleButton: {
@@ -726,8 +760,8 @@ const components: ThemeOptions['components'] = {
       root: {
         borderRadius: 4,
         marginInline: 4,
-        '&.Mui-selected': { backgroundColor: alpha(gold, 0.14) },
-        '&.Mui-selected:hover': { backgroundColor: alpha(gold, 0.2) },
+        '&.Mui-selected': { backgroundColor: alpha(gold, 0.1) },
+        '&.Mui-selected:hover': { backgroundColor: alpha(gold, 0.15) },
       },
     },
   },

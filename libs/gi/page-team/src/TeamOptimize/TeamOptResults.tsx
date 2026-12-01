@@ -1,13 +1,8 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
 import { aboveBottomBar, BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { clamp, getUnitStr, objPathValue } from '@genshin-optimizer/common/util'
+import { clamp, objPathValue } from '@genshin-optimizer/common/util'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
-import type {
-  ArtifactSetKey,
-  CharacterKey,
-  MainStatKey,
-  SubstatKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
@@ -15,7 +10,6 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
@@ -41,25 +35,25 @@ import {
   isFavonius,
   resolveInfo,
   sameRunEnemy,
-  statName,
   teamEnergyNeeds,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
-import {
-  artDisplayValue,
-  getMainStatDisplayStr,
-} from '@genshin-optimizer/gi/util'
 import BoltIcon from '@mui/icons-material/Bolt'
 import CheckIcon from '@mui/icons-material/Check'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
+import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import SaveIcon from '@mui/icons-material/Save'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import UndoIcon from '@mui/icons-material/Undo'
+import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
   alpha,
@@ -77,6 +71,8 @@ import {
   FormControlLabel,
   IconButton,
   InputAdornment,
+  Menu,
+  MenuItem,
   Popover,
   Snackbar,
   Switch,
@@ -87,16 +83,7 @@ import {
 import type { SxProps, Theme } from '@mui/material/styles'
 import { visuallyHidden } from '@mui/utils'
 import type { ReactNode } from 'react'
-import {
-  Fragment,
-  memo,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FightTimeline } from '../Enemy/FightTimeline'
 import {
@@ -111,36 +98,46 @@ import {
   undoTeamEquip,
 } from './apply'
 import type { MemberGear } from './attackGroups'
+import {
+  BentoGrid,
+  EASE,
+  memberTileSx,
+  TileArt,
+  tileStrip,
+  tileSx,
+} from './bento'
 import type { TeamBuff } from './buffs'
-import { type ExpandStore, expandStore } from './expandStore'
+import { expandStore } from './expandStore'
 import type { CocoonEvaluations, FightApplications } from './fightTeam'
 import { fightTeamOf } from './fightTeam'
 import {
   formatGain,
   formatRate,
   formatRateFull,
-  localizeDecimal,
+  formatRateShort,
+  formatShare,
+  mainStatCaption,
 } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { MemberStatsDialog } from './MemberStatsDialog'
+import { ConsBadge, erPillSx, NewDot, TagText } from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
-import {
-  MemberDamageFold,
-  MemberDetails,
-  useResultDetails,
-} from './ResultDetails'
+import { useResultDetails } from './ResultDetails'
+import { ResultLayoutSwitch } from './ResultLayoutSwitch'
+import { ResultSheet, SheetPictureDialog } from './ResultSheet'
+import { useResultView } from './resultView'
 import { useSavedBuildNameFormat } from './savedBuildNameFormat'
 import { TcBuildGear } from './TcBuildGear'
-import { TeamCardButton } from './TeamCardButton'
-import { Unfold } from './Unfold'
+import { TeamCardDialog } from './TeamCardButton'
+import { memberAccents, TeamShareRows } from './TeamShare'
 import {
+  capsLabelSx,
   focusSx,
   hairline,
-  insetSx,
   numSx,
   Panel,
+  pieceCaptionSx,
   quickSx,
-  selectedSx,
-  stepAccentSx,
   tokens,
   type,
 } from './ui'
@@ -149,8 +146,6 @@ import { WeaponThumb } from './WeaponThumb'
 
 /** Open and close: the design's quick Collapse */
 const COLLAPSE_MS = 180
-/** The cards' grid while their stats are shown: what unfolds them, by CSS alone */
-const DETAILS_OPEN = '[data-details-open]'
 
 /** What Equip or Save as builds did, in place of its button */
 function AppliedStatus({ children }: { children: ReactNode }) {
@@ -267,6 +262,23 @@ export function TeamOptResults({
   const [editingFormat, setEditingFormat] = useState(false)
   const [formatDraft, setFormatDraft] = useState(savedFormat)
   const saveGroupRef = useRef<HTMLDivElement>(null)
+  const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
+  const [sheetPictureOpen, setSheetPictureOpen] = useState(false)
+  const accents = useMemo(
+    () => memberAccents(members.map((m) => m.characterKey)),
+    [members]
+  )
+  // (largest damage first: the first gets the large tile)
+  const ordered = useMemo(
+    () =>
+      [...members].sort(
+        (a, b) =>
+          (result.after.members[b.characterKey] ?? 0) -
+          (result.after.members[a.characterKey] ?? 0)
+      ),
+    [members, result.after.members]
+  )
+  const [teamCardOpen, setTeamCardOpen] = useState(false)
   const saveInputRef = useRef<HTMLInputElement>(null)
   const formatInputRef = useRef<HTMLInputElement>(null)
   const { before, after } = result
@@ -448,11 +460,22 @@ export function TeamOptResults({
     setLastExcluded(exclude ? id : undefined)
   }
   const noChange = !changed.length
-  // every card opens at once (side by side, the members' stats line up)
-  // (a flag outside React state: flipping it re-renders the cards, not the whole result)
+  // whose stats the modal shows; open, the details are computed at once if not yet
+  const [statsOf, setStatsOf] = useState<CharacterKey>()
   const [detailsOpen] = useState(() => expandStore(false))
-  // (the cards' damage, folded under their stats: shared, so they open together)
-  const [damageOpen] = useState(() => expandStore(false))
+  // the tiles, or the simple sheet (the player's choice, kept); the sheet shows ER: computed at once
+  const [resultView] = useResultView()
+  const sheet = resultView === 'sheet'
+  const compact = resultView === 'compact'
+  // (compact and the sheet: the headline on one line across the row)
+  const wide = sheet || compact
+  useEffect(() => {
+    if (sheet) detailsOpen.set(true)
+  }, [sheet, detailsOpen])
+  const viewStats = (characterKey: CharacterKey | undefined) => {
+    if (characterKey) detailsOpen.set(true)
+    setStatsOf(characterKey)
+  }
   // the members' changes against their equipped builds: off by default (less to read)
   const [compare, setCompare] = useState(false)
   const details = useResultDetails(
@@ -466,1017 +489,1364 @@ export function TeamOptResults({
   const belowNow = afterRate < beforeRate * (1 - 1e-4)
   const startUnmet = result.optimized.filter((ck) => !!before.unmet[ck]?.length)
   const discardLabel = t('teamOpt.result.discard', 'Discard')
+  // the layout: in the headline's corner, under the actions when the tile is narrow
+  const layoutSwitch = <ResultLayoutSwitch />
 
   return (
-    <Panel sx={{ ...stepAccentSx('result'), ...(reveal && sheenSx) }}>
-      {/* the headline (the rotation's damage), the actions, and discard in the corner */}
-      <Box
-        sx={(theme) => ({
-          display: 'grid',
-          alignItems: 'center',
-          columnGap: 2,
-          rowGap: 1.5,
-          pb: 2,
-          borderBottom: hairline,
-          gridTemplateColumns: 'minmax(0, 1fr) auto',
-          gridTemplateAreas: '"head close" "actions actions"',
-          [theme.breakpoints.up('md')]: {
-            gridTemplateColumns: 'minmax(0, 1fr) auto auto',
-            gridTemplateAreas: '"head actions close"',
-          },
-        })}
-      >
-        <Box sx={{ gridArea: 'head', minWidth: 0 }}>
-          {/* the figure, then what to know about it as pills on its row (no extra lines: the
-              header keeps its height), the whole story in each pill's tooltip */}
+    <Panel sx={{ ...(reveal && sheenSx) }}>
+      <Box sx={{ containerType: 'inline-size' }}>
+        <BentoGrid members={members.length}>
+          {/* the headline (the team's damage), who deals it, the actions; discard in the corner */}
           <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              columnGap: 1.25,
-              rowGap: 0.75,
-            }}
+            className={wide ? 'bento-hero bento-full' : 'bento-hero'}
+            sx={[
+              tileSx,
+              {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                p: { xs: 2, sm: 3 },
+              },
+              ...(reveal ? [{ ...cardInSx, animationDelay: '60ms' }] : []),
+            ]}
           >
-            <Typography
-              component="p"
+            {/* the headline (the rotation's damage), the actions, and discard in the corner */}
+            <Box
               sx={{
-                ...numSx,
-                display: 'inline-flex',
-                alignItems: 'baseline',
-                gap: 0.875,
-                fontSize: { xs: 30, sm: 38 },
-                fontWeight: 700,
-                letterSpacing: '-0.035em',
-                lineHeight: 1,
-                fontFeatureSettings: '"tnum", "ss01"',
+                display: 'grid',
+                alignItems: 'start',
+                columnGap: 2,
+                rowGap: 2.5,
+                flex: 1,
+                ...(wide
+                  ? {
+                      // (one line over the members, the actions beside the figure)
+                      gridTemplateColumns: 'minmax(0, 1fr) auto',
+                      gridTemplateAreas: '"head corner" "actions actions"',
+                      '@container (min-width: 1040px)': {
+                        alignItems: 'center',
+                        gridTemplateColumns: 'minmax(0, 1fr) auto auto',
+                        gridTemplateAreas: '"head actions corner"',
+                      },
+                    }
+                  : {
+                      gridTemplateRows: 'auto auto 1fr',
+                      gridTemplateColumns: 'minmax(0, 1fr) auto',
+                      gridTemplateAreas:
+                        '"head corner" "share share" "actions actions"',
+                    }),
               }}
             >
-              <CountUp
-                value={after.total}
-                animate={reveal}
-                format={(v) => formatRateFull(v, rotationTime)}
-              />
-              <Box
-                component="span"
-                sx={{
-                  fontSize: 14,
-                  fontWeight: 550,
-                  letterSpacing: '-0.005em',
-                  color: 'text.secondary',
-                }}
-              >
-                {rotationTime
-                  ? t('teamOpt.result.dps', 'Team DPS')
-                  : t('teamOpt.result.total', 'Rotation damage')}
-              </Box>
-            </Typography>
-            {compare && (
-              <HeadPill
-                tone={gain > 0.0005 ? 'success' : 'neutral'}
-                tip={t('teamOpt.result.from', {
-                  defaultValue: 'from {{value}}',
-                  value: formatRate(before.total, beforeTime, true),
-                })}
-              >
-                {formatGain(gain, i18n?.language)}
-              </HeadPill>
-            )}
-            {stale && (
-              <HeadPill
-                tone="warning"
-                icon={<WarningAmberRoundedIcon />}
-                tip={
-                  refreshDps?.applied
-                    ? t(
-                        'teamOpt.result.earlierSearchTip',
-                        'The gear search used earlier settings.'
-                      )
-                    : t(
-                        'teamOpt.result.stale',
-                        'Found with an earlier rotation or settings: what changed since is not in it.'
-                      )
-                }
-                action={
-                  onRunAgain && {
-                    label: t('teamOpt.result.runAgain', 'Run again'),
-                    onClick: onRunAgain,
-                  }
-                }
-              >
-                {refreshDps?.applied
-                  ? t('teamOpt.result.earlierSearch', 'Earlier optimization')
-                  : t('teamOpt.result.staleShort', 'Earlier settings')}
-              </HeadPill>
-            )}
-            {refreshDps?.applied && (
-              <HeadPill
-                tone="neutral"
-                tip={t(
-                  'teamOpt.result.refreshedTip',
-                  'Damage uses current settings and the gear shown. Equipment rankings use the original run.'
-                )}
-                action={{
-                  label: t('teamOpt.result.originalDps', 'Show original DPS'),
-                  onClick: refreshDps.onReset,
-                }}
-              >
-                {t('teamOpt.result.refreshed', 'Current settings')}
-              </HeadPill>
-            )}
-            {refreshDps?.onRefresh && !refreshDps.applied && (
-              <Tooltip
-                title={t(
-                  'teamOpt.result.recalculateTip',
-                  'Calculate damage for the gear shown using current talents, passives, and buffs.'
-                )}
-              >
-                <span>
-                  <Button
-                    size="small"
-                    onClick={refreshDps.onRefresh}
-                    disabled={refreshDps.running}
-                  >
-                    {refreshDps.running
-                      ? t('teamOpt.result.recalculating', 'Recalculating…')
-                      : t('teamOpt.result.recalculate', 'Recalculate DPS')}
-                  </Button>
-                </span>
-              </Tooltip>
-            )}
-            {characterBonuses && (
-              <Button size="small" onClick={characterBonuses.onShow}>
-                {t('teamOpt.result.characterBonuses', {
-                  defaultValue: 'Character bonus stats ({{count}})',
-                  count: characterBonuses.count,
-                })}
-              </Button>
-            )}
-            {refreshDps?.error && (
-              <Typography role="alert" variant="caption" color="error.main">
-                {refreshDps.error}
-              </Typography>
-            )}
-            {belowNow && (
-              <HeadPill
-                tone="warning"
-                icon={<TrendingDownIcon />}
-                tip={
-                  <>
-                    {t('teamOpt.result.belowNow', {
-                      defaultValue: 'Below your current builds ({{value}})',
-                      value: formatRate(before.total, beforeTime, true),
-                    })}
-                    {!!startUnmet.length && (
-                      <>
-                        {': '}
-                        <Names keys={startUnmet} gender={gender} />{' '}
-                        {t('teamOpt.result.belowNowUnmet', {
-                          count: startUnmet.length,
-                          defaultValue:
-                            'can’t keep their current build: it misses their requirements (e.g. Min ER)',
-                        })}
-                      </>
-                    )}
-                    {!!result.startBreaksSetRules?.length && (
-                      <>
-                        {startUnmet.length ? '; ' : ': '}
-                        <Names
-                          keys={result.startBreaksSetRules}
-                          gender={gender}
-                        />{' '}
-                        {t('teamOpt.result.belowNowSets', {
-                          count: result.startBreaksSetRules.length,
-                          defaultValue:
-                            'can’t keep their current build: it breaks their allowed sets (Requirements → Artifact sets)',
-                        })}
-                      </>
-                    )}
-                    {!!result.startUntickedWeapons?.length && (
-                      <>
-                        {startUnmet.length || result.startBreaksSetRules?.length
-                          ? '; '
-                          : ': '}
-                        <Names
-                          keys={result.startUntickedWeapons}
-                          gender={gender}
-                        />{' '}
-                        {t('teamOpt.result.belowNowWeapons', {
-                          count: result.startUntickedWeapons.length,
-                          defaultValue:
-                            'can’t keep their current weapon: it isn’t ticked in Weapons to choose from',
-                        })}
-                      </>
-                    )}
-                  </>
-                }
-              >
-                {t('teamOpt.result.belowNowShort', {
-                  defaultValue: 'Below current · {{value}}',
-                  value: formatRate(before.total, beforeTime, true),
-                })}
-              </HeadPill>
-            )}
-            {picked && onResetPicks && (
-              <HeadPill
-                tone="accent"
-                tip={t(
-                  'teamOpt.inspect.showingPicks',
-                  'With the equipment you picked'
-                )}
-                action={{
-                  label: t('teamOpt.inspect.reset', 'Reset'),
-                  onClick: onResetPicks,
-                }}
-              >
-                {t('teamOpt.inspect.picksShort', 'Your picks')}
-              </HeadPill>
-            )}
-            {noChange && !applied && (
-              <HeadPill
-                tone="success"
-                icon={<CheckIcon />}
-                tip={
-                  result.optimized.length
-                    ? t(
-                        'teamOpt.result.noChange',
-                        'The current builds are already the best ones found for this rotation.'
-                      )
-                    : t(
-                        'teamOpt.result.asItIs',
-                        'Run as it is: no build was searched.'
-                      )
-                }
-              >
-                {result.optimized.length
-                  ? t('teamOpt.result.noChangeShort', 'Already the best')
-                  : t('teamOpt.result.asItIsShort', 'Run as it is')}
-              </HeadPill>
-            )}
-            <EquipUndoPill teamId={teamId} />
-          </Box>
-          {/* one quiet line: how it was found, and the enemy it is for */}
-          <Typography
-            component="div"
-            sx={{
-              ...type.label,
-              ...numSx,
-              fontWeight: 400,
-              mt: 1,
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              columnGap: 0.75,
-            }}
-          >
-            <span>
-              {t('teamOpt.result.meta', {
-                defaultValue: 'Found in {{seconds}} s, {{count}} rounds',
-                seconds:
-                  seconds < 10 ? seconds.toFixed(1) : Math.round(seconds),
-                count: result.rounds,
-              })}
-            </span>
-            {enemy && (
-              <>
-                <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
-                  ·
-                </Box>
-                <span>{t('teamOpt.result.enemy', 'For')}</span>
-                <EnemySummary enemy={enemy} />
-                {fightEnemy && (
-                  <EnemyDefeatTime enemy={fightEnemy} team={fight} />
-                )}
-                {enemyNow && (
-                  <Box
-                    component="span"
-                    sx={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      columnGap: 0.75,
-                      color: 'warning.main',
-                    }}
-                  >
-                    {t('teamOpt.result.enemyNow', '→ now')}
-                    <EnemySummary enemy={enemyNow} />
-                  </Box>
-                )}
-              </>
-            )}
-          </Typography>
-        </Box>
-
-        <Box
-          sx={{
-            gridArea: 'actions',
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            columnGap: 1.5,
-            rowGap: 1,
-          }}
-        >
-          <FormControlLabel
-            sx={{
-              m: 0,
-              gap: 0.5,
-              pl: 0.75,
-              pr: 1.25,
-              minHeight: 34,
-              borderRadius: tokens.radius.control,
-              border: `1px solid ${compare ? tokens.hairlineStrong : tokens.hairline}`,
-              bgcolor: compare
-                ? alpha(giTokens.parchment, 0.07)
-                : alpha(giTokens.parchment, 0.02),
-              flexBasis: { xs: '100%', md: 'auto' },
-              ...quickSx,
-              '&:hover': {
-                borderColor: tokens.hairlineStrong,
-                bgcolor: alpha(giTokens.parchment, 0.06),
-              },
-              '& .MuiSwitch-root': { ml: -0.25 },
-            }}
-            control={
-              <Switch
-                size="small"
-                checked={compare}
-                onChange={() => setCompare((c) => !c)}
-              />
-            }
-            label={
-              <Typography
-                component="span"
-                sx={{
-                  fontSize: 13,
-                  fontWeight: 550,
-                  color: compare ? 'text.primary' : 'text.secondary',
-                  ...quickSx,
-                }}
-              >
-                {t('teamOpt.result.compare', 'Compare with equipped')}
-              </Typography>
-            }
-          />
-          <Box
-            aria-hidden
-            sx={{
-              display: { xs: 'none', md: 'block' },
-              width: '1px',
-              height: 22,
-              bgcolor: tokens.hairlineStrong,
-            }}
-          />
-          {/* on phones: one row, the buttons sharing it (their icons dropped to fit) */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.875,
-              flex: { xs: '1 1 100%', md: '0 0 auto' },
-              '& > *': { flex: { xs: '1 1 auto', md: '0 0 auto' } },
-              '& .MuiButton-root': {
-                minHeight: 34,
-                fontSize: 13,
-                fontWeight: 600,
-                borderRadius: tokens.radius.control,
-                whiteSpace: 'nowrap',
-                px: { xs: 1.25, sm: 1.75 },
-              },
-              '& .MuiButton-outlinedInherit': {
-                borderColor: tokens.hairlineStrong,
-                '&:hover': {
-                  borderColor: alpha(giTokens.parchment, 0.28),
-                  bgcolor: alpha(giTokens.parchment, 0.06),
-                },
-              },
-              // (the tooltip's wrapper takes the room; its button fills it)
-              '& > span > .MuiButton-root': { width: '100%' },
-              '& .MuiButton-startIcon': {
-                display: { xs: 'none', sm: 'inherit' },
-              },
-            }}
-          >
-            {onCompareInvestments && (
-              <Tooltip
-                arrow
-                title={t(
-                  'teamOpt.invest.jumpTip',
-                  'Compare pull budgets across constellations, R1 signatures, and conditional rotations'
-                )}
-              >
-                <Button
-                  variant="outlined"
-                  color="inherit"
-                  startIcon={<TrendingUpRoundedIcon sx={{ fontSize: 17 }} />}
-                  onClick={onCompareInvestments}
+              <Box sx={{ gridArea: 'head', minWidth: 0 }}>
+                <Typography component="p" sx={capsLabelSx}>
+                  {rotationTime
+                    ? t('teamOpt.result.dps', 'Team DPS')
+                    : t('teamOpt.result.total', 'Rotation damage')}
+                </Typography>
+                {/* the figure, then what to know about it as pills on its row (no extra lines: the
+              header keeps its height), the whole story in each pill's tooltip */}
+                <Box
                   sx={{
-                    borderColor: alpha(tokens.gold, 0.4),
-                    color: giTokens.goldLight,
-                    bgcolor: alpha(tokens.gold, 0.08),
-                    '&:hover': {
-                      borderColor: alpha(tokens.gold, 0.7),
-                      bgcolor: alpha(tokens.gold, 0.16),
-                    },
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    columnGap: 1.5,
+                    rowGap: 0.75,
+                    mt: 1,
                   }}
                 >
-                  {t('teamOpt.invest.buttonShort', 'Investments')}
-                </Button>
-              </Tooltip>
-            )}
-            <TeamCardButton
-              teamId={teamId}
-              result={result}
-              runTeamOpt={runTeamOpt}
-              rotationTime={rotationTime}
-            />
-            {applied === 'equip' ? (
-              <AppliedStatus>
-                {t('teamOpt.result.equipped', 'Equipped')}
-              </AppliedStatus>
-            ) : (
-              <>
-                {applied === 'save' ? (
-                  <>
-                    <AppliedStatus>
-                      {t('teamOpt.result.usingSaved', 'Using saved builds')}
-                    </AppliedStatus>
-                    <RestoreTeamBuildsButton teamId={teamId} />
-                  </>
-                ) : (
-                  <Box
-                    ref={saveGroupRef}
+                  <Typography
+                    component="p"
                     sx={{
-                      display: 'inline-flex',
-                      alignItems: 'stretch',
-                      minHeight: 34,
-                      borderRadius: tokens.radius.control,
-                      border: `1px solid ${tokens.hairlineStrong}`,
-                      overflow: 'hidden',
-                      opacity: noChange || stale ? 0.45 : 1,
-                      transition: 'border-color 150ms ease',
-                      ...(!noChange &&
-                        !stale && {
-                          '&:hover': {
-                            borderColor: alpha(giTokens.parchment, 0.28),
-                          },
-                        }),
-                      '& > span': { display: 'inline-flex' },
-                      '& > span:first-of-type': { flex: 1 },
-                      '& .MuiButton-root.save-split-main, & .MuiButton-root.save-split-caret':
-                        {
-                          minHeight: 32,
-                          height: '100%',
-                          border: 'none',
-                          borderRadius: 0,
-                          '&:hover': {
-                            bgcolor: alpha(giTokens.parchment, 0.06),
-                          },
-                        },
-                      '& .MuiButton-root.save-split-main': {
-                        flex: 1,
-                        pl: { xs: 1.125, sm: 1.5 },
-                        pr: { xs: 1, sm: 1.25 },
-                      },
-                      '& .MuiButton-root.save-split-caret': {
-                        minWidth: 30,
-                        px: 0.625,
-                      },
+                      ...numSx,
+                      fontSize: wide ? { xs: 30, sm: 34 } : { xs: 36, sm: 46 },
+                      fontWeight: 700,
+                      letterSpacing: '-0.045em',
+                      lineHeight: 1,
+                      fontFeatureSettings: '"tnum", "ss01"',
                     }}
                   >
-                    <Tooltip
-                      arrow
-                      describeChild
-                      title={t('teamOpt.result.saveAsHint', {
-                        defaultValue:
-                          'Save as “{{name}}” for each changed member. Nothing moves between characters.',
-                        name: formatSavedBuildName(
-                          savedFormat,
-                          team?.name ?? ''
-                        ),
+                    <CountUp
+                      value={after.total}
+                      animate={reveal}
+                      format={(v) => formatRateFull(v, rotationTime)}
+                    />
+                  </Typography>
+                  {compare && (
+                    <HeadPill
+                      tone={gain > 0.0005 ? 'success' : 'neutral'}
+                      tip={t('teamOpt.result.from', {
+                        defaultValue: 'from {{value}}',
+                        value: formatRate(before.total, beforeTime, true),
                       })}
                     >
-                      <span>
-                        <Button
-                          className="save-split-main"
-                          variant="text"
-                          color="inherit"
-                          startIcon={<SaveIcon />}
-                          disabled={noChange || stale}
-                          onClick={() => {
-                            saveTeamResult(
-                              database,
-                              teamId,
-                              result,
-                              formatSavedBuildName(
-                                savedFormat,
-                                team?.name ?? ''
-                              )
+                      {formatGain(gain, i18n?.language)}
+                    </HeadPill>
+                  )}
+                  {stale && (
+                    <HeadPill
+                      tone="warning"
+                      icon={<WarningAmberRoundedIcon />}
+                      tip={
+                        refreshDps?.applied
+                          ? t(
+                              'teamOpt.result.earlierSearchTip',
+                              'The gear search used earlier settings.'
                             )
-                          }}
-                        >
-                          {t(
-                            'teamOpt.result.saveAndUse',
-                            'Save and use on this team'
-                          )}
-                        </Button>
-                      </span>
-                    </Tooltip>
-                    <Box
-                      aria-hidden
-                      sx={{
-                        width: '1px',
-                        my: '7px',
-                        bgcolor: tokens.hairlineStrong,
-                        flexShrink: 0,
-                      }}
-                    />
-                    <Tooltip
-                      arrow
-                      title={t(
-                        'teamOpt.result.customizeSaveName',
-                        'Customize build name or default format'
-                      )}
-                    >
-                      <span>
-                        <Button
-                          className="save-split-caret"
-                          variant="text"
-                          color="inherit"
-                          disabled={noChange || stale}
-                          aria-label={t(
-                            'teamOpt.result.customizeSaveName',
-                            'Customize build name or default format'
-                          )}
-                          aria-haspopup="dialog"
-                          aria-expanded={!!saveAnchor}
-                          onClick={(e) => {
-                            setSaveName(
-                              formatSavedBuildName(
-                                savedFormat,
-                                team?.name ?? ''
-                              )
+                          : t(
+                              'teamOpt.result.stale',
+                              'Found with an earlier rotation or settings: what changed since is not in it.'
                             )
-                            setRememberFormat(false)
-                            setEditingFormat(false)
-                            setFormatDraft(savedFormat)
-                            setSaveAnchor(
-                              saveGroupRef.current ?? e.currentTarget
-                            )
-                          }}
-                          sx={{
-                            color: saveAnchor
-                              ? giTokens.goldLight
-                              : 'text.secondary',
-                            '&:hover': { color: 'text.primary' },
-                          }}
-                        >
-                          <ExpandMoreIcon
-                            sx={{
-                              fontSize: 17,
-                              transform: saveAnchor ? 'rotate(180deg)' : 'none',
-                              transition: 'transform 140ms ease',
-                            }}
-                          />
-                        </Button>
-                      </span>
-                    </Tooltip>
-                  </Box>
-                )}
-                <Popover
-                  open={!!saveAnchor}
-                  anchorEl={saveAnchor}
-                  onClose={() => setSaveAnchor(null)}
-                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                  TransitionProps={{
-                    onEntered: () => {
-                      const el = saveInputRef.current
-                      if (el) {
-                        el.focus()
-                        const end = el.value.length
-                        el.setSelectionRange(end, end)
                       }
-                    },
+                      action={
+                        onRunAgain && {
+                          label: t('teamOpt.result.runAgain', 'Run again'),
+                          onClick: onRunAgain,
+                        }
+                      }
+                    >
+                      {refreshDps?.applied
+                        ? t(
+                            'teamOpt.result.earlierSearch',
+                            'Earlier optimization'
+                          )
+                        : t('teamOpt.result.staleShort', 'Earlier settings')}
+                    </HeadPill>
+                  )}
+                  {refreshDps?.applied && (
+                    <HeadPill
+                      tone="neutral"
+                      tip={t(
+                        'teamOpt.result.refreshedTip',
+                        'Damage uses current settings and the gear shown. Equipment rankings use the original run.'
+                      )}
+                      action={{
+                        label: t(
+                          'teamOpt.result.originalDps',
+                          'Show original DPS'
+                        ),
+                        onClick: refreshDps.onReset,
+                      }}
+                    >
+                      {t('teamOpt.result.refreshed', 'Current settings')}
+                    </HeadPill>
+                  )}
+                  {belowNow && (
+                    <HeadPill
+                      tone="warning"
+                      icon={<TrendingDownIcon />}
+                      tip={
+                        <>
+                          {t('teamOpt.result.belowNow', {
+                            defaultValue:
+                              'Below your current builds ({{value}})',
+                            value: formatRate(before.total, beforeTime, true),
+                          })}
+                          {!!startUnmet.length && (
+                            <>
+                              {': '}
+                              <Names keys={startUnmet} gender={gender} />{' '}
+                              {t('teamOpt.result.belowNowUnmet', {
+                                count: startUnmet.length,
+                                defaultValue:
+                                  'can’t keep their current build: it misses their requirements (e.g. Min ER)',
+                              })}
+                            </>
+                          )}
+                          {!!result.startBreaksSetRules?.length && (
+                            <>
+                              {startUnmet.length ? '; ' : ': '}
+                              <Names
+                                keys={result.startBreaksSetRules}
+                                gender={gender}
+                              />{' '}
+                              {t('teamOpt.result.belowNowSets', {
+                                count: result.startBreaksSetRules.length,
+                                defaultValue:
+                                  'can’t keep their current build: it breaks their allowed sets (Requirements → Artifact sets)',
+                              })}
+                            </>
+                          )}
+                          {!!result.startUntickedWeapons?.length && (
+                            <>
+                              {startUnmet.length ||
+                              result.startBreaksSetRules?.length
+                                ? '; '
+                                : ': '}
+                              <Names
+                                keys={result.startUntickedWeapons}
+                                gender={gender}
+                              />{' '}
+                              {t('teamOpt.result.belowNowWeapons', {
+                                count: result.startUntickedWeapons.length,
+                                defaultValue:
+                                  'can’t keep their current weapon: it isn’t ticked in Weapons to choose from',
+                              })}
+                            </>
+                          )}
+                        </>
+                      }
+                    >
+                      {t('teamOpt.result.belowNowShort', {
+                        defaultValue: 'Below current · {{value}}',
+                        value: formatRate(before.total, beforeTime, true),
+                      })}
+                    </HeadPill>
+                  )}
+                  {picked && onResetPicks && (
+                    <HeadPill
+                      tone="accent"
+                      tip={t(
+                        'teamOpt.inspect.showingPicks',
+                        'With the equipment you picked'
+                      )}
+                      action={{
+                        label: t('teamOpt.inspect.reset', 'Reset'),
+                        onClick: onResetPicks,
+                      }}
+                    >
+                      {t('teamOpt.inspect.picksShort', 'Your picks')}
+                    </HeadPill>
+                  )}
+                  {noChange && !applied && (
+                    <HeadPill
+                      tone="success"
+                      icon={<CheckIcon />}
+                      tip={
+                        result.optimized.length
+                          ? t(
+                              'teamOpt.result.noChange',
+                              'The current builds are already the best ones found for this rotation.'
+                            )
+                          : t(
+                              'teamOpt.result.asItIs',
+                              'Run as it is: no build was searched.'
+                            )
+                      }
+                    >
+                      {result.optimized.length
+                        ? t('teamOpt.result.noChangeShort', 'Already the best')
+                        : t('teamOpt.result.asItIsShort', 'Run as it is')}
+                    </HeadPill>
+                  )}
+                  <EquipUndoPill teamId={teamId} />
+                </Box>
+                {/* one quiet line: how it was found, and the enemy it is for */}
+                <Typography
+                  component="div"
+                  sx={{
+                    ...type.label,
+                    ...numSx,
+                    fontWeight: 400,
+                    mt: 1,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    columnGap: 0.75,
                   }}
-                  slotProps={{
-                    paper: {
-                      sx: {
-                        mt: 0.75,
-                        p: 2,
-                        width: 368,
-                        maxWidth: 'calc(100vw - 24px)',
-                        borderRadius: tokens.radius.inset,
-                        bgcolor: tokens.raised,
-                        border: `1px solid ${tokens.hairlineStrong}`,
-                        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
+                >
+                  <span>
+                    {t('teamOpt.result.meta', {
+                      defaultValue: 'Found in {{seconds}} s, {{count}} rounds',
+                      seconds:
+                        seconds < 10 ? seconds.toFixed(1) : Math.round(seconds),
+                      count: result.rounds,
+                    })}
+                  </span>
+                  {enemy && (
+                    <>
+                      <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+                        ·
+                      </Box>
+                      <span>{t('teamOpt.result.enemy', 'Enemy')}</span>
+                      <EnemySummary enemy={enemy} />
+                      {fightEnemy && (
+                        <EnemyDefeatTime enemy={fightEnemy} team={fight} />
+                      )}
+                      {enemyNow && (
+                        <Box
+                          component="span"
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            columnGap: 0.75,
+                            color: 'warning.main',
+                          }}
+                        >
+                          {t('teamOpt.result.enemyNow', '→ now')}
+                          <EnemySummary enemy={enemyNow} />
+                        </Box>
+                      )}
+                    </>
+                  )}
+                  {refreshDps?.onRefresh && !refreshDps.applied && (
+                    <>
+                      <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+                        ·
+                      </Box>
+                      <Tooltip
+                        arrow
+                        title={t(
+                          'teamOpt.result.recalculateTip',
+                          'Calculate damage for the gear shown using current talents, passives, and buffs.'
+                        )}
+                      >
+                        <span>
+                          <ButtonBase
+                            onClick={refreshDps.onRefresh}
+                            disabled={refreshDps.running}
+                            sx={metaLinkSx}
+                          >
+                            <RefreshRoundedIcon />
+                            {refreshDps.running
+                              ? t(
+                                  'teamOpt.result.recalculating',
+                                  'Recalculating…'
+                                )
+                              : t(
+                                  'teamOpt.result.recalculateShort',
+                                  'Recalculate'
+                                )}
+                          </ButtonBase>
+                        </span>
+                      </Tooltip>
+                    </>
+                  )}
+                  {characterBonuses && (
+                    <>
+                      <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+                        ·
+                      </Box>
+                      <ButtonBase
+                        onClick={characterBonuses.onShow}
+                        sx={metaLinkSx}
+                      >
+                        {t('teamOpt.result.characterBonuses', {
+                          defaultValue: 'Character bonus stats ({{count}})',
+                          count: characterBonuses.count,
+                        })}
+                      </ButtonBase>
+                    </>
+                  )}
+                </Typography>
+                {refreshDps?.error && (
+                  <Typography
+                    role="alert"
+                    variant="caption"
+                    color="error.main"
+                    sx={{ display: 'block', mt: 0.5 }}
+                  >
+                    {refreshDps.error}
+                  </Typography>
+                )}
+              </Box>
+
+              {!wide && (
+                <Box sx={{ gridArea: 'share', minWidth: 0 }}>
+                  <TeamShareRows
+                    members={members.map((m) => m.characterKey)}
+                    damage={result.after.members}
+                    total={result.after.total}
+                    accents={accents}
+                  />
+                </Box>
+              )}
+
+              <Box
+                sx={{
+                  gridArea: 'actions',
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  columnGap: 1.5,
+                  rowGap: 1.25,
+                  alignSelf: 'end',
+                  // (one line: on the figure's line, the switch first, a line between it and the
+                  // buttons)
+                  ...(wide && {
+                    '@container (min-width: 1040px)': {
+                      alignSelf: 'center',
+                      justifyContent: 'flex-end',
+                      '& > .compare-switch': {
+                        order: 0,
+                        ml: 0,
+                        pr: 1.5,
+                        mr: 0.25,
+                        borderRight: hairline,
                       },
+                    },
+                  }),
+                }}
+              >
+                <Box
+                  sx={{
+                    order: 9,
+                    '@container (min-width: 640px)': { display: 'none' },
+                  }}
+                >
+                  {layoutSwitch}
+                </Box>
+                <FormControlLabel
+                  className="compare-switch"
+                  sx={{
+                    m: 0,
+                    gap: 0.5,
+                    minHeight: 36,
+                    order: 2,
+                    ml: { sm: 'auto' },
+                    '& .MuiSwitch-root': { ml: -0.75 },
+                    '&:hover .MuiTypography-root': { color: 'text.primary' },
+                  }}
+                  control={
+                    <Switch
+                      size="small"
+                      checked={compare}
+                      onChange={() => setCompare((c) => !c)}
+                    />
+                  }
+                  label={
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontSize: 13,
+                        fontWeight: 550,
+                        color: compare ? 'text.primary' : 'text.secondary',
+                        ...quickSx,
+                      }}
+                    >
+                      {t('teamOpt.result.compare', 'Compare with equipped')}
+                    </Typography>
+                  }
+                />
+                {/* on phones: one row, the buttons sharing it (their icons dropped to fit) */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.875,
+                    order: 1,
+                    flex: { xs: '1 1 100%', sm: '0 0 auto' },
+                    '& > *': { flex: { xs: '1 1 auto', sm: '0 0 auto' } },
+                    '& .MuiButton-root': {
+                      minHeight: 34,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      borderRadius: tokens.radius.control,
+                      whiteSpace: 'nowrap',
+                      px: { xs: 1.25, sm: 1.75 },
+                    },
+                    '& .MuiButton-outlinedInherit': {
+                      borderColor: tokens.hairlineStrong,
+                      '&:hover': {
+                        borderColor: alpha(giTokens.parchment, 0.28),
+                        bgcolor: alpha(giTokens.parchment, 0.06),
+                      },
+                    },
+                    // (the tooltip's wrapper takes the room; its button fills it)
+                    '& > span > .MuiButton-root': { width: '100%' },
+                    '& .MuiButton-startIcon': {
+                      display: { xs: 'none', sm: 'inherit' },
                     },
                   }}
                 >
-                  {(() => {
-                    const teamName = team?.name?.trim() ?? ''
-                    const defaultExpanded = formatSavedBuildName(
-                      savedFormat,
-                      teamName
-                    )
-                    const trimmedName = saveName.trim()
-                    const nameChanged =
-                      !!trimmedName && trimmedName !== defaultExpanded
-                    const inferredFormat = inferBuildNameFormat(
-                      trimmedName,
-                      teamName
-                    )
-                    const applyFormatDraft = (next: string) => {
-                      setFormatDraft(next)
-                      setSaveName(formatSavedBuildName(next, teamName))
-                    }
-                    const commitFormat = () => {
-                      const clean =
-                        formatDraft.trim() || DEFAULT_BUILD_NAME_FORMAT
-                      setSavedFormat(clean)
-                      setFormatDraft(clean)
-                      setSaveName(formatSavedBuildName(clean, teamName))
-                      setRememberFormat(false)
-                      setEditingFormat(false)
-                    }
-                    return (
-                      <Box
-                        component="form"
-                        onSubmit={(e) => {
-                          e.preventDefault()
-                          if (!trimmedName) return
-                          if (editingFormat) {
+                  {applied === 'equip' ? (
+                    <AppliedStatus>
+                      {t('teamOpt.result.equipped', 'Equipped')}
+                    </AppliedStatus>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outlined"
+                        color="inherit"
+                        startIcon={<CheckroomIcon />}
+                        disabled={!toEquip.length || stale}
+                        aria-expanded={confirm}
+                        onClick={() => setConfirm((c) => !c)}
+                      >
+                        {t('teamOpt.result.equip', 'Equip')}
+                      </Button>
+                      {applied === 'save' ? (
+                        <>
+                          <AppliedStatus>
+                            {t(
+                              'teamOpt.result.usingSaved',
+                              'Using saved builds'
+                            )}
+                          </AppliedStatus>
+                          <RestoreTeamBuildsButton teamId={teamId} />
+                        </>
+                      ) : (
+                        <Box
+                          ref={saveGroupRef}
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'stretch',
+                            minHeight: 36,
+                            borderRadius: tokens.radius.control,
+                            overflow: 'hidden',
+                            bgcolor: giTokens.parchment,
+                            color: giTokens.ink,
+                            transition: `background-color .15s, transform .15s ${EASE}`,
+                            '&:active': { transform: 'scale(.98)' },
+                            opacity: noChange || stale ? 0.45 : 1,
+                            ...(!noChange &&
+                              !stale && {
+                                '&:hover': { bgcolor: '#fbf8f2' },
+                              }),
+                            '& > span': { display: 'inline-flex' },
+                            '& > span:first-of-type': { flex: 1 },
+                            '& .MuiButton-root.save-split-main, & .MuiButton-root.save-split-caret':
+                              {
+                                minHeight: 36,
+                                height: '100%',
+                                border: 'none',
+                                borderRadius: 0,
+                                color: `${giTokens.ink} !important`,
+                                '&:hover': {
+                                  bgcolor: alpha(giTokens.ink, 0.08),
+                                },
+                                '&.Mui-disabled': {
+                                  color: `${giTokens.ink} !important`,
+                                },
+                              },
+                            '& .MuiButton-root.save-split-main': {
+                              flex: 1,
+                              pl: { xs: 1.125, sm: 1.5 },
+                              pr: { xs: 1, sm: 1.25 },
+                            },
+                            '& .MuiButton-root.save-split-caret': {
+                              minWidth: 30,
+                              px: 0.625,
+                            },
+                          }}
+                        >
+                          <Tooltip
+                            arrow
+                            describeChild
+                            title={t('teamOpt.result.saveAsHint', {
+                              defaultValue:
+                                'Save as “{{name}}” for each changed member. Nothing moves between characters.',
+                              name: formatSavedBuildName(
+                                savedFormat,
+                                team?.name ?? ''
+                              ),
+                            })}
+                          >
+                            <span>
+                              <Button
+                                className="save-split-main"
+                                aria-label={t(
+                                  'teamOpt.result.saveAndUse',
+                                  'Save and use on this team'
+                                )}
+                                variant="text"
+                                color="inherit"
+                                startIcon={<SaveIcon />}
+                                disabled={noChange || stale}
+                                onClick={() => {
+                                  saveTeamResult(
+                                    database,
+                                    teamId,
+                                    result,
+                                    formatSavedBuildName(
+                                      savedFormat,
+                                      team?.name ?? ''
+                                    )
+                                  )
+                                }}
+                              >
+                                {t(
+                                  'teamOpt.result.saveAndUseShort',
+                                  'Save and use'
+                                )}
+                              </Button>
+                            </span>
+                          </Tooltip>
+                          <Box
+                            aria-hidden
+                            sx={{
+                              width: '1px',
+                              my: '7px',
+                              bgcolor: alpha(giTokens.ink, 0.22),
+                              flexShrink: 0,
+                            }}
+                          />
+                          <Tooltip
+                            arrow
+                            title={t(
+                              'teamOpt.result.customizeSaveName',
+                              'Customize build name or default format'
+                            )}
+                          >
+                            <span>
+                              <Button
+                                className="save-split-caret"
+                                variant="text"
+                                color="inherit"
+                                disabled={noChange || stale}
+                                aria-label={t(
+                                  'teamOpt.result.customizeSaveName',
+                                  'Customize build name or default format'
+                                )}
+                                aria-haspopup="dialog"
+                                aria-expanded={!!saveAnchor}
+                                onClick={(e) => {
+                                  setSaveName(
+                                    formatSavedBuildName(
+                                      savedFormat,
+                                      team?.name ?? ''
+                                    )
+                                  )
+                                  setRememberFormat(false)
+                                  setEditingFormat(false)
+                                  setFormatDraft(savedFormat)
+                                  setSaveAnchor(
+                                    saveGroupRef.current ?? e.currentTarget
+                                  )
+                                }}
+                                sx={{
+                                  color: saveAnchor
+                                    ? giTokens.goldLight
+                                    : 'text.secondary',
+                                  '&:hover': { color: 'text.primary' },
+                                }}
+                              >
+                                <ExpandMoreIcon
+                                  sx={{
+                                    fontSize: 17,
+                                    transform: saveAnchor
+                                      ? 'rotate(180deg)'
+                                      : 'none',
+                                    transition: 'transform 140ms ease',
+                                  }}
+                                />
+                              </Button>
+                            </span>
+                          </Tooltip>
+                        </Box>
+                      )}
+                      <Popover
+                        open={!!saveAnchor}
+                        anchorEl={saveAnchor}
+                        onClose={() => setSaveAnchor(null)}
+                        anchorOrigin={{
+                          vertical: 'bottom',
+                          horizontal: 'right',
+                        }}
+                        transformOrigin={{
+                          vertical: 'top',
+                          horizontal: 'right',
+                        }}
+                        TransitionProps={{
+                          onEntered: () => {
+                            const el = saveInputRef.current
+                            if (el) {
+                              el.focus()
+                              const end = el.value.length
+                              el.setSelectionRange(end, end)
+                            }
+                          },
+                        }}
+                        slotProps={{
+                          paper: {
+                            sx: {
+                              mt: 0.75,
+                              p: 2,
+                              width: 368,
+                              maxWidth: 'calc(100vw - 24px)',
+                              borderRadius: tokens.radius.inset,
+                              bgcolor: tokens.raised,
+                              border: `1px solid ${tokens.hairlineStrong}`,
+                              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
+                            },
+                          },
+                        }}
+                      >
+                        {(() => {
+                          const teamName = team?.name?.trim() ?? ''
+                          const defaultExpanded = formatSavedBuildName(
+                            savedFormat,
+                            teamName
+                          )
+                          const trimmedName = saveName.trim()
+                          const nameChanged =
+                            !!trimmedName && trimmedName !== defaultExpanded
+                          const inferredFormat = inferBuildNameFormat(
+                            trimmedName,
+                            teamName
+                          )
+                          const applyFormatDraft = (next: string) => {
+                            setFormatDraft(next)
+                            setSaveName(formatSavedBuildName(next, teamName))
+                          }
+                          const commitFormat = () => {
                             const clean =
                               formatDraft.trim() || DEFAULT_BUILD_NAME_FORMAT
                             setSavedFormat(clean)
-                          } else if (rememberFormat && nameChanged) {
-                            setSavedFormat(inferredFormat)
+                            setFormatDraft(clean)
+                            setSaveName(formatSavedBuildName(clean, teamName))
+                            setRememberFormat(false)
+                            setEditingFormat(false)
                           }
-                          saveTeamResult(database, teamId, result, trimmedName)
-                          setSaveAnchor(null)
-                        }}
-                        sx={{ display: 'grid', gap: 1.5 }}
-                      >
-                        <Box>
-                          <Typography sx={{ ...type.title, fontSize: 14.5 }}>
-                            {t(
-                              'teamOpt.result.saveTitle',
-                              'Save builds for team'
-                            )}
-                          </Typography>
-                          <Typography
-                            sx={{ ...type.label, mt: 0.375, lineHeight: 1.4 }}
-                          >
-                            {t('teamOpt.result.saveCountHint', {
-                              count: changed.length,
-                              defaultValue:
-                                'Creates {{count}} new builds used by this team. Equipped gear is untouched.',
-                            })}
-                          </Typography>
-                        </Box>
-
-                        <TextField
-                          autoFocus
-                          inputRef={saveInputRef}
-                          size="small"
-                          fullWidth
-                          label={t(
-                            'teamOpt.result.buildNameLabel',
-                            'Build name'
-                          )}
-                          value={saveName}
-                          onChange={(e) => setSaveName(e.target.value)}
-                          InputProps={{
-                            endAdornment: saveName ? (
-                              <InputAdornment position="end">
-                                <IconButton
-                                  size="small"
-                                  aria-label={t(
-                                    'teamOpt.result.clearName',
-                                    'Clear build name'
-                                  )}
-                                  onClick={() => {
-                                    setSaveName('')
-                                    saveInputRef.current?.focus()
-                                  }}
-                                  sx={{
-                                    p: 0.25,
-                                    color: 'text.secondary',
-                                    '&:hover': { color: 'text.primary' },
-                                  }}
-                                >
-                                  <CloseIcon sx={{ fontSize: 15 }} />
-                                </IconButton>
-                              </InputAdornment>
-                            ) : undefined,
-                          }}
-                          sx={{
-                            '& .MuiOutlinedInput-root': {
-                              bgcolor: tokens.inset,
-                              borderRadius: tokens.radius.control,
-                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                {
-                                  borderColor: alpha(tokens.gold, 0.7),
-                                },
-                            },
-                            '& .MuiInputLabel-root.Mui-focused': {
-                              color: giTokens.goldLight,
-                            },
-                          }}
-                        />
-
-                        {nameChanged && !editingFormat && (
-                          <FormControlLabel
-                            control={
-                              <Checkbox
-                                size="small"
-                                checked={rememberFormat}
-                                onChange={(_, checked) =>
-                                  setRememberFormat(checked)
+                          return (
+                            <Box
+                              component="form"
+                              onSubmit={(e) => {
+                                e.preventDefault()
+                                if (!trimmedName) return
+                                if (editingFormat) {
+                                  const clean =
+                                    formatDraft.trim() ||
+                                    DEFAULT_BUILD_NAME_FORMAT
+                                  setSavedFormat(clean)
+                                } else if (rememberFormat && nameChanged) {
+                                  setSavedFormat(inferredFormat)
                                 }
-                                sx={{
-                                  py: 0.25,
-                                  color: 'text.secondary',
-                                  '&.Mui-checked': { color: tokens.gold },
-                                }}
-                              />
-                            }
-                            label={
-                              <Box sx={{ lineHeight: 1.3 }}>
+                                saveTeamResult(
+                                  database,
+                                  teamId,
+                                  result,
+                                  trimmedName
+                                )
+                                setSaveAnchor(null)
+                              }}
+                              sx={{ display: 'grid', gap: 1.5 }}
+                            >
+                              <Box>
                                 <Typography
-                                  sx={{
-                                    fontSize: 12.5,
-                                    color: 'text.primary',
-                                  }}
+                                  sx={{ ...type.title, fontSize: 14.5 }}
                                 >
                                   {t(
-                                    'teamOpt.result.rememberFormat',
-                                    'Save as default format for future saves'
+                                    'teamOpt.result.saveTitle',
+                                    'Save builds for team'
                                   )}
                                 </Typography>
                                 <Typography
                                   sx={{
-                                    fontSize: 11.5,
-                                    color: 'text.secondary',
-                                    fontFamily: 'monospace',
+                                    ...type.label,
+                                    mt: 0.375,
+                                    lineHeight: 1.4,
                                   }}
                                 >
-                                  {inferredFormat}
+                                  {t('teamOpt.result.saveCountHint', {
+                                    count: changed.length,
+                                    defaultValue:
+                                      'Creates {{count}} new builds used by this team. Equipped gear is untouched.',
+                                  })}
                                 </Typography>
                               </Box>
-                            }
-                            sx={{
-                              m: 0,
-                              alignItems: 'flex-start',
-                            }}
-                          />
-                        )}
 
-                        <Divider sx={{ borderColor: tokens.hairline }} />
-
-                        {editingFormat ? (
-                          <Box sx={{ display: 'grid', gap: 1 }}>
-                            <TextField
-                              inputRef={formatInputRef}
-                              size="small"
-                              fullWidth
-                              label={t(
-                                'teamOpt.result.defaultFormatLabel',
-                                'Default name format'
-                              )}
-                              placeholder={DEFAULT_BUILD_NAME_FORMAT}
-                              value={formatDraft}
-                              onChange={(e) => applyFormatDraft(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault()
-                                  commitFormat()
-                                }
-                              }}
-                              helperText={t(
-                                'teamOpt.result.defaultFormatHelp',
-                                'Use {team} to insert the current team’s name.'
-                              )}
-                              FormHelperTextProps={{
-                                sx: { mx: 0, mt: 0.5, fontSize: 11.5 },
-                              }}
-                              sx={{
-                                '& .MuiOutlinedInput-root': {
-                                  bgcolor: tokens.inset,
-                                  borderRadius: tokens.radius.control,
-                                  fontFamily: 'monospace',
-                                  fontSize: 12.5,
-                                  '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                    {
-                                      borderColor: alpha(tokens.gold, 0.7),
-                                    },
-                                },
-                                '& .MuiInputLabel-root.Mui-focused': {
-                                  color: giTokens.goldLight,
-                                },
-                              }}
-                            />
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                                flexWrap: 'wrap',
-                              }}
-                            >
-                              <ButtonBase
-                                onClick={() => {
-                                  const next = formatDraft.includes('{team}')
-                                    ? formatDraft
-                                    : formatDraft
-                                      ? `{team} ${formatDraft}`
-                                      : '{team}'
-                                  applyFormatDraft(next)
-                                  formatInputRef.current?.focus()
+                              <TextField
+                                autoFocus
+                                inputRef={saveInputRef}
+                                size="small"
+                                fullWidth
+                                label={t(
+                                  'teamOpt.result.buildNameLabel',
+                                  'Build name'
+                                )}
+                                value={saveName}
+                                onChange={(e) => setSaveName(e.target.value)}
+                                InputProps={{
+                                  endAdornment: saveName ? (
+                                    <InputAdornment position="end">
+                                      <IconButton
+                                        size="small"
+                                        aria-label={t(
+                                          'teamOpt.result.clearName',
+                                          'Clear build name'
+                                        )}
+                                        onClick={() => {
+                                          setSaveName('')
+                                          saveInputRef.current?.focus()
+                                        }}
+                                        sx={{
+                                          p: 0.25,
+                                          color: 'text.secondary',
+                                          '&:hover': { color: 'text.primary' },
+                                        }}
+                                      >
+                                        <CloseIcon sx={{ fontSize: 15 }} />
+                                      </IconButton>
+                                    </InputAdornment>
+                                  ) : undefined,
                                 }}
                                 sx={{
-                                  px: 0.875,
-                                  py: 0.25,
-                                  borderRadius: 999,
-                                  fontSize: 11.5,
-                                  fontFamily: 'monospace',
-                                  fontWeight: 600,
-                                  color: giTokens.goldLight,
-                                  bgcolor: alpha(tokens.gold, 0.12),
-                                  border: `1px solid ${alpha(tokens.gold, 0.3)}`,
-                                  ...quickSx,
-                                  '&:hover': {
-                                    bgcolor: alpha(tokens.gold, 0.2),
+                                  '& .MuiOutlinedInput-root': {
+                                    bgcolor: tokens.inset,
+                                    borderRadius: tokens.radius.control,
+                                    '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                      {
+                                        borderColor: alpha(tokens.gold, 0.7),
+                                      },
+                                  },
+                                  '& .MuiInputLabel-root.Mui-focused': {
+                                    color: giTokens.goldLight,
                                   },
                                 }}
+                              />
+
+                              {nameChanged && !editingFormat && (
+                                <FormControlLabel
+                                  control={
+                                    <Checkbox
+                                      size="small"
+                                      checked={rememberFormat}
+                                      onChange={(_, checked) =>
+                                        setRememberFormat(checked)
+                                      }
+                                      sx={{
+                                        py: 0.25,
+                                        color: 'text.secondary',
+                                        '&.Mui-checked': { color: tokens.gold },
+                                      }}
+                                    />
+                                  }
+                                  label={
+                                    <Box sx={{ lineHeight: 1.3 }}>
+                                      <Typography
+                                        sx={{
+                                          fontSize: 12.5,
+                                          color: 'text.primary',
+                                        }}
+                                      >
+                                        {t(
+                                          'teamOpt.result.rememberFormat',
+                                          'Save as default format for future saves'
+                                        )}
+                                      </Typography>
+                                      <Typography
+                                        sx={{
+                                          fontSize: 11.5,
+                                          color: 'text.secondary',
+                                          fontFamily: 'monospace',
+                                        }}
+                                      >
+                                        {inferredFormat}
+                                      </Typography>
+                                    </Box>
+                                  }
+                                  sx={{
+                                    m: 0,
+                                    alignItems: 'flex-start',
+                                  }}
+                                />
+                              )}
+
+                              <Divider sx={{ borderColor: tokens.hairline }} />
+
+                              {editingFormat ? (
+                                <Box sx={{ display: 'grid', gap: 1 }}>
+                                  <TextField
+                                    inputRef={formatInputRef}
+                                    size="small"
+                                    fullWidth
+                                    label={t(
+                                      'teamOpt.result.defaultFormatLabel',
+                                      'Default name format'
+                                    )}
+                                    placeholder={DEFAULT_BUILD_NAME_FORMAT}
+                                    value={formatDraft}
+                                    onChange={(e) =>
+                                      applyFormatDraft(e.target.value)
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault()
+                                        commitFormat()
+                                      }
+                                    }}
+                                    helperText={t(
+                                      'teamOpt.result.defaultFormatHelp',
+                                      'Use {team} to insert the current team’s name.'
+                                    )}
+                                    FormHelperTextProps={{
+                                      sx: { mx: 0, mt: 0.5, fontSize: 11.5 },
+                                    }}
+                                    sx={{
+                                      '& .MuiOutlinedInput-root': {
+                                        bgcolor: tokens.inset,
+                                        borderRadius: tokens.radius.control,
+                                        fontFamily: 'monospace',
+                                        fontSize: 12.5,
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            borderColor: alpha(
+                                              tokens.gold,
+                                              0.7
+                                            ),
+                                          },
+                                      },
+                                      '& .MuiInputLabel-root.Mui-focused': {
+                                        color: giTokens.goldLight,
+                                      },
+                                    }}
+                                  />
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: 0.75,
+                                      flexWrap: 'wrap',
+                                    }}
+                                  >
+                                    <ButtonBase
+                                      onClick={() => {
+                                        const next = formatDraft.includes(
+                                          '{team}'
+                                        )
+                                          ? formatDraft
+                                          : formatDraft
+                                            ? `{team} ${formatDraft}`
+                                            : '{team}'
+                                        applyFormatDraft(next)
+                                        formatInputRef.current?.focus()
+                                      }}
+                                      sx={{
+                                        px: 0.875,
+                                        py: 0.25,
+                                        borderRadius: 999,
+                                        fontSize: 11.5,
+                                        fontFamily: 'monospace',
+                                        fontWeight: 600,
+                                        color: giTokens.goldLight,
+                                        bgcolor: alpha(tokens.gold, 0.12),
+                                        border: `1px solid ${alpha(tokens.gold, 0.3)}`,
+                                        ...quickSx,
+                                        '&:hover': {
+                                          bgcolor: alpha(tokens.gold, 0.2),
+                                        },
+                                      }}
+                                    >
+                                      + {'{team}'}
+                                    </ButtonBase>
+                                    {formatDraft.trim() !==
+                                      DEFAULT_BUILD_NAME_FORMAT && (
+                                      <Button
+                                        size="small"
+                                        color="inherit"
+                                        onClick={() =>
+                                          applyFormatDraft(
+                                            DEFAULT_BUILD_NAME_FORMAT
+                                          )
+                                        }
+                                        sx={{
+                                          textTransform: 'none',
+                                          fontSize: 12,
+                                          minWidth: 0,
+                                          px: 0.75,
+                                          color: 'text.secondary',
+                                        }}
+                                      >
+                                        {t(
+                                          'teamOpt.result.resetFormat',
+                                          'Reset'
+                                        )}
+                                      </Button>
+                                    )}
+                                    <Box sx={{ flex: 1 }} />
+                                    <Button
+                                      size="small"
+                                      color="inherit"
+                                      onClick={commitFormat}
+                                      sx={{
+                                        textTransform: 'none',
+                                        fontSize: 12,
+                                        minWidth: 0,
+                                        px: 1,
+                                        color: giTokens.goldLight,
+                                      }}
+                                    >
+                                      {t('teamOpt.invest.done', 'Done')}
+                                    </Button>
+                                  </Box>
+                                </Box>
+                              ) : (
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 1,
+                                  }}
+                                >
+                                  <Typography
+                                    noWrap
+                                    title={savedFormat}
+                                    sx={{
+                                      fontSize: 12,
+                                      color: 'text.secondary',
+                                      minWidth: 0,
+                                    }}
+                                  >
+                                    {t(
+                                      'teamOpt.result.formatPrefix',
+                                      'Format:'
+                                    )}{' '}
+                                    <Box
+                                      component="span"
+                                      sx={{
+                                        fontFamily: 'monospace',
+                                        color: 'text.primary',
+                                      }}
+                                    >
+                                      {savedFormat}
+                                    </Box>
+                                  </Typography>
+                                  <Button
+                                    size="small"
+                                    color="inherit"
+                                    onClick={() => {
+                                      setFormatDraft(savedFormat)
+                                      setEditingFormat(true)
+                                      requestAnimationFrame(() =>
+                                        formatInputRef.current?.focus()
+                                      )
+                                    }}
+                                    sx={{
+                                      textTransform: 'none',
+                                      fontSize: 12,
+                                      minWidth: 0,
+                                      px: 0.75,
+                                      py: 0.125,
+                                      flexShrink: 0,
+                                      color: giTokens.goldLight,
+                                    }}
+                                  >
+                                    {t(
+                                      'teamOpt.result.editFormat',
+                                      'Edit format'
+                                    )}
+                                  </Button>
+                                </Box>
+                              )}
+
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  justifyContent: 'flex-end',
+                                  gap: 1,
+                                }}
                               >
-                                + {'{team}'}
-                              </ButtonBase>
-                              {formatDraft.trim() !==
-                                DEFAULT_BUILD_NAME_FORMAT && (
                                 <Button
                                   size="small"
                                   color="inherit"
-                                  onClick={() =>
-                                    applyFormatDraft(DEFAULT_BUILD_NAME_FORMAT)
-                                  }
+                                  onClick={() => setSaveAnchor(null)}
                                   sx={{
                                     textTransform: 'none',
-                                    fontSize: 12,
-                                    minWidth: 0,
-                                    px: 0.75,
                                     color: 'text.secondary',
                                   }}
                                 >
-                                  {t('teamOpt.result.resetFormat', 'Reset')}
+                                  {t('teamOpt.runDialog.cancel', 'Cancel')}
                                 </Button>
-                              )}
-                              <Box sx={{ flex: 1 }} />
-                              <Button
-                                size="small"
-                                color="inherit"
-                                onClick={commitFormat}
-                                sx={{
-                                  textTransform: 'none',
-                                  fontSize: 12,
-                                  minWidth: 0,
-                                  px: 1,
-                                  color: giTokens.goldLight,
-                                }}
-                              >
-                                {t('teamOpt.invest.done', 'Done')}
-                              </Button>
-                            </Box>
-                          </Box>
-                        ) : (
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 1,
-                            }}
-                          >
-                            <Typography
-                              noWrap
-                              title={savedFormat}
-                              sx={{
-                                fontSize: 12,
-                                color: 'text.secondary',
-                                minWidth: 0,
-                              }}
-                            >
-                              {t('teamOpt.result.formatPrefix', 'Format:')}{' '}
-                              <Box
-                                component="span"
-                                sx={{
-                                  fontFamily: 'monospace',
-                                  color: 'text.primary',
-                                }}
-                              >
-                                {savedFormat}
+                                <Button
+                                  type="submit"
+                                  size="small"
+                                  variant="contained"
+                                  disabled={!trimmedName}
+                                  startIcon={<SaveIcon sx={{ fontSize: 16 }} />}
+                                  sx={{
+                                    ...giCtaSx,
+                                    px: 1.75,
+                                    textTransform: 'none',
+                                    borderRadius: tokens.radius.control,
+                                  }}
+                                >
+                                  {t('teamOpt.result.saveConfirm', 'Save')}
+                                </Button>
                               </Box>
-                            </Typography>
-                            <Button
-                              size="small"
-                              color="inherit"
-                              onClick={() => {
-                                setFormatDraft(savedFormat)
-                                setEditingFormat(true)
-                                requestAnimationFrame(() =>
-                                  formatInputRef.current?.focus()
-                                )
-                              }}
-                              sx={{
-                                textTransform: 'none',
-                                fontSize: 12,
-                                minWidth: 0,
-                                px: 0.75,
-                                py: 0.125,
-                                flexShrink: 0,
-                                color: giTokens.goldLight,
-                              }}
-                            >
-                              {t('teamOpt.result.editFormat', 'Edit format')}
-                            </Button>
-                          </Box>
-                        )}
-
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            justifyContent: 'flex-end',
-                            gap: 1,
-                          }}
-                        >
-                          <Button
-                            size="small"
-                            color="inherit"
-                            onClick={() => setSaveAnchor(null)}
-                            sx={{
-                              textTransform: 'none',
-                              color: 'text.secondary',
-                            }}
-                          >
-                            {t('teamOpt.runDialog.cancel', 'Cancel')}
-                          </Button>
-                          <Button
-                            type="submit"
-                            size="small"
-                            variant="contained"
-                            disabled={!trimmedName}
-                            startIcon={<SaveIcon sx={{ fontSize: 16 }} />}
-                            sx={{
-                              ...giCtaSx,
-                              px: 1.75,
-                              textTransform: 'none',
-                              borderRadius: tokens.radius.control,
-                            }}
-                          >
-                            {t('teamOpt.result.saveConfirm', 'Save')}
-                          </Button>
+                            </Box>
+                          )
+                        })()}
+                      </Popover>
+                    </>
+                  )}
+                  <Menu
+                    anchorEl={moreAnchor}
+                    open={!!moreAnchor}
+                    onClose={() => setMoreAnchor(null)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                    slotProps={{
+                      paper: {
+                        sx: {
+                          mt: 0.75,
+                          minWidth: 220,
+                          borderRadius: tokens.radius.inset,
+                          bgcolor: tokens.raised,
+                          border: `1px solid ${tokens.hairlineStrong}`,
+                          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
+                        },
+                      },
+                    }}
+                  >
+                    {onCompareInvestments && (
+                      <MenuItem
+                        onClick={() => {
+                          setMoreAnchor(null)
+                          onCompareInvestments()
+                        }}
+                        sx={menuItemSx}
+                      >
+                        <TrendingUpRoundedIcon />
+                        <Box>
+                          {t('teamOpt.invest.buttonShort', 'Investments')}
+                          <Typography component="span" sx={menuHintSx}>
+                            {t(
+                              'teamOpt.invest.menuHint',
+                              'Constellations, signatures and rotations'
+                            )}
+                          </Typography>
                         </Box>
+                      </MenuItem>
+                    )}
+                    <MenuItem
+                      onClick={() => {
+                        setMoreAnchor(null)
+                        detailsOpen.set(true)
+                        setSheetPictureOpen(true)
+                      }}
+                      sx={menuItemSx}
+                    >
+                      <ViewListRoundedIcon />
+                      <Box>
+                        {t('teamOpt.sheet.pictureTitle', 'Team sheet')}
+                        <Typography component="span" sx={menuHintSx}>
+                          {t(
+                            'teamOpt.sheet.menuHint',
+                            'A picture with the builds and rotation'
+                          )}
+                        </Typography>
                       </Box>
-                    )
-                  })()}
-                </Popover>
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  startIcon={<CheckroomIcon />}
-                  disabled={!toEquip.length || stale}
-                  aria-expanded={confirm}
-                  onClick={() => setConfirm((c) => !c)}
-                >
-                  {t('teamOpt.result.equip', 'Equip')}
-                </Button>
-              </>
-            )}
-          </Box>
-        </Box>
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        setMoreAnchor(null)
+                        setTeamCardOpen(true)
+                      }}
+                      sx={menuItemSx}
+                    >
+                      <ImageOutlinedIcon />
+                      <Box>
+                        {t('teamOpt.card.button', 'Team card')}
+                        <Typography component="span" sx={menuHintSx}>
+                          {t(
+                            'teamOpt.card.menuHint',
+                            'A picture of this result'
+                          )}
+                        </Typography>
+                      </Box>
+                    </MenuItem>
+                  </Menu>
+                  {sheetPictureOpen && (
+                    <SheetPictureDialog
+                      teamId={teamId}
+                      members={members}
+                      result={result}
+                      details={details}
+                      runTeamOpt={runTeamOpt}
+                      rotationTime={rotationTime}
+                      enemy={enemy}
+                      onClose={() => setSheetPictureOpen(false)}
+                    />
+                  )}
+                  {teamCardOpen && (
+                    <TeamCardDialog
+                      teamId={teamId}
+                      result={result}
+                      runTeamOpt={runTeamOpt}
+                      rotationTime={rotationTime}
+                      onClose={() => setTeamCardOpen(false)}
+                    />
+                  )}
+                </Box>
+              </Box>
 
-        <Tooltip arrow title={discardLabel}>
-          <IconButton
-            onClick={() => setConfirmDiscard(true)}
-            aria-label={discardLabel}
-            sx={{
-              gridArea: 'close',
-              alignSelf: { xs: 'start', md: 'center' },
-              justifySelf: 'end',
-              width: 34,
-              height: 34,
-              borderRadius: tokens.radius.control,
-              color: 'text.secondary',
-              ...quickSx,
-              '&:hover': {
-                color: 'text.primary',
-                bgcolor: alpha(giTokens.parchment, 0.07),
-              },
-            }}
-          >
-            <CloseIcon sx={{ fontSize: 19 }} />
-          </IconButton>
-        </Tooltip>
+              <Box
+                sx={{
+                  gridArea: 'corner',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.25,
+                  mt: -0.75,
+                  mr: -0.75,
+                  ...(wide && {
+                    '@container (min-width: 1040px)': {
+                      mt: 0,
+                      alignSelf: 'center',
+                      pl: 1,
+                    },
+                  }),
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'none',
+                    '@container (min-width: 640px)': { display: 'block' },
+                  }}
+                >
+                  {layoutSwitch}
+                </Box>
+                <IconButton
+                  aria-label={t('teamOpt.result.more', 'More actions')}
+                  aria-haspopup="menu"
+                  aria-expanded={!!moreAnchor}
+                  onClick={(e) => setMoreAnchor(e.currentTarget)}
+                  sx={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: tokens.radius.control,
+                    color: 'text.secondary',
+                    ...quickSx,
+                    '&:hover': {
+                      color: 'text.primary',
+                      bgcolor: alpha(giTokens.parchment, 0.07),
+                    },
+                  }}
+                >
+                  <MoreHorizRoundedIcon sx={{ fontSize: 20 }} />
+                </IconButton>
+                <Tooltip arrow title={discardLabel}>
+                  <IconButton
+                    onClick={() => setConfirmDiscard(true)}
+                    aria-label={discardLabel}
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: tokens.radius.control,
+                      color: 'text.secondary',
+                      ...quickSx,
+                      '&:hover': {
+                        color: 'text.primary',
+                        bgcolor: alpha(giTokens.parchment, 0.07),
+                      },
+                    }}
+                  >
+                    <CloseIcon sx={{ fontSize: 19 }} />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Box>
+            <Collapse
+              in={confirm && applied !== 'equip' && !stale}
+              timeout={COLLAPSE_MS}
+              unmountOnExit
+            >
+              <Notice
+                icon={<CheckroomIcon />}
+                actions={
+                  <>
+                    <Button
+                      size="small"
+                      variant="text"
+                      color="inherit"
+                      onClick={() => setConfirm(false)}
+                    >
+                      {t('teamOpt.result.cancel', 'Cancel')}
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => {
+                        equipTeamResult(database, teamId, result)
+                        setConfirm(false)
+                        setEquipped(true)
+                      }}
+                    >
+                      {t('teamOpt.result.equipConfirm', 'Equip')}
+                    </Button>
+                  </>
+                }
+              >
+                {t('teamOpt.result.equipWarnMove', {
+                  defaultValue:
+                    'Equips the new builds on {{count}} members. Artifacts and weapons move from whoever has them now, and a member on a saved build switches to its equipped build.',
+                  count: toEquip.length,
+                })}{' '}
+                <Names
+                  keys={toEquip.map((member) => member.characterKey)}
+                  gender={gender}
+                />
+              </Notice>
+            </Collapse>
+          </Box>
+          {sheet ? (
+            <ResultSheet
+              teamId={teamId}
+              members={members}
+              result={result}
+              details={details}
+              runTeamOpt={runTeamOpt}
+              rotationTime={rotationTime}
+              enemy={enemy}
+              reveal={reveal}
+              onViewStats={viewStats}
+              compare={compare}
+              selected={selected}
+              onSelect={(ck) =>
+                onSelect && result.optimized.includes(ck)
+                  ? () => onSelect(ck)
+                  : undefined
+              }
+              onPicture={() => {
+                detailsOpen.set(true)
+                setSheetPictureOpen(true)
+              }}
+            />
+          ) : (
+            (compact ? members : ordered).map((member, i) => (
+              <MemberResult
+                key={member.characterKey}
+                variant={compact ? 'compact' : i === 0 ? 'carry' : 'support'}
+                revealDelay={reveal ? 140 + i * 80 : undefined}
+                member={member}
+                accent={accents[member.characterKey]}
+                result={result}
+                teamData={teamData}
+                rotationTime={rotationTime}
+                runTeamOpt={runTeamOpt}
+                buffs={buffs}
+                onField={onField ?? member.characterKey}
+                gear={gear}
+                details={details}
+                onViewStats={() => viewStats(member.characterKey)}
+                erMeta={erMeta[member.characterKey]}
+                compare={compare}
+                excludedArts={excludedArts}
+                onToggleExcluded={toggleExcluded}
+                selected={selected === member.characterKey}
+                onSelect={
+                  onSelect && result.optimized.includes(member.characterKey)
+                    ? () => onSelect(member.characterKey)
+                    : undefined
+                }
+              />
+            ))
+          )}
+        </BentoGrid>
+        <MemberStatsDialog
+          characterKey={statsOf}
+          members={ordered}
+          onChange={viewStats}
+          onClose={() => setStatsOf(undefined)}
+          result={result}
+          details={details}
+          teamOpt={runTeamOpt}
+          rotationTime={rotationTime}
+          compare={compare}
+          teamData={teamData}
+          buffs={buffs}
+          onField={onField}
+          gear={gear}
+        />
+        {/* the rotation as these builds play it, then the enemy's HP over the fight (a Stygian
+            boss: its states too), as KQM theorycrafting's results show them */}
+        {/* (the member picked above: its equipment, as the KQM tab's inspector, below the tiles) */}
+        {inspector && <Box sx={{ mt: 2 }}>{inspector}</Box>}
+        {supplement}
+        {timeline}
+        {fightEnemy && <FightTimeline enemy={fightEnemy} team={fight} />}
       </Box>
       <Dialog
         open={confirmDiscard}
@@ -1509,89 +1879,6 @@ export function TeamOptResults({
           </Button>
         </DialogActions>
       </Dialog>
-
-      <Collapse
-        in={confirm && applied !== 'equip' && !stale}
-        timeout={COLLAPSE_MS}
-        unmountOnExit
-      >
-        <Notice
-          icon={<CheckroomIcon />}
-          actions={
-            <>
-              <Button
-                size="small"
-                variant="text"
-                color="inherit"
-                onClick={() => setConfirm(false)}
-              >
-                {t('teamOpt.result.cancel', 'Cancel')}
-              </Button>
-              <Button
-                size="small"
-                variant="contained"
-                color="secondary"
-                onClick={() => {
-                  equipTeamResult(database, teamId, result)
-                  setConfirm(false)
-                  setEquipped(true)
-                }}
-              >
-                {t('teamOpt.result.equipConfirm', 'Equip')}
-              </Button>
-            </>
-          }
-        >
-          {t('teamOpt.result.equipWarnMove', {
-            defaultValue:
-              'Equips the new builds on {{count}} members. Artifacts and weapons move from whoever has them now, and a member on a saved build switches to its equipped build.',
-            count: toEquip.length,
-          })}{' '}
-          <Names
-            keys={toEquip.map((member) => member.characterKey)}
-            gender={gender}
-          />
-        </Notice>
-      </Collapse>
-      {/* each member: its build and its own damage */}
-      <Box sx={{ containerType: 'inline-size', mt: 2 }}>
-        <CardGrid open={detailsOpen}>
-          {members.map((member, i) => (
-            <MemberResult
-              key={member.characterKey}
-              revealDelay={reveal ? 140 + i * 80 : undefined}
-              member={member}
-              result={result}
-              teamData={teamData}
-              rotationTime={rotationTime}
-              runTeamOpt={runTeamOpt}
-              buffs={buffs}
-              onField={onField ?? member.characterKey}
-              gear={gear}
-              damageOpen={damageOpen}
-              detailsOpen={detailsOpen}
-              details={details}
-              erMeta={erMeta[member.characterKey]}
-              compare={compare}
-              excludedArts={excludedArts}
-              onToggleExcluded={toggleExcluded}
-              selected={selected === member.characterKey}
-              onSelect={
-                onSelect && result.optimized.includes(member.characterKey)
-                  ? () => onSelect(member.characterKey)
-                  : undefined
-              }
-            />
-          ))}
-        </CardGrid>
-        {/* the rotation as these builds play it, then the enemy's HP over the fight (a Stygian
-            boss: its states too), as KQM theorycrafting's results show them */}
-        {/* (the member picked above: its equipment, as the KQM tab's inspector, below the tiles) */}
-        {inspector && <Box sx={{ mt: 2 }}>{inspector}</Box>}
-        {supplement}
-        {timeline}
-        {fightEnemy && <FightTimeline enemy={fightEnemy} team={fight} />}
-      </Box>
       <Snackbar
         open={!!lastExcluded}
         autoHideDuration={8000}
@@ -1614,7 +1901,7 @@ export function TeamOptResults({
             pl: 1.5,
             pr: 1,
             py: 0.75,
-            borderRadius: 1.5,
+            borderRadius: 2.5,
             bgcolor: tokens.raised,
             border: `1px solid ${tokens.hairlineStrong}`,
             boxShadow: '0 12px 32px rgba(0, 0, 0, 0.55)',
@@ -2135,59 +2422,49 @@ function MemberErPill({
               })
             : t('teamOpt.result.erNoneTip', 'No Energy Recharge requirement')
         }
-        sx={(theme) => ({
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.375,
-          height: 20,
-          px: 0.75,
-          borderRadius: tokens.radius.pill,
-          flexShrink: 0,
-          fontSize: 11.5,
-          fontWeight: 600,
-          lineHeight: 1,
-          cursor: 'help',
-          ...numSx,
-          '& svg': { fontSize: 12, flexShrink: 0 },
-          ...(isShort
-            ? {
-                color: 'warning.main',
-                bgcolor: alpha(theme.palette.warning.main, 0.14),
-                boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.warning.main, 0.45)}`,
-              }
-            : active
-              ? {
-                  color: 'text.primary',
-                  bgcolor: alpha(giTokens.parchment, 0.085),
-                  boxShadow: `inset 0 0 0 1px ${tokens.hairlineStrong}`,
-                }
-              : {
-                  color: 'text.secondary',
-                  bgcolor: alpha(giTokens.parchment, 0.05),
-                }),
-        })}
+        sx={(theme) =>
+          erPillSx(theme, isShort ? 'short' : active ? 'met' : 'none')
+        }
       >
-        <StatIcon statKey="enerRech_" />
+        {(isShort || active) && <StatIcon statKey="enerRech_" />}
         {label}
       </Box>
     </Tooltip>
   )
 }
 
-/** A small pill next to a member's name (constellation, "Kept", "TC") */
-const tagSx: SxProps<Theme> = {
+/** A link-like action in the result's one-line summary (Recalculate) */
+const metaLinkSx: SxProps<Theme> = {
   display: 'inline-flex',
   alignItems: 'center',
-  flexShrink: 0,
-  height: 20,
-  px: 0.75,
-  borderRadius: tokens.radius.pill,
-  fontSize: 11.5,
-  fontWeight: 650,
-  lineHeight: 1,
+  gap: 0.5,
+  font: 'inherit',
+  fontWeight: 600,
+  color: 'text.primary',
+  borderRadius: 0.5,
+  textDecoration: 'underline',
+  textDecorationColor: alpha(giTokens.parchment, 0.25),
+  textUnderlineOffset: '4px',
+  ...quickSx,
+  ...focusSx,
+  '& svg': { fontSize: 15 },
+  '&:hover': { textDecorationColor: giTokens.parchment },
+  '&.Mui-disabled': { color: 'text.secondary' },
+}
+const menuItemSx: SxProps<Theme> = {
+  gap: 1.5,
+  py: 1,
+  alignItems: 'flex-start',
+  fontSize: 13.5,
+  fontWeight: 600,
+  '& > svg': { fontSize: 18, mt: '1px', color: 'text.secondary' },
+}
+const menuHintSx: SxProps<Theme> = {
+  display: 'block',
+  fontSize: 12,
+  fontWeight: 450,
   color: 'text.secondary',
-  bgcolor: alpha(giTokens.parchment, 0.065),
-  ...numSx,
+  mt: 0.125,
 }
 
 const prefersReducedMotion = () =>
@@ -2213,7 +2490,7 @@ const sheenSx = {
     borderRadius: 'inherit',
     pointerEvents: 'none',
     background:
-      'linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .09) 50%, transparent 65%)',
+      'linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .06) 50%, transparent 65%)',
     backgroundSize: '260% 100%',
     animation: 'teamOptSheen 1.2s cubic-bezier(.3,.6,.3,1) .1s both',
   },
@@ -2252,45 +2529,10 @@ function CountUp({
 }
 const COUNT_UP_MS = 900
 
-/**
- * The members' cards: four in a row, two once opened (but where each artifact's stats stay
- * readable); re-rendered alone when they open, the cards (its children) left as they are
- */
-function CardGrid({
-  open: store,
-  children,
-}: {
-  open: ExpandStore
-  children: ReactNode
-}) {
-  const open = useSyncExternalStore(store.subscribe, store.get, store.get)
-  return (
-    <Box
-      data-details-open={open ? '' : undefined}
-      sx={{
-        display: 'grid',
-        gap: 1.5,
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        '@container (min-width: 520px)': {
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        },
-        '@container (min-width: 1040px)': {
-          gridTemplateColumns: `repeat(${open ? 2 : 4}, minmax(0, 1fr))`,
-        },
-        ...(open && {
-          '@container (min-width: 1600px)': {
-            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          },
-        }),
-      }}
-    >
-      {children}
-    </Box>
-  )
-}
-
 function MemberResult({
   member,
+  variant,
+  accent,
   revealDelay,
   result,
   teamData,
@@ -2299,9 +2541,8 @@ function MemberResult({
   buffs,
   onField,
   gear,
-  damageOpen,
-  detailsOpen,
   details,
+  onViewStats,
   erMeta,
   compare,
   excludedArts,
@@ -2310,6 +2551,10 @@ function MemberResult({
   onSelect,
 }: {
   member: TeamOptMember
+  /** The large tile (the most damage), one of the others, or a card of the compact layout (no art) */
+  variant: 'carry' | 'support' | 'compact'
+  /** Its colour in the team's damage share (its element's) */
+  accent?: string
   /** It comes in after this long (ms), as a fresh result is revealed */
   revealDelay?: number
   result: TeamOptResult
@@ -2319,10 +2564,9 @@ function MemberResult({
   buffs: readonly TeamBuff[]
   onField: CharacterKey
   gear?: MemberGear
-  damageOpen: ExpandStore
-  /** The cards' stats and damage are shown (shared: they open together) */
-  detailsOpen: ExpandStore
   details: ResultDetailsData | undefined
+  /** Opens the modal with its stats and damage */
+  onViewStats: () => void
   /** ER requirement metadata for this member in this result */
   erMeta: MemberErMeta | undefined
   /** Its changes against its equipped build are shown */
@@ -2391,50 +2635,104 @@ function MemberResult({
   const beforeRate = before / (result.beforeRotationTime ?? (rotationTime || 1))
   const afterRate = after / (rotationTime || 1)
   const ownChange = beforeRate > 0 ? afterRate / beforeRate - 1 : 0
-  const sharePct = share * 100
-  const shareDisplay =
-    sharePct >= 10 || sharePct === 0
-      ? `${Math.round(sharePct)}%`
-      : `${sharePct < 0.1 ? localizeDecimal('<0.1', i18n?.language) : localizeDecimal(sharePct.toFixed(1), i18n?.language)}%`
+
+  const carry = variant === 'carry'
+  const compactCard = variant === 'compact'
+  const dpsUnit = rotationTime
+    ? t('teamOpt.result.dpsUnit', 'DPS')
+    : t('teamOpt.result.own', 'own damage')
+  const gain = compare && before > 0 && Math.abs(ownChange) >= 0.0005 && (
+    <Box
+      component="span"
+      sx={{
+        ml: 0.75,
+        fontWeight: 650,
+        color: ownChange > 0 ? 'success.main' : 'warning.main',
+      }}
+    >
+      {formatGain(ownChange, i18n?.language)}
+    </Box>
+  )
+  const shareTip = rotationTime
+    ? t('teamOpt.result.shareDps', 'Its share of the team’s DPS')
+    : t('teamOpt.result.share', 'Its share of the team’s damage')
+  const overArt = { textShadow: '0 2px 18px rgba(0, 0, 0, .55)' } as const
+  const tags = (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        columnGap: 0.625,
+        rowGap: 0.5,
+        mt: 0.625,
+        minWidth: 0,
+      }}
+    >
+      {constellation !== undefined && (
+        <Tooltip
+          arrow
+          title={t('teamOpt.result.constellation', {
+            defaultValue: 'Constellation {{value}}',
+            value: constellation,
+          })}
+        >
+          <span>
+            <ConsBadge value={constellation} />
+          </span>
+        </Tooltip>
+      )}
+      <MemberErPill meta={erMeta} shortfall={erShortfall} actualEr={actualEr} />
+      {!optimized && (
+        <Tooltip
+          arrow
+          title={
+            isTc
+              ? t('teamOpt.result.tcTip', 'A theorycraft build: run as it is')
+              : ''
+          }
+        >
+          <span>
+            <TagText>
+              {isTc
+                ? t('teamOpt.result.tcShort', 'TC')
+                : t('teamOpt.result.kept', 'Kept')}
+            </TagText>
+          </span>
+        </Tooltip>
+      )}
+    </Box>
+  )
+  const strip = tileStrip(variant)
 
   return (
     <Box
+      className={`bento-member bento-${variant}`}
       sx={(theme) => ({
-        ...insetSx,
-        borderRadius: 2.5,
-        p: 1.5,
-        // (the row's cards share four rows: their build, their open stats, their damage fold and
-        // their foot, so their toggles line up whatever each build holds)
-        display: 'grid',
-        gridTemplateRows: 'subgrid',
-        gridRow: 'span 4',
-        rowGap: 0,
-        minWidth: 0,
-        border: `1px solid ${selected ? 'transparent' : tokens.hairline}`,
-        ...quickSx,
-        ...(selected
-          ? selectedSx(theme)
-          : onSelect && {
-              '&:hover': {
-                borderColor: tokens.hairlineStrong,
-              },
-            }),
-        ...(revealDelay !== undefined && {
-          ...cardInSx,
-          animationDelay: `${revealDelay}ms`,
-        }),
+        ...memberTileSx(theme, selected, revealDelay),
+        p: compactCard ? 1.5 : 2,
+        display: 'flex',
+        flexDirection: 'column',
       })}
     >
+      {variant !== 'compact' && (
+        <TileArt characterKey={characterKey} variant={variant} />
+      )}
       <Box
         sx={{
+          position: 'relative',
+          zIndex: 1,
           display: 'flex',
           flexDirection: 'column',
-          gap: 1.25,
+          gap: compactCard ? 1.25 : 1.5,
           minWidth: 0,
-          pb: 1.25,
+          pb: compactCard ? 0.5 : 1.25,
+          ...(carry && {
+            '@container (min-width: 600px)': { maxWidth: '58%' },
+          }),
         }}
       >
-        {/* Identity + KPI header; clicking picks the member for the equipment inspector below */}
+        {/* who, and their damage, over their art; clicking picks the member for the inspector */}
         <Box
           {...(onSelect && {
             component: ButtonBase,
@@ -2443,123 +2741,86 @@ function MemberResult({
             onClick: onSelect,
           })}
           sx={{
-            display: 'block',
+            display: 'flex',
             width: '100%',
             textAlign: 'left',
             borderRadius: tokens.radius.control,
-            ...(onSelect && {
-              m: -0.75,
-              p: 0.75,
-              width: 'calc(100% + 12px)',
-              ...quickSx,
-              ...focusSx,
-              '&:hover': { bgcolor: alpha(giTokens.parchment, 0.04) },
-            }),
+            ...overArt,
+            ...(carry
+              ? {
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  justifyContent: 'flex-end',
+                  minHeight: strip - 24,
+                  '@container (min-width: 600px)': {
+                    minHeight: 0,
+                    justifyContent: 'flex-start',
+                    pt: 0.5,
+                  },
+                }
+              : {
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5,
+                  // (compact: room for a second row of badges, so the cards' pieces line up)
+                  minHeight: compactCard ? 66 : Math.max(0, strip - 28),
+                }),
+            ...(onSelect && { ...quickSx, ...focusSx }),
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Box
-              sx={(theme) => ({
-                flexShrink: 0,
-                borderRadius: '50%',
-                p: '2px',
-                boxShadow: `inset 0 0 0 1.5px ${alpha(elementColor(theme, characterKey), 0.4)}`,
-              })}
-            >
-              <MemberAvatar characterKey={characterKey} size={36} />
-            </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
+          {carry ? (
+            <>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box
+                  component="span"
+                  sx={{
+                    fontSize: 10.5,
+                    fontWeight: 750,
+                    letterSpacing: '0.09em',
+                    textTransform: 'uppercase',
+                    lineHeight: 1,
+                    px: 0.875,
+                    py: 0.5,
+                    borderRadius: '6px',
+                    color: '#0b0b0e',
+                    bgcolor: accent ?? giTokens.parchment,
+                    textShadow: 'none',
+                  }}
+                >
+                  {t('teamOpt.result.mainDps', 'Main DPS')}
+                </Box>
+                <Tooltip arrow title={shareTip}>
+                  <Box
+                    component="span"
+                    sx={{ ...capsLabelSx, ...numSx, color: 'text.secondary' }}
+                  >
+                    {t('teamOpt.result.shareOfTeam', {
+                      defaultValue: '{{share}} of team',
+                      share: formatShare(share),
+                    })}
+                  </Box>
+                </Tooltip>
+              </Box>
               <Typography
-                sx={{
-                  fontSize: 14.5,
-                  fontWeight: 650,
-                  letterSpacing: '-0.01em',
-                  lineHeight: 1.25,
-                  minWidth: 0,
-                }}
                 noWrap
+                sx={{
+                  mt: 1.5,
+                  fontSize: { xs: 26, sm: 32 },
+                  fontWeight: 750,
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1.05,
+                }}
               >
                 <CharacterName characterKey={characterKey} gender={gender} />
               </Typography>
+              {tags}
               <Box
                 sx={{
                   display: 'flex',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 0.5,
-                  mt: 0.5,
-                  minWidth: 0,
-                }}
-              >
-                {constellation !== undefined && (
-                  <Tooltip
-                    arrow
-                    title={t('teamOpt.result.constellation', {
-                      defaultValue: 'Constellation {{value}}',
-                      value: constellation,
-                    })}
-                  >
-                    <Box
-                      component="span"
-                      sx={{
-                        ...tagSx,
-                        ...(constellation > 0 && {
-                          color: 'text.primary',
-                          bgcolor: alpha(giTokens.parchment, 0.12),
-                          boxShadow: `inset 0 0 0 1px ${tokens.hairlineStrong}`,
-                        }),
-                      }}
-                    >
-                      C{constellation}
-                    </Box>
-                  </Tooltip>
-                )}
-                <MemberErPill
-                  meta={erMeta}
-                  shortfall={erShortfall}
-                  actualEr={actualEr}
-                />
-                {!optimized && (
-                  <Tooltip
-                    arrow
-                    title={
-                      isTc
-                        ? t(
-                            'teamOpt.result.tcTip',
-                            'A theorycraft build: run as it is'
-                          )
-                        : ''
-                    }
-                  >
-                    <Box component="span" sx={tagSx}>
-                      {isTc
-                        ? t('teamOpt.result.tcShort', 'TC')
-                        : t('teamOpt.result.kept', 'Kept')}
-                    </Box>
-                  </Tooltip>
-                )}
-              </Box>
-            </Box>
-          </Box>
-
-          {/* Prominent DPS figure & team share aligned cleanly over the element bar */}
-          <Box sx={{ mt: 1.25 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                columnGap: 1,
-                rowGap: 0.25,
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'inline-flex',
                   alignItems: 'baseline',
-                  gap: 0.625,
-                  minWidth: 0,
+                  flexWrap: 'wrap',
+                  columnGap: 1,
+                  mt: 1.75,
                   ...numSx,
                 }}
               >
@@ -2567,117 +2828,125 @@ function MemberResult({
                   component="span"
                   sx={{
                     ...numSx,
-                    fontSize: 19,
-                    fontWeight: 700,
-                    letterSpacing: '-0.025em',
-                    lineHeight: 1.15,
+                    fontSize: { xs: 34, sm: 44 },
+                    fontWeight: 750,
+                    letterSpacing: '-0.045em',
+                    lineHeight: 1,
                   }}
                 >
-                  {formatRate(after, rotationTime)}
+                  {formatRateShort(after, rotationTime)}
                 </Typography>
                 <Typography
                   component="span"
                   sx={{
-                    fontSize: 12,
-                    fontWeight: 500,
+                    fontSize: 14,
+                    fontWeight: 550,
                     color: 'text.secondary',
                   }}
                 >
-                  {rotationTime
-                    ? t('teamOpt.result.dpsUnit', 'DPS')
-                    : t('teamOpt.result.own', 'own damage')}
+                  {dpsUnit}
+                  {gain}
                 </Typography>
-                {compare && before > 0 && Math.abs(ownChange) >= 0.0005 && (
+              </Box>
+            </>
+          ) : (
+            <>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  minWidth: 0,
+                }}
+              >
+                {compactCard && (
+                  <MemberAvatar characterKey={characterKey} size={40} />
+                )}
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
-                    component="span"
+                    noWrap
                     sx={{
-                      ...numSx,
-                      fontSize: 12,
-                      fontWeight: 650,
-                      color: ownChange > 0 ? 'success.main' : 'warning.main',
+                      fontSize: compactCard ? 16 : 19,
+                      fontWeight: 750,
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1.15,
                     }}
                   >
-                    {formatGain(ownChange, i18n?.language)}
+                    <CharacterName
+                      characterKey={characterKey}
+                      gender={gender}
+                    />
                   </Typography>
-                )}
+                  {tags}
+                </Box>
               </Box>
-              <Tooltip
-                arrow
-                title={
-                  rotationTime
-                    ? t(
-                        'teamOpt.result.shareDps',
-                        'Its share of the team’s DPS'
-                      )
-                    : t(
-                        'teamOpt.result.share',
-                        'Its share of the team’s damage'
-                      )
-                }
-              >
+              <Tooltip arrow title={shareTip}>
                 <Box
-                  component="span"
                   sx={{
-                    display: 'inline-flex',
-                    alignItems: 'baseline',
-                    gap: 0.5,
                     flexShrink: 0,
+                    textAlign: 'right',
                     cursor: 'default',
                     ...numSx,
                   }}
                 >
                   <Typography
                     component="span"
-                    sx={{ ...numSx, fontSize: 13.5, fontWeight: 650 }}
+                    sx={{
+                      ...numSx,
+                      display: 'block',
+                      fontSize: compactCard ? 20 : 24,
+                      fontWeight: 750,
+                      letterSpacing: '-0.035em',
+                      lineHeight: 1.1,
+                    }}
                   >
-                    {shareDisplay}
+                    {formatRateShort(after, rotationTime)}
                   </Typography>
                   <Typography
                     component="span"
                     sx={{
-                      fontSize: 11.5,
-                      fontWeight: 500,
+                      ...numSx,
+                      display: 'block',
+                      mt: 0.25,
+                      fontSize: 12,
+                      fontWeight: 550,
+                      whiteSpace: 'nowrap',
                       color: 'text.secondary',
                     }}
                   >
-                    {t('teamOpt.result.shareLabel', 'of team')}
+                    {dpsUnit} · {formatShare(share)}
+                    {gain}
                   </Typography>
                 </Box>
               </Tooltip>
-            </Box>
-            <Box
-              sx={{
-                mt: 0.75,
-                height: 4,
-                borderRadius: 2,
-                overflow: 'hidden',
-                bgcolor: alpha(giTokens.parchment, 0.08),
-              }}
-            >
-              <Box
-                sx={(theme) => ({
-                  height: '100%',
-                  width: `${clamp(share, 0, 1) * 100}%`,
-                  borderRadius: 2,
-                  bgcolor: alpha(elementColor(theme, characterKey), 0.88),
-                  transition: `width .35s ${tokens.ease}`,
-                  '@media (prefers-reduced-motion: reduce)': {
-                    transition: 'none',
-                  },
-                })}
-              />
-            </Box>
-          </Box>
+            </>
+          )}
         </Box>
 
         {/* (a theorycraft build: its pieces, weapon and sets as they are) */}
-        {!build && tcBuild && <TcBuildGear buildTc={tcBuild} />}
+        {!build && tcBuild && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.25,
+              ...(carry && {
+                '@container (min-width: 600px)': { maxWidth: 430 },
+              }),
+            }}
+          >
+            <TcBuildGear buildTc={tcBuild} />
+          </Box>
+        )}
         {build && (
           <Box
             sx={{
               display: 'grid',
               gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-              gap: 0.625,
+              gap: 0.75,
+              ...(carry && {
+                '@container (min-width: 600px)': { maxWidth: 430 },
+              }),
             }}
           >
             {allArtifactSlotKeys.map((slotKey) => {
@@ -2692,6 +2961,8 @@ function MemberResult({
                   artifactObj={artifact}
                   slotKey={slotKey}
                   disableTooltip={isNew}
+                  hideMaxLevel
+                  hideMainStat
                 />
               )
               const excluded = !!id && excludedArts.has(id)
@@ -2704,9 +2975,16 @@ function MemberResult({
               return (
                 <Box
                   key={slotKey}
-                  sx={(theme) => ({
+                  sx={{
                     position: 'relative',
                     minWidth: 0,
+                    transition: `transform .2s ${EASE}`,
+                    '@media (hover: hover)': {
+                      '&:hover': { transform: 'translateY(-2px)' },
+                    },
+                    '@media (prefers-reduced-motion: reduce)': {
+                      transition: 'none',
+                    },
                     // the exclude button: on hover or focus, always on touch screens and once excluded
                     '& .exclude-art': { opacity: excluded ? 1 : 0 },
                     '&:hover .exclude-art, &:focus-within .exclude-art': {
@@ -2718,19 +2996,13 @@ function MemberResult({
                     borderRadius: 1.5,
                     overflow: 'hidden',
                     boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.08)}`,
-                    // new to the member (comparing): a gold ring
-                    outline: isNew
-                      ? `2px solid ${alpha(theme.palette.primary.main, 0.8)}`
-                      : undefined,
+                    // new to the member (comparing): a ring and a dot in the signal colour
+                    outline: isNew ? `2px solid ${giTokens.signal}` : undefined,
                     outlineOffset: 1,
-                    // expanded: one tile, the icon over its stats
-                    [`${DETAILS_OPEN} &`]: {
-                      border: hairline,
-                      bgcolor: alpha(giTokens.parchment, 0.025),
-                    },
-                  })}
+                  }}
                 >
                   <Box sx={{ position: 'relative' }}>
+                    {isNew && <NewDot />}
                     <Box
                       sx={{
                         opacity: excluded ? 0.35 : 1,
@@ -2792,6 +3064,11 @@ function MemberResult({
                       </Typography>
                     )}
                   </Box>
+                  {artifact && (
+                    <Typography noWrap sx={pieceCaptionSx}>
+                      {mainStatCaption(artifact.mainStatKey, t)}
+                    </Typography>
+                  )}
                   {id && (
                     <Tooltip arrow title={excludeLabel}>
                       <IconButton
@@ -2834,11 +3111,6 @@ function MemberResult({
                       </IconButton>
                     </Tooltip>
                   )}
-                  {id && (
-                    <Unfold openWhen={DETAILS_OPEN} duration={COLLAPSE_MS}>
-                      <ArtifactStats artifactId={id} />
-                    </Unfold>
-                  )}
                 </Box>
               )
             })}
@@ -2852,7 +3124,7 @@ function MemberResult({
               display: 'flex',
               flexDirection: 'column',
               gap: 0.875,
-              pt: 1.125,
+              pt: 1.25,
               borderTop: hairline,
             }}
           >
@@ -2897,6 +3169,7 @@ function MemberResult({
                     weapon={weapon}
                     highlight={newWeapon}
                     size={40}
+                    showRefinement={false}
                   />
                   <Box sx={{ minWidth: 0 }}>
                     <Typography
@@ -2917,7 +3190,11 @@ function MemberResult({
                         fontSize: 12,
                         fontWeight: 450,
                         lineHeight: 1.35,
-                        color: unticked ? 'warning.main' : 'text.secondary',
+                        color: unticked
+                          ? 'warning.main'
+                          : newWeapon
+                            ? giTokens.signal
+                            : 'text.secondary',
                       }}
                     >
                       {unticked
@@ -2954,13 +3231,8 @@ function MemberResult({
                       sx={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 0.625,
-                        px: 0.875,
-                        py: 0.375,
+                        gap: 0.875,
                         maxWidth: '100%',
-                        borderRadius: 1.5,
-                        bgcolor: alpha(giTokens.parchment, 0.04),
-                        border: hairline,
                         cursor: 'default',
                       }}
                     >
@@ -2968,12 +3240,12 @@ function MemberResult({
                         component="img"
                         src={artifactAsset(setKey, 'flower')}
                         alt=""
-                        sx={{ width: 16, height: 16, flexShrink: 0 }}
+                        sx={{ width: 18, height: 18, flexShrink: 0 }}
                       />
                       <Typography
                         sx={{
                           ...type.label,
-                          fontSize: 12,
+                          fontSize: 12.5,
                           fontWeight: 450,
                           lineHeight: 1.3,
                           ...numSx,
@@ -3065,59 +3337,29 @@ function MemberResult({
           )
         )}
       </Box>
-      {/* (mounted folded, its stats filled in once idle: opening only unfolds them) */}
-      <Unfold openWhen={DETAILS_OPEN} duration={COLLAPSE_MS} bleed={1.5}>
-        {/* (open, it hides from here too: no scrolling to the card's foot) */}
-        <DetailsToggle store={detailsOpen} top />
-        <Box sx={{ pt: 1.25, pb: 1.5, borderTop: hairline }}>
-          <MemberDetails
-            characterKey={characterKey}
-            details={details}
-            compare={compare}
-          />
-        </Box>
-      </Unfold>
-      <Unfold openWhen={DETAILS_OPEN} duration={COLLAPSE_MS} bleed={1.5}>
-        <Box sx={{ pb: 1 }}>
-          <MemberDamageFold
-            characterKey={characterKey}
-            details={details}
-            teamOpt={runTeamOpt}
-            rotationTime={rotationTime}
-            compare={compare}
-            teamData={teamData}
-            buffs={buffs}
-            onField={onField}
-            gear={gear}
-            damageOpen={damageOpen}
-          />
-        </Box>
-      </Unfold>
-      <Box sx={{ alignSelf: 'end' }}>
-        <DetailsToggle store={detailsOpen} />
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          mt: 'auto',
+          ...(carry && {
+            '@container (min-width: 600px)': { width: '58%' },
+          }),
+        }}
+      >
+        <ViewStatsButton onClick={onViewStats} />
       </Box>
     </Box>
   )
 }
 
-/**
- * Shows or hides the cards' stats and damage: at a card's foot, and atop its open details (that
- * one always hides: it folds away with them)
- */
-function DetailsToggle({
-  store,
-  top = false,
-}: {
-  store: ExpandStore
-  top?: boolean
-}) {
+/** Opens the member's stats and damage (a modal): the card's foot */
+function ViewStatsButton({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation('page_team')
-  const open =
-    useSyncExternalStore(store.subscribe, store.get, store.get) || top
   return (
     <ButtonBase
-      onClick={store.toggle}
-      aria-expanded={open}
+      onClick={onClick}
+      aria-haspopup="dialog"
       sx={{
         display: 'flex',
         alignItems: 'center',
@@ -3125,34 +3367,33 @@ function DetailsToggle({
         gap: 0.5,
         width: 'calc(100% + 24px)',
         mx: -1.5,
-        minHeight: 36,
+        mb: -1.5,
+        minHeight: 38,
         borderTop: hairline,
-        ...(!top && {
-          mb: -1.5,
-          borderBottomLeftRadius: 'inherit',
-          borderBottomRightRadius: 'inherit',
-        }),
-        color: open ? 'text.primary' : 'text.secondary',
+        borderBottomLeftRadius: 'inherit',
+        borderBottomRightRadius: 'inherit',
+        color: 'text.secondary',
         fontSize: 12.5,
         fontWeight: 600,
         ...quickSx,
+        '& .view-stats-arrow': { transition: `transform .2s ${EASE}` },
         '&:hover': {
           color: 'text.primary',
           bgcolor: alpha(giTokens.parchment, 0.045),
         },
+        '&:hover .view-stats-arrow': { transform: 'translateX(2px)' },
+        '&:active': { bgcolor: alpha(giTokens.parchment, 0.07) },
         ...focusSx,
+        '@media (prefers-reduced-motion: reduce)': {
+          '& .view-stats-arrow': { transition: 'none' },
+          '&:hover .view-stats-arrow': { transform: 'none' },
+        },
       }}
     >
-      {open
-        ? t('teamOpt.result.hideDetails', 'Hide stats and damage')
-        : t('teamOpt.result.showDetails', 'Stats and damage')}
-      <ExpandMoreIcon
-        sx={{
-          fontSize: 18,
-          transform: open ? 'rotate(180deg)' : 'none',
-          transition: `transform .18s ${tokens.ease}`,
-          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-        }}
+      {t('teamOpt.result.viewStats', 'View stats')}
+      <ChevronRightRoundedIcon
+        className="view-stats-arrow"
+        sx={{ fontSize: 18 }}
       />
     </ButtonBase>
   )
@@ -3200,6 +3441,9 @@ function EquipmentComparison({
 }
 
 const comparisonTooltipProps = {
+  // (gone at once on leaving a piece: moving fast between pieces left the last one's wide box
+  // fading out over the next)
+  transition: { timeout: { enter: 150, exit: 0 } },
   tooltip: {
     // BootstrapTooltip caps its surface at 500px. Set the comparison width on that surface.
     style: {
@@ -3208,114 +3452,6 @@ const comparisonTooltipProps = {
       maxWidth: 'none',
     } as const,
   },
-}
-
-/**
- * Under an artifact's icon in an expanded result: its main stat, then its substats (in their roll
- * colors), icons left and values right so the five tiles read as one table. A line's stat is named
- * on hover.
- */
-const ArtifactStats = memo(function ArtifactStats({
-  artifactId,
-}: {
-  artifactId: string
-}) {
-  const database = useDatabase()
-  const art = database.arts.get(artifactId)
-  if (!art) return null
-  const { mainStatKey, rarity, level, substats, unactivatedSubstats } = art
-  const mainVariant = KeyMap.getVariant(mainStatKey)
-  return (
-    <Box
-      sx={{
-        // (sized to the tile: narrow when four results share the row)
-        containerType: 'inline-size',
-        px: 0.625,
-        pt: 0.75,
-        pb: 0.875,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '3px',
-        fontVariantNumeric: 'tabular-nums',
-      }}
-    >
-      <StatLine
-        statKey={mainStatKey}
-        value={getMainStatDisplayStr(mainStatKey, rarity, level)}
-        color={mainVariant ? `${mainVariant}.main` : 'text.primary'}
-        main
-      />
-      <Box sx={{ height: '1px', bgcolor: 'divider', my: '2px' }} />
-      {substats.map(
-        ({ key, value, rolls }) =>
-          !!(key && value) && (
-            <StatLine
-              key={key}
-              statKey={key}
-              value={`${artDisplayValue(value, getUnitStr(key))}${getUnitStr(key)}`}
-              color={`roll${clamp(rolls.length, 1, 6)}.main`}
-            />
-          )
-      )}
-      {unactivatedSubstats?.map(
-        ({ key, value }) =>
-          !!(key && value) && (
-            <StatLine
-              key={key}
-              statKey={key}
-              value={`${artDisplayValue(value, getUnitStr(key))}${getUnitStr(key)}`}
-              color="text.disabled"
-            />
-          )
-      )}
-    </Box>
-  )
-})
-
-/**
- * A stat line of an artifact tile, styled as in the artifact's tooltip: icon and value in the
- * line's color (bold, "+" on substats). A narrow tile gets smaller type. Named in a hover title.
- */
-function StatLine({
-  statKey,
-  value,
-  color,
-  main = false,
-}: {
-  statKey: MainStatKey | SubstatKey
-  value: string
-  color: string
-  main?: boolean
-}) {
-  return (
-    <Box
-      title={statName(statKey)}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '4px',
-        minWidth: 0,
-        color,
-        // the tooltip's sizes (16 / 13 px) where the tile has room; smaller to fit a narrow tile
-        fontSize: main
-          ? 'clamp(10px, calc((100cqi - 4px) / 5), 1rem)'
-          : 'clamp(10px, calc((100cqi - 4px) / 5.4), 0.8125rem)',
-        fontWeight: 700,
-        lineHeight: main ? 1.3 : 1.4,
-        whiteSpace: 'nowrap',
-        letterSpacing: 0,
-        '& svg': { fontSize: '1.1em', flexShrink: 0 },
-        '@container (max-width: 56px)': { '& .plus': { display: 'none' } },
-      }}
-    >
-      <StatIcon statKey={statKey} />
-      <span>
-        {!main && <span className="plus">+</span>}
-        {value}
-      </span>
-    </Box>
-  )
 }
 
 // (moved to gi/ui so the Teams page can show the same tooltip)

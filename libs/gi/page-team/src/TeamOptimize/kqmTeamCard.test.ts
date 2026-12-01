@@ -115,7 +115,7 @@ describe('KQM share card language', () => {
       notes: 'Notes',
     })
     expect(d.total).toBe('1,872,940')
-    expect(d.total).toBe(formatRateFull(1872940, undefined))
+    expect(d.total).toBe(formatRateFull(1872940, undefined, 'en'))
     expect(d.seconds).toBe('19.4s rotation')
     expect(d.members[0].field).toBe('9.7s')
     expect(d.notes).toBe('KQM Standards · Talents 9/9/9')

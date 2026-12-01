@@ -14,6 +14,7 @@ import type { TeamDataOverrides, TeamOptMember } from './data'
 import type { RotationEnergy } from './energyCalc'
 import {
   energyFromRotation,
+  fieldFrames,
   openingEnergyFromRotation,
   trackedEnergyFromRotation,
 } from './energyCalc'
@@ -752,11 +753,15 @@ export function writtenKqmReplay({
         })?.sim ?? played.sim)
       : played.sim
     const exactTime = played.sim.frames / 60 / counted
+    const field = fieldFrames(played.sim, keys)
     return {
       attacks,
       rotationTime: Math.round(exactTime * 10) / 10,
       exactTime,
       stalls,
+      fieldTime: Object.fromEntries(
+        keys.map((k) => [k, (field.get(k) ?? 0) / 60 / counted])
+      ),
       // (the ER calculator's inputs as this rotation plays them)
       energy: writtenEnergy(
         energySim,

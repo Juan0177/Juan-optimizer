@@ -140,6 +140,44 @@
     },
     "entries": [
       {
+        "date": "2026-12-01",
+        "title": "Update to Stellar Optimizer 1.59.0",
+        "summary": "Stellar Optimizer’s releases 1.57.1 to 1.59.0 arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Result layouts** in Team optimize and KQM Theorycrafting: **Compact** (every build side by side, the default), **Tiles** (with character art) or **Sheet** (a theorycrafting table). The switch is at the top of the result and the choice holds for both tabs.",
+              "**Team sheet**: a picture of a Team optimize result with the builds, damage table and written rotation, like the KQM team card.",
+              "**View stats**: a member’s final stats and damage in a window; switch members with their portraits or the arrow keys."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Weapons and artifact sets ranked side by side, each with a bar and how much switching to it would change the team’s damage.",
+              "Constellations and ER as badges, so a C6 or a missed ER requirement stands out; with Compare with equipped, new pieces get a green ring and dot.",
+              "KQM Theorycrafting runs the Traveler at C6 by default (their constellations are free in the game); the enemy section shows RES values; Danica and Anastasya have their official art."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Field time on the KQM team card and in the Sheet follows the rotation as played (a Sacrificial weapon gave the wrong split).",
+              "Mizuki’s Skill window lists her Revelation clouds and nukes; an action and the state waits after it are one block in the timeline."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts are in Italian too, with numbers in the chosen language’s format (percentages and short DPS included).",
+              "Stellar replaced the gold accent with parchment: the **Stellar** theme follows it; **JuanLab Night** and **Genshin Optimizer** keep their colours.",
+              "Our additions to KQM results stay: KQM Compare’s team B read-only with its own rotation, held members marked with a lock."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-11-30",
         "title": "Update to Stellar Optimizer 1.57.0",
         "summary": "Stellar Optimizer’s releases 1.50.3 to 1.57.0 arrive.",

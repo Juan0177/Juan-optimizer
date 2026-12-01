@@ -154,6 +154,12 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   startsWithoutEnergy: () => false,
   // (the rotation played again in the background: a replay given, nothing played)
   backgroundKqmReplay: () => ({ replay: () => undefined, close: () => {} }),
+  TILE: '#1c1c20',
+  BENTO_EASE: 'ease',
+  bentoTileSx: {},
+  bentoTileInSx: {},
+  bentoActionTileSx: () => ({}),
+  MemberArt: () => null,
   CharacterName: ({ characterKey }: { characterKey: string }) => (
     <>{characterKey}</>
   ),
@@ -769,7 +775,7 @@ describe('KQM first-time setup', () => {
 })
 
 describe('KQM focused results', () => {
-  it('shows one inspector and switches the visible ranking with one click', async () => {
+  it('shows one inspector with the weapons and sets ranked side by side', async () => {
     const result = sampleResult()
     mocks.compare.mockImplementation(async ({ weapon, sets }) => ({
       ...result,
@@ -788,14 +794,12 @@ describe('KQM focused results', () => {
     expect(
       screen.getAllByRole('region', { name: 'Artifact totals' })
     ).toHaveLength(1)
-    expect(
-      screen.getByRole('tab', { name: 'Weapons' }).getAttribute('aria-selected')
-    ).toBe('true')
-    expect(
-      screen.queryByRole('button', { name: /GladiatorsFinale/ })
-    ).toBeNull()
-    fireEvent.click(screen.getByRole('tab', { name: 'Artifact sets' }))
-    fireEvent.click(screen.getByRole('button', { name: /GladiatorsFinale/ }))
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Weapons' })).toBeTruthy()
+    const sets = screen.getByRole('region', { name: 'Artifact sets' })
+    fireEvent.click(
+      within(sets).getByRole('button', { name: /GladiatorsFinale/ })
+    )
     await waitFor(() =>
       expect(mocks.compare).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -804,11 +808,6 @@ describe('KQM focused results', () => {
         })
       )
     )
-    expect(
-      screen
-        .getByRole('tab', { name: 'Artifact sets' })
-        .getAttribute('aria-selected')
-    ).toBe('true')
   })
   it('offers the shown build’s 5 artifacts for gc-web, as the picks change it', async () => {
     const result = sampleResult()
@@ -840,7 +839,7 @@ describe('KQM focused results', () => {
         input: { fromKqm: build, opts: {} },
       },
     ])
-    fireEvent.click(screen.getByRole('tab', { name: 'Artifact sets' }))
+    // (the sets are ranked beside the weapons: no tab to open)
     fireEvent.click(screen.getByRole('button', { name: /GladiatorsFinale/ }))
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy()
@@ -853,7 +852,7 @@ describe('KQM focused results', () => {
       opts: {},
     })
   })
-  it('measures each ranked option against the best, on one line', () => {
+  it('shows what switching changes, and how far each option is from #1', () => {
     const result = sampleResult()
     render(
       <KqmCompare
@@ -865,10 +864,13 @@ describe('KQM focused results', () => {
       />,
       { wrapper: wrap }
     )
-    expect(screen.getByText('vs best')).toBeTruthy()
-    expect(screen.getByText('Best')).toBeTruthy()
-    // (1.5 rolls behind #1, the stat mix in its tooltip)
-    expect(screen.getByText('1.5 rolls behind')).toBeTruthy()
+    // (the weapons' ranking; the sets' beside it reads the same)
+    const weapons = within(screen.getByRole('region', { name: 'Weapons' }))
+    expect(weapons.getByText('vs picked')).toBeTruthy()
+    expect(weapons.getByText('Picked')).toBeTruthy()
+    expect(weapons.queryByText('vs best')).toBeNull()
+    // (1.5 rolls behind #1 under its name, the stat mix in its tooltip)
+    expect(weapons.getByText('1.5 rolls behind')).toBeTruthy()
     expect(screen.queryByText('To rank above')).toBeNull()
   })
   it('remembers the selected weapon when the member inspector is reopened', async () => {
@@ -941,8 +943,8 @@ describe('KQM focused results', () => {
       )
     )
     expect(
-      screen.getByRole('progressbar', { name: 'Updating rankings' })
-    ).toBeTruthy()
+      screen.getAllByRole('progressbar', { name: 'Updating rankings' }).length
+    ).toBeGreaterThan(0)
     const original = screen.getByRole('button', { name: /AmenomaKageuchi/ })
     expect(original.hasAttribute('disabled')).toBe(false)
     // another pick meanwhile replaces it (back to the run's: its own figures)

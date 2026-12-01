@@ -224,6 +224,8 @@ export interface TeamOptResult {
   attacks?: TeamOpt['attacks']
   /** The written rotation's average length with the result's weapons. */
   rotationTime?: number
+  /** Seconds each member is on the field a rotation, as the rotation plays with the result's weapons */
+  fieldTime?: Partial<Record<CharacterKey, number>>
   /** The reference rotation time when evaluating the equipped gear separately. */
   beforeRotationTime?: number
   /** Energy calculator inputs replayed for the displayed gear. */
@@ -936,7 +938,13 @@ export async function optimizeTeam({
   weaponFilter?: Partial<Record<CharacterKey, ReadonlySet<string>>>
   rotationForWeapons?: (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>
-  ) => { attacks: TeamOpt['attacks']; rotationTime?: number } | undefined
+  ) =>
+    | {
+        attacks: TeamOpt['attacks']
+        rotationTime?: number
+        fieldTime?: Partial<Record<CharacterKey, number>>
+      }
+    | undefined
   rotationKey?: string
 }): Promise<TeamOptResult | undefined> {
   // where a run spends its time (logged in development): compiling problems, solving, evaluating
@@ -2870,6 +2878,7 @@ export async function optimizeTeam({
     ...(played && {
       attacks: played.attacks,
       rotationTime: played.rotationTime,
+      ...(played.fieldTime && { fieldTime: played.fieldTime }),
     }),
     energy,
     ...(untickedWeapons.length ? { untickedWeapons } : {}),

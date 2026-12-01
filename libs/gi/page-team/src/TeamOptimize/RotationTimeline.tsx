@@ -329,7 +329,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   const span = (from: number, to: number) =>
     `max(2px, ${((Math.min(to, start + length) - Math.max(from, start)) / length) * 100}%)`
   const blocks = useMemo(() => {
-    const byMember = new Map<CharacterKey, (SimAction & { wait?: boolean })[]>()
+    type Block = SimAction & { wait?: boolean; parts?: Block[] }
+    const byMember = new Map<CharacterKey, Block[]>()
     for (const a of sim.actions)
       byMember.set(a.characterKey, [...(byMember.get(a.characterKey) ?? []), a])
     for (const w of sim.waits ?? [])
@@ -337,6 +338,31 @@ export const RotationTimeline = memo(function RotationTimeline({
         ...(byMember.get(w.characterKey) ?? []),
         { ...w, wait: true },
       ])
+    // an action and the waits its member then spends in its state (Mizuki's Skill and her
+    // Dreamdrifter W and OUT): one block, not slivers too thin to point at
+    for (const [ck, list] of byMember) {
+      const out: Block[] = []
+      for (const b of [...list].sort((x, y) => x.start - y.start)) {
+        const prev = out.at(-1)
+        const head = prev?.parts?.[0] ?? prev
+        if (
+          prev &&
+          head &&
+          !head.wait &&
+          b.wait &&
+          (b.during || b.outOfRange) &&
+          b.start <= prev.start + prev.frames + 2
+        ) {
+          const parts = prev.parts ?? [prev]
+          out[out.length - 1] = {
+            ...head,
+            frames: b.start + b.frames - head.start,
+            parts: [...parts, b],
+          }
+        } else out.push(b)
+      }
+      byMember.set(ck, out)
+    }
     return byMember
   }, [sim])
   const swaps = useMemo(() => {
@@ -1054,13 +1080,19 @@ export const RotationTimeline = memo(function RotationTimeline({
                         const rangeLabel = a.outOfRange
                           ? t('teamOpt.timing.kind.outOfRange', 'Out of range')
                           : undefined
-                        const name = a.wait
+                        const own = a.wait
                           ? (rangeLabel ??
                             a.during ??
                             t('teamOpt.timing.kind.wait', 'Wait'))
                           : action
                             ? (a.variant?.label ?? actionName(t, action))
                             : t('teamOpt.timing.entry', 'Entry (automatic)')
+                        // (an action with the state it leaves its member in: named for both)
+                        const state = a.parts?.find((p) => p.during)?.during
+                        const name = state ? `${own} · ${state}` : own
+                        const headShare = a.parts
+                          ? (a.parts[0]!.frames / Math.max(1, a.frames)) * 100
+                          : 0
                         return (
                           <Tooltip
                             key={`${a.start}-${a.index ?? (a.wait ? 'wait' : 'entry')}`}
@@ -1087,6 +1119,33 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 {seconds(a.start - start + a.frames)} s ·{' '}
                                 {a.frames}{' '}
                                 {t('teamOpt.timing.framesShort', 'f')}
+                                {a.parts?.map((p) => (
+                                  <Box
+                                    key={p.start}
+                                    sx={{
+                                      display: 'flex',
+                                      gap: 1,
+                                      opacity: 0.85,
+                                    }}
+                                  >
+                                    <Box
+                                      component="span"
+                                      sx={{
+                                        fontFamily: 'ui-monospace, monospace',
+                                      }}
+                                    >
+                                      {p.outOfRange
+                                        ? 'OUT'
+                                        : p.during
+                                          ? `${p.during} ${p.text}`
+                                          : p.text}
+                                    </Box>
+                                    <span>
+                                      {seconds(p.start - start)}–
+                                      {seconds(p.start - start + p.frames)} s
+                                    </span>
+                                  </Box>
+                                ))}
                                 {isEdited && (
                                   <Box sx={{ color: 'primary.main' }}>
                                     {t('teamOpt.timing.edited', 'Edited')}
@@ -1129,6 +1188,16 @@ export const RotationTimeline = memo(function RotationTimeline({
                                   px: 0.5,
                                   justifyContent: 'flex-start',
                                   overflow: 'hidden',
+                                  // (a block too short for its label: none, else its end fades
+                                  // out rather than cutting a letter; the tooltip names it)
+                                  containerType: 'inline-size',
+                                  '& .tl-label': {
+                                    maskImage:
+                                      'linear-gradient(90deg, #000 calc(100% - 6px), transparent)',
+                                  },
+                                  '@container (max-width: 18px)': {
+                                    '& .tl-label': { visibility: 'hidden' },
+                                  },
                                   borderRadius: 1,
                                   fontSize: 11,
                                   fontWeight: 700,
@@ -1149,8 +1218,14 @@ export const RotationTimeline = memo(function RotationTimeline({
                                             ? 0.82
                                             : 0.35
                                         ),
-                                  backgroundImage:
-                                    a.wait && !a.during
+                                  // (the action solid, the state it leaves after it tinted)
+                                  ...(a.parts && {
+                                    color: 'text.primary',
+                                    bgcolor: alpha(color, 0.28),
+                                  }),
+                                  backgroundImage: a.parts
+                                    ? `linear-gradient(90deg, ${alpha(color, 0.82)} 0 ${headShare}%, transparent ${headShare}%)`
+                                    : a.wait && !a.during
                                       ? `repeating-linear-gradient(135deg, ${alpha(theme.palette.text.primary, 0.12)} 0 4px, transparent 4px 8px)`
                                       : 'none',
                                   boxShadow: isSelected
@@ -1171,11 +1246,19 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 }
                               }}
                             >
-                              {rangeLabel
-                                ? 'OUT'
-                                : a.during
-                                  ? `${a.during} ${stepText(t, a.text)}`
-                                  : stepText(t, a.text)}
+                              <Box
+                                component="span"
+                                className="tl-label"
+                                sx={{ display: 'block', minWidth: 0, flex: 1 }}
+                              >
+                                {a.parts
+                                  ? `${stepText(t, a.text)}${state ? ` · ${state}` : ''}`
+                                  : rangeLabel
+                                    ? 'OUT'
+                                    : a.during
+                                      ? `${a.during} ${stepText(t, a.text)}`
+                                      : stepText(t, a.text)}
+                              </Box>
                             </ButtonBase>
                           </Tooltip>
                         )

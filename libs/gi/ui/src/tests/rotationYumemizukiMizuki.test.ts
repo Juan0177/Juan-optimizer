@@ -178,6 +178,14 @@ describe('Mizuki out of cloud range', () => {
     }
   })
 
+  it('marks her Revelation clouds and their Stellar Swirl hits as Skill hits', () => {
+    const revelation = playTeam('W9').hits.filter(
+      (h) => h.characterKey === KEY && h.path[0] === 'lockedPassive'
+    )
+    expect(revelation.map((h) => h.path[1])).toContain('skillContSsDmg')
+    expect(new Set(revelation.map((h) => h.talent))).toEqual(new Set(['skill']))
+  })
+
   it('lets a timed Burst enhance the final cloud while it is in flight', () => {
     const sim = playTeam('W0.8 OUT0.8 W4.5 Q W0.5')
     const skill = sim.actions.find(

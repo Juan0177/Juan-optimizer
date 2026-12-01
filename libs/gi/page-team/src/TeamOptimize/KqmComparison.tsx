@@ -7,6 +7,7 @@ import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   KqmBuild,
   KqmCatchUp,
@@ -15,6 +16,7 @@ import type {
   KqmResult,
 } from '@genshin-optimizer/gi/ui'
 import {
+  bentoTileSx,
   CharacterName,
   compareTeamKqm,
   GcwebBuildButton,
@@ -48,7 +50,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PassiveTag, useCountedPassives } from './CountedPassives'
 import {
@@ -61,12 +63,11 @@ import { artifactStatValue, KqmBuildView, SetLines } from './KqmBuildView'
 import { MemberAvatar } from './MemberAvatar'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import {
+  capsLabelSx,
   focusSx,
   hairline,
-  insetSx,
   numSx,
   quickSx,
-  selectedSx,
   tokens,
   type,
 } from './ui'
@@ -166,7 +167,6 @@ export function KqmCompare({
   // the rankings last shown: kept while the pick's are worked out (the list stays where it is)
   const [listed, setListed] = useState<KqmRanking>()
   const [error, setError] = useState('')
-  const [category, setCategory] = useState(0)
   // the page's figures follow the picks (back to the run's when every pick is the original);
   // while a pick's team is worked out, they stay as they are
   useEffect(() => {
@@ -287,7 +287,8 @@ export function KqmCompare({
   const choose = (next: Pick<KqmBuild, 'weapon' | 'sets'>) => {
     if (disabled || choiceId(characterKey, next) === key) return
     choices.set(result, { ...choices.get(result), [characterKey]: next })
-    setChoice(next)
+    // (the rankings and build follow as a transition: the tap paints at once)
+    startTransition(() => setChoice(next))
   }
   const changed = key !== choiceId(characterKey, original)
   const setOptions = [...ranking.sets]
@@ -302,7 +303,6 @@ export function KqmCompare({
       unmet: false,
     })
   const er = view.energyRecharge[characterKey]
-  const list = category === 0 ? ranking.weapons : ranking.sets
   // (a pick's rankings are a full search's: only the quick run's own leave options out)
   const screenedOut = (view.rankings[characterKey] ? view : result)
     .screenedOut?.[characterKey]
@@ -401,18 +401,24 @@ export function KqmCompare({
       <Box
         sx={{
           display: 'grid',
-          gap: { xs: 2, lg: 2.5 },
+          gap: 1.5,
           alignItems: 'start',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            lg: 'minmax(300px, 0.85fr) minmax(0, 1.55fr)',
+          containerType: 'inline-size',
+          // (the build beside its rankings, the weapons over the sets; side by side only when
+          // very wide; all in one column on a phone)
+          '@container (min-width: 760px)': {
+            gridTemplateColumns: 'minmax(280px, 0.75fr) minmax(0, 1.6fr)',
+          },
+          '@container (min-width: 1900px)': {
+            gridTemplateColumns: 'minmax(300px, 0.8fr) minmax(0, 2fr)',
           },
         }}
       >
         {/* the inspector: this member's build with the chosen weapon and set */}
         <Box
+          className="kqm-build"
           sx={{
-            ...insetSx,
+            ...bentoTileSx,
             p: { xs: 1.5, sm: 2 },
             minWidth: 0,
             // (dimmed until the pick's build is found)
@@ -634,103 +640,131 @@ export function KqmCompare({
           )}
         </Box>
         {/* the rankings: each row is the team with that weapon (or set) on this member */}
-        <Box sx={{ minWidth: 0 }} aria-busy={busy}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              mb: 0.75,
-            }}
-          >
-            <RankTabs
-              value={category}
-              onChange={setCategory}
-              characterKey={characterKey}
-              label={t('teamOpt.kqm.rankings', 'Equipment rankings')}
-            />
-            <InfoTooltipInline
-              title={t(
-                'teamOpt.kqm.linkedCompareTip',
-                'Choose a set to re-rank weapons, or a weapon to re-rank sets. Main stats and substats are optimized again. Teammates keep the builds from this run.'
-              )}
-            />
-            <Box sx={{ flex: 1 }} />
-            <CopyRankingButton
-              options={list}
-              kind={category === 0 ? 'weapons' : 'sets'}
-              rotationTime={rotationTime}
-            />
-          </Box>
-          {/* (a thin line while the rankings update; its space is always kept) */}
-          <Box sx={{ height: 2, mb: 0.5 }}>
-            {busy && (
-              <LinearProgress
-                aria-label={t(
-                  'teamOpt.kqm.updatingRankings',
-                  'Updating rankings'
-                )}
-                sx={{ height: 2, borderRadius: 1 }}
-              />
-            )}
-          </Box>
-          <Box
-            role="tabpanel"
-            id={`kqm-${characterKey}-ranking`}
-            aria-labelledby={`kqm-${characterKey}-${category === 0 ? 'weapons' : 'sets'}`}
-            sx={{
-              // (the rankings shown before, until the pick's: still to pick from)
-              opacity: busy ? 0.55 : 1,
-              transition: 'opacity .18s',
-            }}
-          >
-            <RankList
-              key={category}
-              options={list}
-              rotationTime={rotationTime}
-              selected={(o) =>
-                category === 0
-                  ? weaponId(o) === weaponId(choice)
-                  : kqmSetsId(o.sets) === kqmSetsId(choice.sets)
-              }
-              onSelect={(o) =>
-                choose(
-                  category === 0
-                    ? { weapon: o.weapon, sets: choice.sets }
-                    : { weapon: choice.weapon, sets: o.sets }
-                )
-              }
-              disabled={disabled}
-              label={(o) =>
-                category === 0 ? (
-                  <WeaponLabel
-                    weapon={kqmWeaponData(o.weapon, characterKey)}
-                    passive={
-                      <PassiveTag passives={countedPassives(o.weapon.key)} />
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 1.5,
+            alignItems: 'start',
+            minWidth: 0,
+            '@container (min-width: 1900px)': {
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            },
+          }}
+        >
+          {([0, 1] as const).map((kind) => {
+            const options = kind === 0 ? ranking.weapons : ranking.sets
+            const title =
+              kind === 0
+                ? t('teamOpt.kqm.rankWeapons', 'Weapons')
+                : t('teamOpt.kqm.rankSets', 'Artifact sets')
+            return (
+              <Box
+                key={kind}
+                component="section"
+                aria-label={title}
+                aria-busy={busy}
+                sx={{ ...bentoTileSx, p: { xs: 1.25, sm: 1.5 }, minWidth: 0 }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    minHeight: 32,
+                    px: 0.5,
+                    mb: 0.5,
+                  }}
+                >
+                  <Typography component="h4" sx={capsLabelSx}>
+                    {title}
+                  </Typography>
+                  {kind === 0 && (
+                    <InfoTooltipInline
+                      title={t(
+                        'teamOpt.kqm.linkedCompareTip',
+                        'Choose a set to re-rank weapons, or a weapon to re-rank sets. Main stats and substats are optimized again. Teammates keep the builds from this run.'
+                      )}
+                    />
+                  )}
+                  <Box sx={{ flex: 1 }} />
+                  <CopyRankingButton
+                    options={options}
+                    kind={kind === 0 ? 'weapons' : 'sets'}
+                    rotationTime={rotationTime}
+                  />
+                </Box>
+                {/* (a thin line while the rankings update; its space is always kept) */}
+                <Box sx={{ height: 2, mb: 0.5 }}>
+                  {busy && (
+                    <LinearProgress
+                      aria-label={t(
+                        'teamOpt.kqm.updatingRankings',
+                        'Updating rankings'
+                      )}
+                      sx={{ height: 2, borderRadius: 1 }}
+                    />
+                  )}
+                </Box>
+                <Box
+                  sx={{
+                    // (the rankings shown before, until the pick's: still to pick from)
+                    opacity: busy ? 0.55 : 1,
+                    transition: 'opacity .18s',
+                  }}
+                >
+                  <RankList
+                    options={options}
+                    rotationTime={rotationTime}
+                    selected={(o) =>
+                      kind === 0
+                        ? weaponId(o) === weaponId(choice)
+                        : kqmSetsId(o.sets) === kqmSetsId(choice.sets)
+                    }
+                    onSelect={(o) =>
+                      choose(
+                        kind === 0
+                          ? { weapon: o.weapon, sets: choice.sets }
+                          : { weapon: choice.weapon, sets: o.sets }
+                      )
+                    }
+                    disabled={disabled}
+                    label={(o) =>
+                      kind === 0 ? (
+                        <WeaponLabel
+                          weapon={kqmWeaponData(o.weapon, characterKey)}
+                          passive={
+                            <PassiveTag
+                              passives={countedPassives(o.weapon.key)}
+                            />
+                          }
+                        />
+                      ) : (
+                        <SetLines sets={o.sets} tooltipPlacement="left" />
+                      )
                     }
                   />
-                ) : (
-                  <SetLines sets={o.sets} tooltipPlacement="left" />
-                )
-              }
-            />
-            {locked && category === 0 && (
-              <Typography sx={{ ...type.label, fontWeight: 400, mt: 1, px: 1 }}>
-                {t(
-                  'teamOpt.kqm.weaponLockedRanking',
-                  'Weapon locked in Choose weapons: no other is tried for this member.'
-                )}
-              </Typography>
-            )}
-            <ScreenedOut
-              keys={
-                category === 0
-                  ? (screenedOut?.weapons ?? []).map((w) => w.key)
-                  : (screenedOut?.sets ?? [])
-              }
-              kind={category === 0 ? 'weapons' : 'sets'}
-            />
-          </Box>
+                  {locked && kind === 0 && (
+                    <Typography
+                      sx={{ ...type.label, fontWeight: 400, mt: 1, px: 1 }}
+                    >
+                      {t(
+                        'teamOpt.kqm.weaponLockedRanking',
+                        'Weapon locked in Choose weapons: no other is tried for this member.'
+                      )}
+                    </Typography>
+                  )}
+                  <ScreenedOut
+                    keys={
+                      kind === 0
+                        ? (screenedOut?.weapons ?? []).map((w) => w.key)
+                        : (screenedOut?.sets ?? [])
+                    }
+                    kind={kind === 0 ? 'weapons' : 'sets'}
+                  />
+                </Box>
+              </Box>
+            )
+          })}
         </Box>
       </Box>
     </Box>
@@ -789,83 +823,6 @@ export function WeaponLabel({
         </Box>
       </BootstrapTooltip>
       {passive}
-    </Box>
-  )
-}
-
-/** Weapons or artifact sets: two tabs on a segmented track */
-export function RankTabs({
-  value,
-  onChange,
-  characterKey,
-  label,
-}: {
-  value: number
-  onChange: (value: number) => void
-  characterKey: CharacterKey
-  label: string
-}) {
-  const { t } = useTranslation('page_team')
-  const tabs = [
-    ['weapons', t('teamOpt.kqm.weaponsList', 'Weapons')],
-    ['sets', t('teamOpt.kqm.sets', 'Artifact sets')],
-  ] as const
-  return (
-    <Box
-      role="tablist"
-      aria-label={label}
-      sx={(theme) => ({
-        display: 'inline-grid',
-        gridAutoFlow: 'column',
-        p: 0.375,
-        gap: 0.25,
-        borderRadius: tokens.radius.control,
-        bgcolor: alpha(theme.palette.text.primary, 0.05),
-      })}
-    >
-      {tabs.map(([id, name], i) => {
-        const active = value === i
-        return (
-          <ButtonBase
-            key={id}
-            role="tab"
-            id={`kqm-${characterKey}-${id}`}
-            aria-selected={active}
-            aria-controls={`kqm-${characterKey}-ranking`}
-            tabIndex={active ? 0 : -1}
-            onClick={() => onChange(i)}
-            onKeyDown={(e) => {
-              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-              e.preventDefault()
-              const next = (i + 1) % tabs.length
-              onChange(next)
-              ;(
-                e.currentTarget.parentElement?.children[next] as
-                  | HTMLElement
-                  | undefined
-              )?.focus()
-            }}
-            sx={{
-              px: 1.5,
-              minHeight: 30,
-              borderRadius: 1.25,
-              fontSize: 13,
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              color: active ? 'text.primary' : 'text.secondary',
-              bgcolor: active ? tokens.raised : 'transparent',
-              boxShadow: active
-                ? `0 1px 2px ${alpha('#000', 0.45)}, inset 0 0 0 1px ${tokens.hairlineStrong}`
-                : 'none',
-              ...quickSx,
-              ...focusSx,
-              '&:hover': { color: 'text.primary' },
-            }}
-          >
-            {name}
-          </ButtonBase>
-        )
-      })}
     </Box>
   )
 }
@@ -1101,6 +1058,35 @@ export function CopyRankingButton({
 /** The first rows shown; the rest open below them */
 const FIRST_ROWS = 8
 
+/** What switching to an option changes, against the one picked ("Picked" on that one) */
+function SwitchChange({ picked, change }: { picked: boolean; change: number }) {
+  const { t } = useTranslation('page_team')
+  const flat = Math.abs(change) < 0.0005
+  return (
+    <Typography
+      sx={(theme) => ({
+        fontSize: 13,
+        fontWeight: picked || change > 0 ? 600 : 500,
+        whiteSpace: 'nowrap',
+        color: picked
+          ? 'text.secondary'
+          : flat
+            ? 'text.disabled'
+            : change > 0
+              ? theme.palette.success.light
+              : 'text.secondary',
+        ...numSx,
+      })}
+    >
+      {picked
+        ? t('teamOpt.kqm.picked', 'Picked')
+        : flat
+          ? '±0%'
+          : `${change > 0 ? '+' : '−'}${Math.abs(change * 100).toFixed(1)}%`}
+    </Typography>
+  )
+}
+
 export function RankList<O extends RankOption>({
   options,
   rotationTime,
@@ -1119,13 +1105,34 @@ export function RankList<O extends RankOption>({
   const { t, i18n } = useTranslation('page_team')
   const [expanded, setExpanded] = useState(false)
   const best = options.find((o) => !o.unmet)?.total ?? options[0]?.total ?? 0
-  const columns = {
-    xs: '22px minmax(0, 1fr) 76px',
-    sm: '28px minmax(0, 1fr) 88px 136px',
-  }
+  // the bars' zero: a little under the lowest option (from 0, options within a few percent of
+  // each other would all look full)
+  const lowest = Math.min(
+    1,
+    ...options.map((o) => (best > 0 ? o.total / best : 1)).filter((r) => r > 0)
+  )
+  const floor = Math.max(
+    0,
+    Math.min(0.9, lowest - Math.max(0.03, (1 - lowest) * 0.25))
+  )
+  // what switching changes: against the option picked now (none picked in the list, as "Best of
+  // any set": the run's own, its first)
+  const pickedIndex = Math.max(0, options.findIndex(selected))
+  const pickedTotal = options[pickedIndex]?.total ?? best
+  // rank, equipment, its bar with the team's damage at its end, the change from the pick; a
+  // narrow list (a phone, a column beside others): the bar on its own line under the name
+  const columns = '24px minmax(0, 1fr) 72px'
+  const wide = '@container (min-width: 600px)'
+  const wideColumns = '28px minmax(0, 1fr) minmax(220px, 1fr) 84px'
   const row = (option: O, i: number) => {
     const active = selected(option)
     const ratio = best > 0 ? option.total / best : 0
+    // (how close it comes to #1, on the list's scale: the bar's length)
+    const fill = Math.max(
+      0.05,
+      Math.min(1, ratio > floor ? (ratio - floor) / (1 - floor) : 0)
+    )
+    const tone = option.unmet ? 'unmet' : i === 0 ? 'best' : 'rest'
     return (
       <ButtonBase
         key={`${weaponId(option)}|${kqmSetsId(option.sets)}`}
@@ -1135,54 +1142,153 @@ export function RankList<O extends RankOption>({
         sx={(theme) => ({
           display: 'grid',
           gridTemplateColumns: columns,
+          [wide]: { gridTemplateColumns: wideColumns },
           alignItems: 'center',
-          columnGap: 1,
-          rowGap: 0.5,
+          columnGap: 1.25,
+          rowGap: 0.75,
           px: 1.25,
           py: 1,
-          minHeight: 54,
+          minHeight: 56,
           width: '100%',
           textAlign: 'left',
-          borderRadius: tokens.radius.control,
+          borderRadius: '12px',
           // (a hairline between rows; the selected row's ring replaces it)
           boxShadow: i > 0 ? `inset 0 1px 0 ${tokens.hairline}` : 'none',
-          ...(active && selectedSx(theme)),
           ...quickSx,
+          ...(active && {
+            bgcolor: alpha(giTokens.parchment, 0.06),
+            boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.32)}`,
+          }),
           '&:hover': {
-            bgcolor: active
-              ? alpha(theme.palette.primary.main, 0.14)
-              : alpha(theme.palette.text.primary, 0.035),
+            bgcolor: alpha(giTokens.parchment, active ? 0.08 : 0.035),
           },
+          '&:hover .rank-bar': { filter: 'brightness(1.25)' },
           '&.Mui-focusVisible': {
-            outline: `2px solid ${tokens.gold}`,
+            outline: `2px solid ${alpha(theme.palette.text.primary, 0.8)}`,
             outlineOffset: -2,
           },
         })}
       >
-        <Typography
+        {/* its rank: #1 on a solid badge */}
+        <Box
           sx={{
-            fontSize: 12.5,
-            fontWeight: active ? 600 : 500,
-            color: active ? 'primary.main' : 'text.secondary',
+            width: 22,
+            height: 22,
+            borderRadius: '50%',
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: 11.5,
+            fontWeight: 700,
             ...numSx,
+            ...(i === 0
+              ? { bgcolor: giTokens.parchment, color: '#121214' }
+              : {
+                  color: active ? 'text.primary' : 'text.secondary',
+                  boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, active ? 0.4 : 0.12)}`,
+                }),
           }}
         >
           {i + 1}
-        </Typography>
-        <Box sx={{ minWidth: 0 }}>{label(option)}</Box>
-        <Box sx={{ textAlign: 'right' }}>
-          <Typography sx={{ fontSize: 14.5, fontWeight: 600, ...numSx }}>
-            {formatRate(option.total, rotationTime)}
-          </Typography>
-          <Typography sx={{ fontSize: 12, color: 'text.secondary', ...numSx }}>
-            {localizeDecimal((ratio * 100).toFixed(1), i18n?.language)}%
-          </Typography>
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          {label(option)}
+          {/* (KQM's: how many rolls it is from #1, under its name) */}
+          {!!option.behind && i > 0 && !option.unmet && (
+            <Box
+              sx={{
+                mt: 0.25,
+                '& p': {
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  color: 'text.secondary',
+                },
+              }}
+            >
+              <Behind gap={option.behind} rank={i} />
+            </Box>
+          )}
+        </Box>
+        {/* its bar, the team's damage at its end (a phone: under its name) */}
+        <Box
+          sx={{
+            gridColumn: '2 / -1',
+            gridRow: 2,
+            [wide]: { gridColumn: 'auto', gridRow: 'auto' },
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            minWidth: 0,
+          }}
+        >
+          {/* (every row's track the same width: a bar's length is its value only) */}
+          <Box
+            aria-hidden
+            sx={{
+              flex: '1 1 auto',
+              minWidth: 40,
+              height: 16,
+              borderRadius: '6px',
+              bgcolor: alpha(giTokens.parchment, 0.035),
+              overflow: 'hidden',
+            }}
+          >
+            <Box
+              className="rank-bar"
+              sx={(theme) => ({
+                width: `${Math.round(fill * 1000) / 10}%`,
+                height: '100%',
+                borderRadius: '6px',
+                background:
+                  tone === 'unmet'
+                    ? `linear-gradient(90deg, ${alpha(theme.palette.warning.main, 0.12)}, ${alpha(theme.palette.warning.main, 0.32)})`
+                    : tone === 'best'
+                      ? `linear-gradient(90deg, ${alpha(giTokens.parchment, 0.16)}, ${alpha(giTokens.parchment, 0.62)})`
+                      : `linear-gradient(90deg, ${alpha(giTokens.parchment, 0.07)}, ${alpha(giTokens.parchment, active ? 0.4 : 0.24)})`,
+                boxShadow: `inset 0 1px 0 ${alpha('#fff', 0.06)}`,
+                transformOrigin: 'left',
+                '@keyframes rankBarGrow': {
+                  from: { transform: 'scaleX(0)' },
+                  to: { transform: 'none' },
+                },
+                animation: `rankBarGrow .65s ${tokens.ease} ${Math.min(i, 8) * 45}ms both`,
+                transition: `width .35s ${tokens.ease}, filter .15s`,
+                '@media (prefers-reduced-motion: reduce)': {
+                  animation: 'none',
+                  transition: 'none',
+                },
+              })}
+            />
+          </Box>
+          <Box
+            sx={{
+              flex: '0 0 auto',
+              width: 118,
+              whiteSpace: 'nowrap',
+              textAlign: 'right',
+              ...numSx,
+            }}
+          >
+            <Typography
+              component="span"
+              sx={{ fontSize: 14, fontWeight: 650, letterSpacing: '-0.01em' }}
+            >
+              {formatRate(option.total, rotationTime)}
+            </Typography>
+            <Typography
+              component="span"
+              sx={{ fontSize: 11.5, color: 'text.secondary', ml: 0.75 }}
+            >
+              {localizeDecimal((ratio * 100).toFixed(1), i18n?.language)}%
+            </Typography>
+          </Box>
         </Box>
         <Box
           sx={{
-            gridColumn: { xs: '2 / -1', sm: 'auto' },
-            pl: { sm: 1 },
+            gridColumn: 3,
+            gridRow: 1,
+            [wide]: { gridColumn: 'auto', gridRow: 'auto' },
             display: 'flex',
+            justifyContent: 'flex-end',
             alignItems: 'center',
             minWidth: 0,
           }}
@@ -1197,33 +1303,33 @@ export function RankList<O extends RankOption>({
                 )
                 .join(' · ')}
             >
-              <Typography
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.5,
-                  fontSize: 12.5,
-                  color: 'warning.main',
-                }}
-              >
-                <WarningAmberRoundedIcon sx={{ fontSize: 15 }} />
-                {t('teamOpt.kqm.requirementsUnmet', 'Requirements unmet')}
-              </Typography>
+              <WarningAmberRoundedIcon
+                aria-label={t(
+                  'teamOpt.kqm.requirementsUnmet',
+                  'Requirements unmet'
+                )}
+                sx={{ fontSize: 17, color: 'warning.main' }}
+              />
             </Tooltip>
           ) : (
-            <Behind gap={option.behind} rank={i} />
+            <SwitchChange
+              picked={i === pickedIndex}
+              change={pickedTotal > 0 ? option.total / pickedTotal - 1 : 0}
+            />
           )}
         </Box>
       </ButtonBase>
     )
   }
   return (
-    <Box sx={{ minWidth: 0 }}>
+    <Box sx={{ minWidth: 0, containerType: 'inline-size' }}>
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: columns,
-          columnGap: 1,
+          [wide]: { gridTemplateColumns: wideColumns },
+          columnGap: 1.25,
+          whiteSpace: 'nowrap',
           px: 1.25,
           pb: 0.75,
           alignItems: 'center',
@@ -1235,26 +1341,33 @@ export function RankList<O extends RankOption>({
         <Typography sx={{ ...type.label, fontSize: 12 }}>
           {t('teamOpt.kqm.equipment', 'Equipment')}
         </Typography>
-        <Typography sx={{ ...type.label, fontSize: 12, textAlign: 'right' }}>
+        <Typography
+          sx={{
+            ...type.label,
+            fontSize: 12,
+            display: 'none',
+            [wide]: { display: 'block' },
+          }}
+        >
           {rotationTime
             ? t('teamOpt.kqm.teamDpsHeader', 'Team DPS')
             : t('teamOpt.kqm.teamDmgHeader', 'Team DMG')}
         </Typography>
         <Box
           sx={{
-            display: { xs: 'none', sm: 'flex' },
+            display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             gap: 0.5,
-            pl: 1,
           }}
         >
           <Typography sx={{ ...type.label, fontSize: 12 }}>
-            {t('teamOpt.kqm.vsBestHeader', 'vs best')}
+            {t('teamOpt.kqm.vsPickedHeader', 'vs picked')}
           </Typography>
           <InfoTooltipInline
             title={t(
-              'teamOpt.kqm.vsBestHeaderTip',
-              'How many extra substat rolls each option needs to match #1.'
+              'teamOpt.kqm.vsPickedHeaderTip',
+              'What switching to it changes the team’s damage by, against the one picked now.'
             )}
           />
         </Box>

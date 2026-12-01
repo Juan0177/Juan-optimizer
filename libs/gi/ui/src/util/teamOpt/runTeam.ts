@@ -268,6 +268,9 @@ export function recalculateTeamOpt(
     rounds: 0,
     attacks: selected.attacks,
     rotationTime: selected.rotationTime,
+    ...(selected.played?.fieldTime && {
+      fieldTime: selected.played.fieldTime,
+    }),
     beforeRotationTime: equipped.rotationTime,
     refreshedEnergyCalculator: selected.energyCalculator || undefined,
     ...(attackStates?.length && { attackStates: [...attackStates] }),
@@ -337,6 +340,7 @@ export async function runTeamOpt(
               ...result,
               attacks: result.attacks ?? attacks,
               rotationTime: result.rotationTime ?? rotation?.base.rotationTime,
+              fieldTime: result.fieldTime ?? rotation?.base.fieldTime,
               writtenRotation: job.rotation,
             }
           : result

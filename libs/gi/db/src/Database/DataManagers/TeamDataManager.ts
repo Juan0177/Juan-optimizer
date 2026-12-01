@@ -23,8 +23,12 @@ import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import type { ICachedArtifact } from './ArtifactDataManager'
-import type { TeamFightSettings } from './TeamEnemy'
-import { MAX_ENEMY_HP, validateFightSettings } from './TeamEnemy'
+import type { CustomEnemy, TeamFightSettings } from './TeamEnemy'
+import {
+  MAX_ENEMY_HP,
+  validateCustomEnemy,
+  validateFightSettings,
+} from './TeamEnemy'
 import {
   type TeamBuildSave,
   type TeamEquipmentUndo,
@@ -136,6 +140,8 @@ export interface Team {
   fightSettings?: TeamFightSettings
   /** The enemy can't be frozen (see `TeamEnemy.freezeImmune`) */
   freezeImmune?: boolean
+  /** The custom enemy kept while a boss is set (see `TeamEnemy.customEnemy`) */
+  customEnemy?: CustomEnemy
   /**
    * The team this one is a version of (KQM's versions: one or two members swapped, compared under
    * the original's settings): the original's id. Absent: not a version
@@ -354,6 +360,7 @@ export class TeamDataManager extends DataManager<
       freezeImmune,
     } = obj as Team
     const fightSettings = validateFightSettings((obj as Team).fightSettings)
+    const customEnemy = validateCustomEnemy((obj as Team).customEnemy)
 
     const validated: Team = {
       name,
@@ -376,6 +383,7 @@ export class TeamDataManager extends DataManager<
         : {}),
       ...(fightSettings ? { fightSettings } : {}),
       ...(typeof freezeImmune === 'boolean' ? { freezeImmune } : {}),
+      ...(customEnemy ? { customEnemy } : {}),
       ...(typeof versionOf === 'string' &&
       versionOf.startsWith('team_') &&
       versionOf.length <= 64 &&
