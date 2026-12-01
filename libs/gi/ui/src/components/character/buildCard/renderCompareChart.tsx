@@ -1,5 +1,6 @@
 import { charIllustration, charSplash } from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 import { hexRgb, offscreen } from './renderBuildCard'
 import {
   betaMark,
@@ -78,15 +79,15 @@ const BAR_MAX_ART = 700
 // the charts' palette, the site's own (graphite, parchment, one gold), the same for every
 // character: a graphite-night ground with the member's element glowing where its art stands,
 // parchment bars (the 100%'s gold), gold figures, parchment type
-const GROUND_TOP = '#15161d'
-const GROUND_BOTTOM = '#1f2029'
-export const BAR = '#ece5d8'
-export const BAR_BASE = '#d3bc8e'
-export const BAR_TEXT = '#1b1914'
-export const FIGURE = '#e6d5b1'
-export const TITLE = '#f5f0e6'
-export const SUBTITLE = '#d3bc8e'
-export const SHADOW = 'rgba(6, 6, 10, 0.7)'
+const GROUND_TOP = CARD.groundTopHex
+const GROUND_BOTTOM = CARD.groundBottomHex
+export const BAR = CARD.textHex
+export const BAR_BASE = CARD.accentHex
+export const BAR_TEXT = CARD.barTextHex
+export const FIGURE = CARD.accentLightHex
+export const TITLE = CARD.titleHex
+export const SUBTITLE = CARD.accentHex
+export const SHADOW = `rgba(${CARD.shade}, 0.7)`
 
 /**
  * The charts' ground (drawn: sharp at any size): graphite night, glows (an element's where its
@@ -120,7 +121,7 @@ export function nightGround(
     ctx.fillRect(0, 0, W, H)
   }
   for (const g of glows) glowAt(g.x, g.y, g.r, hexRgb(g.color), g.alpha)
-  glowAt(W * 0.06, 0, W * 0.55, '211, 188, 142', 0.1)
+  glowAt(W * 0.06, 0, W * 0.55, CARD.accent, 0.1)
   let seed = [...seedText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
   const random = () => {
     seed = (seed + 0x6d2b79f5) | 0
@@ -134,7 +135,7 @@ export function nightGround(
     const r = 0.5 + random() * random() * 1.6
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(245, 238, 222, ${0.15 + random() * 0.45})`
+    ctx.fillStyle = `rgba(${CARD.bright}, ${0.15 + random() * 0.45})`
     ctx.fill()
   }
   const vignette = ctx.createRadialGradient(
@@ -145,8 +146,8 @@ export function nightGround(
     H / 2,
     Math.hypot(W, H) / 2
   )
-  vignette.addColorStop(0, 'rgba(6, 6, 10, 0)')
-  vignette.addColorStop(1, 'rgba(6, 6, 10, 0.5)')
+  vignette.addColorStop(0, `rgba(${CARD.shade}, 0)`)
+  vignette.addColorStop(1, `rgba(${CARD.shade}, 0.5)`)
   ctx.fillStyle = vignette
   ctx.fillRect(0, 0, W, H)
 }
@@ -361,8 +362,8 @@ export async function renderCompareChart(
   }
   // (the foot a little darker, for the team's line)
   const foot = ctx.createLinearGradient(0, H - 200, 0, H)
-  foot.addColorStop(0, 'rgba(10, 10, 14, 0)')
-  foot.addColorStop(1, 'rgba(10, 10, 14, 0.6)')
+  foot.addColorStop(0, `rgba(${CARD.shadeSoft}, 0)`)
+  foot.addColorStop(1, `rgba(${CARD.shadeSoft}, 0.6)`)
   ctx.fillStyle = foot
   ctx.fillRect(0, H - 200, W, 200)
 
@@ -438,11 +439,11 @@ export async function renderCompareChart(
     rounded(ctx, x, y, w, h, r)
     ctx.clip()
     ctx.drawImage(tiny, x, y, w, h)
-    ctx.fillStyle = `rgba(14, 14, 20, ${0.3 + 0.45 * risk})`
+    ctx.fillStyle = `rgba(${CARD.shadeTile}, ${0.3 + 0.45 * risk})`
     ctx.fillRect(x, y, w, h)
     ctx.restore()
     rounded(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r)
-    ctx.strokeStyle = 'rgba(236, 229, 216, 0.12)'
+    ctx.strokeStyle = `rgba(${CARD.text}, 0.12)`
     ctx.lineWidth = 1
     ctx.stroke()
   }
@@ -490,7 +491,7 @@ export async function renderCompareChart(
   })
 
   // ── the bars: solid, the 100%'s deeper; the line they start from
-  ctx.fillStyle = 'rgba(211, 188, 142, 0.55)'
+  ctx.fillStyle = `rgba(${CARD.accent}, 0.55)`
   ctx.fillRect(BAR_X - 2, top - 8, 2, rows.length * rowH + 16)
   const best = Math.max(...rows.map((r) => r.value), 1)
   const baseValue = base?.value || best
@@ -519,7 +520,7 @@ export async function renderCompareChart(
     ctx.textBaseline = 'alphabetic'
     ctx.lineJoin = 'round'
     ctx.lineWidth = size / 5
-    ctx.strokeStyle = 'rgba(12, 12, 16, 0.8)'
+    ctx.strokeStyle = `rgba(${CARD.shadeLine}, 0.8)`
     ctx.shadowColor = SHADOW
     ctx.shadowBlur = 10
     ctx.strokeText(text, x, y)
@@ -595,7 +596,7 @@ export async function renderCompareChart(
       ink(ctx, data.labels.unmet, BAR_X + 18 + nameW + 12, mid + 7, {
         size: 16,
         weight: 600,
-        color: 'rgba(27, 25, 20, 0.6)',
+        color: `rgba(${CARD.ink}, 0.6)`,
       })
     ctx.restore()
     // its percentage, after the bar
@@ -604,7 +605,7 @@ export async function renderCompareChart(
       BAR_X + w + 12,
       mid + 10,
       dual ? 26 : 30,
-      row.unmet ? 'rgba(230, 213, 177, 0.6)' : FIGURE
+      row.unmet ? `rgba(${CARD.accentLight}, 0.6)` : FIGURE
     )
     // the member's own damage: a slim bar in its colour under the team's, its percentage after
     if (dual && row.personal !== undefined) {
@@ -666,7 +667,7 @@ export async function renderCompareChart(
     ink(ctx, data.labels.siteName, W - M, fmid + 6, {
       size: 15,
       weight: 500,
-      color: 'rgba(236, 229, 216, 0.7)',
+      color: `rgba(${CARD.text}, 0.7)`,
       align: 'right',
     })
   })

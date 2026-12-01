@@ -1,4 +1,5 @@
 import type { BuildCardData } from './buildCardData'
+import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 import {
   GOLD,
   MUTED,
@@ -143,7 +144,7 @@ export async function renderTeamCard(
     const barW = W - MARGIN - dw - 32 - bx
     if (barW > 40) {
       roundRect(ctx, bx, mid - 8, barW, 4, 2)
-      ctx.fillStyle = 'rgba(236, 229, 216, 0.08)'
+      ctx.fillStyle = `rgba(${CARD.text}, 0.08)`
       ctx.fill()
       if (share > 0) {
         roundRect(ctx, bx, mid - 8, Math.max(4, barW * share), 4, 2)
@@ -159,7 +160,7 @@ export async function renderTeamCard(
   text(ctx, team.labels.siteName, W - MARGIN, H - 15, {
     size: 12,
     weight: 500,
-    color: 'rgba(236, 229, 216, 0.3)',
+    color: `rgba(${CARD.text}, 0.3)`,
     align: 'right',
   })
   return canvas

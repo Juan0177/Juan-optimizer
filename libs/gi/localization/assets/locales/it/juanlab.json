@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-01",
+        "title": "Le immagini seguono il tema",
+        "summary": "Le immagini da condividere prendono i colori del tema scelto nelle impostazioni.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Immagini a tema**: i grafici di **Armi**, **Set di manufatti** e **Costellazioni**, quello degli **Investimenti** e la card di Ottimizza squadra usano i colori del tema: oro e bianco-azzurro con **Notte JuanLab**, blu con **Genshin Optimizer**; con **Stellar** restano come prima.",
+              "La card della squadra di KQM e quella delle versioni, chiare come una tabella, restano uguali con tutti i temi."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-01",
         "title": "Aggiornamento a Stellar Optimizer 1.59.0",
         "summary": "Arrivano le versioni da 1.57.1 a 1.59.0 di Stellar Optimizer.",
         "sections": [
