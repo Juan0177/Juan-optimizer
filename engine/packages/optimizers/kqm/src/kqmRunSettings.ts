@@ -1,0 +1,144 @@
+import {
+  calculateEnergyRecharge,
+  syncEnergyCalculator,
+  upgradeConstellationModes,
+  withRotationEnergy,
+} from '@genshin-optimizer/engine/energy'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type { KqmPlayed } from '@genshin-optimizer/engine/team'
+import {
+  playedAttackStates,
+  teamOptMembers,
+  withAttackStates,
+} from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { KqmRunRequest } from './kqm'
+import { kqmMemberConstellation, kqmMemberStandard } from './kqmSettings'
+import { ticker } from './kqmSpace'
+import type { KqmRunArgs } from './kqmTypes'
+
+/**
+ * A KQM run's settings: the team's members and KQM options, the rotation as played (replayed when
+ * it changes) and the energy calculator for it
+ */
+export function createKqmRunSettings({
+  attackStates,
+  comparison,
+  database,
+  from,
+  initialPlayed,
+  isCancelled,
+  only,
+  replay: replayRaw,
+  teamId,
+  teamOpt,
+}: {
+  attackStates: KqmRunRequest['attackStates']
+  comparison: KqmRunRequest['comparison']
+  database: KqmRunRequest['database']
+  from: KqmRunRequest['from']
+  initialPlayed: KqmRunRequest['initialPlayed']
+  isCancelled: NonNullable<KqmRunRequest['isCancelled']>
+  only: KqmRunRequest['only']
+  replay: KqmRunRequest['replay']
+  teamId: KqmRunRequest['teamId']
+  teamOpt: KqmRunRequest['teamOpt']
+}) {
+  // (the played attacks carry the run's own states, and so does its result; a gear pick plays with
+  // its result's)
+  const states = attackStates ?? playedAttackStates(comparison?.result.played)
+  const replay: KqmRunArgs['replay'] =
+    replayRaw &&
+    (async (input) => {
+      const played = await replayRaw(input)
+      if (isCancelled()) throw new TeamOptCancelled()
+      return played && states?.length
+        ? { ...played, attacks: withAttackStates(played.attacks, states) }
+        : played
+    })
+  const tick = ticker(isCancelled)
+  const kqm = teamOpt.kqm ?? defaultTeamOptKqm
+  /** A member's artifact standard */
+  const standardOf = (ck: CharacterKey) => kqmMemberStandard(ck, kqm)
+  const members = teamOptMembers(database, teamId)
+  const keys = members.map((m) => m.characterKey)
+  const isRefit = !!(from && only !== undefined)
+  // The rotation the builds are for: as played for them (`replay`), else the team's attacks. A
+  // comparison keeps its run's (its `teamOpt` has them).
+  const played: { value: KqmPlayed | undefined } = {
+    value: initialPlayed ?? comparison?.result.played,
+  }
+  const attacksNow = () => played.value?.attacks ?? teamOpt.attacks
+  const rotationTimeNow = () =>
+    played.value?.rotationTime ?? teamOpt.rotationTime
+  // the calculator's settings as they fit the team now (members, rotation time, constellations
+  // may have changed since they were saved)
+  const calculatorFor = (
+    rotationTime: number | undefined,
+    simulation = played.value
+  ) => {
+    if (kqm.energySource !== 'calculator' || !kqm.energyCalculator)
+      return undefined
+    const kqmCons = Object.fromEntries(
+      keys.map((k) => [k, kqmMemberConstellation(k, kqm)])
+    ) as Partial<Record<CharacterKey, number>>
+    const synced = syncEnergyCalculator(
+      keys,
+      kqm.energyCalculator,
+      rotationTime ?? kqm.energyCalculator.rotationTime,
+      teamOpt.onField ?? keys[0],
+      kqmCons
+    )
+    const energy =
+      simulation?.energy &&
+      (isRefit || simulation.energyRotationTime !== undefined)
+        ? simulation.energy
+        : undefined
+    return {
+      ...(energy
+        ? withRotationEnergy(synced, keys, energy)
+        : isRefit
+          ? upgradeConstellationModes(synced, keys, kqmCons)
+          : synced),
+      ...(simulation?.energy && {
+        opening: simulation.energy.opening,
+        timeline: simulation.energy.timeline,
+      }),
+      rotationTime: rotationTime ?? kqm.energyCalculator.rotationTime,
+    }
+  }
+  const calculator = {
+    value: calculatorFor(played.value?.energyRotationTime ?? rotationTimeNow()),
+  }
+  if (kqm.energySource === 'calculator') {
+    if (!calculator.value)
+      throw new Error(
+        'Configure the ER calculator before generating KQM builds.'
+      )
+    const estimate = calculateEnergyRecharge(keys, calculator.value)
+    if (estimate.errors.length) throw new Error(estimate.errors.join(' '))
+  }
+
+  // KQM Theorycrafting is the KQM standard for the whole team: every member gets a KQM build
+  // (Team optimize's kept members are a setting of that tab only)
+  const optimized = members
+
+  return {
+    attacksNow,
+    calculator,
+    calculatorFor,
+    isRefit,
+    keys,
+    kqm,
+    members,
+    optimized,
+    played,
+    replay,
+    rotationTimeNow,
+    standardOf,
+    tick,
+  }
+}
+
+export type KqmRunSettings = ReturnType<typeof createKqmRunSettings>

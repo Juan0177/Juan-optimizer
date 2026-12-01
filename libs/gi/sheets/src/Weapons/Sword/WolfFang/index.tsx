@@ -1,55 +1,23 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'WolfFang'
+const {
+  burst_critRate_,
+  burst_dmg_,
+  condBurstStacks,
+  condBurstStacksPath,
+  condSkillStacks,
+  condSkillStacksPath,
+  data,
+  key,
+  skill_critRate_,
+  skill_dmg_,
+  stacksArr,
+} = weaponFormulas.WolfFang
 
-const skillBurst_dmg_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const skillBurst_critRate_arr = [-1, 0.02, 0.025, 0.03, 0.035, 0.04]
-const stacksArr = range(1, 4)
-
-const skill_dmg_ = subscript(input.weapon.refinement, skillBurst_dmg_arr)
-const burst_dmg_ = { ...skill_dmg_ }
-
-const [condSkillStacksPath, condSkillStacks] = cond(key, 'skillStacks')
-const skill_critRate_ = prod(
-  subscript(input.weapon.refinement, skillBurst_critRate_arr),
-  lookup(
-    condSkillStacks,
-    objKeyMap(stacksArr, (stack) => constant(stack)),
-    naught
-  )
-)
-
-const [condBurstStacksPath, condBurstStacks] = cond(key, 'burstStacks')
-const burst_critRate_ = prod(
-  subscript(input.weapon.refinement, skillBurst_critRate_arr),
-  lookup(
-    condBurstStacks,
-    objKeyMap(stacksArr, (stack) => constant(stack)),
-    naught
-  )
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    skill_dmg_,
-    burst_dmg_,
-    skill_critRate_,
-    burst_critRate_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

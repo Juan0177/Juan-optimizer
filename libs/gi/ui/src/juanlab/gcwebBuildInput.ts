@@ -1,6 +1,12 @@
 // juanlab: una build KQM o TC descritta come input del generatore dei 5 manufatti per gc-web (gcwebArtifacts.ts).
 // Qui solo la descrizione fedele della build (pezzi, set, rarità, livello, totali delle sottostatistiche come le
 // mostra il gioco); limiti, tiri e tier li decide il generatore.
+
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmBuildRarity,
+  kqmValues,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
@@ -12,10 +18,9 @@ import {
   allSubstatKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
+import { KQM_FIXED_ROLLS } from '@genshin-optimizer/gi/solver'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { getMainStatValue, getSubstatValue } from '@genshin-optimizer/gi/util'
-import type { KqmBuild } from '../util/teamOpt/kqm'
-import { KQM_FIXED_ROLLS, kqmBuildRarity, kqmValues } from '../util/teamOpt/kqm'
 import type { GenInput, GenSlot } from './gcwebArtifacts'
 
 /**

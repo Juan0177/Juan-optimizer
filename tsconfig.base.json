@@ -23,11 +23,16 @@
     "noImplicitOverride": true,
     "exactOptionalPropertyTypes": true,
     "strictNullChecks": true,
-    "typeRoots": ["./node_modules/@types", "./node_modules", "./types"],
+    "typeRoots": [
+      "./node_modules/@types",
+      "./node_modules",
+      "./types",
+      "./engine/types"
+    ],
     "paths": {
       "@genshin-optimizer/biome": ["./plugin/biome/src/index.ts"],
       "@genshin-optimizer/common/database": [
-        "./libs/common/database/src/index.ts"
+        "./engine/packages/common/database/src/index.ts"
       ],
       "@genshin-optimizer/common/database-ui": [
         "./libs/common/database-ui/src/index.ts"
@@ -49,7 +54,29 @@
         "./libs/common/svgicons/src/index.ts"
       ],
       "@genshin-optimizer/common/ui": ["./libs/common/ui/src/index.ts"],
-      "@genshin-optimizer/common/util": ["./libs/common/util/src/index.ts"],
+      "@genshin-optimizer/common/util": [
+        "./engine/packages/common/util/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/energy": [
+        "./engine/packages/energy/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/optimizers/kqm": [
+        "./engine/packages/optimizers/kqm/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/optimizers/rotation": [
+        "./engine/packages/optimizers/rotation/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/optimizers/team": [
+        "./engine/packages/optimizers/team/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/sim": ["./engine/packages/sim/src/index.ts"],
+      "@genshin-optimizer/engine/team": ["./engine/packages/team/src/index.ts"],
+      "@genshin-optimizer/engine/formulas": [
+        "./engine/packages/formulas/src/index.ts"
+      ],
+      "@genshin-optimizer/engine/fight": [
+        "./engine/packages/fight/src/index.ts"
+      ],
       "@genshin-optimizer/gi/art-scanner": [
         "./libs/gi/art-scanner/src/index.ts"
       ],
@@ -58,13 +85,19 @@
         "./libs/gi/assets-data/src/index.ts"
       ],
       "@genshin-optimizer/gi/char-cards": ["./libs/gi/char-cards/src/index.ts"],
-      "@genshin-optimizer/gi/consts": ["./libs/gi/consts/src/index.ts"],
-      "@genshin-optimizer/gi/db": ["./libs/gi/db/src/index.ts"],
+      "@genshin-optimizer/gi/consts": [
+        "./engine/packages/data/consts/src/index.ts"
+      ],
+      "@genshin-optimizer/gi/db": ["./engine/packages/model/db/src/index.ts"],
       "@genshin-optimizer/gi/db-ui": ["./libs/gi/db-ui/src/index.ts"],
       "@genshin-optimizer/gi/dm": ["./libs/gi/dm/src/index.ts"],
-      "@genshin-optimizer/gi/good": ["./libs/gi/good/src/index.ts"],
+      "@genshin-optimizer/gi/good": [
+        "./engine/packages/model/good/src/index.ts"
+      ],
       "@genshin-optimizer/gi/i18n": ["./libs/gi/i18n/src/index.ts"],
-      "@genshin-optimizer/gi/keymap": ["./libs/gi/keymap/src/index.ts"],
+      "@genshin-optimizer/gi/keymap": [
+        "./engine/packages/data/keymap/src/index.ts"
+      ],
       "@genshin-optimizer/gi/localization": [
         "./libs/gi/localization/src/index.ts"
       ],
@@ -98,19 +131,33 @@
       "@genshin-optimizer/gi/page-weapons": [
         "./libs/gi/page-weapons/src/index.tsx"
       ],
-      "@genshin-optimizer/gi/schema": ["./libs/gi/schema/src/index.ts"],
+      "@genshin-optimizer/gi/schema": [
+        "./engine/packages/model/schema/src/index.ts"
+      ],
       "@genshin-optimizer/gi/sheets": ["./libs/gi/sheets/src/index.ts"],
-      "@genshin-optimizer/gi/solver": ["./libs/gi/solver/src/index.ts"],
-      "@genshin-optimizer/gi/solver-tc": ["./libs/gi/solver-tc/src/index.ts"],
-      "@genshin-optimizer/gi/stats": ["./libs/gi/stats/src/index.ts"],
+      "@genshin-optimizer/gi/solver": [
+        "./engine/packages/optimizers/character/src/index.ts"
+      ],
+      "@genshin-optimizer/gi/solver-tc": [
+        "./engine/packages/optimizers/theorycraft/src/index.ts"
+      ],
+      "@genshin-optimizer/gi/stats": [
+        "./engine/packages/data/stats/src/index.ts"
+      ],
       "@genshin-optimizer/gi/svgicons": ["./libs/gi/svgicons/src/index.ts"],
       "@genshin-optimizer/gi/theme": ["./libs/gi/theme/src/index.ts"],
       "@genshin-optimizer/gi/ui": ["./libs/gi/ui/src/index.ts"],
-      "@genshin-optimizer/gi/uidata": ["./libs/gi/uidata/src/index.ts"],
+      "@genshin-optimizer/gi/uidata": [
+        "./engine/packages/calc/uidata/src/index.ts"
+      ],
       "@genshin-optimizer/gi/upopt": ["./libs/gi/upopt/src/index.ts"],
-      "@genshin-optimizer/gi/util": ["./libs/gi/util/src/index.ts"],
-      "@genshin-optimizer/gi/wr": ["./libs/gi/wr/src/index.ts"],
-      "@genshin-optimizer/gi/wr-types": ["./libs/gi/wr-types/src/index.ts"]
+      "@genshin-optimizer/gi/util": [
+        "./engine/packages/model/util/src/index.ts"
+      ],
+      "@genshin-optimizer/gi/wr": ["./engine/packages/calc/wr/src/index.ts"],
+      "@genshin-optimizer/gi/wr-types": [
+        "./engine/packages/calc/wr-types/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,42 +1,11 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'LumidouceElegy'
-
-const atk_arr = allStats.weapon.data[key].refinementBonus.atk_!
-
-const dmg_arr = [-1, 0.18, 0.23, 0.28, 0.33, 0.38]
-const stacksArr = range(1, 2)
-const [condStacksPath, condStacks] = cond(key, 'stacks')
-
-const atk_ = subscript(input.weapon.refinement, atk_arr)
-
-const dmg_ = lookup(
-  condStacks,
-  objKeyMap(stacksArr, (stack) =>
-    prod(subscript(input.weapon.refinement, dmg_arr, { unit: '%' }), stack)
-  ),
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    all_dmg_: dmg_,
-    atk_,
-  },
-})
+const { atk_, condStacks, condStacksPath, data, dmg_, key, stacksArr } =
+  weaponFormulas.LumidouceElegy
 
 const sheet: IWeaponSheet = {
   document: [

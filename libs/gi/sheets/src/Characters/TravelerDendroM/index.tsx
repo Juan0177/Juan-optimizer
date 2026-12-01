@@ -1,11 +1,9 @@
-import type {
-  CharacterKey,
-  CharacterSheetKey,
-} from '@genshin-optimizer/gi/consts'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import { travelerSheet } from '../Traveler'
 import dendro from '../TravelerDendroF/dendro'
 
-const key: CharacterSheetKey = 'TravelerDendroM'
-const charKey: CharacterKey = 'TravelerDendro'
-
-export default travelerSheet(key, charKey, dendro)
+export default travelerSheet(
+  'TravelerDendroM',
+  characterFormulas.TravelerDendroM,
+  dendro
+)

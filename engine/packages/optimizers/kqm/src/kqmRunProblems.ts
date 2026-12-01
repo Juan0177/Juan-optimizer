@@ -1,0 +1,544 @@
+import {
+  calculateEnergyRecharge,
+  isCalcEnergyWeapon,
+  isFavonius,
+  solverEnergyTargets,
+} from '@genshin-optimizer/engine/energy'
+import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
+import type { KqmPlayed } from '@genshin-optimizer/engine/team'
+import {
+  teamOptBonusStats,
+  withEnergyRelief,
+} from '@genshin-optimizer/engine/team'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import type { ICachedWeapon, StatFilters } from '@genshin-optimizer/gi/db'
+import type { KqmSetSearch } from '@genshin-optimizer/gi/solver'
+import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
+import { getWeaponStat } from '@genshin-optimizer/gi/stats'
+import type { Data } from '@genshin-optimizer/gi/wr'
+import type { KqmRunRequest } from './kqm'
+import { buildId, kqmArtData } from './kqmArtifacts'
+import type { KqmRunSettings } from './kqmRunSettings'
+import { ADOPT_PASSES, teamSet, teamWeapon } from './kqmSearchSizes'
+import {
+  kqmEnergyRequirement,
+  kqmMemberConstellation,
+  kqmTalentLevel,
+} from './kqmSettings'
+import type { MemberSpace, Problem } from './kqmSpace'
+import { memberSpace } from './kqmSpace'
+import { kqmEnergyRelief, kqmRuleConditionals, startBuild } from './kqmTeam'
+import type { KqmBuild, KqmResult, KqmRunArgs, KqmWeapon } from './kqmTypes'
+import { KQM_ONE_COPY } from './kqmWeaponSources'
+import { kqmLockedWeapon, kqmWeaponData, kqmWeapons } from './kqmWeapons'
+
+/** A run's problems and finished set searches, for one way of playing the rotation */
+interface KqmWork {
+  problems: Map<string, Promise<Problem | undefined>>
+  searches: Map<string, KqmSetSearch | undefined>
+}
+
+/**
+ * The latest run's work, for its inspector's comparisons (only one run's: problems are large): a
+ * pick that plays the rotation as the run did builds none of the run's problems again, and
+ * searches no set the run searched. By the members' setup and the way the rotation was played
+ * (`workKey`), the two latest at most.
+ */
+let lastWork: { root: KqmResult; byPlayed: Map<string, KqmWork> } | undefined
+
+/** A comparison's result: the run it compares in */
+export const rootOf = new WeakMap<KqmResult, KqmResult>()
+
+/** Keeps a finished run's work (as `lastWork`) for its comparisons */
+export function keepRunWork(root: KqmResult, key: string, work: KqmWork) {
+  lastWork = { root, byPlayed: new Map([[key, work]]) }
+}
+
+const WORK_PLAYS_KEPT = 2
+
+const playedKey = (p: KqmPlayed | undefined) =>
+  p ? JSON.stringify([p.attacks, p.rotationTime]) : ''
+
+/**
+ * The run's search spaces and problems: each member's sets, weapons and filters (refits keep what
+ * they are not refitting), the gear and rule conditionals the team plays with, and the compiled
+ * problems per played rotation
+ */
+export function createKqmRunProblems(
+  runSettings: KqmRunSettings,
+  {
+    builders,
+    comparison,
+    database,
+    from,
+    inline,
+    isCancelled,
+    maxRounds,
+    only,
+    searchOnly,
+    seedScreenedOut,
+    skipRankings,
+    spaceLimits,
+    teamId,
+    teamOpt,
+  }: {
+    builders: KqmRunRequest['builders']
+    comparison: KqmRunRequest['comparison']
+    database: KqmRunRequest['database']
+    from: KqmRunRequest['from']
+    inline: KqmRunRequest['inline']
+    isCancelled: NonNullable<KqmRunRequest['isCancelled']>
+    maxRounds: NonNullable<KqmRunRequest['maxRounds']>
+    only: KqmRunRequest['only']
+    searchOnly?: KqmRunRequest['searchOnly']
+    seedScreenedOut: KqmRunRequest['seedScreenedOut']
+    skipRankings: KqmRunRequest['skipRankings']
+    spaceLimits: KqmRunRequest['spaceLimits']
+    teamId: KqmRunRequest['teamId']
+    teamOpt: KqmRunRequest['teamOpt']
+  }
+) {
+  const {
+    attacksNow,
+    calculator,
+    keys,
+    kqm,
+    members,
+    optimized,
+    played,
+    standardOf,
+  } = runSettings
+
+  for (const m of optimized)
+    if (!kqmWeapons(m.characterKey, kqm).length)
+      throw new Error(
+        `Select at least one weapon for ${m.characterKey} in KQM settings.`
+      )
+  // (a one-copy weapon locked for a member is no one else's)
+  const lockedOnce = new Map<WeaponKey, CharacterKey>()
+  for (const { characterKey: ck } of optimized) {
+    const key = kqmLockedWeapon(ck, kqm)?.key
+    if (!key || !KQM_ONE_COPY.includes(key)) continue
+    const other = lockedOnce.get(key)
+    if (other)
+      throw new Error(
+        `${key} is locked for both ${other} and ${ck}, but there is only one.`
+      )
+    lockedOnce.set(key, ck)
+  }
+  const characters = Object.fromEntries(
+    optimized.map(({ characterKey }) => [
+      characterKey,
+      {
+        level: 90,
+        ascension: 6,
+        constellation: kqmMemberConstellation(characterKey, kqm),
+        talent: {
+          auto: kqmTalentLevel(kqm),
+          skill: kqmTalentLevel(kqm),
+          burst: kqmTalentLevel(kqm),
+        },
+      },
+    ])
+  )
+  const constellations = Object.fromEntries(
+    optimized.map(({ characterKey }) => [
+      characterKey,
+      characters[characterKey]!.constellation,
+    ])
+  )
+  // a member's requirement is KQM's ER target only (its Optimize tab's stat filters are not KQM's)
+  const baseFilters = Object.fromEntries(
+    members.map(({ characterKey }) => [
+      characterKey,
+      {
+        [JSON.stringify(['basic', 'enerRech_'])]: [
+          { value: kqmEnergyRequirement(kqm, characterKey), disabled: false },
+        ],
+      },
+    ])
+  ) as Partial<Record<CharacterKey, StatFilters>>
+  const bonusStats = teamOptBonusStats(teamOpt, keys)
+  const spaces = new Map(
+    optimized.map((m) => {
+      const space = memberSpace(m, kqm)
+      const weapons = space.weapons.filter(
+        (w) => (lockedOnce.get(w.key) ?? m.characterKey) === m.characterKey
+      )
+      return [m.characterKey, { ...space, weapons }]
+    })
+  )
+  for (const [ck, { weapons }] of spaces)
+    if (!weapons.length)
+      throw new Error(
+        `Select another weapon for ${ck} in KQM settings: its only one is locked for another member.`
+      )
+  // (members refitted: their weapons and sets as they were, their main stats free, or with
+  // `searchOnly` searched in full; the others keep their builds)
+  const refitted =
+    from && only !== undefined
+      ? new Set<CharacterKey>(typeof only === 'string' ? [only] : only)
+      : undefined
+  const lockRefitSpace = (k: CharacterKey, build: KqmBuild) => {
+    const space = spaces.get(k)
+    if (!space) return
+    const sets = Object.entries(build.sets) as [ArtifactSetKey, number][]
+    const matched = space.weapons.filter(
+      (w) =>
+        w.key === build.weapon.key && w.refinement === build.weapon.refinement
+    )
+    spaces.set(k, {
+      ...space,
+      weapons: matched.length ? matched : [build.weapon],
+      four: sets.filter(([, n]) => n >= 4).map(([s]) => s),
+      two: sets.filter(([, n]) => n === 2).map(([s]) => s),
+    })
+  }
+  // (juanlab: with `searchOnly`, the members in `only` are searched in full, not refitted)
+  for (const k of searchOnly ? [] : (refitted ?? [])) {
+    const build = from?.[k]
+    if (build) lockRefitSpace(k, build)
+  }
+  const keptMembers = new Set<CharacterKey>()
+  if (from && spaceLimits) {
+    for (const [k, limit] of Object.entries(spaceLimits) as [
+      CharacterKey,
+      NonNullable<KqmRunArgs['spaceLimits']>[CharacterKey],
+    ][]) {
+      if (!limit || !from[k]) continue
+      if (limit === 'keep') {
+        keptMembers.add(k)
+        continue
+      }
+      const space = spaces.get(k)
+      if (!space) continue
+      const build = from[k]!
+      const buildSets = Object.entries(build.sets) as [ArtifactSetKey, number][]
+      let nextWeapons = space.weapons
+      if (limit.weapons?.length) {
+        const allow = new Set(
+          [build.weapon, ...limit.weapons].map(
+            (w) => `${w.key}@${w.refinement}`
+          )
+        )
+        const filtered = space.weapons.filter(
+          (w) =>
+            allow.has(`${w.key}@${w.refinement}`) ||
+            (limit.keepTeamEnergyWeapons &&
+              (isFavonius(w.key) ||
+                isCalcEnergyWeapon(w.key) ||
+                teamWeapon(w.key))) ||
+            (limit.keepErWeapons &&
+              getWeaponStat(w.key)?.subStat?.type === 'enerRech_')
+        )
+        if (filtered.length) nextWeapons = filtered
+      }
+      let nextFour = space.four
+      if (limit.four) {
+        const allow = new Set([
+          ...limit.four,
+          ...buildSets.filter(([, n]) => n >= 4).map(([s]) => s),
+        ])
+        nextFour = space.four.filter(
+          (s) =>
+            allow.has(s) ||
+            (limit.keepTeamSets && teamSet(s)) ||
+            (limit.keepErWeapons &&
+              (s === 'EmblemOfSeveredFate' || s === 'TheExile'))
+        )
+      }
+      let nextTwo = space.two
+      if (limit.two) {
+        const allow = new Set([
+          ...limit.two,
+          ...buildSets.filter(([, n]) => n === 2).map(([s]) => s),
+        ])
+        nextTwo = space.two.filter(
+          (s) =>
+            allow.has(s) ||
+            (limit.keepTeamSets && teamSet(s)) ||
+            (limit.keepErWeapons &&
+              (s === 'EmblemOfSeveredFate' || s === 'TheExile'))
+        )
+      }
+      spaces.set(k, {
+        ...space,
+        weapons: nextWeapons,
+        four: nextFour,
+        two: nextTwo,
+      })
+    }
+  }
+  // (a pick after a quick run searches that run's contenders, and the picked weapon and sets)
+  const rootOut = kqm.fullSearch
+    ? undefined
+    : (comparison?.result.screenedOut ?? seedScreenedOut)
+  for (const [k, out] of Object.entries(rootOut ?? {}) as [
+    CharacterKey,
+    { weapons: KqmWeapon[]; sets: ArtifactSetKey[] },
+  ][]) {
+    const space = spaces.get(k)
+    if (!space) continue
+    const pick = k === comparison?.characterKey ? comparison : undefined
+    const out1 = new Set(
+      out.weapons
+        .filter(
+          (w) =>
+            w.key !== pick?.weapon.key ||
+            w.refinement !== pick?.weapon.refinement
+        )
+        .map((w) => `${w.key}@${w.refinement}`)
+    )
+    const outSets = new Set(out.sets.filter((set) => !pick?.sets[set]))
+    spaces.set(k, {
+      ...space,
+      weapons: space.weapons.filter(
+        (w) => !out1.has(`${w.key}@${w.refinement}`)
+      ),
+      four: space.four.filter((set) => !outSets.has(set)),
+      two: space.two.filter((set) => !outSets.has(set)),
+    })
+  }
+  /**
+   * The weapons a member may take with the others' builds in `state`: not a one-copy weapon
+   * (`KQM_ONE_COPY`: a quest reward like Exaiphanes' Blade) another member already has
+   */
+  const weaponsFor = (
+    ck: CharacterKey,
+    state: Partial<Record<CharacterKey, KqmBuild>>
+  ) => {
+    const all = spaces.get(ck)?.weapons ?? []
+    const taken = new Set(
+      Object.entries(state)
+        .filter(
+          ([k, b]) => k !== ck && b && KQM_ONE_COPY.includes(b.weapon.key)
+        )
+        .map(([, b]) => b!.weapon.key)
+    )
+    return taken.size ? all.filter((w) => !taken.has(w.key)) : all
+  }
+  /** The sets and weapons a member's search may give it (see `SimGear.candidates`) */
+  const candidatesOf = (ck: CharacterKey) => {
+    const space = spaces.get(ck)
+    return {
+      sets: [...new Set([...(space?.four ?? []), ...(space?.two ?? [])])],
+      weapons: [...new Set((space?.weapons ?? []).map((w) => w.key))],
+    }
+  }
+  // the weapon and set effects nobody set up, by rule; KQM mode's own (`conditionalOverrides`)
+  // over them (the members' own switches for their gear play no part: `ownBuild`)
+  // (from what the members do in the rotation: again when it is played differently)
+  const ruleConditionals = () => {
+    const ctx = kqmRuleConditionals(database, teamId, {
+      attacks: attacksNow(),
+      rotationTime: played.value ? undefined : teamOpt.rotationTime,
+    })
+    return {
+      ctx,
+      extra: Object.fromEntries(
+        Object.entries(ctx).map(([k, v]) => [k, v!.conditional])
+      ) as Partial<Record<CharacterKey, IConditionalValues>>,
+    }
+  }
+  const conditionals = { value: ruleConditionals() }
+  const conditionalOverrides = kqm.passives
+
+  const builds: Partial<Record<CharacterKey, KqmBuild>> = comparison
+    ? structuredClone(comparison.result.builds)
+    : {}
+  if (!comparison)
+    for (const m of optimized) {
+      const space = spaces.get(m.characterKey)!
+      const start = from?.[m.characterKey]
+      const standard = standardOf(m.characterKey)
+      // (another run's build, while its weapon is allowed here and its standard the same)
+      const usable =
+        start &&
+        kqmStandardOf(start.standard) === standard &&
+        space.weapons.some(
+          (w) =>
+            w.key === start.weapon.key &&
+            w.refinement === start.weapon.refinement
+        )
+      builds[m.characterKey] = usable
+        ? structuredClone(start)
+        : startBuild(space, standard)
+      // (juanlab: one meant to keep its build that has none to keep is searched)
+      if (!usable && refitted && searchOnly) refitted.add(m.characterKey)
+    }
+
+  const gearOf = (state: Partial<Record<CharacterKey, KqmBuild>>) => {
+    const arts: Partial<Record<CharacterKey, Data>> = {}
+    const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
+    for (const [ck, b] of Object.entries(state) as [CharacterKey, KqmBuild][]) {
+      arts[ck] = kqmArtData(b)
+      weapons[ck] = kqmWeaponData(b.weapon, ck)
+    }
+    return { arts, weapons }
+  }
+  // (every member has a KQM build in `state`: its weapon is the one counted)
+  const filtersFor = (
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    settings = calculator.value
+  ) => {
+    const relief = kqmEnergyRelief(
+      Object.values(state).map((b) => b!.weapon.key),
+      teamOpt
+    )
+    const calculated = settings
+      ? calculateEnergyRecharge(
+          keys,
+          settings,
+          Object.fromEntries(
+            Object.entries(state).map(([ck, b]) => [ck, b!.weapon.key])
+          ),
+          Object.fromEntries(
+            Object.entries(state).map(([ck, b]) => [ck, b!.weapon.refinement])
+          ),
+          Object.fromEntries(
+            Object.entries(state).map(([ck, b]) => [ck, b!.sets])
+          )
+        )
+      : undefined
+    if (calculated?.errors.length) throw new Error(calculated.errors.join(' '))
+    const targets = calculated && solverEnergyTargets(calculated)
+    return Object.fromEntries(
+      Object.entries(baseFilters).map(([ck, f]) => [
+        ck,
+        targets
+          ? {
+              ...f,
+              [JSON.stringify(['basic', 'enerRech_'])]: [
+                {
+                  value: targets[ck as CharacterKey]!,
+                  disabled: false,
+                },
+              ],
+            }
+          : withEnergyRelief(f ?? {}, relief[ck as CharacterKey] ?? 0),
+      ])
+    ) as Partial<Record<CharacterKey, StatFilters>>
+  }
+
+  // a comparison takes its run's work (see `lastWork`), as the rotation plays now
+  const root = comparison
+    ? (rootOf.get(comparison.result) ?? comparison.result)
+    : undefined
+  // (a run's own too: a play switched back to finds its problems)
+  const runPlays = new Map<string, KqmWork>()
+  const workFor = (key: string): KqmWork => {
+    const fresh = () => ({ problems: new Map(), searches: new Map() })
+    if (root && lastWork?.root !== root)
+      lastWork = { root, byPlayed: new Map() }
+    const byPlayed = root ? lastWork!.byPlayed : runPlays
+    const found = byPlayed.get(key)
+    if (found) {
+      // (the latest used last)
+      byPlayed.delete(key)
+      byPlayed.set(key, found)
+      return found
+    }
+    const work = fresh()
+    byPlayed.set(key, work)
+    while (byPlayed.size > WORK_PLAYS_KEPT)
+      byPlayed.delete(byPlayed.keys().next().value!)
+    return work
+  }
+  // (a new run drops the last one's: problems are large; concurrent refits keep it intact)
+  if (!comparison && !refitted) lastWork = undefined
+  // the work is for the members as they are set up (a member's settings changed since the run:
+  // none of it), and for the rotation as played
+  const teamStamp = JSON.stringify(
+    members.map((m) => [m.teamChar, m.loadoutDatum])
+  )
+  const workKey = (p: KqmPlayed | undefined) => `${teamStamp}\n${playedKey(p)}`
+  const work = { value: workFor(workKey(played.value)) }
+
+  // (the sets a member's problem holds the effects of: its space's, fewer once narrowed)
+  const spaceSets = new WeakMap<
+    MemberSpace,
+    { sets: Set<string>; id: string }
+  >()
+  const setsOf = (ck: CharacterKey) => {
+    const space = spaces.get(ck)
+    if (!space) return undefined
+    let found = spaceSets.get(space)
+    if (!found) {
+      const sets = new Set<string>([...space.four, ...space.two])
+      found = { sets, id: [...sets].sort().join(',') }
+      spaceSets.set(space, found)
+    }
+    return found
+  }
+  /** The team's damage as a function of `ck`'s artifacts, with `weapon` on it, the others as in `state` */
+  const problemKey = (
+    ck: CharacterKey,
+    weapon: KqmWeapon,
+    state: Partial<Record<CharacterKey, KqmBuild>>
+  ) =>
+    `${ck}|${weapon.key}@${weapon.refinement}|${Object.entries(state)
+      .filter(([k]) => k !== ck)
+      .map(([k, b]) => `${k}=${buildId(b!)}`)
+      .sort()
+      .join(';')}|${setsOf(ck)?.id ?? ''}`
+  const builder = inline ? undefined : builders?.builder(database, isCancelled)
+
+  // Progress: a member's search is a unit, a member's rankings 2.5 (every weapon and every set
+  // tried, the teammates searched again for the energy weapons); two rounds are expected (one to
+  // find the builds, one to confirm them), a third is added when the second changes one
+  const steps = optimized.length
+  const rankedMembers = comparison
+    ? optimized.filter((m) => m.characterKey === comparison.characterKey)
+    : from || skipRankings
+      ? []
+      : optimized
+  const RANK_UNITS = 2.5
+  // The rankings may find a better build, then more rounds and rankings follow (`ADOPT_PASSES`):
+  // the line stops short of the end until they are known (`CEILINGS`, by pass), and the room left
+  // is what they fill. With none, the run ends there.
+  const CEILINGS = [0.7, 0.88]
+  const ceilingOf = (pass: number) =>
+    comparison ||
+    from ||
+    skipRankings ||
+    maxRounds === 0 ||
+    pass >= ADOPT_PASSES
+      ? 1
+      : (CEILINGS[pass] ?? 1)
+
+  return {
+    RANK_UNITS,
+    bonusStats,
+    builder,
+    builds,
+    candidatesOf,
+    ceilingOf,
+    characters,
+    conditionalOverrides,
+    conditionals,
+    constellations,
+    filtersFor,
+    gearOf,
+    keptMembers,
+    lockRefitSpace,
+    problemKey,
+    rankedMembers,
+    refitted,
+    root,
+    rootOut,
+    ruleConditionals,
+    setsOf,
+    spaces,
+    steps,
+    weaponsFor,
+    work,
+    workFor,
+    workKey,
+  }
+}
+
+export type KqmRunProblems = ReturnType<typeof createKqmRunProblems>

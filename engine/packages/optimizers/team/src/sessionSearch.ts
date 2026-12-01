@@ -1,0 +1,518 @@
+import { notEmpty } from '@genshin-optimizer/common/util'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import {
+  teamEnergyNeeds,
+  teamOptWeaponCandidates,
+} from '@genshin-optimizer/engine/team'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
+import { optimizerGpuSupported, yieldTask } from '@genshin-optimizer/gi/solver'
+import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
+import { teamOptArtValues } from './evaluate'
+import { quickPool } from './prefilter'
+import type { SessionRequest } from './session'
+import { meetsSetRules, wearablePairs, wearableSets } from './setRules'
+import type {
+  TeamOptOption,
+  TeamOptPick,
+  TeamOptSession,
+  TeamOptSetChoice,
+  TeamOptSetPair,
+  TeamOptSetRanker,
+  TeamOptSolveInput,
+} from './solveTypes'
+import { TeamOptCancelled } from './solveTypes'
+import type { TeamSetup } from './teamSetup'
+import type { TeamState } from './teamState'
+import { bySlot, copyState, teamOptPool } from './teamState'
+import type { TeamSteps } from './teamSteps'
+
+/** Rank this many distinct mixed pairs without searching every pair separately. */
+const MIXED_SET_RANKS = 3
+
+/** A result's member searches: its shortlists, mixed-set rankings and option rankings */
+export function createSessionSearch(
+  run: TeamSetup & TeamSteps,
+  {
+    database,
+    found,
+    parallelWeaponSolves,
+    solve: solveRaw,
+    teamOpt,
+  }: {
+    database: SessionRequest['database']
+    found: SessionRequest['found']
+    parallelWeaponSolves: SessionRequest['parallelWeaponSolves']
+    solve: SessionRequest['solve']
+    teamOpt: SessionRequest['teamOpt']
+  }
+) {
+  const {
+    allArts,
+    assign,
+    evaluateIn,
+    mainStatAssumptionLevel,
+    members,
+    optConfigs,
+    order,
+    problemIn,
+    reoptimizeIn,
+    solve,
+    statFilters,
+    teamLocations,
+    weaponsIn,
+  } = run
+
+  const ranked = evaluateIn(found)
+  const best = ranked?.total ?? Number.NaN
+  const keyOf = (s: TeamState) =>
+    JSON.stringify([s.builds, s.weaponIds, s.lockedPairs])
+  const memberOf = (ck: CharacterKey) =>
+    members.find((m) => m.characterKey === ck)
+  const othersIn = (ck: CharacterKey) =>
+    members.filter((m) => m.characterKey !== ck && !m.isTc)
+  // (the page between steps: a pick's work never holds it up; workers are already off-thread)
+  const breathe =
+    typeof document === 'undefined' ? () => Promise.resolve() : yieldTask
+  const needsIn = (s: TeamState) =>
+    teamEnergyNeeds(statFilters, weaponsIn(s), teamOpt)
+  /**
+   * `team` (`ck`'s equipment changed from `before` by `pick`) with the teammates whose Energy
+   * Recharge requirement that changes searched again, as a run does (Favonius' particles free
+   * theirs, a weapon taken away raises it): each in turn, free to take `ck`'s pieces (swapped, as
+   * equipping does), then `ck` again for its pick with what they left it
+   */
+  const settle = async (
+    team: TeamState,
+    before: TeamState,
+    ck: CharacterKey,
+    pick: TeamOptPick,
+    cancelled: () => boolean,
+    background = false
+  ) => {
+    const was = needsIn(before)
+    const now = needsIn(team)
+    const changed = order.filter(
+      (m) =>
+        m.characterKey !== ck && was[m.characterKey] !== now[m.characterKey]
+    )
+    if (!changed.length || cancelled()) return team
+    const unmetBefore = new Set(
+      [...unmetIn(before)].map((key) => key as CharacterKey)
+    )
+    const member = memberOf(ck)
+    try {
+      const settled = await reoptimizeIn(
+        copyState(team),
+        changed,
+        member ? [member] : [],
+        unmetBefore,
+        () => breathe(),
+        background
+      )
+      if (!settled || !member) return team
+      const weapon = database.weapons.get(settled.weaponIds[ck] ?? '')
+      const again =
+        weapon && (await search(settled, member, weapon, pick, background))
+      if (again?.found) assign(settled, member, again.found.artifactIds)
+      else if (pick.setPair) return team
+      return settled
+    } catch (e) {
+      if (e instanceof TeamOptCancelled) return team
+      throw e
+    }
+  }
+  /** The teammates' Energy Recharge requirements in `team` that differ from the run's */
+  const teammatesEr = (team: TeamState) => {
+    const was = needsIn(found)
+    const now = needsIn(team)
+    return members.flatMap(({ characterKey: ck }) =>
+      was[ck] !== undefined && now[ck] !== undefined && was[ck] !== now[ck]
+        ? [{ characterKey: ck, from: was[ck]!, to: now[ck]! }]
+        : []
+    )
+  }
+  /** The artifacts the member may use in `s`: not its teammates' */
+  const poolIn = (s: TeamState, member: TeamOptMember) =>
+    teamOptPool(
+      allArts,
+      member,
+      optConfigs[member.characterKey]!,
+      teamOpt,
+      teamLocations,
+      new Set(
+        othersIn(member.characterKey)
+          .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
+          .filter(notEmpty)
+      )
+    )
+  /** The weapons the member may take in `s` (its own, unless weapons are optimized) */
+  const weaponsIn_ = (s: TeamState, member: TeamOptMember) => {
+    const own = database.weapons.get(
+      s.weaponIds[member.characterKey] ?? member.weaponId
+    )
+    return teamOpt.optimizeWeapons
+      ? teamOptWeaponCandidates(
+          database,
+          member,
+          own?.id ?? member.weaponId,
+          teamOpt,
+          teamLocations,
+          new Set(
+            othersIn(member.characterKey)
+              .map((m) => s.weaponIds[m.characterKey])
+              .filter(notEmpty)
+          )
+        )
+      : own
+        ? [own]
+        : []
+  }
+  const equippedIds = (s: TeamState, ck: CharacterKey) =>
+    new Set<string | undefined>(Object.values(s.builds[ck] ?? {}))
+  // (per state, member and weapon: the pieces Quick keeps for its build, any set)
+  const kept = new Map<string, Promise<ICachedArtifact[]>>()
+  const searchInput = (
+    s: TeamState,
+    member: TeamOptMember,
+    weapon: ICachedWeapon,
+    background: boolean
+  ) => {
+    const ck = member.characterKey
+    const optConfig = optConfigs[ck]
+    const problem = problemIn(s, ck, weapon)
+    if (!problem || !optConfig) return undefined
+    const pool = poolIn(s, member)
+    const input: TeamOptSolveInput = {
+      characterKey: ck,
+      background,
+      arts: pool,
+      objective: problem.objective,
+      constraints: problem.constraints,
+      exclusion: optConfig.artSetExclusion,
+      mainStatAssumptionLevel,
+    }
+    return { problem, input }
+  }
+  const shortlist = (key: string, input: TeamOptSolveInput) => {
+    const { arts, objective, constraints, exclusion } = input
+    let keeping = kept.get(key)
+    if (!keeping) {
+      keeping = quickPool({
+        arts,
+        objective,
+        constraints,
+        values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
+        allowed: (build) => meetsSetRules(build, exclusion),
+      }).then((q) => q.arts)
+      kept.set(key, keeping)
+    }
+    return keeping
+  }
+  /** Quick keeps some pieces for the remaining slots; search every piece of a picked set. */
+  const search = async (
+    s: TeamState,
+    member: TeamOptMember,
+    weapon: ICachedWeapon,
+    { set, setPair }: TeamOptSetChoice,
+    background = false,
+    ranker?: TeamOptSetRanker
+  ) => {
+    const base = searchInput(s, member, weapon, background)
+    if (!base) return undefined
+    const { problem, input } = base
+    if (!set && !setPair) return { problem, found: await solve(input, true) }
+    const required = setPair ?? [set!]
+    const min = setPair ? 2 : 4
+    const setArts = input.arts.filter((art) => required.includes(art.setKey))
+    const slots = required.map(
+      (key) =>
+        new Set(setArts.filter((a) => a.setKey === key).map((a) => a.slotKey))
+    )
+    if (
+      slots.some((s) => s.size < min) ||
+      new Set(slots.flatMap((s) => [...s])).size < 4
+    )
+      return { problem, found: undefined }
+    const ck = member.characterKey
+    const key = `${keyOf(s)}#${ck}#${weapon.id}`
+    const equipped = setPair ? equippedIds(s, ck) : undefined
+    // If a set has exactly as many slots as it needs, reserve each of them.
+    const arts = [
+      ...new Set([
+        ...(await shortlist(key, input)),
+        ...setArts,
+        ...input.arts.filter((art) => equipped?.has(art.id)),
+      ]),
+    ].filter((art) =>
+      slots.every(
+        (s, i) =>
+          s.size > min || !s.has(art.slotKey) || art.setKey === required[i]
+      )
+    )
+    if (ranker) {
+      const fast = await ranker.solveSet(arts, required, min)
+      if (fast !== 'fallback') return { problem, found: fast }
+    }
+    // (the pool narrowed already: searched as it is)
+    const found = await solve(
+      {
+        ...input,
+        arts,
+        constraints: [
+          ...problem.constraints,
+          ...required.map((key) => ({ value: dynRead(key), min })),
+        ],
+      },
+      false
+    )
+    return { problem, found }
+  }
+  const unmetIn = (s: TeamState) =>
+    new Set(
+      Object.entries(evaluateIn(s)?.unmet ?? {})
+        .filter(([, unmet]) => unmet?.length)
+        .map(([key]) => key)
+    )
+  const optionOf = (
+    unmetNow: ReadonlySet<string>,
+    weapon: ICachedWeapon,
+    searched: Awaited<ReturnType<typeof search>>,
+    choice: TeamOptSetChoice = {}
+  ): TeamOptOption | undefined =>
+    searched && {
+      weaponId: weapon.id,
+      ...(searched.found && {
+        artifactIds: bySlot(database, searched.found.artifactIds),
+      }),
+      value: searched.found?.value ?? Number.NaN,
+      ...choice,
+      ...([...searched.problem.unmetOthers].some(
+        (key) => !unmetNow.has(key)
+      ) && { unmet: true as const }),
+    }
+  const byValue = (a: TeamOptOption, b: TeamOptOption) =>
+    (Number.isNaN(b.value) ? Number.NEGATIVE_INFINITY : b.value) -
+    (Number.isNaN(a.value) ? Number.NEGATIVE_INFINITY : a.value)
+  const rankMixedSets = async (
+    s: TeamState,
+    member: TeamOptMember,
+    weapon: ICachedWeapon,
+    unmetNow: ReadonlySet<string>,
+    cancelled: () => boolean,
+    ranker?: TeamOptSetRanker
+  ): Promise<TeamOptOption[]> => {
+    const base = searchInput(s, member, weapon, true)
+    if (!base || base.input.exclusion.twoTwo?.length || cancelled()) return []
+    const { input } = base
+    const ranked: TeamOptOption[] = []
+    const rankPair = async (setPair: TeamOptSetPair) => {
+      const choice = { setPair }
+      const searched = await search(s, member, weapon, choice, true, ranker)
+      const option = optionOf(unmetNow, weapon, searched, choice)
+      if (option?.artifactIds) ranked.push(option)
+    }
+    const allPairs = wearablePairs(input.arts, input.exclusion)
+    if (allPairs.length <= MIXED_SET_RANKS) {
+      for (const pair of allPairs) {
+        await breathe()
+        if (cancelled()) break
+        await rankPair(pair)
+      }
+      return ranked
+    }
+
+    const ck = member.characterKey
+    const key = `${keyOf(s)}#${ck}#${weapon.id}`
+    const equipped = equippedIds(s, ck)
+    const arts = [
+      ...new Set([
+        ...(await shortlist(key, input)),
+        ...input.arts.filter((art) => equipped.has(art.id)),
+      ]),
+    ]
+    const shortlistedPairs = wearablePairs(arts, input.exclusion)
+    const useShortlist = shortlistedPairs.length > 0
+    const pairs = useShortlist ? shortlistedPairs : allPairs
+    const keys = [...new Set(pairs.flat())]
+    const hasBonus = (key: ArtifactSetKey) =>
+      greaterEq(dynRead(key), constant(2), constant(1))
+    const constraints = [
+      ...input.constraints,
+      { value: sum(...keys.map(hasBonus)), min: 2 },
+    ]
+    const forbidPairs: TeamOptSetPair[] = []
+    // Discover several pairs in the shortlist without running a solve for each pair.
+    for (let i = 0; i < MIXED_SET_RANKS; i++) {
+      await breathe()
+      if (cancelled()) break
+      let found: { value: number; artifactIds: string[] } | undefined
+      let usedRanker = false
+      if (ranker && forbidPairs.length <= 2) {
+        const fast = await ranker.solveMixed(
+          useShortlist ? arts : input.arts,
+          forbidPairs
+        )
+        if (fast !== 'fallback') {
+          found = fast
+          usedRanker = true
+        }
+      }
+      if (!usedRanker) {
+        found = await solve(
+          {
+            ...input,
+            arts: useShortlist ? arts : input.arts,
+            constraints: [...constraints],
+          },
+          !useShortlist
+        )
+      }
+      if (!found || cancelled()) break
+      const counts = new Map<ArtifactSetKey, number>()
+      for (const id of found.artifactIds) {
+        const setKey = database.arts.get(id)!.setKey
+        counts.set(setKey, (counts.get(setKey) ?? 0) + 1)
+      }
+      const pair = pairs.find(
+        ([a, b]) => (counts.get(a) ?? 0) >= 2 && (counts.get(b) ?? 0) >= 2
+      )
+      if (!pair) break
+      await rankPair(pair)
+      forbidPairs.push(pair)
+      constraints.push({
+        value: greaterEq(constant(1), sum(...pair.map(hasBonus)), constant(1)),
+        min: 1,
+      })
+    }
+    return ranked
+  }
+  const rankings: TeamOptSession['rankings'] = async (
+    s,
+    ck,
+    pick,
+    cancelled = () => false,
+    scope
+  ) => {
+    const member = memberOf(ck)
+    const optConfig = optConfigs[ck]
+    const weapon = database.weapons.get(pick.weaponId)
+    if (!member || !optConfig || !weapon) return undefined
+    const unmetNow = unmetIn(s)
+    const baseNeeds = needsIn(s)
+    const weaponCandidates = scope === 'sets' ? [] : weaponsIn_(s, member)
+    const changesTeamEr = (w: ICachedWeapon) => {
+      const nextNeeds = teamEnergyNeeds(
+        statFilters,
+        weaponsIn(s, ck, w),
+        teamOpt
+      )
+      return order.some(
+        (m) =>
+          m.characterKey !== ck &&
+          baseNeeds[m.characterKey] !== nextNeeds[m.characterKey]
+      )
+    }
+    const rankWeapon = async (
+      w: ICachedWeapon,
+      needsSettle: boolean
+    ): Promise<TeamOptOption | undefined> => {
+      if (cancelled()) return undefined
+      const searched = await search(s, member, w, pick, true)
+      const option = optionOf(unmetNow, w, searched)
+      if (!option) return undefined
+      // (a weapon that changes a teammate's ER requirement: worth the team with that teammate's
+      // artifacts searched again, as the run and the KQM tab count it)
+      if (needsSettle && searched?.found) {
+        const team = copyState(s)
+        team.builds[ck] = bySlot(database, searched.found.artifactIds)
+        team.weaponIds[ck] = w.id
+        const settled = await settle(
+          team,
+          s,
+          ck,
+          { ...pick, weaponId: w.id },
+          cancelled,
+          true
+        )
+        if (settled !== team) {
+          const ev = evaluateIn(settled)
+          if (ev) {
+            option.value = ev.total
+            const unmet = Object.entries(ev.unmet).some(
+              ([key, list]) => list?.length && !unmetNow.has(key)
+            )
+            if (unmet) option.unmet = true
+            else delete option.unmet
+          }
+        }
+      }
+      return option
+    }
+    const weapons: TeamOptOption[] = []
+    const plainWeapons: ICachedWeapon[] = []
+    const erWeapons: ICachedWeapon[] = []
+    for (const w of weaponCandidates)
+      (changesTeamEr(w) ? erWeapons : plainWeapons).push(w)
+    const rankConcurrency = optimizerGpuSupported()
+      ? Math.max(1, parallelWeaponSolves)
+      : 1
+    for (let i = 0; i < plainWeapons.length; i += rankConcurrency) {
+      await breathe()
+      if (cancelled()) return undefined
+      const batch = plainWeapons.slice(i, i + rankConcurrency)
+      const opts = await Promise.all(batch.map((w) => rankWeapon(w, false)))
+      for (const option of opts) if (option) weapons.push(option)
+    }
+    for (const w of erWeapons) {
+      await breathe()
+      if (cancelled()) return undefined
+      const option = await rankWeapon(w, true)
+      if (option) weapons.push(option)
+    }
+    if (scope === 'weapons')
+      return { best, weapons: weapons.sort(byValue), sets: [] }
+    const sets: TeamOptOption[] = []
+    const wearable = wearableSets(poolIn(s, member), optConfig.artSetExclusion)
+    const baseSetSearch = searchInput(s, member, weapon, true)
+    const ranker =
+      baseSetSearch &&
+      solveRaw.createSetRanker &&
+      (wearable.length > 0 || !optConfig.artSetExclusion.twoTwo?.length)
+        ? await solveRaw.createSetRanker(baseSetSearch.input)
+        : undefined
+    try {
+      for (const set of wearable) {
+        await breathe()
+        if (cancelled()) return undefined
+        const choice = { set }
+        const searched = await search(s, member, weapon, choice, true, ranker)
+        // Keep an eligible set visible even if its builds miss a requirement.
+        const option = optionOf(unmetNow, weapon, searched, choice)
+        if (option) sets.push(option)
+      }
+      sets.push(
+        ...(await rankMixedSets(s, member, weapon, unmetNow, cancelled, ranker))
+      )
+    } finally {
+      ranker?.destroy()
+    }
+    if (cancelled()) return undefined
+    return { best, weapons: weapons.sort(byValue), sets: sets.sort(byValue) }
+  }
+
+  return {
+    best,
+    breathe,
+    keyOf,
+    memberOf,
+    poolIn,
+    ranked,
+    rankings,
+    search,
+    settle,
+    teammatesEr,
+  }
+}
+
+export type SessionSearch = ReturnType<typeof createSessionSearch>

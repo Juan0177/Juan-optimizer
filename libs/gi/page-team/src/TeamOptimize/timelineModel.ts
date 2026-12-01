@@ -1,12 +1,12 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type {
   SimBuffOwner,
   SimHit,
   SimulationResult,
-} from '@genshin-optimizer/gi/ui'
-import { polestarBonus } from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
+import { polestarBonus } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { BuffEffect } from './buffs'
 
 /** One stretch of a track: its value from `start` to `end` (frames) */

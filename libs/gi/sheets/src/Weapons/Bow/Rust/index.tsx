@@ -1,23 +1,9 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { constant, input, subscript } from '@genshin-optimizer/gi/wr'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'Rust'
-
-const normal_dmg_s = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-
-const normal_dmg_ = subscript(input.weapon.refinement, normal_dmg_s)
-const charged_dmg_ = constant(-0.1)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    normal_dmg_,
-    charged_dmg_,
-  },
-})
+const { charged_dmg_, data, key, normal_dmg_ } = weaponFormulas.Rust
 
 const sheet: IWeaponSheet = {
   document: [

@@ -1,42 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FracturedHalo'
-
-const atk_arr = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-const lc_dmg_arr = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-
-const [condAfterSkillBurstPath, condAfterSkillBurst] = cond(
-  key,
-  'afterSkillBurst'
-)
-const [condAfterShieldPath, condAfterShield] = cond(key, 'afterShield')
-
-const afterSkillBurst_atk_ = equal(
-  condAfterSkillBurst,
-  'on',
-  subscript(input.weapon.refinement, atk_arr, { unit: '%' })
-)
-const afterShield_lc_dmg_ = equal(
+const {
+  afterShield_lc_dmg_,
+  afterSkillBurst_atk_,
   condAfterShield,
-  'on',
-  subscript(input.weapon.refinement, lc_dmg_arr, { unit: '%' })
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_: afterSkillBurst_atk_,
-  },
-  teamBuff: {
-    premod: {
-      lunarcharged_dmg_: afterShield_lc_dmg_,
-    },
-  },
-})
+  condAfterShieldPath,
+  condAfterSkillBurst,
+  condAfterSkillBurstPath,
+  data,
+  key,
+} = weaponFormulas.FracturedHalo
 
 const sheet: IWeaponSheet = {
   document: [

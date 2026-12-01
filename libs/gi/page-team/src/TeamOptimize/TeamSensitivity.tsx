@@ -1,26 +1,24 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmTeamSensitivity } from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  SensitivityLevel,
+  SensitivityTalent,
+  TeamOptResult,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  sensitivityLevels,
+  sensitivitySubstats,
+  sensitivityTalents,
+  teamSensitivity,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptSavedSensitivity } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  KqmResult,
-  SensitivityLevel,
-  SensitivityTalent,
-  TeamOptMember,
-  TeamOptResult,
-} from '@genshin-optimizer/gi/ui'
-import {
-  bentoTileSx,
-  CharacterName,
-  kqmTeamSensitivity,
-  sensitivityLevels,
-  sensitivitySubstats,
-  sensitivityTalents,
-  TILE,
-  teamOptMembers,
-  teamSensitivity,
-} from '@genshin-optimizer/gi/ui'
+import { bentoTileSx, CharacterName, TILE } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, ButtonBase, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { Fragment, useEffect, useMemo, useState } from 'react'

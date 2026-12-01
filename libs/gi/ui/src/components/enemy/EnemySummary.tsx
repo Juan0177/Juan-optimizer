@@ -1,3 +1,18 @@
+import type {
+  FightEnemy,
+  FightEstimate,
+  FightNote,
+  FightTeam,
+  StygianRes,
+} from '@genshin-optimizer/engine/fight'
+import {
+  appliedStygianPreset,
+  enemyFight,
+  enemyFreezeImmune,
+  enemyHpOf,
+  FIGHT_LIMIT,
+  MOONGECKO,
+} from '@genshin-optimizer/engine/fight'
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
@@ -11,15 +26,6 @@ import {
   stygianBossName,
   stygianPhaseName,
 } from './StygianPreset'
-import type { StygianRes } from './stygianBosses'
-import { appliedStygianPreset, enemyFreezeImmune } from './stygianBosses'
-import type {
-  FightEnemy,
-  FightEstimate,
-  FightNote,
-  FightTeam,
-} from './stygianFights'
-import { enemyFight, enemyHpOf, FIGHT_LIMIT, MOONGECKO } from './stygianFights'
 
 /**
  * A team's enemy as a run used it: its level, RES and DEF, the preset it was, and whether it can

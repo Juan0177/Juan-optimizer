@@ -10,7 +10,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, normalizePath, type Plugin } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 // biome-ignore lint/style/noRestrictedImports: the build plugin below must run the exact derivation used at runtime
-import { deriveCoreStats } from '../../libs/gi/stats/src/coreStats/derive'
+import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import pkg from '../../package.json' with { type: 'json' }
 import {
   betaKeys,
@@ -52,7 +52,7 @@ const released = process.env.GO_RELEASED === '1'
  * use it. Same function, same input: the values are identical to the runtime derivation.
  */
 function coreStatsPlugin(): Plugin {
-  const statsDir = resolve(__dirname, '../../libs/gi/stats/src')
+  const statsDir = resolve(__dirname, '../../engine/packages/data/stats/src')
   const dataModule = normalizePath(resolve(statsDir, 'coreStats/data.ts'))
   return {
     name: 'go-core-stats',

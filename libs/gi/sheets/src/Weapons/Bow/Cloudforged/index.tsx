@@ -1,36 +1,19 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'Cloudforged'
-const [, trm] = trans('weapon', key)
-
-const eleMas_arr = [-1, 40, 50, 60, 70, 80]
-const energyStacksArr = range(1, 2)
-const [condEnergyStacksPath, condEnergyStacks] = cond(key, 'energyStacks')
-const eleMas = lookup(
+const {
   condEnergyStacks,
-  objKeyMap(energyStacksArr, (stack) =>
-    prod(subscript(input.weapon.refinement, eleMas_arr), stack)
-  ),
-  naught
-)
+  condEnergyStacksPath,
+  data,
+  eleMas,
+  energyStacksArr,
+  key,
+} = weaponFormulas.Cloudforged
 
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas,
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

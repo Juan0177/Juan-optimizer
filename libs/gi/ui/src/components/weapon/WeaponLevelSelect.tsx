@@ -62,20 +62,21 @@ export function WeaponLevelSelect({
   const canAscend = useLow
     ? ambiguousLevelLow(level)
     : ambiguousLevel(level, maxLevel)
-  const presets = (useLow ? milestoneLevelsLow : milestoneLevels).map(
-    ([lv, as]) => (
-      <MenuItem
-        key={`${lv}/${as}`}
-        selected={lv === level && as === ascension}
-        disabled={lv === level && as === ascension}
-        onClick={() => setBoth({ level: lv, ascension: as })}
-      >
-        {lv === ascensionMaxLevels[as]
-          ? `${levelShort()} ${lv}`
-          : `${levelShort()} ${lv}/${ascensionMaxLevels[as]}`}
-      </MenuItem>
-    )
-  )
+  const milestones: readonly (readonly [number, AscensionKey])[] = useLow
+    ? milestoneLevelsLow
+    : milestoneLevels
+  const presets = milestones.map(([lv, as]) => (
+    <MenuItem
+      key={`${lv}/${as}`}
+      selected={lv === level && as === ascension}
+      disabled={lv === level && as === ascension}
+      onClick={() => setBoth({ level: lv, ascension: as })}
+    >
+      {lv === ascensionMaxLevels[as]
+        ? `${levelShort()} ${lv}`
+        : `${levelShort()} ${lv}/${ascensionMaxLevels[as]}`}
+    </MenuItem>
+  ))
   if (compact)
     return (
       <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 0.5 }}>

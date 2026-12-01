@@ -1,7 +1,3 @@
 # gi-ui
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-ui` to execute the unit tests via [Jest](https://jestjs.io).
+Shared components by domain: artifact, weapon, character, team, database, enemy, build card. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

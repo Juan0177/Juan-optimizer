@@ -1,26 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'TidalShadow'
-
-const atk_arr = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-
-const [condAfterHealPath, condAfterHeal] = cond(key, 'afterHeal')
-const atk_ = equal(
-  condAfterHeal,
-  'on',
-  subscript(input.weapon.refinement, atk_arr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-  },
-})
+const { atk_, condAfterHeal, condAfterHealPath, data, key } =
+  weaponFormulas.TidalShadow
 
 const sheet: IWeaponSheet = {
   document: [

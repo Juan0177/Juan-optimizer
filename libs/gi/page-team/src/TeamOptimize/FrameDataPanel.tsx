@@ -1,18 +1,15 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type {
   ActionFrameEdit,
   FrameData,
   FrameKind,
   ParsedRotation,
   SimulationResult,
-} from '@genshin-optimizer/gi/ui'
-import {
-  actionFrameKey,
-  CharacterName,
-  FRAME_ACTIONS,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
+import { actionFrameKey, FRAME_ACTIONS } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import {

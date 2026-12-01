@@ -4,6 +4,31 @@ import {
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
+import {
+  calculateEnergyRecharge,
+  energyCalcWeapons,
+  updateEnergyCalcMember,
+} from '@genshin-optimizer/engine/energy'
+import type {
+  KqmWeaponGroup,
+  KqmWeaponSource,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  KQM_WEAPON_LIST,
+  kqmBuiltRefinement,
+  kqmDefaultExcludedWeapons,
+  kqmEnergyRelief,
+  kqmExcludedWeapons,
+  kqmGroupRefinementKey,
+  kqmGroupRefinements,
+  kqmLockedWeapon,
+  kqmRuleConditionals,
+  kqmSets,
+  kqmWeaponGroup,
+  kqmWeaponSource,
+  kqmWeapons,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSetKey,
@@ -20,32 +45,11 @@ import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getArtSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import type {
-  KqmWeaponGroup,
-  KqmWeaponSource,
-  TeamData,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactSetName,
   ArtifactSetTooltip,
   CharacterName,
-  calculateEnergyRecharge,
-  energyCalcWeapons,
-  KQM_WEAPON_LIST,
-  kqmBuiltRefinement,
-  kqmDefaultExcludedWeapons,
-  kqmEnergyRelief,
-  kqmExcludedWeapons,
-  kqmGroupRefinementKey,
-  kqmGroupRefinements,
-  kqmLockedWeapon,
-  kqmRuleConditionals,
-  kqmSets,
-  kqmWeaponGroup,
-  kqmWeaponSource,
-  kqmWeapons,
-  updateEnergyCalcMember,
 } from '@genshin-optimizer/gi/ui'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import CloseIcon from '@mui/icons-material/Close'

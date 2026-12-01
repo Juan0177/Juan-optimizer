@@ -1,11 +1,9 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import { objKeyValMap, objMap } from '@genshin-optimizer/common/util'
+import { cond, resonanceFormulas } from '@genshin-optimizer/engine/formulas'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
-  allElementKeys,
-  allElementWithPhyKeys,
   allLunarReactionKeys,
+  type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { Translate } from '@genshin-optimizer/gi/i18n'
 import {
@@ -18,24 +16,41 @@ import {
   PyroIcon,
 } from '@genshin-optimizer/gi/svgicons'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
-import { markPartyWide } from '@genshin-optimizer/gi/uidata'
-import {
-  equal,
-  greaterEq,
-  inferInfoMut,
-  infoMut,
-  input,
-  percent,
-  sum,
-  tally,
-  target,
-} from '@genshin-optimizer/gi/wr'
+import { greaterEq, infoMut, percent, tally } from '@genshin-optimizer/gi/wr'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import type { CharacterSheet } from './Characters/CharacterSheet'
 import ElementCycle from './ElementCycle'
-import { activeCharBuff, cond, condReadNode, st, stg } from './SheetUtil'
+import { st, stg } from './SheetUtil'
 import type { DocumentSection, IDocumentConditionalExclusive } from './sheet'
+
+export const { resonanceData } = resonanceFormulas
+const {
+  condERHit,
+  condERHitPath,
+  condERShield,
+  condERShieldPath,
+  condSG2ele,
+  condSG2elePath,
+  condSG3ele,
+  condSG3elePath,
+  condSI,
+  condSIPath,
+  erNodeDMG_resonanceDisp,
+  erNodeRes_disp,
+  erNodeshield_disp,
+  ffNodeDisp,
+  iwNodeCDDisp,
+  iwNodeMoveDisp,
+  iwNodeStamDisp,
+  pcNodes,
+  sg2ele_eleMasDisp,
+  sg3ele_eleMasDisp,
+  sgBase_eleMasDisp,
+  siNodeDisp,
+  swNodeDisp,
+  teamSize,
+} = resonanceFormulas
 
 const tr = (strKey: string) => (
   <Translate ns="elementalResonance_gen" key18={strKey} />
@@ -51,16 +66,6 @@ export type IResonance = {
   canShow: (data: UIData) => boolean
   sections: DocumentSection[]
 }
-
-const teamSize = sum(...allElementKeys.map((ele) => tally[ele]))
-
-// Protective Canopy
-const pcNodes = objKeyValMap(allElementWithPhyKeys, (e) => [
-  `${e}_res_`,
-  activeCharBuff(input.charKey, greaterEq(tally.ele, 4, percent(0.15)), {
-    path: `${e}_res_`,
-  }),
-])
 
 const protectiveCanopy: IResonance = {
   name: tr('ProtectiveCanopy.name'),
@@ -78,13 +83,6 @@ const protectiveCanopy: IResonance = {
     },
   ],
 }
-
-// Fervent Flames
-const [ffNodeDisp, ffNode] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.pyro, 2, percent(0.25))),
-  { path: 'atk_' }
-)
 const ferventFlames: IResonance = {
   name: tr('FerventFlames.name'),
   desc: tr('FerventFlames.desc'),
@@ -111,13 +109,6 @@ const ferventFlames: IResonance = {
     },
   ],
 }
-
-// Soothing Waters
-const [swNodeDisp, swNode] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.hydro, 2, percent(0.25))),
-  { path: 'hp_' }
-)
 const soothingWaters: IResonance = {
   name: tr('SoothingWater.name'),
   desc: tr('SoothingWater.desc'),
@@ -144,19 +135,6 @@ const soothingWaters: IResonance = {
     },
   ],
 }
-
-//ShatteringIce
-const condSIPath = ['resonance', 'ShatteringIce']
-const condSI = condReadNode(condSIPath)
-const [siNodeDisp, siNode] = activeCharBuff(
-  input.charKey,
-  greaterEq(
-    teamSize,
-    4,
-    greaterEq(tally.cryo, 2, equal(condSI, 'on', percent(0.15)))
-  ),
-  { path: 'critRate_' }
-)
 const shatteringIce: IResonance = {
   name: tr('ShatteringIce.name'),
   desc: tr('ShatteringIce.desc'),
@@ -224,23 +202,6 @@ const highVoltage: IResonance = {
     },
   ],
 }
-
-// Impetuous Winds
-const [iwNodeStamDisp, iwNodeStam] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.anemo, 2, percent(-0.15))),
-  { path: 'staminaDec_' }
-)
-const [iwNodeMoveDisp, iwNodeMove] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.anemo, 2, percent(0.1))),
-  { path: 'moveSPD_' }
-)
-const [iwNodeCDDisp, iwNodeCD] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.anemo, 2, percent(-0.05))),
-  { path: 'cdRed_' }
-)
 const impetuousWinds: IResonance = {
   name: tr('ImpetuousWinds.name'),
   desc: tr('ImpetuousWinds.desc'),
@@ -268,38 +229,6 @@ const impetuousWinds: IResonance = {
     },
   ],
 }
-
-// Enduring Rock
-const condERShieldPath = ['resonance', 'EnduringRock']
-const condERShield = condReadNode(condERShieldPath)
-const condERHitPath = ['resonance', 'EnduringRockHit']
-const condERHit = condReadNode(condERHitPath)
-const [erNodeshield_disp, erNodeshield_] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.geo, 2, percent(0.15))),
-  { path: 'shield_' }
-)
-const [erNodeDMG_resonanceDisp, erNodeDMG_resonance] = activeCharBuff(
-  input.charKey,
-  greaterEq(
-    teamSize,
-    4,
-    greaterEq(tally.geo, 2, equal(condERShield, 'on', percent(0.15)))
-  ),
-  { path: 'all_dmg_' }
-)
-const [, erNodeDMG_] = activeCharBuff(target.charKey, erNodeDMG_resonance, {
-  path: 'all_dmg_',
-})
-const [erNodeRes_disp, erNodeRes_] = activeCharBuff(
-  input.charKey,
-  greaterEq(
-    teamSize,
-    4,
-    greaterEq(tally.geo, 2, equal(condERHit, 'on', percent(-0.2)))
-  ),
-  { path: 'geo_enemyRes_' }
-)
 const enduringRock: IResonance = {
   name: tr('EnduringRock.name'),
   desc: tr('EnduringRock.desc'),
@@ -333,7 +262,7 @@ const enduringRock: IResonance = {
         on: {
           fields: [
             {
-              node: infoMut(erNodeDMG_resonanceDisp, { isTeamBuff: false }),
+              node: erNodeDMG_resonanceDisp,
             },
           ],
         },
@@ -365,35 +294,6 @@ const enduringRock: IResonance = {
     },
   ],
 }
-
-// Sprawling Greenery
-const condSG2elePath = ['resonance', 'SprawlingCanopy2ele']
-const condSG2ele = condReadNode(condSG2elePath)
-const condSG3elePath = ['resonance', 'SprawlingCanopy3ele']
-const condSG3ele = condReadNode(condSG3elePath)
-const [sgBase_eleMasDisp, sgBase_eleMas] = activeCharBuff(
-  input.charKey,
-  greaterEq(teamSize, 4, greaterEq(tally.dendro, 2, 50)),
-  { path: 'eleMas' }
-)
-const [sg2ele_eleMasDisp, sg2ele_eleMas] = activeCharBuff(
-  input.charKey,
-  greaterEq(
-    teamSize,
-    4,
-    greaterEq(tally.dendro, 2, equal(condSG2ele, 'on', 30))
-  ),
-  { path: 'eleMas' }
-)
-const [sg3ele_eleMasDisp, sg3ele_eleMas] = activeCharBuff(
-  input.charKey,
-  greaterEq(
-    teamSize,
-    4,
-    greaterEq(tally.dendro, 2, equal(condSG3ele, 'on', 20))
-  ),
-  { path: 'eleMas' }
-)
 const sprawlingGreenery: IResonance = {
   name: tr('SprawlingGreenery.name'),
   desc: tr('SprawlingGreenery.desc'),
@@ -654,29 +554,3 @@ export const resonanceSheets: IResonance[] = [
   enduringRock,
   sprawlingGreenery,
 ]
-
-export const resonanceData = markPartyWide(
-  inferInfoMut({
-    teamBuff: {
-      premod: {
-        ...objMap(pcNodes, ([_nodeDisp, node]) => node),
-        atk_: ffNode,
-        hp_: swNode,
-        staminaDec_: iwNodeStam,
-        moveSPD_: iwNodeMove,
-        cdRed_: iwNodeCD,
-        shield_: erNodeshield_,
-        geo_enemyRes_: erNodeRes_,
-        eleMas: infoMut(sum(sgBase_eleMas, sg2ele_eleMas, sg3ele_eleMas), {
-          pivot: true,
-        }),
-        all_dmg_: erNodeDMG_,
-      },
-      total: {
-        // TODO: this crit rate is on-hit. Might put it in a `hit.critRate_` namespace later.
-        critRate_: siNode,
-      },
-    },
-  }),
-  'resonance'
-)

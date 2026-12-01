@@ -1,0 +1,169 @@
+import type { KqmStandard } from './standards.js'
+import { kqmStandardOf } from './standards.js'
+
+/** A compiled problem as it is sent to a worker */
+export interface KqmProblemSpec {
+  id: string
+  /** `precomputeSource` of the damage terms, then the requirements */
+  source: string
+  nTerms: number
+  mins: number[]
+  /** The stats the damage or a requirement reads */
+  scales: string[]
+  /** The artifact standard (absent: KQMS) */
+  standard?: KqmStandard
+}
+
+/** The rotation's damage and a member's requirements as a function of its artifacts */
+export interface KqmProblem {
+  /** Team damage, and each requirement's value */
+  run: (values: Record<string, number>) => { total: number; cons: number[] }
+  /**
+   * Every formula's value (the damage terms, then the requirements) in one array, the same one
+   * each time: no garbage in the search's millions of calls
+   */
+  values: (values: Record<string, number>) => Float64Array
+  /**
+   * `values` from the stats as an array (`columns` order), the same one each time: what the
+   * search's hot loop uses (stats read by name from an object cost several times the arithmetic)
+   */
+  valuesAt: (stats: Float64Array) => Float64Array
+  /** The stats the formulas read, in the order of `valuesAt`'s array */
+  columns: readonly string[]
+  /** A stat's place in that array (-1: nothing reads it) */
+  columnOf: (key: string) => number
+  /** These stats as such an array (absent ones 0, as the formulas read them) */
+  statsOf: (values: Record<string, number>) => Float64Array
+  nTerms: number
+  mins: number[]
+  scales: Set<string>
+  /** The artifact standard */
+  standard: KqmStandard
+}
+
+/** `precompute`'s read of a stat (one artifact slot, no initial value), as KQM compiles it */
+const STAT_READ = /\(b\[0\]\.values\["([^"]*)"\] \?\? 0\)/g
+
+export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
+  // The optimizer's compiled formulas, as `precompute` makes them, but writing their values into
+  // one array (`o`) instead of returning a new one each call
+  const source = spec.source.replace(
+    /return \[([^\]]*)\]\s*$/,
+    (_, list: string) =>
+      `${list
+        .split(',')
+        .map((name, i) => `o[${i}]=${name};`)
+        .join('')}return o`
+  )
+  const { nTerms, mins } = spec
+  const out = new Float64Array(nTerms + mins.length)
+  // ...and reading the stats from an array, one entry per stat read (`V[j]`), instead of by name
+  // from an object (`b[0].values["key"] ?? 0`): the search's stat objects hold a different set of
+  // keys per set and main stat, and those reads cost several times the arithmetic. The same
+  // values either way: `statsOf` keeps the `?? 0`, and the formulas read each stat once.
+  const columns: string[] = []
+  const index = new Map<string, number>()
+  const arraySource = source.replace(STAT_READ, (_, key: string) => {
+    let j = index.get(key)
+    if (j === undefined) {
+      j = columns.length
+      index.set(key, j)
+      columns.push(key)
+    }
+    return `V[${j}]`
+  })
+  const statsOf = (
+    v: Record<string, number>,
+    into = new Float64Array(columns.length)
+  ) => {
+    for (let j = 0; j < columns.length; j++) into[j] = v[columns[j]] ?? 0
+    return into
+  }
+  let valuesAt: (stats: Float64Array) => Float64Array
+  let values: (v: Record<string, number>) => Float64Array
+  if (/\bb\[/.test(arraySource)) {
+    // (a read in another form: by name, as `precompute` wrote them, the array's stats included)
+    for (const key of spec.scales)
+      if (!index.has(key)) index.set(key, columns.push(key) - 1)
+    const compute = new Function('b', 'o', source) as (
+      b: { values: Record<string, number> }[],
+      o: Float64Array
+    ) => Float64Array
+    const arg = [{ values: {} as Record<string, number> }]
+    values = (v) => {
+      arg[0].values = v
+      return compute(arg, out)
+    }
+    valuesAt = (stats) =>
+      values(Object.fromEntries(columns.map((k, j) => [k, stats[j]])))
+  } else {
+    const compute = new Function('V', 'o', arraySource) as (
+      V: Float64Array,
+      o: Float64Array
+    ) => Float64Array
+    const scratch = new Float64Array(columns.length)
+    valuesAt = (stats) => compute(stats, out)
+    values = (v) => compute(statsOf(v, scratch), out)
+  }
+  return {
+    run: (v) => {
+      const o = values(v)
+      let total = 0
+      for (let i = 0; i < nTerms; i++) total += o[i] || 0
+      return { total, cons: Array.from(o.subarray(nTerms)) }
+    },
+    values,
+    valuesAt,
+    columns,
+    columnOf: (key) => index.get(key) ?? -1,
+    statsOf: (v) => statsOf(v),
+    nTerms,
+    mins,
+    scales: new Set(spec.scales),
+    standard: kqmStandardOf(spec.standard),
+  }
+}
+
+export interface KqmScore {
+  total: number
+  /** How far the requirements are from being met (0: met), relative */
+  deficit: number
+}
+
+export const DEFICIT_TOL = 1e-9
+
+/** Whether `a` is better than `b`: closer to the requirements, then more damage */
+export const betterScore = (a: KqmScore, b: KqmScore) =>
+  a.deficit < b.deficit - DEFICIT_TOL ||
+  (a.deficit <= b.deficit + DEFICIT_TOL &&
+    a.total > b.total + Math.abs(b.total) * 1e-12)
+
+/** Best first (a stable order for ties) */
+export const compareScores = (a: KqmScore, b: KqmScore) =>
+  betterScore(a, b) ? -1 : betterScore(b, a) ? 1 : 0
+
+export function scoreOf(
+  problem: KqmProblem,
+  values: Record<string, number>
+): KqmScore {
+  return scoreFrom(problem, problem.values(values))
+}
+
+/** `scoreOf` from the stats as an array (`problem.columns` order; see `KqmProblem.valuesAt`) */
+export function scoreAt(problem: KqmProblem, stats: Float64Array): KqmScore {
+  return scoreFrom(problem, problem.valuesAt(stats))
+}
+
+/** The score of the formulas' values: the damage terms' sum, and how far the requirements are */
+function scoreFrom(problem: KqmProblem, o: Float64Array): KqmScore {
+  const { nTerms, mins } = problem
+  let total = 0
+  for (let i = 0; i < nTerms; i++) total += o[i] || 0
+  let deficit = 0
+  for (let j = 0; j < mins.length; j++) {
+    const v = o[nTerms + j]
+    const min = mins[j]
+    if (!(v >= min)) deficit += (min - (v || 0)) / Math.max(Math.abs(min), 1e-9)
+  }
+  return { total, deficit }
+}

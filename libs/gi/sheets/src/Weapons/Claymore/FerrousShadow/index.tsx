@@ -1,26 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FerrousShadow'
-const [, trm] = trans('weapon', key)
+const { charged_dmg_, condPassive, condPassivePath, data, key } =
+  weaponFormulas.FerrousShadow
 
-// const hpThreshold = [0.7, 0.75, 0.8, 0.85, 0.9]
-const bonusInc = [-1, 0.3, 0.35, 0.4, 0.45, 0.5]
-const [condPassivePath, condPassive] = cond(key, 'Unbending')
-const charged_dmg_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, bonusInc)
-)
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    charged_dmg_,
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

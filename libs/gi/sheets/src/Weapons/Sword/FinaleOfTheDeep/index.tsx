@@ -1,65 +1,20 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  input,
-  min,
-  percent,
-  prod,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FinaleOfTheDeep'
-const [, trm] = trans('weapon', key)
-
-const atk_arr = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const bond_atkArr = [-1, 0.024, 0.03, 0.036, 0.042, 0.048]
-const bond_maxAtkArr = [-1, 150, 187.5, 225, 262.5, 300]
-
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const base_atk_ = equal(
+const {
+  base_atk_,
+  bond_atk,
   condAfterSkill,
-  'on',
-  subscript(input.weapon.refinement, atk_arr)
-)
-
-const hpConsumed = prod(percent(0.25), input.total.hp)
-const [condBondPath, condBond] = cond(key, 'bond')
-const bond_maxAtk = subscript(input.weapon.refinement, bond_maxAtkArr)
-// (the rotation's 'max': a kit's own Bond of Life cleared, worth the cap: Clorinde's, Arlecchino's)
-const bond_atk = equal(
-  input.weapon.key,
+  condAfterSkillPath,
+  condBond,
+  condBondPath,
+  data,
   key,
-  sum(
-    equal(
-      condBond,
-      'on',
-      min(
-        prod(
-          hpConsumed,
-          subscript(input.weapon.refinement, bond_atkArr, { unit: '%' })
-        ),
-        bond_maxAtk
-      )
-    ),
-    equal(condBond, 'max', bond_maxAtk)
-  )
-)
+} = weaponFormulas.FinaleOfTheDeep
 
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      atk_: base_atk_,
-      atk: bond_atk,
-    },
-  },
-  { bond_atk }
-)
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

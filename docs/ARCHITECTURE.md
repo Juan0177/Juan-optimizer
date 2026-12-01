@@ -1,0 +1,105 @@
+# Stellar Optimizer: repo map
+
+Where each part of the site lives, and what may use what. `tools/check.mjs` fails when a folder
+below is missing from this map, or a rule below is broken. The calculation engine has its own map
+and rules: [engine/AGENTS.md](../engine/AGENTS.md).
+
+## Layers
+
+```
+apps/frontend      the site
+  libs/gi/page-*   one library per route, loaded when the route opens
+    libs/gi/ui, sheets, db-ui, theme, i18n, assets, svgicons, char-cards, art-scanner, upopt
+      libs/common/*   generic React and UI code (no game knowledge)
+      engine/         the calculation engine (`@genshin-optimizer/engine/*`, and the older
+                      `gi/consts`, `gi/db`, `gi/wr`… aliases of its packages)
+```
+
+A library uses only libraries below it. Nothing imports a page (the app loads them), and
+`common/*` imports no `gi/*` library.
+
+## App
+
+| Folder | What |
+|---|---|
+| `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker; its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
+
+## Pages (`libs/gi/page-*`)
+
+| Folder | Route |
+|---|---|
+| `libs/gi/page-home` | Home |
+| `libs/gi/page-characters` | Characters |
+| `libs/gi/page-weapons` | Weapons |
+| `libs/gi/page-artifacts` | Artifacts |
+| `libs/gi/page-teams` | Teams list |
+| `libs/gi/page-team` | A team: its members' builds, Team optimize, KQM, rotations, investments, the enemy; also team links (`/teams/import`) |
+| `libs/gi/page-archive` | Archive of characters, weapons and artifact sets |
+| `libs/gi/page-doc` | Documentation |
+| `libs/gi/page-scanner` | Artifact scanner |
+| `libs/gi/page-tools` | Tools |
+| `libs/gi/page-settings` | Settings, import and export |
+
+## Shared site libraries (`libs/gi/*`)
+
+| Folder | What |
+|---|---|
+| `libs/gi/ui` | Shared components, one folder per domain under `components/`: artifact, weapon, character, team, build (cards and tiles), loadout, enemy, database, calc (hit and reaction modes, the optimization target), sheet (a sheet's documents and fields), stat, conditional, toggles, changelog |
+| `libs/gi/sheets` | The display half of every character, weapon and artifact sheet (talent text, documents, images); the formulas are in `engine/packages/formulas` |
+| `libs/gi/db-ui` | React hooks and context for the database |
+| `libs/gi/theme` | The MUI theme and design tokens |
+| `libs/gi/i18n` | i18next setup and the language list |
+| `libs/gi/localization` | The site's own translations |
+| `libs/gi/assets` | Game images (characters, weapons, artifacts) and their index |
+| `libs/gi/assets-data` | Generated asset metadata |
+| `libs/gi/char-cards` | Character splash art for build and team cards |
+| `libs/gi/svgicons` | Game icons |
+| `libs/gi/art-scanner` | Reads artifacts from screenshots |
+| `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
+
+## Datamine (build time)
+
+| Folder | What |
+|---|---|
+| `libs/gi/dm` | Generates the game data from the dump (`yarn gen-file`) |
+| `libs/gi/dm-localization` | Generated game text in every language |
+
+## Generic libraries (`libs/common/*`)
+
+| Folder | What |
+|---|---|
+| `libs/common/ui` | Generic MUI components |
+| `libs/common/react-util` | Generic React hooks |
+| `libs/common/database-ui` | React bindings for the database layer |
+| `libs/common/img-util` | Canvas and image processing (for the scanner) |
+| `libs/common/svgicons` | Generic icons |
+| `libs/common/pipeline` | Helpers for the file generators |
+| `libs/common/localization` | The localization generator (an Nx executor) |
+| `libs/common/plugin` | The workspace's Nx plugin |
+
+## Engine
+
+| Folder | What |
+|---|---|
+| `engine` | The calculation engine: simulator, energy, fight model, formulas, database model and every optimizer. Map and rules in `engine/AGENTS.md` |
+
+## Tools
+
+| Folder | What |
+|---|---|
+| `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
+| `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
+| `tools/enka` | Generates the Enka id tables |
+| `tools/dump-import` | Imports a game data dump, deploy script for the beta site |
+| `tools/stygian` | Generates the Stygian Onslaught boss presets |
+| `tools/seo-builds` | Generates the SEO build pages' scenarios |
+| `tools/site` | Release, leak scan, SEO publish, feedback viewer |
+| `tools/scripts` | Node version check, publish, benchmarks |
+
+## Elsewhere
+
+| Folder | What |
+|---|---|
+| `docs` | Plans, specs and this map |
+| `plugin/biome` | Nx plugin that adds Biome's lint and format tasks to every project |
+| `types` | Ambient type declarations (CSS modules) |

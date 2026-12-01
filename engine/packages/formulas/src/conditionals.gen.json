@@ -1,0 +1,2512 @@
+{
+  "artifacts": {
+    "ADayCarvedFromRisingWinds": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["ADayCarvedFromRisingWinds", "set4"],
+            "name": "hitOp.normalChargedSkillBurst",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "Adventurer": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "ArchaicPetra": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["ArchaicPetra", "element"],
+            "name": "condName",
+            "states": ["hydro", "pyro", "cryo", "electro"]
+          }
+        ]
+      }
+    },
+    "AubadeOfMorningstarAndMoon": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["AubadeOfMorningstarAndMoon", "set4"],
+            "name": "charOffField",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "Berserker": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["Berserker", "hp"],
+            "name": "lessPercentHP",
+            "states": ["70"]
+          }
+        ]
+      }
+    },
+    "BlizzardStrayer": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["BlizzardStrayer", "state"],
+            "name": "condName",
+            "states": ["cryo", "frozen"]
+          }
+        ]
+      }
+    },
+    "BloodstainedChivalry": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["BloodstainedChivalry", "defeat"],
+            "name": "afterDefeatEnemy",
+            "states": ["hit"]
+          }
+        ]
+      }
+    },
+    "BraveHeart": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["BraveHeart", "hp"],
+            "name": "enemyGreaterPercentHP",
+            "states": ["50"]
+          }
+        ]
+      }
+    },
+    "CelestialGift": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["CelestialGift", "set4"],
+            "name": "afterUse.skill",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "CrimsonWitchOfFlames": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["CrimsonWitchOfFlames", "stack"],
+            "name": "afterUse.skill",
+            "states": ["1", "2", "3"]
+          }
+        ]
+      }
+    },
+    "DeepwoodMemories": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["DeepwoodMemories", "set4"],
+            "name": "hitOp.skillOrBurst",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "DefendersWill": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "DesertPavilionChronicle": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["DesertPavilionChronicle", "set4"],
+            "name": "hitOp.charged",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "DisenchantmentInDeepShadow": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["DisenchantmentInDeepShadow", "state"],
+            "name": "enemyAffected.superconductOrStellarconduct",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "EchoesOfAnOffering": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["EchoesOfAnOffering", "mode"],
+            "name": "mode",
+            "states": [
+              "on",
+              "avg",
+              "0.3",
+              "0.325",
+              "0.35000000000000003",
+              "0.37500000000000006",
+              "0.4000000000000001",
+              "0.4250000000000001",
+              "0.4500000000000001",
+              "0.47500000000000014"
+            ]
+          }
+        ]
+      }
+    },
+    "EmblemOfSeveredFate": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "FinaleOfTheDeepGalleries": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["FinaleOfTheDeepGalleries", "0EnergyNoBurst"],
+            "name": "noBurst",
+            "states": ["on"]
+          },
+          {
+            "path": ["FinaleOfTheDeepGalleries", "0EnergyNoNormal"],
+            "name": "noNormal",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "FlowerOfParadiseLost": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["FlowerOfParadiseLost", "stacks"],
+            "name": "condName",
+            "states": ["1", "2", "3", "4"]
+          }
+        ]
+      }
+    },
+    "FragmentOfHarmonicWhimsy": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["FragmentOfHarmonicWhimsy", "stacks"],
+            "name": "bond.changes",
+            "states": ["1", "2", "3"]
+          }
+        ]
+      }
+    },
+    "Gambler": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "GildedDreams": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["GildedDreams", "passive"],
+            "name": "afterReaction",
+            "states": ["on"]
+          },
+          {
+            "path": ["GildedDreams", "overrideSame"],
+            "name": "overrideSameCond",
+            "states": ["0", "1", "2", "3"]
+          },
+          {
+            "path": ["GildedDreams", "overrideOther"],
+            "name": "overrideOtherCond",
+            "states": ["0", "1", "2", "3"]
+          }
+        ]
+      }
+    },
+    "GladiatorsFinale": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "GoldenTroupe": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["GoldenTroupe", "set4"],
+            "name": "charOffField",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "HeartOfDepth": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["HeartOfDepth", "skill"],
+            "name": "afterUse.skill",
+            "states": ["cast"]
+          }
+        ]
+      }
+    },
+    "HeartOfTheFurnace": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["HeartOfTheFurnace", "4Stellar"],
+            "name": "elementalReaction.stellar.triggerOrHit",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "HuskOfOpulentDreams": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["HuskOfOpulentDreams", "stack"],
+            "name": "condName",
+            "states": ["1", "2", "3", "4"]
+          }
+        ]
+      }
+    },
+    "Instructor": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["Instructor", "set4"],
+            "name": "afterReaction",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "Lavawalker": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["Lavawalker", "state"],
+            "name": "enemyAffected.burningOrPyro",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "LegacyOfTheFirstChronicle": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["LegacyOfTheFirstChronicle", "undyingRadiance"],
+            "name": "condName",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "LongNightsOath": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["LongNightsOath", "stacks"],
+            "name": "stacks",
+            "states": ["1", "2", "3", "4", "5"]
+          }
+        ]
+      }
+    },
+    "LuckyDog": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "MaidenBeloved": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["MaidenBeloved", "state"],
+            "name": "afterUse.skillOrBurst",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "MarechausseeHunter": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["MarechausseeHunter", "set4"],
+            "name": "hpChange",
+            "states": ["1", "2", "3"]
+          }
+        ]
+      }
+    },
+    "MartialArtist": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["MartialArtist", "state"],
+            "name": "afterUse.skill",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "NightOfTheSkysUnveiling": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["NightOfTheSkysUnveiling", "4GleamingMoon"],
+            "name": "elementalReaction.team.lunar",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "NighttimeWhispersInTheEchoingWoods": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["NighttimeWhispersInTheEchoingWoods", "afterSkill"],
+            "name": "hitOp.skill",
+            "states": ["on"]
+          },
+          {
+            "path": ["NighttimeWhispersInTheEchoingWoods", "crystallize"],
+            "name": "protectedByShieldCrystalOrLunar",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "NoblesseOblige": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["NoblesseOblige", "set4"],
+            "name": "afterUse.burst",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "NymphsDream": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["NymphsDream", "set4"],
+            "name": "condName",
+            "states": ["1", "2", "3"]
+          }
+        ]
+      }
+    },
+    "ObsidianCodex": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [
+          {
+            "path": ["ObsidianCodex", "2NightsoulBlessing"],
+            "name": "cond2Name",
+            "states": ["on"]
+          }
+        ],
+        "4": [
+          {
+            "path": ["ObsidianCodex", "4NightsoulConsume"],
+            "name": "cond4Name",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "OceanHuedClam": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "PaleFlame": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["PaleFlame", "stacks"],
+            "name": "hitOp.skill",
+            "states": ["1", "2"]
+          }
+        ]
+      }
+    },
+    "PrayersForDestiny": {
+      "setNums": [1],
+      "docs": {
+        "1": []
+      }
+    },
+    "PrayersForIllumination": {
+      "setNums": [1],
+      "docs": {
+        "1": []
+      }
+    },
+    "PrayersForWisdom": {
+      "setNums": [1],
+      "docs": {
+        "1": []
+      }
+    },
+    "PrayersToSpringtime": {
+      "setNums": [1],
+      "docs": {
+        "1": []
+      }
+    },
+    "PreludeOfTheKingfisherCanopy": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "ResolutionOfSojourner": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "RetracingBolide": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["RetracingBolide", "state"],
+            "name": "protectedByShield",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "ScarletProof": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["ScarletProof", "4Ss"],
+            "name": "elementalReaction.stellarswirl",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "Scholar": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "ScrollOfTheHeroOfCinderCity": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "name": "",
+            "states": []
+          },
+          {
+            "name": "",
+            "states": []
+          }
+        ]
+      }
+    },
+    "ShimenawasReminiscence": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["ShimenawasReminiscence", "usedEnergy"],
+            "name": "afterUseEnergy",
+            "states": ["used"]
+          }
+        ]
+      }
+    },
+    "SilkenMoonsSerenade": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["SilkenMoonsSerenade", "4GleamingMoon"],
+            "name": "hitOp.ele",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "SongOfDaysPast": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["SongOfDaysPast", "healing"],
+            "name": "condName",
+            "states": [
+              "1000",
+              "2000",
+              "3000",
+              "4000",
+              "5000",
+              "6000",
+              "7000",
+              "8000",
+              "9000",
+              "10000",
+              "11000",
+              "12000",
+              "13000",
+              "14000",
+              "15000"
+            ]
+          }
+        ]
+      }
+    },
+    "TenacityOfTheMillelith": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["TenacityOfTheMillelith", "skill"],
+            "name": "hitOp.skill",
+            "states": ["cast"]
+          }
+        ]
+      }
+    },
+    "TheExile": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "ThunderingFury": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "Thundersoother": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["Thundersoother", "state"],
+            "name": "enemyAffected.electro",
+            "states": ["on"]
+          }
+        ]
+      }
+    },
+    "TinyMiracle": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["TinyMiracle", "element"],
+            "name": "condName",
+            "states": [
+              "anemo",
+              "geo",
+              "electro",
+              "hydro",
+              "pyro",
+              "cryo",
+              "dendro"
+            ]
+          }
+        ]
+      }
+    },
+    "TravelingDoctor": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    },
+    "UnfinishedReverie": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["UnfinishedReverie", "stacks"],
+            "name": "stacks",
+            "states": ["1", "2", "3", "4", "5"]
+          }
+        ]
+      }
+    },
+    "VermillionHereafter": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["VermillionHereafter", "afterBurst"],
+            "name": "afterUse.burst",
+            "states": ["on"]
+          },
+          {
+            "path": ["VermillionHereafter", "stacks"],
+            "name": "stacks",
+            "states": ["1", "2", "3", "4"]
+          }
+        ]
+      }
+    },
+    "ViridescentVenerer": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "name": "",
+            "states": ["hydro", "pyro", "cryo", "electro"]
+          }
+        ]
+      }
+    },
+    "VourukashasGlow": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": [
+          {
+            "path": ["VourukashasGlow", "set4"],
+            "name": "takeDmg",
+            "states": ["1", "2", "3", "4", "5"]
+          }
+        ]
+      }
+    },
+    "WanderersTroupe": {
+      "setNums": [2, 4],
+      "docs": {
+        "2": [],
+        "4": []
+      }
+    }
+  },
+  "weapons": {
+    "Absolution": [
+      {
+        "path": ["Absolution", "bondStacks"],
+        "name": "bond.increases",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "AmenomaKageuchi": [],
+    "AquilaFavonia": [],
+    "AthameArtis": [
+      {
+        "path": ["AthameArtis", "burstHit"],
+        "name": "hitOp.burst",
+        "states": ["on"]
+      }
+    ],
+    "Azurelight": [
+      {
+        "path": ["Azurelight", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["Azurelight", "noEnergy"],
+        "name": "cond",
+        "states": ["on"]
+      }
+    ],
+    "BeyondTheChrysalis": [
+      {
+        "path": ["BeyondTheChrysalis", "devotion"],
+        "name": "devotionCond",
+        "states": ["on"]
+      },
+      {
+        "path": ["BeyondTheChrysalis", "defiance"],
+        "name": "defianceCond",
+        "states": ["on"]
+      }
+    ],
+    "BlackcliffLongsword": [
+      {
+        "path": ["BlackcliffLongsword", "PressTheAdvantage"],
+        "name": "afterDefeatEnemy",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "CalamityOfEshu": [
+      {
+        "path": ["CalamityOfEshu", "passive"],
+        "name": "protectedByShield",
+        "states": ["on"]
+      }
+    ],
+    "CinnabarSpindle": [
+      {
+        "path": ["CinnabarSpindle", "SpotlessHeart"],
+        "name": "name",
+        "states": ["on"]
+      }
+    ],
+    "CoolSteel": [
+      {
+        "path": ["CoolSteel", "BaneOfWaterAndIce"],
+        "name": "enemyAffected.hydroOrCryo",
+        "states": ["on"]
+      }
+    ],
+    "DarkIronSword": [
+      {
+        "path": ["DarkIronSword", "Overloaded"],
+        "name": "elementalReaction.electro",
+        "states": ["on"]
+      }
+    ],
+    "DullBlade": [],
+    "Emberwell": [
+      {
+        "path": ["Emberwell", "react"],
+        "name": "afterReaction",
+        "states": ["on"]
+      },
+      {
+        "path": ["Emberwell", "stellar"],
+        "name": "elementalReaction.stellarglimmer",
+        "states": ["on"]
+      }
+    ],
+    "ExaiphanesBlade": [
+      {
+        "path": ["ExaiphanesBlade", "passive"],
+        "name": "hitOp.none",
+        "states": ["on"]
+      }
+    ],
+    "FavoniusSword": [],
+    "FesteringDesire": [],
+    "FilletBlade": [],
+    "FinaleOfTheDeep": [
+      {
+        "path": ["FinaleOfTheDeep", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["FinaleOfTheDeep", "bond"],
+        "name": "bondCondName",
+        "states": ["on"]
+      }
+    ],
+    "FleuveCendreFerryman": [
+      {
+        "path": ["FleuveCendreFerryman", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "FluteOfEzpitzal": [
+      {
+        "path": ["FluteOfEzpitzal", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "FreedomSworn": [
+      {
+        "path": ["FreedomSworn", "MillennialMovement"],
+        "name": "sigilsConsumed",
+        "states": ["on"]
+      }
+    ],
+    "HaranGeppakuFutsu": [
+      {
+        "path": ["HaranGeppakuFutsu", "HonedFlow"],
+        "name": "consumed",
+        "states": ["1", "2"]
+      }
+    ],
+    "HarbingerOfDawn": [
+      {
+        "path": ["HarbingerOfDawn", "SkyPiercingMight"],
+        "name": "greaterPercentHP",
+        "states": ["on"]
+      }
+    ],
+    "HereticsMoltenBlade": [
+      {
+        "path": ["HereticsMoltenBlade", "passive"],
+        "name": "stacks",
+        "states": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18"
+        ]
+      }
+    ],
+    "IronSting": [
+      {
+        "path": ["IronSting", "InfusionStinger"],
+        "name": "hitOp.ele",
+        "states": ["1", "2"]
+      }
+    ],
+    "KagotsurubeIsshin": [
+      {
+        "path": ["KagotsurubeIsshin", "passive"],
+        "name": "hitOp.normalChargedOrPlunging",
+        "states": ["on"]
+      }
+    ],
+    "KeyOfKhajNisut": [
+      {
+        "path": ["KeyOfKhajNisut", "afterSkill"],
+        "name": "hitOp.skill",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "LightbearingMoonshard": [
+      {
+        "path": ["LightbearingMoonshard", "passive"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "LightOfFoliarIncision": [
+      {
+        "path": ["LightOfFoliarIncision", "afterNormalEle"],
+        "name": "hitOp.normalEle",
+        "states": ["on"]
+      }
+    ],
+    "LionsRoar": [
+      {
+        "path": ["LionsRoar", "BaneOfFireAndThunder"],
+        "name": "enemyAffected.pyroOrElectro",
+        "states": ["on"]
+      }
+    ],
+    "MistsplitterReforged": [
+      {
+        "path": ["MistsplitterReforged", "MistsplittersEmblem"],
+        "name": "emblem",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "MoonweaversDawn": [
+      {
+        "path": ["MoonweaversDawn", "energy"],
+        "name": "cond",
+        "states": ["40", "60"]
+      }
+    ],
+    "NewBough": [
+      {
+        "path": ["NewBough", "passive"],
+        "name": "stacksCond",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "PeakPatrolSong": [
+      {
+        "path": ["PeakPatrolSong", "odeStacks"],
+        "name": "odeCond",
+        "states": ["1", "2"]
+      },
+      {
+        "path": ["PeakPatrolSong", "odeMaxed"],
+        "name": "odeMaxedCond",
+        "states": ["on"]
+      }
+    ],
+    "PrimordialJadeCutter": [],
+    "PrototypeRancour": [
+      {
+        "path": ["PrototypeRancour", "stack"],
+        "name": "hitOp.normalOrCharged",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "RoyalLongsword": [
+      {
+        "path": ["RoyalLongsword", "stack"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "SacrificialSword": [],
+    "SapwoodBlade": [
+      {
+        "path": ["SapwoodBlade", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "SerenitysCall": [
+      {
+        "path": ["SerenitysCall", "afterReaction"],
+        "name": "afterReaction",
+        "states": ["on"]
+      }
+    ],
+    "SilverLight": [
+      {
+        "path": ["SilverLight", "passive"],
+        "name": "afterUse.skill",
+        "states": ["1", "2"]
+      }
+    ],
+    "SilverSword": [],
+    "SkyriderSword": [
+      {
+        "path": ["SkyriderSword", "Determination"],
+        "name": "afterUse.burst",
+        "states": ["on"]
+      }
+    ],
+    "SkywardBlade": [
+      {
+        "path": ["SkywardBlade", "SkyPiercingMight"],
+        "name": "afterUse.burst",
+        "states": ["on"]
+      }
+    ],
+    "SplendorOfTranquilWaters": [
+      {
+        "path": ["SplendorOfTranquilWaters", "selfHpChange"],
+        "name": "hpChange",
+        "states": ["1", "2", "3"]
+      },
+      {
+        "path": ["SplendorOfTranquilWaters", "teamHpChange"],
+        "name": "otherHpChange",
+        "states": ["1", "2"]
+      }
+    ],
+    "SturdyBone": [
+      {
+        "path": ["SturdyBone", "afterSprint"],
+        "name": "afterUse.sprint",
+        "states": ["on"]
+      }
+    ],
+    "SummitShaper": [
+      {
+        "path": ["SummitShaper", "GoldenMajesty"],
+        "name": "hitOp.none",
+        "states": ["1", "2", "3", "4", "5"]
+      },
+      {
+        "path": ["SummitShaper", "WithShield"],
+        "name": "protectedByShield",
+        "states": ["protected"]
+      }
+    ],
+    "SwordOfDescension": [],
+    "SwordOfNarzissenkreuz": [],
+    "TheAlleyFlash": [
+      {
+        "path": ["TheAlleyFlash", "ItinerantHero"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "TheBlackSword": [],
+    "TheDockhandsAssistant": [
+      {
+        "path": ["TheDockhandsAssistant", "symbolsConsumed"],
+        "name": "condName",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "TheFlute": [],
+    "ToukabouShigure": [
+      {
+        "path": ["ToukabouShigure", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "TravelersHandySword": [],
+    "UrakuMisugiri": [
+      {
+        "path": ["UrakuMisugiri", "teamGeo"],
+        "name": "teamHitOp.geo",
+        "states": ["on"]
+      }
+    ],
+    "WhitelakeFrostfeather": [
+      {
+        "path": ["WhitelakeFrostfeather", "passive"],
+        "name": "stacks",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "WolfFang": [
+      {
+        "path": ["WolfFang", "skillStacks"],
+        "name": "hitOp.skill",
+        "states": ["1", "2", "3", "4"]
+      },
+      {
+        "path": ["WolfFang", "burstStacks"],
+        "name": "hitOp.burst",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "XiphosMoonlight": [],
+    "Akuoumaru": [
+      {
+        "path": ["Akuoumaru", "WatatsumiWavewalker"],
+        "name": "party",
+        "states": [
+          "40",
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150",
+          "160",
+          "170",
+          "180",
+          "190",
+          "200",
+          "210",
+          "220",
+          "230",
+          "240",
+          "250",
+          "260",
+          "270",
+          "280",
+          "290",
+          "300",
+          "310",
+          "320",
+          "330",
+          "340",
+          "350",
+          "360"
+        ]
+      }
+    ],
+    "ATeaspoonOfTranscendence": [
+      {
+        "path": ["ATeaspoonOfTranscendence", "passive"],
+        "name": "hitOp.charged",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "AThousandBlazingSuns": [
+      {
+        "path": ["AThousandBlazingSuns", "passive"],
+        "name": "afterUse.skillOrBurst",
+        "states": ["on"]
+      },
+      {
+        "path": ["AThousandBlazingSuns", "nightsoul"],
+        "name": "nightsoul.blessing",
+        "states": ["on"]
+      }
+    ],
+    "BeaconOfTheReedSea": [
+      {
+        "path": ["BeaconOfTheReedSea", "afterSkill"],
+        "name": "hitOp.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["BeaconOfTheReedSea", "afterDmg"],
+        "name": "takeDmg",
+        "states": ["on"]
+      },
+      {
+        "path": ["BeaconOfTheReedSea", "noShield"],
+        "name": "notProtectedByShield",
+        "states": ["on"]
+      }
+    ],
+    "BlackcliffSlasher": [
+      {
+        "path": ["BlackcliffSlasher", "PressTheAdvantage"],
+        "name": "afterDefeatEnemy",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "BladeOfAtonement": [
+      {
+        "path": ["BladeOfAtonement", "react"],
+        "name": "afterReaction",
+        "states": ["on"]
+      },
+      {
+        "path": ["BladeOfAtonement", "stellar"],
+        "name": "elementalReaction.stellarglimmer",
+        "states": ["on"]
+      }
+    ],
+    "BlazingLionfang": [
+      {
+        "path": ["BlazingLionfang", "reforgedBlade"],
+        "name": "reforgedBlade",
+        "states": ["on"]
+      }
+    ],
+    "BloodtaintedGreatsword": [
+      {
+        "path": ["BloodtaintedGreatsword", "BaneOfFireAndThunder"],
+        "name": "enemyAffected.pyroOrElectro",
+        "states": ["on"]
+      }
+    ],
+    "DebateClub": [],
+    "EarthShaker": [
+      {
+        "path": ["EarthShaker", "pyroReaction"],
+        "name": "elementalReaction.team.pyro",
+        "states": ["on"]
+      }
+    ],
+    "FangOfTheMountainKing": [
+      {
+        "path": ["FangOfTheMountainKing", "stacks"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      }
+    ],
+    "FavoniusGreatsword": [],
+    "FerrousShadow": [
+      {
+        "path": ["FerrousShadow", "Unbending"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "FlameForgedInsight": [
+      {
+        "path": ["FlameForgedInsight", "passive"],
+        "name": "cond",
+        "states": ["on"]
+      }
+    ],
+    "ForestRegalia": [
+      {
+        "path": ["ForestRegalia", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "ForgedByTheGoldenMelody": [
+      {
+        "path": ["ForgedByTheGoldenMelody", "movement"],
+        "name": "movementCond",
+        "states": ["1", "2", "3"]
+      },
+      {
+        "path": ["ForgedByTheGoldenMelody", "contra"],
+        "name": "contraCond",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "FruitfulHook": [
+      {
+        "path": ["FruitfulHook", "afterPlunging"],
+        "name": "hitOp.plunging",
+        "states": ["on"]
+      }
+    ],
+    "GestOfTheMightyWolf": [
+      {
+        "path": ["GestOfTheMightyWolf", "stacks"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "KatsuragikiriNagamasa": [],
+    "LithicBlade": [],
+    "LuxuriousSeaLord": [],
+    "MailedFlower": [
+      {
+        "path": ["MailedFlower", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "MakhairaAquamarine": [],
+    "MasterKey": [
+      {
+        "path": ["MasterKey", "afterReaction"],
+        "name": "afterReaction",
+        "states": ["on"]
+      }
+    ],
+    "OldMercsPal": [],
+    "PortablePowerSaw": [
+      {
+        "path": ["PortablePowerSaw", "symbolsConsumed"],
+        "name": "condName",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "PrototypeArchaic": [],
+    "Rainslasher": [
+      {
+        "path": ["Rainslasher", "BaneOfStormAndTide"],
+        "name": "enemyAffected.hydroOrElectro",
+        "states": ["on"]
+      }
+    ],
+    "RedhornStonethresher": [],
+    "RoyalGreatsword": [
+      {
+        "path": ["RoyalGreatsword", "stack"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "SacrificialGreatsword": [],
+    "SerpentSpine": [
+      {
+        "path": ["SerpentSpine", "Wavesplitter"],
+        "name": "activeCharField",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "SkyriderGreatsword": [
+      {
+        "path": ["SkyriderGreatsword", "stack"],
+        "name": "hitOp.normalOrCharged",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "SkywardPride": [],
+    "SnowTombedStarsilver": [],
+    "SongOfBrokenPines": [
+      {
+        "path": ["SongOfBrokenPines", "RebelsBannerHymn"],
+        "name": "name",
+        "states": ["on"]
+      }
+    ],
+    "TalkingStick": [
+      {
+        "path": ["TalkingStick", "affectedPyro"],
+        "name": "condName.atk_",
+        "states": ["on"]
+      },
+      {
+        "path": ["TalkingStick", "affectedOther"],
+        "name": "condName.dmg_",
+        "states": ["on"]
+      }
+    ],
+    "TheBell": [
+      {
+        "path": ["TheBell", "RebelliousGuardian"],
+        "name": "takeDmg",
+        "states": ["on"]
+      },
+      {
+        "path": ["TheBell", "WithShield"],
+        "name": "protectedByShield",
+        "states": ["protected"]
+      }
+    ],
+    "TheUnforged": [
+      {
+        "path": ["TheUnforged", "GoldenMajesty"],
+        "name": "hitOp.none",
+        "states": ["1", "2", "3", "4", "5"]
+      },
+      {
+        "path": ["TheUnforged", "WithShield"],
+        "name": "protectedByShield",
+        "states": ["protected"]
+      }
+    ],
+    "TidalShadow": [
+      {
+        "path": ["TidalShadow", "afterHeal"],
+        "name": "afterHeal",
+        "states": ["on"]
+      }
+    ],
+    "TorrentsOfSpring": [
+      {
+        "path": ["TorrentsOfSpring", "royalDecree"],
+        "name": "royalDecree",
+        "states": ["decree", "complete"]
+      }
+    ],
+    "UltimateOverlordsMegaMagicSword": [
+      {
+        "path": ["UltimateOverlordsMegaMagicSword", "melusines"],
+        "name": "condName",
+        "states": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      }
+    ],
+    "Verdict": [
+      {
+        "path": ["Verdict", "seals"],
+        "name": "condName",
+        "states": ["1", "2"]
+      }
+    ],
+    "WasterGreatsword": [],
+    "Whiteblind": [
+      {
+        "path": ["Whiteblind", "stack"],
+        "name": "hitOp.normalOrCharged",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "WhiteIronGreatsword": [
+      {
+        "path": ["WhiteIronGreatsword", "CullTheWeak"],
+        "name": "afterDefeatEnemy",
+        "states": ["on"]
+      }
+    ],
+    "WolfsGravestone": [
+      {
+        "path": ["WolfsGravestone", "WolfishTracker"],
+        "name": "enemyLessPercentHP",
+        "states": ["on"]
+      }
+    ],
+    "BalladOfTheFjords": [],
+    "BeginnersProtector": [],
+    "BlackcliffPole": [
+      {
+        "path": ["BlackcliffPole", "PressTheAdvantage"],
+        "name": "afterDefeatEnemy",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "BlackTassel": [
+      {
+        "path": ["BlackTassel", "PressTheAdvantage"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "BloodsoakedRuins": [
+      {
+        "path": ["BloodsoakedRuins", "afterBurst"],
+        "name": "afterUse.burst",
+        "states": ["on"]
+      },
+      {
+        "path": ["BloodsoakedRuins", "afterLc"],
+        "name": "elementalReaction.lunarcharged",
+        "states": ["on"]
+      }
+    ],
+    "CalamityQueller": [
+      {
+        "path": ["CalamityQueller", "stack"],
+        "name": "effectName",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      }
+    ],
+    "CrescentPike": [],
+    "CrimsonMoonsSemblance": [
+      {
+        "path": ["CrimsonMoonsSemblance", "bond"],
+        "name": "bond.current",
+        "states": ["1", "2"]
+      }
+    ],
+    "Deathmatch": [
+      {
+        "path": ["Deathmatch", "stack"],
+        "name": "condName",
+        "states": ["oneOrNone", "moreThanOne"]
+      }
+    ],
+    "DialoguesOfTheDesertSages": [],
+    "DisasterAndRemorse": [
+      {
+        "path": ["DisasterAndRemorse", "unforgivable"],
+        "name": "unforgivable",
+        "states": ["on"]
+      },
+      {
+        "path": ["DisasterAndRemorse", "irreparable"],
+        "name": "irreparable",
+        "states": ["on"]
+      }
+    ],
+    "DragonsBane": [
+      {
+        "path": ["DragonsBane", "BaneOfFlameAndWater"],
+        "name": "enemyAffected.hydroOrPyro",
+        "states": ["on"]
+      }
+    ],
+    "DragonspineSpear": [],
+    "EngulfingLightning": [
+      {
+        "path": ["EngulfingLightning", "TimelessDream"],
+        "name": "afterUse.burst",
+        "states": ["on"]
+      }
+    ],
+    "FavoniusLance": [],
+    "FootprintOfTheRainbow": [
+      {
+        "path": ["FootprintOfTheRainbow", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "FracturedHalo": [
+      {
+        "path": ["FracturedHalo", "afterSkillBurst"],
+        "name": "afterUse.skillOrBurst",
+        "states": ["on"]
+      },
+      {
+        "path": ["FracturedHalo", "afterShield"],
+        "name": "creatingShield",
+        "states": ["on"]
+      }
+    ],
+    "Frostbreath": [
+      {
+        "path": ["Frostbreath", "react"],
+        "name": "elementalReaction.cryoOrHydro",
+        "states": ["on"]
+      }
+    ],
+    "Halberd": [],
+    "IronPoint": [],
+    "KitainCrossSpear": [],
+    "LithicSpear": [],
+    "LumidouceElegy": [
+      {
+        "path": ["LumidouceElegy", "stacks"],
+        "name": "stacks",
+        "states": ["1", "2"]
+      }
+    ],
+    "MissiveWindspear": [
+      {
+        "path": ["MissiveWindspear", "passive"],
+        "name": "afterReaction",
+        "states": ["on"]
+      }
+    ],
+    "Moonpiercer": [
+      {
+        "path": ["Moonpiercer", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "MountainBracingBolt": [
+      {
+        "path": ["MountainBracingBolt", "afterOtherSkill"],
+        "name": "otherTeamAfterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "PrimordialJadeWingedSpear": [
+      {
+        "path": ["PrimordialJadeWingedSpear", "stack"],
+        "name": "hitOp.none",
+        "states": ["1", "2", "3", "4", "5", "6", "7"]
+      }
+    ],
+    "ProspectorsDrill": [
+      {
+        "path": ["ProspectorsDrill", "marksConsumed"],
+        "name": "condName",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "ProspectorsShovel": [],
+    "PrototypeStarglitter": [
+      {
+        "path": ["PrototypeStarglitter", "stack"],
+        "name": "afterUse.skill",
+        "states": ["1", "2"]
+      }
+    ],
+    "RightfulReward": [],
+    "RoyalSpear": [
+      {
+        "path": ["RoyalSpear", "stack"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "SacrificersStaff": [
+      {
+        "path": ["SacrificersStaff", "passive"],
+        "name": "hitOp.skill",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "SkywardSpine": [],
+    "SongOfTheVigil": [
+      {
+        "path": ["SongOfTheVigil", "stellar"],
+        "name": "elementalReaction.stellarglimmer",
+        "states": ["on"]
+      }
+    ],
+    "StaffOfHoma": [
+      {
+        "path": ["StaffOfHoma", "RecklessCinnabar"],
+        "name": "lessPercentHP",
+        "states": ["on"]
+      }
+    ],
+    "StaffOfTheScarletSands": [
+      {
+        "path": ["StaffOfTheScarletSands", "stacks"],
+        "name": "hitOp.skill",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "SymphonistOfScents": [
+      {
+        "path": ["SymphonistOfScents", "healing"],
+        "name": "afterPerformHeal",
+        "states": ["on"]
+      }
+    ],
+    "TamayurateiNoOhanashi": [
+      {
+        "path": ["TamayurateiNoOhanashi", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "TheCatch": [],
+    "VortexVanquisher": [
+      {
+        "path": ["VortexVanquisher", "GoldenMajesty"],
+        "name": "hitOp.none",
+        "states": ["1", "2", "3", "4", "5"]
+      },
+      {
+        "path": ["VortexVanquisher", "WithShield"],
+        "name": "protectedByShield",
+        "states": ["protected"]
+      }
+    ],
+    "WavebreakersFin": [
+      {
+        "path": ["WavebreakersFin", "WatatsumiWavewalker"],
+        "name": "party",
+        "states": [
+          "40",
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150",
+          "160",
+          "170",
+          "180",
+          "190",
+          "200",
+          "210",
+          "220",
+          "230",
+          "240",
+          "250",
+          "260",
+          "270",
+          "280",
+          "290",
+          "300",
+          "310",
+          "320",
+          "330",
+          "340",
+          "350",
+          "360"
+        ]
+      }
+    ],
+    "WhiteTassel": [],
+    "AlleyHunter": [
+      {
+        "path": ["AlleyHunter", "OppidanAmbush"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+      }
+    ],
+    "AmosBow": [
+      {
+        "path": ["AmosBow", "StrongWilled"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "AquaSimulacra": [
+      {
+        "path": ["AquaSimulacra", "passive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "AstralVulturesCrimsonPlumage": [
+      {
+        "path": ["AstralVulturesCrimsonPlumage", "passive"],
+        "name": "swirlReaction.base",
+        "states": ["on"]
+      }
+    ],
+    "BlackcliffWarbow": [
+      {
+        "path": ["BlackcliffWarbow", "PressTheAdvantage"],
+        "name": "afterDefeatEnemy",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "BreezeborneRefrain": [
+      {
+        "path": ["BreezeborneRefrain", "viper"],
+        "name": "viperCond",
+        "states": ["on"]
+      }
+    ],
+    "ChainBreaker": [
+      {
+        "path": ["ChainBreaker", "natlanOrNonEle"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "Cloudforged": [
+      {
+        "path": ["Cloudforged", "energyStacks"],
+        "name": "cond",
+        "states": ["1", "2"]
+      }
+    ],
+    "CompoundBow": [
+      {
+        "path": ["CompoundBow", "InfusionArrow"],
+        "name": "hitOp.normalOrCharged",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "CovenantOfFrostAndSnow": [
+      {
+        "path": ["CovenantOfFrostAndSnow", "passive"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "ElegyForTheEnd": [
+      {
+        "path": ["ElegyForTheEnd", "ThePartingRefrain"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "EndOfTheLine": [],
+    "FadingTwilight": [
+      {
+        "path": ["FadingTwilight", "state"],
+        "name": "condName",
+        "states": ["evengleam", "afterglow", "dawnblaze"]
+      }
+    ],
+    "FavoniusWarbow": [],
+    "FlowerWreathedFeathers": [
+      {
+        "path": ["FlowerWreathedFeathers", "passive"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      }
+    ],
+    "GoldenFrostboundOath": [
+      {
+        "path": ["GoldenFrostboundOath", "skillOrLc"],
+        "name": "condName",
+        "states": ["on"]
+      },
+      {
+        "path": ["GoldenFrostboundOath", "moondrift"],
+        "name": "elementalReaction.moondriftNearby",
+        "states": ["on"]
+      }
+    ],
+    "Hamayumi": [
+      {
+        "path": ["Hamayumi", "FullDraw"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "HuntersBow": [],
+    "HuntersPath": [
+      {
+        "path": ["HuntersPath", "passive"],
+        "name": "hitOp.charged",
+        "states": ["on"]
+      }
+    ],
+    "IbisPiercer": [
+      {
+        "path": ["IbisPiercer", "passiveStacks"],
+        "name": "hitOp.charged",
+        "states": ["1", "2"]
+      }
+    ],
+    "JadeVista": [],
+    "KingsSquire": [
+      {
+        "path": ["KingsSquire", "passive"],
+        "name": "afterUse.skillOrBurst",
+        "states": ["on"]
+      }
+    ],
+    "Messenger": [],
+    "MitternachtsWaltz": [
+      {
+        "path": ["MitternachtsWaltz", "EvernightDuetNormal"],
+        "name": "hitOp.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["MitternachtsWaltz", "EvernightDuetSkill"],
+        "name": "hitOp.normal",
+        "states": ["on"]
+      }
+    ],
+    "MouunsMoon": [
+      {
+        "path": ["MouunsMoon", "WatatsumiWavewalker"],
+        "name": "party",
+        "states": [
+          "40",
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150",
+          "160",
+          "170",
+          "180",
+          "190",
+          "200",
+          "210",
+          "220",
+          "230",
+          "240",
+          "250",
+          "260",
+          "270",
+          "280",
+          "290",
+          "300",
+          "310",
+          "320",
+          "330",
+          "340",
+          "350",
+          "360"
+        ]
+      }
+    ],
+    "PolarStar": [
+      {
+        "path": ["PolarStar", "GoldenMajesty"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "Predator": [
+      {
+        "path": ["Predator", "PressTheAdvantage"],
+        "name": "hitOp.cryo",
+        "states": ["1", "2"]
+      }
+    ],
+    "PrototypeCrescent": [
+      {
+        "path": ["PrototypeCrescent", "Unreturning"],
+        "name": "hitOp.weakSpot",
+        "states": ["on"]
+      }
+    ],
+    "RainbowSerpentsRainBow": [
+      {
+        "path": ["RainbowSerpentsRainBow", "passive"],
+        "name": "hitOp.offField",
+        "states": ["on"]
+      }
+    ],
+    "RangeGauge": [
+      {
+        "path": ["RangeGauge", "marksConsumed"],
+        "name": "condName",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "RavenBow": [
+      {
+        "path": ["RavenBow", "BaneOfFlameAndWater"],
+        "name": "enemyAffected.hydroOrPyro",
+        "states": ["on"]
+      }
+    ],
+    "RecurveBow": [],
+    "RoyalBow": [
+      {
+        "path": ["RoyalBow", "Focus"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "Rust": [],
+    "SacrificialBow": [],
+    "ScionOfTheBlazingSun": [
+      {
+        "path": ["ScionOfTheBlazingSun", "afterHit"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "SeasonedHuntersBow": [],
+    "SequenceOfSolitude": [],
+    "SharpshootersOath": [],
+    "Silverdawn": [
+      {
+        "path": ["Silverdawn", "whiteCrownsBequest"],
+        "name": "whiteCrownsBequest",
+        "states": ["on"]
+      }
+    ],
+    "SilvershowerHeartstrings": [
+      {
+        "path": ["SilvershowerHeartstrings", "blessingStacks"],
+        "name": "cond",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "SkywardHarp": [],
+    "Slingshot": [
+      {
+        "path": ["Slingshot", "Slingshot"],
+        "name": "condName",
+        "states": ["less", "more"]
+      }
+    ],
+    "SnareHook": [
+      {
+        "path": ["SnareHook", "afterReaction"],
+        "name": "afterReaction",
+        "states": ["on"]
+      }
+    ],
+    "SongOfStillness": [
+      {
+        "path": ["SongOfStillness", "afterHeal"],
+        "name": "afterHeal",
+        "states": ["on"]
+      }
+    ],
+    "TheDaybreakChronicles": [
+      {
+        "path": ["TheDaybreakChronicles", "normalStacks"],
+        "name": "hitOp.normal",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      },
+      {
+        "path": ["TheDaybreakChronicles", "skillStacks"],
+        "name": "hitOp.skill",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      },
+      {
+        "path": ["TheDaybreakChronicles", "burstStacks"],
+        "name": "hitOp.burst",
+        "states": ["1", "2", "3", "4", "5", "6"]
+      }
+    ],
+    "TheFirstGreatMagic": [],
+    "TheStringless": [],
+    "TheViridescentHunt": [],
+    "ThunderingPulse": [
+      {
+        "path": ["ThunderingPulse", "RuleByThunder"],
+        "name": "condName",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "WindblumeOde": [
+      {
+        "path": ["WindblumeOde", "WindblumeWish"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "AngelosHeptades": [
+      {
+        "path": ["AngelosHeptades", "shield"],
+        "name": "creatingShield",
+        "states": ["on"]
+      }
+    ],
+    "ApprenticesNotes": [],
+    "AshGravenDrinkingHorn": [],
+    "AThousandFloatingDreams": [],
+    "BalladOfTheBoundlessBlue": [
+      {
+        "path": ["BalladOfTheBoundlessBlue", "hits"],
+        "name": "hitOp.normalOrCharged",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "BlackcliffAgate": [
+      {
+        "path": ["BlackcliffAgate", "PressTheAdvantage"],
+        "name": "afterDefeatEnemy",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "BlackmarrowLantern": [],
+    "CashflowSupervision": [
+      {
+        "path": ["CashflowSupervision", "hpChanges"],
+        "name": "hpChange",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "ClashOfKings": [
+      {
+        "path": ["ClashOfKings", "skill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "CranesEchoingCall": [
+      {
+        "path": ["CranesEchoingCall", "passive"],
+        "name": "hitOp.plunging",
+        "states": ["on"]
+      }
+    ],
+    "DawningFrost": [
+      {
+        "path": ["DawningFrost", "chargedHit"],
+        "name": "hitOp.charged",
+        "states": ["on"]
+      },
+      {
+        "path": ["DawningFrost", "skillHit"],
+        "name": "hitOp.skill",
+        "states": ["on"]
+      }
+    ],
+    "DodocoTales": [
+      {
+        "path": ["DodocoTales", "DodoventureNormal"],
+        "name": "hitOp.normal",
+        "states": ["on"]
+      },
+      {
+        "path": ["DodocoTales", "DodoventureCharged"],
+        "name": "hitOp.charged",
+        "states": ["on"]
+      }
+    ],
+    "EchoesOfTheHeart": [
+      {
+        "path": ["EchoesOfTheHeart", "react"],
+        "name": "afterReaction",
+        "states": ["on"]
+      },
+      {
+        "path": ["EchoesOfTheHeart", "stellar"],
+        "name": "elementalReaction.stellarglimmer",
+        "states": ["on"]
+      }
+    ],
+    "EmeraldOrb": [
+      {
+        "path": ["EmeraldOrb", "Rapids"],
+        "name": "elementalReaction.hydro",
+        "states": ["on"]
+      }
+    ],
+    "EtherlightSpindlelute": [
+      {
+        "path": ["EtherlightSpindlelute", "condPassive"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "EverlastingMoonglow": [],
+    "EyeOfPerception": [],
+    "FavoniusCodex": [],
+    "FlowingPurity": [
+      {
+        "path": ["FlowingPurity", "afterSkill"],
+        "name": "hitOp.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["FlowingPurity", "bond"],
+        "name": "bondCondName",
+        "states": ["on"]
+      }
+    ],
+    "Frostbearer": [],
+    "FruitOfFulfillment": [
+      {
+        "path": ["FruitOfFulfillment", "stacks"],
+        "name": "stackName",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "HakushinRing": [
+      {
+        "path": ["HakushinRing", "SakuraSaiguu"],
+        "name": "elementalReaction.electro",
+        "states": ["anemo", "geo", "hydro", "pyro", "cryo", "dendro"]
+      }
+    ],
+    "HymnOfTheMaelstrom": [
+      {
+        "path": ["HymnOfTheMaelstrom", "stacks"],
+        "name": "afterPerformHeal",
+        "states": ["1", "2", "3"]
+      },
+      {
+        "path": ["HymnOfTheMaelstrom", "frozenSwirl"],
+        "name": "frozenSwirlCond",
+        "states": ["on"]
+      }
+    ],
+    "JadefallsSplendor": [
+      {
+        "path": ["JadefallsSplendor", "condPassive"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "KagurasVerity": [
+      {
+        "path": ["KagurasVerity", "KaguraDance"],
+        "name": "afterUse.skill",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "LostPrayerToTheSacredWinds": [
+      {
+        "path": ["LostPrayerToTheSacredWinds", "BoundlessBlessing"],
+        "name": "timeOnField",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "MagicGuide": [
+      {
+        "path": ["MagicGuide", "BaneOfStormAndTide"],
+        "name": "enemyAffected.hydroOrElectro",
+        "states": ["on"]
+      }
+    ],
+    "MappaMare": [
+      {
+        "path": ["MappaMare", "InfusionScroll"],
+        "name": "afterReaction",
+        "states": ["1", "2"]
+      }
+    ],
+    "MemoryOfDust": [
+      {
+        "path": ["MemoryOfDust", "GoldenMajesty"],
+        "name": "hitOp.none",
+        "states": ["1", "2", "3", "4", "5"]
+      },
+      {
+        "path": ["MemoryOfDust", "WithShield"],
+        "name": "protectedByShield",
+        "states": ["protected"]
+      }
+    ],
+    "NightweaversLookingGlass": [
+      {
+        "path": ["NightweaversLookingGlass", "afterHydroOrDendro"],
+        "name": "prayerCond",
+        "states": ["on"]
+      },
+      {
+        "path": ["NightweaversLookingGlass", "afterLunarBloom"],
+        "name": "elementalReaction.team.lunarbloom",
+        "states": ["on"]
+      }
+    ],
+    "NocturnesCurtainCall": [
+      {
+        "path": ["NocturnesCurtainCall", "passive"],
+        "name": "cond",
+        "states": ["on"]
+      }
+    ],
+    "OathswornEye": [
+      {
+        "path": ["OathswornEye", "faLight"],
+        "name": "afterUse.skill",
+        "states": ["skillBurst"]
+      }
+    ],
+    "OtherworldlyStory": [],
+    "PocketGrimoire": [],
+    "PrototypeAmber": [
+      {
+        "path": ["PrototypeAmber", "Gliding"],
+        "name": "afterUse.burst",
+        "states": ["on"]
+      }
+    ],
+    "QuantumCatalyst": [
+      {
+        "path": ["QuantumCatalyst", "stacks"],
+        "name": "elementalReaction.electro",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "ReliquaryOfTruth": [
+      {
+        "path": ["ReliquaryOfTruth", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["ReliquaryOfTruth", "afterLunarBloom"],
+        "name": "hitOp.lunarbloom",
+        "states": ["on"]
+      }
+    ],
+    "RingOfYaxche": [
+      {
+        "path": ["RingOfYaxche", "afterSkill"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "RoyalGrimoire": [
+      {
+        "path": ["RoyalGrimoire", "stack"],
+        "name": "stacks",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "SacrificialFragments": [],
+    "SacrificialJade": [
+      {
+        "path": ["SacrificialJade", "offField"],
+        "name": "condOffField",
+        "states": ["on"]
+      }
+    ],
+    "SkywardAtlas": [],
+    "SolarPearl": [
+      {
+        "path": ["SolarPearl", "solarShineNormal"],
+        "name": "hitOp.normal",
+        "states": ["normal"]
+      },
+      {
+        "path": ["SolarPearl", "solarShineSkillBurst"],
+        "name": "hitOp.skillOrBurst",
+        "states": ["skillBurst"]
+      }
+    ],
+    "StarcallersWatch": [
+      {
+        "path": ["StarcallersWatch", "shield"],
+        "name": "creatingShield",
+        "states": ["on"]
+      }
+    ],
+    "StarsealedEdict": [
+      {
+        "path": ["StarsealedEdict", "crystalCompounding"],
+        "name": "crystalCompounding",
+        "states": ["on"]
+      },
+      {
+        "path": ["StarsealedEdict", "lawOfCombustion"],
+        "name": "lawOfCombustion",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "SunnyMorningSleepIn": [
+      {
+        "path": ["SunnyMorningSleepIn", "swirl"],
+        "name": "swirlReaction.base",
+        "states": ["on"]
+      },
+      {
+        "path": ["SunnyMorningSleepIn", "afterSkill"],
+        "name": "hitOp.skill",
+        "states": ["on"]
+      },
+      {
+        "path": ["SunnyMorningSleepIn", "afterBurst"],
+        "name": "hitOp.burst",
+        "states": ["on"]
+      }
+    ],
+    "SurfsUp": [
+      {
+        "path": ["SurfsUp", "stacks"],
+        "name": "condName",
+        "states": ["1", "2", "3", "4"]
+      }
+    ],
+    "TheWidsith": [
+      {
+        "path": ["TheWidsith", "Debut"],
+        "name": "passiveName",
+        "states": ["aria", "interlude", "recitative", "avg"]
+      }
+    ],
+    "ThrillingTalesOfDragonSlayers": [
+      {
+        "path": ["ThrillingTalesOfDragonSlayers", "Heritage"],
+        "name": "condName",
+        "states": ["on"]
+      }
+    ],
+    "TomeOfTheEternalFlow": [
+      {
+        "path": ["TomeOfTheEternalFlow", "hpChanges"],
+        "name": "hpChange",
+        "states": ["1", "2", "3"]
+      }
+    ],
+    "TulaytullahsRemembrance": [
+      {
+        "path": ["TulaytullahsRemembrance", "timePassive"],
+        "name": "afterUse.skill",
+        "states": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      },
+      {
+        "path": ["TulaytullahsRemembrance", "hitPassive"],
+        "name": "hitOp.normal",
+        "states": ["1", "2", "3", "4", "5"]
+      }
+    ],
+    "TwinNephrite": [
+      {
+        "path": ["TwinNephrite", "GuerillaTactics"],
+        "name": "afterDefeatEnemy",
+        "states": ["on"]
+      }
+    ],
+    "VividNotions": [
+      {
+        "path": ["VividNotions", "dawn"],
+        "name": "dawn",
+        "states": ["on"]
+      },
+      {
+        "path": ["VividNotions", "twilight"],
+        "name": "twilight",
+        "states": ["on"]
+      }
+    ],
+    "WanderingEvenstar": [],
+    "WaveridingWhirl": [
+      {
+        "path": ["WaveridingWhirl", "passive"],
+        "name": "afterUse.skill",
+        "states": ["on"]
+      }
+    ],
+    "WineAndSong": [
+      {
+        "path": ["WineAndSong", "EverChanging"],
+        "name": "afterSprint",
+        "states": ["on"]
+      }
+    ],
+    "WintersHeavyHeart": []
+  }
+}

@@ -1,7 +1,7 @@
 import type { MainStatKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import { i18n } from '@genshin-optimizer/gi/i18n'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
-import { statPercent } from '../components/util'
+import { statPercent } from '../components/stat/statPercent'
 
 /**
  * A stat's name in the current language, for display: the `keymap` namespace (official game

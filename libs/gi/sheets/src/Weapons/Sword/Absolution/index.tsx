@@ -1,41 +1,18 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'Absolution'
-const data_gen = allStats.weapon.data[key]
-
-const critDMG_arr = data_gen.refinementBonus.critDMG_!
-const critDMG_ = subscript(input.weapon.refinement, critDMG_arr)
-
-const dmg_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const bondStacksArr = range(1, 3)
-const [condBondStacksPath, condBondStacks] = cond(key, 'bondStacks')
-const bondStacks_dmg_ = lookup(
+const {
+  bondStacksArr,
+  bondStacks_dmg_,
   condBondStacks,
-  objKeyMap(bondStacksArr, (stack) =>
-    prod(subscript(input.weapon.refinement, dmg_arr), stack)
-  ),
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    critDMG_,
-    all_dmg_: bondStacks_dmg_,
-  },
-})
+  condBondStacksPath,
+  critDMG_,
+  data,
+  key,
+} = weaponFormulas.Absolution
 
 const sheet: IWeaponSheet = {
   document: [

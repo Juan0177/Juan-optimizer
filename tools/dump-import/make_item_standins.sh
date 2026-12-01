@@ -17,7 +17,7 @@ import json, sys
 root, kind, key = sys.argv[1:]
 assets = json.load(open(f'{root}/libs/gi/assets-data/src/AssetsData_gen.json'))
 if kind == 'weapon':
-    weapon_type = json.load(open(f'{root}/libs/gi/stats/src/allStat_gen.json'))['weapon']['data'][key]['weaponType']
+    weapon_type = json.load(open(f'{root}/engine/packages/data/stats/src/allStat_gen.json'))['weapon']['data'][key]['weaponType']
     for name in assets['weapons'][key].values(): print(name, f'icon_{weapon_type}.png')
 elif kind == 'artifact':
     for slot, name in assets['artifacts'][key].items(): print(name, f'icon_slot_{slot}.png')

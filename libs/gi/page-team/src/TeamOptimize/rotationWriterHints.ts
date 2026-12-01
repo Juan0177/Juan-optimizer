@@ -1,7 +1,8 @@
+import { holdsSkill } from '@genshin-optimizer/engine/optimizers/rotation'
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import { kitModels } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharWeaponType } from '@genshin-optimizer/gi/stats'
-import type { RotationMember } from '@genshin-optimizer/gi/ui'
-import { holdsSkill, kitModels } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 
 export interface WriterQuickToken {

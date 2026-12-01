@@ -1,6 +1,6 @@
 # char-cards
 
-This library was generated with [Nx](https://nx.dev).
+Character splash art for build and team cards. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
 
 This is a library for the Character cards used by Stellar Optimizer. The cards needs to be manually added because it comes from their drip marketing on twitter.
 

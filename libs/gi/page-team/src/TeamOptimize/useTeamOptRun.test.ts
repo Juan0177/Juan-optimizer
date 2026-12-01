@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
-import type { TeamOptResult } from '@genshin-optimizer/gi/ui'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setAutoRankEquipment } from './autoRankEquipment'
@@ -53,8 +53,10 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ i18n: {} }),
 }))
 
-vi.mock('./RotationWriter', () => ({
+vi.mock('./rotationReplay', () => ({
   teamRunRotationForRun: () => undefined,
+}))
+vi.mock('./rotationStore', () => ({
   playedRotationKey: () => 'rot_key',
 }))
 
@@ -96,22 +98,31 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNumWorkers: () => [2, vi.fn()],
   runEnemyOf: () => undefined,
+}))
+vi.mock(
+  '@genshin-optimizer/engine/optimizers/team',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    startTeamOptWorker: (
+      _db: unknown,
+      job: Record<string, unknown>,
+      updates: (typeof capturedJobs)[number]['updates']
+    ) => {
+      capturedJobs.push({ job, updates })
+      const done = Promise.resolve().then(() => {
+        updates.onResult(sampleResult())
+        if (job['ranking']) {
+          updates.onOptions('Furina', { best: 120, weapons: [], sets: [] })
+          updates.onOptions('Yelan', { best: 120, weapons: [], sets: [] })
+        }
+      })
+      return { done, stop: vi.fn() }
+    },
+  })
+)
+vi.mock('@genshin-optimizer/engine/team', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   teamOptMembers: () => [],
-  startTeamOptWorker: (
-    _db: unknown,
-    job: Record<string, unknown>,
-    updates: (typeof capturedJobs)[number]['updates']
-  ) => {
-    capturedJobs.push({ job, updates })
-    const done = Promise.resolve().then(() => {
-      updates.onResult(sampleResult())
-      if (job['ranking']) {
-        updates.onOptions('Furina', { best: 120, weapons: [], sets: [] })
-        updates.onOptions('Yelan', { best: 120, weapons: [], sets: [] })
-      }
-    })
-    return { done, stop: vi.fn() }
-  },
 }))
 
 afterEach(() => {

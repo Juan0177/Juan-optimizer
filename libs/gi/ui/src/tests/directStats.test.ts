@@ -1,4 +1,14 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { runInvestmentJob } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  initStatus,
+  runTeamOpt,
+  type TeamOptResult,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  calibrateDirectStats,
+  getTeamDataWith,
+} from '@genshin-optimizer/engine/team'
 import {
   ArtCharDatabase,
   initCharTC,
@@ -8,15 +18,7 @@ import {
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import { expect, it } from 'vitest'
-import {
-  calibrateDirectStats,
-  getTeamDataCalc,
-  getTeamDataWith,
-  initStatus,
-  runInvestmentJob,
-  runTeamOpt,
-  type TeamOptResult,
-} from '../'
+import { getTeamDataCalc } from '../'
 
 function setup() {
   const storage = new SandboxStorage({})

@@ -1,4 +1,6 @@
 import { clamp, getUnitStr } from '@genshin-optimizer/common/util'
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -11,11 +13,7 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  TeamData,
-  TeamOptMember,
-  TeamOptResult,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactCardPico,
   ArtifactSetName,

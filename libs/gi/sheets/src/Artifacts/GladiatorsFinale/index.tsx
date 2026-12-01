@@ -1,36 +1,10 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import {
-  greaterEq,
-  input,
-  lookup,
-  naught,
-  percent,
-} from '@genshin-optimizer/gi/wr'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'GladiatorsFinale'
+const { data, key, set2, set4 } = artifactFormulas.GladiatorsFinale
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.GladiatorsFinale, 2, percent(0.18))
-const set4 = greaterEq(
-  input.artSet.GladiatorsFinale,
-  4,
-  lookup(
-    input.weaponType,
-    { sword: percent(0.35), polearm: percent(0.35), claymore: percent(0.35) },
-    naught
-  )
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: set2,
-    normal_dmg_: set4,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

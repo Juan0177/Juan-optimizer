@@ -13,7 +13,7 @@ skills={s['id']:s for s in J('AvatarSkillExcelConfigData')}
 depots={d['id']:d for d in J('AvatarSkillDepotExcelConfigData')}
 promote=J('AvatarPromoteExcelConfigData'); proud=J('ProudSkillExcelConfigData')
 idmap=json.load(open('libs/gi/dm/src/dm/material/MaterialExcelConfigData_idmap_gen.json'))
-oldmat=json.load(open(f'{snap}/libs/gi/stats/Data/Materials/material.json'))
+oldmat=json.load(open(f'{snap}/engine/packages/data/stats/Data/Materials/material.json'))
 oldtip=json.load(open(f'{snap}/libs/gi/dm-localization/assets/locales/en/tooltips_gen.json'))
 allow=[]
 for k in keys:

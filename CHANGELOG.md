@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.59.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.59.1) (2026-12-01)
+
+### Fixed
+
+- With Automatic ER, Optimize gear no longer finds less damage than with Manual for rotations with an optional Burst (Q?), and writing such a rotation is fast again.
+
 ## [v1.59.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.59.0) (2026-12-01)
 
 ### New

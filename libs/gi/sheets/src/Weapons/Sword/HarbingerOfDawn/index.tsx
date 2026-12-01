@@ -1,25 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'HarbingerOfDawn'
+const { condPassive, condPassivePath, critRate_, data, key } =
+  weaponFormulas.HarbingerOfDawn
 
-const [condPassivePath, condPassive] = cond(key, 'SkyPiercingMight')
-const critRateSrc_ = [-1, 0.14, 0.175, 0.21, 0.245, 0.28]
-const critRate_ = equal(
-  'on',
-  condPassive,
-  subscript(input.weapon.refinement, critRateSrc_)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    critRate_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

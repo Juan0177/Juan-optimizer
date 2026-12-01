@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable && yarn install --immutable
+      - run: node tools/check.mjs
+      - run: npx biome check .
+      - run: npx nx run-many -t typecheck --parallel=1
+      - run: npx nx run-many -t test --parallel=1 -- --maxWorkers=1

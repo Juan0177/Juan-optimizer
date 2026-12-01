@@ -6,6 +6,14 @@
  * KQM's replay counts the same rotations.
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { rotationBuffDefaults } from '@genshin-optimizer/engine/sim'
+import {
+  simulateWritten,
+  teamOptMembers,
+  writtenSeconds,
+  writtenWaits,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import {
@@ -14,21 +22,9 @@ import {
   initTeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import {
-  type KqmBuild,
-  rotationBuffDefaults,
-  teamOptMembers,
-} from '@genshin-optimizer/gi/ui'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { firstRotations, STEADY_REPEATS } from './RotationTiming'
-import {
-  applyWritten,
-  kqmRotationReplay,
-  simTeamFor,
-  simulateWritten,
-  writtenSeconds,
-  writtenWaits,
-} from './RotationWriter'
+import { applyWritten, kqmRotationReplay, simTeamFor } from './rotationReplay'
 
 const MEMBERS: CharacterKey[] = ['Sucrose', 'Bennett']
 // (two Skills a rotation: free the first time through, then each waits for a 15 s charge)

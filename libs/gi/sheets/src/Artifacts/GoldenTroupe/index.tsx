@@ -1,33 +1,12 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, sum } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'GoldenTroupe'
+const { condSet4, condSet4Path, data, key, set2, set4, set4Cond } =
+  artifactFormulas.GoldenTroupe
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.GoldenTroupe, 2, 0.2, {
-  path: 'skill_dmg_',
-})
-
-const set4 = greaterEq(input.artSet.GoldenTroupe, 4, 0.25, {
-  path: 'skill_dmg_',
-})
-const [condSet4Path, condSet4] = cond(key, 'set4')
-const set4Cond = greaterEq(
-  input.artSet.GoldenTroupe,
-  4,
-  equal(condSet4, 'on', 0.25, { path: 'skill_dmg_' })
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    skill_dmg_: sum(set2, set4, set4Cond),
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

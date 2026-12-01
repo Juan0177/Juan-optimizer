@@ -1,3 +1,5 @@
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmValues } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { ArtifactSlotKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
@@ -5,8 +7,6 @@ import { initCharTC } from '@genshin-optimizer/gi/db'
 import type { IArtifact } from '@genshin-optimizer/gi/schema'
 import { getMainStatValue, getSubstatValue } from '@genshin-optimizer/gi/util'
 import { describe, expect, it } from 'vitest'
-import type { KqmBuild } from '../util/teamOpt/kqm'
-import { kqmValues } from '../util/teamOpt/kqm'
 import {
   artifactsToPayload,
   decodePayload,

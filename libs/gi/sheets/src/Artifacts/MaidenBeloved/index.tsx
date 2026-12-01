@@ -1,32 +1,12 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import { equal, greaterEq, input, percent } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'MaidenBeloved'
+const { condState, condStatePath, data, key, set2, set4 } =
+  artifactFormulas.MaidenBeloved
+
 const setHeader = setHeaderTemplate(key)
-
-const [condStatePath, condState] = cond(key, 'state')
-const set2 = greaterEq(input.artSet.MaidenBeloved, 2, percent(0.15))
-const set4 = greaterEq(
-  input.artSet.MaidenBeloved,
-  4,
-  equal('on', condState, percent(0.2))
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    heal_: set2,
-  },
-  teamBuff: {
-    premod: {
-      incHeal_: set4,
-    },
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

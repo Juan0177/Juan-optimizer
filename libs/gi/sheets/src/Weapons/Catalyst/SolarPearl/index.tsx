@@ -1,28 +1,19 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SolarPearl'
-
-const refinementVals = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-
-const [condNormalPath, condNormal] = cond(key, 'solarShineNormal')
-const [condSkillBurstPath, condSkillBurst] = cond(key, 'solarShineSkillBurst')
-const refineVal = subscript(input.weapon.refinement, refinementVals)
-const skill_dmg_ = equal('normal', condNormal, refineVal)
-const burst_dmg_ = { ...skill_dmg_ }
-const normal_dmg_ = equal('skillBurst', condSkillBurst, refineVal)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    skill_dmg_,
-    burst_dmg_,
-    normal_dmg_,
-  },
-})
+const {
+  burst_dmg_,
+  condNormal,
+  condNormalPath,
+  condSkillBurst,
+  condSkillBurstPath,
+  data,
+  key,
+  normal_dmg_,
+  skill_dmg_,
+} = weaponFormulas.SolarPearl
 
 const sheet: IWeaponSheet = {
   document: [

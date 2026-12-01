@@ -846,7 +846,8 @@
       "vsPickedHeader": "vs scelta",
       "vsPickedHeaderTip": "Di quanto cambia il danno della squadra passando a questa, rispetto a quella scelta ora.",
       "erPill": "ER {{value}}%",
-      "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e il Viaggiatore C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, gli altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard scelto qui sotto ({{standard}})."
+      "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e il Viaggiatore C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, gli altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard scelto qui sotto ({{standard}}).",
+      "takenFrom": "Presa da"
     },
     "card": {
       "button": "Card della squadra",

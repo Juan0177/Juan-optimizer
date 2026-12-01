@@ -1,7 +1,4 @@
-import type { WeaponKey, WeaponTypeKey } from '@genshin-optimizer/gi/consts'
-import { allWeaponTypeKeys } from '@genshin-optimizer/gi/consts'
-import { getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { type Data, mergeData } from '@genshin-optimizer/gi/wr'
+import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import bow from './Bow'
 import catalyst from './Catalyst'
 import claymore from './Claymore'
@@ -17,17 +14,7 @@ const WeaponData: Record<WeaponKey, WeaponSheet> = {
   ...catalyst,
 } as const
 
-// This is the weapon Data.displays merged together for each weapons.
-export const displayDataMap = Object.fromEntries(
-  allWeaponTypeKeys.map((k) => [
-    k,
-    mergeData(
-      Object.entries(WeaponData)
-        .filter(([wKey, _]) => getWeaponStat(wKey).weaponType === k)
-        .map(([_, sheet]) => ({ display: sheet.data.display }))
-    ),
-  ])
-) as Record<WeaponTypeKey, Data>
+export { weaponDisplayData as displayDataMap } from '@genshin-optimizer/engine/formulas'
 
 export function getWeaponSheet(wKey: WeaponKey) {
   return WeaponData[wKey]

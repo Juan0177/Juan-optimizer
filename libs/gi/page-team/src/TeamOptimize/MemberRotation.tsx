@@ -1,5 +1,12 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { DropdownButton, SuspenseTooltip } from '@genshin-optimizer/common/ui'
+import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  BuffRef,
+  TeamDataOverrides,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
+import { buffRefKey, sameBuff } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptBuffOwner } from '@genshin-optimizer/gi/db'
 import {
@@ -9,20 +16,8 @@ import {
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  BuffRef,
-  TeamData,
-  TeamDataOverrides,
-  TeamOptEvaluation,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
-import {
-  buffRefKey,
-  CharacterName,
-  DataContext,
-  MemberArt,
-  sameBuff,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { CharacterName, DataContext, MemberArt } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'

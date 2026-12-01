@@ -1,0 +1,600 @@
+import {
+  isCalcEnergyWeapon,
+  isFavonius,
+} from '@genshin-optimizer/engine/energy'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { KqmSets } from '@genshin-optimizer/gi/solver'
+import {
+  compareScores,
+  DEFICIT_TOL,
+  scoreOf,
+  yieldTask,
+} from '@genshin-optimizer/gi/solver'
+import type { KqmRunRequest } from './kqm'
+import {
+  buildId,
+  estimateKqmCatchUp,
+  kqmSetsId,
+  kqmValues,
+  pref,
+} from './kqmArtifacts'
+import type { KqmRunProblems } from './kqmRunProblems'
+import type { Counter, KqmRunSearches } from './kqmRunSearches'
+import type { KqmRunSettings } from './kqmRunSettings'
+import {
+  contendersOf,
+  QUICK_FOUR,
+  QUICK_TWO_CLASSES,
+  QUICK_WEAPONS,
+  teamSet,
+  teamWeapon,
+  WEAPON_OPTION,
+  WEAPONS_SEARCHED,
+} from './kqmSearchSizes'
+import type { Problem, Score } from './kqmSpace'
+import { better } from './kqmSpace'
+import type { KqmBuild, KqmOption, KqmRanking, KqmWeapon } from './kqmTypes'
+import { kqmCompareRefinements } from './kqmWeapons'
+
+/**
+ * The run's rounds: a member's step (its best weapon and sets among the others' builds),
+ * narrowing to the contenders a quick search tries in full, the descent over rounds until nothing
+ * changes, and the rankings of every option
+ */
+export function createKqmRunRounds(
+  runSettings: KqmRunSettings,
+  runProblems: KqmRunProblems,
+  runSearches: KqmRunSearches,
+  { isCancelled }: { isCancelled: NonNullable<KqmRunRequest['isCancelled']> }
+) {
+  const { kqm, optimized, tick } = runSettings
+  const {
+    RANK_UNITS,
+    builds,
+    keptMembers,
+    rankedMembers,
+    refitted,
+    spaces,
+    steps,
+    weaponsFor,
+  } = runProblems
+  const {
+    descendUnmet,
+    descent,
+    emit,
+    lastChange,
+    narrowed,
+    problemFor,
+    progressState,
+    quick,
+    rankings,
+    screenedOut,
+    searchArtifacts,
+    searchWith,
+    setCombos,
+    settleTeammates,
+    settled,
+    weaponScreens,
+  } = runSearches
+
+  /**
+   * One member's step: weapons screened with its current artifacts, then the best few searched
+   * (all at once, in the workers; its current weapon's search starts first, while the others are
+   * screened)
+   */
+  const memberStep = async (
+    ck: CharacterKey,
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    report: (
+      stage: 'weapons' | 'artifacts',
+      done: number,
+      total: number
+    ) => void,
+    /** Work for this thread while the workers search (it stops once they are done) */
+    whileSearching?: (done: () => boolean) => Promise<void>
+  ) => {
+    const current = state[ck]!
+    const counter: Counter = { done: 0, total: 0 }
+    const searches = new Map<string, ReturnType<typeof searchArtifacts>>()
+    // (the weapons' problems, as they come: their searches are then queued at once)
+    const built = new Map<string, Problem>()
+    const search = (weapon: KqmWeapon) => {
+      const id = `${weapon.key}@${weapon.refinement}`
+      let found = searches.get(id)
+      if (!found) {
+        const problem = built.get(id)
+        found = problem
+          ? searchWith(ck, weapon, state, problem, { counter })
+          : searchArtifacts(ck, weapon, state, { counter })
+        searches.set(id, found)
+      }
+      return found
+    }
+    if (weaponsFor(ck, state).some((w) => w.key === current.weapon.key))
+      search(current.weapon).catch(() => undefined)
+    // The workers are free while the weapons are tried here: each weapon's search with the current
+    // sets starts as soon as it is tried (so that at the end no weapon in the member's ranking,
+    // each weapon with the chosen sets, beats the chosen build), and a weapon's full search as
+    // soon as it is among the best few so far (most of them stay)
+    const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
+    const screened: { weapon: KqmWeapon; score: Score }[] = []
+    const allowed = weaponsFor(ck, state)
+    // (all of them asked for now: the builders build several at once)
+    const problems = allowed.map((weapon) => problemFor(ck, weapon, state))
+    for (const p of problems) p.catch(() => undefined)
+    for (const [i, weapon] of allowed.entries()) {
+      await tick()
+      report('weapons', i, allowed.length)
+      const problem = await problems[i]
+      if (!problem) continue
+      built.set(`${weapon.key}@${weapon.refinement}`, problem)
+      const score = scoreOf(problem, kqmValues(current))
+      screened.push({ weapon, score })
+      const found = searchWith(ck, weapon, state, problem, {
+        setsList: [current.sets],
+        setsKept: 1,
+        counter,
+      })
+      found.catch(() => undefined)
+      withCurrentSets.push(found)
+      if (
+        screened.filter((s) => better(s.score, score)).length < WEAPONS_SEARCHED
+      )
+        search(weapon).catch(() => undefined)
+    }
+    progressState.tried += allowed.length
+    screened.sort((a, b) => compareScores(a.score, b.score))
+    weaponScreens.set(ck, screened)
+    const weapons = screened.slice(0, WEAPONS_SEARCHED).map((s) => s.weapon)
+    if (
+      allowed.some((w) => w.key === current.weapon.key) &&
+      !weapons.some((w) => w.key === current.weapon.key)
+    )
+      weapons.push(current.weapon)
+    const found = weapons.map(search)
+    counter.onDone = () => report('artifacts', counter.done, counter.total)
+    report('artifacts', counter.done, counter.total)
+    const all = Promise.all([...found, ...withCurrentSets])
+    let finished = false
+    all.then(
+      () => {
+        finished = true
+      },
+      () => {
+        finished = true
+      }
+    )
+    await whileSearching?.(() => finished)
+    let best: { build: KqmBuild; score: Score } | undefined
+    for (const [top] of await all)
+      if (top && (!best || better(top.score, best.score))) best = top
+    return best
+  }
+
+  /**
+   * While a member's artifacts are searched (in the workers), this thread builds the next
+   * member's problems as if this member's build stays: it usually does once the builds have
+   * settled, and then the next step finds them built
+   */
+  const prebuild =
+    (ck: CharacterKey, state: Partial<Record<CharacterKey, KqmBuild>>) =>
+    async (done: () => boolean) => {
+      const space = spaces.get(ck)
+      if (!space) return
+      for (const weapon of space.weapons) {
+        await yieldTask()
+        if (done() || isCancelled()) return
+        await problemFor(ck, weapon, state).catch(() => undefined)
+      }
+    }
+  const narrowToContenders = async () => {
+    narrowed.value = true
+    const weaponId = (w: KqmWeapon) => `${w.key}@${w.refinement}`
+    for (const { characterKey: ck } of optimized) {
+      const space = spaces.get(ck)
+      const build = builds[ck]
+      if (!space || !build) continue
+      const problem = await problemFor(ck, build.weapon, builds)
+      if (!problem) continue
+      const value = (sets: KqmSets) =>
+        scoreOf(problem, kqmValues({ ...build, sets }))
+      // (a weapon or set that gives the team Energy stays: what it frees teammates is found when
+      // they are searched again)
+      const screen = weaponScreens.get(ck) ?? []
+      const keptWeapons = new Set(
+        screen.length
+          ? [
+              ...contendersOf(
+                screen.map((s) => ({
+                  item: weaponId(s.weapon),
+                  score: s.score,
+                })),
+                QUICK_WEAPONS
+              ),
+              weaponId(build.weapon),
+              ...space.weapons
+                .filter(
+                  (w) =>
+                    isFavonius(w.key) ||
+                    isCalcEnergyWeapon(w.key) ||
+                    teamWeapon(w.key)
+                )
+                .map(weaponId),
+            ]
+          : space.weapons.map(weaponId)
+      )
+      const four = space.four
+        .map((k) => ({ item: k, score: value({ [k]: 4 }) }))
+        .sort(
+          (a, b) =>
+            compareScores(a.score, b.score) || pref(a.item) - pref(b.item)
+        )
+      // (2-piece bonuses alike count once, as in `setCombos`: two sets of each kept, for its 2+2)
+      const classes: { v: number; sets: ArtifactSetKey[] }[] = []
+      for (const x of space.two
+        .map((k) => ({ k, v: value({ [k]: 2 }).total }))
+        .sort((a, b) => b.v - a.v || pref(a.k) - pref(b.k))) {
+        const same = classes.find(
+          (c) => Math.abs(c.v - x.v) <= 1e-9 * Math.abs(x.v)
+        )
+        if (same) same.sets.push(x.k)
+        else classes.push({ v: x.v, sets: [x.k] })
+      }
+      // (the team's sets too: one may be handed over to this member later)
+      const held = optimized.flatMap(
+        ({ characterKey: k }) =>
+          Object.keys(builds[k]?.sets ?? {}) as ArtifactSetKey[]
+      )
+      const shared = [...space.four, ...space.two].filter(teamSet)
+      const keptFour = new Set<ArtifactSetKey>([
+        ...contendersOf(four, QUICK_FOUR),
+        ...held,
+        ...shared,
+        ...space.four.filter((k) => k === 'TheExile'),
+      ])
+      const keptTwo = new Set([
+        ...classes
+          .slice(0, QUICK_TWO_CLASSES)
+          .flatMap((c) => c.sets.slice(0, 2)),
+        ...held,
+        ...shared,
+      ])
+      spaces.set(ck, {
+        ...space,
+        weapons: space.weapons.filter((w) => keptWeapons.has(weaponId(w))),
+        four: space.four.filter((k) => keptFour.has(k)),
+        two: space.two.filter((k) => keptTwo.has(k)),
+      })
+      screenedOut[ck] = {
+        weapons: space.weapons.filter((w) => !keptWeapons.has(weaponId(w))),
+        sets: [...new Set([...space.four, ...space.two])].filter(
+          (k) => !keptFour.has(k) && !keptTwo.has(k)
+        ),
+      }
+    }
+  }
+  /** Rounds `first` to `last` at most, until one changes no build */
+  const descend = async (first: number, last: number) => {
+    for (let round = first; round <= last; round++) {
+      descent.rounds = round
+      let changed = false
+      for (const [i, m] of optimized.entries()) {
+        const ck = m.characterKey
+        // (members refitted or kept: the others keep their builds)
+        if ((refitted && !refitted.has(ck)) || keptMembers.has(ck)) continue
+        const base = (round - 1) * steps + i
+        await emit(
+          { phase: 'search', round, step: i + 1, steps, characterKey: ck },
+          base
+        )
+        if (isCancelled()) throw new TeamOptCancelled()
+        const known =
+          settled[ck] !== undefined &&
+          optimized.every(
+            ({ characterKey: other }) =>
+              other === ck || (lastChange[other] ?? 0) <= settled[ck]!
+          )
+        if (
+          known &&
+          weaponsFor(ck, builds).some((w) => w.key === builds[ck]!.weapon.key)
+        )
+          continue
+        const before = builds[ck]!
+        const problem = await problemFor(ck, before.weapon, builds)
+        // (a one-copy weapon another member has: any allowed build replaces it)
+        const conflict = !weaponsFor(ck, builds).some(
+          (w) => w.key === before.weapon.key
+        )
+        const beforeScore =
+          problem && !conflict ? scoreOf(problem, kqmValues(before)) : undefined
+        // (from the second round, when builds mostly stay: see `prebuild`)
+        const next = optimized[(i + 1) % steps].characterKey
+        const best = await memberStep(
+          ck,
+          builds,
+          (stage, done, total) =>
+            emit(
+              {
+                phase: 'search',
+                round,
+                step: i + 1,
+                steps,
+                characterKey: ck,
+                stage,
+                done,
+                total,
+              },
+              base +
+                // (trying the weapons builds a problem for each: most of a step's time)
+                (stage === 'weapons'
+                  ? 0.75 * (total ? done / total : 0)
+                  : 0.75 + 0.25 * (total ? done / total : 0))
+            ),
+          round > 1 && next !== ck ? prebuild(next, builds) : undefined
+        )
+        if (
+          best &&
+          (!beforeScore || better(best.score, beforeScore)) &&
+          buildId(best.build) !== buildId(before)
+        ) {
+          changed = true
+          builds[ck] = best.build
+          descent.lastDescendScore = best.score
+          descendUnmet[ck] = best.score.deficit > DEFICIT_TOL
+          lastChange[ck] = ++descent.changes
+          delete settled[ck]
+        } else {
+          if (best && (!beforeScore || better(best.score, beforeScore))) {
+            builds[ck] = best.build
+            descent.lastDescendScore = best.score
+            descendUnmet[ck] = best.score.deficit > DEFICIT_TOL
+          } else if (beforeScore) {
+            descent.lastDescendScore = beforeScore
+            descendUnmet[ck] = beforeScore.deficit > DEFICIT_TOL
+          }
+          settled[ck] = descent.changes
+        }
+      }
+      if (quick && !narrowed.value) await narrowToContenders()
+      if (!changed) break
+      if (round === progressState.plannedRounds && round < last)
+        progressState.plannedRounds++
+    }
+    progressState.plannedRounds = descent.rounds
+  }
+
+  /** Each ranked member's rankings: each list varies one item, the rest of the team fixed */
+  const rankAll = async () => {
+    // Each list varies one item; the selected weapon/set and every teammate stay fixed. The
+    // members are ranked together, their searches in the workers.
+    const rankBase = descent.rounds * steps
+    // The options ranked (every set with the member's weapon, every weapon with its sets), all
+    // known before any is searched: the count's total stays. A weapon's weighs more in the
+    // progress (`WEAPON_OPTION`).
+    const count = { done: 0, total: 0, weighed: 0, weight: 0 }
+    const rankedDone = new Set<CharacterKey>()
+    const reportRanking = () =>
+      emit(
+        {
+          phase: 'ranking',
+          round: descent.rounds,
+          step: rankedDone.size,
+          steps: rankedMembers.length,
+          characterKey: (
+            rankedMembers.find((m) => !rankedDone.has(m.characterKey)) ??
+            rankedMembers[rankedMembers.length - 1]
+          ).characterKey,
+          done: count.done,
+          total: count.total,
+        },
+        rankBase +
+          RANK_UNITS *
+            rankedMembers.length *
+            (count.weight ? count.weighed / count.weight : 0)
+      )
+    const optionDone = (weight: number) => {
+      count.done++
+      count.weighed += weight
+      return reportRanking()
+    }
+    const plans = new Map<
+      CharacterKey,
+      {
+        problem: Problem
+        allSets: KqmSets[]
+        weapons: KqmWeapon[]
+        /** where `weapons`' comparison-only ones start */
+        compareFrom: number
+      }
+    >()
+    const chosen = await Promise.all(
+      rankedMembers.map(({ characterKey: ck }) =>
+        problemFor(ck, builds[ck]!.weapon, builds)
+      )
+    )
+    for (const [i, { characterKey: ck }] of rankedMembers.entries()) {
+      await tick()
+      const best = builds[ck]!
+      const problem = chosen[i]
+      if (!problem) continue
+      const allSets = setCombos(problem, spaces.get(ck)!, best)
+      if (!allSets.some((sets) => kqmSetsId(sets) === kqmSetsId(best.sets)))
+        allSets.push(best.sets)
+      const own = weaponsFor(ck, builds)
+      // (then each weapon at the other refinements ticked for its group: compared, never built)
+      const compared = own.flatMap((w) =>
+        kqmCompareRefinements(w.key, kqm).map((refinement) => ({
+          key: w.key,
+          refinement,
+        }))
+      )
+      const weapons = [...own, ...compared]
+      plans.set(ck, { problem, allSets, weapons, compareFrom: own.length })
+      count.total += allSets.length + weapons.length
+      count.weight += allSets.length + WEAPON_OPTION * weapons.length
+    }
+    await reportRanking()
+    const rankMember = async (
+      ck: CharacterKey
+    ): Promise<KqmRanking | undefined> => {
+      const best = builds[ck]!
+      const plan = plans.get(ck)
+      if (!plan) return undefined
+      const { problem, allSets, weapons, compareFrom } = plan
+      // An option misses its requirements when it misses one the chosen build meets: one nobody
+      // meets (another member's that no build of this one reaches) marks none of them
+      const chosen = scoreOf(problem, kqmValues(best))
+      const chosenCons = problem.run(kqmValues(best)).cons
+      const chosenMeets = problem.mins.map((min, j) => chosenCons[j] >= min)
+      const meetsAsChosen = (score: Score) =>
+        score.deficit <= chosen.deficit + DEFICIT_TOL
+      // (the rounds keep a build that a search from scratch may not find again: the row with the
+      // member's own weapon and sets is that build then, never a worse one)
+      const keptIfBetter = <T extends { build: KqmBuild; score: Score }>(
+        top: T | undefined
+      ) =>
+        top &&
+        top.build.weapon.key === best.weapon.key &&
+        top.build.weapon.refinement === best.weapon.refinement &&
+        kqmSetsId(top.build.sets) === kqmSetsId(best.sets) &&
+        better(chosen, top.score)
+          ? { build: best, score: chosen }
+          : top
+      const option = (
+        r: {
+          build: KqmBuild
+          score: Score
+          team?: Partial<Record<CharacterKey, KqmBuild>>
+        },
+        /** Its problem (with the teammates searched again for it, when it has some) */
+        own: Problem | undefined
+      ): KqmOption => {
+        const cons = own?.run(kqmValues(r.build)).cons ?? []
+        const shortfalls = (own?.mins ?? []).flatMap((min, j) =>
+          cons[j] >= min || !chosenMeets[j]
+            ? []
+            : [{ path: own!.paths[j], value: cons[j], min }]
+        )
+        const unmet = !meetsAsChosen(r.score) || shortfalls.length > 0
+        const team = r.team && Object.keys(r.team).length ? r.team : undefined
+        return {
+          ...r.build,
+          total: r.score.total,
+          unmet,
+          ...(unmet && { shortfalls }),
+          ...(team && { team }),
+        }
+      }
+      // (a set's option is done when its search is)
+      const setsSearched: Counter = {
+        done: 0,
+        total: 0,
+        onDone: () => void optionDone(1),
+      }
+      const bySetsFound = searchArtifacts(ck, best.weapon, builds, {
+        setsList: allSets,
+        setsKept: allSets.length,
+        counter: setsSearched,
+      })
+      bySetsFound.catch(() => undefined)
+      const byWeaponFound: Promise<
+        | {
+            build: KqmBuild
+            score: Score
+            team?: Partial<Record<CharacterKey, KqmBuild>>
+          }
+        | undefined
+      >[] = []
+      for (const weapon of weapons) {
+        await tick()
+        const found = searchArtifacts(ck, weapon, builds, {
+          setsList: [best.sets],
+          setsKept: 1,
+        }).then(async ([top]) => {
+          if (!top) return top
+          // (a weapon that changes a teammate's ER requirement: with that teammate's artifacts
+          // searched again)
+          const withTeam = await settleTeammates(ck, top.build, builds)
+          return withTeam ? { ...top, ...withTeam } : top
+        })
+        found.catch(() => undefined)
+        byWeaponFound.push(found)
+      }
+      // (an option with teammates searched again builds its own problem: one at a time, the
+      // page drawn between them; a weapon's option is done once built)
+      const optionsOf = async (
+        found: readonly (Parameters<typeof option>[0] | undefined)[],
+        weapons = false
+      ) => {
+        // (their problems asked for at once: built several at a time)
+        const problems = found.map((top) =>
+          top
+            ? problemFor(ck, top.build.weapon, { ...builds, ...top.team })
+            : undefined
+        )
+        for (const p of problems) p?.catch(() => undefined)
+        const options: KqmOption[] = []
+        for (const [i, top] of found.entries()) {
+          if (top) {
+            const own = await problems[i]
+            await tick()
+            const made = option(top, own)
+            if (weapons && i >= compareFrom) made.compare = true
+            options.push(made)
+          }
+          if (weapons) await optionDone(WEAPON_OPTION)
+        }
+        return options
+      }
+      const bySets = await optionsOf((await bySetsFound).map(keptIfBetter))
+      // (sets with no search to wait for: done too)
+      for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
+      const byWeapon = await optionsOf(
+        (await Promise.all(byWeaponFound)).map(keptIfBetter),
+        true
+      )
+      const order = (a: KqmOption, b: KqmOption) =>
+        Number(a.unmet) - Number(b.unmet) || b.total - a.total
+      const withCatchUp = async (options: KqmOption[]) => {
+        options.sort(order)
+        // (every option against the ranking's best: one measure that reads the same on every row)
+        const best = options[0]
+        for (let i = 1; i < options.length; i++) {
+          await tick()
+          const current = options[i]
+          if (!best || current.unmet || best.unmet) continue
+          const own = await problemFor(ck, current.weapon, {
+            ...builds,
+            ...current.team,
+          })
+          if (!own) continue
+          current.behind = estimateKqmCatchUp(current, best.total, (values) => {
+            const score = scoreOf(own, values)
+            return { total: score.total, valid: meetsAsChosen(score) }
+          })
+        }
+        return options
+      }
+      const ranking = {
+        sets: await withCatchUp(bySets),
+        weapons: await withCatchUp(byWeapon),
+      }
+      rankedDone.add(ck)
+      await reportRanking()
+      return ranking
+    }
+    const ranked = await Promise.all(
+      rankedMembers.map((m) => rankMember(m.characterKey))
+    )
+    for (const [i, m] of rankedMembers.entries())
+      if (ranked[i]) rankings[m.characterKey] = ranked[i]
+  }
+
+  return {
+    descend,
+    rankAll,
+  }
+}
+
+export type KqmRunRounds = ReturnType<typeof createKqmRunRounds>

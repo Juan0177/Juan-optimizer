@@ -1,0 +1,151 @@
+import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
+import type {
+  BonusStats,
+  CharacterOverride,
+} from '@genshin-optimizer/engine/team'
+import {
+  constValue,
+  teamOptMembers,
+  teamRotationNodes,
+} from '@genshin-optimizer/engine/team'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { artMaxLevel } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  ICachedWeapon,
+  StatFilters,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
+import { getMainStatValue } from '@genshin-optimizer/gi/util'
+import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
+import { precompute } from '@genshin-optimizer/gi/wr'
+import type { TeamOptEvaluation } from './solveTypes'
+
+/** An artifact's stats as the solver sees them (see `compactArtifacts`) */
+export function teamOptArtValues(
+  art: ICachedArtifact,
+  mainStatAssumptionLevel: number
+): Record<string, number> {
+  const values: Record<string, number> = {
+    [art.setKey]: 1,
+    [art.mainStatKey]: getMainStatValue(
+      art.mainStatKey,
+      art.rarity,
+      Math.max(
+        Math.min(mainStatAssumptionLevel, artMaxLevel[art.rarity]),
+        art.level
+      )
+    ),
+  }
+  for (const { key, accurateValue } of art.substats)
+    if (key)
+      values[key] = key.endsWith('_') ? accurateValue / 100 : accurateValue
+  return values
+}
+
+export function evaluateNodes(
+  nodes: OptNode[],
+  arts: ICachedArtifact[],
+  mainStatAssumptionLevel: number
+) {
+  const compute = precompute(nodes, {}, (r) => r.path[1], arts.length)
+  return compute(
+    arts.map((art) => ({
+      values: teamOptArtValues(art, mainStatAssumptionLevel),
+    })) as never
+  )
+}
+
+/** The rotation's damage with the given builds (missing members: their loadout's build) */
+export function evaluateTeamRotation(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  {
+    arts,
+    attacks,
+    mainStatAssumptionLevel = 0,
+    statFilters = {},
+    weapons,
+    extraConditionals,
+    onField,
+    bonusStats,
+    characters,
+    conditionalOverrides,
+    enemyOverride,
+  }: {
+    /** Builds of the members: real artifacts or data (missing: their loadout's) */
+    arts: Partial<Record<CharacterKey, ICachedArtifact[] | Data>>
+    attacks: TeamOpt['attacks']
+    mainStatAssumptionLevel?: number
+    statFilters?: Partial<Record<CharacterKey, StatFilters>>
+    weapons?: Partial<Record<CharacterKey, ICachedWeapon>>
+    extraConditionals?: Partial<Record<CharacterKey, IConditionalValues>>
+    /** Who is on the field, unless an attack says otherwise (default: the first member) */
+    onField?: CharacterKey
+    /** Extra bonus stats per member (`teamOptBonusStats`) */
+    bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    /** Members with another level, ascension or talent levels */
+    characters?: Partial<Record<CharacterKey, CharacterOverride>>
+    /** Conditionals over the members' own (`TeamDataOverrides.conditionalOverrides`) */
+    conditionalOverrides?: Partial<
+      Record<CharacterKey, Record<string, Record<string, string>>>
+    >
+    /** The enemy's stats over the team's own (another RES, as a boss's fight changes it) */
+    enemyOverride?: Partial<Record<string, number>>
+  }
+): TeamOptEvaluation | undefined {
+  const nodes = teamRotationNodes(database, teamId, gender, {
+    conditionalOverrides,
+    arts,
+    attacks,
+    mainStatAssumptionLevel,
+    statFilters,
+    weapons,
+    extraConditionals,
+    onField,
+    bonusStats,
+    characters,
+    enemyOverride,
+  })
+  if (!nodes) return undefined
+  return evaluateTeamNodes(database, teamId, attacks, nodes)
+}
+
+/** `evaluateTeamRotation` from the team's formulas already built (`teamRotationNodes`) */
+export function evaluateTeamNodes(
+  database: ArtCharDatabase,
+  teamId: string,
+  attacks: TeamOpt['attacks'],
+  nodes: NonNullable<ReturnType<typeof teamRotationNodes>>
+): TeamOptEvaluation {
+  const result: TeamOptEvaluation = {
+    total: 0,
+    members: {},
+    attacks: {},
+    unmet: {},
+  }
+  for (const { characterKey } of teamOptMembers(database, teamId)) {
+    result.members[characterKey] = 0
+    result.attacks[characterKey] = (attacks[characterKey] ?? []).map(() => 0)
+  }
+  for (const { characterKey, attack, node } of nodes.terms) {
+    const value = constValue(node) || 0
+    result.total += value
+    result.members[characterKey] = (result.members[characterKey] ?? 0) + value
+    const perAttack = (result.attacks[characterKey] ??= [])
+    perAttack[attack] = (perAttack[attack] ?? 0) + value
+  }
+  for (const { characterKey, index, path, value, min } of nodes.constraints) {
+    const reached = constValue(value)
+    if (reached >= min) continue
+    ;(result.unmet[characterKey] ??= []).push(index)
+    ;((result.shortfalls ??= {})[characterKey] ??= []).push({
+      path,
+      value: reached,
+      min,
+    })
+  }
+  return result
+}

@@ -1,23 +1,23 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   ParsedRotation,
   RotationAction,
   RotationTimingSettings,
   SimulationResult,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
 import {
   actionFrameKey,
-  CharacterName,
   FIRST_ROTATIONS,
   firstRotations,
   flatActions,
   frameOverrides,
   openerActions,
-  STEADY_RANGE,
   seconds as plainSeconds,
-} from '@genshin-optimizer/gi/ui'
+  STEADY_RANGE,
+} from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded'
@@ -61,7 +61,7 @@ export {
   timingPing,
   withPing,
   withSwapFrames,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
 
 /** Frames as seconds with 2 decimals, in the site's decimal separator ("1.25" / "1,25") */
 export const seconds = (frames: number) =>

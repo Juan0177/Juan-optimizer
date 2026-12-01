@@ -1,10 +1,6 @@
 # dm
 
-This library was generated with [Nx](https://nx.dev).
-
-## Building
-
-Run `nx build dm` to build the library.
+Generates the game data from the dump (`yarn gen-file`). Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
 
 ## Update Datamine
 

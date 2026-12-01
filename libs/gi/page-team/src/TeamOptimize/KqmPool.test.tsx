@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -32,7 +32,17 @@ const weapons = vi.hoisted(() => ({
   standard5: ['SkyA'],
   wish5: ['FiveA'],
 }))
-vi.mock('@genshin-optimizer/gi/ui', () => {
+vi.mock('@genshin-optimizer/gi/ui', () => ({
+  CharacterName: ({ characterKey }: { characterKey: string }) => (
+    <>{characterKey}</>
+  ),
+}))
+vi.mock('@genshin-optimizer/engine/energy', () => ({
+  calculateEnergyRecharge: vi.fn(),
+  energyCalcWeapons: vi.fn(),
+  updateEnergyCalcMember: vi.fn(),
+}))
+vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => {
   const groupOf = (key: string) =>
     (['bp', 'wish4', 'standard5', 'wish5'] as const).find((g) =>
       (weapons[g] as string[]).includes(key)
@@ -42,9 +52,6 @@ vi.mock('@genshin-optimizer/gi/ui', () => {
     KQM_WEAPON_LIST: 2,
     kqmWeapons: () => all.map((key) => ({ key, refinement: 1 })),
     kqmLockedWeapon: () => undefined,
-    CharacterName: ({ characterKey }: { characterKey: string }) => (
-      <>{characterKey}</>
-    ),
     kqmWeaponGroup: groupOf,
     kqmExcludedWeapons: (kqm: { excludedWeapons?: string[] }) =>
       new Set(

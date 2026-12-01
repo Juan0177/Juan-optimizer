@@ -1,4 +1,4 @@
-import type { SimHit } from '@genshin-optimizer/gi/ui'
+import type { SimHit } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
 import {
   applicationsOf,

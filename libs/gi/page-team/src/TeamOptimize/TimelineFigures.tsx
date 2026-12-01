@@ -1,26 +1,28 @@
 import { valueString } from '@genshin-optimizer/common/util'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  evaluateTeamNodes,
+  evaluateTeamRotation,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type {
   SimBuffOwner,
   SimHit,
   SimulationResult,
-  TeamData,
-  TeamDataOverrides,
-  TeamOptEvaluation,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/sim'
+import { rotationAttacks } from '@genshin-optimizer/engine/sim'
+import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   attackHitData,
-  evaluateTeamNodes,
-  evaluateTeamRotation,
   getTeamDataWith,
-  resolveInfo,
-  rotationAttacks,
   teamOptBonusStats,
   teamOptMembers,
   teamRotationNodes,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/team'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { resolveInfo } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HitStats } from './AttackEditor'

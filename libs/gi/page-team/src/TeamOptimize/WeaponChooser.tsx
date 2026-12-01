@@ -17,6 +17,27 @@ import {
   objClearEmpties,
   objPathValue,
 } from '@genshin-optimizer/common/util'
+import {
+  energyWeaponPerBurst,
+  isCalcEnergyWeapon,
+  isFavonius,
+  updateEnergyCalcMember,
+} from '@genshin-optimizer/engine/energy'
+import type {
+  TeamOptMember,
+  WeaponCalculatorImpact,
+} from '@genshin-optimizer/engine/team'
+import {
+  canAssignTeamWeapons,
+  DEFAULT_WEAPON_MIN_LEVEL,
+  DEFAULT_WEAPON_MIN_RARITY,
+  hasEnergyRequirement,
+  isDefaultTeamOptWeapon,
+  isEnergyWeapon,
+  isWeaponGloballyExcluded,
+  teamOptCurrentWeapons,
+  weaponCalculatorImpact,
+} from '@genshin-optimizer/engine/team'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type {
   CharacterKey,
@@ -42,30 +63,13 @@ import {
 import type { DocumentConditional } from '@genshin-optimizer/gi/sheets'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import type {
-  TeamData,
-  TeamOptMember,
-  WeaponCalculatorImpact,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
-  canAssignTeamWeapons,
-  DEFAULT_WEAPON_MIN_LEVEL,
-  DEFAULT_WEAPON_MIN_RARITY,
-  energyWeaponPerBurst,
-  hasEnergyRequirement,
-  isCalcEnergyWeapon,
-  isDefaultTeamOptWeapon,
-  isEnergyWeapon,
-  isFavonius,
-  isWeaponGloballyExcluded,
   LocationName,
-  teamOptCurrentWeapons,
-  updateEnergyCalcMember,
   WeaponEditor,
   WeaponName,
   WeaponSelectionModal,
-  weaponCalculatorImpact,
 } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'

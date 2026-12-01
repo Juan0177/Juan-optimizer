@@ -18,8 +18,10 @@
       "!!libs/gi/dm/HakushinData",
       "!!.nx/cache",
       "!!.nx/workspace-data",
+      "!!engine",
       "!**/*_gen.json",
-      "!libs/gi/stats/Data",
+      "!apps/frontend/seo-builds.json",
+      "!libs/gi/ui/src/changelog/changelog.json",
       "!libs/**/*/localization/assets/locales/**/*/*.json"
     ]
   },

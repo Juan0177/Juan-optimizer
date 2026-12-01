@@ -1,7 +1,3 @@
 # gi-db-ui
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-db-ui` to execute the unit tests via [Jest](https://jestjs.io).
+React hooks and context for the database. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

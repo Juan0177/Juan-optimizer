@@ -1,16 +1,11 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
+import { teamRotationSearchSetup } from '@genshin-optimizer/engine/optimizers/rotation'
+import type { TeamOptWorkerReply } from '@genshin-optimizer/engine/optimizers/team'
+import { disposeTeamOptWorkerPool } from '@genshin-optimizer/engine/optimizers/team'
+import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import type {
-  RotationCandidate,
-  TeamOptWorkerReply,
-} from '@genshin-optimizer/gi/ui'
-import {
-  disposeTeamOptWorkerPool,
-  parseFrameData,
-  parseTiming,
-  teamRotationSearchSetup,
-} from '@genshin-optimizer/gi/ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { betterRotationCandidates, confirmReserveMs } from './RotationSearch'
 import { fullRotationSearch } from './rotationSearchFull'

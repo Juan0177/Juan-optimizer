@@ -1,4 +1,22 @@
 import type {
+  DamageTimes,
+  ElectroHits,
+  FightCycle,
+  FightTeam,
+} from '@genshin-optimizer/engine/fight'
+import { MOONGECKO, resMultiplier } from '@genshin-optimizer/engine/fight'
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
+import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
+import { icdTracker } from '@genshin-optimizer/engine/sim'
+import type { BonusStats, TeamOptMember } from '@genshin-optimizer/engine/team'
+import {
+  addBonusStats,
+  simulateWrittenAsync,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
+import type {
   CharacterKey,
   ElementWithPhyKey,
 } from '@genshin-optimizer/gi/consts'
@@ -6,28 +24,7 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import type {
-  BonusStats,
-  DamageTimes,
-  ElectroHits,
-  FightCycle,
-  FightTeam,
-  KqmBuild,
-  SimHit,
-  SimulationResult,
-  TeamData,
-  TeamOptEvaluation,
-  TeamOptMember,
-} from '@genshin-optimizer/gi/ui'
-import {
-  addBonusStats,
-  evaluateTeamRotation,
-  icdTracker,
-  MOONGECKO,
-  resMultiplier,
-  simulateWrittenAsync,
-  teamOptMembers,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
 import {
   startTransition,
@@ -37,14 +34,13 @@ import {
   useRef,
   useState,
 } from 'react'
-import { attackElement } from './DamageShare'
+import { attackElement } from './attackElement'
+import { useMemberNames, useSimTeam } from './rotationReplay'
 import {
   rotationIdOf,
   useAppliedRotation,
-  useMemberNames,
   useRotationSettings,
-  useSimTeam,
-} from './RotationWriter'
+} from './rotationStore'
 
 /** What the team's written rotation does to the enemy, per second */
 export interface FightApplications {

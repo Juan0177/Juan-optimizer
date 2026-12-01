@@ -1,55 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import { allElementKeys } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkywardAtlas'
-
-const dmgBonus = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const eleBonus_ = Object.fromEntries(
-  allElementKeys.map((ele) => [
-    ele,
-    subscript(input.weapon.refinement, dmgBonus),
-  ])
-)
-const dmgPerc = [-1, 1.6, 2, 2.4, 2.8, 3.2]
-
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmgPerc, { unit: '%' }),
-      input.total.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      ...Object.fromEntries(
-        allElementKeys.map((ele) => [`${ele}_dmg_`, eleBonus_[ele]])
-      ),
-    },
-  },
-  { dmg }
-)
+const { data, dmg, eleBonus_, key } = weaponFormulas.SkywardAtlas
 
 const sheet: IWeaponSheet = {
   document: [

@@ -1,49 +1,20 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  input,
-  lookup,
-  naught,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SilvershowerHeartstrings'
+const {
+  blessingStacksArr,
+  burst_critRate_,
+  condBlessingStacks,
+  condBlessingStacksPath,
+  data,
+  hp_,
+  key,
+} = weaponFormulas.SilvershowerHeartstrings
+
 const [, trm] = trans('weapon', key)
-
-const stackHp_arrs = [
-  [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
-  [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
-  [-1, 0.4, 0.5, 0.6, 0.7, 0.8],
-]
-const burst_critRate_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-
-const blessingStacksArr = range(1, 3)
-const [condBlessingStacksPath, condBlessingStacks] = cond(key, 'blessingStacks')
-const hp_ = lookup(
-  condBlessingStacks,
-  objKeyMap(blessingStacksArr, (stack) =>
-    subscript(input.weapon.refinement, stackHp_arrs[stack - 1])
-  ),
-  naught
-)
-
-const burst_critRate_ = equal(
-  condBlessingStacks,
-  '3',
-  subscript(input.weapon.refinement, burst_critRate_arr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    hp_,
-    burst_critRate_,
-  },
-})
 
 const sheet: IWeaponSheet = {
   document: [

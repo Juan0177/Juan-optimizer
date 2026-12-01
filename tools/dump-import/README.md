@@ -30,10 +30,10 @@ such as "Detection Core" / "Gradient Beacons".
 
 ## 2. Register the character
 
-- `libs/gi/consts/src/character.ts` → add key to `allNonTravelerCharacterKeys` (alphabetical)
+- `engine/packages/data/consts/src/character.ts` → add key to `allNonTravelerCharacterKeys` (alphabetical)
 - `libs/gi/dm/src/mapping/character.ts` → `<avatarId>: '<Key>'`
 - Import from Enka's id table: `node tools/enka/gen-enka-data.mjs` (rewrites
-  `libs/gi/good/src/enka/enkaData_gen.json` from the mappings + the dump's skill depots; the
+  `engine/packages/model/good/src/enka/enkaData_gen.json` from the mappings + the dump's skill depots; the
   `enkaToGood` test fails when a character, weapon or set is missing from it)
 
 ## 3. Generate data + images from the dump (ONE generator at a time)
@@ -70,7 +70,7 @@ every other generated file from the snapshot (idempotent — safe to re-run; re-
 imported the dm library while the dump was linked). With Mitya/Danica/Anastasya all existing
 characters/weapons came out identical.
 
-Expected new files: `libs/gi/stats/Data/Characters/<Key>/{data,skillParam}.json`,
+Expected new files: `engine/packages/data/stats/Data/Characters/<Key>/{data,skillParam}.json`,
 `libs/gi/dm-localization/assets/locales/*/char_<Key>_gen.json`, `libs/gi/assets/src/gen/chars/<Key>/`.
 
 ## 4. Images
@@ -126,7 +126,7 @@ Done 2026-11-05 for **TorrentsOfSpring** (12517, claymore), **StarsealedEdict** 
 `WeaponExcelConfigData` / `ReliquarySetExcelConfigData` ids that are not in `libs/gi/dm/src/mapping/{weapon,artifact}.ts`
 (skip test items whose `skillAffix` is `[0, 0]`; read texts in `TextMapEN` *and* `TextMap_MediumEN`).
 
-1. Register: `libs/gi/consts/src/{weapon,artifact}.ts` (alphabetical, per weapon type) and
+1. Register: `engine/packages/data/consts/src/{weapon,artifact}.ts` (alphabetical, per weapon type) and
    `libs/gi/dm/src/mapping/{weapon,artifact}.ts` (`<id>: '<Key>'`). Until the sheets exist (step 5) the
    Optimize tab crashes (`getArtSheet(...)` undefined): do steps 1–5 in one go.
 2. `use_dump.sh` → `snapshot.sh` → gen targets one at a time: gi-stats, gi-dm-localization, gi-assets-data.
@@ -220,7 +220,7 @@ tools/dump-import/restore_dm.sh   # unlink dump + restore official deobf.ts
   C4 ×1.3. Matches community notes (16/16/16/0, C1 48/48/48/12).
   Burst Stellar hits are Stellar-Conduct by default, Stellar Swirl in Radiance: Stellar Swirl; skill Crown 2nd
   instance / Honor NA last instance are Stellar only while in Radiance.
-  A4: `stellarswirl_mult_` +10% — engine hook in `libs/gi/wr/src/reaction/stellar.ts` makes it scale the Stellar
+  A4: `stellarswirl_mult_` +10% — engine hook in `engine/packages/calc/wr/src/reaction/stellar.ts` makes it scale the Stellar
   Swirl reaction (incl. vortices) as well as direct Stellar Swirl hits. A4 Stellar-Conduct part (extra Polestar
   stacks) is left to the existing Polestar stack setting (note shown in the sheet).
   Not modelled: Sealing timers/meters, 8s Accolades linger, C6 "possesses everyone's Accolades" for the C6 Doom hit.

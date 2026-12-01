@@ -10,8 +10,8 @@ import type { SxProps } from '@mui/material'
 import { Box } from '@mui/material'
 import { useContext } from 'react'
 import { DataContext } from '../../context'
-import { HeaderDisplay } from '../DocumentDisplay'
-import { FieldsDisplay } from '../FieldDisplay'
+import { HeaderDisplay } from '../sheet/DocumentDisplay'
+import { FieldsDisplay } from '../sheet/FieldDisplay'
 import { ConditionalSelector } from './ConditionalSelector'
 
 type ConditionalDisplayProps = {

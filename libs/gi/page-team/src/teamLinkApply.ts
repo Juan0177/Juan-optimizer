@@ -1,22 +1,13 @@
+import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
+import { withPing, withSwapFrames } from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
-import type {
-  RotationTimingSettings,
-  TeamLink,
-  TeamLinkTeam,
-} from '@genshin-optimizer/gi/ui'
-import {
-  createTeamFromLink,
-  withPing,
-  withSwapFrames,
-} from '@genshin-optimizer/gi/ui'
+import type { TeamLink, TeamLinkTeam } from '@genshin-optimizer/gi/ui'
+import { createTeamFromLink } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
-import {
-  applySavedRotationAsync,
-  rotationIdOf,
-  setWrittenRotation,
-} from './TeamOptimize/RotationWriter'
+import { applySavedRotationAsync } from './TeamOptimize/rotationReplay'
+import { rotationIdOf, setWrittenRotation } from './TeamOptimize/rotationStore'
 
 /**
  * A link's team imported as a new team (`createTeamFromLink`), its rotation written and played on

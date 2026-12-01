@@ -30,11 +30,11 @@ import { Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExcludeIcon, OptimizationIcon } from '../../consts'
 import { LocationFilterMultiAutocomplete } from '../character/LocationFilterMultiAutocomplete'
-import { SubstatMultiAutocomplete } from '../SubstatMultiAutocomplete'
 import { ArtifactSlotToggle, QuietStars } from '../toggles'
 import { ArtifactMainStatMultiAutocomplete } from './ArtifactMainStatMultiAutocomplete'
 import { ArtifactSetMultiAutocomplete } from './ArtifactSetMultiAutocomplete'
 import { RangeFilterRow } from './RangeFilterRow'
+import { SubstatMultiAutocomplete } from './SubstatMultiAutocomplete'
 import { SubstatToggle } from './SubstatToggle'
 
 const lockedValues = ['locked', 'unlocked'] as const

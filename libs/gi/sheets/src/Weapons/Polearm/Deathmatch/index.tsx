@@ -1,43 +1,12 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  input,
-  lookup,
-  naught,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'Deathmatch'
+const { atk_, condStack, condStackPath, data, def_, key } =
+  weaponFormulas.Deathmatch
 
 const [, trm] = trans('weapon', key)
-
-const [condStackPath, condStack] = cond(key, 'stack')
-const atkDefInc = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const atkInc = [-1, 0.24, 0.3, 0.36, 0.42, 0.48]
-const atk_ = lookup(
-  condStack,
-  {
-    oneOrNone: subscript(input.weapon.refinement, atkInc, { unit: '%' }),
-    moreThanOne: subscript(input.weapon.refinement, atkDefInc, { unit: '%' }),
-  },
-  naught
-)
-const def_ = equal(
-  condStack,
-  'moreThanOne',
-  subscript(input.weapon.refinement, atkDefInc, { unit: '%' })
-)
-
-export const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    def_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

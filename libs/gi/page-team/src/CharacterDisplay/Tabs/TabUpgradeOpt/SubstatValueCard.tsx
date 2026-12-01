@@ -16,7 +16,6 @@ import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import type {
   MainStatPiece,
   MainStatValueResult,
-  RollSize,
   SubstatGain,
   SubstatValueResult,
 } from '@genshin-optimizer/gi/ui'
@@ -28,6 +27,7 @@ import {
   StatWithUnit,
   statName,
 } from '@genshin-optimizer/gi/ui'
+import type { RollSize } from '@genshin-optimizer/gi/util'
 import { artDisplayValue } from '@genshin-optimizer/gi/util'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'

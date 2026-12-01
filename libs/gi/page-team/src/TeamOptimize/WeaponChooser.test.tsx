@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
+import {
+  defaultEnergyCalculator,
+  updateEnergyCalcMember,
+} from '@genshin-optimizer/engine/energy'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { isWeaponGloballyExcluded } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
-import type { TeamOptMember } from '@genshin-optimizer/gi/ui'
-import {
-  defaultEnergyCalculator,
-  isWeaponGloballyExcluded,
-  updateEnergyCalcMember,
-} from '@genshin-optimizer/gi/ui'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   cleanup,

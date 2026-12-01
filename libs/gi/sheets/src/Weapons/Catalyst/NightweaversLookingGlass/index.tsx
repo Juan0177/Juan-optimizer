@@ -1,88 +1,29 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  equalStr,
-  infoMut,
-  input,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, nonStackBuff, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal } from '@genshin-optimizer/gi/wr'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'NightweaversLookingGlass'
-const [, trm] = trans('weapon', key)
-
-const prayerEleMasArr = [-1, 60, 75, 90, 105, 120]
-const verseEleMasArr = [-1, 60, 75, 90, 105, 120]
-const bloom_dmg_arr = [-1, 1.2, 1.5, 1.8, 2.1, 2.4]
-const hb_burgeon_dmg_arr = [-1, 0.8, 1, 1.2, 1.4, 1.6]
-const lb_dmg_arr = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-
-const [condAfterHydroOrDendroPath, condAfterHydroOrDendro] = cond(
-  key,
-  'afterHydroOrDendro'
-)
-const prayerEleMas = equal(
+const {
+  both_bloom_dmg_,
+  both_bloom_dmg_inactive,
+  both_burgeon_dmg_,
+  both_burgeon_dmg_inactive,
+  both_hyperbloom_dmg_,
+  both_hyperbloom_dmg_inactive,
+  both_lunarbloom_dmg_,
+  both_lunarbloom_dmg_inactive,
   condAfterHydroOrDendro,
-  'on',
-  subscript(input.weapon.refinement, prayerEleMasArr)
-)
-
-const [condAfterLunarBloomPath, condAfterLunarBloom] = cond(
-  key,
-  'afterLunarBloom'
-)
-const verseEleMas = equal(
+  condAfterHydroOrDendroPath,
   condAfterLunarBloom,
-  'on',
-  subscript(input.weapon.refinement, verseEleMasArr)
-)
+  condAfterLunarBloomPath,
+  data,
+  key,
+  prayerEleMas,
+  verseEleMas,
+} = weaponFormulas.NightweaversLookingGlass
 
-const nonstackWrite = equalStr(
-  condAfterHydroOrDendro,
-  'on',
-  equalStr(condAfterLunarBloom, 'on', input.charKey)
-)
-const [both_bloom_dmg_, both_bloom_dmg_inactive] = nonStackBuff(
-  'nightweaver',
-  'bloom_dmg_',
-  subscript(input.weapon.refinement, bloom_dmg_arr, { unit: '%' })
-)
-const [both_hyperbloom_dmg_, both_hyperbloom_dmg_inactive] = nonStackBuff(
-  'nightweaver',
-  'hyperbloom_dmg_',
-  subscript(input.weapon.refinement, hb_burgeon_dmg_arr, { unit: '%' })
-)
-const [both_burgeon_dmg_, both_burgeon_dmg_inactive] = nonStackBuff(
-  'nightweaver',
-  'burgeon_dmg_',
-  subscript(input.weapon.refinement, hb_burgeon_dmg_arr, { unit: '%' })
-)
-const [both_lunarbloom_dmg_, both_lunarbloom_dmg_inactive] = nonStackBuff(
-  'nightweaver',
-  'lunarbloom_dmg_',
-  subscript(input.weapon.refinement, lb_dmg_arr, { unit: '%' })
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas: sum(prayerEleMas, verseEleMas),
-  },
-  teamBuff: {
-    nonStacking: {
-      nightweaver: nonstackWrite,
-    },
-    premod: {
-      bloom_dmg_: both_bloom_dmg_,
-      hyperbloom_dmg_: both_hyperbloom_dmg_,
-      burgeon_dmg_: both_burgeon_dmg_,
-      lunarbloom_dmg_: both_lunarbloom_dmg_,
-    },
-  },
-})
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [
@@ -96,7 +37,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(prayerEleMas, { path: 'eleMas' }),
+              node: prayerEleMas,
             },
             {
               text: stg('duration'),
@@ -118,7 +59,7 @@ const sheet: IWeaponSheet = {
         on: {
           fields: [
             {
-              node: infoMut(verseEleMas, { path: 'eleMas' }),
+              node: verseEleMas,
             },
             {
               text: stg('duration'),

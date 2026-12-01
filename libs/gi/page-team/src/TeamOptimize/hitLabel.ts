@@ -1,5 +1,5 @@
+import { REACTION_NAMES } from '@genshin-optimizer/engine/sim'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
-import { REACTION_NAMES } from '@genshin-optimizer/gi/ui'
 
 /**
  * An attack's name in the hit list, with its reaction: "Frostfall Storm (Melt)". The simulation's

@@ -1,13 +1,5 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import type {
-  ArtifactSetKey,
-  CharacterKey,
-  WeaponKey,
-} from '@genshin-optimizer/gi/consts'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  KqmSets,
   TeamOptMemberOptions,
   TeamOptOption,
   TeamOptPick,
@@ -16,12 +8,17 @@ import type {
   TeamOptResult,
   TeamOptSession,
   TeamOptSetChoice,
-} from '@genshin-optimizer/gi/ui'
-import {
-  bentoTileSx,
-  CharacterName,
-  teamOptSetKey,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptSetKey } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { KqmSets } from '@genshin-optimizer/gi/solver'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import { bentoTileSx, CharacterName } from '@genshin-optimizer/gi/ui'
 import LeaderboardRoundedIcon from '@mui/icons-material/LeaderboardRounded'
 import UndoIcon from '@mui/icons-material/Undo'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'

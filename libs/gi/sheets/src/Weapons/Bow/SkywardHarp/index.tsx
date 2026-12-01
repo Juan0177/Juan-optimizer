@@ -1,43 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  percent,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkywardHarp'
-
-const critd_s = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const dmgPerc = percent(1.25)
-const critDMG_ = subscript(input.weapon.refinement, critd_s)
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(prod(dmgPerc, input.total.atk), 'elemental', {
-    hit: { ele: constant('physical') },
-  })
-)
-
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      critDMG_,
-    },
-  },
-  {
-    dmg,
-  }
-)
+const { critDMG_, data, dmg, key } = weaponFormulas.SkywardHarp
 
 const sheet: IWeaponSheet = {
   document: [

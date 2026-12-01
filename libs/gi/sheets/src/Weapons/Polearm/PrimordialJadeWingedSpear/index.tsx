@@ -1,41 +1,12 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'PrimordialJadeWingedSpear'
+const { all_dmg_, atk_, condStack, condStackPath, data, key } =
+  weaponFormulas.PrimordialJadeWingedSpear
 
-const [condStackPath, condStack] = cond(key, 'stack')
-const atkInc = [-1, 0.032, 0.039, 0.046, 0.053, 0.06]
-const allDmgInc = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-const atk_ = lookup(
-  condStack,
-  objKeyMap(range(1, 7), (i) =>
-    prod(subscript(input.weapon.refinement, atkInc, { unit: '%' }), i)
-  ),
-  naught
-)
-const all_dmg_ = equal(
-  condStack,
-  '7',
-  subscript(input.weapon.refinement, allDmgInc, { unit: '%' })
-)
-export const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    all_dmg_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

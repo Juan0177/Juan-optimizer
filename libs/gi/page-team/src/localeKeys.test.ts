@@ -14,8 +14,9 @@ const scanned = [
   'libs/gi/page-team/src',
   'libs/gi/ui/src/components/enemy',
   'libs/gi/ui/src/components/team',
-  'libs/gi/ui/src/components/EnemyEditor.tsx',
-  'libs/gi/ui/src/util/teamOpt',
+  // (Team optimize's logic, moved into the engine by Stellar 1.59.1)
+  'engine/packages/optimizers',
+  'engine/packages/team/src',
 ]
 const langs = ['en', 'it']
 

@@ -1,30 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  greaterEq,
-  input,
-  subscript,
-  tally,
-  unequal,
-} from '@genshin-optimizer/gi/wr'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { unequal } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'BalladOfTheFjords'
-
-const eleMasArr = [-1, 120, 150, 180, 210, 240]
-const eleMas = greaterEq(
-  tally.ele,
-  3,
-  subscript(input.weapon.refinement, eleMasArr)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas,
-  },
-})
+const { data, eleMas, key } = weaponFormulas.BalladOfTheFjords
 
 const sheet: IWeaponSheet = {
   document: [

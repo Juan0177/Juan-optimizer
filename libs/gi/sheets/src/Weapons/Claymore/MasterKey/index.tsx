@@ -1,46 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  greaterEq,
-  input,
-  subscript,
-  sum,
-  tally,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'MasterKey'
-
-const eleMasarr = [-1, 60, 75, 90, 105, 120]
-const gleam_eleMasarr = [-1, 60, 75, 90, 105, 120]
-
-const [condAfterReactionPath, condAfterReaction] = cond(key, 'afterReaction')
-
-const eleMas = equal(
-  input.weapon.key,
-  key,
-  subscript(input.weapon.refinement, eleMasarr)
-)
-const gleam_eleMas = equal(
-  input.weapon.key,
-  key,
-  greaterEq(
-    tally.moonsign,
-    2,
-    subscript(input.weapon.refinement, gleam_eleMasarr)
-  )
-)
-// (only after a reaction the wielder triggers: kqmsim masterkey.go)
-const totalEleMas = equal(condAfterReaction, 'on', sum(eleMas, gleam_eleMas))
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    eleMas: totalEleMas,
-  },
-})
+const { condAfterReaction, condAfterReactionPath, data, key, totalEleMas } =
+  weaponFormulas.MasterKey
 
 const sheet: IWeaponSheet = {
   document: [

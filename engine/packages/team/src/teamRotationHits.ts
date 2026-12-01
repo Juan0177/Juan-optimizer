@@ -1,0 +1,324 @@
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  ICachedWeapon,
+  TeamOpt,
+  TeamOptAttack,
+} from '@genshin-optimizer/gi/db'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
+import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { NumNode } from '@genshin-optimizer/gi/wr'
+import type { AttackSegment } from './attackSegments'
+import { attackSegments, groupKey } from './attackSegments'
+import type { TeamDataOverrides } from './data'
+import { getTeamDataWith } from './data'
+import type { BonusStats, BuffRef } from './members'
+import { teamOptMembers } from './members'
+import {
+  contextSource,
+  reactionAttackNode,
+  snapshotReader,
+  viewOf,
+} from './teamSources'
+
+/** A run of an attack's hits (`AttackSegment`) and one of them, as the app computes it */
+export interface TeamOptHit extends AttackSegment {
+  /** One hit's damage, its formula included (undefined: the attack has no such node) */
+  hit: CalcResult<number> | undefined
+}
+
+/**
+ * Every attack's hits, run by run, each with one hit's damage as the character's page computes
+ * it (so with its formula and the values it uses), in the team the rotation counts: the given
+ * builds, each attack's own buffs, states, hit mode, reaction and member on the field, the extra
+ * buffs. The rotation's damage per attack is the sum of `hits × hit` over its runs.
+ */
+export function teamRotationHits(
+  ...args: Parameters<typeof teamRotationHitSteps>
+): Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined {
+  const steps = teamRotationHitSteps(...args)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/**
+ * `teamRotationHits`, in slices of a few milliseconds with the page's other tasks between them (a
+ * team's hits take up to a second)
+ */
+export async function teamRotationHitsAsync(
+  args: Parameters<typeof teamRotationHitSteps>
+): Promise<Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
+  const steps = teamRotationHitSteps(...args)
+  let slice = performance.now()
+  let step = steps.next()
+  while (!step.done) {
+    if (performance.now() - slice > 8) {
+      await yieldTask()
+      slice = performance.now()
+    }
+    step = steps.next()
+  }
+  return step.value
+}
+
+function* teamRotationHitSteps(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  {
+    arts = {},
+    attacks,
+    mainStatAssumptionLevel = 0,
+    weapons,
+    onField,
+    bonusStats,
+  }: {
+    /** Artifacts per member (data or real ones); members without an entry use their loadout's */
+    arts?: Partial<Record<CharacterKey, ICachedArtifact[]>>
+    attacks: TeamOpt['attacks']
+    mainStatAssumptionLevel?: number
+    weapons?: Partial<Record<CharacterKey, ICachedWeapon>>
+    /** Who is on the field, unless an attack says otherwise (default: the first member) */
+    onField?: CharacterKey
+    /** Extra bonus stats per member (`teamOptBonusStats`) */
+    bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+  }
+): Generator<void, Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
+  const members = teamOptMembers(database, teamId)
+  const memberKeys = members.map((m) => m.characterKey)
+  const defaultActive =
+    onField && memberKeys.includes(onField) ? onField : memberKeys[0]
+  if (!defaultActive) return undefined
+  // one team calculation per group of hits (as `teamRotationNodes`)
+  const teams = new Map<string, ReturnType<typeof uiDataForTeam> | undefined>()
+  const source = contextSource(database, teamId, gender, {
+    arts,
+    mainStatAssumptionLevel,
+    weapons,
+    bonusStats,
+  })
+  const snapshotFor = snapshotReader(source)
+  const teamFor = (
+    excluded: BuffRef[],
+    states: readonly (BuffRef & { value: string })[],
+    active: CharacterKey
+  ) => {
+    const key = `${groupKey(excluded, states)}@${active}`
+    if (!teams.has(key)) {
+      const teamData = getTeamDataWith(database, teamId, {
+        arts,
+        excluded,
+        states,
+        mainStatAssumptionLevel,
+        weapons,
+        bonusStats,
+      })
+      teams.set(
+        key,
+        teamData?.[active]
+          ? uiDataForTeam(
+              { [active]: teamData[active], ...teamData },
+              gender,
+              active
+            )
+          : undefined
+      )
+    }
+    return teams.get(key)
+  }
+  const result: Partial<Record<CharacterKey, TeamOptHit[][]>> = {}
+  for (const { characterKey, teamChar } of members) {
+    const list: TeamOptHit[][] = []
+    result[characterKey] = list
+    for (const def of attacks[characterKey] ?? []) {
+      const active =
+        def.onField && memberKeys.includes(def.onField)
+          ? def.onField
+          : defaultActive
+      const runs: TeamOptHit[] = []
+      list.push(runs)
+      for (const { hits, excluded } of attackSegments(def)) {
+        const team = teamFor(excluded, def.states ?? [], active)
+        const target = team?.[characterKey]?.target
+        const workerData = target?.data[0]
+        const node =
+          workerData &&
+          team &&
+          reactionAttackNode(
+            viewOf(team),
+            characterKey,
+            def,
+            teamChar.hitMode,
+            snapshotFor,
+            source
+          )
+        runs.push({
+          hits,
+          excluded,
+          hit: node && target ? target.get(node) : undefined,
+        })
+        yield
+      }
+    }
+  }
+  return result
+}
+
+/**
+ * One hit of `attack` (one of its first hits, with the buffs those get) as the rotation computes
+ * it: `characterKey`'s data during it, and the hit's damage (with its formula). Where the attack
+ * editor reads the stats the hit uses, and what each buff gives the attacker (this with the buff
+ * up, against this without it).
+ */
+export function attackHitData(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  {
+    attack,
+    characterKey,
+    mainStatAssumptionLevel = 0,
+    onField,
+    bonusStats,
+    overrides,
+  }: {
+    attack: TeamOptAttack
+    characterKey: CharacterKey
+    mainStatAssumptionLevel?: number
+    /** Who is on the field, unless the attack says otherwise (default: the first member) */
+    onField?: CharacterKey
+    /** Extra bonus stats per member (`teamOptBonusStats`) */
+    bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    /** Other builds than the members' own (KQM theorycrafting's: `kqmTeamOverrides`) */
+    overrides?: TeamDataOverrides
+  }
+): { target: UIData; hit: CalcResult | undefined } | undefined {
+  const members = teamOptMembers(database, teamId)
+  const keys = members.map((m) => m.characterKey)
+  const member = members.find((m) => m.characterKey === characterKey)
+  if (!member) return undefined
+  const active =
+    attack.onField && keys.includes(attack.onField)
+      ? attack.onField
+      : onField && keys.includes(onField)
+        ? onField
+        : keys[0]
+  // (an attack of no hits: one, as it would be)
+  const [first] = attackSegments({ ...attack, hits: Math.max(attack.hits, 1) })
+  const teamData = getTeamDataWith(database, teamId, {
+    ...overrides,
+    excluded: first?.excluded ?? [],
+    states: attack.states ?? [],
+    mainStatAssumptionLevel,
+    bonusStats: overrides?.bonusStats ?? bonusStats,
+  })
+  if (!teamData?.[active]) return undefined
+  const ui = uiDataForTeam(
+    { [active]: teamData[active], ...teamData },
+    gender,
+    active
+  )
+  const target = ui?.[characterKey]?.target
+  if (!target) return undefined
+  const source = contextSource(database, teamId, gender, {
+    mainStatAssumptionLevel,
+    bonusStats,
+  })
+  const node = reactionAttackNode(
+    viewOf(ui),
+    characterKey,
+    attack,
+    member.teamChar.hitMode,
+    snapshotReader(source),
+    source
+  )
+
+  return { target, hit: node ? target.get(node) : undefined }
+}
+
+/** Damage rolls for mechanics with damage thresholds. Shared reactions roll each
+ * contributor independently, exactly as the rotation objective does. */
+export function attackDamageOutcomes(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  characterKey: CharacterKey,
+  attack: TeamOptAttack,
+  overrides: TeamDataOverrides = {}
+): { damage: number; probability: number }[] | undefined {
+  const member = teamOptMembers(database, teamId).find(
+    (m) => m.characterKey === characterKey
+  )
+  const active = attack.onField ?? characterKey
+  const teamData = getTeamDataWith(database, teamId, {
+    ...overrides,
+    excluded: [
+      ...(overrides.excluded ?? []),
+      ...attackSegments({ ...attack, hits: 1 })[0].excluded,
+    ],
+    states: [...(overrides.states ?? []), ...(attack.states ?? [])],
+  })
+  if (!member || !teamData?.[active]) return undefined
+  const ui = uiDataForTeam(
+    { [active]: teamData[active], ...teamData },
+    gender,
+    active
+  )
+  const target = ui[characterKey]?.target
+  if (!target) return undefined
+  const source = contextSource(database, teamId, gender, overrides)
+  const snapshotFor = snapshotReader(source)
+  const view = viewOf(ui)
+  const value = (node: NumNode | undefined) => node && target.get(node)?.value
+  const nodeFor = (hitMode: TeamOptAttack['hitMode']) =>
+    reactionAttackNode(
+      view,
+      characterKey,
+      { ...attack, hitMode },
+      member.teamChar.hitMode,
+      snapshotFor,
+      source
+    )
+  const rolls: { damage: number; probability: number }[] = []
+  if (attack.reactionContributors?.length) {
+    reactionAttackNode(
+      view,
+      characterKey,
+      { ...attack, hitMode: 'avgHit' },
+      member.teamChar.hitMode,
+      snapshotFor,
+      source,
+      (damage, probability) => {
+        const d = value(damage),
+          p = value(probability)
+        if (typeof d === 'number' && typeof p === 'number' && p > 0)
+          rolls.push({ damage: d, probability: p })
+      }
+    )
+  } else {
+    const base = value(nodeFor('hit')),
+      crit = value(nodeFor('critHit')),
+      average = value(nodeFor('avgHit'))
+    if (
+      typeof base !== 'number' ||
+      typeof crit !== 'number' ||
+      typeof average !== 'number'
+    )
+      return undefined
+    const chance =
+      crit === base
+        ? 0
+        : Math.max(0, Math.min(1, (average - base) / (crit - base)))
+    if (chance < 1) rolls.push({ damage: base, probability: 1 - chance })
+    if (chance > 0) rolls.push({ damage: crit, probability: chance })
+  }
+  return rolls.length &&
+    rolls.every(
+      (r) => Number.isFinite(r.damage) && Number.isFinite(r.probability)
+    )
+    ? rolls
+    : undefined
+}

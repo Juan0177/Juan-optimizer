@@ -1,11 +1,14 @@
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { nextPaint } from '@genshin-optimizer/gi/solver'
-import type { TeamOptResult, TeamOptRunJob } from '@genshin-optimizer/gi/ui'
+import type {
+  TeamOptResult,
+  TeamOptRunJob,
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   recalculateTeamOpt,
   startTeamOptWorker,
   TeamOptWorkerUnavailable,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { useEffect, useRef, useState } from 'react'
 
 type RefreshJob = TeamOptRunJob & {

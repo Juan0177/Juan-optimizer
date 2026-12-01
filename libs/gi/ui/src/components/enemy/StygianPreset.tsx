@@ -1,12 +1,15 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
 import { ColorText } from '@genshin-optimizer/common/ui'
+import type {
+  StygianPhaseKey,
+  StygianRes,
+} from '@genshin-optimizer/engine/fight'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import type { StygianPhaseKey, StygianRes } from './stygianBosses'
 
 /** A boss's name, as the game names its Fearless/Dire stage */
 export const stygianBossName = (t: TFunction, id: number) =>

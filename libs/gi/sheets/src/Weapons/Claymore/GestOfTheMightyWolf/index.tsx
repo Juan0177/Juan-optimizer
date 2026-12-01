@@ -1,51 +1,19 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  greaterEq,
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-  tally,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'GestOfTheMightyWolf'
-
-const dmg_arr = [-1, 0.075, 0.095, 0.115, 0.135, 0.155]
-const critDMG_arr = [-1, 0.075, 0.095, 0.115, 0.135, 0.155]
-const atkSPD_ = constant(0.1)
-
-const [condStacksPath, condStacks] = cond(key, 'stacks')
-const stacksArr = range(1, 4)
-const stacks = lookup(
+const {
+  atkSPD_,
   condStacks,
-
-  objKeyMap(stacksArr, (symbol) => constant(symbol)),
-  naught
-)
-const dmg_ = prod(
-  stacks,
-  subscript(input.weapon.refinement, dmg_arr, { unit: '%' })
-)
-const critDMG_ = greaterEq(
-  tally.hexerei,
-  2,
-  prod(stacks, subscript(input.weapon.refinement, critDMG_arr, { unit: '%' }))
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    all_dmg_: dmg_,
-    critDMG_,
-    atkSPD_,
-  },
-})
+  condStacksPath,
+  critDMG_,
+  data,
+  dmg_,
+  key,
+  stacksArr,
+} = weaponFormulas.GestOfTheMightyWolf
 
 const sheet: IWeaponSheet = {
   document: [

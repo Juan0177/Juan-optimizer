@@ -1,35 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'MitternachtsWaltz'
-
-const skill_dmg_s = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-const normal_dmg_s = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-
-const [condSkillPath, condSkill] = cond(key, 'EvernightDuetSkill')
-const [condNormalPath, condNormal] = cond(key, 'EvernightDuetNormal')
-
-const skill_dmg_ = equal(
-  condSkill,
-  'on',
-  subscript(input.weapon.refinement, skill_dmg_s)
-)
-const normal_dmg_ = equal(
+const {
   condNormal,
-  'on',
-  subscript(input.weapon.refinement, normal_dmg_s)
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    skill_dmg_,
-    normal_dmg_,
-  },
-})
+  condNormalPath,
+  condSkill,
+  condSkillPath,
+  data,
+  key,
+  normal_dmg_,
+  skill_dmg_,
+} = weaponFormulas.MitternachtsWaltz
 
 const sheet: IWeaponSheet = {
   document: [

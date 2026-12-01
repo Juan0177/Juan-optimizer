@@ -1,0 +1,406 @@
+import {
+  DBLocalStorage,
+  SandboxStorage,
+} from '@genshin-optimizer/common/database'
+import { ArtCharDatabase } from '../ArtCharDatabase'
+import { initCharTC } from './BuildTcDataManager'
+import { defLoadoutExportSetting, type LoadoutDatum } from './Team'
+
+describe('export and import test', () => {
+  const dbStorage = new DBLocalStorage(localStorage)
+  const dbIndex = 1
+  let database = new ArtCharDatabase(dbIndex, dbStorage)
+
+  beforeEach(() => {
+    dbStorage.clear()
+    database = new ArtCharDatabase(dbIndex, dbStorage)
+  })
+  test('exim', () => {
+    // Create a team [Raiden, null, bennett, null]
+
+    const raidenId = database.teamChars.new('RaidenShogun', {
+      optConfigId: database.optConfigs.new({
+        optimizationTarget: ['test'],
+      }),
+    })
+    database.builds.new({ characterKey: 'RaidenShogun' })
+    database.buildTcs.new(initCharTC('RaidenShogun', 'EngulfingLightning'))
+    expect(database.builds.forCharacter('RaidenShogun').length).toEqual(1)
+    expect(database.buildTcs.forCharacter('RaidenShogun').length).toEqual(1)
+
+    const bennettId = database.teamChars.new('Bennett')
+    database.builds.new({ characterKey: 'Bennett' })
+    database.buildTcs.new(initCharTC('Bennett', 'SapwoodBlade'))
+    const teamId = database.teams.new({
+      loadoutData: [
+        { teamCharId: raidenId } as LoadoutDatum,
+        undefined,
+        { teamCharId: bennettId } as LoadoutDatum,
+      ],
+    })
+
+    const dbTeam = database.teams.get(teamId)!
+    expect(dbTeam).toBeTruthy()
+    expect(dbTeam.loadoutData[0]?.teamCharId).toEqual(raidenId)
+    expect(dbTeam.loadoutData[2]?.teamCharId).toEqual(bennettId)
+
+    const exp = database.teams.export(teamId, [
+      {
+        convertbuilds: [],
+        convertEquipped: true,
+        convertTcBuilds: [],
+        exportCustomMultiTarget: [],
+      },
+      {
+        convertbuilds: [],
+        convertEquipped: true,
+        convertTcBuilds: [],
+        exportCustomMultiTarget: [],
+      },
+      {
+        convertbuilds: [],
+        convertEquipped: true,
+        convertTcBuilds: [],
+        exportCustomMultiTarget: [],
+      },
+    ])
+    expect(exp).toBeTruthy()
+    expect((exp as any).loadoutData[0].key).toEqual('RaidenShogun')
+    expect((exp as any).loadoutData[0].optConfig.optimizationTarget).toEqual([
+      'test',
+    ])
+
+    let res: object | undefined
+    expect(() => {
+      const json = JSON.stringify(exp)
+      res = JSON.parse(json)
+    }).not.toThrow()
+    expect(res).toBeTruthy()
+    const importTeamId = database.teams.import(exp)
+    const importTeam = database.teams.get(importTeamId)!
+    expect(importTeam).toBeTruthy()
+
+    const raidenTeamChar = database.teamChars.get(
+      importTeam.loadoutData[0]?.teamCharId
+    )
+    expect(raidenTeamChar?.key).toEqual('RaidenShogun')
+    expect(database.buildTcs.forCharacter('RaidenShogun').length).toEqual(2)
+    expect(
+      database.optConfigs.get(raidenTeamChar?.optConfigId)?.optimizationTarget
+    ).toEqual(['test'])
+    const bennettTeamChar = database.teamChars.get(
+      importTeam.loadoutData[2]?.teamCharId
+    )
+    expect(bennettTeamChar?.key).toEqual('Bennett')
+    expect(database.buildTcs.forCharacter('Bennett').length).toEqual(2)
+  })
+
+  test('migrates saved rotations and preserves both tabs across duplicate and transfer', () => {
+    const teamCharId = database.teamChars.new('Bennett')
+    const legacyId = 'team_0'
+    database.teams.set(legacyId, {
+      loadoutData: [{ teamCharId } as LoadoutDatum],
+    })
+    localStorage.setItem('teamOptRotationText_team_0', 'Bennett E N3')
+    localStorage.setItem('teamOptRotationText_team_0_kqm', 'Bennett Q')
+    localStorage.setItem('teamOptRotationOpener_team_0_kqm', 'Bennett E')
+    localStorage.setItem('teamOptRotationText_team_9', 'Deleted team')
+    const migration = database.teams.migrateLocalRotations(localStorage)
+    expect(migration.migrated.map(({ key }) => key)).toContain(
+      'teamOptRotationText_team_0'
+    )
+    // (a deleted team's rotation is dropped, not left for the user to assign)
+    expect(migration.migrated.map(({ key }) => key)).toContain(
+      'teamOptRotationText_team_9'
+    )
+    expect(localStorage.getItem('teamOptRotationText_team_0')).toBe(
+      'Bennett E N3'
+    )
+    database.teams.setRotationField(legacyId, 'Draft', 'Bennett E')
+
+    const copy = database.teams.duplicate(legacyId)
+    const imported = database.teams.import(
+      database.teams.export(legacyId, [defLoadoutExportSetting()])
+    )
+    for (const id of [copy, imported]) {
+      expect(id).toBeTruthy()
+      expect(database.teams.getRotationField(id, 'Text')).toBe('Bennett E N3')
+      expect(database.teams.getRotationField(id, 'Draft')).toBeUndefined()
+      expect(database.teams.getRotationField(`${id}_kqm`, 'Text')).toBe(
+        'Bennett Q'
+      )
+      expect(database.teams.getRotationField(`${id}_kqm`, 'Opener')).toBe(
+        'Bennett E'
+      )
+    }
+    database.teams.remove(legacyId)
+    expect(database.teams.getRotationField(legacyId, 'Text')).toBeUndefined()
+    expect(
+      database.teams.getRotationField(database.teams.new(), 'Text')
+    ).toBeUndefined()
+  })
+
+  test('gives a team its rotation after a member change, and keeps what the team already has', () => {
+    const teamCharId = database.teamChars.new('Bennett')
+    database.teams.set('team_0', {
+      loadoutData: [{ teamCharId } as LoadoutDatum],
+    })
+    database.teams.setRotationField('team_0_kqm', 'Text', 'Bennett Q')
+    localStorage.setItem('teamOptRotationText_team_0', 'Xiangling E Q')
+    localStorage.setItem('teamOptRotationText_team_0_kqm', 'Bennett E')
+    localStorage.setItem('teamOptRotationOpener_team_0', 'swap')
+
+    database.teams.migrateLocalRotations(localStorage)
+    expect(database.teams.getRotationField('team_0', 'Text')).toBe(
+      'Xiangling E Q'
+    )
+    expect(database.teams.getRotationField('team_0', 'Opener')).toBe('swap')
+    expect(database.teams.getRotationField('team_0_kqm', 'Text')).toBe(
+      'Bennett Q'
+    )
+  })
+
+  test('a team ID shared by two slots: a rotation naming members goes to the slot that has them, one naming nobody to both', () => {
+    const backup = new ArtCharDatabase(2, new SandboxStorage())
+    const legacyId = 'team_0'
+    const bennett = database.teamChars.new('Bennett')
+    const xiangling = backup.teamChars.new('Xiangling')
+    database.teams.set(legacyId, {
+      loadoutData: [{ teamCharId: bennett } as LoadoutDatum],
+    })
+    backup.teams.set(legacyId, {
+      loadoutData: [{ teamCharId: xiangling } as LoadoutDatum],
+    })
+    const textKey = 'teamOptRotationText_team_0'
+    const ambiguousKey = 'teamOptRotationTiming_team_0_kqm'
+    localStorage.setItem(textKey, 'Xiangling E')
+    localStorage.setItem(ambiguousKey, '{"edits":{}}')
+
+    const migration = database.teams.migrateLocalRotations(localStorage, [
+      backup.teams,
+    ])
+    expect(migration.migrated.map(({ key }) => key).sort()).toEqual(
+      [ambiguousKey, textKey].sort()
+    )
+    expect(backup.teams.getRotationField(legacyId, 'Text')).toBe('Xiangling E')
+    expect(database.teams.getRotationField(legacyId, 'Text')).toBeUndefined()
+    for (const teams of [database.teams, backup.teams])
+      expect(teams.getRotationField(`${legacyId}_kqm`, 'Timing')).toBe(
+        '{"edits":{}}'
+      )
+    expect(localStorage.getItem(textKey)).toBe('Xiangling E')
+    expect(localStorage.getItem(ambiguousKey)).toBe('{"edits":{}}')
+  })
+
+  test('rejects an invalid member before importing a valid member or its configuration', () => {
+    expect(
+      database.teams.import({
+        name: 'Invalid team',
+        loadoutData: [{ key: 'Bennett' }, { key: 'InvalidCharacter' }],
+      })
+    ).toBe('')
+    expect(database.teams.keys).toHaveLength(0)
+    expect(database.teamChars.keys).toHaveLength(0)
+    expect(database.optConfigs.keys).toHaveLength(0)
+    expect(database.chars.keys).toHaveLength(0)
+  })
+
+  test('updates Last edit for team changes and leaves it alone for draft changes', () => {
+    const id = database.teams.new({ lastEdit: 1 })
+    database.teams.setRotationField(id, 'Draft', 'Bennett E')
+    database.teams.initializeSettings(id, (team) => {
+      team.enemyHp = 1000
+    })
+    expect(database.teams.get(id)?.lastEdit).toBe(1)
+    database.teams.set(id, { name: 'Edited name' })
+    expect(database.teams.get(id)?.lastEdit).toBeGreaterThan(1)
+  })
+
+  test('keeps where an imported team came from: its site, an https link, the characters it added', () => {
+    const teamId = database.teams.new({
+      importedFrom: {
+        name: 'Example calcs',
+        url: 'javascript:alert(1)',
+        added: ['Bennett', 'NotACharacter' as never],
+      },
+    })
+    expect(database.teams.get(teamId)?.importedFrom).toEqual({
+      name: 'Example calcs',
+      added: ['Bennett'],
+    })
+    database.teams.set(teamId, {
+      importedFrom: { url: 'https://example.com/team' },
+    })
+    expect(database.teams.get(teamId)?.importedFrom).toEqual({
+      url: 'https://example.com/team',
+    })
+    expect(
+      database.teams.get(database.teams.new({}))?.importedFrom
+    ).toBeUndefined()
+  })
+
+  test('deleting loadout does not delete builds', () => {
+    const teamCharId = database.teamChars.new('HuTao')
+    database.builds.new({ characterKey: 'HuTao' })
+    database.buildTcs.new(initCharTC('HuTao', 'StaffOfHoma'))
+    expect(database.builds.forCharacter('HuTao').length).toEqual(1)
+    expect(database.buildTcs.forCharacter('HuTao').length).toEqual(1)
+
+    database.teamChars.remove(teamCharId)
+
+    expect(database.builds.forCharacter('HuTao').length).toEqual(1)
+    expect(database.buildTcs.forCharacter('HuTao').length).toEqual(1)
+  })
+
+  test('entriesForCharacter sorts srcTeamCharId builds first', () => {
+    const loadoutA = database.teamChars.new('Xiangling')
+    const loadoutB = database.teamChars.new('Xiangling')
+    const id1 = database.builds.new({ characterKey: 'Xiangling' })
+    const id2 = database.builds.new({
+      characterKey: 'Xiangling',
+      srcTeamCharId: loadoutB,
+    })
+    const id3 = database.builds.new({
+      characterKey: 'Xiangling',
+      srcTeamCharId: loadoutA,
+    })
+
+    expect(
+      database.builds
+        .entriesForCharacter('Xiangling', loadoutA)
+        .map(([id]) => id)
+    ).toEqual([id3, id1, id2])
+
+    const tcId1 = database.buildTcs.new(initCharTC('Xiangling', 'StaffOfHoma'))
+    const tcId2 = database.buildTcs.new({
+      ...initCharTC('Xiangling', 'StaffOfHoma'),
+      srcTeamCharId: loadoutB,
+    })
+    const tcId3 = database.buildTcs.new({
+      ...initCharTC('Xiangling', 'StaffOfHoma'),
+      srcTeamCharId: loadoutA,
+    })
+    expect(
+      database.buildTcs
+        .entriesForCharacter('Xiangling', loadoutA)
+        .map(([id]) => id)
+    ).toEqual([tcId3, tcId1, tcId2])
+  })
+
+  test('two loadouts for same character can reference same build', () => {
+    const loadoutA = database.teamChars.new('Xiangling')
+    const loadoutB = database.teamChars.new('Xiangling')
+    database.builds.new({ characterKey: 'Xiangling' })
+    const buildId = database.builds.keys[0]!
+
+    const teamId = database.teams.new({
+      loadoutData: [
+        {
+          teamCharId: loadoutA,
+          buildType: 'real',
+          buildId,
+        } as LoadoutDatum,
+        {
+          teamCharId: loadoutB,
+          buildType: 'real',
+          buildId,
+        } as LoadoutDatum,
+      ],
+    })
+
+    const team = database.teams.get(teamId)!
+    expect(team.loadoutData[0]?.buildId).toEqual(buildId)
+    expect(team.loadoutData[1]?.buildId).toEqual(buildId)
+  })
+})
+
+describe('team versions (versionOf)', () => {
+  const team = (database: ArtCharDatabase, keys: string[]) =>
+    database.teams.new({
+      loadoutData: keys.map((k) => ({
+        teamCharId: database.teamChars.new(k as never),
+      })) as LoadoutDatum[],
+    })
+  it('keeps the link, never to itself or to something else than a team id', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Sandrone', 'Anastasya'])
+    const version = team(database, ['Sandrone', 'Odette'])
+    expect(database.teams.set(version, { versionOf: root })).toBe(true)
+    expect(database.teams.get(version)?.versionOf).toBe(root)
+    database.teams.set(version, { versionOf: version })
+    expect(database.teams.get(version)?.versionOf).toBeUndefined()
+    database.teams.set(version, { versionOf: 'nope' as string })
+    expect(database.teams.get(version)?.versionOf).toBeUndefined()
+  })
+  it('a deleted original leaves its versions as teams of their own', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Sandrone', 'Anastasya'])
+    const version = team(database, ['Sandrone', 'Odette'])
+    const other = team(database, ['Mitya', 'Odette'])
+    database.teams.set(version, { versionOf: root })
+    database.teams.set(other, { versionOf: version })
+    database.teams.remove(root)
+    expect(database.teams.get(version)).toBeDefined()
+    expect(database.teams.get(version)?.versionOf).toBeUndefined()
+    expect(database.teams.get(other)?.versionOf).toBe(version)
+  })
+  it('is left out of a team export and of an import', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Sandrone', 'Anastasya'])
+    const version = team(database, ['Sandrone', 'Odette'])
+    database.teams.set(version, { versionOf: root })
+    const exported = database.teams.export(version, [
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+    ])
+    expect('versionOf' in exported).toBe(false)
+    const imported = database.teams.import({ ...exported, versionOf: root })
+    expect(imported).not.toBe('')
+    expect(database.teams.get(imported)?.versionOf).toBeUndefined()
+  })
+  it('a duplicated version is a version of the same original', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Sandrone', 'Anastasya'])
+    const version = team(database, ['Sandrone', 'Odette'])
+    database.teams.set(version, { versionOf: root })
+    expect(
+      database.teams.get(database.teams.duplicate(version))?.versionOf
+    ).toBe(root)
+    expect(
+      database.teams.get(database.teams.duplicate(root))?.versionOf
+    ).toBeUndefined()
+  })
+  it('hides versions from the main Teams tab unless showInTeams is enabled', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Mavuika', 'Bennett'])
+    const version = team(database, ['Mavuika', 'Xilonen'])
+    database.teams.set(version, { versionOf: root })
+    expect(database.teams.isHiddenVersion(root)).toBe(false)
+    expect(database.teams.isHiddenVersion(version)).toBe(true)
+    expect(database.teams.get(version)?.showInTeams).toBeUndefined()
+
+    // Non-versions cannot persist showInTeams
+    database.teams.set(root, { showInTeams: true })
+    expect(database.teams.get(root)?.showInTeams).toBeUndefined()
+
+    // Opting in shows the version in Teams
+    database.teams.set(version, { showInTeams: true })
+    expect(database.teams.get(version)?.showInTeams).toBe(true)
+    expect(database.teams.isHiddenVersion(version)).toBe(false)
+
+    // Export/import strips showInTeams
+    const exported = database.teams.export(version, [
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+    ])
+    expect('showInTeams' in exported).toBe(false)
+    const imported = database.teams.import({ ...exported, showInTeams: true })
+    expect(database.teams.get(imported)?.showInTeams).toBeUndefined()
+
+    // Deleting the original detaches and clears showInTeams
+    database.teams.remove(root)
+    expect(database.teams.get(version)?.versionOf).toBeUndefined()
+    expect(database.teams.get(version)?.showInTeams).toBeUndefined()
+    expect(database.teams.isHiddenVersion(version)).toBe(false)
+  })
+})

@@ -1,47 +1,11 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../../SheetUtil'
+import { range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'CompoundBow'
-
-const atk_s = [-1, 0.04, 0.05, 0.06, 0.07, 0.08]
-const atkSPD_s = [-1, 0.012, 0.015, 0.018, 0.021, 0.024]
-const [condPassivePath, condPassive] = cond(key, 'InfusionArrow')
-const atk_ = lookup(
-  condPassive,
-  {
-    ...objKeyMap(range(1, 4), (i) =>
-      prod(subscript(input.weapon.refinement, atk_s), i)
-    ),
-  },
-  naught
-)
-const atkSPD_ = lookup(
-  condPassive,
-  {
-    ...objKeyMap(range(1, 4), (i) =>
-      prod(subscript(input.weapon.refinement, atkSPD_s), i)
-    ),
-  },
-  naught
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-    atkSPD_,
-  },
-})
+const { atkSPD_, atk_, condPassive, condPassivePath, data, key } =
+  weaponFormulas.CompoundBow
 
 const sheet: IWeaponSheet = {
   document: [

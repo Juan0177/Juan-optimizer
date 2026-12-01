@@ -70,13 +70,13 @@ import {
   LocationAutocomplete,
   LocationName,
 } from '../character'
-import { PercentBadge } from '../PercentBadge'
 import { ArtifactSetTooltipContent } from './ArtifactSetTooltip'
 import {
   ArtifactSetName,
   ArtifactSetSlotDesc,
   ArtifactSetSlotName,
 } from './ArtifactTrans'
+import { PercentBadge } from './PercentBadge'
 import { SmolProgress } from './SmolProgress'
 import { artifactLevelVariant } from './util'
 

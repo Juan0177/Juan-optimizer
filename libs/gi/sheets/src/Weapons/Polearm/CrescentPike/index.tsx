@@ -1,37 +1,10 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  constant,
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'CrescentPike'
-
-const atkInc = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]
-
-const hit = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      input.total.atk,
-      subscript(input.weapon.refinement, atkInc, { unit: '%' })
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
-  )
-)
-const data = dataObjForWeaponSheet(key, undefined, { hit })
+const { data, hit, key } = weaponFormulas.CrescentPike
 
 const sheet: IWeaponSheet = {
   document: [

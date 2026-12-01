@@ -1,5 +1,5 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import { objPathValue } from '@genshin-optimizer/common/util'
+import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   CharacterKey,
   ElementWithPhyKey,
@@ -7,12 +7,12 @@ import type {
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import type { TeamData, TeamOptEvaluation } from '@genshin-optimizer/gi/ui'
-import { resolveInfo } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { Box, Tooltip, Typography } from '@mui/material'
-import { type ReactNode, useId, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { attackElement, attackKind } from './attackElement'
 import { formatRateFull, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { useRotationConditions } from './rotationConditionsStore'
@@ -26,83 +26,6 @@ interface Slice {
   color: string
   value: number
   icon?: ReactNode
-}
-
-/** The element a hit deals (a reaction's damage counts as the element it deals) */
-const REACTION_ELEMENT: Record<string, string> = {
-  overloaded: 'pyro',
-  burning: 'pyro',
-  superconduct: 'cryo',
-  electrocharged: 'electro',
-  lunarcharged: 'electro',
-  stellarconduct: 'electro',
-  shattered: 'physical',
-  bloom: 'dendro',
-  hyperbloom: 'dendro',
-  burgeon: 'dendro',
-  lunarbloom: 'dendro',
-  lunarcrystallize: 'geo',
-  crystallize: 'geo',
-  stellarswirl: 'anemo',
-}
-const ELEMENTS = [
-  'pyro',
-  'hydro',
-  'electro',
-  'cryo',
-  'anemo',
-  'geo',
-  'dendro',
-  'physical',
-] as const
-
-/** Use the played hit's element when the attack came from a simulation. */
-export function attackElement(
-  teamData: TeamData | undefined,
-  characterKey: CharacterKey,
-  attack: TeamOptAttack
-): string {
-  if (attack.element)
-    return attack.element === 'physical'
-      ? (attack.infusionAura ?? attack.element)
-      : attack.element
-
-  const data = teamData?.[characterKey]?.target
-  const node = data
-    ? (objPathValue(data.getDisplay(), attack.path) as CalcResult | undefined)
-    : undefined
-  const info = node?.info ? resolveInfo(node.info) : undefined
-  const variant = info?.variant as string | undefined
-  const sub = info?.subVariant as string | undefined
-  if (!variant) return 'physical'
-  if (variant === 'physical' && attack.infusionAura) return attack.infusionAura
-  if (variant === 'swirl')
-    return sub && (ELEMENTS as readonly string[]).includes(sub) ? sub : 'anemo'
-  if (
-    (variant === 'stellarconduct' || variant === 'stellarswirl') &&
-    sub === 'cryo'
-  )
-    return 'cryo'
-  if ((ELEMENTS as readonly string[]).includes(variant)) return variant
-  return REACTION_ELEMENT[variant] ?? 'physical'
-}
-
-/** Stellar or Lunar damage (its Lunar reaction), else undefined: they get their own slices */
-function attackKind(
-  teamData: TeamData | undefined,
-  characterKey: CharacterKey,
-  attack: TeamOptAttack
-): { kind: 'stellar' } | { kind: 'lunar'; reaction: string } | undefined {
-  const data = teamData?.[characterKey]?.target
-  const node = data
-    ? (objPathValue(data.getDisplay(), attack.path) as CalcResult | undefined)
-    : undefined
-  const variant = node?.info
-    ? (resolveInfo(node.info).variant as string | undefined)
-    : undefined
-  if (variant?.startsWith('stellar')) return { kind: 'stellar' }
-  if (variant?.startsWith('lunar')) return { kind: 'lunar', reaction: variant }
-  return undefined
 }
 
 const LUNAR_NAMES: Record<string, string> = {
@@ -129,6 +52,7 @@ const CHART: Record<string, [string, string]> = {
   dendro: ['#7fa51b', '#3f7005'],
   physical: ['#69625d', '#99928d'],
 }
+
 export const chartColor = (element: string, shade = 0) =>
   (CHART[element] ?? CHART['physical'])[shade % 2]
 
@@ -460,7 +384,9 @@ function Conditions({
 }
 
 const SIZE = 156
+
 const THICK = 20
+
 /** The surface gap between parts, in pixels along the ring's middle */
 const GAP = 2
 

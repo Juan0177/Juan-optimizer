@@ -1,59 +1,20 @@
-import { range } from '@genshin-optimizer/common/util'
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data, Info } from '@genshin-optimizer/gi/wr'
-import {
-  equal,
-  greaterEq,
-  input,
-  lookup,
-  naught,
-  percent,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'PaleFlame'
+const {
+  condStack,
+  condStackPath,
+  data,
+  key,
+  set2,
+  set4Atk,
+  set4Phys,
+  stackArr,
+} = artifactFormulas.PaleFlame
+
 const setHeader = setHeaderTemplate(key)
-
-const [condStackPath, condStack] = cond(key, 'stacks')
-
-const physical_dmg_info: Info = { path: 'physical_dmg_' }
-const set2 = greaterEq(
-  input.artSet.PaleFlame,
-  2,
-  percent(0.25),
-  physical_dmg_info
-)
-
-const stackArr = range(1, 2)
-const set4Atk = greaterEq(
-  input.artSet.PaleFlame,
-  4,
-  lookup(
-    condStack,
-    Object.fromEntries(stackArr.map((i) => [i, percent(0.09 * i)])),
-    naught
-  )
-)
-const set4Phys = greaterEq(
-  input.artSet.PaleFlame,
-  4,
-  lookup(
-    condStack,
-    Object.fromEntries(stackArr.map((i) => [i, equal(i, 2, percent(0.25))])),
-    naught
-  ),
-  physical_dmg_info
-)
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    physical_dmg_: sum(set2, set4Phys),
-    atk_: set4Atk,
-  },
-})
 
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },

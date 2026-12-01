@@ -26,7 +26,7 @@ import { useNavigate } from 'react-router-dom'
 import { BuildEditContext, DataContext } from '../../../context'
 import { BetaNotice } from '../../../juanlab/beta' // juanlab-beta
 import { SendToGcwebButton } from '../../../juanlab/GcwebLink' // juanlab
-import { AddTeamInfo } from '../../AddTeamInfo'
+import { AddTeamInfo } from '../../team/AddTeamInfo'
 import { BuildCardButton } from '../buildCard'
 import { CharacterLevelSelect } from '../CharacterLevelSelect'
 import {

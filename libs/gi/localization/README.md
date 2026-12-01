@@ -1,3 +1,3 @@
 # gi-localization
 
-This library was generated with [Nx](https://nx.dev).
+The site's own translations. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

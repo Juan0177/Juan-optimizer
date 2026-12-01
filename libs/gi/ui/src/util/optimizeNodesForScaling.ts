@@ -6,9 +6,13 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { OptConfig } from '@genshin-optimizer/gi/db'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
-import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
+import {
+  dynamicData,
+  mergeData,
+  optimize,
+  statFilterToNumNode,
+} from '@genshin-optimizer/gi/wr'
 import type { TeamData } from '../type'
-import { statFilterToNumNode } from './statFilterToNumNode'
 export function optimizeNodesForScaling(
   teamDataProp: TeamData,
   characterKey: CharacterKey,

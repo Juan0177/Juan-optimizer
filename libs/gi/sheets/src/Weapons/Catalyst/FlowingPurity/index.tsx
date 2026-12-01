@@ -1,73 +1,20 @@
-import { objKeyMap } from '@genshin-optimizer/common/util'
-import { allElementKeys, type WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  min,
-  percent,
-  prod,
-  subscript,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg, trans } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FlowingPurity'
-const [, trm] = trans('weapon', key)
-
-const all_ele_dmg_arr = [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
-const bond_all_ele_dmg_arr = [-1, 0.02, 0.025, 0.03, 0.035, 0.04]
-const bond_max_ele_dmg_arr = [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
-
-const [condAfterSkillPath, condAfterSkill] = cond(key, 'afterSkill')
-const base_ele_dmg_ = equal(
+const {
+  afterSkill_all_ele_dmg_map,
+  bond_all_ele_dmg_map,
   condAfterSkill,
-  'on',
-  subscript(input.weapon.refinement, all_ele_dmg_arr)
-)
-const allEleNoPhysDmgKeys = allElementKeys.map((ele) => `${ele}_dmg_`)
-const afterSkill_all_ele_dmg_map = objKeyMap(allEleNoPhysDmgKeys, (ele_dmg_) =>
-  infoMut({ ...base_ele_dmg_ }, { path: ele_dmg_ })
-)
-
-const hpConsumed = prod(percent(0.24), input.total.hp)
-const [condBondPath, condBond] = cond(key, 'bond')
-const bond_all_ele_dmg_ = equal(
-  input.weapon.key,
+  condAfterSkillPath,
+  condBond,
+  condBondPath,
+  data,
   key,
-  equal(
-    condBond,
-    'on',
-    min(
-      prod(
-        subscript(input.weapon.refinement, bond_all_ele_dmg_arr, { unit: '%' }),
-        prod(hpConsumed, percent(1 / 1000))
-      ),
-      subscript(input.weapon.refinement, bond_max_ele_dmg_arr, { unit: '%' })
-    )
-  )
-)
-const bond_all_ele_dmg_map = objKeyMap(allEleNoPhysDmgKeys, (ele_dmg_) =>
-  infoMut({ ...bond_all_ele_dmg_ }, { path: ele_dmg_ })
-)
+} = weaponFormulas.FlowingPurity
 
-const data = dataObjForWeaponSheet(
-  key,
-  {
-    premod: {
-      ...objKeyMap(allEleNoPhysDmgKeys, (ele_dmg_) =>
-        sum(
-          afterSkill_all_ele_dmg_map[ele_dmg_],
-          bond_all_ele_dmg_map[ele_dmg_]
-        )
-      ),
-    },
-  },
-  bond_all_ele_dmg_map
-)
+const [, trm] = trans('weapon', key)
 
 const sheet: IWeaponSheet = {
   document: [

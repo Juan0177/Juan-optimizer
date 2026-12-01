@@ -1,36 +1,14 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import {
-  type CharacterKey,
-  charKeyToLocGenderedCharKey,
-} from '@genshin-optimizer/gi/consts'
+import type { RotationTemplate } from '@genshin-optimizer/engine/sim'
+import { rotationTemplateKinds } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import type { RotationMember, RotationTemplate } from '@genshin-optimizer/gi/ui'
-import {
-  mainPart,
-  rotationTemplateKinds,
-  supportPart,
-} from '@genshin-optimizer/gi/ui'
 import { alpha, Box, Button, ButtonBase, Menu, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
-
-/** Assemble a draft from the current roster using the same parts as the template search. */
-export function starterRotation(
-  names: RotationMember[],
-  main = names[0]?.characterKey
-) {
-  return [
-    ...names.filter((member) => member.characterKey !== main),
-    ...names.filter((member) => member.characterKey === main),
-  ]
-    .map(
-      ({ characterKey, name }) =>
-        `${name} ${characterKey === main ? (mainPart(characterKey) ?? 'E N3') : supportPart(characterKey)}`
-    )
-    .join(' -> ')
-}
 
 const hasCompatibleTemplate = (
   templates: RotationTemplate[],
@@ -39,24 +17,6 @@ const hasCompatibleTemplate = (
   templates.some((template) =>
     template.members.every((key) => team.includes(key))
   )
-
-/** The template's text with the team's own names leading each step (the parser reads keys too) */
-export function templateText(
-  text: string,
-  names: { characterKey: CharacterKey; name: string }[]
-) {
-  const nameOf = new Map(names.map((n) => [n.characterKey, n.name]))
-  return text
-    .split('->')
-    .map((part) =>
-      part.replace(
-        /^(\s*)([A-Za-z]+)/,
-        (_, space: string, key: string) =>
-          space + (nameOf.get(key as CharacterKey) ?? key)
-      )
-    )
-    .join('->')
-}
 
 function useTemplateWords() {
   const { t } = useTranslation(['page_team', 'charNames_gen'])

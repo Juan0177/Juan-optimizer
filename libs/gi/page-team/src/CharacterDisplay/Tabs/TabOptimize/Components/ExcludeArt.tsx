@@ -16,7 +16,10 @@ import {
   useDatabase,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
-import { initialFilterOption } from '@genshin-optimizer/gi/schema'
+import {
+  type FilterOption,
+  initialFilterOption,
+} from '@genshin-optimizer/gi/schema'
 import {
   ArtifactCard,
   ArtifactCardNano,
@@ -266,7 +269,10 @@ function ExcludeArtRedButtons({
 }
 
 const numToShowMap = { xs: 2 * 3, sm: 2 * 3, md: 3 * 3, lg: 4 * 3, xl: 4 * 3 }
-const filterOptionReducer = (state, action) => ({ ...state, ...action })
+const filterOptionReducer = (
+  state: FilterOption,
+  action: Partial<FilterOption>
+) => ({ ...state, ...action })
 function ArtifactSelectModal({
   onExclude,
   onInclude,

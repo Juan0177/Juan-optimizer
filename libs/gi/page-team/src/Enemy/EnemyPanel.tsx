@@ -1,3 +1,16 @@
+import type {
+  StygianBoss,
+  StygianDifficultyKey,
+  StygianPhaseKey,
+} from '@genshin-optimizer/engine/fight'
+import {
+  appliedStygianPreset,
+  currentStygianSeason,
+  stygianBosses,
+  stygianDifficulties,
+  stygianEnemy,
+  stygianPresetKey,
+} from '@genshin-optimizer/engine/fight'
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
@@ -9,24 +22,13 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  StygianBoss,
-  StygianDifficultyKey,
-  StygianPhaseKey,
-} from '@genshin-optimizer/gi/ui'
 import {
-  appliedStygianPreset,
-  currentStygianSeason,
   formatCompact,
   formatWhole,
   StygianResSummary,
-  stygianBosses,
   stygianBossName,
   stygianBossTitle,
-  stygianDifficulties,
-  stygianEnemy,
   stygianPhaseName,
-  stygianPresetKey,
 } from '@genshin-optimizer/gi/ui'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'

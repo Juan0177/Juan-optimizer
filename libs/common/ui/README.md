@@ -1,3 +1,3 @@
 # common-ui
 
-This library was generated with [Nx](https://nx.dev).
+Generic MUI components. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

@@ -2,29 +2,32 @@ import {
   BootstrapTooltip,
   InfoTooltipInline,
 } from '@genshin-optimizer/common/ui'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
-import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   KqmBuild,
   KqmCatchUp,
   KqmOption,
   KqmRanking,
   KqmResult,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import {
-  bentoTileSx,
-  CharacterName,
   compareTeamKqm,
-  GcwebBuildButton,
-  genInputFromKqm,
-  KQM_SUBSTAT_ROLLS,
+  kqmBuildWorkers,
   kqmLockedWeapon,
   kqmSetsId,
   kqmWeaponData,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
+import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import { KQM_SUBSTAT_ROLLS } from '@genshin-optimizer/gi/solver'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import {
+  bentoTileSx,
+  CharacterName,
+  GcwebBuildButton,
+  genInputFromKqm,
   quickTooltipProps,
   statName,
   WeaponName,
@@ -207,6 +210,7 @@ export function KqmCompare({
       rotation
     )
     compareTeamKqm({
+      builders: kqmBuildWorkers,
       database,
       teamId,
       gender,
@@ -934,7 +938,7 @@ function Behind({ gap, rank }: { gap?: KqmCatchUp; rank: number }) {
 /** A ranked option as the rankings show it (KQM's, or Team optimize's from the inventory) */
 export type RankOption = Pick<
   KqmOption,
-  'weapon' | 'sets' | 'total' | 'unmet' | 'behind' | 'shortfalls'
+  'weapon' | 'sets' | 'total' | 'unmet' | 'behind' | 'shortfalls' | 'takenFrom'
 >
 
 /** Copies a ranking as a Markdown table (Discord, sheets, docs) */
@@ -1103,6 +1107,7 @@ export function RankList<O extends RankOption>({
   disabled: boolean
 }) {
   const { t, i18n } = useTranslation('page_team')
+  const { gender } = useDBMeta()
   const [expanded, setExpanded] = useState(false)
   const best = options.find((o) => !o.unmet)?.total ?? options[0]?.total ?? 0
   // the bars' zero: a little under the lowest option (from 0, options within a few percent of
@@ -1192,6 +1197,17 @@ export function RankList<O extends RankOption>({
         </Box>
         <Box sx={{ minWidth: 0 }}>
           {label(option)}
+          {/* (a one-copy weapon a teammate holds: its total is the team's after the swap) */}
+          {option.takenFrom && (
+            <Typography
+              component="p"
+              noWrap
+              sx={{ fontSize: 12, color: 'text.secondary' }}
+            >
+              {t('teamOpt.kqm.takenFrom', 'Taken from')}{' '}
+              <CharacterName characterKey={option.takenFrom} gender={gender} />
+            </Typography>
+          )}
           {/* (KQM's: how many rolls it is from #1, under its name) */}
           {!!option.behind && i > 0 && !option.unmet && (
             <Box

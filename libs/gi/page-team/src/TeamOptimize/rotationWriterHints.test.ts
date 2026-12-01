@@ -1,5 +1,5 @@
+import { parseRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { parseRotation } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'

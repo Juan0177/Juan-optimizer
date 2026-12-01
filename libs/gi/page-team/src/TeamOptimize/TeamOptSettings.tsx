@@ -1,5 +1,7 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { getUnitStr, objPathValue } from '@genshin-optimizer/common/util'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamEnergyAuto } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey, MainStatKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -20,13 +22,12 @@ import {
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
 import { FlowerIcon, SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
-import type { TeamData, TeamOptMember } from '@genshin-optimizer/gi/ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
   DataContext,
   resolveInfo,
   statName,
-  teamEnergyAuto,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import AutoModeIcon from '@mui/icons-material/AutoMode'

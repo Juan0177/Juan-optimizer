@@ -6,13 +6,14 @@
  * it alone doubles it, giving it up alone loses it).
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { optimizeTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { optimizeTeamKqm, teamOptMembers } from '@genshin-optimizer/gi/ui'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { kqmRotationReplay } from './RotationWriter'
+import { kqmRotationReplay } from './rotationReplay'
 
 const MEMBERS: CharacterKey[] = ['Sandrone', 'Odette', 'Anastasya', 'Danica']
 const TEXT =

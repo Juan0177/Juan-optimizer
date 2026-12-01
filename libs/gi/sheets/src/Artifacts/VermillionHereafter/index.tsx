@@ -1,56 +1,23 @@
 import { range } from '@genshin-optimizer/common/util'
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
-import {
-  equal,
-  greaterEq,
-  input,
-  lookup,
-  naught,
-  percent,
-  sum,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st } from '../../SheetUtil'
+import { artifactFormulas } from '@genshin-optimizer/engine/formulas'
+import { equal } from '@genshin-optimizer/gi/wr'
+import { st } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const key: ArtifactSetKey = 'VermillionHereafter'
+const {
+  afterBurstAtk_,
+  condAfterBurst,
+  condAfterBurstPath,
+  condStacks,
+  condStacksPath,
+  data,
+  key,
+  set2,
+  stacksAtk_,
+} = artifactFormulas.VermillionHereafter
+
 const setHeader = setHeaderTemplate(key)
-
-const set2 = greaterEq(input.artSet.VermillionHereafter, 2, percent(0.18), {
-  path: 'atk_',
-})
-const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
-const afterBurstAtk_ = greaterEq(
-  input.artSet.VermillionHereafter,
-  4,
-  equal(condAfterBurst, 'on', percent(0.08)),
-  { path: 'atk_' }
-)
-const [condStacksPath, condStacks] = cond(key, 'stacks')
-const stacksAtk_ = greaterEq(
-  input.artSet.VermillionHereafter,
-  4,
-  equal(
-    condAfterBurst,
-    'on',
-    lookup(
-      condStacks,
-      Object.fromEntries(
-        range(1, 4).map((stacks) => [stacks, percent(0.1 * stacks)])
-      ),
-      naught
-    ),
-    { path: 'atk_' }
-  )
-)
-
-export const data: Data = dataObjForArtifactSheet(key, {
-  premod: {
-    atk_: sum(set2, afterBurstAtk_, stacksAtk_),
-  },
-})
 const sheet: SetEffectSheet = {
   2: { document: [{ header: setHeader(2), fields: [{ node: set2 }] }] },
   4: {

@@ -6,25 +6,26 @@
  * effects, investments) still play the written rotation.
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { simulateWritten, teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { teamOptMembers } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   applyWritten,
-  kqmRotationId,
   kqmRotationReplayOptions,
   kqmRunRotation,
+  teamRunRotation,
+  teamRunRotationForRun,
+} from './rotationReplay'
+import {
+  kqmRotationId,
   noteHandEdit,
   runPlayedRotationKey,
   savedPlayedRotationKey,
-  simulateWritten,
-  teamRunRotation,
-  teamRunRotationForRun,
-} from './RotationWriter'
+} from './rotationStore'
 import { kqmRotationUpdate } from './useTeamOpt'
 
 const MEMBERS: CharacterKey[] = ['Sucrose', 'Bennett']

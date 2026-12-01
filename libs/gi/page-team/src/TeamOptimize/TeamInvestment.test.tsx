@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
-import type { TeamOptMember, TeamOptResult } from '@genshin-optimizer/gi/ui'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -55,7 +56,7 @@ vi.mock('./MemberAvatar', () => ({
   ),
 }))
 
-vi.mock('./RotationWriter', () => ({
+vi.mock('./rotationReplay', () => ({
   useMemberNames: (members: TeamOptMember[]) =>
     members.map((m) => ({
       characterKey: m.characterKey,
@@ -69,6 +70,8 @@ vi.mock('./RotationWriter', () => ({
     frameData: {},
     names: [],
   }),
+}))
+vi.mock('./RotationWriter', () => ({
   editorSx: {},
 }))
 
@@ -130,6 +133,9 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
     <>{characterKey}</>
   ),
   WeaponName: ({ weaponKey }: { weaponKey: WeaponKey }) => <>{weaponKey}</>,
+}))
+vi.mock('@genshin-optimizer/engine/sim', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   parseRotation: () => ({ warnings: [] }),
 }))
 

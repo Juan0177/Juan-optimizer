@@ -1,3 +1,15 @@
+import type {
+  KqmResult,
+  KqmStep,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  backgroundKqmReplay,
+  kqmBuildWorkers,
+  optimizeTeamKqm,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type { RunAttackState } from '@genshin-optimizer/engine/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -7,19 +19,8 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
-import type {
-  KqmResult,
-  KqmStep,
-  RunAttackState,
-  RunEnemy,
-} from '@genshin-optimizer/gi/ui'
-import {
-  backgroundKqmReplay,
-  optimizeTeamKqm,
-  runEnemyOf,
-  TeamOptCancelled,
-  teamOptMembers,
-} from '@genshin-optimizer/gi/ui'
+import type { RunEnemy } from '@genshin-optimizer/gi/ui'
+import { runEnemyOf } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import {
   startTransition,
@@ -29,14 +30,11 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { RotationTimingSettings } from './RotationTiming'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { keptTeammates, kqmSharedKey } from './kqmVersions'
-import {
-  kqmRotationReplay,
-  kqmRotationReplayOptions,
-  runPlayedRotationKey,
-} from './RotationWriter'
+import type { RotationTimingSettings } from './RotationTiming'
+import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
+import { runPlayedRotationKey } from './rotationStore'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
 import { kqmRotationView, kqmRunKey } from './useTeamOpt'
 
@@ -513,6 +511,7 @@ export async function startKqmRun(
     player = kqmBackgroundReplayOf(database, gender, i18n, teamId, teamOpt)
     job.closeReplay = player?.close
     const result = await optimizeTeamKqm({
+      builders: kqmBuildWorkers,
       database,
       teamId,
       gender,

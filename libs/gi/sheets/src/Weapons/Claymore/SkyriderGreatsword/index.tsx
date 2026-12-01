@@ -1,34 +1,12 @@
-import { objKeyMap, range } from '@genshin-optimizer/common/util'
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  input,
-  lookup,
-  naught,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { range } from '@genshin-optimizer/common/util'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SkyriderGreatsword'
+const { atk_, condStack, condStackPath, data, key } =
+  weaponFormulas.SkyriderGreatsword
 
-const [condStackPath, condStack] = cond(key, 'stack')
-const bonusInc = [-1, 0.06, 0.07, 0.08, 0.09, 0.1]
-const atk_ = lookup(
-  condStack,
-  objKeyMap(range(1, 4), (i) =>
-    prod(subscript(input.weapon.refinement, bonusInc, { unit: '%' }), i)
-  ),
-  naught
-)
-
-export const data = dataObjForWeaponSheet(key, {
-  premod: {
-    atk_,
-  },
-})
 const sheet: IWeaponSheet = {
   document: [
     {

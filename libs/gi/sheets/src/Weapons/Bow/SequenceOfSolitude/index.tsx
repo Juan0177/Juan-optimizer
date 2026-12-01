@@ -1,35 +1,11 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import {
-  equal,
-  infoMut,
-  input,
-  prod,
-  subscript,
-} from '@genshin-optimizer/gi/wr'
-import { customDmgNode } from '../../../Characters/dataUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { infoMut } from '@genshin-optimizer/gi/wr'
 import { st } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'SequenceOfSolitude'
+const { data, dmg, key } = weaponFormulas.SequenceOfSolitude
 
-const dmgArr = [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
-const dmg = equal(
-  input.weapon.key,
-  key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmgArr, { unit: '%' }),
-      input.total.hp
-    ),
-    'elemental'
-  )
-)
-
-export const data = dataObjForWeaponSheet(key, undefined, {
-  dmg,
-})
 const sheet: IWeaponSheet = {
   document: [
     {

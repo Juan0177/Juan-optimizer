@@ -1,7 +1,3 @@
 # gi-page-home
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test gi-page-home` to execute the unit tests via [Jest](https://jestjs.io).
+Home. Where it sits: [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

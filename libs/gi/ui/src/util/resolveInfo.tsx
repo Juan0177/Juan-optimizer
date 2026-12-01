@@ -1,4 +1,5 @@
 import { getUnitStr } from '@genshin-optimizer/common/util'
+import { isTransName } from '@genshin-optimizer/engine/formulas'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import { Translate } from '@genshin-optimizer/gi/i18n'
@@ -33,8 +34,23 @@ export function resolveInfo(info: Info): Info & InfoExtra {
         }
     }
 
-    extra = { ...extra, ...infoManager[path] }
+    const managed = infoManager[path]
+    if (managed)
+      extra = {
+        ...extra,
+        ...managed,
+        name: translated(managed.name),
+        textSuffix: translated(managed.textSuffix),
+      }
   }
 
   return Object.keys(extra).length ? { ...info, ...extra } : info
+}
+
+function translated(value: unknown) {
+  return isTransName(value) ? (
+    <Translate ns={value.ns} key18={value.key18} values={value.values} />
+  ) : (
+    value
+  )
 }

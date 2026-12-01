@@ -1,34 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'BloodsoakedRuins'
-const lunarcharged_dmg_arr = [-1, 0.36, 0.48, 0.6, 0.72, 0.84]
-const critDMG_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
-
-const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
-const lunarcharged_dmg_ = equal(
+const {
   condAfterBurst,
-  'on',
-  subscript(input.weapon.refinement, lunarcharged_dmg_arr, { unit: '%' })
-)
-
-const [condAfterLcPath, condAfterLc] = cond(key, 'afterLc')
-const critDMG_ = equal(
+  condAfterBurstPath,
   condAfterLc,
-  'on',
-  subscript(input.weapon.refinement, critDMG_arr, { unit: '%' })
-)
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    lunarcharged_dmg_,
-    critDMG_,
-  },
-})
+  condAfterLcPath,
+  critDMG_,
+  data,
+  key,
+  lunarcharged_dmg_,
+} = weaponFormulas.BloodsoakedRuins
 
 const sheet: IWeaponSheet = {
   document: [

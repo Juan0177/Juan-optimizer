@@ -1,4 +1,7 @@
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
+import { appliedStygianPreset } from '@genshin-optimizer/engine/fight'
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   artifactDefIcon,
   characterAsset,
@@ -17,17 +20,11 @@ import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type {
-  KqmCardData,
-  RunEnemy,
-  TeamOptMember,
-  TeamOptResult,
-} from '@genshin-optimizer/gi/ui'
+import type { KqmCardData, RunEnemy } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactCardPico,
   ArtifactSetName,
   ArtifactSetTooltip,
-  appliedStygianPreset,
   BETA_LABEL,
   bentoTileInSx,
   bentoTileSx,

@@ -1,37 +1,18 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
+import { st, stg } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
-import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
-const key: WeaponKey = 'FruitfulHook'
-
-const plunging_critRate_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const plunging_critRate_ = equal(
-  input.weapon.key,
-  key,
-  subscript(input.weapon.refinement, plunging_critRate_arr, { unit: '%' })
-)
-
-const [condAfterPlungingPath, condAfterPlunging] = cond(key, 'afterPlunging')
-const dmg_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
-const normal_dmg_ = equal(
+const {
+  charged_dmg_,
   condAfterPlunging,
-  'on',
-  subscript(input.weapon.refinement, dmg_arr, { unit: '%' })
-)
-const charged_dmg_ = { ...normal_dmg_ }
-const plunging_dmg_ = { ...normal_dmg_ }
-
-const data = dataObjForWeaponSheet(key, {
-  premod: {
-    plunging_critRate_,
-    normal_dmg_,
-    charged_dmg_,
-    plunging_dmg_,
-  },
-})
+  condAfterPlungingPath,
+  data,
+  key,
+  normal_dmg_,
+  plunging_critRate_,
+  plunging_dmg_,
+} = weaponFormulas.FruitfulHook
 
 const sheet: IWeaponSheet = {
   document: [

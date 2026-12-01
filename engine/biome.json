@@ -1,0 +1,222 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.3/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "maxSize": 20971520,
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/dist",
+      "!!**/coverage",
+      "!**/*_gen.json",
+      "!packages/data/stats/Data"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "es5",
+      "semicolons": "asNeeded",
+      "arrowParentheses": "always",
+      "bracketSameLine": false,
+      "quoteStyle": "single",
+      "bracketSpacing": true
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useLiteralKeys": "off",
+        "noCommaOperator": "off"
+      },
+      "correctness": {
+        "noUnusedImports": {
+          "level": "error",
+          "fix": "safe"
+        },
+        "noUnusedVariables": "error",
+        "noUnusedFunctionParameters": "error",
+        "useParseIntRadix": "off",
+        "noNodejsModules": "error"
+      },
+      "performance": {
+        "noAccumulatingSpread": "off",
+        "noReExportAll": "error",
+        "noDelete": "off"
+      },
+      "style": {
+        "noDefaultExport": "error",
+        "noEnum": "error",
+        "noInferrableTypes": "error",
+        "noNonNullAssertion": "off",
+        "noParameterAssign": "off",
+        "noUnusedTemplateLiteral": "error",
+        "useAsConstAssertion": "error",
+        "useConst": "error",
+        "useImportType": "error",
+        "useExportType": "error",
+        "useNodejsImportProtocol": "error",
+        "useNumberNamespace": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": "The engine has no UI.",
+              "react-dom": "The engine has no UI.",
+              "i18next": "The engine has no UI text.",
+              "react-i18next": "The engine has no UI text.",
+              "@genshin-optimizer/gi/ui": "The engine never imports site UI.",
+              "@genshin-optimizer/gi/db-ui": "The engine never imports site UI.",
+              "@genshin-optimizer/common/ui": "The engine never imports site UI.",
+              "@genshin-optimizer/common/react-util": "The engine never imports site UI.",
+              "@genshin-optimizer/gi/svgicons": "The engine never imports site UI.",
+              "@genshin-optimizer/common/svgicons": "The engine never imports site UI.",
+              "@genshin-optimizer/gi/i18n": "The engine never imports site UI.",
+              "@genshin-optimizer/gi/assets": "The engine never imports site UI.",
+              "@genshin-optimizer/gi/sheets": "Sheet documents are site UI; formula data comes from engine/formulas."
+            },
+            "patterns": [
+              {
+                "group": [
+                  "@mui/*",
+                  "@emotion/*",
+                  "@genshin-optimizer/gi/page-*"
+                ],
+                "message": "The engine never imports site UI."
+              },
+              {
+                "group": ["../**/src/**", "**/packages/**"],
+                "message": "Import another package by its alias."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": ["warn", "error"]
+          }
+        },
+        "noExplicitAny": "error",
+        "noTsIgnore": "error",
+        "noAssignInExpressions": "off",
+        "noConfusingVoidType": "off",
+        "useIterableCallbackReturn": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/vitest.config.mts",
+        "**/vitest.config.ts",
+        "**/vite.config.ts",
+        "**/vite.config.mts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/tests/**",
+        "**/*.test.ts",
+        "tools/**",
+        "**/vitest.config.mts",
+        "**/vitest.config.ts",
+        "**/vite.config.ts",
+        "**/vite.config.mts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/tests/**", "**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/calc/uidata/src/uiData.ts",
+        "packages/calc/wr/src/api.ts",
+        "packages/calc/wr/src/formula.ts",
+        "packages/calc/wr/src/internal.ts",
+        "packages/calc/wr/src/mergeIdentical.test.ts",
+        "packages/calc/wr/src/optimization.test.ts",
+        "packages/calc/wr/src/optimization.ts",
+        "packages/calc/wr/src/type.d.ts",
+        "packages/calc/wr/src/utils.ts",
+        "packages/common/database/src/lib/DBStorage.ts",
+        "packages/common/database/src/lib/DataManagerBase.ts",
+        "packages/common/util/src/lib/object.ts",
+        "packages/common/util/src/lib/sortFilters.ts",
+        "packages/common/util/src/lib/util.ts",
+        "packages/model/db/src/Database/ArtCharDatabase.test.ts",
+        "packages/model/db/src/Database/DataManagers/TeamCharacterDataManager.ts",
+        "packages/model/db/src/Database/DataManagers/TeamDataManager.test.ts",
+        "packages/model/db/src/Database/migrate.ts",
+        "packages/model/db/src/Database/migrate.v26.test.ts",
+        "packages/model/util/src/artifact/rollProbabilityUtil.ts",
+        "packages/optimizers/character/src/GOSolver/bounds/polyUB.test.ts",
+        "packages/optimizers/character/src/common.test.ts",
+        "packages/optimizers/team/src/tests/gcsimCompare.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/optimizers/character/src/GOSolver/GOSolver.ts",
+        "packages/optimizers/character/src/GOSolver/gpu.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedPrivateClassMembers": "off"
+          }
+        }
+      }
+    }
+  ]
+}

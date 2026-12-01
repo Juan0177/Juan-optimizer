@@ -1,7 +1,3 @@
-import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
-import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
-import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   DamageTimes,
   FightEnemy,
@@ -10,17 +6,23 @@ import type {
   FightSegment,
   FightTeam,
   StygianRes,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/engine/fight'
 import {
   appliedStygianPreset,
   DRIFTING_SNOW_BOSS,
   enemyFight,
   enemyHpOf,
   FIGHT_LIMIT,
+  MOONGECKO,
+} from '@genshin-optimizer/engine/fight'
+import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
+import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
+import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import {
   formatCompact,
   formatDuration,
   formatFightTime,
-  MOONGECKO,
   StygianResSummary,
   stygianBossName,
   stygianPhaseName,

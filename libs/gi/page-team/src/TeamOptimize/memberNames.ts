@@ -1,6 +1,6 @@
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
-import type { RotationMember } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 
 /** `useMemberNames` outside a page */
