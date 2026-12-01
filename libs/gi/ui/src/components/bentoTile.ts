@@ -1,8 +1,17 @@
-import { giTokens } from '@genshin-optimizer/gi/theme'
+import { getThemeChoice, giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, type Theme } from '@mui/material'
 
-/** A tile's surface (solid: the art behind it fades into it) */
-export const TILE = '#1c1c20'
+/**
+ * A tile's surface (solid: the art behind it fades into it). juanlab: per theme, between its
+ * panel and raised panel (Stellar's own grey with the Stellar theme)
+ */
+export const TILE = (
+  {
+    stellar: '#1c1c20',
+    juanlab: '#121a2b',
+    go: '#222e45',
+  } as const
+)[getThemeChoice()]
 export const BENTO_EASE = 'cubic-bezier(.2, .7, .2, 1)'
 export const bentoTileSx = {
   position: 'relative',
