@@ -31,7 +31,7 @@ import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { constant, percent } from '@genshin-optimizer/gi/wr'
-import type { KqmBuild, KqmCatchUp } from './kqmTypes'
+import type { KqmBuild, KqmCatchUp, KqmOption } from './kqmTypes'
 
 export const kqmSandsKeys = [
   'atk_',
@@ -327,3 +327,9 @@ export const kqmSetsId = (sets: KqmSets) =>
 
 export const buildId = (b: KqmBuild) =>
   `${b.weapon.key}@${b.weapon.refinement}|${kqmSetsId(b.sets)}|${b.mains.sands},${b.mains.goblet},${b.mains.circlet},${b.mains.off ?? ''}|${JSON.stringify(Object.entries(b.rolls).sort())}`
+
+/** A ranking's order: the options that meet their requirements first, then by team damage */
+export const optionOrder = (
+  a: Pick<KqmOption, 'unmet' | 'total'>,
+  b: Pick<KqmOption, 'unmet' | 'total'>
+) => Number(a.unmet) - Number(b.unmet) || b.total - a.total

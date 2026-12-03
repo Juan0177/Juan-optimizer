@@ -224,7 +224,7 @@
     "name": "Service in the Frozen Palace",
     "description": {
       "0": "Danica regenerates 20 Elemental Energy when she uses the special Elemental Skill <tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>Will to Purge</strong></tooltip> or <tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>Will to Protect</strong></tooltip>. This effect can be triggered once every 14s.",
-      "1": "Additionally, using the Elemental Burst <tooltip ns=char_Danica_gen baseKey18=burst><strong>Rite to Cleanse the World</strong></tooltip> increases the enhancements for <tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>Maid: Cleaner</strong></tooltip> form by 120% and the enhancements for <tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>Maid: Royal Guard</strong></tooltip> form by 80%."
+      "1": "Additionally, using the Elemental Burst <tooltip ns=char_Danica_gen baseKey18=burst><strong>Rite to Cleanse the World</strong></tooltip> increases the enhancements for <tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>Maid: Cleaner</strong></tooltip> form by 120% and the enhancements for <tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>Maid: Royal Guard</strong></tooltip> form by 100%."
     }
   },
   "constellation2": {

@@ -414,12 +414,13 @@ function onReply(slot: Slot, reply: KqmBuildReply) {
         job.retried = true
         queue.unshift(job)
       } else {
-        void runJobInline({ ...job, isCancelled: () => false })
+        void runJobInline(job)
       }
       break
     case 'error':
-      // (as run here: the same error, or the result when only the worker failed)
-      void runJobInline({ ...job, isCancelled: () => false })
+      // (as run here: the same error, or the result when only the worker failed; a cancelled job
+      // is not run)
+      void runJobInline(job)
       break
   }
   dispatch()

@@ -199,6 +199,8 @@ export function insertTop(
   build: SolverBuild,
   topN: number
 ): boolean {
+  // (a NaN kept would stand last for good: no build compares above it)
+  if (Number.isNaN(build.value)) return false
   if (top.length >= topN && !(build.value > top[topN - 1].value)) return false
   let j = top.findIndex((b) => b.value < build.value)
   if (j < 0) j = top.length

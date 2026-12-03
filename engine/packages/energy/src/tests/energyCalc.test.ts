@@ -637,6 +637,25 @@ describe('ER calculator weapons', () => {
     )
   })
 
+  it('counts a weapon’s triggers from the rotation for the weapon held, not another one’s', () => {
+    const settings = favSettings(0)
+    // (the rotation triggered Amenoma Kageuchi twice: filled in, not set by hand)
+    settings.members.Xingqiu!.weaponTriggers = { AmenomaKageuchi: 2 }
+    settings.members.Xingqiu!.weaponEnergyTriggers = 2
+    const flat = (weapon: WeaponKey) =>
+      calculateEnergyRecharge(
+        team,
+        settings,
+        { Xingqiu: weapon },
+        { Xingqiu: 5 }
+      ).members.Xingqiu!.flatEnergy
+    expect(flat('AmenomaKageuchi')).toBe(24)
+    expect(flat('TheDockhandsAssistant')).toBe(0)
+    // (set by hand: other than the rotation's fill, for whichever energy weapon is held)
+    settings.members.Xingqiu!.weaponEnergyTriggers = 1
+    expect(flat('TheDockhandsAssistant')).toBe(12)
+  })
+
   it('assumes, before KQM picks, the Favonius or energy weapon a member may use', () => {
     const settings = favSettings(2)
     // (Favonius triggers set by hand: those filled in from a rotation are not assumed held)
@@ -887,5 +906,38 @@ describe("Durin's Skill", () => {
       (40 / result.members.Durin!.particleEnergy) * 100,
       0
     )
+  })
+})
+
+describe('Dori’s A4', () => {
+  it('gives 5 Energy a Skill per 100% ER, 15 at most', () => {
+    const team: CharacterKey[] = ['Dori', 'Bennett']
+    const settings = defaultEnergyCalculator(team, 20)
+    settings.enemyParticles = 0
+    settings.members.Bennett!.skillUses = 0
+    settings.members.Dori!.skillUses = 1
+    settings.members.Dori!.burstEvery = 1
+    const dori = calculateEnergyRecharge(team, settings).members.Dori!
+    const a4 = 5
+    const needed = dori.burstSpend - dori.flatEnergy
+    // (her own particles alone would need over 300%: the A4's 15 then, the particles the rest)
+    expect(needed / dori.particleEnergy).toBeGreaterThan(3)
+    expect(dori.required).toBeCloseTo(
+      ((needed - 15) / (dori.particleEnergy - a4)) * 100,
+      6
+    )
+  })
+})
+
+describe('the default ER calculator', () => {
+  it('puts the first member on the field when the one named is no longer in the team', () => {
+    const team: CharacterKey[] = ['Bennett', 'Xiangling', 'Xingqiu', 'Sucrose']
+    const settings = defaultEnergyCalculator(team, 20, 'Fischl')
+    const total = team.reduce(
+      (n, k) => n + (settings.members[k]?.fieldTime ?? 0),
+      0
+    )
+    expect(total).toBeCloseTo(100, 9)
+    expect(settings.members.Bennett!.fieldTime).toBe(50)
   })
 })

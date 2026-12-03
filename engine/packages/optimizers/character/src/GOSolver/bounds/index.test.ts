@@ -99,7 +99,8 @@ describe('linearUpperBound can transform', () => {
   test('sum_frac nodes', () => {
     const op = allOperations.sum_frac,
       c = 4,
-      loc = Math.sqrt((0 + c) * (5 + c))
+      // (the tangent parallel to the chord over [0, 5])
+      loc = Math.sqrt((0 + c) * (5 + c)) - c
     const bounds = linearUB([frac(rx, c)], arts)
 
     // Checking min/loc/max

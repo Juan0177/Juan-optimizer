@@ -14,15 +14,17 @@ const sucroseNormals: NormalHit[] = [
 interface SucroseState {
   absorption?: import('../types').HitElement
   c4Count: number
+  skillCharges: number
 }
 
 export const kit = defineKit({
   characterKey: 'Sucrose',
   element: 'anemo',
   source: `${GCSIM}/sucrose`,
-  init: (): SucroseState => ({ c4Count: 0 }),
+  init: (): SucroseState => ({ c4Count: 0, skillCharges: 1 }),
   charges: (cons) => ({ skill: cons >= 1 ? 2 : 1 }),
-  onStart(ctx) {
+  onStart(ctx, s: SucroseState) {
+    s.skillCharges = ctx.constellation('Sucrose') >= 1 ? 2 : 1
     // (off until she triggers them: a saved state must not give them to a rotation without that hit)
     for (const condition of [
       'skillHit',
@@ -245,6 +247,10 @@ export const kit = defineKit({
         return { frames: 30 }
     }
   },
+  waitNote: (s: SucroseState, action) =>
+    action.kind === 'skill' && s.skillCharges > 1
+      ? "Sucrose: her E waited for a charge. From C1 she has 2, but they come back one at a time, 15 s each, so two E per rotation need about 30 s once both are spent (C4 takes a little off). Write E? to skip it when it's not ready."
+      : undefined,
   // Shared sequential charge recovery also handles C4 and Sacrificial resets.
   cooldownKey: (_s, action) =>
     action.kind === 'skill'

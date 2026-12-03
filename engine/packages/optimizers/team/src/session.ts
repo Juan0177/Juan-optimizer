@@ -150,7 +150,8 @@ export function sessionOf(
     const s = copyState(found)
     for (const { ck, weaponId } of choices) s.weaponIds[ck] = weaponId
     const ids = Object.values(s.weaponIds).filter(notEmpty)
-    if (new Set(ids).size !== ids.length) return undefined
+    if (!teamOpt.shareWeapons && new Set(ids).size !== ids.length)
+      return undefined
     return s
   }
   const seedAssignment = (choices: CompareChoice[]) => {
@@ -287,7 +288,9 @@ export function sessionOf(
         break
       }
       if (!complete) continue
-      await searchMember(state, ordered[0])
+      // (each again but the last, which saw everyone's: the others searched before it was built)
+      for (const choice of ordered.slice(0, -1))
+        await searchMember(state, choice)
       if (isCancelled()) return undefined
       const result = scoreAssignment(state, choices)
       if (result) return result
@@ -570,6 +573,11 @@ export function sessionOf(
         return settle(team, s, ck, pick, () => false)
       })()
       picked.set(key, next)
+      // (one that failed is made again when picked again)
+      const made = next
+      made.catch(() => {
+        if (picked.get(key) === made) picked.delete(key)
+      })
     }
     return next
   }

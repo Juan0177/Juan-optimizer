@@ -47,6 +47,27 @@ export function meetsSetRules(
   return allowedCounts(exclusion.rainbow).includes(singles)
 }
 
+/** `exclusion` with every set of `arts` but `setKey` down to one piece: `setKey`'s 4 pieces in every build */
+export function withOnlySet(
+  exclusion: ArtSetExclusion,
+  setKey: string,
+  arts: readonly Pick<ICachedArtifact, 'setKey'>[]
+): ArtSetExclusion {
+  const only: ArtSetExclusion = { ...exclusion, rainbow: [2, 4] }
+  for (const art of arts)
+    if (art.setKey !== setKey)
+      only[art.setKey as keyof ArtSetExclusion] = [2, 4]
+  return only
+}
+
+/** The set a build has 4 or more pieces of */
+export function fourPieceSet(arts: readonly Pick<ICachedArtifact, 'setKey'>[]) {
+  const counts = new Map<string, number>()
+  for (const { setKey } of arts)
+    counts.set(setKey, (counts.get(setKey) ?? 0) + 1)
+  return [...counts].find(([, n]) => n >= 4)?.[0]
+}
+
 export const SET_KEYS = new Set<string>(allArtifactSetKeys)
 
 export const WEAPON_KEYS = new Set<string>(allWeaponKeys)

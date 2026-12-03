@@ -105,8 +105,11 @@ function evaluator(problem: PrefilterProblem) {
     let miss = 0
     problem.constraints.forEach(({ min }, i) => {
       const reached = outs[i + 1]
+      // (a value that is no number reaches nothing of it)
       if (!(reached >= min))
-        miss += (min - reached) / Math.max(Math.abs(min), 1)
+        miss += Number.isNaN(reached)
+          ? 1
+          : (min - reached) / Math.max(Math.abs(min), 1)
     })
     if (!problem.allowed(build.filter((a): a is ICachedArtifact => !!a)))
       miss += 1000
@@ -251,7 +254,10 @@ async function climbs(
       scored: ev.score(ev.rest(start, -1), undefined, start),
     })
   }
-  starts.sort((a, b) => (better(a.scored, b.scored) ? -1 : 1))
+  // (starts no better than each other keep their order)
+  starts.sort((a, b) =>
+    better(a.scored, b.scored) ? -1 : better(b.scored, a.scored) ? 1 : 0
+  )
   const perSet: ({ setKey: string } & Awaited<ReturnType<typeof climb>>)[] = []
   for (const { setKey, start } of starts.slice(0, setStarts))
     perSet.push({
@@ -276,17 +282,22 @@ function toSeed({
 }
 
 /**
- * What `problem` reaches from `start` (a build in slot order) by changing one slot at a time: a
- * quick estimate of what it is worth near a known build
+ * What `problem` reaches from each of `starts` (builds in slot order) by changing one slot at a
+ * time: a quick estimate of what it is worth near a known build (the problem compiled once)
  */
-export async function climbFrom(
+export async function climbsFrom(
   problem: PrefilterProblem,
-  start: readonly (ICachedArtifact | undefined)[]
-): Promise<SeedBuild> {
+  starts: readonly (readonly (ICachedArtifact | undefined)[])[]
+): Promise<SeedBuild[]> {
   const bySlot = allArtifactSlotKeys.map((slot) =>
     problem.arts.filter((a) => a.slotKey === slot)
   )
-  return toSeed(await climb(bySlot, [...start], evaluator(problem), pacer()))
+  const ev = evaluator(problem)
+  return Promise.all(
+    starts.map(async (start) =>
+      toSeed(await climb(bySlot, [...start], ev, pacer()))
+    )
+  )
 }
 
 /** The artifacts with the highest `score`, `count` of them (all when there are no more) */
@@ -403,16 +414,27 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
   const setKeys = new Set(problem.arts.map((a) => a.setKey as string))
   for (const [key, value] of Object.entries(ev.rest(best.build, -1)))
     if (!setKeys.has(key)) statsOnly[key] = value
-  const base = ev.outs(statsOnly, {})[0]
-  const referenced = readKeys([problem.objective])
+  // (a bonus is worth it for the damage it adds, or for what it gives a requirement: a 2-piece
+  // Energy Recharge set adds no damage, but frees the rolls the requirement takes)
+  const [base, ...baseReached] = ev.outs(statsOnly, {})
+  const referenced = readKeys([
+    problem.objective,
+    ...problem.constraints.map((c) => c.value),
+  ])
   const worthSets = [...setKeys].filter(
     (setKey) =>
       referenced.has(setKey) &&
-      [2, 4].some(
-        (n) =>
-          ev.outs(statsOnly, { [setKey]: n })[0] - base >
-          Math.abs(base) * SET_WORTH
-      )
+      [2, 4].some((n) => {
+        const [value, ...reached] = ev.outs(statsOnly, { [setKey]: n })
+        return (
+          value - base > Math.abs(base) * SET_WORTH ||
+          problem.constraints.some(
+            ({ min }, i) =>
+              reached[i] - baseReached[i] >
+              Math.max(Math.abs(min), 1) * SET_WORTH
+          )
+        )
+      })
   )
   const requirements = problem.constraints.map((_, i) => i + 1)
   const around = async (

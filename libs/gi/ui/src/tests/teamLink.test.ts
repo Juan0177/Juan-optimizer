@@ -276,6 +276,23 @@ describe('team links', () => {
     ])
   })
 
+  it('keeps the enemy’s innate aura, and warns about one an enemy can’t carry', () => {
+    const read = (innateAura: unknown) => {
+      const data = link()
+      ;(data.teams[0].enemy as Record<string, unknown>)['innateAura'] =
+        innateAura
+      return readTeamLink(data).teams[0]
+    }
+    expect(read('cryo').team!.enemy!.innateAura).toBe('cryo')
+    expect(read('cryo').problems).toEqual([])
+    for (const wrong of ['anemo', 'Hydro', 7]) {
+      expect(read(wrong).team!.enemy!.innateAura).toBeUndefined()
+      expect(read(wrong).problems).toMatchObject([
+        { code: 'element', at: 'teams[0].enemy.innateAura' },
+      ])
+    }
+  })
+
   it('creates the team: theorycraft builds at the link’s constellations and talents, its ER, enemy and buffs', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     const [{ team }] = readTeamLink(link()).teams

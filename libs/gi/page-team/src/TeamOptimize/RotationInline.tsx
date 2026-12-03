@@ -205,13 +205,14 @@ export function RotationInline({
       return { error: e instanceof Error ? e.message : String(e) }
     }
   }
-  const hasSacrificial = useMemo(
+  const sacHolders = useMemo(
     () =>
-      Object.values(team.gear).some((gear) =>
-        isSacrificialWeapon(gear?.weapon)
-      ),
-    [team]
+      members
+        .map((m) => m.characterKey)
+        .filter((key) => isSacrificialWeapon(team.gear[key]?.weapon)),
+    [members, team]
   )
+  const hasSacrificial = sacHolders.length > 0
   const [sampled, setSampled] = useState<{
     input: string
     prepare: typeof prepare
@@ -443,6 +444,7 @@ export function RotationInline({
             onInsert={(word) =>
               insertWord(inputRef.current, text, word, setText)
             }
+            sacrificial={sacHolders}
           />
           <OptionalSyntaxHint
             onInsert={(word) =>

@@ -52,7 +52,14 @@ export type GPUCandidate = {
 }
 
 export type GPURun =
-  | { ok: true; tested: number; failed: number; candidates: GPUCandidate[] }
+  | {
+      ok: true
+      tested: number
+      failed: number
+      candidates: GPUCandidate[]
+      /** The second sweep was cut at the first's best builds, above the threshold */
+      raised?: boolean
+    }
   | { ok: false; reason: 'too-large' | 'overflow' }
 
 export class GPUSolver {
@@ -260,7 +267,12 @@ export class GPUSolver {
     onProgress?: (fraction: number) => void,
     collect = false,
     background = false,
-    options?: { floor?: number; rules?: GPUSetRulesOverride }
+    options?: {
+      floor?: number
+      rules?: GPUSetRulesOverride
+      /** Cut the second sweep at the threshold only, not at the first sweep's best builds */
+      exhaustive?: boolean
+    }
   ): Promise<GPURun> {
     const releaseSweep = await acquireGpuSweep()
     try {
@@ -283,7 +295,12 @@ export class GPUSolver {
     onProgress?: (fraction: number) => void,
     collect = false,
     background = false,
-    options?: { floor?: number; rules?: GPUSetRulesOverride }
+    options?: {
+      floor?: number
+      rules?: GPUSetRulesOverride
+      /** Cut the second sweep at the threshold only, not at the first sweep's best builds */
+      exhaustive?: boolean
+    }
   ): Promise<GPURun> {
     if (this.deviceLost.value) throw new Error('WebGPU device lost')
     // The innermost (free) slot: the one whose pieces move the target least. Each invocation
@@ -619,8 +636,12 @@ export class GPUSolver {
       return { ok: true, tested, failed, candidates: [] }
     }
     let found = collected
+    let raised = false
     if (!collecting || collected > CANDIDATE_CAP) {
-      let cut = Math.max(threshold, best[this.topN - 1])
+      let cut = options?.exhaustive
+        ? threshold
+        : Math.max(threshold, best[this.topN - 1])
+      raised = cut > threshold
       cut = Number.isFinite(cut) ? cut - Math.abs(cut) * REL : -3e38
       // pass 1: candidates
       progress = collecting ? { base: 1, span: 0 } : { base: 0.5, span: 0.5 }
@@ -671,7 +692,7 @@ export class GPUSolver {
         bin: bin === NO_BIN ? undefined : bin,
       })
     }
-    return { ok: true, tested, failed, candidates }
+    return { ok: true, tested, failed, candidates, raised }
   }
 
   /**
@@ -747,17 +768,20 @@ export class GPUSolver {
       offset += sizes[i]
     })
     this.device.queue.submit([enc.finish()])
-    await dst.mapAsync(MAP_READ)
-    const all = dst.getMappedRange()
-    offset = 0
-    const out = parts.map(([, size], i) => {
-      const data = all.slice(offset, offset + size)
-      offset += sizes[i]
-      return data
-    })
-    dst.unmap()
-    dst.destroy()
-    return out
+    try {
+      await dst.mapAsync(MAP_READ)
+      const all = dst.getMappedRange()
+      offset = 0
+      const out = parts.map(([, size], i) => {
+        const data = all.slice(offset, offset + size)
+        offset += sizes[i]
+        return data
+      })
+      dst.unmap()
+      return out
+    } finally {
+      dst.destroy()
+    }
   }
 }
 

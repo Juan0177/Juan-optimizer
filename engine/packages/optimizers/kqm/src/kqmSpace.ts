@@ -20,7 +20,6 @@ import {
   kqmGobletKeys,
   kqmSandsKeys,
   kqmSets,
-  mainsId,
 } from './kqmArtifacts'
 import type { KqmBuiltProblem } from './kqmBuild'
 import type { KqmWeapon } from './kqmTypes'
@@ -36,6 +35,15 @@ export interface Problem extends KqmProblem {
 export type Score = KqmScore
 
 export const better = betterScore
+
+/**
+ * How far `score` is ahead of `current`: requirements first, then damage (as a share of
+ * `current`'s, which may be 0)
+ */
+export const gainOver = (score: Score, current: Score) =>
+  current.deficit -
+  score.deficit +
+  (score.total - current.total) / (Math.abs(current.total) || 1)
 
 let problemCount = 0
 
@@ -90,18 +98,17 @@ export function memberSpace(
   const { characterKey } = member
   const sets = kqmSets().filter((k) => !kqm.excludedSets?.includes(k))
   const goblet = kqmGobletKeys(getCharEle(characterKey))
-  const all: KqmMains[] = kqmSandsKeys.flatMap((s) =>
-    goblet.flatMap((g) =>
-      kqmCircletKeys.map((c) => ({ sands: s, goblet: g, circlet: c }))
-    )
-  )
   return {
     member,
     weapons: kqmWeapons(characterKey, kqm),
     four: sets,
     two: sets,
-    mains: all.filter(
-      (m, i) => all.findIndex((o) => mainsId(o) === mainsId(m)) === i
+    // every order of the slots' main stats: a tier whose rolls do not split evenly over the pieces
+    // gives them different rolls (distinctMains drops the orders that score the same)
+    mains: kqmSandsKeys.flatMap((s) =>
+      goblet.flatMap((g) =>
+        kqmCircletKeys.map((c) => ({ sands: s, goblet: g, circlet: c }))
+      )
     ),
   }
 }

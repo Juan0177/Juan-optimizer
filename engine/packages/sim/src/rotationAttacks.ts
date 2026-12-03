@@ -6,6 +6,16 @@ import type { SimulationResult } from './simulationTypes'
 import type { SimBuffOwner, SimBuffWindow, SimHit } from './types'
 
 /**
+ * States a snapshotted attack takes at its hit, by the stat they give: the enemy's aura (Cryo
+ * Resonance's and Blizzard Strayer's CRIT Rate, Lavawalker's and Thundersoother's DMG Bonus) and
+ * Furina's Fanfare
+ */
+const LIVE_SNAPSHOT_STATES: Partial<Record<string, readonly string[]>> = {
+  critRate_: ['resonance.ShatteringIce', 'BlizzardStrayer.state'],
+  all_dmg_: ['Lavawalker.state', 'Thundersoother.state', 'Furina.burstFanfare'],
+}
+
+/**
  * The last of the kept rotations alone (what a timeline shows), from a run that kept several:
  * its hits (the counted buffs' hit indices remapped), actions, waits, swaps and auras; waits per
  * rotation (`stalls`, averaged). Each sample is cut the same way. A run that kept one: itself.
@@ -598,15 +608,9 @@ export function rotationAttacks(
               )
                 refs.forEach((ref, i) => {
                   if (
-                    (snapshot.stat === 'critRate_' &&
-                      [
-                        'resonance.ShatteringIce',
-                        'BlizzardStrayer.state',
-                        'Lavawalker.state',
-                        'Thundersoother.state',
-                      ].includes(ref.path.join('.'))) ||
-                    (snapshot.stat === 'all_dmg_' &&
-                      ref.path.join('.') === 'Furina.burstFanfare')
+                    LIVE_SNAPSHOT_STATES[snapshot.stat]?.includes(
+                      ref.path.join('.')
+                    )
                   )
                     values[i] = states[i]
                 })

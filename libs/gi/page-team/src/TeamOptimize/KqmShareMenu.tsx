@@ -31,12 +31,16 @@ import type {
   KqmCardData,
 } from '@genshin-optimizer/gi/ui'
 import {
+  attackInfusions,
+  BETA_KEYS,
   BETA_LABEL,
   CardImageDialog,
   COMPARE_CHART_HEIGHT,
   COMPARE_CHART_WIDTH,
   compareChartSplash,
   currentRelease,
+  enemyDetails,
+  infusionsText,
   KQM_CARD_HEIGHT,
   KQM_CARD_WIDTH,
   kqmCardFace,
@@ -443,6 +447,9 @@ function useShareText(props: ShareProps) {
     'keymap',
     // (the notes' line about the artifacts' rolls)
     'juanlab',
+    'sheet',
+    'sheet_gen',
+    'stygian',
   ])
   const locale = i18n.language
   const { gender } = useDBMeta()
@@ -595,13 +602,21 @@ export function TeamPicture({
       kqmTalentLevel(setup.kqm)
     )
   }, [view, database, result, setup])
-  const rotation = useTeam(teamId)?.rotationDocuments?.kqm
+  const team = useTeam(teamId)
+  const rotation = team?.rotationDocuments?.kqm
   const rotationText = rotation?.UseAttacks === '1' ? undefined : rotation?.Text
+  // (the enemy the run was for: the KQM tab's own as it was set up, else the team's)
+  const enemy = setup.kqm?.enemy ?? team
   const data = useMemo((): KqmCardData => {
     // (field time: as the run played the rotation; a result saved before it was kept: the ER
     // calculator's, from the rotation or as typed)
     const calc = setup.kqm?.energyCalculator
     const played = result.played?.fieldTime
+    const infusions = infusionsText(
+      s.t,
+      attackInfusions(result.played?.attacks ?? setup.kqm?.attacks ?? {}),
+      s.charName
+    )
     return kqmTeamCardData({
       t: s.t,
       gender: s.gender,
@@ -619,12 +634,16 @@ export function TeamPicture({
       total: result.after.total,
       rotationTime,
       rotation: rotationTurns(rotationText),
+      ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
+      ...(infusions ? { infusions } : {}),
       notes: s.standard,
       beta: s.beta.length > 0,
       siteName: shareStamp(s.locale),
       locale: s.locale,
+      ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
+      ...(infusions ? { infusions } : {}),
     })
-  }, [s, result, rotationTime, rotationText, setup, stats])
+  }, [s, result, rotationTime, rotationText, setup, stats, enemy])
   const render = useMemo(() => () => renderKqmCard(data), [data])
   const watermark = () =>
     shareRecord(database, props, s, 'team', s.beta, { view })

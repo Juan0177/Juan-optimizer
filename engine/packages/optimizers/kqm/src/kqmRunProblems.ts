@@ -9,6 +9,7 @@ import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import {
   teamOptBonusStats,
   withEnergyRelief,
+  withErTarget,
 } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
@@ -60,8 +61,35 @@ export function keepRunWork(root: KqmResult, key: string, work: KqmWork) {
 
 const WORK_PLAYS_KEPT = 2
 
-const playedKey = (p: KqmPlayed | undefined) =>
-  p ? JSON.stringify([p.attacks, p.rotationTime]) : ''
+/** The sets whose 2-piece bonus is Energy Recharge (+20%): kept with the ER weapons */
+const ER_SETS: ReadonlySet<string> = new Set([
+  'CelestialGift',
+  'EmblemOfSeveredFate',
+  'PreludeOfTheKingfisherCanopy',
+  'Scholar',
+  'SilkenMoonsSerenade',
+  'TheExile',
+])
+
+/**
+ * What tells two plays apart: their attacks, their length and the energy the ER calculator reads
+ * from them (a refit's reads all of it). A replay that changes none of it changes nothing; one
+ * that does needs problems of its own, built with the calculator it gives.
+ */
+export const playedKey = (p: KqmPlayed | undefined, isRefit: boolean) =>
+  p
+    ? JSON.stringify(
+        isRefit
+          ? [p.attacks, p.rotationTime, p.energyRotationTime, p.energy]
+          : [
+              p.attacks,
+              p.rotationTime,
+              p.energyRotationTime,
+              p.energy?.opening,
+              p.energy?.timeline,
+            ]
+      )
+    : ''
 
 /**
  * The run's search spaces and problems: each member's sets, weapons and filters (refits keep what
@@ -247,8 +275,7 @@ export function createKqmRunProblems(
           (s) =>
             allow.has(s) ||
             (limit.keepTeamSets && teamSet(s)) ||
-            (limit.keepErWeapons &&
-              (s === 'EmblemOfSeveredFate' || s === 'TheExile'))
+            (limit.keepErWeapons && ER_SETS.has(s))
         )
       }
       let nextTwo = space.two
@@ -261,8 +288,7 @@ export function createKqmRunProblems(
           (s) =>
             allow.has(s) ||
             (limit.keepTeamSets && teamSet(s)) ||
-            (limit.keepErWeapons &&
-              (s === 'EmblemOfSeveredFate' || s === 'TheExile'))
+            (limit.keepErWeapons && ER_SETS.has(s))
         )
       }
       spaces.set(k, {
@@ -350,6 +376,8 @@ export function createKqmRunProblems(
   const builds: Partial<Record<CharacterKey, KqmBuild>> = comparison
     ? structuredClone(comparison.result.builds)
     : {}
+  // (a one-copy weapon one member starts with: not the next one's start)
+  const claimed = new Set<string>()
   if (!comparison)
     for (const m of optimized) {
       const space = spaces.get(m.characterKey)!
@@ -366,7 +394,9 @@ export function createKqmRunProblems(
         )
       builds[m.characterKey] = usable
         ? structuredClone(start)
-        : startBuild(space, standard)
+        : startBuild(space, standard, claimed)
+      const held = builds[m.characterKey]!.weapon.key
+      if (KQM_ONE_COPY.includes(held)) claimed.add(held)
       // (juanlab: one meant to keep its build that has none to keep is searched)
       if (!usable && refitted && searchOnly) refitted.add(m.characterKey)
     }
@@ -409,16 +439,9 @@ export function createKqmRunProblems(
     return Object.fromEntries(
       Object.entries(baseFilters).map(([ck, f]) => [
         ck,
+        // (a member the calculator has no target for: no requirement, as in Team optimize)
         targets
-          ? {
-              ...f,
-              [JSON.stringify(['basic', 'enerRech_'])]: [
-                {
-                  value: targets[ck as CharacterKey]!,
-                  disabled: false,
-                },
-              ],
-            }
+          ? withErTarget(f ?? {}, targets[ck as CharacterKey])
           : withEnergyRelief(f ?? {}, relief[ck as CharacterKey] ?? 0),
       ])
     ) as Partial<Record<CharacterKey, StatFilters>>
@@ -455,7 +478,8 @@ export function createKqmRunProblems(
   const teamStamp = JSON.stringify(
     members.map((m) => [m.teamChar, m.loadoutDatum])
   )
-  const workKey = (p: KqmPlayed | undefined) => `${teamStamp}\n${playedKey(p)}`
+  const workKey = (p: KqmPlayed | undefined) =>
+    `${teamStamp}\n${playedKey(p, runSettings.isRefit)}`
   const work = { value: workFor(workKey(played.value)) }
 
   // (the sets a member's problem holds the effects of: its space's, fewer once narrowed)

@@ -1,16 +1,24 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmTeamSensitivity } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
-  SensitivityLevel,
+  KqmResult,
+  SensitivityArgs,
+  SensitivityJob,
+  SensitivityRow,
+  SensitivityTotals,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  backgroundSensitivity,
+  sensitivityJobs,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
   SensitivityTalent,
   TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
+  hash53,
   sensitivityLevels,
   sensitivitySubstats,
   sensitivityTalents,
-  teamSensitivity,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -34,10 +42,7 @@ import {
   type,
 } from './ui'
 
-type RowId =
-  | `sub:${SubstatKey}`
-  | `talent:${SensitivityTalent}`
-  | `level:${SensitivityLevel}`
+type RowId = SensitivityRow
 /** Per member and row: the team's damage change (0.0105 for +1.05%); null when it cannot be */
 type Cells = Partial<
   Record<CharacterKey, Partial<Record<RowId, number | null>>>
@@ -94,9 +99,9 @@ function whenIdle(fn: () => void): () => void {
 /**
  * What each change to each member is worth to the team (see `teamSensitivity`, and
  * `kqmTeamSensitivity` for KQM's builds): computed after the result arrives, one change at a time
- * while the page is idle, so the cells fill in as they come. For the result as it was found
- * (`teamOpt`: the run's settings); kept with it (see `cache`) and in the saved result (`savedAt`:
- * which one; `index`: which of its team builds).
+ * in a worker (else while the page is idle), so the cells fill in as they come. For the result as
+ * it was found (`teamOpt`: the run's settings); kept with it (see `cache`) and in the saved result
+ * (`savedAt`: which one; `index`: which of its team builds).
  */
 function useTeamSensitivity(
   teamId: string,
@@ -111,15 +116,27 @@ function useTeamSensitivity(
   // (its builds: the same while the run's other builds come in, which give a new result each)
   const subject: object = kqm ?? (result as TeamOptResult).builds
   // what the cells depend on besides the result (a KQM run's settings are its own, and its played
-  // attacks, every candidate's buffs on them, can be megabytes)
-  const key = kqm
-    ? 'kqm'
-    : JSON.stringify([
-        teamOpt.attacks,
-        teamOpt.onField ?? '',
-        teamOpt.bonusStats ?? {},
-        teamOpt.assumeMaxMain,
-      ])
+  // attacks, every candidate's buffs on them, can be megabytes); hashed: it is saved with the result
+  const key = useMemo(
+    () =>
+      kqm
+        ? 'kqm'
+        : hash53(
+            JSON.stringify([
+              teamOpt.attacks,
+              teamOpt.onField ?? '',
+              teamOpt.bonusStats ?? {},
+              teamOpt.assumeMaxMain,
+            ])
+          ),
+    [
+      kqm,
+      teamOpt.attacks,
+      teamOpt.onField,
+      teamOpt.bonusStats,
+      teamOpt.assumeMaxMain,
+    ]
+  )
   /** What is known for this result: of this visit, else the saved result's */
   const known = (): Sensitivity | undefined => {
     const hit = cache.get(subject)
@@ -162,29 +179,28 @@ function useTeamSensitivity(
       if (kqm) database.teamKqmResults.setSensitivity(teamId, savedAt, value)
       else database.teamOptResults.setSensitivity(teamId, savedAt, index, value)
     }
-    let sensitivity:
-      | (Pick<ReturnType<typeof teamSensitivity>, 'base' | 'character'> & {
-          substats: ReturnType<typeof kqmTeamSensitivity>['substats']
-        })
-      | undefined
-    const has = (member: TeamOptMember, row: RowId) =>
-      cells[member.characterKey]?.[row] !== undefined
-    const set = (
-      member: TeamOptMember,
-      row: RowId,
-      total: number | undefined
-    ) => {
-      const base = sensitivity?.base
-      cells[member.characterKey] = {
-        ...cells[member.characterKey],
-        [row]: total === undefined || !base ? null : total / base - 1,
+    let base: number | undefined
+    const has = (member: CharacterKey, row: RowId) =>
+      cells[member]?.[row] !== undefined
+    const apply = (job: SensitivityJob, totals: SensitivityTotals) => {
+      const rows: RowId[] =
+        'substats' in job
+          ? job.substats.map((key) => `sub:${key}` as const)
+          : 'talent' in job
+            ? [`talent:${job.talent}`]
+            : [`level:${job.level}`]
+      const row = { ...cells[job.member] }
+      for (const id of rows) {
+        const total = totals[id]
+        row[id] = total === undefined || !base ? null : total / base - 1
       }
+      cells[job.member] = row
+      computed = true
     }
-    const members = teamOptMembers(database, teamId)
-    // the cells still to compute (the team's calculation first, when any is)
-    const todo: (() => void)[] = [
-      // KQM evaluates a full team formula per roll. Let the page draw between
-      // those evaluations. Inventory reuses one compiled problem for the rolls.
+    const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
+    // the cells still to compute: KQM's rolls one at a time (each evaluates the team's formula),
+    // the inventory's together (one compiled problem for them)
+    const jobs: SensitivityJob[] = [
       ...members.flatMap((member) => {
         const keys = sensitivitySubstats.filter(
           (key) => !has(member, `sub:${key}`)
@@ -194,71 +210,78 @@ function useTeamSensitivity(
           : keys.length
             ? [keys]
             : []
-        return groups.map((group) => () => {
-          const totals = sensitivity?.substats(member, group) ?? {}
-          for (const key of group) set(member, `sub:${key}`, totals[key])
-        })
+        return groups.map((substats) => ({ member, substats }))
       }),
       ...members.flatMap((member) =>
         sensitivityTalents
           .filter((talent) => !has(member, `talent:${talent}`))
-          .map(
-            (talent) => () =>
-              set(
-                member,
-                `talent:${talent}`,
-                sensitivity?.character(member, { talent })
-              )
-          )
+          .map((talent) => ({ member, talent }))
       ),
       ...members.flatMap((member) =>
         levelsFor(!!kqm)
           .filter((level) => !has(member, `level:${level}`))
-          .map(
-            (level) => () =>
-              set(
-                member,
-                `level:${level}`,
-                sensitivity?.character(member, { level })
-              )
-          )
+          .map((level) => ({ member, level }))
       ),
     ]
-    const tasks: (() => void)[] = todo.length
-      ? [
-          () => {
-            sensitivity = kqm
-              ? kqmTeamSensitivity(database, teamId, gender, teamOpt, kqm)
-              : teamSensitivity(
-                  database,
-                  teamId,
-                  gender,
-                  teamOpt,
-                  result as TeamOptResult
-                )
-          },
-          ...todo,
-        ]
-      : []
-    let i = 0
-    const next = () => {
-      if (cancelled) return
-      tasks[i++]?.()
-      if (i > 1) computed = true
-      const done = i >= tasks.length
+    const args: SensitivityArgs = {
+      teamId,
+      gender,
+      teamOpt,
+      subject: kqm ? { kqm } : { result: result as TeamOptResult },
+    }
+    let next = 0
+    const publish = (done: boolean) => {
       const value = { cells: { ...cells }, done }
       cache.set(subject, { key, value })
       if (done) save(true)
       setValue(value)
-      if (!done) cancel = whenIdle(next)
+    }
+    /** The jobs left, on the page: one at a time while it is idle */
+    const onPage = () => {
+      let table: ReturnType<typeof sensitivityJobs> | undefined
+      const step = () => {
+        if (cancelled) return
+        if (!table) {
+          table = sensitivityJobs(database, args)
+          base = table.base
+        } else {
+          const job = jobs[next++]
+          apply(job, table.run(job))
+        }
+        const done = next >= jobs.length
+        publish(done)
+        if (!done) cancel = whenIdle(step)
+      }
+      cancel = whenIdle(step)
+    }
+    if (!jobs.length) {
+      publish(true)
+      return undefined
     }
     setValue({ cells: { ...cells }, done: false })
-    cancel = whenIdle(next)
+    const stop = backgroundSensitivity(database, args, jobs, {
+      base: (total) => {
+        base = total
+      },
+      job: (index, totals) => {
+        next = index + 1
+        apply(jobs[index], totals)
+        publish(false)
+      },
+      end: (error) => {
+        if (cancelled) return
+        if (error === undefined) return publish(true)
+        console.error(error)
+        onPage()
+      },
+    })
+    if (stop) cancel = stop
+    else onPage()
     return () => {
       cancelled = true
       cancel()
       // (stopped half way: what is computed is saved, and goes on from there next time)
-      if (i < tasks.length) save(false)
+      if (next < jobs.length) save(false)
     }
   }, [database, teamId, gender, key, subject, savedAt, index])
   return value

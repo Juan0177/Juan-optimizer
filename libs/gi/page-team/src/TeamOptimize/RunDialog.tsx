@@ -111,7 +111,7 @@ export function RunDialog({
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
   // (the set effects the rotation times in a run: their switches play no part)
-  const timed = useTimedSetEffects(teamId, teamOpt, open)
+  const timed = useTimedSetEffects(teamId, teamOpt, open ? 'now' : 'never')
   const artifacts = useDataManagerValues(database.arts)
   const configEntries = useDataManagerEntries(database.optConfigs)
   const inventoryWeapons = useDataManagerValues(database.weapons)

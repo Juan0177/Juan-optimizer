@@ -99,6 +99,14 @@ describe('Sandrone charges with a number of beams (CA[beams=N], gcsim charge[bea
       'Sandrone (C1+)'
     )
   })
+  it('warns when a Charged Attack fires no condensed beams (a second one in a row at C0)', () => {
+    const none = (text: string) =>
+      run(text).warnings.filter((w) => w.includes('fired no condensed beams'))
+    expect(none('Sandrone CA CA E')).toEqual([
+      'Sandrone: "CA" fired no condensed beams: Fagio\'s Decoding Power was too high for any.',
+    ])
+    expect(none('Sandrone CA E CA E')).toEqual([])
+  })
   it('releases the charge after that many beams', () => {
     // gcsim: charge[beams=2]@1 skill@165, charge[beams=1]@1 skill@105
     const two = run('Sandrone CA[beams=2] E')

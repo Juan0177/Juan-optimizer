@@ -4,13 +4,20 @@ import {
   MOONGECKO,
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
-import type { Team, TeamFightSettings } from '@genshin-optimizer/gi/db'
+import type {
+  InnateAura,
+  Team,
+  TeamFightSettings,
+} from '@genshin-optimizer/gi/db'
+import { innateAuraKeys } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box, ButtonBase, InputBase, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AURA_NAME } from '../TeamOptimize/auras'
 import { PARTY_HEALERS } from '../TeamOptimize/fightTeam'
 import { siteDecimal } from '../TeamOptimize/format'
 import {
@@ -348,6 +355,76 @@ export function FreezeSetting({
             label: t('enemy.freezeImmune', 'Immune to freeze'),
             disabled,
           },
+        ]}
+      />
+    </Row>
+  )
+}
+
+/**
+ * The enemy's own element, as a Hydro Slime has Hydro: an aura it always has and no reaction uses
+ * up (none: only what the members apply is on it)
+ */
+export function InnateAuraSetting({
+  teamId,
+  team,
+  disabled,
+  inline,
+}: {
+  teamId: string
+  team: Team
+  disabled?: boolean
+  inline?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const setEnemy = useSetEnemy(teamId)
+  const set = (value: InnateAura | 'none') =>
+    setEnemy((enemy) => {
+      if (value === 'none') delete enemy.innateAura
+      else enemy.innateAura = value
+    })
+  return (
+    <Row
+      label={t('enemy.innateAura', 'Innate aura')}
+      inline={inline}
+      hint={
+        team.innateAura
+          ? t(
+              'enemy.innateAuraHint',
+              'Always on the enemy, as a Slime’s element: every hit that applies an element reacts with it.'
+            )
+          : undefined
+      }
+    >
+      <Segmented
+        size="small"
+        value={team.innateAura ?? 'none'}
+        onChange={set}
+        aria-label={t('enemy.innateAura', 'Innate aura')}
+        options={[
+          {
+            value: 'none',
+            label: t('enemy.innateAuraNone', 'None'),
+            disabled,
+          },
+          ...innateAuraKeys.map((element) => {
+            const name = t(
+              `teamOpt.timeline.aura.${element}`,
+              AURA_NAME[element]
+            )
+            return {
+              value: element,
+              label: (
+                <ElementIcon
+                  ele={element}
+                  iconProps={{ sx: { fontSize: 16 } }}
+                />
+              ),
+              ariaLabel: name,
+              tip: name,
+              disabled,
+            }
+          }),
         ]}
       />
     </Row>

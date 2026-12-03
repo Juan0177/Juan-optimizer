@@ -285,11 +285,17 @@ export interface BuffContext {
   excluded: readonly BuffRef[]
   states: readonly (BuffRef & { value: string })[]
 }
-export const buffContextKey = ({ excluded, states }: BuffContext) =>
-  `${excluded.map(buffRefKey).sort().join('/')}#${states
+/** `buffContextKey`'s first half: the buffs that are off */
+export const excludedKey = (excluded: BuffContext['excluded']) =>
+  excluded.map(buffRefKey).sort().join('/')
+/** `buffContextKey`'s second half: the buffs in another state */
+export const statesKey = (states: BuffContext['states']) =>
+  states
     .map((s) => `${buffRefKey(s)}=${s.value}`)
     .sort()
-    .join('/')}`
+    .join('/')
+export const buffContextKey = ({ excluded, states }: BuffContext) =>
+  `${excludedKey(excluded)}#${statesKey(states)}`
 
 /** The team's calculation data for several buff contexts at once (`getTeamDataSelect`) */
 export interface TeamDataSelect {
@@ -337,7 +343,23 @@ export function getTeamDataSelect(
       : {})
   const enemyOverride = { ...(enemy ?? team.enemyOverride), ...enemyExtra }
   const teamSwitchesNow = teamSwitches ?? team.conditional
-  const contextKeys = contexts.map(buffContextKey)
+  // each context's buffs keyed once, in key order: a member's part of it (its own buffs and the
+  // team's) keeps that order, so its key is `buffContextKey` of that part, not sorted again
+  const byKey = (a: { key: string }, b: { key: string }) =>
+    a.key < b.key ? -1 : a.key > b.key ? 1 : 0
+  const keyed = contexts.map(({ excluded, states }) => ({
+    excluded: excluded
+      .map((e) => ({ owner: e.owner, key: buffRefKey(e) }))
+      .sort(byKey),
+    states: states
+      .map((s) => ({ owner: s.owner, key: `${buffRefKey(s)}=${s.value}` }))
+      .sort(byKey),
+  }))
+  const joined = (keys: readonly { key: string }[]) =>
+    keys.map((k) => k.key).join('/')
+  const contextKeys = keyed.map(
+    ({ excluded, states }) => `${joined(excluded)}#${joined(states)}`
+  )
   const switches: Record<string, number>[] = contexts.map(() => ({}))
   const flat = (conditional: object) => {
     const out = new Map<string, { path: string[]; value: string }>()
@@ -388,17 +410,16 @@ export function getTeamDataSelect(
     )
     // (most contexts differ in other members' conditionals only: each distinct one once)
     const distinctContexts = new Map<string, ReturnType<typeof flat>>()
-    const perContext = contexts.map(({ states, excluded }) => {
-      const own = states.filter((s) => s.owner === characterKey)
-      const ownOff = excluded.filter((e) => e.owner === characterKey)
-      const teams = states.filter((s) => s.owner === 'team')
-      const teamOff = excluded.filter((e) => e.owner === 'team')
-      const id = buffContextKey({
-        states: [...own, ...teams],
-        excluded: [...ownOff, ...teamOff],
-      })
+    const theirs = ({ owner }: { owner: string }) =>
+      owner === characterKey || owner === 'team'
+    const perContext = contexts.map(({ states, excluded }, c) => {
+      const id = `${joined(keyed[c].excluded.filter(theirs))}#${joined(keyed[c].states.filter(theirs))}`
       let one = distinctContexts.get(id)
       if (!one) {
+        const own = states.filter((s) => s.owner === characterKey)
+        const ownOff = excluded.filter((e) => e.owner === characterKey)
+        const teams = states.filter((s) => s.owner === 'team')
+        const teamOff = excluded.filter((e) => e.owner === 'team')
         one = flat({
           ...withoutPaths(
             withValues(base, own),

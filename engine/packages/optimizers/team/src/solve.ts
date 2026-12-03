@@ -5,6 +5,7 @@ import type {
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
+  givesTeamEnergyRecharge,
   hasEnergyRequirement,
   isErFilter,
   isWeaponExcludedFor,
@@ -36,9 +37,10 @@ import {
   TeamOptSetRulesUnmet,
 } from './solveTypes'
 import { createTeamRounds } from './teamRounds'
+import { createSetSwapStarts } from './teamSetSwaps'
 import { createTeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { copyState, MIN_GAIN, teamOptPool } from './teamState'
+import { beatOf, copyState, MIN_GAIN, teamOptPool } from './teamState'
 import { createTeamSteps } from './teamSteps'
 
 /**
@@ -94,6 +96,8 @@ export interface OptimizeTeamRequest {
   skipProvisional?: boolean
   /** Max pairwise piece-exchange passes after member rounds (defaults to 2; 0 skips exchanges) */
   maxExchanges?: number
+  /** The rounds again from set swaps between two members (defaults to a Full search with rounds) */
+  setSwaps?: boolean
   /** Restrict candidate weapon IDs considered per member (current weapon is always allowed) */
   weaponFilter?: Partial<Record<CharacterKey, ReadonlySet<string>>>
   rotationForWeapons?: (
@@ -147,6 +151,7 @@ export async function optimizeTeam({
   from,
   skipProvisional,
   maxExchanges = 2,
+  setSwaps = !!teamOpt.fullSearch && maxRounds > 0,
   weaponFilter,
   rotationForWeapons,
   rotationKey,
@@ -184,6 +189,7 @@ export async function optimizeTeam({
     state,
     teamLocations,
     weaponsIn,
+    worn,
   } = setup
   const steps = createTeamSteps(setup, {
     database,
@@ -217,18 +223,47 @@ export async function optimizeTeam({
     weaponFilter,
   })
   const { rerunWithoutProvisional, roundsRun, runRounds } = teamRounds
+  const setSwapStarts = createSetSwapStarts(setup, {
+    assign,
+    isFull,
+    isCancelled,
+    maxRounds,
+    onStep,
+    teamOpt,
+  })
 
   // Minimums come first. An Energy Recharge minimum no build can reach, whatever the weapon (every
   // stat at its best in each slot, among every piece the member may use), stops the run before any
   // search, unless the team's energy weapons may lower it (the ER calculator's, or a weapon's Energy
   // for the member): the run sees those.
   const outOfReach: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+  // (a member the run gives other gear who holds or may take a weapon that gives its teammates
+  // Energy Recharge: their requirements move with that gear)
+  const givesTeamEr = order.filter((member) =>
+    [
+      start.weaponIds[member.characterKey] ?? member.weaponId,
+      ...(teamOpt.optimizeWeapons
+        ? teamOptWeaponCandidates(
+            database,
+            member,
+            start.weaponIds[member.characterKey] ?? member.weaponId,
+            teamOpt,
+            teamLocations,
+            new Set()
+          ).map((w) => w.id)
+        : []),
+    ].some((id) => {
+      const weapon = database.weapons.get(id)
+      return !!weapon && givesTeamEnergyRecharge(weapon.key)
+    })
+  )
   for (const member of order) {
     const { characterKey } = member
     const optConfig = optConfigs[characterKey]
     if (
       !optConfig ||
       erMayDrop(characterKey) ||
+      givesTeamEr.some((m) => m.characterKey !== characterKey) ||
       !hasEnergyRequirement(statFilters[characterKey])
     )
       continue
@@ -304,19 +339,44 @@ export async function optimizeTeam({
       .map((m) => m.characterKey)
   if (!notBelowStart()) {
     const first = copyState(state)
-    const firstTotal = evaluateIn(state)?.total ?? Number.NEGATIVE_INFINITY
+    const firstRun = evaluateIn(state)
+    const firstTotal = firstRun?.total ?? Number.NEGATIVE_INFINITY
     state.builds = copyState(start).builds
     state.weaponIds = { ...start.weaponIds }
     await rerunWithoutProvisional()
     const again = evaluateIn(state)
-    // (the first run, if the second did no better)
-    if (!again || again.total < firstTotal) {
+    // (the first run, if the second did no better: requirements first, so not when the second
+    // meets one the first missed, whatever its damage)
+    if (
+      !again ||
+      (again.total < firstTotal && !(firstRun && worsened(again, firstRun)))
+    ) {
       state.builds = first.builds
       state.weaponIds = first.weaponIds
     }
     if (!notBelowStart() && !untickedAgainst(start, state).length) {
       state.builds = copyState(start).builds
       state.weaponIds = { ...start.weaponIds }
+    }
+  }
+  // (Full) the rounds again from the best set swaps between two members (teamSetSwaps), the better
+  // team kept (no requirement or set rule it met broken)
+  for (const from of setSwaps ? await setSwapStarts(state, roundsRun()) : []) {
+    const settled = copyState(state)
+    const was = evaluateIn(state)
+    state.builds = from.builds
+    state.weaponIds = from.weaponIds
+    await rerunWithoutProvisional()
+    const now = evaluateIn(state)
+    if (
+      !was ||
+      !now ||
+      !(now.total >= beatOf(was.total)) ||
+      worsened(was, now) ||
+      breaksSetRules(settled, state)
+    ) {
+      state.builds = settled.builds
+      state.weaponIds = settled.weaponIds
     }
   }
   const after = evaluateIn(state)
@@ -468,7 +528,7 @@ export async function optimizeTeam({
   const result: TeamOptResult = {
     builds: state.builds,
     weapons: { ...state.weaponIds },
-    before: shownIn(start, before),
+    before: shownIn(worn, evaluateIn(worn) ?? before),
     after: shownIn(state, after),
     rounds: roundsRun(),
     optimized: order.map((m) => m.characterKey),

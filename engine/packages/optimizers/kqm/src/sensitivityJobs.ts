@@ -1,0 +1,92 @@
+import type {
+  SensitivityLevel,
+  SensitivityTalent,
+  TeamOptResult,
+} from '@genshin-optimizer/engine/optimizers/team'
+import { teamSensitivity } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  CharacterKey,
+  GenderKey,
+  SubstatKey,
+} from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { kqmTeamSensitivity } from './kqmSensitivity'
+import type { KqmResult } from './kqmTypes'
+
+/** A cell of the "What raises team damage" table, per member */
+export type SensitivityRow =
+  | `sub:${SubstatKey}`
+  | `talent:${SensitivityTalent}`
+  | `level:${SensitivityLevel}`
+
+/** One step of the table: rolls of a member's substats, or one more talent level or level */
+export type SensitivityJob =
+  | { member: CharacterKey; substats: SubstatKey[] }
+  | { member: CharacterKey; talent: SensitivityTalent }
+  | { member: CharacterKey; level: SensitivityLevel }
+
+export interface SensitivityArgs {
+  teamId: string
+  gender: GenderKey
+  /** The settings the result was found with */
+  teamOpt: TeamOpt
+  /** A Team optimize result, or KQM's */
+  subject:
+    | { kqm: KqmResult }
+    | {
+        result: Pick<
+          TeamOptResult,
+          'builds' | 'weapons' | 'attackStates' | 'attacks'
+        >
+      }
+}
+
+/** The team's damage per row of a job (undefined: the change cannot be made) */
+export type SensitivityTotals = Partial<
+  Record<SensitivityRow, number | undefined>
+>
+
+/**
+ * `teamSensitivity` (or `kqmTeamSensitivity`) by jobs: `base` is the result's damage, `run` a
+ * job's damage with its change
+ */
+export function sensitivityJobs(
+  database: ArtCharDatabase,
+  { teamId, gender, teamOpt, subject }: SensitivityArgs
+) {
+  const kqm = 'kqm' in subject
+  const sensitivity = kqm
+    ? kqmTeamSensitivity(database, teamId, gender, teamOpt, subject.kqm)
+    : teamSensitivity(database, teamId, gender, teamOpt, subject.result)
+  return {
+    base: sensitivity.base,
+    run(job: SensitivityJob): SensitivityTotals {
+      const member = sensitivity.members.find(
+        (m) => m.characterKey === job.member
+      )
+      if (!member) return {}
+      if ('substats' in job) {
+        const totals: Partial<Record<SubstatKey, number>> = kqm
+          ? (sensitivity as ReturnType<typeof kqmTeamSensitivity>).substats(
+              member,
+              job.substats
+            )
+          : sensitivity.substats(member)
+        return Object.fromEntries(
+          job.substats.map((key) => [`sub:${key}`, totals[key]])
+        )
+      }
+      if ('talent' in job)
+        return {
+          [`talent:${job.talent}`]: sensitivity.character(member, {
+            talent: job.talent,
+          }),
+        }
+      return {
+        [`level:${job.level}`]: sensitivity.character(member, {
+          level: job.level,
+        }),
+      }
+    },
+  }
+}

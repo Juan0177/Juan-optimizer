@@ -21,7 +21,7 @@ export {
   runInvestmentInPool,
   setKqmBuildThreads,
 } from './kqmBuildPool'
-export { backgroundKqmReplay } from './kqmReplayClient'
+export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
 export {
   KQM_ER_DEFAULT,
@@ -67,3 +67,14 @@ export {
   kqmWeaponGroup,
   kqmWeapons,
 } from './kqmWeapons'
+export {
+  backgroundSensitivity,
+  sensitivitySnapshot,
+} from './sensitivityClient'
+export type {
+  SensitivityArgs,
+  SensitivityJob,
+  SensitivityRow,
+  SensitivityTotals,
+} from './sensitivityJobs'
+export { sensitivityJobs } from './sensitivityJobs'

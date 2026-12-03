@@ -162,7 +162,8 @@ export function createSessionSearch(
             othersIn(member.characterKey)
               .map((m) => s.weaponIds[m.characterKey])
               .filter(notEmpty)
-          )
+          ),
+          s.weaponIds
         )
       : own
         ? [own]

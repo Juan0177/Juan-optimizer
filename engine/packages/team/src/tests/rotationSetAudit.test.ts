@@ -138,6 +138,15 @@ describe('Shimenawa’s Reminiscence', () => {
     )
     expect(windowsOf(sim, start, path)).toEqual({ declared: true, on: [] })
   })
+  it('none for a member with no Energy to spend (a Burst that costs none: Skirk)', () => {
+    const { sim, start } = play(
+      ['Skirk', 'Bennett'],
+      'Skirk E',
+      [[], []],
+      sets('ShimenawasReminiscence')
+    )
+    expect(windowsOf(sim, start, path)).toEqual({ declared: true, on: [] })
+  })
 })
 
 describe('Gilded Dreams', () => {

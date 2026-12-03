@@ -33,6 +33,7 @@ import {
   defaultTeamOptKqm,
   initCharTC,
   initTeamOpt,
+  isInnateAura,
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { deflateSync, Inflate, strFromU8, strToU8 } from 'fflate'
@@ -106,6 +107,8 @@ export interface TeamLinkTeamJson {
     defenseIgnore?: number
     hp?: number
     freezeImmune?: boolean
+    /** The enemy's own element: pyro, hydro, electro, cryo or dendro */
+    innateAura?: string
   }
   buffs?: Record<string, Record<string, number>>
   reference?: {
@@ -146,6 +149,7 @@ export interface TeamLinkProblem {
     | 'stat'
     | 'number'
     | 'boolean'
+    | 'element'
     | 'text'
     | 'url'
     | 'unused'
@@ -193,7 +197,10 @@ export interface TeamLinkTeam {
     rotations?: number
     countOpener?: boolean
   }
-  enemy?: Pick<Team, 'enemyOverride' | 'enemyHp' | 'freezeImmune'>
+  enemy?: Pick<
+    Team,
+    'enemyOverride' | 'enemyHp' | 'freezeImmune' | 'innateAura'
+  >
   buffs?: NonNullable<TeamOpt['bonusStats']>
   reference?: {
     dps?: number
@@ -621,6 +628,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         'defenseIgnore',
         'hp',
         'freezeImmune',
+        'innateAura',
       ],
       at,
       problems,
@@ -671,9 +679,19 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         false
       )
     const freezeImmune = bool(enemy['freezeImmune'], `${at}.freezeImmune`)
+    const innate = enemy['innateAura']
+    const innateAura = isInnateAura(innate) ? innate : undefined
+    if (innate !== undefined && !innateAura)
+      problem({
+        level: 'warning',
+        code: 'element',
+        at: `${at}.innateAura`,
+        value: String(innate),
+      })
     team.enemy = {
       enemyOverride,
       ...(freezeImmune !== undefined ? { freezeImmune } : {}),
+      ...(innateAura ? { innateAura } : {}),
     }
     if (enemy['hp'] !== undefined) {
       const hp = num(enemy['hp'], `${at}.hp`, 1, 1e12, 0)

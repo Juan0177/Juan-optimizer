@@ -8,6 +8,7 @@ import {
   UNREACHABLE_OPENING_ER,
 } from '../energyCalc'
 import { trackEnergyRecharge } from '../energyTimeline'
+import { energyWeaponFlat } from '../energyWeapons'
 
 const members = ['Bennett'] as const
 const cast = (frame: number, drainDelay?: number): TeamEnergyEvent => ({
@@ -218,6 +219,94 @@ describe('the written rotation Energy gauge', () => {
     ).toBe(200)
   })
 
+  it('repeats a steady run’s counted span with each late particle once', () => {
+    // (rotations 3–4 counted, one Burst in the run: the span repeated. The 2nd rotation's late
+    // particles arrive at the span's start, as the 4th's do after its end: once, not twice)
+    const events = [
+      particles(1250, 5),
+      particles(1500, 5),
+      cast(2100),
+      particles(2450, 5),
+    ]
+    const run = { ...trace(events, false), frames: 2400, countedFrom: 1200 }
+    expect(
+      trackEnergyRecharge(run, settings(), {}, false).Bennett?.required
+    ).toBe(200)
+  })
+
+  it('needs a refunded Burst’s whole cost for its first cast from 0 Energy', () => {
+    // (Jean's Burst costs 80 and gives 16 back after it: 64 a loop, all 80 the first time)
+    const jean: TeamEnergyTrace = {
+      members: ['Jean'],
+      frames: 900,
+      repeat: false,
+      active: [{ frame: 0, character: 'Jean' }],
+      events: [
+        {
+          kind: 'particle',
+          frame: 100,
+          amount: 8,
+          catcher: 'Jean',
+          element: 'anemo',
+        },
+        {
+          kind: 'burst',
+          frame: 600,
+          character: 'Jean',
+          amount: 64,
+          drainDelay: 41,
+        },
+      ],
+    }
+    const config = {
+      ...defaultEnergyCalculator(['Jean'], 15),
+      enemyParticles: 0,
+    }
+    expect(trackEnergyRecharge(jean, config, {}, true).Jean?.required).toBe(
+      333.4
+    )
+    // (looping, a cast needs what it spends: 64)
+    expect(
+      trackEnergyRecharge({ ...jean, repeat: true }, config, {}, false).Jean
+        ?.required
+    ).toBe(266.7)
+  })
+
+  it('needs nothing for a trace with no frames, and calls a need past 1,000,000% unreachable', () => {
+    expect(
+      trackEnergyRecharge(
+        { ...trace([cast(0)]), frames: 0 },
+        settings(),
+        {},
+        false
+      )
+    ).toEqual({})
+    // (a sliver of particles before an early Burst from 0 Energy)
+    const sliver = trace([particles(10, 0.000001), cast(20)], false)
+    expect(
+      trackEnergyRecharge(sliver, settings(), {}, true).Bennett?.required
+    ).toBe(Number.POSITIVE_INFINITY)
+  })
+
+  it('keeps the timed check when a partial-Burst kit skips its full Burst (Varesa’s Kablam)', () => {
+    const varesa: TeamEnergyTrace = {
+      members: ['Varesa'],
+      frames: 600,
+      repeat: true,
+      active: [{ frame: 0, character: 'Varesa' }],
+      events: [{ kind: 'burst', frame: 300, character: 'Varesa', amount: 30 }],
+    }
+    const calc = defaultEnergyCalculator(['Varesa'], 10)
+    calc.members.Varesa!.burstEvery = 0
+    calc.members.Varesa!.edited = ['burstEvery']
+    expect(
+      timedEnergyStatus(['Varesa'], {
+        ...calc,
+        timeline: { rotation: varesa },
+      })
+    ).not.toBe('skippedBurst')
+  })
+
   it('credits a particle on the cast frame and respects the selected particle RNG', () => {
     const opening = trace(
       [{ ...particles(180, 20), variance: 0.25 } as TeamEnergyEvent, cast(180)],
@@ -264,6 +353,50 @@ describe('the written rotation Energy gauge', () => {
     expect(bare.Bennett?.required).toBe(200)
     expect(first.Bennett?.required).toBe(188.7)
     expect(fifth.Bennett?.required).toBe(181.9)
+  })
+
+  it('pays a weapon drain right after a refunded Burst from the refund, looping', () => {
+    // (Jean's Burst costs 80 and gives 16 back after it: Katsuragikiri Nagamasa's Skill drain of 3
+    // just after comes out of those 16, and is not floored at 0 as if the gauge were empty)
+    const jean = (nagamasa: boolean): TeamEnergyTrace => ({
+      members: ['Jean'],
+      frames: 900,
+      repeat: true,
+      active: [{ frame: 0, character: 'Jean' }],
+      events: [
+        { kind: 'burst', frame: 100, character: 'Jean', amount: 64 },
+        ...(nagamasa
+          ? [
+              {
+                kind: 'weapon' as const,
+                frame: 150,
+                character: 'Jean' as const,
+                weapon: 'KatsuragikiriNagamasa' as const,
+              },
+            ]
+          : []),
+        {
+          kind: 'particle',
+          frame: 600,
+          amount: 10,
+          catcher: 'Jean',
+          element: 'anemo',
+        },
+      ],
+    })
+    const config = {
+      ...defaultEnergyCalculator(['Jean'], 15),
+      enemyParticles: 0,
+    }
+    const loadout = {
+      weapons: { Jean: 'KatsuragikiriNagamasa' as const },
+      refinements: { Jean: 1 },
+    }
+    const need = (nagamasa: boolean) =>
+      trackEnergyRecharge(jean(nagamasa), config, loadout, false).Jean!.required
+    // (64 a loop from particles without it; with it, 64 less its net Energy: the drain paid)
+    const own = energyWeaponFlat('KatsuragikiriNagamasa', 1)
+    expect(need(true) / need(false)).toBeCloseTo((64 - own) / 64, 2)
   })
 
   it('floors the weapon drain at zero and credits only the refund ticks before the Burst', () => {

@@ -157,7 +157,9 @@ export function openingEnergyFromRotation(
       data.skills.find((skill) => skill.label === short?.label)?.flatEnergy ?? 0
     )
     let spent = 0
-    let anchors = [{ at: 0, credit: 0, spent: 0 }]
+    // (a Burst that gives some of its cost back after it, Jean's, Venti's and Razor's: from 0
+    // Energy its first cast takes the whole gauge, each later one the cost less the refund)
+    let anchors = [{ at: 0, credit: -data.burstDiscount, spent: 0 }]
     for (const burst of bursts) {
       if (burst.characterKey !== characterKey || burst.optional) continue
       const cost =

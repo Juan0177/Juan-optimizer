@@ -4,23 +4,65 @@ import {
   databaseSnapshot,
   type Snapshot,
   writtenKqmReplay,
+  writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 
 type ReplayOptions = Parameters<typeof writtenKqmReplay>[0]
 type ReplaySetup = Omit<ReplayOptions, 'database' | 'members' | 'warnings'>
+type TeamReplayOptions = Parameters<typeof writtenTeamReplay>[0]
+type TeamReplaySetup = Omit<
+  TeamReplayOptions,
+  'database' | 'members' | 'warnings'
+>
+type TeamReplayInput = Parameters<
+  NonNullable<ReturnType<typeof writtenTeamReplay>>
+>[0]
 export type KqmReplayRequest =
-  | { type: 'setup'; snapshot: Snapshot; setup: ReplaySetup }
-  | { type: 'play'; id: number; input: Omit<KqmReplayInput, 'calculate'> }
+  | {
+      type: 'setup'
+      snapshot: Snapshot
+      /** KQM's replay (`writtenKqmReplay`), else Team optimize's (`writtenTeamReplay`) */
+      setup?: ReplaySetup
+      team?: TeamReplaySetup
+    }
+  | {
+      type: 'play'
+      id: number
+      input: Omit<KqmReplayInput & TeamReplayInput, 'calculate'>
+    }
 export type KqmReplayResponse =
   | { id: number; played?: KqmPlayed }
   | { id: number; error: string }
 
 /** One worker per active run, with one database snapshot for all its rotation replays. */
 export function backgroundKqmReplay(options: ReplayOptions) {
-  const fallback = { replay: writtenKqmReplay(options), close: () => {} }
-  if (!fallback.replay || typeof Worker === 'undefined') return fallback
   const { database, members: _, warnings: __, ...setup } = options
-  const snapshot = databaseSnapshot(database, { teamId: setup.teamId })
+  return backgroundReplay(writtenKqmReplay(options), database, setup.teamId, {
+    setup,
+  })
+}
+
+/**
+ * Team optimize's replay of a written rotation (`writtenTeamReplay`) in a worker of its own, on a
+ * snapshot of the team's part of the database; on the page where workers are missing
+ */
+export function backgroundTeamReplay(options: TeamReplayOptions) {
+  const { database, members: _, warnings: __, ...team } = options
+  return backgroundReplay(writtenTeamReplay(options), database, team.teamId, {
+    team,
+  })
+}
+
+function backgroundReplay<Input extends { calculate?: unknown }, Played>(
+  replayOnPage: ((input: Input) => Played) | undefined,
+  database: ArtCharDatabase,
+  teamId: string,
+  setup: { setup?: ReplaySetup; team?: TeamReplaySetup }
+) {
+  const fallback = { replay: replayOnPage, close: () => {} }
+  if (!replayOnPage || typeof Worker === 'undefined') return fallback
+  const snapshot = databaseSnapshot(database, { teamId })
   let worker: Worker | undefined
   try {
     // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
@@ -30,7 +72,7 @@ export function backgroundKqmReplay(options: ReplayOptions) {
     worker.postMessage({
       type: 'setup',
       snapshot,
-      setup,
+      ...setup,
     } satisfies KqmReplayRequest)
   } catch {
     worker?.terminate()
@@ -42,7 +84,7 @@ export function backgroundKqmReplay(options: ReplayOptions) {
   const requests = new Map<
     number,
     {
-      resolve: (played: KqmPlayed | undefined) => void
+      resolve: (played: Played | undefined) => void
       reject: (reason: unknown) => void
     }
   >()
@@ -58,24 +100,24 @@ export function backgroundKqmReplay(options: ReplayOptions) {
     if (!request) return
     requests.delete(data.id)
     if ('error' in data) request.reject(new Error(data.error))
-    else request.resolve(data.played)
+    else request.resolve(data.played as Played | undefined)
   }
   activeWorker.onerror = (event) => {
     event.preventDefault()
     stop(new Error(event.message || 'The KQM rotation worker could not load.'))
   }
   return {
-    replay: (input: KqmReplayInput) => {
+    replay: (input: Input): Played | Promise<Played | undefined> => {
       if (closed) return Promise.reject(new TeamOptCancelled())
-      if (input.calculate) return fallback.replay!(input)
-      return new Promise<KqmPlayed | undefined>((resolve, reject) => {
+      if (input.calculate) return replayOnPage(input)
+      return new Promise<Played | undefined>((resolve, reject) => {
         const id = nextId++
         requests.set(id, { resolve, reject })
         try {
           activeWorker.postMessage({
             type: 'play',
             id,
-            input,
+            input: input as never,
           } satisfies KqmReplayRequest)
         } catch (error) {
           requests.delete(id)

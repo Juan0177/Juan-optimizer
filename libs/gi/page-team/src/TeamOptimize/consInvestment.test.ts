@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   bestInvestments,
+  investmentAllocationCounts,
   investmentAllocations,
   investmentStateKey,
   planInvestments,
@@ -65,9 +66,9 @@ describe('constellation investment', () => {
   })
 
   it('enumerates allocations across both constellations and R1 signature weapons', () => {
-    const allocs = investmentAllocations([2, 1], [true, false], 2)
+    const allocs = investmentAllocations([2, 1], [1, 0], 2)
     const keys = allocs
-      .map((a) => `${a.consDelta.join(',')}|${a.sigDelta.map(Number).join('')}`)
+      .map((a) => `${a.consDelta.join(',')}|${a.sigDelta.join('')}`)
       .sort()
     expect(keys).toEqual([
       '0,1|10', // M0 R1 + M1 C+1
@@ -75,6 +76,25 @@ describe('constellation investment', () => {
       '1,1|00', // M0 C+1 + M1 C+1
       '2,0|00', // M0 C+2
     ])
+  })
+
+  it('spends pulls on signature refinements one at a time up to R5', () => {
+    const keys = investmentAllocations([1, 0], [2, 1], 2)
+      .map((a) => `${a.consDelta.join(',')}|${a.sigDelta.join('')}`)
+      .sort()
+    expect(keys).toEqual([
+      '0,0|11', // M0 +1 refinement + M1 +1 refinement
+      '0,0|20', // M0 +2 refinements
+      '1,0|01',
+      '1,0|10',
+    ])
+    const consRoom = [6, 6, 3, 0]
+    const sigRoom = [4, 5, 0, 5]
+    const counts = investmentAllocationCounts(consRoom, sigRoom, 29)
+    counts.forEach((count, cost) =>
+      expect(investmentAllocations(consRoom, sigRoom, cost)).toHaveLength(count)
+    )
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(7 * 7 * 4 * 5 * 6 * 6)
   })
 
   it('ranks top-K paths per budget X across constellations, R1 signatures, and synergy while reusing cache', async () => {
@@ -85,7 +105,7 @@ describe('constellation investment', () => {
     ]
     const sigGain = [0.18, 0.08, 0]
     const BASE = 100_000
-    const truth = (cons: number[], sig: boolean[]) =>
+    const truth = (cons: number[], sig: number[]) =>
       BASE *
       cons.reduce(
         (p, c, i) => p * (1 + consGain[i][c]) * (sig[i] ? 1 + sigGain[i] : 1),
@@ -93,13 +113,13 @@ describe('constellation investment', () => {
       ) *
       (cons[0] >= 1 && sig[0] ? 1.02 : 1)
 
-    const baseDps = truth([0, 0, 6], [false, false, false])
+    const baseDps = truth([0, 0, 6], [0, 0, 0])
     const cache = new Map<string, { dps: number }>()
     let calls = 0
     const plan = await planInvestments({
       baseCons: [0, 0, 6],
       maxCons: [6, 6, 6], // member 2 already C6 (0 room)
-      canAddSig: [true, true, false],
+      maxSig: [1, 1, 0],
       baseDps,
       maxBudget: 3,
       topK: 4,
@@ -117,30 +137,30 @@ describe('constellation investment', () => {
     // At +1 pull: Carry R1 (+18%) beats Support C1 (+14%) beats Carry C1 (+12%) beats Support R1 (+8%)
     const at1 = plan!.byBudget[1]
     expect(at1).toHaveLength(4)
-    expect(at1[0].sig).toEqual([true, false, false])
+    expect(at1[0].sig).toEqual([1, 0, 0])
     expect(at1[0].gainPct).toBeCloseTo(0.18, 4)
     expect(at1[1].cons).toEqual([0, 1, 6])
     expect(at1[2].cons).toEqual([1, 0, 6])
-    expect(at1[3].sig).toEqual([false, true, false])
+    expect(at1[3].sig).toEqual([0, 1, 0])
 
     // At +2 pulls: Carry R1 + Support C1 (1.18 * 1.14 = 1.3452) vs Carry C1+R1 (1.12 * 1.18 * 1.02 = 1.3480)
     const at2 = plan!.byBudget[2]
     expect(at2[0].cons).toEqual([1, 0, 6])
-    expect(at2[0].sig).toEqual([true, false, false])
+    expect(at2[0].sig).toEqual([1, 0, 0])
     expect(at2[0].gainPerPull).toBeCloseTo(at2[0].gainPct / 2, 6)
 
     // At +3 pulls: Carry C2 + Carry R1 (1.30 * 1.18 * 1.02 = 1.56468)
     const at3 = plan!.byBudget[3]
     expect(at3[0].cons).toEqual([2, 0, 6])
-    expect(at3[0].sig).toEqual([true, false, false])
-    expect(at3[0].dps).toBeCloseTo(truth([2, 0, 6], [true, false, false]), 4)
+    expect(at3[0].sig).toEqual([1, 0, 0])
+    expect(at3[0].dps).toBeCloseTo(truth([2, 0, 6], [1, 0, 0]), 4)
 
     // Re-running with the same cache & budget does 0 new evaluations!
     const callsBefore = calls
     const cachedPlan = await planInvestments({
       baseCons: [0, 0, 6],
       maxCons: [6, 6, 6],
-      canAddSig: [true, true, false],
+      maxSig: [1, 1, 0],
       baseDps,
       maxBudget: 3,
       topK: 4,
@@ -156,6 +176,26 @@ describe('constellation investment', () => {
     )
   })
 
+  it('ranks a path that misses a requirement after the ones that meet them', async () => {
+    // the carry's signature adds the most damage but leaves a requirement unmet
+    const plan = await planInvestments({
+      baseCons: [0, 0],
+      maxCons: [6, 6],
+      canAddSig: [true, false],
+      baseDps: 100,
+      maxBudget: 1,
+      topK: 1,
+      most: 2,
+      evaluate: async ({ cons, sig }) =>
+        sig[0]
+          ? { dps: 200, unmet: true }
+          : { dps: 100 + cons[0] * 10 + cons[1] * 5 },
+    })
+    expect(plan!.byBudget[1][0].cons).toEqual([1, 0])
+    expect(plan!.byBudget[1][0].unmet).toBeFalsy()
+    expect(plan!.bestByCost[1].dps).toBe(110)
+  })
+
   it('executes single upgrades and combination waves in parallel when concurrency > 1', async () => {
     const consGain = [
       [0, 0.14, 0.28, 0.35],
@@ -163,7 +203,7 @@ describe('constellation investment', () => {
       [0, 0.08, 0.15, 0.2],
     ]
     const BASE = 100_000
-    const truth = (cons: number[], sig: boolean[]) =>
+    const truth = (cons: number[], sig: number[]) =>
       BASE *
       cons.reduce(
         (p, c, i) => p * (1 + consGain[i][c]) * (sig[i] ? 1.12 : 1),
@@ -175,7 +215,7 @@ describe('constellation investment', () => {
     const plan = await planInvestments({
       baseCons: [0, 0, 0],
       maxCons: [3, 3, 3],
-      canAddSig: [true, true, false],
+      maxSig: [1, 1, 0],
       baseDps: BASE,
       maxBudget: 3,
       topK: 4,
@@ -190,9 +230,88 @@ describe('constellation investment', () => {
     })
 
     expect(maxInFlight).toBeGreaterThanOrEqual(3)
-    expect(plan?.byBudget[3][0].dps).toBeCloseTo(
-      truth([2, 0, 0], [true, false, false]),
-      4
-    )
+    expect(plan?.byBudget[3][0].dps).toBeCloseTo(truth([2, 0, 0], [1, 0, 0]), 4)
+  })
+
+  it('weighs each signature refinement against constellations from the one a member already has', async () => {
+    // member 0 already holds its signature at R1, member 1 has none
+    const consGain = [
+      [0, 0.05, 0.3, 0.32, 0.35, 0.37, 0.5],
+      [0, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
+    ]
+    const refGain = [
+      [0, 0.1, 0.14, 0.18, 0.22, 0.26],
+      [0, 0.09, 0.15, 0.2, 0.24, 0.27],
+    ]
+    const truth = (cons: number[], sig: number[]) =>
+      1000 *
+      cons.reduce(
+        (p, c, i) => p * (1 + consGain[i][c]) * (1 + refGain[i][sig[i]]),
+        1
+      )
+    const signatures: number[] = []
+    const plan = await planInvestments({
+      baseCons: [0, 0],
+      maxCons: [6, 6],
+      baseSig: [1, 0],
+      maxSig: [5, 5],
+      baseDps: truth([0, 0], [1, 0]),
+      maxBudget: 30,
+      topK: 3,
+      evaluate: async (state) => {
+        signatures.push(Math.max(...state.sig))
+        return { dps: truth(state.cons, state.sig) }
+      },
+    })
+    expect(plan?.maxBudget).toBe(6 + 6 + 4 + 5)
+    expect(plan?.base.sig).toEqual([1, 0])
+    expect(Object.keys(plan!.singles.sig[0]).map(Number)).toEqual([2, 3, 4, 5])
+    expect(Object.keys(plan!.singles.sig[1]).map(Number)).toEqual([
+      1, 2, 3, 4, 5,
+    ])
+    expect(Math.max(...signatures)).toBe(5)
+    for (const best of plan!.bestByCost.slice(1)) {
+      let most = 0
+      for (const { consDelta, sigDelta } of investmentAllocations(
+        [6, 6],
+        [4, 5],
+        best.cost
+      ))
+        most = Math.max(most, truth(consDelta, [1 + sigDelta[0], sigDelta[1]]))
+      expect(best.dps).toBeCloseTo(most, 6)
+      expect(best.sig[0]).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  it('still finds the best spends when there are too many allocations to list', async () => {
+    const gain = (i: number, x: number) => Math.log1p(x * (0.05 + 0.02 * i))
+    const truth = (cons: number[], sig: number[]) =>
+      1000 *
+      Math.exp(
+        cons.reduce((p, c, i) => p + gain(i, c) + gain(i + 1, sig[i]) * 0.6, 0)
+      )
+    const consRoom = [6, 6, 6, 6]
+    const sigRoom = [5, 5, 5, 5]
+    expect(
+      Math.max(...investmentAllocationCounts(consRoom, sigRoom, 44))
+    ).toBeGreaterThan(5000)
+    const plan = await planInvestments({
+      baseCons: [0, 0, 0, 0],
+      maxCons: [6, 6, 6, 6],
+      maxSig: [5, 5, 5, 5],
+      baseDps: 1000,
+      maxBudget: 24,
+      evaluate: async (state) => ({ dps: truth(state.cons, state.sig) }),
+    })
+    for (const cost of [8, 16, 24]) {
+      let most = 0
+      for (const { consDelta, sigDelta } of investmentAllocations(
+        consRoom,
+        sigRoom,
+        cost
+      ))
+        most = Math.max(most, truth(consDelta, sigDelta))
+      expect(plan!.bestByCost[cost].dps).toBeCloseTo(most, 6)
+    }
   })
 })

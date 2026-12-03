@@ -72,6 +72,8 @@ export interface RotationAction {
   outOfRange?: true
   /** Used only when ready ("E?", "Q?"): left out, not waited for, when it is not */
   optional?: boolean
+  /** "E!": an optional Skill that a Sacrificial weapon's reset is assumed to make ready */
+  assumeReset?: true
   /** An optional action's alternative ("Q?/N3", "E?/N2 CA"): played instead when it is not ready */
   otherwise?: RotationAction[]
   /**

@@ -128,6 +128,7 @@ import {
   teamRunRotationForRun,
   useMemberNames,
   useSimTeam,
+  useTimedSetEffects,
 } from './rotationReplay'
 import type { RotationSearchBase } from './rotationSearchSource'
 import {
@@ -142,6 +143,7 @@ import {
 } from './rotationStore'
 import { starterRotation } from './rotationText'
 import { sameBuildRoster, teamRoster } from './runScope'
+import { TeamEnergySync } from './TeamEnergy'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptimizeStart, useManualStart } from './TeamOptimizeStart'
@@ -449,6 +451,12 @@ export default function TeamBuildWorkspace({
   const importSource = team?.importedFrom
   const importReference = importSource?.referenceDps
   const [runDialog, setRunDialog] = useState(false)
+  // (the Optimize gear dialog's timed set effects, worked out ahead: it opens on them)
+  useTimedSetEffects(
+    teamId,
+    teamOpt,
+    mode === 'inventory' && !runDialog ? 'idle' : 'never'
+  )
   const startedHere = useRef<{ previous?: number; scroll: number }>()
   useEffect(() => setRunDialog(false), [mode])
   // (the members' attacks shown: a flag of its own, so flipping it doesn't re-render the page)
@@ -987,12 +995,22 @@ export default function TeamBuildWorkspace({
       (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => {
         if (running) return
         noteHandEdit(database, teamId, mode === 'kqm')
-        const shownList = teamShown
-          ? shownTeamOpt.attacks[characterKey]
-          : undefined
+        const shownAttacks = teamShown ? shownTeamOpt.attacks : undefined
+        const shownTime = teamShown ? shownTeamOpt.rotationTime : undefined
         setTeamOpt((o) => {
+          // (an edit of the shown result's attacks keeps all of them and their time: the members'
+          // saved attacks may be from another play of the rotation)
+          if (shownAttacks) {
+            for (const [key, list] of Object.entries(shownAttacks) as [
+              CharacterKey,
+              TeamOptAttack[] | undefined,
+            ][])
+              if (key !== characterKey && list)
+                o.attacks[key] = structuredClone(list)
+            if (shownTime) o.rotationTime = shownTime
+          }
           o.attacks[characterKey] = update(
-            shownList ?? o.attacks[characterKey] ?? []
+            shownAttacks?.[characterKey] ?? o.attacks[characterKey] ?? []
           )
         })
       },
@@ -1001,6 +1019,7 @@ export default function TeamBuildWorkspace({
       running,
       teamShown,
       shownTeamOpt.attacks,
+      shownTeamOpt.rotationTime,
       database,
       teamId,
       mode,
@@ -1648,6 +1667,14 @@ export default function TeamBuildWorkspace({
         </Box>
       )}
       {/* before a run: what it searches (main stats, inventory, weapons, builds) */}
+      {mode === 'inventory' && !calculateSelected && !runDialog && (
+        <TeamEnergySync
+          teamId={teamId}
+          members={members}
+          teamOpt={teamOpt}
+          setTeamOpt={setTeamOpt}
+        />
+      )}
       {mode === 'inventory' && runDialog && (
         <RunDialog
           open
@@ -1933,7 +1960,7 @@ export default function TeamBuildWorkspace({
           />
         </Box>
       )}
-      {/* compare extra 5★ pulls (constellations, R1 signatures, and conditional alt rotations) */}
+      {/* compare extra 5★ pulls (constellations, signature refinements, and conditional alt rotations) */}
       {mode === 'inventory' && result && shown && !result.optionsRunning && (
         <TeamInvestment
           teamId={teamId}

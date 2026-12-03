@@ -18,6 +18,7 @@ export const enemyOfTeam = (team: Team): TeamEnemy => ({
   ...(team.freezeImmune !== undefined
     ? { freezeImmune: team.freezeImmune }
     : {}),
+  ...(team.innateAura ? { innateAura: team.innateAura } : {}),
   ...(team.customEnemy
     ? { customEnemy: structuredClone(team.customEnemy) }
     : {}),
@@ -32,6 +33,7 @@ export function kqmEnemyTeam(team: Team): Team {
     enemyHp: _hp,
     fightSettings: _fight,
     freezeImmune: _freeze,
+    innateAura: _innate,
     customEnemy: _custom,
     ...rest
   } = team

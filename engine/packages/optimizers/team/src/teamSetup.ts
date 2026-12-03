@@ -20,7 +20,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
-import { constant, optimize, sum } from '@genshin-optimizer/gi/wr'
+import { constant, optimize, prod, sum } from '@genshin-optimizer/gi/wr'
 import {
   evaluateNodes,
   evaluateTeamRotation,
@@ -52,7 +52,7 @@ import type {
   TeamOptSolver,
 } from './solveTypes'
 import type { TeamState } from './teamState'
-import { buildsOf, copyState } from './teamState'
+import { buildsOf, copyState, teamOptPool } from './teamState'
 
 /** A run's members, gear pools, evaluation, solver problems and set rules, from its request */
 export function createTeamSetup({
@@ -254,42 +254,70 @@ export function createTeamSetup({
     : shownBonusStats
 
   // The starting state: the members' current builds (an artifact in two of them stays with the
-  // first) and weapons. An optimized member's excluded artifacts (the team's list, and its own
-  // Optimize-tab list unless the team uses those) are left out: kept, they would stay whenever
-  // nothing without them beats the current build. Kept members' builds stay whole.
-  const excludedFrom = (member: TeamOptMember, id: string) =>
-    !teamOpt.keep.includes(member.characterKey) &&
-    (!!teamOpt.excludedArts?.includes(id) ||
-      (!teamOpt.useExcludedArts &&
-        !!optConfigs[member.characterKey]?.artExclusion.includes(id)))
-  const state: TeamState = { builds: {}, weaponIds: {} }
-  const claimed = new Set<string>()
-  for (const member of members) {
-    if (member.isTc) continue
-    state.builds[member.characterKey] = objKeyMap(
-      allArtifactSlotKeys,
-      (slotKey) => {
-        const id = member.artifactIds[slotKey]
-        if (!id || claimed.has(id) || !database.arts.get(id)) return undefined
-        if (excludedFrom(member, id)) return undefined
-        claimed.add(id)
-        return id
-      }
-    )
-    if (database.weapons.get(member.weaponId))
-      state.weaponIds[member.characterKey] = member.weaponId
+  // first) and weapons. An optimized member's pieces outside its pool are left out (`teamOptPool`:
+  // the team's excluded list, its own Optimize-tab list unless the team uses those, the levels and
+  // main stats the run allows it): kept, they would stay whenever nothing allowed beats the current
+  // build. Kept members' builds stay whole. `worn` keeps every piece: the result's "before".
+  const teamLocations = new Set(members.map((m) => m.location as string))
+  const leftOut = (member: TeamOptMember, id: string) => {
+    if (teamOpt.keep.includes(member.characterKey)) return false
+    const art = database.arts.get(id)
+    const optConfig = optConfigs[member.characterKey]
+    if (!art || !optConfig) return !!teamOpt.excludedArts?.includes(id)
+    return !teamOptPool(
+      [art],
+      member,
+      optConfig,
+      teamOpt,
+      teamLocations,
+      new Set()
+    ).length
   }
+  const ownBuilds = (keeps: (member: TeamOptMember, id: string) => boolean) => {
+    const claimed = new Set<string>()
+    const builds: TeamState['builds'] = {}
+    for (const member of members) {
+      if (member.isTc) continue
+      builds[member.characterKey] = objKeyMap(
+        allArtifactSlotKeys,
+        (slotKey) => {
+          const id = member.artifactIds[slotKey]
+          if (!id || claimed.has(id) || !database.arts.get(id)) return undefined
+          if (!keeps(member, id)) return undefined
+          claimed.add(id)
+          return id
+        }
+      )
+    }
+    return builds
+  }
+  const state: TeamState = {
+    builds: ownBuilds((member, id) => !leftOut(member, id)),
+    weaponIds: {},
+  }
+  for (const member of members)
+    if (!member.isTc && database.weapons.get(member.weaponId))
+      state.weaponIds[member.characterKey] = member.weaponId
+  const worn: TeamState = {
+    builds: ownBuilds(() => true),
+    weaponIds: { ...state.weaponIds },
+  }
+  const ownWeaponIds = { ...state.weaponIds }
   if (from) {
     for (const [ck, build] of Object.entries(from.builds) as [
       CharacterKey,
       TeamOptBuilds[CharacterKey],
     ][])
-      if (build) state.builds[ck] = { ...build }
+      if (build) {
+        state.builds[ck] = { ...build }
+        worn.builds[ck] = { ...build }
+      }
     for (const [ck, id] of Object.entries(from.weapons) as [
       CharacterKey,
       string | undefined,
     ][])
-      if (id && database.weapons.get(id)) state.weaponIds[ck] = id
+      if (id && database.weapons.get(id))
+        state.weaponIds[ck] = worn.weaponIds[ck] = id
   }
   const artsIn = (s: TeamState, characterKey: CharacterKey) =>
     Object.values(s.builds[characterKey] ?? {})
@@ -316,12 +344,25 @@ export function createTeamSetup({
       let id = s.weaponIds[m.characterKey]
       if (wielder && own) {
         if (m.characterKey === wielder) id = own.id
-        else if (id === own.id) id = s.weaponIds[wielder]
+        else if (id === own.id && !teamOpt.shareWeapons)
+          id = s.weaponIds[wielder]
       }
       const weapon = id ? database.weapons.get(id) : undefined
       if (weapon) result[m.characterKey] = weapon
     }
     return result
+  }
+  // A play of other weapons that lasts longer or shorter (a Sacrificial weapon's extra Skill) is
+  // ranked by its damage over the members' own play's length: damage per second, as the result
+  // shows it. Only the ranking: what is shown is its own (`shownIn`).
+  const baseTime = rotationForWeapons?.(
+    weaponsIn({ builds: {}, weaponIds: ownWeaponIds })
+  )?.rotationTime
+  const timeScaleOf = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+  ) => {
+    const time = baseTime && rotationForWeapons?.(weapons)?.rotationTime
+    return baseTime && time && time !== baseTime ? baseTime / time : 1
   }
   // The states of sets and weapons that `s` gives nobody (the run's candidates, `teamOptRunGear`)
   // count nowhere: dropped, so the hits they split share buff contexts again. `dyn`'s sets stay
@@ -393,7 +434,7 @@ export function createTeamSetup({
   }
   const evaluateInRaw = (s: TeamState, shown = false) => {
     const weapons = weaponsIn(s)
-    return evaluateTeamRotation(database, teamId, gender, {
+    const evaluation = evaluateTeamRotation(database, teamId, gender, {
       arts: fixedArtsIn(s),
       attacks: heldAttacksIn(s, weapons),
       mainStatAssumptionLevel,
@@ -402,10 +443,17 @@ export function createTeamSetup({
       onField: teamOpt.onField,
       bonusStats: shown ? shownBonusStats : bonusStats,
     })
+    const scale = shown ? 1 : timeScaleOf(weapons)
+    return evaluation && scale !== 1 ? scaled(evaluation, scale) : evaluation
   }
-  /** `s`'s damage as the result shows it (without the ranking's bonus stats) */
+  /**
+   * `s`'s damage as the result shows it: without the ranking's bonus stats, over its own play's
+   * length
+   */
   const shownIn = (s: TeamState, ranked: TeamOptEvaluation) =>
-    rankingBonusStats ? (evaluateInRaw(s, true) ?? ranked) : ranked
+    rankingBonusStats || timeScaleOf(weaponsIn(s)) !== 1
+      ? (evaluateInRaw(s, true) ?? ranked)
+      : ranked
 
   const before = evaluateIn(state)
   if (!before) return undefined
@@ -422,7 +470,6 @@ export function createTeamSetup({
         (before.members[b.characterKey] ?? 0) -
           (before.members[a.characterKey] ?? 0)
     )
-  const teamLocations = new Set(members.map((m) => m.location as string))
   const allArts = database.arts.values
   const shouldFold = ({ path: [p] }: { path: readonly string[] }) => p !== 'dyn'
 
@@ -447,6 +494,8 @@ export function createTeamSetup({
       weaponEnergy: teamOpt.weaponEnergy,
       attacks,
       rotationKey,
+      // (what a play of other weapons is ranked over: the members' own weapons' play)
+      baseTime,
       bonusStats,
       statFilters,
       teamCond: teamEntry?.conditional,
@@ -535,12 +584,12 @@ export function createTeamSetup({
       bonusStats,
     })
     if (!nodes) return undefined
+    const scale = timeScaleOf(weapons)
+    const damage = nodes.terms.length
+      ? sum(...nodes.terms.map((t) => t.node))
+      : constant(0)
     const [objective] = optimize(
-      [
-        nodes.terms.length
-          ? sum(...nodes.terms.map((t) => t.node))
-          : constant(0),
-      ],
+      [scale === 1 ? damage : prod(scale, damage)],
       {},
       shouldFold
     )
@@ -621,9 +670,32 @@ export function createTeamSetup({
     state,
     teamLocations,
     weaponsIn,
+    worn,
   }
 }
 
 export type TeamSetup = NonNullable<ReturnType<typeof createTeamSetup>>
 
 export type Problem = NonNullable<ReturnType<TeamSetup['problemIn']>>
+
+/** An evaluation's damage times `scale` (its requirements as they are) */
+function scaled(
+  evaluation: TeamOptEvaluation,
+  scale: number
+): TeamOptEvaluation {
+  const times = <K extends string>(byKey: Partial<Record<K, number>>) =>
+    Object.fromEntries(
+      Object.entries(byKey).map(([k, v]) => [k, (v as number) * scale])
+    ) as Partial<Record<K, number>>
+  return {
+    ...evaluation,
+    total: evaluation.total * scale,
+    members: times(evaluation.members),
+    attacks: Object.fromEntries(
+      Object.entries(evaluation.attacks).map(([k, list]) => [
+        k,
+        (list as number[] | undefined)?.map((v) => v * scale),
+      ])
+    ),
+  }
+}

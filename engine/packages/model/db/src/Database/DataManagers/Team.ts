@@ -4,7 +4,7 @@ import type {
   MainStatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
-import type { CustomEnemy, TeamFightSettings } from './TeamEnemy'
+import type { CustomEnemy, InnateAura, TeamFightSettings } from './TeamEnemy'
 import type { TeamBuildSave, TeamEquipmentUndo } from './TeamEquipmentUndo'
 import type { TeamOpt } from './TeamOpt'
 
@@ -15,6 +15,8 @@ export const rotationDocumentFields = [
   'OpenerDraft',
   'Timing',
   'Cons',
+  'Cadence',
+  'Enemy',
   'Copied',
   'Played',
   'Manual',
@@ -97,6 +99,8 @@ export interface Team {
   fightSettings?: TeamFightSettings
   /** The enemy can't be frozen (see `TeamEnemy.freezeImmune`) */
   freezeImmune?: boolean
+  /** The enemy's own element (see `TeamEnemy.innateAura`) */
+  innateAura?: InnateAura
   /** The custom enemy kept while a boss is set (see `TeamEnemy.customEnemy`) */
   customEnemy?: CustomEnemy
   /**

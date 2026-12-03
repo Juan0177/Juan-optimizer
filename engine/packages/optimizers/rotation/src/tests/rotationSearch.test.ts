@@ -35,7 +35,12 @@ import {
   stepOrders,
 } from '../rotationEdits'
 import type { RotationScore, RotationSearchProgress } from '../rotationSearch'
-import { candidateRank, energyFits, searchRotations } from '../rotationSearch'
+import {
+  candidateRank,
+  energyFits,
+  type RotationScorer,
+  searchRotations,
+} from '../rotationSearch'
 import { erCostOf } from '../rotationSearchEr'
 import { jitterSwapOffsets } from '../rotationSearchPool'
 
@@ -399,6 +404,21 @@ describe('the hill climb', () => {
     })
     // (its own seed against the reference's Energy Recharge cost, 0.15)
     expect(result.seed.estimate).toBeCloseTo(result.seed.dps + 0.15 - 0.1)
+  })
+  it('leaves out a rotation that fails to play, and climbs on', async () => {
+    // (the first rotation of each round fails, as one the simulation cannot play)
+    const failing: RotationScorer = async (texts) =>
+      (await score(texts)).map((s, i) =>
+        i === 0 && texts.length > 1 ? undefined : s
+      )
+    const result = await searchRotations({
+      seed: 'Furina E Q -> Neuvillette Q E N1 CA',
+      members,
+      score: failing,
+      deadline: Date.now() + 60_000,
+    })
+    expect(result.ended).toBe('converged')
+    expect(result.best[0].dps).toBeGreaterThan(result.seed.dps)
   })
   it('stops at its deadline', async () => {
     const result = await searchRotations({

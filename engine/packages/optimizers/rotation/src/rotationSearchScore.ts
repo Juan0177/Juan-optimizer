@@ -1,7 +1,9 @@
 import {
   calculateEnergyRecharge,
   defaultEnergyCalculator,
+  solverEnergyTargets,
   syncEnergyCalculator,
+  UNREACHABLE_OPENING_ER,
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type {
@@ -183,7 +185,7 @@ export function rotationScorer(
         ? teamOpt.energyCalculator
         : teamOpt.kqm?.energyCalculator
     const energyTime = played.energyRotationTime ?? time
-    const er = played.energy
+    const result = played.energy
       ? calculateEnergyRecharge(
           keys,
           {
@@ -205,8 +207,9 @@ export function rotationScorer(
           weapons as never,
           refinements as never,
           sets as never
-        ).targets
-      : {}
+        )
+      : undefined
+    const er = result ? rotationErNeeds(result) : {}
     return {
       dps: total / exactTime,
       time,
@@ -217,4 +220,19 @@ export function rotationScorer(
       waits: played.stalls,
     }
   }
+}
+
+/**
+ * A rotation's Energy Recharge needs as the search compares them: a need no ER meets (the steady
+ * one's or an opening's) is unreachable, not left out, which `energyFits` and `erCostOf` would
+ * take for 100%
+ */
+export function rotationErNeeds(
+  result: ReturnType<typeof calculateEnergyRecharge>
+) {
+  const er: Partial<Record<CharacterKey, number>> = solverEnergyTargets(result)
+  for (const [k, member] of Object.entries(result.members))
+    if (member && !Number.isFinite(member.required))
+      er[k as CharacterKey] = UNREACHABLE_OPENING_ER
+  return er
 }

@@ -1,6 +1,7 @@
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, Team } from '@genshin-optimizer/gi/db'
 
@@ -25,6 +26,33 @@ export function changedMembers(
 }
 
 /**
+ * The members whose weapon in `result` another member uses too (a run sharing weapons, as if
+ * there were a copy each), with the member who keeps it: its holder when a member has it, else
+ * the first. Each of them would need another copy; Equip leaves them their own weapon.
+ */
+export function sharedWeaponCopies(
+  database: ArtCharDatabase,
+  teamId: string,
+  result: TeamOptResult
+) {
+  const members = teamOptMembers(database, teamId).filter((m) => !m.isTc)
+  const users = new Map<string, typeof members>()
+  for (const m of members) {
+    const id = result.weapons?.[m.characterKey] ?? m.weaponId
+    if (id) users.set(id, [...(users.get(id) ?? []), m])
+  }
+  const copies = new Map<CharacterKey, CharacterKey>()
+  for (const [id, sharing] of users) {
+    if (sharing.length < 2) continue
+    const holder = database.weapons.get(id)?.location
+    const keeper = sharing.find((m) => m.location === holder) ?? sharing[0]
+    for (const m of sharing)
+      if (m !== keeper) copies.set(m.characterKey, keeper.characterKey)
+  }
+  return copies
+}
+
+/**
  * The optimized members Equip changes: the result's gear is not what the character wears, or the
  * member is on a saved build (Equip puts it on its equipped build)
  */
@@ -33,12 +61,15 @@ export function equipChanges(
   teamId: string,
   result: TeamOptResult
 ) {
+  const copies = sharedWeaponCopies(database, teamId, result)
   return teamOptMembers(database, teamId).flatMap((member) => {
     const { characterKey, loadoutDatum, isTc } = member
     const build = result.builds[characterKey]
     if (isTc || !build || !result.optimized.includes(characterKey)) return []
     const char = database.chars.get(characterKey)
-    const weaponId = result.weapons?.[characterKey] ?? member.weaponId
+    const weaponId = copies.has(characterKey)
+      ? member.weaponId
+      : (result.weapons?.[characterKey] ?? member.weaponId)
     const changed =
       loadoutDatum.buildType === 'real' ||
       allArtifactSlotKeys.some(

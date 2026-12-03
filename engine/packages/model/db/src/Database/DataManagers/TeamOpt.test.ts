@@ -5,7 +5,7 @@ import type { IGO } from '../exim'
 import van from '../Van_2025-07-16_19-59-13.json'
 import type { TeamOpt } from './TeamOpt'
 import { initTeamOpt } from './TeamOpt'
-import { validateTeamOpt } from './teamOptSchema'
+import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
 
 /** A team's fields (`id` is the cache's), as before Team Optimize */
 const teamKeys = [
@@ -112,8 +112,10 @@ describe('team.teamOpt (Team Optimize settings)', () => {
             hitMode: 'avgHit',
             reaction: 'melt',
             limits: [{ owner: 'Shenhe', path: ['Shenhe', 'quill'], hits: 7 }],
+            // (an empty state is the conditional pinned off for these hits: kept)
             states: [
               { owner: 'Shenhe', path: ['Shenhe', 'asc1'], value: 'field' },
+              { owner: 'team', path: ['reaction', 'x'], value: '' },
             ],
             onField: 'Shenhe',
           },
@@ -128,7 +130,7 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     })
   })
 
-  it('preserves snapshot and reaction contributor context, including explicitly inactive buffs', () => {
+  it("preserves an attack's states, snapshot and reaction contributor context, including explicitly inactive buffs", () => {
     const settings = initTeamOpt()
     settings.attacks = {
       KamisatoAyaka: [
@@ -138,6 +140,15 @@ describe('team.teamOpt (Team Optimize settings)', () => {
           hitMode: 'avgHit',
           reactionContributors: ['KamisatoAyaka', 'Shenhe'],
           talentMultiplier: 1.237,
+          // (an attack's own state pinned off, as Xilonen's kit pins Nightsoul off)
+          states: [
+            { owner: 'Shenhe', path: ['Shenhe', 'quill'], value: '' },
+            {
+              owner: 'KamisatoAyaka',
+              path: ['KamisatoAyaka', 'c1'],
+              value: 'on',
+            },
+          ],
           reactionContributorStates: {
             Shenhe: [{ owner: 'Shenhe', path: ['Shenhe', 'quill'], value: '' }],
           },
@@ -608,6 +619,7 @@ describe('team.teamOpt (Team Optimize settings)', () => {
       levelHigh: 20,
       assumeMaxMain: true,
       optimizeWeapons: true,
+      shareWeapons: true,
       excludedWeapons: ['weapon_9'],
       weaponEnergy: { weapon_1: { Shenhe: 20, KamisatoAyaka: 12.5 } },
       onField: 'Shenhe',
@@ -807,5 +819,43 @@ describe('includedWeapons (explicitly ticked default-hidden weapons)', () => {
     expect(validateTeamOpt({ includedWeapons: [123] })?.includedWeapons).toBe(
       undefined
     )
+  })
+})
+
+describe('validateTeamOptFrom (a team write over its saved settings)', () => {
+  const saved = validateTeamOpt({
+    ...initTeamOpt(),
+    attacks: {
+      Bennett: [
+        { path: ['skill', 'press'], hits: 2, hitMode: 'avgHit' },
+        { path: ['burst', 'dmg'], hits: 1, hitMode: 'critHit' },
+      ],
+    },
+    excludedArts: ['artifact_1', 'artifact_1', 3],
+    levelLow: 20,
+    levelHigh: 4,
+    rotationTime: 18,
+  })!
+  it('is the full parse, field by field, keeping what did not change', () => {
+    for (const raw of [
+      { ...structuredClone(saved), rotationTime: 21 },
+      { ...structuredClone(saved), excludedArts: ['artifact_2', 'artifact_2'] },
+      { ...structuredClone(saved), levelLow: 16, unknownField: 1 },
+      { ...structuredClone(saved), attacks: { Bennett: [{ hits: 'x' }] } },
+      { ...saved, rotationTime: undefined },
+    ]) {
+      const next = validateTeamOptFrom(raw, saved)
+      expect(next).toEqual(validateTeamOpt(raw))
+      if (
+        raw.attacks === saved.attacks ||
+        JSON.stringify(raw.attacks) === JSON.stringify(saved.attacks)
+      )
+        expect(next!.attacks).toBe(saved.attacks)
+    }
+  })
+  it('is the saved settings themselves when nothing changed', () => {
+    expect(validateTeamOptFrom(structuredClone(saved), saved)).toBe(saved)
+    expect(validateTeamOptFrom(saved, saved)).toBe(saved)
+    expect(validateTeamOptFrom(undefined, saved)).toBeUndefined()
   })
 })

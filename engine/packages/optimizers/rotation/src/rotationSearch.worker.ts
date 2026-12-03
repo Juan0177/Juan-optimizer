@@ -51,7 +51,8 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
       }
       return
     case 'play': {
-      if (setupKey === data.key && failed)
+      // (a setup that failed, or a database that did not load: sent again, it would fail again)
+      if (failed && (setupKey === data.key || !database))
         return post({ type: 'error', id: data.id, message: failed })
       if (!play || setupKey !== data.key || dataKey !== data.dataKey)
         return post({ type: 'missing', id: data.id })
@@ -70,7 +71,8 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
       return
     }
     case 'verify': {
-      if (setupKey === data.key && failed)
+      // (a setup that failed, or a database that did not load: sent again, it would fail again)
+      if (failed && (setupKey === data.key || !database))
         return post({ type: 'error', id: data.id, message: failed })
       if (!play || setupKey !== data.key || dataKey !== data.dataKey)
         return post({ type: 'missing', id: data.id })

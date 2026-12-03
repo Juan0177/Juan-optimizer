@@ -1,7 +1,7 @@
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
-import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   KqmMains,
   KqmSetSearch,
@@ -26,6 +26,7 @@ import {
   SEARCHES_KEPT,
   SETS_SEARCHED,
   TWO_PIECE_CLASSES,
+  twoPieceClasses,
 } from './kqmSearchSizes'
 import type { MemberSpace, Problem, Score } from './kqmSpace'
 import { better, compile } from './kqmSpace'
@@ -87,6 +88,7 @@ export function createKqmRunSearches(
     kqm,
     optimized,
     replay,
+    rotationTimeNow,
     standardOf,
   } = runSettings
   const {
@@ -216,25 +218,18 @@ export function createKqmRunSearches(
       scoreOf(
         problem,
         kqmValues({ sets, mains: current.mains, rolls, standard })
-      ).total
-    const none = value({})
-    const scored = space.two
-      .map((k) => ({ k, v: value({ [k]: 2 }) }))
-      .sort((a, b) => b.v - a.v || pref(a.k) - pref(b.k))
-    const classes: { v: number; sets: ArtifactSetKey[] }[] = []
-    for (const x of scored) {
-      const same = classes.find(
-        (c) => Math.abs(c.v - x.v) <= 1e-9 * Math.abs(x.v)
       )
-      if (same) same.sets.push(x.k)
-      else classes.push({ v: x.v, sets: [x.k] })
-    }
-    const kept = classes.slice(0, TWO_PIECE_CLASSES)
+    const kept = twoPieceClasses(
+      space.two,
+      (k) => value({ [k]: 2 }),
+      value({}),
+      pref
+    ).slice(0, TWO_PIECE_CLASSES)
     return [
       ...space.four.map((k) => ({ [k]: 4 }) as KqmSets),
       ...kept.flatMap((a, i) => [
         // (a bonus worth nothing to the member is not doubled)
-        ...(a.sets.length > 1 && a.v > none + 1e-9 * Math.abs(none)
+        ...(a.sets.length > 1 && a.gains
           ? [{ [a.sets[0]]: 2, [a.sets[1]]: 2 } as KqmSets]
           : []),
         ...kept
@@ -414,7 +409,13 @@ export function createKqmRunSearches(
     state: Partial<Record<CharacterKey, KqmBuild>>
   ) => {
     const own = state[ck]
-    if (!own || own.weapon.key === weapon.key) return []
+    // (another refinement of the same weapon is another weapon: Favonius R1 and R5 proc unlike)
+    if (
+      !own ||
+      (own.weapon.key === weapon.key &&
+        own.weapon.refinement === weapon.refinement)
+    )
+      return []
     const candidate = { ...state, [ck]: { ...own, weapon } }
     const before = filtersFor(
       state,
@@ -458,7 +459,15 @@ export function createKqmRunSearches(
       const filters = filtersFor(withWeapon, settings)
       const { arts, weapons } = gearOf(withWeapon)
       delete arts[ck]
+      // (a candidate played longer or shorter than the play now: its damage counted over the play
+      // now's length, so that problems of both compare as damage per second)
+      const now = rotationTimeNow()
+      const objectiveScale =
+        candidate?.rotationTime && now && candidate.rotationTime !== now
+          ? now / candidate.rotationTime
+          : undefined
       const problemSettings = {
+        ...(objectiveScale !== undefined && { objectiveScale }),
         dyn: ck,
         arts,
         attacks: kqmProblemAttacks(

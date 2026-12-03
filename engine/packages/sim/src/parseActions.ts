@@ -301,7 +301,7 @@ export function parseActions(
     .join(' ')
   const rangeWord = /\s*out(?![a-z])([^\s]*)/iy
   const token =
-    /\s*(?:(w)\s*((?:k\s*)?[\d.]+f?|k)|(h|t)?(e)(\?)?|(q)(\?)?|(n)\s*([1-6](?:-[1-6])?)|(ca|c)(\d+)?(f)?(?:\[\s*(?:((?:beams|bullets)\s*=\s*\d+)|(cancel|early_cancel\s*=\s*1)|(weakspot(?:\s*=\s*1)?))\s*\])?|([hl])?(p)(\[\s*collision(?:\s*=\s*([\d.]+))?\s*\])?|(d)(\?)?|(j))/iy
+    /\s*(?:(w)\s*((?:k\s*)?[\d.]+f?|k)|(h|t)?(e)([?!])?|(q)(\?)?|(n)\s*([1-6](?:-[1-6])?)|(ca|c)(\d+)?(f)?(?:\[\s*(?:((?:beams|bullets)\s*=\s*\d+)|(cancel|early_cancel\s*=\s*1)|(weakspot(?:\s*=\s*1)?))\s*\])?|([hl])?(p)(\[\s*collision(?:\s*=\s*([\d.]+))?\s*\])?|(d)(\?)?|(j))/iy
   let i = 0
   const s = expandRepeats(cleaned, warnings, who).trim()
   while (i < s.length) {
@@ -449,6 +449,7 @@ export function parseActions(
           ? `${written}/${otherwise.map((a) => a.text).join(' ')}`
           : written,
         ...(optional && { optional: true }),
+        ...(m[5] === '!' && { assumeReset: true as const }),
         ...(otherwise && { otherwise }),
       })
     } else if (m[8]) {

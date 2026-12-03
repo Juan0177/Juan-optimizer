@@ -104,17 +104,23 @@ import {
   timingPing,
 } from './RotationTiming'
 import {
-  applySavedRotation,
+  applySavedRotationAsync,
   applyWritten,
+  cadencePrint,
+  cadenceReplay,
+  enemyPrint,
+  enemyReplay,
   tabBurstEvery,
   useMemberNames,
   useSimTeam,
 } from './rotationReplay'
 import type { WriterUndo } from './rotationStore'
 import {
+  cadenceKey,
   consKey,
   copiedKey,
   editedByHand,
+  enemyKey,
   exampleRotation,
   frameDataKey,
   manualAttacksKey,
@@ -238,7 +244,7 @@ export function useRotationWriter({
     if (legacyImport()) {
       const id = setTimeout(() => {
         if (legacyImport())
-          applySavedRotation(database, teamId, { i18n, gender })
+          void applySavedRotationAsync(database, teamId, { i18n, gender })
       }, 0)
       return () => clearTimeout(id)
     }
@@ -253,8 +259,8 @@ export function useRotationWriter({
       return
     }
     // (marked as played at these only once it is: a render before then cancels and starts over)
-    const id = setTimeout(() => {
-      writeStored(database, key, consSig)
+    let cancelled = false
+    const id = setTimeout(async () => {
       const savedBefore = database.teams.get(teamId)?.teamOpt
       const before =
         savedBefore && (kqm ? kqmRotationView(savedBefore) : savedBefore)
@@ -262,24 +268,30 @@ export function useRotationWriter({
       const beforeTime = before?.rotationTime
       let result: WrittenRotation | undefined
       try {
-        result = simulateWritten({
-          kqm: isKqm,
-          text: appliedText,
-          opener,
-          timing,
-          frameData,
-          team: ownTeam,
-          names,
-          members,
-          database,
-          teamId,
-          gender,
-          openerWarning: (warning) => warning,
-          burstEvery: tabBurstEvery(database, teamId, isKqm),
-        })
+        result = await simulateWrittenAsync(
+          {
+            kqm: isKqm,
+            text: appliedText,
+            opener,
+            timing,
+            frameData,
+            team: ownTeam,
+            names,
+            members,
+            database,
+            teamId,
+            gender,
+            openerWarning: (warning) => warning,
+            burstEvery: tabBurstEvery(database, teamId, isKqm),
+          },
+          () => cancelled
+        )
       } catch {
+        if (!cancelled) writeStored(database, key, consSig)
         return
       }
+      if (cancelled) return
+      writeStored(database, key, consSig)
       if (!result?.sim) return
       const next = applyWritten({
         database,
@@ -362,10 +374,53 @@ export function useRotationWriter({
             })
       )
     }, 0)
-    return () => clearTimeout(id)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
     // (the rest read as they are when the constellations change)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isKqm, consSig, appliedText, rid])
+  // The Burst cadence its runs play changed (Automatic ER measures it once the rotation is used):
+  // the saved attacks are played again with it, as the preview shows
+  const tabTeam = useTeam(teamId)
+  const tabTeamOpt = tabTeam?.teamOpt
+  const cadence = cadencePrint(
+    isKqm ? kqmBurstEvery(tabTeamOpt?.kqm) : teamBurstEvery(tabTeamOpt)
+  )
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the cadence or the applied rotation change.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const needed = cadenceReplay(database, teamId, isKqm)
+      if (needed === 'record') writeStored(database, cadenceKey(rid), cadence)
+      else if (needed === 'replay')
+        void applySavedRotationAsync(database, teamId, {
+          kqm: isKqm,
+          i18n,
+          gender,
+        })
+    }, 0)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isKqm, cadence, appliedText, rid])
+  // The enemy's reactions changed (whether it can be frozen, its innate aura): the saved attacks
+  // are played again on it, as the preview shows
+  const enemy = enemyPrint(tabTeam, isKqm)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the enemy or the applied rotation change.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const needed = enemyReplay(database, teamId, isKqm)
+      if (needed === 'record') writeStored(database, enemyKey(rid), enemy)
+      else if (needed === 'replay')
+        void applySavedRotationAsync(database, teamId, {
+          kqm: isKqm,
+          i18n,
+          gender,
+        })
+    }, 0)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isKqm, enemy, appliedText, rid])
   const undoNow = () => {
     if (!undo) return
     if (JSON.stringify(scopeAttacks(database, teamId, undo.kqm)) === undo.after)
@@ -1623,7 +1678,7 @@ function WriterModal({
                   members={members}
                   constellations={ownTeam.constellations}
                   onInsert={insert}
-                  optionalSkill={sacHolders.length > 0}
+                  sacrificial={sacHolders}
                   into={
                     openerShown
                       ? target === 'opener'
@@ -2776,7 +2831,7 @@ export function WriterQuickRow({
   into,
   trailing,
   bar,
-  optionalSkill,
+  sacrificial,
 }: {
   members: readonly { characterKey: CharacterKey }[]
   constellations?: Partial<Record<CharacterKey, number>>
@@ -2788,7 +2843,8 @@ export function WriterQuickRow({
   trailing?: ReactNode
   /** The writer's code panel: a bar along its bottom */
   bar?: boolean
-  optionalSkill?: boolean
+  /** The members holding a Sacrificial weapon: an E? word and a hint for them */
+  sacrificial?: readonly CharacterKey[]
 }) {
   const { t, i18n } = useTranslation(['page_team', 'charNames_gen'])
   const { gender } = useDBMeta()
@@ -2937,7 +2993,7 @@ export function WriterQuickRow({
           </ButtonBase>
         </Tooltip>
       ))}
-      {optionalSkill && (
+      {!!sacrificial?.length && (
         <Tooltip
           arrow
           title={t('teamOpt.writer.sacOptionalTip', 'Use Skill again if ready')}
@@ -2955,11 +3011,46 @@ export function WriterQuickRow({
           </ButtonBase>
         </Tooltip>
       )}
+      {!!sacrificial?.length && (
+        <Tooltip
+          arrow
+          title={t(
+            'teamOpt.writer.sacAssumedTip',
+            'Use Skill again as if Sacrificial reset it'
+          )}
+        >
+          <ButtonBase
+            aria-label={t(
+              'teamOpt.writer.sacAssumedTip',
+              'Use Skill again as if Sacrificial reset it'
+            )}
+            onClick={() => onInsert('E!')}
+            onMouseDown={keepFocus}
+            sx={chip}
+          >
+            E!
+          </ButtonBase>
+        </Tooltip>
+      )}
       {(draft || trailing) && (
         <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
           {draft}
           {trailing}
         </Box>
+      )}
+      {!!sacrificial?.length && (
+        <Typography
+          sx={{ width: '100%', color: 'text.secondary', fontSize: 12 }}
+        >
+          {t('teamOpt.writer.sacrificialHint', {
+            defaultValue:
+              '{{names}}: a Sacrificial weapon can reset the Skill. Write E? after it to cast it again when it does (its chance is averaged in), or E! to take the reset as given.',
+            names: memberNames
+              .filter((m) => sacrificial.includes(m.characterKey))
+              .map((m) => m.name)
+              .join(', '),
+          })}
+        </Typography>
       )}
       {members.some(
         ({ characterKey }) => characterKey === 'YumemizukiMizuki'

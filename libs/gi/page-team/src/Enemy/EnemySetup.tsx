@@ -53,6 +53,7 @@ import { useEnemyTeam, useSetEnemy } from './enemyScope'
 import { formatHp } from './hp'
 import {
   FreezeSetting,
+  InnateAuraSetting,
   MoongeckoSettings,
   StartEnergySetting,
 } from './MoongeckoSettings'
@@ -336,6 +337,12 @@ export function EnemySetup({
               inline
             />
             <FreezeSetting
+              teamId={teamId}
+              team={team}
+              disabled={disabled}
+              inline
+            />
+            <InnateAuraSetting
               teamId={teamId}
               team={team}
               disabled={disabled}

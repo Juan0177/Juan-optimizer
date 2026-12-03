@@ -1,12 +1,19 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
+  kqmArtData,
   kqmTeamOverrides,
   kqmTeamSensitivity,
   optimizeTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  evaluateTeamNodes,
+  evaluateTeamRotation,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  teamOptMembers,
+  teamRotationNodes,
+} from '@genshin-optimizer/engine/team'
+import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
@@ -91,6 +98,48 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
     expect(sensitivity.character(first, { level: 95 })).toBeGreaterThan(
       sensitivity.base!
     )
+  }, 300_000)
+
+  it('values each roll as the team computed again with it (one problem a member, read at each build)', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const result = (await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      maxRounds: 2,
+    }))!
+    const sensitivity = kqmTeamSensitivity(
+      database,
+      teamId,
+      'F',
+      teamOpt,
+      result
+    )
+    const overrides = kqmTeamOverrides(database, teamId, teamOpt, result)
+    const attacks = result.played?.attacks ?? teamOpt.attacks
+    for (const member of sensitivity.members) {
+      const ck = member.characterKey
+      const build = result.builds[ck]!
+      for (const [key, total] of Object.entries(sensitivity.substats(member))) {
+        const rolled = kqmArtData({
+          ...build,
+          rolls: {
+            ...build.rolls,
+            [key]: (build.rolls[key as SubstatKey] ?? 0) + 1,
+          },
+        })
+        // (as the whole team was computed before: its formulas built again with the roll)
+        const nodes = teamRotationNodes(database, teamId, 'F', {
+          ...overrides,
+          arts: { ...overrides.arts, [ck]: rolled },
+          attacks,
+          onField: teamOpt.onField,
+        })!
+        const again = evaluateTeamNodes(database, teamId, attacks, nodes).total
+        expect(Math.abs(total! / again - 1)).toBeLessThan(1e-9)
+      }
+    }
   }, 300_000)
 
   it('prices each member’s Energy Recharge in its best damage roll, the same from the table’s gains', async () => {

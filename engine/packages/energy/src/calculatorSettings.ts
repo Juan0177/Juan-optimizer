@@ -18,6 +18,8 @@ export function defaultEnergyCalculator(
   /** Per member; absent: KQM's default (`kqmConstellation`) */
   constellations?: Partial<Record<CharacterKey, number>>
 ): TeamOptEnergyCalculator {
+  // (a member no longer in the team: the first one is on the field, so the field times add up)
+  const active = keys.includes(onField) ? onField : keys[0]
   return {
     rotationTime,
     clearTime: 90,
@@ -33,7 +35,7 @@ export function defaultEnergyCalculator(
             fieldTime:
               keys.length === 1
                 ? 100
-                : key === onField
+                : key === active
                   ? 50
                   : 50 / (keys.length - 1),
             burstEvery: energyCalcData[key]?.burstCost === 0 ? 0 : 1,

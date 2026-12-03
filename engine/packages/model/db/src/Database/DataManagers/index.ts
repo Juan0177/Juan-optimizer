@@ -85,10 +85,13 @@ import type { TeamCharacter } from './TeamCharacterDataManager'
 import type {
   CustomEnemy,
   EnemyOverride,
+  InnateAura,
   TeamEnemy,
   TeamFightSettings,
 } from './TeamEnemy'
 import {
+  innateAuraKeys,
+  isInnateAura,
   keepCustomEnemy,
   MAX_ENEMY_HP,
   restoreCustomEnemy,
@@ -155,6 +158,7 @@ export type {
   ICachedCharacter,
   ICachedSubstat,
   ICachedWeapon,
+  InnateAura,
   LoadoutDataExportSetting,
   LoadoutDatum,
   LoadoutExportSetting,
@@ -213,6 +217,8 @@ export {
   initialWeapon,
   initTeamOpt,
   initTeamOptAttack,
+  innateAuraKeys,
+  isInnateAura,
   isPandoTeamCharacterKey,
   isSetRule,
   keepCustomEnemy,

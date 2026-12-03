@@ -255,6 +255,10 @@ export function filledWeaponTriggers(
 
 const FAVONIUS_ASSUMED = { cooldown: 360, crit: 0.5 }
 
+/** A Favonius wielder's CRIT Rate as the ER calculator assumes it: none for Kokomi (-100% CRIT Rate) */
+export const favoniusCrit = (key: CharacterKey) =>
+  key === 'SangonomiyaKokomi' ? 0 : FAVONIUS_ASSUMED.crit
+
 const FAVONIUS_RUNS = 400
 
 /** Particles caught by member as each one's share of them, % to a tenth (none caught: undefined) */
@@ -310,7 +314,8 @@ export function favoniusFromRotation(
       .filter((h) => h.characterKey === key && h.t < end && favoniusHit(h))
       .map((h) => h.t)
       .sort((a, b) => a - b)
-    if (!hits.length) continue
+    const crit = favoniusCrit(key)
+    if (!hits.length || !crit) continue
     let procs = 0
     const caught = new Map<CharacterKey, number>()
     for (let run = 0; run < FAVONIUS_RUNS; run++) {
@@ -324,7 +329,7 @@ export function favoniusFromRotation(
       }
       let ready = Number.NEGATIVE_INFINITY
       for (const t of hits) {
-        if (t < ready || random() >= FAVONIUS_ASSUMED.crit) continue
+        if (t < ready || random() >= crit) continue
         ready = t + FAVONIUS_ASSUMED.cooldown
         const arrival = t + particleDelay(key)
         if (bounded ? arrival < start || arrival >= end : t < start) continue

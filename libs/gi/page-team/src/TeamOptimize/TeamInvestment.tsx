@@ -196,7 +196,7 @@ export interface TeamInvestmentProps {
 /**
  * Snappy, single-glance investment comparison panel (available in both Team Optimize and KQM
  * Theorycrafting): compares your team baseline against extra 5★ pulls across constellations,
- * R1 signature weapons, and optional conditional alternative rotations, streaming results live
+ * signature weapon refinements, and optional conditional alternative rotations, streaming results live
  * from the parallel worker pool with zero layout shift.
  */
 export function TeamInvestment({
@@ -294,14 +294,21 @@ export function TeamInvestment({
   )
   const baseDps = dpsOf(basePoint)
 
-  const sigAvailable = useMemo(
+  const baseSig = useMemo(
     () =>
       keys.map((k, i) => {
-        const sig = signatureWeapons[k]
-        if (!sig || !isPullableFiveStar(k)) return false
-        return baseWeapons[i]?.key !== sig
+        const w = baseWeapons[i]
+        return w && w.key === signatureWeapons[k] ? w.refinement : 0
       }),
     [keys, baseWeapons]
+  )
+  const sigAvailable = useMemo(
+    () =>
+      keys.map(
+        (k, i) =>
+          !!signatureWeapons[k] && isPullableFiveStar(k) && baseSig[i] < 5
+      ),
+    [keys, baseSig]
   )
 
   const hasAnyFourStarRoom = useMemo(
@@ -645,7 +652,7 @@ export function TeamInvestment({
     ): {
       effective: boolean[]
       maxCons: number[]
-      canAddSig: boolean[]
+      maxSig: number[]
       totalRoom: number
     } => {
       const effective = keys.map((k, i) => {
@@ -658,30 +665,31 @@ export function TeamInvestment({
       const nextMaxCons = keys.map((_, i) =>
         effective[i] ? MAX_CONS : baseCons[i]
       )
-      const nextCanAddSig = keys.map(
-        (_, i) => effective[i] && withSig && sigAvailable[i]
+      const nextMaxSig = keys.map((_, i) =>
+        effective[i] && withSig && sigAvailable[i] ? 5 : baseSig[i]
       )
       const room = keys.reduce(
         (sum, _, i) =>
           sum +
           Math.max(0, nextMaxCons[i] - baseCons[i]) +
-          (nextCanAddSig[i] ? 1 : 0),
+          nextMaxSig[i] -
+          baseSig[i],
         0
       )
       return {
         effective,
         maxCons: nextMaxCons,
-        canAddSig: nextCanAddSig,
+        maxSig: nextMaxSig,
         totalRoom: room,
       }
     },
-    [keys, baseCons, sigAvailable]
+    [keys, baseCons, baseSig, sigAvailable]
   )
 
   const {
     effective: effectiveIncluded,
     maxCons,
-    canAddSig,
+    maxSig,
     totalRoom,
   } = useMemo(
     () => computeScope(included, includeSig, includeFourStars),
@@ -804,11 +812,11 @@ export function TeamInvestment({
         keys,
         baseCons,
         maxCons,
-        canAddSig,
+        maxSig,
         targetBudget,
         rotationsKey,
       ]),
-    [keys, baseCons, maxCons, canAddSig, targetBudget, rotationsKey]
+    [keys, baseCons, maxCons, maxSig, targetBudget, rotationsKey]
   )
 
   const [plan, setPlan] = useState<InvestmentPlan | undefined>(
@@ -1041,7 +1049,7 @@ export function TeamInvestment({
       const [cStr, sigStr] = sKey.split('|')
       if (!cStr || !sigStr) continue
       const cons = cStr.split(',').map(Number)
-      const sig = [...sigStr].map((ch) => ch === '1')
+      const sig = [...sigStr].map(Number)
       if (cons.length !== keys.length || sig.length !== keys.length) continue
       const expected = modeTagOf(
         resolveForState(
@@ -1070,7 +1078,8 @@ export function TeamInvestment({
       const nextPlan = await planInvestments({
         baseCons,
         maxCons: scope.maxCons,
-        canAddSig: scope.canAddSig,
+        baseSig,
+        maxSig: scope.maxSig,
         baseDps,
         baseSeconds,
         basePoint,
@@ -1121,7 +1130,7 @@ export function TeamInvestment({
               consOverrides[ck] = state.cons[i]
               const singleState: InvestmentState = {
                 cons: baseCons.map((b, j) => (j === i ? state.cons[i] : b)),
-                sig: keys.map(() => false),
+                sig: [...baseSig],
               }
               const sRes = resolveForState(
                 singleState,
@@ -1135,7 +1144,7 @@ export function TeamInvestment({
               )?.point?.builds[ck]
               if (sBuild) startBuilds[ck] = sBuild
             }
-            if (state.sig[i]) sigOverrides[ck] = 1
+            if (state.sig[i] > baseSig[i]) sigOverrides[ck] = state.sig[i]
           }
 
           let point: ConsPoint | undefined
@@ -1228,7 +1237,7 @@ export function TeamInvestment({
         keys,
         baseCons,
         scope.maxCons,
-        scope.canAddSig,
+        scope.maxSig,
         runBudget,
         activeRotationsKey,
       ])
@@ -1352,11 +1361,11 @@ export function TeamInvestment({
     const top1 = plan?.byBudget[1]?.[0]
     if (!top1) return undefined
     for (let i = 0; i < keys.length; i++) {
-      if (top1.sig[i]) return `${keys[i]}:sig`
+      if (top1.sig[i] > baseSig[i]) return `${keys[i]}:r${top1.sig[i]}`
       if (top1.cons[i] > baseCons[i]) return `${keys[i]}:c${top1.cons[i]}`
     }
     return undefined
-  }, [plan, keys, baseCons])
+  }, [plan, keys, baseCons, baseSig])
 
   // Share PNG chart data (KQM mode)
   const shareChartData = useMemo((): InvestmentChartData | undefined => {
@@ -1406,7 +1415,7 @@ export function TeamInvestment({
           : t('page_team:teamOpt.kqm.share.teamDmg', 'Team damage'),
         note: t(
           'page_team:teamOpt.invest.chartNote',
-          'Cost counts 5★ pulls: base 5★ copies + 1 per extra constellation or R1 signature.'
+          'Cost counts 5★ pulls: base 5★ copies + 1 per extra constellation or signature refinement.'
         ),
         siteName: shareStamp(i18n?.language),
       },
@@ -1436,7 +1445,9 @@ export function TeamInvestment({
     if (!progress) return t('teamOpt.invest.starting', 'Preparing comparison…')
     if (progress.phase === 'singles' && progress.memberIndex !== undefined) {
       const ck = keys[progress.memberIndex]
-      const what = progress.isSig ? 'R1' : `C${progress.targetCons}`
+      const what = progress.isSig
+        ? `R${progress.targetSig}`
+        : `C${progress.targetCons}`
       return t('teamOpt.invest.progressSingle', {
         defaultValue: 'Evaluating {{name}} {{what}} ({{done}} of {{total}})',
         name: charName(ck),
@@ -1552,7 +1563,7 @@ export function TeamInvestment({
     </Box>
   )
 
-  /** Clean inline upgrade description (unmistakable `C0→C2` / `R1` typography) */
+  /** Clean inline upgrade description (unmistakable `C0→C2` / `R1→R3` typography) */
   const renderUpgradeLine = (
     path: Pick<InvestmentPath, 'cons' | 'sig'>,
     highlight = false,
@@ -1563,16 +1574,18 @@ export function TeamInvestment({
       ck: CharacterKey
       fromC: number
       toC: number
-      addedSig: boolean
+      fromR: number
+      toR: number
     }[] = []
     for (let i = 0; i < keys.length; i++) {
-      if (path.cons[i] > baseCons[i] || path.sig[i]) {
+      if (path.cons[i] > baseCons[i] || path.sig[i] > baseSig[i]) {
         items.push({
           key: `${keys[i]}-${path.cons[i]}-${path.sig[i]}`,
           ck: keys[i],
           fromC: baseCons[i],
           toC: path.cons[i],
-          addedSig: path.sig[i],
+          fromR: baseSig[i],
+          toR: path.sig[i],
         })
       }
     }
@@ -1593,8 +1606,8 @@ export function TeamInvestment({
           rowGap: 0.375,
         }}
       >
-        {items.map(({ key, ck, fromC, toC, addedSig }, idx) => {
-          const sigKey = addedSig ? signatureWeapons[ck] : undefined
+        {items.map(({ key, ck, fromC, toC, fromR, toR }, idx) => {
+          const sigKey = toR > fromR ? signatureWeapons[ck] : undefined
           return (
             <Fragment key={key}>
               {idx > 0 && (
@@ -1652,7 +1665,7 @@ export function TeamInvestment({
                     C{toC}
                   </Typography>
                 )}
-                {addedSig && sigKey && (
+                {sigKey && (
                   <Tooltip arrow title={<WeaponName weaponKey={sigKey} />}>
                     <Box
                       component="span"
@@ -1673,7 +1686,20 @@ export function TeamInvestment({
                         aria-hidden
                         sx={{ width: 17, height: 17, objectFit: 'contain' }}
                       />
-                      R1
+                      {showFrom && fromR > 0 && (
+                        <Box
+                          component="span"
+                          sx={{
+                            fontWeight: 500,
+                            fontSize: 12,
+                            color: 'text.secondary',
+                            mr: 0.125,
+                          }}
+                        >
+                          R{fromR}→
+                        </Box>
+                      )}
+                      R{toR}
                     </Box>
                   </Tooltip>
                 )}
@@ -1690,10 +1716,14 @@ export function TeamInvestment({
         .map((ck, i) => ({
           ck,
           index: i,
-          sigEv: plan.singles.sig[i],
+          sigMap: plan.singles.sig[i] ?? {},
           consMap: plan.singles.cons[i] ?? {},
         }))
-        .filter((m) => !!m.sigEv || Object.keys(m.consMap).length > 0)
+        .filter(
+          (m) =>
+            Object.keys(m.sigMap).length > 0 ||
+            Object.keys(m.consMap).length > 0
+        )
     : []
 
   const bestGain = Math.max(bestAtBudget?.gainPct ?? 0, 0.001)
@@ -1737,11 +1767,11 @@ export function TeamInvestment({
                 mode === 'kqm'
                   ? t(
                       'teamOpt.invest.tipKqm',
-                      'Compare extra 5★ pulls (constellations and R1 signature weapons) from your current baseline. Upgraded members’ KQM stats, ER, and rotations are refitted automatically.'
+                      'Compare extra 5★ pulls (constellations and signature weapon refinements) from your current baseline. Upgraded members’ KQM stats, ER, and rotations are refitted automatically.'
                     )
                   : t(
                       'teamOpt.invest.tipInv',
-                      'Compare extra 5★ pulls (constellations and R1 signature weapons) using this run’s artifacts. Written and conditional rotations replay automatically.'
+                      'Compare extra 5★ pulls (constellations and signature weapon refinements) using this run’s artifacts. Written and conditional rotations replay automatically.'
                     )
               }
             />
@@ -1932,7 +1962,10 @@ export function TeamInvestment({
               }
               label={
                 <Typography sx={{ fontSize: 13 }}>
-                  {t('teamOpt.invest.includeSig', 'R1 signatures (+1 pull)')}
+                  {t(
+                    'teamOpt.invest.includeSig',
+                    'Signature weapons R1–R5 (+1 pull each)'
+                  )}
                 </Typography>
               }
               sx={{ m: 0 }}
@@ -3129,8 +3162,9 @@ export function TeamInvestment({
                   },
                 }}
               >
-                {evaluatedMembers.map(({ ck, index, sigEv, consMap }) => {
+                {evaluatedMembers.map(({ ck, index, sigMap, consMap }) => {
                   const baseC = baseCons[index]
+                  const baseR = baseSig[index]
                   const sigKey = signatureWeapons[ck]
                   const consLevels = Object.keys(consMap)
                     .map(Number)
@@ -3153,20 +3187,26 @@ export function TeamInvestment({
                     customOwn?: boolean
                     needsRotHint?: ConsRotationHint
                   }[] = []
-                  if (sigEv && sigKey) {
-                    const gain = baseDps > 0 ? sigEv.dps / baseDps - 1 : 0
+                  const refinements = Object.keys(sigMap)
+                    .map(Number)
+                    .sort((a, b) => a - b)
+                  let prevSigDps = baseDps
+                  for (const r of sigKey ? refinements : []) {
+                    const ev = sigMap[r]
+                    const gain = baseDps > 0 ? ev.dps / baseDps - 1 : 0
                     entries.push({
-                      id: 'sig',
-                      tagId: `${ck}:sig`,
-                      icon: weaponAsset(sigKey, true),
-                      label: 'R1',
-                      sub: t(`weaponNames_gen:${sigKey}`, sigKey),
+                      id: `r${r}`,
+                      tagId: `${ck}:r${r}`,
+                      icon: weaponAsset(sigKey!, true),
+                      label: `R${r}`,
+                      sub: `${t(`weaponNames_gen:${sigKey}`, sigKey!)} R${r}`,
                       gainVsBase: gain,
-                      stepGain: gain,
-                      showStep: false,
-                      dps: sigEv.dps,
-                      rot: sigEv.rotationLabel,
+                      stepGain: prevSigDps > 0 ? ev.dps / prevSigDps - 1 : 0,
+                      showStep: r > baseR + 1,
+                      dps: ev.dps,
+                      rot: ev.rotationLabel,
                     })
+                    prevSigDps = ev.dps
                   }
                   for (const c of consLevels) {
                     const ev = consMap[c]
@@ -3293,6 +3333,7 @@ export function TeamInvestment({
                           }}
                         >
                           C{baseC}
+                          {baseR > 0 && ` R${baseR}`}
                         </Typography>
                       </Box>
                       <Box

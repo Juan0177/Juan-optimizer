@@ -133,7 +133,8 @@ describe('Varesa: Rush charge queue, cooldown reduction, and Fiery Passion exit'
     const sim = run(
       'Varesa E CA P E CA P Q E CA P E CA P Q E CA P E CA P Q',
       0,
-      ['Varesa', 'Xianyun', 'Faruzan']
+      // (a party of 4: Elemental Resonance needs one)
+      ['Varesa', 'Xianyun', 'Faruzan', 'Bennett']
     )
     const es = sim.actions.filter(
       (a) => a.characterKey === 'Varesa' && a.text === 'E'

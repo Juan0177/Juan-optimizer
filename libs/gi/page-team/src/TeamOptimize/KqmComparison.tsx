@@ -1312,12 +1312,18 @@ export function RankList<O extends RankOption>({
           {option.unmet ? (
             <Tooltip
               arrow
-              title={(option.shortfalls ?? [])
-                .map(
-                  (s) =>
-                    `${statName(s.path.at(-1) ?? '')}: ${artifactStatValue(s.path.at(-1) ?? '', s.value)} / ${artifactStatValue(s.path.at(-1) ?? '', s.min)}`
+              title={
+                (option.shortfalls ?? [])
+                  .map(
+                    (s) =>
+                      `${statName(s.path.at(-1) ?? '')}: ${artifactStatValue(s.path.at(-1) ?? '', s.value)} / ${artifactStatValue(s.path.at(-1) ?? '', s.min)}`
+                  )
+                  .join(' · ') ||
+                t(
+                  'teamOpt.kqm.optionFurther',
+                  'Further from the team’s requirements than the chosen build'
                 )
-                .join(' · ')}
+              }
             >
               <WarningAmberRoundedIcon
                 aria-label={t(

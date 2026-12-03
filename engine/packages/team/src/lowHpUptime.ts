@@ -65,7 +65,8 @@ export function wolfsGravestoneUptime(
   estimate: FightEstimate | undefined
 ): LowHpUptime | undefined {
   const seconds = estimate?.seconds
-  if (!estimate || !seconds) return undefined
+  if (!estimate || !seconds || seconds < 0 || !Number.isFinite(seconds))
+    return undefined
   const { threshold, duration, cooldown } = WOLFS_GRAVESTONE
   const at = hpCrossing(estimate, threshold)
   const below = at === undefined ? 0 : Math.max(0, seconds - at)
@@ -94,17 +95,34 @@ export function withAttackStates(
   if (!states?.length) return attacks
   const same = (a: RunAttackState, b: RunAttackState) =>
     a.owner === b.owner && a.path.join('.') === b.path.join('.')
+  const withStates = (own: readonly RunAttackState[] = []) => [
+    ...own.filter((s) => !states.some((x) => same(s, x))),
+    ...states,
+  ]
   return Object.fromEntries(
     Object.entries(attacks).map(([ck, list]) => [
       ck,
       list?.map((attack) => ({
         ...attack,
-        states: [
-          ...(attack.states ?? []).filter(
-            (s) => !states.some((x) => same(s, x))
+        states: withStates(attack.states),
+        // (a snapshot's and a reaction contributor's stats are taken in them too: the fight's
+        // uptime holds at the cast as at the hit, and a snapshot without them takes them away)
+        ...(attack.statSnapshots && {
+          statSnapshots: attack.statSnapshots.map((snapshot) => ({
+            ...snapshot,
+            states: withStates(snapshot.states),
+          })),
+        }),
+        ...(attack.reactionContributorStates && {
+          reactionContributorStates: Object.fromEntries(
+            Object.entries(attack.reactionContributorStates).map(
+              ([contributor, captured]) => [
+                contributor,
+                captured && withStates(captured),
+              ]
+            )
           ),
-          ...states,
-        ],
+        }),
       })),
     ])
   ) as TeamOpt['attacks']

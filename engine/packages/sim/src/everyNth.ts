@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ParsedRotation, RotationAction, RotationStep } from './parse'
 
 /** At most this many written rotations are played as one (members bursting every 2nd and 3rd: 6) */
-const MAX_LOOPS = 6
+export const MAX_LOOPS = 6
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 

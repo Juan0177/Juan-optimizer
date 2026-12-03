@@ -116,6 +116,11 @@ export interface TeamOpt {
   assumeMaxMain: boolean
   /** Also choose each member's weapon, among the inventory's (of its type) */
   optimizeWeapons: boolean
+  /**
+   * Members may use the same weapon, as if there were a copy for each (to see whether another
+   * copy is worth getting); absent: one member per weapon
+   */
+  shareWeapons?: boolean
   /** Weapons left out of that choice (among default-eligible 4–5★ Lv. 70+ weapons) */
   excludedWeapons: string[]
   /**

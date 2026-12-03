@@ -4,6 +4,86 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.63.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.63.0) (2026-12-03)
+
+### New
+
+- Enemies can have an innate aura, as Slimes do: pick Pyro, Hydro, Electro, Cryo or Dendro under the enemy's settings, next to Frozen. The aura is always on the enemy and no reaction uses it up, so every hit that applies another element reacts with it, in Team optimize and KQM. Custom enemies and bosses can both have one.
+- Team cards and team sheets show the enemy the damage is for (its level, RES at a glance, DEF changes, boss, freezing and innate aura) and each member's elemental infusion, such as Xiangling's Pyro Infusion from a C6 Bennett.
+
+### Fixed
+
+- Changing whether the enemy can be frozen, or its innate aura, plays the written rotation again, so its damage follows. Before, the attacks played earlier stayed.
+- The Enemy window opened from the KQM tab shows and changes the KQM tab's own enemy. Its Frozen switch seemed not to work there.
+
+## [v1.62.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.62.1) (2026-12-03)
+
+### Fixed
+
+- Team optimize, Full search: finds the better team when two members should trade artifact sets, for example Tenacity of the Millelith on one and a damage set on the other. Each member was improved with the other's set held, so neither moved alone. Full search can take a little longer.
+
+## [v1.62.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.62.0) (2026-12-03)
+
+### New
+
+- Danica C2: a Charged Attack within 6 s of her C2 entry is the Cleansing Edict's Will to Purge (150% DMG), as in the game. Her C2 entry is the fight's first swap-in, so it shows when the first rotation is counted.
+
+### Improved
+
+- The site opens faster and uses much less memory when you have saved Team optimize results: each team's result is stored compactly and only loaded when you open that team. With several large saved results the home page used over 1 GB of memory; it now needs under 400 MB. The "What raises team damage" table of a result saved before this update is worked out once more.
+
+### Fixed
+
+- Vesna: the damage split by element counts her Stellar Swirl Spirit Blades as Stellar Anemo (they showed as Anemo).
+- KQM rankings: the warning on a weapon or set says which requirement it misses, also when no build can meet it (it was empty).
+- Sucrose: a note explains why her Skill waits in later rotations: at C1 her two charges come back one at a time, 15 s each.
+
+## [v1.61.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.61.0) (2026-12-02)
+
+### New
+
+- Team optimize result cards show each member's talent levels (Normal Attack · Skill · Burst), with the ones raised by constellations highlighted.
+- Share weapons in Team optimize: several members may use the same weapon, as if each had a copy, to see whether another copy is worth getting. Equip gives it to one of them.
+- Write E! in a rotation to recast a Skill as if a Sacrificial weapon reset it, whenever the weapon could have (E? still averages in the chance).
+- The investment comparison can raise a signature weapon's refinement up to R5.
+
+### Improved
+
+- The rotation writer offers E? and E! with a hint for members holding a Sacrificial weapon, on the page as well as in the writer.
+
+### Fixed
+
+- The rotation search no longer suggests a Sandrone Charged Attack that fires no condensed beams (a second one in a row at C0), and writing one shows a warning.
+
+## [v1.60.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.60.0) (2026-12-02)
+
+### New
+
+- KQM's Top Teams also show teams where a one-copy weapon goes to another member, with its holder on its next-best weapon.
+
+### Improved
+
+- Optimize and Team optimize searches are much faster in browsers without WebGPU.
+- KQM searches and "What raises team damage" finish sooner on big teams.
+- A Full search in Team optimize compares weapons with effects of their own as they play: Skyward Harp's procs, Song of Broken Pines' attack speed, Prototype Amber's heals.
+
+### Fixed
+
+- Team optimize no longer keeps a piece the run's settings leave out (such as one below the chosen level) just because a member wears it.
+- Kazuha's and Arlecchino's Skill cooldowns count resonance, resets and cooldown cuts.
+- Favonius weapons no longer proc for Kokomi, who cannot crit.
+- Shimenawa's Reminiscence only triggers when its wearer has Energy to spend, and Dori's passive gives at most 15 Energy per Skill.
+- Energy Recharge checks count a Burst's Energy refund in every Energy mode.
+- Wolf's Gravestone's uptime also counts for snapshotted hits.
+- Buffs turned off for some of a saved rotation's hits stay off after a reload.
+- A rotation that fails to play no longer stops the whole search, and a rare search that never finished now does.
+
+## [v1.59.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.59.3) (2026-12-02)
+
+### Fixed
+
+- Noelle's Charged Attack spin keeps going when her Breastplate explodes (C4), instead of starting a new wind-up, so her chained Charged Attacks are as quick as in the game.
+
 ## [v1.59.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.59.1) (2026-12-01)
 
 ### Fixed

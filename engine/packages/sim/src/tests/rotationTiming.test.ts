@@ -94,6 +94,29 @@ describe('rotation frame ordering', () => {
     expect(captured('atk')).toBe('cryo')
   })
 
+  it('evaluates the enemy-aura DMG Bonus sets (Thundersoother, Lavawalker) at impact', () => {
+    const kit: KitModel = {
+      ...idle,
+      characterKey: 'Xilonen',
+      element: 'geo',
+      act(c) {
+        c.state('Xilonen', ['Thundersoother', 'state'], '')
+        c.hit(10, { ...hit, snapshotDelay: 0 })
+        c.at(5, (at) => at.state('Xilonen', ['Thundersoother', 'state'], 'on'))
+        return { frames: 20 }
+      },
+    }
+    const attack = rotationAttacks(run('Xilonen E', { Xilonen: kit }))
+      .Xilonen![0]
+    const captured = (stat: string) =>
+      attack.statSnapshots
+        ?.find((s) => s.stat === stat)
+        ?.states.find((s) => s.path.join('.') === 'Thundersoother.state')?.value
+    // (its +35% is DMG Bonus: the enemy's Electro at the hit, not at the cast)
+    expect(captured('all_dmg_')).toBe('on')
+    expect(captured('atk')).toBe('')
+  })
+
   it('combines a cast-time snapshot with a separately captured teammate buff while keeping target debuffs at impact', () => {
     const kit: KitModel = {
       ...idle,

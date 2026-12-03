@@ -157,7 +157,7 @@
     "name": "test 운명의 자리 1",
     "description": {
       "0": "test다니카가 <strong>「등장기E2」</strong> 또는 <strong>「필드기E2」</strong> 발동 시, 자신의 원소 에너지를 20pt 회복한다. 해당 효과는 14초마다 최대 1회 발동된다.",
-      "1": "또한, <strong>원소폭발</strong> 중 <strong>수호 하녀</strong> 강화 효과가 80% 증가하고, <strong>전투 하녀</strong> 강화 효과가 120% 증가한다."
+      "1": "또한, <strong>원소폭발</strong> 중 <strong>수호 하녀</strong> 강화 효과가 100% 증가하고, <strong>전투 하녀</strong> 강화 효과가 120% 증가한다."
     }
   },
   "constellation2": {

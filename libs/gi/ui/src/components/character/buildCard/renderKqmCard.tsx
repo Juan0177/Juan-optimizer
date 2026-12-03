@@ -74,6 +74,10 @@ export type KqmCardData = {
   seconds?: string
   /** the written rotation, its members' turns apart */
   rotation?: string[]
+  /** the enemy, in one line (`enemyDetails`) */
+  enemy?: string
+  /** the members' infusions, in one line (`infusionsText`); absent: none */
+  infusions?: string
   notes: string
   /** it shows unreleased content: this name ("7.3 beta v5") over the whole sheet; absent: none */
   beta?: string
@@ -87,6 +91,8 @@ export type KqmCardData = {
     dpr: string
     dps: string
     rotation: string
+    enemy?: string
+    infusion?: string
     notes: string
     siteName: string
   }
@@ -183,7 +189,9 @@ export type KqmCardMarks = {
    * the members that change: each one's column and row outlined, a badge on its face ("Out"); one
    * or several (a version of the team with more than one member swapped)
    */
-  changed?: { index: number; badge: string } | { index: number; badge: string }[]
+  changed?:
+    | { index: number; badge: string }
+    | { index: number; badge: string }[]
   /** the rotation's steps that change (their indexes in `rotation`): one or several */
   rotationTurn?: number | number[]
   /** a column after the damage: its header, each member's cell, the totals' (DPR, DPS) */
@@ -261,13 +269,30 @@ export const KQM_CARD_NOTE_LINE = 28
 /** The notes' lines ("\n" between them) */
 const noteLines = (data?: KqmCardData) => data?.notes.split('\n') ?? ['']
 /** The notes row's height: one line as ever, each line after it one more */
+/** The enemy and the members' infusions, a row each under the rotation (none given: none) */
+const extraRows = (data?: KqmCardData) =>
+  [
+    data?.enemy && { label: data.labels.enemy ?? 'Enemy', text: data.enemy },
+    data?.infusions && {
+      label: data.labels.infusion ?? 'Infusion',
+      text: data.infusions,
+    },
+  ].filter((row): row is { label: string; text: string } => !!row)
+
 const notesHeight = (data?: KqmCardData) =>
   ITEM_ROW + (noteLines(data).length - 1) * KQM_CARD_NOTE_LINE
 
 /** The sheet's height (its margins included) */
 export function kqmCardHeight(data?: KqmCardData) {
   return (
-    TOP + BLOCK_H + detailsHeight(data) + GAP + ROT_H + notesHeight(data) + M
+    TOP +
+    BLOCK_H +
+    detailsHeight(data) +
+    GAP +
+    ROT_H +
+    extraRows(data).length * ITEM_ROW +
+    notesHeight(data) +
+    M
   )
 }
 
@@ -346,7 +371,13 @@ export function drawKqmCardDetails(
     return Math.min(at(px), opts.maxWidth)
   }
   const mid = (y: number, h: number, size: number) => y + h / 2 + size * 0.35
-  const fillCell = (cx: number, cy: number, w: number, h: number, fill: string) => {
+  const fillCell = (
+    cx: number,
+    cy: number,
+    w: number,
+    h: number,
+    fill: string
+  ) => {
     ctx.fillStyle = fill
     ctx.fillRect(cx, cy, w, h)
   }
@@ -432,15 +463,10 @@ export function drawKqmCardDetails(
   ry += DETAILS_TITLE
   for (const stat of d.stats.slice(0, 8)) {
     const changed = stat.was !== undefined
-    row(
-      stat.label,
-      changed ? `${stat.was} → ${stat.value}` : stat.value,
-      ry,
-      {
-        figures: true,
-        changed,
-      }
-    )
+    row(stat.label, changed ? `${stat.was} → ${stat.value}` : stat.value, ry, {
+      figures: true,
+      changed,
+    })
     ry += DETAILS_ROW
   }
 }
@@ -448,7 +474,8 @@ export function drawKqmCardDetails(
 /**
  * A KQM result as a theorycrafting sheet to share: the members' faces with their weapon and sets
  * under them; beside them each one's damage per rotation, share, field time and Energy Recharge,
- * the team's damage per rotation and per second; under it all the rotation and the notes.
+ * the team's damage per rotation and per second; under it all the rotation, the enemy, the members'
+ * infusions and the notes.
  */
 export async function renderKqmCard(
   data: KqmCardData,
@@ -488,7 +515,8 @@ export function drawKqmCard(
   const tableW = W - M - tableX
   const rotY = top + blockH + detailsH + GAP
   const rotH = ROT_H
-  const notesY = rotY + rotH
+  const detailsY = rotY + rotH
+  const notesY = detailsY + extraRows(data).length * ITEM_ROW
   const changes = marks.changed
     ? Array.isArray(marks.changed)
       ? marks.changed
@@ -837,8 +865,7 @@ export function drawKqmCard(
       else say(v, xs[c + 1] - 16, y, rowH, { align: 'right', maxWidth: w - 26 })
       frame(xs[c], y, w, rowH)
     })
-    if (changes.some((c) => c.index === r))
-      outline(xs[0], y, end - xs[0], rowH)
+    if (changes.some((c) => c.index === r)) outline(xs[0], y, end - xs[0], rowH)
   })
   // the team's damage per rotation (DPR), then per second (DPS)
   const unitX = delta ? xs[3] : xs[2]
@@ -887,7 +914,7 @@ export function drawKqmCard(
       marks.seconds
     )
 
-  // ── the rotation and the notes, centred in their rows
+  // ── the rotation, the enemy, the infusions and the notes, centred in their rows
   const fullW = W - 2 * M
   const textX = M + LABEL_W + (fullW - LABEL_W) / 2
   const labelled = (y: number, h: number, label: string) => {
@@ -980,7 +1007,13 @@ export function drawKqmCard(
         const marked = turns.flatMap((turn) => {
           const k = turn - from
           const before = k > 0 ? line.slice(0, k).join(SEP) + SEP : ''
-          if (!(k >= 0 && k < line.length && (!cut || before.length < kept.length)))
+          if (
+            !(
+              k >= 0 &&
+              k < line.length &&
+              (!cut || before.length < kept.length)
+            )
+          )
             return []
           const startX = left + (before ? widthAt(before, px) : 0)
           const turnW = Math.max(
@@ -1026,6 +1059,12 @@ export function drawKqmCard(
       })
     }
   }
+  // (the enemy and the members' infusions, a row each, between the rotation and the notes)
+  extraRows(data).forEach(({ label, text }, i) => {
+    const y = detailsY + i * ITEM_ROW
+    labelled(y, ITEM_ROW, label)
+    say(text, textX, y, ITEM_ROW, { size: 19, maxWidth: fullW - LABEL_W - 48 })
+  })
   // (one line as ever; more: one under the other, centred in the taller row)
   const notes = noteLines(data)
   const notesH = notesHeight(data)

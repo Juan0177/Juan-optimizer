@@ -1,3 +1,5 @@
+import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import { splitFormulas } from './formulas.js'
 import type { KqmStandard } from './standards.js'
 import { kqmStandardOf } from './standards.js'
 
@@ -43,11 +45,18 @@ export interface KqmProblem {
 
 /** `precompute`'s read of a stat (one artifact slot, no initial value), as KQM compiles it */
 const STAT_READ = /\(b\[0\]\.values\["([^"]*)"\] \?\? 0\)/g
+/**
+ * `splitFormulas`' bit of each stat: a search's tries change the substats, one or a few at a
+ * time; the other stats (main stats, sets) change all together, between its searches
+ */
+const SPLIT_BIT: Record<string, number> = Object.fromEntries(
+  allSubstatKeys.map((k, i) => [k, 1 << i])
+)
+const OTHER_BIT = 1 << allSubstatKeys.length
 
-export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
-  // The optimizer's compiled formulas, as `precompute` makes them, but writing their values into
-  // one array (`o`) instead of returning a new one each call
-  const source = spec.source.replace(
+/** The compiled formulas writing their values into one array (`o`), not a new one each call */
+const intoOut = (source: string) =>
+  source.replace(
     /return \[([^\]]*)\]\s*$/,
     (_, list: string) =>
       `${list
@@ -55,6 +64,19 @@ export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
         .map((name, i) => `o[${i}]=${name};`)
         .join('')}return o`
   )
+
+/**
+ * `inParts`: the formulas run in parts that run again only where the stats changed
+ * (`splitFormulas`: the same values), for a search's millions of evaluations; the page scores
+ * each of its hundreds of problems a few times, and splitting one costs ~4 MB of garbage
+ */
+export function kqmProblem(
+  spec: Omit<KqmProblemSpec, 'id'>,
+  inParts = false
+): KqmProblem {
+  // The optimizer's compiled formulas, as `precompute` makes them, but writing their values into
+  // one array (`o`) instead of returning a new one each call
+  const source = intoOut(spec.source)
   const { nTerms, mins } = spec
   const out = new Float64Array(nTerms + mins.length)
   // ...and reading the stats from an array, one entry per stat read (`V[j]`), instead of by name
@@ -63,7 +85,7 @@ export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
   // values either way: `statsOf` keeps the `?? 0`, and the formulas read each stat once.
   const columns: string[] = []
   const index = new Map<string, number>()
-  const arraySource = source.replace(STAT_READ, (_, key: string) => {
+  const arrayReads = spec.source.replace(STAT_READ, (_, key: string) => {
     let j = index.get(key)
     if (j === undefined) {
       j = columns.length
@@ -81,7 +103,7 @@ export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
   }
   let valuesAt: (stats: Float64Array) => Float64Array
   let values: (v: Record<string, number>) => Float64Array
-  if (/\bb\[/.test(arraySource)) {
+  if (/\bb\[/.test(arrayReads)) {
     // (a read in another form: by name, as `precompute` wrote them, the array's stats included)
     for (const key of spec.scales)
       if (!index.has(key)) index.set(key, columns.push(key) - 1)
@@ -97,13 +119,23 @@ export function kqmProblem(spec: Omit<KqmProblemSpec, 'id'>): KqmProblem {
     valuesAt = (stats) =>
       values(Object.fromEntries(columns.map((k, j) => [k, stats[j]])))
   } else {
-    const compute = new Function('V', 'o', arraySource) as (
-      V: Float64Array,
-      o: Float64Array
-    ) => Float64Array
+    const split =
+      inParts &&
+      splitFormulas(
+        arrayReads,
+        columns.map((k) => SPLIT_BIT[k] ?? OTHER_BIT),
+        out
+      )
+    if (split) valuesAt = split
+    else {
+      const compute = new Function('V', 'o', intoOut(arrayReads)) as (
+        V: Float64Array,
+        o: Float64Array
+      ) => Float64Array
+      valuesAt = (stats) => compute(stats, out)
+    }
     const scratch = new Float64Array(columns.length)
-    valuesAt = (stats) => compute(stats, out)
-    values = (v) => compute(statsOf(v, scratch), out)
+    values = (v) => valuesAt(statsOf(v, scratch))
   }
   return {
     run: (v) => {

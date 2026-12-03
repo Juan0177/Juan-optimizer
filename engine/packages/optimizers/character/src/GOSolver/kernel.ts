@@ -1,5 +1,6 @@
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import type { MinMax } from '../common.js'
+import { joined, type Line, liveLines, splitLines } from './kernelParts.js'
 
 /**
  * Compiled enumeration kernel for one 5-slot search space.
@@ -9,8 +10,9 @@ import type { MinMax } from '../common.js'
  * evaluates an interval upper bound of the constraints and the target (exact partial sums
  * plus the per-key [min, max] of the remaining slots) and skips the whole sub-tree when no
  * build in it can satisfy the constraints or beat the current threshold. At the leaves the
- * constraints are evaluated first, so the (usually much larger) target formula only runs
- * for feasible builds. Nothing is allocated per build.
+ * constraints are evaluated first, each checked as soon as it is computed, so the (usually much
+ * larger) target formula only runs for feasible builds. Nothing is allocated per build. A large
+ * kernel runs its formulas in functions of their own (`splitKernelSource`).
  *
  * Arithmetic is identical to `precompute` in `gi/wr` (same operations in the same order), so
  * build values match the previous engine bit-for-bit for the same inputs.
@@ -80,6 +82,12 @@ export type KernelSpec = {
   boundTarget: boolean
   /** loop levels (0..3) at which bounds are checked */
   boundLevels: number[]
+  /** A kernel's source past this many characters runs its formulas in parts (`WHOLE_CHARS`) */
+  wholeChars?: number
+  /** The most formula code in one part (`PART_CHARS`) */
+  partChars?: number
+  /** A group of formulas at most this long runs in the kernel's loop (`INLINE_CHARS`) */
+  inlineChars?: number
 }
 
 export function newKernelState(topN: number, thr: number): KernelState {
@@ -110,25 +118,73 @@ export function compileKernel(spec: KernelSpec): Kernel {
 const RES =
   'function res(r){if(r<0)return 1-r/2;else if(r>=0.75)return 1/(r*4+1);return 1-r}'
 
-export function kernelSource(spec: KernelSpec): string {
-  const { nodes, mins, plot, column, K, boundTarget, boundLevels } = spec
-  const nCons = mins.length
-  const target = nodes[0]
-  const cons = nodes.slice(1, 1 + nCons)
-  const plotNodes = plot ? [nodes[1 + nCons]] : []
-  const col = (key: string) => {
-    const c = column.get(key)
-    if (c === undefined) throw new Error(`Missing column for dyn key ${key}`)
-    return c
-  }
-  const ks = [...Array(K).keys()]
-  const skipCount = ['c1', 'c2', 'c3', 'c4']
+/**
+ * A kernel's source past this many characters runs in parts (`splitKernelSource`): Chrome's V8
+ * optimizes a running loop's function (on-stack replacement) only up to ~10,000 characters of it
+ * ("Function is too big to be optimized"; Node's, ~60,000), and runs it unoptimized, ~20x as long
+ * (a 49,600-character kernel: 4.0 s a call against 0.2 s in parts). Functions without loops, called
+ * again and again (the parts, KQM's problems), it optimizes much larger.
+ */
+const WHOLE_CHARS = 8_000
+/** Formula code in one function of a kernel in parts */
+const PART_CHARS = 6_000
+/**
+ * The most a part may be with the values it loads and stores: past it, the kernel is split again
+ * in smaller parts
+ */
+const PART_MAX_CHARS = 8_000
+/**
+ * A group of formulas this small stays in the kernel's loop (a constraint read for every build),
+ * within twice as much of them a level, so that the loops' function stays small too
+ */
+const INLINE_CHARS = 1_500
 
-  const out: string[] = []
-  out.push('"use strict";', RES, 'return function kernel(D,S){')
-  out.push('const A0=D.A[0],A1=D.A[1],A2=D.A[2],A3=D.A[3],A4=D.A[4];')
-  out.push('const n0=D.n[0],n1=D.n[1],n2=D.n[2],n3=D.n[3],n4=D.n[4];')
-  out.push('const c1=n1*n2*n3*n4,c2=n2*n3*n4,c3=n3*n4,c4=n4;')
+export function kernelSource(spec: KernelSpec): string {
+  const whole = wholeKernelSource(spec)
+  if (whole.length <= (spec.wholeChars ?? WHOLE_CHARS)) return whole
+  const inlineChars = spec.inlineChars ?? INLINE_CHARS
+  for (let partChars = spec.partChars ?? PART_CHARS; ; partChars *= 0.75) {
+    const split = splitKernelSource(spec, partChars, inlineChars)
+    if (split.largest <= PART_MAX_CHARS || partChars < 200) return split.source
+  }
+}
+
+/**
+ * The kernel's groups: each constraint, then the target (then the plot's value), each checked as
+ * soon as it is computed, so that a build that misses its first constraint computes no other
+ */
+function kernelGroups({ nodes, mins, plot }: KernelSpec) {
+  const nCons = mins.length
+  const cons = nodes.slice(1, 1 + nCons)
+  return {
+    nCons,
+    bounded: (boundTarget: boolean) => [
+      ...cons.map((c) => [c]),
+      boundTarget ? [nodes[0]] : [],
+    ],
+    evaluated: [
+      ...cons.map((c) => [c]),
+      [nodes[0]],
+      plot ? [nodes[1 + nCons]] : [],
+    ],
+  }
+}
+
+const columnOf = (column: Map<string, number>) => (key: string) => {
+  const c = column.get(key)
+  if (c === undefined) throw new Error(`Missing column for dyn key ${key}`)
+  return c
+}
+
+const SKIP_COUNT = ['c1', 'c2', 'c3', 'c4']
+
+function kernelHead({ boundLevels, plot }: KernelSpec) {
+  const out = [
+    'return function kernel(D,S){',
+    'const A0=D.A[0],A1=D.A[1],A2=D.A[2],A3=D.A[3],A4=D.A[4];',
+    'const n0=D.n[0],n1=D.n[1],n2=D.n[2],n3=D.n[3],n4=D.n[4];',
+    'const c1=n1*n2*n3*n4,c2=n2*n3*n4,c3=n3*n4,c4=n4;',
+  ]
   if (boundLevels.length)
     out.push('const R0=D.R[0],R1=D.R[1],R2=D.R[2],R3=D.R[3];')
   out.push(
@@ -138,6 +194,37 @@ export function kernelSource(spec: KernelSpec): string {
     out.push(
       'const P=S.plot,PV=P.V,PX=P.X,PI=P.I,PD=P.D,PSCALE=P.scale,PBASE=P.base,PLEN=PV.length,MISS=P.miss;'
     )
+  return out
+}
+
+function kernelLeafTail(plot: boolean, plotValue: string, plotCode: string) {
+  const out: string[] = []
+  if (plot)
+    out.push(
+      plotCode,
+      `{const x=${plotValue};const bk=Math.floor(x/PSCALE)-PBASE;` +
+        'if(bk>=0&&bk<PLEN){if(v>PV[bk]){PV[bk]=v;PX[bk]=x;const q=bk*5;PI[q]=i0;PI[q+1]=i1;PI[q+2]=i2;PI[q+3]=i3;PI[q+4]=i4;PD[bk]=1}}' +
+        'else MISS(x,v,i0,i1,i2,i3,i4)}'
+    )
+  out.push(
+    'if(v>thr){let j=N-1;while(j>0&&topV[j-1]<v){topV[j]=topV[j-1];const a=j*5,b=a-5;' +
+      'topI[a]=topI[b];topI[a+1]=topI[b+1];topI[a+2]=topI[b+2];topI[a+3]=topI[b+3];topI[a+4]=topI[b+4];j--}' +
+      'topV[j]=v;const a=j*5;topI[a]=i0;topI[a+1]=i1;topI[a+2]=i2;topI[a+3]=i3;topI[a+4]=i4;' +
+      'if(topV[N-1]>thr)thr=topV[N-1]}'
+  )
+  return out
+}
+
+const KERNEL_END =
+  '}}}}}\nS.thr=thr;S.tested+=tested;S.failed+=failed;S.skipped+=skipped;}'
+
+/** The kernel as one function, its stat sums in local variables */
+function wholeKernelSource(spec: KernelSpec): string {
+  const { mins, plot, column, K, boundTarget, boundLevels } = spec
+  const { nCons, bounded, evaluated } = kernelGroups(spec)
+  const col = columnOf(column)
+  const ks = [...Array(K).keys()]
+  const out = kernelHead(spec)
   out.push(ks.map((k) => `const b${k}=D.base[${k}];`).join(''))
   const prev = (l: number, k: number) => (l === 0 ? `b${k}` : `p${l - 1}_${k}`)
 
@@ -151,7 +238,7 @@ export function kernelSource(spec: KernelSpec): string {
       )
       if (boundLevels.includes(l) && (nCons || boundTarget)) {
         const iv = emitInterval(
-          [cons, boundTarget ? [target] : []],
+          bounded(boundTarget),
           (key) => {
             const k = col(key)
             return [
@@ -162,48 +249,185 @@ export function kernelSource(spec: KernelSpec): string {
           `u${l}_`,
           spec.ranges
         )
-        out.push('{', iv.codes[0])
-        // NaN bounds never prune
-        if (nCons)
-          out.push(
-            `if(${cons.map((_, i) => `${iv.outs[0][i][1]}<${lit(mins[i])}`).join('||')}){skipped+=${skipCount[l]};continue}`
-          )
-        if (boundTarget)
-          out.push(
-            iv.codes[1],
-            `if(${iv.outs[1][0][1]}<=thr){skipped+=${skipCount[l]};continue}`
-          )
-        out.push('}')
+        const his = iv.outs.map((group) => group.map(([, h]) => h))
+        const codes = liveLines(iv.lines, his).map(joined)
+        out.push(
+          '{',
+          ...boundChecks(codes, (g) => his[g][0], mins, l, boundTarget),
+          '}'
+        )
       }
     } else {
       out.push(ks.map((k) => `const r${k}=${prev(4, k)}+A4[o4+${k}];`).join(''))
       out.push('tested++;')
-      const pe = emitPoint([cons, [target], plotNodes], (key) => `r${col(key)}`)
-      out.push(pe.codes[0])
-      // `!(c>=m)` so that NaN fails, like `min.every((m, i) => m <= result[i])` did
-      if (nCons)
-        out.push(
-          `if(${cons.map((_, i) => `!(${pe.outs[0][i]}>=${lit(mins[i])})`).join('||')}){failed++;continue}`
+      const pe = emitPoint(evaluated, (key) => `r${col(key)}`)
+      const codes = liveLines(pe.lines, pe.outs).map(joined)
+      out.push(...leafChecks(codes, (g) => pe.outs[g][0], mins, plot))
+    }
+  }
+  out.push(KERNEL_END)
+  return ['"use strict";', RES, ...out].join('\n')
+}
+
+/** The bounds of each constraint and of the target, each checked as soon as it is computed */
+function boundChecks(
+  codes: string[],
+  hi: (group: number) => string,
+  mins: number[],
+  l: number,
+  boundTarget: boolean
+) {
+  const out: string[] = []
+  // NaN bounds never prune
+  mins.forEach((min, i) =>
+    out.push(
+      codes[i],
+      `if(${hi(i)}<${lit(min)}){skipped+=${SKIP_COUNT[l]};continue}`
+    )
+  )
+  if (boundTarget)
+    out.push(
+      codes[mins.length],
+      `if(${hi(mins.length)}<=thr){skipped+=${SKIP_COUNT[l]};continue}`
+    )
+  return out
+}
+
+/** A build's constraints, each checked as soon as it is computed, then its value and its place */
+function leafChecks(
+  codes: string[],
+  value: (group: number) => string,
+  mins: number[],
+  plot: boolean
+) {
+  const out: string[] = []
+  // `!(c>=m)` so that NaN fails, like `min.every((m, i) => m <= result[i])` did
+  mins.forEach((min, i) =>
+    out.push(codes[i], `if(!(${value(i)}>=${lit(min)})){failed++;continue}`)
+  )
+  const n = mins.length
+  out.push(codes[n], `const v=${value(n)};`)
+  out.push(...kernelLeafTail(plot, plot ? value(n + 1) : '', codes[n + 1]))
+  return out
+}
+
+/**
+ * The kernel in parts: its loops keep the stat sums in arrays (`P0`..`P3`, one loop over the
+ * columns a level, so the loops' function stays small however many stats are read), and a group of
+ * formulas larger than `inlineChars` runs in functions of `partChars` (`splitLines`). Each sum is the
+ * same addition as the whole kernel's, and each statement the same: the values are the same bit for
+ * bit
+ */
+function splitKernelSource(
+  spec: KernelSpec,
+  partChars: number,
+  inlineChars: number
+) {
+  const { mins, plot, column, K, boundTarget, boundLevels } = spec
+  const { nCons, bounded, evaluated } = kernelGroups(spec)
+  const col = columnOf(column)
+  const slots = new Map<string, number>()
+  const functions: string[] = []
+  const out = kernelHead(spec)
+  out.push('const B=D.base;')
+  /** Each group's code in the kernel: an inline group defines the stat values it reads first */
+  const segments = (
+    parts: ReturnType<typeof splitLines>,
+    inputs: Map<string, string>
+  ) => {
+    const defined = new Set<string>()
+    return parts.segments.map(({ code, inputs: read }) => {
+      let head = ''
+      for (const id of read)
+        if (!defined.has(id)) {
+          defined.add(id)
+          head += `const ${id}=${inputs.get(id)};`
+        }
+      return head + code
+    })
+  }
+
+  for (let l = 0; l < 5; l++) {
+    const sums = l === 0 ? 'B' : `P${l - 1}`
+    out.push(`for(let i${l}=0;i${l}<n${l};i${l}++){const o${l}=i${l}*${K};`)
+    if (l < 4) {
+      out.push(`for(let k=0;k<${K};k++)P${l}[k]=${sums}[k]+A${l}[o${l}+k];`)
+      if (boundLevels.includes(l) && (nCons || boundTarget)) {
+        const inputs = new Map<string, string>()
+        for (let k = 0; k < K; k++) {
+          inputs.set(`l${l}_${k}`, `(P${l}[${k}]+R${l}[${2 * k}])`)
+          inputs.set(`h${l}_${k}`, `(P${l}[${k}]+R${l}[${2 * k + 1}])`)
+        }
+        const iv = emitInterval(
+          bounded(boundTarget),
+          (key) => {
+            const k = col(key)
+            return [`l${l}_${k}`, `h${l}_${k}`]
+          },
+          `u${l}_`,
+          spec.ranges
         )
-      out.push(pe.codes[1], `const v=${pe.outs[1][0]};`)
-      if (plot)
+        const his = iv.outs.map((group) => group.map(([, h]) => h))
+        const parts = splitLines(liveLines(iv.lines, his), his, {
+          name: `fb${l}_`,
+          partChars,
+          inlineChars,
+          inlineTotal: 2 * inlineChars,
+          slots,
+          inputs,
+          args: `P${l},R${l}`,
+        })
+        functions.push(...parts.functions)
+        const codes = segments(parts, inputs)
         out.push(
-          pe.codes[2],
-          `{const x=${pe.outs[2][0]};const bk=Math.floor(x/PSCALE)-PBASE;` +
-            'if(bk>=0&&bk<PLEN){if(v>PV[bk]){PV[bk]=v;PX[bk]=x;const q=bk*5;PI[q]=i0;PI[q+1]=i1;PI[q+2]=i2;PI[q+3]=i3;PI[q+4]=i4;PD[bk]=1}}' +
-            'else MISS(x,v,i0,i1,i2,i3,i4)}'
+          '{',
+          ...boundChecks(
+            codes,
+            (g) => parts.value(his[g][0]),
+            mins,
+            l,
+            boundTarget
+          ),
+          '}'
         )
+      }
+    } else {
+      out.push('tested++;')
+      const inputs = new Map<string, string>()
+      for (let k = 0; k < K; k++) inputs.set(`r${k}`, `(P3[${k}]+A4[o4+${k}])`)
+      const pe = emitPoint(evaluated, (key) => `r${col(key)}`)
+      const parts = splitLines(liveLines(pe.lines, pe.outs), pe.outs, {
+        name: 'fp',
+        partChars,
+        inlineChars,
+        inlineTotal: 2 * inlineChars,
+        slots,
+        inputs,
+        args: 'P3,A4,o4',
+      })
+      functions.push(...parts.functions)
       out.push(
-        'if(v>thr){let j=N-1;while(j>0&&topV[j-1]<v){topV[j]=topV[j-1];const a=j*5,b=a-5;' +
-          'topI[a]=topI[b];topI[a+1]=topI[b+1];topI[a+2]=topI[b+2];topI[a+3]=topI[b+3];topI[a+4]=topI[b+4];j--}' +
-          'topV[j]=v;const a=j*5;topI[a]=i0;topI[a+1]=i1;topI[a+2]=i2;topI[a+3]=i3;topI[a+4]=i4;' +
-          'if(topV[N-1]>thr)thr=topV[N-1]}'
+        ...leafChecks(
+          segments(parts, inputs),
+          (g) => parts.value(pe.outs[g][0]),
+          mins,
+          plot
+        )
       )
     }
   }
-  out.push('}}}}}')
-  out.push('S.thr=thr;S.tested+=tested;S.failed+=failed;S.skipped+=skipped;}')
-  return out.join('\n')
+  out.push(KERNEL_END)
+  const source = [
+    '"use strict";',
+    RES,
+    ...functions,
+    `const X=new Float64Array(${slots.size}),P0=new Float64Array(${K}),P1=new Float64Array(${K}),P2=new Float64Array(${K}),P3=new Float64Array(${K});`,
+    ...out,
+  ].join('\n')
+  return {
+    source,
+    largest: Math.max(0, ...functions.map((f) => f.length)),
+  }
 }
 
 function lit(v: number): string {
@@ -217,7 +441,7 @@ function lit(v: number): string {
 function emitPoint(groups: OptNode[][], readVar: (key: string) => string) {
   const names = new Map<OptNode, string>()
   let i = 0,
-    lines: string[] = []
+    lines: Line[] = []
   const visit = (n: OptNode): string => {
     const got = names.get(n)
     if (got !== undefined) return got
@@ -253,18 +477,20 @@ function emitPoint(groups: OptNode[][], readVar: (key: string) => string) {
         throw new Error(`Unsupported operation ${(n as OptNode).operation}`)
     }
     const name = `x${i++}`
-    lines.push(`const ${name}=${expr};`)
+    lines.push({ code: `const ${name}=${expr};`, decl: [name] })
     names.set(n, name)
     return name
   }
   const codes: string[] = [],
-    outs: string[][] = []
+    outs: string[][] = [],
+    groupLines: Line[][] = []
   for (const group of groups) {
     lines = []
     outs.push(group.map(visit))
-    codes.push(lines.join(''))
+    codes.push(lines.map((l) => l.code).join(''))
+    groupLines.push(lines)
   }
-  return { codes, outs }
+  return { codes, outs, lines: groupLines }
 }
 
 /** Interval evaluation (sound outer bounds) of several node groups sharing sub-expressions */
@@ -276,7 +502,8 @@ function emitInterval(
 ) {
   const names = new Map<OptNode, [string, string]>()
   let i = 0,
-    lines: string[] = []
+    lines: Line[] = []
+  const push = (code: string, ...decl: string[]) => lines.push({ code, decl })
   const nonNegative = (n: OptNode) => {
     const r = ranges?.get(n)
     return !!r && r.min >= 0
@@ -301,57 +528,83 @@ function emitInterval(
     i++
     switch (n.operation) {
       case 'add':
-        lines.push(
-          `const ${lo}=${ops.map((o) => o[0]).join('+')},${hi}=${ops.map((o) => o[1]).join('+')};`
-        )
+        push(`const ${lo}=${ops.map((o) => o[0]).join('+')};`, lo)
+        push(`const ${hi}=${ops.map((o) => o[1]).join('+')};`, hi)
         break
       case 'mul': {
         if ((n.operands as OptNode[]).every(nonNegative)) {
-          lines.push(
-            `const ${lo}=${ops.map((o) => o[0]).join('*')},${hi}=${ops.map((o) => o[1]).join('*')};`
-          )
+          push(`const ${lo}=${ops.map((o) => o[0]).join('*')};`, lo)
+          push(`const ${hi}=${ops.map((o) => o[1]).join('*')};`, hi)
           break
         }
         let [cl, ch] = ops[0]
         for (let j = 1; j < ops.length; j++) {
           const [ol, oh] = ops[j]
           const q = `${t}${j}`
-          lines.push(
-            `const ${q}a=${cl}*${ol},${q}b=${cl}*${oh},${q}c=${ch}*${ol},${q}d=${ch}*${oh};` +
-              `const ${q}l=Math.min(${q}a,${q}b,${q}c,${q}d),${q}h=Math.max(${q}a,${q}b,${q}c,${q}d);`
+          push(
+            `const ${q}a=${cl}*${ol},${q}b=${cl}*${oh},${q}c=${ch}*${ol},${q}d=${ch}*${oh};`,
+            `${q}a`,
+            `${q}b`,
+            `${q}c`,
+            `${q}d`
           )
+          push(`const ${q}l=Math.min(${q}a,${q}b,${q}c,${q}d);`, `${q}l`)
+          push(`const ${q}h=Math.max(${q}a,${q}b,${q}c,${q}d);`, `${q}h`)
           cl = `${q}l`
           ch = `${q}h`
         }
-        lines.push(`const ${lo}=${cl},${hi}=${ch};`)
+        push(`const ${lo}=${cl};`, lo)
+        push(`const ${hi}=${ch};`, hi)
         break
       }
       case 'min':
       case 'max':
-        lines.push(
-          `const ${lo}=Math.${n.operation}(${ops.map((o) => o[0]).join(',')}),` +
-            `${hi}=Math.${n.operation}(${ops.map((o) => o[1]).join(',')});`
+        push(
+          `const ${lo}=Math.${n.operation}(${ops.map((o) => o[0]).join(',')});`,
+          lo
+        )
+        push(
+          `const ${hi}=Math.${n.operation}(${ops.map((o) => o[1]).join(',')});`,
+          hi
         )
         break
       case 'res': // monotonically decreasing
-        lines.push(`const ${lo}=res(${ops[0][1]}),${hi}=res(${ops[0][0]});`)
+        push(`const ${lo}=res(${ops[0][1]});`, lo)
+        push(`const ${hi}=res(${ops[0][0]});`, hi)
         break
       case 'sum_frac': {
-        // x / (x + c): monotone in x and in the sum separately as long as the sum does not
-        // cross zero, so the extremes are at the corners. Otherwise unbounded.
+        // x / (x + c) where x + c keeps its sign: monotone in x for each c and in c for each x,
+        // so its extremes are at the corners of the box (and not where x is low in the
+        // numerator but high in the denominator). Otherwise unbounded.
         const [x, c] = ops
-        lines.push(
-          `const ${t}sl=${x[0]}+${c[0]},${t}sh=${x[1]}+${c[1]};let ${lo}=-Infinity,${hi}=Infinity;` +
-            `if(${t}sl>0||${t}sh<0){const ${t}a=${x[0]}/${t}sl,${t}b=${x[0]}/${t}sh,${t}c=${x[1]}/${t}sl,${t}d=${x[1]}/${t}sh;` +
-            `${lo}=Math.min(${t}a,${t}b,${t}c,${t}d);${hi}=Math.max(${t}a,${t}b,${t}c,${t}d)}`
+        const corners =
+          c[0] === c[1]
+            ? [`${x[0]}/(${x[0]}+${c[0]})`, `${x[1]}/(${x[1]}+${c[0]})`]
+            : [
+                `${x[0]}/(${x[0]}+${c[0]})`,
+                `${x[0]}/(${x[0]}+${c[1]})`,
+                `${x[1]}/(${x[1]}+${c[0]})`,
+                `${x[1]}/(${x[1]}+${c[1]})`,
+              ]
+        const names = corners.map((_, j) => `${t}${j}`)
+        push(`const ${t}k=${x[0]}+${c[0]}>0||${x[1]}+${c[1]}<0;`, `${t}k`)
+        push(
+          `const ${corners.map((e, j) => `${names[j]}=${e}`).join(',')};`,
+          ...names
         )
+        push(`const ${lo}=${t}k?Math.min(${names.join(',')}):-Infinity;`, lo)
+        push(`const ${hi}=${t}k?Math.max(${names.join(',')}):Infinity;`, hi)
         break
       }
       case 'threshold': {
         const [v, th, pass, fail] = ops
-        lines.push(
-          `const ${lo}=(${v[0]}>=${th[1]})?${pass[0]}:(${v[1]}<${th[0]})?${fail[0]}:Math.min(${pass[0]},${fail[0]}),` +
-            `${hi}=(${v[0]}>=${th[1]})?${pass[1]}:(${v[1]}<${th[0]})?${fail[1]}:Math.max(${pass[1]},${fail[1]});`
+        push(
+          `const ${lo}=(${v[0]}>=${th[1]})?${pass[0]}:(${v[1]}<${th[0]})?${fail[0]}:Math.min(${pass[0]},${fail[0]});`,
+          lo
+        )
+        push(
+          `const ${hi}=(${v[0]}>=${th[1]})?${pass[1]}:(${v[1]}<${th[0]})?${fail[1]}:Math.max(${pass[1]},${fail[1]});`,
+          hi
         )
         break
       }
@@ -362,13 +615,15 @@ function emitInterval(
     return [lo, hi]
   }
   const codes: string[] = [],
-    outs: [string, string][][] = []
+    outs: [string, string][][] = [],
+    groupLines: Line[][] = []
   for (const group of groups) {
     lines = []
     outs.push(group.map(visit))
-    codes.push(lines.join(''))
+    codes.push(lines.map((l) => l.code).join(''))
+    groupLines.push(lines)
   }
-  return { codes, outs }
+  return { codes, outs, lines: groupLines }
 }
 
 /** Exposed for tests only */

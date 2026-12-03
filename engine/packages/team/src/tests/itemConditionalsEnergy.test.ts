@@ -63,3 +63,38 @@ describe('sword rules (weapon audit, sword4)', () => {
     ).toBeUndefined()
   })
 })
+
+describe('Shimenawa’s Reminiscence', () => {
+  it('needs a Skill and 15 Energy to spend: none for a member with no Energy', () => {
+    const value = (zeroEnergy: boolean) =>
+      itemConditionals(ctx({ zeroEnergy }), {
+        sets: ['ShimenawasReminiscence' as never],
+        weapons: [],
+      }).picked.find((p) => p.path[0] === 'ShimenawasReminiscence')?.value
+    expect(value(false)).toBe('used')
+    expect(value(true)).toBeUndefined()
+  })
+})
+
+describe('effects of the wearer’s own reactions', () => {
+  it('need a teammate of an element its own reacts with (Dendro with Anemo and Geo cannot)', () => {
+    const on = (element: string, elements: string[], key: string) =>
+      itemConditionals(
+        ctx({ element, elements, otherElements: elements.length - 1 }),
+        { sets: [key as never], weapons: [key as never] }
+      ).picked.some((p) => p.path[0] === key)
+    expect(on('dendro', ['dendro', 'anemo', 'geo'], 'GildedDreams')).toBe(false)
+    expect(on('dendro', ['dendro', 'anemo', 'hydro'], 'GildedDreams')).toBe(
+      true
+    )
+    expect(on('cryo', ['cryo', 'dendro'], 'GildedDreams')).toBe(false)
+    expect(on('anemo', ['anemo', 'pyro'], 'GildedDreams')).toBe(true)
+    expect(on('dendro', ['dendro', 'geo'], 'FreedomSworn')).toBe(false)
+  })
+})
+
+describe('the Watatsumi weapons with no Energy in the party', () => {
+  it('give nothing (no Burst costs any: Mavuika and Skirk alone)', () => {
+    expect(picked(ctx({ teamEnergy: 0 }), 'WavebreakersFin')).toBeUndefined()
+  })
+})

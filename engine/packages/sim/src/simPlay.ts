@@ -397,6 +397,20 @@ export function createSimPlay(
         ? Number.POSITIVE_INFINITY
         : actionReadyAt(characterKey, action, live.now)
       if (readyAt <= live.now) break
+      // "E!": its Sacrificial weapon is taken to have reset the Skill (when it could have)
+      if (action.assumeReset && action.kind === 'skill') {
+        const reset = gearFx.assumeSacrificialReset(
+          ctxAt(live.now, characterKey),
+          characterKey
+        )
+        if (reset === 'reset') continue
+        if (r === Math.min(1, repeats - 1) || keep !== 'middle')
+          notes.add(
+            reset === 'none'
+              ? `${characterKey}'s ${action.text}: no Sacrificial weapon to reset the Skill, so it plays as E?.`
+              : `${characterKey}'s ${action.text}: the Sacrificial weapon's own cooldown was not over, so it plays as E?.`
+          )
+      }
       // an optional action ("E?"): used when ready, else left out (as a sim's "if .skill.ready")
       if (action.optional) {
         recordOptionalSkill(false)
@@ -442,10 +456,12 @@ export function createSimPlay(
         t: waitStart,
         frames: live.now - waitStart,
       })
-      if (r === Math.min(1, repeats - 1)) {
+      if (r === Math.min(1, repeats - 1))
         notes.add(
           `Waited ${((live.now - waitStart) / FPS).toFixed(1)} s for ${characterKey}'s ${action.text}.`
         )
+      // (a charge spent in the first rotations runs out later: Steady DPS waits from the 3rd)
+      if (r === Math.min(1, repeats - 1) || keep !== 'middle') {
         const why = kit.waitNote?.(
           states.get(characterKey),
           action,

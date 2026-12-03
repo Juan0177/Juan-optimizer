@@ -108,6 +108,8 @@ export const burstEnergyFrames: Partial<Record<CharacterKey, number>> = {
   TravelerDendro: 2,
   TravelerElectro: 37,
   TravelerGeo: 37,
+  // (Lumine's; Aether's is 4)
+  TravelerHydro: 6,
   TravelerPyro: 19,
   Valeriy: 7,
   Varesa: 9,

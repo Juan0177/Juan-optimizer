@@ -92,6 +92,10 @@ const E_KEEPS_ANCHOR_TIME =
 /** C2 Toast: 10 stacks per member; Danica consumes up to 2 of hers in Battle Maid */
 const TOAST_STACKS = 10
 const TOAST_SELF_MAX = 2
+/** C2 Cleansing Edict: 6 s from the entry's Will to Protect (dump UNIQUE_Danica_C2_PostEntryWindow) */
+const EDICT_WINDOW = 360
+/** Normal Attack held this long plays its Will to Purge (dump ExtraAttack hold time 0.25 s) */
+const EDICT_HOLD = 15
 /** Noted when her E ends Royal Guard: the in-game behaviour players don't expect */
 const E_ENDS_ROYAL_GUARD =
   "Danica: her E ended Maid: Royal Guard and with it her Burst's party ATK bonus, as in the game (her E ends either Maid form and the Burst's form effects, and doesn't refresh a Storm Anchor already out). To keep the bonus, skip her E on later turns: with Will to Cleanse full, a swap-in enters Royal Guard again (Will to Protect) and refreshes the Anchor, so \"Danica Q\" is enough."
@@ -129,6 +133,8 @@ interface State {
   anchorLands: number
   /** C2: her next swap-in plays Will to Protect (once per fight) */
   c2Entry: boolean
+  /** C2 Cleansing Edict: a held Normal Attack is Will to Purge until this frame (-1: none) */
+  edictEnd: number
 }
 const hit = (
   c: SimContext,
@@ -232,7 +238,7 @@ function dropBall(c: SimContext, s: State, delay: number, skill: string) {
 }
 
 /** On-Field Skill E2: consumes all Excitement, enters (or continues) Battle Maid. */
-function onFieldE2(c: SimContext, s: State): ActionResult {
+function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
   s.excite = 0
   if (s.maid !== 'battle') {
     s.maid = 'battle'
@@ -259,7 +265,15 @@ function onFieldE2(c: SimContext, s: State): ActionResult {
     radiance(c2)
     // The strike still has Cleaner's live Burst enhancement and any remaining Toast.
     syncMaid(c2, s)
-    hit(c2, 0, ['skill', 'onFieldDmg'], 'On-Field Skill E2 (Stellar-Conduct)')
+    if (edict)
+      hit(
+        c2,
+        0,
+        ['skill', 'decreeDmg'],
+        'Will to Purge (C2 Cleansing Edict, Stellar-Conduct)'
+      )
+    else
+      hit(c2, 0, ['skill', 'onFieldDmg'], 'On-Field Skill E2 (Stellar-Conduct)')
     if (lastPurge)
       c2.at(1, (after) => {
         s.anchorEnd = after.now
@@ -291,6 +305,25 @@ function willToProtect(ctx: SimContext, s: State): ActionResult {
   dropBall(ctx, s, 42, 'Entry Skill')
   // (the Burst pressed 63 frames after the swap-in: footage and Lunaris runs)
   return { frames: 63 }
+}
+/**
+ * C2 Cleansing Edict (dump Avatar_Danica_ExtraAttack and AnchorAttack_ButtonHold): Normal Attack
+ * held inside the window plays Will to Purge once (FieldSkillEmpowerPending: 150%), its
+ * E2_Initialize taking Royal Guard into Maid: Cleaner and resetting Raise a Chorus. ESTIMATE: the
+ * hold, then the recorded Will to Purge's frames.
+ */
+function cleansingEdict(c: SimContext, s: State): ActionResult {
+  s.edictEnd = -1
+  c.at(EDICT_HOLD, (c2) => {
+    if (s.maid === 'defense') endMaid(c2, s)
+    if (c2.now < s.anchorEnd)
+      s.toast = Object.fromEntries(c2.members.map((m) => [m, TOAST_STACKS]))
+    onFieldE2(c2, s, true)
+  })
+  return {
+    frames: EDICT_HOLD + ON_FIELD_FRAMES,
+    framesInto: { normal: EDICT_HOLD + ON_FIELD_INTO_NORMAL },
+  }
 }
 /** Her Normal Attacks are the Anchor's while it is out, or thrown by her E and still landing */
 const anchorNormal = (s: State, now: number) =>
@@ -368,6 +401,7 @@ export const kit = defineKit({
     expiryNoted: 0,
     anchorLands: -1,
     c2Entry: false,
+    edictEnd: -1,
   }),
   onStart(c, s: State) {
     for (const name of ['c2Toast', 'c2SelfToast']) set(c, name, '')
@@ -377,7 +411,7 @@ export const kit = defineKit({
     s.c2Entry = c.constellation('Danica') >= 2
     if (s.c2Entry)
       c.note(
-        'Danica C2: her first swap-in of the fight plays Will to Protect (Maid: Royal Guard and a Storm Anchor) without a full Will to Cleanse or an Anchor out. The Cleansing Edict after it (hold Normal Attack within 6 s for a Will to Purge at 150% DMG) is not modelled; Raise a Chorus stacks are.'
+        'Danica C2: her first swap-in of the fight plays Will to Protect (Maid: Royal Guard and a Storm Anchor) without a full Will to Cleanse or an Anchor out. Her CA in the 6 s after it, before she leaves the field, is the Cleansing Edict: Will to Purge at 150% DMG, into Maid: Cleaner (it ends Royal Guard and its Burst bonus).'
       )
   },
   // With the Anchor out her normal attacks are the Anchor's (estimated frames of their own), and
@@ -389,10 +423,18 @@ export const kit = defineKit({
         : undefined
     if (action.kind === 'normal' && anchorNormal(s, ctx.now))
       return { key: 'anchor', label: 'Anchor Normal Attack', mode: 'Anchor' }
+    if (action.kind === 'charged' && ctx.now < s.edictEnd)
+      return {
+        key: 'cleansingEdict',
+        label: 'Will to Purge',
+        mode: 'C2 Cleansing Edict',
+      }
     return undefined
   },
   act(ctx, s: State, action, previous) {
     radiance(ctx)
+    if (action.kind === 'charged' && ctx.now < s.edictEnd)
+      return cleansingEdict(ctx, s)
     switch (action.kind) {
       case 'skill':
         if (onFieldReady(s, ctx.now)) return onFieldE2(ctx, s)
@@ -485,7 +527,10 @@ export const kit = defineKit({
       default:
         return {
           frames: 0,
-          failed: `Danica: ${action.text} is not implemented in kqmsim.`,
+          failed:
+            action.kind === 'charged' && ctx.constellation('Danica') >= 2
+              ? `Danica: her ${action.text} is modelled only as C2's Cleansing Edict, in the 6 s after her first swap-in's Will to Protect while she stays on the field.`
+              : `Danica: ${action.text} is not implemented in kqmsim.`,
         }
     }
   },
@@ -549,9 +594,10 @@ export const kit = defineKit({
       )
     }
   },
-  // C4's Cleaner Royal Aegis ends when she leaves the field (CombatMaid_Form's switch-out)
+  // C4's Cleaner Royal Aegis and C2's Cleansing Edict end when she leaves the field
   onSwapOut(ctx, s: State) {
     if (s.maid === 'battle') aegisOff(ctx, s)
+    s.edictEnd = -1
   },
   noEntryReason: (s: State, now) =>
     now >= s.anchorEnd
@@ -569,6 +615,7 @@ export const kit = defineKit({
       s.lastBlock = undefined
       // (E2_Initialize removes UNIQUE_Danica_CombatMaid_Form before adding Royal Guard)
       if (s.maid === 'battle') endMaid(ctx, s)
+      s.edictEnd = ctx.now + EDICT_WINDOW
       return willToProtect(ctx, s)
     }
     if (ctx.now >= s.anchorEnd) {

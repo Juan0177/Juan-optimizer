@@ -1,6 +1,7 @@
 export * from './BuildCardButton'
 export type { BuildCardData } from './buildCardData'
 export { makeBuildCardData, rollColorsOf, rvKeysOf } from './buildCardData'
+export * from './cardDetails'
 export * from './renderCompareChart'
 export * from './renderInvestmentChart'
 export * from './renderKqmCard'

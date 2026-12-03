@@ -157,7 +157,7 @@
     "name": "test Constelação 1",
     "description": {
       "0": "testQuando Danica usa <strong>\"Habilidade de Entrada E2\"</strong> ou <strong>\"Habilidade em Campo E2\"</strong>, regenera 20 pontos de Energia Elemental para si mesma. Este efeito pode ser desencadeado no máximo uma vez a cada 14 segundos.",
-      "1": "Além disso, no <strong>Supremo</strong>, o efeito de fortalecimento da <strong>Empregada Protetora</strong> é aumentado em 80%, e o efeito de fortalecimento da <strong>Empregada Batalhadora</strong> é aumentado em 120%."
+      "1": "Além disso, no <strong>Supremo</strong>, o efeito de fortalecimento da <strong>Empregada Protetora</strong> é aumentado em 100%, e o efeito de fortalecimento da <strong>Empregada Batalhadora</strong> é aumentado em 120%."
     }
   },
   "constellation2": {

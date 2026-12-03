@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { InnateAura } from '@genshin-optimizer/gi/db'
 import type { SimHit } from './types'
 
 /*
@@ -148,7 +149,18 @@ export interface ReactionOptions {
    * and consume each other, but no Frozen aura comes of it
    */
   freezeImmune?: boolean
+  /**
+   * The enemy's own element (a Hydro Slime's Hydro): an aura it always has, that never decays and
+   * that no reaction uses up, so each hit that applies an element reacts with it
+   */
+  innateAura?: InnateAura
 }
+
+/**
+ * An innate aura's durability: more than any hit's, so a reaction with it uses the hit's whole
+ * gauge, as on the game's monsters (none of their reactions removes the element)
+ */
+export const INNATE_DURABILITY = 1e6
 
 export interface AuraTrace {
   t: number

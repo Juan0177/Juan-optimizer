@@ -59,6 +59,7 @@ import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type {
   ArtSetExclusion,
   ICachedArtifact,
+  ICachedWeapon,
   LoadoutDatum,
   TeamOpt,
   TeamOptAttack,
@@ -441,6 +442,37 @@ describe('team rotation', () => {
     expect(result!.builds[shenhe]!.flower).toBe(ids.crit.flower)
   })
 
+  it('removes starting artifacts outside a member’s pool (a main stat it does not allow) without relying on a better replacement', async () => {
+    const { database, teamId, ayakaId, ids } = setup()
+    const optConfigId = database.teamChars.get(ayakaId)!.optConfigId
+    // (her circlet is ATK%: only Crit DMG allowed there)
+    database.optConfigs.set(optConfigId, {
+      mainStatKeys: { sands: [], goblet: [], circlet: ['critDMG_'] },
+    })
+    const attacks = {
+      [ayaka]: [attack(['skill', 'press'], 1)],
+      [shenhe]: [attack(['skill', 'press'], 1)],
+    }
+    const result = await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt: { ...initTeamOpt(), attacks, keep: [shenhe] },
+      maxRounds: 0,
+      solve: async () => undefined,
+    })
+    expect(result).toBeDefined()
+    expect(result!.builds[ayaka]!.circlet).toBeUndefined()
+    expect(result!.builds[ayaka]!.sands).toBe(ids.atk.sands)
+    // (what the team wears now, circlet included, as the page shows it)
+    const worn = evaluateTeamRotation(database, teamId, 'F', {
+      arts: {},
+      attacks,
+    })!
+    expect(result!.before.total).toBeCloseTo(worn.total, 6)
+    expect(result!.before.total).toBeGreaterThan(result!.after.total)
+  })
+
   it('counts each attack as the app computes it', () => {
     const { database, teamId } = setup()
     const attacks: TeamOpt['attacks'] = {
@@ -579,6 +611,26 @@ describe('team rotation', () => {
     // the same as the bonus stats of Shenhe's own loadout
     database.teamChars.set(shenheId, { bonusStats: { atk: 500 } })
     expect(total()).toBeCloseTo(shenheAtk, 6)
+  })
+
+  it('values a change against the attacks the result played, not the ones saved before it', () => {
+    const { database, teamId, ids } = setup()
+    const teamOpt: TeamOpt = {
+      ...initTeamOpt(),
+      attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
+    }
+    const builds = { [ayaka]: ids.crit, [shenhe]: ids.atk }
+    const saved = teamSensitivity(database, teamId, 'F', teamOpt, {
+      builds,
+      weapons: {},
+    }).base!
+    // (its weapons played the rotation again: twice the hits)
+    const played = teamSensitivity(database, teamId, 'F', teamOpt, {
+      builds,
+      weapons: {},
+      attacks: { [ayaka]: [attack(['burst', 'cutting'], 38)] },
+    }).base!
+    expect(played / saved).toBeCloseTo(2, 6)
   })
 
   it('values one change to a member at a time, buffs to others included', () => {
@@ -1334,6 +1386,61 @@ describe('team optimize', () => {
     expect(events).toEqual([ayaka, xingqiu, kaeya, 'weapon comparisons'])
   })
 
+  it('weighs a weapon whose play is shorter by damage per second, and shows its damage as played', async () => {
+    const { database, teamId } = setup()
+    database.weapons.new({
+      key: 'SacrificialSword',
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: '',
+      lock: false,
+    })
+    const attacks = { [ayaka]: [attack(['burst', 'cutting'], 19)] }
+    // (her Sacrificial Sword's resets play the same hits in half the time)
+    const playOf = (gear: Partial<Record<CharacterKey, ICachedWeapon>>) => ({
+      attacks,
+      rotationTime: gear[ayaka]?.key === 'SacrificialSword' ? 10 : 20,
+    })
+    const result = (await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      solve: bruteForce,
+      teamOpt: {
+        ...initTeamOpt(),
+        optimizeWeapons: true,
+        keep: [shenhe],
+        attacks,
+      },
+      rotationForWeapons: playOf,
+    }))!
+    // Mistsplitter's stats do more over the same hits, Sacrificial twice as much a second
+    expect(database.weapons.get(result.weapons[ayaka]!)?.key).toBe(
+      'SacrificialSword'
+    )
+    expect(result.rotationTime).toBe(10)
+    // (the damage as played, over its 10 s: the team's own figures)
+    const shown = evaluateTeamRotation(database, teamId, 'F', {
+      arts: Object.fromEntries(
+        Object.entries(result.builds).map(([ck, build]) => [
+          ck,
+          Object.values(build ?? {})
+            .map((id) => (id ? database.arts.get(id) : undefined))
+            .filter((a): a is ICachedArtifact => !!a),
+        ])
+      ),
+      attacks,
+      weapons: Object.fromEntries(
+        Object.entries(result.weapons).map(([ck, id]) => [
+          ck,
+          database.weapons.get(id!)!,
+        ])
+      ),
+    })!
+    expect(result.after.total).toBeCloseTo(shown.total, 6)
+  })
+
   it('only searches the four required set slots when ranking a set with one missing slot', async () => {
     const { database, teamId, ids } = setup()
     for (const id of Object.values(ids.weak))
@@ -2022,6 +2129,58 @@ describe('team optimize', () => {
     expect(noneTicked.untickedWeapons).toEqual([ayaka])
   })
 
+  it('lets members use the same weapon when weapons are shared, as if each had a copy', async () => {
+    const { database, teamId, ayakaId } = setup()
+    const kaeya = 'Kaeya'
+    database.chars.set(kaeya, {
+      key: kaeya,
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
+    })
+    const dullBlade = database.weapons.new({
+      key: 'DullBlade',
+      level: 1,
+      ascension: 0,
+      refinement: 1,
+      location: kaeya,
+      lock: false,
+    })
+    database.teams.set(teamId, {
+      loadoutData: [
+        { teamCharId: ayakaId },
+        { teamCharId: database.teamChars.new(kaeya) },
+      ],
+    })
+    const mistsplitter = database.chars.get(ayaka)!.equippedWeapon
+    const run = (shareWeapons?: true) =>
+      optimizeTeam({
+        database,
+        teamId,
+        gender: 'F',
+        solve: bruteForce,
+        teamOpt: {
+          ...initTeamOpt(),
+          optimizeWeapons: true,
+          includedWeapons: [dullBlade],
+          ...(shareWeapons && { shareWeapons }),
+          attacks: {
+            [ayaka]: [attack(['burst', 'cutting'], 19)],
+            [kaeya]: [attack(['burst', 'dmg'], 10)],
+          },
+        },
+      }) as Promise<TeamOptResult>
+    const alone = await run()
+    expect(
+      Object.values(alone.weapons).filter((id) => id === mistsplitter)
+    ).toHaveLength(1)
+    const shared = await run(true)
+    expect(shared.weapons[ayaka]).toBe(mistsplitter)
+    expect(shared.weapons[kaeya]).toBe(mistsplitter)
+    expect(shared.after.total).toBeGreaterThan(alone.after.total)
+  })
+
   it('Quick searches only the weapons a climb puts near the best, Full every one, to the same team', async () => {
     const { database, teamId } = setup()
     // Ayaka wields her Mistsplitter; six level-1 swords lie unequipped (explicitly opted in)
@@ -2653,6 +2812,29 @@ describe('team optimize', () => {
         solve: bruteForce,
       }) as Promise<TeamOptResult>
     await expect(run({})).rejects.toBeInstanceOf(TeamOptRequirementsUnmet)
+    // a weapon Ayaka may take gives her teammates Energy Recharge: no stop before the search (its
+    // end says what is still missing)
+    const xiphos = database.weapons.new({
+      key: 'XiphosMoonlight',
+      level: 90,
+      ascension: 6,
+      refinement: 5,
+      location: '',
+      lock: false,
+    })
+    let steps = 0
+    await expect(
+      optimizeTeam({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt,
+        solve: bruteForce,
+        onStep: () => void steps++,
+      })
+    ).rejects.toBeInstanceOf(TeamOptRequirementsUnmet)
+    expect(steps).toBeGreaterThan(0)
+    database.weapons.remove(xiphos)
     // the Favonius Lance is worth 200% Energy Recharge to Shenhe: only with it is her
     // requirement met
     const relieved = await run({

@@ -163,16 +163,19 @@ function maidEnergyFromRotation(
   const out: Partial<Record<CharacterKey, number>> = {}
   let last = Number.NEGATIVE_INFINITY
   let c1 = 0
+  // (a gain before the window still holds its cooldown in it)
   for (const a of [...sim.actions].sort((x, y) => x.start - y.start))
     if (
       a.characterKey === owner &&
-      a.start >= start &&
       a.start < end &&
-      (a.text === 'Entry' || a.variant?.key === 'battleMaid') &&
+      (a.text === 'Entry' ||
+        a.variant?.key === 'battleMaid' ||
+        a.variant?.key === 'cleansingEdict') &&
       a.start >= last + 840
     ) {
-      c1++
       last = a.start
+      if (a.start < start) continue
+      c1++
       onGain?.(a.start, owner, 20)
     }
   if (c1) out[owner] = (20 * c1) / per
@@ -192,7 +195,6 @@ function maidEnergyFromRotation(
   let c4 = 0
   for (const h of [...sim.hits].sort((x, y) => x.t - y.t))
     if (
-      h.t >= start &&
       h.t < end &&
       h.tag === 'directStellarConduct' &&
       h.characterKey === h.onField &&
@@ -200,8 +202,9 @@ function maidEnergyFromRotation(
       h.t >= last + 210 &&
       aegis.some(([from, to]) => from <= h.t && h.t < to)
     ) {
-      c4++
       last = h.t
+      if (h.t < start) continue
+      c4++
       if (onGain) for (const key of keys) if (key !== owner) onGain(h.t, key, 3)
     }
   if (c4)
@@ -290,9 +293,31 @@ export const TURRET_MARKED = new Set<CharacterKey>([
 /**
  * Kits that mark every particle drop they make (`particleMarker`): 0 markers in the rotation
  * means 0 particle-generating uses (do not fall back to Skill cooldown starts when e.g. Faruzan
- * casts E without firing a Hurricane Arrow and has no C6 triggers).
+ * casts E without firing a Hurricane Arrow and has no C6 triggers, or a 0-Energy opening ends
+ * before Amber's Baron Bunny or Mona's phantom explodes)
  */
-export const PARTICLE_MARKED = new Set<CharacterKey>(['Faruzan'])
+export const PARTICLE_MARKED = new Set<CharacterKey>([
+  'Alhaitham',
+  'Amber',
+  'Chevreuse',
+  'Cyno',
+  'Danica',
+  'Durin',
+  'Faruzan',
+  'Flins',
+  'Freminet',
+  'Jahoda',
+  'Kirara',
+  'Mavuika',
+  'Mona',
+  'Sandrone',
+  'Skirk',
+  'TravelerPyro',
+  'Varesa',
+  'Wanderer',
+  'Wriothesley',
+  'Xilonen',
+])
 
 /** The sheet option a kit's particle markers count as, when not its Skill's (one entry per line) */
 export const MARKER_OPTIONS: Partial<Record<CharacterKey, string>> = {

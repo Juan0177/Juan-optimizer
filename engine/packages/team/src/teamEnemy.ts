@@ -2,7 +2,22 @@ import {
   enemyFreezeImmune,
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  InnateAura,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
+
+/** The enemy a tab's damage is for: the team's, or on the KQM tab its own (else the team's) */
+function tabEnemy(
+  database: ArtCharDatabase,
+  teamId: string,
+  kqm?: boolean,
+  teamOpt?: Pick<TeamOpt, 'kqm'>
+) {
+  const team = database.teams.get(teamId)
+  return kqm ? ((teamOpt ?? team?.teamOpt)?.kqm?.enemy ?? team) : team
+}
 
 /**
  * Whether the enemy a tab's damage is for can't be frozen: the team's, or on the KQM tab its own
@@ -14,9 +29,17 @@ export function tabEnemyFreezeImmune(
   kqm?: boolean,
   teamOpt?: Pick<TeamOpt, 'kqm'>
 ): boolean {
-  const team = database.teams.get(teamId)
-  const enemy = kqm ? ((teamOpt ?? team?.teamOpt)?.kqm?.enemy ?? team) : team
-  return enemyFreezeImmune(enemy)
+  return enemyFreezeImmune(tabEnemy(database, teamId, kqm, teamOpt))
+}
+
+/** The own element of the enemy a tab's damage is for (as `tabEnemyFreezeImmune` finds it) */
+export function tabEnemyInnateAura(
+  database: ArtCharDatabase,
+  teamId: string,
+  kqm?: boolean,
+  teamOpt?: Pick<TeamOpt, 'kqm'>
+): InnateAura | undefined {
+  return tabEnemy(database, teamId, kqm, teamOpt)?.innateAura
 }
 
 /** The tab's own enemy and starting energy. */
@@ -26,8 +49,5 @@ export function tabStartsWithoutEnergy(
   kqm?: boolean,
   teamOpt?: Pick<TeamOpt, 'kqm'>
 ): boolean {
-  const team = database.teams.get(teamId)
-  return startsWithoutEnergy(
-    kqm ? ((teamOpt ?? team?.teamOpt)?.kqm?.enemy ?? team) : team
-  )
+  return startsWithoutEnergy(tabEnemy(database, teamId, kqm, teamOpt))
 }

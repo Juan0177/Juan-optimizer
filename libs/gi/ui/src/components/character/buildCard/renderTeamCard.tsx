@@ -20,6 +20,8 @@ export type TeamCardMember = {
   share: number
   /** its damage, formatted ("190.4K DPS", or per rotation) */
   damage: string
+  /** its Physical attacks' infusions ("Pyro Infusion"); absent: none */
+  infusion?: string
 }
 
 /** Everything the team card shows, as plain text and image URLs */
@@ -30,7 +32,9 @@ export type TeamCardData = {
   /** the other figures, from the headline leftward (e.g. the rotation's length and damage) */
   figures: { label: string; value: string }[]
   members: TeamCardMember[]
-  labels: { share: string; siteName: string }
+  /** the enemy, in one line (`enemyDetails`); absent: not known */
+  enemy?: string
+  labels: { share: string; siteName: string; enemy?: string }
 }
 
 export const TEAM_CARD_WIDTH = 1600
@@ -39,6 +43,8 @@ export const TEAM_CARD_HEIGHT = 4100
 
 const MARGIN = 40
 const HEADER_H = 150
+/** The header's extra height for the enemy's line under the team's name */
+const ENEMY_H = 34
 const BAND_H = 64
 const FOOTER_H = 40
 
@@ -57,8 +63,8 @@ export async function renderTeamCard(
   for (const { card } of team.members)
     cards.push(await renderBuildCard(card, scale, { credit: false }))
   const heights = cards.map((c) => c.height / scale)
-  const H =
-    HEADER_H + heights.reduce((sum, h) => sum + BAND_H + h, 0) + FOOTER_H
+  const headerH = HEADER_H + (team.enemy ? ENEMY_H : 0)
+  const H = headerH + heights.reduce((sum, h) => sum + BAND_H + h, 0) + FOOTER_H
 
   const canvas = offscreen(Math.round(W * scale), Math.round(H * scale))
   const ctx = canvas.getContext('2d')
@@ -74,7 +80,7 @@ export async function renderTeamCard(
   milkyWay(
     ctx,
     W,
-    HEADER_H * 3,
+    headerH * 3,
     rand,
     team.members[0]?.card.elementColor ?? GOLD
   )
@@ -116,10 +122,23 @@ export async function renderTeamCard(
     })
     fx -= Math.max(lw, vw) + 44
   }
+  if (team.enemy) {
+    const lw = text(ctx, team.labels.enemy ?? 'Enemy', MARGIN, 152, {
+      size: 14,
+      weight: 600,
+      color: MUTED,
+    })
+    text(ctx, team.enemy, MARGIN + lw + 14, 152, {
+      size: 18,
+      minSize: 14,
+      weight: 500,
+      maxWidth: W - 2 * MARGIN - lw - 14,
+    })
+  }
 
   // ── each member: a band with its share of the damage, then its card
-  let y = HEADER_H
-  team.members.forEach(({ card, share, damage }, i) => {
+  let y = headerH
+  team.members.forEach(({ card, share, damage, infusion }, i) => {
     const mid = y + BAND_H / 2 + 8
     const nw = text(ctx, card.name, MARGIN, mid, {
       size: 26,
@@ -135,6 +154,13 @@ export async function renderTeamCard(
         color: GOLD,
       }) + 10
     bx += text(ctx, team.labels.share, bx, mid, { size: 14, color: MUTED }) + 28
+    if (infusion)
+      bx +=
+        text(ctx, infusion, bx, mid, {
+          size: 16,
+          weight: 600,
+          color: card.elementColor,
+        }) + 28
     const dw = text(ctx, damage, W - MARGIN, mid, {
       size: 20,
       weight: 700,

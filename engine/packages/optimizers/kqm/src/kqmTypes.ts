@@ -251,7 +251,7 @@ export interface KqmRunArgs {
           two?: ArtifactSetKey[]
           /** Also retain every allowed Favonius, calculator-energy, and team-buff weapon */
           keepTeamEnergyWeapons?: boolean
-          /** Also retain every allowed ER-substat weapon (plus Emblem/Exile sets) */
+          /** Also retain every allowed ER-substat weapon (plus the sets of 2-piece ER, Emblem's) */
           keepErWeapons?: boolean
           /** Also retain every allowed team-buffing artifact set */
           keepTeamSets?: boolean
