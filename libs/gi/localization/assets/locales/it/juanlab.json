@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2026-12-03",
+        "title": "Aggiornamento a Stellar Optimizer 1.63.0",
+        "summary": "Arrivano le versioni da 1.59.2 a 1.63.0 di Stellar Optimizer.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Aura innata del nemico**, come gli Slime: Pyro, Hydro, Electro, Cryo o Dendro nelle impostazioni del nemico. Resta sempre sul nemico e ogni colpo che applica un altro elemento reagisce con essa, in Ottimizza squadra e in KQM.",
+              "Le card e le tabelle della squadra mostrano il **nemico** (livello, RES, riduzioni di DIF, boss, congelamento, aura innata) e le **infusioni** dei membri.",
+              "**E!** nella rotazione: rilancia l'Abilità come se un'arma Sacrificale l'avesse azzerata, ogni volta che poteva farlo; E? continua a mediare la probabilità.",
+              "**Condividi le armi** in Ottimizza squadra: più membri possono usare la stessa arma, per capire se vale la pena averne un'altra copia.",
+              "Le card dei risultati mostrano i **livelli dei talenti**; Danica C2 gioca l'Editto purificatore; il confronto degli investimenti arriva fino a R5 per le armi signature; le Squadre migliori di KQM provano anche a dare un'arma in copia unica a un altro membro."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Il sito si apre più in fretta e usa molta meno memoria con risultati salvati: ogni squadra salva il suo risultato compresso e lo carica solo quando la apri.",
+              "Ricerche di Ottimizza e Ottimizza squadra molto più veloci nei browser senza WebGPU; KQM finisce prima con le squadre grandi; la ricerca Completa confronta le armi con effetti propri come vengono giocati."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "La ricerca Completa trova la squadra migliore quando due membri dovrebbero scambiarsi i set da 4 pezzi.",
+              "La finestra del Nemico aperta dalla scheda KQM cambia il nemico di KQM; cambiare congelamento o aura innata rigioca la rotazione.",
+              "Molte correzioni alla simulazione e all'energia: tempi di recupero di Kazuha e Arlecchino, Favonius con Kokomi, Shimenawa, Dori, Anemo con 4 membri, Vesna, Sucrose, Sandrone."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Anche i nuovi testi sono in italiano; la card KQM della squadra (normale e dettagliata) ha le nuove righe del nemico e delle infusioni.",
+              "Danica: resta la nostra descrizione italiana, con la correzione di Stellar sulla C1 (+100% ai potenziamenti di Cameriera di Difesa)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-01",
         "title": "Aggiornamento a Stellar Optimizer 1.59.1",
         "summary": "Arriva la versione 1.59.1 di Stellar Optimizer, con il suo nuovo «engine»: i calcoli (simulazione, ottimizzatori, KQM, dati) sono ora pacchetti separati dal sito.",

@@ -15,6 +15,7 @@ import {
   isCalcEnergyWeapon,
   isFavonius,
 } from './energyWeapons'
+import { favoniusCrit } from './weaponTriggers'
 
 type TeamValues<T> = Partial<Record<CharacterKey, T>>
 export interface TrackedEnergyRequirement {
@@ -195,7 +196,7 @@ function gaugeEvents(
     hits.sort((a, b) => a - b)
     const refinement = refinements?.[character]
     const cooldown = favoniusCooldown(refinement) * 60
-    const p = 0.5 * favoniusChance(refinement)
+    const p = favoniusCrit(character) * favoniusChance(refinement)
     const procs: { frame: number; chance: number }[] = []
     let expired = 0
     let unavailable = 0
@@ -247,6 +248,8 @@ function gaugeEvents(
 }
 
 const EPSILON = 1e-8
+/** An ER past this (×100%) counts as unreachable: 1,000,000%, as `UNREACHABLE_OPENING_ER` */
+const UNREACHABLE_ER = 10_000
 
 /** Exact feasibility of the expected-event gauge, including overflow and drains that floor at 0. */
 function gaugeRequirement(
@@ -310,16 +313,17 @@ function gaugeRequirement(
   if (check(1).ok) return { required: 100 }
   let low = 1
   let high = 2
-  while (high < 1e7 && !check(high).ok) {
+  while (high < UNREACHABLE_ER && !check(high).ok) {
     low = high
     high *= 2
   }
-  const atHigh = check(high)
+  const atHigh = check(UNREACHABLE_ER)
   if (!atHigh.ok)
     return {
       required: Number.POSITIVE_INFINITY,
       castTime: (atHigh.frame ?? 0) / 60,
     }
+  high = Math.min(high, UNREACHABLE_ER)
   while (high - low > 0.000001) {
     const mid = (low + high) / 2
     if (check(mid).ok) high = mid
@@ -389,10 +393,29 @@ function countedSpan(trace: TeamEnergyTrace): TeamEnergyTrace {
         .filter((a) => a.frame > from)
         .map((a) => ({ ...a, frame: a.frame - from })),
     ],
+    // (a late arrival past the run's end is left out: repeated, it would land on the span's start
+    // with the one from before the span that stands for it)
     events: trace.events
-      .filter((event) => event.frame >= from)
+      .filter((event) => event.frame >= from && event.frame < trace.frames)
       .map((event) => ({ ...event, frame: event.frame - from })),
   }
+}
+
+/**
+ * A member's gauge as the game has it for a Burst that refunds `refund` after it: each cast needs
+ * its whole cost (the drain's net amount stays as recorded, the cost less the refund)
+ */
+function withRefund(events: readonly GaugeEvent[], refund: number) {
+  return events.flatMap((event): GaugeEvent[] =>
+    event.minimum
+      ? [{ ...event, minimum: event.minimum + refund }]
+      : event.cost
+        ? [
+            { ...event, cost: event.cost + refund },
+            { frame: event.frame, order: 2, flat: refund },
+          ]
+        : [event]
+  )
 }
 
 const cache = new WeakMap<TeamEnergyTrace, Map<string, Requirements>>()
@@ -420,6 +443,8 @@ export function trackEnergyRecharge(
       ]
     }),
   ])
+  // (a trace with no frames has nothing to pay: its loops would never advance)
+  if (!(trace.frames > 0)) return {}
   let entries = cache.get(trace)
   if (!entries) cache.set(trace, (entries = new Map()))
   const cached = entries.get(signature)
@@ -439,15 +464,23 @@ export function trackEnergyRecharge(
   for (let pass = 0; pass < (scaled ? 8 : 1); pass++) {
     result = {}
     const next: TeamValues<number> = {}
-    for (const [key, events] of gauges) {
+    for (const [key, gauge] of gauges) {
       const data = energyCalcData[key]
       if (!data) continue
-      const capacity = Math.max(0, data.burstCost - data.burstDiscount)
+      // (a Burst that gives some of its cost back after it, Jean's, Venti's and Razor's: its
+      // whole cost, and the refund after it; from 0 Energy its first cast takes the whole gauge,
+      // and a loop spends the rest, but a drain right after the cast is paid from the refund)
+      const refund = data.burstDiscount
+      const capacity = Math.max(0, data.burstCost)
+      const refunded = (events: readonly GaugeEvent[]) =>
+        refund ? withRefund(events, refund) : events
+      const events = refunded(gauge)
+      const span = spanGauges?.get(key)
       const required =
         (steady &&
           steadyRequirement(events, capacity, key, er, trace.countedFrom!)) ||
         gaugeRequirement(
-          spanGauges?.get(key) ?? events,
+          span ? refunded(span) : events,
           capacity,
           key,
           er,

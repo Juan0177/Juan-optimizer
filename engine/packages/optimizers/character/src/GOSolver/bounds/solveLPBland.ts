@@ -37,6 +37,14 @@ export function solveLPBland(c: number[], Ab: number[][]) {
     colVar[j] = swap
   }
 
+  // (its first phase pivots without a ratio test, which Bland's rule does not keep from cycling:
+  // past this many pivots the bound is given up, as the solver does without one)
+  let pivots = 100 * (nCons + nVar + 1)
+  const pivotOnce = (i: number, j: number) => {
+    if (--pivots < 0) throw Error('ITERATION LIMIT')
+    pivot(i, j)
+  }
+
   // Phase 1: pivot the first infeasible row feasible, entering the smallest-subscript variable
   for (;;) {
     const row = tableau.findIndex((t, i) => i < nCons && t[nVar] < -zero)
@@ -47,7 +55,7 @@ export function solveLPBland(c: number[], Ab: number[][]) {
       if (tableau[row][j] < -zero && (piv < 0 || colVar[j] < colVar[piv]))
         piv = j
     if (piv < 0) throw Error('INFEASIBLE')
-    pivot(row, piv)
+    pivotOnce(row, piv)
   }
 
   // Phase 2: enter the smallest-subscript improving variable, leave by ratio test with
@@ -71,7 +79,7 @@ export function solveLPBland(c: number[], Ab: number[][]) {
         leave = i
     }
     if (leave < 0) throw Error('UNBOUNDED FEASIBLE')
-    pivot(leave, enter)
+    pivotOnce(leave, enter)
   }
 
   // The labels say where each variable ended up instead of backtracking

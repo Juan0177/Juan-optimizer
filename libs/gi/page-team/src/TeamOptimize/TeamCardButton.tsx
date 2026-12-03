@@ -3,9 +3,12 @@ import { teamOptUIData } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import type { TeamCardData } from '@genshin-optimizer/gi/ui'
+import type { RunEnemy, TeamCardData } from '@genshin-optimizer/gi/ui'
 import {
+  attackInfusions,
   CardImageDialog,
+  enemyDetails,
+  infusionName,
   makeBuildCardData,
   renderTeamCard,
   rollColorsOf,
@@ -51,6 +54,8 @@ type TeamCardProps = {
   runTeamOpt: TeamOpt
   /** how long one rotation takes (seconds), if set: the figures are then per second */
   rotationTime?: number
+  /** the enemy it was found for (absent: found before this was kept) */
+  enemy?: RunEnemy
 }
 
 export function TeamCardDialog({
@@ -58,11 +63,14 @@ export function TeamCardDialog({
   result,
   runTeamOpt,
   rotationTime,
+  enemy,
   onClose,
 }: TeamCardProps & { onClose: () => void }) {
   const { t } = useTranslation([
     'page_team',
     'ui',
+    'sheet',
+    'stygian',
     'sheet_gen',
     'charNames_gen',
     'weaponNames_gen',
@@ -92,6 +100,7 @@ export function TeamCardDialog({
     if (!uiData) return undefined
     const rollColors = rollColorsOf(theme)
     const { total } = result.after
+    const infusions = attackInfusions(runTeamOpt.attacks)
     const members = teamOptMembers(database, teamId).flatMap(
       ({ characterKey }) => {
         const build = uiData[characterKey]
@@ -106,9 +115,13 @@ export function TeamCardDialog({
           })
         if (!card) return []
         const damage = result.after.members[characterKey] ?? 0
+        const infusion = infusions[characterKey]
+          ?.map((e) => infusionName(t as unknown as TFunction, e))
+          .join(', ')
         return [
           {
             card,
+            ...(infusion ? { infusion } : {}),
             share: total > 0 ? damage / total : 0,
             damage: rotationTime
               ? t('page_team:teamOpt.card.memberDps', {
@@ -151,13 +164,18 @@ export function TeamCardDialog({
           ]
         : [],
       members,
+      ...(enemy
+        ? { enemy: enemyDetails(t as unknown as TFunction, enemy) }
+        : {}),
       labels: {
         share: t('page_team:teamOpt.card.share', 'of the damage'),
         siteName: 'Juan-optimizer',
+        enemy: t('page_team:teamOpt.result.enemy', 'Enemy'),
       },
     }
   }, [
     opened,
+    enemy,
     database,
     teamId,
     gender,

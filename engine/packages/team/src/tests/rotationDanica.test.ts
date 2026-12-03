@@ -545,6 +545,50 @@ describe('Danica', () => {
     expect(form(sim, 'defense')[0].start).toBe(entry.start)
   })
 
+  // (dump Avatar_Danica_ExtraAttack, AnchorAttack_ButtonHold: Normal Attack held 0.25 s in
+  // UNIQUE_Danica_C2_PostEntryWindow plays the E2 once, at C2_FieldSkill_DamageBonus)
+  describe('C2 Cleansing Edict', () => {
+    const members: CharacterKey[] = ['Danica', 'Bennett']
+    const decrees = (sim: ReturnType<typeof run>) =>
+      sim.hits.filter((h) => h.path.join('.') === 'skill.decreeDmg')
+    it('her CA in the 6 s after that swap-in is Will to Purge at 150%, from Royal Guard into Maid: Cleaner', () => {
+      const sim = run('Bennett E -> Danica CA W1', members, { Danica: 2 })
+      expect(sim.warnings).toEqual([])
+      const ca = sim.actions.find(
+        (a) => a.characterKey === 'Danica' && a.text === 'CA'
+      )!
+      expect(ca.variant?.key).toBe('cleansingEdict')
+      const [decree, ...more] = decrees(sim)
+      expect(more).toEqual([])
+      expect(decree.t).toBe(ca.start + 15 + 33)
+      expect(decree.tag).toBe('directStellarConduct')
+      // (her own Stellar-Conduct hit in Cleaner takes 2 of the Raise a Chorus stacks it reset)
+      expect(
+        decree.states?.find((st) => st.path.join('.') === 'Danica.c2SelfToast')
+          ?.value
+      ).toBe('2')
+      const form = (value: string) =>
+        sim.buffWindows.filter(
+          (w) => w.path.join('.') === 'Danica.maidForm' && w.value === value
+        )
+      expect(form('defense')[0].end).toBe(ca.start + 15)
+      expect(form('battle')[0].start).toBe(ca.start + 15)
+    })
+    it('plays once, not after she leaves the field or past 6 s, and not below C2', () => {
+      const once = run('Bennett E -> Danica CA CA', members, { Danica: 2 })
+      expect(decrees(once)).toHaveLength(1)
+      expect(once.warnings.join(' ')).toContain("C2's Cleansing Edict")
+      for (const text of [
+        'Bennett E -> Danica N1 -> Bennett N1 -> Danica CA',
+        'Bennett E -> Danica W6 CA',
+      ])
+        expect(decrees(run(text, members, { Danica: 2 }))).toEqual([])
+      const c1 = run('Bennett E -> Danica CA', members, { Danica: 1 })
+      expect(decrees(c1)).toEqual([])
+      expect(c1.warnings.join(' ')).toContain('not implemented')
+    })
+  })
+
   it('on the field plays as a game recording: E, the Anchor string, five Purges, the Burst', () => {
     const sim = run(
       'Odette E E -> YaeMiko E E E -> Danica E N4 E N2 E N2 E N1 E N1 E Q W3',

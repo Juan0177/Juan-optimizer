@@ -41,6 +41,7 @@ import {
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import { input } from '@genshin-optimizer/gi/wr'
 import BoltIcon from '@mui/icons-material/Bolt'
 import CheckIcon from '@mui/icons-material/Check'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
@@ -96,6 +97,7 @@ import {
   inferBuildNameFormat,
   restoreTeamBuilds,
   saveTeamResult,
+  sharedWeaponCopies,
   undoTeamEquip,
 } from './apply'
 import type { MemberGear } from './attackGroups'
@@ -121,7 +123,13 @@ import {
 } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
-import { ConsBadge, erPillSx, NewDot, TagText } from './memberBadges'
+import {
+  ConsBadge,
+  erPillSx,
+  NewDot,
+  TagText,
+  TalentBadge,
+} from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
 import { useResultDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
@@ -328,6 +336,11 @@ export function TeamOptResults({
   // the members Equip changes (a member on a saved build too, even with the same gear)
   const toEquip = useMemo(
     () => equipChanges(database, teamId, result),
+    [database, teamId, result, team]
+  )
+  // (shared weapons: who keeps each one another member would need a copy of)
+  const weaponCopies = useMemo(
+    () => sharedWeaponCopies(database, teamId, result),
     [database, teamId, result, team]
   )
   const [confirm, setConfirm] = useState(false)
@@ -1657,6 +1670,7 @@ export function TeamOptResults({
                       result={result}
                       runTeamOpt={runTeamOpt}
                       rotationTime={rotationTime}
+                      enemy={enemy}
                       onClose={() => setTeamCardOpen(false)}
                     />
                   )}
@@ -1813,6 +1827,7 @@ export function TeamOptResults({
                 details={details}
                 onViewStats={() => viewStats(member.characterKey)}
                 erMeta={erMeta[member.characterKey]}
+                weaponKeptBy={weaponCopies.get(member.characterKey)}
                 compare={compare}
                 excludedArts={excludedArts}
                 onToggleExcluded={toggleExcluded}
@@ -2545,6 +2560,7 @@ function MemberResult({
   details,
   onViewStats,
   erMeta,
+  weaponKeptBy,
   compare,
   excludedArts,
   onToggleExcluded,
@@ -2570,6 +2586,8 @@ function MemberResult({
   onViewStats: () => void
   /** ER requirement metadata for this member in this result */
   erMeta: MemberErMeta | undefined
+  /** The member who keeps the weapon this one shares (a copy it would need) */
+  weaponKeptBy?: CharacterKey
   /** Its changes against its equipped build are shown */
   compare: boolean
   /** Artifacts excluded from the team's optimization, and the toggle */
@@ -2592,6 +2610,14 @@ function MemberResult({
   const constellation = isTc
     ? database.buildTcs.get(loadoutDatum.buildTcId)?.character?.constellation
     : database.chars.get(characterKey)?.constellation
+  const memberData = teamData?.[characterKey]?.target
+  const talents =
+    memberData &&
+    (['auto', 'skill', 'burst'] as const).map((talent) => ({
+      talent,
+      level: memberData.get(input.total[talent]).value,
+      boosted: !!memberData.get(input.total[`${talent}Boost`]).value,
+    }))
   const build = result.builds[characterKey]
   const tcBuild = isTc
     ? database.buildTcs.get(loadoutDatum.buildTcId)
@@ -2683,7 +2709,41 @@ function MemberResult({
           </span>
         </Tooltip>
       )}
+      {talents && (
+        <Tooltip
+          arrow
+          title={t('teamOpt.result.talents', {
+            defaultValue:
+              'Talents: Normal Attack {{auto}}, Elemental Skill {{skill}}, Elemental Burst {{burst}}',
+            auto: talents[0].level,
+            skill: talents[1].level,
+            burst: talents[2].level,
+          })}
+        >
+          <span>
+            <TalentBadge levels={talents} />
+          </span>
+        </Tooltip>
+      )}
       <MemberErPill meta={erMeta} shortfall={erShortfall} actualEr={actualEr} />
+      {weaponKeptBy && (
+        <Tooltip
+          arrow
+          title={
+            <>
+              <CharacterName characterKey={weaponKeptBy} gender={gender} />{' '}
+              {t(
+                'teamOpt.result.weaponCopyTip',
+                'uses this weapon too and keeps it: this build needs another copy (Equip leaves this member its own weapon).'
+              )}
+            </>
+          }
+        >
+          <span>
+            <TagText>{t('teamOpt.result.weaponCopy', 'Another copy')}</TagText>
+          </span>
+        </Tooltip>
+      )}
       {!optimized && (
         <Tooltip
           arrow

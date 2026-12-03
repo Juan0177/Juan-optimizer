@@ -253,6 +253,8 @@ describe('KQM team card data with details', () => {
         dpr: 'DPR',
         dps: 'DPS',
         rotation: 'Rotation',
+        enemy: 'Enemy',
+        infusion: 'Infusion',
         notes: 'Notes',
         siteName: 'stamp',
       },

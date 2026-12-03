@@ -36,6 +36,7 @@ const mockDatabase = {
   weapons: { get: () => undefined },
   teamOptResults: {
     get: () => ({ runs: savedRuns }),
+    getRun: (id: string) => savedRuns[id],
     setRun: (id: string, value: unknown) => {
       if (value === undefined) delete savedRuns[id]
       else savedRuns[id] = value

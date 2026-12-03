@@ -157,7 +157,7 @@
     "name": "test命ノ星座1JP3A",
     "description": {
       "0": "testダニカが<strong>「参戦スキルE2」</strong>または<strong>「在場スキルE2」</strong>を発動した時、自身の元素エネルギーを20回復する。この効果は14秒ごとに最大1回発動できる。",
-      "1": "また、<strong>元素爆発</strong>中の<strong>守護メイド</strong>の強化効果が80%上昇し、<strong>戦闘メイド</strong>の強化効果が120%上昇する。JP3A"
+      "1": "また、<strong>元素爆発</strong>中の<strong>守護メイド</strong>の強化効果が100%上昇し、<strong>戦闘メイド</strong>の強化効果が120%上昇する。JP3A"
     }
   },
   "constellation2": {

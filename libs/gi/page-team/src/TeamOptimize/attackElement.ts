@@ -3,7 +3,8 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { resolveInfo } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
+import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import type { NumNode } from '@genshin-optimizer/gi/wr'
 
 /** The element a hit deals (a reaction's damage counts as the element it deals) */
 const REACTION_ELEMENT: Record<string, string> = {
@@ -65,6 +66,18 @@ export function attackElement(
   return REACTION_ELEMENT[variant] ?? 'physical'
 }
 
+/** The variant on a formula's branches: the one its display shows, or one a condition turns on */
+function branchVariant(data: UIData, node: NumNode): string | undefined {
+  const variant = data.get(node).info?.variant
+  if (variant) return variant
+  if (node.operation === 'match' || node.operation === 'threshold')
+    return (
+      branchVariant(data, node.operands[2]) ??
+      branchVariant(data, node.operands[3])
+    )
+  return undefined
+}
+
 /** Stellar or Lunar damage (its Lunar reaction), else undefined: they get their own slices */
 export function attackKind(
   teamData: TeamData | undefined,
@@ -75,9 +88,15 @@ export function attackKind(
   const node = data
     ? (objPathValue(data.getDisplay(), attack.path) as CalcResult | undefined)
     : undefined
-  const variant = node?.info
-    ? (resolveInfo(node.info).variant as string | undefined)
-    : undefined
+  // (an attack's own states can turn on a branch the team's display has off: Vesna's Spirit Blades
+  // are Stellar Swirl DMG only under the Stellar Radiance each hit records)
+  const formula = data?.data
+    .map((d) => objPathValue(d.display, attack.path) as NumNode | undefined)
+    .find((n) => n?.operation)
+  const variant =
+    (node?.info
+      ? (resolveInfo(node.info).variant as string | undefined)
+      : undefined) ?? (formula ? branchVariant(data!, formula) : undefined)
   if (variant?.startsWith('stellar')) return { kind: 'stellar' }
   if (variant?.startsWith('lunar')) return { kind: 'lunar', reaction: variant }
   return undefined

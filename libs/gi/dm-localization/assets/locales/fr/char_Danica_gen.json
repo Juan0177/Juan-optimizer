@@ -157,7 +157,7 @@
     "name": "test Constellation 1",
     "description": {
       "0": "testLorsque Danica utilise sa <strong>« Compétence d'entrée E2 »</strong> ou sa <strong>« Compétence de terrain E2 »</strong>, elle restaure 20 points d'énergie élémentaire. Cet effet peut être déclenché une fois toutes les 14 s.",
-      "1": "De plus, pendant le <strong>déchaînement élémentaire</strong>, l'effet de renforcement de la <strong>Servante protectrice</strong> augmente de 80 %, et l'effet de renforcement de la <strong>Servante de combat</strong> augmente de 120 %."
+      "1": "De plus, pendant le <strong>déchaînement élémentaire</strong>, l'effet de renforcement de la <strong>Servante protectrice</strong> augmente de 100 %, et l'effet de renforcement de la <strong>Servante de combat</strong> augmente de 120 %."
     }
   },
   "constellation2": {

@@ -33,15 +33,22 @@ const equippedWeaponEffects = new Set(
   )
 )
 
+/**
+ * A weapon whose play is its own when worn, not only a candidate's buff windows: a Sacrificial
+ * one's extra Skill, a damage proc, a custom effect, Prototype Amber's heals
+ */
+export const playsOwnRotation = (weapon: string | undefined) =>
+  !!weapon &&
+  (equippedWeaponEffects.has(weapon) ||
+    weapon === 'PrototypeAmber' ||
+    isSacrificialWeapon(weapon))
+
 /** The equipped identity that can change a rotation with a fixed list of candidates. */
 export function rotationWeaponKey(gear?: SimGear) {
   const weapon = gear?.weapon
   const equippedMatters =
     weapon &&
-    (!gear?.candidates?.weapons?.includes(weapon) ||
-      equippedWeaponEffects.has(weapon) ||
-      weapon === 'PrototypeAmber' ||
-      isSacrificialWeapon(weapon))
+    (!gear?.candidates?.weapons?.includes(weapon) || playsOwnRotation(weapon))
   // Candidate passives may read the equipped refinement even when they only create buff windows.
   return [equippedMatters ? weapon : undefined, gear?.refinement ?? 1] as const
 }
@@ -83,6 +90,14 @@ export interface GearEffects {
    * now (Navia's Skill pulls them): picked up then, with their shield; how many
    */
   takeShards(ctx: SimContext, who: CharacterKey, arrive: number): number
+  /**
+   * "E!": `k`'s Sacrificial weapon resets its Skill now, as a proc would: whether it did, or why
+   * not (no Sacrificial weapon, or the weapon's own cooldown not over)
+   */
+  assumeSacrificialReset(
+    ctx: SimContext,
+    k: CharacterKey
+  ): 'reset' | 'none' | 'cooldown'
 }
 
 export function gearEffects(
@@ -121,5 +136,14 @@ export function gearEffects(
     end: (t) => endEffects(g, t),
     shieldedAt: (k, t) => shieldedAt(g, k, t),
     takeShards: (ctx, who, arrive) => takeShards(g, ctx, who, arrive),
+    assumeSacrificialReset(ctx, k) {
+      const passive = g.sac?.get(k)
+      if (!g.sacrificial || !passive) return 'none'
+      const clock = ctx.characterFrame(k)
+      if (clock < (g.sacReady.get(k) ?? 0)) return 'cooldown'
+      g.sacReady.set(k, clock + passive.cooldown)
+      g.sacrificial.reset(k, ctx.now)
+      return 'reset'
+    },
   }
 }

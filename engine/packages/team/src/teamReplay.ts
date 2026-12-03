@@ -9,9 +9,8 @@ import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamOptMember } from './members'
-import { teamOptMembers } from './members'
 import { tabStartsWithoutEnergy } from './teamEnemy'
-import type { KqmPlayed, KqmReplayInput, SimTeam } from './writtenRotation'
+import type { KqmPlayed, KqmReplayInput } from './writtenRotation'
 import {
   simTeamOf,
   simulateWritten,
@@ -137,31 +136,3 @@ export type TeamReplayDocument = Pick<
   Parameters<typeof writtenTeamReplay>[0],
   'names' | 'text' | 'opener' | 'timing' | 'frameData'
 >
-
-/** Replay a saved rotation with the gear candidates supplied by its caller. */
-export function replayTeamAttacks(
-  database: ArtCharDatabase,
-  teamId: string,
-  gender: GenderKey,
-  teamOpt: TeamOpt,
-  rotation: TeamReplayDocument,
-  gearOf: (own: SimTeam['gear']) => SimTeam['gear']
-) {
-  const members = teamOptMembers(database, teamId)
-  try {
-    return writtenTeamReplay({
-      database,
-      teamId,
-      members,
-      gender,
-      teamOpt,
-      ...rotation,
-      includeEnergy: false,
-    })?.({
-      gear: gearOf(simTeamOf(members, database).gear),
-      overrides: {},
-    }).attacks
-  } catch {
-    return undefined
-  }
-}

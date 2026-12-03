@@ -304,6 +304,28 @@ export function WeaponSettings({
           )
         }
       />
+      {teamOpt.optimizeWeapons && (
+        <OptionTile
+          label={
+            <Tooltip
+              arrow
+              title={t(
+                'teamOpt.weapons.shareTip',
+                'Several members may use the same weapon, as if each had a copy: whether another copy would be worth getting. Equip gives it to one of them.'
+              )}
+            >
+              <span>{t('teamOpt.weapons.share', 'Share weapons')}</span>
+            </Tooltip>
+          }
+          checked={!!teamOpt.shareWeapons}
+          disabled={disabled}
+          onChange={() =>
+            setTeamOpt((o) => {
+              o.shareWeapons = o.shareWeapons ? undefined : true
+            })
+          }
+        />
+      )}
       {show && (
         <WeaponChooserModal
           groups={groups}

@@ -8,7 +8,7 @@ import type {
 import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, compareScores } from './problem.js'
 import { placeRolls } from './rolls.js'
-import { MAINS_SEARCHED } from './standards.js'
+import { kqmTier, MAINS_SEARCHED } from './standards.js'
 
 /*
  * The KQM search kernel (this file, `standards`, `pieces`, `problem` and `rolls`): a member's
@@ -19,19 +19,27 @@ import { MAINS_SEARCHED } from './standards.js'
 
 /**
  * Main stat choices that score the same for this problem count once: a main stat nothing reads
- * (an HP% sands for an ATK scaler) is as good as any other unread one. The first of each kind is
- * kept (the one the full search would pick on a tie).
+ * (an HP% sands for an ATK scaler) is as good as any other unread one, and the three slots' main
+ * stats in another order are the same build, unless the tier gives the slots different rolls (a
+ * Custom one whose rolls do not split evenly over five pieces). The first of each kind is kept (the
+ * one the full search would pick on a tie).
  */
 export function distinctMains(
   problem: KqmProblem,
   mains: readonly KqmMains[]
 ): KqmMains[] {
+  const pieces = kqmTier(problem.standard)?.pieces
+  const alike =
+    !pieces ||
+    pieces
+      .slice(2)
+      .every((p) => p.lines === pieces[2].lines && p.ups === pieces[2].ups)
   const seen = new Set<string>()
   return mains.filter((m) => {
-    const id = [m.sands, m.goblet, m.circlet]
-      .map((k) => (problem.scales.has(k) ? k : '-'))
-      .sort()
-      .join('+')
+    const keys = [m.sands, m.goblet, m.circlet].map((k) =>
+      problem.scales.has(k) ? k : '-'
+    )
+    const id = (alike ? keys.sort() : keys).join('+')
     if (seen.has(id)) return false
     seen.add(id)
     return true

@@ -2,6 +2,7 @@ import {
   calculateEnergyRecharge,
   solverEnergyTargets,
 } from '@genshin-optimizer/engine/energy'
+import { weaponFormulas } from '@genshin-optimizer/engine/formulas'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -111,7 +112,9 @@ export function teamOptWeaponCandidates(
   currentWeaponId: string,
   teamOpt: TeamOpt,
   teamLocations: ReadonlySet<string>,
-  taken: ReadonlySet<string>
+  taken: ReadonlySet<string>,
+  /** The team's weapons as the run has them (absent: as the database has them) */
+  weaponIds?: Partial<Record<CharacterKey, string>>
 ): ICachedWeapon[] {
   const excludedFor = (ck: CharacterKey, weapon: ICachedWeapon) =>
     isWeaponExcludedFor(ck, weapon, teamOpt)
@@ -120,11 +123,23 @@ export function teamOptWeaponCandidates(
   const currentExcluded = current
     ? excludedFor(member.characterKey, current)
     : false
+  /** The teammate holding `weapon` in the run (none: free, or held outside the team) */
+  const holderOf = (weapon: ICachedWeapon): CharacterKey | undefined => {
+    if (weaponIds) {
+      const held = Object.entries(weaponIds).find(([, id]) => id === weapon.id)
+      if (held) return held[0] as CharacterKey
+      // (a teammate's in the database, given up in the run)
+      if (weapon.location && teamLocations.has(weapon.location))
+        return undefined
+    }
+    return weapon.location && teamLocations.has(weapon.location)
+      ? database.chars.LocationToCharacterKey(weapon.location)
+      : undefined
+  }
   const holderCanSwap = (weapon: ICachedWeapon) => {
-    if (!weapon.location || weapon.location === member.location) return true
-    if (!teamLocations.has(weapon.location)) return true
+    const holder = holderOf(weapon)
+    if (!holder || holder === member.characterKey) return true
     if (currentExcluded) return false
-    const holder = database.chars.LocationToCharacterKey(weapon.location)
     if (!current || !excludedFor(holder, current)) return true
     // If giving `current` to `holder` would leave `holder` on a weapon excluded for them,
     // allow it only when `holder` has another untaken weapon they can switch to.
@@ -139,14 +154,16 @@ export function teamOptWeaponCandidates(
   }
   const rarity = (weapon: ICachedWeapon) =>
     getWeaponStat(weapon.key)?.rarity ?? 0
+  // (shared: a teammate's weapon is a copy of its own, whoever holds or took it)
+  const free = (weapon: ICachedWeapon) =>
+    teamOpt.shareWeapons || (!taken.has(weapon.id) && holderCanSwap(weapon))
   const others = database.weapons.values
     .filter(
       (weapon) =>
         weapon.id !== currentWeaponId &&
         canWield(member.characterKey, weapon) &&
         !excludedFor(member.characterKey, weapon) &&
-        !taken.has(weapon.id) &&
-        holderCanSwap(weapon)
+        free(weapon)
     )
     .sort(
       (a, b) =>
@@ -156,7 +173,7 @@ export function teamOptWeaponCandidates(
     )
   const keepCurrent =
     current &&
-    !taken.has(current.id) &&
+    (teamOpt.shareWeapons || !taken.has(current.id)) &&
     (!excludedFor(member.characterKey, current) || !others.length)
   const candidates = keepCurrent ? [current, ...others] : others
   // Copies of the same weapon (key, level, ascension, refinement, energy and member settings) give
@@ -364,8 +381,27 @@ export function teamCalculatorEnergy(
   )
 }
 
+/**
+ * Whether a weapon gives its wielder's teammates Energy Recharge (Xiphos' Moonlight, from the
+ * wielder's Elemental Mastery): a teammate's gear then moves a member's Energy Recharge too
+ */
+export function givesTeamEnergyRecharge(key: string) {
+  const team = (
+    weaponFormulas as Record<
+      string,
+      { data?: { teamBuff?: Record<string, object | undefined> } }
+    >
+  )[key]?.data?.teamBuff
+  return Object.values(team ?? {}).some(
+    (section) => !!section && 'enerRech_' in section
+  )
+}
+
 /** `statFilters` with its Energy Recharge requirement set to `target` (undefined: none) */
-function withErTarget(statFilters: StatFilters, target: number | undefined) {
+export function withErTarget(
+  statFilters: StatFilters,
+  target: number | undefined
+) {
   const rest = Object.fromEntries(
     Object.entries(statFilters).filter(([path]) => !isErFilter(path))
   )

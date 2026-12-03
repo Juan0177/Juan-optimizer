@@ -41,6 +41,7 @@ export function createSimTimeline({
   constellations,
   elements,
   freezeImmune,
+  innateAura,
   kits,
   members,
   reactions: reactionsOption,
@@ -51,6 +52,7 @@ export function createSimTimeline({
   constellations: SimulationRequest['constellations']
   elements: SimulationRequest['elements']
   freezeImmune: NonNullable<SimulationRequest['freezeImmune']>
+  innateAura: SimulationRequest['innateAura']
   kits: NonNullable<SimulationRequest['kits']>
   members: SimulationRequest['members']
   reactions: SimulationRequest['reactions']
@@ -185,10 +187,17 @@ export function createSimTimeline({
     member: CharacterKey,
     t: number
   ) => {
-    if (!['skill', 'burst', 'skillB', 'coda', 'special'].includes(key))
+    // (a Skill's cooldown under the kit's own key too: Kazuha's and Arlecchino's 'skill<n>')
+    if (
+      !/^skill\d*$/.test(key) &&
+      !['burst', 'skillB', 'coda', 'special'].includes(key)
+    )
       return frames
     const resonance =
-      members.filter((m) => elements[m] === 'anemo').length >= 2 ? -0.05 : 0
+      members.length === 4 &&
+      members.filter((m) => elements[m] === 'anemo').length >= 2
+        ? -0.05
+        : 0
     return Math.trunc(
       frames * (1 + resonance + actionModifierAt('cooldown', member, t))
     )
@@ -232,6 +241,7 @@ export function createSimTimeline({
         ? (t, auras) => auraLog.push({ t, auras })
         : undefined,
       freezeImmune,
+      innateAura,
     })
   // The player's own auras (gcsim's ApplySelfInfusion): durability decaying over its frames; a
   // refill tops it up at the same rate

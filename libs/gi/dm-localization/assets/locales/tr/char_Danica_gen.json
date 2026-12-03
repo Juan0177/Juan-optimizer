@@ -157,7 +157,7 @@
     "name": "test C1",
     "description": {
       "0": "Danica <strong>\"Giriş Becerisi E2\"</strong> veya <strong>\"Saha Becerisi E2\"</strong> kullandığında kendisine 20 Element Enerjisi yeniler. Bu etki her 14 saniyede en fazla bir kez tetiklenebilir.",
-      "1": "Ayrıca, <strong>Element Patlaması</strong>'ndaki <strong>Savunma Hizmetçisi</strong> güçlendirme etkisi %80, <strong>Savaş Hizmetçisi</strong> güçlendirme etkisi ise %120 artar."
+      "1": "Ayrıca, <strong>Element Patlaması</strong>'ndaki <strong>Savunma Hizmetçisi</strong> güçlendirme etkisi %100, <strong>Savaş Hizmetçisi</strong> güçlendirme etkisi ise %120 artar."
     }
   },
   "constellation2": {

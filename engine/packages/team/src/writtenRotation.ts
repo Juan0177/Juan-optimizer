@@ -14,6 +14,7 @@ import {
   isSacrificialWeapon,
   kitModels,
   lastRotation,
+  MAX_LOOPS,
   needsRotationCalculation,
   openerCounted as openerIsCounted,
   parseRotation,
@@ -35,6 +36,7 @@ import {
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
+  InnateAura,
   TeamOpt,
   TeamOptAttack,
   TeamOptKqm,
@@ -44,7 +46,11 @@ import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
 import { rotationCalculation } from './rotationCalculation'
 import { teamRuleConditionals } from './ruleConditionals'
-import { tabEnemyFreezeImmune, tabStartsWithoutEnergy } from './teamEnemy'
+import {
+  tabEnemyFreezeImmune,
+  tabEnemyInnateAura,
+  tabStartsWithoutEnergy,
+} from './teamEnemy'
 
 /** The written rotation played for KQM builds: each member's attacks per rotation */
 export interface KqmPlayed {
@@ -88,10 +94,11 @@ export interface KqmReplayInput {
 
 /**
  * An ER calculator's "Burst: Every 2nd" / "Every 3rd": members whose Burst plays only every Nth
- * rotation (`energySource === 'calculator'`), as set by hand; undefined when every member bursts
- * every rotation. A cadence the calculator filled in from the rotation describes how it played
- * (an optional "Q?" it skipped): played again as "every Nth", the rotation would be repeated N
- * times over for the same result (12 times for a "Q?" that fires once in 12)
+ * rotation (`energySource === 'calculator'`); undefined when every member bursts every rotation.
+ * A cadence the calculator filled in from the rotation plays too, as its Energy is counted: an
+ * optional "Q?" it counts every 2nd rotation plays every 2nd. One past `MAX_LOOPS` rotations does
+ * not: that "Q?" is one its cooldown skips as played already (once in 12.2 rotations), and played
+ * again as "every 12th" the rotation would be repeated 12 times over for the same result.
  */
 function burstEveryOf(
   energySource: TeamOpt['energySource'] | undefined,
@@ -99,20 +106,23 @@ function burstEveryOf(
 ) {
   if (energySource !== 'calculator' || !calculator) return undefined
   const every = Object.fromEntries(
-    Object.entries(calculator.members).map(([k, m]) => [
-      k,
-      m?.edited?.includes('burstEvery') ? (m.burstEvery ?? 1) : 1,
-    ])
+    Object.entries(calculator.members).map(([k, m]) => {
+      const n = m?.burstEvery ?? 1
+      return [
+        k,
+        m?.edited?.includes('burstEvery') || Math.round(n) <= MAX_LOOPS ? n : 1,
+      ]
+    })
   ) as Partial<Record<CharacterKey, number>>
   return Object.values(every).some((n) => n !== 1) ? every : undefined
 }
 
-/** KQM theorycrafting's ER calculator "Burst: Every 2nd / 3rd / Skip" per member, as set by hand */
+/** KQM theorycrafting's ER calculator "Burst: Every 2nd / 3rd / Skip" per member */
 export function kqmBurstEvery(kqm: TeamOptKqm | undefined) {
   return burstEveryOf(kqm?.energySource, kqm?.energyCalculator)
 }
 
-/** Team optimize's ER calculator "Burst: Every 2nd / 3rd / Skip" per member, as set by hand */
+/** Team optimize's ER calculator "Burst: Every 2nd / 3rd / Skip" per member */
 export function teamBurstEvery(teamOpt: TeamOpt | undefined) {
   return burstEveryOf(teamOpt?.energySource, teamOpt?.energyCalculator)
 }
@@ -231,6 +241,7 @@ function prepareWritten({
   kqm,
   auraTimeline,
   freezeImmune,
+  innateAura,
   burstEvery,
   withoutBursts,
   startingEmpty,
@@ -251,6 +262,8 @@ function prepareWritten({
   auraTimeline?: boolean
   /** The enemy can't be frozen (default: as the tab's enemy is, `tabEnemyFreezeImmune`) */
   freezeImmune?: boolean
+  /** The enemy's own element (default: the tab's enemy's, `tabEnemyInnateAura`); null: none */
+  innateAura?: InnateAura | null
   /**
    * Members that use their Burst only every Nth rotation (KQM's ER calculator): the written
    * rotation is played N in a row with their Burst in one of them (`loops` in the result)
@@ -369,6 +382,10 @@ function prepareWritten({
     auraTimeline,
     sacrificial,
     freezeImmune: freezeImmune ?? tabEnemyFreezeImmune(database, teamId, kqm),
+    innateAura:
+      innateAura === undefined
+        ? tabEnemyInnateAura(database, teamId, kqm)
+        : (innateAura ?? undefined),
   }
   return { options, sampleCount, finish }
 
@@ -681,6 +698,7 @@ export function writtenKqmReplay({
   const burstEvery = kqmBurstEvery(teamOpt.kqm)
   // (the run's own enemy, as its settings have it)
   const freezeImmune = tabEnemyFreezeImmune(database, teamId, true, teamOpt)
+  const innateAura = tabEnemyInnateAura(database, teamId, true, teamOpt) ?? null
   const zeroEnergy = tabStartsWithoutEnergy(database, teamId, true, teamOpt)
   return ({ constellations, gear, overrides, calculate }) => {
     // the state where no attack sets one, as KQM counts it: KQM's own switches ('' off), else
@@ -720,6 +738,7 @@ export function writtenKqmReplay({
       keep: 'last2' as const,
       burstEvery,
       freezeImmune,
+      innateAura,
       // (two rotations kept: fewer samples, as much as the writer's one rotation of 64)
       samples: 32,
     }

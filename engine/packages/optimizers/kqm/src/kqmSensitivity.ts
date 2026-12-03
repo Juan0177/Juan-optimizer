@@ -22,7 +22,8 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import { kqmArtData } from './kqmArtifacts'
+import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
+import { kqmValues } from './kqmArtifacts'
 import { kqmTeamOverrides } from './kqmTeam'
 import type { KqmResult } from './kqmTypes'
 
@@ -44,13 +45,12 @@ export function kqmTeamSensitivity(
   const attacks = result.played?.attacks ?? runTeamOpt.attacks
   const evaluate = (
     changes: {
-      arts?: NonNullable<typeof overrides.arts>
       characters?: Partial<Record<CharacterKey, CharacterOverride>>
     } = {}
   ) => {
     const nodes = teamRotationNodes(database, teamId, gender, {
       ...overrides,
-      arts: { ...overrides.arts, ...changes.arts },
+      arts: overrides.arts ?? {},
       characters: { ...overrides.characters, ...changes.characters },
       attacks,
       onField: runTeamOpt.onField,
@@ -60,28 +60,65 @@ export function kqmTeamSensitivity(
       : undefined
   }
   const base = evaluate()
+  const compiled = new Map<
+    CharacterKey,
+    ((values: Record<string, number>) => number) | undefined
+  >()
+  /** The team's damage at `characterKey`'s artifact stats (its `dyn` problem, folded once) */
+  const damageOf = (characterKey: CharacterKey) => {
+    if (!compiled.has(characterKey)) {
+      const nodes = teamRotationNodes(database, teamId, gender, {
+        ...overrides,
+        arts: overrides.arts ?? {},
+        dyn: characterKey,
+        attacks,
+        onField: runTeamOpt.onField,
+      })
+      const [objective] = nodes
+        ? optimize(
+            [
+              nodes.terms.length
+                ? sum(...nodes.terms.map((t) => t.node))
+                : constant(0),
+            ],
+            {},
+            ({ path: [p] }) => p !== 'dyn'
+          )
+        : []
+      const compute =
+        objective && precompute([objective], {}, (r) => r.path[1], 1)
+      compiled.set(
+        characterKey,
+        compute && ((values) => compute([{ values }] as never)[0])
+      )
+    }
+    return compiled.get(characterKey)
+  }
   return {
     base,
     members,
-    /** The rotation's damage with one more KQM roll of each substat (`keys`) on `member`'s build */
+    /**
+     * The rotation's damage with one more KQM roll of each substat (`keys`) on `member`'s build:
+     * the team's damage as a function of the member's artifact stats, compiled once a member, read
+     * at each build's stats (`kqmValues`, what its artifacts are made of)
+     */
     substats(
       member: TeamOptMember,
       keys: readonly SubstatKey[] = sensitivitySubstats
     ): Partial<Record<SubstatKey, number>> {
       const { characterKey } = member
       const build = result.builds[characterKey]
-      if (!build) return {}
+      const at = build && damageOf(characterKey)
+      if (!build || !at) return {}
       return Object.fromEntries(
         keys.map((key) => [
           key,
-          evaluate({
-            arts: {
-              [characterKey]: kqmArtData({
-                ...build,
-                rolls: { ...build.rolls, [key]: (build.rolls[key] ?? 0) + 1 },
-              }),
-            },
-          }),
+          at(
+            kqmValues({
+              ...build,
+              rolls: { ...build.rolls, [key]: (build.rolls[key] ?? 0) + 1 },
+            })
+          ),
         ])
       )
     },

@@ -16,6 +16,7 @@ import {
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
+import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { Fragment, isValidElement } from 'react'
@@ -28,12 +29,12 @@ import {
 } from './StygianPreset'
 
 /**
- * A team's enemy as a run used it: its level, RES and DEF, the preset it was, and whether it can
- * be frozen (absent: as its preset is, see `enemyFreezeImmune`)
+ * A team's enemy as a run used it: its level, RES and DEF, the preset it was, whether it can be
+ * frozen (absent: as its preset is, see `enemyFreezeImmune`) and its innate aura
  */
 export type RunEnemy = Pick<
   Team,
-  'enemyOverride' | 'enemyPreset' | 'freezeImmune'
+  'enemyOverride' | 'enemyPreset' | 'freezeImmune' | 'innateAura'
 >
 
 /** The team's enemy now, to keep with a run's result */
@@ -41,6 +42,7 @@ export const runEnemyOf = (team: RunEnemy): RunEnemy => ({
   enemyOverride: { ...team.enemyOverride },
   ...(team.enemyPreset ? { enemyPreset: team.enemyPreset } : {}),
   freezeImmune: enemyFreezeImmune(team),
+  ...(team.innateAura ? { innateAura: team.innateAura } : {}),
 })
 
 /** What the damage depends on, with the editor's defaults for what is not set */
@@ -53,10 +55,14 @@ const enemyValues = (e: Team['enemyOverride']) => [
 /** Whether two enemies take the same damage (level, RES, DEF) */
 export const sameEnemy = (a: Team['enemyOverride'], b: Team['enemyOverride']) =>
   enemyValues(a).every((v, i) => v === enemyValues(b)[i])
-/** Whether a run's enemy is the one now: the same damage taken, and frozen or not alike */
+/**
+ * Whether a run's enemy is the one now: the same damage taken, frozen or not alike, and the same
+ * innate aura
+ */
 export const sameRunEnemy = (a: RunEnemy, b: RunEnemy) =>
   sameEnemy(a.enemyOverride, b.enemyOverride) &&
-  enemyFreezeImmune(a) === enemyFreezeImmune(b)
+  enemyFreezeImmune(a) === enemyFreezeImmune(b) &&
+  a.innateAura === b.innateAura
 
 /**
  * An enemy in one line: the boss it is (a preset, not edited since), its level, its RES that
@@ -120,6 +126,19 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
       <span key="freeze">
         {t('enemyEditor.summaryFreezeImmune', 'Immune to freeze')}
       </span>
+    ),
+    enemy.innateAura && (
+      <Box
+        key="innate"
+        component="span"
+        sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.25 }}
+      >
+        {t('enemyEditor.summaryInnateAura', 'Innate')}
+        <ElementIcon
+          ele={enemy.innateAura}
+          iconProps={{ sx: { fontSize: 14 } }}
+        />
+      </Box>
     ),
   ].filter(Boolean)
   return (

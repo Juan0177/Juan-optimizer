@@ -493,8 +493,10 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
         stygianEnemy(boss.id, phase, levelOf(difficulty))
       )
       team.enemyPreset = stygianPresetKey(boss.id, phase)
-      // (a new boss: whether it can be frozen is its own again, `enemyFreezeImmune`)
+      // (a new boss: whether it can be frozen is its own again, `enemyFreezeImmune`, and it has
+      // no innate aura until one is set)
       delete team.freezeImmune
+      delete team.innateAura
     })
   const pickDifficulty = (key: StygianDifficultyKey) => {
     setDifficulty(key)

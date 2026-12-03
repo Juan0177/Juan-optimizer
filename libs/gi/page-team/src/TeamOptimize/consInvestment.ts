@@ -16,9 +16,9 @@ import type { i18n } from 'i18next'
 import { kqmRunRotation } from './rotationReplay'
 
 /**
- * Team investment comparison: for each pull budget (1 extra constellation or 1 R1 signature weapon
- * costs 1 pull), finds both the single best upgrade path and top runner-up paths above the run's
- * baseline.
+ * Team investment comparison: for each pull budget (1 extra constellation or 1 signature weapon
+ * refinement costs 1 pull), finds both the single best upgrade path and top runner-up paths above
+ * the run's baseline.
  *
  * Phase 1 evaluates independent single-member upgrades in parallel across the warm worker pool.
  * Phase 2 ranks allocations with a subset-anchored synergy estimator and evaluates only the top
@@ -176,15 +176,27 @@ export async function bestInvestments({
 }
 
 /** A hypothetical investment state across team members */
+/** A signature weapon's highest refinement */
+const MAX_REFINEMENT = 5
+/**
+ * Above this many allocations at a cost, phase 2 extends the previous cost's best `BEAM` states
+ * by one pull instead of listing them all
+ */
+const EXHAUSTIVE_ALLOCATIONS = 5000
+const BEAM = 256
+
 export interface InvestmentState {
   /** Target constellation per member (in team order) */
   cons: number[]
-  /** Whether each member adds their R1 signature weapon (false: keep baseline weapon) */
-  sig: boolean[]
+  /**
+   * Each member's signature weapon refinement (in team order): 0 keeps its own weapon; 1–5 its
+   * signature at that refinement (a pull for each one above the refinement it already has)
+   */
+  sig: number[]
 }
 
 export const investmentStateKey = ({ cons, sig }: InvestmentState) =>
-  `${cons.join(',')}|${sig.map((s) => (s ? '1' : '0')).join('')}`
+  `${cons.join(',')}|${sig.join('')}`
 
 /** Result of evaluating one hypothetical investment state */
 export interface InvestmentEval {
@@ -219,25 +231,46 @@ export interface InvestmentPath extends InvestmentState {
 
 export interface InvestmentAllocation {
   consDelta: number[]
-  sigDelta: boolean[]
+  /** Signature refinements added per member (pulls) */
+  sigDelta: number[]
+}
+
+/** How many allocations `investmentAllocations` lists at each cost `0..max` */
+export function investmentAllocationCounts(
+  consRoom: readonly number[],
+  sigRoom: readonly number[],
+  max: number
+): number[] {
+  let ways = [1]
+  const box = (room: number) => (prev: number[]) => {
+    const next = new Array<number>(prev.length + room).fill(0)
+    prev.forEach((w, c) => {
+      for (let d = 0; d <= room; d++) next[c + d] += w
+    })
+    return next
+  }
+  consRoom.forEach((r, i) => {
+    ways = box(sigRoom[i] ?? 0)(box(r)(ways))
+  })
+  return Array.from({ length: max + 1 }, (_, c) => ways[c] ?? 0)
 }
 
 /**
- * Every way to spend `cost` pulls across member constellations (`consRoom[i]`) and optional R1
- * signature upgrades (`canAddSig[i]`).
+ * Every way to spend `cost` pulls across member constellations (`consRoom[i]`) and signature
+ * weapon refinements (`sigRoom[i]`: a pull each, R1 first for a member without it)
  */
 export function investmentAllocations(
   consRoom: readonly number[],
-  canAddSig: readonly boolean[],
+  sigRoom: readonly number[],
   cost: number
 ): InvestmentAllocation[] {
   const n = consRoom.length
   const out: InvestmentAllocation[] = []
   const suffixMax = new Array<number>(n + 1).fill(0)
   for (let i = n - 1; i >= 0; i--)
-    suffixMax[i] = suffixMax[i + 1] + consRoom[i] + (canAddSig[i] ? 1 : 0)
+    suffixMax[i] = suffixMax[i + 1] + consRoom[i] + (sigRoom[i] ?? 0)
   const consDelta = new Array<number>(n).fill(0)
-  const sigDelta = new Array<boolean>(n).fill(false)
+  const sigDelta = new Array<number>(n).fill(0)
   const go = (i: number, left: number) => {
     if (left > suffixMax[i]) return
     if (i === n) {
@@ -245,9 +278,9 @@ export function investmentAllocations(
         out.push({ consDelta: [...consDelta], sigDelta: [...sigDelta] })
       return
     }
-    const maxSig = canAddSig[i] && left >= 1 ? 1 : 0
+    const maxSig = Math.min(sigRoom[i] ?? 0, left)
     for (let s = 0; s <= maxSig; s++) {
-      sigDelta[i] = s === 1
+      sigDelta[i] = s
       const rem = left - s
       const maxC = Math.min(consRoom[i], rem)
       for (let d = 0; d <= maxC; d++) {
@@ -256,7 +289,7 @@ export function investmentAllocations(
       }
     }
     consDelta[i] = 0
-    sigDelta[i] = false
+    sigDelta[i] = 0
   }
   go(0, cost)
   return out
@@ -269,6 +302,8 @@ export interface InvestmentPlanProgress {
   memberIndex?: number
   targetCons?: number
   isSig?: boolean
+  /** The signature refinement being evaluated (with `isSig`) */
+  targetSig?: number
   cost?: number
   maxBudget?: number
 }
@@ -279,10 +314,10 @@ export interface InvestmentPlan {
   byBudget: Record<number, InvestmentPath[]>
   /** Single highest-DPS path for every pull budget `0..maxBudget` */
   bestByCost: InvestmentPath[]
-  /** Single-member evaluations: constellations above base and R1 signature */
+  /** Single-member evaluations: constellations above base, and signature refinements (by member) */
   singles: {
     cons: Record<number, Record<number, InvestmentEval>>
-    sig: Record<number, InvestmentEval>
+    sig: Record<number, Record<number, InvestmentEval>>
   }
   maxBudget: number
 }
@@ -297,7 +332,8 @@ export interface InvestmentPlan {
 export async function planInvestments({
   baseCons,
   maxCons,
-  canAddSig,
+  baseSig: baseSigIn,
+  maxSig,
   baseDps,
   baseSeconds,
   basePoint,
@@ -314,7 +350,10 @@ export async function planInvestments({
 }: {
   baseCons: readonly number[]
   maxCons: readonly number[]
-  canAddSig: readonly boolean[]
+  /** Each member's signature refinement now (0: it doesn't have its signature) */
+  baseSig?: readonly number[]
+  /** The highest signature refinement each member may reach (`baseSig` when it may not) */
+  maxSig?: readonly number[]
   baseDps: number
   baseSeconds?: number
   basePoint?: ConsPoint
@@ -334,14 +373,18 @@ export async function planInvestments({
 }): Promise<InvestmentPlan | undefined> {
   const workers = Math.max(1, Math.floor(concurrency))
   const n = baseCons.length
-  const baseSig = new Array<boolean>(n).fill(false)
+  const baseSig = baseCons.map((_, i) => baseSigIn?.[i] ?? 0)
   const rawRoom = baseCons.map((c, i) =>
     Math.max(0, Math.min(MAX_CONS, maxCons[i] ?? c) - c)
   )
+  const rawSigRoom = baseSig.map((b, i) =>
+    Math.max(0, Math.min(MAX_REFINEMENT, maxSig?.[i] ?? b) - b)
+  )
   const totalRoom =
-    rawRoom.reduce((a, b) => a + b, 0) + canAddSig.filter(Boolean).length
+    rawRoom.reduce((a, b) => a + b, 0) + rawSigRoom.reduce((a, b) => a + b, 0)
   const budget = Math.max(0, Math.min(maxBudget, totalRoom))
   const consRoom = rawRoom.map((r) => Math.min(r, budget))
+  const sigRoom = rawSigRoom.map((r) => Math.min(r, budget))
 
   const toPath = (
     state: InvestmentState,
@@ -393,24 +436,26 @@ export async function planInvestments({
   remember({ cons: [...baseCons], sig: [...baseSig] }, 0, baseEval)
 
   const singleCons: Record<number, Record<number, InvestmentEval>> = {}
-  const singleSig: Record<number, InvestmentEval> = {}
+  const singleSig: Record<number, Record<number, InvestmentEval>> = {}
 
   // Phase 1: evaluate single-member building blocks up to `budget` (cost 1 first, then 2, 3...)
   const singleTasks: {
     memberIndex: number
     targetCons?: number
     isSig?: boolean
+    targetSig?: number
     cost: number
     state: InvestmentState
   }[] = []
   for (let i = 0; i < n; i++) {
-    if (canAddSig[i] && budget >= 1) {
+    for (let d = 1; d <= sigRoom[i]; d++) {
       const sig = [...baseSig]
-      sig[i] = true
+      sig[i] = baseSig[i] + d
       singleTasks.push({
         memberIndex: i,
         isSig: true,
-        cost: 1,
+        targetSig: sig[i],
+        cost: d,
         state: { cons: [...baseCons], sig },
       })
     }
@@ -434,8 +479,10 @@ export async function planInvestments({
     if (ev) {
       singleDone++
       remember(task.state, task.cost, ev)
-      if (task.isSig) singleSig[task.memberIndex] = ev
-      else if (task.targetCons !== undefined) {
+      if (task.isSig && task.targetSig !== undefined) {
+        singleSig[task.memberIndex] ??= {}
+        singleSig[task.memberIndex][task.targetSig] = ev
+      } else if (task.targetCons !== undefined) {
         singleCons[task.memberIndex] ??= {}
         singleCons[task.memberIndex][task.targetCons] = ev
       }
@@ -457,6 +504,7 @@ export async function planInvestments({
           memberIndex: task.memberIndex,
           targetCons: task.targetCons,
           isSig: task.isSig,
+          targetSig: task.targetSig,
         })
         const ev = await evaluate(task.state)
         if (isCancelled()) return
@@ -468,11 +516,14 @@ export async function planInvestments({
           memberIndex: task.memberIndex,
           targetCons: task.targetCons,
           isSig: task.isSig,
+          targetSig: task.targetSig,
         })
         if (!ev) continue
         remember(task.state, task.cost, ev)
-        if (task.isSig) singleSig[task.memberIndex] = ev
-        else if (task.targetCons !== undefined) {
+        if (task.isSig && task.targetSig !== undefined) {
+          singleSig[task.memberIndex] ??= {}
+          singleSig[task.memberIndex][task.targetSig] = ev
+        } else if (task.targetCons !== undefined) {
           singleCons[task.memberIndex] ??= {}
           singleCons[task.memberIndex][task.targetCons] = ev
         }
@@ -489,7 +540,8 @@ export async function planInvestments({
 
   const aloneConsDps = (i: number, c: number) =>
     c === baseCons[i] ? baseDps : singleCons[i]?.[c]?.dps
-  const aloneSigDps = (i: number) => singleSig[i]?.dps
+  const aloneSigDps = (i: number, r: number) =>
+    r === baseSig[i] ? baseDps : singleSig[i]?.[r]?.dps
 
   /**
    * Estimate a candidate state's DPS from the highest-cost already-evaluated subset(s) of it,
@@ -503,10 +555,7 @@ export async function planInvestments({
       if (k.cost < from) continue
       let isSubset = true
       for (let i = 0; i < n; i++) {
-        if (
-          k.state.cons[i] > state.cons[i] ||
-          (k.state.sig[i] && !state.sig[i])
-        ) {
+        if (k.state.cons[i] > state.cons[i] || k.state.sig[i] > state.sig[i]) {
           isSubset = false
           break
         }
@@ -519,12 +568,10 @@ export async function planInvestments({
           const at = aloneConsDps(i, k.state.cons[i])
           value = to !== undefined && at ? (value * to) / at : Number.NaN
         }
-        if (state.sig[i] && !k.state.sig[i]) {
-          const to = aloneSigDps(i)
-          value =
-            to !== undefined && baseDps > 0
-              ? (value * to) / baseDps
-              : Number.NaN
+        if (state.sig[i] > k.state.sig[i]) {
+          const to = aloneSigDps(i, state.sig[i])
+          const at = aloneSigDps(i, k.state.sig[i])
+          value = to !== undefined && at ? (value * to) / at : Number.NaN
         }
       }
       if (!Number.isFinite(value)) continue
@@ -542,6 +589,28 @@ export async function planInvestments({
   // Phase 2: find top-K evaluated paths at each budget `1..budget` in parallel waves with pruning
   const byBudget: Record<number, InvestmentPath[]> = {}
   const bestByCost: InvestmentPath[] = [basePath]
+  const allocationCounts = investmentAllocationCounts(consRoom, sigRoom, budget)
+  let frontier: InvestmentState[] = [basePath]
+  const statesAt = (cost: number): InvestmentState[] => {
+    if (allocationCounts[cost] <= EXHAUSTIVE_ALLOCATIONS)
+      return investmentAllocations(consRoom, sigRoom, cost).map(
+        ({ consDelta, sigDelta }) => ({
+          cons: baseCons.map((c, i) => c + consDelta[i]),
+          sig: baseSig.map((b, i) => b + sigDelta[i]),
+        })
+      )
+    const next = new Map<string, InvestmentState>()
+    const add = (state: InvestmentState) =>
+      next.set(investmentStateKey(state), state)
+    for (const { cons, sig } of frontier)
+      for (let i = 0; i < n; i++) {
+        if (cons[i] - baseCons[i] < consRoom[i])
+          add({ cons: cons.map((c, j) => (j === i ? c + 1 : c)), sig })
+        if (sig[i] - baseSig[i] < sigRoom[i])
+          add({ cons, sig: sig.map((r, j) => (j === i ? r + 1 : r)) })
+      }
+    return [...next.values()]
+  }
 
   for (let cost = 1; cost <= budget; cost++) {
     if (isCancelled()) return undefined
@@ -552,19 +621,13 @@ export async function planInvestments({
       cost,
       maxBudget: budget,
     })
-    const candidates = investmentAllocations(consRoom, canAddSig, cost).flatMap(
-      ({ consDelta, sigDelta }) => {
-        const state: InvestmentState = {
-          cons: baseCons.map((c, i) => c + consDelta[i]),
-          sig: sigDelta,
-        }
-        const key = investmentStateKey(state)
-        const cached = known.get(key)?.ev ?? cache.get(key)
-        if (cached && !known.has(key)) remember(state, cost, cached)
-        const guess = cached?.dps ?? estimate(state)
-        return guess === undefined ? [] : [{ state, guess, exact: cached }]
-      }
-    )
+    const candidates = statesAt(cost).flatMap((state) => {
+      const key = investmentStateKey(state)
+      const cached = known.get(key)?.ev ?? cache.get(key)
+      if (cached && !known.has(key)) remember(state, cost, cached)
+      const guess = cached?.dps ?? estimate(state)
+      return guess === undefined ? [] : [{ state, guess, exact: cached }]
+    })
     candidates.sort(
       (a, b) => (b.exact?.dps ?? b.guess) - (a.exact?.dps ?? a.guess)
     )
@@ -575,14 +638,18 @@ export async function planInvestments({
       if (c.exact) evaluated.push(toPath(c.state, cost, c.exact))
       else pending.push(c)
     }
-    evaluated.sort((a, b) => b.dps - a.dps)
+    // (a path that misses a requirement ranks after every one that meets them, and never sets the
+    // bar the other candidates must reach)
+    const byOrder = (a: InvestmentPath, b: InvestmentPath) =>
+      Number(!!a.unmet) - Number(!!b.unmet) || b.dps - a.dps
+    evaluated.sort(byOrder)
 
     let tried = 0
     let pendingIdx = 0
     while (tried < most && pendingIdx < pending.length) {
       if (isCancelled()) return undefined
-      const threshold =
-        evaluated.length >= topK ? evaluated[topK - 1]?.dps : undefined
+      const bar = evaluated[topK - 1]
+      const threshold = bar && !bar.unmet ? bar.dps : undefined
       // Collect up to `workers` surviving candidates for one parallel wave
       const wave: typeof candidates = []
       while (
@@ -606,8 +673,20 @@ export async function planInvestments({
         remember(state, cost, ev)
         evaluated.push(toPath(state, cost, ev))
       }
-      evaluated.sort((a, b) => b.dps - a.dps)
+      evaluated.sort(byOrder)
     }
+
+    const exactDps = new Map(
+      evaluated.map((p) => [investmentStateKey(p), p.dps])
+    )
+    frontier = candidates
+      .map((c) => ({
+        state: c.state,
+        value: exactDps.get(investmentStateKey(c.state)) ?? c.guess,
+      }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, BEAM)
+      .map((c) => c.state)
 
     const top = evaluated.slice(0, topK)
     byBudget[cost] = top
@@ -636,9 +715,9 @@ export async function planInvestments({
 }
 
 /**
- * The team played at other constellations (`cons`: the members raised) and/or R1 signature
- * weapons (`signatures`), executed on the warm parallel worker pool with single-pass replay
- * and optional fast `summaryOnly` finish.
+ * The team played at other constellations (`cons`: the members raised) and/or signature
+ * weapons at a refinement (`signatures`), executed on the warm parallel worker pool with
+ * single-pass replay and optional fast `summaryOnly` finish.
  */
 export async function refitConstellations({
   database,
@@ -754,6 +833,7 @@ export async function evaluateInventoryInvestment({
         builds: result.builds,
         weapons: result.weapons,
         attackStates: result.attackStates,
+        attacks: result.attacks,
         rotationTime: result.rotationTime,
         writtenRotation: result.writtenRotation,
       },

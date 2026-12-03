@@ -38,7 +38,7 @@ const sets = [
   'CrimsonWitchOfFlames',
   'BlizzardStrayer',
 ] as ArtifactSetKey[]
-const [A, B, C, D] = sets
+const [A, B, C, D, E] = sets
 const r = (key: string) => dynRead(key)
 
 type Art = ICachedArtifact & { stats: Record<string, number> }
@@ -82,8 +82,12 @@ function makeArts(rand: () => number, perSlot: number): Art[] {
   return arts
 }
 
-/** A team-like formula: multiplicative damage, crit cap, 2- and 4-piece bonuses, EM, ER need */
-function formula() {
+/**
+ * A team-like formula: multiplicative damage, crit cap, 2- and 4-piece bonuses, EM, ER need.
+ * `erOnly`: set E's 2-piece gives Energy Recharge and nothing else (an Emblem for a member that
+ * gets no damage from its 4-piece)
+ */
+function formula(erOnly = false) {
   const atk = sum(
     prod(1000, sum(1, r('atk_'), threshold(r(A), 2, 0.18, 0))),
     r('atk')
@@ -106,12 +110,17 @@ function formula() {
     prod(atk, critMult, dmgBonus, enemyRes),
     prod(0.3, reaction)
   )
-  const er = sum(1, r('er'), threshold(r(C), 2, 0.2, 0))
+  const er = sum(
+    1,
+    r('er'),
+    threshold(r(C), 2, 0.2, 0),
+    ...(erOnly ? [threshold(r(E), 2, 0.2, 0)] : [])
+  )
   return { target, er }
 }
 
-function exactBest(arts: Art[], erMin: number) {
-  const { target, er } = formula()
+function exactBest(arts: Art[], erMin: number, erOnly = false) {
+  const { target, er } = formula(erOnly)
   const keys = ['atk_', 'atk', 'cr', 'cd', 'er', 'em', 'dmg_', ...sets]
   const values = Object.fromEntries(
     allArtifactSlotKeys.map((slot) => [
@@ -133,74 +142,100 @@ function exactBest(arts: Art[], erMin: number) {
 }
 
 const SEEDS = Number(process.env['SEEDS'] ?? 40)
+/** Quick's shortfall from the exact best on random inventories (0: it found it), and its pool share */
+async function quickGaps(
+  erMins: [number, number],
+  erOnly = false,
+  {
+    seeds = SEEDS,
+    perSlot = Number(process.env['PER_SLOT'] ?? 70),
+  }: { seeds?: number; perSlot?: number } = {}
+) {
+  const gaps: number[] = []
+  let narrowed = 0
+  for (let seed = 1; seed <= seeds; seed++) {
+    const rand = rng(seed)
+    const arts = makeArts(rand, perSlot)
+    const erMin = erMins[0] + rand() * (erMins[1] - erMins[0])
+    const fullBuild = exactBest(arts, erMin, erOnly)
+    const full = fullBuild?.value
+    const { target, er } = formula(erOnly)
+    const {
+      arts: pool,
+      seed: qseed,
+      refine,
+    } = await quickPool({
+      arts,
+      objective: target,
+      constraints: [{ value: er, min: erMin }],
+      values: (a) => (a as Art).stats,
+      allowed: () => true,
+    })
+    narrowed += pool.length / arts.length
+    const first = exactBest(pool as Art[], erMin, erOnly)
+    const byIdAll = new Map(arts.map((a) => [a.id, a]))
+    const wider =
+      first && (await refine(first.ids.map((id) => byIdAll.get(id)!)))
+    const second = wider && exactBest(wider as Art[], erMin, erOnly)
+    const quickBuild =
+      second && first && second.value > first.value ? second : first
+    const quick = quickBuild?.value
+    if (
+      process.env['DEBUG'] &&
+      full !== undefined &&
+      quick !== undefined &&
+      full - quick > 1e-9
+    ) {
+      const inPool = new Set(pool.map((a) => a.id))
+      const byId = new Map(arts.map((a) => [a.id, a]))
+      console.log(
+        JSON.stringify({
+          seed,
+          erMin: +erMin.toFixed(3),
+          full: Math.round(full),
+          quick: Math.round(quick),
+          seedValue: Math.round(qseed?.value ?? 0),
+          seedSets: qseed?.arts.map((a) => a.setKey.slice(0, 4)),
+          best: fullBuild!.ids.map((id) => ({
+            id,
+            set: byId.get(id)!.setKey.slice(0, 4),
+            kept: inPool.has(id),
+            stats: byId.get(id)!.stats,
+          })),
+          quickSets: quickBuild!.ids.map((id) =>
+            byId.get(id)!.setKey.slice(0, 4)
+          ),
+        })
+      )
+    }
+    if (full === undefined) {
+      expect(quick).toBeUndefined()
+      continue
+    }
+    gaps.push(quick === undefined ? 1 : (full - quick) / full)
+  }
+  return { gaps, narrowed: narrowed / seeds }
+}
 describe('Team optimize Quick search', () => {
   it('rarely misses the best build, and then by little', async () => {
-    const gaps: number[] = []
-    let narrowed = 0
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const rand = rng(seed)
-      const arts = makeArts(rand, Number(process.env['PER_SLOT'] ?? 70))
-      const erMin = 1.2 + rand() * 0.6
-      const fullBuild = exactBest(arts, erMin)
-      const full = fullBuild?.value
-      const { target, er } = formula()
-      const {
-        arts: pool,
-        seed: qseed,
-        refine,
-      } = await quickPool({
-        arts,
-        objective: target,
-        constraints: [{ value: er, min: erMin }],
-        values: (a) => (a as Art).stats,
-        allowed: () => true,
-      })
-      narrowed += pool.length / arts.length
-      const first = exactBest(pool as Art[], erMin)
-      const byIdAll = new Map(arts.map((a) => [a.id, a]))
-      const wider =
-        first && (await refine(first.ids.map((id) => byIdAll.get(id)!)))
-      const second = wider && exactBest(wider as Art[], erMin)
-      const quickBuild =
-        second && first && second.value > first.value ? second : first
-      const quick = quickBuild?.value
-      if (
-        process.env['DEBUG'] &&
-        full !== undefined &&
-        quick !== undefined &&
-        full - quick > 1e-9
-      ) {
-        const inPool = new Set(pool.map((a) => a.id))
-        const byId = new Map(arts.map((a) => [a.id, a]))
-        console.log(
-          JSON.stringify({
-            seed,
-            erMin: +erMin.toFixed(3),
-            full: Math.round(full),
-            quick: Math.round(quick),
-            seedValue: Math.round(qseed?.value ?? 0),
-            seedSets: qseed?.arts.map((a) => a.setKey.slice(0, 4)),
-            best: fullBuild!.ids.map((id) => ({
-              id,
-              set: byId.get(id)!.setKey.slice(0, 4),
-              kept: inPool.has(id),
-              stats: byId.get(id)!.stats,
-            })),
-            quickSets: quickBuild!.ids.map((id) =>
-              byId.get(id)!.setKey.slice(0, 4)
-            ),
-          })
-        )
-      }
-      if (full === undefined) {
-        expect(quick).toBeUndefined()
-        continue
-      }
-      gaps.push(quick === undefined ? 1 : (full - quick) / full)
-    }
+    const { gaps, narrowed } = await quickGaps([1.2, 1.8])
     const missed = gaps.filter((g) => g > 1e-9)
     console.log(
-      `Quick: kept ${((narrowed / SEEDS) * 100).toFixed(0)}% of artifacts; missed ${missed.length}/${gaps.length}, worst ${(Math.max(0, ...gaps) * 100).toFixed(3)}%`
+      `Quick: kept ${(narrowed * 100).toFixed(0)}% of artifacts; missed ${missed.length}/${gaps.length}, worst ${(Math.max(0, ...gaps) * 100).toFixed(3)}%`
+    )
+    expect(missed.length).toBeLessThanOrEqual(Math.ceil(gaps.length * 0.05))
+    expect(Math.max(0, ...gaps)).toBeLessThan(0.01)
+  }, 600_000)
+
+  it('keeps a 2-piece set that gives a requirement Energy Recharge and no damage', async () => {
+    // (a high requirement: seed 42 needs the set's pieces, which add no damage, to reach it)
+    const { gaps, narrowed } = await quickGaps([2.3, 2.7], true, {
+      seeds: 50,
+      perSlot: 50,
+    })
+    const missed = gaps.filter((g) => g > 1e-9)
+    console.log(
+      `Quick, an ER-only 2-piece: kept ${(narrowed * 100).toFixed(0)}% of artifacts; missed ${missed.length}/${gaps.length}, worst ${(Math.max(0, ...gaps) * 100).toFixed(3)}%`
     )
     expect(missed.length).toBeLessThanOrEqual(Math.ceil(gaps.length * 0.05))
     expect(Math.max(0, ...gaps)).toBeLessThan(0.01)

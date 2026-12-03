@@ -130,10 +130,24 @@ export function createSimCore(
       ) ?? t
     return Math.max(cooldownReady, resourceReady)
   }
-  const linkedCooldowns = (k: CharacterKey, key: string) => [
-    key,
-    ...(kits[k]?.linkedCooldowns?.[key] ?? []),
-  ]
+  /**
+   * The cooldowns an effect on `key` acts on at `t`: a Skill's is the kit's own key then (Kazuha's
+   * and Arlecchino's 'skill<n>', which a Sacrificial reset or a cooldown cut otherwise missed)
+   */
+  const linkedCooldowns = (k: CharacterKey, key: string, t: number) => {
+    const own =
+      key === 'skill'
+        ? kits[k]?.cooldownKey?.(
+            states.get(k),
+            { kind: 'skill' } as RotationAction,
+            t
+          )
+        : undefined
+    return [
+      own && /^skill\d+$/.test(own) ? own : key,
+      ...(kits[k]?.linkedCooldowns?.[key] ?? []),
+    ]
+  }
   // set effects the simulation plays (gearEffects.ts)
   const gearFx = gearEffects({
     members,
@@ -151,7 +165,7 @@ export function createSimCore(
         ...(offOnly ? { offOnly: true } : {}),
       }),
     reduceCooldown: (k, key, frames, t) => {
-      for (const linked of linkedCooldowns(k, key))
+      for (const linked of linkedCooldowns(k, key, t))
         cooldowns.reduce(`${k}.${linked}`, t, frames)
     },
     ...(sacrificial && {
@@ -164,7 +178,7 @@ export function createSimCore(
             pendingSkillSpends.delete(k)
             return
           }
-          for (const key of linkedCooldowns(k, 'skill'))
+          for (const key of linkedCooldowns(k, 'skill', t))
             cooldowns.reset(`${k}.${key}`, t)
         },
       },
@@ -543,11 +557,11 @@ export function createSimCore(
       })
     },
     reduceCooldown(key, frames, ck) {
-      for (const linked of linkedCooldowns(ck ?? actor, key))
+      for (const linked of linkedCooldowns(ck ?? actor, key, t))
         cooldowns.reduce(`${ck ?? actor}.${linked}`, t, frames)
     },
     resetCooldown: (key, count, ck) => {
-      for (const linked of linkedCooldowns(ck ?? actor, key))
+      for (const linked of linkedCooldowns(ck ?? actor, key, t))
         cooldowns.reset(`${ck ?? actor}.${linked}`, t, count)
     },
     takeShards: (arrive) => gearFx.takeShards(ctxAt(t, actor), actor, arrive),

@@ -18,7 +18,7 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
-import { kqmSets } from '../kqmArtifacts'
+import { kqmSets, optionOrder } from '../kqmArtifacts'
 import { kqmProblemAttacks, kqmTopTeams } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { KQM_ONE_COPY } from '../kqmWeaponSources'
@@ -304,6 +304,9 @@ describe('one-copy weapons', () => {
     )
     expect(taken?.takenFrom).toBe('KamisatoAyaka')
     expect(taken?.team?.KamisatoAyaka?.weapon.key).toBe('IronSting')
+    // (the hand-over joins the ranking in its order: options meeting their requirements first)
+    const weapons = free.rankings.TravelerAnemo!.weapons
+    expect([...weapons].sort(optionOrder)).toEqual(weapons)
     expect(taken!.total).toBeLessThanOrEqual(free.after.total * (1 + 1e-9))
     const compared = (await compareTeamKqm({
       ...team,

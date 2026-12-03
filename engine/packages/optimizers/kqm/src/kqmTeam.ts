@@ -32,14 +32,15 @@ import { kqmWeaponData, kqmWeapons } from './kqmWeapons'
 /**
  * Per member, how much less Energy Recharge it needs with the team's weapons: what KQM mode's
  * weapon window sets for each weapon (`TeamOptKqm.weaponEnergy`), added up over the team's
- * weapons. (Team optimize's settings for the user's own weapons play no part.)
+ * weapons, a weapon two members wield counted for each (each makes its own particles, as Team
+ * optimize counts each weapon). (Team optimize's settings for the user's own weapons play no part.)
  */
 export function kqmEnergyRelief(
   weaponKeys: readonly WeaponKey[],
   teamOpt: Pick<TeamOpt, 'kqm'>
 ): Partial<Record<CharacterKey, number>> {
   const relief: Partial<Record<CharacterKey, number>> = {}
-  for (const key of new Set(weaponKeys))
+  for (const key of weaponKeys)
     for (const [ck, v] of Object.entries(
       teamOpt.kqm?.weaponEnergy?.[key] ?? {}
     ) as [CharacterKey, number][])
@@ -147,10 +148,12 @@ export function kqmTeamOverrides(
  */
 export function startBuild(
   space: MemberSpace,
-  standard: KqmStandard
+  standard: KqmStandard,
+  /** One-copy weapons (`KQM_ONE_COPY`) the members before it start with */
+  claimed: ReadonlySet<string> = new Set()
 ): KqmBuild {
   return {
-    weapon: space.weapons[0],
+    weapon: space.weapons.find((w) => !claimed.has(w.key)) ?? space.weapons[0],
     sets: space.four[0] ? { [space.four[0]]: 4 } : {},
     mains: { ...space.mains[0] },
     rolls: {},
@@ -253,16 +256,24 @@ export function kqmTopTeams(result: KqmResult, count = 10): KqmTeamOption[] {
         .filter((key) => KQM_ONE_COPY.includes(key))
     )
     for (const option of [...ranking.sets, ...ranking.weapons]) {
-      if (option.unmet || option.compare || taken.has(option.weapon.key))
-        continue
+      if (option.unmet || option.compare) continue
+      // (a one-copy weapon a teammate holds: only as its hand-over, the teammate's new build with it)
+      if (taken.has(option.weapon.key) && !option.takenFrom) continue
       if (id(option) === id(current)) continue
       const key = `${ck}|${id(option)}`
       const seen = best.get(key)
       if (seen && seen.total >= option.total) continue
+      const swapped = Object.fromEntries(
+        Object.entries(option.team ?? {}).map(([k, b]) => [
+          k,
+          { weapon: b!.weapon, sets: b!.sets },
+        ])
+      )
       best.set(key, {
         changed: ck,
         builds: {
           ...own,
+          ...(option.takenFrom ? swapped : {}),
           [ck]: { weapon: option.weapon, sets: option.sets },
         },
         total: option.total,

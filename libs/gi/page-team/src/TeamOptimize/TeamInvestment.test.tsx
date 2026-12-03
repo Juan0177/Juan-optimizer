@@ -238,7 +238,9 @@ describe('TeamInvestment panel', () => {
 
     // Batched Options editing: toggling checkboxes inside popover applies once on Done
     fireEvent.click(screen.getByRole('button', { name: 'Options' }))
-    fireEvent.click(screen.getByLabelText('R1 signatures (+1 pull)'))
+    fireEvent.click(
+      screen.getByLabelText('Signature weapons R1–R5 (+1 pull each)')
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => {
       expect(screen.queryAllByText('R1').length).toBe(0)

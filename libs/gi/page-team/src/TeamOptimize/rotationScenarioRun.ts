@@ -1283,6 +1283,7 @@ export async function runRotationScenario(
             maxRounds: teamPlan.maxRounds,
             skipProvisional: true,
             maxExchanges: teamPlan.maxExchanges,
+            setSwaps: false,
             weaponFilter: teamPlan.weaponFilter,
           }),
           solve,

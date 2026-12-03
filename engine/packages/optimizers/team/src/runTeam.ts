@@ -9,6 +9,7 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   isSacrificialWeapon,
+  playsOwnRotation,
   rotationWeaponKey,
 } from '@genshin-optimizer/engine/sim'
 import {
@@ -116,12 +117,18 @@ export function teamOptRotationForRun(
       return replay({ gear: equipped, overrides: {}, calculate })
     }
     const base = play(gear)
+    // (a weapon whose play is its own when worn, not a candidate's buff windows, is played with
+    // it, the others share one play: in a full search every such weapon (a Sacrificial one's extra
+    // Skill, a damage proc, a custom effect like Song of Broken Pines' Normal Attack SPD, Prototype
+    // Amber's heals), in a quick one only the Sacrificial ones, whose extra Skill moves the rest of
+    // the rotation: a play can take seconds, and a team of proc weapons needs many)
+    const ownPlay = teamOpt.fullSearch ? playsOwnRotation : isSacrificialWeapon
     const wearers = members
       .map((m) => m.characterKey)
-      .filter(
-        (key) =>
-          isSacrificialWeapon(gear[key]?.weapon) ||
-          gear[key]?.candidates?.weapons?.some(isSacrificialWeapon)
+      .filter((key) =>
+        [gear[key]?.weapon, ...(gear[key]?.candidates?.weapons ?? [])].some(
+          ownPlay
+        )
       )
     if (!teamOpt.optimizeWeapons || !wearers.length) return { base }
     const cache = new Map<string, typeof base>()

@@ -4,6 +4,7 @@ import { icdTracker } from './reactionIcd'
 import type { Attack, Mod, ReactionOptions } from './reactionTables'
 import {
   FRZ_DECAY_CAP,
+  INNATE_DURABILITY,
   MOD_ELEMENT,
   MODS,
   reactionEnablers,
@@ -23,10 +24,12 @@ export interface Core {
 export function createReactionCore({
   domainActive,
   freezeImmune,
+  innateAura,
   members,
 }: {
   domainActive: NonNullable<ReactionOptions['domainActive']>
   freezeImmune: NonNullable<ReactionOptions['freezeImmune']>
+  innateAura: ReactionOptions['innateAura']
   members: ReactionOptions['members']
 }) {
   const has = (list: CharacterKey[]) => members.some((m) => list.includes(m))
@@ -47,7 +50,7 @@ export function createReactionCore({
   >
   decay.frozen = FRZ_DECAY_CAP
   // (a loop, not Math.max over a spread: this runs on every aura check of every hit)
-  const aura = (m: Mod) => {
+  const memberAura = (m: Mod) => {
     let most = 0
     for (const v of dur[m].values()) {
       if (v > most) most = v
@@ -55,6 +58,14 @@ export function createReactionCore({
     }
     return most
   }
+  /**
+   * An aura on the enemy: the members' gauges of it, or its own element whatever they are (theirs
+   * still attach and decay as gcsim's do, for who contributes to a reaction)
+   */
+  const aura = (m: Mod) =>
+    m === innateAura
+      ? Math.max(INNATE_DURABILITY, memberAura(m))
+      : memberAura(m)
   const auraSnapshot = () =>
     Object.fromEntries(
       MODS.filter((m) => aura(m) > ZERO).map((m) => [m, aura(m)])
@@ -87,7 +98,7 @@ export function createReactionCore({
     length: number,
     src: CharacterKey
   ) => {
-    if (aura(m) > ZERO) {
+    if (memberAura(m) > ZERO) {
       const a = Math.max(amt - (dur[m].get(src) ?? 0), 0)
       if (a > 0) add(m, a, src)
     } else {
@@ -101,9 +112,9 @@ export function createReactionCore({
     length: number,
     src: CharacterKey
   ) => {
-    if (amt < aura(m)) return
+    if (amt < memberAura(m)) return
     set(m, amt, src)
-    if (amt < aura(m)) return
+    if (amt < memberAura(m)) return
     decay[m] = amt / length
   }
   const attachNormal = (m: Mod, d: number, src: CharacterKey) => {
@@ -206,8 +217,7 @@ export function createReactionCore({
     if (a.dur < ZERO) return
     let consumed: number
     if (a.element === 'hydro') {
-      const srcs = owners('cryo')
-      if (!srcs.length) return
+      if (!owners('cryo').length && innateAura !== 'cryo') return
       consumed = Math.min(aura('cryo'), a.dur)
       // Freeze records its trigger. Only Cryo triggers can later contribute via Frozen.
       if (!freezeImmune)
@@ -271,6 +281,7 @@ export function createReactionCore({
     dur,
     decay,
     aura,
+    memberAura,
     auraSnapshot,
     set,
     reduceMod,

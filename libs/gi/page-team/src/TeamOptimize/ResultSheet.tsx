@@ -1,5 +1,4 @@
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { appliedStygianPreset } from '@genshin-optimizer/engine/fight'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
@@ -25,19 +24,21 @@ import {
   ArtifactCardPico,
   ArtifactSetName,
   ArtifactSetTooltip,
+  attackInfusions,
   BETA_LABEL,
   bentoTileInSx,
   bentoTileSx,
   CardImageDialog,
   CharacterName,
   EnemySummary,
+  enemyDetails,
+  infusionsText,
   KQM_CARD_HEIGHT,
   KQM_CARD_WIDTH,
   kqmCardFace,
   quickTooltipProps,
   renderKqmCard,
   safeName,
-  stygianBossName,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
@@ -1089,6 +1090,8 @@ export function SheetPictureDialog({
     'weaponNames_gen',
     'artifactNames_gen',
     'stygian',
+    'sheet',
+    'sheet_gen',
   ])
   const { gender } = useDBMeta()
   const { team, names, turns, rows, total, optimized } = useSheetData({
@@ -1101,7 +1104,11 @@ export function SheetPictureDialog({
   })
   const teamName = team?.name ?? ''
   const name = new Map(names)
-  const preset = enemy && appliedStygianPreset(enemy)
+  const infusions = infusionsText(
+    t as never,
+    attackInfusions(runTeamOpt.attacks),
+    (characterKey) => name.get(characterKey) ?? characterKey
+  )
   const data: KqmCardData = {
     name: teamName,
     members: rows.map((row) => ({
@@ -1135,18 +1142,14 @@ export function SheetPictureDialog({
         })
       : undefined,
     rotation: turns,
-    notes: [
-      optimized
-        ? t(
-            'page_team:teamOpt.sheet.notesOptimized',
-            'Optimized with your artifacts'
-          )
-        : t('page_team:teamOpt.sheet.notesAsIs', 'Builds run as they are'),
-      enemy &&
-        `${preset ? stygianBossName(t as never, preset.boss.id) : t('page_team:teamOpt.result.enemy', 'Enemy')} ${t('page_team:enemy.levelShort', { defaultValue: 'Lv. {{level}}', level: enemy.enemyOverride.enemyLevel ?? 100 })}`,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    ...(enemy ? { enemy: enemyDetails(t as never, enemy) } : {}),
+    ...(infusions ? { infusions } : {}),
+    notes: optimized
+      ? t(
+          'page_team:teamOpt.sheet.notesOptimized',
+          'Optimized with your artifacts'
+        )
+      : t('page_team:teamOpt.sheet.notesAsIs', 'Builds run as they are'),
     beta: betaOf(
       rows.flatMap((row) => [
         row.characterKey,
@@ -1166,6 +1169,8 @@ export function SheetPictureDialog({
       dpr: 'DPR',
       dps: 'DPS',
       rotation: t('page_team:teamOpt.kqm.share.rotation', 'Rotation'),
+      enemy: t('page_team:teamOpt.kqm.share.enemy', 'Enemy'),
+      infusion: t('page_team:teamOpt.kqm.share.infusion', 'Infusion'),
       notes: t('page_team:teamOpt.kqm.share.notes', 'Notes'),
       siteName: shareStamp(i18n?.language),
     },

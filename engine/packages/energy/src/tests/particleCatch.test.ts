@@ -404,3 +404,21 @@ describe('filling the shares in', () => {
     expect(none.members.Bennett!.catchShares).toBeUndefined()
   })
 })
+
+describe('Favonius on a member that cannot CRIT', () => {
+  it('never procs for Kokomi (-100% CRIT Rate)', () => {
+    const hits = [0, 400, 800].map((t) => ({
+      characterKey: 'SangonomiyaKokomi' as const,
+      onField: 'SangonomiyaKokomi' as const,
+      t,
+      path: ['normal', 'dmg1'],
+    }))
+    const out = favoniusFromRotation(
+      { start: 0, frames: 1200, hits } as never,
+      ['SangonomiyaKokomi'],
+      1,
+      () => 'SangonomiyaKokomi'
+    )
+    expect(out.SangonomiyaKokomi?.procs ?? 0).toBe(0)
+  })
+})

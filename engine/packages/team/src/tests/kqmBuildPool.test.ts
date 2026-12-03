@@ -1,6 +1,6 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { databaseSnapshot } from '../databaseSnapshot'
 import { teamOptMembers } from '../members'
@@ -80,6 +80,18 @@ describe('databaseSnapshot scoping & stability', () => {
     expect(snap.entries[`teamKqmRun_${team1}`]).toBeUndefined()
     expect(snap.entries[`teamKqmRun_${team2}`]).toBeUndefined()
     expect(snap.entries['teamOptResults']).toBeUndefined()
+
+    db.teamOptResults.setRun(team1, {
+      savedAt: 3000,
+      seconds: 1,
+      teamOpt: initTeamOpt(),
+      result: { builds: { Arlecchino: {} }, weapons: {} },
+    })
+    expect(db.storage.getString(`teamOptRun_${team1}`)).toBeDefined()
+    const whole = databaseSnapshot(db)
+    expect(whole.entries[team2]).toBeDefined()
+    expect(whole.entries[`teamOptRun_${team1}`]).toBeUndefined()
+    expect(whole.entries[`teamKqmRun_${team1}`]).toBeUndefined()
 
     const copy = new ArtCharDatabase(
       snap.dbIndex,

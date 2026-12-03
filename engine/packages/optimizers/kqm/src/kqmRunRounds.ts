@@ -17,6 +17,7 @@ import {
   estimateKqmCatchUp,
   kqmSetsId,
   kqmValues,
+  optionOrder,
   pref,
 } from './kqmArtifacts'
 import type { KqmRunProblems } from './kqmRunProblems'
@@ -29,8 +30,10 @@ import {
   QUICK_WEAPONS,
   teamSet,
   teamWeapon,
+  twoPieceClasses,
   WEAPON_OPTION,
   WEAPONS_SEARCHED,
+  weaponScreen,
 } from './kqmSearchSizes'
 import type { Problem, Score } from './kqmSpace'
 import { better } from './kqmSpace'
@@ -166,9 +169,17 @@ export function createKqmRunRounds(
       }
     )
     await whileSearching?.(() => finished)
+    const results = await all
     let best: { build: KqmBuild; score: Score } | undefined
-    for (const [top] of await all)
+    for (const [top] of results)
       if (top && (!best || better(top.score, best.score))) best = top
+    weaponScreens.set(
+      ck,
+      weaponScreen(
+        screened,
+        results.map(([top]) => top)
+      )
+    )
     return best
   }
 
@@ -231,16 +242,12 @@ export function createKqmRunRounds(
             compareScores(a.score, b.score) || pref(a.item) - pref(b.item)
         )
       // (2-piece bonuses alike count once, as in `setCombos`: two sets of each kept, for its 2+2)
-      const classes: { v: number; sets: ArtifactSetKey[] }[] = []
-      for (const x of space.two
-        .map((k) => ({ k, v: value({ [k]: 2 }).total }))
-        .sort((a, b) => b.v - a.v || pref(a.k) - pref(b.k))) {
-        const same = classes.find(
-          (c) => Math.abs(c.v - x.v) <= 1e-9 * Math.abs(x.v)
-        )
-        if (same) same.sets.push(x.k)
-        else classes.push({ v: x.v, sets: [x.k] })
-      }
+      const classes = twoPieceClasses(
+        space.two,
+        (k) => value({ [k]: 2 }),
+        value({}),
+        pref
+      )
       // (the team's sets too: one may be handed over to this member later)
       const held = optimized.flatMap(
         ({ characterKey: k }) =>
@@ -442,11 +449,15 @@ export function createKqmRunRounds(
       const plan = plans.get(ck)
       if (!plan) return undefined
       const { problem, allSets, weapons, compareFrom } = plan
-      // An option misses its requirements when it misses one the chosen build meets: one nobody
-      // meets (another member's that no build of this one reaches) marks none of them
+      // An option misses its requirements when it misses one the chosen build meets, or is further
+      // from them in all; its shortfalls are the ones it misses by more than the chosen build
       const chosen = scoreOf(problem, kqmValues(best))
       const chosenCons = problem.run(kqmValues(best)).cons
-      const chosenMeets = problem.mins.map((min, j) => chosenCons[j] >= min)
+      const missedBy = (value: number, min: number) =>
+        value >= min ? 0 : (min - (value || 0)) / Math.max(Math.abs(min), 1e-9)
+      const chosenMissed = problem.mins.map((min, j) =>
+        missedBy(chosenCons[j], min)
+      )
       const meetsAsChosen = (score: Score) =>
         score.deficit <= chosen.deficit + DEFICIT_TOL
       // (the rounds keep a build that a search from scratch may not find again: the row with the
@@ -471,12 +482,19 @@ export function createKqmRunRounds(
         own: Problem | undefined
       ): KqmOption => {
         const cons = own?.run(kqmValues(r.build)).cons ?? []
-        const shortfalls = (own?.mins ?? []).flatMap((min, j) =>
-          cons[j] >= min || !chosenMeets[j]
+        const worse = (own?.mins ?? []).flatMap((min, j) =>
+          missedBy(cons[j], min) <= (chosenMissed[j] ?? 0) + DEFICIT_TOL
             ? []
-            : [{ path: own!.paths[j], value: cons[j], min }]
+            : [{ j, path: own!.paths[j], value: cons[j], min }]
         )
-        const unmet = !meetsAsChosen(r.score) || shortfalls.length > 0
+        const shortfalls = worse.map(({ path, value, min }) => ({
+          path,
+          value,
+          min,
+        }))
+        const unmet =
+          !meetsAsChosen(r.score) ||
+          worse.some(({ j }) => chosenMissed[j] === 0)
         const team = r.team && Object.keys(r.team).length ? r.team : undefined
         return {
           ...r.build,
@@ -554,10 +572,8 @@ export function createKqmRunRounds(
         (await Promise.all(byWeaponFound)).map(keptIfBetter),
         true
       )
-      const order = (a: KqmOption, b: KqmOption) =>
-        Number(a.unmet) - Number(b.unmet) || b.total - a.total
       const withCatchUp = async (options: KqmOption[]) => {
-        options.sort(order)
+        options.sort(optionOrder)
         // (every option against the ranking's best: one measure that reads the same on every row)
         const best = options[0]
         for (let i = 1; i < options.length; i++) {

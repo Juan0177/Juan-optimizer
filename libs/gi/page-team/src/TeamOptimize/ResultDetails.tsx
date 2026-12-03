@@ -164,16 +164,23 @@ export function extraStats(
 const attackTotal = (runs: readonly TeamOptHit[] | undefined) =>
   runs?.reduce((total, run) => total + run.hits * (run.hit?.value ?? 0), 0)
 
-const cache = new WeakMap<TeamOptResult, Map<string, ResultDetailsData>>()
-/** A computation under way (a prefetch and an opening share it), and its stats once known */
+/** Per result's builds (the same while its rankings come in, which give a new result each) */
+const cache = new WeakMap<object, Map<string, ResultDetailsData>>()
+/**
+ * A computation under way (a prefetch and an opening share it), and its stats once known; it stops
+ * when no card waits for it any more (the result was replaced)
+ */
 interface Pending {
-  task: Promise<ResultDetailsData>
+  task: Promise<ResultDetailsData | undefined>
   stats?: ResultDetailsData
   listeners: Set<(stats: ResultDetailsData) => void>
 }
-const pending = new WeakMap<TeamOptResult, Map<string, Pending>>()
+const pending = new WeakMap<object, Map<string, Pending>>()
 
-/** The details of `result` for `key`, computed in slices with the page's other tasks between them */
+/**
+ * The details of `result` for `key`, computed in slices with the page's other tasks between them;
+ * undefined once `isCancelled`
+ */
 async function computeDetails(
   database: ReturnType<typeof useDatabase>,
   teamId: string,
@@ -181,9 +188,11 @@ async function computeDetails(
   teamOpt: TeamOpt,
   result: TeamOptResult,
   /** The stats, before the hits (most of the time) are computed */
-  onStats: (stats: ResultDetailsData) => void
-): Promise<ResultDetailsData> {
+  onStats: (stats: ResultDetailsData) => void,
+  isCancelled: () => boolean
+): Promise<ResultDetailsData | undefined> {
   await yieldTask()
+  if (isCancelled()) return undefined
   const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
   const gear = teamOptResultGear(database, teamId, result)
   const rotation = {
@@ -225,18 +234,16 @@ async function computeDetails(
     }
   }
   onStats({ ...value })
-  const hits = await teamRotationHitsAsync([
-    database,
-    teamId,
-    gender,
-    { ...rotation, ...gear },
-  ])
-  const nowHits = await teamRotationHitsAsync([
-    database,
-    teamId,
-    gender,
-    rotation,
-  ])
+  const hits = await teamRotationHitsAsync(
+    [database, teamId, gender, { ...rotation, ...gear }],
+    isCancelled
+  )
+  if (isCancelled()) return undefined
+  const nowHits = await teamRotationHitsAsync(
+    [database, teamId, gender, rotation],
+    isCancelled
+  )
+  if (isCancelled()) return undefined
   return { ...value, hits: hits ?? {}, nowHits: nowHits ?? {} }
 }
 
@@ -256,18 +263,20 @@ export function useResultDetails(
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const key = JSON.stringify([gender, version])
+  // (what they are read from: the result's builds and weapons)
+  const subject: object = result.builds
+  const key = JSON.stringify([gender, version, result.weapons ?? {}])
   // (whose they are: a result's details are never shown for another)
   const [state, setState] = useState<{
-    result: TeamOptResult
+    subject: object
     key: string
     details: ResultDetailsData
   }>()
   const setDetails = (details: ResultDetailsData) =>
-    setState({ result, key, details })
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `gender` and `version`
+    setState({ subject, key, details })
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `gender`, `version` and the weapons, `subject` for the result
   useEffect(() => {
-    const cached = cache.get(result)?.get(key)
+    const cached = cache.get(subject)?.get(key)
     if (cached) {
       setDetails(cached)
       return undefined
@@ -281,8 +290,8 @@ export function useResultDetails(
     const start = () => {
       if (started) return
       started = true
-      const perResult = pending.get(result) ?? new Map<string, Pending>()
-      pending.set(result, perResult)
+      const perResult = pending.get(subject) ?? new Map<string, Pending>()
+      pending.set(subject, perResult)
       entry = perResult.get(key)
       if (!entry) {
         const created: Pending = {
@@ -298,12 +307,15 @@ export function useResultDetails(
           (stats) => {
             created.stats = stats
             for (const listener of created.listeners) listener(stats)
-          }
+          },
+          () => !created.listeners.size
         ).then((value) => {
-          const done = cache.get(result) ?? new Map()
-          done.set(key, value)
-          cache.set(result, done)
-          perResult.delete(key)
+          if (perResult.get(key) === created) perResult.delete(key)
+          if (value) {
+            const done = cache.get(subject) ?? new Map()
+            done.set(key, value)
+            cache.set(subject, done)
+          }
           return value
         })
         entry = created
@@ -314,7 +326,7 @@ export function useResultDetails(
       const own = entry
       void own.task.then((value) => {
         own.listeners.delete(onStats)
-        if (!cancelled) setDetails(value)
+        if (!cancelled && value) setDetails(value)
       })
     }
     if (open.get()) start()
@@ -333,11 +345,11 @@ export function useResultDetails(
       if (idle !== undefined) cancelIdleCallback(idle)
       clearTimeout(timer)
     }
-  }, [open, database, teamId, teamOpt, result, key])
+  }, [open, database, teamId, teamOpt, subject, key])
   // (kept while the cards fold away: they show it until they are closed)
-  return state?.result === result && state.key === key
+  return state?.subject === subject && state.key === key
     ? state.details
-    : cache.get(result)?.get(key)
+    : cache.get(subject)?.get(key)
 }
 
 /** A section's label in an expanded card (sentence case, as every label) */

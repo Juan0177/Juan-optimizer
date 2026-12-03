@@ -17,7 +17,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
-import { kqmReplayOf } from './useKqmRun'
+import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
 
 /**
  * The ER calculator's settings for the team as it is now: members added since get the starting
@@ -69,31 +69,61 @@ export function kqmRotationEnergyOf(
       teamId,
       teamOpt,
       text
-    )?.({
-      constellations: Object.fromEntries(
-        members.map((m) => [
-          m.characterKey,
-          kqmMemberConstellation(m.characterKey, teamOpt.kqm),
-        ])
-      ),
-      gear: Object.fromEntries(
-        members.map((m) => [
-          m.characterKey,
-          {
-            candidates: {
-              weapons: kqmWeapons(m.characterKey, teamOpt.kqm).map(
-                (w) => w.key
-              ),
-            },
-          },
-        ])
-      ),
-      overrides: {},
-    })
+    )?.(kqmEnergyInput(members, teamOpt))
     return { energy: played?.energy, rotationTime: played?.rotationTime }
   } catch {
     return {}
   }
+}
+
+/** What `kqmRotationEnergyOf` plays the rotation with: each member's KQM constellation and weapons */
+const kqmEnergyInput = (members: TeamOptMember[], teamOpt: TeamOpt) => ({
+  constellations: Object.fromEntries(
+    members.map((m) => [
+      m.characterKey,
+      kqmMemberConstellation(m.characterKey, teamOpt.kqm),
+    ])
+  ),
+  gear: Object.fromEntries(
+    members.map((m) => [
+      m.characterKey,
+      {
+        candidates: {
+          weapons: kqmWeapons(m.characterKey, teamOpt.kqm).map((w) => w.key),
+        },
+      },
+    ])
+  ),
+  overrides: {},
+})
+
+/**
+ * `kqmRotationEnergyOf` for the team's written rotation, played in a background worker so the page
+ * stays responsive (a full replay can take seconds); `cancel` stops it
+ */
+export function kqmRotationEnergyInBackground(
+  database: ArtCharDatabase,
+  gender: GenderKey,
+  i18n: i18n,
+  teamId: string,
+  teamOpt: TeamOpt,
+  members: TeamOptMember[]
+): {
+  result: Promise<{ energy?: RotationEnergy; rotationTime?: number }>
+  cancel: () => void
+} {
+  const player = kqmBackgroundReplayOf(database, gender, i18n, teamId, teamOpt)
+  if (!player?.replay) return { result: Promise.resolve({}), cancel: () => {} }
+  const { replay } = player
+  const result = Promise.resolve()
+    .then(() => replay(kqmEnergyInput(members, teamOpt)))
+    .then((played) => ({
+      energy: played?.energy,
+      rotationTime: played?.rotationTime,
+    }))
+    .catch(() => ({}))
+    .finally(() => player.close())
+  return { result, cancel: () => player.close() }
 }
 
 /**

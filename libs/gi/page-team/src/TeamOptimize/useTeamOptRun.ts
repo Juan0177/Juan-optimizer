@@ -117,13 +117,16 @@ function savedRun(
   database: ArtCharDatabase,
   teamId: string
 ): TeamOptRunState | undefined {
-  const saved = database.teamOptResults.get().runs[teamId]
-  if (!saved) return undefined
+  const saved = database.teamOptResults.getRun(teamId)
+  if (!saved) {
+    if (database.teamOptResults.get().runs[teamId])
+      database.teamOptResults.setRun(teamId, undefined)
+    return undefined
+  }
   if (!inventoryResultFits(database, teamId, saved.result, saved.roster)) {
     database.teamOptResults.setRun(teamId, undefined)
     return undefined
   }
-  // (the database keeps its copy frozen)
   const {
     result,
     roster,
@@ -133,7 +136,7 @@ function savedRun(
     teamOpt,
     enemy,
     savedAt,
-  } = structuredClone(saved)
+  } = saved
   return {
     type: 'done',
     result: result as unknown as TeamOptResult,
@@ -221,7 +224,7 @@ export function useTeamOptRun(teamId: string) {
               : undefined,
           teamOpt: next.teamOpt,
           ...(next.enemy ? { enemy: next.enemy } : {}),
-          result: structuredClone(next.result) as never,
+          result: next.result as never,
         })
       if (mounted.current) setStateRaw(next)
     },

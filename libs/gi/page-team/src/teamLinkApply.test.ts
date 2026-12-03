@@ -210,4 +210,38 @@ describe('a team link imported', () => {
       ).toBe(!freezeImmune)
     }
   })
+  it.each([
+    undefined,
+    'hydro',
+  ] as const)('plays both tabs on an enemy with innate aura %s', async (innateAura) => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const data: TeamLinkJson = {
+      format: 'stellar-team',
+      version: 1,
+      teams: [
+        {
+          members: [
+            { character: 'Xiangling', weapon: { key: 'BeginnersProtector' } },
+          ],
+          rotation: { text: 'Xiangling E Q N3', rotations: 1 },
+          enemy: innateAura ? { innateAura } : {},
+        },
+      ],
+    }
+    const read = readTeamLink(data).teams[0]
+    expect(read.problems).toEqual([])
+    const id = await importTeamFromLink(db, read.team!, {
+      i18n,
+      gender: 'F',
+      buildName: 'Import',
+    })
+    const saved = db.teams.get(id)!
+    expect(saved.innateAura).toBe(innateAura)
+    expect(saved.teamOpt?.kqm?.enemy?.innateAura).toBe(innateAura)
+    // (a lone Pyro member: only the enemy's own Hydro to Vaporize)
+    for (const opt of [saved.teamOpt, saved.teamOpt?.kqm])
+      expect(
+        opt?.attacks?.Xiangling?.some((a) => a.reaction === 'vaporize')
+      ).toBe(!!innateAura)
+  })
 })

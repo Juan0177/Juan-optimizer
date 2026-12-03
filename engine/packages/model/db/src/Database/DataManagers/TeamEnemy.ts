@@ -20,6 +20,21 @@ export interface TeamFightSettings {
   /** Absent: Stygian fights start empty, custom enemies start full. */
   fullEnergy?: boolean
 }
+/**
+ * The elements an enemy can carry as its own, as a Hydro Slime does Hydro (the game's ElementState
+ * modifiers, duration -1): Anemo and Geo are never auras
+ */
+export const innateAuraKeys = [
+  'pyro',
+  'hydro',
+  'electro',
+  'cryo',
+  'dendro',
+] as const
+export type InnateAura = (typeof innateAuraKeys)[number]
+export const isInnateAura = (value: unknown): value is InnateAura =>
+  innateAuraKeys.includes(value as InnateAura)
+
 /** The most HP an enemy can be given (a trillion) */
 export const MAX_ENEMY_HP = 1e12
 const MAX_WARD_SECONDS = 60
@@ -61,15 +76,24 @@ export interface TeamEnemy {
    * (no Shatter, nothing that needs it Frozen)
    */
   freezeImmune?: boolean
+  /**
+   * Its own element, set by hand (absent: none): an aura it always has, that no reaction uses up,
+   * so every hit that applies an element reacts with it
+   */
+  innateAura?: InnateAura
   /** The custom enemy as it was when a boss was picked: Custom again brings it back */
   customEnemy?: CustomEnemy
 }
 
-/** A custom enemy kept while a boss is set: its stats, its HP and whether it can be frozen */
+/**
+ * A custom enemy kept while a boss is set: its stats, its HP, whether it can be frozen and its own
+ * element
+ */
 export interface CustomEnemy {
   enemyOverride: EnemyOverride
   enemyHp?: number
   freezeImmune?: boolean
+  innateAura?: InnateAura
 }
 
 const validHp = (v: unknown): v is number =>
@@ -78,11 +102,13 @@ const validHp = (v: unknown): v is number =>
 /** A kept `CustomEnemy` from saved data (undefined: none kept) */
 export function validateCustomEnemy(value: unknown): CustomEnemy | undefined {
   if (!value || typeof value !== 'object') return undefined
-  const { enemyOverride, enemyHp, freezeImmune } = value as CustomEnemy
+  const { enemyOverride, enemyHp, freezeImmune, innateAura } =
+    value as CustomEnemy
   return {
     enemyOverride: validateEnemyOverride(enemyOverride),
     ...(validHp(enemyHp) ? { enemyHp: Math.round(enemyHp) } : {}),
     ...(typeof freezeImmune === 'boolean' ? { freezeImmune } : {}),
+    ...(isInnateAura(innateAura) ? { innateAura } : {}),
   }
 }
 
@@ -95,6 +121,7 @@ export function keepCustomEnemy(enemy: TeamEnemy) {
     ...(enemy.freezeImmune !== undefined
       ? { freezeImmune: enemy.freezeImmune }
       : {}),
+    ...(enemy.innateAura ? { innateAura: enemy.innateAura } : {}),
   }
 }
 
@@ -108,6 +135,8 @@ export function restoreCustomEnemy(enemy: TeamEnemy) {
   else delete enemy.enemyHp
   if (kept?.freezeImmune !== undefined) enemy.freezeImmune = kept.freezeImmune
   else delete enemy.freezeImmune
+  if (kept?.innateAura) enemy.innateAura = kept.innateAura
+  else delete enemy.innateAura
 }
 
 /** `enemyOverride` with every stat a number (level 100, no DEF changes, 10% RES by default) */
@@ -136,6 +165,7 @@ export function validateTeamEnemy(value: unknown): TeamEnemy | undefined {
     enemyHp,
     fightSettings,
     freezeImmune,
+    innateAura,
     customEnemy,
   } = value as TeamEnemy
   const fight = validateFightSettings(fightSettings)
@@ -150,6 +180,7 @@ export function validateTeamEnemy(value: unknown): TeamEnemy | undefined {
     ...(validHp(enemyHp) ? { enemyHp: Math.round(enemyHp) } : {}),
     ...(fight ? { fightSettings: fight } : {}),
     ...(typeof freezeImmune === 'boolean' ? { freezeImmune } : {}),
+    ...(isInnateAura(innateAura) ? { innateAura } : {}),
     ...(kept ? { customEnemy: kept } : {}),
   }
 }

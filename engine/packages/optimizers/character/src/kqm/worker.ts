@@ -13,13 +13,22 @@ declare function postMessage(reply: KqmWorkerReply): void
  */
 // (a team's problem is large compiled code; workers share the page's process memory)
 const PROBLEMS_KEPT = 8
+/**
+ * A problem's source run in parts past this size (`kqmProblem`'s inParts): a smaller one V8
+ * optimizes as one function, and the parts only add their own work (12 kit-played teams of 5–54 KB:
+ * 0.73–0.98x; a player's 658 played attacks, ~300 KB: 5.7x)
+ */
+const IN_PARTS_CHARS = 64_000
 const problems = new Map<string, KqmProblem>()
 let mainValues: KqmMainValues = {}
 
 function problemFor(spec: Partial<KqmProblemSpec> & { id: string }) {
   let problem = problems.get(spec.id)
   if (!problem && spec.source !== undefined) {
-    problem = kqmProblem(spec as KqmProblemSpec)
+    problem = kqmProblem(
+      spec as KqmProblemSpec,
+      spec.source.length > IN_PARTS_CHARS
+    )
     problems.set(spec.id, problem)
     if (problems.size > PROBLEMS_KEPT)
       problems.delete(problems.keys().next().value!)
@@ -33,13 +42,14 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
       mainValues = data.mainValues
       return
     case 'set': {
-      const problem = problemFor(data.problem)
-      if (!problem) {
-        postMessage({ type: 'missing', id: data.id })
-        return
-      }
       let result: KqmSetSearch | undefined
       try {
+        // (a problem that does not compile fails its own search, not the worker)
+        const problem = problemFor(data.problem)
+        if (!problem) {
+          postMessage({ type: 'missing', id: data.id })
+          return
+        }
         result = searchSet(
           problem,
           data.sets,

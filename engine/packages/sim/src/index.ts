@@ -1,9 +1,13 @@
 export { actionFrameDefaults, FRAME_ACTIONS } from './actionFrames'
 export { Cooldowns } from './cooldowns'
 export { ENERGY_CALC_SOURCE, energyCalcData } from './energyCalcData'
-export { everyNthBursts } from './everyNth'
+export { everyNthBursts, MAX_LOOPS } from './everyNth'
 export { isFrostbreathReaction } from './frostbreath'
-export { GEAR_KEYS, rotationWeaponKey } from './gearEffects'
+export {
+  GEAR_KEYS,
+  playsOwnRotation,
+  rotationWeaponKey,
+} from './gearEffects'
 export { annulusHitChance, diskIntersection } from './geometry'
 export { HEXEREI_CHARACTERS } from './hexerei'
 export { kitModels } from './kits'

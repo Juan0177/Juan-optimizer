@@ -79,6 +79,11 @@ const buffStateSchema = z.object({
   value: z.string().min(1).max(60),
 })
 
+/** A state that may be '' (off), as an attack's states, snapshots and contributors keep them */
+const offOrBuffStateSchema = buffStateSchema.extend({
+  value: z.string().max(60),
+})
+
 const attackSchema = z.object({
   path: z.array(z.string()).min(1).max(6),
   hits: z.number().finite().min(0).catch(1),
@@ -103,7 +108,7 @@ const attackSchema = z.object({
   reactionContributorStates: z
     .partialRecord(
       z.enum(allCharacterKeys),
-      z.array(buffStateSchema.extend({ value: z.string().max(60) })).max(300)
+      z.array(offOrBuffStateSchema).max(300)
     )
     .optional()
     .catch(undefined),
@@ -125,9 +130,7 @@ const attackSchema = z.object({
         recipient: z.enum(allCharacterKeys).optional(),
         path: z.array(z.string()).min(2).max(7),
         onField: z.enum(allCharacterKeys),
-        states: z
-          .array(buffStateSchema.extend({ value: z.string().max(60) }))
-          .max(300),
+        states: z.array(offOrBuffStateSchema).max(300),
       })
     )
     .max(20)
@@ -150,7 +153,8 @@ const attackSchema = z.object({
     .catch(undefined)
     .transform((states) => {
       const valid = (states ?? []).flatMap((state) => {
-        const parsed = buffStateSchema.safeParse(state)
+        // (an empty state pins a conditional off for these hits, as the kits play it)
+        const parsed = offOrBuffStateSchema.safeParse(state)
         return parsed.success ? [parsed.data as TeamOptBuffState] : []
       })
       return valid.length ? valid : undefined
@@ -377,6 +381,7 @@ const teamOptSchema = z.object({
     .catch(undefined),
   topN: z.number().int().min(2).max(5).optional().catch(undefined),
   fullSearch: z.boolean().optional().catch(undefined),
+  shareWeapons: z.boolean().optional().catch(undefined),
   energySource: z.enum(['manual', 'calculator']).optional().catch(undefined),
   energyCalculator: energyCalculatorSchema.optional().catch(undefined),
   energyRotation: z.string().optional().catch(undefined),
@@ -696,7 +701,14 @@ export function validateTeamOpt(teamOpt: unknown): TeamOpt | undefined {
   if (typeof teamOpt !== 'object' || teamOpt === null) return undefined
   const result = teamOptSchema.safeParse(teamOpt)
   if (!result.success) return undefined
-  const { levelLow, levelHigh, ...rest } = result.data
+  return settled(result.data)
+}
+
+function settled({
+  levelLow,
+  levelHigh,
+  ...rest
+}: z.infer<typeof teamOptSchema>): TeamOpt {
   return stripUndefined({
     ...rest,
     levelLow: Math.min(levelLow, levelHigh),
@@ -704,14 +716,42 @@ export function validateTeamOpt(teamOpt: unknown): TeamOpt | undefined {
   }) as TeamOpt
 }
 
-/** Serialized JSON of previously validated (frozen) `TeamOpt` objects so unrelated team edits skip re-parsing. */
-const teamOptJsonCache = new WeakMap<TeamOpt, string>()
-
-export function teamOptJson(teamOpt: TeamOpt): string {
-  let json = teamOptJsonCache.get(teamOpt)
-  if (json === undefined) {
-    json = JSON.stringify(teamOpt)
-    teamOptJsonCache.set(teamOpt, json)
-  }
+/** The JSON of a validated (frozen) field's value, kept: the next write compares with it */
+const fieldJsonCache = new WeakMap<object, string>()
+const fieldJson = (value: unknown) => {
+  if (typeof value !== 'object' || value === null) return JSON.stringify(value)
+  let json = fieldJsonCache.get(value)
+  if (json === undefined)
+    fieldJsonCache.set(value, (json = JSON.stringify(value)))
   return json
+}
+
+/**
+ * `validateTeamOpt` of a `teamOpt` written over `previous` (validated): a field the same as there
+ * keeps its validated value, only the others are parsed again, so a write that changes a setting
+ * neither re-parses nor re-serializes the hundreds of attacks; `previous` itself when nothing changed
+ */
+export function validateTeamOptFrom(
+  teamOpt: unknown,
+  previous: TeamOpt
+): TeamOpt | undefined {
+  if (teamOpt === previous) return previous
+  if (typeof teamOpt !== 'object' || teamOpt === null) return undefined
+  const raw = teamOpt as Record<string, unknown>
+  const before = previous as unknown as Record<string, unknown>
+  const shape = teamOptSchema.shape as Record<string, z.ZodType>
+  const data: Record<string, unknown> = {}
+  let changed = false
+  for (const [key, field] of Object.entries(shape)) {
+    const value = raw[key]
+    if (value === before[key] || fieldJson(value) === fieldJson(before[key])) {
+      data[key] = before[key]
+      continue
+    }
+    const parsed = field.safeParse(value)
+    if (!parsed.success) return validateTeamOpt(teamOpt)
+    data[key] = parsed.data
+    changed = true
+  }
+  return changed ? settled(data as z.infer<typeof teamOptSchema>) : previous
 }

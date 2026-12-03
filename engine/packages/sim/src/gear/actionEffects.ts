@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { energyCalcData } from '../energyCalcData'
 import type { RotationAction } from '../parse'
 import type { NormalStateStart, SimContext } from '../types'
 import { GLEAM_STATE } from './constants'
@@ -147,6 +148,8 @@ export function actionEffects(
     action.kind === 'skill' &&
     g.opens(actor, 'ShimenawasReminiscence') &&
     ctx.onField === actor &&
+    // (15 Energy to spend: none for a member whose Burst costs none, Skirk's, Mavuika's)
+    energyCalcData[actor]?.burstCost !== 0 &&
     g.ready(`shimenawa.${actor}`, ctx.now, 600)
   )
     ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600)

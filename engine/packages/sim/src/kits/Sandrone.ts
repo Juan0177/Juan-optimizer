@@ -302,7 +302,11 @@ function playAction(
             ? `Sandrone (C1+): a plain "CA" still releases her charge after ${DEFAULT_BEAMS} condensed beams so C0 rotations keep their timing; write "CA[beams=6]" for the full C1 charge (1 to ${maxBeams(true)} beams).`
             : `Sandrone: a plain "CA" releases her charge after ${DEFAULT_BEAMS} condensed beams; write "CA[beams=N]" for another number (1 to ${maxBeams(false)}, up to ${maxBeams(true)} from C1).`
         )
-      if (action.beams && channel.beams.length < action.beams)
+      if (!channel.beams.length)
+        ctx.warn(
+          `Sandrone: "${action.text}" fired no condensed beams: Fagio's Decoding Power was too high for any.`
+        )
+      else if (action.beams && channel.beams.length < action.beams)
         ctx.note(
           action.beams > maxBeams(c >= 1)
             ? `Sandrone: a charge fires ${maxBeams(c >= 1)} beams at most${c >= 1 ? '' : ' before C1'} ("${action.text}" fired ${channel.beams.length}).`

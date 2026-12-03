@@ -15,9 +15,9 @@ import {
   resetData,
   statFilterToNumNode,
 } from '@genshin-optimizer/gi/wr'
-import { attackSegments, groupKey } from './attackSegments'
+import { attackSegments } from './attackSegments'
 import type { BuffContext, CharacterOverride, TeamDataOverrides } from './data'
-import { buffContextKey } from './data'
+import { excludedKey, statesKey } from './data'
 import type { BonusStats, BuffRef } from './members'
 import { teamOptMembers } from './members'
 import type { TeamSource } from './teamSources'
@@ -170,8 +170,21 @@ function rotationNodes(
       byActive: Map<CharacterKey, Item[]>
     }
   >()
+  // (an attack's states are the same in each of its segments: their half of the key once)
+  const statesKeys = new Map<readonly BuffState[], string>()
+  const keyOf = (
+    excluded: readonly BuffRef[],
+    states: readonly BuffState[]
+  ) => {
+    let half = statesKeys.get(states)
+    if (half === undefined) {
+      half = statesKey(states)
+      statesKeys.set(states, half)
+    }
+    return `${excludedKey(excluded)}#${half}`
+  }
   const groupFor = (excluded: BuffRef[], states: BuffState[]) => {
-    const key = groupKey(excluded, states)
+    const key = keyOf(excluded, states)
     let group = groups.get(key)
     if (!group) {
       group = { excluded, states, byActive: new Map() }
@@ -222,9 +235,9 @@ function rotationNodes(
     // captured (snapshots, reaction contributors)
     const contexts = new Map<string, BuffContext>()
     const want = (context: BuffContext) =>
-      contexts.set(buffContextKey(context), context)
-    for (const { excluded, states } of groups.values())
-      want({ excluded, states })
+      contexts.set(keyOf(context.excluded, context.states), context)
+    for (const [key, { excluded, states }] of groups)
+      contexts.set(key, { excluded, states })
     for (const { characterKey } of members)
       for (const def of attacks[characterKey] ?? []) {
         for (const states of Object.values(def.reactionContributorStates ?? {}))
@@ -235,9 +248,15 @@ function rotationNodes(
             want({ excluded: [], states })
         }
       }
-    source = sharedSource(database, teamId, gender, overrides, dyn, [
-      ...contexts.values(),
-    ])
+    source = sharedSource(
+      database,
+      teamId,
+      gender,
+      overrides,
+      dyn,
+      [...contexts.values()],
+      (context) => keyOf(context.excluded, context.states)
+    )
   }
   source ??= contextSource(database, teamId, gender, overrides, dyn)
   const snapshotFor = snapshotReader(source)
@@ -270,7 +289,9 @@ function rotationNodes(
                   def,
                   teamChar.hitMode,
                   snapshotFor,
-                  source
+                  source,
+                  undefined,
+                  active
                 ) ?? constant(0)
               ) as NumNode,
               workerData

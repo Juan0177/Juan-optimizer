@@ -388,7 +388,9 @@ export async function searchRotations({
       best: pool[0],
       top: pool.slice(0, KEPT),
     })
-    if (scores.some((s) => !s)) {
+    // (out of time or cancelled: a rotation that fails to play scores nothing too, and is only
+    // left out)
+    if (scores.some((s) => !s) && stop()) {
       ended = isCancelled() ? 'cancelled' : 'time'
       break
     }

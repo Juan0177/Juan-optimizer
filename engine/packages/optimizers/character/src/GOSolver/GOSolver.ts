@@ -10,7 +10,7 @@ import type {
   WorkItem,
 } from '../type.js'
 import { exclusionMasks } from './exclusion.js'
-import { GPUSolver } from './gpu.js'
+import { type GPUCandidate, GPUSolver } from './gpu.js'
 import { PlotStore } from './plotStore.js'
 import {
   chunkSizeFor,
@@ -336,26 +336,29 @@ export class GOSolver {
         if (!gpu) return startCPU(false)
         if (this.finished) return gpu.destroy()
         this.gpu = gpu
-        const res = await gpu.run(
-          setup.arts,
-          plotMode ? Number.NEGATIVE_INFINITY : threshold,
-          (fraction) => {
-            if (this.finished || cpuHedge) return
-            status.tested = Math.round(
-              Math.min(1, fraction) *
-                (Number.isFinite(status.total) ? status.total : fullTotal)
-            )
-            const elapsed = performance.now() - started
-            if (
-              !this.background &&
-              elapsed > 3000 &&
-              elapsed / fraction > GPU_HEDGE_MS
-            )
-              startCPU(true)
-          },
-          floored,
-          this.background
-        )
+        const sweep = (exhaustive: boolean) =>
+          gpu.run(
+            setup.arts,
+            plotMode ? Number.NEGATIVE_INFINITY : threshold,
+            (fraction) => {
+              if (this.finished || cpuHedge) return
+              status.tested = Math.round(
+                Math.min(1, fraction) *
+                  (Number.isFinite(status.total) ? status.total : fullTotal)
+              )
+              const elapsed = performance.now() - started
+              if (
+                !this.background &&
+                elapsed > 3000 &&
+                elapsed / fraction > GPU_HEDGE_MS
+              )
+                startCPU(true)
+            },
+            floored,
+            this.background,
+            exhaustive ? { exhaustive } : undefined
+          )
+        let res = await sweep(false)
         if (this.finished) return
         if (!res.ok) {
           console.warn(
@@ -363,22 +366,43 @@ export class GOSolver {
           )
           return startCPU(false)
         }
-        const top: SolverBuild[] = []
+        let top: SolverBuild[] = []
         const store = plotCfg ? new PlotStore(plotCfg) : undefined
-        let sliceStarted = performance.now()
-        for (const [
-          i,
-          { arts: picked, values, bin },
-        ] of res.candidates.entries()) {
-          if (i % 128 === 0 && performance.now() - sliceStarted > 10) {
-            await yieldTask()
-            if (this.finished) return
-            sliceStarted = performance.now()
+        const topOf = async (candidates: GPUCandidate[]) => {
+          const found: SolverBuild[] = []
+          let sliceStarted = performance.now()
+          for (const [
+            i,
+            { arts: picked, values, bin },
+          ] of candidates.entries()) {
+            if (i % 128 === 0 && performance.now() - sliceStarted > 10) {
+              await yieldTask()
+              if (this.finished) return found
+              sliceStarted = performance.now()
+            }
+            if (!mins.every((m, i) => m <= values[1 + i])) continue
+            const artifactIds = picked.map((a) => a.id).filter((id) => id)
+            store?.add(values[1 + nCons], values[0], () => artifactIds, bin)
+            insertTop(found, { value: values[0], artifactIds }, topN)
           }
-          if (!mins.every((m, i) => m <= values[1 + i])) continue
-          const artifactIds = picked.map((a) => a.id).filter((id) => id)
-          store?.add(values[1 + nCons], values[0], () => artifactIds, bin)
-          insertTop(top, { value: values[0], artifactIds }, topN)
+          return found
+        }
+        top = await topOf(res.candidates)
+        if (this.finished) return
+        // (a build within the shader's f32 slack of a constraint, yet short of it in f64, can raise
+        // the second sweep's cutoff past every build that meets the constraints: swept again from
+        // the threshold)
+        if (!store && top.length < topN && res.raised) {
+          res = await sweep(true)
+          if (this.finished) return
+          if (!res.ok) {
+            console.warn(
+              `WebGPU sweep stopped (${res.reason}), continuing on the CPU`
+            )
+            return startCPU(false)
+          }
+          top = await topOf(res.candidates)
+          if (this.finished) return
         }
         // the builds the set rules allow, all evaluated
         status.total = res.tested

@@ -28,10 +28,11 @@ const run = (
 it('starts C0 with both special charges recharging, rather than a free special', () => {
   const sim = run('Varka E E W1')
   expect(sim.warnings).toEqual([])
-  expect(sim.actions.map((a) => a.start)).toEqual([0, 666]) // 39 + 660 * .95
+  // 39 + 660 (a party of 3: no Anemo Resonance, which needs 4)
+  expect(sim.actions.map((a) => a.start)).toEqual([0, 699])
   expect(
     sim.hits.filter((h) => h.label === "Four Winds' Ascension").map((h) => h.t)
-  ).toEqual([700, 709])
+  ).toEqual([733, 742])
 })
 
 it('reduces recharge once per normal damage instance, including both parts of multi-hit steps', () => {

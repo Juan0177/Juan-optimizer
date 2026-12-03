@@ -604,6 +604,13 @@ export function teamSyntaxRows(
       ),
     },
     {
+      code: 'E!',
+      meaning: t(
+        'teamOpt.writer.syntax.assumeReset',
+        'Like E?, with a Sacrificial weapon taken to have reset the Skill: it plays whenever the weapon could have reset it (its own cooldown over), not by chance'
+      ),
+    },
+    {
       code: 'Q?/N4 · E?/N2 · EQ/E',
       meaning: t(
         'teamOpt.writer.syntax.otherwise',

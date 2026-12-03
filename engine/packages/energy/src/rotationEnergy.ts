@@ -282,15 +282,16 @@ export function energyFromRotation(
   ) {
     let last = Number.NEGATIVE_INFINITY
     let procs = 0
+    // (a proc before the window still holds its 5 s in it)
     for (const h of sim.hits)
       if (
-        (bounded || h.t >= start) &&
         h.t < end &&
         h.path[0] === '_reaction' &&
         ELECTRO_RESONANCE_REACTIONS.includes(h.path[1]) &&
         h.t - last >= 300
       ) {
         last = h.t
+        if (!bounded && h.t < start) continue
         if (!bounded || inWindow(h.t + 100)) procs++
         trace?.add({
           kind: 'resonance',
@@ -587,16 +588,17 @@ export function energyFromRotation(
     if (reactionEnergy && cons >= reactionEnergy.constellation) {
       let last = Number.NEGATIVE_INFINITY
       let procs = 0
+      // (a proc before the window still holds its cooldown in it)
       for (const h of sim.hits)
         if (
-          h.t >= start &&
           h.t < end &&
           h.path[0] === '_reaction' &&
           h.path[1] === reactionEnergy.reaction &&
           h.t > last + reactionEnergy.icd
         ) {
-          procs++
           last = h.t
+          if (h.t < start) continue
+          procs++
           if (trace) flatAt(h.t, key, reactionEnergy.energy)
         }
       member.flatEnergy =

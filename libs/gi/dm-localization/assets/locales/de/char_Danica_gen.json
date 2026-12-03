@@ -140,7 +140,7 @@
     "name": "Test Sternbild 1",
     "description": {
       "0": "testWenn Danica die <strong>„Auftrittsfähigkeit E2“</strong> oder <strong>„Fähigkeit auf dem Feld E2“</strong> einsetzt, stellt sie für sich selbst 20 Punkte Elementarenergie wieder her. Dieser Effekt kann höchstens einmal alle 14 s ausgelöst werden.",
-      "1": "Darüber hinaus wird während der <strong>Spezialfähigkeit</strong> der Verstärkungseffekt der <strong>Schutzschildmagd</strong> um 80 % und der der <strong>Kampfmagd</strong> um 120 % erhöht."
+      "1": "Darüber hinaus wird während der <strong>Spezialfähigkeit</strong> der Verstärkungseffekt der <strong>Schutzschildmagd</strong> um 100 % und der der <strong>Kampfmagd</strong> um 120 % erhöht."
     }
   },
   "constellation2": {

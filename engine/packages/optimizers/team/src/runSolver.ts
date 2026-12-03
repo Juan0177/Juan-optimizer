@@ -129,19 +129,21 @@ async function buildGpuSetRanker(
   ): Promise<
     { value: number; artifactIds: string[] } | undefined | 'fallback'
   > => {
-    try {
-      const res = await gpu.run(
+    const sweep = (exhaustive: boolean) =>
+      gpu.run(
         subset,
         Number.NEGATIVE_INFINITY,
         undefined,
         collect,
         input.background ?? true,
-        { floor, rules }
+        { floor, rules, exhaustive }
       )
-      if (!res.ok) return 'fallback'
+    const bestOf = (
+      candidates: { arts: ArtifactBuildData[]; values: number[] }[]
+    ) => {
       let bestValue = Number.NEGATIVE_INFINITY
       let bestIds: string[] | undefined
-      for (const { arts: picked, values } of res.candidates) {
+      for (const { arts: picked, values } of candidates) {
         if (!mins.every((m, i) => m <= values[1 + i])) continue
         if (values[0] > bestValue) {
           bestValue = values[0]
@@ -149,6 +151,19 @@ async function buildGpuSetRanker(
         }
       }
       return bestIds ? { value: bestValue, artifactIds: bestIds } : undefined
+    }
+    try {
+      let res = await sweep(false)
+      if (!res.ok) return 'fallback'
+      let best = bestOf(res.candidates)
+      // (a build within the shader's f32 slack of a constraint, yet short of it in f64, can raise
+      // the second sweep's cutoff past every build that meets the constraints: swept again)
+      if (!best && res.raised) {
+        res = await sweep(true)
+        if (!res.ok) return 'fallback'
+        best = bestOf(res.candidates)
+      }
+      return best
     } catch {
       return 'fallback'
     }

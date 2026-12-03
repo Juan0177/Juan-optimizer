@@ -609,3 +609,44 @@ describe('polyUB', () => {
     })
   })
 })
+
+describe('polyUB of x / (x + c)', () => {
+  // (Elemental Mastery's amplifying bonus: 0 to 1000 EM, c 1400)
+  const em = customRead(['dyn', 'eleMas'])
+  const arts: ArtifactsBySlot = {
+    base: {},
+    values: {
+      flower: [],
+      plume: [],
+      sands: [],
+      goblet: [],
+      circlet: [
+        { id: 'a', values: { eleMas: 0 } },
+        { id: 'b', values: { eleMas: 1000 } },
+      ],
+    },
+  }
+  test('is above it over the range, by little: the tangent parallel to the chord', () => {
+    const [poly] = polyUB([frac(em, 1400)], arts)
+    let worst = 0
+    for (let x = 0; x <= 1000; x += 10) {
+      const bound = evalPoly([poly], { eleMas: x })[0]
+      expect(bound).toBeGreaterThanOrEqual(x / (x + 1400) - prettyMuchZero)
+      worst = Math.max(worst, bound - x / (x + 1400))
+    }
+    expect(worst).toBeLessThan(0.06)
+  })
+  test('is not bounded so for c of 0 or less (convex: a tangent is below it)', () => {
+    const above: ArtifactsBySlot = {
+      ...arts,
+      values: {
+        ...arts.values,
+        circlet: [
+          { id: 'a', values: { eleMas: 200 } },
+          { id: 'b', values: { eleMas: 1000 } },
+        ],
+      },
+    }
+    expect(() => polyUB([frac(em, -100)], above)).toThrow()
+  })
+})

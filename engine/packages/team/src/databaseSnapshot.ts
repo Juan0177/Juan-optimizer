@@ -47,6 +47,7 @@ const EXCLUDED_SNAPSHOT_KEYS = new Set(['teamKqmResults', 'teamOptResults'])
 
 const EXCLUDED_SNAPSHOT_PREFIXES = [
   'teamKqmRun_',
+  'teamOptRun_',
   'generatedBuildList_',
   'pandoGeneratedBuildList_',
   'pandoOptConfig_',

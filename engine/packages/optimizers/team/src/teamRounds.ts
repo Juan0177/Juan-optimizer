@@ -162,7 +162,8 @@ export function createTeamRounds(
                 settled
                   .map((m) => state.weaponIds[m.characterKey])
                   .filter(notEmpty)
-              )
+              ),
+              state.weaponIds
             )
           : []
         const weaponChoices = allowedWeapons
@@ -530,6 +531,10 @@ export function createTeamRounds(
             floor = Math.max(floor, result.value)
           }
         }
+        // (solves started early for weapons a repair then left out: done before the next member's,
+        // which would wait behind them for the GPU)
+        await Promise.allSettled(early.values())
+        if (isCancelled()) throw new TeamOptCancelled()
         // (no build reaches its minimums, whatever the weapon: it keeps what it has; a repair may
         // free the pieces that do, else the run stops below them)
         if (best) {

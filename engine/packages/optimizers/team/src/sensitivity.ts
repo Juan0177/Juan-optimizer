@@ -69,7 +69,10 @@ export function teamSensitivity(
   teamId: string,
   gender: GenderKey,
   teamOpt: TeamOpt,
-  result: Pick<TeamOptResult, 'builds' | 'weapons' | 'attackStates'>,
+  result: Pick<
+    TeamOptResult,
+    'builds' | 'weapons' | 'attackStates' | 'attacks'
+  >,
   {
     rarity = 5,
     rollSize = 'mid',
@@ -100,7 +103,11 @@ export function teamSensitivity(
   ) as Partial<Record<CharacterKey, ICachedWeapon>>
   const bonusStats = teamOptBonusStats(teamOpt, memberKeys)
   const common = {
-    attacks: withAttackStates(teamOpt.attacks, result.attackStates),
+    // (as the result played them: its weapons may play the rotation differently)
+    attacks: withAttackStates(
+      result.attacks ?? teamOpt.attacks,
+      result.attackStates
+    ),
     mainStatAssumptionLevel,
     weapons,
     onField: teamOpt.onField,

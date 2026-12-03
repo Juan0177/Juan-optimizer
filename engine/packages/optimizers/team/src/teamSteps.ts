@@ -19,7 +19,7 @@ import { dynRead, precompute } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
 import type { PrefilterProblem } from './prefilter'
-import { climbFrom } from './prefilter'
+import { climbsFrom } from './prefilter'
 import { meetsSetRules } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import type { TeamOptEvaluation, TeamOptShortfall } from './solveTypes'
@@ -193,7 +193,7 @@ export function createTeamSteps(
       meetsSetRules(build, optConfigs[characterKey]?.artSetExclusion),
   })
   /**
-   * The best a climb (`climbFrom`) reaches from the member's build in `s` and from each of `starts`
+   * The best a climb (`climbsFrom`) reaches from the member's build in `s` and from each of `starts`
    * (a build in slot order); not `feasible` when none meets the requirements
    */
   const climbIn = async (
@@ -203,10 +203,9 @@ export function createTeamSteps(
     problem: Problem,
     starts: readonly (ICachedArtifact | undefined)[][] = []
   ) => {
-    const climbed = await Promise.all(
-      [slotsIn(s, characterKey), ...starts].map((start) =>
-        climbFrom(prefilterProblem(characterKey, pool, problem), start)
-      )
+    const climbed = await climbsFrom(
+      prefilterProblem(characterKey, pool, problem),
+      [slotsIn(s, characterKey), ...starts]
     )
     return climbed.reduce((a, b) =>
       b.feasible && (!a.feasible || b.value > a.value) ? b : a
@@ -299,12 +298,13 @@ export function createTeamSteps(
     }
     const currentWeaponId = s.weaponIds[characterKey] ?? member.weaponId
     if (weaponId && weaponId !== currentWeaponId) {
-      for (const other of members)
-        if (
-          other.characterKey !== characterKey &&
-          s.weaponIds[other.characterKey] === weaponId
-        )
-          s.weaponIds[other.characterKey] = currentWeaponId
+      if (!teamOpt.shareWeapons)
+        for (const other of members)
+          if (
+            other.characterKey !== characterKey &&
+            s.weaponIds[other.characterKey] === weaponId
+          )
+            s.weaponIds[other.characterKey] = currentWeaponId
       s.weaponIds[characterKey] = weaponId
     }
   }
@@ -617,10 +617,14 @@ export function createTeamSteps(
     for (let pass = 0; pass < 3; pass++) {
       let swapped = false
       const fns = new Map<CharacterKey, ReturnType<typeof compileIn>>()
-      for (const m of order) {
-        await yieldBetweenSteps()
-        fns.set(m.characterKey, compileIn(s, m.characterKey))
+      // (every member's: a swap changes what the others' builds are worth to the team too)
+      const recompile = async () => {
+        for (const m of order) {
+          await yieldBetweenSteps()
+          fns.set(m.characterKey, compileIn(s, m.characterKey))
+        }
       }
+      await recompile()
       const gain = (
         member: TeamOptMember,
         slotKey: ArtifactSlotKey,
@@ -651,13 +655,11 @@ export function createTeamSteps(
             next.builds[b.characterKey]![slotKey] = idA
             if (accept(next)) {
               swapped = true
-              await yieldBetweenSteps()
-              fns.set(a.characterKey, compileIn(s, a.characterKey))
-              await yieldBetweenSteps()
-              fns.set(b.characterKey, compileIn(s, b.characterKey))
+              await recompile()
             }
           }
-      if (teamOpt.optimizeWeapons) {
+      // (shared: a member takes another's weapon in its own step, and keeps its own too)
+      if (teamOpt.optimizeWeapons && !teamOpt.shareWeapons) {
         for (const [i, a] of order.entries())
           for (const b of order.slice(i + 1)) {
             const weaponA = database.weapons.get(
@@ -678,25 +680,17 @@ export function createTeamSteps(
             )
               continue
             const buildA = s.builds[a.characterKey] ?? {}
-            const buildB = s.builds[b.characterKey] ?? {}
             const nowA = fns.get(a.characterKey)?.(buildA)
-            const nowB = fns.get(b.characterKey)?.(buildB)
             await yieldBetweenSteps()
+            // (a's problem with b's weapon is the team with both swapped: its damage, b's too)
             const thenA = compileIn(s, a.characterKey, weaponB)?.(buildA)
-            await yieldBetweenSteps()
-            const thenB = compileIn(s, b.characterKey, weaponA)?.(buildB)
-            if (!nowA || !nowB || !thenA || !thenB) continue
-            if (thenA.value - nowA.value + (thenB.value - nowB.value) <= 0)
-              continue
+            if (!nowA || !thenA || thenA.value - nowA.value <= 0) continue
             const next = copyState(s)
             next.weaponIds[a.characterKey] = weaponB.id
             next.weaponIds[b.characterKey] = weaponA.id
             if (accept(next)) {
               swapped = true
-              await yieldBetweenSteps()
-              fns.set(a.characterKey, compileIn(s, a.characterKey))
-              await yieldBetweenSteps()
-              fns.set(b.characterKey, compileIn(s, b.characterKey))
+              await recompile()
             }
           }
       }

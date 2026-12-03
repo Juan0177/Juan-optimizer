@@ -157,7 +157,7 @@
     "name": "test命座1",
     "description": {
       "0": "test达妮卡施放<strong>「登场技E2」</strong>或<strong>「在场技E2」</strong>时，为自身恢复20点元素能量。该效果每14秒至多触发一次。",
-      "1": "此外，<strong>元素爆发</strong>中<strong>守护女仆</strong>强化效果提高80%，<strong>战斗女仆</strong>强化效果提高120%。"
+      "1": "此外，<strong>元素爆发</strong>中<strong>守护女仆</strong>强化效果提高100%，<strong>战斗女仆</strong>强化效果提高120%。"
     }
   },
   "constellation2": {

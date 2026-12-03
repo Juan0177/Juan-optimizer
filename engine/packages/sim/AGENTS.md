@@ -17,8 +17,8 @@ the browser does not download or run the fork's Go executable. Keep the source c
 when updating mechanics, and compare hit counts, timing, conditions and damage before changing it.
 
 KQM-source limits are surfaced as rotation warnings/notes. Danica's Battle Maid / Anchor normals
-and Anastasya's Honor form are unimplemented in that source. Danica's C2 Toast consumption is
-not timed. Anastasya's C2 Love CRIT DMG uses the sheet's Love Blessing window rather than an
+and Anastasya's Honor form are unimplemented in that source; Danica's kit models them, her C2
+Raise a Chorus stacks and Cleansing Edict from the game dump. Anastasya's C2 Love CRIT DMG uses the sheet's Love Blessing window rather than an
 independent 30-second condition; C6 automatic Triumph is not timed. Other automatic sheet
 bonuses still apply through their active conditions. Mitya's C6 refunds use a
 deterministic probability accumulator. These limits mean registration is not a claim that every

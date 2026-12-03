@@ -249,9 +249,11 @@ export function polyUB(
           const x = map(xOp),
             c = cOp.value,
             { min, max } = minMaxes.get(xOp)!
-          if (min <= -c)
+          // (concave only for c > 0: for c <= 0 a tangent is below it)
+          if (c <= 0 || min <= -c)
             throw new PolyError('Unallowed negative argument', operation)
-          const loc = Math.sqrt((min + c) * (max + c))
+          // (the tangent parallel to the chord over [min, max]: the closest one)
+          const loc = Math.sqrt((min + c) * (max + c)) - c
           return slopePoint(c / (loc + c) / (loc + c), loc, loc / (loc + c), x)
         }
         case 'threshold': {

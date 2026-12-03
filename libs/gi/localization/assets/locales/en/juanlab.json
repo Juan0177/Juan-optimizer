@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2026-12-03",
+        "title": "Update to Stellar Optimizer 1.63.0",
+        "summary": "Stellar Optimizer’s releases 1.59.2 to 1.63.0 arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Innate enemy aura**, as Slimes have: Pyro, Hydro, Electro, Cryo or Dendro in the enemy settings. It stays on the enemy and every hit applying another element reacts with it, in Team optimize and KQM.",
+              "Team cards and sheets show the **enemy** (level, RES, DEF changes, boss, freezing, innate aura) and the members’ **infusions**.",
+              "**E!** in rotations: recast the Skill as if a Sacrificial weapon reset it, whenever it could have; E? still averages in the chance.",
+              "**Share weapons** in Team optimize: several members may use the same weapon, to see whether another copy is worth getting.",
+              "Result cards show **talent levels**; Danica C2 plays the Cleansing Edict; the investment comparison goes up to R5 for signature weapons; KQM’s Top Teams also try handing a one-copy weapon to another member."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The site opens faster and uses far less memory with saved results: each team’s result is stored compactly and loaded only when you open it.",
+              "Optimize and Team optimize searches much faster in browsers without WebGPU; KQM finishes sooner on big teams; Full search compares weapons with their own effects as they play."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Full search finds the better team when two members should trade 4-piece sets.",
+              "The Enemy window opened from the KQM tab changes KQM’s enemy; changing freezing or the innate aura plays the rotation again.",
+              "Many simulation and energy fixes: Kazuha’s and Arlecchino’s cooldowns, Favonius with Kokomi, Shimenawa, Dori, Anemo with 4 members, Vesna, Sucrose, Sandrone."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts are in Italian too; the KQM team card (normal and detailed) has the new enemy and infusion rows.",
+              "Danica: our Italian description stays, with Stellar’s C1 fix (+100% to Royal Guard’s enhancements)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-01",
         "title": "Update to Stellar Optimizer 1.59.1",
         "summary": "Stellar Optimizer’s release 1.59.1 arrives, with its new engine: the calculations (simulation, optimizers, KQM, data) are now packages apart from the site.",

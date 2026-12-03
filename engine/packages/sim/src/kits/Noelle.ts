@@ -73,7 +73,7 @@ const BURST_DUR = 900 + 80
 interface NoelleState {
   /** Sweeping Time ends at this frame (Noelle's clock, inclusive) */
   burstEnd: number
-  /** The current Charged Attack: token, its final's start (world) and its animation's end */
+  /** The current Charged Attack: token, its final's start and its end (on Noelle's clock) */
   caToken: number
   caFinalStart: number
   caEnd: number
@@ -106,9 +106,10 @@ function caWindup(
   prev: RotationAction | undefined
 ): number {
   if (!prev) return 56
-  if (prev.kind === 'charged' && ctx.now <= s.caEnd)
+  const now = ctx.characterFrame('Noelle')
+  if (prev.kind === 'charged' && now <= s.caEnd)
     // continuing a spin (its final not started): none; after the final: 41
-    return ctx.now < s.caFinalStart ? 0 : 41
+    return now < s.caFinalStart ? 0 : 41
   // (after N3, the combo's next is N4)
   if (prev.kind === 'normal') return ctx.normalSequence(4, 0) === 3 ? 45 : 56
   if (prev.kind === 'plunge') return 47
@@ -206,6 +207,7 @@ export const kit = defineKit({
       case 'charged': {
         const windup = caWindup(ctx, s, previous)
         const token = ++s.caToken
+        const clock = ctx.characterFrame('Noelle')
         s.caStart = ctx.now
         // the spin hit; the final at the spin's end (Noelle's clock: after the spin's hitlag)
         ctx.hit(windup + CA_SPIN_HIT, {
@@ -219,7 +221,9 @@ export const kit = defineKit({
         })
         hitlag(ctx, windup + CA_SPIN_HIT, CA_SPIN_LAG, 'Charged Attack hitlag')
         const finalAt = windup + CA_SPIN_END + CA_FINAL_HIT
-        s.caFinalStart = ctx.now + windup + CA_SPIN_END + CA_SPIN_LAG
+        const frames = windup + CA_SPIN_END + 108
+        s.caFinalStart = clock + windup + CA_SPIN_END
+        s.caEnd = clock + frames
         ctx.atCharacter('Noelle', finalAt, (c2: SimContext) => {
           // a later action (another Charged Attack continuing the spin, or anything else) has
           // replaced this one before its final
@@ -235,10 +239,10 @@ export const kit = defineKit({
           })
           hitlag(c2, 0, CA_FINAL_LAG, 'Charged Attack (final) hitlag')
         })
-        const result = withHitlag(
+        return withHitlag(
           withHitlag(
             {
-              frames: windup + CA_SPIN_END + 108,
+              frames,
               framesInto: {
                 normal: windup + CA_SPIN_END + 106,
                 charged: windup + CA_SPIN_HIT,
@@ -255,8 +259,6 @@ export const kit = defineKit({
           // (the final lands after the spin's hitlag)
           { hitmarks: [finalAt + CA_SPIN_LAG], hitlag: [CA_FINAL_LAG] }
         )
-        s.caEnd = ctx.now + result.frames
-        return result
       }
       case 'plunge':
         // gcsim's low plunge (the rotation has no height)

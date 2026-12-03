@@ -199,7 +199,10 @@
       }
     },
     "summaryFreezeImmune": "Non si può congelare",
-    "summaryRes": "RES"
+    "summaryRes": "RES",
+    "summaryInnateAura": "Innata",
+    "resImmune": "immune",
+    "summaryInnateAuraOf": "{{element}} innato"
   },
   "teamComponents": {
     "teamBuffs": "Buff di squadra ricevuti",
@@ -309,7 +312,9 @@
         "consAutoAs": "Automatica (C{{cons}})",
         "consAutoFind": "Trova la rotazione C{{cons}} in automatico",
         "consFindingStats": "Provate {{count}}{{best}}…",
-        "consPreviewLen": "Rotazione simulata: {{time}} s"
+        "consPreviewLen": "Rotazione simulata: {{time}} s",
+        "enemy": "Nemico",
+        "infusion": "Infusione"
       },
       "minEr": "ER min.",
       "erShort": "ER",
@@ -847,7 +852,8 @@
       "vsPickedHeaderTip": "Di quanto cambia il danno della squadra passando a questa, rispetto a quella scelta ora.",
       "erPill": "ER {{value}}%",
       "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e il Viaggiatore C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, gli altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard scelto qui sotto ({{standard}}).",
-      "takenFrom": "Presa da"
+      "takenFrom": "Presa da",
+      "optionFurther": "Più lontana dai requisiti della squadra rispetto alla build scelta"
     },
     "card": {
       "button": "Card della squadra",
@@ -1030,7 +1036,10 @@
       "more": "Altre azioni",
       "viewStats": "Vedi le statistiche",
       "dpsByMember": "DPS per membro",
-      "damageByMember": "Danno per membro"
+      "damageByMember": "Danno per membro",
+      "talents": "Talenti: Attacco normale {{auto}}, Abilità elementale {{skill}}, Tripudio elementale {{burst}}",
+      "weaponCopyTip": "usa anche quest'arma e la tiene: questa build richiede un'altra copia (Equipaggia lascia a questo membro la sua arma).",
+      "weaponCopy": "Un'altra copia"
     },
     "editor": {
       "close": "Chiudi",
@@ -1182,7 +1191,9 @@
       "showHiddenShort": "Mostra nascoste",
       "showingHidden": "Visibili anche < Liv. 70 e 1–3★ ({{count}})",
       "showHidden": "Mostra < Liv. 70 e 1–3★ ({{count}})",
-      "allHiddenInGroup": "Nessuna arma da 4–5★ di livello 70 o più ({{count}} nascoste, disattivate di base)."
+      "allHiddenInGroup": "Nessuna arma da 4–5★ di livello 70 o più ({{count}} nascoste, disattivate di base).",
+      "shareTip": "Più membri possono usare la stessa arma, come se ognuno ne avesse una copia: per capire se ne varrebbe la pena averne un'altra. Equipaggia la dà a uno solo di loro.",
+      "share": "Condividi le armi"
     },
     "writer": {
       "addOpener": "Aggiungi un'apertura solo per la prima rotazione",
@@ -1296,7 +1307,8 @@
         "group": "Un gruppo usato solo se la sua prima Abilità o il suo primo Tripudio è pronto, altrimenti al suo posto gioca tutto il gruppo alternativo. Senza /[…] l'intero gruppo viene saltato. Dentro le parentesi gli spazi vanno bene.",
         "mizukiOutOfRange": "La tecnica di uscita di Mizuki. Dopo E e una breve attesa, esci dalla portata della nuvola per 0,8 s e torna. Una nuvola prevista durante OUT aspetta che lei torni. OUT48f è la stessa durata in frame.",
         "mizukiOutOfRangeBurst": "Variante con il Tripudio a tempo. Se la Q fa Turbinio dopo che Rivelazione è pronta, può potenziare l'11ª nuvola mentre è in volo. Controlla i tempi e l'aura Cryo nella cronologia della squadra.",
-        "ternary": "O l'uno o l'altro: quando l'Abilità o il Tripudio segnato con \"?\" è pronto si gioca lui e il resto, altrimenti quello dopo \":\" (come [E E W8]?/[W8]). Senza \": …\" al suo posto non si gioca niente."
+        "ternary": "O l'uno o l'altro: quando l'Abilità o il Tripudio segnato con \"?\" è pronto si gioca lui e il resto, altrimenti quello dopo \":\" (come [E E W8]?/[W8]). Senza \": …\" al suo posto non si gioca niente.",
+        "assumeReset": "Come E?, ma con un'arma Sacrificale che si considera abbia azzerato l'Abilità: la gioca ogni volta che l'arma avrebbe potuto azzerarla (finito il suo tempo di recupero), non a caso"
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -1346,7 +1358,9 @@
         "ready": "Abilità e Tripudio solo se pronti, altrimenti saltati (mai attesi); N3 CA giocato tre volte.",
         "group": "Se la Q è pronta: Q, poi di nuovo l'Abilità. Se non lo è: N3 N3 al posto di entrambe. Con una ricarica del Tripudio più lunga della rotazione, succede una rotazione sì e una no; Tripudio: Una su 2 o Una su 3 nel calcolatore di ER ne fissa invece la frequenza."
       },
-      "mizukiOutOfRangeHint": "Usa la scorciatoia di Mizuki subito dopo la sua Abilità (E). OUT0.8 significa passare 0,8 s fuori dalla portata della nuvola, poi tornare."
+      "mizukiOutOfRangeHint": "Usa la scorciatoia di Mizuki subito dopo la sua Abilità (E). OUT0.8 significa passare 0,8 s fuori dalla portata della nuvola, poi tornare.",
+      "sacAssumedTip": "Usa di nuovo l'Abilità come se la Sacrificale l'avesse azzerata",
+      "sacrificialHint": "{{names}}: un'arma Sacrificale può azzerare l'Abilità. Scrivi E? dopo per lanciarla di nuovo quando succede (la probabilità viene mediata), oppure E! per dare l'azzeramento per scontato."
     },
     "timeline": {
       "aura": {
@@ -2205,26 +2219,26 @@
     },
     "copyKqmRotationTip": "Sostituisci la rotazione di Ottimizza squadra con quella di KQM Theorycrafting",
     "invest": {
-      "jumpTip": "Confronta i budget di desideri tra costellazioni, signature R1 e rotazioni condizionali",
+      "jumpTip": "Confronta i budget di desideri tra costellazioni, raffinamenti delle armi signature e rotazioni condizionali",
       "buttonShort": "Investimenti",
       "comboRotBadge": "Rotazione combinata",
       "chartTitle": "Confronto degli investimenti della squadra",
-      "chartNote": "Il costo conta i desideri 5★: le copie 5★ di base + 1 per ogni costellazione in più o signature R1.",
+      "chartNote": "Il costo conta i desideri 5★: le copie 5★ di base + 1 per ogni costellazione in più o raffinamento della signature.",
       "starting": "Preparazione del confronto…",
       "budgetLabel": "Budget di desideri",
       "pullsLabel": "Desideri",
       "allShort": "Tutti",
       "baselineLabel": "Squadra attuale",
       "title": "Confronto degli investimenti",
-      "tipKqm": "Confronta i desideri 5★ in più (costellazioni e armi signature R1) partendo dalla base attuale. Statistiche KQM, ER e rotazioni dei membri potenziati vengono riadattate in automatico.",
-      "tipInv": "Confronta i desideri 5★ in più (costellazioni e armi signature R1) con i manufatti di questa esecuzione. Le rotazioni scritte e condizionali vengono rigiocate in automatico.",
+      "tipKqm": "Confronta i desideri 5★ in più (costellazioni e raffinamenti delle armi signature) partendo dalla base attuale. Statistiche KQM, ER e rotazioni dei membri potenziati vengono riadattate in automatico.",
+      "tipInv": "Confronta i desideri 5★ in più (costellazioni e raffinamenti delle armi signature) con i manufatti di questa esecuzione. Le rotazioni scritte e condizionali vengono rigiocate in automatico.",
       "options": "Opzioni",
       "altRotations": "Rotazioni alternative",
       "sharePng": "Condividi il grafico degli investimenti",
       "stop": "Ferma",
       "update": "Aggiorna",
       "includeUpgrades": "Includi nel confronto",
-      "includeSig": "Signature R1 (+1 desiderio)",
+      "includeSig": "Armi signature R1–R5 (+1 desiderio ciascuna)",
       "include4Star": "Costellazioni dei 4★",
       "membersPool": "Membri per cui fare desideri",
       "maxed": "Al massimo",
@@ -2522,7 +2536,10 @@
     "freezeImmuneHint": "Hydro e Cryo reagiscono comunque, ma non resta mai congelato: niente Frantumazione e niente che richieda il Congelamento",
     "resLabel": "RES",
     "minimalHint": "Dagli dei PS per vedere quanto ci mette la squadra a sconfiggerlo.",
-    "resAllElements": "Tutti gli elementi"
+    "resAllElements": "Tutti gli elementi",
+    "innateAura": "Aura innata",
+    "innateAuraHint": "Sempre sul nemico, come l'elemento di uno Slime: ogni colpo che applica un elemento reagisce con essa.",
+    "innateAuraNone": "Nessuna"
   },
   "teamLink": {
     "buffs": "Buff extra",
@@ -2557,7 +2574,8 @@
       "version": "Questo link è stato creato per una versione più recente del formato (versione {{value}}). Ricarica la pagina per aggiornarla, poi riapri il link.",
       "weapon": "Arma sconosciuta «{{value}}»: potrebbe essere più recente di questo sito.",
       "weaponType": "«{{value}}» è un'arma che questo personaggio non può usare ({{at}}).",
-      "boolean": "{{at}}: atteso vero o falso. Uso il valore predefinito."
+      "boolean": "{{at}}: atteso vero o falso. Uso il valore predefinito.",
+      "element": "{{at}}: {{value}} non è un elemento che un nemico può avere (pyro, hydro, electro, cryo o dendro). Ignorato."
     },
     "reference": "DPS, il loro risultato",
     "resMixed": "per elemento",
@@ -2591,7 +2609,8 @@
     "swapFrames": "Tempo di cambio {{frames}}f",
     "headerReferenceNamed": "Riferimento di {{source}} · {{dps}} DPS",
     "headerReference": "Riferimento della fonte · {{dps}} DPS",
-    "referenceDamage": "{{damage}} di danno"
+    "referenceDamage": "{{damage}} di danno",
+    "innateAura": "Nemico con {{element}} innato"
   },
   "artifactBenchmarks": {
     "title": "Benchmark dei manufatti",

@@ -55,6 +55,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom'
+import { AURA_NAME } from './TeamOptimize/auras'
 import { mainStatLabel } from './TeamOptimize/format'
 import { MemberAvatar, VersionPortrait } from './TeamOptimize/MemberAvatar'
 import { memberNamesOf } from './TeamOptimize/memberNames'
@@ -1052,6 +1053,16 @@ function Facts({ team }: { team: TeamLinkTeam }) {
     facts.push(t('teamLink.freezeImmune', 'Freeze-immune enemy'))
   if (team.enemy?.freezeImmune === false)
     facts.push(t('teamLink.freezable', 'Freezable enemy'))
+  if (team.enemy?.innateAura)
+    facts.push(
+      t('teamLink.innateAura', {
+        defaultValue: 'Enemy with innate {{element}}',
+        element: t(
+          `teamOpt.timeline.aura.${team.enemy.innateAura}`,
+          AURA_NAME[team.enemy.innateAura]
+        ),
+      })
+    )
   if (team.enemy?.enemyHp)
     facts.push(
       t('teamLink.enemyHp', {
@@ -1253,6 +1264,12 @@ export function problemText(
     case 'boolean':
       return t('teamLink.problem.boolean', {
         defaultValue: '{{at}} expected true or false. Using the default.',
+        ...values,
+      })
+    case 'element':
+      return t('teamLink.problem.element', {
+        defaultValue:
+          '{{at}}: {{value}} is not an element an enemy can carry (pyro, hydro, electro, cryo or dendro). Left out.',
         ...values,
       })
     case 'text':

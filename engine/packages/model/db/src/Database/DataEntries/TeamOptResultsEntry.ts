@@ -3,6 +3,7 @@ import { DataEntry } from '../DataEntry'
 import type { Team } from '../DataManagers/Team'
 import type { TeamOpt } from '../DataManagers/TeamOpt'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
+import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
 
 /**
  * A team's last Team Optimize result, kept across reloads. The result's shape belongs to the
@@ -39,10 +40,25 @@ export interface TeamOptSavedSensitivity {
   done: boolean
 }
 
-/** Per team (id), its last result. (One field, replaced whole: `set` merges top-level keys.) */
+/** A team's saved result in the entry: when, and its sensitivity (the result is under its own key) */
+export type TeamOptRunIndex = Pick<TeamOptSavedRun, 'savedAt' | 'sensitivity'>
+
+/**
+ * Per team (id), its last result's index. (One field, replaced whole: `set` merges top-level
+ * keys.) Each result itself is packed under its own storage key (`runStorageKey`), so loading the
+ * database reads none of them and saving one writes only it.
+ */
 export interface ITeamOptResultsEntry {
-  runs: Record<string, TeamOptSavedRun>
+  runs: Record<string, TeamOptRunIndex>
 }
+
+/** As the browser's storage keeps the entry (older versions kept each result inside it) */
+export interface ITeamOptResultsStored {
+  runs: Record<string, TeamOptRunIndex | TeamOptSavedRun>
+}
+
+/** The storage key of a team's packed result */
+export const runStorageKey = (teamId: string) => `teamOptRun_${teamId}`
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null
@@ -53,6 +69,8 @@ export const validSensitivity = (
 ): TeamOptSavedSensitivity | undefined =>
   isObject(value) &&
   typeof value['key'] === 'string' &&
+  // (older versions keyed it by the attacks' whole JSON, megabytes per result: computed again)
+  value['key'].length <= 64 &&
   isObject(value['cells'])
     ? {
         key: value['key'],
@@ -60,6 +78,17 @@ export const validSensitivity = (
         done: value['done'] === true,
       }
     : undefined
+
+function validSensitivities(
+  value: unknown
+): TeamOptRunIndex['sensitivity'] | undefined {
+  const sensitivities: Record<string, TeamOptSavedSensitivity> = {}
+  for (const [index, entry] of Object.entries(isObject(value) ? value : {})) {
+    const valid = validSensitivity(entry)
+    if (valid) sensitivities[index] = valid
+  }
+  return Object.keys(sensitivities).length ? sensitivities : undefined
+}
 
 /** A run's enemy: numbers only, and a preset's name */
 const validEnemy = (
@@ -71,58 +100,138 @@ const validEnemy = (
   (enemy['enemyPreset'] === undefined ||
     typeof enemy['enemyPreset'] === 'string')
 
+/** A saved result without its index fields, checked (undefined: not one) */
+function checkedRun(
+  run: unknown
+): Omit<TeamOptSavedRun, 'savedAt' | 'sensitivity'> | undefined {
+  if (!isObject(run)) return undefined
+  const {
+    seconds,
+    teamOpt,
+    result,
+    enemy,
+    roster,
+    requirementsKey,
+    rotationKey,
+  } = run
+  const settings = validateTeamOpt(teamOpt)
+  if (!settings || !isObject(result)) return undefined
+  if (!isObject(result['builds']) || !isObject(result['weapons']))
+    return undefined
+  return {
+    ...(typeof roster === 'string' ? { roster } : {}),
+    ...(typeof requirementsKey === 'string' ? { requirementsKey } : {}),
+    ...(typeof rotationKey === 'string' ? { rotationKey } : {}),
+    seconds: typeof seconds === 'number' ? seconds : 0,
+    teamOpt: settings,
+    ...(validEnemy(enemy) ? { enemy } : {}),
+    result: result as TeamOptSavedRun['result'],
+  }
+}
+
 export class TeamOptResultsEntry extends DataEntry<
   'teamOptResults',
   'teamOptResults',
   ITeamOptResultsEntry,
-  ITeamOptResultsEntry
+  ITeamOptResultsStored
 > {
+  /**
+   * Each saved result, packed, as the storage holds it under `runStorageKey` (the same strings):
+   * kept here too so that a database moved to another storage (`saveStorage`) takes them along.
+   * (Declared only: the base constructor fills it through `validate`.)
+   */
+  private declare packed?: Map<string, string>
+  private get packedRuns() {
+    this.packed ??= new Map()
+    return this.packed
+  }
+
   constructor(database: ArtCharDatabase) {
     super(database, 'teamOptResults', () => ({ runs: {} }), 'teamOptResults')
+    // (results an index no longer lists: one dropped while loading, or by an older version)
+    const runs = this.get().runs
+    this.database.storage.removeForKeys(
+      (key) =>
+        key.startsWith(runStorageKey('')) &&
+        !(key.slice(runStorageKey('').length) in runs)
+    )
   }
-  override validate(obj: unknown): ITeamOptResultsEntry | undefined {
+  /**
+   * The index, checked. A result an older version kept inside the entry moves to its own key
+   * (packed); a result whose key is gone leaves the index.
+   */
+  override validate(obj: unknown): ITeamOptResultsStored | undefined {
     if (!isObject(obj)) return undefined
     const runs: ITeamOptResultsEntry['runs'] = {}
-    for (const [teamId, run] of Object.entries(
+    for (const [teamId, saved] of Object.entries(
       isObject(obj['runs']) ? obj['runs'] : {}
     )) {
-      if (!isObject(run)) continue
-      const {
-        savedAt,
-        seconds,
-        teamOpt,
-        result,
-        sensitivity,
-        enemy,
-        roster,
-        requirementsKey,
-        rotationKey,
-      } = run
-      const settings = validateTeamOpt(teamOpt)
-      if (!settings || !isObject(result)) continue
-      if (!isObject(result['builds']) || !isObject(result['weapons'])) continue
-      const sensitivities: Record<string, TeamOptSavedSensitivity> = {}
-      for (const [index, value] of Object.entries(
-        isObject(sensitivity) ? sensitivity : {}
-      )) {
-        const valid = validSensitivity(value)
-        if (valid) sensitivities[index] = valid
-      }
+      if (!isObject(saved)) continue
+      let packed: string | undefined
+      if ('result' in saved) {
+        const checked = checkedRun(saved)
+        if (!checked) continue
+        packed = JSON.stringify(packKqmRun(checked))
+        if (!this.writePacked(teamId, packed)) continue
+      } else
+        packed =
+          this.packedRuns.get(teamId) ??
+          this.database.storage.getString(runStorageKey(teamId))
+      if (!packed) continue
+      this.packedRuns.set(teamId, packed)
+      const sensitivity = validSensitivities(saved['sensitivity'])
       runs[teamId] = {
-        savedAt: typeof savedAt === 'number' ? savedAt : 0,
-        ...(typeof roster === 'string' ? { roster } : {}),
-        ...(typeof requirementsKey === 'string' ? { requirementsKey } : {}),
-        ...(typeof rotationKey === 'string' ? { rotationKey } : {}),
-        seconds: typeof seconds === 'number' ? seconds : 0,
-        teamOpt: settings,
-        ...(validEnemy(enemy) ? { enemy } : {}),
-        result: result as TeamOptSavedRun['result'],
-        ...(Object.keys(sensitivities).length
-          ? { sensitivity: sensitivities }
-          : {}),
+        savedAt: typeof saved['savedAt'] === 'number' ? saved['savedAt'] : 0,
+        ...(sensitivity ? { sensitivity } : {}),
       }
     }
     return { runs }
+  }
+  override toCache(stored: ITeamOptResultsStored): ITeamOptResultsEntry {
+    // (`validate` has moved the results to their keys: the index alone)
+    return stored as ITeamOptResultsEntry
+  }
+  override deCache(cached: ITeamOptResultsEntry): ITeamOptResultsStored {
+    return cached
+  }
+  /** The entry and every saved result, written to the (new) storage */
+  override saveStorage() {
+    super.saveStorage()
+    for (const [teamId, packed] of this.packedRuns)
+      if (teamId in this.get().runs) this.writePacked(teamId, packed)
+  }
+  /** The entry and every saved result, out of the storage (kept here: `saveStorage` may follow) */
+  override clearStorage() {
+    super.clearStorage()
+    for (const teamId of this.packedRuns.keys())
+      this.database.storage.remove(runStorageKey(teamId))
+  }
+  override clear() {
+    for (const teamId of [...this.packedRuns.keys()]) this.dropRun(teamId)
+    super.clear()
+  }
+  /** A team's saved result (unpacked from its key: a copy of its own), if it still validates */
+  getRun(teamId: string): TeamOptSavedRun | undefined {
+    const index = this.get().runs[teamId]
+    const packed = index && this.packedRuns.get(teamId)
+    if (!packed) return undefined
+    let run: unknown
+    try {
+      run = JSON.parse(packed)
+      if (isPackedKqmRun(run)) run = unpackKqmRun(run)
+    } catch {
+      return undefined
+    }
+    const checked = checkedRun(run)
+    return (
+      checked && {
+        ...checked,
+        savedAt: index.savedAt,
+        ...(index.sensitivity
+          ? { sensitivity: structuredClone(index.sensitivity) }
+          : {}),
+      }
+    )
   }
   /**
    * Saves what raises the damage of one of the team builds of a team's last result (`savedAt`
@@ -134,25 +243,68 @@ export class TeamOptResultsEntry extends DataEntry<
     index: number,
     value: TeamOptSavedSensitivity
   ) {
-    const run = this.get().runs[teamId]
+    const runs = this.get().runs
+    const run = runs[teamId]
     if (!run || run.savedAt !== savedAt) return
-    this.set({
-      runs: {
-        ...this.get().runs,
-        [teamId]: {
-          ...run,
-          sensitivity: { ...run.sensitivity, [index]: value },
-        },
-      },
+    this.writeIndex({
+      ...runs,
+      [teamId]: { ...run, sensitivity: { ...run.sensitivity, [index]: value } },
     })
   }
-  /** Saves (or with `undefined`, forgets) a team's last result */
+  /**
+   * Saves (or with `undefined`, forgets) a team's last result. When the browser's storage is full,
+   * other teams' results make room (the oldest first), else this one is not saved.
+   */
   setRun(teamId: string, run: TeamOptSavedRun | undefined) {
     const runs = { ...this.get().runs }
-    if (run) runs[teamId] = run
-    else if (teamId in runs) delete runs[teamId]
-    else return
-    this.set({ runs })
+    if (!run) {
+      if (!(teamId in runs)) return
+      delete runs[teamId]
+      this.dropRun(teamId)
+      this.writeIndex(runs)
+      return
+    }
+    const { savedAt, sensitivity, ...rest } = run
+    const packed = JSON.stringify(packKqmRun(rest))
+    const others = Object.entries(runs)
+      .filter(([id]) => id !== teamId)
+      .sort(([, a], [, b]) => b.savedAt - a.savedAt)
+      .map(([id]) => id)
+    while (!this.writePacked(teamId, packed)) {
+      const oldest = others.pop()
+      if (!oldest) return
+      delete runs[oldest]
+      this.dropRun(oldest)
+    }
+    this.packedRuns.set(teamId, packed)
+    const sensitivities = validSensitivities(sensitivity)
+    runs[teamId] = {
+      savedAt,
+      ...(sensitivities ? { sensitivity: sensitivities } : {}),
+    }
+    this.writeIndex(runs)
+  }
+  /** A result's packed form under its key; false when the browser's storage is full */
+  private writePacked(teamId: string, packed: string) {
+    try {
+      this.database.storage.setString(runStorageKey(teamId), packed)
+      return true
+    } catch (e) {
+      // (QuotaExceededError: the storage keeps what it had)
+      if (e instanceof DOMException) return false
+      throw e
+    }
+  }
+  private dropRun(teamId: string) {
+    this.packedRuns.delete(teamId)
+    this.database.storage.remove(runStorageKey(teamId))
+  }
+  private writeIndex(runs: ITeamOptResultsEntry['runs']) {
+    try {
+      this.set({ runs })
+    } catch (e) {
+      if (!(e instanceof DOMException)) throw e
+    }
   }
   // Results point at this database's own artifacts and weapons (ids that a GOOD import changes):
   // never part of a GOOD export or import

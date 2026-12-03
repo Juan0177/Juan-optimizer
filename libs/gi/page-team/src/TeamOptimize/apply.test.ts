@@ -17,6 +17,7 @@ import {
   inferBuildNameFormat,
   restoreTeamBuilds,
   saveTeamResult,
+  sharedWeaponCopies,
   undoTeamEquip,
 } from './apply'
 
@@ -189,5 +190,66 @@ describe('Team Optimize Equip recovery', () => {
     const teamOptAfterEdit = database.teams.get(teamId)?.teamOpt
     expect(teamOptAfterEdit).not.toBe(teamOptBefore)
     expect(teamOptAfterEdit?.rotationTime).toBe(24)
+  })
+})
+
+describe('Team Optimize Equip with shared weapons', () => {
+  const setupShared = (holder: 'Xingqiu' | '') => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    database.chars.getWithInitWeapon('Bennett')
+    database.chars.getWithInitWeapon('Xingqiu')
+    const own = {
+      Bennett: database.chars.get('Bennett')!.equippedWeapon,
+      Xingqiu: database.chars.get('Xingqiu')!.equippedWeapon,
+    }
+    const mistsplitter = database.weapons.new({
+      key: 'MistsplitterReforged',
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: '',
+      lock: false,
+    })
+    if (holder) database.weapons.set(mistsplitter, { location: holder })
+    const teamId = database.teams.new({
+      loadoutData: [
+        {
+          teamCharId: database.teamChars.new('Bennett'),
+          buildType: 'equipped',
+        },
+        {
+          teamCharId: database.teamChars.new('Xingqiu'),
+          buildType: 'equipped',
+        },
+      ] as LoadoutDatum[],
+    })
+    const result = {
+      builds: { Bennett: {}, Xingqiu: {} },
+      weapons: { Bennett: mistsplitter, Xingqiu: mistsplitter },
+      optimized: ['Bennett', 'Xingqiu'],
+    } as unknown as TeamOptResult
+    return { database, teamId, result, mistsplitter, own }
+  }
+  it('leaves a shared weapon with the member holding it, the other keeps its own', () => {
+    const { database, teamId, result, mistsplitter, own } =
+      setupShared('Xingqiu')
+    expect([...sharedWeaponCopies(database, teamId, result)]).toEqual([
+      ['Bennett', 'Xingqiu'],
+    ])
+    equipTeamResult(database, teamId, result)
+    expect(database.weapons.get(mistsplitter)?.location).toBe('Xingqiu')
+    expect(database.chars.get('Bennett')!.equippedWeapon).toBe(own.Bennett)
+  })
+  it('gives a shared weapon no member holds to the first, the other keeps its own', () => {
+    const { database, teamId, result, mistsplitter, own } = setupShared('')
+    expect([...sharedWeaponCopies(database, teamId, result)]).toEqual([
+      ['Xingqiu', 'Bennett'],
+    ])
+    expect(
+      equipChanges(database, teamId, result).map((m) => m.weaponId)
+    ).toEqual([mistsplitter])
+    equipTeamResult(database, teamId, result)
+    expect(database.weapons.get(mistsplitter)?.location).toBe('Bennett')
+    expect(database.chars.get('Xingqiu')!.equippedWeapon).toBe(own.Xingqiu)
   })
 })

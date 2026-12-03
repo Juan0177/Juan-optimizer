@@ -51,19 +51,38 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { optimizeTeamKqm } from './kqm'
+import { kqmSetsId } from './kqmArtifacts'
 import { kqmEnergyRequirement, kqmMemberConstellation } from './kqmSettings'
 import { kqmEnergyRelief } from './kqmTeam'
 import type { KqmBuild } from './kqmTypes'
 
 const SIM_WEAPONS = new Set<string>(WEAPON_MODULES.map((m) => m.weapon))
-/** Only kits whose rotation simulation actually branches on C3 or C5 */
-const C3_SIM_KITS = new Set<CharacterKey>(['RaidenShogun'])
-const C5_SIM_KITS = new Set<CharacterKey>(['Chongyun', 'Diona'])
+/**
+ * Kits whose rotation simulation reads a talent's level (`ctx.calculate`'s skillIndex, burstIndex
+ * or autoIndex), which C3 and C5 raise: Mika's Soulwind ATK SPD, Clorinde's Bond of Life, Raiden's
+ * Resolve…
+ */
+export const TALENT_SIM_KITS = new Set<CharacterKey>([
+  'Chongyun',
+  'Clorinde',
+  'Diona',
+  'Dori',
+  'Durin',
+  'Lohen',
+  'Mika',
+  'Noelle',
+  'RaidenShogun',
+  'TravelerElectro',
+])
 
-/** Canonical constellation for simulation equivalence (C3->C2 and C5->C4 when kit does not branch on them) */
-function simEquivCons(ck: CharacterKey, cons: number) {
-  if (cons === 3 && !C3_SIM_KITS.has(ck)) return 2
-  if (cons === 5 && !C5_SIM_KITS.has(ck)) return 4
+/**
+ * Canonical constellation for simulation equivalence: C3 plays as C2 and C5 as C4 (talent levels
+ * only), unless the member's kit reads its talent levels or the team's simulation runs
+ * calculations (`calcSim`: heals and HP that the levels change)
+ */
+function simEquivCons(ck: CharacterKey, cons: number, calcSim: boolean) {
+  if ((cons === 3 || cons === 5) && !calcSim && !TALENT_SIM_KITS.has(ck))
+    return cons - 1
   return cons
 }
 
@@ -75,12 +94,18 @@ export function clearInvestmentReplayCache() {
   kqmReplayCache.clear()
 }
 
-/** True if switching between `oldKey` and `newKey` could alter rotation simulation or team ER. */
+/**
+ * True if switching between `oldKey` and `newKey` could alter rotation simulation or team ER:
+ * another refinement of the same weapon too (a Sacrificial weapon's cooldown, Song of Broken
+ * Pines' ATK SPD, a Favonius weapon's chance)
+ */
 function weaponAffectsSimulation(
   oldKey: WeaponKey | undefined,
-  newKey: WeaponKey | undefined
+  newKey: WeaponKey | undefined,
+  oldRefinement?: number,
+  newRefinement?: number
 ) {
-  if (oldKey === newKey) return false
+  if (oldKey === newKey && oldRefinement === newRefinement) return false
   for (const key of [oldKey, newKey]) {
     if (!key) continue
     if (
@@ -131,7 +156,12 @@ export interface InventoryInvestJob {
   teamOpt: TeamOpt
   result: Pick<
     TeamOptResult,
-    'builds' | 'weapons' | 'attackStates' | 'rotationTime' | 'writtenRotation'
+    | 'builds'
+    | 'weapons'
+    | 'attackStates'
+    | 'attacks'
+    | 'rotationTime'
+    | 'writtenRotation'
   >
   cons: Partial<Record<CharacterKey, number>>
   signatures?: Partial<Record<CharacterKey, number>>
@@ -164,8 +194,6 @@ export async function runInvestmentJob(
   isCancelled: () => boolean = () => false
 ): Promise<InvestResult | undefined> {
   if (isCancelled()) return undefined
-  const dpsOfResult = (r: InvestResult) =>
-    r.seconds ? r.team / r.seconds : r.team
   const autoCandidates =
     !job.text?.trim() && job.autoCandidates?.length && job.rotation
       ? job.autoCandidates
@@ -175,7 +203,6 @@ export async function runInvestmentJob(
     const baseRes = await runKqmInvestJob(database, job, isCancelled)
     if (!baseRes || !autoCandidates || isCancelled()) return baseRes
     let best: InvestResult = baseRes
-    let bestDps = dpsOfResult(baseRes)
     for (const candText of autoCandidates) {
       if (isCancelled()) return undefined
       const candRes = await runKqmInvestJob(
@@ -183,15 +210,8 @@ export async function runInvestmentJob(
         { ...job, text: candText, autoCandidates: undefined },
         isCancelled
       )
-      if (!candRes) continue
-      // Only adopt an auto-adapted rotation if it preserves feasibility and strictly beats base DPS
-      if (candRes.unmet && !baseRes.unmet) continue
-      const candDps = dpsOfResult(candRes)
-      const beatsFeasibility = !candRes.unmet && !!baseRes.unmet
-      if (beatsFeasibility || candDps > bestDps * 1.002) {
+      if (candRes && beatsInvestResult(candRes, best))
         best = { ...candRes, autoRotation: candText }
-        bestDps = candDps
-      }
     }
     return best
   }
@@ -199,7 +219,6 @@ export async function runInvestmentJob(
   const baseRes = runInventoryInvestJob(database, job)
   if (!baseRes || !autoCandidates) return baseRes
   let best: InvestResult = baseRes
-  let bestDps = dpsOfResult(baseRes)
   for (const candText of autoCandidates) {
     if (isCancelled()) return undefined
     const candRes = runInventoryInvestJob(database, {
@@ -207,16 +226,21 @@ export async function runInvestmentJob(
       text: candText,
       autoCandidates: undefined,
     })
-    if (!candRes) continue
-    if (candRes.unmet && !baseRes.unmet) continue
-    const candDps = dpsOfResult(candRes)
-    const beatsFeasibility = !candRes.unmet && !!baseRes.unmet
-    if (beatsFeasibility || candDps > bestDps * 1.002) {
+    if (candRes && beatsInvestResult(candRes, best))
       best = { ...candRes, autoRotation: candText }
-      bestDps = candDps
-    }
   }
   return best
+}
+
+/**
+ * Whether an auto-adapted rotation's result is adopted over the best so far: it meets the
+ * requirements the best misses, or meets them as well and has 0.2% more DPS
+ */
+export function beatsInvestResult(candidate: InvestResult, best: InvestResult) {
+  if (candidate.unmet && !best.unmet) return false
+  if (!candidate.unmet && best.unmet) return true
+  const dps = (r: InvestResult) => (r.seconds ? r.team / r.seconds : r.team)
+  return dps(candidate) > dps(best) * 1.002
 }
 
 async function runKqmInvestJob(
@@ -267,7 +291,14 @@ async function runKqmInvestJob(
     const sigKey = signatureWeapons[ck]
     const prev = fromBuilds[ck]
     if (sigKey && ref && prev) {
-      if (weaponAffectsSimulation(prev.weapon.key, sigKey))
+      if (
+        weaponAffectsSimulation(
+          prev.weapon.key,
+          sigKey,
+          prev.weapon.refinement,
+          ref
+        )
+      )
         weaponSimChanged = true
       fromBuilds[ck] = { ...prev, weapon: { key: sigKey, refinement: ref } }
     }
@@ -284,7 +315,10 @@ async function runKqmInvestJob(
     Object.entries(cons) as [CharacterKey, number][]
   ).some(([ck, nextC]) => {
     const prevC = kqmMemberConstellation(ck, kqm)
-    return simEquivCons(ck, nextC) !== simEquivCons(ck, prevC)
+    return (
+      simEquivCons(ck, nextC, hasCalcSim) !==
+      simEquivCons(ck, prevC, hasCalcSim)
+    )
   })
   const canReusePlayed =
     !!played && !text?.trim() && !consSimChanged && !weaponSimChanged
@@ -297,6 +331,9 @@ async function runKqmInvestJob(
           activeText,
           rotation.opener,
           rotation.timing,
+          // (what else plays the rotation: the frames, the Burst cadences, the sets' effects)
+          rotation.frameData,
+          teamOpt.kqm?.energyCalculator,
           members.map(({ characterKey: ck }) => {
             const c = kqmMemberConstellation(ck, teamOpt.kqm)
             const w = fromBuilds[ck]?.weapon
@@ -304,7 +341,8 @@ async function runKqmInvestJob(
               w && (hasCalcSim || weaponAffectsSimulation(undefined, w.key))
                 ? `${w.key}@${w.refinement}`
                 : ''
-            return [ck, simEquivCons(ck, c), simW]
+            const sets = fromBuilds[ck] ? kqmSetsId(fromBuilds[ck]!.sets) : ''
+            return [ck, simEquivCons(ck, c, hasCalcSim), simW, sets]
           }),
         ])
       : undefined
@@ -467,15 +505,21 @@ function runInventoryInvestJob(
     const dbWeapon = m.isTc
       ? undefined
       : database.weapons.get(result.weapons?.[ck] ?? m.weaponId)
-    const baseWeaponKey = (
-      m.isTc
-        ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.weapon?.key
-        : dbWeapon?.key
-    ) as WeaponKey | undefined
+    const baseWeapon = m.isTc
+      ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.weapon
+      : dbWeapon
+    const baseWeaponKey = baseWeapon?.key as WeaponKey | undefined
     const sigRef = signatures?.[ck]
     const sigKey = sigRef ? signatureWeapons[ck] : undefined
     if (sigKey && sigRef) {
-      if (weaponAffectsSimulation(baseWeaponKey, sigKey))
+      if (
+        weaponAffectsSimulation(
+          baseWeaponKey,
+          sigKey,
+          baseWeapon?.refinement,
+          Math.max(1, Math.min(5, Math.round(sigRef)))
+        )
+      )
         weaponSimChanged = true
       weapons[ck] = {
         id: `__invest_sig_${ck}_${sigKey}_r${sigRef}`,
@@ -503,7 +547,8 @@ function runInventoryInvestJob(
   }
 
   const bonusStats = teamOptBonusStats(teamOpt, memberKeys)
-  let attacks = teamOpt.attacks
+  // (as the result played them over its `rotationTime`: its weapons may play differently)
+  let attacks = result.attacks ?? teamOpt.attacks
   let seconds = result.rotationTime ?? teamOpt.rotationTime
   let playedEnergy: RotationEnergy | undefined
   let energyRotationTime: number | undefined
@@ -560,7 +605,8 @@ function runInventoryInvestJob(
         mainStatAssumptionLevel,
         bonusStats,
       }
-      const calculate = rotationCalculation(database, teamId, gender)
+      // (heals, HP and the kits' other calculations with the gear and constellations evaluated)
+      const calculate = rotationCalculation(database, teamId, gender, overrides)
       const played = replay({
         gear,
         overrides,

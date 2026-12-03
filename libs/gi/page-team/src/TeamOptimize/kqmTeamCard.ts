@@ -246,6 +246,8 @@ export function kqmTeamCardData({
   total,
   rotationTime,
   rotation,
+  enemy,
+  infusions,
   notes,
   beta,
   siteName,
@@ -262,6 +264,10 @@ export function kqmTeamCardData({
   rotationTime?: number
   /** The written rotation, its members' turns apart */
   rotation: string[]
+  /** The enemy, as one line (`enemyDetails`); absent: no row */
+  enemy?: string
+  /** The members' infusions, as one line (`infusionsText`); absent: no row */
+  infusions?: string
   notes: string
   /** It shows unreleased content */
   beta: boolean
@@ -315,6 +321,8 @@ export function kqmTeamCardData({
         })
       : undefined,
     rotation,
+    ...(enemy ? { enemy } : {}),
+    ...(infusions ? { infusions } : {}),
     // (the detailed sheet: its ER out of combat not the table's (the rotation's), said under)
     notes: members.some(erDiffers)
       ? `${notes}\n${t('page_team:teamOpt.card.erNote', ER_NOTE)}`
@@ -330,6 +338,8 @@ export function kqmTeamCardData({
       dpr: 'DPR',
       dps: 'DPS',
       rotation: t('page_team:teamOpt.kqm.share.rotation', 'Rotation'),
+      enemy: t('page_team:teamOpt.kqm.share.enemy', 'Enemy'),
+      infusion: t('page_team:teamOpt.kqm.share.infusion', 'Infusion'),
       notes: t('page_team:teamOpt.kqm.share.notes', 'Notes'),
       siteName,
     },

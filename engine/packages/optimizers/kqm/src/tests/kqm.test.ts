@@ -4,6 +4,8 @@ import {
   defaultEnergyCalculator,
 } from '@genshin-optimizer/engine/energy'
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import type { SimGear } from '@genshin-optimizer/engine/sim'
+import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import {
   itemConditionals,
   teamRotationNodes,
@@ -1009,6 +1011,11 @@ describe('KQM Standards builds', () => {
     const ranked = impossible.rankings[ayaka]!
     expect([...ranked.sets, ...ranked.weapons].some((o) => !o.unmet)).toBe(true)
     expect(ranked.sets[0].total).toBeCloseTo(impossible.after.total, 0)
+    // (one further from it than the chosen build is marked, and says so: its ER)
+    const further = [...ranked.sets, ...ranked.weapons].filter((o) => o.unmet)
+    expect(further.length).toBeGreaterThan(0)
+    for (const o of further)
+      expect(o.shortfalls?.map((s) => s.path.at(-1))).toContain('enerRech_')
   }, 300_000)
 
   it('uses calculator ER constraints for the actual weapons without applying manual reductions twice', async () => {
@@ -1106,6 +1113,73 @@ describe('KQM Standards builds', () => {
     // and its total is the team's with it, as a pick of it shows
     const picked = changed.weapon.key === 'FavoniusLance' ? favonius : other
     expect(changed.total).toBeCloseTo(picked.after.total, -1)
+  }, 300_000)
+
+  it('searches a teammate again when only the refinement changes its ER requirement (Favonius R1 against R5)', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const settings = defaultEnergyCalculator([ayaka, shenhe], 20)
+    settings.members[ayaka]!.skillUses = 2
+    settings.members[shenhe]!.skillUses = 2
+    settings.members[shenhe]!.burstEvery = 0
+    settings.members[shenhe]!.favoniusProcs = 2
+    teamOpt.kqm!.energySource = 'calculator'
+    teamOpt.kqm!.energyCalculator = settings
+    teamOpt.kqm!.energyRecharge = calculateEnergyRecharge(
+      [ayaka, shenhe],
+      settings
+    ).targets
+    teamOpt.kqm!.excludedWeapons = [
+      ...kqmWeapons(ayaka, undefined, { all: true })
+        .map((w) => w.key)
+        .filter((key) => key !== 'PrototypeRancour'),
+      ...kqmWeapons(shenhe, undefined, { all: true })
+        .map((w) => w.key)
+        .filter((key) => key !== 'FavoniusLance'),
+    ]
+    // (R1 ranked for comparison, the builds at R5)
+    teamOpt.kqm!.compareRefinements = {
+      [kqmWeaponGroup('FavoniusLance')!]: [1],
+    }
+    const result = (await run(database, teamId, teamOpt))!
+    expect(result.builds[shenhe]!.weapon).toMatchObject({
+      key: 'FavoniusLance',
+      refinement: 5,
+    })
+    const r1 = result.rankings[shenhe]!.weapons.find(
+      (o) => o.weapon.key === 'FavoniusLance' && o.weapon.refinement === 1
+    )!
+    expect(r1.compare).toBe(true)
+    // fewer procs at R1: Ayaka needs more ER, so her artifacts are searched again for it
+    expect(r1.team?.[ayaka]).toBeTruthy()
+    expect(r1.unmet).toBe(false)
+  }, 300_000)
+
+  it('weighs a Sacrificial play of another length by damage per second', async () => {
+    const { database, teamId, teamOpt } = setup()
+    teamOpt.kqm!.excludedWeapons = [
+      ...kqmWeapons(ayaka, undefined, { all: true })
+        .map((w) => w.key)
+        .filter((key) => key !== 'SacrificialSword' && key !== 'TheBlackSword'),
+      ...kqmWeapons(shenhe, undefined, { all: true })
+        .map((w) => w.key)
+        .filter((key) => key !== 'FavoniusLance'),
+    ]
+    // (her Sacrificial Sword's resets play the same hits in half the time)
+    const replay = ({ gear }: { gear: Partial<Record<string, SimGear>> }) => ({
+      attacks: teamOpt.attacks,
+      rotationTime: isSacrificialWeapon(gear[ayaka]?.weapon) ? 10 : 20,
+    })
+    const result = (await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      maxRounds: 2,
+      replay,
+    }))!
+    // (another sword's stats do more over the same hits, Sacrificial twice as much a second)
+    expect(result.builds[ayaka]!.weapon.key).toBe('SacrificialSword')
+    expect(result.played?.rotationTime).toBe(10)
   }, 300_000)
 
   it('quick search keeps Favonius among the contenders (what it frees teammates shows only later), and picks as a full search does', async () => {

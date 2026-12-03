@@ -161,7 +161,7 @@
     "name": "test Constelación 1",
     "description": {
       "0": "testCuando Dánica usa la <strong>«Habilidad de Entrada E2»</strong> o la <strong>«Habilidad de Campo E2»</strong>, recupera 20 puntos de Energía Elemental. Este efecto puede activarse una vez cada 14 s como máximo.",
-      "1": "Además, durante la <strong>Habilidad Definitiva</strong>, el efecto de fortalecimiento de <strong>sirvienta guardiana</strong> aumenta en un 80 %, y el de <strong>sirvienta guerrera</strong>, en un 120 %."
+      "1": "Además, durante la <strong>Habilidad Definitiva</strong>, el efecto de fortalecimiento de <strong>sirvienta guardiana</strong> aumenta en un 100 %, y el de <strong>sirvienta guerrera</strong>, en un 120 %."
     }
   },
   "constellation2": {

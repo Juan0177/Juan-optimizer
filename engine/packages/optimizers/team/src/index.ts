@@ -37,7 +37,7 @@ export {
 } from './sensitivity'
 export { meetsSetRules } from './setRules'
 export { optimizeTeam } from './solve'
-export { clearTeamOptSolveMemo } from './solveMemo'
+export { clearTeamOptSolveMemo, hash53 } from './solveMemo'
 export type {
   TeamOptEvaluation,
   TeamOptGearComparison,

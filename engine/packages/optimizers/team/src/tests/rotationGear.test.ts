@@ -496,6 +496,60 @@ describe('rotation gear activation', () => {
       )
     })
 
+    it("plays a damage proc weapon tried in a full search's weapon comparison, not only the worn one; a quick one shares the worn play", () => {
+      const database = new ArtCharDatabase(1, new SandboxStorage({}))
+      database.chars.set('Fischl', {
+        key: 'Fischl',
+        level: 90,
+        ascension: 6,
+        constellation: 0,
+        talent: { auto: 9, skill: 9, burst: 9 },
+      })
+      const teamCharId = database.teamChars.new('Fischl')
+      const teamId = database.teams.new({
+        loadoutData: [{ teamCharId } as LoadoutDatum],
+      })
+      const options = {
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        lock: false,
+      } as const
+      const stringless = database.weapons.new({
+        ...options,
+        key: 'TheStringless',
+        location: 'Fischl',
+      })
+      const harp = database.weapons.new({
+        ...options,
+        key: 'SkywardHarp',
+        location: '',
+      })
+      const replayIn = (fullSearch: boolean) =>
+        teamOptRotationForRun(database, {
+          teamId,
+          gender: 'F' as const,
+          teamOpt: { ...initTeamOpt(), optimizeWeapons: true, fullSearch },
+          rotation: {
+            names: [{ characterKey: 'Fischl' as const, name: 'Fischl' }],
+            text: 'Fischl N5 N5 N5 N5',
+            opener: '',
+            timing: { rotations: 1, edits: {} },
+            frameData: {},
+          },
+        })
+      const full = replayIn(true)
+      const procs = (weapon: string) =>
+        (
+          full?.forWeapons?.({ Fischl: database.weapons.get(weapon) })?.attacks
+            ?.Fischl ?? []
+        ).filter((a) => a.path[0] === 'weapon:SkywardHarp').length
+      expect(procs(harp)).toBe(1)
+      expect(procs(stringless)).toBe(0)
+      const quick = replayIn(false)
+      expect(quick?.forWeapons).toBeUndefined()
+    })
+
     it('skips a missed extra Skill immediately and omits its hits and particles', () => {
       const config = {
         rotation: parseRotation('Xingqiu E E?', [
@@ -685,6 +739,44 @@ describe('rotation gear activation', () => {
         simulateRotation({ ...config, sacrificial: false }).optionalSkills?.[0]
           ?.played
       ).toBe(false)
+    })
+
+    it('takes "E!" as a Sacrificial reset: a recast whatever the roll, once per weapon cooldown', () => {
+      const run = (text: string, weapon = 'SacrificialFragments') => {
+        const rotation = parseRotation(text, [
+          { characterKey: 'YumemizukiMizuki', name: 'YumemizukiMizuki' },
+        ])
+        expect(rotation.warnings).toEqual([])
+        return simulateRotation({
+          rotation,
+          members: ['YumemizukiMizuki'] as CharacterKey[],
+          constellations: { YumemizukiMizuki: 0 },
+          elements: { YumemizukiMizuki: 'anemo' as const },
+          repeats: 1,
+          gear: { YumemizukiMizuki: { weapon, refinement: 5 } },
+          // (every roll fails: only "!" recasts)
+          sacrificialRandom: () => 0.99,
+        })
+      }
+      const played = (sim: ReturnType<typeof run>) =>
+        sim.optionalSkills?.map((s) => s.played)
+      expect(played(run('YumemizukiMizuki E W2 E E?'))).toEqual([false])
+      expect(played(run('YumemizukiMizuki E W2 E E!'))).toEqual([true])
+      // (the weapon's 16 s cooldown at R5: nothing to reset with again so soon)
+      const twice = run('YumemizukiMizuki E W2 E E! W2 E E!')
+      expect(played(twice)).toEqual([true, false])
+      expect(
+        [...twice.notes].some((n) => n.includes('own cooldown was not over'))
+      ).toBe(true)
+      // (without a Sacrificial weapon it is an E?)
+      const plain = run(
+        'YumemizukiMizuki E W2 E E!',
+        'ThrillingTalesOfDragonSlayers'
+      )
+      expect(played(plain)).toEqual([false])
+      expect(
+        [...plain.notes].some((n) => n.includes('no Sacrificial weapon'))
+      ).toBe(true)
     })
 
     it('keeps the weapon cooldown across loops', () => {

@@ -46,10 +46,11 @@ export function teamRotationHits(
 
 /**
  * `teamRotationHits`, in slices of a few milliseconds with the page's other tasks between them (a
- * team's hits take up to a second)
+ * team's hits take up to a second); undefined once `isCancelled`
  */
 export async function teamRotationHitsAsync(
-  args: Parameters<typeof teamRotationHitSteps>
+  args: Parameters<typeof teamRotationHitSteps>,
+  isCancelled: () => boolean = () => false
 ): Promise<Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
   const steps = teamRotationHitSteps(...args)
   let slice = performance.now()
@@ -57,6 +58,7 @@ export async function teamRotationHitsAsync(
   while (!step.done) {
     if (performance.now() - slice > 8) {
       await yieldTask()
+      if (isCancelled()) return undefined
       slice = performance.now()
     }
     step = steps.next()
@@ -92,8 +94,6 @@ function* teamRotationHitSteps(
   const defaultActive =
     onField && memberKeys.includes(onField) ? onField : memberKeys[0]
   if (!defaultActive) return undefined
-  // one team calculation per group of hits (as `teamRotationNodes`)
-  const teams = new Map<string, ReturnType<typeof uiDataForTeam> | undefined>()
   const source = contextSource(database, teamId, gender, {
     arts,
     mainStatAssumptionLevel,
@@ -101,34 +101,22 @@ function* teamRotationHitSteps(
     bonusStats,
   })
   const snapshotFor = snapshotReader(source)
-  const teamFor = (
-    excluded: BuffRef[],
-    states: readonly (BuffRef & { value: string })[],
-    active: CharacterKey
-  ) => {
-    const key = `${groupKey(excluded, states)}@${active}`
-    if (!teams.has(key)) {
-      const teamData = getTeamDataWith(database, teamId, {
-        arts,
-        excluded,
-        states,
-        mainStatAssumptionLevel,
-        weapons,
-        bonusStats,
-      })
-      teams.set(
-        key,
-        teamData?.[active]
-          ? uiDataForTeam(
-              { [active]: teamData[active], ...teamData },
-              gender,
-              active
-            )
-          : undefined
-      )
+  // one team calculation per group of hits (as `teamRotationNodes`), one group at a time: a team's
+  // calculation can take tens of megabytes, and a rotation has dozens of groups
+  const groups = new Map<
+    string,
+    {
+      excluded: BuffRef[]
+      states: readonly (BuffRef & { value: string })[]
+      active: CharacterKey
+      hits: {
+        characterKey: CharacterKey
+        def: TeamOptAttack
+        hitMode: string
+        run: TeamOptHit
+      }[]
     }
-    return teams.get(key)
-  }
+  >()
   const result: Partial<Record<CharacterKey, TeamOptHit[][]>> = {}
   for (const { characterKey, teamChar } of members) {
     const list: TeamOptHit[][] = []
@@ -141,27 +129,51 @@ function* teamRotationHitSteps(
       const runs: TeamOptHit[] = []
       list.push(runs)
       for (const { hits, excluded } of attackSegments(def)) {
-        const team = teamFor(excluded, def.states ?? [], active)
-        const target = team?.[characterKey]?.target
-        const workerData = target?.data[0]
-        const node =
-          workerData &&
-          team &&
-          reactionAttackNode(
-            viewOf(team),
-            characterKey,
-            def,
-            teamChar.hitMode,
-            snapshotFor,
-            source
-          )
-        runs.push({
-          hits,
-          excluded,
-          hit: node && target ? target.get(node) : undefined,
-        })
-        yield
+        const states = def.states ?? []
+        const key = `${groupKey(excluded, states)}@${active}`
+        let group = groups.get(key)
+        if (!group) {
+          group = { excluded, states, active, hits: [] }
+          groups.set(key, group)
+        }
+        const run: TeamOptHit = { hits, excluded, hit: undefined }
+        runs.push(run)
+        group.hits.push({ characterKey, def, hitMode: teamChar.hitMode, run })
       }
+    }
+  }
+  for (const { excluded, states, active, hits } of groups.values()) {
+    const teamData = getTeamDataWith(database, teamId, {
+      arts,
+      excluded,
+      states,
+      mainStatAssumptionLevel,
+      weapons,
+      bonusStats,
+    })
+    const team = teamData?.[active]
+      ? uiDataForTeam(
+          { [active]: teamData[active], ...teamData },
+          gender,
+          active
+        )
+      : undefined
+    for (const { characterKey, def, hitMode, run } of hits) {
+      const target = team?.[characterKey]?.target
+      const workerData = target?.data[0]
+      const node =
+        workerData &&
+        team &&
+        reactionAttackNode(
+          viewOf(team),
+          characterKey,
+          def,
+          hitMode,
+          snapshotFor,
+          source
+        )
+      run.hit = node && target ? target.get(node) : undefined
+      yield
     }
   }
   return result
@@ -223,9 +235,11 @@ export function attackHitData(
   )
   const target = ui?.[characterKey]?.target
   if (!target) return undefined
+  // (its snapshots' and reaction contributors' teams with the same builds as its own)
   const source = contextSource(database, teamId, gender, {
+    ...overrides,
     mainStatAssumptionLevel,
-    bonusStats,
+    bonusStats: overrides?.bonusStats ?? bonusStats,
   })
   const node = reactionAttackNode(
     viewOf(ui),

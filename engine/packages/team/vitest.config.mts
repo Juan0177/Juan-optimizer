@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [nxViteTsPaths()],
   worker: { plugins: () => [nxViteTsPaths()] },
   test: {
+    name: 'engine-team',
     watch: false,
     globals: true,
     environment: 'node',

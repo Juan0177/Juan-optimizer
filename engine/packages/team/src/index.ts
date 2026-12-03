@@ -35,7 +35,7 @@ export {
   teamRuleOptions,
 } from './ruleConditionals'
 export { tabStartsWithoutEnergy } from './teamEnemy'
-export { replayTeamAttacks, writtenTeamReplay } from './teamReplay'
+export { writtenTeamReplay } from './teamReplay'
 export type { TeamOptHit } from './teamRotationHits'
 export {
   attackDamageOutcomes,
@@ -49,6 +49,7 @@ export {
   canWield,
   DEFAULT_WEAPON_MIN_LEVEL,
   DEFAULT_WEAPON_MIN_RARITY,
+  givesTeamEnergyRecharge,
   hasEnergyRequirement,
   isDefaultTeamOptWeapon,
   isEnergyWeapon,
@@ -65,6 +66,7 @@ export {
   teamStatFilters,
   weaponCalculatorImpact,
   withEnergyRelief,
+  withErTarget,
 } from './weapons'
 export type {
   KqmPlayed,

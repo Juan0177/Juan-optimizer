@@ -33,6 +33,31 @@ describe('WebGPU shader', () => {
     expect(most(/max\(/g)).toBeLessThanOrEqual(64)
   })
 
+  // a sweep of more than 2^32 matching builds would wrap the count past 0, under the cap, and its
+  // overflow (the CPU's turn) would be missed
+  it('counts candidates only while under their cap, so the count never wraps', () => {
+    const src = shaderSource(
+      [prod(2, dynRead('atk')), dynRead('atk')],
+      [1],
+      ['atk'],
+      {
+        base: {},
+        values: Object.fromEntries(
+          allArtifactSlotKeys.map((slot) => [slot, []])
+        ) as never,
+      },
+      undefined,
+      undefined,
+      0
+    )!
+    const adds = [...src.matchAll(/atomicAdd\(&CNT\[0\]/g)].map((m) => m.index!)
+    expect(adds.length).toBeGreaterThan(0)
+    for (const at of adds)
+      expect(src.slice(Math.max(0, at - 160), at)).toContain(
+        'atomicLoad(&CNT[0]) <= P.cap'
+      )
+  })
+
   // its own names (set counts c0…c4, rows w0…w4) must not hide the formula's
   it('names the steps of a long sum apart from its own variables', () => {
     const attacks = Array.from({ length: 400 }, (_, i) =>
@@ -113,7 +138,8 @@ describe('WebGPU shader', () => {
       0
     )!
     expect(src).not.toContain('min(min(')
-    expect(src).toContain('2.5*l0')
     expect(src).toContain('2.5*h0')
+    // only the high end is checked
+    expect(src).not.toContain('2.5*l0')
   })
 })

@@ -157,7 +157,7 @@
     "name": "test命座1",
     "description": {
       "0": "test達妮卡施放<strong>「登場技E2」</strong>或<strong>「在場技E2」</strong>時，為自身恢復20點元素能量。該效果每14秒至多觸發一次。",
-      "1": "此外，<strong>元素爆發</strong>中<strong>守護女僕</strong>強化效果提高80%，<strong>戰鬥女僕</strong>強化效果提高120%。"
+      "1": "此外，<strong>元素爆發</strong>中<strong>守護女僕</strong>強化效果提高100%，<strong>戰鬥女僕</strong>強化效果提高120%。"
     }
   },
   "constellation2": {

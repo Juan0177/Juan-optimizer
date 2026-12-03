@@ -154,7 +154,8 @@ it('applies the double-Anemo cooldown reduction to delayed abilities and charge 
     }),
   }
   const sim = run('Sucrose E E E', {
-    members: ['Sucrose', 'Prune'],
+    // (a party of 4: Elemental Resonance needs one)
+    members: ['Sucrose', 'Prune', 'Bennett', 'Xingqiu'],
     kits: { Sucrose: probe, Prune: kitModels.Prune },
   })
   expect(sim.actions.map((a) => a.start)).toEqual([0, 10, 105])

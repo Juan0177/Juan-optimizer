@@ -1,7 +1,7 @@
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { TILE } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, type Theme } from '@mui/material'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { numSx } from './ui'
 
 /** Each constellation's color, C1 to C5 (C6 is a gradient of its own) */
@@ -71,6 +71,45 @@ export function erPillSx(theme: Theme, state: 'met' | 'short' | 'none') {
             boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.1)}`,
           }),
   } as const
+}
+
+/**
+ * A member's talent levels (Normal Attack · Skill · Burst) as one badge, a level its constellations
+ * raise in the info color, as the character card shows it
+ */
+export function TalentBadge({
+  levels,
+}: {
+  levels: readonly { talent: string; level: number; boosted: boolean }[]
+}) {
+  return (
+    <Box
+      component="span"
+      sx={{
+        ...badgeBaseSx,
+        gap: 0.5,
+        color: 'text.primary',
+        bgcolor: alpha(giTokens.parchment, 0.07),
+        boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.16)}`,
+      }}
+    >
+      {levels.map(({ talent, level, boosted }, i) => (
+        <Fragment key={talent}>
+          {i > 0 && (
+            <Box component="span" aria-hidden sx={{ color: 'text.secondary' }}>
+              ·
+            </Box>
+          )}
+          <Box
+            component="span"
+            sx={boosted ? { color: 'info.main', fontWeight: 700 } : undefined}
+          >
+            {level}
+          </Box>
+        </Fragment>
+      ))}
+    </Box>
+  )
 }
 
 /** A quiet word beside the badges (TC, Kept) */
