@@ -132,6 +132,10 @@ export const [condA1ActiveInBurstPath, condA1ActiveInBurst] = cond(
   key,
   'condA1ActiveInBurst'
 )
+const a1_eleMas = min(
+  prod(percent(dm.passive1.eleMas_), tally.maxEleMas),
+  dm.passive1.maxEleMas
+)
 export const a1InBurst_eleMasDisp = greaterEq(
   input.asc,
   1,
@@ -145,14 +149,16 @@ export const a1InBurst_eleMasDisp = greaterEq(
         unequal(input.activeCharKey, key, 1)
       ),
       1,
-      min(
-        prod(percent(dm.passive1.eleMas_), tally.maxEleMas),
-        dm.passive1.maxEleMas
-      )
+      a1_eleMas
     )
   ),
   { path: 'eleMas', isTeamBuff: true }
 )
+/** A1's EM, its conditions aside: what the rotation simulator snapshots when the Shrine goes up */
+const a1OptNode = greaterEq(input.asc, 1, a1_eleMas, {
+  path: 'eleMas',
+  isTeamBuff: true,
+})
 const a1InBurst_eleMas = equal(
   input.activeCharKey,
   target.charKey,
@@ -282,6 +288,9 @@ export const dmgFormulas = {
       'skill',
       triKarmaAddl
     ),
+  },
+  passive1: {
+    a1OptNode,
   },
   passive2: {
     a4Karma_dmg_,

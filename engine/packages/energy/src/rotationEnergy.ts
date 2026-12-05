@@ -1,4 +1,4 @@
-import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
+import type { SimulationResult } from '@genshin-optimizer/engine/sim'
 import { energyCalcData } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -10,6 +10,7 @@ import type {
   TeamOptOpeningEnergy,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
+import { attackEnergyFromRotation } from './attackEnergy'
 import { burstEnergyFrames } from './burstEnergyFrames'
 import { defaultSkillMode, SKILL_FLAT_ENERGY } from './calculatorSettings'
 import { energySkillConstellation } from './energyCalc'
@@ -65,89 +66,6 @@ export interface RotationEnergy {
       >
     >
   >
-}
-
-/**
- * Normal and Charged Attack energy (gcsim/kqmsim `SetupOnNormalHitEnergy`, the game's): a hit has
- * a chance to restore 1 flat Energy to its attacker. The chance starts at 0 (10% with a sword),
- * grows by the weapon's step with each miss and is reset by a success or by a swap; a success
- * starts a 12-frame pause for the whole party.
- */
-const ATTACK_ENERGY: Record<string, { base: number; step: number }> = {
-  sword: { base: 0.1, step: 0.05 },
-  claymore: { base: 0, step: 0.1 },
-  polearm: { base: 0, step: 0.04 },
-  bow: { base: 0, step: 0.05 },
-  catalyst: { base: 0, step: 0.1 },
-}
-
-/** Runs of the rotation's hits the random energy is averaged over (seeded: the same each time) */
-const ATTACK_ENERGY_RUNS = 400
-
-/**
- * Each member's expected Energy a rotation from its Normal and Charged Attack hits in the played
- * rotation (the random energy above, averaged over seeded runs of the same hits)
- */
-export function attackEnergyFromRotation(
-  sim: Pick<SimulationResult, 'start' | 'frames' | 'hits' | 'swaps'>,
-  keys: readonly CharacterKey[],
-  rotations = 1,
-  onGain?: (frame: number, character: CharacterKey, amount: number) => void
-): Partial<Record<CharacterKey, number>> {
-  const start = sim.start
-  const end = sim.start + sim.frames
-  const hits = sim.hits
-    .filter(
-      (h) =>
-        (h.tag === 'normal' || h.tag === 'charged') &&
-        !h.path[0].startsWith('_') &&
-        keys.includes(h.characterKey) &&
-        h.t < end
-    )
-    .sort((a, b) => a.t - b.t)
-  if (!hits.length) return {}
-  const swaps = (sim.swaps ?? []).map((s) => s.start).sort((a, b) => a - b)
-  const rule = (k: CharacterKey) =>
-    ATTACK_ENERGY[getCharStat(k).weaponType] ?? ATTACK_ENERGY['sword']
-  const totals = new Map<CharacterKey, number>()
-  const procs = onGain && new Map<SimHit, number>()
-  for (let run = 0; run < ATTACK_ENERGY_RUNS; run++) {
-    // (a small seeded generator: mulberry32)
-    let seed = (run + 1) * 0x9e3779b9
-    const random = () => {
-      seed = (seed + 0x6d2b79f5) | 0
-      let x = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
-      return ((x ^ (x >>> 14)) >>> 0) / 4294967296
-    }
-    const chance = new Map<CharacterKey, number>()
-    let pauseUntil = Number.NEGATIVE_INFINITY
-    let swap = 0
-    for (const h of hits) {
-      for (; swap < swaps.length && swaps[swap] <= h.t; swap++) chance.clear()
-      if (h.t < pauseUntil) continue
-      const k = h.characterKey
-      const { base, step } = rule(k)
-      const p = chance.get(k) ?? base
-      if (random() > p) {
-        chance.set(k, p + step)
-        continue
-      }
-      chance.set(k, base)
-      pauseUntil = h.t + 12
-      if (h.t >= start) {
-        totals.set(k, (totals.get(k) ?? 0) + 1)
-        procs?.set(h, (procs.get(h) ?? 0) + 1)
-      }
-    }
-  }
-  const per = Math.max(1, rotations) * ATTACK_ENERGY_RUNS
-  if (onGain && procs)
-    for (const [hit, count] of procs)
-      onGain(hit.t, hit.characterKey, count / ATTACK_ENERGY_RUNS)
-  return Object.fromEntries(
-    [...totals].map(([k, n]) => [k, Math.round((n / per) * 100) / 100])
-  )
 }
 
 export interface EnergyEventCollector {
@@ -261,7 +179,9 @@ export function energyFromRotation(
     frame: number,
     element: ElementKey,
     amount: number,
-    variance: number
+    variance: number,
+    source: CharacterKey,
+    turret?: boolean
   ) =>
     trace?.add({
       kind: 'particle',
@@ -270,6 +190,8 @@ export function energyFromRotation(
       amount,
       variance,
       catcher: timelineCatcher(frame),
+      source,
+      ...(turret && { turret: true }),
     })
   const field = fieldFrames(sim, keys)
   const total = keys.reduce((n, k) => n + (field.get(k) ?? 0), 0)
@@ -569,7 +491,9 @@ export function energyFromRotation(
               h.t + particleDelay(key),
               getCharEle(key),
               count,
-              data.skills[member.skillMode!]?.variance ?? 0
+              data.skills[member.skillMode!]?.variance ?? 0,
+              key,
+              true
             )
         }
       member.turretParticles = Math.round((made / per) * 100) / 100
@@ -640,14 +564,17 @@ export function energyFromRotation(
               hit + (second + 1) * 60 + particleDelay(key),
               element,
               skill.perSecond * Math.min(1, duration - second),
-              skill.variance
+              skill.variance,
+              key,
+              true
             )
         } else if (skill.particles)
           particlesAt(
             hit + particleDelay(key),
             element,
             skill.particles,
-            skill.variance
+            skill.variance,
+            key
           )
       })
       const flat = SKILL_FLAT_ENERGY[key]

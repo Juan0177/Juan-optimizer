@@ -202,7 +202,12 @@
     "summaryRes": "RES",
     "summaryInnateAura": "Innata",
     "resImmune": "immune",
-    "summaryInnateAuraOf": "{{element}} innato"
+    "summaryInnateAuraOf": "{{element}} innato",
+    "summaryCustom": "Nemico personalizzato",
+    "summaryNoDefRed": "Nessuna riduzione di DIF",
+    "summaryNoDefIgn": "Nessuna DIF ignorata",
+    "summaryFreezable": "Si può congelare",
+    "summaryNoInnateAura": "Nessuna aura innata"
   },
   "teamComponents": {
     "teamBuffs": "Buff di squadra ricevuti",
@@ -314,7 +319,11 @@
         "consFindingStats": "Provate {{count}}{{best}}…",
         "consPreviewLen": "Rotazione simulata: {{time}} s",
         "enemy": "Nemico",
-        "infusion": "Infusione"
+        "infusion": "Infusione",
+        "colMember": "Membro",
+        "colWeapon": "Arma",
+        "colSets": "Manufatti",
+        "perRotation": "Per rotazione"
       },
       "minEr": "ER min.",
       "erShort": "ER",
@@ -853,7 +862,8 @@
       "erPill": "ER {{value}}%",
       "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e il Viaggiatore C6, 5★ standard C2, 5★ dell'evento con costellazione gratuita C1, gli altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti +20 allo standard scelto qui sotto ({{standard}}).",
       "takenFrom": "Presa da",
-      "optionFurther": "Più lontana dai requisiti della squadra rispetto alla build scelta"
+      "optionFurther": "Più lontana dai requisiti della squadra rispetto alla build scelta",
+      "finishedTab": "Build KQM pronte"
     },
     "card": {
       "button": "Card della squadra",
@@ -1039,7 +1049,11 @@
       "damageByMember": "Danno per membro",
       "talents": "Talenti: Attacco normale {{auto}}, Abilità elementale {{skill}}, Tripudio elementale {{burst}}",
       "weaponCopyTip": "usa anche quest'arma e la tiene: questa build richiede un'altra copia (Equipaggia lascia a questo membro la sua arma).",
-      "weaponCopy": "Un'altra copia"
+      "weaponCopy": "Un'altra copia",
+      "levelShort": "Liv.",
+      "level": "Livello {{level}}",
+      "levelBelow": "Livello {{level}}, sotto il {{max}} (la sua ascensione arriva fino a {{cap}})",
+      "enemyNowTip": "Il nemico ora"
     },
     "editor": {
       "close": "Chiudi",
@@ -1454,7 +1468,28 @@
       "stacksByDamage": "per danno",
       "polestarStacksTipBonus": "Accumuli medi: mentre il campo è attivo, inclusi {{bonus}}.",
       "polestarBonus": "+{{stacks}} da {{name}}",
-      "ofHits": "dei colpi"
+      "ofHits": "dei colpi",
+      "energyWait": "Aspetta {{seconds}} s l'energia",
+      "energyWaitNote": "{{action}} richiede la barra piena",
+      "energyAt": "Energia con il {{er}}% di ER",
+      "energyLegend": "● raccolte  ○ particelle fuori campo",
+      "energy": "Energia",
+      "particles": "particelle",
+      "caught": "Raccolte",
+      "offField": "Fuori campo",
+      "gaugeFull": "Piena",
+      "gauge": "Barra",
+      "burst": "Tripudio",
+      "burstNever": "Mai abbastanza entro 30 s",
+      "energyShow": "Mostra l'energia",
+      "energyShowNote": "Con l'ER di ogni build",
+      "energyWorkingTip": "Calcolo dell'energia…",
+      "buildEr": "ER della build",
+      "energyHide": "Clicca per nascondere",
+      "energyWorking": "Energia…",
+      "energyNever": "Un Tripudio non ha mai l'energia",
+      "energyWaited": "Aspetta {{seconds}} s l'energia",
+      "energyEnough": "Energia sufficiente"
     },
     "member": {
       "setsCount": "{{allowed}}/{{total}} set",
@@ -1608,7 +1643,8 @@
       "setupSaved": "Le impostazioni si salvano mentre le modifichi.",
       "weaponCandidate": "arma candidata {{weapon}}/{{weapons}}",
       "autoRankTip": "Confronta in automatico armi e set di manufatti alternativi appena finisce l'ottimizzazione della squadra.",
-      "autoRank": "Classifica automatica dell'equipaggiamento"
+      "autoRank": "Classifica automatica dell'equipaggiamento",
+      "buildsPerSecond": "{{rate}} build/s"
     },
     "runDialog": {
       "anyMain": "Qualsiasi",
@@ -1941,10 +1977,10 @@
       "fullBuilds": "Passaggio {{pass}} · build KQM per le migliori {{total}} · {{done}} di {{total}}",
       "fullConverged": "la migliore a portata",
       "fullNote": "Finché niente a portata è migliore, ognuna con le sue build KQM (fino a {{minutes}} min)",
-      "fullRound": "Passaggio {{pass}} · partenza {{start}} di {{starts}} · giro {{round}} · {{played}} rotazioni giocate",
+      "fullRound": "Passaggio {{pass}} · {{stage}} · giro {{round}} · {{played}} rotazioni giocate",
       "fullStarting": "Passaggio {{pass}} · avvio…",
-      "fullStarts": "Passaggio {{pass}} · prova di tutti gli altri ordini e dei modelli",
-      "how": "Gioca migliaia di rotazioni a un cambiamento dalla tua, poi dalle migliori (quello che le lasci cambiare: l'ordine, i membri che tornano in campo, le sequenze di attacchi, le abilità e le opzioni dei kit), con le build KQM mostrate. Una rotazione che richiede meno Ricarica di energia (un supporto giocato subito prima del membro che raccoglie le sue particelle) guadagna le statistiche di danno che libera, una che ne richiede di più le paga. Il tuo DPS principale tiene il suo Tripudio e il suo tempo in campo, e una rotazione non può richiedere più Ricarica di energia di quella che le build possono dare. Le migliori ricevono poi le loro build KQM e vengono classificate per il DPS che fanno con quelle. Rapida si ferma al limite di tempo. Completa prova anche i tuoi passi in tutti gli altri ordini e i modelli della squadra, sale dalla migliore di ognuno finché nessun cambiamento alle rotazioni migliori è meglio e anche un giro più ampio non trova niente, e cerca di nuovo con le build della migliore finché resta la migliore: la rotazione migliore a portata del tuo piano (non tutte le rotazioni possibili).",
+      "fullStarts": "Passaggio {{pass}} · gioca la rotazione da cui parte",
+      "how": "Prima gioca altri piani per la tua rotazione: i modelli della squadra, i tuoi passi in altri ordini, le cadenze del Tripudio, le particelle convogliate al membro la cui Ricarica di energia costa di più, e i buff ordinati per durare sul tuo DPS principale. Poi gioca migliaia di rotazioni a un cambiamento dalla migliore di ogni piano (quello che le lasci cambiare: l'ordine, i membri che tornano in campo, le sequenze di attacchi, le abilità e le opzioni dei kit, la cadenza del Tripudio), con le build KQM mostrate. Una rotazione che richiede meno Ricarica di energia guadagna le statistiche di danno che libera (Sabbie ER scambiate con altre, oltre quello che le secondarie possono tenere), una che ne richiede di più le paga. Il tuo DPS principale tiene il suo Tripudio e il suo tempo in campo, e una rotazione non può richiedere più Ricarica di energia di quella che una build KQM può raggiungere. Le migliori di piani diversi ricevono poi le loro build KQM e vengono classificate per il DPS che fanno con quelle. Rapida si ferma al limite di tempo. Completa va avanti finché nessun cambiamento alle rotazioni migliori è meglio e anche un giro più ampio non trova niente, e cerca di nuovo con le build della migliore finché resta la migliore: la rotazione migliore a portata del tuo piano (non tutte le rotazioni possibili).",
       "kindActions": "Abilità e opzioni dei kit",
       "kindActionsTip": "Abilità, Tripudi, scatti e salti aggiunti, tolti o spostati nel turno di un membro, e opzioni dei kit (un'Abilità tenuta premuta)",
       "kindAttacks": "Sequenze di attacchi",
@@ -1965,7 +2001,7 @@
       "ownTip": "Con le sue build KQM: {{own}} DPS, contro {{run}} con quelle della tua rotazione. Con le build della tua esecuzione fa {{dps}} DPS.",
       "played": "{{played}} rotazioni giocate",
       "playedTip": "Giocata con le build della tua esecuzione KQM.",
-      "progress": "Giro {{round}} · {{played}} rotazioni giocate",
+      "progress": "Giro {{round}} · {{stage}} · {{played}} rotazioni giocate",
       "quick": "Rapida",
       "rounds": "tutti i giri giocati",
       "soFar": "Rotazioni migliori finora",
@@ -1980,7 +2016,7 @@
       "use": "Usa",
       "yours": "La tua rotazione",
       "teamErOver": "Più del {{has}}% della sua build: le build trovate per questa rotazione dal tuo inventario ne richiedono di più",
-      "teamHow": "Gioca migliaia di rotazioni a un cambiamento dalla tua, poi dalle migliori (quello che le lasci cambiare: l'ordine, i membri che tornano in campo, le sequenze di attacchi, le abilità e le opzioni dei kit), con le build della tua ultima esecuzione. Il tuo DPS principale tiene il suo Tripudio e il suo tempo in campo, e una rotazione non può richiedere più Ricarica di energia di quella che le build possono dare. Le migliori ricevono poi build fatte con i tuoi manufatti e le tue armi (un'esecuzione di Ottimizza squadra con quella rotazione, le tue impostazioni e i tuoi requisiti così come sono) e vengono classificate per il DPS che fanno con quelle. Rapida si ferma al limite di tempo. Completa prova anche i tuoi passi in tutti gli altri ordini e i modelli della squadra, sale dalla migliore di ognuno finché nessun cambiamento alle rotazioni migliori è meglio e anche un giro più ampio non trova niente, e cerca di nuovo con le build della migliore finché resta la migliore: la rotazione migliore a portata del tuo piano (non tutte le rotazioni possibili).",
+      "teamHow": "Prima gioca altri piani per la tua rotazione: i modelli della squadra, i tuoi passi in altri ordini, le cadenze del Tripudio, le particelle convogliate al membro la cui Ricarica di energia costa di più, e i buff ordinati per durare sul tuo DPS principale. Poi gioca migliaia di rotazioni a un cambiamento dalla migliore di ogni piano (quello che le lasci cambiare: l'ordine, i membri che tornano in campo, le sequenze di attacchi, le abilità e le opzioni dei kit, la cadenza del Tripudio), con le build della tua ultima esecuzione. Il tuo DPS principale tiene il suo Tripudio e il suo tempo in campo, e una rotazione non può richiedere più Ricarica di energia di quella che i tuoi manufatti possono dare. Le migliori di piani diversi ricevono poi build fatte con i tuoi manufatti e le tue armi (un'esecuzione di Ottimizza squadra con quella rotazione, le tue impostazioni e i tuoi requisiti così come sono) e vengono classificate per il DPS che fanno con quelle. Rapida si ferma al limite di tempo. Completa va avanti finché nessun cambiamento alle rotazioni migliori è meglio e anche un giro più ampio non trova niente, e cerca di nuovo con le build della migliore finché resta la migliore: la rotazione migliore a portata del tuo piano (non tutte le rotazioni possibili).",
       "teamNeedsRun": "Prima ottimizza la squadra: la ricerca parte dalle build che trova e le usa come base.",
       "teamNoneFull": "Nessuna rotazione migliore a portata: la tua è la migliore con build fatte dal tuo inventario.",
       "teamOwnTip": "Con build sue fatte dal tuo inventario: {{own}} DPS, contro {{run}} con quelle della tua rotazione. Con le build della tua esecuzione fa {{dps}} DPS.",
@@ -1997,7 +2033,25 @@
       "vsReplay": "contro {{dps}} DPS · {{method}}",
       "estimate": "stima",
       "replay": "stesse build",
-      "teamEstimateTip": "Con le build della tua esecuzione fa {{dps}} DPS; con build adattate alla ricarica di energia che le serve farebbe circa {{estimate}}."
+      "teamEstimateTip": "Con le build della tua esecuzione fa {{dps}} DPS; con build adattate alla ricarica di energia che le serve farebbe circa {{estimate}}.",
+      "cadenceOptional": "quando è pronto",
+      "cadenceNone": "tolto",
+      "cadenceEvery": "a ogni rotazione",
+      "changeOrder": "Un altro ordine",
+      "changeVisits": "{{name}} in campo {{from}} → {{to}} volte",
+      "changeCadence": "Tripudio di {{name}} {{cadence}}",
+      "changeAttacks": "Attacchi di {{name}}",
+      "changeEr": "ER di {{name}} {{from}} → {{to}}%",
+      "manualEr": "I tuoi requisiti di Ricarica di energia sono scritti a mano, quindi una rotazione che richiede meno ER qui non guadagna niente. Con il calcolatore ER (Automatico) la ricerca conta quello che liberano le particelle convogliate e le cadenze del Tripudio.",
+      "stagePlans": "altri piani",
+      "stageWiden": "un giro più ampio",
+      "stageClimb": "in salita",
+      "kindCadence": "Cadenza del Tripudio",
+      "kindCadenceTip": "Un Tripudio usato solo quando è pronto («Q?»: ogni 2ª rotazione, come lo conta il calcolatore ER) o tolto, e uno usato quando è pronto rimesso a ogni rotazione. Una cadenza impostata a mano nel calcolatore ER resta.",
+      "clearVs": "{{seconds}} s per sconfiggerlo ({{change}} s)",
+      "clear": "{{seconds}} s per sconfiggerlo",
+      "firstFound": "Una prima rotazione migliore per questa (+{{gain}}%), usata come apertura contata:",
+      "openerFound": "Un'apertura migliore per questa (+{{gain}}%), usata insieme:"
     },
     "versions": {
       "cancel": "Annulla",
@@ -2148,7 +2202,9 @@
       "rankingWait": "Ricerca di armi e set di manufatti alternativi nel tuo inventario…",
       "rankStale": "Esegui di nuovo Ottimizza squadra per classificare l'equipaggiamento con queste impostazioni.",
       "noWeapons": "In questa esecuzione non sono state confrontate altre armi: spuntane di più tra le armi dell'esecuzione.",
-      "noSets": "In questa esecuzione non sono stati confrontati altri set di manufatti."
+      "noSets": "In questa esecuzione non sono stati confrontati altri set di manufatti.",
+      "viewPieces": "I suoi manufatti",
+      "piecesNew": "Non nella build mostrata ora"
     },
     "compare": {
       "everyShort": "Sempre",
@@ -2352,6 +2408,40 @@
       "colWeapon": "Arma",
       "colSets": "Set",
       "pictureButton": "Immagine"
+    },
+    "timedEr": {
+      "how": "Come funziona",
+      "title": "È cambiato il calcolo predefinito dell'energia",
+      "line": "L'ER ora si calcola con la Rotazione a tempo: più affidabile.",
+      "see": "Guarda come funziona",
+      "dismiss": "Chiudi",
+      "dialogTitle": "Come si calcola l'energia",
+      "dialogLine": "Una rotazione d'esempio, col metodo vecchio e con quello nuovo.",
+      "close": "Chiudi",
+      "exampleTitle": "La rotazione d'esempio",
+      "exampleLine": "Una rotazione di 20 s. Un membro usa il Tripudio a 0 s e a 12 s, e ogni Tripudio costa {{cost}} di energia. Ogni 2 s arriva una particella.",
+      "legendBurst": "Tripudio ({{cost}} di energia)",
+      "legendOrb": "Particelle: +{{gain}} di energia ciascuna",
+      "tryEr": "Prova un'ER",
+      "markNeed": "{{need}}%: basta",
+      "old": "Vecchio",
+      "looksEnough": "Sembra bastare",
+      "notEnough": "Non basta",
+      "averageHow": "Somma tutta la rotazione: {{count}} particelle × {{gain}} = {{total}} di energia, per 2 Tripudi che ne richiedono {{needed}}.",
+      "new": "Nuovo · più affidabile",
+      "enough": "Basta",
+      "short": "ne mancano {{short}}",
+      "timedOk": "Segue la barra: ogni Tripudio ha i suoi {{cost}} quando viene lanciato.",
+      "timedHow": "Segue la barra: è piena prima dei 12 s, quindi si perdono {{lost}} di energia. Prima del Tripudio successivo, che ne richiede {{cost}}, ne arrivano solo {{energy}}.",
+      "outcomeShort": "Con il {{er}}% di ER il metodo vecchio dice che basta, ma il secondo Tripudio non si può lanciare in tempo. Il metodo nuovo chiede il {{need}}% di ER.",
+      "outcomeOk": "Con il {{er}}% di ER ogni Tripudio ha la sua energia in tempo: i due metodi sono d'accordo.",
+      "backTitle": "Per tornare indietro",
+      "backLine": "Calcolatore ER › Metodo di calcolo",
+      "backNote": "Ogni squadra tiene la sua scelta.",
+      "done": "Ho capito",
+      "total": "Totale della rotazione",
+      "needed": "2 Tripudi richiedono {{needed}}",
+      "burstN": "Tripudio {{n}}"
     }
   },
   "tcNoOptimize": {
@@ -2539,7 +2629,12 @@
     "resAllElements": "Tutti gli elementi",
     "innateAura": "Aura innata",
     "innateAuraHint": "Sempre sul nemico, come l'elemento di uno Slime: ogni colpo che applica un elemento reagisce con essa.",
-    "innateAuraNone": "Nessuna"
+    "innateAuraNone": "Nessuna",
+    "gameMode": "Modalità di gioco",
+    "gameModeAbyss": "Abisso a spirale",
+    "gameModeAbyssTip": "I nemici lasciano particelle di energia: 9 nel tempo per sconfiggerli, nel calcolatore ER.",
+    "gameModeStygian": "Battaglia nel regno oscuro",
+    "gameModeStygianTip": "Il boss non lascia particelle di energia: 0 nel calcolatore ER."
   },
   "teamLink": {
     "buffs": "Buff extra",
@@ -2639,5 +2734,6 @@
       "unknown": "I personaggi di questa vetrina non sono ancora in Juan-optimizer.",
       "fail": "Impossibile raggiungere Enka.Network. Riprova tra un momento."
     }
-  }
+  },
+  "oldVersion": "Questa pagina usa una versione vecchia: ricarica per avere l'ultima"
 }

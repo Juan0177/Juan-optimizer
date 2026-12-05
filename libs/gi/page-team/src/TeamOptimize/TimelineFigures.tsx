@@ -14,6 +14,7 @@ import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   attackHitData,
   getTeamDataWith,
+  momentTargets,
   teamOptBonusStats,
   teamOptMembers,
   teamRotationNodes,
@@ -279,14 +280,18 @@ export function useMomentFigures(
     }
     const timer = setTimeout(() => {
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      const data = getTeamDataWith(database, teamId, {
+      const builds = {
         ...overrides,
-        // (the ones on all rotation too: what they give is read in this data)
-        states: [...moment.states, ...(moment.always ?? [])],
-        excluded: moment.excluded,
         mainStatAssumptionLevel: level,
         bonusStats:
           overrides?.bonusStats ?? teamOptBonusStats({ bonusStats }, keys),
+      }
+      // (the ones on all rotation too: what they give is read in this data)
+      const states = [...moment.states, ...(moment.always ?? [])]
+      const data = getTeamDataWith(database, teamId, {
+        ...builds,
+        states,
+        excluded: moment.excluded,
       })
       if (!data) return
       const active =
@@ -297,11 +302,21 @@ export function useMomentFigures(
         gender,
         active
       )
+      // (each member's stats as a hit of theirs then takes them: the owners' snapshots in)
+      const targets = momentTargets(
+        database,
+        teamId,
+        gender,
+        ui,
+        { onField: active, states, excluded: moment.excluded },
+        moment.snapshots ?? {},
+        builds
+      )
       if (withStats)
         setStats(
           Object.fromEntries(
             keys.flatMap((characterKey) => {
-              const target = ui[characterKey]?.target
+              const target = targets[characterKey]
               if (!target) return []
               const found = new Map(basicStats(target))
               const list = [
@@ -341,9 +356,42 @@ export function useMomentFigures(
       if (known.current.basis.some((x, i) => x !== basis[i]))
         known.current = { basis, map: new Map() }
       const map = new Map(known.current.map)
-      for (const buff of [...moment.states, ...(moment.always ?? [])]) {
+      const snapshots = Object.values(moment.snapshots ?? {}).flat()
+      /**
+       * A snapshotted buff's owner as it was when the buff was applied, the buff itself on: what
+       * it gives, as the damage takes it
+       */
+      const capturedOwner = (
+        buff: (typeof states)[number],
+        owner: CharacterKey
+      ) => {
+        const snapshot = snapshots.find(
+          (s) =>
+            s?.buff?.owner === buff.owner &&
+            s.buff.path.join('.') === buff.path.join('.')
+        )
+        if (!snapshot) return undefined
+        const then = getTeamDataWith(database, teamId, {
+          ...builds,
+          states: [
+            ...snapshot.states.filter(
+              (s) =>
+                s.owner !== buff.owner ||
+                s.path.join('.') !== buff.path.join('.')
+            ),
+            buff,
+          ],
+        })
+        const field = snapshot.onField
+        return then?.[field]
+          ? uiDataForTeam({ [field]: then[field], ...then }, gender, field)[
+              owner
+            ]?.target
+          : undefined
+      }
+      for (const buff of states) {
         const owner = buff.owner === 'team' ? active : buff.owner
-        const target = ui[owner]?.target
+        const target = capturedOwner(buff, owner) ?? ui[owner]?.target
         if (!target) continue
         const { fields } = describeTimed(
           { owner: buff.owner, path: buff.path },

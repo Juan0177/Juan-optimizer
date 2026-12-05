@@ -1,8 +1,21 @@
-import type { ActionResult, SimContext } from '../types'
+import type { ActionResult, SimBuffSnapshot, SimContext } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/sucrose, main as of 2026-11-10. */
+
+/**
+ * A4's EM for the others: 20% of hers when a hit applies it (game: the modifier's EM is her
+ * NONEXTRA EM on attach; gcsim's a4 the same)
+ */
+const a4Snapshot = (ctx: SimContext): SimBuffSnapshot[] => [
+  {
+    stat: 'eleMas',
+    path: ['display', 'passive2', 'asc4OptNode'],
+    level: 'total',
+    recipients: ctx.members.filter((m) => m !== 'Sucrose'),
+  },
+]
 
 const sucroseNormals: NormalHit[] = [
   { hitmarks: [17], toNormal: 17, toCharged: 20, toAbil: 17, frames: 28 },
@@ -121,7 +134,9 @@ export const kit = defineKit({
           label: 'Astable Anemohypostasis Creation-6308',
         })
         // A4: the party's EM for 8 s after a skill hit (the sheet's skillHit cond)
-        ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', 42, 8 * 60)
+        ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', 42, 8 * 60, {
+          snapshot: a4Snapshot(ctx),
+        })
         // Hexerei: the party's DMG for 15 s after the Skill (the sheet's lockAfterSkill cond)
         ctx.buff('Sucrose', ['Sucrose', 'lockAfterSkill'], 'on', 0, 15 * 60)
         return {
@@ -180,7 +195,9 @@ export const kit = defineKit({
             label: 'Forbidden Creation (DoT)',
             statSnapshots,
           })
-          ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', t, 8 * 60)
+          ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', t, 8 * 60, {
+            snapshot: a4Snapshot(ctx),
+          })
           ctx.at(t, (c) => {
             if (!s.absorption) return
             c.hit(0, {

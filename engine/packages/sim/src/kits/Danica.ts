@@ -1,5 +1,10 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ActionResult, SimContext, SimHit } from '../types'
+import type {
+  ActionResult,
+  SimBuffSnapshot,
+  SimContext,
+  SimHit,
+} from '../types'
 import { defineKit } from '../types'
 import {
   KQMSIM,
@@ -156,11 +161,16 @@ const set = (c: SimContext, name: string, value: string) =>
   c.state('Danica', ['Danica', name], value)
 const radiance = (c: SimContext) =>
   set(c, 'a0StellarRadianceSc', c.radiance === 'conduct' ? 'on' : '')
+/** Royal Guard's party ATK, as a total (its sheet node) */
+const GUARD_SNAPSHOT: SimBuffSnapshot[] = [
+  { stat: 'atk', path: ['display', 'burst', 'defenseAtk'], level: 'total' },
+]
 /**
  * The form's conditionals. The Burst's enhancement is live (dump UNIQUE_Danica_FormalDress_State,
  * 20 s from the cast in any form): while Danica is in a form and in Radiance (its StarMode_State,
  * checked every 0.1 s), the form's Guard_State or Combat_State is on, and Combat_State's onAdded
- * fills Will to Cleanse.
+ * fills Will to Cleanse. Guard_State's onAdded sets the party's ATK bonus from her
+ * FIGHT_PROP_CUR_ATTACK once: it keeps that value while it lasts (`_royalGuard`).
  */
 function syncMaid(c: SimContext, s: State) {
   const lit = !!s.maid && c.now < s.burstEnd && c.radiance === 'conduct'
@@ -169,6 +179,12 @@ function syncMaid(c: SimContext, s: State) {
   set(c, 'maidForm', s.maid)
   set(c, 'burstEnhanced', lit ? 'on' : '')
   set(c, 'a4Stacks', s.maid === 'battle' && s.a4 ? String(s.a4) : '')
+  c.state(
+    'Danica',
+    ['Danica', '_royalGuard'],
+    lit && s.maid === 'defense' ? 'on' : '',
+    GUARD_SNAPSHOT
+  )
 }
 /** The Royal Aegis (UNIQUE_Danica_GuardMaid_Shield_Main, a party shield) until the Anchor ends */
 function aegisOn(c: SimContext, s: State, label: string) {

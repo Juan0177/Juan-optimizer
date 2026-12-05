@@ -89,17 +89,26 @@ let idleTimer: ReturnType<typeof setTimeout> | undefined
 let inlineRunning = false
 
 const cores = () => globalThis.navigator?.hardwareConcurrency || 4
-/** The most builders one can choose (the page and the searches need a core too) */
-export const kqmBuildThreadsMax = () => Math.max(1, Math.min(cores() - 1, 8))
+const deviceMemoryGb = () =>
+  (globalThis.navigator as { deviceMemory?: number } | undefined)
+    ?.deviceMemory ?? 8
+/**
+ * The most builders one can choose: Chrome shares one 4 GB V8 pointer-compression cage across
+ * the page and every dedicated worker (search workers and the replay worker run beside builders),
+ * so cap builders at 4 on 8 GB+ devices (2 on 4 GB, 1 below) to prevent renderer OOM crashes.
+ */
+export const kqmBuildThreadsMax = () => {
+  const memory = deviceMemoryGb()
+  const cap = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
+  return Math.max(1, Math.min(cores() - 1, cap))
+}
 /**
  * The builders this device gets by default: the searches' workers run beside them, and each
  * builder holds the game data and a database copy (~190 MB at a run's peak), so fewer on a device
  * with less memory (in GB, as the browser rounds it)
  */
 export function kqmBuildThreadsAuto() {
-  const memory =
-    (globalThis.navigator as { deviceMemory?: number } | undefined)
-      ?.deviceMemory ?? 8
+  const memory = deviceMemoryGb()
   const most = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
   return Math.max(1, Math.min(cores() - 2, most))
 }
@@ -143,9 +152,7 @@ function poolSize() {
  * even when KQM build threads are manually raised to 6–8.
  */
 function maxInvestWorkers() {
-  const memory =
-    (globalThis.navigator as { deviceMemory?: number } | undefined)
-      ?.deviceMemory ?? 8
+  const memory = deviceMemoryGb()
   return memory >= 8 ? 4 : memory >= 4 ? 2 : 1
 }
 function investPoolSize() {
@@ -172,12 +179,18 @@ function trimIdleBuilders(maxSlots: number) {
   }
 }
 
+/** Problems are queued or being built */
+export function kqmBuildersBusy() {
+  return queue.length > 0 || slots.some((s) => s.job)
+}
+
 /** Ends the builders once a run is over, after `afterMs` unused (what they hold is large) */
 export function releaseKqmBuilders(afterMs = 0) {
   clearTimeout(idleTimer)
-  if (queue.length || slots.some((s) => s.job))
+  if (kqmBuildersBusy()) {
+    if (afterMs <= 0) trimIdleBuilders(0)
     idleTimer = setTimeout(() => releaseKqmBuilders(afterMs), 1000)
-  else if (afterMs > 0) idleTimer = setTimeout(dropBuilders, afterMs)
+  } else if (afterMs > 0) idleTimer = setTimeout(dropBuilders, afterMs)
   else dropBuilders()
 }
 
@@ -219,7 +232,9 @@ export function kqmProblemBuilder(
           reject,
         })
         try {
-          startBuilders(poolSize())
+          const limit = poolSize()
+          trimIdleBuilders(limit)
+          startBuilders(limit)
         } catch {
           failed = true
         }

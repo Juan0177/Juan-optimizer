@@ -331,5 +331,22 @@
     "note": "I dati vengono da <enka>Enka.Network</enka>. Si importa solo quello che indossano i personaggi della vetrina: per tutto l'inventario usa uno <scanner>scanner</scanner>."
   },
   "weaponLevel": "Livello dell'arma",
-  "weaponAscensionToggle": "Cambia l'ascensione dell'arma al livello {{level}}"
+  "weaponAscensionToggle": "Cambia l'ascensione dell'arma al livello {{level}}",
+  "shareTheme": {
+    "paper": "Carta",
+    "graphite": "Grafite",
+    "ledger": "Registro",
+    "midnight": "Mezzanotte",
+    "sakura": "Sakura",
+    "parchment": "Pergamena",
+    "abyss": "Abisso",
+    "ember": "Brace",
+    "glass": "Vetro",
+    "bento": "Bento",
+    "terminal": "Terminale",
+    "neon": "Neon",
+    "lantern": "Lanterna",
+    "breeze": "Brezza",
+    "label": "Tema"
+  }
 }

@@ -1,3 +1,4 @@
+import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
@@ -8,12 +9,32 @@ import {
   templateJump,
 } from './common'
 
-/* Adapted from KQM-git/kqmsim (AGPLv3), commit 7bdf45f, internal/characters/mitya. */
+/* Adapted from KQM-git/kqmsim (AGPLv3), commit 7bdf45f, internal/characters/mitya; frames from its
+ * 47a6bc7 recount (b6d8459) and recast window (fa5a7f3). */
 const normals: NormalHit[] = [
-  { hitmarks: [15], toNormal: 26, toCharged: 26, toAbil: 15, frames: 500 },
-  { hitmarks: [21], toNormal: 33, toCharged: 33, toAbil: 21, frames: 500 },
-  { hitmarks: [22], toNormal: 50, toCharged: 50, toAbil: 22, frames: 500 },
+  { hitmarks: [19], toNormal: 28, toCharged: 40, toAbil: 19, frames: 42 },
+  { hitmarks: [20], toNormal: 33, toCharged: 45, toAbil: 20, frames: 52 },
+  { hitmarks: [32], toNormal: 51, toCharged: 63, toAbil: 32, frames: 63 },
 ]
+/** With the Overload core every Normal Attack cancels at its hit (kqmsim attack.go) */
+const overloadNormals: NormalHit[] = normals.map((n) => ({
+  ...n,
+  toNormal: n.hitmarks[0],
+  toCharged: n.hitmarks[0],
+}))
+const PULSE_EVERY = 88
+/** The recast window: 283 + 90 frames from the core (kqmsim skillRecastKey) */
+const RECAST_WINDOW = 373
+/** Gradient Detonation's endlag into the next action (kqmsim specialChargeEndlag; 14 otherwise) */
+const DETONATION_ENDLAG: Partial<Record<string, number>> = {
+  normal: 3,
+  skill: 1,
+  burst: 3,
+  dash: 0,
+  jump: 0,
+  swap: 0,
+  wait: 0,
+}
 interface State {
   mode: 'steady' | 'overloaded' | ''
   end: number
@@ -28,6 +49,10 @@ interface State {
   a4End: number
   c4: number
   c1EnergyReady: number
+  /** His own last action on the field (none: he starts Idle, as after a swap-in) */
+  lastKind: string | undefined
+  /** When that action's animation ends, on his clock (after it: Idle) */
+  animationEnd: number
 }
 const hit = (
   c: SimContext,
@@ -125,7 +150,7 @@ function pulse(c: SimContext, s: State, version: number) {
     applies: true,
     icd: 'skill',
   })
-  c.at(92, (c2) => pulse(c2, s, version))
+  c.at(PULSE_EVERY, (c2) => pulse(c2, s, version))
 }
 function core(c: SimContext, s: State, mode: State['mode']) {
   if (s.mode === 'steady' && c.now < s.end) detonate(c, s)
@@ -133,12 +158,12 @@ function core(c: SimContext, s: State, mode: State['mode']) {
   // _ABILITY_Mitya_C4_ConsumeCount is reset only when the ability starts)
   s.mode = mode
   s.end = c.now + 1500
-  s.recastEnd = c.now + 360
+  s.recastEnd = c.now + RECAST_WINDOW
   s.recastReady = c.now + 90
   const version = ++s.version
   if (c.constellation('Mitya') >= 1) addPrism(c, s)
   sync(c, s)
-  if (mode === 'steady') c.at(90, (c2) => pulse(c2, s, version))
+  if (mode === 'steady') c.at(PULSE_EVERY, (c2) => pulse(c2, s, version))
   c.at(1500, (c2) => {
     if (version !== s.version) return
     if (s.mode === 'steady') detonate(c2, s)
@@ -173,6 +198,8 @@ export const kit = defineKit({
     a4End: -1,
     c4: 0,
     c1EnergyReady: -1,
+    lastKind: undefined,
+    animationEnd: -1,
   }),
   onStart(c) {
     if (c.constellation('Mitya') >= 4)
@@ -195,138 +222,24 @@ export const kit = defineKit({
   },
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
-    switch (action.kind) {
-      case 'normal':
-        return normalString(
-          normals,
-          action.count ?? 1,
-          (i, t) =>
-            hit(ctx, t, ['normal', `${i}`], `N${i + 1}`, 'normal', true),
-          ctx
-        )
-      case 'skill': {
-        if (!action.hold && ctx.now < s.recastEnd) {
-          if (ctx.now < s.recastReady)
-            return {
-              frames: 0,
-              failed: 'Mitya: Skill recast is on its 1.5 s cooldown.',
-            }
-          s.recastReady = ctx.now + 90
-          const version = ++s.version
-          // A recast only changes the core's state: the Steady core consumes the Beacons when its
-          // duration ends or another core is created (game text), so they stay for Gradient
-          // Detonation. (The pinned kqmsim detonates here; KQM-git/kqmsim#31 removes it.)
-          if (s.mode === 'steady') {
-            if (s.prisms)
-              ctx.note(
-                'Mitya: switching to Overload keeps the Gradient Beacons (game text; the reference consumes them).'
-              )
-            s.mode = 'overloaded'
-          } else {
-            s.mode = 'steady'
-            ctx.at(90, (c) => pulse(c, s, version))
-          }
-          sync(ctx, s)
-          ctx.at(Math.max(0, s.end - ctx.now), (c) => {
-            if (version !== s.version) return
-            if (s.mode === 'steady') detonate(c, s)
-            s.mode = ''
-            sync(c, s)
-          })
-          return { frames: 8 }
-        }
-        const hold = action.hold
-        hit(
-          ctx,
-          hold ? 44 : 28,
-          ['skill', hold ? 'holdDmg' : 'tapDmg'],
-          hold ? 'Skill (Hold)' : 'Skill (Press)',
-          'skill',
-          true
-        )
-        ctx.at(hold ? 36 : 22, (c) => {
-          // (the hold makes no Beacon of its own in the dump; kqmsim adds one)
-          core(c, s, hold ? 'overloaded' : 'steady')
-        })
-        return {
-          frames: hold ? 46 : 24,
-          cooldown: { key: 'skill', frames: 1080, delay: hold ? 36 : 22 },
-        }
-      }
-      case 'burst':
-        hit(ctx, 120, ['burst', 'dmg'], 'Burst', 'burst', true)
-        for (let i = 0; i < 3; i++) ctx.at(119, (c) => addPrism(c, s))
-        return { frames: 115, cooldown: { key: 'burst', frames: 900 } }
-      case 'charged': {
-        const windup = previous?.kind === 'normal' ? 14 : 0
-        if (s.mode !== 'overloaded' || ctx.now >= s.end) {
-          hit(
-            ctx,
-            60 - windup,
-            ['charged', 'dmg'],
-            'Charged Attack',
-            'charged',
-            true
-          )
-          return {
-            frames: 70 - windup,
-            framesInto: {
-              normal: 64 - windup,
-              charged: 64 - windup,
-              skill: 64 - windup,
-              burst: 64 - windup,
-              dash: 60 - windup,
-              jump: 60 - windup,
-              swap: 64 - windup,
-            },
-          }
-        }
-        let duration = 62 - windup
-        const tick = (c: SimContext) => {
-          if (!s.prisms) return
-          const delay = s.prisms === 1 ? 43 : 15
-          duration += delay
-          c.at(delay, (c2) => {
-            s.prisms = Math.max(0, s.prisms - 1)
-            consumed(c2, s, 1)
-            hit(
-              c2,
-              0,
-              ['charged', 'gradientStellarDmg'],
-              'Special Charge (Stellar-Conduct)'
+    const idle =
+      s.lastKind === undefined || ctx.characterFrame('Mitya') > s.animationEnd
+    const result = play(ctx, s, action, previous, idle)
+    s.lastKind = action.kind
+    s.animationEnd =
+      ctx.characterFrame('Mitya') +
+      (result.duration
+        ? 1200
+        : Math.max(
+            result.frames,
+            ...Object.values(result.framesInto ?? {}).filter(
+              (f): f is number => f !== undefined
             )
-            if (c2.constellation('Mitya') >= 6 && c2.random() < 0.34)
-              addPrism(c2, s)
-            sync(c2, s)
-            if (delay === 15) tick(c2)
-          })
-        }
-        ctx.at(duration, (c) => {
-          hit(
-            c,
-            0,
-            ['charged', 'gradientDmg'],
-            'Special Charge',
-            'charged',
-            true
-          )
-          tick(c)
-        })
-        return {
-          frames: duration + 3,
-          duration: () => duration + 3,
-        } as ActionResult
-      }
-      case 'dash':
-        return { frames: 21, framesInto: { jump: 2 } }
-      case 'jump':
-        return templateJump('boy', 'catalyst', previous, ctx)
-      default:
-        return {
-          frames: 0,
-          failed: `Mitya: ${action.text} is not implemented in kqmsim.`,
-        }
-    }
+          ))
+    return result
+  },
+  onSwapOut(_ctx, s: State) {
+    s.lastKind = undefined
   },
   // A recast waits out its 1.5 s cooldown (gcsim's ActionReady) instead of being skipped
   actionReadyAt: (ctx, s: State, action) =>
@@ -365,3 +278,185 @@ export const kit = defineKit({
     sync(ctx, s)
   },
 })
+
+function play(
+  ctx: SimContext,
+  s: State,
+  action: RotationAction,
+  previous: RotationAction | undefined,
+  idle: boolean
+): ActionResult {
+  switch (action.kind) {
+    case 'normal':
+      return normalString(
+        s.mode === 'overloaded' && ctx.now < s.end ? overloadNormals : normals,
+        action.count ?? 1,
+        (i, t) => hit(ctx, t, ['normal', `${i}`], `N${i + 1}`, 'normal', true),
+        ctx
+      )
+    case 'skill': {
+      if (!action.hold && ctx.now < s.recastEnd) {
+        if (ctx.now < s.recastReady)
+          return {
+            frames: 0,
+            failed: 'Mitya: Skill recast is on its 1.5 s cooldown.',
+          }
+        s.recastReady = ctx.now + 90
+        const version = ++s.version
+        // A recast only changes the core's state: the Steady core consumes the Beacons when its
+        // duration ends or another core is created (game text), so they stay for Gradient
+        // Detonation. (The pinned kqmsim detonates here; KQM-git/kqmsim#31 removes it.)
+        if (s.mode === 'steady') {
+          if (s.prisms)
+            ctx.note(
+              'Mitya: switching to Overload keeps the Gradient Beacons (game text; the reference consumes them).'
+            )
+          s.mode = 'overloaded'
+        } else {
+          s.mode = 'steady'
+          ctx.at(PULSE_EVERY, (c) => pulse(c, s, version))
+        }
+        sync(ctx, s)
+        ctx.at(Math.max(0, s.end - ctx.now), (c) => {
+          if (version !== s.version) return
+          if (s.mode === 'steady') detonate(c, s)
+          s.mode = ''
+          sync(c, s)
+        })
+        return { frames: 1 }
+      }
+      const hold = action.hold
+      hit(
+        ctx,
+        hold ? 36 : 23,
+        ['skill', hold ? 'holdDmg' : 'tapDmg'],
+        hold ? 'Skill (Hold)' : 'Skill (Press)',
+        'skill',
+        true
+      )
+      ctx.at(hold ? 35 : 22, (c) => {
+        // (the hold makes no Beacon of its own in the dump; kqmsim adds one)
+        core(c, s, hold ? 'overloaded' : 'steady')
+      })
+      const cooldown = { key: 'skill', frames: 1080, delay: hold ? 35 : 22 }
+      return hold
+        ? {
+            frames: 57,
+            framesInto: {
+              normal: 55,
+              charged: 55,
+              skill: 55,
+              burst: 55,
+              dash: 44,
+              jump: 44,
+              swap: 43,
+            },
+            cooldown,
+          }
+        : {
+            frames: 29,
+            framesInto: {
+              normal: 27,
+              charged: 24,
+              skill: 25,
+              burst: 25,
+              jump: 27,
+              swap: 23,
+            },
+            cooldown,
+          }
+    }
+    case 'burst':
+      hit(ctx, 116, ['burst', 'dmg'], 'Burst', 'burst', true)
+      for (let i = 0; i < 3; i++) ctx.at(119, (c) => addPrism(c, s))
+      return {
+        frames: 130,
+        framesInto: {
+          normal: 109,
+          charged: 106,
+          skill: 107,
+          dash: 107,
+          jump: 107,
+          swap: 106,
+        },
+        cooldown: { key: 'burst', frames: 900 },
+      }
+    case 'charged': {
+      if (s.mode !== 'overloaded' || ctx.now >= s.end) {
+        // kqmsim's windup by his state: Idle, a Charged Attack or a Skill 13, a Burst 11, none
+        // out of a Normal Attack, a dash or a jump
+        const windup = idle
+          ? 13
+          : s.lastKind === 'charged' || s.lastKind === 'skill'
+            ? 13
+            : s.lastKind === 'burst'
+              ? 11
+              : 0
+        hit(
+          ctx,
+          42 + windup,
+          ['charged', 'dmg'],
+          'Charged Attack',
+          'charged',
+          true
+        )
+        return {
+          frames: 63 + windup,
+          framesInto: {
+            normal: 53 + windup,
+            charged: 52 + windup,
+            skill: 53 + windup,
+            burst: 54 + windup,
+            dash: 42 + windup,
+            jump: 42 + windup,
+            swap: 41 + windup,
+          },
+        }
+      }
+      let duration = 62 + (idle ? 14 : 0)
+      const tick = (c: SimContext) => {
+        if (!s.prisms) return
+        const last = s.prisms === 1
+        // (the last Beacon: its tick 21 frames on, its strike 30 more after it)
+        const delay = last ? 21 : 18
+        duration += last ? 21 + 30 : 18
+        c.at(delay, (c2) => {
+          s.prisms = Math.max(0, s.prisms - 1)
+          consumed(c2, s, 1)
+          hit(
+            c2,
+            last ? 30 : 0,
+            ['charged', 'gradientStellarDmg'],
+            'Special Charge (Stellar-Conduct)'
+          )
+          if (c2.constellation('Mitya') >= 6 && c2.random() < 0.34)
+            addPrism(c2, s)
+          sync(c2, s)
+          if (!last) tick(c2)
+        })
+      }
+      ctx.at(duration, (c) => {
+        hit(c, 0, ['charged', 'gradientDmg'], 'Special Charge', 'charged', true)
+        tick(c)
+      })
+      const into = (next?: string) =>
+        duration + (DETONATION_ENDLAG[next ?? ''] ?? 14)
+      return {
+        frames: into(),
+        framesInto: Object.fromEntries(
+          Object.keys(DETONATION_ENDLAG).map((k) => [k, into(k)])
+        ),
+        duration: into,
+      }
+    }
+    case 'dash':
+      return { frames: 21, framesInto: { jump: 2 } }
+    case 'jump':
+      return templateJump('boy', 'catalyst', previous, ctx)
+    default:
+      return {
+        frames: 0,
+        failed: `Mitya: ${action.text} is not implemented in kqmsim.`,
+      }
+  }
+}

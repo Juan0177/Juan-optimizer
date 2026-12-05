@@ -78,6 +78,10 @@ export interface TeamOptAttack {
     stat: InputPremodKey
     /** Formula path in the character's data, e.g. ['display', 'burst', 'defConv']. */
     path: string[]
+    /** Added to the attacker's total stat instead of its premod one (a buff the sheet gives as a total). */
+    level?: 'total'
+    /** The buff it snapshots: off for the attack, it adds nothing. */
+    buff?: Omit<TeamOptBuffState, 'value'>
     onField: CharacterKey
     states: TeamOptBuffState[]
   }[]
@@ -260,7 +264,7 @@ export interface TeamOptOpeningEnergy {
 }
 
 export interface TeamOptEnergyCalculator {
-  /** Existing saves use the rotation average until timed tracking is selected. */
+  /** Absent: Timed rotation (the default since v1.69.0); 'average' only when chosen */
   method?: 'average' | 'timed'
   rotationTime: number
   clearTime: number

@@ -20,7 +20,7 @@ import type {
   RotationScorer,
   RotationVerifier,
 } from './rotationSearch'
-import type { RotationSearchSetup } from './rotationSearchScore'
+import type { OpenerPlay, RotationSearchSetup } from './rotationSearchScore'
 import { rotationScorer } from './rotationSearchScore'
 
 /*
@@ -34,7 +34,14 @@ import { rotationScorer } from './rotationSearchScore'
 export type RotationSearchCommand =
   | ({ type: 'data' } & Snapshot)
   | { type: 'setup'; key: string; setup: RotationSearchSetup }
-  | { type: 'play'; id: number; key: string; dataKey: string; texts: string[] }
+  | {
+      type: 'play'
+      id: number
+      key: string
+      dataKey: string
+      texts: string[]
+      opener?: OpenerPlay
+    }
   | {
       type: 'verify'
       id: number
@@ -135,6 +142,7 @@ type Run =
       kind: 'play'
       id: number
       texts: string[]
+      opener?: OpenerPlay
       done: (scores: (RotationScore | undefined)[]) => void
     }
   | {
@@ -169,7 +177,11 @@ export function rotationSearchPlayer(
   let broken = typeof Worker === 'undefined'
   let snapshot: Snapshot | undefined
   let here:
-    | ((text: string, swapOffset?: number) => RotationScore | undefined)
+    | ((
+        text: string,
+        swapOffset?: number,
+        opener?: OpenerPlay
+      ) => RotationScore | undefined)
     | undefined
   const queue: Run[] = []
 
@@ -177,7 +189,11 @@ export function rotationSearchPlayer(
     if (run.kind === 'play') run.done(run.texts.map(() => undefined))
     else run.done(run.texts.map(() => undefined))
   }
-  const playHere = async (texts: string[], stop?: () => boolean) => {
+  const playHere = async (
+    texts: string[],
+    stop?: () => boolean,
+    opener?: OpenerPlay
+  ) => {
     here ??= rotationScorer(database, setup)
     const scores: (RotationScore | undefined)[] = []
     for (const text of texts) {
@@ -187,7 +203,7 @@ export function rotationSearchPlayer(
       }
       await yieldTask()
       try {
-        scores.push(here(text))
+        scores.push(here(text, 0, opener))
       } catch {
         scores.push(undefined)
       }
@@ -263,7 +279,8 @@ export function rotationSearchPlayer(
     else dispatch()
   }
   const runHere = (run: Run) => {
-    if (run.kind === 'play') playHere(run.texts).then(run.done)
+    if (run.kind === 'play')
+      playHere(run.texts, undefined, run.opener).then(run.done)
     else verifyHere(run.texts, run.offsets).then(run.done)
   }
   const playAllHere = () => {
@@ -299,6 +316,7 @@ export function rotationSearchPlayer(
         key: setupKey,
         dataKey: snapshot.key,
         texts: run.texts,
+        ...(run.opener !== undefined && { opener: run.opener }),
       } satisfies RotationSearchCommand)
     else
       slot.worker.postMessage({
@@ -332,7 +350,7 @@ export function rotationSearchPlayer(
     dispatch()
   }
 
-  const score: RotationScorer = async (texts, progress, stop) => {
+  const score: RotationScorer = async (texts, progress, stop, opener) => {
     const scores: (RotationScore | undefined)[] = texts.map(() => undefined)
     let played = 0
     start()
@@ -353,6 +371,7 @@ export function rotationSearchPlayer(
             kind: 'play',
             id: nextId++,
             texts: part,
+            opener,
             done: (got) => {
               // (asked to stop: what is left is not played)
               if (stop?.()) queue.splice(0).forEach(cancelRun)
@@ -362,7 +381,7 @@ export function rotationSearchPlayer(
           if (broken)
             (stop?.()
               ? Promise.resolve(part.map(() => undefined))
-              : playHere(part, stop)
+              : playHere(part, stop, opener)
             ).then(done)
           else queue.push(run)
         })

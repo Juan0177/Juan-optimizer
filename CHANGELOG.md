@@ -4,6 +4,94 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.69.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.69.0) (2026-12-05)
+
+### Improved
+
+- Tabs now keep each other up to date: a change in one shows in the others without reloading.
+
+### Fixed
+
+- Buffs that take the giver's stats when they're applied now keep them for their whole duration, as in the game: Sucrose's, Kazuha's, Rosaria's and Chevreuse's A4, Noelle's and Hu Tao's ATK, Nahida's A1 and Yaoyao's C4. They used to follow the giver's current stats, so a Sucrose Skill inside Kazuha's C2 field shared too little EM once the field ended.
+- Danica's Royal Guard party ATK keeps her ATK from when it begins, as in the game.
+
+## [v1.68.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.68.1) (2026-12-05)
+
+### Improved
+
+- Opening Stellar Optimizer in another tab no longer interrupts the first one. A tab only steps aside when another tab saves a change, and one left in the background simply reloads when you come back to it.
+- Notifications have a cleaner look and a close button.
+
+## [v1.68.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.68.0) (2026-12-04)
+
+### New
+
+- With the ER calculator on Timed rotation, the rotation timeline shows each member's Energy at its build's ER: the gauge, a dot where particles reach it, and the Energy it has at each Burst. The Energy button above the timeline turns it on or off.
+- A Burst without enough Energy waits for it on the timeline, as for a cooldown, and the rest of the rotation plays later.
+- The rotation timelines under Team optimize and KQM results show Energy too, at the result's builds' ER.
+
+## [v1.67.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.67.0) (2026-12-04)
+
+### New
+
+- Share pictures come in 14 themes, light and dark: Paper, Ledger, Sakura, Parchment, Bento, Breeze, Graphite, Midnight, Abyss, Terminal, Lantern, Ember, Glass and Neon. Pick one at the top of the Team card, Team sheet or Versions compared picture; your pick is kept for next time.
+- Each theme has its own layout: a classic sheet, a spreadsheet ledger, a scoreboard with the team's figures large, members side by side, splash-art banners and a bento of tiles.
+
+## [v1.66.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.66.0) (2026-12-04)
+
+### New
+
+- Search rotations tries other plans for your rotation first: your steps in other orders, the team's templates, a Burst used only when ready ("Q?", every 2nd rotation) or left out, particles funneled to the member whose Energy Recharge costs the most, and buffs ordered to last onto your main DPS. It climbs from the best of several plans, not one, and tries combos a single change can't reach: a repeated combo's last copy cut short, your main DPS's combo swapped or played as its template, jump-plunges with Xianyun. The best few of different plans get builds of their own.
+- Each rotation the search finds shows what it changes from yours: the order, a member's visits, Burst cadence or attacks, and Energy Recharge needs that moved. The search shows what it is doing, and a new "Burst cadence" option keeps Bursts as written.
+- With "First N rotations", the search also finds a better first rotation, used as your counted opener. With an opener written, or a fight that starts with no Energy, it improves the opener. "Use" applies both.
+- Against an enemy with HP (a Stygian boss, or HP you set), rotations are ranked by how fast they clear it, and each shows its clear time.
+- Team optimize and KQM runs show their progress live: the members' portraits (the one being optimized on a turning ring, the ones done checked off), builds per second, and a smooth progress line. The browser tab's title shows it too, and a ✓ when a run finishes while you are on another tab.
+- The logo's ring shows when the site is working: a light orbits it while a page loads or a run goes on. The loading screen and the link preview (Discord and others) are new.
+- Let it snow (Settings) has an intensity: Light, Medium or Heavy. Through the holidays, the logo wears a Santa cap.
+
+### Improved
+
+- Team optimize and KQM feel smoother: figures roll to their new values, KQM's results come in like Team optimize's, hovering a member's damage share lights up their card (and the other way round), the rotation's Team DPS shows its change for a moment, and buttons answer a press.
+- Nothing jumps any more: KQM's "Final builds" note folds away instead of moving the results, and changing figures keep their width.
+- Search rotations plays each rotation about 1.4× faster.
+- The snowfall is about six times lighter on your computer.
+- On the beta site, the header marks this site as the beta, with a separate link to the released site.
+- The logo, icons and the guide pages' links are white, as the rest of the site.
+
+### Fixed
+
+- Search rotations counted a "Q?" played every rotation with half its Energy Recharge; it now plays it every 2nd rotation, as the tab does once the rotation is used.
+- Search rotations no longer writes a held Skill ("hE") where a kit takes the button for a press (Chiori's Tapestry, Kachina mounting Turbo Twirly, and other kits' states like these); a held Skill written there now shows a warning.
+- KQM rotation search prices an ER Sands: a rotation that no longer needs one frees a main stat, and a need past what substats hold takes one. Raiden's and an Emblem's ER rolls count their own damage. Team optimize keeps needs within what your artifacts can reach.
+- Full search no longer marked good rotations as fragile because of your own rotation's timing warnings.
+- Hovering the edge of a team's tabs, a result card or an artifact no longer makes it flicker.
+
+## [v1.65.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.65.0) (2026-12-04)
+
+### New
+
+- The enemy settings (both tabs) have a Game mode switch: Spiral Abyss or Stygian Onslaught. In the Abyss the ER calculator counts 9 enemy particles over the clear time, as before; a Stygian boss drops none, so Energy Recharge requirements are worked out without them.
+
+### Fixed
+
+- Valeriy, Mitya and Tsaritsa's Blessing of Honor use the newer frame counts from KQM's simulator: their Normal and Charged Attacks, Skills and Bursts take their counted lengths and land their hits at the counted frames. Mitya's Charged Attack windup now depends on what he did before it, his Skill switch window is 6.2 s, and his core pulses every 1.47 s. Tsaritsa's Blessed Spear, hold Skill, The Evernight Yields to Dawn and her dash in the Blessing of Honor are shorter, so her teams' rotations run about a second shorter (the built-in Tsaritsa + Mitya rotation adds an N3 D before Doom to fill Mitya's Skill cooldown).
+
+## [v1.64.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.64.0) (2026-12-04)
+
+### New
+
+- Team optimize result cards show each member's level next to its constellation: quiet at 90, amber below 90 and red below 80, with the level its ascension allows in the tooltip. The member's stats window shows it too, and the team sheet and its picture mark a member below 90.
+- Each row of a member's Weapons and Artifact sets rankings has a small flower button that shows the row's five artifacts, marking the pieces the build shown now doesn't have, without picking the row.
+
+### Improved
+
+- Compact result cards put the level, constellation, talents and Energy Recharge on one line under the name, so the cards keep one height and their artifacts line up on laptop screens.
+
+### Fixed
+
+- The artifact set and weapon choosers show each member its own passive switches. They used to read the first member's: with a Pyro character first, Scroll of the Hero of Cinder City offered no Pyro reaction switch for the others, so its bonus couldn't be turned on for them.
+- Anastasya's Palestar Edict: Doom attacks take their real lengths (the third is now the longest), so Blessing of Honor rotations run about 0.4 s shorter.
+
 ## [v1.63.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.63.0) (2026-12-03)
 
 ### New

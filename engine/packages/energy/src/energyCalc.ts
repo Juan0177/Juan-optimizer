@@ -456,7 +456,7 @@ export function calculateEnergyRecharge(
   }
   const useTiming =
     !checkpoint &&
-    settings.method === 'timed' &&
+    energyMethod(settings) === 'timed' &&
     timedEnergyStatus(keys, settings) === 'ready'
   const { rotation, opening } = settings.timeline ?? {}
   if (
@@ -577,6 +577,11 @@ const traceMatches = (
   !!trace &&
   trace.members.length === keys.length &&
   keys.every((key) => trace.members.includes(key))
+
+/** How the calculator works out ER: Timed rotation unless the rotation average was chosen */
+export const energyMethod = (
+  settings: Pick<TeamOptEnergyCalculator, 'method'>
+) => settings.method ?? 'timed'
 
 /** Keep the calculator and its method selector in agreement when a trace cannot be used. */
 export function timedEnergyStatus(

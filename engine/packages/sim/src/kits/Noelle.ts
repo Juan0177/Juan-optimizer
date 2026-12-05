@@ -330,11 +330,19 @@ export const kit = defineKit({
       }
       case 'burst': {
         // Sweeping Time: the DEF→ATK and Geo infusion for 980 frames on Noelle's clock (C6's
-        // extension needs defeated opponents)
+        // extension needs defeated opponents); the ATK is her DEF at the cast (the game's modifier
+        // takes her NONEXTRA DEF on attach, as gcsim's burst does)
         s.burstEnd = ctx.characterFrame('Noelle') + BURST_DUR
         ctx.infuse('geo', 0, BURST_DUR + 1, 'Noelle')
         ctx.buff('Noelle', ['Noelle', 'SweepingTime'], 'on', 0, BURST_DUR + 1, {
           hitlag: 'recipient',
+          snapshot: [
+            {
+              stat: 'atk',
+              path: ['display', 'burst', 'defConv'],
+              recipients: ['Noelle'],
+            },
+          ],
         })
         // the burst and skill parts at 24 and 65 frames (Noelle's clock), each 0.15 s + defense halt
         ctx.hit(24, {

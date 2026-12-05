@@ -42,6 +42,7 @@ import ArtifactSetConfig, {
 } from '../CharacterDisplay/Tabs/TabOptimize/Components/ArtifactSetConfig'
 import StatFilterCard from '../CharacterDisplay/Tabs/TabOptimize/Components/StatFilterCard'
 import { ExcludedArtsTile } from './ExcludedArtifacts'
+import { AnimatedNumber } from './motion'
 import {
   DialogHead,
   floatSx,
@@ -98,10 +99,16 @@ export function PoolSettings({
         title={t('teamOpt.pool.title', 'Inventory')}
         actions={
           <Typography sx={{ ...type.label, ...numSx }}>
-            {t('teamOpt.pool.count', {
-              defaultValue: '{{count}} artifacts to choose from',
-              count: poolSize,
-            })}
+            <AnimatedNumber
+              value={poolSize}
+              duration={500}
+              format={(v) =>
+                t('teamOpt.pool.count', {
+                  defaultValue: '{{count}} artifacts to choose from',
+                  count: Math.round(v),
+                })
+              }
+            />
           </Typography>
         }
         sx={{ mb: 1 }}

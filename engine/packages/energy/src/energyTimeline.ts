@@ -49,6 +49,18 @@ interface GaugeEvent {
   flat?: number
   perEr?: number
   giver?: CharacterKey
+  /** Particles: how many, their element (none: clear), whose Skill made them, caught by this member */
+  particles?: number
+  element?: string
+  source?: CharacterKey
+  caught?: boolean
+  /**
+   * The frame of what gives it (the hit that made particles, the Burst a refund follows); none:
+   * it comes whatever the party does (a turret, the enemy's drops)
+   */
+  cause?: number
+  /** A Burst: its place among the member's Bursts */
+  cast?: number
 }
 
 function gaugeEvents(
@@ -71,15 +83,17 @@ function gaugeEvents(
     character: CharacterKey,
     frame: number,
     amount: number,
-    giver?: CharacterKey
+    giver?: CharacterKey,
+    cause = frame
   ) => {
-    if (amount) add(character, { frame, order: 2, flat: amount, giver })
+    if (amount) add(character, { frame, order: 2, flat: amount, giver, cause })
   }
   const particles = (
     frame: number,
     amount: number,
     catcher: CharacterKey,
-    element?: string
+    element?: string,
+    made?: { cause?: number; source?: CharacterKey }
   ) => {
     if (amount <= 0) return
     for (const character of keys) {
@@ -92,9 +106,14 @@ function gaugeEvents(
         order: 0,
         perEr,
         flat: perEr * (energyCalcData[character]?.erDiscount ?? 0),
+        particles: amount,
+        element,
+        caught: character === catcher,
+        ...made,
       })
     }
   }
+  const casts = new Map<CharacterKey, number>()
   const burstRefunds: { frame: number; character: CharacterKey }[] = []
   const favonius = new Map<CharacterKey, number[]>()
   const electro = keys.filter((key) => elements[key] === 'electro')
@@ -112,7 +131,13 @@ function gaugeEvents(
           frame,
           event.amount * (1 - (event.variance ?? 0) * rng),
           event.catcher,
-          event.element
+          event.element,
+          {
+            source: event.source,
+            cause: event.turret
+              ? undefined
+              : frame - (event.source ? particleDelay(event.source) : 0),
+          }
         )
         break
       case 'flat':
@@ -120,17 +145,22 @@ function gaugeEvents(
         break
       case 'burst': {
         const { character, amount } = event
+        const cast = casts.get(character) ?? 0
+        casts.set(character, cast + 1)
         if (amount && event.drainDelay) {
-          add(character, { frame, order: 1, minimum: amount })
-          flat(character, frame + event.drainDelay, -amount)
-        } else if (amount) add(character, { frame, order: 1, cost: amount })
+          add(character, { frame, order: 1, minimum: amount, cast })
+          flat(character, frame + event.drainDelay, -amount, undefined, frame)
+        } else if (amount)
+          add(character, { frame, order: 1, cost: amount, cast })
         if (energyWeaponPerBurst(weapons?.[character]))
           for (const wait of [120, 240, 360])
             flat(
               character,
               frame + wait,
               energyWeaponFlat(weapons?.[character], refinements?.[character]) /
-                3
+                3,
+              undefined,
+              frame
             )
         if ((sets?.[character]?.['TheExile'] ?? 0) >= 4)
           burstRefunds.push({ frame, character })
@@ -150,7 +180,7 @@ function gaugeEvents(
         ) {
           flat(character, frame, -3)
           for (const wait of [120, 240, 360])
-            flat(character, frame + wait, (own + 3) / 3)
+            flat(character, frame + wait, (own + 3) / 3, undefined, frame)
         } else flat(character, frame, own)
         for (const recipient of keys)
           if (recipient !== character)
@@ -169,7 +199,8 @@ function gaugeEvents(
         break
       }
       case 'resonance':
-        if (resonance) particles(frame, 1, event.catcher, 'electro')
+        if (resonance)
+          particles(frame, 1, event.catcher, 'electro', { cause: frame - 100 })
         break
       case 'nightsoul':
         for (const character of keys)
@@ -190,7 +221,8 @@ function gaugeEvents(
       if (cycle === 0)
         for (const wait of [120, 240, 360])
           for (const character of keys)
-            if (character !== burst.character) flat(character, frame + wait, 2)
+            if (character !== burst.character)
+              flat(character, frame + wait, 2, undefined, frame)
     }
   for (const [character, hits] of favonius) {
     hits.sort((a, b) => a - b)
@@ -216,7 +248,9 @@ function gaugeEvents(
         unavailable += chance
         if (cycle === 0) {
           const arrival = hit + particleDelay(character)
-          particles(arrival, 3 * chance, catcherAt(trace, arrival))
+          particles(arrival, 3 * chance, catcherAt(trace, arrival), undefined, {
+            cause: hit,
+          })
         }
       }
   }
@@ -248,6 +282,26 @@ function gaugeEvents(
 }
 
 const EPSILON = 1e-8
+
+/**
+ * A gain's flat Energy at `er`: one that grows with its giver's ER at the giver's (Dori's, its 15
+ * at most a use)
+ */
+function flatGain(
+  event: GaugeEvent,
+  er: number,
+  owner: CharacterKey,
+  allyER: TeamValues<number>
+) {
+  if (event.giver === 'Dori') return Math.min(15, (event.flat ?? 0) * er)
+  const scale = event.giver ? SCALED_ENERGY[event.giver] : undefined
+  return scale && event.giver
+    ? (event.flat ?? 0) *
+        (scale.flat +
+          scale.perER *
+            (event.giver === owner ? er : (allyER[event.giver] ?? 1)))
+    : (event.flat ?? 0)
+}
 /** An ER past this (×100%) counts as unreachable: 1,000,000%, as `UNREACHABLE_OPENING_ER` */
 const UNREACHABLE_ER = 10_000
 
@@ -273,24 +327,11 @@ function gaugeRequirement(
       } else if (event.minimum) {
         if (event.minimum > need) frame = event.frame
         need = Math.max(event.minimum, need)
-      } else if (need > EPSILON) {
-        const scale =
-          event.giver === 'Dori'
-            ? { flat: 0, perER: 1 }
-            : event.giver
-              ? SCALED_ENERGY[event.giver]
-              : undefined
-        const amount =
-          event.giver === 'Dori'
-            ? Math.min(15, (event.flat ?? 0) * er)
-            : scale && event.giver
-              ? (event.flat ?? 0) *
-                (scale.flat +
-                  scale.perER *
-                    (event.giver === owner ? er : (allyER[event.giver] ?? 1)))
-              : (event.flat ?? 0)
-        need = Math.max(0, need - amount - (event.perEr ?? 0) * er)
-      }
+      } else if (need > EPSILON)
+        need = Math.max(
+          0,
+          need - flatGain(event, er, owner, allyER) - (event.perEr ?? 0) * er
+        )
       if (need > capacity + EPSILON)
         return { need: Number.POSITIVE_INFINITY, frame }
     }
@@ -497,4 +538,139 @@ export function trackEnergyRecharge(
   if (entries.size >= 96) entries.delete(entries.keys().next().value!)
   entries.set(signature, result)
   return result
+}
+
+/** A member's Energy as a played rotation gives it, at the members' ER */
+export interface EnergyGauge {
+  /** Its Burst's cost: a full gauge */
+  capacity: number
+  /** Its Energy after each change: the frame, the Energy */
+  points: { frame: number; energy: number }[]
+  /**
+   * Particles reaching it: when, whose Skill (or turret) made them, the Energy they give, its
+   * Energy before and after them (a full gauge takes none), whether it caught them on the field
+   */
+  arrivals: {
+    frame: number
+    source: CharacterKey
+    energy: number
+    before: number
+    after: number
+    caught: boolean
+  }[]
+  /** Its Bursts: when, the Energy then, what the cast needs, what it lacks */
+  casts: { frame: number; energy: number; cost: number; short: number }[]
+}
+
+/** A Burst short of Energy: its member, its place among the member's Bursts, how long it waits */
+export interface EnergyShortfall {
+  character: CharacterKey
+  cast: number
+  frame: number
+  /** The Energy it needs, and what it lacks */
+  need: number
+  short: number
+  /**
+   * Frames until it has the Energy with the party idle meanwhile, counting only what is sure to
+   * come (Infinity: not within 30 s); what the kits still do meanwhile may make it sooner
+   */
+  wait: number
+}
+
+/** A wait longer than this counts as never having the Energy, as an action never ready */
+const ENERGY_WAIT_LIMIT = 30 * 60
+/** Energy a cast may lack and still play (the expected gains' rounding) */
+export const SHORT_ENERGY = 0.05
+
+/**
+ * Each Burst user's gauge over a whole play (`trace`, from the fight's start: full, or `empty`),
+ * at each member's ER (×100%), and the Bursts it can't pay for, earliest first. A Burst short of
+ * Energy waits on the field for it: what was already on its way arrives (the particles of hits
+ * before it, turrets, the enemy's drops, refunds), caught by the waiting member.
+ */
+export function energyGauges(
+  trace: TeamEnergyTrace,
+  settings: TeamOptEnergyCalculator,
+  loadout: Loadout,
+  er: TeamValues<number>,
+  empty: boolean
+) {
+  const gauges: TeamValues<EnergyGauge> = {}
+  const shortfalls: EnergyShortfall[] = []
+  if (!(trace.frames > 0)) return { gauges, shortfalls }
+  for (const [key, list] of gaugeEvents(trace, settings, loadout)) {
+    const data = energyCalcData[key]
+    const capacity = Math.max(0, data?.burstCost ?? 0)
+    if (!data || !capacity) continue
+    const own = er[key] ?? 1
+    const element = getCharEle(key)
+    const events = data.burstDiscount
+      ? withRefund(list, data.burstDiscount)
+      : list
+    const gain = (event: GaugeEvent) =>
+      flatGain(event, own, key, er) + (event.perEr ?? 0) * own
+    // (the member waiting on the field catches what arrives)
+    const caughtGain = (event: GaugeEvent) => {
+      if (event.particles === undefined) return gain(event)
+      const perEr =
+        event.particles *
+        (event.element ? (event.element === element ? 3 : 1) : 2)
+      return perEr * (own + data.erDiscount)
+    }
+    const waitFor = (at: number, from: number, need: number) => {
+      const frame = events[at].frame
+      let energy = from
+      for (let i = at + 1; i < events.length; i++) {
+        const event = events[i]
+        if (event.frame - frame > ENERGY_WAIT_LIMIT) break
+        if (event.cost || event.minimum) continue
+        if (event.cause !== undefined && event.cause >= frame) continue
+        energy = Math.min(capacity, Math.max(0, energy + caughtGain(event)))
+        if (energy >= need - SHORT_ENERGY)
+          return Math.max(1, Math.ceil(event.frame - frame))
+      }
+      return Number.POSITIVE_INFINITY
+    }
+    let energy = empty ? 0 : capacity
+    const gauge: EnergyGauge = {
+      capacity,
+      points: [{ frame: 0, energy }],
+      arrivals: [],
+      casts: [],
+    }
+    events.forEach((event, i) => {
+      const need = event.cost ?? event.minimum
+      if (need) {
+        const short = Math.max(0, need - energy)
+        gauge.casts.push({ frame: event.frame, energy, cost: need, short })
+        if (short > SHORT_ENERGY && event.cast !== undefined)
+          shortfalls.push({
+            character: key,
+            cast: event.cast,
+            frame: event.frame,
+            need,
+            short,
+            wait: waitFor(i, energy, need),
+          })
+        if (event.cost) energy = Math.max(0, energy - event.cost)
+      } else {
+        const amount = gain(event)
+        const before = energy
+        energy = Math.min(capacity, Math.max(0, energy + amount))
+        if (event.order === 0 && event.source)
+          gauge.arrivals.push({
+            frame: event.frame,
+            source: event.source,
+            energy: amount,
+            before,
+            after: energy,
+            caught: !!event.caught,
+          })
+      }
+      gauge.points.push({ frame: event.frame, energy })
+    })
+    gauges[key] = gauge
+  }
+  shortfalls.sort((a, b) => a.frame - b.frame)
+  return { gauges, shortfalls }
 }

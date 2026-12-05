@@ -18,6 +18,7 @@ export type { KqmSetTask, KqmWorkerCommand, KqmWorkerReply } from './pool.js'
 export {
   KqmSearchCancelled,
   kqmParallelism,
+  kqmWorkersBusy,
   queueKqmSetTasks,
   releaseKqmWorkers,
 } from './pool.js'

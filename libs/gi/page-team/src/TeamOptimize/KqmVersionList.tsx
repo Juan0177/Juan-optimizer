@@ -37,7 +37,9 @@ import {
   currentRelease,
   kqmCardFace,
   renderVersionsCard,
+  SheetThemePicker,
   safeName,
+  useSheetTheme,
   versionsCardHeight,
   versionsCardWidth,
 } from '@genshin-optimizer/gi/ui'
@@ -102,18 +104,18 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { formatRateFull } from './format'
 import { rotationTurns } from './KqmShareMenu'
+import { kqmStandardName } from './KqmStandard'
 import {
   betaOf,
   ER_NOTE,
+  type KqmCardView,
   kqmCardDetails,
   kqmCardFileName,
-  type KqmCardView,
   kqmMembersStats,
   readKqmCardView,
   shareStamp,
   writeKqmCardView,
 } from './kqmTeamCard'
-import { kqmStandardName } from './KqmStandard'
 import {
   queueVersionRuns,
   stopVersionRuns,
@@ -155,6 +157,7 @@ import { VersionCombosDialog } from './VersionCombosDialog'
 const mono =
   'ui-monospace, SFMono-Regular, Menlo, Consolas, "Cascadia Mono", "Liberation Mono", monospace'
 
+import { savedRunOf } from './savedRun'
 import {
   focusSx,
   hairline,
@@ -167,7 +170,6 @@ import {
   tokens,
   type,
 } from './ui'
-import { savedRunOf } from './savedRun'
 import { savedRunSummary, useKqmProgress, useKqmRun } from './useKqmRun'
 
 /** A team of the family as its row shows it: its members, last run and whether it still holds */
@@ -2915,6 +2917,7 @@ function VersionsShare({
     setViewState(v)
     writeKqmCardView(v)
   }
+  const [theme, setTheme] = useSheetTheme()
   // the teams' order on it: best first, or as arranged
   const [order, setOrder] = useState<'dps' | 'custom'>('dps')
   const [arranged, setArranged] = useState<string[]>([])
@@ -3111,8 +3114,8 @@ function VersionsShare({
     }
   }, [sheet, stats, order, arranged, left, t, locale])
   const render = useMemo(
-    () => (data ? () => renderVersionsCard(data) : undefined),
-    [data]
+    () => (data ? () => renderVersionsCard(data, theme) : undefined),
+    [data, theme]
   )
   const rootName = database.teams.get(rootId)?.name ?? ''
   return (
@@ -3191,22 +3194,35 @@ function VersionsShare({
           })}
           onClose={() => setOpen(false)}
           header={
-            <Segmented<KqmCardView>
-              size="small"
-              value={view}
-              aria-label={t('page_team:teamOpt.card.view.label', 'Card view')}
-              options={[
-                {
-                  value: 'normal',
-                  label: t('page_team:teamOpt.card.view.normal', 'Normal'),
-                },
-                {
-                  value: 'detailed',
-                  label: t('page_team:teamOpt.card.view.detailed', 'Detailed'),
-                },
-              ]}
-              onChange={setView}
-            />
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <Segmented<KqmCardView>
+                size="small"
+                value={view}
+                aria-label={t('page_team:teamOpt.card.view.label', 'Card view')}
+                options={[
+                  {
+                    value: 'normal',
+                    label: t('page_team:teamOpt.card.view.normal', 'Normal'),
+                  },
+                  {
+                    value: 'detailed',
+                    label: t(
+                      'page_team:teamOpt.card.view.detailed',
+                      'Detailed'
+                    ),
+                  },
+                ]}
+                onChange={setView}
+              />
+              <SheetThemePicker value={theme} onChange={setTheme} />
+            </Box>
           }
         >
           {sheet && (

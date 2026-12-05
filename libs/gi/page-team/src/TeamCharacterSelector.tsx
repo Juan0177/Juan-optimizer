@@ -8,6 +8,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   CharAvatarSide,
   CharacterName,
@@ -35,11 +36,13 @@ import {
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { TeamActions } from './TeamActions'
 import { TeamOptimizeIcon, TheorycraftIcon } from './TeamOptimize/icons'
+import { DrawnCheck } from './TeamOptimize/motion'
 import { BetaBadge } from './TeamOptimize/ui'
 import { useKqmProgress, useKqmRunning } from './TeamOptimize/useKqmRun'
 export default function TeamCharacterSelector({
@@ -279,19 +282,49 @@ function KqmTabIcon({
   const { t } = useTranslation('page_team')
   const running = useKqmRunning(teamId)
   const step = useKqmProgress(teamId)
+  // a run that just finished (seen running here): a check blooms in for a moment
+  const [finished, setFinished] = useState(false)
+  const wasRunning = useRef(running)
+  useEffect(() => {
+    const was = wasRunning.current
+    wasRunning.current = running
+    if (!was || running) return undefined
+    setFinished(true)
+    const timer = setTimeout(() => setFinished(false), 2600)
+    return () => clearTimeout(timer)
+  }, [running])
+  if (!running && finished)
+    return (
+      <Box
+        component="span"
+        className={className}
+        role="status"
+        aria-label={t('teamOpt.kqm.finishedTab', 'KQM builds ready')}
+        sx={(theme) => ({
+          ...iconSlotSx,
+          borderRadius: '50%',
+          '@keyframes kqmTabDone': {
+            '0%': {
+              boxShadow: `0 0 0 0 ${alpha(theme.palette.success.main, 0.55)}`,
+            },
+            '100%': {
+              boxShadow: `0 0 0 9px ${alpha(theme.palette.success.main, 0)}`,
+            },
+          },
+          animation: 'kqmTabDone .9s ease-out 2',
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        })}
+      >
+        <DrawnCheck size={18} color={giTokens.signal} />
+      </Box>
+    )
   if (!running) return <TheorycraftIcon className={className} />
   const percent = Math.round((step?.progress ?? 0) * 100)
   return (
     <Box
       component="span"
       className={className}
-      sx={{
-        position: 'relative',
-        display: 'inline-flex',
-        width: 18,
-        height: 18,
-        flexShrink: 0,
-      }}
+      sx={{ ...iconSlotSx, position: 'relative' }}
     >
       {/* (the ring's track) */}
       <CircularProgress
@@ -302,6 +335,8 @@ function KqmTabIcon({
         aria-hidden
         sx={(theme) => ({
           position: 'absolute',
+          inset: 0,
+          m: 'auto',
           color: alpha(theme.palette.text.primary, 0.14),
         })}
       />
@@ -319,6 +354,16 @@ function KqmTabIcon({
     </Box>
   )
 }
+
+/** The KQM tab icon's place: the same in every state (idle, running, finished), so no tab moves */
+const iconSlotSx = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 24,
+  height: 24,
+  flexShrink: 0,
+} as const
 
 /**
  * juanlab: una scheda (membro, impostazioni squadra, ottimizzazione) squadrata come in Genshin Optimizer: bordo e

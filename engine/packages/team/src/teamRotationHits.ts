@@ -17,6 +17,8 @@ import { getTeamDataWith } from './data'
 import type { BonusStats, BuffRef } from './members'
 import { teamOptMembers } from './members'
 import {
+  attackFormula,
+  attackLayer,
   contextSource,
   reactionAttackNode,
   snapshotReader,
@@ -233,24 +235,99 @@ export function attackHitData(
     gender,
     active
   )
-  const target = ui?.[characterKey]?.target
-  if (!target) return undefined
+  const team = ui?.[characterKey]?.target
+  if (!team) return undefined
   // (its snapshots' and reaction contributors' teams with the same builds as its own)
   const source = contextSource(database, teamId, gender, {
     ...overrides,
     mainStatAssumptionLevel,
     bonusStats: overrides?.bonusStats ?? bonusStats,
   })
-  const node = reactionAttackNode(
-    viewOf(ui),
-    characterKey,
-    attack,
-    member.teamChar.hitMode,
-    snapshotReader(source),
-    source
+  const view = viewOf(ui)
+  const snapshotFor = snapshotReader(source)
+  // (the attacker's data with the attack's own layer: the stats shown are the ones its damage
+  // takes, never the member's beside them)
+  const own = team.data[0]
+  const target = team.child(
+    attackLayer(
+      attack,
+      member.teamChar.hitMode,
+      snapshotFor(characterKey, attack, own, view)
+    )
   )
+  // (a shared reaction's damage is ranked from each contributor's own data)
+  const node = attack.reactionContributors?.length
+    ? reactionAttackNode(
+        view,
+        characterKey,
+        attack,
+        member.teamChar.hitMode,
+        snapshotFor,
+        source
+      )
+    : attackFormula(own.display, attack)
+  const hit = node
+    ? (attack.reactionContributors?.length ? team : target).get(node)
+    : undefined
+  return { target, hit }
+}
 
-  return { target, hit: node ? target.get(node) : undefined }
+/**
+ * Each member's data at a moment of a rotation (`team`: a calculation with its buffs), with the
+ * owners' snapshots it takes then (`momentSnapshots`) in its own layer, as an attack's: the stats
+ * a timeline shows at the moment are the ones a hit then takes
+ */
+export function momentTargets(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  team: ReturnType<typeof uiDataForTeam>,
+  moment: {
+    onField: CharacterKey
+    states: NonNullable<TeamOptAttack['states']>
+    excluded: readonly BuffRef[]
+  },
+  snapshots: Partial<
+    Record<CharacterKey, NonNullable<TeamOptAttack['statSnapshots']>>
+  >,
+  overrides: TeamDataOverrides = {}
+): Partial<Record<CharacterKey, UIData>> {
+  const snapshotFor = snapshotReader(
+    contextSource(database, teamId, gender, overrides)
+  )
+  const view = viewOf(team)
+  const out: Partial<Record<CharacterKey, UIData>> = {}
+  for (const [key, entry] of Object.entries(team)) {
+    const characterKey = key as CharacterKey
+    const own = entry?.target
+    if (!own) continue
+    const statSnapshots = snapshots[characterKey]
+    if (!statSnapshots?.length) {
+      out[characterKey] = own
+      continue
+    }
+    const attack: TeamOptAttack = {
+      path: ['_moment'],
+      hits: 1,
+      hitMode: 'avgHit',
+      onField: moment.onField,
+      states: moment.states,
+      limits: moment.excluded.map((b) => ({
+        owner: b.owner,
+        path: [...b.path],
+        hits: 0,
+      })),
+      statSnapshots,
+    }
+    out[characterKey] = own.child(
+      attackLayer(
+        attack,
+        'avgHit',
+        snapshotFor(characterKey, attack, own.data[0], view)
+      )
+    )
+  }
+  return out
 }
 
 /** Damage rolls for mechanics with damage thresholds. Shared reactions roll each

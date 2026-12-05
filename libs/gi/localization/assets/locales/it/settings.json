@@ -71,5 +71,9 @@
       "delCharNotInImport": "Considera l'importazione come l'elenco completo dei tuoi personaggi. I personaggi nell'inventario di GO che non sono presenti nell'importazione verranno eliminati.",
       "keepCharNotInImport": "Considera l'importazione come un elenco parziale dei tuoi personaggi. Non verrà eliminato nulla."
     }
-  }
+  },
+  "snowLight": "Leggera",
+  "snowMedium": "Media",
+  "snowHeavy": "Forte",
+  "snowIntensity": "Intensità della neve"
 }

@@ -25,7 +25,7 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import { kqmValues } from './kqmArtifacts'
 import { kqmTeamOverrides } from './kqmTeam'
-import type { KqmResult } from './kqmTypes'
+import type { KqmBuild, KqmResult } from './kqmTypes'
 
 /**
  * `teamSensitivity` for a KQM result (`runTeamOpt`: the settings it was run with): the rotation as
@@ -121,6 +121,13 @@ export function kqmTeamSensitivity(
           ),
         ])
       )
+    },
+    /**
+     * The rotation's damage with `member`'s KQM build as given (its main stats or rolls changed),
+     * read as `substats` reads it
+     */
+    build(member: TeamOptMember, build: KqmBuild): number | undefined {
+      return damageOf(member.characterKey)?.(kqmValues(build))
     },
     /**
      * The rotation's damage with `member` changed: one more level of a KQM talent (undefined at its

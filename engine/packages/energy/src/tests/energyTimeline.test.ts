@@ -83,7 +83,7 @@ describe('the written rotation Energy gauge', () => {
     ).toBe(200)
   })
 
-  it('applies the timed minimum and retains the averaged target for comparison', () => {
+  it('applies the timed minimum by default and retains the averaged target for comparison', () => {
     const rotation = trace([
       cast(0),
       particles(100, 10),
@@ -96,11 +96,17 @@ describe('the written rotation Energy gauge', () => {
     config.members.Bennett!.burstEvery = 0.5
     const previous = calculateEnergyRecharge(members, config)
     config.timeline = { rotation }
+    // (the rotation average chosen: the trace is left out)
+    config.method = 'average'
     expect(calculateEnergyRecharge(members, config)).toEqual(previous)
-    config.method = 'timed'
+    // (none chosen: Timed rotation, the default)
+    config.method = undefined
     const next = calculateEnergyRecharge(members, config)
     expect(next.targets.Bennett).toBe(400)
     expect(next.averageTargets).toEqual(previous.targets)
+    expect(
+      calculateEnergyRecharge(members, { ...config, method: 'timed' })
+    ).toEqual(next)
     config.members.Bennett!.edited = ['skillUses']
     expect(calculateEnergyRecharge(members, config).targets).toEqual(
       previous.targets

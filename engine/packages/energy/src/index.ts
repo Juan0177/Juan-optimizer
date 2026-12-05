@@ -8,12 +8,15 @@ export {
 export {
   calculateEnergyRecharge,
   energyCalcWeapons,
+  energyMethod,
   energySkillConstellation,
   solverEnergyTargets,
   timedEnergyStatus,
   turretParticlesOf,
   UNREACHABLE_OPENING_ER,
 } from './energyCalc'
+export type { EnergyGauge, EnergyShortfall } from './energyTimeline'
+export { energyGauges, SHORT_ENERGY } from './energyTimeline'
 export {
   energyWeaponPerBurst,
   isCalcEnergyWeapon,
@@ -27,6 +30,7 @@ export {
   withRotationEnergy,
 } from './rotationEnergy'
 export {
+  energyTraceFromRotation,
   openingEnergyFromRotation,
   trackedEnergyFromRotation,
 } from './trackedEnergy'

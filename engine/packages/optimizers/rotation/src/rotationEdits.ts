@@ -4,11 +4,12 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   actionVariants,
+  isSacrificialWeapon,
   kitModels,
   simulateRotation,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 
 /** Actions active attackers may get, besides those their own steps have */
 const FIELD_COMMON_WORDS = [
@@ -27,6 +28,12 @@ const FIELD_COMMON_WORDS = [
 /** Actions pure off-field supports may get: no idle dashes, jumps or multi-hit NA/CA filler */
 const SUPPORT_COMMON_WORDS = ['N1', 'E', 'hE', 'Q']
 
+/** Melee weapons: a jump-plunge is theirs to play */
+const melee = (characterKey: CharacterKey) =>
+  ['sword', 'claymore', 'polearm'].includes(
+    getCharStat(characterKey).weaponType
+  )
+
 /** Kits whose dash is an elemental attack/infusion (alternate sprint) rather than a pure cancel */
 const DASH_KIT_MEMBERS = new Set<CharacterKey>(['KamisatoAyaka', 'Mona'])
 
@@ -42,11 +49,11 @@ const isNormal = (word: string) => /^N[1-6](?![a-z])/i.test(word)
 
 const isOptional = (word: string) => /\?/.test(word)
 
+/** The action a word plays first or last: a group's, or a kit's two-action word's ("CA[cancel] D") */
 const edgeWord = (word: string, end: 'first' | 'last'): string => {
   const group = GROUP.exec(word)
-  if (!group) return word
-  const inner = groupWords(group[2])
-  if (!inner.length) return word
+  const inner = groupWords(group ? group[2] : word)
+  if (!inner.length || (!group && inner.length === 1)) return word
   return edgeWord(inner[end === 'first' ? 0 : inner.length - 1], end)
 }
 
@@ -83,7 +90,7 @@ function countBadAdjacentWords(
 }
 
 /** Count consecutive steps belonging to the same member (including across the cyclic loop back) */
-function countAdjacentSameMember(
+export function countAdjacentSameMember(
   steps: readonly RotationWordStep[],
   loops: boolean
 ): number {
@@ -207,11 +214,31 @@ export function fieldAttacks(words: readonly string[]): number {
   return n
 }
 
-const hasBurst = (words: readonly string[]) =>
+/**
+ * The field hits a member's words make: a Normal Attack string's each ("N5" is 5), a Charged or
+ * Plunging Attack one, a group's repeats counted
+ */
+export function fieldHits(words: readonly string[]): number {
+  let n = 0
+  for (const word of words) {
+    const group = GROUP.exec(word)
+    if (group) n += Number(group[1]) * fieldHits(groupWords(group[2]))
+    else {
+      const normal = /^N([1-6])(?![a-z])/i.exec(word)
+      if (normal) n += Number(normal[1])
+      else if (fieldAttacks([word])) n++
+    }
+  }
+  return n
+}
+
+export const hasBurst = (words: readonly string[]) =>
   words.some((w) => /(^|[\s[])Q/i.test(w))
 
-const memberWords = (steps: readonly RotationWordStep[], key: CharacterKey) =>
-  steps.flatMap((s) => (s.characterKey === key ? s.words : []))
+export const memberWords = (
+  steps: readonly RotationWordStep[],
+  key: CharacterKey
+) => steps.flatMap((s) => (s.characterKey === key ? s.words : []))
 
 /** Who plays the rotation on the field: the member with the most field attacks */
 export function mainMember(
@@ -272,7 +299,11 @@ function hasBadCancel(
   if (!words.length) return false
   if (isCancel(words[0]) && !(allowLeadingDash && isDash(words[0]))) return true
   for (let k = 0; k + 1 < words.length; k++)
-    if (isCancel(words[k]) && isCancel(words[k + 1])) return true
+    if (
+      isCancel(edgeWord(words[k], 'last')) &&
+      isCancel(edgeWord(words[k + 1], 'first'))
+    )
+      return true
   if (
     words.length > 1 &&
     isCancel(words[words.length - 1]) &&
@@ -280,6 +311,30 @@ function hasBadCancel(
   )
     return true
   return false
+}
+
+/**
+ * Whether a rotation changed more than one word at a time (a diagnosed or compound move) is as
+ * playable as the one it came from: no more unplayable pairs (`countBadAdjacentWords`), and no
+ * meaningless cancel in a step it changed (`hasBadCancel`), as each single edit keeps to
+ */
+export function keepsPlayable(
+  before: readonly RotationWordStep[],
+  after: readonly RotationWordStep[]
+): boolean {
+  const bad = (steps: readonly RotationWordStep[]) =>
+    steps.reduce((n, s) => n + countBadAdjacentWords(s.words), 0)
+  const stepKey = (s: RotationWordStep) =>
+    `${s.characterKey}|${s.words.join(' ')}`
+  const kept = new Set(before.map(stepKey))
+  return (
+    bad(after) <= bad(before) &&
+    after.every(
+      (s) =>
+        kept.has(stepKey(s)) ||
+        !hasBadCancel(s.words, DASH_KIT_MEMBERS.has(s.characterKey))
+    )
+  )
 }
 
 /**
@@ -317,13 +372,16 @@ function groupEdits(
 /**
  * What a search may change: the members' order (`order`), a member coming back on the field or an
  * extra visit left out (`visits`), Normal, Charged and Plunging Attacks and their repeats
- * (`attacks`), and the other actions and kits' ways of writing them (`actions`)
+ * (`attacks`), the other actions and kits' ways of writing them (`actions`), and how often a
+ * member uses its Burst: every rotation, when ready ("Q?", every 2nd as the ER calculator counts
+ * it) or not at all (`cadence`)
  */
 export interface RotationEditKinds {
   order: boolean
   visits: boolean
   attacks: boolean
   actions: boolean
+  cadence: boolean
 }
 
 export const allRotationEdits: RotationEditKinds = {
@@ -331,7 +389,11 @@ export const allRotationEdits: RotationEditKinds = {
   visits: true,
   attacks: true,
   actions: true,
+  cadence: true,
 }
+
+/** A Burst written to be used only when ready ("Q?", "Q?/N1") */
+export const isOptionalBurst = (word: string) => /^Q\?/i.test(word)
 
 /** A field attack word, or a group of them */
 const attackWord = (word: string) =>
@@ -447,7 +509,12 @@ export function rotationEdits(
           out.push(withStep(i, next))
       }
       for (const other of [...otherStrings(word, most), ...alternatives(word)])
-        if (wordKind(word, other)) replace([other])
+        if (
+          isOptionalBurst(word) !== isOptionalBurst(other)
+            ? kinds.cadence
+            : wordKind(word, other)
+        )
+          replace([other])
       const group = GROUP.exec(word)
       if (group && kinds.attacks) {
         const times = Number(group[1])
@@ -480,7 +547,9 @@ export function rotationEdits(
     for (const word of vocabulary[characterKey] ?? [])
       for (let j = 0; wordKind(word) && j <= words.length; j++) {
         const next = [...words.slice(0, j), word, ...words.slice(j)]
-        if (isCancel(word) && hasBadCancel(next, allowLeadingDash)) continue
+        const cancels =
+          isCancel(edgeWord(word, 'first')) || isCancel(edgeWord(word, 'last'))
+        if (cancels && hasBadCancel(next, allowLeadingDash)) continue
         if (countBadAdjacentWords(next) > baseBad) continue
         out.push(withStep(i, next))
       }
@@ -529,28 +598,69 @@ export function stepOrders(
 }
 
 /**
+ * Words kits play for their buff, particles or Nightsoul beyond their role's (game files and
+ * kqmsim's rotations): Xilonen's N2 fills Nightsoul and triggers her Source Samples, Faruzan's
+ * (before C6), Sara's (before C2) and Yelan's Charged Attacks, Childe's walk and Wanderer's
+ * optional dash
+ */
+const KIT_WORDS: Partial<
+  Record<CharacterKey, (constellation: number) => string[]>
+> = {
+  Xilonen: () => ['N2'],
+  Faruzan: (c) => (c < 6 ? ['CA'] : []),
+  KujouSara: (c) => (c < 2 ? ['CA'] : []),
+  Yelan: () => ['CA'],
+  Tartaglia: () => ['WK'],
+  Wanderer: () => ['D?', 'CA'],
+}
+
+/** The plunges a melee member may add when the team has a plunger's buff (Xianyun's) */
+const TEAM_PLUNGES = ['J HP', 'J LP', 'J HP[collision]']
+
+/** Members whose kit buffs the team's plunges */
+const PLUNGE_BUFFERS: readonly CharacterKey[] = ['Xianyun']
+
+/** Whether the team has a plunger's buff (`PLUNGE_BUFFERS`) */
+export const teamPlunges = (steps: readonly RotationWordStep[]) =>
+  steps.some((s) => PLUNGE_BUFFERS.includes(s.characterKey))
+
+/**
  * Each member's words to add: its own (not its waits, swaps or groups), common words appropriate
  * to its role (off-field supports get Skills, Bursts and N1 without idle dashes/jumps/multi-hit
- * combos), its kit's own ways of writing them (`actionVariants`), and every plunge for a member
- * that plunges
+ * combos), its kit's own ways of writing them (`actionVariants`) and words (`KIT_WORDS`), every
+ * plunge for a member that plunges or a melee one in a team with a plunger's buff, a held weapon's
+ * own ("E!" with a Sacrificial weapon, "CA[weakspot]" with Prototype Crescent). A member on the
+ * field 20% of the time (`fieldShare`, as played) or with 3 field attacks counts as on the field.
  */
 export function rotationVocabulary(
   steps: readonly RotationWordStep[],
-  constellations: Partial<Record<CharacterKey, number>> = {}
+  constellations: Partial<Record<CharacterKey, number>> = {},
+  {
+    weapons = {},
+    fieldShare = {},
+  }: {
+    weapons?: Partial<Record<CharacterKey, string>>
+    fieldShare?: Partial<Record<CharacterKey, number>>
+  } = {}
 ) {
   const vocabulary: Partial<Record<CharacterKey, string[]>> = {}
   const main = mainMember(steps)
   const onField = new Set<CharacterKey>()
   if (main) onField.add(main)
-  // Secondary carries with a real multi-hit combo step (>= 3 field attacks) also keep full combos,
-  // while supports with 1-2 weave NAs (e.g. Shenhe hE N1 Q, Zhongli N1 hE D, Xilonen E N2) stay
-  // on support vocabulary so they don't get idle dashes, jumps, or multi-hit NA/CA filler.
-  for (const { characterKey, words } of steps)
-    if (fieldAttacks(words) >= 3) onField.add(characterKey)
+  // Secondary carries with a real multi-hit combo (>= 3 field attacks over their visits) also keep
+  // full combos, while supports with 1-2 weave NAs (e.g. Shenhe hE N1 Q, Zhongli N1 hE D, Xilonen
+  // E N2) stay on support vocabulary so they don't get idle dashes, jumps, or multi-hit NA/CA filler.
+  for (const { characterKey } of steps)
+    if (
+      fieldAttacks(memberWords(steps, characterKey)) >= 3 ||
+      (fieldShare[characterKey] ?? 0) >= 0.2
+    )
+      onField.add(characterKey)
+  const plunges = teamPlunges(steps)
   for (const { characterKey, words } of steps) {
     const list = (vocabulary[characterKey] ??= [])
     const most = normalMost(characterKey, memberWords(steps, characterKey))
-    const plunges = words.some((w) => actionOf(w) === 'plunge')
+    const ownPlunges = words.some((w) => actionOf(w) === 'plunge')
       ? ['P', 'HP', 'LP', 'HP[collision]']
       : []
     const common = onField.has(characterKey)
@@ -565,7 +675,7 @@ export function rotationVocabulary(
           (w !== 'hE' || holdsSkill(characterKey)) && longestNormal([w]) <= most
       ),
       ...actionVariants(characterKey, constellations[characterKey]),
-      ...plunges,
+      ...ownPlunges,
     ])
       if (
         !list.includes(word) &&
@@ -573,24 +683,38 @@ export function rotationVocabulary(
         !/^(w|entry|swap)/i.test(word)
       )
         list.push(word)
+    const weapon = weapons[characterKey]
+    for (const word of [
+      ...(KIT_WORDS[characterKey]?.(constellations[characterKey] ?? 0) ?? []),
+      ...(plunges && onField.has(characterKey) && melee(characterKey)
+        ? TEAM_PLUNGES
+        : []),
+      ...(isSacrificialWeapon(weapon) ? ['E!'] : []),
+      ...(weapon === 'PrototypeCrescent' ? ['CA[weakspot]'] : []),
+    ])
+      if (!list.includes(word)) list.push(word)
   }
   return vocabulary
 }
 
 /**
  * Which rotations a search keeps to, from the one it starts from: the main DPS (`mainMember`)
- * keeps its Burst and at least half its field attacks, and no other member takes more than 2
- * field attacks over its own, so the team's plan stays the same
+ * keeps its Burst (unless its cadence may change, `cadence`) and at least half its field hits
+ * (`fieldHits`), and no other member takes more than 2 field hits over its own, so the team's
+ * plan stays the same
  */
-export function rotationGuard(seed: readonly RotationWordStep[]) {
+export function rotationGuard(
+  seed: readonly RotationWordStep[],
+  { cadence = false }: { cadence?: boolean } = {}
+) {
   const main = mainMember(seed)
   const mainWords = main ? memberWords(seed, main) : []
-  const needBurst = hasBurst(mainWords)
-  const needAttacks = Math.ceil(fieldAttacks(mainWords) / 2)
+  const needBurst = hasBurst(mainWords) && !cadence
+  const needHits = Math.ceil(fieldHits(mainWords) / 2)
   const most = new Map(
     [...new Set(seed.map((s) => s.characterKey))].map((k) => [
       k,
-      fieldAttacks(memberWords(seed, k)) + 2,
+      fieldHits(memberWords(seed, k)) + 2,
     ])
   )
   return (steps: readonly RotationWordStep[]) => {
@@ -598,8 +722,8 @@ export function rotationGuard(seed: readonly RotationWordStep[]) {
       const words = memberWords(steps, key)
       if (key === main) {
         if (needBurst && !hasBurst(words)) return false
-        if (fieldAttacks(words) < needAttacks) return false
-      } else if (fieldAttacks(words) > limit) return false
+        if (fieldHits(words) < needHits) return false
+      } else if (fieldHits(words) > limit) return false
     }
     return true
   }

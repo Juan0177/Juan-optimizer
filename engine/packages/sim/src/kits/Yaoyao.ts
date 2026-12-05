@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimContext } from '../types'
+import type { SimBuffSnapshot, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   flatEnergy,
@@ -130,6 +130,15 @@ const BURST_DUR = 360
 /** C4: Elemental Mastery for 8.8 s from the cast (gcsim; the text's "for 8s" seemingly counts from
  * the end of the cast) */
 const C4_DUR = 528
+/** C4's EM: 0.3% of her Max HP at the cast (the game sets it once from her Max HP, as gcsim's c4) */
+const C4_SNAPSHOT: SimBuffSnapshot[] = [
+  {
+    stat: 'eleMas',
+    path: ['display', 'constellation4', 'eleMas'],
+    level: 'total',
+    recipients: ['Yaoyao'],
+  },
+]
 
 /** Adeptal Legacy is up at this frame (its radishes are burst radishes then) */
 const inBurst = (s: YaoyaoState, t: number) =>
@@ -342,6 +351,7 @@ export const kit = defineKit({
         if (ctx.constellation('Yaoyao') >= 4)
           ctx.buff('Yaoyao', ['Yaoyao', 'c4AfterSkillBurst'], 'on', 0, C4_DUR, {
             hitlag: 'recipient',
+            snapshot: C4_SNAPSHOT,
           })
         // (C1's Dendro DMG after a radish heal is not modelled)
         return {
@@ -373,6 +383,7 @@ export const kit = defineKit({
         if (ctx.constellation('Yaoyao') >= 4)
           ctx.buff('Yaoyao', ['Yaoyao', 'c4AfterSkillBurst'], 'on', 0, C4_DUR, {
             hitlag: 'recipient',
+            snapshot: C4_SNAPSHOT,
           })
         // (the hit's 1.2-frame halt pauses her)
         ctx.hit(16, {

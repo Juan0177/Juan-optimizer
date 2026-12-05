@@ -1,3 +1,4 @@
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -207,6 +208,7 @@ export const kit = defineKit({
             ? 'Short-Range Rapid Interdiction Fire (hold)'
             : 'Short-Range Rapid Interdiction Fire',
         })
+        // (its ATK% is her Max HP when she fires: the game computes it then, as gcsim's a4 does)
         if (overcharged)
           ctx.buff(
             'Chevreuse',
@@ -214,7 +216,18 @@ export const kit = defineKit({
             'on',
             cdDelay,
             1800,
-            { hitlag: 'recipient' }
+            {
+              hitlag: 'recipient',
+              snapshot: [
+                {
+                  stat: 'atk_',
+                  path: ['display', 'passive2', 'a4AfterBall_atk_'],
+                  recipients: ctx.members.filter((m) =>
+                    ['pyro', 'electro'].includes(getCharEle(m))
+                  ),
+                },
+              ],
+            }
           )
         // her particles (4) on a hit, once per 10 s on world time: a C4 free Hold's too (kqmsim)
         if (ctx.now + hitmark >= s.particleIcdEnd) {

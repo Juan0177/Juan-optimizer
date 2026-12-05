@@ -8,7 +8,7 @@ import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import { MELEE } from './simulationTypes'
-import type { HpChange, SimContext, SimHit } from './types'
+import type { HpChange, SimBuffWindow, SimContext, SimHit } from './types'
 
 /**
  * The kits' context (ctxAt) and what a landing hit does (land), with the gear effects, Geo
@@ -68,6 +68,7 @@ export function createSimCore(
     push,
     reactions,
     selfInfuse,
+    setResource,
     setState,
     speedWindows,
     states,
@@ -455,17 +456,30 @@ export function createSimCore(
     },
     buff(owner, path, value, delay, duration, options) {
       const start = t + Math.max(0, delay)
-      const opts = typeof options === 'number' ? { max: options } : options
-      addWindow({
+      const { snapshotDelay, ...opts } =
+        typeof options === 'number' ? { max: options } : (options ?? {})
+      const window: SimBuffWindow = {
         owner,
         path,
         value,
         start,
         end: start + duration,
         ...opts,
-      })
+      }
+      addWindow(window)
+      if (!window.snapshot?.length) return
+      const at = t + Math.max(0, snapshotDelay ?? delay)
+      const capture = () => {
+        window.snapshotT = at
+        window.snapshotOnField = live.onField
+      }
+      if (at > t) push(at, capture)
+      else capture()
     },
-    state: (owner, path, value) => setState(t, owner, path, value),
+    state: (owner, path, value, snapshot) =>
+      setState(t, owner, path, value, snapshot),
+    resource: (owner, name, value, display) =>
+      setResource(t, owner, name, value, display),
     infuse(element, delay, duration, recipient) {
       const start = t + Math.max(0, delay)
       infusions.push({

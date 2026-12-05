@@ -18,6 +18,15 @@ export const kqmResultDps = (result: KqmResult) => {
 }
 
 /**
+ * A KQM result's team DPS over its rotation's exact time, as a rotation search plays rotations: its
+ * builds' are then compared with those found for other rotations without the 0.1 s rounding
+ */
+export const kqmExactDps = (result: KqmResult) => {
+  const time = result.played?.exactTime ?? result.played?.rotationTime
+  return time ? result.after.total / time : 0
+}
+
+/**
  * KQM builds for another rotation, as "Generate builds" would find them once it is written: a
  * KQM run with the settings of `teamOpt`'s, the rotation played instead of the written one and,
  * with ER from the calculator, the calculator filled from that rotation as played. Nothing is

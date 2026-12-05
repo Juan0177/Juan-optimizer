@@ -69,6 +69,7 @@ const weaponsById: Record<string, ICachedWeapon> = {
 }
 
 let optConfigEntries: [string, { statFilters: StatFilters }][] = []
+let charLevels: Partial<Record<CharacterKey, number>> = {}
 
 const mockDatabase = {
   arts: {
@@ -80,6 +81,8 @@ const mockDatabase = {
   chars: {
     get: (ck: CharacterKey) => ({
       constellation: ck === 'Furina' ? 2 : 0,
+      level: charLevels[ck],
+      ascension: 6,
     }),
   },
   weapons: {
@@ -160,6 +163,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 afterEach(() => {
   cleanup()
   optConfigEntries = []
+  charLevels = {}
   setAutoRankEquipment(false)
   setSavedBuildNameFormat(DEFAULT_BUILD_NAME_FORMAT)
 })
@@ -273,6 +277,37 @@ it('adds coordinated rows to the existing 50 Top builds and ranks by replay DPS'
   expect(rows[50].getAttribute('aria-label')).toMatch('247,550')
   fireEvent.click(rows[0])
   expect(onCompare).toHaveBeenCalledWith(coordinated)
+})
+
+// (player idea: a picture of the result shows who is not at level 90)
+it('shows each member’s level beside its constellation, one below 90 marked', () => {
+  charLevels = { Sandrone: 80, Furina: 90 }
+  render(
+    <ThemeProvider theme={theme}>
+      <TeamOptResults
+        buffs={[]}
+        teamId="team_1"
+        members={baseMembers}
+        result={makeResult()}
+        seconds={15}
+        runTeamOpt={initTeamOpt()}
+        rotationTime={20}
+        teamData={undefined}
+        onDiscard={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+  const badges = screen
+    .getAllByText('Lv.')
+    .map((label) => label.parentElement!.textContent)
+  expect(badges).toEqual(expect.arrayContaining(['Lv.80', 'Lv.90']))
+  // (its own tone: a style of its own)
+  const badge = (level: string) =>
+    screen
+      .getAllByText('Lv.')
+      .find((label) => label.parentElement!.textContent!.endsWith(level))!
+      .parentElement!
+  expect(badge('80').className).not.toBe(badge('90').className)
 })
 
 describe('TeamOptResults ER requirement display', () => {

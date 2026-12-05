@@ -27,7 +27,8 @@ const mockDatabase = {
     }),
     follow: () => () => {},
   },
-  teamChars: { get: () => undefined },
+  teamChars: { get: () => undefined, followAny: () => () => {} },
+  chars: { get: () => undefined, followAny: () => () => {} },
   optConfigs: {
     get: () => undefined,
     followAny: () => () => {},
@@ -69,6 +70,7 @@ vi.mock('./runScope', () => ({
 
 vi.mock('./useTeamOpt', () => ({
   inventoryRequirementsKey: () => 'req_key',
+  damageInputsKey: () => 'inputs_key',
 }))
 
 vi.mock('@genshin-optimizer/gi/solver', async (importOriginal) => ({

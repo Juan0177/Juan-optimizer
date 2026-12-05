@@ -320,6 +320,10 @@ export function kqmTeamCardData({
           seconds: localizeDecimal(`${rotationTime}`, locale),
         })
       : undefined,
+    // (the themed sheets' figure: the rotation's length alone)
+    length: rotationTime
+      ? secondsText(localizeDecimal(`${rotationTime}`, locale), locale)
+      : undefined,
     rotation,
     ...(enemy ? { enemy } : {}),
     ...(infusions ? { infusions } : {}),
@@ -342,6 +346,11 @@ export function kqmTeamCardData({
       infusion: t('page_team:teamOpt.kqm.share.infusion', 'Infusion'),
       notes: t('page_team:teamOpt.kqm.share.notes', 'Notes'),
       siteName,
+      member: t('page_team:teamOpt.kqm.share.colMember', 'Member'),
+      weapon: t('page_team:teamOpt.kqm.share.colWeapon', 'Weapon'),
+      sets: t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
+      teamDps: t('page_team:teamOpt.kqm.share.teamDps', 'Team DPS'),
+      perRotation: t('page_team:teamOpt.kqm.share.perRotation', 'Per rotation'),
     },
   }
 }

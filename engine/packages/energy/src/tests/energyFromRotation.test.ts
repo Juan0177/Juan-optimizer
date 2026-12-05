@@ -14,10 +14,10 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
+import { attackEnergyFromRotation } from '../attackEnergy'
 import { defaultEnergyCalculator } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
 import {
-  attackEnergyFromRotation,
   energyFromRotation,
   type RotationEnergy,
   withRotationEnergy,

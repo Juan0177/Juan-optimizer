@@ -1,5 +1,6 @@
 import { releaseKqmBuilders } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
+  FightScore,
   RotationCandidate,
   RotationEditKinds,
   RotationScore,
@@ -9,11 +10,16 @@ import type {
 import {
   candidateRank,
   energyFits,
+  erCaps,
   erCostOf,
+  handSetCadence,
+  heldWeapons,
   mainMember,
+  plansFirst,
   rotationGuard,
   rotationSearchPlayer,
   samePlay,
+  searchOpeners,
   searchRotations,
   stepOrders,
 } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -33,8 +39,8 @@ import { templateText } from './rotationText'
 export const CONFIRMED = 3
 /** Searches with the best rotation's own builds, at most */
 const PASSES = 3
-/** Starts besides the written rotation a pass climbs from (the best of the others it plays) */
-const MORE_STARTS = 5
+/** The rotations a pass's search climbs from each round (`searchRotations`' `keep`) */
+const FULL_KEEP = 8
 
 /**
  * The team's templates for its main DPS (`mainMember` of `seed`) as rotations for it: those of the
@@ -89,25 +95,40 @@ const distinct = (list: readonly RotationCandidate[]) => {
   return out
 }
 
+/**
+ * An opener found for a rotation (`text`): its estimate's gain over the one written, and whether
+ * it is counted as the first rotation (`openerPlan`)
+ */
+export interface FoundOpener {
+  text: string
+  opener: string
+  gain: number
+  counted: boolean
+}
+
+/** The most a full search's pass searches its best rotation's opener for (ms) */
+const OPENER_MS = 60_000
+
 /** Where a full search is */
 export interface FullSearchStage {
   /** Its search with the builds of the best so far (1: the tab's run's) */
   pass: number
   phase: 'prices' | 'starts' | 'search' | 'builds'
-  /** Of the starts climbed from, or of the builds being found */
+  /** Of the builds being found */
   done?: number
   total?: number
 }
 
 /**
- * A full rotation search. Each pass plays the written rotation's steps in every other order and
- * the team's templates (`templateSeeds`), and climbs from the written rotation and the best of
- * those, each on its own (a start a change makes worse at first still gets its own climb), until
- * no change to the best is better and a round from more of them finds nothing either. The best few
- * of all then get builds of their own (the tab's, `RotationSearchSource.confirm`), and the best of
- * them with its builds is searched again (from it and the others with builds), until it stays the
- * best. Rotations are ranked by their DPS with their own builds (`confirmed`), against `source`'s
- * for the written one.
+ * A full rotation search. Each pass searches from the rotation it measures from
+ * (`searchRotations`), with the written rotation's steps in every other order and the team's
+ * templates (`templateSeeds`) as further starts on the first pass, and the rotations with builds
+ * of their own after: its first round climbs from the best of each plan, the next ones from the
+ * best few, until no change to them is better and a round from more of them finds nothing either.
+ * The best few of different plans then get builds of their own (the tab's,
+ * `RotationSearchSource.confirm`), and the best of them with its builds is searched again, until it
+ * stays the best. Rotations are ranked by their DPS with their own builds (`confirmed`), against
+ * `source`'s for the written one.
  */
 export async function fullRotationSearch({
   database,
@@ -115,6 +136,8 @@ export async function fullRotationSearch({
   source,
   seed,
   kinds,
+  fight,
+  openers,
   deadline,
   pause,
   isCancelled,
@@ -130,6 +153,10 @@ export async function fullRotationSearch({
   source: RotationSearchSource
   seed: string
   kinds: RotationEditKinds
+  /** The fight against the tab's enemy: rotations ranked by their clear time (`fightObjective`) */
+  fight?: (score: RotationScore) => FightScore | undefined
+  /** Its best rotation's opener is searched for too, played so (`openerPlan`, `searchOpeners`) */
+  openers?: { counted: boolean; fromLoop: boolean }
   deadline: number
   pause?: () => Promise<void>
   isCancelled: () => boolean
@@ -144,6 +171,8 @@ export async function fullRotationSearch({
     confirmed: Record<string, number | null>
     /** What the last pass's estimates are against (`best` without builds of their own) */
     from: RotationCandidate
+    /** The opener found for the last pass's best rotation, when better than the one written */
+    opener?: FoundOpener
   }
 > {
   const runDps = source.dps
@@ -168,6 +197,7 @@ export async function fullRotationSearch({
   let last: RotationCandidate[] = []
   /** What the last pass's estimates are against: the rotation it searched from, with its builds */
   let lastFrom: RotationCandidate | undefined
+  let opener: FoundOpener | undefined
   let played = 0
   let rounds = 0
   let ended: RotationSearchResult['ended'] = 'converged'
@@ -177,6 +207,7 @@ export async function fullRotationSearch({
       .prices(pause ?? (async () => undefined))
       .catch(() => ({}))
     const erCost = erCostOf(prices)
+    const caps = erCaps(prices)
     const funded = base.funded
     if (isCancelled()) {
       ended = 'cancelled'
@@ -185,9 +216,12 @@ export async function fullRotationSearch({
     // (the KQM builders of the builds just found are kept a while for the inspector: ended first,
     // or they and the search's workers hold the game data in one tab at once, more than it has)
     releaseKqmBuilders()
-    const player = rotationSearchPlayer(database, base.setup)
+    const player = rotationSearchPlayer(
+      database,
+      fight ? { ...base.setup, fight: true } : base.setup
+    )
     onThreads?.(player.threads())
-    const pool = new Map<string, RotationCandidate>()
+    let search: RotationSearchResult | undefined
     try {
       // (what the pass measures from: the rotation it starts from, with its builds)
       onStage?.({ pass, phase: 'starts' })
@@ -196,31 +230,37 @@ export async function fullRotationSearch({
         ended = isCancelled() ? 'cancelled' : 'time'
         break
       }
+      played++
       const refCost = erCost(reference, reference)
+      const worth = (s: RotationScore) => fight?.(s)?.dps ?? s.dps
       const estimate = (s: RotationScore) =>
-        s.dps + refCost - erCost(s, reference)
+        worth(s) + refCost - erCost(s, reference)
       let refRobust: number | undefined
+      // (what its own plays at the jitter offsets warn of: a rotation's may too, not fragile then)
+      const jitterWarnings = new Set<string>()
       if (!stopSearch()) {
         const [offsets] = await player.verify([from], stopSearch)
         if (offsets) {
           const valid = offsets.filter(
             (s): s is RotationScore => !!s && s.dps > 0
           )
+          for (const s of valid)
+            for (const w of s.warnings) jitterWarnings.add(w)
           const all = [reference, ...valid]
           refRobust = all.reduce((sum, s) => sum + estimate(s), 0) / all.length
         }
       }
-      lastFrom = {
+      const passFrom: RotationCandidate = {
         text: from,
         ...reference,
-        estimate: reference.dps,
+        estimate: worth(reference),
         ...(refRobust !== undefined ? { robustEstimate: refRobust } : {}),
       }
-      if (pass === 1) yours = lastFrom
-      const fits = energyFits(reference, 20, funded)
+      lastFrom = passFrom
+      if (pass === 1) yours = passFrom
       // (every other order of its steps and the templates on the first pass; the others with
       // their own builds after)
-      const others = [
+      const starts = [
         ...new Set(
           pass === 1
             ? [
@@ -232,32 +272,14 @@ export async function fullRotationSearch({
             : Object.keys(confirmed).filter((t) => confirmed[t] !== null)
         ),
       ].filter((t) => t !== from)
-      const scores = others.length
-        ? await player.score(others, undefined, stopSearch)
-        : []
-      played += 1 + scores.filter(Boolean).length
-      const starts = [
-        from,
-        ...others
-          .flatMap((text, i) => {
-            const s = scores[i]
-            return s && s.dps > 0 && fits(s)
-              ? [{ text, worth: estimate(s) }]
-              : []
-          })
-          .sort((a, b) => b.worth - a.worth)
-          .slice(0, MORE_STARTS)
-          .map((c) => c.text),
-      ]
-      // (what it shows as it goes: the pass's best so far over all its starts, against the
-      // rotation it measures from, and those with builds of their own, not one start's alone)
-      const passFrom = lastFrom!
+      // (what it shows as it goes: the pass's best so far against the rotation it measures from,
+      // and those with builds of their own)
       let lastTop: RotationCandidate[] | undefined
       let shown: RotationCandidate[] = []
       const progress = (p: RotationSearchProgress) => {
         if (p.top !== lastTop) {
           lastTop = p.top
-          const merged = distinct([...pool.values(), ...p.top])
+          const merged = distinct(p.top)
           shown = [
             ...[...found.values()].filter(
               (c) =>
@@ -273,66 +295,85 @@ export async function fullRotationSearch({
           top: shown,
         })
       }
-      for (const [i, start] of starts.entries()) {
-        if (stopSearch()) {
-          ended = isCancelled() ? 'cancelled' : 'time'
-          break
-        }
-        onStage?.({ pass, phase: 'search', done: i, total: starts.length })
-        const search = await searchRotations({
-          seed: start,
-          plan: seed,
-          reference: passFrom,
+      onStage?.({ pass, phase: 'search' })
+      search = await searchRotations({
+        seed: from,
+        starts,
+        plan: seed,
+        reference: { ...passFrom, jitterWarnings: [...jitterWarnings] },
+        members: names,
+        score: player.score,
+        verify: player.verify,
+        deadline: searchDeadline,
+        maxRounds: 40,
+        keep: FULL_KEEP,
+        widen: 24,
+        funded,
+        caps,
+        erCost,
+        objective: fight && ((s) => fight(s)?.dps),
+        prices,
+        kinds,
+        fixedCadence: handSetCadence(base.setup),
+        weapons: heldWeapons(base.setup),
+        constellations: base.setup.constellations,
+        isCancelled,
+        onProgress: progress,
+      })
+      played += search.played
+      rounds += search.rounds
+      if (search.ended === 'cancelled' || search.ended === 'time')
+        ended = search.ended
+      const [top] = distinct(search.best)
+      if (openers && top && !stopSearch()) {
+        const opened = await searchOpeners({
+          text: top.text,
+          opener: base.setup.opener,
+          ...openers,
           members: names,
           score: player.score,
-          verify: player.verify,
-          deadline: searchDeadline,
-          maxRounds: 40,
-          keep: 6,
-          widen: 24,
-          funded,
-          erCost,
+          estimate: (s) => worth(s) - erCost(s, reference),
+          fits: energyFits(reference, 20, funded, caps),
           kinds,
           constellations: base.setup.constellations,
+          deadline: Math.min(searchDeadline, Date.now() + OPENER_MS),
           isCancelled,
-          onProgress: progress,
-        })
-        played += search.played
-        rounds += search.rounds
-        for (const c of search.best) {
-          const had = pool.get(c.text)
-          if (!had || candidateRank(had) < candidateRank(c)) pool.set(c.text, c)
-        }
-        if (search.ended === 'cancelled') {
-          ended = 'cancelled'
-          break
-        }
-        if (search.ended === 'time') {
-          ended = 'time'
-          break
-        }
+        }).catch(() => undefined)
+        if (opened) played += opened.played
+        opener =
+          opened && opened.gain > 1e-4
+            ? {
+                text: top.text,
+                opener: opened.best,
+                gain: opened.gain,
+                counted: openers.counted,
+              }
+            : undefined
       }
     } finally {
       player.release()
       onThreads?.(0)
     }
-    last = distinct([...pool.values()])
+    last = distinct(search?.best ?? [])
     for (const c of last) found.set(c.text, c)
-    if (stop()) {
+    // (a search out of its own time still has the confirmation reserve for its best)
+    if (stop() || ended === 'cancelled') {
       ended = isCancelled() ? 'cancelled' : 'time'
       break
     }
     // (the best few that beat the pass's start and have no builds of their own yet)
     const refBase = lastFrom!
-    const best = last
-      .filter(
+    const best = plansFirst(
+      last.filter(
         (c) =>
           c.text !== written &&
           !(c.text in confirmed) &&
           c.estimate > refBase.estimate * (1 + 1e-4) &&
           candidateRank(c) > candidateRank(refBase) * (1 + 1e-4)
-      )
-      .slice(0, CONFIRMED)
+      ),
+      CONFIRMED,
+      names
+    )
     let activeAbort: (() => void) | undefined
     let confirmTimedOut = false
     const confirmStop = () => confirmTimedOut || stop()
@@ -405,5 +446,6 @@ export async function fullRotationSearch({
     ended,
     confirmed,
     from: lastFrom ?? yours,
+    ...(opener && { opener }),
   }
 }

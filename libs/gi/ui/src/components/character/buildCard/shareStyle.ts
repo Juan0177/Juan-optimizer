@@ -74,6 +74,7 @@ export function ink(
     maxWidth,
     minSize = size,
     tracking = 0,
+    family = FONT,
   }: {
     size: number
     weight?: number
@@ -83,9 +84,11 @@ export function ink(
     minSize?: number
     /** letter spacing, in px */
     tracking?: number
+    /** another type family (a theme's serif) */
+    family?: string
   }
 ) {
-  const font = (px: number) => `${weight} ${px}px ${FONT}`
+  const font = (px: number) => `${weight} ${px}px ${family}`
   ctx.font = font(size)
   ;(ctx as { letterSpacing?: string }).letterSpacing = `${tracking}px`
   if (maxWidth)

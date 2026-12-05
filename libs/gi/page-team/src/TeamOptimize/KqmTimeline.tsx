@@ -3,6 +3,7 @@ import type {
   SimBuffOwner,
   SimGear,
   SimHit,
+  SimulationResult,
 } from '@genshin-optimizer/engine/sim'
 import { GEAR_KEYS, rotationAttacks } from '@genshin-optimizer/engine/sim'
 import type {
@@ -21,16 +22,17 @@ import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { alpha, Box, ButtonBase, Typography } from '@mui/material'
-import type { ReactNode } from 'react'
+import OpenInFullIcon from '@mui/icons-material/OpenInFull'
 import {
-  startTransition,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+  alpha,
+  Box,
+  ButtonBase,
+  IconButton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import type { ReactNode } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AttackEditor } from './AttackEditor'
 import { AttackName } from './AttackName'
@@ -46,17 +48,24 @@ import {
   useAppliedRotation,
   useRotationSettings,
 } from './rotationStore'
+import { TimelineDetailDialog } from './TimelineDetailDialog'
 import { useMomentFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
 import { aurasAt, rotationConditions, timelineTracks } from './timelineModel'
 import {
   focusSx,
   numSx,
+  quickSx,
   SubsectionTitle,
   subsectionSx,
   tokens,
   type,
 } from './ui'
+import {
+  energyShownSim,
+  useEnergyShown,
+  useEnergyTimeline,
+} from './useEnergyTimeline'
 
 /** No step of the written rotation is edited here (the timeline only shows it) */
 const NONE: ReadonlySet<number> = new Set()
@@ -349,21 +358,60 @@ export function KqmTimeline({
   }, [simKey, isKqm, applied, opener, database, teamId, gender, current])
   const result = played?.result
   const heldGear = played?.gear ?? team.gear
-  // each hit of the timeline's play, its attack (the play shown, its first sample)
-  const mapping = useMemo(() => {
-    if (!result?.sim) return undefined
-    const hitAttacks = new Map<
-      SimHit,
-      { characterKey: CharacterKey; index: number }
-    >()
-    const attacks = rotationAttacks(
-      { ...result.sim, samples: undefined },
-      result.own,
-      [],
-      hitAttacks
-    )
-    return { attacks, hitAttacks }
-  }, [result])
+  // with the ER calculator's timed method, Energy shown: the same play from the start at each of
+  // these builds' ER, its Bursts waiting for their Energy (its last rotation shown)
+  const [energyOn, setEnergyOn] = useEnergyShown()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `simKey` stands for the play's inputs
+  const energyArgs = useMemo(() => {
+    if (!simKey) return undefined
+    const { team, names, timing, frameData, burstEvery } = simInputsRef.current
+    return {
+      kqm: isKqm,
+      text: applied,
+      opener,
+      timing,
+      frameData,
+      team,
+      names,
+      members: membersRef.current,
+      database,
+      teamId,
+      gender,
+      current,
+      auraTimeline: true,
+      openerWarning: (warning: string) => warning,
+      ...(burstEvery && { burstEvery }),
+    }
+  }, [simKey, isKqm, applied, opener, database, teamId, gender, current])
+  const { energy, available: energyAvailable } = useEnergyTimeline(
+    teamId,
+    result ? energyArgs : undefined,
+    { primed: !!result, kqm, overrides, shown: energyOn }
+  )
+  const energySim = useMemo(
+    () =>
+      energyShownSim(
+        energy,
+        !!result?.counted && result.fromStart === undefined,
+        false
+      ),
+    [energy, result]
+  )
+  const energyToggle = useMemo(
+    () =>
+      energyAvailable ? { on: energyOn, onChange: setEnergyOn } : undefined,
+    [energyAvailable, energyOn, setEnergyOn]
+  )
+  // each hit of a play, its attack (its first sample): the run's play's, and the one shown's
+  const mapping = useMemo(
+    () => (result?.sim ? hitAttacksOf(result.sim, result.own) : undefined),
+    [result]
+  )
+  const shownSim = energySim ?? result?.sim
+  const shownMapping = useMemo(
+    () => (energySim && result ? hitAttacksOf(energySim, result.own) : mapping),
+    [energySim, result, mapping]
+  )
   // the attack a bar opened: among the run's, the one it is (else the first of its talent)
   // the action a bar opened: its hits' attacks (among the run's, else the play's own), one shown
   type Part = {
@@ -385,8 +433,8 @@ export function KqmTimeline({
     frames: number
     text: string
   }) => {
-    const sim = result?.sim
-    if (!sim || !mapping) return
+    const sim = shownSim
+    if (!sim || !shownMapping) return
     // its hits: the member's from the action's start until its next action (damage lands after
     // the action itself: projectiles, pulses, a summon's hits); of its own talent when it has any
     // (Mitya's Gradient Detonation: its ATK hit and its Stellar-Conduct one)
@@ -401,7 +449,7 @@ export function KqmTimeline({
         h.characterKey === characterKey &&
         h.t >= start &&
         h.t < nextStart &&
-        mapping.hitAttacks.has(h)
+        shownMapping.hitAttacks.has(h)
     )
     const talent = talentOf(text)
     // (its own talent's hits until that talent's next use: Mitya's Burst hit lands after his next
@@ -424,7 +472,7 @@ export function KqmTimeline({
             h.t >= start &&
             h.t < nextOwn &&
             (h.talent ?? h.path[0]) === talent &&
-            mapping.hitAttacks.has(h)
+            shownMapping.hitAttacks.has(h)
         )
       : []
     const hits = own.length ? own : all
@@ -450,9 +498,9 @@ export function KqmTimeline({
    * same name, as a bar's window lists the run's attacks)
    */
   const partOf = (hit: SimHit, loose = false): Part | undefined => {
-    const sim = result?.sim
-    const at = mapping?.hitAttacks.get(hit)
-    const mine = at && mapping?.attacks[at.characterKey]?.[at.index]
+    const sim = shownSim
+    const at = shownMapping?.hitAttacks.get(hit)
+    const mine = at && shownMapping?.attacks[at.characterKey]?.[at.index]
     if (!sim || !at || !mine) return undefined
     const samePath = (kqmAttacks?.[at.characterKey] ?? []).filter(
       (x) => JSON.stringify(x.path) === JSON.stringify(mine.path)
@@ -544,6 +592,7 @@ export function KqmTimeline({
   }
   // the members' stats at the moment shown and what each buff up then gives, with these builds
   const [moment, setMoment] = useState<TimelineMoment>()
+  const [detailOpen, setDetailOpen] = useState(false)
   const { stats, effects } = useMomentFigures(teamId, moment, {
     enabled: !!overrides,
     teamData,
@@ -560,18 +609,39 @@ export function KqmTimeline({
       <SubsectionTitle
         dense
         actions={
-          <Typography
-            component="span"
-            sx={{ ...type.label, ...numSx, display: 'inline-flex', gap: 0.5 }}
-          >
-            {t('teamOpt.kqm.rotationLength', 'Rotation')}
-            <Box
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Typography
               component="span"
-              sx={{ color: 'text.primary', fontWeight: 650 }}
+              sx={{ ...type.label, ...numSx, display: 'inline-flex', gap: 0.5 }}
             >
-              {siteDecimal(length)} s
-            </Box>
-          </Typography>
+              {t('teamOpt.kqm.rotationLength', 'Rotation')}
+              <Box
+                component="span"
+                sx={{ color: 'text.primary', fontWeight: 650 }}
+              >
+                {siteDecimal(length)} s
+              </Box>
+            </Typography>
+            <Tooltip
+              arrow
+              title={t(
+                'teamOpt.timeline.detailedTip',
+                'The enemy’s auras, every stack, resource and buff over time, each member’s stats at any moment, and the damage as it adds up.'
+              )}
+            >
+              <IconButton
+                size="small"
+                onClick={() => setDetailOpen(true)}
+                aria-label={t(
+                  'teamOpt.timeline.openDetail',
+                  'Detailed timeline'
+                )}
+                sx={{ color: 'text.secondary', ...quickSx, ...focusSx }}
+              >
+                <OpenInFullIcon sx={{ fontSize: 15 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
         }
         info={
           kqm
@@ -590,17 +660,43 @@ export function KqmTimeline({
       <RotationTimeline
         members={members.map((m) => m.characterKey)}
         rotation={result.rotation}
-        sim={result.sim}
+        sim={energySim ?? result.sim}
+        energy={energySim ? energy : undefined}
+        energyToggle={energyToggle}
         edited={NONE}
         onSelect={noop}
         onAction={openAction}
         onHit={openHit}
         teamData={teamData}
         buffs={kqmBuffs}
-        stats={stats}
-        effects={effects}
-        onMoment={overrides ? setMoment : undefined}
+        stats={detailOpen ? undefined : stats}
+        effects={detailOpen ? undefined : effects}
+        onMoment={overrides && !detailOpen ? setMoment : undefined}
       />
+      <TimelineDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        seconds={length}
+        text={applied}
+      >
+        <RotationTimeline
+          members={members.map((m) => m.characterKey)}
+          rotation={result.rotation}
+          sim={energySim ?? result.sim}
+          energy={energySim ? energy : undefined}
+          energyToggle={energyToggle}
+          edited={NONE}
+          onSelect={noop}
+          onAction={openAction}
+          onHit={openHit}
+          teamData={teamData}
+          buffs={kqmBuffs}
+          detail
+          stats={stats}
+          effects={effects}
+          onMoment={overrides ? setMoment : undefined}
+        />
+      </TimelineDetailDialog>
       {/* the attack a bar opened: its damage and the buffs during it, as the KQM builds have them */}
       {opened && (
         <AttackEditor
@@ -641,6 +737,21 @@ export function KqmTimeline({
       )}
     </Box>
   )
+}
+
+/** Each hit of a play (its first sample), its attack among the play's own */
+function hitAttacksOf(sim: SimulationResult, own: WrittenRotation['own']) {
+  const hitAttacks = new Map<
+    SimHit,
+    { characterKey: CharacterKey; index: number }
+  >()
+  const attacks = rotationAttacks(
+    { ...sim, samples: undefined },
+    own,
+    [],
+    hitAttacks
+  )
+  return { attacks, hitAttacks }
 }
 
 /** One of an action's hits, in its window's switcher */

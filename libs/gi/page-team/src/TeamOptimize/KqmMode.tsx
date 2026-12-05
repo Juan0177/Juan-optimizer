@@ -32,7 +32,10 @@ import {
   kqmWeapons,
   setKqmBuildThreads,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import type {
+  FightApplications,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -52,14 +55,15 @@ import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
+  EnemyChange,
   EnemyDefeatTime,
   EnemySummary,
   sameRunEnemy,
 } from '@genshin-optimizer/gi/ui'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import CloseIcon from '@mui/icons-material/Close'
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -69,10 +73,10 @@ import {
   Button,
   ButtonBase,
   CircularProgress,
+  Collapse,
   Drawer,
   IconButton,
   InputAdornment,
-  LinearProgress,
   MenuItem,
   Select,
   type SxProps,
@@ -108,7 +112,6 @@ import {
 } from './bento'
 import { DamageShare } from './DamageShare'
 import { kqmEnergyEstimate } from './energyEstimate'
-import type { FightApplications } from './fightTeam'
 import { fightTeamOf, useCocoonEvaluations } from './fightTeam'
 import {
   formatRateFull,
@@ -144,7 +147,19 @@ import {
 } from './kqmEnergy'
 import { MemberAvatar } from './MemberAvatar'
 import { ConsBadge, erPillSx } from './memberBadges'
+import {
+  AnimatedNumber,
+  DrawnCheck,
+  Elapsed,
+  ease,
+  finePointer,
+  ProgressBeam,
+  reducedMotion,
+  sheenOnceSx,
+  useTitlePrefix,
+} from './motion'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
+import { elementColor, RunMembers, useElementColor } from './RunMembers'
 import { useResultView } from './resultView'
 import { conditionsKey } from './rotationConditionsStore'
 import {
@@ -578,6 +593,7 @@ export function KqmSettings({
       teamOpt,
       written,
       ready: !!written && energyFor === written && !!rotationEnergy,
+      updating: !!written && energyFor !== written,
       rotationEnergy,
       playedTime,
     })
@@ -948,12 +964,33 @@ export function KqmSettings({
             return (
               <Box
                 key={characterKey}
-                sx={{
+                sx={(theme) => ({
                   ...memberGrid,
+                  position: 'relative',
                   px: 1.5,
                   py: 1,
                   borderTop: index > 0 ? hairline : undefined,
-                }}
+                  transition: 'background-color .15s',
+                  // the member's element along its edge on hover
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    left: 0,
+                    top: 8,
+                    bottom: 8,
+                    width: 2.5,
+                    borderRadius: 2,
+                    bgcolor: elementColor(theme, characterKey),
+                    transform: 'scaleY(0)',
+                    transition: `transform .25s ${ease.spring}`,
+                  },
+                  '& img': { transition: 'filter .2s' },
+                  [finePointer]: {
+                    '&:hover': { bgcolor: alpha(giTokens.parchment, 0.02) },
+                    '&:hover::before': { transform: 'none' },
+                    '&:hover img': { filter: 'brightness(1.12)' },
+                  },
+                })}
               >
                 <Box
                   sx={{
@@ -1385,8 +1422,14 @@ export function KqmSetupSummary({
   const nowStandard = nowKqm && kqmStandardText(t, nowKqm, keys)
   /** What it is now, if that changed */
   const nowIs = (value: ReactNode) => (
-    <Box component="span" sx={{ color: tokens.gold, fontWeight: 600 }}>
-      {' → '}
+    <Box component="span" sx={{ color: 'text.primary', fontWeight: 600 }}>
+      <Box
+        component="span"
+        aria-hidden
+        sx={{ color: 'text.secondary', fontWeight: 400 }}
+      >
+        {' → '}
+      </Box>
       {value}
     </Box>
   )
@@ -1543,7 +1586,7 @@ export function KqmSetupSummary({
           <SpecStat label={t('teamOpt.enemy.label', 'Enemy')}>
             <EnemySummary enemy={enemy} />
             <EnemyDefeatTime enemy={enemy} team={fight} />
-            {enemyNow && nowIs(<EnemySummary enemy={enemyNow} />)}
+            {enemyNow && <EnemyChange was={enemy} now={enemyNow} />}
           </SpecStat>
         )}
         {rotation === 'played' && (
@@ -1639,7 +1682,9 @@ function KqmRunNotes({
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     })
-  const warn = useTheme().palette.warning.main
+  const { palette } = useTheme()
+  const warn = palette.warning.main
+  const quiet = palette.text.secondary
   const chip = (tone: string) => ({
     display: 'inline-flex',
     alignItems: 'center',
@@ -1690,13 +1735,14 @@ function KqmRunNotes({
         </Tooltip>
       )}
       {rotationChanged && (
-        <Box component="span" sx={chip(giTokens.gold)}>
+        <Box component="span" sx={chip(quiet)}>
+          <HistoryRoundedIcon sx={{ fontSize: 15 }} />
           {t('teamOpt.kqm.rotationChanged', 'Rotation changed')}
         </Box>
       )}
       {stale && (
-        <Box component="span" role="status" sx={chip(warn)}>
-          <WarningAmberRoundedIcon sx={{ fontSize: 15 }} />
+        <Box component="span" role="status" sx={chip(quiet)}>
+          <HistoryRoundedIcon sx={{ fontSize: 15 }} />
           {t('teamOpt.kqm.staleShort', 'Setup changed. Run again to refresh.')}
         </Box>
       )}
@@ -1748,7 +1794,23 @@ function KqmConstellationSelect({
           character: characterKey,
         }),
       }}
-      renderValue={(v) => `C${v}`}
+      renderValue={(v) => (
+        <Box
+          component="span"
+          key={v}
+          sx={{
+            display: 'inline-block',
+            '@keyframes kqmConsPop': {
+              from: { transform: 'scale(.7)', opacity: 0.4 },
+              to: { transform: 'none', opacity: 1 },
+            },
+            animation: `kqmConsPop .26s ${ease.spring} backwards`,
+            [reducedMotion]: { animation: 'none' },
+          }}
+        >
+          C{v}
+        </Box>
+      )}
       MenuProps={{ PaperProps: { sx: { minWidth: 180 } } }}
       sx={(theme) => ({
         ...compactFieldSx,
@@ -1775,6 +1837,10 @@ function KqmConstellationSelect({
   )
 }
 
+/** A figure's place in a run's progress line: as wide as it gets, so the line does not move */
+const metaSlot = (minWidth: string) =>
+  ({ display: 'inline-block', minWidth, textAlign: 'end' }) as const
+
 const compactCount = new Intl.NumberFormat(undefined, {
   notation: 'compact',
   maximumFractionDigits: 1,
@@ -1796,13 +1862,10 @@ export function KqmProgress({
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
   const step = useKqmProgress(teamId)
-  const [, rerender] = useState(0)
-  // the elapsed time ticks on its own
-  useInterval(() => rerender((n) => n + 1), 1000)
-  const seconds = Math.round((performance.now() - startTime) / 1000)
-  const percent = Math.round((step?.progress ?? 0) * 100)
+  const progress = step?.progress ?? 0
   const ranking = step?.phase === 'ranking'
   const at = step ? members.indexOf(step.characterKey) : -1
+  useTitlePrefix(`⏳ ${Math.round(progress * 100)}%`)
   const memberState = (i: number) =>
     !step
       ? 'pending'
@@ -1815,6 +1878,9 @@ export function KqmProgress({
           : i === at
             ? 'current'
             : 'pending'
+  const color = useElementColor(
+    step && !ranking ? step.characterKey : undefined
+  )
   const counts =
     step?.total !== undefined && step.total > 0
       ? ` ${Math.min(step.done ?? 0, step.total)}/${step.total}`
@@ -1828,6 +1894,21 @@ export function KqmProgress({
         : `${t('teamOpt.kqm.progress.weapons', 'trying weapons')}${counts}`
   return (
     <>
+      {/* the searched member's colour, glowing in from the bar's edge */}
+      <Box
+        key={step && !ranking ? step.characterKey : ''}
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: -1,
+          pointerEvents: 'none',
+          background: `radial-gradient(90% 160% at 0% 50%, ${alpha(color, 0.13)}, transparent 60%)`,
+          '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
+          animation: 'runGlowIn .6s ease both',
+          [reducedMotion]: { animation: 'none' },
+        }}
+      />
       <Box
         sx={{
           display: 'flex',
@@ -1839,35 +1920,20 @@ export function KqmProgress({
         role="status"
         aria-live="polite"
       >
-        <Box
-          sx={{ display: { xs: 'none', sm: 'flex' }, gap: 0.5, flexShrink: 0 }}
-          aria-hidden
-        >
-          {members.map((ck, i) => {
-            const state = memberState(i)
-            return (
-              <Box
-                key={ck}
-                sx={{
-                  display: 'flex',
-                  borderRadius: '50%',
-                  opacity: state === 'pending' ? 0.4 : 1,
-                  boxShadow:
-                    state === 'current' ? `0 0 0 2px ${tokens.gold}` : 'none',
-                  transition: 'opacity .2s, box-shadow .2s',
-                  '@media (prefers-reduced-motion: reduce)': {
-                    transition: 'none',
-                  },
-                }}
-              >
-                <MemberAvatar characterKey={ck} size={26} />
-              </Box>
-            )
-          })}
+        <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
+          <RunMembers
+            members={members.map((characterKey, i) => ({
+              characterKey,
+              state: memberState(i),
+            }))}
+          />
         </Box>
         {step && !ranking && (
           <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexShrink: 0 }}>
-            <MemberAvatar characterKey={step.characterKey} size={24} />
+            <RunMembers
+              members={[{ characterKey: step.characterKey, state: 'current' }]}
+              size={24}
+            />
           </Box>
         )}
         <Typography noWrap sx={{ ...type.body, ...numSx, minWidth: 0 }}>
@@ -1913,47 +1979,47 @@ export function KqmProgress({
               whiteSpace: 'nowrap',
             }}
           >
-            {percent}%
+            <Box component="span" sx={metaSlot('4ch')}>
+              <AnimatedNumber
+                value={Math.round(progress * 100)}
+                duration={450}
+                reserve="end"
+                format={(v) => `${Math.round(v)}%`}
+              />
+            </Box>
             <Box
               component="span"
               sx={{ display: { xs: 'none', md: 'inline' } }}
             >
               {' · '}
-              {t('teamOpt.kqm.progress.builds', {
-                defaultValue: '{{n}} builds',
-                n: compactCount.format(step?.tried ?? 0),
-                count: step?.tried ?? 0,
-              })}
+              <Box component="span" sx={metaSlot('12ch')}>
+                <AnimatedNumber
+                  value={step?.tried ?? 0}
+                  duration={450}
+                  reserve="end"
+                  format={(v) =>
+                    t('teamOpt.kqm.progress.builds', {
+                      defaultValue: '{{n}} builds',
+                      n: compactCount.format(v),
+                      count: Math.round(v),
+                    })
+                  }
+                />
+              </Box>
             </Box>
             {' · '}
-            {seconds} s
+            <Box component="span" sx={metaSlot('4ch')}>
+              <Elapsed
+                startTime={startTime}
+                format={(seconds) => `${seconds} s`}
+              />
+            </Box>
           </Box>
         </Tooltip>
       </Box>
-      <LinearProgress
-        aria-hidden
-        variant="determinate"
-        value={percent}
-        sx={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 2,
-          bgcolor: 'transparent',
-        }}
-      />
+      <ProgressBeam value={progress} color={color} />
     </>
   )
-}
-
-function useInterval(fn: () => void, ms: number) {
-  const ref = useRef(fn)
-  ref.current = fn
-  useEffect(() => {
-    const timer = setInterval(() => ref.current(), ms)
-    return () => clearInterval(timer)
-  }, [ms])
 }
 
 /** A compact team overview; the selected member is explored in a single inspector. */
@@ -2044,7 +2110,7 @@ function KqmThreads() {
 function KqmPreliminary({
   teamId,
   final,
-  progress,
+  progress: givenProgress,
   quiet = false,
   label,
   finalLabel,
@@ -2065,7 +2131,7 @@ function KqmPreliminary({
 }) {
   const { t } = useTranslation('page_team')
   const step = useKqmProgress(teamId)
-  const percent = Math.round((progress ?? step?.progress ?? 0) * 100)
+  const progress = givenProgress ?? step?.progress ?? 0
   const tone = final ? 'success.main' : tokens.gold
   return (
     <Box
@@ -2087,10 +2153,29 @@ function KqmPreliminary({
         bgcolor: final
           ? (theme) => alpha(theme.palette.success.main, 0.08)
           : alpha(tokens.gold, 0.08),
+        transition: 'border-color .5s, background-color .5s',
+        // the builds settling: a light sweeps across once
+        ...(final && {
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            background: (theme) =>
+              `linear-gradient(100deg, transparent 30%, ${alpha(theme.palette.success.main, 0.28)} 50%, transparent 70%)`,
+            backgroundSize: '260% 100%',
+            animation: 'kqmSettled .9s cubic-bezier(.3,.6,.3,1) both',
+          },
+          '@keyframes kqmSettled': {
+            from: { backgroundPosition: '130% 0', opacity: 1 },
+            to: { backgroundPosition: '-30% 0', opacity: 0 },
+          },
+          [reducedMotion]: { '&::after': { display: 'none' } },
+        }),
       }}
     >
       {final ? (
-        <CheckCircleOutlineIcon sx={{ fontSize: 18, color: tone }} />
+        <DrawnCheck size={18} />
       ) : (
         <CircularProgress size={14} thickness={5} sx={{ color: tone }} />
       )}
@@ -2115,22 +2200,14 @@ function KqmPreliminary({
             </>
           )}
           <Typography sx={{ ...type.label, ...numSx, ml: 'auto' }}>
-            {percent}%
+            <AnimatedNumber
+              value={Math.round(progress * 100)}
+              duration={450}
+              reserve="end"
+              format={(v) => `${Math.round(v)}%`}
+            />
           </Typography>
-          <LinearProgress
-            aria-hidden
-            variant="determinate"
-            value={percent}
-            sx={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 2,
-              bgcolor: 'transparent',
-              '& .MuiLinearProgress-bar': { bgcolor: tokens.gold },
-            }}
-          />
+          <ProgressBeam value={progress} color={tokens.gold} />
         </>
       )}
     </Box>
@@ -2188,6 +2265,7 @@ function KqmResultsView({
   stalls,
   running,
   improving,
+  fresh,
   onDiscard,
   actions,
   onCompareInvestments,
@@ -2237,6 +2315,8 @@ function KqmResultsView({
   running?: boolean
   /** The run's builds so far: it is still looking for better ones (its members can be viewed) */
   improving?: boolean
+  /** Just found: its figures count up and a light sweeps it as it appears */
+  fresh?: boolean
   /** Absent (or read only): no discard */
   onDiscard?: () => void
   /** More actions beside Share (the team's versions) */
@@ -2290,6 +2370,8 @@ function KqmResultsView({
   const [shown, setShown] = useState<CharacterKey | undefined>(
     result.optimized[0]
   )
+  // (as it first shows: later builds of the same run roll from the figures shown)
+  const [reveal] = useState(!!fresh)
   // Fight settings follow the live enemy while it takes the same damage.
   const fightEnemy = useMemo(
     () => (enemy && kqmTeam && sameRunEnemy(enemy, kqmTeam) ? kqmTeam : enemy),
@@ -2420,21 +2502,29 @@ function KqmResultsView({
   const compact = resultView === 'compact'
   const sheet = resultView === 'sheet'
   const wide = compact || sheet
-  // the run's result replacing its preliminary builds: said for a moment
-  const [finished, setFinished] = useState(false)
-  const wasImproving = useRef(improving)
-  // (read when it ends, not followed: the moment's timer is not cut short by it)
-  const stoppedEarly = useRef(unfinished)
-  stoppedEarly.current = unfinished
+  // the run's result replacing its preliminary builds: said for a moment, then the note folds away.
+  // (decided while rendering: decided in an effect, the note left for a frame and the results
+  // jumped up and back)
+  const [banner, setBanner] = useState<'improving' | 'final'>()
+  const [wasImproving, setWasImproving] = useState(false)
+  if (!!improving !== wasImproving) {
+    setWasImproving(!!improving)
+    // (juanlab: a run stopped before the end, cancelled or failed: its builds are not said final)
+    setBanner(
+      improving
+        ? 'improving'
+        : wasImproving && !unfinished
+          ? 'final'
+          : undefined
+    )
+  }
+  const lastBanner = useRef(banner)
+  if (banner) lastBanner.current = banner
   useEffect(() => {
-    const was = wasImproving.current
-    wasImproving.current = improving
-    // (stopped before the end: its builds are not said final)
-    if (!was || improving || stoppedEarly.current) return
-    setFinished(true)
-    const id = setTimeout(() => setFinished(false), 4000)
+    if (banner !== 'final') return undefined
+    const id = setTimeout(() => setBanner(undefined), 4000)
     return () => clearTimeout(id)
-  }, [improving])
+  }, [banner])
   // (the members' tiles wait while a run has no builds to show)
   const busy = running && !improving
   return (
@@ -2552,24 +2642,29 @@ function KqmResultsView({
       </Box>
       {/* while the run improves on them: these are not final; then, a moment, that they are (under
           the step's title, which leads the step as the others do) */}
-      {(improving || finished) && (
-        <KqmPreliminary
-          teamId={teamId}
-          final={!improving}
-          progress={progress}
-          quiet={preliminary === 'quiet'}
-          label={preliminaryLabel}
-          finalLabel={preliminaryFinalLabel}
-        />
+      {/* (juanlab: a run stopped early: gone at once, not folding away) */}
+      {(!!banner || !unfinished) && (
+        <Collapse in={!!banner} timeout={320} unmountOnExit>
+          <KqmPreliminary
+            teamId={teamId}
+            // (folding away: as it was last shown, so a run that stopped early is never said final)
+            final={(banner ?? lastBanner.current) === 'final'}
+            progress={progress}
+            quiet={preliminary === 'quiet'}
+            label={preliminaryLabel}
+            finalLabel={preliminaryFinalLabel}
+          />
+        </Collapse>
       )}
       {/* the result as a bento: the figure and who deals it, then one tile per member (the
           largest damage first, large): pick whose build to inspect */}
-      <BentoGrid members={members.length}>
+      <BentoGrid members={members.length} accents={accents}>
         <Box
           className={wide ? 'bento-hero bento-full' : 'bento-hero'}
           sx={{
             ...tileSx,
             ...tileInSx,
+            ...(reveal && sheenOnceSx),
             display: 'flex',
             flexDirection: 'column',
             gap: 2.5,
@@ -2606,7 +2701,15 @@ function KqmResultsView({
                   lineHeight: 1,
                 }}
               >
-                {formatRateFull(view.after.total, rotationTime, i18n?.language)}
+                <AnimatedNumber
+                  value={view.after.total}
+                  from={reveal ? 0 : undefined}
+                  duration={reveal ? 900 : 600}
+                  reserve="start"
+                  format={(v) =>
+                    formatRateFull(v, rotationTime, i18n?.language)
+                  }
+                />
               </Typography>
               {comparing && (
                 <Tooltip
@@ -2725,9 +2828,14 @@ function KqmResultsView({
                 )}
               </Box>
             )
-            const dps = formatRateShort(
-              view.after.members[characterKey],
-              rotationTime
+            const dps = (
+              <AnimatedNumber
+                value={view.after.members[characterKey] ?? Number.NaN}
+                from={reveal ? 0 : undefined}
+                duration={reveal ? 900 : 600}
+                reserve="end"
+                format={(v) => formatRateShort(v, rotationTime)}
+              />
             )
             return (
               <ButtonBase
@@ -2740,6 +2848,7 @@ function KqmResultsView({
                 // (its inspector follows as a transition: the tap paints at once)
                 onClick={() => startTransition(() => setShown(characterKey))}
                 className={`bento-member bento-${variant}`}
+                data-member={characterKey}
                 sx={(theme) => ({
                   ...memberTileSx(theme, selected, 120 + i * 80),
                   display: 'flex',

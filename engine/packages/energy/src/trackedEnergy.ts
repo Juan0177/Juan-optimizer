@@ -14,9 +14,10 @@ import { energyFromRotation, withRotationEnergy } from './rotationEnergy'
 /**
  * Save particle arrivals, flat gains and casts on the same clock as the replay. Late particles
  * cross the seam of a repeating span. A finite opening keeps only events that actually arrive.
- * `counted`: a whole steady run whose last `counted` repeats are counted (`countedFrom`).
+ * `counted`: a whole steady run whose last `counted` repeats are counted (`countedFrom`). Traced
+ * on the first sample; its energy (`sampleEnergy`) comes with it.
  */
-export function trackedEnergyFromRotation(
+function traceEnergy(
   simulation: SimulationResult,
   keys: readonly CharacterKey[],
   rotations: number,
@@ -26,9 +27,7 @@ export function trackedEnergyFromRotation(
 ) {
   const sim = simulation.samples?.[0]?.result ?? simulation
   if (sim.frames <= 0 || !keys.length || sim.unsupported.length)
-    return {
-      energy: energyFromRotation(simulation, keys, rotations, constellations),
-    }
+    return undefined
   const countedFrom =
     !repeat && counted
       ? (sim.rotationStarts?.at(-counted) ?? sim.start) - sim.start
@@ -77,12 +76,26 @@ export function trackedEnergyFromRotation(
     ...(countedFrom !== undefined && { countedFrom }),
     repeat,
   }
+  return { trace, sampleEnergy, traced: sim }
+}
+
+/** A played rotation's energy events on the replay's clock (`traceEnergy`), without its energy */
+export const energyTraceFromRotation = (
+  ...args: Parameters<typeof traceEnergy>
+): TeamEnergyTrace | undefined => traceEnergy(...args)?.trace
+
+/** A played rotation's energy (over all its samples) and its energy events (`traceEnergy`) */
+export function trackedEnergyFromRotation(
+  ...args: Parameters<typeof traceEnergy>
+) {
+  const [simulation, keys, rotations, constellations] = args
+  const traced = traceEnergy(...args)
   return {
     energy:
-      sim === simulation
-        ? sampleEnergy
+      traced?.traced === simulation
+        ? traced.sampleEnergy
         : energyFromRotation(simulation, keys, rotations, constellations),
-    trace,
+    trace: traced?.trace,
   }
 }
 

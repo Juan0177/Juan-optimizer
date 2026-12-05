@@ -47,13 +47,12 @@ import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { CharacterName } from '@genshin-optimizer/gi/ui'
+import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
-import FullscreenExitRoundedIcon from '@mui/icons-material/FullscreenExitRounded'
-import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
+import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
 import TuneIcon from '@mui/icons-material/Tune'
 import type { Theme } from '@mui/material'
 import {
@@ -62,13 +61,10 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Dialog,
   Divider,
   IconButton,
-  Snackbar,
   Tooltip,
   Typography,
-  useMediaQuery,
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import {
@@ -84,12 +80,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HitLabel, useAttackInfo, variantColor } from './AttackName'
-import { attackHitGroup } from './hitLabel'
-import { ReactionsSummary } from './ReactionsSummary'
 import type { TeamBuff } from './buffs'
 import { useTeamBuffs } from './buffs'
 import { FrameDataPanel } from './FrameDataPanel'
+import { attackHitGroup } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
+import { ReactionsSummary } from './ReactionsSummary'
 import { RotationCode } from './RotationCode'
 import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment, TimelinePin } from './RotationTimeline'
@@ -144,6 +140,7 @@ import {
 import { starterRotation, templateText } from './rotationText'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
 import { useSimText } from './simText'
+import { TimelineDetailDialog } from './TimelineDetailDialog'
 import {
   TimelineHitStats,
   useMomentFigures,
@@ -158,6 +155,11 @@ import {
   tokens,
   type,
 } from './ui'
+import {
+  energyShownSim,
+  useEnergyShown,
+  useEnergyTimeline,
+} from './useEnergyTimeline'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView } from './useTeamOpt'
 
@@ -207,9 +209,12 @@ export function useRotationWriter({
   const [undo, setUndo] = useState<WriterUndo>()
   // (a rotation played again by itself: what changed, said in the toast instead)
   const [replayed, setReplayed] = useState<string>()
+  // (each new toast: its time left starts again)
+  const [toast, setToast] = useState(0)
   const setApplied = useCallback((next: WriterUndo | undefined) => {
     setReplayed(undefined)
     setUndo(next)
+    if (next) setToast((n) => n + 1)
   }, [])
   // A member's own constellation changed (or a TC build's): the written rotation is played again
   // at the new ones and used, as it would have been written with them (Zibai's C1 fifth Stride),
@@ -341,6 +346,7 @@ export function useRotationWriter({
         JSON.stringify(beforeAttacks) === JSON.stringify(after?.attacks ?? {})
       if (sameAttacks && !changes.length) return
       setUndo(next)
+      setToast((n) => n + 1)
       const changed = changes.length
         ? changes.join(' · ')
         : t('teamOpt.writer.replayedHits', 'its hits changed')
@@ -442,54 +448,31 @@ export function useRotationWriter({
         setTeamOpt={setTeamOpt}
         onApplied={setApplied}
       />
-      <Snackbar
+      <Toast
         open={!!undo}
-        autoHideDuration={replayed || undo?.handEdits ? 15000 : 10000}
-        onClose={(_, reason) => reason !== 'clickaway' && setApplied(undefined)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        onClose={() => setApplied(undefined)}
+        duration={replayed || undo?.handEdits ? 15000 : 10000}
+        id={toast}
         sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
-        ContentProps={{
-          sx: (theme) => ({
-            bgcolor: theme.palette.contentLight.main,
-            color: 'text.primary',
-            border: `1px solid ${theme.palette.divider}`,
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
-            fontWeight: 500,
-          }),
-        }}
+        icon={<PlaylistAddCheckRoundedIcon />}
         message={
-          <>
-            {replayed ??
-              (undo?.replaced
-                ? t('teamOpt.writer.replaced', 'Rotation replaced')
-                : t('teamOpt.writer.appliedToast', 'Rotation added'))}
-            {undo?.handEdits && (
-              <Box component="span" sx={{ display: 'block', mt: 0.25 }}>
-                {t(
-                  'teamOpt.writer.handEditsReplaced',
-                  'Your changes to its attacks were replaced.'
-                )}
-              </Box>
-            )}
-          </>
+          replayed ??
+          (undo?.replaced
+            ? t('teamOpt.writer.replaced', 'Rotation replaced')
+            : t('teamOpt.writer.appliedToast', 'Rotation added'))
         }
-        action={
+        detail={
+          undo?.handEdits &&
+          t(
+            'teamOpt.writer.handEditsReplaced',
+            'Your changes to its attacks were replaced.'
+          )
+        }
+        actions={
           // (played again for new constellations: nothing to undo, the old attacks are for
           // constellations the team no longer has)
-          replayed ? (
-            <Button
-              size="small"
-              onClick={() => setApplied(undefined)}
-              sx={{ color: 'primary.main', fontWeight: 700 }}
-            >
-              {t('teamOpt.writer.replayedOk', 'OK')}
-            </Button>
-          ) : (
-            <Button
-              size="small"
-              onClick={undoNow}
-              sx={{ color: 'primary.main', fontWeight: 700 }}
-            >
+          !replayed && (
+            <Button size="small" color="inherit" onClick={undoNow}>
               {t('teamOpt.rotation.undo', 'Undo')}
             </Button>
           )
@@ -559,6 +542,8 @@ export type SearchButton = (rotation: {
   text: string
   names: RotationMember[]
   setText: (text: string) => void
+  /** The opener written, and with `counted` counted as the first rotation */
+  setOpener: (opener: string, counted?: boolean) => void
   close: () => void
   saved: {
     opener: string
@@ -744,8 +729,6 @@ function WriterModal({
     })
   const database = useDatabase()
   const { gender } = useDBMeta()
-  // a phone in landscape (or a narrow window): the detailed timeline takes the whole screen
-  const fullScreen = useMediaQuery(`${SHORT_SCREEN}, (max-width: 700px)`)
   // the rotation in use, and a draft typed since (kept when the writer is closed without using it):
   // the tab's own (Team optimize's, or KQM's)
   const rid = rotationIdOf(teamId, kqm)
@@ -1023,8 +1006,27 @@ function WriterModal({
     }
     return out
   }, [result, sacSummary, sacHolders])
+  // with the ER calculator's timed method, Energy shown: the play from the start at each build's
+  // ER, its Bursts waiting for their Energy (the last rotation of it, or all of it, as shown)
+  const [energyOn, setEnergyOn] = useEnergyShown()
+  const { energy, available: energyAvailable } = useEnergyTimeline(
+    teamId,
+    primed ? playArgs : undefined,
+    { primed, kqm, overrides: kqmOverrides, shown: energyOn }
+  )
+  const energySim = useMemo(
+    () => energyShownSim(energy, repeating, wholeAsked),
+    [energy, repeating, wholeAsked]
+  )
+  const energyToggle = useMemo(
+    () =>
+      energyAvailable ? { on: energyOn, onChange: setEnergyOn } : undefined,
+    [energyAvailable, energyOn, setEnergyOn]
+  )
   const timelineSim =
-    (!wholeShown && sacView ? examples[sacView] : undefined) ?? shown?.sim
+    (!wholeShown && sacView ? examples[sacView] : undefined) ??
+    energySim ??
+    shown?.sim
   const [sacEnergyPreview, setSacEnergyPreview] = useState<{
     args: typeof playArgs
     noReset?: Partial<Record<CharacterKey, number>>
@@ -1188,9 +1190,6 @@ function WriterModal({
   )
   // the detailed timeline's window
   const [detailOpen, setDetailOpen] = useState(false)
-  // (the detailed window over the whole screen: always on a small one, else when asked)
-  const [detailFull, setDetailFull] = useState(false)
-  const detailFullScreen = fullScreen || detailFull
   // (what both timelines, the writer's and the detailed window's, are given)
   const timelineProps = (
     rotation: NonNullable<typeof result>['rotation'],
@@ -1209,7 +1208,12 @@ function WriterModal({
     renderHit,
     onSelect: selectStep,
     control: rotationsControl,
-    countedFrom: wholeShown ? STEADY_REPEATS - STEADY_COUNTED : undefined,
+    countedFrom:
+      wholeShown || (energySim && wholeAsked && repeating)
+        ? STEADY_REPEATS - STEADY_COUNTED
+        : undefined,
+    energy: energySim ? energy : undefined,
+    energyToggle,
   })
   // the members' stats at the timeline's moment and what each buff up then gives: their own
   // builds; on the KQM tab the shown result's (none before a result)
@@ -1529,6 +1533,15 @@ function WriterModal({
                           text,
                           names,
                           setText,
+                          setOpener: (value, counted) => {
+                            setOpenerText(value)
+                            setOpenerShown(!!value.trim())
+                            if (counted && !timing.countOpener)
+                              updateRotationsTiming({
+                                ...timing,
+                                countOpener: true,
+                              })
+                          },
                           close: onClose,
                           saved: {
                             opener: openerShown ? openerText : '',
@@ -2002,137 +2015,28 @@ function WriterModal({
                     onPin={setTimelinePin}
                   />
                   {/* the detailed timeline: its own large window */}
-                  <Dialog
+                  <TimelineDetailDialog
                     open={detailOpen}
                     onClose={() => setDetailOpen(false)}
-                    maxWidth={false}
-                    fullScreen={detailFullScreen}
-                    PaperProps={{
-                      sx: {
-                        width: detailFullScreen
-                          ? '100vw'
-                          : 'min(1760px, calc(100vw - 32px))',
-                        // (as tall as the screen allows, always: what the moment's panel shows
-                        // changes its height, which would move the window while pointing)
-                        height: detailFullScreen
-                          ? '100dvh'
-                          : 'calc(100vh - 32px)',
-                        maxHeight: detailFullScreen
-                          ? '100dvh'
-                          : 'calc(100vh - 32px)',
-                        m: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        bgcolor: tokens.panel,
-                        backgroundImage: 'none',
-                        border: detailFullScreen
-                          ? 'none'
-                          : `1px solid ${tokens.hairline}`,
-                        borderRadius: detailFullScreen
-                          ? 0
-                          : tokens.radius.panel,
-                      },
-                    }}
+                    seconds={seconds ?? result.sim.frames / 60}
+                    text={text}
                   >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'baseline',
-                        gap: 2,
-                        flexShrink: 0,
-                        pl: fullScreen ? 1.5 : 3,
-                        pr: fullScreen ? 0.5 : 1.5,
-                        py: fullScreen ? 0.25 : 1.75,
-                        borderBottom: `1px solid ${tokens.hairline}`,
-                      }}
-                    >
-                      <Typography component="h2" sx={type.section}>
-                        {t('teamOpt.timeline.title', 'Timeline')}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontSize: 15,
-                          fontWeight: 650,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {dec1(seconds ?? result.sim.frames / 60)} s
-                      </Typography>
-                      <Typography
-                        noWrap
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-                          fontSize: 13,
-                          color: 'text.secondary',
-                          fontFamily: 'ui-monospace, monospace',
-                        }}
-                      >
-                        {text}
-                      </Typography>
-                      {/* (a small screen has it full already) */}
-                      {!fullScreen && (
-                        <Tooltip
-                          title={
-                            detailFull
-                              ? t(
-                                  'teamOpt.timeline.exitFull',
-                                  'Exit full screen'
-                                )
-                              : t('teamOpt.timeline.full', 'Full screen')
-                          }
-                        >
-                          <IconButton
-                            onClick={() => setDetailFull((on) => !on)}
-                            aria-pressed={detailFull}
-                            aria-label={t(
-                              'teamOpt.timeline.full',
-                              'Full screen'
-                            )}
-                            sx={{ alignSelf: 'center', ...quickSx, ...focusSx }}
-                          >
-                            {detailFull ? (
-                              <FullscreenExitRoundedIcon />
-                            ) : (
-                              <FullscreenRoundedIcon />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                    <RotationTimeline
+                      {...timelineProps(
+                        shown?.rotation ?? result.rotation,
+                        timelineSim ?? result.sim
                       )}
-                      <IconButton
-                        onClick={() => setDetailOpen(false)}
-                        aria-label={t('teamOpt.editor.close', 'Close')}
-                        sx={{ alignSelf: 'center', ...quickSx, ...focusSx }}
-                      >
-                        <CloseIcon />
-                      </IconButton>
-                    </Box>
-                    <Box
-                      sx={{
-                        minHeight: 0,
-                        p: fullScreen ? 1 : 3,
-                        overflowY: 'auto',
-                      }}
-                    >
-                      {detailOpen && (
-                        <RotationTimeline
-                          {...timelineProps(
-                            shown?.rotation ?? result.rotation,
-                            timelineSim ?? result.sim
-                          )}
-                          detail
-                          // (a bar here: its step selected and its moment pinned; the window stays,
-                          // where the simple timeline's bar opens the step's timing)
-                          onSelect={setSelectedStep}
-                          stats={momentStats}
-                          effects={momentEffects}
-                          onMoment={momentOn ? setMoment : undefined}
-                          pinned={timelinePin}
-                          onPin={setTimelinePin}
-                        />
-                      )}
-                    </Box>
-                  </Dialog>
+                      detail
+                      // (a bar here: its step selected and its moment pinned; the window stays,
+                      // where the simple timeline's bar opens the step's timing)
+                      onSelect={setSelectedStep}
+                      stats={momentStats}
+                      effects={momentEffects}
+                      onMoment={momentOn ? setMoment : undefined}
+                      pinned={timelinePin}
+                      onPin={setTimelinePin}
+                    />
+                  </TimelineDetailDialog>
                 </WriterSection>
                 <WriterSection
                   title={t('teamOpt.writer.hitsTitle', 'Hits per rotation')}

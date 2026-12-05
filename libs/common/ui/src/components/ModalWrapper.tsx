@@ -11,6 +11,13 @@ const ModalContainer = styled(Container)(() => ({
   ':focus': {
     outline: 'None',
   },
+  // opens with a short rise instead of appearing at once
+  '@keyframes modalWrapperIn': {
+    from: { opacity: 0, transform: 'translateY(12px) scale(.978)' },
+    to: { opacity: 1, transform: 'none' },
+  },
+  animation: 'modalWrapperIn .24s cubic-bezier(.2, .8, .2, 1) backwards',
+  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   // Allow clicking on the Container to exit modal
   pointerEvents: 'none',
   '& > *': {
@@ -32,6 +39,12 @@ export function ModalWrapper({
     <Modal
       sx={{
         overflow: 'auto',
+        // (desktop only: a blur over the whole page costs phones frames)
+        '@media (hover: hover) and (pointer: fine)': {
+          '& > .MuiBackdrop-root:not(.MuiBackdrop-invisible)': {
+            backdropFilter: 'blur(4px)',
+          },
+        },
       }}
       {...props}
     >

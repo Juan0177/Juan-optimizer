@@ -4,21 +4,21 @@ import {
   MOONGECKO,
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
+import { PARTY_HEALERS } from '@genshin-optimizer/engine/team'
 import type {
   InnateAura,
   Team,
   TeamFightSettings,
 } from '@genshin-optimizer/gi/db'
-import { innateAuraKeys } from '@genshin-optimizer/gi/db'
+import { initTeamOpt, innateAuraKeys } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box, ButtonBase, InputBase, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AURA_NAME } from '../TeamOptimize/auras'
-import { PARTY_HEALERS } from '../TeamOptimize/fightTeam'
 import { siteDecimal } from '../TeamOptimize/format'
 import {
   focusSx,
@@ -28,7 +28,13 @@ import {
   tokens,
   type,
 } from '../TeamOptimize/ui'
-import { useSetEnemy } from './enemyScope'
+import { EnemyScopeContext, useSetEnemy } from './enemyScope'
+import {
+  calculatorGameMode,
+  type GameMode,
+  setGameMode,
+  setGameModeEnergy,
+} from './gameMode'
 
 /** A ward kept past its 35 s, as set: the most it can be given */
 const NOT_IN_TIME = 60
@@ -431,7 +437,76 @@ export function InnateAuraSetting({
   )
 }
 
-/** Starting Energy for either kind of encounter. */
+/**
+ * Spiral Abyss or Stygian Onslaught, as the tab's ER calculator counts enemy particles: the Abyss's
+ * enemies drop some (9 over the clear time), a Stygian boss none
+ */
+export function GameModeSetting({
+  teamId,
+  team,
+  disabled,
+  inline,
+}: {
+  teamId: string
+  team: Team
+  disabled?: boolean
+  inline?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const scope = useContext(EnemyScopeContext)
+  const database = useDatabase()
+  const stygian =
+    calculatorGameMode(
+      scope === 'kqm'
+        ? team.teamOpt?.kqm?.energyCalculator
+        : team.teamOpt?.energyCalculator
+    ) === 'stygian'
+  const setEnemy = useSetEnemy(teamId)
+  const set = (value: GameMode) => {
+    database.teams.set(teamId, (saved) => {
+      const teamOpt = saved.teamOpt ?? initTeamOpt()
+      const keys = saved.loadoutData.flatMap((datum) => {
+        const key = datum && database.teamChars.get(datum.teamCharId)?.key
+        return key ? [key] : []
+      })
+      setGameMode(teamOpt, scope === 'kqm', keys, value)
+      saved.teamOpt = teamOpt
+    })
+    setEnemy((enemy) => setGameModeEnergy(enemy, value))
+  }
+  return (
+    <Row label={t('enemy.gameMode', 'Game mode')} inline={inline}>
+      <Segmented
+        size="small"
+        value={stygian ? 'stygian' : 'abyss'}
+        onChange={set}
+        aria-label={t('enemy.gameMode', 'Game mode')}
+        options={[
+          {
+            value: 'abyss',
+            label: t('enemy.gameModeAbyss', 'Spiral Abyss'),
+            tip: t(
+              'enemy.gameModeAbyssTip',
+              'Enemies drop Energy particles: 9 over the clear time in the ER calculator.'
+            ),
+            disabled,
+          },
+          {
+            value: 'stygian',
+            label: t('enemy.gameModeStygian', 'Stygian Onslaught'),
+            tip: t(
+              'enemy.gameModeStygianTip',
+              'The boss drops no Energy particles: 0 in the ER calculator.'
+            ),
+            disabled,
+          },
+        ]}
+      />
+    </Row>
+  )
+}
+
+/** Starting Energy for either game mode. */
 export function StartEnergySetting({
   teamId,
   team,
@@ -451,18 +526,7 @@ export function StartEnergySetting({
       team.fightSettings = { ...team.fightSettings, fullEnergy }
     })
   return (
-    <Row
-      inline={inline}
-      label={t('enemy.startEnergy', 'Energy at the start')}
-      hint={
-        full
-          ? undefined
-          : t(
-              'enemy.startEnergyNone',
-              'Write a First rotation only to time your opening Bursts. Automatic ER checks the Energy gained before they’re cast.'
-            )
-      }
-    >
+    <Row inline={inline} label={t('enemy.startEnergy', 'Energy at the start')}>
       <Segmented
         size="small"
         value={full ? 'full' : 'empty'}

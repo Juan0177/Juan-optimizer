@@ -139,11 +139,11 @@ it('does not give the first special hit its own C6 debuff', () => {
   ).toBe('on')
   const ticks = sim.hits.filter((h) => h.label === 'Burst (Tick)')
   // the turret's volleys (dump SkillObj_Valeriy_Funnel): three shells at once and every 2 s
-  // for 12.5 s, the first landing 1.33 s after the Burst's hit
+  // for 12.5 s, the first landing 2.05 s into the cast (1.27 s after the hit, at 47 in kqmsim)
   expect(ticks).toHaveLength(21)
   expect(ticks.every((h) => h.icdGroup === 'ValeriyBurst')).toBe(true)
   const burst = sim.hits.find((h) => h.label === 'Burst')!
-  expect(ticks[0].t - burst.t).toBe(80)
+  expect(ticks[0].t - burst.t).toBe(76)
   expect(ticks.slice(0, 6).map((h) => h.t - ticks[0].t)).toEqual([
     0, 28, 58, 120, 160, 187,
   ])

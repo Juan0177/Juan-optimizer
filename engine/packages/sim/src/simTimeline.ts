@@ -5,7 +5,15 @@ import { elementalReactions } from './reactions'
 import { refKey } from './rotationAttacks'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
-import type { HitElement, SimBuffOwner, SimBuffWindow, SimHit } from './types'
+import type {
+  HitElement,
+  SimBuffOwner,
+  SimBuffSnapshot,
+  SimBuffWindow,
+  SimHit,
+  SimResourceDisplay,
+  SimResourceWindow,
+} from './types'
 
 /** Native queues run enemy tasks, character tasks, then core tasks each frame. */
 export type Event = {
@@ -74,6 +82,8 @@ export function createSimTimeline({
   }
   const notes = new Set<string>()
   const warnings = [...rotation.warnings]
+  /** The warnings of actions that failed: their index in `warnings`, the rotation they failed in */
+  const failedAt: NonNullable<SimulationResult['failedAt']> = []
   const unsupported = members.filter((m) => !kits[m])
   const moonsign = members.reduce((n, m) => n + (kits[m]?.moonsign ?? 0), 0)
   const states = new Map<CharacterKey, unknown>(
@@ -133,23 +143,56 @@ export function createSimTimeline({
     t: number,
     owner: SimBuffOwner,
     path: string[],
-    value: string
+    value: string,
+    snapshot?: readonly SimBuffSnapshot[]
   ) => {
     const key = `${owner}.${path.join('.')}`
     const previous = liveStates.get(key)
     if (previous?.value === value) return
     if (previous) previous.end = t
-    const next = {
+    const next: SimBuffWindow = {
       owner,
       path,
       value,
       start: t,
       end: Number.MAX_SAFE_INTEGER,
+      ...(value && snapshot?.length
+        ? { snapshot, snapshotT: t, snapshotOnField: live.onField }
+        : {}),
     }
     liveStates.set(key, next)
     addWindow(next)
   }
   const liveStates = new Map<string, SimBuffWindow>()
+  const resources: SimResourceWindow[] = []
+  const liveResources = new Map<string, SimResourceWindow>()
+  /** A kit resource's value from frame `t` (`SimContext.resource`) */
+  const setResource = (
+    t: number,
+    owner: CharacterKey,
+    name: string,
+    value: number,
+    display: SimResourceDisplay
+  ) => {
+    const key = `${owner}.${name}`
+    const previous = liveResources.get(key)
+    if (previous?.value === value && previous.text === display.text) return
+    if (previous?.start === t) {
+      Object.assign(previous, { value, ...display, text: display.text })
+      return
+    }
+    if (previous) previous.end = t
+    const next = {
+      owner,
+      name,
+      value,
+      ...display,
+      start: t,
+      end: Number.MAX_SAFE_INTEGER,
+    }
+    liveResources.set(key, next)
+    resources.push(next)
+  }
   const characterTasks = new Set<{ member: CharacterKey; end: number }>()
   /** The enemy's task queue (atEnemy) and the end of its current hitlag freeze */
   const enemyTasks = new Set<{ end: number }>()
@@ -321,13 +364,16 @@ export function createSimTimeline({
     playerAura,
     push,
     reactions,
+    resources,
     runUntil,
     selfInfuse,
+    setResource,
     setState,
     speedWindows,
     states,
     unsupported,
     warnings,
+    failedAt,
     windows,
     windowsByRef,
   }

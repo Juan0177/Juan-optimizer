@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  warnHeldPress,
 } from './common'
 
 /*
@@ -234,6 +235,12 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'skill': {
         if (s.twirly) {
+          warnHeldPress(
+            ctx,
+            'Kachina',
+            action,
+            'Mounting or dismounting Turbo Twirly'
+          )
           // Mount / Dismount (dismounting costs 2 points)
           if (s.riding) {
             spend(ctx, s, DISMOUNT_COST)

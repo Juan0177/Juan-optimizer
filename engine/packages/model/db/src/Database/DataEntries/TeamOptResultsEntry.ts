@@ -16,6 +16,8 @@ export interface TeamOptSavedRun {
   roster?: string
   /** The character optimization requirements used for this run. */
   requirementsKey?: string
+  /** The members' levels, talents and switches its damage was found with (page-team `damageInputsKey`) */
+  inputsKey?: string
   /** Written text, opener, timing and frame data used by the run. */
   rotationKey?: string
   /** How long the run took (seconds) */
@@ -112,6 +114,7 @@ function checkedRun(
     enemy,
     roster,
     requirementsKey,
+    inputsKey,
     rotationKey,
   } = run
   const settings = validateTeamOpt(teamOpt)
@@ -121,6 +124,7 @@ function checkedRun(
   return {
     ...(typeof roster === 'string' ? { roster } : {}),
     ...(typeof requirementsKey === 'string' ? { requirementsKey } : {}),
+    ...(typeof inputsKey === 'string' ? { inputsKey } : {}),
     ...(typeof rotationKey === 'string' ? { rotationKey } : {}),
     seconds: typeof seconds === 'number' ? seconds : 0,
     teamOpt: settings,

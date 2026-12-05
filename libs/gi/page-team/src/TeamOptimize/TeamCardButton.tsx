@@ -5,10 +5,8 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { RunEnemy, TeamCardData } from '@genshin-optimizer/gi/ui'
 import {
-  attackInfusions,
   CardImageDialog,
   enemyDetails,
-  infusionName,
   makeBuildCardData,
   renderTeamCard,
   rollColorsOf,
@@ -69,7 +67,6 @@ export function TeamCardDialog({
   const { t } = useTranslation([
     'page_team',
     'ui',
-    'sheet',
     'stygian',
     'sheet_gen',
     'charNames_gen',
@@ -100,7 +97,6 @@ export function TeamCardDialog({
     if (!uiData) return undefined
     const rollColors = rollColorsOf(theme)
     const { total } = result.after
-    const infusions = attackInfusions(runTeamOpt.attacks)
     const members = teamOptMembers(database, teamId).flatMap(
       ({ characterKey }) => {
         const build = uiData[characterKey]
@@ -115,13 +111,9 @@ export function TeamCardDialog({
           })
         if (!card) return []
         const damage = result.after.members[characterKey] ?? 0
-        const infusion = infusions[characterKey]
-          ?.map((e) => infusionName(t as unknown as TFunction, e))
-          .join(', ')
         return [
           {
             card,
-            ...(infusion ? { infusion } : {}),
             share: total > 0 ? damage / total : 0,
             damage: rotationTime
               ? t('page_team:teamOpt.card.memberDps', {

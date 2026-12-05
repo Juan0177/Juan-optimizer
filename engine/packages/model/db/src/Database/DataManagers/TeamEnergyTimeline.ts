@@ -16,6 +16,10 @@ const event = z.discriminatedUnion('kind', [
     catcher: character,
     element: z.enum(allElementKeys).optional(),
     variance: amount.min(0).max(1).optional(),
+    /** Whose Skill (or turret) made them */
+    source: character.optional(),
+    /** A turret's (or a Skill's that gives them over time): made whatever the party does */
+    turret: z.literal(true).optional(),
   }),
   z.object({
     kind: z.literal('flat'),

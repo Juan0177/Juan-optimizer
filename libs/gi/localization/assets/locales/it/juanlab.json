@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-05",
+        "title": "Aggiornamento a Stellar Optimizer 1.69.0",
+        "summary": "Arrivano le versioni da 1.63.1 a 1.69.0 di Stellar Optimizer, più le novità non ancora rilasciate (ER a tempo predefinita, cronologia dettagliata).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Temi delle immagini da condividere**: 14 temi chiari e scuri (Carta, Registro, Sakura, Pergamena, Bento, Brezza, Grafite, Mezzanotte, Abisso, Terminale, Lanterna, Brace, Vetro, Neon), ognuno con la sua impaginazione, per la card della squadra, la tabella della squadra e il confronto delle versioni.",
+              "**Energia nella cronologia** con l'ER a tempo: la barra di ogni membro, le particelle quando arrivano e l'energia a ogni Tripudio; un Tripudio senza energia aspetta. La **Rotazione a tempo** è ora il calcolo predefinito dell'ER, con una spiegazione passo per passo.",
+              "**Cerca rotazioni v2**: prova prima altri piani (ordini, modelli, cadenze del Tripudio, particelle convogliate), mostra cosa cambia rispetto alla tua, trova anche una prima rotazione o un'apertura migliore e, contro un nemico con PS, ordina per tempo per sconfiggerlo.",
+              "**Modalità di gioco** del nemico: Abisso a spirale (9 particelle dei nemici) o Battaglia nel regno oscuro (nessuna particella e si parte senza energia).",
+              "Livello dei membri sulle card dei risultati; i manufatti di una riga delle classifiche senza sceglierla; cronologia dettagliata dai risultati; avanzamento delle esecuzioni dal vivo; intensità della neve."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Più schede del sito aperte restano allineate senza ricaricarsi; notifiche più pulite con il pulsante per chiuderle.",
+              "Ottimizza squadra e KQM più fluidi: numeri che scorrono, niente salti quando compaiono i risultati finali."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "I buff che prendono le statistiche di chi li dà quando si attivano le tengono per tutta la durata, come nel gioco (Sucrose, Kazuha, Rosaria, Chevreuse, Noelle, Hu Tao, Nahida, Yaoyao, la Cameriera di Difesa di Danica).",
+              "Fotogrammi più precisi per Valeriy, Mitya, la Benedizione dell'onore della Tsaritsa e la Sentenza di Anastasya; i selettori di armi e set danno a ogni membro i suoi interruttori (il Pyro del Rotolo della Città di cenere)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Tema «Carta» = la nostra card classica, con la vista dettagliata, il confronto tra versioni e i numeri in italiano; gli altri 13 temi sono quelli di Stellar (la vista dettagliata usa sempre la card classica).",
+              "Restano il logo e il nome di Juan-optimizer: la nuova schermata di caricamento ha l'anello animato di Stellar con il logo JuanLab al centro e i colori del tema scelto.",
+              "Anche i nuovi testi sono in italiano (circa 115).",
+              "Nota: con l'ER a tempo come predefinita, i requisiti di ER e quindi i risultati possono cambiare; nel calcolatore ER si può tornare al metodo vecchio, squadra per squadra."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-03",
         "title": "Aggiornamento a Stellar Optimizer 1.63.0",
         "summary": "Arrivano le versioni da 1.59.2 a 1.63.0 di Stellar Optimizer.",

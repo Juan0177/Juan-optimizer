@@ -31,7 +31,6 @@ import type {
   KqmCardData,
 } from '@genshin-optimizer/gi/ui'
 import {
-  attackInfusions,
   BETA_KEYS,
   BETA_LABEL,
   CardImageDialog,
@@ -40,7 +39,6 @@ import {
   compareChartSplash,
   currentRelease,
   enemyDetails,
-  infusionsText,
   KQM_CARD_HEIGHT,
   KQM_CARD_WIDTH,
   kqmCardFace,
@@ -48,7 +46,9 @@ import {
   renderCompareChart,
   renderInvestmentChart,
   renderKqmCard,
+  SheetThemePicker,
   safeName,
+  useSheetTheme,
 } from '@genshin-optimizer/gi/ui'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
@@ -612,11 +612,6 @@ export function TeamPicture({
     // calculator's, from the rotation or as typed)
     const calc = setup.kqm?.energyCalculator
     const played = result.played?.fieldTime
-    const infusions = infusionsText(
-      s.t,
-      attackInfusions(result.played?.attacks ?? setup.kqm?.attacks ?? {}),
-      s.charName
-    )
     return kqmTeamCardData({
       t: s.t,
       gender: s.gender,
@@ -635,16 +630,16 @@ export function TeamPicture({
       rotationTime,
       rotation: rotationTurns(rotationText),
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
-      ...(infusions ? { infusions } : {}),
       notes: s.standard,
       beta: s.beta.length > 0,
       siteName: shareStamp(s.locale),
       locale: s.locale,
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
-      ...(infusions ? { infusions } : {}),
     })
   }, [s, result, rotationTime, rotationText, setup, stats, enemy])
-  const render = useMemo(() => () => renderKqmCard(data), [data])
+  // (the picture's theme: Stellar's, the same for every share picture; the classic sheet by default)
+  const [theme, setTheme] = useSheetTheme()
+  const render = useMemo(() => () => renderKqmCard(data, theme), [data, theme])
   const watermark = () =>
     shareRecord(database, props, s, 'team', s.beta, { view })
   const viewLabel = s.t('page_team:teamOpt.card.view.label', 'Card view')
@@ -661,22 +656,32 @@ export function TeamPicture({
       render={render}
       watermark={watermark}
       header={
-        <Segmented<KqmCardView>
-          size="small"
-          value={view}
-          aria-label={viewLabel}
-          options={[
-            {
-              value: 'normal',
-              label: s.t('page_team:teamOpt.card.view.normal', 'Normal'),
-            },
-            {
-              value: 'detailed',
-              label: s.t('page_team:teamOpt.card.view.detailed', 'Detailed'),
-            },
-          ]}
-          onChange={setView}
-        />
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          <Segmented<KqmCardView>
+            size="small"
+            value={view}
+            aria-label={viewLabel}
+            options={[
+              {
+                value: 'normal',
+                label: s.t('page_team:teamOpt.card.view.normal', 'Normal'),
+              },
+              {
+                value: 'detailed',
+                label: s.t('page_team:teamOpt.card.view.detailed', 'Detailed'),
+              },
+            ]}
+            onChange={setView}
+          />
+          <SheetThemePicker value={theme} onChange={setTheme} />
+        </Box>
       }
       onClose={onClose}
     />

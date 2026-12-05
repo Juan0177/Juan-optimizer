@@ -1,13 +1,12 @@
 import type { SimHit } from '@genshin-optimizer/engine/sim'
-import { describe, expect, it } from 'vitest'
 import {
   applicationsOf,
-  fightTeamOf,
   PARTY_HEALERS,
-  resFromRatio,
   stellarAttack,
   wardTimeOf,
-} from './fightTeam'
+} from '@genshin-optimizer/engine/team'
+import { describe, expect, it } from 'vitest'
+import { fightTeamOf, resFromRatio } from './fightTeam'
 
 const hit = (t: number, over: Partial<SimHit>): SimHit => ({
   t,

@@ -367,12 +367,39 @@ export const giCtaSx = {
   backgroundColor: gold,
   color: '#0b101b',
   boxShadow: 'none',
+  overflow: 'hidden',
   transition:
-    'background-color 150ms ease, box-shadow 150ms ease, color 150ms ease, transform 150ms cubic-bezier(.2, .7, .2, 1)',
-  '&:hover': { backgroundColor: giTokens.goldLight, boxShadow: 'none' },
-  '&:active': { transform: 'scale(.98)' },
+    'background-color 150ms ease, box-shadow 200ms ease, color 150ms ease, transform 180ms cubic-bezier(.34, 1.32, .64, 1)',
+  '& .MuiButton-startIcon, & .MuiButton-endIcon': {
+    transition: 'transform 220ms cubic-bezier(.34, 1.32, .64, 1)',
+  },
+  // a light that glides across it on hover
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    pointerEvents: 'none',
+    background:
+      'linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%)',
+    transform: 'translateX(-110%)',
+  },
+  '&:hover': {
+    backgroundColor: giTokens.goldLight,
+    boxShadow: `0 6px 20px -6px ${alpha(gold, 0.45)}`,
+  },
+  '@media (hover: hover) and (pointer: fine)': {
+    '&:hover::after': {
+      transform: 'translateX(110%)',
+      transition: 'transform 650ms cubic-bezier(.2, .8, .2, 1)',
+    },
+    '&:hover .MuiButton-startIcon, &:hover .MuiButton-endIcon': {
+      transform: 'translateX(2px)',
+    },
+  },
+  '&:active': { transform: 'scale(.968)' },
   '@media (prefers-reduced-motion: reduce)': {
     '&:active': { transform: 'none' },
+    '&::after': { display: 'none' },
   },
 } as const
 
@@ -657,6 +684,9 @@ const components: ThemeOptions['components'] = {
     styleOverrides: {
       switchBase: {
         color: '#8c877f',
+        // (the thumb springs across, the track's colour follows)
+        transition:
+          'left 240ms cubic-bezier(.34, 1.32, .64, 1), transform 240ms cubic-bezier(.34, 1.32, .64, 1), color 150ms, background-color 150ms',
         '&.MuiSwitch-colorPrimary.Mui-checked': { color: '#ffffff' },
         '&.MuiSwitch-colorPrimary.Mui-checked + .MuiSwitch-track': {
           backgroundColor: '#34d399',
@@ -667,6 +697,7 @@ const components: ThemeOptions['components'] = {
       track: {
         backgroundColor: 'rgba(236, 229, 216, 0.2)',
         opacity: 1,
+        transition: 'background-color 220ms ease, opacity 220ms ease',
       },
     },
   },

@@ -151,7 +151,9 @@ export default function PageTeams() {
   const [searchTerm, setSearchTerm] = useState(displayTeam.searchTerm)
   const deferredSearchTerm = useDeferredValue(searchTerm)
   useEffect(() => {
-    database.displayTeam.set({ searchTerm: deferredSearchTerm })
+    // (only a change: opening the page would otherwise save, and stop the other tabs)
+    if (database.displayTeam.get().searchTerm !== deferredSearchTerm)
+      database.displayTeam.set({ searchTerm: deferredSearchTerm })
   }, [database, deferredSearchTerm])
 
   const teamsDirty = useDataManagerValues(database.teams)

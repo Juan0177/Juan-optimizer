@@ -7,6 +7,7 @@ import {
   templateJump,
   turretParticles,
   turretReady,
+  warnHeldPress,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/chiori, main as of 2026-11-10. */
@@ -285,6 +286,7 @@ export const kit = defineKit({
       }
       case 'skill': {
         if (s.window !== undefined) {
+          warnHeldPress(ctx, 'Chiori', action, 'Tapestry: Seize the Moment')
           // The second press in the window is Tapestry: Seize the Moment (8 s). Its forced swap is the rotation's
           s.window = undefined
           s.seizeUntil = ctx.now + SEIZE

@@ -11,20 +11,18 @@ import { useEffect, useRef, useState } from 'react'
 export function useDatabases<DB extends Database>(
   DatabaseClass: new (dbIndex: 1 | 2 | 3 | 4, dbStorage: DBStorage) => DB,
   dbIndex: number,
-  newTabKey: string,
   storageType?: StorageType
 ) {
-  const state = useState(() => {
-    localStorage.removeItem(newTabKey)
-    localStorage.setItem(newTabKey, 'debug')
-    return ([1, 2, 3, 4] as const).map((index) => {
+  // (opening tells the other tabs nothing: the storage tells them as it saves)
+  const state = useState(() =>
+    ([1, 2, 3, 4] as const).map((index) => {
       // the active database works on the app's storage (IndexedDB, or localStorage before it)
       if (index === dbIndex) return new DatabaseClass(index, getAppStorage())
       const dbName = `${storageType ? `${storageType}_` : ''}extraDatabase_${index}`
       const dbObj = loadJsonOrB64GzipFromStorage(dbName)
       return new DatabaseClass(index, new SandboxStorage(dbObj, storageType))
     })
-  })
+  )
 
   // Refresh the compressed per-slot copies (`extraDatabase_N`, which also persists migrations of
   // the other slots) once the page is idle instead of before the first render: serializing and

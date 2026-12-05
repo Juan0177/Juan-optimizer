@@ -262,7 +262,7 @@ it('retains Rosaria’s A4 source context and scopes it to eligible shared-react
     )
   ).toBe(true)
   expect(
-    sim.hits.find((h) => h.label === 'Shared probe')!.statSnapshots![0].t
+    sim.buffWindows.find((w) => w.path[1] === 'RosariaA4')!.snapshotT
   ).toBe(q.start)
 })
 

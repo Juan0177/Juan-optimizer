@@ -170,7 +170,13 @@ describe('the members’ order and visits (a player request)', () => {
     )
   })
   it('only the kinds of change chosen', () => {
-    const none = { order: false, visits: false, attacks: false, actions: false }
+    const none = {
+      order: false,
+      visits: false,
+      attacks: false,
+      actions: false,
+      cadence: false,
+    }
     expect(texts(none)).toEqual([])
     const order = texts({ ...none, order: true })
     expect(order).toContain(
@@ -295,7 +301,16 @@ describe('what a search keeps to', () => {
   it('the main DPS is the member with the most field attacks', () => {
     expect(mainMember(seed)).toBe('Neuvillette')
   })
-  it('the main DPS keeps its Burst and half its field attacks', () => {
+  it('the main DPS keeps its Burst unless its cadence may change, and half its field hits', () => {
+    expect(
+      rotationGuard(seed, { cadence: true })(
+        words('Furina E Q -> Xianyun E -> Neuvillette E CA CA CA')
+      )
+    ).toBe(true)
+    // (an N4 is 4 hits: half of 4 Charged Attacks)
+    expect(ok(words('Furina E Q -> Xianyun E -> Neuvillette Q E N4'))).toBe(
+      true
+    )
     expect(ok(words('Furina E Q -> Xianyun E -> Neuvillette Q E CA CA'))).toBe(
       true
     )
@@ -361,7 +376,10 @@ describe('the hill climb', () => {
     })
     expect(result.best[0].dps).toBeGreaterThan(result.seed.dps)
     expect(result.ended).toBe('converged')
-    const ok = rotationGuard(rotationWords(result.seed.text, members))
+    // (its Burst cadence may change: the main DPS's Burst may be left out)
+    const ok = rotationGuard(rotationWords(result.seed.text, members), {
+      cadence: true,
+    })
     for (const c of result.best) {
       expect(ok(rotationWords(c.text, members))).toBe(true)
       expect(c.warnings).toEqual([])
@@ -670,7 +688,13 @@ describe('Energy Recharge a rotation frees, priced in damage stats', () => {
       })
     )
   const seed = 'Kazuha E -> Furina E Q -> Neuvillette Q E CA CA'
-  const kinds = { order: true, visits: false, attacks: false, actions: false }
+  const kinds = {
+    order: true,
+    visits: false,
+    attacks: false,
+    actions: false,
+    cadence: false,
+  }
   it('a need a roll lower gains what the roll gives as a damage stat', () => {
     const cost = erCostOf({ Neuvillette: { roll: 3, er: 5, floor: 110 } })
     const at = (need: number) =>

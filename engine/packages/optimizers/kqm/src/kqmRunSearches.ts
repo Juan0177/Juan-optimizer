@@ -393,7 +393,7 @@ export function createKqmRunSearches(
     }
     const simulation = Promise.resolve(playBuilds(candidate, true))
     sacrificialPlays.set(signature, simulation)
-    if (sacrificialPlays.size > 32)
+    if (sacrificialPlays.size > 6)
       sacrificialPlays.delete(sacrificialPlays.keys().next().value!)
     return simulation
   }

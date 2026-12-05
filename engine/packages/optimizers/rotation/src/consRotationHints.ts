@@ -9,6 +9,8 @@ import {
   FPS,
   parseRotation,
   rotationWords,
+  STEADY_COUNTED,
+  STEADY_REPEATS,
   simulateRotation,
   wordsRotationText,
 } from '@genshin-optimizer/engine/sim'
@@ -17,7 +19,12 @@ import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { ConsRotationHint } from './curatedConsHints'
 import { constellationHintOf, isAutoAdaptableHint } from './curatedConsHints'
-import { rotationEdits, rotationVocabulary } from './rotationEdits'
+import {
+  hasBurst,
+  memberWords,
+  rotationEdits,
+  rotationVocabulary,
+} from './rotationEdits'
 import type { RotationScore } from './rotationSearch'
 import { energyFits } from './rotationSearch'
 import type { ErPrice } from './rotationSearchEr'
@@ -28,6 +35,9 @@ import { erCostOf } from './rotationSearchEr'
  * the team's base rotation (disabling auto-adaptation for that constellation and above).
  */
 export const KEEP_BASE_ROTATION = '__base__'
+
+/** Rotations a constellation's first round plays, at most */
+const R1_PLAYS = 36
 
 const isSkillToken = (w: string) => /^[th]?E(?![a-z])/i.test(w)
 
@@ -290,16 +300,20 @@ export function suggestConstellationRotations(
     ...simContext.constellations,
     [characterKey]: cons,
   }
+  const opener = simContext.opener?.trim()
+    ? parseRotation(simContext.opener, names).steps
+    : undefined
+  // (the steady pace, as KQM counts it: 4 in a row, the last 2 kept)
   const simOf = (text: string) => {
     const parsed = parseRotation(text, names)
     if (!parsed?.steps?.length || parsed.warnings?.length) return undefined
     return simulateRotation({
-      rotation: parsed,
+      rotation: opener ? { ...parsed, opener } : parsed,
       members: [...simContext.members],
       elements,
       constellations,
-      repeats: 2,
-      keep: 'middle',
+      repeats: STEADY_REPEATS,
+      keep: 'last2',
       swapFrames: simContext.timing?.swapFrames,
       frameData: simContext.frameData,
     })
@@ -320,13 +334,15 @@ export function suggestConstellationRotations(
   }
 
   const baseWarns = new Set(baseSim.warnings)
-  const baseHits = baseSim.hits.filter(
-    (h) => h.characterKey === characterKey && !h.path[0].startsWith('_')
-  ).length
-  const baseStallFrames = Object.values(baseSim.stalls ?? {}).reduce(
-    (sum, frames) => sum + frames,
-    0
-  )
+  const baseHits =
+    baseSim.hits.filter(
+      (h) => h.characterKey === characterKey && !h.path[0].startsWith('_')
+    ).length / STEADY_COUNTED
+  const baseStallFrames =
+    Object.values(baseSim.stalls ?? {}).reduce(
+      (sum, frames) => sum + frames,
+      0
+    ) / STEADY_COUNTED
 
   const verified: (ConsRotationSuggestion & { score: number })[] = []
   for (const cand of raw) {
@@ -340,25 +356,26 @@ export function suggestConstellationRotations(
     // Reject candidates that introduce new simulation errors/warnings
     const hasNewWarn = sim.warnings.some((w) => !baseWarns.has(w))
     if (hasNewWarn) continue
-    const stallFrames = Object.values(sim.stalls ?? {}).reduce(
-      (sum, frames) => sum + frames,
-      0
-    )
+    const stallFrames =
+      Object.values(sim.stalls ?? {}).reduce((sum, frames) => sum + frames, 0) /
+      STEADY_COUNTED
     // Reject if adding the extra action introduced a significant cooldown stall (> 1.5 s)
     if (stallFrames - baseStallFrames > 90) continue
-    const ckHits = sim.hits.filter(
-      (h) => h.characterKey === characterKey && !h.path[0].startsWith('_')
-    ).length
+    const ckHits =
+      sim.hits.filter(
+        (h) => h.characterKey === characterKey && !h.path[0].startsWith('_')
+      ).length / STEADY_COUNTED
     const extraHits = ckHits - baseHits
     if (extraHits <= 0) continue
+    const seconds = sim.frames / FPS / STEADY_COUNTED
 
     verified.push({
       text: cand.text,
       tag: cand.tag,
       diff: stepDiffSummary(baseText, cand.text, names, characterKey),
-      rotationTime: Math.round((sim.frames / FPS) * 10) / 10,
+      rotationTime: Math.round(seconds * 10) / 10,
       extraHits,
-      score: extraHits / (sim.frames / FPS) - (stallFrames / FPS) * 0.5,
+      score: extraHits / seconds - (stallFrames / FPS) * 0.5,
     })
   }
 
@@ -505,15 +522,35 @@ export async function findBestConstellationRotations({
 
   const consMap = { ...baseConstellations, [characterKey]: targetCons }
   const fullVocab = rotationVocabulary(seedSteps, consMap)
+  const ownBurst = hasBurst(memberWords(seedSteps, characterKey))
+  /**
+   * An edit's order among those tried (the first `R1_PLAYS`): a word added, then one written
+   * another way, then two swapped, then one left out — what a constellation adds comes first
+   */
+  const priority = (steps: readonly RotationWordStep[]) => {
+    const before = memberWords(seedSteps, characterKey)
+    const after = memberWords(steps, characterKey)
+    if (after.length !== before.length)
+      return after.length > before.length ? 0 : 3
+    return [...after].sort().join(' ') === [...before].sort().join(' ') ? 2 : 1
+  }
   // Restrict edits exclusively to `characterKey`'s own step(s)
   const memberOnlySteps = (steps: readonly RotationWordStep[]) => {
     const edits = rotationEdits(
       steps,
       { [characterKey]: fullVocab[characterKey] ?? [] },
-      { order: false, visits: false, attacks: true, actions: true }
+      {
+        order: false,
+        visits: false,
+        attacks: true,
+        actions: true,
+        cadence: false,
+      }
     )
-    // Keep only edits that changed `characterKey` and left all other members untouched
+    // Keep only edits that changed `characterKey`, kept its Burst and left all other members
+    // untouched
     return edits.filter((e) => {
+      if (ownBurst && !hasBurst(memberWords(e, characterKey))) return false
       if (e.length !== steps.length) return false
       let ckChanged = false
       for (let i = 0; i < steps.length; i++) {
@@ -595,9 +632,12 @@ export async function findBestConstellationRotations({
     characterKey,
     targetCons
   ).map((s) => s.text)
-  const r1Edits = memberOnlySteps(seedSteps).map(wordsRotationText)
+  const r1Edits = memberOnlySteps(seedSteps)
+    .map((steps) => ({ steps, priority: priority(steps) }))
+    .sort((a, b) => a.priority - b.priority)
+    .map(({ steps }) => wordsRotationText(steps))
   const r1Pool = [...detSuggestions, ...r1Edits]
-  const r1Best = await evaluateBatch(r1Pool, 36)
+  const r1Best = await evaluateBatch(r1Pool, R1_PLAYS)
 
   // Round 2: expand top 3 winners by 1 more edit (discovers 2-token combos like Flins C1 `E Q`)
   if (!isCancelled() && Date.now() < deadline) {

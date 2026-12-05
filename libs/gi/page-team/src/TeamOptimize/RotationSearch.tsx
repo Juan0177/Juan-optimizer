@@ -1,16 +1,30 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import type { FightEnemy, FightTeam } from '@genshin-optimizer/engine/fight'
 import type {
+  FightScore,
   RotationCandidate,
   RotationEditKinds,
+  RotationScore,
   RotationSearchProgress,
   RotationSearchResult,
+  RotationSearchStage,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   allRotationEdits,
   candidateRank,
+  energyFits,
+  erCaps,
   erCostOf,
+  fightObjective,
+  handSetCadence,
+  heldWeapons,
+  openerPlan,
+  plansFirst,
+  rotationGuard,
   rotationSearchPlayer,
+  searchOpeners,
   searchRotations,
+  stepOrders,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
@@ -18,8 +32,9 @@ import type {
   RotationTimingSettings,
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
-import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { RunAttackState } from '@genshin-optimizer/engine/team'
+import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -53,9 +68,15 @@ import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { DialogHead } from './OptionTile'
+import { RotationChangeTags } from './RotationChangeTags'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
-import { type FullSearchStage, fullRotationSearch } from './rotationSearchFull'
+import {
+  type FoundOpener,
+  type FullSearchStage,
+  fullRotationSearch,
+  templateSeeds,
+} from './rotationSearchFull'
 import {
   kqmSearchSource,
   type RotationSearchBase,
@@ -65,6 +86,19 @@ import {
 import { kqmRotationId, useRotationSettings } from './rotationStore'
 import { kqmRollGains } from './TeamSensitivity'
 import { focusSx, insetSx, numSx, quickSx, Segmented, tokens, type } from './ui'
+
+/** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
+export interface SearchFight {
+  enemy: FightEnemy
+  team: FightTeam
+}
+
+/** A rotation's fight against the tab's enemy (`fightObjective`) */
+type FightScoreOf = (score: RotationScore) => FightScore | undefined
+
+/** Portion of a Quick search budget an opener search gets, when it searches one (ms) */
+const openerReserveMs = (budgetSeconds: number) =>
+  Math.max(3_000, Math.round(budgetSeconds * 1000 * 0.1))
 
 /** How long a search may take (seconds) */
 const BUDGETS = [30, 120, 300] as const
@@ -79,6 +113,23 @@ type SearchMode = 'quick' | 'full'
 let lastMode: SearchMode = 'quick'
 const FULL_MINUTES = 20
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+/** Step orders a Quick search plays first, at most (more: its diagnosis orders the steps) */
+const QUICK_ORDERS = 24
+
+/**
+ * What a Quick search starts from besides the written rotation: the team's templates and, for a
+ * rotation of few steps, its steps in every other order
+ */
+function quickStarts(seed: string, names: readonly RotationMember[]) {
+  const steps = rotationWords(seed, names)
+  const guard = rotationGuard(steps)
+  const orders = stepOrders(steps).filter(guard)
+  return [
+    ...(orders.length <= QUICK_ORDERS ? orders.map(wordsRotationText) : []),
+    ...templateSeeds(seed, names),
+  ]
+}
 
 /** Portion of a Quick search budget reserved for confirming the best rotations' own builds (ms) */
 export const confirmReserveMs = (budgetSeconds: number) =>
@@ -100,6 +151,7 @@ export function RotationSearchButton({
   compact,
   disabled,
   attackStates,
+  fight,
   savedOverride,
 }: {
   /** The tab it is on: KQM theorycrafting's, or Team optimize's */
@@ -111,10 +163,12 @@ export function RotationSearchButton({
   base: RotationSearchBase | undefined
   /** Current tab settings (for confirming builds with live ER/weapon/filter settings) */
   teamOpt?: TeamOpt
-  onUse: (text: string) => void
+  onUse: (text: string, opener?: FoundOpener) => void
   onSetup?: () => void
   /** The states a run gives every attack now (Wolf's Gravestone's uptime) */
   attackStates?: RefObject<readonly RunAttackState[] | undefined>
+  /** The fight against the tab's enemy shown: a search ranks rotations by their clear time */
+  fight?: RefObject<SearchFight | undefined>
   /** Live modal rotation settings when launched from the Write rotation modal */
   savedOverride?: {
     opener: string
@@ -224,10 +278,11 @@ export function RotationSearchButton({
           base={base}
           teamOpt={teamOpt}
           attackStates={attackStates}
+          fight={fight}
           savedOverride={savedOverride}
           onClose={() => setOpen(false)}
-          onUse={(chosen) => {
-            onUse(chosen)
+          onUse={(chosen, opener) => {
+            onUse(chosen, opener)
             setOpen(false)
           }}
         />
@@ -348,6 +403,7 @@ function RotationSearchDialog({
   base,
   teamOpt,
   attackStates,
+  fight,
   savedOverride,
   onClose,
   onUse,
@@ -358,13 +414,14 @@ function RotationSearchDialog({
   base: RotationSearchBase
   teamOpt?: TeamOpt
   attackStates?: RefObject<readonly RunAttackState[] | undefined>
+  fight?: RefObject<SearchFight | undefined>
   savedOverride?: {
     opener: string
     timing: RotationTimingSettings
     frameData: FrameData
   }
   onClose: () => void
-  onUse: (text: string) => void
+  onUse: (text: string, opener?: FoundOpener) => void
 }) {
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
@@ -454,8 +511,33 @@ function RotationSearchDialog({
   }, [])
   useEffect(() => () => stopAll(), [stopAll])
 
+  /** The opener found for the best rotation, when it beats the one written */
+  const [opener, setOpener] = useState<FoundOpener>()
+  /**
+   * Openers are searched for too, and how they play (`openerPlan`): one is written, the fight
+   * starts with no energy, or the rotations are counted from the start
+   */
+  const openers = openerPlan(
+    saved.timing,
+    saved.opener,
+    tabStartsWithoutEnergy(database, teamId, !team, base.teamOpt)
+  )
+  /** The search's fight (`fightObjective`): set as it starts, for its rows' clear times */
+  const [fightScore, setFightScore] = useState<FightScoreOf>()
+  /** The fight against the tab's enemy now, for a search starting: none without its HP */
+  const startFight = () => {
+    const shown = fight?.current
+    const scoreFight = shown
+      ? fightObjective(shown.enemy, shown.team)
+      : undefined
+    setFightScore(() => scoreFight)
+    return scoreFight
+  }
+
   const startFull = () => {
     cancelled.current = false
+    setOpener(undefined)
+    const scoreFight = startFight()
     setResult(undefined)
     setError(undefined)
     setProgress(undefined)
@@ -473,6 +555,8 @@ function RotationSearchDialog({
       source,
       seed,
       kinds,
+      fight: scoreFight,
+      openers,
       deadline: Date.now() + FULL_MINUTES * 60_000,
       pause,
       isCancelled: () => cancelled.current,
@@ -497,6 +581,7 @@ function RotationSearchDialog({
       },
     })
       .then((found) => {
+        setOpener(found.opener)
         setYours(found.seed)
         setConfirmed({
           total: Object.keys(found.confirmed).length,
@@ -529,9 +614,14 @@ function RotationSearchDialog({
     setSearched('quick')
     setRun({ start: Date.now(), budget })
     setRunning(true)
+    setOpener(undefined)
+    const scoreFight = startFight()
     let player: ReturnType<typeof rotationSearchPlayer>
     try {
-      player = rotationSearchPlayer(database, source.setup)
+      player = rotationSearchPlayer(
+        database,
+        scoreFight ? { ...source.setup, fight: true } : source.setup
+      )
     } catch (e) {
       setError(String((e as Error)?.message ?? e))
       setRunning(false)
@@ -551,21 +641,31 @@ function RotationSearchDialog({
     let confirmTimer: ReturnType<typeof setTimeout> | undefined
     ;(async () => {
       // (what Energy Recharge costs the builds: a rotation that needs less gains what it frees)
-      const erCost = erCostOf(await source.prices(pause).catch(() => ({})))
+      const prices = await source.prices(pause).catch(() => ({}))
+      const erCost = erCostOf(prices)
       if (cancelled.current) return
       const startMs = Date.now()
       const totalDeadline = startMs + budget * 1000
-      const searchDeadline = totalDeadline - confirmReserveMs(budget)
+      const openerDeadline = totalDeadline - confirmReserveMs(budget)
+      const searchDeadline = openers
+        ? openerDeadline - openerReserveMs(budget)
+        : openerDeadline
       setRun((r) => r && { ...r, start: startMs })
       const found = await searchRotations({
         seed,
+        starts: quickStarts(seed, names),
         members: names,
         score: player.score,
         verify: player.verify,
         deadline: searchDeadline,
         funded: source.funded,
+        caps: erCaps(prices),
         erCost,
+        objective: scoreFight && ((s) => scoreFight(s)?.dps),
+        prices,
         kinds,
+        fixedCadence: handSetCadence(source.setup),
+        weapons: heldWeapons(source.setup),
         constellations: source.setup.constellations,
         isCancelled: () => cancelled.current,
         onProgress: (p) => {
@@ -582,15 +682,42 @@ function RotationSearchDialog({
         },
       })
       setResult(found)
+      if (openers && !cancelled.current) {
+        const [best] = found.best
+        const worth = (s: RotationScore) =>
+          (scoreFight?.(s)?.dps ?? s.dps) - erCost(s, found.seed)
+        const opened = await searchOpeners({
+          text: best.text,
+          opener: saved.opener,
+          ...openers,
+          members: names,
+          score: player.score,
+          estimate: worth,
+          fits: energyFits(found.seed, 20, source.funded, erCaps(prices)),
+          kinds,
+          constellations: source.setup.constellations,
+          deadline: openerDeadline,
+          isCancelled: () => cancelled.current,
+        }).catch(() => undefined)
+        if (opened && opened.gain > 1e-4)
+          setOpener({
+            text: best.text,
+            opener: opened.best,
+            gain: opened.gain,
+            counted: openers.counted,
+          })
+      }
       done()
       // (the best get builds of their own, as the tab's run of the rotation would find them)
-      const best = found.best
-        .filter(
+      const best = plansFirst(
+        found.best.filter(
           (c) =>
             c.estimate > found.seed.estimate * (1 + 1e-4) &&
             candidateRank(c) > candidateRank(found.seed) * (1 + 1e-4)
-        )
-        .slice(0, CONFIRMED)
+        ),
+        CONFIRMED,
+        names
+      )
       const dps: Record<string, number | null> = {}
       let timedOutConfirm = false
       if (best.length && !cancelled.current) {
@@ -689,11 +816,11 @@ function RotationSearchDialog({
             team
               ? t(
                   'teamOpt.search.teamHow',
-                  'Plays thousands of rotations one change away from yours, then from the best ones (what you let it change: the order, members coming back on the field, attack strings, skills and kit options), with the builds of your last run. Your main DPS keeps its Burst and field time, and a rotation must not need more Energy Recharge than the builds can give. The best few then get builds from your own artifacts and weapons (a run of Team optimize with the rotation, your settings and requirements as they are), and are ranked by their DPS with them. Quick stops at its time limit. Full also plays your steps in every other order and the team’s templates, climbs from the best of them each on its own until no change to the best rotations is better and a wider round finds nothing either, and searches again with the best one’s own builds until it stays the best: the best rotation within reach of your plan (not every rotation there could be).'
+                  'First plays other plans for your rotation: the team’s templates, your steps in other orders, Burst cadences, particles funneled to the member whose Energy Recharge costs the most, and buffs ordered to last onto your main DPS. Then plays thousands of rotations one change away from the best of each plan (what you let it change: the order, members coming back on the field, attack strings, skills and kit options, Burst cadence), with the builds of your last run. Your main DPS keeps its Burst and field time, and a rotation must not need more Energy Recharge than your artifacts can give. The best few of different plans then get builds from your own artifacts and weapons (a run of Team optimize with the rotation, your settings and requirements as they are), and are ranked by their DPS with them. Quick stops at its time limit. Full goes on until no change to the best rotations is better and a wider round finds nothing either, and searches again with the best one’s own builds until it stays the best: the best rotation within reach of your plan (not every rotation there could be).'
                 )
               : t(
                   'teamOpt.search.how',
-                  'Plays thousands of rotations one change away from yours, then from the best ones (what you let it change: the order, members coming back on the field, attack strings, skills and kit options), with the KQM builds shown. A rotation that needs less Energy Recharge (a support played right before the member who catches its particles) gains the damage stats that frees, one that needs more pays for it. Your main DPS keeps its Burst and field time, and a rotation must not need more Energy Recharge than the builds can give. The best few then get their own KQM builds, and are ranked by their DPS with them. Quick stops at its time limit. Full also plays your steps in every other order and the team’s templates, climbs from the best of them each on its own until no change to the best rotations is better and a wider round finds nothing either, and searches again with the best one’s own builds until it stays the best: the best rotation within reach of your plan (not every rotation there could be).'
+                  'First plays other plans for your rotation: the team’s templates, your steps in other orders, Burst cadences, particles funneled to the member whose Energy Recharge costs the most, and buffs ordered to last onto your main DPS. Then plays thousands of rotations one change away from the best of each plan (what you let it change: the order, members coming back on the field, attack strings, skills and kit options, Burst cadence), with the KQM builds shown. A rotation that needs less Energy Recharge gains the damage stats that frees (an ER Sands swapped for another, past what substats can hold), one that needs more pays for it. Your main DPS keeps its Burst and field time, and a rotation must not need more Energy Recharge than a KQM build can reach. The best few of different plans then get their own KQM builds, and are ranked by their DPS with them. Quick stops at its time limit. Full goes on until no change to the best rotations is better and a wider round finds nothing either, and searches again with the best one’s own builds until it stays the best: the best rotation within reach of your plan (not every rotation there could be).'
                 )
           }
           onClose={onClose}
@@ -784,6 +911,14 @@ function RotationSearchDialog({
               />
             ))}
           </Box>
+          {source.manualEr && (
+            <Alert severity="info" variant="outlined" sx={{ py: 0 }}>
+              {t(
+                'teamOpt.search.manualEr',
+                'Your Energy Recharge requirements are typed in, so a rotation that needs less ER gains nothing here. With the ER calculator (Automatic), the search counts what funneling particles and Burst cadences free.'
+              )}
+            </Alert>
+          )}
           <Box
             sx={{
               display: 'flex',
@@ -907,8 +1042,9 @@ function RotationSearchDialog({
                         ? running
                           ? t('teamOpt.search.progress', {
                               defaultValue:
-                                'Round {{round}} · {{played}} rotations played',
+                                'Round {{round}} · {{stage}} · {{played}} rotations played',
                               round: progress.round,
+                              stage: searchStageText(t, progress.stage),
                               played: progress.played.toLocaleString(),
                             })
                           : `${t('teamOpt.search.played', {
@@ -975,6 +1111,8 @@ function RotationSearchDialog({
                     own={confirmed?.dps[c.text]}
                     runDps={runDps}
                     team={team}
+                    fightScore={fightScore}
+                    opener={opener?.text === c.text ? opener : undefined}
                     onUse={onUse}
                   />
                 ))}
@@ -1050,23 +1188,29 @@ const fullStageText = (
     : stage.phase === 'search'
       ? t('teamOpt.search.fullRound', {
           defaultValue:
-            'Pass {{pass}} · start {{start}} of {{starts}} · round {{round}} · {{played}} rotations played',
+            'Pass {{pass}} · {{stage}} · round {{round}} · {{played}} rotations played',
           pass: stage.pass,
-          start: (stage.done ?? 0) + 1,
-          starts: stage.total,
+          stage: searchStageText(t, progress?.stage ?? 'macro'),
           round: progress?.round ?? 0,
           played: (progress?.played ?? 0).toLocaleString(),
         })
       : stage.phase === 'starts'
         ? t('teamOpt.search.fullStarts', {
-            defaultValue:
-              'Pass {{pass}} · playing every other order and the templates',
+            defaultValue: 'Pass {{pass}} · playing the rotation it starts from',
             pass: stage.pass,
           })
         : t('teamOpt.search.fullStarting', {
             defaultValue: 'Pass {{pass}} · starting…',
             pass: stage.pass,
           })
+
+/** What a search is doing in a round, as a player reads it */
+const searchStageText = (t: TFunction, stage: RotationSearchStage) =>
+  stage === 'macro'
+    ? t('teamOpt.search.stagePlans', 'other plans')
+    : stage === 'widen'
+      ? t('teamOpt.search.stageWiden', 'a wider round')
+      : t('teamOpt.search.stageClimb', 'climbing')
 
 const endedText = (t: TFunction, ended: RotationSearchResult['ended']) =>
   ended === 'converged'
@@ -1111,6 +1255,14 @@ const editKinds = (
     tip: t(
       'teamOpt.search.kindActionsTip',
       'Skills, Bursts, dashes and jumps added, left out or moved in a member’s turn, and kit options (a held Skill)'
+    ),
+  },
+  {
+    key: 'cadence',
+    label: t('teamOpt.search.kindCadence', 'Burst cadence'),
+    tip: t(
+      'teamOpt.search.kindCadenceTip',
+      'A Burst used only when ready (“Q?”: every 2nd rotation, as the ER calculator counts it) or left out, and one used when ready made every rotation again. A cadence you set by hand in the ER calculator stays.'
     ),
   },
 ]
@@ -1501,6 +1653,8 @@ const CandidateRow = memo(function CandidateRow({
   own,
   runDps,
   team,
+  fightScore,
+  opener,
   onUse,
 }: {
   rank: number
@@ -1514,9 +1668,19 @@ const CandidateRow = memo(function CandidateRow({
   runDps: number
   /** Team optimize's builds (from the inventory), not KQM's */
   team: boolean
-  onUse: (text: string) => void
+  /** Its fight against the tab's enemy, when the search scored its clear time */
+  fightScore?: FightScoreOf
+  /** An opener found for it that beats the one written: "Use" takes both */
+  opener?: FoundOpener
+  onUse: (text: string, opener?: FoundOpener) => void
 }) {
   const { t } = useTranslation('page_team')
+  const clear = fightScore?.(candidate)?.seconds
+  const seedClear = fightScore?.(seed)?.seconds
+  const openerSteps = useMemo(
+    () => (opener ? rotationWords(opener.opener, names) : undefined),
+    [opener, names]
+  )
   const steps = useMemo(
     () => rotationWords(candidate.text, names),
     [candidate.text, names]
@@ -1632,7 +1796,46 @@ const CandidateRow = memo(function CandidateRow({
             })}
           </Typography>
           <ErLine er={candidate.er} names={names} funded={funded} team={team} />
+          {clear !== undefined && (
+            <Typography sx={{ ...type.label, ...numSx }}>
+              {seedClear !== undefined
+                ? t('teamOpt.search.clearVs', {
+                    defaultValue: '{{seconds}} s clear ({{change}} s)',
+                    seconds: clear.toFixed(1),
+                    change: `${clear <= seedClear ? '−' : '+'}${Math.abs(clear - seedClear).toFixed(1)}`,
+                  })
+                : t('teamOpt.search.clear', {
+                    defaultValue: '{{seconds}} s clear',
+                    seconds: clear.toFixed(1),
+                  })}
+            </Typography>
+          )}
         </Box>
+        <RotationChangeTags
+          candidate={candidate}
+          steps={steps}
+          yours={seed}
+          yourSteps={seedSteps}
+          names={names}
+        />
+        {openerSteps && opener && (
+          <Box sx={{ display: 'grid', gap: 0.5 }}>
+            <Typography sx={{ ...type.label, ...numSx }}>
+              {opener.counted
+                ? t('teamOpt.search.firstFound', {
+                    defaultValue:
+                      'A better first rotation for it (+{{gain}}%), used as your counted opener:',
+                    gain: (opener.gain * 100).toFixed(1),
+                  })
+                : t('teamOpt.search.openerFound', {
+                    defaultValue:
+                      'A better opener for it (+{{gain}}%), used with it:',
+                    gain: (opener.gain * 100).toFixed(1),
+                  })}
+            </Typography>
+            <RotationView steps={openerSteps} />
+          </Box>
+        )}
       </Box>
       <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <Tooltip arrow title={tip} placement="top">
@@ -1690,7 +1893,7 @@ const CandidateRow = memo(function CandidateRow({
         </Tooltip>
         <Button
           size="small"
-          onClick={() => onUse(candidate.text)}
+          onClick={() => onUse(candidate.text, opener)}
           sx={{
             ...focusSx,
             minWidth: 64,

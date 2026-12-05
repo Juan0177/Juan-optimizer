@@ -20,19 +20,23 @@ export const bentoTileSx = {
   bgcolor: TILE,
   border: `1px solid ${alpha(giTokens.parchment, 0.06)}`,
 } as const
-/** A tile coming in: a fade and a short rise, after its turn (`animationDelay`) */
+/**
+ * A tile coming in: a fade and a short rise, after its turn (`animationDelay`). Not kept once in
+ * (`backwards`): a kept `transform: none` would override the hover lift and the press.
+ */
 export const bentoTileInSx = {
   '@keyframes bentoTileIn': {
     from: { opacity: 0, transform: 'translateY(16px) scale(.985)' },
     to: { opacity: 1, transform: 'none' },
   },
-  animation: `bentoTileIn .6s ${BENTO_EASE} both`,
+  animation: `bentoTileIn .6s ${BENTO_EASE} backwards`,
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 } as const
 
 /**
- * A tile that is clicked: its surface, a lift and its art (`.member-art`) drifting on hover, a
- * press, its ring when selected, coming in after `revealDelay` ms
+ * A tile that is clicked: its surface, a brighter edge and shadow with its art (`.member-art`)
+ * drifting on hover, a press, its ring when selected, coming in after `revealDelay` ms. The tile
+ * itself does not lift: lifted off a pointer resting on its edge, it flickered in and out of hover.
  */
 export function bentoActionTileSx(
   theme: Theme,
@@ -47,16 +51,15 @@ export function bentoActionTileSx(
     '& .member-art img': { transition: `transform .9s ${BENTO_EASE}` },
     '@media (hover: hover)': {
       '&:hover': {
-        transform: 'translateY(-3px)',
         boxShadow: '0 24px 48px -20px rgba(0, 0, 0, .8)',
-        borderColor: alpha(giTokens.parchment, 0.13),
+        borderColor: alpha(giTokens.parchment, 0.16),
         '& .member-art img:first-of-type': { transform: 'scale(1.03)' },
         '& .member-art img:nth-of-type(2)': {
           transform: 'translateY(-4px) scale(1.035)',
         },
       },
     },
-    '&:active': { transform: 'translateY(-1px) scale(.995)' },
+    '&:active': { transform: 'scale(.995)' },
     ...(selected && {
       borderColor: alpha(theme.palette.text.primary, 0.6),
       boxShadow: `0 0 0 1px ${alpha(theme.palette.text.primary, 0.6)}`,

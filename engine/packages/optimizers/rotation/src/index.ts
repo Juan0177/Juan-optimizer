@@ -15,6 +15,8 @@ export {
   constellationRotationHints,
   isAutoAdaptableHint,
 } from './curatedConsHints'
+export type { RotationChange } from './rotationDiversity'
+export { plansFirst, rotationChanges } from './rotationDiversity'
 export type { RotationEditKinds } from './rotationEdits'
 export {
   allRotationEdits,
@@ -23,6 +25,11 @@ export {
   rotationGuard,
   stepOrders,
 } from './rotationEdits'
+export type { FightScore } from './rotationFightObjective'
+export { fightObjective } from './rotationFightObjective'
+export type { OpenerSearchResult } from './rotationOpenerSearch'
+export { openerPlan, searchOpeners } from './rotationOpenerSearch'
+export type { RotationProfile } from './rotationProfile'
 export type {
   BurstCadence,
   BurstMemberConfig,
@@ -43,6 +50,7 @@ export type {
   RotationScore,
   RotationSearchProgress,
   RotationSearchResult,
+  RotationSearchStage,
 } from './rotationSearch'
 export {
   candidateRank,
@@ -51,11 +59,20 @@ export {
   searchRotations,
 } from './rotationSearch'
 export type { ErPrice } from './rotationSearchEr'
-export { erCostOf, kqmErPrices, teamErPrices } from './rotationSearchEr'
+export {
+  erCaps,
+  erCostOf,
+  kqmErPrices,
+  teamErPrices,
+} from './rotationSearchEr'
 export {
   kqmRotationSearchSetup,
   rotationSearchPlayer,
 } from './rotationSearchPool'
-export type { RotationSearchSetup } from './rotationSearchScore'
-export { rotationScorer } from './rotationSearchScore'
+export type { OpenerPlay, RotationSearchSetup } from './rotationSearchScore'
+export {
+  handSetCadence,
+  heldWeapons,
+  rotationScorer,
+} from './rotationSearchScore'
 export { teamRotationSearchSetup } from './rotationSearchTeam'

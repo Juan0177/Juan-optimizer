@@ -7,6 +7,7 @@ import type {
   SimContext,
   SimCountedBuff,
   SimHit,
+  SimResourceWindow,
 } from './types'
 
 export const MELEE: string[] = ['sword', 'claymore', 'polearm']
@@ -61,6 +62,8 @@ export interface SimulationResult {
   simOnlyBuffs?: { owner: CharacterKey; path: string[] }[]
   /** Each member's Nightsoul's Blessing, on the field or off (its kit's own state), in frames */
   nightsoulSpans?: { characterKey: CharacterKey; start: number; end: number }[]
+  /** The kits' resources over the kept rotation (`SimContext.resource`), for the timeline only */
+  resources?: SimResourceWindow[]
   /**
    * The enemy's auras over the kept rotation (with `auraTimeline`): from each frame, the auras
    * there (by aura, their durability) until the next entry
@@ -73,6 +76,11 @@ export interface SimulationResult {
   >[]
   notes: string[]
   warnings: string[]
+  /**
+   * A whole play's (`keep: 'play'`) warnings of actions that failed: their index in `warnings` and
+   * the rotation they failed in (-1: an opener before the loops), so `keptRotations` can cut it
+   */
+  failedAt?: { warning: number; rotation: number }[]
   /** Members without a kit model: their actions were skipped */
   unsupported: CharacterKey[]
   /** The kept rotation's actions: who, which, when it started (frame) and how long it took */
@@ -138,8 +146,11 @@ export interface SimulationResult {
    * shows here
    */
   stalls?: Record<string, number>
-  /** The same waits one by one: what waited, from which frame, for how long */
-  stallSpans?: { label: string; t: number; frames: number }[]
+  /**
+   * The same waits one by one: what waited, from which frame, for how long (`energy`: a Burst
+   * waiting for its Energy, `SimulationRequest.energyWaits`)
+   */
+  stallSpans?: { label: string; t: number; frames: number; energy?: true }[]
   /** Each member's actions' own frame data (before `frameData` edits), by `actionFrameKey` */
   actionData?: Partial<
     Record<

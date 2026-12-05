@@ -276,7 +276,7 @@ describe('a rotation search’s player', () => {
     expect(customScore.er[shenhe]).toBe(100)
   })
 
-  it('prices Team Optimize ER changes from inventory builds and skips kept members', async () => {
+  it('prices Team Optimize ER changes from inventory builds, and keeps kept members at what they have', async () => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     const weapons: Record<string, string> = {}
     const builds: Record<string, Record<string, string>> = {}
@@ -355,6 +355,9 @@ describe('a rotation search’s player', () => {
     expect(prices[ayaka]?.floor).toBeCloseTo(100, 1)
     expect(prices[ayaka]?.saveScale).toBeLessThan(1)
     expect(prices[shenhe]?.roll).toBeGreaterThan(0)
+    // (the most its pieces can add, 15 and 51.8, and its ER Sands, freed below 166.8 − 51.8)
+    expect(prices[ayaka]?.cap).toBeCloseTo(166.8, 1)
+    expect(prices[ayaka]?.sandsFree).toBeCloseTo(115, 1)
     const cost = erCostOf(prices)
     const baseScore = { dps: 0, time: 20, er: { [ayaka]: 140 }, warnings: [] }
     const low = cost(
@@ -369,7 +372,7 @@ describe('a rotation search’s player', () => {
     // Raising ER by +20% costs more than lowering ER by -20% credits (asymmetric inventory pricing)
     expect(high - baseCost).toBeGreaterThan((baseCost - low) * 2)
 
-    // Kept members are not re-optimized, so they are not priced
+    // (kept members are not re-optimized: their needs cost nothing, and can't pass what they have)
     const keptPrices = await teamErPrices(
       database,
       teamId,
@@ -377,7 +380,8 @@ describe('a rotation search’s player', () => {
       { ...teamOpt, keep: [shenhe] },
       { builds: builds as never, weapons: weapons as never }
     )
-    expect(keptPrices[ayaka]).toBeDefined()
-    expect(keptPrices[shenhe]).toBeUndefined()
+    expect(keptPrices[ayaka]?.roll).toBeGreaterThan(0)
+    expect(keptPrices[shenhe]?.roll).toBe(0)
+    expect(keptPrices[shenhe]?.cap).toBe(keptPrices[shenhe]?.floor)
   })
 })

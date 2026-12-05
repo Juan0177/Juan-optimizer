@@ -1,6 +1,6 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
 import { aboveBottomBar, BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { clamp, objPathValue } from '@genshin-optimizer/common/util'
+import { objPathValue } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
   isCalcEnergyWeapon,
@@ -10,11 +10,14 @@ import type {
   TeamOptResult,
   TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
-import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import type {
+  FightApplications,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
 import { teamEnergyNeeds } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys, maxLevel } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
   StatFilters,
@@ -32,11 +35,13 @@ import {
   ArtifactSetTooltip,
   ArtifactSlotName,
   CharacterName,
+  EnemyChange,
   EnemyDefeatTime,
   EnemySummary,
   ExcludeIcon,
   resolveInfo,
   sameRunEnemy,
+  Toast,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
@@ -48,6 +53,7 @@ import CheckroomIcon from '@mui/icons-material/Checkroom'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
@@ -76,11 +82,11 @@ import {
   Menu,
   MenuItem,
   Popover,
-  Snackbar,
   Switch,
   TextField,
   Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import { visuallyHidden } from '@mui/utils'
@@ -111,7 +117,7 @@ import {
 } from './bento'
 import type { TeamBuff } from './buffs'
 import { expandStore } from './expandStore'
-import type { CocoonEvaluations, FightApplications } from './fightTeam'
+import type { CocoonEvaluations } from './fightTeam'
 import { fightTeamOf } from './fightTeam'
 import {
   formatGain,
@@ -126,10 +132,13 @@ import { MemberStatsDialog } from './MemberStatsDialog'
 import {
   ConsBadge,
   erPillSx,
+  LevelBadge,
+  memberLevel,
   NewDot,
   TagText,
   TalentBadge,
 } from './memberBadges'
+import { AnimatedNumber, DrawnCheck, sheenOnceSx } from './motion'
 import type { ResultDetailsData } from './ResultDetails'
 import { useResultDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
@@ -158,22 +167,41 @@ const COLLAPSE_MS = 180
 
 /** What Equip or Save as builds did, in place of its button */
 function AppliedStatus({ children }: { children: ReactNode }) {
+  const theme = useTheme()
   return (
     <Typography
       role="status"
-      sx={{
+      sx={(theme) => ({
+        position: 'relative',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 0.5,
+        gap: 0.75,
         minHeight: 36,
         px: 1,
         fontSize: 14,
         fontWeight: 600,
         color: 'success.main',
-      }}
+        // (a soft flash behind it as it comes)
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          inset: -6,
+          borderRadius: 999,
+          pointerEvents: 'none',
+          background: `radial-gradient(closest-side, ${alpha(theme.palette.success.main, 0.22)}, transparent)`,
+          animation: 'appliedFlash .6s ease-out both',
+        },
+        '@keyframes appliedFlash': {
+          from: { opacity: 1, transform: 'scale(.6)' },
+          to: { opacity: 0, transform: 'scale(1.15)' },
+        },
+        '@media (prefers-reduced-motion: reduce)': {
+          '&::before': { display: 'none' },
+        },
+      })}
     >
-      <CheckIcon sx={{ fontSize: 18 }} />
+      <DrawnCheck size={18} color={theme.palette.success.main} />
       {children}
     </Typography>
   )
@@ -507,9 +535,9 @@ export function TeamOptResults({
   const layoutSwitch = <ResultLayoutSwitch />
 
   return (
-    <Panel sx={{ ...(reveal && sheenSx) }}>
+    <Panel sx={{ position: 'relative', ...(reveal && sheenOnceSx) }}>
       <Box sx={{ containerType: 'inline-size' }}>
-        <BentoGrid members={members.length}>
+        <BentoGrid members={members.length} accents={accents}>
           {/* the headline (the team's damage), who deals it, the actions; discard in the corner */}
           <Box
             className={wide ? 'bento-hero bento-full' : 'bento-hero'}
@@ -580,9 +608,11 @@ export function TeamOptResults({
                       fontFeatureSettings: '"tnum", "ss01"',
                     }}
                   >
-                    <CountUp
+                    <AnimatedNumber
                       value={after.total}
-                      animate={reveal}
+                      from={reveal ? 0 : undefined}
+                      duration={reveal ? 900 : 600}
+                      reserve="start"
                       format={(v) => formatRateFull(v, rotationTime)}
                     />
                   </Typography>
@@ -599,8 +629,8 @@ export function TeamOptResults({
                   )}
                   {stale && (
                     <HeadPill
-                      tone="warning"
-                      icon={<WarningAmberRoundedIcon />}
+                      tone="neutral"
+                      icon={<HistoryRoundedIcon />}
                       tip={
                         refreshDps?.applied
                           ? t(
@@ -777,20 +807,7 @@ export function TeamOptResults({
                       {fightEnemy && (
                         <EnemyDefeatTime enemy={fightEnemy} team={fight} />
                       )}
-                      {enemyNow && (
-                        <Box
-                          component="span"
-                          sx={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            columnGap: 0.75,
-                            color: 'warning.main',
-                          }}
-                        >
-                          {t('teamOpt.result.enemyNow', '→ now')}
-                          <EnemySummary enemy={enemyNow} />
-                        </Box>
-                      )}
+                      {enemyNow && <EnemyChange was={enemy} now={enemyNow} />}
                     </>
                   )}
                   {refreshDps?.onRefresh && !refreshDps.applied && (
@@ -1895,46 +1912,21 @@ export function TeamOptResults({
           </Button>
         </DialogActions>
       </Dialog>
-      <Snackbar
+      <Toast
         open={!!lastExcluded}
-        autoHideDuration={8000}
+        onClose={() => setLastExcluded(undefined)}
+        duration={8000}
+        id={lastExcluded}
         sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
-        onClose={(_, reason) =>
-          reason !== 'clickaway' && setLastExcluded(undefined)
-        }
-      >
-        {/* a toast floats: raised, with a shadow */}
-        <Box
-          role="status"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            columnGap: 1.25,
-            rowGap: 0.5,
-            maxWidth: 560,
-            minHeight: 44,
-            pl: 1.5,
-            pr: 1,
-            py: 0.75,
-            borderRadius: 2.5,
-            bgcolor: tokens.raised,
-            border: `1px solid ${tokens.hairlineStrong}`,
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.55)',
-            fontSize: 13.5,
-          }}
-        >
-          <ExcludeIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <Box component="span" sx={{ flex: '1 1 220px', minWidth: 0 }}>
-            {t(
-              'teamOpt.result.excludedToast',
-              'Excluded from this team. Run again to find builds without it.'
-            )}
-          </Box>
-          <Box sx={{ display: 'flex', gap: 0.75, ml: 'auto' }}>
+        icon={<ExcludeIcon />}
+        message={t(
+          'teamOpt.result.excludedToast',
+          'Excluded from this team. Run again to find builds without it.'
+        )}
+        actions={
+          <>
             <Button
               size="small"
-              variant="text"
               color="inherit"
               onClick={() => lastExcluded && toggleExcluded(lastExcluded)}
             >
@@ -1953,9 +1945,9 @@ export function TeamOptResults({
                 {t('teamOpt.result.runAgain', 'Run again')}
               </Button>
             )}
-          </Box>
-        </Box>
-      </Snackbar>
+          </>
+        }
+      />
     </Panel>
   )
 }
@@ -2496,55 +2488,6 @@ const cardInSx = {
   animation: 'teamOptCardIn .55s cubic-bezier(.2,.7,.2,1) both',
 } as const
 
-/** A light that sweeps the result's panel once as it appears */
-const sheenSx = {
-  position: 'relative',
-  '&::after': {
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    borderRadius: 'inherit',
-    pointerEvents: 'none',
-    background:
-      'linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .06) 50%, transparent 65%)',
-    backgroundSize: '260% 100%',
-    animation: 'teamOptSheen 1.2s cubic-bezier(.3,.6,.3,1) .1s both',
-  },
-  '@keyframes teamOptSheen': {
-    from: { backgroundPosition: '130% 0', opacity: 1 },
-    to: { backgroundPosition: '-30% 0', opacity: 0 },
-  },
-} as const
-
-/** `value` counting up from 0 when `animate` (once, as it first shows), else as it is */
-function CountUp({
-  value,
-  animate,
-  format,
-}: {
-  value: number
-  animate: boolean
-  format: (value: number) => string
-}) {
-  const [shown, setShown] = useState(animate ? 0 : value)
-  const counted = useRef(!animate)
-  useEffect(() => {
-    if (counted.current) return setShown(value)
-    const start = performance.now()
-    let frame = 0
-    const step = (now: number) => {
-      const k = clamp((now - start) / COUNT_UP_MS, 0, 1)
-      setShown(value * (1 - (1 - k) ** 3))
-      if (k < 1) frame = requestAnimationFrame(step)
-      else counted.current = true
-    }
-    frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
-  }, [value])
-  return format(shown)
-}
-const COUNT_UP_MS = 900
-
 function MemberResult({
   member,
   variant,
@@ -2610,6 +2553,7 @@ function MemberResult({
   const constellation = isTc
     ? database.buildTcs.get(loadoutDatum.buildTcId)?.character?.constellation
     : database.chars.get(characterKey)?.constellation
+  const level = memberLevel(database, member)
   const memberData = teamData?.[characterKey]?.target
   const talents =
     memberData &&
@@ -2696,6 +2640,32 @@ function MemberResult({
         minWidth: 0,
       }}
     >
+      {level && (
+        <Tooltip
+          arrow
+          title={
+            level.level >= maxLevel
+              ? t('teamOpt.result.level', {
+                  defaultValue: 'Level {{level}}',
+                  level: level.level,
+                })
+              : t('teamOpt.result.levelBelow', {
+                  defaultValue:
+                    'Level {{level}}, below {{max}} (its ascension allows up to {{cap}})',
+                  level: level.level,
+                  max: maxLevel,
+                  cap: level.cap,
+                })
+          }
+        >
+          <span>
+            <LevelBadge
+              level={level.level}
+              prefix={t('teamOpt.result.levelShort', 'Lv.')}
+            />
+          </span>
+        </Tooltip>
+      )}
       {constellation !== undefined && (
         <Tooltip
           arrow
@@ -2769,6 +2739,7 @@ function MemberResult({
   return (
     <Box
       className={`bento-member bento-${variant}`}
+      data-member={member.characterKey}
       sx={(theme) => ({
         ...memberTileSx(theme, selected, revealDelay),
         p: compactCard ? 1.5 : 2,
@@ -2823,7 +2794,9 @@ function MemberResult({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 1.5,
-                  // (compact: room for a second row of badges, so the cards' pieces line up)
+                  // (compact: its badges on a line of their own, the same height on every card, so
+                  // the cards' pieces line up)
+                  ...(compactCard && { flexWrap: 'wrap', rowGap: 0.25 }),
                   minHeight: compactCard ? 66 : Math.max(0, strip - 28),
                 }),
             ...(onSelect && { ...quickSx, ...focusSx }),
@@ -2938,7 +2911,7 @@ function MemberResult({
                       gender={gender}
                     />
                   </Typography>
-                  {tags}
+                  {!compactCard && tags}
                 </Box>
               </Box>
               <Tooltip arrow title={shareTip}>
@@ -2980,6 +2953,9 @@ function MemberResult({
                   </Typography>
                 </Box>
               </Tooltip>
+              {compactCard && (
+                <Box sx={{ flexBasis: '100%', minWidth: 0 }}>{tags}</Box>
+              )}
             </>
           )}
         </Box>
@@ -3039,9 +3015,9 @@ function MemberResult({
                   sx={{
                     position: 'relative',
                     minWidth: 0,
-                    transition: `transform .2s ${EASE}`,
+                    transition: `filter .2s ${EASE}`,
                     '@media (hover: hover)': {
-                      '&:hover': { transform: 'translateY(-2px)' },
+                      '&:hover': { filter: 'brightness(1.12)' },
                     },
                     '@media (prefers-reduced-motion: reduce)': {
                       transition: 'none',

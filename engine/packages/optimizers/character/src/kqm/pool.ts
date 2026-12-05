@@ -101,10 +101,15 @@ function dropWorkers() {
  */
 export function releaseKqmWorkers(afterMs = 0) {
   clearTimeout(idleTimer)
-  if (queue.length || slots.some((s) => s.job))
+  if (kqmWorkersBusy())
     idleTimer = setTimeout(() => releaseKqmWorkers(afterMs), 1000)
   else if (afterMs > 0) idleTimer = setTimeout(dropWorkers, afterMs)
   else dropWorkers()
+}
+
+/** Searches are queued or running */
+export function kqmWorkersBusy() {
+  return queue.length > 0 || slots.some((s) => s.job)
 }
 
 function startWorkers(mainValues: KqmMainValues) {

@@ -1,4 +1,8 @@
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import {
+  aboveBottomBar,
+  CardThemed,
+  ModalWrapper,
+} from '@genshin-optimizer/common/ui'
 import type {
   BurstCadence,
   BurstMemberConfig,
@@ -29,10 +33,12 @@ import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
   ArtifactSetName,
   statName,
+  Toast,
   useNumWorkers,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -51,7 +57,6 @@ import {
   IconButton,
   InputBase,
   LinearProgress,
-  Snackbar,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -309,18 +314,17 @@ export function RotationCompareButton({
           }}
         />
       )}
-      <Snackbar
+      <Toast
         open={!!toast}
-        autoHideDuration={4000}
         onClose={() => setToast(undefined)}
-        message={
-          toast
-            ? t('teamOpt.compare.appliedToast', {
-                defaultValue: 'Applied scenario: {{label}}',
-                label: toast,
-              })
-            : undefined
-        }
+        duration={4000}
+        id={toast}
+        sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
+        icon={<CheckCircleOutlineRoundedIcon />}
+        message={t('teamOpt.compare.appliedToast', {
+          defaultValue: 'Applied scenario: {{label}}',
+          label: toast,
+        })}
       />
     </>
   )

@@ -25,26 +25,15 @@ import {
   StygianResSummary,
   stygianPhaseName,
 } from '@genshin-optimizer/gi/ui'
-import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded'
-import {
-  alpha,
-  Box,
-  Button,
-  ButtonBase,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import { alpha, Box, Button, Tooltip, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import {
   capsLabelSx,
-  focusSx,
   hairline,
   insetSx,
   numSx,
-  quickSx,
   Segmented,
-  tokens,
   type,
 } from '../TeamOptimize/ui'
 import { EnemyDialog } from './EnemyDialog'
@@ -53,6 +42,7 @@ import { useEnemyTeam, useSetEnemy } from './enemyScope'
 import { formatHp } from './hp'
 import {
   FreezeSetting,
+  GameModeSetting,
   InnateAuraSetting,
   MoongeckoSettings,
   StartEnergySetting,
@@ -203,23 +193,6 @@ export function EnemySetup({
             }}
           >
             <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>{customIdentity}</Box>
-            <Typography sx={{ ...type.label, fontWeight: 400 }}>
-              {t(
-                'enemy.minimalHint',
-                'Give it HP to see how long the team takes to defeat it.'
-              )}
-            </Typography>
-            <Button
-              size="small"
-              color="inherit"
-              variant="outlined"
-              startIcon={<FavoriteBorderRoundedIcon sx={{ fontSize: 16 }} />}
-              onClick={onOpen}
-              disabled={disabled}
-              sx={{ flexShrink: 0 }}
-            >
-              {t('enemy.setHp', 'Set its HP')}
-            </Button>
           </Box>
         ) : (
           <Box
@@ -282,11 +255,7 @@ export function EnemySetup({
                 />
               )}
             </Box>
-            <EnemyFigures
-              team={team}
-              fight={fight}
-              onEdit={disabled ? undefined : onOpen}
-            />
+            <EnemyFigures team={team} fight={fight} />
             {/* its RES: all eight, or one figure when they are all the same */}
             <Box
               sx={{
@@ -343,6 +312,12 @@ export function EnemySetup({
               inline
             />
             <InnateAuraSetting
+              teamId={teamId}
+              team={team}
+              disabled={disabled}
+              inline
+            />
+            <GameModeSetting
               teamId={teamId}
               team={team}
               disabled={disabled}
@@ -439,16 +414,7 @@ function mechanicsLine(t: TFunction, estimate: FightEstimate) {
  * The setup's two figures: the enemy's HP, and about how long the builds take to defeat it (its
  * breakdown in the tooltip)
  */
-function EnemyFigures({
-  team,
-  fight,
-  onEdit,
-}: {
-  team: Team
-  fight?: FightTeam
-  /** Opens its editor (no HP yet: "Set its HP" does) */
-  onEdit?: () => void
-}) {
+function EnemyFigures({ team, fight }: { team: Team; fight?: FightTeam }) {
   const { t } = useTranslation('page_team')
   const preset = appliedStygianPreset(team)
   const hp = enemyHpOf(team)
@@ -486,30 +452,9 @@ function EnemyFigures({
         <Typography sx={hp === undefined ? none : figure}>
           {hp === undefined ? '–' : compact(3).format(hp)}
         </Typography>
-        {hp === undefined && onEdit ? (
-          <ButtonBase
-            onClick={onEdit}
-            sx={{
-              ...meta,
-              justifySelf: 'start',
-              color: 'text.primary',
-              fontWeight: 600,
-              textDecoration: 'underline',
-              textUnderlineOffset: 3,
-              textDecorationColor: alpha(giTokens.parchment, 0.4),
-              borderRadius: tokens.radius.control,
-              ...quickSx,
-              ...focusSx,
-              '&:hover': { textDecorationColor: 'currentColor' },
-            }}
-          >
-            {t('enemy.setHp', 'Set its HP')}
-          </ButtonBase>
-        ) : (
-          <Typography noWrap sx={meta}>
-            {hp === undefined ? t('enemy.hpNotSet', 'Not set') : formatHp(hp)}
-          </Typography>
-        )}
+        <Typography noWrap sx={meta}>
+          {hp === undefined ? t('enemy.hpNotSet', 'Not set') : formatHp(hp)}
+        </Typography>
       </Box>
       <Box sx={{ ...enemyTileSx, display: 'grid', gap: 0.5 }}>
         <Typography component="span" sx={capsLabelSx}>

@@ -129,11 +129,14 @@ const attackSchema = z.object({
         characterKey: z.enum(allCharacterKeys).optional(),
         recipient: z.enum(allCharacterKeys).optional(),
         path: z.array(z.string()).min(2).max(7),
+        level: z.literal('total').optional(),
+        buff: buffStateSchema.omit({ value: true }).optional(),
         onField: z.enum(allCharacterKeys),
         states: z.array(offOrBuffStateSchema).max(300),
       })
     )
-    .max(20)
+    // (a shared reaction's four contributors each take the owners' snapshots of the buffs on them)
+    .max(64)
     .optional()
     .catch(undefined),
   limits: z

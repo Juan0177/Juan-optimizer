@@ -48,7 +48,7 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { i18n } from 'i18next'
 import type { RefObject } from 'react'
-import { kqmResultDps, kqmRotationRun } from './rotationConfirm'
+import { kqmExactDps, kqmRotationRun } from './rotationConfirm'
 import { teamRotationEnergy } from './rotationReplay'
 import { initStatus } from './useTeamOptRun'
 
@@ -85,7 +85,15 @@ export interface RotationSearchSource {
   funded: Partial<Record<CharacterKey, number>>
   /** The tab's DPS with them, for the rotation they were found for */
   dps: number
-  /** What Energy Recharge costs them, per member (`kqmErPrices`; none: not priced) */
+  /**
+   * Its Energy Recharge requirements are typed in, not worked out from the rotation: the builds
+   * found for another rotation meet the same ones, so its needs are not priced
+   */
+  manualEr: boolean
+  /**
+   * What Energy Recharge costs them, per member (`kqmErPrices`; none: not priced, as with
+   * `manualEr`)
+   */
   prices: (
     pause: () => Promise<void>
   ) => Promise<Partial<Record<CharacterKey, ErPrice>>>
@@ -134,6 +142,7 @@ export function kqmSearchSource(args: {
   >
 }): RotationSearchSource {
   const { database, gender, i18n, teamId, names, teamOpt, result, saved } = args
+  const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
     tab: 'kqm',
     setup: kqmRotationSearchSetup(
@@ -151,8 +160,10 @@ export function kqmSearchSource(args: {
         er?.value ?? 0,
       ])
     ),
-    dps: kqmResultDps(result),
+    dps: kqmExactDps(result),
+    manualEr,
     prices: (pause) => {
+      if (manualEr) return Promise.resolve({})
       let prices = kqmPrices.get(result)
       if (!prices) {
         prices = kqmErPrices(
@@ -181,7 +192,7 @@ export function kqmSearchSource(args: {
       }).catch(() => undefined)
       return run
         ? {
-            dps: kqmResultDps(run),
+            dps: kqmExactDps(run),
             next: kqmSearchSource({ ...args, result: run, gains: undefined }),
           }
         : undefined
@@ -236,6 +247,7 @@ export function teamSearchSource(args: {
   }
   const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
   const time = teamOpt.rotationTime ?? 0
+  const manualEr = confirmTeamOpt.energySource === 'manual'
   return {
     tab: 'team',
     setup: teamRotationSearchSetup(
@@ -261,7 +273,9 @@ export function teamSearchSource(args: {
       ])
     ),
     dps: time > 0 ? result.after.total / time : 0,
+    manualEr,
     prices: (pause) => {
+      if (manualEr) return Promise.resolve({})
       let prices = teamPrices.get(result)
       if (!prices) {
         prices = teamErPrices(

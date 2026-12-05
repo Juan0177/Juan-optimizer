@@ -19,7 +19,8 @@ import type { Team } from '@genshin-optimizer/gi/db'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
-import { Fragment, isValidElement } from 'react'
+import type { ReactElement } from 'react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatCompact } from '../../util/siteNumber'
 import {
@@ -64,12 +65,21 @@ export const sameRunEnemy = (a: RunEnemy, b: RunEnemy) =>
   enemyFreezeImmune(a) === enemyFreezeImmune(b) &&
   a.innateAura === b.innateAura
 
-/**
- * An enemy in one line: the boss it is (a preset, not edited since), its level, its RES that
- * stand out (all the same: "All 10%") and its DEF shred, if any
- */
-export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
-  const { t } = useTranslation(['page_team', 'stygian'])
+/** A summary's parts with "·" between them */
+const dotted = (parts: ReactElement[]) =>
+  parts.map((part, i) => (
+    <Fragment key={part.key ?? i}>
+      {i > 0 && (
+        <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+          ·
+        </Box>
+      )}
+      {part}
+    </Fragment>
+  ))
+
+/** An enemy's summary, part by part, each with what it shows (to compare two enemies) */
+function summaryParts(t: TFunction, enemy: RunEnemy) {
   const { enemyOverride } = enemy
   const preset = appliedStygianPreset(enemy)
   const res = Object.fromEntries(
@@ -80,67 +90,109 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
   ) as StygianRes
   const defRed = enemyOverride.enemyDefRed_ ?? 0
   const defIgn = enemyOverride.enemyDefIgn_ ?? 0
-  const parts = [
-    preset && (
-      <Box
-        key="preset"
-        component="span"
-        sx={{ fontWeight: 650, color: 'text.primary' }}
-      >
-        {stygianBossName(t, preset.boss.id)}
-        {preset.phase.key !== preset.boss.main &&
-          ` · ${stygianPhaseName(t, preset.phase.key)}`}
-      </Box>
-    ),
-    <span key="level">
-      {t('enemyEditor.summaryLevel', {
-        defaultValue: 'Lv. {{level}}',
-        level: enemyOverride.enemyLevel ?? 100,
-      })}
-    </span>,
-    <Box
-      key="res"
-      component="span"
-      sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.5 }}
-    >
-      {t('enemyEditor.summaryRes', 'RES')}
-      <StygianResSummary res={res} />
-    </Box>,
-    !!defRed && (
-      <span key="defRed">
-        {t('enemyEditor.summaryDefRed', {
-          defaultValue: 'DEF −{{value}}%',
-          value: defRed,
-        })}
-      </span>
-    ),
-    !!defIgn && (
-      <span key="defIgn">
-        {t('enemyEditor.summaryDefIgn', {
-          defaultValue: 'DEF ignored {{value}}%',
-          value: defIgn,
-        })}
-      </span>
-    ),
-    enemyFreezeImmune(enemy) && (
-      <span key="freeze">
-        {t('enemyEditor.summaryFreezeImmune', 'Immune to freeze')}
-      </span>
-    ),
-    enemy.innateAura && (
-      <Box
-        key="innate"
-        component="span"
-        sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.25 }}
-      >
-        {t('enemyEditor.summaryInnateAura', 'Innate')}
-        <ElementIcon
-          ele={enemy.innateAura}
-          iconProps={{ sx: { fontSize: 14 } }}
-        />
-      </Box>
-    ),
-  ].filter(Boolean)
+  const level = enemyOverride.enemyLevel ?? 100
+  const parts: { value: string; node: ReactElement }[] = []
+  if (preset)
+    parts.push({
+      value: `${preset.boss.id}:${preset.phase.key}`,
+      node: (
+        <Box
+          key="preset"
+          component="span"
+          sx={{ fontWeight: 650, color: 'text.primary' }}
+        >
+          {stygianBossName(t, preset.boss.id)}
+          {preset.phase.key !== preset.boss.main &&
+            ` · ${stygianPhaseName(t, preset.phase.key)}`}
+        </Box>
+      ),
+    })
+  parts.push(
+    {
+      value: String(level),
+      node: (
+        <span key="level">
+          {t('enemyEditor.summaryLevel', {
+            defaultValue: 'Lv. {{level}}',
+            level,
+          })}
+        </span>
+      ),
+    },
+    {
+      value: JSON.stringify(res),
+      node: (
+        <Box
+          key="res"
+          component="span"
+          sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.5 }}
+        >
+          {t('enemyEditor.summaryRes', 'RES')}
+          <StygianResSummary res={res} />
+        </Box>
+      ),
+    }
+  )
+  if (defRed)
+    parts.push({
+      value: String(defRed),
+      node: (
+        <span key="defRed">
+          {t('enemyEditor.summaryDefRed', {
+            defaultValue: 'DEF −{{value}}%',
+            value: defRed,
+          })}
+        </span>
+      ),
+    })
+  if (defIgn)
+    parts.push({
+      value: String(defIgn),
+      node: (
+        <span key="defIgn">
+          {t('enemyEditor.summaryDefIgn', {
+            defaultValue: 'DEF ignored {{value}}%',
+            value: defIgn,
+          })}
+        </span>
+      ),
+    })
+  if (enemyFreezeImmune(enemy))
+    parts.push({
+      value: 'immune',
+      node: (
+        <span key="freeze">
+          {t('enemyEditor.summaryFreezeImmune', 'Immune to freeze')}
+        </span>
+      ),
+    })
+  if (enemy.innateAura)
+    parts.push({
+      value: enemy.innateAura,
+      node: (
+        <Box
+          key="innate"
+          component="span"
+          sx={{ display: 'inline-flex', alignItems: 'center', columnGap: 0.25 }}
+        >
+          {t('enemyEditor.summaryInnateAura', 'Innate')}
+          <ElementIcon
+            ele={enemy.innateAura}
+            iconProps={{ sx: { fontSize: 14 } }}
+          />
+        </Box>
+      ),
+    })
+  return parts
+}
+
+/**
+ * An enemy in one line: the boss it is (a preset, not edited since), its level, its RES that
+ * stand out (all the same: "All 10%") and its DEF shred, if any
+ */
+export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
+  const { t } = useTranslation(['page_team', 'stygian'])
+  const preset = appliedStygianPreset(enemy)
   return (
     <Box
       component="span"
@@ -163,16 +215,7 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
           sx={{ width: 22, height: 22, borderRadius: 1, flexShrink: 0 }}
         />
       )}
-      {parts.map((part, i) => (
-        <Fragment key={isValidElement(part) ? part.key : i}>
-          {i > 0 && (
-            <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
-              ·
-            </Box>
-          )}
-          {part}
-        </Fragment>
-      ))}
+      {dotted(summaryParts(t, enemy).map((part) => part.node))}
     </Box>
   )
 }
@@ -181,6 +224,84 @@ export function EnemySummary({ enemy }: { enemy: RunEnemy }) {
 const compact = (digits: number) => ({
   format: (value: number) => formatCompact(value, digits),
 })
+/** A summary part's words once it is gone (freeze immunity off: "Can be frozen") */
+function goneLabel(t: TFunction, key: ReactElement['key']) {
+  switch (key) {
+    case 'preset':
+      return t('enemyEditor.summaryCustom', 'Custom enemy')
+    case 'defRed':
+      return t('enemyEditor.summaryNoDefRed', 'No DEF shred')
+    case 'defIgn':
+      return t('enemyEditor.summaryNoDefIgn', 'No DEF ignored')
+    case 'freeze':
+      return t('enemyEditor.summaryFreezable', 'Can be frozen')
+    case 'innate':
+      return t('enemyEditor.summaryNoInnateAura', 'No innate aura')
+    default:
+      return undefined
+  }
+}
+
+/**
+ * What changed from a result's enemy to the one now, after an arrow: only the parts now different
+ * (one gone in its own words, "Can be frozen"); the whole enemy now in the tooltip. Nothing when
+ * they are alike.
+ */
+export function EnemyChange({ was, now }: { was: RunEnemy; now: RunEnemy }) {
+  const { t } = useTranslation(['page_team', 'stygian'])
+  const before = summaryParts(t, was)
+  const after = summaryParts(t, now)
+  const shown = (
+    parts: typeof before,
+    key: ReactElement['key']
+  ): string | undefined => parts.find((p) => p.node.key === key)?.value
+  const changed = [
+    ...after
+      .filter((p) => shown(before, p.node.key) !== p.value)
+      .map((p) => p.node),
+    ...before
+      .filter((p) => shown(after, p.node.key) === undefined)
+      .flatMap((p) => {
+        const label = goneLabel(t, p.node.key)
+        return label ? [<span key={`gone-${p.node.key}`}>{label}</span>] : []
+      }),
+  ]
+  if (!changed.length) return null
+  return (
+    <Tooltip
+      arrow
+      title={
+        <Box component="span" sx={{ display: 'inline-flex', columnGap: 0.75 }}>
+          {t('teamOpt.result.enemyNowTip', 'Enemy now')}
+          <EnemySummary enemy={now} />
+        </Box>
+      }
+    >
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: 0.75,
+          color: 'text.primary',
+          fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+          cursor: 'help',
+        }}
+      >
+        <Box
+          component="span"
+          aria-hidden
+          sx={{ color: 'text.secondary', fontWeight: 400 }}
+        >
+          →
+        </Box>
+        {dotted(changed)}
+      </Box>
+    </Tooltip>
+  )
+}
 
 /** A fight's length: 4:33 (an hour or more: 1:02:05) */
 export function formatFightTime(seconds: number) {

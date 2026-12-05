@@ -146,6 +146,7 @@ export function TeamShareRows({
           <Box
             component="li"
             key={ck}
+            data-share={ck}
             sx={{
               display: 'grid',
               gridTemplateColumns: '22px minmax(0, 1fr) auto',
@@ -154,6 +155,11 @@ export function TeamShareRows({
               rowGap: 0.5,
               fontSize: 13,
               color: 'text.secondary',
+              transition: 'color .15s',
+              '&:hover': { color: 'text.primary' },
+              '&:hover .share-bar': {
+                filter: 'brightness(1.35) saturate(1.2)',
+              },
             }}
           >
             <MemberAvatar characterKey={ck} size={22} />
@@ -185,13 +191,15 @@ export function TeamShareRows({
               }}
             >
               <Box
+                className="share-bar"
                 sx={{
                   height: '100%',
                   width: `${Math.min(1, Math.max(0, share)) * 100}%`,
                   borderRadius: 2,
                   bgcolor: accents[ck],
                   transformOrigin: 'left',
-                  transition: 'width .45s cubic-bezier(.2, .7, .2, 1)',
+                  transition:
+                    'width .45s cubic-bezier(.2, .7, .2, 1), filter .15s',
                   '@keyframes teamShareGrow': {
                     from: { transform: 'scaleX(0)' },
                     to: { transform: 'scaleX(1)' },

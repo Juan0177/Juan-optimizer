@@ -1,6 +1,7 @@
 import type {
   SimBuffOwner,
   SimHit,
+  SimResourceWindow,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
 import { polestarBonus } from '@genshin-optimizer/engine/sim'
@@ -14,6 +15,8 @@ export interface TrackSegment {
   start: number
   end: number
   value: string
+  /** How a resource's value reads, when not as its number ("1 +3/6") */
+  text?: string
 }
 
 /**
@@ -32,6 +35,8 @@ export interface TimelineTrack {
   max: number
   /** On for the whole rotation by the member's own setting (the simulation does not time it) */
   constant?: boolean
+  /** A kit's resource (`SimulationResult.resources`): no conditional, named by its kit */
+  resource?: { name: string; about?: string }
 }
 
 const CHARACTERS: ReadonlySet<string> = new Set(allCharacterKeys)
@@ -95,7 +100,48 @@ export function timelineTracks(sim: SimulationResult): TimelineTrack[] {
       max: steps ? Math.max(1, ...segments.map((s) => +s.value)) : 1,
     })
   }
-  return tracks
+  return [...tracks, ...resourceTracks(sim.resources ?? [], from, to)]
+}
+
+/** The kits' resources as `steps` tracks over [from, to) */
+function resourceTracks(
+  windows: readonly SimResourceWindow[],
+  from: number,
+  to: number
+): TimelineTrack[] {
+  const byRef = new Map<string, SimResourceWindow[]>()
+  for (const w of windows) {
+    if (w.end <= from || w.start >= to || w.end <= w.start) continue
+    const key = `${w.owner}|${w.name}`
+    const list = byRef.get(key)
+    if (list) list.push(w)
+    else byRef.set(key, [w])
+  }
+  return [...byRef].flatMap(([key, list]): TimelineTrack[] => {
+    const segments: TrackSegment[] = []
+    for (const w of [...list].sort((a, b) => a.start - b.start)) {
+      const value = String(+w.value.toFixed(2))
+      const start = Math.max(from, w.start)
+      const end = Math.min(to, w.end)
+      const last = segments[segments.length - 1]
+      if (last && last.end === start && last.value === value) last.end = end
+      else segments.push({ start, end, value, ...(w.text && { text: w.text }) })
+    }
+    if (segments.every((s) => +s.value === 0)) return []
+    const { owner, name, max, about } = list[list.length - 1]
+    return [
+      {
+        key: `resource|${key}`,
+        owner,
+        path: [owner, name],
+        kind: 'steps',
+        group: 'kit',
+        segments,
+        max,
+        resource: { name, ...(about && { about }) },
+      },
+    ]
+  })
 }
 
 /** A buff's key among a moment's effects: its owner, its conditional and its state */
@@ -111,6 +157,12 @@ export type MomentEffects = ReadonlyMap<string, BuffEffect[]>
 /** A track's value at a frame ('' when it is off) */
 export const trackValueAt = (track: TimelineTrack, frame: number) =>
   track.segments.find((s) => s.start <= frame && frame < s.end)?.value ?? ''
+
+/** How a track's value at a frame reads (a resource's own text, else the value) */
+export const trackTextAt = (track: TimelineTrack, frame: number) => {
+  const segment = track.segments.find((s) => s.start <= frame && frame < s.end)
+  return segment ? (segment.text ?? segment.value) : ''
+}
 
 /** The element an aura shows as (the reaction auras by their own name) */
 export const AURA_ORDER = [

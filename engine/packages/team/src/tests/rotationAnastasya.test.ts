@@ -78,12 +78,12 @@ describe('Anastasya', () => {
     expect(windowAt(sim, 'blessing', 100)).toBe('honor')
   })
 
-  it('Blessed Spear N3 D spam takes 82 frames a round (footage: 80 at best) and keeps each N3 hit', () => {
+  it('Blessed Spear N3 D spam takes 78 frames a round (kqmsim 14 + 28 + 14 + a 14-frame dash, 8 of hitlag; footage: 80 at best) and keeps each N3 hit', () => {
     const sim = run('Anastasya hE N3 D N3 D N3 D', ['Anastasya'])
     const n3 = sim.actions.filter((a) => a.text === 'N3').map((a) => a.start)
     expect(n3).toHaveLength(3)
-    expect(n3[1] - n3[0]).toBe(82)
-    expect(n3[2] - n3[1]).toBe(82)
+    expect(n3[1] - n3[0]).toBe(78)
+    expect(n3[2] - n3[1]).toBe(78)
     // every round's N3 thrust still lands, after the dash has started
     expect(
       sim.hits.filter((h) => h.label.startsWith('Blessed Spear N3'))
@@ -93,7 +93,7 @@ describe('Anastasya', () => {
     const [n, burst] = ['N3', 'Q'].map(
       (text) => q.actions.find((a) => a.text === text)!.start
     )
-    expect(burst - n).toBe(26 + 33 + 2)
+    expect(burst - n).toBe(14 + 2 + 28 + 4 + 14 + 2)
   })
 
   it('Evernight Seals the others, Blessed Spear hits shorten it, then Doom runs its three stages', () => {
@@ -187,6 +187,28 @@ describe('Anastasya', () => {
       path: ['Anastasya', 'blessing'],
       value: 'love',
     })
+  })
+
+  it('Doom’s stages take kqmsim’s frames, the third the longest (burst.go skillDoomFrames 34/45/100, Stellar hits at 35/19/74)', () => {
+    const sim = run('Anastasya hE Q N5 E E E W2', ['Anastasya'])
+    const es = sim.actions.filter((a) => a.text === 'E')
+    expect(es.map((a) => a.frames)).toEqual([34, 45, 100])
+    ;['doom0Sc', 'doom1Sc', 'doom2Sc'].forEach((stage, i) =>
+      expect(sim.hits.find((h) => h.path[1] === stage)!.t - es[i].start).toBe(
+        [35, 19, 74][i]
+      )
+    )
+    expect(
+      sim.hits
+        .filter((h) => h.path.join('.') === 'burst.doom1Dmg')
+        .map((h) => h.t - es[0].start)
+    ).toEqual([5, 10, 15, 25, 30])
+    const c6 = run('Anastasya hE E W2', ['Anastasya'], { Anastasya: 6 })
+    const strike = c6.actions.find((a) => a.variant?.key === 'c6doom')!
+    expect(strike.frames).toBe(100)
+    expect(
+      c6.hits.find((h) => h.path[0] === 'constellation6')!.t - strike.start
+    ).toBe(74)
   })
 
   it('C6 Honor: the Skill right after the hold Skill is Doom’s third attack, with no cooldown wait', () => {
@@ -368,6 +390,22 @@ describe('Anastasya', () => {
   })
 })
 
+describe('Anastasya: Doom is pressed', () => {
+  const members: CharacterKey[] = ['Odette', 'Danica', 'Mitya', 'Anastasya']
+  const team = 'Odette E E -> Danica Q -> Mitya N1 E -> Anastasya'
+  const held = (sim: ReturnType<typeof run>) =>
+    sim.warnings.some((w) => w.includes('pressed, not held'))
+  it('a held Skill written for Doom warns: the rotation search left it out', () => {
+    // (a rotation search's find: its second and third hE were Doom's hits)
+    expect(
+      held(run(`${team} hE N1 D N3 Q N5 D N5 D N3 hE N5 hE N1`, members))
+    ).toBe(true)
+    expect(
+      held(run(`${team} hE N1 D N3 Q N5 D N5 D N3 E N5 E N1`, members))
+    ).toBe(false)
+  })
+})
+
 describe('Anastasya: stopping Doom after two stages', () => {
   // (each Doom stage frees one Sealed member: after two, the next swap can go to a freed one;
   // leaving the field ends Doom, so the next rotation's hold Skill is a hold Skill, not stage 3)
@@ -395,7 +433,10 @@ describe('Anastasya: stopping Doom after two stages', () => {
       expect(ana.filter((k) => k === 'skillHold')).toHaveLength(2)
       expect(ana.filter((k) => k?.includes('doom3'))).toHaveLength(0)
       expect(ana.filter((k) => k === 'skill@doom2')).toHaveLength(2)
-      expect(sim.notes.some((n) => n.startsWith('Waited'))).toBe(false)
+      // (Danica's cooldowns may wait a moment in the shorter first rotation)
+      expect(
+        sim.notes.some((n) => n.startsWith('Waited') && n.includes('Anastasya'))
+      ).toBe(false)
     }
   })
 })
