@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-05",
+        "title": "Detailed view in every theme",
+        "summary": "The detailed card now works with all 14 picture themes.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Detailed view in the themes**: with Stellar’s themes each member’s main stats and out-of-combat stats show in a band between the table and the footer, in the theme’s colours and type (the detailed view used to fall back to the classic card). The versions comparison picture too, with the stats under each member’s sets.",
+              "In Stellar’s themes the members’ shares follow the site’s language (88,0% in Italian)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-05",
         "title": "Update to Stellar Optimizer 1.69.0",
         "summary": "Stellar Optimizer’s releases 1.63.1 to 1.69.0 arrive, with what is not released yet (Timed ER by default, the detailed timeline).",
         "sections": [

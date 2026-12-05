@@ -1,4 +1,5 @@
 // (Stellar's themed sheets: every theme but the classic one, `paper`)
+import { detailsLookOf } from './kqmSheetDetails'
 import { paintPage, sheetKit } from './kqmSheetKit'
 import { type KqmSheetThemeId, kqmSheetTheme } from './kqmSheetThemes'
 import {
@@ -138,13 +139,9 @@ export async function renderVersionsCard(
   themeId: KqmSheetThemeId = 'paper',
   scale?: number
 ): Promise<HTMLCanvasElement> {
-  // juanlab: `paper` is the classic sheet (DPR, the detailed view's stats, notes in lines); a
-  // detailed sheet is drawn so in any theme. The other themes are Stellar's.
-  if (
-    themeId !== 'paper' &&
-    !data.teams.some((team) => team.members.some((m) => m.details))
-  )
-    return renderThemedVersionsCard(data, themeId, scale)
+  // juanlab: `paper` is the classic sheet (DPR, notes in lines); the other themes are Stellar's,
+  // with the detailed view's stats under each member's sets too
+  if (themeId !== 'paper') return renderThemedVersionsCard(data, themeId, scale)
   const n = data.teams.length
   // Keep very large sheets fast to draw and PNG-encode while staying crisp to share
   const effectiveScale = scale ?? (n <= 9 ? 2 : n <= 18 ? 1.5 : 1.25)
@@ -641,7 +638,10 @@ async function renderThemedVersionsCard(
 
   const cols = columnsFor(n)
   const W = versionsCardWidth(n)
-  const H = versionsCardHeight(n)
+  // (juanlab: the detailed view's block under each member's sets, as on the classic sheet)
+  const H = versionsCardHeight(n, data)
+  const DETAILS = detailsH(data)
+  const look = detailsLookOf(theme)
   const { canvas, ctx } = page(W, H, effectiveScale)
   paintPage(ctx, theme, W, H)
   const kit = sheetKit(ctx, theme)
@@ -804,8 +804,8 @@ async function renderThemedVersionsCard(
 
   data.teams.forEach((team, t) => {
     const x0 = M + (t % cols) * (CARD_W + GAP)
-    const y0 = M + Math.floor(t / cols) * (CARD_H + GAP)
-    kit.table(x0, y0, CARD_W, CARD_H, () => {
+    const y0 = M + Math.floor(t / cols) * (CARD_H + DETAILS + GAP)
+    kit.table(x0, y0, CARD_W, CARD_H + DETAILS, () => {
       // ── the strip: its rank, its DPS (the figure), and against the original
       fill(x0, y0, CARD_W, STRIP, theme.head)
       frame(x0, y0, CARD_W, STRIP)
@@ -934,9 +934,16 @@ async function renderThemedVersionsCard(
         frame(x, ny, COL, NAME_ROW)
         frame(x, wy, COL, ITEM_ROW)
         frame(x, wy + ITEM_ROW, COL, ITEM_ROW)
+        // juanlab: the detailed sheet's block under its sets (a member without one: an empty cell)
+        if (DETAILS) {
+          const dy = wy + 2 * ITEM_ROW
+          fill(x, dy, COL, DETAILS, theme.cell)
+          if (m.details) drawKqmCardDetails(ctx, m.details, x, dy, COL, look)
+          frame(x, dy, COL, DETAILS)
+        }
       })
       // ── its rotation: one line, else two, broken between turns
-      const ry = py + PORTRAIT + NAME_ROW + STAT_ROW + 2 * ITEM_ROW
+      const ry = py + PORTRAIT + NAME_ROW + STAT_ROW + 2 * ITEM_ROW + DETAILS
       fill(x0, ry, ROT_LABEL, ROT_ROW, theme.head)
       ink(
         ctx,
@@ -1012,7 +1019,7 @@ async function renderThemedVersionsCard(
         }
       }
     })
-    if (!theme.radius) frame(x0, y0, CARD_W, CARD_H)
+    if (!theme.radius) frame(x0, y0, CARD_W, CARD_H + DETAILS)
   })
   // ── what they were all run under
   const footY = H - M - NOTES / 2 + 8

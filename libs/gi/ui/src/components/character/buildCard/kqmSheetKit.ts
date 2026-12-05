@@ -28,6 +28,21 @@ export type TextOptions = {
 }
 
 export const SHEET_W = 1760
+
+// juanlab: the share's percent in the language of the picture's figures (88,0% in Italian), set
+// for each picture by its renderer (`KqmCardData.locale`)
+let decimal = '.'
+export function setSheetLocale(locale?: string) {
+  decimal =
+    (locale &&
+      new Intl.NumberFormat(locale)
+        .formatToParts(1.1)
+        .find((p) => p.type === 'decimal')?.value) ||
+    '.'
+}
+/** A share (0…1) as a percent with one decimal: "88.0%", "88,0%" */
+export const sheetPct = (share: number) =>
+  `${(share * 100).toFixed(1).replace('.', decimal)}%`
 export const M = 36
 export const GAP = 18
 /** the title's band at the top */
@@ -246,7 +261,7 @@ export function sheetKit(ctx: CanvasRenderingContext2D, theme: KqmSheetTheme) {
     h: number,
     size = 19
   ) => {
-    const label = `${(value * 100).toFixed(1)}%`
+    const label = sheetPct(value)
     if (!theme.shareBars)
       return write(label, x, y, w, h, { size, align: 'right' })
     setFont(size, 500)

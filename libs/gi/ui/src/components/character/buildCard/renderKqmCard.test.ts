@@ -247,7 +247,13 @@ describe('drawKqmCard: the rotation’s marked turn', () => {
     expect(box[1] + box[3]).toBeGreaterThan(own.y)
   })
   it('marks several turns, each where it is drawn (a version with members swapped)', () => {
-    const rotation = ['Danica E', 'Mitya E Q', 'Odette E', 'Bennett E Q', 'Anastasya Q']
+    const rotation = [
+      'Danica E',
+      'Mitya E Q',
+      'Odette E',
+      'Bennett E Q',
+      'Anastasya Q',
+    ]
     const { texts, boxes } = drawn(rotation, [1, 3])
     for (const turn of [1, 3])
       expect(texts.some((t) => t.text === rotation[turn])).toBe(true)
