@@ -391,7 +391,7 @@ function loadCharacters(builds: Builds, opts: Options): Character[] {
 const CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:#08080a;color:#ece5d8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:#d3bc8e}
+a{color:#ece5d8;text-decoration-color:rgba(236,229,216,.35);text-underline-offset:3px}
 header,main,footer{max-width:780px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;gap:10px;height:64px;border-bottom:1px solid #22222a}
 header a{display:flex;align-items:center;gap:10px;color:#ece5d8;text-decoration:none;font-weight:700}
@@ -400,8 +400,8 @@ h1{font-size:2rem;line-height:1.2;margin:32px 0 8px}
 h2{font-size:1.15rem;margin:32px 0 8px}
 .lead{color:#b8b2a7;font-size:1.05rem}
 .note{color:#8f8a80;font-size:.9rem}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#d3bc8e22;color:#e6d5b1;font-size:.8rem;font-weight:600}
-.cta{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:10px;background:#d3bc8e;color:#14120e;font-weight:700;text-decoration:none}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(236,229,216,.1);color:#ece5d8;font-size:.8rem;font-weight:600}
+.cta{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:10px;background:#ece5d8;color:#121214;font-weight:700;text-decoration:none}
 ul{padding-left:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
 .chips a{display:inline-block;padding:4px 12px;border:1px solid #2c2c36;border-radius:999px;text-decoration:none;color:#ece5d8}
@@ -416,7 +416,7 @@ th{color:#8f8a80;font-weight:600;font-size:.78rem;text-transform:uppercase;lette
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.r{width:2.2em;color:#8f8a80}
 td small{display:block;color:#8f8a80}
-.bar{display:inline-block;height:6px;margin-right:8px;border-radius:3px;background:#d3bc8e;vertical-align:middle;opacity:.75}
+.bar{display:inline-block;height:6px;margin-right:8px;border-radius:3px;background:#ece5d8;vertical-align:middle;opacity:.6}
 dl.faq dt{margin-top:22px;font-weight:700}
 dl.faq dd{margin:6px 0 0;color:#cfc8bb}
 footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color:#8f8a80;font-size:.85rem}
@@ -508,11 +508,11 @@ ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="c
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:image" content="${opts.siteUrl}og-image.png" />
+<meta property="og:image" content="${opts.siteUrl}og-image.png?v=2" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
-<meta name="twitter:image" content="${opts.siteUrl}og-image.png" />
+<meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <style>${CSS.trim()}</style>
 </head>
@@ -1071,7 +1071,7 @@ function notFoundPage(opts: Options) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Page not found | ${esc(opts.siteName)}</title>
 <meta name="robots" content="noindex" />
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1020;color:#ece5d8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:34rem;padding:2rem}h1{font:600 2.2rem "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 .5rem}a{color:#d3bc8e}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1020;color:#ece5d8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:34rem;padding:2rem}h1{font:600 2.2rem "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 .5rem}a{color:#ece5d8;text-decoration-color:rgba(236,229,216,.35);text-underline-offset:3px}</style>
 </head>
 <body><main>
 <h1>Page not found</h1>

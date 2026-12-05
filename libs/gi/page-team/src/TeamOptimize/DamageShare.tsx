@@ -8,13 +8,14 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { Box, Tooltip, Typography } from '@mui/material'
+import { alpha, Box, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attackElement, attackKind } from './attackElement'
 import { formatRateFull, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { ease, reducedMotion } from './motion'
 import { useRotationConditions } from './rotationConditionsStore'
 import type { RotationConditions } from './timelineModel'
 import { hairline, numSx, SubsectionTitle, tokens, type } from './ui'
@@ -481,10 +482,22 @@ function Ring({
             mx: 'auto',
           }}
         >
-          <svg
+          <Box
+            component="svg"
             width={SIZE}
             height={SIZE}
             viewBox={`0 0 ${SIZE} ${SIZE}`}
+            sx={{
+              display: 'block',
+              overflow: 'visible',
+              '@keyframes damageRingIn': {
+                from: { opacity: 0, transform: 'rotate(-70deg) scale(.86)' },
+                to: { opacity: 1, transform: 'none' },
+              },
+              animation: `damageRingIn .7s ${ease.silk} backwards`,
+              '& path': { transition: 'opacity .15s, stroke .15s, filter .2s' },
+              [reducedMotion]: { animation: 'none' },
+            }}
             role="img"
             aria-label={`${title}: ${shown.map((s) => `${s.label} ${pct(s.value)}`).join(', ')}`}
           >
@@ -503,7 +516,16 @@ function Ring({
                     opacity={hover && hover !== p.key ? 0.28 : 1}
                     onMouseEnter={() => setHover(p.key)}
                     onMouseLeave={() => setHover(undefined)}
-                    style={{ transition: 'opacity .15s', cursor: 'default' }}
+                    // (hovered: a thicker outline and a glow, the part itself kept in place)
+                    stroke={hover === p.key ? p.color : 'transparent'}
+                    strokeWidth={2.5}
+                    strokeLinejoin="round"
+                    style={{
+                      cursor: 'default',
+                      ...(hover === p.key && {
+                        filter: `drop-shadow(0 0 6px ${alpha(p.color, 0.55)})`,
+                      }),
+                    }}
                   />
                 ) : (
                   // biome-ignore lint/a11y/noStaticElementInteractions: a hover highlight only (every part is listed beside the ring)
@@ -520,8 +542,9 @@ function Ring({
                 )}
               </Tooltip>
             ))}
-          </svg>
+          </Box>
           <Box
+            key={focus?.key ?? ''}
             sx={{
               position: 'absolute',
               inset: THICK + 8,
@@ -529,6 +552,12 @@ function Ring({
               placeContent: 'center',
               textAlign: 'center',
               pointerEvents: 'none',
+              '@keyframes damageCenterIn': {
+                from: { opacity: 0, transform: 'scale(.94)' },
+                to: { opacity: 1, transform: 'none' },
+              },
+              animation: `damageCenterIn .22s ${ease.silk} backwards`,
+              [reducedMotion]: { animation: 'none' },
             }}
           >
             <Typography

@@ -7,9 +7,10 @@ export {
   kqmBuildRarity,
   kqmBuildRollValue,
   kqmChosenRolls,
+  kqmSandsKeys,
   kqmSets,
   kqmSetsId,
-  kqmValues, // juanlab: the gc-web build's substats
+  kqmValues,
 } from './kqmArtifacts'
 export {
   kqmBuildThreads,

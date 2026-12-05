@@ -1069,7 +1069,6 @@ export function KqmSetChooser({
     6,
     `${query}|${selectedOnly}`
   )
-  const data = optimized[0] && teamData?.[optimized[0].characterKey]?.target
   // The rows, rebuilt only when what they show changes (not on every keystroke in the search)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `setExcluded` only uses `setTeamOpt` and `excluded`
   const rows = useMemo(
@@ -1089,10 +1088,10 @@ export function KqmSetChooser({
               )
             }
             wielders={optimized}
-            data={data}
+            teamData={teamData}
           />
         )),
-    [filteredSets, batch, excluded, optimized, data, setTeamOpt]
+    [filteredSets, batch, excluded, optimized, teamData, setTeamOpt]
   )
   return (
     <PassiveStoreContext.Provider value={store}>
@@ -1191,13 +1190,13 @@ function SetRow({
   allowed,
   onToggle,
   wielders,
-  data,
+  teamData,
 }: {
   setKey: ArtifactSetKey
   allowed: boolean
   onToggle: () => void
   wielders: TeamOptMember[]
-  data: Parameters<typeof PassiveLines>[0]['data']
+  teamData: TeamData | undefined
 }) {
   const nameId = useId()
   const passives = useMemo(() => {
@@ -1280,7 +1279,7 @@ function SetRow({
           weaponKey={setKey}
           passives={passives}
           wielders={wielders}
-          data={data}
+          teamData={teamData}
         />
       </Box>
     </Box>

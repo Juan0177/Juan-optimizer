@@ -82,6 +82,7 @@ export {
   kqmTierModelOf,
   kqmTierRolls,
   kqmWantedRolls,
+  kqmWorkersBusy,
   MAINS_SEARCHED,
   placeRolls,
   queueKqmSetTasks,

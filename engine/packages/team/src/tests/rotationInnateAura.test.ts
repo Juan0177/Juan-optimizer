@@ -5,6 +5,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
 import {
   ArtCharDatabase,
+  defaultTeamOptKqm,
   initTeamOpt,
   keepCustomEnemy,
   restoreCustomEnemy,
@@ -195,7 +196,10 @@ describe('an enemy with its own element (a Hydro Slime’s Hydro: the game’s E
       innateAura: 'hydro',
       teamOpt: {
         ...initTeamOpt(),
-        kqm: { enemy: { enemyOverride: {}, innateAura: 'cryo' } },
+        kqm: {
+          ...defaultTeamOptKqm,
+          enemy: { enemyOverride: {}, innateAura: 'cryo' },
+        },
       },
     })
     expect(tabEnemyInnateAura(database, teamId)).toBe('hydro')

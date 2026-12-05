@@ -69,6 +69,38 @@ export function inventoryRequirementsKey(
   )
 }
 
+/**
+ * What a result's damage reads outside its settings and gear: each member's level, constellation
+ * and talents, and their own switches, bonus stats, infusion, hit mode and reaction; the team's
+ * switches. A change since a run is what Recalculate updates its damage for.
+ */
+export function damageInputsKey(database: ArtCharDatabase, teamId: string) {
+  const team = database.teams.get(teamId)
+  return sortedJson({
+    members: (team?.loadoutData ?? []).map((datum) => {
+      const member = database.teamChars.get(datum?.teamCharId)
+      if (!member) return null
+      const char = database.chars.get(member.key)
+      const { conditional, bonusStats, infusionAura, hitMode, reaction } =
+        member
+      return {
+        char: char && {
+          level: char.level,
+          ascension: char.ascension,
+          constellation: char.constellation,
+          talent: char.talent,
+        },
+        conditional,
+        bonusStats,
+        infusionAura,
+        hitMode,
+        reaction,
+      }
+    }),
+    conditional: team?.conditional,
+  })
+}
+
 /** `teamOptRunKey` for a KQM mode run: the settings it uses (the inventory's are not) */
 export function kqmRunKey(teamOpt: TeamOpt): string {
   // (not `keep`: KQM builds every member; its own rotation is `attacks` here, the KQM view's)

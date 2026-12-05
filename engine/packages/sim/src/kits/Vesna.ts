@@ -73,6 +73,8 @@ interface State {
   c1Free: boolean
   /** C6: Windborne Sword: Transpose is available until this (world) frame */
   c6End: number
+  /** Armed for Action has not ended (its last Lv. 3, its duration or leaving the field ends it) */
+  inMode: boolean
 }
 /** The same context with every scheduled event `offset` frames later (a string after a lead-in). */
 function shifted(c: SimContext, offset: number): SimContext {
@@ -108,12 +110,38 @@ function clearEssence(s: State) {
 }
 /** C1: the first max-level Windborne Sword of this Armed for Action needs no Sword Essence */
 const freeSword = (s: State) => s.level >= 3 && s.c1Free
+/** Max-level Windborne Swords per Armed for Action (C1: 4) */
+const maxSwords = (c: SimContext) => (c.constellation('Vesna') >= 1 ? 4 : 3)
+/** Armed for Action ends early (its duration, or leaving the field) after some Lv. 3 uses */
+function noteUnusedSwords(c: SimContext, s: State) {
+  const max = maxSwords(c)
+  if (s.maxUses < 1 || s.maxUses >= max) return
+  c.note(
+    `Vesna: Armed for Action ended after ${s.maxUses} of her ${max} Lv. 3 Windborne Swords${
+      s.essence >= 1
+        ? ` with ${s.essence} Sword Essence unused: another E would cast one.`
+        : ': more Normal or Charged Attacks before her last E give the Sword Essence for another.'
+    }`
+  )
+}
 const set = (c: SimContext, name: string, value: string) =>
   c.state('Vesna', ['Vesna', name], value)
 function sync(c: SimContext, s: State) {
   set(c, 'a0StellarRadiance', c.hasStellarSwirl ? 'ss' : '')
   set(c, 'skillArmed', active(c, s) ? 'on' : '')
   set(c, 'a1Stacks', s.a1.length ? String(s.a1.length) : '')
+  showEssence(c, s)
+}
+/** Sword Essence on the timeline (only shown) */
+function showEssence(c: SimContext, s: State) {
+  c.resource('Vesna', 'Sword Essence', s.essence + s.normalPoints / 6, {
+    max: 3,
+    ...(s.normalPoints > 0 && {
+      text: `${s.essence} +${s.normalPoints}/6`,
+    }),
+    about:
+      'Armed for Action gives 2, her Burst 1. In Armed for Action Normal Attacks 1–5 give 1 point, the 6th 3 and a Charged Attack 2; 6 points make one (3 at most). Each Windborne Blade spends one; leaving Armed for Action loses them all.',
+  })
 }
 function stack(c: SimContext, s: State) {
   const entry = {}
@@ -243,6 +271,7 @@ export const kit = defineKit({
     dashed: false,
     c1Free: false,
     c6End: -1,
+    inMode: false,
   }),
   onStart(c, s: State) {
     sync(c, s)
@@ -299,6 +328,7 @@ export const kit = defineKit({
           s.maxUses = 0
           s.a1 = []
           s.c1Free = c.constellation('Vesna') >= 1
+          s.inMode = true
           const token = ++s.token
           // C2: entering Armed for Action grants the maximum (6) Disciplinary Action stacks.
           if (c.constellation('Vesna') >= 2)
@@ -306,6 +336,8 @@ export const kit = defineKit({
           sync(c, s)
           c.atCharacter('Vesna', 929, (at) => {
             if (token !== s.token) return
+            if (s.inMode) noteUnusedSwords(at, s)
+            s.inMode = false
             s.end = at.now
             clearEssence(s)
             sync(at, s)
@@ -342,6 +374,7 @@ export const kit = defineKit({
         // C1: the first max-level use of each Armed for Action does not consume Sword Essence.
         if (level === 3 && s.c1Free) s.c1Free = false
         else s.essence--
+        showEssence(c, s)
         if (level < 3) {
           s.level++
           c.hit(level === 1 ? 9 : 17, {
@@ -386,7 +419,7 @@ export const kit = defineKit({
               }
         }
         // C1: up to 4 max-level uses instead of 3.
-        const last = s.maxUses + 1 >= (c.constellation('Vesna') >= 1 ? 4 : 3)
+        const last = s.maxUses + 1 >= maxSwords(c)
         // (the last use's blades keep Armed for Action's C1 bonus: the mode ends only after its
         // animation, dump Vesna_ElementalArt_E3_CountChecker_Real)
         for (const t of [24, 33, 41, 50])
@@ -413,6 +446,7 @@ export const kit = defineKit({
         s.maxUses++
         if (last) {
           s.end = c.now
+          s.inMode = false
           clearEssence(s)
           sync(c, s)
         }
@@ -552,7 +586,10 @@ export const kit = defineKit({
       case 'burst':
         stack(c, s)
         // (+1 Sword Essence, in Armed for Action or not: kept for her next Skill)
-        c.atCharacter('Vesna', 98, () => addEssence(s, 1))
+        c.atCharacter('Vesna', 98, (at) => {
+          addEssence(s, 1)
+          showEssence(at, s)
+        })
         spirit(c, s, 132, 'spirit', 'Burst', true)
         return {
           frames: 128,
@@ -597,7 +634,10 @@ export const kit = defineKit({
     const points = Number(
       hit.states?.find((x) => x.path[1] === '_swordEssence')?.value ?? 0
     )
-    if (points && active(c, s)) addEssence(s, 0, points)
+    if (points && active(c, s)) {
+      addEssence(s, 0, points)
+      showEssence(c, s)
+    }
   },
   onReactionSnapshot: sync,
   onHitlag(c, s: State, frames) {
@@ -606,6 +646,8 @@ export const kit = defineKit({
   },
   onSwapOut(c, s: State) {
     // (leaving the field ends Armed for Action and its Sword Essence; a Burst's outside it stays)
+    if (s.inMode) noteUnusedSwords(c, s)
+    s.inMode = false
     if (active(c, s)) clearEssence(s)
     s.end = c.now
     // C6: leaving the field removes Transpose

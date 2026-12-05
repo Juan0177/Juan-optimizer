@@ -86,6 +86,7 @@ vi.mock('@genshin-optimizer/gi/db', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/theme', () => ({
   giCtaSx: {},
+  isHolidaySeason: () => false,
   // (the shared building blocks in ./ui read the surface tokens)
   giTokens: {
     hairline: 'rgba(236, 229, 216, 0.08)',
@@ -96,6 +97,7 @@ vi.mock('@genshin-optimizer/gi/theme', () => ({
     panelHover: '#2a2a2e',
     parchment: '#ece5d8',
     gold: '#d3bc8e',
+    signal: '#34d399',
   },
 }))
 vi.mock('@genshin-optimizer/gi/assets', () => ({
@@ -1014,6 +1016,10 @@ describe('KQM focused results', () => {
       await act(async () => {
         vi.advanceTimersByTime(4500)
       })
+      // (then it folds away)
+      await act(async () => {
+        vi.advanceTimersByTime(500)
+      })
       expect(screen.queryByText('Final builds')).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -1561,7 +1567,8 @@ describe('KQM results on another database (KQM Compare’s team B)', () => {
       { wrapper: wrap }
     )
     expect(screen.getByText('Preliminary builds')).toBeTruthy()
-    expect(screen.getByText('42%')).toBeTruthy()
+    // (the percent shows beside the banner's words and in its progress line)
+    expect(screen.getAllByText('42%').length).toBeGreaterThan(0)
     // (by default the banner announces itself)
     expect(
       screen.getByText('Preliminary builds').closest('[role="status"]')
@@ -1586,7 +1593,8 @@ describe('KQM results on another database (KQM Compare’s team B)', () => {
     const label = screen.getByText('Ranking weapons and sets')
     expect(screen.queryByText('Preliminary builds')).toBeNull()
     expect(screen.queryByText('still improving')).toBeNull()
-    expect(screen.getByText('42%')).toBeTruthy()
+    // (the percent shows beside the banner's words and in its progress line)
+    expect(screen.getAllByText('42%').length).toBeGreaterThan(0)
     expect(label.closest('[role="status"]')).toBeNull()
     expect(label.closest('[aria-live]')).toBeNull()
   })

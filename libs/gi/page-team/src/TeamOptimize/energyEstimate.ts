@@ -1,6 +1,7 @@
 import {
   calculateEnergyRecharge,
   energyCalcWeapons,
+  energyMethod,
   timedEnergyStatus,
 } from '@genshin-optimizer/engine/energy'
 import {
@@ -53,7 +54,7 @@ export function energyEstimate(
   )
   if (
     settings.opening?.length ||
-    (settings.method === 'timed' &&
+    (energyMethod(settings) === 'timed' &&
       timedEnergyStatus(keys, settings) === 'ready')
   )
     for (const key of keys) {

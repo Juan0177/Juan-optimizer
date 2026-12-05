@@ -82,9 +82,9 @@ describe('kit shield markers (kqmsim Shields.Add)', () => {
       []
     )
   })
-  it('Valeriy: the party shield 25 frames into his Skill, for 18 s', () => {
+  it('Valeriy: the party shield 29 frames into his Skill (kqmsim skillGainShield), for 18 s', () => {
     expect(shields('Valeriy', 0, 'Valeriy E W1').markers).toEqual([
-      party('Valeriy', 25, 1080),
+      party('Valeriy', 29, 1080),
     ])
   })
   it("Xinyan: the shield 28 frames into her Skill (her clock, after its 9-frame hitlag), C2's Rave 43 into her Burst", () => {

@@ -1,4 +1,3 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -65,8 +64,6 @@ interface RosariaState {
   particleReady: number
   /** C1's ATK SPD ends (world frame, ignoring later hitlag) */
   c1End: number
-  a4Snapshot?: { t: number; onField: SimContext['onField'] }
-  a4Ends: Map<CharacterKey, number>
 }
 
 export const kit = defineKit({
@@ -76,7 +73,6 @@ export const kit = defineKit({
   init: (): RosariaState => ({
     particleReady: -1,
     c1End: -1,
-    a4Ends: new Map(),
   }),
   act(ctx, s: RosariaState, action, previous) {
     switch (action.kind) {
@@ -238,13 +234,18 @@ export const kit = defineKit({
               ],
             })
         })
-        // A4: the party's CRIT Rate for 10 s (assumed ascended)
-        s.a4Snapshot = { t: ctx.now, onField: ctx.onField }
-        for (const member of ctx.members)
-          if (member !== 'Rosaria')
-            s.a4Ends.set(member, ctx.characterFrame(member) + 600)
+        // A4: the party's CRIT Rate for 10 s (assumed ascended), 15% of hers at the cast (the game
+        // sets it once from her NONEXTRA CRIT Rate, as gcsim's a4 does)
         ctx.buff('Rosaria', ['Rosaria', 'RosariaA4'], 'on', 0, 600, {
           hitlag: 'recipient',
+          snapshot: [
+            {
+              stat: 'critRate_',
+              path: ['display', 'passive2', 'nodeA4OptTarget'],
+              level: 'total',
+              recipients: ctx.members.filter((m) => m !== 'Rosaria'),
+            },
+          ],
         })
         // (C6's Physical RES shred is applied by each Rites hit: see onHit)
         return withHitlag(
@@ -312,24 +313,6 @@ export const kit = defineKit({
         })
       }
     }
-    if (!hit.path[0].startsWith('_') && s.a4Snapshot)
-      for (const recipient of hit.contributors ?? [hit.characterKey]) {
-        if (
-          recipient === 'Rosaria' ||
-          ctx.characterFrame(recipient) >= (s.a4Ends.get(recipient) ?? -1)
-        )
-          continue
-        hit.statSnapshots = [
-          ...(hit.statSnapshots ?? []),
-          {
-            characterKey: 'Rosaria',
-            recipient,
-            stat: 'critRate_',
-            path: ['display', 'passive2', 'nodeA4OptTarget'],
-            ...s.a4Snapshot,
-          },
-        ]
-      }
     if (
       hit.characterKey !== 'Rosaria' ||
       hit.tag !== 'skill' ||

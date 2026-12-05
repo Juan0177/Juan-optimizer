@@ -154,6 +154,11 @@ export interface SimulationRequest {
   innateAura?: InnateAura
   /** Each Normal Attack string a kit plays: its member and how many hits the whole string has */
   normalStrings?: (characterKey: CharacterKey, length: number) => void
+  /**
+   * Frames each of a member's Bursts waits for its Energy once it is otherwise ready, by its
+   * Bursts in the order they play (the opener's first): the energy timeline's replay
+   */
+  energyWaits?: Partial<Record<CharacterKey, number[]>>
 }
 
 /**
@@ -194,6 +199,7 @@ function simulateWith(
     freezeImmune = false,
     innateAura,
     normalStrings,
+    energyWaits,
   }: SimulationRequest,
   probing: boolean
 ): SimulationResult {
@@ -213,10 +219,12 @@ function simulateWith(
   })
   const {
     auraLog,
+    failedAt,
     hits,
     live,
     notes,
     reactions,
+    resources,
     runUntil,
     states,
     unsupported,
@@ -270,6 +278,7 @@ function simulateWith(
     for (const member of members) live.health.ratio(member)
   }
   const player = createSimPlay(timeline, core, {
+    energyWaits,
     frameData,
     frameOverrides,
     keep,
@@ -381,6 +390,7 @@ function simulateWith(
       ? Math.max(0, repeats - 2)
       : keptLoop
   const keptTo = whole || keep === 'last2' ? repeats : keptLoop + 1
+  const keptResources = resources.filter((w) => w.end > start && w.start < end)
   return {
     ...(auras && { auras }),
     hits: kept,
@@ -402,9 +412,11 @@ function simulateWith(
         : kitBuffs(members, constellations, elements, kits, innateAura)),
     ],
     nightsoulSpans,
+    ...(keptResources.length > 0 && { resources: keptResources }),
     hitlagEvents: all.filter((h) => h.path.join('.') === '_marker.hitlag'),
     notes: [...notes],
     warnings,
+    ...(keep === 'play' && failedAt.length && { failedAt }),
     unsupported,
     actions: actions.filter((a) => a.start >= start && a.start < end),
     waits: waits.filter((a) => a.start >= start && a.start < end),

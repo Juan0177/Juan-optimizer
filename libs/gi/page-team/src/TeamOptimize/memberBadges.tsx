@@ -1,3 +1,6 @@
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { ascensionMaxLevel, maxLevel } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { TILE } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, type Theme } from '@mui/material'
@@ -42,6 +45,69 @@ export function ConsBadge({ value }: { value: number }) {
       }}
     >
       C{value}
+    </Box>
+  )
+}
+
+/** A member's level, and the most its ascension allows (its own or its TC build's) */
+export function memberLevel(
+  database: ArtCharDatabase,
+  { characterKey, isTc, loadoutDatum }: TeamOptMember
+) {
+  const character = isTc
+    ? database.buildTcs.get(loadoutDatum.buildTcId)?.character
+    : database.chars.get(characterKey)
+  if (typeof character?.level !== 'number') return undefined
+  return {
+    level: character.level,
+    cap: ascensionMaxLevel[character.ascension] ?? maxLevel,
+  }
+}
+
+/**
+ * A member's level as a badge: quiet at the level cap, amber below it and red below 80, so a
+ * picture of the result shows at a glance who is not built to the cap
+ */
+export function LevelBadge({
+  level,
+  prefix,
+}: {
+  level: number
+  /** The level's short label ("Lv.") */
+  prefix: string
+}) {
+  return (
+    <Box
+      component="span"
+      sx={(theme) => {
+        const tone =
+          level >= maxLevel
+            ? undefined
+            : level >= 80
+              ? theme.palette.warning.main
+              : theme.palette.error.main
+        return {
+          ...badgeBaseSx,
+          gap: 0.375,
+          ...(tone
+            ? {
+                color: tone,
+                fontWeight: 700,
+                bgcolor: alpha(tone, 0.12),
+                boxShadow: `inset 0 0 0 1px ${alpha(tone, 0.45)}`,
+              }
+            : {
+                color: 'text.primary',
+                bgcolor: alpha(giTokens.parchment, 0.07),
+                boxShadow: `inset 0 0 0 1px ${alpha(giTokens.parchment, 0.16)}`,
+              }),
+        }
+      }}
+    >
+      <Box component="span" sx={{ fontWeight: 500, opacity: 0.72 }}>
+        {prefix}
+      </Box>
+      {level}
     </Box>
   )
 }

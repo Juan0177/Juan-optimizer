@@ -169,6 +169,7 @@ describe('renderKqmCard', () => {
         rotation: undefined,
         beta: undefined,
       },
+      'paper',
       1
     )
     expect(log.length).toBe(539)

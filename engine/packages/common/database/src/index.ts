@@ -6,6 +6,7 @@ export type {
 export {
   clearAppStorage,
   flushAppStorage,
+  followRemoteSaves,
   getAppStorage,
   getAppStorageKind,
   MOVED_KEY,

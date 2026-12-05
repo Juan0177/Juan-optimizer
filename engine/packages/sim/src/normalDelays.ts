@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 
-/** gcsim/kqmsim (AGPLv3), 7bdf45f: AnimationStartDelay in internal/characters.
+/** gcsim/kqmsim (AGPLv3), 7bdf45f (Mitya, Valeriy: 47a6bc7): AnimationStartDelay in internal/characters.
  * Native default is zero. Traveler uses the app's Lumine frames.
  * Mode-dependent delays use kit overrides. Ningguang's random attack direction is unvalidated. */
 export const NORMAL_START_DELAYS: Partial<
@@ -68,7 +68,7 @@ export const NORMAL_START_DELAYS: Partial<
   Lyney: [12, 5],
   Mavuika: [22, 22],
   Mika: [10, 0],
-  Mitya: [10, 0],
+  Mitya: [15, 14],
   Mualani: [11, 0],
   Nahida: [11, 11],
   Navia: [19, 19],
@@ -97,7 +97,7 @@ export const NORMAL_START_DELAYS: Partial<
   TravelerGeo: [7, 0],
   TravelerHydro: [7, 0],
   TravelerPyro: [7, 0],
-  Valeriy: [6, 0],
+  Valeriy: [17, 0],
   Varesa: [34, 4],
   Varka: [21, 4],
   Venti: [9, 0],

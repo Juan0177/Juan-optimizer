@@ -30,6 +30,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { ease, pressSx } from './motion'
 
 /* ---------- tokens ---------- */
 
@@ -54,8 +55,7 @@ export const hairline = `1px solid ${giTokens.hairline}`
 export const numSx = { fontVariantNumeric: 'tabular-nums' } as const
 /** Quick colour changes on hover and press (none with reduced motion) */
 export const quickSx = {
-  transition:
-    'color .12s, background-color .12s, border-color .12s, box-shadow .12s',
+  transition: `color .12s, background-color .12s, border-color .12s, box-shadow .12s, transform .18s ${ease.spring}`,
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 } as const
 /** The keyboard focus ring */
@@ -504,6 +504,7 @@ export function Pill({
           border: `1px solid ${selected ? 'transparent' : giTokens.hairlineStrong}`,
           ...(selected && selectedSx(theme)),
           ...quickSx,
+          ...pressSx,
           ...focusSx,
           '&:hover': {
             color: 'text.primary',
@@ -636,7 +637,7 @@ export function Segmented<T extends string | number>({
             boxShadow: `0 1px 3px ${alpha('#000', 0.45)}, inset 0 0 0 1px ${giTokens.hairlineStrong}`,
             pointerEvents: 'none',
             transition: sliding
-              ? 'transform .22s cubic-bezier(.2,.8,.2,1), width .22s cubic-bezier(.2,.8,.2,1)'
+              ? `transform .3s ${ease.spring}, width .3s ${ease.spring}, height .3s ${ease.silk}`
               : 'none',
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
@@ -663,10 +664,15 @@ export function Segmented<T extends string | number>({
               color: on ? 'text.primary' : 'text.secondary',
               // (before the thumb is placed: the chosen one shows on its own)
               bgcolor: on && !thumb ? giTokens.panelRaised : 'transparent',
-              transition: 'color .15s',
+              transition: `color .15s, background-color .15s, transform .18s ${ease.spring}`,
               ...focusSx,
-              '&:hover': { color: 'text.primary' },
+              ...pressSx,
+              '&:hover': {
+                color: 'text.primary',
+                ...(!on && { bgcolor: alpha(giTokens.parchment, 0.045) }),
+              },
               '&.Mui-disabled': { opacity: 0.4 },
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
             {o.label}
@@ -724,7 +730,7 @@ export function Disclosure({
           <ExpandMoreIcon
             sx={{
               fontSize: 18,
-              transition: `transform .18s ${tokens.ease}`,
+              transition: `transform .24s ${ease.spring}`,
               transform: open ? 'none' : 'rotate(-90deg)',
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}

@@ -367,10 +367,12 @@ async function runKqm({
     throw cancelled(e)
   } finally {
     if (!inline) {
-      // (a comparison's workers are kept a while: the next pick needs them again)
-      releaseKqmWorkers(comparison || keepWorkers ? COMPARE_WORKERS_KEPT_MS : 0)
-      // (the builders a while longer: a pick in the inspector builds with them)
-      builders?.release(COMPARE_WORKERS_KEPT_MS)
+      // (a comparison's workers are kept a while: the next pick needs them again; a full run drops
+      // both search and builder pools right away so V8 cage memory is reclaimed before sensitivity
+      // and timeline post-run work starts)
+      const keepMs = comparison || keepWorkers ? COMPARE_WORKERS_KEPT_MS : 0
+      releaseKqmWorkers(keepMs)
+      builders?.release(keepMs)
     }
   }
 

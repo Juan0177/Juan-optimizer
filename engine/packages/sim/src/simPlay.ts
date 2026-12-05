@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { waitForEnergy } from './energyWait'
 import { kitFramesInto } from './kits'
 import type { RotationAction } from './parse'
 import type { SimCore } from './simCore'
@@ -20,6 +21,7 @@ export function createSimPlay(
   timeline: SimTimeline,
   core: SimCore,
   {
+    energyWaits,
     frameData,
     frameOverrides,
     keep,
@@ -30,6 +32,7 @@ export function createSimPlay(
     skipOptionalBursts,
     swapFrames,
   }: {
+    energyWaits: SimulationRequest['energyWaits']
     frameData: NonNullable<SimulationRequest['frameData']>
     frameOverrides: NonNullable<SimulationRequest['frameOverrides']>
     keep: NonNullable<SimulationRequest['keep']>
@@ -56,6 +59,7 @@ export function createSimPlay(
     setState,
     states,
     warnings,
+    failedAt,
     windows,
   } = timeline
   const {
@@ -160,7 +164,7 @@ export function createSimPlay(
   const waits: SimulationResult['actions'] = []
   const swaps: NonNullable<SimulationResult['swaps']> = []
   /** Waits for readiness: what waited, when it began, how long */
-  const stalled: { label: string; t: number; frames: number }[] = []
+  const stalled: NonNullable<SimulationResult['stallSpans']> = []
   const actionData: NonNullable<SimulationResult['actionData']> = {}
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
@@ -476,6 +480,7 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
+    waitForEnergy(timeline, energyWaits, characterKey, action, actions, stalled)
     if (action.group !== undefined) groupsPlayed.set(action.group, true)
     const actCtx = ctxAt(live.now, characterKey)
     // a mode or stance's version of the action has its own frame data and edits
@@ -546,8 +551,10 @@ export function createSimPlay(
         keep === 'all' ||
         keep === 'play' ||
         (keep === 'last2' ? r >= repeats - 2 : r === Math.min(1, repeats - 1))
-      )
+      ) {
+        failedAt.push({ warning: warnings.length, rotation: r })
         warnings.push(result.failed)
+      }
       return
     }
     // Moonsign: Ascendant Gleam. With two or more Moonsign members, a member who is not one

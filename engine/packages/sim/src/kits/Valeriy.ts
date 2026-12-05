@@ -2,31 +2,32 @@ import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import { KQMSIM, type NormalHit, normalString, shieldMarker } from './common'
 
-/* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM, internal/characters/valeriy. */
+/* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM, internal/characters/valeriy; frames from
+ * its 47a6bc7 recount (080002d). */
 const normals: NormalHit[] = [
   {
-    hitmarks: [11],
+    hitmarks: [13],
     hitlag: [6],
-    toNormal: 15,
+    toNormal: 16,
     toCharged: 15,
-    toAbil: 11,
-    frames: 15,
+    toAbil: 13,
+    frames: 31,
   },
   {
-    hitmarks: [10],
+    hitmarks: [6],
     hitlag: [6],
-    toNormal: 21,
-    toCharged: 21,
-    toAbil: 10,
-    frames: 21,
+    toNormal: 20,
+    toCharged: 17,
+    toAbil: 6,
+    frames: 27,
   },
   {
-    hitmarks: [30],
+    hitmarks: [33],
     hitlag: [10],
-    toNormal: 39,
-    toCharged: 39,
-    toAbil: 30,
-    frames: 39,
+    toNormal: 43,
+    toCharged: 40,
+    toAbil: 33,
+    frames: 62,
   },
 ]
 // Native chooses one of these six shell rhythms at random. Cycle all six rather than
@@ -141,9 +142,9 @@ function funnel(c: SimContext, s: State, token: number) {
   })
 }
 
-/** Direct-Fire Mortar: Point-Blank Bombardment (native specialChargeAttack: 43 / 67 frames) */
+/** Direct-Fire Mortar: Point-Blank Bombardment (kqmsim specialChargeAttack: 46 / 69 frames) */
 function mortar(c: SimContext, s: State): ActionResult {
-  c.atCharacter('Valeriy', 43, (at) => {
+  c.atCharacter('Valeriy', 46, (at) => {
     at.hit(0, {
       path: ['charged', 'mortarDmg'],
       tag: 'charged',
@@ -163,7 +164,10 @@ function mortar(c: SimContext, s: State): ActionResult {
       })
     })
   })
-  return { frames: 67 }
+  return {
+    frames: 69,
+    framesInto: { skill: 68, dash: 68, jump: 68, swap: 67 },
+  }
 }
 export const kit = defineKit({
   characterKey: 'Valeriy',
@@ -210,14 +214,14 @@ export const kit = defineKit({
   act(c, s: State, action) {
     switch (action.kind) {
       case 'skill':
-        c.atCharacter('Valeriy', 25, (at) => {
+        // (kqmsim: the hit at 27, then Impact Momentum and the 18 s party shield at 29)
+        c.atCharacter('Valeriy', 29, (at) => {
           const bonus = cons(c) >= 1 && s.firstSkill ? 1.5 : 1
           s.firstSkill = false
           addMomentum(c, s, 40 * bonus)
-          // then the party shield, for 18 s (kqmsim's addShield)
           shieldMarker(at, 0, 18 * 60, 'Skill shield')
         })
-        c.atCharacter('Valeriy', 26, (at) => {
+        c.atCharacter('Valeriy', 27, (at) => {
           at.hit(0, {
             path: ['skill', 'dmg'],
             tag: 'skill',
@@ -234,10 +238,14 @@ export const kit = defineKit({
               })
             )
         })
-        s.convertUntil = c.now + 34 + CONVERT_WINDOW
-        return { frames: 34, cooldown: { key: 'skill', frames: 600 } }
+        s.convertUntil = c.now + 33 + CONVERT_WINDOW
+        return {
+          frames: 33,
+          framesInto: { burst: 32, dash: 32, swap: 31 },
+          cooldown: { key: 'skill', frames: 600, delay: 25 },
+        }
       case 'burst': {
-        c.atCharacter('Valeriy', 43, (at) => {
+        c.atCharacter('Valeriy', 47, (at) => {
           at.hit(0, {
             path: ['burst', 'dmg'],
             tag: 'burst',
@@ -251,8 +259,12 @@ export const kit = defineKit({
         c.atCharacter('Valeriy', FUNNEL_SPAWN, (at) =>
           at.at(FUNNEL_DELAY, (handler) => funnel(handler, s, token))
         )
-        s.convertUntil = c.now + 60 + CONVERT_WINDOW
-        return { frames: 60, cooldown: { key: 'burst', frames: 900 } }
+        s.convertUntil = c.now + 58 + CONVERT_WINDOW
+        return {
+          frames: 58,
+          framesInto: { normal: 56, swap: 56 },
+          cooldown: { key: 'burst', frames: 900 },
+        }
       }
       case 'charged': {
         if (s.momentum < 40) {
@@ -264,7 +276,7 @@ export const kit = defineKit({
             icd: 'charged',
             label: 'Charge',
           })
-          return { frames: 58 }
+          return { frames: 50 }
         }
         return mortar(c, s)
       }

@@ -35,6 +35,11 @@ export type KqmReplayResponse =
   | { id: number; played?: KqmPlayed }
   | { id: number; error: string }
 
+/** Replays asked of a worker and not answered yet, in every worker */
+let replaying = 0
+/** A replay worker is playing a rotation (a run's or a pick's) */
+export const kqmReplaysBusy = () => replaying > 0
+
 /** One worker per active run, with one database snapshot for all its rotation replays. */
 export function backgroundKqmReplay(options: ReplayOptions) {
   const { database, members: _, warnings: __, ...setup } = options
@@ -93,12 +98,17 @@ function backgroundReplay<Input extends { calculate?: unknown }, Played>(
     closed = true
     activeWorker.terminate()
     for (const request of requests.values()) request.reject(reason)
+    replaying -= requests.size
     requests.clear()
   }
+  const settled = (id: number) => {
+    const request = requests.get(id)
+    if (request && requests.delete(id)) replaying--
+    return request
+  }
   activeWorker.onmessage = ({ data }: MessageEvent<KqmReplayResponse>) => {
-    const request = requests.get(data.id)
+    const request = settled(data.id)
     if (!request) return
-    requests.delete(data.id)
     if ('error' in data) request.reject(new Error(data.error))
     else request.resolve(data.played as Played | undefined)
   }
@@ -113,6 +123,7 @@ function backgroundReplay<Input extends { calculate?: unknown }, Played>(
       return new Promise<Played | undefined>((resolve, reject) => {
         const id = nextId++
         requests.set(id, { resolve, reject })
+        replaying++
         try {
           activeWorker.postMessage({
             type: 'play',
@@ -120,7 +131,7 @@ function backgroundReplay<Input extends { calculate?: unknown }, Played>(
             input: input as never,
           } satisfies KqmReplayRequest)
         } catch (error) {
-          requests.delete(id)
+          settled(id)
           reject(error)
         }
       })

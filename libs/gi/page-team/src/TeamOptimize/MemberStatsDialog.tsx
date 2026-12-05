@@ -46,7 +46,13 @@ import type { MemberGear } from './attackGroups'
 import type { TeamBuff } from './buffs'
 import { formatRateShort, formatShare, mainStatCaption } from './format'
 import { MemberAvatar } from './MemberAvatar'
-import { ConsBadge, erPillSx, TagText } from './memberBadges'
+import {
+  ConsBadge,
+  erPillSx,
+  LevelBadge,
+  memberLevel,
+  TagText,
+} from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
 import { MemberDamagePanel, MemberDetails } from './ResultDetails'
 import { TcBuildGear } from './TcBuildGear'
@@ -110,6 +116,13 @@ export function MemberStatsDialog({
   const shown = characterKey ?? last.current
   const index = members.findIndex((m) => m.characterKey === shown)
   const member = members[index]
+  // (another member: its stats slide in from the side it is on)
+  const lastIndex = useRef(index)
+  const slide = Math.sign(index - lastIndex.current)
+  const slideName = slide > 0 ? 'Next' : slide < 0 ? 'Prev' : ''
+  useEffect(() => {
+    lastIndex.current = index
+  }, [index])
 
   useEffect(() => {
     if (!characterKey || members.length < 2) return undefined
@@ -227,11 +240,17 @@ export function MemberStatsDialog({
         <Box
           key={`${ck}:${tab}`}
           sx={{
-            '@keyframes memberStatsBody': {
-              from: { opacity: 0, transform: 'translateY(4px)' },
+            // (one name per direction: keyframes of one name are one global rule)
+            [`@keyframes memberStatsBody${slideName}`]: {
+              from: {
+                opacity: 0,
+                transform: slide
+                  ? `translateX(${slide * 18}px)`
+                  : 'translateY(4px)',
+              },
               to: { opacity: 1, transform: 'none' },
             },
-            animation: `memberStatsBody .2s ${BENTO_EASE}`,
+            animation: `memberStatsBody${slideName} ${slide ? '.26s' : '.2s'} ${BENTO_EASE}`,
             '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
           }}
         >
@@ -273,7 +292,7 @@ export function MemberStatsDialog({
   )
 }
 
-/** The modal's top: the member's art, name, constellation and ER, its damage and share */
+/** The modal's top: the member's art, name, level, constellation and ER, its damage and share */
 function Header({
   member,
   result,
@@ -296,6 +315,7 @@ function Header({
   const constellation = isTc
     ? database.buildTcs.get(loadoutDatum.buildTcId)?.character?.constellation
     : database.chars.get(characterKey)?.constellation
+  const level = memberLevel(database, member)
   const er = details?.after[characterKey]?.find(([k]) => k === 'enerRech_')?.[1]
   const damage = result.after.members[characterKey] ?? 0
   const share = result.after.total > 0 ? damage / result.after.total : 0
@@ -380,6 +400,12 @@ function Header({
             gap: 0.625,
           }}
         >
+          {level && (
+            <LevelBadge
+              level={level.level}
+              prefix={t('teamOpt.result.levelShort', 'Lv.')}
+            />
+          )}
           {constellation !== undefined && <ConsBadge value={constellation} />}
           {er && (
             <Box component="span" sx={(theme) => erPillSx(theme, 'met')}>

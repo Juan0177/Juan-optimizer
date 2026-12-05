@@ -5,6 +5,7 @@ import type {
   RotationSearchCommand,
   RotationSearchReply,
 } from './rotationSearchPool'
+import type { OpenerPlay } from './rotationSearchScore'
 import { rotationScorer } from './rotationSearchScore'
 
 /*
@@ -15,7 +16,11 @@ let database: ArtCharDatabase | undefined
 let dataKey: string | undefined
 let setupKey: string | undefined
 let play:
-  | ((text: string, swapOffset?: number) => RotationScore | undefined)
+  | ((
+      text: string,
+      swapOffset?: number,
+      opener?: OpenerPlay
+    ) => RotationScore | undefined)
   | undefined
 let failed: string | undefined
 
@@ -62,7 +67,7 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
         id: data.id,
         scores: data.texts.map((text) => {
           try {
-            return player(text)
+            return player(text, 0, data.opener)
           } catch {
             return undefined
           }

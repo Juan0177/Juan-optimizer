@@ -126,6 +126,14 @@ or independently stacking effects. A hit can carry `states` to snapshot specific
 resources are consumed (Mitya's prism detonation); other conditions still use the hit's timeline.
 `ctx.radiance` reports the current Conduct or Swirl state from the reaction engine.
 
+A buff whose amount the game computes from its owner's stats when it is applied (in the ability
+files, a modifier property or value set from the caster's `FIGHT_PROP_*` on attach, not on a think
+interval) passes `snapshot` to `ctx.buff`: the owner's sheet node that is its amount (a display node
+without the buff's own conditions, e.g. Sucrose's `passive2.asc4OptNode`), the recipient's stat,
+`level: 'total'` when the sheet gives it as a total, and who it reaches (`recipients`,
+`activeOnly`). It is taken when the buff starts, or `snapshotDelay` frames from now (Nahida's A1:
+when the Shrine goes up). One the game re-reads on a think interval stays live.
+
 `onSwapIn` can return an automatic entry action; its duration precedes the requested action.
 `swapReadyAt` gates swapping into a sealed character and is rechecked as scheduled hits land.
 A channel whose duration grows as resources arrive can return `duration: () => frames`; the engine

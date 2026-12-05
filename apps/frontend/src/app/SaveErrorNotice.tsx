@@ -2,8 +2,10 @@ import {
   DBCachedStorage,
   getAppStorage,
 } from '@genshin-optimizer/common/database'
-import { Alert, Snackbar, Tooltip } from '@mui/material'
-import { useEffect, useSyncExternalStore } from 'react'
+import { Toast } from '@genshin-optimizer/gi/ui'
+import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
+import { Tooltip } from '@mui/material'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const noop = () => () => undefined
@@ -30,17 +32,29 @@ export function SaveErrorNotice() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [error, cached])
-  if (!error) return null
+  // (closed: until a save works and one fails again, not at each retry; the page still asks
+  // before it is left)
+  const [closed, setClosed] = useState(false)
+  if (!error) {
+    if (closed) setClosed(false)
+    return null
+  }
   return (
-    <Snackbar open anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-      <Tooltip
-        title={error instanceof Error ? error.message : String(error)}
-        placement="top"
-      >
-        <Alert severity="error" variant="filled">
-          {t('storage.notSaved', 'Changes not saved yet: retrying')}
-        </Alert>
-      </Tooltip>
-    </Snackbar>
+    <Toast
+      open={!closed}
+      onClose={() => setClosed(true)}
+      tone="error"
+      icon={<ErrorOutlineRoundedIcon />}
+      message={
+        <Tooltip
+          title={error instanceof Error ? error.message : String(error)}
+          placement="top"
+        >
+          <span>
+            {t('storage.notSaved', 'Changes not saved yet: retrying')}
+          </span>
+        </Tooltip>
+      }
+    />
   )
 }

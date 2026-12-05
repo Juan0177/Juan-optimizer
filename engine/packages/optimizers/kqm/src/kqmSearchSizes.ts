@@ -134,7 +134,7 @@ export const SETS_SEARCHED = 6
 export const TWO_PIECE_CLASSES = 5
 
 /** Problems a run keeps compiled (the rounds' and rankings' for every weapon of the team fit) */
-export const PROBLEMS_KEPT = 200
+export const PROBLEMS_KEPT = 120
 
 /**
  * Times a ranked option better than its member's build is taken, and the rounds go on (passes stop

@@ -123,13 +123,23 @@ export function createKqmRunRounds(
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
     const screened: { weapon: KqmWeapon; score: Score }[] = []
     const allowed = weaponsFor(ck, state)
-    // (all of them asked for now: the builders build several at once)
-    const problems = allowed.map((weapon) => problemFor(ck, weapon, state))
-    for (const p of problems) p.catch(() => undefined)
+    // Keep a bounded prefetch window ahead of the loop so builder workers stay saturated
+    // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
+    const PREFETCH = 8
+    const problems: Promise<Problem | undefined>[] = []
+    const enqueueProblem = (index: number) => {
+      if (index >= allowed.length) return
+      const p = problemFor(ck, allowed[index], state)
+      p.catch(() => undefined)
+      problems[index] = p
+    }
+    for (let k = 0; k < Math.min(PREFETCH, allowed.length); k++)
+      enqueueProblem(k)
     for (const [i, weapon] of allowed.entries()) {
       await tick()
       report('weapons', i, allowed.length)
       const problem = await problems[i]
+      enqueueProblem(i + PREFETCH)
       if (!problem) continue
       built.set(`${weapon.key}@${weapon.refinement}`, problem)
       const score = scoreOf(problem, kqmValues(current))
@@ -516,50 +526,73 @@ export function createKqmRunRounds(
         counter: setsSearched,
       })
       bySetsFound.catch(() => undefined)
-      const byWeaponFound: Promise<
-        | {
-            build: KqmBuild
-            score: Score
-            team?: Partial<Record<CharacterKey, KqmBuild>>
+      type WeaponFound = {
+        build: KqmBuild
+        score: Score
+        team?: Partial<Record<CharacterKey, KqmBuild>>
+      }
+      // Rank weapons with bounded concurrency per member (all 4 members run in parallel) so
+      // workers stay busy without materializing 100+ `problemSettings.attacks` payloads at once.
+      const RANK_WEAPON_CONCURRENCY = 4
+      const byWeaponResults: (WeaponFound | undefined)[] = new Array(
+        weapons.length
+      )
+      let nextWeapon = 0
+      const rankWeaponWorker = async () => {
+        while (nextWeapon < weapons.length) {
+          const idx = nextWeapon++
+          await tick()
+          const [top] = await searchArtifacts(ck, weapons[idx], builds, {
+            setsList: [best.sets],
+            setsKept: 1,
+          })
+          if (!top) {
+            byWeaponResults[idx] = undefined
+            continue
           }
-        | undefined
-      >[] = []
-      for (const weapon of weapons) {
-        await tick()
-        const found = searchArtifacts(ck, weapon, builds, {
-          setsList: [best.sets],
-          setsKept: 1,
-        }).then(async ([top]) => {
-          if (!top) return top
           // (a weapon that changes a teammate's ER requirement: with that teammate's artifacts
           // searched again)
           const withTeam = await settleTeammates(ck, top.build, builds)
-          return withTeam ? { ...top, ...withTeam } : top
-        })
-        found.catch(() => undefined)
-        byWeaponFound.push(found)
+          byWeaponResults[idx] = withTeam ? { ...top, ...withTeam } : top
+        }
       }
+      const byWeaponAll = Promise.all(
+        Array.from(
+          { length: Math.min(RANK_WEAPON_CONCURRENCY, weapons.length) },
+          rankWeaponWorker
+        )
+      )
+      byWeaponAll.catch(() => undefined)
       // (an option with teammates searched again builds its own problem: one at a time, the
       // page drawn between them; a weapon's option is done once built)
       const optionsOf = async (
         found: readonly (Parameters<typeof option>[0] | undefined)[],
         weapons = false
       ) => {
-        // (their problems asked for at once: built several at a time)
-        const problems = found.map((top) =>
-          top
-            ? problemFor(ck, top.build.weapon, { ...builds, ...top.team })
-            : undefined
-        )
-        for (const p of problems) p?.catch(() => undefined)
+        // Bounded prefetch window ahead of the loop: keeps builders busy without queueing all at once.
+        const PREFETCH = 8
+        const problems: (Promise<Problem | undefined> | undefined)[] = []
+        const enqueueOption = (index: number) => {
+          if (index >= found.length) return
+          const top = found[index]
+          if (!top) return
+          const p = problemFor(ck, top.build.weapon, { ...builds, ...top.team })
+          p.catch(() => undefined)
+          problems[index] = p
+        }
+        for (let k = 0; k < Math.min(PREFETCH, found.length); k++)
+          enqueueOption(k)
         const options: KqmOption[] = []
         for (const [i, top] of found.entries()) {
           if (top) {
             const own = await problems[i]
+            enqueueOption(i + PREFETCH)
             await tick()
             const made = option(top, own)
             if (weapons && i >= compareFrom) made.compare = true
             options.push(made)
+          } else {
+            enqueueOption(i + PREFETCH)
           }
           if (weapons) await optionDone(WEAPON_OPTION)
         }
@@ -568,10 +601,8 @@ export function createKqmRunRounds(
       const bySets = await optionsOf((await bySetsFound).map(keptIfBetter))
       // (sets with no search to wait for: done too)
       for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
-      const byWeapon = await optionsOf(
-        (await Promise.all(byWeaponFound)).map(keptIfBetter),
-        true
-      )
+      await byWeaponAll
+      const byWeapon = await optionsOf(byWeaponResults.map(keptIfBetter), true)
       const withCatchUp = async (options: KqmOption[]) => {
         options.sort(optionOrder)
         // (every option against the ranking's best: one measure that reads the same on every row)

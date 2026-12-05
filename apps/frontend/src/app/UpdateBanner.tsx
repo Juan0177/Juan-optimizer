@@ -1,4 +1,6 @@
-import { Alert, Button, Snackbar } from '@mui/material'
+import { Toast } from '@genshin-optimizer/gi/ui'
+import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded'
+import { Button } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { newerBuild, newerVersion, onNewerBuild } from './updateCheck'
@@ -19,34 +21,32 @@ export function UpdateBanner() {
       }),
     []
   )
+  // (closed: until a newer build than this one)
+  const [closed, setClosed] = useState<string>()
   return (
-    <Snackbar
-      open={!!newer}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-    >
-      <Alert
-        severity="info"
-        variant="filled"
-        action={
-          <Button
-            color="inherit"
-            size="small"
-            onClick={() => window.location.reload()}
-          >
-            {t('update.reload', 'Reload')}
-          </Button>
-        }
-      >
-        {version
+    <Toast
+      open={!!newer && newer !== closed}
+      onClose={() => setClosed(newer)}
+      tone="info"
+      icon={<NewReleasesRoundedIcon />}
+      message={
+        version
           ? t('update.versionOut', {
               defaultValue: 'Juan-optimizer v{{version}} is out.',
               version,
             })
-          : t(
-              'update.newer',
-              'A newer version of Juan-optimizer is published.'
-            )}
-      </Alert>
-    </Snackbar>
+          : t('update.newer', 'A newer version of Juan-optimizer is published.')
+      }
+      actions={
+        <Button
+          size="small"
+          variant="contained"
+          color="secondary"
+          onClick={() => window.location.reload()}
+        >
+          {t('update.reload', 'Reload')}
+        </Button>
+      }
+    />
   )
 }

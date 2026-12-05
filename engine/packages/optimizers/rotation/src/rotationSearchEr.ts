@@ -3,22 +3,28 @@ import type {
   KqmResult,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  kqmBuildRarity,
   kqmBuildRollValue,
   kqmChosenRolls,
+  kqmSandsKeys,
   kqmTeamSensitivity,
+  kqmValues,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamOptArtValues,
+  teamOptPool,
   teamOptUIData,
   teamSensitivity,
 } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   GenderKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { kqmRollCaps } from '@genshin-optimizer/gi/solver'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { RotationScore } from './rotationSearch'
 
@@ -34,18 +40,32 @@ const DAMAGE_SUBSTATS: readonly SubstatKey[] = [
 
 /** Each member's Energy Recharge price in a KQM or Team Optimize result's builds */
 export interface ErPrice {
-  /** The team's DPS from one more roll of its best damage substat */
+  /**
+   * The team's DPS a roll of Energy Recharge takes: a roll of its best damage substat, less what
+   * the roll of ER adds itself (Raiden's, an Emblem's)
+   */
   roll: number
   /** One Energy Recharge roll (%) */
   er: number
-  /** Its Energy Recharge without the rolls the build put into it (%) */
+  /** Its Energy Recharge without the artifact ER its build chose: its ER rolls and ER Sands (%) */
   floor: number
+  /** The most ER rolls its artifacts can hold: without an ER Sands, and with one */
+  rolls?: { plain: number; sands: number }
+  /** An ER Sands: the ER its main stat gives (%), and the team DPS it costs over the best other one */
+  sands?: { er: number; cost: number }
+  /** The most Energy Recharge its builds can reach (%): a rotation that needs more can't be funded */
+  cap?: number
   /**
    * Fraction of marginal best-substat value credited when a rotation lowers ER below the baseline
    * (default 1 for liquid KQM rolls; lower for discrete inventory builds so padded/tiny ER drops
    * do not outweigh real DPS losses while ER spikes still pay full cost).
    */
   saveScale?: number
+  /**
+   * An inventory build's Energy Recharge without its ER Sands (%): a rotation that needs no more
+   * frees a main stat, credited `TEAM_SANDS_SAVE_SCALE` of its value rather than `saveScale`
+   */
+  sandsFree?: number
 }
 
 /**
@@ -53,10 +73,44 @@ export interface ErPrice {
  * fraction of the single-best marginal substat's first-roll gain, while raising ER pays full cost.
  */
 const TEAM_ER_SAVE_SCALE = 0.3
+/**
+ * Freeing an inventory build's ER Sands: one main stat swapped for a damage one is a surer gain than
+ * the same ER spread over substats
+ */
+const TEAM_SANDS_SAVE_SCALE = 0.65
 
 /**
- * What a KQM result's builds pay for Energy Recharge, member by member: a roll of its best damage
- * substat for each roll of ER (`kqmTeamSensitivity`), above what the build has without ER rolls
+ * What a need costs a build priced so, in team DPS: the ER rolls above its floor, or an ER Sands
+ * and the rolls above it, whichever is cheaper and fits on its artifacts (none fits: the Sands'
+ * way, past the cap)
+ */
+export function erNeedCost(price: ErPrice, need: number) {
+  const over = Math.max(0, need - price.floor)
+  const rolls = (er: number) => (price.roll * er) / price.er
+  const { sands } = price
+  if (!sands) return rolls(over)
+  const plain =
+    price.rolls && over > price.rolls.plain * price.er
+      ? Number.POSITIVE_INFINITY
+      : rolls(over)
+  return Math.min(plain, sands.cost + rolls(Math.max(0, over - sands.er)))
+}
+
+/** The most ER each member's builds can reach, where priced (`ErPrice.cap`) */
+export const erCaps = (
+  prices: Partial<Record<CharacterKey, ErPrice>>
+): Partial<Record<CharacterKey, number>> =>
+  Object.fromEntries(
+    Object.entries(prices).flatMap(([k, p]) =>
+      p?.cap === undefined ? [] : [[k, p.cap]]
+    )
+  )
+
+/**
+ * What a KQM result's builds pay for Energy Recharge, member by member (`kqmTeamSensitivity`): a
+ * roll of its best damage substat for each roll of ER, less what the ER roll adds, above what the
+ * build has without its chosen ER (its rolls and an ER Sands); an ER Sands priced against its best
+ * other Sands, and the ER rolls its artifacts can hold
  */
 export async function kqmErPrices(
   database: ArtCharDatabase,
@@ -74,54 +128,118 @@ export async function kqmErPrices(
     Record<CharacterKey, Partial<Record<SubstatKey, number | null>>>
   > = {}
 ): Promise<Partial<Record<CharacterKey, ErPrice>>> {
-  const time = result.played?.rotationTime ?? runTeamOpt.rotationTime ?? 20
+  const time =
+    result.played?.exactTime ??
+    result.played?.rotationTime ??
+    runTeamOpt.rotationTime ??
+    20
   const prices: Partial<Record<CharacterKey, ErPrice>> = {}
   if (!(time > 0)) return prices
-  let sensitivity: ReturnType<typeof kqmTeamSensitivity> | undefined
+  await pause()
+  const sensitivity = kqmTeamSensitivity(
+    database,
+    teamId,
+    gender,
+    runTeamOpt,
+    result
+  )
+  if (sensitivity.base === undefined) return prices
+  const base = sensitivity.base
   for (const [key, build] of Object.entries(result.builds) as [
     CharacterKey,
     KqmBuild,
   ][]) {
     const has = result.energyRecharge[key]?.value
-    if (has === undefined) continue
+    const member = sensitivity.members.find((m) => m.characterKey === key)
+    if (has === undefined || !member) continue
+    await pause()
     const known = gains[key]
-    let best = 0
-    if (known && DAMAGE_SUBSTATS.every((s) => known[s] !== undefined))
-      for (const s of DAMAGE_SUBSTATS)
-        best = Math.max(best, (known[s] ?? 0) * result.after.total)
-    else {
-      await pause()
-      sensitivity ??= kqmTeamSensitivity(
-        database,
-        teamId,
-        gender,
-        runTeamOpt,
-        result
-      )
-      const { base } = sensitivity
-      const member = sensitivity.members.find((m) => m.characterKey === key)
-      if (base === undefined || !member) continue
-      for (const s of DAMAGE_SUBSTATS) {
-        await pause()
-        const total = sensitivity.substats(member, [s])[s]
-        if (total !== undefined) best = Math.max(best, total - base)
-      }
+    const gainOf = (s: SubstatKey) => {
+      const gain = known?.[s]
+      if (gain !== undefined && gain !== null) return gain * result.after.total
+      const total = sensitivity.substats(member, [s])[s]
+      return total === undefined ? 0 : total - base
     }
+    const best = Math.max(0, ...DAMAGE_SUBSTATS.map(gainOf))
     const er = kqmBuildRollValue(build, 'enerRech_') * 100
+    const sands = kqmSandsPrice(build, (b) => sensitivity.build(member, b))
+    const chosenEr = (kqmChosenRolls(build).enerRech_ ?? 0) * er
+    const floor = has - chosenEr - (sands?.worn ? sands.er : 0)
+    const rolls = sands && {
+      plain: sands.rolls.plain,
+      sands: sands.rolls.sands,
+    }
     prices[key] = {
-      roll: best / time,
+      roll: Math.max(0, best - gainOf('enerRech_')) / time,
       er,
-      floor: has - (kqmChosenRolls(build).enerRech_ ?? 0) * er,
+      floor,
+      ...(sands && {
+        sands: { er: sands.er, cost: Math.max(0, sands.damage) / time },
+        rolls,
+        cap:
+          floor +
+          Math.max(sands.rolls.plain * er, sands.er + sands.rolls.sands * er),
+      }),
     }
   }
   return prices
 }
 
 /**
+ * A KQM build's ER Sands, worn or not: the ER its main stat gives (%), the damage it costs over
+ * the best other Sands (`damageOf` a build), and the ER rolls the build can hold without and with it
+ */
+function kqmSandsPrice(
+  build: KqmBuild,
+  damageOf: (build: KqmBuild) => number | undefined
+) {
+  const withSands = (sands: KqmBuild['mains']['sands']): KqmBuild => ({
+    ...build,
+    mains: { ...build.mains, sands },
+  })
+  const worn = build.mains.sands === 'enerRech_'
+  const others = kqmSandsKeys.filter((k) => k !== 'enerRech_')
+  const best = worn
+    ? others.reduce<{ sands: KqmBuild['mains']['sands']; damage: number }>(
+        (most, sands) => {
+          const damage = damageOf(withSands(sands)) ?? Number.NEGATIVE_INFINITY
+          return damage > most.damage ? { sands, damage } : most
+        },
+        { sands: others[0], damage: Number.NEGATIVE_INFINITY }
+      ).sands
+    : build.mains.sands
+  const plainBuild = withSands(best)
+  const erBuild = withSands('enerRech_')
+  const plain = damageOf(plainBuild)
+  const withEr = damageOf(erBuild)
+  if (plain === undefined || withEr === undefined) return undefined
+  const distributed = kqmBuildRarity(build).rolls
+  return {
+    worn,
+    er:
+      ((kqmValues(erBuild)['enerRech_'] ?? 0) -
+        (kqmValues(plainBuild)['enerRech_'] ?? 0)) *
+      100,
+    damage: plain - withEr,
+    rolls: {
+      plain: Math.min(
+        distributed,
+        kqmRollCaps(plainBuild.mains, build.standard).enerRech_
+      ),
+      sands: Math.min(
+        distributed,
+        kqmRollCaps(erBuild.mains, build.standard).enerRech_
+      ),
+    },
+  }
+}
+
+/**
  * What a Team Optimize result's inventory builds pay for Energy Recharge, member by member: a
- * 5★ mid roll of their best damage substat for each roll of ER (`teamSensitivity`), above their
- * non-artifact ER floor (base + weapon + ascension + set bonuses). Kept and TC members are
- * fixed-ER (not re-optimized), so they are not priced.
+ * 5★ mid roll of their best damage substat for each roll of ER, less what the ER roll adds
+ * (`teamSensitivity`), above their non-artifact ER floor (base + weapon + ascension + set
+ * bonuses), up to what the artifacts they may use can reach (`inventoryMaxEr`). Kept and TC
+ * members are fixed-ER (not re-optimized): their cap is what they have.
  */
 export async function teamErPrices(
   database: ArtCharDatabase,
@@ -141,11 +259,22 @@ export async function teamErPrices(
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const er = sensitivity.rolls.enerRech_ * 100
   if (!(er > 0)) return prices
+  const artEr = (id: string | undefined) => {
+    const art = id ? database.arts.get(id) : undefined
+    return art
+      ? (teamOptArtValues(art, mainStatAssumptionLevel)['enerRech_'] ?? 0) * 100
+      : 0
+  }
+  const maxEr = inventoryMaxEr(database, teamId, teamOpt)
   for (const member of sensitivity.members) {
     const key = member.characterKey
-    if (member.isTc || teamOpt.keep.includes(key)) continue
     const totalEr = uiData?.[key]?.get(uiInput.total.enerRech_).value
     if (typeof totalEr !== 'number' || !Number.isFinite(totalEr)) continue
+    const has = totalEr * 100
+    if (member.isTc || teamOpt.keep.includes(key)) {
+      prices[key] = { roll: 0, er, floor: has, cap: has }
+      continue
+    }
     await pause()
     const subs = sensitivity.substats(member)
     let best = 0
@@ -153,27 +282,69 @@ export async function teamErPrices(
       const next = subs[s]
       if (next !== undefined) best = Math.max(best, next - base)
     }
-    let artEr = 0
-    for (const id of Object.values(result.builds[key] ?? {})) {
-      const art = id ? database.arts.get(id) : undefined
-      if (!art) continue
-      artEr +=
-        (teamOptArtValues(art, mainStatAssumptionLevel)['enerRech_'] ?? 0) * 100
-    }
+    const erGain = (subs.enerRech_ ?? base) - base
+    const build = result.builds[key]
+    const sands = build?.sands ? database.arts.get(build.sands) : undefined
+    const sandsMain = sands?.mainStatKey === 'enerRech_' ? artEr(sands.id) : 0
+    const floor = Math.max(
+      100,
+      has - Object.values(build ?? {}).reduce((n, id) => n + artEr(id), 0)
+    )
+    const reach = maxEr[key]
     prices[key] = {
-      roll: best / time,
+      roll: Math.max(0, best - erGain) / time,
       er,
-      floor: Math.max(100, totalEr * 100 - artEr),
+      floor,
       saveScale: TEAM_ER_SAVE_SCALE,
+      ...(sandsMain > 0 && { sandsFree: has - sandsMain }),
+      ...(reach !== undefined && { cap: Math.max(has, floor + reach) }),
     }
   }
   return prices
 }
 
 /**
+ * The most Energy Recharge each optimized member's artifacts can add (%): the most of it any piece
+ * it may use has (`teamOptPool`), slot by slot. With weapons optimized, none (a weapon can add
+ * more).
+ */
+export function inventoryMaxEr(
+  database: ArtCharDatabase,
+  teamId: string,
+  teamOpt: TeamOpt
+): Partial<Record<CharacterKey, number>> {
+  if (teamOpt.optimizeWeapons) return {}
+  const members = teamOptMembers(database, teamId)
+  const teamLocations = new Set(members.map((m) => m.location as string))
+  const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
+  const arts = database.arts.values
+  const out: Partial<Record<CharacterKey, number>> = {}
+  for (const member of members) {
+    const optConfig = database.optConfigs.get(member.teamChar.optConfigId)
+    if (!optConfig) continue
+    const most = new Map<string, number>()
+    for (const art of teamOptPool(
+      arts,
+      member,
+      optConfig,
+      teamOpt,
+      teamLocations,
+      new Set()
+    )) {
+      const er =
+        (teamOptArtValues(art, mainStatAssumptionLevel)['enerRech_'] ?? 0) * 100
+      most.set(art.slotKey, Math.max(most.get(art.slotKey) ?? 0, er))
+    }
+    out[member.characterKey] = [...most.values()].reduce((n, e) => n + e, 0)
+  }
+  return out
+}
+
+/**
  * The DPS builds priced so (`kqmErPrices`, `teamErPrices`) give up for a rotation's Energy
- * Recharge needs. When `base` is provided and a price has `saveScale < 1`, ER increases above
- * `base` pay full marginal cost while ER decreases below `base` credit `saveScale` of it.
+ * Recharge needs (`erNeedCost`). When `base` is provided and a price has `saveScale < 1`, ER
+ * increases above `base` pay full marginal cost while ER decreases below `base` credit `saveScale`
+ * of it (`TEAM_SANDS_SAVE_SCALE` once the build no longer needs its ER Sands).
  */
 export const erCostOf =
   (prices: Partial<Record<CharacterKey, ErPrice>>) =>
@@ -187,15 +358,17 @@ export const erCostOf =
       const need = score.er[key]
       const baseNeed = base?.er[key]
       if (need === undefined && baseNeed === undefined) continue
-      const eff = Math.max(0, (need ?? 100) - price.floor)
+      const own = erNeedCost(price, need ?? 100)
       if (!base || price.saveScale === undefined || price.saveScale === 1) {
-        cost += (price.roll * eff) / price.er
+        cost += own
         continue
       }
-      const baseEff = Math.max(0, (baseNeed ?? 100) - price.floor)
-      const delta = eff - baseEff
-      const weighted = delta < 0 ? baseEff + delta * price.saveScale : eff
-      cost += (price.roll * weighted) / price.er
+      const baseCost = erNeedCost(price, baseNeed ?? 100)
+      const scale =
+        price.sandsFree !== undefined && (need ?? 100) <= price.sandsFree
+          ? TEAM_SANDS_SAVE_SCALE
+          : price.saveScale
+      cost += own < baseCost ? baseCost - (baseCost - own) * scale : own
     }
     return cost
   }

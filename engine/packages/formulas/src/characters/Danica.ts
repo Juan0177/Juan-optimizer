@@ -446,6 +446,7 @@ export const dmgFormulas = {
     ),
   },
   burst: {
+    defenseAtk: burstDefense_atkDisp,
     hit1Dmg: dmgNode('atk', dm.burst.hit1Dmg, 'burst'),
     hit1ScDmg: equal(
       radianceOn,

@@ -107,7 +107,8 @@ describe('KQM-only character kits', () => {
     // three from Q at frame 119. The hold makes no Beacon of its own (the game's hold E has none,
     // only C1's on-Skill one); kqmsim adds one, so we differ from it on purpose.
     expect(stellar).toHaveLength(3)
-    expect(ca.frames).toBe(62 + 2 * 15 + 43 + 3)
+    // (kqmsim charge.go: no windup out of the Burst, 18 a Beacon, the last 21 + 30, 3 into N1)
+    expect(ca.frames).toBe(62 + 2 * 18 + 21 + 30 + 3)
     expect(after.start).toBe(ca.start + ca.frames)
     expect(stellar.at(-1)!.t).toBeLessThan(after.start)
   })
@@ -146,7 +147,8 @@ describe('KQM-only character kits', () => {
         .every((w) => !w.value || Number(w.value) <= 4)
     ).toBe(true)
 
-    const ca = run('Kaeya E -> Mitya E Q W2 E CA', ['Kaeya', 'Mitya'])
+    // (the last Beacon strikes as the Detonation ends: an N1 after it keeps it in the rotation)
+    const ca = run('Kaeya E -> Mitya E Q W2 E CA N1', ['Kaeya', 'Mitya'])
     expect(
       ca.hits.filter((h) => h.label === 'Special Charge (Stellar-Conduct)')
     ).toHaveLength(Number(kept?.value))

@@ -1,10 +1,12 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import CloseIcon from '@mui/icons-material/Close'
 import type { SxProps, Theme } from '@mui/material'
 import { alpha, Box, ButtonBase, IconButton, Switch } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ease, finePointer, spotlightSx, trackPointer } from './motion'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 
 /*
@@ -14,6 +16,7 @@ import { focusSx, hairline, quickSx, tokens, type } from './ui'
 
 /** A tile's surface: an inset with a hairline, two lines (its title, then its detail) */
 export const tileSx = (theme: Theme) => ({
+  position: 'relative' as const,
   display: 'flex',
   flexDirection: 'column' as const,
   alignItems: 'stretch',
@@ -28,6 +31,7 @@ export const tileSx = (theme: Theme) => ({
   border: hairline,
   textAlign: 'left' as const,
   ...quickSx,
+  ...spotlightSx(),
   '&:hover': {
     borderColor: tokens.hairlineStrong,
     bgcolor: alpha(theme.palette.text.primary, 0.03),
@@ -133,11 +137,17 @@ export function OptionTile({
     <Box
       // (a label: a click anywhere on it toggles the switch, but not one on its own button)
       component="label"
+      onPointerMove={trackPointer}
       sx={[
         tileSx,
         {
           cursor: disabled ? 'default' : 'pointer',
           opacity: disabled ? 0.55 : 1,
+          // (on: a faint emerald edge, as its switch)
+          ...(checked &&
+            !disabled && {
+              boxShadow: `inset 0 0 0 1px ${alpha(giTokens.signal, 0.16)}`,
+            }),
           // the switch's keyboard focus rings the whole tile
           '&:has(.Mui-focusVisible)': {
             outline: `2px solid ${tokens.gold}`,
@@ -208,12 +218,19 @@ export function TileAction({
       color: tone === 'warning' ? 'warning.light' : 'text.primary',
       borderColor: alpha(theme.palette.text.primary, 0.3),
     },
+    '& .tile-chevron': { transition: `transform .25s ${ease.spring}` },
+    [finePointer]: {
+      '&:hover .tile-chevron, .MuiButtonBase-root:hover > & .tile-chevron': {
+        transform: 'translateX(2px)',
+      },
+    },
+    '&:active:not(.Mui-disabled)': { transform: 'scale(.96)' },
     '&.Mui-disabled': { opacity: 0.5 },
   })
   const content = (
     <>
       {children}
-      <ChevronRightIcon sx={{ fontSize: 16 }} />
+      <ChevronRightIcon className="tile-chevron" sx={{ fontSize: 16 }} />
     </>
   )
   if (as === 'span')

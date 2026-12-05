@@ -5,6 +5,7 @@ import {
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initCharTC } from './BuildTcDataManager'
 import { defLoadoutExportSetting, type LoadoutDatum } from './Team'
+import { defaultTeamOptKqm, initTeamOpt } from './TeamOpt'
 
 describe('export and import test', () => {
   const dbStorage = new DBLocalStorage(localStorage)
@@ -402,5 +403,94 @@ describe('team versions (versionOf)', () => {
     expect(database.teams.get(version)?.versionOf).toBeUndefined()
     expect(database.teams.get(version)?.showInTeams).toBeUndefined()
     expect(database.teams.isHiddenVersion(version)).toBe(false)
+  })
+})
+
+describe('the attacks of a member who left the team', () => {
+  const hit = { path: ['normal', '0'], hits: 1, hitMode: 'avgHit' } as const
+  const withAttacks = (keys: string[]) => ({
+    ...initTeamOpt(),
+    attacks: Object.fromEntries(keys.map((k) => [k, [hit]])),
+    kqm: {
+      ...defaultTeamOptKqm,
+      attacks: Object.fromEntries(keys.map((k) => [k, [hit]])),
+    },
+  })
+  const keysOf = (attacks: object | undefined) => Object.keys(attacks ?? {})
+  const setup = () => {
+    const storage = new SandboxStorage()
+    const database = new ArtCharDatabase(1, storage)
+    const xiangling = database.teamChars.new('Xiangling')
+    const bennett = database.teamChars.new('Bennett')
+    const teamId = database.teams.new({
+      loadoutData: [
+        { teamCharId: xiangling },
+        { teamCharId: bennett },
+      ] as LoadoutDatum[],
+      teamOpt: withAttacks(['Xiangling', 'Bennett', 'Valeriy']) as never,
+    })
+    return { storage, database, teamId, xiangling, bennett }
+  }
+
+  it('are dropped, on Team optimize and on the KQM tab', () => {
+    const { database, teamId } = setup()
+    const teamOpt = database.teams.get(teamId)!.teamOpt!
+    expect(keysOf(teamOpt.attacks)).toEqual(['Xiangling', 'Bennett'])
+    expect(keysOf(teamOpt.kqm?.attacks)).toEqual(['Xiangling', 'Bennett'])
+  })
+
+  it('go with a member swapped for another', () => {
+    const { database, teamId, xiangling } = setup()
+    const chongyun = database.teamChars.new('Chongyun')
+    database.teams.set(teamId, {
+      loadoutData: [
+        { teamCharId: xiangling },
+        { teamCharId: chongyun },
+      ] as LoadoutDatum[],
+    })
+    const teamOpt = database.teams.get(teamId)!.teamOpt!
+    expect(keysOf(teamOpt.attacks)).toEqual(['Xiangling'])
+    expect(keysOf(teamOpt.kqm?.attacks)).toEqual(['Xiangling'])
+  })
+
+  it('are dropped from a team saved before (as it loads)', () => {
+    const { storage, teamId } = setup()
+    const saved = storage.get(teamId) as { teamOpt: object }
+    storage.set(teamId, {
+      ...saved,
+      teamOpt: withAttacks(['Xiangling', 'Bennett', 'Faruzan']),
+    })
+    const teamOpt = new ArtCharDatabase(1, storage).teams.get(teamId)!.teamOpt!
+    expect(keysOf(teamOpt.attacks)).toEqual(['Xiangling', 'Bennett'])
+    expect(keysOf(teamOpt.kqm?.attacks)).toEqual(['Xiangling', 'Bennett'])
+  })
+
+  it('keeps the members’ attacks through an export and import, and a team without members keeps them all', () => {
+    const { database, teamId } = setup()
+    const exported = database.teams.export(teamId, [
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+    ])
+    const imported = database.teams.import(exported)
+    expect(keysOf(database.teams.get(imported)!.teamOpt!.attacks)).toEqual([
+      'Xiangling',
+      'Bennett',
+    ])
+    const empty = database.teams.new({
+      teamOpt: withAttacks(['Xiangling', 'Valeriy']) as never,
+    })
+    expect(keysOf(database.teams.get(empty)!.teamOpt!.attacks)).toEqual([
+      'Xiangling',
+      'Valeriy',
+    ])
+  })
+
+  it('leaves a team with only its members’ attacks as it is (the same settings)', () => {
+    const { database, teamId } = setup()
+    const before = database.teams.get(teamId)!.teamOpt
+    database.teams.set(teamId, { name: 'Renamed' })
+    expect(database.teams.get(teamId)!.teamOpt).toBe(before)
   })
 })

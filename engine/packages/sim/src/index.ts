@@ -10,6 +10,7 @@ export {
 } from './gearEffects'
 export { annulusHitChance, diskIntersection } from './geometry'
 export { HEXEREI_CHARACTERS } from './hexerei'
+export { keptRotations } from './keptRotations'
 export { kitModels } from './kits'
 export { normalString, withHitlag } from './kits/common'
 export { lohenWillAfterHit } from './kits/Lohen'
@@ -25,9 +26,11 @@ export type {
 export { memberSteps, parseRotation, swapRotationMembers } from './parse'
 export { actionVariants } from './parseActions'
 export { icdTracker } from './reactionIcd'
+export type { AuraTrace } from './reactionTables'
 export { polestarBonus } from './reactionTables'
 export {
   lastRotation,
+  momentSnapshots,
   REACTION_NAMES,
   rotationAttacks,
   rotationBuffDefaults,
@@ -90,6 +93,7 @@ export type {
   SimContext,
   SimGear,
   SimHit,
+  SimResourceWindow,
 } from './types'
 export { defineKit, FPS } from './types'
 export { healedBy, isReactionEvent } from './weaponEffects'

@@ -136,6 +136,7 @@
       "data/consts",
       "data/stats",
       "energy",
+      "fight",
       "model/db",
       "optimizers/character",
       "optimizers/kqm",

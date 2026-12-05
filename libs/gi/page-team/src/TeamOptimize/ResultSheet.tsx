@@ -14,6 +14,7 @@ import type {
 import {
   allArtifactSlotKeys,
   charKeyToLocGenderedCharKey,
+  maxLevel,
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
@@ -24,7 +25,6 @@ import {
   ArtifactCardPico,
   ArtifactSetName,
   ArtifactSetTooltip,
-  attackInfusions,
   BETA_LABEL,
   bentoTileInSx,
   bentoTileSx,
@@ -32,13 +32,14 @@ import {
   CharacterName,
   EnemySummary,
   enemyDetails,
-  infusionsText,
   KQM_CARD_HEIGHT,
   KQM_CARD_WIDTH,
   kqmCardFace,
   quickTooltipProps,
   renderKqmCard,
+  SheetThemePicker,
   safeName,
+  useSheetTheme,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
@@ -64,7 +65,7 @@ import {
 } from './format'
 import { rotationTurns } from './KqmShareMenu'
 import { betaOf, shareStamp } from './kqmTeamCard'
-import { NewDot } from './memberBadges'
+import { memberLevel, NewDot } from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
 import { tcPieces } from './TcBuildGear'
 import { focusSx, numSx, pieceCaptionSx } from './ui'
@@ -75,6 +76,7 @@ type Row = {
   characterKey: CharacterKey
   color: string
   constellation: number | undefined
+  levelBelowCap?: number
   weapon?: { key: WeaponKey; refinement: number }
   /** The weapon as its tooltip reads it */
   weaponDetails?: ICachedWeapon
@@ -140,7 +142,9 @@ function useSheetData({
   const { names, turns } = useRotationTurns(teamId, members, 'inventory')
   const { total } = result.after
   const fieldTimes = runTeamOpt.energyCalculator?.members
-  const rows: Row[] = members.map(({ characterKey, isTc, loadoutDatum }) => {
+  const rows: Row[] = members.map((member) => {
+    const { characterKey, isTc, loadoutDatum } = member
+    const level = memberLevel(database, member)?.level
     const element = getCharEle(characterKey)
     const palette = (
       theme.palette as unknown as Record<string, { main: string } | undefined>
@@ -175,6 +179,7 @@ function useSheetData({
         ? database.buildTcs.get(loadoutDatum.buildTcId)?.character
             ?.constellation
         : database.chars.get(characterKey)?.constellation,
+      ...(level !== undefined && level < maxLevel && { levelBelowCap: level }),
       weapon: weapon && { key: weapon.key, refinement: weapon.refinement },
       weaponDetails: tc
         ? ({
@@ -261,6 +266,7 @@ export function ResultSheet({
       characterKey: row.characterKey,
       color: row.color,
       constellation: row.constellation,
+      levelBelowCap: row.levelBelowCap,
       weapon: row.weapon && (
         <SheetWeapon weapon={row.weapon} details={row.weaponDetails} />
       ),
@@ -324,6 +330,8 @@ export interface SheetRowView {
   characterKey: CharacterKey
   color: string
   constellation?: number
+  /** Its level, when below the cap (shown so a picture of the sheet does not pass it off as built) */
+  levelBelowCap?: number
   weapon?: ReactNode
   sets?: ReactNode
   /** Its artifacts (Team optimize) or rolls (KQM) */
@@ -536,6 +544,24 @@ export function SheetBody({
                     textUnderlineOffset: 3,
                   }}
                 >
+                  {row.levelBelowCap !== undefined && (
+                    <Box
+                      component="span"
+                      sx={{
+                        mr: 0.625,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color:
+                          row.levelBelowCap >= 80
+                            ? 'warning.main'
+                            : 'error.main',
+                        ...numSx,
+                      }}
+                    >
+                      {t('teamOpt.result.levelShort', 'Lv.')}{' '}
+                      {row.levelBelowCap}
+                    </Box>
+                  )}
                   {row.constellation !== undefined && (
                     <Box
                       component="span"
@@ -1090,7 +1116,6 @@ export function SheetPictureDialog({
     'weaponNames_gen',
     'artifactNames_gen',
     'stygian',
-    'sheet',
     'sheet_gen',
   ])
   const { gender } = useDBMeta()
@@ -1104,17 +1129,13 @@ export function SheetPictureDialog({
   })
   const teamName = team?.name ?? ''
   const name = new Map(names)
-  const infusions = infusionsText(
-    t as never,
-    attackInfusions(runTeamOpt.attacks),
-    (characterKey) => name.get(characterKey) ?? characterKey
-  )
   const data: KqmCardData = {
     name: teamName,
     members: rows.map((row) => ({
       ...kqmCardFace(row.characterKey, gender),
       name: name.get(row.characterKey) ?? row.characterKey,
       constellation: row.constellation ?? 0,
+      level: row.levelBelowCap,
       weapon: row.weapon
         ? {
             name: t(`weaponNames_gen:${row.weapon.key}`),
@@ -1141,9 +1162,9 @@ export function SheetPictureDialog({
           seconds: rotationTime,
         })
       : undefined,
+    length: rotationTime ? `${rotationTime}s` : undefined,
     rotation: turns,
     ...(enemy ? { enemy: enemyDetails(t as never, enemy) } : {}),
-    ...(infusions ? { infusions } : {}),
     notes: optimized
       ? t(
           'page_team:teamOpt.sheet.notesOptimized',
@@ -1170,15 +1191,20 @@ export function SheetPictureDialog({
       dps: 'DPS',
       rotation: t('page_team:teamOpt.kqm.share.rotation', 'Rotation'),
       enemy: t('page_team:teamOpt.kqm.share.enemy', 'Enemy'),
-      infusion: t('page_team:teamOpt.kqm.share.infusion', 'Infusion'),
       notes: t('page_team:teamOpt.kqm.share.notes', 'Notes'),
       siteName: shareStamp(i18n?.language),
+      member: t('page_team:teamOpt.kqm.share.colMember', 'Member'),
+      weapon: t('page_team:teamOpt.kqm.share.colWeapon', 'Weapon'),
+      sets: t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
+      teamDps: t('page_team:teamOpt.kqm.share.teamDps', 'Team DPS'),
+      perRotation: t('page_team:teamOpt.kqm.share.perRotation', 'Per rotation'),
     },
   }
+  const [theme, setTheme] = useSheetTheme()
   // (drawn again only when what it shows changes, e.g. the members' ER once worked out)
   const key = JSON.stringify(data)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `data`
-  const render = useMemo(() => () => renderKqmCard(data), [key])
+  const render = useMemo(() => () => renderKqmCard(data, theme), [key, theme])
   return (
     <CardImageDialog
       title={t('page_team:teamOpt.sheet.pictureTitle', 'Team sheet')}
@@ -1189,6 +1215,7 @@ export function SheetPictureDialog({
       fileName={`${safeName(teamName)}-sheet`}
       aspectRatio={`${KQM_CARD_WIDTH} / ${KQM_CARD_HEIGHT}`}
       render={render}
+      header={<SheetThemePicker value={theme} onChange={setTheme} />}
       onClose={onClose}
     />
   )

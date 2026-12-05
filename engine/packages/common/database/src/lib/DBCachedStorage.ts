@@ -154,6 +154,29 @@ export class DBCachedStorage implements DBStorage {
       entries: [...entries],
     }
   }
+  /**
+   * Another tab saved `batch`: held here as it is now, nothing saved again. A key this one changed
+   * and has not saved yet keeps its own value (saved after, it is the newer). True when it changed
+   * something.
+   */
+  applyRemote({ clear, entries }: KVBatch): boolean {
+    const own = (key: string) =>
+      this.pending.has(key) || this.sending?.entries.some(([k]) => k === key)
+    let changed = false
+    if (clear)
+      for (const key of [...this.map.keys()])
+        if (!own(key)) {
+          this.map.delete(key)
+          changed = true
+        }
+    for (const [key, value] of entries) {
+      if (own(key) || (this.map.get(key) ?? null) === value) continue
+      if (value === null) this.map.delete(key)
+      else this.map.set(key, value)
+      changed = true
+    }
+    return changed
+  }
   /** Calls `listener` after each save, and when a save fails (`error`) */
   follow(listener: () => void) {
     this.listeners.add(listener)

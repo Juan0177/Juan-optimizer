@@ -16,9 +16,12 @@ export {
  */
 export function BentoGrid({
   members,
+  accents,
   children,
 }: {
   members: number
+  /** The members' colours: a member's share row and its tile light up together on hover */
+  accents?: Partial<Record<CharacterKey, string>>
   children: ReactNode
 }) {
   const span = Math.max(4, Math.floor(12 / Math.max(1, members - 1)))
@@ -26,6 +29,7 @@ export function BentoGrid({
   return (
     <Box
       sx={{
+        ...(accents && linkedHoverSx(accents)),
         display: 'grid',
         gap: 1.5,
         gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
@@ -48,6 +52,26 @@ export function BentoGrid({
       {children}
     </Box>
   )
+}
+
+/**
+ * A member's share row (`data-share`) and its tile (`data-member`) lit together: hovering either
+ * rims the tile in the member's colour and brightens the row
+ */
+function linkedHoverSx(accents: Partial<Record<CharacterKey, string>>) {
+  const rules: Record<string, object> = {}
+  for (const [ck, color] of Object.entries(accents)) {
+    if (!color) continue
+    rules[`&:has([data-share="${ck}"]:hover) [data-member="${ck}"]`] = {
+      borderColor: alpha(color, 0.6),
+      boxShadow: `0 0 0 1px ${alpha(color, 0.45)}, 0 20px 44px -24px ${alpha(color, 0.7)}`,
+    }
+    rules[`&:has([data-member="${ck}"]:hover) [data-share="${ck}"]`] = {
+      color: 'text.primary',
+      '& .share-bar': { filter: 'brightness(1.35) saturate(1.2)' },
+    }
+  }
+  return { '@media (hover: hover) and (pointer: fine)': rules }
 }
 
 /** A member's tile: its surface, a lift and the art drifting on hover, its ring when selected */

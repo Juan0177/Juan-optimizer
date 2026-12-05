@@ -1,7 +1,30 @@
 import { characterAsset } from '@genshin-optimizer/gi/assets'
+import { charIllustration, charSplash } from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { cardElementColor } from './buildCardData'
+// (Stellar's themed sheets: every theme but the classic one, `paper`)
+import {
+  paintPage,
+  SHEET_W,
+  type SheetImages,
+  sheetKit,
+  sheetTitle,
+} from './kqmSheetKit'
+import {
+  columns,
+  matrix,
+  roster,
+  type SheetLayout,
+  scoreboard,
+} from './kqmSheetLayouts'
+import { banner, bento, hero } from './kqmSheetLayouts2'
+import {
+  type KqmSheetLayout,
+  type KqmSheetThemeId,
+  kqmSheetTheme,
+} from './kqmSheetThemes'
+import { offscreen } from './renderBuildCard'
 import {
   betaMark,
   FONT,
@@ -15,11 +38,15 @@ import {
 export type KqmCardMember = {
   name: string
   constellation: number
+  /** its level, when below the cap */
+  level?: number
   elementColor: string
   /** its element ("cryo"): its cells' tints (`ELEMENT_TONES`) */
   element: string
   /** its face icon */
   face: string
+  /** its splash art (the banner and hero layouts) */
+  splash?: string
   /** its weapon: name, refinement, icon */
   weapon: { name: string; refinement: number; icon?: string }
   /** its set bonuses: name and icon (two for 2+2) */
@@ -72,6 +99,8 @@ export type KqmCardData = {
   dps?: string
   /** "20.6s rotation" */
   seconds?: string
+  /** the rotation's length alone ("20.6s"), for a figure */
+  length?: string
   /** the written rotation, its members' turns apart */
   rotation?: string[]
   /** the enemy, in one line (`enemyDetails`) */
@@ -95,6 +124,11 @@ export type KqmCardData = {
     infusion?: string
     notes: string
     siteName: string
+    member?: string
+    weapon?: string
+    sets?: string
+    teamDps?: string
+    perRotation?: string
   }
 }
 
@@ -105,10 +139,12 @@ export function kqmCardFace(characterKey: CharacterKey, gender: GenderKey) {
     element,
     elementColor: GAME_ELEMENT[element] ?? cardElementColor(element),
     face: characterAsset(characterKey, 'icon', gender) ?? '',
+    splash:
+      charSplash(characterKey, gender) ?? charIllustration(characterKey) ?? '',
   }
 }
 
-export const KQM_CARD_WIDTH = 1760
+export const KQM_CARD_WIDTH = SHEET_W
 /** The usual height (for placeholders) */
 export const KQM_CARD_HEIGHT = 600
 
@@ -477,10 +513,35 @@ export function drawKqmCardDetails(
  * the team's damage per rotation and per second; under it all the rotation, the enemy, the members'
  * infusions and the notes.
  */
+const LAYOUTS: Record<KqmSheetLayout, SheetLayout> = {
+  columns,
+  roster,
+  matrix,
+  scoreboard,
+  hero,
+  bento,
+  banner,
+}
+
+/**
+ * The share picture's mark in its title: the site's logo (juanlab: JuanLab's, beside the page;
+ * Stellar's favicon is theirs)
+ */
+const SITE_MARK = 'apple-touch-icon.png'
+
+/**
+ * A KQM result as a theorycrafting sheet to share, in one of the sheet's themes (`kqmSheetThemes`).
+ * juanlab: `paper` (the default) is the classic sheet, with the detailed view's stats, the
+ * comparisons' marks and the numbers in the site's language; a detailed sheet is drawn so in any
+ * theme. The other themes are Stellar's layouts.
+ */
 export async function renderKqmCard(
   data: KqmCardData,
+  themeId: KqmSheetThemeId = 'paper',
   scale = 2
 ): Promise<HTMLCanvasElement> {
+  if (themeId !== 'paper' && !data.members.some((m) => m.details))
+    return renderThemedKqmCard(data, themeId, scale)
   const [images] = await Promise.all([loadKqmCardImages(data), loadShareFont()])
   await document.fonts?.ready
 
@@ -1078,4 +1139,52 @@ export function drawKqmCard(
       { size: 19, maxWidth: fullW - LABEL_W - 48 }
     )
   )
+}
+
+/** Stellar's themed sheet (every theme but the classic one) */
+async function renderThemedKqmCard(
+  data: KqmCardData,
+  themeId: KqmSheetThemeId,
+  scale = 2
+): Promise<HTMLCanvasElement> {
+  const theme = kqmSheetTheme(themeId)
+  const layout = LAYOUTS[theme.layout]
+  const art = theme.layout === 'banner' || theme.layout === 'hero'
+  const [faces, weapons, sets, splashes, mark] = await Promise.all([
+    Promise.all(data.members.map((m) => loadImage(m.face))),
+    Promise.all(data.members.map((m) => loadImage(m.weapon.icon ?? ''))),
+    Promise.all(
+      data.members.map((m) =>
+        Promise.all(m.sets.map((set) => loadImage(set.icon ?? '')))
+      )
+    ),
+    Promise.all(
+      data.members.map((m) => loadImage(art ? (m.splash ?? '') : ''))
+    ),
+    loadImage(SITE_MARK),
+    loadShareFont(),
+  ])
+  await document.fonts?.ready
+  const img: SheetImages = { faces, weapons, sets, splashes, mark }
+  const members = data.members.map((m) => ({
+    ...m,
+    hue: GAME_ELEMENT[m.element] ?? m.elementColor,
+  }))
+  const model = {
+    data,
+    members,
+    field: members.some((m) => m.field),
+    largest: Math.max(0.0001, ...members.map((m) => m.share)),
+  }
+  // (its height first: measured with the same type the picture uses)
+  const scratch = offscreen(8, 8).getContext('2d')
+  if (!scratch) throw new Error('Canvas is not supported')
+  const H = Math.ceil(layout.height(sheetKit(scratch, theme), model))
+  const { canvas, ctx } = page(SHEET_W, H, scale)
+  paintPage(ctx, theme, SHEET_W, H)
+  const k = sheetKit(ctx, theme)
+  sheetTitle(k, data.name, data.labels.siteName, mark)
+  layout.draw(k, model, img)
+  if (data.beta) betaMark(ctx, SHEET_W, H, data.beta)
+  return canvas
 }

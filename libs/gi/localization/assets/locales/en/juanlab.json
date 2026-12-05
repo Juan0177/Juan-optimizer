@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-05",
+        "title": "Update to Stellar Optimizer 1.69.0",
+        "summary": "Stellar Optimizer’s releases 1.63.1 to 1.69.0 arrive, with what is not released yet (Timed ER by default, the detailed timeline).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Share picture themes**: 14 light and dark themes (Paper, Ledger, Sakura, Parchment, Bento, Breeze, Graphite, Midnight, Abyss, Terminal, Lantern, Ember, Glass, Neon), each with its own layout, for the Team card, Team sheet and Versions pictures.",
+              "**Energy on the timeline** with Timed ER: each member’s gauge, particles as they land and the Energy at each Burst; a Burst without Energy waits. **Timed rotation** is now the ER calculator’s default, with a step-by-step explanation.",
+              "**Search rotations v2**: tries other plans first (orders, templates, Burst cadences, funneled particles), shows what each rotation changes from yours, also finds a better first rotation or opener and, against an enemy with HP, ranks by clear time.",
+              "Enemy **Game mode**: Spiral Abyss (9 enemy particles) or Stygian Onslaught (no particles, starting with no Energy).",
+              "Member levels on result cards; a ranking row’s artifacts without picking it; the detailed timeline from the results; live run progress; snow intensity."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Several open tabs stay in sync without reloading; cleaner notifications with a close button.",
+              "Team optimize and KQM feel smoother: figures roll, nothing jumps when the final results arrive."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Buffs that take the giver’s stats when applied keep them for their whole duration, as in the game (Sucrose, Kazuha, Rosaria, Chevreuse, Noelle, Hu Tao, Nahida, Yaoyao, Danica’s Royal Guard).",
+              "More accurate frames for Valeriy, Mitya, Tsaritsa’s Blessing of Honor and Anastasya’s Doom; weapon and set choosers give each member its own switches (Cinder City’s Pyro)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The **Paper** theme is our classic card, with the detailed view, the versions comparison and localized numbers; the other 13 themes are Stellar’s (the detailed view always uses the classic card).",
+              "Juan-optimizer’s logo and name stay: the new loading screen has Stellar’s animated ring with the JuanLab logo inside, in the chosen theme’s colours.",
+              "The new texts are in Italian too (about 115).",
+              "Note: with Timed ER as the default, ER requirements and so results can change; the ER calculator can switch back to the old method, team by team."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-03",
         "title": "Update to Stellar Optimizer 1.63.0",
         "summary": "Stellar Optimizer’s releases 1.59.2 to 1.63.0 arrive.",

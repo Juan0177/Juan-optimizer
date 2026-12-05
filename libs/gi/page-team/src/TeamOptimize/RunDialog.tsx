@@ -51,6 +51,7 @@ import MainStatSelectionCard from '../CharacterDisplay/Tabs/TabOptimize/Componen
 import { AutoRankToggle } from './AutoRankToggle'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { AnimatedNumber } from './motion'
 import { DialogHead } from './OptionTile'
 import { useTimedSetEffects } from './rotationReplay'
 import type { MemberErHint, TeamEnergy } from './TeamEnergy'
@@ -692,10 +693,16 @@ function MemberRunRow({
       </Box>
     </Tooltip>
   ) : (
-    t('teamOpt.runDialog.rawSize', {
-      defaultValue: '{{size}} raw artifact combinations',
-      size: formatDamage(size),
-    })
+    <AnimatedNumber
+      value={size}
+      duration={500}
+      format={(v) =>
+        t('teamOpt.runDialog.rawSize', {
+          defaultValue: '{{size}} raw artifact combinations',
+          size: formatDamage(v),
+        })
+      }
+    />
   )
 
   return (

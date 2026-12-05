@@ -8,6 +8,7 @@ import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n' // also initializes translations
 import { theme } from '@genshin-optimizer/gi/theme'
 import {
+  BusySignal,
   SIDEBAR_WIDTH,
   SnowContext,
   useNavLayout,
@@ -45,6 +46,7 @@ import Header from './Header'
 import { SaveErrorNotice } from './SaveErrorNotice'
 import Snow from './Snow'
 import { UpdateBanner } from './UpdateBanner'
+import { useRemoteSaves } from './useRemoteSaves'
 
 type PageModule = { default: ComponentType<any> }
 /**
@@ -179,11 +181,9 @@ function whenIdle(fn: () => void): () => void {
 function App() {
   // (the active database's slot, kept with its data)
   const dbIndex = getAppStorage().getDBIndex()
-  const [databases, setDatabases] = useDatabases(
-    ArtCharDatabase,
-    dbIndex,
-    'GONewTabDetection'
-  )
+  const [databases, setDatabases] = useDatabases(ArtCharDatabase, dbIndex)
+  // (another tab's saves: the databases are built again from them, no reload)
+  useRemoteSaves(dbIndex, databases, setDatabases)
   const setDatabase = useCallback(
     (index: number, db: ArtCharDatabase) => {
       const dbs = [...databases]
@@ -311,10 +311,13 @@ function Content() {
         >
           <Suspense
             fallback={
-              <Skeleton
-                variant="rectangular"
-                sx={{ width: '100%', height: 1000 }}
-              />
+              <>
+                <BusySignal />
+                <Skeleton
+                  variant="rectangular"
+                  sx={{ width: '100%', height: 1000 }}
+                />
+              </>
             }
           >
             <Routes>

@@ -8,6 +8,13 @@ import { alpha, Box, Button, ButtonBase, Menu, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
+import {
+  finePointer,
+  pressSx,
+  riseInSx,
+  spotlightSx,
+  trackPointer,
+} from './motion'
 import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
 
 const hasCompatibleTemplate = (
@@ -173,14 +180,18 @@ export function TemplateCards({
           gap: 1,
         }}
       >
-        {templates.slice(0, 6).map((template) => (
+        {templates.slice(0, 6).map((template, i) => (
           <ButtonBase
             key={template.id}
             focusRipple
             onClick={() => onPick(template)}
+            onPointerMove={trackPointer}
             sx={{
               ...quickSx,
               ...focusSx,
+              ...pressSx,
+              ...spotlightSx(),
+              ...riseInSx(60 + i * 45),
               display: 'block',
               textAlign: 'left',
               px: 1.5,
@@ -192,6 +203,7 @@ export function TemplateCards({
                 borderColor: tokens.hairlineStrong,
                 bgcolor: alpha('#ffffff', 0.02),
               },
+              [finePointer]: { '&:hover::before': { opacity: 1 } },
             }}
           >
             <TemplateRow template={template} team={team} />

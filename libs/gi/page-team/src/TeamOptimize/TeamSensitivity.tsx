@@ -32,6 +32,7 @@ import type { ReactNode } from 'react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
+import { bloomInSx, finePointer } from './motion'
 import {
   capsLabelSx,
   focusSx,
@@ -511,6 +512,25 @@ export function TeamSensitivity({
             '& tbody tr.row:hover > *': {
               backgroundImage: `linear-gradient(${alpha(theme.palette.text.primary, 0.04)}, ${alpha(theme.palette.text.primary, 0.04)})`,
             },
+            // the hovered cell's column too (a crosshair): its tiles ringed, its member's name lit
+            [finePointer]: Object.fromEntries(
+              members.flatMap((_, i) => [
+                [
+                  `&:has(tbody tr.row > td:nth-child(${i + 2}):hover) tbody tr.row > td:nth-child(${i + 2}) > div`,
+                  {
+                    boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.text.primary, 0.14)}`,
+                  },
+                ],
+                [
+                  `&:has(tbody tr.row > td:nth-child(${i + 2}):hover) thead th:nth-child(${i + 2})`,
+                  { color: theme.palette.text.primary },
+                ],
+              ])
+            ),
+            '& tbody tr.row > td > div:hover': {
+              boxShadow: `inset 0 0 0 1.5px ${alpha(theme.palette.text.primary, 0.32)}`,
+              filter: 'brightness(1.15)',
+            },
           })}
         >
           <colgroup>
@@ -697,7 +717,12 @@ function SensitivityCell({
   if (value === undefined)
     return (
       <Box component="td" sx={cellSx}>
-        <Skeleton variant="rounded" height={30} sx={{ borderRadius: '8px' }} />
+        <Skeleton
+          variant="rounded"
+          animation="wave"
+          height={30}
+          sx={{ borderRadius: '8px' }}
+        />
       </Box>
     )
   const zero = value === null || Math.abs(value) < 0.00005
@@ -714,7 +739,13 @@ function SensitivityCell({
           borderRadius: '8px',
           whiteSpace: 'nowrap',
           fontSize: 13,
-          transition: 'background-color .2s, color .2s',
+          transition:
+            'background-color .2s, color .2s, box-shadow .15s, filter .15s',
+          ...bloomInSx(),
+          // (the best next step: an emerald rim)
+          ...(highlight && {
+            boxShadow: `inset 0 0 0 1px ${alpha(GAIN, 0.55)}`,
+          }),
           ...(zero
             ? {
                 bgcolor: alpha(giTokens.parchment, 0.025),

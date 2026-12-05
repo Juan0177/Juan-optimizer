@@ -447,6 +447,16 @@ export function setRotationDraft(
   writeStored(database, draftKey(rid), text === saved ? null : text)
 }
 
+/** Puts an opener in the writer as what was typed, as `setRotationDraft` does a rotation */
+export function setOpenerDraft(
+  database: Database,
+  rid: string,
+  opener: string
+) {
+  const saved = readStored(database, openerKey(rid)) ?? ''
+  writeStored(database, openerDraftKey(rid), opener === saved ? null : opener)
+}
+
 /** The rotation in use, and what was typed since (a draft, kept until it is used or reverted) */
 export function useRotationText(teamId: string) {
   const database = useDatabase()

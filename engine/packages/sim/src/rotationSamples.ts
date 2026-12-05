@@ -104,12 +104,15 @@ function* rotationSampleRuns(
     }
 }
 
-function summarizeSamples(samples: RotationSample[]): SimulationResult {
+/** Samples as one result: the first's play, the samples' average time and waits, all their notes */
+export function summarizeSamples(samples: RotationSample[]): SimulationResult {
   const unique = (key: 'notes' | 'warnings') => [
     ...new Set(samples.flatMap(({ result }) => result[key])),
   ]
+  // (a whole play's failures index one sample's warnings: `keptRotations` cuts each sample)
+  const { failedAt: _, ...first } = samples[0].result
   return {
-    ...samples[0].result,
+    ...first,
     samples,
     frames: samples.reduce(
       (sum, s) => sum + s.probability * s.result.frames,

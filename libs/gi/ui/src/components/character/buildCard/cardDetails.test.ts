@@ -1,14 +1,7 @@
 import { stygianEnemy } from '@genshin-optimizer/engine/fight'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
-import {
-  attackInfusions,
-  condensedRes,
-  enemyDetails,
-  infusionsText,
-} from './cardDetails'
+import { condensedRes, enemyDetails } from './cardDetails'
 
 /** i18next as English: each text's default, its values filled in */
 const t = ((_key: string, opts?: string | Record<string, unknown>) => {
@@ -19,10 +12,7 @@ const t = ((_key: string, opts?: string | Record<string, unknown>) => {
   return out
 }) as unknown as TFunction
 
-const hit = (path: string[], element?: string, more = {}): TeamOptAttack =>
-  ({ path, hits: 1, hitMode: 'avgHit', element, ...more }) as TeamOptAttack
-
-describe('the team pictures’ enemy and infusion lines', () => {
+describe('the team pictures’ enemy line', () => {
   it('condenses the RES: the value most share, then the elements that differ', () => {
     expect(condensedRes(t, {})).toBe('RES 10%')
     expect(
@@ -66,28 +56,5 @@ describe('the team pictures’ enemy and infusion lines', () => {
     })
     expect(line.startsWith('1001061 · Lv. 100 · RES')).toBe(true)
     expect(line).toContain('Immune to freeze')
-  })
-
-  it('finds the infusions of Physical attacks, not elements a weapon type has already', () => {
-    const infusions = attackInfusions({
-      Xiangling: [hit(['normal', '0'], 'pyro'), hit(['skill', 'dmg'], 'pyro')],
-      Chongyun: [hit(['charged', 'spinning'], 'cryo')],
-      Beidou: [hit(['normal', '0'], 'physical')],
-      Fischl: [
-        hit(['charged', 'fullyAimed'], 'electro'),
-        hit(['normal', '0'], 'physical', { infusionAura: 'cryo' }),
-      ],
-      Nahida: [hit(['normal', '0'], 'dendro')],
-      Keqing: [hit(['normal', '0'], 'electro', { hits: 0 })],
-    } as Partial<Record<CharacterKey, TeamOptAttack[]>>)
-    expect(infusions).toEqual({
-      Xiangling: ['pyro'],
-      Chongyun: ['cryo'],
-      Fischl: ['cryo'],
-    })
-    expect(infusionsText(t, infusions, (k) => k)).toBe(
-      'Xiangling: Pyro Infusion · Chongyun: Cryo Infusion · Fischl: Cryo Infusion'
-    )
-    expect(infusionsText(t, {}, (k) => k)).toBe('')
   })
 })

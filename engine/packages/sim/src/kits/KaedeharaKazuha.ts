@@ -13,6 +13,9 @@ import {
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/kazuha, main as of 2026-11-10. */
 
+/** The elements his A4 boosts, as the Swirls it comes from */
+const SWIRLED = ['pyro', 'hydro', 'electro', 'cryo'] as const
+
 /** Five normal attack steps; the sheet's nodes per step and instance (step 3 has two instances, step 5 three) */
 const kazuhaNormals: NormalHit[] = [
   {
@@ -391,19 +394,29 @@ export const kit = defineKit({
     if (hit.characterKey !== 'KaedeharaKazuha' || hit.path[0] !== '_reaction')
       return
     // A4: a Swirl, or a Stellar Swirl (its marker carries the Cryo it absorbed)
-    const element =
+    const swirled =
       hit.path[1] === 'stellarSwirl'
-        ? ['pyro', 'hydro', 'electro', 'cryo'].includes(hit.element)
-          ? hit.element
-          : undefined
+        ? hit.element
         : /^(pyro|hydro|electro|cryo)Swirl$/.exec(hit.path[1])?.[1]
+    const element = SWIRLED.find((e) => e === swirled)
+    // (its DMG Bonus is his EM at the Swirl: the game's modifier takes his NONEXTRA EM on
+    // attach, as gcsim's a4 does)
     if (element)
       ctx.buff(
         'KaedeharaKazuha',
         ['KaedeharaKazuha', `swirl${element}`],
         element,
         0,
-        480
+        480,
+        {
+          snapshot: [
+            {
+              stat: `${element}_dmg_`,
+              path: ['display', 'passive2', `${element}_dmg_`],
+              level: 'total',
+            },
+          ],
+        }
       )
   },
 })

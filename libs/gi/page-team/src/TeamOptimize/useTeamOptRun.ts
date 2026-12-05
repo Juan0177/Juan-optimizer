@@ -41,7 +41,7 @@ import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey } from './rotationStore'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
-import { inventoryRequirementsKey } from './useTeamOpt'
+import { damageInputsKey, inventoryRequirementsKey } from './useTeamOpt'
 
 export type { TeamOptStatus } from '@genshin-optimizer/engine/optimizers/team'
 export {
@@ -57,6 +57,8 @@ export type TeamOptRunState =
       result: TeamOptResult
       roster?: string
       requirementsKey?: string
+      /** The members' levels, talents and switches it was found with (`damageInputsKey`) */
+      inputsKey?: string
       seconds: number
       /** The settings it was found with (the rotation its damage is for) */
       teamOpt: TeamOpt
@@ -131,6 +133,7 @@ function savedRun(
     result,
     roster,
     requirementsKey,
+    inputsKey,
     rotationKey,
     seconds,
     teamOpt,
@@ -146,6 +149,7 @@ function savedRun(
     savedAt,
     roster,
     requirementsKey,
+    inputsKey,
     rotationKey,
     rankingBonusStats: (result as unknown as TeamOptResult).rankingBonusStats,
   }
@@ -217,6 +221,7 @@ export function useTeamOptRun(teamId: string) {
           seconds: next.seconds,
           roster: next.roster,
           requirementsKey: next.requirementsKey,
+          inputsKey: next.inputsKey,
           rotationKey: next.rotationKey,
           sensitivity:
             previous?.savedAt === next.savedAt
@@ -237,6 +242,22 @@ export function useTeamOptRun(teamId: string) {
       [database]
     ),
     () => inventoryRequirementsKey(database, teamId)
+  )
+  const inputsKey = useSyncExternalStore(
+    useCallback(
+      (onChange) => {
+        const off = [
+          database.chars.followAny(onChange),
+          database.teamChars.followAny(onChange),
+          database.teams.follow(teamId, onChange),
+        ]
+        return () => {
+          for (const f of off) f()
+        }
+      },
+      [database, teamId]
+    ),
+    () => damageInputsKey(database, teamId)
   )
   // A roster edit cancels the active job and rechecks the cached result.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a roster change also invalidates the mounted result
@@ -317,6 +338,7 @@ export function useTeamOptRun(teamId: string) {
         const team = database.teams.get(teamId)
         const teamOpt = team?.teamOpt ?? initTeamOpt()
         const requirementsKey = inventoryRequirementsKey(database, teamId)
+        const inputsKey = damageInputsKey(database, teamId)
         const enemy = team && runEnemyOf(team)
         const show = (
           next: TeamOptRunState & { type: 'done' },
@@ -400,6 +422,7 @@ export function useTeamOptRun(teamId: string) {
                 type: 'done',
                 roster,
                 requirementsKey,
+                inputsKey,
                 rotationKey:
                   rotation &&
                   playedRotationKey(
@@ -682,6 +705,7 @@ export function useTeamOptRun(teamId: string) {
     cancel,
     clear,
     requirementsKey,
+    inputsKey,
     sessionOf,
     rankEquipment,
   }

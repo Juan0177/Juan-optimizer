@@ -63,16 +63,25 @@ openStorage().then(
   }
 )
 
-// Detect a storage event, and unmount the main page to show a newTab event.
+// A tab of an older build saved, or a newer build opened (see openAppStorage): this one's data are no
+// longer the latest. It saves what it changed so far and nothing after; out of sight, it reloads
+// once shown again, else it says so. (This build's tabs send their saves: taken in, see
+// useRemoteSaves.)
 function handleStorage(this: Window, event: StorageEvent) {
   if (event.key !== 'GONewTabDetection') return
+  if (event.newValue?.startsWith('sync:')) return
   if (mode === 'newtab') return
   mode = 'newtab'
-  this.document.title = 'ERROR'
-  // the new tab has the data now: this one saves what it changed so far, and nothing after
   void stopAppStorage()
   root.unmount()
   root = createRoot(document.getElementById('root') as HTMLElement)
+  if (document.visibilityState === 'hidden') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') window.location.reload()
+    })
+    return
+  }
+  this.document.title = 'ERROR'
   root.render(
     <React.StrictMode>
       <NewTab />

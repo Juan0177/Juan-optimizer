@@ -20,8 +20,6 @@ export type TeamCardMember = {
   share: number
   /** its damage, formatted ("190.4K DPS", or per rotation) */
   damage: string
-  /** its Physical attacks' infusions ("Pyro Infusion"); absent: none */
-  infusion?: string
 }
 
 /** Everything the team card shows, as plain text and image URLs */
@@ -138,7 +136,7 @@ export async function renderTeamCard(
 
   // ── each member: a band with its share of the damage, then its card
   let y = headerH
-  team.members.forEach(({ card, share, damage, infusion }, i) => {
+  team.members.forEach(({ card, share, damage }, i) => {
     const mid = y + BAND_H / 2 + 8
     const nw = text(ctx, card.name, MARGIN, mid, {
       size: 26,
@@ -154,13 +152,6 @@ export async function renderTeamCard(
         color: GOLD,
       }) + 10
     bx += text(ctx, team.labels.share, bx, mid, { size: 14, color: MUTED }) + 28
-    if (infusion)
-      bx +=
-        text(ctx, infusion, bx, mid, {
-          size: 16,
-          weight: 600,
-          color: card.elementColor,
-        }) + 28
     const dw = text(ctx, damage, W - MARGIN, mid, {
       size: 20,
       weight: 700,

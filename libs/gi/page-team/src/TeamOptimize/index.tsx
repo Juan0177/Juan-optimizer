@@ -1,4 +1,5 @@
 import { InfoTooltipInline, useBottomBar } from '@genshin-optimizer/common/ui'
+import type { FightEnemy, FightTeam } from '@genshin-optimizer/engine/fight'
 import {
   appliedStygianPreset,
   enemyFight,
@@ -60,6 +61,7 @@ import {
   teamLinkOwnGear,
   teamLinkUseImported,
   teamLinkUseOwnGear,
+  useBusySignal,
 } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import GroupsIcon from '@mui/icons-material/Groups'
@@ -72,7 +74,6 @@ import {
   Box,
   Button,
   InputBase,
-  LinearProgress,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -81,6 +82,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -105,7 +107,12 @@ import {
   useCocoonEvaluations,
   useRotationApplications,
 } from './fightTeam'
-import { defaultRotationTime, formatDamage, formatRateFull } from './format'
+import {
+  defaultRotationTime,
+  formatDamage,
+  formatGain,
+  formatRateFull,
+} from './format'
 import { KqmProgress, KqmResults, KqmSettings } from './KqmMode'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
@@ -113,6 +120,18 @@ import { kqmOwnSetUp } from './kqmOwn'
 import { pushVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
+import {
+  AnimatedNumber,
+  Elapsed,
+  FinishLight,
+  ProgressBeam,
+  prefersReducedMotion,
+  pressSx,
+  reducedMotion,
+  useRunFinish,
+  useTitlePrefix,
+  useTransientDelta,
+} from './motion'
 import { RotationCompareButton } from './RotationCompare'
 import { RotationInline, RotationsSetting } from './RotationInline'
 import { RotationSearchButton } from './RotationSearch'
@@ -123,6 +142,7 @@ import {
   useRotationWriter,
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
+import { type RunMemberState, RunMembers, useElementColor } from './RunMembers'
 import { conditionsKey } from './rotationConditionsStore'
 import {
   teamRunRotationForRun,
@@ -136,6 +156,9 @@ import {
   copyRotationToKqm,
   noteHandEdit,
   rotationIdOf,
+  savedTimingOf,
+  saveRotationTiming,
+  setOpenerDraft,
   setRotationDraft,
   useAppliedRotation,
   useEditedByHand,
@@ -155,6 +178,7 @@ import {
 } from './TeamOptResults'
 import { TeamOptTopBuilds } from './TeamOptTopBuilds'
 import { TeamSensitivity } from './TeamSensitivity'
+import { TimedErNotice } from './TimedErNotice'
 import {
   Disclosure,
   FieldLabel,
@@ -220,6 +244,19 @@ export default function TeamBuildWorkspace({
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const team = useTeam(teamId)
+  // switching between Team optimize and KQM: the page fades in rather than jumping
+  const workspaceRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (prefersReducedMotion()) return undefined
+    const animation = workspaceRef.current?.animate?.(
+      [
+        { opacity: 0, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    )
+    return () => animation?.cancel()
+  }, [mode])
   // the enemy the tab is for: the team's, or the KQM tab's own
   const enemyTeam = useMemo(
     () => team && (mode === 'kqm' ? kqmEnemyTeam(team) : team),
@@ -331,6 +368,7 @@ export default function TeamBuildWorkspace({
     cancel,
     clear,
     requirementsKey,
+    inputsKey,
     sessionOf,
     rankEquipment,
   } = useTeamOptRun(teamId)
@@ -526,9 +564,10 @@ export default function TeamBuildWorkspace({
     rotationOpen.set(false)
     if (mode === 'kqm')
       requestAnimationFrame(() =>
-        document
-          .getElementById(`kqm-results-${teamId}`)
-          ?.scrollIntoView({ block: 'start' })
+        document.getElementById(`kqm-results-${teamId}`)?.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+          block: 'start',
+        })
       )
   }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
   // KQM theorycrafting's own rotation, while its result is for the rotation as it is: the attacks
@@ -709,6 +748,8 @@ export default function TeamBuildWorkspace({
   const attackStatesNow = useRef<readonly RunAttackState[]>()
   /** The bonus stats a run ranks builds with now (`fightBuffs`, set once worked out below) */
   const fightBuffsNow = useRef<Partial<Record<CharacterKey, BonusStats>>>()
+  /** The fight against the tab's enemy shown (`fightNow`, set once worked out below) */
+  const searchFightNow = useRef<{ enemy: FightEnemy; team: FightTeam }>()
   const kqmSearchBase = useMemo<RotationSearchBase | undefined>(
     () =>
       kqmShown && kqmRunTeamOpt
@@ -745,6 +786,9 @@ export default function TeamBuildWorkspace({
     (result.requirementsKey !== requirementsKey ||
       resultSettingsChanged ||
       enemyChanged(result.enemy))
+  // Recalculate (the gear shown's damage now) only once something it reads changed since the run
+  const recalculable =
+    teamBaseStale || (!!result?.inputsKey && result.inputsKey !== inputsKey)
   // The Team optimize result for the current rotation & settings (absent when none or stale)
   const teamShown =
     mode === 'inventory' && result && shown && (!teamBaseStale || refreshed)
@@ -754,7 +798,7 @@ export default function TeamBuildWorkspace({
   const searchBase = mode === 'kqm' ? kqmSearchBase : teamSearchBase
   const searchBaseStale = mode === 'kqm' ? kqmBaseStale : teamBaseStale
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, saved, close }) => (
+    ({ text, names, setText, setOpener, saved, close }) => (
       <>
         <RotationCompareButton
           tab={mode === 'kqm' ? 'kqm' : 'team'}
@@ -778,8 +822,12 @@ export default function TeamBuildWorkspace({
           base={searchBase}
           teamOpt={teamOpt}
           attackStates={attackStatesNow}
+          fight={searchFightNow}
           savedOverride={saved}
-          onUse={setText}
+          onUse={(chosen, opener) => {
+            setText(chosen)
+            if (opener) setOpener(opener.opener, opener.counted)
+          }}
           onSetup={
             mode === 'inventory' && attackCount
               ? () => {
@@ -983,6 +1031,8 @@ export default function TeamBuildWorkspace({
       : undefined
   }, [enemyTeam, fightNow, members])
   fightBuffsNow.current = fightBuffs
+  searchFightNow.current =
+    enemyTeam && fightNow ? { enemy: enemyTeam, team: fightNow } : undefined
   // The buffs an attack lists: the KQM builds' when a KQM result is shown; on the KQM tab
   // without one, the team's own without the passives of gear (KQM never shows the members' own
   // builds)
@@ -1127,12 +1177,14 @@ export default function TeamBuildWorkspace({
   return (
     // each section is its own panel on the page; KQM's are steps (rotation, setup, builds), further apart
     <Box
+      ref={workspaceRef}
       sx={{
         display: 'flex',
         flexDirection: 'column',
         gap: mode === 'kqm' ? { xs: 2.5, sm: 3.5 } : 2,
       }}
     >
+      <TimedErNotice />
       {kqmTheorycraftingEnabled && mode === 'kqm' && (
         <>
           <Box sx={{ alignSelf: { xs: 'flex-start', sm: 'flex-end' } }}>
@@ -1428,18 +1480,26 @@ export default function TeamBuildWorkspace({
                     base={searchBase}
                     teamOpt={teamOpt}
                     attackStates={attackStatesNow}
+                    fight={searchFightNow}
                     disabled={running}
                     onSetup={
                       mode === 'inventory' && attackCount
                         ? () => setRunDialog(true)
                         : undefined
                     }
-                    onUse={(chosen) => {
-                      setRotationDraft(
-                        database,
-                        rotationIdOf(teamId, mode === 'kqm'),
-                        chosen
-                      )
+                    onUse={(chosen, opener) => {
+                      const rid = rotationIdOf(teamId, mode === 'kqm')
+                      setRotationDraft(database, rid, chosen)
+                      if (opener) {
+                        setOpenerDraft(database, rid, opener.opener)
+                        // (no opener is saved: counting one changes nothing until this one is used)
+                        const timing = savedTimingOf(database, rid)
+                        if (opener.counted && !timing.countOpener)
+                          saveRotationTiming(database, rid, {
+                            ...timing,
+                            countOpener: true,
+                          })
+                      }
                       writer.openWriter()
                     }}
                   />
@@ -1709,6 +1769,11 @@ export default function TeamBuildWorkspace({
             teamId={teamId}
             running={running}
             improving={!!kqmEarly && kqmResult === kqmEarly}
+            fresh={
+              (!!kqmEarly && kqmResult === kqmEarly) ||
+              (kqmResult.savedAt !== undefined &&
+                Date.now() - kqmResult.savedAt < FRESH_MS)
+            }
             runSettings={kqmResult.runTeamOpt ?? kqmResult.teamOpt}
             setup={kqmResult.teamOpt}
             rotation={kqmResult.rotation}
@@ -1734,19 +1799,21 @@ export default function TeamBuildWorkspace({
             onView={setKqmView}
             teamData={teamData}
             timeline={
-              <KqmTimeline
-                teamId={teamId}
-                members={members}
-                teamData={teamData}
-                kqm={teamOpt.kqm ?? defaultTeamOptKqm}
-                kqmBuilds={kqmShown?.builds}
-                kqmBuffs={kqmBuffs}
-                kqmAttacks={kqmAttacks}
-                kqmDamage={kqmShown?.after.attacks}
-                overrides={kqmOverrides}
-                onField={onField}
-                mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
-              />
+              kqmRunning ? undefined : (
+                <KqmTimeline
+                  teamId={teamId}
+                  members={members}
+                  teamData={teamData}
+                  kqm={teamOpt.kqm ?? defaultTeamOptKqm}
+                  kqmBuilds={kqmShown?.builds}
+                  kqmBuffs={kqmBuffs}
+                  kqmAttacks={kqmAttacks}
+                  kqmDamage={kqmShown?.after.attacks}
+                  overrides={kqmOverrides}
+                  onField={onField}
+                  mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                />
+              )
             }
             onDiscard={() => {
               kqm.clear()
@@ -1808,7 +1875,7 @@ export default function TeamBuildWorkspace({
               running: !!refresh.state?.running,
               error: refresh.state?.error,
               onRefresh:
-                refreshInputs && !result.optionsRunning
+                refreshInputs && !result.optionsRunning && recalculable
                   ? recalculateDps
                   : undefined,
               onReset: refresh.reset,
@@ -2001,8 +2068,9 @@ export default function TeamBuildWorkspace({
         />
       )}
       {/* (KQM's: for its builds shown, while its result is for the rotation as it is; saved with
-          the run for its own builds, not for other equipment picked) */}
-      {mode === 'kqm' && kqmRotation && kqmShown && (
+          the run for its own builds, not for other equipment picked; not while a run's early
+          builds are shown: its worker, on top of the run's, can run the tab out of memory) */}
+      {mode === 'kqm' && kqmRotation && kqmShown && !running && (
         <TeamSensitivity
           teamId={teamId}
           members={members}
@@ -2309,6 +2377,8 @@ function HeaderStats({
   source?: 'optimized' | 'picked' | 'current' | 'currentStale'
 }) {
   const { t } = useTranslation('page_team')
+  // (the same builds' damage changing: other builds shown is not a change)
+  const delta = useTransientDelta(total, source)
   return (
     <Box
       sx={{
@@ -2340,22 +2410,47 @@ function HeaderStats({
             color: 'text.primary',
           }}
         >
-          {formatRateFull(total, rotationTime)}
+          <AnimatedNumber
+            value={total ?? Number.NaN}
+            format={(v) => formatRateFull(v, rotationTime)}
+            reserve="end"
+          />
         </Typography>
+        {/* the label, and in its place for a moment the change (nothing beside it moves) */}
         <Box
           component="span"
           sx={{
-            fontSize: 12.5,
-            fontWeight: 550,
-            letterSpacing: '-0.005em',
-            lineHeight: 1,
-            color: 'text.secondary',
-            whiteSpace: 'nowrap',
+            display: 'inline-grid',
+            alignItems: 'baseline',
+            minWidth: '6ch',
+            '& > *': { gridArea: '1 / 1' },
           }}
         >
-          {source === 'currentStale'
-            ? t('teamOpt.header.currentDps', 'Current DPS')
-            : t('teamOpt.header.teamDps', 'Team DPS')}
+          <Box
+            key={delta?.id}
+            component="span"
+            sx={{
+              fontSize: 12.5,
+              fontWeight: 550,
+              letterSpacing: '-0.005em',
+              lineHeight: 1,
+              color: 'text.secondary',
+              whiteSpace: 'nowrap',
+              ...(delta && {
+                '@keyframes deltaLabel': {
+                  '0%, 100%': { opacity: 1 },
+                  '10%, 82%': { opacity: 0 },
+                },
+                animation: 'deltaLabel 2.2s ease both',
+                [reducedMotion]: { animation: 'none', opacity: 0 },
+              }),
+            }}
+          >
+            {source === 'currentStale'
+              ? t('teamOpt.header.currentDps', 'Current DPS')
+              : t('teamOpt.header.teamDps', 'Team DPS')}
+          </Box>
+          {delta && <DeltaFlash key={delta.id} delta={delta.value} />}
         </Box>
       </Box>
       <Box
@@ -2391,7 +2486,11 @@ function HeaderStats({
             color: alpha(giTokens.parchment, 0.78),
           }}
         >
-          {formatDamage(total)}
+          <AnimatedNumber
+            value={total ?? Number.NaN}
+            format={(v) => formatDamage(v)}
+            reserve="end"
+          />
         </Typography>
         <Box
           component="span"
@@ -2407,6 +2506,35 @@ function HeaderStats({
           {t('teamOpt.header.dmgShort', 'DMG')}
         </Box>
       </Box>
+    </Box>
+  )
+}
+
+/** A change of the figure beside it, shown for a moment: rises in, then fades */
+function DeltaFlash({ delta }: { delta: number }) {
+  const up = delta > 0
+  return (
+    <Box
+      component="span"
+      aria-hidden
+      sx={(theme) => ({
+        ...numSx,
+        fontSize: 12.5,
+        fontWeight: 650,
+        lineHeight: 1,
+        whiteSpace: 'nowrap',
+        color: up ? theme.palette.success.light : 'text.secondary',
+        '@keyframes deltaFlash': {
+          '0%': { opacity: 0, transform: 'translateY(3px)' },
+          '12%': { opacity: 1, transform: 'none' },
+          '80%': { opacity: 1, transform: 'none' },
+          '100%': { opacity: 0, transform: 'translateY(-2px)' },
+        },
+        animation: 'deltaFlash 2.2s cubic-bezier(.2,.8,.2,1) both',
+        [reducedMotion]: { animation: 'none', opacity: 0 },
+      })}
+    >
+      {formatGain(delta)}
     </Box>
   )
 }
@@ -2516,6 +2644,12 @@ function RunBar({
   const barRef = useBottomBar<HTMLDivElement>()
   const kqmRunning = kqmState.type === 'running'
   const running = state.type === 'running' || kqmRunning
+  const finished = useRunFinish(
+    running,
+    state.type === 'done' || kqmState.type === 'done'
+  )
+  // (the header logo's ring orbits while it runs)
+  useBusySignal(running)
   // (members on a TC build are kept as they are: Team optimize picks real artifacts)
   const tcCount = members.filter((m) => m.isTc).length
   // can't run at all: nothing to play, or nothing it could ever optimize
@@ -2582,6 +2716,7 @@ function RunBar({
         boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
       }}
     >
+      {!!finished && <FinishLight key={finished} />}
       <Box
         sx={{
           flexGrow: 1,
@@ -2598,7 +2733,13 @@ function RunBar({
             startTime={kqmState.startTime}
           />
         ) : state.type === 'running' ? (
-          <RunProgress state={state} status={status} gender={gender} />
+          <RunProgress
+            state={state}
+            status={status}
+            gender={gender}
+            members={members}
+            optimizable={optimizable}
+          />
         ) : (
           <>
             {!blocked && (
@@ -2615,8 +2756,11 @@ function RunBar({
                       key={characterKey}
                       sx={{
                         display: 'flex',
+                        borderRadius: '50%',
                         opacity: on ? 1 : 0.3,
                         filter: on ? 'none' : 'grayscale(1)',
+                        transition: 'opacity .3s, filter .3s',
+                        [reducedMotion]: { transition: 'none' },
                       }}
                     >
                       <MemberAvatar characterKey={characterKey} size={26} />
@@ -2684,7 +2828,7 @@ function RunBar({
           color="inherit"
           startIcon={<CloseIcon />}
           onClick={kqmRunning ? onKqmCancel : onCancel}
-          sx={{ flexShrink: 0, minHeight: 36, ...quickSx }}
+          sx={{ flexShrink: 0, minHeight: 36, ...quickSx, ...pressSx }}
         >
           {t('teamOpt.run.cancel', 'Cancel')}
         </Button>
@@ -2706,25 +2850,6 @@ function RunBar({
         </Button>
       )}
     </Box>
-  )
-}
-
-/** The thin gold line along the run bar's foot (measured when `value` is given) */
-function ProgressLine({ value }: { value?: number }) {
-  return (
-    <LinearProgress
-      aria-hidden
-      variant={value === undefined ? 'indeterminate' : 'determinate'}
-      value={value}
-      sx={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: 2,
-        bgcolor: 'transparent',
-      }}
-    />
   )
 }
 
@@ -2814,10 +2939,14 @@ function RunProgress({
   state,
   status,
   gender,
+  members,
+  optimizable,
 }: {
   state: Extract<TeamOptRunState, { type: 'running' }>
   status: TeamOptStatus
   gender: 'F' | 'M'
+  members: TeamOptMember[]
+  optimizable: TeamOptMember[]
 }) {
   const { t } = useTranslation('page_team')
   // the solver's counters are updated in place: poll them
@@ -2828,10 +2957,69 @@ function RunProgress({
   }, [])
   // the run's step, kept with its counters (see `TeamOptStatus.step`)
   const step = status.step ?? state.step
-  const seconds = (performance.now() - state.startTime) / 1000
+  const round = useRoundProgress(step, status)
+  const color = useElementColor(step?.characterKey)
+  // (as many done as the round's step says: steps faster than the poll are not seen, and
+  // exchanges visit members again)
+  const done = new Set<CharacterKey>()
+  for (const characterKey of [
+    ...round.done,
+    ...optimizable.map((m) => m.characterKey),
+  ]) {
+    if (!step || done.size >= step.step - 1) break
+    if (characterKey !== step.characterKey) done.add(characterKey)
+  }
+  const memberStates = members.map(({ characterKey }) => ({
+    characterKey,
+    state: (!optimizable.some((m) => m.characterKey === characterKey)
+      ? 'off'
+      : !step
+        ? 'pending'
+        : step.alternatives || done.has(characterKey)
+          ? 'done'
+          : step.characterKey === characterKey
+            ? 'current'
+            : 'pending') as RunMemberState,
+  }))
+  const rate = status.testedPerSecond
+  useTitlePrefix(
+    step
+      ? `⏳ ${step.alternatives ? t('teamOpt.run.alternatives', 'Next best builds') : t('teamOpt.run.round', { defaultValue: 'Round {{round}}', round: step.round })}`
+      : '⏳'
+  )
   return (
     <>
-      <Typography noWrap sx={{ ...type.body, ...numSx, minWidth: 0 }}>
+      {/* the searched member's colour, glowing in from the bar's edge */}
+      <Box
+        key={step?.characterKey ?? ''}
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: -1,
+          pointerEvents: 'none',
+          background: `radial-gradient(90% 160% at 0% 50%, ${alpha(color, 0.13)}, transparent 60%)`,
+          '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
+          animation: 'runGlowIn .6s ease both',
+          [reducedMotion]: { animation: 'none' },
+        }}
+      />
+      <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
+        <RunMembers members={memberStates} />
+      </Box>
+      {step && (
+        <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexShrink: 0 }}>
+          <RunMembers
+            members={[{ characterKey: step.characterKey, state: 'current' }]}
+            size={24}
+          />
+        </Box>
+      )}
+      <Typography
+        noWrap
+        role="status"
+        sx={{ ...type.body, ...numSx, minWidth: 0 }}
+      >
         {step ? (
           <Box component="span" sx={{ fontWeight: 600 }}>
             {step.alternatives
@@ -2863,17 +3051,98 @@ function RunProgress({
         ) : (
           t('teamOpt.run.preparing', 'Preparing…')
         )}
-        <Box component="span" sx={{ color: 'text.secondary' }}>
-          {' · '}
-          {t('teamOpt.run.elapsed', {
-            defaultValue: '{{seconds}} s',
-            seconds: Math.round(seconds),
-          })}
-        </Box>
       </Typography>
-      <ProgressLine />
+      <Box
+        component="span"
+        sx={{
+          ...type.label,
+          ...numSx,
+          flexShrink: 0,
+          ml: 'auto',
+          pl: 1,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {rate > 0 && (
+          <Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
+            <Box
+              component="span"
+              sx={{
+                display: 'inline-block',
+                minWidth: '13ch',
+                textAlign: 'end',
+              }}
+            >
+              <AnimatedNumber
+                value={rate}
+                duration={280}
+                reserve="end"
+                format={(v) =>
+                  t('teamOpt.run.buildsPerSecond', {
+                    defaultValue: '{{rate}} builds/s',
+                    rate: compactRate.format(v),
+                  })
+                }
+              />
+            </Box>
+            {' · '}
+          </Box>
+        )}
+        <Box
+          component="span"
+          sx={{ display: 'inline-block', minWidth: '4ch', textAlign: 'end' }}
+        >
+          <Elapsed
+            startTime={state.startTime}
+            format={(seconds) =>
+              t('teamOpt.run.elapsed', {
+                defaultValue: '{{seconds}} s',
+                seconds,
+              })
+            }
+          />
+        </Box>
+      </Box>
+      <ProgressBeam value={step ? round.fraction : undefined} color={color} />
     </>
   )
+}
+
+const compactRate = new Intl.NumberFormat(undefined, {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+/**
+ * How far the run is through its round (the members searched, the weapons tried, the current
+ * search's share of its combinations), never going back within a round; the members done in it
+ */
+function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
+  const kept = useRef({ round: 0, fraction: 0, done: [] as CharacterKey[] })
+  if (!step) return kept.current
+  const round = step.alternatives ? -1 : step.round
+  if (kept.current.round !== round)
+    kept.current = { round, fraction: 0, done: [] }
+  const total = Number.isFinite(status.total) ? status.total : status.upper
+  const search =
+    total && total > 0
+      ? Math.min(1, (status.tested + status.skipped) / total)
+      : 0
+  const inner = step.weapons
+    ? (Math.max(0, (step.weapon ?? 1) - 1) + search) / step.weapons
+    : search
+  const fraction = Math.min(
+    1,
+    (Math.max(0, step.step - 1) + Math.min(1, inner)) / Math.max(1, step.steps)
+  )
+  // (the members searched in this round: all but the current one are done)
+  const seen = kept.current.done
+  if (!seen.includes(step.characterKey)) seen.push(step.characterKey)
+  kept.current.fraction = Math.max(kept.current.fraction, fraction)
+  return {
+    fraction: kept.current.fraction,
+    done: seen.filter((ck) => ck !== step.characterKey),
+  }
 }
 
 /** The rotation's damage with the members' current builds, recomputed shortly after a change */

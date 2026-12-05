@@ -1,4 +1,4 @@
-import type { SimContext } from '../types'
+import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
 
@@ -90,6 +90,8 @@ type HuTaoHit = Parameters<SimContext['hit']>[1]
 interface HuTaoState {
   /** Paramita Papilio ends at this frame (undefined: not up) */
   paramitaEnd?: number
+  /** Her buffs as she entered the stance, the stance on: its ATK is taken from them */
+  paramitaSnapshot?: SimSnapshot
   /** A1 is owed to the team (it is given when the stance ends) */
   a1Owed: boolean
   /** Blood Blossom is on the enemy (the latest application's `bbVersion`); its ticks run from `bbSrc` */
@@ -127,11 +129,30 @@ function hitAt(
   hit: HuTaoHit,
   at = delay
 ) {
-  ctx.hit(delay, {
-    ...hit,
-    states: [...(hit.states ?? []), stanceState(inStance(s, ctx.now + at))],
-  })
+  ctx.hit(delay, inStanceHit(s, hit, inStance(s, ctx.now + at)))
 }
+
+/**
+ * A hit of hers with the stance's state, and in it the stance's ATK as it was when she entered it
+ * (her Max HP then: the Skill's onStart sets it once in the game files, as its text says)
+ */
+const inStanceHit = (s: HuTaoState, hit: HuTaoHit, on: boolean): HuTaoHit => ({
+  ...hit,
+  states: [...(hit.states ?? []), stanceState(on)],
+  ...(on &&
+    s.paramitaSnapshot && {
+      statSnapshots: [
+        ...(hit.statSnapshots ?? []),
+        {
+          stat: 'atk',
+          path: ['display', 'skill', 'atk'],
+          level: 'total',
+          buff: { owner: 'HuTao', path: stanceState(true).path },
+          ...s.paramitaSnapshot,
+        },
+      ],
+    }),
+})
 
 /** The charged attack's pending stance extension is taken back (gcsim's OnRemoved) */
 function endSlide(c: SimContext, s: HuTaoState) {
@@ -192,16 +213,22 @@ function applyBB(c: SimContext, s: HuTaoState) {
 
 const bbTick = (s: HuTaoState, src: number) => (c: SimContext) => {
   if (src !== s.bbSrc || !s.bbLive) return
-  c.hit(0, {
-    states: [stanceState(inStance(s, c.now))],
-    characterKey: 'HuTao',
-    path: ['skill', 'dmg'],
-    tag: 'skill',
-    element: 'pyro',
-    applies: true,
-    icd: 'none',
-    label: 'Blood Blossom',
-  })
+  c.hit(
+    0,
+    inStanceHit(
+      s,
+      {
+        characterKey: 'HuTao',
+        path: ['skill', 'dmg'],
+        tag: 'skill',
+        element: 'pyro',
+        applies: true,
+        icd: 'none',
+        label: 'Blood Blossom',
+      },
+      inStance(s, c.now)
+    )
+  )
   c.atEnemy(BB_INTERVAL, bbTick(s, src))
 }
 
@@ -383,6 +410,17 @@ export const kit = defineKit({
         // 0-damage attack is not modelled)
         const end = ctx.now + PARAMITA
         s.paramitaEnd = end
+        const entered = ctx.snapshot('HuTao')
+        const stance = stanceState(true)
+        s.paramitaSnapshot = {
+          ...entered,
+          states: [
+            ...(entered.states ?? []).filter(
+              (x) => x.path.join('.') !== stance.path.join('.')
+            ),
+            stance,
+          ],
+        }
         s.a1Owed = true
         ctx.at(PARAMITA, (c2) => endStance(c2, s, end))
         if (ctx.healthTracked)

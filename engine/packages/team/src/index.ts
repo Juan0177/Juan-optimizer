@@ -4,7 +4,22 @@ export { getTeamDataWith, teamConditionals } from './data'
 export type { Snapshot, SnapshotScope } from './databaseSnapshot'
 export { databaseSnapshot } from './databaseSnapshot'
 export { calibrateDirectStats } from './directStats'
+export type { EnergyReplay } from './energyReplay'
+export { replayWithEnergy } from './energyReplay'
+export type {
+  FightApplications,
+  PlayedHit,
+  PlayedHits,
+} from './fightApplications'
+export {
+  applicationsOf,
+  PARTY_HEALERS,
+  playedHits,
+  stellarAttack,
+  wardTimeOf,
+} from './fightApplications'
 export { itemConditionals } from './itemConditionals'
+export { KQM_COUNTED, KQM_REPEATS, writtenKqmReplay } from './kqmReplay'
 export type { RunAttackState } from './lowHpUptime'
 export {
   playedAttackStates,
@@ -40,6 +55,7 @@ export type { TeamOptHit } from './teamRotationHits'
 export {
   attackDamageOutcomes,
   attackHitData,
+  momentTargets,
   teamRotationHits,
   teamRotationHitsAsync,
 } from './teamRotationHits'
@@ -68,15 +84,15 @@ export {
   withEnergyRelief,
   withErTarget,
 } from './weapons'
+export { writtenEnergy } from './writtenEnergy'
 export type {
   KqmPlayed,
   KqmReplayInput,
   SimTeam,
+  WrittenOptions,
   WrittenRotation,
 } from './writtenRotation'
 export {
-  KQM_COUNTED,
-  KQM_REPEATS,
   kqmBurstEvery,
   ownConditional,
   parseFrameData,
@@ -86,8 +102,6 @@ export {
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
-  writtenEnergy,
-  writtenKqmReplay,
   writtenSeconds,
   writtenWaits,
 } from './writtenRotation'

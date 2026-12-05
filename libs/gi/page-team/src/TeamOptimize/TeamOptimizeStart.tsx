@@ -11,6 +11,15 @@ import { alpha, Box, ButtonBase, Tooltip, Typography } from '@mui/material'
 import { type ReactNode, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
+import {
+  ease,
+  finePointer,
+  pressSx,
+  reducedMotion,
+  riseInSx,
+  spotlightSx,
+  trackPointer,
+} from './motion'
 import { TemplateCards } from './RotationTemplates'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 
@@ -80,6 +89,7 @@ export function TeamOptimizeStart({
       >
         <Tile
           main
+          delay={0}
           label={t('teamOpt.start.write', 'Write rotation')}
           tip={t(
             'teamOpt.start.writeTip',
@@ -91,6 +101,7 @@ export function TeamOptimizeStart({
           <WrittenLine members={members} />
         </Tile>
         <Tile
+          delay={70}
           label={t('teamOpt.start.manual', 'Add attacks')}
           tip={t(
             'teamOpt.start.manualTip',
@@ -117,6 +128,7 @@ export function TeamOptimizeStart({
 
 function Tile({
   main,
+  delay,
   label,
   tip,
   onClick,
@@ -124,6 +136,8 @@ function Tile({
   children,
 }: {
   main?: boolean
+  /** It comes in after this long (ms) */
+  delay: number
   label: string
   tip: string
   onClick: () => void
@@ -135,12 +149,17 @@ function Tile({
     <Tooltip arrow title={tip} placement="top" enterDelay={400}>
       <ButtonBase
         onClick={onClick}
+        onPointerMove={trackPointer}
         disabled={disabled}
         focusRipple
         aria-label={label}
         sx={{
           ...quickSx,
           ...focusSx,
+          ...pressSx,
+          ...spotlightSx(gold, 320),
+          ...riseInSx(delay),
+          transition: `${quickSx.transition}, box-shadow .3s ${ease.silk}`,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'stretch',
@@ -156,6 +175,12 @@ function Tile({
             borderColor: main ? alpha(gold, 0.75) : tokens.hairlineStrong,
           },
           '&:hover .tile-arrow': { color: main ? gold : 'text.primary' },
+          [finePointer]: {
+            '&:hover::before': { opacity: 1 },
+            // (no lift: a tile moving off a pointer on its edge would flicker in and out of hover)
+            '&:hover': { boxShadow: '0 18px 36px -18px rgba(0, 0, 0, .85)' },
+            '&:hover .tile-arrow': { transform: 'translateX(4px)' },
+          },
           '&.Mui-disabled': { opacity: 0.5 },
         }}
       >
@@ -185,6 +210,7 @@ function Tile({
             className="tile-arrow"
             sx={{
               ...quickSx,
+              transition: `${quickSx.transition}, transform .3s ${ease.spring}`,
               fontSize: 18,
               color: main ? gold : 'text.secondary',
             }}
@@ -195,11 +221,13 @@ function Tile({
   )
 }
 
-/** A key of the written rotation (E, Q, N3, CA) */
-function Key({ children }: { children: string }) {
+/** A key of the written rotation (E, Q, N3, CA); on the tile's hover, pressed in its turn */
+function Key({ children, index }: { children: string; index: number }) {
   return (
     <Box
       component="span"
+      className="start-key"
+      style={{ animationDelay: `${index * 90}ms` }}
       sx={{
         height: 24,
         minWidth: 24,
@@ -221,27 +249,81 @@ function Key({ children }: { children: string }) {
   )
 }
 
+/** The written line's keys pressed one after another, and the caret blinking, on hover */
+const writtenHoverSx = {
+  '@keyframes startKeyPress': {
+    '0%, 100%': { transform: 'none' },
+    '35%': {
+      transform: 'translateY(1.5px) scale(.94)',
+      borderColor: alpha(giTokens.parchment, 0.45),
+      backgroundColor: giTokens.panelRaised,
+    },
+  },
+  '@keyframes startCaret': { '50%': { opacity: 0 } },
+  [finePointer]: {
+    '.MuiButtonBase-root:hover & .start-key': {
+      animation: `startKeyPress .42s ${ease.silk} both`,
+    },
+  },
+  '& .start-caret': { animation: 'startCaret 1.05s steps(1) infinite' },
+  [reducedMotion]: {
+    '& .start-key, & .start-caret': { animation: 'none !important' },
+  },
+} as const
+
+/** The members' rows on hover: the add buttons turn, a new row slides in */
+const rowsHoverSx = {
+  '& .start-add': {
+    transition: `transform .35s ${ease.spring}, color .2s, border-color .2s`,
+  },
+  '& .start-ghost': {
+    opacity: 0,
+    transform: 'translateY(6px)',
+    transition: `opacity .3s, transform .35s ${ease.silk}`,
+  },
+  [finePointer]: {
+    '.MuiButtonBase-root:hover & .start-add': {
+      transform: 'rotate(90deg)',
+      color: giTokens.signal,
+      borderColor: alpha(giTokens.signal, 0.5),
+    },
+    '.MuiButtonBase-root:hover & .start-ghost': {
+      opacity: 1,
+      transform: 'none',
+    },
+  },
+} as const
+
 /** "Support E Q → Main N3 CA", with the team's own faces, and the writer's caret */
 function WrittenLine({ members }: { members: CharacterKey[] }) {
   const [main, support] = members
+  let key = 0
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.5,
+        ...writtenHoverSx,
+      }}
+    >
       {support && (
         <>
           <MemberAvatar characterKey={support} size={24} />
-          <Key>E</Key>
-          <Key>Q</Key>
+          <Key index={key++}>E</Key>
+          <Key index={key++}>Q</Key>
           <ArrowForwardRoundedIcon
             sx={{ fontSize: 14, color: 'text.secondary', mx: 0.5 }}
           />
         </>
       )}
       {main && <MemberAvatar characterKey={main} size={24} />}
-      {!support && <Key>E</Key>}
-      <Key>N3</Key>
-      <Key>CA</Key>
+      {!support && <Key index={key++}>E</Key>}
+      <Key index={key++}>N3</Key>
+      <Key index={key++}>CA</Key>
       <Box
         component="span"
+        className="start-caret"
         sx={{
           width: 2,
           height: 18,
@@ -264,6 +346,7 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
         display: 'flex',
         flexDirection: 'column',
         gap: 0.75,
+        ...rowsHoverSx,
       }}
     >
       {members.slice(0, 3).map((k, i) => (
@@ -287,6 +370,7 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
           />
           <Box sx={{ flexGrow: 1 }} />
           <Box
+            className="start-add"
             sx={{
               width: 18,
               height: 18,
@@ -302,6 +386,20 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
           </Box>
         </Box>
       ))}
+      {/* a hit being added, shown on hover */}
+      <Box
+        className="start-ghost"
+        sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 3.5 }}
+      >
+        <Box
+          sx={{
+            height: 6,
+            width: '30%',
+            borderRadius: 3,
+            bgcolor: alpha(giTokens.signal, 0.45),
+          }}
+        />
+      </Box>
     </Box>
   )
 }

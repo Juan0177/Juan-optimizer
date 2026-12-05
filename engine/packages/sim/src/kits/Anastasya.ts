@@ -1,13 +1,19 @@
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
-import { KQMSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  KQMSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+  warnHeldPress,
+} from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), commit 7bdf45f, internal/characters/anastasya (Tsaritsa).
  * The pinned source has only the Blessing of Love; the Blessing of Honor (hold Skill, Blessed
  * Spear, The Evernight Yields to Dawn, Palestar Edict: Doom), the Palestar Crown freeze, C2's
  * own timers and the C6 triggers are implemented from the game text and the ability dump
- * (YuanShenResources 7.2.51 ConfigAbility_Avatar_Anastasya), with the frame estimates marked
- * ESTIMATE below. */
+ * (YuanShenResources 7.2.51 ConfigAbility_Avatar_Anastasya); the Blessing of Honor's frames are
+ * kqmsim's later count (47a6bc7). */
 // Hitmarks include the 10-frame arrow travel. gcsim's InitNormalCancelSlice lets aim (and every
 // ability) cancel at the last release frame, so toCharged equals toAbil.
 const normals: NormalHit[] = [
@@ -24,39 +30,63 @@ const normals: NormalHit[] = [
   { hitmarks: [27], toNormal: 52, toCharged: 17, toAbil: 17, frames: 52 },
 ]
 /**
- * The Blessing of Honor's frames follow a measured on-field turn, hE Q N5 D N5 E E E: 12.1 s
- * (hE Q 3.4 s, N5 D 2.9 s, N5 into Doom 2.5 s, Doom's three stages 3.3 s) plus 0.3 s of buffer,
- * 12.4 s in all.
+ * The Blessing of Honor's frames are kqmsim's counted ones (47a6bc7: attack.go attackHonorFrames,
+ * skill.go skillHold, burst.go burstHonor and skillDoom, dash.go).
  *
- * The Blessed Spear string (1 / 2 / 1 / 3 / 3 instances): 154 frames into the Skill after N5. No
- * hitlag is modelled.
+ * The Blessed Spear string (1 / 2 / 1 / 3 / 3 instances): 0.02 s / 0.03 s hitlag on each hit
+ * (no defense halt; the fifth attack is deployable, none).
  */
 const spear: NormalHit[] = [
-  { hitmarks: [16], toNormal: 26, toCharged: 26, toAbil: 16, frames: 26 },
-  { hitmarks: [13, 19], toNormal: 33, toCharged: 33, toAbil: 19, frames: 33 },
-  // (N3 is dash-, Skill- and swap-cancelled almost at once; its thrust still lands at 21: N3 D
-  // spam in footage takes 80 f a round at best, here 82 with 2 f of buffer: 26 + 33 + 2 + 21)
-  { hitmarks: [21], toNormal: 36, toCharged: 37, toAbil: 2, frames: 37 },
   {
-    hitmarks: [16, 20, 25],
-    toNormal: 30,
-    toCharged: 30,
-    toAbil: 25,
-    frames: 30,
+    hitmarks: [8],
+    hitlag: [2],
+    toNormal: 14,
+    toCharged: 14,
+    toAbil: 8,
+    frames: 14,
   },
   {
-    hitmarks: [20, 25, 29],
-    toNormal: 55,
-    toCharged: 55,
-    toAbil: 29,
-    frames: 55,
+    hitmarks: [6, 20],
+    hitlag: [2, 2],
+    toNormal: 28,
+    toCharged: 28,
+    toAbil: 20,
+    frames: 28,
+  },
+  {
+    hitmarks: [14],
+    hitlag: [2],
+    toNormal: 26,
+    toCharged: 26,
+    toAbil: 14,
+    frames: 26,
+  },
+  {
+    hitmarks: [12, 20, 30],
+    hitlag: [2, 2, 2],
+    toNormal: 40,
+    toCharged: 40,
+    toAbil: 30,
+    frames: 40,
+  },
+  {
+    hitmarks: [32, 32, 32],
+    toNormal: 72,
+    toCharged: 72,
+    toAbil: 32,
+    frames: 72,
   },
 ]
-/** Hold Skill, then The Evernight Yields to Dawn: 212 frames together (see `spear`). */
-const HOLD_HITMARK = 43
-const HOLD_FRAMES = 67
-const BURST_HITMARK = 140
-const BURST_FRAMES = 145
+const HOLD_HITMARK = 10
+const HOLD_FRAMES = 55
+/** The hold Skill's Blessing and cooldown start 15 frames in */
+const HOLD_START = 15
+/** The Evernight Yields to Dawn: its freeze and Sealing at 100, its hit at 116, 108 frames */
+const EVERNIGHT_SEAL = 100
+const BURST_HITMARK = 116
+const BURST_FRAMES = 108
+/** A dash with the Blessing of Honor (kqmsim skillDashLength) */
+const HONOR_DASH = 14
 /** Blessing of Honor 15 s; The Evernight Yields to Dawn (and its Sealing) 14 s; Love burst 20 s. */
 const HONOR_DURATION = 900
 const EVERNIGHT_DURATION = 840
@@ -281,15 +311,18 @@ function c6OnSkill(c: SimContext, s: State, blessing: 'love' | 'honor') {
 }
 /**
  * Palestar Edict: Doom, stage by stage (selecting a just-unsealed member or pressing the Skill;
- * only the Skill press is modelled). Frames, 203 for the three (see `spear`): stage 1's slashes
- * from 23 to 65 and its Stellar finisher at 86 (104 frames); stage 2's leap slash at 39 (65
- * frames); stage 3's thrown spear lands at 36 (34 frames). Stage 3 ends the Evernight freeze.
+ * only the Skill press is modelled). Frames from kqmsim (burst.go skillDoomFrames/Hitmarks, 179
+ * for the three): stage 1's slashes from 5 to 30 and its Stellar finisher at 35 (34 frames);
+ * stage 2's leap slash at 19 (45 frames); stage 3's thrown spear lands at 74 (100 frames). Stage 3
+ * ends the Evernight freeze.
  */
+const DOOM_FRAMES = [34, 45, 100]
+const DOOM_STELLAR_AT = [35, 19, 74]
 function doom(c: SimContext, s: State): ActionResult {
   const stage = s.doomStage
   s.doomStage = stage < 3 ? stage + 1 : 0
   if (stage === 1) {
-    for (const d of [23, 34, 44, 55, 65])
+    for (const d of [5, 10, 15, 25, 30])
       c.hit(d, {
         path: ['burst', 'doom1Dmg'],
         label: 'Palestar Edict: Doom 1-Hit (Cryo)',
@@ -298,21 +331,21 @@ function doom(c: SimContext, s: State): ActionResult {
         applies: true,
         icd: 'skill',
       })
-    c.at(86, (c2) => {
+    c.at(DOOM_STELLAR_AT[0], (c2) => {
       sync(c2, s)
       stellar(c2, 'burst', 'doom0', 'Palestar Edict: Doom 1-Hit')
     })
-    return { frames: 104 }
+    return { frames: DOOM_FRAMES[0] }
   }
   if (stage === 2) {
-    c.at(39, (c2) => {
+    c.at(DOOM_STELLAR_AT[1], (c2) => {
       sync(c2, s)
       stellar(c2, 'burst', 'doom1', 'Palestar Edict: Doom 2-Hit')
     })
-    return { frames: 65 }
+    return { frames: DOOM_FRAMES[1] }
   }
   // (after the Sealing, Frozen_SwitchSkill_Prepare has removed C6 Honor: always its own DMG)
-  c.at(36, (c2) => {
+  c.at(DOOM_STELLAR_AT[2], (c2) => {
     sync(c2, s)
     stellar(c2, 'burst', 'doom2', 'Palestar Edict: Doom 3-Hit')
   })
@@ -321,7 +354,7 @@ function doom(c: SimContext, s: State): ActionResult {
     s.honorEnd = c.now + s.honorLeft
     syncAt(c, s, s.honorEnd)
   }
-  return { frames: 34 }
+  return { frames: DOOM_FRAMES[2] }
 }
 const doomReady = (c: SimContext, s: State) =>
   s.doomStage > 0 && c.now < s.doomUntil
@@ -343,7 +376,7 @@ const c6StrikeAt = (s: State, now: number) =>
  */
 function c6Strike(c: SimContext, s: State): ActionResult {
   s.c6HonorArmed = false
-  c.at(36, (c2) => {
+  c.at(DOOM_STELLAR_AT[2], (c2) => {
     sync(c2, s)
     stellar(c2, 'constellation6', 'doom3', 'Palestar Edict: Doom 3-Hit (C6)', [
       {
@@ -358,7 +391,7 @@ function c6Strike(c: SimContext, s: State): ActionResult {
       },
     ])
   })
-  return { frames: 34 }
+  return { frames: DOOM_FRAMES[2] }
 }
 
 export const kit = defineKit({
@@ -495,14 +528,23 @@ export const kit = defineKit({
         )
         return { frames: 96, framesInto: { dash: 86, jump: 86 } }
       case 'skill': {
-        if (ctx.now < s.triumphUntil) return triumph(ctx, s)
-        if (doomReady(ctx, s)) return doom(ctx, s)
-        if (c6StrikeAt(s, ctx.now)) return c6Strike(ctx, s)
+        if (ctx.now < s.triumphUntil) {
+          warnHeldPress(ctx, 'Anastasya', action, 'Triumph')
+          return triumph(ctx, s)
+        }
+        if (doomReady(ctx, s)) {
+          warnHeldPress(ctx, 'Anastasya', action, 'Palestar Edict: Doom')
+          return doom(ctx, s)
+        }
+        if (c6StrikeAt(s, ctx.now)) {
+          warnHeldPress(ctx, 'Anastasya', action, 'Doom’s C6 strike')
+          return c6Strike(ctx, s)
+        }
         const cons = ctx.constellation('Anastasya')
         s.a1End = ctx.now + 1200
         syncAt(ctx, s, s.a1End)
         if (action.hold) {
-          // ESTIMATE frames (see HOLD_*). Blessing of Honor for 15 s; C2 Honor 130% for 15 s (125% before beta 7.2.54).
+          // Blessing of Honor for 15 s; C2 Honor 130% for 15 s (125% before beta 7.2.54).
           hit(
             ctx,
             HOLD_HITMARK,
@@ -526,12 +568,9 @@ export const kit = defineKit({
           }
           c6OnSkill(ctx, s, 'honor')
           sync(ctx, s)
-          ctx.note(
-            'Anastasya: the Blessing of Honor (hold Skill, Blessed Spear, Evernight, Doom) is not in the reference; its frames are estimates.'
-          )
           return {
             frames: HOLD_FRAMES,
-            cooldown: { key: 'skill', frames: 900, delay: 30 },
+            cooldown: { key: 'skill', frames: 900, delay: HOLD_START },
           }
         }
         hit(ctx, 17, ['skill', 'tapDmg'], 'Skill (Tap)', 'skill', true)
@@ -558,11 +597,13 @@ export const kit = defineKit({
       }
       case 'burst':
         if (honorActive(ctx, s)) {
-          // The Evernight Yields to Dawn (ESTIMATE frames): Stellar-Conduct (Swirl) DMG, freezes
-          // the Blessing for 14 s and Seals the other members until their Sealing runs out.
+          // The Evernight Yields to Dawn: freezes the Blessing for 14 s and Seals the other members
+          // until their Sealing runs out, then its Stellar-Conduct (Swirl) DMG.
           ctx.at(BURST_HITMARK, (c) => {
             sync(c, s)
             stellar(c, 'burst', 'evernight', 'The Evernight Yields to Dawn')
+          })
+          ctx.at(EVERNIGHT_SEAL, (c) => {
             s.honorLeft = Math.max(0, s.honorEnd - c.now)
             s.freezeEnd = c.now + EVERNIGHT_DURATION
             s.honorEnd = s.freezeEnd + s.honorLeft
@@ -580,6 +621,7 @@ export const kit = defineKit({
           })
           return {
             frames: BURST_FRAMES,
+            framesInto: { swap: 106 },
             cooldown: { key: 'burst', frames: 1080 },
           }
         }
@@ -599,7 +641,10 @@ export const kit = defineKit({
         })
         return { frames: 109, cooldown: { key: 'burst', frames: 1080 } }
       case 'dash':
-        return { frames: 21, framesInto: { jump: 2 } }
+        return {
+          frames: honorActive(ctx, s) ? HONOR_DASH : 21,
+          framesInto: { jump: 2 },
+        }
       case 'jump':
         return templateJump('lady', 'bow', previous, ctx)
       default:

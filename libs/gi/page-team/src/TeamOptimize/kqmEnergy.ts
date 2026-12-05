@@ -17,6 +17,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
+import { settingsJson } from './settingsJson'
 import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
 
 /**
@@ -138,6 +139,7 @@ export function kqmEnergyUpdate({
   teamOpt,
   written,
   ready,
+  updating,
   rotationEnergy,
   playedTime,
 }: {
@@ -147,12 +149,17 @@ export function kqmEnergyUpdate({
   written: string
   /** Its energy is worked out (`rotationEnergy`, for `written`) */
   ready: boolean
+  /**
+   * Its energy is still being worked out: nothing is written meanwhile (the typed rotation time,
+   * then the played one, would be saved on every visit)
+   */
+  updating?: boolean
   rotationEnergy?: RotationEnergy
   playedTime?: number
 }): { kqm: Partial<TeamOptKqm>; key?: string } | undefined {
   const kqm = teamOpt.kqm
   const source = kqm?.energySource
-  if (source === 'manual') return undefined
+  if (source === 'manual' || updating) return undefined
   const newRotation = ready && kqm?.energyRotation !== written
   if (source !== 'calculator' && !(ready && !source)) return undefined
   const applied = kqm?.energyCalculator
@@ -170,12 +177,8 @@ export function kqmEnergyUpdate({
     delete energyCalculator.opening
     delete energyCalculator.timeline
   }
-  const json = JSON.stringify(energyCalculator)
-  if (
-    source === 'calculator' &&
-    !newRotation &&
-    json === JSON.stringify(applied)
-  )
+  const json = settingsJson(energyCalculator)
+  if (source === 'calculator' && !newRotation && json === settingsJson(applied))
     return undefined
   const estimate = kqmEnergyEstimate(
     members.map((m) => m.characterKey),

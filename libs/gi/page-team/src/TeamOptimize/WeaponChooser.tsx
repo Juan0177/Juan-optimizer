@@ -71,7 +71,6 @@ import {
   WeaponName,
   WeaponSelectionModal,
 } from '@genshin-optimizer/gi/ui'
-import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import BoltIcon from '@mui/icons-material/Bolt'
@@ -127,6 +126,7 @@ import {
   stackedBackdrop,
   TileAction,
 } from './OptionTile'
+import { type PassiveLine, passiveLines } from './passiveLines'
 import type { TeamEnergy as TeamEnergyHook } from './TeamEnergy'
 import {
   FieldLabel,
@@ -1656,7 +1656,7 @@ function WeaponRowCard({
           weaponKey={weapon.key}
           passives={passives}
           wielders={wielders}
-          data={wielders[0] && teamData?.[wielders[0].characterKey]?.target}
+          teamData={teamData}
         />
       </Box>
       <Collapse in={energyOpen} timeout={180} unmountOnExit>
@@ -2507,18 +2507,6 @@ function MemberEnergy({
 }
 
 /**
- * A weapon's conditional passives, for one member: on only when the user turns them on (some
- * characters cannot trigger some of them). Stored on the member's loadout, like on its pages.
- */
-/** A weapon passive's switch: one value at `path`, or one of several states */
-type PassiveLine = {
-  label: ReactNode
-  path: readonly string[]
-  /** One state: on or off; several: a choice */
-  states: [string, ReactNode][]
-}
-
-/**
  * A weapon's passives, one line each: its name, then for each member who could wield it (each sets
  * it apart: one may trigger it and another not) a toggle on its avatar, or its state.
  */
@@ -2526,46 +2514,25 @@ export function PassiveLines({
   weaponKey,
   passives,
   wielders,
-  data,
+  teamData,
 }: {
   /** The weapon's (or artifact set's) key: the passives' paths start with it */
   weaponKey: WeaponKey | string
   passives: DocumentConditional[]
   wielders: TeamOptMember[]
-  /** Where states that depend on the character are read */
-  data: UIData | undefined
+  /** Where each member's states that depend on the character are read */
+  teamData: TeamData | undefined
 }) {
-  const lines = useMemo(() => {
-    const out: PassiveLine[] = []
-    for (const section of passives) {
-      const states =
-        typeof section.states === 'function'
-          ? data
-            ? section.states(data)
-            : {}
-          : section.states
-      const entries = Object.entries(states) as [
-        string,
-        { name?: ReactNode; path?: readonly string[] },
-      ][]
-      if ('path' in section && section.path) {
-        if (section.path[0] !== weaponKey) continue
-        out.push({
-          label: section.name,
-          path: section.path,
-          states: entries.map(([key, state]) => [key, state.name ?? key]),
-        })
-      } else
-        for (const [key, state] of entries)
-          if (state.path && state.path[0] === weaponKey)
-            out.push({
-              label: state.name ?? (section as { name?: ReactNode }).name,
-              path: state.path,
-              states: [[key, state.name ?? key]],
-            })
-    }
-    return out
-  }, [passives, data, weaponKey])
+  const lines = useMemo(
+    () =>
+      passiveLines(
+        passives,
+        weaponKey,
+        wielders.map((m) => m.characterKey),
+        teamData
+      ),
+    [passives, weaponKey, wielders, teamData]
+  )
   const { t } = useTranslation('page_team')
   if (!lines.length || !wielders.length)
     return (
@@ -2603,13 +2570,21 @@ export function PassiveLines({
           {line.states.length <= 1 ? (
             // (the members' switches stay together: beside it, or all under it)
             <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, ml: 'auto' }}>
-              {wielders.map((member) => (
-                <PassiveAvatarToggle
-                  key={member.characterKey}
-                  member={member}
-                  line={line}
-                />
-              ))}
+              {wielders.map((member) =>
+                line.members.includes(member.characterKey) ? (
+                  <PassiveAvatarToggle
+                    key={member.characterKey}
+                    member={member}
+                    line={line}
+                  />
+                ) : (
+                  // (not a switch for this member: its column kept)
+                  <Box
+                    key={member.characterKey}
+                    sx={{ width: 30, height: 30, flexShrink: 0 }}
+                  />
+                )
+              )}
             </Box>
           ) : (
             // (choices of a state: a row of their own under it, in even columns)

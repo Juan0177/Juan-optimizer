@@ -364,7 +364,14 @@ export function rotationDamage(
   settings: TeamRotationSettings,
   cache: RotationDamageCache
 ):
-  | { total: number; members: Partial<Record<CharacterKey, number>> }
+  | {
+      total: number
+      members: Partial<Record<CharacterKey, number>>
+      /** Each member's damage by talent (its attacks' first path key: normal, skill, burst…) */
+      talents: Partial<Record<CharacterKey, Record<string, number>>>
+      /** Each member's damage by attack, in the order of its attacks */
+      attacks: Partial<Record<CharacterKey, number[]>>
+    }
   | undefined {
   const memberKeys = teamOptMembers(database, teamId).map((m) => m.characterKey)
   const defaultActive =
@@ -372,13 +379,21 @@ export function rotationDamage(
       ? settings.onField
       : memberKeys[0]
   if (!defaultActive) return undefined
-  const runs: { characterKey: CharacterKey; key: string; hits: number }[] = []
+  const runs: {
+    characterKey: CharacterKey
+    attack: number
+    talent: string
+    key: string
+    hits: number
+  }[] = []
   const missing = new Map<
     string,
     { characterKey: CharacterKey; attack: TeamOptAttack }
   >()
   for (const characterKey of memberKeys)
-    for (const def of settings.attacks[characterKey] ?? []) {
+    for (const [attack, def] of (
+      settings.attacks[characterKey] ?? []
+    ).entries()) {
       const active =
         def.onField && memberKeys.includes(def.onField)
           ? def.onField
@@ -388,7 +403,7 @@ export function rotationDamage(
       const attackKey = JSON.stringify([characterKey, active, rest])
       for (const { hits, excluded } of attackSegments(def)) {
         const key = `${attackKey}|${JSON.stringify(excluded)}`
-        runs.push({ characterKey, key, hits })
+        runs.push({ characterKey, attack, talent: def.path[0], key, hits })
         if (!cache.has(key) && !missing.has(key))
           missing.set(key, {
             characterKey,
@@ -424,11 +439,17 @@ export function rotationDamage(
     }
   }
   const members: Partial<Record<CharacterKey, number>> = {}
+  const talents: Partial<Record<CharacterKey, Record<string, number>>> = {}
+  const attacks: Partial<Record<CharacterKey, number[]>> = {}
   let total = 0
-  for (const { characterKey, key, hits } of runs) {
+  for (const { characterKey, attack, talent, key, hits } of runs) {
     const damage = hits * cache.get(key)!
     total += damage
     members[characterKey] = (members[characterKey] ?? 0) + damage
+    const own = (talents[characterKey] ??= {})
+    own[talent] = (own[talent] ?? 0) + damage
+    const byAttack = (attacks[characterKey] ??= [])
+    byAttack[attack] = (byAttack[attack] ?? 0) + damage
   }
-  return { total, members }
+  return { total, members, talents, attacks }
 }

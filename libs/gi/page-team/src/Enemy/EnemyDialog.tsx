@@ -6,7 +6,11 @@ import { DialogHead, floatSx } from '../TeamOptimize/OptionTile'
 import { hairline } from '../TeamOptimize/ui'
 import { EnemyPanel } from './EnemyPanel'
 import { useEnemyTeam } from './enemyScope'
-import { FreezeSetting, InnateAuraSetting } from './MoongeckoSettings'
+import {
+  FreezeSetting,
+  GameModeSetting,
+  InnateAuraSetting,
+} from './MoongeckoSettings'
 
 /** The team's enemy, in a window: set by hand, or a Stygian Onslaught boss from its catalogue */
 export function EnemyDialog({
@@ -40,9 +44,18 @@ export function EnemyDialog({
         >
           <EnemyPanel teamId={teamId} />
           {team && (
-            <Box sx={{ mt: 2, pt: 2, borderTop: hairline }}>
+            <Box
+              sx={{
+                display: 'grid',
+                gap: 1.5,
+                mt: 2,
+                pt: 2,
+                borderTop: hairline,
+              }}
+            >
               <FreezeSetting teamId={teamId} team={team} />
               <InnateAuraSetting teamId={teamId} team={team} />
+              <GameModeSetting teamId={teamId} team={team} />
             </Box>
           )}
         </Box>

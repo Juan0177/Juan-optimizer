@@ -42,6 +42,8 @@ import {
   WeaponLabel,
 } from './KqmComparison'
 import { MemberAvatar } from './MemberAvatar'
+import { workingSx } from './motion'
+import { RankPiecesButton } from './RankPieces'
 import { capsLabelSx, numSx, quickSx, tokens, type } from './ui'
 
 /** Per result: a pick set's team and each member's rankings under it */
@@ -316,7 +318,14 @@ export function TeamOptInspector({
                 )}
           </Typography>
         ) : (
-          <Box sx={{ opacity: busy ? 0.55 : 1, transition: 'opacity .18s' }}>
+          <Box
+            sx={{
+              borderRadius: '12px',
+              opacity: busy ? 0.85 : 1,
+              transition: 'opacity .18s',
+              ...(busy && workingSx),
+            }}
+          >
             <RankList
               options={options}
               rotationTime={rotationTime}
@@ -337,6 +346,14 @@ export function TeamOptInspector({
                 )
               }
               disabled={false}
+              preview={(o) =>
+                o.option.artifactIds && (
+                  <RankPiecesButton
+                    pieces={o.option.artifactIds}
+                    shown={(view ?? result).builds[characterKey]}
+                  />
+                )
+              }
               label={(o) => {
                 const weapon = database.weapons.get(o.option.weaponId)
                 return kind === 'weapons' && weapon ? (

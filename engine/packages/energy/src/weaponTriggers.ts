@@ -259,8 +259,6 @@ const FAVONIUS_ASSUMED = { cooldown: 360, crit: 0.5 }
 export const favoniusCrit = (key: CharacterKey) =>
   key === 'SangonomiyaKokomi' ? 0 : FAVONIUS_ASSUMED.crit
 
-const FAVONIUS_RUNS = 400
-
 /** Particles caught by member as each one's share of them, % to a tenth (none caught: undefined) */
 export function catchSharesOf(
   caught: ReadonlyMap<CharacterKey, number>
@@ -318,27 +316,25 @@ export function favoniusFromRotation(
     if (!hits.length || !crit) continue
     let procs = 0
     const caught = new Map<CharacterKey, number>()
-    for (let run = 0; run < FAVONIUS_RUNS; run++) {
-      // (a small seeded generator: mulberry32)
-      let seed = (run + 1) * 0x85ebca6b
-      const random = () => {
-        seed = (seed + 0x6d2b79f5) | 0
-        let x = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-        x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
-        return ((x ^ (x >>> 14)) >>> 0) / 4294967296
-      }
-      let ready = Number.NEGATIVE_INFINITY
-      for (const t of hits) {
-        if (t < ready || random() >= crit) continue
-        ready = t + FAVONIUS_ASSUMED.cooldown
-        const arrival = t + particleDelay(key)
-        if (bounded ? arrival < start || arrival >= end : t < start) continue
-        procs++
-        const who = onFieldAt(arrival)
-        caught.set(who, (caught.get(who) ?? 0) + 1)
-      }
-    }
-    const per = Math.max(1, rotations) * FAVONIUS_RUNS
+    // (the chance it is ready at each hit: a CRIT starts its cooldown, the hits during it are
+    // skipped, and the first one after it finds it ready again; summed, the exact expectation)
+    const ready = new Float64Array(hits.length + 1)
+    ready[0] = 1
+    let after = 0
+    hits.forEach((t, i) => {
+      while (after < hits.length && hits[after] < t + FAVONIUS_ASSUMED.cooldown)
+        after++
+      const proc = ready[i] * crit
+      ready[i + 1] += ready[i] - proc
+      ready[after] += proc
+      const arrival = t + particleDelay(key)
+      if (!proc || (bounded ? arrival < start || arrival >= end : t < start))
+        return
+      procs += proc
+      const who = onFieldAt(arrival)
+      caught.set(who, (caught.get(who) ?? 0) + proc)
+    })
+    const per = Math.max(1, rotations)
     const [catchBy] = [...caught].sort((a, b) => b[1] - a[1])[0] ?? []
     out[key] = {
       procs: Math.round((procs / per) * 10) / 10,

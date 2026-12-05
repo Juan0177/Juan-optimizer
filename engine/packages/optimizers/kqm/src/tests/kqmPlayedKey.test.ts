@@ -1,6 +1,7 @@
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import type { TeamOptOpeningEnergy } from '@genshin-optimizer/gi/db'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { kqmBuildThreadsMax } from '../kqmBuildPool'
 import { playedKey } from '../kqmRunProblems'
 
 const opening = (cost: number): TeamOptOpeningEnergy => ({
@@ -33,5 +34,40 @@ describe('a play’s key (the work its problems are kept under)', () => {
     const b = play({ members: {}, nightsoulBursts: 2 })
     expect(playedKey(a, false)).toBe(playedKey(b, false))
     expect(playedKey(a, true)).not.toBe(playedKey(b, true))
+  })
+
+  it('keeps the play key compact even for large attack lists', () => {
+    const huge: KqmPlayed = {
+      attacks: {
+        Shenhe: Array.from({ length: 400 }, (_, i) => ({
+          path: ['skill', `hit${i}`],
+          hits: 1,
+          hitMode: 'avgHit' as const,
+        })),
+      },
+      rotationTime: 20,
+      energyRotationTime: 20,
+    }
+    expect(playedKey(huge, false).length).toBeLessThan(64)
+  })
+})
+
+describe('kqmBuildThreadsMax', () => {
+  it('caps builder workers to stay within Chrome’s shared 4 GB V8 cage', () => {
+    const setNav = (hardwareConcurrency: number, deviceMemory?: number) => {
+      vi.stubGlobal('navigator', { hardwareConcurrency, deviceMemory })
+    }
+    try {
+      setNav(16, 8)
+      expect(kqmBuildThreadsMax()).toBe(4)
+      setNav(16, 4)
+      expect(kqmBuildThreadsMax()).toBe(2)
+      setNav(16, 2)
+      expect(kqmBuildThreadsMax()).toBe(1)
+      setNav(2, 8)
+      expect(kqmBuildThreadsMax()).toBe(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

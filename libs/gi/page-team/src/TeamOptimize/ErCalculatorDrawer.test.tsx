@@ -109,15 +109,18 @@ function InDrawer({ written = false }: { written?: boolean }) {
 const zIndex = (el: Element) => Number(getComputedStyle(el).zIndex)
 
 describe('the ER calculator in its drawer', () => {
-  it('keeps the average and input controls available while switching to a written trace', () => {
+  it('starts on Timed rotation with a written trace, the average and input controls kept', () => {
     render(<InDrawer written />)
     const method = within(
       screen.getByRole('radiogroup', { name: 'Calculation method' })
     )
+    const timed = method.getByRole('radio', { name: 'Timed rotation' })
+    expect(timed.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText(/Timed rotation · 200% ER/)).toBeTruthy()
+    fireEvent.click(method.getByRole('radio', { name: 'Rotation average' }))
     expect(method.getByRole('radio', { checked: true }).textContent).toBe(
       'Rotation average'
     )
-    const timed = method.getByRole('radio', { name: 'Timed rotation' })
     fireEvent.click(timed)
     expect(timed.getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText(/Timed rotation · 200% ER/)).toBeTruthy()
@@ -136,13 +139,19 @@ describe('the ER calculator in its drawer', () => {
 
   it('explains how to unlock timed calculation without a written rotation', () => {
     render(<InDrawer />)
+    const timed = screen.getByRole('radio', {
+      name: 'Timed rotation',
+    }) as HTMLButtonElement
+    // (the default: the rotation average until there is a written rotation)
+    expect(timed.getAttribute('aria-checked')).toBe('true')
     expect(
-      (
-        screen.getByRole('radio', {
-          name: 'Timed rotation',
-        }) as HTMLButtonElement
-      ).disabled
-    ).toBe(true)
+      screen.getByText(
+        'Using rotation average until a playable written rotation is available.'
+      )
+    ).toBeTruthy()
+    // (the average chosen: Timed rotation again only once a rotation is written)
+    fireEvent.click(screen.getByRole('radio', { name: 'Rotation average' }))
+    expect(timed.disabled).toBe(true)
     expect(
       screen.getByText('Write a playable rotation to use timed tracking.')
     ).toBeTruthy()

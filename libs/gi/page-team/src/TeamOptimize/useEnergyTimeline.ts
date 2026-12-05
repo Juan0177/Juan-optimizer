@@ -1,0 +1,212 @@
+import { energyMethod } from '@genshin-optimizer/engine/energy'
+import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
+import { keptRotations, lastRotation } from '@genshin-optimizer/engine/sim'
+import type {
+  EnergyReplay,
+  TeamDataOverrides,
+  WrittenOptions,
+} from '@genshin-optimizer/engine/team'
+import {
+  getTeamDataWith,
+  replayWithEnergy,
+  teamOptBonusStats,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { basicStats } from './ResultDetails'
+
+const shownKey = 'timeline_energy'
+const shownListeners = new Set<() => void>()
+const readShown = () => {
+  try {
+    return localStorage.getItem(shownKey) !== 'off'
+  } catch {
+    return true
+  }
+}
+const subscribeShown = (listener: () => void) => {
+  shownListeners.add(listener)
+  return () => {
+    shownListeners.delete(listener)
+  }
+}
+
+/**
+ * Whether the timelines show each member's Energy (when they can): on until turned off, kept on
+ * this device, the same for every timeline
+ */
+export function useEnergyShown() {
+  const shown = useSyncExternalStore(subscribeShown, readShown, () => true)
+  const setShown = useCallback((next: boolean) => {
+    try {
+      if (next) localStorage.removeItem(shownKey)
+      else localStorage.setItem(shownKey, 'off')
+    } catch {
+      // (kept for this visit only)
+    }
+    for (const listener of shownListeners) listener()
+  }, [])
+  return [shown, setShown] as const
+}
+
+/** The timeline's Energy: the play with its Bursts waiting for it, and the ER each member had */
+export type TimelineEnergy = EnergyReplay & {
+  er: Partial<Record<CharacterKey, number>>
+}
+
+/**
+ * Each member's ER (×100%) as its build has it: the members' own (Team optimize), or the shown KQM
+ * result's (`overrides`); on the KQM tab before a result, its Min ER
+ */
+function useBuildEr(
+  teamId: string,
+  enabled: boolean,
+  kqm: TeamOptKqm | undefined,
+  overrides: TeamDataOverrides | undefined
+) {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const teamOpt = useTeam(teamId)?.teamOpt
+  const level = teamOpt?.assumeMaxMain ? 20 : 0
+  const bonusStats = teamOpt?.bonusStats
+  const [er, setEr] = useState<Partial<Record<CharacterKey, number>>>()
+  useEffect(() => {
+    if (!enabled) return undefined
+    const timer = setTimeout(() => {
+      const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+      if (kqm && !overrides) {
+        setEr(
+          Object.fromEntries(
+            keys.map((k) => [k, (kqm.energyRecharge?.[k] ?? 100) / 100])
+          )
+        )
+        return
+      }
+      const data = getTeamDataWith(database, teamId, {
+        ...overrides,
+        mainStatAssumptionLevel: level,
+        bonusStats:
+          overrides?.bonusStats ?? teamOptBonusStats({ bonusStats }, keys),
+      })
+      const active = keys.find((k) => data?.[k])
+      if (!data || !active) return
+      const ui = uiDataForTeam(
+        { [active]: data[active], ...data },
+        gender,
+        active
+      )
+      setEr(
+        Object.fromEntries(
+          keys.flatMap((k) => {
+            const target = ui[k]?.target
+            const value = target
+              ? basicStats(target).find(([key]) => key === 'enerRech_')?.[1]
+                  .value
+              : undefined
+            return typeof value === 'number' ? [[k, value]] : []
+          })
+        )
+      )
+    }, 60)
+    return () => clearTimeout(timer)
+  }, [enabled, database, teamId, gender, kqm, overrides, level, bonusStats])
+  return enabled ? er : undefined
+}
+
+/**
+ * A timeline with each member's Energy, when the tab's ER calculator times the rotation (its
+ * timed method, `available`) and it is shown (`useEnergyShown`): the rotation replayed from the
+ * fight's start at each build's ER, each Burst short of Energy waiting for it
+ * (`replayWithEnergy`), in a task of its own after the timeline's play. `energy` is undefined
+ * until it is ready.
+ */
+export function useEnergyTimeline(
+  teamId: string,
+  args: WrittenOptions | undefined,
+  {
+    primed,
+    kqm,
+    overrides,
+    shown,
+  }: {
+    primed: boolean
+    kqm: TeamOptKqm | undefined
+    overrides: TeamDataOverrides | undefined
+    shown: boolean
+  }
+) {
+  const team = useTeam(teamId)
+  const settings = kqm ? kqm.energyCalculator : team?.teamOpt?.energyCalculator
+  const timed = !!settings && energyMethod(settings) === 'timed'
+  const er = useBuildEr(
+    teamId,
+    primed && timed && shown && !!args,
+    kqm,
+    overrides
+  )
+  const empty = startsWithoutEnergy(kqm?.enemy ?? team)
+  const erKey = JSON.stringify(er ?? null)
+  // (the ER as values: a new object with the same figures plays nothing again)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `erKey` stands for `er`
+  const inputs = useMemo(
+    () =>
+      timed && shown && settings && er && args
+        ? { args, settings, er, empty }
+        : undefined,
+    [timed, shown, settings, erKey, args, empty]
+  )
+  const [replay, setReplay] = useState<{
+    inputs: typeof inputs
+    energy: TimelineEnergy
+  }>()
+  useEffect(() => {
+    if (!inputs) return undefined
+    let cancelled = false
+    const id = setTimeout(() => {
+      void replayWithEnergy(
+        inputs.args,
+        { settings: inputs.settings, er: inputs.er, empty: inputs.empty },
+        () => cancelled
+      ).then((played) => {
+        if (cancelled || !played) return
+        startTransition(() =>
+          setReplay({ inputs, energy: { ...played, er: inputs.er } })
+        )
+      })
+    }, 0)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
+  }, [inputs])
+  return {
+    available: timed,
+    energy: replay && replay.inputs === inputs ? replay.energy : undefined,
+  }
+}
+
+/**
+ * The energy play as a timeline shows it: its last rotation, or every one played (`whole`), or
+ * from the first counted one for a rotation counted from the start (`repeating` off)
+ */
+export function energyShownSim(
+  energy: TimelineEnergy | undefined,
+  repeating: boolean,
+  whole: boolean
+) {
+  const sim = energy?.played.sim
+  if (!sim) return undefined
+  if (!repeating) return keptRotations(sim, 0)
+  return whole ? sim : lastRotation(sim)
+}

@@ -1,7 +1,12 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
 import type { TimelineTrack } from './timelineModel'
-import { rotationConditions } from './timelineModel'
+import {
+  rotationConditions,
+  timelineTracks,
+  trackTextAt,
+  trackValueAt,
+} from './timelineModel'
 
 const hit = (
   t: number,
@@ -141,5 +146,65 @@ describe('a rotation’s conditions, by time and by damage', () => {
         .polestar?.bonus
     ).toEqual([{ characterKey: 'Anastasya', stacks: 1 }])
     expect(rotationConditions(sim, [], ['Ganyu']).polestar).toBeUndefined()
+  })
+})
+
+describe('a kit’s resource as a track', () => {
+  const window = (
+    start: number,
+    end: number,
+    value: number,
+    text?: string
+  ) => ({
+    owner: 'Vesna' as const,
+    name: 'Sword Essence',
+    max: 3,
+    about: 'what fills it',
+    value,
+    ...(text && { text }),
+    start,
+    end,
+  })
+  const sim = {
+    start: 100,
+    frames: 400,
+    buffWindows: [],
+    resources: [
+      window(0, 120, 0),
+      window(120, 200, 2),
+      window(200, 260, 2 + 1 / 6, '2 +1/6'),
+      window(260, 300, 2 + 1 / 6, '2 +1/6'),
+      window(300, 900, 0),
+    ],
+  } as unknown as SimulationResult
+
+  it('a steps track over the kept rotation, named by its kit, its value as its text reads', () => {
+    const [essence] = timelineTracks(sim)
+    expect(essence).toMatchObject({
+      owner: 'Vesna',
+      path: ['Vesna', 'Sword Essence'],
+      kind: 'steps',
+      group: 'kit',
+      max: 3,
+      resource: { name: 'Sword Essence', about: 'what fills it' },
+    })
+    expect(essence.segments).toEqual([
+      { start: 100, end: 120, value: '0' },
+      { start: 120, end: 200, value: '2' },
+      { start: 200, end: 300, value: '2.17', text: '2 +1/6' },
+      { start: 300, end: 500, value: '0' },
+    ])
+    expect(trackValueAt(essence, 250)).toBe('2.17')
+    expect(trackTextAt(essence, 250)).toBe('2 +1/6')
+    expect(trackTextAt(essence, 150)).toBe('2')
+  })
+
+  it('left out when it stays empty all rotation', () => {
+    expect(
+      timelineTracks({
+        ...sim,
+        resources: [window(0, 900, 0)],
+      } as unknown as SimulationResult)
+    ).toEqual([])
   })
 })

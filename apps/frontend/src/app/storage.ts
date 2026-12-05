@@ -1,4 +1,5 @@
 import { openAppStorage } from '@genshin-optimizer/common/database'
+import { currentBuild } from './updateCheck'
 
 /**
  * localStorage keys that stay there when the data move to IndexedDB: this device's settings and
@@ -13,6 +14,10 @@ const KEEP_LOCAL_KEYS = new Set([
   'GOGettingStartedHidden',
   'go_opt_gpu',
   'snow_effect_enabled',
+  'snow_intensity',
+  'share_sheet_theme',
+  'timeline_energy',
+  'notice_timed_er',
   'num_opt_workers',
   // (i18next's check that localStorage works: written and removed at once)
   'i18next.translate.boo',
@@ -39,5 +44,6 @@ export function openStorage() {
     name: 'juan-optimizer', // juanlab
     keepLocal,
     newTabKey: 'GONewTabDetection',
+    build: currentBuild,
   })
 }

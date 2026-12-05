@@ -241,7 +241,8 @@ export const kit = defineKit({
         s.fieldStart = ctx.now + 66
         s.fieldEnd = s.fieldStart + f
         // partyInBurst: 60 frames from each 30 frames of the field (refreshed while in it)
-        // (and A1: the active character's EM, from the same ticks)
+        // (and A1: the active character's EM, from the same ticks, the party's highest EM taken
+        // when the field goes up: the game's trigger reads it once, as gcsim's calcA1Buff does)
         for (let i = 30; i <= f; i += 30) {
           ctx.buff('Nahida', ['Nahida', 'partyInBurst'], 'on', 66 + i, 60)
           ctx.buff(
@@ -249,7 +250,18 @@ export const kit = defineKit({
             ['Nahida', 'condA1ActiveInBurst'],
             'on',
             66 + i,
-            60
+            60,
+            {
+              snapshot: [
+                {
+                  stat: 'eleMas',
+                  path: ['display', 'passive1', 'a1OptNode'],
+                  level: 'total',
+                  activeOnly: true,
+                },
+              ],
+              snapshotDelay: 66,
+            }
           )
         }
         s.withinFrom = s.fieldStart + 30

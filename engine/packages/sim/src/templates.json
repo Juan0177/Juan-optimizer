@@ -854,9 +854,9 @@
     "Anastasya-Mitya-Danica-Odette": {
       "kind": "stellarConduct",
       "members": ["Anastasya", "Mitya", "Danica", "Odette"],
-      "text": "Mitya E -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E -> Mitya",
+      "text": "Mitya E -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] N3 D E E E -> Mitya",
       "opener": "Danica E -> Mitya E -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E",
-      "seconds": 19.2,
+      "seconds": 19.1,
       "source": {
         "name": "Community calcs (beta)",
         "url": "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
@@ -867,7 +867,7 @@
       "members": ["Anastasya", "YaeMiko", "Danica", "Odette"],
       "text": "YaeMiko E E E -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E -> YaeMiko",
       "opener": "Danica E -> YaeMiko E E E -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E",
-      "seconds": 19.8,
+      "seconds": 18.4,
       "source": {
         "name": "Community calcs (beta)",
         "url": "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
@@ -883,7 +883,7 @@
       "members": ["Anastasya", "Alyosha", "Danica", "Odette"],
       "text": "Alyosha E Q -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E -> Alyosha",
       "opener": "Danica E -> Alyosha E Q -> Danica Q -> Odette E E -> Tsaritsa hE Q 2[N5 D] E E E",
-      "seconds": 19.6,
+      "seconds": 18.4,
       "source": {
         "name": "Community calcs (beta)",
         "url": "https://gwisted.com/games/genshin-impact/characters/tsaritsa"

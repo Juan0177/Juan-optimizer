@@ -44,6 +44,7 @@ import {
   useSimTeam,
 } from './rotationReplay'
 import { useAppliedRotation, useRotationSettings } from './rotationStore'
+import { settingsJson } from './settingsJson'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 import type { TeamOptUpdate } from './useTeamOpt'
 
@@ -209,15 +210,18 @@ function useTeamEnergyAuto(
   useEffect(() => {
     const source = teamOpt.energySource
     if (source === 'manual') return
+    // (not before the rotation's energy is worked out: the typed rotation time would be saved, then
+    // the played one, on every visit)
+    if (updating) return
     const newRotation = ready && teamOpt.energyRotation !== written
     if (source !== 'calculator' && !(ready && !source)) return
     const applied = teamOpt.energyCalculator
     const energyCalculator = calculatorOf(applied)
-    const json = JSON.stringify(energyCalculator)
+    const json = settingsJson(energyCalculator)
     if (
       source === 'calculator' &&
       !newRotation &&
-      json === JSON.stringify(applied)
+      json === settingsJson(applied)
     )
       return
     // (written once per change: if the saved settings come back different, the same inputs are
@@ -230,7 +234,7 @@ function useTeamEnergyAuto(
       o.energyCalculator = energyCalculator
       if (ready) o.energyRotation = written
     })
-  }, [teamOpt, ready, written, calculatorOf, setTeamOpt])
+  }, [teamOpt, ready, updating, written, calculatorOf, setTeamOpt])
 
   return { keys, own, zeroEnergy, written, ready, updating, calculatorOf }
 }

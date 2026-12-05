@@ -203,8 +203,16 @@ export function kqmProblemAttacks(
     const merged = new Map<string, TeamOptAttack>()
     for (const a of list) {
       const next: TeamOptAttack = { ...a }
-      if (a.states) next.states = prune(a.states)
-      if (a.limits) next.limits = prune(a.limits)
+      if (a.states) {
+        const p = prune(a.states)
+        if (p.length) next.states = p
+        else delete next.states
+      }
+      if (a.limits) {
+        const p = prune(a.limits)
+        if (p.length) next.limits = p
+        else delete next.limits
+      }
       if (a.reactionContributorStates)
         next.reactionContributorStates = Object.fromEntries(
           Object.entries(a.reactionContributorStates).map(([k, v]) => [

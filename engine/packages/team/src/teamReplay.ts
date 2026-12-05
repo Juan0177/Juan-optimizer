@@ -10,12 +10,13 @@ import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamOptMember } from './members'
 import { tabStartsWithoutEnergy } from './teamEnemy'
+import { writtenEnergy } from './writtenEnergy'
 import type { KqmPlayed, KqmReplayInput } from './writtenRotation'
 import {
   simTeamOf,
   simulateWritten,
+  simulateWrittenWithPlay,
   teamBurstEvery,
-  writtenEnergy,
 } from './writtenRotation'
 
 /**
@@ -53,14 +54,17 @@ export function writtenTeamReplay({
   includeEnergy?: boolean
 }):
   | ((
-      input: Pick<KqmReplayInput, 'gear' | 'overrides' | 'calculate'> & {
+      input: Pick<
+        KqmReplayInput,
+        'gear' | 'overrides' | 'calculate' | 'onPlay'
+      > & {
         constellations?: Partial<Record<CharacterKey, number>>
       }
     ) => KqmPlayed & { energy?: RotationEnergy })
   | undefined {
   if (!text.trim()) return undefined
   const own = simTeamOf(members, database)
-  return ({ gear, overrides, calculate, constellations }) => {
+  return ({ gear, overrides, calculate, constellations, onPlay }) => {
     const teamConstellations = constellations
       ? { ...own.constellations, ...constellations }
       : own.constellations
@@ -80,7 +84,9 @@ export function writtenTeamReplay({
       calculate,
       burstEvery: teamBurstEvery(teamOpt),
     }
-    const played = simulateWritten(playArgs)
+    const { played, play } = includeEnergy
+      ? simulateWrittenWithPlay(playArgs)
+      : { played: simulateWritten(playArgs), play: undefined }
     if (!played?.sim || !played.attacks)
       throw new Error(
         'The written rotation has no actions to play. Check the rotation text.'
@@ -88,6 +94,7 @@ export function writtenTeamReplay({
     warnings?.push(...played.rotation.warnings, ...played.sim.warnings)
     const sim = played.counted?.sim ?? played.sim
     const rotations = played.counted?.rotations ?? 1
+    onPlay?.(sim, rotations)
     const attacks = { ...teamOpt.attacks }
     for (const k of own.members)
       if (!sim.unsupported.includes(k)) attacks[k] = played.attacks[k] ?? []
@@ -98,13 +105,14 @@ export function writtenTeamReplay({
     const energyPlay =
       includeEnergy &&
       own.members.some((key) => isSacrificialWeapon(gear[key]?.weapon))
-        ? simulateWritten({
+        ? simulateWrittenWithPlay({
             ...playArgs,
             sacrificial: false,
             timelineOnly: true,
           })
         : undefined
-    const energySim = energyPlay?.counted?.sim ?? energyPlay?.sim
+    const energySim =
+      energyPlay?.played?.counted?.sim ?? energyPlay?.played?.sim
     const exactTime = sim.frames / 60 / rotations
     const field = fieldFrames(sim, own.members)
     return {
@@ -121,7 +129,8 @@ export function writtenTeamReplay({
           rotations,
           playArgs,
           played.fromStart === undefined,
-          tabStartsWithoutEnergy(database, teamId)
+          tabStartsWithoutEnergy(database, teamId),
+          energyPlay ? energyPlay.play : play
         ),
         ...(energySim && {
           energyRotationTime:

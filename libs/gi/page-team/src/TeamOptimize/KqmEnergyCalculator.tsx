@@ -1,6 +1,7 @@
 import {
-  calculateEnergyRecharge,
+  type calculateEnergyRecharge,
   energyCalcWeapons,
+  energyMethod,
   energySkillConstellation,
   energyWeaponPerBurst,
   isCalcEnergyWeapon,
@@ -56,6 +57,7 @@ import type { EnergyGear } from './energyEstimate'
 import { energyEstimate, kqmEnergyGear } from './energyEstimate'
 import { localizeDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { TimedErExplainer } from './TimedErNotice'
 import {
   EmptyLine,
   focusSx,
@@ -109,8 +111,9 @@ export function KqmEnergyCalculator({
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const keys = members.map((m) => m.characterKey)
   const [chosen, setChosen] = useState<CharacterKey | undefined>(keys[0])
+  const [explainerOpen, setExplainerOpen] = useState(false)
   const shown = chosen && keys.includes(chosen) ? chosen : keys[0]
-  const method = settings.method ?? 'average'
+  const method = energyMethod(settings)
   const methodStatus = timedEnergyStatus(keys, settings)
   const methodLabel = t('teamOpt.kqm.calc.method', 'Calculation method')
   const methodHelp =
@@ -194,7 +197,24 @@ export function KqmEnergyCalculator({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box>
-        <Label>{methodLabel}</Label>
+        <Label
+          aside={
+            <Link
+              component="button"
+              type="button"
+              onClick={() => setExplainerOpen(true)}
+              sx={{ fontSize: 12, ml: 'auto', ...focusSx }}
+            >
+              {t('teamOpt.timedEr.how', 'How it works')}
+            </Link>
+          }
+        >
+          {methodLabel}
+        </Label>
+        <TimedErExplainer
+          open={explainerOpen}
+          onClose={() => setExplainerOpen(false)}
+        />
         <Box sx={{ width: '100%', maxWidth: 360 }}>
           <Segmented
             aria-label={methodLabel}

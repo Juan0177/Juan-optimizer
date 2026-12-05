@@ -117,6 +117,7 @@ vi.mock('@genshin-optimizer/gi/stats', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/theme', () => ({
   giCtaSx: {},
+  isHolidaySeason: () => false,
   giTokens: {
     hairline: 'rgba(236, 229, 216, 0.08)',
     hairlineStrong: 'rgba(236, 229, 216, 0.16)',

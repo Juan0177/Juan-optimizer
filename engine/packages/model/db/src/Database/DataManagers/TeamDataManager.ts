@@ -44,6 +44,7 @@ import {
   teamEquipmentUndoSchema,
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
+import { membersAttacksOnly } from './teamAttacks'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
@@ -204,9 +205,18 @@ export class TeamDataManager extends DataManager<
     // (e.g. saving builds, renaming, editing enemy) skip re-parsing attacks and keep its reference.
     const previous = this.get(key)
     const rawTeamOpt = (obj as Team).teamOpt
-    const teamOpt = previous?.teamOpt
+    const settings = previous?.teamOpt
       ? validateTeamOptFrom(rawTeamOpt, previous.teamOpt)
       : validateTeamOpt(rawTeamOpt)
+    // (a member who left the team takes its attacks along; a team written before its members, as
+    // `import` validates it first, keeps them)
+    const members = loadoutData.flatMap((datum) =>
+      datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
+    )
+    const teamOpt =
+      settings && members.length
+        ? membersAttacksOnly(settings, members)
+        : settings
     const {
       enemyPreset,
       enemyHp,

@@ -352,6 +352,22 @@ export function turretParticles(
 }
 
 /**
+ * A Skill written held ("hE") where the kit's state takes the Skill button for an action of its own
+ * (`what`), played the same pressed or held: warned, so it is written as the press it is
+ */
+export function warnHeldPress(
+  ctx: SimContext,
+  name: string,
+  action: RotationAction,
+  what: string
+) {
+  if (action.hold)
+    ctx.warn(
+      `${name}: ${what} is pressed, not held: write "E" for it, not "${action.text}".`
+    )
+}
+
+/**
  * A member's chance to CRIT, for Energy that only a CRIT hit restores: its CRIT Rate when the
  * simulation calculates stats, else a typical build's 60%
  */
