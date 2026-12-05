@@ -3,7 +3,9 @@ import { KQM_CARD_DETAILS_H, KQM_CARD_NOTE_LINE } from './renderKqmCard'
 import type { VersionsCardData, VersionsCardMember } from './renderVersionsCard'
 import { versionsCardHeight } from './renderVersionsCard'
 
-const member = (over: Partial<VersionsCardMember> = {}): VersionsCardMember => ({
+const member = (
+  over: Partial<VersionsCardMember> = {}
+): VersionsCardMember => ({
   name: 'Mitya',
   constellation: 0,
   element: 'electro',

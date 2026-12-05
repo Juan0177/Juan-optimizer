@@ -1,3 +1,4 @@
+import { detailsBandHeight, drawDetailsBand } from './kqmSheetDetails' // juanlab
 import {
   chipsHeight,
   drawChips,
@@ -21,7 +22,11 @@ import {
 const W = SHEET_W
 const CW = W - 2 * M
 const withFooter = (k: SheetKit, s: SheetModel, bodyBottom: number) =>
-  bodyBottom + GAP + footerHeight(k, footerOf(k, s), CW) + M
+  bodyBottom +
+  GAP +
+  detailsBandHeight(s) +
+  footerHeight(k, footerOf(k, s), CW) +
+  M
 const memberLabel = (m: SheetModel['members'][number]) =>
   `${m.level !== undefined ? `Lv. ${m.level} · ` : ''}C${m.constellation} ${m.name}`
 const weaponLabel = (m: SheetModel['members'][number]) =>
@@ -256,7 +261,13 @@ export const hero: SheetLayout = {
         { size: 21, weight: 700 }
       )
     })
-    drawFooter(k, footerOf(k, s, img), M, TOP + bodyH + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, TOP + bodyH + GAP),
+      CW
+    )
   },
 }
 
@@ -370,7 +381,7 @@ function rule(k: SheetKit, x: number, y: number, w: number) {
 }
 
 export const bento: SheetLayout = {
-  height: (k, s) => bentoGrid(k, s).bottom + M,
+  height: (k, s) => bentoGrid(k, s).bottom + M + detailsBandHeight(s),
   draw: (k, s, img) => {
     const { ctx, theme } = k
     const { data, members, largest } = s
@@ -623,6 +634,8 @@ export const bento: SheetLayout = {
         )
       })
     }
+    // juanlab: the detailed view's band under the tiles
+    drawDetailsBand(k, s, img, grid.bottom + GAP)
   },
 }
 
@@ -754,6 +767,12 @@ export const banner: SheetLayout = {
         BANNER.total
       )
     })
-    drawFooter(k, footerOf(k, s, img), M, TOP + bannerTableH(s) + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, TOP + bannerTableH(s) + GAP),
+      CW
+    )
   },
 }

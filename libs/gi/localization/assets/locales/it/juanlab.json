@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-05",
+        "title": "Vista dettagliata con tutti i temi",
+        "summary": "La card dettagliata ora si può fare con tutti i 14 temi delle immagini.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Vista dettagliata nei temi**: con i temi di Stellar le statistiche principali e fuori combattimento di ogni membro compaiono in una fascia tra la tabella e il piè di pagina, nei colori e nel carattere del tema (prima la vista dettagliata usava sempre la card classica). Vale anche per l'immagine del confronto tra versioni, dove le statistiche sono sotto i set di ogni membro.",
+              "Nei temi di Stellar le quote dei membri sono scritte all'italiana (88,0%)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-05",
         "title": "Aggiornamento a Stellar Optimizer 1.69.0",
         "summary": "Arrivano le versioni da 1.63.1 a 1.69.0 di Stellar Optimizer, più le novità non ancora rilasciate (ER a tempo predefinita, cronologia dettagliata).",
         "sections": [

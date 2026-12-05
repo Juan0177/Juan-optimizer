@@ -8,6 +8,7 @@ import {
   paintPage,
   SHEET_W,
   type SheetImages,
+  setSheetLocale,
   sheetKit,
   sheetTitle,
 } from './kqmSheetKit'
@@ -338,6 +339,8 @@ type FitOpts = {
   weight: number
   maxWidth: number
   minSize: number
+  /** another type family (a theme's) */
+  family?: string
 }
 /**
  * Figures in even slots (tabular, so a column's digits line up: the font's are proportional), as
@@ -351,7 +354,7 @@ function tabularFit(
 ) {
   const runs = value.match(/\d|\D+/g) ?? []
   const measure = (px: number) => {
-    ctx.font = `${opts.weight} ${px}px ${FONT}`
+    ctx.font = `${opts.weight} ${px}px ${opts.family ?? FONT}`
     const slot = Math.max(...[...DIGITS].map((d) => ctx.measureText(d).width))
     const widths = runs.map((r) =>
       DIGITS.includes(r) ? slot : ctx.measureText(r).width
@@ -385,6 +388,26 @@ function tabularInk(
 }
 
 /**
+ * juanlab: how a detailed block looks: the classic sheet's ink on its pale cells, or a theme's
+ * (its text, muted text, mark for a change, rule and type)
+ */
+export type KqmDetailsLook = {
+  text: string
+  secondary: string
+  changed: string
+  changedTint: string
+  rule: string
+  family?: string
+}
+const CLASSIC_DETAILS: KqmDetailsLook = {
+  text: TEXT,
+  secondary: SECONDARY,
+  changed: KQM_CHANGED,
+  changedTint: CHANGED_TINT,
+  rule: 'rgba(78, 96, 128, 0.28)',
+}
+
+/**
  * A member's detailed block (its top at `y`): the main stats' title and rows, a rule, the stats'
  * title and rows; each row its label at the left and its value at the right, the label made to
  * fit beside the value. `col` wide: the KQM sheet's member column, or another sheet's (the versions
@@ -395,12 +418,14 @@ export function drawKqmCardDetails(
   d: KqmCardDetails,
   x: number,
   y: number,
-  col = COL
+  col = COL,
+  look: KqmDetailsLook = CLASSIC_DETAILS
 ) {
+  const family = look.family ?? FONT
   const fitWidth = (value: string, opts: FitOpts) => {
     let px = opts.size
     const at = (size: number) => {
-      ctx.font = `${opts.weight} ${size}px ${FONT}`
+      ctx.font = `${opts.weight} ${size}px ${family}`
       return ctx.measureText(value).width
     }
     while (px > opts.minSize && at(px) > opts.maxWidth) px--
@@ -425,7 +450,8 @@ export function drawKqmCardDetails(
     ink(ctx, text, left, mid(ty, DETAILS_TITLE, 12), {
       size: 12,
       weight: 600,
-      color: SECONDARY,
+      color: look.secondary,
+      family,
       align: 'left',
       maxWidth: avail,
       // (a narrower column, the versions sheet's: smaller rather than cut short)
@@ -438,12 +464,13 @@ export function drawKqmCardDetails(
     ry: number,
     { figures, changed }: { figures: boolean; changed?: boolean }
   ) => {
-    if (changed) fillCell(x + 6, ry, col - 12, DETAILS_ROW, CHANGED_TINT)
+    if (changed) fillCell(x + 6, ry, col - 12, DETAILS_ROW, look.changedTint)
     const weight = changed ? 700 : 600
     const valueAt = (px: number, maxWidth: number) => ({
       size: px,
       weight,
-      color: changed ? KQM_CHANGED : TEXT,
+      color: changed ? look.changed : look.text,
+      family,
       maxWidth,
       minSize: Math.min(px, DETAILS_MIN),
     })
@@ -452,7 +479,7 @@ export function drawKqmCardDetails(
         ? tabularFit(ctx, value, valueAt(px, Number.POSITIVE_INFINITY)).width
         : fitWidth(value, valueAt(px, Number.POSITIVE_INFINITY))
     const labelWidth = (px: number) => {
-      ctx.font = `400 ${px}px ${FONT}`
+      ctx.font = `400 ${px}px ${family}`
       return ctx.measureText(label).width
     }
     // (label and value together at the largest size both fit, down to the smallest: a changed
@@ -473,7 +500,8 @@ export function drawKqmCardDetails(
     ink(ctx, label, left, base, {
       size: px,
       weight: 400,
-      color: TEXT,
+      color: look.text,
+      family,
       maxWidth: Math.max(1, avail - valueW - DETAILS_GAP),
       minSize: Math.min(px, 9),
     })
@@ -487,13 +515,7 @@ export function drawKqmCardDetails(
     row(main.slot, main.stat, ry, { figures: false })
     ry += DETAILS_ROW
   }
-  fillCell(
-    left,
-    ry + DETAILS_RULE / 2 - 0.5,
-    avail,
-    1,
-    'rgba(78, 96, 128, 0.28)'
-  )
+  fillCell(left, ry + DETAILS_RULE / 2 - 0.5, avail, 1, look.rule)
   ry += DETAILS_RULE
   title(d.statsTitle, ry)
   ry += DETAILS_TITLE
@@ -531,17 +553,16 @@ const SITE_MARK = 'apple-touch-icon.png'
 
 /**
  * A KQM result as a theorycrafting sheet to share, in one of the sheet's themes (`kqmSheetThemes`).
- * juanlab: `paper` (the default) is the classic sheet, with the detailed view's stats, the
- * comparisons' marks and the numbers in the site's language; a detailed sheet is drawn so in any
- * theme. The other themes are Stellar's layouts.
+ * juanlab: `paper` (the default) is the classic sheet, with the comparisons' marks and the numbers
+ * in the site's language. The other themes are Stellar's layouts, the detailed view's stats in a
+ * band of their own (`kqmSheetDetails`).
  */
 export async function renderKqmCard(
   data: KqmCardData,
   themeId: KqmSheetThemeId = 'paper',
   scale = 2
 ): Promise<HTMLCanvasElement> {
-  if (themeId !== 'paper' && !data.members.some((m) => m.details))
-    return renderThemedKqmCard(data, themeId, scale)
+  if (themeId !== 'paper') return renderThemedKqmCard(data, themeId, scale)
   const [images] = await Promise.all([loadKqmCardImages(data), loadShareFont()])
   await document.fonts?.ready
 
@@ -1176,6 +1197,8 @@ async function renderThemedKqmCard(
     field: members.some((m) => m.field),
     largest: Math.max(0.0001, ...members.map((m) => m.share)),
   }
+  // (juanlab: its percents in the language of its figures)
+  setSheetLocale(data.locale)
   // (its height first: measured with the same type the picture uses)
   const scratch = offscreen(8, 8).getContext('2d')
   if (!scratch) throw new Error('Canvas is not supported')

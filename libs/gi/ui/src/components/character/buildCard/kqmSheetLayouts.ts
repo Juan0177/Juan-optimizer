@@ -1,3 +1,4 @@
+import { detailsBandHeight, drawDetailsBand } from './kqmSheetDetails' // juanlab
 import {
   drawFooter,
   footerHeight,
@@ -6,6 +7,7 @@ import {
   SHEET_W,
   type SheetImages,
   type SheetKit,
+  sheetPct,
   TITLE_H,
 } from './kqmSheetKit'
 import type { KqmCardData, KqmCardMember } from './renderKqmCard'
@@ -53,9 +55,13 @@ export function footerOf(k: SheetKit, s: SheetModel, img?: SheetImages) {
   }
 }
 const withFooter = (k: SheetKit, s: SheetModel, bodyBottom: number) =>
-  bodyBottom + GAP + footerHeight(k, footerOf(k, s), CW) + M
+  bodyBottom +
+  GAP +
+  detailsBandHeight(s) +
+  footerHeight(k, footerOf(k, s), CW) +
+  M
 
-export const pct = (share: number) => `${(share * 100).toFixed(1)}%`
+export const pct = (share: number) => sheetPct(share)
 const memberLabel = (m: KqmCardMember) =>
   `${m.level !== undefined ? `Lv. ${m.level} · ` : ''}C${m.constellation} ${m.name}`
 const setsLabel = (m: KqmCardMember) =>
@@ -199,7 +205,13 @@ export const columns: SheetLayout = {
     const totalY = TOP + (n + 1) * rowH
     totals(totalY, L.total, data.total, L.dpr)
     if (data.dps) totals(totalY + rowH, data.seconds ?? '', data.dps, L.dps)
-    drawFooter(k, footerOf(k, s, img), M, TOP + blockH + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, TOP + blockH + GAP),
+      CW
+    )
   },
 }
 
@@ -387,7 +399,13 @@ export const roster: SheetLayout = {
       fieldColumn: true,
       totals: true,
     })
-    drawFooter(k, footerOf(k, s, img), M, bottom + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, bottom + GAP),
+      CW
+    )
   },
 }
 
@@ -436,7 +454,13 @@ export const scoreboard: SheetLayout = {
       fieldColumn: false,
       totals: false,
     })
-    drawFooter(k, footerOf(k, s, img), M, bottom + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, bottom + GAP),
+      CW
+    )
   },
 }
 
@@ -555,6 +579,12 @@ export const matrix: SheetLayout = {
         MATRIX_ROWS.team
       )
     })
-    drawFooter(k, footerOf(k, s, img), M, TOP + tableH + GAP, CW)
+    drawFooter(
+      k,
+      footerOf(k, s, img),
+      M,
+      drawDetailsBand(k, s, img, TOP + tableH + GAP),
+      CW
+    )
   },
 }
