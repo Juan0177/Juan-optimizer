@@ -1,8 +1,10 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
+import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import type { TimelineTrack } from './timelineModel'
 import {
   appliedElement,
+  attackKey,
   coveredRotations,
   groupArrivals,
   measuredPlay,
@@ -395,5 +397,83 @@ describe('measuredPlay and measuredRange', () => {
     expect(m.total).toBeCloseTo(150)
     expect(m.frames).toBeCloseTo(0.5 * 60 + 0.5 * 90)
     expect(m.share).toBeCloseTo(150 / 625)
+  })
+})
+
+describe('attackKey', () => {
+  const held = {
+    Flins: { weapon: 'CalamityQueller', sets: { NightOfTheSkysUnveiling: 4 } },
+    Ineffa: {
+      weapon: 'FracturedHalo',
+      sets: { AubadeOfMorningstarAndMoon: 4 },
+    },
+    Sucrose: { weapon: 'WanderingEvenstar', sets: { ViridescentVenerer: 4 } },
+  }
+  const sucroseA4 = {
+    characterKey: 'Sucrose',
+    recipient: 'Ineffa',
+    level: 'total',
+    buff: { owner: 'Sucrose', path: ['Sucrose', 'skillHit'] },
+    stat: 'eleMas',
+    path: ['display', 'passive2', 'asc4OptNode'],
+    onField: 'Sucrose',
+  } as const
+  const played = (
+    states: TeamOptAttack['states'],
+    snapshots: NonNullable<TeamOptAttack['statSnapshots']>,
+    contributor: TeamOptAttack['states'] = []
+  ): TeamOptAttack => ({
+    path: ['reaction', 'lunarcharged'],
+    hits: 1,
+    hitMode: 'avgHit',
+    onField: 'Flins',
+    states,
+    statSnapshots: snapshots,
+    reactionContributorStates: { Ineffa: contributor },
+  })
+  const kit = {
+    owner: 'Sucrose',
+    path: ['Sucrose', 'skillHit'],
+    value: '',
+  } as const
+  const moon = (value: string) =>
+    ({
+      owner: 'Flins',
+      path: ['NightOfTheSkysUnveiling', '4GleamingMoon'],
+      value,
+    }) as const
+  const candidate = {
+    owner: 'Flins',
+    path: ['Instructor', 'set4'],
+    value: 'on',
+  } as const
+
+  // (a run's replay plays every allowed set and weapon as a candidate: its attacks name them, the
+  // timeline's play of the shown builds does not)
+  it('leaves out gear the builds do not hold, in stat snapshots and reaction contributors too', () => {
+    const run = played(
+      [kit, candidate],
+      [
+        { ...sucroseA4, states: [kit, moon('on'), candidate] },
+        {
+          ...sucroseA4,
+          buff: { owner: 'Flins', path: ['PaleFlame', 'stacks'] },
+          states: [kit],
+        },
+      ],
+      [{ owner: 'Ineffa', path: ['PaleFlame', 'stacks'], value: '1' }]
+    )
+    const timeline = played(
+      [kit],
+      [{ ...sucroseA4, states: [kit, moon('on')] }]
+    )
+    expect(attackKey(run, held)).toBe(attackKey(timeline, held))
+    expect(attackKey(run, held, true)).toBe(attackKey(timeline, held, true))
+  })
+  it('tells apart a held set’s state in a stat snapshot', () => {
+    const on = played([kit], [{ ...sucroseA4, states: [kit, moon('on')] }])
+    const off = played([kit], [{ ...sucroseA4, states: [kit, moon('')] }])
+    expect(attackKey(on, held)).not.toBe(attackKey(off, held))
+    expect(attackKey(on, held, true)).toBe(attackKey(off, held, true))
   })
 })

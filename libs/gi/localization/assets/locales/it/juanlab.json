@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Aggiornamento a Stellar Optimizer 1.76.3",
+        "summary": "Arrivano le correzioni di Stellar Optimizer dalla 1.76.1 alla 1.76.3: KQM e cronologia della rotazione più precisi.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM** valuta set e armi con la Ricarica energia e le rolls CRIT che servirebbero a ciascuno: i set senza Ricarica energia (come Night of the Sky's Unveiling) e i set 4★ non vengono più scartati prima della ricerca.",
+              "Con **DPS stabile** la cronologia sotto i risultati mostra tutte le rotazioni giocate, segnando quelle contate, come nell'editor della rotazione.",
+              "Il DPS «finora» della cronologia ora corrisponde al risultato anche con le istantanee delle statistiche."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Gli elementi nel caricamento",
         "summary": "Nel buco dell'anello del caricamento c'è l'elemento della fase in corso.",
         "sections": [

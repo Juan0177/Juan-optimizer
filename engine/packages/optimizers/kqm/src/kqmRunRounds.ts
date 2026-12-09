@@ -23,6 +23,7 @@ import {
 import type { KqmRunProblems } from './kqmRunProblems'
 import type { Counter, KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
+import { createProblemScreener } from './kqmScreen'
 import {
   CRIT_ROUNDS,
   contendersOf,
@@ -123,6 +124,8 @@ export function createKqmRunRounds(
     // soon as it is among the best few so far (most of them stay)
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
     const screened: { weapon: KqmWeapon; score: Score }[] = []
+    const rawScreened: { weapon: KqmWeapon; score: Score }[] = []
+    const spaceMains = spaces.get(ck)!.mains
     const allowed = weaponsFor(ck, state)
     // Keep a bounded prefetch window ahead of the loop so builder workers stay saturated
     // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
@@ -143,7 +146,12 @@ export function createKqmRunRounds(
       enqueueProblem(i + PREFETCH)
       if (!problem) continue
       built.set(`${weapon.key}@${weapon.refinement}`, problem)
-      const score = scoreOf(problem, kqmValues(current))
+      rawScreened.push({ weapon, score: scoreOf(problem, kqmValues(current)) })
+      const score = createProblemScreener(
+        problem,
+        current,
+        spaceMains
+      )(current.sets)
       screened.push({ weapon, score })
       const found = searchWith(ck, weapon, state, problem, {
         setsList: [current.sets],
@@ -159,7 +167,7 @@ export function createKqmRunRounds(
     }
     progressState.tried += allowed.length
     screened.sort((a, b) => compareScores(a.score, b.score))
-    weaponScreens.set(ck, screened)
+    weaponScreens.set(ck, rawScreened)
     const weapons = screened.slice(0, WEAPONS_SEARCHED).map((s) => s.weapon)
     if (
       allowed.some((w) => w.key === current.weapon.key) &&
@@ -187,7 +195,7 @@ export function createKqmRunRounds(
     weaponScreens.set(
       ck,
       weaponScreen(
-        screened,
+        rawScreened,
         results.map(([top]) => top)
       )
     )
@@ -219,8 +227,7 @@ export function createKqmRunRounds(
       if (!space || !build) continue
       const problem = await problemFor(ck, build.weapon, builds)
       if (!problem) continue
-      const value = (sets: KqmSets) =>
-        scoreOf(problem, kqmValues({ ...build, sets }))
+      const value = createProblemScreener(problem, build, space.mains)
       // (a weapon or set that gives the team Energy stays: what it frees teammates is found when
       // they are searched again)
       const screen = weaponScreens.get(ck) ?? []
