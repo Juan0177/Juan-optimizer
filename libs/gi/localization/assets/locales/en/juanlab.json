@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Update to Stellar Optimizer 1.76.3",
+        "summary": "Stellar Optimizer's fixes from 1.76.1 to 1.76.3 arrive: more accurate KQM and rotation timeline.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM** screens sets and weapons with the Energy Recharge and CRIT rolls each would take: sets without Energy Recharge (like Night of the Sky's Unveiling) and 4★ sets are no longer dropped before the search.",
+              "Under **Steady DPS** the timeline below the results shows every rotation played, the counted ones marked, as the rotation writer does.",
+              "The timeline's DPS so far now matches the result with stat snapshots too."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Elements in the loading screen",
         "summary": "The loading ring's gap now holds the element of the current stage.",
         "sections": [

@@ -3,13 +3,11 @@ import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
-  KqmMains,
   KqmSetSearch,
   KqmSets,
   KqmSetTask,
 } from '@genshin-optimizer/gi/solver'
 import {
-  cappedRolls,
   compareScores,
   KqmSearchCancelled,
   queueKqmSetTasks,
@@ -21,6 +19,7 @@ import { kqmMainValues, kqmSetsId, kqmValues, pref } from './kqmArtifacts'
 import { buildKqmProblem } from './kqmBuild'
 import type { KqmRunProblems } from './kqmRunProblems'
 import type { KqmRunSettings } from './kqmRunSettings'
+import { createProblemScreener } from './kqmScreen'
 import {
   PROBLEMS_KEPT,
   SEARCHES_KEPT,
@@ -220,14 +219,10 @@ export function createKqmRunSearches(
   const setCombos = (
     problem: Problem,
     space: MemberSpace,
-    current: KqmBuild
+    current: KqmBuild,
+    screen?: (sets: KqmSets) => Score
   ): KqmSets[] => {
-    const { rolls, standard } = current
-    const value = (sets: KqmSets) =>
-      scoreOf(
-        problem,
-        kqmValues({ sets, mains: current.mains, rolls, standard })
-      )
+    const value = screen ?? createProblemScreener(problem, current, space.mains)
     const kept = twoPieceClasses(
       space.two,
       (k) => value({ [k]: 2 }),
@@ -261,22 +256,18 @@ export function createKqmRunSearches(
   ): Promise<{ build: KqmBuild; score: Score }[]> => {
     const space = spaces.get(ck)!
     const current = state[ck]!
-    const evalPick = (sets: KqmSets, mains: KqmMains) =>
-      scoreOf(
-        problem,
-        kqmValues({
-          sets,
-          mains,
-          rolls: cappedRolls(current.rolls, mains, current.standard),
-          standard: current.standard,
-        })
-      )
-    const combos = setsList ?? setCombos(problem, space, current)
-    // sets screened with the current main stats and rolls
-    const screened = combos
-      .map((sets) => ({ sets, score: evalPick(sets, current.mains) }))
-      .sort((a, b) => compareScores(a.score, b.score))
-      .slice(0, setsKept)
+    const screen =
+      !setsList || setsList.length > setsKept
+        ? createProblemScreener(problem, current, space.mains)
+        : undefined
+    const combos = setsList ?? setCombos(problem, space, current, screen)
+    const screened =
+      combos.length <= setsKept
+        ? combos.map((sets) => ({ sets }))
+        : combos
+            .map((sets) => ({ sets, score: screen!(sets) }))
+            .sort((a, b) => compareScores(a.score, b.score))
+            .slice(0, setsKept)
     return Promise.all(
       screened.map(({ sets }) => setSearch(ck, problem, sets, counter))
     ).then((found) =>

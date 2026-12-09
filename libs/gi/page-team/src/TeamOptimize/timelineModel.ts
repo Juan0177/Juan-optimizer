@@ -1,13 +1,19 @@
 import type { EnergyGauge } from '@genshin-optimizer/engine/energy'
 import type {
   SimBuffOwner,
+  SimGear,
   SimHit,
   SimResourceWindow,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
 import { polestarBonus } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allCharacterKeys,
+  allWeaponKeys,
+} from '@genshin-optimizer/gi/consts'
+import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { BuffEffect } from './buffs'
 
@@ -609,4 +615,83 @@ export function groupArrivals(arrivals: readonly EnergyArrival[]) {
     else groups.push([arrival])
   }
   return groups
+}
+
+const WEAPON_KEYS: ReadonlySet<string> = new Set(allWeaponKeys)
+const SET_KEYS: ReadonlySet<string> = new Set(allArtifactSetKeys)
+
+type GearRef = { owner: string; path: string[] }
+
+/**
+ * Keep only kit/team entries and entries for gear the shown builds actually hold: a run's attacks
+ * include states/limits for candidate gear from the replay, while the timeline plays only the
+ * shown builds.
+ */
+function filterHeldRefs<T extends GearRef>(
+  list: readonly T[] | undefined,
+  held: Partial<Record<CharacterKey, SimGear>> | undefined
+) {
+  if (!list?.length) return []
+  return list.filter((entry) => {
+    if (entry.owner === 'team') return true
+    const gear = held?.[entry.owner as CharacterKey]
+    const key = entry.path[0]
+    if (!gear || !key) return true
+    if (WEAPON_KEYS.has(key)) return gear.weapon === key
+    if (SET_KEYS.has(key)) return !!gear.sets?.[key]
+    return true
+  })
+}
+
+const isGearRef = (entry: GearRef) =>
+  entry.owner !== 'team' &&
+  (WEAPON_KEYS.has(entry.path[0]) || SET_KEYS.has(entry.path[0]))
+
+/**
+ * An attack's key, with its buff states and limits for the held gear (`anyGear`: with no gear's),
+ * its stat snapshots' and reaction contributors' too: a timeline hit is priced by the run's attack
+ * with the same key
+ */
+export function attackKey(
+  attack: TeamOptAttack,
+  held?: Partial<Record<CharacterKey, SimGear>>,
+  anyGear = false
+) {
+  const refs = <T extends GearRef>(list: readonly T[] | undefined) =>
+    anyGear
+      ? (list ?? []).filter((entry) => !isGearRef(entry))
+      : filterHeldRefs(list, held)
+  const stateKeys = (list: TeamOptAttack['states']) =>
+    refs(list)
+      .map((s) => `${s.owner}|${s.path.join('.')}=${s.value}`)
+      .sort()
+  const {
+    hits,
+    limits,
+    states,
+    statSnapshots,
+    reactionContributorStates,
+    ...rest
+  } = attack
+  return JSON.stringify({
+    ...rest,
+    states: stateKeys(states),
+    limits: refs(limits)
+      .map(
+        (l) =>
+          `${l.owner}|${l.path.join('.')}=${l.hits <= 0 ? '0' : (l.hits / (hits || 1)).toFixed(3)}`
+      )
+      .sort(),
+    statSnapshots: statSnapshots
+      ?.filter(({ buff }) => !buff || refs([buff]).length)
+      .map((snapshot) => ({ ...snapshot, states: stateKeys(snapshot.states) })),
+    reactionContributorStates:
+      reactionContributorStates &&
+      Object.fromEntries(
+        Object.entries(reactionContributorStates).map(([ck, list]) => [
+          ck,
+          stateKeys(list),
+        ])
+      ),
+  })
 }
