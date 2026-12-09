@@ -19,7 +19,7 @@ import urllib.request
 
 FILE = 'libs/gi/localization/assets/locales/en/juanlab.json'
 SITE_URL = 'https://juan0177.github.io/Juan-optimizer/'
-COLOR = 0x8B7CF6  # JuanLab's purple
+COLOR = 0x9BEF4D  # the green of JuanLab's #changelog posts
 TITLE_MAX = 256
 DESCRIPTION_MAX = 4000  # Discord allows 4096 in an embed's description
 MAX_POSTS = 5  # per run, so a big merge does not flood the channel
@@ -41,7 +41,11 @@ def key(entry: dict) -> tuple[str, str]:
 
 
 def embed(entry: dict, labels: dict) -> dict:
-    title = f"Juan-optimizer · {entry.get('title', '')}"
+    name = entry.get('title', '')
+    # (as in the channel: "Juan-optimizer · update to Stellar Optimizer 1.76.0", other titles as written)
+    if name.startswith('Update to '):
+        name = 'u' + name[1:]
+    title = f'Juan-optimizer · {name}'
     if len(title) > TITLE_MAX:
         title = title[: TITLE_MAX - 1] + '…'
     lines = [entry['summary']] if entry.get('summary') else []
@@ -69,7 +73,6 @@ def embed(entry: dict, labels: dict) -> dict:
         'url': SITE_URL,
         'description': '\n'.join(lines),
         'color': COLOR,
-        'footer': {'text': f"Juan-optimizer · changelog · {entry.get('date', '')}"},
     }
 
 
