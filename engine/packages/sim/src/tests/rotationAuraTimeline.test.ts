@@ -36,4 +36,27 @@ describe('the enemy’s auras over time', () => {
     expect(sim.auras!.some((a) => 'frozen' in a.auras)).toBe(true)
     expect(run('Kaeya E', ['Kaeya'], false).auras).toBeUndefined()
   })
+  it('records the hits that applied their element, through their ICD', () => {
+    const sim = run('Lisa N4 N4', ['Lisa'])
+    const applying = sim.hits.filter(
+      (h) =>
+        h.applies &&
+        h.element === 'electro' &&
+        h.t >= sim.start &&
+        h.t <= sim.start + sim.frames
+    )
+    const applied = sim.applications!
+    expect(applied.length).toBeGreaterThan(0)
+    expect(applied.length).toBeLessThan(applying.length)
+    for (const a of applied)
+      expect(
+        applying.some(
+          (h) =>
+            h.t === a.t &&
+            h.characterKey === a.characterKey &&
+            h.label === a.label
+        )
+      ).toBe(true)
+    expect(run('Lisa N4', ['Lisa'], false).applications).toBeUndefined()
+  })
 })

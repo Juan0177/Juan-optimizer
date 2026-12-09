@@ -397,6 +397,79 @@ export function rotationBuffDefaults(
   })
 }
 
+type HitAttacks = Map<SimHit, { characterKey: CharacterKey; index: number }>
+const mergeKey = (member: string, attack: TeamOptAttack) =>
+  JSON.stringify([member, { ...attack, hits: undefined }])
+
+/**
+ * Samples' attacks as one list: an attack the same in several samples is one, its hits by each
+ * sample's probability; with `hitAttacks`, every sample's hits' attack in that list
+ */
+function mergedSamples(
+  samples: NonNullable<SimulationResult['samples']>,
+  current: Parameters<typeof rotationAttacks>[1],
+  declared: { owner: SimBuffOwner; path: string[] }[],
+  explicitGear: boolean,
+  hitAttacks?: HitAttacks
+): Partial<Record<CharacterKey, TeamOptAttack[]>> {
+  // A buff that exists only in one sample must still be explicitly off in
+  // the others, including when the saved loadout/default has it enabled.
+  const refs = [...declared]
+  const known = new Set(declared.map(refKey))
+  for (const { result } of samples) collectBuffRefs(result, refs, known)
+  const groups = new Map<
+    string,
+    { member: CharacterKey; attack: TeamOptAttack; index: number }
+  >()
+  const hitKeys: [SimHit, string][] = []
+  for (const { probability, result } of samples) {
+    const own: HitAttacks | undefined = hitAttacks && new Map()
+    const attacks = rotationAttacks(result, current, refs, own, explicitGear)
+    for (const [member, list] of Object.entries(attacks))
+      for (const attack of list) {
+        const group = groups.get(mergeKey(member, attack))
+        if (group) group.attack.hits += attack.hits * probability
+        else
+          groups.set(mergeKey(member, attack), {
+            member: member as CharacterKey,
+            attack: { ...attack, hits: attack.hits * probability },
+            index: 0,
+          })
+      }
+    for (const [hit, at] of own ?? []) {
+      const attack = attacks[at.characterKey]?.[at.index]
+      if (attack) hitKeys.push([hit, mergeKey(at.characterKey, attack)])
+    }
+  }
+  const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
+  for (const group of groups.values()) {
+    group.index = (out[group.member] ??= []).push(group.attack) - 1
+  }
+  for (const [hit, key] of hitKeys) {
+    const group = groups.get(key)
+    if (group)
+      hitAttacks?.set(hit, { characterKey: group.member, index: group.index })
+  }
+  return out
+}
+
+/**
+ * The simulation's attacks as `rotationAttacks` lists them, samples merged, and every hit's
+ * attack among them, each sample's hits too: what a figure over all the samples reads a hit's
+ * damage from
+ */
+export function sampledAttacks(
+  sim: SimulationResult,
+  current?: (owner: SimBuffOwner, path: string[]) => string | undefined,
+  explicitGear = false
+) {
+  const hitAttacks: HitAttacks = new Map()
+  const attacks = sim.samples
+    ? mergedSamples(sim.samples, current, [], explicitGear, hitAttacks)
+    : rotationAttacks(sim, current, [], hitAttacks, explicitGear)
+  return { attacks, hitAttacks }
+}
+
 /**
  * The simulation as Team Optimize attacks: hits of the same node, member on the field and buff
  * states are one attack; each modelled buff is set on (`states`) or off (a 0-hit `limits` entry)
@@ -418,35 +491,8 @@ export function rotationAttacks(
   /** Keep simulated gear states independent of defaults derived from the attack list. */
   explicitGear = false
 ): Partial<Record<CharacterKey, TeamOptAttack[]>> {
-  if (sim.samples) {
-    // A buff that exists only in one sample must still be explicitly off in
-    // the others, including when the saved loadout/default has it enabled.
-    const refs = [...declared]
-    const known = new Set(declared.map(refKey))
-    for (const { result } of sim.samples) collectBuffRefs(result, refs, known)
-    const groups = new Map<
-      string,
-      { member: CharacterKey; attack: TeamOptAttack }
-    >()
-    for (const { probability, result } of sim.samples)
-      for (const [member, attacks] of Object.entries(
-        rotationAttacks(result, current, refs, undefined, explicitGear)
-      ))
-        for (const attack of attacks) {
-          const key = JSON.stringify([member, { ...attack, hits: undefined }])
-          const group = groups.get(key)
-          if (group) group.attack.hits += attack.hits * probability
-          else
-            groups.set(key, {
-              member: member as CharacterKey,
-              attack: { ...attack, hits: attack.hits * probability },
-            })
-        }
-    const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
-    for (const { member, attack } of groups.values())
-      (out[member] ??= []).push(attack)
-    return out
-  }
+  if (sim.samples)
+    return mergedSamples(sim.samples, current, declared, explicitGear)
   const { refs, keys, stateAt, valuesFrom, lateAt, offOnly, givenSnapshots } =
     buffStates(sim, declared, current)
   const groups = new Map<

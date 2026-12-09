@@ -18,6 +18,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import {
   kqmCircletKeys,
   kqmGobletKeys,
+  kqmLockedSets,
   kqmSandsKeys,
   kqmSets,
 } from './kqmArtifacts'
@@ -96,7 +97,9 @@ export function memberSpace(
   kqm: TeamOptKqm
 ): MemberSpace {
   const { characterKey } = member
-  const sets = kqmSets().filter((k) => !kqm.excludedSets?.includes(k))
+  const sets =
+    kqmLockedSets(characterKey, kqm) ??
+    kqmSets().filter((k) => !kqm.excludedSets?.includes(k))
   const goblet = kqmGobletKeys(getCharEle(characterKey))
   return {
     member,

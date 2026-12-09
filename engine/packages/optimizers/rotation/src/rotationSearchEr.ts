@@ -24,7 +24,7 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import { kqmRollCaps } from '@genshin-optimizer/gi/solver'
+import { kqmRollCaps, kqmTier } from '@genshin-optimizer/gi/solver'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { RotationScore } from './rotationSearch'
 
@@ -213,7 +213,10 @@ function kqmSandsPrice(
   const plain = damageOf(plainBuild)
   const withEr = damageOf(erBuild)
   if (plain === undefined || withEr === undefined) return undefined
-  const distributed = kqmBuildRarity(build).rolls
+  // (Custom's own rolls are set: none to move onto ER)
+  const distributed = kqmTier(build.standard)?.own
+    ? 0
+    : kqmBuildRarity(build).rolls
   return {
     worn,
     er:

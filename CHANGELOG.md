@@ -4,6 +4,169 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.75.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.75.0) (2026-12-09)
+
+### New
+
+- Team optimize tells you when a member's own build (entered stats, an Enka import or a team link) has another constellation or other talent levels than their character page. The build's are the ones played; one click moves it to the page's, with its entered stats kept.
+
+### Improved
+
+- The ER calculator's Opponent settings (clear time, enemy particles and particle RNG) are now at the top, and you can change them in Automatic mode too.
+- The rotation writer says when Danica's Burst comes with no Storm Anchor out: without her Skill once, she has no Maid form and gives no party ATK.
+
+### Fixed
+
+- With Bennett's C6, Navia's Geo Normal Attacks and her later Pyro ones are listed in separate rows, each in its own colour. They were listed together as Pyro; the damage was already right.
+
+## [v1.74.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.74.1) (2026-12-08)
+
+### Fixed
+
+- The rotation timeline's DPS so far, and the DPS of a stretch dragged across it, now count the rotation as its result does: every way the rotation can play out, and both counted rotations under Steady DPS. At the end of the timeline it read up to a few percent lower than the result.
+
+## [v1.74.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.74.0) (2026-12-08)
+
+### New
+
+- Drag across the rotation timeline (hold, then drag on a phone) for the damage per second of any stretch: each member's and the team's. Near a rotation's line the edge snaps onto it, and a whole rotation is named.
+- The home screen's first steps in French, Spanish, Portuguese and Italian, with a home page in each of those languages (/fr/, /es/, /pt/ and /it/).
+
+### Improved
+
+- Hovering the rotation timeline shows the damage per second from the start up to that moment, instead of over the last 3 s.
+
+## [v1.73.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.73.2) (2026-12-08)
+
+### Improved
+
+- KQM's Full search no longer sits on “searching artifacts” for a minute with 4★ sets like Instructor: big teams now finish in a few minutes.
+
+### Fixed
+
+- KQM runs on heavy teams use much less memory, so the tab no longer crashes partway through.
+
+## [v1.73.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.73.1) (2026-12-07)
+
+### New
+
+- KQM results: hover a member's tile for View stats, the build's pieces, weapon and sets beside its final stats, as in Team optimize.
+
+### Improved
+
+- Clicking a moment on the rotation timeline shows every member's Energy then, the hit there and the damage per second over the last 3 s.
+- The Energy rows show weapon Energy a full gauge wasted, and a trigger its cooldown left out with when it is ready again.
+- The ER calculator has the Automatic / Manual switch at its top.
+
+### Fixed
+
+- Qiqi's C6 now counts only for the hits after her Burst, where turning it on applied it to every hit.
+
+## [v1.73.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.73.0) (2026-12-07)
+
+### New
+
+- A redesigned rotation timeline: each member's actions as blocks, with their hits drawn by damage. Hover a hit for its damage, the member's Energy and the damage per second over the last 3 s; double-click a hit or block for its details.
+- The timeline shows the gauges a kit keeps, such as Zibai's Radiance and Natlan characters' Nightsoul points.
+- KQM Custom artifacts take each substat's roll count, member by member.
+- KQM can lock a member to several weapons, each at its own refinement, and to artifact sets.
+
+### Improved
+
+- Favonius weapons trigger on each hit's own CRIT Rate instead of 50% for every hit, and Stellar Swirl hits count.
+- The timeline's Energy is a simple on/off switch, quicker to toggle, and each Burst shows the Energy it had (such as 60/60).
+- KQM's Setup shows the ER the generated builds need.
+- Anastasya's Sealing gauges show on the timeline, and her Skill waits for the others' Sealing to fill before Palestar Edict: Doom.
+
+### Fixed
+
+- KQM's attack window keeps its builds' damage and buffs after the setup changes.
+
+## [v1.72.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.72.4) (2026-12-06)
+
+### Fixed
+
+- Yoimiya, Hu Tao, Kamisato Ayato, Clorinde, Tartaglia, Wanderer and Lohen get the particles their attacks drop during their Skill as the rotation plays them, one drop per cooldown, instead of a fixed amount per Skill: a Skill state cut short makes fewer, a long one more. The ER calculator shows how many their hits make a rotation.
+- For Zibai, a Skill use typed by hand in the ER calculator counts her usual Skill particles again, caught by her, instead of sharing them out by field time.
+
+## [v1.72.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.72.3) (2026-12-05)
+
+### Improved
+
+- Automatic ER works everything out from the rotation alone, so any change to the rotation updates the Burst cadence and Min ER straight away. Min ER shows … and Generate waits while it is being worked out. In Automatic, the ER calculator shows what it uses, read-only; choose Manual to set the inputs yourself.
+- The rotation writer shows when a draft's ER is out of date, with a Refresh that works out its Burst cadence and Energy timeline before you use it.
+- A Normal Attack count longer than the character's string, such as N7, starts the string again from N1, as extra presses do in the game, and the writer says so.
+- While the ER calculator works from the rotation average (an input typed by hand), the timeline shows no timed Energy waits that could contradict its Min ER, and the Energy chip says why.
+
+### Fixed
+
+- Steady DPS counts rotations 3–4, as its label says, when a member bursts only every 2nd rotation (it counted rotations 5–8), so its Min ER and damage match the first 4 rotations played. A Burst every 3rd rotation or rarer is counted over a whole cycle, and the tooltip says which rotations are counted.
+- Changing an optional Burst (Q?) to Q, or switching ER from Manual back to Automatic, no longer leaves Automatic ER on an old Burst cadence or old values.
+- "First N rotations" with the first rotation counted plays a Burst every 2nd rotation in every 2nd rotation, where it could play it once and show 100% Min ER.
+- From an empty start, "First N rotations" checks the ER of optional Bursts (Q?) in the rotations after the first, where it left them out and could show 100% Min ER for a member whose Burst its damage counts.
+- Skill uses typed in the ER calculator count Skill presses again for a character whose particles come from her attacks, so she no longer asks for far more ER.
+- KQM no longer hangs when a member's Custom artifacts set exact substat rolls.
+
+## [v1.72.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.72.2) (2026-12-05)
+
+### Improved
+
+- The rotation timeline shows why a Burst waits for Energy: a member whose build has less ER than the rotation needs shows both figures on its Energy row and in the wait's tooltip.
+
+### Fixed
+
+- "First rotation" and "First N rotations" count only those rotations when a member bursts every 2nd or 3rd rotation, so Bursts paid by a full start no longer ask for ER.
+- Builds at their Min ER no longer show Bursts waiting for Energy on the timeline: a warm-up Burst before the counted rotations plays short instead of pushing the rest back.
+- Timeline blocks are named correctly: actions in later rotations of a Burst-every-2nd rotation and a Skill used again while a Burst waits for Energy no longer show as automatic entries.
+- Particles that come from a character's attacks during her Skill's state now arrive hit by hit, one every 2 s, instead of all at once when she uses the Skill.
+- A Normal Attack count past 6 hits, such as N10, is skipped with a warning instead of being read as N1.
+
+## [v1.72.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.72.0) (2026-12-05)
+
+### New
+
+- Export Team copies the team or saves it as a file straight from its button, and Import Team opens a team file or takes one dropped on it.
+
+### Improved
+
+- Energy rows on the rotation timeline mark Energy from weapons, sets and skills (such as Frostbreath, Favonius and Electro Resonance), and their tooltips show what each gain gave and what the gauge kept.
+- On the rotation timeline, a Burst waiting for Energy with none on its way has its member use their Skill again instead of standing idle.
+
+### Fixed
+
+- Large KQM teams no longer crash the tab while generating builds.
+- In a fight that starts with no Energy, a first Burst that can't be charged in time no longer makes its member's ER unreachable: it waits for its Energy, and the ER shown is for the Bursts after it.
+- Uploading a database into a slot that already holds data no longer fails with an error.
+
+## [v1.71.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.71.0) (2026-12-05)
+
+### New
+
+- KQM Custom artifacts in full: per member, pieces that start as 3- or 4-liners, every roll at its average or highest value, and how many rolls each substat gets (free, exactly, or a range).
+
+### Improved
+
+- KQM's Full search places every substat roll exactly, and both searches place rolls better: Casual to Perfect builds deal a little more damage.
+- Substat roll tables show whole roll counts: random rolls sit on actual stats, and a 4★ piece's rolls count as rolls.
+
+### Fixed
+
+- KQM Custom no longer forces a third substat on every piece: a piece can put all its upgrades on two stats, as in the game, so 35 rolls can all go to crit.
+
+## [v1.70.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.70.0) (2026-12-05)
+
+### New
+
+- Fischl: write E[recast] to call Oz back to her side while he's out, the Burst's Oz too, instead of waiting for him to leave and summoning a new one.
+
+### Improved
+
+- The damage share shows Stellar Swirl vortex damage as its own slice.
+
+### Fixed
+
+- The rotation box's cursor no longer drifts a few letters off on its second line (seen on Windows).
+
 ## [v1.69.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.69.0) (2026-12-05)
 
 ### Improved

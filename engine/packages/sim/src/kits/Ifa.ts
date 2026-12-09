@@ -113,6 +113,7 @@ export const kit = defineKit({
     return {
       active: s.ns && ctx.now < s.nsEnd,
       points: s.ns ? Math.max(0, ((s.nsEnd - ctx.now) * 80) / NS_FRAMES) : 0,
+      max: 80,
     }
   },
   onNightsoulBurst(ctx) {

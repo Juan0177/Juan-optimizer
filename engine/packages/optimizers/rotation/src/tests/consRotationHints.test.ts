@@ -325,7 +325,8 @@ describe('constellation rotation hints & auto-adaptation', () => {
     const fixedDps = c1Fixed!.team / (c1Fixed!.seconds || 1)
     const autoDps = c1Auto!.team / (c1Auto!.seconds || 1)
     expect(c1Auto!.autoRotation).toBeTruthy()
-    expect(c1Auto!.autoRotation).toContain('Q E E')
+    // (one of the candidates with a 4th Lv. 3 Windborne Blade: where it goes depends on the ER)
+    expect(suggs.map((s) => s.text)).toContain(c1Auto!.autoRotation)
     // Extra 4th Lv. 3 Windborne Blade delivers a large real DPS gain over C0-rotation C1!
     expect(autoDps).toBeGreaterThan(fixedDps * 1.1)
   }, 60_000)

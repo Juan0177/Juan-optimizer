@@ -1,20 +1,11 @@
 import type { KqmWeapon } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  KQM_ONE_COPY,
-  kqmExcludedWeapons,
-  kqmLockedWeapon,
-  kqmWeaponData,
-  kqmWeapons,
-} from '@genshin-optimizer/engine/optimizers/kqm'
-import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { kqmWeaponData } from '@genshin-optimizer/engine/optimizers/kqm'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
 import {
   type CharacterKey,
   signatureWeapons,
   type WeaponKey,
 } from '@genshin-optimizer/gi/consts'
-import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
@@ -22,6 +13,8 @@ import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { CharacterName, WeaponName } from '@genshin-optimizer/gi/ui'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import CheckIcon from '@mui/icons-material/Check'
+import CheckBoxIcon from '@mui/icons-material/CheckBox'
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import CloseIcon from '@mui/icons-material/Close'
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -45,10 +38,9 @@ import { mainStatLabel } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, Segmented, tokens } from './ui'
-import type { TeamOptUpdate } from './useTeamOpt'
 
 /** A weapon's substat in a word, as players write it (the rest: its name) */
-const SHORT_STAT: Partial<Record<string, string>> = {
+export const SHORT_STAT: Partial<Record<string, string>> = {
   critRate_: 'CR',
   critDMG_: 'CD',
   eleMas: 'EM',
@@ -57,112 +49,6 @@ const SHORT_STAT: Partial<Record<string, string>> = {
   hp_: 'HP%',
   def_: 'DEF%',
   physical_dmg_: 'Phys%',
-}
-
-/**
- * Lock a member to a weapon, or to none (`undefined`: Any). A signature refinement
- * (`TeamOptKqm.signature`, a team variant's "R1") locks first, so this choice replaces it; the
- * signature weapon chosen here keeps that refinement.
- */
-export function lockWeapon(
-  settings: TeamOptKqm,
-  characterKey: CharacterKey,
-  key: WeaponKey | undefined
-) {
-  const next = { ...settings.lockedWeapons }
-  if (key) next[characterKey] = key
-  else delete next[characterKey]
-  settings.lockedWeapons = Object.keys(next).length ? next : undefined
-  const sigRefinement = settings.signature?.[characterKey]
-  if (!sigRefinement) return
-  const signature = { ...settings.signature }
-  delete signature[characterKey]
-  settings.signature = Object.keys(signature).length ? signature : undefined
-  if (key && key === signatureWeapons[characterKey])
-    settings.refinements = { ...settings.refinements, [key]: sigRefinement }
-}
-/** The locked weapon's refinement: the signature refinement when that is what locks it */
-export function setLockedRefinement(
-  settings: TeamOptKqm,
-  characterKey: CharacterKey,
-  key: WeaponKey,
-  refinement: number
-) {
-  if (
-    settings.signature?.[characterKey] &&
-    key === signatureWeapons[characterKey]
-  )
-    settings.signature = { ...settings.signature, [characterKey]: refinement }
-  else settings.refinements = { ...settings.refinements, [key]: refinement }
-}
-
-/** The one-copy weapons locked for members other than `characterKey`, with who has them */
-function lockedElsewhere(
-  characterKey: CharacterKey,
-  members: readonly TeamOptMember[],
-  kqm: TeamOptKqm
-) {
-  return new Map(
-    members.flatMap(({ characterKey: k }) => {
-      const key = k !== characterKey && kqmLockedWeapon(k, kqm)?.key
-      return key && KQM_ONE_COPY.includes(key) ? [[key, k] as const] : []
-    })
-  )
-}
-
-/**
- * A member's weapon in the KQM Weapons window: Any (the search chooses from the ticked ones) or one
- * weapon its builds always use, at that weapon's refinement. `compact`: a lock button beside the
- * member's name (Setup), the locked weapon's picture once locked
- */
-export function KqmWeaponLock({
-  characterKey,
-  members,
-  kqm,
-  setTeamOpt,
-  compact = false,
-}: {
-  characterKey: CharacterKey
-  members: readonly TeamOptMember[]
-  kqm: TeamOptKqm
-  setTeamOpt: (update: TeamOptUpdate) => void
-  compact?: boolean
-}) {
-  const weapons = useMemo(
-    () => kqmWeapons(characterKey, kqm, { all: true }),
-    [characterKey, kqm]
-  )
-  const excluded = useMemo(() => kqmExcludedWeapons(kqm), [kqm])
-  const taken = useMemo(
-    () => lockedElsewhere(characterKey, members, kqm),
-    [characterKey, members, kqm]
-  )
-  return (
-    <CharacterWeaponPicker
-      characterKey={characterKey}
-      weapons={weapons}
-      selected={kqmLockedWeapon(characterKey, kqm)}
-      excluded={excluded}
-      taken={taken}
-      compact={compact}
-      allowAny
-      onSelect={(key) =>
-        setTeamOpt((o) => {
-          lockWeapon((o.kqm ??= { ...defaultTeamOptKqm }), characterKey, key)
-        })
-      }
-      onRefinement={(key, refinement) =>
-        setTeamOpt((o) => {
-          setLockedRefinement(
-            (o.kqm ??= { ...defaultTeamOptKqm }),
-            characterKey,
-            key,
-            refinement
-          )
-        })
-      }
-    />
-  )
 }
 
 const noExcluded = new Set<WeaponKey>()
@@ -718,7 +604,7 @@ export function CharacterWeaponPicker({
   )
 }
 
-function LockOption({
+export function LockOption({
   id,
   active,
   onHover,
@@ -731,6 +617,7 @@ function LockOption({
   title,
   meta,
   metaIcon,
+  multi = false,
 }: {
   id: string
   /** Where the arrow keys are */
@@ -746,6 +633,8 @@ function LockOption({
   title: ReactNode
   meta?: ReactNode
   metaIcon?: ReactNode
+  /** One of several chosen: a checkbox before it, not a check after */
+  multi?: boolean
 }) {
   return (
     <ButtonBase
@@ -776,6 +665,16 @@ function LockOption({
         }),
       })}
     >
+      {multi &&
+        (selected ? (
+          <CheckBoxIcon
+            sx={{ fontSize: 17, color: 'primary.main', flexShrink: 0 }}
+          />
+        ) : (
+          <CheckBoxOutlineBlankIcon
+            sx={{ fontSize: 17, color: 'text.disabled', flexShrink: 0 }}
+          />
+        ))}
       <Box sx={{ display: 'flex', opacity: dim ? 0.55 : 1 }}>{icon}</Box>
       <Typography
         sx={{
@@ -814,7 +713,7 @@ function LockOption({
           {meta}
         </Box>
       )}
-      {selected && (
+      {selected && !multi && (
         <CheckIcon
           sx={{ fontSize: 16, color: 'primary.main', flexShrink: 0 }}
         />

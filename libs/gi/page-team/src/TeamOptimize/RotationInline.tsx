@@ -50,6 +50,7 @@ import {
   FIRST_ROTATIONS,
   firstRotations,
   openerCounted,
+  RotationsCountedTip,
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
@@ -921,29 +922,7 @@ export function RotationsSetting({
     defaultValue: 'Steady DPS (rot {{from}}–{{to}})',
     ...STEADY_RANGE,
   })
-  const tip = (
-    <Box component="span" sx={{ display: 'grid', gap: 1 }}>
-      <span>
-        <Box component="strong" sx={{ display: 'block' }}>
-          {steadyLabel}
-        </Box>
-        {t('teamOpt.timing.steadyTip', {
-          defaultValue:
-            'The default. Played {{to}} times in a row, rotations {{from}}–{{to}} averaged: the pace once cooldowns carry over.',
-          ...STEADY_RANGE,
-        })}
-      </span>
-      <span>
-        <Box component="strong" sx={{ display: 'block' }}>
-          {t('teamOpt.timing.firstTipTitle', 'First 1–6 rotations')}
-        </Box>
-        {t(
-          'teamOpt.timing.firstTip',
-          'Counted from the start, every cooldown ready, like a timed challenge.'
-        )}
-      </span>
-    </Box>
-  )
+  const tip = <RotationsCountedTip steadyLabel={steadyLabel} />
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <FieldLabel tip={tip}>

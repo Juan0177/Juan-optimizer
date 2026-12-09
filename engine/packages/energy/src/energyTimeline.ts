@@ -10,17 +10,25 @@ import {
   energyWeaponFlat,
   energyWeaponPerBurst,
   energyWeaponTeam,
-  favoniusChance,
-  favoniusCooldown,
   isCalcEnergyWeapon,
   isFavonius,
 } from './energyWeapons'
-import { favoniusCrit } from './weaponTriggers'
+import { favoniusTriggers } from './favoniusCrit'
 
 type TeamValues<T> = Partial<Record<CharacterKey, T>>
+/** What gives Energy besides a Skill's particles: a weapon, an artifact set, Electro Resonance */
+export interface EnergyItem {
+  kind: 'weapon' | 'set' | 'resonance'
+  key: string
+}
 export interface TrackedEnergyRequirement {
   required: number
   castTime?: number
+  /**
+   * From an empty start: when the first Burst is that no ER charges by its cast, which waits for
+   * its Energy instead (`required` is then the later Bursts')
+   */
+  waits?: number
 }
 type Requirements = TeamValues<TrackedEnergyRequirement>
 type Loadout = {
@@ -52,7 +60,11 @@ interface GaugeEvent {
   /** Particles: how many, their element (none: clear), whose Skill made them, caught by this member */
   particles?: number
   element?: string
+  /** Whose Skill made the particles, or who holds what gave the Energy */
   source?: CharacterKey
+  item?: EnergyItem
+  /** A Favonius trigger's particles: the chance of the trigger they are the share of */
+  chance?: number
   caught?: boolean
   /**
    * The frame of what gives it (the hit that made particles, the Burst a refund follows); none:
@@ -84,16 +96,23 @@ function gaugeEvents(
     frame: number,
     amount: number,
     giver?: CharacterKey,
-    cause = frame
+    cause = frame,
+    from?: { source: CharacterKey; item?: EnergyItem }
   ) => {
-    if (amount) add(character, { frame, order: 2, flat: amount, giver, cause })
+    if (amount)
+      add(character, { frame, order: 2, flat: amount, giver, cause, ...from })
   }
   const particles = (
     frame: number,
     amount: number,
     catcher: CharacterKey,
     element?: string,
-    made?: { cause?: number; source?: CharacterKey }
+    made?: {
+      cause?: number
+      source?: CharacterKey
+      item?: EnergyItem
+      chance?: number
+    }
   ) => {
     if (amount <= 0) return
     for (const character of keys) {
@@ -115,7 +134,7 @@ function gaugeEvents(
   }
   const casts = new Map<CharacterKey, number>()
   const burstRefunds: { frame: number; character: CharacterKey }[] = []
-  const favonius = new Map<CharacterKey, number[]>()
+  const favonius = new Map<CharacterKey, { frame: number; crit?: string }[]>()
   const electro = keys.filter((key) => elements[key] === 'electro')
   const resonance =
     keys.length === 4 &&
@@ -141,7 +160,9 @@ function gaugeEvents(
         )
         break
       case 'flat':
-        flat(event.character, frame, event.amount, event.giver)
+        flat(event.character, frame, event.amount, event.giver, frame, {
+          source: event.giver ?? event.character,
+        })
         break
       case 'burst': {
         const { character, amount } = event
@@ -152,15 +173,16 @@ function gaugeEvents(
           flat(character, frame + event.drainDelay, -amount, undefined, frame)
         } else if (amount)
           add(character, { frame, order: 1, cost: amount, cast })
-        if (energyWeaponPerBurst(weapons?.[character]))
+        const amber = weapons?.[character]
+        if (amber && energyWeaponPerBurst(amber))
           for (const wait of [120, 240, 360])
             flat(
               character,
               frame + wait,
-              energyWeaponFlat(weapons?.[character], refinements?.[character]) /
-                3,
+              energyWeaponFlat(amber, refinements?.[character]) / 3,
               undefined,
-              frame
+              frame,
+              { source: character, item: { kind: 'weapon', key: amber } }
             )
         if ((sets?.[character]?.['TheExile'] ?? 0) >= 4)
           burstRefunds.push({ frame, character })
@@ -174,20 +196,27 @@ function gaugeEvents(
         )
           break
         const own = energyWeaponFlat(weapon, refinements?.[character])
+        const from = {
+          source: character,
+          item: { kind: 'weapon' as const, key: weapon },
+        }
         if (
           weapon === 'KitainCrossSpear' ||
           weapon === 'KatsuragikiriNagamasa'
         ) {
           flat(character, frame, -3)
           for (const wait of [120, 240, 360])
-            flat(character, frame + wait, (own + 3) / 3, undefined, frame)
-        } else flat(character, frame, own)
+            flat(character, frame + wait, (own + 3) / 3, undefined, frame, from)
+        } else flat(character, frame, own, undefined, frame, from)
         for (const recipient of keys)
           if (recipient !== character)
             flat(
               recipient,
               frame,
-              energyWeaponTeam(weapon, refinements?.[character])
+              energyWeaponTeam(weapon, refinements?.[character]),
+              undefined,
+              frame,
+              from
             )
         break
       }
@@ -195,17 +224,23 @@ function gaugeEvents(
         if (!isFavonius(weapons?.[event.character])) break
         let hits = favonius.get(event.character)
         if (!hits) favonius.set(event.character, (hits = []))
-        hits.push(frame)
+        hits.push({ frame, crit: event.crit })
         break
       }
       case 'resonance':
         if (resonance)
-          particles(frame, 1, event.catcher, 'electro', { cause: frame - 100 })
+          particles(frame, 1, event.catcher, 'electro', {
+            cause: frame - 100,
+            item: { kind: 'resonance', key: 'electro' },
+          })
         break
       case 'nightsoul':
         for (const character of keys)
           if ((sets?.[character]?.['ScrollOfTheHeroOfCinderCity'] ?? 0) >= 2)
-            flat(character, frame, 6)
+            flat(character, frame, 6, undefined, frame, {
+              source: character,
+              item: { kind: 'set', key: 'ScrollOfTheHeroOfCinderCity' },
+            })
         break
     }
   }
@@ -222,37 +257,29 @@ function gaugeEvents(
         for (const wait of [120, 240, 360])
           for (const character of keys)
             if (character !== burst.character)
-              flat(character, frame + wait, 2, undefined, frame)
+              flat(character, frame + wait, 2, undefined, frame, {
+                source: burst.character,
+                item: { kind: 'set', key: 'TheExile' },
+              })
     }
+  // (each trigger gives 3 clear particles)
   for (const [character, hits] of favonius) {
-    hits.sort((a, b) => a - b)
-    const refinement = refinements?.[character]
-    const cooldown = favoniusCooldown(refinement) * 60
-    const p = favoniusCrit(character) * favoniusChance(refinement)
-    const procs: { frame: number; chance: number }[] = []
-    let expired = 0
-    let unavailable = 0
-    // Mutually exclusive proc probabilities during a single cooldown. Seed prior cycles so a proc
-    // late in a loop can suppress the next loop's early proc. Each proc gives 3 clear particles.
-    const warm = trace.repeat ? Math.ceil(cooldown / trace.frames) + 1 : 0
-    for (let cycle = -warm; cycle <= 0; cycle++)
-      for (const hit of hits) {
-        const frame = hit + cycle * trace.frames
-        while (
-          expired < procs.length &&
-          procs[expired].frame + cooldown <= frame
-        )
-          unavailable -= procs[expired++].chance
-        const chance = Math.max(0, 1 - unavailable) * p
-        procs.push({ frame, chance })
-        unavailable += chance
-        if (cycle === 0) {
-          const arrival = hit + particleDelay(character)
-          particles(arrival, 3 * chance, catcherAt(trace, arrival), undefined, {
-            cause: hit,
-          })
-        }
-      }
+    const weapon = weapons?.[character]
+    for (const { frame, chance } of favoniusTriggers(
+      trace,
+      settings,
+      character,
+      hits,
+      refinements?.[character]
+    )) {
+      const arrival = frame + particleDelay(character)
+      particles(arrival, 3 * chance, catcherAt(trace, arrival), undefined, {
+        cause: frame,
+        source: character,
+        ...(weapon && { item: { kind: 'weapon', key: weapon } }),
+        chance,
+      })
+    }
   }
   // The calculator exposes a drop rate, without damage thresholds or a drop schedule.
   // Integrate the expected rate over each active interval, at most a second per installment.
@@ -415,6 +442,65 @@ function steadyRequirement(
   return worst
 }
 
+/**
+ * An empty start whose first full Burst no ER charges in time (nothing reaches its member before
+ * it): that Burst waits for its Energy, as a player would, and the requirement is the later
+ * Bursts', from the gauge it empties. Undefined when nothing would ever charge it, or the later
+ * Bursts can't be paid either.
+ */
+function waitingFirstBurst(
+  events: readonly GaugeEvent[],
+  capacity: number,
+  owner: CharacterKey,
+  allyER: TeamValues<number>
+): TrackedEnergyRequirement | undefined {
+  const first = events.findIndex(
+    (event) => (event.cost ?? event.minimum ?? 0) >= capacity - EPSILON
+  )
+  if (first < 0) return undefined
+  const opening = gaugeRequirement(
+    events.slice(0, first + 1),
+    capacity,
+    owner,
+    allyER,
+    false,
+    true
+  )
+  if (Number.isFinite(opening.required)) return undefined
+  const cast = events[first]
+  // (a cast whose Energy leaves a few frames after it: that drain is its own, paid when it is)
+  const drain = cast.minimum
+    ? events.findIndex(
+        (event, i) =>
+          i > first && (event.flat ?? 0) < 0 && event.cause === cast.frame
+      )
+    : -1
+  const eventually = gaugeRequirement(
+    [
+      ...events.filter(
+        (event) => !event.cost && !event.minimum && (event.flat ?? 0) >= 0
+      ),
+      { ...cast, cost: cast.cost ?? cast.minimum, minimum: undefined },
+    ],
+    capacity,
+    owner,
+    allyER,
+    false,
+    true
+  )
+  if (!Number.isFinite(eventually.required)) return undefined
+  const later = gaugeRequirement(
+    events.filter((_, i) => i > first && i !== drain),
+    capacity,
+    owner,
+    allyER,
+    false,
+    true
+  )
+  if (!Number.isFinite(later.required)) return undefined
+  return { ...later, waits: opening.castTime ?? events[first].frame / 60 }
+}
+
 /** A whole steady run's counted rotations as a repeating span */
 function countedSpan(trace: TeamEnergyTrace): TeamEnergyTrace {
   const from = trace.countedFrom ?? 0
@@ -470,6 +556,7 @@ export function trackEnergyRecharge(
 ): Requirements {
   const signature = JSON.stringify([
     opening,
+    settings.favoniusCrit,
     settings.rng,
     settings.enemyParticles,
     settings.clearTime,
@@ -528,9 +615,13 @@ export function trackEnergyRecharge(
           steady || trace.repeat,
           opening
         )
-      result[key] = required
-      if (Number.isFinite(required.required))
-        next[key] = required.required / 100
+      const waited =
+        opening && !Number.isFinite(required.required)
+          ? waitingFirstBurst(events, capacity, key, er)
+          : undefined
+      result[key] = waited ?? required
+      if (Number.isFinite(result[key].required))
+        next[key] = result[key].required / 100
     }
     if (trace.members.every((key) => er[key] === next[key])) break
     er = next
@@ -547,16 +638,21 @@ export interface EnergyGauge {
   /** Its Energy after each change: the frame, the Energy */
   points: { frame: number; energy: number }[]
   /**
-   * Particles reaching it: when, whose Skill (or turret) made them, the Energy they give, its
-   * Energy before and after them (a full gauge takes none), whether it caught them on the field
+   * Particles reaching it, and flat Energy of at least 1 (`flat`) a weapon, set or kit gives it:
+   * when, whose Skill (or turret) made them or who holds what gave it (`item`), the Energy, its
+   * Energy before and after (a full gauge takes none), whether it caught particles on the field
    */
   arrivals: {
     frame: number
-    source: CharacterKey
+    source?: CharacterKey
+    item?: EnergyItem
+    /** Favonius particles: the chance of the trigger they are the share of */
+    chance?: number
     energy: number
     before: number
     after: number
     caught: boolean
+    flat?: true
   }[]
   /** Its Bursts: when, the Energy then, what the cast needs, what it lacks */
   casts: { frame: number; energy: number; cost: number; short: number }[]
@@ -657,14 +753,23 @@ export function energyGauges(
         const amount = gain(event)
         const before = energy
         energy = Math.min(capacity, Math.max(0, energy + amount))
-        if (event.order === 0 && event.source)
+        const flat = event.particles === undefined
+        // (the drains and refunds of a cast, and trickles under 1 Energy, are left unmarked: a
+        // weapon's or resonance's particles too, as Favonius's expected share on each hit)
+        if (
+          (event.source || event.item) &&
+          ((!flat && !event.item) || amount >= 1)
+        )
           gauge.arrivals.push({
             frame: event.frame,
             source: event.source,
+            item: event.item,
             energy: amount,
             before,
             after: energy,
-            caught: !!event.caught,
+            caught: flat || !!event.caught,
+            ...(flat && { flat: true as const }),
+            ...(event.chance !== undefined && { chance: event.chance }),
           })
       }
       gauge.points.push({ frame: event.frame, energy })

@@ -1,15 +1,32 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { downloadJson } from '@genshin-optimizer/common/ui'
+import type {
+  ArtCharDatabase,
+  LoadoutDataExportSetting,
+} from '@genshin-optimizer/gi/db'
+import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { TeamDelModal } from '@genshin-optimizer/gi/ui'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
+import FileDownloadIcon from '@mui/icons-material/FileDownload'
+import FileUploadIcon from '@mui/icons-material/FileUpload'
 import type { ButtonProps } from '@mui/material'
-import { Box, Button, Tooltip, useMediaQuery, useTheme } from '@mui/material'
+import {
+  Box,
+  Button,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import TeamExportModal from './TeamSetting/TeamExportModal'
 
 /** Export / duplicate / delete, next to the team's name on every tab of the team page. */
 export function TeamActions({ teamId }: { teamId: string }) {
@@ -18,11 +35,40 @@ export function TeamActions({ teamId }: { teamId: string }) {
   const database = useDatabase()
   const team = useTeam(teamId)!
   const noChars = team.loadoutData.every((id) => !id)
-  const [showExport, onShowExport, onHideExport] = useBoolState()
   const [showDel, onShowDel, onHideDel] = useBoolState()
+  const [exportAnchor, setExportAnchor] = useState<HTMLElement>()
+  // the export button's short-lived note: copied, or saved as a file instead
+  const [note, setNote] = useState<string>()
+  useEffect(() => {
+    if (!note) return
+    const timer = setTimeout(() => setNote(undefined), 2200)
+    return () => clearTimeout(timer)
+  }, [note])
   const theme = useTheme()
   const compact = !useMediaQuery(theme.breakpoints.up('sm'))
 
+  const exported = () =>
+    JSON.stringify(
+      database.teams.export(teamId, everythingExported(database, teamId))
+    )
+  const saveFile = (json = exported()) =>
+    downloadJson(`stellar-team-${fileSlug(team.name)}.json`, json)
+  const copy = async () => {
+    setExportAnchor(undefined)
+    const json = exported()
+    try {
+      await navigator.clipboard.writeText(json)
+      setNote(t('teamSettings.exportCopied', 'Team copied to the clipboard'))
+    } catch {
+      saveFile(json)
+      setNote(
+        t(
+          'teamSettings.exportCopyFailed',
+          'Could not copy to the clipboard: saved as a file instead'
+        )
+      )
+    }
+  }
   const onDup = () => navigate(`/teams/${database.teams.duplicate(teamId)}`)
   const onDel = () => {
     // an empty team has nothing to lose: no confirmation needed
@@ -32,24 +78,61 @@ export function TeamActions({ teamId }: { teamId: string }) {
   }
   return (
     <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-      <TeamExportModal
-        show={showExport}
-        teamId={teamId}
-        onHide={onHideExport}
-      />
       <TeamDelModal
         teamId={teamId}
         show={showDel}
         onHide={onHideDel}
         onDel={() => navigate('/teams')}
       />
-      <ActionButton
-        compact={compact}
-        icon={<ContentPasteIcon />}
-        label={t('teamSettings.exportBtn')}
-        disabled={noChars}
-        onClick={onShowExport}
-      />
+      <Tooltip
+        open={!!note}
+        title={note ?? ''}
+        placement="bottom"
+        disableHoverListener
+        disableFocusListener
+        disableTouchListener
+      >
+        <span style={{ display: 'inline-flex' }}>
+          <ActionButton
+            compact={compact}
+            icon={<FileUploadIcon />}
+            label={t('teamSettings.exportBtn')}
+            disabled={noChars}
+            aria-haspopup="menu"
+            aria-expanded={exportAnchor ? 'true' : undefined}
+            onClick={(e) => setExportAnchor(e.currentTarget)}
+          />
+        </span>
+      </Tooltip>
+      <Menu
+        anchorEl={exportAnchor}
+        open={!!exportAnchor}
+        onClose={() => setExportAnchor(undefined)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem onClick={copy}>
+          <ListItemIcon>
+            <ContentCopyIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {t('teamSettings.exportCopy', 'Copy to clipboard')}
+          </ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExportAnchor(undefined)
+            saveFile()
+          }}
+        >
+          <ListItemIcon>
+            <FileDownloadIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {t('teamSettings.exportFile', 'Save as file')}
+          </ListItemText>
+        </MenuItem>
+      </Menu>
       <ActionButton
         compact={compact}
         icon={<ContentCopyIcon />}
@@ -68,6 +151,37 @@ export function TeamActions({ teamId }: { teamId: string }) {
   )
 }
 
+/**
+ * The whole team for an export: each loadout's equipped and saved builds (as TC builds), its TC
+ * builds and its multi-targets
+ */
+function everythingExported(
+  database: ArtCharDatabase,
+  teamId: string
+): LoadoutDataExportSetting {
+  return (database.teams.get(teamId)?.loadoutData ?? []).map((datum) => {
+    const loadout = datum && database.teamChars.get(datum.teamCharId)
+    if (!datum || !loadout) return defLoadoutExportSetting()
+    const { key, customMultiTargets } = loadout
+    return {
+      convertEquipped: true,
+      convertbuilds: database.builds
+        .entriesForCharacter(key, datum.teamCharId)
+        .map(([id]) => id),
+      convertTcBuilds: database.buildTcs
+        .entriesForCharacter(key, datum.teamCharId)
+        .map(([id]) => id),
+      exportCustomMultiTarget: customMultiTargets?.map((_, i) => i) ?? [],
+    }
+  })
+}
+
+const fileSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '') || 'team'
+
 /** The theme's tonal buttons: neutral for export/duplicate, red-tinted for delete. */
 function ActionButton({
   compact,
@@ -79,7 +193,10 @@ function ActionButton({
   compact: boolean
   icon: ReactNode
   label: string
-} & Pick<ButtonProps, 'disabled' | 'onClick' | 'color'>) {
+} & Pick<
+  ButtonProps,
+  'disabled' | 'onClick' | 'color' | 'aria-haspopup' | 'aria-expanded'
+>) {
   const button = (
     <Button
       size="small"

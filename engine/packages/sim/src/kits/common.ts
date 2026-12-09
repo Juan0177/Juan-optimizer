@@ -352,6 +352,25 @@ export function turretParticles(
 }
 
 /**
+ * A member's own hit dropping particles (game files' Elemball drop: the expected count, then `icd`
+ * frames of cooldown on the member's clock, active on its expiry frame as gcsim's statuses),
+ * marked as a turret's are (energyCalc `HIT_MARKED`). Takes the member's clock frame the next can
+ * drop and returns it, moved on when this one dropped.
+ */
+export function hitParticles(
+  ctx: SimContext,
+  key: CharacterKey,
+  ready: number,
+  icd: number,
+  expected: number
+): number {
+  const own = ctx.characterFrame(key)
+  if (own < ready) return ready
+  turretParticles(ctx, 0, expected, key)
+  return own + icd + 1
+}
+
+/**
  * A Skill written held ("hE") where the kit's state takes the Skill button for an action of its own
  * (`what`), played the same pressed or held: warned, so it is written as the press it is
  */

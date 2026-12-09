@@ -10,6 +10,7 @@ import {
   parseTiming,
   simTeamOf,
   teamOptMembers,
+  writtenKqmReplay,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
@@ -57,4 +58,47 @@ describe('a team replay on the replay worker’s snapshot', () => {
       expect(Object.values(page).flat().length).toBeGreaterThan(4)
       expect(worker).toEqual(page)
     })
+
+  it('KQM replay on a slim snapshot (omitTeamAttacks) matches the page database', () => {
+    const team = teams[0]
+    const { database, teamId } = setup(team)
+    const { dbIndex, entries } = databaseSnapshot(database, {
+      teamId,
+      omitTeamAttacks: true,
+    })
+    const copy = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
+    const [page, worker] = [database, copy].map((db) => {
+      const members = teamOptMembers(db, teamId)
+      const own = simTeamOf(members, db).gear
+      return writtenKqmReplay({
+        database: db,
+        teamId,
+        members,
+        gender: 'F',
+        teamOpt: initTeamOpt(),
+        names: team.members.map((characterKey) => ({
+          characterKey,
+          name: characterKey,
+        })),
+        text: team.text,
+        opener: '',
+        timing: parseTiming(null),
+        frameData: parseFrameData(null),
+      })!({
+        constellations: {},
+        gear: Object.fromEntries(
+          Object.entries(own).map(([k, gear]) => [
+            k,
+            {
+              ...gear,
+              candidates: { sets: allArtifactSetKeys, weapons: [] },
+            },
+          ])
+        ),
+        overrides: { ownBuild: false },
+      })
+    })
+    expect(worker.attacks).toEqual(page.attacks)
+    expect(worker.energy).toEqual(page.energy)
+  })
 })

@@ -74,6 +74,37 @@ describe('a string carrying on (N3-4)', () => {
   })
 })
 
+describe("a string past its member's (N7 on 5 hits, N25)", () => {
+  it('reads the whole number: past the string it starts again, with a note; past N20 or 0 skipped', () => {
+    const r = parse('Bennett N10 N25 N0 N3-24', ['Bennett'])
+    expect(r.steps[0].actions.map((a) => [a.kind, a.count])).toEqual([
+      ['normal', 10],
+    ])
+    for (const word of ['N25', 'N3-24'])
+      expect(r.warnings).toContain(
+        `Bennett: "${word}": at most N20 in one, write a longer run as N10 N10 (skipped)`
+      )
+    expect(r.warnings).toContain(
+      'Bennett: "N0": write how many hits, as N3 (skipped)'
+    )
+    const sim = simulateRotation({
+      rotation: parse('Bennett N7', ['Bennett']),
+      members: ['Bennett'],
+      elements: { Bennett: 'pyro' },
+      constellations: {},
+      repeats: 1,
+      keep: 'all',
+      reactions: { onHit() {} },
+    })
+    expect(
+      sim.hits.filter((h) => h.tag === 'normal').map((h) => h.label)
+    ).toEqual(['N1', 'N2', 'N3', 'N4', 'N5', 'N1', 'N2'])
+    expect(sim.notes).toContain(
+      'Bennett: N7 is longer than the 5-hit Normal Attack string: the string starts again after N5.'
+    )
+  })
+})
+
 describe("Chasca's bullets (CA[bullets=N], gcsim aim[bullets=N])", () => {
   const charged = (text: string, who: CharacterKey[] = ['Chasca']) => {
     const r = parse(text, who)

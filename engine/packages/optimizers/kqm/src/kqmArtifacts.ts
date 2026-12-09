@@ -1,5 +1,6 @@
 import type {
   ArtifactSetKey,
+  CharacterKey,
   ElementKey,
   MainStatKey,
   SubstatKey,
@@ -9,6 +10,7 @@ import {
   allMainStatKeys,
   allSubstatKeys,
 } from '@genshin-optimizer/gi/consts'
+import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import type {
   KqmMains,
   KqmMainValues,
@@ -19,6 +21,7 @@ import {
   KQM_FIXED_ROLLS,
   KQM_ROLLS,
   KQM_SUBSTAT_ROLLS,
+  kqmOwnOf,
   kqmRarity,
   kqmRollCaps,
   kqmRollValue,
@@ -115,20 +118,71 @@ export const kqmBuildRollValue = (
 
 /**
  * Of a build's rolls, those placed where it wants them (KQMS: its distributed rolls; a tier: its
- * wanted lines and the upgrades on them, the rest being random)
+ * wanted lines and the upgrades on them, the rest being random; Custom's own rolls: none, they
+ * are set)
  */
 export const kqmChosenRolls = (
   build: Pick<KqmBuild, 'sets' | 'mains' | 'rolls' | 'standard' | 'layout'>
 ): KqmRolls =>
-  kqmTier(build.standard)
-    ? kqmWantedRolls(
-        build.layout ?? [],
-        build.sets,
-        build.mains,
-        kqmMainValues(),
-        kqmStandardOf(build.standard)
-      )
-    : build.rolls
+  kqmTier(build.standard)?.own
+    ? {}
+    : kqmTier(build.standard)
+      ? kqmWantedRolls(
+          build.layout ?? [],
+          build.sets,
+          build.mains,
+          kqmMainValues(),
+          kqmStandardOf(build.standard)
+        )
+      : build.rolls
+
+/**
+ * A tier build's rolls as its pieces have them, each roll 1 (a 4★ piece's too, whose rolls are
+ * 0.8 as big in its stats): the wanted lines and their upgrades, the random ones, and the 4★
+ * pieces; none for KQMS or a build made before pieces kept their random rolls
+ */
+export function kqmRollCounts(
+  build: Pick<KqmBuild, 'sets' | 'standard' | 'layout'>
+): { wanted: KqmRolls; random: KqmRolls; fourStar: number } | undefined {
+  const layout = build.layout
+  if (!kqmTier(build.standard) || !layout?.length) return undefined
+  if (!layout.every((piece) => piece.random)) return undefined
+  const wanted: KqmRolls = {}
+  const random: KqmRolls = {}
+  for (const piece of layout) {
+    for (const k of piece.lines)
+      wanted[k] = (wanted[k] ?? 0) + 1 + (piece.ups[k] ?? 0)
+    for (const [k, n] of Object.entries(piece.random!) as [
+      SubstatKey,
+      number,
+    ][])
+      random[k] = (random[k] ?? 0) + n
+  }
+  return { wanted, random, fourStar: kqmBuildRarity(build).four }
+}
+
+/**
+ * A build's rolls of each substat, whole, as its pieces have them (KQMS: its 2 fixed of each and
+ * its distributed ones; Custom's own: as set): where Custom starts from a run's build
+ */
+export function kqmBuildRollTotals(
+  build: Pick<KqmBuild, 'sets' | 'mains' | 'rolls' | 'standard' | 'layout'>
+): KqmRolls {
+  const standard = kqmStandardOf(build.standard)
+  const own = kqmOwnOf(standard)
+  if (own) return { ...own.subs }
+  const counts = kqmRollCounts(build)
+  const totals: KqmRolls = {}
+  for (const k of allSubstatKeys) {
+    const n = Math.round(
+      counts
+        ? (counts.wanted[k] ?? 0) + (counts.random[k] ?? 0)
+        : (kqmTier(standard) ? 0 : KQM_FIXED_ROLLS) + (build.rolls[k] ?? 0)
+    )
+    if (n > 0) totals[k] = n
+  }
+  return totals
+}
 
 /** A build's artifact stats, as the solver reads them (`dyn`: fractions for % stats) */
 export function kqmValues(
@@ -281,6 +335,18 @@ export const kqmSets = (): ArtifactSetKey[] => [
     (allArtifactSetKeys as readonly string[]).includes(k)
   ),
 ]
+
+/** The KQM sets a member's builds are locked to (`TeamOptKqm.lockedSets`); undefined: none */
+export function kqmLockedSets(
+  characterKey: CharacterKey,
+  kqm: TeamOptKqm | undefined
+): ArtifactSetKey[] | undefined {
+  const sets = kqmSets()
+  const locked = kqm?.lockedSets?.[characterKey]?.filter((k) =>
+    sets.includes(k)
+  )
+  return locked?.length ? locked : undefined
+}
 
 const fiveStarSets = () =>
   (allArtifactSetKeys as readonly ArtifactSetKey[]).filter((k) =>

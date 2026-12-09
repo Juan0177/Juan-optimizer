@@ -101,4 +101,66 @@ describe('energy gauges', () => {
     expect(shortfalls).toHaveLength(1)
     expect(shortfalls[0]).toMatchObject({ cast: 1, frame: 200, wait: 300 })
   })
+
+  it('marks flat Energy a weapon, set or kit gives, with who gave it, and labelled particles', () => {
+    // (a player report: Alyosha's Frostbreath gave the others Energy the timeline left unmarked)
+    const run = (weapon: string) =>
+      energyGauges(
+        trace([
+          cast(0),
+          {
+            kind: 'weapon',
+            frame: 100,
+            character: 'Bennett',
+            weapon: 'Frostbreath',
+          },
+          { kind: 'flat', frame: 150, amount: 10, character: 'Xiangling' },
+          // (a trickle under 1 Energy stays unmarked)
+          { kind: 'flat', frame: 160, amount: 0.2, character: 'Xiangling' },
+          // (its chance on each hit after the first is what the earlier ones left: soon a trickle)
+          ...[200, 202, 204, 206, 208, 210].map(
+            (frame): TeamEnergyEvent => ({
+              kind: 'favonius',
+              frame,
+              character: 'Bennett',
+            })
+          ),
+        ]),
+        settings(),
+        { weapons: { Bennett: weapon as never }, refinements: { Bennett: 5 } },
+        { Bennett: 1, Xiangling: 1 },
+        false
+      ).gauges
+    const frostbreath = run('Frostbreath')
+    expect(frostbreath.Xiangling?.arrivals).toEqual([
+      expect.objectContaining({
+        frame: 100,
+        energy: 12,
+        source: 'Bennett',
+        item: { kind: 'weapon', key: 'Frostbreath' },
+        caught: true,
+        flat: true,
+      }),
+      expect.objectContaining({
+        frame: 150,
+        energy: 10,
+        source: 'Xiangling',
+        flat: true,
+      }),
+    ])
+    // (its Energy goes to the others: none to its wielder)
+    expect(frostbreath.Bennett?.arrivals).toEqual([])
+    const favonius = run('FavoniusSword').Bennett?.arrivals ?? []
+    expect(favonius.length).toBeGreaterThan(0)
+    expect(favonius.length).toBeLessThan(6)
+    for (const a of favonius) expect(a.energy).toBeGreaterThanOrEqual(1)
+    // (an expected share: 3 clear particles of 2 Energy, on the field, at the trigger's chance)
+    expect(favonius[0]?.energy).toBeCloseTo(6 * favonius[0]!.chance!)
+    expect(favonius[0]).toMatchObject({
+      source: 'Bennett',
+      item: { kind: 'weapon', key: 'FavoniusSword' },
+      caught: true,
+    })
+    expect(favonius[0]?.flat).toBeUndefined()
+  })
 })

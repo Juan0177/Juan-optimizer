@@ -401,10 +401,9 @@ export function constantFolder(
 ): (formulas: NumNode[], topLevelData: Data) => OptNode[] {
   type Context = {
     data: Data[]
-    processed: Map<NumNode | StrNode, OptNode | StrNode>
+    next: WeakMap<Data, Context>
   }
-  const origin: Context = { data: [], processed: new Map() }
-  const nextContextMap = new Map([[origin, new Map<Data, Context>()]])
+  const origin: Context = { data: [], next: new WeakMap() }
 
   const mapper = customMapper<Context, OptNode | StrNode, AnyNode>(
     (formula, context, map) => {
@@ -599,15 +598,13 @@ export function constantFolder(
         }
         case 'data': {
           if (formula.reset) context = origin
-          const nextMap = nextContextMap.get(context)!
-          let nextContext = nextMap.get(formula.data)
+          let nextContext = context.next.get(formula.data)
           if (!nextContext) {
             nextContext = {
               data: [...context.data, formula.data],
-              processed: new Map(),
+              next: new WeakMap(),
             }
-            nextContextMap.set(nextContext, new Map())
-            nextMap.set(formula.data, nextContext)
+            context.next.set(formula.data, nextContext)
           }
           result = map(formula.operands[0], nextContext)
           break
@@ -617,21 +614,20 @@ export function constantFolder(
       }
 
       if (result.info) {
-        result = { ...result }
-        delete result.info
+        // Destructuring keeps V8 fast hidden classes (avoiding `delete`'s dictionary-mode transition).
+        const { info: _, ...clean } = result
+        result = clean as OptNode | StrNode
       }
       return result
     }
   )
   return (formulas, topLevelData) => {
-    const topLevel = nextContextMap.get(origin)!
-    let context = topLevel.get(topLevelData)
+    let context = origin.next.get(topLevelData)
     if (!context) {
-      context = { data: [topLevelData], processed: new Map() }
-      nextContextMap.set(context, new Map())
-      topLevel.set(topLevelData, context)
+      context = { data: [topLevelData], next: new WeakMap() }
+      origin.next.set(topLevelData, context)
     }
-    return formulas.map((formula) => mapper(formula, context!)) as OptNode[]
+    return formulas.map((formula) => mapper(formula, context)) as OptNode[]
   }
 }
 

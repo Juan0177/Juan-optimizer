@@ -8,7 +8,9 @@ import { getCharStat } from '@genshin-optimizer/gi/stats'
  * a Cryo or Stellar-Conduct hit of her Charged Attack or Skill (2.5 s ICD), 5 in a rotation of 3
  * full Charged Attacks (the ERC sheet's note).
  */
-export const START_USES: Partial<Record<CharacterKey, number>> = { Sandrone: 5 }
+export const START_USES: Partial<Record<CharacterKey, number>> = {
+  Sandrone: 5,
+}
 
 /**
  * Bonus energy a member starts with: Sandrone's 5 in a rotation of 3 Charged Attacks (the ERC
@@ -289,6 +291,26 @@ export const TURRET_MARKED = new Set<CharacterKey>([
   'Yaoyao',
   'Zhongli',
 ])
+
+/**
+ * Kits whose particles drop from their own hits while a Skill's state lasts, once per cooldown
+ * (game files' drops), marked as a turret's are (`hitParticles`): counted as the rotation made
+ * them; a typed Skill use counts its sheet option, caught as a Skill's (one entry per line)
+ */
+export const HIT_MARKED = new Set<CharacterKey>([
+  'Clorinde',
+  'HuTao',
+  'KamisatoAyato',
+  'Lohen',
+  'Tartaglia',
+  'Wanderer',
+  'Yoimiya',
+  'Zibai',
+])
+
+/** Kits that mark the particles they make, a turret's or their hits' (`turretParticles`) */
+export const particlesMarked = (key: CharacterKey) =>
+  TURRET_MARKED.has(key) || HIT_MARKED.has(key)
 
 /**
  * Kits that mark every particle drop they make (`particleMarker`): 0 markers in the rotation

@@ -3,6 +3,7 @@ import { defineKit } from '../types'
 import {
   flatEnergy,
   GCSIM,
+  hitParticles,
   type NormalHit,
   normalString,
   templateJump,
@@ -109,6 +110,8 @@ interface TartagliaState {
    * crit chances (from 0.5: the median first crit) stands for gcsim's crit rolls
    */
   critAcc: number
+  /** His clock's frame the next Riptide particle can drop */
+  particleReady: number
 }
 
 /** Riptide on the enemy (a fresh application starts C4's ticks when there was none) */
@@ -220,6 +223,7 @@ export const kit = defineKit({
     c4Src: -1,
     mlBurst: false,
     critAcc: 0.5,
+    particleReady: -1e9,
   }),
   // In the Melee Stance his normal and charged attacks are the Hydro blades', his E returns to the
   // Ranged Stance and his Q is Light of Obliteration: each with frames of its own
@@ -475,6 +479,16 @@ export const kit = defineKit({
       default:
         return { frames: 30 }
     }
+  },
+  onHit(ctx, s: TartagliaState, hit) {
+    // game files' drop: a Riptide Slash or Riptide Flash hit drops 1 particle, then 3 s of
+    // cooldown on his clock (the WaterFlower_ElemBallMark, gcsim's particleCB)
+    if (
+      hit.characterKey === 'Tartaglia' &&
+      (hit.path.join('.') === 'skill.riptideSlash' ||
+        hit.path.join('.') === 'charged.flashDmg')
+    )
+      s.particleReady = hitParticles(ctx, 'Tartaglia', s.particleReady, 180, 1)
   },
   // leaving the stance by a swap: the skill's cooldown from the time in the stance (gcsim resets
   // the running 1 s cooldown first)

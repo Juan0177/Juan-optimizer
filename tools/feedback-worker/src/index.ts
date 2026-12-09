@@ -1,10 +1,12 @@
 /**
- * Feedback from the site's Feedback button, kept where only the owner can read it: a POST of
- * `{ kind, message, contact?, page?, version?, build?, site?, images?, context? }` from the site's
- * own origins is checked, limited per visitor and stored in Workers KV under `fb:<time>:<id>`, each
- * screenshot (a data URL, made small on the page) under `img:<time>:<id>:<n>` and the page's
- * details (the page, the team and its setup, recent errors: an object) under `ctx:<time>:<id>`.
- * There is no way to read it back through the Worker.
+ * Feedback from the site's Feedback button (and its crash screen), kept where only the owner can
+ * read it: a POST of `{ kind, message, contact?, page?, version?, build?, site?, images?, context?,
+ * data?, crash? }` from the site's own origins is checked, limited per visitor and stored in Workers
+ * KV under `fb:<time>:<id>`, each screenshot (a data URL, made small on the page) under
+ * `img:<time>:<id>:<n>`, the page's details (the page, the device, the team and its setup, recent
+ * errors and steps: an object) under `ctx:<time>:<id>` and the sender's data (their database's
+ * export, gzipped, in base64) under `db:<time>:<id>`, kept for DATA_DAYS. There is no way to read
+ * it back through the Worker.
  */
 /** The Workers KV binding's calls used here (no @cloudflare/workers-types needed) */
 interface KV {
@@ -30,9 +32,14 @@ const KINDS = ['bug', 'idea', 'other'] as const
 /** Screenshots per post, and each one's size (a data URL's characters: about 2.2 MB of image) */
 const MAX_IMAGES = 4
 const MAX_IMAGE = 3_000_000
-/** The page's details (JSON characters; the page sends at most 60 000) */
-const MAX_CONTEXT = 64_000
-const MAX_BODY = 16_000 + MAX_CONTEXT + MAX_IMAGES * MAX_IMAGE
+/** The page's details (JSON characters; the page sends at most 200 000) */
+const MAX_CONTEXT = 210_000
+/** The sender's data, gzipped, in base64 (the page sends at most 8 000 000 characters) */
+const MAX_DATA = 8_000_000
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
+/** How long the sender's data is kept (days) */
+const DATA_DAYS = 180
+const MAX_BODY = 16_000 + MAX_CONTEXT + MAX_DATA + MAX_IMAGES * MAX_IMAGE
 const IMAGE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/
 /** Posts per visitor per hour */
 const PER_HOUR = 8
@@ -116,6 +123,12 @@ export default {
         ? JSON.stringify(body.context)
         : undefined
     const context = json && json.length <= MAX_CONTEXT ? json : undefined
+    const data =
+      typeof body.data === 'string' &&
+      body.data.length <= MAX_DATA &&
+      BASE64.test(body.data)
+        ? body.data
+        : undefined
     const at = new Date().toISOString()
     const id = crypto.randomUUID().slice(0, 8)
     const record = {
@@ -130,12 +143,22 @@ export default {
       browser: text(request.headers.get('User-Agent'), 200) || undefined,
       images: images.length || undefined,
       context: context ? true : undefined,
+      // (the gzipped size of the sender's data, in bytes)
+      data: data ? Math.floor((data.length * 3) / 4) : undefined,
+      crash: body.crash === true || undefined,
     }
     await Promise.all([
       ...images.map((image, n) =>
         env.FEEDBACK.put(`img:${at}:${id}:${n}`, image)
       ),
       ...(context ? [env.FEEDBACK.put(`ctx:${at}:${id}`, context)] : []),
+      ...(data
+        ? [
+            env.FEEDBACK.put(`db:${at}:${id}`, data, {
+              expirationTtl: DATA_DAYS * 86_400,
+            }),
+          ]
+        : []),
     ])
     await env.FEEDBACK.put(`fb:${at}:${id}`, JSON.stringify(record))
     return reply(201, { ok: true }, origin)

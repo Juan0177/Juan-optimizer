@@ -165,6 +165,57 @@ const SET_KEYS: ReadonlySet<string> = new Set(allArtifactSetKeys)
 
 const WEAPON_KEYS: ReadonlySet<string> = new Set(allWeaponKeys)
 
+function attackBuffKeep(
+  state: Partial<Record<CharacterKey, KqmBuild>>,
+  dyn?: CharacterKey,
+  dynSets?: ReadonlySet<string>
+) {
+  return (s: Pick<TeamOptBuffState, 'owner' | 'path'>) => {
+    if (s.owner === 'team') return true
+    const build = state[s.owner as CharacterKey]
+    const key = s.path[0]
+    if (!build || !key) return true
+    if (WEAPON_KEYS.has(key)) return build.weapon.key === key
+    if (SET_KEYS.has(key))
+      return dyn !== undefined && s.owner === dyn
+        ? !dynSets || dynSets.has(key)
+        : !!build.sets[key as ArtifactSetKey]
+    return true
+  }
+}
+
+function pruneAttack(
+  a: TeamOptAttack,
+  keep: (s: Pick<TeamOptBuffState, 'owner' | 'path'>) => boolean
+): TeamOptAttack {
+  const prune = <T extends Pick<TeamOptBuffState, 'owner' | 'path'>>(
+    list: T[]
+  ) => list.filter(keep)
+  const { states, limits, ...rest } = a
+  const next: TeamOptAttack = { ...rest }
+  if (states) {
+    const p = prune(states)
+    if (p.length) next.states = p
+  }
+  if (limits) {
+    const p = prune(limits)
+    if (p.length) next.limits = p
+  }
+  if (a.reactionContributorStates)
+    next.reactionContributorStates = Object.fromEntries(
+      Object.entries(a.reactionContributorStates).map(([k, v]) => [
+        k,
+        v && prune(v),
+      ])
+    )
+  if (a.statSnapshots)
+    next.statSnapshots = a.statSnapshots.map((snap) => ({
+      ...snap,
+      states: prune(snap.states),
+    }))
+  return next
+}
+
 /**
  * A problem's attacks, where only `dyn`'s artifacts vary: a buff state or limit of a set or weapon
  * that no build in it can have (another member's set or weapon not on it, a weapon `dyn` does not
@@ -179,21 +230,7 @@ export function kqmProblemAttacks(
   state: Partial<Record<CharacterKey, KqmBuild>>,
   dynSets?: ReadonlySet<string>
 ): TeamOpt['attacks'] {
-  const keep = (s: Pick<TeamOptBuffState, 'owner' | 'path'>) => {
-    if (s.owner === 'team') return true
-    const build = state[s.owner as CharacterKey]
-    const key = s.path[0]
-    if (!build || !key) return true
-    if (WEAPON_KEYS.has(key)) return build.weapon.key === key
-    if (SET_KEYS.has(key))
-      return s.owner === dyn
-        ? !dynSets || dynSets.has(key)
-        : !!build.sets[key as ArtifactSetKey]
-    return true
-  }
-  const prune = <T extends Pick<TeamOptBuffState, 'owner' | 'path'>>(
-    list: T[]
-  ) => list.filter(keep)
+  const keep = attackBuffKeep(state, dyn, dynSets)
   const out: TeamOpt['attacks'] = {}
   for (const [ck, list] of Object.entries(attacks) as [
     CharacterKey,
@@ -202,29 +239,7 @@ export function kqmProblemAttacks(
     if (!list) continue
     const merged = new Map<string, TeamOptAttack>()
     for (const a of list) {
-      const next: TeamOptAttack = { ...a }
-      if (a.states) {
-        const p = prune(a.states)
-        if (p.length) next.states = p
-        else delete next.states
-      }
-      if (a.limits) {
-        const p = prune(a.limits)
-        if (p.length) next.limits = p
-        else delete next.limits
-      }
-      if (a.reactionContributorStates)
-        next.reactionContributorStates = Object.fromEntries(
-          Object.entries(a.reactionContributorStates).map(([k, v]) => [
-            k,
-            v && prune(v),
-          ])
-        )
-      if (a.statSnapshots)
-        next.statSnapshots = a.statSnapshots.map((snap) => ({
-          ...snap,
-          states: prune(snap.states),
-        }))
+      const next = pruneAttack(a, keep)
       const partial = next.limits?.some((l) => l.hits > 0 && l.hits < a.hits)
       const id = partial
         ? `#${merged.size}`

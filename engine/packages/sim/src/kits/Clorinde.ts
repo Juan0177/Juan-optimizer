@@ -2,6 +2,7 @@ import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
+  hitParticles,
   type NormalHit,
   normalString,
   templateJump,
@@ -131,6 +132,8 @@ interface ClorindeState {
   /** C6's crit buff ends (frame) */
   c6Until: number
   a1Until: number[]
+  /** Her clock's frame the next Night Vigil particle can drop */
+  particleReady: number
 }
 
 /**
@@ -366,6 +369,7 @@ export const kit = defineKit({
     glimbrightUntil: -1,
     c6Until: -1,
     a1Until: [],
+    particleReady: -1e9,
   }),
   // In Night Vigil her normal attacks are Swift Hunt and her E is Impale the Night, and her Q has
   // cancels of its own (gcsim's burstSkillStateFrames)
@@ -484,6 +488,14 @@ export const kit = defineKit({
     }
   },
   onHit(ctx, s: ClorindeState, hit) {
+    // game files' drop: a Swift Hunt shot, Impale the Night or C1's Nightvigil Shade hit drops 1
+    // particle, then 2 s of cooldown on her clock (gcsim's particleCB)
+    if (
+      hit.characterKey === 'Clorinde' &&
+      ((hit.path[0] === 'skill' && hit.path[1] !== 'bladeDmg') ||
+        hit.path[0] === 'constellation1')
+    )
+      s.particleReady = hitParticles(ctx, 'Clorinde', s.particleReady, 120, 1)
     if (
       hit.path[0] === '_reaction' &&
       ([

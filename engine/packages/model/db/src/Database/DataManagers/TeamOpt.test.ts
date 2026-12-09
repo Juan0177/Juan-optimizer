@@ -271,17 +271,55 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     expect(kqm({ refinementStandard4: 1 })?.refinementStandard4).toBe(1)
     expect(kqm({ refinementStandard4: 7 })?.refinementStandard4).toBeUndefined()
   })
-  it('keeps each member’s locked weapon, dropping unknown members and weapons', () => {
+  it('keeps each member’s locked weapons, dropping unknown members and weapons', () => {
     const kqm = (lockedWeapons: unknown) =>
       validateTeamOpt({
         kqm: { refinement5: 1, refinement4: 5, lockedWeapons },
       })?.kqm
+    // (an older version's one weapon per member: a list of it)
     expect(
       kqm({ Xingqiu: 'SacrificialSword', Nobody: 'SacrificialSword' })
         ?.lockedWeapons
-    ).toEqual({ Xingqiu: 'SacrificialSword' })
-    for (const bad of [{ Xingqiu: 'NoSuchSword' }, {}, 'Xingqiu', undefined])
+    ).toEqual({ Xingqiu: [{ key: 'SacrificialSword' }] })
+    expect(
+      kqm({
+        Xingqiu: [
+          { key: 'SacrificialSword', refinement: 3 },
+          'FavoniusSword',
+          { key: 'FavoniusSword', refinement: 1 },
+          { key: 'NoSuchSword' },
+          { key: 'TheFlute', refinement: 9 },
+        ],
+      })?.lockedWeapons
+    ).toEqual({
+      Xingqiu: [
+        { key: 'SacrificialSword', refinement: 3 },
+        { key: 'FavoniusSword' },
+        { key: 'TheFlute' },
+      ],
+    })
+    for (const bad of [
+      { Xingqiu: 'NoSuchSword' },
+      { Xingqiu: [] },
+      {},
+      'Xingqiu',
+      undefined,
+    ])
       expect(kqm(bad)?.lockedWeapons).toBeUndefined()
+  })
+  it('keeps each member’s locked artifact sets, dropping unknown members and sets', () => {
+    const kqm = (lockedSets: unknown) =>
+      validateTeamOpt({
+        kqm: { refinement5: 1, refinement4: 5, lockedSets },
+      })?.kqm
+    expect(
+      kqm({
+        Xingqiu: ['EmblemOfSeveredFate', 'NoSuchSet', 'EmblemOfSeveredFate'],
+        Nobody: ['EmblemOfSeveredFate'],
+      })?.lockedSets
+    ).toEqual({ Xingqiu: ['EmblemOfSeveredFate'] })
+    for (const bad of [{ Xingqiu: [] }, { Xingqiu: 'Emblem' }, 'x', undefined])
+      expect(kqm(bad)?.lockedSets).toBeUndefined()
   })
   it('keeps each member’s artifact standard, dropping unknown members and standards', () => {
     const kqm = (memberStandards: unknown) =>
@@ -312,6 +350,69 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     expect(team(32)).toBe(32)
     expect(team('perfect')).toBe('perfect')
     expect(team(50)).toBeUndefined()
+  })
+  it('keeps a Custom standard in full, its rolls alone when nothing else is set', () => {
+    const team = (standard: unknown) =>
+      validateTeamOpt({ kqm: { refinement5: 1, refinement4: 5, standard } })
+        ?.kqm?.standard
+    const full = {
+      rolls: 38,
+      liners: 3,
+      highest: true,
+      limits: {
+        critRate_: { min: 10, max: 10 },
+        enerRech_: { min: 4, max: 8 },
+        atk: { max: 0 },
+        eleMas: { min: 2 },
+      },
+    }
+    expect(team(full)).toEqual(full)
+    // (a limit that cannot hold, an unknown stat, a least of 0 and a 4-liner are dropped)
+    expect(
+      team({
+        rolls: 30,
+        liners: 4,
+        highest: false,
+        limits: {
+          critRate_: { min: 9, max: 3 },
+          speed: { min: 1 },
+          hp: { min: 0 },
+          critDMG_: { min: 0, max: 12 },
+        },
+      })
+    ).toEqual({ rolls: 30, limits: { critDMG_: { max: 12 } } })
+    expect(team({ rolls: 33, limits: {} })).toBe(33)
+    // (3-liners hold 40 rolls)
+    expect(team({ rolls: 42, liners: 3 })).toBeUndefined()
+    expect(team({ rolls: 42 })).toBe(42)
+  })
+  it('keeps Custom rolls set per substat, whole and within the set', () => {
+    const team = (standard: unknown) =>
+      validateTeamOpt({ kqm: { refinement5: 1, refinement4: 5, standard } })
+        ?.kqm?.standard
+    const own = {
+      subs: { critRate_: 10, critDMG_: 20, atk_: 5 },
+      highest: true,
+    }
+    expect(team(own)).toEqual(own)
+    // (a substat at 0 and an unknown one are dropped)
+    expect(
+      team({ subs: { critRate_: 8, eleMas: 0, speed: 3 }, highest: false })
+    ).toEqual({ subs: { critRate_: 8 } })
+    expect(team({ subs: {} })).toEqual({ subs: {} })
+    // (more than 30 of one substat, more than 45 in all, or a fraction: none)
+    expect(team({ subs: { critRate_: 31 } })).toBeUndefined()
+    expect(team({ subs: { critRate_: 30, critDMG_: 16 } })).toBeUndefined()
+    expect(team({ subs: { critRate_: 2.5 } })).toBeUndefined()
+    expect(
+      validateTeamOpt({
+        kqm: {
+          refinement5: 1,
+          refinement4: 5,
+          memberStandards: { Furina: own, Xingqiu: 'top' },
+        },
+      })?.kqm?.memberStandards
+    ).toEqual({ Furina: own, Xingqiu: 'top' })
   })
   it('reads a standard saved as placed rolls: a preset as its tier, any other number as Custom', () => {
     const kqm = (rolls: unknown, memberRolls?: unknown) =>

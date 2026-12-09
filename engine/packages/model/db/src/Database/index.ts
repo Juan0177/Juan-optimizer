@@ -65,6 +65,7 @@ export type {
   Team,
   TeamCharacter,
   TeamEnemy,
+  TeamEnergyCritHit,
   TeamEnergyEvent,
   TeamEnergyTimeline,
   TeamEnergyTrace,
@@ -78,6 +79,7 @@ export type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,
 } from './DataManagers'

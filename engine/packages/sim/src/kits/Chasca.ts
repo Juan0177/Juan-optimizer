@@ -298,6 +298,7 @@ export const kit = defineKit({
     return {
       active: s.blessingEnd !== undefined && ctx.now < s.blessingEnd,
       points: Math.max(0, (((s.blessingEnd ?? ctx.now) - ctx.now) * 80) / 600),
+      max: 80,
     }
   },
   init: (): ChascaState => ({

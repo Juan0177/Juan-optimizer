@@ -167,7 +167,11 @@ export const kit = defineKit({
   nightsoul(ctx, state: MavuikaState) {
     const s = { ...state }
     settle(s, ctx.now, ctx.constellation('Mavuika'))
-    return { active: s.blessing, points: s.points }
+    return {
+      active: s.blessing,
+      points: s.points,
+      max: maxPoints(ctx.constellation('Mavuika')),
+    }
   },
   onNightsoulBurst(ctx) {
     ctx.buff('Mavuika', ['Mavuika', 'a1NsBurst'], 'on', 1, 600, {
@@ -183,6 +187,15 @@ export const kit = defineKit({
       s.lastGain = ctx.now
     }
   },
+  meters: (_ctx, s: MavuikaState) => [
+    {
+      name: 'Fighting Spirit',
+      value: Math.floor(s.spirit),
+      max: MAX_SPIRIT,
+      about:
+        'Other members spending Nightsoul points give it, and so do any member’s Normal Attack hits (1.5, 0.1 s apart); her Burst needs 100 and spends it all.',
+    },
+  ],
   init: (): MavuikaState => ({
     points: 0,
     pointsAt: 0,

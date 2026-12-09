@@ -331,6 +331,10 @@ export function createSimCore(
     partyCount: (el) => members.filter((m) => elements[m] === el).length,
     normalSequence(length, count) {
       normalStrings?.(actor, length)
+      if (count > length)
+        notes.add(
+          `${actor}: N${count} is longer than the ${length}-hit Normal Attack string: the string starts again after N${length}.`
+        )
       const first = live.normalCounter % length
       live.normalCounter = (first + count) % length
       return first

@@ -57,6 +57,12 @@ const CHART: Record<string, [string, string]> = {
 export const chartColor = (element: string, shade = 0) =>
   (CHART[element] ?? CHART['physical'])[shade % 2]
 
+/** Stellar Swirl's vortex detonations (Vodyanitsa's Wandering Vortex too): a lighter ice than Cryo's */
+const VORTEX_COLOR = '#9fd8e6'
+const isVortex = (attack: TeamOptAttack) =>
+  attack.path[0] === 'reaction' &&
+  !!attack.path[1]?.startsWith('stellarswirl_vortex')
+
 /**
  * The team's damage, split two ways: by member and by element. Each a ring with its parts listed
  * beside it (name, share, damage); hovering a part (in the ring or the list) shows it in the
@@ -103,7 +109,13 @@ export function DamageShare({
     // (Stellar and Lunar damage apart from their element's other damage: Cryo and Stellar Cryo)
     const sums = new Map<
       string,
-      { element: string; value: number; label: () => string; shade: number }
+      {
+        element: string
+        value: number
+        label: () => string
+        shade: number
+        color?: string
+      }
     >()
     const elementName = (element: string) =>
       t(`sheet_gen:element.${element}`, {
@@ -117,6 +129,18 @@ export function DamageShare({
         const value = damage[i] ?? 0
         if (value <= 0) return
         const element = attackElement(teamData, ck, attack)
+        if (isVortex(attack)) {
+          const slice = sums.get('stellarswirl-vortex') ?? {
+            element: 'cryo',
+            value: 0,
+            shade: 1,
+            color: VORTEX_COLOR,
+            label: () => t('teamOpt.kqm.shareVortex', 'Stellar Swirl vortex'),
+          }
+          slice.value += value
+          sums.set('stellarswirl-vortex', slice)
+          return
+        }
         const kind = attackKind(teamData, ck, attack)
         const key = !kind
           ? element
@@ -145,10 +169,10 @@ export function DamageShare({
     }
     return [...sums]
       .sort((a, b) => b[1].value - a[1].value)
-      .map(([key, { element, value, label, shade }]) => ({
+      .map(([key, { element, value, label, shade, color }]) => ({
         key,
         label: label(),
-        color: chartColor(element, shade),
+        color: color ?? chartColor(element, shade),
         value,
         icon: (
           <ElementIcon
@@ -173,7 +197,7 @@ export function DamageShare({
       <SubsectionTitle
         info={t(
           'teamOpt.kqm.shareTip',
-          'How the team’s damage splits: by who deals it, and by the element it deals (a reaction’s damage counts as its element; Stellar and Lunar damage are apart from their element’s other damage).'
+          'How the team’s damage splits: by who deals it, and by the element it deals (a reaction’s damage counts as its element; Stellar and Lunar damage are apart from their element’s other damage, and Stellar Swirl’s vortex detonations apart from both).'
         )}
       >
         {t('teamOpt.kqm.shareTitle', 'Damage share')}

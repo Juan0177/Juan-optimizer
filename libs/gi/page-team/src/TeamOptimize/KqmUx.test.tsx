@@ -25,8 +25,8 @@ import {
 import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { KqmCompare } from './KqmComparison'
+import { KqmMemberLock } from './KqmMemberLock'
 import { KqmResults, KqmSettings } from './KqmMode'
-import { KqmWeaponLock } from './KqmWeaponLock'
 import { kqmShownFor, setKqmShownView, useKqmRun } from './useKqmRun'
 
 const mocks = vi.hoisted(() => {
@@ -189,6 +189,7 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   KQM_SUBSTAT_ROLLS: { critRate_: 0.0331, critDMG_: 0.0662, atk_: 0.0496 },
 }))
 vi.mock('@genshin-optimizer/engine/energy', () => ({
+  isFavonius: (key?: string) => !!key?.startsWith('Favonius'),
   syncEnergyCalculator: (
     keys: string[],
     saved: object | undefined,
@@ -199,6 +200,15 @@ vi.mock('@genshin-optimizer/engine/energy', () => ({
       members: Object.fromEntries(keys.map((key) => [key, { fieldTime: 25 }])),
     },
   withRotationEnergy: (settings: object) => settings,
+  // (Automatic ER: the rotation's alone, nothing of the saved members kept)
+  automaticEnergyCalculator: (
+    keys: string[],
+    _saved: object | undefined,
+    rotationTime: number
+  ) => ({
+    rotationTime,
+    members: Object.fromEntries(keys.map((key) => [key, { fieldTime: 25 }])),
+  }),
 }))
 vi.mock('@genshin-optimizer/engine/fight', () => ({
   startsWithoutEnergy: () => false,
@@ -206,6 +216,7 @@ vi.mock('@genshin-optimizer/engine/fight', () => ({
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   // (juanlab, KQM Compare's B: the rotation played again in the background, nothing played)
   backgroundKqmReplay: () => ({ replay: () => undefined, close: () => {} }),
+  kqmTeamOverrides: () => ({}),
   kqmConstellation: (key: string) => (key === 'Bennett' ? 6 : 0),
   KQM_TALENT_DEFAULT: 10,
   kqmBuildThreads: () => undefined,
@@ -239,24 +250,49 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
         ]
       : [{ key: 'AmenomaKageuchi', refinement: 5 }],
   KQM_ONE_COPY: ['ExaiphanesBlade'],
+  kqmSets: () => ['BlizzardStrayer', 'GladiatorsFinale', 'EmblemOfSeveredFate'],
   kqmMemberStandard: (
     key: string,
     kqm?: { standard?: string; memberStandards?: Record<string, string> }
   ) => kqm?.memberStandards?.[key] ?? kqm?.standard ?? 'kqms',
   kqmChosenRolls: (build: { rolls: object }) => build.rolls,
+  // (a KQMS build's: 2 fixed of every substat and the ones placed)
+  kqmBuildRollTotals: (build: { rolls: Record<string, number> }) =>
+    Object.fromEntries(
+      [
+        'hp',
+        'hp_',
+        'atk',
+        'atk_',
+        'def',
+        'def_',
+        'eleMas',
+        'enerRech_',
+        'critRate_',
+        'critDMG_',
+      ].map((k) => [k, 2 + (build.rolls[k] ?? 0)])
+    ),
+  kqmRollCounts: () => undefined,
   kqmResultStandardChanged: () => false,
-  kqmLockedWeapon: (
+  kqmLockedWeapons: (
     key: string,
     kqm?: {
-      lockedWeapons?: Record<string, string>
+      lockedWeapons?: Record<string, { key: string; refinement?: number }[]>
       refinements?: Record<string, number>
     }
   ) => {
     const locked = kqm?.lockedWeapons?.[key]
-    return locked
-      ? { key: locked, refinement: kqm?.refinements?.[locked] ?? 5 }
+    return locked?.length
+      ? locked.map((w) => ({
+          key: w.key,
+          refinement: w.refinement ?? kqm?.refinements?.[w.key] ?? 5,
+        }))
       : undefined
   },
+  kqmLockedSets: (
+    key: string,
+    kqm?: { lockedSets?: Record<string, string[]> }
+  ) => (kqm?.lockedSets?.[key]?.length ? kqm.lockedSets[key] : undefined),
   kqmExcludedWeapons: () => new Set<string>(),
   kqmDefaultExcludedWeapons: () => [],
   kqmSetsId: (sets: object) =>
@@ -313,6 +349,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/team', () => ({
   TeamOptCancelled: class extends Error {},
 }))
 vi.mock('@genshin-optimizer/engine/team', () => ({
+  getTeamDataWith: () => undefined,
   teamOptMembers: () => [{ characterKey: 'KamisatoAyaka' }],
   parseTiming: () => ({ edits: {} }),
   parseFrameData: () => ({}),
@@ -332,7 +369,6 @@ vi.mock('./buffs', () => ({
 vi.mock('./TimelineFigures', () => ({
   useTimelineFigures: () => ({}),
   useMomentFigures: () => ({}),
-  TimelineHitStats: () => null,
 }))
 vi.mock('./KqmChoosers', () => ({
   kqmChooserCounts: () => ({ weapons: { allowed: 3 }, sets: { allowed: 3 } }),
@@ -382,6 +418,15 @@ vi.mock('./TeamOptResults', () => ({
   WeaponThumb: () => <span />,
   WeaponDetails: () => <span />,
   elementColor: () => '#888',
+  ViewStatsButton: ({ onClick }: { onClick: () => void }) => (
+    <button type="button" onClick={onClick}>
+      View stats
+    </button>
+  ),
+}))
+vi.mock('./MemberStatsDialog', () => ({
+  MemberStatsDialog: ({ characterKey }: { characterKey?: string }) =>
+    characterKey ? <div role="dialog">{`Stats of ${characterKey}`}</div> : null,
 }))
 
 const keys = ['KamisatoAyaka', 'Shenhe', 'KaedeharaKazuha', 'Bennett'] as const
@@ -447,14 +492,22 @@ const wrap = ({ children }: { children: React.ReactNode }) => (
 function Setup({
   active = true,
   start = vi.fn(),
+  begin = initial,
+  runEr,
+  runBuilds,
 }: {
   active?: boolean
   start?: (settings: TeamOpt) => void
+  begin?: () => TeamOpt
+  runEr?: KqmResult['energyRecharge']
+  runBuilds?: KqmResult['builds']
 }) {
-  const [settings, setSettings] = useState(initial)
+  const [settings, setSettings] = useState(begin)
   return (
     <KqmSettings
       active={active}
+      runEr={runEr}
+      runBuilds={runBuilds}
       canRun
       onStart={start}
       teamId="ui"
@@ -470,13 +523,19 @@ function Setup({
     />
   )
 }
-/** The Weapons window's lock pickers, one per member, on their own */
-function Locks({ onChange }: { onChange?: (settings: TeamOpt) => void }) {
-  const [settings, setSettings] = useState(initial)
+/** The members' lock pickers, one per member, on their own */
+function Locks({
+  onChange,
+  start = initial,
+}: {
+  onChange?: (settings: TeamOpt) => void
+  start?: () => TeamOpt
+}) {
+  const [settings, setSettings] = useState(start)
   return (
     <>
       {members.map(({ characterKey }) => (
-        <KqmWeaponLock
+        <KqmMemberLock
           key={characterKey}
           characterKey={characterKey}
           members={members}
@@ -539,15 +598,15 @@ describe('KQM first-time setup', () => {
   })
   it('sets every member’s artifacts from the header, one in its row (Mixed), and types them in with Custom', async () => {
     const start = vi.fn()
-    render(<Setup start={start} />, { wrapper: wrap })
+    render(<Setup start={start} runBuilds={{ KamisatoAyaka: build }} />, {
+      wrapper: wrap,
+    })
     const all = () =>
       screen.getByRole('combobox', { name: 'Every member’s artifacts' })
     const row = (key: string) =>
       screen.queryByRole('combobox', { name: `${key} artifacts` })
     const box = (key: string) =>
-      screen.queryByLabelText(
-        `${key} artifact rolls`
-      ) as HTMLInputElement | null
+      screen.queryByLabelText(`${key} substat rolls`) as HTMLInputElement | null
     const choose = async (combo: HTMLElement, option: RegExp) => {
       fireEvent.mouseDown(combo)
       fireEvent.click(await screen.findByRole('option', { name: option }))
@@ -567,7 +626,9 @@ describe('KQM first-time setup', () => {
     expect(options.find((o) => /^Casual/.test(o ?? ''))).toMatch(
       /20 useful rolls/
     )
-    expect(options.find((o) => /^Custom/.test(o ?? ''))).toMatch(/10 to 45/)
+    expect(options.find((o) => /^Custom/.test(o ?? ''))).toMatch(
+      /rolls of every substat/
+    )
     expect(options.find((o) => /^Perfect/.test(o ?? ''))).toMatch(
       /highest value/
     )
@@ -586,19 +647,32 @@ describe('KQM first-time setup', () => {
     await choose(row('KamisatoAyaka')!, /^Great/)
     expect(all().textContent).toBe('Great')
     expect(generated().memberStandards).toBeUndefined()
-    // Custom: a box per member, at the wanted rolls closest to its standard (Great: 36)
+    // Custom: a box per member, each starting from its build in the last run (KQMS: its 2 fixed
+    // rolls of every substat with the ones placed), none without one
     await choose(all(), /^Custom/)
-    for (const key of keys) {
-      expect(row(key)).toBeNull()
-      expect(box(key)!.value).toBe('36')
-    }
-    expect(generated()).toMatchObject({ standard: 36 })
-    fireEvent.change(box('Shenhe')!, { target: { value: '4' } })
-    expect(box('Shenhe')!.getAttribute('aria-invalid')).toBe('true')
-    fireEvent.change(box('Shenhe')!, { target: { value: '30' } })
-    expect(generated()).toMatchObject({
-      standard: 36,
-      memberStandards: { Shenhe: 30 },
+    for (const key of keys) expect(row(key)).toBeNull()
+    expect(box('KamisatoAyaka')!.value).toBe('40 rolls')
+    expect(box('Shenhe')!.value).toBe('0 rolls')
+    const custom = generated()
+    expect(custom.standard).toBeUndefined()
+    expect(custom.memberStandards).toEqual({
+      KamisatoAyaka: {
+        subs: {
+          hp: 2,
+          hp_: 2,
+          atk: 2,
+          atk_: 2,
+          def: 2,
+          def_: 2,
+          eleMas: 2,
+          enerRech_: 9,
+          critRate_: 5,
+          critDMG_: 12,
+        },
+      },
+      Shenhe: { subs: {} },
+      KaedeharaKazuha: { subs: {} },
+      Bennett: { subs: {} },
     })
     await choose(all(), /^KQM Standard/)
     for (const key of keys) {
@@ -609,73 +683,274 @@ describe('KQM first-time setup', () => {
     expect(back.standard).toBeUndefined()
     expect(back.memberStandards).toBeUndefined()
   })
-  it('locks a member’s weapon (Any by default), at a refinement, and unlocks it with Any', async () => {
+  it('sets a member’s Custom rolls of each substat, checked against what five artifacts hold', async () => {
+    const start = vi.fn()
+    render(<Setup start={start} runBuilds={{ KamisatoAyaka: build }} />, {
+      wrapper: wrap,
+    })
+    const generated = () => {
+      // (an open editor hides the page from the accessibility tree)
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Generate builds', hidden: true })
+      )
+      return start.mock.lastCall![0].kqm
+    }
+    fireEvent.mouseDown(
+      screen.getByRole('combobox', { name: 'Every member’s artifacts' })
+    )
+    fireEvent.click(await screen.findByRole('option', { name: /^Custom/ }))
+    fireEvent.click(screen.getByLabelText('Shenhe substat rolls'))
+    const editor = await screen.findByRole('dialog', {
+      name: 'Custom artifacts for Shenhe',
+    })
+    const input = (stat: string) =>
+      within(editor).getByLabelText(`${stat} rolls`, {
+        selector: 'input',
+      }) as HTMLInputElement
+    const type = (stat: string, value: string) =>
+      fireEvent.change(input(stat), { target: { value } })
+    const status = () => within(editor).getByRole('status').textContent
+    // (none to start from: Shenhe was not in the last run)
+    expect(
+      within(editor).queryByRole('button', { name: 'From the last run' })
+    ).toBeNull()
+    type('CR', '10')
+    fireEvent.click(within(editor).getByRole('button', { name: 'CD rolls +1' }))
+    fireEvent.click(within(editor).getByRole('button', { name: 'CD rolls +1' }))
+    expect(status()).toBe('12 of 45 rolls')
+    expect(within(editor).getByText('+33.1%')).toBeTruthy()
+    expect(generated().memberStandards.Shenhe).toEqual({
+      subs: { critRate_: 10, critDMG_: 2 },
+    })
+    fireEvent.click(within(editor).getByRole('radio', { name: 'Max' }))
+    expect(within(editor).getByText('+38.9%')).toBeTruthy()
+    expect(generated().memberStandards.Shenhe).toEqual({
+      subs: { critRate_: 10, critDMG_: 2 },
+      highest: true,
+    })
+    // (wrong rolls are marked and the last right ones kept: one substat holds 30 at most, the
+    // set 45, and its 25 upgrades go on its own lines)
+    type('CR', '31')
+    expect(input('CR').getAttribute('aria-invalid')).toBe('true')
+    expect(status()).toBe('CR: 30 at most on five artifacts')
+    type('CR', '30')
+    type('CD', '16')
+    expect(status()).toBe('46 rolls: five artifacts hold 45')
+    type('CD', '15')
+    expect(status()).toMatch(/^These rolls do not fit on five artifacts/)
+    // (CR 30 with CD 2 held, so it was kept)
+    expect(generated().memberStandards.Shenhe).toEqual({
+      subs: { critRate_: 30, critDMG_: 2 },
+      highest: true,
+    })
+    type('CD', '5')
+    expect(status()).toBe('35 of 45 rolls')
+    expect(generated().memberStandards.Shenhe.subs).toEqual({
+      critRate_: 30,
+      critDMG_: 5,
+    })
+    fireEvent.click(within(editor).getByRole('button', { name: 'Clear' }))
+    expect(generated().memberStandards.Shenhe.subs).toEqual({})
+  })
+  it('starts Custom from the last run’s build, and keeps one saved as wanted rolls until changed', async () => {
+    const start = vi.fn()
+    render(
+      <Setup
+        start={start}
+        runBuilds={{ KamisatoAyaka: build }}
+        begin={() => ({
+          ...initial(),
+          kqm: {
+            refinement4: 5,
+            refinement5: 1,
+            memberStandards: { KamisatoAyaka: 35 },
+          },
+        })}
+      />,
+      { wrapper: wrap }
+    )
+    const generated = () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Generate builds', hidden: true })
+      )
+      return start.mock.lastCall![0].kqm
+    }
+    // (Custom saved before as 35 wanted rolls: its box shows them until it is changed)
+    const field = screen.getByLabelText(
+      'KamisatoAyaka substat rolls'
+    ) as HTMLInputElement
+    expect(field.value).toBe('35')
+    fireEvent.click(field)
+    const editor = await screen.findByRole('dialog', {
+      name: 'Custom artifacts for KamisatoAyaka',
+    })
+    const input = (stat: string) =>
+      within(editor).getByLabelText(`${stat} rolls`, {
+        selector: 'input',
+      }) as HTMLInputElement
+    expect(input('CR').value).toBe('5')
+    expect(input('ER').value).toBe('9')
+    expect(generated().memberStandards.KamisatoAyaka).toBe(35)
+    fireEvent.click(within(editor).getByRole('button', { name: 'Use these' }))
+    expect(generated().memberStandards.KamisatoAyaka.subs).toMatchObject({
+      critRate_: 5,
+      critDMG_: 12,
+      enerRech_: 9,
+    })
+    fireEvent.click(within(editor).getByRole('button', { name: 'Clear' }))
+    fireEvent.click(
+      within(editor).getByRole('button', { name: 'From the last run' })
+    )
+    expect(input('CD').value).toBe('12')
+    expect(generated().memberStandards.KamisatoAyaka.subs.critDMG_).toBe(12)
+  })
+  it('locks a member to weapons (Any by default), each at its refinement, and unlocks them with Any', async () => {
     const seen: TeamOpt[] = []
     render(<Locks onChange={(o) => seen.push(o)} />, { wrapper: wrap })
     // (an open picker hides the page from the accessibility tree)
     const field = (key: string) =>
       screen.getByRole('button', {
-        name: new RegExp(`^${key} weapon: `),
+        name: new RegExp(`^${key} locks: `),
         hidden: true,
       })
     const open = async (key: string) => {
       fireEvent.click(field(key))
-      return screen.findByRole('dialog', { name: `Weapon for ${key}` })
+      return screen.findByRole('dialog', { name: `Locks for ${key}` })
     }
     for (const key of keys)
-      expect(field(key).getAttribute('aria-label')).toBe(`${key} weapon: Any`)
+      expect(field(key).getAttribute('aria-label')).toBe(`${key} locks: Any`)
+    const picker = await open('KamisatoAyaka')
     fireEvent.click(
-      within(await open('KamisatoAyaka')).getByRole('option', {
-        name: /MistsplitterReforged/,
-      })
+      within(picker).getByRole('option', { name: /MistsplitterReforged/ })
+    )
+    // (it stays open: another one, then each one's refinement)
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /AmenomaKageuchi/ })
     )
     await waitFor(() =>
       expect(field('KamisatoAyaka').getAttribute('aria-label')).toBe(
-        'KamisatoAyaka weapon: MistsplitterReforged R5'
+        'KamisatoAyaka locks: MistsplitterReforged R5, AmenomaKageuchi R5'
       )
     )
-    // (it stays open: the refinement right away, then Done)
-    const picker = screen.getByRole('dialog', {
-      name: 'Weapon for KamisatoAyaka',
-    })
-    fireEvent.click(within(picker).getByRole('radio', { name: 'R1' }))
+    fireEvent.click(
+      within(
+        within(picker).getByRole('radiogroup', {
+          name: 'MistsplitterReforged refinement',
+        })
+      ).getByRole('radio', { name: 'R1' })
+    )
     await waitFor(() =>
       expect(field('KamisatoAyaka').getAttribute('aria-label')).toBe(
-        'KamisatoAyaka weapon: MistsplitterReforged R1'
+        'KamisatoAyaka locks: MistsplitterReforged R1, AmenomaKageuchi R5'
       )
     )
     fireEvent.click(within(picker).getByRole('button', { name: 'Done' }))
     await waitFor(() =>
       expect(
-        screen.queryByRole('dialog', { name: 'Weapon for KamisatoAyaka' })
+        screen.queryByRole('dialog', { name: 'Locks for KamisatoAyaka' })
       ).toBeNull()
     )
-    expect(seen.at(-1)?.kqm).toEqual(
-      expect.objectContaining({
-        lockedWeapons: { KamisatoAyaka: 'MistsplitterReforged' },
-        refinements: { MistsplitterReforged: 1 },
-      })
-    )
+    expect(seen.at(-1)?.kqm?.lockedWeapons).toEqual({
+      KamisatoAyaka: [
+        { key: 'MistsplitterReforged', refinement: 1 },
+        { key: 'AmenomaKageuchi' },
+      ],
+    })
     fireEvent.click(
       within(await open('KamisatoAyaka')).getByRole('option', { name: /^Any/ })
     )
     await waitFor(() =>
       expect(field('KamisatoAyaka').getAttribute('aria-label')).toBe(
-        'KamisatoAyaka weapon: Any'
+        'KamisatoAyaka locks: Any'
       )
     )
     expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined()
+  })
+  it('a locked one-copy weapon another member is locked to alone says whose it is, and with none left the member is warned', async () => {
+    const start = () => {
+      const settings = initial()
+      settings.kqm!.lockedWeapons = {
+        KamisatoAyaka: [{ key: 'ExaiphanesBlade' }, { key: 'AmenomaKageuchi' }],
+        KaedeharaKazuha: [{ key: 'ExaiphanesBlade' }],
+      }
+      return settings
+    }
+    render(<Locks start={start} />, { wrapper: wrap })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /^KamisatoAyaka locks: /,
+        hidden: true,
+      })
+    )
+    const picker = await screen.findByRole('dialog', {
+      name: 'Locks for KamisatoAyaka',
+    })
+    const row = within(picker).getByRole('option', { name: /ExaiphanesBlade/ })
+    expect(row.textContent).toContain('Locked for KaedeharaKazuha')
+    expect((row as HTMLButtonElement).disabled).toBe(false)
+    expect(within(picker).queryByRole('alert')).toBeNull()
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /AmenomaKageuchi/ })
+    )
+    await waitFor(() =>
+      expect(within(picker).getByRole('alert').textContent).toContain(
+        'another member’s only weapon'
+      )
+    )
+  })
+  it('locks a member to artifact sets in the Artifacts tab, one removed from its chip', async () => {
+    const seen: TeamOpt[] = []
+    render(<Locks onChange={(o) => seen.push(o)} />, { wrapper: wrap })
+    const field = () =>
+      screen.getByRole('button', {
+        name: /^KamisatoAyaka locks: /,
+        hidden: true,
+      })
+    fireEvent.click(field())
+    const picker = await screen.findByRole('dialog', {
+      name: 'Locks for KamisatoAyaka',
+    })
+    fireEvent.click(within(picker).getByRole('tab', { name: /Artifacts/ }))
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /BlizzardStrayer/ })
+    )
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /GladiatorsFinale/ })
+    )
+    await waitFor(() =>
+      expect(field().getAttribute('aria-label')).toBe(
+        'KamisatoAyaka locks: BlizzardStrayer, GladiatorsFinale'
+      )
+    )
+    expect(
+      within(picker).getByRole('tab', { name: /Artifacts/ }).textContent
+    ).toContain('2')
+    fireEvent.click(
+      within(picker).getByRole('button', { name: 'Unlock BlizzardStrayer' })
+    )
+    await waitFor(() =>
+      expect(seen.at(-1)?.kqm?.lockedSets).toEqual({
+        KamisatoAyaka: ['GladiatorsFinale'],
+      })
+    )
+    fireEvent.click(within(picker).getByRole('option', { name: /^Any set/ }))
+    await waitFor(() =>
+      expect(field().getAttribute('aria-label')).toBe(
+        'KamisatoAyaka locks: Any'
+      )
+    )
+    expect(seen.at(-1)?.kqm?.lockedSets).toBeUndefined()
   })
   it('locks from the keyboard: a search, the arrow keys and Enter', async () => {
     render(<Locks />, { wrapper: wrap })
     const field = (key: string) =>
       screen.getByRole('button', {
-        name: new RegExp(`^${key} weapon: `),
+        name: new RegExp(`^${key} locks: `),
         hidden: true,
       })
     fireEvent.click(field('KamisatoAyaka'))
     const dialog = await screen.findByRole('dialog', {
-      name: 'Weapon for KamisatoAyaka',
+      name: 'Locks for KamisatoAyaka',
     })
     const search = within(dialog).getByRole('textbox', {
       name: 'Search weapons',
@@ -691,38 +966,34 @@ describe('KQM first-time setup', () => {
     fireEvent.keyDown(search, { key: 'Enter' })
     await waitFor(() =>
       expect(field('KamisatoAyaka').getAttribute('aria-label')).toBe(
-        'KamisatoAyaka weapon: MistsplitterReforged R5'
+        'KamisatoAyaka locks: MistsplitterReforged R5'
       )
     )
-    // (Any first while nothing is searched; Down moves past it)
-    fireEvent.click(field('KamisatoAyaka'))
-    const again = await screen.findByRole('dialog', {
-      name: 'Weapon for KamisatoAyaka',
-    })
-    const box = within(again).getByRole('textbox', { name: 'Search weapons' })
-    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    // (Any first while nothing is searched; Down moves to it)
+    fireEvent.change(search, { target: { value: '' } })
+    fireEvent.keyDown(search, { key: 'ArrowDown' })
     expect(
-      document.getElementById(box.getAttribute('aria-activedescendant')!)
+      document.getElementById(search.getAttribute('aria-activedescendant')!)
         ?.textContent
     ).toMatch(/^Any/)
-    fireEvent.keyDown(box, { key: 'Enter' })
+    fireEvent.keyDown(search, { key: 'Enter' })
     await waitFor(() =>
       expect(field('KamisatoAyaka').getAttribute('aria-label')).toBe(
-        'KamisatoAyaka weapon: Any'
+        'KamisatoAyaka locks: Any'
       )
     )
   })
-  it('keeps a one-copy weapon locked for one member from the others', async () => {
+  it('keeps a one-copy weapon that is all one member is locked to from the others', async () => {
     render(<Locks />, { wrapper: wrap })
     const field = (key: string) =>
       screen.getByRole('button', {
-        name: new RegExp(`^${key} weapon: `),
+        name: new RegExp(`^${key} locks: `),
         hidden: true,
       })
     fireEvent.click(field('KamisatoAyaka'))
     fireEvent.click(
       within(
-        await screen.findByRole('dialog', { name: 'Weapon for KamisatoAyaka' })
+        await screen.findByRole('dialog', { name: 'Locks for KamisatoAyaka' })
       ).getByRole('option', { name: /ExaiphanesBlade/ })
     )
     await waitFor(() =>
@@ -730,14 +1001,17 @@ describe('KQM first-time setup', () => {
         'ExaiphanesBlade'
       )
     )
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: 'Escape',
+    })
     fireEvent.click(field('KaedeharaKazuha'))
     const blade = within(
-      await screen.findByRole('dialog', { name: 'Weapon for KaedeharaKazuha' })
+      await screen.findByRole('dialog', { name: 'Locks for KaedeharaKazuha' })
     ).getByRole('option', { name: /ExaiphanesBlade/ })
     expect((blade as HTMLButtonElement).disabled).toBe(true)
     expect(blade.textContent).toContain('Locked for KamisatoAyaka')
   })
-  it('opens the calculator directly and applies targets without a save step', async () => {
+  it('opens the calculator directly and applies its targets as Manual ER without a save step', async () => {
     render(<Setup />, { wrapper: wrap })
     fireEvent.click(screen.getByRole('button', { name: 'Calculate ER' }))
     expect(
@@ -745,17 +1019,10 @@ describe('KQM first-time setup', () => {
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Apply ER targets' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    // (Automatic ER: the calculator's target, shown, not typed)
+    // (applied from the calculator: Manual ER, its targets to type over)
     expect(
-      screen
-        .getByRole('radio', { name: 'Automatic' })
-        .getAttribute('aria-checked')
+      screen.getByRole('radio', { name: 'Manual' }).getAttribute('aria-checked')
     ).toBe('true')
-    expect(
-      screen.getByLabelText('KamisatoAyaka minimum ER (%)').textContent
-    ).toContain('135')
-    // Manual: the same target, to type over
-    fireEvent.click(screen.getByRole('radio', { name: 'Manual' }))
     await waitFor(() =>
       expect(
         (
@@ -772,6 +1039,31 @@ describe('KQM first-time setup', () => {
         }) as HTMLButtonElement
       ).disabled
     ).toBe(false)
+  })
+  it('shows what the generated builds need as Automatic ER, the estimate before a run', async () => {
+    const automatic = () => {
+      const settings = initial()
+      settings.kqm = { ...settings.kqm, energySource: 'calculator' }
+      return settings
+    }
+    const cell = () => screen.getByLabelText('KamisatoAyaka minimum ER (%)')
+    const ui = render(<Setup begin={automatic} />, { wrapper: wrap })
+    await waitFor(() => expect(cell().textContent).toMatch(/(^|[^\d.])135%$/))
+    ui.rerender(
+      <Setup
+        begin={automatic}
+        runEr={{
+          KamisatoAyaka: { value: 138.6, target: 132.44, minimum: 132.44 },
+        }}
+      />
+    )
+    expect(cell().textContent).toMatch(/(^|[^\d.])132\.4%$/)
+    fireEvent.mouseOver(cell())
+    expect((await screen.findByRole('tooltip')).textContent).toContain(
+      'Estimated before the run: 135%'
+    )
+    ui.rerender(<Setup begin={automatic} />)
+    expect(cell().textContent).toMatch(/(^|[^\d.])135%$/)
   })
   it('puts optional filters in a labelled panel and hides them when this page becomes inactive', async () => {
     const ui = render(<Setup />, { wrapper: wrap })
@@ -966,6 +1258,25 @@ describe('KQM focused results', () => {
       ).toBeNull()
     )
     expect(onView).toHaveBeenLastCalledWith(undefined)
+  })
+  it("opens a member's stats window from its tile, as Team optimize's", () => {
+    render(
+      <KqmResults
+        teamId="ui"
+        runSettings={initial()}
+        members={members}
+        result={sampleResult()}
+        seconds={1}
+        rotationTime={20}
+        onDiscard={vi.fn()}
+      />,
+      { wrapper: wrap }
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
+    expect(screen.getByRole('dialog').textContent).toBe(
+      'Stats of KamisatoAyaka'
+    )
   })
   it('replaces four repeated stat cards with compact member selection and one artifact view', () => {
     const result = sampleResult()

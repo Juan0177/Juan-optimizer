@@ -1,6 +1,12 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  hitParticles,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/yoimiya, main as of 2026-11-10. */
 
@@ -33,6 +39,8 @@ interface YoimiyaState {
   abIcdUntil: number
   /** C2: the accumulated CRIT chance of her Pyro hits (a CRIT Hit at each whole one) */
   c2Chance: number
+  /** Her clock's frame the next Niwabi Fire-Dance particle can drop */
+  particleReady: number
 }
 
 function endNiwabi(ctx: SimContext, s: YoimiyaState) {
@@ -112,6 +120,7 @@ export const kit = defineKit({
     a1Until: -1,
     abUntil: -1,
     abIcdUntil: -1,
+    particleReady: -1e9,
     c2Chance: 0,
   }),
   onStart(ctx) {
@@ -202,6 +211,14 @@ export const kit = defineKit({
     endNiwabi(ctx, s)
   },
   onHit(ctx, s: YoimiyaState, hit) {
+    // game files' drop: an arrow fired in Niwabi Fire-Dance drops 1 particle as it hits, then 2 s
+    // of cooldown on her clock (gcsim's particleCB)
+    if (
+      hit.characterKey === 'Yoimiya' &&
+      hit.path[0] === 'normal' &&
+      hit.element === 'pyro'
+    )
+      s.particleReady = hitParticles(ctx, 'Yoimiya', s.particleReady, 120, 1)
     // C2: a CRIT Hit of her Pyro DMG gives +25% Pyro DMG for 6 s (also off the field). The CRIT
     // Hits are the expected ones: her CRIT Rate accumulated over her Pyro hits
     if (

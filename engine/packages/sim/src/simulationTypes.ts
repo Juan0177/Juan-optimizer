@@ -69,6 +69,14 @@ export interface SimulationResult {
    * there (by aura, their durability) until the next entry
    */
   auras?: { t: number; auras: Record<string, number> }[]
+  /** Its hits that applied their element through their ICD (with `auraTimeline`), reacting or not */
+  applications?: {
+    t: number
+    characterKey: CharacterKey
+    label: string
+    element: HitElement
+    durability: number
+  }[]
   /** Character-clock pauses across all passes, including before the retained interval. */
   hitlagEvents?: Pick<
     SimHit,
@@ -101,6 +109,8 @@ export interface SimulationResult {
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
     optional?: true
+    /** A Skill used again while a Burst waited for Energy (`SimulationRequest.energySkills`) */
+    energySkill?: true
     /** A written wait: what the member is still doing in it (its kit's `waitDuring`) */
     during?: string
     /** A written interval outside Mizuki’s Dreamdrifter cloud range. */

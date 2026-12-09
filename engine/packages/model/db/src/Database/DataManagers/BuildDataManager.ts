@@ -65,8 +65,8 @@ export class BuildDataManager extends DataManager<
       const weaponTypeKey = getCharWeaponType(characterKey)
       const defWeaponKey = defaultInitialWeaponKey(weaponTypeKey)
       weaponId = this.database.weapons.keys.find((wId) => {
-        const { key, location } = this.database.weapons.get(wId)!
-        return !location && key === defWeaponKey
+        const weapon = this.database.weapons.get(wId)
+        return !!weapon && !weapon.location && weapon.key === defWeaponKey
       })
       if (!weaponId)
         weaponId = this.database.weapons.new(initialWeapon(defWeaponKey))

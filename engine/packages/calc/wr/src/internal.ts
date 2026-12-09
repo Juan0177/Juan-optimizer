@@ -129,16 +129,25 @@ export function customMapper<Context, Output, Input extends Base<Input>>(
 ): (formula: Input, context: Context) => Output {
   // (a formula being mapped is marked in its context's mapping: met again, it is a cycle)
   const visiting = {} as Output
-  const contextMapping = new Map<Context, Map<Input, Output>>()
+  // Both context and node tables are WeakMaps so ephemeral per-attack Data layers and wrapper
+  // nodes never pin dead context subtrees in shared folders.
+  const objectMapping = new WeakMap<object, WeakMap<Input, Output>>()
+  let primitiveMapping: Map<Context, WeakMap<Input, Output>> | undefined
   // (the recursion stays in one context: its mapping is kept at hand)
   let lastContext: Context | undefined
-  let lastMapping: Map<Input, Output> | undefined
+  let lastMapping: WeakMap<Input, Output> | undefined
   function internalMap(formula: Input, context: Context): Output {
-    let mapping =
-      lastMapping && context === lastContext
-        ? lastMapping
-        : contextMapping.get(context)
-    if (!mapping) contextMapping.set(context, (mapping = new Map()))
+    let mapping: WeakMap<Input, Output> | undefined
+    if (lastMapping && context === lastContext) {
+      mapping = lastMapping
+    } else if (typeof context === 'object' && context !== null) {
+      mapping = objectMapping.get(context)
+      if (!mapping) objectMapping.set(context, (mapping = new WeakMap()))
+    } else {
+      primitiveMapping ??= new Map()
+      mapping = primitiveMapping.get(context)
+      if (!mapping) primitiveMapping.set(context, (mapping = new WeakMap()))
+    }
     lastContext = context
     lastMapping = mapping
 

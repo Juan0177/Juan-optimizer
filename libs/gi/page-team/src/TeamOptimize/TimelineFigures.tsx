@@ -9,10 +9,9 @@ import type {
   SimHit,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
-import { rotationAttacks } from '@genshin-optimizer/engine/sim'
+import { rotationAttacks, sampledAttacks } from '@genshin-optimizer/engine/sim'
 import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
-  attackHitData,
   getTeamDataWith,
   momentTargets,
   teamOptBonusStats,
@@ -26,7 +25,6 @@ import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { resolveInfo } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { HitStats } from './AttackEditor'
 import type { BuffEffect } from './buffs'
 import { buffEffects, describeTimed } from './buffs'
 import { basicStats } from './ResultDetails'
@@ -55,14 +53,60 @@ export function useTimelineFigures(
     | ((owner: SimBuffOwner, path: string[]) => string | undefined)
     | undefined,
   enabled: boolean,
-  overrides?: TeamDataOverrides
+  overrides?: TeamDataOverrides,
+  /** Every sample's hits, by the samples' attacks (a figure as the result averages it) */
+  { samples = false }: { samples?: boolean } = {}
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
   const explicitGear = !overrides
+  // (each play shown before keeps its figures while the builds are the same: a timeline going back
+  // to one, Energy hidden and shown again, has them at once)
+  const known = useRef<{
+    basis: unknown[]
+    mapped: WeakMap<SimulationResult, Mapped>
+    sampled: WeakMap<SimulationResult, Mapped>
+    evaluations: WeakMap<Mapped, TeamOptEvaluation>
+  }>({
+    basis: [],
+    mapped: new WeakMap(),
+    sampled: new WeakMap(),
+    evaluations: new WeakMap(),
+  })
+  const assumeMaxMain = !!teamOpt.assumeMaxMain
+  const { onField, bonusStats } = teamOpt
+  const kqmOnField = teamOpt.kqm?.onField
+  const basis = [
+    own,
+    explicitGear,
+    database,
+    teamId,
+    gender,
+    assumeMaxMain,
+    onField,
+    kqmOnField,
+    bonusStats,
+    overrides,
+  ]
+  if (known.current.basis.some((x, i) => x !== basis[i]))
+    known.current = {
+      basis,
+      mapped: new WeakMap(),
+      sampled: new WeakMap(),
+      evaluations: new WeakMap(),
+    }
+  const cache = known.current
   const mapped = useMemo<Mapped | undefined>(() => {
     if (!sim || !enabled) return undefined
+    const mappings = samples ? cache.sampled : cache.mapped
+    const seen = mappings.get(sim)
+    if (seen) return seen
+    if (samples) {
+      const made = sampledAttacks(sim, own, explicitGear)
+      mappings.set(sim, made)
+      return made
+    }
     const hitAttacks: HitAttacks = new Map()
     // (the hits shown are the first sample's: its own attacks, not the samples' average)
     const attacks = rotationAttacks(
@@ -72,17 +116,17 @@ export function useTimelineFigures(
       hitAttacks,
       explicitGear
     )
-    return { attacks, hitAttacks }
-  }, [sim, own, enabled, explicitGear])
+    const made = { attacks, hitAttacks }
+    cache.mapped.set(sim, made)
+    return made
+  }, [sim, own, enabled, explicitGear, cache, samples])
   const [evaluated, setEvaluated] = useState<{
     mapped: Mapped
     evaluation: TeamOptEvaluation
   }>()
-  const assumeMaxMain = !!teamOpt.assumeMaxMain
-  const { onField, bonusStats } = teamOpt
-  const kqmOnField = teamOpt.kqm?.onField
+  const seenEvaluation = mapped && cache.evaluations.get(mapped)
   useEffect(() => {
-    if (!mapped) return undefined
+    if (!mapped || cache.evaluations.has(mapped)) return undefined
     const timer = setTimeout(() => {
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
       const evaluation = overrides
@@ -97,11 +141,14 @@ export function useTimelineFigures(
             onField,
             bonusStats: teamOptBonusStats({ bonusStats } as never, keys),
           })
-      if (evaluation) setEvaluated({ mapped, evaluation })
+      if (!evaluation) return
+      cache.evaluations.set(mapped, evaluation)
+      setEvaluated({ mapped, evaluation })
     }, 150)
     return () => clearTimeout(timer)
   }, [
     mapped,
+    cache,
     database,
     teamId,
     gender,
@@ -112,8 +159,9 @@ export function useTimelineFigures(
     overrides,
   ])
   return useMemo(() => {
-    if (!mapped || evaluated?.mapped !== mapped) return {}
-    const { evaluation } = evaluated
+    const evaluation =
+      evaluated?.mapped === mapped ? evaluated?.evaluation : seenEvaluation
+    if (!mapped || !evaluation) return {}
     const attackOf = (hit: SimHit) => {
       const at = mapped.hitAttacks.get(hit)
       const attack = at && mapped.attacks[at.characterKey]?.[at.index]
@@ -131,7 +179,7 @@ export function useTimelineFigures(
         return (total / found.attack.hits) * (hit.weight ?? 1)
       },
     }
-  }, [mapped, evaluated])
+  }, [mapped, evaluated, seenEvaluation])
 }
 
 /**
@@ -152,56 +200,6 @@ function kqmEvaluation(
     onField,
   })
   return nodes && evaluateTeamNodes(database, teamId, attacks, nodes)
-}
-
-/** A pinned hit's stats: the character's and the hit's own, with the buffs up when it landed */
-export function TimelineHitStats({
-  teamId,
-  characterKey,
-  attack,
-  overrides,
-}: {
-  teamId: string
-  characterKey: CharacterKey
-  attack: TeamOptAttack
-  /** KQM theorycrafting's builds (never the members' own on the KQM tab) */
-  overrides?: TeamDataOverrides
-}) {
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  const [teamOpt] = useTeamOpt(teamId)
-  const [hit, setHit] = useState<ReturnType<typeof attackHitData> | null>()
-  const assumeMaxMain = !!teamOpt.assumeMaxMain
-  const { onField, bonusStats } = teamOpt
-  useEffect(() => {
-    setHit(undefined)
-    const timer = setTimeout(() => {
-      const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      setHit(
-        attackHitData(database, teamId, gender, {
-          attack,
-          characterKey,
-          mainStatAssumptionLevel: assumeMaxMain ? 20 : 0,
-          onField: (overrides && teamOpt.kqm?.onField) || onField,
-          bonusStats: teamOptBonusStats({ bonusStats } as never, keys),
-          overrides,
-        }) ?? null
-      )
-    }, 60)
-    return () => clearTimeout(timer)
-  }, [
-    database,
-    teamId,
-    gender,
-    attack,
-    characterKey,
-    assumeMaxMain,
-    onField,
-    teamOpt.kqm?.onField,
-    bonusStats,
-    overrides,
-  ])
-  return <HitStats hit={hit} />
 }
 
 /** The stats a member's card lists at a moment, in this order */

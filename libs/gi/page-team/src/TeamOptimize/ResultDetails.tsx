@@ -4,8 +4,12 @@ import {
   teamOptResultGear,
   teamOptUIData,
 } from '@genshin-optimizer/engine/optimizers/team'
-import type { TeamOptHit } from '@genshin-optimizer/engine/team'
+import type {
+  TeamDataOverrides,
+  TeamOptHit,
+} from '@genshin-optimizer/engine/team'
 import {
+  getTeamDataWith,
   teamOptBonusStats,
   teamOptMembers,
   teamRotationHitsAsync,
@@ -28,6 +32,7 @@ import {
   resolveInfo,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { input, type NumNode } from '@genshin-optimizer/gi/wr'
 import {
   allAdditive,
@@ -350,6 +355,62 @@ export function useResultDetails(
   return state?.subject === subject && state.key === key
     ? state.details
     : cache.get(subject)?.get(key)
+}
+
+/**
+ * The stats window's figures for builds another tab made (KQM's, as `overrides`): each member's
+ * Basic Stats and other damage stats with them, worked out once it opens. No attacks' damage: that
+ * tab shows it its own way.
+ */
+export function useOverrideDetails(
+  teamId: string,
+  overrides: TeamDataOverrides | undefined,
+  attacks: TeamOpt['attacks'] | undefined,
+  enabled: boolean
+): ResultDetailsData | undefined {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const [state, setState] = useState<{
+    overrides: TeamDataOverrides
+    details: ResultDetailsData
+  }>()
+  const ready = !!overrides && state?.overrides === overrides
+  useEffect(() => {
+    if (!enabled || !overrides || ready) return undefined
+    const timer = setTimeout(() => {
+      const data = getTeamDataWith(database, teamId, overrides)
+      const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+      const active = keys.find((k) => data?.[k])
+      if (!data || !active) return
+      const ui = uiDataForTeam(
+        { [active]: data[active], ...data },
+        gender,
+        active
+      )
+      const details: ResultDetailsData = {
+        after: {},
+        now: {},
+        extras: {},
+        nowExtras: {},
+        data: {},
+      }
+      for (const characterKey of keys) {
+        const target = ui[characterKey]?.target
+        if (!target) continue
+        const basic = basicStats(target)
+        details.data[characterKey] = target
+        details.after[characterKey] = basic
+        details.extras[characterKey] = extraStats(
+          target,
+          basic.map(([key]) => key),
+          attackKinds(target, attacks?.[characterKey] ?? [])
+        )
+      }
+      setState({ overrides, details })
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [enabled, overrides, ready, attacks, database, teamId, gender])
+  return ready ? state?.details : undefined
 }
 
 /** A section's label in an expanded card (sentence case, as every label) */

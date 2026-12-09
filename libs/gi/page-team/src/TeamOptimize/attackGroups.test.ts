@@ -26,18 +26,24 @@ describe('groupAttacks', () => {
     ])
   })
 
-  it('keeps a different reaction, infusion or hit mode apart', () => {
+  it('keeps a different reaction, infusion, played element or hit mode apart', () => {
     const attacks = [
       attack('a.n1'),
       attack('a.n1', { reaction: 'vaporize' }),
       attack('a.n1', { infusionAura: 'pyro' }),
       attack('a.n1', { hitMode: 'critHit' }),
+      // (Navia's A1 Geo normals and her later Pyro ones in Bennett C6's field: player report)
+      attack('a.n1', { element: 'geo' }),
+      attack('a.n1', { element: 'pyro' }),
+      attack('a.n1', { element: 'geo', onField: 'Navia' }),
     ]
     expect(groupAttacks(attacks).map((g) => g.indices)).toEqual([
       [0],
       [1],
       [2],
       [3],
+      [4, 6],
+      [5],
     ])
   })
 

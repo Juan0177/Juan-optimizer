@@ -1,4 +1,5 @@
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import { kitModels } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
 import {
   databaseSnapshot,
@@ -6,7 +7,7 @@ import {
   writtenKqmReplay,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 
 type ReplayOptions = Parameters<typeof writtenKqmReplay>[0]
 type ReplaySetup = Omit<ReplayOptions, 'database' | 'members' | 'warnings'>
@@ -42,10 +43,30 @@ export const kqmReplaysBusy = () => replaying > 0
 
 /** One worker per active run, with one database snapshot for all its rotation replays. */
 export function backgroundKqmReplay(options: ReplayOptions) {
-  const { database, members: _, warnings: __, ...setup } = options
-  return backgroundReplay(writtenKqmReplay(options), database, setup.teamId, {
-    setup,
-  })
+  const { database, members, warnings: __, ...rawSetup } = options
+  // Only unsupported members fall back to `teamOpt.attacks`; stripping the rest and `kqm.attacks`
+  // avoids cloning multi-MB saved attack arrays into the replay worker.
+  const fallbackAttacks: TeamOpt['attacks'] = {}
+  for (const { characterKey } of members)
+    if (!kitModels[characterKey] && rawSetup.teamOpt.attacks[characterKey])
+      fallbackAttacks[characterKey] = rawSetup.teamOpt.attacks[characterKey]
+  const kqm = rawSetup.teamOpt.kqm
+  const slimKqm = kqm && 'attacks' in kqm ? { ...kqm, attacks: undefined } : kqm
+  const setup: ReplaySetup = {
+    ...rawSetup,
+    teamOpt: {
+      ...rawSetup.teamOpt,
+      attacks: fallbackAttacks,
+      ...(slimKqm !== undefined ? { kqm: slimKqm } : {}),
+    },
+  }
+  return backgroundReplay(
+    writtenKqmReplay(options),
+    database,
+    setup.teamId,
+    { setup },
+    true
+  )
 }
 
 /**
@@ -54,20 +75,28 @@ export function backgroundKqmReplay(options: ReplayOptions) {
  */
 export function backgroundTeamReplay(options: TeamReplayOptions) {
   const { database, members: _, warnings: __, ...team } = options
-  return backgroundReplay(writtenTeamReplay(options), database, team.teamId, {
-    team,
-  })
+  return backgroundReplay(
+    writtenTeamReplay(options),
+    database,
+    team.teamId,
+    { team },
+    false
+  )
 }
 
 function backgroundReplay<Input extends { calculate?: unknown }, Played>(
   replayOnPage: ((input: Input) => Played) | undefined,
   database: ArtCharDatabase,
   teamId: string,
-  setup: { setup?: ReplaySetup; team?: TeamReplaySetup }
+  setup: { setup?: ReplaySetup; team?: TeamReplaySetup },
+  omitTeamAttacks: boolean
 ) {
   const fallback = { replay: replayOnPage, close: () => {} }
   if (!replayOnPage || typeof Worker === 'undefined') return fallback
-  const snapshot = databaseSnapshot(database, { teamId })
+  const snapshot = databaseSnapshot(database, {
+    teamId,
+    ...(omitTeamAttacks ? { omitTeamAttacks: true } : {}),
+  })
   let worker: Worker | undefined
   try {
     // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)

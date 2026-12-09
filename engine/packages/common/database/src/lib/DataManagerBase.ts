@@ -119,6 +119,8 @@ export class DataManagerBase<
   }
   setCached(key: CacheKey, cached: CacheValue) {
     deepFreeze(cached)
+    // (a new key, notified or not: an import's silent `set` must not leave `keys` stale)
+    if (!(key in this.data)) this.cachedKeys = undefined
     this.data[key] = cached
     this.saveStorageEntry(key, cached)
     this.trigger(key, 'update', cached)
@@ -141,6 +143,9 @@ export class DataManagerBase<
     const rem = this.data[key]
     if (!rem) return rem
     delete this.data[key]
+    this.cachedKeys = undefined
+    this.cachedValues = undefined
+    this.cachedEntries = undefined
     this.removeStorageEntry(key)
 
     if (notify) this.trigger(key, 'remove', rem)

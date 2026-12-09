@@ -5,7 +5,11 @@ import type {
   SimHit,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
-import { GEAR_KEYS, rotationAttacks } from '@genshin-optimizer/engine/sim'
+import {
+  GEAR_KEYS,
+  rotationAttacks,
+  sampledAttacks,
+} from '@genshin-optimizer/engine/sim'
 import type {
   TeamDataOverrides,
   TeamOptMember,
@@ -14,13 +18,14 @@ import {
   kqmBurstEvery,
   ownConditional,
   simulateWrittenAsync,
+  teamBurstEvery,
   type WrittenRotation,
   writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import OpenInFullIcon from '@mui/icons-material/OpenInFull'
 import {
@@ -189,7 +194,18 @@ export function KqmTimeline({
   const applied = useAppliedRotation(rotationId)
   const { opener, timing, frameData } = useRotationSettings(rotationId)
   const simTeam = useSimTeam(members, kqm, kqmBuilds)
-  const burstEvery = useMemo(() => kqmBurstEvery(kqm), [kqm])
+  // (a Burst every 2nd rotation, as the run plays it: the KQM tab's, or Team optimize's)
+  const tabTeamOpt = useTeam(teamId)?.teamOpt
+  const burstEveryKey = JSON.stringify(
+    (kqm ? kqmBurstEvery(kqm) : teamBurstEvery(tabTeamOpt)) ?? null
+  )
+  const burstEvery = useMemo(
+    () =>
+      (JSON.parse(burstEveryKey) ?? undefined) as
+        | Partial<Record<CharacterKey, number>>
+        | undefined,
+    [burstEveryKey]
+  )
   const prevTeam = useRef<{ sig: string; value: typeof simTeam }>()
   const team = useMemo(() => {
     const next = gear
@@ -383,11 +399,16 @@ export function KqmTimeline({
       ...(burstEvery && { burstEvery }),
     }
   }, [simKey, isKqm, applied, opener, database, teamId, gender, current])
-  const { energy, available: energyAvailable } = useEnergyTimeline(
-    teamId,
-    result ? energyArgs : undefined,
-    { primed: !!result, kqm, overrides, shown: energyOn }
-  )
+  const {
+    energy,
+    available: energyAvailable,
+    untimed: energyUntimed,
+  } = useEnergyTimeline(teamId, result ? energyArgs : undefined, {
+    primed: !!result,
+    kqm,
+    overrides,
+    shown: energyOn,
+  })
   const energySim = useMemo(
     () =>
       energyShownSim(
@@ -399,17 +420,25 @@ export function KqmTimeline({
   )
   const energyToggle = useMemo(
     () =>
-      energyAvailable ? { on: energyOn, onChange: setEnergyOn } : undefined,
-    [energyAvailable, energyOn, setEnergyOn]
+      energyAvailable
+        ? { on: energyOn, onChange: setEnergyOn, untimed: energyUntimed }
+        : undefined,
+    [energyAvailable, energyOn, setEnergyOn, energyUntimed]
   )
   // each hit of a play, its attack (its first sample): the run's play's, and the one shown's
   const mapping = useMemo(
-    () => (result?.sim ? hitAttacksOf(result.sim, result.own) : undefined),
+    () =>
+      result?.sim
+        ? hitAttacksOf(result.sim, result.own, result.explicitGear)
+        : undefined,
     [result]
   )
   const shownSim = energySim ?? result?.sim
   const shownMapping = useMemo(
-    () => (energySim && result ? hitAttacksOf(energySim, result.own) : mapping),
+    () =>
+      energySim && result
+        ? hitAttacksOf(energySim, result.own, result.explicitGear)
+        : mapping,
     [energySim, result, mapping]
   )
   // the attack a bar opened: among the run's, the one it is (else the first of its talent)
@@ -422,6 +451,8 @@ export function KqmTimeline({
     characterKey: CharacterKey
     parts: Part[]
     index: number
+    /** Opened at a hit's mark: the window steps through the member's hits from it */
+    hit?: SimHit
   }>()
   const openAction = ({
     characterKey,
@@ -520,52 +551,76 @@ export function KqmTimeline({
   }
   // Match each distinct timeline attack once, with the same first-match rule
   // as the attack list. Every hit of that attack uses its per-hit damage.
-  const hitDamage = useMemo(() => {
-    if (!mapping || !kqmDamage) return undefined
-    const damage = new Map<CharacterKey, (number | undefined)[]>()
-    for (const [ck, attacks] of Object.entries(mapping.attacks) as [
-      CharacterKey,
-      TeamOptAttack[],
-    ][]) {
-      const exact = new Map<string, number>()
-      const withoutGear = new Map<string, number>()
-      const byPath = new Map<string, { sum: number; hits: number }>()
-      const listed = kqmAttacks?.[ck] ?? []
-      for (const [i, attack] of listed.entries()) {
-        const full = attackKey(attack, heldGear)
-        const loose = attackKey(attack, heldGear, true)
-        if (!exact.has(full)) exact.set(full, i)
-        if (!withoutGear.has(loose)) withoutGear.set(loose, i)
-        const total = kqmDamage[ck]?.[i]
-        if (total === undefined) continue
-        const path = JSON.stringify(attack.path)
-        const sums = byPath.get(path) ?? { sum: 0, hits: 0 }
-        sums.sum += total
-        sums.hits += attack.hits || 1
-        byPath.set(path, sums)
-      }
-      damage.set(
-        ck,
-        attacks.map((attack) => {
-          const i =
-            exact.get(attackKey(attack, heldGear)) ??
-            withoutGear.get(attackKey(attack, heldGear, true))
-          if (i === undefined) {
-            // (a state the run sampled apart from this play, e.g. Furina's Fanfare: the run's
-            // average hit of that attack)
-            const sums = byPath.get(JSON.stringify(attack.path))
-            return sums?.hits ? sums.sum / sums.hits : undefined
-          }
+  const hitDamageOf = useMemo(() => {
+    if (!kqmDamage) return undefined
+    return (of: NonNullable<typeof mapping>) => {
+      const damage = new Map<CharacterKey, (number | undefined)[]>()
+      for (const [ck, attacks] of Object.entries(of.attacks) as [
+        CharacterKey,
+        TeamOptAttack[],
+      ][]) {
+        const exact = new Map<string, number>()
+        const withoutGear = new Map<string, number>()
+        const byPath = new Map<string, { sum: number; hits: number }>()
+        const listed = kqmAttacks?.[ck] ?? []
+        for (const [i, attack] of listed.entries()) {
+          const full = attackKey(attack, heldGear)
+          const loose = attackKey(attack, heldGear, true)
+          if (!exact.has(full)) exact.set(full, i)
+          if (!withoutGear.has(loose)) withoutGear.set(loose, i)
           const total = kqmDamage[ck]?.[i]
-          return total === undefined ? undefined : total / (listed[i].hits || 1)
-        })
-      )
+          if (total === undefined) continue
+          const path = JSON.stringify(attack.path)
+          const sums = byPath.get(path) ?? { sum: 0, hits: 0 }
+          sums.sum += total
+          sums.hits += attack.hits || 1
+          byPath.set(path, sums)
+        }
+        damage.set(
+          ck,
+          attacks.map((attack) => {
+            const i =
+              exact.get(attackKey(attack, heldGear)) ??
+              withoutGear.get(attackKey(attack, heldGear, true))
+            if (i === undefined) {
+              // (a state the run sampled apart from this play, e.g. Furina's Fanfare: the run's
+              // average hit of that attack)
+              const sums = byPath.get(JSON.stringify(attack.path))
+              return sums?.hits ? sums.sum / sums.hits : undefined
+            }
+            const total = kqmDamage[ck]?.[i]
+            return total === undefined
+              ? undefined
+              : total / (listed[i].hits || 1)
+          })
+        )
+      }
+      // (an attack counts its hits by weight: a hit's damage is its weight's)
+      return (hit: SimHit) => {
+        const at = of.hitAttacks.get(hit)
+        const perHit = at && damage.get(at.characterKey)?.[at.index]
+        return perHit === undefined ? undefined : perHit * (hit.weight ?? 1)
+      }
     }
-    return (hit: SimHit) => {
-      const at = mapping.hitAttacks.get(hit)
-      return at && damage.get(at.characterKey)?.[at.index]
-    }
-  }, [mapping, kqmAttacks, kqmDamage, heldGear])
+  }, [kqmAttacks, kqmDamage, heldGear])
+  const hitDamage = useMemo(
+    () => mapping && hitDamageOf?.(mapping),
+    [mapping, hitDamageOf]
+  )
+  // (the shown play's: the timeline's marks as tall as their damage)
+  const shownHitDamage = useMemo(
+    () => shownMapping && hitDamageOf?.(shownMapping),
+    [shownMapping, hitDamageOf]
+  )
+  // the play the result counts, every sample's hits with their damage: what the readout's DPS
+  // figures measure
+  const measure = useMemo(() => {
+    const counted = result?.counted?.sim
+    const damage =
+      counted &&
+      hitDamageOf?.(sampledAttacks(counted, result.own, result.explicitGear))
+    return counted && damage ? { sim: counted, damage } : undefined
+  }, [result, hitDamageOf])
   // (the rotation's Cryo Resonance and Polestar Field, for Damage share beside it)
   const conditions = useMemo(
     () =>
@@ -588,8 +643,26 @@ export function KqmTimeline({
   const openHit = (hit: SimHit) => {
     const part = partOf(hit)
     if (part)
-      setOpened({ characterKey: hit.characterKey, parts: [part], index: 0 })
+      setOpened({
+        characterKey: hit.characterKey,
+        parts: [part],
+        index: 0,
+        hit,
+      })
   }
+  // (the opened member's hits in play order, for stepping through them)
+  const openedHit = opened?.hit
+  const memberHits =
+    openedHit && shownSim && shownMapping
+      ? shownSim.hits
+          .filter(
+            (h) =>
+              h.characterKey === openedHit.characterKey &&
+              shownMapping.hitAttacks.has(h)
+          )
+          .sort((a, b) => a.t - b.t)
+      : []
+  const openedIndex = openedHit ? memberHits.indexOf(openedHit) : -1
   // the members' stats at the moment shown and what each buff up then gives, with these builds
   const [moment, setMoment] = useState<TimelineMoment>()
   const [detailOpen, setDetailOpen] = useState(false)
@@ -669,9 +742,8 @@ export function KqmTimeline({
         onHit={openHit}
         teamData={teamData}
         buffs={kqmBuffs}
-        stats={detailOpen ? undefined : stats}
-        effects={detailOpen ? undefined : effects}
-        onMoment={overrides && !detailOpen ? setMoment : undefined}
+        damage={shownHitDamage}
+        measure={measure}
       />
       <TimelineDetailDialog
         open={detailOpen}
@@ -691,6 +763,8 @@ export function KqmTimeline({
           onHit={openHit}
           teamData={teamData}
           buffs={kqmBuffs}
+          damage={shownHitDamage}
+          measure={measure}
           detail
           stats={stats}
           effects={effects}
@@ -710,6 +784,22 @@ export function KqmTimeline({
           data={teamData?.[opened.characterKey]?.target}
           attack={opened.parts[opened.index].attack}
           moment={opened.parts[opened.index].moment}
+          stepper={
+            openedIndex < 0
+              ? undefined
+              : {
+                  index: openedIndex,
+                  total: memberHits.length,
+                  onPrev:
+                    openedIndex > 0
+                      ? () => openHit(memberHits[openedIndex - 1])
+                      : undefined,
+                  onNext:
+                    openedIndex < memberHits.length - 1
+                      ? () => openHit(memberHits[openedIndex + 1])
+                      : undefined,
+                }
+          }
           switcher={
             opened.parts.length > 1 &&
             opened.parts.map((part, i) => (
@@ -740,7 +830,11 @@ export function KqmTimeline({
 }
 
 /** Each hit of a play (its first sample), its attack among the play's own */
-function hitAttacksOf(sim: SimulationResult, own: WrittenRotation['own']) {
+function hitAttacksOf(
+  sim: SimulationResult,
+  own: WrittenRotation['own'],
+  explicitGear = false
+) {
   const hitAttacks = new Map<
     SimHit,
     { characterKey: CharacterKey; index: number }
@@ -749,7 +843,8 @@ function hitAttacksOf(sim: SimulationResult, own: WrittenRotation['own']) {
     { ...sim, samples: undefined },
     own,
     [],
-    hitAttacks
+    hitAttacks,
+    explicitGear
   )
   return { attacks, hitAttacks }
 }

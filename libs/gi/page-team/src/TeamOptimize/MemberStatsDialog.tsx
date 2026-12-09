@@ -40,6 +40,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
+import type { ReactNode } from 'react'
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MemberGear } from './attackGroups'
@@ -88,6 +89,8 @@ export function MemberStatsDialog({
   buffs,
   onField,
   gear,
+  buildOf,
+  damage = true,
 }: {
   /** Whose stats are shown; none: closed */
   characterKey: CharacterKey | undefined
@@ -104,6 +107,10 @@ export function MemberStatsDialog({
   buffs: readonly TeamBuff[]
   onField: CharacterKey | undefined
   gear?: MemberGear
+  /** A member's build, as another tab has it (KQM's): instead of the result's pieces */
+  buildOf?: (member: TeamOptMember) => ReactNode
+  /** Its Damage tab (off: the stats alone, where the attacks' damage is shown elsewhere) */
+  damage?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const theme = useTheme()
@@ -212,7 +219,7 @@ export function MemberStatsDialog({
             ))}
           </Box>
         )}
-        <Box sx={{ ml: 'auto' }}>
+        <Box sx={{ ml: 'auto', display: damage ? undefined : 'none' }}>
           <Segmented<Tab>
             size="small"
             value={tab}
@@ -254,7 +261,7 @@ export function MemberStatsDialog({
             '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
           }}
         >
-          {tab === 'stats' ? (
+          {tab === 'stats' || !damage ? (
             <Box
               sx={{
                 display: 'grid',
@@ -266,7 +273,11 @@ export function MemberStatsDialog({
                 alignItems: 'start',
               }}
             >
-              <Build member={member} result={result} />
+              {buildOf ? (
+                buildOf(member)
+              ) : (
+                <Build member={member} result={result} />
+              )}
               <MemberDetails
                 characterKey={ck}
                 details={details}

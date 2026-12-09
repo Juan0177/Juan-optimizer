@@ -18,6 +18,12 @@ const CHARGE_CANCEL: Partial<Record<CharacterKey, true>> = { Arlecchino: true }
 /** Members whose held Skill is held for a number of stacks ("hE[stacks=1]"), and the most */
 const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 
+/** Members whose Skill can recall their summon while it is out ("E[recast]") */
+const SKILL_RECAST: Partial<Record<CharacterKey, true>> = { Fischl: true }
+
+/** The most Normal Attacks one "N" plays (past its member's string, the string starts again) */
+const MOST_NORMALS = 20
+
 /** "[movement=6]" after an action (gcsim's movement param), with a Skill's or Burst's "?" after it */
 const MOVEMENT_WORD = /\[\s*movement\s*=\s*([^\]]*?)\s*\](\?)?/iy
 
@@ -25,7 +31,7 @@ const MOVEMENT_WORD = /\[\s*movement\s*=\s*([^\]]*?)\s*\](\?)?/iy
  * The ways a member's kit lets its actions be written beyond the plain ones, for a rotation
  * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), Flamestrider spins and
  * finisher (Mavuika), a cancelled Charged Attack (Arlecchino, then a dash), a held Skill's stacks
- * (Beidou). Sandrone's beams go up to what her constellation allows (3, 6 from C1); what else
+ * (Beidou). Not Fischl's E[recast]: written by the player, not tried by a search. Sandrone's beams go up to what her constellation allows (3, 6 from C1); what else
  * the member's constellations do not allow, the simulation warns about.
  */
 export function actionVariants(
@@ -301,7 +307,7 @@ export function parseActions(
     .join(' ')
   const rangeWord = /\s*out(?![a-z])([^\s]*)/iy
   const token =
-    /\s*(?:(w)\s*((?:k\s*)?[\d.]+f?|k)|(h|t)?(e)([?!])?|(q)(\?)?|(n)\s*([1-6](?:-[1-6])?)|(ca|c)(\d+)?(f)?(?:\[\s*(?:((?:beams|bullets)\s*=\s*\d+)|(cancel|early_cancel\s*=\s*1)|(weakspot(?:\s*=\s*1)?))\s*\])?|([hl])?(p)(\[\s*collision(?:\s*=\s*([\d.]+))?\s*\])?|(d)(\?)?|(j))/iy
+    /\s*(?:(w)\s*((?:k\s*)?[\d.]+f?|k)|(h|t)?(e)([?!])?|(q)(\?)?|(n)\s*(\d+(?:-\d+)?)|(ca|c)(\d+)?(f)?(?:\[\s*(?:((?:beams|bullets)\s*=\s*\d+)|(cancel|early_cancel\s*=\s*1)|(weakspot(?:\s*=\s*1)?))\s*\])?|([hl])?(p)(\[\s*collision(?:\s*=\s*([\d.]+))?\s*\])?|(d)(\?)?|(j))/iy
   let i = 0
   const s = expandRepeats(cleaned, warnings, who).trim()
   while (i < s.length) {
@@ -400,8 +406,17 @@ export function parseActions(
       // a hold's stacks ("hE[stacks=1]", "hE[stacks=1]?")
       const stacksWord = /\[\s*stacks\s*=\s*(\d+)\s*\](\?)?/iy
       stacksWord.lastIndex = i
-      const st = m[4] && !m[5] ? stacksWord.exec(s) : null
+      let st = m[4] && !m[5] ? stacksWord.exec(s) : null
       if (st) i = stacksWord.lastIndex
+      // Fischl's recall of Oz ("E[recast]", gcsim's "E[recast=1]"), read as the stacks are
+      // (its groups as the stacks' are: none, then the "?")
+      const recastWord = /\[\s*recast(?:\s*=\s*1)?\s*\]()(\?)?/iy
+      recastWord.lastIndex = i
+      const rc = m[4] && !m[5] && !st ? recastWord.exec(s) : null
+      if (rc) {
+        i = recastWord.lastIndex
+        st = rc
+      }
       const stacksText = st ? st[0].trim() : ''
       const mv = takeMovement(
         `${raw}${stacksText}`,
@@ -413,7 +428,14 @@ export function parseActions(
       }`
       const hold = !!m[4] && m[3]?.toLowerCase() === 'h'
       let stacks: number | undefined
-      if (st) {
+      let recast = false
+      if (rc) {
+        if (characterKey && SKILL_RECAST[characterKey]) recast = true
+        else
+          warnings.push(
+            `${who}: "${written}": only Fischl's Skill recalls a summon (played as E)`
+          )
+      } else if (st) {
         const n = Number(st[1])
         const most = characterKey && SKILL_STACKS[characterKey]
         if (!most)
@@ -442,6 +464,7 @@ export function parseActions(
               kind: 'skill' as const,
               hold,
               ...(stacks !== undefined && { stacks }),
+              ...(recast && { recast: true }),
             }
           : { kind: 'burst' as const }),
         ...(movement !== undefined && { movement }),
@@ -455,7 +478,13 @@ export function parseActions(
     } else if (m[8]) {
       // "N3-4": the string carrying on from its 3rd hit to its 4th
       const [first, last] = m[9].split('-').map(Number)
-      if (last === undefined)
+      if (first < 1 || last < 1)
+        warnings.push(`${who}: "${raw}": write how many hits, as N3 (skipped)`)
+      else if (Math.max(first, last ?? first) > MOST_NORMALS)
+        warnings.push(
+          `${who}: "${raw}": at most N${MOST_NORMALS} in one, write a longer run as N10 N10 (skipped)`
+        )
+      else if (last === undefined)
         actions.push({ kind: 'normal', count: first, text: raw })
       else if (last >= first)
         actions.push({

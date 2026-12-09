@@ -41,6 +41,7 @@ import {
   TEAM_OPT_MAX_ATTACKS,
   teamOptEnergyRotationFields,
 } from './TeamOpt'
+import { lockedSetsSchema, lockedWeaponsSchema } from './teamOptLocks'
 
 const reactionKeys = [...allAmpReactionKeys, ...allAdditiveReactions] as const
 
@@ -216,6 +217,10 @@ const energyCalculatorSchema = z.object({
   electroInterval: z.number().finite().min(0),
   nightsoulBursts: z.number().finite().min(0).optional().catch(undefined),
   timeline: energyTimelineSchema.optional().catch(undefined),
+  favoniusCrit: z
+    .record(z.string(), z.number().min(0).max(1))
+    .optional()
+    .catch(undefined),
   opening: z
     .array(
       z.object({
@@ -603,20 +608,8 @@ const teamOptSchema = z.object({
           return Object.keys(result).length ? result : undefined
         }),
       keepTeammates: z.literal(true).optional().catch(undefined),
-      lockedWeapons: z
-        .unknown()
-        .optional()
-        .transform((record) => {
-          if (typeof record !== 'object' || record === null) return undefined
-          const result: NonNullable<TeamOptKqm['lockedWeapons']> = {}
-          for (const [ck, key] of Object.entries(record))
-            if (
-              allCharacterKeys.includes(ck as CharacterKey) &&
-              allWeaponKeys.includes(key as WeaponKey)
-            )
-              result[ck as CharacterKey] = key as WeaponKey
-          return Object.keys(result).length ? result : undefined
-        }),
+      lockedWeapons: lockedWeaponsSchema,
+      lockedSets: lockedSetsSchema,
       weaponEnergy: z
         .unknown()
         .optional()

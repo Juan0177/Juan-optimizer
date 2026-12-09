@@ -20,5 +20,16 @@
   "finishNuke": "Tutti i dati di GO sono stati cancellati. Ricaricamento della pagina in corso.",
   "nuke": "Elimina TUTTI i dati di GO",
   "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
-  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente"
+  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente",
+  "crashReport": {
+    "sent": "Inviato. Grazie, aiuta molto.",
+    "title": "Invialo allo sviluppatore",
+    "doing": "Cosa stavi facendo quando è successo? (facoltativo)",
+    "contact": "Nome Discord, per una risposta (facoltativo)",
+    "sending": "Invio…",
+    "send": "Invia la segnalazione",
+    "error": "Non è stato possibile inviarla. Controlla la connessione e riprova.",
+    "limited": "Troppe segnalazioni per ora: riprova più tardi.",
+    "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
+  }
 }

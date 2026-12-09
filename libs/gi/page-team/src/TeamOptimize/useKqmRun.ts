@@ -408,22 +408,22 @@ export function kqmBackgroundReplayOf(
   i18n: i18n,
   teamId: string,
   teamOpt: TeamOpt,
-  /** juanlab: another rotation to play (KQM Compare's team B: its own); absent: the team's written one */
-  rotation?: KqmRotation
+  /** A rotation not saved yet (the writer's draft); absent: the tab's saved one */
+  // (juanlab: Partial, KQM Compare's team B sets only what its rotation has)
+  draft?: Partial<
+    Pick<
+      ReturnType<typeof kqmRotationReplayOptions>,
+      'text' | 'opener' | 'timing' | 'frameData'
+    >
+  >
 ) {
   try {
-    const options = kqmRotationReplayOptions(
-      kqmReplayArgs(
-        database,
-        gender,
-        i18n,
-        teamId,
-        teamOpt,
-        rotation?.text,
-        rotation?.opener,
-        rotation?.timing
-      )
-    )
+    const options = {
+      ...kqmRotationReplayOptions(
+        kqmReplayArgs(database, gender, i18n, teamId, teamOpt)
+      ),
+      ...draft,
+    }
     return options.text.trim() ? backgroundKqmReplay(options) : undefined
   } catch (e) {
     console.error(e)

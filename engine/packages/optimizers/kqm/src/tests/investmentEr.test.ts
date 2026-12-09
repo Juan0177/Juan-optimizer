@@ -123,9 +123,9 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
       {
         constellations: { Furina: 0, KaedeharaKazuha: 0, Bennett: 6 },
         lockedWeapons: {
-          Furina: 'HarbingerOfDawn',
-          KaedeharaKazuha: 'IronSting',
-          Bennett: 'SapwoodBlade',
+          Furina: [{ key: 'HarbingerOfDawn' }],
+          KaedeharaKazuha: [{ key: 'IronSting' }],
+          Bennett: [{ key: 'SapwoodBlade' }],
         },
       }
     )
@@ -202,9 +202,9 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
       {
         constellations: { Yelan: 0, Xingqiu: 6, KaedeharaKazuha: 0 },
         lockedWeapons: {
-          Yelan: 'FavoniusWarbow',
-          Xingqiu: 'FavoniusSword',
-          KaedeharaKazuha: 'SapwoodBlade',
+          Yelan: [{ key: 'FavoniusWarbow' }],
+          Xingqiu: [{ key: 'FavoniusSword' }],
+          KaedeharaKazuha: [{ key: 'SapwoodBlade' }],
         },
       }
     )
@@ -272,10 +272,10 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
       {
         constellations: { YaeMiko: 0, Fischl: 6, Bennett: 6, Xilonen: 0 },
         lockedWeapons: {
-          YaeMiko: 'TheWidsith',
-          Fischl: 'TheStringless',
-          Bennett: 'SapwoodBlade',
-          Xilonen: 'FluteOfEzpitzal',
+          YaeMiko: [{ key: 'TheWidsith' }],
+          Fischl: [{ key: 'TheStringless' }],
+          Bennett: [{ key: 'SapwoodBlade' }],
+          Xilonen: [{ key: 'FluteOfEzpitzal' }],
         },
       }
     )
@@ -333,9 +333,9 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
       {
         constellations: { Yelan: 0, Xingqiu: 6, KaedeharaKazuha: 0 },
         lockedWeapons: {
-          Yelan: 'Slingshot',
-          Xingqiu: 'SacrificialSword',
-          KaedeharaKazuha: 'IronSting',
+          Yelan: [{ key: 'Slingshot' }],
+          Xingqiu: [{ key: 'SacrificialSword' }],
+          KaedeharaKazuha: [{ key: 'IronSting' }],
         },
       }
     )

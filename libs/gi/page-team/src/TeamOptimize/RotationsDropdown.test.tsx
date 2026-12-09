@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  RotationsCountedTip,
   RotationsDropdown,
   type RotationTimingSettings,
 } from './RotationTiming'
@@ -37,6 +38,13 @@ const wrap = (node: ReactNode) => (
 afterEach(cleanup)
 
 describe('RotationsDropdown', () => {
+  it('says which rotations Steady DPS counts, also with a Burst every 3rd rotation', () => {
+    render(wrap(<RotationsCountedTip steadyLabel="Steady DPS (rot 3–4)" />))
+    const tip = document.body.textContent ?? ''
+    expect(tip).toContain('Played 4 times in a row, rotations 3–4 averaged')
+    expect(tip).toContain('5 played, rotations 3–5 averaged')
+  })
+
   it('shows Steady DPS by default and lets the user pick First N rotations while preserving other timing fields', () => {
     const onChange = vi.fn()
     const timing: RotationTimingSettings = { edits: {}, swapFrames: 8 }

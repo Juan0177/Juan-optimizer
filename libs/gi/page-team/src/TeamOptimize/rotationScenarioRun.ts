@@ -292,7 +292,8 @@ function kqmScenarioSettings(
     teamId,
     seedTeamOpt,
     members,
-    scenario.text
+    scenario.text,
+    scenario.burstEvery
   )
 
   const calc = teamCalculator(

@@ -2,7 +2,11 @@ import type { Snapshot, SnapshotScope } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { KqmSearchCancelled, yieldTask } from '@genshin-optimizer/gi/solver'
+import {
+  KqmSearchCancelled,
+  kqmWorkersBusy,
+  yieldTask,
+} from '@genshin-optimizer/gi/solver'
 import {
   type InvestJob,
   type InvestResult,
@@ -87,6 +91,8 @@ const queue: PoolJob[] = []
 let nextId = 1
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 let inlineRunning = false
+/** Unused builders are dropped after this long */
+const IDLE_MS = 30_000
 
 const cores = () => globalThis.navigator?.hardwareConcurrency || 4
 const deviceMemoryGb = () =>
@@ -170,6 +176,15 @@ function dropBuilders() {
   slots = []
 }
 
+/**
+ * Unused builders dropped, unless a run's searches still go on: the run then asks for problems
+ * again, and builders started anew beside its busy search workers crashed the tab (out of memory)
+ */
+function dropIdleBuilders() {
+  if (kqmWorkersBusy()) idleTimer = setTimeout(dropIdleBuilders, IDLE_MS)
+  else if (!kqmBuildersBusy()) dropBuilders()
+}
+
 /** Terminate excess idle workers beyond `maxSlots` to immediately reclaim V8 cage memory. */
 function trimIdleBuilders(maxSlots: number) {
   for (let i = slots.length - 1; i >= maxSlots; i--) {
@@ -214,7 +229,11 @@ export function kqmProblemBuilder(
       if (!workersUsable())
         return inlineBuild(database, teamId, gender, settings, isCancelled)
       if (!copy || copyTeamId !== teamId) {
-        copy = databaseSnapshot(database, { teamId, artifacts: 'team' })
+        copy = databaseSnapshot(database, {
+          teamId,
+          artifacts: 'team',
+          omitTeamAttacks: true,
+        })
         copyTeamId = teamId
       }
       const snapshot = copy
@@ -234,7 +253,7 @@ export function kqmProblemBuilder(
         try {
           const limit = poolSize()
           trimIdleBuilders(limit)
-          startBuilders(limit)
+          startBuilders(neededBuilders(limit))
         } catch {
           failed = true
         }
@@ -258,7 +277,7 @@ export function runInvestmentInPool(
   if (!workersUsable()) return inlineInvest(database, job, isCancelled)
   const scope: SnapshotScope =
     job.mode === 'kqm'
-      ? { teamId: job.teamId, artifacts: 'team' }
+      ? { teamId: job.teamId, artifacts: 'team', omitTeamAttacks: true }
       : {
           teamId: job.teamId,
           artifacts: 'team',
@@ -283,7 +302,7 @@ export function runInvestmentInPool(
       const limit = investPoolSize()
       // Reclaim memory from excess idle KQM build workers (e.g. 8-thread KQM -> 4-thread invest)
       trimIdleBuilders(limit)
-      startBuilders(limit)
+      startBuilders(neededBuilders(limit))
     } catch {
       failed = true
     }
@@ -291,6 +310,13 @@ export function runInvestmentInPool(
     else void runInline()
   })
 }
+
+/**
+ * Builders for the work waiting, up to `limit`: each new one is a whole JavaScript engine, and one
+ * started while a run's other workers fill the renderer's memory can crash the tab
+ */
+const neededBuilders = (limit: number) =>
+  Math.min(limit, slots.filter((s) => s.job).length + queue.length)
 
 function startBuilders(target = poolSize()) {
   while (slots.length < target) {
@@ -407,7 +433,7 @@ function dispatch() {
   }
   if (!queue.length && slots.every((s) => !s.job)) {
     clearTimeout(idleTimer)
-    idleTimer = setTimeout(dropBuilders, 30_000)
+    idleTimer = setTimeout(dropIdleBuilders, IDLE_MS)
   }
 }
 

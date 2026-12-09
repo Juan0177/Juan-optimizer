@@ -1,4 +1,4 @@
-import type { SimulationResult } from '@genshin-optimizer/engine/sim'
+import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import { energyCalcData } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -12,7 +12,11 @@ import type {
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { attackEnergyFromRotation } from './attackEnergy'
 import { burstEnergyFrames } from './burstEnergyFrames'
-import { defaultSkillMode, SKILL_FLAT_ENERGY } from './calculatorSettings'
+import {
+  defaultSkillMode,
+  SKILL_FLAT_ENERGY,
+  syncEnergyCalculator,
+} from './calculatorSettings'
 import { energySkillConstellation } from './energyCalc'
 import { particleDelay } from './energyParticles'
 import type { KitEnergy } from './kitEnergy'
@@ -22,9 +26,9 @@ import {
   KIT_ENERGY,
   MARKER_OPTIONS,
   PARTICLE_MARKED,
+  particlesMarked,
   REACTION_ENERGY,
   SHORT_BURSTS,
-  TURRET_MARKED,
   USE_OPTIONS,
 } from './kitEnergy'
 import {
@@ -72,6 +76,8 @@ export interface EnergyEventCollector {
   add: (event: TeamEnergyEvent) => void
   pendingOptional: CharacterKey[]
   repeat: boolean
+  /** A Favonius hit's CRIT context: its key in the trace's `critHits` */
+  critOf?: (hit: SimHit) => string | undefined
 }
 
 /**
@@ -242,12 +248,15 @@ export function energyFromRotation(
   )
   if (trace)
     for (const hit of sim.hits)
-      if (inWindow(hit.t) && favoniusHit(hit))
+      if (inWindow(hit.t) && favoniusHit(hit)) {
+        const crit = trace.critOf?.(hit)
         trace.add({
           kind: 'favonius',
           frame: hit.t,
           character: hit.characterKey,
+          ...(crit !== undefined && { crit }),
         })
+      }
   // (members whose constellations give flat Energy as the rotation plays them)
   const kitEnergy: Partial<Record<CharacterKey, number>> = {}
   for (const [owner, count] of Object.entries(KIT_ENERGY) as [
@@ -468,11 +477,12 @@ export function energyFromRotation(
       member.secondaryMode = shortOption
       member.secondaryUses = shortBursts / per
     }
-    // the particles its turret made, as its kit marks them (`turretParticles`): a turret that needs
-    // the party's hits, ends early, or is replaced by its Burst's counts what it made
-    // (and who is on the field as each lot arrives, `particleDelay` after its hit)
+    // the particles its turret or its hits made, as its kit marks them (`turretParticles`): a
+    // turret that needs the party's hits, ends early, or is replaced by its Burst, or a state cut
+    // short, counts what it made (and who is on the field as each lot arrives, `particleDelay`
+    // after its hit)
     member.turretCatchShares = undefined
-    if (TURRET_MARKED.has(key)) {
+    if (particlesMarked(key)) {
       let made = 0
       const caught = new Map<CharacterKey, number>()
       for (const h of sim.hits)
@@ -552,7 +562,7 @@ export function energyFromRotation(
         const hit = use.particlesAt ?? firstHits[i]?.t ?? use.t
         if (key === 'Dori') flatAt(use.t, key, 5, key)
         if (skill.flatEnergy) flatAt(hit, key, skill.flatEnergy)
-        if (TURRET_MARKED.has(key)) return
+        if (particlesMarked(key)) return
         if (skill.perSecond > 0) {
           // Kits without a particle marker use the workbook's expected turret rate.
           const duration = Math.min(
@@ -709,4 +719,36 @@ export function withRotationEnergy(
   if (energy.timeline) next.timeline = energy.timeline
   else delete next.timeline
   return next
+}
+
+/**
+ * Automatic ER's calculator: every member's inputs as the rotation plays them (`energy`; none: the
+ * starting assumptions), nothing set in the calculator kept but the fight's own settings (method,
+ * clear time, enemy particles, RNG). A pure function of the rotation, so it is never out of step.
+ */
+export function automaticEnergyCalculator(
+  keys: readonly CharacterKey[],
+  saved: TeamOptEnergyCalculator | undefined,
+  rotationTime: number,
+  onField: CharacterKey,
+  constellations: Partial<Record<CharacterKey, number>> | undefined,
+  energy: RotationEnergy | undefined
+): TeamOptEnergyCalculator {
+  const fight = saved && {
+    ...(saved.method && { method: saved.method }),
+    rotationTime,
+    clearTime: saved.clearTime,
+    enemyParticles: saved.enemyParticles,
+    rng: saved.rng,
+    electroInterval: 0,
+    members: {},
+  }
+  const settings = syncEnergyCalculator(
+    keys,
+    fight,
+    rotationTime,
+    onField,
+    constellations
+  )
+  return { ...withRotationEnergy(settings, keys, energy), rotationTime }
 }

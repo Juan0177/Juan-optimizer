@@ -140,6 +140,50 @@
     },
     "entries": [
       {
+        "date": "2026-12-09",
+        "title": "Update to Stellar Optimizer 1.75.0",
+        "summary": "Stellar Optimizer’s releases 1.70.0 to 1.75.0 arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Redesigned rotation timeline**: each member’s actions as blocks with their hits drawn by damage; hover a hit for its damage, the member’s Energy and the DPS, double-click for details. Drag across it (hold, then drag on a phone) for the DPS of any stretch.",
+              "The timeline also shows the gauges a kit keeps (Zibai’s Radiance, Nightsoul points, Anastasya’s Sealing) and Energy from weapons, sets and skills.",
+              "**KQM locks**: a member can be locked to several weapons, each at its own refinement, and to artifact sets.",
+              "**KQM Custom artifacts in full**: per member, each substat’s roll count, pieces starting as 3- or 4-liners, rolls at their average or highest value.",
+              "KQM results: **View stats** on each member’s tile; Fischl’s **E[recast]** calls Oz back; Export team copies or saves a file, Import team opens one.",
+              "Team optimize says when a member’s own build has another constellation or other talents than the character page, with a button to use the page’s."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Automatic ER works everything out from the rotation alone and updates straight away; the ER calculator has Automatic / Manual at the top and the Opponent settings can be changed in Automatic too.",
+              "Favonius triggers on each hit’s own CRIT Rate; KQM’s Full search is much faster with 4★ sets and places every substat roll exactly.",
+              "The Feedback button and a new report on the crash screen send what was open on the page and your last clicks."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "KQM runs on heavy teams use much less memory, so the tab no longer crashes.",
+              "Steady DPS and “First N rotations” count the right rotations when a member bursts every 2nd or 3rd rotation; particles from attacks during a Skill (Yoimiya, Hu Tao, Ayato, Clorinde, Childe, Wanderer, Zibai) arrive as the rotation plays them.",
+              "Qiqi’s C6 only after her Burst; Navia’s Geo and Pyro Normal Attacks in separate rows; Normal Attack counts past the string start it again."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Feedback keeps going to JuanLab (a public GitHub issue for your message, details only on Discord) and, unlike Stellar, sends **no copy of your data**: only the page and team details, and only if you tick them.",
+              "Stellar’s home pages in other languages (/fr/, /it/…) and its analytics are left out: Juan-optimizer’s home page is already in Italian.",
+              "The redesigned timeline keeps our additions: the on-field reactions row and the attack names in Italian.",
+              "Fixed: in feedback details the KQM tab’s rotations per constellation and per combination were read wrongly.",
+              "The new texts are in Italian too (about 160)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-05",
         "title": "Detailed view in every theme",
         "summary": "The detailed card now works with all 14 picture themes.",

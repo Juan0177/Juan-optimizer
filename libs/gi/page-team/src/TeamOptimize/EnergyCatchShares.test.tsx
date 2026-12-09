@@ -52,12 +52,19 @@ const gear: EnergyGear = {
     k === 'Bennett' ? [{ key: 'FavoniusSword', refinement: 5 }] : [],
 }
 const theme = createTheme({ palette: { mode: 'dark' } })
-/** The calculator with Bennett (shown first) as given */
-function Calculator({ bennett }: { bennett: Partial<TeamOptEnergyMember> }) {
+/** The calculator with Bennett (shown first) as given, and its other settings */
+function Calculator({
+  bennett,
+  more,
+}: {
+  bennett: Partial<TeamOptEnergyMember>
+  more?: Partial<TeamOptEnergyCalculator>
+}) {
   const [settings, setSettings] = useState<TeamOptEnergyCalculator>(() => {
     const base = defaultEnergyCalculator(keys, 20, 'Bennett', constellations)
     return {
       ...base,
+      ...more,
       members: {
         ...base.members,
         Bennett: { ...base.members.Bennett!, ...bennett },
@@ -156,5 +163,44 @@ describe('Favonius particles', () => {
         /Set triggers above 0 to count Favonius particles when this member holds one\./
       )
     ).toBeTruthy()
+  })
+})
+
+describe('a fight that starts with no Energy', () => {
+  it('says a first Burst no ER charges in time waits for its Energy, and gives the later Bursts’ ER', () => {
+    render(
+      <Calculator
+        bennett={{}}
+        more={{
+          enemyParticles: 0,
+          timeline: {
+            opening: {
+              members: keys,
+              frames: 600,
+              repeat: false,
+              active: [{ frame: 0, character: 'Bennett' }],
+              events: [
+                { kind: 'burst', frame: 0, character: 'Bennett', amount: 60 },
+                {
+                  kind: 'particle',
+                  frame: 200,
+                  amount: 20,
+                  catcher: 'Bennett',
+                  element: 'pyro',
+                },
+              ],
+            },
+          },
+        }}
+      />
+    )
+    expect(
+      screen.getByText(
+        'The Burst at 0.0 s waits for Energy: the fight starts with none and no ER charges it by then. The ER above is for the Bursts after it.'
+      )
+    ).toBeTruthy()
+    expect(
+      screen.queryByText(/can’t charge with these energy sources/)
+    ).toBeNull()
   })
 })

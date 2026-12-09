@@ -274,11 +274,17 @@ function describeFromSheets(
   for (const entry of sections) {
     const { section } = entry
     if (!isConditional(section)) continue
-    const states = uiData
-      ? evalIfFunc(section.states, uiData)
-      : typeof section.states === 'function'
-        ? {}
-        : section.states
+    let states: unknown
+    try {
+      states = uiData
+        ? evalIfFunc(section.states, uiData)
+        : typeof section.states === 'function'
+          ? {}
+          : section.states
+    } catch {
+      // (a section its sheet cannot read with this team: not the one, the search goes on)
+      continue
+    }
     const inactive = inactiveIn(entry, uiData)
     const header = {
       title: section.header?.title,
@@ -581,22 +587,29 @@ export function useAttackTeamData(
       setTeamData(undefined)
       return undefined
     }
-    const timer = setTimeout(() => {
-      const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      const data = getTeamDataWith(database, teamId, {
-        ...overrides,
-        states: attack.states ?? [],
-        mainStatAssumptionLevel,
-        bonusStats: overrides?.bonusStats ?? teamOptBonusStats(teamOpt, keys),
-      })
-      if (!data) return
-      const onFieldNow = data[active] ? active : keys[0]
-      if (!onFieldNow || !data[onFieldNow]) return
-      // the member on the field first, as in the app (its data is the team's "active" one)
-      const ordered = { [onFieldNow]: data[onFieldNow], ...data }
-      setTeamData(uiDataForTeam(ordered, gender, onFieldNow))
-    }, 0)
-    return () => clearTimeout(timer)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // (after the window has painted: it opens at once, its buffs a moment later)
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+        const data = getTeamDataWith(database, teamId, {
+          ...overrides,
+          states: attack.states ?? [],
+          mainStatAssumptionLevel,
+          bonusStats: overrides?.bonusStats ?? teamOptBonusStats(teamOpt, keys),
+        })
+        if (!data) return
+        const onFieldNow = data[active] ? active : keys[0]
+        if (!onFieldNow || !data[onFieldNow]) return
+        // the member on the field first, as in the app (its data is the team's "active" one)
+        const ordered = { [onFieldNow]: data[onFieldNow], ...data }
+        setTeamData(uiDataForTeam(ordered, gender, onFieldNow))
+      }, 0)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      if (timer) clearTimeout(timer)
+    }
   }, [
     database,
     teamId,

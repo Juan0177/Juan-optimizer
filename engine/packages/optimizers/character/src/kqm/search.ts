@@ -1,3 +1,4 @@
+import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import type {
   KqmMains,
   KqmMainValues,
@@ -5,9 +6,10 @@ import type {
   KqmRolls,
   KqmSets,
 } from './pieces.js'
+import { kqmRarity } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
-import { betterScore, compareScores } from './problem.js'
-import { placeRolls } from './rolls.js'
+import { betterScore, compareScores, DEFICIT_TOL } from './problem.js'
+import { placeRolls, placeRollsWithCutoff } from './rolls.js'
 import { kqmTier, MAINS_SEARCHED } from './standards.js'
 
 /*
@@ -22,13 +24,15 @@ import { kqmTier, MAINS_SEARCHED } from './standards.js'
  * (an HP% sands for an ATK scaler) is as good as any other unread one, and the three slots' main
  * stats in another order are the same build, unless the tier gives the slots different rolls (a
  * Custom one whose rolls do not split evenly over five pieces). The first of each kind is kept (the
- * one the full search would pick on a tie).
+ * one the full search would pick on a tie). A main stat Custom's own rolls are on counts as read:
+ * it leaves them less room.
  */
 export function distinctMains(
   problem: KqmProblem,
   mains: readonly KqmMains[]
 ): KqmMains[] {
-  const pieces = kqmTier(problem.standard)?.pieces
+  const tier = kqmTier(problem.standard)
+  const pieces = tier?.pieces
   const alike =
     !pieces ||
     pieces
@@ -37,7 +41,7 @@ export function distinctMains(
   const seen = new Set<string>()
   return mains.filter((m) => {
     const keys = [m.sands, m.goblet, m.circlet].map((k) =>
-      problem.scales.has(k) ? k : '-'
+      problem.scales.has(k) || tier?.own?.[k as SubstatKey] ? k : '-'
     )
     const id = (alike ? keys.sort() : keys).join('+')
     if (seen.has(id)) return false
@@ -57,34 +61,67 @@ export interface KqmSetSearch {
 }
 
 /**
- * The best main stats and rolls with these sets: every main stat choice screened with greedy
- * rolls, the best few searched with rolls moved
+ * The best main stats and rolls with these sets: in quick mode every main stat choice is screened
+ * with greedy rolls and the best few refined; in `exact` mode every distinct main stat choice is
+ * solved globally and exactly (sorted by quick screen so the best main stat sets a tight cutoff).
  */
 export function searchSet(
   problem: KqmProblem,
   sets: KqmSets,
   mains: readonly KqmMains[],
   mainValues: KqmMainValues,
-  mainsSearched = MAINS_SEARCHED
+  mainsSearched?: number,
+  exact = false
 ): KqmSetSearch | undefined {
   const choices = distinctMains(problem, mains)
+  const limit = mainsSearched ?? (exact ? choices.length : MAINS_SEARCHED)
+  const fourStar =
+    exact && limit >= choices.length && kqmRarity(sets, mainValues).four >= 4
+  const screenScore = (m: KqmMains): KqmScore => {
+    if (fourStar && !m.off) {
+      const repOff = m.sands === 'enerRech_' ? 'sands' : 'circlet'
+      const s = placeRolls(
+        problem,
+        sets,
+        { ...m, off: repOff },
+        mainValues,
+        false
+      ).score
+      if (s.deficit <= DEFICIT_TOL || repOff === 'sands') return s
+      return placeRolls(
+        problem,
+        sets,
+        { ...m, off: 'sands' },
+        mainValues,
+        false
+      ).score
+    }
+    return placeRolls(problem, sets, m, mainValues, false).score
+  }
   const kept = choices
     // Allocate the roll budget before screening: an ATK sands can satisfy ER via substats.
     .map((m) => ({
       mains: m,
-      score: placeRolls(problem, sets, m, mainValues, false).score,
+      score: screenScore(m),
     }))
     .sort((a, b) => compareScores(a.score, b.score))
-    .slice(0, mainsSearched)
+    .slice(0, limit)
   let best: KqmSetSearch | undefined
-  for (const { mains: m } of kept) {
+  for (const { mains: m, score: quickScore } of kept) {
     // (with four 4★ pieces, its main stats come back with the 5★ off-piece's slot)
-    const {
-      rolls,
-      score,
-      mains: placed,
-      layout,
-    } = placeRolls(problem, sets, m, mainValues)
+    // (none: main stats no layout of Custom's set wanted rolls fits, or none better in `exact`)
+    const found = placeRollsWithCutoff(
+      problem,
+      sets,
+      m,
+      mainValues,
+      true,
+      exact,
+      exact ? best?.score : undefined,
+      exact ? quickScore : undefined
+    )
+    if (!found) continue
+    const { rolls, score, mains: placed, layout } = found
     if (!best || betterScore(score, best.score))
       best = {
         mains: placed,

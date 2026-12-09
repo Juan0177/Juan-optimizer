@@ -1,3 +1,10 @@
+export type { OwnPiece, OwnRollsProblem } from './ownRolls.js'
+export {
+  ownRollsProblem,
+  ownRollsTotal,
+  ownStatMax,
+  packOwnRolls,
+} from './ownRolls.js'
 export type {
   KqmMains,
   KqmMainValues,
@@ -45,10 +52,14 @@ export {
   KQM_SUBSTAT_ROLLS,
   KQM_TIER_MODEL,
   KQM_TIERS,
+  kqmCustomOf,
   kqmCustomTier,
+  kqmOwnOf,
   kqmRollValue,
+  kqmStandardId,
   kqmStandardOf,
   kqmTier,
   kqmTierModelOf,
   MAINS_SEARCHED,
+  sameKqmStandard,
 } from './standards.js'

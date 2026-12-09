@@ -78,6 +78,15 @@ export const kit = defineKit({
   characterKey: 'ShikanoinHeizou',
   element: 'anemo',
   source: `${GCSIM}/heizou`,
+  meters: (_ctx, s: HeizouState) => [
+    {
+      name: 'Declension',
+      value: s.stacks,
+      max: 4,
+      about:
+        'Holding his Skill builds it, and so do his Swirls on the field (A1, 0.1 s apart) and C1’s swap-in, 4 at most; Heartstopper Strike spends it all, the 4th stack adding Conviction.',
+    },
+  ],
   init: (): HeizouState => ({ stacks: 0, c1Ready: 0, a1Ready: -1 }),
   act(ctx, s: HeizouState, action, previous) {
     switch (action.kind) {

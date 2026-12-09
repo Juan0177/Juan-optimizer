@@ -151,13 +151,14 @@ export function createKqmRunSearches(
 
   /** A set's search (main stats and rolls), in a worker; each one once per run */
   const setSearches = new Map<string, Promise<KqmSetSearch | undefined>>()
+  const exactRolls = !!kqm.fullSearch
   const setSearch = (
     ck: CharacterKey,
     problem: Problem,
     sets: KqmSets,
     counter?: Counter
   ) => {
-    const key = `${problem.spec.id}|${kqmSetsId(sets)}`
+    const key = `${problem.spec.id}|${kqmSetsId(sets)}${exactRolls ? '|exact' : ''}`
     let search = setSearches.get(key)
     // (searched before, in the run or an earlier comparison)
     if (!search && work.value.searches.has(key)) {
@@ -171,11 +172,19 @@ export function createKqmRunSearches(
         sets,
         mains: spaces.get(ck)!.mains,
         ...(mainsSearched !== undefined && { mainsSearched }),
+        ...(exactRolls && { exact: true }),
       }
       const { searches } = work.value
       const rawSearch = inline
         ? Promise.resolve(
-            searchSet(problem, sets, task.mains, kqmMainValues(), mainsSearched)
+            searchSet(
+              problem,
+              sets,
+              task.mains,
+              kqmMainValues(),
+              mainsSearched,
+              exactRolls
+            )
           )
         : queueKqmSetTasks([task], kqmMainValues(), isCancelled)[0]
       search = rawSearch.then((r) => {

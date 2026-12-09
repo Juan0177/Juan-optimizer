@@ -228,6 +228,9 @@ export class ArtCharDatabase extends Database {
     this.dataManagers.map((dm) => dm.importGOOD(good, result))
     this.dataEntries.map((de) => de.importGOOD(good, result))
     this.weapons.ensureEquipments()
+    // (a build whose weapon the import replaced: its validator gives it one that exists)
+    for (const [id, { weaponId }] of this.builds.entries)
+      if (!this.weapons.get(weaponId)) this.builds.set(id, {})
     unfollows.forEach((f) => f())
 
     return result

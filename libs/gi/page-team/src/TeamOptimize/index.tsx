@@ -92,6 +92,7 @@ import { useNavigate } from 'react-router-dom'
 import { EnemySetup } from '../Enemy/EnemySetup'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
+import { BuildCharacterNotice } from './BuildCharacterNotice'
 import {
   buffsForAttacker,
   useKqmSwitchBuffs,
@@ -593,26 +594,37 @@ export default function TeamBuildWorkspace({
     viewedResult.current = kqmResult?.result
     setKqmView(undefined)
   }, [kqmResult?.result])
-  const kqmShown = kqmRotation ? (kqmView ?? kqmRotation.result) : undefined
+  // (the results show their run also once the setup changed since: their timeline and its hit
+  // windows still read with its builds, never the members' own)
+  const kqmRun = mode === 'kqm' ? kqmResult : undefined
+  const kqmRunShown = kqmRun ? (kqmView ?? kqmRun.result) : undefined
+  const kqmRunAttacks =
+    kqmRun &&
+    (kqmRun.rotation === 'played' && kqmRunShown?.played
+      ? kqmRunShown.played.attacks
+      : kqmRun.runTeamOpt.attacks)
+  const kqmShown = kqmRotation ? kqmRunShown : undefined
   const kqmPlayed = kqmRotation?.rotation === 'played'
-  const kqmAttacks =
-    kqmRotation &&
-    (kqmPlayed && kqmShown?.played
-      ? kqmShown.played.attacks
-      : kqmRotation.runTeamOpt.attacks)
+  const kqmAttacks = kqmRotation ? kqmRunAttacks : undefined
   const kqmRotationTime = kqmRotation
     ? ((kqmPlayed ? kqmShown?.played?.rotationTime : undefined) ??
       kqmRotation.runTeamOpt.rotationTime)
     : undefined
   // (its attacks, played or entered, are read with the KQM builds shown)
-  const kqmOverrides = useMemo(
+  const kqmRunOverrides = useMemo(
     () =>
-      kqmRotation && kqmShown
-        ? kqmTeamOverrides(database, teamId, kqmRotation.runTeamOpt, kqmShown)
+      kqmRun && kqmRunShown
+        ? kqmTeamOverrides(database, teamId, kqmRun.runTeamOpt, kqmRunShown)
         : undefined,
-    [kqmRotation, kqmShown, database, teamId]
+    [kqmRun, kqmRunShown, database, teamId]
   )
-  const kqmBuffs = useKqmTeamBuffs(teamId, teamData, kqmOverrides, kqmShown)
+  const kqmOverrides = kqmRotation ? kqmRunOverrides : undefined
+  const kqmBuffs = useKqmTeamBuffs(
+    teamId,
+    teamData,
+    kqmRunOverrides,
+    kqmRunShown
+  )
   // (the weapon and sets each KQM build holds: the played attacks' other gear names no part)
   const kqmGear = useMemo(
     () =>
@@ -1392,6 +1404,9 @@ export default function TeamBuildWorkspace({
             )}
           </Box>
         )}
+        {mode === 'inventory' && (
+          <BuildCharacterNotice members={members} disabled={running} />
+        )}
         {writer.element}
         {mode === 'kqm' && showStart && (
           <Box
@@ -1714,6 +1729,12 @@ export default function TeamBuildWorkspace({
           <KqmSettings
             active={mode === 'kqm'}
             hasResult={!!kqmResult}
+            runEr={
+              kqmResult && !kqmBaseStale
+                ? kqmResult.result.energyRecharge
+                : undefined
+            }
+            runBuilds={kqmResult?.result.builds}
             disabled={running}
             canRun={!!attackCount}
             onStart={(settings) => kqm.run(settings, lowHp?.states)}
@@ -1805,11 +1826,11 @@ export default function TeamBuildWorkspace({
                   members={members}
                   teamData={teamData}
                   kqm={teamOpt.kqm ?? defaultTeamOptKqm}
-                  kqmBuilds={kqmShown?.builds}
+                  kqmBuilds={kqmRunShown?.builds}
                   kqmBuffs={kqmBuffs}
-                  kqmAttacks={kqmAttacks}
-                  kqmDamage={kqmShown?.after.attacks}
-                  overrides={kqmOverrides}
+                  kqmAttacks={kqmRunAttacks}
+                  kqmDamage={kqmRunShown?.after.attacks}
+                  overrides={kqmRunOverrides}
                   onField={onField}
                   mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
                 />
@@ -2427,7 +2448,7 @@ function HeaderStats({
           }}
         >
           <Box
-            key={delta?.id}
+            key={`label-${delta?.id}`}
             component="span"
             sx={{
               fontSize: 12.5,
@@ -2450,7 +2471,9 @@ function HeaderStats({
               ? t('teamOpt.header.currentDps', 'Current DPS')
               : t('teamOpt.header.teamDps', 'Team DPS')}
           </Box>
-          {delta && <DeltaFlash key={delta.id} delta={delta.value} />}
+          {delta && (
+            <DeltaFlash key={`flash-${delta.id}`} delta={delta.value} />
+          )}
         </Box>
       </Box>
       <Box

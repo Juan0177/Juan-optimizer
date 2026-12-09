@@ -6,7 +6,8 @@ import { getCharStat } from '@genshin-optimizer/gi/stats'
  * Normal and Charged Attack energy (gcsim/kqmsim `SetupOnNormalHitEnergy`, the game's): a hit has
  * a chance to restore 1 flat Energy to its attacker. The chance starts at 0 (10% with a sword),
  * grows by the weapon's step with each miss and is reset by a success or by a swap; a success
- * starts a 12-frame pause for the whole party.
+ * starts a 12-frame pause for the whole party. A radiance's hit (Sandrone's Stellar beams, Mitya's
+ * Stellar ticks) does not roll: the game tags it StarSuperconductor/StarSwirl, not ExtraAttack.
  */
 const ATTACK_ENERGY: Record<string, { base: number; step: number }> = {
   sword: { base: 0.1, step: 0.05 },

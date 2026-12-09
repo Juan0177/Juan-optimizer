@@ -258,6 +258,16 @@ export function teamQuickTokens(
         'Insert after Mizuki’s Skill (E). Wait 0.8 s, then spend 0.8 s outside cloud range to delay the next cloud. Adjust the times to fit your rotation.'
       ),
     })
+  if (has('Fischl'))
+    tokens.push({
+      text: 'E[recast]',
+      key: 'fischlRecast',
+      characterKey: 'Fischl',
+      label: t(
+        'teamOpt.writer.syntax.fischlRecast',
+        'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
+      ),
+    })
   if (has('Beidou'))
     tokens.push({
       text: 'hE[stacks=1]',
@@ -445,6 +455,15 @@ export function teamSyntaxRows(
       }),
     })
   }
+  if (has('Fischl'))
+    teamRows.push({
+      code: 'E[recast]',
+      characterKey: 'Fischl',
+      meaning: t(
+        'teamOpt.writer.syntax.fischlRecast',
+        'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
+      ),
+    })
   if (has('Beidou'))
     teamRows.push({
       code: 'hE[stacks=1]',

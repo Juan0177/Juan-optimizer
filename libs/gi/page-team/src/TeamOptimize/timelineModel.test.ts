@@ -2,7 +2,13 @@ import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
 import type { TimelineTrack } from './timelineModel'
 import {
+  appliedElement,
+  coveredRotations,
+  groupArrivals,
+  measuredPlay,
+  measuredRange,
   rotationConditions,
+  stretchDamage,
   timelineTracks,
   trackTextAt,
   trackValueAt,
@@ -206,5 +212,188 @@ describe('a kit’s resource as a track', () => {
         resources: [window(0, 900, 0)],
       } as unknown as SimulationResult)
     ).toEqual([])
+  })
+})
+
+describe('a member’s Energy gains as marks', () => {
+  it('joins gains landing on the same moment, which would hide each other', () => {
+    // (a player report: Alyosha's Favonius particles, landing with his own E's, showed +0.4)
+    const gain = (frame: number, energy: number, before: number) => ({
+      frame,
+      energy,
+      before,
+      after: Math.min(70, before + energy),
+      caught: true,
+    })
+    const groups = groupArrivals([
+      gain(100, 41, 28.6),
+      gain(101, 9.8, 69.6),
+      gain(160, 5, 0),
+      gain(400, 5, 5),
+    ])
+    expect(groups.map((g) => g.map((a) => a.frame))).toEqual([
+      [100, 101],
+      [160],
+      [400],
+    ])
+  })
+})
+
+describe('a hit’s marks on the timeline', () => {
+  it('names the element a hit applied, matched by when, whose and which', () => {
+    const sim = {
+      applications: [
+        {
+          t: 12,
+          characterKey: 'Ganyu',
+          label: 'Frostflake',
+          element: 'cryo',
+          durability: 25,
+        },
+      ],
+    } as unknown as SimulationResult
+    expect(
+      appliedElement(sim, { t: 12, characterKey: 'Ganyu', label: 'Frostflake' })
+    ).toBe('cryo')
+    expect(
+      appliedElement(sim, { t: 12, characterKey: 'Ganyu', label: 'Bloom' })
+    ).toBeUndefined()
+  })
+})
+
+describe('stretchDamage', () => {
+  const at = (t: number, characterKey: string, d: number) =>
+    ({ t, characterKey, path: ['skill', 'dmg'], d }) as unknown as SimHit
+  const hits = [
+    at(0, 'Ganyu', 100),
+    at(60, 'Ganyu', 200),
+    at(90, 'Bennett', 50),
+    at(120, 'Ganyu', 400),
+    at(200, 'Bennett', 1000),
+  ]
+  const damage = (h: SimHit) => (h as unknown as { d: number }).d
+
+  it('adds the hits from its start to its end, both included, per second of it', () => {
+    const s = stretchDamage(hits, damage, 60, 120)
+    expect(s.total).toBe(650)
+    expect(s.seconds).toBe(1)
+    expect(s.dps).toBe(650)
+    expect(s.members.get('Ganyu')).toBe(600)
+    expect(s.members.get('Bennett')).toBe(50)
+  })
+
+  it('leaves out the hits outside it', () => {
+    const s = stretchDamage(hits, damage, 61, 119)
+    expect(s.total).toBe(50)
+    expect(s.members.has('Ganyu')).toBe(false)
+  })
+
+  it('counts a hit with no damage as none', () => {
+    const s = stretchDamage(hits, () => undefined, 0, 200)
+    expect(s.total).toBe(0)
+    expect(s.dps).toBe(0)
+  })
+})
+
+describe('coveredRotations', () => {
+  const marks = [
+    { t: 0, label: 'opener' as const },
+    { t: 100, label: 1 },
+    { t: 220, label: 2 },
+    { t: 340, label: 3 },
+  ]
+  it('names the rotations from one line to another, or to the end', () => {
+    expect(coveredRotations(marks, 100, 220, 460)).toEqual({
+      first: 1,
+      last: 1,
+    })
+    expect(coveredRotations(marks, 100, 460, 460)).toEqual({
+      first: 1,
+      last: 3,
+    })
+    expect(coveredRotations(marks, 0, 220, 460)).toEqual({
+      first: 'opener',
+      last: 1,
+    })
+  })
+  it('names none off the lines', () => {
+    expect(coveredRotations(marks, 101, 220, 460)).toBeUndefined()
+    expect(coveredRotations(marks, 100, 300, 460)).toBeUndefined()
+    expect(coveredRotations(marks, 220, 220, 460)).toBeUndefined()
+  })
+})
+
+describe('measuredPlay and measuredRange', () => {
+  const at = (t: number, characterKey: string, d: number) =>
+    ({ t, characterKey, path: ['skill', 'dmg'], d }) as unknown as SimHit
+  const damage = (h: SimHit) => (h as unknown as { d: number }).d
+  // two rotations of 120 frames; a second sample whose rotations are 180 frames and deal more
+  const fast = {
+    start: 0,
+    frames: 240,
+    rotationStarts: [0, 120],
+    hits: [at(10, 'Ganyu', 100), at(130, 'Ganyu', 300), at(200, 'Bennett', 50)],
+  } as unknown as SimulationResult
+  const slow = {
+    start: 0,
+    frames: 360,
+    rotationStarts: [0, 180],
+    hits: [at(10, 'Ganyu', 200), at(300, 'Ganyu', 600)],
+  } as unknown as SimulationResult
+  const sim = {
+    ...fast,
+    frames: 300,
+    samples: [
+      { probability: 0.5, result: fast },
+      { probability: 0.5, result: slow },
+    ],
+  } as unknown as SimulationResult
+  const play = measuredPlay(sim, damage)
+
+  it('measures the whole play as the samples average it', () => {
+    expect(play.rotations).toBe(2)
+    const m = measuredRange(
+      play,
+      { rotation: 0, through: 0 },
+      { rotation: 1, through: 1 }
+    )
+    // (0.5 × 450 + 0.5 × 800) over (0.5 × 240 + 0.5 × 360) frames
+    expect(m.total).toBeCloseTo(625)
+    expect(m.frames).toBeCloseTo(300)
+    expect(m.share).toBeCloseTo(1)
+    expect(m.members.get('Bennett')).toBeCloseTo(25)
+  })
+
+  it('folds every rotation onto one: the average rotation', () => {
+    const m = measuredRange(
+      play,
+      { rotation: 0, through: 0 },
+      { rotation: 0, through: 1 },
+      true
+    )
+    // per rotation: half of the whole play's damage and time
+    expect(m.total).toBeCloseTo(312.5)
+    expect(m.frames).toBeCloseTo(150)
+    const half = measuredRange(
+      play,
+      { rotation: 0, through: 0 },
+      { rotation: 0, through: 0.5 },
+      true
+    )
+    // the first half of each rotation: the hits at 10 (both samples) and 130 (fast's 2nd)
+    expect(half.total).toBeCloseTo((0.5 * (100 + 300) + 0.5 * 200) / 2)
+    expect(half.frames).toBeCloseTo(75)
+  })
+
+  it('measures from a rotation to a point in a later one', () => {
+    const m = measuredRange(
+      play,
+      { rotation: 1, through: 0 },
+      { rotation: 1, through: 0.5 }
+    )
+    // fast: 120 to 180 (the hit at 130); slow: 180 to 270 (nothing)
+    expect(m.total).toBeCloseTo(150)
+    expect(m.frames).toBeCloseTo(0.5 * 60 + 0.5 * 90)
+    expect(m.share).toBeCloseTo(150 / 625)
   })
 })

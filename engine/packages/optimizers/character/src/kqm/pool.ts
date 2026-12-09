@@ -3,7 +3,7 @@ import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import type { KqmProblem, KqmProblemSpec } from './problem.js'
 import type { KqmSetSearch } from './search.js'
 import { searchSet } from './search.js'
-import { kqmStandardOf, MAINS_SEARCHED } from './standards.js'
+import { kqmStandardId, kqmStandardOf } from './standards.js'
 
 /*
  * The KQM searches' workers: a set's main stat and roll search (`searchSet`) runs in a pool of
@@ -20,7 +20,8 @@ export type KqmWorkerCommand =
       problem: Partial<KqmProblemSpec> & { id: string }
       sets: KqmSets
       mains: KqmMains[]
-      mainsSearched: number
+      mainsSearched?: number
+      exact?: boolean
     }
 export type KqmWorkerReply =
   | { type: 'done'; id: number; result?: KqmSetSearch }
@@ -34,6 +35,7 @@ export interface KqmSetTask {
   sets: KqmSets
   mains: KqmMains[]
   mainsSearched?: number
+  exact?: boolean
 }
 
 /** A run's searches were cancelled */
@@ -189,7 +191,9 @@ export function queueKqmSetTasks(
  */
 const keyOf = (problem: KqmProblemSpec) => {
   const standard = kqmStandardOf(problem.standard)
-  return standard === 'kqms' ? problem.id : `${problem.id}|${standard}`
+  return standard === 'kqms'
+    ? problem.id
+    : `${problem.id}|${kqmStandardId(standard)}`
 }
 
 /** Takes the next job for a worker: one whose problem it already has, else the first */
@@ -229,7 +233,10 @@ function dispatch() {
       problem: has ? { id: key } : { ...problem, id: key },
       sets: job.task.sets,
       mains: job.task.mains,
-      mainsSearched: job.task.mainsSearched ?? MAINS_SEARCHED,
+      ...(job.task.mainsSearched !== undefined && {
+        mainsSearched: job.task.mainsSearched,
+      }),
+      ...(job.task.exact && { exact: true }),
     } satisfies KqmWorkerCommand)
   }
   if (!queue.length && slots.every((s) => !s.job)) {
@@ -274,15 +281,9 @@ function runInline() {
         continue
       }
       try {
-        const { local, sets, mains, mainsSearched } = job.task
+        const { local, sets, mains, mainsSearched, exact } = job.task
         job.resolve(
-          searchSet(
-            local,
-            sets,
-            mains,
-            job.mainValues,
-            mainsSearched ?? MAINS_SEARCHED
-          )
+          searchSet(local, sets, mains, job.mainValues, mainsSearched, exact)
         )
       } catch (e) {
         job.reject(e)

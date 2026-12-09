@@ -315,6 +315,7 @@ export const kit = defineKit({
     return {
       active: nsActive(s, ctx.now, c),
       points: s.ns ? pointsAt(s.ns, ctx.now, nsMul(c)) : 0,
+      max: 90,
     }
   },
   onNightsoulBurst(ctx) {

@@ -36,6 +36,7 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
+import FileOpenIcon from '@mui/icons-material/FileOpen'
 import GroupsIcon from '@mui/icons-material/Groups'
 import SearchIcon from '@mui/icons-material/Search'
 import UploadIcon from '@mui/icons-material/Upload'
@@ -104,9 +105,18 @@ export default function PageTeams() {
       onShowImport()
     }
   }, [location.state, onShowImport, setData])
-  const importData = () => {
+  // a team file (from Export team → Save as file): imported as it is read
+  const importFile = (file: File | undefined) => {
+    if (!file) return
+    setImportError(undefined)
+    file.text().then(
+      (text) => importData(text),
+      () => setImportError(t('importForm.error.json'))
+    )
+  }
+  const importData = (text: string) => {
     // a team link (from another site), or its JSON: opened on the import page
-    const linked = teamLinkFromText(data)
+    const linked = teamLinkFromText(text)
     if (linked) {
       onHideImport()
       navigate(
@@ -116,13 +126,13 @@ export default function PageTeams() {
     }
     let dataObj: unknown
     try {
-      dataObj = JSON.parse(data)
+      dataObj = JSON.parse(text)
     } catch (e) {
       console.error(e)
       setImportError(
         t(
           'importForm.error.json',
-          'This is not a team’s JSON: paste the whole text that Export team copied.'
+          'This is not a team’s JSON: paste the whole text Export team copied, or open the file it saved.'
         )
       )
       return
@@ -350,7 +360,13 @@ export default function PageTeams() {
       </Box>
 
       <ModalWrapper open={showImport} onClose={onHideImport}>
-        <CardThemed>
+        <CardThemed
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault()
+            importFile(e.dataTransfer.files[0])
+          }}
+        >
           <CardHeader title={t('importForm.title')} />
           <Divider />
           <CardContent
@@ -370,13 +386,41 @@ export default function PageTeams() {
               rows={4}
             />
             {importError && <Alert severity="error">{importError}</Alert>}
-            <Button
-              startIcon={<UploadIcon />}
-              disabled={!data}
-              onClick={importData}
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 1,
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+              }}
             >
-              {t('importForm.importBtn')}
-            </Button>
+              <Button
+                component="label"
+                variant="outlined"
+                color="inherit"
+                startIcon={<FileOpenIcon />}
+              >
+                {t('importForm.openFile', 'Open a team file')}
+                <input
+                  hidden
+                  type="file"
+                  accept=".json,application/json,text/plain"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    // (the same file can be chosen again)
+                    e.target.value = ''
+                    importFile(file)
+                  }}
+                />
+              </Button>
+              <Button
+                startIcon={<UploadIcon />}
+                disabled={!data}
+                onClick={() => importData(data)}
+              >
+                {t('importForm.importBtn')}
+              </Button>
+            </Box>
           </CardContent>
         </CardThemed>
       </ModalWrapper>

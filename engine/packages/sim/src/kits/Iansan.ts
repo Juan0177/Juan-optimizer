@@ -315,6 +315,7 @@ export const kit = defineKit({
     return {
       active: s.blessing && ctx.now < s.blessEnd,
       points: pointsAt(s, ctx.now),
+      max: NS_MAX,
     }
   },
   init: (): IansanState => ({

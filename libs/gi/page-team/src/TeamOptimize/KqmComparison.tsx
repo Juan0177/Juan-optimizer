@@ -12,7 +12,7 @@ import type {
 import {
   compareTeamKqm,
   kqmBuildWorkers,
-  kqmLockedWeapon,
+  kqmLockedWeapons,
   kqmSetsId,
   kqmWeaponData,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -208,7 +208,12 @@ export function KqmCompare({
       i18n,
       teamId,
       runSettings,
-      rotation
+      // (team B's own rotation, what it sets: the rest from the team's written one)
+      rotation && {
+        ...(rotation.text !== undefined && { text: rotation.text }),
+        ...(rotation.opener !== undefined && { opener: rotation.opener }),
+        ...(rotation.timing !== undefined && { timing: rotation.timing }),
+      }
     )
     compareTeamKqm({
       builders: kqmBuildWorkers,
@@ -311,7 +316,8 @@ export function KqmCompare({
   // (a pick's rankings are a full search's: only the quick run's own leave options out)
   const screenedOut = (view.rankings[characterKey] ? view : result)
     .screenedOut?.[characterKey]
-  const locked = !!kqmLockedWeapon(characterKey, runSettings.kqm)
+  // (locked to several, the select picks among them: only to one, there is no other)
+  const locked = kqmLockedWeapons(characterKey, runSettings.kqm)?.length === 1
   const lockedLine = t('teamOpt.kqm.weaponLocked', 'Weapon locked')
   const selectSx = compactFieldSx
   const equipment = (

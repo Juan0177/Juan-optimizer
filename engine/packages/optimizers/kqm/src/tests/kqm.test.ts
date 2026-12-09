@@ -48,7 +48,7 @@ import {
   kqmDefaultExcludedWeapons,
   kqmExcludedWeapons,
   kqmGroupRefinements,
-  kqmLockedWeapon,
+  kqmLockedWeapons,
   kqmRefinement,
   kqmWeaponData,
   kqmWeaponGroup,
@@ -348,7 +348,7 @@ describe('KQM Standards builds', () => {
     expect(kqmWeapons(ayaka, teamOpt.kqm).map((w) => w.key)).not.toContain(
       'MistsplitterReforged'
     )
-    teamOpt.kqm!.lockedWeapons = { [ayaka]: 'MistsplitterReforged' }
+    teamOpt.kqm!.lockedWeapons = { [ayaka]: [{ key: 'MistsplitterReforged' }] }
     teamOpt.kqm!.refinements = { MistsplitterReforged: 3 }
     expect(kqmWeapons(ayaka, teamOpt.kqm)).toEqual([
       { key: 'MistsplitterReforged', refinement: 3 },
@@ -374,9 +374,49 @@ describe('KQM Standards builds', () => {
       expect(result.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
     }
     // (a weapon of another type, as saved from elsewhere: no lock)
-    teamOpt.kqm!.lockedWeapons = { [ayaka]: 'CalamityQueller' }
-    expect(kqmLockedWeapon(ayaka, teamOpt.kqm)).toBeUndefined()
+    teamOpt.kqm!.lockedWeapons = { [ayaka]: [{ key: 'CalamityQueller' }] }
+    expect(kqmLockedWeapons(ayaka, teamOpt.kqm)).toBeUndefined()
     expect(kqmWeapons(ayaka, teamOpt.kqm).length).toBeGreaterThan(1)
+  }, 300_000)
+
+  it('several locked weapons and locked sets: the member’s builds and rankings use only those, each weapon at its own refinement', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const locked: TeamOpt = {
+      ...teamOpt,
+      kqm: {
+        ...teamOpt.kqm!,
+        refinements: { AmenomaKageuchi: 5 },
+        lockedWeapons: {
+          [ayaka]: [
+            { key: 'MistsplitterReforged', refinement: 2 },
+            { key: 'AmenomaKageuchi' },
+          ],
+        },
+        lockedSets: { [ayaka]: ['BlizzardStrayer', 'GladiatorsFinale'] },
+      },
+    }
+    const result = (await run(database, teamId, locked))!
+    expectKqms(result)
+    const weapons = new Set(
+      result.rankings[ayaka]!.weapons.map(
+        (o) => `${o.weapon.key}@${o.weapon.refinement}`
+      )
+    )
+    expect(weapons).toEqual(
+      new Set(['MistsplitterReforged@2', 'AmenomaKageuchi@5'])
+    )
+    expect(weapons).toContain(
+      `${result.builds[ayaka]!.weapon.key}@${result.builds[ayaka]!.weapon.refinement}`
+    )
+    // (4 pieces of one, or 2 + 2 of the two: never another set)
+    const allowed = ['BlizzardStrayer', 'GladiatorsFinale']
+    for (const sets of [
+      result.builds[ayaka]!.sets,
+      ...result.rankings[ayaka]!.sets.map((o) => o.sets),
+    ])
+      for (const key of Object.keys(sets)) expect(allowed).toContain(key)
+    // (the teammate's choice stays free)
+    expect(result.rankings[shenhe]!.sets.length).toBeGreaterThan(2)
   }, 300_000)
 
   it('standards set per member: each member’s builds and rankings are its own standard’s', async () => {

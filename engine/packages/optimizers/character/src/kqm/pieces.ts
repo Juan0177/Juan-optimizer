@@ -39,6 +39,11 @@ export type KqmRolls = Partial<Record<SubstatKey, number>>
 export interface KqmPiece {
   lines: SubstatKey[]
   ups: KqmRolls
+  /**
+   * A finished piece's random rolls per substat, counted as the piece has them (a 4★ piece's at 1,
+   * not 0.8): its random lines with their upgrades, whole but where too few stats take them
+   */
+  random?: KqmRolls
 }
 
 /**

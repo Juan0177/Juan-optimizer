@@ -20,7 +20,9 @@ import {
   attackFormula,
   attackLayer,
   contextSource,
+  rankedReactionNode,
   reactionAttackNode,
+  reactionContributions,
   snapshotReader,
   viewOf,
 } from './teamSources'
@@ -209,7 +211,7 @@ export function attackHitData(
     /** Other builds than the members' own (KQM theorycrafting's: `kqmTeamOverrides`) */
     overrides?: TeamDataOverrides
   }
-): { target: UIData; hit: CalcResult | undefined } | undefined {
+): AttackHitData | undefined {
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const member = members.find((m) => m.characterKey === characterKey)
@@ -255,21 +257,58 @@ export function attackHitData(
       snapshotFor(characterKey, attack, own, view)
     )
   )
+  const formula = attackFormula(own.display, attack)
+  if (!attack.reactionContributors?.length)
+    return { target, hit: formula ? target.get(formula) : undefined }
   // (a shared reaction's damage is ranked from each contributor's own data)
-  const node = attack.reactionContributors?.length
-    ? reactionAttackNode(
-        view,
-        characterKey,
-        attack,
-        member.teamChar.hitMode,
-        snapshotFor,
-        source
-      )
-    : attackFormula(own.display, attack)
-  const hit = node
-    ? (attack.reactionContributors?.length ? team : target).get(node)
-    : undefined
-  return { target, hit }
+  const contributions = reactionContributions(
+    view,
+    attack,
+    member.teamChar.hitMode,
+    snapshotFor,
+    source
+  )
+  const hit = team.get(
+    rankedReactionNode(contributions, attack, member.teamChar.hitMode)
+  )
+  const mode =
+    attack.hitMode === 'global' ? member.teamChar.hitMode : attack.hitMode
+  const contributors = contributions.map(
+    ({ characterKey: key, base, crit, chance }) => {
+      const normal = team.get(base).value
+      const critical = team.get(crit).value
+      return {
+        characterKey: key,
+        damage:
+          mode === 'hit'
+            ? normal
+            : mode === 'critHit'
+              ? critical
+              : normal + team.get(chance).value * (critical - normal),
+      }
+    }
+  )
+  return {
+    target,
+    hit,
+    shared: { contributors, own: formula ? target.get(formula) : undefined },
+  }
+}
+
+/** One hit of an attack, as `attackHitData` computes it */
+export interface AttackHitData {
+  /** The attacker's data during the hit */
+  target: UIData
+  /** The hit's damage, with its formula */
+  hit: CalcResult | undefined
+  /**
+   * A shared reaction (Lunar-Crystallize, Lunar-Charged, Stellar Swirl): each contributor's own
+   * damage of it (at the attack's hit mode), and the attacker's own with its formula
+   */
+  shared?: {
+    contributors: { characterKey: CharacterKey; damage: number }[]
+    own: CalcResult | undefined
+  }
 }
 
 /**

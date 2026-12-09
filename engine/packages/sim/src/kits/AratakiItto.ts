@@ -225,6 +225,15 @@ export const kit = defineKit({
   characterKey: 'AratakiItto',
   element: 'geo',
   source: `${GCSIM}/itto`,
+  meters: (_ctx, s: IttoState) => [
+    {
+      name: 'Superlative Superstrength',
+      value: s.sss,
+      max: 5,
+      about:
+        'Normal Attack and Ushi hits stack it (5 at most); each Arataki Kesagiri slash of his Charged Attack spends one.',
+    },
+  ],
   init: (): IttoState => ({
     sss: 0,
     comboHits: 0,

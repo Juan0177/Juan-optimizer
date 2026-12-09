@@ -23,6 +23,11 @@ export const AURA_NAME: Record<AuraKey, string> = {
   frozen: 'Frozen',
   burning: 'Burning',
 }
+const ELEMENT_NAME: Record<string, string> = {
+  ...AURA_NAME,
+  anemo: 'Anemo',
+  geo: 'Geo',
+}
 export const auraColor = (theme: Theme, aura: AuraKey) => {
   const palette = theme.palette as unknown as Record<string, { main: string }>
   return (palette[aura] ?? palette[AURA_ELEMENT[aura]])?.main ?? '#999'
@@ -53,5 +58,49 @@ export function AuraChips({ auras }: { auras: AuraKey[] }) {
         </Box>
       ))}
     </>
+  )
+}
+
+/**
+ * The element a hit applies (through its ICD): a bead and its name, in the element's colour (only
+ * the bead where room is short)
+ */
+export function AppliedElement({
+  element,
+  short,
+}: {
+  element: string
+  short?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const text = t('teamOpt.timeline.applies', {
+    defaultValue: 'Applies {{element}}',
+    element: t(`teamOpt.timeline.aura.${element}`, ELEMENT_NAME[element]),
+  })
+  return (
+    <Box
+      component="span"
+      role={short ? 'img' : undefined}
+      aria-label={short ? text : undefined}
+      sx={(theme) => ({
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.5,
+        flexShrink: 0,
+        fontSize: 11.5,
+        fontWeight: 650,
+        whiteSpace: 'nowrap',
+        color: auraColor(theme, element as AuraKey),
+        '&::before': {
+          content: '""',
+          width: 7,
+          height: 7,
+          borderRadius: 999,
+          bgcolor: 'currentColor',
+        },
+      })}
+    >
+      {!short && text}
+    </Box>
   )
 }

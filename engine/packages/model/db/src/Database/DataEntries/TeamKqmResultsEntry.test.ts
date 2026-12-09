@@ -50,6 +50,56 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
     expect(reloaded.get().runs['team_1']?.sensitivity).toBeUndefined()
   })
 
+  it('keeps a Custom build’s own rolls and pieces across a reload', () => {
+    const own = {
+      subs: { critRate_: 12, critDMG_: 13, enerRech_: 5 },
+      highest: true,
+    }
+    const run = saved()
+    run.run.teamOpt = {
+      ...initTeamOpt(),
+      kqm: { refinement5: 1, refinement4: 5, memberStandards: { Flins: own } },
+    } as TeamKqmSavedRun['run']['teamOpt']
+    run.run.result.builds = {
+      Flins: {
+        weapon: { key: 'BloodsoakedRuins' },
+        rolls: { critRate_: 12, critDMG_: 13, enerRech_: 5 },
+        standard: own,
+        layout: [
+          {
+            lines: ['critRate_', 'critDMG_'],
+            ups: { critRate_: 5 },
+            random: {},
+          },
+          {
+            lines: ['critRate_', 'critDMG_'],
+            ups: { critDMG_: 5 },
+            random: {},
+          },
+          {
+            lines: ['critRate_', 'critDMG_', 'enerRech_'],
+            ups: { critDMG_: 4 },
+            random: {},
+          },
+          {
+            lines: ['critRate_', 'enerRech_'],
+            ups: { critRate_: 2, enerRech_: 2 },
+            random: {},
+          },
+          {
+            lines: ['critRate_', 'critDMG_', 'enerRech_'],
+            random: {},
+            ups: {},
+          },
+        ],
+      },
+    }
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamKqmResults.setRun('team_1', run)
+    const back = new ArtCharDatabase(1, storage).teamKqmResults.getRun('team_1')
+    expect(back).toEqual(JSON.parse(JSON.stringify(run)))
+  })
+
   it('forgets a team’s run, and only that one', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     database.teamKqmResults.setRun('team_1', saved())

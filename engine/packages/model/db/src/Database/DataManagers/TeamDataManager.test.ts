@@ -96,6 +96,38 @@ describe('export and import test', () => {
     expect(database.buildTcs.forCharacter('Bennett').length).toEqual(2)
   })
 
+  test('keeps KQM Custom rolls through a reload, a team’s export and import, and the database’s', () => {
+    const own = {
+      subs: { critRate_: 10, critDMG_: 20, atk_: 5, enerRech_: 4 },
+      highest: true as const,
+    }
+    // (the team's Custom, one member's own, and one saved before as wanted rolls)
+    const kqm = {
+      ...defaultTeamOptKqm,
+      standard: { subs: { critRate_: 8, critDMG_: 16 } },
+      memberStandards: { Bennett: own, RaidenShogun: 35 },
+    }
+    const teamCharId = database.teamChars.new('Bennett')
+    const teamId = database.teams.new({
+      loadoutData: [{ teamCharId } as LoadoutDatum],
+      teamOpt: { ...initTeamOpt(), kqm },
+    })
+    const kqmOf = (db: ArtCharDatabase, id: string) =>
+      db.teams.get(id)?.teamOpt?.kqm
+    expect(kqmOf(database, teamId)).toEqual(kqm)
+    expect(kqmOf(new ArtCharDatabase(dbIndex, dbStorage), teamId)).toEqual(kqm)
+    // (each as its file: JSON)
+    const file = JSON.parse(
+      JSON.stringify(database.teams.export(teamId, [defLoadoutExportSetting()]))
+    )
+    expect(file.teamOpt.kqm).toEqual(kqm)
+    expect(kqmOf(database, database.teams.import(file))).toEqual(kqm)
+    const good = JSON.parse(JSON.stringify(database.exportGOOD()))
+    const other = new ArtCharDatabase(dbIndex, new SandboxStorage())
+    other.importGOOD(good, false, false, false)
+    expect(kqmOf(other, teamId)).toEqual(kqm)
+  })
+
   test('migrates saved rotations and preserves both tabs across duplicate and transfer', () => {
     const teamCharId = database.teamChars.new('Bennett')
     const legacyId = 'team_0'

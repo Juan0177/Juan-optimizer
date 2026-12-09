@@ -83,6 +83,7 @@ export const kit = defineKit({
   nightsoul: (ctx, s: OroronState) => ({
     active: ctx.now < s.blessingEnd,
     points: s.points,
+    max: 80,
   }),
   onNightsoulBurst(_ctx, s: OroronState) {
     s.points = Math.min(80, s.points + 40)

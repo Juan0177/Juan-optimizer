@@ -192,6 +192,19 @@ export const kit = defineKit({
   characterKey: 'Emilie',
   element: 'dendro',
   source: `${GCSIM}/emilie`,
+  meters(ctx, s: EmilieState) {
+    const level = ctx.now < s.lvl3End ? 3 : ctx.now <= s.caseEnd ? s.level : 0
+    return [
+      {
+        name: 'Lumidouce Case',
+        value: level,
+        max: 3,
+        ...(level > 0 && { text: `Level ${level}` }),
+        about:
+          "Her Skill's case starts at Level 1 and rises to 2 after 2 Scents; her Burst makes it Level 3 while it lasts.",
+      },
+    ]
+  },
   init: (): EmilieState => ({
     particles: new Map(),
     gen: 0,

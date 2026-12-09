@@ -275,7 +275,8 @@
     "sent": "Inviato. Grazie!",
     "sentReply": "Potresti ricevere una risposta su Discord.",
     "sentNoReply": "Ogni messaggio viene letto.",
-    "issue": "Seguilo su GitHub"
+    "issue": "Seguilo su GitHub",
+    "detailsHelpView": "Aiuta a trovare il problema: questa pagina e cosa c'è aperto, i tuoi ultimi clic, la finestra, il dispositivo e il browser, la lingua, la versione del sito e gli errori recenti."
   },
   "enka": {
     "button": "Importa da Enka",
@@ -348,5 +349,6 @@
     "lantern": "Lanterna",
     "breeze": "Brezza",
     "label": "Tema"
-  }
+  },
+  "frameDataCredit": "Frame: <gcsim>gcsim</gcsim>/<kqmsim>kqmsim</kqmsim>"
 }

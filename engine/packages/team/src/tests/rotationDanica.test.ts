@@ -141,6 +141,18 @@ describe('Danica', () => {
     ])
   })
 
+  it('notes a Burst with no Storm Anchor ever out (player report: C0 "Danica Q" with no E)', () => {
+    const members: CharacterKey[] = ['Sandrone', 'Danica', 'YaeMiko', 'Odette']
+    const rest = 'Yae Miko E E E -> Odette E E -> Sandrone CA E CA E CA E Q'
+    const text = `Danica Q -> ${rest}`
+    const noted = (sim: ReturnType<typeof run>) =>
+      sim.notes.filter((n) => n.includes('no Storm Anchor out')).length
+    expect(noted(run(text, members, {}, 4))).toBe(1)
+    // (an E summons it; at C2 her first swap-in does)
+    expect(noted(run(`Danica E Q -> ${rest}`, members, {}, 4))).toBe(0)
+    expect(noted(run(text, members, { Danica: 2 }, 4))).toBe(0)
+  })
+
   it('notes that her E ended Royal Guard and its party ATK, and that "Danica Q" keeps it', () => {
     const members: CharacterKey[] = ['Danica', 'Kaeya', 'Lisa']
     const ended = (sim: ReturnType<typeof run>) =>

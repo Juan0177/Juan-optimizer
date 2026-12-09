@@ -37,34 +37,41 @@ const kqmOfType = (characterKey: CharacterKey) => {
 }
 
 /**
- * The weapon a member's builds are locked to, if one of its type: its signature at the refinement
- * chosen (`TeamOptKqm.signature`), else `TeamOptKqm.lockedWeapons`'
+ * The weapons a member's builds are locked to, those of its type: its signature at the refinement
+ * chosen (`TeamOptKqm.signature`), else `TeamOptKqm.lockedWeapons`', each at its refinement there
+ * (else the weapon's); undefined: none
  */
-export function kqmLockedWeapon(
+export function kqmLockedWeapons(
   characterKey: CharacterKey,
   kqm: TeamOptKqm = defaultTeamOptKqm
-): KqmWeapon | undefined {
+): KqmWeapon[] | undefined {
+  const ofType = kqmOfType(characterKey)
   const sig = signatureWeapons[characterKey]
   const sigRefinement = kqm.signature?.[characterKey]
-  if (sig && sigRefinement && kqmOfType(characterKey).includes(sig))
-    return { key: sig, refinement: sigRefinement }
-  const key = kqm.lockedWeapons?.[characterKey]
-  if (!key || !kqmOfType(characterKey).includes(key)) return undefined
-  return { key, refinement: kqmRefinement(key, kqm) }
+  if (sig && sigRefinement && ofType.includes(sig))
+    return [{ key: sig, refinement: sigRefinement }]
+  const locked = (kqm.lockedWeapons?.[characterKey] ?? [])
+    .filter(({ key }) => ofType.includes(key))
+    .map(({ key, refinement }) => ({
+      key,
+      refinement: refinement ?? kqmRefinement(key, kqm),
+    }))
+  return locked.length ? locked : undefined
 }
 
 /**
  * The weapons a member may get: every 4★ and 5★ of its type, plus the 3★ Harbinger of Dawn,
  * Slingshot and Thrilling Tales of Dragon Slayers (`KQM_THREE_STARS`), at the settings' refinement;
- * a locked member only its locked one. `all`: every weapon of its type, locked or not.
+ * a locked member only its locked ones. `all`: every weapon of its type, locked or not.
  */
 export function kqmWeapons(
   characterKey: CharacterKey,
   kqm: TeamOptKqm = defaultTeamOptKqm,
   { all = false }: { all?: boolean } = {}
 ): KqmWeapon[] {
-  const locked = !all && kqmLockedWeapon(characterKey, kqm)
-  if (locked) return [locked]
+  const locked = !all && kqmLockedWeapons(characterKey, kqm)
+  if (locked)
+    return locked.sort((a, b) => weaponOrder(a.key) - weaponOrder(b.key))
   const ofType = kqmOfType(characterKey)
   const excluded = kqmExcludedWeapons(kqm)
   for (const [key, who] of Object.entries(kqm.excludedWeaponMembers ?? {}))

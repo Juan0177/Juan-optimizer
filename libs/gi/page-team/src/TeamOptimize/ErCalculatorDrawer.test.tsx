@@ -15,6 +15,7 @@ import {
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EnergyGear } from './energyEstimate'
+import type { EnergyFight } from './KqmEnergyCalculator'
 import { calculatorDrawerZ, KqmEnergyCalculator } from './KqmEnergyCalculator'
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
@@ -107,6 +108,76 @@ function InDrawer({ written = false }: { written?: boolean }) {
   )
 }
 const zIndex = (el: Element) => Number(getComputedStyle(el).zIndex)
+
+/** The calculator in Automatic ER: read-only but for the fight's settings (`setFight`) */
+function Automatic({ setFight }: { setFight?: (fight: EnergyFight) => void }) {
+  const [settings, setSettings] = useState<TeamOptEnergyCalculator>(() =>
+    defaultEnergyCalculator(keys, 20, 'Bennett', constellations)
+  )
+  return (
+    <ThemeProvider theme={theme}>
+      <KqmEnergyCalculator
+        members={members}
+        kqm={undefined}
+        gear={gear}
+        settings={settings}
+        setSettings={(update) => setSettings(update)}
+        readOnly
+        setFight={
+          setFight &&
+          ((fight) => {
+            setFight(fight)
+            setSettings((s) => ({ ...s, ...fight }))
+          })
+        }
+      />
+    </ThemeProvider>
+  )
+}
+
+describe('the ER calculator in Automatic ER', () => {
+  it('sets the opponent above the members, the rest worked out from the rotation', () => {
+    const setFight = vi.fn()
+    render(<Automatic setFight={setFight} />)
+    const rng = screen.getByRole('combobox', { name: 'Particle RNG' })
+    const tabs = screen.getByRole('tablist', { name: 'Members' })
+    // (the opponent first: before the members' tabs)
+    expect(
+      rng.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    fireEvent.mouseDown(rng)
+    fireEvent.click(screen.getByRole('option', { name: 'Worst case' }))
+    expect(setFight).toHaveBeenLastCalledWith({
+      clearTime: 90,
+      enemyParticles: 9,
+      rng: 'worst',
+    })
+    expect(rng.textContent).toBe('Worst case')
+    const clear = screen.getByRole('textbox', { name: 'Clear time' })
+    expect((clear as HTMLInputElement).disabled).toBe(false)
+    fireEvent.change(clear, { target: { value: '120' } })
+    fireEvent.blur(clear)
+    expect(setFight).toHaveBeenLastCalledWith({
+      clearTime: 120,
+      enemyParticles: 9,
+      rng: 'worst',
+    })
+    // (the Electro interval and the members' inputs stay the rotation's)
+    const electro = screen.getByRole('textbox', { name: 'Electro interval' })
+    expect((electro as HTMLInputElement).disabled).toBe(true)
+    const uses = screen.getByRole('textbox', { name: /Bennett.*skill uses/i })
+    expect((uses as HTMLInputElement).disabled).toBe(true)
+    expect(screen.getByText(/The opponent is yours to set/)).toBeTruthy()
+  })
+
+  it('keeps the opponent read-only too without a way to save it', () => {
+    render(<Automatic />)
+    const rng = screen.getByRole('combobox', { name: 'Particle RNG' })
+    expect(rng.getAttribute('aria-disabled')).toBe('true')
+    const clear = screen.getByRole('textbox', { name: 'Clear time' })
+    expect((clear as HTMLInputElement).disabled).toBe(true)
+  })
+})
 
 describe('the ER calculator in its drawer', () => {
   it('starts on Timed rotation with a written trace, the average and input controls kept', () => {

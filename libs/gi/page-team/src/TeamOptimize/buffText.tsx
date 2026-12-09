@@ -1,6 +1,16 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
-import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  ElementKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allElementWithPhyKeys,
+  allWeaponKeys,
+} from '@genshin-optimizer/gi/consts'
 import { elementalData } from '@genshin-optimizer/gi/keymap'
+import { ArtifactSetName, WeaponName } from '@genshin-optimizer/gi/ui'
 import { Box, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
@@ -40,6 +50,56 @@ export function talentLabel(
   }
 }
 
+/** The resonances with switches, by their switch's name ('ShatteringIce', 'EnduringRockHit'…) */
+const RESONANCE_ELEMENTS: readonly (readonly [string, ElementKey])[] = [
+  ['FerventFlames', 'pyro'],
+  ['SoothingWater', 'hydro'],
+  ['HighVoltage', 'electro'],
+  ['ShatteringIce', 'cryo'],
+  ['ImpetuousWinds', 'anemo'],
+  ['EnduringRock', 'geo'],
+  ['SprawlingCanopy', 'dendro'],
+  ['SprawlingGreenery', 'dendro'],
+]
+
+/** The element of a resonance's switch (`['resonance', 'EnduringRockHit']`: Geo) */
+export function resonanceElement(
+  path: readonly string[]
+): ElementKey | undefined {
+  if (path[0] !== 'resonance') return undefined
+  return RESONANCE_ELEMENTS.find(([key]) => path[1]?.startsWith(key))?.[1]
+}
+
+/** A resonance by its element ("Geo Resonance"); its own name ("Enduring Rock") is for its tooltip */
+export function ResonanceName({ element }: { element: ElementKey }) {
+  const { t } = useTranslation('page_team')
+  return (
+    <>
+      {t('teamOpt.buff.resonance', {
+        element: elementalData[element].name,
+        defaultValue: '{{element}} Resonance',
+      })}
+    </>
+  )
+}
+
+/**
+ * What a buff is called when whose it is says more than its own name: a weapon's or set's effect
+ * by the item ("Harbinger of Dawn", not its passive "Vigorous"), a resonance by its element
+ */
+export function itemLabel(ref: {
+  owner: string
+  path: readonly string[]
+}): ReactNode | undefined {
+  const [sheetKey] = ref.path
+  if (allWeaponKeys.includes(sheetKey as WeaponKey))
+    return <WeaponName weaponKey={sheetKey as WeaponKey} />
+  if (allArtifactSetKeys.includes(sheetKey as ArtifactSetKey))
+    return <ArtifactSetName setKey={sheetKey as ArtifactSetKey} />
+  const element = ref.owner === 'team' ? resonanceElement(ref.path) : undefined
+  return element && <ResonanceName element={element} />
+}
+
 /** A buff's short name: its talent, else its item or the team effect it is (see `talentLabel`) */
 export function useBuffSource() {
   const { t } = useTranslation('page_team')
@@ -48,8 +108,13 @@ export function useBuffSource() {
     title?: ReactNode
     label?: ReactNode
     name?: ReactNode
+    ref?: { owner: string; path: readonly string[] }
   }): ReactNode =>
-    talentLabel(t, buff.talent) ?? buff.title ?? buff.label ?? buff.name
+    talentLabel(t, buff.talent) ??
+    (buff.ref && itemLabel(buff.ref)) ??
+    buff.title ??
+    buff.label ??
+    buff.name
 }
 
 const ELEMENTS: readonly string[] = allElementWithPhyKeys

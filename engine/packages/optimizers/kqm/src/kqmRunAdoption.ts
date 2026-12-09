@@ -43,6 +43,26 @@ export const bestMissed = (found: readonly (Missed | undefined)[]) =>
     undefined
   )
 
+/** Runs async tasks with bounded concurrency, preserving task start order in the result array. */
+const ADOPTION_CONCURRENCY = 2
+export async function runBounded<T>(
+  tasks: readonly (() => Promise<T>)[],
+  limit: number
+): Promise<T[]> {
+  const out = new Array<T>(tasks.length)
+  let next = 0
+  const worker = async () => {
+    while (next < tasks.length) {
+      const i = next++
+      out[i] = await tasks[i]()
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(limit, tasks.length) }, worker)
+  )
+  return out
+}
+
 /**
  * What the run settles before its result: the passes for builds a member's own step missed (best,
  * pair, hand-off and Favonius builds), the warm-up, replaying the rotation for the chosen builds
@@ -164,7 +184,7 @@ export function createKqmRunAdoption(
    * best one over the team that beats its member's build
    */
   const missedPair = async () => {
-    const searches: Promise<Missed | undefined>[] = []
+    const tasks: (() => Promise<Missed | undefined>)[] = []
     for (const { characterKey: ck } of rankedMembers) {
       const own = builds[ck]!
       const problem = await problemFor(ck, own.weapon, builds)
@@ -198,10 +218,11 @@ export function createKqmRunAdoption(
           (sets) => kqmSetsId(sets) !== kqmSetsId(own.sets)
         )
         if (!pairs.length) continue
-        const search = searchArtifacts(ck, weapon, builds, {
-          setsList: pairs,
-          setsKept: pairs.length,
-        }).then(async (results) => {
+        tasks.push(async () => {
+          const results = await searchArtifacts(ck, weapon, builds, {
+            setsList: pairs,
+            setsKept: pairs.length,
+          })
           let found: Missed | undefined
           for (const { build, score: found1 } of results) {
             // (with the teammates whose ER requirement its weapon changes searched again)
@@ -214,11 +235,9 @@ export function createKqmRunAdoption(
           }
           return found
         })
-        search.catch(() => undefined)
-        searches.push(search)
       }
     }
-    return bestMissed(await Promise.all(searches))
+    return bestMissed(await runBounded(tasks, ADOPTION_CONCURRENCY))
   }
 
   /**
@@ -230,7 +249,7 @@ export function createKqmRunAdoption(
    * the team's builds.
    */
   const missedHandoff = async () => {
-    const searches: Promise<Missed | undefined>[] = []
+    const tasks: (() => Promise<Missed | undefined>)[] = []
     for (const { characterKey: from } of optimized) {
       const own = builds[from]!
       const [[set, count] = []] = Object.entries(own.sets)
@@ -243,10 +262,11 @@ export function createKqmRunAdoption(
         const theirs = builds[to]!
         if (theirs.sets[set as ArtifactSetKey] === 4) continue
         if (!spaces.get(to)?.four.includes(set as ArtifactSetKey)) continue
-        const search = searchArtifacts(to, theirs.weapon, builds, {
-          setsList: [own.sets],
-          setsKept: 1,
-        }).then(async ([taken]): Promise<Missed | undefined> => {
+        tasks.push(async (): Promise<Missed | undefined> => {
+          const [taken] = await searchArtifacts(to, theirs.weapon, builds, {
+            setsList: [own.sets],
+            setsKept: 1,
+          })
           if (!taken) return undefined
           const next = { ...builds, [to]: taken.build }
           const [top] = await searchArtifacts(from, own.weapon, next)
@@ -258,11 +278,9 @@ export function createKqmRunAdoption(
             team: { [to]: taken.build },
           }
         })
-        search.catch(() => undefined)
-        searches.push(search)
       }
     }
-    return bestMissed(await Promise.all(searches))
+    return bestMissed(await runBounded(tasks, ADOPTION_CONCURRENCY))
   }
 
   /**

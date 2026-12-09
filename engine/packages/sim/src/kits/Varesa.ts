@@ -397,7 +397,7 @@ export const kit = defineKit({
   // Riding the Night-Rainbow (skill 11112): 2 charges, 9 s each, recharging sequentially
   charges: () => ({ skill: 2 }),
   nightsoul(_ctx, s: VaresaState) {
-    return { active: s.blessed, points: s.points }
+    return { active: s.blessed, points: s.points, max: NS_MAX }
   },
   onNightsoulBurst(ctx) {
     ctx.buff('Varesa', ['Varesa', 'a4NsBurst'], '1', 1, 720, 2)

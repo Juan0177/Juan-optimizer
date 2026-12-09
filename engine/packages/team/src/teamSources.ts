@@ -171,6 +171,10 @@ export function contextSource(
   }
 }
 
+// (simplified, not put in one canonical order: what takes the formulas does its own sharing; kept
+// at module scope so calling `finish` never retains `sharedSource`'s folder caches in a closure)
+const finishShared = (all: OptNode[]) => optimizeFolded(all, {}, false)
+
 /**
  * One team calculation for every buff context (`getTeamDataSelect`: a conditional that differs
  * between contexts is a switch), folded with one memory, so what the contexts and the attacks
@@ -249,9 +253,7 @@ export function sharedSource(
     group: (context, active) => view(context, active, context),
     captured: (states, active) =>
       view({ states, excluded: [] }, active, states),
-    // (simplified, not put in one canonical order: what takes the formulas does its own
-    // sharing: KQM's `mergeIdentical`, Team optimize's `optimize` of their sum)
-    finish: (all) => optimizeFolded(all, {}, false),
+    finish: finishShared,
   }
 }
 
@@ -395,6 +397,36 @@ export function reactionAttackNode(
       snapshotFor(characterKey, attack, current, view),
       view.nodes
     )
+  return rankedReactionNode(
+    reactionContributions(view, attack, hitMode, snapshotFor, source, active),
+    attack,
+    hitMode,
+    collectRoll
+  )
+}
+
+/** A shared reaction's contributor: its own damage of it, non-crit and crit, and its CRIT Rate */
+export interface ReactionContribution {
+  characterKey: CharacterKey
+  base: NumNode
+  crit: NumNode
+  chance: NumNode
+}
+
+/**
+ * Each contributor to a shared reaction (`attack.reactionContributors`: Lunar-Crystallize,
+ * Lunar-Charged, Stellar Swirl), from its own data (the states it had when the hit landed, when
+ * captured)
+ */
+export function reactionContributions(
+  view: TeamView,
+  attack: TeamOptAttack,
+  hitMode: string,
+  snapshotFor: ReturnType<typeof snapshotReader>,
+  source: TeamSource,
+  /** Who is on the field for an attack that does not say (its group's) */
+  active?: CharacterKey
+): ReactionContribution[] {
   const nodeName = attack.path[1] ?? ''
   const variant = nodeName.startsWith('stellarswirl')
     ? 'stellarswirl'
@@ -409,7 +441,7 @@ export function reactionAttackNode(
       : variant === 'lunarcrystallize'
         ? 'geo'
         : 'electro'
-  const contributions = attack.reactionContributors.flatMap((key) => {
+  return (attack.reactionContributors ?? []).flatMap((key) => {
     const capturedStates = attack.reactionContributorStates?.[key]
     const onField = attack.onField ?? active
     const from =
@@ -446,8 +478,20 @@ export function reactionAttackNode(
       )
     )
     const [base, crit, chance] = from.fold([normal, critical, cr], own)
-    return [{ base, crit, chance }]
+    return [{ characterKey: key, base, crit, chance }]
   })
+}
+
+/**
+ * A shared reaction's damage from its contributors: 5% of all of theirs, then 55% more of the
+ * highest and 25% more of the second; on average, over each one's crit or not
+ */
+export function rankedReactionNode(
+  contributions: readonly ReactionContribution[],
+  attack: TeamOptAttack,
+  hitMode: string,
+  collectRoll?: (damage: NumNode, probability: NumNode) => void
+): NumNode {
   if (!contributions.length) return constant(0)
   const ranked = (values: NumNode[]) => {
     const highest = max(...values)
@@ -503,6 +547,22 @@ export function snapshotReader(teams: TeamSource) {
     const data = view?.team[member]?.target.data[0]
     return view && data ? { view, data } : undefined
   }
+  const foldedCache = new WeakMap<
+    TeamView,
+    WeakMap<Data, Map<NumNode, NumNode>>
+  >()
+  const foldOne = (view: TeamView, data: Data, node: NumNode): NumNode => {
+    let byData = foldedCache.get(view)
+    if (!byData) foldedCache.set(view, (byData = new WeakMap()))
+    let byNode = byData.get(data)
+    if (!byNode) byData.set(data, (byNode = new Map()))
+    let hit = byNode.get(node)
+    if (!hit) {
+      hit = view.fold([node], data)[0]
+      byNode.set(node, hit)
+    }
+    return hit
+  }
   return (
     characterKey: CharacterKey,
     attack: TeamOptAttack,
@@ -552,8 +612,8 @@ export function snapshotReader(teams: TeamSource) {
         !currentSource
       )
         continue
-      const before = currentSource.view.fold([original], currentSource.data)[0]
-      const after = captured.view.fold([replacement], captured.data)[0]
+      const before = foldOne(currentSource.view, currentSource.data, original)
+      const after = foldOne(captured.view, captured.data, replacement)
       const level = adjustments[snapshot.level ?? 'premod']
       level[snapshot.stat] = sum(
         level[snapshot.stat] ?? constant(0),

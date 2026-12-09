@@ -20,6 +20,7 @@ import {
   isCalcEnergyWeapon,
   isFavonius,
 } from './energyWeapons'
+import { HIT_MARKED } from './kitEnergy'
 import { filledWeaponTriggers } from './weaponTriggers'
 
 export interface EnergyCalcResult {
@@ -62,6 +63,11 @@ export interface EnergyCalcResult {
   opening?: Partial<
     Record<CharacterKey, { castTime: number; required: number }>
   >
+  /**
+   * From an empty start, each member's first Burst that no ER charges by its cast (nothing reaches
+   * it before): it waits for its Energy, and the member's target is for the Bursts after it
+   */
+  waiting?: Partial<Record<CharacterKey, { castTime: number }>>
 }
 
 /** Solver constraint for a Burst that cannot be charged by its written cast time. */
@@ -223,9 +229,9 @@ export function calculateEnergyRecharge(
           typed.includes('catchBy') || typed.includes('funnelShare')
             ? undefined
             : caughtOf(member.catchShares)
-        // (the particles its turret made as the rotation played: all its Skill's, in place of the
-        // options' rate for their uses; caught by whoever was on the field as each one arrived)
-        const made = turretParticlesOf(member, data)
+        // (the particles its turret or hits made as the rotation played: all its Skill's, in place
+        // of the options' rate for their uses; caught by whoever was on the field as each arrived)
+        const made = turretParticlesOf(source, member, data)
         if (made !== undefined) {
           const turretCaught = caughtOf(member.turretCatchShares)
           const energy =
@@ -498,6 +504,11 @@ export function calculateEnergyRecharge(
         window
       ).members[characterKey]?.required
       if (required === undefined) continue
+      // (a first Burst no ER charges by its cast waits for its Energy)
+      if (!Number.isFinite(required) && fromStart) {
+        ;(result.waiting ??= {})[characterKey] ??= { castTime }
+        continue
+      }
       if (!opening[characterKey] || required > opening[characterKey].required)
         opening[characterKey] = { castTime, required }
       const requiredInLoop = result.targets[characterKey]
@@ -551,14 +562,17 @@ export function calculateEnergyRecharge(
           event.kind === 'burst' && event.character === key && event.amount > 0
       )
       if (!entry) continue
+      if (entry.waits !== undefined)
+        (result.waiting ??= {})[key] = { castTime: entry.waits }
       if (!firstCast) {
         if (!hasRotation) result.targets[key] = 100
         continue
       }
-      result.opening[key] = {
-        required: entry.required,
-        castTime: entry.castTime ?? firstCast.frame / 60,
-      }
+      const castTime =
+        entry.castTime ??
+        (entry.waits === undefined ? firstCast.frame / 60 : undefined)
+      if (castTime !== undefined)
+        result.opening[key] = { required: entry.required, castTime }
       if (!Number.isFinite(entry.required)) delete result.targets[key]
       else if (!hasRotation || result.targets[key] !== undefined)
         result.targets[key] = Math.max(
@@ -691,16 +705,21 @@ export function energyCalcWeapons(
 }
 
 /**
- * The particles a member's turret made a rotation as the written rotation played it
- * (`TeamOptEnergyMember.turretParticles`), when they count: a turret option, its Skill not set
- * by hand
+ * The particles a member's turret or hits made a rotation as the written rotation played it
+ * (`TeamOptEnergyMember.turretParticles`), when they count: a turret option or a kit whose hits
+ * drop them (`HIT_MARKED`), its Skill not set by hand
  */
 export function turretParticlesOf(
+  key: CharacterKey,
   member: TeamOptEnergyMember,
   data: { skills: { perSecond: number }[] }
 ): number | undefined {
   if (member.turretParticles === undefined) return undefined
-  if (!((data.skills[member.skillMode]?.perSecond ?? 0) > 0)) return undefined
+  if (
+    !HIT_MARKED.has(key) &&
+    !((data.skills[member.skillMode]?.perSecond ?? 0) > 0)
+  )
+    return undefined
   const typed = member.edited ?? []
   return typed.includes('skillUses') ||
     typed.includes('skillMode') ||

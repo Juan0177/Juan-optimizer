@@ -27,6 +27,11 @@ export interface SnapshotScope {
   extraWeaponIds?: Iterable<string | undefined>
   /** Include all characters, weapons, and builds (e.g. full Team Optimize with `useOtherChars`) */
   allEquipment?: boolean
+  /**
+   * Strip `teamOpt.attacks`, `teamOpt.kqm.attacks` and `rotationDocuments` from the scoped team
+   * entry: workers given their attacks or rotation text explicitly never read them from the copy.
+   */
+  omitTeamAttacks?: boolean
 }
 
 /** Recent snapshots per database keyed by content key (avoids cloning unchanged snapshots) */
@@ -62,15 +67,50 @@ function isExcludedSnapshotKey(key: string) {
   return false
 }
 
-/** Strip volatile `lastEdit` from `dbMeta` so saves to unrelated entries never bust worker DBs */
-function normalizeSnapshotValue(key: string, value: string): string {
-  if (key !== 'dbMeta') return value
-  try {
-    const parsed = JSON.parse(value)
-    if (parsed && typeof parsed === 'object' && 'lastEdit' in parsed)
-      return JSON.stringify({ ...parsed, lastEdit: 0 })
-  } catch {
-    // keep raw value
+/** Strip volatile `lastEdit` from `dbMeta` and, when requested, heavy saved attack blobs from the scoped team */
+function normalizeSnapshotValue(
+  key: string,
+  value: string,
+  scope?: SnapshotScope
+): string {
+  if (key === 'dbMeta') {
+    try {
+      const parsed = JSON.parse(value)
+      if (parsed && typeof parsed === 'object' && 'lastEdit' in parsed)
+        return JSON.stringify({ ...parsed, lastEdit: 0 })
+    } catch {
+      // keep raw value
+    }
+    return value
+  }
+  if (scope?.omitTeamAttacks && key === scope.teamId) {
+    try {
+      const parsed = JSON.parse(value) as Record<string, unknown>
+      if (parsed && typeof parsed === 'object') {
+        const { rotationDocuments: _docs, ...rest } = parsed
+        const rawTeamOpt = rest['teamOpt']
+        if (rawTeamOpt && typeof rawTeamOpt === 'object') {
+          const teamOpt = rawTeamOpt as Record<string, unknown>
+          const rawKqm = teamOpt['kqm']
+          let kqm = rawKqm
+          if (rawKqm && typeof rawKqm === 'object' && 'attacks' in rawKqm) {
+            const { attacks: _kqmAttacks, ...kqmRest } = rawKqm as Record<
+              string,
+              unknown
+            >
+            kqm = kqmRest
+          }
+          rest['teamOpt'] = {
+            ...teamOpt,
+            attacks: {},
+            ...(kqm !== undefined ? { kqm } : {}),
+          }
+        }
+        return JSON.stringify(rest)
+      }
+    } catch {
+      // keep raw value
+    }
   }
   return value
 }
@@ -95,7 +135,7 @@ function snapshotPairs(
     const out: [string, string][] = []
     for (const [k, v] of database.storage.entries) {
       if (isExcludedSnapshotKey(k)) continue
-      out.push([k, normalizeSnapshotValue(k, v)])
+      out.push([k, normalizeSnapshotValue(k, v, scope)])
     }
     return out
   }
@@ -152,14 +192,14 @@ function snapshotPairs(
         (scope.allEquipment && isEquipmentKey(k)) ||
         (artifacts === 'all' && k.startsWith('artifact_'))
       )
-        out.push([k, normalizeSnapshotValue(k, v)])
+        out.push([k, normalizeSnapshotValue(k, v, scope)])
     }
     return out
   }
 
   for (const k of [...needed].sort()) {
     const raw = database.storage.getString(k)
-    if (raw !== undefined) out.push([k, normalizeSnapshotValue(k, raw)])
+    if (raw !== undefined) out.push([k, normalizeSnapshotValue(k, raw, scope)])
   }
   return out
 }
@@ -177,7 +217,8 @@ export function databaseSnapshot(
     h = hash(v, h)
     size += k.length + v.length
   }
-  const key = `${database.dbIndex}:${scope?.teamId ?? '*'}:${entries.length}:${size}:${h}`
+  const mode = scope?.omitTeamAttacks ? ':slim' : ''
+  const key = `${database.dbIndex}:${scope?.teamId ?? '*'}${mode}:${entries.length}:${size}:${h}`
   let cache = snapshotCache.get(database)
   const hit = cache?.get(key)
   if (hit) return hit

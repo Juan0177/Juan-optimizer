@@ -367,6 +367,15 @@ export const kit = defineKit({
   characterKey: 'Skirk',
   element: 'cryo',
   source: `${GCSIM}/skirk`,
+  meters: (ctx, s: SkirkState) => [
+    {
+      name: "Serpent's Subtlety",
+      value: Math.floor(ssNow(s, ctx.now)),
+      max: 100,
+      about:
+        "Her Skill gives 45 (C2: 55) and each absorbed Void Rift 8 (100 at most); it drains 7 a second in the Seven-Phase Flash, which ends when it runs out. Her Burst's hits grow with what is above 50 (12 at most, C2: 22).",
+    },
+  ],
   init: (): SkirkState => ({
     ss: 100,
     ssAt: 0,

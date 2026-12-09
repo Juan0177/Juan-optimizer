@@ -6,6 +6,12 @@ export { databaseSnapshot } from './databaseSnapshot'
 export { calibrateDirectStats } from './directStats'
 export type { EnergyReplay } from './energyReplay'
 export { replayWithEnergy } from './energyReplay'
+export {
+  favoniusCritChances,
+  favoniusHolders,
+  teamFavoniusCrit,
+  withFavoniusCrit,
+} from './favoniusCrit'
 export type {
   FightApplications,
   PlayedHit,
@@ -28,6 +34,12 @@ export {
   wolfsGravestoneStates,
   wolfsGravestoneUptime,
 } from './lowHpUptime'
+export type { BurstEvery } from './measuredCadence'
+export {
+  burstEveryMeasured,
+  measuredEnergy,
+  measuredEnergyAsync,
+} from './measuredCadence'
 export type { BonusStats, BuffRef, TeamOptMember } from './members'
 export {
   addBonusStats,
@@ -51,7 +63,7 @@ export {
 } from './ruleConditionals'
 export { tabStartsWithoutEnergy } from './teamEnemy'
 export { writtenTeamReplay } from './teamReplay'
-export type { TeamOptHit } from './teamRotationHits'
+export type { AttackHitData, TeamOptHit } from './teamRotationHits'
 export {
   attackDamageOutcomes,
   attackHitData,

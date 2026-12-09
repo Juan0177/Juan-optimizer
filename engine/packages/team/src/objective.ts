@@ -259,7 +259,8 @@ function rotationNodes(
     )
   }
   source ??= contextSource(database, teamId, gender, overrides, dyn)
-  const snapshotFor = snapshotReader(source)
+  let snapshotFor: ReturnType<typeof snapshotReader> | undefined =
+    snapshotReader(source)
   const terms: TeamOptTerm[] = []
   const constraints: TeamOptConstraint[] = []
   for (const group of groups.values()) {
@@ -288,8 +289,8 @@ function rotationNodes(
                   characterKey,
                   def,
                   teamChar.hitMode,
-                  snapshotFor,
-                  source,
+                  snapshotFor!,
+                  source!,
                   undefined,
                   active
                 ) ?? constant(0)
@@ -327,8 +328,13 @@ function rotationNodes(
           .forEach((node, i) => batch[i].add(node as OptNode))
     }
   }
-  if (source.finish) {
-    const all = source.finish([
+  const finish = source.finish
+  // Release `sharedSource` and its folder caches before `optimizeFolded` allocates the final graph.
+  source = undefined
+  snapshotFor = undefined
+  groups.clear()
+  if (finish) {
+    const all = finish([
       ...terms.map((t) => t.node),
       ...constraints.map((c) => c.value),
     ])

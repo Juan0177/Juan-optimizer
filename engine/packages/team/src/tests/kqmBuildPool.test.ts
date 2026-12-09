@@ -135,4 +135,50 @@ describe('databaseSnapshot scoping & stability', () => {
     })
     expect(snap.entries[aUnused]).toBeDefined()
   })
+
+  it('strips saved teamOpt attacks and rotationDocuments when omitTeamAttacks is set', () => {
+    const { db, team1 } = makeDb()
+    const attack = {
+      path: ['normal', '0'],
+      hits: 3,
+      hitMode: 'avgHit' as const,
+    }
+    db.teams.set(team1, {
+      teamOpt: {
+        ...initTeamOpt(),
+        attacks: { Arlecchino: [attack] },
+        kqm: {
+          ...initTeamOpt().kqm!,
+          attacks: { Arlecchino: [attack] },
+        },
+      },
+      rotationDocuments: {
+        kqm: { Text: 'Arlecchino E N3', Opener: '', Timing: '' },
+      },
+    })
+
+    const full = databaseSnapshot(db, { teamId: team1, artifacts: 'team' })
+    const slim = databaseSnapshot(db, {
+      teamId: team1,
+      artifacts: 'team',
+      omitTeamAttacks: true,
+    })
+
+    expect(slim.key).not.toBe(full.key)
+    const rawSlim = JSON.parse(slim.entries[team1])
+    expect(rawSlim.rotationDocuments).toBeUndefined()
+    expect(rawSlim.teamOpt.attacks).toEqual({})
+    expect(rawSlim.teamOpt.kqm.attacks).toBeUndefined()
+
+    const copy = new ArtCharDatabase(
+      slim.dbIndex,
+      new SandboxStorage(slim.entries)
+    )
+    expect(copy.teams.get(team1)?.name).toBe('Active Team')
+    expect(copy.teams.get(team1)?.teamOpt?.attacks).toEqual({})
+    expect(teamOptMembers(copy, team1).map((m) => m.characterKey)).toEqual([
+      'Arlecchino',
+      'Yelan',
+    ])
+  })
 })

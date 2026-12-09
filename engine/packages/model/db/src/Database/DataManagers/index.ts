@@ -100,6 +100,7 @@ import {
   validateTeamEnemy,
 } from './TeamEnemy'
 import type {
+  TeamEnergyCritHit,
   TeamEnergyEvent,
   TeamEnergyTimeline,
   TeamEnergyTrace,
@@ -114,6 +115,7 @@ import type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
 } from './TeamOpt'
 import {
@@ -183,6 +185,7 @@ export type {
   Team,
   TeamCharacter,
   TeamEnemy,
+  TeamEnergyCritHit,
   TeamEnergyEvent,
   TeamEnergyTimeline,
   TeamEnergyTrace,
@@ -196,6 +199,7 @@ export type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,
 }

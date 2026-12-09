@@ -105,6 +105,9 @@ const EDICT_HOLD = 15
 const E_ENDS_ROYAL_GUARD =
   "Danica: her E ended Maid: Royal Guard and with it her Burst's party ATK bonus, as in the game (her E ends either Maid form and the Burst's form effects, and doesn't refresh a Storm Anchor already out). To keep the bonus, skip her E on later turns: with Will to Cleanse full, a swap-in enters Royal Guard again (Will to Protect) and refreshes the Anchor, so \"Danica Q\" is enough."
 
+const NO_ANCHOR =
+  'Danica: her Burst came with no Storm Anchor out, and none was summoned before it, so she had no Maid form: no party ATK from Royal Guard and no Will to Purge bonus from Cleaner. Her E summons the Anchor; one E is enough (a first-rotation-only "Danica E"), as her swap-ins with Will to Cleanse full then refresh it (Will to Protect).'
+
 type Maid = '' | 'defense' | 'battle'
 interface State {
   anchorEnd: number
@@ -140,6 +143,8 @@ interface State {
   c2Entry: boolean
   /** C2 Cleansing Edict: a held Normal Attack is Will to Purge until this frame (-1: none) */
   edictEnd: number
+  /** A Burst with no Anchor ever out was noted */
+  noAnchorNoted: boolean
 }
 const hit = (
   c: SimContext,
@@ -418,6 +423,7 @@ export const kit = defineKit({
     anchorLands: -1,
     c2Entry: false,
     edictEnd: -1,
+    noAnchorNoted: false,
   }),
   onStart(c, s: State) {
     for (const name of ['c2Toast', 'c2SelfToast']) set(c, name, '')
@@ -519,6 +525,16 @@ export const kit = defineKit({
         // Avatar_Danica_ElementalBurst_Initialize); `syncMaid` lights the form's part in Radiance
         s.burstEnd = ctx.now + 1200
         syncMaid(ctx, s)
+        // (one on its way from her E, or C2's first swap-in still to summon one: not noted)
+        if (
+          !s.anchorId &&
+          s.anchorLands < 0 &&
+          !s.c2Entry &&
+          !s.noAnchorNoted
+        ) {
+          s.noAnchorNoted = true
+          ctx.note(NO_ANCHOR)
+        }
         ctx.at(1200, (c) => syncMaid(c, s))
         // (the 18 s cooldown starts 0.4 s into the cast: 18.4 s from press to press, tested in game)
         // (the cutscene ends 99 frames after the press)
