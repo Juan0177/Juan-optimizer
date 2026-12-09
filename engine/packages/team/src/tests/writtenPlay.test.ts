@@ -6,8 +6,9 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
+import { writtenKqmReplay } from '../kqmReplay'
 import { teamOptMembers } from '../members'
 import { writtenEnergy } from '../writtenEnergy'
 import type { WrittenOptions } from '../writtenRotation'
@@ -126,5 +127,38 @@ describe('a written rotation played once for its damage and its energy', () => {
     const once = playedOnce(unreset)
     expect(once.play).toBeDefined()
     expect(data(once.played)).toEqual(data(simulateWritten(unreset)))
+  })
+
+  it('drops stale ex-member attack keys carried in teamOpt.attacks', () => {
+    const members: CharacterKey[] = ['Xingqiu', 'Bennett', 'Xiangling']
+    const text = 'Xingqiu E Q -> Bennett E Q -> Xiangling Q E N3'
+    const args = playArgs(members, text, 'kqm')
+    const teamOpt = {
+      ...initTeamOpt(),
+      attacks: {
+        Faruzan: [
+          { path: ['normal', '0'], hits: 1, hitMode: 'avgHit' as const },
+        ],
+      },
+    }
+    const replay = writtenKqmReplay({
+      database: args.database,
+      teamId: args.teamId,
+      members: args.members,
+      gender: args.gender,
+      names: args.names,
+      teamOpt,
+      text: args.text,
+      opener: args.opener,
+      timing: args.timing,
+      frameData: args.frameData,
+    })!
+    const played = replay({
+      constellations: {},
+      gear: {},
+      overrides: { ownBuild: false },
+    })
+    expect(played.attacks.Faruzan).toBeUndefined()
+    expect(Object.keys(played.attacks).sort()).toEqual([...members].sort())
   })
 })

@@ -4,8 +4,8 @@ import type { SimulationResult } from './simulationTypes'
 /**
  * The rotations from the `from`th on of a play kept whole (`keep: 'play'`), as a play of the same
  * rotations that kept only those has them (`keep: 'last2'` is `from` = repeats − 2, at least 2
- * repeats): its hits (the counted buffs' hit indices remapped), actions, waits, swaps, auras and
- * the warnings of the actions that failed in them. One simulation then serves both a rotation's
+ * repeats): its hits (the counted buffs' hit indices remapped), actions, waits, swaps, auras, kit
+ * resources and the warnings of the actions that failed in them. One simulation then serves both a rotation's
  * steady damage and the whole play its energy is tracked over.
  */
 export function keptRotations(
@@ -32,7 +32,10 @@ export function keptRotations(
   )
   const stallSpans = (sim.stallSpans ?? []).filter((w) => within(w.t))
   const before = sim.auras?.filter((a) => a.t <= start).pop()
-  const { failedAt: _, ...kept } = sim
+  const resources = (sim.resources ?? []).filter(
+    (w) => w.end > start && w.start < end
+  )
+  const { failedAt: _, resources: __, ...kept } = sim
   return {
     ...kept,
     hits: sim.hits.slice(skipped),
@@ -45,6 +48,7 @@ export function keptRotations(
       )
       return hits.size ? [{ ...buff, hits }] : []
     }),
+    ...(resources.length > 0 && { resources }),
     ...(sim.auras && {
       auras: [
         { t: start, auras: before?.auras ?? {} },
@@ -68,6 +72,9 @@ export function keptRotations(
       ),
     }),
     ...(sim.swaps && { swaps: sim.swaps.filter((w) => within(w.start)) }),
+    ...(sim.applications && {
+      applications: sim.applications.filter((a) => a.t >= start),
+    }),
     ...(sim.stallSpans && {
       stallSpans,
       stalls: stallSpans.reduce<Record<string, number>>((out, w) => {

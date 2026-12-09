@@ -44,9 +44,6 @@ if [ ! -d $SITE/.git ]; then
   git clone -q --depth 1 --branch $BRANCH https://github.com/$OWNER/$REPO.git $SITE 2>/dev/null || {
     mkdir -p $SITE && git -C $SITE init -q -b $BRANCH && git -C $SITE remote add origin https://github.com/$OWNER/$REPO.git; }
 fi
-# sitemap <lastmod>: the deployed date for unchanged pages, today for changed ones; the changed
-# URLs are submitted to IndexNow once the push is live
-node tools/site/seo-publish.mjs lastmod dist/apps/frontend $SITE > /tmp/indexnow-urls.txt
 # copy the new build over the old one (no --delete: old hashed assets stay available)
 rsync -a dist/apps/frontend/ $SITE/
 cd $SITE
@@ -56,10 +53,14 @@ git push -q origin $BRANCH
 gh api -X POST repos/$OWNER/$REPO/pages -f "source[branch]=$BRANCH" -f "source[path]=/" >/dev/null 2>&1 || true
 echo "Pushed $(git rev-parse --short HEAD). The Pages workflow deploys it (~30 s, longer with many new files): https://$REPO/"
 # stellaroptimizer.com: the released-only build (no beta content: apps/frontend/beta-content.json)
-# on Cloudflare Pages, a second copy whose canonical links point to the GitHub site. Built while
-# GitHub Pages deploys; any beta content (or tracker/env leak) in it stops the upload.
+# on Cloudflare Pages, the site search engines show (the GitHub site's pages are noindex or name
+# it as canonical). Built while GitHub Pages deploys; any beta content (or tracker/env leak) in it
+# stops the upload. Its deployed files are kept in ~/.cache/stellaroptimizer-site, which is what
+# gets uploaded: the new build plus the last builds' hashed assets.
 # Needs `npx wrangler@4 login` once.
 CF_PROJECT=${CF_PAGES_PROJECT:-stellar-optimizer}
+COM_SITE=$HOME/.cache/stellaroptimizer-site
+COM_LIVE=
 cd $REPO_ROOT
 rm -rf dist/apps/frontend-released
 if ! GO_RELEASED=1 NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache; then
@@ -69,12 +70,21 @@ elif grep -rqlE "googletagmanager|gtag\(|googlesyndication|adsbygoogle|lootbar|C
 elif ! node tools/site/beta-leak-scan.mjs dist/apps/frontend-released; then
   echo "WARNING: beta content in the released build: stellaroptimizer.com not updated"
 else
-  npx --yes wrangler@4 pages deploy dist/apps/frontend-released --project-name $CF_PROJECT \
-    --branch main --commit-hash $(git rev-parse HEAD) --commit-message "v$VERSION" --commit-dirty=true ||
+  # sitemap <lastmod>: the deployed date for unchanged pages, today for changed ones; the changed
+  # URLs are submitted to IndexNow once the upload is live
+  node tools/site/seo-publish.mjs lastmod dist/apps/frontend-released $COM_SITE > /tmp/indexnow-urls.txt
+  if ! node tools/site/keep-builds.mjs dist/apps/frontend-released $COM_SITE 4; then
+    echo "WARNING: too many files to upload: stellaroptimizer.com not updated"
+  elif npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
+    --branch main --commit-hash $(git rev-parse HEAD) --commit-message "v$VERSION" --commit-dirty=true; then
+    COM_LIVE=1
+  else
     echo "WARNING: the Cloudflare Pages upload failed: stellaroptimizer.com still serves the previous version"
+  fi
 fi
-cd $SITE
 # tell Bing/Yandex/… about the changed pages (waits until the deploy serves them)
-node $REPO_ROOT/tools/site/seo-publish.mjs indexnow $SITE < /tmp/indexnow-urls.txt || echo "IndexNow submission failed (not fatal)"
+if [ -n "$COM_LIVE" ]; then
+  node tools/site/seo-publish.mjs indexnow $COM_SITE < /tmp/indexnow-urls.txt || echo "IndexNow submission failed (not fatal)"
+fi
 # the release: tag v$VERSION on the source commit and publish its notes on GitHub
 cd $REPO_ROOT && node tools/site/release.mjs publish

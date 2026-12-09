@@ -444,6 +444,53 @@ describe('Database', () => {
     expect(database.chars.get('Dori')?.equippedWeapon).toBeTruthy()
   })
   describe('import again with overlapping ids', () => {
+    test('a weapon id taken by another weapon a build uses: the build gets a weapon that exists', () => {
+      database.chars.set('Albedo', initialCharacter('Albedo'))
+      const ownId = database.weapons.new(initialWeapon('AmenomaKageuchi'))
+      const buildId = database.builds.new({
+        characterKey: 'Albedo',
+        weaponId: ownId,
+      })
+      expect(database.weapons.keys).toContain(ownId)
+
+      const good: IGOOD = {
+        format: 'GOOD',
+        version: 1,
+        source: 'Genshin Optimizer',
+        weapons: [
+          { ...initialWeapon('HarbingerOfDawn'), id: ownId } as IWeapon,
+        ],
+      }
+      database.importGOOD(good as IGOOD & IGO, false, false, false)
+
+      const { weaponId } = database.builds.get(buildId)!
+      expect(database.weapons.get(weaponId)).toBeDefined()
+      expect(database.weapons.keys.every((k) => database.weapons.get(k))).toBe(
+        true
+      )
+    })
+
+    test('a build whose weapon a duplicate in the import replaced: given one that exists', () => {
+      database.chars.set('Albedo', initialCharacter('Albedo'))
+      const own = initialWeapon('HarbingerOfDawn')
+      const ownId = database.weapons.new(own)
+      const buildId = database.builds.new({
+        characterKey: 'Albedo',
+        weaponId: ownId,
+      })
+      const good: IGOOD = {
+        format: 'GOOD',
+        version: 1,
+        source: 'Genshin Optimizer',
+        weapons: [
+          { ...own, level: 90, ascension: 6, id: 'weapon_9' } as IWeapon,
+        ],
+      }
+      database.importGOOD(good as IGOOD & IGO, false, false, false)
+      expect(
+        database.weapons.get(database.builds.get(buildId)!.weaponId)
+      ).toBeDefined()
+    })
     test('import again with overlapping artifact ids', () => {
       const old1 = randomizeArtifact({ slotKey: 'plume' })
       const old2 = randomizeArtifact({ slotKey: 'flower' })

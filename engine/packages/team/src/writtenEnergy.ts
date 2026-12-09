@@ -9,10 +9,9 @@ import {
   firstRotations,
   openerCounted as openerIsCounted,
   type SimulationResult,
-  STEADY_COUNTED,
 } from '@genshin-optimizer/engine/sim'
 import type { WrittenOptions } from './writtenRotation'
-import { simulateWritten } from './writtenRotation'
+import { simulateWritten, writtenAttackReader } from './writtenRotation'
 
 /** Play a zero-energy start, including the transition to the repeating rotation. */
 function playOpening(args: WrittenOptions, wholeEncounter: boolean) {
@@ -46,10 +45,23 @@ export function writtenEnergy(
   play?: SimulationResult
 ): RotationEnergy {
   const { members, constellations } = args.team
+  const crit = writtenAttackReader(args)
   const withCadence = (
     trace: ReturnType<typeof trackedEnergyFromRotation>['trace']
-  ) =>
-    trace && args.burstEvery ? { ...trace, cadence: args.burstEvery } : trace
+  ) => {
+    const every = args.burstEvery
+    if (!trace || !every) return trace
+    // (an optional Burst on an every-Nth cadence is decided, also where the counted rotations hold
+    // none of its skipped copies: the first rotation alone)
+    const pending = trace.pendingOptional?.filter(
+      (k) => Math.round(every[k] ?? 1) < 2
+    )
+    return {
+      ...trace,
+      cadence: every,
+      pendingOptional: pending?.length ? pending : undefined,
+    }
+  }
   // A finite encounter can spend energy in an uncounted opener before the first counted loop. The
   // steady pace is checked on the whole run, Burst to Burst (see `trackEnergyRecharge`).
   let full = sim
@@ -74,7 +86,9 @@ export function writtenEnergy(
           members,
           counted,
           constellations,
-          repeated
+          repeated,
+          undefined,
+          crit
         )
       : {
           energy: energyFromRotation(sim, members, counted, constellations),
@@ -84,7 +98,8 @@ export function writtenEnergy(
             counted,
             constellations,
             false,
-            repeated ? STEADY_COUNTED : undefined
+            repeated ? counted : undefined,
+            crit
           ),
         }
   const { energy } = tracked
@@ -97,7 +112,15 @@ export function writtenEnergy(
       !repeated && firstRotations(args.timing) ? playOpening(args, true) : first
     if (whole)
       opening = withCadence(
-        energyTraceFromRotation(whole, members, 1, constellations, false)
+        energyTraceFromRotation(
+          whole,
+          members,
+          1,
+          constellations,
+          false,
+          undefined,
+          crit
+        )
       )
   }
   const rotation =

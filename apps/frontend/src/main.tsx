@@ -36,6 +36,12 @@ if ('serviceWorker' in navigator && !isDev && location.protocol === 'https:') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => undefined)
   })
+  // (kept running: a stopped worker starts again for the next request as a new JavaScript engine
+  // in the page's process, and one started at a big KQM run's peak crashed the tab)
+  setInterval(
+    () => navigator.serviceWorker.controller?.postMessage('keepalive'),
+    20_000
+  )
 }
 if (!isDev) startUpdateCheck()
 markDecorativeImages() // juanlab

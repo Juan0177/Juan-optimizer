@@ -42,10 +42,10 @@ const kqm = (energyCalculator: TeamOptEnergyCalculator): TeamOptKqm => ({
 })
 
 describe('Burst cadences', () => {
-  it('plays a cadence set by hand', () => {
+  it('reads a saved cadence as Automatic ER measures it, never as one set by hand', () => {
     const handSet = calculator({ burstEvery: 12, edited: ['burstEvery'] })
-    expect(teamBurstEvery(team(handSet))).toEqual({ Bennett: 12, Xiangling: 1 })
-    expect(kqmBurstEvery(kqm(handSet))).toEqual({ Bennett: 12, Xiangling: 1 })
+    expect(teamBurstEvery(team(handSet))).toBeUndefined()
+    expect(kqmBurstEvery(kqm(handSet))).toBeUndefined()
   })
 
   it('plays a cadence the calculator measured, as its Energy is counted (a "Q?" every 2nd)', () => {

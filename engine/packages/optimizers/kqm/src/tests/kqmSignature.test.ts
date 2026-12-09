@@ -3,7 +3,7 @@ import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
-import { kqmLockedWeapon, kqmWeapons } from '../kqmWeapons'
+import { kqmLockedWeapons, kqmWeapons } from '../kqmWeapons'
 
 describe('signature weapons in KQM', () => {
   it('each one is a 5★ of its character’s weapon type, none twice', () => {
@@ -19,14 +19,13 @@ describe('signature weapons in KQM', () => {
       weaponList: 2,
     }
     const kqm: TeamOptKqm = { ...all, signature: { Furina: 3, Nahida: 0 } }
-    expect(kqmLockedWeapon('Furina', kqm)).toEqual({
-      key: 'SplendorOfTranquilWaters',
-      refinement: 3,
-    })
+    expect(kqmLockedWeapons('Furina', kqm)).toEqual([
+      { key: 'SplendorOfTranquilWaters', refinement: 3 },
+    ])
     expect(kqmWeapons('Furina', kqm)).toEqual([
       { key: 'SplendorOfTranquilWaters', refinement: 3 },
     ])
-    expect(kqmLockedWeapon('Nahida', kqm)).toBeUndefined()
+    expect(kqmLockedWeapons('Nahida', kqm)).toBeUndefined()
     expect(kqmWeapons('Nahida', kqm).map((w) => w.key)).not.toContain(
       'AThousandFloatingDreams'
     )
@@ -35,10 +34,10 @@ describe('signature weapons in KQM', () => {
     )
     // (over a weapon locked for the family)
     expect(
-      kqmLockedWeapon('Furina', {
+      kqmLockedWeapons('Furina', {
         ...kqm,
-        lockedWeapons: { Furina: 'FavoniusSword' },
+        lockedWeapons: { Furina: [{ key: 'FavoniusSword' }] },
       })
-    ).toEqual({ key: 'SplendorOfTranquilWaters', refinement: 3 })
+    ).toEqual([{ key: 'SplendorOfTranquilWaters', refinement: 3 }])
   })
 })

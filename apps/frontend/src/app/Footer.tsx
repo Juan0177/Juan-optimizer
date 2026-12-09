@@ -13,6 +13,8 @@ import { openFeedback } from './Feedback'
 // juanlab: il sorgente del fork (AGPL: deve essere raggiungibile dal sito) e il progetto su cui si basa
 const GITHUB_URL = 'https://github.com/Juan0177/Juan-optimizer'
 const STELLAR_URL = 'https://github.com/s-naveen/stellar-optimizer'
+const GCSIM_URL = 'https://github.com/genshinsim/gcsim'
+const KQMSIM_URL = 'https://github.com/KQM-git/kqmsim'
 
 export default function Footer() {
   return (
@@ -45,10 +47,50 @@ function FooterContent() {
           rowGap: 1,
         }}
       >
-        <Typography variant="caption" sx={{ color: 'neutral400.main' }}>
-          <Trans t={t} i18nKey="ui:rightsDisclaimer">
-            Juan-optimizer is not affiliated with or endorsed by HoYoverse.
-          </Trans>
+        <Typography
+          variant="caption"
+          component="div"
+          sx={{
+            flex: '1 1 300px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: 1,
+            color: 'neutral400.main',
+            fontSize: 11,
+          }}
+        >
+          <span>
+            <Trans t={t} i18nKey="ui:rightsDisclaimer">
+              Juan-optimizer is not affiliated with or endorsed by HoYoverse.
+            </Trans>
+          </span>
+          <span>
+            <Trans
+              t={t}
+              i18nKey="ui:frameDataCredit"
+              defaults="Frames: <gcsim>gcsim</gcsim>/<kqmsim>kqmsim</kqmsim>"
+              components={{
+                gcsim: (
+                  <Link
+                    href={GCSIM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    color="inherit"
+                    underline="hover"
+                  />
+                ),
+                kqmsim: (
+                  <Link
+                    href={KQMSIM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    color="inherit"
+                    underline="hover"
+                  />
+                ),
+              }}
+            />
+          </span>
         </Typography>
         <Box
           sx={{

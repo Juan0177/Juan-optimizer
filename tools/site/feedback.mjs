@@ -6,7 +6,7 @@
 //   node tools/site/feedback.mjs --html          also as a page (opened in the browser)
 //   node tools/site/feedback.mjs --since 2d      only the last 2 days (h, d or w)
 //   node tools/site/feedback.mjs --local         the local `wrangler dev` store instead
-//   node tools/site/feedback.mjs --delete <key>  remove one and its screenshots (its key is printed)
+//   node tools/site/feedback.mjs --delete <key>  remove one, its screenshots, details and data (its key is printed)
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -41,11 +41,15 @@ const json = (out) => JSON.parse(out.slice(out.indexOf(out.match(/[[{]/)[0])))
 const deleting = value('--delete')
 if (deleting) {
   wrangler('key', 'delete', deleting)
-  for (let n = 0; n < 4; n++)
+  for (const key of [
+    ...[0, 1, 2, 3].map((n) => `img:${deleting.slice(3)}:${n}`),
+    `ctx:${deleting.slice(3)}`,
+    `db:${deleting.slice(3)}`,
+  ])
     try {
-      wrangler('key', 'delete', `img:${deleting.slice(3)}:${n}`)
+      wrangler('key', 'delete', key)
     } catch {
-      // (fewer screenshots)
+      // (fewer screenshots, no details or data)
     }
   console.log(`deleted ${deleting}`)
   process.exit(0)

@@ -156,6 +156,15 @@ export const kit = defineKit({
   characterKey: 'Navia',
   element: 'geo',
   source: `${GCSIM}/navia`,
+  meters: (ctx, s: NaviaState) => [
+    {
+      name: 'Crystal Shrapnel',
+      value: ctx.now - s.lastGain > SHRAPNEL_DURATION ? 0 : s.shrapnel,
+      max: 6,
+      about:
+        'Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).',
+    },
+  ],
   init: (): NaviaState => ({
     shrapnel: 0,
     lastGain: -1e9,

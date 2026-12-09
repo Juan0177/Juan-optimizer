@@ -110,6 +110,15 @@ export const kit = defineKit({
   characterKey: 'Xinyan',
   element: 'pyro',
   source: `${GCSIM}/xinyan`,
+  meters: (ctx, s: XinyanState) => [
+    {
+      name: 'Sweeping Fervor shield',
+      value: ctx.now < s.shieldUntil ? s.shieldLevel : 0,
+      max: 3,
+      about:
+        'The shield her Skill makes: its level rises with the opponents it hits (Level 3 adds a Pyro DoT).',
+    },
+  ],
   init: (): XinyanState => ({
     shieldUntil: -1,
     shieldLevel: 1,

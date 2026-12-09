@@ -1,8 +1,10 @@
 import { SuspenseTooltip } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
+import type { SimHit } from '@genshin-optimizer/engine/sim'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getDisplayHeader, resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import type { Theme } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,12 +29,29 @@ export function useAttackInfo(
       name,
       textSuffix,
       variant,
-      // (for the color only: a Stellar hit takes no amp or additive reaction)
-      element: hitColorKey(variant ?? playedElement, subVariant),
+      // (for the color only: a Stellar hit takes no amp or additive reaction; a plain element is
+      // the one the rotation played, whose own states can infuse it otherwise than the display's)
+      element: hitColorKey(
+        playedElement && PLAIN_ELEMENTS.has(variant ?? '')
+          ? playedElement
+          : (variant ?? playedElement),
+        subVariant
+      ),
       header,
     }
   }, [data, path, database, playedElement])
 }
+
+const PLAIN_ELEMENTS: ReadonlySet<string> = new Set([
+  'anemo',
+  'geo',
+  'electro',
+  'hydro',
+  'pyro',
+  'cryo',
+  'dendro',
+  'physical',
+])
 
 /**
  * The palette color a hit is shown in: its element, or for a Stellar or Lunar hit that reaction's
@@ -70,6 +89,49 @@ export function variantColor(variant: string | undefined) {
   return variant && (hitColors as readonly string[]).includes(variant)
     ? `${variant}.main`
     : 'text.primary'
+}
+
+/**
+ * A played hit's Stellar or Lunar reaction, as the simulation marks it: its sheet says so only
+ * while the state that turns it on is (Sandrone's Stellar Radiance), which the shown data may not
+ */
+function playedVariant(hit: Pick<SimHit, 'path' | 'tag'>) {
+  const node = hit.path[0] === 'reaction' ? (hit.path[1] ?? '') : ''
+  if (hit.tag === 'directStellarConduct' || node.startsWith('stellarconduct'))
+    return 'stellarconduct'
+  if (hit.tag === 'directStellarSwirl' || node.startsWith('stellarswirl'))
+    return 'stellarswirl'
+  if (
+    hit.tag === 'directLunarCrystallize' ||
+    hit.tag === 'reactionLunarCrystallize'
+  )
+    return 'lunarcrystallize'
+  return ['lunarcharged', 'lunarbloom', 'lunarcrystallize'].find((r) =>
+    node.startsWith(r)
+  )
+}
+
+/** A played hit's color as its name has it (`useAttackInfo`), from its member's sheet */
+export function hitColor(
+  theme: Theme,
+  data: UIData | undefined,
+  hit: Pick<SimHit, 'path' | 'tag' | 'element'>
+) {
+  const played = playedVariant(hit)
+  const node =
+    played || !data
+      ? undefined
+      : (objPathValue(data.getDisplay(), hit.path) as CalcResult | undefined)
+  const { variant, subVariant } = node?.info ? resolveInfo(node.info) : {}
+  const key = played
+    ? hitColorKey(played, hit.element)
+    : hitColorKey(variant ?? hit.element, subVariant)
+  const palette = theme.palette as unknown as Record<string, { main: string }>
+  return (
+    (key && (hitColors as readonly string[]).includes(key)
+      ? palette[key]?.main
+      : undefined) ?? palette[hit.element]?.main
+  )
 }
 
 /** An attack's name (colored by its element) over where it comes from (the talent) */

@@ -24,6 +24,7 @@ import { Component, Suspense } from 'react'
 import type { WithTranslation } from 'react-i18next'
 import { withTranslation } from 'react-i18next'
 import { currentBuild, newerBuild } from '../updateCheck'
+import { CrashReport } from './CrashReport'
 import SpaghettiCode from './SpaghettiCode.png'
 
 interface Props extends WithTranslation {
@@ -157,6 +158,16 @@ class ErrorBoundary extends Component<Props, State> {
                       </Stack>
                     </Box>
                     <CardContent sx={{ gap: 2, p: 0 }}>
+                      <Box p={2} pb={0}>
+                        <CrashReport
+                          crash={{
+                            name: this.state.error.name,
+                            message: this.state.error.message,
+                            stack: this.state.error.stack?.slice(0, 4000),
+                            componentStack: this.state.componentStack,
+                          }}
+                        />
+                      </Box>
                       <Box p={2}>
                         <ReadOnlyTextArea value={textBoxVal} />
                       </Box>

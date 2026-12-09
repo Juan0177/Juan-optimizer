@@ -3,7 +3,7 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optionOrder } from '../kqmArtifacts'
-import { bestMissed } from '../kqmRunAdoption'
+import { bestMissed, runBounded } from '../kqmRunAdoption'
 import type { MemberSpace } from '../kqmSpace'
 import { gainOver, memberSpace } from '../kqmSpace'
 import { kqmEnergyRelief, kqmTopTeams, startBuild } from '../kqmTeam'
@@ -60,6 +60,23 @@ describe('a build the rounds missed', () => {
       { ck: 'Bennett', build, gain: 0.1 },
     ] as const
     expect(bestMissed(found)?.ck).toBe('Nahida')
+  })
+  it('bounds concurrent adoption searches while preserving task order', async () => {
+    let active = 0
+    let peak = 0
+    const delays = [30, 5, 20, 1, 10]
+    const out = await runBounded(
+      delays.map((ms, i) => async () => {
+        active++
+        if (active > peak) peak = active
+        await new Promise((r) => setTimeout(r, ms))
+        active--
+        return i
+      }),
+      2
+    )
+    expect(peak).toBeLessThanOrEqual(2)
+    expect(out).toEqual([0, 1, 2, 3, 4])
   })
 })
 

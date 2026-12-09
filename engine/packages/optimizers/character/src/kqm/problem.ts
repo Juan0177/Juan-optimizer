@@ -1,4 +1,6 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import type { KqmFormulaDag } from './analyze.js'
+import { parseFormulaDag } from './analyze.js'
 import { splitFormulas } from './formulas.js'
 import type { KqmStandard } from './standards.js'
 import { kqmStandardOf } from './standards.js'
@@ -41,6 +43,11 @@ export interface KqmProblem {
   scales: Set<string>
   /** The artifact standard */
   standard: KqmStandard
+  /**
+   * Parsed formula DAG for exact per-set dependency, monotonicity and dominance proofs (parsed
+   * on the first call: only the exact searches read it, and a team's is several MB)
+   */
+  dag?: () => KqmFormulaDag | undefined
 }
 
 /** `precompute`'s read of a stat (one artifact slot, no initial value), as KQM compiles it */
@@ -65,6 +72,32 @@ const intoOut = (source: string) =>
         .join('')}return o`
   )
 
+/** Lazy formula DAG parser in its own closure so raw source is freed once parsed and `spec` is not retained. */
+function lazyDag(
+  rawSource: string,
+  index: Map<string, number>,
+  columns: readonly string[],
+  nTerms: number
+): () => KqmFormulaDag | undefined {
+  let source: string | undefined = rawSource
+  let parsed: KqmFormulaDag | null | undefined
+  return () => {
+    if (parsed === undefined) {
+      parsed =
+        parseFormulaDag(
+          source!.replace(
+            STAT_READ,
+            (_, key: string) => `V[${index.get(key)}]`
+          ),
+          columns,
+          nTerms
+        ) ?? null
+      source = undefined
+    }
+    return parsed ?? undefined
+  }
+}
+
 /**
  * `inParts`: the formulas run in parts that run again only where the stats changed
  * (`splitFormulas`: the same values), for a search's millions of evaluations; the page scores
@@ -74,9 +107,6 @@ export function kqmProblem(
   spec: Omit<KqmProblemSpec, 'id'>,
   inParts = false
 ): KqmProblem {
-  // The optimizer's compiled formulas, as `precompute` makes them, but writing their values into
-  // one array (`o`) instead of returning a new one each call
-  const source = intoOut(spec.source)
   const { nTerms, mins } = spec
   const out = new Float64Array(nTerms + mins.length)
   // ...and reading the stats from an array, one entry per stat read (`V[j]`), instead of by name
@@ -103,11 +133,12 @@ export function kqmProblem(
   }
   let valuesAt: (stats: Float64Array) => Float64Array
   let values: (v: Record<string, number>) => Float64Array
+  let dag: KqmProblem['dag']
   if (/\bb\[/.test(arrayReads)) {
     // (a read in another form: by name, as `precompute` wrote them, the array's stats included)
     for (const key of spec.scales)
       if (!index.has(key)) index.set(key, columns.push(key) - 1)
-    const compute = new Function('b', 'o', source) as (
+    const compute = new Function('b', 'o', intoOut(spec.source)) as (
       b: { values: Record<string, number> }[],
       o: Float64Array
     ) => Float64Array
@@ -119,6 +150,7 @@ export function kqmProblem(
     valuesAt = (stats) =>
       values(Object.fromEntries(columns.map((k, j) => [k, stats[j]])))
   } else {
+    dag = lazyDag(spec.source, index, columns, nTerms)
     const split =
       inParts &&
       splitFormulas(
@@ -153,6 +185,7 @@ export function kqmProblem(
     mins,
     scales: new Set(spec.scales),
     standard: kqmStandardOf(spec.standard),
+    ...(dag && { dag }),
   }
 }
 

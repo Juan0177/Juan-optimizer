@@ -147,7 +147,11 @@ export const kit = defineKit({
     infernoReady: -1,
     particleUntil: -1,
   }),
-  nightsoul: (_ctx, s: PyroState) => ({ active: s.active, points: s.points }),
+  nightsoul: (_ctx, s: PyroState) => ({
+    active: s.active,
+    points: s.points,
+    max: NS_MAX,
+  }),
   onStart(ctx, s: PyroState) {
     sync(ctx, s)
     ctx.state('TravelerPyro', ['TravelerPyro', 'c1Ns'], '')

@@ -51,7 +51,8 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => {
   return {
     KQM_WEAPON_LIST: 2,
     kqmWeapons: () => all.map((key) => ({ key, refinement: 1 })),
-    kqmLockedWeapon: () => undefined,
+    kqmLockedWeapons: () => undefined,
+    kqmLockedSets: () => undefined,
     kqmWeaponGroup: groupOf,
     kqmExcludedWeapons: (kqm: { excludedWeapons?: string[] }) =>
       new Set(
@@ -106,7 +107,7 @@ vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({}),
   useDBMeta: () => ({ gender: 'F' }),
 }))
-vi.mock('./KqmWeaponLock', () => ({ KqmWeaponLock: () => null }))
+vi.mock('./KqmMemberLock', () => ({ KqmMemberLock: () => null }))
 vi.mock('@genshin-optimizer/gi/sheets', () => ({
   getArtSheet: () => undefined,
 }))

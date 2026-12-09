@@ -24,6 +24,7 @@ import type { KqmRunProblems } from './kqmRunProblems'
 import type { Counter, KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
 import {
+  CRIT_ROUNDS,
   contendersOf,
   QUICK_FOUR,
   QUICK_TWO_CLASSES,
@@ -51,7 +52,7 @@ export function createKqmRunRounds(
   runSearches: KqmRunSearches,
   { isCancelled }: { isCancelled: NonNullable<KqmRunRequest['isCancelled']> }
 ) {
-  const { kqm, optimized, tick } = runSettings
+  const { calculator, kqm, optimized, tick } = runSettings
   const {
     RANK_UNITS,
     builds,
@@ -291,9 +292,35 @@ export function createKqmRunRounds(
       }
     }
   }
-  /** Rounds `first` to `last` at most, until one changes no build */
+  /**
+   * Whether the builds as they are leave an ER target short, with a Favonius held: its holder's
+   * CRIT moves the targets (`filtersFor`), so a build a round took on can leave itself or a
+   * teammate short. With the ER calculator a member's problem checks every member's target.
+   */
+  const shortOfEr = async () => {
+    if (
+      !calculator.value ||
+      !Object.values(builds).some((b) => isFavonius(b?.weapon.key))
+    )
+      return false
+    const ck = optimized.find(
+      ({ characterKey: k }) =>
+        builds[k] && (!refitted || refitted.has(k)) && !keptMembers.has(k)
+    )?.characterKey
+    if (!ck) return false
+    const problem = await problemFor(ck, builds[ck]!.weapon, builds)
+    return (
+      !!problem &&
+      scoreOf(problem, kqmValues(builds[ck]!)).deficit > DEFICIT_TOL
+    )
+  }
+  /**
+   * Rounds `first` to `last` at most, until one changes no build; past `last`, while the builds a
+   * round changed are short of an ER target (`shortOfEr`), `CRIT_ROUNDS` more at most
+   */
   const descend = async (first: number, last: number) => {
-    for (let round = first; round <= last; round++) {
+    let end = last
+    for (let round = first; round <= end; round++) {
       descent.rounds = round
       let changed = false
       for (const [i, m] of optimized.entries()) {
@@ -375,7 +402,9 @@ export function createKqmRunRounds(
       }
       if (quick && !narrowed.value) await narrowToContenders()
       if (!changed) break
-      if (round === progressState.plannedRounds && round < last)
+      if (round === end && end < last + CRIT_ROUNDS && (await shortOfEr()))
+        end++
+      if (round === progressState.plannedRounds && round < end)
         progressState.plannedRounds++
     }
     progressState.plannedRounds = descent.rounds
@@ -532,8 +561,8 @@ export function createKqmRunRounds(
         team?: Partial<Record<CharacterKey, KqmBuild>>
       }
       // Rank weapons with bounded concurrency per member (all 4 members run in parallel) so
-      // workers stay busy without materializing 100+ `problemSettings.attacks` payloads at once.
-      const RANK_WEAPON_CONCURRENCY = 4
+      // builders stay busy without queueing dozens of cloned attack payloads at once.
+      const RANK_WEAPON_CONCURRENCY = 2
       const byWeaponResults: (WeaponFound | undefined)[] = new Array(
         weapons.length
       )

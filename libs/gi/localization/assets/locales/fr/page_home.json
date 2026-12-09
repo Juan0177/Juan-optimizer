@@ -30,7 +30,11 @@
     }
   },
   "inventoryCard": {
-    "title": "Inventaire Juan-optimizer"
+    "title": "Inventaire Juan-optimizer",
+    "loadouts_one": "{{count}} loadout de personnage",
+    "loadouts_other": "{{count}} loadouts de personnages",
+    "recentTeams": "Équipes récentes",
+    "allTeams": "Toutes les équipes"
   },
   "vidGuideCard": {
     "title": "Guides vidéo"
@@ -45,5 +49,42 @@
       "translator": "Responsable des traductions",
       "TC": "TC Correspondant"
     }
+  },
+  "gettingStarted": {
+    "title": "Créez votre premier build",
+    "subtitle": "Quatre étapes, d'un inventaire vide à une équipe optimisée. Tout est enregistré dans ce navigateur.",
+    "hide": "Masquer",
+    "done": "Terminé",
+    "steps": {
+      "characters": {
+        "title": "Ajoutez vos personnages",
+        "description": "Importez-les depuis la vitrine de personnages de votre profil en jeu grâce à votre UID, avec les armes et artéfacts qu'ils portent. Ou choisissez-les à la main.",
+        "action": "Ajouter à la main",
+        "enka": "Importer depuis Enka"
+      },
+      "artifacts": {
+        "title": "Importez artéfacts et armes",
+        "description": "Importez un fichier GOOD depuis un scanner d'artéfacts, ou ajoutez des artéfacts à la main sur la page Artéfacts.",
+        "action": "Importer un fichier",
+        "scanners": "Trouver un scanner"
+      },
+      "team": {
+        "title": "Formez une équipe",
+        "description": "Réunissez jusqu'à quatre personnages pour que les buffs d'équipe, la résonance et les réactions soient pris en compte.",
+        "action": "Créer une équipe"
+      },
+      "optimize": {
+        "title": "Optimisez un build",
+        "description": "Choisissez les dégâts à maximiser et laissez l'optimiseur fouiller vos artéfacts.",
+        "action": "Ouvrir l'optimiseur"
+      }
+    }
+  },
+  "hero": {
+    "title": "Planifiez vos builds avec ce que vous possédez",
+    "addCharacters": "Ajouter des personnages",
+    "createTeam": "Créer une équipe",
+    "openTeams": "Ouvrir vos équipes",
+    "importData": "Importer des données"
   }
 }

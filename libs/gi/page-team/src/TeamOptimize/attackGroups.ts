@@ -13,10 +13,14 @@ export const attackGroupKey = (attack: TeamOptAttack) =>
     attack.path.join('.'),
     attack.reaction ?? '',
     attack.infusionAura ?? '',
+    attack.element ?? '',
     attack.hitMode,
   ].join('|')
 
-/** The attacks grouped by what they are (path, reaction, infusion, hit mode), in first-seen order */
+/**
+ * The attacks grouped by what they are (path, reaction, infusion, the element a rotation played
+ * them with, hit mode), in first-seen order
+ */
 export function groupAttacks(attacks: readonly TeamOptAttack[]): AttackGroup[] {
   const groups = new Map<string, number[]>()
   attacks.forEach((attack, i) => {

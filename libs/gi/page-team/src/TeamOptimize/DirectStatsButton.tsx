@@ -1,4 +1,4 @@
-import { type TeamOptMember } from '@genshin-optimizer/engine/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { type DirectStatKey, directStatKeys } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -30,6 +30,8 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext, type SetBuildTcAction } from '../BuildTcContext'
+import { characterLevelsText } from './BuildCharacterNotice'
+import { buildCharacterGap } from './buildCharacter'
 import { DirectStatsEnkaImport } from './DirectStatsEnkaImport'
 import { DirectStatsEquipment } from './DirectStatsEquipment'
 import {
@@ -248,6 +250,8 @@ function DirectStatsEditor({
   }
 
   const character = draft.build.character ?? database.chars.get(characterKey)
+  const page = database.chars.get(characterKey)
+  const pageGap = buildCharacterGap({ character }, page)
 
   return (
     <>
@@ -385,6 +389,68 @@ function DirectStatsEditor({
                     </Typography>
                   )}
                 </Stack>
+                {pageGap && page && character && (
+                  <Stack
+                    role="status"
+                    direction="row"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    columnGap={1}
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'warning.main', ...numSx }}
+                    >
+                      {t('teamOpt.directStats.pageGap', {
+                        defaultValue:
+                          'These stats are for {{build}}; the character page has {{page}}.',
+                        build: characterLevelsText(
+                          t,
+                          pageGap.build,
+                          pageGap.talents
+                        ),
+                        page: characterLevelsText(
+                          t,
+                          pageGap.page,
+                          pageGap.talents
+                        ),
+                      })}
+                    </Typography>
+                    <Button
+                      size="small"
+                      color="warning"
+                      onClick={() =>
+                        setEdits((current) => {
+                          const now = current[teamCharId] ?? initial[teamCharId]
+                          return {
+                            ...current,
+                            [teamCharId]: {
+                              ...now,
+                              build: {
+                                ...now.build,
+                                character: {
+                                  ...character,
+                                  constellation: page.constellation,
+                                  talent: { ...page.talent },
+                                },
+                              },
+                            },
+                          }
+                        })
+                      }
+                      sx={{ py: 0, minWidth: 0 }}
+                    >
+                      {t('teamOpt.buildCharacter.use', {
+                        defaultValue: 'Use {{page}}',
+                        page: characterLevelsText(
+                          t,
+                          pageGap.page,
+                          pageGap.talents
+                        ),
+                      })}
+                    </Button>
+                  </Stack>
+                )}
                 {error === teamCharId && (
                   <Alert severity="error">
                     {t(

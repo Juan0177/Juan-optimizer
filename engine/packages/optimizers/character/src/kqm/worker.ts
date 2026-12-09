@@ -55,7 +55,8 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
           data.sets,
           data.mains,
           mainValues,
-          data.mainsSearched
+          data.mainsSearched,
+          data.exact
         )
       } catch (e) {
         postMessage({ type: 'error', id: data.id, message: String(e) })

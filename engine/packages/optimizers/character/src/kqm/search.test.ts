@@ -13,11 +13,11 @@ import {
 } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { splitFormulas } from './formulas.js'
-import type { KqmMains } from './pieces.js'
+import type { KqmMains, KqmMainValues } from './pieces.js'
 import type { KqmProblem } from './problem.js'
 import { kqmProblem, scoreAt, scoreOf } from './problem.js'
-import { placeRolls } from './rolls.js'
-import { distinctMains } from './search.js'
+import { placeRolls, UNMADE } from './rolls.js'
+import { distinctMains, searchSet } from './search.js'
 
 const read = (key: string) => customRead(['dyn', key])
 /**
@@ -259,5 +259,82 @@ describe('main stats that count once', () => {
     expect(distinctMains(problem(23), swapped)).toEqual(swapped)
     // (20: four a piece, alike again)
     expect(distinctMains(problem(20), swapped)).toEqual([swapped[0]])
+  })
+})
+
+describe('Custom: each substat’s rolls as set', () => {
+  const { source, scales } = compiled()
+  // (25 CRIT Rate takes 20 of the set's 25 upgrades: CRIT DMG 10 would not fit)
+  const subs = { critRate_: 25, critDMG_: 5, atk_: 4 }
+  const problem = kqmProblem({
+    source,
+    nTerms: 2,
+    mins: [1.2],
+    scales,
+    standard: { subs },
+  })
+  const mainValues: KqmMainValues = {
+    atk_: 0.466,
+    critRate_: 0.311,
+    critDMG_: 0.622,
+    eleMas: 186.5,
+    enerRech_: 0.518,
+    hp: 4780,
+    atk: 311,
+    fourStarSets: ['Instructor'],
+    fourStarMains: { hp: 3571, atk: 232, atk_: 0.348, critDMG_: 0.464 },
+  }
+  const crDmg: KqmMains = { sands: 'atk_', goblet: 'atk_', circlet: 'critDMG_' }
+  const crRate: KqmMains = { ...crDmg, circlet: 'critRate_' }
+
+  it('places none: the rolls as set, on five pieces that hold them', () => {
+    const placed = placeRolls(problem, {}, crDmg, mainValues)
+    expect(placed.rolls).toEqual(subs)
+    const sums: Record<string, number> = {}
+    for (const piece of placed.layout!) {
+      expect(piece.lines.length).toBeLessThanOrEqual(4)
+      const ups = Object.values(piece.ups).reduce((a, b) => a + b!, 0)
+      expect(ups).toBeLessThanOrEqual(5)
+      for (const k of piece.lines)
+        sums[k] = (sums[k] ?? 0) + 1 + (piece.ups[k] ?? 0)
+    }
+    expect(sums).toEqual(subs)
+  })
+
+  it('skips main stats that leave no room (25 CRIT Rate fits on 4 pieces at most 24)', () => {
+    expect(placeRolls(problem, {}, crRate, mainValues).score).toEqual(UNMADE)
+    expect(searchSet(problem, {}, [crRate, crDmg], mainValues)?.mains).toEqual(
+      crDmg
+    )
+    expect(searchSet(problem, {}, [crRate], mainValues)).toBeUndefined()
+  })
+
+  it('counts a 4★ set’s rolls at its average rarity, as KQMS does', () => {
+    const small = kqmProblem({
+      source,
+      nTerms: 2,
+      mins: [1.2],
+      scales,
+      standard: { subs: { critRate_: 10, critDMG_: 10 } },
+    })
+    const placed = placeRolls(small, { Instructor: 4 }, crDmg, mainValues)
+    // (four 4★ pieces at 0.8 and one 5★: 0.84 a roll)
+    expect(placed.rolls.critRate_).toBeCloseTo(8.4, 9)
+    expect(placed.rolls.critDMG_).toBeCloseTo(8.4, 9)
+  })
+
+  it('keeps apart main stats that differ only on a stat with rolls set', () => {
+    const own = {
+      scales: new Set(['atk_', 'critRate_']),
+      standard: { subs: { hp_: 6 } },
+    } as unknown as KqmProblem
+    const sands: KqmMains[] = [
+      { sands: 'hp_', goblet: 'atk_', circlet: 'critRate_' },
+      { sands: 'def_', goblet: 'atk_', circlet: 'critRate_' },
+    ]
+    expect(distinctMains(own, sands)).toEqual(sands)
+    expect(distinctMains({ ...own, standard: 'top' }, sands)).toEqual([
+      sands[0],
+    ])
   })
 })

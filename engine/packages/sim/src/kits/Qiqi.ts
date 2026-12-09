@@ -346,6 +346,9 @@ export const kit = defineKit({
       ctx.absorb(['cryo']) === 'cryo' ? 'on' : ''
     )
   },
+  // (her Burst alone gives Glimpse of Mystery: none counted is off on every hit, whatever her
+  // loadout's C6 switch says)
+  simOnlyBuffs: (c) => (c >= 6 ? [['Qiqi', 'QiqiC6']] : []),
   // C6 (Revelation): each Glimpse of Mystery stack adds 600% of Qiqi's ATK to the next direct
   // Stellar-Conduct / Stellar Swirl hit of the active character (not Qiqi), within 12 s
   countedBuffs(hits, c) {

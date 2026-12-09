@@ -135,7 +135,7 @@ describe('the written rotation Energy gauge', () => {
     expect(timedEnergyStatus(members, config)).toBe('skippedBurst')
   })
 
-  it('lets a full starting gauge pay an early Burst and rejects the same empty start', () => {
+  it('lets a full starting gauge pay an early Burst; from an empty one it waits for its Energy', () => {
     const opening = trace([cast(0), particles(200, 20)], false)
     const config = { ...settings(), method: 'timed' as const }
     const full = calculateEnergyRecharge(members, {
@@ -143,12 +143,59 @@ describe('the written rotation Energy gauge', () => {
       timeline: { rotation: opening },
     })
     expect(full.targets.Bennett).toBe(100)
+    expect(full.waiting).toBeUndefined()
     const empty = calculateEnergyRecharge(members, {
       ...config,
       timeline: { opening },
     })
-    expect(empty.targets.Bennett).toBeUndefined()
-    expect(solverEnergyTargets(empty).Bennett).toBe(UNREACHABLE_OPENING_ER)
+    expect(empty.targets.Bennett).toBe(100)
+    expect(empty.waiting).toEqual({ Bennett: { castTime: 0 } })
+    expect(solverEnergyTargets(empty).Bennett).toBe(100)
+    // (nothing would ever charge it: no ER helps)
+    const never = calculateEnergyRecharge(members, {
+      ...config,
+      timeline: { opening: trace([cast(0)], false) },
+    })
+    expect(never.targets.Bennett).toBeUndefined()
+    expect(never.waiting).toBeUndefined()
+    expect(solverEnergyTargets(never).Bennett).toBe(UNREACHABLE_OPENING_ER)
+  })
+
+  it('needs, from an empty start, ER for the Bursts after a first one nothing reaches in time', () => {
+    // (a player report: Alyosha's first Q at 1.9 s from 0 Energy, his particles arriving after
+    // it, read as unreachable: it waits for them, and his ER is for the next Burst, 30 Energy of
+    // particles at 100% for its 60)
+    const opening = trace(
+      [cast(113), particles(130, 5), particles(700, 5), cast(1200)],
+      false
+    )
+    expect(
+      trackEnergyRecharge({ ...opening, frames: 1300 }, settings(), {}, true)
+        .Bennett
+    ).toEqual({ required: 200, castTime: 20, waits: 113 / 60 })
+    const result = calculateEnergyRecharge(members, {
+      ...settings(),
+      method: 'timed',
+      timeline: { opening: { ...opening, frames: 1300 } },
+    })
+    expect(result.targets.Bennett).toBe(200)
+    expect(result.waiting?.Bennett?.castTime).toBeCloseTo(1.88, 2)
+    expect(result.opening?.Bennett).toEqual({ required: 200, castTime: 20 })
+    // (a later Burst that can't be paid either stays unreachable)
+    const broken = calculateEnergyRecharge(members, {
+      ...settings(),
+      method: 'timed',
+      timeline: {
+        opening: {
+          ...trace(
+            [cast(113), particles(130, 5), cast(1200), cast(1250)],
+            false
+          ),
+          frames: 1300,
+        },
+      },
+    })
+    expect(broken.targets.Bennett).toBeUndefined()
   })
 
   it('counts enemy drops in an empty opening from half a drop interval in', () => {
@@ -160,9 +207,10 @@ describe('the written rotation Energy gauge', () => {
         config,
         {},
         true
-      ).Bennett?.required
-    expect(timed(240)).toBe(Number.POSITIVE_INFINITY)
-    expect(timed(1500)).toBe(1500)
+      ).Bennett
+    // (a Burst at 4 s, before the first drop: it waits for the drops)
+    expect(timed(240)).toEqual({ required: 100, waits: 4 })
+    expect(timed(1500)?.required).toBe(1500)
 
     const members = {
       Bennett: {

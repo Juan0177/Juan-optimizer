@@ -21,6 +21,8 @@ import { memberHead, splitOnNames } from './rotationMembers'
  *                of a string counted (gcsim's movement param; only Iansan's Scale uses it)
  *   CA[cancel]  Arlecchino's Charged Attack cancelled early: she absorbs the Blood-Debt Directive
  *                and the attack never hits (gcsim's charge[early_cancel=1], also accepted)
+ *   E[recast]  Fischl's Skill recalling Oz to her side while he is out, the Burst's Oz too (gcsim's
+ *                skill[recast=1], also accepted); a plain E summons a new Oz once he has left
  *   C3 / C3F / CF  Mavuika's Flamestrider Charged Attack held for 3 spins (1 by default), then
  *                its finisher waited for (F): KQM's "C3FD C3FD CF"
  *   D       dash                             J    jump
@@ -59,6 +61,8 @@ export interface RotationAction {
   hold?: boolean
   /** Skill: the stacks a hold is held for (Beidou's Polaris, "hE[stacks=1]"; the kit's most when absent) */
   stacks?: number
+  /** Skill: Fischl's recall of the Oz out ("E[recast]"), not a new summon */
+  recast?: boolean
   /** Normal: how many hits of the string (N4 = 4); wait: seconds */
   count?: number
   /**
@@ -132,7 +136,17 @@ export interface ParsedRotation {
    * thinned out.
    */
   omittedOptionalBursts?: Partial<Record<CharacterKey, number>>
+  /** `everyNthBursts`' copies of the written rotation, in order (for a play that counts each) */
+  copies?: RotationCopy[]
   warnings: string[]
+}
+
+/** One of `everyNthBursts`' copies of the written rotation */
+export interface RotationCopy {
+  /** Its first action's place in the played rotation's actions */
+  start: number
+  /** The optional full Bursts left out of it with their burst-only steps */
+  omittedOptionalBursts?: Partial<Record<CharacterKey, number>>
 }
 
 export interface RotationMember {

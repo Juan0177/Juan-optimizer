@@ -144,6 +144,7 @@ export const kit = defineKit({
     return {
       active: s.blessingEnd !== undefined && ctx.now < s.blessingEnd,
       points: s.points,
+      max: POINTS_MAX,
     }
   },
   onNightsoulBurst(ctx, s: KinichState) {

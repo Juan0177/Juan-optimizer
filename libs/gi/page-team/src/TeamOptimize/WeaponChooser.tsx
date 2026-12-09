@@ -1011,7 +1011,7 @@ export function WeaponGroup({
   /** Per weapon id, members excluded from wielding it */
   excludedMembers?: Record<string, readonly CharacterKey[] | undefined>
   /** Members locked to a single weapon (KQM mode) */
-  lockedMembers?: Partial<Record<CharacterKey, WeaponKey>>
+  lockedMembers?: Partial<Record<CharacterKey, readonly WeaponKey[]>>
   onToggle: (weapon: ICachedWeapon) => void
   onToggleMember?: (weapon: ICachedWeapon, characterKey: CharacterKey) => void
   /** Ticks (or unticks) every weapon of the type at once (absent: no All/None for the type) */
@@ -1090,9 +1090,9 @@ export function WeaponGroup({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           {members.map((m) => {
             const count = memberCounts[m.characterKey] ?? 0
-            const lockedKey = lockedMembers?.[m.characterKey]
+            const lockedKeys = lockedMembers?.[m.characterKey]
             const showCount = members.length > 1 && !!onToggleMember
-            const warn = showCount && !lockedKey && count === 0
+            const warn = showCount && !lockedKeys && count === 0
             if (!showCount)
               return (
                 <MemberAvatar
@@ -1112,10 +1112,10 @@ export function WeaponGroup({
                       gender={gender}
                     />
                     {': '}
-                    {lockedKey ? (
+                    {lockedKeys ? (
                       <>
                         {t('teamOpt.kqm.weaponLockedShort', 'locked to')}{' '}
-                        <WeaponName weaponKey={lockedKey} />
+                        <LockedNames keys={lockedKeys} />
                       </>
                     ) : (
                       t('teamOpt.weapons.memberAllowedCount', {
@@ -1150,7 +1150,7 @@ export function WeaponGroup({
                   }}
                 >
                   <MemberAvatar characterKey={m.characterKey} size={18} />
-                  {lockedKey ? (
+                  {lockedKeys ? (
                     <LockOutlinedIcon
                       sx={{ fontSize: 12, color: 'primary.main' }}
                     />
@@ -1340,7 +1340,7 @@ function WeaponRowCard({
   /** Members excluded from using this weapon */
   excludedFor?: readonly CharacterKey[]
   /** Members locked to a single weapon (KQM mode) */
-  lockedMembers?: Partial<Record<CharacterKey, WeaponKey>>
+  lockedMembers?: Partial<Record<CharacterKey, readonly WeaponKey[]>>
   onToggle: () => void
   onToggleMember?: (characterKey: CharacterKey) => void
   /** The members who could wield it: its passives are set for each */
@@ -1376,7 +1376,7 @@ function WeaponRowCard({
     const unlocked = wielders.filter(
       (m) =>
         !lockedMembers?.[m.characterKey] ||
-        lockedMembers[m.characterKey] === weapon.key
+        lockedMembers[m.characterKey]!.includes(weapon.key)
     )
     const active = allowed
       ? unlocked.filter((m) => !excludedFor?.includes(m.characterKey))
@@ -1623,9 +1623,9 @@ function WeaponRowCard({
           </FieldLabel>
           <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, ml: 'auto' }}>
             {wielders.map((member) => {
-              const lockedKey = lockedMembers?.[member.characterKey]
-              const on = lockedKey
-                ? lockedKey === weapon.key
+              const lockedKeys = lockedMembers?.[member.characterKey]
+              const on = lockedKeys
+                ? lockedKeys.includes(weapon.key)
                 : allowedFor(member.characterKey)
               return (
                 <UsableAvatarToggle
@@ -1633,7 +1633,7 @@ function WeaponRowCard({
                   member={member}
                   weaponKey={weapon.key}
                   on={on}
-                  locked={lockedKey}
+                  locked={lockedKeys}
                   onClick={() => onToggleMember(member.characterKey)}
                 />
               )
@@ -1695,7 +1695,7 @@ function UsableAvatarToggle({
   member: TeamOptMember
   weaponKey: WeaponKey
   on: boolean
-  locked?: WeaponKey
+  locked?: readonly WeaponKey[]
   onClick: () => void
 }) {
   const { t } = useTranslation([
@@ -1719,7 +1719,7 @@ function UsableAvatarToggle({
           {locked ? (
             <>
               {t('teamOpt.kqm.weaponLockedShort', 'locked to')}{' '}
-              <WeaponName weaponKey={locked} />
+              <LockedNames keys={locked} />
             </>
           ) : on ? (
             t('teamOpt.weapons.usableOn', 'allowed — click to exclude')
@@ -3104,4 +3104,14 @@ function RemoveWeaponButton({
       </Dialog>
     </>
   )
+}
+
+/** A member's locked weapons, by name */
+function LockedNames({ keys }: { keys: readonly WeaponKey[] }) {
+  return keys.map((key, i) => (
+    <Fragment key={key}>
+      {i > 0 && ', '}
+      <WeaponName weaponKey={key} />
+    </Fragment>
+  ))
 }

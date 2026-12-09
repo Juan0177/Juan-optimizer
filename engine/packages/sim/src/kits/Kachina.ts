@@ -190,7 +190,11 @@ export const kit = defineKit({
   nightsoul(c, state: KachinaState) {
     const s = { ...state }
     if (s.blessing) s.points = Math.max(0, s.points - (c.now - s.at) * NS_DRAIN)
-    return { active: s.blessing && s.points > 0, points: s.points }
+    return {
+      active: s.blessing && s.points > 0,
+      points: s.points,
+      max: NS_GAIN,
+    }
   },
   // C1: 3 Energy when the party picks up a Crystallize Shard (each Crystallize's, taken as picked
   // up) or triggers Lunar-Crystallize, once per 5 s

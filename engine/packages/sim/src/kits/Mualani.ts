@@ -322,13 +322,22 @@ export const kit = defineKit({
   nightsoul(ctx, state: MualaniState) {
     const s = { ...state }
     settle(s, ctx.now)
-    return { active: s.blessing, points: s.points }
+    return { active: s.blessing, points: s.points, max: POINTS_MAX }
   },
   onNightsoulBurst(ctx, s: MualaniState) {
     // A4 Wavechaser's Exploits: +1 stack (max 3) per party Nightsoul Burst, lasting 20 s
     s.a4Stacks = Math.min(3, (ctx.now < s.a4End ? s.a4Stacks : 0) + 1)
     s.a4End = ctx.now + A4_DURATION
   },
+  meters: (_ctx, s: MualaniState) => [
+    {
+      name: 'Wave Momentum',
+      value: s.blessing ? s.momentum : 0,
+      max: 3,
+      about:
+        "While she surfs in Nightsoul's Blessing: +1 every 0.7 s (3 at most); her Sharky's Bite spends it all.",
+    },
+  ],
   init: (): MualaniState => ({
     blessing: false,
     points: 0,

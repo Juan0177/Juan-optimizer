@@ -273,7 +273,11 @@ describe('one-copy weapons', () => {
         (k) => !['ExaiphanesBlade', 'IronSting'].includes(k)
       ),
       weaponList: 2,
-      ...(lockedWeapons && { lockedWeapons }),
+      ...(lockedWeapons && {
+        lockedWeapons: Object.fromEntries(
+          Object.entries(lockedWeapons).map(([k, key]) => [k, [{ key }]])
+        ),
+      }),
     } as TeamOpt['kqm']
     teamOpt.attacks = {
       KamisatoAyaka: [{ path: ['skill', 'press'], hits: 8, hitMode: 'avgHit' }],
@@ -410,7 +414,7 @@ describe('one-copy weapons', () => {
         (k) => !['ExaiphanesBlade', 'FavoniusSword'].includes(k)
       ),
       weaponList: 2,
-      lockedWeapons: { Keqing: 'ExaiphanesBlade' },
+      lockedWeapons: { Keqing: [{ key: 'ExaiphanesBlade' }] },
     }
     teamOpt.attacks = {
       KamisatoAyaka: [{ path: ['skill', 'press'], hits: 4, hitMode: 'avgHit' }],
@@ -428,12 +432,12 @@ describe('one-copy weapons', () => {
       result.rankings.KamisatoAyaka!.weapons.map((o) => o.weapon.key)
     ).not.toContain('ExaiphanesBlade')
     teamOpt.kqm.lockedWeapons = {
-      Keqing: 'ExaiphanesBlade',
-      KamisatoAyaka: 'ExaiphanesBlade',
+      Keqing: [{ key: 'ExaiphanesBlade' }],
+      KamisatoAyaka: [{ key: 'ExaiphanesBlade' }],
     }
     await expect(run()).rejects.toThrow('there is only one')
     // (Ayaka's list holds only the blade locked for Keqing: nothing is left for her)
-    teamOpt.kqm.lockedWeapons = { Keqing: 'ExaiphanesBlade' }
+    teamOpt.kqm.lockedWeapons = { Keqing: [{ key: 'ExaiphanesBlade' }] }
     teamOpt.kqm.excludedWeapons = allWeaponKeys.filter(
       (k) => k !== 'ExaiphanesBlade'
     )

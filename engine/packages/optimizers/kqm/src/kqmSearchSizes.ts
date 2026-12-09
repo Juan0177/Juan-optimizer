@@ -158,6 +158,9 @@ export const HANDOFF_WEAPONS = 2
 /** Rounds after a ranked option is taken, at most */
 export const ADOPT_ROUNDS = 2
 
+/** Rounds past the last while a Favonius holder's new CRIT leaves an ER target short, at most */
+export const CRIT_ROUNDS = 2
+
 /**
  * A ranked weapon's option in a ranking's progress, as many sets' (its search, its teammates
  * searched again, its problem built on the page: a set's is one search in the workers)

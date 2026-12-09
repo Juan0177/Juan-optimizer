@@ -140,6 +140,50 @@
     },
     "entries": [
       {
+        "date": "2026-12-09",
+        "title": "Aggiornamento a Stellar Optimizer 1.75.0",
+        "summary": "Arrivano le versioni di Stellar Optimizer dalla 1.70.0 alla 1.75.0.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Cronologia della rotazione ridisegnata**: le azioni di ogni membro come blocchi, con i colpi disegnati in base al danno; passa sopra un colpo per il suo danno, l'energia del membro e il DPS, doppio clic per i dettagli. Trascina sulla cronologia (tieni premuto e trascina sul telefono) per il DPS di un tratto qualsiasi.",
+              "La cronologia mostra anche le barre che un kit tiene (Radianza di Zibai, punti Spirito notturno, Sigillo di Anastasya) e l'energia da armi, set e abilità.",
+              "**Blocchi KQM**: un membro si può bloccare su più armi, ognuna con il suo raffinamento, e su set di manufatti.",
+              "**Manufatti Su misura completi in KQM**: per ogni membro, i roll di ogni statistica secondaria, pezzi che partono con 3 o 4 righe, roll al valore medio o massimo.",
+              "Risultati KQM: **Vedi statistiche** sulla tessera di ogni membro; **E[recast]** di Fischl richiama Oz; Esporta squadra copia o salva un file, Importa squadra ne apre uno.",
+              "Team optimize avvisa quando la build di un membro ha un'altra costellazione o altri talenti rispetto alla pagina del personaggio, con un pulsante per usare quelli della pagina."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "L'ER automatica calcola tutto dalla sola rotazione e si aggiorna subito; il calcolatore di ER ha Automatico / Manuale in alto e le impostazioni dell'avversario si cambiano anche in Automatico.",
+              "Favonius si attiva con il Tasso di CRIT di ogni colpo; la ricerca Completa di KQM è molto più veloce con i set 4★ e mette ogni roll delle secondarie in modo esatto.",
+              "Il pulsante Feedback e una nuova segnalazione nella schermata di errore inviano cosa era aperto nella pagina e i tuoi ultimi clic."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Le esecuzioni KQM delle squadre pesanti usano molta meno memoria, quindi la scheda non si blocca più.",
+              "DPS a regime e «Prime N rotazioni» contano le rotazioni giuste quando un membro usa il Tripudio ogni 2 o 3 rotazioni; le particelle dagli attacchi durante un'abilità (Yoimiya, Hu Tao, Ayato, Clorinde, Tartaglia, Viandante, Zibai) arrivano come le gioca la rotazione.",
+              "La C6 di Qiqi solo dopo il suo Tripudio; gli attacchi normali Geo e Pyro di Navia su righe separate; un numero di attacchi normali oltre la sequenza la ricomincia."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il feedback continua ad andare a JuanLab (una issue pubblica su GitHub per il messaggio, i dettagli solo su Discord) e, a differenza di Stellar, **non invia una copia dei tuoi dati**: solo i dettagli della pagina e della squadra, e solo se li spunti.",
+              "Le pagine iniziali di Stellar in altre lingue (/fr/, /it/…) e le sue statistiche di visita restano fuori: la pagina iniziale di Juan-optimizer è già in italiano.",
+              "La cronologia ridisegnata tiene le nostre aggiunte: la riga delle reazioni del membro in campo e i nomi degli attacchi in italiano.",
+              "Corretto: nei dettagli del feedback le rotazioni per costellazione e per combinazione della scheda KQM erano lette male.",
+              "I nuovi testi sono anche in italiano (circa 160)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-05",
         "title": "Vista dettagliata con tutti i temi",
         "summary": "La card dettagliata ora si può fare con tutti i 14 temi delle immagini.",

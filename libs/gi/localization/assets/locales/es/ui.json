@@ -3,11 +3,16 @@
   "tabs": {
     "artifacts": "Artefactos",
     "characters": "Personajes",
+    "teams": "Equipos",
     "tools": "Herramientas",
+    "optimize": "Optimizar",
     "weapons": "Armas",
     "doc": "Docs",
     "setting": "Ajustes",
-    "scanner": "Escáneres"
+    "scanner": "Escáneres",
+    "archive": "Archivo",
+    "loadouts": "Loadouts",
+    "builds": "Builds"
   },
   "social": {
     "paypal": "PayPal",

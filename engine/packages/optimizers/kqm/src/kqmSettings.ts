@@ -2,7 +2,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
-import { kqmStandardOf, kqmTierModelOf } from '@genshin-optimizer/gi/solver'
+import {
+  kqmStandardOf,
+  kqmTierModelOf,
+  sameKqmStandard,
+} from '@genshin-optimizer/gi/solver'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { KqmResult } from './kqmTypes'
 
@@ -97,7 +101,7 @@ export const kqmResultStandardChanged = (
     // (a tier's build from an older model: its rolls are not what the tier gives now)
     if (standard !== 'kqms' && (result.tiers ?? 1) < kqmTierModelOf(standard))
       return true
-    return standard !== kqmMemberStandard(ck, kqm)
+    return !sameKqmStandard(standard, kqmMemberStandard(ck, kqm))
   })
 
 /** A member's artifact standard: its own when set per member, else the team's */

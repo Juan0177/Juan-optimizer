@@ -564,7 +564,7 @@ describe('KQM versions', () => {
     expect(database.teams.get(teamId)?.teamOpt?.kqm?.signature).toBeUndefined()
   })
 
-  it('a version’s locked weapons are its own: changing one leaves the others’ results fresh', () => {
+  it('a version’s locked weapons and sets are its own: changing one leaves the others’ results fresh', () => {
     const { database, teamId } = setup()
     const a = createVersion(database, teamId, [], names, undefined, {
       Bennett: 5,
@@ -575,7 +575,10 @@ describe('KQM versions', () => {
     const keys = () => [teamId, a, b].map((id) => kqmSharedKey(database, id))
     const before = keys()
     database.teams.set(a, (team) => {
-      team.teamOpt!.kqm!.lockedWeapons = { Mavuika: 'AThousandBlazingSuns' }
+      team.teamOpt!.kqm!.lockedWeapons = {
+        Mavuika: [{ key: 'AThousandBlazingSuns' }],
+      }
+      team.teamOpt!.kqm!.lockedSets = { Mavuika: ['ObsidianCodex'] }
     })
     pushVersionSettings(database, a, names)
     syncVersion(database, b, names)
@@ -586,12 +589,17 @@ describe('KQM versions', () => {
     expect(after[2]).toBe(before[2])
     expect(after[1]).not.toBe(before[1])
     expect(database.teams.get(a)?.teamOpt?.kqm?.lockedWeapons).toEqual({
-      Mavuika: 'AThousandBlazingSuns',
+      Mavuika: [{ key: 'AThousandBlazingSuns' }],
     })
-    expect(
-      database.teams.get(teamId)?.teamOpt?.kqm?.lockedWeapons
-    ).toBeUndefined()
-    expect(database.teams.get(b)?.teamOpt?.kqm?.lockedWeapons).toBeUndefined()
+    expect(database.teams.get(a)?.teamOpt?.kqm?.lockedSets).toEqual({
+      Mavuika: ['ObsidianCodex'],
+    })
+    for (const id of [teamId, b]) {
+      expect(
+        database.teams.get(id)?.teamOpt?.kqm?.lockedWeapons
+      ).toBeUndefined()
+      expect(database.teams.get(id)?.teamOpt?.kqm?.lockedSets).toBeUndefined()
+    }
     // (a copy takes the locks of the members it keeps)
     const c = createVersion(
       database,
@@ -604,7 +612,10 @@ describe('KQM versions', () => {
       a
     )
     expect(database.teams.get(c)?.teamOpt?.kqm?.lockedWeapons).toEqual({
-      Mavuika: 'AThousandBlazingSuns',
+      Mavuika: [{ key: 'AThousandBlazingSuns' }],
+    })
+    expect(database.teams.get(c)?.teamOpt?.kqm?.lockedSets).toEqual({
+      Mavuika: ['ObsidianCodex'],
     })
   })
 

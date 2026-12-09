@@ -46,6 +46,8 @@ interface FischlState {
   recastReady: number
   /** A skill or burst started and its Oz has not spawned yet */
   ozPending: boolean
+  /** The E about to start waited for the Oz out to leave (said once it summons) */
+  waitedForOz: boolean
 }
 
 /** Oz lasts 10 s from its spawn; C6 adds 2 s */
@@ -122,12 +124,18 @@ const ozUp = (s: FischlState, t: number) => t >= s.ozStart && t < s.ozEnd
 const ozActive = (s: FischlState, t: number) => s.ozPending || ozUp(s, t)
 
 /**
- * E recalls Oz (the recast) only while the skill is still on cooldown and Oz is out. With the
- * skill ready, E summons a new Oz once the one out has left (gcsim's ActionReady: no summon
- * while ozActive), e.g. after a Sacrificial reset or with the Burst's Oz still up.
+ * E recalls Oz (the recast) while Oz is out and the skill is still on cooldown, or when written
+ * "E[recast]" (gcsim's skill[recast=1]: any Oz out, the Burst's too). Otherwise, with the skill
+ * ready, E summons a new Oz once the one out has left (gcsim's ActionReady: no summon while
+ * ozActive), e.g. after a Sacrificial reset or with the Burst's Oz still up.
  */
-const recastMode = (ctx: SimContext, s: FischlState) =>
-  ozActive(s, ctx.now) && ctx.cooldownReadyAt('skill', 'Fischl') > ctx.now
+const recastMode = (
+  ctx: SimContext,
+  s: FischlState,
+  action: { recast?: boolean }
+) =>
+  ozActive(s, ctx.now) &&
+  (!!action.recast || ctx.cooldownReadyAt('skill', 'Fischl') > ctx.now)
 
 export const kit = defineKit({
   characterKey: 'Fischl',
@@ -143,6 +151,7 @@ export const kit = defineKit({
     burstSeq: 0,
     recastReady: -1,
     ozPending: false,
+    waitedForOz: false,
   }),
   onStart(ctx) {
     for (const condition of ['lockOverload', 'lockEcLc', 'lockC6Oz'])
@@ -160,10 +169,15 @@ export const kit = defineKit({
     action.kind === 'burst' ? 'burst' : undefined,
   actionReadyAt: (ctx, s: FischlState, action) => {
     if (action.kind !== 'skill') return ctx.now
+    s.waitedForOz = false
+    if (action.recast && ozActive(s, ctx.now))
+      return Math.max(ctx.now, s.recastReady)
     const skillReady = ctx.cooldownReadyAt('skill', 'Fischl')
     if (skillReady <= ctx.now) {
       if (s.ozPending) return ctx.now + 1
-      return ozUp(s, ctx.now) ? Math.max(ctx.now, s.ozEnd - 1) : ctx.now
+      if (!ozUp(s, ctx.now)) return ctx.now
+      s.waitedForOz = true
+      return Math.max(ctx.now, s.ozEnd - 1)
     }
     return ozActive(s, ctx.now)
       ? Math.min(skillReady, Math.max(ctx.now, s.recastReady))
@@ -212,7 +226,7 @@ export const kit = defineKit({
   },
   // While Oz is out (or being summoned) her E calls him back to her side (frames of its own)
   variant(ctx, s: FischlState, action) {
-    return action.kind === 'skill' && recastMode(ctx, s)
+    return action.kind === 'skill' && recastMode(ctx, s, action)
       ? { key: 'recast', label: 'Nightrider (recall Oz)' }
       : undefined
   },
@@ -257,7 +271,7 @@ export const kit = defineKit({
         })
         return { frames: 96, framesInto: { dash: 86, jump: 86 } }
       case 'skill':
-        if (recastMode(ctx, s)) {
+        if (recastMode(ctx, s, action)) {
           // Recast: Oz returns to Fischl's side; 2 frames later its attack timer restarts (first
           // tick 60 frames on) with a new snapshot. 92-frame recast CD; no skill CD.
           s.recastReady = ctx.now + 93
@@ -267,6 +281,13 @@ export const kit = defineKit({
             framesInto: { normal: 36, burst: 35, dash: 4, jump: 5 },
           }
         }
+        if (action.recast)
+          ctx.note('Fischl: E[recast] with no Oz out summons him (nothing to recall)')
+        else if (s.waitedForOz)
+          ctx.note(
+            'Fischl: E waited for the Oz out to leave before summoning a new one; E[recast] recalls him instead'
+          )
+        s.waitedForOz = false
         // the summon's damage at 38 frames; Oz appears at 18 and first ticks 64 frames after that
         ctx.hit(38, {
           path: ['skill', 'summonDmg'],

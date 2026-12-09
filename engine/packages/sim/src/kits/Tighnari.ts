@@ -36,6 +36,15 @@ export const kit = defineKit({
   characterKey: 'Tighnari',
   element: 'dendro',
   source: `${GCSIM}/tighnari`,
+  meters: (ctx, s: TighnariState) => [
+    {
+      name: 'Wreath Arrows',
+      value: ctx.now < s.suffusionUntil ? s.arrows : 0,
+      max: 3,
+      about:
+        'Vijnana Suffusion, from his Skill: 3 Wreath Arrows for 12 s, each making his next Charged Attack quick to charge.',
+    },
+  ],
   init: (): TighnariState => ({ suffusionUntil: -1, arrows: 0, burstHit: -1 }),
   // In Vijnana Suffusion his charged attack is the Wreath Arrow (its own frames, a shorter charge)
   variant(ctx, s: TighnariState, action) {

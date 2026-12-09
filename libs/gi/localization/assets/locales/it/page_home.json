@@ -30,7 +30,7 @@
     }
   },
   "inventoryCard": {
-    "title": "Inventario GO",
+    "title": "Il tuo inventario",
     "allTeams": "Tutte le squadre",
     "loadouts_one": "{{count}} configurazione di personaggio",
     "loadouts_other": "{{count}} configurazioni di personaggi",

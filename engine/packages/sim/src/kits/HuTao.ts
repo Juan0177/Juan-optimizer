@@ -1,6 +1,12 @@
 import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  hitParticles,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/hutao, main as of 2026-11-10. */
 
@@ -104,6 +110,8 @@ interface HuTaoState {
   slide: number
   /** C6's 60 s cooldown ends */
   c6Ready: number
+  /** Her clock's frame the next Paramita Papilio particles can drop */
+  particleReady: number
 }
 
 const inStance = (s: HuTaoState, t: number) =>
@@ -271,6 +279,7 @@ export const kit = defineKit({
     bbSrc: -1,
     slide: 0,
     c6Ready: 0,
+    particleReady: -1e9,
   }),
   onHpChange(ctx, s: HuTaoState, change) {
     if (change.characterKey === 'HuTao') onHp(ctx, s)
@@ -500,6 +509,16 @@ export const kit = defineKit({
     const end = s.paramitaEnd! + frames
     s.paramitaEnd = end
     ctx.at(end - ctx.now, (c2) => endStance(c2, s, end))
+  },
+  onHit(ctx, s: HuTaoState, hit) {
+    // game files' drop: a Normal or Charged Attack hit in Paramita Papilio drops 2 particles and 1
+    // more half the time, then 5 s of cooldown on her clock (gcsim's particleCB)
+    if (
+      hit.characterKey === 'HuTao' &&
+      (hit.path[0] === 'normal' || hit.path[0] === 'charged') &&
+      inStance(s, ctx.now)
+    )
+      s.particleReady = hitParticles(ctx, 'HuTao', s.particleReady, 300, 2.5)
   },
   onSwapOut(ctx, s: HuTaoState) {
     // a swap ends the stance (and gives A1 to the team); her last normal no longer counts

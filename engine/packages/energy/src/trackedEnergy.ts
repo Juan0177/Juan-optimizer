@@ -7,6 +7,8 @@ import type {
   TeamOptOpeningEnergy,
 } from '@genshin-optimizer/gi/db'
 import { defaultEnergyCalculator } from './calculatorSettings'
+import type { CritContextReader } from './favoniusCrit'
+import { critContexts } from './favoniusCrit'
 import { SHORT_BURSTS } from './kitEnergy'
 import type { EnergyEventCollector } from './rotationEnergy'
 import { energyFromRotation, withRotationEnergy } from './rotationEnergy'
@@ -15,7 +17,8 @@ import { energyFromRotation, withRotationEnergy } from './rotationEnergy'
  * Save particle arrivals, flat gains and casts on the same clock as the replay. Late particles
  * cross the seam of a repeating span. A finite opening keeps only events that actually arrive.
  * `counted`: a whole steady run whose last `counted` repeats are counted (`countedFrom`). Traced
- * on the first sample; its energy (`sampleEnergy`) comes with it.
+ * on the first sample; its energy (`sampleEnergy`) comes with it. With `crit`, its Favonius hits
+ * keep their CRIT contexts (`critHits`), for the chance with the builds a check is made with.
  */
 function traceEnergy(
   simulation: SimulationResult,
@@ -23,7 +26,8 @@ function traceEnergy(
   rotations: number,
   constellations: Partial<Record<CharacterKey, number>>,
   repeat: boolean,
-  counted?: number
+  counted?: number,
+  crit?: CritContextReader
 ) {
   const sim = simulation.samples?.[0]?.result ?? simulation
   if (sim.frames <= 0 || !keys.length || sim.unsupported.length)
@@ -33,6 +37,7 @@ function traceEnergy(
       ? (sim.rotationStarts?.at(-counted) ?? sim.start) - sim.start
       : undefined
   const events: TeamEnergyEvent[] = []
+  const contexts = crit && critContexts(sim, crit)
   const collector: EnergyEventCollector = {
     add(event) {
       const frame = event.frame - sim.start
@@ -45,6 +50,7 @@ function traceEnergy(
     },
     pendingOptional: [],
     repeat,
+    ...(contexts && { critOf: contexts.critOf }),
   }
   const swaps = sim.swaps ?? []
   const first =
@@ -75,6 +81,7 @@ function traceEnergy(
     }),
     ...(countedFrom !== undefined && { countedFrom }),
     repeat,
+    ...(contexts?.critHits.length && { critHits: contexts.critHits }),
   }
   return { trace, sampleEnergy, traced: sim }
 }

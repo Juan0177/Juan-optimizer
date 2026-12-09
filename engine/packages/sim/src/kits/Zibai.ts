@@ -3,6 +3,7 @@ import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
+  hitParticles,
   type NormalHit,
   normalString,
   templateJump,
@@ -73,12 +74,24 @@ interface ZibaiState {
    * Splendor until */
   seq: number
   c4Until: number
+  /** Her clock's frame the next Lunar Phase Shift particle can drop */
+  particleUntil: number
 }
 
 /** C6: Radiance gains are 50% larger */
 const gain = (c: number) => (c >= 6 ? 1.5 : 1)
 
 const zibaiMaxStrides = (c: number) => (c >= 1 ? 5 : 4)
+/** Her hits in the mode that can drop a particle: Normal Attacks (and N4's gleam) and Strides */
+const PARTICLE_HITS = new Set([
+  'shift1Dmg',
+  'shift2Dmg',
+  'shift3Dmg',
+  'shift4Dmg',
+  'shift4GleamDmg',
+  'stride1Dmg',
+  'stride2Dmg',
+])
 
 /** Bring Zibai's radiance up to `t` (the mode's ticker: +1 every 6 frames) */
 function zibaiSettle(s: ZibaiState, t: number) {
@@ -128,6 +141,7 @@ export const kit = defineKit({
     modeCheck: 0,
     seq: 0,
     c4Until: -1,
+    particleUntil: -1e9,
   }),
   actionReadyAt(ctx, state: ZibaiState, action) {
     if (action.kind !== 'skill') return ctx.now
@@ -384,6 +398,10 @@ export const kit = defineKit({
     }
     zibaiSettle(s, hit.t)
     if (s.modeEnd === undefined) return
+    // game files' Zibai_Elemball_Drop: a Normal Attack or Skill hit in the mode drops 1 particle,
+    // then 2 s of cooldown on her clock (no chance roll; kqmsim's 67% is not in them)
+    if (hit.characterKey === 'Zibai' && PARTICLE_HITS.has(hit.path[1] ?? ''))
+      s.particleUntil = hitParticles(ctx, 'Zibai', s.particleUntil, 120, 1)
     // +5 radiance per Phase Shift normal hit (30-frame ICD), +35 per Lunar-Crystallize
     // reaction (240-frame ICD, reset by Stride)
     if (
@@ -403,6 +421,36 @@ export const kit = defineKit({
       s.radiance = Math.min(100, s.radiance + 35 * s.rate)
       s.lcrIcd = hit.t
     }
+  },
+  meters(ctx, s: ZibaiState) {
+    // (zibaiSettle's ticker, read without settling)
+    const until =
+      s.modeEnd === undefined ? s.radianceAt : Math.min(ctx.now, s.modeEnd)
+    const radiance =
+      until > s.radianceAt
+        ? Math.min(
+            100,
+            s.radiance + Math.floor((until - s.radianceAt) / 6) * s.rate
+          )
+        : s.radiance
+    const inMode = s.modeEnd !== undefined && ctx.now < s.modeEnd
+    return [
+      {
+        name: 'Phase Shift Radiance',
+        value: Math.floor(radiance),
+        max: 100,
+        about:
+          'In Lunar Phase Shift: +1 every 0.1 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.',
+      },
+      {
+        name: 'Lunar Phase Shift',
+        value: inMode ? 1 : 0,
+        max: 1,
+        ...(inMode && { text: 'on' }),
+        about:
+          'The mode her Skill starts: 15 s, longer by her own hitlag. Leaving the field ends it.',
+      },
+    ]
   },
   onSwapOut(ctx, s: ZibaiState) {
     zibaiSettle(s, ctx.now)

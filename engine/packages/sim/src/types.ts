@@ -210,6 +210,12 @@ export interface SimResourceDisplay {
   about?: string
 }
 
+/** A kit meter's value now (`KitModel.meters`): shown on the timeline as a resource */
+export interface SimMeter extends SimResourceDisplay {
+  name: string
+  value: number
+}
+
 /** A kit resource's value during [start, end): shown on the timeline, never a conditional */
 export interface SimResourceWindow extends SimResourceDisplay {
   owner: CharacterKey
@@ -608,8 +614,20 @@ export interface KitModel<S = unknown> {
   ): void
   observesDamage?(ctx: SimContext, state: S, hit: SimHit): boolean
   onNightsoulBurst?(ctx: SimContext, state: S): void
-  /** Read the actual resource at this frame without changing the kit state. */
-  nightsoul?(ctx: SimContext, state: S): { active: boolean; points: number }
+  /**
+   * Read the actual resource at this frame without changing the kit state (`max`: its gauge's
+   * most, for the timeline's Nightsoul meter)
+   */
+  nightsoul?(
+    ctx: SimContext,
+    state: S
+  ): { active: boolean; points: number; max?: number }
+  /**
+   * Its meters on the timeline (gauges the game shows, as `SimContext.resource` records them):
+   * read every frame with a light context (`now` and `constellation`) and never changing the kit
+   * state, so a meter that moves on its own between events (a drain, a ticker) reads true
+   */
+  meters?(ctx: SimContext, state: S): SimMeter[]
   onNightsoulConsume?(
     ctx: SimContext,
     state: S,

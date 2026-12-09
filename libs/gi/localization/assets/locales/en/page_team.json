@@ -23,14 +23,15 @@
   "importTeamBtn": "Import Team",
   "importForm": {
     "title": "Import Team",
-    "desc": "Paste a team’s JSON (from Export team), or a team link from another site.",
+    "desc": "Paste a team’s JSON (from Export team) or a team link from another site, or open or drop a team file.",
     "label": "JSON Data",
     "placeholder": "Paste a team’s JSON or a team link here",
     "importBtn": "Import",
+    "openFile": "Open a team file",
     "error": {
       "verifi": "This file does not contain a valid team. Check the export version, member names, and roster.",
       "import": "Data Import failed.",
-      "json": "This is not a team’s JSON: paste the whole text that Export team copied.",
+      "json": "This is not a team’s JSON: paste the whole text Export team copied, or open the file it saved.",
       "multiOpt": "This is a character's multi-target setup, not a team: import it in that character's Optimize tab"
     }
   },
@@ -53,6 +54,10 @@
     },
     "title": "Team Members",
     "exportBtn": "Export Team",
+    "exportCopy": "Copy to clipboard",
+    "exportFile": "Save as file",
+    "exportCopied": "Team copied to the clipboard",
+    "exportCopyFailed": "Could not copy to the clipboard: saved as a file instead",
     "dupBtn": "Duplicate Team",
     "deleteBtn": "Delete Team",
     "addCharBtn": "Add Character",
@@ -62,19 +67,6 @@
     "buffsEmpty": "Add a character to see the team's resonance, Moonsign, Hexerei and reaction buffs.",
     "noResonance": "No elemental resonance with this lineup.",
     "removeBtn": "Remove from team"
-  },
-  "exportModal": {
-    "msg": "Copied team data to clipboard.",
-    "title": "Team Export",
-    "alert": "Export the team data to be imported by another user. The export includes team settings, both saved team rotations, and the loadout options selected here. Exported inventory builds are converted to theorycraft builds.",
-    "selAll": "Select All",
-    "unselAll": "Unselect All",
-    "export": "Export",
-    "target": "Optimization Target:",
-    "mTargets": "Mtargets to Export",
-    "builds": "Builds to Export",
-    "equipped": "Equipped Build",
-    "tcBadge": "TC Build"
   },
   "enemyEditor": {
     "enemyLevel": "Enemy ",

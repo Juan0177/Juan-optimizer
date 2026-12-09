@@ -143,6 +143,22 @@ export const kit = defineKit({
   characterKey: 'Alhaitham',
   element: 'dendro',
   source: `${GCSIM}/alhaitham`,
+  meters(ctx, s: AlhaithamState) {
+    // (settle's losses, read without settling)
+    const losses =
+      s.mirrors > 0 && ctx.now >= s.nextLoss
+        ? Math.floor((ctx.now - s.nextLoss) / MIRROR_INTERVAL) + 1
+        : 0
+    return [
+      {
+        name: 'Chisel-Light Mirrors',
+        value: Math.max(0, s.mirrors - losses),
+        max: 3,
+        about:
+          'His Skill makes 1 (2 when he has none) and a Charged or Plunging hit 1 every 12 s (A1), 3 at most; his Burst uses them all and gives back 3 less those used (C6: 3). One fades every 4 s.',
+      },
+    ]
+  },
   init: (): AlhaithamState => ({
     mirrors: 0,
     nextLoss: 0,

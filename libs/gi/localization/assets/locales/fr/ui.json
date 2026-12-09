@@ -4,12 +4,14 @@
     "artifacts": "Artéfacts",
     "characters": "Personnages",
     "tools": "Outils",
+    "optimize": "Optimiser",
     "weapons": "Armes",
     "doc": "Docs",
     "setting": "Paramètres",
     "scanner": "Scanners",
     "teams": "Équipes",
     "archive": "Archives",
+    "loadouts": "Loadouts",
     "builds": "Builds"
   },
   "social": {

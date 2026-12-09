@@ -14,6 +14,7 @@ import {
   statGains,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
+  AttackHitData,
   BuffRef,
   TeamDataOverrides,
   TeamOptMember,
@@ -43,18 +44,24 @@ import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
   AdditiveReactionModeText,
   AmpReactionModeText,
+  BENTO_EASE,
   CharacterName,
   DataContext,
   FieldDisplayList,
   GetCalcDisplay,
+  MemberArt,
   NodeFieldDisplay,
   StatEditorList,
   statName,
+  TILE,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
 import AutoModeIcon from '@mui/icons-material/AutoMode'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
@@ -84,10 +91,11 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AttackName, useAttackInfo } from './AttackName'
+import { useAttackInfo, variantColor } from './AttackName'
 import { AuraChips } from './auras'
 import type { BuffEffect, TeamBuff } from './buffs'
 import { buffEffects, clearToAuto, useAttackTeamData } from './buffs'
@@ -95,9 +103,11 @@ import { EffectText, useBuffSource } from './buffText'
 import { extraStatKeys } from './ExtraBuffs'
 import { formatHits, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { AnimatedNumber, riseInSx } from './motion'
 import { basicStats } from './ResultDetails'
 import type { AuraKey } from './timelineModel'
 import {
+  capsLabelSx,
   EmptyLine,
   FieldLabel,
   focusSx,
@@ -126,18 +136,35 @@ export const AttackFiguresContext = createContext(true)
 const AttackReadOnlyContext = createContext(false)
 /** The stats the hit's formula uses (undefined: not known yet) */
 const HitUsesContext = createContext<ReadonlySet<string> | undefined>(undefined)
+/** The most any buff adds to one hit: a buff's tint is its share of that */
+const ImpactScaleContext = createContext(0)
+/** Gains and losses, in the hues of the team's heatmap (What raises team damage) */
+const GAIN = giTokens.signal
+const LOSS = '#fb7185'
 
-/** Every stat in a hit's formula, by its key ("atk_", "electro_critRate_", "eleMas") */
+/**
+ * Every stat in a hit's formula, by its key ("atk_", "electro_critRate_", "eleMas"): inside its
+ * parts too (EM in a transformative multiplier, ER in a DMG Bonus that scales with it). A
+ * teammate's buff is the stat it raises, not what it is worked out from: its formula reads the
+ * teammate's own stats (Kazuha's EM in his DMG Bonus), not the attacker's.
+ */
 function statsUsed(
-  hit: CalcResult | undefined
+  hit: CalcResult | undefined,
+  attacker: CharacterKey
 ): ReadonlySet<string> | undefined {
   if (!hit) return undefined
   const out = new Set<string>()
   const seen = new Set<CalcResult>()
+  // (a Traveler's source carries its gender: "TravelerGeoF")
+  const own = (source: string | undefined) =>
+    !source ||
+    source === attacker ||
+    (attacker.startsWith('Traveler') && source.startsWith(attacker))
   const walk = (node: CalcResult) => {
     if (seen.has(node)) return
     seen.add(node)
     if (node.info?.path) out.add(node.info.path)
+    if (node.info?.asConst && !own(node.info.source)) return
     for (const op of node.meta?.ops ?? []) walk(op)
   }
   walk(hit)
@@ -276,6 +303,35 @@ export function withBuffLimit(
 }
 
 /**
+ * `attack`, a shared reaction, with `buff` up (or off) for each of its contributors, whose states
+ * were captured as the hit landed: what a buff changes there it changes for all of them. (A
+ * captured state is over the team's own switches: off is a state of its own, '', not a missing one)
+ */
+function withContributorsBuff(
+  attack: TeamOptAttack,
+  buff: TeamBuff,
+  on: boolean
+): TeamOptAttack {
+  const captured = attack.reactionContributorStates
+  if (!captured) return attack
+  const states = Object.fromEntries(
+    Object.entries(captured).map(([key, list = []]) => {
+      const value = on
+        ? list.find((s) => sameBuff(s, buff.ref))?.value || buff.value
+        : ''
+      return [
+        key,
+        [
+          ...list.filter((s) => !sameBuff(s, buff.ref)),
+          { owner: buff.ref.owner, path: [...buff.ref.path], value },
+        ],
+      ]
+    })
+  )
+  return { ...attack, reactionContributorStates: states }
+}
+
+/**
  * Edits one attack of the rotation: how often it hits, how (hit mode, reaction), who is on the
  * field while it hits, and the team's buffs during it (off, in another state, or for its first
  * hits only, like Shenhe's quills).
@@ -298,6 +354,7 @@ export function AttackEditor({
   overrides,
   moment,
   switcher,
+  stepper,
 }: {
   open: boolean
   onClose: () => void
@@ -326,6 +383,8 @@ export function AttackEditor({
   moment?: { seconds: number; auras: AuraKey[] }
   /** The other hits of the same action, to switch to (opened from the timeline) */
   switcher?: ReactNode
+  /** The member's other hits, one step away (opened from the timeline) */
+  stepper?: AttackStepper
 }) {
   const { t } = useTranslation(['page_team', 'loadout'])
   const { gender } = useDBMeta()
@@ -358,19 +417,108 @@ export function AttackEditor({
     onField,
     open && figures,
     overrides
-  ) // this hit's CRIT Rate before its 100% cap, when capped (a CRIT Rate buff may then add nothing)
+  )
+  // (a shared reaction's stats are those of the attacker's own damage of it)
+  const formula = hit?.shared?.own ?? hit?.hit
+  // this hit's CRIT Rate before its 100% cap, when capped (a CRIT Rate buff may then add nothing)
   const critUncapped = useMemo(() => {
-    if (!hit?.hit) return undefined
-    const part = hitFormulaParts(hit.hit).parts.find((p) =>
+    if (!formula) return undefined
+    const part = hitFormulaParts(formula).parts.find((p) =>
       p.info.path?.endsWith('critRate_')
     )
     return part && partUncapped(part)
-  }, [hit])
+  }, [formula])
 
   const currentOnField = attack.onField ?? onField
+  // On a touch screen the window opens under the finger: for a moment it takes no touch, so the tap
+  // that opened it cannot also press or show a tooltip on what is now under it
+  const [settling, setSettling] = useState(
+    () => !!window.matchMedia?.('(hover: none)').matches
+  )
+  useEffect(() => {
+    if (!settling) return undefined
+    const timer = setTimeout(() => setSettling(false), 400)
+    return () => clearTimeout(timer)
+  }, [settling])
   // the stats this hit's formula uses: a buff's effect on another stat is dimmed in its row
-  const uses = useMemo(() => statsUsed(hit?.hit), [hit])
+  const uses = useMemo(
+    () => statsUsed(formula, characterKey),
+    [formula, characterKey]
+  )
   const titleId = useId()
+  // (← and → step to the member's hits beside this one, as the stats window steps to members)
+  useEffect(() => {
+    if (!open || !stepper) return undefined
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      const target = e.target as HTMLElement | null
+      if (
+        target?.closest(
+          'input, textarea, [role="slider"], [role="radiogroup"], [role="listbox"], [role="combobox"]'
+        )
+      )
+        return
+      const step = e.key === 'ArrowRight' ? stepper.onNext : stepper.onPrev
+      if (!step) return
+      e.preventDefault()
+      step()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, stepper])
+  // (another hit stepped to: its figures slide in from the side it is on)
+  const at = moment?.seconds
+  const lastAt = useRef(at)
+  const slide =
+    at === undefined || lastAt.current === undefined
+      ? 0
+      : Math.sign(at - lastAt.current)
+  useEffect(() => {
+    lastAt.current = at
+  }, [at])
+  const slideName = slide > 0 ? 'Next' : slide < 0 ? 'Prev' : ''
+  const shownKey = `${attack.path.join('.')}|${at ?? ''}`
+  const hitModeName = t(`teamOpt.hitMode.${hitMode}`, hitModeDefaults[hitMode])
+  const reactionText = !attack.reaction ? (
+    t('loadout:mTargetEditor.noReaction')
+  ) : (allAmpReactionKeys as readonly string[]).includes(attack.reaction) ? (
+    <AmpReactionModeText reaction={attack.reaction as AmpReactionKey} />
+  ) : (
+    <AdditiveReactionModeText
+      reaction={attack.reaction as AdditiveReactionKey}
+    />
+  )
+  // as played: how it hit, beside its name (nothing to set)
+  const facts = readOnly && (
+    <>
+      <FactChip
+        label={t('teamOpt.editor.hits', 'Hits per rotation')}
+        tip={t(
+          'teamOpt.editor.hitsPlayedHint',
+          'Its hits in one rotation, as the rotation was played for these builds.'
+        )}
+      >
+        {formatHits(attack.hits)}
+      </FactChip>
+      {!!reactions.length && (
+        <FactChip label={t('teamOpt.editor.reaction', 'Reaction')}>
+          {reactionText}
+        </FactChip>
+      )}
+      {members.length > 1 && (
+        <FactChip
+          label={t('teamOpt.editor.onFieldShort', 'On the field')}
+          tip={t(
+            'teamOpt.editor.onFieldHint',
+            'Buffs for the active character (e.g. Mitya’s C1) go to whoever is on the field. Pick another member for hits that land while they are, e.g. a skill that keeps hitting after a switch.'
+          )}
+        >
+          <MemberAvatar characterKey={currentOnField} size={18} />
+          <CharacterName characterKey={currentOnField} gender={gender} />
+        </FactChip>
+      )}
+    </>
+  )
 
   return (
     <ModalWrapper
@@ -390,76 +538,36 @@ export function AttackEditor({
         {/* header and footer stay; the body scrolls (on wide screens, each column apart) */}
         <AttackReadOnlyContext.Provider value={readOnly}>
           <HitUsesContext.Provider value={uses}>
-            <CardThemed sx={dialogSx}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  flexShrink: 0,
-                  px: { xs: 2, sm: 2.5 },
-                  py: 1.5,
-                  borderBottom: hairline,
-                }}
-              >
-                <MemberAvatar characterKey={characterKey} size={36} />
-                <Box
-                  id={titleId}
-                  sx={{
-                    flexGrow: 1,
-                    minWidth: 0,
-                    // the attack's name leads the dialog (two lines at most), its talent under it
-                    '& .MuiTypography-body2': {
-                      ...type.section,
-                      lineHeight: 1.3,
-                      whiteSpace: 'normal',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                    },
-                    '& .MuiTypography-caption': {
-                      fontSize: 12.5,
-                      fontWeight: 500,
-                      mt: 0.25,
-                    },
-                  }}
-                >
-                  <AttackName data={data} path={attack.path} dense />
-                </Box>
-                {moment && (
-                  <Tooltip
-                    arrow
-                    title={t(
-                      'teamOpt.editor.momentHint',
-                      'When this hit lands in the rotation'
-                    )}
-                  >
-                    <Box
-                      component="span"
-                      sx={{
-                        flexShrink: 0,
-                        px: 1,
-                        borderRadius: 1,
-                        fontSize: 12.5,
-                        fontWeight: 650,
-                        lineHeight: '24px',
-                        color: 'text.secondary',
-                        border: hairline,
-                        ...numSx,
-                      }}
-                    >
-                      {siteDecimal(moment.seconds, 2)} s
-                    </Box>
-                  </Tooltip>
-                )}
-                <IconButton
-                  onClick={onClose}
-                  aria-label={t('teamOpt.editor.close', 'Close')}
-                  sx={{ mr: -0.75 }}
-                >
-                  <CloseIcon />
-                </IconButton>
-              </Box>
+            <CardThemed sx={[dialogSx, settling && { pointerEvents: 'none' }]}>
+              <AttackHeader
+                characterKey={characterKey}
+                data={data}
+                path={attack.path}
+                titleId={titleId}
+                eyebrow={
+                  moment
+                    ? t('teamOpt.editor.hitAt', {
+                        seconds: siteDecimal(moment.seconds, 2),
+                        defaultValue: 'Hit at {{seconds}} s',
+                      })
+                    : readOnly
+                      ? t('teamOpt.editor.asPlayed', 'As played')
+                      : t('teamOpt.editor.attackTitle', 'Attack')
+                }
+                figure={
+                  !figures || hit === null
+                    ? null
+                    : hit === undefined
+                      ? undefined
+                      : typeof hit.hit?.value === 'number'
+                        ? hit.hit.value
+                        : null
+                }
+                figureLabel={`${t('teamOpt.editor.perHitLabel', 'DMG per hit')} · ${hitModeName}`}
+                facts={facts}
+                stepper={stepper}
+                onClose={onClose}
+              />
               {switcher && (
                 <Box
                   role="tablist"
@@ -481,10 +589,24 @@ export function AttackEditor({
                 </Box>
               )}
               <Box
+                key={shownKey}
                 sx={{
                   flex: '1 1 auto',
                   minHeight: 0,
                   display: 'grid',
+                  [`@keyframes attackEditorBody${slideName}`]: {
+                    from: {
+                      opacity: 0,
+                      transform: slide
+                        ? `translateX(${slide * 18}px)`
+                        : 'translateY(4px)',
+                    },
+                    to: { opacity: 1, transform: 'none' },
+                  },
+                  animation: `attackEditorBody${slideName} ${slide ? '.26s' : '.2s'} ${BENTO_EASE}`,
+                  '@media (prefers-reduced-motion: reduce)': {
+                    animation: 'none',
+                  },
                   gridTemplateColumns: {
                     xs: 'minmax(0, 1fr)',
                     md: '340px minmax(0, 1fr)',
@@ -500,75 +622,7 @@ export function AttackEditor({
               >
                 {/* the attack: how it hits, and what one hit uses */}
                 <Box sx={[columnSx, { borderRight: { md: hairline } }]}>
-                  {readOnly ? (
-                    // as played: its settings as one quiet list, label and value a line
-                    <Box sx={{ order: { xs: 0, md: 0 }, ...insetSx, py: 0.25 }}>
-                      <SpecRow
-                        label={t('teamOpt.editor.hits', 'Hits per rotation')}
-                        tip={t(
-                          'teamOpt.editor.hitsPlayedHint',
-                          'Its hits in one rotation, as the rotation was played for these builds.'
-                        )}
-                      >
-                        {formatHits(attack.hits)}
-                      </SpecRow>
-                      <SpecRow label={t('teamOpt.editor.hitMode', 'Hit')}>
-                        {t(
-                          `teamOpt.hitMode.${hitMode}`,
-                          hitModeDefaults[hitMode]
-                        )}
-                      </SpecRow>
-                      {!!reactions.length && (
-                        <SpecRow
-                          label={t('teamOpt.editor.reaction', 'Reaction')}
-                        >
-                          {!attack.reaction ? (
-                            t('loadout:mTargetEditor.noReaction')
-                          ) : (
-                              allAmpReactionKeys as readonly string[]
-                            ).includes(attack.reaction) ? (
-                            <AmpReactionModeText
-                              reaction={attack.reaction as AmpReactionKey}
-                            />
-                          ) : (
-                            <AdditiveReactionModeText
-                              reaction={attack.reaction as AdditiveReactionKey}
-                            />
-                          )}
-                        </SpecRow>
-                      )}
-                      {members.length > 1 && (
-                        <SpecRow
-                          label={t(
-                            'teamOpt.editor.onFieldShort',
-                            'On the field'
-                          )}
-                          tip={t(
-                            'teamOpt.editor.onFieldHint',
-                            'Buffs for the active character (e.g. Mitya’s C1) go to whoever is on the field. Pick another member for hits that land while they are, e.g. a skill that keeps hitting after a switch.'
-                          )}
-                        >
-                          <Box
-                            component="span"
-                            sx={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 0.75,
-                            }}
-                          >
-                            <MemberAvatar
-                              characterKey={currentOnField}
-                              size={20}
-                            />
-                            <CharacterName
-                              characterKey={currentOnField}
-                              gender={gender}
-                            />
-                          </Box>
-                        </SpecRow>
-                      )}
-                    </Box>
-                  ) : (
+                  {!readOnly && (
                     <Box
                       sx={{
                         order: { xs: 0, md: 0 },
@@ -707,7 +761,11 @@ export function AttackEditor({
                   )}
                   {figures && (
                     <Box sx={{ order: { xs: 2, md: 0 } }}>
-                      <HitStats hit={hit} auras={moment?.auras} />
+                      <HitStats
+                        hit={hit}
+                        characterKey={characterKey}
+                        auras={moment?.auras}
+                      />
                     </Box>
                   )}
                 </Box>
@@ -825,8 +883,281 @@ export function AttackEditor({
   )
 }
 
-/** One setting of a played attack: its label, then its value at the right */
-function SpecRow({
+/** Stepping through a member's hits from a timeline: where this one is, and the ones beside it */
+export interface AttackStepper {
+  index: number
+  total: number
+  onPrev?: () => void
+  onNext?: () => void
+}
+
+const wholeDamage = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
+const smallDamage = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const damageFigure = (value: number) =>
+  (Math.abs(value) < 100 ? smallDamage : wholeDamage).format(value)
+
+/**
+ * The window's top, as the stats window's: the attacker's art behind, the attack's name over its
+ * talent, one hit's damage rolling up to it, and as played how it hit
+ */
+function AttackHeader({
+  characterKey,
+  data,
+  path,
+  titleId,
+  eyebrow,
+  figure,
+  figureLabel,
+  facts,
+  stepper,
+  onClose,
+}: {
+  characterKey: CharacterKey
+  data: UIData | undefined
+  path: string[]
+  titleId: string
+  eyebrow: ReactNode
+  /** One hit's damage (undefined: being worked out; null: none to show) */
+  figure: number | undefined | null
+  figureLabel: ReactNode
+  facts?: ReactNode
+  stepper?: AttackStepper
+  onClose: () => void
+}) {
+  const { t } = useTranslation('page_team')
+  const info = useAttackInfo(data, path)
+  const fade = `linear-gradient(90deg, ${TILE} 0%, ${alpha(TILE, 0.94)} 42%, ${alpha(TILE, 0.4)} 72%, ${alpha(TILE, 0.15)} 100%), linear-gradient(180deg, transparent 45%, ${TILE} 100%)`
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        flexShrink: 0,
+        overflow: 'hidden',
+        containerType: 'inline-size',
+        borderBottom: hairline,
+      }}
+    >
+      <MemberArt
+        characterKey={characterKey}
+        zoom={0.92}
+        anchorX={0.8}
+        anchorY={0.4}
+        sizes="(max-width: 700px) 420px, 1040px"
+      />
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          background: fade,
+        }}
+      />
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 12,
+          right: 12,
+          zIndex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+        }}
+      >
+        {stepper && stepper.total > 1 && (
+          <Box
+            role="group"
+            aria-label={t('teamOpt.editor.hitOf', {
+              index: stepper.index + 1,
+              total: stepper.total,
+              defaultValue: 'Hit {{index}} of {{total}}',
+            })}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              height: 32,
+              px: 0.25,
+              borderRadius: 999,
+              bgcolor: alpha(TILE, 0.8),
+              border: hairline,
+            }}
+          >
+            <IconButton
+              size="small"
+              disabled={!stepper.onPrev}
+              onClick={stepper.onPrev}
+              aria-label={t('teamOpt.editor.prevHit', 'Previous hit')}
+              sx={headerButtonSx}
+            >
+              <ChevronLeftRoundedIcon fontSize="small" />
+            </IconButton>
+            <Typography
+              component="span"
+              sx={{
+                minWidth: 48,
+                textAlign: 'center',
+                fontSize: 12,
+                fontWeight: 650,
+                color: 'text.secondary',
+                ...numSx,
+              }}
+            >
+              {stepper.index + 1} / {stepper.total}
+            </Typography>
+            <IconButton
+              size="small"
+              disabled={!stepper.onNext}
+              onClick={stepper.onNext}
+              aria-label={t('teamOpt.editor.nextHit', 'Next hit')}
+              sx={headerButtonSx}
+            >
+              <ChevronRightRoundedIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        )}
+        <IconButton
+          aria-label={t('teamOpt.editor.close', 'Close')}
+          onClick={onClose}
+          size="small"
+          sx={{
+            width: 32,
+            height: 32,
+            color: 'text.primary',
+            bgcolor: alpha(TILE, 0.8),
+            border: hairline,
+            ...quickSx,
+            ...focusSx,
+            '&:hover': { bgcolor: giTokens.panelHover },
+          }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </Box>
+      <Box
+        sx={{
+          position: 'relative',
+          px: { xs: 2, sm: 3 },
+          pt: { xs: 2, sm: 2.25 },
+          pb: 2,
+          maxWidth: '70%',
+          '@container (max-width: 560px)': {
+            maxWidth: 'calc(100% - 24px)',
+            pt: stepper && stepper.total > 1 ? 7 : 2,
+          },
+        }}
+      >
+        <Typography component="span" sx={capsLabelSx}>
+          {eyebrow}
+        </Typography>
+        <Typography
+          id={titleId}
+          component="h2"
+          sx={{
+            mt: 0.5,
+            fontSize: { xs: 20, sm: 24 },
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
+            lineHeight: 1.18,
+            color: variantColor(info?.element),
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {info ? (
+            <>
+              {info.name}
+              {info.textSuffix && <span> {info.textSuffix}</span>}
+            </>
+          ) : (
+            path.join(' · ')
+          )}
+        </Typography>
+        {info?.header?.title && (
+          <Typography
+            component="div"
+            noWrap
+            sx={{
+              mt: 0.25,
+              fontSize: 12.5,
+              fontWeight: 500,
+              color: 'text.secondary',
+            }}
+          >
+            {info.header.title}
+          </Typography>
+        )}
+        {/* one hit's damage, and beside it (under it when narrow) how it hit */}
+        <Box
+          sx={{
+            mt: 1.25,
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            columnGap: 2.5,
+            rowGap: 1,
+            '&:empty': { display: 'none' },
+          }}
+        >
+          {figure !== null && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'baseline',
+                flexWrap: 'wrap',
+                columnGap: 1,
+                rowGap: 0.25,
+              }}
+            >
+              {figure === undefined ? (
+                <Skeleton variant="rounded" width={120} height={32} />
+              ) : (
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: { xs: 26, sm: 30 },
+                    fontWeight: 700,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.1,
+                    ...numSx,
+                  }}
+                >
+                  <AnimatedNumber
+                    value={figure}
+                    from={0}
+                    format={damageFigure}
+                    reserve="start"
+                  />
+                </Typography>
+              )}
+              <Typography component="span" sx={type.label}>
+                {figureLabel}
+              </Typography>
+            </Box>
+          )}
+          {facts && (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+              {facts}
+            </Box>
+          )}
+        </Box>
+      </Box>
+    </Box>
+  )
+}
+
+const headerButtonSx = {
+  width: 28,
+  height: 28,
+  color: 'text.secondary',
+  ...quickSx,
+  ...focusSx,
+  '&:hover': { color: 'text.primary', bgcolor: giTokens.panelHover },
+} as const
+
+/** How a played attack hit: its label, then its value */
+function FactChip({
   label,
   tip,
   children,
@@ -835,33 +1166,45 @@ function SpecRow({
   tip?: ReactNode
   children: ReactNode
 }) {
-  return (
+  const chip = (
     <Box
+      component="span"
       sx={{
-        display: 'flex',
-        // (label and value on one baseline)
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        gap: 1.5,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.75,
+        height: 28,
         px: 1.25,
-        py: 1,
-        '& + &': { borderTop: hairline },
+        borderRadius: 999,
+        bgcolor: alpha(giTokens.parchment, 0.05),
+        border: hairline,
+        fontSize: 12.5,
+        whiteSpace: 'nowrap',
+        ...numSx,
       }}
     >
-      <FieldLabel tip={tip}>{label}</FieldLabel>
-      <Typography
-        component="div"
+      <Box component="span" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+        {label}
+      </Box>
+      <Box
+        component="span"
         sx={{
-          fontSize: 13.5,
-          fontWeight: 600,
-          textAlign: 'right',
-          minWidth: 0,
-          ...numSx,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.5,
+          fontWeight: 650,
         }}
       >
         {children}
-      </Typography>
+      </Box>
     </Box>
+  )
+  return tip ? (
+    <Tooltip arrow title={tip}>
+      {chip}
+    </Tooltip>
+  ) : (
+    chip
   )
 }
 
@@ -873,15 +1216,19 @@ const dialogSx = {
   '@supports (height: 100dvh)': {
     maxHeight: { xs: 'calc(100dvh - 16px)', md: 'calc(100dvh - 48px)' },
   },
-  border: hairline,
-  borderRadius: tokens.radius.panel,
+  bgcolor: TILE,
   backgroundImage: 'none',
-  // (opens with a short rise: quick, never in the way)
+  border: 'none',
+  borderRadius: '20px',
+  outline: `1px solid ${alpha(giTokens.parchment, 0.09)}`,
+  boxShadow: '0 40px 80px -24px rgba(0, 0, 0, .85)',
+  overflow: 'hidden',
+  // (opens with a short rise, as the stats window)
   '@keyframes attackEditorIn': {
-    from: { opacity: 0, transform: 'translateY(8px) scale(0.985)' },
+    from: { opacity: 0, transform: 'translateY(12px) scale(.975)' },
     to: { opacity: 1, transform: 'none' },
   },
-  animation: 'attackEditorIn .18s cubic-bezier(.2, .8, .2, 1)',
+  animation: `attackEditorIn .26s ${BENTO_EASE}`,
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 } as const
 
@@ -1162,6 +1509,18 @@ function BuffList({
     }
     return out
   }, [inUse, sharedWith])
+  const scale = useMemo(
+    () =>
+      Math.max(
+        0,
+        ...inUse.map((b) => {
+          const impact = impacts[b.key]
+          const change = impact ? Math.abs(impact.on - impact.off) : 0
+          return Number.isFinite(change) ? change : 0
+        })
+      ),
+    [inUse, impacts]
+  )
   const groups = (list: TeamBuff[]) =>
     owners
       .map((owner) => ({
@@ -1169,9 +1528,10 @@ function BuffList({
         buffs: list.filter((b) => b.ref.owner === owner && !sharedWith[b.key]),
       }))
       .filter((g) => g.buffs.length)
-      .map(({ owner, buffs }) => (
+      .map(({ owner, buffs }, index) => (
         <BuffGroup
           key={owner}
+          index={index}
           owner={owner}
           characterKey={characterKey}
           buffs={buffs}
@@ -1186,7 +1546,7 @@ function BuffList({
       ))
 
   return (
-    <Box>
+    <ImpactScaleContext.Provider value={scale}>
       <PanelHeader
         title={t('teamOpt.editor.buffs', 'Buffs during this attack')}
         info={
@@ -1209,7 +1569,7 @@ function BuffList({
                 'teamOpt.editor.impact',
                 'What the buff adds to this attack’s damage'
               )}
-              sx={{ mr: '13px', whiteSpace: 'nowrap' }}
+              sx={{ mr: '18px', whiteSpace: 'nowrap' }}
             >
               {t('teamOpt.editor.impactPerHit', 'DMG per hit')}
             </FieldLabel>
@@ -1320,7 +1680,7 @@ function BuffList({
           )}
         </Box>
       )}
-    </Box>
+    </ImpactScaleContext.Provider>
   )
 }
 
@@ -1395,6 +1755,7 @@ function FoldedBuffs({
 
 /** One member's buffs (or the team's) */
 function BuffGroup({
+  index,
   owner,
   characterKey,
   buffs,
@@ -1406,6 +1767,8 @@ function BuffGroup({
   teamData,
   onChange,
 }: {
+  /** Its place in the list: the groups arrive one after another */
+  index: number
   owner: CharacterKey | 'team'
   characterKey: CharacterKey
   buffs: TeamBuff[]
@@ -1424,7 +1787,7 @@ function BuffGroup({
   // what a buff gives is read where Team settings shows it: on its owner (the team's: the attacker)
   const data = teamData?.[owner === 'team' ? characterKey : owner]?.target
   return (
-    <Box>
+    <Box sx={riseInSx(Math.min(index, 5) * 55)}>
       <Box
         sx={{
           display: 'flex',
@@ -1557,35 +1920,40 @@ function BuffRow({
         },
       }}
     >
-      <Checkbox
-        id={id}
-        size="small"
-        checked={on}
-        disabled={readOnly}
-        onChange={(_, checked) =>
-          onChange(
-            checked
-              ? withBuffOn(attack, buff)
-              : buff.fromRotation
-                ? withBuffState(
-                    withBuffLimit(attack, buff.ref, undefined),
-                    buff.ref,
-                    undefined
-                  )
-                : withBuffLimit(attack, buff.ref, 0)
-          )
-        }
-        inputProps={{ 'aria-label': t('teamOpt.editor.buffOn', 'Up') }}
-        sx={{
-          gridArea: 'check',
-          p: 0.5,
-          m: -0.5,
-          mt: -0.375,
-          color: 'text.disabled',
-          '&.Mui-checked': { color: 'text.secondary' },
-          '&:hover': { color: 'text.primary' },
-        }}
-      />
+      {readOnly ? (
+        <StateMark on={on} />
+      ) : (
+        <Checkbox
+          id={id}
+          size="small"
+          checked={on}
+          onChange={(_, checked) =>
+            onChange(
+              checked
+                ? withBuffOn(attack, buff)
+                : buff.fromRotation
+                  ? withBuffState(
+                      withBuffLimit(attack, buff.ref, undefined),
+                      buff.ref,
+                      undefined
+                    )
+                  : withBuffLimit(attack, buff.ref, 0)
+            )
+          }
+          inputProps={{ 'aria-label': t('teamOpt.editor.buffOn', 'Up') }}
+          sx={{
+            gridArea: 'check',
+            p: 0.5,
+            m: -0.5,
+            mt: -0.375,
+            color: 'text.disabled',
+            ...quickSx,
+            '&.Mui-checked': { color: GAIN },
+            '&:hover': { color: 'text.primary' },
+            '&.Mui-checked:hover': { color: GAIN },
+          }}
+        />
+      )}
       {/* where it comes from, short ("Elemental Skill", "A1", its weapon or set), then what it
           gives; its condition and talent in the tooltip (the name ticks it too) */}
       <Box
@@ -1624,8 +1992,8 @@ function BuffRow({
           }
         >
           <Typography
-            component="label"
-            htmlFor={id}
+            component={readOnly ? 'span' : 'label'}
+            htmlFor={readOnly ? undefined : id}
             sx={{
               fontSize: 13.5,
               fontWeight: 600,
@@ -1825,6 +2193,35 @@ function BuffRow({
   )
 }
 
+/** Whether a buff was up during the attack as played: a check in the signal hue, else an empty ring */
+function StateMark({ on }: { on: boolean }) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box
+      role="img"
+      aria-label={
+        on
+          ? t('teamOpt.editor.buffOn', 'Up')
+          : t('teamOpt.editor.buffOff', 'Not up')
+      }
+      sx={{
+        gridArea: 'check',
+        mt: '2px',
+        width: 18,
+        height: 18,
+        borderRadius: '50%',
+        display: 'grid',
+        placeItems: 'center',
+        ...(on
+          ? { bgcolor: alpha(GAIN, 0.16), color: GAIN }
+          : { boxShadow: `inset 0 0 0 1.5px ${giTokens.hairlineStrong}` }),
+      }}
+    >
+      {on && <CheckRoundedIcon sx={{ fontSize: 13 }} />}
+    </Box>
+  )
+}
+
 /** A buff's state during this attack (the rotation's unless changed here) */
 function StateSelect({
   buff,
@@ -1843,6 +2240,30 @@ function StateSelect({
   for (const value of new Set([buff.value, state]))
     if (!states.some((s) => s.value === value))
       states.push({ value, name: value })
+  if (disabled)
+    return (
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          maxWidth: '100%',
+          height: 24,
+          px: 1,
+          borderRadius: tokens.radius.control,
+          fontSize: 12.5,
+          fontWeight: 500,
+          color: state !== buff.value ? 'primary.main' : 'text.secondary',
+          bgcolor: alpha(giTokens.parchment, 0.05),
+          border: hairline,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {states.find((s) => s.value === state)?.name ?? state}
+      </Box>
+    )
   return (
     <Tooltip
       title={t(
@@ -1891,9 +2312,10 @@ function StateSelect({
             value={s.value}
             sx={{ fontSize: '0.8125rem' }}
           >
-            {s.name}
-            {s.value === buff.value &&
-              ` · ${t('teamOpt.editor.rotationState', 'rotation')}`}
+            {/* (one text: a flex item's leading space would be dropped) */}
+            {s.value === buff.value
+              ? `${s.name} · ${t('teamOpt.editor.rotationState', 'rotation')}`
+              : s.name}
           </MenuItem>
         ))}
       </Select>
@@ -2049,9 +2471,10 @@ function ImpactText({
   shared?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  const scale = useContext(ImpactScaleContext)
   if (impact === undefined)
     return (
-      <Skeleton variant="rounded" width={48} height={17} sx={{ mt: '1px' }} />
+      <Skeleton variant="rounded" width={52} height={22} sx={{ ml: 'auto' }} />
     )
   const ratio = impactRatio(impact)
   const valid = Number.isFinite(impact.on) && Number.isFinite(impact.off)
@@ -2121,26 +2544,42 @@ function ImpactText({
         component="span"
         sx={{
           display: 'inline-block',
-          minWidth: 44,
-          fontSize: 13.5,
-          lineHeight: '19px',
+          minWidth: 52,
+          px: 0.75,
+          borderRadius: '6px',
+          fontSize: 13,
+          lineHeight: '22px',
           textAlign: 'right',
           whiteSpace: 'nowrap',
           ...numSx,
-          color:
-            none || shared
-              ? 'text.disabled'
-              : ratio > 0
-                ? 'success.main'
-                : 'error.main',
+          color: none || shared ? 'text.disabled' : ratio > 0 ? GAIN : LOSS,
+          bgcolor:
+            none || shared || needed
+              ? 'transparent'
+              : alpha(
+                  ratio > 0 ? GAIN : LOSS,
+                  0.06 +
+                    0.2 *
+                      (scale > 0
+                        ? Math.min(1, Math.abs(impact.on - impact.off) / scale)
+                        : 0)
+                ),
+          transition: 'background-color .3s',
           fontWeight: none ? 400 : 650,
         }}
       >
-        {none
-          ? '–'
-          : needed
-            ? t('teamOpt.editor.needed', 'needed')
-            : signedDamage(impact.on - impact.off)}
+        {none ? (
+          '–'
+        ) : needed ? (
+          t('teamOpt.editor.needed', 'needed')
+        ) : (
+          <AnimatedNumber
+            value={impact.on - impact.off}
+            from={0}
+            format={signedDamage}
+            reserve="end"
+          />
+        )}
       </Typography>
     </Tooltip>
   )
@@ -2172,22 +2611,32 @@ function signed(value: number, percent: boolean) {
  */
 export function HitStats({
   hit,
+  characterKey,
   auras,
 }: {
-  hit: { target: UIData; hit: CalcResult | undefined } | undefined | null
+  hit: AttackHitData | undefined | null
+  /** Whose hit it is (in a shared reaction, marked among the contributors) */
+  characterKey: CharacterKey
   /** The enemy's auras when the hit lands (opened from the timeline; absent: not shown) */
   auras?: AuraKey[]
 }) {
   const { t } = useTranslation('page_team')
-  const { rows, enemy, multipliers, ignoresDef } = useMemo(() => {
-    if (!hit?.hit)
+  const [showOther, setShowOther] = useState(false)
+  // (a shared reaction: the attacker's own damage of it, whose formula has the stats it takes)
+  const formula = hit?.shared?.own ?? hit?.hit
+  const { rows, enemy, multipliers, ignoresDef, split } = useMemo(() => {
+    if (!hit || !formula)
       return {
         rows: [] as StatRow[],
         enemy: [] as StatRow[],
         multipliers: [] as number[],
         ignoresDef: false,
+        split: false,
       }
-    const found = hitFormulaParts(hit.hit)
+    const found = hitFormulaParts(formula)
+    // Every stat anywhere in the formula: one inside a part counts too (EM in the transformative
+    // multiplier, ER in a DMG Bonus that scales with it), as it does for the buffs' effects
+    const inFormula = statsUsed(formula, characterKey)
     // (a value of 0 adds nothing to the hit, an enemy's RES aside)
     const parts = found.parts.filter(
       (part) => part.value !== 0 || isEnemyPart(part)
@@ -2202,19 +2651,24 @@ export function HitStats({
       const part = hitParts.find((p) => p.info.path === key)
       if (part) {
         used.add(part)
-        rows.push({ key, calc: part, showZero: true })
+        rows.push({ key, calc: part, showZero: true, used: true })
       } else if (!(hasDmgBonus && key.endsWith('_dmg_')))
         // (an element's DMG Bonus is in the hit's DMG Bonus, with its parts)
         rows.push({
           key,
           calc,
           showZero: key === 'eleMas' || key.endsWith('dmg_') || key === 'heal_',
+          used: !!inFormula?.has(key),
         })
     }
     // then the rest of what the hit uses (its DMG Bonus, a reaction's, DMG Increase…)
     for (const part of hitParts)
       if (!used.has(part))
-        rows.push({ key: `${part.info.path}|${part.value}`, calc: part })
+        rows.push({
+          key: `${part.info.path}|${part.value}`,
+          calc: part,
+          used: true,
+        })
     // The enemy: its level, DEF lowered or ignored, and what that leaves; each RES
     const get = (node: unknown) => hit.target.get(node as never)
     const enemyRows: StatRow[] = [
@@ -2237,12 +2691,18 @@ export function HitStats({
       enemy: enemyRows,
       multipliers: found.multipliers,
       ignoresDef,
+      // (a formula read in parts: what it does not use folds away; else every stat shows)
+      split: hitParts.length > 0,
     }
-  }, [hit])
+  }, [hit, formula, characterKey])
   const context = useMemo(
     () => hit && { data: hit.target, teamData: {} as never },
     [hit]
   )
+  // (a stat at 0 the list would not show is not counted)
+  const other = split
+    ? rows.filter((row) => !row.used && (row.showZero || row.calc.value !== 0))
+    : []
   const statsHeader = (aside?: ReactNode) => (
     <PanelHeader
       title={t('teamOpt.editor.hitStats', 'Stats for this hit')}
@@ -2255,7 +2715,7 @@ export function HitStats({
     />
   )
   if (hit === null) return null
-  if (!hit?.hit || !context)
+  if (!formula || !context)
     return (
       <Box>
         {statsHeader()}
@@ -2296,11 +2756,58 @@ export function HitStats({
               </Typography>
             )
           )}
+          {hit?.shared && (
+            <SharedReaction
+              contributors={hit.shared.contributors}
+              attacker={characterKey}
+            />
+          )}
           <FieldDisplayList sx={[statListSx, hitRowSx]}>
-            <NodeFieldDisplay calcRes={hit.hit} component={ListItem} showZero />
-            {rows.map((row) => (
-              <StatWithTerms key={row.key} row={row} />
-            ))}
+            <NodeFieldDisplay calcRes={formula} component={ListItem} showZero />
+            {rows
+              .filter((row) => !split || row.used)
+              .map((row) => (
+                <StatWithTerms key={row.key} row={row} />
+              ))}
+            {/* the stats this hit does not use, folded under what it does */}
+            {!!other.length && (
+              <ListItem className="fold" sx={{ p: '0 !important' }}>
+                <ButtonBase
+                  onClick={() => setShowOther((v) => !v)}
+                  aria-expanded={showOther}
+                  sx={{
+                    flex: 1,
+                    justifyContent: 'flex-start',
+                    gap: 0.5,
+                    minHeight: 32,
+                    px: 1,
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    color: 'text.secondary',
+                    ...quickSx,
+                    ...focusSx,
+                    '&:hover': { color: 'text.primary' },
+                  }}
+                >
+                  <ExpandMoreIcon
+                    sx={{
+                      fontSize: 18,
+                      transition: `transform .18s ${tokens.ease}`,
+                      transform: showOther ? 'none' : 'rotate(-90deg)',
+                      '@media (prefers-reduced-motion: reduce)': {
+                        transition: 'none',
+                      },
+                    }}
+                  />
+                  {t('teamOpt.editor.otherStats', {
+                    count: other.length,
+                    defaultValue: 'Not used by this hit ({{count}})',
+                  })}
+                </ButtonBase>
+              </ListItem>
+            )}
+            {showOther &&
+              other.map((row) => <StatWithTerms key={row.key} row={row} />)}
           </FieldDisplayList>
         </Box>
         <Box>
@@ -2356,11 +2863,97 @@ export function HitStats({
   )
 }
 
+/**
+ * A shared reaction's contributors, highest first: each one's own damage of it and its weight in
+ * the shared hit (the highest counts 60%, the second 30%, each other 5%)
+ */
+function SharedReaction({
+  contributors,
+  attacker,
+}: {
+  contributors: { characterKey: CharacterKey; damage: number }[]
+  /** Whose hit it is: its row is marked */
+  attacker: CharacterKey
+}) {
+  const { t } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  const ranked = [...contributors].sort((a, b) => b.damage - a.damage)
+  return (
+    <Box sx={{ ...insetSx, mb: 1.5, py: 0.5 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+          px: 1.25,
+          minHeight: 30,
+        }}
+      >
+        <FieldLabel
+          tip={t(
+            'teamOpt.editor.sharedHint',
+            'A shared reaction: its damage blends each contributor’s own. The highest counts 60%, the second 30%, each other 5%. Below them: this member’s own damage of it, with the stats it takes.'
+          )}
+        >
+          {t('teamOpt.editor.shared', 'Shared reaction')}
+        </FieldLabel>
+        <Typography component="span" sx={{ ...type.label, fontSize: 12 }}>
+          {t('teamOpt.editor.sharedWeight', 'Weight')}
+        </Typography>
+      </Box>
+      {ranked.map((c, i) => (
+        <Box
+          key={c.characterKey}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '20px minmax(0, 1fr) auto 44px',
+            alignItems: 'center',
+            columnGap: 1,
+            px: 1.25,
+            minHeight: 32,
+            borderTop: hairline,
+            fontSize: 13,
+            ...numSx,
+            fontWeight: c.characterKey === attacker ? 650 : 500,
+          }}
+        >
+          <MemberAvatar characterKey={c.characterKey} size={20} />
+          <Box
+            component="span"
+            sx={{
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <CharacterName characterKey={c.characterKey} gender={gender} />
+          </Box>
+          <Box component="span">{damageFigure(c.damage)}</Box>
+          <Box
+            component="span"
+            sx={{
+              textAlign: 'right',
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
+            {i === 0 ? '60%' : i === 1 ? '30%' : '5%'}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
 /** A row of the hit's stats */
 interface StatRow {
   key: string
   calc: CalcResult
   showZero?: boolean
+  /** The hit's formula uses it */
+  used?: boolean
 }
 
 /** What the enemy has: its DEF (multiplier, reduction) and its RES */
@@ -2458,9 +3051,7 @@ function useAttackStats(
   const database = useDatabase()
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
-  const [hit, setHit] = useState<
-    { target: UIData; hit: CalcResult | undefined } | null | undefined
-  >()
+  const [hit, setHit] = useState<AttackHitData | null | undefined>()
   const [gains, setGains] = useState<Partial<Record<string, StatGain[]>>>({})
   const [impacts, setImpacts] = useState<Partial<Record<string, BuffImpact>>>(
     {}
@@ -2513,12 +3104,23 @@ function useAttackStats(
           setSettledKey(key)
           return
         }
-        // up for every hit: the attack as it is, unless the buff is off or limited there
-        const on =
-          limitOf(attack, buff.ref) || !buffOn(attack, buff)
+        // up for every hit: the attack as it is, unless the buff is off or limited there (a shared
+        // reaction: for each contributor too, whose states were captured as the hit landed)
+        const shared = !!attack.reactionContributors?.length
+        const on = shared
+          ? dataOf(withContributorsBuff(withBuffOn(attack, buff), buff, true))
+          : limitOf(attack, buff.ref) || !buffOn(attack, buff)
             ? dataOf(withBuffOn(attack, buff))
             : asIs
-        const off = dataOf(withBuffLimit(attack, buff.ref, 0))
+        const off = dataOf(
+          shared
+            ? withContributorsBuff(
+                withBuffLimit(attack, buff.ref, 0),
+                buff,
+                false
+              )
+            : withBuffLimit(attack, buff.ref, 0)
+        )
         const found = on && off ? statGains(on.target, off.target) : []
         setGains((prev) => ({ ...prev, [buff.key]: found }))
         setImpacts((prev) => ({

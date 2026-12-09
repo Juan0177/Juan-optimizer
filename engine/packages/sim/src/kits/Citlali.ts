@@ -172,6 +172,7 @@ export const kit = defineKit({
     return {
       active: s.blessingEnd !== undefined && ctx.now < s.blessingEnd,
       points: s.points,
+      max: MAX_POINTS,
     }
   },
   init: (): CitlaliState => ({

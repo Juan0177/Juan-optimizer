@@ -4,6 +4,7 @@ import { defineKit } from '../types'
 import {
   atkSpdAdjust,
   GCSIM,
+  hitParticles,
   type NormalHit,
   normalString,
   templateJump,
@@ -67,6 +68,8 @@ interface AyatoState {
   c6: boolean
   /** C4: the party's Normal Attack SPD +15% until this frame (15 s from the burst) */
   c4End?: number
+  /** His clock's frame the next Shunsuiken particle can drop */
+  particleReady: number
 }
 
 /**
@@ -153,7 +156,12 @@ export const kit = defineKit({
         ? 17
         : 15
       : 0,
-  init: (): AyatoState => ({ stacks: 0, shun: 0, c6: false }),
+  init: (): AyatoState => ({
+    stacks: 0,
+    shun: 0,
+    c6: false,
+    particleReady: -1e9,
+  }),
   // C4: the party's Normal Attack SPD +15% for 15 s after the burst (gcsim's stat modifier)
   normalAttackSpeed: (ctx, s: AyatoState) =>
     ctx.constellation('KamisatoAyato') >= 4 && ctx.now < (s.c4End ?? -1)
@@ -335,5 +343,21 @@ export const kit = defineKit({
   onSwapOut(ctx, s: AyatoState) {
     if (s.kyoukaEnd !== undefined) setStacks(ctx, s, 0)
     s.kyoukaEnd = undefined
+  },
+  onHit(ctx, s: AyatoState, hit) {
+    // game files' drop: a Shunsuiken hit drops 1 particle and 1 more half the time, then 1.9 s of
+    // cooldown on his clock (gcsim's particleCB)
+    if (
+      hit.characterKey === 'KamisatoAyato' &&
+      hit.path[0] === 'skill' &&
+      hit.path[1]?.startsWith('dmg')
+    )
+      s.particleReady = hitParticles(
+        ctx,
+        'KamisatoAyato',
+        s.particleReady,
+        114,
+        1.5
+      )
   },
 })

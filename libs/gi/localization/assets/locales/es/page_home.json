@@ -25,7 +25,11 @@
     }
   },
   "inventoryCard": {
-    "title": "Inventario del Optimizador de Genshin"
+    "title": "Tu inventario",
+    "loadouts_one": "{{count}} loadout de personaje",
+    "loadouts_other": "{{count}} loadouts de personajes",
+    "recentTeams": "Equipos recientes",
+    "allTeams": "Todos los equipos"
   },
   "vidGuideCard": {
     "title": "Guías de Video"
@@ -37,5 +41,42 @@
       "dev": "Desarrollador",
       "mod": "Moderador"
     }
+  },
+  "gettingStarted": {
+    "title": "Prepara tu primera build",
+    "subtitle": "Cuatro pasos para pasar de un inventario vacío a un equipo optimizado. Todo se guarda en este navegador.",
+    "hide": "Ocultar",
+    "done": "Hecho",
+    "steps": {
+      "characters": {
+        "title": "Añade tus personajes",
+        "description": "Impórtalos desde la vitrina de personajes de tu perfil del juego con tu UID, con las armas y artefactos que llevan. O elígelos a mano.",
+        "action": "Añadir a mano",
+        "enka": "Importar desde Enka"
+      },
+      "artifacts": {
+        "title": "Trae tus artefactos y armas",
+        "description": "Importa un archivo GOOD de un escáner de artefactos, o añade artefactos a mano en la página Artefactos.",
+        "action": "Importar un archivo",
+        "scanners": "Buscar un escáner"
+      },
+      "team": {
+        "title": "Forma un equipo",
+        "description": "Junta hasta cuatro personajes para que se cuenten los buffs del equipo, la resonancia y las reacciones.",
+        "action": "Crear un equipo"
+      },
+      "optimize": {
+        "title": "Optimiza una build",
+        "description": "Elige el daño que quieres maximizar y deja que el optimizador busque entre tus artefactos.",
+        "action": "Abrir el optimizador"
+      }
+    }
+  },
+  "hero": {
+    "title": "Planifica builds con lo que tienes",
+    "addCharacters": "Añadir personajes",
+    "createTeam": "Crear un equipo",
+    "openTeams": "Abrir tus equipos",
+    "importData": "Importar datos"
   }
 }

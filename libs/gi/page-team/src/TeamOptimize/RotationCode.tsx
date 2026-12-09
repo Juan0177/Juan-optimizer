@@ -8,10 +8,23 @@ import { type ChangeEvent, type ReactNode, type Ref, useMemo } from 'react'
 import { laneColor } from './RotationTimeline'
 import { tokens } from './ui'
 
-/** The rotation's type: one monospace face, roomy lines (the text and its colours must match) */
+/**
+ * The rotation's type: one monospace face, roomy lines (the text and its colours must match).
+ * Every font setting is set here, not inherited: one inherited by the painted copy only (the
+ * page's tabular numbers) shapes its glyphs a little wider on Windows, which wraps its lines
+ * earlier than the text area's and puts the caret a few letters off on the second line.
+ */
 const CODE = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   fontSize: 14.5,
+  fontWeight: 400,
+  fontStyle: 'normal',
+  fontVariant: 'normal',
+  fontFeatureSettings: 'normal',
+  fontKerning: 'none',
+  textRendering: 'auto',
+  textTransform: 'none',
+  wordSpacing: 'normal',
   lineHeight: 1.8,
   letterSpacing: 0,
   padding: '10px 14px',
@@ -35,10 +48,8 @@ function spanSx(theme: Theme, span: RotationSpan) {
     case 'wait':
       return { color: alpha(theme.palette.text.primary, 0.55) }
     case 'note':
-      return {
-        color: alpha(theme.palette.text.primary, 0.4),
-        fontStyle: 'italic',
-      }
+      // (no italic: the text area under it is upright, and italic glyphs can be wider)
+      return { color: alpha(theme.palette.text.primary, 0.4) }
     case 'unknown':
       return {
         color: theme.palette.warning.main,

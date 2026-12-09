@@ -165,6 +165,8 @@ export function createSimTimeline({
   }
   const liveStates = new Map<string, SimBuffWindow>()
   const resources: SimResourceWindow[] = []
+  /** Reads the kits' meters up to a frame, as time moves (the play sets it: `KitModel.meters`) */
+  const meters: { sample?: (t: number) => void } = {}
   const liveResources = new Map<string, SimResourceWindow>()
   /** A kit resource's value from frame `t` (`SimContext.resource`) */
   const setResource = (
@@ -270,6 +272,7 @@ export function createSimTimeline({
         w.owner === owner && w.path[1] === cond && w.start <= t && t < w.end
     )
   const auraLog: NonNullable<SimulationResult['auras']> = []
+  const applicationLog: NonNullable<SimulationResult['applications']> = []
   // Elemental reactions (gcsim's reactable: reactions.ts), unless other reactions are given
   const reactions =
     reactionsOption ??
@@ -279,7 +282,18 @@ export function createSimTimeline({
       domainActive: (t) => windowOn('Columbina', 'burstDomain', t),
       // Nilou's A1 (Golden Chalice's Bounty) is on the whole party
       bountiful: (_m, t) => windowOn('Nilou', 'a1AfterSkill', t),
-      trace: auraTrace,
+      trace: auraTimeline
+        ? (entry) => {
+            auraTrace?.(entry)
+            applicationLog.push({
+              t: entry.t,
+              characterKey: entry.characterKey,
+              label: entry.label,
+              element: entry.element as HitElement,
+              durability: entry.durability,
+            })
+          }
+        : auraTrace,
       watch: auraTimeline
         ? (t, auras) => auraLog.push({ t, auras })
         : undefined,
@@ -332,7 +346,11 @@ export function createSimTimeline({
                   events[i].seq < events[best].seq))))
         )
           best = i
-      if (best < 0) return
+      if (best < 0) {
+        meters.sample?.(t)
+        return
+      }
+      meters.sample?.(events[best].t)
       const [e] = events.splice(best, 1)
       live.processingT = e.t
       e.run()
@@ -344,6 +362,7 @@ export function createSimTimeline({
     actionModifierAt,
     actionModifiers,
     addWindow,
+    applicationLog,
     auraLog,
     characterFrameAt,
     characterTasks,
@@ -364,6 +383,7 @@ export function createSimTimeline({
     playerAura,
     push,
     reactions,
+    meters,
     resources,
     runUntil,
     selfInfuse,

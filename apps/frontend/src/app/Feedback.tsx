@@ -1,7 +1,6 @@
 import { aboveBottomBar } from '@genshin-optimizer/common/ui'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import { currentRelease, ENKA_PROXY } from '@genshin-optimizer/gi/ui'
 import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -27,28 +26,20 @@ import type { Theme } from '@mui/material/styles'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { feedbackContext, installErrorLog } from './feedbackContext'
+import { installFeedbackLog, pageView } from './feedbackContext'
+import { type FeedbackKind, sendFeedback } from './feedbackSend'
 
-// (from the start: the details a message carries include the last errors the page hit)
-installErrorLog()
+// (from the start: the details a message carries include the last errors and steps on the page)
+installFeedbackLog()
 
-declare const __GO_BUILD_ID__: string
-
-/**
- * juanlab: dal pulsante Feedback di Stellar Optimizer, che mandava i messaggi al suo server. Qui vanno al
- * Worker di JuanLab (JuanLab: tools/enka-proxy/worker.js, percorso /feedback), che apre una issue
- * pubblica su GitHub (Juan0177/Juan-optimizer: tipo, messaggio, pagina, versione) e manda tutto su
- * Discord (anche contatto, screenshot e dettagli, che restano privati).
- */
-const FEEDBACK_URL = `${ENKA_PROXY}feedback`
 /**
  * Screenshots a message can carry, and the most each one may be once made small (a data URL): 3
- * of at most ~2.1 MB, inside Discord's 10 MB a message
+ * of at most ~2.1 MB, inside Discord's 10 MB a message (juanlab: JuanLab's Worker, feedbackSend.ts)
  */
 const MAX_SHOTS = 3
 const MAX_SHOT_CHARS = 2_900_000
 
-type Kind = 'bug' | 'idea' | 'other'
+type Kind = FeedbackKind
 interface Shot {
   id: string
   url: string
@@ -119,7 +110,10 @@ export function FeedbackButton() {
     const id = setTimeout(() => setOpen(false), issue ? 6000 : 2400)
     return () => clearTimeout(id)
   }, [status, issue])
+  // (what the page had open before the panel covered it)
+  const view = useRef<ReturnType<typeof pageView>>()
   const opened = () => {
+    view.current = pageView()
     if (status === 'sent') {
       setStatus('idle')
       setIssue(undefined)
@@ -175,40 +169,20 @@ export function FeedbackButton() {
   const send = async () => {
     if (message.trim().length < 3 || status === 'sending') return
     setStatus('sending')
-    try {
-      const response = await fetch(FEEDBACK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          kind,
-          message: message.trim(),
-          contact: contact.trim() || undefined,
-          page: pathname,
-          version: currentRelease.version,
-          build: typeof __GO_BUILD_ID__ === 'string' ? __GO_BUILD_ID__ : 'dev',
-          site: globalThis.location?.host,
-          images: shots.map((s) => s.url),
-          // (what the page shows and how it is set up, for finding the problem)
-          context: details
-            ? feedbackContext(database, pathname, {
-                language: i18n.language,
-                gender,
-              })
-            : undefined,
-          // (left empty: a field only bots fill in)
-          website: '',
-        }),
-      })
-      if (response.status === 429) return setStatus('limited')
-      if (!response.ok) throw new Error(String(response.status))
-      const sent = (await response.json().catch(() => ({}))) as {
-        issue?: string
-      }
-      setIssue(sent.issue)
-      setStatus('sent')
-    } catch {
-      setStatus('error')
-    }
+    const sent = await sendFeedback({
+      kind,
+      message: message.trim(),
+      contact: contact.trim() || undefined,
+      images: shots.map((s) => s.url),
+      details,
+      database,
+      pathname,
+      language: i18n.language,
+      gender,
+      view: view.current,
+    })
+    setIssue(sent.issue)
+    setStatus(sent.status)
   }
 
   const placeholder = {
@@ -296,6 +270,8 @@ export function FeedbackButton() {
           paper: {
             role: 'dialog',
             'aria-labelledby': titleId,
+            // (its own clicks are not the sender's steps)
+            ...{ 'data-feedback-panel': '' },
             sx: {
               mt: -1.25,
               width: { xs: 'calc(100vw - 16px)', sm: 380 },
@@ -641,8 +617,8 @@ export function FeedbackButton() {
                     title={
                       <Box sx={{ fontSize: 12.5, lineHeight: 1.5, p: 0.25 }}>
                         {t(
-                          'feedback.detailsHelp',
-                          'Helps find the problem: the page, window size, language, app version and any recent errors.'
+                          'feedback.detailsHelpView',
+                          'Helps find the problem: this page and what is open on it, your last few clicks, the window, device and browser, language, app version and any recent errors.'
                         )}
                         {onTeam && (
                           <>

@@ -9,6 +9,7 @@
  *   similar to each other to index (Google's doorway/scaled-content policies), so they are
  *   `noindex, follow` and left out of the sitemap until they get a computed build.
  * - `/optimizers/`, a hub linking all of them, and `/faq/`
+ * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`)
  * - `sitemap.xml` (indexed pages only), `robots.txt` and `llms.txt`
  * The sitemap's lastmod dates are set when publishing (tools/site/seo-publish.mjs), from what
  * actually changed since the deployed version.
@@ -20,11 +21,22 @@ import type { Plugin } from 'vite'
 import * as charConsts from '../../engine/packages/data/consts/src/character'
 
 type Options = {
-  /** Absolute site URL with a trailing slash, e.g. `https://example.github.io/` */
+  /** This build's absolute site URL with a trailing slash, e.g. `https://example.github.io/` */
   siteUrl: string
+  /**
+   * The copy of the site search engines show, when it is not this build's (the beta site): the
+   * app pages, the same on both, name that copy's as canonical; the other pages differ from that
+   * copy's, so they are `noindex` and the sitemap is empty
+   */
+  publicSiteUrl?: string
   siteName: string
   /** HTML injected at the end of every page's <body> (e.g. the analytics snippet) */
   bodyEndHtml?: string
+  /**
+   * juanlab: false for no home pages in other languages (/fr/, /it/…): Juan-optimizer's home page
+   * is already in Italian, and it is served under /Juan-optimizer/, not from the root
+   */
+  languagePages?: boolean
   /** characters not released yet (their pages say the kit follows beta data) */
   upcoming?: Set<string>
   /**
@@ -458,6 +470,7 @@ function page({
   extraLd?: object[]
 }) {
   const url = opts.siteUrl + path
+  if (!isPublic(opts)) index = false
   const description = fitDescription(fullDescription, path)
   const depth = path.split('/').filter(Boolean).length
   const up = '../'.repeat(depth)
@@ -973,6 +986,10 @@ function faqPage(opts: Options, all: Character[]) {
       q: 'Does it include teams and buffs?',
       a: 'Yes. Add up to four characters to a team and their buffs, elemental resonance and reactions are included in the damage.',
     },
+    {
+      q: 'Where does the rotation timing come from?',
+      a: 'The rotation simulator uses frame data, hitmarks and ICDs adapted from <a href="https://github.com/genshinsim/gcsim">gcsim</a> and <a href="https://github.com/KQM-git/kqmsim">kqmsim</a>, the open-source Genshin Impact combat simulators, and its results are checked against their simulations. Thanks to their maintainers and contributors.',
+    },
   ]
   const strip = (h: string) => h.replace(/<[^>]+>/g, '')
   const body = `<h1>${esc(opts.siteName)} FAQ</h1>
@@ -1083,46 +1100,307 @@ ${opts.bodyEndHtml ?? ''}
 `
 }
 
+const isPublic = (opts: Options) =>
+  !opts.publicSiteUrl || opts.publicSiteUrl === opts.siteUrl
+const publicUrl = (opts: Options) => opts.publicSiteUrl ?? opts.siteUrl
+
+type Landing = {
+  lang: string
+  ogLocale: string
+  title: string
+  description: string
+  tagline: string
+  /** read before the tagline by screen readers (the name itself is the wordmark image) */
+  srName: string
+  intro: string
+  optimizers: string
+  faq: string
+  needsJs: string
+  loading: string
+  imageAlt: string
+}
+/**
+ * The app's home page in the languages most visitors read besides English (Cloudflare Web
+ * Analytics), at /<lang>/; the app opens in that language. Game terms as in the game's own text.
+ */
+const LANDINGS: Landing[] = [
+  {
+    lang: 'fr',
+    ogLocale: 'fr_FR',
+    title:
+      "Stellar Optimizer : optimiseur d'artéfacts et de builds Genshin Impact",
+    description:
+      'Optimiseur Genshin Impact gratuit : les meilleurs artéfacts, armes et équipes de chaque personnage, depuis votre inventaire, avec le calcul complet des dégâts.',
+    tagline: "Optimiseur d'artéfacts et de builds pour Genshin Impact",
+    srName: 'Stellar Optimizer : ',
+    intro:
+      'Trouvez les meilleurs artéfacts, armes et équipes pour chaque personnage à partir de votre propre inventaire, avec le calcul complet des dégâts. Gratuit, sans compte, directement dans votre navigateur.',
+    optimizers: 'Optimiseurs par personnage',
+    faq: 'FAQ',
+    needsJs: 'Stellar Optimizer a besoin de JavaScript pour fonctionner.',
+    loading: 'Chargement de Stellar Optimizer',
+    imageAlt:
+      "Stellar Optimizer : optimiseur de builds Genshin Impact, avec un résultat de DPS d'équipe",
+  },
+  {
+    lang: 'es',
+    ogLocale: 'es_ES',
+    title:
+      'Stellar Optimizer: optimizador de artefactos y builds de Genshin Impact',
+    description:
+      'Optimizador gratuito de Genshin Impact: los mejores artefactos, armas y equipos para cada personaje, desde tu inventario, con el cálculo completo del daño.',
+    tagline: 'Optimizador de artefactos y builds para Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'Encuentra los mejores artefactos, armas y equipos para cada personaje a partir de tu propio inventario, con el cálculo completo del daño. Gratis, sin cuenta y en tu navegador.',
+    optimizers: 'Optimizadores por personaje',
+    faq: 'Preguntas frecuentes',
+    needsJs: 'Stellar Optimizer necesita JavaScript para funcionar.',
+    loading: 'Cargando Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: optimizador de builds de Genshin Impact, con un resultado de DPS de equipo',
+  },
+  {
+    lang: 'pt',
+    ogLocale: 'pt_BR',
+    title:
+      'Stellar Optimizer: otimizador de artefatos e builds de Genshin Impact',
+    description:
+      'Otimizador gratuito de Genshin Impact: os melhores artefatos, armas e equipes para cada personagem, a partir do seu inventário, com o cálculo completo do dano.',
+    tagline: 'Otimizador de artefatos e builds para Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'Encontre os melhores artefatos, armas e equipes para cada personagem a partir do seu próprio inventário, com o cálculo completo do dano. Grátis, sem conta e no seu navegador.',
+    optimizers: 'Otimizadores por personagem',
+    faq: 'Perguntas frequentes',
+    needsJs: 'O Stellar Optimizer precisa de JavaScript para funcionar.',
+    loading: 'Carregando o Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: otimizador de builds de Genshin Impact, com um resultado de DPS de equipe',
+  },
+  {
+    lang: 'it',
+    ogLocale: 'it_IT',
+    title:
+      'Stellar Optimizer: ottimizzatore di manufatti e build per Genshin Impact',
+    description:
+      'Ottimizzatore gratuito per Genshin Impact: i migliori manufatti, armi e squadre per ogni personaggio, dal tuo inventario, con il calcolo completo dei danni.',
+    tagline: 'Ottimizzatore di manufatti e build per Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'Trova i migliori manufatti, armi e squadre per ogni personaggio a partire dal tuo inventario, con il calcolo completo dei danni. Gratis, senza account, direttamente nel browser.',
+    optimizers: 'Ottimizzatori per personaggio',
+    faq: 'Domande frequenti',
+    needsJs: 'Stellar Optimizer ha bisogno di JavaScript per funzionare.',
+    loading: 'Caricamento di Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: ottimizzatore di build per Genshin Impact, con un risultato di DPS di squadra',
+  },
+]
+
+/** The home pages in other languages this build makes (juanlab: none when turned off) */
+const landingsOf = (opts: Options) =>
+  opts.languagePages === false ? [] : LANDINGS
+
+/** `html` with its one match of `re` replaced (a build error once index.html no longer has it) */
+function swap(
+  html: string,
+  re: RegExp,
+  to: (match: string) => string,
+  what: string
+) {
+  const found = [...html.matchAll(new RegExp(re.source, 'g'))].length
+  if (found !== 1)
+    throw new Error(`[seo-pages] index.html: ${found} × ${what}, expected 1`)
+  return html.replace(re, to)
+}
+const setMeta = (html: string, key: string, value: string) =>
+  swap(
+    html,
+    new RegExp(`<meta\\s+(?:name|property)="${key}"\\s+content="[^"]*"`),
+    (m) => m.replace(/content="[^"]*"/, `content="${esc(value)}"`),
+    key
+  )
+
+/** The home page's canonical address and its versions in every language (hreflang) */
+function linkLanguages(html: string, opts: Options, url: string) {
+  if (!landingsOf(opts).length) return html
+  const site = publicUrl(opts)
+  const links = [
+    `<link rel="canonical" href="${url}" />`,
+    `<link rel="alternate" hreflang="en" href="${site}" />`,
+    ...LANDINGS.map(
+      (l) =>
+        `<link rel="alternate" hreflang="${l.lang}" href="${site}${l.lang}/" />`
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${site}" />`,
+  ].join('\n    ')
+  return setMeta(
+    swap(
+      html.replace(
+        /\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>/g,
+        ''
+      ),
+      /<link rel="canonical" href="[^"]*" \/>/,
+      () => links,
+      'canonical link'
+    ),
+    'og:url',
+    url
+  )
+}
+
+/** The app's home page (the built index.html) in another language */
+function landingPage(html: string, l: Landing, opts: Options) {
+  const url = `${publicUrl(opts)}${l.lang}/`
+  const description = fitDescription(l.description, `${l.lang}/`)
+  let page = swap(
+    html,
+    /<html lang="en">/,
+    () => `<html lang="${l.lang}">`,
+    'html lang'
+  )
+  // the app's files are addressed from the root (./assets/…, ./sw.js); the app reads its
+  // language from i18next's saved choice
+  page = swap(
+    page,
+    /<base href="" \/>/,
+    () =>
+      `<base href="/" />\n    <script>try{localStorage.setItem('i18nextLng','${l.lang}')}catch(e){}</script>`,
+    'base'
+  )
+  page = swap(
+    page,
+    /<title>[^<]*<\/title>/,
+    () => `<title>${esc(l.title)}</title>`,
+    'title'
+  )
+  page = setMeta(page, 'description', description)
+  for (const key of ['og:title', 'twitter:title'])
+    page = setMeta(page, key, l.title)
+  for (const key of ['og:description', 'twitter:description'])
+    page = setMeta(page, key, description)
+  page = setMeta(page, 'og:image:alt', l.imageAlt)
+  page = swap(
+    page,
+    /<meta property="og:type" content="website" \/>/,
+    (m) => `${m}\n    <meta property="og:locale" content="${l.ogLocale}" />`,
+    'og:type'
+  )
+  page = swap(
+    page,
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    (m) => {
+      const ld = JSON.parse(m.replace(/^<script[^>]*>|<\/script>$/g, ''))
+      for (const node of ld['@graph'])
+        if (node['@type'] === 'WebApplication')
+          Object.assign(node, {
+            '@id': `${url}#app`,
+            url,
+            description,
+            inLanguage: l.lang,
+          })
+      return `<script type="application/ld+json">${JSON.stringify(ld)}</script>`
+    },
+    'JSON-LD'
+  )
+  page = swap(
+    page,
+    /aria-label="Loading Stellar Optimizer"/,
+    () => `aria-label="${esc(l.loading)}"`,
+    'loading label'
+  )
+  page = swap(
+    page,
+    /<span class="sr-only">[^<]*<\/span>/,
+    () => `<span class="sr-only">${esc(l.srName)}</span>`,
+    'screen reader name'
+  )
+  page = swap(
+    page,
+    /<span class="boot-tag">[^<]*<\/span>/,
+    () => `<span class="boot-tag">${esc(l.tagline)}</span>`,
+    'tagline'
+  )
+  page = swap(
+    page,
+    /<noscript>\s*<div class="boot-more">[\s\S]*?<\/noscript>/,
+    () => `<noscript>
+          <div class="boot-more">
+            <p>${esc(l.intro)}</p>
+            <p class="boot-links">
+              <a href="optimizers/">${esc(l.optimizers)}</a>
+              · <a href="faq/">${esc(l.faq)}</a>
+            </p>
+            <p>${esc(l.needsJs)}</p>
+          </div>
+        </noscript>`,
+    'noscript intro'
+  )
+  return linkLanguages(page, opts, url)
+}
+
 export function seoPagesPlugin(opts: Options): Plugin {
   return {
     name: 'seo-pages',
     apply: 'build',
-    generateBundle() {
-      const buildsFile = resolve(__dirname, 'seo-builds.json')
-      const builds: Builds = existsSync(buildsFile)
-        ? JSON.parse(readFileSync(buildsFile, 'utf8'))
-        : { generated: '', characters: {} }
-      const chars = loadCharacters(builds, opts)
-      const emit = (fileName: string, source: string) =>
-        this.emitFile({ type: 'asset', fileName, source })
-      for (const c of chars)
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => linkLanguages(html, opts, publicUrl(opts)),
+    },
+    // (after Vite's own, which puts the built index.html in the bundle)
+    generateBundle: {
+      order: 'post',
+      handler(_output, bundle) {
+        const buildsFile = resolve(__dirname, 'seo-builds.json')
+        const builds: Builds = existsSync(buildsFile)
+          ? JSON.parse(readFileSync(buildsFile, 'utf8'))
+          : { generated: '', characters: {} }
+        const chars = loadCharacters(builds, opts)
+        const emit = (fileName: string, source: string) =>
+          this.emitFile({ type: 'asset', fileName, source })
+        for (const c of chars)
+          emit(
+            `${c.slug}-optimizer/index.html`,
+            characterPage(opts, c, chars, builds.generated)
+          )
+        for (const [key, alias] of Object.entries(ALIASES)) {
+          const c = chars.find((x) => x.key === key)
+          const other = slugify(key)
+          if (c && other !== alias.slug)
+            emit(`${other}-optimizer/index.html`, aliasPage(opts, key, c))
+        }
+        emit('optimizers/index.html', hubPage(opts, chars))
+        emit('faq/index.html', faqPage(opts, chars))
+        emit('llms.txt', llmsTxt(opts, chars))
+        emit('404.html', notFoundPage(opts))
+        const home = bundle['index.html']
+        if (home?.type !== 'asset')
+          throw new Error(
+            '[seo-pages] the built index.html is not in the bundle'
+          )
+        const html =
+          typeof home.source === 'string'
+            ? home.source
+            : new TextDecoder().decode(home.source)
+        for (const l of landingsOf(opts))
+          emit(`${l.lang}/index.html`, landingPage(html, l, opts))
+        // indexed pages only; tools/site/seo-publish.mjs sets each lastmod from real changes
+        const today = new Date().toISOString().slice(0, 10)
+        const urls = isPublic(opts)
+          ? [
+              '',
+              ...landingsOf(opts).map((l) => `${l.lang}/`),
+              'optimizers/',
+              'faq/',
+              ...chars
+                .filter((c) => c.builds.length)
+                .map((c) => `${c.slug}-optimizer/`),
+            ]
+          : []
         emit(
-          `${c.slug}-optimizer/index.html`,
-          characterPage(opts, c, chars, builds.generated)
-        )
-      for (const [key, alias] of Object.entries(ALIASES)) {
-        const c = chars.find((x) => x.key === key)
-        const other = slugify(key)
-        if (c && other !== alias.slug)
-          emit(`${other}-optimizer/index.html`, aliasPage(opts, key, c))
-      }
-      emit('optimizers/index.html', hubPage(opts, chars))
-      emit('faq/index.html', faqPage(opts, chars))
-      emit('llms.txt', llmsTxt(opts, chars))
-      emit('404.html', notFoundPage(opts))
-      // indexed pages only; tools/site/seo-publish.mjs sets each lastmod from real changes
-      const today = new Date().toISOString().slice(0, 10)
-      const urls = [
-        '',
-        'optimizers/',
-        'faq/',
-        ...chars
-          .filter((c) => c.builds.length)
-          .map((c) => `${c.slug}-optimizer/`),
-      ]
-      emit(
-        'sitemap.xml',
-        `<?xml version="1.0" encoding="UTF-8"?>
+          'sitemap.xml',
+          `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
   .map(
@@ -1132,11 +1410,12 @@ ${urls
   .join('\n')}
 </urlset>
 `
-      )
-      emit(
-        'robots.txt',
-        `User-agent: *\nAllow: /\n\nSitemap: ${opts.siteUrl}sitemap.xml\n`
-      )
+        )
+        emit(
+          'robots.txt',
+          `User-agent: *\nAllow: /\n${isPublic(opts) ? `\nSitemap: ${opts.siteUrl}sitemap.xml\n` : ''}`
+        )
+      },
     },
   }
 }

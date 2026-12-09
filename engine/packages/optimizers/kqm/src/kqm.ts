@@ -4,6 +4,7 @@ import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import {
   DEFICIT_TOL,
   KQM_TIER_MODEL,
+  kqmTier,
   releaseKqmWorkers,
 } from '@genshin-optimizer/gi/solver'
 import { createKqmRunAdoption } from './kqmRunAdoption'
@@ -104,6 +105,7 @@ async function runKqm({
     comparison,
     database,
     from,
+    gender,
     inline,
     isCancelled,
     maxRounds,
@@ -221,6 +223,17 @@ async function runKqm({
       Object.assign(builds, start.state)
     }
     await descend(1, maxRounds)
+    // (a build of Custom's set substat rolls is made of pieces: one without found none that holds them)
+    for (const { characterKey } of optimized) {
+      const build = builds[characterKey]
+      const tier = build && kqmTier(build.standard)
+      if (tier && (tier.limits || tier.own) && !build.layout && !comparison)
+        throw new Error(
+          tier.own
+            ? `No artifacts can hold ${characterKey}'s Custom substat rolls with the main stats KQM may use: lower a substat's rolls.`
+            : `No artifacts can hold ${characterKey}'s Custom substat rolls: loosen a substat's limit or change the wanted rolls.`
+        )
+    }
     // Played again with the builds found (their weapons' and sets' effects in it): while that
     // changes what it plays, the builds are searched again from where they are.
     // (`refitted` keeps weapons and sets fixed, so replayFor already ran with the exact gear.)

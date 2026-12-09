@@ -3391,24 +3391,46 @@ function MemberResult({
 }
 
 /** Opens the member's stats and damage (a modal): the card's foot */
-function ViewStatsButton({ onClick }: { onClick: () => void }) {
+export function ViewStatsButton({
+  onClick,
+  disabled,
+  compact,
+}: {
+  onClick: () => void
+  disabled?: boolean
+  /** A pill in the tile's corner (shown on hover), not the card's foot across it */
+  compact?: boolean
+}) {
   const { t } = useTranslation('page_team')
   return (
     <ButtonBase
       onClick={onClick}
+      disabled={disabled}
       aria-haspopup="dialog"
       sx={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 0.5,
-        width: 'calc(100% + 24px)',
-        mx: -1.5,
-        mb: -1.5,
-        minHeight: 38,
-        borderTop: hairline,
-        borderBottomLeftRadius: 'inherit',
-        borderBottomRightRadius: 'inherit',
+        ...(compact
+          ? {
+              pl: 1.25,
+              pr: 0.75,
+              minHeight: 30,
+              borderRadius: 999,
+              border: `1px solid ${alpha(giTokens.parchment, 0.16)}`,
+              bgcolor: giTokens.panelRaised,
+              boxShadow: '0 6px 18px -6px rgba(0, 0, 0, .6)',
+            }
+          : {
+              width: 'calc(100% + 24px)',
+              mx: -1.5,
+              mb: -1.5,
+              minHeight: 38,
+              borderTop: hairline,
+              borderBottomLeftRadius: 'inherit',
+              borderBottomRightRadius: 'inherit',
+            }),
         color: 'text.secondary',
         fontSize: 12.5,
         fontWeight: 600,
@@ -3416,7 +3438,9 @@ function ViewStatsButton({ onClick }: { onClick: () => void }) {
         '& .view-stats-arrow': { transition: `transform .2s ${EASE}` },
         '&:hover': {
           color: 'text.primary',
-          bgcolor: alpha(giTokens.parchment, 0.045),
+          bgcolor: compact
+            ? giTokens.panelHover
+            : alpha(giTokens.parchment, 0.045),
         },
         '&:hover .view-stats-arrow': { transform: 'translateX(2px)' },
         '&:active': { bgcolor: alpha(giTokens.parchment, 0.07) },

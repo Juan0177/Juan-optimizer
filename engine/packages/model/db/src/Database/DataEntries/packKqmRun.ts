@@ -6,7 +6,8 @@
  * the result and again in the settings it ran with: megabytes of the same few strings. Packed,
  * each buff and each value is written once (`refs`, `values`), every list of states or limits
  * once (`lists`: numbers), and the settings' attacks that are the played ones are not repeated.
- * Unpacking gives the run back exactly.
+ * Unpacking gives the run back exactly, but for its energy traces' CRIT contexts (`critHits`):
+ * worked out again with a play, their events keep their keys.
  */
 
 /** A packed run (`packKqmRun`) */
@@ -95,7 +96,9 @@ export function packKqmRun(run: Record<string, unknown>): PackedKqmRun {
     }
     if (isObject(v))
       return Object.fromEntries(
-        Object.entries(v).map(([k, child]) => [k, walk(child)])
+        Object.entries(v)
+          .filter(([k]) => k !== 'critHits')
+          .map(([k, child]) => [k, walk(child)])
       )
     return v
   }
@@ -110,7 +113,8 @@ export function packKqmRun(run: Record<string, unknown>): PackedKqmRun {
   if (
     played !== undefined &&
     isObject(settings) &&
-    JSON.stringify(settings['attacks']) === JSON.stringify(played)
+    (settings['attacks'] === played ||
+      JSON.stringify(settings['attacks']) === JSON.stringify(played))
   )
     source = { ...run, runTeamOpt: { ...settings, attacks: PLAYED } }
   return { $packed: 1, refs, values, lists, data: walk(source) }

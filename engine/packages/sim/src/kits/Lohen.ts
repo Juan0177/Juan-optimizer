@@ -3,6 +3,7 @@ import { HEXEREI_CHARACTERS } from '../hexerei'
 import type { DamageOutcome, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  hitParticles,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -74,6 +75,8 @@ interface State {
   highSpiritsReady: number
   willReady: Partial<Record<SimHit['characterKey'], number>>
   hex: { end: number; probability: number }[]
+  /** His clock's frame the next Masterstroke particle can drop */
+  particleReady: number
 }
 const active = (c: SimContext, s: State) =>
   c.onField === 'Lohen' && c.now < s.end
@@ -221,6 +224,7 @@ export const kit = defineKit({
     highSpiritsReady: -1,
     willReady: {},
     hex: [],
+    particleReady: -1e9,
   }),
   onStart(c) {
     for (const condition of [
@@ -412,6 +416,14 @@ export const kit = defineKit({
     for (const buff of s.hex) if (c.now < buff.end) buff.end += frames
   },
   onHit(c, s: State, hit) {
+    // game files' drop: a Masterstroke Normal or Charged Attack hit drops 1 particle, then 2 s of
+    // cooldown on his clock (kqmsim's particleCB)
+    if (
+      hit.characterKey === 'Lohen' &&
+      hit.path[0] === 'skill' &&
+      (hit.tag === 'normal' || hit.tag === 'charged')
+    )
+      s.particleReady = hitParticles(c, 'Lohen', s.particleReady, 120, 1)
     if (hit.characterKey === 'Lohen') {
       if (hit.tag !== 'normal' && hit.tag !== 'charged') return
       if (

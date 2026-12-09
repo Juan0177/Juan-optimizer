@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { waitForEnergy } from './energyWait'
+import { isSkillAgain, skillsBeforeBurst, waitForEnergy } from './energyWait'
 import { kitFramesInto } from './kits'
 import type { RotationAction } from './parse'
 import type { SimCore } from './simCore'
@@ -21,10 +21,12 @@ export function createSimPlay(
   timeline: SimTimeline,
   core: SimCore,
   {
+    energySkills,
     energyWaits,
     frameData,
     frameOverrides,
     keep,
+    keepLast,
     kits,
     members,
     repeats,
@@ -32,15 +34,17 @@ export function createSimPlay(
     skipOptionalBursts,
     swapFrames,
   }: {
+    energySkills: SimulationRequest['energySkills']
     energyWaits: SimulationRequest['energyWaits']
     frameData: NonNullable<SimulationRequest['frameData']>
     frameOverrides: NonNullable<SimulationRequest['frameOverrides']>
     keep: NonNullable<SimulationRequest['keep']>
+    keepLast: number
     kits: NonNullable<SimulationRequest['kits']>
     members: SimulationRequest['members']
-    repeats: NonNullable<SimulationRequest['repeats']>
+    repeats: number
     rotation: SimulationRequest['rotation']
-    skipOptionalBursts: NonNullable<SimulationRequest['skipOptionalBursts']>
+    skipOptionalBursts: (opener: boolean) => boolean
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
   }
 ) {
@@ -394,7 +398,7 @@ export function createSimPlay(
     const waitStart = live.now
     const decided =
       decidedNotReady === action ||
-      (skipOptionalBursts && action.kind === 'burst' && action.optional)
+      (skipOptionalBursts(opener) && action.kind === 'burst' && action.optional)
     decidedNotReady = undefined
     for (;;) {
       const readyAt = decided
@@ -480,6 +484,13 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
+    const again = skillsBeforeBurst(energySkills, characterKey, action, actions)
+    if (again.length)
+      notes.add(
+        `${characterKey} used E again while ${action.text} waited for Energy.`
+      )
+    for (const j of again.keys())
+      play(again, j, r, opener, { next: again[j + 1] ?? list[i] })
     waitForEnergy(timeline, energyWaits, characterKey, action, actions, stalled)
     if (action.group !== undefined) groupsPlayed.set(action.group, true)
     const actCtx = ctxAt(live.now, characterKey)
@@ -550,7 +561,9 @@ export function createSimPlay(
       if (
         keep === 'all' ||
         keep === 'play' ||
-        (keep === 'last2' ? r >= repeats - 2 : r === Math.min(1, repeats - 1))
+        (keep === 'last2'
+          ? r >= repeats - keepLast
+          : r === Math.min(1, repeats - 1))
       ) {
         failedAt.push({ warning: warnings.length, rotation: r })
         warnings.push(result.failed)
@@ -708,6 +721,7 @@ export function createSimPlay(
       frameKey,
       ...(variant && { variant }),
       ...(action.optional && { optional: true }),
+      ...(isSkillAgain(action) && { energySkill: true }),
     })
     recordOptionalSkill(true)
     live.currentAction = { actor: characterKey, start: live.now }
@@ -758,12 +772,9 @@ export function createSimPlay(
       }
     }
   }
-  const recordOmittedBursts = () => {
-    if (!rotation.omittedOptionalBursts) return
-    for (const [ck, count] of Object.entries(
-      rotation.omittedOptionalBursts
-    ) as [CharacterKey, number][])
-      for (let k = 0; k < count; k++)
+  const recordOmittedBursts = (omitted = rotation.omittedOptionalBursts) => {
+    for (const ck of Object.keys(omitted ?? {}) as CharacterKey[])
+      for (let k = 0; k < (omitted?.[ck] ?? 0); k++)
         skippedOptionalBursts.push({ characterKey: ck, t: live.now })
   }
 

@@ -163,6 +163,7 @@ export default defineConfig(() => ({
     seoPagesPlugin({
       siteUrl: SITE_URL,
       siteName: 'Juan-optimizer',
+      languagePages: false,
       upcoming: new Set(beta.characters),
       // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
       exclude: released

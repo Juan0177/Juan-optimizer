@@ -21,7 +21,8 @@ import {
   kqmExcludedWeapons,
   kqmGroupRefinementKey,
   kqmGroupRefinements,
-  kqmLockedWeapon,
+  kqmLockedSets,
+  kqmLockedWeapons,
   kqmRuleConditionals,
   kqmSets,
   kqmWeaponGroup,
@@ -87,7 +88,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { KqmWeaponLock } from './KqmWeaponLock'
+import { KqmMemberLock } from './KqmMemberLock'
 import { MemberAvatar } from './MemberAvatar'
 import {
   EmptyLine,
@@ -607,10 +608,12 @@ export function KqmWeaponChooser({
     () =>
       Object.fromEntries(
         members.flatMap(({ characterKey }) => {
-          const locked = kqmLockedWeapon(characterKey, kqm)
-          return locked ? [[characterKey, locked.key] as const] : []
+          const locked = kqmLockedWeapons(characterKey, kqm)
+          return locked
+            ? [[characterKey, locked.map((w) => w.key)] as const]
+            : []
         })
-      ) as Partial<Record<CharacterKey, WeaponKey>>,
+      ) as Partial<Record<CharacterKey, WeaponKey[]>>,
     [members, kqm]
   )
   const calcEnergy = useMemo<WeaponCalcEnergyConfig | undefined>(() => {
@@ -796,10 +799,9 @@ export function KqmWeaponChooser({
           const visible = Math.max(0, shown - before)
           before += filtered.length
           if (!filtered.length) return null
-          const locks = group.members.flatMap(({ characterKey }) => {
-            const weapon = kqmLockedWeapon(characterKey, kqm)
-            return weapon ? [{ characterKey, weapon }] : []
-          })
+          const locks = group.members.flatMap(({ characterKey }) =>
+            kqmLockedWeapons(characterKey, kqm) ? [characterKey] : []
+          )
           return (
             <WeaponGroup
               key={group.type}
@@ -839,7 +841,7 @@ export function KqmWeaponChooser({
                         }}
                       >
                         <MemberAvatar characterKey={characterKey} size={26} />
-                        <KqmWeaponLock
+                        <KqmMemberLock
                           characterKey={characterKey}
                           members={members}
                           kqm={kqm}
@@ -1527,7 +1529,11 @@ export function KqmPool({
   onWeapons: () => void
   onSets: () => void
 }) {
-  const { t } = useTranslation(['page_team', 'weaponNames_gen'])
+  const { t } = useTranslation([
+    'page_team',
+    'weaponNames_gen',
+    'artifactNames_gen',
+  ])
   const { gender } = useDBMeta()
   const kqm = teamOpt.kqm ?? defaultTeamOptKqm
   const groupDefs = useKqmWeaponGroups()
@@ -1559,8 +1565,12 @@ export function KqmPool({
     py: 1.25,
   } as const
   const locks = members.flatMap(({ characterKey }) => {
-    const weapon = kqmLockedWeapon(characterKey, kqm)
-    return weapon ? [{ characterKey, weapon }] : []
+    const weapons = kqmLockedWeapons(characterKey, kqm)
+    return weapons ? [{ characterKey, weapons }] : []
+  })
+  const setLocks = members.flatMap(({ characterKey }) => {
+    const sets = kqmLockedSets(characterKey, kqm)
+    return sets ? [{ characterKey, sets }] : []
   })
   const name = (
     label: string,
@@ -1580,37 +1590,57 @@ export function KqmPool({
       {extra}
     </Box>
   )
-  const locked = !!locks.length && (
-    <Tooltip
-      arrow
-      title={locks.map(({ characterKey, weapon }) => (
-        <Box key={characterKey}>
-          <CharacterName characterKey={characterKey} gender={gender} />
-          {`: ${t(`weaponNames_gen:${weapon.key}`, weapon.key)} R${weapon.refinement}`}
-        </Box>
-      ))}
-    >
-      <Box
-        aria-label={t('teamOpt.kqm.weaponLocked', 'Weapon locked')}
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.5,
-          mt: 0.5,
-          ...typeScale.label,
-          color: 'primary.main',
-        }}
-      >
-        <LockOutlinedIcon sx={{ fontSize: 14 }} />
-        {locks.map(({ characterKey }) => (
-          <MemberAvatar
-            key={characterKey}
-            characterKey={characterKey}
-            size={18}
-          />
+  const lockLine = (
+    entries: { characterKey: CharacterKey; names: string[] }[],
+    label: string
+  ) =>
+    !!entries.length && (
+      <Tooltip
+        arrow
+        title={entries.map(({ characterKey, names }) => (
+          <Box key={characterKey}>
+            <CharacterName characterKey={characterKey} gender={gender} />
+            {`: ${names.join(', ')}`}
+          </Box>
         ))}
-      </Box>
-    </Tooltip>
+      >
+        <Box
+          aria-label={label}
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            mt: 0.5,
+            ...typeScale.label,
+            color: 'primary.main',
+          }}
+        >
+          <LockOutlinedIcon sx={{ fontSize: 14 }} />
+          {entries.map(({ characterKey }) => (
+            <MemberAvatar
+              key={characterKey}
+              characterKey={characterKey}
+              size={18}
+            />
+          ))}
+        </Box>
+      </Tooltip>
+    )
+  const locked = lockLine(
+    locks.map(({ characterKey, weapons }) => ({
+      characterKey,
+      names: weapons.map(
+        (w) => `${t(`weaponNames_gen:${w.key}`, w.key)} R${w.refinement}`
+      ),
+    })),
+    t('teamOpt.kqm.weaponLocked', 'Weapon locked')
+  )
+  const setsLocked = lockLine(
+    setLocks.map(({ characterKey, sets }) => ({
+      characterKey,
+      names: sets.map((k) => t(`artifactNames_gen:${k}`, k)),
+    })),
+    t('teamOpt.kqm.setsLocked', 'Sets locked')
   )
   const choose = (label: string, onClick: () => void) => (
     <Button
@@ -1712,7 +1742,8 @@ export function KqmPool({
         {name(
           t('teamOpt.kqm.sets', 'Artifact sets'),
           counts.sets.allowed,
-          counts.sets.total
+          counts.sets.total,
+          setsLocked
         )}
         {choose(t('teamOpt.kqm.chooseSets', 'Choose sets'), onSets)}
       </Box>

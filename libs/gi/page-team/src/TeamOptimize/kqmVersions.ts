@@ -107,14 +107,14 @@ export function kqmSharedKey(database: ArtCharDatabase, teamId: string) {
   const rootSummary = kept
     ? database.teamKqmResults.getSummary(rootId)
     : undefined
-  const locks = lockedWeaponsOf(database, teamId)
+  const locks = locksOf(database, teamId)
   return sortedJson({
     // (the constellations it plays at: the family's with its own over them, its members' only)
     kqm: sharedOf(rootKqm, {
       cons: consFor(database, teamId, rootKqm),
     }),
     timing: writtenRotationOf(database, kqmRotationId(rootId)).timing,
-    // (its own signature weapon choices and locked weapons)
+    // (its own signature weapon choices and locks)
     ...(Object.keys(sig).length ? { sig } : {}),
     // (its teammates' builds: the original's run it took them from)
     ...(kept
@@ -124,20 +124,27 @@ export function kqmSharedKey(database: ArtCharDatabase, teamId: string) {
             : null,
         }
       : {}),
-    ...(Object.keys(locks).length ? { locks } : {}),
+    ...(locks.weapons ? { locks: locks.weapons } : {}),
+    ...(locks.sets ? { setLocks: locks.sets } : {}),
   })
 }
 
-/** A team's own locked weapons (`TeamOptKqm.lockedWeapons`), its members' */
-function lockedWeaponsOf(database: ArtCharDatabase, teamId: string) {
+/** A team's own locks (`TeamOptKqm.lockedWeapons`, `lockedSets`), its members' */
+function locksOf(database: ArtCharDatabase, teamId: string) {
   const members = new Set<string>(
     teamOptMembers(database, teamId).map((m) => m.characterKey)
   )
-  return Object.fromEntries(
-    Object.entries(
-      database.teams.get(teamId)?.teamOpt?.kqm?.lockedWeapons ?? {}
-    ).filter(([k, w]) => w && members.has(k))
-  )
+  const kqm = database.teams.get(teamId)?.teamOpt?.kqm
+  const own = (record: object | undefined) =>
+    Object.fromEntries(
+      Object.entries(record ?? {}).filter(([k, v]) => v && members.has(k))
+    )
+  const weapons = own(kqm?.lockedWeapons)
+  const sets = own(kqm?.lockedSets)
+  return {
+    ...(Object.keys(weapons).length && { weapons }),
+    ...(Object.keys(sets).length && { sets }),
+  }
 }
 
 /**
@@ -743,6 +750,7 @@ export function createVersion(
       delete teamOpt.kqm?.attacks?.[k]
       delete teamOpt.kqm?.passives?.[k]
       delete teamOpt.kqm?.lockedWeapons?.[k]
+      delete teamOpt.kqm?.lockedSets?.[k]
     }
     if (teamOpt.onField && gone.includes(teamOpt.onField))
       delete teamOpt.onField

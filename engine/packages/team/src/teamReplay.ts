@@ -56,7 +56,7 @@ export function writtenTeamReplay({
   | ((
       input: Pick<
         KqmReplayInput,
-        'gear' | 'overrides' | 'calculate' | 'onPlay'
+        'gear' | 'overrides' | 'calculate' | 'onPlay' | 'burstEvery'
       > & {
         constellations?: Partial<Record<CharacterKey, number>>
       }
@@ -64,7 +64,15 @@ export function writtenTeamReplay({
   | undefined {
   if (!text.trim()) return undefined
   const own = simTeamOf(members, database)
-  return ({ gear, overrides, calculate, constellations, onPlay }) => {
+  const savedBurstEvery = teamBurstEvery(teamOpt)
+  return ({
+    gear,
+    overrides,
+    calculate,
+    constellations,
+    onPlay,
+    burstEvery = savedBurstEvery,
+  }) => {
     const teamConstellations = constellations
       ? { ...own.constellations, ...constellations }
       : own.constellations
@@ -82,7 +90,7 @@ export function writtenTeamReplay({
       openerWarning: (w: string) => w,
       calculation: overrides,
       calculate,
-      burstEvery: teamBurstEvery(teamOpt),
+      burstEvery,
     }
     const { played, play } = includeEnergy
       ? simulateWrittenWithPlay(playArgs)
@@ -95,9 +103,12 @@ export function writtenTeamReplay({
     const sim = played.counted?.sim ?? played.sim
     const rotations = played.counted?.rotations ?? 1
     onPlay?.(sim, rotations)
-    const attacks = { ...teamOpt.attacks }
+    // Keep only current team members' attacks (drops stale ex-members carried from imported teams).
+    const attacks: TeamOpt['attacks'] = {}
     for (const k of own.members)
-      if (!sim.unsupported.includes(k)) attacks[k] = played.attacks[k] ?? []
+      attacks[k] = sim.unsupported.includes(k)
+        ? (teamOpt.attacks[k] ?? [])
+        : (played.attacks[k] ?? [])
     const stalls = Object.entries(sim.stalls ?? {})
       .map(([label, frames]) => ({ label, seconds: frames / 60 / rotations }))
       .filter((s) => s.seconds >= 0.3)

@@ -1,3 +1,4 @@
+import type { EnergyGauge } from '@genshin-optimizer/engine/energy'
 import type {
   SimBuffOwner,
   SimHit,
@@ -231,6 +232,18 @@ export function onFieldAt(
   return found?.characterKey ?? sim.actions[0]?.characterKey
 }
 
+/** The element a hit applied through its ICD (with the simulation's `auraTimeline`) */
+export const appliedElement = (
+  sim: SimulationResult,
+  hit: Pick<SimHit, 't' | 'characterKey' | 'label'>
+) =>
+  sim.applications?.find(
+    (a) =>
+      a.t === hit.t &&
+      a.characterKey === hit.characterKey &&
+      a.label === hit.label
+  )?.element
+
 /** The rotation's damaging hits (no markers), in time order */
 export const damagingHits = (sim: SimulationResult): SimHit[] =>
   sim.hits.filter(
@@ -239,6 +252,135 @@ export const damagingHits = (sim: SimulationResult): SimHit[] =>
       h.t >= sim.start &&
       h.t <= sim.start + sim.frames
   )
+
+/**
+ * The damage of the hits in a stretch of the timeline (frames `from` to `to`, both included): in
+ * all, each member's, and per second of the stretch
+ */
+export function stretchDamage(
+  hits: readonly SimHit[],
+  damage: (hit: SimHit) => number | undefined,
+  from: number,
+  to: number
+) {
+  const members = new Map<CharacterKey, number>()
+  let total = 0
+  for (const h of hits) {
+    if (h.t < from || h.t > to) continue
+    const d = damage(h) ?? 0
+    total += d
+    members.set(h.characterKey, (members.get(h.characterKey) ?? 0) + d)
+  }
+  const seconds = Math.max(1, to - from) / 60
+  return { total, members, seconds, dps: total / seconds }
+}
+
+/** A counted rotation as the readout measures it: where it is and its hits' damage */
+interface MeasuredRotation {
+  start: number
+  frames: number
+  hits: { t: number; characterKey: CharacterKey; damage: number }[]
+}
+/**
+ * The play the result counts, as the readout measures it: every sample (by its probability) and
+ * its counted rotations, so the figures are the result's (its average over the samples)
+ */
+export interface MeasuredPlay {
+  samples: { probability: number; rotations: MeasuredRotation[] }[]
+  rotations: number
+}
+export function measuredPlay(
+  sim: SimulationResult,
+  damage: (hit: SimHit) => number | undefined
+): MeasuredPlay {
+  const samples = (
+    sim.samples?.length ? sim.samples : [{ probability: 1, result: sim }]
+  ).map(({ probability, result }) => {
+    const end = result.start + result.frames
+    const starts = result.rotationStarts?.length
+      ? result.rotationStarts
+      : [result.start]
+    const hits = result.hits.filter((h) => !h.path[0]?.startsWith('_'))
+    return {
+      probability,
+      rotations: starts.map((from, i) => {
+        const to = starts[i + 1] ?? end
+        return {
+          start: from,
+          frames: Math.max(1, to - from),
+          hits: hits
+            .filter((h) => h.t >= from && h.t < to)
+            .map((h) => ({
+              t: h.t,
+              characterKey: h.characterKey,
+              damage: damage(h) ?? 0,
+            })),
+        }
+      }),
+    }
+  })
+  return { samples, rotations: samples[0]?.rotations.length ?? 0 }
+}
+
+/** A point of a measured play: one of its rotations and how far through it (0 to 1) */
+export interface MeasuredPoint {
+  rotation: number
+  through: number
+}
+/**
+ * What a measured play deals from `a` to `b` (both included), per sample by its probability: in
+ * all and each member's, the time it takes (frames) and its share of all the play deals. With
+ * `fold`, every rotation from `a.through` to `b.through` (the average rotation's stretch).
+ */
+export function measuredRange(
+  play: MeasuredPlay,
+  a: MeasuredPoint,
+  b: MeasuredPoint,
+  fold = false
+) {
+  const members = new Map<CharacterKey, number>()
+  let total = 0
+  let all = 0
+  let frames = 0
+  for (const { probability, rotations } of play.samples)
+    rotations.forEach((r, j) => {
+      const weight = fold ? probability / rotations.length : probability
+      for (const h of r.hits) all += weight * h.damage
+      if (!fold && (j < a.rotation || j > b.rotation)) return
+      const from = fold || j === a.rotation ? a.through : 0
+      const to = fold || j === b.rotation ? b.through : 1
+      if (to <= from) return
+      const lo = r.start + from * r.frames
+      const hi = r.start + to * r.frames
+      frames += weight * (hi - lo)
+      for (const h of r.hits) {
+        if (h.t < lo || (to < 1 && h.t > hi)) continue
+        total += weight * h.damage
+        members.set(
+          h.characterKey,
+          (members.get(h.characterKey) ?? 0) + weight * h.damage
+        )
+      }
+    })
+  return { total, members, frames, share: all > 0 ? total / all : 0 }
+}
+
+/**
+ * The rotations a stretch covers exactly, from one's start to another's (or the strip's `end`):
+ * the first and the last of them, by their marks' labels (the opener's, or a rotation's number)
+ */
+export function coveredRotations<Label>(
+  marks: readonly { t: number; label: Label }[],
+  from: number,
+  to: number,
+  end: number
+): { first: Label; last: Label } | undefined {
+  const lines = [...marks.map((m) => m.t), end]
+  const a = lines.indexOf(from)
+  const b = lines.indexOf(to, a + 1)
+  if (a < 0 || b <= a || !marks[a] || !marks[b - 1]) return undefined
+  return { first: marks[a].label, last: marks[b - 1].label }
+}
 
 /**
  * What the team plays under over the rotation, by time and by damage: Cryo Resonance (two Cryo
@@ -453,4 +595,18 @@ export function rotationConditions(
     }
   }
   return out
+}
+
+/** A gain on a member's Energy row: particles, or flat Energy a weapon, set or kit gives */
+export type EnergyArrival = EnergyGauge['arrivals'][number]
+
+/** Gains landing within 2 frames of each other, as one mark (one would hide the other) */
+export function groupArrivals(arrivals: readonly EnergyArrival[]) {
+  const groups: EnergyArrival[][] = []
+  for (const arrival of arrivals) {
+    const group = groups.at(-1)
+    if (group && arrival.frame - group[0].frame <= 2) group.push(arrival)
+    else groups.push([arrival])
+  }
+  return groups
 }

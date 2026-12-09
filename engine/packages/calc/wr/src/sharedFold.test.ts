@@ -1,3 +1,4 @@
+import { customMapper } from './internal'
 import type { OptNode } from './optimization'
 import {
   assignReads,
@@ -11,7 +12,9 @@ import {
   constant,
   customRead,
   customStringRead,
+  data,
   equal,
+  infoMut,
   lookup,
   prod,
   resetData,
@@ -134,5 +137,36 @@ describe('formulas folded once for several states', () => {
     expect(assignReads([withSwitch], value({ swA: 0 }), holds)[0]).toEqual(
       constant(0)
     )
+  })
+
+  test('strips node info without leaving the property and supports object and primitive contexts', () => {
+    const fold = constantFolder(keep)
+    const tagged = infoMut(prod(stat, 2), { name: 'test' })
+    const [folded] = fold([resetData(data(tagged, {}), shared)], {})
+    expect('info' in folded).toBe(false)
+    expect(run([folded], { atk: 5 })).toEqual([10])
+
+    let calls = 0
+    const mapObj = customMapper<{ tag: string }, OptNode, OptNode>(
+      (node, _ctx) => {
+        calls++
+        return node
+      }
+    )
+    const objCtx = { tag: 'a' }
+    const leaf = constant(1)
+    expect(mapObj(leaf, objCtx)).toBe(leaf)
+    expect(mapObj(leaf, objCtx)).toBe(leaf)
+    expect(calls).toBe(1)
+
+    let primCalls = 0
+    const mapPrim = customMapper<string, OptNode, OptNode>((node, _ctx) => {
+      primCalls++
+      return node
+    })
+    expect(mapPrim(leaf, 'p1')).toBe(leaf)
+    expect(mapPrim(leaf, 'p1')).toBe(leaf)
+    expect(mapPrim(leaf, 'p2')).toBe(leaf)
+    expect(primCalls).toBe(2)
   })
 })

@@ -30,7 +30,11 @@
     }
   },
   "inventoryCard": {
-    "title": "Inventário do Juan-optimizer"
+    "title": "Inventário do Juan-optimizer",
+    "loadouts_one": "{{count}} loadout de personagem",
+    "loadouts_other": "{{count}} loadouts de personagens",
+    "recentTeams": "Equipes recentes",
+    "allTeams": "Todas as equipes"
   },
   "vidGuideCard": {
     "title": "Tutoriais em Vídeo"
@@ -45,5 +49,42 @@
       "translator": "Diretor de Tradução (ele, aqui!)",
       "TC": "Correspondente de TC"
     }
+  },
+  "gettingStarted": {
+    "title": "Monte sua primeira build",
+    "subtitle": "Quatro passos de um inventário vazio até uma equipe otimizada. Tudo fica salvo neste navegador.",
+    "hide": "Ocultar",
+    "done": "Concluído",
+    "steps": {
+      "characters": {
+        "title": "Adicione seus personagens",
+        "description": "Importe-os da vitrine de personagens do seu perfil no jogo com o seu UID, com as armas e artefatos que eles usam. Ou escolha-os manualmente.",
+        "action": "Adicionar manualmente",
+        "enka": "Importar do Enka"
+      },
+      "artifacts": {
+        "title": "Traga artefatos e armas",
+        "description": "Importe um arquivo GOOD de um scanner de artefatos, ou adicione artefatos manualmente na página Artefatos.",
+        "action": "Importar um arquivo",
+        "scanners": "Encontrar um scanner"
+      },
+      "team": {
+        "title": "Monte uma equipe",
+        "description": "Junte até quatro personagens para que os buffs da equipe, a ressonância e as reações sejam contados.",
+        "action": "Criar uma equipe"
+      },
+      "optimize": {
+        "title": "Otimize uma build",
+        "description": "Escolha o dano a maximizar e deixe o otimizador procurar nos seus artefatos.",
+        "action": "Abrir o otimizador"
+      }
+    }
+  },
+  "hero": {
+    "title": "Planeje builds com o que você tem",
+    "addCharacters": "Adicionar personagens",
+    "createTeam": "Criar uma equipe",
+    "openTeams": "Abrir suas equipes",
+    "importData": "Importar dados"
   }
 }

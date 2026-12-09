@@ -386,7 +386,8 @@ export async function teamRotationRun({
       names,
       team: own,
       text,
-      burstEvery: teamBurstEvery(teamOpt),
+      // (the search's candidates at the cadence the rotation in use measures, as they are scored)
+      burstEvery: teamBurstEvery(teamOpt) ?? {},
       saved,
     })
     if (worked) {

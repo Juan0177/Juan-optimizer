@@ -157,7 +157,7 @@ export function FrameDataPanel({
             <InfoTooltipInline
               title={t(
                 'teamOpt.frames.intro',
-                'gcsim’s frame data for each character (60 frames = 1 s). Change any value to match how you play; the rotation time, auras, buffs and hits recalculate. Character edits are saved for every team.'
+                'Each character’s frame data, from gcsim and kqmsim (60 frames = 1 s). Change any value to match how you play; the rotation time, auras, buffs and hits recalculate. Character edits are saved for every team.'
               )}
             />
           </Typography>

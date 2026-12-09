@@ -155,4 +155,29 @@ describe('Qiqi Herald of Frost', () => {
     )
     expect(hit?.tag).toBe('directStellarConduct')
   })
+
+  it("C6's Glimpse of Mystery is off on every hit with no Burst to give it, whatever her loadout says", () => {
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Qiqi E -> Keqing N3 E',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Qiqi: 'cryo', Keqing: 'electro' },
+      constellations: { Qiqi: 6 },
+      kits: { Qiqi: kitModels.Qiqi, Keqing: kitModels.Keqing },
+      reactions: { onHit() {}, radianceAt: () => 'conduct' },
+      repeats: 1,
+      keep: 'all',
+    })
+    const attacks = rotationAttacks(sim, (owner, path) =>
+      owner === 'Qiqi' && path[1] === 'QiqiC6' ? 'on' : undefined
+    )
+    const keqing = attacks.Keqing ?? []
+    expect(keqing.length).toBeGreaterThan(0)
+    for (const attack of keqing)
+      expect(
+        attack.limits?.some((l) => l.path[1] === 'QiqiC6' && l.hits === 0)
+      ).toBe(true)
+  })
 })
