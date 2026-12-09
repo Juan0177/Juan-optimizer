@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Caricamento con avanzamento reale",
+        "summary": "La schermata di caricamento ora mostra a che punto è.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**L'anello si riempie**: attorno al logo l'anello si riempie con l'avanzamento vero, nei colori del tema scelto. Lungo la parte piena corre una luce.",
+              "Sotto il nome si legge cosa sta succedendo e la percentuale: **Scarico il sito…** (in base ai file già scaricati), **Leggo i tuoi dati…**, **Avvio…**. In inglese se il sito è in un'altra lingua."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Aggiornamento a Stellar Optimizer 1.76.0",
         "summary": "Arriva Stellar Optimizer 1.76.0: le build si cambiano, salvano ed equipaggiano più facilmente.",
         "sections": [

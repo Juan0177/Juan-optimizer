@@ -47,11 +47,16 @@ if (!isDev) startUpdateCheck()
 markDecorativeImages() // juanlab
 let mode: 'main' | 'newtab' = 'main'
 let root = createRoot(document.getElementById('root') as HTMLElement)
+// juanlab: the loading screen's next steps (its script in index.html)
+const bootStep = (step: 'data' | 'start') =>
+  (window as { __bootStep?: (step: string) => void }).__bootStep?.(step)
+bootStep('data')
 // The data are read before the app starts (the loading screen shows until then): from IndexedDB,
 // moved there from localStorage the first time
 openStorage().then(
   () => {
     if (mode !== 'main') return
+    bootStep('start')
     root.render(
       <React.StrictMode>
         <App />

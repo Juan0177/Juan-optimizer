@@ -12,6 +12,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 // biome-ignore lint/style/noRestrictedImports: the build plugin below must run the exact derivation used at runtime
 import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import pkg from '../../package.json' with { type: 'json' }
+import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
   betaKeys,
   betaKeyTest,
@@ -159,6 +160,8 @@ export default defineConfig(() => ({
     coreStatsPlugin(),
     buildVersionPlugin(),
     // juanlab: niente Cloudflare Web Analytics nel fork (i token erano dei siti di Stellar Optimizer)
+    // juanlab: the loading screen's progress (the sizes of the files it waits for)
+    bootProgressPlugin(),
     // static landing pages (/<name>-optimizer/, /optimizers/), sitemap.xml and robots.txt
     seoPagesPlugin({
       siteUrl: SITE_URL,
