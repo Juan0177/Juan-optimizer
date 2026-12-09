@@ -47,6 +47,7 @@ import {
 import type { ReactNode } from 'react'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ActiveBuildLine } from '../BuildSwitcher'
 import MainStatSelectionCard from '../CharacterDisplay/Tabs/TabOptimize/Components/MainStatSelectionCard'
 import { AutoRankToggle } from './AutoRankToggle'
 import { formatDamage } from './format'
@@ -668,9 +669,7 @@ function MemberRunRow({
     | Partial<Record<ArtifactSlotKey, MainStatKey[]>>
     | undefined
 
-  const meta = isTc ? (
-    t('teamOpt.member.tc', 'TC build: kept as it is')
-  ) : kept ? (
+  const meta = kept ? (
     t('teamOpt.member.kept', 'Keeps its build')
   ) : emptySlots.length ? (
     // nothing to choose from in a slot: what to change (else the run keeps its build)
@@ -721,7 +720,7 @@ function MemberRunRow({
             arrow
             title={
               isTc
-                ? t('teamOpt.member.tc', 'TC build: kept as it is')
+                ? t('teamOpt.member.kept', 'Keeps its build')
                 : t('teamOpt.member.optimize', 'Optimize artifacts')
             }
           >
@@ -784,6 +783,9 @@ function MemberRunRow({
               component="div"
               sx={{ ...type.label, fontSize: 12, lineHeight: 1.4, ...numSx }}
             >
+              <Box component="span" sx={{ display: 'flex', minWidth: 0 }}>
+                <ActiveBuildLine teamId={teamId} teamCharId={teamCharId} />
+              </Box>
               {meta}
               {!kept && weaponCount !== undefined && (
                 <Box component="span" sx={{ display: 'block' }}>

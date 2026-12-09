@@ -45,6 +45,7 @@ import {
 } from 'react-router-dom'
 import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
+import { BuildStudioHost } from './CharacterDisplay/BuildStudio'
 import Content from './CharacterDisplay/Content'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { TeamBuildCardButton } from './TeamBuildCardButton'
@@ -81,6 +82,7 @@ export default function PageTeam() {
       >
         <Page key={teamId} teamId={teamId} team={team} />
       </Suspense>
+      <BuildStudioHost teamId={teamId} />
     </Box>
   )
 }

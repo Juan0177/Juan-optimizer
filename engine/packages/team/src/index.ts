@@ -24,6 +24,8 @@ export {
   stellarAttack,
   wardTimeOf,
 } from './fightApplications'
+export type { GearConflict } from './gearConflicts'
+export { memberGearConflicts, teamGearConflicts } from './gearConflicts'
 export { itemConditionals } from './itemConditionals'
 export { KQM_COUNTED, KQM_REPEATS, writtenKqmReplay } from './kqmReplay'
 export type { RunAttackState } from './lowHpUptime'

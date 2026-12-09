@@ -34,6 +34,10 @@ const buildSchema = z.object({
   ),
   /** Loose reference to the teamChar loadout that created this build. */
   srcTeamCharId: z.string().optional(),
+  /** Loose reference to the team whose Team optimize result it was saved from */
+  srcTeamId: z.string().optional().catch(undefined),
+  /** When Team optimize last saved its gear into it (ms since 1970) */
+  updatedAt: z.number().optional().catch(undefined),
 })
 export type Build = z.infer<typeof buildSchema>
 
@@ -54,8 +58,16 @@ export class BuildDataManager extends DataManager<
     const result = buildSchema.safeParse(obj)
     if (!result.success) return undefined
 
-    const { name, description, id, artifactIds, characterKey, srcTeamCharId } =
-      result.data
+    const {
+      name,
+      description,
+      id,
+      artifactIds,
+      characterKey,
+      srcTeamCharId,
+      srcTeamId,
+      updatedAt,
+    } = result.data
     let { weaponId } = result.data
 
     if (weaponId && !this.database.weapons.get(weaponId)) weaponId = undefined
@@ -91,6 +103,10 @@ export class BuildDataManager extends DataManager<
       weaponId,
       artifactIds: validatedArtifactIds,
       ...(srcTeamCharId ? { srcTeamCharId } : {}),
+      ...(srcTeamId ? { srcTeamId } : {}),
+      ...(updatedAt !== undefined && Number.isFinite(updatedAt)
+        ? { updatedAt }
+        : {}),
     }
   }
 
@@ -124,7 +140,8 @@ export class BuildDataManager extends DataManager<
         team.loadoutData?.some(
           (loadoutDatum) =>
             loadoutDatum?.buildId === key ||
-            loadoutDatum?.compareBuildId === key
+            loadoutDatum?.compareBuildId === key ||
+            loadoutDatum?.previousBuild?.buildId === key
         ) && this.database.teams.set(teamId, {}) // trigger a validation
     )
 

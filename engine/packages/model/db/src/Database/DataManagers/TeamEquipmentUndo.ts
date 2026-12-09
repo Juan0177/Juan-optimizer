@@ -20,6 +20,8 @@ export const teamEquipmentUndoSchema = z.object({
   ),
   /** The saved build each member was on before Equip switched it to its equipped build */
   loadouts: z.record(z.string(), z.string()).optional(),
+  /** Saved builds Equip made of the gear of the characters it took pieces from (Undo removes unused ones) */
+  backupBuildIds: z.array(z.string()).optional(),
 })
 export type TeamEquipmentUndo = z.infer<typeof teamEquipmentUndoSchema>
 
@@ -29,6 +31,9 @@ export const teamBuildSaveSchema = z.record(
     previousType: z.enum(['equipped', 'real']),
     previousBuildId: z.string(),
     savedBuildId: z.string(),
+    /** The saved build's gear before and after Save put the result in it (absent: Save made a new build) */
+    previousGear: buildGear.optional(),
+    savedGear: buildGear.optional(),
   })
 )
 export type TeamBuildSave = z.infer<typeof teamBuildSaveSchema>

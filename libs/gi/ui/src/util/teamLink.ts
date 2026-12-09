@@ -990,6 +990,7 @@ export function createTeamFromLink(
         .filter(Boolean)
         .join(' · '),
       srcTeamCharId: teamCharId,
+      origin: 'import',
     } as BuildTc)
     return buildTcId ? { ...loadout, buildType: 'tc', buildTcId } : loadout
   })
@@ -1100,18 +1101,38 @@ export function teamLinkOwnGear(
   }
   if (!team?.importedFrom) return out
   for (const datum of team.loadoutData) {
-    if (!datum?.buildTcId || !database.buildTcs.get(datum.buildTcId)) continue
+    if (!datum || !importedBuildOf(database, datum)) continue
     const characterKey = database.teamChars.get(datum.teamCharId)?.key
     if (!characterKey) continue
-    if (datum.buildType !== 'tc') {
-      if (datum.buildType === 'equipped') out.onOwn.push(characterKey)
-    } else if (
+    // (on its own equipped or saved build, it can go back to the imported one)
+    if (datum.buildType !== 'tc') out.onOwn.push(characterKey)
+    else if (
       hasOwnCharacter(database, characterKey, team.importedFrom.added ?? [])
     )
       out.switchable.push(characterKey)
     else out.missing.push(characterKey)
   }
   return out
+}
+
+/**
+ * The build an imported team's member came with: the imported build it was last on (an export can
+ * bring several), else the first imported for its loadout, else the theorycraft build it is set to
+ */
+export function importedBuildOf(
+  database: ArtCharDatabase,
+  datum: Pick<LoadoutDatum, 'teamCharId' | 'buildTcId'>
+): string | undefined {
+  const last = datum.buildTcId
+    ? database.buildTcs.get(datum.buildTcId)
+    : undefined
+  const imported = (build: { origin?: string; srcTeamCharId?: string }) =>
+    build.origin === 'import' && build.srcTeamCharId === datum.teamCharId
+  if (last && imported(last)) return datum.buildTcId
+  const marked = database.buildTcs.entries.find(([, build]) =>
+    imported(build)
+  )?.[0]
+  return marked ?? (last ? datum.buildTcId : undefined)
 }
 
 /**
@@ -1128,9 +1149,14 @@ export function teamLinkUseOwnGear(
   database.teams.set(teamId, (team) => {
     team.loadoutData = team.loadoutData.map((datum) => {
       const key = datum && database.teamChars.get(datum.teamCharId)?.key
-      return datum && key && switchable.includes(key)
-        ? { ...datum, buildType: 'equipped' }
-        : datum
+      if (!datum || !key || !switchable.includes(key)) return datum
+      // (back to the build it used before the imported one, when it had one here)
+      const previous = datum.previousBuild
+      return {
+        ...datum,
+        buildType: previous?.buildType ?? 'equipped',
+        ...(previous?.buildType === 'real' && { buildId: previous.buildId }),
+      }
     })
   })
   return switchable
@@ -1146,8 +1172,12 @@ export function teamLinkUseImported(
   database.teams.set(teamId, (team) => {
     team.loadoutData = team.loadoutData.map((datum) => {
       const key = datum && database.teamChars.get(datum.teamCharId)?.key
-      return datum && key && onOwn.includes(key)
-        ? { ...datum, buildType: 'tc' }
+      const buildTcId =
+        datum && key && onOwn.includes(key)
+          ? importedBuildOf(database, datum)
+          : undefined
+      return datum && buildTcId
+        ? { ...datum, buildType: 'tc', buildTcId }
         : datum
     })
   })

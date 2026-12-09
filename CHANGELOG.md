@@ -4,6 +4,28 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.76.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.76.0) (2026-12-09)
+
+### New
+
+- Each member has a build button next to its tabs: switch between Equipped and your saved builds in one click. “All builds…” opens Build Studio, where you make, edit, copy and delete builds; deleting asks first, names the teams using the build, and can be undone.
+- Team optimize has a Team gear panel below the rotation: for each member, choose Optimize or Use a build, and pick the build it keeps.
+- Equip shows what will move before anything moves, including pieces taken from characters outside the team, and Undo puts it all back.
+- The Characters page lists a character's saved builds, to rename, equip, copy or delete them without opening a team.
+
+### Improved
+
+- Save and use updates the build your team made instead of adding another copy each time.
+- A bar above the equipment says whether you are changing the equipped build or a saved build, with Equip this build or Save as a build right there.
+- Exporting a team includes only the build each member uses (tick “Include every saved build” for all of them), and importing puts each member back on its build.
+- Duplicate Team gives the copy its own settings: changing one team no longer changes the other.
+- KQM builds can be kept in your saved builds with “Save this build”, to compare your own build with them.
+- Switching a member's loadout keeps its build, swap lists mark the pieces a teammate uses, and the Teams page marks members on a saved build.
+
+### Fixed
+
+- “Back” on the Theorycraft tab returns to the build you started from. It could go to Equipped or to another saved build.
+
 ## [v1.75.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.75.0) (2026-12-09)
 
 ### New

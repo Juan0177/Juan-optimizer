@@ -32,6 +32,7 @@ import {
   DocumentDisplay,
   FieldDisplayList,
   NodeFieldDisplay,
+  statName,
   WeaponFullCardObj,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
@@ -49,6 +50,7 @@ import {
 import { Suspense, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BuildKindIcon, buildKindLabel, buildTcKindOf } from '../BuildSwitcher'
 
 export function TeamBuffDisplay() {
   const { t } = useTranslation('page_team')
@@ -218,9 +220,18 @@ function TcEquipmentRow({
   loadoutDatum: LoadoutDatum
 }) {
   const { t } = useTranslation('page_team')
+  const buildTc = useBuildTc(buildTcId)!
+  const kind = buildTcKindOf(buildTc)
   const {
     artifact: { sets },
-  } = useBuildTc(buildTcId)!
+    directStats,
+  } = buildTc
+  const totals = directStats
+    ? summaryStatKeys.flatMap((key) => {
+        const value = directStats.totals[key]
+        return value === undefined ? [] : [[key, value] as const]
+      })
+    : []
   return (
     // juanlab: niente flexGrow, altrimenti nelle colonne piu corte della squadra il riquadro si allungava fino
     // all'altezza della colonna piu lunga e spingeva l'arma in fondo
@@ -233,23 +244,74 @@ function TcEquipmentRow({
           gap: 1,
         }}
       >
-        <SqBadge color="info">{t('teamComponents.tcBadge')}</SqBadge>
-        {Object.entries(sets).map(([setKey, number]) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <BuildKindIcon kind={kind} sx={{ fontSize: 18 }} />
+          <SqBadge color="info">
+            {/* (a theorycraft build is one of the saved builds, its icon says which kind) */}
+            {buildKindLabel(t, kind === 'tc' ? 'saved' : kind)}
+          </SqBadge>
+        </Box>
+        {directStats ? (
           <Box
-            key={setKey}
-            sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+              columnGap: 1.5,
+              rowGap: 0.25,
+              fontSize: 13,
+            }}
           >
-            <ImgIcon size={2} src={artifactAsset(setKey, 'flower')} />
-            <span>
-              <ArtifactSetName setKey={setKey} />
-            </span>
-            <SqBadge>x{number}</SqBadge>
+            {totals.map(([key, value]) => (
+              <Box
+                key={key}
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 1,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                <Box component="span" sx={{ color: 'text.secondary' }}>
+                  {statName(key)}
+                </Box>
+                <span>
+                  {key.endsWith('_')
+                    ? `${value.toFixed(1)}%`
+                    : Math.round(value).toLocaleString()}
+                </span>
+              </Box>
+            ))}
           </Box>
-        ))}
+        ) : (
+          Object.entries(sets).map(([setKey, number]) => (
+            <Box
+              key={setKey}
+              sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+            >
+              <ImgIcon size={2} src={artifactAsset(setKey, 'flower')} />
+              <span>
+                <ArtifactSetName setKey={setKey} />
+              </span>
+              <SqBadge>x{number}</SqBadge>
+            </Box>
+          ))
+        )}
       </Box>
     </CardThemed>
   )
 }
+
+/** The Direct stats totals a member's card shows */
+const summaryStatKeys = [
+  'hp',
+  'atk',
+  'def',
+  'eleMas',
+  'critRate_',
+  'critDMG_',
+  'enerRech_',
+] as const
+
 function CharacterCardWeaponFull({
   loadoutDatum,
 }: {

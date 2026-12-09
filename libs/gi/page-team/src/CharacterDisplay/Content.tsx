@@ -22,7 +22,10 @@ import TabBuild from './Tabs/TabOptimize'
 import TabOverview from './Tabs/TabOverview'
 import TabTalent from './Tabs/TabTalent'
 import TabTheorycraft from './Tabs/TabTheorycraft'
-import { buildBeforeTc } from './Tabs/TabTheorycraft/buildBeforeTc'
+import {
+  buildBeforeTc,
+  previousBuildDatum,
+} from './Tabs/TabTheorycraft/buildBeforeTc'
 import TabUpopt from './Tabs/TabUpgradeOpt'
 export default function Content({ tab }: { tab?: string }) {
   const {
@@ -220,15 +223,25 @@ function NeedsRealBuild() {
   const database = useDatabase()
   const { teamId, teamCharId, loadoutDatum } = useContext(TeamCharacterContext)
   // the build the theorycraft copy came from, when it is not just the equipped one
-  const back = buildBeforeTc(database, teamCharId, loadoutDatum)
+  const back = buildBeforeTc(database, loadoutDatum)
   const use = (buildType: 'equipped' | 'real') =>
-    database.teams.setLoadoutDatum(teamId, teamCharId, { buildType })
+    database.teams.setLoadoutDatum(
+      teamId,
+      teamCharId,
+      buildType === 'real' ? previousBuildDatum(back) : { buildType }
+    )
   return (
     <Box sx={{ p: { xs: 1, md: 2 } }}>
       <EmptyState
         icon={<ScienceIcon />}
-        title={t('tcNoOptimize.title')}
-        description={t('tcNoOptimize.description')}
+        title={t(
+          'tcNoOptimize.noArtifacts',
+          'This build has no artifacts of yours'
+        )}
+        description={t(
+          'tcNoOptimize.noArtifactsDesc',
+          'The optimizer and the artifact upgrader search the artifacts you own, so they need Equipped or a saved build of your own gear. This build stays in your saved builds: pick it again from the build button above.'
+        )}
         actions={
           <Box
             sx={{
@@ -238,20 +251,20 @@ function NeedsRealBuild() {
               justifyContent: 'center',
             }}
           >
-            {back === 'real' && (
+            {back.buildType === 'real' && (
               <Button sx={giCtaSx} onClick={() => use('real')}>
                 {t('tcNoOptimize.back', {
                   defaultValue: 'Back to {{name}}',
                   name: database.teams.getActiveBuildName({
                     ...loadoutDatum,
-                    buildType: 'real',
+                    ...back,
                   }),
                 })}
               </Button>
             )}
             <Button
               // the main (gold) action unless "Back to <build>" is offered
-              sx={back === 'real' ? undefined : giCtaSx}
+              sx={back.buildType === 'real' ? undefined : giCtaSx}
               onClick={() => use('equipped')}
             >
               {t('tcNoOptimize.useEquipped')}

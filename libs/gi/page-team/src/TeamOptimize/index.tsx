@@ -168,6 +168,7 @@ import {
 import { starterRotation } from './rotationText'
 import { sameBuildRoster, teamRoster } from './runScope'
 import { TeamEnergySync } from './TeamEnergy'
+import { TeamGearStrip } from './TeamGearStrip'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptimizeStart, useManualStart } from './TeamOptimizeStart'
@@ -1264,13 +1265,6 @@ export default function TeamBuildWorkspace({
               />
             </Box>
           )}
-          {mode === 'inventory' && (
-            <DirectStatsButton
-              teamId={teamId}
-              members={members}
-              disabled={running}
-            />
-          )}
           {/* (the start screen has its own ways in: write, add attacks, import) */}
           {!showStart && (
             <RotationConfigureButton writer={writer} disabled={running} />
@@ -1721,6 +1715,37 @@ export default function TeamBuildWorkspace({
         )}
       </Box>
 
+      {/* the team's gear, below the rotation it plays: what Team optimize optimizes or keeps */}
+      {mode === 'inventory' && (
+        <TeamGearStrip
+          teamId={teamId}
+          members={members}
+          keep={teamOpt.keep}
+          onKeepChange={(characterKey, kept) =>
+            setTeamOpt((o) => {
+              o.keep = kept
+                ? o.keep.includes(characterKey)
+                  ? o.keep
+                  : [...o.keep, characterKey]
+                : o.keep.filter((k) => k !== characterKey)
+            })
+          }
+          running={running}
+          ownGear={ownGear}
+          onBuilds={(own) =>
+            own
+              ? teamLinkUseOwnGear(database, teamId)
+              : teamLinkUseImported(database, teamId)
+          }
+          actions={
+            <DirectStatsButton
+              teamId={teamId}
+              members={members}
+              disabled={running}
+            />
+          }
+        />
+      )}
       {kqmTheorycraftingEnabled && mode === 'kqm' && versionOf && (
         <VersionNote rootId={versionOf} teamId={teamId} />
       )}
@@ -2103,6 +2128,14 @@ export default function TeamBuildWorkspace({
           index={0}
         />
       )}
+      {/* (room at the page's end for the floating buttons riding above the bar, Scroll to top
+          and Feedback: they cover nothing of the last panel, Team gear's last member included) */}
+      {((mode === 'inventory' && !showStart) || running) && (
+        <Box
+          aria-hidden
+          sx={{ display: { xs: 'none', sm: 'block' }, height: 96 }}
+        />
+      )}
       {/* last on the page: it stays pinned to the window's foot while anything above scrolls */}
       {((mode === 'inventory' && !showStart) || running) && (
         <RunBar
@@ -2115,11 +2148,6 @@ export default function TeamBuildWorkspace({
           ownGear={ownGear}
           calculateSelected={calculateSelected}
           onRun={openInventoryRun}
-          onBuilds={(own) =>
-            own
-              ? teamLinkUseOwnGear(database, teamId)
-              : teamLinkUseImported(database, teamId)
-          }
           onCancel={cancel}
           kqmState={kqm.state}
           onKqmCancel={kqm.cancel}
@@ -2635,7 +2663,6 @@ function RunBar({
   optimizable,
   ownGear,
   calculateSelected,
-  onBuilds,
   onRun,
   onCancel,
   kqmState,
@@ -2653,8 +2680,6 @@ function RunBar({
     onOwn: CharacterKey[]
   }
   calculateSelected: boolean
-  /** An imported team: its builds (false) or the player's own (true) */
-  onBuilds: (own: boolean) => void
   /** Opens the run's dialog (it starts the run) */
   onRun: () => void
   onCancel: () => void
@@ -2689,7 +2714,7 @@ function RunBar({
     : tcCount === members.length && !imported && !calculateSelected
       ? t(
           'teamOpt.run.allTc',
-          'Every member uses a TC build, which Team optimize keeps as it is. Switch members to their equipped builds, or use KQM Theorycrafting.'
+          'Every member’s build is kept: nothing to optimize. Pick Optimize for a member in Team gear, or use KQM Theorycrafting.'
         )
       : undefined
   const ownGearNote =
@@ -2791,24 +2816,6 @@ function RunBar({
                   )
                 })}
               </Box>
-            )}
-            {builds && (
-              <Segmented
-                size="small"
-                aria-label={t('teamOpt.run.buildsLabel', 'Builds')}
-                value={builds}
-                onChange={(value) => onBuilds(value === 'own')}
-                options={[
-                  {
-                    value: 'imported',
-                    label: t('teamOpt.run.buildsImported', 'Imported builds'),
-                  },
-                  {
-                    value: 'own',
-                    label: t('teamOpt.run.buildsOwn', 'My builds'),
-                  },
-                ]}
-              />
             )}
             <Typography
               sx={{

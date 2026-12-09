@@ -8,7 +8,7 @@ import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../BuildTcContext'
 import CompareBtn from '../../CompareBtn'
-import { buildBeforeTc } from './buildBeforeTc'
+import { buildBeforeTc, previousBuildDatum } from './buildBeforeTc'
 import GcsimButton from './GcsimButton'
 import KQMSButton from './KQMSButton'
 
@@ -27,13 +27,13 @@ export function TcHeader({
   const database = useDatabase()
   const { teamId, teamCharId, loadoutDatum } = useContext(TeamCharacterContext)
   const { buildTc } = useContext(BuildTcContext)
-  const back = buildBeforeTc(database, teamCharId, loadoutDatum)
+  const back = buildBeforeTc(database, loadoutDatum)
   const backName = database.teams.getActiveBuildName(
-    { ...loadoutDatum, buildType: back },
+    { ...loadoutDatum, ...back },
     t('tabTheorycraft.equipped', 'Equipped')
   )
   const goBack = () =>
-    database.teams.setLoadoutDatum(teamId, teamCharId, { buildType: back })
+    database.teams.setLoadoutDatum(teamId, teamCharId, previousBuildDatum(back))
   return (
     <CardThemed bgt="light">
       <CardContent

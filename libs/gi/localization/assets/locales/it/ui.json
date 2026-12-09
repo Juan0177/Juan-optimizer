@@ -101,7 +101,8 @@
     "title": "Card della build",
     "share": "Condividi",
     "zoomIn": "Ingrandisci",
-    "zoomOut": "Adatta allo schermo"
+    "zoomOut": "Adatta allo schermo",
+    "noArtifacts": "Questa build non ha manufatti tuoi da mostrare su una card"
   },
   "buyMeACoffee": "Offrimi un caffè",
   "changelog": {
@@ -350,5 +351,10 @@
     "breeze": "Brezza",
     "label": "Tema"
   },
-  "frameDataCredit": "Frame: <gcsim>gcsim</gcsim>/<kqmsim>kqmsim</kqmsim>"
+  "frameDataCredit": "Frame: <gcsim>gcsim</gcsim>/<kqmsim>kqmsim</kqmsim>",
+  "teammateBadge": {
+    "tip": "In questa squadra lo usa la build di un compagno: può indossarlo un solo personaggio",
+    "label": "In questa squadra:"
+  },
+  "undo": "Annulla"
 }

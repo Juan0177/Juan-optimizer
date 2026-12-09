@@ -3324,7 +3324,18 @@ function KqmResultsView({
         buildOf={(m) => {
           const build = view.builds[m.characterKey]
           return build ? (
-            <KqmBuildGear characterKey={m.characterKey} build={build} />
+            <KqmBuildGear
+              characterKey={m.characterKey}
+              build={build}
+              saveAs={{
+                teamId,
+                teamCharId: m.teamCharId,
+                constellation:
+                  view.constellations[m.characterKey] ??
+                  kqmMemberConstellation(m.characterKey, runSettings.kqm),
+                talent: kqmTalentLevel(runSettings.kqm),
+              }}
+            />
           ) : null
         }}
       />

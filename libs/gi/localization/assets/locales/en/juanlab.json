@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Update to Stellar Optimizer 1.76.0",
+        "summary": "Stellar Optimizer 1.76.0 arrives: builds are easier to switch, save and equip.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**A build button for each member**: switch between Equipped and your saved builds in one click; “All builds…” opens **Build Studio** to make, edit, copy and delete builds (deleting names the teams using it and can be undone).",
+              "**Team gear** in Team optimize: for each member, Optimize or Use a build, and which build it keeps.",
+              "**Equip** shows what will move before anything moves, also pieces taken from characters outside the team, and Undo puts it all back.",
+              "The Characters page lists a character’s saved builds, to rename, equip, copy or delete them."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Save and use updates the build the team made instead of adding a copy each time; KQM builds can be kept with “Save this build”.",
+              "A bar above the equipment says whether you are changing the equipped build or a saved one.",
+              "Exporting a team includes only the build each member uses (or every saved build, if ticked); Duplicate team gives the copy its own settings."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "“Back” on the Theorycraft tab returns to the build you started from."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts are in Italian too (about 100)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Update to Stellar Optimizer 1.75.0",
         "summary": "Stellar Optimizer’s releases 1.70.0 to 1.75.0 arrive.",
         "sections": [

@@ -188,6 +188,8 @@ export const directStatsSchema = z.object({
 })
 export type DirectStats = z.infer<typeof directStatsSchema>
 
+export const buildTcOrigins = ['import', 'kqm'] as const
+
 const buildTcSchema = z.object({
   name: zodString('Build(TC) Name'),
   description: zodString(),
@@ -210,9 +212,18 @@ const buildTcSchema = z.object({
   }),
   /** Loose reference to the teamChar loadout that created this build. */
   srcTeamCharId: z.string().optional(),
+  /** Where it came from when not made here: a team import, or a KQM theorycrafting result */
+  origin: z.enum(buildTcOrigins).optional().catch(undefined),
+  /** Loose reference to the team that made it (a KQM result's) */
+  srcTeamId: z.string().optional().catch(undefined),
 })
 
 export type BuildTc = z.infer<typeof buildTcSchema>
+export type BuildTcOrigin = (typeof buildTcOrigins)[number]
+
+/** What a theorycraft build is: rolls on artifacts (`tc`) or stat totals typed in (`directStats`) */
+export const buildTcKind = (buildTc: Pick<BuildTc, 'directStats'>) =>
+  buildTc.directStats ? ('directStats' as const) : ('tc' as const)
 
 export class BuildTcDataManager extends DataManager<
   string,

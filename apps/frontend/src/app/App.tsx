@@ -11,6 +11,7 @@ import {
   BusySignal,
   SIDEBAR_WIDTH,
   SnowContext,
+  UndoToastHost,
   useNavLayout,
   useSnow,
 } from '@genshin-optimizer/gi/ui'
@@ -250,6 +251,7 @@ function App() {
                 <FeedbackButton />
               </HashRouter>
               <SaveErrorNotice />
+              <UndoToastHost />
             </ErrorBoundary>
           </DatabaseContext.Provider>
         </SnowContext.Provider>

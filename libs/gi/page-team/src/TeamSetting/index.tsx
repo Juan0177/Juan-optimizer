@@ -16,6 +16,7 @@ import Filter4Icon from '@mui/icons-material/Filter4'
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
+import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded'
 import type { ButtonProps } from '@mui/material'
 import {
   alpha,
@@ -29,7 +30,8 @@ import type { ReactNode } from 'react'
 import { Suspense, useEffect, useId, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import BuildDropdown from '../BuildDropdown'
+import { BuildPill } from '../BuildSwitcher'
+import { openBuildStudio } from '../CharacterDisplay/BuildStudio'
 import { EnemyCard } from '../Enemy/EnemyCard'
 import { ellipsisSx, fieldButtonSx } from '../fieldButtonSx'
 import { LoadoutDropdown } from '../LoadoutDropdown'
@@ -423,8 +425,12 @@ function CharSelButton({
   const { key: characterKey } = database.teamChars.get(teamCharId)!
   const { gender } = useDBMeta()
   const onChangeTeamCharId = (teamCharId: string) => {
+    // (the member keeps its build: builds are the character's, whichever loadout it uses)
     database.teams.set(teamId, (team) => {
-      team.loadoutData[index] = { teamCharId } as LoadoutDatum
+      team.loadoutData[index] = {
+        ...team.loadoutData[index],
+        teamCharId,
+      } as LoadoutDatum
     })
   }
   const onActive = () => {
@@ -499,15 +505,26 @@ function CharSelButton({
           sx: fieldButtonSx,
         }}
       />
-      <BuildDropdown
+      <BuildPill
         teamId={teamId}
-        loadoutDatum={loadoutDatum}
-        dropdownBtnProps={{
-          fullWidth: true,
-          variant: 'text',
-          sx: fieldButtonSx,
-        }}
+        teamCharId={teamCharId}
+        fullWidth
+        sx={{ maxWidth: '100%' }}
+        footer={(close) => (
+          <Button
+            size="small"
+            color="inherit"
+            startIcon={<ViewModuleRoundedIcon />}
+            onClick={() => {
+              close()
+              openBuildStudio(teamId, teamCharId)
+            }}
+          >
+            {t('buildSwitch.manage', 'All builds…')}
+          </Button>
+        )}
       />
+
       {/* the first member is the on-field character; the others can take its place */}
       {index ? (
         <Button

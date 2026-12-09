@@ -53,7 +53,10 @@
     "exportCopy": "Copia negli appunti",
     "exportFile": "Salva come file",
     "exportCopied": "Squadra copiata negli appunti",
-    "exportCopyFailed": "Non è stato possibile copiarla negli appunti: salvata come file"
+    "exportCopyFailed": "Non è stato possibile copiarla negli appunti: salvata come file",
+    "exportAllBuilds": "Includi tutte le build salvate",
+    "exportAllBuildsOn": "Tutte le build di questi personaggi",
+    "exportAllBuildsOff": "Solo la build che usa ogni membro"
   },
   "exportModal": {
     "msg": "Dati della squadra copiati negli appunti.",
@@ -1125,7 +1128,13 @@
       "levelShort": "Liv.",
       "level": "Livello {{level}}",
       "levelBelow": "Livello {{level}}, sotto il {{max}} (la sua ascensione arriva fino a {{cap}})",
-      "enemyNowTip": "Il nemico ora"
+      "enemyNowTip": "Il nemico ora",
+      "compareCurrent": "Confronta con le build attuali",
+      "saveUpdateAsHint": "Aggiorna le build che questa squadra ha salvato prima ({{count}}) e salva le altre come «{{name}}». Niente passa da un personaggio all'altro.",
+      "saveNone": "Spunta i membri da salvare.",
+      "undoEquipPartial": "{{left}} di {{total}} modifiche si possono annullare: {{moved}} sono cambiate nel frattempo. Annulla rimette il resto e lascia quelle come sono.",
+      "undoEquipNone": "Tutto quello che Equipaggia ha spostato è cambiato nel frattempo: niente da rimettere.",
+      "undoDismiss": "Chiudi"
     },
     "editor": {
       "close": "Chiudi",
@@ -1764,7 +1773,7 @@
       "toOptimize": "{{count}} di {{total}} da ottimizzare",
       "weapon": "arma {{weapon}}/{{weapons}}",
       "noTeam": "Non è stato possibile calcolare la squadra.",
-      "allTc": "Ogni membro usa una build TC, che Ottimizza squadra lascia com'è. Passa i membri alle build equipaggiate, o usa KQM Theorycrafting.",
+      "allTc": "La build di ogni membro resta com'è: niente da ottimizzare. Scegli Ottimizza per un membro in Equipaggiamento della squadra, o usa KQM Theorycrafting.",
       "allSwitchedOff": "Tutti i membri sono disattivati: attivane alcuni in «Ottimizza l'equipaggiamento».",
       "share": "ricerca · {{percent}}%",
       "buildsImported": "Build importate",
@@ -2523,7 +2532,10 @@
         "selectedOnly": "Importa solo il membro selezionato",
         "memberLoaded": "Build della vetrina caricata",
         "memberUnavailable": "Build della vetrina non disponibile",
-        "teamLoaded": "Caricati {{loaded}} membri su {{total}}"
+        "teamLoaded": "Caricati {{loaded}} membri su {{total}}",
+        "snapshotIntro": "Leggi i totali delle statistiche di ogni membro dalla tua vetrina di Genshin (un'istantanea: non viene aggiunto nessun manufatto).",
+        "toInventory": "Vuoi i manufatti veri da ottimizzare? Importali nel tuo inventario",
+        "openSnapshot": "Statistiche da Enka"
       },
       "equipment": "Equipaggiamento",
       "weapon": "Arma",
@@ -2533,7 +2545,9 @@
       "changeWeapon": "Cambia arma, {{weapon}}",
       "run": "Calcola il DPS",
       "runNote": "Usa le build scelte per la squadra.",
-      "pageGap": "Queste statistiche sono per {{build}}; la pagina del personaggio ha {{page}}."
+      "pageGap": "Queste statistiche sono per {{build}}; la pagina del personaggio ha {{page}}.",
+      "backPending": "Quando applichi le modifiche questo membro torna a {{name}}.",
+      "backTo": "Torna a {{name}}"
     },
     "sheet": {
       "inspectTip": "Esamina la sua build qui sotto",
@@ -2596,7 +2610,9 @@
     "back": "Torna a {{name}}",
     "description": "L'ottimizzatore e il potenziatore di manufatti cercano tra i manufatti che possiedi, quindi serve una build reale. Passa questa configurazione alla sua build equipaggiata per usarli; la tua build theorycraft resta salvata e puoi sceglierla di nuovo dal menu delle build qui sopra.",
     "title": "Questa configurazione usa una build theorycraft",
-    "useEquipped": "Usa la build equipaggiata"
+    "useEquipped": "Usa la build equipaggiata",
+    "noArtifacts": "Questa build non ha manufatti tuoi",
+    "noArtifactsDesc": "L'ottimizzatore e il potenziatore di manufatti cercano tra i manufatti che possiedi, quindi servono l'equipaggiata o una build salvata del tuo equipaggiamento. Questa build resta tra le build salvate: sceglila di nuovo dal pulsante della build qui sopra."
   },
   "enemy": {
     "title": "Nemico",
@@ -2883,5 +2899,98 @@
       "fail": "Impossibile raggiungere Enka.Network. Riprova tra un momento."
     }
   },
-  "oldVersion": "Questa pagina usa una versione vecchia: ricarica per avere l'ultima"
+  "oldVersion": "Questa pagina usa una versione vecchia: ricarica per avere l'ultima",
+  "buildSwitch": {
+    "equippedName": "Equipaggiata",
+    "pillLabel": "Build: {{name}}. Cambia build",
+    "saved": "Build salvate",
+    "savedTip": "Le build che hai salvato: dai tuoi manufatti e dalla tua arma, oppure da roll e statistiche scritte a mano. Usarne una non cambia quello che i personaggi hanno equipaggiato.",
+    "search": "Cerca build",
+    "list": "Build",
+    "noMatch": "Nessuna build corrisponde",
+    "pieces": "{{count}}/5 manufatti",
+    "travelerShared": "Condivisa da tutti i Viaggiatori",
+    "ownBuild": "Di questa squadra",
+    "conflictTip": "Usa un pezzo di questa build in questa squadra: può indossarlo un solo personaggio. Ottimizza squadra lo lascia al primo membro.",
+    "kind": {
+      "equipped": "Equipaggiata",
+      "saved": "Salvata",
+      "directStats": "Statistiche dirette",
+      "import": "Importata",
+      "kqm": "KQM",
+      "tc": "Theorycraft"
+    },
+    "manage": "Tutte le build…"
+  },
+  "buildStudio": {
+    "missing": "Questo membro non è più nella squadra, oppure il suo personaggio è stato rimosso.",
+    "close": "Chiudi",
+    "newName": "Nuova build",
+    "title": "Build",
+    "new": "Nuova build",
+    "fromEquipped": "Copia dell'equipaggiamento attuale",
+    "empty": "Build salvata vuota",
+    "noSaved": "Ancora nessuna build salvata"
+  },
+  "loadoutSettings": {
+    "theorycraftBtn": "Theorycraft di questa build"
+  },
+  "scope": {
+    "snapshotDone": "Salvata come «{{name}}»",
+    "snapshotDetail": "La trovi in Build salvate",
+    "saved": "Stai modificando la build salvata «{{name}}»",
+    "equipped": "Stai modificando la build equipaggiata",
+    "savedTip": "Una modifica qui cambia solo questa build salvata: nessun pezzo passa da un personaggio all'altro.",
+    "equippedTravelerTip": "Una modifica qui equipaggia il pezzo, togliendolo a chi lo ha ora. Tutti gli elementi del Viaggiatore condividono questa build.",
+    "equippedTip": "Una modifica qui equipaggia il pezzo, togliendolo a chi lo ha ora.",
+    "equip": "Equipaggia questa build",
+    "snapshot": "Salva come build"
+  },
+  "equipDiff": {
+    "backupName": "Prima di equipaggiare {{team}}",
+    "title": "Equipaggia il risultato",
+    "close": "Chiudi",
+    "membersTip": "Ogni membro spuntato equipaggia i manufatti e l'arma del risultato. Un membro su una build salvata passa a quella equipaggiata; la build salvata resta.",
+    "fromSaved": "Passa dalla sua build salvata a quella equipaggiata",
+    "displacedTip": "Un pezzo viene tolto a chi lo indossa ora; quel personaggio riceve il pezzo che sostituisce (o niente). Le sue build salvate non cambiano.",
+    "backup": "Salva prima il loro equipaggiamento come build salvate",
+    "equipMember": "Equipaggia questo membro",
+    "noGearChange": "Indossa già questo equipaggiamento",
+    "starterWeapon": "Una nuova arma al Liv. 1",
+    "empty": "Vuoto",
+    "sharedWeapon": "Servirebbe una 2ª copia dell'arma: tiene la sua.",
+    "sharedKeeper": "Va a",
+    "giveHere": "Dalla a questo membro"
+  },
+  "kqmSave": {
+    "name": "KQM · {{team}}",
+    "done": "Salvata come «{{name}}»",
+    "doneDetail": "La trovi in Build salvate: confrontala o ritocca i suoi roll nella scheda Theorycraft",
+    "tip": "Tiene questa build KQM (livello 90, la sua costellazione e i talenti KQM) tra le build salvate del personaggio: confronta la tua build con lei o ritocca i suoi roll nella scheda Theorycraft.",
+    "saved": "Salvata",
+    "button": "Salva questa build"
+  },
+  "saveTargets": {
+    "saveMember": "Salva questo membro",
+    "how": "Salva come",
+    "update": "Aggiorna",
+    "updateTip": "Mette il risultato in «{{name}}» (nessun'altra squadra la usa). Ripristina rimette il suo equipaggiamento.",
+    "new": "Nuova build",
+    "sharedTip": "«{{name}}» è usata da un'altra squadra: Salva crea una nuova build."
+  },
+  "gearStrip": {
+    "locked": "Le build sono bloccate mentre Ottimizza squadra è in corso",
+    "title": "Equipaggiamento della squadra",
+    "choiceInfo": "Per ogni membro: Ottimizza lascia a Ottimizza squadra la scelta dei manufatti (e dell'arma, se permesso). Usa una build tiene la build che scegli così com'è: l'equipaggiata o una build salvata. La build scelta è quella della squadra: è anche quella nelle impostazioni della squadra.",
+    "choiceSummary": "{{optimizing}} da ottimizzare · {{kept}} su una build",
+    "collapse": "Mostra meno",
+    "expand": "Mostra ogni membro",
+    "optimize": "Ottimizza",
+    "choiceLabel": "Equipaggiamento di {{character}}",
+    "optimizeTip": "Ottimizza squadra sceglie i suoi manufatti (e l'arma, se permesso)",
+    "useBuild": "Usa una build",
+    "useBuildTip": "Tiene la build che scegli così com'è: l'equipaggiata o una build salvata",
+    "conflictWeapon": "Arma",
+    "conflictTip": "Un pezzo lo può indossare un solo personaggio: Ottimizza squadra lo lascia al primo, gli altri partono senza."
+  }
 }

@@ -99,6 +99,7 @@ const mockDatabase = {
 
 vi.mock('@genshin-optimizer/common/database-ui', () => ({
   useDataManagerEntries: () => optConfigEntries,
+  useDataManagerValues: () => [],
 }))
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => mockDatabase,
@@ -112,6 +113,14 @@ const mockSaveTeamResult = vi.fn()
 vi.mock('./apply', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   changedMembers: () => ['Sandrone'],
+  saveTargets: () => [
+    {
+      characterKey: 'Sandrone',
+      teamCharId: 'teamchar_sandrone',
+      updatable: false,
+      teamMade: false,
+    },
+  ],
   equipChanges: () => [],
   equipTeamResult: vi.fn(),
   saveTeamResult: (...args: unknown[]) => mockSaveTeamResult(...args),

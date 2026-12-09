@@ -30,6 +30,10 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext, type SetBuildTcAction } from '../BuildTcContext'
+import {
+  buildBeforeTc,
+  previousBuildDatum,
+} from '../CharacterDisplay/Tabs/TabTheorycraft/buildBeforeTc'
 import { characterLevelsText } from './BuildCharacterNotice'
 import { buildCharacterGap } from './buildCharacter'
 import { DirectStatsEnkaImport } from './DirectStatsEnkaImport'
@@ -149,6 +153,10 @@ function DirectStatsEditor({
   const { teamCharId, characterKey, loadoutDatum, isTc } = member
   const draft = edits[teamCharId] ?? initial[teamCharId]
   const restoreEquipped = equipped.has(teamCharId)
+  const backName = database.teams.getActiveBuildName({
+    ...loadoutDatum,
+    ...buildBeforeTc(database, loadoutDatum),
+  })
   const canRestore =
     isTc && !!database.buildTcs.get(loadoutDatum.buildTcId)?.directStats
   const pending = members.filter(
@@ -243,7 +251,10 @@ function DirectStatsEditor({
         if (id)
           team.loadoutData[index] = { ...slot, buildType: 'tc', buildTcId: id }
         else if (equipped.has(slot.teamCharId))
-          team.loadoutData[index] = { ...slot, buildType: 'equipped' }
+          team.loadoutData[index] = {
+            ...slot,
+            ...previousBuildDatum(buildBeforeTc(database, slot)),
+          }
       })
     })
     onClose()
@@ -356,10 +367,11 @@ function DirectStatsEditor({
           >
             {restoreEquipped ? (
               <Alert severity="info">
-                {t(
-                  'teamOpt.directStats.equippedPending',
-                  'This member will use their equipped build when you apply the changes.'
-                )}
+                {t('teamOpt.directStats.backPending', {
+                  defaultValue:
+                    'This member goes back to {{name}} when you apply the changes.',
+                  name: backName,
+                })}
               </Alert>
             ) : (
               <Stack spacing={1.5}>
@@ -502,7 +514,10 @@ function DirectStatsEditor({
           >
             {restoreEquipped
               ? t('teamOpt.directStats.undoEquipped', 'Keep direct stats')
-              : t('teamOpt.directStats.equipped', 'Use equipped build')}
+              : t('teamOpt.directStats.backTo', {
+                  defaultValue: 'Back to {{name}}',
+                  name: backName,
+                })}
           </Button>
         )}
         <Button color="inherit" onClick={onClose}>

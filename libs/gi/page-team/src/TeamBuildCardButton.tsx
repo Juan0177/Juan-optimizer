@@ -23,8 +23,8 @@ export function TeamBuildCardButton() {
       disabledReason={
         loadoutDatum.buildType === 'tc'
           ? t(
-              'buildCard.tcBuild',
-              'A theorycraft build has no artifacts to show on a card'
+              'buildCard.noArtifacts',
+              'This build has no artifacts of yours to show on a card'
             )
           : undefined
       }

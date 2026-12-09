@@ -474,7 +474,12 @@ function CompareWeaponModal({
               </CardThemed>
               {oldId === 'tc' ? (
                 <Typography variant="h6" textAlign="center" color="info">
-                  <SqBadge>{t('buildDisplay.tcWeapon')}</SqBadge>
+                  <SqBadge>
+                    {t(
+                      'buildDisplay.weaponNotOwned',
+                      'Not one of your weapons'
+                    )}
+                  </SqBadge>
                 </Typography>
               ) : (
                 <WeaponCard weaponId={oldId!} onDelete={deleteWeapon} />

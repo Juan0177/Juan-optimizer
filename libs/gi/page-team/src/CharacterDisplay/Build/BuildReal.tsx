@@ -21,6 +21,7 @@ import {
   EquipBuildModal,
   EquippedGrid,
   TeammateEquippedAlert,
+  useBuildDelete,
   WeaponCardNano,
 } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
@@ -32,6 +33,7 @@ import {
   Grid,
   IconButton,
 } from '@mui/material'
+import type { ReactNode } from 'react'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,13 +41,23 @@ export default function BuildReal({
   buildId,
   active = false,
   onChangeBuild,
+  badges,
+  editing,
+  onEditingChange,
 }: {
   buildId: string
   active?: boolean
   onChangeBuild?: () => void
+  badges?: ReactNode
+  /** Its editor open (a new build opens in it), when the parent keeps that */
+  editing?: boolean
+  onEditingChange?: (editing: boolean) => void
 }) {
   const { t } = useTranslation('build')
-  const [open, onOpen, onClose] = useBoolState()
+  const [ownOpen, onOwnOpen, onOwnClose] = useBoolState()
+  const open = editing ?? ownOpen
+  const onOpen = onEditingChange ? () => onEditingChange(true) : onOwnOpen
+  const onClose = onEditingChange ? () => onEditingChange(false) : onOwnClose
   const {
     teamId,
     teamCharId,
@@ -87,10 +99,8 @@ export default function BuildReal({
         location: charKeyToLocCharKey(characterKey),
       })
   }
-  const onRemove = () => {
-    //TODO: prompt user for removal
-    database.builds.remove(buildId)
-  }
+  const { request: requestDelete, dialog: deleteDialog } = useBuildDelete()
+  const onRemove = () => requestDelete({ kind: 'build', id: buildId }, name)
   const copyToTc = () => {
     const newBuildTcId = database.buildTcs.newFromBuild(
       characterKey,
@@ -109,8 +119,10 @@ export default function BuildReal({
     database.builds.new({
       characterKey,
       name: t('buildRealCard.copy.nameReal', { name }),
+      description,
       artifactIds,
       weaponId,
+      srcTeamCharId: srcTeamCharId ?? teamCharId,
     })
 
   const { weaponUsedInTeamCharKey, artUsedInTeamCharKeys } = useEquippedInTeam(
@@ -122,6 +134,7 @@ export default function BuildReal({
   const [show, onShow, onHide] = useBoolState()
   return (
     <>
+      {deleteDialog}
       <ModalWrapper open={open} onClose={onClose}>
         <BuildEditor key={buildId} buildId={buildId} onClose={onClose} />
       </ModalWrapper>
@@ -139,6 +152,7 @@ export default function BuildReal({
         name={name}
         description={description}
         source={source}
+        badges={badges}
         active={active}
         onEdit={onOpen}
         onActive={onActive}

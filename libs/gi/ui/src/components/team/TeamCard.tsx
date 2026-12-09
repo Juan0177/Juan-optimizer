@@ -20,8 +20,10 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import AddIcon from '@mui/icons-material/Add'
+import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
+import ScienceIcon from '@mui/icons-material/Science'
 import {
   alpha,
   Box,
@@ -519,6 +521,34 @@ function Member({
             >
               <ElementIcon ele={element} iconProps={{ fontSize: 'inherit' }} />
             </Box>
+            {/* on a saved build, of its own gear or theorycraft (Equipped: no mark) */}
+            {loadoutDatum.buildType !== 'equipped' && (
+              <Box
+                className="tm-build"
+                role="img"
+                aria-label={t('page_teams:card.onSaved', 'On a saved build')}
+                sx={{
+                  position: 'absolute',
+                  top: 6,
+                  right: 6,
+                  width: 24,
+                  height: 24,
+                  display: 'grid',
+                  placeItems: 'center',
+                  borderRadius: '50%',
+                  bgcolor: darkChip,
+                  color:
+                    loadoutDatum.buildType === 'real' ? '#7fb0ea' : '#c49bf0',
+                  fontSize: 15,
+                }}
+              >
+                {loadoutDatum.buildType === 'real' ? (
+                  <BookmarkRoundedIcon fontSize="inherit" />
+                ) : (
+                  <ScienceIcon fontSize="inherit" />
+                )}
+              </Box>
+            )}
             {character && (
               <Box
                 className="tm-cons"
