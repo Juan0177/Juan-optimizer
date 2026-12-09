@@ -1,0 +1,41 @@
+# JuanLab: manda su Discord (#changelog) le voci nuove del changelog del sito, quelle inglesi di
+# libs/gi/localization/assets/locales/en/juanlab.json (il server Discord è in inglese).
+# - A ogni push su `juanlab` che cambia quel file: le voci che prima non c'erano (stessa data e titolo), dalla più vecchia.
+# - A mano (Actions > "JuanLab - changelog su Discord" > Run workflow): rimanda la voce più recente.
+# - Serve il secret CHANGELOG_DISCORD_WEBHOOK (l'URL del webhook di #changelog); senza, non invia niente.
+name: JuanLab - changelog su Discord
+
+on:
+  push:
+    branches:
+      - juanlab
+    paths:
+      - libs/gi/localization/assets/locales/en/juanlab.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: juanlab-changelog
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Voci nuove del changelog su Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 .github/juanlab/changelog-discord.py --latest
+          else
+            python3 .github/juanlab/changelog-discord.py --before "$BEFORE" --after HEAD
+          fi
