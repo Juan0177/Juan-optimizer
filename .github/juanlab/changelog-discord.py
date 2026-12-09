@@ -4,7 +4,10 @@ JuanLab: posts the site's new changelog entries (the English ones in the localiz
 same the home page shows) to Discord's #changelog. Run by .github/workflows/juanlab-changelog.yml.
 
 The entries posted are those in --after that --before did not have (same date and title), oldest first;
-with --latest, only the newest entry (to send it again by hand). Without DISCORD_WEBHOOK nothing is posted.
+with --latest, only the newest entry (to send it again by hand).
+
+Posted by the JuanLab bot (DISCORD_BOT_TOKEN secret, CHANGELOG_CHANNEL_ID repository variable: the same bot as
+the sync decisions), else by a webhook (DISCORD_WEBHOOK); with neither nothing is posted.
 """
 import argparse
 import json
@@ -70,13 +73,17 @@ def embed(entry: dict, labels: dict) -> dict:
     }
 
 
-def post(url: str, payload: dict) -> None:
-    request = urllib.request.Request(
-        url + '?wait=true',
-        data=json.dumps(payload).encode(),
-        method='POST',
-        headers={'Content-Type': 'application/json', 'User-Agent': 'JuanLab changelog (github.com/Juan0177/Juan-optimizer)'},
-    )
+def post(target: tuple[str, str], payload: dict) -> None:
+    """`target`: ('bot', '<token>|<channel id>') or ('webhook', '<url>')."""
+    kind, value = target
+    headers = {'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://github.com/Juan0177/Juan-optimizer, 1.0)'}
+    if kind == 'bot':
+        token, channel = value.split('|', 1)
+        url = f'https://discord.com/api/v10/channels/{channel}/messages'
+        headers['Authorization'] = f'Bot {token}'
+    else:
+        url = value + '?wait=true'
+    request = urllib.request.Request(url, data=json.dumps(payload).encode(), method='POST', headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         response.read()
 
@@ -119,13 +126,20 @@ def main() -> int:
         for payload in payloads:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
-    url = os.environ.get('DISCORD_WEBHOOK', '').strip()
-    if not url:
-        print('::warning::The CHANGELOG_DISCORD_WEBHOOK secret is missing: no changelog sent.')
+    token = os.environ.get('DISCORD_BOT_TOKEN', '').strip()
+    channel = os.environ.get('CHANGELOG_CHANNEL_ID', '').strip()
+    webhook = os.environ.get('DISCORD_WEBHOOK', '').strip()
+    if token and channel:
+        target = ('bot', f'{token}|{channel}')
+    elif webhook:
+        target = ('webhook', webhook)
+    else:
+        print('::warning::The CHANGELOG_CHANNEL_ID variable (with the DISCORD_BOT_TOKEN secret) or the '
+              'CHANGELOG_DISCORD_WEBHOOK secret is missing: no changelog sent.')
         return 0
     for payload in payloads:
         try:
-            post(url, payload)
+            post(target, payload)
         except urllib.error.HTTPError as error:
             print(f'::error::Discord refused the changelog ({error.code}): {error.read().decode(errors="replace")[:300]}')
             return 1
