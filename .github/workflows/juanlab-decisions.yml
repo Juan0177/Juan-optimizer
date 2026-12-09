@@ -1,0 +1,45 @@
+# JuanLab: quando una issue riceve l'etichetta `decisione` (una scelta che il sync programmato di Stellar non
+# può fare da solo), il bot di Discord la manda nel canale delle decisioni con un pulsante per opzione.
+# I clic arrivano al Worker di JuanLab (/discord/interactions), che scrive la scelta come commento nella issue.
+# - Servono il secret DISCORD_BOT_TOKEN e le variabili DISCORD_CHANNEL_ID e DISCORD_USER_ID; senza, non invia niente.
+# - A mano (Actions > "JuanLab - decisioni su Discord" > Run workflow) per rimandare il messaggio di una issue.
+name: JuanLab - decisioni su Discord
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Numero della issue
+        required: true
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'decisione'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/juanlab
+      - name: Dati della issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          gh api "repos/${{ github.repository }}/issues/$NUMBER" > issue.json
+      - name: Messaggio su Discord
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ vars.DISCORD_CHANNEL_ID }}
+          DISCORD_USER_ID: ${{ vars.DISCORD_USER_ID }}
+        run: |
+          export ISSUE_NUMBER="$(jq -r .number issue.json)" ISSUE_TITLE="$(jq -r .title issue.json)"
+          export ISSUE_URL="$(jq -r .html_url issue.json)" ISSUE_BODY="$(jq -r '.body // ""' issue.json)"
+          python3 .github/juanlab/decision-discord.py
