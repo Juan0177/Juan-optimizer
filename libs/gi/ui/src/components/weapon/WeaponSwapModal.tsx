@@ -24,7 +24,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { allRarityKeys } from '@genshin-optimizer/gi/consts'
 import { initialWeapon } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useTeammateGear } from '@genshin-optimizer/gi/db-ui'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
@@ -56,6 +56,7 @@ import {
   weaponSortMap,
 } from '../../util'
 import { CompareBuildWrapper } from '../build/CompareBuildWrapper'
+import { TeammateBadge } from '../TeammateBadge'
 import { WeaponCard } from './WeaponCard'
 import { WeaponEditor } from './WeaponEditor'
 import { WeaponSelectionModal } from './WeaponSelectionModal'
@@ -92,6 +93,7 @@ function WeaponSwapModalContent({
     'weaponNames_gen',
   ])
   const database = useDatabase()
+  const teammates = useTeammateGear()
   const [newWeaponModalShow, setnewWeaponModalShow] = useState(false)
 
   const [editWeaponId, setEditWeaponId] = useState('')
@@ -284,6 +286,7 @@ function WeaponSwapModalContent({
                   md={4}
                   lg={3}
                   sx={(theme) => ({
+                    position: 'relative',
                     ...(weaponId === id && {
                       '> .MuiCard-root': {
                         outline: `solid ${theme.palette.warning.main}`,
@@ -297,6 +300,9 @@ function WeaponSwapModalContent({
                       weaponId === id ? undefined : () => setSwapWeaponId(id)
                     }
                   />
+                  {teammates.has(id) && (
+                    <TeammateBadge characterKey={teammates.get(id)!} />
+                  )}
                 </Grid>
               ))}
             </Grid>

@@ -19,8 +19,10 @@ import type { dataContextObj } from '@genshin-optimizer/gi/ui'
 import {
   DataContext,
   getTeamDataCalc,
+  HitModeToggle,
   initialBuildStatus,
   optimizeNodesForScaling,
+  ReactionToggle,
   StatDisplayComponent,
 } from '@genshin-optimizer/gi/ui'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
@@ -28,19 +30,32 @@ import {
   getBuildTcArtifactData,
   getBuildTcWeaponData,
 } from '@genshin-optimizer/gi/wr'
-import { Box, Button, CardContent, Grid, Skeleton, Stack } from '@mui/material'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import {
+  Box,
+  Button,
+  CardContent,
+  Grid,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@mui/material'
 import { useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BuildKindIcon } from '../../../BuildSwitcher'
 import { BuildTcContext } from '../../../BuildTcContext'
 import CharacterProfileCard from '../../../CharProfileCard'
 import { DirectStatsButton } from '../../../TeamOptimize/DirectStatsButton'
 import useCompareData from '../../../useCompareData'
 import BonusStatsModal from '../../BonusStatsModal'
+import CompareBtn from '../../CompareBtn'
 import { CustomMultiTargetModal } from '../../CustomMultiTarget/CustomMultiTargetModal'
 import OptimizationTargetSelector from '../TabOptimize/Components/OptimizationTargetSelector'
 import StatFilterCard from '../TabOptimize/Components/StatFilterCard'
 import { SubstatValueCard } from '../TabUpgradeOpt/SubstatValueCard'
 import { ArtifactMainStatAndSetEditor } from './ArtifactMainStatAndSetEditor'
 import { ArtifactSubCard } from './ArtifactSubCard'
+import { buildBeforeTc, previousBuildDatum } from './buildBeforeTc'
 import { DistributeCard } from './DistributeCard'
 import { TcHeader } from './TcHeader'
 import { tcRollCapacity, tcRollsUsed } from './tcRolls'
@@ -51,24 +66,103 @@ export default function TabTheorycraft() {
 }
 
 function DirectStatsOverview() {
+  const { t } = useTranslation(['page_character', 'page_team'])
   const database = useDatabase()
-  const { teamId, teamCharId } = useContext(TeamCharacterContext)
+  const { teamId, teamCharId, loadoutDatum } = useContext(TeamCharacterContext)
+  const { buildTc } = useContext(BuildTcContext)
   const compareData = useCompareData()
   const data = useContext(DataContext)
   const members = teamOptMembers(database, teamId).filter(
     (member) => member.teamCharId === teamCharId
   )
+  const back = buildBeforeTc(database, loadoutDatum)
+  const backName = database.teams.getActiveBuildName(
+    { ...loadoutDatum, ...back },
+    t('tabTheorycraft.equipped', 'Equipped')
+  )
   return (
-    <Stack spacing={1.5} alignItems="flex-start">
-      <DirectStatsButton teamId={teamId} members={members} />
-      <Box sx={{ width: '100%' }}>
-        <DataContext.Provider value={{ ...data, compareData }}>
-          <StatDisplayComponent
-            columns={{ xs: 1, sm: 2, lg: 3 }}
-            BonusStatEditor={BonusStatsModal}
-            CustomMTargetEditor={CustomMultiTargetModal}
-          />
-        </DataContext.Provider>
+    <Stack spacing={1}>
+      <CardThemed bgt="light">
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.25,
+            py: 1.25,
+            '&:last-child': { pb: 1.25 },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.25,
+              flexWrap: 'wrap',
+            }}
+          >
+            <BuildKindIcon kind="directStats" />
+            <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 600 }} noWrap>
+                {buildTc.name ||
+                  t('page_team:buildSwitch.kind.directStats', 'Direct stats')}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t(
+                  'tabTheorycraft.directStatsWhatIf',
+                  'Stat totals typed in or read from Enka: nothing gets equipped.'
+                )}
+              </Typography>
+            </Box>
+            <DirectStatsButton teamId={teamId} members={members} />
+            <Button
+              startIcon={<ArrowBackIcon />}
+              onClick={() =>
+                database.teams.setLoadoutDatum(
+                  teamId,
+                  teamCharId,
+                  previousBuildDatum(back)
+                )
+              }
+            >
+              {t('tabTheorycraft.back', {
+                defaultValue: 'Back to {{name}}',
+                name: backName,
+              })}
+            </Button>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
+            <HitModeToggle size="small" />
+            <ReactionToggle size="small" />
+            <Box sx={{ ml: { md: 'auto' } }}>
+              <CompareBtn />
+            </Box>
+          </Box>
+        </CardContent>
+      </CardThemed>
+      <Box>
+        <Grid container spacing={1} sx={{ justifyContent: 'center' }}>
+          <Grid item xs={8} sm={8} md={3} lg={2.3}>
+            <CharacterProfileCard />
+          </Grid>
+          <Grid item xs={12} sm={12} md={9} lg={9.7}>
+            <CardThemed bgt="light" sx={{ height: '100%', p: 1 }}>
+              <DataContext.Provider value={{ ...data, compareData }}>
+                <StatDisplayComponent
+                  columns={{ xs: 1, sm: 1, md: 2, lg: 2, xl: 3 }}
+                  BonusStatEditor={BonusStatsModal}
+                  CustomMTargetEditor={CustomMultiTargetModal}
+                />
+              </DataContext.Provider>
+            </CardThemed>
+          </Grid>
+        </Grid>
       </Box>
     </Stack>
   )

@@ -79,7 +79,9 @@ export const UseTeammateArt = memo(function UseTeammateArt({
                     </Grid>
                   ) : (
                     <Typography>
-                      <SqBadge sx={{ width: '100%' }}>{t('tcBadge')}</SqBadge>
+                      <SqBadge sx={{ width: '100%' }}>
+                        {t('noArtifactsBadge', 'No artifacts of yours')}
+                      </SqBadge>
                     </Typography>
                   )}
                 </CardThemed>

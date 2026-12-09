@@ -1,7 +1,8 @@
-import { type TeamOptMember } from '@genshin-optimizer/engine/team'
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterName,
+  EnkaImportButton,
   enkaErrorMessage,
   fetchEnkaShowcase,
   readEnkaUid,
@@ -111,9 +112,30 @@ export function DirectStatsEnkaImport({
       >
         <Typography sx={type.label}>
           {t(
-            'teamOpt.directStats.enka.intro',
-            'Load matching builds from your Genshin showcase.'
-          )}
+            'teamOpt.directStats.enka.snapshotIntro',
+            'Read each member’s stat totals from your Genshin showcase (a snapshot: no artifacts are added).'
+          )}{' '}
+          <EnkaImportButton
+            size="small"
+            variant="text"
+            color="inherit"
+            startIcon={null}
+            label={t(
+              'teamOpt.directStats.enka.toInventory',
+              'Want the real artifacts to optimize? Import them to your inventory'
+            )}
+            sx={{
+              p: 0,
+              minWidth: 0,
+              minHeight: 0,
+              verticalAlign: 'baseline',
+              fontSize: 'inherit',
+              fontWeight: 600,
+              textDecoration: 'underline',
+              textUnderlineOffset: 2,
+              '&:hover': { bgcolor: 'transparent' },
+            }}
+          />
         </Typography>
         <Button
           ref={trigger}
@@ -136,7 +158,7 @@ export function DirectStatsEnkaImport({
             setOpen(!open)
           }}
         >
-          {t('teamOpt.directStats.enka.open', 'Import from Enka')}
+          {t('teamOpt.directStats.enka.openSnapshot', 'Stats from Enka')}
         </Button>
       </Stack>
       <Box id="direct-stats-enka" hidden={!open} sx={{ mt: 1.25 }}>

@@ -1,32 +1,48 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
 import BorderColorIcon from '@mui/icons-material/BorderColor'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
 import PersonIcon from '@mui/icons-material/Person'
-import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore'
+import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded'
 import type { Theme } from '@mui/material'
 import { Box, Button, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BuildPill } from '../BuildSwitcher'
 import { ellipsisSx, fieldButtonSx } from '../fieldButtonSx'
-import { BuildsEditorModal } from './BuildsEditorModal'
+import { openBuildStudio } from './BuildStudio'
 import { LoadoutEditorModal } from './LoadoutEditorModal'
 
 /**
- * The open member's loadout and build, as two quiet field-like choosers (the look of the select
- * fields on the Talents tab): the loadout opens its editor, the build opens the build list.
+ * The open member's build (the switcher, and the studio for every build) and, quieter, its loadout:
+ * the buffs and optimizer settings it uses.
  */
 export function LoadoutHeader() {
-  const { teamChar, loadoutDatum } = useContext(TeamCharacterContext)
-  const database = useDatabase()
+  const { teamId, teamChar, teamCharId } = useContext(TeamCharacterContext)
   const { t } = useTranslation('page_team')
   const [showLoadout, onShowLoadout, onCloseLoadout] = useBoolState()
-  const [showBuild, onShowBuild, onCloseBuild] = useBoolState()
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
+    <Box sx={{ display: 'flex', gap: 1, minWidth: 0, alignItems: 'center' }}>
+      <BuildPill
+        teamId={teamId}
+        teamCharId={teamCharId}
+        sx={{ flex: { xs: '1 1 0', md: '0 1 auto' }, maxWidth: { md: 320 } }}
+        footer={(close) => (
+          <Button
+            size="small"
+            color="inherit"
+            startIcon={<ViewModuleRoundedIcon />}
+            onClick={() => {
+              close()
+              openBuildStudio(teamId, teamCharId)
+            }}
+          >
+            {t('buildSwitch.manage', 'All builds…')}
+          </Button>
+        )}
+      />
       <BootstrapTooltip
         placement="top"
         title={
@@ -48,27 +64,6 @@ export function LoadoutHeader() {
         </Button>
       </BootstrapTooltip>
       <LoadoutEditorModal open={showLoadout} onClose={onCloseLoadout} />
-      <BootstrapTooltip
-        placement="top"
-        title={
-          <TooltipTitle
-            title={t('buildInfo.editorTitle')}
-            description={teamChar.description}
-          />
-        }
-      >
-        <Button
-          startIcon={<CheckroomIcon />}
-          endIcon={<UnfoldMoreIcon />}
-          sx={chooserSx}
-          onClick={onShowBuild}
-        >
-          <Box component="span" sx={ellipsisSx}>
-            {database.teams.getActiveBuildName(loadoutDatum)}
-          </Box>
-        </Button>
-      </BootstrapTooltip>
-      <BuildsEditorModal open={showBuild} onClose={onCloseBuild} />
     </Box>
   )
 }

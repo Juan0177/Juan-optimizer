@@ -17,7 +17,7 @@ import {
   type ArtifactSlotKey,
   allArtifactSlotKeys,
 } from '@genshin-optimizer/gi/consts'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useTeammateGear } from '@genshin-optimizer/gi/db-ui'
 import {
   type FilterOption,
   initialFilterOption,
@@ -48,6 +48,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CompareBuildWrapper } from '../build/CompareBuildWrapper'
+import { TeammateBadge } from '../TeammateBadge'
 import { ArtifactCard } from './ArtifactCard'
 import { ArtifactFilterDisplay } from './ArtifactFilterDisplay'
 import { ArtifactEditor } from './editor'
@@ -79,6 +80,7 @@ function ArtifactSwapModalContent({
 }: ArtifactSwapModalProps) {
   const { t } = useTranslation(['page_character', 'artifact'])
   const database = useDatabase()
+  const teammates = useTeammateGear()
 
   const filterOptionReducer = useCallback(
     (state: FilterOption, action: Partial<FilterOption>) => ({
@@ -284,6 +286,7 @@ function ArtifactSwapModalContent({
                     key={id}
                     xs={1}
                     sx={(theme) => ({
+                      position: 'relative',
                       ...(artId === id && {
                         '> .MuiCard-root': {
                           outline: `solid ${theme.palette.warning.main}`,
@@ -297,6 +300,9 @@ function ArtifactSwapModalContent({
                         artId === id ? undefined : () => setSwapArtId(id)
                       }
                     />
+                    {teammates.has(id) && (
+                      <TeammateBadge characterKey={teammates.get(id)!} />
+                    )}
                   </Grid>
                 ))}
               </Grid>

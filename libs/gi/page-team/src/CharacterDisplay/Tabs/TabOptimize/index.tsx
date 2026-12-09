@@ -1178,13 +1178,13 @@ function CopyTcButton({ build }: { build: GeneratedBuild }) {
         startIcon={<Science />}
         onClick={onShowTcPrompt}
       >
-        {t('createBuildTc.button')}
+        {t('createBuildTc.theorycraftThis', 'Theorycraft this build')}
       </Button>
       {/* TODO: Dialog Wanted to use a Dialog here, but was having some weird issues with closing out of it */}
       <ModalWrapper open={showTcPrompt} onClose={OnHideTcPrompt}>
         <CardThemed>
           <CardHeader
-            title={t('createBuildTc.title')}
+            title={t('createBuildTc.theorycraftThis', 'Theorycraft this build')}
             action={
               <IconButton onClick={OnHideTcPrompt}>
                 <CloseIcon />
@@ -1195,13 +1195,18 @@ function CopyTcButton({ build }: { build: GeneratedBuild }) {
           <CardContent
             sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
           >
-            <Typography>{t('createBuildTc.desc')}</Typography>
+            <Typography>
+              {t(
+                'createBuildTc.copyDesc',
+                'Copies this build to a new saved build whose rolls you can tweak on the Theorycraft tab.'
+              )}
+            </Typography>
             <TextField
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
               margin="dense"
-              label={t('createBuildTc.label')}
+              label={t('createBuildTc.name', 'Build name')}
               fullWidth
             />
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>

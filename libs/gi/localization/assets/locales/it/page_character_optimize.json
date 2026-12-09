@@ -397,5 +397,6 @@
     "noBuildDetail": "{{value}} combinazioni verificate · nessuna rispetta i requisiti dei set di manufatti e delle statistiche, prova ad allentarli",
     "tested": "{{value}} provate"
   },
-  "statValuePlaceholder": "Valore"
+  "statValuePlaceholder": "Valore",
+  "noArtifactsBadge": "Nessun manufatto tuo"
 }

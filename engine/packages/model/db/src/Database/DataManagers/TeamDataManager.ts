@@ -45,6 +45,12 @@ import {
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
 import { membersAttacksOnly } from './teamAttacks'
+import { validateImportedFrom, validateVersionCons } from './teamFields'
+import {
+  importedLoadoutData,
+  isolatedLoadoutData,
+  slotPreviousBuild,
+} from './teamLoadouts'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
@@ -115,6 +121,8 @@ export class TeamDataManager extends DataManager<
     if (!Array.isArray(loadoutData))
       loadoutData = range(0, 3).map(() => undefined)
 
+    // (what the team held before this change: a member moving onto a theorycraft build remembers it)
+    const before = key ? this.get(key)?.loadoutData : undefined
     loadoutData = range(0, 3).map((ind) => {
       const loadoutDatum = loadoutData[ind]
       if (!loadoutDatum || typeof loadoutDatum !== 'object') return undefined
@@ -179,6 +187,11 @@ export class TeamDataManager extends DataManager<
         if (compareType === 'tc') compareType = 'equipped'
       }
 
+      const previousBuild =
+        buildType === 'tc'
+          ? slotPreviousBuild(this.database, loadoutDatum, before, teamChar.key)
+          : undefined
+
       return {
         teamCharId,
         buildType,
@@ -188,6 +201,7 @@ export class TeamDataManager extends DataManager<
         compareType,
         compareBuildId,
         compareBuildTcId,
+        ...(previousBuild && { previousBuild }),
       } as LoadoutDatum
     })
 
@@ -262,46 +276,10 @@ export class TeamDataManager extends DataManager<
     }
     if (validated.versionOf && showInTeams === true)
       validated.showInTeams = true
-    if (importedFrom && typeof importedFrom === 'object') {
-      const text = (v: unknown, max: number) =>
-        typeof v === 'string' && v.length <= max ? v : undefined
-      const name = text(importedFrom.name, 60)
-      const url = text(importedFrom.url, 500)
-      const positive = (value: unknown) =>
-        typeof value === 'number' && Number.isFinite(value) && value > 0
-          ? value
-          : undefined
-      const dps = positive(importedFrom.referenceDps)
-      const damage = positive(importedFrom.referenceDamage)
-      const rotationSeconds = positive(importedFrom.referenceRotationSeconds)
-      const note = text(importedFrom.referenceNote, 200)
-      const added = Array.isArray(importedFrom.added)
-        ? importedFrom.added.filter((k) => allCharacterKeys.includes(k))
-        : []
-      validated.importedFrom = {
-        ...(name ? { name } : {}),
-        ...(url?.startsWith('https://') ? { url } : {}),
-        ...(dps ? { referenceDps: dps } : {}),
-        ...(damage ? { referenceDamage: damage } : {}),
-        ...(rotationSeconds
-          ? { referenceRotationSeconds: rotationSeconds }
-          : {}),
-        ...(note ? { referenceNote: note } : {}),
-        ...(added.length ? { added } : {}),
-      }
-    }
-    if (validated.versionOf && versionCons && typeof versionCons === 'object') {
-      const cons = Object.fromEntries(
-        Object.entries(versionCons).filter(
-          ([k, n]) =>
-            allCharacterKeys.includes(k as CharacterKey) &&
-            Number.isInteger(n) &&
-            (n as number) >= 0 &&
-            (n as number) <= 6
-        )
-      )
-      if (Object.keys(cons).length) validated.versionCons = cons
-    }
+    const imported = validateImportedFrom(importedFrom)
+    if (imported) validated.importedFrom = imported
+    const cons = validated.versionOf && validateVersionCons(versionCons)
+    if (cons) validated.versionCons = cons
     const equipmentUndo = teamEquipmentUndoSchema.safeParse(
       (obj as Team).equipmentUndo
     )
@@ -427,7 +405,11 @@ export class TeamDataManager extends DataManager<
     super.clear()
   }
 
-  duplicate(teamId: string): string {
+  /** A copy of the team; `isolateLoadouts`: on copies of its loadouts (a KQM version shares them) */
+  duplicate(
+    teamId: string,
+    { isolateLoadouts = false }: { isolateLoadouts?: boolean } = {}
+  ): string {
     const teamRaw = this.database.teams.get(teamId)
     if (!teamRaw) return ''
     const team = deepClone(teamRaw)
@@ -437,6 +419,8 @@ export class TeamDataManager extends DataManager<
     delete team.savedOptimization
     for (const document of Object.values(team.rotationDocuments ?? {}))
       delete document.Draft
+    if (isolateLoadouts)
+      team.loadoutData = isolatedLoadoutData(this.database, team.loadoutData)
     return this.new(team)
   }
   export(
@@ -467,7 +451,8 @@ export class TeamDataManager extends DataManager<
           loadoutData?.teamCharId &&
           this.database.teamChars.export(
             loadoutData?.teamCharId,
-            loadoutDataExportSetting[i]
+            loadoutDataExportSetting[i],
+            loadoutData
           )
       ),
     }
@@ -528,17 +513,16 @@ export class TeamDataManager extends DataManager<
       ''
     )
     if (!team) return ''
+    const imported = importedLoadoutData(this.database, loadoutData)
     return this.new({
       ...team,
       name: `${typeof rest.name === 'string' ? rest.name : team.name} (Imported)`,
       lastEdit: Date.now(),
-      loadoutData: loadoutData.map((entry) =>
-        entry == null
-          ? undefined
-          : ({
-              teamCharId: this.database.teamChars.import(entry),
-            } as LoadoutDatum)
-      ),
+      loadoutData: imported.loadoutData,
+      // (members on the exporter's builds: Team optimize offers each the player's own gear)
+      ...(imported.onImported && !team.importedFrom
+        ? { importedFrom: {} }
+        : {}),
     })
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult): void {

@@ -7,6 +7,8 @@ import type {
 import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { TeamDelModal } from '@genshin-optimizer/gi/ui'
+import CheckBoxIcon from '@mui/icons-material/CheckBox'
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
@@ -15,6 +17,7 @@ import type { ButtonProps } from '@mui/material'
 import {
   Box,
   Button,
+  Divider,
   ListItemIcon,
   ListItemText,
   Menu,
@@ -37,6 +40,8 @@ export function TeamActions({ teamId }: { teamId: string }) {
   const noChars = team.loadoutData.every((id) => !id)
   const [showDel, onShowDel, onHideDel] = useBoolState()
   const [exportAnchor, setExportAnchor] = useState<HTMLElement>()
+  // (each member's build in use, or every build of the characters)
+  const [allBuilds, setAllBuilds] = useState(false)
   // the export button's short-lived note: copied, or saved as a file instead
   const [note, setNote] = useState<string>()
   useEffect(() => {
@@ -49,7 +54,12 @@ export function TeamActions({ teamId }: { teamId: string }) {
 
   const exported = () =>
     JSON.stringify(
-      database.teams.export(teamId, everythingExported(database, teamId))
+      database.teams.export(
+        teamId,
+        allBuilds
+          ? everythingExported(database, teamId)
+          : activeExported(database, teamId)
+      )
     )
   const saveFile = (json = exported()) =>
     downloadJson(`stellar-team-${fileSlug(team.name)}.json`, json)
@@ -69,7 +79,11 @@ export function TeamActions({ teamId }: { teamId: string }) {
       )
     }
   }
-  const onDup = () => navigate(`/teams/${database.teams.duplicate(teamId)}`)
+  // (the copy's members get their own loadouts: editing one team leaves the other as it is)
+  const onDup = () =>
+    navigate(
+      `/teams/${database.teams.duplicate(teamId, { isolateLoadouts: true })}`
+    )
   const onDel = () => {
     // an empty team has nothing to lose: no confirmation needed
     if (!noChars) return onShowDel()
@@ -132,6 +146,38 @@ export function TeamActions({ teamId }: { teamId: string }) {
             {t('teamSettings.exportFile', 'Save as file')}
           </ListItemText>
         </MenuItem>
+        <Divider />
+        <MenuItem
+          role="menuitemcheckbox"
+          aria-checked={allBuilds}
+          onClick={() => setAllBuilds((all) => !all)}
+        >
+          <ListItemIcon>
+            {allBuilds ? (
+              <CheckBoxIcon fontSize="small" color="primary" />
+            ) : (
+              <CheckBoxOutlineBlankIcon fontSize="small" />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary={t(
+              'teamSettings.exportAllBuilds',
+              'Include every saved build'
+            )}
+            secondary={
+              allBuilds
+                ? t(
+                    'teamSettings.exportAllBuildsOn',
+                    'All builds of these characters'
+                  )
+                : t(
+                    'teamSettings.exportAllBuildsOff',
+                    'Only the build each member uses'
+                  )
+            }
+            secondaryTypographyProps={{ fontSize: 12 }}
+          />
+        </MenuItem>
       </Menu>
       <ActionButton
         compact={compact}
@@ -149,6 +195,26 @@ export function TeamActions({ teamId }: { teamId: string }) {
       />
     </Box>
   )
+}
+
+/** The team for an export: the build each member uses (as a TC build), and its multi-targets */
+function activeExported(
+  database: ArtCharDatabase,
+  teamId: string
+): LoadoutDataExportSetting {
+  return (database.teams.get(teamId)?.loadoutData ?? []).map((datum) => {
+    const loadout = datum && database.teamChars.get(datum.teamCharId)
+    if (!datum || !loadout) return defLoadoutExportSetting()
+    return {
+      convertEquipped: datum.buildType === 'equipped',
+      convertbuilds:
+        datum.buildType === 'real' && datum.buildId ? [datum.buildId] : [],
+      convertTcBuilds:
+        datum.buildType === 'tc' && datum.buildTcId ? [datum.buildTcId] : [],
+      exportCustomMultiTarget:
+        loadout.customMultiTargets?.map((_, i) => i) ?? [],
+    }
+  })
 }
 
 /**

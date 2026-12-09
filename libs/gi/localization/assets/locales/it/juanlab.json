@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Aggiornamento a Stellar Optimizer 1.76.0",
+        "summary": "Arriva Stellar Optimizer 1.76.0: le build si cambiano, salvano ed equipaggiano più facilmente.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Un pulsante della build per ogni membro**: passa dall'equipaggiata alle build salvate con un clic; «Tutte le build…» apre **Build Studio** per creare, modificare, copiare ed eliminare build (l'eliminazione dice quali squadre la usano e si può annullare).",
+              "**Equipaggiamento della squadra** in Ottimizza squadra: per ogni membro, Ottimizza o Usa una build, e quale build tiene.",
+              "**Equipaggia** mostra cosa si sposterà prima di spostarlo, anche i pezzi tolti a personaggi fuori dalla squadra, e Annulla rimette tutto com'era.",
+              "La pagina Personaggi elenca le build salvate di un personaggio, per rinominarle, equipaggiarle, copiarle o eliminarle."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Salva e usa aggiorna la build creata dalla squadra invece di aggiungerne una copia ogni volta; le build KQM si possono tenere con «Salva questa build».",
+              "Una barra sopra l'equipaggiamento dice se stai modificando la build equipaggiata o una salvata.",
+              "Esportare una squadra include solo la build che usa ogni membro (o tutte le build salvate, se spunti la casella); Duplica squadra dà alla copia le sue impostazioni."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "«Indietro» nella scheda Theorycraft torna alla build di partenza."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi sono anche in italiano (circa 100)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Aggiornamento a Stellar Optimizer 1.75.0",
         "summary": "Arrivano le versioni di Stellar Optimizer dalla 1.70.0 alla 1.75.0.",
         "sections": [

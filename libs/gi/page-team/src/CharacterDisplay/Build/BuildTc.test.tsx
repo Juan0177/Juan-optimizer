@@ -69,6 +69,7 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   StatWithUnit: ({ statKey }: { statKey: string }) => <>{statKey}</>,
   WeaponCardNanoObj: () => null,
   levelShort: () => 'Lv.',
+  useBuildDelete: () => ({ request: () => {}, dialog: null }),
 }))
 vi.mock('@genshin-optimizer/gi/sheets', () => ({ getWeaponSheet: () => ({}) }))
 vi.mock('@genshin-optimizer/gi/assets', () => ({ artifactAsset: () => '' }))

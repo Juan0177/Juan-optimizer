@@ -41,8 +41,12 @@ export function LoadoutEditorModal({
         (loadoutDatum) => loadoutDatum?.teamCharId === teamCharId
       )
     if (index < 0) return
+    // (the member keeps its build: builds are the character's, whichever loadout it uses)
     database.teams.set(teamId, (team) => {
-      team.loadoutData[index] = { teamCharId: newTeamCharId } as LoadoutDatum
+      team.loadoutData[index] = {
+        ...team.loadoutData[index],
+        teamCharId: newTeamCharId,
+      } as LoadoutDatum
     })
   }
   const elementKey = getCharEle(teamChar.key)

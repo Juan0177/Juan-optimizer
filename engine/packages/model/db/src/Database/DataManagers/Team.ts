@@ -53,6 +53,12 @@ export const buildTypeKeys = ['equipped', 'real', 'tc'] as const
 
 export type BuildTypeKey = (typeof buildTypeKeys)[number]
 
+/** The build a member used before a theorycraft build (TC, Direct stats, imported): where "back" goes */
+export type PreviousBuild = {
+  buildType: Exclude<BuildTypeKey, 'tc'>
+  buildId: string
+}
+
 export type LoadoutDatum = {
   teamCharId: string
   buildType: BuildTypeKey
@@ -62,6 +68,8 @@ export type LoadoutDatum = {
   compareType: BuildTypeKey
   compareBuildId: string
   compareBuildTcId: string
+  /** Kept while the member is on a theorycraft build (this team's own, unlike the loadout's) */
+  previousBuild?: PreviousBuild
 }
 
 export interface Team {

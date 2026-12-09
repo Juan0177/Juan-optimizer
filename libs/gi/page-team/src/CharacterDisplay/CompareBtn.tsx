@@ -132,12 +132,9 @@ export default function CompareBtn({
           name={name}
           srcTeamCharId={srcTeamCharId}
           suffix={
-            <>
-              {badge(t('compareBtn.tcBadge'))}
-              {buildType === 'tc' &&
-                bTcId === buildTcId &&
-                badge(t('compareBtn.crrBadge'))}
-            </>
+            buildType === 'tc' &&
+            bTcId === buildTcId &&
+            badge(t('compareBtn.crrBadge'))
           }
         />
       </MenuItem>
@@ -182,7 +179,6 @@ export default function CompareBtn({
               >
                 {selectedName}
               </Box>
-              {compareType === 'tc' && badge(t('compareBtn.tcBadge'))}
               {current && badge(t('compareBtn.crrBadge'))}
             </Box>
           }
@@ -204,14 +200,7 @@ export default function CompareBtn({
       <DropdownButton
         title={
           <>
-            {compareType === 'tc' ? (
-              <span>
-                {selectedName} {badge(t('compareBtn.tcBadge'))}
-              </span>
-            ) : (
-              selectedName
-            )}{' '}
-            {current && badge(t('compareBtn.crrBadge'))}
+            {selectedName} {current && badge(t('compareBtn.crrBadge'))}
           </>
         }
         disabled={pickerDisabled}

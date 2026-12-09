@@ -120,7 +120,8 @@
     "mainStats": "Statistiche principali",
     "rollsLabel": "Roll:",
     "statTotals": "Totali delle statistiche dei manufatti",
-    "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set."
+    "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set.",
+    "directStatsWhatIf": "Totali delle statistiche scritti a mano o letti da Enka: non viene equipaggiato niente."
   },
   "tabTeambuff": {
     "team_reso": "Risonanza elementale",
@@ -134,7 +135,10 @@
   "charContentModal": {
     "loadoutsWith": "Configurazioni di squadra con <2/>",
     "addLoAndTeam": "Aggiungi configurazione + squadra",
-    "addTeam": "Aggiungi nuova squadra"
+    "addTeam": "Aggiungi nuova squadra",
+    "savedBuilds": "Build salvate ({{count}})",
+    "rename": "Rinomina",
+    "buildNoTeams": "Nessuna squadra la usa"
   },
   "constellations": {
     "active": "Attiva",

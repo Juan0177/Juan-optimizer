@@ -25,7 +25,7 @@ import type { IGO, ImportResult } from '../exim'
 import { initCharTC, toBuildTc } from './BuildTcDataManager'
 import type { CustomMultiTarget } from './CustomMultiTarget'
 import { validateCustomMultiTarget } from './CustomMultiTarget'
-import type { LoadoutExportSetting } from './Team'
+import type { LoadoutDatum, LoadoutExportSetting } from './Team'
 import { defaultInitialWeaponKey } from './WeaponDataManager'
 
 type CondKey = CharacterKey | ArtifactSetKey | WeaponKey
@@ -204,17 +204,38 @@ export class TeamCharacterDataManager extends DataManager<
     super.clear()
   }
   duplicate(teamcharId: string): string {
+    const copyId = this.copy(teamcharId)
+    if (copyId)
+      this.set(copyId, (loadout) => {
+        loadout.name = `${loadout.name} (duplicated)`
+      })
+    return copyId
+  }
+  /** A copy of the loadout under the same name, with a copy of its optimizer settings */
+  copy(teamcharId: string): string {
     const teamCharRaw = this.get(teamcharId)
     if (!teamCharRaw) return ''
     const teamChar = deepClone(teamCharRaw)
-
     teamChar.optConfigId = this.database.optConfigs.duplicate(
       teamChar.optConfigId
     )
-    teamChar.name = `${teamChar.name} (duplicated)`
-    return this.new(teamChar.key, teamChar)
+    // (not `new`: it would make an optimizer settings entry of its own, left unused)
+    const id = this.generateKey()
+    if (!this.set(id, teamChar)) {
+      this.database.optConfigs.remove(teamChar.optConfigId)
+      return ''
+    }
+    return id
   }
-  export(teamCharId: string, settings: LoadoutExportSetting): object {
+  /**
+   * The loadout for a team export, its builds as theorycraft builds. `active`: the member's build in
+   * the team, marked in the export (`activeBuildTc`) when it is one of the builds exported.
+   */
+  export(
+    teamCharId: string,
+    settings: LoadoutExportSetting,
+    active?: Pick<LoadoutDatum, 'buildType' | 'buildId' | 'buildTcId'>
+  ): object {
     const teamChar = this.database.teamChars.get(teamCharId)
     if (!teamChar) return {}
     const { optConfigId, customMultiTargets, ...rest } = teamChar
@@ -263,13 +284,34 @@ export class TeamCharacterDataManager extends DataManager<
         )
         buildTC.name = name
         buildTC.description = description
-        return buildTC
+        return {
+          tc: buildTC,
+          active: active?.buildType === 'real' && active.buildId === buildId,
+        }
       })
     const convertedTcBuilds = convertTcBuilds
       .filter(
         (id) => this.database.buildTcs.get(id)?.characterKey === teamChar.key
       )
-      .map((buildTcId) => this.database.buildTcs.export(buildTcId))
+      .map((buildTcId) => {
+        const tc = this.database.buildTcs.export(buildTcId)
+        return (
+          tc && {
+            tc,
+            active:
+              active?.buildType === 'tc' && active.buildTcId === buildTcId,
+          }
+        )
+      })
+    const equipped = convertEquipped ? equippedBuildToTCBuild() : undefined
+    const exported = [
+      ...(equipped
+        ? [{ tc: equipped, active: active?.buildType === 'equipped' }]
+        : []),
+      ...convertedBuilds,
+      ...convertedTcBuilds,
+    ].filter(notEmpty)
+    const activeBuildTc = exported.findIndex((build) => build.active)
 
     let overrideOptTarget: string[] | undefined
     if (optimizationTarget?.[0] === 'custom') {
@@ -285,11 +327,8 @@ export class TeamCharacterDataManager extends DataManager<
 
     return {
       ...rest,
-      buildTcs: [
-        ...(convertEquipped ? [equippedBuildToTCBuild()] : []),
-        ...convertedBuilds,
-        ...convertedTcBuilds,
-      ].filter(notEmpty),
+      buildTcs: exported.map(({ tc }) => tc),
+      ...(activeBuildTc >= 0 && { activeBuildTc }),
       customMultiTargets: customMultiTargets.filter((_, i) =>
         exportCustomMultiTarget.includes(i)
       ),
@@ -300,9 +339,24 @@ export class TeamCharacterDataManager extends DataManager<
     }
   }
   import(data: object): string {
-    const { buildTcs, optConfig, ...rest } = data as TeamCharacter & {
+    return this.importLoadout(data)?.teamCharId ?? ''
+  }
+  /**
+   * A loadout from a team export, with its builds as theorycraft builds of its character (marked as
+   * imported, listed first for this loadout): their ids in the export's order ('' for one that failed)
+   */
+  importLoadout(
+    data: object
+  ): { teamCharId: string; buildTcIds: string[] } | undefined {
+    const {
+      buildTcs,
+      optConfig,
+      activeBuildTc: _active,
+      ...rest
+    } = data as TeamCharacter & {
       buildTcs: object[]
       optConfig: object
+      activeBuildTc?: number
     }
     const id = this.generateKey()
     const { key: characterKey } = rest
@@ -313,12 +367,19 @@ export class TeamCharacterDataManager extends DataManager<
         optConfigId: this.database.optConfigs.import(optConfig),
       })
     )
-      return ''
+      return undefined
 
-    buildTcs?.forEach((obj) =>
-      this.database.buildTcs.import({ ...obj, characterKey })
+    const buildTcIds = (Array.isArray(buildTcs) ? buildTcs : []).map((obj) =>
+      obj && typeof obj === 'object'
+        ? this.database.buildTcs.import({
+            ...obj,
+            characterKey,
+            srcTeamCharId: id,
+            origin: 'import',
+          })
+        : ''
     )
-    return id
+    return { teamCharId: id, buildTcIds }
   }
   followChar(teamCharId: string, callback: DataManagerCallback<CharacterKey>) {
     const teamChar = this.database.teamChars.get(teamCharId)

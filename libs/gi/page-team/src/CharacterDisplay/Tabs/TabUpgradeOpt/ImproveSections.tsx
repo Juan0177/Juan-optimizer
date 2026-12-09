@@ -53,7 +53,6 @@ import {
   SettingsCard,
   SwitchRow,
 } from '../TabOptimize/Components/SettingsCard'
-import { rememberBuildBeforeTc } from '../TabTheorycraft/buildBeforeTc'
 import { tcRollCapacity, tcRollsUsed } from '../TabTheorycraft/tcRolls'
 
 /**
@@ -144,7 +143,6 @@ export function useTheorycraftThisBuild() {
           ? t('buildEqCard.copy.nameTc')
           : t('buildRealCard.copy.nameTc', { name }),
     })
-    rememberBuildBeforeTc(teamCharId, loadoutDatum.buildType)
     database.teams.setLoadoutDatum(teamId, teamCharId, {
       buildType: 'tc',
       buildTcId,

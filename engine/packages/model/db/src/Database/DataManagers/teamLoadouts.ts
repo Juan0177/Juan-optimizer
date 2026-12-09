@@ -1,0 +1,101 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '../ArtCharDatabase'
+import type { LoadoutDatum, PreviousBuild } from './Team'
+
+/** What a slot remembers as its build before a theorycraft one: kept while it stays on theorycraft */
+function previousOf(datum: LoadoutDatum | undefined): unknown {
+  if (!datum) return undefined
+  if (datum.buildType === 'tc') return datum.previousBuild
+  return {
+    buildType: datum.buildType,
+    buildId: datum.buildType === 'real' ? datum.buildId : '',
+  }
+}
+
+/**
+ * The build a slot on a theorycraft build goes back to: the one it gives, else the one the slot
+ * was on before (`before`, the team as it was); a saved build gone since, or another character's,
+ * is the equipped build
+ */
+export function slotPreviousBuild(
+  database: ArtCharDatabase,
+  datum: Partial<LoadoutDatum>,
+  before: readonly (LoadoutDatum | undefined)[] | undefined,
+  characterKey: CharacterKey
+): PreviousBuild | undefined {
+  const previous =
+    datum.previousBuild ??
+    previousOf(before?.find((d) => d?.teamCharId === datum.teamCharId))
+  if (!previous || typeof previous !== 'object') return undefined
+  const { buildType, buildId } = previous as Partial<PreviousBuild>
+  if (buildType !== 'real' && buildType !== 'equipped') return undefined
+  return buildType === 'real' &&
+    typeof buildId === 'string' &&
+    database.builds.get(buildId)?.characterKey === characterKey
+    ? { buildType: 'real', buildId }
+    : { buildType: 'equipped', buildId: '' }
+}
+
+/** A team's members on copies of their loadouts (one loadout in two slots: one copy) */
+export function isolatedLoadoutData(
+  database: ArtCharDatabase,
+  loadoutData: readonly (LoadoutDatum | undefined)[]
+) {
+  const copies = new Map<string, string>()
+  return loadoutData.map((datum) => {
+    if (!datum) return datum
+    let copyId = copies.get(datum.teamCharId)
+    if (!copyId) {
+      copyId = database.teamChars.copy(datum.teamCharId)
+      if (!copyId) return datum
+      copies.set(datum.teamCharId, copyId)
+    }
+    return { ...datum, teamCharId: copyId }
+  })
+}
+
+/**
+ * An exported team's members, imported: each on the build it was on when exported (marked by the
+ * export), as a theorycraft build; `onImported` when one is
+ */
+export function importedLoadoutData(
+  database: ArtCharDatabase,
+  entries: readonly unknown[]
+) {
+  const loadoutData = entries.map((entry) => {
+    if (entry == null) return undefined
+    const loadout = database.teamChars.importLoadout(entry)
+    if (!loadout) return undefined
+    const active = (entry as { activeBuildTc?: unknown }).activeBuildTc
+    const buildTcId =
+      typeof active === 'number' && Number.isInteger(active)
+        ? loadout.buildTcIds[active]
+        : undefined
+    return {
+      teamCharId: loadout.teamCharId,
+      ...(buildTcId && { buildType: 'tc', buildTcId }),
+    } as LoadoutDatum
+  })
+  return {
+    loadoutData,
+    onImported: loadoutData.some((datum) => datum?.buildType === 'tc'),
+  }
+}
+
+/**
+ * A member on a theorycraft build back on the build it used before (its saved build, else the
+ * equipped one); a member not on theorycraft is left as it is
+ */
+export function restorePreviousBuild(
+  database: ArtCharDatabase,
+  teamId: string,
+  teamCharId: string
+) {
+  const datum = database.teams.getLoadoutDatum(teamId, teamCharId)
+  if (datum?.buildType !== 'tc') return
+  const previous = datum.previousBuild
+  database.teams.setLoadoutDatum(teamId, teamCharId, {
+    buildType: previous?.buildType ?? 'equipped',
+    ...(previous?.buildType === 'real' && { buildId: previous.buildId }),
+  })
+}

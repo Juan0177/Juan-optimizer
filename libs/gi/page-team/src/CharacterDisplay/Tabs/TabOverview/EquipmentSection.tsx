@@ -29,6 +29,7 @@ import {
 } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EquipmentScopeBar } from './EquipmentScopeBar'
 
 export default function EquipmentSection() {
   const database = useDatabase()
@@ -77,6 +78,7 @@ export default function EquipmentSection() {
 
   return (
     <Box>
+      <EquipmentScopeBar />
       <Grid container spacing={1}>
         {breakpoint && (
           <Grid
@@ -152,9 +154,15 @@ function ArtifactSectionCard() {
     loadoutDatum: { buildType, buildId },
   } = useContext(TeamCharacterContext)
   const { data } = useContext(DataContext)
-  const hasEquipped = !!Object.values(equippedArtifacts).filter((i) => i).length
-
   const buildEquip = buildId && buildType === 'real'
+  // (the build shown: a saved build's own pieces, else the character's equipped ones)
+  const shownArtifacts = buildEquip
+    ? (database.builds.get(buildId)?.artifactIds ?? {})
+    : equippedArtifacts
+  const hasEquipped = Object.values(shownArtifacts).some(
+    (id) => !!id && !!database.arts.get(id)
+  )
+
   const unequipArts = () => {
     const confirmMsg = buildEquip
       ? 'Do you want to unequip all artifacts in this build?'
@@ -166,8 +174,8 @@ function ArtifactSectionCard() {
         artifactIds: objKeyMap(allArtifactSlotKeys, () => undefined),
       })
     else
-      Object.values(equippedArtifacts).forEach((aid) =>
-        database.arts.set(aid, { location: '' })
+      Object.values(equippedArtifacts).forEach(
+        (aid) => aid && database.arts.set(aid, { location: '' })
       )
   }
 

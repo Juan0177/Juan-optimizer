@@ -7,7 +7,7 @@ export function EquippedBuildInfoAlert() {
     <Alert severity="info">
       <Trans t={t} i18nKey="buildInfo.equipped">
         This is the build currently equipped to your character, this represents
-        in-game equipement and is persistent outside of the Loadout.
+        in-game equipment and is persistent outside of the Loadout.
       </Trans>
     </Alert>
   )
@@ -17,8 +17,7 @@ export function BuildInfoAlert() {
   return (
     <Alert severity="info">
       <Trans t={t} i18nKey="buildInfo.build">
-        This is the build currently equipped to your character, this represents
-        in-game equipement and is persistent outside of the Loadout.
+        A <strong>Build</strong> is comprised of a weapon and 5 artifacts.
       </Trans>
     </Alert>
   )
@@ -29,8 +28,8 @@ export function TCBuildInfoAlert() {
   return (
     <Alert severity="info">
       <Trans t={t} i18nKey="buildInfo.tcbuild">
-        This is the build currently equipped to your character, this represents
-        in-game equipement and is persistent outside of the Loadout.
+        A <strong>Theorycraft Build</strong> allows defining a build by raw
+        stats.
       </Trans>
     </Alert>
   )

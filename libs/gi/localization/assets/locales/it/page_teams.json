@@ -12,7 +12,8 @@
     "versionBadge": "Versione",
     "versionOf": "Versione di {{name}}",
     "versionsCount_one": "{{count}} versione in KQM Theorycrafting",
-    "versionsCount_other": "{{count}} versioni in KQM Theorycrafting"
+    "versionsCount_other": "{{count}} versioni in KQM Theorycrafting",
+    "onSaved": "Su una build salvata"
   },
   "empty": {
     "create": "Crea una squadra",
