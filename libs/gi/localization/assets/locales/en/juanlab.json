@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Elements in the loading screen",
+        "summary": "The loading ring's gap now holds the element of the current stage.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Seven stages, seven elements**: loading is split into 7 stages, each with an element in the game's order. Pyro, Hydro, Anemo, Electro and Dendro for the five fifths of the site's download, Cryo while it reads your data, Geo when it starts.",
+              "Each element spins in, glowing in its colour. If a big file skips a stage, its element still shows for a moment."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Loading with real progress",
         "summary": "The loading screen now shows how far along it is.",
         "sections": [
