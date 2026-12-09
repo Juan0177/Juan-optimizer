@@ -151,6 +151,13 @@
               "Con **DPS stabile** la cronologia sotto i risultati mostra tutte le rotazioni giocate, segnando quelle contate, come nell'editor della rotazione.",
               "Il DPS «finora» della cronologia ora corrisponde al risultato anche con le istantanee delle statistiche."
             ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La cronologia con tutte le rotazioni tiene le nostre aggiunte: la riga delle reazioni del membro in campo, i nomi degli attacchi in italiano e le durate con la virgola (1,25 s).",
+              "Le versioni KQM tengono ancora l'equipaggiamento dei compagni dal calcolo originale, ora con la nuova selezione di set e armi di Stellar per il membro cercato."
+            ]
           }
         ]
       },

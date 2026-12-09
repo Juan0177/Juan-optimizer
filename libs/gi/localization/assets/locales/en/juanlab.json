@@ -151,6 +151,13 @@
               "Under **Steady DPS** the timeline below the results shows every rotation played, the counted ones marked, as the rotation writer does.",
               "The timeline's DPS so far now matches the result with stat snapshots too."
             ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The timeline with every rotation keeps our additions: the on-field reactions row, the attack names in Italian and durations with the site's decimal separator (1,25 s in Italian).",
+              "KQM versions still keep the teammates' gear from the original run, now with Stellar's new set and weapon screening for the member searched."
+            ]
           }
         ]
       },
