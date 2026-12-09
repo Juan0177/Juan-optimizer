@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Gli elementi nel caricamento",
+        "summary": "Nel buco dell'anello del caricamento c'è l'elemento della fase in corso.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Sette fasi, sette elementi**: il caricamento è diviso in 7 fasi, ognuna con un elemento nell'ordine del gioco. Pyro, Hydro, Anemo, Electro e Dendro per i cinque quinti del download del sito, Cryo mentre legge i tuoi dati, Geo all'avvio.",
+              "Ogni elemento entra con un giro, illuminato del suo colore. Se un file grosso fa saltare una fase, il suo elemento compare lo stesso per un attimo."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Caricamento con avanzamento reale",
         "summary": "La schermata di caricamento ora mostra a che punto è.",
         "sections": [
