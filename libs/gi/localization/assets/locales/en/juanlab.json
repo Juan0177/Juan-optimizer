@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-09",
+        "title": "Loading with real progress",
+        "summary": "The loading screen now shows how far along it is.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**The ring fills up**: around the logo, the ring fills with the real progress, in the chosen theme's colours, with a light running along the filled part.",
+              "Under the name you can read what is happening and the percentage: **Downloading the site…** (by the files already downloaded), **Reading your data…**, **Starting…**. In Italian when the site is in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-09",
         "title": "Update to Stellar Optimizer 1.76.0",
         "summary": "Stellar Optimizer 1.76.0 arrives: builds are easier to switch, save and equip.",
         "sections": [

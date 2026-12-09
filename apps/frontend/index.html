@@ -42,7 +42,7 @@
     <!--
       The page's colours from the first paint (the theme's: same as the app's CssBaseline, so
       nothing changes when the app takes over), and the loading screen #root shows until then: the
-      logo is the loader (a light orbiting its ring, its star twinkling).
+      logo is the loader (juanlab: its ring fills with the real progress, see the script below).
     -->
     <style>
       html,
@@ -66,6 +66,10 @@
         background:
           radial-gradient(900px 520px at 50% 40%, rgba(236, 229, 216, 0.025), transparent 65%),
           #08080a;
+        /* juanlab: the ring's colours (the track, its filled part), per theme below */
+        --boot-track: rgba(236, 229, 216, 0.13);
+        --boot-tint: rgba(236, 229, 216, 0.55);
+        --boot-tint-hi: rgba(236, 229, 216, 0.95);
       }
       /* a few faint stars */
       .boot::before {
@@ -110,12 +114,20 @@
         shapes, turned and scaled by CSS transforms. The compositor runs those on its own, so the
         loader stays smooth while the app's script loads and starts on the page's thread.
       */
+      @property --boot-p {
+        syntax: '<number>';
+        inherits: true;
+        initial-value: 0;
+      }
       .boot-mark {
         position: relative;
         width: 100%;
         aspect-ratio: 412 / 400;
+        --boot-p: 0;
+        transition: --boot-p 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       .boot-ring,
+      .boot-fill,
       .boot-star {
         position: absolute;
         -webkit-mask-position: center;
@@ -125,29 +137,68 @@
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
       }
-      .boot-ring {
+      /*
+        juanlab: the ring is the progress bar. The track is the whole ring, dim; the filled part
+        (the ring ∩ a conic sector of --boot-p × its 310°, from its gap clockwise) is the theme's
+        colour, brighter at its head, with a light running along it while the site loads.
+        --boot-p is a registered number, so it animates between the steps the script sets.
+      */
+      .boot-ring,
+      .boot-fill {
         left: 2.43%;
         top: 2.5%;
         width: 92.23%;
         height: 95%;
-        background: rgba(236, 229, 216, 0.4);
+      }
+      .boot-ring {
+        background: var(--boot-track);
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='66 66 380 380'%3E%3Cpath d='M336.3 83.8A190 190 0 1 0 439.53 206.82L397.03 218.21A146 146 0 1 1 317.7 123.68Z'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='66 66 380 380'%3E%3Cpath d='M336.3 83.8A190 190 0 1 0 439.53 206.82L397.03 218.21A146 146 0 1 1 317.7 123.68Z'/%3E%3C/svg%3E");
       }
-      /* a light with a soft tail, orbiting along the ring (gone in its gap, under the star) */
-      .boot-ring::before {
+      .boot-fill {
+        --boot-end: calc(var(--boot-p) * 310deg);
+        background: conic-gradient(
+          from 75deg,
+          var(--boot-tint) 0deg,
+          var(--boot-tint-hi) var(--boot-end)
+        );
+        -webkit-mask-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='66 66 380 380'%3E%3Cpath d='M336.3 83.8A190 190 0 1 0 439.53 206.82L397.03 218.21A146 146 0 1 1 317.7 123.68Z'/%3E%3C/svg%3E"),
+          conic-gradient(from 75deg, #000 var(--boot-end), transparent 0);
+        mask-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='66 66 380 380'%3E%3Cpath d='M336.3 83.8A190 190 0 1 0 439.53 206.82L397.03 218.21A146 146 0 1 1 317.7 123.68Z'/%3E%3C/svg%3E"),
+          conic-gradient(from 75deg, #000 var(--boot-end), transparent 0);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+      }
+      /* the head of the filled part: a white glow fading back along it */
+      .boot-fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 75deg,
+          rgba(255, 255, 255, 0) 0deg,
+          rgba(255, 255, 255, 0) calc(var(--boot-end) - 28deg),
+          rgba(255, 255, 255, 0.9) var(--boot-end),
+          rgba(255, 255, 255, 0) 0
+        );
+      }
+      /* a light with a soft tail, orbiting (seen only on the filled part) */
+      .boot-fill::before {
         content: '';
         position: absolute;
         inset: 0;
         border-radius: 50%;
         background: conic-gradient(
           from 0deg,
-          rgba(255, 255, 255, 0) 0deg 120deg,
-          rgba(255, 255, 255, 0.95) 340deg,
+          rgba(255, 255, 255, 0) 0deg 200deg,
+          rgba(255, 255, 255, 0.55) 340deg,
           rgba(255, 255, 255, 0) 346deg
         );
         will-change: transform;
-        animation: boot-orbit 1.15s linear infinite;
+        animation: boot-orbit 1.4s linear infinite;
       }
       .boot-star {
         left: 60.68%;
@@ -223,14 +274,22 @@
           radial-gradient(900px 520px at 50% 40%, rgba(245, 215, 135, 0.04), transparent 65%),
           #060810;
       }
-      html[data-boot-theme='juanlab'] .boot-ring { background: rgba(245, 215, 135, 0.45); }
+      html[data-boot-theme='juanlab'] .boot {
+        --boot-track: rgba(245, 215, 135, 0.14);
+        --boot-tint: rgba(245, 215, 135, 0.55);
+        --boot-tint-hi: rgba(252, 232, 170, 1);
+      }
       html[data-boot-theme='juanlab'] .boot-name { color: #edf5ff; }
       html[data-boot-theme='go'] .boot {
         background:
           radial-gradient(900px 520px at 50% 40%, rgba(90, 170, 240, 0.05), transparent 65%),
           #0c1020;
       }
-      html[data-boot-theme='go'] .boot-ring { background: rgba(90, 170, 240, 0.5); }
+      html[data-boot-theme='go'] .boot {
+        --boot-track: rgba(90, 170, 240, 0.15);
+        --boot-tint: rgba(90, 170, 240, 0.6);
+        --boot-tint-hi: rgba(150, 205, 255, 1);
+      }
       html[data-boot-theme='go'] .boot-name { color: #ffffff; }
       .boot-wordmark {
         display: block;
@@ -245,6 +304,15 @@
         color: rgba(236, 229, 216, 0.84);
         font-size: 17px;
         letter-spacing: 0.005em;
+      }
+      /* juanlab: what is loading, and how far (the ring's percentage) */
+      .boot-status {
+        min-height: 1.6em;
+        margin: 22px 0 0;
+        color: rgba(236, 229, 216, 0.55);
+        font-size: 13.5px;
+        font-variant-numeric: tabular-nums;
+        animation: boot-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
       }
       .boot-more {
         position: relative;
@@ -295,8 +363,12 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .boot *,
-        .boot *::before {
+        .boot *::before,
+        .boot *::after {
           animation: none !important;
+        }
+        .boot-mark {
+          transition: none;
         }
       }
     </style>
@@ -312,7 +384,62 @@
         document.documentElement.setAttribute('data-boot-theme', 'juanlab')
       }
     </script>
-    <noscript><style>.boot-ring::before { display: none; } .boot-ring { background: #ece5d8; }</style></noscript>
+    <!--
+      juanlab: the real progress, on the ring and in words. The site's files (their sizes are put in
+      at build time by vite-plugin-boot-progress.mts) are 0-80% as they finish downloading, then
+      main.tsx says when it reads the saved data (85%) and starts the app (95%), which replaces this.
+    -->
+    <script>
+      ;(function () {
+        var sizes = {} /* boot-sizes */
+        var lang = ''
+        try {
+          lang = localStorage.getItem('i18nextLng') || ''
+        } catch (e) {}
+        var words =
+          lang && lang.indexOf('it') !== 0
+            ? { files: 'Downloading the site…', data: 'Reading your data…', start: 'Starting…' }
+            : { files: 'Scarico il sito…', data: 'Leggo i tuoi dati…', start: 'Avvio…' }
+        var total = 0
+        var done = 0
+        var seen = {}
+        var step = 'files'
+        var shown = 0
+        for (var name in sizes) total += sizes[name]
+        function show() {
+          var p = step === 'data' ? 0.85 : step === 'start' ? 0.95 : total ? (0.8 * done) / total : 0.04
+          shown = Math.max(shown, p)
+          var mark = document.querySelector('.boot-mark')
+          var text = document.querySelector('.boot-status')
+          var percent = Math.round(shown * 100)
+          if (mark) {
+            mark.style.setProperty('--boot-p', shown.toFixed(3))
+            mark.setAttribute('aria-valuenow', String(percent))
+          }
+          if (text) text.textContent = words[step] + (total || step !== 'files' ? ' ' + percent + '%' : '')
+        }
+        window.__bootStep = function (next) {
+          step = next
+          show()
+        }
+        if (total && window.PerformanceObserver)
+          try {
+            new PerformanceObserver(function (list) {
+              list.getEntries().forEach(function (entry) {
+                var file = entry.name.split('?')[0].split('/').pop()
+                if (sizes[file] && !seen[file]) {
+                  seen[file] = 1
+                  done += sizes[file]
+                }
+              })
+              if (step === 'files') show()
+            }).observe({ type: 'resource', buffered: true })
+          } catch (e) {}
+        document.addEventListener('DOMContentLoaded', show)
+        if (window.requestAnimationFrame) requestAnimationFrame(show)
+      })()
+    </script>
+    <noscript><style>.boot-fill { display: none; } .boot-ring { background: #ece5d8; }</style></noscript>
   </head>
   <body class="notranslate">
     <script type="module" src="src/main.tsx"></script>
@@ -327,16 +454,24 @@
         <div class="boot-center">
           <div>
             <div class="boot-mark-wrap">
-              <div class="boot-mark" role="progressbar" aria-label="Caricamento di Juan-optimizer">
+              <div
+                class="boot-mark"
+                role="progressbar"
+                aria-label="Caricamento di Juan-optimizer"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
                 <span class="boot-ring"></span>
+                <span class="boot-fill"></span>
                 <!-- juanlab: il logo di JuanLab dentro l'anello (la stella di Stellar resta loro) -->
-                <img class="boot-logo-in" src="./apple-touch-icon.png" alt="" width="40" height="40" />
+                <img class="boot-logo-in" src="./apple-touch-icon.png" alt="" width="40" height="40" fetchpriority="high" />
               </div>
             </div>
             <h1>
               <span class="boot-name">Juan-optimizer</span><span class="sr-only">: </span>
               <span class="boot-tag">Ottimizzatore di build per Genshin Impact</span>
             </h1>
+            <p class="boot-status" aria-hidden="true"></p>
           </div>
         </div>
         <!-- (cos'è e le guide: per i crawler senza JavaScript, e per chi non lo ha) -->
