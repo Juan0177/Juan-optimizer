@@ -40,6 +40,9 @@ const WRONG = [
   'Bennett EN1Q/EN2',
   'Bennett 2[]',
   'Bennett WK[movement=500]',
+  'Bennett N1?!',
+  'Bennett Q/Q',
+  'Bennett E E/tE N1',
 ]
 
 describe('simText e il parser della rotazione', () => {
@@ -55,5 +58,15 @@ describe('simText e il parser della rotazione', () => {
       }
     }
     expect(seen.length).toBeGreaterThanOrEqual(WRONG.length)
+  })
+  it('riconosce "CA[cancel]" senza scatto o salto dopo (Arlecchino)', () => {
+    const { warnings } = parseRotation('Arlecchino CA[cancel]', [
+      { characterKey: 'Arlecchino', name: 'Arlecchino' },
+    ])
+    expect(warnings).toHaveLength(1)
+    expect(simText(key, warnings[0])).toBe(
+      'page_team:teamOpt.sim.cancelNeedsDash'
+    )
+    expect(simText(english, warnings[0])).toBe(warnings[0])
   })
 })

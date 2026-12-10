@@ -1,6 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { Lowering } from './rotationLowering'
-import { decides, decidesAny, isNoted, lower } from './rotationLowering'
+import {
+  alternativeRead,
+  checkCancels,
+  decides,
+  decidesAny,
+  lower,
+} from './rotationLowering'
 import type {
   AlternativeNode,
   BracketNode,
@@ -37,6 +43,11 @@ const SPACED = /[^\S\n]/
 /** A sign that is no part of the notation */
 const STRAY = /[^\s\p{L}\p{N}[\]()/?:]/u
 const REPEAT_BRACKET = /(\d+)[^\S\n]*(?:[x×][^\S\n]*)?(?=[[(])/y
+const REPEAT_AHEAD = /^\d+[^\S\n]*(?:[x×][^\S\n]*)?[[(]/
+/** A word ending in a wait, Normal Attack or OUT whose number may follow a space ("Q/W 1.5") */
+const NUMBER_NEXT = /(?:^|[^\p{L}])(?:wk|w|n|out)$/iu
+/** A wait or OUT a sign may be part of the number of ("OUT-0.5", "W1.5.5") */
+const SIGNED = /(?:^|[^\p{L}])(?:wk|w|out)$/iu
 const REPEAT_GLUED = /(\d+)(?=[a-z])/iy
 /** "[movement=4]", "[recast]" and the like, written where no action is before it */
 const SETTING_ONLY =
@@ -85,8 +96,12 @@ export function stepSyntax(
     ids,
     made: 0,
     capped: false,
+    // (only a step with a cancel needs to know where each action was written)
+    places: /cancel/i.test(text) ? new Map() : undefined,
   }
-  return { nodes, actions: lower(lowering, nodes), problems: c.problems }
+  const actions = lower(lowering, nodes)
+  if (lowering.places) checkCancels(lowering, actions)
+  return { nodes, actions, problems: c.problems }
 }
 
 /**
@@ -105,11 +120,13 @@ function wordEnd(c: Context, i: number, to: number) {
     }
     let k = j
     while (k < to && SPACED.test(c.s[k])) k++
+    // (not into a repeat: "down 2[N1 CA]" leaves the repeat be)
     if (
       k > j &&
       k < to &&
       /[\d.]/.test(c.s[k]) &&
-      /(?:wk|w|n|out)$/i.test(c.s.slice(i, j))
+      NUMBER_NEXT.test(c.s.slice(i, j)) &&
+      !REPEAT_AHEAD.test(c.s.slice(k, to))
     )
       j = k
     else return j
@@ -157,6 +174,16 @@ function parseSequence(
 ): SyntaxNode[] {
   const { s, close } = c
   const nodes: SyntaxNode[] = []
+  if (depth > DEEPEST) {
+    if (!s.slice(from, to).trim()) return nodes
+    c.problems.push({
+      from,
+      to,
+      message: `"${compactText(s.slice(from, from + 12))}…": too many brackets inside each other (skipped)`,
+      skipped: true,
+    })
+    return [{ type: 'error', from, to }]
+  }
   /** The word being read: its first node, where it starts */
   let wordStart = 0
   let wordFrom = from
@@ -182,8 +209,9 @@ function parseSequence(
     let j = i
     while (j < to && SPACE.test(s[j])) j++
     if (j >= to) break
-    // ("Q? / N3", "[Q N1] ?": a "/" or "?" after spaces still goes with the word before)
-    if ((j > i || j === from) && s[j] !== '/' && s[j] !== '?') {
+    // ("Q? / N3", "[Q N1] ?": a "/" or "?" after spaces still goes with the word before; after
+    // what closed, a new word: "2[N1]Q/N1")
+    if ((j > i || j === from || j === keepAt) && s[j] !== '/' && s[j] !== '?') {
       wordStart = nodes.length
       wordFrom = j
     }
@@ -191,6 +219,22 @@ function parseSequence(
     const ch = s[i]
     if (ch === '/') {
       const first = nodes.splice(wordStart)
+      if (first.some((n) => n.type === 'alternative')) {
+        // ("[Q N1]?/[N2]/[N3]": one fallback, the rest of the word a note, not one more
+        // alternative around it)
+        const end = Math.max(operandEnd(c, i, to), wordEnd(c, i, to))
+        nodes.push(...first)
+        problem(
+          first[0].from,
+          end,
+          `"${compactText(s.slice(first[0].from, end))}": one fallback after "/" (the rest left out)`,
+          false
+        )
+        nodes.push({ type: 'note', from: i, to: end })
+        i = end
+        boundary()
+        continue
+      }
       const node = alternative(c, first, i, to, depth)
       if (!first.length) {
         // (the "/" with nothing before it: "/banana", "///")
@@ -238,11 +282,6 @@ function parseSequence(
       const end = close[i]
       if (end < i || end >= to)
         skip(i + 1, `"[" with no "]" to close it (skipped)`)
-      else if (depth >= DEEPEST)
-        skip(
-          end + 1,
-          `"${compactText(s.slice(i, i + 12))}…": too many brackets inside each other (skipped)`
-        )
       else if (SETTING_ONLY.test(s.slice(i + 1, end)))
         skip(
           end + 1,
@@ -292,12 +331,16 @@ function parseSequence(
       skip(end, `"${s.slice(at, end)}" is not an action (skipped)`)
       continue
     }
-    // stray signs ("E+Q", "!!!"): left out, the actions around them kept; in a number, the
-    // number's ("OUT1.2.3", "OUT-0.5": the whole word is no action)
+    // stray signs ("E+Q", "E+5", "!!!"): left out, the actions around them kept; in a number,
+    // the number's ("OUT1.2.3", "OUT-0.5": the whole word is no action)
     let end = i
     while (end < to && STRAY.test(s[end])) end++
     if (end === i) end += (s.codePointAt(i) ?? 0) > 0xffff ? 2 : 1
-    const inNumber = /\d/.test(s[i - 1] ?? '') || /[\d.]/.test(s[end] ?? '')
+    const inNumber =
+      /^[.\-–]+$/.test(s.slice(i, end)) &&
+      /[\d.]/.test(s[end] ?? '') &&
+      (/\d/.test(s[i - 1] ?? '') ||
+        SIGNED.test(s.slice(Math.max(wordFrom, keepAt), i)))
     skip(end, `"${s.slice(i, end)}" is not an action (skipped)`, !inNumber)
   }
   return nodes
@@ -365,7 +408,9 @@ function parenBody(
     paren: true,
     noted: false,
   }
-  node.noted = isNoted(c.s, node)
+  const read = alternativeRead(c.s, node)
+  node.noted = read !== 'played'
+  if (read === 'same') c.problems.push(sameFallback(c.s, node))
   return [node]
 }
 
@@ -413,7 +458,7 @@ function alternative(
   const { value, problems } = apart(c, () => {
     if (k >= to) return { nodes: [] as SyntaxNode[], end: slash + 1 }
     if (s[k] === '[' && close[k] > k && close[k] < to) {
-      const node = bracket(c, k, close[k], depth + 1)
+      const node = bracket(c, k, close[k], depth)
       // (a group as the fallback, with its own: "[Q N1]?/[E N2]?/[N3]")
       let q = close[k] + 1
       while (q < to && SPACE.test(s[q])) q++
@@ -425,7 +470,8 @@ function alternative(
       }
       let next = node.to
       while (next < to && SPACE.test(s[next])) next++
-      if (s[next] !== '/') return { nodes: [node], end: node.to }
+      if (s[next] !== '/' || depth >= DEEPEST)
+        return { nodes: [node], end: node.to }
       const chained = alternative(c, [node], next, to, depth + 1)
       return { nodes: [chained], end: chained.to }
     }
@@ -448,7 +494,8 @@ function alternative(
     noted: false,
   }
   if (!first.length) return node
-  node.noted = isNoted(s, node)
+  const read = alternativeRead(s, node)
+  node.noted = read !== 'played'
   const written = compactText(s.slice(node.from, node.to))
   const last = first[first.length - 1]
   if (
@@ -480,6 +527,7 @@ function alternative(
       message: `"${written}": one fallback after "/" (the rest left out)`,
       skipped: false,
     })
+  else if (read === 'same') c.problems.push(sameFallback(s, node))
   else if (node.noted) {
     // (a Skill's or Burst's alternative that "/" can't give: "EN1Q/EN2")
     if (decidesAny(s, first))
@@ -492,6 +540,14 @@ function alternative(
   } else c.problems.push(...problems)
   return node
 }
+
+/** "E/E": a fallback the same as what it falls back from, played as written before "/" */
+const sameFallback = (s: string, node: AlternativeNode): SyntaxProblem => ({
+  from: node.from,
+  to: node.to,
+  message: `"${compactText(s.slice(node.from, node.to))}": its fallback is the same action (played as ${compactText(s.slice(node.first[0].from, node.slash))})`,
+  skipped: false,
+})
 
 /** "4[N5 CD]", "2(N1 CA)", "4N5CD", "2[Q N1]?/[N2]" (each copy a group) at `i` */
 function repeat(
@@ -519,7 +575,7 @@ function repeat(
         bodyFrom: open + 1,
         bodyTo: end,
       }
-    let unit: SyntaxNode = bracket(c, open, end, depth + 1, true)
+    let unit: SyntaxNode = bracket(c, open, end, depth, true)
     let k = end + 1
     let q = k
     while (q < to && SPACE.test(s[q])) q++

@@ -13,8 +13,8 @@ export type BurstEvery = Partial<Record<CharacterKey, number>>
 const CADENCE_PLAYS = 4
 
 /**
- * The Burst cadence a play's Energy has the ER calculator count (an optional "Q?" as often as it
- * plays), as runs play a saved one: past `MAX_LOOPS` rotations, every rotation (a "Q?"
+ * The Burst cadence a play's Energy has the ER calculator count (an optional "Q?" never skipped
+ * counts every 2nd), as runs play a saved one: past `MAX_LOOPS` rotations, every rotation (a "Q?"
  * its cooldown skips that rarely is played so already). Undefined: every member every rotation.
  */
 export function burstEveryMeasured(

@@ -79,46 +79,107 @@ export interface StepSyntax {
   problems: SyntaxProblem[]
 }
 
-/** As written, spaced the parser's way ("[Q N1] ? / [N2]" → "[Q N1]?/[N2]", "W 1.5" → "W1.5") */
-export const compactText = (text: string) =>
+/** Waits, Normal Attacks and OUT with their numbers, repeats with their brackets ("W 1.5": "W1.5") */
+const joinNumbers = (text: string) =>
   text
+    .replace(/(^|[^a-z])(wk|w|n|out) (?=[\d.])/gi, '$1$2')
+    .replace(/(^|[\s[(])(\d+) ?([x×]?) ?(?=[[(])/g, '$1$2$3')
+
+/** As written, spaced the parser's way ("[Q N1] ? / [N2]" → "[Q N1]?/[N2]", "W 1.5" → "W1.5") */
+export function compactText(text: string) {
+  const spaced = text
     .replace(/\s+/g, ' ')
     .replace(/\s*\/\s*/g, '/')
     .replace(/\]\s+\?/g, ']?')
     .replace(/([[(])\s+/g, '$1')
     .replace(/\s+([\])])/g, '$1')
-    .replace(/(^|[^a-z])(wk|w|n|out) (?=[\d.])/gi, '$1$2')
-    .replace(/(^|[\s[(])(\d+) ?([x×]?) ?(?=[[(])/g, '$1$2$3')
-    .trim()
+  // (a note's own words stay as written: "(out 2 s)")
+  return (
+    spaced.includes('(')
+      ? spaced
+          .split(/(\([^()]*\))/)
+          .map((part, k) => (k % 2 ? part : joinNumbers(part)))
+          .join('')
+      : joinNumbers(spaced)
+  ).trim()
+}
 
-/**
- * The actions as a readout shows them: as written, notes and skipped words left out at any depth
- * ("[Q (wait) N1]? banana E" → "[Q N1]? E")
- */
-export function shownText(s: string, nodes: readonly SyntaxNode[]) {
-  const out = s.split('')
-  const blank = (list: readonly SyntaxNode[]) => {
-    for (const n of list) {
-      if (n.type === 'note' || n.type === 'error')
-        for (let i = n.from; i < n.to; i++) out[i] = ' '
-      else if (n.type === 'repeat') blank(n.body)
-      else if (n.type === 'bracket') {
-        blank(n.body)
-        blank(n.otherwise ?? [])
-      } else if (n.type === 'alternative') {
-        blank(n.first)
-        if (!n.noted) blank(n.second)
-      }
+/** Text from `from` to `to` with each of `nodes` in it as `shown` has it (gaps a note left: none) */
+function region(
+  s: string,
+  from: number,
+  to: number,
+  nodes: readonly SyntaxNode[]
+) {
+  let out = ''
+  let at = from
+  for (const node of nodes) {
+    if (node.from < at || node.to > to) continue
+    const piece = shown(s, node)
+    out += s.slice(at, node.from)
+    // (what was left out between two words keeps them apart: "N1(note)2[N2]" is not N12)
+    if (/[\p{L}\p{N}]$/u.test(out) && /^\d/.test(piece)) out += ' '
+    out += piece
+    at = node.to
+  }
+  return out + s.slice(at, to)
+}
+
+/** A node as a readout shows it: as played, notes and skipped words left out ('': nothing) */
+function shown(s: string, node: SyntaxNode): string {
+  switch (node.type) {
+    case 'action':
+      return s.slice(node.from, node.to)
+    case 'note':
+    case 'error':
+      return ''
+    case 'repeat': {
+      const body = region(s, node.bodyFrom, node.bodyTo, node.body)
+      return body.trim()
+        ? `${s.slice(node.from, node.bodyFrom)}${body}${s.slice(node.bodyTo, node.to)}`
+        : ''
+    }
+    case 'bracket': {
+      const body = region(s, node.from + 1, node.colon ?? node.close, node.body)
+      const otherwise =
+        node.colon === undefined
+          ? ''
+          : region(s, node.colon + 1, node.close, node.otherwise ?? [])
+      if (!body.trim()) return ''
+      return `[${body}${otherwise.trim() ? ` : ${otherwise}` : ''}]${s.slice(node.close + 1, node.to)}`
+    }
+    case 'alternative': {
+      const own = node.open !== undefined
+      const first = region(
+        s,
+        own ? node.from + 1 : node.from,
+        node.slash,
+        node.first
+      )
+      const second = node.noted
+        ? ''
+        : region(s, node.slash + 1, own ? node.to - 1 : node.to, node.second)
+      if (second.trim())
+        return own ? `(${first}/${second})` : `${first}/${second}`
+      // (no fallback shown: its Skill or Burst still only when ready, "Q / banana" plays Q?)
+      const last = node.first[node.first.length - 1]
+      const optional =
+        !node.noted &&
+        last?.type === 'action' &&
+        ['skill', 'burst', 'dash'].includes(last.action.kind) &&
+        !/[?!]$/.test(first.trim())
+      return optional ? `${first.trim()}?` : first
     }
   }
-  blank(nodes)
-  return compactText(
-    out
-      .join('')
-      .replace(/\[\s*\]\??/g, ' ')
-      .replace(/\(\s*\)/g, ' ')
-  )
 }
+
+/**
+ * The actions as a readout shows them, read back as played: notes, skipped words and what they
+ * leave empty left out at any depth ("[Q (wait) N1]? banana E" → "[Q N1]? E", "Q/N2(x)CA" →
+ * "Q/N2CA", "[Q N1]?/[banana] E" → "[Q N1]? E")
+ */
+export const shownText = (s: string, nodes: readonly SyntaxNode[]) =>
+  compactText(region(s, 0, s.length, nodes))
 
 /** A node as one word of a rotation search ("E", "4[N5 C D]", "[Q N1]?/[N2]"; notes: none) */
 export function nodeWord(s: string, node: SyntaxNode): string | undefined {

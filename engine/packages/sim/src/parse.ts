@@ -208,6 +208,8 @@ interface TextRange {
 
 /** A written step: where it is, and its member, name and actions (`head`; none: it names none) */
 export interface WrittenPart extends TextRange {
+  /** Where its notes before the name end ("(setup) Ben E Q": at "Ben"; none: no such notes) */
+  notesTo?: number
   head?: {
     characterKey: CharacterKey
     name: string
@@ -216,6 +218,16 @@ export interface WrittenPart extends TextRange {
     /** Where its actions start */
     restFrom: number
   }
+}
+
+/** Where the notes at `from` ("(setup) ", "(a) (b) ") end, before `to` (none: `from`) */
+function notesEnd(s: string, close: Int32Array, from: number, to: number) {
+  let at = from
+  while (s[at] === '(' && close[at] > at && close[at] < to) {
+    at = close[at] + 1
+    while (at < to && /\s/.test(s[at])) at++
+  }
+  return at
 }
 
 /** The rotation's steps and separators as `plainRotationText(text)` (`s`) has them */
@@ -252,30 +264,35 @@ export function writtenParts(
         to: at + (m.index ?? 0) + m[0].length,
       })
     )
+    // (notes before the first name are its step's: "(setup) Columbina E Q" is one step)
+    const first = words.length
+      ? notesEnd(s, close, words[0].from, words[words.length - 1].to)
+      : 0
+    const lead = words.filter((w) => w.to <= first).length
     const starts = words.length
       ? [
           0,
           ...nameStarts(
-            words.map((w) => ({ word: w.word, inside: inside[w.from] > 0 })),
+            words.slice(lead).map((w) => ({
+              word: w.from < first ? s.slice(first, w.to) : w.word,
+              inside: inside[w.from] > 0,
+            })),
             members
-          ),
+          ).map((start) => start + lead),
         ]
       : []
     starts.forEach((start, k) => {
       const own = words.slice(start, starts[k + 1] ?? words.length)
       const last = own[own.length - 1]
-      // (notes before the name are no part of it: "(setup) Ben E Q")
-      let lead = 0
-      while (
-        lead < own.length &&
-        s[own[lead].from] === '(' &&
-        close[own[lead].from] >= 0
-      ) {
-        const end = close[own[lead].from]
-        while (lead < own.length && own[lead].to <= end + 1) lead++
-        if (own[lead - 1]?.to !== end + 1) break
-      }
-      const named = own.slice(lead)
+      // (notes before the name are no part of it: "(setup) Ben E Q", "(setup)Ben E")
+      const notesTo = notesEnd(s, close, own[0].from, last.to)
+      const named = [...s.slice(notesTo, last.to).matchAll(/\S+/g)].map(
+        (m) => ({
+          word: m[0],
+          from: notesTo + (m.index ?? 0),
+          to: notesTo + (m.index ?? 0) + m[0].length,
+        })
+      )
       const head = memberHead(
         named.map((w) => w.word),
         members
@@ -283,6 +300,7 @@ export function writtenParts(
       parts.push({
         from: own[0].from,
         to: last.to,
+        ...(notesTo > own[0].from && { notesTo }),
         ...(head && {
           head: {
             characterKey: head.characterKey,
@@ -311,6 +329,10 @@ function readParts(text: string, members: readonly RotationMember[]) {
       ? s.slice(head.restFrom, part.to)
       : s.slice(part.from, part.to)
     const syntax = stepSyntax(rest, head?.characterKey, head ? ids : undefined)
+    const before =
+      head && part.notesTo !== undefined
+        ? s.slice(part.from, part.notesTo).trim()
+        : ''
     return {
       part,
       text: s.slice(part.from, part.to),
@@ -318,6 +340,11 @@ function readParts(text: string, members: readonly RotationMember[]) {
       rest,
       syntax,
       notesOnly: syntax.nodes.every((n) => n.type === 'note'),
+      // (actions written before the member's name, "(Q/N2) Ben E": left out, said)
+      misplaced:
+        before && !stepSyntax(before).nodes.every((n) => n.type === 'note')
+          ? before
+          : undefined,
     }
   })
   // (the loop back: the last step naming a member, when it has no actions)
@@ -328,32 +355,6 @@ function readParts(text: string, members: readonly RotationMember[]) {
     loopBack: index === last && !r.syntax.actions.length && r.notesOnly,
     broken: !r.syntax.actions.length && !r.notesOnly,
   }))
-}
-
-/**
- * A cancelled Charged Attack ("CA[cancel]") followed by no dash or jump, in fallbacks too (gcsim's
- * charge[early_cancel=1]: only a dash or jump cancels it)
- */
-function checkCancels(
-  actions: RotationAction[],
-  after: RotationAction | undefined,
-  warn: (action: RotationAction) => void
-) {
-  actions.forEach((action, i) => {
-    // (after a group's first action: what follows the whole group)
-    let j = i + 1
-    const inside = new Set(action.group === undefined ? [] : [action.group])
-    for (; j < actions.length && inside.has(actions[j].inGroup ?? -1); j++)
-      if (actions[j].group !== undefined) inside.add(actions[j].group!)
-    const next = actions[i + 1] ?? after
-    if (action.otherwise)
-      checkCancels(action.otherwise, actions[j] ?? after, warn)
-    if (!action.cancel) return
-    if ((next?.kind === 'dash' || next?.kind === 'jump') && !next.optional)
-      return
-    warn(action)
-    delete action.cancel
-  })
 }
 
 export function parseRotation(
@@ -367,25 +368,31 @@ export function parseRotation(
   let loopsTo: CharacterKey | undefined
   for (const {
     head,
+    part: written,
     text: part,
     syntax,
     loopBack,
     broken,
     notesOnly,
+    misplaced,
   } of readParts(text, members)) {
     if (!head) {
-      // (a note on its own, "(setup)", is no step)
-      if (!notesOnly) unknown.push(part.split(/\s+/, 1)[0])
+      // (a note on its own, "(setup)", is no step; else the name after the notes is said)
+      if (!notesOnly)
+        unknown.push(
+          part
+            .slice((written.notesTo ?? written.from) - written.from)
+            .split(/\s+/, 1)[0]
+        )
       continue
     }
     const { characterKey, name } = head
     const { actions } = syntax
-    warnings.push(...syntax.problems.map((p) => `${name}: ${p.message}`))
-    checkCancels(actions, undefined, (action) =>
+    if (misplaced)
       warnings.push(
-        `${name}: "${action.text}": a dash or jump cancels it, as "CA[cancel] D" (played as a plain Charged Attack)`
+        `${name}: "${misplaced}" is before the name: a step's actions go after it (left out)`
       )
-    )
+    warnings.push(...syntax.problems.map((p) => `${name}: ${p.message}`))
     if (loopBack) {
       loopsTo = characterKey
       continue
@@ -426,13 +433,13 @@ export function writtenStepTexts(
 
 /** A written step's member and the rest of its text, named as `parseRotation` reads it */
 export function stepHead(part: string, members: readonly RotationMember[]) {
-  const words = part.split(/\s+/)
-  const head = memberHead(words, members)
+  const { s, parts } = writtenParts(part, members)
+  const head = parts[0]?.head
   if (!head) return undefined
   return {
     characterKey: head.characterKey,
-    name: words.slice(0, head.length).join(' '),
-    rest: words.slice(head.length).join(' '),
+    name: head.name,
+    rest: s.slice(head.restFrom).trim(),
   }
 }
 
@@ -451,9 +458,10 @@ export function memberSteps(
   members: readonly RotationMember[],
   characterKey: CharacterKey
 ): string[] {
-  return writtenSteps(text, members).flatMap((part) => {
-    const head = stepHead(part, members)
-    return head?.characterKey === characterKey && head.rest ? [head.rest] : []
+  const { s, parts } = writtenParts(text, members)
+  return parts.flatMap(({ head, to }) => {
+    const rest = head && s.slice(head.restFrom, to).trim()
+    return head?.characterKey === characterKey && rest ? [rest] : []
   })
 }
 

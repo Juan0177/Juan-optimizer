@@ -120,6 +120,30 @@ describe('a Lunar team’s optional Bursts in the energy timeline', () => {
     return { played, texts }
   }
 
+  it('infers a "Q?" and a "Q/tE" every 2nd and a written Q every rotation (a player report)', () => {
+    const text =
+      'Columbina E Q? -> Linnea Q/tE -> Illuga QE -> Zibai E 2[N4E] Q N1E N4E'
+    // (no cadence given: played at the one it measures, as Automatic ER works it out)
+    const replay = teamRotationEnergy({
+      ...playArgs,
+      text,
+      saved: { opener: '', timing: playArgs.timing, frameData: {} },
+    })!
+    const settings = withRotationEnergy(
+      {
+        ...defaultEnergyCalculator(MEMBERS, replay.rotationTime),
+        method: 'timed',
+      },
+      MEMBERS,
+      replay.energy
+    )
+    expect(
+      Object.fromEntries(
+        MEMBERS.map((m) => [m, settings.members[m]?.burstEvery])
+      )
+    ).toEqual({ Columbina: 2, Linnea: 2, Illuga: 1, Zibai: 1 })
+  }, 120_000)
+
   it('a "Q?" played every rotation is left out when short: no wait, every cast paid for', async () => {
     const { played } = await replayAt(
       'Columbina E Q? -> Linnea tE/Q -> Illuga QE -> Zibai E 2[N4E] [Q? N1 E : N4 E] N4E',
@@ -154,20 +178,23 @@ describe('a Lunar team’s optional Bursts in the energy timeline', () => {
     expect(played.skips.Zibai).toBeUndefined()
   }, 120_000)
 
-  it('a "[Q? N1:N4]" with Energy for it plays the Burst every rotation, the first 6 counted (a player report)', async () => {
-    // (it was counted every 2nd by default, so every other copy played N4 on a full gauge)
+  it('a "[Q? N1:N4]" is inferred every 2nd; set to Every on its chip, it plays every rotation with Energy for it, the first 6 counted (a player report)', async () => {
     const text =
       'Columbina E Q? -> Linnea tE/Q -> Illuga QE -> Zibai E 2[N4E] [Q? N1:N4] E N4E'
-    const { played, texts } = await replayAt(
-      text,
-      {},
-      { ...ER, Zibai: 1.7 },
-      { edits: {}, rotations: 6 }
-    )
-    expect(played.skips.Zibai ?? []).toEqual([])
-    const zibai = texts('Zibai')
-    expect(zibai.filter((t) => t === 'Q?')).toHaveLength(
-      played.played.sim!.rotationStarts!.length
-    )
-  }, 120_000)
+    const at = (cadence: Partial<Record<CharacterKey, number>>) =>
+      replayAt(
+        text,
+        cadence,
+        { ...ER, Zibai: 1.7 },
+        { edits: {}, rotations: 6 }
+      )
+    const bursts = (run: Awaited<ReturnType<typeof at>>) =>
+      run.texts('Zibai').filter((t) => t === 'Q?').length
+    // (6 rotations counted: forced, the Burst in each; inferred, in every other, N4 in the rest)
+    const forced = await at({ Zibai: 1 })
+    expect(forced.played.skips.Zibai ?? []).toEqual([])
+    expect(bursts(forced)).toBe(6)
+    const inferred = await at({})
+    expect(bursts(inferred)).toBe(3)
+  }, 240_000)
 })

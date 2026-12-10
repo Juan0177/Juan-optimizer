@@ -11,17 +11,23 @@ import {
 import { rewriteBurstWord } from './rotationScenarios'
 import { wordActions } from './rotationWordParts'
 
-/** A word that is one Skill, not a recall of a summon ("E", "hE?"; not Fischl's "E[recast]") */
-const isSkillWord = (word: string) => {
-  const actions = wordActions([word])
+/**
+ * A word of the member's that is one Skill, not a recall of a summon nor one with a fallback
+ * ("E", "hE?"; not Fischl's "E[recast]", "E?/Q")
+ */
+const isSkillWord = (word: string, characterKey: CharacterKey) => {
+  const actions = wordActions([word], characterKey)
   return (
-    actions.length === 1 && actions[0].kind === 'skill' && !actions[0].recast
+    actions.length === 1 &&
+    actions[0].kind === 'skill' &&
+    !actions[0].recast &&
+    !actions[0].otherwise?.length
   )
 }
 
 /** A word that is one plain Burst, its settings kept ("Q", "Q[movement=4]") */
-const plainBurst = (word: string) => {
-  const actions = wordActions([word])
+const plainBurst = (word: string, characterKey: CharacterKey) => {
+  const actions = wordActions([word], characterKey)
   return (
     actions.length === 1 &&
     actions[0].kind === 'burst' &&
@@ -103,10 +109,11 @@ export function cadenceMoves(
         push(withWords(replaced(without)))
         return
       }
-      if (plainBurst(word)) push(withWords(replaced([`${word}?`])))
+      if (plainBurst(word, step.characterKey))
+        push(withWords(replaced([`${word}?`])))
       push(withWords(replaced(without)))
       const normal =
-        step.characterKey === carry && plainBurst(word)
+        step.characterKey === carry && plainBurst(word, carry)
           ? memberWords(steps, carry).find((w) => /^N[1-6]$/i.test(w))
           : undefined
       if (normal) push(withWords(replaced([`${word}?/${normal}`])))
@@ -141,7 +148,7 @@ export function funnelMoves(
       (s, i) => i < movable && s.characterKey === characterKey && s.words.length
     )
     if (to < 0) continue
-    const skill = steps[to].words.findIndex(isSkillWord)
+    const skill = steps[to].words.findIndex((w) => isSkillWord(w, characterKey))
     if (kinds.actions && missesOwn && skill >= 0)
       for (const wait of SELF_CATCH_WAITS) {
         const words = [...steps[to].words]
@@ -158,7 +165,7 @@ export function funnelMoves(
         moved.splice(from < to ? to - 1 : to, 0, steps[from])
         push(moved)
       }
-      const skill = steps[from].words.find(isSkillWord)
+      const skill = steps[from].words.find((w) => isSkillWord(w, battery))
       if (kinds.visits && skill)
         push([
           ...steps.slice(0, to),
@@ -197,7 +204,13 @@ export function stallMoves(
 ): RotationWordStep[][] {
   const out: RotationWordStep[][] = []
   for (const { characterKey, action } of stalls.slice(0, DIAGNOSED)) {
-    if (!action || !isSkillWord(action)) continue
+    // (one already used only when ready, "E?" or "E!", is not waited for)
+    if (
+      !action ||
+      !isSkillWord(action, characterKey) ||
+      wordActions([action], characterKey)[0].optional
+    )
+      continue
     steps.forEach((step, i) => {
       if (step.characterKey !== characterKey) return
       const j = step.words.indexOf(action)

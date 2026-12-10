@@ -23,4 +23,9 @@ describe("a template's text with the team's names (parser audit RP-28)", () => {
       'Raiden Shogun E (note, with a comma) -> Kaedehara Kazuha hE -> Raiden Shogun'
     )
   })
+  it('names the steps with invisible characters in the text, which it keeps (RP-62)', () => {
+    expect(
+      templateText('KaedeharaKazuha E\u200b Q -> RaidenShogun\u200b E Q', names)
+    ).toBe('Kaedehara Kazuha E\u200b Q -> Raiden Shogun\u200b E Q')
+  })
 })

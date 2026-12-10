@@ -1131,16 +1131,16 @@ describe('energy inputs: the Traveler’s Exaiphanes Blade', () => {
   })
 })
 
-describe('energy inputs: optional and alternative Bursts count as often as the rotation plays them', () => {
+describe('energy inputs: optional and alternative Bursts auto-default to every 2nd burst', () => {
   const zibaiTeam: CharacterKey[] = ['Columbina', 'Illuga', 'Linnea', 'Zibai']
 
-  it('counts a Q? every rotation its cooldown allows, as a written Q (a player report: no "every 2nd" assumed)', () => {
+  it('defaults Q? to every 2nd burst in ER calc while keeping mandatory Q as every rotation (a cadence of its own is set by hand)', () => {
     const sim = playTeam(
       zibaiTeam,
       'Columbina E Q? -> Illuga E Q -> Linnea E -> Zibai E N1 E N4 E N4 E Q E N2 E'
     )
     const energy = energyFromRotation(sim, zibaiTeam, 2)
-    expect(energy.members.Columbina!.burstEvery).toBe(1)
+    expect(energy.members.Columbina!.burstEvery).toBe(2)
     expect(energy.members.Illuga!.burstEvery).toBe(1)
     expect(energy.members.Linnea!.burstEvery).toBe(0)
     expect(energy.members.Zibai!.burstEvery).toBe(1)
@@ -1157,7 +1157,7 @@ describe('energy inputs: optional and alternative Bursts count as often as the r
     expect(energy.members.Columbina!.burstEvery).toBe(2)
   })
 
-  it('counts Q?/alt, Q/alt, EQ/E, E/EQ, QE/E, and E/QE the same', () => {
+  it('defaults Q?/alt, Q/alt, EQ/E, E/EQ, QE/E, and E/QE to every 2nd burst', () => {
     for (const part of [
       'Columbina E Q?/N1',
       'Columbina E Q/N1',
@@ -1171,7 +1171,7 @@ describe('energy inputs: optional and alternative Bursts count as often as the r
         `${part} -> Illuga E Q -> Linnea E -> Zibai E N1 E N4 E N4 E Q E N2 E`
       )
       const energy = energyFromRotation(sim, zibaiTeam, 2)
-      expect(energy.members.Columbina!.burstEvery, part).toBe(1)
+      expect(energy.members.Columbina!.burstEvery, part).toBe(2)
       expect(energy.members.Illuga!.burstEvery, part).toBe(1)
     }
   })

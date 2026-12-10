@@ -62,9 +62,16 @@ const nameWords = (name: string) =>
     .filter(Boolean)
 
 // (kept: every word of every rotation is compared with every member's spellings)
-const spelled = new Map<string, { joined: string; words: string[] }[]>()
+const spelled = new Map<
+  string,
+  { joined: string; words: string[]; byWord: boolean }[]
+>()
 
-/** Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler") */
+/**
+ * Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler");
+ * `byWord`: one word of it names the member too (the displayed name's: "Tao", "Lumine" of "Lumine
+ * (Pyro)"; not a key's, "pyro" of TravelerPyro, nor a nickname's, "cloud" of "cloud retainer")
+ */
 function spellings(m: RotationMember) {
   const id = `${m.characterKey}\u0000${m.name}`
   let found = spelled.get(id)
@@ -74,9 +81,10 @@ function spellings(m: RotationMember) {
       ...(NICKNAMES[m.characterKey] ?? []),
       ...(m.characterKey.startsWith('Traveler') ? ['traveler'] : []),
     ]
-    found = [m.characterKey, m.name, ...nicknames].map((name) => ({
+    found = [m.characterKey, m.name, ...nicknames].map((name, i) => ({
       joined: norm(name),
       words: nameWords(name),
+      byWord: i === 1 && m.name !== m.characterKey,
     }))
     spelled.set(id, found)
   }
@@ -125,8 +133,8 @@ function exactMember(
       spellings(m).some((sp) =>
         words.length === 1
           ? sp.joined === words[0] ||
-            (sp.words.includes(words[0]) &&
-              (sp.words.length === 1 || words[0].length >= 3))
+            (sp.words.length === 1 && sp.words[0] === words[0]) ||
+            (sp.byWord && words[0].length >= 3 && sp.words.includes(words[0]))
           : sp.words.length === words.length &&
             sp.words.every((w, i) => w === words[i])
       )

@@ -41,12 +41,19 @@ describe('rotationScenarios', () => {
       'Columbina E Q? -> Illuga E Q -> Linnea E -> Zibai E N1 Q/N4 N4 E N4 E N4 E N4 E',
       names
     )
-    // (a "Q?" is counted as the rotation plays it: every rotation; every 2nd is offered)
+    // (a "Q?" is inferred every 2nd; one set every rotation, on its Burst chip, is that)
     expect(withAlt.find((d) => d.characterKey === 'Columbina')).toMatchObject({
       optionalInText: true,
-      baselineCadence: 1,
+      baselineCadence: 2,
       defaultCadences: [1, 2],
     })
+    expect(
+      detectBurstMembers(
+        'Columbina E Q? -> Illuga E Q -> Zibai E N1 Q/N4 N4 E',
+        names,
+        { Columbina: 1 }
+      ).find((d) => d.characterKey === 'Columbina')
+    ).toMatchObject({ baselineCadence: 1, defaultCadences: [1, 2] })
     expect(withAlt.find((d) => d.characterKey === 'Zibai')).toMatchObject({
       optionalInText: true,
       defaultInstead: 'N4',

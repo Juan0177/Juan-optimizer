@@ -141,6 +141,33 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Aggiornamento a Stellar Optimizer 1.76.7",
+        "summary": "Arrivano Stellar Optimizer 1.76.6 e 1.76.7: un terzo giro di revisione del parser della rotazione e la cadenza di \"Q?\" di nuovo a un Tripudio ogni 2 per l'ER automatica.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "Il parser della rotazione chiude il terzo giro di revisione (13 punti nuovi, tutti e tre i giri fissati nei test): parentesi annidate troppo a fondo si fermano senza bloccare la pagina, \"Q?/EQ\" e un'alternativa uguale all'azione (\"Q/Q\") si leggono come scritti, una parola attaccata dopo una parentesi chiusa ricomincia da capo.",
+              "Un \"?\" o \"!\" ripetuto, impostazioni ripetute, note prima di un nome, parole di elemento (\"pyro\") e caratteri invisibili nel testo ora si leggono come ci si aspetta; i riepiloghi mostrano la rotazione come viene giocata."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**ER automatica**: un Tripudio opzionale che la rotazione gioca ogni volta (\"Q?\", \"Q/tE\", \"[Q? N1:N4]\") torna a contare un Tripudio ogni 2; la cadenza scelta a mano sul chip del Tripudio resta valida.",
+              "\"CA[cancel]\" senza uno scatto o un salto dopo ora lo dice nel punto in cui è scritto e si gioca come Attacco caricato semplice; il prossimo uso di un'arma Sacrificale, i passi con Tripudio breve nelle copie \"ogni N\" e gli scenari del Tripudio seguono il testo scritto."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi avvisi dell'editor della rotazione sono in italiano: 3 messaggi nuovi (alternativa uguale all'azione, \"?\" e \"!\" insieme su un'azione che non li usa, \"CA[cancel]\" senza scatto), più i 2 testi cambiati della guida alla sintassi su \"Q?\" e l'ER."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Aggiornamento a Stellar Optimizer 1.76.5",
         "summary": "Arrivano Stellar Optimizer 1.76.4 e 1.76.5: il testo della rotazione si legge in un solo modo ovunque, i Tripudi opzionali seguono l'Energia e diversi kit sono più fedeli al gioco.",
         "sections": [

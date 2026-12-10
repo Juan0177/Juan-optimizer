@@ -141,6 +141,33 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Update to Stellar Optimizer 1.76.7",
+        "summary": "Stellar Optimizer 1.76.6 and 1.76.7 arrive: a third round of the rotation parser audit, and \"Q?\" counted every 2nd Burst again for Automatic ER.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "The rotation parser finishes its audit's third round (13 new findings, all three rounds pinned in tests): brackets nested too deep stop without freezing the page, \"Q?/EQ\" and a fallback that is the same action (\"Q/Q\") read as written, and a word glued after a closing bracket starts anew.",
+              "A repeated \"?\" or \"!\", repeated settings, notes before a name, element words (\"pyro\") and invisible characters in the text now read as expected; readouts show the rotation as it plays."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Automatic ER**: an optional Burst the rotation plays every time (\"Q?\", \"Q/tE\", \"[Q? N1:N4]\") is counted every 2nd Burst again; a cadence set by hand on the Burst chip still applies.",
+              "\"CA[cancel]\" with no dash or jump after it now says so where it is written and plays as a plain Charged Attack; the Sacrificial look-ahead, short-Burst steps in every-Nth copies and Burst scenarios follow the written text."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The rotation writer's new warnings are in Italian: 3 new messages (a fallback that is the same action, \"?\" and \"!\" together on an action that uses neither, \"CA[cancel]\" without a dash), plus the syntax guide's 2 changed texts on \"Q?\" and ER."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Update to Stellar Optimizer 1.76.5",
         "summary": "Stellar Optimizer 1.76.4 and 1.76.5 arrive: rotation text is read one way everywhere, optional Bursts follow Energy and several kits are closer to the game.",
         "sections": [
