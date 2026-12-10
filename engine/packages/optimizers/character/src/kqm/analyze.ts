@@ -1,5 +1,6 @@
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import { addLinTerm, createCanonicalizer, finalizeLin } from './analyzeCanon.js'
 import type { DagArg, DagStmt, FoldedNode } from './analyzeConvex.js'
 import { createDominanceProver, resolveConvexAdd } from './analyzeConvex.js'
 
@@ -188,9 +189,6 @@ const FLAT_PAIRS: readonly [SubstatKey, SubstatKey][] = [
 const rangeOf = (f: Folded): [number, number] =>
   f.kind === 'const' ? [f.value, f.value] : [f.lo, f.hi]
 
-const mulRange = (w: number, lo: number, hi: number): [number, number] =>
-  w >= 0 ? [w * lo, w * hi] : [w * hi, w * lo]
-
 const analysisCache = new WeakMap<
   KqmFormulaDag,
   Map<string, KqmFormulaAnalysis>
@@ -270,60 +268,8 @@ function analyzeKqmFormulaCore(
   const liveDeps: number[][] = new Array(n)
   const boundaryLinByStmt: number[][] = new Array(n)
   const directNonLinMaskByStmt = new Int32Array(n)
-  const dominanceProver = createDominanceProver(stmts, folded, subMin)
-
-  const addLinTerm = (
-    terms: Map<number, number>,
-    key: number,
-    weight: number
-  ) => {
-    if (weight === 0) return
-    const next = (terms.get(key) ?? 0) + weight
-    if (Math.abs(next) <= 1e-15) terms.delete(key)
-    else terms.set(key, next)
-  }
-
-  const finalizeLin = (c: number, terms: Map<number, number>): Folded => {
-    if (terms.size === 0) return { kind: 'const', value: c }
-    let mask = 0
-    let nonMonoMask = 0
-    let lo = c
-    let hi = c
-    for (const [key, w] of terms) {
-      if (key < 0) {
-        const subIdx = -key - 1
-        const bit = 1 << subIdx
-        mask |= bit
-        if (w < 0) {
-          nonMonoMask |= bit
-          lo = Number.NEGATIVE_INFINITY
-          hi =
-            hi === Number.POSITIVE_INFINITY
-              ? Number.POSITIVE_INFINITY
-              : hi + w * subMin[subIdx]
-        } else {
-          lo =
-            lo === Number.NEGATIVE_INFINITY
-              ? Number.NEGATIVE_INFINITY
-              : lo + w * subMin[subIdx]
-          hi = Number.POSITIVE_INFINITY
-        }
-      } else {
-        const node = folded[key]
-        if (node.kind === 'const') {
-          lo += w * node.value
-          hi += w * node.value
-          continue
-        }
-        mask |= node.mask
-        const [nLo, nHi] = mulRange(w, node.lo, node.hi)
-        lo = Number.isNaN(lo + nLo) ? Number.NEGATIVE_INFINITY : lo + nLo
-        hi = Number.isNaN(hi + nHi) ? Number.POSITIVE_INFINITY : hi + nHi
-        nonMonoMask |= w < 0 ? node.mask : node.nonMonoMask
-      }
-    }
-    return { kind: 'lin', c, terms, mask, nonMonoMask, lo, hi }
-  }
+  const canon = createCanonicalizer(n, folded)
+  const dominanceProver = createDominanceProver(stmts, folded, subMin, canon.id)
 
   const recordConsumed = (owner: number, arg: Arg, deps: number[]) => {
     if (arg.kind !== 'ref') return
@@ -403,6 +349,7 @@ function analyzeKqmFormulaCore(
             lo: subMin[subIdx],
             hi: Number.POSITIVE_INFINITY,
           }
+          canon.internLin(i, 0, terms)
         } else {
           folded[i] = { kind: 'const', value: baseStats[s.col] }
         }
@@ -418,7 +365,7 @@ function analyzeKqmFormulaCore(
             c += f.c
             for (const [k, w] of f.terms) addLinTerm(terms, k, w)
           } else if (a.kind === 'ref') {
-            addLinTerm(terms, a.id, 1)
+            addLinTerm(terms, canon.id[a.id], 1)
           }
         }
         const convex = resolveConvexAdd(
@@ -427,20 +374,23 @@ function analyzeKqmFormulaCore(
           stmts,
           folded,
           subMin,
-          dominanceProver
+          dominanceProver,
+          canon.id
         )
         if (convex) {
           folded[i] = convex.node
           liveDeps[i] = convex.deps
           directNonLinMaskByStmt[i] |= convex.directNonLinMask
+          canon.internConvexAdd(i, c, terms)
           break
         }
-        const lin = finalizeLin(c, terms)
+        const lin = finalizeLin(c, terms, folded, subMin)
         folded[i] = lin
         if (lin.kind === 'lin') {
           const deps: number[] = []
           for (const k of lin.terms.keys()) if (k >= 0) deps.push(k)
           liveDeps[i] = deps
+          canon.internLin(i, lin.c, lin.terms)
         }
         break
       }
@@ -465,19 +415,23 @@ function analyzeKqmFormulaCore(
           if (f.kind === 'lin') {
             const terms = new Map<number, number>()
             for (const [k, w] of f.terms) addLinTerm(terms, k, w * constFactor)
-            const lin = finalizeLin(f.c * constFactor, terms)
+            const lin = finalizeLin(f.c * constFactor, terms, folded, subMin)
             folded[i] = lin
             if (lin.kind === 'lin') {
               const deps: number[] = []
               for (const k of lin.terms.keys()) if (k >= 0) deps.push(k)
               liveDeps[i] = deps
+              canon.internLin(i, lin.c, lin.terms)
             }
             break
           }
           if (a.kind === 'ref') {
-            const terms = new Map<number, number>([[a.id, constFactor]])
-            folded[i] = finalizeLin(0, terms)
-            liveDeps[i] = [a.id]
+            const cid = canon.id[a.id]
+            const terms = new Map<number, number>([[cid, constFactor]])
+            const lin = finalizeLin(0, terms, folded, subMin)
+            folded[i] = lin
+            liveDeps[i] = [cid]
+            if (lin.kind === 'lin') canon.internLin(i, lin.c, lin.terms)
             break
           }
         }
@@ -532,6 +486,7 @@ function analyzeKqmFormulaCore(
         }
         liveDeps[i] = deps
         folded[i] = { kind: 'op', mask, nonMonoMask, lo, hi, critKind }
+        canon.internMul(i, constFactor, dynArgs)
         break
       }
       case 'min':
@@ -595,6 +550,7 @@ function analyzeKqmFormulaCore(
         }
         liveDeps[i] = deps
         folded[i] = { kind: 'op', mask, nonMonoMask, lo, hi, critKind }
+        canon.internMinMax(i, s.op, hasConst, constAcc, dynArgs)
         break
       }
       case 'threshold': {
@@ -603,7 +559,10 @@ function analyzeKqmFormulaCore(
         if (isConst(val) && isConst(thr)) {
           const chosen = val.value >= thr.value ? s.pass : s.fail
           folded[i] = getArg(chosen)
-          if (chosen.kind === 'ref') liveDeps[i] = [chosen.id]
+          if (chosen.kind === 'ref') {
+            liveDeps[i] = [chosen.id]
+            canon.alias(i, chosen.id)
+          }
           break
         }
         const pass = getArg(s.pass)
@@ -635,6 +594,7 @@ function analyzeKqmFormulaCore(
           hi: Math.max(passHi, failHi),
           critKind: mask & (CR_BIT | CD_BIT) ? 'bad' : 'none',
         }
+        canon.internOp(i, s)
         break
       }
       case 'res': {
@@ -654,6 +614,7 @@ function analyzeKqmFormulaCore(
           hi: Number.POSITIVE_INFINITY,
           critKind: a.mask & (CR_BIT | CD_BIT) ? 'bad' : 'none',
         }
+        canon.internOp(i, s)
         break
       }
       case 'sum_frac': {
@@ -692,6 +653,7 @@ function analyzeKqmFormulaCore(
           hi,
           critKind: mask & (CR_BIT | CD_BIT) ? 'bad' : 'none',
         }
+        canon.internOp(i, s)
         break
       }
     }

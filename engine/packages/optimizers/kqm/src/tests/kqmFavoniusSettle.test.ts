@@ -1,0 +1,59 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  teamOptMembers,
+  writtenKqmReplay,
+} from '@genshin-optimizer/engine/team'
+import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { describe, expect, it } from 'vitest'
+import { optimizeTeamKqm } from '../kqm'
+import team from './fixtures/favonius-settle/team.json'
+
+describe('a Favonius holder settled for a teammate’s weapon', () => {
+  it('meets the requirement its own CRIT sets', async () => {
+    // (player report: Alyosha holds Favonius Lance. Anastasya on Amos needs more ER from her, and
+    // the search that makes it up lowers her CRIT: fewer procs, a higher requirement. Settled
+    // once, she fell short and every bow but Favonius Warbow was unmet; settled to her own CRIT,
+    // an ER sands meets it and Amos is taken, +22%)
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const teamId = database.teams.import(structuredClone(team) as never)
+    expect(teamId).toBeTruthy()
+    const { teamOpt: saved, rotationDocuments } = database.teams.get(teamId)!
+    const kqm = saved!.kqm!
+    const teamOpt = {
+      ...saved!,
+      attacks: kqm.attacks ?? saved!.attacks,
+      rotationTime: kqm.rotationTime ?? saved!.rotationTime,
+      onField: kqm.onField ?? saved!.onField,
+    }
+    const members = teamOptMembers(database, teamId)
+    const doc = rotationDocuments!.kqm!
+    const replay = writtenKqmReplay({
+      database,
+      teamId,
+      members,
+      gender: 'F',
+      names: members.map(({ characterKey }) => ({
+        characterKey,
+        name: characterKey,
+      })),
+      teamOpt,
+      text: doc.Text ?? '',
+      opener: doc.Opener ?? '',
+      timing: JSON.parse(doc.Timing ?? '{}'),
+      frameData: {},
+    })
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt: { ...teamOpt, kqm: { ...kqm, fullSearch: true } },
+      replay,
+      inline: true,
+    })
+    expect(result!.builds.Anastasya!.weapon.key).toBe('AmosBow')
+    expect(result!.builds.Alyosha!.mains?.sands).toBe('enerRech_')
+    expect(result!.energyRecharge.Alyosha!.value).toBeGreaterThanOrEqual(
+      result!.energyRecharge.Alyosha!.minimum
+    )
+  }, 120_000)
+})

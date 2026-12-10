@@ -23,7 +23,6 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { TeamKqmRunSummary, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   VersionsCardData,
@@ -104,7 +103,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { formatRateFull } from './format'
 import { rotationTurns } from './KqmShareMenu'
-import { kqmStandardName } from './KqmStandard'
+import { kqmRunNotes } from './kqmRunNotes'
 import {
   betaOf,
   ER_NOTE,
@@ -140,7 +139,6 @@ import {
 import { MemberAvatar, VersionPortrait } from './MemberAvatar'
 import { memberNamesOf } from './memberNames'
 import { RotationReadout } from './RotationInline'
-import { firstRotations, STEADY_RANGE } from './RotationTiming'
 import { insertWord, WriterQuickRow } from './RotationWriter'
 import { applySavedRotation } from './rotationReplay'
 import {
@@ -2928,7 +2926,6 @@ function VersionsShare({
   const sheet = useMemo(() => {
     if (!open) return undefined
     const root = database.teams.get(rootId)
-    const kqm = root?.teamOpt?.kqm
     const charName = (ck: CharacterKey) =>
       t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
     const keys: string[] = []
@@ -2952,7 +2949,6 @@ function VersionsShare({
             ).energyRecharge
           : undefined
       return {
-        original: row.id === rootId,
         members: row.members.map((ck) => {
           const gear = summary.gear[ck]
           const damage = summary.memberTotals[ck] ?? 0
@@ -3003,44 +2999,22 @@ function VersionsShare({
         ),
       }
     })
-    const talents = kqmTalentLevel(kqm)
-    const timing = savedTimingOf(database, kqmRotationId(rootId))
-    const first = firstRotations(timing)
     const entries = best.map((row, i) => ({ row, team: teams[i] }))
     return {
       entries,
-      notes: [
-        t('page_team:teamOpt.kqm.share.standardTalents', {
-          defaultValue: '{{standard}} · Talents {{talents}}',
-          // (the family's: its members differ, so one set per member reads as Mixed)
-          standard: Object.keys(kqm?.memberStandards ?? {}).length
-            ? t('page_team:teamOpt.kqm.standardMixed', 'Mixed')
-            : kqmStandardName(
-                t as unknown as TFunction,
-                kqmStandardOf(kqm?.standard)
-              ),
-          talents: `${talents}/${talents}/${talents}`,
-        }),
-        first === undefined
-          ? t('page_team:teamOpt.timing.steady', {
-              defaultValue: 'Steady DPS (rot {{from}}–{{to}})',
-              ...STEADY_RANGE,
-            })
-          : t('page_team:teamOpt.timing.firstN', {
-              defaultValue: 'First {{count}}',
-              count: first,
-            }),
-        t('page_team:teamOpt.versions.enemyLevel', {
-          defaultValue: 'Enemy Lv. {{level}}',
-          level: kqm?.enemy?.enemyOverride?.enemyLevel ?? 100,
-        }),
-      ].join('  ·  '),
+      notes: root
+        ? kqmRunNotes({
+            t: t as unknown as TFunction,
+            team: root,
+            timing: savedTimingOf(database, kqmRotationId(rootId)),
+            charName,
+          })
+        : [],
       beta: betaOf(keys).length ? BETA_LABEL : undefined,
       labels: {
         dps: shown.some((r) => r.summary?.rotationTime) ? 'DPS' : 'DPR',
         dpr: 'DPR',
         rotation: t('page_team:teamOpt.kqm.share.rotation', 'Rotation'),
-        original: t('page_team:teamOpt.versions.original', 'Original'),
         share: t('page_team:teamOpt.versions.cellShare', 'Share'),
         field: t('page_team:teamOpt.versions.cellField', 'FT'),
         er: t('page_team:teamOpt.versions.cellEr', 'ER req'),
@@ -3106,9 +3080,10 @@ function VersionsShare({
     }
     return {
       ...rest,
-      notes: stats
-        ? `${rest.notes}\n${t('page_team:teamOpt.card.erNote', ER_NOTE)}`
-        : rest.notes,
+      // (the detailed sheet: its ER out of combat not the runs', said under the notes)
+      ...(stats
+        ? { footnote: t('page_team:teamOpt.card.erNote', ER_NOTE) }
+        : {}),
       teams: ids.map((id) => withDetails(byId.get(id)!)),
       ranked: order === 'dps',
     }
@@ -3168,7 +3143,7 @@ function VersionsShare({
             team: rootName,
           })}
           fileName={kqmCardFileName(`${safeName(rootName)}-versions`, view)}
-          aspectRatio={`${versionsCardWidth(data.teams.length)} / ${versionsCardHeight(data.teams.length, data)}`}
+          aspectRatio={`${versionsCardWidth(data.teams.length)} / ${versionsCardHeight(data.teams.length, data, theme)}`}
           render={render}
           watermark={() => ({
             app: 'Juan-optimizer',

@@ -40,6 +40,7 @@ import {
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
+  writtenCopyShare,
   writtenSeconds,
   writtenWaits,
 } from '@genshin-optimizer/engine/team'
@@ -1033,6 +1034,12 @@ function WriterModal({
     return played
   }, [primed, playArgs, sacHolders])
   const result = sacHolders.length ? sacPreview?.result : basicResult
+  // (the ER calculator counts a cadence per counted rotation, an opener counted from the start one
+  // of them: its Burst chips say it in the written rotation's copies)
+  const copyShare = writtenCopyShare(
+    deferredTiming,
+    !!result?.rotation?.opener?.length
+  )
   const [sacView, setSacView] = useState<'used' | 'skipped'>()
   const [sacEnergyOpen, setSacEnergyOpen] = useState(false)
   // The steady pace's timeline: every rotation played (the opener before them), the counted ones
@@ -1964,7 +1971,8 @@ function WriterModal({
                           const set = !!member?.edited?.includes('burstEvery')
                           // (one set by hand shows at once, the draft's worked out or not)
                           const every = Math.round(
-                            (set ? member?.burstEvery : burstEvery[k]) ?? 1
+                            ((set ? member?.burstEvery : burstEvery[k]) ?? 1) *
+                              copyShare
                           )
                           return (
                             <SettingChip
@@ -2015,13 +2023,21 @@ function WriterModal({
                             every === undefined
                               ? !set
                               : set &&
-                                Math.round(member?.burstEvery ?? 1) === every
+                                Math.round(
+                                  (member?.burstEvery ?? 1) * copyShare
+                                ) === every
                           return (
                             <MenuItem
                               key={every ?? 'auto'}
                               selected={selected}
                               onClick={() => {
-                                if (key) pickCadence(key, every)
+                                if (key)
+                                  pickCadence(
+                                    key,
+                                    every === undefined
+                                      ? undefined
+                                      : every / copyShare
+                                  )
                                 setCadenceMenu(undefined)
                               }}
                             >

@@ -123,6 +123,7 @@
   "dbName": "Database name",
   "update": {
     "reload": "Reload",
+    "reloading": "Reloading…",
     "versionOut": "Juan-optimizer v{{version}} is out.",
     "newer": "A newer version of Juan-optimizer is published."
   },

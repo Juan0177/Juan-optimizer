@@ -1,10 +1,11 @@
 /**
  * Keeps the site on its latest deploy. The build has an id (`__GO_BUILD_ID__`); the live site
  * says its own in version.json, which the service worker never caches. A page running an older
- * build (served from the offline cache while the network failed) reloads onto the new one: at
- * once when the app has just opened, otherwise it says so (`useUpdateAvailable`) and the user
- * reloads when it suits them, so a run in progress is not lost. One reload per build at most:
- * a network that keeps failing cannot make it loop.
+ * build reloads onto the new one only when the app has just opened and nothing was clicked yet;
+ * otherwise it says so (`UpdateBanner`) and the user reloads when it suits them (`applyUpdate`),
+ * so a run in progress is not lost. Nothing else reloads a page: a new deploy's service worker
+ * waits for that Reload (public/sw.js). One automatic reload per build at most: a network that
+ * keeps failing cannot make it loop.
  */
 declare const __GO_BUILD_ID__: string
 
@@ -28,11 +29,63 @@ export function newerVersion(): string | undefined {
   return newerBuild() && latestVersion
 }
 
-/** Reloads the page once for `reason` (a build or the worker): never twice in a row for it */
-export function reloadOnce(reason: string) {
-  if (sessionStorage.getItem(RELOADED) === reason) return
-  sessionStorage.setItem(RELOADED, reason)
+/** Reloads the page once for `build`: never twice in a row for it */
+function reloadOnce(build: string) {
+  if (sessionStorage.getItem(RELOADED) === build) return
+  sessionStorage.setItem(RELOADED, build)
   window.location.reload()
+}
+
+/** A waiting worker, once the one installing (if any) is done, or after `ms` */
+function waitingWorker(reg: ServiceWorkerRegistration, ms: number) {
+  const installing = reg.installing
+  if (reg.waiting || !installing) return Promise.resolve(reg.waiting)
+  return new Promise<ServiceWorker | null>((resolve) => {
+    const settle = () => {
+      installing.removeEventListener('statechange', done)
+      resolve(reg.waiting)
+    }
+    const done = () => {
+      if (installing.state !== 'installing') settle()
+    }
+    installing.addEventListener('statechange', done)
+    setTimeout(settle, ms)
+  })
+}
+
+let applying: Promise<void> | undefined
+/**
+ * Reloads onto the live build (the update notice's Reload): the new deploy's service worker,
+ * once the browser has it, takes over first, so the page reloads once, under it
+ */
+export function applyUpdate(): Promise<void> {
+  applying ??= (async () => {
+    const container = navigator.serviceWorker
+    const reg = await container?.getRegistration().catch(() => undefined)
+    if (container && reg) {
+      await reg.update().catch(() => undefined)
+      const worker = await waitingWorker(reg, 5000)
+      if (worker) {
+        const taken = new Promise((resolve) =>
+          container.addEventListener('controllerchange', resolve, {
+            once: true,
+          })
+        )
+        worker.postMessage('skipWaiting')
+        await Promise.race([
+          taken,
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ])
+      }
+    }
+    window.location.reload()
+  })().finally(() => {
+    // (still here: the reload was cancelled, as at the unsaved-changes prompt; it may be asked again)
+    setTimeout(() => {
+      applying = undefined
+    }, 2000)
+  })
+  return applying
 }
 
 async function check(): Promise<void> {
@@ -57,10 +110,17 @@ async function check(): Promise<void> {
 /** Starts checking: now, when the network comes back, and when the tab is shown again */
 export function startUpdateCheck() {
   const opened = performance.now()
-  // just opened on an old build: reload now (nothing to lose yet)
+  // (a click or key press: the user started, the update notice says it instead)
+  let used = false
+  const use = () => {
+    used = true
+  }
+  for (const type of ['pointerdown', 'keydown'])
+    window.addEventListener(type, use, { capture: true, once: true })
+  // just opened on an old build (the offline cache's page): reload now, nothing to lose yet
   check().then(() => {
     const newer = newerBuild()
-    if (newer && performance.now() - opened < 15000) reloadOnce(newer)
+    if (newer && !used && performance.now() - opened < 15000) reloadOnce(newer)
   })
   window.addEventListener('online', () => void check())
   document.addEventListener('visibilitychange', () => {
@@ -70,7 +130,7 @@ export function startUpdateCheck() {
   setInterval(() => void check(), 30 * 60 * 1000)
 }
 
-/** Subscribes to "a newer build is live" (for `useUpdateAvailable`) */
+/** Subscribes to "a newer build is live" (for `UpdateBanner`) */
 export function onNewerBuild(listener: () => void) {
   listeners.add(listener)
   return () => {

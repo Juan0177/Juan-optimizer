@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Update to Stellar Optimizer 1.77.0",
+        "summary": "Stellar Optimizer 1.76.9 to 1.77.0 arrive: KQM's Versions picture says which settings its results were run under, a new release of the site no longer reloads open pages, and Full searches no longer get stuck.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: the Versions picture's foot also lists the settings beyond the defaults its results were run under (Stygian Onslaught, the enemy and its RES, the Energy at the start, typed ER, extra buffs, ping), on more lines when they don't fit on one; the \"Original\" tag is gone.",
+              "A new release of the site no longer reloads open pages by itself: the update notice's Reload button switches over once."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM**: a Full search no longer gets stuck on a team with the same stat bonus written twice.",
+              "**KQM**: a Favonius holder settled for a teammate's weapon meets the ER its own new CRIT sets, so Amos and other bows are no longer left out.",
+              "In the rotation writer the Burst chips show the right cadence when the opener is counted without the Burst (no longer \"Every 2nd\" instead of \"Every\")."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The Versions picture's classic sheet (Paper theme) uses the new notes on more lines and, in the detailed view, keeps the ER note on a line of its own.",
+              "The Versions picture's 12 new note texts and the update notice's \"Reloading…\" are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Update to Stellar Optimizer 1.76.8",
         "summary": "Stellar Optimizer 1.76.8 arrives: a Burst cadence set by hand stays saved with Automatic ER, and KQM's unmet requirements say whose they are.",
         "sections": [

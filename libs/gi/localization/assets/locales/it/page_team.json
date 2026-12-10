@@ -2362,7 +2362,19 @@
       "createBatch_other": "Crea ed esegui {{count}}",
       "editVariant": "Modifica variante",
       "save": "Salva ed esegui",
-      "editTitle": "Modifica «{{name}}»"
+      "editTitle": "Modifica «{{name}}»",
+      "enemyParticles": "Particelle dei nemici {{count}}",
+      "boss": "{{boss}} Lv. {{level}}",
+      "immune": "immune",
+      "res": "RES {{value}}",
+      "elementRes": "RES {{element}} {{value}}",
+      "innateAura": "Aura {{element}}",
+      "startFull": "Energia piena all'inizio",
+      "startEmpty": "Energia vuota all'inizio",
+      "manualEr": "ER inserita a mano",
+      "teamBuffs": "Buff: {{list}}",
+      "memberBuffs": "{{name}}: {{list}}",
+      "ping": "Ping {{ms}} ms"
     },
     "inspect": {
       "bestSet": "Il migliore di qualsiasi set",

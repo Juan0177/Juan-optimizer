@@ -23,7 +23,7 @@ import type { ErrorInfo, ReactNode } from 'react'
 import { Component, Suspense } from 'react'
 import type { WithTranslation } from 'react-i18next'
 import { withTranslation } from 'react-i18next'
-import { currentBuild, newerBuild } from '../updateCheck'
+import { applyUpdate, currentBuild, newerBuild } from '../updateCheck'
 import { CrashReport } from './CrashReport'
 import SpaghettiCode from './SpaghettiCode.png'
 
@@ -114,7 +114,7 @@ class ErrorBoundary extends Component<Props, State> {
                         <Button
                           variant="contained"
                           color="success"
-                          onClick={() => window.location.reload()}
+                          onClick={() => void applyUpdate()}
                         >
                           {t(
                             'oldVersion',

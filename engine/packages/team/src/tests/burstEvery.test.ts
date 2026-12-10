@@ -11,7 +11,11 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { teamOptMembers } from '../members'
 import { writtenTeamReplay } from '../teamReplay'
-import { kqmBurstEvery, teamBurstEvery } from '../writtenRotation'
+import {
+  kqmBurstEvery,
+  teamBurstEvery,
+  writtenCopyShare,
+} from '../writtenRotation'
 
 const keys = ['Bennett', 'Xiangling'] as const
 
@@ -128,5 +132,25 @@ describe('an optional Burst under the ER calculator', () => {
     const again = play()
     expect(burstHits(first)).toBeGreaterThan(0)
     expect(burstHits(again)).toBeCloseTo(burstHits(first) / 2, 6)
+  })
+})
+
+describe('a cadence in the written rotation’s copies', () => {
+  it('is the counted one, unless an opener counted from the start is one of the counted', () => {
+    expect(writtenCopyShare({ edits: {} }, true)).toBe(1)
+    expect(writtenCopyShare({ edits: {}, rotations: 2 }, true)).toBe(1)
+    expect(
+      writtenCopyShare({ edits: {}, rotations: 2, countOpener: true }, false)
+    ).toBe(1)
+    // (the first rotation alone: no copies, the opener's own)
+    expect(
+      writtenCopyShare({ edits: {}, rotations: 1, countOpener: true }, true)
+    ).toBe(1)
+    expect(
+      writtenCopyShare({ edits: {}, rotations: 2, countOpener: true }, true)
+    ).toBe(1 / 2)
+    expect(
+      writtenCopyShare({ edits: {}, rotations: 4, countOpener: true }, true)
+    ).toBe(3 / 4)
   })
 })
