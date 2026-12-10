@@ -102,6 +102,7 @@ function syntheticProblem({
     ...kqmProblem(spec),
     spec,
     paths: [['basic', 'enerRech_']],
+    members: ['Bennett'],
   }
 }
 

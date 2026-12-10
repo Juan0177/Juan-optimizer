@@ -1174,6 +1174,38 @@ describe('KQM focused results', () => {
     expect(weapons.getByText('1.5 rolls behind')).toBeTruthy()
     expect(screen.queryByText('To rank above')).toBeNull()
   })
+  it('says whose requirement an option misses: a teammate’s ER (a player report)', async () => {
+    const result = sampleResult()
+    result.rankings.KamisatoAyaka!.weapons.push({
+      ...build,
+      weapon: { key: 'AmosBow', refinement: 1 },
+      total: 1200,
+      unmet: true,
+      shortfalls: [
+        {
+          characterKey: 'Shenhe',
+          path: ['basic', 'enerRech_'],
+          value: 2.124,
+          min: 2.168,
+        },
+      ],
+    })
+    render(
+      <KqmCompare
+        teamId="ui-whose"
+        runSettings={initial()}
+        result={result}
+        characterKey="KamisatoAyaka"
+        rotationTime={20}
+      />,
+      { wrapper: wrap }
+    )
+    const weapons = within(screen.getByRole('region', { name: 'Weapons' }))
+    fireEvent.mouseOver(weapons.getByLabelText('Requirements unmet'))
+    const tip = await screen.findByRole('tooltip')
+    expect(tip.textContent).toContain('Shenhe')
+    expect(tip.textContent).toContain('enerRech_')
+  })
   it('remembers the selected weapon when the member inspector is reopened', async () => {
     const result = sampleResult()
     mocks.compare.mockImplementation(async ({ weapon, sets }) => ({

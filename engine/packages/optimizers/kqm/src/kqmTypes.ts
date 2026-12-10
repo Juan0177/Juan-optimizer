@@ -55,8 +55,16 @@ export interface KqmOption extends KqmBuild {
    * one is, in substat rolls (absent for the best, and for options that miss a requirement)
    */
   behind?: KqmCatchUp
-  /** The requirements it misses: their stat's path, what it reaches, what it needs */
-  shortfalls?: { path: string[]; value: number; min: number }[]
+  /**
+   * The requirements it misses: whose (a teammate's ER can hang on this member's weapon), their
+   * stat's path, what it reaches, what it needs
+   */
+  shortfalls?: {
+    characterKey?: CharacterKey
+    path: string[]
+    value: number
+    min: number
+  }[]
   /**
    * Teammates' builds searched again for it: its weapon changes their Energy Recharge
    * requirement (Favonius particles, a weapon's energy), so their artifacts use the ER it frees or

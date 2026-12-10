@@ -1054,8 +1054,13 @@ describe('KQM Standards builds', () => {
     // (one further from it than the chosen build is marked, and says so: its ER)
     const further = [...ranked.sets, ...ranked.weapons].filter((o) => o.unmet)
     expect(further.length).toBeGreaterThan(0)
-    for (const o of further)
+    for (const o of further) {
       expect(o.shortfalls?.map((s) => s.path.at(-1))).toContain('enerRech_')
+      // (whose it is: a teammate's ER can hang on this member's weapon, a player report)
+      expect(
+        o.shortfalls?.find((s) => s.path.at(-1) === 'enerRech_')?.characterKey
+      ).toBe(ayaka)
+    }
   }, 300_000)
 
   it('uses calculator ER constraints for the actual weapons without applying manual reductions twice', async () => {

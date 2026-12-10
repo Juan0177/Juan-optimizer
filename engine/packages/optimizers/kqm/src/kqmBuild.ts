@@ -1,5 +1,5 @@
 import { teamRotationNodes } from '@genshin-optimizer/engine/team'
-import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { KqmProblemSpec } from '@genshin-optimizer/gi/solver'
 import {
@@ -20,6 +20,8 @@ export type KqmBuildSettings = Parameters<typeof teamRotationNodes>[3] & {
 /** A built KQM problem (`KqmProblemSpec` without its id), with its requirements' stat paths */
 export interface KqmBuiltProblem extends Omit<KqmProblemSpec, 'id'> {
   paths: string[][]
+  /** Each requirement's member (a teammate's too: their ER can hang on this member's weapon) */
+  members: CharacterKey[]
 }
 
 /**
@@ -60,5 +62,6 @@ export function buildKqmProblem(
     mins: nodes.constraints.map((c) => c.min),
     scales: [...scales],
     paths: nodes.constraints.map((c) => c.path),
+    members: nodes.constraints.map((c) => c.characterKey),
   }
 }

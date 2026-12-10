@@ -141,6 +141,27 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Update to Stellar Optimizer 1.76.8",
+        "summary": "Stellar Optimizer 1.76.8 arrives: a Burst cadence set by hand stays saved with Automatic ER, and KQM's unmet requirements say whose they are.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Automatic ER**: a Burst cadence set by hand on its chip stays when Automatic ER recalculates; on the KQM tab locking a weapon, changing a constellation or using a rotation again put it back to Auto.",
+              "In the rotation writer a cadence set by hand shows and plays in the draft at once, without waiting for the recalculation.",
+              "**KQM**: the requirements an option misses say whose they are, so a teammate's ER that hangs on this member's weapon (Favonius particles) no longer reads as the member's own."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The Burst chip's 2 changed texts (Auto cadence) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Update to Stellar Optimizer 1.76.7",
         "summary": "Stellar Optimizer 1.76.6 and 1.76.7 arrive: a third round of the rotation parser audit, and \"Q?\" counted every 2nd Burst again for Automatic ER.",
         "sections": [

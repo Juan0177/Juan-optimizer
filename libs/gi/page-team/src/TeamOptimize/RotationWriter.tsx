@@ -1958,11 +1958,14 @@ function WriterModal({
                           )
                         )
                         .map((k) => {
-                          const every = Math.round(burstEvery[k] ?? 1)
                           const name =
                             names.find((n) => n.characterKey === k)?.name ?? k
                           const member = savedCalculator?.members[k]
                           const set = !!member?.edited?.includes('burstEvery')
+                          // (one set by hand shows at once, the draft's worked out or not)
+                          const every = Math.round(
+                            (set ? member?.burstEvery : burstEvery[k]) ?? 1
+                          )
                           return (
                             <SettingChip
                               key={k}
@@ -1991,7 +1994,7 @@ function WriterModal({
                                     })
                                   : t('teamOpt.writer.burstEveryAutoTip', {
                                       defaultValue:
-                                        'Auto: {{name}} uses the Burst as the rotation plays it, every rotation its cooldown allows ("Q?" included). Click to set it yourself.',
+                                        'Auto: inferred from the rotation, a "Q?" or "Q/N3" every 2nd unless its cooldown allows it more rarely. Click to set {{name}}’s yourself.',
                                       name,
                                     })
                               }
@@ -2025,7 +2028,7 @@ function WriterModal({
                               {every === undefined
                                 ? t(
                                     'teamOpt.writer.burstAuto',
-                                    'Auto (as the rotation plays it)'
+                                    'Auto (inferred from the rotation)'
                                   )
                                 : cadenceLabel(every)}
                             </MenuItem>
