@@ -96,8 +96,8 @@ export interface KqmReplayInput {
 /**
  * Automatic ER's Burst cadence (`energySource === 'calculator'`): members whose Burst plays only
  * every Nth rotation, as the calculator measured the rotation (`measuredEnergy`: an optional "Q?"
- * its cooldown leaves out every other rotation plays every 2nd), or as set by hand; undefined when
- * every member bursts every rotation.
+ * it counts every 2nd rotation plays every 2nd), or as set by hand; undefined when every member
+ * bursts every rotation.
  * One past `MAX_LOOPS` rotations does not: that "Q?" is one its cooldown skips as played already
  * (once in 12.2 rotations), and played as "every 12th" the rotation would be repeated 12 times.
  */

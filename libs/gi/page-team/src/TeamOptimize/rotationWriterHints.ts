@@ -619,7 +619,7 @@ export function teamSyntaxRows(
       code: 'E? · Q?',
       meaning: t(
         'teamOpt.writer.syntax.ready',
-        'Cast only when ready: skipped instead of waiting, on cooldown or (Energy timeline) short of Energy. ER is worked out for it as often as the rotation plays it; set a cadence of your own on its Burst chip'
+        'Cast only when ready: skipped instead of waiting, on cooldown or (Energy timeline) short of Energy (ER calc: Q? defaults to every 2nd burst; set your own on its Burst chip)'
       ),
     },
     {
@@ -633,7 +633,7 @@ export function teamSyntaxRows(
       code: 'Q?/N4 · E?/N2 · EQ/E',
       meaning: t(
         'teamOpt.writer.syntax.otherwise',
-        'Cast only when ready, otherwise play the fallback after "/" (a Burst there is cast only when ready too)'
+        'Cast only when ready, otherwise play the fallback after "/" (a Burst there is cast only when ready too; ER calc defaults to every 2nd burst)'
       ),
     },
     {

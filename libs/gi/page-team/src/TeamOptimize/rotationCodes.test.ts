@@ -1,0 +1,29 @@
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import { parseRotation } from '@genshin-optimizer/engine/sim'
+import { describe, expect, it } from 'vitest'
+import { actionCode, writtenWords } from './rotationCodes'
+
+const members: RotationMember[] = [
+  { characterKey: 'YumemizukiMizuki', name: 'Mizuki' },
+  { characterKey: 'Bennett', name: 'Bennett' },
+]
+const codes = (text: string) =>
+  parseRotation(text, members).steps.flatMap((s) => s.actions.map(actionCode))
+
+describe("the writer's codes (parser audit RP-62)", () => {
+  it('writes a fallback of several actions as one, read back the same', () => {
+    expect(codes('Mizuki Q?/[OUT0.8 E]')).toEqual(['Q?/[OUT0.8 E]'])
+    expect(codes('Bennett Q?/[W1 N2]')).toEqual(['Q?/[W1 N2]'])
+    expect(codes('Bennett Q?/N2')).toEqual(['Q?/N2'])
+    const [code] = codes('Mizuki Q?/[OUT0.8 E]')
+    expect(parseRotation(`Mizuki ${code}`, members).warnings).toEqual([])
+  })
+  it('splits a written step into its words, spaced or not', () => {
+    expect(writtenWords('E Q / N2 [Q N1] ? / [N2] 2 [N1 CA]')).toEqual([
+      'E',
+      'Q/N2',
+      '[Q N1]?/[N2]',
+      '2[N1 CA]',
+    ])
+  })
+})

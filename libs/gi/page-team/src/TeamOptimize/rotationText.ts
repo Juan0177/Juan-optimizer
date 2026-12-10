@@ -31,12 +31,13 @@ export function templateText(
   names: { characterKey: CharacterKey; name: string }[]
 ) {
   const nameOf = new Map(names.map((n) => [n.characterKey, n.name]))
-  const { s, parts, places } = writtenParts(
+  const { parts, places } = writtenParts(
     text,
     names.map(({ characterKey }) => ({ characterKey, name: characterKey }))
   )
-  // (with invisible characters left out, places would differ: the text as it is)
-  if (places) return text
+  // (with invisible characters left out of `s`: each place where `text` has it)
+  const start = (i: number) => (places ? places[i] : i)
+  const end = (i: number) => (places && i > 0 ? places[i - 1] + 1 : i)
   let out = ''
   let at = 0
   for (const { head } of parts) {
@@ -44,9 +45,10 @@ export function templateText(
     const last = head?.words[head.words.length - 1]
     if (!head || !first || !last) continue
     out +=
-      s.slice(at, first.from) +
-      (nameOf.get(head.characterKey) ?? s.slice(first.from, last.to))
-    at = last.to
+      text.slice(at, start(first.from)) +
+      (nameOf.get(head.characterKey) ??
+        text.slice(start(first.from), end(last.to)))
+    at = end(last.to)
   }
-  return out + s.slice(at)
+  return out + text.slice(at)
 }

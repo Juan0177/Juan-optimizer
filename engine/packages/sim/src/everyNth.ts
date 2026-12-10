@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { kitModels } from './kits'
 import type {
   ParsedRotation,
   RotationAction,
@@ -36,9 +37,14 @@ const withoutBurst = (a: RotationAction): RotationAction => {
 
 /**
  * Whether a copy's step plays anything: not when only Bursts left out remain, with the groups
- * they lead ("[Q E N1]?" with no fallback)
+ * they lead ("[Q E N1]?" with no fallback); a member's with a short Burst may still play it
+ * ("Varesa Q": her Volcanic Kablam, decided where it is played)
  */
-function stepPlays(actions: readonly RotationAction[]) {
+function stepPlays(
+  characterKey: CharacterKey,
+  actions: readonly RotationAction[]
+) {
+  if (kitModels[characterKey]?.shortBurstVariant) return actions.length > 0
   const omitted = new Set<number>()
   let plays = false
   for (const a of actions) {
@@ -116,7 +122,8 @@ export function everyNthBursts(
       }
       // (a step left with nothing but such Bursts is left out, its swap too)
       // (an alternative, "Q/N1", is played instead: the step stays)
-      if (stepPlays(actions)) steps.push({ ...step, actions })
+      if (stepPlays(step.characterKey, actions))
+        steps.push({ ...step, actions })
       else {
         // (a group's own Burst counts once: "[Q Q?]?" left out is one optional Burst)
         const omittedOpt = actions.filter(

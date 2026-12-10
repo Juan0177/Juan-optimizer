@@ -171,6 +171,35 @@ export function createSimPlay(
         runUntil(live.now, true)
       }
     }
+    // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
+    // Volcanic Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
+    // left out, before any swap to it
+    if (action.kind === 'burst' && action.onlyShort) {
+      const short = kit?.shortBurstVariant
+      const variant = short
+        ? kit?.variant?.(
+            ctxAt(live.now, characterKey),
+            states.get(characterKey),
+            action
+          )
+        : undefined
+      if (!short || variant?.key !== short) {
+        if (action.optional)
+          skippedOptionalBursts.push({ characterKey, t: live.now })
+        // (its alternative, "Q/N1", instead: the Burst is not used in this rotation)
+        if (action.otherwise?.length) {
+          if (r === Math.min(1, repeats - 1) || keep !== 'middle')
+            notes.add(
+              `${characterKey}'s ${action.text}: ${action.otherwise
+                .filter((a) => a.inGroup === undefined)
+                .map((a) => a.text)
+                .join(' ')} was played in the rotations without the Burst.`
+            )
+          playOtherwise(action.otherwise)
+        }
+        return
+      }
+    }
     if (characterKey !== live.onField) {
       const swapWaitStart = live.now
       for (;;) {
@@ -290,35 +319,6 @@ export function createSimPlay(
       )
       live.now += frames
       return
-    }
-    // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
-    // Volcanic Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
-    // left out
-    if (action.kind === 'burst' && action.onlyShort) {
-      const short = kit.shortBurstVariant
-      const variant = short
-        ? kit.variant?.(
-            ctxAt(live.now, characterKey),
-            states.get(characterKey),
-            action
-          )
-        : undefined
-      if (!short || variant?.key !== short) {
-        if (action.optional)
-          skippedOptionalBursts.push({ characterKey, t: live.now })
-        // (its alternative, "Q/N1", instead: the Burst is not used in this rotation)
-        if (action.otherwise?.length) {
-          if (r === Math.min(1, repeats - 1) || keep !== 'middle')
-            notes.add(
-              `${characterKey}'s ${action.text}: ${action.otherwise
-                .filter((a) => a.inGroup === undefined)
-                .map((a) => a.text)
-                .join(' ')} was played in the rotations without the Burst.`
-            )
-          playOtherwise(action.otherwise)
-        }
-        return
-      }
     }
     // Cooldowns and resource gates both wait, as native ActionReady does. A queued
     // reaction can fill a resource, expire a mode, or change the cooldown being checked.
@@ -634,9 +634,19 @@ export function createSimPlay(
         live.now + Math.min(frames, kitFramesInto(result, alt.kind)),
         true
       )
+      // ("E E!/N2": a Skill its Sacrificial weapon is taken to reset is played, after this one's
+      // own cancel into it)
+      const resets =
+        !!next.action.assumeReset &&
+        next.action.kind === 'skill' &&
+        gearFx.canAssumeSacrificialReset(
+          ctxAt(live.now + frames, characterKey),
+          characterKey
+        )
       if (
+        !resets &&
         actionReadyAt(characterKey, next.action, live.now + frames) >
-        live.now + frames
+          live.now + frames
       ) {
         frames = kitFramesInto(result, alt.kind)
         decidedNotReady = next.action

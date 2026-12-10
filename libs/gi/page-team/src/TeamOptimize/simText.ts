@@ -129,6 +129,20 @@ const patterns: {
     values: (m) => ({ who: m[1], raw: m[2] }),
   },
   {
+    re: /^(.+): "(.+)": its fallback is the same action \(played as (.+)\)$/,
+    key: 'sameFallback',
+    english:
+      '{{who}}: "{{raw}}": its fallback is the same action (played as {{played}})',
+    values: (m) => ({ who: m[1], raw: m[2], played: m[3] }),
+  },
+  {
+    re: /^(.+): "(.+)": a dash or jump cancels it, as "CA\[cancel\] D" \(played as a plain Charged Attack\)$/,
+    key: 'cancelNeedsDash',
+    english:
+      '{{who}}: "{{raw}}": a dash or jump cancels it, as "CA[cancel] D" (played as a plain Charged Attack)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
     re: /^(.+): "(.+)": "\/" gives one Skill or Burst a fallback, as "Q\/N2" or "EQ\/EN2" \(played as (.+)\)$/,
     key: 'slashOneAction',
     english:
@@ -167,6 +181,12 @@ const patterns: {
     english:
       '{{who}}: "{{raw}}": at most {{most}} metres (played as {{played}})',
     values: (m) => ({ who: m[1], raw: m[2], most: m[3], played: m[4] }),
+  },
+  {
+    re: /^(.+): "(.+)": one "\?" or "!" \(played without them\)$/,
+    key: 'oneMarkNone',
+    english: '{{who}}: "{{raw}}": one "?" or "!" (played without them)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
   },
   {
     re: /^(.+): "(.+)": one "\?" or "!" \(played as (.+)\)$/,

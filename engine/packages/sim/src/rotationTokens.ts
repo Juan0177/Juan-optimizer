@@ -68,7 +68,7 @@ export interface TokenRead {
 }
 
 const SWAP_WORD = /(entry|swap)(?![a-z])/iy
-const OUT_WORD = /out(?![a-z])(?:[^\S\n]*((?:\d+(?:\.\d+)?|\.\d+)f?))?/iy
+const OUT_WORD = /out(?![a-z])(?:[^\S\n]*((?:\d+(?:\.\d*)?|\.\d+)f?))?/iy
 const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
@@ -164,24 +164,29 @@ export function readAction(
   if (!action) return { end, problems }
   action.text = text
   const kind = action.kind
-  if (marks > 1)
-    say(`"${text}": one "?" or "!" (played as ${reset ? '"!"' : '"?"'})`)
   const seen = new Set<string>()
   for (const { key, text: setting } of settings) {
-    if (seen.has(key)) say(`"${text}": ${setting} again (the last one is used)`)
-    seen.add(key)
+    // ("[cancel]" and "[early_cancel]" are one setting)
+    const one = key === 'early_cancel' ? 'cancel' : key
+    if (seen.has(one)) say(`"${text}": ${setting} again (the last one is used)`)
+    seen.add(one)
   }
   const decides = kind === 'skill' || kind === 'burst' || kind === 'dash'
-  if (optional && !decides)
+  const resets = reset && kind === 'skill'
+  if (marks > 1)
+    say(
+      `"${text}": one "?" or "!" (played ${resets ? 'as "!"' : decides && optional ? 'as "?"' : 'without them'})`
+    )
+  else if (optional && !decides)
     say(
       `"${text}": only a Skill, Burst or dash is left out when not ready (played without "?")`
     )
-  else if (optional) action.optional = true
-  if (reset && kind !== 'skill')
+  else if (reset && !resets)
     say(
       `"${text}": "!" is a Skill's, one a Sacrificial weapon resets (played without it)`
     )
-  else if (reset) {
+  if (optional && decides) action.optional = true
+  if (resets) {
     action.optional = true
     action.assumeReset = true
   }
@@ -291,6 +296,31 @@ const flag = (value: string | undefined) =>
       ? false
       : undefined
 
+/** The field each setting writes */
+const SETTING_FIELD: Partial<
+  Record<
+    string,
+    | 'movement'
+    | 'stacks'
+    | 'recast'
+    | 'beams'
+    | 'bullets'
+    | 'cancel'
+    | 'weakspot'
+    | 'collision'
+  >
+> = {
+  movement: 'movement',
+  stacks: 'stacks',
+  recast: 'recast',
+  beams: 'beams',
+  bullets: 'bullets',
+  cancel: 'cancel',
+  early_cancel: 'cancel',
+  weakspot: 'weakspot',
+  collision: 'collision',
+}
+
 /** One "[setting]" after an action, checked against the action and its member's kit */
 function applySetting(
   action: RotationAction,
@@ -306,6 +336,9 @@ function applySetting(
     kind === 'charged' && action.spins === undefined && !action.final
   const ignored = () =>
     say(`"${text}": ${setting} is not one of its settings (played without it)`)
+  // (a setting written again replaces the one before: "CA[cancel=1][cancel=0]" is not cancelled)
+  const field = SETTING_FIELD[key]
+  if (field) delete action[field]
   switch (key) {
     case 'movement': {
       if (kind === 'swap') return ignored()

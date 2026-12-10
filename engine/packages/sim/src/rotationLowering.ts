@@ -12,13 +12,20 @@ import { compactText, MAX_REPEAT, MOST_STEP_ACTIONS } from './rotationNodes'
 export const decidesAny = (s: string, nodes: SyntaxNode[]) =>
   lower(scratch(s), nodes).some((a) => a.kind === 'skill' || a.kind === 'burst')
 
-/** The alternative's "/" leaves its second part a note ("N2/N3") */
-export function isNoted(s: string, node: AlternativeNode) {
+/**
+ * How an alternative plays: `played`, or its "/" leaves its second part a note ("N2/N3"), or a
+ * fallback the same as what it falls back from (`same`: "E/E")
+ */
+export function alternativeRead(
+  s: string,
+  node: AlternativeNode
+): 'played' | 'note' | 'same' {
   const last = node.first[node.first.length - 1]
-  if (!last || last.type === 'alternative') return true
-  if (last.type === 'bracket' || !node.second.length) return false
+  if (!last || last.type === 'alternative') return 'note'
+  if (last.type === 'bracket' || !node.second.length) return 'played'
   const L = scratch(s)
-  return classify(lower(L, node.first), lower(L, node.second)).kind === 'note'
+  const { kind } = classify(lower(L, node.first), lower(L, node.second))
+  return kind === 'note' || kind === 'same' ? kind : 'played'
 }
 
 export interface Lowering {
@@ -28,6 +35,15 @@ export interface Lowering {
   /** Actions played so far, against `MOST_STEP_ACTIONS` */
   made: number
   capped: boolean
+  /** Each action played: the node it was written as */
+  places?: Map<RotationAction, { from: number; to: number }>
+}
+
+/** `to`, a copy of `from`, written where `from` was */
+function placed(L: Lowering, from: RotationAction, to: RotationAction) {
+  const at = L.places?.get(from)
+  if (at) L.places?.set(to, at)
+  return to
 }
 
 const scratch = (s: string): Lowering => ({
@@ -51,7 +67,9 @@ export function lower(
   const out: RotationAction[] = []
   for (const node of nodes) {
     if (node.type === 'action') {
-      out.push({ ...node.action })
+      const action = { ...node.action }
+      L.places?.set(action, node)
+      out.push(action)
       L.made++
     } else if (node.type === 'repeat') out.push(...lowerRepeat(L, node))
     else if (node.type === 'bracket')
@@ -134,15 +152,17 @@ function lowerGroup(
   const from = otherwiseNodes ?? node.otherwise
   const otherwise = from ? lower(L, from) : undefined
   return [
-    {
+    placed(L, lead, {
       ...lead,
       optional: true,
       group: id,
       text: written,
       leadText: lead.text,
       ...(otherwise?.length ? { otherwise } : {}),
-    },
-    ...rest.map((a) => (a.inGroup === undefined ? { ...a, inGroup: id } : a)),
+    }),
+    ...rest.map((a) =>
+      a.inGroup === undefined ? placed(L, a, { ...a, inGroup: id }) : a
+    ),
   ]
 }
 
@@ -163,21 +183,56 @@ function lowerAlternative(
     first,
     lower(L, node.second)
   )
-  if (kind === 'note' || !lead) return first
+  if (kind === 'note' || kind === 'same' || !lead) return first
+  // (a group in the fallback is written whole by its first action: "E?/[Q N1]?/[N2]")
+  const shown = otherwise.filter((a) => a.inGroup === undefined)
   return [
     ...before,
-    {
+    placed(L, lead, {
       ...lead,
       optional: true,
-      text: otherwise.length
-        ? `${lead.text}/${otherwise.map((a) => a.text).join(' ')}`
+      text: shown.length
+        ? `${lead.text}/${shown.map((a) => a.text).join(' ')}`
         : /\?$/.test(lead.text)
           ? lead.text
           : `${lead.text}?`,
       ...(otherwise.length ? { otherwise } : {}),
-    },
+    }),
     ...after,
   ]
+}
+
+/**
+ * A cancelled Charged Attack ("CA[cancel]") followed by no dash or jump, in fallbacks too (gcsim's
+ * charge[early_cancel=1]: only a dash or jump cancels it): said where it is written, played plain
+ */
+export function checkCancels(
+  L: Lowering,
+  actions: RotationAction[],
+  after?: RotationAction
+) {
+  actions.forEach((action, i) => {
+    // (after a group's first action: what follows the whole group)
+    let j = i + 1
+    const inside = new Set(action.group === undefined ? [] : [action.group])
+    for (; j < actions.length && inside.has(actions[j].inGroup ?? -1); j++) {
+      const group = actions[j].group
+      if (group !== undefined) inside.add(group)
+    }
+    const next = actions[i + 1] ?? after
+    if (action.otherwise) checkCancels(L, action.otherwise, actions[j] ?? after)
+    if (!action.cancel) return
+    if ((next?.kind === 'dash' || next?.kind === 'jump') && !next.optional)
+      return
+    delete action.cancel
+    const at = L.places?.get(action)
+    const message = `"${action.text}": a dash or jump cancels it, as "CA[cancel] D" (played as a plain Charged Attack)`
+    if (
+      at &&
+      !L.problems.some((p) => p.from === at.from && p.message === message)
+    )
+      L.problems.push({ from: at.from, to: at.to, message, skipped: true })
+  })
 }
 
 /** Two actions alike apart from how they are written ("tE" and "E") */
@@ -206,13 +261,32 @@ function same(a: RotationAction, b: RotationAction) {
 }
 
 /**
- * "A/B" as one Skill or Burst with a fallback: the actions both share at the start and end play
- * as written, and what differs is a Skill or Burst only B has ("E/EQ": optional), or one action of
- * A's (that one optional, B's difference its fallback: "EQ/EN4", "QE/E", "tEQ/E"; A only that one:
- * all of B, "Q?/N3", "E?/N2E"). Without any shared, the last of A ("N1Q?/N2"). Anything else is A,
- * B a note ("N2/N3").
+ * "A/B" as one Skill or Burst with a fallback. A only that one, written "?": all of B its fallback
+ * ("Q?/N3", "E?/N2E", "Q?/EQ"). Else the actions both share at the start and end play as written,
+ * and what differs is a Skill or Burst only B has ("E/EQ": optional), or one action of A's (that
+ * one optional, B's difference its fallback: "EQ/EN4", "QE/E", "tEQ/E"; A only that one: all of
+ * B, "Q/N3"). Without any shared, the last of A ("N1Q?/N2"). One the same as its fallback is
+ * `same` ("E/E", "tE/E": played as A); anything else is A, B a note ("N2/N3").
  */
 function classify(a: RotationAction[], b: RotationAction[]) {
+  if (a.length === 1 && decides(a[0])) {
+    if (b.length === 1 && same(a[0], b[0]))
+      return {
+        kind: 'same' as const,
+        before: a,
+        lead: undefined,
+        otherwise: [],
+        after: [],
+      }
+    if (a[0].optional)
+      return {
+        kind: 'fallback' as const,
+        before: [],
+        lead: a[0],
+        otherwise: b,
+        after: [],
+      }
+  }
   let p = 0
   while (p < a.length && p < b.length && same(a[p], b[p])) p++
   let q = 0

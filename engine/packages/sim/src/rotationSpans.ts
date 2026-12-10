@@ -15,7 +15,10 @@ export type RotationSpanKind =
   | 'wait'
   /** (a note in parentheses), or what follows "/" when only the first is played ("N2/N3") */
   | 'note'
-  /** Skipped by the parser: not an action, or a step naming no member */
+  /**
+   * Skipped by the parser: not an action, a step naming no member, actions before a member's name
+   * or a setting it can't play ("CA[cancel]" with no dash after it)
+   */
   | 'unknown'
 
 export interface RotationSpan {
@@ -123,15 +126,29 @@ export function rotationSpans(
         kind: notes ? 'note' : 'unknown',
       })
     } else {
+      // (notes before the name: "(setup) Ben E Q"; actions there are left out)
+      if (part.notesTo !== undefined)
+        for (const node of stepSyntax(s.slice(part.from, part.notesTo)).nodes)
+          pieces.push({
+            from: part.from + node.from,
+            to: part.from + node.to,
+            kind: node.type === 'note' ? 'note' : 'unknown',
+          })
       for (const word of head.words)
         spans.push({ ...word, kind: 'member', characterKey: head.characterKey })
       const rest = s.slice(head.restFrom, part.to)
-      nodeSpans(
-        rest,
-        head.restFrom,
-        stepSyntax(rest, head.characterKey).nodes,
-        pieces
-      )
+      const syntax = stepSyntax(rest, head.characterKey)
+      nodeSpans(rest, head.restFrom, syntax.nodes, pieces)
+      const skipped = syntax.problems.filter((p) => p.skipped)
+      for (const piece of skipped.length ? pieces : [])
+        if (
+          skipped.some(
+            (p) =>
+              head.restFrom + p.from <= piece.from &&
+              piece.to <= head.restFrom + p.to
+          )
+        )
+          piece.kind = 'unknown'
     }
     spans.push(...joined(s, pieces))
   }

@@ -1,4 +1,5 @@
 import type {
+  RotationAction,
   RotationMember,
   RotationWordStep,
   SyntaxNode,
@@ -118,7 +119,11 @@ export function detectBurstMembers(
         ? 0
         : rawCurrent === 2 || rawCurrent === 3
           ? rawCurrent
-          : 1
+          : rawCurrent === 1
+            ? 1
+            : optionalInText
+              ? 2
+              : 1
     seen.set(step.characterKey, {
       characterKey: step.characterKey,
       name: nameByKey.get(step.characterKey) ?? step.characterKey,
@@ -163,17 +168,22 @@ export function rewriteBurstWord(
   characterKey: CharacterKey,
   choice: ScenarioMemberChoice & { own?: boolean }
 ): string[] {
-  const own = choice.own && choice.cadence === 0
+  const ownFallback = choice.own && choice.cadence === 0
   const instead = cleanAlternative(choice.instead ?? '')
   const insteadWords = instead ? instead.split(' ') : []
-  const fallback = compactAlternative(instead)
-  /** A Burst: every rotation, plain; every Nth, with the fallback; skipped, the fallback */
-  const burst = (text: string) =>
-    choice.cadence === 1
-      ? [mandatory(text)]
-      : choice.cadence === 2 || choice.cadence === 3
-        ? [fallback ? `${mandatory(text)}/${fallback}` : mandatory(text)]
-        : insteadWords
+  /** Words as one after "/" ("N4", "[N2 CA]") */
+  const oneWord = (words: string[]) =>
+    words.length > 1 ? `[${words.join(' ')}]` : words[0]
+  /**
+   * A Burst with its written fallback (`own`, rewritten): every rotation, plain; every Nth, with the
+   * fallback chosen (its own by default); skipped, the fallback chosen in its place
+   */
+  const burst = (text: string, own: string[] = []) => {
+    if (choice.cadence === 1) return [mandatory(text)]
+    if (choice.cadence === 0) return ownFallback ? own : insteadWords
+    const alt = oneWord(insteadWords.length ? insteadWords : own)
+    return [alt ? `${mandatory(text)}/${alt}` : mandatory(text)]
+  }
   /** A repeat's or fallback's own brackets taken off: "4[CA]" is not "4[[CA]]" */
   const inner = (nodes: readonly SyntaxNode[]) => {
     const [only] = nodes
@@ -213,6 +223,22 @@ export function rewriteBurstWord(
             ),
           ]
         if (node.noted) return [nodeWord(s, node) ?? '']
+        // (one Skill, Burst or dash before "/": its fallback rewritten node by node, a group or
+        // fallback in it too, "E?/[Q N1]?/[N2]", "E?/Q/N2")
+        const [only] = node.first
+        if (
+          node.first.length === 1 &&
+          only.type === 'action' &&
+          ['skill', 'burst', 'dash'].includes(only.action.kind)
+        ) {
+          const own = node.second.flatMap((n) => rewrite(s, n))
+          const lead = only.action.text
+          if (only.action.kind === 'burst') return burst(lead, own)
+          const alt = oneWord(own)
+          return [
+            alt ? `${lead}/${alt}` : /[?!]/.test(lead) ? lead : `${lead}?`,
+          ]
+        }
         // (the one action the alternative decides, read as the parser plays it)
         const played = stepSyntax(nodeWord(s, node) ?? '', characterKey).actions
         const at = played.findIndex((a) => a.optional && a.text.includes('/'))
@@ -225,26 +251,21 @@ export function rewriteBurstWord(
         const others = played.filter((a) => a !== lead).map((a) => a.text)
         const before = others.slice(0, played.indexOf(lead))
         const after = others.slice(played.indexOf(lead))
+        const ownWords = (a: RotationAction) =>
+          (a.otherwise ?? [])
+            .filter((x) => x.inGroup === undefined)
+            .map((x) => x.text)
         if (lead.kind === 'burst')
-          return [
-            ...before,
-            ...(own
-              ? (lead.otherwise ?? [])
-                  .filter((a) => a.inGroup === undefined)
-                  .map((a) => a.text)
-              : burst(leadText)),
-            ...after,
-          ]
-        // (a Skill or dash with a Burst in its fallback, "E?/Q": the Burst rewritten there)
+          return [...before, ...burst(leadText, ownWords(lead)), ...after]
+        // (a Skill or dash with a Burst in its fallback, "EN1?/EQ": the Burst rewritten there)
         const otherwise = (lead.otherwise ?? []).flatMap((a) =>
-          a.kind === 'burst'
-            ? choice.cadence === 0
-              ? insteadWords
+          a.inGroup !== undefined
+            ? []
+            : a.kind === 'burst' && a.group === undefined
+              ? burst(a.text.split('/')[0], ownWords(a))
               : [a.text]
-            : [a.text]
         )
-        const alt =
-          otherwise.length > 1 ? `[${otherwise.join(' ')}]` : otherwise[0]
+        const alt = oneWord(otherwise)
         return [
           ...before,
           alt
@@ -268,9 +289,15 @@ export function rewriteBurstWord(
       const restWords = rest.flatMap((n) => rewrite(s, n))
       const head = mandatory(lead.action.text)
       if (choice.cadence === 1) return [head, ...restWords]
-      if (own) return inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
-      if (choice.cadence === 0) return insteadWords
-      return [groupText(node.ternary, [head, ...restWords], insteadWords)]
+      const own = inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
+      if (choice.cadence === 0) return ownFallback ? own : insteadWords
+      return [
+        groupText(
+          node.ternary,
+          [head, ...restWords],
+          insteadWords.length ? insteadWords : own
+        ),
+      ]
     }
     const then = node.body.flatMap((n) => rewrite(s, n))
     const alt = inner(otherwise ?? []).flatMap((n) => rewrite(s, n))

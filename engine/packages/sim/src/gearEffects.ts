@@ -98,6 +98,8 @@ export interface GearEffects {
     ctx: SimContext,
     k: CharacterKey
   ): 'reset' | 'none' | 'cooldown'
+  /** Whether `assumeSacrificialReset` would reset `k`'s Skill now (nothing changed) */
+  canAssumeSacrificialReset(ctx: SimContext, k: CharacterKey): boolean
 }
 
 export function gearEffects(
@@ -136,6 +138,10 @@ export function gearEffects(
     end: (t) => endEffects(g, t),
     shieldedAt: (k, t) => shieldedAt(g, k, t),
     takeShards: (ctx, who, arrive) => takeShards(g, ctx, who, arrive),
+    canAssumeSacrificialReset: (ctx, k) =>
+      !!g.sacrificial &&
+      !!g.sac?.get(k) &&
+      ctx.characterFrame(k) >= (g.sacReady.get(k) ?? 0),
     assumeSacrificialReset(ctx, k) {
       const passive = g.sac?.get(k)
       if (!g.sacrificial || !passive) return 'none'
