@@ -58,6 +58,8 @@ export interface KqmSetSearch {
   score: KqmScore
   /** Builds tried (main stats screened and refined) */
   tried: number
+  /** True when an exact search hit a fallback budget and is not proven optimal */
+  inexact?: boolean
 }
 
 /**
@@ -107,6 +109,10 @@ export function searchSet(
     .sort((a, b) => compareScores(a.score, b.score))
     .slice(0, limit)
   let best: KqmSetSearch | undefined
+  let inexact = false
+  const markInexact = () => {
+    inexact = true
+  }
   for (const { mains: m, score: quickScore } of kept) {
     // (with four 4★ pieces, its main stats come back with the 5★ off-piece's slot)
     // (none: main stats no layout of Custom's set wanted rolls fits, or none better in `exact`)
@@ -118,9 +124,11 @@ export function searchSet(
       true,
       exact,
       exact ? best?.score : undefined,
-      exact ? quickScore : undefined
+      exact ? quickScore : undefined,
+      exact ? markInexact : undefined
     )
     if (!found) continue
+    if (found.inexact) inexact = true
     const { rolls, score, mains: placed, layout } = found
     if (!best || betterScore(score, best.score))
       best = {
@@ -131,6 +139,9 @@ export function searchSet(
         tried: 0,
       }
   }
-  if (best) best.tried = choices.length + kept.length
+  if (best) {
+    best.tried = choices.length + kept.length
+    if (inexact) best.inexact = true
+  }
   return best
 }

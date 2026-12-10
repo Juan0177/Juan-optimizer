@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Aggiornamento a Stellar Optimizer 1.77.0",
+        "summary": "Arrivano Stellar Optimizer da 1.76.9 a 1.77.0: la foto delle Versioni del KQM dice con quali impostazioni sono stati calcolati i risultati, una nuova versione del sito non ricarica più le pagine aperte e le ricerche Complete non si bloccano più.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: in fondo alla foto delle Versioni ci sono anche le impostazioni diverse da quelle predefinite con cui sono stati calcolati i risultati (Battaglia nel regno oscuro, il nemico e le sue RES, l'energia all'inizio, l'ER inserita a mano, i buff in più, il ping), su più righe se non stanno in una; il tag «Originale» non c'è più.",
+              "Una nuova versione del sito non ricarica più da sola le pagine aperte: il pulsante Ricarica dell'avviso passa alla nuova versione una volta sola."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM**: una ricerca Completa non si blocca più su una squadra con lo stesso bonus di statistica scritto due volte.",
+              "**KQM**: chi impugna un'arma di Favonius per l'arma di un compagno raggiunge l'ER richiesta anche con il suo nuovo CRIT, così Amos e gli altri archi non restano più esclusi.",
+              "Nell'editor della rotazione i chip del Tripudio indicano la cadenza giusta quando l'apertura si conta senza il Tripudio (non più «Ogni 2» al posto di «Ogni»)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il foglio classico (tema Carta) della foto delle Versioni usa le nuove note su più righe e, nella vista dettagliata, tiene la nota sull'ER su una riga a sé.",
+              "I 12 testi nuovi delle note della foto delle Versioni e il «Ricarico…» dell'avviso di aggiornamento sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Aggiornamento a Stellar Optimizer 1.76.8",
         "summary": "Arriva Stellar Optimizer 1.76.8: la cadenza del Tripudio scelta a mano resta salvata con l'ER automatica, e nel KQM i requisiti mancati dicono di chi sono.",
         "sections": [

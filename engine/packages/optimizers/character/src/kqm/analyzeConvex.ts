@@ -126,15 +126,37 @@ function isUnitMono(id: number, folded: readonly FoldedNode[]): boolean {
 export function createDominanceProver(
   stmts: readonly DagStmt[],
   folded: readonly FoldedNode[],
-  subMin: Float64Array
+  subMin: Float64Array,
+  canonId?: Int32Array
 ) {
   const n = stmts.length
   const cache = new Map<number, boolean>()
+  const canon = (id: number) => (canonId ? canonId[id] : id)
 
   const nonNegKey = (key: number): boolean => {
     if (key < 0) return subMin[-key - 1] >= -TOL
     const f = folded[key]
     return f.kind === 'const' ? f.value >= -TOL : f.lo >= -TOL
+  }
+
+  const constVal = (a: DagArg): number | undefined => {
+    if (a.kind === 'const') return a.value
+    const f = folded[a.id]
+    return f.kind === 'const' ? f.value : undefined
+  }
+
+  const sameArg = (a: DagArg, b: DagArg): boolean => {
+    const va = constVal(a)
+    const vb = constVal(b)
+    if (va !== undefined && vb !== undefined)
+      return Math.abs(va - vb) <= TOL * Math.max(1, Math.abs(vb))
+    return (
+      va === undefined &&
+      vb === undefined &&
+      a.kind === 'ref' &&
+      b.kind === 'ref' &&
+      canon(a.id) === canon(b.id)
+    )
   }
 
   const dominatesArg = (a: DagArg, b: DagArg): boolean => {
@@ -147,6 +169,53 @@ export function createDominanceProver(
     return false
   }
 
+  const dominatesAdd = (
+    aArgs: readonly DagArg[],
+    bArgs: readonly DagArg[]
+  ): boolean => {
+    if (aArgs.length !== bArgs.length) return false
+    let allPos = true
+    for (let i = 0; i < aArgs.length; i++) {
+      if (!dominatesArg(aArgs[i], bArgs[i])) {
+        allPos = false
+        break
+      }
+    }
+    if (allPos) return true
+    const usedA = new Uint8Array(aArgs.length)
+    const remB: DagArg[] = []
+    for (const b of bArgs) {
+      let matched = false
+      for (let i = 0; i < aArgs.length; i++) {
+        if (!usedA[i] && sameArg(aArgs[i], b)) {
+          usedA[i] = 1
+          matched = true
+          break
+        }
+      }
+      if (!matched) remB.push(b)
+    }
+    const remA: DagArg[] = []
+    for (let i = 0; i < aArgs.length; i++) if (!usedA[i]) remA.push(aArgs[i])
+    if (remB.length > 16) return false
+    const matchA = new Int32Array(remA.length).fill(-1)
+    const tryMatch = (bi: number, seen: Uint8Array): boolean => {
+      for (let ai = 0; ai < remA.length; ai++) {
+        if (seen[ai] || !dominatesArg(remA[ai], remB[bi])) continue
+        seen[ai] = 1
+        if (matchA[ai] === -1 || tryMatch(matchA[ai], seen)) {
+          matchA[ai] = bi
+          return true
+        }
+      }
+      return false
+    }
+    for (let bi = 0; bi < remB.length; bi++) {
+      if (!tryMatch(bi, new Uint8Array(remA.length))) return false
+    }
+    return true
+  }
+
   const dominatesFactors = (
     posFactors: readonly number[],
     negFactors: readonly number[]
@@ -154,12 +223,13 @@ export function createDominanceProver(
     for (const r of posFactors) if (!nonNegKey(r)) return false
     for (const r of negFactors) if (!nonNegKey(r)) return false
     const used = new Uint8Array(posFactors.length)
-    // Exact id matches first
+    // Exact canonical id matches first
     const remNeg: number[] = []
     for (const b of negFactors) {
       let matched = false
+      const cb = canon(b)
       for (let i = 0; i < posFactors.length; i++) {
-        if (!used[i] && posFactors[i] === b) {
+        if (!used[i] && canon(posFactors[i]) === cb) {
           used[i] = 1
           matched = true
           break
@@ -272,11 +342,14 @@ export function createDominanceProver(
   }
 
   const dominates = (aId: number, bId: number): boolean => {
-    if (aId === bId) return true
+    const ca = canon(aId)
+    const cb = canon(bId)
+    if (ca === cb) return true
     const key = aId * n + bId
     const cached = cache.get(key)
     if (cached !== undefined) return cached
-    const ok = computeDominates(aId, bId)
+    let ok = computeDominates(aId, bId)
+    if (!ok && (ca !== aId || cb !== bId)) ok = dominates(ca, cb)
     cache.set(key, ok)
     return ok
   }
@@ -292,20 +365,8 @@ export function createDominanceProver(
     const sa = stmts[aId]
     const sb = stmts[bId]
 
-    if (
-      sa.op === 'add' &&
-      sb.op === 'add' &&
-      sa.args.length === sb.args.length
-    ) {
-      let allDom = true
-      for (let i = 0; i < sa.args.length; i++) {
-        if (!dominatesArg(sa.args[i], sb.args[i])) {
-          allDom = false
-          break
-        }
-      }
-      if (allDom) return true
-    }
+    if (sa.op === 'add' && sb.op === 'add' && dominatesAdd(sa.args, sb.args))
+      return true
 
     if (sa.op === 'mul') {
       const mA = extractMulFactors(aId, stmts, folded)!
@@ -381,7 +442,8 @@ export function resolveConvexAdd(
   stmts: readonly DagStmt[],
   folded: readonly FoldedNode[],
   subMin: Float64Array,
-  prover: ReturnType<typeof createDominanceProver>
+  prover: ReturnType<typeof createDominanceProver>,
+  canonId?: Int32Array
 ):
   | {
       node: Extract<FoldedNode, { kind: 'op' }>
@@ -409,6 +471,7 @@ export function resolveConvexAdd(
   }
   if (!candidate) return undefined
 
+  const canon = (id: number) => (canonId ? canonId[id] : id)
   const negMuls = new Map<number, ConvexMulTerm[]>()
   const negBare = new Map<number, number>()
 
@@ -446,7 +509,7 @@ export function resolveConvexAdd(
     const m = extractMulFactors(key, stmts, folded)!
     if (m.constFactor <= 0) continue
     for (let j = 0; j < m.dynRefs.length; j++) {
-      const p = m.dynRefs[j]
+      const p = canon(m.dynRefs[j])
       if (!negMuls.has(p) && !negBare.has(p)) continue
       const rest = m.dynRefs.filter((_, idx) => idx !== j)
       const allNonNeg = rest.every((r) => {
@@ -482,7 +545,9 @@ export function resolveConvexAdd(
     return { mask, nonMonoMask, lo, hi }
   }
 
-  const usedKeys = new Set<number>()
+  // Remaining unconsumed fraction of each term key (`1` = untouched, `0` = fully matched)
+  const remFrac = new Map<number, number>()
+  const remOf = (key: number) => remFrac.get(key) ?? 1
   let mask = 0
   let nonMonoMask = 0
   let lo = c
@@ -494,16 +559,17 @@ export function resolveConvexAdd(
     if (!poss) continue
     const fp = folded[p]
     if (fp.kind === 'const') continue
+    // Exact full-weight pairs first
     for (const neg of negs) {
-      if (usedKeys.has(neg.key)) continue
+      if (remOf(neg.key) < 1 - TOL) continue
       for (const pos of poss) {
-        if (usedKeys.has(pos.key)) continue
+        if (pos.key === neg.key || remOf(pos.key) < 1 - TOL) continue
         if (
           Math.abs(pos.weight - neg.weight) <= TOL * Math.max(1, neg.weight) &&
           prover.dominatesFactors(pos.factors, neg.factors)
         ) {
-          usedKeys.add(neg.key)
-          usedKeys.add(pos.key)
+          remFrac.set(neg.key, 0)
+          remFrac.set(pos.key, 0)
           matchedCount++
           const sPos = factorSummary(pos.factors)
           const sNeg = factorSummary(neg.factors)
@@ -519,28 +585,55 @@ export function resolveConvexAdd(
         }
       }
     }
+    // Residual matching when identical `(1 - p) * B` or `p * A` terms merged their weights
+    for (const neg of negs) {
+      let rN = remOf(neg.key)
+      if (rN <= TOL) continue
+      for (const pos of poss) {
+        const rP = remOf(pos.key)
+        if (pos.key === neg.key || rP <= TOL) continue
+        if (!prover.dominatesFactors(pos.factors, neg.factors)) continue
+        const wN = rN * neg.weight
+        const wP = rP * pos.weight
+        const take = Math.min(wN, wP)
+        rN = Math.max(0, rN - take / neg.weight)
+        remFrac.set(neg.key, rN <= TOL ? 0 : rN)
+        const nextRP = Math.max(0, rP - take / pos.weight)
+        remFrac.set(pos.key, nextRP <= TOL ? 0 : nextRP)
+        matchedCount++
+        const sPos = factorSummary(pos.factors)
+        const sNeg = factorSummary(neg.factors)
+        mask |= fp.mask | sPos.mask | sNeg.mask
+        nonMonoMask |= sPos.nonMonoMask | sNeg.nonMonoMask
+        lo = safeAdd(lo, take * sNeg.lo, Number.NEGATIVE_INFINITY)
+        hi = safeAdd(hi, safeMulPos(take, sPos.hi), Number.POSITIVE_INFINITY)
+        if (rN <= TOL) break
+      }
+    }
   }
 
   for (const [p, wNeg] of negBare) {
-    if (usedKeys.has(p)) continue
+    if (remOf(p) <= TOL) continue
     const poss = posMuls.get(p)
     if (!poss) continue
     const fp = folded[p]
     if (fp.kind === 'const') continue
     for (const pos of poss) {
-      if (usedKeys.has(pos.key)) continue
+      const rP = remOf(pos.key)
+      if (rP <= TOL) continue
       const sPos = factorSummary(pos.factors)
-      if (pos.weight * sPos.lo >= wNeg - TOL) {
-        usedKeys.add(p)
-        usedKeys.add(pos.key)
+      const wPos = rP * pos.weight
+      if (wPos * sPos.lo >= wNeg - TOL) {
+        remFrac.set(p, 0)
+        remFrac.set(pos.key, 0)
         matchedCount++
         mask |= fp.mask | sPos.mask
         nonMonoMask |= sPos.nonMonoMask
-        const diffLo = Math.max(0, pos.weight * sPos.lo - wNeg)
+        const diffLo = Math.max(0, wPos * sPos.lo - wNeg)
         const diffHi =
           sPos.hi === Number.POSITIVE_INFINITY
             ? Number.POSITIVE_INFINITY
-            : Math.max(0, pos.weight * sPos.hi - wNeg)
+            : Math.max(0, wPos * sPos.hi - wNeg)
         lo = safeAdd(lo, Math.max(0, fp.lo) * diffLo, Number.NEGATIVE_INFINITY)
         hi = safeAdd(
           hi,
@@ -556,9 +649,11 @@ export function resolveConvexAdd(
 
   const deps: number[] = []
   let directNonLinMask = 0
-  for (const [key, w] of terms) {
+  for (const [key, rawW] of terms) {
     if (key >= 0) deps.push(key)
-    if (usedKeys.has(key)) continue
+    const r = remOf(key)
+    if (r <= TOL) continue
+    const w = rawW * r
     if (key < 0) {
       const subIdx = -key - 1
       const bit = 1 << subIdx

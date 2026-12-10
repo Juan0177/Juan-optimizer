@@ -44,6 +44,8 @@ export interface PlacedRolls {
   score: KqmScore
   mains: KqmMains
   layout?: KqmPiece[]
+  /** True when an exact search hit a fallback budget and is not proven optimal */
+  inexact?: boolean
 }
 
 /**
@@ -89,7 +91,9 @@ export function placeRollsWithCutoff(
   refine = true,
   exact = false,
   cutoff?: KqmScore,
-  quickScore?: KqmScore
+  quickScore?: KqmScore,
+  onInexact?: () => void,
+  nonMonoBudget?: number
 ): PlacedRolls | undefined {
   const rarity = kqmRarity(sets, mainValues)
   // four 4★ pieces: each slot tried as the one 5★ off-piece, the best kept
@@ -119,6 +123,11 @@ export function placeRollsWithCutoff(
       : OFF_SLOTS.map((off) => ({ off, score: quickScore }))
     let best: PlacedRolls | undefined
     let runningCutoff = cutoff
+    let inexact = false
+    const markInexact = () => {
+      inexact = true
+      onInexact?.()
+    }
     for (const { off, score: slotQuick } of slots) {
       const found = placeRollsWithCutoff(
         problem,
@@ -128,14 +137,17 @@ export function placeRollsWithCutoff(
         refine,
         exact,
         runningCutoff,
-        slotQuick
+        slotQuick,
+        markInexact,
+        nonMonoBudget
       )
+      if (found?.inexact) markInexact()
       if (found && (!best || betterScore(found.score, best.score))) {
         best = found
         if (exact) runningCutoff = found.score
       }
     }
-    return best
+    return best && inexact && !best.inexact ? { ...best, inexact: true } : best
   }
   const tier = kqmTier(problem.standard)
   if (tier?.own) return placeOwnRolls(problem, sets, given, mainValues, tier)
@@ -148,7 +160,7 @@ export function placeRollsWithCutoff(
         given,
         mainValues,
         tier,
-        () => {
+        (pairwise = false) => {
           const warm = placeTierRolls(
             problem,
             sets,
@@ -156,12 +168,14 @@ export function placeRollsWithCutoff(
             mainValues,
             tier,
             true,
-            false
+            pairwise
           )
           return warm.feasible ? warm : undefined
         },
         cutoff,
-        quickScore
+        quickScore,
+        onInexact,
+        nonMonoBudget
       )
     }
     const placed = placeTierRolls(

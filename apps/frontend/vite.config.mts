@@ -102,8 +102,8 @@ function hashLocales() {
 
 /**
  * This build's id: in the app (__GO_BUILD_ID__), in version.json (what the live site serves, never
- * cached) and in sw.js (a new id makes a new service worker: it drops the old cache and takes over,
- * and the page reloads onto the new build). See src/app/updateCheck.ts.
+ * cached) and in sw.js (a new id makes a new service worker, which takes over when the update
+ * notice's Reload asks for it or once the open pages are closed). See src/app/updateCheck.ts.
  */
 const buildId = Date.now().toString(36)
 /** The release this build is: the newest entry of the changelog (tools/site/release.mjs adds them) */

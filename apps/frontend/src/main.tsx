@@ -1,7 +1,7 @@
 import { stopAppStorage } from '@genshin-optimizer/common/database'
 import { isDev } from '@genshin-optimizer/common/util'
 import { markDecorativeImages } from '@genshin-optimizer/gi/ui' // juanlab: WCAG, icone decorative
-import { reloadOnce, startUpdateCheck } from './app/updateCheck'
+import { startUpdateCheck } from './app/updateCheck'
 import '@fontsource/roboto/300.css'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
@@ -27,14 +27,16 @@ window.addEventListener('load', () =>
   setTimeout(() => sessionStorage.removeItem('go-preload-reload'), 10000)
 )
 // Cache the site in the browser so repeat visits are instant (see public/sw.js). Production only.
+// A new deploy's worker waits until the update notice's Reload asks for it (updateCheck.ts): an
+// open page is never reloaded under the user.
 if ('serviceWorker' in navigator && !isDev && location.protocol === 'https:') {
-  // A new deploy's worker took over (it dropped the old cache): reload onto the new build
-  const hadController = !!navigator.serviceWorker.controller
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController) reloadOnce('worker')
-  })
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+    // (its once-a-day tidy, well after the page has loaded)
+    setTimeout(
+      () => navigator.serviceWorker.controller?.postMessage('tidy'),
+      20_000
+    )
   })
   // (kept running: a stopped worker starts again for the next request as a new JavaScript engine
   // in the page's process, and one started at a big KQM run's peak crashed the tab)

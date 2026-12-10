@@ -81,6 +81,19 @@ export function minErRollsForTarget(
   return lo
 }
 
+export function mergeMixedLayout(
+  totalPieces: number,
+  idx5: readonly number[],
+  layout5: readonly KqmPiece[],
+  idx4: readonly number[],
+  layout4: readonly KqmPiece[]
+): KqmPiece[] {
+  const merged: KqmPiece[] = new Array(totalPieces)
+  idx5.forEach((slot, i) => (merged[slot] = layout5[i]))
+  idx4.forEach((slot, i) => (merged[slot] = layout4[i]))
+  return merged
+}
+
 export function finishTierLayout(
   problem: KqmProblem,
   specs: readonly PieceSpec[],
@@ -88,8 +101,15 @@ export function finishTierLayout(
   col: readonly number[],
   rollVals: readonly number[],
   mains: KqmMains,
+  layout: KqmPiece[],
+  inexact?: boolean
+): {
+  rolls: KqmRolls
+  score: KqmScore
+  mains: KqmMains
   layout: KqmPiece[]
-): { rolls: KqmRolls; score: KqmScore; mains: KqmMains; layout: KqmPiece[] } {
+  inexact?: boolean
+} {
   const n = allSubstatKeys.length
   const total = new Float64Array(n)
   const one = new Float64Array(n)
@@ -109,6 +129,7 @@ export function finishTierLayout(
     score: scoreAt(problem, stats),
     mains,
     layout: withRandomRolls(layout, specs),
+    ...(inexact && { inexact: true }),
   }
 }
 
@@ -536,7 +557,10 @@ export function tightenCoupledBox(
   return true
 }
 
-/** Exact unpruned enumeration over all packable uniform roll vectors (non-monotone fallback). */
+/** Nodes visited at most by the non-monotone fallback before stopping with the best/Quick layout. */
+export const NON_MONO_NODES = 100_000
+
+/** Exhaustive enumeration over packable uniform roll vectors (non-monotone fallback, budgeted). */
 export function enumNonMonoUniform(
   problem: KqmProblem,
   packer: TierPacker,
@@ -545,18 +569,26 @@ export function enumNonMonoUniform(
   steps: readonly number[],
   startIncumbent: KqmScore,
   /** Each stat's least and most rolls (Custom's set wanted rolls; absent: none) */
-  bounds?: { lo: ArrayLike<number>; hi: ArrayLike<number> }
-): { counts: Int32Array; score: KqmScore } | undefined {
+  bounds?: { lo: ArrayLike<number>; hi: ArrayLike<number> },
+  nodeBudget = NON_MONO_NODES
+): { counts?: Int32Array; score: KqmScore; stopped: boolean } {
   const m = packer.statCount
   const stats = new Float64Array(baseStats)
   const cur = new Int32Array(m)
   const best = new Int32Array(m)
   let incumbent = startIncumbent
   let found = false
+  let nodes = 0
+  let stopped = false
   const sufMax = new Int32Array(m + 1)
   for (let k = m - 1; k >= 0; k--)
     sufMax[k] = sufMax[k + 1] + packer.maxRolls[k]
   const dfs = (k: number, rem: number) => {
+    if (stopped) return
+    if (++nodes > nodeBudget) {
+      stopped = true
+      return
+    }
     if (k === m) {
       if (rem !== 0 || !packer.isPackable(cur)) return
       const s = scoreAt(problem, stats)
@@ -574,15 +606,16 @@ export function enumNonMonoUniform(
       cur[k] = v
       if (c >= 0) stats[c] = baseStats[c] + v * steps[k]
       dfs(k + 1, rem - v)
+      if (stopped) return
     }
   }
   dfs(0, packer.totalRolls)
-  return found ? { counts: best, score: incumbent } : undefined
+  return { counts: found ? best : undefined, score: incumbent, stopped }
 }
 
 /**
- * Exact enumeration over all packable `(R5, R4)` pairs (non-monotone mixed fallback), each stat's
- * 5★ and 4★ rolls together within Custom's set wanted rolls (`bounds`) as it goes
+ * Exhaustive enumeration over packable `(R5, R4)` pairs (non-monotone mixed fallback, budgeted),
+ * each stat's 5★ and 4★ rolls together within Custom's set wanted rolls (`bounds`) as it goes
  */
 export function enumNonMonoMixed(
   problem: KqmProblem,
@@ -595,8 +628,9 @@ export function enumNonMonoMixed(
   scaleLo: number,
   startIncumbent: KqmScore,
   /** Each stat's least and most rolls on both rarities together (Custom's set ones; absent: none) */
-  bounds?: { lo: ArrayLike<number>; hi: ArrayLike<number> }
-): { r5: Int32Array; r4: Int32Array; score: KqmScore } | undefined {
+  bounds?: { lo: ArrayLike<number>; hi: ArrayLike<number> },
+  nodeBudget = NON_MONO_NODES
+): { r5?: Int32Array; r4?: Int32Array; score: KqmScore; stopped: boolean } {
   const m = packer5.statCount
   const stats = new Float64Array(baseStats)
   const curR5 = new Int32Array(m)
@@ -605,6 +639,8 @@ export function enumNonMonoMixed(
   const bestR4 = new Int32Array(m)
   let incumbent = startIncumbent
   let found = false
+  let nodes = 0
+  let stopped = false
   const suf5 = new Int32Array(m + 1)
   const suf4 = new Int32Array(m + 1)
   for (let k = m - 1; k >= 0; k--) {
@@ -612,6 +648,11 @@ export function enumNonMonoMixed(
     suf4[k] = suf4[k + 1] + packer4.maxRolls[k]
   }
   const dfs4 = (k: number, rem4: number) => {
+    if (stopped) return
+    if (++nodes > nodeBudget) {
+      stopped = true
+      return
+    }
     if (k === m) {
       if (rem4 !== 0 || !packer4.isPackable(curR4)) return
       const s = scoreAt(problem, stats)
@@ -639,9 +680,15 @@ export function enumNonMonoMixed(
       if (c >= 0)
         stats[c] = baseStats[c] + (curR5[k] * scaleHi + v * scaleLo) * rVals[k]
       dfs4(k + 1, rem4 - v)
+      if (stopped) return
     }
   }
   const dfs5 = (k: number, rem5: number) => {
+    if (stopped) return
+    if (++nodes > nodeBudget) {
+      stopped = true
+      return
+    }
     if (k === m) {
       if (rem5 !== 0 || !packer5.isPackable(curR5)) return
       dfs4(0, packer4.totalRolls)
@@ -656,8 +703,14 @@ export function enumNonMonoMixed(
     for (let v = loV; v <= hiV; v++) {
       curR5[k] = v
       dfs5(k + 1, rem5 - v)
+      if (stopped) return
     }
   }
   dfs5(0, packer5.totalRolls)
-  return found ? { r5: bestR5, r4: bestR4, score: incumbent } : undefined
+  return {
+    r5: found ? bestR5 : undefined,
+    r4: found ? bestR4 : undefined,
+    score: incumbent,
+    stopped,
+  }
 }

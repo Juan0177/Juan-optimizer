@@ -1,5 +1,33 @@
 [
   {
+    "version": "1.77.0",
+    "date": "2026-12-10",
+    "improved": [
+      "KQM: the Versions picture lists the settings its results were run under, such as Stygian Onslaught, the enemy and extra buffs."
+    ],
+    "fixed": [
+      "Rotation writer: the Burst chips show the right cadence when the first rotation is counted."
+    ]
+  },
+  {
+    "version": "1.76.11",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "1.76.10",
+    "date": "2026-12-10",
+    "fixed": [
+      "KQM: more accurate weapon picks for teams with a Favonius weapon."
+    ]
+  },
+  {
+    "version": "1.76.9",
+    "date": "2026-12-10",
+    "fixed": [
+      "KQM: Full searches no longer get stuck on some teams."
+    ]
+  },
+  {
     "version": "1.76.8",
     "date": "2026-12-10"
   },

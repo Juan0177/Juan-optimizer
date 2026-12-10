@@ -11,6 +11,7 @@ import {
   enumNonMonoMixed,
   enumNonMonoUniform,
   finishTierLayout,
+  mergeMixedLayout,
   minErRollsForConstraint,
   minErRollsForTarget,
   NEG_INF,
@@ -20,13 +21,7 @@ import {
 } from './exactShared.js'
 import type { MixedLeafCtx, UniformLeafCtx } from './exactTierLeaf.js'
 import { expandMixedLeaf, expandUniformLeaf } from './exactTierLeaf.js'
-import type {
-  KqmMains,
-  KqmMainValues,
-  KqmPiece,
-  KqmRolls,
-  KqmSets,
-} from './pieces.js'
+import type { KqmMains, KqmMainValues, KqmPiece, KqmSets } from './pieces.js'
 import { kqmStatValues } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, DEFICIT_TOL, scoreAt } from './problem.js'
@@ -49,6 +44,10 @@ const CR_BIT = 1 << CR_IDX
 const CD_BIT = 1 << CD_IDX
 const ER_BIT = 1 << ER_IDX
 
+type WarmGetter = (
+  pairwise?: boolean
+) => { layout: KqmPiece[]; score: KqmScore } | undefined
+
 /**
  * Unified 100% exact tier solver for all non-spill builds (all 5★ uniform pieces, or mixed 5★ + 4★
  * pieces such as `Instructor` / `TheExile`). Uses coupled `(R, R5)` simplex B&B so both uniform and
@@ -63,10 +62,12 @@ function solveNonSpillTierExact(
   baseStats: Float64Array,
   rollVals: readonly number[],
   analysis: KqmFormulaAnalysis | undefined,
-  getWarm: () => { layout: KqmPiece[]; score: KqmScore } | undefined,
+  getWarm: WarmGetter,
   limits: ReturnType<typeof tierStats>,
   cutoff?: KqmScore,
-  quickScore?: KqmScore
+  quickScore?: KqmScore,
+  onInexact?: () => void,
+  nonMonoBudget?: number
 ): KqmPiece[] | undefined {
   const m = wantedIndices.length
   const { limitedMask } = limits
@@ -415,18 +416,22 @@ function solveNonSpillTierExact(
         )
 
   const canBranch = outerMono && (crMono || useInnerCrit)
+  const initRootBox = () => {
+    const loR = new Int32Array(g)
+    const hiR = new Int32Array(g)
+    const lo5 = mixed ? new Int32Array(g) : undefined
+    const hi5 = mixed ? new Int32Array(g) : undefined
+    for (let i = 0; i < g; i++) {
+      hiR[i] = groups[i].maxTotal
+      if (hi5) hi5[i] = groups[i].max5Group
+      if (groups[i].flatPos < 0) loR[i] = placed.lo[groups[i].pctPos]
+    }
+    return { loR, hiR, lo5, hi5 }
+  }
 
   // Fast root cutoff check BEFORE paying for warm-start refinement on non-competitive main stats
   if (cutoff && canBranch) {
-    const loR0 = new Int32Array(g)
-    const hiR0 = new Int32Array(g)
-    const lo50 = mixed ? new Int32Array(g) : undefined
-    const hi50 = mixed ? new Int32Array(g) : undefined
-    for (let i = 0; i < g; i++) {
-      hiR0[i] = groups[i].maxTotal
-      if (hi50) hi50[i] = groups[i].max5Group
-      if (groups[i].flatPos < 0) loR0[i] = placed.lo[groups[i].pctPos]
-    }
+    const { loR: loR0, hiR: hiR0, lo5: lo50, hi5: hi50 } = initRootBox()
     if (erGrpIdx >= 0 && !mixedErFrontier) {
       const minEr = minErFor(cutoff.deficit)
       if (minEr > hiR0[erGrpIdx]) return undefined
@@ -539,15 +544,7 @@ function solveNonSpillTierExact(
     if (mixed) runMixedLeaf(0, 0)
     else runUniformLeaf(0)
   } else if (canBranch) {
-    const loR0 = new Int32Array(g)
-    const hiR0 = new Int32Array(g)
-    const lo50 = mixed ? new Int32Array(g) : undefined
-    const hi50 = mixed ? new Int32Array(g) : undefined
-    for (let i = 0; i < g; i++) {
-      hiR0[i] = groups[i].maxTotal
-      if (hi50) hi50[i] = groups[i].max5Group
-      if (groups[i].flatPos < 0) loR0[i] = placed.lo[groups[i].pctPos]
-    }
+    const { loR: loR0, hiR: hiR0, lo5: lo50, hi5: hi50 } = initRootBox()
     if (
       erGrpIdx >= 0 &&
       !mixedErFrontier &&
@@ -647,48 +644,66 @@ function solveNonSpillTierExact(
     }
 
     branch(loR0, hiR0, lo50, hi50)
-  } else if (mixed && packer4) {
-    const found = enumNonMonoMixed(
-      problem,
-      packer5,
-      packer4,
-      baseStats,
-      cols,
-      rVals,
-      scaleHi,
-      scaleLo,
-      incumbent,
-      placed.bounds
-    )
-    if (found) {
+  } else {
+    const found =
+      mixed && packer4
+        ? enumNonMonoMixed(
+            problem,
+            packer5,
+            packer4,
+            baseStats,
+            cols,
+            rVals,
+            scaleHi,
+            scaleLo,
+            incumbent,
+            placed.bounds,
+            nonMonoBudget
+          )
+        : enumNonMonoUniform(
+            problem,
+            allPacker,
+            baseStats,
+            cols,
+            steps,
+            incumbent,
+            placed.bounds,
+            nonMonoBudget
+          )
+    if ('counts' in found && found.counts) {
+      bestCounts.set(found.counts)
+      foundBetter = true
+    } else if ('r5' in found && found.r5 && found.r4) {
       bestR5.set(found.r5)
       bestR4.set(found.r4)
       foundBetter = true
     }
-  } else {
-    const found = enumNonMonoUniform(
-      problem,
-      allPacker,
-      baseStats,
-      cols,
-      steps,
-      incumbent,
-      placed.bounds
-    )
-    if (found) {
-      bestCounts.set(found.counts)
-      foundBetter = true
+    if (found.stopped) {
+      onInexact?.()
+      if (mixed || (!foundBetter && !bestLayout && !needWarm)) {
+        const quick = getWarm(true)
+        if (
+          quick &&
+          betterScore(quick.score, found.score) &&
+          (!cutoff || betterScore(quick.score, cutoff))
+        ) {
+          bestLayout = quick.layout
+          foundBetter = false
+        }
+      }
     }
   }
 
   if (foundBetter) {
-    if (!mixed) return allPacker.buildLayout(bestCounts)
-    const layout5 = packer5.buildLayout(bestR5)
-    const layout4 = packer4!.buildLayout(bestR4)
-    const merged: KqmPiece[] = new Array(specs.length)
-    idx5.forEach((slot, i) => (merged[slot] = layout5[i]))
-    idx4.forEach((slot, i) => (merged[slot] = layout4[i]))
-    return merged
+    return mixed
+      ? mergeMixedLayout(
+          specs.length,
+          idx5,
+          packer5.buildLayout(bestR5),
+          idx4,
+          packer4!.buildLayout(bestR4)
+        )
+      : allPacker.buildLayout(bestCounts)
   }
   return bestLayout
 }
@@ -703,12 +718,12 @@ export function solveTierExact(
   mains: KqmMains,
   mainValues: KqmMainValues,
   tier: KqmTier,
-  getWarm: () => { layout: KqmPiece[]; score: KqmScore } | undefined,
+  getWarm: WarmGetter,
   cutoff?: KqmScore,
-  quickScore?: KqmScore
-):
-  | { rolls: KqmRolls; score: KqmScore; mains: KqmMains; layout: KqmPiece[] }
-  | undefined {
+  quickScore?: KqmScore,
+  onInexact?: () => void,
+  nonMonoBudget?: number
+): ReturnType<typeof finishTierLayout> | undefined {
   const rollVals = allSubstatKeys.map((k) => kqmRollValue(k, problem.standard))
   const col = allSubstatKeys.map((k) => problem.columnOf(k))
   const limits = tierStats(problem, tier)
@@ -730,6 +745,11 @@ export function solveTierExact(
   const specs5 = idx5.map((i) => specs[i])
   const specs4 = idx4.map((i) => specs[i])
 
+  let inexact = false
+  const markInexact = () => {
+    inexact = true
+    onInexact?.()
+  }
   const layout =
     isUniformPieces(specs5, wantedMask) && isUniformPieces(specs4, wantedMask)
       ? solveNonSpillTierExact(
@@ -744,7 +764,9 @@ export function solveTierExact(
           getWarm,
           limits,
           cutoff,
-          quickScore
+          quickScore,
+          markInexact,
+          nonMonoBudget
         )
       : solveSpillTierExact(
           problem,
@@ -758,6 +780,15 @@ export function solveTierExact(
           cutoff
         )
   return layout
-    ? finishTierLayout(problem, specs, baseStats, col, rollVals, mains, layout)
+    ? finishTierLayout(
+        problem,
+        specs,
+        baseStats,
+        col,
+        rollVals,
+        mains,
+        layout,
+        inexact
+      )
     : undefined
 }

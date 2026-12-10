@@ -5,25 +5,32 @@
  * Entries are evicted 30 days after they were cached (a file that is still used is simply
  * fetched again), so the files of old deploys do not pile up.
  */
-// Named after the build (stamped at build time): each deploy is a new worker, which deletes the
-// previous cache on activation and takes over the open pages (they then reload onto the new build)
+// Named after the build (stamped at build time): each deploy is a new worker. It waits while pages
+// are open, and takes over when one asks for it (the update notice's Reload, which then reloads
+// that page) or once they are all closed. It never reloads a page; one still on the previous build
+// keeps loading that build's files from the previous cache.
 const CACHE = 'go-cache-__GO_BUILD_ID__'
+const PREFIX = 'go-cache-'
 const HASHED = /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/i
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_AGE_MS = 30 * DAY_MS
 const CACHED_AT = 'x-go-cached-at'
 const META = new Request('./__go-sw-last-cleanup__')
 
-self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('message', (event) => {
+  if (event.data === 'skipWaiting') self.skipWaiting()
+  else if (event.data === 'tidy')
+    event.waitUntil(evictOld().catch(() => undefined))
+})
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
-        )
-      )
+      // (oldest first: the previous build's cache stays for its open pages, older ones go)
+      .then((keys) => {
+        const others = keys.filter((k) => k !== CACHE && k.startsWith(PREFIX))
+        return Promise.all(others.slice(0, -1).map((k) => caches.delete(k)))
+      })
       .then(() => self.clients.claim())
   )
 })
@@ -55,8 +62,11 @@ function fetchAndStore(cache, req, event) {
 }
 
 async function cacheFirst(req, event) {
-  const cache = await caches.open(CACHE)
-  return (await cache.match(req)) ?? fetchAndStore(cache, req, event)
+  // (any build's copy: the file is the same)
+  return (
+    (await caches.match(req)) ??
+    fetchAndStore(await caches.open(CACHE), req, event)
+  )
 }
 
 async function staleWhileRevalidate(req, event) {
@@ -87,14 +97,16 @@ async function networkFirst(req, event) {
   }
 }
 
-/** At most once a day, and well after the page has loaded, delete entries older than 30 days. */
+/**
+ * At most once a day, delete entries older than 30 days. The page asks for it well after it has
+ * loaded ('tidy'); a worker busy with it would hold back the next one taking over.
+ */
 async function evictOld() {
   const cache = await caches.open(CACHE)
   const meta = await cache.match(META)
   const lastCleanup = Number(meta ? await meta.text() : 0)
   if (Date.now() - lastCleanup < DAY_MS) return
   await cache.put(META, new Response(String(Date.now())))
-  await new Promise((resolve) => setTimeout(resolve, 20000))
   const now = Date.now()
   for (const req of await cache.keys()) {
     if (req.url === META.url) continue
@@ -114,7 +126,6 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/version.json')) return
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(req, event))
-    event.waitUntil(evictOld().catch(() => undefined))
   } else if (HASHED.test(url.pathname)) {
     event.respondWith(cacheFirst(req, event))
   } else {

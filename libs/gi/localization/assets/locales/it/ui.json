@@ -125,6 +125,7 @@
   "optimizationTarget": "Obiettivo di ottimizzazione",
   "update": {
     "reload": "Ricarica",
+    "reloading": "Ricarico…",
     "versionOut": "È uscito Juan-optimizer v{{version}}.",
     "newer": "È stata pubblicata una versione più recente di Juan-optimizer."
   },

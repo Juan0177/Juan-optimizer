@@ -24,13 +24,14 @@ const details = {
 }
 const sheet = (
   members: VersionsCardMember[],
-  notes = 'KQM Standards · Talents 10/10/10'
-): Pick<VersionsCardData, 'teams' | 'notes'> => ({
+  footnote?: string
+): Pick<VersionsCardData, 'teams' | 'notes' | 'footnote'> => ({
   teams: [
-    { original: true, members, dps: '1', rotation: [] },
-    { original: false, members, dps: '1', rotation: [] },
+    { members, dps: '1', rotation: [] },
+    { members, dps: '1', rotation: [] },
   ],
-  notes,
+  notes: ['KQM Standards · Talents 10/10/10'],
+  ...(footnote ? { footnote } : {}),
 })
 
 describe('versionsCardHeight (juanlab: the detailed sheet)', () => {
@@ -49,8 +50,8 @@ describe('versionsCardHeight (juanlab: the detailed sheet)', () => {
       versionsCardHeight(5) + 2 * KQM_CARD_DETAILS_H
     )
   })
-  it('a line more of notes for each line after the first', () => {
-    expect(versionsCardHeight(2, sheet([member()], 'a\nb'))).toBe(
+  it("a line more for the footnote (the detailed view's ER note)", () => {
+    expect(versionsCardHeight(2, sheet([member()], 'ER note'))).toBe(
       versionsCardHeight(2) + KQM_CARD_NOTE_LINE
     )
   })

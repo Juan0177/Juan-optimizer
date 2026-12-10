@@ -46,7 +46,6 @@ export type VersionsCardMember = {
 
 /** A team on the versions sheet: the original or one of its versions */
 export type VersionsCardTeam = {
-  original: boolean
   members: VersionsCardMember[]
   /** team DPS (or damage per rotation), formatted */
   dps: string
@@ -62,8 +61,10 @@ export type VersionsCardData = {
   teams: VersionsCardTeam[]
   /** best first: each numbered by its place (absent: as arranged, unnumbered) */
   ranked?: boolean
-  /** what they were all run under ("KQM Standards · Talents 10/10/10 · …"); "\n" between lines */
-  notes: string
+  /** what they were all run under, a note each ("KQM Standards · Talents 10/10/10", "First 4"…) */
+  notes: string[]
+  /** juanlab: a line of its own under the notes (the detailed view's ER note) */
+  footnote?: string
   /** it shows unreleased content: this name over the whole sheet */
   beta?: string
   labels: {
@@ -71,7 +72,6 @@ export type VersionsCardData = {
     /** juanlab: the damage per rotation's unit ("DPR") */
     dpr?: string
     rotation: string
-    original: string
     /** the member's cells' labels: share of the damage, field time, Energy Recharge needed */
     share: string
     field: string
@@ -107,9 +107,6 @@ const detailsH = (data?: Pick<VersionsCardData, 'teams'>) =>
 /** juanlab: a card's height, its detailed block included */
 const cardH = (data?: Pick<VersionsCardData, 'teams'>) =>
   CARD_H + detailsH(data)
-/** juanlab: the notes' height, each line after the first one more */
-const notesH = (data?: Pick<VersionsCardData, 'notes'>) =>
-  NOTES + ((data?.notes.split('\n').length ?? 1) - 1) * KQM_CARD_NOTE_LINE
 const ROT_LABEL = 104
 const ICON = 34
 
@@ -120,19 +117,138 @@ export const versionsCardWidth = (n: number) => {
   const cols = columnsFor(n)
   return 2 * M + cols * CARD_W + (cols - 1) * GAP
 }
+/** The room kept at the foot's right for a stamp that can't be measured */
+const STAMP_ROOM = 330
+const NOTE_LINE = 23
+const NOTE_SEP = '  ·  '
+let measure: CanvasRenderingContext2D | null | undefined
+/**
+ * The notes as they are laid out at the foot: on one line if they fit, else a line each for as
+ * many as fit together (a note never split)
+ */
+function noteLines(
+  notes: readonly string[],
+  n: number,
+  family = FONT,
+  stamp = ''
+) {
+  // (juanlab: no canvas outside a page, as in the tests: one line)
+  measure ??=
+    globalThis.document?.createElement('canvas').getContext('2d') ?? null
+  const one = notes.join(NOTE_SEP)
+  if (!measure) return { lines: [one], size: 18, width: 0 }
+  // (beside the stamp, in its type: a 40 px gap)
+  measure.font = `400 15px ${family}`
+  const width =
+    versionsCardWidth(n) -
+    2 * M -
+    (stamp ? measure.measureText(stamp).width + 40 : STAMP_ROOM)
+  measure.font = `500 18px ${family}`
+  if (measure.measureText(one).width <= width)
+    return { lines: [one], size: 18, width }
+  measure.font = `500 16px ${family}`
+  const lines: string[] = []
+  for (const note of notes) {
+    const last = lines[lines.length - 1]
+    if (
+      last !== undefined &&
+      measure.measureText(`${last}${NOTE_SEP}${note}`).width <= width
+    )
+      lines[lines.length - 1] = `${last}${NOTE_SEP}${note}`
+    else lines.push(note)
+  }
+  return { lines, size: 16, width }
+}
+/** juanlab: the footnote's room under the notes (none without one) */
+const footnoteH = (data?: Pick<VersionsCardData, 'footnote'>) =>
+  data?.footnote ? KQM_CARD_NOTE_LINE : 0
+/**
+ * The sheet's height for `n` teams and its notes (in the theme's type); juanlab: the cards taller
+ * by the detailed view's block, and a line more for the footnote
+ */
 export const versionsCardHeight = (
   n: number,
-  data?: Pick<VersionsCardData, 'teams' | 'notes'>
+  data?: Pick<VersionsCardData, 'teams' | 'notes' | 'footnote'> & {
+    labels?: Pick<VersionsCardData['labels'], 'stamp'>
+  },
+  themeId?: KqmSheetThemeId
 ) => {
   const rows = Math.ceil(Math.max(1, n) / columnsFor(n))
-  return M + rows * cardH(data) + (rows - 1) * GAP + notesH(data) + M
+  const family = themeId ? kqmSheetTheme(themeId).font : undefined
+  const notes = data?.notes ?? []
+  const lines = notes.length
+    ? noteLines(notes, n, family, data?.labels?.stamp).lines.length
+    : 1
+  return (
+    M +
+    rows * cardH(data) +
+    (rows - 1) * GAP +
+    NOTES +
+    Math.max(0, lines - 2) * NOTE_LINE +
+    footnoteH(data) +
+    M
+  )
+}
+
+/**
+ * The foot: what they were all run under, on one line or a line each for the notes that fit
+ * together, the stamp at the right of the first; juanlab: the footnote (smaller) on a line of its
+ * own under them
+ */
+function footNotes(
+  ctx: CanvasRenderingContext2D,
+  data: VersionsCardData,
+  n: number,
+  W: number,
+  H: number,
+  look: { family: string; color: string; stampColor: string }
+) {
+  const { family, color, stampColor } = look
+  const { lines, size, width } = noteLines(
+    data.notes,
+    n,
+    family,
+    data.labels.stamp
+  )
+  const bottom = H - footnoteH(data)
+  const notesTop =
+    bottom - M - NOTES - Math.max(0, lines.length - 2) * NOTE_LINE
+  const baseline = (i: number) =>
+    lines.length > 1
+      ? notesTop + 24 + i * NOTE_LINE
+      : bottom - M - NOTES / 2 + 8
+  ink(ctx, data.labels.stamp, W - M, baseline(0), {
+    size: 15,
+    color: stampColor,
+    align: 'right',
+    family,
+  })
+  lines.forEach((line, i) =>
+    ink(ctx, line, M, baseline(i), {
+      size,
+      weight: 500,
+      color,
+      maxWidth: width || W - 2 * M - STAMP_ROOM,
+      minSize: 12,
+      family,
+    })
+  )
+  if (data.footnote)
+    ink(
+      ctx,
+      data.footnote,
+      M,
+      baseline(lines.length - 1) + KQM_CARD_NOTE_LINE,
+      { size: 15, weight: 500, color, maxWidth: W - 2 * M, minSize: 12, family }
+    )
 }
 
 /**
  * A team and its versions as one sheet to share: a card each, best first, two or three across.
- * Each card: its rank and name, team DPS against the original's and its rotation's length; its
- * members' faces, damage, weapons and sets (those swapped in outlined); its rotation. What they
- * were all run under at the foot. The theorycrafting sheet's look (`renderKqmCard`).
+ * Each card: its rank and name, team DPS and its rotation's length; its members' faces, damage,
+ * weapons and sets (those swapped in outlined); its rotation. What they were all run under at the
+ * foot, on more lines (the sheet taller) when it does not fit on one. The theorycrafting sheet's
+ * look (`renderKqmCard`).
  */
 export async function renderVersionsCard(
   data: VersionsCardData,
@@ -351,7 +467,7 @@ export async function renderVersionsCard(
   data.teams.forEach((team, t) => {
     const x0 = M + (t % cols) * (CARD_W + GAP)
     const y0 = M + Math.floor(t / cols) * (cardH(data) + GAP)
-    // ── the strip: its rank, its DPS (the figure), and against the original
+    // ── the strip: its rank and its DPS (the figure)
     fill(x0, y0, CARD_W, STRIP, HEAD)
     frame(x0, y0, CARD_W, STRIP)
     const baseline = y0 + STRIP / 2 + 13
@@ -391,29 +507,12 @@ export async function renderVersionsCard(
       color: TEXT,
       tracking: -0.6,
     })
-    const unitW = ink(ctx, data.labels.dps, fx + figW + 7, baseline, {
+    ink(ctx, data.labels.dps, fx + figW + 7, baseline, {
       size: 15,
       weight: 700,
       color: MUTED,
       tracking: 0.6,
     })
-    // (the original's tag)
-    if (team.original) {
-      const px = fx + figW + 7 + unitW + 18
-      const w = widthAt(data.labels.original, 16, 700) + 24
-      const h = 30
-      const py = y0 + (STRIP - h) / 2
-      rounded(ctx, px, py, w, h, h / 2)
-      ctx.strokeStyle = MUTED
-      ctx.lineWidth = 1.3
-      ctx.stroke()
-      ink(ctx, data.labels.original, px + w / 2, mid(py, h, 16), {
-        size: 16,
-        weight: 700,
-        color: MUTED,
-        align: 'center',
-      })
-    }
     // ── its members: face, name and damage, weapon, sets
     const py = y0 + STRIP
     team.members.forEach((m, i) => {
@@ -563,23 +662,13 @@ export async function renderVersionsCard(
       }
     }
   })
-  // ── what they were all run under (juanlab: a line each, the stamp beside the first)
-  const lines = data.notes.split('\n')
-  const footY = H - M - notesH(data) + NOTES / 2 + 8
-  const stampW = ink(ctx, data.labels.stamp, W - M, footY, {
-    size: 15,
-    color: 'rgba(28, 35, 49, 0.45)',
-    align: 'right',
+  // ── what they were all run under: one line, or a line each for the notes that fit together
+  // (juanlab: the footnote on a line of its own under them)
+  footNotes(ctx, data, n, W, H, {
+    family: FONT,
+    color: MUTED,
+    stampColor: 'rgba(28, 35, 49, 0.45)',
   })
-  lines.forEach((line, k) =>
-    ink(ctx, line, M, footY + k * KQM_CARD_NOTE_LINE, {
-      size: k ? 15 : 18,
-      weight: 500,
-      color: MUTED,
-      maxWidth: W - 2 * M - (k ? 0 : stampW + 40),
-      minSize: 13,
-    })
-  )
   if (data.beta) betaMark(ctx, W, H, data.beta)
   return canvas
 }
@@ -589,9 +678,9 @@ const BADGE_MUTED = 'rgba(28, 35, 49, 0.58)'
 /** Stellar's themed versions sheet (every theme but the classic one) */
 /**
  * A team and its versions as one sheet to share: a card each, best first, two or three across.
- * Each card: its rank and name, team DPS against the original's and its rotation's length; its
- * members' faces, damage, weapons and sets (those swapped in outlined); its rotation. What they
- * were all run under at the foot. In one of the theorycrafting sheet's themes (`renderKqmCard`):
+ * Each card: its rank and name, team DPS and its rotation's length; its members' faces, damage,
+ * weapons and sets (those swapped in outlined); its rotation. What they were all run under at the
+ * foot, on more lines (the sheet taller) when it does not fit on one. In one of the theorycrafting sheet's themes (`renderKqmCard`):
  * its page, cells and type; the themes with art show the members' splash art.
  */
 async function renderThemedVersionsCard(
@@ -639,7 +728,7 @@ async function renderThemedVersionsCard(
   const cols = columnsFor(n)
   const W = versionsCardWidth(n)
   // (juanlab: the detailed view's block under each member's sets, as on the classic sheet)
-  const H = versionsCardHeight(n, data)
+  const H = versionsCardHeight(n, data, themeId)
   const DETAILS = detailsH(data)
   const look = detailsLookOf(theme)
   const { canvas, ctx } = page(W, H, effectiveScale)
@@ -806,7 +895,7 @@ async function renderThemedVersionsCard(
     const x0 = M + (t % cols) * (CARD_W + GAP)
     const y0 = M + Math.floor(t / cols) * (CARD_H + DETAILS + GAP)
     kit.table(x0, y0, CARD_W, CARD_H + DETAILS, () => {
-      // ── the strip: its rank, its DPS (the figure), and against the original
+      // ── the strip: its rank and its DPS (the figure)
       fill(x0, y0, CARD_W, STRIP, theme.head)
       frame(x0, y0, CARD_W, STRIP)
       const baseline = y0 + STRIP / 2 + 13
@@ -832,31 +921,13 @@ async function renderThemedVersionsCard(
         family,
       })
       ctx.restore()
-      const unitW = ink(ctx, data.labels.dps, fx + figW + 7, baseline, {
+      ink(ctx, data.labels.dps, fx + figW + 7, baseline, {
         size: 15,
         weight: 700,
         color: MUTED,
         tracking: 0.6,
         family,
       })
-      // (the original's tag)
-      if (team.original) {
-        const px = fx + figW + 7 + unitW + 18
-        const w = widthAt(data.labels.original, 16, 700) + 24
-        const h = 30
-        const py = y0 + (STRIP - h) / 2
-        rounded(ctx, px, py, w, h, h / 2)
-        ctx.strokeStyle = MUTED
-        ctx.lineWidth = 1.3
-        ctx.stroke()
-        ink(ctx, data.labels.original, px + w / 2, mid(py, h, 16), {
-          size: 16,
-          weight: 700,
-          color: MUTED,
-          align: 'center',
-          family,
-        })
-      }
       // ── its members: face (or art), name and damage, weapon, sets
       const py = y0 + STRIP
       team.members.forEach((m, i) => {
@@ -1021,22 +1092,9 @@ async function renderThemedVersionsCard(
     })
     if (!theme.radius) frame(x0, y0, CARD_W, CARD_H + DETAILS)
   })
-  // ── what they were all run under
-  const footY = H - M - NOTES / 2 + 8
-  const stampW = ink(ctx, data.labels.stamp, W - M, footY, {
-    size: 15,
-    color: MUTED,
-    align: 'right',
-    family,
-  })
-  ink(ctx, data.notes, M, footY, {
-    size: 18,
-    weight: 500,
-    color: MUTED,
-    maxWidth: W - 2 * M - stampW - 40,
-    minSize: 13,
-    family,
-  })
+  // ── what they were all run under: one line, or a line each for the notes that fit together
+  // (juanlab: the footnote on a line of its own under them)
+  footNotes(ctx, data, n, W, H, { family, color: MUTED, stampColor: MUTED })
   if (data.beta) betaMark(ctx, W, H, data.beta)
   return canvas
 }

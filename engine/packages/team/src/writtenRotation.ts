@@ -128,6 +128,21 @@ const inCopies = (
     Object.entries(burstEvery).map(([k, n]) => [k, (n ?? 1) * share])
   ) as Partial<Record<CharacterKey, number>>
 
+/**
+ * The written rotation's copies per counted rotation: below 1 when the opener, counted from the
+ * start, is one of the counted rotations (`inCopies`). A cadence the ER calculator counts per
+ * counted rotation, times this, is how often the written rotation plays the Burst.
+ */
+export function writtenCopyShare(
+  timing: RotationTimingSettings,
+  hasOpener: boolean
+) {
+  const first = firstRotations(timing)
+  return hasOpener && first && first > 1 && openerIsCounted(timing)
+    ? (first - 1) / first
+    : 1
+}
+
 /** KQM theorycrafting's Automatic ER Burst cadence per member */
 export function kqmBurstEvery(kqm: TeamOptKqm | undefined) {
   return burstEveryOf(kqm?.energySource, kqm?.energyCalculator)

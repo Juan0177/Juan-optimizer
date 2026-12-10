@@ -3,7 +3,12 @@ import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded'
 import { Button } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { newerBuild, newerVersion, onNewerBuild } from './updateCheck'
+import {
+  applyUpdate,
+  newerBuild,
+  newerVersion,
+  onNewerBuild,
+} from './updateCheck'
 
 /**
  * "A newer version is published": shown when the live site moved on while this page was open (or
@@ -23,6 +28,8 @@ export function UpdateBanner() {
   )
   // (closed: until a newer build than this one)
   const [closed, setClosed] = useState<string>()
+  // (the new version taking over before the reload: a moment)
+  const [reloading, setReloading] = useState(false)
   return (
     <Toast
       open={!!newer && newer !== closed}
@@ -42,9 +49,17 @@ export function UpdateBanner() {
           size="small"
           variant="contained"
           color="secondary"
-          onClick={() => window.location.reload()}
+          disabled={reloading}
+          onClick={() => {
+            setReloading(true)
+            void applyUpdate().finally(() =>
+              setTimeout(() => setReloading(false), 2000)
+            )
+          }}
         >
-          {t('update.reload', 'Reload')}
+          {reloading
+            ? t('update.reloading', 'Reloading…')
+            : t('update.reload', 'Reload')}
         </Button>
       }
     />

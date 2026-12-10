@@ -1,3 +1,4 @@
+import { isFavonius } from '@genshin-optimizer/engine/energy'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
@@ -9,6 +10,7 @@ import type {
 } from '@genshin-optimizer/gi/solver'
 import {
   compareScores,
+  DEFICIT_TOL,
   KqmSearchCancelled,
   queueKqmSetTasks,
   scoreOf,
@@ -37,6 +39,9 @@ import type {
   KqmStep,
   KqmWeapon,
 } from './kqmTypes'
+
+/** Searches again for a settled teammate whose build misses the requirement it sets itself */
+const SETTLE_AGAIN = 2
 
 export interface Counter {
   done: number
@@ -548,11 +553,28 @@ export function createKqmRunSearches(
       const problem = await problemFor(j, own.weapon, next)
       if (!problem) continue
       const current = scoreOf(problem, kqmValues(own))
-      const [top] = await searchArtifacts(j, own.weapon, next, {
-        setsList: [own.sets],
-        setsKept: 1,
-        counter,
-      })
+      const search = (from: Partial<Record<CharacterKey, KqmBuild>>) =>
+        searchArtifacts(j, own.weapon, from, {
+          setsList: [own.sets],
+          setsKept: 1,
+          counter,
+        })
+      let [top] = await search(next)
+      // (a Favonius holder's requirement follows its own CRIT: a build found under its old one is
+      // scored under its own, and searched again from there while it misses it)
+      let asked = problem
+      for (let again = 0; top && isFavonius(own.weapon.key); again++) {
+        const mine = { ...next, [j]: top.build }
+        const itself = await problemFor(j, own.weapon, mine)
+        if (!itself) break
+        top = { build: top.build, score: scoreOf(itself, kqmValues(top.build)) }
+        if (top.score.deficit <= DEFICIT_TOL || itself === asked) break
+        if (again >= SETTLE_AGAIN) break
+        asked = itself
+        const [found] = await search(mine)
+        if (!found || !better(found.score, top.score)) break
+        top = found
+      }
       if (top && better(top.score, current)) {
         next[j] = top.build
         team[j] = top.build
