@@ -133,11 +133,11 @@ describe('KQM set hand-off', () => {
       members.map((k) => [k, Object.keys(result.builds[k]!.sets)])
     )
     // Danica, first on the field after Anastasya's Burst, keeps Tenacity up for the team.
-    // (Anastasya's own set: Disenchantment since Danica's Scouring Anchor ends Royal Guard and its
-    // party ATK, as the game does; before, the Furnace)
+    // (the Furnace: Anastasya's, her Crown on the game files' 2 s keeping it up, 0.25% over it on
+    // Odette with Disenchantment on her)
     expect(sets).toMatchObject({
       Danica: ['TenacityOfTheMillelith'],
-      Anastasya: ['DisenchantmentInDeepShadow'],
+      Anastasya: ['HeartOfTheFurnace'],
     })
   }, 300_000)
 

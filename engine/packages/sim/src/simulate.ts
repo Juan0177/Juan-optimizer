@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
+import { createEnergyPlan } from './energyWait'
 import { Health } from './health'
 import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
@@ -167,7 +168,8 @@ export interface SimulationRequest {
   normalStrings?: (characterKey: CharacterKey, length: number) => void
   /**
    * Frames each of a member's Bursts waits for its Energy once it is otherwise ready, by its
-   * Bursts in the order they play (the opener's first): the energy timeline's replay
+   * Burst attempts in the order they come (the opener's first; one `energySkips` leaves out is
+   * one): the energy timeline's replay
    */
   energyWaits?: Partial<Record<CharacterKey, number[]>>
   /**
@@ -175,6 +177,11 @@ export interface SimulationRequest {
    * short of Energy with none on its way (`energyWaits`' order): the energy timeline's replay
    */
   energySkills?: Partial<Record<CharacterKey, number[]>>
+  /**
+   * The Burst attempts (`energyWaits`' order) whose optional Burst ("Q?") is left out as not
+   * ready, short of Energy: the energy timeline's replay
+   */
+  energySkips?: Partial<Record<CharacterKey, number[]>>
 }
 
 /**
@@ -219,6 +226,7 @@ function simulateWith(
     normalStrings,
     energyWaits,
     energySkills,
+    energySkips,
   }: SimulationRequest,
   probing: boolean
 ): SimulationResult {
@@ -312,8 +320,7 @@ function simulateWith(
   }
   sampleKitMeters(timeline, core, members, kits)
   const player = createSimPlay(timeline, core, {
-    energySkills,
-    energyWaits,
+    energy: createEnergyPlan({ energyWaits, energySkills, energySkips }),
     frameData,
     frameOverrides,
     keep,

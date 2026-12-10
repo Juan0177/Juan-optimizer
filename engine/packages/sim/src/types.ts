@@ -336,6 +336,8 @@ export interface SimContext {
   endDewBoost(): void
   /** Bursts every Dendro Core now (Kaveh): each blooms a frame later, owned by its creator */
   ruptureDendroCores(): void
+  /** Keeps a Polestar Field up for `duration` frames from now, without a Stellar-Conduct (Mitya's Beacons) */
+  holdPolestarField(duration: number): void
   /** Converts live Dendro Cores into Seeds of Deceit and suppresses new cores for `duration` frames. */
   suppressCores(duration: number): number
   /** Forces a Moondrift Harmony immediately (Linnea C2) with all Hydro/Geo members as contributors. */

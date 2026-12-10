@@ -1,8 +1,9 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { isSkillAgain, skillsBeforeBurst, waitForEnergy } from './energyWait'
+import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { kitFramesInto } from './kits'
-import type { RotationAction } from './parse'
+import { playedText, type RotationAction } from './parse'
 import type { SimCore } from './simCore'
+import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
@@ -21,8 +22,7 @@ export function createSimPlay(
   timeline: SimTimeline,
   core: SimCore,
   {
-    energySkills,
-    energyWaits,
+    energy,
     frameData,
     frameOverrides,
     keep,
@@ -34,8 +34,7 @@ export function createSimPlay(
     skipOptionalBursts,
     swapFrames,
   }: {
-    energySkills: SimulationRequest['energySkills']
-    energyWaits: SimulationRequest['energyWaits']
+    energy: ReturnType<typeof createEnergyPlan>
     frameData: NonNullable<SimulationRequest['frameData']>
     frameOverrides: NonNullable<SimulationRequest['frameOverrides']>
     keep: NonNullable<SimulationRequest['keep']>
@@ -50,7 +49,6 @@ export function createSimPlay(
 ) {
   const {
     addWindow,
-    codexConsumed,
     cooldownFrames,
     cooldowns,
     events,
@@ -60,104 +58,29 @@ export function createSimPlay(
     pendingSkillSpends,
     push,
     runUntil,
-    setState,
     states,
     warnings,
     failedAt,
     windows,
   } = timeline
-  const {
-    actionReadyAt,
-    ctxAt,
-    gearFx,
-    geoTeam,
-    natlan,
-    nightsoulCtx,
-    refreshGeoResonance,
-    reportedConsumption,
-  } = core
+  const { actionReadyAt, ctxAt, gearFx, geoTeam, refreshGeoResonance } = core
 
   const flat: { characterKey: CharacterKey; action: RotationAction }[] = []
   for (const step of rotation.steps)
     for (const action of step.actions)
       flat.push({ characterKey: step.characterKey, action })
   const loopTo = rotation.loopsTo ?? rotation.steps[0]?.characterKey
+  // (after the last action: the swap back, with the first action only when it is that member's)
+  const loopNext = loopTo && {
+    characterKey: loopTo,
+    action: loopTo === flat[0]?.characterKey ? flat[0].action : undefined,
+  }
   const openerFlat: typeof flat = (rotation.opener ?? []).flatMap((step) =>
     step.actions.map((action) => ({ characterKey: step.characterKey, action }))
   )
 
   const bounds: number[] = []
-  const previousNightsoul = new Map<
-    CharacterKey,
-    { active: boolean; points: number }
-  >()
-  const nightsoulSpans: NonNullable<SimulationResult['nightsoulSpans']> = []
-  const openNightsoul = new Map<CharacterKey, (typeof nightsoulSpans)[number]>()
-  const pollNightsoul = (frame: number) => {
-    if (!live.resourcePolling) return
-    for (const m of members) {
-      const kit = kits[m]
-      if (!kit?.nightsoul) continue
-      const next = kit.nightsoul(nightsoulCtx(frame, m), states.get(m))
-      const previous = previousNightsoul.get(m)
-      if (
-        previous?.active &&
-        next.active &&
-        next.points < previous.points - 1e-7
-      ) {
-        const amount = Math.max(
-          0,
-          previous.points - next.points - (reportedConsumption.get(m) ?? 0)
-        )
-        // (a draining blessing consumes points every frame: its hooks get a light context)
-        if (amount > 0 && m === live.onField) codexConsumed(m, frame)
-        for (const recipient of amount > 0 ? members : [])
-          kits[recipient]?.onNightsoulConsume?.(
-            nightsoulCtx(frame, recipient),
-            states.get(recipient),
-            m,
-            amount
-          )
-      }
-      if (previous !== undefined && next.points > previous.points + 1e-7) {
-        const gain = next.points - previous.points
-        for (const recipient of members)
-          kits[recipient]?.onNightsoulGain?.(
-            nightsoulCtx(frame, recipient),
-            states.get(recipient),
-            m,
-            gain
-          )
-      }
-      setState(
-        frame,
-        m,
-        ['ObsidianCodex', '2NightsoulBlessing'],
-        next.active && m === live.onField ? 'on' : ''
-      )
-      if (next.active && !previous?.active) {
-        const span = {
-          characterKey: m,
-          start: frame,
-          end: Number.MAX_SAFE_INTEGER,
-        }
-        nightsoulSpans.push(span)
-        openNightsoul.set(m, span)
-      } else if (!next.active && previous?.active) {
-        const open = openNightsoul.get(m)
-        if (open) open.end = frame
-        openNightsoul.delete(m)
-      }
-      reportedConsumption.delete(m)
-      previousNightsoul.set(m, next)
-    }
-    push(frame + 1, () => pollNightsoul(frame + 1))
-  }
-  if (natlan) {
-    for (const m of members)
-      ctxAt(0, m).buff(m, ['ObsidianCodex', '4NightsoulConsume'], '', 0, 0)
-    push(0, () => pollNightsoul(0))
-  }
+  const nightsoulSpans = createNightsoulPoll(timeline, core, { kits, members })
   if (geoTeam) refreshGeoResonance(0)
   const actions: SimulationResult['actions'] = []
   const skillUses: NonNullable<SimulationResult['skillUses']> = []
@@ -189,10 +112,12 @@ export function createSimPlay(
     alternative?: { next: (typeof flat)[number] | undefined }
   ) => {
     const { characterKey, action } = list[i]
+    // (a group's first action is not played until it is; an inner group's, left out with the
+    // group around it, leaves its own out too)
+    if (action.group !== undefined) groupsPlayed.set(action.group, false)
     // (the rest of a group, "[Q EEE]?": only when its first action played)
     if (action.inGroup !== undefined && !groupsPlayed.get(action.inGroup))
       return
-    if (action.group !== undefined) groupsPlayed.set(action.group, false)
     // (an alternative's own frames and timeline place: none of the written list's)
     const own = !opener && !alternative
     const kit = kits[characterKey]
@@ -208,21 +133,20 @@ export function createSimPlay(
     }
     // an action's alternative ("Q/N3": N3 when Q is not played), then on to what follows it
     const playOtherwise = (otherwise: RotationAction[]) => {
-      // (a group's alternative is followed by what comes after the whole group)
+      // (a group's alternative is followed by what comes after the whole group, its inner
+      // groups too)
+      const inside = new Set(action.group === undefined ? [] : [action.group])
       const after =
-        list
-          .slice(i + 1)
-          .find(
-            (x) =>
-              action.group === undefined || x.action.inGroup !== action.group
-          ) ??
+        list.slice(i + 1).find((x) => {
+          if (!inside.has(x.action.inGroup ?? -1)) return true
+          if (x.action.group !== undefined) inside.add(x.action.group)
+          return false
+        }) ??
         (alternative
           ? alternative.next
           : opener
             ? flat[0]
-            : loopTo
-              ? { characterKey: loopTo, action: flat[0]?.action }
-              : undefined)
+            : loopNext || undefined)
       const alt = otherwise.map((a) => ({ characterKey, action: a }))
       for (const j of alt.keys())
         play(alt, j, r, opener, { next: alt[j + 1] ?? after })
@@ -386,7 +310,10 @@ export function createSimPlay(
         if (action.otherwise?.length) {
           if (r === Math.min(1, repeats - 1) || keep !== 'middle')
             notes.add(
-              `${characterKey}'s ${action.text}: ${action.otherwise.map((a) => a.text).join(' ')} was played in the rotations without the Burst.`
+              `${characterKey}'s ${action.text}: ${action.otherwise
+                .filter((a) => a.inGroup === undefined)
+                .map((a) => a.text)
+                .join(' ')} was played in the rotations without the Burst.`
             )
           playOtherwise(action.otherwise)
         }
@@ -396,9 +323,15 @@ export function createSimPlay(
     // Cooldowns and resource gates both wait, as native ActionReady does. A queued
     // reaction can fill a resource, expire a mode, or change the cooldown being checked.
     const waitStart = live.now
-    const decided =
+    const notReady =
       decidedNotReady === action ||
       (skipOptionalBursts(opener) && action.kind === 'burst' && action.optional)
+    // (only a Burst that would play takes the replay's skip: its attempts count only those)
+    const short =
+      !notReady &&
+      actionReadyAt(characterKey, action, live.now) <= live.now &&
+      energy.skips(characterKey, action, actions, !!alternative)
+    let decided = notReady || short
     decidedNotReady = undefined
     for (;;) {
       const readyAt = decided
@@ -411,7 +344,7 @@ export function createSimPlay(
           ctxAt(live.now, characterKey),
           characterKey
         )
-        if (reset === 'reset') continue
+        if (reset === 'reset' && !(decided = false)) continue
         if (r === Math.min(1, repeats - 1) || keep !== 'middle')
           notes.add(
             reset === 'none'
@@ -419,8 +352,13 @@ export function createSimPlay(
               : `${characterKey}'s ${action.text}: the Sacrificial weapon's own cooldown was not over, so it plays as E?.`
           )
       }
-      // an optional action ("E?"): used when ready, else left out (as a sim's "if .skill.ready")
-      if (action.optional) {
+      // an optional action ("E?"), or a Burst short of Energy (`energySkips`): used when ready,
+      // else left out (as a sim's "if .skill.ready")
+      if (
+        action.optional ||
+        short ||
+        (alternative && action.kind === 'burst')
+      ) {
         recordOptionalSkill(false)
         if (action.kind === 'burst') {
           const short = kit.shortBurstVariant
@@ -438,7 +376,10 @@ export function createSimPlay(
           // its alternative instead ("Q?/N3"), then on to what follows it
           if (r === Math.min(1, repeats - 1) || keep !== 'middle')
             notes.add(
-              `${characterKey}'s ${action.text}: ${action.otherwise.map((a) => a.text).join(' ')} was played when it was not ready.`
+              `${characterKey}'s ${action.text}: ${action.otherwise
+                .filter((a) => a.inGroup === undefined)
+                .map((a) => a.text)
+                .join(' ')} was played when it was not ready.`
             )
           playOtherwise(action.otherwise)
           return
@@ -484,15 +425,14 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
-    const again = skillsBeforeBurst(energySkills, characterKey, action, actions)
+    const again = energy.skillsBefore(characterKey, action, actions)
     if (again.length)
       notes.add(
         `${characterKey} used E again while ${action.text} waited for Energy.`
       )
     for (const j of again.keys())
       play(again, j, r, opener, { next: again[j + 1] ?? list[i] })
-    waitForEnergy(timeline, energyWaits, characterKey, action, actions, stalled)
-    if (action.group !== undefined) groupsPlayed.set(action.group, true)
+    energy.waitFor(timeline, characterKey, action, actions, stalled)
     const actCtx = ctxAt(live.now, characterKey)
     // a mode or stance's version of the action has its own frame data and edits
     const variant = kit.variant?.(actCtx, states.get(characterKey), action)
@@ -570,6 +510,7 @@ export function createSimPlay(
       }
       return
     }
+    if (action.group !== undefined) groupsPlayed.set(action.group, true)
     // Moonsign: Ascendant Gleam. With two or more Moonsign members, a member who is not one
     // gives the party Lunar reaction DMG (from its own stats) for 20 s after its Skill or Burst;
     // one at a time, the latest one's (kqmsim: the newest replaces it)
@@ -626,9 +567,7 @@ export function createSimPlay(
         ? alternative.next
         : opener
           ? flat[0]
-          : loopTo
-            ? { characterKey: loopTo, action: flat[0]?.action }
-            : undefined)
+          : loopNext || undefined)
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
     gearFx.onAction(
@@ -690,7 +629,11 @@ export function createSimPlay(
       nextKind === next.action.kind &&
       !result.duration
     ) {
-      runUntil(live.now + frames, true)
+      // (no event past where the fallback would start: it may start earlier)
+      runUntil(
+        live.now + Math.min(frames, kitFramesInto(result, alt.kind)),
+        true
+      )
       if (
         actionReadyAt(characterKey, next.action, live.now + frames) >
         live.now + frames
@@ -705,14 +648,7 @@ export function createSimPlay(
       frames = Math.max(1, Math.round(edited))
     actions.push({
       characterKey,
-      // (a group's first action as itself, "Q?" in "[Q EEE]?"; an action with an alternative,
-      // "Q/N3", as what was played, "Q")
-      text:
-        action.leadText !== undefined
-          ? `${action.leadText.replace(/\?$/, '')}?`
-          : action.otherwise?.length
-            ? action.text.slice(0, action.text.indexOf('/')).replace(/\?$/, '')
-            : action.text,
+      text: playedText(action),
       start: live.now,
       frames,
       index: own ? i : undefined,
@@ -721,6 +657,7 @@ export function createSimPlay(
       frameKey,
       ...(variant && { variant }),
       ...(action.optional && { optional: true }),
+      ...(alternative && action.kind === 'burst' && { fallback: true }),
       ...(isSkillAgain(action) && { energySkill: true }),
     })
     recordOptionalSkill(true)

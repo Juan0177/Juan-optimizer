@@ -79,6 +79,123 @@ const patterns: {
     values: (m) => ({ who: m[1] }),
   },
   {
+    re: /^(.+): "(.+)": nothing before "\/" \(skipped\)$/,
+    key: 'nothingBeforeSlash',
+    english: '{{who}}: "{{raw}}": nothing before "/" (skipped)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": no "\)" closes it \(skipped\)$/,
+    key: 'noCloseParen',
+    english: '{{who}}: "{{raw}}": no ")" closes it (skipped)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "\[" with no "\]" to close it \(skipped\)$/,
+    key: 'noCloseBracket',
+    english: '{{who}}: "[" with no "]" to close it (skipped)',
+    values: (m) => ({ who: m[1] }),
+  },
+  {
+    re: /^(.+): "(.+)": too many brackets inside each other \(skipped\)$/,
+    key: 'tooDeep',
+    english:
+      '{{who}}: "{{raw}}": too many brackets inside each other (skipped)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": a ternary starts with the Skill or Burst it waits for, written with "\?", as "\[Q\? E : N2\]" \(played without its ":" part\)$/,
+    key: 'ternaryLead',
+    english:
+      '{{who}}: "{{raw}}": a ternary starts with the Skill or Burst it waits for, written with "?", as "[Q? E : N2]" (played without its ":" part)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": its fallback is after ":" \("\/…" left out\)$/,
+    key: 'ternaryFallback',
+    english: '{{who}}: "{{raw}}": its fallback is after ":" ("/…" left out)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": no action after "\/" \(skipped\)$/,
+    key: 'nothingAfterSlash',
+    english: '{{who}}: "{{raw}}": no action after "/" (skipped)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": one fallback after "\/" \(the rest left out\)$/,
+    key: 'oneFallback',
+    english: '{{who}}: "{{raw}}": one fallback after "/" (the rest left out)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": "\/" gives one Skill or Burst a fallback, as "Q\/N2" or "EQ\/EN2" \(played as (.+)\)$/,
+    key: 'slashOneAction',
+    english:
+      '{{who}}: "{{raw}}": "/" gives one Skill or Burst a fallback, as "Q/N2" or "EQ/EN2" (played as {{played}})',
+    values: (m) => ({ who: m[1], raw: m[2], played: m[3] }),
+  },
+  {
+    re: /^(.+): "(.+)": nothing to repeat \(left out\)$/,
+    key: 'nothingToRepeat',
+    english: '{{who}}: "{{raw}}": nothing to repeat (left out)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": at most (\d+) actions in one step \(played once\)$/,
+    key: 'stepTooLong',
+    english:
+      '{{who}}: "{{raw}}": at most {{most}} actions in one step (played once)',
+    values: (m) => ({ who: m[1], raw: m[2], most: m[3] }),
+  },
+  {
+    re: /^(.+): "(.+)": a group starts with the Skill or Burst it waits for, as "\[Q E E E\]\?" \(played as written\)$/,
+    key: 'groupLead',
+    english:
+      '{{who}}: "{{raw}}": a group starts with the Skill or Burst it waits for, as "[Q E E E]?" (played as written)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": at most (\d+) s \(played as (.+)\)$/,
+    key: 'waitTooLong',
+    english: '{{who}}: "{{raw}}": at most {{most}} s (played as {{played}})',
+    values: (m) => ({ who: m[1], raw: m[2], most: m[3], played: m[4] }),
+  },
+  {
+    re: /^(.+): "(.+)": at most (\d+) metres \(played as (.+)\)$/,
+    key: 'moveTooFar',
+    english:
+      '{{who}}: "{{raw}}": at most {{most}} metres (played as {{played}})',
+    values: (m) => ({ who: m[1], raw: m[2], most: m[3], played: m[4] }),
+  },
+  {
+    re: /^(.+): "(.+)": one "\?" or "!" \(played as (.+)\)$/,
+    key: 'oneMark',
+    english: '{{who}}: "{{raw}}": one "?" or "!" (played as {{played}})',
+    values: (m) => ({ who: m[1], raw: m[2], played: m[3] }),
+  },
+  {
+    re: /^(.+): "(.+)": only a Skill, Burst or dash is left out when not ready \(played without "\?"\)$/,
+    key: 'readyOnly',
+    english:
+      '{{who}}: "{{raw}}": only a Skill, Burst or dash is left out when not ready (played without "?")',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": "!" is a Skill's, one a Sacrificial weapon resets \(played without it\)$/,
+    key: 'resetSkillOnly',
+    english:
+      '{{who}}: "{{raw}}": "!" is a Skill\'s, one a Sacrificial weapon resets (played without it)',
+    values: (m) => ({ who: m[1], raw: m[2] }),
+  },
+  {
+    re: /^(.+): "(.+)": (.+) is not one of its settings \(played without it\)$/,
+    key: 'notSetting',
+    english:
+      '{{who}}: "{{raw}}": {{setting}} is not one of its settings (played without it)',
+    values: (m) => ({ who: m[1], raw: m[2], setting: m[3] }),
+  },
+  {
     re: /^(\S+)'s (.+) was left out when it was not ready\.$/,
     key: 'leftOut',
     english: "{{who}}'s {{action}} was left out when it was not ready.",

@@ -60,10 +60,22 @@ describe('Anastasya', () => {
     const frozen = run('Anastasya E Q W40', ['Anastasya'])
     const crowns = (sim: ReturnType<typeof run>) =>
       sim.hits.filter((h) => h.path.join('.') === 'skill.crownDmg')
-    // 20 s crown: first attack 139 frames in, then every 118
+    // 20 s crown: first attack 161 frames in, then every 120
     const last = crowns(plain).at(-1)!.t
     expect(last).toBeLessThan(1200 + 17)
     expect(crowns(frozen).at(-1)!.t).toBeGreaterThan(last + 1000)
+  })
+
+  it('Palestar Crown: 2.4 s after the tap, every 2 s, stage 2 0.1 s and the Burst 0.3 s after stage 1 (dump CasterHandler)', () => {
+    const sim = run('Anastasya E Q W10', ['Anastasya'])
+    const crowns = sim.hits
+      .filter((h) => h.path.join('.') === 'skill.crownDmg')
+      .map((h) => h.t)
+    expect(crowns.slice(0, 4)).toEqual([161, 167, 281, 287])
+    const burst = sim.hits
+      .filter((h) => h.label.startsWith('Burst Crown'))
+      .map((h) => h.t)
+    expect(burst.slice(0, 2)).toEqual([179, 299])
   })
 
   it('holds the Skill for the Blessing of Honor: Blessed Spear normals, no charged attacks', () => {

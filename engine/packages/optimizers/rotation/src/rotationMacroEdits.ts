@@ -4,14 +4,31 @@ import type { RotationDiagnostics } from './rotationDiagnostics'
 import type { RotationEditKinds } from './rotationEdits'
 import {
   countAdjacentSameMember,
+  isBurstWord,
   isOptionalBurst,
   memberWords,
 } from './rotationEdits'
+import { rewriteBurstWord } from './rotationScenarios'
+import { wordActions } from './rotationWordParts'
 
-/** A Burst word: "Q", "Q?", "Q?/N1" */
-const isBurstWord = (word: string) => /^Q(?![a-z])/i.test(word)
+/** A word that is one Skill, not a recall of a summon ("E", "hE?"; not Fischl's "E[recast]") */
+const isSkillWord = (word: string) => {
+  const actions = wordActions([word])
+  return (
+    actions.length === 1 && actions[0].kind === 'skill' && !actions[0].recast
+  )
+}
 
-const isSkillWord = (word: string) => /^[th]?E(?![a-z])/i.test(word)
+/** A word that is one plain Burst, its settings kept ("Q", "Q[movement=4]") */
+const plainBurst = (word: string) => {
+  const actions = wordActions([word])
+  return (
+    actions.length === 1 &&
+    actions[0].kind === 'burst' &&
+    !actions[0].optional &&
+    !actions[0].otherwise
+  )
+}
 
 /** Diagnosed members a search tries moves for, at most */
 const DIAGNOSED = 2
@@ -46,8 +63,8 @@ function tidy(
 }
 
 /**
- * Each member's Burst cadence another way: "Q" used only when ready ("Q?", every 2nd as the ER
- * calculator counts it), left out (a step that was only it with it), "Q?" every rotation, and
+ * Each member's Burst cadence another way: "Q" used only when ready ("Q?", as often as the
+ * rotation plays it), left out (a step that was only it with it), "Q?" every rotation, and
  * for the carry "Q?" with its Normal Attack in the rotations without it. Members whose cadence is
  * set by hand (`fixed`) are left as they are: the tab plays theirs whatever is written.
  */
@@ -75,17 +92,24 @@ export function cadenceMoves(
         ...as,
         ...step.words.slice(j + 1),
       ]
+      // (every rotation, left out for its own fallback; or, a plain one, used when ready)
+      const always = rewriteBurstWord(word, step.characterKey, { cadence: 1 })
+      const without = rewriteBurstWord(word, step.characterKey, {
+        cadence: 0,
+        own: true,
+      })
       if (isOptionalBurst(word)) {
-        push(withWords(replaced(['Q'])))
+        push(withWords(replaced(always)))
+        push(withWords(replaced(without)))
         return
       }
-      push(withWords(replaced(['Q?'])))
-      push(withWords(replaced([])))
+      if (plainBurst(word)) push(withWords(replaced([`${word}?`])))
+      push(withWords(replaced(without)))
       const normal =
-        step.characterKey === carry
+        step.characterKey === carry && plainBurst(word)
           ? memberWords(steps, carry).find((w) => /^N[1-6]$/i.test(w))
           : undefined
-      if (normal) push(withWords(replaced([`Q?/${normal}`])))
+      if (normal) push(withWords(replaced([`${word}?/${normal}`])))
     })
   })
   return out

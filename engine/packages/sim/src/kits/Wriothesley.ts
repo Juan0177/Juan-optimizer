@@ -148,6 +148,67 @@ const RADIANCE = {
   value: 'on',
 }
 
+/**
+ * Normal attack hit `i` as it lands (`own`: its frame on his clock). Icefang Rush's enhancement
+ * (HP above 50%) and radiance's Stellar N3 / N5 are decided then (gcsim attack.go: at the hitmark)
+ */
+function repellingFist(
+  ctx: SimContext,
+  s: WriothesleyState,
+  i: number,
+  own: number
+) {
+  const c = ctx.constellation('Wriothesley')
+  const t = ctx.now
+  const enhanced = own < s.skillEnd && (ctx.hpRatio('Wriothesley') ?? 1) > 0.5
+  // Revelation: in Stellar-Conduct radiance, N3 / N5 become Stellar-Conduct DMG
+  if (enhanced && stellar(ctx) && (i === 2 || i === 4)) {
+    const n5 = i === 4
+    const c1Luster = n5 && c >= 1 && t < s.c1LusterUntil
+    if (c1Luster) s.c1LusterUntil = -1
+    ctx.hit(0, {
+      path: ['passive1', n5 ? 'hit5' : 'hit3'],
+      tag: 'directStellarConduct',
+      element: 'cryo',
+      applies: false,
+      label: `Repelling Fist ${i + 1} (Stellar-Conduct)`,
+      states: [
+        RADIANCE,
+        {
+          owner: 'Wriothesley',
+          path: ['Wriothesley', 'c1Luster'],
+          value: c1Luster ? 'on' : '',
+        },
+      ],
+    })
+    if (n5) {
+      // C6: an icicle of 20% of its DMG
+      if (c >= 6)
+        ctx.hit(0, {
+          path: ['constellation6', 'hit5'],
+          tag: 'directStellarConduct',
+          element: 'cryo',
+          applies: false,
+          label: 'Repelling Fist 5 (C6, Stellar-Conduct)',
+          states: [RADIANCE],
+        })
+      // C1 (Revelation): Lusters within 5 s deal +50% (instead of a Rebuke)
+      if (c >= 1) s.c15HitUntil = t + 301
+    }
+    return
+  }
+  // C1: the fifth hit of a Repelling Fist during Icefang Rush makes a Gracious Rebuke
+  if (i === 4 && enhanced && c >= 1 && t >= s.c1IcdUntil) s.c1Rebuke = true
+  ctx.hit(0, {
+    path: enhanced ? ['skill', `enhanced_${i}`] : ['normal', `${i}`],
+    tag: 'normal',
+    element: 'cryo',
+    applies: true,
+    icd: 'normal',
+    label: enhanced ? `Repelling Fist ${i + 1}` : `N${i + 1}`,
+  })
+}
+
 export const kit = defineKit({
   characterKey: 'Wriothesley',
   element: 'cryo',
@@ -281,60 +342,10 @@ export const kit = defineKit({
           wrioNormals,
           action.count ?? 1,
           (i, d, j) => {
-            const t = ctx.now + d
-            // Icefang Rush enhances the normal attacks (its HP > 50% condition is not tracked),
-            // checked at the hit on his clock (the string's earlier hitlag does not count)
-            const enhanced =
-              start + d - lag < s.skillEnd &&
-              (ctx.hpRatio('Wriothesley') ?? 1) > 0.5
+            // his clock at the hit: the string's earlier hitlag does not count
+            const own = start + d - lag
             lag += wrioNormals[i].hitlag?.[j] ?? 0
-            // Revelation: in Stellar-Conduct radiance, N3 / N5 become Stellar-Conduct DMG
-            if (enhanced && stellar(ctx) && (i === 2 || i === 4)) {
-              const n5 = i === 4
-              const c1Luster = n5 && c >= 1 && t < s.c1LusterUntil
-              if (c1Luster) s.c1LusterUntil = -1
-              ctx.hit(d, {
-                path: ['passive1', n5 ? 'hit5' : 'hit3'],
-                tag: 'directStellarConduct',
-                element: 'cryo',
-                applies: false,
-                label: `Repelling Fist ${i + 1} (Stellar-Conduct)`,
-                states: [
-                  RADIANCE,
-                  {
-                    owner: 'Wriothesley',
-                    path: ['Wriothesley', 'c1Luster'],
-                    value: c1Luster ? 'on' : '',
-                  },
-                ],
-              })
-              if (n5) {
-                // C6: an icicle of 20% of its DMG
-                if (c >= 6)
-                  ctx.hit(d, {
-                    path: ['constellation6', 'hit5'],
-                    tag: 'directStellarConduct',
-                    element: 'cryo',
-                    applies: false,
-                    label: 'Repelling Fist 5 (C6, Stellar-Conduct)',
-                    states: [RADIANCE],
-                  })
-                // C1 (Revelation): Lusters within 5 s deal +50% (instead of a Rebuke)
-                if (c >= 1) s.c15HitUntil = t + 301
-              }
-              return
-            }
-            // C1: the fifth hit of a Repelling Fist during Icefang Rush makes a Gracious Rebuke
-            if (i === 4 && enhanced && c >= 1 && t >= s.c1IcdUntil)
-              s.c1Rebuke = true
-            ctx.hit(d, {
-              path: enhanced ? ['skill', `enhanced_${i}`] : ['normal', `${i}`],
-              tag: 'normal',
-              element: 'cryo',
-              applies: true,
-              icd: 'normal',
-              label: enhanced ? `Repelling Fist ${i + 1}` : `N${i + 1}`,
-            })
+            ctx.at(d, (at) => repellingFist(at, s, i, own))
           },
           ctx
         )
@@ -459,8 +470,10 @@ export const kit = defineKit({
               icd: 'none',
               label: 'Rebuke icicle (C6)',
             })
-          // its hit starts the 2.5 s ICD and, once per Icefang Rush, extends it by 4 s
+          // its hit heals as the A1 Rebuke (C4: 50% Max HP; gcsim cons.go caHeal), starts the
+          // 2.5 s ICD and, once per Icefang Rush, extends it by 4 s
           ctx.at(19, (c2) => {
+            c2.healPercent('Wriothesley', c >= 4 ? 0.5 : 0.3, ['Wriothesley'])
             s.c1IcdUntil = c2.now + C1_ICD
             if (!s.c1Extended && clock(c2) < s.skillEnd) {
               s.c1Extended = true

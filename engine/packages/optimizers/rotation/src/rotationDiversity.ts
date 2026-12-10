@@ -6,16 +6,17 @@ import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate } from './rotationCandidate'
 import { candidateRank } from './rotationCandidate'
-import { fieldAttacks, isOptionalBurst, memberWords } from './rotationEdits'
+import { fieldAttacks, memberWords } from './rotationEdits'
+import { burstUses, wordActions } from './rotationWordParts'
 
 /** Rotations this close to the best one's rank are a tie: the simplest of them goes first */
 const TIE = 0.0015
 
 /** How a member uses its Burst in a rotation: every time, when ready ("Q?"), or not at all */
 const burstMode = (words: readonly string[]) => {
-  const bursts = words.filter((w) => /^Q(?![a-z])|\[[^\]]*\bQ/i.test(w))
+  const bursts = burstUses(wordActions(words))
   if (!bursts.length) return '-'
-  return bursts.every(isOptionalBurst) ? 'Q?' : 'Q'
+  return bursts.every((b) => b.optional) ? 'Q?' : 'Q'
 }
 
 /**

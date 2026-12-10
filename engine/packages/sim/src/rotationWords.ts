@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMember } from './parse'
-import { stepHead, writtenSteps } from './parse'
-import { normalizeParentheses, parseActions } from './parseActions'
+import { writtenParts } from './parse'
+import { nodeWord, stepSyntax } from './rotationSyntax'
 
 /** A written rotation's step as words (`rotationWords`) */
 export interface RotationWordStep {
@@ -12,67 +12,27 @@ export interface RotationWordStep {
   words: string[]
 }
 
-/** Words split at spaces outside brackets ("4[N5 CA]" and "CA[beams=2]" stay one word) */
-function bracketWords(text: string) {
-  const words: string[] = []
-  let word = ''
-  let depth = 0
-  for (const ch of text) {
-    if (/\s/.test(ch) && !depth) {
-      if (word) words.push(word)
-      word = ''
-      continue
-    }
-    if (ch === '[') depth++
-    else if (ch === ']') depth = Math.max(0, depth - 1)
-    word += ch
-  }
-  if (word) words.push(word)
-  return words
-}
-
-/** A step's actions one word each: "EQ" is "E", "Q"; a group "4N5CA" is "4[N5 CA]" */
-function actionWords(
-  text: string,
-  who: string,
-  characterKey: CharacterKey
-): string[] {
-  return bracketWords(text).flatMap((word) => {
-    const group = /^(\d+)\[(.*)\]$/.exec(word)
-    if (group)
-      return [
-        `${group[1]}[${actionWords(group[2], who, characterKey).join(' ')}]`,
-      ]
-    const glued = /^(\d+)([a-z].*)$/i.exec(word)
-    if (glued && !/[[/]/.test(word))
-      return [
-        `${glued[1]}[${actionWords(glued[2], who, characterKey).join(' ')}]`,
-      ]
-    if (/[[/]/.test(word)) return [word]
-    const actions = parseActions(word, [], who, characterKey)
-    return actions.length > 1 ? actions.map((a) => a.text) : [word]
-  })
-}
-
 /**
  * A written rotation as its steps' words, to change it a word at a time (a rotation search):
- * each step's member, its name as written and its actions, one word each. Notes in parentheses
- * are left out; a step naming no member is skipped.
+ * each step's member, its name as written and its actions, one word each as the parser reads them
+ * ("EQ" is "E", "Q"; "4N5CD" is "4[N5 C D]"; "[Q N1]? / [N2]" is "[Q N1]?/[N2]"; "E[recast]Q" is
+ * "E[recast]", "Q"). Notes in parentheses are left out; a step naming no member is skipped.
  */
 export function rotationWords(
   text: string,
   members: readonly RotationMember[]
 ): RotationWordStep[] {
-  return writtenSteps(text, members).flatMap((part) => {
-    const head = stepHead(part, members)
+  const { s, parts } = writtenParts(text, members)
+  return parts.flatMap((part) => {
+    const head = part.head
     if (!head) return []
-    const { name } = head
-    const rest = normalizeParentheses(head.rest, head.characterKey).trim()
+    const rest = s.slice(head.restFrom, part.to)
+    const { nodes } = stepSyntax(rest, head.characterKey)
     return [
       {
         characterKey: head.characterKey,
-        name,
-        words: rest ? actionWords(rest, name, head.characterKey) : [],
+        name: head.name,
+        words: nodes.flatMap((n) => nodeWord(rest, n) ?? []),
       },
     ]
   })

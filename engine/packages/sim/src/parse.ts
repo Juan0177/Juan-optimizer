@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { expandRepeats, parseActions } from './parseActions'
-import { memberHead, splitOnNames } from './rotationMembers'
+import { memberHead, nameStarts } from './rotationMembers'
+import { closings, shownText, stepSyntax } from './rotationSyntax'
 
 /**
  * A rotation written the way players write them:
@@ -40,7 +40,9 @@ import { memberHead, splitOnNames } from './rotationMembers'
  *   entry / swap  swap in and straight out again (a name alone mid-rotation is the same): her
  *                swap-in effects only, e.g. Danica's Entry Skill once Will to Cleanse is full
  * A trailing step with no actions ("-> bina") marks the swap back to that member: where the
- * rotation loops. "(Q/N3C)" is a Burst with a fallback; other parenthetical notes are ignored.
+ * rotation loops. "(Q/N3C)" and "(Q / N2 CA)" are a Burst with a fallback; other parenthetical
+ * notes are ignored, separators in them too. "/" gives the Skill or Burst before it the word after
+ * it as its fallback ("E?/N2CA"; "Q/[N2 CA]" for several words).
  */
 
 export type RotationActionKind =
@@ -155,9 +157,204 @@ export interface RotationMember {
   name: string
 }
 
-/** Between steps: `->`, `→`, `=>`, `>`, `–`, `—`, ` - `, `,`, `;` (or their full-width forms) or a new line */
+/**
+ * An action as its play shows it: a group's first action as itself ("Q?" in "[Q EEE]?", "E!" in
+ * "[E! N1]?"), one with an alternative ("Q/N3") as what was played ("Q")
+ */
+export const playedText = (action: RotationAction) =>
+  action.leadText !== undefined
+    ? /[?!]/.test(action.leadText)
+      ? action.leadText
+      : `${action.leadText}?`
+    : action.otherwise?.length
+      ? action.text.slice(0, action.text.indexOf('/')).replace(/\?$/, '')
+      : action.text
+
+/**
+ * Between steps: `->`, `-->`, `→`, `=>`, `⇒`, `>`, `–`, `—`, ` - `, `,`, `;` (or their full-width
+ * forms) or a new line; not inside brackets or parentheses ("(wait, then swap)")
+ */
 export const SEPARATOR =
-  /->|→|=>|>|(?<!\d)[–—](?!\d)|(?<=\s)-(?=\s)|,|;|，|；|\n/
+  /-+>|=+>|[→⇒⟶]|>|(?<!\d)[–—](?!\d)|(?<=\s)-(?=\s)|,|;|，|；|\n/
+
+const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF]/
+
+/**
+ * The text as read: full-width letters, digits and signs as plain ones ("Ｅ", "２", "（"), the
+ * ideographic space as a space, invisible characters left out ("E\u200B?" is "E?")
+ */
+export const plainRotationText = (text: string) =>
+  text
+    .replace(/[\uFF01-\uFF5E]/g, (c) =>
+      String.fromCharCode(c.charCodeAt(0) - 0xfee0)
+    )
+    .replace(/\u3000/g, ' ')
+    .replace(new RegExp(INVISIBLE.source, 'g'), '')
+
+/** Where each character of `plainRotationText(text)` is in `text`, and its end (none: the same) */
+function plainPlaces(text: string) {
+  if (!INVISIBLE.test(text)) return undefined
+  const places: number[] = []
+  for (let i = 0; i < text.length; i++)
+    if (!INVISIBLE.test(text[i])) places.push(i)
+  places.push(text.length)
+  return places
+}
+
+interface TextRange {
+  from: number
+  to: number
+}
+
+/** A written step: where it is, and its member, name and actions (`head`; none: it names none) */
+export interface WrittenPart extends TextRange {
+  head?: {
+    characterKey: CharacterKey
+    name: string
+    /** Its name's words */
+    words: TextRange[]
+    /** Where its actions start */
+    restFrom: number
+  }
+}
+
+/** The rotation's steps and separators as `plainRotationText(text)` (`s`) has them */
+export function writtenParts(
+  text: string,
+  members: readonly RotationMember[]
+): {
+  s: string
+  parts: WrittenPart[]
+  separators: TextRange[]
+  /** Each of `s`'s characters' place in `text` (none: the same) */
+  places?: number[]
+} {
+  const s = plainRotationText(text)
+  const close = closings(s)
+  // (how many closed brackets or parentheses each place is in)
+  const inside = new Int32Array(s.length + 1)
+  for (let i = 0; i < s.length; i++)
+    if ((s[i] === '(' || s[i] === '[') && close[i] > i) {
+      inside[i + 1]++
+      inside[close[i]]--
+    }
+  for (let i = 1; i <= s.length; i++) inside[i] += inside[i - 1]
+  const separators = [...s.matchAll(new RegExp(SEPARATOR.source, 'g'))]
+    .filter((m) => !inside[m.index ?? 0])
+    .map((m) => ({ from: m.index ?? 0, to: (m.index ?? 0) + m[0].length }))
+  const parts: WrittenPart[] = []
+  let at = 0
+  for (const separator of [...separators, { from: s.length, to: s.length }]) {
+    const words = [...s.slice(at, separator.from).matchAll(/\S+/g)].map(
+      (m) => ({
+        word: m[0],
+        from: at + (m.index ?? 0),
+        to: at + (m.index ?? 0) + m[0].length,
+      })
+    )
+    const starts = words.length
+      ? [
+          0,
+          ...nameStarts(
+            words.map((w) => ({ word: w.word, inside: inside[w.from] > 0 })),
+            members
+          ),
+        ]
+      : []
+    starts.forEach((start, k) => {
+      const own = words.slice(start, starts[k + 1] ?? words.length)
+      const last = own[own.length - 1]
+      // (notes before the name are no part of it: "(setup) Ben E Q")
+      let lead = 0
+      while (
+        lead < own.length &&
+        s[own[lead].from] === '(' &&
+        close[own[lead].from] >= 0
+      ) {
+        const end = close[own[lead].from]
+        while (lead < own.length && own[lead].to <= end + 1) lead++
+        if (own[lead - 1]?.to !== end + 1) break
+      }
+      const named = own.slice(lead)
+      const head = memberHead(
+        named.map((w) => w.word),
+        members
+      )
+      parts.push({
+        from: own[0].from,
+        to: last.to,
+        ...(head && {
+          head: {
+            characterKey: head.characterKey,
+            name: named
+              .slice(0, head.length)
+              .map((w) => w.word)
+              .join(' '),
+            words: named.slice(0, head.length),
+            restFrom: named[head.length]?.from ?? last.to,
+          },
+        }),
+      })
+    })
+    at = separator.to
+  }
+  return { s, parts, separators, places: plainPlaces(text) }
+}
+
+/** Each written step read: its member, actions and problems (`broken`: words but none played) */
+function readParts(text: string, members: readonly RotationMember[]) {
+  const { s, parts } = writtenParts(text, members)
+  const ids = { next: 0 }
+  const read = parts.map((part) => {
+    const head = part.head
+    const rest = head
+      ? s.slice(head.restFrom, part.to)
+      : s.slice(part.from, part.to)
+    const syntax = stepSyntax(rest, head?.characterKey, head ? ids : undefined)
+    return {
+      part,
+      text: s.slice(part.from, part.to),
+      head,
+      rest,
+      syntax,
+      notesOnly: syntax.nodes.every((n) => n.type === 'note'),
+    }
+  })
+  // (the loop back: the last step naming a member, when it has no actions)
+  let last = read.length - 1
+  while (last >= 0 && !read[last].head) last--
+  return read.map((r, index) => ({
+    ...r,
+    loopBack: index === last && !r.syntax.actions.length && r.notesOnly,
+    broken: !r.syntax.actions.length && !r.notesOnly,
+  }))
+}
+
+/**
+ * A cancelled Charged Attack ("CA[cancel]") followed by no dash or jump, in fallbacks too (gcsim's
+ * charge[early_cancel=1]: only a dash or jump cancels it)
+ */
+function checkCancels(
+  actions: RotationAction[],
+  after: RotationAction | undefined,
+  warn: (action: RotationAction) => void
+) {
+  actions.forEach((action, i) => {
+    // (after a group's first action: what follows the whole group)
+    let j = i + 1
+    const inside = new Set(action.group === undefined ? [] : [action.group])
+    for (; j < actions.length && inside.has(actions[j].inGroup ?? -1); j++)
+      if (actions[j].group !== undefined) inside.add(actions[j].group!)
+    const next = actions[i + 1] ?? after
+    if (action.otherwise)
+      checkCancels(action.otherwise, actions[j] ?? after, warn)
+    if (!action.cancel) return
+    if ((next?.kind === 'dash' || next?.kind === 'jump') && !next.optional)
+      return
+    warn(action)
+    delete action.cancel
+  })
+}
 
 export function parseRotation(
   text: string,
@@ -168,34 +365,37 @@ export function parseRotation(
   // steps naming no member: said once, with every name that was not found
   const unknown: string[] = []
   let loopsTo: CharacterKey | undefined
-  const parts = writtenSteps(text, members)
-  parts.forEach((part, index) => {
-    const head = stepHead(part, members)
+  for (const {
+    head,
+    text: part,
+    syntax,
+    loopBack,
+    broken,
+    notesOnly,
+  } of readParts(text, members)) {
     if (!head) {
-      unknown.push(part.split(/\s+/, 1)[0])
-      return
+      // (a note on its own, "(setup)", is no step)
+      if (!notesOnly) unknown.push(part.split(/\s+/, 1)[0])
+      continue
     }
-    const { characterKey, name, rest } = head
-    const actions = parseActions(rest, warnings, name, characterKey)
-    // (gcsim's charge[early_cancel=1]: only a dash or jump cancels it)
-    actions.forEach((action, i) => {
-      const next = actions[i + 1]?.kind
-      if (!action.cancel || next === 'dash' || next === 'jump') return
+    const { characterKey, name } = head
+    const { actions } = syntax
+    warnings.push(...syntax.problems.map((p) => `${name}: ${p.message}`))
+    checkCancels(actions, undefined, (action) =>
       warnings.push(
         `${name}: "${action.text}": a dash or jump cancels it, as "CA[cancel] D" (played as a plain Charged Attack)`
       )
-      delete action.cancel
-    })
-    if (!actions.length) {
-      if (index === parts.length - 1) {
-        loopsTo = characterKey
-        return
-      }
-      // a name alone mid-rotation: swap in and out (Danica's Entry Skill once Will to Cleanse is full)
-      actions.push({ kind: 'swap', text: 'swap' })
+    )
+    if (loopBack) {
+      loopsTo = characterKey
+      continue
     }
+    // (its actions all left out: no step, not a swap in for nothing)
+    if (broken) continue
+    // a name alone mid-rotation: swap in and out (Danica's Entry Skill once Will to Cleanse is full)
+    if (!actions.length) actions.push({ kind: 'swap', text: 'swap' })
     steps.push({ characterKey, actions })
-  })
+  }
   if (unknown.length) {
     const names = [...new Set(unknown)].map((n) => `"${n}"`).join(', ')
     warnings.unshift(
@@ -205,6 +405,23 @@ export function parseRotation(
     )
   }
   return { steps, loopsTo, warnings }
+}
+
+/**
+ * Each of `parseRotation`'s steps as written, without its member and notes ("E 2[N4E] [Q? N1 E :
+ * N4 E]"; "swap" for a name alone mid-rotation), in its order: what a readout shows
+ */
+export function writtenStepTexts(
+  text: string,
+  members: readonly RotationMember[]
+): string[] {
+  return readParts(text, members).flatMap(
+    ({ head, rest, syntax, loopBack, broken }) => {
+      if (!head || loopBack || broken) return []
+      if (!syntax.actions.length) return ['swap']
+      return [shownText(rest, syntax.nodes)]
+    }
+  )
 }
 
 /** A written step's member and the rest of its text, named as `parseRotation` reads it */
@@ -219,15 +436,14 @@ export function stepHead(part: string, members: readonly RotationMember[]) {
   }
 }
 
+/** The rotation's steps as written, each with its member's name */
 export const writtenSteps = (
   text: string,
   members: readonly RotationMember[]
-) =>
-  text
-    .split(SEPARATOR)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .flatMap((p) => splitOnNames(p, members))
+) => {
+  const { s, parts } = writtenParts(text, members)
+  return parts.map((p) => s.slice(p.from, p.to))
+}
 
 /** A member's steps in a rotation, as written without its name ("E Q") */
 export function memberSteps(
@@ -243,11 +459,11 @@ export function memberSteps(
 
 /**
  * The rotation with members swapped (`members`: the team's before): a step of each one swapped out
- * becomes its replacement's `part`, under the replacement's `name` (its first step, or with
- * `longest` its longest: a main DPS's field time); its other steps are left out, and a loop back to
- * it loops back to the rotation's first member. A replacement for a member without a step plays
- * its part last. Without a `part` (an opener's setup), the member's steps are only left out. The
- * other steps stay as written.
+ * becomes its replacement's `part`, under the replacement's `name` (its first step with actions, or
+ * with `longest` the one with the most: a main DPS's field time; a name alone, where it is, when it
+ * has no other); its other steps are left out, and a loop back to it loops back to the rotation's
+ * first member. A replacement for a member without a step plays its part last. Without a `part` (an
+ * opener's setup), the member's steps are only left out. The other steps stay as written.
  */
 export function swapRotationMembers(
   text: string,
@@ -259,37 +475,36 @@ export function swapRotationMembers(
     longest?: boolean
   }[]
 ): string {
-  const parts = writtenSteps(text, members)
-  const heads = parts.map((part) => stepHead(part, members))
-  const size = (rest: string) =>
-    expandRepeats(rest).split(/\s+/).filter(Boolean).length
+  const read = readParts(text, members)
   // (the step each replacement plays its part at)
   const at = new Map<CharacterKey, number>()
   for (const swap of swaps) {
     if (swap.part === undefined) continue
-    heads.forEach((head, i) => {
-      if (head?.characterKey !== swap.from || !head.rest) return
+    read.forEach((r, i) => {
+      if (r.head?.characterKey !== swap.from || r.loopBack || r.broken) return
       const best = at.get(swap.from)
+      const size = r.syntax.actions.length
+      const bestSize = best === undefined ? 0 : read[best].syntax.actions.length
       if (
         best === undefined ||
-        (swap.longest && size(head.rest) > size(heads[best]!.rest))
+        (!bestSize && size) ||
+        (swap.longest && size > bestSize)
       )
         at.set(swap.from, i)
     })
   }
-  const out: { text: string; name: string }[] = []
+  const out: { text: string; name?: string }[] = []
   let loop: string | undefined
   let loopSwapped = false
-  parts.forEach((part, index) => {
-    const head = heads[index]
-    const swap = head && swaps.find((s) => s.from === head.characterKey)
-    if (head && !head.rest && index === parts.length - 1) {
+  read.forEach((r, index) => {
+    const swap = r.head && swaps.find((s) => s.from === r.head!.characterKey)
+    if (r.loopBack) {
       if (swap) loopSwapped = true
-      else loop = part
+      else loop = r.text
       return
     }
     if (!swap) {
-      out.push({ text: part, name: head?.name ?? part })
+      out.push({ text: r.text, name: r.head?.name })
       return
     }
     if (at.get(swap.from) === index)
@@ -298,6 +513,6 @@ export function swapRotationMembers(
   for (const swap of swaps)
     if (swap.part !== undefined && !at.has(swap.from) && text.trim())
       out.push({ text: `${swap.name} ${swap.part}`.trim(), name: swap.name })
-  if (loopSwapped && out.length) loop = out[0].name
+  if (loopSwapped) loop = out.find((o) => o.name)?.name
   return [...out.map((o) => o.text), ...(loop ? [loop] : [])].join(' -> ')
 }

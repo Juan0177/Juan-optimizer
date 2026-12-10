@@ -35,10 +35,12 @@ function run(
 const a4 = (hit: SimHit) =>
   hit.states?.find((s) => s.path.join('.') === 'Vodyanitsa.a4Hit')?.value
 
-it('uses the native zero-delay cast, five Horn attacks and ten healing ticks within Song', () => {
+it('casts 37 frames in with Song (dump: one ability; real runs 0.57-0.63 s), five Horn attacks and ten healing ticks within Song', () => {
   const sim = run(['Vodyanitsa'], 'Vodyanitsa E W18')
   expect(sim.warnings).toEqual([])
-  expect(sim.hits.find((h) => h.path.join('.') === 'skill.skillDmg')?.t).toBe(0)
+  expect(sim.hits.find((h) => h.path.join('.') === 'skill.skillDmg')?.t).toBe(
+    37
+  )
   expect(
     sim.hits.filter((h) => h.path.join('.') === 'skill.hornDmg').map((h) => h.t)
   ).toEqual([226, 406, 586, 766, 946])
@@ -53,7 +55,7 @@ it('uses the native zero-delay cast, five Horn attacks and ten healing ticks wit
   expect(
     sim.buffWindows.find((b) => b.path[1] === 'skillSong' && b.value === 'on')
       ?.end
-  ).toBe(960)
+  ).toBe(37 + 960)
 })
 
 it('shares 25 active and 10 off-field uses across characters, with no bonus after exhaustion', () => {

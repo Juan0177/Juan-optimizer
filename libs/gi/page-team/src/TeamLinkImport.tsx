@@ -3,7 +3,11 @@ import type {
   RotationMember,
   RotationStep,
 } from '@genshin-optimizer/engine/sim'
-import { parseRotation, pingToSwapFrames } from '@genshin-optimizer/engine/sim'
+import {
+  parseRotation,
+  pingToSwapFrames,
+  writtenStepTexts,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
@@ -832,11 +836,24 @@ function RotationRows({
   )
   const nameOf = (ck: string) =>
     names.find((n) => n.characterKey === ck)?.name ?? ck
+  // (each step as written, as the readouts show it: "[Q? N1 : N4]", not its played actions)
   const rows = [
     ...(first
-      ? [{ label: t('teamLink.opener', 'Opener'), text: opener, parsed: first }]
+      ? [
+          {
+            label: t('teamLink.opener', 'Opener'),
+            text: opener,
+            parsed: first,
+            written: writtenStepTexts(opener, names),
+          },
+        ]
       : []),
-    { label: t('teamLink.rotation', 'Rotation'), text, parsed: main },
+    {
+      label: t('teamLink.rotation', 'Rotation'),
+      text,
+      parsed: main,
+      written: writtenStepTexts(text, names),
+    },
   ]
   return (
     <Box
@@ -850,7 +867,7 @@ function RotationRows({
         py: 1.25,
       }}
     >
-      {rows.map(({ label, text, parsed }) => (
+      {rows.map(({ label, text, parsed, written }) => (
         <Fragment key={label}>
           <Typography
             sx={{
@@ -913,7 +930,11 @@ function RotationRows({
             >
               {parsed.steps.map((step, i) => {
                 const pill = (
-                  <StepPill step={step} name={nameOf(step.characterKey)} />
+                  <StepPill
+                    step={step}
+                    written={written[i]}
+                    name={nameOf(step.characterKey)}
+                  />
                 )
                 const last = i === parsed.steps.length - 1
                 return (
@@ -986,7 +1007,16 @@ function RotationRows({
 }
 
 /** One step: who (portrait, in their element's colour; their name on hover), then what */
-function StepPill({ step, name }: { step: RotationStep; name: string }) {
+function StepPill({
+  step,
+  written,
+  name,
+}: {
+  step: RotationStep
+  /** Its actions as written (`writtenStepTexts`); absent: as played */
+  written?: string
+  name: string
+}) {
   return (
     <Tooltip title={name}>
       <Box
@@ -1017,7 +1047,7 @@ function StepPill({ step, name }: { step: RotationStep; name: string }) {
             overflowWrap: 'anywhere',
           }}
         >
-          {step.actions.map((a) => a.text).join(' ')}
+          {written ?? step.actions.map((a) => a.text).join(' ')}
         </Box>
       </Box>
     </Tooltip>

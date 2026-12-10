@@ -7,6 +7,7 @@ import {
 import {
   everyNthBursts,
   parseRotation,
+  rotationTemplates,
   simulateRotation,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -40,9 +41,10 @@ describe('rotationScenarios', () => {
       'Columbina E Q? -> Illuga E Q -> Linnea E -> Zibai E N1 Q/N4 N4 E N4 E N4 E N4 E',
       names
     )
+    // (a "Q?" is counted as the rotation plays it: every rotation; every 2nd is offered)
     expect(withAlt.find((d) => d.characterKey === 'Columbina')).toMatchObject({
       optionalInText: true,
-      baselineCadence: 2,
+      baselineCadence: 1,
       defaultCadences: [1, 2],
     })
     expect(withAlt.find((d) => d.characterKey === 'Zibai')).toMatchObject({
@@ -64,12 +66,24 @@ describe('rotationScenarios', () => {
       'Columbina E Q -> Illuga E Q -> Linnea E -> Zibai E N1 Q/N4 N4 E N4 E N4 E N4 E'
     )
 
-    // Multi-action fallback collapses whitespace inside Q/... so parser reads all actions
+    // A fallback of several actions in brackets: all of it, never glued into another action
+    // ("N1 2[N2 CA]" is not "N12[N2CA]")
     expect(
       rewriteBurstRotation(example, names, {
         Zibai: { cadence: 2, instead: 'N2 CA' },
       })
-    ).toContain('Zibai E N1 Q/N2CA N4 E')
+    ).toContain('Zibai E N1 Q/[N2 CA] N4 E')
+    for (const instead of ['N1 2[N2 CA]', 'W1 2N2', '[E? N1 : N2]', 'N2 CA']) {
+      const text = rewriteBurstRotation(example, names, {
+        Zibai: { cadence: 2, instead },
+      })
+      expect(parseRotation(text, names).warnings).toEqual([])
+      const zibai = parseRotation(text, names).steps.find(
+        (s) => s.characterKey === 'Zibai'
+      )!
+      const q = zibai.actions.find((a) => a.kind === 'burst')!
+      expect(q.otherwise?.length).toBeGreaterThan(1)
+    }
 
     // Skip replaces Q directly with fallback (or removes Q / empty step cleanly)
     expect(
@@ -102,11 +116,128 @@ describe('rotationScenarios', () => {
     ).toBe('Columbina E Q -> Zibai E N1 Q N4 E')
   })
 
+  it('reads a Burst leading a group or a ternary, and rewrites it in the form it was written', () => {
+    const text =
+      'Columbina E [Q N1]?/[N2] -> Illuga [Q? N1 E : N4 E] -> Linnea E [E Q]?/[N2] -> Zibai E N4'
+    const detected = detectBurstMembers(text, names)
+    expect(
+      detected.map((m) => [m.characterKey, m.optionalInText, m.defaultInstead])
+    ).toEqual([
+      ['Columbina', true, 'N2'],
+      ['Illuga', true, 'N4 E'],
+      ['Linnea', false, ''],
+    ])
+    const rewrite = (cadence: 0 | 1 | 2) =>
+      rewriteBurstRotation(
+        text,
+        names,
+        Object.fromEntries(
+          detected.map((m) => [
+            m.characterKey,
+            { cadence, instead: m.defaultInstead },
+          ])
+        )
+      )
+    expect(rewrite(1)).toBe(
+      'Columbina E Q N1 -> Illuga Q N1 E -> Linnea E [E Q]?/[N2] -> Zibai E N4'
+    )
+    expect(rewrite(2)).toBe(
+      'Columbina E [Q N1]?/[N2] -> Illuga [Q? N1 E : N4 E] -> Linnea E [E Q]?/[N2] -> Zibai E N4'
+    )
+    expect(rewrite(0)).toBe(
+      'Columbina E N2 -> Illuga N4 E -> Linnea E [E]?/[N2] -> Zibai E N4'
+    )
+    for (const cadence of [0, 1, 2] as const)
+      expect(parseRotation(rewrite(cadence), names).warnings).toEqual([])
+  })
+
+  it('reads every Burst form the parser reads, and rewrites each so it reads back cleanly', () => {
+    const forms = [
+      'E/EQ',
+      'QE/E',
+      'E/QE',
+      'EQ/EN4',
+      '[Q N1]/[N2]',
+      '[Q N1]? / [N2 N3]',
+      '2[[Q N1]?/[N2]]',
+      'Q[movement=4]',
+      'E?/Q',
+      '[E? N1 : Q]',
+      '[E [Q N1]?/[N2]]?/[N3]',
+      'Q?/(N2 CA)',
+      '[Q E Q?]?/[N2]',
+      '[E! Q : N2]',
+    ]
+    for (const form of forms) {
+      const text = `Zibai E ${form} N4`
+      expect(
+        detectBurstMembers(text, names).map((m) => m.characterKey)
+      ).toEqual(['Zibai'])
+      for (const cadence of [0, 1, 2, 3] as const) {
+        const rewritten = rewriteBurstRotation(text, names, {
+          Zibai: { cadence, instead: 'N4' },
+        })
+        expect(parseRotation(rewritten, names).warnings).toEqual([])
+      }
+    }
+    const one = (text: string, cadence: 0 | 1 | 2, instead?: string) =>
+      rewriteBurstRotation(text, names, { Zibai: { cadence, instead } })
+    // (a repeat's own brackets, a group's fallback: never doubled)
+    expect(one('Zibai E 4[CA] Q', 1)).toBe('Zibai E 4[CA] Q')
+    expect(one('Zibai E [E Q]?/[N2]', 0)).toBe('Zibai E [E]?/[N2]')
+    expect(one('Zibai E [E Q]?/[N2]', 1)).toBe('Zibai E [E Q]?/[N2]')
+    // (every rotation: the Bursts inside a Burst's group too; a Skill keeps its "!")
+    expect(one('Zibai [Q E Q?]?/[N2]', 1)).toBe('Zibai Q E Q')
+    expect(one('Zibai [E! Q : N2]', 0)).toBe('Zibai [E! : N2]')
+    expect(one('Zibai E E?/Q', 0)).toBe('Zibai E E?')
+    expect(one('Zibai EQ/EN4', 2, 'N4')).toBe('Zibai E Q/N4')
+  })
+
+  it('keeps every built-in template clean whatever the cadence', () => {
+    for (const template of rotationTemplates) {
+      const members = template.members.map((characterKey) => ({
+        characterKey,
+        name: characterKey,
+      }))
+      if (parseRotation(template.text, members).warnings.length) continue
+      const bursting = detectBurstMembers(template.text, members)
+      for (const cadence of [0, 1, 2] as const) {
+        const rewritten = rewriteBurstRotation(
+          template.text,
+          members,
+          Object.fromEntries(
+            bursting.map((m) => [
+              m.characterKey,
+              { cadence, instead: m.defaultInstead },
+            ])
+          )
+        )
+        expect([
+          template.id,
+          parseRotation(rewritten, members).warnings,
+        ]).toEqual([template.id, []])
+        // (no Charged Attack or other action lost but the Bursts and their fallbacks)
+        const count = (t: string) =>
+          parseRotation(t, members)
+            .steps.flatMap((s) => s.actions)
+            .filter((a) => a.kind === 'charged').length
+        if (cadence === 1) expect(count(rewritten)).toBe(count(template.text))
+      }
+    }
+  })
+
   it('validates fallback actions accurately', () => {
     expect(validateInsteadAction('Zibai', 'Zibai', '').valid).toBe(true)
     expect(validateInsteadAction('Zibai', 'Zibai', 'N4').valid).toBe(true)
     expect(validateInsteadAction('Zibai', 'Zibai', 'N2 CA').valid).toBe(true)
     expect(validateInsteadAction('Zibai', 'Zibai', 'banana').valid).toBe(false)
+    // (one step of the member's own: no arrow, no other member)
+    expect(validateInsteadAction('Zibai', 'Zibai', 'E -> Zibai Q').valid).toBe(
+      false
+    )
+    expect(validateInsteadAction('Zibai', 'Zibai', 'N1 2[N2 CA]').valid).toBe(
+      true
+    )
   })
 
   it('builds Cartesian scenarios with distinct ER requirements for Columbina & Zibai cadences', () => {

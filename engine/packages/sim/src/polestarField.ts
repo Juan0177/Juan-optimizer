@@ -30,20 +30,32 @@ export function createPolestarField(
     })
     ctx.at(240, (c) => polestarThink(c, id))
   }
-  const stellarConduct = (ctx: SimContext, owner: CharacterKey) => {
-    mark(ctx, owner, 'stellarConduct')
+  /** The field lasts until `until` at least, starting it when none is up */
+  const holdField = (ctx: SimContext, until: number) => {
     if (ctx.now < fieldEnd) {
-      fieldEnd = ctx.now + 360
+      fieldEnd = Math.max(fieldEnd, until)
       return
     }
-    fieldEnd = ctx.now + 360
+    fieldEnd = until
     fieldThink = ctx.now
     polestarThink(ctx, fieldThink)
+  }
+  const stellarConduct = (ctx: SimContext, owner: CharacterKey) => {
+    mark(ctx, owner, 'stellarConduct')
+    holdField(ctx, ctx.now + 360)
   }
   const recordPolestar = () => {
     polestarRecord = Math.min(12, polestarRecord + 1)
   }
 
   const polestarFieldEnd = () => fieldEnd
-  return { polestarFieldEnd, recordPolestar, stellarConduct }
+  // Radiance outlasts the field by 2 s (dump Avatar_StarSuperconductor_Field_Out: StarMode_Timer)
+  const conductRadianceEnd = () => (fieldEnd < 0 ? -1 : fieldEnd + 120)
+  return {
+    conductRadianceEnd,
+    holdField,
+    polestarFieldEnd,
+    recordPolestar,
+    stellarConduct,
+  }
 }
