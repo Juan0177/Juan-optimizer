@@ -141,6 +141,27 @@
     "entries": [
       {
         "date": "2026-12-10",
+        "title": "Aggiornamento a Stellar Optimizer 1.76.8",
+        "summary": "Arriva Stellar Optimizer 1.76.8: la cadenza del Tripudio scelta a mano resta salvata con l'ER automatica, e nel KQM i requisiti mancati dicono di chi sono.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**ER automatica**: la cadenza del Tripudio scelta a mano sul suo chip resta anche quando l'ER automatica si ricalcola; nella scheda KQM bloccare un'arma, cambiare una costellazione o riusare una rotazione la riportava ad Auto.",
+              "Nell'editor della rotazione una cadenza scelta a mano si vede e si gioca subito nella bozza, senza aspettare il ricalcolo.",
+              "**KQM**: i requisiti che un'opzione non raggiunge dicono di quale personaggio sono, così l'ER di un compagno che dipende dall'arma di questo membro (le particelle di Favonius) non sembra più la sua."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I 2 testi cambiati del chip del Tripudio (cadenza Auto) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-10",
         "title": "Aggiornamento a Stellar Optimizer 1.76.7",
         "summary": "Arrivano Stellar Optimizer 1.76.6 e 1.76.7: un terzo giro di revisione del parser della rotazione e la cadenza di \"Q?\" di nuovo a un Tripudio ogni 2 per l'ER automatica.",
         "sections": [

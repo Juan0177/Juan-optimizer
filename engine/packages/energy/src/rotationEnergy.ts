@@ -728,7 +728,8 @@ export function withRotationEnergy(
 /**
  * Automatic ER's calculator: every member's inputs as the rotation plays them (`energy`; none: the
  * starting assumptions), nothing set in the calculator kept but the fight's own settings (method,
- * clear time, enemy particles, RNG). A pure function of the rotation, so it is never out of step.
+ * clear time, enemy particles, RNG) and a Burst cadence set by hand. A pure function of the rotation
+ * and those, so it is never out of step.
  */
 export function automaticEnergyCalculator(
   keys: readonly CharacterKey[],
@@ -754,5 +755,16 @@ export function automaticEnergyCalculator(
     onField,
     constellations
   )
+  // (a Burst cadence set by hand, on its chip or the calculator's panel, stays through every sync)
+  for (const key of keys) {
+    const own = saved?.members[key]
+    const member = settings.members[key]
+    if (!member || !own?.edited?.includes('burstEvery')) continue
+    settings.members[key] = {
+      ...member,
+      burstEvery: own.burstEvery,
+      edited: [...new Set([...(member.edited ?? []), 'burstEvery' as const])],
+    }
+  }
   return { ...withRotationEnergy(settings, keys, energy), rotationTime }
 }

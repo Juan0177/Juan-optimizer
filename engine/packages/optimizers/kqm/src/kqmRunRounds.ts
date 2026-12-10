@@ -533,7 +533,8 @@ export function createKqmRunRounds(
             ? []
             : [{ j, path: own!.paths[j], value: cons[j], min }]
         )
-        const shortfalls = worse.map(({ path, value, min }) => ({
+        const shortfalls = worse.map(({ j, path, value, min }) => ({
+          characterKey: own!.members[j],
           path,
           value,
           min,

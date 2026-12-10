@@ -1337,15 +1337,29 @@ export function RankList<O extends RankOption>({
             <Tooltip
               arrow
               title={
-                (option.shortfalls ?? [])
-                  .map(
-                    (s) =>
-                      `${statName(s.path.at(-1) ?? '')}: ${artifactStatValue(s.path.at(-1) ?? '', s.value)} / ${artifactStatValue(s.path.at(-1) ?? '', s.min)}`
+                option.shortfalls?.length ? (
+                  <Box component="span" sx={{ display: 'grid' }}>
+                    {option.shortfalls.map((s, k) => (
+                      // (whose: a teammate's ER can hang on this member's weapon, Favonius' particles)
+                      <span key={k}>
+                        {s.characterKey && (
+                          <>
+                            <CharacterName
+                              characterKey={s.characterKey}
+                              gender={gender}
+                            />
+                            {' · '}
+                          </>
+                        )}
+                        {`${statName(s.path.at(-1) ?? '')}: ${artifactStatValue(s.path.at(-1) ?? '', s.value)} / ${artifactStatValue(s.path.at(-1) ?? '', s.min)}`}
+                      </span>
+                    ))}
+                  </Box>
+                ) : (
+                  t(
+                    'teamOpt.kqm.optionFurther',
+                    'Further from the team’s requirements than the chosen build'
                   )
-                  .join(' · ') ||
-                t(
-                  'teamOpt.kqm.optionFurther',
-                  'Further from the team’s requirements than the chosen build'
                 )
               }
             >

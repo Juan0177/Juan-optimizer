@@ -1474,8 +1474,8 @@
       "erRefresh": "Non aggiornata · Aggiorna",
       "erDraftTip": "L'ER automatica e la cadenza dei Tripudi sono calcolate per la rotazione in uso. Questa bozza si gioca come è scritta, senza la sua energia, finché non aggiorni: allora vengono calcolate per lei, come lo saranno quando la userai.",
       "burstEverySetTip": "Scelto da te: {{name}} usa il Tripudio in 1 rotazione ogni {{count}}; nelle altre gioca un'alternativa scritta come Q/N3. Clicca per cambiarlo o per tornare ad Auto.",
-      "burstEveryAutoTip": "Auto: {{name}} usa il Tripudio come lo gioca la rotazione, in ogni rotazione in cui la ricarica lo permette (\"Q?\" compreso). Clicca per sceglierlo tu.",
-      "burstAuto": "Auto (come lo gioca la rotazione)"
+      "burstEveryAutoTip": "Auto: dedotto dalla rotazione, un \"Q?\" o \"Q/N3\" ogni 2 rotazioni, a meno che la ricarica non lo permetta più di rado. Clicca per scegliere tu quello di {{name}}.",
+      "burstAuto": "Auto (dedotto dalla rotazione)"
     },
     "timeline": {
       "aura": {

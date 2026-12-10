@@ -41,6 +41,16 @@ export interface DraftEnergy {
   minEr?: Partial<Record<CharacterKey, number>>
 }
 
+/** The Burst cadences set by hand in a calculator (its Burst chips'), none: undefined */
+export function handSetCadences(
+  calculator: TeamOptEnergyCalculator | undefined
+): BurstEvery | undefined {
+  const set = Object.entries(calculator?.members ?? {}).flatMap(([k, m]) =>
+    m?.edited?.includes('burstEvery') ? [[k, m.burstEvery] as const] : []
+  )
+  return set.length ? (Object.fromEntries(set) as BurstEvery) : undefined
+}
+
 /**
  * Automatic ER for the writer's draft. The tab's saved Burst cadence and ER are the applied
  * rotation's: a draft that differs from it plays as written, its Energy not shown, until "Refresh
@@ -203,6 +213,12 @@ export function useDraftEnergy({
     )
   }, [workOut, draftKey])
   const ready = changed && worked?.key === draftKey
+  // (a cadence set by hand plays in the draft at once, worked out or not)
+  const handSet = handSetCadences(
+    kqm ? kqm.energyCalculator : teamOpt?.energyCalculator
+  )
+  const draftCadence = (worked?: BurstEvery) =>
+    worked || handSet ? { ...worked, ...handSet } : undefined
   return {
     /** The draft is not the applied rotation, and Automatic ER is not worked out for it yet */
     outOfDate: changed && !ready,
@@ -216,9 +232,7 @@ export function useDraftEnergy({
         ? kqm
           ? kqmBurstEvery(kqm)
           : teamBurstEvery(teamOpt)
-        : ready
-          ? worked?.burstEvery
-          : undefined,
+        : draftCadence(ready ? worked?.burstEvery : undefined),
     /** The draft's own Automatic ER (none: the tab's saved one is the draft's) */
     energy: ready ? worked : undefined,
   }
