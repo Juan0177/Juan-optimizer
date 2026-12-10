@@ -12,6 +12,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationScore } from './rotationCandidate'
 import type { RotationEditKinds } from './rotationEdits'
 import { rotationEdits, rotationVocabulary } from './rotationEdits'
+import { rewriteBurstWord } from './rotationScenarios'
 import type { RotationScorer } from './rotationSearch'
 
 /** Rounds an opener search climbs, at most, and the openers it climbs from each round */
@@ -29,8 +30,11 @@ const withoutLoopBack = (steps: readonly RotationWordStep[]) =>
 export function withoutBursts(
   steps: readonly RotationWordStep[]
 ): RotationWordStep[] {
+  // (each Burst left out, in groups and fallbacks too, its own fallback in its place: "Q/N4" is N4)
   return withoutLoopBack(steps).flatMap((step) => {
-    const words = step.words.filter((w) => !/^Q(?![a-z])/i.test(w))
+    const words = step.words.flatMap((w) =>
+      rewriteBurstWord(w, step.characterKey, { cadence: 0, own: true })
+    )
     return words.length ? [{ ...step, words }] : []
   })
 }

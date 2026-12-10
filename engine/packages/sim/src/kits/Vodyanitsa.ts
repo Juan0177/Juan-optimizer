@@ -15,6 +15,8 @@ const normals: NormalHit[] = [
   { hitmarks: [24], toNormal: 45, toCharged: 45, toAbil: 24, frames: 45 },
   { hitmarks: [32], toNormal: 60, toCharged: 60, toAbil: 32, frames: 60 },
 ]
+/** Rechitativ's cast hit and Song of Ages Past's start, frames after the press */
+const CAST_HIT = 37
 interface State {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
   particles: Map<string, number>
@@ -146,32 +148,37 @@ export const kit = defineKit({
           )
             turretParticles(at, 0, 1, 'Vodyanitsa')
         }
-        particle(c)
-        c.hit(0, {
-          path: ['skill', 'skillDmg'],
-          tag: 'skill',
-          element: 'hydro',
-          applies: true,
-          icd: 'skill',
-          label: 'Rechitativ: Sonorous Dawn',
-          // It lands before the new Song of Ages Past (C6's DMG Bonus) starts, as native.
-          states: [
-            {
-              owner: 'Vodyanitsa',
-              path: ['Vodyanitsa', 'skillSong'],
-              value: c.now < s.skillEnd ? 'on' : '',
-            },
-          ],
-        })
-        // Native resolves the zero-delay initial hit before refreshing the A4 pools.
-        c.at(0, (at) => {
-          s.skillEnd = at.now + song
-          s.poolEnd = at.now + 1800
-          s.lead = 25
-          s.chorus = 10
-          state(at, 'skillSong', 'on')
-          at.at(song, (end) => {
-            if (s.skillId === id) state(end, 'skillSong', '')
+        // The cast hit and Song of Ages Past start together (dump: one ability's actions), 37 frames
+        // in: real runs land the hit 0.57-0.63 s after the press, and the Song's first Horn 3 s later
+        // fits it (226); kqmsim has the hit at 0
+        c.at(CAST_HIT, (cast) => {
+          particle(cast)
+          cast.hit(0, {
+            path: ['skill', 'skillDmg'],
+            tag: 'skill',
+            element: 'hydro',
+            applies: true,
+            icd: 'skill',
+            label: 'Rechitativ: Sonorous Dawn',
+            // It lands before the new Song of Ages Past (C6's DMG Bonus) starts, as native.
+            states: [
+              {
+                owner: 'Vodyanitsa',
+                path: ['Vodyanitsa', 'skillSong'],
+                value: cast.now < s.skillEnd ? 'on' : '',
+              },
+            ],
+          })
+          // Native resolves the initial hit before refreshing the A4 pools.
+          cast.at(0, (at) => {
+            s.skillEnd = at.now + song
+            s.poolEnd = at.now + 1800
+            s.lead = 25
+            s.chorus = 10
+            state(at, 'skillSong', 'on')
+            at.at(song, (end) => {
+              if (s.skillId === id) state(end, 'skillSong', '')
+            })
           })
         })
         const heal = (at: SimContext) => {

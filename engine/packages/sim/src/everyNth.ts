@@ -18,6 +18,39 @@ const everyOf =
     return n >= 2 ? n : 1
   }
 
+/** A Burst among the actions, or in their fallbacks ("E?/Q", "[E? N1 : Q]") */
+const hasBurst = (actions: readonly RotationAction[]): boolean =>
+  actions.some(
+    (a) => a.kind === 'burst' || (!!a.otherwise && hasBurst(a.otherwise))
+  )
+
+/** The action in a copy without its member's Burst: Bursts "short only", in fallbacks too */
+const withoutBurst = (a: RotationAction): RotationAction => {
+  const otherwise = a.otherwise?.map(withoutBurst)
+  return {
+    ...a,
+    ...(a.kind === 'burst' && { onlyShort: true }),
+    ...(otherwise && { otherwise }),
+  }
+}
+
+/**
+ * Whether a copy's step plays anything: not when only Bursts left out remain, with the groups
+ * they lead ("[Q E N1]?" with no fallback)
+ */
+function stepPlays(actions: readonly RotationAction[]) {
+  const omitted = new Set<number>()
+  let plays = false
+  for (const a of actions) {
+    const out =
+      (a.inGroup !== undefined && omitted.has(a.inGroup)) ||
+      (!!a.onlyShort && !a.otherwise?.length)
+    if (out && a.group !== undefined) omitted.add(a.group)
+    if (!out) plays = true
+  }
+  return plays
+}
+
 /**
  * The written rotations a Burst cadence repeats over (`everyNthBursts`' `loops`): the members'
  * every-Nth together (every 2nd and 3rd: 6), the longest one past `MAX_LOOPS`; 1 when every
@@ -31,7 +64,7 @@ export function burstCycle(
   const ns = [
     ...new Set(
       rotation.steps
-        .filter((s) => s.actions.some((a) => a.kind === 'burst'))
+        .filter((s) => hasBurst(s.actions))
         .map((s) => every(s.characterKey))
         .filter((n) => n > 1)
     ),
@@ -74,21 +107,24 @@ export function everyNthBursts(
         // (a Burst out of its copy stays as "short only": the simulation knows which one is
         // Varesa's Kablam or Flins' Symphony, and leaves the full ones out)
         actions.push(
-          action.kind !== 'burst' ||
-            (k + fromCopy) % every(step.characterKey) === 0
+          (k + fromCopy) % every(step.characterKey) === 0
             ? action
-            : { ...action, onlyShort: true }
+            : withoutBurst(action)
         )
         index.push(i)
         i++
       }
       // (a step left with nothing but such Bursts is left out, its swap too)
       // (an alternative, "Q/N1", is played instead: the step stays)
-      if (actions.some((a) => !a.onlyShort || a.otherwise?.length))
-        steps.push({ ...step, actions })
+      if (stepPlays(actions)) steps.push({ ...step, actions })
       else {
+        // (a group's own Burst counts once: "[Q Q?]?" left out is one optional Burst)
         const omittedOpt = actions.filter(
-          (a) => a.kind === 'burst' && a.onlyShort && a.optional
+          (a) =>
+            a.kind === 'burst' &&
+            a.onlyShort &&
+            a.optional &&
+            a.inGroup === undefined
         ).length
         if (omittedOpt) {
           omittedOptionalBursts[step.characterKey] =

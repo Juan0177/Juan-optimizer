@@ -24,6 +24,7 @@ const NICKNAMES: Partial<Record<CharacterKey, string[]>> = {
   Wriothesley: ['wrio'],
   Xianyun: ['xy', 'cloud retainer'],
   Arlecchino: ['arle'],
+  Tartaglia: ['childe', 'tartaglia'],
   Chasca: ['chasca'],
   Citlali: ['cit', 'citlali'],
   Mavuika: ['mav', 'mavuika'],
@@ -51,74 +52,145 @@ const norm = (s: string) => {
   return normed
 }
 
-/** The member a word (or a few words) names exactly: its key, displayed name or a nickname */
+/** A name's words as compared: "Kaedehara Kazuha", "KaedeharaKazuha" and "Lumine (Pyro)" alike */
+const nameWords = (name: string) =>
+  name
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+    .split(/[\s·・]+/)
+    .map(norm)
+    .filter(Boolean)
+
+// (kept: every word of every rotation is compared with every member's spellings)
+const spelled = new Map<string, { joined: string; words: string[] }[]>()
+
+/** Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler") */
+function spellings(m: RotationMember) {
+  const id = `${m.characterKey}\u0000${m.name}`
+  let found = spelled.get(id)
+  if (!found) {
+    if (spelled.size >= NAMES_KEPT) spelled.clear()
+    const nicknames = [
+      ...(NICKNAMES[m.characterKey] ?? []),
+      ...(m.characterKey.startsWith('Traveler') ? ['traveler'] : []),
+    ]
+    found = [m.characterKey, m.name, ...nicknames].map((name) => ({
+      joined: norm(name),
+      words: nameWords(name),
+    }))
+    spelled.set(id, found)
+  }
+  return found
+}
+
+// (per team: the words names start with, and those of names of several words)
+const indexes = new WeakMap<
+  readonly RotationMember[],
+  { firsts: Set<string>; manyFirst: Set<string> }
+>()
+function memberIndex(members: readonly RotationMember[]) {
+  let index = indexes.get(members)
+  if (!index) {
+    const all = members.flatMap(spellings)
+    index = {
+      firsts: new Set(all.flatMap((sp) => [sp.joined, ...sp.words])),
+      manyFirst: new Set(
+        all.filter((sp) => sp.words.length > 1).map((sp) => sp.words[0])
+      ),
+    }
+    indexes.set(members, index)
+  }
+  return index
+}
+
+/** The one member found (members listed twice count once; undefined: none, or ambiguous) */
+function onlyMember(found: readonly RotationMember[]) {
+  const keys = new Set(found.map((m) => m.characterKey))
+  return keys.size === 1 ? found[0].characterKey : undefined
+}
+
+/**
+ * The member a word (or a few words) names exactly: its key, displayed name or a nickname, or one
+ * word of a name of several ("Tao", "Lumine" of "Lumine (Pyro)"). A name of several words matches
+ * word for word ("Hu Tao", "Yae Miko"): "Ya E" is not Yae and a Skill.
+ */
 function exactMember(
   word: string,
   members: readonly RotationMember[]
 ): CharacterKey | undefined {
-  const w = norm(word)
-  if (!w) return undefined
-  const found = members.filter(
-    (m) =>
-      norm(m.characterKey) === w ||
-      norm(m.name) === w ||
-      (NICKNAMES[m.characterKey] ?? []).some((n) => norm(n) === w)
+  const words = word.split(/\s+/).map(norm)
+  if (words.some((w) => !w)) return undefined
+  return onlyMember(
+    members.filter((m) =>
+      spellings(m).some((sp) =>
+        words.length === 1
+          ? sp.joined === words[0] ||
+            (sp.words.includes(words[0]) &&
+              (sp.words.length === 1 || words[0].length >= 3))
+          : sp.words.length === words.length &&
+            sp.words.every((w, i) => w === words[i])
+      )
+    )
   )
-  return found.length === 1 ? found[0].characterKey : undefined
 }
-
 /**
- * A part written without arrows ("Ineffa Q E Columbina E Q"): a new step starts at every later
- * word (or two or three) that names a member exactly; words in parentheses (notes) never do
+ * A part written without arrows ("Ineffa Q E Columbina E Q"): the words where a new step starts,
+ * every later word (or two or three) that names a member exactly; never inside closed brackets or
+ * parentheses (notes), nor inside the name just read ("Kaedehara Kazuha" is one name)
  */
-export function splitOnNames(
-  part: string,
+export function nameStarts(
+  words: readonly { word: string; inside: boolean }[],
   members: readonly RotationMember[]
-): string[] {
-  const words = part.split(/\s+/)
-  const nameAt = (i: number) =>
-    memberHead(words.slice(i, i + 3), members, true)?.length ?? 0
-  const parts: string[][] = [[]]
-  let depth = 0
-  // (the words of a name just matched: "Kaedehara Kazuha" is one name, not two steps)
-  let inName = memberHead(words, members)?.length ?? 0
+): number[] {
+  const texts = words.map((w) => w.word)
+  const starts: number[] = []
+  // (a word no name starts with starts no step: most words are actions)
+  const { firsts } = memberIndex(members)
+  let inName = memberHead(texts, members)?.length ?? 0
   for (let i = 0; i < words.length; i++) {
-    const word = words[i]
-    if (i > 0 && depth === 0 && inName <= 0) {
-      const n = nameAt(i)
+    if (
+      i > 0 &&
+      !words[i].inside &&
+      inName <= 0 &&
+      firsts.has(norm(texts[i]))
+    ) {
+      const n = memberHead(texts.slice(i, i + 3), members, true)?.length ?? 0
       if (n) {
-        parts.push([])
+        starts.push(i)
         inName = n
       }
     }
-    parts[parts.length - 1].push(word)
     inName--
-    depth = Math.max(
-      0,
-      depth +
-        (word.match(/\(/g)?.length ?? 0) -
-        (word.match(/\)/g)?.length ?? 0)
-    )
   }
-  return parts.map((p) => p.join(' ')).filter(Boolean)
+  return starts
 }
 
-/** Which member a step's name refers to (undefined: none, or ambiguous) */
+/** Which member a step's name refers to: exactly, or the start of a name (3 letters or more) */
 export function matchMember(
   word: string,
   members: readonly RotationMember[]
 ): CharacterKey | undefined {
   const exact = exactMember(word, members)
   if (exact) return exact
-  const w = norm(word)
-  if (w.length < 3) return undefined
-  const prefix = members.filter(
-    (m) =>
-      norm(m.characterKey).startsWith(w) ||
-      norm(m.name).startsWith(w) ||
-      m.name.split(/\s+/).some((part) => norm(part).startsWith(w))
+  const words = word.split(/\s+/).map(norm)
+  if (words.some((w) => !w)) return undefined
+  const last = words[words.length - 1]
+  if (words.length === 1 && last.length < 3) return undefined
+  return onlyMember(
+    members.filter((m) =>
+      spellings(m).some((sp) =>
+        words.length === 1
+          ? sp.joined.startsWith(last) ||
+            sp.words.some((w) => w.startsWith(last))
+          : sp.words.length >= words.length &&
+            words.every((w, i) =>
+              i < words.length - 1
+                ? sp.words[i] === w
+                : sp.words[i].startsWith(w)
+            )
+      )
+    )
   )
-  return prefix.length === 1 ? prefix[0].characterKey : undefined
 }
 
 /** The first words of a step that name a member, shared by the parser and the writer. */
@@ -129,22 +201,23 @@ export function memberHead(
 ) {
   const names: string[] = []
   for (const word of words.slice(0, 3)) {
-    if (/[()]/.test(word)) break
+    // (no name has brackets, "?", "!" or "/", or is only punctuation: "!!! Xiangling" is not
+    // hers, "Yun J?" is Yun Jin and a jump)
+    if (/[()[\]?!/]/.test(word) || !norm(word)) break
     names.push(names.length ? `${names[names.length - 1]} ${word}` : word)
   }
   const match = exactOnly ? exactMember : matchMember
+  const { manyFirst } = memberIndex(members)
   for (let length = names.length; length > 0; length--) {
+    // (a name of several words starts with one only such names start with)
+    if (length > 1 && !manyFirst.has(norm(words[0]))) continue
     const characterKey = match(names[length - 1], members)
     if (!characterKey) continue
     // An action can complete a longer name after normalization ("Arl E" becomes "arle").
     const includesAction = names.slice(0, length - 1).some((name, i) => {
       const shorter = matchMember(name, members)
       if (!shorter) return false
-      const warnings: string[] = []
-      return (
-        parseActions(words[i + 1], warnings, name, shorter).length > 0 &&
-        !warnings.length
-      )
+      return parseActions(words[i + 1], [], name, shorter).length > 0
     })
     if (!includesAction) return { characterKey, length }
   }

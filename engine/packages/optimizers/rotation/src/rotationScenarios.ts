@@ -1,14 +1,18 @@
 import type {
   RotationMember,
   RotationWordStep,
+  SyntaxNode,
 } from '@genshin-optimizer/engine/sim'
 import {
+  nodeWord,
   parseRotation,
   rotationWords,
+  stepSyntax,
   wordsRotationText,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptEnergyCalculator } from '@genshin-optimizer/gi/db'
+import { burstUses } from './rotationWordParts'
 
 /**
  * How often a member casts their Elemental Burst in a scenario:
@@ -26,7 +30,7 @@ export const MAX_COMPARISON_SCENARIOS = 16
 export interface BurstMemberInfo {
   characterKey: CharacterKey
   name: string
-  /** Current cadence from the ER calculator (or 2 if written as Q? / Q/alt, else 1) */
+  /** Current cadence from the ER calculator (as the rotation plays it, else 1) */
   baselineCadence: BurstCadence
   /** Initial checked cadences when the dialog opens */
   defaultCadences: BurstCadence[]
@@ -72,13 +76,10 @@ export interface RotationScenario {
   isBaseline: boolean
 }
 
-const BURST_WORD = /^Q(\?)?(?:\/(.+))?$/i
-const EQ_ALT_WORD = /^([th]?E)(Q\??)\/(.+)$/i
-const GROUP_WORD = /^(\d+)\[(.*)\]$/
-
-/** Collapse spaces inside an `/alternative` token so `takeAlternative()` parses every action. */
+/** A fallback as one word after "/" ("N4", "[N2 CA]": several words in brackets) */
 export function compactAlternative(instead: string): string {
-  return instead.trim().replace(/\s+/g, '')
+  const words = cleanAlternative(instead).split(' ').filter(Boolean)
+  return words.length > 1 ? `[${words.join(' ')}]` : (words[0] ?? '')
 }
 
 /** Normalize fallback text for standalone insertion (e.g. when Burst is skipped completely). */
@@ -86,71 +87,24 @@ export function cleanAlternative(instead: string): string {
   return instead.trim().replace(/\s+/g, ' ')
 }
 
-/** Extract any `/alt` fallback written on a member's Burst tokens (e.g. `Q/N4` -> `N4`). */
-function burstAltInWord(word: string): {
-  isBurst: boolean
-  optional: boolean
-  alt?: string
-} {
-  const m = BURST_WORD.exec(word)
-  if (m) return { isBurst: true, optional: !!(m[1] || m[2]), alt: m[2] }
-  const eq = EQ_ALT_WORD.exec(word)
-  if (eq) {
-    // "EQ/E" -> E is kept, Q is skipped with no replacement; "EQ/EN4" -> alt "N4"
-    const prefix = eq[1]
-    const rawAlt = eq[3]
-    const stripped = rawAlt.toLowerCase().startsWith(prefix.toLowerCase())
-      ? rawAlt.slice(prefix.length)
-      : rawAlt
-    return { isBurst: true, optional: true, alt: stripped || undefined }
-  }
-  return { isBurst: false, optional: false }
-}
-
-/** Split a group word (`2[N4 Q]`) or return single words. */
-function inspectWords(words: readonly string[], visit: (word: string) => void) {
-  for (const w of words) {
-    const g = GROUP_WORD.exec(w)
-    if (g) inspectWords(g[2].split(/\s+/).filter(Boolean), visit)
-    else visit(w)
-  }
-}
-
 /**
- * Detect every team member who casts Elemental Burst (`Q`) in the written rotation,
- * in the order they appear, along with their current cadence and any written `/alt` fallback.
+ * Detect every team member who casts Elemental Burst (`Q`) in the written rotation, in any form
+ * the parser reads ("Q?/N3", "EQ/EN4", "E/QE", "[Q N1]?/[N2]", "E?/Q", "2[[Q N1]?/[N2]]"), in the
+ * order they appear, along with their current cadence and any written fallback.
  */
 export function detectBurstMembers(
   text: string,
   names: readonly RotationMember[],
   currentBurstEvery?: Partial<Record<CharacterKey, number>>
 ): BurstMemberInfo[] {
-  const steps = rotationWords(text, names)
   const parsed = parseRotation(text, names)
   const seen = new Map<CharacterKey, BurstMemberInfo>()
   const nameByKey = new Map(names.map((n) => [n.characterKey, n.name]))
-
-  // Check parsed steps so we only include members that actually have a burst action
-  const hasBurstInParsed = new Set(
-    parsed.steps
-      .filter((s) => s.actions.some((a) => a.kind === 'burst'))
-      .map((s) => s.characterKey)
-  )
-
-  for (const step of steps) {
-    if (!step.words.length || !hasBurstInParsed.has(step.characterKey)) continue
-    let foundBurst = false
-    let optionalInText = false
-    let foundAlt = ''
-    inspectWords(step.words, (w) => {
-      const info = burstAltInWord(w)
-      if (!info.isBurst) return
-      foundBurst = true
-      if (info.optional) optionalInText = true
-      if (!foundAlt && info.alt) foundAlt = info.alt
-    })
-    if (!foundBurst) continue
-
+  for (const step of parsed.steps) {
+    const bursts = burstUses(step.actions)
+    if (!bursts.length) continue
+    const optionalInText = bursts.some((b) => b.optional)
+    const foundAlt = bursts.find((b) => b.alt)?.alt ?? ''
     const existing = seen.get(step.characterKey)
     if (existing) {
       if (optionalInText) existing.optionalInText = true
@@ -158,32 +112,23 @@ export function detectBurstMembers(
         existing.defaultInstead = foundAlt
       continue
     }
-
     const rawCurrent = currentBurstEvery?.[step.characterKey]
     const current: BurstCadence =
       rawCurrent === 0
         ? 0
         : rawCurrent === 2 || rawCurrent === 3
           ? rawCurrent
-          : rawCurrent === 1
-            ? 1
-            : optionalInText
-              ? 2
-              : 1
-
-    const defaultCadences: BurstCadence[] =
-      current !== 1 ? [1, current] : optionalInText ? [1, 2] : [1]
-
+          : 1
     seen.set(step.characterKey, {
       characterKey: step.characterKey,
-      name: nameByKey.get(step.characterKey) ?? step.name,
+      name: nameByKey.get(step.characterKey) ?? step.characterKey,
       baselineCadence: current,
-      defaultCadences,
+      defaultCadences:
+        current !== 1 ? [1, current] : optionalInText ? [1, 2] : [1],
       defaultInstead: foundAlt,
       optionalInText,
     })
   }
-
   return [...seen.values()]
 }
 
@@ -198,39 +143,149 @@ export function validateInsteadAction(
   const parsed = parseRotation(`${name} ${cleaned}`, [{ characterKey, name }])
   if (parsed.warnings.length > 0)
     return { valid: false, error: parsed.warnings[0] }
-  const actions = parsed.steps[0]?.actions ?? []
-  if (!actions.length)
+  // (one step of the member's own: no arrow, no loop back)
+  if (parsed.steps.length !== 1 || parsed.loopsTo)
+    return { valid: false, error: `"${cleaned}": one step of actions, no "->"` }
+  if (!parsed.steps[0].actions.length)
     return { valid: false, error: `"${cleaned}" is not a valid action` }
   return { valid: true }
 }
 
-/** Rewrite one word (or repeat group) for a member's chosen Burst cadence & fallback. */
-function rewriteWord(word: string, choice: ScenarioMemberChoice): string[] {
-  const group = GROUP_WORD.exec(word)
-  if (group) {
-    const inner = group[2]
-      .split(/\s+/)
-      .filter(Boolean)
-      .flatMap((w) => rewriteWord(w, choice))
-    return inner.length ? [`${group[1]}[${inner.join(' ')}]`] : []
+/** An action's text without "?" or "!" ("Q?[movement=4]" → "Q[movement=4]") */
+const mandatory = (text: string) => text.replace(/[?!]/g, '')
+
+/**
+ * One word (as the parser reads it) rewritten for a member's chosen Burst cadence & fallback;
+ * `own`: skipped, each Burst's own written fallback in its place (an opener with no Energy)
+ */
+export function rewriteBurstWord(
+  word: string,
+  characterKey: CharacterKey,
+  choice: ScenarioMemberChoice & { own?: boolean }
+): string[] {
+  const own = choice.own && choice.cadence === 0
+  const instead = cleanAlternative(choice.instead ?? '')
+  const insteadWords = instead ? instead.split(' ') : []
+  const fallback = compactAlternative(instead)
+  /** A Burst: every rotation, plain; every Nth, with the fallback; skipped, the fallback */
+  const burst = (text: string) =>
+    choice.cadence === 1
+      ? [mandatory(text)]
+      : choice.cadence === 2 || choice.cadence === 3
+        ? [fallback ? `${mandatory(text)}/${fallback}` : mandatory(text)]
+        : insteadWords
+  /** A repeat's or fallback's own brackets taken off: "4[CA]" is not "4[[CA]]" */
+  const inner = (nodes: readonly SyntaxNode[]) => {
+    const [only] = nodes
+    return nodes.length === 1 && only.type === 'bracket' && !only.group
+      ? only.body
+      : nodes
   }
-
-  const eq = EQ_ALT_WORD.exec(word)
-  if (eq) {
-    const prefix = eq[1]
-    const tail = rewriteWord(eq[2] + (eq[3] ? `/${eq[3]}` : ''), choice)
-    return [prefix, ...tail]
+  const rewrite = (s: string, node: SyntaxNode): string[] => {
+    switch (node.type) {
+      case 'action':
+        return node.action.kind === 'burst'
+          ? burst(node.action.text)
+          : [node.action.text]
+      case 'note':
+        return []
+      case 'error':
+        return [nodeWord(s, node) ?? '']
+      case 'repeat': {
+        const words = inner(node.body).flatMap((n) => rewrite(s, n))
+        return words.length ? [`${node.count}[${words.join(' ')}]`] : []
+      }
+      case 'bracket':
+        if (!node.group) {
+          const words = node.body.flatMap((n) => rewrite(s, n))
+          return words.length ? [`[${words.join(' ')}]`] : []
+        }
+        return group(s, node, node.otherwise)
+      case 'alternative': {
+        const last = node.first[node.first.length - 1]
+        if (last?.type === 'bracket')
+          return [
+            ...node.first.slice(0, -1).flatMap((n) => rewrite(s, n)),
+            ...group(
+              s,
+              last,
+              last.ternary && last.otherwise ? last.otherwise : node.second
+            ),
+          ]
+        if (node.noted) return [nodeWord(s, node) ?? '']
+        // (the one action the alternative decides, read as the parser plays it)
+        const played = stepSyntax(nodeWord(s, node) ?? '', characterKey).actions
+        const at = played.findIndex((a) => a.optional && a.text.includes('/'))
+        const lead =
+          at >= 0
+            ? played[at]
+            : played.find((a) => a.optional && a.kind === 'burst')
+        if (!lead) return [nodeWord(s, node) ?? '']
+        const leadText = lead.text.split('/')[0]
+        const others = played.filter((a) => a !== lead).map((a) => a.text)
+        const before = others.slice(0, played.indexOf(lead))
+        const after = others.slice(played.indexOf(lead))
+        if (lead.kind === 'burst')
+          return [
+            ...before,
+            ...(own
+              ? (lead.otherwise ?? [])
+                  .filter((a) => a.inGroup === undefined)
+                  .map((a) => a.text)
+              : burst(leadText)),
+            ...after,
+          ]
+        // (a Skill or dash with a Burst in its fallback, "E?/Q": the Burst rewritten there)
+        const otherwise = (lead.otherwise ?? []).flatMap((a) =>
+          a.kind === 'burst'
+            ? choice.cadence === 0
+              ? insteadWords
+              : [a.text]
+            : [a.text]
+        )
+        const alt =
+          otherwise.length > 1 ? `[${otherwise.join(' ')}]` : otherwise[0]
+        return [
+          ...before,
+          alt
+            ? `${leadText}/${alt}`
+            : /[?!]/.test(leadText)
+              ? leadText
+              : `${leadText}?`,
+          ...after,
+        ]
+      }
+    }
   }
+  /** A group led by the Burst: every rotation, all of it; every Nth, the group with the fallback chosen (its own by default); skipped, the fallback in its place. A Skill's group: the Bursts in it and in its fallback rewritten, the group kept */
+  const group = (
+    s: string,
+    node: Extract<SyntaxNode, { type: 'bracket' }>,
+    otherwise: SyntaxNode[] | undefined
+  ) => {
+    const [lead, ...rest] = node.body
+    if (lead?.type === 'action' && lead.action.kind === 'burst') {
+      const restWords = rest.flatMap((n) => rewrite(s, n))
+      const head = mandatory(lead.action.text)
+      if (choice.cadence === 1) return [head, ...restWords]
+      if (own) return inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
+      if (choice.cadence === 0) return insteadWords
+      return [groupText(node.ternary, [head, ...restWords], insteadWords)]
+    }
+    const then = node.body.flatMap((n) => rewrite(s, n))
+    const alt = inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
+    return then.length ? [groupText(node.ternary, then, alt)] : alt
+  }
+  return stepSyntax(word, characterKey).nodes.flatMap((n) => rewrite(word, n))
+}
 
-  if (!BURST_WORD.test(word)) return [word]
-
-  const alt = cleanAlternative(choice.instead ?? '')
-  const compact = compactAlternative(choice.instead ?? '')
-  if (choice.cadence === 1) return ['Q']
-  if (choice.cadence === 2 || choice.cadence === 3)
-    return [compact ? `Q/${compact}` : 'Q']
-  // cadence === 0 (Skip): replace Q with fallback action(s), or drop Q
-  return alt ? alt.split(' ') : []
+/** A group written back, in the form it was written ("[Q N1]?/[N2]" or "[Q? N1 : N2]") */
+function groupText(ternary: boolean, then: string[], alt: string[]) {
+  const [lead, ...rest] = then
+  // (a Skill keeps its "!": "[E! Q : N2]")
+  if (ternary)
+    return `[${[/[?!]/.test(lead) ? lead : `${lead}?`, ...rest].join(' ')}${alt.length ? ` : ${alt.join(' ')}` : ''}]`
+  return `[${then.join(' ')}]?${alt.length ? `/[${alt.join(' ')}]` : ''}`
 }
 
 /**
@@ -258,7 +313,9 @@ export function rewriteBurstRotation(
       nextBody.push(step)
       continue
     }
-    const words = step.words.flatMap((w) => rewriteWord(w, choice))
+    const words = step.words.flatMap((w) =>
+      rewriteBurstWord(w, step.characterKey, choice)
+    )
     if (words.length > 0) nextBody.push({ ...step, words })
   }
 

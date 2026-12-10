@@ -419,18 +419,7 @@ export function energyFromRotation(
         ? burstActions.filter((a) => a.variant?.key !== short!.variant)
         : burstActions
     const shortBursts = burstActions.length - fullBurstActions.length
-    // Optional / alternative Bursts ("Q?", "Q?/N3", "Q/N3", "EQ/E") that played every time (never
-    // skipped by cooldown or `everyNthBursts`) auto-default to every 2nd burst for ER calc.
-    const optionalBursts = fullBurstActions.filter(
-      (a) => a.optional || /\?$/.test(a.text)
-    ).length
-    const mandatoryBursts = fullBurstActions.length - optionalBursts
-    const skippedOptional = (sim.skippedOptionalBursts ?? []).filter(
-      (s) => s.characterKey === key && s.t >= start && s.t < end
-    ).length
     if (trace) {
-      if (optionalBursts > 0 && skippedOptional === 0)
-        trace.pendingOptional.push(key)
       const cost = Math.max(0, data.burstCost - data.burstDiscount)
       for (const action of burstActions) {
         const partial =
@@ -450,14 +439,15 @@ export function energyFromRotation(
             ? Math.max(0, -data.skills[shortOption].flatEnergy)
             : cost,
           ...(drainDelay && { drainDelay }),
+          ...((action.optional ||
+            action.fallback ||
+            /\?$/.test(action.text)) && { optional: true as const }),
         })
       }
     }
-    const bursts =
-      mandatoryBursts +
-      (optionalBursts > 0 && skippedOptional === 0
-        ? optionalBursts / 2
-        : optionalBursts)
+    // (an optional Burst, "Q?", "Q?/N3", "EQ/E", counts as often as the rotation plays it: every
+    // rotation its cooldown allows; a cadence of its own is set by hand)
+    const bursts = fullBurstActions.length
     const member: Partial<TeamOptEnergyMember> = {
       fieldTime:
         total > 0 ? Math.round(((field.get(key) ?? 0) / total) * 1000) / 10 : 0,

@@ -74,8 +74,13 @@ export function elementalReactions({
     blunt,
     attachOrRefill,
   } = core
-  const { polestarFieldEnd, recordPolestar, stellarConduct } =
-    createPolestarField(core, { members })
+  const {
+    conductRadianceEnd,
+    holdField,
+    polestarFieldEnd,
+    recordPolestar,
+    stellarConduct,
+  } = createPolestarField(core, { members })
   const { addMoonridgeDew, consumeDewAt, dewAt, moonridgeDewCount, openDew } =
     createVerdantDew(core)
   const { addCore, hitCores, ruptureCores, suppressCores } = createDendroCores(
@@ -612,12 +617,13 @@ export function elementalReactions({
       )
     },
     radianceAt: (t) =>
-      t < polestarFieldEnd()
+      t < conductRadianceEnd()
         ? 'conduct'
         : t < stellarSwirlEnd()
           ? 'swirl'
           : undefined,
     stellarSwirlAt: (t) => t < stellarSwirlEnd(),
+    holdPolestarField: holdField,
     moondriftsAt: alive,
     burningAt(t) {
       advance(t)

@@ -140,6 +140,44 @@
     },
     "entries": [
       {
+        "date": "2026-12-10",
+        "title": "Aggiornamento a Stellar Optimizer 1.76.5",
+        "summary": "Arrivano Stellar Optimizer 1.76.4 e 1.76.5: il testo della rotazione si legge in un solo modo ovunque, i Tripudi opzionali seguono l'Energia e diversi kit sono più fedeli al gioco.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Nell'editor della rotazione il chip del **Tripudio** di ogni membro ha la cadenza **Auto**: il Tripudio si conta come lo gioca davvero la rotazione (\"Q?\" compreso), oppure scegli tu ogni quante rotazioni usarlo."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Il testo della rotazione ora si legge in un solo modo per la simulazione, i colori dell'editor, la ricerca, gli scenari del Tripudio e i riepiloghi: sistemati i 49 punti di una revisione del parser.",
+              "Spazi dentro le parentesi di un gruppo, attorno a \"/\" e prima del \"?\" di un gruppo ora si leggono; funzionano i gruppi ripetuti (\"2[[Q N1]?/[N2]]\") e un'alternativa con \":\" come ripiego di un gruppo.",
+              "La rotazione mostrata nelle pagine di ottimizzazione della squadra e KQM corrisponde a quella scritta (gruppi, alternative, ripetizioni ed \"E!\" non vengono più ricostruiti)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Nella **cronologia dell'Energia** un Tripudio opzionale (\"Q?\", \"Q?/N4\", \"EQ/E\", un gruppo che inizia con Q) senza abbastanza Energia ora viene saltato e gioca la sua alternativa, invece di aspettare fino a 30 s.",
+              "Gli scenari del Tripudio includono i membri il cui Tripudio apre un gruppo o un'alternativa con \":\".",
+              "Wriothesley: dalla C1 il suo Pugno a volo cura il 30% degli HP massimi (50% alla C4); gli attacchi normali potenziati finiscono al colpo in cui gli HP scendono al 50%.",
+              "Chevreuse: la C6 si accumula fino a 3 volte, una per cura. Mitya: i Gradient Beacon creano un Polestar Field; Radiance: lo Stellar-Conduct dura 2 s dopo il campo.",
+              "Vodyanitsa e Anastasya: i tempi dei colpi dell'Abilità e del Tripudio seguono i file del gioco."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi avvisi dell'editor della rotazione (parentesi non chiuse, \"/\" e \":\" usati male, attese e spostamenti troppo lunghi, impostazioni sconosciute…) sono in italiano: 18 messaggi nuovi, più i 5 testi nuovi o cambiati dell'editor (cadenza Auto del Tripudio e guida alla sintassi).",
+              "Gli avvisi dell'editor sotto la rotazione restano tradotti anche con il nuovo parser di Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-09",
         "title": "Aggiornamento a Stellar Optimizer 1.76.3",
         "summary": "Arrivano le correzioni di Stellar Optimizer dalla 1.76.1 alla 1.76.3: KQM e cronologia della rotazione più precisi.",

@@ -10,6 +10,13 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
+import {
+  anyBurst,
+  burstUses,
+  repeatOf,
+  wordActions,
+  wordParts,
+} from './rotationWordParts'
 
 /** Actions active attackers may get, besides those their own steps have */
 const FIELD_COMMON_WORDS = [
@@ -37,8 +44,6 @@ const melee = (characterKey: CharacterKey) =>
 /** Kits whose dash is an elemental attack/infusion (alternate sprint) rather than a pure cancel */
 const DASH_KIT_MEMBERS = new Set<CharacterKey>(['KamisatoAyaka', 'Mona'])
 
-const GROUP = /^(\d+)\[(.*)\]$/
-
 const isCancel = (word: string) => /^([DJ])(?![a-z])/i.test(word)
 
 const isDash = (word: string) => /^D(?![a-z])/i.test(word)
@@ -51,8 +56,8 @@ const isOptional = (word: string) => /\?/.test(word)
 
 /** The action a word plays first or last: a group's, or a kit's two-action word's ("CA[cancel] D") */
 const edgeWord = (word: string, end: 'first' | 'last'): string => {
-  const group = GROUP.exec(word)
-  const inner = groupWords(group ? group[2] : word)
+  const group = repeatOf(word)
+  const inner = group ? group.motif : wordParts(word)
   if (!inner.length || (!group && inner.length === 1)) return word
   return edgeWord(inner[end === 'first' ? 0 : inner.length - 1], end)
 }
@@ -148,8 +153,6 @@ export function holdsSkill(characterKey: CharacterKey): boolean {
   return holds
 }
 
-const groupWords = (inner: string) => inner.split(/\s+/).filter(Boolean)
-
 const normalLength = new Map<CharacterKey, number>()
 
 /**
@@ -190,28 +193,25 @@ export function normalStringLength(characterKey: CharacterKey): number {
   return length
 }
 
-/** The longest "N" a member's words write, inside groups too */
+/** The longest "N" a member's words write, inside groups too ("N3-4" reaches the 4th hit) */
 const longestNormal = (words: readonly string[]): number =>
-  words.reduce((most, word) => {
-    const group = GROUP.exec(word)
-    if (group) return Math.max(most, longestNormal(groupWords(group[2])))
-    const n = /^N([1-6])$/i.exec(word)
-    return n ? Math.max(most, Number(n[1])) : most
-  }, 0)
+  wordActions(words).reduce(
+    (most, a) =>
+      a.kind === 'normal'
+        ? Math.max(most, (a.from ?? 1) + (a.count ?? 1) - 1)
+        : most,
+    0
+  )
 
 /** The longest "N" a search may write for a member: its string, or longer if its words are */
 const normalMost = (characterKey: CharacterKey, words: readonly string[]) =>
   Math.max(normalStringLength(characterKey), longestNormal(words))
 
+const FIELD_KINDS = new Set(['normal', 'charged', 'plunge'])
+
 /** The field attacks (Normal, Charged and Plunging) a member's words make, a group's repeats counted */
 export function fieldAttacks(words: readonly string[]): number {
-  let n = 0
-  for (const word of words) {
-    const group = GROUP.exec(word)
-    if (group) n += Number(group[1]) * fieldAttacks(groupWords(group[2]))
-    else if (/^(N[1-6]|CA|C\d*F?|[HL]?P)(?![a-z])/i.test(word)) n++
-  }
-  return n
+  return wordActions(words).filter((a) => FIELD_KINDS.has(a.kind)).length
 }
 
 /**
@@ -219,21 +219,17 @@ export function fieldAttacks(words: readonly string[]): number {
  * Plunging Attack one, a group's repeats counted
  */
 export function fieldHits(words: readonly string[]): number {
-  let n = 0
-  for (const word of words) {
-    const group = GROUP.exec(word)
-    if (group) n += Number(group[1]) * fieldHits(groupWords(group[2]))
-    else {
-      const normal = /^N([1-6])(?![a-z])/i.exec(word)
-      if (normal) n += Number(normal[1])
-      else if (fieldAttacks([word])) n++
-    }
-  }
-  return n
+  return wordActions(words).reduce(
+    (n, a) =>
+      n +
+      (a.kind === 'normal' ? (a.count ?? 1) : FIELD_KINDS.has(a.kind) ? 1 : 0),
+    0
+  )
 }
 
+/** A Burst in the words, in groups and fallbacks too ("EQ/E", "tE/Q", "[Q N1]?/[N2]") */
 export const hasBurst = (words: readonly string[]) =>
-  words.some((w) => /(^|[\s[])Q/i.test(w))
+  anyBurst(wordActions(words))
 
 export const memberWords = (
   steps: readonly RotationWordStep[],
@@ -373,8 +369,8 @@ function groupEdits(
  * What a search may change: the members' order (`order`), a member coming back on the field or an
  * extra visit left out (`visits`), Normal, Charged and Plunging Attacks and their repeats
  * (`attacks`), the other actions and kits' ways of writing them (`actions`), and how often a
- * member uses its Burst: every rotation, when ready ("Q?", every 2nd as the ER calculator counts
- * it) or not at all (`cadence`)
+ * member uses its Burst: every rotation, when ready ("Q?", as often as the rotation plays it) or
+ * not at all (`cadence`)
  */
 export interface RotationEditKinds {
   order: boolean
@@ -392,12 +388,18 @@ export const allRotationEdits: RotationEditKinds = {
   cadence: true,
 }
 
-/** A Burst written to be used only when ready ("Q?", "Q?/N1") */
-export const isOptionalBurst = (word: string) => /^Q\?/i.test(word)
+/** A word whose Bursts are used only when ready ("Q?", "Q?/N1", "Q/N4", "EQ/E", "[Q N1]?/[N2]") */
+export const isOptionalBurst = (word: string) => {
+  const uses = burstUses(wordActions([word]))
+  return uses.length > 0 && uses.every((u) => u.optional)
+}
+
+/** A word with a Burst in it ("Q", "Q[movement=4]", "EQ/E", "[Q? N1 : N2]", "E?/Q") */
+export const isBurstWord = (word: string) => hasBurst([word])
 
 /** A field attack word, or a group of them */
 const attackWord = (word: string) =>
-  GROUP.test(word) || fieldAttacks([word]) > 0
+  !!repeatOf(word) || fieldAttacks([word]) > 0
 
 /** A Skill or Burst word: what a member comes back on the field to do */
 const visitWord = (word: string) =>
@@ -515,18 +517,14 @@ export function rotationEdits(
             : wordKind(word, other)
         )
           replace([other])
-      const group = GROUP.exec(word)
+      const group = repeatOf(word)
       if (group && kinds.attacks) {
-        const times = Number(group[1])
+        const { times } = group
         for (const next of [times - 1, times + 1]) {
           if (next < 1 || next > 20) continue
-          replace(next === 1 ? groupWords(group[2]) : [`${next}[${group[2]}]`])
+          replace(next === 1 ? group.motif : [`${next}[${group.inner}]`])
         }
-        for (const inner of groupEdits(
-          groupWords(group[2]),
-          alternatives,
-          most
-        ))
+        for (const inner of groupEdits(group.motif, alternatives, most))
           replace([`${times}[${inner.join(' ')}]`])
       }
       if (
@@ -679,7 +677,7 @@ export function rotationVocabulary(
     ])
       if (
         !list.includes(word) &&
-        !GROUP.test(word) &&
+        !repeatOf(word) &&
         !/^(w|entry|swap)/i.test(word)
       )
         list.push(word)

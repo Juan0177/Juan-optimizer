@@ -88,8 +88,10 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
   const every = 'Bennett E Q -> Xiangling Q E 9[N4 D]'
   const optional = 'Bennett E Q? -> Xiangling Q E 9[N4 D]'
 
-  it('a "Q?" counted every 2nd is played every 2nd, as a cadence set by hand is', () => {
+  it('a "Q?" ready every rotation is counted every rotation, as "Q" is; a cadence set by hand thins it', () => {
+    // (a player report: a "Q?" was counted every 2nd by the ER calculator, not as the rotation plays)
     const played = scorer(kqm('calculator'))(optional)!
+    const always = scorer(kqm('calculator'))(every)!
     const handSet = scorer(
       kqm(
         'calculator',
@@ -98,11 +100,11 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
           edited: ['burstEvery'],
         })
       )
-    )(every)!
-    const always = scorer(kqm('calculator'))(every)!
-    expect(played.dps).toBeCloseTo(handSet.dps, 6)
-    expect(played.dps).toBeLessThan(always.dps)
-    expect(played.er.Bennett!).toBeLessThan(always.er.Bennett!)
+    )(optional)!
+    expect(played.dps).toBeCloseTo(always.dps, 6)
+    expect(played.er.Bennett!).toBeCloseTo(always.er.Bennett!, 6)
+    expect(handSet.dps).toBeLessThan(always.dps)
+    expect(handSet.er.Bennett!).toBeLessThan(always.er.Bennett!)
   })
 
   it('with Energy Recharge typed in, a "Q?" ready every rotation is played every rotation', () => {

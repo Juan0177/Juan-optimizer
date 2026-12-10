@@ -111,6 +111,9 @@ function addPrism(c: SimContext, s: State) {
     consumed(c, s, 1)
   } else s.prisms = Math.min(max, s.prisms)
   s.prismExpiry = c.now + 600 // 6 s base + 4 s A4
+  // A Beacon creates his Polestar Field, there until the Beacons' timer ends (dump
+  // Avatar_Mitya_Shard_CreateShard makes gadget 41136005; UNIQUE_Mitya_Shard_LifeTimer removes it)
+  c.holdPolestarField(600)
   s.a4 = Math.min(4, (c.now < s.a4End ? s.a4 : 0) + 1)
   s.a4End = c.now + 900
   sync(c, s)

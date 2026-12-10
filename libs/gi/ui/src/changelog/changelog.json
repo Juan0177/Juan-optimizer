@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.76.5",
+    "date": "2026-12-10"
+  },
+  {
+    "version": "1.76.4",
+    "date": "2026-12-10",
+    "fixed": [
+      "In the Energy timeline, an optional Burst (\"Q?\", \"Q?/N4\", a group or ternary led by Q, \"EQ/E\") that is short of Energy at your ER is now left out and its fallback plays, as the writer's tip says. It used to wait for the Energy, up to 30 s, or cast without it in a warm-up rotation. A Burst written as a fallback (\"tE/Q\") is left out the same way.",
+      "Rotation text: spaces inside a group's brackets (\"[ Q N1 ]?\"), around \"/\" (\"Q? /N2\") and before a group's \"?\" are now read, and a repeated group (\"2[[Q N1]?/[N2]]\") and a ternary as a group's fallback (\"[Q N1]?/[E? N2 : N3]\") now work. A rotation played without its Bursts (an empty start's first rotation) also leaves out a Burst in a Skill's fallback now.",
+      "The rotation shown on the Team optimize and KQM pages now matches what you wrote: groups, ternaries, repeats and \"E!\" were shown rebuilt (a group as \"Q?/N2N3 N1\").",
+      "Burst scenarios now include members whose Burst leads a group or ternary (\"[Q N1]?/[N2]\", \"[Q? N1 E : N4 E]\"), and keep that form when they change it.",
+      "Wriothesley: from C1, his Rebuke: Vaulting Fist heals 30% of his Max HP (50% at C4), as in the game; it healed nothing. His enhanced Normal Attacks turn plain at the hit his HP falls to 50% or below, not only when a written string starts.",
+      "Chevreuse's C6 now stacks up to 3 times, one per heal with its own 8 s; it stayed at 1.",
+      "Mitya's Gradient Beacons now make a Polestar Field without a Stellar-Conduct (his Burst's 3, C1's and C6's), there until they expire, as in the game files.",
+      "Radiance: Stellar-Conduct now lasts 2 s after its Polestar Field ends, as in the game files; it ended with the field.",
+      "Vodyanitsa's Skill hit and Song of Ages Past now start 0.6 s after the press, as in real game runs; the hit landed on the press.",
+      "Anastasya's Palestar Crown now hits 2.4 s after her tap, then every 2 s, its second hit 0.1 s and the Burst's 0.3 s after the first (game files). It came about 0.35 s early and every 1.97 s."
+    ]
+  },
+  {
     "version": "1.76.3",
     "date": "2026-12-09"
   },

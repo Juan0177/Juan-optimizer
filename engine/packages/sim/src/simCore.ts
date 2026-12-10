@@ -313,6 +313,8 @@ export function createSimCore(
     suppressCores(duration) {
       return reactions?.suppressCores?.(t, duration) ?? 0
     },
+    holdPolestarField: (duration) =>
+      reactions?.holdPolestarField?.(ctxAt(t, actor), t + duration),
     triggerHarmony() {
       reactions?.triggerForcedHarmony?.(ctxAt(t, actor), actor, (mHit) =>
         land({ ...mHit, onField: live.onField })

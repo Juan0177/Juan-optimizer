@@ -36,6 +36,8 @@ const event = z.discriminatedUnion('kind', [
     amount: amount.nonnegative(),
     character,
     drainDelay: frame.optional(),
+    /** Written optional ("Q?") or played as a fallback ("tE/Q"): left out, not waited for, when short of Energy */
+    optional: z.literal(true).optional(),
   }),
   z.object({
     kind: z.literal('favonius'),

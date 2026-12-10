@@ -17,6 +17,8 @@ export interface RotationReactions {
   onHit(ctx: SimContext, hit: SimHit): void
   radianceAt?: (t: number) => 'conduct' | 'swirl' | undefined
   stellarSwirlAt?: (t: number) => boolean
+  /** Keeps a Polestar Field up until `until`, starting one when none is */
+  holdPolestarField?: (ctx: SimContext, until: number) => void
   absorbAt?: (
     t: number,
     priority?: readonly HitElement[]
@@ -109,6 +111,8 @@ export interface SimulationResult {
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
     optional?: true
+    /** A Burst played as another action's fallback ("tE/Q", "E?/Q") */
+    fallback?: true
     /** A Skill used again while a Burst waited for Energy (`SimulationRequest.energySkills`) */
     energySkill?: true
     /** A written wait: what the member is still doing in it (its kit's `waitDuring`) */

@@ -1131,22 +1131,33 @@ describe('energy inputs: the Traveler’s Exaiphanes Blade', () => {
   })
 })
 
-describe('energy inputs: optional and alternative Bursts auto-default to every 2nd burst', () => {
+describe('energy inputs: optional and alternative Bursts count as often as the rotation plays them', () => {
   const zibaiTeam: CharacterKey[] = ['Columbina', 'Illuga', 'Linnea', 'Zibai']
 
-  it('defaults Q? to every 2nd burst in ER calc while keeping mandatory Q as every rotation', () => {
+  it('counts a Q? every rotation its cooldown allows, as a written Q (a player report: no "every 2nd" assumed)', () => {
     const sim = playTeam(
       zibaiTeam,
       'Columbina E Q? -> Illuga E Q -> Linnea E -> Zibai E N1 E N4 E N4 E Q E N2 E'
     )
     const energy = energyFromRotation(sim, zibaiTeam, 2)
-    expect(energy.members.Columbina!.burstEvery).toBe(2)
+    expect(energy.members.Columbina!.burstEvery).toBe(1)
     expect(energy.members.Illuga!.burstEvery).toBe(1)
     expect(energy.members.Linnea!.burstEvery).toBe(0)
     expect(energy.members.Zibai!.burstEvery).toBe(1)
   })
 
-  it('defaults Q?/alt, Q/alt, EQ/E, E/EQ, QE/E, and E/QE to every 2nd burst', () => {
+  it('counts a Q? its cooldown leaves out in some rotations at the share it plays', () => {
+    const sim = playTeam(zibaiTeam, 'Columbina N1 Q? -> Zibai N1 W3')
+    const energy = energyFromRotation(sim, zibaiTeam, 2)
+    const played = sim.actions.filter(
+      (a) => a.characterKey === 'Columbina' && a.frameKey?.startsWith('burst')
+    ).length
+    // (its cooldown is longer than this short rotation: in 1 of the 2 counted)
+    expect(played).toBe(1)
+    expect(energy.members.Columbina!.burstEvery).toBe(2)
+  })
+
+  it('counts Q?/alt, Q/alt, EQ/E, E/EQ, QE/E, and E/QE the same', () => {
     for (const part of [
       'Columbina E Q?/N1',
       'Columbina E Q/N1',
@@ -1160,7 +1171,7 @@ describe('energy inputs: optional and alternative Bursts auto-default to every 2
         `${part} -> Illuga E Q -> Linnea E -> Zibai E N1 E N4 E N4 E Q E N2 E`
       )
       const energy = energyFromRotation(sim, zibaiTeam, 2)
-      expect(energy.members.Columbina!.burstEvery, part).toBe(2)
+      expect(energy.members.Columbina!.burstEvery, part).toBe(1)
       expect(energy.members.Illuga!.burstEvery, part).toBe(1)
     }
   })

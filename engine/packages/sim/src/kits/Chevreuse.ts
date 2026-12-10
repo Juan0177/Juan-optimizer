@@ -135,12 +135,9 @@ export const kit = defineKit({
     teamHealQueued: false,
     ball: false,
   }),
+  // (not c6AfterHealStacks: a lasting '' state overlaps its heal windows, so they never count up)
   onStart(ctx) {
-    for (const condition of [
-      'a1AfterOverload',
-      'a4AfterBall',
-      'c6AfterHealStacks',
-    ])
+    for (const condition of ['a1AfterOverload', 'a4AfterBall'])
       ctx.state('Chevreuse', ['Chevreuse', condition], '')
   },
   simOnlyBuffs: () => [

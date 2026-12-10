@@ -71,8 +71,9 @@ interface GaugeEvent {
    * it comes whatever the party does (a turret, the enemy's drops)
    */
   cause?: number
-  /** A Burst: its place among the member's Bursts */
+  /** A Burst: its place among the member's Bursts, and whether it was written optional */
   cast?: number
+  optional?: true
 }
 
 function gaugeEvents(
@@ -168,11 +169,18 @@ function gaugeEvents(
         const { character, amount } = event
         const cast = casts.get(character) ?? 0
         casts.set(character, cast + 1)
+        const optional = event.optional && { optional: true as const }
         if (amount && event.drainDelay) {
-          add(character, { frame, order: 1, minimum: amount, cast })
+          add(character, {
+            frame,
+            order: 1,
+            minimum: amount,
+            cast,
+            ...optional,
+          })
           flat(character, frame + event.drainDelay, -amount, undefined, frame)
         } else if (amount)
-          add(character, { frame, order: 1, cost: amount, cast })
+          add(character, { frame, order: 1, cost: amount, cast, ...optional })
         const amber = weapons?.[character]
         if (amber && energyWeaponPerBurst(amber))
           for (const wait of [120, 240, 360])
@@ -662,6 +670,8 @@ export interface EnergyGauge {
 export interface EnergyShortfall {
   character: CharacterKey
   cast: number
+  /** Written optional ("Q?"): left out instead of waiting */
+  optional?: true
   frame: number
   /** The Energy it needs, and what it lacks */
   need: number
@@ -743,6 +753,7 @@ export function energyGauges(
           shortfalls.push({
             character: key,
             cast: event.cast,
+            ...(event.optional && { optional: true as const }),
             frame: event.frame,
             need,
             short,

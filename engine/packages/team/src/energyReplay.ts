@@ -35,8 +35,10 @@ export interface EnergyReplay {
   /** The whole play from the fight's start, its Bursts waiting for their Energy */
   played: WrittenRotation
   gauges: Partial<Record<CharacterKey, EnergyGauge>>
-  /** Each member's waits for Energy, frames, by its Bursts in the order they play */
+  /** Each member's waits for Energy, frames, by its Burst attempts in the order they come */
   waits: Partial<Record<CharacterKey, number[]>>
+  /** Each member's optional Bursts ("Q?") left out short of Energy, by attempt */
+  skips: Partial<Record<CharacterKey, number[]>>
   /** Bursts that never had the Energy within 30 s: their member and frame */
   never: { character: CharacterKey; frame: number }[]
   /**
@@ -59,7 +61,8 @@ export interface EnergyReplay {
  * that play (what its kits still did meanwhile counted), and so on until none is short. One with
  * nothing on its way has its member use its Skill again first, once it is ready (as a player gets
  * the Energy), up to `SKILLS_AGAIN` times, when that Skill gives Energy. A steady play from a full
- * gauge holds only the Bursts of its counted rotations, the ones the ER calculator checks.
+ * gauge holds only the Bursts of its counted rotations, the ones the ER calculator checks. An
+ * optional Burst ("Q?") short of Energy, in any rotation, is left out instead, as one not ready.
  */
 export async function replayWithEnergy(
   args: WrittenOptions,
@@ -82,10 +85,18 @@ export async function replayWithEnergy(
   let settings = energy.settings
   const waits: EnergyReplay['waits'] = {}
   const skills: Partial<Record<CharacterKey, number[]>> = {}
+  const skips: EnergyReplay['skips'] = {}
   const never = new Set<string>()
+  /** A member's Burst played `cast`-th: its attempt, the ones left out counted */
+  const attemptOf = (character: CharacterKey, cast: number) => {
+    const left = skips[character] ?? []
+    let attempt = 0
+    for (let played = -1; ; attempt++)
+      if (!left.includes(attempt) && ++played === cast) return attempt
+  }
   const id = (s: { character: CharacterKey; cast: number }) =>
-    `${s.character}:${s.cast}`
-  /** The Burst given a trial wait: its member, place, when its wait starts, the Energy it needs */
+    `${s.character}:${attemptOf(s.character, s.cast)}`
+  /** The Burst given a trial wait: its member, attempt, when its wait starts, the Energy it needs */
   let trial:
     | { character: CharacterKey; cast: number; from: number; need: number }
     | undefined
@@ -102,6 +113,7 @@ export async function replayWithEnergy(
         timelineOnly: true,
         energyWaits: waits,
         energySkills: skills,
+        energySkips: skips,
       },
       isCancelled
     )
@@ -155,7 +167,8 @@ export async function replayWithEnergy(
         list[cast] = Math.max(1, Math.ceil(full.frame - from))
         continue
       }
-      if (!full && waited >= LONGEST) never.add(id({ character, cast }))
+      // (`cast` is the Burst's attempt already: `id` would map it again)
+      if (!full && waited >= LONGEST) never.add(`${character}:${cast}`)
     }
     // (a warm-up Burst before the counted rotations plays short: waiting would move the counted
     // ones, at an ER the calculator found enough for them)
@@ -167,7 +180,7 @@ export async function replayWithEnergy(
             -(played.countedRotations ?? STEADY_COUNTED)
           ) ?? sim.start) - sim.start
     const next = shortfalls.find(
-      (s) => !never.has(id(s)) && s.frame >= heldFrom
+      (s) => !never.has(id(s)) && (s.frame >= heldFrom || s.optional)
     )
     if (!next || replay >= MAX_REPLAYS) {
       const skipped: EnergyReplay['skipped'] = []
@@ -190,30 +203,36 @@ export async function replayWithEnergy(
         played,
         gauges,
         waits,
+        skips,
         never: shortfalls
           .filter((s) => never.has(id(s)))
           .map(({ character, frame }) => ({ character, frame })),
         skipped,
       }
     }
-    const again = skills[next.character]?.[next.cast] ?? 0
+    const attempt = attemptOf(next.character, next.cast)
+    if (next.optional) {
+      ;(skips[next.character] ??= []).push(attempt)
+      continue
+    }
+    const again = skills[next.character]?.[attempt] ?? 0
     if (
       !Number.isFinite(next.wait) &&
       again < SKILLS_AGAIN &&
       skillGivesEnergy(next.character)
     ) {
-      ;(skills[next.character] ??= [])[next.cast] = again + 1
+      ;(skills[next.character] ??= [])[attempt] = again + 1
       continue
     }
     const list = (waits[next.character] ??= [])
-    const waited = list[next.cast] ?? 0
-    list[next.cast] = Math.min(
+    const waited = list[attempt] ?? 0
+    list[attempt] = Math.min(
       LONGEST,
       waited + (Number.isFinite(next.wait) ? next.wait : LONGEST)
     )
     trial = {
       character: next.character,
-      cast: next.cast,
+      cast: attempt,
       from: next.frame - waited,
       need: next.need,
     }

@@ -96,7 +96,8 @@ export interface KqmReplayInput {
 /**
  * Automatic ER's Burst cadence (`energySource === 'calculator'`): members whose Burst plays only
  * every Nth rotation, as the calculator measured the rotation (`measuredEnergy`: an optional "Q?"
- * it counts every 2nd rotation plays every 2nd); undefined when every member bursts every rotation.
+ * its cooldown leaves out every other rotation plays every 2nd), or as set by hand; undefined when
+ * every member bursts every rotation.
  * One past `MAX_LOOPS` rotations does not: that "Q?" is one its cooldown skips as played already
  * (once in 12.2 rotations), and played as "every 12th" the rotation would be repeated 12 times.
  */
@@ -208,15 +209,32 @@ export type SimTeam = {
 /** Automatic opener when only a repeat was written. */
 function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
   const strip = (actions: RotationAction[]): RotationAction[] => {
-    const omittedGroups = new Set(
-      actions
-        .filter((a) => a.kind === 'burst' && a.group !== undefined)
-        .map((a) => a.group)
-    )
+    const omittedGroups = new Set<number>()
     return actions.flatMap((a) => {
-      if (a.inGroup !== undefined && omittedGroups.has(a.inGroup)) return []
-      if (a.kind === 'burst') return strip(a.otherwise ?? [])
-      return [{ ...a, optional: true }]
+      if (a.inGroup !== undefined && omittedGroups.has(a.inGroup)) {
+        if (a.group !== undefined) omittedGroups.add(a.group)
+        return []
+      }
+      if (a.kind === 'burst') {
+        if (a.group !== undefined) omittedGroups.add(a.group)
+        // (its fallback in its place, in the group the Burst was in: "[E? Q/N3 : N2]")
+        return strip(a.otherwise ?? []).map((x) =>
+          a.inGroup !== undefined && x.inGroup === undefined
+            ? { ...x, inGroup: a.inGroup }
+            : x
+        )
+      }
+      // (a Burst in a Skill's fallback, "tE/Q", "[E? N1 : Q]", is left out too)
+      const otherwise = a.otherwise && strip(a.otherwise)
+      const alone = !!a.otherwise && !otherwise?.length && !a.leadText
+      return [
+        {
+          ...a,
+          optional: true,
+          otherwise: otherwise?.length ? otherwise : undefined,
+          ...(alone && { text: a.text.slice(0, a.text.indexOf('/')) }),
+        },
+      ]
     })
   }
   return steps.flatMap((step) => {
@@ -259,6 +277,7 @@ function prepareWritten({
   sacrificial = true,
   energyWaits,
   energySkills,
+  energySkips,
 }: {
   /** The KQM tab's: its own switches are the states where no attack sets one (`current` absent) */
   kqm?: boolean
@@ -274,6 +293,8 @@ function prepareWritten({
   energyWaits?: Partial<Record<CharacterKey, number[]>>
   /** Skills used again before Bursts with no Energy on its way (`SimulationRequest.energySkills`) */
   energySkills?: Partial<Record<CharacterKey, number[]>>
+  /** Optional Bursts left out short of Energy (`SimulationRequest.energySkips`) */
+  energySkips?: Partial<Record<CharacterKey, number[]>>
   /** Record the enemy's auras over time (the writer's timeline; never KQM's many replays) */
   auraTimeline?: boolean
   /** The enemy can't be frozen (default: as the tab's enemy is, `tabEnemyFreezeImmune`) */
@@ -439,6 +460,7 @@ function prepareWritten({
     sacrificial,
     ...(energyWaits && { energyWaits }),
     ...(energySkills && { energySkills }),
+    ...(energySkips && { energySkips }),
     freezeImmune: freezeImmune ?? tabEnemyFreezeImmune(database, teamId, kqm),
     innateAura:
       innateAura === undefined

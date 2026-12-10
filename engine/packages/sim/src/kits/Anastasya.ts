@@ -264,6 +264,15 @@ function othersSealTick(c: SimContext, s: State, id: number) {
   othersSealPoints(c, s, 1)
   c.at(12, (c2) => othersSealTick(c2, s, id))
 }
+/**
+ * Palestar Crown (dump ElementalArt_Click_CasterHandler, 2 s think): stage 1 0.4 s into each think
+ * (CrownAttack), stage 2 0.1 s after it (_Second), the Burst's 0.2 s after stage 2 (_Thrid);
+ * kqmsim has 122 / 118 / 4 / 4 frames
+ */
+const CROWN_FIRST = 120 + 24
+const CROWN_PERIOD = 120
+const CROWN_SECOND = 6
+const CROWN_BURST = 12
 function crown(c: SimContext, s: State, id: number) {
   if (s.skillId !== id || c.now >= s.skillEnd) return
   sync(c, s)
@@ -276,7 +285,7 @@ function crown(c: SimContext, s: State, id: number) {
     icd: 'skill',
     icdGroup: 'AnastasyaSkill',
   })
-  c.at(4, (c2) => {
+  c.at(CROWN_SECOND, (c2) => {
     sync(c2, s)
     if (c2.radiance) stellar(c2, 'skill', 'crown', 'Palestar Crown')
     else
@@ -289,9 +298,13 @@ function crown(c: SimContext, s: State, id: number) {
         icd: 'skill',
         icdGroup: 'AnastasyaSkill',
       })
-    if (c2.now < s.burstEnd) stellar(c2, 'burst', 'crown', 'Burst Crown')
+    if (c2.now < s.burstEnd)
+      c2.at(CROWN_BURST, (c3) => {
+        sync(c3, s)
+        stellar(c3, 'burst', 'crown', 'Burst Crown')
+      })
   })
-  c.at(118, (c2) => crown(c2, s, id))
+  c.at(CROWN_PERIOD, (c2) => crown(c2, s, id))
 }
 function triumph(c: SimContext, s: State): ActionResult {
   s.triumphUntil = -1
@@ -598,7 +611,8 @@ export const kit = defineKit({
         c6OnSkill(ctx, s, 'love')
         const id = ++s.skillId
         sync(ctx, s)
-        ctx.at(139, (c) => crown(c, s, id))
+        // (the handler starts with the tap's hit, 17 frames in)
+        ctx.at(17 + CROWN_FIRST, (c) => crown(c, s, id))
         return {
           frames: 35,
           cooldown: { key: 'skill', frames: 900, delay: 14 },

@@ -9,8 +9,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationEditKinds } from './rotationEdits'
 import { fieldHits } from './rotationEdits'
-
-const GROUP = /^(\d+)\[(.*)\]$/
+import { repeatOf } from './rotationWordParts'
 
 const isBurstWord = (word: string) => /^Q(?![a-z])/i.test(word)
 
@@ -31,8 +30,6 @@ const PLUNGE_MOTIF = ['J', 'HP']
 const WAIT_STEPS = [0.2, 0.5, 1]
 const WAIT_FRAME_STEPS = [12, 30, 60]
 
-const groupWords = (inner: string) => inner.split(/\s+/).filter(Boolean)
-
 /**
  * About how long an action takes, seconds: only to repeat another combo about as long as the one
  * it replaces (the search tries once more and once less too)
@@ -40,8 +37,8 @@ const groupWords = (inner: string) => inner.split(/\s+/).filter(Boolean)
 function roughSeconds(words: readonly string[]): number {
   let seconds = 0
   for (const word of words) {
-    const g = GROUP.exec(word)
-    if (g) seconds += Number(g[1]) * roughSeconds(groupWords(g[2]))
+    const g = repeatOf(word)
+    if (g) seconds += g.times * roughSeconds(g.motif)
     else {
       const normal = /^N([1-6])/i.exec(word)
       seconds += normal
@@ -75,11 +72,13 @@ export function wrapRepeats(words: readonly string[]): string[][] {
       const motif = words.slice(at, at + length)
       if (
         !motif.some((w) => fieldHits([w]) > 0) ||
-        motif.some((w) => GROUP.test(w))
+        motif.some((w) => repeatOf(w))
       )
         continue
       let times = 1
+      // (at most the parser's 20 times: "21[N1]" would be played once)
       while (
+        times < MOST_REPEATS &&
         words
           .slice(at + times * length, at + (times + 1) * length)
           .join(' ') === motif.join(' ')
@@ -105,11 +104,10 @@ export function wrapRepeats(words: readonly string[]): string[][] {
 export function splitTails(words: readonly string[]): string[][] {
   const out: string[][] = []
   words.forEach((word, j) => {
-    const g = GROUP.exec(word)
+    const g = repeatOf(word)
     if (!g) return
-    const times = Number(g[1])
-    const motif = groupWords(g[2])
-    if (times < 2 || motif.some((w) => GROUP.test(w))) return
+    const { times, motif } = g
+    if (times < 2 || motif.some((w) => repeatOf(w))) return
     const replace = (as: string[]) => {
       const next = [...words.slice(0, j), ...as, ...words.slice(j + 1)]
       if (next.join(' ') !== words.join(' ')) out.push(next)
@@ -147,9 +145,9 @@ function motifSwaps(
       )
   )
   words.forEach((word, j) => {
-    const g = GROUP.exec(word)
+    const g = repeatOf(word)
     if (!g) return
-    const inner = groupWords(g[2])
+    const inner = g.motif
     const seconds = roughSeconds([word])
     for (const motif of motifs) {
       if (motif.join(' ') === inner.join(' ')) continue
@@ -197,7 +195,7 @@ function atomicPairs(
 export function tunedWaits(words: readonly string[]): string[][] {
   const out: string[][] = []
   words.forEach((word, j) => {
-    const w = /^W(\d+(?:\.\d+)?)(f?)$/i.exec(word)
+    const w = /^W(\d+(?:\.\d+)?|\.\d+)(f?)$/i.exec(word)
     if (!w) return
     const at = Number(w[1])
     const frames = !!w[2]

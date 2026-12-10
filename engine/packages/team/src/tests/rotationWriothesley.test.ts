@@ -104,3 +104,36 @@ describe('Wriothesley C6 in Radiance: Stellar-Conduct', () => {
     ).toBe(false)
   })
 })
+
+describe('Wriothesley Chilling Penalty HP', () => {
+  const own = (sim: ReturnType<typeof run>) =>
+    sim.hits.filter(
+      (h) => h.characterKey === 'Wriothesley' && !h.path[0].startsWith('_')
+    )
+
+  it('the C1 Rebuke heals 30% Max HP, as the A1 one (gcsim cons.go: caHeal)', () => {
+    const sim = run('Wriothesley E N5 CA N5 CA N5 CA N5 CA', ['Wriothesley'], 1)
+    const rebukes = sim.hits.filter(
+      (h) => h.label === 'Rebuke: Vaulting Fist (C1)'
+    )
+    const heals = sim.hits.filter(
+      (h) =>
+        h.characterKey === 'Wriothesley' &&
+        h.path.join('.') === '_heal._percent'
+    )
+    expect(rebukes.length).toBeGreaterThan(0)
+    expect(heals.map((h) => h.t)).toEqual(rebukes.map((h) => h.t))
+    expect(own(sim).every((h) => h.path[0] !== 'normal')).toBe(true)
+  })
+
+  it('a written string turns plain at the hit that finds HP at 50% or below, not at its start', () => {
+    const paths = own(run('Wriothesley E N2 N5 N5', ['Wriothesley'], 0))
+      .filter((h) => h.path[0] === 'skill' || h.path[0] === 'normal')
+      .map((h) => h.path.join('.'))
+    // 4.5% Max HP per enhanced hit: the last N5's RF1 and RF2 find 46% and 41.5%
+    expect(paths.slice(-2)).toEqual(['normal.0', 'normal.1'])
+    expect(
+      paths.slice(0, -2).every((p) => p.startsWith('skill.enhanced_'))
+    ).toBe(true)
+  })
+})

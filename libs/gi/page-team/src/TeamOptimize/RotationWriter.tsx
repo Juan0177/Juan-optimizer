@@ -11,8 +11,10 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
+  RotationAction,
   RotationMember,
   RotationTemplate,
   SimHit,
@@ -64,10 +66,12 @@ import {
   Divider,
   IconButton,
   Link,
+  Menu,
+  MenuItem,
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import {
   Fragment,
   startTransition,
@@ -170,6 +174,11 @@ import { kqmRotationView, useTeamOpt } from './useTeamOpt'
  * for the hits they cover. The page writes it inline; this gives the writer dialog (timeline, frame
  * data, opener) and the Undo toast both use.
  */
+
+/** A Burst among actions or their fallbacks, at any depth ("E?/Q", "[E? N1 : Q]", "[Q N1]?/[E? N2 : Q]") */
+const hasBurst = (actions: readonly RotationAction[]): boolean =>
+  actions.some((a) => a.kind === 'burst' || hasBurst(a.otherwise ?? []))
+
 export function useRotationWriter({
   teamId,
   members,
@@ -732,6 +741,52 @@ function WriterModal({
     })
   const database = useDatabase()
   const { gender } = useDBMeta()
+  // (a member's Burst cadence set by hand from its chip: the tab's ER calculator's, as its panel sets)
+  const writerTeam = useTeam(teamId)
+  const savedCalculator = kqm
+    ? kqm.energyCalculator
+    : writerTeam?.teamOpt?.energyCalculator
+  const [cadenceMenu, setCadenceMenu] = useState<{
+    key: CharacterKey
+    anchor: HTMLElement
+  }>()
+  const cadenceLabel = (every: number) =>
+    every <= 0
+      ? t('teamOpt.kqm.calc.unused', 'Unused')
+      : every === 1
+        ? t('teamOpt.kqm.calc.burstEvery1', 'Every')
+        : every === 2
+          ? t('teamOpt.kqm.calc.burstEvery2', 'Every 2nd')
+          : every === 3
+            ? t('teamOpt.kqm.calc.burstEvery3', 'Every 3rd')
+            : t('teamOpt.kqm.calc.burstEveryN', {
+                defaultValue: 'Every {{n}}th',
+                n: every,
+              })
+  const setCadence = (key: CharacterKey, every: number | undefined) =>
+    setTeamOpt((draft) => {
+      const calculator = kqm
+        ? draft.kqm?.energyCalculator
+        : draft.energyCalculator
+      const member = calculator?.members[key]
+      if (!calculator || !member) return
+      const next =
+        every === undefined
+          ? {
+              ...calculator,
+              members: {
+                ...calculator.members,
+                [key]: {
+                  ...member,
+                  edited: member.edited?.filter((f) => f !== 'burstEvery'),
+                },
+              },
+            }
+          : withScenarioBurstEvery(calculator, { [key]: every }, true)
+      return kqm
+        ? { ...draft, kqm: { ...draft.kqm!, energyCalculator: next } }
+        : { ...draft, energyCalculator: next }
+    })
   // the rotation in use, and a draft typed since (kept when the writer is closed without using it):
   // the tab's own (Team optimize's, or KQM's)
   const rid = rotationIdOf(teamId, kqm)
@@ -873,6 +928,28 @@ function WriterModal({
       frameData: savedSettings.frameData,
     },
   })
+  // ("Auto": the cadence worked out again for the rotation in use, as using it would)
+  const pickCadence = (key: CharacterKey, every: number | undefined) => {
+    setCadence(key, every)
+    if (every !== undefined) return
+    const rotation = {
+      text: applied,
+      opener: savedOpener,
+      timing: savedSettings.timing,
+      frameData: savedSettings.frameData,
+    }
+    void draftEnergy.workOut(rotation, `auto:${key}`).then((worked) => {
+      if (!worked) return
+      setTeamOpt((draft) =>
+        kqm
+          ? {
+              ...draft,
+              kqm: { ...draft.kqm!, energyCalculator: worked.calculator },
+            }
+          : { ...draft, energyCalculator: worked.calculator }
+      )
+    })
+  }
   const burstKey = JSON.stringify(draftEnergy.burstEvery ?? {})
   const burstEvery = useMemo(
     () => JSON.parse(burstKey) as Partial<Record<CharacterKey, number>>,
@@ -1873,41 +1950,88 @@ function WriterModal({
                           )}
                         />
                       )}
-                      {(result.loops ?? 1) > 1 &&
-                        keys
-                          .filter((k) => Math.round(burstEvery[k] ?? 1) >= 2)
-                          .map((k) => {
-                            const every = Math.round(burstEvery[k] ?? 1)
-                            const name =
-                              names.find((n) => n.characterKey === k)?.name ?? k
-                            return (
-                              <SettingChip
-                                key={k}
-                                label={t('teamOpt.writer.burstOf', {
-                                  defaultValue: '{{name}} Burst',
-                                  name,
-                                })}
-                                value={
-                                  every === 2
-                                    ? t(
-                                        'teamOpt.kqm.calc.burstEvery2',
-                                        'Every 2nd'
-                                      )
-                                    : t(
-                                        'teamOpt.kqm.calc.burstEvery3',
-                                        'Every 3rd'
-                                      )
-                                }
-                                edited
-                                tip={t('teamOpt.writer.burstEveryTip', {
-                                  defaultValue:
-                                    'From the ER calculator: {{name}} uses the Burst in 1 of every {{count}} rotations, as the optimizer plays it. The timeline shows them together; in the other rotations, a fallback written as Q/N3 plays instead.',
-                                  name,
-                                  count: every,
-                                })}
-                              />
-                            )
-                          })}
+                      {keys
+                        .filter((k) =>
+                          result.rotation?.steps.some(
+                            (step) =>
+                              step.characterKey === k && hasBurst(step.actions)
+                          )
+                        )
+                        .map((k) => {
+                          const every = Math.round(burstEvery[k] ?? 1)
+                          const name =
+                            names.find((n) => n.characterKey === k)?.name ?? k
+                          const member = savedCalculator?.members[k]
+                          const set = !!member?.edited?.includes('burstEvery')
+                          return (
+                            <SettingChip
+                              key={k}
+                              label={t('teamOpt.writer.burstOf', {
+                                defaultValue: '{{name}} Burst',
+                                name,
+                              })}
+                              value={cadenceLabel(every)}
+                              edited={set}
+                              onClick={
+                                member
+                                  ? (event) =>
+                                      setCadenceMenu({
+                                        key: k,
+                                        anchor: event.currentTarget,
+                                      })
+                                  : undefined
+                              }
+                              tip={
+                                set
+                                  ? t('teamOpt.writer.burstEverySetTip', {
+                                      defaultValue:
+                                        'Set by you: {{name}} uses the Burst in 1 of every {{count}} rotations; in the others a fallback written as Q/N3 plays instead. Click to change it, or to go back to Auto.',
+                                      name,
+                                      count: Math.max(1, every),
+                                    })
+                                  : t('teamOpt.writer.burstEveryAutoTip', {
+                                      defaultValue:
+                                        'Auto: {{name}} uses the Burst as the rotation plays it, every rotation its cooldown allows ("Q?" included). Click to set it yourself.',
+                                      name,
+                                    })
+                              }
+                            />
+                          )
+                        })}
+                      <Menu
+                        anchorEl={cadenceMenu?.anchor}
+                        open={!!cadenceMenu}
+                        onClose={() => setCadenceMenu(undefined)}
+                      >
+                        {[undefined, 1, 2, 3].map((every) => {
+                          const key = cadenceMenu?.key
+                          const member = key && savedCalculator?.members[key]
+                          const set =
+                            !!member && !!member.edited?.includes('burstEvery')
+                          const selected =
+                            every === undefined
+                              ? !set
+                              : set &&
+                                Math.round(member?.burstEvery ?? 1) === every
+                          return (
+                            <MenuItem
+                              key={every ?? 'auto'}
+                              selected={selected}
+                              onClick={() => {
+                                if (key) pickCadence(key, every)
+                                setCadenceMenu(undefined)
+                              }}
+                            >
+                              {every === undefined
+                                ? t(
+                                    'teamOpt.writer.burstAuto',
+                                    'Auto (as the rotation plays it)'
+                                  )
+                                : cadenceLabel(every)}
+                            </MenuItem>
+                          )
+                        })}
+                      </Menu>
                       <SettingChip
                         label={t('teamOpt.timing.swap', 'Swap time')}
                         value={`${timing.swapFrames ?? DEFAULT_SWAP_FRAMES} f`}
@@ -2384,8 +2508,8 @@ function SettingChip({
   label: string
   value: string
   edited: boolean
-  onClick?: () => void
-  /** What it is, on hover or focus (a chip without a click) */
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void
+  /** What it is, on hover or focus */
   tip?: string
 }) {
   const chip = (
