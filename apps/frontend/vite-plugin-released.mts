@@ -70,7 +70,7 @@ export function stripBetaKeys(
 }
 
 /** The changelog's lines that name beta content are left out (the beta site keeps them) */
-function dropLinesNaming(entries: unknown, words: string[]): boolean {
+export function dropLinesNaming(entries: unknown, words: string[]): boolean {
   if (!Array.isArray(entries)) return false
   let changed = false
   for (const entry of entries)

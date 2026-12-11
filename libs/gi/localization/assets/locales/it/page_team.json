@@ -56,7 +56,8 @@
     "exportCopyFailed": "Non è stato possibile copiarla negli appunti: salvata come file",
     "exportAllBuilds": "Includi tutte le build salvate",
     "exportAllBuildsOn": "Tutte le build di questi personaggi",
-    "exportAllBuildsOff": "Solo la build che usa ogni membro"
+    "exportAllBuildsOff": "Solo la build che usa ogni membro",
+    "exportGcsim": "Configurazione gcsim…"
   },
   "exportModal": {
     "msg": "Dati della squadra copiati negli appunti.",
@@ -2966,7 +2967,8 @@
     "new": "Nuova build",
     "fromEquipped": "Copia dell'equipaggiamento attuale",
     "empty": "Build salvata vuota",
-    "noSaved": "Ancora nessuna build salvata"
+    "noSaved": "Ancora nessuna build salvata",
+    "gcsim": "gcsim"
   },
   "loadoutSettings": {
     "theorycraftBtn": "Theorycraft di questa build"
@@ -3028,5 +3030,15 @@
     "useBuildTip": "Tiene la build che scegli così com'è: l'equipaggiata o una build salvata",
     "conflictWeapon": "Arma",
     "conflictTip": "Un pezzo lo può indossare un solo personaggio: Ottimizza squadra lo lascia al primo, gli altri partono senza."
+  },
+  "gcsim": {
+    "title": "Esporta in gcsim",
+    "info": "Incolla queste righe in una configurazione di <2>gcsim</2>. Ogni membro è sulla build che usa qui; scegline un'altra tra le sue build per esportare quella.",
+    "onDirectStats": "Questa squadra usa la build Statistiche dirette: solo i totali, niente equipaggiamento da esportare",
+    "buildFor": "Build da esportare",
+    "noGear": "solo i totali, niente equipaggiamento da esportare",
+    "close": "Chiudi",
+    "copied": "Copiato",
+    "copy": "Copia"
   }
 }

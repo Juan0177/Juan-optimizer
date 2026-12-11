@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * KQM versions: a team of its own with members swapped, compared with its original
  * under the original's KQM settings (the user's ask: apples to apples).

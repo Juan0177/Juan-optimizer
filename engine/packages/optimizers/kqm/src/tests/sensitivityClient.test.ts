@@ -3,8 +3,16 @@
  * busy workers (one more worker beside them ran the tab out of memory): it starts once they have
  * been idle a whole look, ending them first, and steps aside while they are busy again
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { backgroundSensitivity } from '../sensitivityClient'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { SensitivityJob } from '../sensitivityJobs'
 
 const pools = vi.hoisted(() => ({
@@ -13,21 +21,6 @@ const pools = vi.hoisted(() => ({
   replaying: false,
   released: [] as string[],
 }))
-vi.mock('@genshin-optimizer/gi/solver', () => ({
-  kqmWorkersBusy: () => pools.searchesBusy,
-  releaseKqmWorkers: () => pools.released.push('searches'),
-}))
-vi.mock('../kqmBuildPool', () => ({
-  kqmBuildersBusy: () => pools.buildersBusy,
-  releaseKqmBuilders: () => pools.released.push('builders'),
-}))
-vi.mock('../kqmReplayClient', () => ({
-  kqmReplaysBusy: () => pools.replaying,
-}))
-vi.mock('@genshin-optimizer/engine/team', () => ({
-  databaseSnapshot: () => ({ key: 'snapshot', dbIndex: 1, entries: [] }),
-}))
-
 class FakeWorker {
   static made: FakeWorker[] = []
   posted: { jobs: unknown[] }[] = []
@@ -68,6 +61,35 @@ const start = () => {
   )
   return { on, stop }
 }
+
+let backgroundSensitivity: typeof import('../sensitivityClient.js')['backgroundSensitivity']
+
+beforeAll(async () => {
+  vi.resetModules()
+  vi.doMock('@genshin-optimizer/gi/solver', () => ({
+    kqmWorkersBusy: () => pools.searchesBusy,
+    releaseKqmWorkers: () => pools.released.push('searches'),
+  }))
+  vi.doMock('../kqmBuildPool', () => ({
+    kqmBuildersBusy: () => pools.buildersBusy,
+    releaseKqmBuilders: () => pools.released.push('builders'),
+  }))
+  vi.doMock('../kqmReplayClient', () => ({
+    kqmReplaysBusy: () => pools.replaying,
+  }))
+  vi.doMock('@genshin-optimizer/engine/team', () => ({
+    databaseSnapshot: () => ({ key: 'snapshot', dbIndex: 1, entries: [] }),
+  }))
+  ;({ backgroundSensitivity } = await import('../sensitivityClient.js'))
+})
+
+afterAll(() => {
+  vi.doUnmock('@genshin-optimizer/gi/solver')
+  vi.doUnmock('../kqmBuildPool')
+  vi.doUnmock('../kqmReplayClient')
+  vi.doUnmock('@genshin-optimizer/engine/team')
+  vi.resetModules()
+})
 
 describe('the sensitivity worker beside a KQM run', () => {
   beforeEach(() => {

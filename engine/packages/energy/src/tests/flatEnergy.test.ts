@@ -319,7 +319,21 @@ describe('flat Energy from constellations and passives', () => {
       members,
       2
     )
-    expect(energy.nightsoulBursts).toBeGreaterThan(0)
+    // (one Nightsoul Burst a 16.3 s rotation: Mavuika's, 754 frames apart, past the 12 s a team
+    // of two Natlan members waits between them)
+    expect(energy.nightsoulBursts).toBe(1)
+    const settings = defaultEnergyCalculator(members)
+    settings.nightsoulBursts = energy.nightsoulBursts
+    const base = calculateEnergyRecharge(members, settings, {})
+    const scroll = calculateEnergyRecharge(members, settings, {}, undefined, {
+      Citlali: { ScrollOfTheHeroOfCinderCity: 2 },
+    })
+    expect(
+      scroll.members.Citlali!.flatEnergy - base.members.Citlali!.flatEnergy
+    ).toBeCloseTo(6, 9)
+    expect(scroll.members.Mavuika!.flatEnergy).toBe(
+      base.members.Mavuika!.flatEnergy
+    )
   })
 
   it('Raiden: Musou Isshin restores Energy to the whole party, 5 times, growing with her ER', () => {

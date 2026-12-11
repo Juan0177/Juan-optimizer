@@ -172,23 +172,42 @@ From the engine root:
 node tools/check.mjs                       dependencies, cycles, file sizes, source rules, changelog
 npx biome check .                          lint and format
 npx nx run-many -t typecheck --projects='engine-*' --parallel=1
-npx nx run engine-sim:test -- --maxWorkers=1
+npx nx run-many -t test --projects='engine-*' --parallel=1      the fast tier
+yarn test:slow                             the slow tier, before a release
 ```
 
-Use Node 24 (`.nvmrc`); Node 26 replaces jsdom's `localStorage` and breaks tests. All of these
-must pass before a commit. Run test projects one at a time with one worker: the
-full suites are memory heavy.
+Use Node 24 (`.nvmrc`). All of these must pass before a commit. Run test projects one at a time:
+the suites are memory heavy. Cap workers with `--maxWorkers` only: `--minWorkers` with shared
+modules (below) makes vitest exit while a file still runs and leaves its worker behind.
 
 ## Tests
 
-- Tests live in each package's `src/tests/` (fixtures in `src/tests/fixtures/`), or next to the
-  file as `<name>.test.ts` for unit tests.
+- Where: each package's `src/tests/`, in a folder per subject (`sim`: `syntax/`, `play/`, `kits/`
+  by element, `gear/` by weapon type and sets, `reactions/`, `shields/`, `frames/`, `tools/`;
+  `team`: `kits/`, `gear/`, `play/`, `enemy/`), fixtures in `src/tests/fixtures/`; a unit test
+  next to its file as `<name>.test.ts`. Add a case to the suite of its subject, not a new file:
+  a character's behaviour goes in its element's `kits/` suite.
+- Tiers, chosen by file name and `TEST_TIER` (`tools/testTier.mjs`):
+  - `<name>.test.ts`, fast: every commit and CI. A test takes well under 2 s.
+  - `<name>.slow.test.ts`, slow (`TEST_TIER=slow`, `yarn test:slow`): exhaustive oracles, whole
+    optimizer runs, every template. Before a release. Keep a cheap slice of the same check in the
+    fast tier (a few seeds, cases or teams) and put the rest here, sharing the check through a
+    helper in `src/tests/` (`customRollsOracle.ts`, `playedTeams.ts`, `invariantsSuite.ts`).
+  - `<name>.tool.test.ts`, tools (`TEST_TIER=tools`): reports and comparisons driven by env vars
+    (`GCSIM_TEAM`, `KQM_DB`, `GEAR_OUT`, ...). Never in CI.
+- Modules are shared between the files a worker runs (`isolate: false`): a test leaves no module
+  state behind it. A test that mocks a module loads what it tests anew (`vi.resetModules`,
+  `vi.doMock`, `await import`) and resets the modules after (see `kqmErTargets.test.ts`); a
+  hoisted `vi.mock` would miss modules another file loaded first.
+- Shared helpers: `sim/src/tests/kit.ts` (`play`, `names`, `elementsOf`, `hitsOf`, ...) plays a
+  written rotation; use it instead of a local wrapper around `simulateRotation`.
 - Every bug fix comes with a test that fails without it. Every behaviour change updates or adds
   a test.
 - Damage and timing fixtures record their source (game files, gcsim, kqmsim, or a KQM sheet)
   in the test name or the fixture.
-- Snapshots are not used for numbers; assert the values with an explicit tolerance.
-- Restructuring simulation code: `GEAR_OUT=<dir> npx vitest run src/tests/gearCharacterization.test.ts`
+- Assert what the test's name says: the count, value or frame, not that something is above 0.
+  Snapshots are not used for numbers; assert the values with an explicit tolerance.
+- Restructuring simulation code: `TEST_TIER=tools GEAR_OUT=<dir> npx vitest run src/tests/tools/gearCharacterization.tool.test.ts`
   in `packages/sim` writes every hit and buff window of about 1,500 runs (six teams, each set and
   weapon the gear code names, worn by each member and as candidates). Write it before and after
   and compare the two directories: a pure restructuring leaves them byte-identical. Without

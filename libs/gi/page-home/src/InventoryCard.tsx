@@ -3,48 +3,60 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
-import { ImgIcon } from '@genshin-optimizer/common/ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
-import {
-  artifactAsset,
-  imgAssets,
-  weaponAsset,
-} from '@genshin-optimizer/gi/assets'
-import type {
-  ArtifactSetKey,
-  CharacterKey,
-  WeaponKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   allElementKeys,
   allWeaponTypeKeys,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { getCharEle, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import {
-  ElementIcon,
-  FlowerIcon,
-  SlotIcon,
-} from '@genshin-optimizer/gi/svgicons'
+import { coreStats, getCharEle } from '@genshin-optimizer/gi/stats'
+import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import {
-  bentoActionTileSx,
-  MemberArt,
-  TeamCard,
-  TeamIcon,
-  TILE,
-} from '@genshin-optimizer/gi/ui'
+import { bentoActionTileSx, TeamIcon, TILE } from '@genshin-optimizer/gi/ui'
 import PeopleIcon from '@mui/icons-material/People'
-import { alpha, Box, Button, ButtonBase, Grid, Typography } from '@mui/material'
+import { alpha, Box, ButtonBase, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
+
+// Artwork maps (libs/gi/assets, char-cards) and TeamCard are only needed once the user actually has
+// inventory/teams: lazy-loading them keeps a first-time empty-inventory load tiny and fast.
+const CharacterArt = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.CharacterArt }))
+)
+const ArtifactTileArt = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.ArtifactTileArt }))
+)
+const WeaponTileArt = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTileArt }))
+)
+const WeaponTypeIcon = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTypeIcon }))
+)
+const HomeElementIcon = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.HomeElementIcon }))
+)
+const HomeSlotIcon = lazy(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.HomeSlotIcon }))
+)
+const RecentTeams = lazy(() =>
+  import('./RecentTeams.js').then((m) => ({ default: m.RecentTeams }))
+)
+
+const iconPlaceholder = (
+  <Box
+    component="span"
+    aria-hidden
+    sx={{ width: 16, height: 16, display: 'inline-block' }}
+  />
+)
 
 /** Inventory at a glance: one tile per collection (count + breakdown) and the latest teams. */
 export default function InventoryCard() {
   const { t } = useTranslation(['page_home', 'ui'])
-  const navigate = useNavigate()
   const database = useDatabase()
   const charKeys = useDataManagerKeys(database.chars)
   const weapons = useDataManagerValues(database.weapons)
@@ -57,7 +69,7 @@ export default function InventoryCard() {
   const charTally = objKeyMap(allElementKeys, () => 0)
   charKeys.forEach((ck) => charTally[getCharEle(ck)]++)
   const weaponTally = objKeyMap(allWeaponTypeKeys, () => 0)
-  weapons.forEach((w) => weaponTally[getWeaponStat(w.key).weaponType]++)
+  weapons.forEach((w) => weaponTally[coreStats.weapon.data[w.key].weaponType]++)
   const slotTally = objKeyMap(allArtifactSlotKeys, () => 0)
   arts.forEach((art) => slotTally[art.slotKey]++)
   const setTally: Partial<Record<ArtifactSetKey, number>> = {}
@@ -90,7 +102,8 @@ export default function InventoryCard() {
     teamLead
   const topWeapon = weapons.reduce<WeaponKey | undefined>(
     (best, w) =>
-      !best || getWeaponStat(w.key).rarity > getWeaponStat(best).rarity
+      !best ||
+      coreStats.weapon.data[w.key].rarity > coreStats.weapon.data[best].rarity
         ? w.key
         : best,
     undefined
@@ -129,11 +142,24 @@ export default function InventoryCard() {
             icon={<PeopleIcon />}
             label={t('ui:tabs.characters')}
             count={charKeys.length}
-            art={featured && <CharacterArt characterKey={featured} />}
+            art={
+              featured && (
+                <Suspense fallback={null}>
+                  <CharacterArt characterKey={featured} />
+                </Suspense>
+              )
+            }
             breakdown={allElementKeys.map(
               (ele) =>
                 !!charTally[ele] && (
-                  <Breakdown key={ele} icon={<ElementIcon ele={ele} />}>
+                  <Breakdown
+                    key={ele}
+                    icon={
+                      <Suspense fallback={iconPlaceholder}>
+                        <HomeElementIcon ele={ele} />
+                      </Suspense>
+                    }
+                  >
                     {charTally[ele]}
                   </Breakdown>
                 )
@@ -146,7 +172,13 @@ export default function InventoryCard() {
             icon={<TeamIcon />}
             label={t('ui:tabs.teams')}
             count={teamIds.length}
-            art={teamLead && <CharacterArt characterKey={teamLead} />}
+            art={
+              teamLead && (
+                <Suspense fallback={null}>
+                  <CharacterArt characterKey={teamLead} />
+                </Suspense>
+              )
+            }
             breakdown={
               <Typography variant="body2" color="text.secondary">
                 {t('inventoryCard.loadouts', { count: numLoadouts })}
@@ -160,11 +192,24 @@ export default function InventoryCard() {
             icon={<FlowerIcon />}
             label={t('ui:tabs.artifacts')}
             count={arts.length}
-            art={topSet && <ItemArt src={artifactAsset(topSet, 'flower')} />}
+            art={
+              topSet && (
+                <Suspense fallback={null}>
+                  <ArtifactTileArt setKey={topSet} />
+                </Suspense>
+              )
+            }
             breakdown={allArtifactSlotKeys.map(
               (slot) =>
                 !!slotTally[slot] && (
-                  <Breakdown key={slot} icon={<SlotIcon slotKey={slot} />}>
+                  <Breakdown
+                    key={slot}
+                    icon={
+                      <Suspense fallback={iconPlaceholder}>
+                        <HomeSlotIcon slotKey={slot} />
+                      </Suspense>
+                    }
+                  >
                     {slotTally[slot]}
                   </Breakdown>
                 )
@@ -177,13 +222,23 @@ export default function InventoryCard() {
             icon={<AnvilIcon />}
             label={t('ui:tabs.weapons')}
             count={weapons.length}
-            art={topWeapon && <ItemArt src={weaponAsset(topWeapon)} />}
+            art={
+              topWeapon && (
+                <Suspense fallback={null}>
+                  <WeaponTileArt weaponKey={topWeapon} />
+                </Suspense>
+              )
+            }
             breakdown={allWeaponTypeKeys.map(
               (wt) =>
                 !!weaponTally[wt] && (
                   <Breakdown
                     key={wt}
-                    icon={<ImgIcon src={imgAssets.weaponTypes[wt]} />}
+                    icon={
+                      <Suspense fallback={iconPlaceholder}>
+                        <WeaponTypeIcon weaponType={wt} />
+                      </Suspense>
+                    }
                   >
                     {weaponTally[wt]}
                   </Breakdown>
@@ -193,39 +248,9 @@ export default function InventoryCard() {
         </Box>
       </Box>
       {recentTeamIds.length > 0 && (
-        <Box sx={{ mt: 3 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-            }}
-          >
-            <SectionTitle>{t('inventoryCard.recentTeams')}</SectionTitle>
-            <Button
-              size="small"
-              variant="text"
-              color="inherit"
-              component={RouterLink}
-              to="/teams"
-              sx={{ color: 'text.secondary' }}
-            >
-              {t('inventoryCard.allTeams')}
-            </Button>
-          </Box>
-          <Grid container spacing={1.5} columns={{ xs: 1, md: 2 }}>
-            {recentTeamIds.map((teamId) => (
-              <Grid item key={teamId} xs={1}>
-                <TeamCard
-                  teamId={teamId}
-                  onClick={(ck) =>
-                    navigate(ck ? `/teams/${teamId}/${ck}` : `/teams/${teamId}`)
-                  }
-                />
-              </Grid>
-            ))}
-          </Grid>
-        </Box>
+        <Suspense fallback={null}>
+          <RecentTeams teamIds={recentTeamIds} />
+        </Suspense>
       )}
     </Box>
   )
@@ -347,55 +372,6 @@ const scrimSx = {
   pointerEvents: 'none',
   background: `linear-gradient(90deg, ${TILE} 0%, ${alpha(TILE, 0.9)} 30%, ${alpha(TILE, 0.35)} 62%, ${alpha(TILE, 0.1)} 100%)`,
 } as const
-
-function CharacterArt({ characterKey }: { characterKey: CharacterKey }) {
-  return (
-    <MemberArt
-      characterKey={characterKey}
-      zoom={2.6}
-      byHeight
-      anchorX={0.76}
-      anchorY={0.44}
-      sizes="460px"
-      className="member-art"
-    />
-  )
-}
-
-/** A weapon's or artifact's picture, large on the tile's right */
-function ItemArt({ src }: { src: string }) {
-  return (
-    <Box
-      aria-hidden
-      className="member-art"
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-        background: `radial-gradient(60% 90% at 80% 50%, ${alpha(giTokens.parchment, 0.06)}, transparent 70%)`,
-      }}
-    >
-      <Box
-        component="img"
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        sx={{
-          position: 'absolute',
-          right: '4%',
-          top: '50%',
-          height: '125%',
-          width: 'auto',
-          maxWidth: 'none',
-          translate: '0 -50%',
-          filter: 'drop-shadow(0 12px 24px rgba(0, 0, 0, .5))',
-        }}
-      />
-    </Box>
-  )
-}
 
 function Breakdown({
   icon,

@@ -10,6 +10,7 @@ import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay } from '../../util/getCalcDisplay'
 import { resolveInfo } from '../../util/resolveInfo'
 import { WeaponName, WeaponPassiveDesc, WeaponPassiveName } from './WeaponTrans'
@@ -22,6 +23,7 @@ const hairline = `1px solid ${giTokens.hairline}`
  * stats, then its passive at that refinement
  */
 export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
+  useTranslation('keymap')
   const sheet = getWeaponSheet(weapon.key)
   const uiData = useMemo(
     () => sheet && computeUIData([sheet.data, dataObjForWeapon(weapon)]),

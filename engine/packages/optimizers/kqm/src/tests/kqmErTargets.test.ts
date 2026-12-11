@@ -5,29 +5,40 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { describe, expect, it, vi } from 'vitest'
-import { optimizeTeamKqm } from '../kqm'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import { kqmWeapons } from '../kqmWeapons'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
 
-// (the ER calculator with no target for Shenhe: a member a timed trace has no requirement for)
-vi.mock('@genshin-optimizer/engine/energy', async (orig) => {
-  const energy = (await orig()) as typeof Energy
-  return {
-    ...energy,
-    solverEnergyTargets: (
-      ...args: Parameters<typeof Energy.solverEnergyTargets>
-    ) => {
-      const { [shenhe]: _, ...rest } = energy.solverEnergyTargets(...args)
-      return rest
-    },
-  }
-})
+/**
+ * KQM loaded anew with an ER calculator that has no target for Shenhe (a member a timed trace has
+ * no requirement for); other files in the worker may have loaded it with the real one
+ */
+async function kqmWithoutShenheTarget() {
+  vi.resetModules()
+  vi.doMock('@genshin-optimizer/engine/energy', async (orig) => {
+    const energy = (await orig()) as typeof Energy
+    return {
+      ...energy,
+      solverEnergyTargets: (
+        ...args: Parameters<typeof Energy.solverEnergyTargets>
+      ) => {
+        const { [shenhe]: _, ...rest } = energy.solverEnergyTargets(...args)
+        return rest
+      },
+    }
+  })
+  const { optimizeTeamKqm } = await import('../kqm.js')
+  vi.doUnmock('@genshin-optimizer/engine/energy')
+  return optimizeTeamKqm
+}
 
 describe('KQM with the ER calculator', () => {
+  afterAll(() => vi.resetModules())
+
   it('gives a member the calculator has no target for no requirement', async () => {
+    const optimizeTeamKqm = await kqmWithoutShenheTarget()
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     for (const [key, weapon] of [
       [ayaka, 'MistsplitterReforged'],

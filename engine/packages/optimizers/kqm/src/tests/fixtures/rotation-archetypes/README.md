@@ -35,8 +35,7 @@ fresh output directory after rebuilding the native binary. `--teams=id,id` selec
 The separate structural/regression tests run without the native executable:
 
 ```sh
-node_modules/.bin/vitest run --config libs/gi/ui/vitest.config.mts \
-  libs/gi/ui/src/tests/rotationArchetypes.test.ts
+cd engine/packages/optimizers/kqm && npx vitest run src/tests/rotationArchetypes.test.ts
 ```
 
 ## What is measured

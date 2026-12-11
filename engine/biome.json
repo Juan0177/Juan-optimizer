@@ -195,7 +195,7 @@
         "packages/model/util/src/artifact/rollProbabilityUtil.ts",
         "packages/optimizers/character/src/GOSolver/bounds/polyUB.test.ts",
         "packages/optimizers/character/src/common.test.ts",
-        "packages/optimizers/team/src/tests/gcsimCompare.test.ts"
+        "packages/optimizers/team/src/tests/gcsimCompare.tool.test.ts"
       ],
       "linter": {
         "rules": {

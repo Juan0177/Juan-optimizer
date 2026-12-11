@@ -21,7 +21,7 @@ const nativeLanguages = {
   vi: 'Tiếng Việt',
 }
 export default function LanguageCard() {
-  const { t, i18n } = useTranslation(['ui', 'settings'])
+  const { t, i18n } = useTranslation(['ui', 'settings', 'languages'])
   const onSetLanguage = (lang) => () => i18n.changeLanguage(lang)
   const currentLang = i18n.languages[0]
   return (

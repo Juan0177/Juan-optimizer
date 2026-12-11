@@ -22,15 +22,41 @@ const languages = [
 ]
 
 describe('Stygian Onslaught names', () => {
-  it('names every boss and season in every language', () => {
-    for (const lang of languages) {
-      const names = JSON.parse(
-        readFileSync(join(locales, lang, 'stygian.json'), 'utf8')
-      )
-      for (const boss of stygianBosses)
-        expect(names.boss[boss.id], `${lang} ${boss.id}`).toBeTruthy()
-      for (const season of stygianSeasons)
-        expect(names.season[season.id], `${lang} ${season.id}`).toBeTruthy()
+  const read = (lang: string) =>
+    JSON.parse(readFileSync(join(locales, lang, 'stygian.json'), 'utf8')) as {
+      boss: Record<string, string>
+      season: Record<string, string>
     }
+  const english = read('en')
+  const entries = [
+    ...stygianBosses.map((b) => ['boss', b.id] as const),
+    ...stygianSeasons.map((s) => ['season', s.id] as const),
+  ]
+
+  it.each(
+    languages
+  )('names every boss and season in %s, never by its id', (lang) => {
+    const names = read(lang)
+    for (const [kind, id] of entries) {
+      const name = names[kind][id]
+      expect(
+        typeof name === 'string' && name.trim().length > 0,
+        `${kind} ${id}`
+      ).toBe(true)
+      expect(name, `${kind} ${id}`).not.toBe(id)
+    }
+  })
+
+  it.each([
+    'chs',
+    'cht',
+    'ja',
+    'ko',
+    'ru',
+    'th',
+  ])('translates every name in %s, none left in English', (lang) => {
+    const names = read(lang)
+    for (const [kind, id] of entries)
+      expect(names[kind][id], `${kind} ${id}`).not.toBe(english[kind][id])
   })
 })

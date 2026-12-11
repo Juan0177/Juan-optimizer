@@ -1,5 +1,6 @@
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin'
 import { defineConfig } from 'vitest/config'
+import { testTier } from '../../../tools/testTier.mjs'
 
 export default defineConfig({
   root: __dirname,
@@ -8,8 +9,9 @@ export default defineConfig({
   test: {
     watch: false,
     globals: true,
+    isolate: false,
     environment: 'node',
-    include: ['src/**/*.test.ts', 'src/**/*.test.mts'],
+    ...testTier('src/**/*', 'ts,mts'),
     reporters: ['default'],
   },
 })

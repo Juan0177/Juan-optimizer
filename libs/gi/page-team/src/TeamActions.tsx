@@ -1,5 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { downloadJson } from '@genshin-optimizer/common/ui'
+import { downloadJson, ImgIcon } from '@genshin-optimizer/common/ui'
 import type {
   ArtCharDatabase,
   LoadoutDataExportSetting,
@@ -30,6 +30,8 @@ import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import gcsimIcon from './CharacterDisplay/Tabs/TabTheorycraft/gcsim.png'
+import { GcsimDialog } from './gcsim/GcsimDialog'
 
 /** Export / duplicate / delete, next to the team's name on every tab of the team page. */
 export function TeamActions({ teamId }: { teamId: string }) {
@@ -39,6 +41,7 @@ export function TeamActions({ teamId }: { teamId: string }) {
   const team = useTeam(teamId)!
   const noChars = team.loadoutData.every((id) => !id)
   const [showDel, onShowDel, onHideDel] = useBoolState()
+  const [showGcsim, onShowGcsim, onHideGcsim] = useBoolState()
   const [exportAnchor, setExportAnchor] = useState<HTMLElement>()
   // (each member's build in use, or every build of the characters)
   const [allBuilds, setAllBuilds] = useState(false)
@@ -146,6 +149,19 @@ export function TeamActions({ teamId }: { teamId: string }) {
             {t('teamSettings.exportFile', 'Save as file')}
           </ListItemText>
         </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExportAnchor(undefined)
+            onShowGcsim()
+          }}
+        >
+          <ListItemIcon>
+            <ImgIcon src={gcsimIcon} />
+          </ListItemIcon>
+          <ListItemText>
+            {t('teamSettings.exportGcsim', 'gcsim config…')}
+          </ListItemText>
+        </MenuItem>
         <Divider />
         <MenuItem
           role="menuitemcheckbox"
@@ -179,6 +195,7 @@ export function TeamActions({ teamId }: { teamId: string }) {
           />
         </MenuItem>
       </Menu>
+      <GcsimDialog open={showGcsim} onClose={onHideGcsim} teamId={teamId} />
       <ActionButton
         compact={compact}
         icon={<ContentCopyIcon />}

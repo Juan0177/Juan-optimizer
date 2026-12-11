@@ -3,24 +3,22 @@
  * run that asked for its next problems after a minute of searching started every builder again
  * beside its busy search workers, and the renderer ran out of memory (Team 14's crash)
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { KqmBuildCommand } from '../kqmBuildPool'
-import { kqmProblemBuilder, releaseKqmBuilders } from '../kqmBuildPool'
 
 const searches = vi.hoisted(() => ({ busy: false }))
-vi.mock('@genshin-optimizer/gi/solver', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@genshin-optimizer/gi/solver')>()),
-  kqmWorkersBusy: () => searches.busy,
-}))
 const snapshotSpy = vi.hoisted(() =>
   vi.fn(() => ({ key: 'snapshot', dbIndex: 1, entries: {} }))
 )
-vi.mock('@genshin-optimizer/engine/team', () => ({
-  databaseSnapshot: snapshotSpy,
-}))
-vi.mock('../investment', () => ({ runInvestmentJob: vi.fn() }))
-vi.mock('../kqmBuild', () => ({ buildKqmProblem: vi.fn() }))
-
 class FakeWorker {
   static made: FakeWorker[] = []
   posted: KqmBuildCommand[] = []
@@ -48,6 +46,33 @@ const live = () => FakeWorker.made.filter((w) => !w.terminated)
 const settings = {} as Parameters<
   ReturnType<typeof kqmProblemBuilder>['build']
 >[2]
+
+let kqmProblemBuilder: typeof import('../kqmBuildPool.js')['kqmProblemBuilder']
+let releaseKqmBuilders: typeof import('../kqmBuildPool.js')['releaseKqmBuilders']
+
+beforeAll(async () => {
+  vi.resetModules()
+  vi.doMock('@genshin-optimizer/gi/solver', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@genshin-optimizer/gi/solver')>()),
+    kqmWorkersBusy: () => searches.busy,
+  }))
+  vi.doMock('@genshin-optimizer/engine/team', () => ({
+    databaseSnapshot: snapshotSpy,
+  }))
+  vi.doMock('../investment', () => ({ runInvestmentJob: vi.fn() }))
+  vi.doMock('../kqmBuild', () => ({ buildKqmProblem: vi.fn() }))
+  ;({ kqmProblemBuilder, releaseKqmBuilders } = await import(
+    '../kqmBuildPool.js'
+  ))
+})
+
+afterAll(() => {
+  vi.doUnmock('@genshin-optimizer/gi/solver')
+  vi.doUnmock('@genshin-optimizer/engine/team')
+  vi.doUnmock('../investment')
+  vi.doUnmock('../kqmBuild')
+  vi.resetModules()
+})
 
 describe("a KQM run's builders", () => {
   beforeEach(() => {

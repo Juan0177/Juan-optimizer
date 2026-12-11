@@ -49,7 +49,7 @@ import { CharacterView } from './CharacterView'
 
 const rarties = [5, 4] as const
 export default function TabCharacter() {
-  const { t } = useTranslation('ui')
+  const { t } = useTranslation(['ui', 'charNames_gen'])
   const database = useDatabase()
   const archive = useDataEntryBase(database.displayArchive)
   const handleRarity = handleMultiSelect([...rarties])

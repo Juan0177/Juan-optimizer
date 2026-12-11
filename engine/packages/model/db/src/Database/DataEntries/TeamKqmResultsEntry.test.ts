@@ -56,7 +56,7 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
       highest: true,
     }
     const run = saved()
-    run.run.teamOpt = {
+    run.run['teamOpt'] = {
       ...initTeamOpt(),
       kqm: { refinement5: 1, refinement4: 5, memberStandards: { Flins: own } },
     } as TeamKqmSavedRun['run']['teamOpt']

@@ -222,7 +222,7 @@ type Character = {
   support?: string
 }
 
-/** One character's entry in seo-builds.json (see tools/seo-builds/generate.test.ts) */
+/** One character's entry in seo-builds.json (see tools/seo-builds/generate.tool.test.ts) */
 type ComputedBuild = {
   /** for characters with several builds: what tells them apart, e.g. "Stellar Swirl team" */
   variant?: string

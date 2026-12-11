@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.78.0",
+    "date": "2026-12-11",
+    "new": [
+      "Builds: export to gcsim from a team's Export menu, with any of each member's builds, or from the Builds window, ready to paste without comments."
+    ],
+    "improved": [
+      "The site opens much faster on a first visit."
+    ],
+    "fixed": [
+      "Theorycraft: the gcsim export uses the build's own level, constellation and talents."
+    ]
+  },
+  {
     "version": "1.77.0",
     "date": "2026-12-10",
     "improved": [

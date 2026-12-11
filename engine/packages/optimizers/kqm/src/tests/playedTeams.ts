@@ -84,6 +84,13 @@ export const teams: {
   },
 ]
 
+export type PlayedTeam = (typeof teams)[number]
+
+/** Two cheap kinds (an infused Freeze team, an amplifying one) for every run, the rest slow */
+const FAST = ['Frozen, infusion', 'Vaporize']
+export const fastTeams = teams.filter((t) => FAST.includes(t.name))
+export const slowTeams = teams.filter((t) => !FAST.includes(t.name))
+
 /** Sets with effects the rotation plays, worn by the members in turn */
 const WORN: ArtifactSetKey[] = [
   'NoblesseOblige',

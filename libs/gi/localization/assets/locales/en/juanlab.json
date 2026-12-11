@@ -140,6 +140,39 @@
     },
     "entries": [
       {
+        "date": "2026-12-11",
+        "title": "Update to Stellar Optimizer 1.78.0",
+        "summary": "Stellar Optimizer 1.78.0 arrives: builds export to gcsim from a team's Export menu and the Builds window, and the site opens much faster on a first visit.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**gcsim**: builds export to a gcsim config from a team's Export menu (every member) or from the Builds window (one member), with any of each member's saved builds; the lines are ready to paste, without comments."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The site opens much faster on a first visit: fewer files to download at start, while windows, home page art and the full changelog load only when they are needed."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Theorycraft**: the gcsim export uses the build's own level, constellation and talents, not the character's.",
+              "If the crash screen cannot load, a plain one with a Reload button shows in its place instead of a blank page."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The Feedback panel, now split in two parts that load only when it opens, still sends messages to JuanLab (a public GitHub issue and Discord), with details off by default and the issue's link after sending.",
+              "The gcsim export's 10 new texts and the plain crash screen are in Italian."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-10",
         "title": "Update to Stellar Optimizer 1.77.0",
         "summary": "Stellar Optimizer 1.76.9 to 1.77.0 arrive: KQM's Versions picture says which settings its results were run under, a new release of the site no longer reloads open pages, and Full searches no longer get stuck.",

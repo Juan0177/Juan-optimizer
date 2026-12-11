@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * Ping in the rotation writer: a swap waits on the server (a round trip), so ping sets the swap
  * time (gcsim: frames = ping ms × 2 × 60 / 1000; KQM standard 12 frames ≈ 100 ms). Ping and swap
