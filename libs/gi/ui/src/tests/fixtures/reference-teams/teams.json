@@ -1,0 +1,1937 @@
+{
+  "version": 1,
+  "name": "Reference teams · 2024–2026",
+  "researchedOn": "2026-11-29",
+  "assumptions": {
+    "level": 90,
+    "talent": 10,
+    "enemyLevel": 100,
+    "enemyResistance": 10,
+    "swapFrames": 12,
+    "maxCooldownWaitSeconds": 0.25
+  },
+  "nativeReference": {
+    "repository": "https://github.com/KQM-git/kqmsim",
+    "revision": "99df3e1d097772a232df13b07e4150781132e257",
+    "iterations": 200,
+    "repeats": 4,
+    "comparisonTolerance": 0.05,
+    "notes": "Identical fixed builds and input order. Four full repeats in native. Iansan movement is 6 m per action in both simulators. Burst energy is ignored."
+  },
+  "builds": {
+    "Sandrone": {
+      "character": "Sandrone",
+      "weapon": ["MailedFlower", 5],
+      "sets": {
+        "DisenchantmentInDeepShadow": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Mitya": {
+      "character": "Mitya",
+      "weapon": ["EtherlightSpindlelute", 5],
+      "sets": {
+        "GildedDreams": 2,
+        "WanderersTroupe": 2
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "eleMas": 6,
+        "critRate_": 6,
+        "critDMG_": 4,
+        "enerRech_": 4
+      }
+    },
+    "Anastasya": {
+      "character": "Anastasya",
+      "weapon": ["Silverdawn", 1],
+      "sets": {
+        "DisenchantmentInDeepShadow": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "YaeMiko": {
+      "character": "YaeMiko",
+      "weapon": ["TheWidsith", 5],
+      "sets": {
+        "DisenchantmentInDeepShadow": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Danica": {
+      "character": "Danica",
+      "weapon": ["TorrentsOfSpring", 1],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "def_",
+        "goblet": "def_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 6,
+        "def_": 2,
+        "enerRech_": 6
+      }
+    },
+    "Odette": {
+      "character": "Odette",
+      "weapon": ["FinaleOfTheDeep", 5],
+      "sets": {
+        "HeartOfTheFurnace": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Qiqi": {
+      "character": "Qiqi",
+      "weapon": ["FavoniusSword", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "atk_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Diona": {
+      "character": "Diona",
+      "weapon": ["FavoniusWarbow", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "hp_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 8,
+        "critRate_": 8
+      }
+    },
+    "Beidou": {
+      "character": "Beidou",
+      "weapon": ["FavoniusGreatsword", 5],
+      "sets": {
+        "EmblemOfSeveredFate": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "electro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Alyosha": {
+      "character": "Alyosha",
+      "weapon": ["FavoniusLance", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "atk_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Valeriy": {
+      "character": "Valeriy",
+      "weapon": ["FinaleOfTheDeep", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "electro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Escoffier": {
+      "character": "Escoffier",
+      "weapon": ["Deathmatch", 1],
+      "sets": {
+        "GoldenTroupe": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Vesna": {
+      "character": "Vesna",
+      "weapon": ["Emberwell", 1],
+      "sets": {
+        "ScarletProof": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Vodyanitsa": {
+      "character": "Vodyanitsa",
+      "weapon": ["ThrillingTalesOfDragonSlayers", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "hp_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 8,
+        "critRate_": 8
+      }
+    },
+    "VodyanitsaAmber": {
+      "character": "Vodyanitsa",
+      "weapon": ["PrototypeAmber", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "hp_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 8,
+        "critRate_": 8
+      }
+    },
+    "Faruzan": {
+      "character": "Faruzan",
+      "weapon": ["FavoniusWarbow", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "anemo_dmg_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "TravelerCryo": {
+      "character": "TravelerCryo",
+      "weapon": ["FavoniusSword", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      },
+      "constellation": 2
+    },
+    "Sucrose": {
+      "character": "Sucrose",
+      "weapon": ["SacrificialFragments", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "eleMas": 4,
+        "enerRech_": 10
+      }
+    },
+    "SucroseEr": {
+      "character": "Sucrose",
+      "weapon": ["SacrificialFragments", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "YumemizukiMizuki": {
+      "character": "YumemizukiMizuki",
+      "weapon": ["TheWidsith", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "eleMas": 4,
+        "enerRech_": 10
+      }
+    },
+    "Zibai": {
+      "character": "Zibai",
+      "weapon": ["FluteOfEzpitzal", 5],
+      "sets": {
+        "NightOfTheSkysUnveiling": 4
+      },
+      "mains": {
+        "sands": "def_",
+        "goblet": "def_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "critDMG_": 8,
+        "def_": 2,
+        "enerRech_": 2
+      }
+    },
+    "Linnea": {
+      "character": "Linnea",
+      "weapon": ["Slingshot", 5],
+      "sets": {
+        "AubadeOfMorningstarAndMoon": 4
+      },
+      "mains": {
+        "sands": "def_",
+        "goblet": "def_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "def_": 2,
+        "enerRech_": 4
+      }
+    },
+    "Illuga": {
+      "character": "Illuga",
+      "weapon": ["FavoniusLance", 5],
+      "sets": {
+        "SilkenMoonsSerenade": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "Columbina": {
+      "character": "Columbina",
+      "weapon": ["PrototypeAmber", 5],
+      "sets": {
+        "AubadeOfMorningstarAndMoon": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 4,
+        "critRate_": 6,
+        "critDMG_": 6
+      }
+    },
+    "ColumbinaNoblesse": {
+      "character": "Columbina",
+      "weapon": ["PrototypeAmber", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 4,
+        "critRate_": 6,
+        "critDMG_": 6
+      }
+    },
+    "Aino": {
+      "character": "Aino",
+      "weapon": ["FavoniusGreatsword", 5],
+      "sets": {
+        "AubadeOfMorningstarAndMoon": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "eleMas": 6,
+        "enerRech_": 8,
+        "critRate_": 6
+      }
+    },
+    "AinoCrystallize": {
+      "character": "Aino",
+      "weapon": ["FavoniusGreatsword", 5],
+      "sets": {
+        "SilkenMoonsSerenade": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "eleMas": 6,
+        "enerRech_": 8,
+        "critRate_": 6
+      }
+    },
+    "Nefer": {
+      "character": "Nefer",
+      "weapon": ["DawningFrost", 5],
+      "sets": {
+        "NightOfTheSkysUnveiling": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "eleMas": 4,
+        "critRate_": 6,
+        "critDMG_": 8,
+        "enerRech_": 2
+      }
+    },
+    "Lauma": {
+      "character": "Lauma",
+      "weapon": ["EtherlightSpindlelute", 5],
+      "sets": {
+        "DeepwoodMemories": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "eleMas": 4,
+        "enerRech_": 10
+      }
+    },
+    "LaumaSilken": {
+      "character": "Lauma",
+      "weapon": ["EtherlightSpindlelute", 5],
+      "sets": {
+        "SilkenMoonsSerenade": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "eleMas": 4,
+        "enerRech_": 10
+      }
+    },
+    "Nahida": {
+      "character": "Nahida",
+      "weapon": ["SacrificialFragments", 5],
+      "sets": {
+        "DeepwoodMemories": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "eleMas": 6,
+        "critRate_": 6,
+        "critDMG_": 6,
+        "enerRech_": 2
+      }
+    },
+    "Nilou": {
+      "character": "Nilou",
+      "weapon": ["KeyOfKhajNisut", 1],
+      "sets": {
+        "TenacityOfTheMillelith": 2,
+        "VourukashasGlow": 2
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "hp_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 8,
+        "critRate_": 8
+      }
+    },
+    "Flins": {
+      "character": "Flins",
+      "weapon": ["ProspectorsShovel", 5],
+      "sets": {
+        "NightOfTheSkysUnveiling": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "critDMG_": 8,
+        "atk_": 2,
+        "enerRech_": 2
+      }
+    },
+    "Ineffa": {
+      "character": "Ineffa",
+      "weapon": ["ProspectorsShovel", 5],
+      "sets": {
+        "SilkenMoonsSerenade": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "critDMG_": 6,
+        "atk_": 2,
+        "enerRech_": 4
+      }
+    },
+    "VarkaPyro": {
+      "character": "Varka",
+      "weapon": ["SerpentSpine", 1],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "VarkaCryo": {
+      "character": "Varka",
+      "weapon": ["SerpentSpine", 1],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "VarkaHydro": {
+      "character": "Varka",
+      "weapon": ["TidalShadow", 5],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "VarkaElectro": {
+      "character": "Varka",
+      "weapon": ["SerpentSpine", 1],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "electro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Durin": {
+      "character": "Durin",
+      "weapon": ["MoonweaversDawn", 1],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "pyro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Prune": {
+      "character": "Prune",
+      "weapon": ["FavoniusCodex", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "Nicole": {
+      "character": "Nicole",
+      "weapon": ["ThrillingTalesOfDragonSlayers", 5],
+      "sets": {
+        "CelestialGift": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "atk_",
+        "circlet": "atk_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Shenhe": {
+      "character": "Shenhe",
+      "weapon": ["MissiveWindspear", 5],
+      "sets": {
+        "GladiatorsFinale": 2,
+        "ShimenawasReminiscence": 2
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "atk_",
+        "circlet": "atk_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Mona": {
+      "character": "Mona",
+      "weapon": ["ThrillingTalesOfDragonSlayers", 5],
+      "sets": {
+        "CelestialGift": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "hydro_dmg_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "enerRech_": 8,
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4
+      }
+    },
+    "Venti": {
+      "character": "Venti",
+      "weapon": ["FavoniusWarbow", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "Fischl": {
+      "character": "Fischl",
+      "weapon": ["TheStringless", 1],
+      "sets": {
+        "GoldenTroupe": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "electro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Iansan": {
+      "character": "Iansan",
+      "weapon": ["FavoniusLance", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "atk_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "Lohen": {
+      "character": "Lohen",
+      "weapon": ["Deathmatch", 1],
+      "sets": {
+        "ADayCarvedFromRisingWinds": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "EscoffierFreeze": {
+      "character": "Escoffier",
+      "weapon": ["SacrificersStaff", 5],
+      "sets": {
+        "GoldenTroupe": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Neuvillette": {
+      "character": "Neuvillette",
+      "weapon": ["PrototypeAmber", 5],
+      "sets": {
+        "MarechausseeHunter": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hydro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "hp_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Furina": {
+      "character": "Furina",
+      "weapon": ["FleuveCendreFerryman", 5],
+      "sets": {
+        "GoldenTroupe": 4
+      },
+      "mains": {
+        "sands": "hp_",
+        "goblet": "hp_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "critDMG_": 6,
+        "hp_": 2,
+        "enerRech_": 4
+      }
+    },
+    "Xilonen": {
+      "character": "Xilonen",
+      "weapon": ["FavoniusSword", 5],
+      "sets": {
+        "ScrollOfTheHeroOfCinderCity": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "def_",
+        "circlet": "heal_"
+      },
+      "rolls": {
+        "enerRech_": 8,
+        "def_": 4,
+        "critRate_": 8
+      }
+    },
+    "KaedeharaKazuha": {
+      "character": "KaedeharaKazuha",
+      "weapon": ["FavoniusSword", 5],
+      "sets": {
+        "ViridescentVenerer": 4
+      },
+      "mains": {
+        "sands": "eleMas",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "eleMas": 4,
+        "enerRech_": 10
+      }
+    },
+    "Mavuika": {
+      "character": "Mavuika",
+      "weapon": ["TidalShadow", 5],
+      "sets": {
+        "ObsidianCodex": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "pyro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Citlali": {
+      "character": "Citlali",
+      "weapon": ["ThrillingTalesOfDragonSlayers", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "Bennett": {
+      "character": "Bennett",
+      "weapon": ["SapwoodBlade", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "hp_",
+        "circlet": "heal_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 8,
+        "critRate_": 8
+      }
+    },
+    "Skirk": {
+      "character": "Skirk",
+      "weapon": ["FinaleOfTheDeep", 5],
+      "sets": {
+        "FinaleOfTheDeepGalleries": 4
+      },
+      "mains": {
+        "sands": "atk_",
+        "goblet": "cryo_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "critRate_": 6,
+        "critDMG_": 8,
+        "atk_": 4,
+        "enerRech_": 2
+      }
+    },
+    "Yelan": {
+      "character": "Yelan",
+      "weapon": ["FavoniusWarbow", 5],
+      "sets": {
+        "EmblemOfSeveredFate": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "hydro_dmg_",
+        "circlet": "critDMG_"
+      },
+      "rolls": {
+        "hp_": 4,
+        "enerRech_": 4,
+        "critRate_": 8,
+        "critDMG_": 4
+      }
+    },
+    "IllugaNoblesse": {
+      "character": "Illuga",
+      "weapon": ["FavoniusLance", 5],
+      "sets": {
+        "NoblesseOblige": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "eleMas",
+        "circlet": "eleMas"
+      },
+      "rolls": {
+        "critRate_": 8,
+        "eleMas": 4,
+        "enerRech_": 8
+      }
+    },
+    "AlyoshaFurnace": {
+      "character": "Alyosha",
+      "weapon": ["FavoniusLance", 5],
+      "sets": {
+        "HeartOfTheFurnace": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "atk_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "critRate_": 4,
+        "critDMG_": 4,
+        "atk_": 4,
+        "enerRech_": 8
+      }
+    },
+    "BeidouTenacity": {
+      "character": "Beidou",
+      "weapon": ["FavoniusGreatsword", 5],
+      "sets": {
+        "TenacityOfTheMillelith": 4
+      },
+      "mains": {
+        "sands": "enerRech_",
+        "goblet": "atk_",
+        "circlet": "critRate_"
+      },
+      "rolls": {
+        "enerRech_": 8,
+        "critRate_": 6,
+        "critDMG_": 4,
+        "atk_": 2
+      }
+    }
+  },
+  "teams": [
+    {
+      "id": "sandrone_yae",
+      "name": "Sandrone Conduct · Yae and Escoffier",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "YaeMiko", "Odette", "Escoffier"],
+      "rotation": "YaeMiko E E E -> Odette E E -> Escoffier E -> Sandrone 3[CA E] Q",
+      "sources": [
+        [
+          "Prydwen",
+          "https://www.prydwen.gg/genshin-impact/characters/sandrone"
+        ],
+        ["KQM", "https://keqingmains.com/q/sandrone-quickguide/"]
+      ],
+      "guideSeconds": 20.5,
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 178469,
+        "seconds": 19.03,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "sandrone_mitya",
+      "name": "Sandrone Conduct · Mitya and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "Mitya", "Odette", "YaeMiko"],
+      "rotation": "Odette E E -> YaeMiko E E E -> Mitya E -> Sandrone 3[CA E] Q",
+      "sources": [
+        [
+          "Mobalytics Sandrone TC",
+          "https://mobalytics.gg/genshin-impact/teams/sandrone-sc"
+        ]
+      ],
+      "opener": "YaeMiko E E E -> Odette E E -> Mitya E -> Sandrone 3[CA E] Q",
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 196148,
+        "seconds": 19.03,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "sandrone_qiqi",
+      "name": "Sandrone Conduct · Qiqi and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "YaeMiko", "Qiqi", "Escoffier"],
+      "rotation": "YaeMiko E E E -> Escoffier E -> Qiqi E -> Sandrone 3[CA E] Q",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/sandrone"]
+      ],
+      "guideSeconds": 18,
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 130775,
+        "seconds": 18.13,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "sandrone_diona_beidou",
+      "name": "Sandrone Conduct · Diona and Beidou",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "Diona", "AlyoshaFurnace", "BeidouTenacity"],
+      "rotation": "Diona hE -> Alyosha E Q -> Beidou E Q N2 -> Diona Q -> Sandrone CA E Q 2[CA E]",
+      "sources": [
+        [
+          "GameWith Sandrone team guide",
+          "https://gamewith.net/genshin-impact/article/show/76359"
+        ]
+      ],
+      "notes": "GameWith lineup and Sandrone combo. Diona shields early and Bursts directly before Sandrone. Beidou weaves two normals to trigger Stormbreaker while the cooldown clears. The Skill is a tap for a reproducible no-counter run.",
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 110483,
+        "seconds": 21.32,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "sandrone_danica_yae",
+      "name": "Sandrone Conduct · Danica and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "Danica", "YaeMiko", "Odette"],
+      "rotation": "YaeMiko E E E -> Odette E E -> Danica Q -> Sandrone CA E Q 2[CA E]",
+      "sources": [
+        [
+          "Icy Veins Danica teams",
+          "https://www.icy-veins.com/genshin-impact/danica-team-guide"
+        ],
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/sandrone"]
+      ],
+      "opener": "Danica E -> YaeMiko E E E -> Odette E E -> Danica Q -> Sandrone CA E Q 2[CA E]",
+      "status": "provisional",
+      "notes": "Pre-release team. Danica setup follows the beta cast order adapted to Yae.",
+      "reaction": "stellarConduct"
+    },
+    {
+      "id": "sandrone_danica_tsaritsa",
+      "name": "Sandrone Conduct · Danica and Tsaritsa",
+      "archetype": "Stellar Conduct",
+      "members": ["Sandrone", "Danica", "Odette", "Anastasya"],
+      "rotation": "Odette E E -> Anastasya E Q -> Danica Q -> Sandrone CA E Q 2[CA E]",
+      "sources": [
+        [
+          "Gwisted",
+          "https://gwisted.com/games/genshin-impact/calculations/e4f08c79-dc0c-4f0a-ab24-bf9360232ca4"
+        ]
+      ],
+      "opener": "Danica E -> Odette E E -> Anastasya E Q -> Danica Q -> Sandrone CA E Q 2[CA E]",
+      "status": "provisional",
+      "guideSeconds": 22.5,
+      "published": {
+        "dps": 231460,
+        "source": 0,
+        "assumptions": "November 18 beta calculation. Four C0 five-stars and partial build details."
+      },
+      "reaction": "stellarConduct"
+    },
+    {
+      "id": "mitya_yae",
+      "name": "Mitya Conduct · Yae and Valeriy",
+      "archetype": "Stellar Conduct",
+      "members": ["Mitya", "YaeMiko", "Odette", "Valeriy"],
+      "rotation": "YaeMiko E E E -> Odette E E -> Valeriy E Q CA -> Mitya hE CA Q CA N3 CA N2",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/mitya"]
+      ],
+      "guideSeconds": 19.8,
+      "notes": "Prydwen’s hold Skill and three Charged Attack windows. N3 after the second CA and N2 at the end cover the 18s hold Skill cooldown. Charged Attacks consume the beacons available.",
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 157997,
+        "seconds": 19.47,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "mitya_qiqi",
+      "name": "Mitya Conduct · Qiqi and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Mitya", "YaeMiko", "Qiqi", "Valeriy"],
+      "rotation": "YaeMiko E E E -> Qiqi E N2 -> Valeriy E Q CA -> Mitya hE CA Q CA N3 CA N2",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/mitya"]
+      ],
+      "guideSeconds": 18.75,
+      "notes": "Prydwen’s Qiqi setup, with N2 to let Herald connect, and the same normal-attack weave between and after Mitya’s Charged Attacks.",
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 114865,
+        "seconds": 19.42,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "mitya_diona",
+      "name": "Mitya Conduct · Diona and Sucrose",
+      "archetype": "Stellar Conduct",
+      "members": ["Mitya", "Diona", "Valeriy", "Sucrose"],
+      "rotation": "Mitya hE -> Diona hE -> Valeriy Q E CA -> Sucrose E Q? -> Diona Q? -> Mitya CA Q CA N1 -> Valeriy E? -> Sucrose E?/N1 -> Diona E? -> Mitya CA N3",
+      "sources": [
+        [
+          "GameWith Mitya team guide",
+          "https://gamewith.net/genshin-impact/article/show/78076"
+        ],
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/mitya"],
+        [
+          "Mobalytics Mitya advanced rotations",
+          "https://mobalytics.gg/genshin-impact/characters/mitya-build-guide"
+        ]
+      ],
+      "reaction": "stellarConduct",
+      "notes": "Mobalytics’ split field time. Mitya sets the core up first, returns for two Charged Attacks with his Burst, then returns again after the support refresh. Finish with N3 so Diona’s late tap Skill can recover before her next hold.",
+      "replay": {
+        "dps": 94209,
+        "seconds": 23.27,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "mitya_beidou",
+      "name": "Mitya Conduct · Beidou and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Mitya", "YaeMiko", "Odette", "Beidou"],
+      "rotation": "YaeMiko E E E -> Odette E E -> Beidou E N3 Q -> Mitya hE CA Q CA N3 CA N2",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/mitya"],
+        [
+          "GameWith Mitya team guide",
+          "https://gamewith.net/genshin-impact/article/show/78076"
+        ]
+      ],
+      "status": "adapted",
+      "notes": "Beidou replaces Valeriy. E N3 Q occupies her cooldown, and Mitya uses normal strings to trigger Stormbreaker between Charged Attacks.",
+      "reaction": "stellarConduct",
+      "replay": {
+        "dps": 125609,
+        "seconds": 20.76,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "mitya_danica",
+      "name": "Mitya Conduct · Danica and Odette",
+      "archetype": "Stellar Conduct",
+      "members": ["Mitya", "Danica", "Odette", "Alyosha"],
+      "rotation": "Alyosha E Q -> Odette E E -> Danica Q -> Mitya hE CA Q CA N3 CA N2",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/mitya"],
+        [
+          "Icy Veins Danica teams",
+          "https://www.icy-veins.com/genshin-impact/danica-team-guide"
+        ]
+      ],
+      "opener": "Danica E -> Alyosha E Q -> Odette E E -> Danica Q -> Mitya hE CA Q CA N2 CA",
+      "status": "provisional",
+      "notes": "Pre-release support setup. Mitya keeps the published hold Skill and Charged Attack sequence, with a normal string after the last CA to finish the cooldown.",
+      "reaction": "stellarConduct"
+    },
+    {
+      "id": "tsaritsa_conduct_mitya",
+      "name": "Tsaritsa Conduct · Danica and Mitya",
+      "archetype": "Stellar Conduct",
+      "members": ["Anastasya", "Danica", "Odette", "Mitya"],
+      "rotation": "Mitya E -> Danica Q -> Odette E E -> Anastasya hE Q 2[N5 D] E E E",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ]
+      ],
+      "opener": "Danica E -> Mitya E -> Danica Q -> Odette E E -> Anastasya hE Q 2[N5 D] E E E",
+      "status": "provisional",
+      "notes": "Pre-release showcase adaptation using the repository rotation template. Honor / enhanced normals use estimated timings.",
+      "reaction": "stellarConduct"
+    },
+    {
+      "id": "tsaritsa_conduct_yae",
+      "name": "Tsaritsa Conduct · Danica and Yae",
+      "archetype": "Stellar Conduct",
+      "members": ["Anastasya", "Danica", "Odette", "YaeMiko"],
+      "rotation": "Odette E E -> YaeMiko E E E -> Danica Q -> Anastasya hE Q 2[N3 D] 2[N3 E] 2[N3 D] N2",
+      "sources": [
+        [
+          "Gwisted beta calculation",
+          "https://gwisted.com/games/genshin-impact/calculations/ab302524-ef26-4c42-a1a7-f912b4c427d5"
+        ],
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ]
+      ],
+      "opener": "Danica E -> Odette E E -> YaeMiko E E E -> Danica Q -> Anastasya hE Q 2[N3 D] 2[N3 E] 2[N3 D] N2",
+      "status": "provisional",
+      "notes": "The fixture and November 18 beta rotation both use C1 Yae. Tsaritsa’s Honor animation timings are estimated.",
+      "reaction": "stellarConduct",
+      "guideSeconds": 20.5,
+      "published": {
+        "dps": 286145,
+        "source": 0,
+        "assumptions": "November 18 beta. Yae Miko at C1, other members C0 and partial build details."
+      }
+    },
+    {
+      "id": "tsaritsa_conduct_alyosha",
+      "name": "Tsaritsa Conduct · Danica and Alyosha",
+      "archetype": "Stellar Conduct",
+      "members": ["Anastasya", "Danica", "Odette", "Alyosha"],
+      "rotation": "Alyosha E Q -> Danica Q -> Odette E E -> Anastasya hE Q 2[N5 D] E E E",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ]
+      ],
+      "opener": "Danica E -> Alyosha E Q -> Danica Q -> Odette E E -> Anastasya hE Q 2[N5 D] E E E",
+      "status": "provisional",
+      "notes": "Pre-release showcase adaptation using the repository rotation template. Honor / enhanced normals use estimated timings.",
+      "reaction": "stellarConduct"
+    },
+    {
+      "id": "tsaritsa_conduct_diona",
+      "name": "Tsaritsa Conduct · Danica and Diona",
+      "archetype": "Stellar Conduct",
+      "status": "provisional",
+      "reaction": "stellarConduct",
+      "members": ["Anastasya", "Danica", "Diona", "Mitya"],
+      "rotation": "Mitya E -> Diona hE Q? -> Danica Q -> Anastasya hE Q 2[N5 D] E E E",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ],
+        [
+          "GameWith Mitya team guide",
+          "https://gamewith.net/genshin-impact/article/show/78076"
+        ]
+      ],
+      "opener": "Danica E -> Mitya E -> Diona hE Q? -> Danica Q -> Anastasya hE Q 2[N5 D] E E E",
+      "notes": "Pre-release support substitution. The Tsaritsa guide supplies the on-field combo; the second source documents the support slot in another Conduct team."
+    },
+    {
+      "id": "tsaritsa_conduct_qiqi",
+      "name": "Tsaritsa Conduct · Danica and Qiqi",
+      "archetype": "Stellar Conduct",
+      "status": "provisional",
+      "reaction": "stellarConduct",
+      "members": ["Anastasya", "Danica", "Qiqi", "Mitya"],
+      "rotation": "Mitya E -> Qiqi E -> Danica Q -> Anastasya hE Q 2[N5 D] E E E",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ],
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/sandrone"]
+      ],
+      "opener": "Danica E -> Mitya E -> Qiqi E -> Danica Q -> Anastasya hE Q 2[N5 D] E E E",
+      "notes": "Pre-release support substitution. The Tsaritsa guide supplies the on-field combo; the second source documents the support slot in another Conduct team."
+    },
+    {
+      "id": "tsaritsa_conduct_beidou",
+      "name": "Tsaritsa Conduct · Danica and Beidou",
+      "archetype": "Stellar Conduct",
+      "status": "provisional",
+      "reaction": "stellarConduct",
+      "members": ["Anastasya", "Danica", "Beidou", "Odette"],
+      "rotation": "Odette E E -> Danica Q -> Beidou E Q -> Anastasya hE Q 2[N5 D] E E E",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ],
+        [
+          "GameWith Sandrone team guide",
+          "https://gamewith.net/genshin-impact/article/show/76359"
+        ]
+      ],
+      "opener": "Danica E -> Odette E E -> Danica Q -> Beidou E Q -> Anastasya hE Q 2[N5 D] E E E",
+      "notes": "Pre-release support substitution. The Tsaritsa guide supplies the on-field combo; the second source documents the support slot in another Conduct team."
+    },
+    {
+      "id": "sandrone_swirl",
+      "name": "Sandrone Swirl · Sucrose",
+      "archetype": "Stellar Swirl",
+      "members": ["Sandrone", "Odette", "TravelerCryo", "SucroseEr"],
+      "rotation": "Odette E E -> TravelerCryo E -> Sucrose N1 E? D Q? -> Sandrone CA E [Q CA E]?/[CA E CA E] -> Sucrose N1 E? -> TravelerCryo CA Q",
+      "sources": [
+        [
+          "Prydwen",
+          "https://www.prydwen.gg/genshin-impact/characters/sandrone"
+        ],
+        [
+          "Mobalytics Stellar Swirl",
+          "https://mobalytics.gg/genshin-impact/guides/stellar-swirl"
+        ]
+      ],
+      "guideSeconds": 22.5,
+      "reaction": "stellarSwirl",
+      "notes": "Prydwen support order with the short Stellar Swirl carry window. Use two CA–Skill pairs with Burst when ready and three pairs on the no-Burst branch. Sucrose’s Anemo normals maintain Swirl when her Skill is on cooldown.",
+      "replay": {
+        "dps": 105125,
+        "seconds": 18.02,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "tsaritsa_swirl",
+      "name": "Tsaritsa Swirl · Sucrose",
+      "archetype": "Stellar Swirl",
+      "members": ["Anastasya", "Odette", "TravelerCryo", "SucroseEr"],
+      "rotation": "Odette E E -> TravelerCryo E Q -> Sucrose E D Q -> Anastasya hE Q 2[N5 D] E E E -> Sucrose N3 E?",
+      "sources": [
+        [
+          "Gwisted Tsaritsa kit and teams",
+          "https://gwisted.com/games/genshin-impact/characters/tsaritsa"
+        ],
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/sandrone"]
+      ],
+      "status": "provisional",
+      "notes": "Pre-release candidate using the Sandrone support shell. Sucrose refreshes Swirl with N3 and a ready Skill after Tsaritsa. Exact-match rotation evidence is pending.",
+      "reaction": "stellarSwirl"
+    },
+    {
+      "id": "vesna_swirl",
+      "name": "Vesna Swirl · Faruzan and Vodyanitsa",
+      "archetype": "Stellar Swirl",
+      "members": ["Vesna", "Odette", "Faruzan", "Vodyanitsa"],
+      "rotation": "Odette E E -> Faruzan E CA Q -> Vodyanitsa E -> Vesna E E E [Q E]?/[N3 CA E] 2[N3 CA E] -> Faruzan N2",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/vesna"],
+        ["KQM", "https://keqingmains.com/q/vodyanitsa-quickguide/"],
+        [
+          "Mobalytics Vodyanitsa team guide",
+          "https://mobalytics.gg/genshin-impact/characters/vodyanitsa-build-guide"
+        ]
+      ],
+      "guideSeconds": 19,
+      "reaction": "stellarSwirl",
+      "notes": "Prydwen’s support order and Vesna stance. Faruzan aims for particles. If Vesna’s Burst is unavailable, N3 CA supplies the Sword Essence for that enhanced Skill. Faruzan closes with N2 before the next setup.",
+      "replay": {
+        "dps": 153479,
+        "seconds": 19.1,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "mizuki_swirl",
+      "name": "Mizuki Swirl · Sucrose and Cryo Traveler",
+      "archetype": "Stellar Swirl",
+      "members": ["YumemizukiMizuki", "Odette", "TravelerCryo", "Sucrose"],
+      "rotation": "Odette E E -> TravelerCryo E CA Q -> Sucrose N1 E? D -> YumemizukiMizuki E W8 (Dreamdrifter ticks) Q? -> Sucrose N1 E? D",
+      "sources": [
+        [
+          "Prydwen",
+          "https://www.prydwen.gg/genshin-impact/characters/yumemizuki-mizuki"
+        ],
+        [
+          "Mobalytics Stellar Swirl TC",
+          "https://mobalytics.gg/genshin-impact/guides/stellar-swirl"
+        ]
+      ],
+      "guideSeconds": 21.1,
+      "notes": "Mizuki remains on-field for eight seconds of Dreamdrifter ticks. Sucrose uses Anemo normals to refresh Swirl and casts each Skill only when a charge is ready.",
+      "reaction": "stellarSwirl",
+      "replay": {
+        "dps": 105152,
+        "seconds": 18.17,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "zibai_columbina",
+      "name": "Zibai Crystallize · Columbina",
+      "archetype": "Lunar Crystallize",
+      "members": ["Zibai", "Linnea", "Illuga", "ColumbinaNoblesse"],
+      "rotation": "Columbina E Q -> Linnea E -> Illuga Q E -> Zibai E N4 E N1 Q E N4 E N4 E",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/zibai"],
+        [
+          "Gwisted",
+          "https://gwisted.com/games/genshin-impact/calculations/406555aa-7cf6-484e-ae23-6c848e66738b"
+        ]
+      ],
+      "guideSeconds": 18.8,
+      "published": {
+        "dps": 176300,
+        "source": 1,
+        "assumptions": "Same roster with different equipment and 18.3s cycle."
+      },
+      "reaction": "lunarCrystallize",
+      "replay": {
+        "dps": 168109,
+        "seconds": 18.3,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "zibai_aino",
+      "name": "Zibai Crystallize · Aino",
+      "archetype": "Lunar Crystallize",
+      "members": ["Zibai", "Linnea", "IllugaNoblesse", "AinoCrystallize"],
+      "rotation": "Aino E -> Illuga E Q -> Linnea E N1 -> Aino Q N1 -> Zibai E N1 Q E N4 E N4 E N4 E -> Aino E -> Illuga E Q -> Linnea E N1 -> Aino Q N1 -> Zibai E N4 E N4 E N4 E N4 E",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/zibai"]
+      ],
+      "guideSeconds": 18.5,
+      "notes": "Two-cycle Prydwen pattern, N1 Q on the Burst cycle and N4 on the other. Linnea and Aino each weave N1 so the next stance is ready. Prydwen’s Aino variant is 80% of its Columbina comparison on that guide’s builds.",
+      "reaction": "lunarCrystallize",
+      "cycles": 2,
+      "replay": {
+        "dps": 125533,
+        "seconds": 18.43,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "nefer_columbina_sucrose",
+      "name": "Nefer Bloom · Columbina and Sucrose",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "Lauma", "Columbina", "Sucrose"],
+      "rotation": "Columbina E Q -> Lauma N1 Q hE -> Sucrose E -> Nefer E 3[CA D] E 2[CA D] CA Q? -> Columbina CA",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/nefer"],
+        [
+          "Gwisted",
+          "https://gwisted.com/games/genshin-impact/calculations/9e189e94-a0c0-49c2-899c-0e7ac1d09e1a"
+        ]
+      ],
+      "published": {
+        "dps": 148100,
+        "source": 1,
+        "assumptions": "Same roster with different gear and 21s cycle."
+      },
+      "guideSeconds": 17.5,
+      "notes": "Nefer’s frame model is estimated and omits A4 Slither Dew. Nefer Burst is optional on cooldown, roughly every other cycle. Columbina goes before Lauma so Lauma can use N1 to produce Verdant Dew before her hold Skill. Recheck relative rankings once Nefer’s timing and Dew model are validated.",
+      "status": "estimated",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 118788,
+        "seconds": 19.12,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "nefer_columbina_nahida",
+      "name": "Nefer Bloom · Columbina and Nahida",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "LaumaSilken", "Columbina", "Nahida"],
+      "rotation": "Columbina E Q -> Lauma N1 Q hE -> Nahida Q E -> Nefer E 3[CA D] E 2[CA D] CA Q? -> Columbina CA",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/nefer"],
+        [
+          "Gwisted",
+          "https://gwisted.com/games/genshin-impact/calculations/2fe473c8-7b8d-4a37-9941-25e05d6a861e"
+        ]
+      ],
+      "published": {
+        "dps": 150700,
+        "source": 1,
+        "assumptions": "Same roster with different gear and 17.5s cycle."
+      },
+      "guideSeconds": 18,
+      "notes": "Nefer’s frame model is estimated and omits A4 Slither Dew. Nefer Burst is optional on cooldown, roughly every other cycle. Columbina goes before Lauma so Lauma can use N1 to produce Verdant Dew before her hold Skill. Recheck relative rankings once Nefer’s timing and Dew model are validated.",
+      "status": "estimated",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 135498,
+        "seconds": 20.4,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "nefer_columbina_nilou",
+      "name": "Nefer Bloom · Columbina and Nilou",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "Lauma", "Columbina", "Nilou"],
+      "rotation": "Columbina E Q -> Lauma hE Q -> Nilou E N2 E -> Nefer E 3[CA D] E 3[CA D] -> Columbina CA D",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/nilou-quickguide/"],
+        ["KQM", "https://keqingmains.com/q/nefer-quickguide/"]
+      ],
+      "opener": "Lauma N1",
+      "status": "estimated",
+      "notes": "Nefer’s frame model is estimated and omits A4 Slither Dew.",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 129449,
+        "seconds": 18,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "nefer_aino_sucrose",
+      "name": "Nefer Bloom · Aino and Sucrose",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "Lauma", "Aino", "Sucrose"],
+      "rotation": "Lauma E Q -> Aino E Q -> Sucrose E -> Nefer E 3[CA D] Q? E 3[CA D]",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/nefer"]
+      ],
+      "guideSeconds": 18,
+      "status": "estimated",
+      "notes": "Nefer’s frame model is estimated and omits A4 Slither Dew.",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 99472,
+        "seconds": 16.85,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "nefer_aino_nahida",
+      "name": "Nefer Bloom · Aino and Nahida",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "LaumaSilken", "Aino", "Nahida"],
+      "rotation": "Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CA D] E CA D CA Q? CA D",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/nefer-quickguide/"],
+        ["KQM", "https://keqingmains.com/q/lauma-quickguide/"]
+      ],
+      "opener": "Nefer E",
+      "status": "estimated",
+      "notes": "Nefer’s frame model is estimated and omits A4 Slither Dew.",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 112572,
+        "seconds": 18.55,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "nefer_aino_nilou",
+      "name": "Nefer Bloom · Aino and Nilou",
+      "archetype": "Lunar Bloom",
+      "members": ["Nefer", "Lauma", "Aino", "Nilou"],
+      "rotation": "Aino E Q -> Lauma N1 E Q -> Nilou E N2 E -> Nefer E 3[CA] E 3[CA]",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/nilou-quickguide/"],
+        ["KQM", "https://keqingmains.com/q/lauma-quickguide/"],
+        ["KQM", "https://keqingmains.com/q/nefer-quickguide/"]
+      ],
+      "opener": "Nefer E",
+      "status": "adapted",
+      "notes": "Guide-supported Aino substitution. Lauma applies Dendro before her tap Skill and Nilou enters on the next step. Uncancelled Charged Attacks give Verdant Dew time to replenish. Nefer’s frame model is estimated and omits Slither Dew.",
+      "reaction": "lunarBloom",
+      "replay": {
+        "dps": 91709,
+        "seconds": 18,
+        "checkDps": false
+      }
+    },
+    {
+      "id": "flins_columbina",
+      "name": "Flins Charged · Columbina",
+      "archetype": "Lunar Charged",
+      "members": ["Flins", "Ineffa", "Columbina", "Sucrose"],
+      "rotation": "Ineffa Q -> Columbina E N1 -> Sucrose E N2 Q? -> Flins E E N4 D N3 Q N4 E Q N4 D N4 -> Sucrose N2 CA W8f -> Ineffa E N1 -> Columbina E Q -> Sucrose E N2 Q? -> Flins E E N4 D N3 Q N4 E Q N4 D N4 -> Sucrose N2 CA W8f -> Ineffa",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/flins-quickguide/"],
+        [
+          "Lightkeepers",
+          "https://lightkeepers.moe/teams/Columbina-Flins-Ineffa-Sucrose"
+        ]
+      ],
+      "published": {
+        "dps": 138000,
+        "source": 1,
+        "assumptions": "KQM artifact comparison, both polearms R5 Shovel, R5 Prototype Amber and R1 Sacrificial Fragments. The reference uses its own builds and script."
+      },
+      "notes": "Two-cycle sequence from the repository gcsim rotation template. The timing baseline is stored per two-cycle repeat. KQM guide setup is paired with the more detailed two-cycle input from the sim template.",
+      "reaction": "lunarCharged",
+      "cycles": 2,
+      "replay": {
+        "dps": 118599,
+        "seconds": 18.93,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "flins_aino",
+      "name": "Flins Charged · Aino",
+      "archetype": "Lunar Charged",
+      "members": ["Flins", "Ineffa", "Aino", "Sucrose"],
+      "rotation": "Ineffa E N1 -> Aino E Q -> Sucrose Q N1 E D -> Flins E N1 E N1 Q N4 D N4 D N2 E N1 Q N4 -> Sucrose N1 CA -> Ineffa E Q -> Aino E Q -> Sucrose N1 E D -> Flins E N1 E N1 Q N4 D N4 D N2 E N1 Q N4 -> Sucrose N1 CA -> Ineffa",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/flins-quickguide/"],
+        [
+          "Lightkeepers",
+          "https://lightkeepers.moe/teams/configs/Aino~C6~FavoniusGreatsword~R5__Flins~C0~ProspectorsShovel~R5__Ineffa~C0~ProspectorsShovel~R5__Sucrose~C6~SacrificialFragments~R5"
+        ]
+      ],
+      "published": {
+        "dps": 111400,
+        "source": 1,
+        "assumptions": "KQM artifact comparison, both polearms R5 Shovel, R5 Favonius Greatsword and R5 Sacrificial Fragments. The reference uses its own builds and script."
+      },
+      "notes": "Two-cycle sequence from the repository gcsim rotation template. The timing baseline is stored per two-cycle repeat.",
+      "reaction": "lunarCharged",
+      "cycles": 2,
+      "replay": {
+        "dps": 99372,
+        "seconds": 16.82,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "varka_pyro",
+      "name": "Varka · Pyro",
+      "archetype": "Varka Pyro",
+      "members": ["VarkaPyro", "Durin", "Prune", "Nicole"],
+      "rotation": "Durin E E Q -> Prune E Q -> Nicole E Q -> Varka E N4 CA N1 E 3[N1 CA] N1 E N1 CA",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/varka"],
+        ["KQM Sim config", "https://db.kqm.gg/db/BFKQFG6JTNcF"]
+      ],
+      "guideSeconds": 21.5,
+      "published": {
+        "dps": 136682,
+        "source": 1,
+        "assumptions": "Same roster with different gear and walk-cancel timing."
+      },
+      "reaction": "pyroSwirl",
+      "native": {
+        "dps": 111807,
+        "seconds": 21.57
+      },
+      "replay": {
+        "dps": 115954,
+        "seconds": 21.68,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "varka_cryo",
+      "name": "Varka · Cryo",
+      "archetype": "Varka Cryo",
+      "members": ["VarkaCryo", "Escoffier", "Shenhe", "Prune"],
+      "rotation": "Escoffier E -> Shenhe hE -> Prune E N2 Q -> Varka E N1 CA N4 E N4 E N1 CA",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/varka"],
+        ["KQM", "https://keqingmains.com/q/varka-quickguide/"]
+      ],
+      "guideSeconds": 16,
+      "reaction": "cryoSwirl",
+      "native": {
+        "dps": 78849,
+        "seconds": 17.22
+      },
+      "notes": "Prune uses N2 between Skill and Burst to cover her Burst cooldown while preserving Varka’s Cryo stance combo.",
+      "replay": {
+        "dps": 82065,
+        "seconds": 17.45,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "varka_electro",
+      "name": "Varka · Electro",
+      "archetype": "Varka Electro",
+      "members": ["VarkaElectro", "Venti", "Fischl", "Iansan"],
+      "rotation": "Iansan E Q -> Fischl E -> Venti Q E N2 -> Varka E N1 CA N4 E N4 E N1 CA -> Venti N1 E -> Fischl Q -> Iansan E Q -> Venti Q E N2 -> Varka E N1 CA N4 E N4 E N1 CA -> Venti N1 E",
+      "sources": [["KQM", "https://keqingmains.com/q/varka-quickguide/"]],
+      "notes": "Two-cycle KQM repeat alternates Fischl’s Skill and Burst. Venti uses N1 before his final Skill so it is ready. Iansan uses 6 m of movement per action.",
+      "reaction": "electroSwirl",
+      "cycles": 2,
+      "native": {
+        "dps": 70758,
+        "seconds": 19.42
+      },
+      "replay": {
+        "dps": 72895,
+        "seconds": 19.6,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "varka_hydro",
+      "name": "Varka · Hydro",
+      "archetype": "Varka Hydro",
+      "members": ["VarkaHydro", "VodyanitsaAmber", "Prune", "Mona"],
+      "rotation": "Vodyanitsa E -> Prune E Q -> Mona E Q N1 -> Varka E N4 CA N1 E 3[N1 CA] N1 E N1 CA",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/varka"],
+        ["Gscouter", "https://gscouter.net/teams/varka-prune-mona-vodyanitsa"]
+      ],
+      "guideSeconds": 21.67,
+      "published": {
+        "dps": 119816,
+        "source": 1,
+        "assumptions": "Same roster with different gear and rotation. Gscouter labels Vodyanitsa experimental."
+      },
+      "reaction": "hydroSwirl",
+      "native": {
+        "dps": 88135,
+        "seconds": 20.02
+      },
+      "replay": {
+        "dps": 90216,
+        "seconds": 20.15,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "lohen_freeze",
+      "name": "Lohen Freeze · Mona and Vodyanitsa",
+      "archetype": "Freeze",
+      "members": ["Lohen", "EscoffierFreeze", "VodyanitsaAmber", "Mona"],
+      "rotation": "Escoffier E -> Vodyanitsa E -> Mona E Q N3 -> Lohen E 15[N1 CA] N1 E",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/lohen-quickguide/"],
+        [
+          "Gscouter",
+          "https://gscouter.net/teams/lohen-escoffier-mona-vodyanitsa"
+        ],
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/lohen"]
+      ],
+      "published": {
+        "dps": 97290,
+        "source": 1,
+        "assumptions": "Same roster and long charged-attack sequence, with alternative gear. Gscouter labels Vodyanitsa experimental."
+      },
+      "notes": "KQM’s charged-attack sequence for low Will generation. This fixture uses C2 Mona. Prydwen’s C4 Mona variant targets 270% ER; the replay assumes Burst availability.",
+      "reaction": "frozen",
+      "native": {
+        "dps": 109150,
+        "seconds": 22.6
+      },
+      "replay": {
+        "dps": 109204,
+        "seconds": 22.77,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "neuvillette_xilonen",
+      "name": "Neuvillette · Furina and Xilonen",
+      "archetype": "Hydro Hypercarry",
+      "members": ["Neuvillette", "Furina", "Xilonen", "KaedeharaKazuha"],
+      "rotation": "Neuvillette E -> Furina E D -> Xilonen E Q N2 -> KaedeharaKazuha E P Q -> Furina Q -> Neuvillette CA E CA Q -> Xilonen E N2 -> KaedeharaKazuha E P -> Neuvillette 2[CA]",
+      "sources": [["KQM", "https://keqingmains.com/q/kazuha-quickguide/"]],
+      "era": 2024,
+      "reaction": "hydroSwirl",
+      "replay": {
+        "dps": 79712,
+        "seconds": 27.88,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "mavuika_melt",
+      "name": "Mavuika Melt · Citlali and Xilonen",
+      "archetype": "Melt",
+      "members": ["Mavuika", "Citlali", "Xilonen", "Bennett"],
+      "rotation": "Mavuika E N4 -> Xilonen E N2 -> Bennett E Q -> Citlali E Q N1 -> Mavuika Q C3F D C3F N2",
+      "sources": [
+        ["KQM", "https://keqingmains.com/q/citlali-quickguide/"],
+        ["KQM", "https://keqingmains.com/q/mavuika-quickguide/"]
+      ],
+      "era": 2025,
+      "reaction": "melt",
+      "notes": "KQM’s C3F D C3F Melt combo. Pre-buff Mavuika normals and Citlali N1 occupy the cooldown while keeping the Burst inside the buff setup.",
+      "replay": {
+        "dps": 73571,
+        "seconds": 18.27,
+        "checkDps": true
+      }
+    },
+    {
+      "id": "skirk_freeze",
+      "name": "Skirk Freeze · Furina and Yelan",
+      "archetype": "Freeze",
+      "members": ["Skirk", "Furina", "Escoffier", "Yelan"],
+      "rotation": "Furina E D N1 Q -> Yelan E Q -> Escoffier E N1 Q N1 -> Skirk E N5 Q N3 CA 3[N5]",
+      "sources": [
+        ["Prydwen", "https://www.prydwen.gg/genshin-impact/characters/skirk"],
+        ["KQM", "https://keqingmains.com/q/skirk-quickguide/"]
+      ],
+      "era": 2025,
+      "opener": "Skirk E N1",
+      "notes": "Skirk’s initial E N1 is a setup at the start. Recasting it before the supports every cycle stalls the main stance.",
+      "reaction": "frozen",
+      "replay": {
+        "dps": 114443,
+        "seconds": 21.52,
+        "checkDps": true
+      }
+    }
+  ]
+}

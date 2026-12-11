@@ -18,7 +18,14 @@
         "reportsDirectory": "{workspaceRoot}/coverage/{projectRoot}",
         "passWithNoTests": true
       },
-      "inputs": ["default", "^production"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/engine/tools/testTier.mjs",
+        {
+          "env": "TEST_TIER"
+        }
+      ],
       "cache": true
     },
     "publish": {
@@ -46,7 +53,14 @@
     },
     "@nx/vitest:test": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/engine/tools/testTier.mjs",
+        {
+          "env": "TEST_TIER"
+        }
+      ]
     }
   },
   "namedInputs": {

@@ -545,7 +545,6 @@ describe('upOpt makeSubstatNode(s)', () => {
       })
     })
   })
-  test('fresh/domain/strongbox', () => {})
   describe('reshape', () => {
     test('reshape/4line basic', () => {
       const [reshaped] = dustReshape(

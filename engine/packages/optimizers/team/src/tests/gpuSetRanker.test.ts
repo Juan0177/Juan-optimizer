@@ -5,8 +5,7 @@ import type {
   ArtifactsBySlot,
 } from '@genshin-optimizer/gi/solver'
 import { dynRead } from '@genshin-optimizer/gi/wr'
-import { describe, expect, it, vi } from 'vitest'
-import { initStatus, teamOptSolver } from '../runSolver'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const runs: { exhaustive?: boolean }[] = []
 
@@ -18,60 +17,80 @@ const slotArts = (id: string, er: number) =>
     ])
   ) as unknown as ArtifactsBySlot['values']
 
-vi.mock('@genshin-optimizer/gi/solver-tc', () => ({
-  compactArtifacts: (): ArtifactsBySlot => {
-    const a = slotArts('a', 0.2)
-    const b = slotArts('b', 0.3)
-    return {
-      base: { er: 0 },
-      values: Object.fromEntries(
-        allArtifactSlotKeys.map((slot) => [slot, [...a[slot], ...b[slot]]])
-      ) as ArtifactsBySlot['values'],
-    }
-  },
-}))
+let initStatus: typeof import('../runSolver.js')['initStatus']
+let teamOptSolver: typeof import('../runSolver.js')['teamOptSolver']
 
-vi.mock('@genshin-optimizer/gi/solver', async (orig) => {
-  const actual = (await orig()) as Record<string, unknown>
-  const pick = (subset: ArtifactsBySlot, suffix: string) =>
-    allArtifactSlotKeys.map(
-      (slot) =>
-        subset.values[slot].find((a) =>
-          a.id.endsWith(suffix)
-        ) as ArtifactBuildData
-    )
-  return {
-    ...actual,
-    optimizerGpuSupported: () => true,
-    GPUSolver: {
-      create: async () => ({
-        destroy: () => {},
-        run: async (
-          subset: ArtifactsBySlot,
-          _threshold: number,
-          _progress: unknown,
-          _collect: boolean,
-          _background: boolean,
-          options: { exhaustive?: boolean }
-        ) => {
-          runs.push(options)
-          // a build that meets the ER requirement in f32 but not in f64 wins the first sweep and
-          // cuts the second above the build that does meet it
-          const nearMiss = { arts: pick(subset, 'a'), values: [100, 0.9999995] }
-          const meets = { arts: pick(subset, 'b'), values: [80, 1.5] }
-          return options.exhaustive
-            ? { ok: true, tested: 2, failed: 0, candidates: [nearMiss, meets] }
-            : {
-                ok: true,
-                tested: 2,
-                failed: 0,
-                candidates: [nearMiss],
-                raised: true,
-              }
-        },
-      }),
+beforeAll(async () => {
+  vi.resetModules()
+  vi.doMock('@genshin-optimizer/gi/solver-tc', () => ({
+    compactArtifacts: (): ArtifactsBySlot => {
+      const a = slotArts('a', 0.2)
+      const b = slotArts('b', 0.3)
+      return {
+        base: { er: 0 },
+        values: Object.fromEntries(
+          allArtifactSlotKeys.map((slot) => [slot, [...a[slot], ...b[slot]]])
+        ) as ArtifactsBySlot['values'],
+      }
     },
-  }
+  }))
+  vi.doMock('@genshin-optimizer/gi/solver', async (orig) => {
+    const actual = (await orig()) as Record<string, unknown>
+    const pick = (subset: ArtifactsBySlot, suffix: string) =>
+      allArtifactSlotKeys.map(
+        (slot) =>
+          subset.values[slot].find((a) =>
+            a.id.endsWith(suffix)
+          ) as ArtifactBuildData
+      )
+    return {
+      ...actual,
+      optimizerGpuSupported: () => true,
+      GPUSolver: {
+        create: async () => ({
+          destroy: () => {},
+          run: async (
+            subset: ArtifactsBySlot,
+            _threshold: number,
+            _progress: unknown,
+            _collect: boolean,
+            _background: boolean,
+            options: { exhaustive?: boolean }
+          ) => {
+            runs.push(options)
+            // a build that meets the ER requirement in f32 but not in f64 wins the first sweep and
+            // cuts the second above the build that does meet it
+            const nearMiss = {
+              arts: pick(subset, 'a'),
+              values: [100, 0.9999995],
+            }
+            const meets = { arts: pick(subset, 'b'), values: [80, 1.5] }
+            return options.exhaustive
+              ? {
+                  ok: true,
+                  tested: 2,
+                  failed: 0,
+                  candidates: [nearMiss, meets],
+                }
+              : {
+                  ok: true,
+                  tested: 2,
+                  failed: 0,
+                  candidates: [nearMiss],
+                  raised: true,
+                }
+          },
+        }),
+      },
+    }
+  })
+  ;({ initStatus, teamOptSolver } = await import('../runSolver.js'))
+})
+
+afterAll(() => {
+  vi.doUnmock('@genshin-optimizer/gi/solver-tc')
+  vi.doUnmock('@genshin-optimizer/gi/solver')
+  vi.resetModules()
 })
 
 describe('the WebGPU set ranker', () => {

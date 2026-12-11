@@ -148,6 +148,7 @@ export async function openAppStorage({
   build,
   storageType,
 }: OpenAppStorageOptions): Promise<OpenedAppStorage> {
+  const hadNewTabKey = newTabKey ? readLocal(newTabKey) !== null : false
   const moved = readLocal(MOVED_KEY) === MOVED
   const newBuild = build !== undefined && readLocal(BUILD_KEY) !== build
   // (the data still in localStorage, or a new build: older tabs stop now, none of them may write
@@ -197,7 +198,9 @@ export async function openAppStorage({
   try {
     const meta = await getMeta(db)
     if (!meta) {
-      await new Promise((resolve) => setTimeout(resolve, OLDER_TAB_MS))
+      // Only wait for an older tab to stop writing when one may exist or localStorage has data to move.
+      if (hadNewTabKey || hasMovableLocal(keepLocal))
+        await new Promise((resolve) => setTimeout(resolve, OLDER_TAB_MS))
       const result = await moveIn(db, keepLocal)
       if (result) {
         removeLocal(result)
@@ -452,6 +455,19 @@ function removeLocal(entries: [string, string][]) {
   }
 }
 
+function hasMovableLocal(keepLocal: (key: string) => boolean): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key !== null && !OWN_KEYS.includes(key) && !keepLocal(key))
+        return true
+    }
+  } catch {
+    return false
+  }
+  return false
+}
+
 function readLocal(key: string) {
   try {
     return localStorage.getItem(key)
@@ -502,19 +518,21 @@ async function moveIn(
   await completion(tx)
   if (!wrote) return undefined
 
-  const saved = new Map(await readAll(db))
-  if (
-    saved.size !== entries.length ||
-    entries.some(([key, value]) => saved.get(key) !== value)
-  ) {
-    const undo = db.transaction([KV, META, BACKUP], 'readwrite')
-    undo.objectStore(KV).clear()
-    undo.objectStore(META).delete('moved')
-    undo.objectStore(BACKUP).delete('move')
-    await completion(undo)
-    throw new Error(
-      "The data copied to the browser's database did not match: they stay in localStorage"
-    )
+  if (entries.length) {
+    const saved = new Map(await readAll(db))
+    if (
+      saved.size !== entries.length ||
+      entries.some(([key, value]) => saved.get(key) !== value)
+    ) {
+      const undo = db.transaction([KV, META, BACKUP], 'readwrite')
+      undo.objectStore(KV).clear()
+      undo.objectStore(META).delete('moved')
+      undo.objectStore(BACKUP).delete('move')
+      await completion(undo)
+      throw new Error(
+        "The data copied to the browser's database did not match: they stay in localStorage"
+      )
+    }
   }
   return entries
 }

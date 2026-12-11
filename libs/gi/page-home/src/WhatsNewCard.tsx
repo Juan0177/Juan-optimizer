@@ -1,8 +1,8 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import {
   ChangelogDialog,
+  hasEarlierReleases,
   latestNotedRelease,
-  notedReleases,
   ReleaseNotes,
   releaseUrl,
 } from '@genshin-optimizer/gi/ui'
@@ -24,7 +24,7 @@ export default function WhatsNewCard() {
         <CardContent>
           <ReleaseNotes release={latestNotedRelease} />
           {/* the earlier releases, once there are some; else this one on GitHub */}
-          {notedReleases.length > 1 ? (
+          {hasEarlierReleases ? (
             <Button
               size="small"
               variant="outlined"

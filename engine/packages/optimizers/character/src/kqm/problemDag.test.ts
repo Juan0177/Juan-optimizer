@@ -1,11 +1,18 @@
-import { describe, expect, it, vi } from 'vitest'
-import { parseFormulaDag } from './analyze.js'
-import { kqmProblem, scoreOf } from './problem.js'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+import { kqmProblem } from './problem.js'
 
-vi.mock('./analyze.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./analyze.js')>()
-  return { ...actual, parseFormulaDag: vi.fn(actual.parseFormulaDag) }
-})
+/** problem.js loaded anew with parseFormulaDag spied on (other files may have loaded it already) */
+async function withSpiedParse() {
+  vi.resetModules()
+  vi.doMock('./analyze.js', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('./analyze.js')>()
+    return { ...actual, parseFormulaDag: vi.fn(actual.parseFormulaDag) }
+  })
+  const { parseFormulaDag } = await import('./analyze.js')
+  const problem = await import('./problem.js')
+  vi.doUnmock('./analyze.js')
+  return { ...problem, parse: vi.mocked(parseFormulaDag) }
+}
 
 const val = (k: string) => `(b[0].values["${k}"] ?? 0)`
 const spec = {
@@ -16,9 +23,10 @@ const spec = {
 }
 
 describe('a KQM problem', () => {
-  it('parses its formula DAG only when an exact search asks for it, once', () => {
-    const parse = vi.mocked(parseFormulaDag)
-    parse.mockClear()
+  afterAll(() => vi.resetModules())
+
+  it('parses its formula DAG only when an exact search asks for it, once', async () => {
+    const { kqmProblem, scoreOf, parse } = await withSpiedParse()
     for (const inParts of [false, true]) {
       // (the page spreads each compiled problem into its own, and scores it)
       const problem = { ...kqmProblem(spec, inParts), spec }

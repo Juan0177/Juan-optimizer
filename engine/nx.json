@@ -11,5 +11,16 @@
         "testTargetName": "test"
       }
     }
-  ]
+  ],
+  "targetDefaults": {
+    "test": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/tools/testTier.mjs",
+        {
+          "env": "TEST_TIER"
+        }
+      ]
+    }
+  }
 }

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
   evaluateTeamRotation,

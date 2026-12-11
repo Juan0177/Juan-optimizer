@@ -23,7 +23,7 @@ All nine cases pass the unchanged gate against the canonical pinned binary; `ste
 
 Four complete loops, 200 native trials, one level-100 target with 10% resistance, and legal fixed KQM builds (C0 five-stars / C6 four-stars; 10/10/10 base talents). The unchanged gate requires DPS and duration within 5%. Burst energy is ignored, so these comparisons do not validate ER sustainability.
 
-Run with `tools/scripts/benchmark-rotation-archetypes.py --fixture libs/gi/ui/src/tests/fixtures/priority-coverage/teams.json --source /path/to/clean/kqmsim --binary /path/to/kqmsim --output /tmp/priority-coverage --check-accuracy`.
+Run with `tools/scripts/benchmark-rotation-archetypes.py --fixture engine/packages/optimizers/kqm/src/tests/fixtures/priority-coverage/teams.json --source /path/to/clean/kqmsim --binary /path/to/kqmsim --output /tmp/priority-coverage --check-accuracy`.
 
 ## Reference expiry experiment
 

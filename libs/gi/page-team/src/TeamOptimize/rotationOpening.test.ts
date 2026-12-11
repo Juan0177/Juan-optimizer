@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * An automatic opener omits Bursts. A written opener can require a Burst at a particular time.
  */

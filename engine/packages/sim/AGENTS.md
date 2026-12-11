@@ -197,7 +197,7 @@ runs scheduled events and rechecks until the channel ends. Action listeners run 
 weapon effects. The site's `kitCheck.test.ts` checks every registered kit's sheet paths.
 `kqmsimKits.test.ts` covers the fork's three new kits, alias, automatic entry, seal, radiance,
 prism cap, channel duration and resource snapshots.
-`gcsimCompare.test.ts` accepts comma-separated `GCSIM_TEAM` path prefixes for external build,
+`gcsimCompare.tool.test.ts` (run with `TEST_TIER=tools`) accepts comma-separated `GCSIM_TEAM` path prefixes for external build,
 rotation and reference fixtures, so several teams can share one test run. The fixtures remain
 outside the repository. It ranks Lunar contributors by reaction damage, as the rotation writer
 does, and reports both rotation duration and DPS; matching DPS alone does not establish matching

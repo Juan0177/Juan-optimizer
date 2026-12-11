@@ -3114,57 +3114,6 @@ describe('team optimize', () => {
     expect(result.weapons['Furina']).toBe(fav)
     expect(result.after.unmet[ayaka]).toBeUndefined()
   })
-
-  it('never assigns a member a weapon excluded for them during optimizeTeam', async () => {
-    const { database, teamId, ayakaId } = setup()
-    database.chars.getWithInitWeapon('Furina')
-    const furinaId = database.teamChars.new('Furina')
-    const team = database.teams.get(teamId)!
-    database.teams.set(teamId, {
-      loadoutData: [
-        team.loadoutData[0],
-        { teamCharId: furinaId, buildType: 'equipped' } as LoadoutDatum,
-      ],
-    })
-    const mist = database.chars.get(ayaka)!.equippedWeapon
-    const fav = database.weapons.new({
-      key: 'FavoniusSword',
-      level: 90,
-      ascension: 6,
-      refinement: 5,
-      location: '',
-      lock: false,
-    })
-    // Give Ayaka a 126% ER requirement (her atk pieces give 26% ER; Favonius lets her use crit!)
-    database.optConfigs.set(database.teamChars.get(ayakaId)!.optConfigId, {
-      statFilters: {
-        [JSON.stringify(['basic', 'enerRech_'])]: [
-          { value: 126, disabled: false },
-        ],
-      },
-    })
-    const result = (await optimizeTeam({
-      database,
-      teamId,
-      gender: 'F',
-      teamOpt: {
-        ...initTeamOpt(),
-        useOtherChars: true,
-        optimizeWeapons: true,
-        excludedWeaponMembers: { [fav]: [ayaka] },
-        weaponEnergy: { [fav]: { [ayaka]: 26 } },
-        attacks: {
-          [ayaka]: [attack(['burst', 'cutting'], 19)],
-          Furina: [attack(['skill', 'gentilhommeDmg'], 4)],
-        },
-      },
-      solve: bruteForce,
-    }))!
-    // Furina picks up Favonius (relieving Ayaka's ER!), while Ayaka keeps Mistsplitter
-    expect(result.weapons[ayaka]).toBe(mist)
-    expect(result.weapons['Furina']).toBe(fav)
-    expect(result.after.unmet[ayaka]).toBeUndefined()
-  })
 })
 
 describe('teamOptRunGear', () => {

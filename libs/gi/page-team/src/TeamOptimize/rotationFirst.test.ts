@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * The writer can count the first few rotations from the start instead of the repeating pace (a
  * user request: is skipping a Burst better in a timed challenge's first rotation?). With every

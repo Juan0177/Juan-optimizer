@@ -5,7 +5,7 @@ import {
 import { Toast } from '@genshin-optimizer/gi/ui'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import { Tooltip } from '@mui/material'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const noop = () => () => undefined
@@ -15,7 +15,6 @@ const noop = () => () => undefined
  * until it works). Leaving the page meanwhile asks first: the changes not saved would be lost.
  */
 export function SaveErrorNotice() {
-  const { t } = useTranslation('common')
   const storage = getAppStorage()
   const cached = storage instanceof DBCachedStorage ? storage : undefined
   const error = useSyncExternalStore(
@@ -40,9 +39,30 @@ export function SaveErrorNotice() {
     return null
   }
   return (
+    <Suspense fallback={null}>
+      <SaveErrorToast
+        error={error}
+        open={!closed}
+        onClose={() => setClosed(true)}
+      />
+    </Suspense>
+  )
+}
+
+function SaveErrorToast({
+  error,
+  open,
+  onClose,
+}: {
+  error: unknown
+  open: boolean
+  onClose: () => void
+}) {
+  const { t } = useTranslation('common')
+  return (
     <Toast
-      open={!closed}
-      onClose={() => setClosed(true)}
+      open={open}
+      onClose={onClose}
       tone="error"
       icon={<ErrorOutlineRoundedIcon />}
       message={

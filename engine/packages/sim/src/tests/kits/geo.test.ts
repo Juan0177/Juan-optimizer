@@ -1,0 +1,379 @@
+/**
+ * Geo characters' kits played by the simulator, one describe per character: frames, hits,
+ * states and constellations, each checked against its source (game files, gcsim or kqmsim).
+ */
+
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { describe, expect, it } from 'vitest'
+import { kitModels } from '../../kits'
+import { parseRotation } from '../../parse'
+import { simulateRotation } from '../../simulate'
+import type { KitModel } from '../../types'
+import { type Cons, hitFrames, play } from '../kit'
+
+describe('Arataki Itto kit', () => {
+  function playOnce(text: string) {
+    const members: CharacterKey[] = ['AratakiItto']
+    return simulateRotation({
+      rotation: parseRotation(
+        text,
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: Object.fromEntries(
+        members.map((m) => [m, getCharEle(m)])
+      ) as never,
+      constellations: { AratakiItto: 0 },
+      repeats: 1,
+      keep: 'all',
+    })
+  }
+
+  const slashes = (sim: ReturnType<typeof simulateRotation>) =>
+    sim.hits
+      .filter((h) => h.path[0] === 'charged')
+      .map((h) => h.label.replace('Arataki Kesagiri ', ''))
+
+  it('gains a Superlative Superstrength stack from N1 -> Q (gcsim burst[prestack=1])', () => {
+    // prestack 1 + N1 in the burst 1 + Ushi 1: two combo slashes before the final one
+    expect(slashes(playOnce('Itto N1 Q N1 E 3[CA] W1'))).toEqual([
+      'Combo Slash',
+      'Combo Slash',
+      'Final Slash',
+    ])
+    // no N1 before the burst: one stack fewer
+    expect(slashes(playOnce('Itto Q N1 E 3[CA] W1'))).toEqual([
+      'Combo Slash',
+      'Final Slash',
+      'Saichimonji Slash',
+    ])
+  })
+  it('cancels a sped-up Final Slash no earlier than its hit (gcsim CanQueueAfter)', () => {
+    const sim = playOnce('Itto N1 Q N1 E 3[CA] D W1')
+    const final = sim.actions.findIndex(
+      (a) => a.variant?.key === 'kesagiriFinal'
+    )
+    // after two combo slashes (A1 +20% ATK SPD): its hit 71 - 25 windup, then 10 frames of hitlag
+    expect(sim.actions[final + 1].start - sim.actions[final].start).toBe(56)
+  })
+})
+
+describe('Kachina', () => {
+  const members: CharacterKey[] = ['Kachina', 'Bennett']
+  const run = (text: string, cons = 0) =>
+    simulateRotation({
+      rotation: parseRotation(
+        text,
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      constellations: { Kachina: cons, Bennett: 0 },
+      elements: { Kachina: 'geo', Bennett: 'pyro' },
+      repeats: 1,
+      keep: 'all',
+    })
+  const slams = (sim: ReturnType<typeof run>, label: string) =>
+    sim.hits.filter((h) => h.characterKey === 'Kachina' && h.label === label)
+
+  it('slams with the independent Twirly every 2 s until 60 Nightsoul points drain (24 s)', () => {
+    const sim = run('Kachina E W30')
+    const t = slams(sim, 'Turbo Twirly').map((h) => h.t)
+    // drain 2.5 / s from 60 points: the Blessing (and Twirly) end at 24 s
+    expect(t.length).toBeGreaterThanOrEqual(11)
+    expect(t.length).toBeLessThanOrEqual(12)
+    expect(t[1] - t[0]).toBe(120)
+    expect(Math.max(...t)).toBeLessThan(24 * 60 + 40)
+  })
+  it('spends 10 points per mounted slam (the Blessing ends sooner)', () => {
+    const idle = slams(run('Kachina hE W30'), 'Turbo Twirly (mounted)')
+    expect(idle).toHaveLength(0)
+    const sim = run('Kachina hE N3 W30')
+    expect(slams(sim, 'Turbo Twirly (mounted)')).toHaveLength(3)
+  })
+  it('C2: the burst brings back a Twirly with 20 points', () => {
+    const c0 = slams(run('Kachina Q W30'), 'Turbo Twirly')
+    const c2 = slams(run('Kachina Q W30', 2), 'Turbo Twirly')
+    expect(c0).toHaveLength(0)
+    // 20 points last 8 s: three or four slams
+    expect(c2.length).toBeGreaterThanOrEqual(3)
+    expect(c2.length).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('Linnea (frames and constellations)', () => {
+  const members: CharacterKey[] = ['Linnea', 'Zibai']
+  /** Ten direct Lunar-Crystallize hits, 30 frames apart */
+  const lunar: KitModel = {
+    characterKey: 'Zibai',
+    element: 'geo',
+    source: 'test',
+    act(ctx) {
+      for (let i = 0; i < 10; i++)
+        ctx.hit(30 * i, {
+          path: ['skill', 'stride2Dmg'],
+          tag: 'directLunarCrystallize',
+          element: 'geo',
+          label: 'Probe',
+        })
+      return { frames: 1 }
+    },
+  }
+  const run = (text: string, constellation: number) =>
+    simulateRotation({
+      rotation: parseRotation(
+        text,
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Linnea: 'geo', Zibai: 'geo' },
+      constellations: { Linnea: constellation },
+      repeats: 1,
+      keep: 'all',
+      reactions: { onHit() {} },
+      kits: { Linnea: kitModels.Linnea, Zibai: lunar },
+    })
+  const catalog = (sim: ReturnType<typeof run>) =>
+    sim.hits
+      .filter((h) => h.label === 'Probe')
+      .map(
+        (h) => h.states?.find((s) => s.path[1] === 'c1TeamStacks')?.value ?? ''
+      )
+
+  it('releases the aimed shot at the normal attack’s release and dashes in 20 frames', () => {
+    const sim = run('Linnea N1 C D W1', 0)
+    expect(sim.actions.map((a) => a.start)).toEqual([0, 17, 103])
+  })
+
+  it('C1: a Skill gives 6 Field Catalog stacks, one per Lunar-Crystallize hit (C6: 18, two per hit)', () => {
+    expect(catalog(run('Linnea E -> Zibai E W6', 1))).toEqual([
+      ...Array(6).fill('on'),
+      ...Array(4).fill(''),
+    ])
+    expect(catalog(run('Linnea E -> Zibai E W6', 6))).toEqual(
+      Array(9).fill('on').concat([''])
+    )
+  })
+})
+
+describe('Navia kit', () => {
+  /** Plays a rotation once (every member at `cons`) and keeps everything */
+  const playOnce = (text: string, members: CharacterKey[], cons: number) =>
+    play(text, members, { cons })
+
+  /** Frames of the hits with a given label */
+
+  it("recovers Crystalshot's two charges one after the other (gcsim's charge queue)", () => {
+    const sim = playOnce('Navia E E E W1', ['Navia'], 0)
+    expect(sim.actions.map((a) => a.start)).toEqual([0, 40, 551])
+  })
+  it("fires a held Crystalshot at gcsim's shortest hold (41 frames)", () => {
+    const sim = playOnce('Navia hE W2', ['Navia'], 0)
+    expect(hitFrames(sim, 'Rosula Shardshot (5 shots)')).toEqual([50])
+    expect(hitFrames(sim, 'Surging Blade')).toEqual([105])
+  })
+  it("takes the held Crystalshot's frames from the Shrapnel it fires, with Shrapnel from any Crystallize shield", () => {
+    const members: CharacterKey[] = ['Bennett', 'Navia']
+    // (a party member's three shard pickups land during Navia's hold, before it fires)
+    const shields = (at: number[]): KitModel => ({
+      characterKey: 'Bennett',
+      element: 'pyro',
+      source: 'test',
+      act(c) {
+        for (const d of at)
+          c.hit(d, {
+            path: ['_marker', 'shield', '906', '', 'crystallize'],
+            tag: 'other',
+            element: 'physical',
+            label: 'Crystallize shield',
+          })
+        return { frames: 30 }
+      },
+    })
+    const play = (at: number[]) =>
+      simulateRotation({
+        rotation: parseRotation(
+          'Bennett E -> Navia hE N1 W1',
+          members.map((characterKey) => ({ characterKey, name: characterKey }))
+        ),
+        members,
+        elements: { Bennett: 'pyro', Navia: 'geo' },
+        constellations: {},
+        repeats: 1,
+        keep: 'all',
+        kits: { Bennett: shields(at), Navia: kitModels.Navia },
+        reactions: { onHit() {} },
+      })
+    const intoN1 = (sim: ReturnType<typeof play>) =>
+      sim.actions[2].start - sim.actions[1].start
+    expect(intoN1(play([]))).toBe(70)
+    const fired = play([50, 55, 60])
+    expect(hitFrames(fired, 'Rosula Shardshot (11 shots)')).toHaveLength(1)
+    expect(intoN1(fired)).toBe(73)
+  })
+})
+
+describe('Geo Traveler', () => {
+  const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
+    play(text, members, { cons })
+
+  it('C2: a fourth meteorite destroys the oldest of three, which explodes', () => {
+    const sim = run('TravelerGeo E W6 E W6 E W6 E W1', ['TravelerGeo'], {
+      TravelerGeo: 2,
+    })
+    const casts = sim.hits.filter((h) => h.path.join('.') === 'skill.dmg')
+    const blasts = sim.hits.filter(
+      (h) => h.path.join('.') === 'constellation2.dmg'
+    )
+    expect(casts).toHaveLength(4)
+    expect(blasts).toHaveLength(1)
+    expect(blasts[0].t).toBe(casts[3].t)
+  })
+  it('the burst snapshots at the cast; C1 lasts until 2 s after the last 1 s tick', () => {
+    const sim = run('TravelerGeo Q W16', ['TravelerGeo'], { TravelerGeo: 1 })
+    const q = sim.hits.filter((h) => h.path.join('.') === 'burst.dmg')
+    expect(q.every((h) => h.snapshotT === sim.actions[0].start)).toBe(true)
+    const c1 = sim.buffWindows.find(
+      (w) => w.path.join('.') === 'TravelerGeo.geoC1BurstArea'
+    )!
+    expect(c1.end - c1.start).toBe(900)
+  })
+})
+
+describe('Xilonen', () => {
+  const members: CharacterKey[] = ['Xilonen', 'Fischl', 'Bennett']
+  const run = (text: string, cons: number) =>
+    simulateRotation({
+      rotation: parseRotation(
+        text,
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Xilonen: 'geo', Fischl: 'electro', Bennett: 'pyro' },
+      constellations: { Xilonen: cons },
+      repeats: 1,
+      keep: 'all',
+    })
+
+  it('C2: her Samplers’ 90-point burst cuts an Electro member’s burst cooldown by 6 s', () => {
+    const at = (cons: number) => {
+      const sim = run('Fischl Q -> Xilonen E N2 -> Fischl Q W1', cons)
+      const qs = sim.actions.filter(
+        (a) => a.characterKey === 'Fischl' && a.text === 'Q'
+      )
+      return qs[1].start - qs[0].start
+    }
+    expect(at(0) - at(2)).toBe(6 * 60)
+  })
+
+  it('C6 heals the party every 1.5 s of its window and the window ends with Nightsoul', () => {
+    const sim = run('Xilonen E N1 W6', 6)
+    const heals = sim.hits.filter(
+      (h) => h.label === 'Imperishable Night Carnival (Heal)'
+    )
+    expect(heals).toHaveLength(3)
+    const window = sim.buffWindows.find(
+      (w) => w.path.join('.') === 'Xilonen.c6Imperishable' && w.value === 'on'
+    )!
+    expect(window.end - window.start).toBeLessThanOrEqual(5 * 60)
+  })
+})
+
+describe('Zhongli kit', () => {
+  /** Plays a rotation once (every member at `cons`) and keeps everything */
+  const playOnce = (text: string, members: CharacterKey[], cons: number) =>
+    play(text, members, { cons })
+
+  /** Frames of the hits with a given label */
+
+  it('replaces the newest stele at the maximum, and steles do not resonate with each other', () => {
+    const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
+    expect(hitFrames(sim, 'Stone Stele')).toEqual([24, 286, 548])
+    // one tick per standing stele: the first (24) keeps ticking, the second (286) was replaced
+    expect(hitFrames(sim, 'Stone Stele (tick)')).toEqual([
+      144, 264, 384, 406, 504, 526, 624, 668, 744,
+    ])
+    expect(hitFrames(sim, 'Stone Stele (resonance)')).toEqual([])
+  })
+})
+
+describe('Zibai Kit', () => {
+  const members: CharacterKey[] = ['Zibai', 'Columbina']
+  const run = (text: string, constellation: number) =>
+    simulateRotation({
+      rotation: parseRotation(
+        text,
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Zibai: 'geo', Columbina: 'hydro' },
+      constellations: { Zibai: constellation },
+      repeats: 1,
+      keep: 'all',
+      reactions: { onHit() {} },
+    })
+  const shifts = (sim: ReturnType<typeof run>) =>
+    sim.hits
+      .filter((h) => h.characterKey === 'Zibai' && h.tag === 'normal')
+      .map((h) => h.path[1])
+
+  describe('Zibai (constellations)', () => {
+    it('C4 keeps the normal sequence across a Stride, and Scattermoon Splendor powers the next N4', () => {
+      expect(shifts(run('Zibai E N1 E N3 W1', 1))).toEqual([
+        'shift1Dmg',
+        'shift1Dmg',
+        'shift2Dmg',
+        'shift3Dmg',
+        'shift3Dmg',
+      ])
+      const c4 = run('Zibai E N1 E N3 W1', 4)
+      expect(shifts(c4)).toEqual([
+        'shift1Dmg',
+        'shift2Dmg',
+        'shift3Dmg',
+        'shift3Dmg',
+        'shift4Dmg',
+      ])
+      const gleam = c4.hits.find((h) => h.path[1] === 'shift4GleamDmg')!
+      expect(gleam.states).toContainEqual({
+        owner: 'Zibai',
+        path: ['Zibai', 'c4Splendor'],
+        value: 'on',
+      })
+    })
+
+    it('C6 elevates by the Radiance spent above 70, and C2 follows the mode', () => {
+      const sim = run('Zibai E E W3', 6)
+      expect(sim.buffWindows.find((w) => w.path[1] === 'c6Point')?.value).toBe(
+        '30'
+      )
+      const mode = sim.buffWindows.filter((w) => w.path[1] === 'c2ShiftMode')
+      expect(mode.some((w) => w.value === 'on')).toBe(true)
+    })
+  })
+
+  describe('Zibai (Lunar Phase Shift particles, game files)', () => {
+    const drops = (sim: ReturnType<typeof run>) =>
+      sim.hits
+        .filter(
+          (h) =>
+            h.characterKey === 'Zibai' &&
+            h.path[0] === '_marker' &&
+            h.path[1] === 'turretParticles'
+        )
+        .map((h) => h.t)
+    it('drops 1 particle on a hit in the mode, at most once per 2 s; none before it, from her Charged Attack or Burst', () => {
+      expect(drops(run('Zibai N4 CA Q W2', 0))).toEqual([])
+      const sim = run('Zibai E N4 N4 N4 N4 W1', 0)
+      const times = drops(sim)
+      expect(times.length).toBeGreaterThanOrEqual(3)
+      const first = sim.hits.find(
+        (h) => h.characterKey === 'Zibai' && h.path[1] === 'shift1Dmg'
+      )!
+      expect(times[0]).toBe(first.t)
+      for (let i = 1; i < times.length; i++)
+        expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(121)
+      expect(drops(run('Zibai E CA CA Q W2', 0))).toEqual([])
+    })
+  })
+})

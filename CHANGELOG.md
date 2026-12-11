@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.78.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.78.0) (2026-12-11)
+
+### New
+
+- Builds: export to gcsim from a team's Export menu, with any of each member's builds, or from the Builds window, ready to paste without comments.
+
+### Improved
+
+- The site opens much faster on a first visit.
+
+### Fixed
+
+- Theorycraft: the gcsim export uses the build's own level, constellation and talents.
+
 ## [v1.77.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.77.0) (2026-12-10)
 
 ### Improved

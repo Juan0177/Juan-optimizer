@@ -106,7 +106,7 @@ The official case above uses the original binary.
 ```sh
 python3 tools/scripts/benchmark-rotation-archetypes.py \
   --source /path/to/clean/kqmsim --binary /path/to/kqmsim \
-  --fixture libs/gi/ui/src/tests/fixtures/priority-missing-kits/teams.json \
+  --fixture engine/packages/optimizers/kqm/src/tests/fixtures/priority-missing-kits/teams.json \
   --output /tmp/priority-missing-kits --check-accuracy
 ```
 

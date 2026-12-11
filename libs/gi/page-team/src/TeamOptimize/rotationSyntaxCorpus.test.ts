@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * Every optional and fallback form, mixed across members, through every way a written rotation
  * is played: steady, a Burst every 2nd / 3rd / both, the first N rotations, an opener counted or

@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / 'libs/gi/ui/src/tests/fixtures/rotation-archetypes/teams.json'
+FIXTURE = ROOT / 'engine/packages/optimizers/kqm/src/tests/fixtures/rotation-archetypes/teams.json'
 STAT = {'hp': 'hp', 'atk': 'atk', 'def': 'def', 'hp_': 'hp%', 'atk_': 'atk%',
         'def_': 'def%', 'eleMas': 'em', 'enerRech_': 'er', 'critRate_': 'cr',
         'critDMG_': 'cd', 'heal_': 'heal'}
@@ -187,9 +187,9 @@ def main():
         list(pool.map(reference, teams))
     env = dict(os.environ, GCSIM_TEAM=','.join(str(output / t['id']) for t in teams))
     with (output / 'app-tests.log').open('w') as log:
-        process = subprocess.run([str(ROOT / 'node_modules/.bin/vitest'), 'run', '--config',
-                                  'libs/gi/ui/vitest.config.mts', 'libs/gi/ui/src/tests/gcsimCompare.test.ts'],
-                                 cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        process = subprocess.run([str(ROOT / 'node_modules/.bin/vitest'), 'run',
+                                  'src/tests/gcsimCompare.tool.test.ts'],
+                                 cwd=ROOT / 'engine/packages/optimizers/team', env=dict(env, TEST_TIER='tools'), stdout=log, stderr=subprocess.STDOUT)
     if process.returncode:
         raise RuntimeError(f'App execution failed; see {output / "app-tests.log"}')
     report = {'reference': fixture['reference'],

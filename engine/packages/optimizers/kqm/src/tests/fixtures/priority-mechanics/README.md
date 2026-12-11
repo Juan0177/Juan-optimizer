@@ -41,7 +41,7 @@ Shared reaction ownership makes raw character DPS unsuitable as a reliability la
 python3 tools/scripts/benchmark-rotation-archetypes.py \
   --source /path/to/clean/kqmsim \
   --binary /path/to/kqmsim \
-  --fixture libs/gi/ui/src/tests/fixtures/priority-mechanics/teams.json \
+  --fixture engine/packages/optimizers/kqm/src/tests/fixtures/priority-mechanics/teams.json \
   --output /tmp/priority-mechanics --check-accuracy
 ```
 

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * The energy timeline at the builds' ER: a "Q?" short of Energy is left out (its fallback, a
  * ternary's ":" branch, played instead), never waited for; a written Burst waits. A Lunar team

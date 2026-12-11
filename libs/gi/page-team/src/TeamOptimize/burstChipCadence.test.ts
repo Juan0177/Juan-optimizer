@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * The writer's Burst chips say a cadence in the written rotation's copies. The ER calculator counts
  * it per counted rotation, and an opener counted from the start is one of them: an opener with no

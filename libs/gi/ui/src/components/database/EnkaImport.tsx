@@ -2,9 +2,12 @@ import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined'
 import type { ButtonProps } from '@mui/material'
 import { Button } from '@mui/material'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import EnkaImportDialog from './EnkaImportDialog'
+
+const EnkaImportDialog = lazy(() =>
+  import('./EnkaImportDialog.js').then((m) => ({ default: m.EnkaImportDialog }))
+)
 
 /**
  * Import from Enka: a UID's in-game Character Showcase (each character with the weapon and
@@ -28,7 +31,11 @@ export function EnkaImportButton({
       >
         {label ?? t('enka.button', 'Import from Enka')}
       </Button>
-      {open && <EnkaImportDialog onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <EnkaImportDialog onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </>
   )
 }

@@ -155,7 +155,7 @@ function createBuildStatusStore(initial: BuildStatus): BuildStatusStore {
     },
   }
 }
-const audio = new Audio('assets/notification.mp3')
+let audio: HTMLAudioElement | undefined
 
 /**
  * In the generate bar: whether the search may use the GPU (WebGPU) or runs on the CPU only (the
@@ -593,7 +593,7 @@ export default function TabBuild() {
       setTimeout(async () => {
         // Using a ref because a user can cancel the notification while the build is going.
         if (results && notificationRef.current) {
-          audio.play()
+          ;(audio ??= new Audio('assets/notification.mp3')).play()
           if (!tabFocused.current)
             if (Notification?.permission === 'granted')
               new Notification('Juan-optimizer', {

@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import Backend from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
+import { bootEnLocales } from './bootLocales'
 
 // Probably a way to auto-populate this.
 export const languageCodeList = [
@@ -35,6 +36,12 @@ try {
 // `typeof` keeps this safe where no build defines it (tests, other apps)
 const localesVersion =
   typeof __GO_LOCALES_VERSION__ === 'string' ? __GO_LOCALES_VERSION__ : ''
+const isHomeRoute =
+  typeof location === 'undefined' ||
+  !location.hash ||
+  location.hash === '#' ||
+  location.hash === '#/' ||
+  location.hash.startsWith('#/?')
 
 /**
  * @see: https://www.i18next.com/translation-function/essentials
@@ -57,11 +64,17 @@ i18n
     // the specified string.
     fallbackLng: 'en',
     // fallbackLng: 'dev', // Switch to this to force the fallback value on missing strings.
+    ...(bootEnLocales
+      ? {
+          resources: { en: bootEnLocales },
+          partialBundledLanguages: true,
+        }
+      : {}),
 
-    // Namespaces loaded (in parallel) before the first render. Besides 'ui', these are needed by
-    // the app shell (the error boundary) or by nearly every page; loading them here avoids an
-    // extra network round trip per namespace later. Keep this list small.
-    ns: ['languages', 'ui', 'page_error', 'charNames_gen', 'keymap'],
+    // Namespaces needed for the first paint (loaded in parallel when not already bundled).
+    // Other namespaces (charNames_gen, keymap, languages, page_error, ...) load on demand or
+    // during idle prefetch so they never block startup.
+    ns: isHomeRoute ? ['ui', 'page_home'] : ['ui'],
     // Specify the default namespace.
     defaultNS: 'ui',
 

@@ -1,5 +1,5 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
-import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import { ImgIcon, InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
@@ -56,10 +56,12 @@ import {
   memberBuildOptions,
 } from '../BuildSwitcher'
 import { uniqueName } from '../buildNames'
+import { GcsimDialog } from '../gcsim/GcsimDialog'
 import { hairline, tokens, type, useBatches } from '../TeamOptimize/ui'
 import { BuildEquipped } from './Build/BuildEquipped'
 import BuildReal from './Build/BuildReal'
 import BuildTc from './Build/BuildTc'
+import gcsimIcon from './Tabs/TabTheorycraft/gcsim.png'
 import { useTheorycraftThisBuild } from './Tabs/TabUpgradeOpt/ImproveSections'
 
 /** The member whose builds the team page's studio shows (none: closed) */
@@ -240,6 +242,7 @@ function StudioContent({
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<string>()
   const [newAnchor, setNewAnchor] = useState<HTMLElement | null>(null)
+  const [gcsim, setGcsim] = useState(false)
   const theorycraft = useTheorycraftThisBuild()
   // (recomputed when the team or any build changes)
   const options = useMemo(
@@ -353,6 +356,20 @@ function StudioContent({
               }}
             />
           )}
+          <Button
+            color="inherit"
+            size="small"
+            startIcon={<ImgIcon src={gcsimIcon} />}
+            onClick={() => setGcsim(true)}
+          >
+            {t('buildStudio.gcsim', 'gcsim')}
+          </Button>
+          <GcsimDialog
+            open={gcsim}
+            onClose={() => setGcsim(false)}
+            teamId={teamId}
+            teamCharIds={[teamCharId]}
+          />
           <Button
             variant="contained"
             color="secondary"

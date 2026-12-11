@@ -140,6 +140,39 @@
     },
     "entries": [
       {
+        "date": "2026-12-11",
+        "title": "Aggiornamento a Stellar Optimizer 1.78.0",
+        "summary": "Arriva Stellar Optimizer 1.78.0: le build si esportano in gcsim dal menu Esporta della squadra e dalla finestra delle build, e il sito si apre molto più in fretta alla prima visita.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**gcsim**: le build si esportano in una configurazione di gcsim dal menu Esporta della squadra (tutti i membri) o dalla finestra delle build (un membro), scegliendo per ognuno una qualsiasi delle sue build salvate; le righe sono pronte da incollare, senza commenti."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Il sito si apre molto più in fretta alla prima visita: meno file da scaricare all'avvio, mentre finestre, immagini della home e changelog completo arrivano solo quando servono."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Theorycraft**: l'esportazione in gcsim usa il livello, le costellazioni e i talenti della build, non quelli del personaggio.",
+              "Se la schermata d'errore non riesce a caricarsi, al suo posto se ne vede una semplice con il pulsante Ricarica, invece di una pagina vuota."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il pannello Feedback, ora diviso in due parti che si caricano solo all'apertura, continua a mandare i messaggi a JuanLab (issue pubblica su GitHub e Discord), con i dettagli spenti di default e il link alla issue dopo l'invio.",
+              "I 10 testi nuovi dell'esportazione in gcsim e la schermata d'errore semplice sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-10",
         "title": "Aggiornamento a Stellar Optimizer 1.77.0",
         "summary": "Arrivano Stellar Optimizer da 1.76.9 a 1.77.0: la foto delle Versioni del KQM dice con quali impostazioni sono stati calcolati i risultati, una nuova versione del sito non ricarica più le pagine aperte e le ricerche Complete non si bloccano più.",

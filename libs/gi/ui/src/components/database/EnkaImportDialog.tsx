@@ -73,7 +73,7 @@ type Stage =
   | { step: 'done'; result: ImportResult }
 type Status = 'new' | 'update' | 'same'
 
-export default function EnkaImportDialog({ onClose }: { onClose: () => void }) {
+export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('ui')
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'))
@@ -779,3 +779,5 @@ export function Done({ result }: { result: ImportResult }) {
     </Box>
   )
 }
+
+export default EnkaImportDialog
