@@ -141,6 +141,28 @@
     "entries": [
       {
         "date": "2026-12-11",
+        "title": "Update to Stellar Optimizer 1.78.2",
+        "summary": "Stellar Optimizer 1.78.2 arrives: KQM finds better teams when a weapon is held back by a teammate's Energy Recharge, and handles Favonius and Sacrificial weapons better.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: a weapon blocked only by teammates' Energy Recharge is tried with those teammates' best Energy weapons (Skirk/Furina/Shenhe/Escoffier from 112,756 to 140,045 DPS).",
+              "**KQM**: when a weapon is handed from one member to another, a Favonius holder's build is searched again against its new CRIT, and Sacrificial weapons can be handed over too.",
+              "**KQM**: a Favonius holder tries trading one extra ER roll for a CRIT roll, since its procs lower the team's Energy needs.",
+              "**KQM**: with the ER calculator the search is faster in the browser (Zibai team: Quick from 34–38 s to 22–31 s, Full from 48–51 s to 32–49 s)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Zero-damage hits (Zibai, Lohen) again use the build's CRIT for Favonius triggers, instead of the assumed one."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-11",
         "title": "Update to Stellar Optimizer 1.78.1",
         "summary": "Stellar Optimizer 1.78.1 arrives: fixes to Energy Recharge and KQM's timeline, and the stats and timeline windows open faster.",
         "sections": [

@@ -489,7 +489,9 @@ export function rotationAttacks(
    */
   hitAttacks?: Map<SimHit, { characterKey: CharacterKey; index: number }>,
   /** Keep simulated gear states independent of defaults derived from the attack list. */
-  explicitGear = false
+  explicitGear = false,
+  /** Zero-damage hits (`damage: false`) get attacks too (their CRIT: Favonius), unless sampled */
+  noDamage = false
 ): Partial<Record<CharacterKey, TeamOptAttack[]>> {
   if (sim.samples)
     return mergedSamples(sim.samples, current, declared, explicitGear)
@@ -676,7 +678,7 @@ export function rotationAttacks(
     return out
   }
   sim.hits.forEach((h, index) => {
-    if (h.path[0].startsWith('_') || h.damage === false) return
+    if (h.path[0].startsWith('_') || (h.damage === false && !noDamage)) return
     const states = stateAt(h, index)
     const cast = withCastSnapshot(h, states, index)
     const given = givenSnapshots(h, states)

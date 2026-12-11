@@ -45,12 +45,14 @@ export function critContexts(sim: SimulationResult, reader: CritContextReader) {
     SimHit,
     { characterKey: CharacterKey; index: number }
   >()
+  // (a zero-damage hit too: it can still trigger Favonius with its CRIT)
   const attacks = rotationAttacks(
     sim,
     reader.current,
     [],
     hitAttacks,
-    reader.explicitGear
+    reader.explicitGear,
+    true
   )
   const critHits: TeamEnergyCritHit[] = []
   const placed = new Map<string, string>()

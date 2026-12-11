@@ -12,7 +12,12 @@ import { createKqmRunProblems, keepRunWork, rootOf } from './kqmRunProblems'
 import { createKqmRunRounds } from './kqmRunRounds'
 import { createKqmRunSearches } from './kqmRunSearches'
 import { createKqmRunSettings } from './kqmRunSettings'
-import { ADOPT_PASSES, ADOPT_ROUNDS, REPLAYS } from './kqmSearchSizes'
+import {
+  ADOPT_PASSES,
+  ADOPT_PASSES_FULL,
+  ADOPT_ROUNDS,
+  REPLAYS,
+} from './kqmSearchSizes'
 import { better } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmRunArgs, KqmWeapon } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
@@ -170,7 +175,9 @@ async function runKqm({
     gearId,
     lostOnOwnPlay,
     missedBest,
+    missedEnergyPair,
     missedFavonius,
+    missedFavoniusTrim,
     missedHandoff,
     missedOneCopy,
     missedPair,
@@ -345,7 +352,10 @@ async function runKqm({
       if (skipRankings) break
       await rankAll()
       await rankOneCopy()
-      if (comparison || pass >= ADOPT_PASSES) break
+      const adoptPasses = runSettings.kqm.fullSearch
+        ? ADOPT_PASSES_FULL
+        : ADOPT_PASSES
+      if (comparison || pass >= adoptPasses) break
       // (the builds so far, with these rankings, while a better one is looked for: later
       // rankings replace these, not change them)
       if (onEarly) {
@@ -353,11 +363,13 @@ async function runKqm({
         if (early) onEarly({ ...early, rankings: { ...rankings } })
       }
       const missed =
+        (await missedEnergyPair()) ??
         (await missedFavonius()) ??
         (await missedOneCopy()) ??
         (await missedBest()) ??
         (await missedPair()) ??
-        (await missedHandoff())
+        (await missedHandoff()) ??
+        (await missedFavoniusTrim())
       if (!missed || lostOnOwnPlay.has(gearId(missed.ck, missed.build))) break
       // taken, and the rounds go on from there (the others' best builds may change with it)
       builds[missed.ck] = missed.build
