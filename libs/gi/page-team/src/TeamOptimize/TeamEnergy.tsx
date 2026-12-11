@@ -37,6 +37,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { Box, Button, Drawer, IconButton, Typography } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { handSetCadences } from './draftEnergy'
 import type { EnergyGear } from './energyEstimate'
 import { energyEstimate } from './energyEstimate'
 import type { EnergyFight } from './KqmEnergyCalculator'
@@ -118,8 +119,10 @@ function useTeamEnergyAuto(
   const written = text.trim()
     ? `${text.trim()}|${JSON.stringify([opener, timing, frameData])}`
     : ''
-  // (not the saved Burst cadence: the play measures it from the rotation, `measuredEnergy`)
-  const playKey = `${written}|${JSON.stringify([own.constellations, own.gear, zeroEnergy])}`
+  // (the Burst cadences set by hand on their chips, not the saved measured ones: the play measures
+  // the rest from the rotation, `measuredEnergy`)
+  const handSet = handSetCadences(teamOpt.energyCalculator)
+  const playKey = `${written}|${JSON.stringify([own.constellations, own.gear, zeroEnergy, handSet])}`
   const [worked, setWorked] = useState<{
     for: string
     energy?: RotationEnergy
@@ -148,6 +151,7 @@ function useTeamEnergyAuto(
           gender,
           names: latest.current.names,
           team: latest.current.own,
+          fixed: handSetCadences(latest.current.teamOpt.energyCalculator),
         },
         () => cancelled
       )

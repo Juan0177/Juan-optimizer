@@ -258,6 +258,7 @@ export const kit = defineKit({
             tag: 'other',
             element: 'physical',
             label: 'Lunar Phase Shift (0 DMG)',
+            damage: false,
           })
           ctx.buff('Zibai', ['Zibai', 'a1Moonfall'], 'on', 18, 240)
           if (c >= 1)

@@ -140,7 +140,9 @@ export function kqmRotationEnergyInBackground(
   teamId: string,
   teamOpt: TeamOpt,
   members: TeamOptMember[],
-  draft?: Parameters<typeof kqmBackgroundReplayOf>[5]
+  draft?: Parameters<typeof kqmBackgroundReplayOf>[5],
+  /** Members whose Burst cadence is set by hand (their Burst chips): played so, the rest measured */
+  fixed?: BurstEvery
 ): {
   result: Promise<{ energy?: RotationEnergy; rotationTime?: number }>
   cancel: () => void
@@ -158,7 +160,8 @@ export function kqmRotationEnergyInBackground(
   const input = kqmEnergyInput(members, teamOpt)
   const result = measuredEnergyAsync(
     members.map((m) => m.characterKey),
-    async (burstEvery) => replay({ ...input, burstEvery: burstEvery ?? {} })
+    async (burstEvery) => replay({ ...input, burstEvery: burstEvery ?? {} }),
+    fixed
   )
     .then((played) => ({
       energy: played?.energy,

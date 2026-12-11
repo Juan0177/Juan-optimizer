@@ -1,8 +1,6 @@
 import {
   calculateEnergyRecharge,
   energyCalcWeapons,
-  energyMethod,
-  timedEnergyStatus,
 } from '@genshin-optimizer/engine/energy'
 import {
   kqmMemberConstellation,
@@ -52,16 +50,13 @@ export function energyEstimate(
     settings,
     gear.weapons
   )
-  if (
-    settings.opening?.length ||
-    (energyMethod(settings) === 'timed' &&
-      timedEnergyStatus(keys, settings) === 'ready')
-  )
-    for (const key of keys) {
-      const allowed = gear.weapons(key)
-      if (allowed.length !== 1) continue
-      weapons[key] = allowed[0].key
-      refinements[key] = allowed[0].refinement
-    }
+  // (a member with one weapon it may hold holds it: the rotation average counts its Energy too, as
+  // the timed path does, or a Burst cadence set before the rotation plays it drops it)
+  for (const key of keys) {
+    const allowed = gear.weapons(key)
+    if (allowed.length !== 1) continue
+    weapons[key] = allowed[0].key
+    refinements[key] = allowed[0].refinement
+  }
   return calculateEnergyRecharge(keys, settings, weapons, refinements)
 }

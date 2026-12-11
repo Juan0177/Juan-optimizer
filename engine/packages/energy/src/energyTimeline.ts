@@ -413,9 +413,10 @@ function gaugeRequirement(
 
 /**
  * A whole steady run's requirement: each stretch from one of the member's full Bursts (the gauge
- * empty after it) to its next full Burst in the counted rotations, from an empty gauge. Repeating
- * the counted span instead would join its end to its start and move effects whose cooldowns don't
- * follow the rotation (Mitya's C1 every ~8.6 s), checking a window that never happens.
+ * empty after it) to its next full Burst, from an empty gauge, the first refills before the counted
+ * rotations too (Columbina's Gravity Ripple carries over: they get less). Repeating the counted
+ * span instead would join its end to its start and move effects whose cooldowns don't follow the
+ * rotation (Mitya's C1 every ~8.6 s), checking a window that never happens.
  */
 function steadyRequirement(
   events: readonly GaugeEvent[],
@@ -428,8 +429,8 @@ function steadyRequirement(
     (event.cost ?? event.minimum ?? 0) >= capacity - EPSILON ? [i] : []
   )
   let worst: TrackedEnergyRequirement | undefined
+  let firstRefills = 0
   for (let k = 1; k < full.length; k++) {
-    if (events[full[k]].frame < countedFrom) continue
     const loop = events.slice(full[k - 1] + 1, full[k] + 1)
     const { required, castTime } = gaugeRequirement(
       loop,
@@ -439,6 +440,10 @@ function steadyRequirement(
       false,
       true
     )
+    if (events[full[k]].frame < countedFrom) {
+      if (required < Infinity) firstRefills = Math.max(firstRefills, required)
+      continue
+    }
     if (!worst || required > worst.required)
       worst = {
         required,
@@ -447,7 +452,9 @@ function steadyRequirement(
         }),
       }
   }
-  return worst
+  return worst && firstRefills > worst.required
+    ? { required: firstRefills }
+    : worst
 }
 
 /**

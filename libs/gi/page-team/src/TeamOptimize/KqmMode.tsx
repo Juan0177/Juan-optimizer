@@ -95,6 +95,7 @@ import {
   startTransition,
   useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useId,
   useMemo,
@@ -114,6 +115,7 @@ import {
   tileSx,
 } from './bento'
 import { DamageShare } from './DamageShare'
+import { handSetCadences } from './draftEnergy'
 import { kqmEnergyEstimate } from './energyEstimate'
 import { fightTeamOf, useCocoonEvaluations } from './fightTeam'
 import {
@@ -307,6 +309,8 @@ function useRotationEnergy(
   )
   const written = playedRotationKey(text, opener, timing, frameData)
   const rotation = written && zeroEnergy ? `${written}|0 Energy` : written
+  // (with the Burst cadences set by hand on their chips: the replay plays them, measures the rest)
+  const handSet = handSetCadences(teamOpt.kqm?.energyCalculator)
   const replayKey = JSON.stringify([
     gender,
     i18n?.language,
@@ -314,6 +318,7 @@ function useRotationEnergy(
     constellations,
     keys,
     weapons,
+    handSet,
   ])
   // (shown again with nothing it reads changed: the last replay at once)
   const [cached] = useState(() =>
@@ -344,7 +349,9 @@ function useRotationEnergy(
         i18n,
         teamId,
         latest.current.teamOpt,
-        latest.current.members
+        latest.current.members,
+        undefined,
+        handSetCadences(latest.current.teamOpt.kqm?.energyCalculator)
       )
       cancelReplay = job.cancel
       void job.result.then(({ energy: next, rotationTime: seconds }) => {
@@ -2647,7 +2654,8 @@ function KqmResultsView({
   // a member's stats window, as Team optimize's (its build's pieces and final stats with the
   // builds shown), worked out once it opens
   const [statsOf, setStatsOf] = useState<CharacterKey>()
-  const statsOpen = statsOf !== undefined
+  // (deferred: the window opens at once, the builds' overrides are made in the render after)
+  const statsOpen = useDeferredValue(statsOf !== undefined)
   const statsOverrides = useMemo(
     () =>
       statsOpen

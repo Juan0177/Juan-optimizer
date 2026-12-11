@@ -2497,14 +2497,21 @@ function MemberErPill({
   )
 
   const active = need !== undefined && need > 100
+  // (the ER the build reaches once its stats are in, as its stats window says; before that the
+  // requirement, marked as one)
   const label = isShort
     ? `${formatErPct(shortfall.value * 100)} / ${formatErPct(shortfall.min * 100)}`
-    : need !== undefined
+    : actualEr !== undefined
       ? t('teamOpt.result.erPill', {
           defaultValue: 'ER {{value}}',
-          value: formatErPct(need),
+          value: formatErPct(actualEr),
         })
-      : t('teamOpt.result.erNoneShort', 'No ER')
+      : need !== undefined
+        ? t('teamOpt.result.erPillNeed', {
+            defaultValue: 'ER ≥{{value}}',
+            value: formatErPct(need),
+          })
+        : t('teamOpt.result.erNoneShort', 'No ER')
 
   return (
     <Tooltip arrow title={tip}>

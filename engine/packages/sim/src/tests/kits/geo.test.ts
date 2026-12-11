@@ -6,8 +6,10 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
+import { energyCalcData } from '../../energyCalcData'
 import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
+import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { KitModel } from '../../types'
 import { type Cons, hitFrames, play } from '../kit'
@@ -375,5 +377,27 @@ describe('Zibai Kit', () => {
         expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(121)
       expect(drops(run('Zibai E CA CA Q W2', 0))).toEqual([])
     })
+
+    it('drops 6 over the KQM combo played in its team, what a typed Skill counts in the ER calculator', () => {
+      const rotation = play(
+        'Linnea E -> Columbina E Q -> Illuga Q E -> Zibai E N1 Q N4 E N4 E N4 E N4 E -> Linnea',
+        ['Zibai', 'Illuga', 'Linnea', 'Columbina'],
+        { cons: { Illuga: 6 } }
+      )
+      expect(drops(rotation)).toHaveLength(6)
+      expect(energyCalcData.Zibai?.skills[0]?.particles).toBe(6)
+    })
+  })
+
+  it("plays the mode's zero-damage hit, but makes no attack of it (a nameless 0 DMG row)", () => {
+    const sim = play('Zibai E N4', ['Zibai'])
+    expect(sim.hits.some((h) => h.path.join('.') === 'skill.castDmg')).toBe(
+      true
+    )
+    const attacks = rotationAttacks(sim).Zibai ?? []
+    expect(attacks.length).toBeGreaterThan(0)
+    expect(attacks.some((a) => a.path.join('.') === 'skill.castDmg')).toBe(
+      false
+    )
   })
 })

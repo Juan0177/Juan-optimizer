@@ -377,7 +377,12 @@ export function useOverrideDetails(
   const ready = !!overrides && state?.overrides === overrides
   useEffect(() => {
     if (!enabled || !overrides || ready) return undefined
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // (after the window that asked for them has painted: a timer alone often runs before it)
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(work, 0)
+    })
+    const work = () => {
       const data = getTeamDataWith(database, teamId, overrides)
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
       const active = keys.find((k) => data?.[k])
@@ -407,8 +412,11 @@ export function useOverrideDetails(
         )
       }
       setState({ overrides, details })
-    }, 0)
-    return () => clearTimeout(timer)
+    }
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
   }, [enabled, overrides, ready, attacks, database, teamId, gender])
   return ready ? state?.details : undefined
 }
