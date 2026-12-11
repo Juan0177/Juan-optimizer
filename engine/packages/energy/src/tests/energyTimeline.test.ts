@@ -239,23 +239,26 @@ describe('the written rotation Energy gauge', () => {
     expect(window(35)).toBeCloseTo(1200)
   })
 
-  it('checks a steady run Burst to Burst, not its counted span repeated', () => {
-    // (4 rotations of 10 s, a Burst at 5 s into each, 30 Energy of particles in each but the
-    // 2nd, before the counted rotations, and 10 flat Energy every 8.6 s: each Burst to Burst
-    // stretch has 1 or 2 of them)
-    const flat = (frame: number): TeamEnergyEvent => ({
-      kind: 'flat',
-      frame,
-      amount: 10,
-      character: 'Bennett',
-    })
-    const events = [
+  // (4 rotations of 10 s, a Burst at 5 s into each, `perRotation` Energy of particles in each
+  // and 10 flat Energy every 8.6 s: each Burst to Burst stretch has 1 or 2 of them)
+  const steadyEvents = (perRotation: (rotation: number) => number) =>
+    [
       ...[0, 1, 2, 3].flatMap((r) => [
-        particles(100 + 600 * r, r === 1 ? 5 : 10),
+        particles(100 + 600 * r, perRotation(r)),
         cast(300 + 600 * r),
       ]),
-      ...[0, 516, 1032, 1548, 2064].map(flat),
+      ...[0, 516, 1032, 1548, 2064].map(
+        (frame): TeamEnergyEvent => ({
+          kind: 'flat',
+          frame,
+          amount: 10,
+          character: 'Bennett',
+        })
+      ),
     ].sort((a, b) => a.frame - b.frame)
+
+  it('checks a steady run Burst to Burst, not its counted span repeated', () => {
+    const events = steadyEvents(() => 10)
     const run = { ...trace(events, false), frames: 2400, countedFrom: 1200 }
     expect(
       trackEnergyRecharge(run, settings(), {}, false).Bennett?.required
@@ -271,6 +274,19 @@ describe('the written rotation Energy gauge', () => {
       trackEnergyRecharge({ ...span, frames: 1200 }, settings(), {}, false)
         .Bennett?.required
     ).toBe(200)
+  })
+
+  it('checks a steady run’s first refills too, before the counted rotations', () => {
+    // (the 2nd rotation gets half the particles, as when an effect carried over from the one
+    // before it is missing: its Burst, the first refill, needs (60 − 10) / 15)
+    const run = {
+      ...trace(steadyEvents((r) => (r === 1 ? 5 : 10)), false),
+      frames: 2400,
+      countedFrom: 1200,
+    }
+    expect(
+      trackEnergyRecharge(run, settings(), {}, false).Bennett?.required
+    ).toBe(333.4)
   })
 
   it('repeats a steady run’s counted span with each late particle once', () => {

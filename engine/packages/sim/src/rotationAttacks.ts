@@ -380,7 +380,7 @@ export function rotationBuffDefaults(
       return refs.length - 1
     })
     result.hits.forEach((hit, index) => {
-      if (hit.path[0].startsWith('_')) return
+      if (hit.path[0].startsWith('_') || hit.damage === false) return
       stateAt(hit, index).forEach((state, i) => {
         const weight = weights[indices[i]]
         if (state)
@@ -676,7 +676,7 @@ export function rotationAttacks(
     return out
   }
   sim.hits.forEach((h, index) => {
-    if (h.path[0].startsWith('_')) return
+    if (h.path[0].startsWith('_') || h.damage === false) return
     const states = stateAt(h, index)
     const cast = withCastSnapshot(h, states, index)
     const given = givenSnapshots(h, states)

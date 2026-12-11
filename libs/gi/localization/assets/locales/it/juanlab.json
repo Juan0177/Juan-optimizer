@@ -141,6 +141,39 @@
     "entries": [
       {
         "date": "2026-12-11",
+        "title": "Aggiornamento a Stellar Optimizer 1.78.1",
+        "summary": "Arriva Stellar Optimizer 1.78.1: correzioni al calcolo della ricarica di energia e al timeline di KQM, e le finestre delle statistiche e del timeline si aprono più in fretta.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "Le finestre delle statistiche e del timeline si aprono subito e preparano il contenuto subito dopo, invece di bloccare la pagina.",
+              "Nei risultati, la pillola ER di ogni membro mostra la ricarica raggiunta dalla build (prima dei calcoli, la richiesta minima come «ER ≥»).",
+              "Gli attacchi del Tripudio hanno davanti «Tripudio ·», così le righe che il gioco chiama «Danno abilità» non si confondono.",
+              "**ER automatica**: in sola lettura mostra i valori giocati (cadenza del Tripudio, tempo in campo) invece dei controlli disattivati.",
+              "Il messaggio dopo una rotazione giocata di nuovo è più corto e mette i cambiamenti nel dettaglio; sul telefono l'intestazione del confronto delle rotazioni è più compatta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: le cadenze del Tripudio scelte a mano sui chip vengono giocate nella scheda, e la media della rotazione conta anche un membro che ha una sola arma.",
+              "**KQM**: il timeline giudica le build con i requisiti di ER del risultato mostrato.",
+              "**ER a tempo** costante conta anche le ricariche prima delle rotazioni contate (Columbina arrivava al Tripudio con 57 di 60 di energia).",
+              "Il preset dell'abilità di Zibai dà 6 particelle, e i colpi senza danno (Zibai, Lohen) non compaiono più come righe da 0 danni."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il calcolatore di ER di KQM tiene i nostri avvisi (Tripudio completo insieme a quello parziale) e il tempo in campo bloccato quando serve.",
+              "I 6 testi nuovi sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-11",
         "title": "Aggiornamento a Stellar Optimizer 1.78.0",
         "summary": "Arriva Stellar Optimizer 1.78.0: le build si esportano in gcsim dal menu Esporta della squadra e dalla finestra delle build, e il sito si apre molto più in fretta alla prima visita.",
         "sections": [

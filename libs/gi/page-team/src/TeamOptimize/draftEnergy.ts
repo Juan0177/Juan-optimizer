@@ -138,7 +138,8 @@ export function useDraftEnergy({
             teamId,
             tabOpt,
             members,
-            draft
+            draft,
+            handSetCadences(kqm.energyCalculator)
           )
           cancel.current = () => {
             cancelled = true
@@ -180,6 +181,7 @@ export function useDraftEnergy({
               timing: draft.timing,
               frameData: draft.frameData,
             },
+            fixed: handSetCadences(teamOpt.energyCalculator),
           },
           () => cancelled
         )

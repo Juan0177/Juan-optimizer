@@ -436,6 +436,8 @@ type TeamRotationEnergyArgs = {
    * played with it (`measuredEnergy`), as Automatic ER counts it
    */
   burstEvery?: Partial<Record<CharacterKey, number>>
+  /** Members whose Burst cadence is set by hand (their Burst chips): played so, the rest measured */
+  fixed?: Partial<Record<CharacterKey, number>>
   /** Saved rotation settings when already loaded (defaults to reading from storage) */
   saved?: {
     opener: string
@@ -462,7 +464,8 @@ export function teamRotationEnergy(
     ? at(args.burstEvery)
     : measuredEnergy(
         args.members.map((m) => m.characterKey),
-        at
+        at,
+        args.fixed
       )
 }
 
@@ -483,7 +486,8 @@ export async function teamRotationEnergyAsync(
     ? await at(args.burstEvery)
     : await measuredEnergyAsync(
         args.members.map((m) => m.characterKey),
-        at
+        at,
+        args.fixed
       )
   return isCancelled() ? undefined : worked
 }

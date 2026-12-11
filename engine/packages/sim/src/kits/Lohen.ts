@@ -318,6 +318,7 @@ export const kit = defineKit({
           tag: 'other',
           element: 'physical',
           label: 'Strategem (0 DMG)',
+          damage: false,
         })
         return {
           frames: 24,

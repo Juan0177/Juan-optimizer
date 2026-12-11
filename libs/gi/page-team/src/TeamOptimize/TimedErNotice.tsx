@@ -61,7 +61,7 @@ export function TimedErNotice() {
             rowGap: 1.25,
             pl: 2.25,
             pr: 1.25,
-            py: 1.5,
+            py: { xs: 1, sm: 1.5 },
             overflow: 'hidden',
             borderRadius: tokens.radius.panel,
             border: `1px solid ${alpha(theme.palette.warning.main, 0.45)}`,
@@ -81,7 +81,8 @@ export function TimedErNotice() {
           <Box
             aria-hidden
             sx={(theme) => ({
-              display: 'grid',
+              // (phones: the title and its buttons only, the explainer says the rest)
+              display: { xs: 'none', sm: 'grid' },
               placeItems: 'center',
               width: 38,
               height: 38,
@@ -95,13 +96,21 @@ export function TimedErNotice() {
             <BoltIcon />
           </Box>
           <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
-            <Typography sx={{ fontSize: 15.5, fontWeight: 700 }}>
+            <Typography
+              sx={{ fontSize: { xs: 14, sm: 15.5 }, fontWeight: 700 }}
+            >
               {t(
                 'teamOpt.timedEr.title',
                 'The Energy calculation default has changed'
               )}
             </Typography>
-            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+            <Typography
+              sx={{
+                fontSize: 13,
+                color: 'text.secondary',
+                display: { xs: 'none', sm: 'block' },
+              }}
+            >
               {t(
                 'teamOpt.timedEr.line',
                 'ER is now worked out with Timed rotation: more reliable.'

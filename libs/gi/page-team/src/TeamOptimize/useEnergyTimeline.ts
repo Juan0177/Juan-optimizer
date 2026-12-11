@@ -199,11 +199,17 @@ export function useEnergyTimeline(
     overrides,
     shown,
     draft,
+    need,
   }: {
     primed: boolean
     kqm: TeamOptKqm | undefined
     overrides: TeamDataOverrides | undefined
     shown: boolean
+    /**
+     * A shown KQM result's own ER minimums (its run's, Favonius counted from its builds' CRIT):
+     * each build is checked against them, as its cards are; absent: the calculator's targets
+     */
+    need?: Partial<Record<CharacterKey, number>>
     /**
      * The writer's draft: its own Automatic ER, worked out (`useDraftEnergy`), or not yet
      * ('stale': no Energy shown, the tab's is another rotation's); absent: the tab's saved one
@@ -269,11 +275,12 @@ export function useEnergyTimeline(
       clearTimeout(id)
     }
   }, [inputs, shown, played])
-  return {
-    available: timed,
-    untimed,
-    energy: shown && played ? replay?.energy : undefined,
-  }
+  const energy = shown && played ? replay?.energy : undefined
+  const judged = useMemo(
+    () => (energy && need ? { ...energy, need } : energy),
+    [energy, need]
+  )
+  return { available: timed, untimed, energy: judged }
 }
 
 /**

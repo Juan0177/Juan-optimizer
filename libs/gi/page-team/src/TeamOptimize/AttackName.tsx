@@ -154,6 +154,7 @@ export function AttackName({
   /** A one-line name too long for its room goes on to a second line */
   wrap?: boolean
 }) {
+  const { t } = useTranslation('page_team')
   const info = useAttackInfo(data, path, playedElement)
   if (!info)
     return (
@@ -201,6 +202,12 @@ export function AttackName({
               }),
             }}
           >
+            {/* (the game names many Burst rows "Skill DMG": one line has no talent under it) */}
+            {path[0] === 'burst' && (
+              <Box component="span" sx={{ color: 'text.secondary' }}>
+                {t('teamOpt.attack.burstPrefix', 'Burst')} ·{' '}
+              </Box>
+            )}
             {name}
             {textSuffix && <span> {textSuffix}</span>}
           </Typography>

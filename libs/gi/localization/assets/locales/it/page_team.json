@@ -1052,6 +1052,7 @@
       "erReducedTip": "Abbassata di −{{relief}}% da {{base}}",
       "erNowTip": "Impostazione attuale: {{value}}",
       "erPill": "ER {{value}}",
+      "erPillNeed": "ER ≥{{value}}",
       "belowNowUnmet": "non può tenere la build attuale: non soddisfa i suoi requisiti (es. ER min.)",
       "topBuildsTip": "I confronti di armi e manufatti includono i cambi coordinati in tutta la squadra. Scegli una riga per vedere la squadra in anteprima.",
       "topBuildsChangesTip": "Mostra l'equipaggiamento che cambia rispetto al risultato dell'ottimizzatore",
@@ -1426,10 +1427,11 @@
       "hitNeedsBuilds": "Il suo danno compare quando le build KQM sono state generate.",
       "hitsInfo": "Media sulle rotazioni giocate: un colpo che arriva in alcune e non in altre (un effetto casuale, un tick di reazione, un buff attivo una volta sì e una no) conta come una frazione, per esempio 0,5.",
       "playing": "Rotazione in esecuzione…",
-      "replayedAttacks": "{{name}} {{from}} → {{to}} attacchi",
-      "replayedCons": "{{cons}}: rotazione giocata di nuovo · {{changes}}",
-      "replayedKqm": "Rotazione copiata da Ottimizza squadra, giocata alle costellazioni di KQM ({{cons}}) · {{changes}}",
-      "replayedFromKqm": "Rotazione copiata da KQM Theorycrafting, giocata alle tue costellazioni ({{cons}}) · {{changes}}",
+      "replayedAttack": "{{name}} {{from}} → {{to}}",
+      "replayedAttacks": "Attacchi: {{changes}}",
+      "replayedConsShort": "{{cons}}: rotazione giocata di nuovo",
+      "copiedKqm": "Rotazione copiata da Ottimizza squadra, giocata alle costellazioni di KQM",
+      "copiedFromKqm": "Rotazione copiata da KQM Theorycrafting, giocata alle tue costellazioni",
       "replayedHits": "sono cambiati i suoi colpi",
       "replayedOk": "OK",
       "waitsSwap": "cambio",
@@ -1945,7 +1947,8 @@
       "useImported": "Usa gli attacchi importati"
     },
     "attack": {
-      "onField": "in campo"
+      "onField": "in campo",
+      "burstPrefix": "Tripudio"
     },
     "bonus": {
       "advanced": "Buff extra (cibo, benedizioni…)"

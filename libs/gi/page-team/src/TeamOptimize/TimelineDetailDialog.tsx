@@ -5,12 +5,13 @@ import {
   Box,
   Dialog,
   IconButton,
+  Skeleton,
   Tooltip,
   Typography,
   useMediaQuery,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { siteDecimal } from './format'
 import { SHORT_SCREEN } from './RotationTimeline'
@@ -39,6 +40,18 @@ export function TimelineDetailDialog({
   const small = useMediaQuery(`${SHORT_SCREEN}, (max-width: 700px)`)
   const [full, setFull] = useState(false)
   const fullScreen = small || full
+  // (the window paints first, then its timeline is made, in a transition: opening is not held up)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!open) {
+      setReady(false)
+      return undefined
+    }
+    const frame = requestAnimationFrame(() =>
+      startTransition(() => setReady(true))
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [open])
   return (
     <Dialog
       open={open}
@@ -126,7 +139,14 @@ export function TimelineDetailDialog({
         </IconButton>
       </Box>
       <Box sx={{ minHeight: 0, p: small ? 1 : 3, overflowY: 'auto' }}>
-        {open && children}
+        {open && ready ? (
+          children
+        ) : (
+          <Skeleton
+            variant="rounded"
+            sx={{ height: '60vh', bgcolor: tokens.inset }}
+          />
+        )}
       </Box>
     </Dialog>
   )

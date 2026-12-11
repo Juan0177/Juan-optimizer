@@ -59,6 +59,8 @@ export interface SimHit {
   path: string[]
   tag: HitTag
   element: HitElement
+  /** false: no damage (gcsim's zero-damage hit, for what triggers on a hit): no attack of its own */
+  damage?: false
   /** Applies its element (durability > 0): can trigger reactions */
   applies?: boolean
   /** Skill damage that cannot trigger Composed (e.g. Mona's A1 phantom). */

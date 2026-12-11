@@ -2631,7 +2631,7 @@
     "skills": [
       {
         "label": "Press",
-        "particles": 4.7,
+        "particles": 6,
         "flatEnergy": 0,
         "variance": 0.06,
         "perSecond": 0,

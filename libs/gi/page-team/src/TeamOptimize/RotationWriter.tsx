@@ -219,7 +219,10 @@ export function useRotationWriter({
   // what using a rotation replaced: undone for a few seconds, while the attacks are unchanged
   const [undo, setUndo] = useState<WriterUndo>()
   // (a rotation played again by itself: what changed, said in the toast instead)
-  const [replayed, setReplayed] = useState<string>()
+  const [replayed, setReplayed] = useState<{
+    message: string
+    detail: string
+  }>()
   // (each new toast: its time left starts again)
   const [toast, setToast] = useState(0)
   const setApplied = useCallback((next: WriterUndo | undefined) => {
@@ -334,6 +337,7 @@ export function useRotationWriter({
             `${names.find((n) => n.characterKey === k)?.name ?? k} C${was[k] ?? 0}→C${ownTeam.constellations[k] ?? 0}`
         )
       const changes: string[] = []
+      const attackChanges: string[] = []
       const fmt = (v: number | undefined) =>
         v === undefined ? '–' : `${Math.round(v * 10) / 10} s`
       if (Math.abs((beforeTime ?? 0) - (after?.rotationTime ?? 0)) > 0.05)
@@ -342,9 +346,9 @@ export function useRotationWriter({
         const a = beforeAttacks[m.characterKey]?.length ?? 0
         const b = after?.attacks?.[m.characterKey]?.length ?? 0
         if (a !== b)
-          changes.push(
-            t('teamOpt.writer.replayedAttacks', {
-              defaultValue: '{{name}} {{from}} → {{to}} attacks',
+          attackChanges.push(
+            t('teamOpt.writer.replayedAttack', {
+              defaultValue: '{{name}} {{from}} → {{to}}',
               name:
                 names.find((n) => n.characterKey === m.characterKey)?.name ??
                 m.characterKey,
@@ -353,6 +357,13 @@ export function useRotationWriter({
             })
           )
       }
+      if (attackChanges.length)
+        changes.push(
+          t('teamOpt.writer.replayedAttacks', {
+            defaultValue: 'Attacks: {{changes}}',
+            changes: attackChanges.join(' · '),
+          })
+        )
       const sameAttacks =
         JSON.stringify(beforeAttacks) === JSON.stringify(after?.attacks ?? {})
       if (sameAttacks && !changes.length) return
@@ -365,31 +376,23 @@ export function useRotationWriter({
       // time: nothing was changed by the user)
       const copied = readStored(database, copiedKey(rid)) !== null
       writeStored(database, copiedKey(rid), null)
-      setReplayed(
-        copied
-          ? t(
-              isKqm
-                ? 'teamOpt.writer.replayedKqm'
-                : 'teamOpt.writer.replayedFromKqm',
-              {
-                defaultValue: isKqm
-                  ? 'Rotation copied from Team optimize, played at the KQM constellations ({{cons}}) · {{changes}}'
-                  : 'Rotation copied from KQM Theorycrafting, played at your constellations ({{cons}}) · {{changes}}',
-                cons: members
-                  .map(
-                    (m) =>
-                      `${names.find((n) => n.characterKey === m.characterKey)?.name ?? m.characterKey} C${ownTeam.constellations[m.characterKey] ?? 0}`
-                  )
-                  .join(', '),
-                changes: changed,
-              }
-            )
-          : t('teamOpt.writer.replayedCons', {
-              defaultValue: '{{cons}}: rotation played again · {{changes}}',
+      setReplayed({
+        message: copied
+          ? isKqm
+            ? t(
+                'teamOpt.writer.copiedKqm',
+                'Rotation copied from Team optimize, played at the KQM constellations'
+              )
+            : t(
+                'teamOpt.writer.copiedFromKqm',
+                'Rotation copied from KQM Theorycrafting, played at your constellations'
+              )
+          : t('teamOpt.writer.replayedConsShort', {
+              defaultValue: '{{cons}}: rotation played again',
               cons: changedCons.join(', '),
-              changes: changed,
-            })
-      )
+            }),
+        detail: changed,
+      })
     }, 0)
     return () => {
       cancelled = true
@@ -467,17 +470,18 @@ export function useRotationWriter({
         sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
         icon={<PlaylistAddCheckRoundedIcon />}
         message={
-          replayed ??
+          replayed?.message ??
           (undo?.replaced
             ? t('teamOpt.writer.replaced', 'Rotation replaced')
             : t('teamOpt.writer.appliedToast', 'Rotation added'))
         }
         detail={
-          undo?.handEdits &&
-          t(
-            'teamOpt.writer.handEditsReplaced',
-            'Your changes to its attacks were replaced.'
-          )
+          replayed?.detail ??
+          (undo?.handEdits &&
+            t(
+              'teamOpt.writer.handEditsReplaced',
+              'Your changes to its attacks were replaced.'
+            ))
         }
         actions={
           // (played again for new constellations: nothing to undo, the old attacks are for

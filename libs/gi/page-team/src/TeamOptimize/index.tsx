@@ -605,6 +605,17 @@ export default function TeamBuildWorkspace({
       ? kqmRunShown.played.attacks
       : kqmRun.runTeamOpt.attacks)
   const kqmShown = kqmRotation ? kqmRunShown : undefined
+  const kqmRunErNeed = useMemo(
+    () =>
+      kqmRunShown &&
+      Object.fromEntries(
+        Object.entries(kqmRunShown.energyRecharge).map(([key, er]) => [
+          key,
+          er?.minimum,
+        ])
+      ),
+    [kqmRunShown]
+  )
   const kqmPlayed = kqmRotation?.rotation === 'played'
   const kqmAttacks = kqmRotation ? kqmRunAttacks : undefined
   const kqmRotationTime = kqmRotation
@@ -1858,6 +1869,7 @@ export default function TeamBuildWorkspace({
                   overrides={kqmRunOverrides}
                   onField={onField}
                   mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                  erNeed={kqmRunErNeed}
                 />
               )
             }

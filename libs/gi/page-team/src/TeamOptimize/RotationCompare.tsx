@@ -1252,7 +1252,8 @@ function RotationCompareDialog({
             >
               <Typography sx={{ ...type.label, ...numSx, fontWeight: 600 }}>
                 {t('teamOpt.compare.count', {
-                  defaultValue: '{{count}} scenarios',
+                  defaultValue_one: '{{count}} scenario',
+                  defaultValue_other: '{{count}} scenarios',
                   count: enabledScenarios.length,
                 })}
               </Typography>
@@ -1348,7 +1349,8 @@ function RotationCompareDialog({
                 {hasResults
                   ? t('teamOpt.compare.rerun', 'Compare again')
                   : t('teamOpt.compare.run', {
-                      defaultValue: 'Compare {{count}} scenarios',
+                      defaultValue_one: 'Compare {{count}} scenario',
+                      defaultValue_other: 'Compare {{count}} scenarios',
                       count: enabledScenarios.length,
                     })}
               </Button>

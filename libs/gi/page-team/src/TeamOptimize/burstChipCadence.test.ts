@@ -5,6 +5,11 @@
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
+  automaticEnergyCalculator,
+  defaultEnergyCalculator,
+  timedEnergyStatus,
+} from '@genshin-optimizer/engine/energy'
+import {
   simulateWritten,
   teamOptMembers,
   writtenCopyShare,
@@ -127,5 +132,37 @@ describe('a Burst chip’s cadence, with the opener counted', () => {
     // (the opener has none; the 3 copies: Danica's in the 1st and 3rd, Anastasya's in each)
     expect(bursts('Danica')).toBe(2)
     expect(bursts('Anastasya')).toBe(3)
+  }, 120_000)
+
+  it('plays a chip’s cadence when the tab works out Automatic ER, so Timed ER can check it (a sweep finding)', () => {
+    const timing = { edits: {}, rotations: 4 }
+    const play = (fixed?: { Danica: number }) =>
+      teamRotationEnergy({
+        ...playArgs,
+        timing,
+        text: TEXT,
+        saved: { opener: '', timing, frameData: {} },
+        fixed,
+      })!
+    expect(play().energy.members.Danica!.burstEvery).toBe(1)
+    const { energy, rotationTime } = play({ Danica: 2 })
+    expect(energy.members.Danica!.burstEvery).toBe(2)
+    expect(energy.timeline?.rotation?.cadence?.Danica).toBe(2)
+    // (the chip's cadence, set by hand: the calculator times it, not the rotation average)
+    const saved = defaultEnergyCalculator(MEMBERS, rotationTime)
+    saved.members.Danica = {
+      ...saved.members.Danica!,
+      burstEvery: 2,
+      edited: ['burstEvery'],
+    }
+    const calculator = automaticEnergyCalculator(
+      MEMBERS,
+      saved,
+      rotationTime,
+      'Mitya',
+      {},
+      energy
+    )
+    expect(timedEnergyStatus(MEMBERS, calculator)).toBe('ready')
   }, 120_000)
 })

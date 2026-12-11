@@ -141,6 +141,39 @@
     "entries": [
       {
         "date": "2026-12-11",
+        "title": "Update to Stellar Optimizer 1.78.1",
+        "summary": "Stellar Optimizer 1.78.1 arrives: fixes to Energy Recharge and KQM's timeline, and the stats and timeline windows open faster.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "The stats and timeline windows open at once and build their content right after, instead of holding up the page.",
+              "In the results, each member's ER pill shows the ER the build reaches (before its stats are in, the requirement as \"ER ≥\").",
+              "Burst attacks are prefixed with \"Burst ·\", so rows the game names \"Skill DMG\" are no longer mixed up.",
+              "**Automatic ER**: read-only fields show the played values (Burst cadence, field time) instead of disabled controls.",
+              "The toast after a rotation is played again is shorter, with the changes in its detail; on phones the rotation comparison header is more compact."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: Burst cadences set by hand on the chips are played on the tab, and the rotation average counts a member's only weapon.",
+              "**KQM**: the timeline judges the builds against the shown run's ER requirements.",
+              "**Timed ER** (steady) also counts the refills before the counted rotations (Columbina reached her Burst at 57 of 60 Energy).",
+              "Zibai's Skill preset gives 6 particles, and zero-damage hits (Zibai, Lohen) no longer show up as 0 DMG rows."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The KQM ER calculator keeps our notices (full Burst alongside the partial one) and the field time locked where needed.",
+              "The 6 new texts are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-11",
         "title": "Update to Stellar Optimizer 1.78.0",
         "summary": "Stellar Optimizer 1.78.0 arrives: builds export to gcsim from a team's Export menu and the Builds window, and the site opens much faster on a first visit.",
         "sections": [

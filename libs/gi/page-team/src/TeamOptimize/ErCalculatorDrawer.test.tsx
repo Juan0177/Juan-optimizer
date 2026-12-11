@@ -162,11 +162,14 @@ describe('the ER calculator in Automatic ER', () => {
       enemyParticles: 9,
       rng: 'worst',
     })
-    // (the Electro interval and the members' inputs stay the rotation's)
-    const electro = screen.getByRole('textbox', { name: 'Electro interval' })
-    expect((electro as HTMLInputElement).disabled).toBe(true)
-    const uses = screen.getByRole('textbox', { name: /Bennett.*skill uses/i })
-    expect((uses as HTMLInputElement).disabled).toBe(true)
+    // (no Electro interval without two Electro members; the members' inputs are the rotation's,
+    // shown as values)
+    expect(
+      screen.queryByRole('textbox', { name: 'Electro interval' })
+    ).toBeNull()
+    expect(
+      screen.queryByRole('textbox', { name: /Bennett.*skill uses/i })
+    ).toBeNull()
     expect(screen.getByText(/The opponent is yours to set/)).toBeTruthy()
   })
 
