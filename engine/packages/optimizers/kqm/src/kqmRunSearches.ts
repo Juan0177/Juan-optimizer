@@ -26,6 +26,7 @@ import {
   PROBLEMS_KEPT,
   SEARCHES_KEPT,
   SETS_SEARCHED,
+  SETTLE_AGAIN,
   TWO_PIECE_CLASSES,
   twoPieceClasses,
 } from './kqmSearchSizes'
@@ -39,9 +40,6 @@ import type {
   KqmStep,
   KqmWeapon,
 } from './kqmTypes'
-
-/** Searches again for a settled teammate whose build misses the requirement it sets itself */
-const SETTLE_AGAIN = 2
 
 export interface Counter {
   done: number

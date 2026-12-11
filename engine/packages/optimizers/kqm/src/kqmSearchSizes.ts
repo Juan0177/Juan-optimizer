@@ -143,6 +143,9 @@ export const PROBLEMS_KEPT = 120
  */
 export const ADOPT_PASSES = 4
 
+/** `ADOPT_PASSES` in a Full search: its moves can take more passes to settle */
+export const ADOPT_PASSES_FULL = 6
+
 /**
  * A member's best ranked weapons and sets searched as pairs at the end (the rankings hold each
  * weapon with the build's sets and each set with the build's weapon: a pair that only wins
@@ -152,8 +155,23 @@ export const PAIR_WEAPONS = 5
 
 export const PAIR_SETS = 5
 
-/** A Favonius holder's best other ranked weapons tried when its Favonius goes to a teammate */
+/** A Favonius or Sacrificial holder's best other ranked weapons tried on a hand-over */
 export const HANDOFF_WEAPONS = 2
+
+/** Ranked unmet ER-blocked weapons tried per member for two-member Energy weapon moves */
+export const ENERGY_PAIR_OPTIONS = 2
+
+/** Top Energy-relevant weapons tried on a short teammate in a two-member Energy weapon move */
+export const ENERGY_PAIR_WEAPONS = 4
+
+/** Top Energy-relevant weapons tried on a second short teammate when multiple teammates fall short */
+export const ENERGY_CASCADE_WEAPONS = 2
+
+/** Team-Energy weapons a teammate tries for a member short of its own ER (Full only) */
+export const TEAM_RELIEF_WEAPONS = 2
+
+/** Searches again for a settled Favonius holder whose build misses the requirement its CRIT sets */
+export const SETTLE_AGAIN = 2
 
 /** Rounds after a ranked option is taken, at most */
 export const ADOPT_ROUNDS = 2

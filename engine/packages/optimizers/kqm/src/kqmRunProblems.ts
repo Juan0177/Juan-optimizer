@@ -31,7 +31,12 @@ import type { Data } from '@genshin-optimizer/gi/wr'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData } from './kqmArtifacts'
 import type { KqmRunSettings } from './kqmRunSettings'
-import { ADOPT_PASSES, teamSet, teamWeapon } from './kqmSearchSizes'
+import {
+  ADOPT_PASSES,
+  ADOPT_PASSES_FULL,
+  teamSet,
+  teamWeapon,
+} from './kqmSearchSizes'
 import {
   kqmEnergyRequirement,
   kqmMemberConstellation,
@@ -638,12 +643,9 @@ export function createKqmRunProblems(
   // the line stops short of the end until they are known (`CEILINGS`, by pass), and the room left
   // is what they fill. With none, the run ends there.
   const CEILINGS = [0.7, 0.88]
+  const adoptPasses = kqm.fullSearch ? ADOPT_PASSES_FULL : ADOPT_PASSES
   const ceilingOf = (pass: number) =>
-    comparison ||
-    from ||
-    skipRankings ||
-    maxRounds === 0 ||
-    pass >= ADOPT_PASSES
+    comparison || from || skipRankings || maxRounds === 0 || pass >= adoptPasses
       ? 1
       : (CEILINGS[pass] ?? 1)
 

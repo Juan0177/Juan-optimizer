@@ -5,9 +5,14 @@
  */
 
 import type { SimHit } from '@genshin-optimizer/engine/sim'
+import {
+  parseRotation,
+  rotationAttacks,
+  simulateRotation,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { favoniusTriggers } from '../favoniusCrit'
+import { critContexts, favoniusTriggers } from '../favoniusCrit'
 import { favoniusHit } from '../weaponTriggers'
 
 const hit = (path: string[], onField: CharacterKey = 'Faruzan'): SimHit =>
@@ -77,5 +82,38 @@ describe('Favonius triggers', () => {
       5
     )
     expect(kokomi.chance).toBe(0)
+  })
+})
+
+describe('a zero-damage hit (`damage: false`)', () => {
+  it('keeps its own CRIT for Favonius, though no attack of its own is listed', () => {
+    const sim = simulateRotation({
+      rotation: parseRotation('Zibai E N4', [
+        { characterKey: 'Zibai', name: 'Zibai' },
+      ]),
+      members: ['Zibai'],
+      elements: { Zibai: 'geo' },
+      constellations: {},
+      repeats: 1,
+      keep: 'all',
+    } as never)
+    const cast = sim.hits.find((h) => h.damage === false)!
+    expect(cast.path).toEqual(['skill', 'castDmg'])
+    expect(favoniusHit(cast)).toBe(true)
+    expect(
+      rotationAttacks(sim).Zibai!.some(
+        (a) => a.path.join('.') === 'skill.castDmg'
+      )
+    ).toBe(false)
+    const { critOf, critHits } = critContexts(sim, {
+      current: () => undefined,
+      explicitGear: false,
+    })
+    const key = critOf(cast)
+    expect(key).toBeDefined()
+    expect(critHits.find((h) => h.key === key)?.attack.path).toEqual([
+      'skill',
+      'castDmg',
+    ])
   })
 })

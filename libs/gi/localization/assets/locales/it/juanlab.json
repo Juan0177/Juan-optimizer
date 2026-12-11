@@ -141,6 +141,28 @@
     "entries": [
       {
         "date": "2026-12-11",
+        "title": "Aggiornamento a Stellar Optimizer 1.78.2",
+        "summary": "Arriva Stellar Optimizer 1.78.2: KQM trova squadre migliori quando un'arma è bloccata dalla ricarica di energia di un compagno, e gestisce meglio Favonius e Sacrificale.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: un'arma bloccata solo dalla ricarica di energia dei compagni viene provata dando a quei compagni le loro armi da energia migliori (Skirk/Furina/Shenhe/Escoffier da 112.756 a 140.045 DPS).",
+              "**KQM**: quando un'arma passa da un membro all'altro, la build di chi tiene una Favonius viene ricalcolata con il suo nuovo CRIT, e anche le armi Sacrificali possono passare di mano.",
+              "**KQM**: chi tiene una Favonius prova a scambiare un roll di ER in più con uno di CRIT, perché le sue attivazioni abbassano le richieste di energia della squadra.",
+              "**KQM**: con il calcolatore di ER la ricerca è più rapida nel browser (squadra di Zibai: Rapida da 34–38 s a 22–31 s, Completa da 48–51 s a 32–49 s)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "I colpi senza danno (Zibai, Lohen) usano di nuovo il CRIT della build per le attivazioni della Favonius, invece di quello presunto."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-11",
         "title": "Aggiornamento a Stellar Optimizer 1.78.1",
         "summary": "Arriva Stellar Optimizer 1.78.1: correzioni al calcolo della ricarica di energia e al timeline di KQM, e le finestre delle statistiche e del timeline si aprono più in fretta.",
         "sections": [

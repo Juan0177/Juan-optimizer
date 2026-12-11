@@ -3,6 +3,7 @@ import {
   isFavonius,
 } from '@genshin-optimizer/engine/energy'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import {
@@ -247,6 +248,7 @@ export function createKqmRunRounds(
                   (w) =>
                     isFavonius(w.key) ||
                     isCalcEnergyWeapon(w.key) ||
+                    isSacrificialWeapon(w.key) ||
                     teamWeapon(w.key)
                 )
                 .map(weaponId),
