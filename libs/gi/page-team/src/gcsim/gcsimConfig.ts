@@ -161,6 +161,15 @@ const statsText = (stats: GcsimStats) =>
     )
     .join(' ')
 
+/**
+ * gcsim's names for the sets whose keys came from the beta's provisional translations (the
+ * official names came later; kqmsim's pkg/shortcut/artifact.dm.go uses them)
+ */
+const GCSIM_SET: Partial<Record<ArtifactSetKey, string>> = {
+  LegacyOfTheFirstChronicle: 'epochaladvent',
+  PreludeOfTheKingfisherCanopy: 'empyreansojourn',
+}
+
 /** A member's lines of a gcsim config: character, weapon, sets, main stats, substats */
 export function gcsimBuildText(build: GcsimBuild): string {
   const name = build.characterKey.toLowerCase()
@@ -174,7 +183,9 @@ export function gcsimBuildText(build: GcsimBuild): string {
     )
   for (const [setKey, count] of Object.entries(build.sets))
     if (count)
-      lines.push(`${name} add set="${setKey.toLowerCase()}" count=${count};`)
+      lines.push(
+        `${name} add set="${GCSIM_SET[setKey as ArtifactSetKey] ?? setKey.toLowerCase()}" count=${count};`
+      )
   for (const stats of [build.mains, build.substats]) {
     const text = statsText(stats)
     if (text) lines.push(`${name} add stats ${text};`)
