@@ -1,7 +1,49 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { healedBy, type WeaponModule } from '../weaponEffects'
+
+const CRIMSON_MOON = ['CrimsonMoonsSemblance', 'bond']
 
 /** The polearm3 weapons' effects, as kqmsim and the game's text give them */
 export const polearm3: WeaponModule[] = [
+  {
+    // Crimson Moon's Semblance (kqmsim crimsonmoonssemblance.go): a Charged Attack hit of the
+    // wielder on the field gives it a Bond of Life of 25% of its Max HP (the core's), once per 14 s
+    // on its clock; each of its hits gets DMG from its Bond before that hit's own ('1': any Bond,
+    // '2': 30% of Max HP or more)
+    weapon: 'CrimsonMoonsSemblance',
+    custom: ({ members, holds, wears, window }) => {
+      const holders = members.filter(holds)
+      const readyAt = new Map<CharacterKey, number>()
+      return {
+        declare: () => {
+          for (const k of holders) window(k, CRIMSON_MOON, '1', 0, 0)
+        },
+        onHit(ctx, hit) {
+          const k = hit.characterKey
+          if (
+            !holders.includes(k) ||
+            hit.path[0].startsWith('_') ||
+            hit.path[0] === 'reaction'
+          )
+            return
+          const bond = ctx.bondRatio(k)
+          hit.states = [
+            ...(hit.states ?? []),
+            {
+              owner: k,
+              path: CRIMSON_MOON,
+              value: bond >= 0.3 - 1e-9 ? '2' : bond > 1e-9 ? '1' : '',
+            },
+          ]
+          if (hit.tag !== 'charged' || hit.onField !== k || !wears(k)) return
+          const clock = ctx.characterFrame(k)
+          if (clock < (readyAt.get(k) ?? Number.NEGATIVE_INFINITY)) return
+          readyAt.set(k, clock + 840)
+          ctx.addBond(k, 0.25)
+        },
+      }
+    },
+  },
   {
     // Skyward Spine (kqmsim spear/skyward/skyward.go): permanent +12% Normal ATK SPD while worn;
     // on-field Normal/Charged hits have a 50% chance to deal Physical vacuum blade DMG (2s ICD)

@@ -604,7 +604,7 @@ describe('native combat rules shared across character kits', () => {
     expect(procs.every((h) => h.nightsoul)).toBe(true)
   })
 
-  it('grants all five Wriothesley Edicts and emits HP changes for Marechaussee', () => {
+  it('grants all five Wriothesley Edicts and emits tracked HP changes for Marechaussee', () => {
     const members: CharacterKey[] = ['Wriothesley']
     const sim = simulateRotation({
       rotation: parse('Wriothesley E N3 N3', members),
@@ -613,6 +613,8 @@ describe('native combat rules shared across character kits', () => {
       constellations: {},
       repeats: 1,
       gear: { Wriothesley: { sets: { MarechausseeHunter: 4 } } },
+      calculate: (_k, path) =>
+        path.join('.') === 'total.hp' ? 20000 : path[0] === 'total' ? 0 : 3000,
     })
     expect(
       sim.buffWindows.some(
@@ -624,9 +626,9 @@ describe('native combat rules shared across character kits', () => {
       h.label?.startsWith('Repelling Fist')
     )
     expect(punches.length).toBeGreaterThanOrEqual(6)
-    expect(sim.hits.filter((h) => h.path[1] === 'hpChange')).toHaveLength(
-      punches.length
-    )
+    expect(
+      sim.hits.filter((h) => h.path.join('.') === '_marker.hpChange.drain')
+    ).toHaveLength(punches.length)
     expect(
       sim.buffWindows.some(
         (w) => w.owner === 'Wriothesley' && w.path[0] === 'MarechausseeHunter'

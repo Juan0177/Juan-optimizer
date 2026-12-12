@@ -15,6 +15,7 @@ import {
   tally,
   target,
 } from '@genshin-optimizer/gi/wr'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import {
   customDmgNode,
@@ -126,7 +127,7 @@ export const p1_blossom_dmg_ = infoMut(
   greaterEq(
     input.asc,
     1,
-    equal(condP1EnemyHp, 'belowHp', dm.passive1.blossomDmg_)
+    enemyHpUptime(condP1EnemyHp, 'belowHp', dm.passive1.blossomDmg_)
   ),
   { unit: '%' }
 )

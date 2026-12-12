@@ -1,13 +1,14 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { SimContext, SimHit, SimSnapshot } from '../types'
-import type { WeaponApi, WeaponModule } from '../weaponEffects'
+import { isHpChange, type WeaponApi, type WeaponModule } from '../weaponEffects'
 
 /** The catalyst3 weapons' effects, as kqmsim and the game's text give them */
 export const catalyst3: WeaponModule[] = [
   {
-    // Shared HP-change stacks, as kqmsim cashflow/cashflow.go. The separate speed state
-    // awaits the shared simulator's Normal-only speed accessor (coordinator request).
+    // Shared HP-change stacks, as kqmsim cashflow/cashflow.go, once per 0.3 s (the game's 18 frames
+    // on the wielder's clock). The separate speed state awaits the shared simulator's Normal-only
+    // speed accessor (coordinator request).
     weapon: 'CashflowSupervision',
     custom: (api) => {
       const stacks = clockedState(api, 'CashflowSupervision', 'hpChanges')
@@ -26,10 +27,9 @@ export const catalyst3: WeaponModule[] = [
           if (!api.holds(k)) return
           if (isDamage(hit)) stacks.capture(ctx, hit, k, false)
           if (
-            hit.path[0] !== '_marker' ||
-            hit.path[1] !== 'hpChange' ||
+            !isHpChange(hit) ||
             hit.onField !== k ||
-            !api.ready(`cashflow.${k}`, ctx.characterFrame(k), 19)
+            !api.ready(`cashflow.${k}`, ctx.characterFrame(k), 18)
           )
             return
           const count = Math.min(3, Number(stacks.read(ctx, k)) + 1)

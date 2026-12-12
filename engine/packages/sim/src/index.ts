@@ -43,7 +43,10 @@ export {
   rotationBuffDefaults,
   sampledAttacks,
 } from './rotationAttacks'
-export { needsRotationCalculation } from './rotationCalculation'
+export {
+  needsRotationCalculation,
+  TALENT_LEVEL_KITS,
+} from './rotationCalculation'
 export {
   rotationSamples,
   simulateRotationSamples,
@@ -105,6 +108,7 @@ export type {
   SimHit,
   SimMeter,
   SimResourceWindow,
+  TalentIndices,
 } from './types'
 export { defineKit, FPS } from './types'
 export { healedBy, isReactionEvent } from './weaponEffects'

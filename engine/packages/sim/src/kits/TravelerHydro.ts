@@ -1,3 +1,4 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { HpChange, SimContext } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, shieldMarker } from './common'
@@ -67,11 +68,52 @@ interface HydroState {
   hpChange: Partial<Record<string, number>>
   /** Charged Attack: Tidebound is next ready at this frame (15 s cooldown) */
   tideboundReady: number
+  /** A1: the Sourcewater Droplets out (the frames they vanish), and the next one's ICD (her clock) */
+  droplets: number[]
+  dropletReady: number
 }
 
 /** Suffusion drains 4% of the current HP per Dewdrop (0.9 s ICD) while above half HP */
 const SUFFUSION = 0.04
 const SUFFUSION_ICD = 54
+
+/** A1: a held Skill's Dewdrop hits leave up to 4 Droplets, 1 per second, each out for 878 frames */
+const DROPLETS = 4
+const DROPLET_ICD = 60
+const DROPLET_LIFE = 878
+
+/**
+ * A1: a dash picks up the Droplets written ("D[pickup=2]", kqmsim's dash[pickup_droplets]: none by
+ * default), the oldest still out first: each heals the Traveler 7% Max HP, and C6 heals the party
+ * member with the lowest HP share 6% of their Max HP once that heal is in (the Traveler on ties)
+ */
+function pickUpDroplets(ctx: SimContext, s: HydroState, count: number) {
+  s.droplets = s.droplets.filter((end) => end > ctx.now)
+  const picked = Math.min(count, s.droplets.length)
+  s.droplets = s.droplets.slice(picked)
+  for (let i = 0; i < picked; i++) {
+    ctx.hit(0, {
+      path: ['_heal', 'passive1', 'heal'],
+      tag: 'other',
+      element: 'hydro',
+      healTargets: ['TravelerHydro'],
+      label: 'Spotless Waters (A1 heal)',
+    })
+    if (ctx.constellation('TravelerHydro') < 6) continue
+    ctx.at(0, (c) => {
+      let lowest: CharacterKey = 'TravelerHydro'
+      let ratio = c.hpRatio(lowest) ?? 1
+      for (const m of c.members) {
+        const r = c.hpRatio(m) ?? 1
+        if (r < ratio) {
+          lowest = m
+          ratio = r
+        }
+      }
+      c.healPercent('TravelerHydro', 0.06, [lowest])
+    })
+  }
+}
 
 /**
  * Rising Waters' bubble (gcsim): tick i at 0.5 m right and 0.5 + speed·i m ahead of where the
@@ -93,6 +135,8 @@ export const kit = defineKit({
     bladeReady: -1,
     hpChange: {},
     tideboundReady: -1,
+    droplets: [],
+    dropletReady: -1,
   }),
   act(ctx, s: HydroState, action, previous) {
     switch (action.kind) {
@@ -168,6 +212,7 @@ export const kit = defineKit({
           const extend = 15 * (ticks - 1)
           let drained = 0
           let icdEnd = -1
+          let dropletsLeft = DROPLETS
           for (let k = 0; k < ticks; k++) {
             const d = 61 + 15 * k
             ctx.at(d, (c2) => {
@@ -194,6 +239,12 @@ export const kit = defineKit({
                   },
                 ],
               })
+              const own = c2.characterFrame('TravelerHydro')
+              if (dropletsLeft > 0 && own >= s.dropletReady) {
+                dropletsLeft--
+                s.dropletReady = own + DROPLET_ICD
+                s.droplets.push(c2.now + DROPLET_LIFE)
+              }
             })
           }
           ctx.at(57 + extend, (c2) => {
@@ -261,7 +312,7 @@ export const kit = defineKit({
           s.thornReady = ctx.now + 9 * 60
         }
         ctx.note(
-          "TravelerHydro: the A1 droplets (pickups, C1 Energy, C6 heal) and the C4 shield's absorption are not modelled."
+          "TravelerHydro: C1's Energy from Droplet pickups and the C4 shield's absorption are not modelled."
         )
         return {
           cooldown: { key: 'skill', frames: 600, delay: 24 },
@@ -311,6 +362,7 @@ export const kit = defineKit({
           framesInto: { normal: 58, skill: 58, burst: 58, dash: 47, swap: 61 },
         }
       case 'dash':
+        pickUpDroplets(ctx, s, action.pickup ?? 0)
         // Lumine's dash (gcsim's template for a Girl body): 20 frames, 4 to the jump
         return { frames: 20, framesInto: { jump: 4 } }
       case 'jump':

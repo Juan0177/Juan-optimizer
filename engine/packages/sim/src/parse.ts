@@ -26,6 +26,8 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *   C3 / C3F / CF  Mavuika's Flamestrider Charged Attack held for 3 spins (1 by default), then
  *                its finisher waited for (F): KQM's "C3FD C3FD CF"
  *   D       dash                             J    jump
+ *   D[pickup=2]  Hydro Traveler's dash picking up 2 Sourcewater Droplets (none by default; gcsim's
+ *                dash[pickup_droplets=2], also accepted)
  *   4[N5 CD] / 4N5CD / 4(N5 CD)  a group written once with how many times (1 to 20)
  *   W1.5    wait 1.5 s (W90f: 90 frames; Mualani in her blessing walks on Sharky meanwhile)
  *   OUT0.8  Mizuki stays outside Dreamdrifter cloud range for 0.8 s (OUT48f: 48 frames)
@@ -105,6 +107,8 @@ export interface RotationAction {
   cancel?: boolean
   /** Charged: an aimed shot at a weak point ("CA[weakspot]", gcsim's aim[weakspot=1]) */
   weakspot?: boolean
+  /** Dash: the Sourcewater Droplets Hydro Traveler picks up ("D[pickup=2]"; none when absent) */
+  pickup?: number
   /** Plunge: high or low ("HP", "LP"; a plain "P" is the kit's usual one) */
   height?: 'high' | 'low'
   /** Plunge: its collision hit on the way down, the share of plunges that get one ("HP[collision]": 1) */

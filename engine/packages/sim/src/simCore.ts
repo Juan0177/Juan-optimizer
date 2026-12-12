@@ -4,11 +4,12 @@ import { gearEffects } from './gearEffects'
 import { NORMAL_START_DELAYS } from './normalDelays'
 import type { RotationAction } from './parse'
 import { refKey, rotationAttacks, sameRef } from './rotationAttacks'
+import { createSimHealth } from './simHealth'
 import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import { MELEE } from './simulationTypes'
-import type { HpChange, SimBuffWindow, SimContext, SimHit } from './types'
+import type { SimBuffWindow, SimContext, SimHit } from './types'
 
 /**
  * The kits' context (ctxAt) and what a landing hit does (land), with the gear effects, Geo
@@ -216,77 +217,23 @@ export function createSimCore(
   }
   let nightsoulReady = 0
   const reportedConsumption = new Map<CharacterKey, number>()
-  const hpChanged = (t: number, change: HpChange) => {
-    if (change.amount > 1e-9)
-      ctxAt(t, change.characterKey).hit(0, {
-        path: ['_marker', 'hpChange'],
-        tag: 'other',
-        element: 'physical',
-        label: change.kind === 'drain' ? 'Tracked HP drain' : 'Tracked HP heal',
-      })
-    for (const member of members)
-      kits[member]?.onHpChange?.(ctxAt(t, member), states.get(member), change)
-  }
-  const healAt = (
-    t: number,
-    source: CharacterKey,
-    target: CharacterKey,
-    raw: number,
-    party: boolean
-  ) => {
-    if (!live.health) return
-    const outgoing = calculateAt(t, source, ['total', 'heal_']) ?? 0
-    const incoming = calculateAt(t, target, ['total', 'incHeal_']) ?? 0
-    live.healthFrame = t
-    const result = live.health.heal(target, raw * (1 + outgoing + incoming))
-    hpChanged(t, {
-      ...result,
-      source,
-      characterKey: target,
-      kind: 'heal',
-      party,
-    })
-  }
+  const health = createSimHealth({
+    live,
+    kits,
+    members,
+    states,
+    calculateAt,
+    ctxAt: (t, actor) => ctxAt(t, actor),
+    setResource,
+  })
   const ctxAt = (t: number, actor: CharacterKey): SimContext => ({
     now: t,
     onField: live.onField,
-    healthTracked: !!live.health,
+    healthTracked: live.healthTracked,
     damageTracked: !!calculate?.damage,
     calculate: (member, path) => calculateAt(t, member, path),
     snapshot: (member = actor) => snapshotAt(t, member),
-    hpRatio: (member) => {
-      live.healthFrame = t
-      return live.health?.ratio(member)
-    },
-    drainHp(member, fraction, threshold = 0) {
-      if (!live.health) return 0
-      live.healthFrame = t
-      const result = live.health.drain(member, fraction, threshold)
-      hpChanged(t, {
-        ...result,
-        source: actor,
-        characterKey: member,
-        kind: 'drain',
-        party: false,
-      })
-      return result.amount
-    },
-    healPercent(source, fraction, targets = members) {
-      // (a heal event for what heals trigger, as kit heals are: Tidal Shadow, Dialogues; no sheet
-      // node, so it heals nothing itself: the tracked HP below does)
-      ctxAt(t, source).hit(0, {
-        characterKey: source,
-        path: ['_heal', '_percent'],
-        tag: 'other',
-        element: 'physical',
-        healTargets: [...targets],
-        label: 'Heal (Max HP %)',
-      })
-      for (const member of targets) {
-        const max = calculateAt(t, member, ['total', 'hp'])
-        if (max) healAt(t, source, member, max * fraction, targets.length > 1)
-      }
-    },
+    ...health.context(t, actor),
     members,
     moonsign,
     random,
@@ -673,25 +620,7 @@ export function createSimCore(
       return
     }
     if (hit.path[0] === '_heal') {
-      // (`healPercent`'s event: its heal is already done)
-      if (live.health && hit.path[1] !== '_percent') {
-        const source = hit.characterKey
-        const value = calculateAt(hit.t, source, [
-          'display',
-          ...hit.path.slice(1),
-        ])
-        if (value !== undefined) {
-          const outgoing = calculateAt(hit.t, source, ['total', 'heal_']) ?? 0
-          const incoming =
-            calculateAt(hit.t, source, ['total', 'incHeal_']) ?? 0
-          const raw = value / (1 + outgoing + incoming)
-          const targets =
-            hit.healTargets ??
-            ((hit.weight ?? 1) === members.length ? members : [live.onField])
-          for (const target of targets)
-            healAt(hit.t, source, target, raw, targets.length > 1)
-        }
-      }
+      health.healFromHit(hit)
       gearFx.onHit(ctxAt(hit.t, hit.characterKey), hit)
       return
     }
@@ -789,6 +718,7 @@ export function createSimCore(
     ctxAt,
     gearFx,
     geoTeam,
+    health,
     natlan,
     nightsoulCtx,
     refreshGeoResonance,

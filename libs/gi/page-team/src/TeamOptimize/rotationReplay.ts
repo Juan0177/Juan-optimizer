@@ -127,11 +127,16 @@ const tabEnemyOf = (team: Team | undefined, kqm?: boolean) =>
 
 /**
  * What a tab's enemy does to its reactions, as a rotation was played on it: whether it can be
- * frozen and its innate aura
+ * frozen, its innate aura, and members' HP at the start (only when set, so older prints still match)
  */
 export function enemyPrint(team: Team | undefined, kqm?: boolean) {
   const enemy = tabEnemyOf(team, kqm)
-  return JSON.stringify([enemyFreezeImmune(enemy), enemy?.innateAura ?? null])
+  const startHp = enemy?.fightSettings?.startHp
+  return JSON.stringify([
+    enemyFreezeImmune(enemy),
+    enemy?.innateAura ?? null,
+    ...(startHp ? [startHp] : []),
+  ])
 }
 
 /**

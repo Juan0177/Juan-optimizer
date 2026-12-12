@@ -24,6 +24,7 @@ import type {
   SimCountedBuff,
   SimGear,
   SimHit,
+  TalentIndices,
 } from './types'
 import { FPS } from './types'
 
@@ -134,6 +135,13 @@ export interface SimulationRequest {
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
   gear?: Partial<Record<CharacterKey, SimGear>>
   calculate?: RotationCalculation
+  /** Each member's HP at the start, as a share of Max HP (kqmsim's start_hp%; unset: full) */
+  startHp?: Partial<Record<CharacterKey, number>>
+  /**
+   * Each member's talent levels as the formulas count them (`total.<talent>Index`: the level − 1,
+   * constellation and team boosts in): what kits read of them without `calculate`
+   */
+  talents?: Partial<Record<CharacterKey, TalentIndices>>
   random?: () => number
   sacrificialRandom?: () => number
   /** Disable Composed for the ER calculation that assumes no resets. */
@@ -208,6 +216,8 @@ function simulateWith(
     kits = kitModels,
     gear = {},
     calculate,
+    startHp,
+    talents,
     swapFrames = 12,
     target = { radius: 2, distance: 2.4 },
     random = rotationRandom(0),
@@ -272,7 +282,7 @@ function simulateWith(
     warnings,
     windows,
   } = timeline
-  const snapshots = createSimSnapshots(timeline, { calculate })
+  const snapshots = createSimSnapshots(timeline, { calculate, talents })
   const { calculateAt } = snapshots
   const core = createSimCore(timeline, snapshots, {
     calculate,
@@ -290,6 +300,18 @@ function simulateWith(
   })
   const { ctxAt, gearFx } = core
 
+  // (before the kits start, so they can set what depends on their starting HP; without the team's
+  // stats only Bond of Life is kept, in Max HP units, as kits play by it)
+  live.healthTracked = !!calculate
+  live.health = calculate
+    ? new Health(
+        (member) =>
+          calculateAt(live.healthFrame, member, ['total', 'hp']) ?? Number.NaN,
+        (member) => startHp?.[member]
+      )
+    : new Health(() => 1)
+  for (const member of members) live.health.ratio(member)
+  core.health.showStart()
   for (const member of members) {
     const ctx = ctxAt(0, member)
     if (member.startsWith('Traveler')) {
@@ -310,13 +332,6 @@ function simulateWith(
       )
     }
     kits[member]?.onStart?.(ctx, states.get(member))
-  }
-  if (calculate) {
-    live.health = new Health(
-      (member) =>
-        calculateAt(live.healthFrame, member, ['total', 'hp']) ?? Number.NaN
-    )
-    for (const member of members) live.health.ratio(member)
   }
   sampleKitMeters(timeline, core, members, kits)
   const player = createSimPlay(timeline, core, {

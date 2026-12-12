@@ -1,4 +1,8 @@
-import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allCharacterKeys,
+  allElementWithPhyKeys,
+  type CharacterKey,
+} from '@genshin-optimizer/gi/consts'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
 
 /** An enemy's stats over the defaults: its level, DEF reduction and ignore, RES per element */
@@ -19,6 +23,8 @@ export interface TeamFightSettings {
   healSeconds?: number
   /** Absent: Stygian fights start empty, custom enemies start full. */
   fullEnergy?: boolean
+  /** Members' HP at the start, in % of Max HP (kqmsim's start_hp%); absent: full */
+  startHp?: Partial<Record<CharacterKey, number>>
 }
 /**
  * The elements an enemy can carry as its own, as a Hydro Slime does Hydro (the game's ElementState
@@ -44,8 +50,24 @@ export function validateFightSettings(
   value: unknown
 ): TeamFightSettings | undefined {
   if (!value || typeof value !== 'object') return undefined
-  const { wardSeconds, healSeconds, fullEnergy } = value as TeamFightSettings
+  const { wardSeconds, healSeconds, fullEnergy, startHp } =
+    value as TeamFightSettings
   const tenth = (v: number) => Math.round(v * 10) / 10
+  const hp =
+    startHp && typeof startHp === 'object'
+      ? Object.fromEntries(
+          Object.entries(startHp)
+            .filter(
+              ([key, v]) =>
+                allCharacterKeys.includes(key as CharacterKey) &&
+                typeof v === 'number' &&
+                Number.isFinite(v) &&
+                v >= 1 &&
+                v < 100
+            )
+            .map(([key, v]) => [key, tenth(v as number)])
+        )
+      : {}
   const out: TeamFightSettings = {
     ...(typeof wardSeconds === 'number' &&
     Number.isFinite(wardSeconds) &&
@@ -60,6 +82,7 @@ export function validateFightSettings(
       ? { healSeconds: healSeconds === -1 ? -1 : tenth(healSeconds) }
       : {}),
     ...(typeof fullEnergy === 'boolean' ? { fullEnergy } : {}),
+    ...(Object.keys(hp).length ? { startHp: hp } : {}),
   }
   return Object.keys(out).length ? out : undefined
 }

@@ -117,6 +117,22 @@ function ozTicks(ctx: SimContext, s: FischlState, firstTick: number) {
   ctx.at(firstTick, tick)
 }
 
+/**
+ * C4: the Burst's form ends (its Oz spawns) and Fischl heals 20% of her Max HP, a frame later
+ * (kqmsim burst.go: buffs from the heal are not in Oz's snapshot)
+ */
+function c4Heal(ctx: SimContext) {
+  if (ctx.constellation('Fischl') < 4) return
+  ctx.hit(1, {
+    characterKey: 'Fischl',
+    path: ['_heal', 'constellation4', 'burstRegen'],
+    tag: 'other',
+    element: 'electro',
+    healTargets: ['Fischl'],
+    label: 'Her Pilgrimage of Bleak (C4 heal)',
+  })
+}
+
 /** Oz is on the field */
 const ozUp = (s: FischlState, t: number) => t >= s.ozStart && t < s.ozEnd
 
@@ -282,7 +298,9 @@ export const kit = defineKit({
           }
         }
         if (action.recast)
-          ctx.note('Fischl: E[recast] with no Oz out summons him (nothing to recall)')
+          ctx.note(
+            'Fischl: E[recast] with no Oz out summons him (nothing to recall)'
+          )
         else if (s.waitedForOz)
           ctx.note(
             'Fischl: E waited for the Oz out to leave before summoning a new one; E[recast] recalls him instead'
@@ -319,7 +337,7 @@ export const kit = defineKit({
           icdGroup: 'Fischl',
           label: 'Midnight Phantasmagoria',
         })
-        // C4: the extra burst hit, 8 frames in (its heal is not modelled)
+        // C4: the extra burst hit, 8 frames in
         if (ctx.constellation('Fischl') >= 4)
           ctx.hit(8, {
             path: ['constellation4', 'burstAdditionalDmg'],
@@ -339,6 +357,7 @@ export const kit = defineKit({
           if (s.burstOz !== id) return
           s.burstOz = 0
           startOz(c, s, 69, oz)
+          c4Heal(c)
         })
         return {
           cooldown: { key: 'burst', frames: 900 },
@@ -413,8 +432,9 @@ export const kit = defineKit({
     // tick 63 frames plus the swap delay after that (gcsim's burstShortOz, from the swap's start)
     if (s.burstOz === 0) return
     s.burstOz = 0
-    ctx.at(1, (c) =>
+    ctx.at(1, (c) => {
       startOz(c, s, 63 + c.swapFrames, ozFrames(c.constellation('Fischl')))
-    )
+      c4Heal(c)
+    })
   },
 })

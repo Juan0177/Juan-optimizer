@@ -11,6 +11,7 @@ import {
   lookup,
   sum,
 } from '@genshin-optimizer/gi/wr'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import { dataObjForCharacterSheet, dmgNode, plungingDmgNodes } from './dataUtil'
 
@@ -102,7 +103,7 @@ export const nodeA4Bonus = greaterEq(
 export const nodeC1Bonus = greaterEq(
   input.constellation,
   1,
-  equal(condC1, 'on', dm.constellation1.dmgInc)
+  enemyHpUptime(condC1, 'on', dm.constellation1.dmgInc)
 )
 export const nodeC2AtkBonus = greaterEq(
   input.constellation,

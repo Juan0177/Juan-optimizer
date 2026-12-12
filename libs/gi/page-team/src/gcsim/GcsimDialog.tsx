@@ -106,7 +106,8 @@ function GcsimContent({
     chosen.flatMap(({ datum, option }) => {
       const build = gcsimBuildOf(database, { ...datum, ...option.datum })
       return build ? [build] : []
-    })
+    }),
+    team?.fightSettings?.startHp
   )
   const label = (option: BuildOption) =>
     option.kind === 'equipped'

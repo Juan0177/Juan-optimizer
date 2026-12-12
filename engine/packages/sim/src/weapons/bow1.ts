@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { SimContext, SimHit } from '../types'
-import type { WeaponModule } from '../weaponEffects'
+import { isBondGain, type WeaponModule } from '../weaponEffects'
 
 /** Intervals [start, end) per source, as windows of how many sources are up (at most `cap`) */
 function countWindows(
@@ -143,13 +143,7 @@ export const bow1: WeaponModule[] = [
         onHit: (_ctx, hit) => {
           const k = hit.characterKey
           if (!holds(k)) return
-          // (markers without a direction count, as before)
-          if (
-            hit.path[0] === '_marker' &&
-            hit.path[1] === 'bondOfLife' &&
-            hit.path[2] !== 'loss'
-          )
-            restart(of(k)[1], hit.t, 25 * 60)
+          if (isBondGain(hit)) restart(of(k)[1], hit.t, 25 * 60)
           else if (hit.path[0] === '_heal') restart(of(k)[2], hit.t, 20 * 60)
         },
         end: (t) => {

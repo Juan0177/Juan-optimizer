@@ -161,6 +161,8 @@ export function gearState({
     s.activeSince = undefined
   }
   const clamReady = new Map<CharacterKey, number>()
+  /** A Clam wearer's heals without a sheet node this frame: the heal markers still to count */
+  const clamPending = new Map<CharacterKey, { t: number; left: number }>()
   const marechaussee = new Map<CharacterKey, number>()
   const paleFlame = new Map<
     CharacterKey,
@@ -614,6 +616,7 @@ export function gearState({
     jadeStates,
     closeJade,
     clamReady,
+    clamPending,
     marechaussee,
     paleFlame,
     sacReady,

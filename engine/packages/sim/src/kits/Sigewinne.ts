@@ -1,6 +1,7 @@
 import type { SimContext, SimCountedBuff, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  flatEnergy,
   GCSIM,
   type NormalHit,
   normalString,
@@ -63,6 +64,26 @@ interface SigewinneState {
 const DROPLETS = 2
 const DROPLET_DELAY = 4
 const DROPLET_LIFE = 878
+/** Each droplet she collects: Bond of Life worth 10% of her Max HP */
+const DROPLET_BOND = 0.1
+
+/**
+ * A4: her healing +3% per 1,000 HP of Bond of Life on the party, up to 30% (the sheet's state, in
+ * 1,000s), as it is when she heals (tracked HP)
+ */
+function a4State(ctx: SimContext) {
+  if (!ctx.healthTracked) return
+  let bond = 0
+  for (const member of ctx.members)
+    bond +=
+      ctx.bondRatio(member) * (ctx.calculate(member, ['total', 'hp']) ?? 0)
+  const thousands = Math.min(10, Math.floor(bond / 1000 + 1e-9))
+  ctx.state(
+    'Sigewinne',
+    ['Sigewinne', 'a4TeamBond'],
+    thousands ? `${thousands * 1000}` : ''
+  )
+}
 
 /** C2: the enemy's Hydro RES -35% for 8 s after a bubble or a burst wave hits */
 const c2Shred = (ctx: SimContext, delay: number) =>
@@ -179,6 +200,7 @@ export const kit = defineKit({
             }
             if (c >= 2) c2Shred(c2, 0)
             // it heals the others; the last bounce heals Sigewinne herself (C6: her burst's CRIT)
+            if (healsOthers || k === bubbles - 1) a4State(c2)
             if (healsOthers)
               c2.hit(0, {
                 path: ['_heal', 'skill', 'teammateHeal'],
@@ -214,9 +236,7 @@ export const kit = defineKit({
             hitlag: 'recipient',
           }
         )
-        ctx.note(
-          "Sigewinne: A4 (Bond of Life healing), the shield's HP and her Bond of Life's clearing are not modelled."
-        )
+        if (c >= 2) ctx.note("Sigewinne: the C2 shield's HP is not modelled.")
         if (hold)
           return {
             cooldown: { key: 'skill', frames: 18 * 60, delay: 40 },
@@ -234,13 +254,10 @@ export const kit = defineKit({
         const pick = ctx.now + BURST_WAVES_START
         if (pick >= s.dropletsFrom && pick < s.dropletsUntil) {
           s.dropletsUntil = -1
-          for (let k = 0; k < DROPLETS; k++)
-            ctx.hit(BURST_WAVES_START, {
-              path: ['_marker', 'bondOfLife', 'gain'],
-              tag: 'other',
-              element: 'hydro',
-              label: 'Sourcewater Droplet (Bond of Life)',
-            })
+          ctx.at(BURST_WAVES_START, (c2) => {
+            for (let k = 0; k < DROPLETS; k++)
+              c2.addBond('Sigewinne', DROPLET_BOND)
+          })
         }
         // waves: 6 (142f), or 14 (326f) at C4; the animation follows the last wave
         const maxDuration = c >= 4 ? 326 : 142
@@ -287,6 +304,28 @@ export const kit = defineKit({
       default:
         return { frames: 30 }
     }
+  },
+  onStart(ctx) {
+    a4State(ctx)
+  },
+  // her Bond of Life cleared (tracked HP): 1 Energy per 2,000 HP of it paid off since it grew from 0,
+  // up to 5 (kqmsim skill.go energyBondClearMod)
+  onBondChange(ctx, _s: SigewinneState, change) {
+    if (
+      !ctx.healthTracked ||
+      change.characterKey !== 'Sigewinne' ||
+      change.after > 1e-9
+    )
+      return
+    const energy = Math.min(5, change.cleared / 2000)
+    if (energy >= 1e-4)
+      flatEnergy(
+        ctx,
+        0,
+        Math.round(energy * 100) / 100,
+        'Sigewinne Bond of Life cleared',
+        { owner: 'Sigewinne' }
+      )
   },
   // A1 Convalescence: 10 stacks for 18 s from the skill (inclusive of its expiry frame); a skill hit
   // by an off-field member (not the active one) uses one for a flat bonus (the sheet's a1Conva).

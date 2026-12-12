@@ -28,8 +28,6 @@ interface Hat {
 interface LyneyState {
   /** Prop Surplus stacks (max 5), spent by Bewildering Lights */
   prop: number
-  /** HP ratio without HP tracking: drained by Prop Arrows, healed by Bewildering Lights */
-  hp: number
   /** Grin-Malkin Hats: alive ones explode, expire or are killed */
   hats: Hat[]
   /** Miracle Parade is up (its firework is due): from 100 frames after the cast */
@@ -98,29 +96,15 @@ const addProp = (s: LyneyState) => {
   s.prop = Math.min(5, s.prop + 1)
 }
 
-/** Without HP tracking, his own HP changes still mark Marechaussee Hunter's stacks */
-const hpChanged = (c: SimContext) =>
-  c.hit(0, {
-    path: ['_marker', 'hpChange'],
-    tag: 'other',
-    element: 'pyro',
-    label: 'HP changed',
-  })
-
-/** His HP ratio: the party's tracked HP, or the kit's own */
-const hpRatio = (c: SimContext, s: LyneyState) =>
-  c.healthTracked ? (c.hpRatio('Lyney') ?? 1) : s.hp
-
-/** The Prop Arrow's HP drain: 20% of max HP (down to 60%) for a stack, while above 60% */
-function drainHp(c: SimContext, s: LyneyState): boolean {
-  const ratio = hpRatio(c, s)
+/**
+ * The Prop Arrow's HP drain: 20% of max HP (down to 60%) for a stack, while above 60% (tracked HP;
+ * without it, always: HP is taken as full)
+ */
+function drainHp(c: SimContext): boolean {
+  const ratio = c.hpRatio('Lyney')
+  if (ratio === undefined) return true
   if (ratio <= 0.6 + 1e-7) return false
-  const amount = Math.min(0.2, ratio - 0.6)
-  if (c.healthTracked) c.drainHp('Lyney', amount)
-  else {
-    s.hp = Math.max(0.6, s.hp - amount)
-    hpChanged(c)
-  }
+  c.drainHp('Lyney', 0.2, 0.6, { floor: 0.6 })
   return true
 }
 
@@ -159,7 +143,6 @@ export const kit = defineKit({
   source: `${GCSIM}/lyney`,
   init: (): LyneyState => ({
     prop: 0,
-    hp: 1,
     hats: [],
     burstOn: false,
     burstTok: -1,
@@ -200,7 +183,7 @@ export const kit = defineKit({
         // Fully-Charged Aimed Shot (gcsim's default: the Prop Arrow). Release at 103 frames, the
         // arrow lands 10 frames later; the hat and the Thorn follow at that frame.
         ctx.at(103, (c1) => {
-          const drained = drainHp(c1, s)
+          const drained = drainHp(c1)
           if (drained) addProp(s)
           c1.hit(10, {
             path: ['charged', 'prop'],
@@ -289,14 +272,7 @@ export const kit = defineKit({
         })
         // its heal (18 frames in): 20% of his Max HP per Prop Surplus stack, the active character
         if (stacks)
-          ctx.at(18, (c) => {
-            if (c.healthTracked)
-              c.healPercent('Lyney', 0.2 * stacks, [c.onField])
-            else if (c.onField === 'Lyney' && s.hp < 1) {
-              s.hp = Math.min(1, s.hp + 0.2 * stacks)
-              hpChanged(c)
-            }
-          })
+          ctx.at(18, (c) => c.healPercent('Lyney', 0.2 * stacks, [c.onField]))
         return {
           cooldown: { key: 'skill', frames: 900, delay: 15 },
           frames: 43,

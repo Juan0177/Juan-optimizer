@@ -46,6 +46,7 @@ import {
   InnateAuraSetting,
   MoongeckoSettings,
   StartEnergySetting,
+  StartHpSetting,
 } from './MoongeckoSettings'
 
 /** An enemy's RES as the summary shows it (an immune element: 'immune') */
@@ -300,6 +301,12 @@ export function EnemySetup({
             }}
           >
             <StartEnergySetting
+              teamId={teamId}
+              team={team}
+              disabled={disabled}
+              inline
+            />
+            <StartHpSetting
               teamId={teamId}
               team={team}
               disabled={disabled}

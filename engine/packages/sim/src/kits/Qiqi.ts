@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
+import { isReactionEvent } from '../weaponEffects'
 import {
   flatEnergy,
   KQMSIM,
@@ -123,6 +124,8 @@ export const kit = defineKit({
   onStart(ctx) {
     ctx.state('Qiqi', ['Qiqi', 'lockRevelation'], 'on')
     ctx.state('Qiqi', ['Qiqi', 'QiqiLk'], '')
+    // (A1 goes to the members that trigger it: a1Recipient below, not the sheet's switch)
+    ctx.state('Qiqi', ['Qiqi', 'QiqiA1'], '')
   },
   act(ctx, s: QiqiState, action, previous) {
     switch (action.kind) {
@@ -390,6 +393,18 @@ export const kit = defineKit({
       ['Qiqi', 'lockStellarRadianceSc'],
       ctx.radiance === 'conduct' ? 'on' : ctx.radiance === 'swirl' ? 'ss' : ''
     )
+    // A1: the active member triggering a reaction while Herald of Frost is up gets +20% Incoming
+    // Healing for 8 s, on or off the field (kqmsim asc.go: on that member's clock)
+    if (
+      isReactionEvent(hit) &&
+      hit.characterKey === hit.onField &&
+      hit.t >= s.heraldStart &&
+      hit.t < s.heraldEnd
+    )
+      ctx.buff('Qiqi', ['Qiqi', 'a1Recipient'], 'on', 0, 480, {
+        recipient: hit.characterKey,
+        hitlag: 'recipient',
+      })
     if (!hit.path[0].startsWith('_')) {
       // Herald of Frost: her Normal and Charged hits heal the party (kqmsim qiqi/skill.go:240)
       if (

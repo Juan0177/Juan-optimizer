@@ -1,6 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext, SimHit } from '../types'
-import { healedBy, isReactionEvent, type WeaponModule } from '../weaponEffects'
+import {
+  clearedShareState,
+  healedBy,
+  isReactionEvent,
+  type WeaponModule,
+} from '../weaponEffects'
 
 /** A damage hit (not a marker or a reaction's own damage) */
 const isDamage = (hit: SimHit) =>
@@ -237,11 +242,10 @@ export const sword3: WeaponModule[] = [
   },
   {
     // Finale of the Deep (gcsim finaleofthedeep.go): ATK for 15 s after the wielder's Skill, once
-    // per 10 s, and that Skill's Bond of Life (25% Max HP); heals on the wielder lower it, and once
-    // it is cleared flat ATK for 15 s on the wielder's clock (the sheet's switch: the whole Bond).
-    // Each change of the Bond is marked (Fragment of Harmonic Whimsy). Without a calculation (no
-    // heal amounts) the first heal clears it. A kit clearing its own Bond (Clorinde's Impale,
-    // ['_marker', 'bondOfLife', 'loss', 'clear']) clears all of it: the cap's ATK.
+    // per 10 s, and that Skill's Bond of Life (25% Max HP, the core's); once its Bond is cleared,
+    // flat ATK for 15 s on its clock from the Bond cleared since it grew from 0 (its share of Max
+    // HP: the formula's state, capped there). A candidate (not worn) has no Bond of its own: the
+    // first heal after its Skill counts as clearing its 25%.
     weapon: 'FinaleOfTheDeep',
     timed: [
       {
@@ -251,15 +255,15 @@ export const sword3: WeaponModule[] = [
         icd: 600,
       },
     ],
-    custom: ({ members, holds, wears, window, onFieldAt }) => {
+    custom: ({ members, holds, wears, window }) => {
       const path = ['FinaleOfTheDeep', 'bond']
       const holders = members.filter(holds)
-      /** Each wielder's Bond left (HP; NaN: not known) */
-      const bond = new Map<CharacterKey, number>()
       const icdUntil = new Map<CharacterKey, number>()
       const generation = new Map<CharacterKey, number>()
-      /** Flat ATK for 15 s on the wielder's clock ('max': a kit's own Bond, worth the cap) */
+      /** Candidates whose Skill's Bond the next heal clears */
+      const owed = new Set<CharacterKey>()
       const cleared = (ctx: SimContext, k: CharacterKey, value: string) => {
+        if (!value) return
         const g = (generation.get(k) ?? 0) + 1
         generation.set(k, g)
         ctx.state(k, path, value)
@@ -267,16 +271,6 @@ export const sword3: WeaponModule[] = [
           if (generation.get(k) === g) c.state(k, path, '')
         })
       }
-      // (only for the weapon held: a candidate's Bond would feed other gear's effects)
-      const mark = (ctx: SimContext, k: CharacterKey, change: string) =>
-        wears(k) &&
-        ctx.hit(0, {
-          characterKey: k,
-          path: ['_marker', 'bondOfLife', change],
-          tag: 'other',
-          element: 'physical',
-          label: 'Finale of the Deep (Bond of Life)',
-        })
       return {
         declare() {
           for (const k of holders) window(k, path, 'on', 0, 0)
@@ -286,49 +280,28 @@ export const sword3: WeaponModule[] = [
           const clock = ctx.characterFrame(actor)
           if (clock < (icdUntil.get(actor) ?? Number.NEGATIVE_INFINITY)) return
           icdUntil.set(actor, clock + 600)
-          const maxHp = ctx.calculate(actor, ['total', 'hp'])
-          bond.set(actor, maxHp ? 0.25 * maxHp : Number.NaN)
-          mark(ctx, actor, 'gain')
+          if (wears(actor)) ctx.addBond(actor, 0.25)
+          else owed.add(actor)
         },
         onHit(ctx, hit) {
           const k = hit.characterKey
+          if (!holders.includes(k) || hit.path[0] !== '_marker') return
+          if (hit.path[1] === 'healed' && owed.delete(k)) cleared(ctx, k, 'on')
           if (
-            hit.path[0] === '_marker' &&
-            hit.path[1] === 'bondOfLife' &&
-            hit.path[3] === 'clear' &&
-            holders.includes(k)
-          ) {
-            bond.delete(k)
-            cleared(ctx, k, 'max')
+            hit.path[1] !== 'bondOfLife' ||
+            hit.path[2] !== 'clear' ||
+            !hit.bondChange
+          )
             return
-          }
-          if (hit.path[0] !== '_heal') return
-          for (const k of healedBy(
-            hit,
-            members,
-            hit.onField ?? onFieldAt(hit.t)
-          )) {
-            const left = bond.get(k)
-            if (left === undefined || !holders.includes(k)) continue
-            const amount =
-              hit.path[1] === '_percent'
-                ? undefined
-                : ctx.calculate(hit.characterKey, [
-                    'display',
-                    ...hit.path.slice(1),
-                  ])
-            const rest =
-              Number.isNaN(left) || amount === undefined
-                ? 0
-                : Math.max(0, left - amount)
-            mark(ctx, k, 'loss')
-            if (rest > 0) {
-              bond.set(k, rest)
-              continue
-            }
-            bond.delete(k)
-            cleared(ctx, k, 'on')
-          }
+          const maxHp = ctx.healthTracked
+            ? ctx.calculate(k, ['total', 'hp'])
+            : 1
+          if (maxHp)
+            cleared(
+              ctx,
+              k,
+              clearedShareState(hit.bondChange.cleared / maxHp, 0.25)
+            )
         },
       }
     },

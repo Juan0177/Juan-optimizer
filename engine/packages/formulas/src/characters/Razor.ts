@@ -15,6 +15,7 @@ import {
   sum,
   tally,
 } from '@genshin-optimizer/gi/wr'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import {
   customDmgNode,
@@ -155,7 +156,7 @@ export const critRate_ = infoMut(
   greaterEq(
     input.constellation,
     2,
-    equal('on', condC2, percent(dm.constellation2.critRateInc))
+    enemyHpUptime(condC2, 'on', percent(dm.constellation2.critRateInc))
   ),
   { path: 'critRate_' }
 )

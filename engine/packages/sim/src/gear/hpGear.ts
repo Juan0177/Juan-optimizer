@@ -1,0 +1,135 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { HpChange, SimContext, SimHit } from '../types'
+import type { GearState } from './gearState'
+
+/** Ferrous Shadow's HP threshold per refinement (index 1 to 5) */
+export const FERROUS_SHADOW_HP = [-1, 0.7, 0.75, 0.8, 0.85, 0.9]
+const EPSILON = 1e-9
+
+/**
+ * Gear on while its wielder's HP is at or under a share of its Max HP (Harbinger of Dawn: at or
+ * over), stamped on each of the wielder's hits from its HP then; HP not tracked is full
+ */
+const HP_THRESHOLDS: readonly {
+  item: string
+  set?: boolean
+  path: string[]
+  value: string
+  on: (hp: number, refinement: number) => boolean
+}[] = [
+  {
+    item: 'StaffOfHoma',
+    path: ['StaffOfHoma', 'RecklessCinnabar'],
+    value: 'on',
+    on: (hp) => hp <= 0.5 + EPSILON,
+  },
+  {
+    item: 'FerrousShadow',
+    path: ['FerrousShadow', 'Unbending'],
+    value: 'on',
+    on: (hp, r) => hp <= FERROUS_SHADOW_HP[r] + EPSILON,
+  },
+  {
+    item: 'HarbingerOfDawn',
+    path: ['HarbingerOfDawn', 'SkyPiercingMight'],
+    value: 'on',
+    on: (hp) => hp >= 0.9 - EPSILON,
+  },
+  {
+    item: 'Berserker',
+    set: true,
+    path: ['Berserker', 'hp'],
+    value: '70',
+    on: (hp) => hp <= 0.7 + EPSILON,
+  },
+]
+
+const SONG_OF_DAYS_PAST = ['SongOfDaysPast', 'healing']
+const SONG_TAGS = new Set(['normal', 'charged', 'plunge', 'skill', 'burst'])
+
+/** A heal as its healer gave it: overflow, the Bond it paid and what the target's kit withheld */
+export const fullHeal = (change: HpChange) =>
+  change.amount + change.overheal + change.bondAbsorbed + (change.blocked ?? 0)
+
+/**
+ * The gear that reads the wielder's HP at its hits (threshold weapons and Berserker) and Song of
+ * Days Past's 4-piece. Their conditionals are declared off: on only where the simulation stamps
+ * them.
+ */
+export function hpGear(g: GearState) {
+  const holds = (k: CharacterKey, item: string, set?: boolean) =>
+    set ? g.opens(k, item) : g.holds(k, item)
+  for (const k of g.members) {
+    for (const { item, set, path, value } of HP_THRESHOLDS)
+      if (holds(k, item, set)) g.window(k, path, value, 0, 0)
+    if (g.opens(k, 'SongOfDaysPast'))
+      g.window(k, SONG_OF_DAYS_PAST, '1000', 0, 0)
+  }
+  // Song of Days Past (kqmsim songofdayspast.go): one Yearning for all wearers records their heals
+  // (overflow included, up to 15,000) for 6 s, then Waves of Days Past adds 8% of it to the active
+  // member's next 5 Normal, Charged, Plunging, Skill and Burst hits within 10 s
+  let yearning: { owner: CharacterKey; amount: number } | undefined
+  let waves:
+    | { owner: CharacterKey; value: string; left: number; end: number }
+    | undefined
+  const record = (ctx: SimContext, change: HpChange) => {
+    if (!yearning) {
+      const next = { owner: change.source, amount: 0 }
+      yearning = next
+      ctx.at(360, (c) => {
+        if (yearning !== next) return
+        yearning = undefined
+        const thousands = Math.min(15, Math.round(next.amount / 1000))
+        waves = thousands
+          ? {
+              owner: next.owner,
+              value: `${thousands * 1000}`,
+              left: 5,
+              end: c.now + 600,
+            }
+          : undefined
+      })
+    }
+    yearning.amount = Math.min(15000, yearning.amount + fullHeal(change))
+  }
+  const stamp = (
+    hit: SimHit,
+    owner: CharacterKey,
+    path: string[],
+    value: string
+  ) => {
+    hit.states = [...(hit.states ?? []), { owner, path, value }]
+  }
+  return {
+    onHit(ctx: SimContext, hit: SimHit) {
+      const k = hit.characterKey
+      if (
+        hit.path[0] === '_marker' &&
+        hit.path[1] === 'healed' &&
+        hit.hpChange &&
+        g.opens(hit.hpChange.source, 'SongOfDaysPast')
+      )
+        record(ctx, hit.hpChange)
+      if (hit.path[0].startsWith('_')) return
+      const holding = HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set))
+      if (holding.length) {
+        const hp = ctx.hpRatio(k) ?? 1
+        const refinement = Math.min(5, Math.max(1, g.gear[k]?.refinement ?? 1))
+        for (const { path, value, on } of holding)
+          stamp(hit, k, path, on(hp, refinement) ? value : '')
+      }
+      if (
+        waves &&
+        waves.left > 0 &&
+        hit.t < waves.end &&
+        hit.path[0] !== 'reaction' &&
+        hit.damage !== false &&
+        hit.onField === k &&
+        SONG_TAGS.has(hit.tag)
+      ) {
+        waves.left--
+        stamp(hit, waves.owner, SONG_OF_DAYS_PAST, waves.value)
+      }
+    },
+  }
+}

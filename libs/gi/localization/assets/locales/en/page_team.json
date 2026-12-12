@@ -1322,7 +1322,7 @@
       "wholeTeam": "Buffs the whole team",
       "full": "Full screen",
       "exitFull": "Exit full screen",
-      "reactions": {
+      "reactionList": {
         "label": "Reactions",
         "title": "Reactions",
         "info": "The reactions in the rotation shown in the timeline, in order: who triggers each one, with which hit, and when. Melt and Vaporize say their direction: forward ×2 (Pyro on Cryo, Hydro on Pyro) or reverse ×1.5. In the timeline, the Reactions row marks the on-field member’s: full for forward, hollow for reverse.",
@@ -1355,7 +1355,8 @@
         "stellarConduct": "Stellar-Conduct",
         "stellarSwirl": "Stellar Swirl",
         "swirl": "Swirl"
-      }
+      },
+      "reactions": "Reactions"
     },
     "bonus": {
       "advanced": "Extra buffs (food, blessings…)"

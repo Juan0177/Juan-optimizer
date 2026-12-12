@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { energyCalcData } from '../energyCalcData'
 import type { SimContext, SimHit } from '../types'
-import type { WeaponModule } from '../weaponEffects'
+import { isHpChange, type WeaponModule } from '../weaponEffects'
 
 const isDamage = (hit: SimHit) =>
   !hit.path[0].startsWith('_') && hit.path[0] !== 'reaction'
@@ -192,7 +192,7 @@ export const sword4: WeaponModule[] = [
           }
         },
         onHit(ctx, hit) {
-          if (hit.path[0] !== '_marker' || hit.path[1] !== 'hpChange') return
+          if (!isHpChange(hit)) return
           for (const k of holders)
             if (hit.characterKey === k) bump(ctx, k, 'selfHpChange', self, 3)
             else bump(ctx, k, 'teamHpChange', team, 2)

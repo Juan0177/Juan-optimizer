@@ -42,7 +42,12 @@ export type ItemConditionalCtx = {
   chainBreaker?: number
   /** Whether it deals Lunar reaction DMG itself (unknown: counted) */
   ownLunar?: boolean
-  /** Its kit keeps it below half HP (KQM's standard: Hu Tao): Staff of Homa */
+  /**
+   * Its HP at the start, as a share of Max HP (unset: full): HP thresholds where no rotation plays
+   * (a played one stamps them from its tracked HP)
+   */
+  startHp?: number
+  /** Its kit keeps it below half HP where no rotation plays and no starting HP is set (Hu Tao) */
   lowHp?: boolean
   /**
    * Rotation length in seconds when no written rotation times cooldowns (manual attacks): scales
@@ -110,7 +115,7 @@ function dendroReactor(ctx: ItemConditionalCtx) {
  * Bloom/Burning/Stellar Swirl mechanics.
  */
 const OFF =
-  /offField|OffField|[sS]hield|takeDmg|after(?:Perform)?Heal|hpChange|bond\.|afterDefeatEnemy|enemyLessPercentHP|^party$|team\.|moondrift|[lL]unar|[bB]loom|burgeon|nightsoul|swirlReaction|weakSpot|plunging|afterReaction|stellarswirl/
+  /offField|OffField|[sS]hield|takeDmg|after(?:Perform)?Heal|[hH]pChange|bond\.|afterDefeatEnemy|enemyLessPercentHP|^party$|team\.|moondrift|[lL]unar|[bB]loom|burgeon|nightsoul|swirlReaction|weakSpot|plunging|afterReaction|stellarswirl/
 
 /** An effect after the wielder's Skill or Burst: on for a member that uses one */
 const skillOrBurstUser = (ctx: ItemConditionalCtx) =>
@@ -221,8 +226,7 @@ const OVERRIDES: Partial<
   // its stacks come from the wearer's Geo hits on the field (and its DEF when off it)
   HuskOfOpulentDreams: (ctx) =>
     ctx.element === undefined || ctx.element === 'geo' ? undefined : null,
-  // low HP, the enemy's HP, Elemental DMG taken: not modelled
-  Berserker: () => null,
+  // the enemy's HP (a fight's uptime instead: `enemyHpStates`), Elemental DMG taken
   BraveHeart: () => null,
   TinyMiracle: () => null,
   // the 4 stacks need HP loss; the after-burst ATK stays
@@ -367,8 +371,13 @@ const OVERRIDES: Partial<
     )
       ? null
       : undefined,
-  // below half HP: a kit that keeps itself there
-  StaffOfHoma: (ctx) => (ctx.lowHp ? undefined : null),
+  // HP thresholds by the starting HP: at or under 50% (Hu Tao's: under half unless set, KQM's
+  // standard), 70%, 70% (Ferrous Shadow's R1), at or over 90%
+  StaffOfHoma: (ctx) =>
+    (ctx.startHp ?? (ctx.lowHp ? 0.5 : 1)) <= 0.5 ? 'on' : null,
+  Berserker: (ctx) => ((ctx.startHp ?? 1) <= 0.7 ? '70' : null),
+  FerrousShadow: (ctx) => ((ctx.startHp ?? 1) <= 0.7 ? 'on' : null),
+  HarbingerOfDawn: (ctx) => ((ctx.startHp ?? 1) >= 0.9 ? 'on' : null),
   // its ER for 12 s after the Burst: not toward the ER requirement
   EngulfingLightning: () => null,
   // its Bond of Life (25%) from its own Charged Attacks

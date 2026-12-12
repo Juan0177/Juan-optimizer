@@ -23,7 +23,6 @@ import {
   actionFrameDefaults,
   isSacrificialWeapon,
   kitModels,
-  REACTION_NAMES,
   STEADY_COUNTED,
   STEADY_REPEATS,
   templatesForTeam,
@@ -93,6 +92,7 @@ import { useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
 import { attackHitGroup } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
+import { hasReactions, ReactionSummary } from './ReactionSummary'
 import { ReactionsSummary } from './ReactionsSummary'
 import { RotationCode } from './RotationCode'
 import { TemplatesButton } from './RotationTemplates'
@@ -2261,6 +2261,20 @@ function WriterModal({
                     />
                   )}
                 </WriterSection>
+                {hasReactions(timelineSim ?? result.sim) && (
+                  <WriterSection
+                    title={t('teamOpt.writer.reactionsTitle', 'Reactions')}
+                    info={t(
+                      'teamOpt.writer.reactionsInfo',
+                      'The reactions in the rotations the timeline shows: how many, their damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack’s hits reacted and why the others didn’t. Open one to see.'
+                    )}
+                  >
+                    <ReactionSummary
+                      sim={timelineSim ?? result.sim}
+                      damage={timelineFigures.damage}
+                    />
+                  </WriterSection>
+                )}
                 <WriterSection
                   title={t('teamOpt.writer.hitsTitle', 'Hits per rotation')}
                   info={t(
@@ -2277,9 +2291,9 @@ function WriterModal({
                 </WriterSection>
                 {/* juanlab: which reactions happen and when */}
                 <WriterSection
-                  title={t('teamOpt.timeline.reactions.title', 'Reactions')}
+                  title={t('teamOpt.timeline.reactionList.title', 'Reactions')}
                   info={t(
-                    'teamOpt.timeline.reactions.info',
+                    'teamOpt.timeline.reactionList.info',
                     'The reactions in the rotation shown in the timeline, in order: who triggers each one, with which hit, and when. Melt and Vaporize say their direction: forward ×2 (Pyro on Cryo, Hydro on Pyro) or reverse ×1.5. In the timeline, the Reactions row marks the on-field member’s: full for forward, hollow for reverse.'
                   )}
                 >

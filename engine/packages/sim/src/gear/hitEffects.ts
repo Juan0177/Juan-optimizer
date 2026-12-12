@@ -1,6 +1,7 @@
 import { energyCalcData } from '../energyCalcData'
 import { isFrostbreathReaction } from '../frostbreath'
 import type { SimContext, SimHit } from '../types'
+import { healedBy, isHpChange } from '../weaponEffects'
 import {
   GOLDEN_MAJESTY,
   HEALED_WEAPONS,
@@ -10,6 +11,7 @@ import {
   SWIRLED,
 } from './constants'
 import type { GearState } from './gearState'
+import { fullHeal } from './hpGear'
 
 /** Every hit, marker and reaction mark (shield markers aside) */
 export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
@@ -120,10 +122,8 @@ export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     )
       g.petraProc(ctx, g.live.active, 'hydro')
   }
-  if (
-    hit.path.join('.') === '_marker.hpLoss' &&
-    g.opens(k, 'VermillionHereafter')
-  ) {
+  // Vermillion Hereafter: the wearer's HP decreasing
+  if (isHpChange(hit, 'drain') && g.opens(k, 'VermillionHereafter')) {
     const active = g.vermillion.get(k)
     if (active && t < active.end && g.ready(`vermillion.${k}`, t, 48)) {
       active.count = Math.min(4, active.count + 1)
@@ -138,11 +138,7 @@ export function healEffects(g: GearState, ctx: SimContext, hit: SimHit) {
   const t = hit.t
   // Tidal Shadow, Song of Stillness (kqmsim): 8 s (hitlag-extended) after a heal reaches
   // the wielder, off the field too; the heal's targets as the simulation heals them
-  const healed =
-    hit.healTargets ??
-    ((hit.weight ?? 1) === g.members.length
-      ? g.members
-      : [hit.onField ?? g.live.active])
+  const healed = healedBy(hit, g.members, hit.onField ?? g.live.active)
   for (const target of healed)
     for (const weapon of HEALED_WEAPONS)
       if (g.holds(target, weapon))
@@ -176,15 +172,40 @@ export function healEffects(g: GearState, ctx: SimContext, hit: SimHit) {
       })
     })
   }
-  // (a heal by Max HP %, `healPercent`, has no node to sum)
-  if (t < g.live.bubble.end && hit.path[1] !== '_percent') {
-    const path = hit.path.slice(1)
-    const prev = g.live.bubble.healing.find(
-      (h) => h.path.join('.') === path.join('.')
-    )
-    if (prev) prev.count += hit.weight ?? 1
-    else g.live.bubble.healing.push({ path, count: hit.weight ?? 1 })
+  if (t >= g.live.bubble.end) return
+  // (a heal without a sheet node, `healPercent`'s or `healAmount`'s: its amounts from the heal
+  // markers that follow it, `clamHealed`)
+  if (hit.path[1] === '_percent' || hit.path[1] === '_amount') {
+    const pending = g.clamPending.get(k)
+    g.clamPending.set(k, {
+      t,
+      left: (pending?.t === t ? pending.left : 0) + healed.length,
+    })
+    return
   }
+  // (each member it heals: kqmsim's heal events, one per recipient)
+  addClamHealing(g, hit.path.slice(1), healed.length)
+}
+
+function addClamHealing(g: GearState, path: string[], count: number) {
+  const bubble = g.live.bubble
+  if (!bubble) return
+  const prev = bubble.healing.find((h) => h.path.join('.') === path.join('.'))
+  if (prev) prev.count += count
+  else bubble.healing.push({ path, count })
+}
+
+/**
+ * A heal received (`_marker.healed`) from an Ocean-Hued Clam wearer's heal without a sheet node:
+ * its amount, overflow included, as the bubble's `_amount`
+ */
+function clamHealed(g: GearState, hit: SimHit) {
+  const change = hit.hpChange
+  const pending = change && g.clamPending.get(change.source)
+  if (!change || !pending || pending.t !== hit.t || pending.left <= 0) return
+  pending.left--
+  if (g.live.bubble?.owner === change.source && hit.t < g.live.bubble.end)
+    addClamHealing(g, ['_amount'], Math.round(fullHeal(change)))
 }
 
 /** A reaction mark (`_reaction`) */
@@ -391,8 +412,9 @@ export function markerEffects(g: GearState, ctx: SimContext, hit: SimHit) {
       })
     }
   }
-  // Fragment of Harmonic Whimsy: +18% DMG per Bond of Life change (6 s, up to 3); kits mark
-  // the changes with ['_marker', 'bondOfLife']
+  if (hit.path[0] === '_marker' && hit.path[1] === 'healed') clamHealed(g, hit)
+  // Fragment of Harmonic Whimsy: +18% DMG per Bond of Life change (6 s, up to 3), as the core
+  // marks them (['_marker', 'bondOfLife', …])
   if (
     hit.path[0] === '_marker' &&
     hit.path[1] === 'bondOfLife' &&
@@ -400,8 +422,7 @@ export function markerEffects(g: GearState, ctx: SimContext, hit: SimHit) {
   )
     g.stack(k, ['FragmentOfHarmonicWhimsy', 'stacks'], t, 360, 3)
   if (
-    hit.path[0] === '_marker' &&
-    hit.path[1] === 'hpChange' &&
+    isHpChange(hit) &&
     hit.onField === k &&
     g.opens(k, 'MarechausseeHunter')
   ) {

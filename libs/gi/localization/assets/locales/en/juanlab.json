@@ -141,6 +141,47 @@
     "entries": [
       {
         "date": "2026-12-12",
+        "title": "Update to Stellar Optimizer 1.80.3",
+        "summary": "Stellar Optimizer 1.80.3 arrives: rotations follow each member's HP and Bond of Life, you can set HP at the start, the timelines show reactions and KQM finishes sooner.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Rotations**: each member's HP and Bond of Life are tracked through the rotation: Skill costs, drains and heals move them, and effects that depend on HP follow them.",
+              "**HP at the start**: in the enemy settings (Team optimize and KQM) you can set each member's starting HP; it is included in the gcsim export too.",
+              "**Timelines**: HP and Bond of Life rows for teams where they matter.",
+              "**Timelines**: hits that triggered Vaporize, Melt, Spread or Aggravate get a ring in the reaction's colour, and reaction damage (Overloaded, Swirl, Electro-Charged and more) is marked under whoever set it off.",
+              "**Reactions**: a summary under the timeline (in KQM results too) with each reaction's count and damage and, for amplifying and catalyze reactions, how many of each attack's hits reacted and why the others didn't; the detailed timeline has a Reactions row beside the enemy's auras.",
+              "**Rotations**: D[pickup=2] makes Hydro Traveler's dash pick up Sourcewater Droplets."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Weapons and sets**: low-HP bonuses, HP-change stacks and Bond of Life effects follow the rotation's HP instead of a fixed value; effects that need low HP stay off at full HP unless you set a starting HP.",
+              "**Heals**: heals missing from several characters and items are now played, so buffs that count healing include them.",
+              "**Enemy**: effects tied to the enemy's HP (Brave Heart, Albedo, Diluc, Eula, Ayato, Razor, Yanfei, as Wolf's Gravestone already did) use the share of the fight the enemy spends above or below the threshold.",
+              "**KQM**: searches finish sooner on many teams, with the same results."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy**: characters whose Skill Energy depends on their talent level use your level in every team, which can lower their Energy Recharge target.",
+              "**Timelines**: infused Normal Attacks show their element's colour instead of Physical, and number labels no longer overlap."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The timeline also keeps our row of the on-field member's reactions, and the rotation writer keeps our Reactions section with the list in order (who, with which hit, when; forward or reverse Melt and Vaporize), next to Stellar's summary.",
+              "The new texts (HP at the start, reaction summary, reaction names, Sourcewater Droplets: 38) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-12",
         "title": "Update to Stellar Optimizer 1.78.3",
         "summary": "Stellar Optimizer 1.78.3 arrives: KQM keeps the best team it finds during a search, and several characters' particles, hit pauses and timings are corrected against the game files.",
         "sections": [

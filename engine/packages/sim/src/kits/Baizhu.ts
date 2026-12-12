@@ -1,3 +1,4 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -72,6 +73,19 @@ function spiritvein(ctx: SimContext) {
   })
 }
 
+/**
+ * A1 (Five Fortunes Forever): Dendro DMG +25% while the active member's HP is at 50% or more,
+ * Healing Bonus +20% below (kqmsim reads it live: here at the start, each swap and each change of
+ * the active member's HP; untracked HP is full)
+ */
+function a1(ctx: SimContext, active: CharacterKey) {
+  ctx.state(
+    'Baizhu',
+    ['Baizhu', 'a1HpStatus'],
+    (ctx.hpRatio(active) ?? 1) >= 0.5 ? 'above' : 'below'
+  )
+}
+
 /** Seamless Shield heal: starts A4's 6 s buff (the heal goes to the active member) */
 function shieldHeal(ctx: SimContext) {
   ctx.buff('Baizhu', ['Baizhu', 'a4AfterHeal'], 'on', 0, A4_DURATION)
@@ -106,15 +120,12 @@ export const kit = defineKit({
   element: 'dendro',
   source: `${GCSIM}/baizhu`,
   init: (): BaizhuState => ({ shieldVersion: 0, c2Until: -1 }),
+  onStart: (ctx) => a1(ctx, ctx.onField),
+  onPartySwap: (ctx, _s, _from, to) => a1(ctx, to),
+  onHpChange(ctx, _s, change) {
+    if (change.characterKey === ctx.onField) a1(ctx, ctx.onField)
+  },
   act(ctx, s: BaizhuState, action, previous) {
-    // A1 (Five Fortunes Forever): Dendro DMG +25% while the active member's HP is at 50% or more,
-    // Healing Bonus +20% below (gcsim; full HP unless the HP model says otherwise)
-    const ratio = ctx.healthTracked ? (ctx.hpRatio(ctx.onField) ?? 1) : 1
-    ctx.state(
-      'Baizhu',
-      ['Baizhu', 'a1HpStatus'],
-      ratio >= 0.5 ? 'above' : 'below'
-    )
     const c = ctx.constellation('Baizhu')
     switch (action.kind) {
       case 'normal':
@@ -273,8 +284,14 @@ export const kit = defineKit({
         : undefined,
   onHit(ctx, s: BaizhuState, hit) {
     if (ctx.constellation('Baizhu') < 2) return
-    // C2: a hit by the active character (Baizhu included) makes a Gossamer Sprite: Splice
-    if (hit.characterKey !== hit.onField || hit.t < s.c2Until) return
+    // C2: a hit by the active character (Baizhu included) makes a Gossamer Sprite: Splice (damage
+    // on the enemy: not a heal, marker or particle)
+    if (
+      hit.path[0].startsWith('_') ||
+      hit.characterKey !== hit.onField ||
+      hit.t < s.c2Until
+    )
+      return
     s.c2Until = hit.t + C2_ICD
     ctx.hit(13, {
       characterKey: 'Baizhu',
@@ -285,6 +302,15 @@ export const kit = defineKit({
       // gcsim's ICDGroupBaizhuC2 (its own group)
       icd: 'baizhuC2',
       label: 'Gossamer Sprite: Splice (C2)',
+    })
+    // its heal: 20% of Universal Diagnosis' heal for the active member, as it comes back (kqmsim
+    // cons.go: the Skill's 51-frame return)
+    ctx.hit(51, {
+      characterKey: 'Baizhu',
+      path: ['_heal', 'constellation2', 'heal'],
+      tag: 'other',
+      element: 'dendro',
+      label: 'Gossamer Sprite: Splice (C2 heal)',
     })
     // C6: the Splice's hit makes a Seamless Shield
     if (ctx.constellation('Baizhu') >= 6)

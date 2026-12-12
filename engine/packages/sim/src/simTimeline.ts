@@ -31,7 +31,10 @@ export interface SimLive {
   currentAction: { actor: CharacterKey; start: number } | undefined
   normalCounter: number
   lastNormalActor: CharacterKey | undefined
+  /** HP and Bond of Life: always kept, in Max HP units (1) when HP isn't tracked */
   health: Health | undefined
+  /** HP is tracked (the run has the team's stats): heals, drains and HP reads take effect */
+  healthTracked: boolean
   healthFrame: number
   resourcePolling: boolean
   /** The frame of the event being run (a zero-delay hit queued from it lands next, as gcsim's
@@ -76,6 +79,7 @@ export function createSimTimeline({
     normalCounter: 0,
     lastNormalActor: undefined,
     health: undefined,
+    healthTracked: false,
     healthFrame: 0,
     resourcePolling: true,
     processingT: undefined,

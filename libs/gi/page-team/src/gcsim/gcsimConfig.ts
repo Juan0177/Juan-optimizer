@@ -170,12 +170,19 @@ const GCSIM_SET: Partial<Record<ArtifactSetKey, string>> = {
   PreludeOfTheKingfisherCanopy: 'empyreansojourn',
 }
 
-/** A member's lines of a gcsim config: character, weapon, sets, main stats, substats */
-export function gcsimBuildText(build: GcsimBuild): string {
+/**
+ * A member's lines of a gcsim config: character, weapon, sets, main stats, substats. `startHp`: their
+ * HP at the start in % (gcsim's start_hp%, whole numbers 1–100)
+ */
+export function gcsimBuildText(build: GcsimBuild, startHp?: number): string {
   const name = build.characterKey.toLowerCase()
   const { level, ascension, constellation, talent } = build.character
+  const hp =
+    startHp === undefined
+      ? ''
+      : ` start_hp%=${Math.min(100, Math.max(1, Math.round(startHp)))}`
   const lines = [
-    `${name} char lvl=${level}/${getCharMaxLevel(level, ascension)} cons=${constellation} talent=${talent.auto},${talent.skill},${talent.burst};`,
+    `${name} char lvl=${level}/${getCharMaxLevel(level, ascension)} cons=${constellation} talent=${talent.auto},${talent.skill},${talent.burst}${hp};`,
   ]
   if (build.weapon)
     lines.push(
@@ -204,6 +211,11 @@ export function firstExportOption<T extends { kind: string; active: boolean }>(
   return active.kind === 'directStats' ? options[0] : active
 }
 
-/** Several members' lines, a blank line between them */
-export const gcsimTeamText = (builds: GcsimBuild[]) =>
-  builds.map(gcsimBuildText).join('\n\n')
+/** Several members' lines, a blank line between them; `startHp`: members' HP at the start in % */
+export const gcsimTeamText = (
+  builds: GcsimBuild[],
+  startHp?: Partial<Record<CharacterKey, number>>
+) =>
+  builds
+    .map((build) => gcsimBuildText(build, startHp?.[build.characterKey]))
+    .join('\n\n')

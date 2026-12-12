@@ -1,6 +1,10 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimBuffOwner, SimHit } from '../types'
-import { isReactionEvent, type WeaponModule } from '../weaponEffects'
+import {
+  isHpChange,
+  isReactionEvent,
+  type WeaponModule,
+} from '../weaponEffects'
 
 /** A non-stacking window per wielder, extended by a trigger while up, emitted when it closes */
 function openWindows(
@@ -111,21 +115,20 @@ export const catalyst4: WeaponModule[] = [
   },
   {
     // Tome of the Eternal Flow (as kqmsim eternalflow.go): the wielder's HP changes on the field
-    // (the HP-change markers), once per 0.3 s, give Charged Attack DMG for 4 s, up to 3, all
-    // refreshed. Not declared: a run without HP tracking has no HP changes, so the player's
+    // (the HP-change markers), once per 0.3 s of its clock, give Charged Attack DMG for 4 s, up to
+    // 3, all refreshed. Not declared: a run without HP tracking has no HP changes, so the player's
     // choice stays (its energy: the ER calculator's)
     weapon: 'TomeOfTheEternalFlow',
     custom: ({ members, holds, stack, ready }) => {
       const holders = members.filter(holds)
       return {
-        onHit: (_ctx, hit) => {
+        onHit: (ctx, hit) => {
           const k = hit.characterKey
           if (
-            hit.path[0] === '_marker' &&
-            hit.path[1] === 'hpChange' &&
+            isHpChange(hit) &&
             holders.includes(k) &&
             hit.onField === k &&
-            ready(`TomeOfTheEternalFlow.${k}`, hit.t, 18)
+            ready(`TomeOfTheEternalFlow.${k}`, ctx.characterFrame(k), 18)
           )
             stack(k, TOME, hit.t + 1, 240, 3)
         },

@@ -343,6 +343,8 @@ describe('KQM two-member Energy and hand-over moves', () => {
       replay,
       inline: true,
     }))!
+    // Rotation damage of the original Full search on this team.
+    expect(result.after.total).toBeGreaterThanOrEqual(2891680.426623195 - 1e-6)
     expect(result.builds.Skirk!.weapon.key).toBe('FinaleOfTheDeep')
     expect(result.builds.Furina!.weapon.key).toBe('SacrificialSword')
     expectFeasible(result)

@@ -123,9 +123,16 @@ export function hitColor(
       ? undefined
       : (objPathValue(data.getDisplay(), hit.path) as CalcResult | undefined)
   const { variant, subVariant } = node?.info ? resolveInfo(node.info) : {}
+  // (a plain element is the one the rotation played, as `useAttackInfo` has it: Paramita's
+  // infused Normal Attacks are Pyro where the display says Physical)
   const key = played
     ? hitColorKey(played, hit.element)
-    : hitColorKey(variant ?? hit.element, subVariant)
+    : hitColorKey(
+        PLAIN_ELEMENTS.has(variant ?? '')
+          ? hit.element
+          : (variant ?? hit.element),
+        subVariant
+      )
   const palette = theme.palette as unknown as Record<string, { main: string }>
   return (
     (key && (hitColors as readonly string[]).includes(key)

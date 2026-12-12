@@ -1,3 +1,4 @@
+import { allStats } from '@genshin-optimizer/gi/stats'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -68,6 +69,8 @@ const xiaoBurstNormals: NormalHit[] = xiaoNormals.map((hit, i) =>
 
 /** Bane of All Evil: 15 s, plus its 57-frame start */
 const BANE_FRAMES = 957
+/** Bane of All Evil's drain, a share of current HP each second, by Burst level */
+const BANE_DRAIN = allStats.char.skillParam.Xiao.burst[1]
 
 type Plunge = {
   hitmark: number
@@ -269,15 +272,18 @@ export const kit = defineKit({
         ctx.atCharacter('Xiao', BANE_FRAMES, (c) => {
           if (s.qTok === tok && s.inQ) endBurst(c, s)
         })
+        // its drain: each second from the start's end (world time, kqmsim xiao/burst.go)
+        const level =
+          ctx.calculate('Xiao', ['total', 'burstIndex']) ??
+          9 + (ctx.constellation('Xiao') >= 5 ? 3 : 0)
+        const drain =
+          BANE_DRAIN[
+            Math.min(BANE_DRAIN.length - 1, Math.max(0, Math.round(level)))
+          ]
         for (let at = 117; at < BANE_FRAMES; at += 60)
           ctx.at(at, (c) => {
-            if (!s.inQ || s.qTok !== tok) return
-            c.hit(0, {
-              path: ['_marker', 'hpLoss'],
-              tag: 'other',
-              element: 'anemo',
-              label: 'Bane of All Evil (HP loss)',
-            })
+            if (s.inQ && s.qTok === tok)
+              c.drainHp('Xiao', drain, 0, { ofCurrent: true })
           })
         return {
           cooldown: { key: 'burst', frames: 1080, delay: 29 },

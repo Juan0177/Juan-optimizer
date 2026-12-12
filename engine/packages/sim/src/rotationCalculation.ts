@@ -2,11 +2,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimGear } from './types'
 
 /**
- * Members whose kits need the team's stats while the rotation plays (`calculate`): HP drains and
- * heals (Furina, Dahlia, Vodyanitsa, Wriothesley's Revelation and A1, Hydro Traveler's Suffusion,
- * Hu Tao, Gaming, Kuki, Lyney's Prop Arrows down to 60% and his Marechaussee stacks), teammates'
- * damage (Lohen), stat thresholds (Chongyun) and expected crits
- * (Xinyan, Dehya), heal chances (Noelle), Max HP (Kirara C1) and talent-scaled ATK SPD (Mika).
+ * Members whose kits need the team's stats while the rotation plays (`calculate`): their HP drains
+ * read back (Furina, Dahlia, Vodyanitsa, Wriothesley, Hydro Traveler, Hu Tao, Gaming, Kuki, Lyney,
+ * Neuvillette), heals turned into or clearing Bond of Life (Clorinde, Sigewinne), teammates' damage
+ * (Lohen), stat thresholds (Chongyun) and expected crits (Xinyan, Dehya), heal chances (Noelle),
+ * Max HP (Kirara C1) and talent-scaled ATK SPD (Mika)
  */
 export const ROTATION_CALCULATION_MEMBERS: readonly CharacterKey[] = [
   'Furina',
@@ -25,17 +25,124 @@ export const ROTATION_CALCULATION_MEMBERS: readonly CharacterKey[] = [
   'Kirara',
   'Mika',
   'Lyney',
+  'Neuvillette',
+  'Clorinde',
+  'Sigewinne',
 ]
 
-/** Weapons whose effects need the calculation (Finale of the Deep's Bond: Max HP, heals) */
-const ROTATION_CALCULATION_WEAPONS: readonly string[] = ['FinaleOfTheDeep']
+/** Members who drain HP only others read (Xiao's Burst, Lynette's Skill) */
+const HP_DRAINING_MEMBERS: readonly CharacterKey[] = ['Xiao', 'Lynette']
 
+/**
+ * Members whose kits only read HP (heals that pick by it, HP thresholds, heal immunity). With no
+ * incoming damage HP stays full unless a member drains it or a starting HP is set, and untracked HP
+ * reads as full: so these need the team's stats only then.
+ */
+const HP_READING_MEMBERS: readonly CharacterKey[] = [
+  'Bennett',
+  'Baizhu',
+  'Diona',
+  'SangonomiyaKokomi',
+  'Jahoda',
+  'Sayu',
+  'Yaoyao',
+  'YumemizukiMizuki',
+  'Kaeya',
+  'Arlecchino',
+]
+
+/** Weapons that make or clear Bond of Life or count heal amounts: they need the team's stats */
+const ROTATION_CALCULATION_WEAPONS: readonly string[] = [
+  'FinaleOfTheDeep',
+  'Absolution',
+  'CrimsonMoonsSemblance',
+  'FlowingPurity',
+  'SilvershowerHeartstrings',
+]
+
+/** 4-piece sets that read Bond of Life or count heal amounts */
+const ROTATION_CALCULATION_SETS: readonly string[] = [
+  'FragmentOfHarmonicWhimsy',
+  'SongOfDaysPast',
+]
+
+/** Weapons that only read HP or its changes (as `HP_READING_MEMBERS`) */
+const HP_READING_WEAPONS: readonly string[] = [
+  'StaffOfHoma',
+  'FerrousShadow',
+  'HarbingerOfDawn',
+  'CashflowSupervision',
+  'TomeOfTheEternalFlow',
+  'SplendorOfTranquilWaters',
+]
+
+/** 4-piece sets that only read HP or its changes */
+const HP_READING_SETS: readonly string[] = [
+  'Berserker',
+  'MarechausseeHunter',
+  'VermillionHereafter',
+]
+
+/** Worn: the weapon held, a set's 4 pieces; `candidates`: KQM's candidates count as worn too */
+const wears = (
+  gear: SimGear | undefined,
+  weapons: readonly string[],
+  sets: readonly string[],
+  candidates: boolean
+) =>
+  !!gear &&
+  ([gear.weapon, ...((candidates && gear.candidates?.weapons) || [])].some(
+    (w) => !!w && weapons.includes(w)
+  ) ||
+    sets.some(
+      (set) =>
+        (gear.sets?.[set] ?? 0) >= 4 ||
+        (candidates && !!gear.candidates?.sets?.includes(set))
+    ))
+
+/**
+ * `startHp`: members' HP at the start as shares of Max HP (a share under 1 can be read; one kept for
+ * a character no longer in the team is not)
+ */
 export const needsRotationCalculation = (
   members: readonly CharacterKey[],
-  gear?: Partial<Record<CharacterKey, SimGear>>
-) =>
-  members.some(
+  gear?: Partial<Record<CharacterKey, SimGear>>,
+  startHp?: Partial<Record<CharacterKey, number>>
+) => {
+  const hpCanFall = members.some(
+    (m) => HP_DRAINING_MEMBERS.includes(m) || (startHp?.[m] ?? 1) < 1
+  )
+  return members.some(
     (m) =>
       ROTATION_CALCULATION_MEMBERS.includes(m) ||
-      ROTATION_CALCULATION_WEAPONS.includes(gear?.[m]?.weapon ?? '')
+      // (a candidate's Bond and heals are its own, not the core's: only what is worn)
+      wears(
+        gear?.[m],
+        ROTATION_CALCULATION_WEAPONS,
+        ROTATION_CALCULATION_SETS,
+        false
+      ) ||
+      (hpCanFall &&
+        (HP_READING_MEMBERS.includes(m) ||
+          wears(gear?.[m], HP_READING_WEAPONS, HP_READING_SETS, true)))
   )
+}
+
+/**
+ * Kits whose rotation simulation reads a talent's level (`total.<talent>Index`), which C3 and C5
+ * raise: Mika's Soulwind ATK SPD, Clorinde's Bond of Life, Raiden's Resolve, Durin's Energy…
+ */
+export const TALENT_LEVEL_KITS: ReadonlySet<CharacterKey> =
+  new Set<CharacterKey>([
+    'Chongyun',
+    'Clorinde',
+    'Diona',
+    'Dori',
+    'Durin',
+    'Lohen',
+    'Mika',
+    'Noelle',
+    'RaidenShogun',
+    'TravelerElectro',
+    'Xiao',
+  ])

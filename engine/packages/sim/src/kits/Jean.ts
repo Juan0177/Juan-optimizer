@@ -52,14 +52,39 @@ const HOLD = 60
 
 /** Particles reach the party 100 frames after the hit that makes them (gcsim's ParticleDelay) */
 const PARTICLE_DELAY = 100
-// Not modelled: A1 healing, Self Swirl, C6 (damage taken), and A4's Energy. C1's Gale Blade bonus
-// is on for a held hE. C2: any particle picked up while she is on the field (gcsim's
-// OnParticleReceived), hers included.
+
+interface JeanState {
+  /** A1's heal chance accumulated over her Normal Attack hits (the expected heals) */
+  a1Chance: number
+}
+
+/** A1 (Wind Companion): each Normal Attack hit heals the party at this chance (kqmsim asc.go) */
+const A1_CHANCE = 0.5
+
+// Not modelled: Self Swirl, C6 (damage taken), and A4's Energy. C1's Gale Blade bonus is on for a
+// held hE. C2: any particle picked up while she is on the field (gcsim's OnParticleReceived), hers
+// included.
 export const kit = defineKit({
   characterKey: 'Jean',
   element: 'anemo',
   source: `${GCSIM}/jean`,
-  onHit(ctx, _s, hit) {
+  init: (): JeanState => ({ a1Chance: 0 }),
+  onHit(ctx, s: JeanState, hit) {
+    // A1: her Normal Attack hits heal the party for 15% of her ATK at a 50% chance; the expected
+    // heals, the chance accumulated over the hits
+    if (hit.characterKey === 'Jean' && hit.path[0] === 'normal') {
+      s.a1Chance += A1_CHANCE
+      if (s.a1Chance >= 1 - 1e-9) {
+        s.a1Chance -= 1
+        ctx.hit(0, {
+          path: ['_heal', 'passive1', 'a1Regen'],
+          tag: 'other',
+          element: 'anemo',
+          weight: ctx.members.length,
+          label: 'Wind Companion (A1 heal)',
+        })
+      }
+    }
     // C2: a particle picked up while Jean is on the field: the party's ATK SPD +15% for 15 s
     if (
       hit.path[0] !== '_particle' ||

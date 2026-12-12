@@ -4,6 +4,45 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.80.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.1) (2026-12-12)
+
+### Improved
+
+- KQM: runs finish faster on many teams, with the same results.
+
+## [v1.80.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.0) (2026-12-12)
+
+### New
+
+- Rotation timelines show reactions: a hit that triggered Vaporize, Melt, Spread or Aggravate gets a thin ring in the reaction's colour, and reaction damage (Overloaded, Swirl, Electro-Charged and more) is marked under whoever set it off.
+- Reaction chips above the timeline count each reaction; click one to pick it out on the timeline.
+- A Reactions section under the timeline shows each reaction's count and damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack's hits reacted and why the others didn't.
+- The detailed timeline adds a Reactions row beside the enemy's auras.
+
+### Fixed
+
+- Timeline: infused Normal Attacks show their element's colour instead of Physical.
+
+## [v1.79.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.79.0) (2026-12-12)
+
+### New
+
+- Rotations track each member's HP and Bond of Life: Skill costs, drains and heals move them, and effects that depend on HP follow them as the rotation plays.
+- HP at the start: set any member's starting HP in the enemy settings on Team optimize and KQM. It is also included in the gcsim export.
+- The rotation timelines show HP and Bond of Life rows for teams where HP matters.
+- Rotations: write D[pickup=2] for a dash that picks up Sourcewater Droplets.
+
+### Improved
+
+- Weapons and artifact sets with low-HP bonuses, HP-change stacks or Bond of Life effects now follow the rotation's HP instead of a fixed assumption. Effects that need low HP stay off while HP is full: set a starting HP to have them from the start.
+- Heals missing from several characters' and items' effects are now played, so buffs that count healing include them.
+- Effects that depend on the enemy's HP use how much of the fight the enemy spends above or below it.
+
+### Fixed
+
+- Energy: characters whose Skill Energy depends on their talent level now use your talent level in every team, which can lower their Energy Recharge target.
+- Rotation timelines: number labels no longer overlap where values change often.
+
 ## [v1.78.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.78.3) (2026-12-12)
 
 ### Improved

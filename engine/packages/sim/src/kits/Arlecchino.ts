@@ -70,8 +70,6 @@ interface ArleState {
   c6Icd: number
   /** C4 ICD (until this frame) */
   c4Icd: number
-  /** Bond of Life: the HP debt, as a fraction of Max HP (0 to 2) */
-  debt: number
   /** The Skill's debt limit (1.45 Max HP) holds until this frame */
   limitUntil: number
   /** Debt gained since the Skill that set the limit */
@@ -85,14 +83,18 @@ interface ArleState {
 /** Masque of the Red Death: Normal Attacks are Pyro from 30% Bond of Life */
 const MASQUE = 0.3 - 1e-9
 const BOND_PATH = ['Arlecchino', 'bondPercent']
+/** Her Bond of Life (a share of Max HP, 0 to 2) */
+const bondOf = (c: SimContext) => c.bondRatio('Arlecchino')
 /** The sheet's Bond of Life state: the debt in 5% steps (10% to 200%) */
 const bondState = (debt: number) =>
   `${Math.min(200, Math.max(10, Math.round(debt * 20) * 5))}`
 /** The Bond of Life level a hit reads (the sheet's conditional, for that frame only) */
-function bondWindow(c: SimContext, s: ArleState, minDebt: number) {
-  if (s.debt >= minDebt)
-    c.buff('Arlecchino', BOND_PATH, bondState(s.debt), 0, 1)
+function bondWindow(c: SimContext, minDebt: number) {
+  const debt = bondOf(c)
+  if (debt >= minDebt) c.buff('Arlecchino', BOND_PATH, bondState(debt), 0, 1)
 }
+/** Balemoon Rising's heal: only her own Burst heals her in combat */
+const BURST_HEAL = 'Balemoon Rising (Heal)'
 
 /** Blood-Debt Directive debt (of Max HP) by level */
 const DIRECTIVE_DEBT = [0, 0.65, 1.3]
@@ -125,10 +127,7 @@ function absorbDirective(c: SimContext, s: ArleState) {
   if (c.now < s.limitUntil) add = Math.min(1.45 - s.skillDebt, add)
   if (add > 0) {
     s.skillDebt += add
-    const prev = s.debt
-    s.debt = Math.min(2, s.debt + add)
-    // (at the cap nothing changes, so no event)
-    if (s.debt > prev) bondChanged(c, 'gain')
+    c.addBond('Arlecchino', add)
   }
   if (cons >= 4 && c.now >= s.c4Icd) {
     s.c4Icd = c.now + 600
@@ -169,18 +168,6 @@ function directiveTick(
   if (count > 1) c.at(300, (c2) => directiveTick(c2, s, src, count - 1))
 }
 
-/**
- * Bond of Life changed, and which way (Fragment of Harmonic Whimsy counts both, Absolution gains;
- * kqmsim's OnHPDebt)
- */
-const bondChanged = (c: SimContext, dir: 'gain' | 'loss', delay = 0) =>
-  c.hit(delay, {
-    path: ['_marker', 'bondOfLife', dir],
-    tag: 'other',
-    element: 'physical',
-    label: 'Bond of Life changed',
-  })
-
 export const kit = defineKit({
   characterKey: 'Arlecchino',
   element: 'pyro',
@@ -190,7 +177,6 @@ export const kit = defineKit({
     c2Icd: -1e9,
     c6Icd: -1e9,
     c4Icd: -1e9,
-    debt: 0,
     limitUntil: -1e9,
     skillDebt: 0,
     bondIcd: -1e9,
@@ -208,8 +194,8 @@ export const kit = defineKit({
           action.count ?? 1,
           (i, d) =>
             ctx.at(d, (c) => {
-              const masque = s.debt >= MASQUE
-              if (masque) bondWindow(c, s, MASQUE)
+              const masque = bondOf(c) >= MASQUE
+              if (masque) bondWindow(c, MASQUE)
               c.hit(0, {
                 path: ['normal', `${i}`],
                 tag: 'normal',
@@ -221,8 +207,7 @@ export const kit = defineKit({
               // Bond consumption (2-frame ICD): -7.5% of the debt, Skill cooldown -0.8 s
               if (masque && c.now >= s.bondIcd) {
                 s.bondIcd = c.now + 2
-                s.debt *= 0.925
-                bondChanged(c, 'loss')
+                c.consumeBond('Arlecchino', 0.075 * bondOf(c))
                 c.reduceCooldown(`skill${s.skillEpoch}`, 48)
               }
             }),
@@ -240,8 +225,8 @@ export const kit = defineKit({
         if (action.cancel) return { frames: 13 - w }
         ctx.at(37 - w, (c2) => {
           // the sheet's Pyro infusion follows the Bond of Life state (Masque of the Red Death)
-          const masque = s.debt >= MASQUE
-          if (masque) bondWindow(c2, s, MASQUE)
+          const masque = bondOf(c2) >= MASQUE
+          if (masque) bondWindow(c2, MASQUE)
           c2.hit(0, {
             path: ['charged', 'dmg'],
             tag: 'charged',
@@ -337,7 +322,7 @@ export const kit = defineKit({
         // Balemoon Rising (110); absorbs the directives at 22 (their sigil ticks stop)
         ctx.at(110, (c2) => {
           // C6's bonus reads the Bond of Life at the hit
-          bondWindow(c2, s, 0.05)
+          bondWindow(c2, 0.05)
           c2.hit(0, {
             path: ['burst', 'burstDmg'],
             tag: 'burst',
@@ -348,10 +333,18 @@ export const kit = defineKit({
           })
         })
         ctx.at(22, (c2) => absorbDirective(c2, s))
-        // the burst's heal (1.5x the debt + 1.5x ATK) repays all of it
+        // its heal, 1.5x the debt + 1.5x ATK with her healing bonuses, pays all of the debt first
+        // (kqmsim arlecchino/burst.go; without tracked HP the debt is cleared all the same)
         ctx.at(123, (c2) => {
-          if (s.debt > 0) bondChanged(c2, 'loss')
-          s.debt = 0
+          const max = c2.calculate('Arlecchino', ['total', 'hp']) ?? 0
+          const atk = c2.calculate('Arlecchino', ['total', 'atk']) ?? 0
+          const bonus =
+            1 +
+            (c2.calculate('Arlecchino', ['total', 'heal_']) ?? 0) +
+            (c2.calculate('Arlecchino', ['total', 'incHeal_']) ?? 0)
+          const amount = (1.5 * bondOf(c2) * max + 1.5 * atk) * bonus
+          c2.healAmount('Arlecchino', 'Arlecchino', amount, BURST_HEAL)
+          if (!c2.healthTracked) c2.clearBond('Arlecchino')
         })
         // it also resets the Skill's cooldown (at frame 107; the Skill can't come before frame 146 anyway)
         s.skillEpoch++
@@ -369,8 +362,8 @@ export const kit = defineKit({
       case 'plunge':
         // gcsim's low plunge (no collision); a plain "P" has no height in the rotation text
         ctx.at(47, (c2) => {
-          const masque = s.debt >= MASQUE
-          if (masque) bondWindow(c2, s, MASQUE)
+          const masque = bondOf(c2) >= MASQUE
+          if (masque) bondWindow(c2, MASQUE)
           c2.hit(0, {
             path: ['plunging', 'low'],
             tag: 'plunge',
@@ -409,4 +402,7 @@ export const kit = defineKit({
   onSwapOut(_ctx, s: ArleState) {
     s.last = undefined
   },
+  // heal-immune in combat: only her own Burst heals her
+  onBeforeHeal: (_ctx, _s, heal) =>
+    heal.source === 'Arlecchino' && heal.label === BURST_HEAL ? undefined : 0,
 })

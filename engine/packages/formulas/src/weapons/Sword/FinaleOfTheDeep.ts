@@ -8,6 +8,7 @@ import {
   subscript,
   sum,
 } from '@genshin-optimizer/gi/wr'
+import { maxHpShare } from '../../runShares'
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
 
@@ -27,22 +28,15 @@ export const base_atk_ = equal(
 const hpConsumed = prod(percent(0.25), input.total.hp)
 export const [condBondPath, condBond] = cond(key, 'bond')
 const bond_maxAtk = subscript(input.weapon.refinement, bond_maxAtkArr)
-// (the rotation's 'max': a kit's own Bond of Life cleared, worth the cap: Clorinde's, Arlecchino's)
+const bond_atk_ = subscript(input.weapon.refinement, bond_atkArr, { unit: '%' })
+// (the rotation's '5' … '95': the Bond of Life cleared as a share of Max HP; 'max': all of it or
+// more, worth the cap)
 export const bond_atk = equal(
   input.weapon.key,
   key,
   sum(
-    equal(
-      condBond,
-      'on',
-      min(
-        prod(
-          hpConsumed,
-          subscript(input.weapon.refinement, bond_atkArr, { unit: '%' })
-        ),
-        bond_maxAtk
-      )
-    ),
+    equal(condBond, 'on', min(prod(hpConsumed, bond_atk_), bond_maxAtk)),
+    min(prod(maxHpShare(condBond), input.total.hp, bond_atk_), bond_maxAtk),
     equal(condBond, 'max', bond_maxAtk)
   )
 )

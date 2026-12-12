@@ -16,6 +16,7 @@ import {
   sum,
 } from '@genshin-optimizer/gi/wr'
 import { charNames } from '../names'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import {
   customDmgNode,
@@ -151,7 +152,7 @@ export const c4_sword_dmg_ = infoMut(
     greaterEq(
       input.constellation,
       4,
-      equal(condC4, 'on', constant(dm.constellation4.dmgInc))
+      enemyHpUptime(condC4, 'on', dm.constellation4.dmgInc)
     ),
     { name: ct.ch('c4C.dmgBonus') }
   ),

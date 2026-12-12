@@ -60,6 +60,16 @@ interface KukiState {
   plungeNoted: boolean
 }
 
+const A1_PATH = ['KukiShinobu', 'underHP']
+const C6_PATH = ['KukiShinobu', 'c6Trigger']
+
+/** C6: 150 EM for 15 s as her HP drops to 25% or less, once per 60 s */
+function c6(ctx: SimContext, s: KukiState) {
+  if (ctx.constellation('KukiShinobu') < 6 || ctx.now < s.c6Until) return
+  s.c6Until = ctx.now + 3600
+  ctx.buff('KukiShinobu', C6_PATH, 'on', 0, 900, { hitlag: 'recipient' })
+}
+
 export const kit = defineKit({
   characterKey: 'KukiShinobu',
   element: 'electro',
@@ -73,28 +83,20 @@ export const kit = defineKit({
     c6Until: -1,
     plungeNoted: false,
   }),
-  onHpChange(ctx, s: KukiState, change) {
+  // Tracked HP decides A1 (+15% Healing Bonus at 50% HP or less) and C6 from the start: starting
+  // at 25% or less counts as the drop
+  onStart(ctx, s: KukiState) {
     const ratio = ctx.hpRatio('KukiShinobu')
     if (ratio === undefined) return
-    if (change.characterKey === 'KukiShinobu')
-      // A1: +15% Healing Bonus at 50% HP or less
-      ctx.state(
-        'KukiShinobu',
-        ['KukiShinobu', 'underHP'],
-        ratio <= 0.5 ? 'on' : ''
-      )
-    // C6: an HP drain that leaves her at 25% or less: 150 EM for 15 s, once per 60 s
-    if (
-      change.kind === 'drain' &&
-      ctx.constellation('KukiShinobu') >= 6 &&
-      ratio <= 0.25 &&
-      ctx.now >= s.c6Until
-    ) {
-      s.c6Until = ctx.now + 3600
-      ctx.buff('KukiShinobu', ['KukiShinobu', 'c6Trigger'], 'on', 0, 900, {
-        hitlag: 'recipient',
-      })
-    }
+    ctx.state('KukiShinobu', A1_PATH, ratio <= 0.5 ? 'on' : '')
+    ctx.state('KukiShinobu', C6_PATH, '')
+    if (ratio <= 0.25) c6(ctx, s)
+  },
+  onHpChange(ctx, s: KukiState, change) {
+    if (change.characterKey !== 'KukiShinobu') return
+    ctx.state('KukiShinobu', A1_PATH, change.after <= 0.5 ? 'on' : '')
+    if (change.kind === 'drain' && change.before > 0.25 && change.after <= 0.25)
+      c6(ctx, s)
   },
   act(ctx, s: KukiState, action, previous) {
     const c = ctx.constellation('KukiShinobu')
@@ -137,9 +139,7 @@ export const kit = defineKit({
         }
       case 'skill': {
         // Sanctifying Ring drains 30% of her current HP, never below 20% (tracked HP only)
-        const hp = ctx.hpRatio('KukiShinobu')
-        if (hp !== undefined && hp > 0.2)
-          ctx.drainHp('KukiShinobu', Math.min(0.3 * hp, hp - 0.2))
+        ctx.drainHp('KukiShinobu', 0.3, 0, { ofCurrent: true, floor: 0.2 })
         ctx.hit(11, {
           path: ['skill', 'pressDmg'],
           tag: 'skill',
@@ -161,13 +161,12 @@ export const kit = defineKit({
         const tick = (t: SimContext) => {
           if (s.ringSrc !== src) return
           // it heals the active character (A4's EM bonus is in the sheet's node)
-          if (t.healthTracked)
-            t.hit(0, {
-              path: ['_heal', 'skill', 'ringHeal'],
-              tag: 'other',
-              element: 'physical',
-              label: 'Grass Ring of Sanctification (Heal)',
-            })
+          t.hit(0, {
+            path: ['_heal', 'skill', 'ringHeal'],
+            tag: 'other',
+            element: 'physical',
+            label: 'Grass Ring of Sanctification (Heal)',
+          })
           t.hit(2, {
             path: ['skill', 'ringDmg'],
             tag: 'skill',

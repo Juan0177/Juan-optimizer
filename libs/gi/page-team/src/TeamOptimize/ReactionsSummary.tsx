@@ -50,11 +50,11 @@ export function useReactionName() {
   const { t } = useTranslation('page_team')
   return (e: Pick<ReactionEvent, 'reaction' | 'direction'>) => {
     const { key } = reactionKind(e.reaction)
-    const name = t(`teamOpt.timeline.reactions.${key}`, {
+    const name = t(`teamOpt.timeline.reactionList.${key}`, {
       defaultValue: REACTION_DEFAULT[key] ?? e.reaction,
     }) as string
     if (!e.direction) return name
-    return t(`teamOpt.timeline.reactions.${e.direction}`, {
+    return t(`teamOpt.timeline.reactionList.${e.direction}`, {
       defaultValue:
         e.direction === 'forward'
           ? '{{name}}, forward ×2'
@@ -110,21 +110,24 @@ export function ReactionsSummary({
           size="small"
           value={all ? 'all' : 'onField'}
           onChange={(v) => setAll(v === 'all')}
-          aria-label={t('teamOpt.timeline.reactions.which', 'Which reactions')}
+          aria-label={t(
+            'teamOpt.timeline.reactionList.which',
+            'Which reactions'
+          )}
           options={[
             {
               value: 'onField',
-              label: t('teamOpt.timeline.reactions.onField', 'On field'),
+              label: t('teamOpt.timeline.reactionList.onField', 'On field'),
               tip: t(
-                'teamOpt.timeline.reactions.onFieldTip',
+                'teamOpt.timeline.reactionList.onFieldTip',
                 'The reactions the on-field member triggers with their own hits'
               ),
             },
             {
               value: 'all',
-              label: t('teamOpt.timeline.reactions.all', 'All'),
+              label: t('teamOpt.timeline.reactionList.all', 'All'),
               tip: t(
-                'teamOpt.timeline.reactions.allTip',
+                'teamOpt.timeline.reactionList.allTip',
                 'Also the ones off-field members trigger while someone else is on the field'
               ),
             },
@@ -134,7 +137,7 @@ export function ReactionsSummary({
       {!byMember.length ? (
         <Typography variant="caption" color="text.secondary">
           {t(
-            'teamOpt.timeline.reactions.none',
+            'teamOpt.timeline.reactionList.none',
             'No reactions in this rotation'
           )}
         </Typography>
@@ -247,7 +250,7 @@ export function ReactionsSummary({
                         >
                           {' · '}
                           {t(
-                            'teamOpt.timeline.reactions.offField',
+                            'teamOpt.timeline.reactionList.offField',
                             'off field, on field:'
                           )}{' '}
                           <CharacterName

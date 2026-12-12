@@ -11,6 +11,7 @@ import {
   prod,
   stellarDmgNode,
   subscript,
+  sum,
   target,
   unequal,
 } from '@genshin-optimizer/gi/wr'
@@ -107,6 +108,9 @@ export const [condLockStellarRadiancePath, condLockStellarRadiance] = cond(
 
 export const [condLkPath, condLk] = cond(key, 'QiqiLk')
 export const [condA1Path, condA1] = cond(key, 'QiqiA1')
+// The rotation engine gives A1 to the member that triggered the reaction, who keeps it off the
+// field too (the switch above is the active member's)
+const [, condA1Recipient] = cond(key, 'a1Recipient')
 export const [condC2Path, condC2] = cond(key, 'QiqiC2')
 export const [condC6Path, condC6] = cond(key, 'QiqiC6')
 
@@ -136,10 +140,9 @@ export const nodeA1HealingBonus_disp = greaterEq(
   1,
   equal(condA1, 'on', 0.2, { path: 'incHeal_' })
 )
-const nodeA1HealingBonus = equal(
-  input.activeCharKey,
-  target.charKey,
-  nodeA1HealingBonus_disp
+const nodeA1HealingBonus = sum(
+  equal(input.activeCharKey, target.charKey, nodeA1HealingBonus_disp),
+  greaterEq(input.asc, 1, equal(condA1Recipient, 'on', 0.2))
 )
 export const nodeC2ChargedDmgInc = equal(
   condC2,

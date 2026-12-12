@@ -176,4 +176,18 @@ describe('rotationWriterHints', () => {
       )
     ).toBe(true)
   })
+
+  it('offers Hydro Traveler’s D[pickup=2], which reads without a warning, only to her teams', () => {
+    const { members, names } = makeTeam(['TravelerHydro', 'Xingqiu'])
+    expect(teamQuickTokens(members, names, t).map((x) => x.text)).toContain(
+      'D[pickup=2]'
+    )
+    expect(
+      parseRotation('TravelerHydro hE D[pickup=2]', names).warnings
+    ).toEqual([])
+    const other = makeTeam(['Sandrone', 'Mitya'])
+    expect(
+      teamQuickTokens(other.members, other.names, t).map((x) => x.text)
+    ).not.toContain('D[pickup=2]')
+  })
 })

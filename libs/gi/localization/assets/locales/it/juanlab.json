@@ -141,6 +141,47 @@
     "entries": [
       {
         "date": "2026-12-12",
+        "title": "Aggiornamento a Stellar Optimizer 1.80.3",
+        "summary": "Arriva Stellar Optimizer 1.80.3: le rotazioni seguono PS e Legame di vita di ogni membro, si possono impostare i PS all'inizio, le cronologie mostrano le reazioni e KQM finisce prima.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Rotazioni**: PS e Legame di vita di ogni membro vengono seguiti lungo la rotazione: costi delle abilità, prosciugamenti e cure li cambiano, e gli effetti che dipendono dai PS li seguono.",
+              "**PS all'inizio**: nelle impostazioni del nemico (Ottimizza squadra e KQM) puoi scegliere i PS iniziali di ogni membro; finiscono anche nell'esportazione gcsim.",
+              "**Cronologie**: righe per PS e Legame di vita nelle squadre in cui contano.",
+              "**Cronologie**: i colpi che hanno innescato Vaporizzazione, Fusione, Propagazione o Accentuazione hanno un anello del colore della reazione, e il danno delle reazioni (Sovraccarico, Turbinio, Electrocarica e altre) è segnato sotto chi l'ha innescato.",
+              "**Reazioni**: un riepilogo sotto la cronologia (anche nei risultati di KQM) con quante reazioni ci sono, il loro danno e, per le reazioni amplificanti e di catalisi, quanti colpi di ogni attacco hanno reagito e perché gli altri no; la cronologia dettagliata ha una riga Reazioni accanto alle aure del nemico.",
+              "**Rotazioni**: con D[pickup=2] lo scatto del Viaggiatore Hydro raccoglie le Goccioline di Acquafonte."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Armi e set**: i bonus a PS bassi, gli accumuli sui cambi di PS e gli effetti del Legame di vita seguono i PS della rotazione invece di un valore fisso; gli effetti che richiedono PS bassi restano spenti a PS pieni, a meno di impostare i PS all'inizio.",
+              "**Cure**: le cure che mancavano a vari personaggi e oggetti vengono giocate, così i buff che contano le cure le includono.",
+              "**Nemico**: gli effetti legati ai PS del nemico (Cuore coraggioso, Albedo, Diluc, Eula, Ayato, Razor, Yanfei, come già la Lapide del lupo) usano la parte di combattimento in cui il nemico è sopra o sotto la soglia.",
+              "**KQM**: le ricerche finiscono prima su molte squadre, con gli stessi risultati."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energia**: i personaggi la cui Energia dell'abilità dipende dal livello del talento usano il tuo livello in ogni squadra, e la ricarica di energia richiesta può scendere.",
+              "**Cronologie**: gli attacchi normali con infusione hanno il colore del loro elemento invece di quello Fisico, e le etichette dei numeri non si sovrappongono più."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Nella cronologia resta anche la nostra riga delle reazioni del personaggio in campo, e nella scrittura della rotazione la nostra sezione Reazioni con l'elenco in ordine (chi, con quale colpo, quando; Fusione e Vaporizzazione dirette o inverse), accanto al riepilogo di Stellar.",
+              "I testi nuovi (PS all'inizio, riepilogo delle reazioni, nomi delle reazioni, Goccioline di Acquafonte: 38) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-12",
         "title": "Aggiornamento a Stellar Optimizer 1.78.3",
         "summary": "Arriva Stellar Optimizer 1.78.3: KQM tiene la squadra migliore trovata durante la ricerca, e particelle, pause dei colpi e tempi di vari personaggi sono corretti sui file del gioco.",
         "sections": [

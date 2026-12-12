@@ -226,15 +226,18 @@ export const kit = defineKit({
             element: 'cryo',
             label: 'A Lingering Flavor (C1)',
           })
-        // C6: every 0.5 s in the field, the active character gets EM for 2 s (HP above 50% assumed)
+        // C6: every 0.5 s in the field, the active character gets for 2 s +200 EM above 50% HP, or
+        // +30% Incoming Healing at 50% or less, by their HP at the tick (untracked: full)
         if (ctx.constellation('Diona') >= 6)
           for (let t = 30; t <= 750; t += 30)
-            ctx.buff(
-              'Diona',
-              ['Diona', 'Constellation6'],
-              'higher',
-              58 + t,
-              120
+            ctx.at(58 + t, (c) =>
+              c.buff(
+                'Diona',
+                ['Diona', 'Constellation6'],
+                (c.hpRatio(c.onField) ?? 1) > 0.5 ? 'higher' : 'lower',
+                0,
+                120
+              )
             )
         return {
           cooldown: { key: 'burst', frames: 1200, delay: 41 },

@@ -80,7 +80,7 @@ export const ENERGY_HELP: Partial<Record<CharacterKey, string>> = {
   Sayu: 'A held Skill from the written rotation counts as Short Hold: pick Full Hold if she rolls the whole way.',
   Sethos: 'Shadowpiercing Shots spend Energy: count them as the Second skill Full CA (Partial CA for Charge Level 1). If he skips his Burst, set Burst to Unused: the shots still need ER. His Skill’s 12 Energy when it triggers an Electro reaction is filled into Bonus energy from the written rotation.',
   ShikanoinHeizou: 'Pick the Skill option by his Declension stacks (the written rotation picks 0-1 stacks). C4: 9 Energy from the Burst’s first Windmuster Iris, filled into Bonus energy from the written rotation.',
-  Sigewinne: 'Her Skill restores up to 5 Energy when her Bond of Life clears (1 per 2,000 HP): add it to Bonus energy.',
+  Sigewinne: 'Her Skill restores up to 5 Energy when her Bond of Life clears (1 per 2,000 HP), filled into Bonus energy from the written rotation.',
   Skirk: 'Her Burst runs on Serpent’s Subtlety, not Energy, so she needs no ER (the calculator shows 100%); her particles still count for the others.',
   Tartaglia: 'One Skill use is a whole melee stance: pick 7-9s melee or 11s melee by its length, and Aimed Shot as the Second skill for ranged Riptide shots. Ranged Burst: 20 back, filled into Bonus energy from the written rotation.',
   Thoma: 'C4: 15 Energy after his Burst, filled into Bonus energy from the written rotation.',

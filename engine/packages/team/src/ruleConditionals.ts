@@ -6,7 +6,11 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { ItemConditionalCtx } from './itemConditionals'
 import { isStellarAttackPath, itemConditionals } from './itemConditionals'
 import { teamOptMembers } from './members'
-import { tabEnemyFreezeImmune, tabEnemyInnateAura } from './teamEnemy'
+import {
+  tabEnemyFreezeImmune,
+  tabEnemyInnateAura,
+  tabStartHp,
+} from './teamEnemy'
 
 /** The rule-based conditionals for a member (what it does in the rotation, its team's elements) */
 export function memberCtx(
@@ -43,6 +47,7 @@ export function memberCtx(
   const innateAura = tabEnemyInnateAura(database, teamId, kqm)
   if (innateAura) auras.add(innateAura)
   const own = getCharEle(characterKey)
+  const startHp = tabStartHp(database, teamId, kqm)?.[characterKey]
   return {
     attacks: [...attacks],
     auras: [...auras],
@@ -55,6 +60,7 @@ export function memberCtx(
     burstCost: energyCalcData[characterKey]?.burstCost,
     elements: [...new Set(elements)],
     ownLunar,
+    ...(startHp !== undefined && startHp < 1 ? { startHp } : {}),
     lowHp: characterKey === 'HuTao',
     chainBreaker: members.filter(
       (m) =>
@@ -121,6 +127,7 @@ export function teamRuleConditionals(
     members,
     tabEnemyFreezeImmune(database, teamId, false),
     tabEnemyInnateAura(database, teamId, false) ?? null,
+    tabStartHp(database, teamId, false) ?? null,
     rotationTime ?? null,
   ])
   let byTeam = ruleCache.get(attacks)

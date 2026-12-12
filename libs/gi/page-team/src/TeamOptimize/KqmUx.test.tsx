@@ -212,6 +212,7 @@ vi.mock('@genshin-optimizer/engine/energy', () => ({
 }))
 vi.mock('@genshin-optimizer/engine/fight', () => ({
   startsWithoutEnergy: () => false,
+  enemyFreezeImmune: () => false,
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   // (juanlab, KQM Compare's B: the rotation played again in the background, nothing played)

@@ -224,6 +224,7 @@ export function Waveform({
   start,
   end,
   marks,
+  glyphs,
   top,
   color,
   picked,
@@ -231,10 +232,17 @@ export function Waveform({
   start: number
   end: number
   /**
-   * Each frame's hits: their damage, the colour of the element they apply, and their damage's
-   * colour (else the region's)
+   * Each frame's hits: their damage, the colour of the element they apply, their damage's colour
+   * (else the region's), and the colour of the reaction that application set off (its bead's ring)
    */
-  marks: readonly (readonly [number, number, string?, string?])[]
+  marks: readonly (readonly [number, number, string?, string?, string?])[]
+  /** The reactions' own damage it set off: a caret each along the bottom, in the reaction's colour */
+  glyphs?: readonly {
+    frame: number
+    key: string
+    color: string
+    opacity: number
+  }[]
   top: number
   color: string
   picked?: number
@@ -304,7 +312,7 @@ export function Waveform({
           })}
         >
           {marks.map(
-            ([frame, , applied]) =>
+            ([frame, , applied, , ring]) =>
               applied && (
                 <circle
                   key={frame}
@@ -312,10 +320,43 @@ export function Waveform({
                   cy="50%"
                   r="2.75"
                   fill={applied}
-                  strokeWidth="1.25"
+                  strokeWidth={ring ? 1.6 : 1.25}
+                  {...(ring && { style: { stroke: ring } })}
                 />
               )
           )}
+        </Box>
+      )}
+      {/* (its own drawing too: the carets keep their shape) */}
+      {!!glyphs?.length && (
+        <Box
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            left: 0,
+            top: HEADER,
+            width: '100%',
+            height: `calc(100% - ${HEADER}px)`,
+            pointerEvents: 'none',
+          }}
+        >
+          {glyphs.map((g) => (
+            <Box
+              key={`${g.frame}-${g.key}`}
+              component="span"
+              sx={{
+                position: 'absolute',
+                left: `${at(g.frame) / 10}%`,
+                bottom: 1,
+                width: 6,
+                height: 5,
+                ml: '-3px',
+                bgcolor: g.color,
+                opacity: g.opacity,
+                clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
+              }}
+            />
+          ))}
         </Box>
       )}
     </>

@@ -95,7 +95,7 @@ export function reactionEvents(
   return events.sort((a, b) => a.t - b.t)
 }
 
-/** A reaction's name key (`teamOpt.timeline.reactions.<key>`) and palette colour */
+/** A reaction's name key (`teamOpt.timeline.reactionList.<key>`) and palette colour */
 export function reactionKind(reaction: string): {
   key: string
   palette: string

@@ -278,6 +278,16 @@ export function teamQuickTokens(
         'Beidou: hold for 1 Polaris stack (0.8 s each; hE alone holds for 2, the maximum bonus)'
       ),
     })
+  if (has('TravelerHydro'))
+    tokens.push({
+      text: 'D[pickup=2]',
+      key: 'hydroTravelerPickup',
+      characterKey: 'TravelerHydro',
+      label: t(
+        'teamOpt.writer.syntax.pickup',
+        'Hydro Traveler: the dash picks up 2 Sourcewater Droplets (up to 4; a plain D picks up none)'
+      ),
+    })
   if (has('Sandrone'))
     tokens.push({
       text: sandroneC1 ? 'CA[beams=6]' : 'CA[beams=2]',

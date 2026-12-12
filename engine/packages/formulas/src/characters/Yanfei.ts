@@ -13,6 +13,7 @@ import {
   prod,
   subscript,
 } from '@genshin-optimizer/gi/wr'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import {
   customDmgNode,
@@ -135,7 +136,7 @@ export const [condC2EnemyHpPath, condC2EnemyHp] = cond(key, 'c2EnemyHp')
 export const c2EnemyHp_critRate_ = greaterEq(
   input.constellation,
   2,
-  equal(condC2EnemyHp, 'on', dm.c2.charged_critRate_)
+  enemyHpUptime(condC2EnemyHp, 'on', dm.c2.charged_critRate_)
 )
 
 export const dmgFormulas = {

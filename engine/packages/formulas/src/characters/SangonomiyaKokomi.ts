@@ -177,6 +177,24 @@ export const dmgFormulas = {
       premod: { healInc: c2BurstHeal },
     }),
   },
+  // (the rotation engine's heals for a member at 50% HP or less: C2's bonus included, whatever
+  // the switch says)
+  constellation2: {
+    skillHeal: greaterEq(
+      input.constellation,
+      2,
+      healNodeTalent('hp', dm.skill.heal_, dm.skill.heal, 'skill', {
+        premod: { healInc: prod(percent(dm.c2.s_heal_), input.total.hp) },
+      })
+    ),
+    burstHeal: greaterEq(
+      input.constellation,
+      2,
+      healNodeTalent('hp', dm.burst.heal_, dm.burst.heal, 'burst', {
+        premod: { healInc: prod(percent(dm.c2.nc_heal_), input.total.hp) },
+      })
+    ),
+  },
   constellation1: {
     dmg: greaterEq(
       input.constellation,
