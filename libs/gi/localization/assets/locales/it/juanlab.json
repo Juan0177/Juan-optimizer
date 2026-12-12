@@ -140,6 +140,36 @@
     },
     "entries": [
       {
+        "date": "2026-12-12",
+        "title": "Aggiornamento a Stellar Optimizer 1.78.3",
+        "summary": "Arriva Stellar Optimizer 1.78.3: KQM tiene la squadra migliore trovata durante la ricerca, e particelle, pause dei colpi e tempi di vari personaggi sono corretti sui file del gioco.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: una ricerca tiene la squadra migliore trovata lungo la strada, così gli ultimi passaggi non possono più lasciarti una squadra più debole (Wriothesley/Furina/Bennett/Xiangling Rapida da 2.857.608 a 2.947.114)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Rotazioni**: i buff che la rotazione dà già al membro in campo venivano contati due volte quando era attivo anche il loro interruttore (C4 di Illuga, Turbinio del Rito segreto di Venti).",
+              "**Energia**: le particelle elementali di vari personaggi (Keqing, Ganyu, Xiao, Xianyun) arrivano dai colpi giusti e al momento giusto; alcuni requisiti di ricarica di energia cambiano.",
+              "**Rotazioni**: pause dei colpi e tempi degli attacchi corretti per vari personaggi (Keqing, Xiao, Hu Tao, Yanfei), compresi gli attacchi in caduta dopo il salto in aria di Xianyun.",
+              "**Rotazioni**: vari effetti di costellazioni e passive (Chongyun, Zhongli, Yelan, Xianyun, Keqing) iniziano, si accumulano e finiscono come nel gioco.",
+              "**Danni**: la parte Anemo del Turbinio astrale riceve i bonus al DAN da CRIT della C2 di Shenhe e della C1 di Escoffier, come nel gioco.",
+              "**Esportazione gcsim**: i set di manufatti più recenti hanno i nomi che gcsim si aspetta."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il testo nuovo (DAN da CRIT del Turbinio astrale Anemo) è in italiano."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-11",
         "title": "Aggiornamento a Stellar Optimizer 1.78.2",
         "summary": "Arriva Stellar Optimizer 1.78.2: KQM trova squadre migliori quando un'arma è bloccata dalla ricarica di energia di un compagno, e gestisce meglio Favonius e Sacrificale.",

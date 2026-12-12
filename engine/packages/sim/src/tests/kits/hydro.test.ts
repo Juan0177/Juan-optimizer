@@ -217,3 +217,30 @@ describe('Xingqiu', () => {
     ).toHaveLength(0)
   })
 })
+
+describe('Yelan', () => {
+  it('C2: the extra arrow lands 17 frames after its wave starts, 3 before the first throw (kqmsim c2Hitmark)', () => {
+    const sim = play('Yelan Q N4 N4 N4', ['Yelan'], { cons: 2 })
+    const throws = sim.hits
+      .filter((h) => h.label === 'Exquisite Throw')
+      .map((h) => h.t)
+    const arrows = sim.hits
+      .filter((h) => h.label === 'Exquisite Throw (C2)')
+      .map((h) => h.t)
+    expect(arrows).toEqual([116, 236, 356, 476])
+    expect(throws).toEqual(expect.arrayContaining([119, 239, 359]))
+  })
+
+  it('C4: an E never counts its own mark: the first none, the second one (kqmsim fixes its HP at the cast)', () => {
+    const sim = play('Yelan E E', ['Yelan'], { cons: 4 })
+    expect(
+      rotationAttacks(sim)
+        .Yelan!.filter((a) => a.path.join('.') === 'skill.dmg')
+        .map(
+          (a) =>
+            a.states?.find((s) => s.path.join('.') === 'Yelan.c4Stacks')
+              ?.value ?? ''
+        )
+    ).toEqual(['', '1'])
+  })
+})

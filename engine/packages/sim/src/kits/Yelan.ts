@@ -90,8 +90,8 @@ function throwWave(c: SimContext, s: YelanState) {
     })
   if (c.constellation('Yelan') >= 2 && c.now >= s.c2Ready) {
     s.c2Ready = c.now + 108
-    // (C2's hit is put at the first throw's frame: gcsim leaves its timing open)
-    c.hit(20, {
+    // (kqmsim's c2Hitmark)
+    c.hit(17, {
       characterKey: 'Yelan',
       path: ['constellation2', 'arrowDmg'],
       tag: 'burst',
@@ -230,12 +230,13 @@ export const kit = defineKit({
           ctx.at(35, (c2) => {
             s.c4Count = Math.min(4, s.c4Count + 1)
             s.c4Until = c2.now + 25 * 60
+            // (from the frame after the E's hit: kqmsim fixes its HP at the cast)
             c2.buff(
               'Yelan',
               ['Yelan', 'c4Stacks'],
               `${s.c4Count}`,
-              1,
-              25 * 60 + 1,
+              2,
+              25 * 60,
               {
                 hitlag: 'recipient',
               }

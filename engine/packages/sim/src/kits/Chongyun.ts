@@ -3,6 +3,7 @@ import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  airbornePlunge,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -62,15 +63,18 @@ interface ChongyunState {
   c4Ready: number
 }
 
+/** A1's attack speed and C2's cooldown cut last 2.1 s, not the infusion's duration (game files) */
+const FIELD_MODIFIER_FRAMES = 126
+
 function infuseField(ctx: SimContext, member: CharacterKey, duration: number) {
   if (ctx.constellation('Chongyun') >= 2)
-    ctx.modifyCooldown('Chongyun', -0.15, duration, member)
+    ctx.modifyCooldown('Chongyun', -0.15, FIELD_MODIFIER_FRAMES, member)
   if (
     !['sword', 'claymore', 'polearm'].includes(getCharStat(member).weaponType)
   )
     return
   ctx.infuse('cryo', 0, duration, member)
-  ctx.modifyAttackSpeed('Chongyun', 0.08, duration, member)
+  ctx.modifyAttackSpeed('Chongyun', 0.08, FIELD_MODIFIER_FRAMES, member)
   ctx.buff('Chongyun', ['Chongyun', 'skill'], 'activeInArea', 0, duration, {
     recipient: member,
     hitlag: 'recipient',
@@ -116,19 +120,28 @@ export const kit = defineKit({
     c4Ready: -1,
   }),
   // C4: his hits on a Cryo-affected enemy restore 1 Energy (the game text; the reference 2), once
-  // per 2 s
+  // per 2 s, while he is on the field; checked after the hit applied its own Cryo (kqmsim's callback)
   onHit(ctx, s: ChongyunState, hit) {
-    const frame = ctx.characterFrame('Chongyun')
     if (
-      hit.characterKey === 'Chongyun' &&
-      !hit.path[0].startsWith('_') &&
-      ctx.constellation('Chongyun') >= 4 &&
-      frame >= s.c4Ready &&
-      ctx.absorb(['cryo']) === 'cryo'
-    ) {
-      s.c4Ready = frame + 121
-      flatEnergy(ctx, 0, 1, 'Chongyun C4', { owner: 'Chongyun' })
-    }
+      hit.characterKey !== 'Chongyun' ||
+      hit.path[0].startsWith('_') ||
+      ctx.constellation('Chongyun') < 4
+    )
+      return
+    // (two tasks deep: an unreacted hit's aura attaches in a delay-0 task queued after this one)
+    ctx.at(0, (next) =>
+      next.at(0, (after) => {
+        const frame = after.characterFrame('Chongyun')
+        if (
+          after.onField !== 'Chongyun' ||
+          frame < s.c4Ready ||
+          after.absorb(['cryo']) !== 'cryo'
+        )
+          return
+        s.c4Ready = frame + 121
+        flatEnergy(after, 0, 1, 'Chongyun C4', { owner: 'Chongyun' })
+      })
+    )
   },
   onStart(ctx) {
     if (ctx.constellation('Chongyun') >= 6 && !ctx.damageTracked)
@@ -297,13 +310,20 @@ export const kit = defineKit({
           framesInto: { normal: 64, skill: 64, dash: 64, jump: 66 },
         }
       }
-      case 'plunge':
+      case 'plunge': {
         // gcsim's plunges need the team airborne (Xianyun's burst): assumed here; a high plunge
         ctx.note(
           "Chongyun: a plunge needs the team airborne (Xianyun's burst), assumed; modelled as a High Plunge."
         )
         // (gcsim's optional collision hit, a plunge parameter, is not modelled)
-        ctx.hit(47, {
+        // (the airborne jump allows a low plunge first: the high one starts the difference later)
+        const lead =
+          previous?.kind === 'jump' &&
+          ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+            ? airbornePlunge('claymore', 'high') -
+              airbornePlunge('claymore', 'low')
+            : 0
+        ctx.hit(lead + 47, {
           path: ['plunging', 'high'],
           tag: 'plunge',
           element: 'physical',
@@ -312,9 +332,16 @@ export const kit = defineKit({
           label: 'High Plunge',
         })
         return {
-          frames: 87,
-          framesInto: { normal: 58, skill: 59, burst: 58, dash: 47, swap: 71 },
+          frames: lead + 87,
+          framesInto: {
+            normal: lead + 58,
+            skill: lead + 59,
+            burst: lead + 58,
+            dash: lead + 47,
+            swap: lead + 71,
+          },
         }
+      }
       case 'dash':
         // Boy body: a 21-frame dash, which can jump after 2 frames
         return { frames: 21, framesInto: { jump: 2 } }

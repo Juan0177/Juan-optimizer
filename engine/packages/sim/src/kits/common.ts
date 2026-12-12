@@ -178,18 +178,27 @@ export function withHitlag(
 
 /** A character's body type, for the template jump (gcsim's CharBody) */
 export type JumpBody = 'boy' | 'girl' | 'male' | 'lady' | 'loli'
+export type JumpWeapon = 'sword' | 'claymore' | 'polearm' | 'bow' | 'catalyst'
+/**
+ * The frame a plunge can start in gcsim's airborne template jump (stam.go): the low plunge after 5
+ * frames for swords and polearms, 4 otherwise; the high plunge 4 frames later (9 / 8)
+ */
+export const airbornePlunge = (weapon: JumpWeapon, height: 'low' | 'high') =>
+  (weapon === 'sword' || weapon === 'polearm' ? 5 : 4) +
+  (height === 'high' ? 4 : 0)
 /**
  * gcsim's template jump (internal/template/character/stam.go): its length by body type, longer
- * right after a dash; the earliest cancel is the low plunge (5 frames for swords and polearms, 4
- * otherwise), which is also where a following wait starts (gcsim's CanQueueAfter).
+ * right after a dash; the earliest cancel is the low plunge (`airbornePlunge`), which is also where
+ * a following wait starts (gcsim's CanQueueAfter). Its `plunge` cancel is the low plunge's: a kit
+ * whose plunge after it is a high one starts it the difference later.
  */
 export const templateJump = (
   body: JumpBody,
-  weapon: 'sword' | 'claymore' | 'polearm' | 'bow' | 'catalyst',
+  weapon: JumpWeapon,
   previous: RotationAction | undefined,
   ctx?: Pick<SimContext, 'hasBuff'>
 ): ActionResult => {
-  const plunge = weapon === 'sword' || weapon === 'polearm' ? 5 : 4
+  const plunge = airbornePlunge(weapon, 'low')
   // Xianyun's Stars Gather at Dusk: the jump goes airborne and only a plunge follows (gcsim's
   // AirborneXianyun: low plunge after 4/5 frames, anything else at its 60-frame upper bound)
   if (ctx?.hasBuff('Xianyun', ['Xianyun', '_airborne']))

@@ -33,6 +33,7 @@ const {
   nodeBurstCryo_enemyRes_,
   nodeBurstPhysical_enemyRes_,
   nodeC2Disp,
+  nodeC2StellarSwirlDisp,
   nodeC3,
   nodeC5,
   nodeSkill,
@@ -298,6 +299,9 @@ const sheet: TalentSheet = {
         },
         {
           node: nodeC2Disp,
+        },
+        {
+          node: nodeC2StellarSwirlDisp,
         },
       ],
       teamBuff: true,

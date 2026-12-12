@@ -1,6 +1,14 @@
 import type { HitElement, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  particleMarker,
+  templateJump,
+  turretParticles,
+  withHitlag,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/keqing, main as of 2026-11-10. */
 
@@ -51,8 +59,10 @@ interface KeqingState {
   stilettoEnd: number
   /** A1: the weapon's Electro infusion runs until this frame of her clock (hitlag extends it) */
   infuseEnd: number
-  /** C6: each source's stack runs until this frame */
+  /** C6: each source's stack runs until this frame of her clock (hitlag extends it) */
   c6Until: Record<C6Source, number>
+  /** C2: each drop that may be the latest (its chance) and its cooldown's last frame on her clock */
+  c2Drops: { chance: number; until: number }[]
 }
 
 /** Normal, charged and plunging attacks are Electro while the A1 infusion is up (at the hit) */
@@ -68,21 +78,44 @@ const infusableHit = (
   hit: Omit<Hit, 'element'>
 ) => ctx.at(delay, (c) => c.hit(0, { ...hit, element: attackElement(c, s) }))
 
-/** C6: a source's Electro stack, from `at` for 8 s (extending its stack if it is still up) */
-function c6Use(ctx: SimContext, s: KeqingState, src: C6Source, at: number) {
+/** C6: the stacks up now, one per source (four independent sources: up to 4) */
+function c6Stacks(ctx: SimContext, s: KeqingState) {
+  const own = ctx.characterFrame('Keqing')
+  const stacks = Object.values(s.c6Until).filter((until) => own < until).length
+  ctx.state('Keqing', ['Keqing', 'c6Stack'], stacks ? `${stacks}` : '')
+}
+
+/** C6: a source's Electro stack, `delay` frames from now for 8 s of her clock (kqmsim's hitlag mod) */
+function c6Use(ctx: SimContext, s: KeqingState, src: C6Source, delay = 0) {
   if (ctx.constellation('Keqing') < 6) return
-  const from = Math.max(at, s.c6Until[src])
-  // (four independent sources: up to 4 stacks)
-  if (at + 480 > from)
-    ctx.buff(
-      'Keqing',
-      ['Keqing', 'c6Stack'],
-      '1',
-      from - ctx.now,
-      at + 480 - from,
-      4
-    )
-  s.c6Until[src] = at + 480
+  const use = (c: SimContext) => {
+    s.c6Until[src] = c.characterFrame('Keqing') + 480
+    c6Stacks(c, s)
+    c.atCharacter('Keqing', 480, (end) => c6Stacks(end, s))
+  }
+  if (delay > 0) ctx.at(delay, use)
+  else use(ctx)
+}
+
+/**
+ * C2: a Normal or Charged Attack hit on an Electro-affected enemy drops a particle half the time,
+ * then 5 s of cooldown on her clock from a drop (game files' Keqing_DropBall_Talent, kqmsim): the
+ * expected particle, from the chance its cooldown is not running
+ */
+function c2Particle(ctx: SimContext, s: KeqingState) {
+  if (ctx.absorb(['electro']) !== 'electro') return
+  const own = ctx.characterFrame('Keqing')
+  s.c2Drops = s.c2Drops.filter((drop) => drop.until >= own)
+  const chance = (1 - s.c2Drops.reduce((n, drop) => n + drop.chance, 0)) / 2
+  if (chance <= 0) return
+  turretParticles(ctx, 0, chance, 'Keqing')
+  s.c2Drops.push({ chance, until: own + 300 })
+}
+
+/** The Skill's 2 or 3 particles from a recast slash or Thunderclap Slash hit (0.6 s ICD) */
+function skillParticles(ctx: SimContext, delay: number, label: string) {
+  particleMarker(ctx, delay, label)
+  turretParticles(ctx, delay, 2.5)
 }
 
 /** C4's Electro-related reactions (marked on the hit that triggers them) */
@@ -105,6 +138,7 @@ export const kit = defineKit({
     stilettoEnd: -1e9,
     infuseEnd: -1e9,
     c6Until: { attack: -1e9, charge: -1e9, skill: -1e9, burst: -1e9 },
+    c2Drops: [],
   }),
   // a recast (the Stiletto is up) does not wait for the skill's cooldown
   cooldownKey: (s: KeqingState, action) =>
@@ -135,12 +169,7 @@ export const kit = defineKit({
           (i, d, j) => {
             // C6: each Normal Attack refreshes its stack when it starts
             if (j === 0)
-              c6Use(
-                ctx,
-                s,
-                'attack',
-                ctx.now + d - keqingNormals[i].hitmarks[0]
-              )
+              c6Use(ctx, s, 'attack', d - keqingNormals[i].hitmarks[0])
             // the 4th Normal Attack has two hits: the sheet's nodes 3 and 4
             const node = i < 3 ? i : i === 3 ? 3 + j : 5
             infusableHit(ctx, s, d, {
@@ -154,7 +183,7 @@ export const kit = defineKit({
           ctx
         )
       case 'charged': {
-        c6Use(ctx, s, 'charge', ctx.now)
+        c6Use(ctx, s, 'charge')
         // Thunderclap Slash: with the Stiletto up, it is spent for two Electro hits
         const thunderclap = s.stiletto
         s.stiletto = false
@@ -169,7 +198,7 @@ export const kit = defineKit({
             icd: 'normal',
             label: 'Charged Attack',
           })
-          if (thunderclap)
+          if (thunderclap) {
             ctx.hit(d, {
               path: ['skill', 'thunderclap'],
               tag: 'skill',
@@ -179,6 +208,8 @@ export const kit = defineKit({
               icd: 'skill',
               label: 'Thunderclap Slash',
             })
+            if (node === 'dmg1') skillParticles(ctx, d, 'Thunderclap Slash')
+          }
         }
         return {
           frames: 36,
@@ -208,6 +239,15 @@ export const kit = defineKit({
             icd: 'skill',
             label: 'Stellar Restoration (slash)',
           })
+          // (kqmsim and game files: 0.09 s of hitlag)
+          ctx.hit(16, {
+            path: ['_marker', 'hitlag'],
+            tag: 'other',
+            element: 'physical',
+            animationPause: 6,
+            label: 'Stellar Restoration (slash) hitlag',
+          })
+          skillParticles(ctx, 16, 'Stellar Restoration (slash)')
           // A1: the Electro infusion "for 5s" from the recast (game text; gcsim has 5.33 s) (modelled
           // as on: the sheet needs ascension 1+)
           ctx.note(
@@ -221,11 +261,14 @@ export const kit = defineKit({
           s.stiletto = false
           // C6: the recast is an Elemental Skill too (game text: "when initiating ... Elemental
           // Skill"; gcsim only counts the first cast)
-          c6Use(ctx, s, 'skill', ctx.now)
-          return {
-            frames: 43,
-            framesInto: { normal: 42, dash: 16, jump: 16, swap: 42 },
-          }
+          c6Use(ctx, s, 'skill')
+          return withHitlag(
+            {
+              frames: 43,
+              framesInto: { normal: 42, dash: 16, jump: 16, swap: 42 },
+            },
+            { hitmarks: [16], hitlag: [6] }
+          )
         }
         // Stellar Restoration: the Lightning Stiletto stays 5.3 s; the skill's cooldown starts
         // 20 frames in
@@ -238,7 +281,7 @@ export const kit = defineKit({
           label: 'Stellar Restoration',
         })
         // C6: the first skill (not the recast) gives a stack
-        c6Use(ctx, s, 'skill', ctx.now)
+        c6Use(ctx, s, 'skill')
         s.stiletto = true
         s.stilettoEnd = ctx.now + 320
         ctx.at(320, (c2) => {
@@ -251,7 +294,7 @@ export const kit = defineKit({
         }
       }
       case 'burst': {
-        c6Use(ctx, s, 'burst', ctx.now)
+        c6Use(ctx, s, 'burst')
         // A4: CRIT Rate and Energy Recharge for 8 s (her hitlag extends it)
         ctx.buff('Keqing', ['Keqing', 'afterBurst'], 'afterBurst', 0, 480, {
           recipient: 'Keqing',
@@ -314,7 +357,7 @@ export const kit = defineKit({
         return { frames: 30 }
     }
   },
-  onHit(ctx, _s: KeqingState, hit) {
+  onHit(ctx, s: KeqingState, hit) {
     // C4: an Electro reaction she triggers gives +25% ATK for 10 s
     if (
       hit.characterKey === 'Keqing' &&
@@ -325,5 +368,13 @@ export const kit = defineKit({
       ctx.buff('Keqing', ['Keqing', 'afterReact'], 'afterReact', 0, 600, {
         hitlag: 'recipient',
       })
+    // (kqmsim's callback reads the aura after the hit applied its own Electro)
+    if (
+      hit.characterKey === 'Keqing' &&
+      hit.onField === 'Keqing' &&
+      (hit.tag === 'normal' || hit.tag === 'charged') &&
+      ctx.constellation('Keqing') >= 2
+    )
+      ctx.at(0, (c) => c2Particle(c, s))
   },
 })

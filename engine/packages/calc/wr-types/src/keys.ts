@@ -176,6 +176,8 @@ export const allNonModStats = [
     `${sr}_directDmgInc` as const,
     `${sr}_mult_` as const,
   ]),
+  // (Stellar Swirl's Anemo part only: Shenhe C2 and Escoffier C1 list it beside their Cryo)
+  'stellarswirlAnemo_critDMG_' as const,
   ...allEleEnemyResKeys,
   'enemyDefRed_' as const,
   'enemyDefIgn_' as const,

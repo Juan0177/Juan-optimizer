@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  turretParticles,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/ganyu, main as of 2026-11-10. */
@@ -148,7 +149,8 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
-        // Ice Lotus: the flower at 13f, its explosion at 373f
+        // Ice Lotus: the flower at 13f, its explosion at 373f, 2 particles each (game files'
+        // IceBreaker_Dummy and _Dummy_EndBoom drops, kqmsim's particle callbacks)
         ctx.hit(13, {
           path: ['skill', 'dmg'],
           tag: 'skill',
@@ -157,6 +159,8 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Ice Lotus',
         })
+        turretParticles(ctx, 13, 2)
+        turretParticles(ctx, 373, 2)
         ctx.hit(373, {
           path: ['skill', 'dmg'],
           tag: 'skill',

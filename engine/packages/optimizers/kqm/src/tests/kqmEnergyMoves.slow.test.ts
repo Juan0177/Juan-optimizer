@@ -364,3 +364,22 @@ describe('KQM two-member Energy and hand-over moves', () => {
     expect(result.after.total).toBeGreaterThanOrEqual(2_550_364)
   }, 600_000)
 })
+
+describe('KQM keeps the best team a pass reached', () => {
+  it('Wriothesley / Furina / Bennett / Xiangling (Automatic ER): returns the Favonius Sword team its rounds drifted away from', async () => {
+    const { database, teamId, teamOpt, replay } = setupAutomatic(
+      'Wriothesley-Furina-Bennett-Xiangling-optimized'
+    )
+    const result = (await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      replay,
+      inline: true,
+    }))!
+    expectFeasible(result)
+    // (v1.78.1: 2,911,588.94; v1.78.2 ended at 2,857,608.03 after passing 2.94M)
+    expect(result.after.total).toBeGreaterThanOrEqual(2_911_588)
+  }, 1_500_000)
+})

@@ -847,3 +847,70 @@ describe('Citlali C1: Stellar Blades', () => {
     expect(inc['Citlali']).toBe(0)
   })
 })
+
+describe('Shenhe C2 and Escoffier C1 on Stellar Swirl', () => {
+  /** Ganyu's crit Stellar Swirl: its Anemo part and its first Cryo vortex */
+  const swirl = (shenhe: number, escoffier: number) => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const members: CharacterKey[] = ['Ganyu', 'Shenhe', 'Escoffier', 'Furina']
+    const weapons = {
+      Ganyu: 'HuntersBow',
+      Shenhe: 'BeginnersProtector',
+      Escoffier: 'BeginnersProtector',
+      Furina: 'DullBlade',
+    } as const
+    const cons: Partial<Record<CharacterKey, number>> = {
+      Shenhe: shenhe,
+      Escoffier: escoffier,
+    }
+    for (const key of members) {
+      db.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: cons[key] ?? 0,
+      })
+      db.weapons.new({
+        key: weapons[key as keyof typeof weapons],
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location: charKeyToLocCharKey(key),
+        lock: false,
+      })
+    }
+    const settings: Partial<Record<CharacterKey, object>> = {
+      Ganyu: { hitMode: 'critHit' },
+      Shenhe: { conditional: { Shenhe: { asc1: 'field' } } },
+      Escoffier: { conditional: { Escoffier: { c1AfterSkillBurst: 'on' } } },
+    }
+    const teamId = db.teams.new({
+      loadoutData: members.map((key) => ({
+        teamCharId: db.teamChars.new(key, settings[key] ?? {}),
+      })) as LoadoutDatum[],
+    })
+    const ui = uiDataForTeam(
+      getTeamDataWith(db, teamId, {})! as never,
+      'F',
+      'Ganyu'
+    )
+    const reaction = ui.Ganyu!.target.getDisplay()['reaction']
+    return {
+      anemo: reaction['stellarswirl'].value,
+      cryo: reaction['stellarswirl_vortex1'].value,
+    }
+  }
+
+  it('their Cryo CRIT DMG also counts on its Anemo part (game files: StarSwirlWindDamage)', () => {
+    const base = swirl(1, 0)
+    for (const [label, buffed] of [
+      ['Shenhe C2', swirl(2, 0)],
+      ['Escoffier C1', swirl(1, 1)],
+    ] as const) {
+      const cryo = buffed.cryo / base.cryo
+      expect(cryo, label).toBeGreaterThan(1)
+      expect(buffed.anemo / base.anemo, label).toBeCloseTo(cryo, 6)
+    }
+  })
+})

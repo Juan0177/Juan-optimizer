@@ -570,6 +570,7 @@ export function createKqmRunAdoption(
     rankOneCopy,
     replayFor,
     settlePlay,
+    teamScore,
     warmUp,
   }
 }

@@ -140,6 +140,16 @@ export const nodeC2Disp = infoMut(
   { path: 'cryo_critDMG_' }
 )
 const nodeC2 = equal(input.activeCharKey, target.charKey, nodeC2Disp)
+// (game files: the C2 CRIT DMG also counts on Stellar Swirl's Anemo part)
+export const nodeC2StellarSwirlDisp = infoMut(
+  { ...nodeC2Disp },
+  { path: 'stellarswirlAnemo_critDMG_' }
+)
+const nodeC2StellarSwirl = equal(
+  input.activeCharKey,
+  target.charKey,
+  nodeC2StellarSwirlDisp
+)
 
 export const [condC4Path, condC4] = cond(key, 'c4')
 export const c4Inc = greaterEq(
@@ -193,6 +203,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       charged_dmg_: nodeAsc4Hold_charged_dmg_,
       plunging_dmg_: nodeAsc4Hold_plunging_dmg_,
       cryo_critDMG_: nodeC2,
+      stellarswirlAnemo_critDMG_: nodeC2StellarSwirl,
     },
   },
 })

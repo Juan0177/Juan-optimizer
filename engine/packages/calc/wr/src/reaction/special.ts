@@ -65,7 +65,10 @@ export function specialReactionDmgNode(
     sum(
       input.total.critDMG_,
       input.total[`${variant}_critDMG_`],
-      input.total[`${resist}_critDMG_`]
+      input.total[`${resist}_critDMG_`],
+      ...(variant === 'stellarswirl' && resist === 'anemo'
+        ? [input.total.stellarswirlAnemo_critDMG_]
+        : [])
     ),
     {
       ...input.total.critDMG_.info,

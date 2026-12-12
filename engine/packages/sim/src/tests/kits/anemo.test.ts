@@ -1450,3 +1450,132 @@ describe('Sayu (kqmsim internal/characters/sayu)', () => {
     ])
   })
 })
+
+describe('Xiao (kqmsim internal/characters/xiao)', () => {
+  const starts = (sim: ReturnType<typeof play>, key: CharacterKey) =>
+    sim.actions.filter((a) => a.characterKey === key).map((a) => a.start)
+  const plungeHits = (sim: ReturnType<typeof play>) =>
+    sim.hits
+      .filter((h) => h.characterKey === 'Xiao' && h.path[0] === 'plunging')
+      .map((h) => h.t)
+
+  it('a high plunge leaves his burst jump at 6 frames, the airborne jump at 9; a low plunge at 5 (jump.go, template stam.go)', () => {
+    const solo = play('Xiao Q J HP J LP W1', ['Xiao'])
+    const [, j1, , j2] = starts(solo, 'Xiao')
+    expect(plungeHits(solo)).toEqual([j1 + 6 + 46, j2 + 5 + 46])
+    // under Xianyun's buff, in Bane of All Evil or not: the template's airborne jump
+    for (const q of ['Q ', '']) {
+      const sim = play(`Xianyun Q -> Xiao ${q}J HP J LP W1`, [
+        'Xianyun',
+        'Xiao',
+      ])
+      const jumps = sim.actions.filter(
+        (a) => a.characterKey === 'Xiao' && a.text === 'J'
+      )
+      expect(jumps.every((j) => !j.variant)).toBe(true)
+      const [hp, lp] = q ? [47, 46] : [46, 45]
+      expect(plungeHits(sim)).toEqual([
+        jumps[0].start + 9 + hp,
+        jumps[1].start + 5 + lp,
+      ])
+    }
+  })
+
+  it('Charged Attack hitlag: 5 frames, 6 in Bane of All Evil, where N1’s first hit pauses 1 frame (charge.go, xiao.go)', () => {
+    const sim = play('Xiao N1 CA Q N1 CA E W1', ['Xiao'])
+    // kqmsim: CA → Q 42, Q N1 → CA 32, Q CA → E 44
+    expect(starts(sim, 'Xiao')).toEqual([0, 31, 73, 155, 187, 231])
+    expect(
+      sim.hits
+        .filter((h) => h.path[0] === '_marker' && h.path[1] === 'hitlag')
+        .map((h) => [h.t, h.animationPause])
+    ).toEqual([
+      [17, 5],
+      [47, 5],
+      [159, 1],
+      [173, 5],
+      [203, 6],
+    ])
+  })
+})
+
+describe('Xianyun (kqmsim internal/characters/xianyun)', () => {
+  const starwickers = (sim: ReturnType<typeof play>) =>
+    sim.hits.filter((h) => h.label === 'Starwicker').map((h) => h.t)
+  const a4 = (sim: ReturnType<typeof play>) =>
+    sim.hits
+      .filter((h) =>
+        h.states?.some((s) => s.path[1] === 'a4HasStacks' && s.value === 'on')
+      )
+      .map((h) => h.t)
+
+  it('one Adeptal Assistance stack per plunge: Kazuha’s A1 hit and his plunge fire one Starwicker, A4 on the first (burst.go lossIcd)', () => {
+    const sim = play(
+      'Bennett E -> Xianyun Q -> KaedeharaKazuha E P W1',
+      ['Bennett', 'Xianyun', 'KaedeharaKazuha'],
+      { cons: 0 }
+    )
+    const a1 = sim.hits.find((h) => h.path.join('.') === 'passive1.absorb')!
+    expect(starwickers(sim)).toEqual([a1.t + 5])
+    expect(a4(sim)).toEqual([a1.t])
+  })
+
+  it('A4 once per character every 0.4 s, though plunge hits 4 frames apart each spend a stack (asc.go)', () => {
+    const probe = (offsets: number[]): KitModel => ({
+      characterKey: 'Bennett',
+      element: 'pyro',
+      source: 'test',
+      act(c) {
+        for (const t of offsets)
+          c.hit(t, {
+            path: ['plunging', 'low'],
+            tag: 'plunge',
+            element: 'physical',
+            applies: true,
+            label: 'Low Plunge',
+          })
+        return { frames: 40 }
+      },
+    })
+    const run = (offsets: number[]) =>
+      play('Xianyun Q -> Bennett P W1', ['Xianyun', 'Bennett'], {
+        kits: { Xianyun: kitModels.Xianyun, Bennett: probe(offsets) },
+      })
+    const near = run([0, 10])
+    const [t] = a4(near)
+    expect(starwickers(near)).toEqual([t + 5, t + 15])
+    expect(a4(near)).toEqual([t])
+    expect(a4(run([0, 25]))).toEqual([t, t + 25])
+  })
+
+  it('C6: the 16 s without cooldown start at the Burst hit, 75 frames after the cast (burst.go, cons.go)', () => {
+    const uses = (wait: number) =>
+      play(`Xianyun Q W${wait}f E P W1`, ['Xianyun'], { cons: 6 })
+        .skillUses!.filter((u) => u.characterKey === 'Xianyun')
+        .map((u) => u.t)
+    // the wait starts 99 frames in: E at 1029 is free, at 1036 (75 + 960 + 1) it is not
+    expect(uses(930)).toEqual([])
+    expect(uses(937)).toEqual([1036])
+  })
+
+  it('C4: Driftcloud Wave heals the party by the leaps used, once every 5 s; Ocean-Hued Clam takes it', () => {
+    const heals = (cons: number) => {
+      const sim = play('Xianyun Q E E P E P W1', ['Xianyun'], { cons })
+      const wave = sim.hits.find((h) => h.label.startsWith('Driftcloud'))!
+      return sim.hits
+        .filter((h) => h.path[1] === 'constellation4')
+        .map((h) => [h.t - wave.t, h.path.join('.')])
+    }
+    // (C6: no cooldown after the burst; the second wave is within 5 s)
+    expect(heals(6)).toEqual([[0, '_heal.constellation4.heal2']])
+    expect(heals(3)).toEqual([])
+    const sim = play('Xianyun E E P W4', ['Xianyun', 'Bennett'], {
+      cons: 4,
+      gear: { Xianyun: { sets: { OceanHuedClam: 4 } } },
+    })
+    const foam = sim.hits.find((h) => h.label === 'Sea-Dyed Foam')
+    expect(foam?.healing).toEqual([
+      { path: ['constellation4', 'heal2'], count: 2 },
+    ])
+  })
+})

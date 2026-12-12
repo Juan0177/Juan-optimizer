@@ -4,6 +4,21 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.78.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.78.3) (2026-12-12)
+
+### Improved
+
+- KQM: a search keeps the best team it finds along the way, so its last steps can no longer leave you with a weaker team.
+
+### Fixed
+
+- Rotations: buffs a rotation already gives to the member on the field were counted twice when their switch was also on.
+- Energy: several characters' Elemental Particles now drop from the right hits and at the right moments, which moves some Energy Recharge targets.
+- Rotations: hit pauses and attack timings are corrected for several characters, including plunges after an airborne jump.
+- Rotations: several constellation and passive effects now start, stack and end as they do in game.
+- Damage: Stellar Swirl's Anemo hit now gets the CRIT DMG bonuses that also count on it in game.
+- gcsim export: newer artifact sets are named the way gcsim expects.
+
 ## [v1.78.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.78.0) (2026-12-11)
 
 ### New

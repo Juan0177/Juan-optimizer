@@ -1447,3 +1447,86 @@ describe('Charlotte (kqmsim internal/characters/charlotte)', () => {
     ).toBe(false)
   })
 })
+
+describe('Chongyun field modifiers and C4', () => {
+  it('A1’s attack speed and C2’s −15% cooldown last 2.1 s from the field’s last refresh, the infusion its own 3 s (game files: Avatar_Chongyun_IceCrystal)', () => {
+    const seen: { now: number; speed: number }[] = []
+    const kaeya: KitModel = {
+      characterKey: 'Kaeya',
+      element: 'cryo',
+      source: 'test',
+      act(c) {
+        seen.push({ now: c.now, speed: c.attackSpeed })
+        c.hit(0, {
+          path: ['normal', '0'],
+          tag: 'normal',
+          element: 'physical',
+          applies: true,
+          label: 'Kaeya probe',
+        })
+        return { frames: 1, cooldown: { key: 'skill', frames: 100 } }
+      },
+    }
+    const sim = play('Chongyun E -> Kaeya W640f E E E', ['Chongyun', 'Kaeya'], {
+      cons: { Chongyun: 6 },
+      kits: { Chongyun: kitModels.Chongyun, Kaeya: kaeya },
+    })
+    // (the field's last refresh at 636: A1 and C2 to 762, the infusion (3 s at C5) to 816)
+    expect(seen.map((s) => s.now)).toEqual([707, 792, 892])
+    expect(seen.map((s) => s.speed)).toEqual([0.08, 0, 0])
+    expect(
+      sim.hits.filter((h) => h.label === 'Kaeya probe').map((h) => h.element)
+    ).toEqual(['cryo', 'cryo', 'physical'])
+  })
+
+  it('C4: 1 Energy from his hit once it applied its Cryo, only while he is on the field (kqmsim cons.go: the Skill hit first; game: Avatar_Chongyun_HitReviveElemEnergy)', () => {
+    const sim = play('Chongyun E N4 Q -> Diluc N2 W5', ['Chongyun', 'Diluc'], {
+      cons: { Chongyun: 6 },
+    })
+    const c4 = sim.hits.filter((h) => h.label === 'Chongyun C4')
+    expect(c4.map((h) => h.t)).toEqual([36, 256])
+    expect(c4.map((h) => h.path[2])).toEqual(['1', '1'])
+    // (the field's expiry blade lands with Diluc on the field: no Energy)
+    expect(hitFrames(sim, 'Spirit Blade (A4, field expiry)')).toEqual([655])
+  })
+})
+
+describe('Ganyu Ice Lotus particles', () => {
+  it('2 at the Lotus’s first hit and 2 at its explosion (game files: IceBreaker_Dummy and _Dummy_EndBoom drops; kqmsim skill.go)', () => {
+    const sim = play('Ganyu E W400f', ['Ganyu'])
+    expect(
+      sim.hits
+        .filter((h) => h.path[1] === 'turretParticles')
+        .map((h) => [h.t, h.path[2]])
+    ).toEqual([
+      [13, '2'],
+      [373, '2'],
+    ])
+    expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([373])
+  })
+})
+
+describe('Shenhe plunge', () => {
+  it('is not modelled and says so (gcsim has none)', () => {
+    const sim = play('Shenhe P', ['Shenhe'])
+    expect(sim.notes.join(' ')).toMatch(
+      /Shenhe: plunging attacks are not modelled/
+    )
+    expect(sim.hits.filter((h) => h.tag === 'plunge')).toEqual([])
+  })
+})
+
+describe('Chongyun and Heizou plunges after Xianyun’s airborne jump', () => {
+  it('start the high plunge at the jump’s 8th frame, not its low-plunge cancel at 4 (template stam.go)', () => {
+    for (const key of ['Chongyun', 'ShikanoinHeizou'] as const) {
+      const sim = play(`Xianyun Q -> ${key} J P W1`, ['Xianyun', key])
+      const jump = sim.actions.find(
+        (a) => a.characterKey === key && a.text === 'J'
+      )!
+      const plunge = sim.hits.find(
+        (h) => h.characterKey === key && h.path[0] === 'plunging'
+      )!
+      expect(plunge.t - jump.start).toBe(8 + 47)
+    }
+  })
+})

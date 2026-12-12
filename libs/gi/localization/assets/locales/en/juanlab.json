@@ -140,6 +140,36 @@
     },
     "entries": [
       {
+        "date": "2026-12-12",
+        "title": "Update to Stellar Optimizer 1.78.3",
+        "summary": "Stellar Optimizer 1.78.3 arrives: KQM keeps the best team it finds during a search, and several characters' particles, hit pauses and timings are corrected against the game files.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: a search keeps the best team it finds along the way, so its last steps can no longer leave you with a weaker team (Wriothesley/Furina/Bennett/Xiangling Quick from 2,857,608 to 2,947,114)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Rotations**: buffs a rotation already gives to the member on the field were counted twice when their switch was also on (Illuga's C4, Venti's Secret Rite Swirl).",
+              "**Energy**: several characters' Elemental Particles (Keqing, Ganyu, Xiao, Xianyun) now drop from the right hits at the right moments, which moves some Energy Recharge targets.",
+              "**Rotations**: hit pauses and attack timings are corrected for several characters (Keqing, Xiao, Hu Tao, Yanfei), including plunges after Xianyun's airborne jump.",
+              "**Rotations**: several constellation and passive effects (Chongyun, Zhongli, Yelan, Xianyun, Keqing) now start, stack and end as they do in game.",
+              "**Damage**: Stellar Swirl's Anemo hit now gets Shenhe C2's and Escoffier C1's CRIT DMG, as in game.",
+              "**gcsim export**: newer artifact sets are named the way gcsim expects."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new text (Stellar Swirl Anemo CRIT DMG) is in Italian."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-11",
         "title": "Update to Stellar Optimizer 1.78.2",
         "summary": "Stellar Optimizer 1.78.2 arrives: KQM finds better teams when a weapon is held back by a teammate's Energy Recharge, and handles Favonius and Sacrificial weapons better.",
