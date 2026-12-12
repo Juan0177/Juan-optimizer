@@ -3,16 +3,29 @@ import { restoreProblem } from './kqmSpace'
 
 type Source = Pick<Problem, 'spec' | 'members' | 'paths'>
 
+// Bytes held by a spec's formulas: its numeric graph, or the source of an older spec.
+function sizeOf({ spec }: Pick<Problem, 'spec'>) {
+  const { graph, source } = spec
+  if (!graph) return source?.length ?? 0
+  return (
+    graph.ops.byteLength +
+    graph.starts.byteLength +
+    graph.args.byteLength +
+    graph.constants.byteLength +
+    graph.outputs.byteLength
+  )
+}
+
 /** One play. Keep the problem id when recompiling so completed set searches still match. */
 export function createProblemCache(
   compiledLimit = 48,
   sourceLimit = 384,
-  sourceChars = 4 * 1024 * 1024
+  sourceBytes = 4 * 1024 * 1024
 ) {
   const pending = new Map<string, Promise<Problem | undefined>>()
   const compiled = new Map<string, Problem | undefined>()
   const sources = new Map<string, Source>()
-  let chars = 0
+  let bytes = 0
 
   function remember(key: string, problem: Problem | undefined) {
     compiled.set(key, problem)
@@ -20,13 +33,13 @@ export function createProblemCache(
     const oldest = compiled.keys().next().value!
     const evicted = compiled.get(oldest)
     compiled.delete(oldest)
-    if (!evicted || evicted.spec.source.length > sourceChars) return
+    if (!evicted || sizeOf(evicted) > sourceBytes) return
     const { spec, paths, members } = evicted
     sources.set(oldest, { spec, paths, members })
-    chars += spec.source.length
-    while (sources.size > sourceLimit || chars > sourceChars) {
+    bytes += sizeOf(evicted)
+    while (sources.size > sourceLimit || bytes > sourceBytes) {
       const id = sources.keys().next().value!
-      chars -= sources.get(id)!.spec.source.length
+      bytes -= sizeOf(sources.get(id)!)
       sources.delete(id)
     }
   }
@@ -43,7 +56,7 @@ export function createProblemCache(
     const source = sources.get(key)
     if (source) {
       sources.delete(key)
-      chars -= source.spec.source.length
+      bytes -= sizeOf(source)
       const hit = restoreProblem(source)
       remember(key, hit)
       return Promise.resolve(hit)
