@@ -35,14 +35,16 @@ describe('high and low plunges, and the collision hit (gcsim’s high_plunge / l
     ])
   })
 
-  it('Xiao’s high plunge in Bane of All Evil: lands at 46 frames, the collision hit at 38; 65 frames into a jump', () => {
+  it('Xiao’s high plunge in Bane of All Evil: 6 frames into his jump, it lands at 46 frames, the collision hit at 38; 65 frames into a jump', () => {
     const sim = run('Xiao E Q J HP[collision] J P', ['Xiao'])
-    const high = sim.actions.find((a) => a.text === 'HP[collision]')!
-    expect(high.frames).toBe(65)
-    const hit = (label: string, after: number) =>
-      sim.hits.find((h) => h.label === label && h.t >= after)!.t - after
-    expect(hit('High Plunge', high.start)).toBe(46)
-    expect(hit('Plunge Collision', high.start)).toBe(38)
+    const i = sim.actions.findIndex((a) => a.text === 'HP[collision]')
+    const [jump, , next] = sim.actions.slice(i - 1, i + 2)
+    const from = jump.start + 6
+    expect(next.start - from).toBe(65)
+    const hit = (label: string) =>
+      sim.hits.find((h) => h.label === label && h.t >= from)!.t - from
+    expect(hit('High Plunge')).toBe(46)
+    expect(hit('Plunge Collision')).toBe(38)
     const collision = sim.hits.find((h) => h.label === 'Plunge Collision')!
     expect(collision.path).toEqual(['plunging', 'dmg'])
     expect(collision.applies).toBeFalsy()

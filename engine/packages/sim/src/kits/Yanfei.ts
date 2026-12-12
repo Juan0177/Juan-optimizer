@@ -14,6 +14,8 @@ import {
 
 /** Orbs fly 10 frames (gcsim's travel default) */
 const TRAVEL = 10
+/** The Charged Attack's damage object spawns at the release, this many frames before its hit */
+const CA_SPAWN = 6
 
 /** Normal attack string (gcsim attack.go): the hits land TRAVEL after their hitmark */
 const yanfeiNormals: NormalHit[] = [
@@ -78,25 +80,30 @@ function act(
       // The Charged Attack has a 16-frame windup, unless she is idle (her last action's animation
       // is over) or has just swapped in (gcsim: CurrentState Idle or SwapState)
       const w = away || previous === undefined || ctx.now > s.animEnd ? 0 : 16
-      // The seals are cleared once their buff is over (checked as the attack starts), and consumed
-      if (yanfeiClock(ctx) > s.sealEnd) s.seals = 0
-      const n = s.seals
-      s.seals = 0
-      s.sealEnd = -1
-      // A1: +5% Pyro DMG per seal consumed for 6 s; this Charged Attack dispels the previous effect
-      const a1 = ++s.a1
-      ctx.state('Yanfei', ['Yanfei', 'p1Seals'], n ? `${n}` : '')
-      ctx.atCharacter('Yanfei', 360, (c) => {
-        if (s.a1 === a1) c.state('Yanfei', ['Yanfei', 'p1Seals'], '')
-      })
-      ctx.hit(63 - w, {
-        path: ['charged', `${n}`],
-        tag: 'charged',
-        element: 'pyro',
-        applies: true,
-        durability: 25,
-        icd: 'none',
-        label: n ? `Charged Attack (${n} seals)` : 'Charged Attack',
+      // The seals are read and consumed as its damage object spawns at the release, 6 frames
+      // before the hit (game files: Avatar_FeiyanGadgetSkill_ExtraAttack_Damage copies the count
+      // and clears it; kqmsim reads them as the attack starts)
+      ctx.at(63 - w - CA_SPAWN, (c) => {
+        // (cleared once their buff is over)
+        if (yanfeiClock(c) > s.sealEnd) s.seals = 0
+        const n = s.seals
+        s.seals = 0
+        s.sealEnd = -1
+        // A1: +5% Pyro DMG per seal consumed for 6 s; this Charged Attack dispels the previous one
+        const a1 = ++s.a1
+        c.state('Yanfei', ['Yanfei', 'p1Seals'], n ? `${n}` : '')
+        c.atCharacter('Yanfei', 360, (c2) => {
+          if (s.a1 === a1) c2.state('Yanfei', ['Yanfei', 'p1Seals'], '')
+        })
+        c.hit(CA_SPAWN, {
+          path: ['charged', `${n}`],
+          tag: 'charged',
+          element: 'pyro',
+          applies: true,
+          durability: 25,
+          icd: 'none',
+          label: n ? `Charged Attack (${n} seals)` : 'Charged Attack',
+        })
       })
       // A4: a crit Charged Attack's extra hit, 10 frames later, while she is on the field (the
       // crit chance is the node's hit mode)

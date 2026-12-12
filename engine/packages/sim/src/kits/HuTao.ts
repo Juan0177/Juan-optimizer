@@ -69,8 +69,22 @@ const paramitaNormals: NormalHit[] = [
   { ...normals[1], normalizedInto: ['charged'] },
   normals[2],
   normals[3],
-  { hitmarks: [15, 26], toNormal: 36, toCharged: 48, toAbil: 26, frames: 48 },
-  { hitmarks: [27], toNormal: 72, toCharged: 72, toAbil: 27, frames: 72 },
+  {
+    hitmarks: [15, 26],
+    hitlag: [2, 5],
+    toNormal: 36,
+    toCharged: 48,
+    toAbil: 26,
+    frames: 48,
+  },
+  {
+    hitmarks: [27],
+    hitlag: [6],
+    toNormal: 72,
+    toCharged: 72,
+    toAbil: 27,
+    frames: 72,
+  },
 ]
 
 /** The sheet's normal nodes of each hit of the string (the 5th hit has two: '4' and '5') */
@@ -317,22 +331,25 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'normal': {
         const count = Math.min(action.count ?? 1, normals.length)
-        s.lastNormal = count - 1
         const table = stanceNow ? paramitaNormals : normals
-        return normalString(
+        // (each hit's element and stance as it lands: see onBeforeHit)
+        const result = normalString(
           table,
           count,
           (i, d, j) =>
-            hitAt(ctx, s, d, {
+            ctx.hit(d, {
               path: ['normal', normalNodes[i][j]],
               tag: 'normal',
-              element: stanceNow ? 'pyro' : 'physical',
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
             }),
           ctx
         )
+        // (the string's own counter: a written "N1 N1" ends on its N2)
+        s.lastNormal = result.normalStarts?.at(-1)?.index
+        return result
       }
       case 'charged': {
         const last = s.lastNormal
@@ -509,6 +526,14 @@ export const kit = defineKit({
     const end = s.paramitaEnd! + frames
     s.paramitaEnd = end
     ctx.at(end - ctx.now, (c2) => endStance(c2, s, end))
+  },
+  // A Normal Attack hit is Pyro, with the stance's ATK, while Paramita is up as it lands (gcsim's
+  // Snapshot): a string that starts in the stance and outlasts it ends Physical
+  onBeforeHit(ctx, s: HuTaoState, hit) {
+    if (hit.characterKey !== 'HuTao' || hit.path[0] !== 'normal') return
+    const on = inStance(s, ctx.now)
+    Object.assign(hit, inStanceHit(s, hit, on))
+    if (on) hit.element = 'pyro'
   },
   onHit(ctx, s: HuTaoState, hit) {
     // game files' drop: a Normal or Charged Attack hit in Paramita Papilio drops 2 particles and 1

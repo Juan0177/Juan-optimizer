@@ -228,9 +228,17 @@ export const kit = defineKit({
           })
           if (s.steles.filter((x) => x.expiry > ctx.now + 48).length < maxStele)
             ctx.at(48, (c2) => newStele(c2, s, maxStele))
-          ctx.buff('Zhongli', ['Zhongli', 'skill'], 'on', 48, SHRED_FRAMES, {
-            hitlag: 'enemy',
-          })
+          // (kqmsim queues the hold hit and the stele before the shield: neither is shredded)
+          ctx.buff(
+            'Zhongli',
+            ['Zhongli', 'skill'],
+            'on',
+            49,
+            SHRED_FRAMES - 1,
+            {
+              hitlag: 'enemy',
+            }
+          )
           shieldMarker(ctx, 48, JADE_SHIELD, 'Jade Shield')
           return {
             cooldown: { key: 'skill', frames: 720, delay: 47 },
@@ -247,7 +255,7 @@ export const kit = defineKit({
         }
       case 'burst':
         // Planet Befall: Geo DMG at 101 frames (Durability 100); C2: a Jade Shield "when it
-        // descends" (gcsim grants it at the cast)
+        // descends" (game files; kqmsim grants it at the cast)
         ctx.hit(101, {
           path: ['burst', 'dmg'],
           tag: 'burst',
@@ -260,11 +268,18 @@ export const kit = defineKit({
           label: 'Planet Befall',
         })
         if (c >= 2) {
-          ctx.buff('Zhongli', ['Zhongli', 'skill'], 'on', 101, SHRED_FRAMES, {
-            hitlag: 'enemy',
-          })
-          // (the shield itself: kqmsim adds it at the cast)
-          shieldMarker(ctx, 0, JADE_SHIELD, 'Jade Shield (C2)')
+          // (game files: Debuff_On_GeoOrder shreds every 0.3 s from the cast until the shield's own)
+          ctx.buff(
+            'Zhongli',
+            ['Zhongli', 'skill'],
+            'on',
+            0,
+            101 + SHRED_FRAMES,
+            {
+              hitlag: 'enemy',
+            }
+          )
+          shieldMarker(ctx, 101, JADE_SHIELD, 'Jade Shield (C2)')
         }
         return {
           cooldown: { key: 'burst', frames: 720 },

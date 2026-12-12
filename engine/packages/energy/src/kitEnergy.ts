@@ -299,8 +299,10 @@ export const TURRET_MARKED = new Set<CharacterKey>([
  */
 export const HIT_MARKED = new Set<CharacterKey>([
   'Clorinde',
+  'Ganyu',
   'HuTao',
   'KamisatoAyato',
+  'Keqing',
   'Lohen',
   'Tartaglia',
   'Wanderer',
@@ -329,6 +331,7 @@ export const PARTICLE_MARKED = new Set<CharacterKey>([
   'Flins',
   'Freminet',
   'Jahoda',
+  'Keqing',
   'Kirara',
   'Mavuika',
   'Mona',
@@ -338,6 +341,7 @@ export const PARTICLE_MARKED = new Set<CharacterKey>([
   'Varesa',
   'Wanderer',
   'Wriothesley',
+  'Xianyun',
   'Xilonen',
 ])
 

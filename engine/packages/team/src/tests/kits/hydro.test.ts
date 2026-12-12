@@ -10,7 +10,10 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, type TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { allStats } from '@genshin-optimizer/gi/stats'
+import { input } from '@genshin-optimizer/gi/wr'
+import { teamOptMembers } from '../../members'
 import { attackDamageOutcomes, attackHitData } from '../../teamRotationHits'
+import { ownConditional } from '../../writtenRotation'
 
 function run(
   members: CharacterKey[],
@@ -599,4 +602,71 @@ it('adds Song to the burst HP coefficient and caps managed elemental/Stellar fla
   expect(
     rolls.reduce((sum, r) => sum + r.damage * r.probability, 0)
   ).toBeCloseTo(result.hit!.value, 6)
+})
+
+describe('Yelan', () => {
+  it('C4: her first E deals damage on her Max HP without its own mark, the second with one (kqmsim fixes the HP at the cast)', () => {
+    const members: CharacterKey[] = ['Yelan', 'Bennett']
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of members)
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: key === 'Yelan' ? 4 : 0,
+      })
+    for (const [location, key] of [
+      ['Yelan', 'FavoniusWarbow'],
+      ['Bennett', 'FavoniusSword'],
+    ] as const)
+      database.weapons.new({
+        key,
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location,
+        lock: false,
+      })
+    const teamId = database.teams.new({
+      loadoutData: members.map((k) => ({
+        teamCharId: database.teamChars.new(k, {}),
+      })) as LoadoutDatum[],
+    })
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Yelan E E',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Yelan: 'hydro', Bennett: 'pyro' },
+      constellations: { Yelan: 4 },
+      repeats: 1,
+      keep: 'all',
+    })
+    const hp = rotationAttacks(sim, (owner, path) =>
+      ownConditional(
+        database,
+        teamId,
+        teamOptMembers(database, teamId),
+        owner,
+        path
+      )
+    )
+      .Yelan!.filter((a) => a.path.join('.') === 'skill.dmg')
+      .map((attack) => {
+        const { target } = attackHitData(database, teamId, 'F', {
+          attack,
+          characterKey: 'Yelan',
+          onField: 'Yelan',
+        })!
+        return [
+          target.get(input.total.hp).value,
+          target.get(input.base.hp).value,
+        ]
+      })
+    expect(hp).toHaveLength(2)
+    expect(hp[0][0]).toBeCloseTo(16184, 0)
+    expect(hp[1][0]).toBeCloseTo(hp[0][0] + 0.1 * hp[0][1], 6)
+  })
 })

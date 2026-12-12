@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { actionVariants } from '../../parseActions'
-import { lastRotation } from '../../rotationAttacks'
+import { lastRotation, rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { KitModel, RotationCalculation, SimHit } from '../../types'
 import { type Cons, play } from '../kit'
@@ -927,5 +927,34 @@ describe('Sethos and the Electro Traveler (kqmsim internal/characters)', () => {
     expect(frames(q, '_marker.flatEnergy.1.active')).toEqual(
       frames(q, 'burst.thunderDmg')
     )
+  })
+})
+
+describe('Keqing', () => {
+  it('the recast slash has 0.09 s of hitlag (kqmsim skill.go, game files): N1 after E E at 84 - 1, a dash at 58 - 1', () => {
+    // (kqmsim's E is at frame 1: E E N1 at 1, 36, 84; E E D N1 at 1, 36, 58, 78)
+    expect(
+      play('Keqing E E N1', ['Keqing']).actions.map((a) => a.start)
+    ).toEqual([0, 35, 83])
+    expect(
+      play('Keqing E E D N1', ['Keqing']).actions.map((a) => a.start)
+    ).toEqual([0, 35, 57, 77])
+  })
+
+  it('C6: a stack lasts 8 s of her clock, which her hitlag stops (kqmsim cons.go NewBaseWithHitlag)', () => {
+    const sim = play('Keqing E N5 N5 N5 N5 N5', ['Keqing'], { cons: 6 })
+    const hitsWith = (stacks: string) =>
+      rotationAttacks(sim)
+        .Keqing!.filter(
+          (a) =>
+            a.path[0] === 'normal' &&
+            a.states?.find((s) => s.path.join('.') === 'Keqing.c6Stack')
+              ?.value === stacks
+        )
+        .reduce((n, a) => n + a.hits, 0)
+    // (the Skill's stack ends at 558, 480 frames of her clock and 3 strings × 26 of hitlag: every
+    // hit of the first three strings, the third's N4 and N5 past 480 too, has both stacks)
+    expect(hitsWith('2')).toBe(18)
+    expect(hitsWith('1')).toBe(11)
   })
 })

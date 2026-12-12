@@ -317,3 +317,61 @@ it('counts Venti’s Secret Rite Swirl DMG bonus once with the sheet’s switch 
   expect(once).toBeGreaterThan(0)
   expect(allDmg(true)).toBeCloseTo(once, 6)
 })
+it('heals with Xianyun’s C4 by the leaps used, which Ocean-Hued Clam’s Sea-Dyed Foam takes', () => {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  database.chars.set('Xianyun', {
+    key: 'Xianyun',
+    level: 90,
+    ascension: 6,
+    talent: { auto: 9, skill: 9, burst: 9 },
+    constellation: 4,
+  })
+  database.weapons.new({
+    key: 'FavoniusCodex',
+    level: 90,
+    ascension: 6,
+    refinement: 1,
+    location: 'Xianyun',
+    lock: false,
+  })
+  for (const [slotKey, mainStatKey] of [
+    ['flower', 'hp'],
+    ['plume', 'atk'],
+    ['sands', 'atk_'],
+    ['goblet', 'atk_'],
+  ] as const)
+    database.arts.new({
+      setKey: 'OceanHuedClam',
+      slotKey,
+      level: 20,
+      rarity: 5,
+      mainStatKey,
+      location: 'Xianyun',
+      lock: false,
+      substats: [],
+    })
+  const teamId = database.teams.new({
+    loadoutData: [
+      { teamCharId: database.teamChars.new('Xianyun') },
+    ] as LoadoutDatum[],
+  })
+  const foam = (text: string) => {
+    const sim = run(text, {
+      members: ['Xianyun'],
+      elements: { Xianyun: 'anemo' },
+      constellations: { Xianyun: 4 },
+      gear: { Xianyun: { sets: { OceanHuedClam: 4 } } },
+    })
+    const attack = rotationAttacks(sim).Xianyun!.find(
+      (a) => a.path.join('.') === 'artifact:OceanHuedClam.heal'
+    )!
+    return attackHitData(database, teamId, 'F', {
+      attack,
+      characterKey: 'Xianyun',
+    })!.hit!.value
+  }
+  const oneLeap = foam('Xianyun E P W4')
+  expect(oneLeap).toBeGreaterThan(0)
+  // 80% of her ATK after 2 leaps, 50% after 1
+  expect(foam('Xianyun E E P W4') / oneLeap).toBeCloseTo(0.8 / 0.5, 6)
+})
