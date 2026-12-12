@@ -14,8 +14,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { input } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
+import { teamOptMembers } from '../../members'
 import { attackHitData } from '../../teamRotationHits'
+import { ownConditional } from '../../writtenRotation'
 
 describe('Navia', () => {
   it('her A1 Geo normals stay Geo in Bennett C6’s field, the later ones Pyro (player report)', () => {
@@ -121,5 +124,77 @@ describe('Noelle: Charged Attack spin', () => {
     expect(explosions).toEqual([])
     for (let i = 1; i < 8; i++) expect(spins[i] - charged[i]).toBe(23)
     expect(finals).toHaveLength(1)
+  })
+})
+
+describe('Illuga C4', () => {
+  /** Zibai's DEF on her first hit after Illuga's Burst, with or without the sheet's C4 switch */
+  const zibaiDef = (constellation: number, sheetSwitch: boolean) => {
+    const members: CharacterKey[] = ['Illuga', 'Zibai']
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of members)
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: key === 'Illuga' ? constellation : 0,
+      })
+    for (const [location, key] of [
+      ['Illuga', 'DragonsBane'],
+      ['Zibai', 'TheFlute'],
+    ] as const)
+      database.weapons.new({
+        key,
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location,
+        lock: false,
+      })
+    const teamId = database.teams.new({
+      loadoutData: [
+        {
+          teamCharId: database.teamChars.new(
+            'Illuga',
+            sheetSwitch
+              ? { conditional: { Illuga: { c4BurstActive: 'on' } } }
+              : {}
+          ),
+        },
+        { teamCharId: database.teamChars.new('Zibai', {}) },
+      ] as LoadoutDatum[],
+    })
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Illuga Q -> Zibai E N1',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Illuga: 'geo', Zibai: 'geo' },
+      constellations: { Illuga: constellation },
+      repeats: 1,
+      keep: 'all',
+    })
+    const [attack] = rotationAttacks(sim, (owner, path) =>
+      ownConditional(
+        database,
+        teamId,
+        teamOptMembers(database, teamId),
+        owner,
+        path
+      )
+    ).Zibai!
+    return attackHitData(database, teamId, 'F', {
+      attack,
+      characterKey: 'Zibai',
+      onField: 'Zibai',
+    })!.target.get(input.total.def).value
+  }
+
+  it('gives the member on the field its 200 DEF once, the sheet’s switch on or off (player report)', () => {
+    const without = zibaiDef(3, true)
+    expect(zibaiDef(4, false)).toBeCloseTo(without + 200, 6)
+    expect(zibaiDef(4, true)).toBeCloseTo(without + 200, 6)
   })
 })
