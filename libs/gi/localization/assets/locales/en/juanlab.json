@@ -150,7 +150,7 @@
               "**Rotations**: each member's HP and Bond of Life are tracked through the rotation: Skill costs, drains and heals move them, and effects that depend on HP follow them.",
               "**HP at the start**: in the enemy settings (Team optimize and KQM) you can set each member's starting HP; it is included in the gcsim export too.",
               "**Timelines**: HP and Bond of Life rows for teams where they matter.",
-              "**Timelines**: hits that triggered Vaporize, Melt, Spread or Aggravate get a ring in the reaction's colour, and reaction damage (Overloaded, Swirl, Electro-Charged and more) is marked under whoever set it off.",
+              "**Timelines**: hits that triggered Vaporize, Melt, Spread or Aggravate get a ring in the reaction's colour.",
               "**Reactions**: a summary under the timeline (in KQM results too) with each reaction's count and damage and, for amplifying and catalyze reactions, how many of each attack's hits reacted and why the others didn't; the detailed timeline has a Reactions row beside the enemy's auras.",
               "**Rotations**: D[pickup=2] makes Hydro Traveler's dash pick up Sourcewater Droplets."
             ]
@@ -174,7 +174,7 @@
           {
             "kind": "juanlab",
             "items": [
-              "The timeline also keeps our row of the on-field member's reactions, and the rotation writer keeps our Reactions section with the list in order (who, with which hit, when; forward or reverse Melt and Vaporize), next to Stellar's summary.",
+              "Reactions now look as in Stellar: our row of the on-field member's reactions in the timeline and our Reactions section in the rotation writer make way for the reaction summary and the rings on hits.",
               "The new texts (HP at the start, reaction summary, reaction names, Sourcewater Droplets: 38) are in Italian."
             ]
           }

@@ -93,7 +93,6 @@ import { FrameDataPanel } from './FrameDataPanel'
 import { attackHitGroup } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
 import { hasReactions, ReactionSummary } from './ReactionSummary'
-import { ReactionsSummary } from './ReactionsSummary'
 import { RotationCode } from './RotationCode'
 import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
@@ -2287,20 +2286,6 @@ function WriterModal({
                     teamData={teamData}
                     attacks={result.attacks}
                     unsupported={result.sim.unsupported}
-                  />
-                </WriterSection>
-                {/* juanlab: which reactions happen and when */}
-                <WriterSection
-                  title={t('teamOpt.timeline.reactionList.title', 'Reactions')}
-                  info={t(
-                    'teamOpt.timeline.reactionList.info',
-                    'The reactions in the rotation shown in the timeline, in order: who triggers each one, with which hit, and when. Melt and Vaporize say their direction: forward ×2 (Pyro on Cryo, Hydro on Pyro) or reverse ×1.5. In the timeline, the Reactions row marks the on-field member’s: full for forward, hollow for reverse.'
-                  )}
-                >
-                  <ReactionsSummary
-                    sim={shown?.sim ?? result.sim}
-                    members={memberKeys}
-                    teamData={teamData}
                   />
                 </WriterSection>
                 {!!notes.length && (

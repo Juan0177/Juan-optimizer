@@ -90,17 +90,11 @@ import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion, workingSx } from './motion'
 import {
-  reactionColor as fieldReactionColor,
-  useReactionName,
-  useReactionSeconds,
-} from './ReactionsSummary'
-import {
   actionName,
   flatActions,
   openerActions,
   seconds,
 } from './RotationTiming'
-import { reactionEvents } from './reactionEvents'
 import {
   elementColor,
   glyphSx,
@@ -618,13 +612,6 @@ export const RotationTimeline = memo(function RotationTimeline({
   // the hits, with their damage: per member one mark a frame, as its biggest hit there (the one
   // the readout names)
   const hits = useMemo(() => damagingHits(sim), [sim])
-  // juanlab: the reactions the on-field member triggers (a row of their own)
-  const fieldReactions = useMemo(
-    () => reactionEvents(sim, { onFieldOnly: true }),
-    [sim]
-  )
-  const fieldReactionName = useReactionName()
-  const reactionSeconds = useReactionSeconds(sim.start)
   const { byMember, hues, diamonds, top, total, cumulative } = useMemo(() => {
     const byMember = new Map<CharacterKey, Map<number, number>>()
     // (a frame's mark in its biggest hit's colour, as the hit's name has it: its element's, its
@@ -2553,77 +2540,6 @@ export const RotationTimeline = memo(function RotationTimeline({
                         )
                     )}
                 </>
-              )}
-              {/* juanlab: the on-field member's reactions, a mark each where it lands */}
-              {!!fieldReactions.length && (
-                <Row
-                  top
-                  label={t('teamOpt.timeline.reactionList.label', 'Reactions')}
-                  value={
-                    <Box
-                      component="span"
-                      sx={{ ...valueSx, color: 'text.secondary' }}
-                    >
-                      {fieldReactions.length}
-                    </Box>
-                  }
-                >
-                  {fieldReactions.map((e, i) => (
-                    <Tooltip
-                      key={`${e.t}.${i}`}
-                      disableInteractive
-                      placement="top"
-                      title={
-                        <>
-                          {reactionSeconds(e.t)} s ·{' '}
-                          <CharacterName
-                            characterKey={e.characterKey}
-                            gender={gender}
-                          />
-                          {e.label && (
-                            <>
-                              {' · '}
-                              {e.path ? (
-                                <HitLabel
-                                  label={e.label}
-                                  data={teamData?.[e.characterKey]?.target}
-                                  path={e.path}
-                                />
-                              ) : (
-                                e.label
-                              )}
-                            </>
-                          )}
-                          {' · '}
-                          {fieldReactionName(e)}
-                        </>
-                      }
-                    >
-                      <Box
-                        role="img"
-                        aria-label={fieldReactionName(e)}
-                        sx={(theme) => ({
-                          position: 'absolute',
-                          top: '50%',
-                          left: pct(e.t),
-                          width: 7,
-                          height: 7,
-                          transform: 'translate(-50%, -50%) rotate(45deg)',
-                          borderRadius: '1px',
-                          bgcolor: fieldReactionColor(theme, e.reaction),
-                          // (reverse Melt and Vaporize: hollow, the weaker ×1.5)
-                          ...(e.direction === 'reverse'
-                            ? {
-                                bgcolor: 'transparent',
-                                boxShadow: `inset 0 0 0 1.5px ${fieldReactionColor(theme, e.reaction)}`,
-                              }
-                            : {}),
-                          cursor: 'default',
-                        })}
-                      />
-                    </Tooltip>
-                  ))}
-                </Row>
               )}
               {/* the damage as it lands (a bar a hit), and as it adds up (the line) */}
               {detail && figures && (

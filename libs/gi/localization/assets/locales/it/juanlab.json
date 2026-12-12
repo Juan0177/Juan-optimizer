@@ -150,7 +150,7 @@
               "**Rotazioni**: PS e Legame di vita di ogni membro vengono seguiti lungo la rotazione: costi delle abilità, prosciugamenti e cure li cambiano, e gli effetti che dipendono dai PS li seguono.",
               "**PS all'inizio**: nelle impostazioni del nemico (Ottimizza squadra e KQM) puoi scegliere i PS iniziali di ogni membro; finiscono anche nell'esportazione gcsim.",
               "**Cronologie**: righe per PS e Legame di vita nelle squadre in cui contano.",
-              "**Cronologie**: i colpi che hanno innescato Vaporizzazione, Fusione, Propagazione o Accentuazione hanno un anello del colore della reazione, e il danno delle reazioni (Sovraccarico, Turbinio, Electrocarica e altre) è segnato sotto chi l'ha innescato.",
+              "**Cronologie**: i colpi che hanno innescato Vaporizzazione, Fusione, Propagazione o Accentuazione hanno un anello del colore della reazione.",
               "**Reazioni**: un riepilogo sotto la cronologia (anche nei risultati di KQM) con quante reazioni ci sono, il loro danno e, per le reazioni amplificanti e di catalisi, quanti colpi di ogni attacco hanno reagito e perché gli altri no; la cronologia dettagliata ha una riga Reazioni accanto alle aure del nemico.",
               "**Rotazioni**: con D[pickup=2] lo scatto del Viaggiatore Hydro raccoglie le Goccioline di Acquafonte."
             ]
@@ -174,7 +174,7 @@
           {
             "kind": "juanlab",
             "items": [
-              "Nella cronologia resta anche la nostra riga delle reazioni del personaggio in campo, e nella scrittura della rotazione la nostra sezione Reazioni con l'elenco in ordine (chi, con quale colpo, quando; Fusione e Vaporizzazione dirette o inverse), accanto al riepilogo di Stellar.",
+              "Le reazioni ora si vedono come in Stellar: la nostra riga delle reazioni del personaggio in campo nella cronologia e la nostra sezione Reazioni nella scrittura della rotazione lasciano il posto al riepilogo delle reazioni e agli anelli sui colpi.",
               "I testi nuovi (PS all'inizio, riepilogo delle reazioni, nomi delle reazioni, Goccioline di Acquafonte: 38) sono in italiano."
             ]
           }
