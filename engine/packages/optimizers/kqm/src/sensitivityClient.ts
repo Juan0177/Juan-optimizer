@@ -87,10 +87,13 @@ export function backgroundSensitivity(
     releaseKqmBuilders(0)
     let started: Worker
     try {
-      // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
-      started = new Worker(new URL('./sensitivity.worker.ts', import.meta.url), {
-        type: 'module',
-      })
+      started = new Worker(
+        // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
+        new URL('./sensitivity.worker.ts', import.meta.url),
+        {
+          type: 'module',
+        }
+      )
     } catch {
       return false
     }

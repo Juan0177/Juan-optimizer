@@ -24,10 +24,7 @@ export interface EnergyItem {
 export interface TrackedEnergyRequirement {
   required: number
   castTime?: number
-  /**
-   * From an empty start: when the first Burst is that no ER charges by its cast, which waits for
-   * its Energy instead (`required` is then the later Bursts')
-   */
+  /** First Burst waiting for Energy from an empty start. `required` then covers later Bursts. */
   waits?: number
 }
 type Requirements = TeamValues<TrackedEnergyRequirement>
@@ -441,7 +438,8 @@ function steadyRequirement(
       true
     )
     if (events[full[k]].frame < countedFrom) {
-      if (required < Infinity) firstRefills = Math.max(firstRefills, required)
+      if (required < Number.POSITIVE_INFINITY)
+        firstRefills = Math.max(firstRefills, required)
       continue
     }
     if (!worst || required > worst.required)
