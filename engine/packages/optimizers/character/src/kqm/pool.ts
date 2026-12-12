@@ -115,7 +115,13 @@ export function kqmWorkersBusy() {
 }
 
 function startWorkers(mainValues: KqmMainValues) {
-  const available = poolSize()
+  // Full searches also keep a pool of formula builders in the renderer.
+  const available = queue[0]?.task.exact ? Math.min(2, poolSize()) : poolSize()
+  for (let i = slots.length - 1; i >= available; i--) {
+    if (slots[i].job) continue
+    slots[i].worker.terminate()
+    slots.splice(i, 1)
+  }
   if (slots.length === available && sentValues === mainValues) return
   const needed = Math.min(
     available,

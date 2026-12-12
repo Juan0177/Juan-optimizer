@@ -100,7 +100,7 @@ export function createKqmRunRounds(
     const counter: Counter = { done: 0, total: 0 }
     // Tentative leaders can fall out of the top four. Their full searches would block the finalists.
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
-    const screened: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
+    const screens: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
     const rawScreened: { weapon: KqmWeapon; score: Score }[] | undefined =
       quick && !narrowed.value ? [] : undefined
     const spaceMains = spaces.get(ck)!.mains
@@ -109,20 +109,39 @@ export function createKqmRunRounds(
     // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
     const PREFETCH = 8
     const problems: (Promise<Problem | undefined> | undefined)[] = []
+    const order = allowed.map((_, i) => i)
+    const resetHeld = (build: KqmBuild | undefined) =>
+      build && isSacrificialWeapon(build.weapon.key)
+    const overlap =
+      kqm.fullSearch &&
+      runSettings.replay &&
+      !Object.values(state).some(resetHeld) &&
+      !Object.values(runSearches.lastReplayed.value).some(resetHeld)
+    const resets = overlap
+      ? order.filter((i) => isSacrificialWeapon(allowed[i].key))
+      : []
+    // Start independent resets first, but consume ordinary weapons while the replay runs.
+    const deferred = resets.slice(0, PREFETCH - 1)
+    const sequence = deferred.length
+      ? [...order.filter((i) => !deferred.includes(i)), ...deferred]
+      : order
     const enqueueProblem = (index: number) => {
-      if (index >= allowed.length) return
+      if (problems[index]) return
       const p = problemFor(ck, allowed[index], state)
       p.catch(() => undefined)
       problems[index] = p
     }
-    for (let k = 0; k < Math.min(PREFETCH, allowed.length); k++)
-      enqueueProblem(k)
-    for (const [i, weapon] of allowed.entries()) {
+    for (const i of deferred) enqueueProblem(i)
+    const window = PREFETCH - deferred.length
+    for (let k = 0; k < Math.min(window, sequence.length); k++)
+      enqueueProblem(sequence[k])
+    for (const [i, index] of sequence.entries()) {
+      const weapon = allowed[index]
       await tick()
       report('weapons', i, allowed.length)
-      const problem = await problems[i]
-      problems[i] = undefined
-      enqueueProblem(i + PREFETCH)
+      const problem = await problems[index]
+      problems[index] = undefined
+      if (i + window < sequence.length) enqueueProblem(sequence[i + window])
       if (!problem) continue
       rawScreened?.push({ weapon, score: scoreOf(problem, kqmValues(current)) })
       const score = createProblemScreener(
@@ -130,16 +149,18 @@ export function createKqmRunRounds(
         current,
         spaceMains
       )(current.sets)
-      screened.push({ weapon, score, problem })
+      screens[index] = { weapon, score, problem }
       const found = searchWith(ck, weapon, state, problem, {
         setsList: [current.sets],
         setsKept: 1,
         counter,
       })
       found.catch(() => undefined)
-      withCurrentSets.push(found)
+      withCurrentSets[index] = found
     }
     progressState.tried += allowed.length
+    // Both tie breaks follow the original weapon order, independent of worker completion.
+    const screened = screens.filter(Boolean)
     screened.sort((a, b) => compareScores(a.score, b.score))
     const finalists = screened.slice(0, WEAPONS_SEARCHED)
     const found = finalists.map(({ weapon, problem }) =>
@@ -152,7 +173,7 @@ export function createKqmRunRounds(
       found.push(searchArtifacts(ck, current.weapon, state, { counter }))
     counter.onDone = () => report('artifacts', counter.done, counter.total)
     report('artifacts', counter.done, counter.total)
-    const all = Promise.all([...found, ...withCurrentSets])
+    const all = Promise.all([...found, ...withCurrentSets.filter(Boolean)])
     let finished = false
     all.then(
       () => {

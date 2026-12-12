@@ -34,7 +34,12 @@ import {
 } from './kqmSearchSizes'
 import type { MemberSpace, Problem, Score } from './kqmSpace'
 import { better, compile } from './kqmSpace'
-import { kqmOwnSettings, kqmProblemAttacks, kqmSimGear } from './kqmTeam'
+import {
+  createAttackCache,
+  kqmOwnSettings,
+  kqmProblemAttacks,
+  kqmSimGear,
+} from './kqmTeam'
 import type {
   KqmBuild,
   KqmRanking,
@@ -452,13 +457,15 @@ export function createKqmRunSearches(
           j !== ck && JSON.stringify(before[j]) !== JSON.stringify(after[j])
       )
   }
+  const prune = kqm.fullSearch ? createAttackCache() : kqmProblemAttacks
   const problemFor = (
     ck: CharacterKey,
     weapon: KqmWeapon,
     state: Partial<Record<CharacterKey, KqmBuild>>
   ): Promise<Problem | undefined> => {
-    const cacheKey = problemKey(ck, weapon, state)
-    return work.value.problems.get(cacheKey, async () => {
+    const { key, base, usesCrit } = problemKey(ck, weapon, state)
+    const { problems } = work.value
+    return problems.get(key, async () => {
       const withWeapon = { ...state, [ck]: { ...state[ck]!, weapon } }
       const baseAttacks = attacksNow()
       const baseCalculator = calculator.value
@@ -468,8 +475,24 @@ export function createKqmRunSearches(
         ? candidateCalculator(candidate)
         : baseCalculator
       const filters = filtersFor(withWeapon, settings)
-      const { arts, weapons } = gearOf(withWeapon)
-      delete arts[ck]
+      // Only timed ER reads the dynamic member's rolls. The formula sees just the final filters.
+      if (kqm.fullSearch && usesCrit && !candidate) {
+        const same = problems.equivalent(
+          key,
+          `${base}|${JSON.stringify(filters)}`
+        )
+        if (same) {
+          const source = await same
+          if (!source) return undefined
+          const {
+            spec: { id: _, ...built },
+            paths,
+            members,
+          } = source
+          return compile({ ...built, paths, members }, standardOf(ck))
+        }
+      }
+      const { arts, weapons } = gearOf(withWeapon, ck)
       // (a candidate played longer or shorter than the play now: its damage counted over the play
       // now's length, so that problems of both compare as damage per second)
       const now = rotationTimeNow()
@@ -481,7 +504,7 @@ export function createKqmRunSearches(
         ...(objectiveScale !== undefined && { objectiveScale }),
         dyn: ck,
         arts,
-        attacks: kqmProblemAttacks(
+        attacks: prune(
           candidate?.attacks ?? baseAttacks,
           ck,
           withWeapon,

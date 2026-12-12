@@ -178,6 +178,20 @@ describe('KQM problem reuse', () => {
     await cache.get('c', build)
     expect((await cache.get('b', build))?.spec.id).not.toBe(b?.spec.id)
   })
+  it('shares equivalent filtered builds only while pending or retained in this play', async () => {
+    const cache = createProblemCache(1, 1, 100)
+    const a = cache.get('a', build)
+    expect(cache.equivalent('a', 'same')).toBeUndefined()
+    expect(cache.equivalent('b', 'same')).toBe(a)
+    const source = await a
+    expect(await cache.equivalent('c', 'same')).toBe(source)
+    await cache.get('other', build)
+    expect((await cache.equivalent('c', 'same'))?.spec).toBe(source?.spec)
+    await cache.get('third', build)
+    expect(cache.equivalent('c', 'same')).toBeUndefined()
+    expect(cache.equivalent('c', 'different')).toBeUndefined()
+    expect(createProblemCache().equivalent('c', 'same')).toBeUndefined()
+  })
   it('bounds the total source length across entries', async () => {
     const cache = createProblemCache(1, 10, 15)
     const a = await cache.get('a', build)

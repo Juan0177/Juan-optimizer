@@ -73,5 +73,24 @@ export function createProblemCache(
     return started
   }
 
-  return { get }
+  // Aliases point into the existing per-play budget and never hold a second copy of a graph.
+  const aliases = new Map<string, string>()
+  function equivalent(
+    key: string,
+    effective: string
+  ): Promise<Source | undefined> | undefined {
+    const prior = aliases.get(effective)
+    if (prior && prior !== key) {
+      const running = pending.get(prior)
+      if (running) return running
+      const hit = compiled.get(prior) ?? sources.get(prior)
+      if (hit) return Promise.resolve(hit)
+    }
+    if (aliases.size >= sourceLimit)
+      aliases.delete(aliases.keys().next().value!)
+    aliases.set(effective, key)
+    return undefined
+  }
+
+  return { get, equivalent }
 }

@@ -8,9 +8,12 @@ import {
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  pooledKqmReplay,
+  type KqmReplaySetup as ReplaySetup,
+} from './kqmBuildPool'
 
 type ReplayOptions = Parameters<typeof writtenKqmReplay>[0]
-type ReplaySetup = Omit<ReplayOptions, 'database' | 'members' | 'warnings'>
 type TeamReplayOptions = Parameters<typeof writtenTeamReplay>[0]
 type TeamReplaySetup = Omit<
   TeamReplayOptions,
@@ -41,8 +44,11 @@ let replaying = 0
 /** A replay worker is playing a rotation (a run's or a pick's) */
 export const kqmReplaysBusy = () => replaying > 0
 
-/** One worker per active run, with one database snapshot for all its rotation replays. */
-export function backgroundKqmReplay(options: ReplayOptions) {
+/** Only Full searches with multiple builders share their workers with rotation replays. */
+export function backgroundKqmReplay(
+  options: ReplayOptions,
+  shareBuilders = false
+) {
   const { database, members, warnings: __, ...rawSetup } = options
   // Only unsupported members fall back to `teamOpt.attacks`; stripping the rest and `kqm.attacks`
   // avoids cloning multi-MB saved attack arrays into the replay worker.
@@ -60,13 +66,23 @@ export function backgroundKqmReplay(options: ReplayOptions) {
       ...(slimKqm !== undefined ? { kqm: slimKqm } : {}),
     },
   }
-  return backgroundReplay(
-    writtenKqmReplay(options),
-    database,
-    setup.teamId,
-    { setup },
-    true
-  )
+  const local = writtenKqmReplay(options)
+  if (shareBuilders && kqm?.fullSearch && local) {
+    const pool = pooledKqmReplay(database, setup, local)
+    if (pool)
+      return {
+        async replay(input: KqmReplayInput) {
+          replaying++
+          try {
+            return await pool.replay(input)
+          } finally {
+            replaying--
+          }
+        },
+        close: pool.close,
+      }
+  }
+  return backgroundReplay(local, database, setup.teamId, { setup }, true)
 }
 
 /**
@@ -84,7 +100,10 @@ export function backgroundTeamReplay(options: TeamReplayOptions) {
   )
 }
 
-function backgroundReplay<Input extends { calculate?: unknown }, Played>(
+function backgroundReplay<
+  Input extends { calculate?: unknown; onPlay?: unknown },
+  Played,
+>(
   replayOnPage: ((input: Input) => Played) | undefined,
   database: ArtCharDatabase,
   teamId: string,
@@ -148,7 +167,7 @@ function backgroundReplay<Input extends { calculate?: unknown }, Played>(
   return {
     replay: (input: Input): Played | Promise<Played | undefined> => {
       if (closed) return Promise.reject(new TeamOptCancelled())
-      if (input.calculate) return replayOnPage(input)
+      if (input.calculate || input.onPlay) return replayOnPage(input)
       return new Promise<Played | undefined>((resolve, reject) => {
         const id = nextId++
         requests.set(id, { resolve, reject })

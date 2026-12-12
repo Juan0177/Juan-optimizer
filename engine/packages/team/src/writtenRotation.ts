@@ -294,6 +294,7 @@ function prepareWritten({
   startingEmpty,
   timelineOnly,
   reuseResetSamples,
+  recordMeters,
   sacrificial = true,
   energyWaits,
   energySkills,
@@ -309,6 +310,7 @@ function prepareWritten({
   timelineOnly?: boolean
   /** The caller reads shared samples without mutating them. */
   reuseResetSamples?: boolean
+  recordMeters?: boolean
   /** Replay with Composed disabled for an ER target that does not rely on resets. */
   sacrificial?: boolean
   /** Bursts waiting for their Energy (`SimulationRequest.energyWaits`, `replayWithEnergy`) */
@@ -493,6 +495,7 @@ function prepareWritten({
       startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,
     auraTimeline,
     reuseResetSamples,
+    recordMeters,
     sacrificial,
     ...(energyWaits && { energyWaits }),
     ...(energySkills && { energySkills }),

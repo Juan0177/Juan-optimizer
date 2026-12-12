@@ -121,6 +121,19 @@ describe('KQM search pool', () => {
         slot.reply()
       }
       await Promise.all(pending)
+      releaseKqmWorkers()
+      workers.length = 0
+      const exact = queueKqmSetTasks(
+        Array.from({ length: 3 }, () => ({ ...task, exact: true })),
+        values,
+        () => false
+      )
+      expect(workers).toHaveLength(2)
+      expect(workers[0].lastSet().exact).toBe(true)
+      workers[0].reply()
+      workers[1].reply()
+      workers[0].reply()
+      await Promise.all(exact)
     } finally {
       releaseKqmWorkers()
       vi.unstubAllGlobals()

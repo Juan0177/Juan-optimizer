@@ -463,11 +463,14 @@ export function createKqmRunProblems(
       if (KQM_ONE_COPY.includes(held)) claimed.add(held)
     }
 
-  const gearOf = (state: Partial<Record<CharacterKey, KqmBuild>>) => {
+  const gearOf = (
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    dynamic?: CharacterKey
+  ) => {
     const arts: Partial<Record<CharacterKey, Data>> = {}
     const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
     for (const [ck, b] of Object.entries(state) as [CharacterKey, KqmBuild][]) {
-      arts[ck] = kqmArtData(b)
+      if (ck !== dynamic) arts[ck] = kqmArtData(b)
       weapons[ck] = kqmWeaponData(b.weapon, ck)
     }
     return { arts, weapons }
@@ -659,11 +662,14 @@ export function createKqmRunProblems(
       settings && build
         ? `|own=${usesCrit ? buildId(build) : kqmSetsId(build.sets)}`
         : ''
-    return `${ck}|${weapon.key}@${weapon.refinement}|${Object.entries(state)
+    const base = `${ck}|${weapon.key}@${weapon.refinement}|${Object.entries(
+      state
+    )
       .filter(([k]) => k !== ck)
       .map(([k, b]) => `${k}=${buildId(b!)}`)
       .sort()
-      .join(';')}|${setsOf(ck)?.id ?? ''}${own}`
+      .join(';')}|${setsOf(ck)?.id ?? ''}`
+    return { key: base + own, base, usesCrit }
   }
   const builder = inline ? undefined : builders?.builder(database, isCancelled)
 
