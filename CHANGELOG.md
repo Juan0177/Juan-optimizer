@@ -4,6 +4,21 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.81.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.81.0) (2026-12-13)
+
+### New
+
+- Team builds: one compact picture of every member's current build (art, weapon, sets, stats and artifacts), from the Team builds button next to Build card on a team member's page.
+- Team optimize: one switch on the Extra buffs section turns all of them off, the members' own bonus stats included, without deleting them. The KQM tab has its own.
+
+### Improved
+
+- KQM: a Full search finishes faster on big teams and holds a little less memory.
+
+### Fixed
+
+- A Burst every 2nd rotation after an opener: the opener now counts toward the cadence, so the Burst no longer lands in rotations 1 and 2 back to back, which asked for far too much Energy Recharge.
+
 ## [v1.80.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.5) (2026-12-13)
 
 ### Improved
