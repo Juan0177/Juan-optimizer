@@ -1,5 +1,11 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
-import { energyCalcData } from '@genshin-optimizer/engine/sim'
+import {
+  ELECTRO_RESONANCE_REACTIONS,
+  energyCalcData,
+  PARTICLE_MARKED,
+  particleDelay,
+  particlesMarked,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamEnergyEvent,
@@ -18,15 +24,12 @@ import {
   syncEnergyCalculator,
 } from './calculatorSettings'
 import { energySkillConstellation } from './energyCalc'
-import { particleDelay } from './energyParticles'
 import type { KitEnergy } from './kitEnergy'
 import {
   FLAT_ENERGY_KIT_MARKED,
   flatEnergyRecipients,
   KIT_ENERGY,
   MARKER_OPTIONS,
-  PARTICLE_MARKED,
-  particlesMarked,
   REACTION_ENERGY,
   SHORT_BURSTS,
   USE_OPTIONS,
@@ -38,18 +41,6 @@ import {
   filledWeaponTriggers,
   weaponTriggersFromRotation,
 } from './weaponTriggers'
-
-/** The reactions that make Electro resonance's particle (gcsim's, every 5 s at most) */
-const ELECTRO_RESONANCE_REACTIONS = [
-  'overloaded',
-  'superconduct',
-  'stellarConduct',
-  'electroCharged',
-  'lunarCharged',
-  'quicken',
-  'aggravate',
-  'hyperbloom',
-]
 
 /** What a written rotation says about each member's energy inputs (see `energyFromRotation`) */
 export interface RotationEnergy {

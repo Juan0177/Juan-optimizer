@@ -1,6 +1,15 @@
 import { defineKit } from '../types'
 
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  type ParticleWatch,
+  particleWatch,
+  templateJump,
+  watchParticles,
+  watchSkillUse,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/jean, main as of 2026-11-10. */
 
@@ -56,6 +65,8 @@ const PARTICLE_DELAY = 100
 interface JeanState {
   /** A1's heal chance accumulated over her Normal Attack hits (the expected heals) */
   a1Chance: number
+  /** C2: the party's particle pickups */
+  particles: ParticleWatch
 }
 
 /** A1 (Wind Companion): each Normal Attack hit heals the party at this chance (kqmsim asc.go) */
@@ -68,7 +79,7 @@ export const kit = defineKit({
   characterKey: 'Jean',
   element: 'anemo',
   source: `${GCSIM}/jean`,
-  init: (): JeanState => ({ a1Chance: 0 }),
+  init: (): JeanState => ({ a1Chance: 0, particles: particleWatch() }),
   onHit(ctx, s: JeanState, hit) {
     // A1: her Normal Attack hits heal the party for 15% of her ATK at a 50% chance; the expected
     // heals, the chance accumulated over the hits
@@ -86,15 +97,16 @@ export const kit = defineKit({
       }
     }
     // C2: a particle picked up while Jean is on the field: the party's ATK SPD +15% for 15 s
-    if (
-      hit.path[0] !== '_particle' ||
-      ctx.onField !== 'Jean' ||
-      ctx.constellation('Jean') < 2
-    )
-      return
-    ctx.buff('Jean', ['Jean', 'c2'], 'on', 0, 900, { hitlag: 'recipient' })
-    for (const member of ctx.members)
-      ctx.modifyAttackSpeed('JeanC2', 0.15, 900, member)
+    if (ctx.constellation('Jean') < 2) return
+    watchParticles(ctx, s.particles, hit, (c) => {
+      if (c.onField !== 'Jean') return
+      c.buff('Jean', ['Jean', 'c2'], 'on', 0, 900, { hitlag: 'recipient' })
+      for (const member of c.members)
+        c.modifyAttackSpeed('JeanC2', 0.15, 900, member)
+    })
+  },
+  onPartyAction(_ctx, s: JeanState, actor, action) {
+    watchSkillUse(s.particles, actor, action)
   },
   act(ctx, _s, action, previous) {
     switch (action.kind) {

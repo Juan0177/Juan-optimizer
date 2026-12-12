@@ -1,11 +1,11 @@
-import { energyCalcData } from '@genshin-optimizer/engine/sim'
+import { energyCalcData, particleDelay } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamEnergyTrace,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { enemyDropStart, particleDelay, SCALED_ENERGY } from './energyParticles'
+import { enemyDropStart, SCALED_ENERGY } from './energyParticles'
 import {
   energyWeaponFlat,
   energyWeaponPerBurst,

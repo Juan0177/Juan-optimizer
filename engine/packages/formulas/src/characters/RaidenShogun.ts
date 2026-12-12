@@ -154,7 +154,10 @@ export const [condResolveStackPath, condResolveStack] = cond(
 const resolveStackNode = infoMut(
   lookup(
     condResolveStack,
-    Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, constant(i)])),
+    // (to a tenth: the game keeps fractional stacks, 0.19 a teammate's Energy)
+    Object.fromEntries(
+      Array.from({ length: 601 }, (_, i) => [i / 10, constant(i / 10)])
+    ),
     0
   ),
   { name: ct.ch('burst.resolves') }

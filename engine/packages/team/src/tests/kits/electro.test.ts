@@ -4,6 +4,7 @@
  */
 
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import type {
   KitModel,
   SimHit,
@@ -21,11 +22,26 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { input } from '@genshin-optimizer/gi/wr'
+import { computeUIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { Data } from '@genshin-optimizer/gi/wr'
+import { constant, input } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { getTeamDataWith } from '../../data'
 import { attackHitData } from '../../teamRotationHits'
+
+describe('Raiden Shogun sheet', () => {
+  it('reads Resolve to a tenth, as the simulation keeps it (the game’s stacks are fractional)', () => {
+    const initial = (state: string) =>
+      computeUIData([
+        {
+          total: { burstIndex: constant(8) },
+          conditional: { RaidenShogun: { burstResolve: constant(state) } },
+        } as unknown as Data,
+      ]).get(characterFormulas.RaidenShogun.resolveInitialBonus_).value
+    expect(initial('45.8') / initial('1')).toBeCloseTo(45.8)
+    expect(initial('60') / initial('1')).toBeCloseTo(60)
+  })
+})
 
 describe('Danica', () => {
   function run(

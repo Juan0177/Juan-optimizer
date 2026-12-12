@@ -14,10 +14,6 @@ export const SCALED_ENERGY: Partial<
   KujouSara: { flat: 0, perER: 1 },
 }
 
-/** gcsim's ParticleDelay: frames from the hit that makes a Skill's particles to their arrival */
-export const particleDelay = (key: CharacterKey) =>
-  key === 'Bennett' ? 80 : 100
-
 /**
  * Seconds into the fight from which the enemy drop rate counts: kqmsim's first drop comes one
  * interval in, so its expected drops by t are t / interval − ½ (the rate from half an interval)

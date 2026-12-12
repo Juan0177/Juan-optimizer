@@ -27,7 +27,7 @@ export {
   isFavonius,
 } from './energyWeapons'
 export type { CritContextReader } from './favoniusCrit'
-export { HIT_MARKED, shortBurstOf } from './kitEnergy'
+export { shortBurstOf } from './kitEnergy'
 export type { RotationEnergy } from './rotationEnergy'
 export {
   automaticEnergyCalculator,

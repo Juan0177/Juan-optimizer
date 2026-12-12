@@ -1,6 +1,19 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { energyCalcData } from '../energyCalcData'
 import type { RotationAction } from '../parse'
-import type { ActionResult, NormalStateStart, SimContext } from '../types'
+import {
+  ELECTRO_RESONANCE_REACTIONS,
+  PARTICLE_MARKED,
+  particleDelay,
+  particlesMarked,
+} from '../particleSources'
+import type {
+  ActionResult,
+  NormalStateStart,
+  SimContext,
+  SimHit,
+} from '../types'
 
 /** Where gcsim-derived frame data comes from (credited in each kit's `source`) */
 export const GCSIM = 'gcsim (AGPLv3), internal/characters'
@@ -377,6 +390,93 @@ export function hitParticles(
   if (own < ready) return ready
   turretParticles(ctx, 0, expected, key)
   return own + icd + 1
+}
+
+/** The particles a kit reacts to picking up (Raiden's A1, Jean's C2), kept in its state */
+export interface ParticleWatch {
+  /** Each member's marked turret particles short of a whole one */
+  owed: Partial<Record<CharacterKey, number>>
+  /** Members whose Skill was used and has not hit yet (its first hit makes the particles) */
+  skillUsed: Partial<Record<CharacterKey, RotationAction>>
+  /** The last reaction that made Electro Resonance's particle */
+  resonance: number
+}
+
+export const particleWatch = (): ParticleWatch => ({
+  owed: {},
+  skillUsed: {},
+  resonance: Number.NEGATIVE_INFINITY,
+})
+
+/** In `onPartyAction`: a member's Skill, for `watchParticles` */
+export function watchSkillUse(
+  watch: ParticleWatch,
+  actor: CharacterKey,
+  action: RotationAction
+) {
+  if (action.kind === 'skill') watch.skillUsed[actor] = action
+}
+
+/** Electro Resonance: a party of four with two Electro members */
+const electroResonance = (members: readonly CharacterKey[]) =>
+  members.length === 4 &&
+  members.filter((key) => getCharEle(key) === 'electro').length >= 2
+
+/**
+ * In `onHit`: runs `pickup` as the party picks up particles, `particleDelay` after the hit that
+ * makes them, as the energy timeline has them: kits' particle hits, marked turret and hit
+ * particles (a whole one at a time), marked Skill particles, other Skills' first hit (a turret
+ * option's each second) and Electro Resonance's. Favonius and enemy drops are not simulated.
+ */
+export function watchParticles(
+  ctx: SimContext,
+  watch: ParticleWatch,
+  hit: SimHit,
+  pickup: (ctx: SimContext) => void
+) {
+  const maker = hit.characterKey
+  const arrive = (delay: number) => ctx.at(delay, pickup)
+  switch (hit.path[0]) {
+    case '_particle':
+      pickup(ctx)
+      return
+    case '_marker':
+      if (hit.path[1] === 'particles') arrive(particleDelay(maker))
+      else if (hit.path[1] === 'turretParticles') {
+        const owed = (watch.owed[maker] ?? 0) + (Number(hit.path[2]) || 0)
+        watch.owed[maker] = owed % 1
+        if (owed >= 1) arrive(particleDelay(maker))
+      }
+      return
+    case '_reaction':
+      if (
+        electroResonance(ctx.members) &&
+        ELECTRO_RESONANCE_REACTIONS.includes(hit.path[1]) &&
+        hit.t - watch.resonance >= 300
+      ) {
+        watch.resonance = hit.t
+        arrive(100)
+      }
+      return
+  }
+  const use = watch.skillUsed[maker]
+  if (
+    !use ||
+    hit.path[0].startsWith('_') ||
+    (hit.tag !== 'skill' && hit.path[0] !== 'skill')
+  )
+    return
+  delete watch.skillUsed[maker]
+  if (particlesMarked(maker) || PARTICLE_MARKED.has(maker)) return
+  const options = energyCalcData[maker]?.skills ?? []
+  const option =
+    options.find((skill) =>
+      (use.hold ? /hold/i : /press|tap/i).test(skill.label)
+    ) ?? options[0]
+  if (option?.perSecond)
+    for (let second = 0; second < option.duration; second++)
+      arrive((second + 1) * 60 + particleDelay(maker))
+  else if (option?.particles) arrive(particleDelay(maker))
 }
 
 /**

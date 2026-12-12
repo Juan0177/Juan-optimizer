@@ -1,4 +1,4 @@
-import { energyCalcData } from '@genshin-optimizer/engine/sim'
+import { energyCalcData, HIT_MARKED } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamEnergyTrace,
@@ -20,7 +20,6 @@ import {
   isCalcEnergyWeapon,
   isFavonius,
 } from './energyWeapons'
-import { HIT_MARKED } from './kitEnergy'
 import { filledWeaponTriggers } from './weaponTriggers'
 
 export interface EnergyCalcResult {
