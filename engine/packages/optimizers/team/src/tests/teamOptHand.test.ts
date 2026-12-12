@@ -15,7 +15,10 @@
  * Bane's EM at 90 is 220.512. Fillers only have HP, ATK and DEF, which these hits ignore.
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { teamOptBonusStats } from '@genshin-optimizer/engine/team'
+import {
+  teamOptBonusStats,
+  teamOptExtraBuffs,
+} from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
@@ -392,6 +395,34 @@ describe('hand-checked team: Fischl + Xiangling (Overloaded)', () => {
       }),
       4 * hit(OVERLOADED, 0, { bonus: 0.5 }) + 2 * hit(OVERLOADED, 0)
     )
+  })
+
+  it('leaves every extra buff out while they are off, the members’ own bonus stats too (player report)', () => {
+    const { database, teamId } = overloadTeam()
+    // (Fischl's own bonus stats, from her page: +100 EM)
+    const own = database.teams
+      .get(teamId)!
+      .loadoutData.map((d) => d?.teamCharId)
+      .find((id) => database.teamChars.get(id)?.key === fischl)!
+    database.teamChars.set(own, { bonusStats: { eleMas: 100 } })
+    const evaluate = (extraBuffsOff?: boolean) =>
+      evaluateTeamRotation(database, teamId, 'F', {
+        arts: {},
+        attacks: teamOpt.attacks,
+        ...teamOptExtraBuffs(
+          { bonusStats: { team: { eleMas: 100 } }, extraBuffsOff },
+          [fischl, xiangling]
+        ),
+      })!.total
+    // on: the team's +100 EM, and Fischl's own +100 on top
+    expectNear(
+      evaluate(),
+      4 * hit(OVERLOADED, 200) +
+        4 * hit(OVERLOADED, XIANGLING_EM + 3 * EM_MAIN + 100)
+    )
+    // off: neither, while both stay saved
+    expectNear(evaluate(true), overloadTotal(0))
+    expect(database.teamChars.get(own)!.bonusStats).toEqual({ eleMas: 100 })
   })
 
   it('values one more roll, talent level or level as worked out by hand', () => {

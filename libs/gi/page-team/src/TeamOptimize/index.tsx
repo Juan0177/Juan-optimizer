@@ -33,8 +33,8 @@ import type {
 import {
   enemyHpStates,
   teamEnergyAuto,
-  teamOptBonusStats,
   teamOptCurrentWeapons,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamStatFilters,
   withAttackStates,
@@ -73,6 +73,7 @@ import {
   Box,
   Button,
   InputBase,
+  Switch,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -1119,7 +1120,7 @@ export default function TeamBuildWorkspace({
       shownGear && {
         ...shownGear,
         mainStatAssumptionLevel: shownTeamOpt.assumeMaxMain ? 20 : 0,
-        bonusStats: teamOptBonusStats(shownTeamOpt, memberKeys),
+        ...teamOptExtraBuffs(shownTeamOpt, memberKeys),
       },
     [shownGear, shownTeamOpt, memberKeys]
   )
@@ -1683,12 +1684,40 @@ export default function TeamBuildWorkspace({
                   'Extra buffs (food, blessings…)'
                 )}
                 count={
-                  extraCount > 0
-                    ? t('teamOpt.extra.count', {
-                        defaultValue: '{{count}} buffs',
-                        count: extraCount,
-                      })
-                    : undefined
+                  teamOpt.extraBuffsOff
+                    ? t('teamOpt.extra.off', 'Off')
+                    : extraCount > 0
+                      ? t('teamOpt.extra.count', {
+                          defaultValue: '{{count}} buffs',
+                          count: extraCount,
+                        })
+                      : undefined
+                }
+                action={
+                  <Tooltip
+                    title={t(
+                      'teamOpt.extra.switchTip',
+                      'Off: none of the extra buffs count, nor the members’ own bonus stats, while they stay saved'
+                    )}
+                  >
+                    <Switch
+                      size="small"
+                      checked={!teamOpt.extraBuffsOff}
+                      disabled={running}
+                      onChange={(e) =>
+                        setTeamOpt((o) => {
+                          if (e.target.checked) delete o.extraBuffsOff
+                          else o.extraBuffsOff = true
+                        })
+                      }
+                      inputProps={{
+                        'aria-label': t(
+                          'teamOpt.extra.switch',
+                          'Use the extra buffs'
+                        ),
+                      }}
+                    />
+                  </Tooltip>
                 }
                 info={t(
                   'teamOpt.extra.info',
@@ -1698,6 +1727,16 @@ export default function TeamBuildWorkspace({
                 onToggle={() => setExtraOpen((open) => !open)}
                 sx={{ ml: -0.25, pt: 1.5, borderTop: hairline }}
               >
+                {teamOpt.extraBuffsOff && (
+                  <Typography
+                    sx={{ fontSize: 13, color: 'text.secondary', mb: 1 }}
+                  >
+                    {t(
+                      'teamOpt.extra.offNote',
+                      'Off: Team optimize leaves these out, and the members’ own bonus stats too. They stay saved for when you turn it back on.'
+                    )}
+                  </Typography>
+                )}
                 <ExtraBuffs
                   members={members}
                   teamOpt={teamOpt}
@@ -1924,7 +1963,7 @@ export default function TeamBuildWorkspace({
               onReset: refresh.reset,
             }}
             characterBonuses={
-              characterBonusCount
+              characterBonusCount && !shownTeamOpt.extraBuffsOff
                 ? {
                     count: characterBonusCount,
                     onShow: showExtraBuffs,
@@ -3224,7 +3263,7 @@ function useCurrentEvaluation(
         mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
         statFilters,
         onField: teamOpt.onField,
-        bonusStats: teamOptBonusStats(
+        ...teamOptExtraBuffs(
           teamOpt,
           members.map((m) => m.characterKey)
         ),

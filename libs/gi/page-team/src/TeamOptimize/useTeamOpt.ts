@@ -104,18 +104,25 @@ export function damageInputsKey(database: ArtCharDatabase, teamId: string) {
 /** `teamOptRunKey` for a KQM mode run: the settings it uses (the inventory's are not) */
 export function kqmRunKey(teamOpt: TeamOpt): string {
   // (not `keep`: KQM builds every member; its own rotation is `attacks` here, the KQM view's)
-  const { attacks, onField, bonusStats, weaponEnergy, kqm } = teamOpt
+  const { attacks, onField, bonusStats, extraBuffsOff, weaponEnergy, kqm } =
+    teamOpt
   return sortedJson({
     attacks,
     onField,
     bonusStats,
+    extraBuffsOff,
     weaponEnergy,
     kqm: kqm && { ...kqm, attacks: undefined, rotationTime: undefined },
   })
 }
 
 /** The settings each tab keeps its own of: the KQM tab's are in `TeamOptKqm` */
-const KQM_OWN = ['rotationTime', 'bonusStats', 'onField'] as const
+const KQM_OWN = [
+  'rotationTime',
+  'bonusStats',
+  'extraBuffsOff',
+  'onField',
+] as const
 
 /**
  * The KQM tab's settings as the page reads them: its own rotation (`TeamOptKqm.attacks`), its

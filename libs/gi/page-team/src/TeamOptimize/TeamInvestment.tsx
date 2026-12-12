@@ -34,7 +34,7 @@ import {
   simulateRotation,
 } from '@genshin-optimizer/engine/sim'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import { teamOptBonusStats } from '@genshin-optimizer/engine/team'
+import { teamOptExtraBuffs } from '@genshin-optimizer/engine/team'
 import { characterAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -594,7 +594,7 @@ export function TeamInvestment({
               ...builds,
               characters: { [ck]: { constellation: cons } },
               mainStatAssumptionLevel: setup.assumeMaxMain ? 20 : 0,
-              bonusStats: teamOptBonusStats(setup, keys),
+              ...teamOptExtraBuffs(setup, keys),
             },
             gear,
             saved,

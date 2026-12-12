@@ -5,7 +5,7 @@ import {
   buffRefKey,
   getTeamDataWith,
   teamConditionals,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamRuleConditionals,
 } from '@genshin-optimizer/engine/team'
@@ -592,11 +592,13 @@ export function useAttackTeamData(
     const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => {
         const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+        const extra = teamOptExtraBuffs(teamOpt, keys)
         const data = getTeamDataWith(database, teamId, {
           ...overrides,
           states: attack.states ?? [],
           mainStatAssumptionLevel,
-          bonusStats: overrides?.bonusStats ?? teamOptBonusStats(teamOpt, keys),
+          bonusStats: overrides?.bonusStats ?? extra.bonusStats,
+          ownBonusStats: overrides?.ownBonusStats ?? extra.ownBonusStats,
         })
         if (!data) return
         const onFieldNow = data[active] ? active : keys[0]
@@ -618,6 +620,7 @@ export function useAttackTeamData(
     active,
     mainStatAssumptionLevel,
     teamOpt.bonusStats,
+    teamOpt.extraBuffsOff,
     version,
     overrides,
     enabled,

@@ -10,7 +10,7 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   getTeamDataWith,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamRotationHitsAsync,
 } from '@genshin-optimizer/engine/team'
@@ -204,7 +204,7 @@ async function computeDetails(
     attacks: teamOpt.attacks,
     mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
     onField: teamOpt.onField,
-    bonusStats: teamOptBonusStats(teamOpt, keys),
+    ...teamOptExtraBuffs(teamOpt, keys),
   }
   const after = teamOptUIData(database, teamId, gender, teamOpt, result)
   const now = teamOptUIData(database, teamId, gender, teamOpt)

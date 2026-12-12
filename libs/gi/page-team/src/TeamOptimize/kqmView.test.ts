@@ -10,6 +10,7 @@ import {
   kqmRotationSetUp,
   kqmRotationUpdate,
   kqmRotationView,
+  kqmRunKey,
 } from './useTeamOpt'
 
 describe("the KQM tab's own settings", () => {
@@ -44,6 +45,27 @@ describe("the KQM tab's own settings", () => {
       bonusStats: { team: { atk_: 20 } },
       onField: 'Diluc',
     })
+  })
+})
+
+describe('the Extra buffs switch', () => {
+  it('is each tab’s own: off on the KQM tab leaves Team optimize’s on', () => {
+    const teamOpt = initTeamOpt()
+    teamOpt.bonusStats = { team: { atk: 100 } }
+    kqmRotationSetUp(teamOpt)
+    const next = kqmRotationUpdate((o) => {
+      o.extraBuffsOff = true
+    })(structuredClone(teamOpt))!
+    expect(next.extraBuffsOff).toBeUndefined()
+    expect(next.kqm?.extraBuffsOff).toBe(true)
+    expect(kqmRotationView(next).extraBuffsOff).toBe(true)
+  })
+
+  it('makes a KQM run’s key new, so its results are not reused', () => {
+    const teamOpt = initTeamOpt()
+    expect(kqmRunKey({ ...teamOpt, extraBuffsOff: true })).not.toBe(
+      kqmRunKey(teamOpt)
+    )
   })
 })
 

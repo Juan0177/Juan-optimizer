@@ -5,7 +5,7 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamRotationNodes,
   withAttackStates,
@@ -101,7 +101,7 @@ export function teamSensitivity(
         return weapon ? [[m.characterKey, weapon]] : []
       })
   ) as Partial<Record<CharacterKey, ICachedWeapon>>
-  const bonusStats = teamOptBonusStats(teamOpt, memberKeys)
+  const { bonusStats, ownBonusStats } = teamOptExtraBuffs(teamOpt, memberKeys)
   const common = {
     // (as the result played them: its weapons may play the rotation differently)
     attacks: withAttackStates(
@@ -112,6 +112,7 @@ export function teamSensitivity(
     weapons,
     onField: teamOpt.onField,
     bonusStats,
+    ownBonusStats,
   }
   const evaluate = (
     changes: {

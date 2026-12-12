@@ -71,6 +71,7 @@ export function evaluateTeamRotation(
     extraConditionals,
     onField,
     bonusStats,
+    ownBonusStats,
     characters,
     conditionalOverrides,
     enemyOverride,
@@ -86,6 +87,8 @@ export function evaluateTeamRotation(
     onField?: CharacterKey
     /** Extra bonus stats per member (`teamOptBonusStats`) */
     bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    /** Whether the members' own bonus stats count (`teamOptExtraBuffs`) */
+    ownBonusStats?: boolean
     /** Members with another level, ascension or talent levels */
     characters?: Partial<Record<CharacterKey, CharacterOverride>>
     /** Conditionals over the members' own (`TeamDataOverrides.conditionalOverrides`) */
@@ -106,6 +109,7 @@ export function evaluateTeamRotation(
     extraConditionals,
     onField,
     bonusStats,
+    ownBonusStats,
     characters,
     enemyOverride,
   })

@@ -49,6 +49,7 @@ export {
   buffRefKey,
   sameBuff,
   teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
 } from './members'
 export type { RotationDamageCache } from './objective'

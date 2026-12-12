@@ -160,6 +160,11 @@ export interface TeamOpt {
   bonusStats?: Partial<
     Record<CharacterKey | 'team', Partial<Record<InputPremodKey, number>>>
   >
+  /**
+   * The extra buffs are off: neither `bonusStats` nor the members' own bonus stats count, while
+   * both stay saved (absent: on)
+   */
+  extraBuffsOff?: boolean
   /** How long one rotation takes (seconds): damage is then shown per second (DPS) */
   rotationTime?: number
   /** How many team builds to find, best first (2 to 5); absent: 1 */
@@ -307,6 +312,8 @@ export interface TeamOptKqm {
   rotationTime?: number
   /** The KQM tab's own extra buffs (food, a blessing...); Team optimize's are `TeamOpt.bonusStats` */
   bonusStats?: TeamOpt['bonusStats']
+  /** The KQM tab's own extra buffs are off (`TeamOpt.extraBuffsOff`) */
+  extraBuffsOff?: boolean
   /** The KQM tab's own default on-field member; Team optimize's is `TeamOpt.onField` */
   onField?: CharacterKey
   /**

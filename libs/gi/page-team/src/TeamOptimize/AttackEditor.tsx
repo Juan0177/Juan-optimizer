@@ -22,7 +22,7 @@ import type {
 import {
   attackHitData,
   sameBuff,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
 import type {
@@ -3075,7 +3075,7 @@ function useAttackStats(
     if (!active) return undefined
     let cancelled = false
     // every member's extra buffs: a teammate's can change this attack too
-    const bonusStats = teamOptBonusStats(
+    const { bonusStats, ownBonusStats } = teamOptExtraBuffs(
       teamOpt,
       teamOptMembers(database, teamId).map((m) => m.characterKey)
     )
@@ -3086,6 +3086,7 @@ function useAttackStats(
         mainStatAssumptionLevel,
         onField,
         bonusStats,
+        ownBonusStats,
         overrides,
       })
     const hitValue = (data: ReturnType<typeof dataOf>) =>

@@ -35,7 +35,7 @@ import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import {
   simTeamOf,
   teamBurstEvery,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
@@ -259,7 +259,7 @@ export function teamSearchSource(args: {
       {
         ...builds,
         mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
-        bonusStats: teamOptBonusStats(teamOpt, keys),
+        ...teamOptExtraBuffs(teamOpt, keys),
       },
       gear,
       saved,

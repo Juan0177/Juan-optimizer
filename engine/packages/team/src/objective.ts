@@ -114,6 +114,8 @@ export interface TeamRotationSettings {
   conditionalOverrides?: TeamDataOverrides['conditionalOverrides']
   /** Whether the members' own build settings count (`TeamDataOverrides.ownBuild`) */
   ownBuild?: boolean
+  /** Whether the members' own bonus stats count (`TeamDataOverrides.ownBonusStats`) */
+  ownBonusStats?: boolean
   /** Whether the members' own kit switches count (`TeamDataOverrides.ownKit`) */
   ownKit?: boolean
   /** The team's switches instead of its own (`TeamDataOverrides.teamConditional`) */
@@ -140,6 +142,7 @@ function rotationNodes(
     conditionalOverrides,
     enemyOverride,
     ownBuild,
+    ownBonusStats,
     ownKit,
     teamConditional,
     enemy,
@@ -225,6 +228,7 @@ function rotationNodes(
     conditionalOverrides,
     enemyOverride,
     ownBuild,
+    ownBonusStats,
     ownKit,
     teamConditional,
     enemy,
