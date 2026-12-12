@@ -6,7 +6,10 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { createKqmRunProblems } from '../kqmRunProblems'
+import { createKqmRunSettings } from '../kqmRunSettings'
 import { kqmWeapons } from '../kqmWeapons'
+import { setup } from './kqmTestTeam'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
@@ -36,6 +39,56 @@ async function kqmWithoutShenheTarget() {
 
 describe('KQM with the ER calculator', () => {
   afterAll(() => vi.resetModules())
+
+  it('shares timed filters only for a matching team, calculator and play', () => {
+    const { database, teamId, teamOpt } = setup()
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      energySource: 'calculator',
+      energyCalculator: {
+        ...defaultEnergyCalculator([ayaka, shenhe], 20),
+        method: 'timed',
+      },
+    }
+    const args = {
+      database,
+      teamId,
+      teamOpt,
+      isCancelled: () => false,
+      attackStates: undefined,
+      comparison: undefined,
+      from: undefined,
+      initialPlayed: undefined,
+      only: undefined,
+      replay: undefined,
+    }
+    const settings = createKqmRunSettings(args)
+    const { builds, filtersFor, conditionals } = createKqmRunProblems(
+      settings,
+      {
+        ...args,
+        gender: 'F',
+        inline: true,
+        maxRounds: 1,
+        builders: undefined,
+        seedScreenedOut: undefined,
+        skipRankings: undefined,
+        spaceLimits: undefined,
+      }
+    )
+    const hit = filtersFor(builds)
+    expect(filtersFor(structuredClone(builds))).toBe(hit)
+    const other = structuredClone(builds)
+    other[ayaka]!.rolls.critRate_ = (other[ayaka]!.rolls.critRate_ ?? 0) + 1
+    expect(filtersFor(other)).not.toBe(hit)
+    expect(filtersFor(builds, { ...settings.calculator.value! })).not.toBe(hit)
+    expect(filtersFor(builds)).toBe(hit)
+    settings.calculator.value = { ...settings.calculator.value! }
+    const next = filtersFor(builds)
+    expect(next).not.toBe(hit)
+    conditionals.value = { ...conditionals.value }
+    expect(filtersFor(builds)).not.toBe(next)
+  })
 
   it('gives a member the calculator has no target for no requirement', async () => {
     const optimizeTeamKqm = await kqmWithoutShenheTarget()

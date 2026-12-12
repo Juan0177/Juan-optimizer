@@ -20,6 +20,7 @@ import {
 } from './kqmSearchSizes'
 import type { Score } from './kqmSpace'
 import { better, gainOver } from './kqmSpace'
+import { ADOPTION_CONCURRENCY, runBounded } from './kqmTasks'
 import type { KqmBuild, KqmWeapon } from './kqmTypes'
 
 /** A build a member's own step missed, with the teammates' builds that go with it */
@@ -207,7 +208,8 @@ export function createKqmRunEnergyMoves(
       if (!itself) break
       scoredProblem = itself
       top = { build: top.build, score: scoreOf(itself, kqmValues(top.build)) }
-      if (top.score.deficit <= DEFICIT_TOL || itself === asked) break
+      if (top.score.deficit <= DEFICIT_TOL || itself.spec.id === asked.spec.id)
+        break
       if (again >= SETTLE_AGAIN) break
       asked = itself
       const [found] = await search(mine)
@@ -442,6 +444,69 @@ export function createKqmRunEnergyMoves(
     return byRanking(to, allowed).slice(0, TEAM_RELIEF_WEAPONS)
   }
 
+  type PairSearch = () => Promise<Missed | undefined>
+
+  // When replacing a held reset weapon, the first candidate for a signature determines its play.
+  const searchPairs = async (tasks: PairSearch[]) => {
+    const independent =
+      !runSettings.replay ||
+      optimized.every(({ characterKey }) => {
+        const base = runSearches.lastReplayed.value[characterKey]
+        return base && !isSacrificialWeapon(base.weapon.key)
+      })
+    const limit =
+      runSettings.kqm.fullSearch && independent ? ADOPTION_CONCURRENCY : 1
+    return bestMissed(await runBounded(tasks, limit))
+  }
+
+  const tryPair = async (
+    current: Score,
+    from: CharacterKey,
+    weapon: KqmWeapon,
+    to: CharacterKey,
+    toWeapon: KqmWeapon,
+    shortTeammates: readonly CharacterKey[] = []
+  ) => {
+    await runSettings.tick()
+    const move = await playPairMove(from, weapon, to, toWeapon)
+    if (!move) return undefined
+    let best: Missed | undefined
+    const consider = (build: KqmBuild, team: Missed['team'], score: Score) => {
+      if (!better(score, current) || isLost(from, build, team)) return
+      const gain = gainOver(score, current)
+      if (!best || gain > best.gain) best = { ck: from, build, gain, team }
+    }
+    consider(move.build, move.team, move.score)
+    if (move.score.deficit <= DEFICIT_TOL || shortTeammates.length < 2)
+      return best
+
+    const remaining = await shortErMembers(move.next, move.last)
+    const nextShort = remaining.find(
+      (k) => k !== from && k !== to && shortTeammates.includes(k)
+    )
+    if (!nextShort || remaining.includes(to)) return best
+    for (const w2 of energyWeaponsFor(
+      nextShort,
+      move.next,
+      ENERGY_CASCADE_WEAPONS
+    )) {
+      const cascade = {
+        ...move.next,
+        [nextShort]: { ...move.next[nextShort]!, weapon: w2 },
+      }
+      const settled = await settleMemberOrSets(nextShort, cascade)
+      if (!settled) continue
+      cascade[nextShort] = settled.build
+      const score = await settleFavDeficits(cascade, nextShort)
+      if (!score) continue
+      const team: Partial<Record<CharacterKey, KqmBuild>> = {}
+      for (const { characterKey: j } of optimized)
+        if (j !== from) team[j] = cascade[j]!
+      consider(cascade[from]!, team, score)
+    }
+    return best
+  }
+
   /**
    * A ranked weapon unmet only on teammates' ER, taken with a short teammate's best Energy
    * weapons (then a second short teammate's): moves one member at a time never reach it
@@ -449,25 +514,10 @@ export function createKqmRunEnergyMoves(
   const missedEnergyPair = async (): Promise<Missed | undefined> => {
     const current = await teamScore(builds)
     if (!current) return undefined
-    let found: Missed | undefined
+    const tasks: PairSearch[] = []
     const seenPairs = new Set<string>()
     const optionCap = quick ? 1 : ENERGY_PAIR_OPTIONS
     const weaponCap = quick ? 3 : ENERGY_PAIR_WEAPONS
-
-    const consider = (
-      from: CharacterKey,
-      move: {
-        build: KqmBuild
-        team: Partial<Record<CharacterKey, KqmBuild>>
-        score: Score
-      }
-    ) => {
-      if (!better(move.score, current)) return
-      if (isLost(from, move.build, move.team)) return
-      const gain = gainOver(move.score, current)
-      if (!found || gain > found.gain)
-        found = { ck: from, build: move.build, gain, team: move.team }
-    }
 
     for (const { characterKey: from } of optimized) {
       const allowed = weaponsFor(from, builds)
@@ -510,49 +560,9 @@ export function createKqmRunEnergyMoves(
               const pairKey = `${from}=${weaponId(opt.weapon)}|${to}=${weaponId(toWeapon)}`
               if (seenPairs.has(pairKey)) continue
               seenPairs.add(pairKey)
-              const move = await playPairMove(from, opt.weapon, to, toWeapon)
-              if (!move) continue
-              consider(from, move)
-              if (
-                move.score.deficit > DEFICIT_TOL &&
-                shortTeammates.length > 1
-              ) {
-                const remaining = await shortErMembers(move.next, move.last)
-                const nextShort = remaining.find(
-                  (k) => k !== from && k !== to && shortTeammates.includes(k)
-                )
-                if (nextShort && !remaining.includes(to)) {
-                  for (const w2 of energyWeaponsFor(
-                    nextShort,
-                    move.next,
-                    ENERGY_CASCADE_WEAPONS
-                  )) {
-                    const cascade: Partial<Record<CharacterKey, KqmBuild>> = {
-                      ...move.next,
-                      [nextShort]: { ...move.next[nextShort]!, weapon: w2 },
-                    }
-                    const settled2 = await settleMemberOrSets(
-                      nextShort,
-                      cascade
-                    )
-                    if (!settled2) continue
-                    cascade[nextShort] = settled2.build
-                    const cascadeScore = await settleFavDeficits(
-                      cascade,
-                      nextShort
-                    )
-                    if (!cascadeScore) continue
-                    const team: Partial<Record<CharacterKey, KqmBuild>> = {}
-                    for (const { characterKey: j } of optimized)
-                      if (j !== from) team[j] = cascade[j]!
-                    consider(from, {
-                      build: cascade[from]!,
-                      team,
-                      score: cascadeScore,
-                    })
-                  }
-                }
-              }
+              tasks.push(() =>
+                tryPair(current, from, opt.weapon, to, toWeapon, shortTeammates)
+              )
             }
           }
         } else if (
@@ -570,14 +580,13 @@ export function createKqmRunEnergyMoves(
               const pairKey = `${from}=${weaponId(opt.weapon)}|${to}=${weaponId(toWeapon)}`
               if (seenPairs.has(pairKey)) continue
               seenPairs.add(pairKey)
-              const move = await playPairMove(from, opt.weapon, to, toWeapon)
-              if (move) consider(from, move)
+              tasks.push(() => tryPair(current, from, opt.weapon, to, toWeapon))
             }
           }
         }
       }
     }
-    return found
+    return searchPairs(tasks)
   }
 
   /**
@@ -587,7 +596,7 @@ export function createKqmRunEnergyMoves(
   const missedFavonius = async (): Promise<Missed | undefined> => {
     const current = await teamScore(builds)
     if (!current) return undefined
-    let found: Missed | undefined
+    const tasks: PairSearch[] = []
     for (const { characterKey: from } of optimized) {
       const held = builds[from]!.weapon.key
       const fav = isFavonius(held)
@@ -618,17 +627,12 @@ export function createKqmRunEnergyMoves(
         }
         for (const toWeapon of handWeapons) {
           for (const weapon of others) {
-            const move = await playPairMove(from, weapon, to, toWeapon)
-            if (!move || !better(move.score, current)) continue
-            if (isLost(from, move.build, move.team)) continue
-            const gain = gainOver(move.score, current)
-            if (!found || gain > found.gain)
-              found = { ck: from, build: move.build, gain, team: move.team }
+            tasks.push(() => tryPair(current, from, weapon, to, toWeapon))
           }
         }
       }
     }
-    return found
+    return searchPairs(tasks)
   }
 
   /**

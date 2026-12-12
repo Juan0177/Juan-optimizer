@@ -108,15 +108,9 @@ export const kqmBuildThreadsMax = () => {
   const cap = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
   return Math.max(1, Math.min(cores() - 1, cap))
 }
-/**
- * The builders this device gets by default: the searches' workers run beside them, and each
- * builder holds the game data and a database copy (~190 MB at a run's peak), so fewer on a device
- * with less memory (in GB, as the browser rounds it)
- */
+// Search and replay workers are active alongside builders, each with its own heap.
 export function kqmBuildThreadsAuto() {
-  const memory = deviceMemoryGb()
-  const most = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
-  return Math.max(1, Math.min(cores() - 2, most))
+  return Math.max(1, Math.min(cores() - 2, kqmBuildThreadsMax(), 2))
 }
 const THREADS_KEY = 'kqm_build_threads'
 /** The builders chosen on this device (undefined: `kqmBuildThreadsAuto`) */
@@ -152,17 +146,12 @@ function poolSize() {
     kqmBuildThreads() ?? kqmBuildThreadsAuto()
   )
 }
-/**
- * Heavy investment evaluations run full rotation replays + KQM optimization inside each worker,
- * so cap concurrent investment workers to stay comfortably inside Chrome's shared 4 GB V8 cage
- * even when KQM build threads are manually raised to 6–8.
- */
-function maxInvestWorkers() {
-  const memory = deviceMemoryGb()
-  return memory >= 8 ? 4 : memory >= 4 ? 2 : 1
-}
+// Investment jobs run the search inline in each builder, without a separate search pool.
 function investPoolSize() {
-  return Math.max(1, Math.min(poolSize(), maxInvestWorkers()))
+  return Math.min(
+    kqmBuildThreadsMax(),
+    kqmBuildThreads() ?? Math.max(1, cores() - 2)
+  )
 }
 const workersUsable = () => !failed && typeof Worker !== 'undefined'
 

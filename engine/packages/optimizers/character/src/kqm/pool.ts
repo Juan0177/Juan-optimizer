@@ -19,7 +19,7 @@ export type KqmWorkerCommand =
       /** Its source only the first time the worker gets it */
       problem: Partial<KqmProblemSpec> & { id: string }
       sets: KqmSets
-      mains: KqmMains[]
+      mains?: KqmMains[]
       mainsSearched?: number
       exact?: boolean
     }
@@ -52,7 +52,7 @@ interface Job {
 interface Slot {
   worker: Worker
   /** The problems the worker has, oldest first (as the worker keeps them) */
-  problems: Set<string>
+  problems: Map<string, KqmMains[]>
   job?: Job
 }
 
@@ -115,25 +115,30 @@ export function kqmWorkersBusy() {
 }
 
 function startWorkers(mainValues: KqmMainValues) {
-  if (slots.length && sentValues === mainValues) return
-  if (!slots.length)
-    for (let i = 0; i < poolSize(); i++) {
-      const slot: Slot = {
-        worker: new Worker(new URL('./worker.ts', import.meta.url), {
-          type: 'module',
-        }),
-        problems: new Set(),
-      }
-      slot.worker.onmessage = ({ data }: MessageEvent<KqmWorkerReply>) =>
-        onReply(slot, data)
-      slot.worker.onerror = (e) => {
-        e.preventDefault?.()
-        workersBroke()
-      }
-      slots.push(slot)
+  const available = poolSize()
+  if (slots.length === available && sentValues === mainValues) return
+  const needed = Math.min(
+    available,
+    queue.length + slots.filter((s) => s.job).length
+  )
+  const first = sentValues === mainValues ? slots.length : 0
+  while (slots.length < needed) {
+    const slot: Slot = {
+      worker: new Worker(new URL('./worker.ts', import.meta.url), {
+        type: 'module',
+      }),
+      problems: new Map(),
     }
-  for (const slot of slots)
-    slot.worker.postMessage({
+    slot.worker.onmessage = ({ data }: MessageEvent<KqmWorkerReply>) =>
+      onReply(slot, data)
+    slot.worker.onerror = (e) => {
+      e.preventDefault?.()
+      workersBroke()
+    }
+    slots.push(slot)
+  }
+  for (let i = first; i < slots.length; i++)
+    slots[i].worker.postMessage({
       type: 'init',
       mainValues,
     } satisfies KqmWorkerCommand)
@@ -177,7 +182,7 @@ export function queueKqmSetTasks(
     try {
       startWorkers(mainValues)
     } catch {
-      workersFailed = true
+      workersBroke()
     }
   }
   if (workersUsable()) dispatch()
@@ -221,18 +226,20 @@ function dispatch() {
     slot.job = job
     const { problem } = job.task
     const key = keyOf(problem)
-    const has = slot.problems.has(key)
-    if (!has) {
-      slot.problems.add(key)
+    const previous = slot.problems.get(key)
+    // Each problem's sets share one immutable list of main stats.
+    const sendMains = previous !== job.task.mains
+    if (sendMains) {
+      slot.problems.set(key, job.task.mains)
       if (slot.problems.size > PROBLEMS_KEPT)
-        slot.problems.delete(slot.problems.values().next().value!)
+        slot.problems.delete(slot.problems.keys().next().value!)
     }
     slot.worker.postMessage({
       type: 'set',
       id: job.id,
-      problem: has ? { id: key } : { ...problem, id: key },
+      problem: previous ? { id: key } : { ...problem, id: key },
       sets: job.task.sets,
-      mains: job.task.mains,
+      ...(sendMains && { mains: job.task.mains }),
       ...(job.task.mainsSearched !== undefined && {
         mainsSearched: job.task.mainsSearched,
       }),

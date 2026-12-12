@@ -78,6 +78,7 @@ describe("a KQM run's builders", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.stubGlobal('Worker', FakeWorker)
+    vi.stubGlobal('localStorage', { getItem: () => null })
     vi.stubGlobal('navigator', { hardwareConcurrency: 16, deviceMemory: 8 })
     FakeWorker.made = []
     snapshotSpy.mockClear()
@@ -103,12 +104,13 @@ describe("a KQM run's builders", () => {
     const many = [0, 1, 2, 3, 4, 5].map(() =>
       builder.build('team', 'F', settings)
     )
-    expect(live()).toHaveLength(4)
-    for (let i = 0; i < 2; i++) for (const worker of live()) worker.built()
+    expect(live()).toHaveLength(2)
+    for (let i = 0; i < 3; i++) for (const worker of live()) worker.built()
     await Promise.all(many)
   })
 
-  it("stay while the run's searches go on, and go once they are over", async () => {
+  it('keeps a manual choice of four builders until searches are over', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '4' })
     const builder = kqmProblemBuilder({} as never, () => false)
     const many = [0, 1, 2, 3].map(() => builder.build('team', 'F', settings))
     for (const worker of live()) worker.built()

@@ -18,29 +18,10 @@ import { PAIR_SETS, PAIR_WEAPONS } from './kqmSearchSizes'
 import { kqmEnergyRequirement } from './kqmSettings'
 import type { Score } from './kqmSpace'
 import { better, gainOver } from './kqmSpace'
+import { ADOPTION_CONCURRENCY, runBounded } from './kqmTasks'
 import { kqmOwnSettings } from './kqmTeam'
 import type { KqmBuild, KqmResult } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
-
-/** Runs async tasks with bounded concurrency, preserving task start order in the result array. */
-const ADOPTION_CONCURRENCY = 2
-export async function runBounded<T>(
-  tasks: readonly (() => Promise<T>)[],
-  limit: number
-): Promise<T[]> {
-  const out = new Array<T>(tasks.length)
-  let next = 0
-  const worker = async () => {
-    while (next < tasks.length) {
-      const i = next++
-      out[i] = await tasks[i]()
-    }
-  }
-  await Promise.all(
-    Array.from({ length: Math.min(limit, tasks.length) }, worker)
-  )
-  return out
-}
 
 /**
  * What the run settles before its result: the passes for builds a member's own step missed (best,
@@ -295,6 +276,12 @@ export function createKqmRunAdoption(
    */
   const rankOneCopy = async () => {
     oneCopySwaps = []
+    if (
+      !optimized.some(({ characterKey: ck }) =>
+        KQM_ONE_COPY.includes(builds[ck]!.weapon.key)
+      )
+    )
+      return
     const current = await teamScore(builds)
     if (!current) return
     for (const { characterKey: from } of optimized) {
@@ -345,6 +332,7 @@ export function createKqmRunAdoption(
    * the team's builds. Its first holder would keep it for good otherwise.
    */
   const missedOneCopy = async () => {
+    if (!oneCopySwaps.length) return undefined
     const current = await teamScore(builds)
     if (!current) return undefined
     let found:

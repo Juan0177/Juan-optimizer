@@ -26,7 +26,6 @@ import type { KqmRunProblems } from './kqmRunProblems'
 import type { KqmRunSettings } from './kqmRunSettings'
 import { createProblemScreener } from './kqmScreen'
 import {
-  PROBLEMS_KEPT,
   SEARCHES_KEPT,
   SETS_SEARCHED,
   SETTLE_AGAIN,
@@ -182,7 +181,6 @@ export function createKqmRunSearches(
     // (searched before, in the run or an earlier comparison)
     if (!search && work.value.searches.has(key)) {
       search = Promise.resolve(work.value.searches.get(key))
-      setSearches.set(key, search)
     }
     if (!search) {
       const task: KqmSetTask = {
@@ -214,9 +212,11 @@ export function createKqmRunSearches(
           searches.delete(searches.keys().next().value!)
         return r
       })
-      // (a search nobody waits for any more, after a cancel, is no error)
-      search.catch(() => undefined)
       setSearches.set(key, search)
+      const release = () => {
+        if (setSearches.get(key) === search) setSearches.delete(key)
+      }
+      search.then(release, release)
     }
     if (counter) {
       counter.total++
@@ -458,20 +458,11 @@ export function createKqmRunSearches(
     state: Partial<Record<CharacterKey, KqmBuild>>
   ): Promise<Problem | undefined> => {
     const cacheKey = problemKey(ck, weapon, state)
-    const problemCache = work.value.problems
-    const kept = problemCache.get(cacheKey)
-    if (kept) {
-      // (the latest used are the last dropped)
-      problemCache.delete(cacheKey)
-      problemCache.set(cacheKey, kept)
-      return kept
-    }
-    const withWeapon = { ...state, [ck]: { ...state[ck]!, weapon } }
-    const baseAttacks = attacksNow()
-    const baseCalculator = calculator.value
-    const candidatePlay = sacrificialPlay(withWeapon)
-    const problem = (async () => {
-      const candidate = await candidatePlay
+    return work.value.problems.get(cacheKey, async () => {
+      const withWeapon = { ...state, [ck]: { ...state[ck]!, weapon } }
+      const baseAttacks = attacksNow()
+      const baseCalculator = calculator.value
+      const candidate = await sacrificialPlay(withWeapon)
       if (isCancelled()) throw new TeamOptCancelled()
       const settings = candidate
         ? candidateCalculator(candidate)
@@ -512,16 +503,7 @@ export function createKqmRunSearches(
         : builder.build(teamId, gender, problemSettings)
       const b = await built
       return b && compile(b, standardOf(ck))
-    })()
-    // (one that failed is built again when asked for again; a wait that was cancelled is no error)
-    problem.catch(() => {
-      if (problemCache.get(cacheKey) === problem) problemCache.delete(cacheKey)
     })
-    // (the oldest go first: a problem is large compiled code)
-    while (problemCache.size >= PROBLEMS_KEPT)
-      problemCache.delete(problemCache.keys().next().value!)
-    problemCache.set(cacheKey, problem)
-    return problem
   }
 
   /**
@@ -583,7 +565,11 @@ export function createKqmRunSearches(
         const itself = await problemFor(j, own.weapon, mine)
         if (!itself) break
         top = { build: top.build, score: scoreOf(itself, kqmValues(top.build)) }
-        if (top.score.deficit <= DEFICIT_TOL || itself === asked) break
+        if (
+          top.score.deficit <= DEFICIT_TOL ||
+          itself.spec.id === asked.spec.id
+        )
+          break
         if (again >= SETTLE_AGAIN) break
         asked = itself
         const [found] = await search(mine)

@@ -31,6 +31,7 @@ import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
+import { createProblemCache } from './kqmProblemCache'
 import type { KqmRunSettings } from './kqmRunSettings'
 import {
   ADOPT_PASSES,
@@ -43,7 +44,7 @@ import {
   kqmMemberConstellation,
   kqmTalentLevel,
 } from './kqmSettings'
-import type { MemberSpace, Problem } from './kqmSpace'
+import type { MemberSpace } from './kqmSpace'
 import { memberSpace } from './kqmSpace'
 import {
   kqmEnergyRelief,
@@ -57,7 +58,7 @@ import { kqmLockedWeapons, kqmWeaponData, kqmWeapons } from './kqmWeapons'
 
 /** A run's problems and finished set searches, for one way of playing the rotation */
 interface KqmWork {
-  problems: Map<string, Promise<Problem | undefined>>
+  problems: ReturnType<typeof createProblemCache>
   searches: Map<string, KqmSetSearch | undefined>
 }
 
@@ -517,14 +518,39 @@ export function createKqmRunProblems(
     return favoniusCrit ? { ...settings, favoniusCrit } : settings
   }
   // (every member has a KQM build in `state`: its weapon is the one counted)
+  type Filters = Partial<Record<CharacterKey, StatFilters>>
+  const filterCache = new Map<string, Filters>()
+  let cachedSettings = calculator.value
+  let cachedRules = conditionals.value
   const filtersFor = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
     settings = calculator.value
-  ) => {
-    const relief = kqmEnergyRelief(
-      Object.values(state).map((b) => b!.weapon.key),
-      teamOpt
-    )
+  ): Filters => {
+    if (
+      cachedSettings !== calculator.value ||
+      cachedRules !== conditionals.value
+    ) {
+      filterCache.clear()
+      cachedSettings = calculator.value
+      cachedRules = conditionals.value
+    }
+    // A reset candidate can have its own timeline. Only memoize the current play.
+    const key =
+      settings &&
+      settings === calculator.value &&
+      energyMethod(settings) === 'timed'
+        ? JSON.stringify(state)
+        : undefined
+    if (key !== undefined) {
+      const hit = filterCache.get(key)
+      if (hit) return hit
+    }
+    const relief = settings
+      ? undefined
+      : kqmEnergyRelief(
+          Object.values(state).map((b) => b!.weapon.key),
+          teamOpt
+        )
     const calculated = settings
       ? calculateEnergyRecharge(
           keys,
@@ -542,15 +568,21 @@ export function createKqmRunProblems(
       : undefined
     if (calculated?.errors.length) throw new Error(calculated.errors.join(' '))
     const targets = calculated && solverEnergyTargets(calculated)
-    return Object.fromEntries(
+    const filters = Object.fromEntries(
       Object.entries(baseFilters).map(([ck, f]) => [
         ck,
         // (a member the calculator has no target for: no requirement, as in Team optimize)
         targets
           ? withErTarget(f ?? {}, targets[ck as CharacterKey])
-          : withEnergyRelief(f ?? {}, relief[ck as CharacterKey] ?? 0),
+          : withEnergyRelief(f ?? {}, relief?.[ck as CharacterKey] ?? 0),
       ])
-    ) as Partial<Record<CharacterKey, StatFilters>>
+    ) as Filters
+    if (key !== undefined) {
+      if (filterCache.size >= 256)
+        filterCache.delete(filterCache.keys().next().value!)
+      filterCache.set(key, filters)
+    }
+    return filters
   }
 
   // a comparison takes its run's work (see `lastWork`), as the rotation plays now
@@ -560,7 +592,10 @@ export function createKqmRunProblems(
   // (a run's own too: a play switched back to finds its problems)
   const runPlays = new Map<string, KqmWork>()
   const workFor = (key: string): KqmWork => {
-    const fresh = () => ({ problems: new Map(), searches: new Map() })
+    const fresh = () => ({
+      problems: createProblemCache(),
+      searches: new Map(),
+    })
     if (root && lastWork?.root !== root)
       lastWork = { root, byPlayed: new Map() }
     const byPlayed = root ? lastWork!.byPlayed : runPlays
