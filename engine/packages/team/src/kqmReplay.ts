@@ -132,6 +132,7 @@ export function writtenKqmReplay({
       burstEvery,
       freezeImmune,
       innateAura,
+      zeroEnergy,
       // (two rotations kept: fewer samples, as much as the writer's one rotation of 64)
       samples: 32,
       reuseResetSamples: !calculate && !onPlay,

@@ -27,7 +27,8 @@ function traceEnergy(
   constellations: Partial<Record<CharacterKey, number>>,
   repeat: boolean,
   counted?: number,
-  crit?: CritContextReader
+  crit?: CritContextReader,
+  playedCadence?: Partial<Record<CharacterKey, number>>
 ) {
   const sim = simulation.samples?.[0]?.result ?? simulation
   if (sim.frames <= 0 || !keys.length || sim.unsupported.length)
@@ -69,7 +70,9 @@ function traceEnergy(
     keys,
     rotations,
     constellations,
-    collector
+    collector,
+    false,
+    playedCadence
   )
   const trace: TeamEnergyTrace = {
     members: [...keys],
@@ -95,13 +98,22 @@ export const energyTraceFromRotation = (
 export function trackedEnergyFromRotation(
   ...args: Parameters<typeof traceEnergy>
 ) {
-  const [simulation, keys, rotations, constellations] = args
+  const [simulation, keys, rotations, constellations, , , , playedCadence] =
+    args
   const traced = traceEnergy(...args)
   return {
     energy:
       traced?.traced === simulation
         ? traced.sampleEnergy
-        : energyFromRotation(simulation, keys, rotations, constellations),
+        : energyFromRotation(
+            simulation,
+            keys,
+            rotations,
+            constellations,
+            undefined,
+            false,
+            playedCadence
+          ),
     trace: traced?.trace,
   }
 }

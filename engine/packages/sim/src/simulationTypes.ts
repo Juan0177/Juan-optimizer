@@ -140,7 +140,14 @@ export interface SimulationResult {
    * `everyNthBursts`): lets `energyFromRotation` tell a cooldown-skipped `Q?` apart from one
    * that fired every rotation.
    */
-  skippedOptionalBursts?: { characterKey: CharacterKey; t: number }[]
+  skippedOptionalBursts?: {
+    characterKey: CharacterKey
+    t: number
+    /** Left out by `everyNthBursts` (not skipped for cooldown) */
+    cadence?: true
+    /** Skipped in the opener (not in the written rotation's repeats) */
+    opener?: true
+  }[]
   /**
    * The kept rotation's swaps: who to whom, when the swap began (frame), how long it took (the
    * swap time) and how long it first waited for the 1 s swap cooldown

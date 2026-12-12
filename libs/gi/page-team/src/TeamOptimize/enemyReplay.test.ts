@@ -64,6 +64,13 @@ describe('an enemy whose reactions changed', () => {
     expect(replay()).toBe('replay')
   })
 
+  it('plays them again when starting energy changes', () => {
+    const { apply, setEnemy, replay } = setup()
+    apply()
+    setEnemy({ fightSettings: { fullEnergy: false } })
+    expect(replay()).toBe('replay')
+  })
+
   it('keeps attacks changed by hand', () => {
     const { apply, setTeamOpt, setEnemy, replay } = setup()
     apply()

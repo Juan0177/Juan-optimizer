@@ -48,6 +48,7 @@ import {
   tabEnemyFreezeImmune,
   tabEnemyInnateAura,
   tabStartHp,
+  tabStartsWithoutEnergy,
 } from './teamEnemy'
 
 /** The written rotation played for KQM builds: each member's attacks per rotation */
@@ -110,41 +111,20 @@ function burstEveryOf(
   calculator: TeamOpt['energyCalculator'] | undefined
 ) {
   if (energySource !== 'calculator' || !calculator) return undefined
+  const trace = calculator.timeline?.rotation ?? calculator.timeline?.opening
+  const traceCadence = trace?.cadence
+  const pending = new Set(trace?.pendingOptional)
   const every = Object.fromEntries(
     Object.entries(calculator.members).map(([k, m]) => {
-      const n = m?.burstEvery ?? 1
+      const key = k as CharacterKey
+      const n =
+        m?.edited?.includes('burstEvery') || pending.has(key)
+          ? (m?.burstEvery ?? 1)
+          : (traceCadence?.[key] ?? m?.burstEvery ?? 1)
       return [k, Math.round(n) <= MAX_LOOPS ? n : 1]
     })
   ) as Partial<Record<CharacterKey, number>>
   return Object.values(every).some((n) => n !== 1) ? every : undefined
-}
-
-/**
- * A cadence the ER calculator counts per counted rotation, in the written rotation's copies
- * (`share` of them: an opener counted from the start is one of the rotations, not a copy; a "Q?"
- * every 2nd of First 4 is every 2.7th counted rotation, still every 2nd of its 3 copies)
- */
-const inCopies = (
-  burstEvery: Partial<Record<CharacterKey, number>>,
-  share: number
-) =>
-  Object.fromEntries(
-    Object.entries(burstEvery).map(([k, n]) => [k, (n ?? 1) * share])
-  ) as Partial<Record<CharacterKey, number>>
-
-/**
- * The written rotation's copies per counted rotation: below 1 when the opener, counted from the
- * start, is one of the counted rotations (`inCopies`). A cadence the ER calculator counts per
- * counted rotation, times this, is how often the written rotation plays the Burst.
- */
-export function writtenCopyShare(
-  timing: RotationTimingSettings,
-  hasOpener: boolean
-) {
-  const first = firstRotations(timing)
-  return hasOpener && first && first > 1 && openerIsCounted(timing)
-    ? (first - 1) / first
-    : 1
 }
 
 /** KQM theorycrafting's Automatic ER Burst cadence per member */
@@ -289,6 +269,7 @@ function prepareWritten({
   auraTimeline,
   freezeImmune,
   innateAura,
+  zeroEnergy,
   burstEvery,
   withoutBursts,
   startingEmpty,
@@ -325,6 +306,8 @@ function prepareWritten({
   freezeImmune?: boolean
   /** The enemy's own element (default: the tab's enemy's, `tabEnemyInnateAura`); null: none */
   innateAura?: InnateAura | null
+  /** The fight starts with no Energy (default: as the tab's enemy is, `tabStartsWithoutEnergy`) */
+  zeroEnergy?: boolean
   /**
    * Members that use their Burst only every Nth rotation (KQM's ER calculator): the written
    * rotation is played N in a row with their Burst in one of them (`loops` in the result)
@@ -414,19 +397,26 @@ function prepareWritten({
       : countCopies
         ? Math.max(0, pace - STEADY_COUNTED) + paceCounted
         : undefined
-  // (from no Energy, counted from the start with no opener written: the first rotation, its
-  // Bursts left out, stands for the counted play's first copy, the copies after it its next ones)
-  const strippedFirst =
-    startingEmpty === 'checks' && !!first && openerCounted && !opener.trim()
+  const emptyStart =
+    zeroEnergy ??
+    (!!startingEmpty || tabStartsWithoutEnergy(database, teamId, kqm))
+  const hasOpener = !!rotation.opener?.some((s) => s.actions.length)
+  // An opener played before the repeats stands for copy 0 whenever a member started empty (0
+  // Energy) or spent its Burst in the opener: copy 0 skips its Burst so Every 2nd never bursts in
+  // rotations 1 and 2 back-to-back or after a single rotation from 0 Energy.
+  const fromCopy = !hasOpener
+    ? 0
+    : emptyStart
+      ? 1
+      : Object.fromEntries(
+          rotation.opener!.flatMap((s) =>
+            s.actions.some((a) => a.kind === 'burst')
+              ? [[s.characterKey, 1] as const]
+              : []
+          )
+        )
   const nth = burstEvery
-    ? everyNthBursts(
-        rotation,
-        !strippedFirst && copies !== undefined && first && copies < first
-          ? inCopies(burstEvery, copies / first)
-          : burstEvery,
-        copies,
-        strippedFirst ? 1 : 0
-      )
+    ? everyNthBursts(rotation, burstEvery, copies, fromCopy)
     : undefined
   const edits = frameOverrides(rotation, timing.edits)
   const loops = nth?.loops ?? 1
@@ -489,7 +479,8 @@ function prepareWritten({
             ? 'last2'
             : keep,
     openerCounted,
-    ...(countCopies && nth && { countCopies: true, keepLast: paceCounted }),
+    ...((countCopies || first !== undefined) &&
+      nth && { countCopies: true, keepLast: paceCounted }),
     // (the first few from no Energy: only the opener can't afford an optional Burst)
     skipOptionalBursts:
       startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,

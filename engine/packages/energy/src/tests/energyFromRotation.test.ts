@@ -1222,6 +1222,42 @@ describe('energy inputs: optional and alternative Bursts auto-default to every 2
     const filled = withRotationEnergy(settings, zibaiTeam, energy)
     expect(filled.members.Columbina!.burstEvery).toBe(1)
   })
+
+  it('measures copy cadence apart from a counted opener and keeps Every 2nd when thinned to 2 of 5 copies', () => {
+    const names = zibaiTeam.map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    }))
+    const parsed = parseRotation(
+      'Linnea E -> Columbina E Q? -> Illuga Q E -> Zibai E N1 Q N4 E',
+      names
+    )
+    const opener = parseRotation(
+      'Linnea E -> Columbina E -> Illuga E -> Zibai E N1 Q N4 E',
+      names
+    )
+    parsed.opener = opener.steps
+    const nth = everyNthBursts(parsed, { Columbina: 2 }, 5, 1)!
+    const sim = simulateRotation({
+      rotation: nth.rotation,
+      members: zibaiTeam,
+      elements: Object.fromEntries(
+        zibaiTeam.map((m) => [m, getCharEle(m)])
+      ) as never,
+      constellations: {},
+      repeats: 2,
+      keep: 'all',
+      openerCounted: true,
+      countCopies: true,
+    })
+    const energy = energyFromRotation(sim, zibaiTeam, 6, {}, undefined, false, {
+      Columbina: 2,
+    })
+    // 2 Columbina bursts across 6 counted rotations (average 3), still Every 2nd in repeats
+    expect(energy.members.Columbina!.burstEvery).toBe(3)
+    expect(energy.cadence?.Columbina).toBe(2)
+    expect(energy.cadence?.Illuga).toBe(1)
+  })
 })
 
 describe('energy inputs: Faruzan Pressurized Collapse particles (5.5 s ICD) and C6 catching', () => {

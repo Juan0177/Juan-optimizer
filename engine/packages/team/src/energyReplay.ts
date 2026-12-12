@@ -114,6 +114,7 @@ export async function replayWithEnergy(
         energyWaits: waits,
         energySkills: skills,
         energySkips: skips,
+        zeroEnergy: energy.empty,
       },
       isCancelled
     )

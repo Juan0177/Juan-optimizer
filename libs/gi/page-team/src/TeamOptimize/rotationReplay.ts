@@ -1,6 +1,9 @@
 import { deepClone, layeredAssignment } from '@genshin-optimizer/common/util'
 import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
-import { enemyFreezeImmune } from '@genshin-optimizer/engine/fight'
+import {
+  enemyFreezeImmune,
+  startsWithoutEnergy,
+} from '@genshin-optimizer/engine/fight'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   backgroundTeamReplay,
@@ -132,10 +135,12 @@ const tabEnemyOf = (team: Team | undefined, kqm?: boolean) =>
 export function enemyPrint(team: Team | undefined, kqm?: boolean) {
   const enemy = tabEnemyOf(team, kqm)
   const startHp = enemy?.fightSettings?.startHp
+  const empty = startsWithoutEnergy(enemy)
   return JSON.stringify([
     enemyFreezeImmune(enemy),
     enemy?.innateAura ?? null,
     ...(startHp ? [startHp] : []),
+    ...(empty ? ['empty'] : []),
   ])
 }
 

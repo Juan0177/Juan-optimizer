@@ -118,7 +118,6 @@ export {
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
-  writtenCopyShare,
   writtenSeconds,
   writtenWaits,
 } from './writtenRotation'
