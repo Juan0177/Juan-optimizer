@@ -14,6 +14,7 @@ import {
   reactionDamageEffects,
   reactionEffects,
 } from './gear/hitEffects'
+import { hpGear } from './gear/hpGear'
 import { shieldedAt, swapEffects, takeShards } from './gear/swapEffects'
 import type { RotationAction } from './parse'
 import { isSacrificialWeapon } from './sacrificial'
@@ -106,9 +107,11 @@ export function gearEffects(
   params: Parameters<typeof gearState>[0]
 ): GearEffects {
   const g = gearState(params)
+  const hp = hpGear(g)
   return {
     onHit(ctx, hit) {
       g.weapons.onHit(ctx, hit)
+      hp.onHit(ctx, hit)
       if (hit.path[0] === '_marker' && hit.path[1] === 'shield') {
         g.shieldCreated(ctx, hit)
         return

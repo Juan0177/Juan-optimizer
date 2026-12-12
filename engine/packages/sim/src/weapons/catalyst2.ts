@@ -1,6 +1,10 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext, SimHit } from '../types'
-import { healedBy, type WeaponApi, type WeaponModule } from '../weaponEffects'
+import {
+  clearedShareState,
+  type WeaponApi,
+  type WeaponModule,
+} from '../weaponEffects'
 
 /** A damage hit of the wielder's own (not a marker, not a reaction's own damage) */
 const ownDamage = (hit: SimHit, k: CharacterKey) =>
@@ -258,22 +262,17 @@ export const catalyst2: WeaponModule[] = [
   },
   {
     // Flowing Purity (as kqmsim flowingpurity.go): the wielder's Skill, once per 10 s on its own
-    // clock, gives All Elemental DMG for 15 s and a Bond of Life; the first heal that reaches it
-    // then clears the Bond, for All Elemental DMG 15 s more (no healer: never)
+    // clock, gives All Elemental DMG for 15 s and a Bond of Life (24% Max HP, the core's); the
+    // first heal reaching it once that Bond is gone gives All Elemental DMG 15 s more, from the
+    // Bond cleared (its share of Max HP: the formula's state, capped there). A candidate (not
+    // worn) has no Bond of its own: its 24% counts as cleared by the first heal.
     weapon: 'FlowingPurity',
-    custom: ({ members, holds, wears, window, ready, onFieldAt }) => {
+    custom: ({ members, holds, wears, window, ready }) => {
       const holders = members.filter(holds)
-      /** Wielders with a Bond of Life from it to clear */
-      const bond = new Set<CharacterKey>()
-      // (the Bond's change, for Bond of Life effects such as Fragment of Harmonic Whimsy)
-      const bondChanged = (ctx: SimContext, k: CharacterKey) =>
-        ctx.hit(0, {
-          characterKey: k,
-          path: ['_marker', 'bondOfLife'],
-          tag: 'other',
-          element: 'physical',
-          label: 'Flowing Purity: Bond of Life changed',
-        })
+      /** Wielders whose Skill's Bond a heal has yet to see cleared */
+      const owed = new Set<CharacterKey>()
+      /** Bond of Life cleared since the Skill, as a share of Max HP */
+      const cleared = new Map<CharacterKey, number>()
       return {
         declare() {
           for (const k of holders) {
@@ -288,18 +287,30 @@ export const catalyst2: WeaponModule[] = [
           ctx.buff(actor, ['FlowingPurity', 'afterSkill'], 'on', 0, 900, {
             hitlag: 'recipient',
           })
-          bond.add(actor)
-          if (wears(actor)) bondChanged(ctx, actor)
+          owed.add(actor)
+          cleared.delete(actor)
+          if (wears(actor)) ctx.addBond(actor, 0.24)
         },
         onHit(ctx, hit) {
-          if (hit.path[0] !== '_heal') return
-          for (const k of healedBy(hit, members, onFieldAt(hit.t)))
-            if (bond.delete(k)) {
-              ctx.buff(k, ['FlowingPurity', 'bond'], 'on', 0, 900, {
-                hitlag: 'recipient',
-              })
-              if (wears(k)) bondChanged(ctx, k)
-            }
+          const k = hit.characterKey
+          if (!owed.has(k) || hit.path[0] !== '_marker') return
+          if (hit.path[1] === 'bondOfLife' && hit.path[2] === 'clear') {
+            if (!hit.bondChange) return
+            const maxHp = ctx.healthTracked
+              ? ctx.calculate(k, ['total', 'hp'])
+              : 1
+            if (maxHp) cleared.set(k, hit.bondChange.cleared / maxHp)
+            return
+          }
+          if (hit.path[1] !== 'healed' || ctx.bondRatio(k) > 1e-9) return
+          owed.delete(k)
+          const share = wears(k) ? cleared.get(k) : undefined
+          const value =
+            share === undefined ? 'on' : clearedShareState(share, 0.24)
+          if (value)
+            ctx.buff(k, ['FlowingPurity', 'bond'], value, 0, 900, {
+              hitlag: 'recipient',
+            })
         },
       }
     },

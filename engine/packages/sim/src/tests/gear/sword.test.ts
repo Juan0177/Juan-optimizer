@@ -12,6 +12,7 @@ import type {
   HitElement,
   HitTag,
   KitModel,
+  RotationCalculation,
   SimContext,
   SimGear,
   SimHit,
@@ -602,7 +603,8 @@ describe('procs of weapons/sword3.ts', () => {
   function play(
     text: string,
     kits: Partial<Record<CharacterKey, KitModel>>,
-    gear: Partial<Record<CharacterKey, SimGear>>
+    gear: Partial<Record<CharacterKey, SimGear>>,
+    calculate?: RotationCalculation
   ) {
     const members = Object.keys(kits) as CharacterKey[]
     return simulateRotation({
@@ -617,6 +619,7 @@ describe('procs of weapons/sword3.ts', () => {
       kits,
       reactions: { onHit() {} },
       gear,
+      calculate,
     })
   }
   /**
@@ -878,7 +881,10 @@ describe('procs of weapons/sword3.ts', () => {
       expect(windows(sim, 'FinaleOfTheDeep.bond')).toEqual([])
     })
 
-    it('the first heal after the Skill clears its Bond: flat ATK for 15 s, once per Bond', () => {
+    it('heals that clear its Bond (tracked HP): flat ATK for 15 s from the Bond cleared', () => {
+      // (Max HP 20,000: a Bond of 5,000 that two 3,000 heals clear, 25% of Max HP)
+      const calculate: RotationCalculation = (_k, path) =>
+        path.join('.') === 'total.hp' ? 20000 : path[0] === 'total' ? 0 : 3000
       const sim = play(
         'Xiangling E N1 N1 W20',
         {
@@ -897,9 +903,12 @@ describe('procs of weapons/sword3.ts', () => {
             },
           }),
         },
-        { Xiangling: wear('FinaleOfTheDeep') }
+        { Xiangling: wear('FinaleOfTheDeep') },
+        calculate
       )
-      expect(windows(sim, 'FinaleOfTheDeep.bond')).toEqual([[65, 965]])
+      expect(windows(sim, 'FinaleOfTheDeep.bond', 'Xiangling', true)).toEqual([
+        [85, 985, 'on'],
+      ])
     })
 
     it('marks its Bond of Life only when held: a candidate times its own windows only', () => {

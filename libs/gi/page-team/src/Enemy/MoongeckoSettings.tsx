@@ -5,15 +5,20 @@ import {
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
 import { PARTY_HEALERS } from '@genshin-optimizer/engine/team'
+import {
+  type CharacterKey,
+  charKeyToLocGenderedCharKey,
+} from '@genshin-optimizer/gi/consts'
 import type {
   InnateAura,
   Team,
   TeamFightSettings,
 } from '@genshin-optimizer/gi/db'
 import { initTeamOpt, innateAuraKeys } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import { CharIconSide } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, ButtonBase, InputBase, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext, useEffect, useState } from 'react'
@@ -230,7 +235,10 @@ function SecondsField({
   const [text, setText] = useState(shown)
   useEffect(() => setText(shown), [shown])
   const save = () => {
-    const trimmed = text.trim().replace(',', '.').replace(/s$/i, '')
+    const trimmed = text
+      .trim()
+      .replace(',', '.')
+      .replace(/\s*(s|%)$/i, '')
     if (!trimmed) return value === undefined ? setText('') : onChange(undefined)
     const v = Number(trimmed)
     if (!Number.isFinite(v)) return setText(shown)
@@ -545,6 +553,106 @@ export function StartEnergySetting({
           },
         ]}
       />
+    </Row>
+  )
+}
+
+/**
+ * Members' HP at the start, in % of Max HP (kqmsim's start_hp%): full, or set per member. The
+ * rotation tracks it from there (costs, drains, heals); what reads HP (Hu Tao, Homa, Bennett…) reads it
+ */
+export function StartHpSetting({
+  teamId,
+  team,
+  disabled,
+  inline,
+}: {
+  teamId: string
+  team: Team
+  disabled?: boolean
+  inline?: boolean
+}) {
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const { gender } = useDBMeta()
+  const database = useDatabase()
+  const setEnemy = useSetEnemy(teamId)
+  const startHp = team.fightSettings?.startHp
+  const [open, setOpen] = useState(false)
+  const custom = open || !!startHp
+  const members = team.loadoutData.flatMap((datum) => {
+    const key = datum && database.teamChars.get(datum.teamCharId)?.key
+    return key ? [key as CharacterKey] : []
+  })
+  const set = (key: CharacterKey, value: number | undefined) =>
+    setEnemy((enemy) => {
+      const next = { ...enemy.fightSettings?.startHp }
+      if (value === undefined || value >= 100) delete next[key]
+      else next[key] = value
+      const { startHp: _old, ...rest } = enemy.fightSettings ?? {}
+      enemy.fightSettings = Object.keys(next).length
+        ? { ...rest, startHp: next }
+        : rest
+    })
+  const full = () => {
+    setOpen(false)
+    setEnemy((enemy) => {
+      if (!enemy.fightSettings?.startHp) return
+      const { startHp: _old, ...rest } = enemy.fightSettings
+      enemy.fightSettings = rest
+    })
+  }
+  return (
+    <Row inline={inline} label={t('enemy.startHp', 'HP at the start')}>
+      <Segmented
+        size="small"
+        value={custom ? 'custom' : 'full'}
+        onChange={(v) => (v === 'full' ? full() : setOpen(true))}
+        aria-label={t('enemy.startHp', 'HP at the start')}
+        options={[
+          {
+            value: 'full',
+            label: t('enemy.startHpFull', 'Full'),
+            tip: t(
+              'enemy.startHpFullTip',
+              'Everyone starts at full HP; costs, drains and heals change it from there.'
+            ),
+            disabled,
+          },
+          {
+            value: 'custom',
+            label: t('enemy.startHpCustom', 'Custom'),
+            tip: t(
+              'enemy.startHpCustomTip',
+              'Set a member’s HP at the start, in % of Max HP.'
+            ),
+            disabled,
+          },
+        ]}
+      />
+      {custom &&
+        members.map((key) => (
+          <Box
+            key={key}
+            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+          >
+            <CharIconSide characterKey={key} />
+            <SecondsField
+              value={startHp?.[key]}
+              min={1}
+              max={100}
+              placeholder="100"
+              suffix="%"
+              disabled={disabled}
+              onChange={(value) => set(key, value)}
+              aria-label={t('enemy.startHpOf', {
+                defaultValue: 'HP at the start: {{name}}',
+                name: t(
+                  `charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`
+                ),
+              })}
+            />
+          </Box>
+        ))}
     </Row>
   )
 }

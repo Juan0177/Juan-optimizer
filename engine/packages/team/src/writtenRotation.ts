@@ -42,9 +42,13 @@ import type {
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
-import { rotationCalculation } from './rotationCalculation'
+import { rotationCalculation, rotationTalents } from './rotationCalculation'
 import { teamRuleConditionals } from './ruleConditionals'
-import { tabEnemyFreezeImmune, tabEnemyInnateAura } from './teamEnemy'
+import {
+  tabEnemyFreezeImmune,
+  tabEnemyInnateAura,
+  tabStartHp,
+} from './teamEnemy'
 
 /** The written rotation played for KQM builds: each member's attacks per rotation */
 export interface KqmPlayed {
@@ -289,6 +293,7 @@ function prepareWritten({
   withoutBursts,
   startingEmpty,
   timelineOnly,
+  reuseResetSamples,
   sacrificial = true,
   energyWaits,
   energySkills,
@@ -302,6 +307,8 @@ function prepareWritten({
   startingEmpty?: 'first' | 'checks'
   /** Only shown on a timeline: no attacks worked out */
   timelineOnly?: boolean
+  /** The caller reads shared samples without mutating them. */
+  reuseResetSamples?: boolean
   /** Replay with Composed disabled for an ER target that does not rely on resets. */
   sacrificial?: boolean
   /** Bursts waiting for their Energy (`SimulationRequest.energyWaits`, `replayWithEnergy`) */
@@ -430,12 +437,25 @@ function prepareWritten({
     sacrificial ? team.gear : undefined,
     team.constellations
   )
+  const startHp = tabStartHp(database, teamId, kqm)
+  const tracked = needsRotationCalculation(team.members, team.gear, startHp)
   const options: Parameters<typeof simulateRotationSamples>[0] = {
     ...team,
-    calculate: needsRotationCalculation(team.members, team.gear)
+    calculate: tracked
       ? (calculate ??
         rotationCalculation(database, teamId, gender, calculation))
       : undefined,
+    // (without the team's stats, the talent levels kits read: Durin's Energy, Raiden's Resolve…)
+    talents: tracked
+      ? undefined
+      : rotationTalents(
+          database,
+          teamId,
+          gender,
+          members,
+          calculation,
+          calculate
+        ),
     rotation: nth?.rotation ?? rotation,
     frameOverrides: nth
       ? Object.fromEntries(
@@ -472,11 +492,13 @@ function prepareWritten({
     skipOptionalBursts:
       startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,
     auraTimeline,
+    reuseResetSamples,
     sacrificial,
     ...(energyWaits && { energyWaits }),
     ...(energySkills && { energySkills }),
     ...(energySkips && { energySkips }),
     freezeImmune: freezeImmune ?? tabEnemyFreezeImmune(database, teamId, kqm),
+    startHp,
     innateAura:
       innateAura === undefined
         ? tabEnemyInnateAura(database, teamId, kqm)

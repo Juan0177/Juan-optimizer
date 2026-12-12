@@ -1,9 +1,14 @@
-import type { RotationCalculation } from '@genshin-optimizer/engine/sim'
-import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import {
+  type RotationCalculation,
+  TALENT_LEVEL_KITS,
+  type TalentIndices,
+} from '@genshin-optimizer/engine/sim'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { read } from '@genshin-optimizer/gi/wr'
 import { getTeamDataWith, type TeamDataOverrides } from './data'
+import type { TeamOptMember } from './members'
 import { attackDamageOutcomes } from './teamRotationHits'
 
 /**
@@ -39,7 +44,13 @@ export function rotationCalculation(
     else {
       const team = getTeamDataWith(database, teamId, { ...overrides, states })
       data = team?.[onField]
-        ? uiDataForTeam({ [onField]: team[onField], ...team }, gender, onField)
+        ? uiDataForTeam(
+            { [onField]: team[onField], ...team },
+            gender,
+            onField,
+            {},
+            true
+          )
         : undefined
       if (teams.size >= TEAMS_KEPT) teams.delete(teams.keys().next().value!)
     }
@@ -71,4 +82,58 @@ export function rotationCalculation(
     return damageCache.get(key)
   }
   return Object.assign(calculate, { kept: () => kept })
+}
+
+/** Talent levels already read, per database: the members' characters and overrides as their key */
+const talentsRead = new WeakMap<
+  ArtCharDatabase,
+  Map<string, Partial<Record<CharacterKey, TalentIndices>>>
+>()
+const TALENTS_KEPT = 32
+
+/**
+ * The members' talent levels as the formulas index them (boosts from constellations and teammates
+ * in), for a simulation played without the team's stats whose kits read them (`TALENT_LEVEL_KITS`);
+ * none to read: undefined. `calculate`: a calculation to read them from, else one made for it.
+ */
+export function rotationTalents(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  members: TeamOptMember[],
+  overrides: TeamDataOverrides = {},
+  calculate?: RotationCalculation
+): Partial<Record<CharacterKey, TalentIndices>> | undefined {
+  const keys = members.map((m) => m.characterKey)
+  if (!keys.some((k) => TALENT_LEVEL_KITS.has(k))) return undefined
+  const key = JSON.stringify([
+    teamId,
+    gender,
+    members.map((m) => {
+      const own = m.isTc
+        ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.character
+        : database.chars.get(m.characterKey)
+      const char = { ...own, ...overrides.characters?.[m.characterKey] }
+      return [m.characterKey, char.talent, char.constellation]
+    }),
+  ])
+  let read = talentsRead.get(database)
+  const kept = read?.get(key)
+  if (kept) return kept
+  const calc =
+    calculate ?? rotationCalculation(database, teamId, gender, overrides)
+  const talents = Object.fromEntries(
+    keys.flatMap((k) => {
+      const index = (talent: string) =>
+        calc(k, ['total', `${talent}Index`], [], keys[0])
+      const [auto, skill, burst] = ['auto', 'skill', 'burst'].map(index)
+      return auto === undefined || skill === undefined || burst === undefined
+        ? []
+        : [[k, { auto, skill, burst }]]
+    })
+  ) as Partial<Record<CharacterKey, TalentIndices>>
+  if (!read) talentsRead.set(database, (read = new Map()))
+  if (read.size >= TALENTS_KEPT) read.delete(read.keys().next().value!)
+  read.set(key, talents)
+  return talents
 }

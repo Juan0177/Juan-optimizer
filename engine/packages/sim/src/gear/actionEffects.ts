@@ -85,6 +85,9 @@ export function actionEffects(
           at.healPercent(actor, fraction, [recipient])
         )
   }
+  // Traveling Doctor: using a Burst heals the wearer 20% of its Max HP
+  if (action.kind === 'burst' && g.wears(actor, 'TravelingDoctor'))
+    ctx.healPercent(actor, 0.2, [actor])
   if (!g.live.initialized) {
     g.live.initialized = true
     for (const member of g.members) {

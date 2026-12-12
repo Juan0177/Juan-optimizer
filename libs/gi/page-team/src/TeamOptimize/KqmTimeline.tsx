@@ -43,11 +43,12 @@ import { AttackName } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker } from './buffs'
 import { siteDecimal } from './format'
+import { hasReactions, ReactionSummary } from './ReactionSummary'
 import type { TimelineMoment } from './RotationTimeline'
 import { RotationTimeline } from './RotationTimeline'
 import { STEADY_COUNTED, STEADY_REPEATS } from './RotationTiming'
 import { conditionsKey, publishConditions } from './rotationConditionsStore'
-import { useMemberNames, useSimTeam } from './rotationReplay'
+import { enemyPrint, useMemberNames, useSimTeam } from './rotationReplay'
 import {
   rotationIdOf,
   useAppliedRotation,
@@ -234,6 +235,8 @@ export function KqmTimeline({
   }, [isKqm, overrides, database, teamId, rosterKey, condsSig])
   const simInputsRef = useRef({ team, names, timing, frameData, burstEvery })
   simInputsRef.current = { team, names, timing, frameData, burstEvery }
+  // (the tab's enemy as the replay plays on it: freezing, innate aura, members' HP at the start)
+  const enemy = enemyPrint(useTeam(teamId), isKqm)
   const simKey = useMemo(
     () =>
       applied.trim()
@@ -250,6 +253,7 @@ export function KqmTimeline({
             condsSig,
             teamId,
             gender,
+            enemy,
           ])
         : '',
     [
@@ -265,6 +269,7 @@ export function KqmTimeline({
       condsSig,
       teamId,
       gender,
+      enemy,
     ]
   )
   // (a heavy team's sampled play can take seconds: yield between samples so clicks and saves paint
@@ -757,6 +762,24 @@ export function KqmTimeline({
           onMoment={overrides ? setMoment : undefined}
         />
       </TimelineDetailDialog>
+      {/* the reactions in the rotations shown: counts, damage, and why amplified hits missed */}
+      {hasReactions(shownSim ?? result.sim) && (
+        <Box sx={{ mt: 2 }}>
+          <SubsectionTitle
+            dense
+            info={t(
+              'teamOpt.result.reactionsTip',
+              'The reactions in the rotations the timeline shows: how many, their damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack’s hits reacted and why the others didn’t. Open one to see.'
+            )}
+          >
+            {t('teamOpt.result.reactions', 'Reactions')}
+          </SubsectionTitle>
+          <ReactionSummary
+            sim={shownSim ?? result.sim}
+            damage={shownHitDamage}
+          />
+        </Box>
+      )}
       {/* the attack a bar opened: its damage and the buffs during it, as the KQM builds have them */}
       {opened && (
         <AttackEditor

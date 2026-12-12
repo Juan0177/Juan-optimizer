@@ -102,8 +102,11 @@ const BURST_BOL = [
   0.66, 0.72, 0.78, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.26, 1.32, 1.38,
   1.44, 1.5,
 ]
-/** Bond of Life is capped at 200% of max HP */
-const BOL_MAX = 2
+/** Impale the Night heals this share of the Bond of Life (under 100%, and 100%+) */
+const IMPALE_HEAL = { low: 1.04, full: 1.1 }
+const IMPALE = 'Impale the Night'
+/** Night Vigil turns other healing into Bond of Life: 80%, 100% with A4 */
+const VIGIL_BOND = { base: 0.8, a4: 1 }
 /** A4 stacks last 15 s */
 const A4_DURATION = 900
 /** C1 Nightwatch Shade: 1.2 s ICD */
@@ -113,9 +116,10 @@ const C6_ICD = 720
 /** C6 Glimbright Shade: 1 s ICD */
 const C6_SHADE_ICD = 60
 
+/** Her Bond of Life (a share of Max HP, 0 to 2) */
+const bondOf = (c: SimContext) => c.bondRatio('Clorinde')
+
 interface ClorindeState {
-  /** Bond of Life (as a fraction of max HP) */
-  bol: number
   /** Night Vigil's next Swift Hunt shot (0..2): Impale the Night resets it */
   shot: number
   /** Night Vigil is on (its end is checked at its end event) */
@@ -166,7 +170,7 @@ function swiftHunt(
   let start = 0
   let idx = s.shot
   // (what the shots see: the gains of the earlier shots of this action included)
-  let bol = s.bol
+  let bol = bondOf(ctx)
   let last = vigilShots[idx]
   for (let i = 0; i < count; i++) {
     last = vigilShots[idx]
@@ -180,17 +184,9 @@ function swiftHunt(
         icd: 'normal',
         label: 'Swift Hunt (piercing)',
       })
-      ctx.at(at, () => {
-        s.bol = Math.min(BOL_MAX, s.bol + SHOT_BOL)
-      })
       // (kqmsim clorinde/skill.go:82)
-      ctx.hit(at, {
-        path: ['_marker', 'bondOfLife', 'gain'],
-        tag: 'other',
-        element: 'electro',
-        label: 'Swift Hunt (Bond of Life)',
-      })
-      bol = Math.min(BOL_MAX, bol + SHOT_BOL)
+      ctx.at(at, (c2) => c2.addBond('Clorinde', SHOT_BOL))
+      bol = Math.min(2, bol + SHOT_BOL)
     } else
       ctx.hit(at, {
         path: ['skill', 'normalDmg'],
@@ -287,7 +283,7 @@ function vigil(ctx: SimContext, s: ClorindeState, c: number): ActionResult {
  * Night Vigil shot cycle. No cooldown.
  */
 function impale(ctx: SimContext, s: ClorindeState, c: number): ActionResult {
-  const bol = s.bol
+  const bol = bondOf(ctx)
   s.shot = 0
   const strike = (path: string[], label: string) =>
     ctx.hit(11, {
@@ -310,19 +306,23 @@ function impale(ctx: SimContext, s: ClorindeState, c: number): ActionResult {
     strike(['skill', 'thrust2Dmg'], 'Impale the Night (<100% BoL)')
   else strike(['skill', 'thrust1Dmg'], 'Impale the Night (0% BoL)')
   if (bol >= 1e-7)
-    // the heal (6 frames in) takes the Bond of Life to 0
+    // the heal (6 frames in): the Bond of Life times its multiplier, with her healing bonuses, pays
+    // all of the Bond first (kqmsim skill.go:181; without tracked HP the Bond is cleared all the same)
     ctx.at(6, (c2) => {
-      const prev = s.bol
-      s.bol = 0
-      if (prev >= 1) a4Stack(c2, s)
-      // (its heal clears the debt: kqmsim skill.go:182, template heal.go:86; 'clear': all of it,
-      // Finale of the Deep's Bond too)
-      c2.hit(0, {
-        path: ['_marker', 'bondOfLife', 'loss', 'clear'],
-        tag: 'other',
-        element: 'electro',
-        label: 'Impale the Night (Bond of Life)',
-      })
+      const max = c2.calculate('Clorinde', ['total', 'hp']) ?? 0
+      const bonus =
+        1 +
+        (c2.calculate('Clorinde', ['total', 'heal_']) ?? 0) +
+        (c2.calculate('Clorinde', ['total', 'incHeal_']) ?? 0)
+      const mult = bol >= 1 ? IMPALE_HEAL.full : IMPALE_HEAL.low
+      const label = `${IMPALE} (${bol >= 1 ? '100%+' : '<100%'} BoL)`
+      c2.healAmount(
+        'Clorinde',
+        'Clorinde',
+        bondOf(c2) * max * mult * bonus,
+        label
+      )
+      if (!c2.healthTracked) c2.clearBond('Clorinde')
     })
   return {
     frames: 43,
@@ -359,7 +359,6 @@ export const kit = defineKit({
   element: 'electro',
   source: `${GCSIM}/clorinde`,
   init: (): ClorindeState => ({
-    bol: 0,
     shot: 0,
     vigilOn: false,
     vigilUntil: -1,
@@ -439,19 +438,10 @@ export const kit = defineKit({
         // the gain (13 frames in, a character task); C4's Last Lightfall DMG bonus from the Bond of
         // Life then
         ctx.atCharacter('Clorinde', 13, (c2) => {
-          const prev = s.bol
-          s.bol = Math.min(BOL_MAX, prev + BURST_BOL[level])
-          if (prev >= 1) a4Stack(c2, s)
-          // (kqmsim burst.go:56; at the cap nothing changes, so no event)
-          if (s.bol > prev)
-            c2.hit(0, {
-              path: ['_marker', 'bondOfLife', 'gain'],
-              tag: 'other',
-              element: 'electro',
-              label: 'Last Lightfall (Bond of Life)',
-            })
+          // (kqmsim burst.go:56)
+          c2.addBond('Clorinde', BURST_BOL[level])
           // C4: +2% Last Lightfall DMG per 1% Bond of Life, max 200% (the sheet's 5% steps)
-          const pct = Math.min(100, Math.floor((s.bol * 100) / 5) * 5)
+          const pct = Math.min(100, Math.floor((bondOf(c2) * 100) / 5) * 5)
           if (c >= 4 && pct >= 10)
             c2.buff('Clorinde', ['Clorinde', 'c4BondPercent'], `${pct}`, 0, 120)
         })
@@ -552,28 +542,25 @@ export const kit = defineKit({
   onSwapOut(_ctx, s: ClorindeState) {
     if (s.vigilOn) endVigil(s)
   },
-  // in Night Vigil, other healing becomes Bond of Life (100% with A4); HP tracking only
-  onHpChange(ctx, s: ClorindeState, change) {
-    if (
-      change.characterKey !== 'Clorinde' ||
-      change.kind !== 'heal' ||
-      !s.vigilOn ||
-      change.source === 'Clorinde'
-    )
-      return
+  // in Night Vigil, healing other than Impale the Night's restores no HP: it becomes Bond of Life,
+  // 80% of it (100% with A4) (kqmsim clorinde/heal.go)
+  onBeforeHeal(ctx, s: ClorindeState, heal) {
+    if (!s.vigilOn) return undefined
+    if (heal.source === 'Clorinde' && heal.label?.startsWith(IMPALE))
+      return undefined
     const max = ctx.calculate('Clorinde', ['total', 'hp'])
-    if (!max) return
-    const prev = s.bol
-    s.bol = Math.min(BOL_MAX, prev + (change.amount + change.overheal) / max)
-    if (prev >= 1 && s.bol !== prev) a4Stack(ctx, s)
-    // (a Bond of Life gain: kqmsim clorinde/heal.go:30)
-    if (s.bol > prev)
-      ctx.hit(0, {
-        path: ['_marker', 'bondOfLife', 'gain'],
-        tag: 'other',
-        element: 'electro',
-        label: 'Healing to Bond of Life',
-      })
+    const a4 = (ctx.calculate('Clorinde', ['asc']) ?? 6) >= 4
+    if (max)
+      ctx.addBond(
+        'Clorinde',
+        (heal.amount * (a4 ? VIGIL_BOND.a4 : VIGIL_BOND.base)) / max
+      )
+    return 0
+  },
+  // A4: a Bond of Life change from 100%+ (kqmsim asc.go: the Bond before it)
+  onBondChange(ctx, s: ClorindeState, change) {
+    if (change.characterKey === 'Clorinde' && change.before >= 1 - 1e-9)
+      a4Stack(ctx, s)
   },
   // Impale the Night (in Night Vigil) has no cooldown: the press waits for the skill's
   cooldownKey: (s: ClorindeState, action) =>

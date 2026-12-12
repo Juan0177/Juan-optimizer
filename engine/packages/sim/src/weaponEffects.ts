@@ -176,6 +176,35 @@ export function healedBy(
   )
 }
 
+/**
+ * A marker of HP that changed (`_marker.hpChange.<drain|heal>`, of `kind` when given): the core
+ * marks only real changes, with what changed (a marker without it counts as one)
+ */
+export const isHpChange = (hit: SimHit, kind?: 'drain' | 'heal') =>
+  hit.path[0] === '_marker' &&
+  hit.path[1] === 'hpChange' &&
+  (!kind || hit.path[2] === kind) &&
+  (hit.hpChange?.amount ?? 1) > 0
+
+/** A marker of a Bond of Life that grew (one without its change: any but a loss or a clear) */
+export const isBondGain = (hit: SimHit) =>
+  hit.path[0] === '_marker' &&
+  hit.path[1] === 'bondOfLife' &&
+  (hit.bondChange
+    ? hit.bondChange.after > hit.bondChange.before
+    : hit.path[2] !== 'loss' && hit.path[2] !== 'clear')
+
+/**
+ * A Bond of Life cleared as a share of Max HP, as Finale of the Deep's and Flowing Purity's states:
+ * 'on' for the weapon's own Bond (`own`), else the nearest 5% ('5' … '95'), 'max' for all of it or
+ * more (beyond either's cap)
+ */
+export function clearedShareState(share: number, own: number) {
+  if (Math.abs(share - own) < 1e-3) return 'on'
+  const percent = Math.round(share * 20) * 5
+  return percent >= 100 ? 'max' : percent <= 0 ? '' : `${percent}`
+}
+
 /** Whether `hit` is one of `trigger`'s events for wielder `k` */
 export function hitTriggers(
   trigger: WeaponTrigger,
@@ -211,11 +240,7 @@ export function hitTriggers(
     case 'heals':
       return hit.path[0] === '_heal' && hit.characterKey === k
     case 'hpChange':
-      return (
-        hit.path[0] === '_marker' &&
-        hit.path[1] === 'hpChange' &&
-        hit.characterKey === k
-      )
+      return isHpChange(hit) && hit.characterKey === k
     default:
       return false
   }

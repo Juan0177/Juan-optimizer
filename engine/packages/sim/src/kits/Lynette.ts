@@ -192,6 +192,19 @@ export const kit = defineKit({
           animationPause: 4,
           label: 'Enigma Thrust hitlag',
         })
+        // its hit heals her 25% of her Max HP, then she loses 6% of her current HP each second, 3
+        // times (kqmsim lynette/skill.go: on her clock)
+        ctx.hit(thrustAt, {
+          path: ['_heal', 'skill', 'hpRegen'],
+          tag: 'other',
+          element: 'anemo',
+          healTargets: ['Lynette'],
+          label: 'Enigma Thrust (Heal)',
+        })
+        for (let k = 1; k <= 3; k++)
+          ctx.atCharacter('Lynette', thrustAt + 60 * k, (c2) =>
+            c2.drainHp('Lynette', 0.06, 0, { ofCurrent: true })
+          )
         if (ctx.now + thrustAt >= s.bladeReady) {
           ctx.hit(bladeAt, surging)
           s.bladeReady = ctx.now + thrustAt + 600

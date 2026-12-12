@@ -90,17 +90,18 @@ import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion, workingSx } from './motion'
 import {
-  reactionColor,
-  useReactionName,
-  useReactionSeconds,
-} from './ReactionsSummary'
-import {
   actionName,
   flatActions,
   openerActions,
   seconds,
 } from './RotationTiming'
-import { reactionEvents } from './reactionEvents'
+import {
+  elementColor,
+  glyphSx,
+  ReactionTag,
+  reactionColor,
+  reactionName,
+} from './reactions'
 import { stepText } from './simText'
 import type {
   AuraKey,
@@ -114,13 +115,15 @@ import {
   appliedElement,
   auraLanes,
   aurasAt,
+  coveredRotations,
   damagingHits,
   groupArrivals,
+  hitReaction,
   measuredPlay,
   measuredRange,
   momentBuffKey,
-  coveredRotations,
   onFieldAt,
+  reactionElements,
   stretchDamage,
   timelineTracks,
   trackTextAt,
@@ -609,21 +612,33 @@ export const RotationTimeline = memo(function RotationTimeline({
   // the hits, with their damage: per member one mark a frame, as its biggest hit there (the one
   // the readout names)
   const hits = useMemo(() => damagingHits(sim), [sim])
-  // juanlab: the reactions the on-field member triggers (a row of their own)
-  const fieldReactions = useMemo(
-    () => reactionEvents(sim, { onFieldOnly: true }),
-    [sim]
-  )
-  const reactionName = useReactionName()
-  const reactionSeconds = useReactionSeconds(sim.start)
-  const { byMember, hues, top, total, cumulative } = useMemo(() => {
+  const { byMember, hues, diamonds, top, total, cumulative } = useMemo(() => {
     const byMember = new Map<CharacterKey, Map<number, number>>()
-    // (a frame's mark in its biggest hit's colour, as the hit's name has it: its element's, or
-    // its Stellar or Lunar reaction's)
+    // (a frame's mark in its biggest hit's colour, as the hit's name has it: its element's, its
+    // Stellar or Lunar reaction's, or the reaction it amplified; faded when its attacker's element
+    // reacts elsewhere but this hit didn't)
     const hues = new Map<
       CharacterKey,
-      Map<number, { hue: string; d: number }>
+      Map<
+        number,
+        {
+          hue: string
+          d: number
+          reaction?: string
+          halves?: [string, string]
+          faded?: boolean
+        }
+      >
     >()
+    // (a reaction's own damage: its glyph under whoever set it off, not a mark of its own)
+    const diamonds = new Map<
+      CharacterKey,
+      { t: number; color: string; reaction: string; halves: [string, string] }[]
+    >()
+    // (an attack that reacts in some hits: its others are faded, as the summary counts them)
+    const reacting = new Set(
+      hits.filter((h) => h.reaction).map((h) => `${h.characterKey}|${h.label}`)
+    )
     const colors = new Map<string, string>()
     const colorOf = (h: SimHit) => {
       const key = `${h.characterKey}:${h.path.join('.')}:${h.element}:${h.tag}`
@@ -644,16 +659,70 @@ export const RotationTimeline = memo(function RotationTimeline({
       const frames = byMember.get(h.characterKey) ?? new Map<number, number>()
       frames.set(h.t, Math.max(frames.get(h.t) ?? 0, d))
       byMember.set(h.characterKey, frames)
-      const kinds = hues.get(h.characterKey) ?? new Map()
-      const biggest = kinds.get(h.t)
-      if (!biggest || d > biggest.d) kinds.set(h.t, { hue: colorOf(h), d })
-      hues.set(h.characterKey, kinds)
       top = Math.max(top, d)
       total += d
       cumulative.push({ t: h.t, total })
+      const reaction = hitReaction(h)
+      const reactionHue = reaction && reactionColor(theme.palette, reaction)
+      const halves =
+        reaction &&
+        (reactionElements(h, reaction).map((e) =>
+          elementColor(theme.palette, e)
+        ) as [string, string])
+      if (reaction?.own && reactionHue && halves) {
+        const own = diamonds.get(h.characterKey) ?? []
+        // (one mark a frame for a reaction: two of it at once read as one)
+        if (!own.some((d) => d.t === h.t && d.reaction === reaction.key))
+          own.push({
+            t: h.t,
+            color: reactionHue,
+            reaction: reaction.key,
+            halves,
+          })
+        diamonds.set(h.characterKey, own)
+        continue
+      }
+      const kinds = hues.get(h.characterKey) ?? new Map()
+      const biggest = kinds.get(h.t)
+      if (!biggest || d > biggest.d)
+        kinds.set(h.t, {
+          hue: reactionHue ?? colorOf(h),
+          d,
+          reaction: reaction?.key,
+          // (an amplified hit's glyph, in place of its element's bead)
+          halves: reaction && !reaction.own ? halves : undefined,
+          faded: !reaction && reacting.has(`${h.characterKey}|${h.label}`),
+        })
+      hues.set(h.characterKey, kinds)
     }
-    return { byMember, hues, top, total, cumulative }
+    return { byMember, hues, diamonds, top, total, cumulative }
   }, [hits, damage, theme, teamData])
+  // the reactions as glyphs for the detailed view: the elements that met, ringed in the reaction's
+  // colour, stacked where they would overlap
+  const glyphs = useMemo(() => {
+    const ends = [
+      Number.NEGATIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+    ]
+    const gap = Math.max(1, length * 0.006)
+    const seen = new Set<string>()
+    return hits.flatMap((h) => {
+      const reaction = hitReaction(h)
+      if (!reaction) return []
+      const color = reactionColor(theme.palette, reaction)
+      if (!color) return []
+      const halves = reactionElements(h, reaction).map((e) =>
+        elementColor(theme.palette, e)
+      )
+      if (seen.has(`${h.t}${reaction.key}`)) return []
+      seen.add(`${h.t}${reaction.key}`)
+      let row = ends.findIndex((end) => h.t - end >= gap)
+      if (row < 0) row = ends.indexOf(Math.min(...ends))
+      ends[row] = h.t
+      return [{ t: h.t, key: reaction.key, color, halves, row }]
+    })
+  }, [hits, length, theme])
   const figures = !!damage && total > 0
   // where each moment of the strip is in the counted play: its rotation shown there (a single
   // rotation shown of several counted: every one, folded), else before them (a warm-up shown)
@@ -697,18 +766,36 @@ export const RotationTimeline = memo(function RotationTimeline({
   ) => {
     const fade = (color: string | undefined) =>
       color && faint ? alpha(color, 0.6) : color
-    return [...(byMember.get(characterKey) ?? [])]
+    const tone = (mark: { faded?: boolean }, color: string) =>
+      mark.faded ? alpha(color, faint ? 0.3 : 0.42) : fade(color)
+    return [...(hues.get(characterKey) ?? [])]
       .filter(([frame]) => frame >= from && frame < to)
-      .map(
-        ([frame, d]) =>
-          [
-            frame,
-            d,
-            fade(applied.get(characterKey)?.get(frame)),
-            fade(hues.get(characterKey)?.get(frame)?.hue),
-          ] as const
-      )
+      .map(([frame, mark]) => {
+        // (the element it applied; ringed in the reaction's colour when that application reacted)
+        const bead = applied.get(characterKey)?.get(frame)
+        return [
+          frame,
+          mark.d,
+          bead && tone(mark, bead),
+          tone(mark, mark.hue),
+          mark.halves && bead ? tone(mark, mark.hue) : undefined,
+        ] as const
+      })
   }
+  const glyphsIn = (
+    characterKey: CharacterKey,
+    from: number,
+    to: number,
+    faint = false
+  ) =>
+    (diamonds.get(characterKey) ?? [])
+      .filter((d) => d.t >= from && d.t < to)
+      .map((d) => ({
+        frame: d.t,
+        key: d.reaction,
+        color: d.color,
+        opacity: faint ? 0.75 : 1,
+      }))
   const idle = useMemo(() => {
     const out = new Map<CharacterKey, (FrameSpan & { names: string[] })[]>()
     for (const characterKey of members) {
@@ -1425,6 +1512,27 @@ export const RotationTimeline = memo(function RotationTimeline({
     })
   }, [onMoment, shownFrame, tracks, sim, membersKey])
 
+  const glyphRows = Math.max(0, ...glyphs.map((g) => g.row + 1))
+  const reactionRow = !!glyphs.length && (
+    <Row
+      label={t('teamOpt.timeline.reactions', 'Reactions')}
+      height={glyphRows * 9 + 10}
+      value={<ReactionValue store={store} pin={pin} hits={hits} />}
+    >
+      {glyphs.map((g) => (
+        <Box
+          key={`${g.t}${g.key}`}
+          sx={{
+            ...glyphSx(g.halves[0], g.halves[1] ?? g.halves[0], g.color, 7, 1),
+            position: 'absolute',
+            top: 5 + g.row * 9,
+            left: pct(g.t),
+            ml: '-3.5px',
+          }}
+        />
+      ))}
+    </Row>
+  )
   const auraRow = (
     <Row
       label={t('teamOpt.timeline.enemy', 'Enemy aura')}
@@ -1894,6 +2002,12 @@ export const RotationTimeline = memo(function RotationTimeline({
                               gap.end,
                               true
                             )}
+                            glyphs={glyphsIn(
+                              characterKey,
+                              gap.start,
+                              gap.end,
+                              true
+                            )}
                             top={figures ? top : 0}
                             color={alpha(colorOf(theme, characterKey), 0.5)}
                             picked={
@@ -1942,6 +2056,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                             start={w.t}
                             end={w.t + w.frames}
                             marks={marksIn(characterKey, w.t, w.t + w.frames)}
+                            glyphs={glyphsIn(characterKey, w.t, w.t + w.frames)}
                             top={figures ? top : 0}
                             color={alpha(
                               lighten(colorOf(theme, characterKey), 0.3),
@@ -2258,6 +2373,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 a.start,
                                 a.start + a.frames
                               )}
+                              glyphs={glyphsIn(
+                                characterKey,
+                                a.start,
+                                a.start + a.frames
+                              )}
                               top={figures ? top : 0}
                               color={lighten(color, 0.38)}
                               picked={
@@ -2327,7 +2447,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                           'teamOpt.timeline.groupTeam',
                           'Team and enemy'
                         )}
-                        count={teamTracks.length + (auras.length ? 1 : 0)}
+                        count={
+                          teamTracks.length +
+                          (auras.length ? 1 : 0) +
+                          (reactionRow ? 1 : 0)
+                        }
                         onToggle={() => groups.toggle('team')}
                       />
                     </Box>
@@ -2335,6 +2459,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                   {groups.open('team') && (
                     <>
                       {!!auras.length && auraRow}
+                      {reactionRow}
                       <TrackGroup
                         tracks={teamTracks}
                         color={tokens.gold}
@@ -2415,77 +2540,6 @@ export const RotationTimeline = memo(function RotationTimeline({
                         )
                     )}
                 </>
-              )}
-              {/* juanlab: the on-field member's reactions, a mark each where it lands */}
-              {!!fieldReactions.length && (
-                <Row
-                  top
-                  label={t('teamOpt.timeline.reactions.label', 'Reactions')}
-                  value={
-                    <Box
-                      component="span"
-                      sx={{ ...valueSx, color: 'text.secondary' }}
-                    >
-                      {fieldReactions.length}
-                    </Box>
-                  }
-                >
-                  {fieldReactions.map((e, i) => (
-                    <Tooltip
-                      key={`${e.t}.${i}`}
-                      disableInteractive
-                      placement="top"
-                      title={
-                        <>
-                          {reactionSeconds(e.t)} s ·{' '}
-                          <CharacterName
-                            characterKey={e.characterKey}
-                            gender={gender}
-                          />
-                          {e.label && (
-                            <>
-                              {' · '}
-                              {e.path ? (
-                                <HitLabel
-                                  label={e.label}
-                                  data={teamData?.[e.characterKey]?.target}
-                                  path={e.path}
-                                />
-                              ) : (
-                                e.label
-                              )}
-                            </>
-                          )}
-                          {' · '}
-                          {reactionName(e)}
-                        </>
-                      }
-                    >
-                      <Box
-                        role="img"
-                        aria-label={reactionName(e)}
-                        sx={(theme) => ({
-                          position: 'absolute',
-                          top: '50%',
-                          left: pct(e.t),
-                          width: 7,
-                          height: 7,
-                          transform: 'translate(-50%, -50%) rotate(45deg)',
-                          borderRadius: '1px',
-                          bgcolor: reactionColor(theme, e.reaction),
-                          // (reverse Melt and Vaporize: hollow, the weaker ×1.5)
-                          ...(e.direction === 'reverse'
-                            ? {
-                                bgcolor: 'transparent',
-                                boxShadow: `inset 0 0 0 1.5px ${reactionColor(theme, e.reaction)}`,
-                              }
-                            : {}),
-                          cursor: 'default',
-                        })}
-                      />
-                    </Tooltip>
-                  ))}
-                </Row>
               )}
               {/* the damage as it lands (a bar a hit), and as it adds up (the line) */}
               {detail && figures && (
@@ -4080,7 +4134,9 @@ function TrackRow({
                 color: 'text.primary',
                 opacity: 0.85,
                 ...numSx,
-                '@container (max-width: 15px)': { display: 'none' },
+                // (hidden where the step is narrower than its label: "92.4%" needs more than "3")
+                [`@container (max-width: ${labelWidth(seg.text ?? seg.value)}px)`]:
+                  { display: 'none' },
               }}
             >
               {+seg.value / track.max > 0.55 ? (seg.text ?? seg.value) : ''}
@@ -4134,6 +4190,51 @@ function TrackValue({
         t('teamOpt.timeline.on', 'on')
       ) : (
         <Suspense fallback={value}>{stateName(info, value)}</Suspense>
+      )}
+    </Box>
+  )
+}
+
+/** The width a step's label needs (9.5px tabular figures), at least 15px */
+const labelWidth = (label: string) =>
+  Math.max(15, Math.ceil(label.length * 6.2) + 4)
+
+/** The reactions at the moment (the hits within reach of it): their names, in their colours */
+function ReactionValue({
+  store,
+  pin,
+  hits,
+}: {
+  store: MomentStore
+  pin: TimelinePin | undefined
+  hits: readonly SimHit[]
+}) {
+  const { t } = useTranslation('page_team')
+  const frame = useMoment(store)?.frame ?? pin?.frame
+  if (frame === undefined) return null
+  const near = new Map<string, NonNullable<ReturnType<typeof hitReaction>>>()
+  for (const h of hits) {
+    if (Math.abs(h.t - frame) > 6) continue
+    const reaction = hitReaction(h)
+    if (reaction) near.set(reaction.key, reaction)
+  }
+  return (
+    <Box component="span" sx={valueSx}>
+      {near.size ? (
+        [...near.values()].map((reaction, i) => (
+          <Box
+            key={reaction.key}
+            component="span"
+            sx={(theme) => ({ color: reactionColor(theme.palette, reaction) })}
+          >
+            {i ? ' ' : ''}
+            {reactionName(t, reaction)}
+          </Box>
+        ))
+      ) : (
+        <Box component="span" sx={{ color: 'text.disabled' }}>
+          –
+        </Box>
       )}
     </Box>
   )
@@ -4581,6 +4682,7 @@ function Readout({
                 path={hit.path}
               />
             </Typography>
+            <ReactionTag hit={hit} />
           </Box>
           {d !== undefined && (
             <Typography
@@ -5009,6 +5111,7 @@ function MomentPanel({
                 path={hit.path}
               />
             </Typography>
+            <ReactionTag hit={hit} />
             {d !== undefined && (
               <Typography sx={{ fontSize: 13.5, fontWeight: 650, ...numSx }}>
                 {formatDamage(d, true)}

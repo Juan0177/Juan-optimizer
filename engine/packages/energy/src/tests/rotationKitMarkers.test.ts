@@ -321,21 +321,21 @@ describe('Bond of Life markers', () => {
     ).toEqual([])
   })
 
-  it('Clorinde: Swift Hunt gains, Impale the Night loses', () => {
+  it('Clorinde: Swift Hunt gains, Impale the Night clears', () => {
     const sim = run(['Clorinde'], 'Clorinde E N2 E W1')
     expect(bondMarkers(sim, 'Clorinde').map((m) => m.dir)).toEqual([
       'gain',
       'gain',
-      'loss',
+      'clear',
     ])
   })
 
-  it('Arlecchino: the absorbed directive gains, Masque hits and the burst lose', () => {
+  it('Arlecchino: the absorbed directive gains, Masque hits lose and the burst clears', () => {
     const sim = run(['Arlecchino'], 'Arlecchino E W1 CA N3 Q W2')
     const dirs = bondMarkers(sim, 'Arlecchino').map((m) => m.dir)
     expect(dirs[0]).toBe('gain')
-    expect(dirs.slice(1).length).toBeGreaterThan(1)
-    expect(dirs.slice(1).every((d) => d === 'loss')).toBe(true)
+    expect(dirs.slice(1, -1)).toEqual(['loss', 'loss', 'loss'])
+    expect(dirs.at(-1)).toBe('clear')
   })
 })
 

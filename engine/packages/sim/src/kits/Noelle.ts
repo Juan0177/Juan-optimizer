@@ -88,6 +88,23 @@ interface NoelleState {
   shieldUntil: number
   /** Breastplate's heal: its chance accumulated over the attacks (the expected heals) */
   healChance: number
+  /** A1's 60 s cooldown ends (frame) */
+  a1Ready: number
+}
+
+/**
+ * A1: off the field, when the active member's HP falls below 30%, a 20 s shield on them, once per
+ * 60 s (kqmsim noelle/asc.go: checked as HP is lost; starting below 30% counts)
+ */
+function a1(ctx: SimContext, s: NoelleState) {
+  const active = ctx.onField
+  if (active === 'Noelle' || ctx.now < s.a1Ready) return
+  if ((ctx.hpRatio(active) ?? 1) >= 0.3) return
+  s.a1Ready = ctx.now + 3600
+  shieldMarker(ctx, 0, 1200, 'Devotion (A1)', {
+    target: active,
+    kind: 'NoelleA1',
+  })
 }
 
 /** Breastplate's heal chance by skill level (1-15) */
@@ -168,8 +185,13 @@ export const kit = defineKit({
     a4Ready: -1,
     shieldUntil: -1,
     healChance: 0,
+    a1Ready: -1,
   }),
-  onStart(ctx) {
+  onHpChange(ctx, s: NoelleState, change) {
+    if (change.kind === 'drain' && change.amount > 0) a1(ctx, s)
+  },
+  onStart(ctx, s: NoelleState) {
+    a1(ctx, s)
     if (ctx.constellation('Noelle') >= 6)
       ctx.note(
         'Noelle C6: Sweeping Time is not extended (it needs defeated opponents; gcsim assumes 10 by default).'
@@ -298,8 +320,7 @@ export const kit = defineKit({
         hitlag(ctx, 14, 4, 'Breastplate hitlag')
         s.a4Count = 0
         s.shieldUntil = ctx.now + 720
-        // Breastplate: a party shield at the cast (kqmsim's NoelleSkill type). A1's shield, for an
-        // active member whose HP falls below 30%, is not modelled.
+        // Breastplate: a party shield at the cast (kqmsim's NoelleSkill type)
         shieldMarker(ctx, 0, 720, 'Breastplate', { kind: 'NoelleSkill' })
         if (c >= 4) {
           // C4: a shield still up bursts when replaced; this one bursts when it expires

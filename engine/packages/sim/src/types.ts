@@ -10,6 +10,13 @@ import type { RotationAction } from './parse'
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
 export const FPS = 60
 
+/** A member's talent levels as the formulas index them: the level − 1, boosts in */
+export interface TalentIndices {
+  auto: number
+  skill: number
+  burst: number
+}
+
 export interface SimGear {
   sets?: Partial<Record<string, number>>
   weapon?: string
@@ -96,6 +103,13 @@ export interface SimHit {
   healing?: { path: string[]; count: number }[]
   /** Explicit recipients for a heal; otherwise active/whole-party defaults apply. */
   healTargets?: CharacterKey[]
+  /**
+   * On a tracked HP marker (`_marker.hpChange.<drain|heal>`, `_marker.healed`): what changed, the
+   * heal's overflow and Bond of Life share included
+   */
+  hpChange?: HpChange
+  /** On a Bond of Life marker (`_marker.bondOfLife.<gain|loss|clear>`): what changed */
+  bondChange?: BondChange
   /** Talent that triggered a reaction marker, for source-specific passives. */
   reactionSource?: { path: string[]; label: string }
   /** A Freeze marker on an enemy that can't be frozen: the reaction, but no Frozen aura */
@@ -314,16 +328,34 @@ export interface SimContext {
   readonly healthTracked: boolean
   readonly damageTracked: boolean
   hpRatio(characterKey: CharacterKey): number | undefined
+  /** Bond of Life as a share of Max HP (0 when HP is not tracked) */
+  bondRatio(characterKey: CharacterKey): number
+  /**
+   * Lowers a member's HP by `fraction` of Max HP (of current HP with `ofCurrent`), only while it is
+   * above `threshold`, never below `floor`: the HP lost
+   */
   drainHp(
     characterKey: CharacterKey,
     fraction: number,
-    threshold?: number
+    threshold?: number,
+    options?: { floor?: number; ofCurrent?: boolean }
   ): number
   healPercent(
     source: CharacterKey,
     fraction: number,
     targets?: readonly CharacterKey[]
   ): void
+  /** Heals a member by an amount (bonuses included): a heal no sheet node gives (Arlecchino's Burst) */
+  healAmount(
+    source: CharacterKey,
+    target: CharacterKey,
+    amount: number,
+    label?: string
+  ): void
+  /** Bond of Life, as shares of the member's Max HP (no-ops when HP is not tracked) */
+  addBond(characterKey: CharacterKey, fraction: number, cap?: number): void
+  consumeBond(characterKey: CharacterKey, fraction: number): void
+  clearBond(characterKey: CharacterKey): void
   calculate(characterKey: CharacterKey, path: string[]): number | undefined
   /** Capture the current conditions for offensive stat snapshots, including event order. */
   snapshot(characterKey?: CharacterKey): SimSnapshot
@@ -513,8 +545,37 @@ export interface HpChange {
   source: CharacterKey
   amount: number
   ratio: number
+  /** Healing beyond full HP the target received (not what its kit blocked) */
   overheal: number
+  /** Healing the target's kit withheld (`onBeforeHeal`: Arlecchino's immunity, Night Vigil) */
+  blocked?: number
   party: boolean
+  /** HP before and after, as shares of Max HP */
+  before: number
+  after: number
+  /** Healing that paid off Bond of Life instead of restoring HP */
+  bondAbsorbed: number
+}
+
+/** A Bond of Life change, as shares of the member's Max HP */
+export interface BondChange {
+  kind: 'gain' | 'loss'
+  characterKey: CharacterKey
+  source: CharacterKey
+  before: number
+  after: number
+  /** Bond paid off since it last grew from 0, as an amount (Finale of the Deep, Flowing Purity) */
+  cleared: number
+}
+
+/** A heal about to land: the target's kit may lower or block it (`onBeforeHeal`) */
+export interface PendingHeal {
+  characterKey: CharacterKey
+  source: CharacterKey
+  /** HP it would restore, bonuses included */
+  amount: number
+  /** What gave it, when a kit needs to tell its own heals apart (Arlecchino's Burst) */
+  label?: string
 }
 
 /**
@@ -557,6 +618,16 @@ export interface KitModel<S = unknown> {
   init?(): S
   onStart?(ctx: SimContext, state: S): void
   onHpChange?(ctx: SimContext, state: S, change: HpChange): void
+  onBondChange?(ctx: SimContext, state: S, change: BondChange): void
+  /**
+   * A heal about to land on this kit's member: the HP it may restore (Arlecchino's heal immunity: 0;
+   * Clorinde's Night Vigil turns it into Bond of Life and returns 0). Unset: the heal as it is.
+   */
+  onBeforeHeal?(
+    ctx: SimContext,
+    state: S,
+    heal: PendingHeal
+  ): number | undefined
   /** Shared sequential recharge queues; single-charge cooldowns remain the default. */
   charges?(constellation: number): Record<string, number>
   normalAttackSpeed?(

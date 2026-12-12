@@ -1136,7 +1136,9 @@
       "saveNone": "Spunta i membri da salvare.",
       "undoEquipPartial": "{{left}} di {{total}} modifiche si possono annullare: {{moved}} sono cambiate nel frattempo. Annulla rimette il resto e lascia quelle come sono.",
       "undoEquipNone": "Tutto quello che Equipaggia ha spostato è cambiato nel frattempo: niente da rimettere.",
-      "undoDismiss": "Chiudi"
+      "undoDismiss": "Chiudi",
+      "reactions": "Reazioni",
+      "reactionsTip": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo."
     },
     "editor": {
       "close": "Chiudi",
@@ -1418,7 +1420,8 @@
         "mizukiOutOfRangeBurst": "Variante con il Tripudio a tempo. Se la Q fa Turbinio dopo che Rivelazione è pronta, può potenziare l'11ª nuvola mentre è in volo. Controlla i tempi e l'aura Cryo nella cronologia della squadra.",
         "ternary": "O l'uno o l'altro: quando l'Abilità o il Tripudio segnato con \"?\" è pronto si gioca lui e il resto, altrimenti quello dopo \":\" (come [E E W8]?/[W8]). Senza \": …\" al suo posto non si gioca niente.",
         "assumeReset": "Come E?, ma con un'arma Sacrificale che si considera abbia azzerato l'Abilità: la gioca ogni volta che l'arma avrebbe potuto azzerarla (finito il suo tempo di recupero), non a caso",
-        "fischlRecast": "Fischl: richiama Oz al suo fianco (anche quello del Tripudio) invece di evocarne uno nuovo; una E semplice aspetta che se ne vada"
+        "fischlRecast": "Fischl: richiama Oz al suo fianco (anche quello del Tripudio) invece di evocarne uno nuovo; una E semplice aspetta che se ne vada",
+        "pickup": "Viaggiatore Hydro: lo scatto raccoglie 2 Goccioline di Acquafonte (fino a 4; una D semplice non ne raccoglie)"
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -1478,7 +1481,9 @@
       "erDraftTip": "L'ER automatica e la cadenza dei Tripudi sono calcolate per la rotazione in uso. Questa bozza si gioca come è scritta, senza la sua energia, finché non aggiorni: allora vengono calcolate per lei, come lo saranno quando la userai.",
       "burstEverySetTip": "Scelto da te: {{name}} usa il Tripudio in 1 rotazione ogni {{count}}; nelle altre gioca un'alternativa scritta come Q/N3. Clicca per cambiarlo o per tornare ad Auto.",
       "burstEveryAutoTip": "Auto: dedotto dalla rotazione, un \"Q?\" o \"Q/N3\" ogni 2 rotazioni, a meno che la ricarica non lo permetta più di rado. Clicca per scegliere tu quello di {{name}}.",
-      "burstAuto": "Auto (dedotto dalla rotazione)"
+      "burstAuto": "Auto (dedotto dalla rotazione)",
+      "reactionsTitle": "Riepilogo delle reazioni",
+      "reactionsInfo": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo."
     },
     "timeline": {
       "aura": {
@@ -1489,7 +1494,9 @@
         "dendro": "Dendro",
         "quicken": "Vivificazione",
         "frozen": "Congelamento",
-        "burning": "Ustione"
+        "burning": "Ustione",
+        "anemo": "Anemo",
+        "geo": "Geo"
       },
       "alwaysOn": "Sempre attivi · {{count}}",
       "buffsRow": "Buff",
@@ -1526,40 +1533,6 @@
       "lastRotation": "Ultima rotazione",
       "allRotations": "Tutte le rotazioni",
       "allRotationsTip": "Ogni rotazione giocata, prima l'apertura: le attese compaiono dove avvengono. Quelle contate sono segnate.",
-      "reactions": {
-        "label": "Reazioni",
-        "title": "Reazioni",
-        "info": "Le reazioni della rotazione mostrata nella cronologia, in ordine: chi le innesca, con quale colpo e quando. Fusione e Vaporizzazione indicano il verso: diretta ×2 (Pyro su Cryo, Hydro su Pyro) o inversa ×1,5. Nella cronologia, la riga Reazioni segna quelle del personaggio in campo: piene le dirette, vuote le inverse.",
-        "which": "Quali reazioni",
-        "onField": "In campo",
-        "onFieldTip": "Le reazioni che il personaggio in campo innesca con i suoi colpi",
-        "all": "Tutte",
-        "allTip": "Anche quelle che i membri fuori campo innescano mentre in campo c’è un altro",
-        "none": "Nessuna reazione in questa rotazione",
-        "offField": "fuori campo, in campo:",
-        "forward": "{{name}} diretta ×2",
-        "reverse": "{{name}} inversa ×1,5",
-        "melt": "Fusione",
-        "vaporize": "Vaporizzazione",
-        "aggravate": "Accentuazione",
-        "spread": "Propagazione",
-        "overloaded": "Sovraccarico",
-        "superconduct": "Superconduzione",
-        "electroCharged": "Electrocarica",
-        "lunarCharged": "Carica lunare",
-        "frozen": "Congelamento",
-        "shattered": "Rompigelo",
-        "quicken": "Vivificazione",
-        "burning": "Ustione",
-        "bloom": "Fioritura",
-        "lunarBloom": "Fioritura lunare",
-        "crystallize": "Cristallizzazione",
-        "lunarCrystallize": "Cristallizzazione lunare",
-        "moondriftHarmony": "Armonia della Gabbia lunare",
-        "stellarConduct": "Astroconduzione",
-        "stellarSwirl": "Turbinio astrale",
-        "swirl": "Turbinio"
-      },
       "cryoResonance": "Risonanza Cryo",
       "cryoResonanceTipTime": "+15% Tasso di CRIT mentre il nemico ha Cryo o è congelato.",
       "cryoResonanceTip": "+15% Tasso di CRIT mentre il nemico ha Cryo o è congelato. Il danno conta solo i colpi che possono essere critici.",
@@ -1641,7 +1614,34 @@
       "stretchDps": "DPS · {{damage}} · {{percent}}% del danno",
       "stretchClear": "Togli il tratto",
       "electroResonance": "Risonanza Electro",
-      "applies": "Applica {{element}}"
+      "applies": "Applica {{element}}",
+      "reactions": "Reazioni",
+      "reactionSetOff_one": "{{count}} innescata",
+      "reactionSetOff_other": "{{count}} innescate",
+      "reactionNoAura_one": "{{count}} non ha trovato {{aura}} sul nemico",
+      "reactionNoAura_other": "{{count}} non hanno trovato {{aura}} sul nemico",
+      "reactionOther_one": "{{count}} l’ha trovata ma non ha reagito (elemento in ricarica, o un’altra reazione l’ha presa)",
+      "reactionOther_other": "{{count}} l’hanno trovata ma non hanno reagito (elemento in ricarica, o un’altra reazione l’ha presa)",
+      "reaction": {
+        "swirlOf": "Turbinio · {{element}}",
+        "vaporize": "Vaporizzazione",
+        "melt": "Fusione",
+        "spread": "Propagazione",
+        "aggravate": "Accentuazione",
+        "overloaded": "Sovraccarico",
+        "superconduct": "Superconduzione",
+        "electrocharged": "Electrocarica",
+        "lunarcharged": "Carica lunare",
+        "burning": "Ustione",
+        "bloom": "Fioritura",
+        "hyperbloom": "Iperfioritura",
+        "burgeon": "Germogliazione",
+        "lunarbloom": "Fioritura lunare",
+        "shattered": "Rompigelo",
+        "lunarcrystallize": "Cristallizzazione lunare",
+        "stellarswirl": "Turbinio astrale",
+        "stellarconduct": "Astroconduzione"
+      }
     },
     "member": {
       "setsCount": "{{allowed}}/{{total}} set",
@@ -2838,7 +2838,13 @@
     "gameModeAbyss": "Abisso a spirale",
     "gameModeAbyssTip": "I nemici lasciano particelle di energia: 9 nel tempo per sconfiggerli, nel calcolatore ER.",
     "gameModeStygian": "Battaglia nel regno oscuro",
-    "gameModeStygianTip": "Il boss non lascia particelle di energia: 0 nel calcolatore ER."
+    "gameModeStygianTip": "Il boss non lascia particelle di energia: 0 nel calcolatore ER.",
+    "startHp": "PS all’inizio",
+    "startHpFull": "Pieni",
+    "startHpFullTip": "Tutti partono con i PS pieni; costi, prosciugamenti e cure li cambiano da lì.",
+    "startHpCustom": "Personalizzati",
+    "startHpCustomTip": "Imposta i PS di un membro all’inizio, in % dei PS max.",
+    "startHpOf": "PS all’inizio: {{name}}"
   },
   "teamLink": {
     "buffs": "Buff extra",

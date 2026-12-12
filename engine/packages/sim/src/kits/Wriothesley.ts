@@ -284,14 +284,7 @@ export const kit = defineKit({
       Math.max(0, s.edictEnd - ctx.now),
       { hitlag: 'recipient' }
     )
-    if (ctx.healthTracked) ctx.drainHp('Wriothesley', 0.045)
-    else
-      ctx.hit(1, {
-        path: ['_marker', 'hpChange'],
-        tag: 'other',
-        element: 'physical',
-        label: 'Chilling Penalty',
-      })
+    ctx.drainHp('Wriothesley', 0.045)
   },
   // C4: in radiance (dump: _Is_In_StarSCMode) +20% ATK SPD for him and +10% for the others, no
   // heal needed; outside it, an overflowing heal gives +20% for 4 s on field or the party +10% for

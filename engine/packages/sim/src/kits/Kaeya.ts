@@ -116,6 +116,15 @@ export const kit = defineKit({
           snapshotDelay: 0,
           label: 'Frostgnaw',
         })
+        // A1: each Frostgnaw hit heals Kaeya for 15% of his ATK (kqmsim skill.go heals the active
+        // member: him, at the hit)
+        ctx.hit(28, {
+          path: ['_heal', 'passive1', 'heal'],
+          tag: 'other',
+          element: 'cryo',
+          healTargets: ['Kaeya'],
+          label: 'Cold-Blooded Strike (A1 heal)',
+        })
         return {
           cooldown: { key: 'skill', frames: 360, delay: 25 },
           frames: 53,

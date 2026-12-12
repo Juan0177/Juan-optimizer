@@ -187,20 +187,18 @@ function endSlide(c: SimContext, s: HuTaoState) {
   else c.at(end - c.now, (c2) => endStance(c2, s, end))
 }
 
-/**
- * Tracked HP (when the simulation has it): A4 below or at 50% HP, and C6 below 25% (10 s, once per
- * 60 s)
- */
-function onHp(c: SimContext, s: HuTaoState) {
-  const ratio = c.hpRatio('HuTao')
-  if (ratio === undefined) return
-  c.state('HuTao', ['HuTao', 'SanguineRouge'], ratio <= 0.5 ? 'on' : '')
-  if (c.constellation('HuTao') >= 6 && ratio <= 0.25 && c.now >= s.c6Ready) {
-    s.c6Ready = c.now + 3600
-    c.buff('HuTao', ['HuTao', 'ButterflysEmbrace'], 'on', 0, 600, {
-      hitlag: 'recipient',
-    })
-  }
+const A4_PATH = ['HuTao', 'SanguineRouge']
+const C6_PATH = ['HuTao', 'ButterflysEmbrace']
+
+/** A4 (tracked HP): her Pyro DMG Bonus at 50% HP or less */
+const a4State = (c: SimContext, ratio: number) =>
+  c.state('HuTao', A4_PATH, ratio <= 0.5 ? 'on' : '')
+
+/** C6: 10 s of CRIT Rate as her HP drops to 25% or less, once per 60 s */
+function c6(c: SimContext, s: HuTaoState) {
+  if (c.constellation('HuTao') < 6 || c.now < s.c6Ready) return
+  s.c6Ready = c.now + 3600
+  c.buff('HuTao', C6_PATH, 'on', 0, 600, { hitlag: 'recipient' })
 }
 
 /**
@@ -295,8 +293,19 @@ export const kit = defineKit({
     c6Ready: 0,
     particleReady: -1e9,
   }),
+  // Tracked HP decides A4 and C6 from the start: starting at 25% or less counts as the drop
+  onStart(ctx, s: HuTaoState) {
+    const ratio = ctx.hpRatio('HuTao')
+    if (ratio === undefined) return
+    a4State(ctx, ratio)
+    ctx.state('HuTao', C6_PATH, '')
+    if (ratio <= 0.25) c6(ctx, s)
+  },
   onHpChange(ctx, s: HuTaoState, change) {
-    if (change.characterKey === 'HuTao') onHp(ctx, s)
+    if (change.characterKey !== 'HuTao') return
+    a4State(ctx, change.after)
+    if (change.kind === 'drain' && change.before > 0.25 && change.after <= 0.25)
+      c6(ctx, s)
   },
   // In Paramita Papilio her normal attack string (5th and 6th hits), charged attack and plunge
   // have frames of their own. (A Paramita charged attack's extension is taken back first, as act
@@ -449,8 +458,7 @@ export const kit = defineKit({
         }
         s.a1Owed = true
         ctx.at(PARAMITA, (c2) => endStance(c2, s, end))
-        if (ctx.healthTracked)
-          ctx.drainHp('HuTao', 0.3 * (ctx.hpRatio('HuTao') ?? 1))
+        if (ctx.healthTracked) ctx.drainHp('HuTao', 0.3, 0, { ofCurrent: true })
         else
           ctx.note(
             'HuTao: HP is not tracked: A4 (50% HP or less), the low-HP Spirit Soother and C6 follow the team conditionals.'
@@ -484,7 +492,7 @@ export const kit = defineKit({
                   states: [
                     {
                       owner: 'HuTao' as const,
-                      path: ['HuTao', 'SanguineRouge'],
+                      path: A4_PATH,
                       value: low ? 'on' : '',
                     },
                   ],

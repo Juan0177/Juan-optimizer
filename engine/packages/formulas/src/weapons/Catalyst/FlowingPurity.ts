@@ -10,6 +10,7 @@ import {
   subscript,
   sum,
 } from '@genshin-optimizer/gi/wr'
+import { maxHpShare } from '../../runShares'
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
 
@@ -33,19 +34,31 @@ export const afterSkill_all_ele_dmg_map = objKeyMap(
 
 const hpConsumed = prod(percent(0.24), input.total.hp)
 export const [condBondPath, condBond] = cond(key, 'bond')
+const bond_per_1000 = subscript(input.weapon.refinement, bond_all_ele_dmg_arr, {
+  unit: '%',
+})
+const bond_max = subscript(input.weapon.refinement, bond_max_ele_dmg_arr, {
+  unit: '%',
+})
+// (the rotation's '5' … '95': the Bond of Life cleared as a share of Max HP; 'max': all of it or
+// more, worth the cap)
 const bond_all_ele_dmg_ = equal(
   input.weapon.key,
   key,
-  equal(
-    condBond,
-    'on',
+  sum(
+    equal(
+      condBond,
+      'on',
+      min(prod(bond_per_1000, prod(hpConsumed, percent(1 / 1000))), bond_max)
+    ),
     min(
       prod(
-        subscript(input.weapon.refinement, bond_all_ele_dmg_arr, { unit: '%' }),
-        prod(hpConsumed, percent(1 / 1000))
+        bond_per_1000,
+        prod(maxHpShare(condBond), input.total.hp, percent(1 / 1000))
       ),
-      subscript(input.weapon.refinement, bond_max_ele_dmg_arr, { unit: '%' })
-    )
+      bond_max
+    ),
+    equal(condBond, 'max', bond_max)
   )
 )
 export const bond_all_ele_dmg_map = objKeyMap(allEleNoPhysDmgKeys, (ele_dmg_) =>

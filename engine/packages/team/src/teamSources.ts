@@ -222,7 +222,9 @@ export function sharedSource(
                 uiDataForTeam(
                   { [active]: teamData[active], ...teamData },
                   gender,
-                  active
+                  active,
+                  {},
+                  true
                 ),
                 dyn
               )
@@ -274,6 +276,8 @@ export function attackFormula(
     attack.healing?.length
   ) {
     const healing = attack.healing.map(({ path, count }) => {
+      // (a heal without a sheet node: its amount, as the simulation healed it)
+      if (path.length === 1 && path[0] === '_amount') return constant(count)
       const heal = objPathValue(display ?? {}, path) as NumNode | undefined
       return heal?.operation ? prod(heal, count) : constant(0)
     })

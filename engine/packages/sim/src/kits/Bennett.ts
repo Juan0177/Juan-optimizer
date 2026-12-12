@@ -1,3 +1,4 @@
+import type { SimContext } from '../types'
 import { defineKit } from '../types'
 
 import {
@@ -67,20 +68,22 @@ function passionCd(base: number, inField: boolean): number {
   return inField ? Math.trunc(a1 * 0.5) : a1
 }
 
+const c2State = (ctx: SimContext, ratio: number) =>
+  ctx.state('Bennett', ['Bennett', 'underHP'], ratio < 0.7 ? 'underHP' : '')
+
 export const kit = defineKit({
   characterKey: 'Bennett',
   element: 'pyro',
   source: `${GCSIM}/bennett`,
   init: (): BennettState => ({ a4Until: Number.NEGATIVE_INFINITY }),
-  // C2: +30% Energy Recharge while his HP is below 70% (tracked HP)
+  // C2: +30% Energy Recharge while his HP is below 70% (untracked HP is full)
   onHpChange(ctx, _s: BennettState, change) {
-    const ratio = ctx.hpRatio('Bennett')
-    if (change.characterKey === 'Bennett' && ratio !== undefined)
-      ctx.state('Bennett', ['Bennett', 'underHP'], ratio < 0.7 ? 'underHP' : '')
+    if (change.characterKey === 'Bennett') c2State(ctx, change.after)
   },
   onStart(ctx) {
     ctx.state('Bennett', ['Bennett', 'timeline'], 'on')
     ctx.state('Bennett', ['Bennett', 'fieldRecipient'], '')
+    c2State(ctx, ctx.hpRatio('Bennett') ?? 1)
   },
   act(ctx, s: BennettState, action, previous) {
     // A4 ("within the area"): the field buff is on Bennett (gcsim: active on its expiry frame)

@@ -19,6 +19,7 @@ import {
   type RotationMember,
   type RotationTimingSettings,
   type SimGear,
+  TALENT_LEVEL_KITS,
   WEAPON_MODULES,
 } from '@genshin-optimizer/engine/sim'
 import {
@@ -27,6 +28,7 @@ import {
   type RunAttackState,
   rotationCalculation,
   simTeamOf,
+  tabStartHp,
   teamOptBonusStats,
   teamOptMembers,
   teamRuleConditionals,
@@ -57,23 +59,6 @@ import { kqmEnergyRelief } from './kqmTeam'
 import type { KqmBuild } from './kqmTypes'
 
 const SIM_WEAPONS = new Set<string>(WEAPON_MODULES.map((m) => m.weapon))
-/**
- * Kits whose rotation simulation reads a talent's level (`ctx.calculate`'s skillIndex, burstIndex
- * or autoIndex), which C3 and C5 raise: Mika's Soulwind ATK SPD, Clorinde's Bond of Life, Raiden's
- * Resolve…
- */
-export const TALENT_SIM_KITS = new Set<CharacterKey>([
-  'Chongyun',
-  'Clorinde',
-  'Diona',
-  'Dori',
-  'Durin',
-  'Lohen',
-  'Mika',
-  'Noelle',
-  'RaidenShogun',
-  'TravelerElectro',
-])
 
 /**
  * Canonical constellation for simulation equivalence: C3 plays as C2 and C5 as C4 (talent levels
@@ -81,7 +66,7 @@ export const TALENT_SIM_KITS = new Set<CharacterKey>([
  * calculations (`calcSim`: heals and HP that the levels change)
  */
 function simEquivCons(ck: CharacterKey, cons: number, calcSim: boolean) {
-  if ((cons === 3 || cons === 5) && !calcSim && !TALENT_SIM_KITS.has(ck))
+  if ((cons === 3 || cons === 5) && !calcSim && !TALENT_LEVEL_KITS.has(ck))
     return cons - 1
   return cons
 }
@@ -308,7 +293,11 @@ async function runKqmInvestJob(
   // simulation-relevant constellation (C3->C2, C5->C4 for pure talent-level cons) is unchanged.
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
-  const hasCalcSim = needsRotationCalculation(memberKeys)
+  const hasCalcSim = needsRotationCalculation(
+    memberKeys,
+    undefined,
+    tabStartHp(database, teamId, true)
+  )
   if (hasCalcSim && signatures && Object.keys(signatures).length > 0)
     weaponSimChanged = true
   const consSimChanged = (
@@ -554,7 +543,11 @@ function runInventoryInvestJob(
   let energyRotationTime: number | undefined
 
   if (
-    needsRotationCalculation(memberKeys) &&
+    needsRotationCalculation(
+      memberKeys,
+      undefined,
+      tabStartHp(database, teamId)
+    ) &&
     signatures &&
     Object.keys(signatures).length > 0
   )

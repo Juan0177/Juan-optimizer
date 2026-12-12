@@ -135,8 +135,17 @@ describe('gcsim config', () => {
       gcsimBuildOf(database, datum({ buildType: 'real', buildId: saved }))!,
     ]
     expect(gcsimTeamText(builds).split('\n\n')).toEqual(
-      builds.map(gcsimBuildText)
+      builds.map((build) => gcsimBuildText(build))
     )
+  })
+
+  it('sets a member’s HP at the start as start_hp% on their char line, in whole percent', () => {
+    const { database, datum } = setup()
+    const build = gcsimBuildOf(database, datum({}))!
+    const key = build.characterKey
+    const [line] = gcsimTeamText([build], { [key]: 40.4 }).split('\n')
+    expect(line).toMatch(/ talent=\d+,\d+,\d+ start_hp%=40;$/)
+    expect(gcsimTeamText([build]).split('\n')[0]).not.toContain('start_hp')
   })
 
   it('names the sets keyed from the beta’s provisional names as gcsim does (player report)', () => {

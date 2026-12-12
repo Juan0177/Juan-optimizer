@@ -13,7 +13,7 @@ import { rotationAttacks } from '../../rotationAttacks'
 import { rotationSpans } from '../../rotationSpans'
 import { simulateRotation } from '../../simulate'
 import type { RotationReactions } from '../../simulationTypes'
-import type { KitModel, SimGear } from '../../types'
+import type { KitModel, RotationCalculation, SimGear } from '../../types'
 import { type Cons, hitFrames, play } from '../kit'
 
 describe("Arlecchino's Charged Attack cancelled before it hits (a player request)", () => {
@@ -472,7 +472,8 @@ describe('Lyney kit', () => {
   function playOnce(
     text: string,
     members: CharacterKey[],
-    gear: Partial<Record<CharacterKey, SimGear>>
+    gear: Partial<Record<CharacterKey, SimGear>>,
+    calculate?: RotationCalculation
   ) {
     return simulateRotation({
       rotation: parseRotation(
@@ -487,6 +488,7 @@ describe('Lyney kit', () => {
       gear,
       repeats: 1,
       keep: 'all',
+      calculate,
     })
   }
 
@@ -512,10 +514,14 @@ describe('Lyney kit', () => {
     expect(windows.length).toBeGreaterThan(0)
     expect(Math.min(...windows.map((w) => w.start))).toBeGreaterThanOrEqual(224)
   })
-  it("stacks Marechaussee Hunter from his Prop Arrows' HP drain without HP tracking", () => {
-    const sim = playOnce('Lyney 3[CA]', ['Lyney'], {
-      Lyney: { sets: { MarechausseeHunter: 4 } },
-    })
+  it("stacks Marechaussee Hunter from his Prop Arrows' tracked HP drain", () => {
+    const sim = playOnce(
+      'Lyney 3[CA]',
+      ['Lyney'],
+      { Lyney: { sets: { MarechausseeHunter: 4 } } },
+      (_k, path) =>
+        path.join('.') === 'total.hp' ? 20000 : path[0] === 'total' ? 0 : 3000
+    )
     const stacks = sim.buffWindows
       .filter((w) => w.path[0] === 'MarechausseeHunter')
       .map((w) => w.value)

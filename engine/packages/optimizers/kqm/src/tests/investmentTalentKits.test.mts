@@ -1,6 +1,6 @@
+import { TALENT_LEVEL_KITS } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { TALENT_SIM_KITS } from '../investment'
 
 declare global {
   interface ImportMeta {
@@ -28,6 +28,6 @@ describe('kits whose simulation reads a talent level', () => {
         ([path]) => path.split('/').pop()!.replace(/\.ts$/, '') as CharacterKey
       )
     expect(reading.length).toBeGreaterThan(1)
-    expect(reading.filter((k) => !TALENT_SIM_KITS.has(k))).toEqual([])
+    expect(reading.filter((k) => !TALENT_LEVEL_KITS.has(k))).toEqual([])
   })
 })

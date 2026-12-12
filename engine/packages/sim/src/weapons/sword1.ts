@@ -70,7 +70,7 @@ const ODE_TRIGGER: WeaponTrigger = { kind: 'hit', tags: ['normal', 'plunge'] }
 /** The sword1 weapons' effects, as kqmsim and the game's text give them */
 export const sword1: WeaponModule[] = [
   {
-    // Absolution (as kqmsim absolution.go): each gain of the wielder's Bond of Life (the kits'
+    // Absolution (as kqmsim absolution.go): each gain of the wielder's Bond of Life (the core's
     // ['_marker', 'bondOfLife', 'gain'], off the field too) adds DMG for 6 s, up to 3, all refreshed
     weapon: 'Absolution',
     custom: ({ members, holds, window, stack }) => {
@@ -213,6 +213,50 @@ export const sword1: WeaponModule[] = [
         stacks: { max: 2, refresh: 'each' },
       },
     ],
+  },
+  {
+    // The Black Sword (kqmsim blacksword.go): a CRIT Hit of the wielder's Normal or Charged Attack
+    // on the field heals it 60% of its ATK, once per 5 s on its clock; the CRIT as the expected
+    // one (its CRIT Rate added up over hits, 50% without the team's stats)
+    weapon: 'TheBlackSword',
+    custom: ({ members, wears }) => {
+      const wielders = members.filter(wears)
+      const readyAt = new Map<CharacterKey, number>()
+      const chance = new Map<CharacterKey, number>()
+      return {
+        onHit(ctx, hit) {
+          const k = hit.characterKey
+          if (
+            !wielders.includes(k) ||
+            hit.onField !== k ||
+            (hit.tag !== 'normal' && hit.tag !== 'charged') ||
+            hit.path[0].startsWith('_') ||
+            hit.path[0] === 'reaction'
+          )
+            return
+          const clock = ctx.characterFrame(k)
+          if (clock < (readyAt.get(k) ?? Number.NEGATIVE_INFINITY)) return
+          const rate =
+            (ctx.calculate(k, ['total', 'critRate_']) ?? 0.5) +
+            (ctx.calculate(k, ['total', `${hit.tag}_critRate_`]) ?? 0)
+          const credit = (chance.get(k) ?? 0) + Math.max(0, Math.min(1, rate))
+          if (credit < 1 - 1e-9) {
+            chance.set(k, credit)
+            return
+          }
+          chance.set(k, credit - 1)
+          readyAt.set(k, clock + 300)
+          ctx.hit(0, {
+            characterKey: k,
+            path: ['_heal', 'weapon:TheBlackSword', 'heal'],
+            tag: 'other',
+            element: 'physical',
+            healTargets: [k],
+            label: 'The Black Sword (heal)',
+          })
+        },
+      }
+    },
   },
   {
     // Toukabou Shigure (as kqmsim toukaboushigure.go): the wielder's hit puts Cursed Parasol on the

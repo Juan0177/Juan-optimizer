@@ -1,14 +1,19 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import type { TimelineTrack } from './timelineModel'
 import {
+  amplifiedBy,
   appliedElement,
   attackKey,
   coveredRotations,
   groupArrivals,
+  hitReaction,
   measuredPlay,
   measuredRange,
+  reactionCounts,
+  reactionSummary,
   rotationConditions,
   stretchDamage,
   timelineTracks,
@@ -475,5 +480,166 @@ describe('attackKey', () => {
     const off = played([kit], [{ ...sucroseA4, states: [kit, moon('')] }])
     expect(attackKey(on, held)).not.toBe(attackKey(off, held))
     expect(attackKey(on, held, true)).toBe(attackKey(off, held, true))
+  })
+})
+
+describe('the reactions on the timeline', () => {
+  const at = (
+    path: string[],
+    more: Partial<SimHit> = {}
+  ): Pick<SimHit, 'path' | 'reaction' | 'tag' | 'element'> &
+    Partial<SimHit> => ({
+    path,
+    tag: 'other',
+    element: 'physical',
+    ...more,
+  })
+
+  it('names a hit it amplified, a reaction’s own damage, and a Swirl by what it swirled', () => {
+    expect(
+      hitReaction(
+        at(['burst', 'dmg'], {
+          reaction: 'vaporize',
+          element: 'pyro',
+          tag: 'burst',
+        })
+      )
+    ).toEqual({
+      key: 'vaporize',
+      palette: 'vaporize',
+      elements: ['pyro', 'hydro'],
+      own: false,
+    })
+    expect(hitReaction(at(['reaction', 'electrocharged']))).toEqual({
+      key: 'electrocharged',
+      palette: 'electrocharged',
+      elements: ['electro', 'hydro'],
+      own: true,
+    })
+    expect(hitReaction(at(['reaction', 'hydroSwirl']))).toEqual({
+      key: 'hydroSwirl',
+      palette: 'swirl',
+      elements: ['anemo', 'hydro'],
+      own: true,
+    })
+  })
+
+  it('leaves Lunar and Stellar damage alone: in their teams nearly every hit is one (player report)', () => {
+    for (const tag of [
+      'directStellarConduct',
+      'directStellarSwirl',
+      'directLunarCrystallize',
+      'reactionLunarCrystallize',
+    ] as const)
+      expect(hitReaction(at(['skill', 'dmg'], { tag }))).toBeUndefined()
+    for (const node of [
+      'stellarswirl',
+      'stellarswirl_vortex2',
+      'stellarconduct',
+      'lunarcharged',
+      'lunarbloom',
+      'lunarcrystallize',
+    ])
+      expect(hitReaction(at(['reaction', node]))).toBeUndefined()
+  })
+
+  it('none for a plain hit, or a reaction it has no name for', () => {
+    expect(hitReaction(at(['normal', '0'], { tag: 'normal' }))).toBeUndefined()
+    expect(hitReaction(at(['reaction', 'polestarStacks']))).toBeUndefined()
+  })
+
+  it('an amplifying reaction’s multiplier by its trigger, none for an additive one', () => {
+    expect(amplifiedBy({ reaction: 'vaporize', element: 'pyro' })).toBe(1.5)
+    expect(amplifiedBy({ reaction: 'vaporize', element: 'hydro' })).toBe(2)
+    expect(amplifiedBy({ reaction: 'melt', element: 'pyro' })).toBe(2)
+    expect(amplifiedBy({ reaction: 'melt', element: 'cryo' })).toBe(1.5)
+    expect(
+      amplifiedBy({ reaction: 'spread', element: 'dendro' })
+    ).toBeUndefined()
+  })
+
+  it('counts each reaction in the hits, in the order they first come', () => {
+    const hits = [
+      at(['reaction', 'overloaded'], { t: 10 }),
+      at(['burst', 'dmg'], { t: 12, reaction: 'vaporize', element: 'pyro' }),
+      at(['reaction', 'overloaded'], { t: 30 }),
+      at(['normal', '0'], { t: 31, tag: 'normal' }),
+    ] as SimHit[]
+    expect(reactionCounts(hits).map((r) => [r.key, r.count])).toEqual([
+      ['overloaded', 2],
+      ['vaporize', 1],
+    ])
+  })
+})
+
+describe('the reaction summary', () => {
+  const pyronado = (t: number, reaction?: SimHit['reaction']) =>
+    ({
+      t,
+      characterKey: 'Xiangling',
+      path: ['burst', 'pyronadoDmg'],
+      label: 'Pyronado',
+      tag: 'burst',
+      element: 'pyro',
+      ...(reaction && { reaction }),
+    }) as SimHit
+  const overloaded = (t: number, characterKey: CharacterKey) =>
+    ({
+      t,
+      characterKey,
+      path: ['reaction', 'overloaded'],
+      label: 'Overloaded',
+      tag: 'other',
+      element: 'pyro',
+    }) as SimHit
+  // (Hydro on the enemy from frame 0 to 100, then none)
+  const sim = {
+    auras: [
+      { t: 0, auras: { hydro: 1 } },
+      { t: 100, auras: {} },
+    ],
+  } as unknown as SimulationResult
+  const hits = [
+    pyronado(10, 'vaporize'),
+    pyronado(50),
+    pyronado(150),
+    overloaded(160, 'Xiangling'),
+    overloaded(170, 'RaidenShogun'),
+    overloaded(180, 'RaidenShogun'),
+  ]
+  const damage = (h: SimHit) => (h.path[0] === 'reaction' ? 100 : 1000)
+
+  it('per amplifying reaction: each attack’s hits that reacted, and why the others didn’t', () => {
+    const [vaporize] = reactionSummary(sim, hits, damage)
+    expect(vaporize).toMatchObject({ key: 'vaporize', count: 1, damage: 1000 })
+    expect(vaporize.attacks).toEqual([
+      {
+        characterKey: 'Xiangling',
+        label: 'Pyronado',
+        element: 'pyro',
+        hits: 3,
+        reacted: 1,
+        noAura: 1,
+        other: 1,
+      },
+    ])
+  })
+
+  it('per reaction with its own damage: who set it off, most damage first', () => {
+    const overloadedRow = reactionSummary(sim, hits, damage)[1]
+    expect(overloadedRow).toMatchObject({
+      key: 'overloaded',
+      count: 3,
+      damage: 300,
+    })
+    expect(overloadedRow.triggers).toEqual([
+      { characterKey: 'RaidenShogun', count: 2, damage: 200 },
+      { characterKey: 'Xiangling', count: 1, damage: 100 },
+    ])
+  })
+
+  it('without the aura log, a miss is not said to have found no aura', () => {
+    const [vaporize] = reactionSummary({} as SimulationResult, hits)
+    expect(vaporize.attacks[0]).toMatchObject({ noAura: 0, other: 2 })
   })
 })

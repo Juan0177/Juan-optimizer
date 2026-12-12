@@ -1,3 +1,4 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext, SimCountedBuff } from '../types'
 import { defineKit } from '../types'
 import {
@@ -57,22 +58,48 @@ const kurageSnapshot = (at: { t: number; onField: SimContext['onField'] }) =>
   ).map((stat) => ({ stat, path: ['total', stat], ...at }))
 
 /**
+ * A heal of hers: with C2, each member at 50% HP or less as it comes gets the node with C2's bonus
+ * (the game picks its low-HP heal per member; kqmsim burst.go, skill.go)
+ */
+function kokomiHeal(
+  c: SimContext,
+  talent: 'skill' | 'burst',
+  targets: readonly CharacterKey[],
+  label: string
+) {
+  const low =
+    c.constellation('SangonomiyaKokomi') >= 2
+      ? targets.filter((m) => (c.hpRatio(m) ?? 1) <= 0.5)
+      : []
+  const rest = targets.filter((m) => !low.includes(m))
+  if (rest.length)
+    c.hit(0, {
+      path: ['_heal', talent, 'heal'],
+      tag: 'other',
+      element: 'hydro',
+      healTargets: rest,
+      label,
+    })
+  if (low.length)
+    c.hit(0, {
+      path: ['_heal', 'constellation2', `${talent}Heal`],
+      tag: 'other',
+      element: 'hydro',
+      healTargets: low,
+      label: `${label} (C2)`,
+    })
+}
+
+/**
  * The Garment's Normal and Charged Attack hits heal the party (once per attack); C6: when a healed
- * member has 80%+ HP (assumed without HP tracking), Hydro DMG +40% for 4 s (the game text; gcsim
- * gives 8 s)
+ * member has 80%+ HP before the heal (the game's heal picks it per member; kqmsim checks after),
+ * Hydro DMG +40% for 4 s (the game; gcsim gives 8 s)
  */
 function garmentHeal(c: SimContext, s: KokomiState) {
   if (c.now >= s.burstEnd) return
-  c.hit(0, {
-    path: ['_heal', 'burst', 'heal'],
-    tag: 'other',
-    element: 'hydro',
-    healTargets: [...c.members],
-    label: 'Ceremonial Garment (Heal)',
-  })
+  kokomiHeal(c, 'burst', c.members, 'Ceremonial Garment (Heal)')
   if (c.constellation('SangonomiyaKokomi') < 6) return
-  if (c.healthTracked && !c.members.some((m) => (c.hpRatio(m) ?? 1) >= 0.8))
-    return
+  if (!c.members.some((m) => (c.hpRatio(m) ?? 1) >= 0.8)) return
   // (after the healing hit: that hit does not get it)
   c.buff('SangonomiyaKokomi', ['SangonomiyaKokomi', 'c6'], 'on', 1, 4 * 60 + 1)
 }
@@ -110,6 +137,11 @@ export const kit = defineKit({
     away: false,
     c4Ready: -1,
   }),
+  // (C2's bonus goes to the members low enough: kokomiHeal, not the sheet's switch)
+  onStart(ctx) {
+    if (ctx.constellation('SangonomiyaKokomi') >= 2)
+      ctx.state('SangonomiyaKokomi', ['SangonomiyaKokomi', 'c2'], '')
+  },
   act(ctx, s: KokomiState, action, previous) {
     const swapped = s.away
     s.away = false
@@ -202,23 +234,11 @@ export const kit = defineKit({
           if (turretReady(s.particles, 'kurage', c.now, 60))
             turretParticles(c, 0, 0.67, 'SangonomiyaKokomi')
           // each tick heals the active character
-          c.hit(0, {
-            path: ['_heal', 'skill', 'heal'],
-            tag: 'other',
-            element: 'hydro',
-            healTargets: [c.onField],
-            label: 'Bake-Kurage (Heal)',
-          })
+          kokomiHeal(c, 'skill', [c.onField], 'Bake-Kurage (Heal)')
           c.at(120, tick)
         }
         ctx.at(24, (c) =>
-          c.hit(0, {
-            path: ['_heal', 'skill', 'heal'],
-            tag: 'other',
-            element: 'hydro',
-            healTargets: [c.onField],
-            label: 'Bake-Kurage (Heal)',
-          })
+          kokomiHeal(c, 'skill', [c.onField], 'Bake-Kurage (Heal)')
         )
         ctx.at(150, tick)
         return {

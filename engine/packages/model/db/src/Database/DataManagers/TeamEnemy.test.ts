@@ -4,6 +4,7 @@ import type { TeamEnemy } from './TeamEnemy'
 import {
   keepCustomEnemy,
   restoreCustomEnemy,
+  validateFightSettings,
   validateTeamEnemy,
 } from './TeamEnemy'
 
@@ -81,5 +82,23 @@ describe('the custom enemy while a boss is set', () => {
     expect(team?.enemyPreset).toBeUndefined()
     expect(team?.customEnemy).toBeUndefined()
     expect(team?.enemyOverride.pyro_enemyRes_).toBe(10)
+  })
+})
+
+describe('starting HP in the fight settings', () => {
+  it('keeps members’ starting HP between 1% and 99.9% (full is left out) and drops the rest', () => {
+    expect(
+      validateFightSettings({
+        startHp: {
+          HuTao: 40.04,
+          Xingqiu: 100,
+          Yelan: 0,
+          NotACharacter: 50,
+          Zhongli: 'low',
+          Furina: 1,
+        },
+      })
+    ).toEqual({ startHp: { HuTao: 40, Furina: 1 } })
+    expect(validateFightSettings({ startHp: { Xingqiu: 100 } })).toBe(undefined)
   })
 })

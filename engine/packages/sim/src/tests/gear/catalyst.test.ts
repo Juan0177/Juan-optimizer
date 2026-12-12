@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import type { RotationActionKind } from '../../parse'
 import { parseRotation } from '../../parse'
 import { simulateRotation } from '../../simulate'
-import type { HitTag, KitModel, SimContext } from '../../types'
+import type {
+  HitTag,
+  KitModel,
+  RotationCalculation,
+  SimContext,
+} from '../../types'
 
 /**
  * Weapon audit batch catalyst1: the rotation opens each weapon's own conditional from its trigger
@@ -329,7 +334,8 @@ describe('procs of weapons/catalyst2.ts', () => {
     text: string,
     weapon: string,
     emits: { Klee?: Emits; Bennett?: Emits },
-    refinement = 1
+    refinement = 1,
+    calculate?: RotationCalculation
   ) => {
     const sim = simulateRotation({
       rotation: parseRotation(
@@ -347,6 +353,7 @@ describe('procs of weapons/catalyst2.ts', () => {
       },
       reactions: { onHit() {} },
       gear: { Klee: { weapon, refinement } },
+      calculate,
     })
     const start = sim.actions[0].start
     const of = (cond: string) =>
@@ -503,16 +510,24 @@ describe('procs of weapons/catalyst2.ts', () => {
   })
 
   describe('Flowing Purity', () => {
-    it('the Skill: 15 s, once per 10 s; the Bond cleared by a heal: 15 s more', () => {
-      const r = play('Klee E W1 E -> Bennett E W16', 'FlowingPurity', {
-        Bennett: { skill: [[0, heal(['Klee', 'Bennett'])]] },
-      })
+    it('the Skill: 15 s, once per 10 s; the Bond cleared by a heal (tracked HP): 15 s more', () => {
+      // (Max HP 20,000: its Bond of 4,800 cleared by a 6,000 heal)
+      const calculate: RotationCalculation = (_k, path) =>
+        path.join('.') === 'total.hp' ? 20000 : path[0] === 'total' ? 0 : 6000
+      const r = play(
+        'Klee E W1 E -> Bennett E W16',
+        'FlowingPurity',
+        { Bennett: { skill: [[0, heal(['Klee', 'Bennett'])]] } },
+        1,
+        calculate
+      )
       const [h] = r.times('_heal.skill.heal')
       expect(r.declared('afterSkill')).toBe(true)
       expect(r.on('afterSkill')).toEqual([['on', 0, 900]])
       expect(r.on('bond')).toEqual([['on', h, h + 900]])
       // (its Bond of Life changes: given by the Skill, cleared by the heal)
-      expect(r.times('_marker.bondOfLife')).toEqual([0, h])
+      expect(r.times('_marker.bondOfLife.gain')).toEqual([0])
+      expect(r.times('_marker.bondOfLife.clear')).toEqual([h])
     })
     it('no healer: the Bond is never cleared', () => {
       const r = play('Klee E W16', 'FlowingPurity', {})

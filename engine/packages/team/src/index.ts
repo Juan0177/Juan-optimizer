@@ -30,6 +30,7 @@ export { itemConditionals } from './itemConditionals'
 export { KQM_COUNTED, KQM_REPEATS, writtenKqmReplay } from './kqmReplay'
 export type { RunAttackState } from './lowHpUptime'
 export {
+  enemyHpStates,
   playedAttackStates,
   WOLFS_GRAVESTONE,
   withAttackStates,
@@ -63,7 +64,7 @@ export {
   teamRuleConditionals,
   teamRuleOptions,
 } from './ruleConditionals'
-export { tabStartsWithoutEnergy } from './teamEnemy'
+export { tabStartHp, tabStartsWithoutEnergy } from './teamEnemy'
 export { writtenTeamReplay } from './teamReplay'
 export type { AttackHitData, TeamOptHit } from './teamRotationHits'
 export {

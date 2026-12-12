@@ -171,6 +171,7 @@ import { ResultLayoutSwitch } from './ResultLayoutSwitch'
 import { elementColor, RunMembers, useElementColor } from './RunMembers'
 import { useResultView } from './resultView'
 import { conditionsKey } from './rotationConditionsStore'
+import { enemyPrint } from './rotationReplay'
 import {
   kqmRotationId,
   playedRotationKey,
@@ -319,6 +320,7 @@ function useRotationEnergy(
     keys,
     weapons,
     handSet,
+    enemyPrint(team, true),
   ])
   // (shown again with nothing it reads changed: the last replay at once)
   const [cached] = useState(() =>

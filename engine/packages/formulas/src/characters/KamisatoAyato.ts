@@ -15,6 +15,7 @@ import {
   subscript,
   target,
 } from '@genshin-optimizer/gi/wr'
+import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
 import {
   customDmgNode,
@@ -147,7 +148,7 @@ export const c1Shun_dmg_ = infoMut(
   greaterEq(
     input.constellation,
     1,
-    equal(condC1OppHp, 'on', dm.constellation1.shunDmg_)
+    enemyHpUptime(condC1OppHp, 'on', dm.constellation1.shunDmg_)
   ),
   { unit: '%' }
 )

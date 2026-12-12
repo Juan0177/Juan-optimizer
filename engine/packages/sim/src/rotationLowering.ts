@@ -253,6 +253,7 @@ function same(a: RotationAction, b: RotationAction) {
     'weakspot',
     'height',
     'collision',
+    'pickup',
     'movement',
     'walk',
     'outOfRange',

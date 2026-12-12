@@ -3,7 +3,12 @@ import type { HitlagEnd } from './rotationAttacks'
 import { extendHitlagEnd, refKey, windowsValue } from './rotationAttacks'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
-import type { SimBuffOwner, SimBuffWindow, SimHit } from './types'
+import type {
+  SimBuffOwner,
+  SimBuffWindow,
+  SimHit,
+  TalentIndices,
+} from './types'
 
 /**
  * The buff states a calculation reads at a frame (`snapshotAt`), indexed as windows and hits
@@ -18,13 +23,25 @@ export type SnapshotRef = {
   windows: SimBuffWindow[]
 }
 
+const TALENT_INDEX = new Map<string, keyof TalentIndices>([
+  ['autoIndex', 'auto'],
+  ['skillIndex', 'skill'],
+  ['burstIndex', 'burst'],
+])
+
 /**
  * What the team's stats are at a frame: the buff windows and states each member has then, indexed
  * as the simulation goes
  */
 export function createSimSnapshots(
   timeline: SimTimeline,
-  { calculate }: { calculate: SimulationRequest['calculate'] }
+  {
+    calculate,
+    talents,
+  }: {
+    calculate: SimulationRequest['calculate']
+    talents?: SimulationRequest['talents']
+  }
 ) {
   const { hits, live, windows } = timeline
 
@@ -99,7 +116,13 @@ export function createSimSnapshots(
     return { t, onField: live.onField, states }
   }
   const calculateAt = (t: number, member: CharacterKey, path: string[]) => {
-    if (!calculate) return undefined
+    if (!calculate) {
+      // (talent levels, the one stat kits read that needs no team stats)
+      const talent = path[0] === 'total' && TALENT_INDEX.get(path[1] ?? '')
+      return talent && path.length === 2
+        ? talents?.[member]?.[talent]
+        : undefined
+    }
     return calculate(member, path, snapshotAt(t, member).states, live.onField)
   }
 

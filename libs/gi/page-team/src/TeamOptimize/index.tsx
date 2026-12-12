@@ -31,14 +31,13 @@ import type {
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
+  enemyHpStates,
   teamEnergyAuto,
   teamOptBonusStats,
   teamOptCurrentWeapons,
   teamOptMembers,
   teamStatFilters,
   withAttackStates,
-  wolfsGravestoneStates,
-  wolfsGravestoneUptime,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -997,22 +996,16 @@ export default function TeamBuildWorkspace({
       cocoonNow,
     ]
   )
-  // Wolf's Gravestone's passive (enemies under 30% HP) for the share of the fight it is on against
-  // the team's enemy, from the fight shown (the equipped builds', or the KQM result's): every
-  // attack of a run gets it. Without HP its member's own switch stays (KQM: off).
+  // The bonuses on the enemy's HP (Wolf's Gravestone under 30%, Brave Heart above 50%, Albedo,
+  // Diluc, Eula, Ayato, Razor and Yanfei's) for the share of the fight they are on against the
+  // team's enemy, from the fight shown (the equipped builds', or the KQM result's): every attack of
+  // a run gets them. Without HP each member's own switch stays (KQM: off).
   const lowHp = useMemo(() => {
-    const wolf = wolfsGravestoneUptime(
+    const states = enemyHpStates(
+      members.map((m) => m.characterKey),
       enemyTeam && fightNow ? enemyFight(enemyTeam, fightNow) : undefined
     )
-    return wolf
-      ? {
-          wolf,
-          states: wolfsGravestoneStates(
-            members.map((m) => m.characterKey),
-            wolf.state
-          ),
-        }
-      : undefined
+    return states ? { states } : undefined
   }, [enemyTeam, fightNow, members])
   attackStatesNow.current = lowHp?.states
   const recalculateDps = () => {

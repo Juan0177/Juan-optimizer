@@ -135,7 +135,9 @@ function resourceTracks(
       else segments.push({ start, end, value, ...(w.text && { text: w.text }) })
     }
     if (segments.every((s) => +s.value === 0)) return []
-    const { owner, name, max, about } = list[list.length - 1]
+    const { owner, name, about } = list[list.length - 1]
+    // (a meter whose scale grows with it, Bond of Life's: its largest)
+    const max = Math.max(...list.map((w) => w.max))
     return [
       {
         key: `resource|${key}`,
@@ -258,6 +260,212 @@ export const damagingHits = (sim: SimulationResult): SimHit[] =>
       h.t >= sim.start &&
       h.t <= sim.start + sim.frames
   )
+
+/** A reaction as the timeline marks it */
+export interface HitReaction {
+  /** What the legend counts it as: the reaction, a Swirl by its element ('hydroSwirl') */
+  key: string
+  /** Its colour's key in the theme's palette ('vaporize', 'swirl', 'lunarcharged'…) */
+  palette: string
+  /** The elements that meet in it, as the legend shows them */
+  elements: readonly string[]
+  /** The reaction's own damage (Overloaded, a Swirl…), not a hit it amplified (Vaporize, Spread…) */
+  own: boolean
+}
+
+/** The amplifying and additive reactions' elements (Spread and Aggravate: on Quicken) */
+const AMPLIFIED: Record<string, readonly string[]> = {
+  vaporize: ['pyro', 'hydro'],
+  melt: ['pyro', 'cryo'],
+  spread: ['dendro', 'electro'],
+  aggravate: ['electro', 'dendro'],
+}
+/**
+ * The reactions that deal damage of their own, by the sim's reaction node. Not Lunar or Stellar
+ * reactions: in their teams nearly every hit is one, so their hits keep their own hue instead
+ */
+const OWN_DAMAGE: Record<string, readonly string[]> = {
+  overloaded: ['pyro', 'electro'],
+  superconduct: ['cryo', 'electro'],
+  electrocharged: ['electro', 'hydro'],
+  burning: ['pyro', 'dendro'],
+  bloom: ['dendro', 'hydro'],
+  hyperbloom: ['electro', 'dendro'],
+  burgeon: ['pyro', 'dendro'],
+  shattered: ['cryo', 'geo'],
+}
+
+/** The reaction a hit is part of: one it amplified, or the reaction's own damage */
+export function hitReaction(
+  hit: Pick<SimHit, 'path' | 'reaction'>
+): HitReaction | undefined {
+  if (hit.reaction)
+    return {
+      key: hit.reaction,
+      palette: hit.reaction,
+      elements: AMPLIFIED[hit.reaction] ?? [],
+      own: false,
+    }
+  if (hit.path[0] !== 'reaction') return undefined
+  const node = hit.path[1] ?? ''
+  const swirled = /^([a-z]+)Swirl$/.exec(node)?.[1]
+  if (swirled)
+    return {
+      key: node,
+      palette: 'swirl',
+      elements: ['anemo', swirled],
+      own: true,
+    }
+  const elements = OWN_DAMAGE[node]
+  return elements
+    ? { key: node, palette: node, elements, own: true }
+    : undefined
+}
+
+/**
+ * The two elements a reaction's glyph shows: an amplified hit's own element, then the one it met;
+ * a reaction's own damage, its pair
+ */
+export function reactionElements(
+  hit: Pick<SimHit, 'element'>,
+  reaction: HitReaction
+): readonly [string, string] {
+  const [a = hit.element, b = a] = reaction.own
+    ? reaction.elements
+    : [hit.element, ...reaction.elements.filter((e) => e !== hit.element)]
+  return [a, b]
+}
+
+/** An amplifying reaction's multiplier, by its trigger's element (additive ones: none) */
+export function amplifiedBy(hit: Pick<SimHit, 'reaction' | 'element'>) {
+  if (hit.reaction === 'vaporize') return hit.element === 'pyro' ? 1.5 : 2
+  if (hit.reaction === 'melt') return hit.element === 'pyro' ? 2 : 1.5
+  return undefined
+}
+
+/** The auras an amplified hit needs, by the reaction and the hit's element */
+const NEEDS: Record<string, Partial<Record<string, readonly AuraKey[]>>> = {
+  vaporize: { pyro: ['hydro'], hydro: ['pyro', 'burning'] },
+  melt: { pyro: ['cryo', 'frozen'], cryo: ['pyro', 'burning'] },
+  spread: { dendro: ['quicken'] },
+  aggravate: { electro: ['quicken'] },
+}
+
+/** An attack that amplifies a reaction: its hits, those that did, and why the others didn't */
+export interface ReactionAttack {
+  characterKey: CharacterKey
+  label: string
+  element: SimHit['element']
+  hits: number
+  reacted: number
+  /** Hits that found none of the auras it needs on the enemy (with the aura log) */
+  noAura: number
+  /** Hits that found the aura but didn't react: their element on cooldown, or another took it */
+  other: number
+}
+
+/** A reaction in a play: how many, their damage, and who or what set them off */
+export interface ReactionRow extends HitReaction {
+  count: number
+  damage: number
+  /** For a reaction a hit amplifies: its attacks, most hits first */
+  attacks: ReactionAttack[]
+  /** For a reaction's own damage: who set it off, most damage first */
+  triggers: { characterKey: CharacterKey; count: number; damage: number }[]
+}
+
+/**
+ * The reactions in a play's hits (`damagingHits`), in order of first appearance; `damage`: each
+ * hit's (absent: none counted). Why a hit didn't react comes from the enemy's aura log
+ * (`auraTimeline`); without it every miss counts as `other`.
+ */
+export function reactionSummary(
+  sim: SimulationResult,
+  hits: readonly SimHit[],
+  damage?: (hit: SimHit) => number | undefined
+): ReactionRow[] {
+  const rows = new Map<string, ReactionRow>()
+  const logged = !!sim.auras?.length
+  for (const hit of hits) {
+    const reaction = hitReaction(hit)
+    if (!reaction) continue
+    const row = rows.get(reaction.key) ?? {
+      ...reaction,
+      count: 0,
+      damage: 0,
+      attacks: [],
+      triggers: [],
+    }
+    row.count++
+    const d = damage?.(hit) ?? 0
+    row.damage += d
+    if (reaction.own) {
+      const by = row.triggers.find((x) => x.characterKey === hit.characterKey)
+      if (by) {
+        by.count++
+        by.damage += d
+      } else
+        row.triggers.push({
+          characterKey: hit.characterKey,
+          count: 1,
+          damage: d,
+        })
+    }
+    rows.set(reaction.key, row)
+  }
+  // (an amplified reaction's attacks: every hit of an attack that reacted at least once)
+  for (const row of rows.values()) {
+    const needs = NEEDS[row.key]
+    if (!needs) continue
+    const attacks = new Map<string, ReactionAttack>()
+    for (const hit of hits) {
+      if (hit.reaction === row.key) {
+        const key = `${hit.characterKey}|${hit.label}`
+        if (!attacks.has(key))
+          attacks.set(key, {
+            characterKey: hit.characterKey,
+            label: hit.label,
+            element: hit.element,
+            hits: 0,
+            reacted: 0,
+            noAura: 0,
+            other: 0,
+          })
+      }
+    }
+    for (const hit of hits) {
+      const attack = attacks.get(`${hit.characterKey}|${hit.label}`)
+      if (!attack || hitReaction(hit)?.own) continue
+      attack.hits++
+      if (hit.reaction === row.key) attack.reacted++
+      else if (
+        logged &&
+        !(needs[hit.element] ?? []).some((aura) =>
+          aurasAt(sim, hit.t).includes(aura)
+        )
+      )
+        attack.noAura++
+      else attack.other++
+    }
+    row.attacks = [...attacks.values()].sort((a, b) => b.hits - a.hits)
+  }
+  for (const row of rows.values())
+    row.triggers.sort((a, b) => b.damage - a.damage)
+  return [...rows.values()]
+}
+
+/** The reactions among some hits, each with how many there are, in order of first appearance */
+export function reactionCounts(hits: readonly SimHit[]) {
+  const counts = new Map<string, HitReaction & { count: number; hit: SimHit }>()
+  for (const hit of hits) {
+    const reaction = hitReaction(hit)
+    if (!reaction) continue
+    const known = counts.get(reaction.key)
+    if (known) known.count++
+    else counts.set(reaction.key, { ...reaction, count: 1, hit })
+  }
+  return [...counts.values()]
+}
 
 /**
  * The damage of the hits in a stretch of the timeline (frames `from` to `to`, both included): in

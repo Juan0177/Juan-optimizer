@@ -65,6 +65,8 @@ interface EscoffierState {
   /** C6: Special-Grade Frozen Parfait triggers left, and its ICD ends (frame) */
   c6Count: number
   c6IcdEnd: number
+  /** C4's extra heals: their chance accumulated over the Rehab Diet heals (the expected ones) */
+  c4Chance: number
 }
 
 /** A4: the shred from a Skill or Burst hit, `delay` frames from now */
@@ -81,6 +83,7 @@ export const kit = defineKit({
     bladeIcdEnd: 0,
     c6Count: 0,
     c6IcdEnd: 0,
+    c4Chance: 0,
   }),
   act(ctx, s: EscoffierState, action, previous) {
     const c = ctx.constellation('Escoffier')
@@ -197,8 +200,10 @@ export const kit = defineKit({
           weight: ctx.members.length,
           label: 'Scoring Cuts (Heal)',
         })
-        // C4: each Rehab Diet heal restores 2 Energy to Escoffier at her CRIT Rate's chance, 7
-        // times a Burst (counted by its expected triggers)
+        // C4: each Rehab Diet heal, at her CRIT Rate's chance, heals once more and restores 2
+        // Energy to Escoffier, 7 times a Burst (counted by its expected triggers). The extra heal
+        // is the Rehab Diet heal again (the game's C4 handler applies its heal trigger twice;
+        // kqmsim adds 100% ATK to the one heal)
         let c4Left = 7
         for (let i = 0; i < 9 + (c >= 4 ? 6 : 0); i++)
           ctx.at(157 + Math.ceil(58.5 * i), (c2) => {
@@ -215,6 +220,16 @@ export const kit = defineKit({
               flatEnergy(c2, 0, 2 * procs, 'Escoffier C4', {
                 owner: 'Escoffier',
               })
+              s.c4Chance += procs
+              if (s.c4Chance >= 1 - 1e-9) {
+                s.c4Chance -= 1
+                c2.hit(0, {
+                  path: ['_heal', 'passive1', 'heal'],
+                  tag: 'other',
+                  element: 'physical',
+                  label: 'Rehab Diet (C4)',
+                })
+              }
             }
           })
         ctx.hit(92, {

@@ -39,21 +39,12 @@ const A1_REACTIONS = [
 const A1_DUR = 30 * 60
 /** Equitable Judgment drains 8% of max HP every 30 frames from 40 frames in, while HP > 50% */
 const DRAIN_FIRST = 40
-const hpChanged = (c: SimContext) =>
-  c.hit(0, {
-    path: ['_marker', 'hpChange'],
-    tag: 'other',
-    element: 'hydro',
-    label: 'HP changed',
-  })
 
 interface NeuvilletteState {
   /** A1: each reaction's counted until (frame) */
   a1: Record<string, number>
   /** C1's base A1 stack was set */
   c1Set: boolean
-  /** His HP as a ratio of his max HP (Equitable Judgment's drain, the droplets' healing) */
-  hp: number
   /** Sourcewater Droplets: spawned at `at`, gone at `end` (frames) */
   droplets: { at: number; end: number }[]
   /** Spiritbreath Thorn's 10 s ICD: until (frame) */
@@ -68,27 +59,20 @@ interface NeuvilletteState {
   c4Until: number
 }
 
-/** His HP ratio: the party's tracked HP, or the kit's own model (his drains and droplets only) */
-const hpRatio = (c: SimContext, s: NeuvilletteState) =>
-  c.healthTracked ? (c.hpRatio('Neuvillette') ?? 1) : s.hp
-
-/** A4: Hydro DMG +0.6% per % of his current HP above 30% (the sheet's state: 1 to 50) */
-function a4State(c: SimContext, s: NeuvilletteState) {
-  const state = Math.min(50, Math.round(hpRatio(c, s) * 100 - 30))
+/**
+ * A4 (tracked HP): Hydro DMG +0.6% per % of his current HP above 30% (the sheet's state: 1 to 50);
+ * without HP tracking, the team's conditional
+ */
+function a4State(c: SimContext) {
+  const ratio = c.hpRatio('Neuvillette')
+  if (ratio === undefined) return
+  const state = Math.min(50, Math.round(ratio * 100 - 30))
   c.state('Neuvillette', ['Neuvillette', 'a4Hp'], state >= 1 ? `${state}` : '')
 }
 
-/** A droplet absorbed: it heals him 16% of his Max HP 5 frames later (C4: then a new droplet) */
-function absorbDroplet(c: SimContext, s: NeuvilletteState, delay: number) {
-  c.at(delay + 5, (c2) => {
-    if (c2.healthTracked) c2.healPercent('Neuvillette', 0.16, ['Neuvillette'])
-    else {
-      if (s.hp < 1) hpChanged(c2)
-      s.hp = Math.min(1, s.hp + 0.16)
-      a4State(c2, s)
-      c4Droplet(c2, s)
-    }
-  })
+/** A droplet absorbed: it heals him 16% of his Max HP 5 frames later */
+function absorbDroplet(c: SimContext, delay: number) {
+  c.at(delay + 5, (c2) => c2.healPercent('Neuvillette', 0.16, ['Neuvillette']))
 }
 
 /** C4: healed on the field, a Sourcewater Droplet appears (once per 4 s) */
@@ -106,7 +90,6 @@ export const kit = defineKit({
   init: (): NeuvilletteState => ({
     a1: {},
     c1Set: false,
-    hp: 1,
     droplets: [],
     thornUntil: -1,
     c6Until: -1,
@@ -114,14 +97,16 @@ export const kit = defineKit({
     animEnd: -1,
     c4Until: -1,
   }),
-  onStart(ctx, s: NeuvilletteState) {
-    a4State(ctx, s)
+  onStart(ctx) {
+    a4State(ctx)
   },
-  // his HP from any source (healing, Furina's Salon, his own drain) moves A4; C4 on a heal
+  // his HP from any source (healing, Furina's Salon, his own drain) moves A4; C4 on any heal he
+  // receives, at full HP too
   onHpChange(ctx, s: NeuvilletteState, change) {
     if (change.characterKey !== 'Neuvillette') return
-    a4State(ctx, s)
-    if (change.kind === 'heal' && change.amount > 0) c4Droplet(ctx, s)
+    a4State(ctx)
+    if (change.kind === 'heal' && change.amount + change.overheal > 0)
+      c4Droplet(ctx, s)
   },
   act(ctx, s: NeuvilletteState, action, previous) {
     const swapped = s.away
@@ -172,7 +157,7 @@ export const kit = defineKit({
             .sort((x, y) => x.end - y.end)
         const picked = alive(start).slice(0, 3)
         s.droplets = s.droplets.filter((d) => !picked.includes(d))
-        for (const _droplet of picked) absorbDroplet(ctx, s, start)
+        for (const _droplet of picked) absorbDroplet(ctx, start)
         // C4: his own droplet heals spawn a droplet (once per 4 s), for C6 to absorb
         if (c >= 4 && picked.length && ctx.now + start + 5 >= s.c4Until) {
           s.c4Until = ctx.now + start + 5 + 241
@@ -215,17 +200,10 @@ export const kit = defineKit({
           }
           if (waves[waves.length - 1] !== dur) waves.push(dur)
         }
-        for (const t of absorbed) absorbDroplet(ctx, s, first + t)
+        for (const t of absorbed) absorbDroplet(ctx, first + t)
         // the judgment drains 8% of his max HP every 30 frames while his HP is above 50%
         for (let d = DRAIN_FIRST; d <= dur; d += 30)
-          ctx.at(first + d, (c2) => {
-            if (c2.healthTracked) c2.drainHp('Neuvillette', 0.08, 0.5)
-            else if (s.hp > 0.5) {
-              s.hp -= 0.08
-              hpChanged(c2)
-              a4State(c2, s)
-            }
-          })
+          ctx.at(first + d, (c2) => c2.drainHp('Neuvillette', 0.08, 0.5))
         for (const w of waves) {
           const t = first + w
           ctx.hit(t, {
@@ -255,7 +233,7 @@ export const kit = defineKit({
         const base = first + dur
         if (!ctx.healthTracked)
           ctx.note(
-            'Neuvillette: his HP (A4) follows his own drains and droplets only; heals and drains from other members are not counted without HP tracking'
+            'Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional'
           )
         return {
           frames: base + 51,

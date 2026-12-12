@@ -86,6 +86,29 @@ interface DehyaState {
   c6Count: number
   c6Ready: number
   c6Chance: number
+  /** A4's 20 s cooldown ends (frame) */
+  a4Ready: number
+}
+
+/**
+ * A4: below 40% HP she heals 20% of her Max HP, then 6% every 2 s for 10 s (on her clock), once per
+ * 20 s (kqmsim dehya/asc.go: checked as she loses HP; starting below 40% counts)
+ */
+function a4(ctx: SimContext, s: DehyaState) {
+  if (ctx.now < s.a4Ready) return
+  s.a4Ready = ctx.now + 1200
+  const heal = (c: SimContext, node: string) =>
+    c.hit(0, {
+      characterKey: 'Dehya',
+      path: ['_heal', 'passive2', node],
+      tag: 'other',
+      element: 'pyro',
+      healTargets: ['Dehya'],
+      label: 'Stalwart and True (A4 Heal)',
+    })
+  heal(ctx, 'initialHeal')
+  for (let k = 1; k <= 5; k++)
+    ctx.atCharacter('Dehya', 120 * k, (c) => heal(c, 'dotHeal'))
 }
 
 /** The offensive stats a gcsim snapshot fixes (statSnapshots at `snap`) */
@@ -257,7 +280,20 @@ export const kit = defineKit({
     c6Count: 0,
     c6Ready: -1,
     c6Chance: 0,
+    a4Ready: -1,
   }),
+  onStart(ctx, s: DehyaState) {
+    if ((ctx.hpRatio('Dehya') ?? 1) < 0.4) a4(ctx, s)
+  },
+  onHpChange(ctx, s: DehyaState, change) {
+    if (
+      change.characterKey === 'Dehya' &&
+      change.kind === 'drain' &&
+      change.amount > 0 &&
+      change.after < 0.4
+    )
+      a4(ctx, s)
+  },
   // In Blazing Lioness her normal attack and E are Roaring Barrage, her dash can be jump-cancelled
   // and a jump in that window is Incineration Drive; with her field up, her E is Ranging Flame.
   // Each has frames of its own

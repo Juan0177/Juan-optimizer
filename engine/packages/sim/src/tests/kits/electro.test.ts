@@ -44,9 +44,11 @@ describe('Clorinde kit', () => {
     const sim = playOnce('Clorinde E N3 E W1')
     expect(
       sim.hits
-        .filter((h) => h.label === 'Impale the Night (Bond of Life)')
-        .map((h) => h.path.slice(2))
-    ).toEqual([['loss', 'clear']])
+        .filter(
+          (h) => h.path[1] === 'bondOfLife' && h.bondChange?.kind === 'loss'
+        )
+        .map((h) => [h.path[2], h.bondChange?.after])
+    ).toEqual([['clear', 0]])
   })
 })
 

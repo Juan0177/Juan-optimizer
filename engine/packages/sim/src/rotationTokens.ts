@@ -21,6 +21,9 @@ const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 /** Members whose Skill can recall their summon while it is out ("E[recast]") */
 const SKILL_RECAST: Partial<Record<CharacterKey, true>> = { Fischl: true }
 
+/** Members whose dash picks up their Skill's drops ("D[pickup=2]"), and the most out at once */
+const DASH_PICKUP: Partial<Record<CharacterKey, number>> = { TravelerHydro: 4 }
+
 /** The most Normal Attacks one "N" plays (past its member's string, the string starts again) */
 export const MOST_NORMALS = 20
 
@@ -308,6 +311,7 @@ const SETTING_FIELD: Partial<
     | 'cancel'
     | 'weakspot'
     | 'collision'
+    | 'pickup'
   >
 > = {
   movement: 'movement',
@@ -319,6 +323,8 @@ const SETTING_FIELD: Partial<
   early_cancel: 'cancel',
   weakspot: 'weakspot',
   collision: 'collision',
+  pickup: 'pickup',
+  pickup_droplets: 'pickup',
 }
 
 /** One "[setting]" after an action, checked against the action and its member's kit */
@@ -423,6 +429,20 @@ function applySetting(
       const on = flag(value)
       if (!plainCharge || on === undefined) return ignored()
       if (on) action.weakspot = true
+      return
+    }
+    case 'pickup':
+    case 'pickup_droplets': {
+      if (kind !== 'dash') return ignored()
+      const most = characterKey && DASH_PICKUP[characterKey]
+      const count = whole(value)
+      if (!most)
+        say(
+          `"${text}": only Hydro Traveler's dash picks up Sourcewater Droplets (played as D)`
+        )
+      else if (count === undefined || count > most)
+        say(`"${text}": 0 to ${most} Droplets (played as D, none picked up)`)
+      else if (count) action.pickup = count
       return
     }
     case 'collision': {
