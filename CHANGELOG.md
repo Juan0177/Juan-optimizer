@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.80.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.5) (2026-12-13)
+
+### Improved
+
+- KQM: runs finish faster, up to nearly twice as fast on some teams, with the same results.
+- KQM: runs use 20–30% less memory. Auto now runs two formula threads to leave memory for the search; pick more under Threads if your device has room.
+
 ## [v1.80.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.4) (2026-12-13)
 
 ### Fixed

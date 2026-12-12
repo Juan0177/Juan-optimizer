@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.80.5",
+    "date": "2026-12-13",
+    "improved": [
+      "KQM: runs finish faster, up to nearly twice as fast on some teams, with the same results.",
+      "KQM: runs use 20–30% less memory. Auto now runs two formula threads to leave memory for the search; pick more under Threads if your device has room."
+    ]
+  },
+  {
     "version": "1.80.4",
     "date": "2026-12-13",
     "fixed": [
