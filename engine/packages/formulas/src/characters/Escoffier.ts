@@ -4,6 +4,7 @@ import {
   constant,
   equal,
   greaterEq,
+  infoMut,
   input,
   percent,
   prod,
@@ -132,6 +133,11 @@ export const c1AfterSkillBurst_cryo_critDMG_ = greaterEq(
     )
   )
 )
+// (game files: the C1 CRIT DMG also counts on Stellar Swirl's Anemo part)
+export const c1AfterSkillBurst_stellarswirlAnemo_critDMG_ = infoMut(
+  { ...c1AfterSkillBurst_cryo_critDMG_ },
+  { path: 'stellarswirlAnemo_critDMG_' }
+)
 
 export const [condC2StacksPath, condC2Stacks] = cond(key, 'c2Stacks')
 export const c2Stacks_cryo_dmgIncDisp = greaterEq(
@@ -210,6 +216,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       cryo_enemyRes_: a4SkillBurstHit_cryo_enemyRes_,
       hydro_enemyRes_: a4SkillBurstHit_hydro_enemyRes_,
       cryo_critDMG_: c1AfterSkillBurst_cryo_critDMG_,
+      stellarswirlAnemo_critDMG_: c1AfterSkillBurst_stellarswirlAnemo_critDMG_,
       cryo_dmgInc: c2Stacks_cryo_dmgInc,
     },
   },

@@ -10,6 +10,7 @@ const {
   a4SkillBurstHit_hydro_enemyRes_,
   burstC5,
   c1AfterSkillBurst_cryo_critDMG_,
+  c1AfterSkillBurst_stellarswirlAnemo_critDMG_,
   c2Stacks_cryo_dmgIncDisp,
   condA4SkillBurstHit,
   condA4SkillBurstHitPath,
@@ -206,6 +207,9 @@ const sheet: TalentSheet = {
           fields: [
             {
               node: c1AfterSkillBurst_cryo_critDMG_,
+            },
+            {
+              node: c1AfterSkillBurst_stellarswirlAnemo_critDMG_,
             },
             {
               canShow: (data) =>
