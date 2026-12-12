@@ -1,6 +1,13 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  particleMarker,
+  templateJump,
+  turretReady,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xianyun, main as of 2026-11-10. */
 
@@ -120,6 +127,10 @@ interface XianyunState {
   /** C6: White Clouds at Dawn does not go on cooldown until c6End, for c6Uses more cycles */
   c6End: number
   c6Uses: number
+  /** The current cycle started without its cooldown (C6): its Driftcloud Wave drops no particles */
+  free: boolean
+  /** kqmsim's ICDs (gcsim statuses): a stack's loss, A4 per character, C4's heal */
+  clocks: Map<string, number>
 }
 
 /** A White Clouds cycle can start without its cooldown (C6 after the burst) */
@@ -158,6 +169,8 @@ export const kit = defineKit({
     away: false,
     c6End: -1,
     c6Uses: 0,
+    free: false,
+    clocks: new Map(),
   }),
   // C1: two charges of White Clouds at Dawn
   charges: (cons) => ({ skill: cons >= 1 ? 2 : 1 }),
@@ -244,8 +257,8 @@ export const kit = defineKit({
         let cooldown: ActionResult['cooldown']
         if (!cont) {
           s.presses = 0
-          if (ctx.constellation('Xianyun') >= 6 && c6Free(s, ctx.now))
-            s.c6Uses--
+          s.free = ctx.constellation('Xianyun') >= 6 && c6Free(s, ctx.now)
+          if (s.free) s.c6Uses--
           else cooldown = { key: 'skill', frames: 720 }
           // Skyladder: one hit per enemy per cycle. (gcsim only hits an enemy whose centre is
           // within 1.5 m of her: not the case for its standard target, so it never hits there)
@@ -288,12 +301,12 @@ export const kit = defineKit({
           label: 'Stars Gather at Dusk',
         })
         // 8 Adeptal Assistance stacks and the airborne buff, 16 s from the hit at 75 frames
-        // C6: White Clouds at Dawn goes on no cooldown for 16 s (8 cycles at most)
-        if (ctx.constellation('Xianyun') >= 6) {
-          s.c6End = ctx.now + 960
-          s.c6Uses = 8
-        }
+        // C6: White Clouds at Dawn goes on no cooldown for 16 s from it too (8 cycles at most)
         ctx.at(75, (c) => {
+          if (c.constellation('Xianyun') >= 6) {
+            s.c6End = c.now + 960
+            s.c6Uses = 8
+          }
           s.stacks = 8
           s.airEnd = c.now + 960
           c.state('Xianyun', ['Xianyun', '_airborne'], 'on')
@@ -348,6 +361,20 @@ export const kit = defineKit({
               },
             ],
           })
+          // 5 particles, unless the cycle was free (C6)
+          if (!s.free) particleMarker(ctx, at, 'Driftcloud Wave particles')
+          // C4: a party heal by the leaps used (5 s cooldown)
+          if (
+            ctx.constellation('Xianyun') >= 4 &&
+            turretReady(s.clocks, 'c4', ctx.now + at, 300)
+          )
+            ctx.hit(at, {
+              path: ['_heal', 'constellation4', `heal${s.presses}`],
+              tag: 'other',
+              element: 'anemo',
+              weight: ctx.members.length,
+              label: 'Mystery Millet Gourmet (C4 heal)',
+            })
           // A1: each hit gives the party a Storm Pinion for 20 s (4 at most, each on its own)
           ctx.buff('Xianyun', ['Xianyun', 'a1Stacks'], '1', at + 1, 1200, {
             max: 4,
@@ -415,16 +442,22 @@ export const kit = defineKit({
     s.lastE = false
   },
   onHit(ctx, s: XianyunState, hit) {
-    // Evaluate impact bonuses before consuming a stack, including the eighth impact.
+    // Evaluate impact bonuses before consuming a stack, including the eighth impact. One stack per
+    // plunge (kqmsim's 3-frame loss ICD: Kazuha's A1 hit and his plunge's are one plunge); A4 once
+    // per character every 0.4 s
     if (
       hit.characterKey === hit.onField &&
       (hit.tag === 'plunge' || /Low Plunge|High Plunge/.test(hit.label)) &&
       hit.applies &&
       (hit.durability ?? 25) > 0 &&
       s.stacks > 0 &&
-      ctx.now < s.airEnd
+      ctx.now < s.airEnd &&
+      turretReady(s.clocks, 'loss', ctx.now, 3)
     ) {
-      if (hit.tag === 'plunge')
+      if (
+        hit.tag === 'plunge' &&
+        turretReady(s.clocks, `a4${hit.characterKey}`, ctx.now, 24)
+      )
         (hit.states ??= []).push({
           owner: 'Xianyun',
           path: ['Xianyun', 'a4HasStacks'],

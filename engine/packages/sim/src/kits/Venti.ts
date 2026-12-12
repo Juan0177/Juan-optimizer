@@ -62,6 +62,9 @@ export const kit = defineKit({
   characterKey: 'Venti',
   element: 'anemo',
   source: `${GCSIM}/venti`,
+  // (the Secret Rite Swirl bonus goes to the member that swirled (hexSwirlRecipient), the Burst's
+  // multiplier by tick (burstHexBuff): the sheet's switch would add the bonus again)
+  simOnlyBuffs: () => [['Venti', 'lockBurstSwirl']],
   init: (): VentiState => ({
     burstFrom: -1,
     burstEnd: -1,

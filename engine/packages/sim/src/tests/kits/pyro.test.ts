@@ -793,3 +793,56 @@ describe('Amber (kqmsim internal/characters/amber)', () => {
     expect(frames(play('Amber E W4', ['Amber']), 'skill.dmg')).toEqual([])
   })
 })
+
+describe('Hu Tao (kqmsim internal/characters/hutao)', () => {
+  const huTao = (text: string) => play(text, ['HuTao', 'Xingqiu'])
+  const normal = (sim: ReturnType<typeof play>) =>
+    sim.hits.filter((h) => h.characterKey === 'HuTao' && h.path[0] === 'normal')
+  const stance = (h: ReturnType<typeof normal>[number]) =>
+    h.states?.find((s) => s.path[1] === 'GuideToAfterlifeVoyage')?.value
+
+  it('Paramita N5 and N6 pause her as the plain string does (attack.go ppAttackHitlagHaltFrame)', () => {
+    const sim = huTao('HuTao E N6 N1 W2')
+    const [n5] = hitFrames(sim, 'N5')
+    // kqmsim: N5 starts at 347 and hits at 362 and 375, N6 hits at 417, the next N1 starts at 468
+    expect(hitFrames(sim, 'N5 (hit 2)')[0] - n5).toBe(13)
+    expect(hitFrames(sim, 'N6')[0] - n5).toBe(55)
+    expect(sim.actions.at(-1)!.start - n5).toBe(106)
+  })
+
+  it('decides each Normal Attack hit’s element as it lands: Physical once Paramita is over (hutao.go Snapshot)', () => {
+    const sim = huTao('HuTao E W8.5 N6 W2')
+    const hits = normal(sim)
+    expect(hits.map((h) => h.element)).toEqual([
+      'pyro',
+      ...Array(6).fill('physical'),
+    ])
+    expect(hits.map(stance)).toEqual(['on', ...Array(6).fill('')])
+    expect(hits[0].statSnapshots?.length).toBe(1)
+    expect(hits[1].statSnapshots).toBeUndefined()
+  })
+
+  it('a Paramita CA after a written "N1 N1" takes the N2’s dash cancel (charge.go: the normal counter)', () => {
+    const dash = (text: string) => {
+      const acts = huTao(text).actions
+      const ca = acts.findIndex((a) => a.text === 'CA')
+      return acts[ca + 1].start - acts[ca].start
+    }
+    expect(dash('HuTao E N1 N1 CA D N1 W2')).toBe(4)
+    expect(dash('HuTao E N2 CA D N1 W2')).toBe(4)
+    expect(dash('HuTao E N1 CA D N1 W2')).toBe(1)
+  })
+})
+
+describe('Yanfei (game files: Avatar_FeiyanGadgetSkill_ExtraAttack_Damage)', () => {
+  it('counts a seal gained up to 6 frames before the Charged Attack’s hit, and A1 starts then', () => {
+    const sim = play('Yanfei N1 CA N1 CA N1 CA W2', ['Yanfei', 'Xingqiu'])
+    const charged = sim.hits.filter((h) => h.path[0] === 'charged')
+    // the N1's seal lands a frame after the CA starts (kqmsim: 0, 1, 1)
+    expect(charged.map((h) => h.path[1])).toEqual(['1', '1', '1'])
+    const a1 = sim.buffWindows.find(
+      (w) => w.path.join('.') === 'Yanfei.p1Seals' && w.value === '1'
+    )!
+    expect(a1.start).toBe(charged[0].t - 6)
+  })
+})

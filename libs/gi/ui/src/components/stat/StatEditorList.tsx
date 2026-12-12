@@ -506,6 +506,7 @@ const inputPremodKeyToGroupMap: Record<InputPremodKey, GroupKey> = {
   stellarconduct_reactionDmgInc: 'elem_dmgInc',
   stellarswirl_critRate_: 'reaction_crit',
   stellarswirl_critDMG_: 'reaction_crit',
+  stellarswirlAnemo_critDMG_: 'reaction_crit',
   stellarswirl_dmgInc: 'elem_dmgInc',
   stellarswirl_directDmgInc: 'elem_dmgInc',
   stellarswirl_reactionDmgInc: 'elem_dmgInc',

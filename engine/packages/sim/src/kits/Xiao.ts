@@ -1,6 +1,13 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  airbornePlunge,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+  withHitlag,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xiao, main as of 2026-11-10. */
 
@@ -54,6 +61,10 @@ const xiaoNormals: NormalHit[] = [
     frames: 79,
   },
 ]
+/** In Bane of All Evil N1's first hit has hitlag of its own (gcsim's Snapshot: 0.01 s) */
+const xiaoBurstNormals: NormalHit[] = xiaoNormals.map((hit, i) =>
+  i === 0 ? { ...hit, hitlag: [1, 5] } : hit
+)
 
 /** Bane of All Evil: 15 s, plus its 57-frame start */
 const BANE_FRAMES = 957
@@ -62,7 +73,7 @@ type Plunge = {
   hitmark: number
   collision: number
   frames: number
-  into: ActionResult['framesInto']
+  into: NonNullable<ActionResult['framesInto']>
 }
 /**
  * gcsim's plunge tables: in Bane of All Evil, from Xianyun's airborne jump, or both. (gcsim's low
@@ -125,6 +136,8 @@ interface XiaoState {
   /** A4: Lemniscatic Wind Cycling stacks, and the cast whose 7 s they run on */
   a4Stacks: number
   a4Tok: number
+  /** Frames his high plunge starts after the last jump's plunge cancel (the low plunge's) */
+  highLead: number
 }
 
 function endBurst(ctx: SimContext, s: XiaoState) {
@@ -143,18 +156,17 @@ export const kit = defineKit({
     qTok: -1,
     a4Stacks: 0,
     a4Tok: -1,
+    highLead: 0,
   }),
   // Lemniscatic Wind Cycling: 2 charges (3 at C1), recharged one after another
   charges: (cons) => ({ skill: cons >= 1 ? 3 : 2 }),
   // In Bane of All Evil his jump is the Yaksha's high jump; under Xianyun's Adeptal Assistance his
   // plunge is the assisted one (gcsim's tables from Xianyun): each with frames of its own
   variant(ctx, s: XiaoState, action) {
-    if (action.kind === 'jump' && s.inQ)
+    const assisted = ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+    if (action.kind === 'jump' && s.inQ && !assisted)
       return { key: 'bane', label: 'High Jump', mode: 'Bane of All Evil' }
-    if (
-      action.kind === 'plunge' &&
-      ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
-    )
+    if (action.kind === 'plunge' && assisted)
       return {
         key: 'airborne',
         label: 'Low Plunge',
@@ -169,7 +181,7 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'normal':
         return normalString(
-          xiaoNormals,
+          inQ ? xiaoBurstNormals : xiaoNormals,
           action.count ?? 1,
           (i, d) =>
             ctx.hit(d, {
@@ -182,7 +194,7 @@ export const kit = defineKit({
             }),
           ctx
         )
-      case 'charged':
+      case 'charged': {
         ctx.hit(16, {
           path: ['charged', 'dmg1'],
           tag: 'charged',
@@ -192,10 +204,23 @@ export const kit = defineKit({
           icd: inQ ? 'normal' : 'ExtraAttack',
           label: 'Charged Attack',
         })
-        return {
-          frames: 45,
-          framesInto: { skill: 38, burst: 37, dash: 16, jump: 16, swap: 43 },
-        }
+        // gcsim: 0.02 s of hitlag (0.04 s in Bane of All Evil) plus the 0.06 s defense halt
+        const hitlag = inQ ? 6 : 5
+        ctx.hit(16, {
+          path: ['_marker', 'hitlag'],
+          tag: 'other',
+          element: 'physical',
+          animationPause: hitlag,
+          label: 'Melee hitlag',
+        })
+        return withHitlag(
+          {
+            frames: 45,
+            framesInto: { skill: 38, burst: 37, dash: 16, jump: 16, swap: 43 },
+          },
+          { hitmarks: [16], hitlag: [hitlag] }
+        )
+      }
       case 'skill': {
         ctx.hit(4, {
           path: ['skill', 'press'],
@@ -221,7 +246,8 @@ export const kit = defineKit({
           })
         })
         return {
-          cooldown: { key: 'skill', frames: 600 },
+          // no particles inside Bane of All Evil (game DevilDash_DropBall_Handler): not a use
+          cooldown: { key: 'skill', frames: 600, ...(inQ && { use: false }) },
           frames: 37,
           framesInto: { normal: 24, skill: 24, burst: 24, dash: 35, swap: 35 },
         }
@@ -266,7 +292,8 @@ export const kit = defineKit({
           PLUNGES[assisted ? (inQ ? 'xianyunBurst' : 'xianyun') : 'burst'][
             high ? 'high' : 'low'
           ]
-        ctx.hit(p.hitmark, {
+        const lead = high && previous?.kind === 'jump' ? s.highLead : 0
+        ctx.hit(lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
           element,
@@ -275,7 +302,7 @@ export const kit = defineKit({
           label: high ? 'High Plunge' : 'Low Plunge',
         })
         if (action.collision)
-          ctx.hit(p.collision, {
+          ctx.hit(lead + p.collision, {
             path: ['plunging', 'dmg'],
             tag: 'plunge',
             element,
@@ -283,20 +310,29 @@ export const kit = defineKit({
             label: 'Plunge Collision',
             weight: action.collision,
           })
-        return { frames: p.frames, framesInto: p.into }
+        return {
+          frames: lead + p.frames,
+          framesInto: Object.fromEntries(
+            Object.entries(p.into).map(([k, v]) => [k, lead + v])
+          ),
+        }
       }
       case 'dash':
         // a Boy's dash (gcsim's template by body type)
         return { frames: 21, framesInto: { jump: 2 } }
-      case 'jump':
-        // During Bane of All Evil, Xiao's jump can plunge at 5 frames (his burst jump)
-        if (inQ) return { frames: 58, framesInto: { plunge: 5 } }
-        // otherwise the template's jump (Boy body): longer right after a dash. gcsim's plain jump
-        // only lets a wait start at the low plunge's 5 frames; a plunge waits for the whole jump.
-        {
-          const jump = templateJump('boy', 'polearm', previous, ctx)
-          return { frames: jump.frames, framesInto: { wait: 5 } }
+      case 'jump': {
+        // In Bane of All Evil his burst jump: the low plunge at 5 frames, the high one at 6.
+        // Under Xianyun's buff (in Bane too) the template's airborne jump; otherwise its plain jump
+        const assisted = ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+        if (inQ && !assisted) {
+          s.highLead = 1
+          return { frames: 58, framesInto: { plunge: 5 } }
         }
+        s.highLead = assisted
+          ? airbornePlunge('polearm', 'high') - airbornePlunge('polearm', 'low')
+          : 0
+        return templateJump('boy', 'polearm', previous, ctx)
+      }
       default:
         return { frames: 30 }
     }

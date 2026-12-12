@@ -139,6 +139,28 @@ describe('gcsim config', () => {
     )
   })
 
+  it('names the sets keyed from the beta’s provisional names as gcsim does (player report)', () => {
+    const build = {
+      characterKey: 'Anastasya',
+      character: {
+        level: 90,
+        ascension: 6,
+        constellation: 0,
+        talent: { auto: 10, skill: 10, burst: 10 },
+      },
+      sets: { LegacyOfTheFirstChronicle: 4, PreludeOfTheKingfisherCanopy: 2 },
+      mains: {},
+      substats: {},
+    } as const
+    const sets = gcsimBuildText(build)
+      .split('\n')
+      .filter((line) => line.includes(' set='))
+    expect(sets).toEqual([
+      'anastasya add set="epochaladvent" count=4;',
+      'anastasya add set="empyreansojourn" count=2;',
+    ])
+  })
+
   it('starts each member on the build it uses, on Equipped when that is Direct stats', () => {
     const equipped = { key: 'equipped', kind: 'equipped', active: false }
     const saved = { key: 'real:1', kind: 'saved', active: true }

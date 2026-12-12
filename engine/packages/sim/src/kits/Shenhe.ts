@@ -297,8 +297,10 @@ export const kit = defineKit({
       case 'jump':
         // the template's jump (Lady body): longer right after a dash
         return templateJump('lady', 'polearm', previous, ctx)
+      case 'plunge':
+        ctx.note('Shenhe: plunging attacks are not modelled (gcsim has none).')
+        return { frames: 30 }
       default:
-        // gcsim has no plunge for Shenhe: no damage
         return { frames: 30 }
     }
   },

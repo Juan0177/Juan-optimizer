@@ -1,6 +1,7 @@
 import type { HitElement } from '../types'
 import { defineKit } from '../types'
 import {
+  airbornePlunge,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -214,12 +215,19 @@ export const kit = defineKit({
           framesInto: { normal: 71, skill: 71, jump: 70, swap: 69 },
         }
       }
-      case 'plunge':
+      case 'plunge': {
         ctx.note(
           "Heizou: a plunge needs the team airborne (Xianyun's burst), assumed; modelled as a High Plunge."
         )
         // (gcsim's optional collision hit, a plunge parameter, is not modelled)
-        ctx.hit(47, {
+        // (the airborne jump allows a low plunge first: the high one starts the difference later)
+        const lead =
+          previous?.kind === 'jump' &&
+          ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+            ? airbornePlunge('catalyst', 'high') -
+              airbornePlunge('catalyst', 'low')
+            : 0
+        ctx.hit(lead + 47, {
           path: ['plunging', 'high'],
           tag: 'plunge',
           element: 'anemo',
@@ -228,9 +236,16 @@ export const kit = defineKit({
           label: 'High Plunge',
         })
         return {
-          frames: 78,
-          framesInto: { normal: 69, skill: 70, burst: 69, dash: 47, swap: 62 },
+          frames: lead + 78,
+          framesInto: {
+            normal: lead + 69,
+            skill: lead + 70,
+            burst: lead + 69,
+            dash: lead + 47,
+            swap: lead + 62,
+          },
         }
+      }
       case 'dash':
         // Boy body: a 21-frame dash, which can jump after 2 frames
         return { frames: 21, framesInto: { jump: 2 } }

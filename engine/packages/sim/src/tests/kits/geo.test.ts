@@ -401,3 +401,38 @@ describe('Zibai Kit', () => {
     )
   })
 })
+
+describe("Zhongli's Jade Shield shred", () => {
+  /** Each of Zhongli's attacks (path) with the shred's state on it */
+  const shredded = (text: string, cons: number) =>
+    rotationAttacks(play(text, ['Zhongli', 'Bennett'], { cons })).Zhongli!.map(
+      (a) => [
+        a.path.join('.'),
+        a.states?.find((s) => s.path.join('.') === 'Zhongli.skill')?.value ??
+          '',
+      ]
+    )
+
+  it('a held E’s hit and its new stele’s first hit are not shredded, the stele’s ticks are (kqmsim queues the shield after them)', () => {
+    expect(shredded('Zhongli hE W5', 0)).toEqual([
+      ['skill.holdDMG', ''],
+      ['skill.stele', ''],
+      ['skill.resonance', 'on'],
+    ])
+  })
+
+  it('C2: shredded from the cast (Debuff_On_GeoOrder) to 21 s after Planet Befall, which brings the shield (game files)', () => {
+    const sim = play('Zhongli Q N1', ['Zhongli', 'Bennett'], { cons: 2 })
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path.join('.') === 'Zhongli.skill')
+        .map((w) => [w.start, w.end])
+    ).toEqual([[0, 101 + 1260]])
+    expect(hitFrames(sim, 'Planet Befall')).toEqual([101])
+    expect(hitFrames(sim, 'Jade Shield (C2)')).toEqual([101])
+    expect(shredded('Zhongli Q N1', 2)).toEqual([
+      ['burst.dmg', 'on'],
+      ['normal.0', 'on'],
+    ])
+  })
+})
