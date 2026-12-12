@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.80.4",
+    "date": "2026-12-13",
+    "fixed": [
+      "Raiden Shogun: her A1 gains Resolve when any party member picks up particles, not only from her own, and Resolve keeps its decimals, so Raiden teams below C1 gain a few stacks a Burst.",
+      "Jean: C2's ATK SPD bonus also comes from teammates' particles she catches on the field."
+    ]
+  },
+  {
     "version": "1.80.3",
     "date": "2026-12-12"
   },

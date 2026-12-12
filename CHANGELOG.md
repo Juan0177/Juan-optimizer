@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.80.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.4) (2026-12-13)
+
+### Fixed
+
+- Raiden Shogun: her A1 gains Resolve when any party member picks up particles, not only from her own, and Resolve keeps its decimals, so Raiden teams below C1 gain a few stacks a Burst.
+- Jean: C2's ATK SPD bonus also comes from teammates' particles she catches on the field.
+
 ## [v1.80.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.1) (2026-12-12)
 
 ### Improved
