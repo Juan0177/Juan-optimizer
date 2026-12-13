@@ -1,0 +1,22 @@
+{
+  "name": "Arma - Lanza",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 20% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 20% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+    },
+    "1": {
+      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 25% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 27% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+    },
+    "2": {
+      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 30% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 34% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+    },
+    "3": {
+      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 35% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 41% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+    },
+    "4": {
+      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 40% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 48% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+    }
+  }
+}

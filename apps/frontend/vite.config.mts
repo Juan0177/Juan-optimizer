@@ -320,6 +320,8 @@ export default defineConfig(() => ({
   ],
 
   define: {
+    // 7.4 beta kit updates to live characters (Enlightenment): off in the released-only build
+    __GO_BETA_KITS__: JSON.stringify(!released),
     // Experimental KQM: local development only by default. Explicit 1/0 enables/disables it.
     // juanlab: KQM attivo anche nel sito pubblicato (GO_KQM_THEORYCRAFTING=0 lo spegne)
     __GO_KQM_THEORYCRAFTING__: JSON.stringify(

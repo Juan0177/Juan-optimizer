@@ -1,4 +1,12 @@
 {
   "c1DMG": "DAN da Potenza tonante",
-  "recast": "Dopo aver riutilizzato <strong>Ripristino stellare</strong>"
+  "recast": "Dopo aver riutilizzato <strong>Ripristino stellare</strong>",
+  "enlightened": {
+    "thunderbrand": "Durata del Marchio fulmineo (dallo Stiletto saettante)",
+    "starslashDmg": "DAN Taglio stellare sublime",
+    "autoMult": "DAN ATT normale e caricato (dell'originale)",
+    "skillBurstMult": "DAN Abilità e Tripudio elementale (dell'originale)",
+    "c1Thunderbrand": "Dopo aver applicato il <strong>Marchio fulmineo</strong>",
+    "c4Thunderbrand": "Un personaggio fuori campo ha colpito un avversario con il <strong>Marchio fulmineo</strong>"
+  }
 }

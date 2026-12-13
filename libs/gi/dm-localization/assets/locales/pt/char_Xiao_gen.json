@@ -120,6 +120,12 @@
     "description": {
       "0": "Enquanto estiver sob efeito da <strong>Dança Nuo da Conquista do Mal</strong>, todos os Danos causado por Xiao aumentam em 5%. O Dano aumenta por mais 5% a cada 3 segundos em que a habilidade persistir.",
       "1": "O Bônus máximo de Dano é de 25%."
+    },
+    "upgradedDescription": {
+      "0": "Enquanto estiver sob efeito da <strong>Dança Nuo da Conquista do Mal</strong>, todos os Danos causado por Xiao aumentam em 5%. O Dano aumenta por mais 5% a cada 3 segundos em que a habilidade persistir.",
+      "1": "Na duração de <strong>Dança Nuo da Conquista do Mal</strong>, quando Xiao atingir o inimigo com seu Ataque Imersivou ou Habilidade Elemental <strong>Vento Lemniscático</strong>, aumenta o Dano causado em mais 5%. Esse efeito pode ser desencadeado uma vez a cada 0.1s.",
+      "2": "<br/>",
+      "3": "O Bônus máximo de Dano é de 25%."
     }
   },
   "passive2": {
@@ -127,6 +133,10 @@
     "description": {
       "0": "Ao liberar <strong>Vento Lemniscático</strong>, aumenta o Dano dos próximos usos em 15% por 7s.",
       "1": "O efeito dura 7s e pode ser acumulado até 3 vezes. Ganhar um novo acúmulo atualiza a duração do efeito."
+    },
+    "upgradedDescription": {
+      "0": "Ao liberar a Habilidade Elemental <strong>Vento Lemniscático</strong>, aumenta o Dano dos próximos usos em 15% por 7s. O efeito dura 7s e pode ser acumulado até 3 vezes. Ganhar um novo acúmulo atualiza a duração do efeito.",
+      "1": "Além disso, a Habilidade Elemental <strong>Vento Lemniscático</strong> causa 150% do Dano original."
     }
   },
   "passive3": {
@@ -136,16 +146,34 @@
       "1": "Não acumulável com Talentos Passivos que concedem exatamente os mesmos efeitos."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Ouro Esverdeado",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
+      "1": "Aumenta o Dano causado pela onda mergulhadora do Ataque Imersivo de Xiao em 120% do Dano original. Depois de lançar a Habilidade Elemental <strong>Vento Lemniscático</strong> ou o Supremo <strong>Dança Nuo da Conquista do Mal</strong>, Xiao consome 1 acúmulo de <strong>Penas da Agitação</strong> por 12s. Acumula até 3 vezes. Quando a onda mergulhadora <anemo>Anemo</anemo> de Xiao atingir 1 inimigo, consome 1 acúmulo de <strong>Penas da Agitação</strong> para fazer um ataque que causa 450% do ATQ como <anemo>Dano Anemo em AdE</anemo>. Esse Dano é considerado Dano de Ataque Imersivo.",
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>:",
+      "4": "Ao obter esse efeito, regenera 50 de Energia Elemental para Xiao. É possível desencadear esse efeito uma vez por vez que entrar em combate."
+    }
+  },
   "constellation1": {
     "name": "Dissolução de Eon - Destruidor de Mundos",
     "description": {
       "0": "Aumenta a carga do <strong>Vento Lemniscático</strong> em 1."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta os Usos da Habilidade Elemental <strong>Vento Lemniscático</strong> em 1.",
+      "1": "Além disso, quando <strong>Penas da Agitação</strong> do Talento fortalecido <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminado: Ouro Esverdeado</strong></tooltip> forem consumidas, regenera 30 de Energia Elemental para Xiao. Esse efeito pode ser desencadeado uma vez a cada 15s."
     }
   },
   "constellation2": {
     "name": "Aniquilação de Eon - Flor de Kaleidos",
     "description": {
       "0": "Quando Xiao estiver na equipe, mas não em campo, a Recarga da Energia de Xiao é aumentada em 25%."
+    },
+    "upgradedDescription": {
+      "0": "Quando estiver fora de campo, aumenta a Recarga de Energia de Xiao em 25%.",
+      "1": "Quando estiver ativo, cada vez que Xiao sofrer Dano aumentará seu Dano CRIT em 25% por 15s. É possível acumular até 3 vezes."
     }
   },
   "constellation3": {
@@ -159,6 +187,10 @@
     "name": "Transcensão - Extinção do Sofrimento",
     "description": {
       "0": "Quando a Vida de Xiao for menor que 50%, ele ganha 100% de Bônus de DEF."
+    },
+    "upgradedDescription": {
+      "0": "Quando a Vida de Xiao for inferior a 50%, aumenta sua DEF em 100%.",
+      "1": "Além disso, quando estiver no estado <strong>Dança Nuo da Conquista do Mal</strong>, reduz o Dano sofrido por Xiao em 50%. Nesse estado, quando sua Vida for inferior a 50%, reduz o Dano sofrido por Xiao em 20%."
     }
   },
   "constellation5": {
@@ -172,6 +204,11 @@
     "name": "Conquistador do Mal - Guardião Yaksha",
     "description": {
       "0": "Enquanto sob o efeito da <strong>Dança Nuo da Conquista do Mal</strong>, acertar pelo menos 2 inimigos com o ataque imersivo de Xiao irá imediatamente conceder a ele 1 carga de <strong>Vento Lemniscático</strong>, e durante o próximo 1 segundo, ele poderá usar Vento Lemniscático ignorando seu tempo de recarga."
+    },
+    "upgradedDescription": {
+      "0": "Enquanto sob o efeito da <strong>Dança Nuo da Conquista do Mal</strong>, acertar pelo menos 2 inimigos com o Ataque Imersivo de Xiao ou ativar o efeito de consumir <strong>Penas da Agitação</strong> do Talento Fortalecido <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminado: Ouro Esverdeado</strong></tooltip>, a Habilidade Elemental <strong>Vento Lemniscático</strong> obtém 1 Uso imediatamente, e no próximo segundo, ignorará a Recarga para lançar Vento Lemniscático.",
+      "1": "<br/>",
+      "2": "Além disso, o efeito do Talento Fortalecido <strong>Iluminado: Ouro Esverdeado</strong> é aumentado: quando a onda mergulhadora atingir um inimigo, consumirá todos os acúmulos de <strong>Penas da Agitação</strong>. Cada acúmulo consumido aumenta o <anemo>Dano Anemo em AdE</anemo> causado em mais 180% do ATQ."
     }
   }
 }

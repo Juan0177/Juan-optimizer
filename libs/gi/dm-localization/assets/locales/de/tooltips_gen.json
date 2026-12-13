@@ -601,27 +601,43 @@
     }
   },
   "11470001": {
-    "name": "test Begeisterungswert",
-    "description": {}
+    "name": "Entschlossenheit zur Reinigung",
+    "description": {
+      "0": "Sammelt, während der <strong>Donneranker</strong> existiert, <strong>Entschlossenheit zur Reinigung</strong> für Danica an. „Entschlossenheit zur Reinigung“ kann auf folgende Weise erhalten werden:",
+      "1": [
+        " Verleiht 50 Punkte, wenn sich Danica inaktiv in der Truppe befindet und ein aktuelles Truppenmitglied einen Gegner mit einem <electro>Elektro-</electro> oder <cryo>Kryo-</cryo>Angriff trifft, 0,1 s Abklingzeit.",
+        " Verleiht 25 Punkte, wenn Danica aktiv auf dem Feld ist, den <strong>Donneranker</strong> für Standardangriffe verwendet und damit Gegner trifft. Auf diese Weise kann für jede Phase des Standardangriffs höchstens einmal „Entschlossenheit zur Reinigung“ gewährt werden."
+      ],
+      "2": "<br/>",
+      "3": "Darüber hinaus kann Danica, wenn sie sich im Zustand <strong>Magd – Leibgarde</strong> befindet, „Entschlossenheit zur Reinigung“ nur dadurch erhalten, dass ein anderes aktuelles Truppenmitglied Gegner mit einem <electro>Elektro-</electro> oder <cryo>Kryo-</cryo>Angriff trifft. Befindet sie sich im Zustand <strong>Magd – Reinigerin</strong>, kann sie „Entschlossenheit zur Reinigung“ nur dadurch erhalten, dass Standardangriffe mit dem <strong>Donneranker</strong> Gegner treffen.",
+      "4": "<br/>",
+      "5": "Wenn die „Entschlossenheit zur Reinigung“ die Obergrenze von 100 Punkten erreicht, kann Danica die gesamte „Entschlossenheit zur Reinigung“ verbrauchen, um, abhängig davon, ob sie sich aktiv auf dem Feld befindet oder nicht, die entsprechende besondere Elementarfähigkeit anzuwenden und in den entsprechenden <strong>Dienerzustand</strong> einzutreten."
+    }
   },
   "11470002": {
-    "name": "test„Auftrittsfähigkeit E2“",
-    "description": {}
+    "name": "Wille zur Bewahrung",
+    "description": {
+      "0": "Eine besondere Elementarfähigkeit, die angewendet wird, wenn <strong>Entschlossenheit zur Reinigung</strong> die Obergrenze erreicht hat, Danica inaktiv war und auf das Feld eingewechselt wird.",
+      "1": "Verursacht <electro>Elektro-Flächenschaden</electro>, der als Schaden der Reaktion Stellar-Supraleiter gewertet wird, setzt die Dauer des <strong>Donnerankers</strong> zurück und erschafft einen Leibgardeschild. Die Schildstärke des Leibgardeschilds hängt von Danicas ANG ab, hält bei <electro>Elektro-Schaden</electro> 250 % ab und hält an, bis Danica den Zustand <strong>Magd – Leibgarde</strong> verlässt."
+    }
   },
   "11470003": {
-    "name": "test„Feld-Fähigkeit E2“",
+    "name": "Wille zur Beseitigung",
     "description": {
-      "0": "test schwingt die Ankerkette, um sich dem Gegner schnell zu nähern, schlägt anschließend mit dem Anker mit Voller Wucht auf den Boden und verursacht hohen <electro>Elektro-Flächenschaden</electro>, der als Schaden durch die Stellar-Supraleiter-Reaktion gilt.",
-      "1": "<br/>",
-      "2": "Nach dem Auslösen tritt Danica in den Zustand <strong>Kampfmagd</strong> ein und erhält folgenden Effekt: Nach jedem Auslösen der „Feld-Fähigkeit E2“ überspringt der nächste <strong>besondere Anker-Standardangriff</strong> eine Phase des Standardangriffs, wobei maximal bis zur letzten Phase des Standardangriffs übersprungen wird.",
-      "3": "<br/>",
-      "4": "Nach 5-maligem Auslösen der <strong>„Feld-Fähigkeit E2“</strong> verlässt sie den Zustand <strong>Kampfmagd</strong> und der Anker wird zerstört."
+      "0": "Eine besondere Elementarfähigkeit, die angewendet werden kann, wenn <strong>Entschlossenheit zur Reinigung</strong> die Obergrenze erreicht hat und Danica aktiv ist.",
+      "1": "Verursacht <electro>Elektro-Flächenschaden</electro>, der als Schaden der Reaktion Stellar-Supraleiter gewertet wird."
     }
   },
   "11470004": {
-    "name": "testSchutzschildmagd",
+    "name": "Dienerzustand",
     "description": {
-      "0": "test Zustand, in den Danica nach dem Einsatz der speziellen Elementarfähigkeit <strong>„Auftrittsfähigkeit E2“</strong> eintritt. In diesem Zustand erhält die aktuelle Figur einen Schild und die Dauer des <strong>Schiffsankers</strong> wird erneuert."
+      "0": "Versetzt Danica, wenn <strong>Entschlossenheit zur Reinigung</strong> bis zur Obergrenze angesammelt ist, nach dem Anwenden der jeweiligen besonderen Elementarfähigkeit in den entsprechenden besonderen Zustand.",
+      "1": "Versetzt sie nach dem Anwenden der besonderen Elementarfähigkeit <strong>Wille zur Bewahrung</strong>, mit der sie auf das Feld eingewechselt wird, in den Zustand <strong>Magd – Leibgarde</strong>.",
+      "2": "Versetzt sie nach dem Anwenden der besonderen Elementarfähigkeit <strong>Wille zur Beseitigung</strong>, während sie sich auf dem Feld befindet, in den Zustand <strong>Magd – Reinigerin</strong>.",
+      "3": "Wenn sie sich während der Wirkungsdauer des <strong>Donnerankers</strong> in einem <strong>Dienerzustand</strong> befindet, kann sie in keinen anderen <strong>Dienerzustand</strong> wechseln.",
+      "4": "<br/>",
+      "5": "<strong>Magd – Leibgarde</strong>: Setzt beim Eintreten in diesen Zustand die Dauer des <strong>Donnerankers</strong> zurück.",
+      "6": "<strong>Magd – Reinigerin</strong>: Überspringt, wenn sie sich in diesem Zustand befindet, bei jeder Anwendung der besonderen Elementarfähigkeit <strong>Wille zur Beseitigung</strong> eine Phase des Standardangriffs, bei dem sie den <strong>Donneranker</strong> schwingt, wobei höchstens die ersten drei Angriffsphasen übersprungen werden können. Zerstört nach 5-maligem Anwenden der besonderen Elementarfähigkeit <strong>Wille zur Beseitigung</strong> den <strong>Donneranker</strong>, wodurch Danica diesen Zustand verlässt."
     }
   },
   "11470005": {
@@ -631,47 +647,47 @@
     }
   },
   "11490001": {
-    "name": "„Übertreffen“ und Schutz",
+    "name": "Schutz",
     "description": {
       "0": "Setzt beim Anwenden der Elementarfähigkeit <strong>Heilige Vollstreckung des Polarsterns</strong> Anastasyas Macht auf unterschiedliche Weise frei, je nachdem, ob die Taste gedrückt oder gedrückt gehalten wird, und verleiht ihr entsprechenden Schutz.",
       "1": [
-        " <strong>Drücken</strong>: Verleiht ihr Schutz durch <strong>Güte</strong>.",
+        " <strong>Drücken</strong>: Verleiht ihr Schutz durch <strong>Barmherzigkeit</strong>.",
         " <strong>Gedrückt halten</strong>: Verleiht ihr Schutz durch <strong>Ehre</strong>."
       ],
       "2": "<br/>",
-      "3": "Ermöglicht Anastasya unter beiden Schutzarten jeweils die Anwendung der entsprechenden Spezialfähigkeit sowie die Nutzung der <strong>versiegelten</strong> Macht auf unterschiedliche Art und Weise.",
-      "4": "Solange Anastasya nicht den Schutz durch <strong>Ehre</strong> erhalten hat, besitzt sie stets den Schutz durch <strong>Güte</strong>."
+      "3": "Ermöglicht Anastasya unter beiden Schutzarten jeweils die Anwendung der entsprechenden Spezialfähigkeit sowie die Nutzung der Macht der <strong>Versiegelung</strong> auf unterschiedliche Art und Weise.",
+      "4": "Solange Anastasya nicht den Schutz durch <strong>Ehre</strong> erhalten hat, besitzt sie stets den Schutz durch <strong>Barmherzigkeit</strong>."
     }
   },
   "11490002": {
     "name": "Versiegelung",
     "description": {
-      "0": "Ein besonderer Zustand, der Figuren bei der Anwendung von Anastasyas Spezialfähigkeit verliehen wird. Eine Figur, die sich im versiegelten Zustand befindet, kann nicht eingewechselt werden.",
+      "0": "Ein besonderer Zustand, der Figuren bei der Anwendung von Anastasyas Spezialfähigkeit verliehen wird. Eine Figur, die sich im versiegelten Zustand befindet, kann nicht aktiv eingewechselt werden.",
       "1": "Die anfängliche Dauer der Versiegelung entspricht der Dauer der entsprechenden Spezialfähigkeit. Durch bestimmte Methoden lässt sich die verbleibende Dauer der Versiegelung verringern.",
       "2": "<br/>",
       "3": "Abhängig vom <strong>Schutz</strong>, den Anastasya besitzt, wendet sie die entsprechende Spezialfähigkeit an und nutzt die Macht der Versiegelung auf unterschiedliche Weise. Für Anastasyas Schutz gilt:",
       "4": [
-        " <strong>Güte</strong>: Versiegelt sich selbst, wenn Anastasya inaktiv wird. Wenn alle Truppenmitglieder in der Nähe Schaden durch Stellarfunkeln-Reaktionen verursachen, lässt sich die verbleibende Dauer der Versiegelung verringern. Nach Ende der Versiegelung wird innerhalb einer bestimmten Zeit, wenn Anastasya eingewechselt wird, die spezielle Elementarfähigkeit zum Entsiegeln <strong>Edikt des Bleichsterns – Triumph</strong> angewendet.",
-        " <strong>Ehre</strong>: Versiegelt bis zu drei andere Truppenmitglieder durch Anastasya. Durch Anwenden von Anastasyas Standardangriff lässt sich die verbleibende Dauer der Versiegelung verringern. Für eine gewisse Zeit nach Ende der Versiegelung wird beim ersten Klicken auf die entsprechende Figur diese nicht auf das Feld eingewechselt, sondern stattdessen die spezielle Elementarfähigkeit zum Entsiegeln <strong>Edikt des Bleichsterns – Vernichtung</strong> angewendet."
+        " <strong>Barmherzigkeit</strong>: Versiegelt sich selbst, wenn Anastasya inaktiv wird. Wenn alle Truppenmitglieder in der Nähe Schaden durch Stellarfunkeln-Reaktionen verursachen, lässt sich die verbleibende Dauer der Versiegelung verringern. Nach dem Ende der Versiegelung wird innerhalb einer bestimmten Zeit, wenn Anastasya aktiv eingewechselt wird, die besondere entsiegelte Elementarfähigkeit <strong>Edikt des Bleichsterns – Triumph</strong> angewendet.",
+        " <strong>Ehre</strong>: Anastasya versiegelt bis zu drei andere Truppenmitglieder. Durch Anwenden von Anastasyas Standardangriff lässt sich die verbleibende Dauer der Versiegelung verringern. Für eine gewisse Zeit nach Ende der Versiegelung wird beim ersten Klicken auf die entsprechende Figur diese nicht auf das Feld eingewechselt, sondern stattdessen die besondere entsiegelte Elementarfähigkeit <strong>Edikt des Bleichsterns – Vernichtung</strong> angewendet."
       ]
     }
   },
   "11490003": {
     "name": "Edikt des Bleichsterns – Triumph",
     "description": {
-      "0": "Eine spezielle Elementarfähigkeit, die beim Ende von Anastasyas Versiegelung und Einwechseln auf das Feld angewendet wird. Fügt Gegnern in der Nähe <cryo>Kryo-Flächenschaden</cryo> zu, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
+      "0": "Eine besondere Elementarfähigkeit, die beim Ende von Anastasyas Versiegelung und Einwechseln auf das Feld angewendet wird. Fügt Gegnern in der Nähe <cryo>Kryo-Flächenschaden</cryo> zu, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
       "1": "<strong>Leuchten – Stellarfunkeln</strong>: Wertet oben genannten Schaden als <cryo>Kryo-Flächenschaden</cryo> der entsprechenden Stellarfunkeln-Reaktion."
     }
   },
   "11490004": {
     "name": "Edikt des Bleichsterns – Vernichtung",
     "description": {
-      "0": "Eine besondere Elementarfähigkeit, die ausgelöst wird, wenn kurze Zeit nach dem Ende der Versiegelung anderer Truppenmitglieder auf eine Figur geklickt wird. Die jeweilige Figur wird stattdessen nicht eingewechselt.",
+      "0": "Eine besondere Elementarfähigkeit, die ausgelöst wird, wenn kurze Zeit nach dem Ende der Versiegelung anderer Truppenmitglieder das erste Mal auf die entsprechende Figur geklickt wird. Die jeweilige Figur wird dabei nicht eingewechselt.",
       "1": "<strong>Edikt des Bleichsterns – Vernichtung</strong> hat insgesamt drei Phasen. Beim erstmaligen Klicken auf die entsprechende Figur oder beim Drücken der Elementarfähigkeit werden die drei Angriffe nacheinander ausgeführt.",
       "2": [
-        " Phase 1: Führt mit der <strong>Heiligen Lanze – Dekhomenon</strong> einen Mehrfachschlag aus, der mehrmals <cryo>Kryo-Flächenschaden</cryo> verursacht, der nicht von anderen Elementen überdeckt werden kann und als Schaden der Elementarfähigkeit gewertet wird. Zuletzt wird einmal <cryo>Kryo-Flächenschaden</cryo> verursacht, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
-        " Phase 2: Katapultiert sich nach vorne in die Luft und führt einen Hieb aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
-        " Phase 3: Schießt die <strong>Heilige Lanze</strong> als Pfeil ab und verursacht damit höheren <cryo>Kryo-Flächenschaden</cryo>, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird. Danach endet der Effekt <strong>Ewige Nacht weicht der Morgendämmerung</strong>."
+        " Phase 1: Führt mit der <strong>Heiligen Lanze – Dolgomernoye</strong> einen Mehrfachschlag aus, der mehrmals <cryo>Kryo-Flächenschaden</cryo> verursacht, der nicht von anderen Elementen überdeckt werden kann und als Schaden der Elementarfähigkeit gewertet wird. Zuletzt wird einmal <cryo>Kryo-Flächenschaden</cryo> verursacht, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
+        " Phase 2: Führt einen Hieb aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird.",
+        " Phase 3: Schießt die <strong>Heilige Lanze</strong> als Pfeil ab und verursacht damit höheren <cryo>Kryo-Flächenschaden</cryo>, der als Schaden durch die Reaktion Stellar-Supraleiter gewertet wird, und beendet das Pausieren des Countdowns des Schutzeffekts."
       ],
       "3": "<br/>",
       "4": "<strong>Leuchten – Stellarfunkeln</strong>: Wandelt den oben genannten Schaden durch die Reaktion Stellar-Supraleiter in <cryo>Kryo-Flächenschaden</cryo> um, der als Schaden der entsprechenden Stellarfunkeln-Reaktion gewertet wird."
@@ -711,6 +727,70 @@
         " Beim Anwenden der Elementarfähigkeit <strong>Offensive Abwehr – Festungsvorstoß</strong>.",
         " Wenn nach dem Freischalten des Aufstiegstalents „Vorstoß mit dem schleichenden Sperrfeuer“, während der Dauer der Spezialfähigkeit <strong>Fokusfeuer – Blitz- und Schrotangriff</strong> ein aktuelles Truppenmitglied in der Nähe mit einem <electro>Elektro</electro>-Angriff Gegner trifft."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Kleine Harmonie",
+    "description": {
+      "0": "Verleiht, wenn sich gleichzeitig mindestens eine <strong>Xianyang</strong>- und mindestens eine <strong>Dongyin</strong>-Figur in der Truppe befinden, den Qixuan-Truppenmitgliedern den Effekt <strong>Kleine Harmonie</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden."
+    }
+  },
+  "11420002": {
+    "name": "Große Harmonie",
+    "description": {
+      "0": "Verleiht, wenn eine <strong>Xianyang</strong>- oder <strong>Dongyin</strong>-Figur eine Elementarfähigkeit oder Spezialfähigkeit anwendet und falls innerhalb der vorangegangenen X s eine andere Figur mit der entgegengesetzten Qixuan-Eigenschaft ebenfalls eine Elementarfähigkeit oder Spezialfähigkeit angewendet hat, Truppenmitgliedfern 30 s lang den Effekt <strong>Große Harmonie</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden. Dieser Effekt hat eine Abklingzeit von 18 s."
+    }
+  },
+  "11420003": {
+    "name": "Gestaltwandler",
+    "description": {
+      "0": "Besondere Schöpfungen, mit denen verschiedene Bilder geformt werden. Nach dem Anwenden der Elementarfähigkeit <strong>Läuternder Zitherklang</strong> oder der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> zieht Pingmo ein besonderes Feld, in dem sie in bestimmten Abständen <strong>Gestaltwandler</strong> erschafft.",
+      "1": "<br/>",
+      "2": "<strong>Gestaltwandler</strong> können sich als drei verschiedene Landschaften manifestieren:",
+      "3": [
+        " <strong>Seelotus</strong>: Wenn das aktuelle Truppenmitglied einen Gegner mit einem Standardangriff, heftigen Schlag oder Angriff aus dem Fall trifft, manifestiert sich ein <strong>Gestaltenwandler</strong> in der Nähe als <strong>Seelotus</strong>, 3 s Abklingzeit.",
+        " <strong>Bergpavillon</strong>: Wenn ein Truppenmitglied einen Gegner mit einer Elementarfähigkeit oder Spezialfähigkeit trifft, manifestiert sich ein <strong>Gestaltwandler</strong> in der Nähe als <strong>Bergpavillon</strong>, 4 s Abklingzeit.",
+        " <strong>Zither unter einem Baum</strong>: Nach dem Anwenden der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> erschafft Pingmo in gewissen Abständen einen <strong>Gestaltenwandler</strong>, der sich sofort als <strong>Zither unter einem Baum</strong> manifestiert."
+      ],
+      "4": "<br/>",
+      "5": "Wenn sich ein <strong>Gestaltenwandler</strong> manifestiert, belegt er Gegner in der Nähe mit dem <hydro>Hydro-Attribut</hydro> und verleiht Pingmo 1 Stapelung <strong>Reinigung</strong>, wodurch, wenn sie aktiv ist, der Schaden durch Standardangriffe, heftigen Schläge und Angriffe aus dem Fall erhöht wird, und wenn sie inaktiv ist, der Schaden durch ihre Elementarfähigkeit und Spezialfähigkeit erhöht wird."
+    }
+  },
+  "11420004": {
+    "name": "Raumschaffung",
+    "description": {
+      "0": "Das besondere Feld, das nach der Anwendung der Elementarfähigkeit <strong>Läuternder Zitherklang</strong> entsteht, folgt der aktuellen Figur auf dem Feld und erschafft in gewissen Abständen in der Nähe von Gegnern einen <strong>Gestaltwandler</strong>.",
+      "1": "<br/>",
+      "2": "Generiert nach der Anwendung der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> ein höherstufiges Feld der <strong>Raumschaffung</strong>, das zusätzlich in bestimmten Abständen einen sich sofort manifestierenden <strong>Gestaltwandler</strong> in der Nähe von Gegnern generiert und dafür sorgt, dass der <strong>Gestaltwandler</strong> bei der Manifestierung Gegnern stattdessen <hydro>Hydro-Flächenschaden</hydro> zufügt."
+    }
+  },
+  "11420005": {
+    "name": "Reinigung",
+    "description": {
+      "0": "Verbraucht, wenn die aktuelle Figur mit <strong>Reinigung</strong> einen Gegner mit Standardangriffen, heftigen Schlägen oder Angriffen aus dem Fall trifft, oder ein inaktives Truppenmitglied einen Gegner mit einer Elementarfähigkeiten oder Spezialfähigkeiten trifft, 1 Stapelung <strong>Reinigung</strong> und fügt dem Gegnern SCH basierend auf Pingmos aktuellem ANG zu. Der Effekt <strong>Reinigung</strong> hält 20 s an und ist bis zu 5-fach stapelbar. Verbraucht, wenn mehrere Gegner mit einem Angriff getroffen werden, Stapelungen in Höhe der Anzahl der getroffenen Gegner. Die Auslösung des Effekts von Truppenmitgliedern, die über <strong>Reinigung</strong> verfügen, wird gesondert berechnet."
+    }
+  },
+  "11440001": {
+    "name": "Weißer Stein",
+    "description": {
+      "0": "Wenn ein eigenes aktuelles Truppenmitglied in der Nähe einen Gegner auf dem <strong>Spielfeld</strong> mit einem Angriff trifft, oder wenn ein inaktives Truppenmitglied einen Gegner trifft, setzt Qingping einen <strong>Weißen Stein</strong> auf das <strong>Spielfeld</strong>. Für beide Arten, wie <strong>Weiße Steine</strong> auf das Spielfeld gelangen können, gelten eigene Abklingzeiten.",
+      "1": "Wenn sich mindestens 4 <strong>Weiße Steine</strong> auf dem <strong>Spielfeld</strong> befinden, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Steine schlagen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht."
+    }
+  },
+  "11440002": {
+    "name": "Schwarzer Stein",
+    "description": {
+      "0": "Ein besonderer Effekt, den Qingping einem Gegner verleiht, wenn er das <strong>Spielbrett</strong> betritt.",
+      "1": "Entfernt, wenn der Angriff <strong>Steine schlagen</strong> einen von diesem Effekt beeinflussten Gegner trifft, den schwarzen Stein, und erhöht den durch den Angriff verursachten Schaden. Während der Wirkungsdauer des <strong>Spielbretts</strong> kann jeder Gegner höchstens einmal den Effekt <strong>Schwarzer Stein</strong> erhalten."
+    }
+  },
+  "11440003": {
+    "name": "Spielbrett",
+    "description": {
+      "0": "Ein besonderes Feld, das Qingping nach der Anwendung der Elementarfähigkeit <strong>Kampf um den Thron</strong> erschafft.",
+      "1": "Abhängig von bestimmten Bedingungen setzt Qingping <strong>Weise Steine</strong> oder <strong>Schwarze Steine</strong>.",
+      "2": "Nachdem sie mindestens 4 <strong>Weiße Steine</strong> gesetzt hat, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Steine schlagen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht. Wenn Gegner von <strong>Schwarzen Steinen</strong> beeinflusst sind, wird zudem der durch den aktuellen Angriff verursachte Schaden erhöht.",
+      "3": "Auf dem Feld kann sich nur ein <strong>Spielbrett</strong> befinden."
     }
   }
 }

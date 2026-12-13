@@ -1,23 +1,29 @@
 {
+  "setName": "Gök Kubbeye Ziyaret",
   "setEffects": {
     "2": "+%20 Enerji Yüklemesi.",
-    "4": "Kuşanan karakterin Element Becerisi ve Element Patlaması Hasarını %25 artırır. İlerleyen sürümlerde daha fazla etki açıklanacaktır."
+    "4": "Kuşanan karakterin Element Becerisi ve Element Patlaması Hasarını %25 artırır.\\nKuşanan karakterin Element Becerisi veya Element Patlaması bir düşmana isabet ettiğinde yakındaki Aydınlanmış grup üyeleri 10 saniyeliğine %30 Tüm Element Hasarları Bonusu kazanır. Bu etki kuşanan karakter savaş alanında olmasa da tetiklenebilir. Aynı isme sahip Yadigar Setlerinin Hasar Bonusları birikmez."
   },
   "pieces": {
     "flower": {
-      "desc": "Bu, elleri buz gibi soğuk bir arkadaşının hediye ettiği, ipekten yapılma bir çiçekti."
+      "name": "Fani Şafağın Çiçeği",
+      "desc": "Bir zamanlar bir müzisyenin yakın bir dostuna hatıra olarak armağan ettiği, yeşimden oyulmuş zarif bir çiçek."
     },
     "plume": {
-      "desc": "Bu, onun takipçilerine verilen, bir zamanlar en sıra dışı rüyaların yazıldığı bir tüy kalemdi."
+      "name": "Kristal Dere Tüyü",
+      "desc": "Vaktiyle bir müzisyenin çalgısının akort burgularının arasında duran, yeşim işlemeli bir tüy."
     },
     "sands": {
-      "desc": "Bu, sessiz bir simyagere yapması gereken tüm işleri hatırlatsın diye verdiği geçici bir andı."
+      "name": "Akmayan Zamanların Güneş Saati",
+      "desc": "Güneş ufkun ötesine geçtiğinde gölgesi zamanı gösteremeyen, yeşim bir güneş saati."
     },
     "goblet": {
-      "desc": "Bu, bir meslektaşının kutlama amaçlı takdim ettiği bir şarap kadehiydi."
+      "name": "Bahar İhtişamı Kadehi",
+      "desc": "Bir zamanlar bir müzisyenin çalgısının yanı başında duran yeşim bir kadeh."
     },
     "circlet": {
-      "desc": "Bu, tek ustasının bir takdir hediyesi olarak verdiği zarif bir süstü."
+      "name": "Güneşli Gök Kubbe Tacı",
+      "desc": "Bir zamanlar bir müzisyenin çok değer verdiği bir makyaj çantasında özenle sakladığı, ince işçilikli yeşim bir saç süsü."
     }
   }
 }

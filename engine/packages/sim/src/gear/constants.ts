@@ -57,6 +57,14 @@ export const STARSPARK_SETS: Record<string, string> = {
   LegacyOfTheFirstChronicle: 'undyingRadiance',
 }
 
+/**
+ * Sets whose 4-piece conditional is on for a while after the wearer's Skill or Burst hits, off the
+ * field too: the conditional and its frames (one per line: the released build drops the beta ones)
+ */
+export const SKILL_BURST_HIT_SETS: Record<string, [string, number]> = {
+  PreludeOfTheKingfisherCanopy: ['set4', 600],
+}
+
 /** The weapons with Golden Majesty's stacks (kqmsim common/goldenmajesty.go) */
 export const GOLDEN_MAJESTY = [
   'TheUnforged',

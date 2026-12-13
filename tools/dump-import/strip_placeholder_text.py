@@ -25,10 +25,14 @@ PLACEHOLDER = re.compile(
 # Japanese beta strings carry a build tag: "春潮JP3A", "波砕く雷鳴JP3A"
 JP_TAG = re.compile(r'JP\d[A-Z](?![A-Za-z])')
 
+# translators' marks on unfinished beta strings (7.4 beta): French "µµµ" before and "µ" after,
+# German "ßßß", Indonesian "__"
+TRANSLATOR_MARKS = re.compile(r'µµµ| ?µ$|ßßß|__')
+
 
 def clean(value):
     if isinstance(value, str):
-        return JP_TAG.sub('', PLACEHOLDER.sub('', value))
+        return TRANSLATOR_MARKS.sub('', JP_TAG.sub('', PLACEHOLDER.sub('', value)))
     if isinstance(value, list):
         return [clean(v) for v in value]
     if isinstance(value, dict):
@@ -46,7 +50,9 @@ def main(paths):
             print(f'{path}: no placeholders')
             continue
         before = json.dumps(data, ensure_ascii=False)
-        count = len(PLACEHOLDER.findall(before)) + len(JP_TAG.findall(before))
+        count = sum(
+            len(r.findall(before)) for r in (PLACEHOLDER, JP_TAG, TRANSLATOR_MARKS)
+        )
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(cleaned, f, ensure_ascii=False, indent=2)
             if raw.endswith('\n'):  # keep the file's ending (generated files have none)

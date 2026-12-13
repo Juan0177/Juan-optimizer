@@ -1,0 +1,22 @@
+{
+  "name": "Vũ Khí - Cán Dài",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "HP tăng 16%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 0.7%, tối đa tăng 28%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+    },
+    "1": {
+      "0": "HP tăng 20%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 0.875%, tối đa tăng 35%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+    },
+    "2": {
+      "0": "HP tăng 24%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.05%, tối đa tăng 42%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+    },
+    "3": {
+      "0": "HP tăng 28%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.225%, tối đa tăng 49%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+    },
+    "4": {
+      "0": "HP tăng 32%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.4%, tối đa tăng 56%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+    }
+  }
+}

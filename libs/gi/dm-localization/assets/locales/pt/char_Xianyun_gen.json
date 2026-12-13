@@ -123,6 +123,10 @@
     "description": {
       "0": "Cada oponente atingido pelas Ondas das Nuvens da <strong>Nuvens Brancas na Alvorada</strong> concederá a todos os membros da equipe próximos 1 acúmulo de Pena Tempestuosa por 20s. Máximo de 4 acúmulos. Isso fará com que a Taxa CRIT do Dano de Ataque Imersivo dos personagens aumente em 4%/6%/8%/10% respectivamente.",
       "1": "Cada Pena Tempestuosa criada ao atingir um oponente tem uma duração independente."
+    },
+    "upgradedDescription": {
+      "0": "Cada oponente atingido pelas Ondas das Nuvens da <strong>Nuvens Brancas na Alvorada</strong> concederá a todos os membros da equipe próximos 1 acúmulo de Pena Tempestuosa por 20s. Máximo de 4 acúmulos. Isso fará com que a Taxa CRIT do Dano de Ataque Imersivo dos personagens aumente em 4%/6%/8%/10% e aumente o Dano CRIT em 28%/32%/36%/40% respectivamente.",
+      "1": "Cada Pena Tempestuosa criada ao atingir um oponente tem uma duração independente."
     }
   },
   "passive2": {
@@ -130,6 +134,11 @@
     "description": {
       "0": "Quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> tem acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 200% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 9.000.",
       "1": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito uma vez a cada 0.4s."
+    },
+    "upgradedDescription": {
+      "0": "Quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> tem acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 200% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 9.000.",
+      "1": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito uma vez a cada 0.4s.",
+      "2": "Além disso, quando o Ataque Imersivo do personagem ativo acabar, se causo o efeito acima 2 vezes, Bambu Estelar consumirá 1 acúmulo de Ajuda Adepti adicional para causar Dano Anemo adicional uma vez."
     }
   },
   "passive3": {
@@ -139,10 +148,21 @@
       "1": "Não acumula com outros Talentos Passivos que fornecem o mesmo efeito."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Morada Entre Nuvens",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: prolonga a duração de <strong>As Estrelas se Reúnem no Crepúsculo</strong> em 4s.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: nos 30s após obter esse efeito, quando o ataque do Bambu Estelar atingir um inimigo, reduz a RES Elemental desse inimigo em 40% de acordo com o Tipo Elemental do personagem ativo por 4.5s."
+    }
+  },
   "constellation1": {
     "name": "Vento Purificador",
     "description": {
       "0": "<strong>Nuvens Brancas na Alvorada</strong> ganha 1 uso adicional."
+    },
+    "upgradedDescription": {
+      "0": "A Habilidade Elemental <strong>Nuvens Brancas na Alvorada</strong> ganha mais 1 Uso.",
+      "1": "O Talento de Ascensão <strong>Perseguição da Pena Gelada</strong> é fortalecido: quando a onda de choque de Xianyun atingir um inimigo e gerar Pena da Tempestade, concede 1 acúmulo dela para todos os personagens da equipe. Esse efeito pode ser desencadeado uma vez a cada 0.5s. É necessário desbloquear o Talento de Ascensão <strong>Perseguição da Pena Gelada</strong>."
     }
   },
   "constellation2": {
@@ -152,6 +172,13 @@
       "1": "Além disso, o efeito do Talento de Ascensão \"Pense a Adeptus em seu Reino\" obtém um aumento: quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> possuir acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 400% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 18.000.",
       "2": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito uma vez a cada 0.4s.",
       "3": "É necessário desbloquear primeiro o Talento de Ascensão \"Pense a Adeptus em seu Reino\"."
+    },
+    "upgradedDescription": {
+      "0": "Depois de lançar a Escada Celestial de <strong>Nuvens Brancas na Alvorada</strong>, aumenta o ATQ de Xianyun em 20% por 15s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o ATQ dos outros personagens Iluminados na duração.",
+      "1": "Além disso, o efeito do Talento de Ascensão \"Pense a Adeptus em seu Reino\" obtém um aumento: quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> possuir acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 400% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 18.000.",
+      "2": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito duas vezes a cada 0.4s.",
+      "3": "Quando o Ataque Imersivo do personagem ativo acabar, se desencadeou o efeito acima 2 vezes, Bambu Estelar consumirá 1 acúmulo adicional de Ajuda Adepti para causar <anemo>Dano Anemo</anemo> mais uma vez.",
+      "4": "É necessário desbloquear primeiro o Talento de Ascensão \"Pense a Adeptus em seu Reino\"."
     }
   },
   "constellation3": {
@@ -165,6 +192,10 @@
     "name": "Pérola Gourmet Misteriosa",
     "description": {
       "0": "Depois de lançar 1/2/3 Escadas Celestiais em uma instância da Transfiguração de Nuvens de <strong>Nuvens Brancas na Alvorada</strong>, quando uma Onda das Nuvens é lançada nessa instância e atingir inimigos, curará todos os membros próximos da equipe. A cura é equivalente a 50%/80%/150% do ATQ de Xianyun. Esse efeito pode ser desencadeado uma vez a cada 5s."
+    },
+    "upgradedDescription": {
+      "0": "Depois de lançar 1/2/3 Escadas Celestiais em uma instância da Transfiguração de Nuvens de <strong>Nuvens Brancas na Alvorada</strong>, quando uma Onda das Nuvens é lançada nessa instância e atingir inimigos, curará todos os membros próximos da equipe. A cura é equivalente a 50%/80%/150% do ATQ de Xianyun. Esse efeito pode ser desencadeado uma vez a cada 5s.",
+      "1": "Quando a onda de choque de Xianyun atingir pelo menos um inimigo, Bambu Estelar regenerará 1 acúmulo de Ajuda Adepti. Cada Bambu Estelar pode regenerar 2 acúmulos de Ajuda Adepti dessa forma."
     }
   },
   "constellation5": {
@@ -179,6 +210,11 @@
     "description": {
       "0": "Após Xianyun usar 1/2/3 Escadas Celestiais dentro de uma Transfiguração de Nuvens causada por <strong>Nuvens Brancas na Alvorada</strong>, o Dano CRIT de uma Onda das Nuvens criada nesta instância de Transfiguração de Nuvens será aumentado em 15%/35%/70%.",
       "1": "Dentro de 16s após Xianyun utilizar <strong>As Estrelas se Reúnem no Crepúsculo</strong>, o uso de Nuvens Brancas na Alvorada não entrará em recarga. Este efeito será cancelado após ela usar Nuvens Brancas na Alvorada 8 vezes."
+    },
+    "upgradedDescription": {
+      "0": "Após Xianyun usar 1/2/3 Escadas Celestiais dentro de uma Transfiguração de Nuvens causada por <strong>Nuvens Brancas na Alvorada</strong>, o Dano CRIT de uma Onda das Nuvens criada nesta instância de Transfiguração de Nuvens será aumentado em 15%/35%/70%.",
+      "1": "Dentro de 16s após Xianyun utilizar <strong>As Estrelas se Reúnem no Crepúsculo</strong>, o uso de Nuvens Brancas na Alvorada não entrará em recarga. Este efeito será cancelado após ela usar Nuvens Brancas na Alvorada 8 vezes.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: a onda de choque de Xianyun reduz a DEF dos inimigos em 30% por 16s."
     }
   }
 }

@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Kazanılan Avantaj",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Saldırı</strong>",
+        "1": "Buzdan dövülmüş weiqi taşlarını kullanarak önündeki düşmanlara <cryo>Buz Hasarı</cryo> veren en fazla 3 saldırı yapar."
+      },
+      "charged": {
+        "0": "<strong>Yüklü Saldırı</strong>",
+        "1": "Kısa bir hazırlıktan sonra belirli miktarda Dayanıklılık harcayarak önündeki düşmanlara <cryo>Buz Alan Hasarı</cryo> verir."
+      },
+      "plunging": {
+        "0": "<strong>Havadan Saldırı</strong>",
+        "1": "Buzun gücünü çağırarak havadayken yere doğru atılır ve yoluna çıkan tüm düşmanlara hasar verir. Yere vurduğunda <cryo>Buz Alan Hasarı</cryo> verir."
+      }
+    },
+    "skillParams": {
+      "0": "1 Vuruş Hasarı",
+      "1": "2 Vuruş Hasarı",
+      "2": "3 Vuruş Hasarı",
+      "3": "Yüklü Saldırı Hasarı",
+      "4": "Yüklü Saldırı Dayanıklılık Maliyeti",
+      "5": "Havadan Saldırı Hasarı",
+      "6": "Havadan Saldırı Hasarı (Alçaktan/Yüksekten)",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Taht Mücadelesi",
+    "description": {
+      "0": "Zemine on dokuz satır ve sütundan oluşan bir desen kazıyarak <cryo>Buz Alan Hasarı</cryo> verir ve yakındaki alanı bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> olarak belirler."
+    },
+    "skillParams": {
+      "0": "Beceri Hasarı",
+      "1": "Canlandırma Hasarı",
+      "2": "Siyah Taş Hasar Bonusu",
+      "3": "Aktif Karakter Beyaz Taş Düşürme Aralığı",
+      "4": "Alan Dışı Karakter Beyaz Taş Düşürme Aralığı",
+      "5": "Süre",
+      "6": "BS",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Anka Kanadı Dizilişi",
+    "description": {
+      "0": "Kanatlarını açmış bir anka kuşunu andıran bir hamle yaparak siyah taşları ayıklar ve <cryo>Buz Alan Hasarı</cryo> verir. Ayrıca yakınlarda bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> varsa bu tahtanın üzerine belirli sayıda <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Beyaz Taş</strong></tooltip> düşürür."
+    },
+    "skillParams": {
+      "0": "Beceri Hasarı",
+      "1": "Düşürülen Beyaz Taş",
+      "2": "BS",
+      "3": "Enerji Maliyeti",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Hassas Öngörü",
+    "description": {
+      "0": "Qingping <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşlar</strong></tooltip> bıraktığında <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> süresi dolana kadar aşağıdaki 3 güçlendirme türünden rastgele 1 tanesini elde eder:",
+      "1": [
+        "Verilen Hasar %4 artar.",
+        "Kritik Oranı %4 artar.",
+        "Enerji Yüklemesi %4 artar."
+      ],
+      "2": "3 türün her biri en fazla 4 kademeye kadar birikebilir. 4 kademeye ulaşan bir güçlendirme <strong>Beyaz Taş</strong> bırakıldığında elde edilemez."
+    }
+  },
+  "passive2": {
+    "name": "Uyandırma Çağrısı",
+    "description": {
+      "0": "<strong>Anka Kanadı Dizilişi</strong> Element Patlaması kullanıldıktan sonra <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşların</strong></tooltip> <strong>Ele Geçirme</strong> etkisi bir sonraki sefer kullanıldığında, yapılan saldırının verdiği Hasar artar ve Qingping'in Saldırısının %444'ü kadar Hasar verir."
+    }
+  },
+  "passive3": {
+    "name": "Weiqi Yolu",
+    "description": {
+      "0": "Qingping, Karakter Yeteneği Malzemeleri üretirken elde ettiği ürünü %10 ihtimalle iki katına çıkarır."
+    }
+  },
+  "lockedPassive": {
+    "name": "Aydınlanma: Öğüt",
+    "description": {
+      "0": "\"Aydınlanma Günlükleri: Karşılaşma Aramak\" tamamlandıktan sonra Qingping bir <strong>Derin Yin</strong> karakteri olarak kabul edilir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>{LINK#}İnce Öngörü</tooltip></strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> güçlendirmeleri etkinken, diğer tüm Aydınlanmış grup üyeleri bu etkilerin %75'ini elde eder."
+    }
+  },
+  "constellation1": {
+    "name": "Keskin Algı",
+    "description": {
+      "0": "<strong>Taht Mücadelesi</strong> Element Becerisi kullanıldığında <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> süresi 6sn uzar.",
+      "1": "Ayrıca <strong>Oyun Tahtası</strong> etkinken Qingping, her 3 saniyede bir alana fazladan 1 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]>Beyaz Taş</tooltip> bırakır."
+    }
+  },
+  "constellation2": {
+    "name": "Stratejik Üstünlük",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> sona erene kadar <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşların</strong></tooltip> <strong>Ele Geçirme</strong> etkisi tetiklendiğinde verilen Hasar %25 artar. Bu etki, bir <strong>Oyun Tahtası</strong> oluşturulduktan sonra en fazla 3 kademe birikebilir."
+    }
+  },
+  "constellation3": {
+    "name": "Durum Hesaplaması",
+    "description": {
+      "0": "<strong>Taht Mücadelesi</strong> seviyesini 3 artırır.",
+      "1": "Maksimum yükseltme seviyesi 15'tir."
+    }
+  },
+  "constellation4": {
+    "name": "Kendi İyi Tanıma",
+    "description": {
+      "0": "Qingping bir <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taş</strong></tooltip> bıraktığında ayrıca 5 Enerji yeniler. Bu etki her 6 saniyede bir tetiklenebilir."
+    }
+  },
+  "constellation5": {
+    "name": "Tüm Açılardan Değerlendirme",
+    "description": {
+      "0": "<strong>Anka Kanadı Dizilişi</strong> seviyesini 3 artırır.",
+      "1": "Maksimum yükseltme seviyesi 15'tir."
+    }
+  },
+  "constellation6": {
+    "name": "Hakikatler ve Uydurmalar",
+    "description": {
+      "0": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneği gelişir: Tüm güçlendirmeler artık orijinal etkilerinin %150'si kadar etki gösterir.",
+      "1": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneğinin açılmış olması gerekir."
+    }
+  }
+}

@@ -10,6 +10,11 @@ const result = (team: number, unmet?: boolean): InvestResult => ({
 })
 
 describe('an auto-adapted rotation for an investment', () => {
+  it('uses the same damage unit for both rotations when timing is missing', () => {
+    const untimed = { ...result(2000), seconds: undefined }
+    expect(beatsInvestResult(result(2100), untimed)).toBe(true)
+    expect(beatsInvestResult(untimed, result(2100))).toBe(false)
+  })
   it('is adopted over the best so far, not over the base rotation', () => {
     const base = result(2000, true)
     const feasible = result(1800)

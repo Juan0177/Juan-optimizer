@@ -19,6 +19,21 @@
         "1": "Havadayken dalışa geçerek yere vurur ve yoluna çıkan düşmanlara Alan Hasarı verir."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Saldırı</strong>",
+        "1": "En fazla 5 hızlı saldırı yapar."
+      },
+      "charged": {
+        "0": "<strong>Yüklü Saldırı</strong>",
+        "1": "Belirli miktarda Dayanıklılık harcayarak 2 hızlı kılıç saldırısı yapar.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat Mührü</strong></tooltip>: Eğer yakında Fırtına Yarası etkisinde bir düşman varsa Keqing, hedefinin üzerindeki Fırtına Yarasını kaldırır ve ona 1 <strong>Yüce Yıldız Darbesi</strong> indirerek <strong>Elektrik Hasarı</strong> verir."
+      },
+      "plunging": {
+        "0": "<strong>Havadan Saldırı</strong>",
+        "1": "Havadayken dalışa geçerek yere vurur ve yoluna çıkan düşmanlara Alan Hasarı verir."
+      }
+    },
     "skillParams": {
       "0": "1 Vuruş Hasarı",
       "1": "2 Vuruş Hasarı",
@@ -27,9 +42,9 @@
       "4": "5 Vuruş Hasarı",
       "5": "Yüklü Saldırı Hasarı",
       "6": "Yüklü Saldırı Dayanıklılık Maliyeti",
-      "7": "Havadan Saldırı Hasarı",
-      "8": "Havadan Saldırı Hasarı (Alçaktan/Yüksekten)",
-      "9": "",
+      "7": "Yüklü Saldırı Dayanıklılık Maliyeti",
+      "8": "Havadan Saldırı Hasarı",
+      "9": "Havadan Saldırı Hasarı (Alçaktan/Yüksekten)",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +140,9 @@
     "name": "Soylu Asalet",
     "description": {
       "0": "<strong>Yıldız Çarpışması</strong> kullanıldığında Keqing'in Kritik Oranı ve Enerji Yüklemesi %15 artar. Bu etki 8 saniye sürer."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Yıldız Çarpışması</strong> kullanıldığında Keqing'in Kritik Oranı %15, Element Ustalığı 80 ve Enerji Yüklemesi %15 artar. Bu etki 8 saniye sürer."
     }
   },
   "passive3": {
@@ -133,10 +151,21 @@
       "0": "Liyue içinde keşfe gönderildiğinde harcanan zaman %25 azalır."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Yeşim Şafağı",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Keqing'in <strong>Yıldızların Düzeni</strong> Element Becerisi ile oluşturulan Yıldırım Hançeri, isabet ettiği düşmanlara ayrıca 10 saniyeliğine <strong>Yıldırım Damgası</strong> uygular. <strong>Yıldız Çarpışması</strong> Element Patlamasının son vuruşu, <strong>Yıldırım Damgası</strong> etkisi altındaki bir düşmana isabet ettiğinde Keqing bu düşmana bir <strong>Yüce Yıldız Darbesi</strong> saldırısı gerçekleştirerek Saldırısının %280'i kadar <electro>Elektrik Hasarı</electro> verir. Bu Hasar, Element Becerisi Hasarı sayılır. Düşman <strong>Yıldırım Damgası</strong> etkisi altında değilse son vuruş bunun yerine <strong>Yıldırım Damgası</strong> uygular.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Keqing'in Normal ve Yüklü Saldırıları orijinal Hasarlarının %115'i kadar Hasar verir. Element Becerisi ve Element Patlaması ise orijinal Hasarlarının %125'i kadar Hasar verir."
+    }
+  },
   "constellation1": {
     "name": "Yıldırım Kudreti",
     "description": {
       "0": "Alanda Yıldırım Hançeri mevcutken <strong>Yıldızların Düzeni</strong> becerisi tekrar kullanıldığında Keqing becerinin başlangıcında ve bitişinde Saldırısının %50'si kadar <electro>Elektrik Alan Hasarı</electro> verir."
+    },
+    "upgradedDescription": {
+      "0": "Alanda bir Yıldırım Hançeri varken <strong>Yıldızların Düzeni</strong> Element Becerisi tekrar kullanıldığında Keqing, ışınlanmasının başlangıç ve bitiş noktasında Saldırısının %50'si kadar <electro>Elektrik Alan Hasarı</electro> verir.",
+      "1": "Keqing <strong>bir düşmana Yıldırım Damgası</strong> uyguladıktan sonra 10 saniyeliğine %15 <electro>Elektrik Hasarı Bonusu</electro> kazanır."
     }
   },
   "constellation2": {
@@ -144,6 +173,10 @@
     "description": {
       "0": "Keqing'in Normal ve Yüklü Saldırısı <electro>Elektrik</electro> etkisindeki düşmanlara vurduğunda %50 ihtimalle Element Parçacığı oluşturur.",
       "1": "Bu etki 5 saniyede bir uygulanabilir."
+    },
+    "upgradedDescription": {
+      "0": "Keqing'in Normal ve Yüklü Saldırıları <electro>Elektrik</electro> etkisindeki bir düşmana isabet ettiğinde %100 ihtimalle bir Element Parçacığı oluşur. Bu etki 5 saniyede bir tetiklenebilir.",
+      "1": "Ayrıca <strong>Yıldız Çarpışması</strong> Element Patlamasının ilk vuruşu bir düşmana isabet ettiğinde, düşman <strong>Yıldırım Damgası</strong> etkisindeyse Keqing 1 defa <strong>Yüce Yıldız Darbesi</strong> kullanır. Düşman <strong>Yıldırım Damgası</strong> etkisinde değilse bunun yerine düşmana <strong>Yıldırım Damgası</strong> uygular."
     }
   },
   "constellation3": {
@@ -157,6 +190,11 @@
     "name": "Uyumluluk",
     "description": {
       "0": "Keqing, <electro>Elektrik içeren Element Tepkimesi</electro> tetikledikten sonraki 10 saniye boyunca Saldırısı %25 artar."
+    },
+    "upgradedDescription": {
+      "0": "<electro>Elektrikle ilgili tepkime</electro> tetikledikten sonraki 10sn boyunca Keqing'in Saldırısı %25 artar.",
+      "1": "Savaş alanında olmayan bir karakterin saldırıları <strong>Yıldırım Damgası</strong> etkisindeki bir düşmana isabet ettiğinde, 10sn boyunca Keqing'in Normal ve Yüklü Saldırı Hasarı %20 artar.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Tüm Aydınlanmış grup üyelerinin Element Becerisi ve Element Patlaması Hasarı %20 artar."
     }
   },
   "constellation5": {
@@ -171,6 +209,10 @@
     "description": {
       "0": "Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlamasını kullandığında Keqing, 8 saniyeliğine %6 <electro>Elektrik Hasarı Bonusu</electro> kazanır.",
       "1": "Normal Saldırı, Yüklü Saldırı, Element Becerisi ve Element Patlaması tarafından tetiklenen etkiler birbirinden bağımsızdır."
+    },
+    "upgradedDescription": {
+      "0": "Keqing Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması kullandığında 8 saniyeliğine %6 <electro>Elektrik Hasarı Bonusu</electro> ve %6 Kritik Hasarı kazanır.",
+      "1": "Normal Saldırı, Yüklü Saldırı, Element Becerisi ve Element Patlaması ile tetiklenen etkiler birbirinden bağımsızdır."
     }
   }
 }

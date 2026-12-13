@@ -26,7 +26,9 @@ export function WhatToFarmStrip() {
   const { t } = useTranslation('page_character_optimize')
   const { loadoutDatum } = useContext(TeamCharacterContext)
   // later than the Improve tab's card: never in the way of the Overview's own rendering
-  const { result, optimizationTarget } = useStatValues({ delay: 300 })
+  const { result, optimizationTarget, rotationIssue } = useStatValues({
+    delay: 300,
+  })
   if (loadoutDatum.buildType === 'tc') return null
   return (
     <CardThemed bgt="light" sx={{ px: 1.5, py: 1, flexShrink: 0 }}>
@@ -64,10 +66,11 @@ export function WhatToFarmStrip() {
           <Skeleton variant="text" sx={{ flex: '1 1 240px', maxWidth: 480 }} />
         ) : !result ? (
           <Typography variant="body2" color="text.secondary">
-            {t(
-              'substatValue.unavailable',
-              'Substat value is not available for this target.'
-            )}
+            {rotationIssue ||
+              t(
+                'substatValue.unavailable',
+                'Substat value is not available for this target.'
+              )}
           </Typography>
         ) : (
           <>

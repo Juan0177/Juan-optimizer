@@ -11,5 +11,17 @@
   },
   "constellation6": {
     "condName": "Dopo che i PS scendono sotto il 25% o dopo un colpo letale"
+  },
+  "enlightened": {
+    "regenSingle": "Rigenerazione di PS dell'abilità (un solo avversario)",
+    "lowHpRegenSingle": "Rigenerazione dell'abilità con PS bassi (un solo avversario)",
+    "a1Papilio": "Membri Illuminati, mentre <strong>Paramita Papilio</strong> è attivo",
+    "a4Linger": "Il bonus del 44% resta dopo che i PS salgono sopra il 50%",
+    "normalMult": "DAN ATT normale in <strong>Paramita Papilio</strong>",
+    "chargedMult": "DAN ATT caricato in <strong>Paramita Papilio</strong>",
+    "c1Umbra": "Accumuli di <strong>Umbra Papilionis</strong> consumati dall'attacco caricato",
+    "c2BloodBlossom": "Avversario colpito da <strong>Bocciolo di sangue</strong>",
+    "c6Threshold": "Si attiva quando i PS scendono a",
+    "c6FatalHeal": "Guarigione su DAN fatali (una volta ogni 60 s)"
   }
 }

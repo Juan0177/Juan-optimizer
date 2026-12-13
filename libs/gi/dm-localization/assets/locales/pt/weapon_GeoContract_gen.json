@@ -1,0 +1,22 @@
+{
+  "name": "Arma: Lança",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Aumenta a Vida em 16%. Obtém o efeito Contrato Geo após o portador criar um escudo por 20s: aumenta o Dano em 0.7% causado pelo personagem ativo e pelo portador a cada 1.000 de Vida Máxima do portador. É possível aumentar até 28%. Se o portador for um personagem de Liyue, esse efeito é aumentado em mais 50%."
+    },
+    "1": {
+      "0": "Aumenta a Vida em 20%. Obtém o efeito Contrato Geo após o portador criar um escudo por 20s: aumenta o Dano em 0.875% causado pelo personagem ativo e pelo portador a cada 1.000 de Vida Máxima do portador. É possível aumentar até 35%. Se o portador for um personagem de Liyue, esse efeito é aumentado em mais 50%."
+    },
+    "2": {
+      "0": "Aumenta a Vida em 24%. Obtém o efeito Contrato Geo após o portador criar um escudo por 20s: aumenta o Dano em 1.05% causado pelo personagem ativo e pelo portador a cada 1.000 de Vida Máxima do portador. É possível aumentar até 42%. Se o portador for um personagem de Liyue, esse efeito é aumentado em mais 50%."
+    },
+    "3": {
+      "0": "Aumenta a Vida em 28%. Obtém o efeito Contrato Geo após o portador criar um escudo por 20s: aumenta o Dano em 1.225% causado pelo personagem ativo e pelo portador a cada 1.000 de Vida Máxima do portador. É possível aumentar até 49%. Se o portador for um personagem de Liyue, esse efeito é aumentado em mais 50%."
+    },
+    "4": {
+      "0": "Aumenta a Vida em 32%. Obtém o efeito Contrato Geo após o portador criar um escudo por 20s: aumenta o Dano em 1.4% causado pelo personagem ativo e pelo portador a cada 1.000 de Vida Máxima do portador. É possível aumentar até 56%. Se o portador for um personagem de Liyue, esse efeito é aumentado em mais 50%."
+    }
+  }
+}

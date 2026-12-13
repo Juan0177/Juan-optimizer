@@ -154,16 +154,40 @@
       "0": "Retorna 15% dos Minérios usados ao criar armas de tipo Lança."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Empíreo",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: todas as <strong>Estelas de Pedra</strong> criadas por Zhongli são fortalecidas:",
+      "1": [
+        " Quando a Estela de Pedra for destruída por um inimigo, cria uma <strong>Estela de Pedra: Amplificada</strong> no local original. A <strong>Estela de Pedra: Amplificada</strong> não é considerada uma <geo>Construção Geo</geo>. Com exceção disso, ela possui os mesmos atributos.",
+        " O personagem ativo próximo de uma Estela de Pedra obtém o efeito <strong>União Milenar</strong>.",
+        " Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> desencadearão a especial <strong>Ressonância Celestial</strong> uma vez, causando 25.9 da Vida Máxima atual de Zhongli como <geo>Dano Geo em AdE</geo>. Esse efeito pode ser desencadeado uma vez a cada 1.8s. Quando o ataque de<strong>Ressonância Celestial</strong> atingir um inimigo, reduz a sua RES para cada tipo de Elemento e RES Física com base na Vida Máxima de Zhongli por 6s. Cada 1000 de Vida Máxima reduzem a RES em 0.25%. É possível reduzir até 10%."
+      ],
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>:",
+      "4": "Personagens sob efeito de <strong>União Milenar</strong> ganham 25% de aumento de força do Escudo."
+    }
+  },
   "constellation1": {
     "name": "Pedra, a Espinha Vertebral da Terra",
     "description": {
       "0": "Aumenta o número máximo de Estelas de Pedra criadas pelo <strong>Dominus Lapidis</strong> que podem existir simultaneamente para 2."
+    },
+    "upgradedDescription": {
+      "0": "É possível criar até 2 Estelas de Pedra da Habilidade Elemental <strong>Dominus Lapidis</strong> simultaneamente.",
+      "1": "Usos da Habilidade Elemental +1.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
+      "3": "Quando personagens possuem <strong>União Milenar</strong> estiverem sob influência de pelo menos 2 <strong>Estelas de Pedra</strong>, <strong>Ressonância Celestial</strong> aumentará o Dano causado em 130% do original."
     }
   },
   "constellation2": {
     "name": "Pedra, a Vela de Jade",
     "description": {
       "0": "Quando a <strong>Chuva Estelar</strong> cair, dará um Escudo de Jade para os personagens ao redor em campo próximos."
+    },
+    "upgradedDescription": {
+      "0": "Quando a <strong>Chuva Estelar</strong> cair, dará um Escudo de Jade para os personagens ao redor em campo próximos.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: personagens protegidos por um Escudo de Jade causam 50% a mais de Dano contra inimigos."
     }
   },
   "constellation3": {
@@ -178,6 +202,10 @@
     "description": {
       "0": "Aumenta a AdE da <strong>Chuva Estelar</strong> em 20%.",
       "1": "Além disso, o efeito de Petrificação da Chuva Estelar é prolongado em 2s."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta a AdE de <strong>Chuva Estelar</strong> em 20%, prolonga a duração da Petrificação em 2s, e aumenta o Dano causado em 200%.",
+      "1": "Além disso, depois de lançar o Supremo <strong>Chuva Estelar</strong>, aumenta a Vida de Zhongli em 50% por 15s."
     }
   },
   "constellation5": {
@@ -192,6 +220,11 @@
     "description": {
       "0": "Quando o Escudo de Jade recebe dano, 40% do Dano recebido é convertido em Vida para o personagem atual.",
       "1": "A regeneração não pode exceder 8% da Vida Máxima do personagem por vez."
+    },
+    "upgradedDescription": {
+      "0": "Quando o Escudo de Jade sofrer Dano, regenera Vida para o personagem atual em 40% do Dano sofrido.",
+      "1": "Uma regeneração individual não pode ultrapassar 8% da Vida Máxima atual do personagem.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> obtêm <strong>Brilho Poderoso Celestial</strong>: na próxima vez que atingirem um inimigo, consomem esse efeito e invocam uma lança de pedra que os golpeia, causando 59% da Vida atual de Zhongli como <strong>Dano Geo em AdE</strong>. Esse efeito pode ser desencadeado uma vez a cada 3.8s."
     }
   }
 }

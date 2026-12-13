@@ -1,0 +1,15 @@
+{
+  "captureBlackDmg": "DAN Cattura su un avversario con una Pietra nera",
+  "stonesPerCapture": "Pietre bianche per Cattura",
+  "a1DmgCond": "Cogliere i primi segni: accumuli di DAN",
+  "a1CritRateCond": "Cogliere i primi segni: accumuli di Tasso di CRIT",
+  "a1EnerRechCond": "Cogliere i primi segni: accumuli di Ricarica di energia",
+  "a4DmgInc": "Prossima Cattura dopo il tripudio elementale: aumento DAN",
+  "a4CaptureDmg": "DAN Cattura dopo il tripudio elementale",
+  "a4CaptureBlackDmg": "DAN Cattura dopo il tripudio elementale, su un avversario con una Pietra nera",
+  "a1MaxStacks": "Accumuli max di ogni bonus di Cogliere i primi segni",
+  "grandAccordShare": "Grande Patto: gli altri membri Illuminati ricevono questa parte dei bonus di Cogliere i primi segni",
+  "c1Duration": "Estensione della durata del Tavoliere",
+  "c1Interval": "Intervallo della Pietra bianca extra",
+  "c2Cond": "Catture attivate sul Tavoliere attuale"
+}

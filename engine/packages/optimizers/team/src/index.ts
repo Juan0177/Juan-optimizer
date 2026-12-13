@@ -12,6 +12,8 @@ export {
   evaluateTeamRotation,
   teamOptArtValues,
 } from './evaluate'
+export type { MemberRotationTarget } from './memberTarget'
+export { memberRotationTarget, teamOptCurrentSettings } from './memberTarget'
 export type { TeamOptWorkerReply } from './runClient'
 export {
   disposeTeamOptWorkerPool,

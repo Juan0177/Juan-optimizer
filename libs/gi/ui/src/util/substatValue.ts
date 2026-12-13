@@ -8,6 +8,7 @@ import type {
 import { allSubstatKeys, artSlotMainKeys } from '@genshin-optimizer/gi/consts'
 import type { RollSize } from '@genshin-optimizer/gi/util'
 import { getMainStatValue, getSubstatValue } from '@genshin-optimizer/gi/util'
+import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precompute } from '@genshin-optimizer/gi/wr'
 import type { TeamData } from '../type'
 import { optimizeNodesForScaling } from './optimizeNodesForScaling'
@@ -37,6 +38,35 @@ export interface SubstatValueResult {
   unused: SubstatKey[]
 }
 
+/** A target as a function of extra artifact main/substats on top of a build */
+export interface ExtraStatsTarget {
+  /** Its value with `values` added (`dyn` keys: 0.0331 for 3.31% Crit Rate) */
+  evaluate: (values: Record<string, number>) => number
+  /** Its value with nothing added */
+  base: number
+  /** The stats it reads */
+  read: Set<string>
+}
+
+/** `node` (with the extra stats as `dyn` reads, the rest folded) as an `ExtraStatsTarget` */
+export function extraStatsTarget(node: OptNode): ExtraStatsTarget | undefined {
+  const read = new Set<string>()
+  const compute = precompute(
+    [node],
+    {},
+    (r) => {
+      read.add(r.path[1])
+      return r.path[1]
+    },
+    1
+  )
+  const evaluate = (values: Record<string, number>) =>
+    compute([{ values }] as const)[0]
+  const base = evaluate({})
+  if (!Number.isFinite(base)) return undefined
+  return { evaluate, base, read }
+}
+
 /**
  * The optimization target as a function of extra artifact main/substats, on top of the build
  * `teamData` was computed for (everything else folds into constants). `teamData` is modified,
@@ -53,22 +83,7 @@ function targetOfExtraStats(
     optimizationTarget,
     {}
   )
-  if (!nodes?.length) return undefined
-  const read = new Set<string>()
-  const compute = precompute(
-    [nodes[0]],
-    {},
-    (r) => {
-      read.add(r.path[1])
-      return r.path[1]
-    },
-    1
-  )
-  const evaluate = (values: Record<string, number>) =>
-    compute([{ values }] as const)[0]
-  const base = evaluate({})
-  if (!Number.isFinite(base)) return undefined
-  return { evaluate, base, read }
+  return nodes?.length ? extraStatsTarget(nodes[0]) : undefined
 }
 
 /**
@@ -87,8 +102,17 @@ export function computeSubstatValue(
   rollsByKey: Partial<Record<SubstatKey, number>> = {}
 ): SubstatValueResult | undefined {
   const target = targetOfExtraStats(teamData, characterKey, optimizationTarget)
-  if (!target) return undefined
-  const { evaluate, base, read } = target
+  return target && substatValueOf(target, rolls, rarity, rollSize, rollsByKey)
+}
+
+/** `computeSubstatValue` for a target already worked out */
+export function substatValueOf(
+  { evaluate, base, read }: ExtraStatsTarget,
+  rolls: number,
+  rarity: ArtifactRarity,
+  rollSize: RollSize,
+  rollsByKey: Partial<Record<SubstatKey, number>> = {}
+): SubstatValueResult {
   const gains = allSubstatKeys
     .filter((key) => read.has(key))
     .map((key) => {
@@ -156,8 +180,14 @@ export function computeMainStatValue(
   pieces: Partial<Record<ArtifactSlotKey, MainStatPiece>>
 ): MainStatValueResult | undefined {
   const target = targetOfExtraStats(teamData, characterKey, optimizationTarget)
-  if (!target) return undefined
-  const { evaluate, base } = target
+  return target && mainStatValueOf(target, pieces)
+}
+
+/** `computeMainStatValue` for a target already worked out */
+export function mainStatValueOf(
+  { evaluate, base }: ExtraStatsTarget,
+  pieces: Partial<Record<ArtifactSlotKey, MainStatPiece>>
+): MainStatValueResult {
   const slots = mainStatSlotKeys.map((slotKey) => {
     const current = pieces[slotKey]
     const options = artSlotMainKeys[slotKey]

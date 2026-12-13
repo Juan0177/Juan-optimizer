@@ -4,5 +4,8 @@
   "pressQuota": "Quota attivazioni pressione",
   "holdQuota": "Quota attivazioni pressione prolungata",
   "pressDuration": "Durata pressione",
-  "holdDuration": "Durata pressione prolungata"
+  "holdDuration": "Durata pressione prolungata",
+  "enlightened": {
+    "quillHydro": "Anche i <hydro>DAN da Hydro</hydro> dei membri Illuminati attivano l'<strong>Aculeo di ghiaccio</strong> (e ne usano le cariche)"
+  }
 }

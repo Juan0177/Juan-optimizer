@@ -4,10 +4,11 @@ import {
   useLoadoutArtifacts,
 } from '@genshin-optimizer/gi/db-ui'
 import { OptTargetContext, statName } from '@genshin-optimizer/gi/ui'
-import { Box, LinearProgress, Typography } from '@mui/material'
+import { Box, LinearProgress, Skeleton, Typography } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmStandardName } from '../../../TeamOptimize/KqmStandard'
+import { useRotationIssueText, useRotationTarget } from '../../RotationTarget'
 import { artifactBenchmarks } from './artifactBenchmarkRolls'
 
 export default function ArtifactBenchmarks() {
@@ -15,6 +16,11 @@ export default function ArtifactBenchmarks() {
   const { loadoutDatum } = useContext(TeamCharacterContext)
   const { target, scalesWith } = useContext(OptTargetContext)
   const artifacts = useLoadoutArtifacts(loadoutDatum)
+  // a rotation target: its stats once worked out, or why it has none
+  const rotation = useRotationTarget()
+  const rotationIssue = useRotationIssueText()
+  const rotationPending =
+    !!rotation?.scope && !rotation.issue && !rotation.target
   const { equipped, useful, rolls, benchmarks } = useMemo(
     () => artifactBenchmarks(artifacts, scalesWith),
     [artifacts, scalesWith]
@@ -72,7 +78,13 @@ export default function ArtifactBenchmarks() {
           </Typography>
         )}
       </Box>
-      {!target || !useful.length || !equipped ? (
+      {rotationIssue && equipped ? (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+          {rotationIssue}
+        </Typography>
+      ) : rotationPending && equipped ? (
+        <Skeleton variant="rounded" height={56} sx={{ mt: 0.75 }} />
+      ) : !target || !useful.length || !equipped ? (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
           {t(
             !equipped

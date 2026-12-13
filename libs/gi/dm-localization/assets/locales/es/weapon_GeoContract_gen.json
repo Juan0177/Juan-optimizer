@@ -1,0 +1,22 @@
+{
+  "name": "Arma - Lanza",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Aumenta la Vida en un 16%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 0.7% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 28%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+    },
+    "1": {
+      "0": "Aumenta la Vida en un 20%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 0.875% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 35%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+    },
+    "2": {
+      "0": "Aumenta la Vida en un 24%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.05% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 42%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+    },
+    "3": {
+      "0": "Aumenta la Vida en un 28%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.225% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 49%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+    },
+    "4": {
+      "0": "Aumenta la Vida en un 32%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.4% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 56%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+    }
+  }
+}

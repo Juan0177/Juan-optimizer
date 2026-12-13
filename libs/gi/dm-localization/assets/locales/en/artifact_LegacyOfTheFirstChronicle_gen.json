@@ -7,23 +7,23 @@
   "pieces": {
     "flower": {
       "name": "Blossom of Grace",
-      "desc": "The high heavens bestowed an everlasting flower on their envoy, and greed was born of a life without end."
+      "desc": "The flower that ever blooms signifies prosperity assured, proof of the unreserved love that the heavens hold for the earth."
     },
     "plume": {
       "name": "Pinion of Ordained Duty",
-      "desc": "The high heavens bestowed a feather of rebirth on their envoy, with all sin to be forgiven where even fate meets its very end."
+      "desc": "This never-fading feather represents fealty to the heavens — the greatest reward for loyalty is loyalty itself."
     },
     "sands": {
       "name": "Sundial of the Everfaithful",
-      "desc": "The high heavens bestowed a sundial of counter-time on their envoy, and an inviolable interdiction became a wellspring of rage."
+      "desc": "The unceasing timepiece is the emblem of unwavering faith. There is no price too high for \"eternity\" to be preserved."
     },
     "goblet": {
       "name": "Chalice of Steadfastness",
-      "desc": "The high heavens bestowed sweet nectar on their envoy, and the unending feast opened wide the doors to desire."
+      "desc": "A chalice brimming with tears, each a testament to steadfastness, symbolizing undying allegiance. You must love all more than you love any one person."
     },
     "circlet": {
       "name": "Crown of Righteousness",
-      "desc": "The high heavens bestowed a splendid crown on their envoy, and arrogance was born out of power unchecked."
+      "desc": "This immortal crown stands for righteousness eternal. Before righteousness, yours is to obey, not to understand."
     }
   }
 }

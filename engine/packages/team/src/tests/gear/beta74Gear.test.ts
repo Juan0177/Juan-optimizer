@@ -1,0 +1,116 @@
+/**
+ * 7.4 beta formulas from the game's text: Qingping's Subtle Foresight stacks, the two new polearms
+ * (their Liyue-wielder bonuses) and Empyrean Sojourn's new 4-piece bonus.
+ */
+import { weaponTriggersFromRotation } from '@genshin-optimizer/engine/energy'
+import {
+  artifactFormulas,
+  characterFormulas,
+  weaponFormulas,
+} from '@genshin-optimizer/engine/formulas'
+import {
+  kitModels,
+  parseRotation,
+  simulateRotation,
+} from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { computeUIData } from '@genshin-optimizer/gi/uidata'
+import type { Data, NumNode } from '@genshin-optimizer/gi/wr'
+import { constant } from '@genshin-optimizer/gi/wr'
+import { describe, expect, it } from 'vitest'
+
+const value = (node: NumNode, data: object) =>
+  computeUIData([data as Data]).get(node).value
+
+describe('7.4 beta formulas', () => {
+  it('Geo Contract: 0.7% DMG per 1,000 Max HP up to 28% at R1, 50% more for a Liyue wielder', () => {
+    const { contract_all_dmg_, contract_team_dmg_disp } =
+      weaponFormulas.GeoContract
+    const at = (charKey: string, hp: number, refinement = 1) => ({
+      charKey: constant(charKey),
+      weapon: { refinement: constant(refinement) },
+      total: { hp: constant(hp) },
+      conditional: { GeoContract: { contract: constant('on') } },
+    })
+    expect(value(contract_all_dmg_, at('Navia', 30000))).toBeCloseTo(0.21)
+    expect(value(contract_all_dmg_, at('Navia', 60000))).toBeCloseTo(0.28)
+    expect(value(contract_all_dmg_, at('Zhongli', 30000))).toBeCloseTo(0.315)
+    expect(value(contract_team_dmg_disp, at('Zhongli', 60000))).toBeCloseTo(
+      0.42
+    )
+    expect(value(contract_all_dmg_, at('Navia', 60000, 5))).toBeCloseTo(0.56)
+  })
+
+  it('Adeptal Melody: the party gets its ATK and Elemental DMG only from a Liyue wielder', () => {
+    const {
+      melody_atk_,
+      melody_team_atk_disp,
+      cadence_ele_dmg_,
+      cadence_team_ele_dmg_disp,
+    } = weaponFormulas.AdeptalMelody
+    const at = (charKey: string, refinement = 1) => ({
+      charKey: constant(charKey),
+      weapon: { refinement: constant(refinement) },
+      conditional: {
+        AdeptalMelody: { melody: constant('on'), cadence: constant('on') },
+      },
+    })
+    expect(value(melody_atk_, at('Navia'))).toBeCloseTo(0.2)
+    expect(value(melody_team_atk_disp, at('Navia'))).toBe(0)
+    expect(value(melody_team_atk_disp, at('Pingmo'))).toBeCloseTo(0.2)
+    expect(value(cadence_ele_dmg_.hydro_dmg_, at('Navia', 5))).toBeCloseTo(0.48)
+    expect(
+      value(cadence_team_ele_dmg_disp.cryo_dmg_, at('Qingping', 2))
+    ).toBeCloseTo(0.27)
+  })
+
+  it("Qingping's Subtle Foresight: 4% per stack, at most 4 (6 with Accord), 150% at C6", () => {
+    const { a1Buffs, a1Conds } = characterFormulas.Qingping
+    const at = (stacks: string, constellation = 0) => ({
+      asc: constant(6),
+      constellation: constant(constellation),
+      conditional: {
+        Qingping: { [a1Conds.critRate_[0][1]]: constant(stacks) },
+      },
+    })
+    expect(value(a1Buffs.critRate_, at('3'))).toBeCloseTo(0.12)
+    // (no Accord: the 5th and 6th stacks do not count)
+    expect(value(a1Buffs.critRate_, at('6'))).toBeCloseTo(0.16)
+    expect(value(a1Buffs.critRate_, at('4', 6))).toBeCloseTo(0.24)
+    expect(value(a1Buffs.all_dmg_, at('4'))).toBe(0)
+  })
+
+  it('Empyrean Sojourn 4pc: 30% All Elemental DMG from the wearer whose bonus counts', () => {
+    const { set4_ele_dmg_ } = artifactFormulas.PreludeOfTheKingfisherCanopy
+    const at = (holder: string) => ({
+      charKey: constant('Pingmo'),
+      nonStacking: { kingfisher4: constant(holder) },
+    })
+    expect(value(set4_ele_dmg_.pyro_dmg_, at('Pingmo'))).toBeCloseTo(0.3)
+    expect(value(set4_ele_dmg_.pyro_dmg_, at('Zhongli'))).toBe(0)
+  })
+
+  it('Adeptal Melody: 2 Energy per party Normal/Charged/Plunging hit, once per 2 s, counted from the rotation', () => {
+    const members: CharacterKey[] = ['Qingping', 'Bennett']
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Bennett E -> Qingping N3 N3 N3',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: { Qingping: 'cryo', Bennett: 'pyro' },
+      constellations: {},
+      gear: { Bennett: { weapon: 'AdeptalMelody', refinement: 1 } },
+      kits: { Qingping: kitModels.Qingping, Bennett: kitModels.Bennett },
+      repeats: 1,
+      keep: 'all',
+    })
+    const normals = sim.hits
+      .filter((h) => h.characterKey === 'Qingping' && h.tag === 'normal')
+      .map((h) => h.t)
+    let ready = Number.NEGATIVE_INFINITY
+    const expected = normals.filter((t) => t >= ready && (ready = t + 120))
+    const triggers = weaponTriggersFromRotation(sim, members).Bennett
+    expect(triggers?.AdeptalMelody).toBe(expected.length)
+  })
+})

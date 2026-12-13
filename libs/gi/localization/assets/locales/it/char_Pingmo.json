@@ -1,0 +1,13 @@
+{
+  "cleansingCond": "Questo colpo consuma un accumulo di Purificazione",
+  "cleansingReceivers": "Purificazione: gli accumuli di Pingmo; con il Patto, i membri Illuminati del gruppo ricevono gli stessi accumuli (C2: tutti i membri del gruppo). Gli attacchi normali, caricati e in picchiata del personaggio attivo, o l'abilità e il tripudio elementale di un personaggio fuori campo, ne consumano uno per colpo.",
+  "lotusCd": "TdR di attivazione del Loto lacustre",
+  "pavilionCd": "TdR di attivazione del Padiglione montano",
+  "a1Stacks": "Altri membri del gruppo di Liyue (max 2)",
+  "a4Cond": "Panorama preservato",
+  "accordCleansing": "Ogni accumulo di Purificazione che Pingmo ottiene va anche agli altri membri Illuminati del gruppo",
+  "c1Cond": "Enigmi manifestati negli ultimi 6 s (un accumulo per scenario)",
+  "c4Cond": "Avversario vicino a un Enigma che si è manifestato",
+  "c6CritCond": "Purificazione ottenuta negli ultimi 3 s",
+  "c6Hits": "Istanze di DAN ATT normale"
+}

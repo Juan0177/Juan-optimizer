@@ -78,4 +78,33 @@ describe('Bursts waiting for their Energy', () => {
       'Xiangling used E again while Q waited for Energy.'
     )
   })
+
+  it('uses the Skill again as written: a held one held again (a player report)', () => {
+    // (Anastasya's tapped E ends her Blessing of Honor: her Q then wasn't The Evernight Yields to
+    // Dawn, and her E's after it weren't Doom, each waiting on the Skill's cooldown)
+    const team: CharacterKey[] = ['Anastasya', 'Bennett']
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Anastasya hE N3 Q N5 E N3 E N3 E -> Bennett E Q',
+        team.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members: team,
+      constellations: {},
+      elements: Object.fromEntries(
+        team.map((m) => [m, getCharEle(m)])
+      ) as never,
+      repeats: 2,
+      keep: 'all',
+      energySkills: { Anastasya: [undefined as never, 1] },
+    })
+    const ana = sim.actions.filter((a) => a.characterKey === 'Anastasya')
+    const extra = ana.filter((a) => a.energySkill)
+    expect(extra.map((a) => a.text)).toEqual(['hE'])
+    const after = ana.slice(ana.indexOf(extra[0]) + 1)
+    expect(after[0].variant?.key).toBe('honor')
+    expect(after.slice(1).filter((a) => a.text === 'E').length).toBe(3)
+    expect(
+      after.filter((a) => a.text === 'E').every((a) => a.variant?.key)
+    ).toBe(true)
+  })
 })

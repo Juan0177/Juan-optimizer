@@ -289,13 +289,65 @@ describe('Zhongli kit', () => {
   /** Frames of the hits with a given label */
 
   it('replaces the newest stele at the maximum, and steles do not resonate with each other', () => {
+    // (Enlightened C1: a second Skill charge, so the second E does not wait)
     const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
-    expect(hitFrames(sim, 'Stone Stele')).toEqual([24, 286, 548])
-    // one tick per standing stele: the first (24) keeps ticking, the second (286) was replaced
+    expect(hitFrames(sim, 'Stone Stele')).toEqual([24, 107, 286])
+    // one tick per standing stele: the first (24) keeps ticking, the second (107) was replaced
     expect(hitFrames(sim, 'Stone Stele (tick)')).toEqual([
-      144, 264, 384, 406, 504, 526, 624, 668, 744,
+      144, 227, 264, 384, 406, 504,
     ])
     expect(hitFrames(sim, 'Stone Stele (resonance)')).toEqual([])
+  })
+
+  describe('Enlightened (7.4 beta text; Zhongli alone has Accord)', () => {
+    it('a stele’s resonance plays Empyrean Resonance, at most once every 1.8 s, and its 6 s RES shred', () => {
+      const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
+      expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([144, 264, 384, 504])
+      const shred = sim.buffWindows.filter(
+        (w) => w.path.join('.') === 'Zhongli.empyreanHit'
+      )
+      expect([shred[0].start, shred[0].end]).toEqual([144, 144 + 360])
+    })
+
+    it('C1: 130% with two steles standing', () => {
+      const c1 = (cons: number) =>
+        play('Zhongli E W1 E W4', ['Zhongli'], { cons })
+          .hits.filter((h) => h.label === 'Empyrean Resonance')
+          .map(
+            (h) =>
+              h.states?.find((s) => s.path[1] === 'c1TwoSteles')?.value ?? ''
+          )
+      // (C0: one stele; C1: the second stands from 107, before the first resonance at 144)
+      expect(c1(0)).toEqual(['', '', ''])
+      expect(c1(1)).toEqual(['on', 'on'])
+    })
+
+    it('C6: a resonance gives Splendorous Heavens (once every 3.8 s), spent by the active character’s next hit', () => {
+      const sim = play(
+        'Zhongli E W3 -> Bennett N1 W5 N1',
+        ['Zhongli', 'Bennett'],
+        {
+          cons: { Zhongli: 6 },
+        }
+      )
+      const n1 = sim.hits
+        .filter((h) => h.characterKey === 'Bennett' && h.path[0] === 'normal')
+        .map((h) => h.t)
+      const spear = sim.hits.filter(
+        (h) => h.label === 'Splendorous Heavens (C6)'
+      )
+      expect(spear.map((h) => h.t)).toEqual(n1)
+      expect(spear[0].characterKey).toBe('Zhongli')
+    })
+
+    it('C4: Max HP +50% for 15 s after the Burst', () => {
+      const sim = play('Zhongli Q W1', ['Zhongli'], { cons: 4 })
+      expect(
+        sim.buffWindows
+          .filter((w) => w.path.join('.') === 'Zhongli.c4AfterBurst')
+          .map((w) => [w.start, w.end])
+      ).toEqual([[0, 900]])
+    })
   })
 })
 
@@ -418,6 +470,7 @@ describe("Zhongli's Jade Shield shred", () => {
       ['skill.holdDMG', ''],
       ['skill.stele', ''],
       ['skill.resonance', 'on'],
+      ['lockedPassive.empyreanDmg', 'on'],
     ])
   })
 

@@ -300,5 +300,18 @@
   },
   "revelation": {
     "done": "Dopo aver completato la <strong>Rivelazione della strega</strong>"
+  },
+  "enlightened": {
+    "questDone": "Dopo aver completato la missione <strong>Annali dell'Illuminazione</strong>",
+    "become": {
+      "yang": "{{val}} diventa un personaggio <strong>Illuminato: Yang</strong>",
+      "yin": "{{val}} diventa un personaggio <strong>Illuminato: Yin</strong>",
+      "both": "{{val}} conta sia come <strong>Yang</strong> sia come <strong>Yin</strong>"
+    },
+    "talentEnhance": "I talenti vengono potenziati",
+    "accord": "<strong>Patto</strong>: il gruppo ha un personaggio Yang e uno Yin",
+    "grandAccordCond": "Grande Patto",
+    "grandAccordParty": "Un personaggio Yang e uno Yin hanno usato l'abilità o il tripudio elementale a poca distanza: il gruppo ottiene il <strong>Grande Patto</strong>",
+    "partyMembers": "Per i membri <strong>Illuminati</strong> del gruppo"
   }
 }

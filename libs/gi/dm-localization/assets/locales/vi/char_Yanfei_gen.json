@@ -132,6 +132,14 @@
       "0": "Hiển thị vị trí <strong>đặc sản xung quanh khu vực Liyue</strong> trên bản đồ nhỏ."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Thệ Hỏa",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Khế Ước Bị Động Liyue</strong></tooltip>: Trọng Kích gây 240% sát thương gốc.",
+      "1": "Ngoài ra, khi số Đan Hỏa Ấn đang sở hữu đạt giới hạn, Yanfei sẽ nhận hiệu ứng <strong>Đóng Ấn Phán Quyết</strong>: Lần Trọng Kích tiếp theo khi gây sát thương sẽ tăng 20% Sát Thương Nguyên Tố Hỏa.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhận 30% tăng Sát Thương Nguyên Tố Hỏa."
+    }
+  },
   "constellation1": {
     "name": "Được Nước Làm Tới",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Điều Khoản Đi Kèm",
     "description": {
       "0": "Số lượng tối đa của Đan Hỏa Ấn mà Yanfei sở hữu tăng thêm 1."
+    },
+    "upgradedDescription": {
+      "0": "Số lượng Đan Hoả Ấn tối đa mà Yanfei có thể sở hữu tăng thêm 1.",
+      "1": "Khi Yanfei không sở hữu Đan Hoả Ấn, nếu Tấn Công Thường trúng kẻ địch, hoặc khi hiệu ứng Bỏng Cháy ban Đan Hoả Ấn cho Yanfei, sẽ ban thêm cho Yanfei 1 Đan Hoả Ấn.",
+      "2": "Ngoài ra, mỗi Đan Hoả Ấn bị tiêu hao sẽ khiến Tỷ Lệ Bạo Kích của Trọng Kích lần đó tăng 5%."
     }
   }
 }

@@ -96,6 +96,13 @@
       "3": "<br/>",
       "4": "<i>Wangsheng Cenaze Evi, bu dünyadan ayrılanların sebep olduğu doğaüstü olaylardan muzdarip. Böyle durumlarda ölülerin yakılması Hu Tao'nun içini rahatlatır. Hu Tao ne kadar gergin olursa alev de o kadar güçlü olur.</i>"
     },
+    "upgradedDescription": {
+      "0": "Alevli bir ruhla saldırır ve geniş bir etki alanı içinde <pyro>Ateş Hasarı</pyro> verir.",
+      "1": "Hu Tao, düşmana vurduğunda Maks. Canının bir kısmını yeniler. Bu etki, isabet alan düşmanların sayısına göre en fazla 5 defa tetiklenebilir.",
+      "2": "Düşman vurulduğunda Hu Tao'nun Canı %50 veya daha azsa hem Hasar hem de Yenilenen Can artar. Liyue Pasif Sözleşmesi etkinken bu Yetenek sadece 1 hedefe isabet ettiğinde, normal miktarın %200'ü kadar iyileştirir.",
+      "3": "<br/>",
+      "4": "<i>Wangsheng Cenaze Evi, bu dünyadan ayrılanların sebep olduğu doğaüstü olaylardan muzdarip. Böyle durumlarda ölülerin yakılması Hu Tao'nun içini rahatlatır. Hu Tao ne kadar gergin olursa alev de o kadar güçlü olur.</i>"
+    },
     "skillParams": {
       "0": "Beceri Hasarı",
       "1": "Beceri Hasarı (Düşük Can)",
@@ -103,7 +110,7 @@
       "3": "Beceri Can Yenilemesi (Düşük Can)",
       "4": "BS",
       "5": "Enerji Maliyeti",
-      "6": "",
+      "6": "Tek Bir Hedefe Vurduğunda Ek Beceri İyileştirmesi",
       "7": "",
       "8": "",
       "9": "",
@@ -123,12 +130,20 @@
     "name": "Saklı Kelebek",
     "description": {
       "0": "<strong>Öbür Dünya Rehberi</strong> tarafından etkinleştirilen <strong>Ölüm Kelebeğinin Dansı</strong> durumu sona erdiğinde (Hu Tao hariç) 8 saniyeliğine tüm grup üyelerinin Kritik Oranı %12 artar."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Öbür Dünya Rehberi</strong> Element Becerisi ile etkinleştirilen <strong>Ölüm Kelebeğinin Dansı</strong> durumu sona erdiğinde, diğer tüm grup üyelerinin 8 saniye boyunca Kritik Oranı %12 artar.",
+      "1": "<strong>Ölüm Kelebeğinin Dansı</strong> etkinken tüm Aydınlanmış grup üyeleri de bu etkiyi kazanır."
     }
   },
   "passive2": {
     "name": "Kanlı Canlı",
     "description": {
       "0": "Hu Tao'nun Canı %50 veya altındayken <pyro>Ateş Hasarı Bonusu</pyro> %33 artar."
+    },
+    "upgradedDescription": {
+      "0": "Hu Tao'nun Canı %50'nin altındayken %44 <pyro>Ateş Hasarı Bonusu</pyro> kazanır. Canı %75'in altındayken bunun yerine %33 <pyro>Ateş Hasarı Bonusu</pyro> kazanır.",
+      "1": "Hu Tao'nun Canı %50 veya daha altından %50'nin üzerine yenilendikten sonra 8 sn. boyunca %44 <pyro>Ateş Hasarı Bonusu</pyro> devam eder."
     }
   },
   "passive3": {
@@ -137,10 +152,21 @@
       "0": "Hu Tao, bir yemeği mükemmel pişirdiğinde %18 ihtimalle ek olarak aynı yemeğin \"Tuhaf\" türünü de pişirir."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Saçılan Çiçekler",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Öbür Dünya Rehberi</strong> Element Becerisi ile uygulanan <strong>Ölüm Kelebeğinin Dansı</strong> etkinken, Hu Tao'nun Normal ve Yüklü Saldırıları sırasıyla orijinal Hasarlarının %175'i ve %110'u kadar Hasar verir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Hu Tao'nun Kritik Hasarı %40 artar."
+    }
+  },
   "constellation1": {
     "name": "Kızıl Buket",
     "description": {
       "0": "<strong>Öbür Dünya Rehberi</strong> kullanılarak <strong>Ölüm Kelebeğinin Dansı</strong> durumu etkinleştirildiğinde Hu Tao'nun Yüklü Saldırıları Dayanıklılık tüketmez."
+    },
+    "upgradedDescription": {
+      "0": "Hu Tao, <strong>Öbür Dünya Rehberi</strong> Element Becerisinin sağladığı <strong>Ölüm Kelebeğinin Dansı</strong> durumundayken Yüklü Saldırıları Dayanıklılık tüketmez.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Ölüm Kelebeğinin Dansı</strong> etkinken Hu Tao'nun Normal ve Yüklü Saldırı Hasarı %33 artar. Ayrıca her Normal Saldırının ardından 1 <strong>Gölge Kelebeği</strong> kademesi elde eder: Yüklü Saldırı kullandığında tüm <strong>Gölge Kelebeği</strong> kademelerini tüketir. Tüketilen her kademe, yapılan Yüklü Saldırının Hu Tao'nun Saldırısının %30'u kadar ek Hasar vermesini sağlar. Eğer 4 <strong>Gölge Kelebeği</strong> kademesi tüketilirse bu Yüklü Saldırının verdiği Hasar, Saldırısının %380'i kadar daha artar. En fazla 4 kademe birikebilir. Bir <strong>Ölüm Kelebeğinin Dansı</strong> boyunca 3 Yüklü Saldırı yaptıktan sonra daha fazla <strong>Gölge Kelebeği</strong> elde edilemez."
     }
   },
   "constellation2": {
@@ -148,6 +174,11 @@
     "description": {
       "0": "<strong>Kan Çiçeği</strong> becerisinin verdiği Hasarı, Hu Tao'nun etkinin uygulandığı zamanki Maks. Canının %10'u kadar artırır.",
       "1": "Buna ek olarak <strong>Ruh Terbiyecisi</strong> becerisi de <strong>Kan Çiçeği</strong> etkisini uygular."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Kan Çiçeği</strong> Hasarını, Hu Tao'nun etkinin uygulandığı andaki Maks. Canının %10'u kadar artırır.",
+      "1": "Ayrıca <strong>Ruh Terbiyecisi</strong> de <strong>Kan Çiçeği</strong> etkisi uygular.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Hu Tao, <strong>Öbür Dünya Rehberi</strong> Element Becerisinin sağladığı <strong>Ölüm Kelebeğinin Dansı</strong> durumundayken yaptığı Normal Saldırılar da isabet ettiği düşmanlara <strong>Kan Çiçeği</strong> uygular. Hu Tao'nun Normal ve Yüklü Saldırıları <strong>Kan Çiçeği</strong> etkisindeki düşmanlara isabet ettiğinde bu saldırıların verdiği Hasar, Hu Tao'nun <strong>Kan Çiçeği</strong> uyguladığı andaki Maks. Canının %3,33'ü/%3'ü kadar artar."
     }
   },
   "constellation3": {
@@ -161,6 +192,10 @@
     "name": "Ebedi Uykunun Bahçesi",
     "description": {
       "0": "Hu Tao, kendi uyguladığı <strong>Kan Çiçeği</strong> etkisindeki bir düşmanı yendiğinde 15 saniyeliğine yakındaki (Hu Tao hariç) tüm grup üyelerinin Kritik Oranı %12 artar."
+    },
+    "upgradedDescription": {
+      "0": "Hu Tao'nun kendisinin uyguladığı bir <strong>Kan Çiçeği</strong> etkisindeki bir düşman yenildiğinde, 15 saniyeliğine yakındaki diğer tüm grup üyelerinin Kritik Oranı %12 artar.",
+      "1": "Ayrıca <strong>Ruh Terbiyecisi</strong> Element Patlaması, Saldırının %450'si kadar ek <pyro>Ateş Alan Hasarı</pyro> verir."
     }
   },
   "constellation5": {
@@ -177,6 +212,16 @@
       "1": "Hu Tao aldığı Hasar ile saf dışı kalmaz. Buna ek olarak sonraki 10 saniye boyunca Hu Tao'nun Tüm Element ve Fiziksel Direnci %200, Kritik Oranı %100 ve müdahaleye direnci büyük ölçüde artar.",
       "2": "Bu etki, Hu Tao'nun 1 Canı kaldığında otomatik olarak tetiklenir.",
       "3": "Sadece 60 saniyede bir uygulanabilir."
+    },
+    "upgradedDescription": {
+      "0": "Hu Tao'nun Canı %25'in altına düştüğünde veya ölümcül bir darbe aldığında tetiklenir:",
+      "1": "Hu Tao aldığı Hasar sonucunda saf dışı kalmaz. Ayrıca sonraki 10sn boyunca Tüm Element Direnci ve Fiziksel Direnci %200, Kritik Oranı %100 artar ve müdahaleye karşı direnci büyük oranda yükselir.",
+      "2": "Bu etki, Hu Tao'nun 1 Canı kaldığında otomatik olarak tetiklenir.",
+      "3": "60 saniyede bir gerçekleşebilir.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>",
+      "6": "Bahsi geçen etki gelişir: Hu Tao'nun Canı %50 veya altına düştüğünde (ancak %25 veya altına düşmediği sürece) sonraki 10sn boyunca Tüm Element Direnci ve Fiziksel Direnci %200, Kritik Oranı %100 artar ve müdahaleye karşı direnci muazzam seviyede yükselir. Bu etki yalnızca 30 saniyede bir tetiklenebilir. Bu süre boyunca Hu Tao'nun %100'ün üzerindeki her %1 Kritik Oranı, ona %150 Kritik Hasar sağlar. Bu yolla elde edebileceği maksimum Kritik Hasar %150'dir.",
+      "7": "Ayrıca Hu Tao ölümcül Hasar aldığında Maks. Canının %40'ı kadar Can yeniler. 60 saniyede bir gerçekleşebilir."
     }
   }
 }

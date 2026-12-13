@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Tranh Trước",
+    "fields": {
+      "normal": {
+        "0": "<strong>Tấn Công Thường</strong>",
+        "1": "Ngưng tụ sức mạnh Nguyên Tố Băng thành quân cờ, thực hiện tối đa 3 lần tấn công, gây <cryo>Sát Thương Nguyên Tố Băng</cryo>."
+      },
+      "charged": {
+        "0": "<strong>Trọng Kích</strong>",
+        "1": "Tiêu hao thể lực nhất định, sau khi tụ khí, gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo> cho khu vực phía trước."
+      },
+      "plunging": {
+        "0": "<strong>Tấn Công Khi Đáp</strong>",
+        "1": "Ngưng tụ sức mạnh Nguyên Tố Băng, từ trên không lao xuống mặt đất, tấn công kẻ địch trên đường đi và gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo> khi chạm đất."
+      }
+    },
+    "skillParams": {
+      "0": "Sát Thương Lần 1",
+      "1": "Sát Thương Lần 2",
+      "2": "Sát thương lần 3",
+      "3": "Sát Thương Trọng Kích",
+      "4": "Thể lực Trọng Kích tiêu hao",
+      "5": "Sát thương khi đáp",
+      "6": "Sát thương khi đáp từ độ cao thấp/cao",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Trục Lộc Hợp Chiến",
+    "description": {
+      "0": "Khắc lên mặt đất mười chính đường vân ngang dọc, gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>, đồng thời hoạch định vùng lân cận là <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Sát Thương Kỹ Năng",
+      "1": "Sát Thương Đề Khí",
+      "2": "Tăng sát thương quân đen",
+      "3": "Khoảng cách nhân vật trong sân đặt quân trắng",
+      "4": "Khoảng cách nhân vật ngoài sân đặt quân trắng",
+      "5": "Thời Gian Kéo Dài",
+      "6": "CD",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Thế Cánh Phượng",
+    "description": {
+      "0": "Đi quân với thế phượng hoàng vỗ cánh, đánh hạ quân đen và gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>. Nếu ở gần có <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>, thì còn thả thêm vài <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Quân Trắng</strong></tooltip> vào trong đó."
+    },
+    "skillParams": {
+      "0": "Sát Thương Kỹ Năng",
+      "1": "Đặt quân trắng",
+      "2": "CD",
+      "3": "Năng Lượng Nguyên Tố",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Biết Rõ",
+    "description": {
+      "0": "Khi Qingping đặt <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip>, sẽ ngẫu nhiên nhận một trong ba hiệu quả buff sau, duy trì đến khi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip> kết thúc:",
+      "1": [
+        "Sát thương gây ra tăng 4%.",
+        "Tỷ Lệ Bạo Kích tăng 4%.",
+        "Hiệu Quả Nạp Nguyên Tố tăng 4%."
+      ],
+      "2": "Mỗi loại hiệu quả buff kể trên tối đa cộng dồn 4 tầng. Mỗi lần đặt <strong>Quân Trắng</strong>, sẽ không nhận hiệu quả buff đã cộng dồn đủ 4 tầng."
+    }
+  },
+  "passive2": {
+    "name": "Đánh Mạnh",
+    "description": {
+      "0": "Sau khi thi triển Kỹ Năng Nộ <strong>Thế Cánh Phượng</strong>, lần sau kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> sẽ tăng sát thương gây ra bởi đòn tấn công này đến mức tương đương 444% Tấn Công của Qingping."
+    }
+  },
+  "passive3": {
+    "name": "Dịch Chỉ",
+    "description": {
+      "0": "Khi ghép nguyên liệu thiên phú nhân vật, có 10% nhận được x2 thành phẩm."
+    }
+  },
+  "lockedPassive": {
+    "name": "Khải Huyền - Hàm Lâm",
+    "description": {
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Tìm Cờ</strong>, Qingping sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Giới hạn cộng dồn của từng hiệu quả trong Thiên Phú Đột Phá <strong>Biết Rõ</strong> sẽ tăng đến 6 tầng.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian duy trì, tất cả nhân vật Khải Huyền khác trong đội sẽ nhận 75% hiệu quả buff của Thiên Phú Đột Phá <strong>Biết Rõ</strong> mà Qingping sở hữu."
+    }
+  },
+  "constellation1": {
+    "name": "Động Vi",
+    "description": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố <strong>Trục Lộc Hợp Chiến</strong>, thời gian duy trì <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip> sẽ kéo dài thêm 6s.",
+      "1": "Ngoài ra, trong suốt thời gian <strong>Bàn Cờ</strong> tồn tại, Qingping cứ mỗi 3s sẽ đặt thêm một <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> vào trong đó."
+    }
+  },
+  "constellation2": {
+    "name": "Đắc Toán",
+    "description": {
+      "0": "Khi kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip>, sát thương gây ra tăng 25%, duy trì đến khi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip> kết thúc. Sau mỗi lần tạo ra <strong>Bàn Cờ</strong>, hiệu quả này tối đa cộng dồn 3 tầng."
+    }
+  },
+  "constellation3": {
+    "name": "Thẩm Cục",
+    "description": {
+      "0": "Cấp kỹ năng <strong>Trục Lộc Hợp Chiến</strong> +3.",
+      "1": "Tăng tối đa đến cấp 15."
+    }
+  },
+  "constellation4": {
+    "name": "Tự Tri",
+    "description": {
+      "0": "Khi đặt <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip>, sẽ còn hồi phục 5 điểm Năng Lượng Nguyên Tố cho Qingping. Hiệu quả này mỗi 6s tối đa kích hoạt một lần."
+    }
+  },
+  "constellation5": {
+    "name": "Tà Chính",
+    "description": {
+      "0": "Cấp kỹ năng <strong>Thế Cánh Phượng</strong> +3.",
+      "1": "Tăng tối đa đến cấp 15."
+    }
+  },
+  "constellation6": {
+    "name": "Hư Thực",
+    "description": {
+      "0": "Thiên Phú Đột Phá <strong>Biết Rõ</strong> sẽ được cường hóa: Tất cả hiệu quả buff sẽ chuyển thành 150% mức gốc.",
+      "1": "Cần mở khóa Thiên Phú Đột Phá <strong>Biết Rõ</strong>."
+    }
+  }
+}

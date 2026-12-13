@@ -30,5 +30,10 @@
   },
   "c6": {
     "maxSealInc": "Aumento numero massimo di Sigilli scarlatti"
+  },
+  "enlightened": {
+    "chargedMult": "DAN ATT caricato (dell'originale)",
+    "sealedVerdict": "<strong>Verdetto sigillato</strong> (raggiunto il massimo di Sigilli scarlatti)",
+    "c6CritRatePerSeal": "Tasso di CRIT dell'ATT caricato per Sigillo scarlatto consumato"
   }
 }

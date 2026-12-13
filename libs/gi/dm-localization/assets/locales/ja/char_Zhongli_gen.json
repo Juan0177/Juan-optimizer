@@ -152,16 +152,37 @@
       "0": "長柄武器を鍛造する時、消費した鉱石の15%が返還される。"
     }
   },
+  "lockedPassive": {
+    "name": "啓玄・天極",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：",
+      "1": "鍾離が創生した全ての<strong>岩脊</strong>が強化される：",
+      "2": "・<strong>岩脊</strong>が敵に破壊されると、その場に<strong>岩脊・衍形</strong>を創生する。<strong>岩脊・衍形</strong>は<geo>岩元素創造物</geo>とはみなされないが、それ以外は岩脊と同じ特性を持つ；",
+      "3": "・岩脊の付近にいるフィールド上のキャラクターは<strong>千岩同心</strong>効果を獲得する；",
+      "4": "・岩脊が共鳴する時、<strong>千岩同心</strong>効果の影響下にあるキャラクターは、特殊な<strong>天極共鳴</strong>を1回発動し、付近の敵に鍾離のHP上限の25.9%に相当する<geo>岩元素範囲ダメージ</geo>を与える。この効果は1.8秒に1回まで発動できる；<strong>天極共鳴</strong>の攻撃が敵に命中した時、さらに鍾離のHP上限を基に、その敵の各元素耐性と物理耐性を低下させる。効果時間は6秒で、HP上限1000ごとに上記の耐性を0.25%低下させ、最大10%まで低下させる。",
+      "5": "<br/>",
+      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：",
+      "7": "<strong>千岩同心</strong>効果の影響下にあるキャラクターは、シールド強化が25%アップする。"
+    }
+  },
   "constellation1": {
     "name": "岩、天下の骨なり",
     "description": {
       "0": "<strong>地心</strong>の岩柱が同時に最大2つまで存在可能になる。"
+    },
+    "upgradedDescription": {
+      "0": "元素スキル<strong>地心</strong>が生成する岩脊は最大2つまで同時に存在でき、元素スキルの使用可能回数が1回増加する。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>により、<strong>千岩同心</strong>効果の影響下にあるキャラクターが少なくとも2本の<strong>岩脊</strong>の影響を受けている場合、<strong>天極共鳴</strong>は本来の130%のダメージを与える。"
     }
   },
   "constellation2": {
     "name": "石、玉の揺りかご",
     "description": {
       "0": "<strong>天星</strong>落下時、近くにいる出場中のキャラクターに玉璋シールドを付与する。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>天星</strong>が落下した時、付近にいるフィールド上のキャラクターに玉璋シールドを付与する。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：玉璋シールドに守られているキャラクターが敵に与えるダメージ+50%。"
     }
   },
   "constellation3": {
@@ -176,6 +197,10 @@
     "description": {
       "0": "<strong>天星</strong>の影響範囲+20%。",
       "1": "さらに天星の石化効果の継続時間+2秒。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>天星</strong>の影響範囲が20%拡大し、石化効果の継続時間が2秒延長され、与えるダメージが200%アップする。",
+      "1": "また、元素爆発<strong>天星</strong>を発動した後、鍾離のHPが50%アップする。継続時間は15秒。"
     }
   },
   "constellation5": {
@@ -190,6 +215,11 @@
     "description": {
       "0": "玉璋シールドがダメージを受けた時、そのダメージ量の40%分のHPを回復する。",
       "1": "一回の回復上限はキャラクターのHP上限の8%。"
+    },
+    "upgradedDescription": {
+      "0": "玉璋シールドがダメージを受けると、現在のキャラクターのHPをダメージの40%分回復する。",
+      "1": "1回の回復量は、現在のキャラクターのHP上限の8%を超えない。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>の効果で、岩脊が共鳴すると、<strong>千岩同心</strong>効果の影響下にあるキャラクターは<strong>天遒煌煌</strong>を獲得する。次に敵に命中した時、この効果を消費して岩槍を1本召喚して降らせ、鍾離のHPの59%に相当する<strong>岩元素範囲ダメージ</strong>を与える。この効果は3.8秒に1回まで獲得できる。"
     }
   }
 }

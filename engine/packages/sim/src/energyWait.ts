@@ -13,8 +13,26 @@ const burstsPlayed = (
   ).length
 
 const SKILL_AGAIN: RotationAction = { kind: 'skill', text: 'E' }
+const skillsAgain = new WeakMap<RotationAction, RotationAction>()
+const added = new WeakSet<RotationAction>([SKILL_AGAIN])
 /** Whether an action is a Skill `skillsBefore` added */
-export const isSkillAgain = (action: RotationAction) => action === SKILL_AGAIN
+export const isSkillAgain = (action: RotationAction) => added.has(action)
+/** A written Skill used again: held or tapped as written, never optional */
+const skillAgain = (written: RotationAction) => {
+  let skill = skillsAgain.get(written)
+  if (!skill) {
+    skill = {
+      kind: 'skill',
+      text: written.hold ? 'hE' : 'E',
+      ...(written.hold && { hold: true }),
+      ...(written.stacks !== undefined && { stacks: written.stacks }),
+      ...(written.recast && { recast: true }),
+    }
+    skillsAgain.set(written, skill)
+    added.add(skill)
+  }
+  return skill
+}
 
 /**
  * The energy timeline replay's plan for each member's Bursts (`SimulationRequest.energyWaits`,
@@ -89,19 +107,31 @@ export function createEnergyPlan({
     },
     /**
      * The Skills a Burst short of Energy, with none on its way, has its member use again before
-     * it, each once it is ready
+     * it, each once it is ready: as the member last wrote it before the Burst (`written`, before
+     * the Burst's place `at`; a held one held again), else tapped
      */
     skillsBefore(
       characterKey: CharacterKey,
       action: RotationAction,
-      actions: SimulationResult['actions']
+      actions: SimulationResult['actions'],
+      written: readonly { characterKey: CharacterKey; action: RotationAction }[],
+      at: number
     ): { characterKey: CharacterKey; action: RotationAction }[] {
       const counts = energySkills?.[characterKey]
       if (action.kind !== 'burst' || !counts) return []
       const count = Math.round(counts[attempt(characterKey, actions)] ?? 0)
-      return Array.from({ length: Math.max(0, count) }, () => ({
+      if (count <= 0) return []
+      let last: RotationAction | undefined
+      for (let j = at - 1; j >= 0 && !last; j--)
+        if (
+          written[j].characterKey === characterKey &&
+          written[j].action.kind === 'skill'
+        )
+          last = written[j].action
+      const skill = last ? skillAgain(last) : SKILL_AGAIN
+      return Array.from({ length: count }, () => ({
         characterKey,
-        action: SKILL_AGAIN,
+        action: skill,
       }))
     },
   }

@@ -10,12 +10,16 @@ import {
   percent,
   prod,
   subscript,
+  sum,
   target,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../sheetUtil'
 import { dataObjForCharacterSheet, dmgNode, plungingDmgNodes } from './dataUtil'
+import { enlightened, targetEnlightened } from './enlightened'
 
 export const key = 'Shenhe' satisfies CharacterKey
+export const en = enlightened(key, 'yin')
 const skillParam_gen = allStats.char.skillParam[key]
 
 let s = 0,
@@ -69,16 +73,25 @@ export const dm = {
     hold_dmg_: skillParam_gen.passive2[p2++][0],
     durationHold: skillParam_gen.passive2[p2++][0],
   },
+  lockedPassive: {
+    grandAccord_atk_: 0.3,
+  },
+  constellation1: {
+    pressQuota: skillParam_gen.constellation1[0],
+    holdQuota: skillParam_gen.constellation1[1],
+  },
   constellation2: {
     durationInc: skillParam_gen.constellation2[0],
+    a4Dmg_: skillParam_gen.constellation2[1],
   },
   constellation4: {
     dmg_: skillParam_gen.constellation4[0],
     maxStacks: skillParam_gen.constellation4[1],
+    critRate_: skillParam_gen.constellation4[2],
+    critRateStacks: 10,
   },
   constellation6: {
-    auto_: skillParam_gen.constellation6[0],
-    duration: skillParam_gen.constellation6[1],
+    quillCritDMG_: skillParam_gen.constellation6[0],
   },
 } as const
 
@@ -114,18 +127,51 @@ export const nodeAsc1Disp = infoMut(
 const nodeAsc1 = equal(input.activeCharKey, target.charKey, nodeAsc1Disp)
 
 export const [condAsc4Path, condAsc4] = cond(key, 'asc4')
+export const [condAsc4HoldPath, condAsc4Hold] = cond(key, 'asc4Hold')
+/** C2 Accord: A4's bonus is 60% */
+const asc4Amount = (dmg_: number) =>
+  sum(
+    dmg_,
+    greaterEq(
+      input.constellation,
+      2,
+      equal(en.accord, 1, dm.constellation2.a4Dmg_ - dmg_)
+    )
+  )
+// Enlightened: press and hold each give all five; the other's (assumed not to stack)
 const nodeAsc4 = greaterEq(
   input.asc,
   4,
-  equal(condAsc4, 'press', dm.passive2.press_dmg_)
+  sum(
+    equal(condAsc4, 'press', asc4Amount(dm.passive2.press_dmg_)),
+    equal(
+      en.isEnlightened,
+      1,
+      unequal(
+        condAsc4,
+        'press',
+        equal(condAsc4Hold, 'hold', asc4Amount(dm.passive2.hold_dmg_))
+      )
+    )
+  )
 )
 export const nodeAsc4Press_skill_dmg_ = { ...nodeAsc4 }
 export const nodeAsc4Press_burst_dmg_ = { ...nodeAsc4 }
-export const [condAsc4HoldPath, condAsc4Hold] = cond(key, 'asc4Hold')
 const nodeAsc4Hold = greaterEq(
   input.asc,
   4,
-  equal(condAsc4Hold, 'hold', dm.passive2.hold_dmg_)
+  sum(
+    equal(condAsc4Hold, 'hold', asc4Amount(dm.passive2.hold_dmg_)),
+    equal(
+      en.isEnlightened,
+      1,
+      unequal(
+        condAsc4Hold,
+        'hold',
+        equal(condAsc4, 'press', asc4Amount(dm.passive2.press_dmg_))
+      )
+    )
+  )
 )
 export const nodeAsc4Hold_normal_dmg_ = { ...nodeAsc4Hold }
 export const nodeAsc4Hold_charged_dmg_ = { ...nodeAsc4Hold }
@@ -163,6 +209,44 @@ export const c4Inc = greaterEq(
     0
   )
 )
+/** C4 Enlightened: 10 or more stacks consumed: that Skill's CRIT Rate +100% */
+export const c4CritRate_ = greaterEq(
+  input.constellation,
+  4,
+  equal(
+    en.isEnlightened,
+    1,
+    lookup(
+      condC4,
+      objKeyMap(
+        range(dm.constellation4.critRateStacks, dm.constellation4.maxStacks),
+        () => percent(dm.constellation4.critRate_)
+      ),
+      0
+    )
+  ),
+  { path: 'critRate_' }
+)
+
+/** Accord: Enlightened members' Hydro DMG also triggers Icy Quill */
+const quillHydro_dmgInc = targetEnlightened(equal(en.accord, 1, nodeSkill))
+/** C6 Accord: a hit that triggers Icy Quill gets +70% CRIT DMG */
+export const c6Quill_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  equal(
+    en.accord,
+    1,
+    equal('quill', condQuill, percent(dm.constellation6.quillCritDMG_))
+  ),
+  { path: 'critDMG_' }
+)
+export const grandAccord_atk_ = equal(
+  en.isEnlightened,
+  1,
+  equal(en.grandAccord, 1, percent(dm.lockedPassive.grandAccord_atk_)),
+  { path: 'atk_' }
+)
 export const dmgFormulas = {
   normal: Object.fromEntries(
     dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
@@ -174,8 +258,12 @@ export const dmgFormulas = {
   skill: {
     press: dmgNode('atk', dm.skill.press, 'skill', {
       hit: { dmgBonus: c4Inc },
+      premod: { critRate_: c4CritRate_ },
     }),
-    hold: dmgNode('atk', dm.skill.hold, 'skill', { hit: { dmgBonus: c4Inc } }),
+    hold: dmgNode('atk', dm.skill.hold, 'skill', {
+      hit: { dmgBonus: c4Inc },
+      premod: { critRate_: c4CritRate_ },
+    }),
     quillDmg: nodeSkill,
   },
   burst: {
@@ -190,10 +278,12 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skillBoost: nodeC3,
     burstBoost: nodeC5,
     // (C4's bonus is on the press and hold hits themselves: hit.dmgBonus above)
+    atk_: grandAccord_atk_,
   },
   teamBuff: {
     premod: {
       cryo_dmgInc: nodeSkill,
+      hydro_dmgInc: quillHydro_dmgInc,
       cryo_enemyRes_: nodeBurstCryo_enemyRes_,
       physical_enemyRes_: nodeBurstPhysical_enemyRes_,
       cryo_dmg_: nodeAsc1,
@@ -202,8 +292,10 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       normal_dmg_: nodeAsc4Hold_normal_dmg_,
       charged_dmg_: nodeAsc4Hold_charged_dmg_,
       plunging_dmg_: nodeAsc4Hold_plunging_dmg_,
-      cryo_critDMG_: nodeC2,
+      cryo_critDMG_: sum(nodeC2, c6Quill_critDMG_),
+      hydro_critDMG_: targetEnlightened(c6Quill_critDMG_),
       stellarswirlAnemo_critDMG_: nodeC2StellarSwirl,
     },
   },
+  flags: en.flags,
 })

@@ -445,6 +445,18 @@
     ],
     [
       20
+    ],
+    [
+      0.28
+    ],
+    [
+      0.32
+    ],
+    [
+      0.36
+    ],
+    [
+      0.4
     ]
   ],
   "passive2": [
@@ -459,11 +471,15 @@
     ]
   ],
   "passive3": [],
-  "constellation1": [],
+  "lockedPassive": [],
+  "constellation1": [
+    0.5
+  ],
   "constellation2": [
     0.2,
     15,
-    1
+    1,
+    0.5
   ],
   "constellation3": [],
   "constellation4": [
@@ -478,7 +494,16 @@
     0.35,
     0.7,
     8,
-    16
+    16,
+    16,
+    0.3
   ],
-  "upgradeableSkills": []
+  "upgradeableSkills": [
+    "passive1",
+    "passive2",
+    "constellation1",
+    "constellation2",
+    "constellation4",
+    "constellation6"
+  ]
 }

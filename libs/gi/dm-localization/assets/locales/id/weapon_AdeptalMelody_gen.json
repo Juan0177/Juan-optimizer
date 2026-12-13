@@ -1,0 +1,22 @@
+{
+  "name": "Senjata: Polearm",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Saat melancarkan Elemental Skill atau Elemental Burst, Karakter yang mengenakan akan memperoleh efek Adeptal Melody: ATK +20% selama 20 detik. Saat Normal Attack, Charged Attack, atau Plunging Attack Karakter dalam party mengenai musuh, Karakter yang mengenakan akan memulihkan 2 poin Energy dan memperoleh efek Adeptal Cadence: Elemental DMG Bonus +20% selama 4 detik. Efek ini hanya dapat terpicu sekali setiap 2 detik. Selain itu, jika Karakter yang mengenakan adalah Karakter Liyue, Adeptal Melody dan Adeptal Cadence akan membuat Karakter di sekitar dalam party memperoleh 100% dari efek tersebut."
+    },
+    "1": {
+      "0": "Saat melancarkan Elemental Skill atau Elemental Burst, Karakter yang mengenakan akan memperoleh efek Adeptal Melody: ATK +25% selama 20 detik. Saat Normal Attack, Charged Attack, atau Plunging Attack Karakter dalam party mengenai musuh, Karakter yang mengenakan akan memulihkan 2 poin Energy dan memperoleh efek Adeptal Cadence: Elemental DMG Bonus +27% selama 4 detik. Efek ini hanya dapat terpicu sekali setiap 2 detik. Selain itu, jika Karakter yang mengenakan adalah Karakter Liyue, Adeptal Melody dan Adeptal Cadence akan membuat Karakter di sekitar dalam party memperoleh 100% dari efek tersebut."
+    },
+    "2": {
+      "0": "Saat melancarkan Elemental Skill atau Elemental Burst, Karakter yang mengenakan akan memperoleh efek Adeptal Melody: ATK +30% selama 20 detik. Saat Normal Attack, Charged Attack, atau Plunging Attack Karakter dalam party mengenai musuh, Karakter yang mengenakan akan memulihkan 2 poin Energy dan memperoleh efek Adeptal Cadence: Elemental DMG Bonus +34% selama 4 detik. Efek ini hanya dapat terpicu sekali setiap 2 detik. Selain itu, jika Karakter yang mengenakan adalah Karakter Liyue, Adeptal Melody dan Adeptal Cadence akan membuat Karakter di sekitar dalam party memperoleh 100% dari efek tersebut."
+    },
+    "3": {
+      "0": "Saat melancarkan Elemental Skill atau Elemental Burst, Karakter yang mengenakan akan memperoleh efek Adeptal Melody: ATK +35% selama 20 detik. Saat Normal Attack, Charged Attack, atau Plunging Attack Karakter dalam party mengenai musuh, Karakter yang mengenakan akan memulihkan 2 poin Energy dan memperoleh efek Adeptal Cadence: Elemental DMG Bonus +41% selama 4 detik. Efek ini hanya dapat terpicu sekali setiap 2 detik. Selain itu, jika Karakter yang mengenakan adalah Karakter Liyue, Adeptal Melody dan Adeptal Cadence akan membuat Karakter di sekitar dalam party memperoleh 100% dari efek tersebut."
+    },
+    "4": {
+      "0": "Saat melancarkan Elemental Skill atau Elemental Burst, Karakter yang mengenakan akan memperoleh efek Adeptal Melody: ATK +40% selama 20 detik. Saat Normal Attack, Charged Attack, atau Plunging Attack Karakter dalam party mengenai musuh, Karakter yang mengenakan akan memulihkan 2 poin Energy dan memperoleh efek Adeptal Cadence: Elemental DMG Bonus +48% selama 4 detik. Efek ini hanya dapat terpicu sekali setiap 2 detik. Selain itu, jika Karakter yang mengenakan adalah Karakter Liyue, Adeptal Melody dan Adeptal Cadence akan membuat Karakter di sekitar dalam party memperoleh 100% dari efek tersebut."
+    }
+  }
+}

@@ -123,6 +123,15 @@
       "0": "在璃月执行探索派遣任务时，消耗的时间缩短25%。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·越衡",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·问异」</strong>后，重云将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：元素战技<strong>灵刃·重华叠霜</strong>汇聚的领域持续期间，重云的普通攻击与重击命中敌人时，还会唤出<strong>灵刃</strong>协同攻击附近的敌人，额外造成相当于元素战技<strong>灵刃·重华叠霜</strong>的冰爆40%的<cryo>冰元素范围伤害</cryo>。该效果每3秒至多触发一次，需要解锁突破天赋<strong>追冰剑诀</strong>。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：元素战技<strong>灵刃·重华叠霜</strong>汇聚的领域持续期间，重云造成的元素战技伤害提升100%。"
+    }
+  },
   "constellation1": {
     "name": "释凌咏冰",
     "description": {
@@ -161,6 +170,11 @@
     "description": {
       "0": "<strong>灵刃·云开星落</strong>对生命值百分比低于重云的敌人造成伤害时，伤害提升15%；",
       "1": "此外，施放时，会召唤一柄额外的灵刃。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>灵刃·云开星落</strong>对生命值百分比低于重云的敌人造成伤害时，伤害提升15%；",
+      "1": "此外，施放时，会召唤一柄额外的灵刃。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：施放<strong>灵刃·重华叠霜</strong>或<strong>灵刃·云开星落</strong>时，重云的暴击伤害提升60%，持续12秒。"
     }
   }
 }

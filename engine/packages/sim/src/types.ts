@@ -628,8 +628,11 @@ export interface KitModel<S = unknown> {
     state: S,
     heal: PendingHeal
   ): number | undefined
-  /** Shared sequential recharge queues; single-charge cooldowns remain the default. */
-  charges?(constellation: number): Record<string, number>
+  /** Shared recharge queues (single charges by default); `members`: party-given charges (Accord) */
+  charges?(
+    constellation: number,
+    members?: readonly CharacterKey[]
+  ): Record<string, number>
   normalAttackSpeed?(
     ctx: SimContext,
     state: S,
@@ -788,6 +791,7 @@ export interface KitModel<S = unknown> {
   /** Hits it adds to the counted buffs (Illuga's Songs): run after the timeline */
   countedBuffs?(
     hits: readonly SimHit[],
-    constellation: number
+    constellation: number,
+    members?: readonly CharacterKey[]
   ): { buffs: SimCountedBuff[]; extraHits: SimHit[] }
 }

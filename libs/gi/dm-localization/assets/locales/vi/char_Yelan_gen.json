@@ -24,6 +24,25 @@
         "1": "Bắn mưa tên liên tiếp xuống mặt đất, đồng thời lao nhanh xuống đất và gây sát thương phạm vi khi chạm đất."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Tấn Công Thường</strong>",
+        "1": "Thực hiện tối đa 4 lần bắn tên liên tiếp."
+      },
+      "charged": {
+        "0": "<strong>Trọng Kích</strong>",
+        "1": "<strong>Ngắm bắn</strong> gây sát thương cao hơn và chính xác hơn.",
+        "2": "Khi ngắm bắn, thủy lưu sẽ tích tụ liên tục trên mũi tên. Mũi tên tích đầy thủy lưu sẽ gây <hydro>Sát Thương Nguyên Tố Thủy</hydro>."
+      },
+      "breakthrough": {
+        "0": "<strong>Phá Trận</strong>",
+        "1": "4s sau khi Yelan không chịu ảnh hưởng của trạng thái Phá Trận, sẽ nhận được trạng thái \"Phá Trận\", thời gian tụ lực ngắm bắn lần sau giảm 80%, đồng thời sẽ bắn ra \"Mũi Tên Phá Trận\", gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> dựa trên giới hạn HP của Yelan."
+      },
+      "plunging": {
+        "0": "<strong>Tấn Công Khi Đáp</strong>",
+        "1": "Bắn mưa tên liên tiếp xuống mặt đất, đồng thời lao nhanh xuống đất và gây sát thương phạm vi khi chạm đất."
+      }
+    },
     "skillParams": {
       "0": "Sát Thương Lần 1",
       "1": "Sát Thương Lần 2",
@@ -135,6 +154,11 @@
     "description": {
       "0": "Trong thời gian <strong>Xúc Xắc Tinh Tế</strong> tồn tại, có thể khiến nhân vật trong trận hiện tại của bản thân tăng 1% sát thương gây ra, đồng thời mỗi 1s tăng thêm 3.5%, tối đa khiến sát thương của nhân vật gây ra tăng 50%.",
       "1": "Trong thời gian hiệu lực, nếu sử dụng Xúc Xắc Toan Tính lần nữa sẽ xóa hiệu quả kể trên."
+    },
+    "upgradedDescription": {
+      "0": "Trong thời gian <strong>Xúc Xắc Tinh Tế</strong> tồn tại, có thể khiến nhân vật trong trận hiện tại của bản thân tăng 1% sát thương gây ra, đồng thời mỗi 1s tăng thêm 3.5%, tối đa khiến sát thương của nhân vật gây ra tăng 50%.",
+      "1": "Trong thời gian hiệu lực, nếu sử dụng Xúc Xắc Toan Tính lần nữa sẽ xóa hiệu quả kể trên.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi nhân vật ở ngoài sân, cũng sẽ nhận được hiệu quả bằng 60% hiệu quả tăng sát thương kể trên."
     }
   },
   "passive3": {
@@ -143,10 +167,21 @@
       "0": "Khi làm nhiệm vụ Phái Đi Thám Hiểm có thời gian là 20 giờ ở Liyue, phần thưởng nhận được tăng 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Trịch Ngọc",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Xúc Xắc Tinh Tế tiến hành tấn công phối hợp, nếu Yelan có hiệu ứng \"Phá Trận\", sẽ tiêu hao \"Phá Trận\" và bắn 1 \"Mũi Tên Phá Trận Tinh Tế\" về phía kẻ địch, gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> bằng 8% Giới Hạn HP của Yelan, sát thương này được tính là sát thương Kỹ Năng Nộ.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát thương của \"Mũi Tên Phá Trận\" và \"Mũi Tên Phá Trận Tinh Tế\" tăng 60%."
+    }
+  },
   "constellation1": {
     "name": "Kẻ Toan Tính, Lâm Trận Cẩn Thận",
     "description": {
       "0": "Tăng 1 lần sử dụng cho <strong>Dây Sinh Mệnh Quanh Quẩn</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Số lần có thể sử dụng <strong>Dây Sinh Mệnh Quanh Quẩn</strong> tăng thêm 1 lần.",
+      "1": "Sau khi Kỹ Năng Nguyên Tố do Yelan thi triển trúng kẻ địch, Tinh Thông Nguyên Tố của tất cả nhân vật ở gần trong đội tăng 80 điểm, kéo dài 15s."
     }
   },
   "constellation2": {
@@ -154,6 +189,12 @@
     "description": {
       "0": "<strong>\"Xúc Xắc Tinh Tế\"</strong> khi hỗ trợ tấn công sẽ bắn thêm một mũi tên nước, gây lượng Sát Thương Nguyên Tố Thủy tương ứng với 14% giới hạn HP của Yelan.",
       "1": "Hiệu quả này mỗi 1.8s tối đa kích hoạt một lần."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Xúc Xắc Tinh Tế</strong> khi hỗ trợ tấn công sẽ bắn thêm một mũi tên nước, gây lượng Sát Thương Nguyên Tố Thủy tương ứng với 14% giới hạn HP của Yelan.",
+      "1": "Hiệu quả này mỗi 1.8s tối đa kích hoạt một lần.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>:",
+      "3": "Mũi tên thủy bắn ra được xem là Mũi Tên Phá Trận Tinh Tế của thiên phú cường hóa <strong>Khải Huyền - Trịch Ngọc</strong>, mỗi lần Mũi Tên Phá Trận và Mũi Tên Phá Trận Tinh Tế gây sát thương cho kẻ địch, sẽ khiến hiệu ứng tăng sát thương và giới hạn tăng sát thương của Thiên Phú Đột Phá <strong>Thích Nghi Dễ Dàng</strong> tăng 4%, tối đa tăng 40%."
     }
   },
   "constellation3": {
@@ -167,6 +208,9 @@
     "name": "Kẻ Giảo Hoạt, Đánh Lận Con Đen",
     "description": {
       "0": "Dựa theo số lượng kẻ địch mà <strong>\"Lạc Mệnh Tơ\"</strong> đánh dấu, mỗi dấu ấn khi phát nổ sẽ tăng 10% giới hạn HP cho toàn bộ nhân vật trong đội, duy trì 25s. Thông qua cách này, giới hạn HP tăng thêm tối đa tăng đến 40%."
+    },
+    "upgradedDescription": {
+      "0": "Dựa theo số lượng kẻ địch mà <strong>\"Lạc Mệnh Tơ\"</strong> đánh dấu, mỗi dấu ấn khi phát nổ sẽ tăng 15% giới hạn HP cho toàn bộ nhân vật trong đội, duy trì 25s. Thông qua cách này, giới hạn HP tăng thêm tối đa tăng đến 60%."
     }
   },
   "constellation5": {
@@ -183,6 +227,13 @@
       "1": "Tấn công thường của Yelan sẽ chuyển thành \"Mũi Tên Phá Trận\" đặc biệt. Mũi tên này có đặc tính tương tự với Mũi Tên Phá Trận, sát thương gây ra được tính là sát thương trọng kích, gây ra 156% sát thương so với Mũi Tên Phá Trận.",
       "2": "<br/>",
       "3": "Trạng thái \"Bàn Luận Chiến Lược\" tồn tại tối đa 20s và sẽ biến mất khi Yelan bắn ra 5 mũi tên."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi thi triển <strong>Xúc Xắc Toan Tính</strong>, Yelan sẽ vào trạng thái \"Bàn Luận Chiến Lược\":",
+      "1": "Tấn công thường của Yelan sẽ chuyển thành \"Mũi Tên Phá Trận\" đặc biệt. Mũi tên này có đặc tính tương tự với Mũi Tên Phá Trận, sát thương gây ra được tính là sát thương trọng kích, gây ra 156% sát thương so với Mũi Tên Phá Trận.",
+      "2": "<br/>",
+      "3": "Trạng thái \"Bàn Luận Chiến Lược\" tồn tại tối đa 20s và sẽ biến mất khi Yelan bắn ra 5 mũi tên.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Mũi Tên Phá Trận và Mũi Tên Phá Trận Tinh Tế tăng 100%."
     }
   }
 }

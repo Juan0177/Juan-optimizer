@@ -643,8 +643,8 @@ export function createSimCore(
               buffWindows: windows,
               countedBuffs: members.flatMap((m) =>
                 (
-                  kits[m]?.countedBuffs?.(hits, constellations[m] ?? 0).buffs ??
-                  []
+                  kits[m]?.countedBuffs?.(hits, constellations[m] ?? 0, members)
+                    .buffs ?? []
                 ).map((buff) => ({
                   ...buff,
                   hits: new Set(buff.hits.has(index) ? [0] : []),

@@ -1,6 +1,7 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { KitModel, SimHit } from '@genshin-optimizer/engine/sim'
 import {
+  betaKits,
   kitModels,
   parseRotation,
   rotationAttacks,
@@ -667,6 +668,10 @@ describe('Yelan', () => {
       })
     expect(hp).toHaveLength(2)
     expect(hp[0][0]).toBeCloseTo(16184, 0)
-    expect(hp[1][0]).toBeCloseTo(hp[0][0] + 0.1 * hp[0][1], 6)
+    // (15% per mark once Enlightened, the 7.4 beta kit)
+    expect(hp[1][0]).toBeCloseTo(
+      hp[0][0] + (betaKits ? 0.15 : 0.1) * hp[0][1],
+      6
+    )
   })
 })

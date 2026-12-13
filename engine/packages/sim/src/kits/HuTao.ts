@@ -1,3 +1,4 @@
+import { betaKits, partyHasAccord } from '../enlightened'
 import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
@@ -9,6 +10,8 @@ import {
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/hutao, main as of 2026-11-10. */
+/* 7.4 Enlightened kit (beta 7.3.50 text, no reference sim yet): A1 in the stance, the 75%/50% A4,
+ * C1 Umbra Papilionis, C2 Blood Blossom from normals, C6 at 50% HP, the single-target burst heal. */
 
 /** Normal attack string (N1..N6): hitmarks, cancels and frames, as gcsim's default (no Paramita) */
 const normals: NormalHit[] = [
@@ -126,6 +129,11 @@ interface HuTaoState {
   c6Ready: number
   /** Her clock's frame the next Paramita Papilio particles can drop */
   particleReady: number
+  /** Enlightened A4: her HP was below 50% (leaving it keeps the 44% for 8 s) */
+  a4Low: boolean
+  /** C1 Accord: Umbra Papilionis stacks, and the stance's charged attacks so far */
+  umbra: number
+  umbraCharged: number
 }
 
 const inStance = (s: HuTaoState, t: number) =>
@@ -188,17 +196,39 @@ function endSlide(c: SimContext, s: HuTaoState) {
 }
 
 const A4_PATH = ['HuTao', 'SanguineRouge']
+const A4_MID_PATH = ['HuTao', 'a4Below75']
+const A1_PAPILIO_PATH = ['HuTao', 'a1Papilio']
 const C6_PATH = ['HuTao', 'ButterflysEmbrace']
+/** C1 Accord: Umbra Papilionis stacks, and the stance's charged attacks that still gain them */
+const UMBRA_MAX = 4
+const UMBRA_CHARGED = 3
 
-/** A4 (tracked HP): her Pyro DMG Bonus at 50% HP or less */
-const a4State = (c: SimContext, ratio: number) =>
-  c.state('HuTao', A4_PATH, ratio <= 0.5 ? 'on' : '')
+/**
+ * A4 (tracked HP): her Pyro DMG Bonus at 50% HP or less. Enlightened: below 50% (44%, kept 8 s
+ * after her HP rises above it), else 75% or less (33%)
+ */
+function a4State(c: SimContext, s: HuTaoState, ratio: number) {
+  if (!betaKits) return c.state('HuTao', A4_PATH, ratio <= 0.5 ? 'on' : '')
+  const low = ratio < 0.5
+  c.state('HuTao', A4_PATH, low ? 'on' : '')
+  if (s.a4Low && !low) c.buff('HuTao', A4_PATH, 'on', 0, 8 * 60)
+  s.a4Low = low
+  c.state('HuTao', A4_MID_PATH, !low && ratio <= 0.75 ? 'on' : '')
+}
+
+/** C6 Accord: from 50% HP (not 25%), once per 30 s */
+const c6Threshold = (c: SimContext) => (partyHasAccord(c.members) ? 0.5 : 0.25)
 
 /** C6: 10 s of CRIT Rate as her HP drops to 25% or less, once per 60 s */
 function c6(c: SimContext, s: HuTaoState) {
   if (c.constellation('HuTao') < 6 || c.now < s.c6Ready) return
-  s.c6Ready = c.now + 3600
+  s.c6Ready = c.now + (partyHasAccord(c.members) ? 1800 : 3600)
   c.buff('HuTao', C6_PATH, 'on', 0, 600, { hitlag: 'recipient' })
+}
+
+/** Enlightened A1: the Enlightened members' CRIT Rate while the stance is up */
+const a1Papilio = (c: SimContext, on: boolean) => {
+  if (betaKits) c.state('HuTao', A1_PAPILIO_PATH, on ? 'on' : '')
 }
 
 /**
@@ -256,6 +286,8 @@ const bbTick = (s: HuTaoState, src: number) => (c: SimContext) => {
 function endStance(c: SimContext, s: HuTaoState, end: number) {
   if (s.paramitaEnd !== end) return
   s.paramitaEnd = undefined
+  a1Papilio(c, false)
+  s.umbra = 0
   if (s.a1Owed) {
     s.a1Owed = false
     c.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES)
@@ -292,19 +324,27 @@ export const kit = defineKit({
     slide: 0,
     c6Ready: 0,
     particleReady: -1e9,
+    a4Low: false,
+    umbra: 0,
+    umbraCharged: 0,
   }),
   // Tracked HP decides A4 and C6 from the start: starting at 25% or less counts as the drop
   onStart(ctx, s: HuTaoState) {
     const ratio = ctx.hpRatio('HuTao')
     if (ratio === undefined) return
-    a4State(ctx, ratio)
+    a4State(ctx, s, ratio)
     ctx.state('HuTao', C6_PATH, '')
-    if (ratio <= 0.25) c6(ctx, s)
+    if (ratio <= c6Threshold(ctx)) c6(ctx, s)
   },
   onHpChange(ctx, s: HuTaoState, change) {
     if (change.characterKey !== 'HuTao') return
-    a4State(ctx, change.after)
-    if (change.kind === 'drain' && change.before > 0.25 && change.after <= 0.25)
+    a4State(ctx, s, change.after)
+    const threshold = c6Threshold(ctx)
+    if (
+      change.kind === 'drain' &&
+      change.before > threshold &&
+      change.after <= threshold
+    )
       c6(ctx, s)
   },
   // In Paramita Papilio her normal attack string (5th and 6th hits), charged attack and plunge
@@ -337,9 +377,13 @@ export const kit = defineKit({
       else endSlide(ctx, s)
     }
     const stanceNow = inStance(s, ctx.now)
+    const accord = partyHasAccord(ctx.members)
     switch (action.kind) {
       case 'normal': {
         const count = Math.min(action.count ?? 1, normals.length)
+        // C1 Accord: a stack per Normal Attack in the stance, until its 3rd charged attack
+        if (accord && cons >= 1 && stanceNow && s.umbraCharged < UMBRA_CHARGED)
+          s.umbra = Math.min(UMBRA_MAX, s.umbra + count)
         const table = stanceNow ? paramitaNormals : normals
         // (each hit's element and stance as it lands: see onBeforeHit)
         const result = normalString(
@@ -363,6 +407,21 @@ export const kit = defineKit({
       case 'charged': {
         const last = s.lastNormal
         s.lastNormal = undefined
+        // C1 Accord: the charged attack consumes every Umbra Papilionis stack
+        const umbra =
+          accord && cons >= 1 && s.umbra
+            ? {
+                states: [
+                  {
+                    owner: 'HuTao' as const,
+                    path: ['HuTao', 'c1Umbra'],
+                    value: `${s.umbra}`,
+                  },
+                ],
+              }
+            : {}
+        s.umbra = 0
+        if (stanceNow) s.umbraCharged++
         if (stanceNow) {
           // Paramita charged attack: snapshotted at the cast, it lands 3 frames in and applies
           // Blood Blossom; the stance is extended by 1.8 s while it lasts (see endSlide)
@@ -384,6 +443,7 @@ export const kit = defineKit({
               applies: true,
               icd: 'PoleExtraAttack',
               label: 'Paramita Charged Attack',
+              ...umbra,
             },
             0
           )
@@ -402,6 +462,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
+          ...umbra,
         })
         chargedEnemyHitlag(ctx, 19)
         return {
@@ -457,6 +518,9 @@ export const kit = defineKit({
           ],
         }
         s.a1Owed = true
+        s.umbra = 0
+        s.umbraCharged = 0
+        a1Papilio(ctx, true)
         ctx.at(PARAMITA, (c2) => endStance(c2, s, end))
         if (ctx.healthTracked) ctx.drainHp('HuTao', 0.3, 0, { ofCurrent: true })
         else
@@ -489,21 +553,29 @@ export const kit = defineKit({
             label: low ? 'Spirit Soother (Low HP)' : 'Spirit Soother',
             ...(hp !== undefined
               ? {
-                  states: [
-                    {
-                      owner: 'HuTao' as const,
-                      path: A4_PATH,
-                      value: low ? 'on' : '',
-                    },
-                  ],
+                  states: betaKits
+                    ? [A4_PATH, A4_MID_PATH].map((path) => ({
+                        owner: 'HuTao' as const,
+                        path,
+                        value: ctx.hasBuff('HuTao', path) ? 'on' : '',
+                      }))
+                    : [
+                        {
+                          owner: 'HuTao' as const,
+                          path: A4_PATH,
+                          value: low ? 'on' : '',
+                        },
+                      ],
                 }
               : {}),
           },
           0
         )
+        // Accord: a single opponent hit heals 200%
+        const regen = low ? 'lowHpRegen' : 'regen'
         if (ctx.healthTracked)
           ctx.hit(66, {
-            path: ['_heal', 'burst', low ? 'lowHpRegen' : 'regen'],
+            path: ['_heal', 'burst', accord ? `${regen}Single` : regen],
             tag: 'other',
             element: 'physical',
             healTargets: ['HuTao'],
@@ -538,12 +610,36 @@ export const kit = defineKit({
   // A Normal Attack hit is Pyro, with the stance's ATK, while Paramita is up as it lands (gcsim's
   // Snapshot): a string that starts in the stance and outlasts it ends Physical
   onBeforeHit(ctx, s: HuTaoState, hit) {
-    if (hit.characterKey !== 'HuTao' || hit.path[0] !== 'normal') return
+    if (hit.characterKey !== 'HuTao') return
+    // C2 Accord: Normal and Charged Attacks on an opponent with Blood Blossom
+    if (
+      (hit.path[0] === 'normal' || hit.path[0] === 'charged') &&
+      ctx.constellation('HuTao') >= 2 &&
+      partyHasAccord(ctx.members)
+    )
+      hit.states = [
+        ...(hit.states ?? []),
+        {
+          owner: 'HuTao',
+          path: ['HuTao', 'c2BloodBlossom'],
+          value: s.bbLive ? 'on' : '',
+        },
+      ]
+    if (hit.path[0] !== 'normal') return
     const on = inStance(s, ctx.now)
     Object.assign(hit, inStanceHit(s, hit, on))
     if (on) hit.element = 'pyro'
   },
   onHit(ctx, s: HuTaoState, hit) {
+    // C2 Accord: her Normal Attacks in the stance apply Blood Blossom
+    if (
+      hit.characterKey === 'HuTao' &&
+      hit.path[0] === 'normal' &&
+      inStance(s, ctx.now) &&
+      ctx.constellation('HuTao') >= 2 &&
+      partyHasAccord(ctx.members)
+    )
+      applyBB(ctx, s)
     // game files' drop: a Normal or Charged Attack hit in Paramita Papilio drops 2 particles and 1
     // more half the time, then 5 s of cooldown on her clock (gcsim's particleCB)
     if (
@@ -559,6 +655,8 @@ export const kit = defineKit({
     s.slide = 0
     if (s.paramitaEnd === undefined) return
     s.paramitaEnd = undefined
+    a1Papilio(ctx, false)
+    s.umbra = 0
     if (s.a1Owed) {
       s.a1Owed = false
       ctx.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES)

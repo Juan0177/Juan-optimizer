@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Cleansing Whispers",
+    "fields": {
+      "normal": {
+        "0": "<strong>โจมตีปกติ</strong>",
+        "1": "โจมตีต่อเนื่องมากสุดห้าครั้ง"
+      },
+      "charged": {
+        "0": "<strong>ชาร์จโจมตี</strong>",
+        "1": "ใช้พลังกายปริมาณหนึ่งเพื่อ พุ่งไปข้างหน้าและสร้างความเสียหาย แก่ศัตรูที่อยู่ในเส้นทาง"
+      },
+      "plunging": {
+        "0": "<strong>โจมตีพุ่งลงจากอากาศ</strong>",
+        "1": "กระโจนจากกลางอากาศลงมายังพื้นดิน เพื่อโจมตีศัตรูที่อยู่ในเส้นทางการโจมตี โดยจะสร้างความเสียหายวงกว้างเมื่อลงถึงพื้น"
+      }
+    },
+    "skillParams": {
+      "0": "ความเสียหายขั้น 1",
+      "1": "ความเสียหายขั้น 2",
+      "2": "ความเสียหายขั้น 3",
+      "3": "ความเสียหายขั้น 4",
+      "4": "ความเสียหายขั้น 5",
+      "5": "ความเสียหายชาร์จโจมตี",
+      "6": "ชาร์จโจมตีใช้พลังกาย",
+      "7": "ความเสียหายพุ่งลง",
+      "8": "ความเสียหายพุ่งถึงพื้นจากที่ต่ำ/สูง",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Sanctifying Strains",
+    "description": {
+      "0": "ใช้วิชาลับของเซียน กำหนดพื้นที่โดยรอบในระยะที่กำหนด ให้เป็นเขต<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>แดนนิรมิต</tooltip></strong> ที่เคลื่อนที่ติดตามตัวละครที่เข้าร่วมการต่อสู้ในขณะนั้น ในช่วงเวลาต่อเนื่อง ยังจะสร้าง<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong> ที่จะสร้างมโนภาพที่แตกต่างกันใกล้กับศัตรูเป็นระยะ",
+      "1": "<br/>",
+      "2": "<strong>ปฐมสุญตา</strong>",
+      "3": [
+        " เมื่อตัวละครที่เข้าร่วมการต่อสู้ในขณะนั้นของทีมโจมตีปกติ, ชาร์จโจมตี หรือโจมตีพุ่งลงจากอากาศโดนศัตรู จะทำให้<strong>ปฐมสุญตา</strong> 1 ดวงที่อยู่ใกล้เคียง สำแดงภาพ<strong>ปทุมกลางสระ</strong> เอฟเฟกต์นี้จะเกิดขึ้นได้มากสุดหนึ่งครั้งในทุก 3 วินาที;",
+        " เมื่อตัวละครในทีมปล่อยสกิลธาตุหรือท่าไม้ตายโดนศัตรู จะทำให้<strong>ปฐมสุญตา</strong> 1 ดวงที่อยู่ใกล้เคียง สำแดงภาพ<strong>ศาลากลางเขา</strong> เอฟเฟกต์นี้จะเกิดขึ้นได้มากสุดหนึ่งครั้งในทุก 4 วินาที;",
+        " เมื่อ<strong>ปฐมสุญตา</strong>สำแดงภาพ จะทำให้ศัตรูที่อยู่ใกล้เคียงเกิด<hydro>การติดสถานะธาตุน้ำ</hydro> และทำให้ Pingmo ได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> 1 ชั้น"
+      ]
+    },
+    "skillParams": {
+      "0": "ความเสียหายสกิล",
+      "1": "ระยะเวลาของพื้นที่แดนนิรมิต",
+      "2": "เพิ่มความเสียหายโจมตีปกติ/ชาร์จโจมตี/โจมตีพุ่งลงจากอากาศ",
+      "3": "ความเสียหายของสกิลธาตุและท่าไม้ตายขณะอยู่นอกสนามเพิ่มขึ้น",
+      "4": "พลังโจมตีสูงสุดที่ Cleansing ใช้",
+      "5": "ระยะเวลาของ Transfixing Truth Creation",
+      "6": "คูลดาวน์",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Threefold Heart-Strings",
+    "description": {
+      "0": "สำแดงรูปลักษณ์ทั้งหมดของวิถีแห่งความบริบูรณ์ด้วยเสียงพิณ กำหนดพื้นที่โดยรอบในระยะที่กำหนด ให้เป็นเขต<strong>แดนนิรมิตรู้แจ้ง</strong> ที่เคลื่อนที่ติดตามตัวละครที่เข้าร่วมการต่อสู้ในขณะนั้น สร้าง<hydro>ความเสียหายน้ำวงกว้าง</hydro> และทำให้ Pingmo ได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> 3 ชั้น หากมีเขต<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>แดนนิรมิต</tooltip></strong>ที่ Pingmo กำหนดขึ้นเองอยู่ในสนามแล้ว จะทำการอัปเกรดเป็นเขต<strong>แดนนิรมิตรู้แจ้ง</strong>แทน และรีเฟรชระยะเวลาต่อเนื่องของมัน",
+      "1": "<br/>",
+      "2": "<strong>แดนนิรมิตรู้แจ้ง</strong>จะมีคุณสมบัติทั้งหมดเหมือนกับ<strong>แดนนิรมิต</strong> และมีคุณสมบัติเพิ่มเติมดังนี้:",
+      "3": [
+        " สร้าง<strong>ปฐมสุญตา</strong>เพิ่มอีก 1 ดวงใกล้กับศัตรูเป็นระยะ และทำให้มันสำแดงภาพ<strong>พิณใต้ร่มไม้</strong>;",
+        " เมื่อ<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong>สำแดงภาพ จะเปลี่ยนเป็นสร้าง<hydro>ความเสียหายน้ำวงกว้าง</hydro>แก่ศัตรูที่อยู่ใกล้เคียงแทน และทำให้ Pingmo ได้รับ <strong>Cleansing</strong> 1 ชั้น"
+      ]
+    },
+    "skillParams": {
+      "0": "ความเสียหายสกิล",
+      "1": "ความเสียหายที่เกิดขึ้นขณะอยู่ในสนามประเภท 1",
+      "2": "ความเสียหายที่เกิดขึ้นขณะอยู่นอกสนามประเภท 2",
+      "3": "ความเสียหายที่เกิดจากทิวทัศน์ของ Pingmo ประเภท 3",
+      "4": "ช่วงเวลาการเกิดทิวทัศน์พิณใต้ร่มไม้",
+      "5": "คูลดาวน์",
+      "6": "พลังงานธาตุ",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Cloudborne Grandeur",
+    "description": {
+      "0": "นอกจาก Pingmo แล้ว ทุกครั้งที่จัดตัวละคร Liyue 1 ตัวเข้าร่วมทีม ระยะเวลาในการสร้าง<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong>ทั้งหมดจะลดลง 0.4 วินาที และช่วงเวลาคูลดาวน์ของการสำแดงภาพจะลดลง 0.4 วินาที เอฟเฟกต์นี้ซ้อนทับได้มากสุด 2 ชั้น"
+    }
+  },
+  "passive2": {
+    "name": "The Grand View Shines Upon All",
+    "description": {
+      "0": "เมื่อ<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong>ปรากฏขึ้น หากภายใน 6 วินาทีก่อนหน้านี้ (รวมทั้งการปรากฏขึ้นในครั้งนี้) มีการสำแดงภาพทิวทัศน์ที่แตกต่างกันครบทั้ง 3 แบบ Pingmo จะได้รับเอฟเฟกต์ <strong>Preserved Panorama</strong> เป็นเวลา 10 วินาที: โบนัสความเสียหายธาตุทั้งหมดของตัวละครทั้งหมดในทีมที่อยู่ใกล้เคียงจะเพิ่มขึ้น ขึ้นอยู่กับพลังโจมตีของ Pingmo โดยพลังโจมตีทุก 100 หน่วย จะทำให้ตัวละครทั้งหมดได้รับโบนัสความเสียหายธาตุ 1.6% และสามารถรับโบนัสความเสียหายธาตุด้วยวิธีนี้ได้สูงสุด 40%",
+      "1": "<br/>",
+      "2": "นอกจากนี้ เมื่อใช้ท่าไม้ตาย <strong>Threefold Heart-Strings</strong> จะถือว่าได้สำแดงภาพทิวทัศน์ที่แตกต่างกันครบทั้ง 3 แบบ และทำให้ Pingmo ได้รับเอฟเฟกต์ <strong>Preserved Panorama</strong> เป็นเวลา 10 วินาที"
+    }
+  },
+  "passive3": {
+    "name": "Vistas of the Realm",
+    "description": {
+      "0": "เมื่อสร้างเฟอร์นิเจอร์ประเภททิวทัศน์, อาคาร และกลางแจ้ง จะมีโอกาส 100% ที่จะได้รับวัสดุที่ใช้บางส่วนคืน"
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Baneward",
+    "description": {
+      "0": "หลังจากสำเร็จเควสต์ \"บันทึกไขศาสตร์ลับ - ไล่ตามคลื่น\" แล้ว Pingmo จะถูกนับว่าเป็นตัวละคร<strong>วิถีหยาง</strong>และ<strong>วิถีหยิน</strong>ในเวลาเดียวกัน",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>พิธีประสานย่อย</tooltip></strong>: เมื่อ Pingmo ได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะมอบ <strong>Cleansing</strong> ในจำนวนชั้นที่เท่ากันให้แก่ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมด้วย",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>พิธีประสานใหญ่</tooltip></strong>: พลังโจมตีของ Pingmo และตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะเพิ่มขึ้น 30%"
+    }
+  },
+  "constellation1": {
+    "name": "Walking the Earth to Map the Heavens",
+    "description": {
+      "0": "ขีดจำกัดเอฟเฟกต์เพิ่มความเสียหายของ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะเพิ่มขึ้นเป็น 3,000 หน่วย",
+      "1": "นอกจากนี้ เมื่อ<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong>สำแดง จะทำให้พลังโจมตีของ Pingmo เพิ่มขึ้น 10% เป็นเวลา 6 วินาที โดยเอฟเฟกต์นี้จะซ้อนทับได้มากสุด 3 ชั้น และทิวทัศน์ที่ปรากฏขึ้นแต่ละชนิดจะทำให้ Pingmo ได้รับมากสุด 1 ชั้น",
+      "2": "หลังจากปลดล็อกพรสวรรค์เพิ่มเติม <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>The Grand View Shines Upon All</tooltip></strong> แล้ว เอฟเฟกต์ <strong>Preserved Panorama</strong> จะทำให้พลังโจมตีของ Pingmo เพิ่มขึ้นอีก 20%"
+    }
+  },
+  "constellation2": {
+    "name": "In Deep Contemplation to Cross the Stars",
+    "description": {
+      "0": "เอฟเฟกต์เพิ่มความเสียหายของ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะเปลี่ยนเป็น 150% ของค่าเดิม",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: เมื่อ Pingmo ได้รับ <strong>Cleansing</strong> ก็จะมอบ <strong>Cleansing</strong> จำนวนชั้นที่เท่ากันให้แก่ตัวละครอื่นทั้งหมดในทีม (ไม่ใช่แค่ตัวละครไขศาสตร์ลับเท่านั้น) ด้วยเช่นกัน"
+    }
+  },
+  "constellation3": {
+    "name": "Amidst the Flowers, Returning Clouds Know Me Not",
+    "description": {
+      "0": "เพิ่มเลเวลสกิลของสกิลธาตุ <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Sanctifying Strains</tooltip></strong> ขึ้น 3 ระดับ",
+      "1": "เพิ่มได้สูงสุดถึงระดับ 15"
+    }
+  },
+  "constellation4": {
+    "name": "Winds Rippling Through Lush Waters",
+    "description": {
+      "0": "เมื่อ<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>ปฐมสุญตา</tooltip></strong>สำแดง จะทำให้พลังป้องกันของศัตรูที่อยู่ใกล้เคียงลดลง 30% เป็นเวลา 6 วินาที"
+    }
+  },
+  "constellation5": {
+    "name": "Through Shifting Eons Unbound I Remain",
+    "description": {
+      "0": "เพิ่มเลเวลสกิลของท่าไม้ตาย <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong> ขึ้น 3 ระดับ",
+      "1": "เพิ่มได้สูงสุดถึงระดับ 15"
+    }
+  },
+  "constellation6": {
+    "name": "Sun and Moon Keeping Watch Over Past and Present",
+    "description": {
+      "0": "ภายใน 3 วินาทีหลังจากตัวละครในทีมได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> ความแรงคริจะเพิ่มขึ้น 100% ภายใน 8 วินาทีหลังจากใช้ท่าไม้ตาย <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong> Pingmo จะได้รับ<hydro>พลังแห่งธาตุน้ำ</hydro> และการโจมตีปกติจะสร้างความเสียหายแก่ศัตรูเพิ่มขึ้น โดยเพิ่มขึ้นเท่ากับ 360% ของพลังโจมตีของ Pingmo เอฟเฟกต์นี้จะถูกลบล้าง หลังจากที่ Pingmo โจมตีปกติสร้างความเสียหายแก่ศัตรูครบ 7 ครั้ง"
+    }
+  }
+}

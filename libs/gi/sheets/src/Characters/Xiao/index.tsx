@@ -1,22 +1,37 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
-import { equal, infoMut, input, subscript } from '@genshin-optimizer/gi/wr'
+import {
+  equal,
+  greaterEq,
+  infoMut,
+  input,
+  subscript,
+} from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
   a1BurstStackArr,
   a4SkillStackArr,
+  a1HitStackArr,
   all_dmg_,
+  c2_critDMG_,
   c2_enerRech_,
+  c2CritStackArr,
+  c4_dmgRed_,
   c4BelowHP_def_,
   charged_dmg_,
   condA1BurstStack,
   condA1BurstStackPath,
+  condA1HitStack,
+  condA1HitStackPath,
   condA4SkillStack,
   condA4SkillStackPath,
+  condC2CritStack,
+  condC2CritStackPath,
   condC2OffField,
   condC2OffFieldPath,
   condC4BelowHP,
@@ -26,6 +41,7 @@ const {
   data,
   dm,
   dmgFormulas,
+  en,
   key,
   nodeC3,
   nodeC5,
@@ -34,7 +50,7 @@ const {
   skill_dmg_,
 } = characterFormulas.Xiao
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
 const lifeDrain = subscript(input.total.burstIndex, dm.burst.drain)
 
 const sheet: TalentSheet = {
@@ -197,17 +213,90 @@ const sheet: TalentSheet = {
         ])
       ),
     }),
+    ct.condTem('passive1', {
+      path: condA1HitStackPath,
+      value: condA1HitStack,
+      name: ct.ch('enlightened.a1HitStack'),
+      canShow: equal('inBurst', condInBurst, equal(en.isEnlightened, 1, 1)),
+      states: Object.fromEntries(
+        a1HitStackArr.map((i) => [
+          i,
+          {
+            name: st('stack', { count: i }),
+            fields: [
+              { node: all_dmg_ },
+              {
+                text: st('triggerCD'),
+                value: dm.passive1.hitCd,
+                unit: 's',
+              },
+            ],
+          },
+        ])
+      ),
+    }),
   ]),
 
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: enlightenedTalent(ct, key, 'yang', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      fields: [
+        { text: st('enlightened.accord') },
+        {
+          text: ct.ch('enlightened.impactMult'),
+          value: dm.lockedPassive.impactMult * 100,
+          unit: '%',
+        },
+        {
+          node: infoMut(dmgFormulas.lockedPassive.featheredDmg, {
+            name: ct.ch('enlightened.featheredDmg'),
+          }),
+        },
+        {
+          text: ct.ch('enlightened.featheredStacks'),
+          value: dm.lockedPassive.featheredStacks,
+        },
+        {
+          text: stg('duration'),
+          value: dm.lockedPassive.featheredDuration,
+          unit: 's',
+        },
+      ],
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.isEnlightened, 1, en.grandAccord),
+      fields: [
+        { text: st('enlightened.grandAccordCond') },
+        {
+          text: ct.ch('enlightened.grandAccordEnergy'),
+          value: dm.lockedPassive.grandAccordEnergy,
+        },
+      ],
+    }),
+  ]),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
         {
           text: st('addlCharges'),
           value: 1,
+        },
+      ],
+    }),
+    ct.fieldsTem('constellation1', {
+      canShow: en.accord,
+      fields: [
+        {
+          text: ct.ch('enlightened.c1Energy'),
+          value: dm.constellation1.energy,
+        },
+        {
+          text: stg('cd'),
+          value: dm.constellation1.cd,
+          unit: 's',
         },
       ],
     }),
@@ -227,6 +316,28 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    ct.condTem('constellation2', {
+      value: condC2CritStack,
+      path: condC2CritStackPath,
+      canShow: equal(en.isEnlightened, 1, 1),
+      name: ct.ch('enlightened.c2Cond'),
+      states: Object.fromEntries(
+        c2CritStackArr.map((i) => [
+          i,
+          {
+            name: st('stack', { count: i }),
+            fields: [
+              { node: c2_critDMG_ },
+              {
+                text: stg('duration'),
+                value: dm.constellation2.duration,
+                unit: 's',
+              },
+            ],
+          },
+        ])
+      ),
+    }),
   ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
@@ -244,11 +355,26 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    ct.fieldsTem('constellation4', {
+      canShow: equal(en.isEnlightened, 1, equal('inBurst', condInBurst, 1)),
+      fields: [{ node: c4_dmgRed_ }],
+    }),
   ]),
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.fieldsTem('constellation6', {
+      canShow: greaterEq(input.constellation, 6, en.accord),
+      fields: [
+        {
+          node: infoMut(dmgFormulas.constellation6.featheredDmg, {
+            name: ct.ch('enlightened.c6FeatheredDmg'),
+          }),
+        },
+      ],
+    }),
+  ]),
 }
 
 export default new CharacterSheet(sheet, data)

@@ -132,6 +132,14 @@
       "0": "แสดงตำแหน่ง<strong>ของพิเศษเฉพาะใน Liyue</strong> บนมินิแมป"
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Oathflame",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พันธสัญญาติดตัว Liyue</strong></tooltip>: ชาร์จโจมตีสร้างความเสียหาย 240% ของความเสียหายเดิม",
+      "1": "นอกจากนี้ เมื่อ Scarlet Seal ที่มีอยู่ถึงขีดจำกัด Yanfei จะได้รับเอฟเฟกต์ <strong>Sealed Verdict</strong>: การชาร์จโจมตีครั้งต่อไป จะได้รับโบนัสความเสียหายไฟ 20%",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ได้รับโบนัสความเสียหายไฟ 30%"
+    }
+  },
   "constellation1": {
     "name": "The Law Knows No Kindness",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Extra Clause",
     "description": {
       "0": "เพิ่มขีดจำกัดของ Scarlet Seal ของ Yanfei ขึ้น 1 อัน"
+    },
+    "upgradedDescription": {
+      "0": "เพิ่มขีดจำกัดของ Scarlet Seal ของ Yanfei ขึ้น 1 อัน",
+      "1": "หาก Yanfei ไม่มี Scarlet Seal เมื่อโจมตีปกติโดนศัตรู หรือเมื่อเอฟเฟกต์ Brilliance มอบ Scarlet Seal ให้แก่ Yanfei เธอจะได้รับ Scarlet Seal เพิ่มอีก 1 อัน",
+      "2": "นอกจากนี้ ทุกครั้งที่ใช้ Scarlet Seal 1 อัน จะเพิ่มอัตราคริของการชาร์จโจมตีครั้งนั้น 5%"
     }
   }
 }

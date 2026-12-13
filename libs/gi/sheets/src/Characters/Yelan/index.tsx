@@ -1,29 +1,41 @@
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
-import { infoMut, input } from '@genshin-optimizer/gi/wr'
+import { equal, infoMut, input } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
   a1_hp_,
   a4Dmg_Disp,
+  a4OffFieldDmg_Disp,
   a4Stacks,
   burstC3,
+  c1Em,
+  c2A4Dmg_,
+  c2A4Stacks,
   c4Hp_,
   c4Stacks,
+  c6Barb_critDMG_,
   condA4Stacks,
   condA4StacksPath,
+  condC1Em,
+  condC1EmPath,
+  condC2A4Stacks,
+  condC2A4StacksPath,
   condC4Stacks,
   condC4StacksPath,
   data,
   dm,
   dmgFormulas,
+  en,
+  grandAccordBarb_dmg_,
   key,
   skillC5,
 } = characterFormulas.Yelan
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -203,6 +215,13 @@ const sheet: TalentSheet = {
               {
                 node: infoMut(a4Dmg_Disp, { path: 'all_dmg_' }),
               },
+              {
+                canShow: (data) => !!data.get(en.accord).value,
+                node: infoMut(
+                  { ...a4OffFieldDmg_Disp },
+                  { name: ct.ch('enlightened.a4OffField'), unit: '%' }
+                ),
+              },
             ],
           },
         ])
@@ -236,6 +255,30 @@ const sheet: TalentSheet = {
   ]),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: enlightenedTalent(ct, key, 'yin', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      text: st('enlightened.accord'),
+      fields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.exquisiteBarb, {
+            name: ct.ch('enlightened.exquisiteBarb'),
+          }),
+        },
+      ],
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.grandAccord, 1, en.isEnlightened),
+      fields: [
+        {
+          node: infoMut(
+            { ...grandAccordBarb_dmg_ },
+            { name: ct.ch('enlightened.barbDmg'), unit: '%' }
+          ),
+        },
+      ],
+    }),
+  ]),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
@@ -245,8 +288,51 @@ const sheet: TalentSheet = {
         },
       ],
     }),
+    ct.condTem('constellation1', {
+      path: condC1EmPath,
+      value: condC1Em,
+      teamBuff: true,
+      canShow: en.isEnlightened,
+      name: st('hitOp.skill'),
+      states: {
+        on: {
+          fields: [
+            { node: c1Em },
+            {
+              text: stg('duration'),
+              value: dm.constellation1.eleMasDuration,
+              unit: 's',
+            },
+          ],
+        },
+      },
+    }),
   ]),
-  constellation2: ct.talentTem('constellation2'),
+  constellation2: ct.talentTem('constellation2', [
+    ct.condTem('constellation2', {
+      path: condC2A4StacksPath,
+      value: condC2A4Stacks,
+      teamBuff: true,
+      canShow: en.accord,
+      name: ct.ch('enlightened.c2A4Stacks'),
+      states: Object.fromEntries(
+        c2A4Stacks.map((n) => [
+          n,
+          {
+            name: st('hits', { count: n }),
+            fields: [
+              {
+                node: infoMut(
+                  { ...c2A4Dmg_ },
+                  { name: ct.ch('enlightened.c2A4Dmg'), unit: '%' }
+                ),
+              },
+            ],
+          },
+        ])
+      ),
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: burstC3 }] },
   ]),
@@ -254,6 +340,18 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: skillC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.fieldsTem('constellation6', {
+      canShow: en.accord,
+      fields: [
+        {
+          node: infoMut(
+            { ...c6Barb_critDMG_ },
+            { name: ct.ch('enlightened.c6CritDMG'), unit: '%' }
+          ),
+        },
+      ],
+    }),
+  ]),
 }
 export default new CharacterSheet(sheet, data)

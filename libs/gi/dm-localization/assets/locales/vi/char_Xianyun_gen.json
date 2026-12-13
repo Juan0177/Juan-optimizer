@@ -125,6 +125,10 @@
     "description": {
       "0": "Sóng Xung Kích Mây Trôi của <strong>Mây Trắng Bình Minh</strong> mỗi trúng một kẻ địch, sẽ sản sinh một tầng hiệu quả Phong Linh cho tất cả nhân vật trong đội gần đó trong 20s, tối đa cộng dồn 4 tầng, khiến Tỷ Lệ Bạo Kích từ Tấn Công Khi Đáp của nhân vật tăng 4%/6%/8%/10%.",
       "1": "Thời gian tồn tại của Phong Linh sản sinh ra từ mỗi lần trúng kẻ địch sẽ tính giờ riêng."
+    },
+    "upgradedDescription": {
+      "0": "Sóng Xung Kích Mây Trôi của <strong>Mây Trắng Bình Minh</strong> mỗi trúng một kẻ địch, sẽ sản sinh một tầng hiệu quả Phong Linh cho tất cả nhân vật trong đội gần đó trong 20s, tối đa cộng dồn 4 tầng, khiến Tỷ Lệ Bạo Kích từ Tấn Công Khi Đáp của nhân vật tăng 4%/6%/8%/10%, Sát Thương Bạo Kích tăng 28%/32%/36%/40%.",
+      "1": "Thời gian tồn tại của Phong Linh sản sinh ra từ mỗi lần trúng kẻ địch sẽ tính giờ riêng."
     }
   },
   "passive2": {
@@ -132,6 +136,11 @@
     "description": {
       "0": "Trúc Tinh của <strong>Hái Sao Chạng Vạng</strong> khi có Tiên Lực Trợ Giúp, sẽ tăng sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó, mức tăng tương đương với 200% Tấn Công của Xianyun. Thông qua cách thức này, tối đa có thể khiến sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó tăng 9000.",
       "1": "Trong một lần sát thương xung kích của Tấn Công Khi Đáp, chỉ có thể gây sát thương nêu trên cho một kẻ địch. Mỗi nhân vật mỗi 0.4s tối đa kích hoạt một lần."
+    },
+    "upgradedDescription": {
+      "0": "Trúc Tinh của <strong>Hái Sao Chạng Vạng</strong> khi có Tiên Lực Trợ Giúp, sẽ tăng sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó, mức tăng tương đương với 200% Tấn Công của Xianyun. Thông qua cách thức này, tối đa có thể khiến sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó tăng 9000.",
+      "1": "Trong một lần sát thương xung kích của Tấn Công Khi Đáp, chỉ có thể gây sát thương nêu trên cho một kẻ địch. Mỗi nhân vật mỗi 0.4s tối đa kích hoạt 2 lần.",
+      "2": "Ngoài ra, khi nhân vật hiện tại trên sân thực hiện xong tấn công khi đáp, nếu đã kích hoạt 2 lần hiệu quả nêu trên, Trúc Tinh sẽ tiêu hao thêm 1 tầng Tiên Lực Trợ Giúp, gây thêm 1 lần Sát Thương Nguyên Tố Phong."
     }
   },
   "passive3": {
@@ -141,10 +150,21 @@
       "1": "Không thể cộng dồn với buff Thiên Phú có cùng hiệu quả."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Thê Vân",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Kéo dài thời gian duy trì của <strong>Hái Sao Chạng Vạng</strong> thêm 4s.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong vòng 30s sau khi nhận hiệu ứng này, khi đòn tấn công của Trúc Tinh đánh trúng kẻ địch, sẽ dựa theo Loại Nguyên Tố của nhân vật hiện tại trên sân trong đội mà giảm 40% kháng nguyên tố tương ứng của kẻ địch, kéo dài 4.5s."
+    }
+  },
   "constellation1": {
     "name": "Tá Phong Tẩy Trần Duyên",
     "description": {
       "0": "Số lần sử dụng <strong>Mây Trắng Bình Minh</strong> tăng thêm 1 lần."
+    },
+    "upgradedDescription": {
+      "0": "Kỹ Năng Nguyên Tố <strong>Mây Trắng Bình Minh</strong> được tăng thêm 1 lần sử dụng.",
+      "1": "Hiệu ứng của Thiên Phú Đột Phá <strong>Phong Thái Bất Phàm Đuổi Theo Gió</strong> được cường hóa: Khi Sóng Xung Kích Mây Trôi đánh trúng kẻ địch và sinh ra Phong Linh, sẽ khiến tất cả nhân vật ở gần trong đội nhận thêm một tầng Phong Linh. Hiệu ứng này mỗi 0.5s tối đa kích hoạt một lần, cần mở khóa Thiên Phú Đột Phá <strong>Phong Thái Bất Phàm Đuổi Theo Gió</strong>."
     }
   },
   "constellation2": {
@@ -154,6 +174,13 @@
       "1": "Ngoài ra, hiệu quả của thiên phú đột phá \"Thầm Nghĩ Hẳn Là Tiên Trong Động\" sẽ được cường hóa: Trúc Tinh của <strong>Hái Sao Chạng Vạng</strong> khi có Tiên Lực Trợ Giúp, sẽ tăng sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó, mức tăng tương đương với 400% Tấn Công của Xianyun. Thông qua cách thức này, tối đa có thể khiến sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó tăng 18000.",
       "2": "Trong một lần sát thương xung kích của Tấn Công Khi Đáp, chỉ có thể gây sát thương nêu trên cho một kẻ địch. Mỗi nhân vật mỗi 0.4s tối đa kích hoạt một lần.",
       "3": "Hiệu quả này cần mở khóa thiên phú đột phá \"Thầm Nghĩ Hẳn Là Tiên Trong Động\"."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi thi triển Bộ Thiên Thê của <strong>Mây Trắng Bình Minh</strong>, Tấn Công của Xianyun tăng 20% trong 15s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì, Tấn Công của các nhân vật Khải Huyền khác trong đội tăng 50%.",
+      "1": "Ngoài ra, hiệu quả của thiên phú đột phá \"Thầm Nghĩ Hẳn Là Tiên Trong Động\" sẽ được cường hóa: Trúc Tinh của <strong>Hái Sao Chạng Vạng</strong> khi có Tiên Lực Trợ Giúp, sẽ tăng sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó, mức tăng tương đương với 400% Tấn Công của Xianyun. Thông qua cách thức này, tối đa có thể khiến sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó tăng 18000.",
+      "2": "Trong một lần sát thương xung kích của Tấn Công Khi Đáp, chỉ có thể gây sát thương nêu trên cho một kẻ địch. Mỗi nhân vật mỗi 0.4s tối đa kích hoạt 2 lần.",
+      "3": "Khi nhân vật hiện đang trên sân kết thúc Tấn Công Khi Đáp, nếu đã kích hoạt hiệu quả nêu trên 2 lần, Trúc Tinh sẽ tiêu hao thêm 1 tầng Tiên Lực Trợ Giúp, gây thêm một lần <anemo>Sát Thương Nguyên Tố Phong</anemo>.",
+      "4": "Hiệu quả này cần mở khóa Thiên Phú Đột Phá Thầm Nghĩ Hẳn Là Tiên Trong Động."
     }
   },
   "constellation3": {
@@ -167,6 +194,10 @@
     "name": "Áo Diệu Phanh Thử Châu",
     "description": {
       "0": "Trong một lần Mây Hạc Ảo Hóa của <strong>Mây Trắng Bình Minh</strong>, sau khi thi triển 1/2/3 lần Bộ Thiên Thê, nếu lần Sóng Xung Kích Mây Trôi trong thời gian Mây Hạc Ảo Hóa đó trúng kẻ địch, sẽ hồi phục HP cho tất cả nhân vật trong đội gần đó, mức hồi phục sẽ tương ứng với 50%/80%/150% Tấn Công của Xianyun. Hiệu quả này mỗi 5s tối đa kích hoạt một lần."
+    },
+    "upgradedDescription": {
+      "0": "Trong một lần Mây Hạc Ảo Hóa của <strong>Mây Trắng Bình Minh</strong>, sau khi thi triển 1/2/3 lần Bộ Thiên Thê, nếu lần Sóng Xung Kích Mây Trôi trong thời gian Mây Hạc Ảo Hóa đó trúng kẻ địch, sẽ hồi phục HP cho tất cả nhân vật trong đội gần đó, mức hồi phục sẽ tương ứng với 50%/80%/150% Tấn Công của Xianyun. Hiệu quả này mỗi 5s tối đa kích hoạt một lần.",
+      "1": "Khi Sóng Xung Kích Mây Trôi trúng ít nhất một kẻ địch, sẽ hồi phục 1 tầng Tiên Lực Trợ Giúp cho Trúc Tinh, mỗi Trúc Tinh tối đa hồi phục 2 tầng Tiên Lực Trợ Giúp bằng cách này."
     }
   },
   "constellation5": {
@@ -181,6 +212,11 @@
     "description": {
       "0": "Sau khi thi triển 1/2/3 lần Bộ Thiên Thê trong một lần Mây Hạc Ảo Hóa của <strong>Mây Trắng Bình Minh</strong>, Sát Thương Bạo Kích của Sóng Xung Kích Mây Trôi trong lần Mây Hạc Ảo Hóa đó tăng 15%/35%/70%.",
       "1": "Trong 16s sau khi Xianyun thi triển <strong>Hái Sao Chạng Vạng</strong>, kỹ năng Mây Trắng Bình Minh sẽ không vào thời gian chờ. Hiệu quả này sẽ bị xóa sau khi Xianyun thi triển 8 lần Mây Trắng Bình Minh."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi thi triển 1/2/3 lần Bộ Thiên Thê trong một lần Mây Hạc Ảo Hóa của <strong>Mây Trắng Bình Minh</strong>, Sát Thương Bạo Kích của Sóng Xung Kích Mây Trôi trong lần Mây Hạc Ảo Hóa đó tăng 15%/35%/70%.",
+      "1": "Trong 16s sau khi Xianyun thi triển <strong>Hái Sao Chạng Vạng</strong>, kỹ năng Mây Trắng Bình Minh sẽ không vào thời gian chờ. Hiệu quả này sẽ bị xóa sau khi Xianyun thi triển 8 lần Mây Trắng Bình Minh.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Sóng Xung Kích Mây Trôi còn khiến Phòng Ngự của kẻ địch giảm 30%, kéo dài 16s."
     }
   }
 }

@@ -1,5 +1,6 @@
-import { range } from '@genshin-optimizer/common/util'
+import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allElementKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
   constant,
@@ -12,12 +13,17 @@ import {
   percent,
   prod,
   subscript,
+  sum,
+  tally,
   target,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../sheetUtil'
 import { dataObjForCharacterSheet, dmgNode, plungingDmgNodes } from './dataUtil'
+import { enlightened, targetEnlightened } from './enlightened'
 
 export const key = 'Ganyu' satisfies CharacterKey
+export const en = enlightened(key, 'yang')
 const skillParam_gen = allStats.char.skillParam[key]
 
 let a = 0,
@@ -58,6 +64,8 @@ export const dm = {
     duration: skillParam_gen.burst[b++][0],
     cd: skillParam_gen.burst[b++][0],
     enerCost: skillParam_gen.burst[b++][0],
+    giantDmg: skillParam_gen.burst[b++],
+    rampDmg_: skillParam_gen.burst[b++],
   },
   passive1: {
     duration: skillParam_gen.passive1[p1++][0],
@@ -65,13 +73,38 @@ export const dm = {
   },
   passive2: {
     cryoDmgBonus: skillParam_gen.passive2[p2++][0],
+    ele_dmg_: skillParam_gen.passive2[p2++][0],
+  },
+  lockedPassive: {
+    lotusBloomMult: 3,
+    codexBloomMult: 2,
+    codexStacks: 2,
+    grandAccord_critDMG_: 0.4,
   },
   constellation1: {
     opCryoRes: skillParam_gen.constellation1[0],
     duration: skillParam_gen.constellation1[1],
     enerRegen: skillParam_gen.constellation1[2],
+    fieldBloom_dmg_: skillParam_gen.constellation1[3],
+  },
+  constellation2: {
+    atk_: skillParam_gen.constellation2[0],
+    atkDuration: 10,
+    codexStacks: 3,
+  },
+  constellation4: {
+    enlightenedStart: 0.05,
+    enlightenedStep: 0.15,
+    enlightenedMax: 0.5,
+  },
+  constellation6: {
+    critDMG_: skillParam_gen.constellation6[0],
   },
 } as const
+
+/** Cryo characters in the party (Celestial Shower and the Enlightenment depend on 1 or 2+) */
+export const oneCryo = equal(tally.cryo, 1, 1)
+export const twoCryo = greaterEq(tally.cryo, 2, 1)
 
 export const [condA1Path, condA1] = cond(key, 'A1')
 export const [condA4Path, condA4] = cond(key, 'A4')
@@ -90,16 +123,145 @@ export const cryo_dmg_disp = infoMut(
   ),
   { path: 'cryo_dmg_' }
 )
-const cryo_dmg_ = equal(input.activeCharKey, target.charKey, cryo_dmg_disp)
+// Enlightened: every party member in the field, not only the active one
+const cryo_dmg_ = sum(
+  unequal(
+    en.isEnlightened,
+    1,
+    equal(input.activeCharKey, target.charKey, cryo_dmg_disp)
+  ),
+  equal(en.isEnlightened, 1, cryo_dmg_disp)
+)
+export const a4Ele_dmg_disp = equal(
+  en.isEnlightened,
+  1,
+  greaterEq(input.asc, 4, equal('on', condA4, percent(dm.passive2.ele_dmg_)))
+)
+const { cryo_dmg_: a4EleCryo_dmg_, ...a4Ele_dmg_ } = objKeyMap(
+  allElementKeys.map((ele) => `${ele}_dmg_` as const),
+  () => targetEnlightened(a4Ele_dmg_disp)
+)
+const c4 = dm.constellation4
 export const all_dmg_ = greaterEq(
   input.constellation,
   4,
-  lookup(
-    condC4,
-    Object.fromEntries(range(1, 5).map((i) => [i, percent(0.05 * i)])),
-    naught
+  sum(
+    unequal(
+      en.isEnlightened,
+      1,
+      lookup(
+        condC4,
+        Object.fromEntries(range(1, 5).map((i) => [i, percent(0.05 * i)])),
+        naught
+      )
+    ),
+    equal(
+      en.isEnlightened,
+      1,
+      lookup(
+        condC4,
+        Object.fromEntries(
+          range(1, 5).map((i) => [
+            i,
+            percent(
+              Math.min(
+                Math.round(
+                  (c4.enlightenedStart + c4.enlightenedStep * (i - 1)) * 100
+                ) / 100,
+                c4.enlightenedMax
+              )
+            ),
+          ])
+        ),
+        naught
+      )
+    )
   )
 )
+
+export const [condBurstRampPath, condBurstRamp] = cond(key, 'burstRamp')
+export const burstRampStacks = range(1, 4)
+/** Enlightened, 2+ Cryo characters: the shards' DMG goes up every 3 s of Celestial Shower */
+export const burstRamp_dmg_ = equal(
+  en.isEnlightened,
+  1,
+  equal(
+    twoCryo,
+    1,
+    lookup(
+      condBurstRamp,
+      Object.fromEntries(
+        burstRampStacks.map((i) => [
+          i,
+          prod(i, subscript(input.total.burstIndex, dm.burst.rampDmg_)),
+        ])
+      ),
+      naught
+    ),
+    { path: 'burst_dmg_' }
+  )
+)
+
+export const [condC1FieldPath, condC1Field] = cond(key, 'c1Field')
+const c1FieldBloom_dmg_ = greaterEq(
+  input.constellation,
+  1,
+  equal(
+    en.isEnlightened,
+    1,
+    equal(condC1Field, 'on', percent(dm.constellation1.fieldBloom_dmg_))
+  )
+)
+export const c1FieldBloom_dmg_disp = infoMut(
+  { ...c1FieldBloom_dmg_ },
+  { path: 'all_dmg_' }
+)
+
+export const [condC2DiscernmentPath, condC2Discernment] = cond(
+  key,
+  'c2Discernment'
+)
+export const c2Discernment_atk_ = greaterEq(
+  input.constellation,
+  2,
+  equal(
+    en.accord,
+    1,
+    equal(condC2Discernment, 'on', percent(dm.constellation2.atk_))
+  )
+)
+
+export const [condC6CritPath, condC6Crit] = cond(key, 'c6Crit')
+const c6Crit_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  equal(
+    en.accord,
+    1,
+    equal(condC6Crit, 'on', percent(dm.constellation6.critDMG_))
+  )
+)
+export const c6Crit_critDMG_disp = infoMut(
+  { ...c6Crit_critDMG_ },
+  { path: 'critDMG_' }
+)
+
+export const grandAccord_critDMG_ = equal(
+  en.isEnlightened,
+  1,
+  equal(en.grandAccord, 1, percent(dm.lockedPassive.grandAccord_critDMG_))
+)
+
+const a1CritRate_ = greaterEq(
+  input.asc,
+  1,
+  equal(condA1, 'on', percent(dm.passive1.critRateInc))
+)
+const bloomPremod = {
+  critRate_: a1CritRate_,
+  all_dmg_: c1FieldBloom_dmg_,
+  critDMG_: c6Crit_critDMG_,
+}
 
 export const dmgFormulas = {
   normal: Object.fromEntries(
@@ -111,23 +273,11 @@ export const dmgFormulas = {
       hit: { ele: constant('cryo') },
     }),
     frostflake: dmgNode('atk', dm.charged.frostflake, 'charged', {
-      premod: {
-        critRate_: greaterEq(
-          input.asc,
-          1,
-          equal(condA1, 'on', percent(dm.passive1.critRateInc))
-        ),
-      },
+      premod: { critRate_: a1CritRate_, critDMG_: c6Crit_critDMG_ },
       hit: { ele: constant('cryo') },
     }),
     frostflakeBloom: dmgNode('atk', dm.charged.frostflakeBloom, 'charged', {
-      premod: {
-        critRate_: greaterEq(
-          input.asc,
-          1,
-          equal(condA1, 'on', percent(dm.passive1.critRateInc))
-        ),
-      },
+      premod: bloomPremod,
       hit: { ele: constant('cryo') },
     }),
   },
@@ -141,6 +291,23 @@ export const dmgFormulas = {
   },
   burst: {
     dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
+    giantDmg: dmgNode('atk', dm.burst.giantDmg, 'burst'),
+  },
+  lockedPassive: {
+    lotusBloom: dmgNode(
+      'atk',
+      dm.charged.frostflakeBloom,
+      'charged',
+      { premod: bloomPremod, hit: { ele: constant('cryo') } },
+      percent(dm.lockedPassive.lotusBloomMult)
+    ),
+    codexBloom: dmgNode(
+      'atk',
+      dm.charged.frostflakeBloom,
+      'charged',
+      { premod: bloomPremod, hit: { ele: constant('cryo') } },
+      percent(dm.lockedPassive.codexBloomMult)
+    ),
   },
 }
 export const nodeC3 = greaterEq(input.constellation, 3, 3)
@@ -150,13 +317,18 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
+    burst_dmg_: burstRamp_dmg_,
+    atk_: c2Discernment_atk_,
+    critDMG_: grandAccord_critDMG_,
   },
   teamBuff: {
     premod: {
-      cryo_dmg_,
+      ...a4Ele_dmg_,
+      cryo_dmg_: sum(cryo_dmg_, a4EleCryo_dmg_),
       all_dmg_,
       cryo_enemyRes_,
     },
   },
+  flags: en.flags,
 })
 infoMut(dmgFormulas.skill.inheritedHp, { variant: 'heal' })

@@ -1,18 +1,24 @@
 {
   "name": "Maré da Primavera",
-  "description": {},
+  "description": {
+    "0": "Uma espada tão pesada como a âncora de um navio. Lendas dizem que, há muito tempo, pertenceu ao fundador do Porto Belovodye."
+  },
   "passiveName": "Trovão Sobre as Ondas",
   "passiveDescription": {
-    "0": {},
+    "0": {
+      "0": "Aumenta o ATQ do portador em <cryo>16%</cryo>. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em <cryo>20%</cryo>. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais <cryo>16%</cryo>, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais <cryo>20%</cryo>. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
+    },
     "1": {
-      "0": "O ATQ do portador aumenta em <cryo>20%</cryo>. Quando os Ataques Electro do portador causam Impacto em inimigos, ele recebe \"Decreto Imperial\" por 15 segundos: o Dano de Reação de Supercondutor Estelar causado pelo Personagem em campo na equipe aumenta em <cryo>25%</cryo>. Durante o Efeito, quando os Ataques de Supercondutor Estelar do portador causam Impacto em inimigos, isso é considerado como cumprimento da ordem, aprimorando o Efeito de \"Decreto Imperial\": o ATQ do portador aumenta em mais <cryo>20%</cryo>, e o Dano de Reação de Supercondutor Estelar causado pelo Personagem em campo aumenta em mais <cryo>25%</cryo>. Os Efeitos acima também são aplicados quando o portador está fora de campo."
+      "0": "Aumenta o ATQ do portador em <cryo>20%</cryo>. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em <cryo>25%</cryo>. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais <cryo>20%</cryo>, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais <cryo>25%</cryo>. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
     },
     "2": {
-      "0": "O ATQ do portador aumenta em <cryo>24%</cryo>. Quando o Ataque Electro do portador acertar um inimigo, ele receberá o Efeito \"Decreto Imperial\", que dura 15 segundos: o Dano de Reação de Supercondutor Estelar causado pelo Personagem em campo na equipe aumenta em <cryo>30%</cryo>. Durante a vigência do Efeito, quando o Ataque de Supercondutor Estelar do portador acertar um inimigo, considera-se que o comando foi cumprido, aprimorando o Efeito de \"Decreto Imperial\": o ATQ do portador aumenta em mais <cryo>24%</cryo> e o Dano de Reação de Supercondutor Estelar causado pelo Personagem em campo aumenta em mais <cryo>30%</cryo>. Os Efeitos acima também são aplicados quando o portador estiver fora de campo."
+      "0": "Aumenta o ATQ do portador em <cryo>24%</cryo>. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em <cryo>30%</cryo>. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais <cryo>24%</cryo>, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais <cryo>30%</cryo>. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
     },
-    "3": {},
+    "3": {
+      "0": "Aumenta o ATQ do portador em <cryo>28%</cryo>. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em <cryo>35%</cryo>. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais <cryo>28%</cryo>, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais <cryo>35%</cryo>. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
+    },
     "4": {
-      "0": "O ATQ do portador aumenta em <cryo>32%</cryo>. Quando o Ataque Electro do portador causar Impacto em inimigos, ele recebe \"Decreto Imperial\", que dura 15 segundos: o Dano de Reação de Supercondutor Estelar causado pelo Personagem atual em campo aumenta em <cryo>40%</cryo>. Durante esse período, quando o Ataque de Supercondutor Estelar do portador causar Impacto em inimigos, o comando é considerado cumprido, aprimorando o Efeito de \"Decreto Imperial\": o ATQ do portador aumenta em mais <cryo>32%</cryo> e o Dano de Reação de Supercondutor Estelar causado pelo Personagem atual em campo aumenta em mais <cryo>40%</cryo>. Os Efeitos acima também se aplicam quando fora de campo."
+      "0": "Aumenta o ATQ do portador em <cryo>32%</cryo>. Quando o ataque do portador Electro atingir um inimigo, obtém \"Etiqueta do Servente\" por 15s: aumenta o Dano de Supercondutor Estelar do personagem ativo em <cryo>40%</cryo>. Enquanto o efeito durar, se o portador causar Reação de Supercondutor Estelar ou atingir um inimigo com um ataque que cause Dano considerado de Supercondutor Estelar, receberá um fortalecimento adicional: aumenta o ATQ do portador em mais <cryo>32%</cryo>, e aumenta o Dano de Supercondutor Estelar do personagem ativo em mais <cryo>40%</cryo>. Esses efeitos podem ser desencadeados mesmo quando o portador não for o personagem ativo."
     }
   }
 }

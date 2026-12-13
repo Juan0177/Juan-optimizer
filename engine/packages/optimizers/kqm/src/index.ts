@@ -1,5 +1,21 @@
-export type { InvestRotationMeta } from './investment'
+export type {
+  InvestResult,
+  InvestRotationMeta,
+} from './investment'
 export { runInvestmentJob } from './investment'
+export type {
+  InvestmentEval,
+  InvestmentPath,
+  InvestmentPlan,
+  InvestmentPlanProgress,
+  InvestmentState,
+} from './investmentPlan'
+export {
+  investmentAllocationCounts,
+  investmentAllocations,
+  investmentStateKey,
+  planInvestments,
+} from './investmentPlan'
 export { compareTeamKqm, optimizeTeamKqm } from './kqm'
 export {
   kqmArtData,
@@ -16,6 +32,7 @@ export {
   kqmValues,
 } from './kqmArtifacts'
 export {
+  createInvestmentRun,
   kqmBuildThreads,
   kqmBuildThreadsAuto,
   kqmBuildThreadsMax,

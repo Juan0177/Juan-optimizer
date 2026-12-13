@@ -1024,6 +1024,14 @@
     "BlazingLionfang": {
       "icon": "UI_EquipIcon_Claymore_NatlanEventVennessa",
       "awakenIcon": "UI_EquipIcon_Claymore_NatlanEventVennessa_Awaken"
+    },
+    "AdeptalMelody": {
+      "icon": "UI_EquipIcon_Pole_Carpio",
+      "awakenIcon": "UI_EquipIcon_Pole_Carpio_Awaken"
+    },
+    "GeoContract": {
+      "icon": "UI_EquipIcon_Pole_Jiegui",
+      "awakenIcon": "UI_EquipIcon_Pole_Jiegui_Awaken"
     }
   },
   "artifacts": {
@@ -1694,6 +1702,7 @@
       "passive1": "UI_Talent_S_Xiao_05",
       "passive2": "UI_Talent_S_Xiao_06",
       "passive3": "UI_Talent_Explosion_Climb",
+      "lockedPassive": "UI_Talent_S_Xiao_08",
       "constellation1": "UI_Talent_S_Xiao_01",
       "constellation2": "UI_Talent_S_Xiao_02",
       "constellation3": "UI_Talent_U_Xiao_01",
@@ -1746,6 +1755,7 @@
       "passive1": "UI_Talent_S_Zhongli_05",
       "passive2": "UI_Talent_S_Zhongli_06",
       "passive3": "UI_Talent_Forge_Pole",
+      "lockedPassive": "UI_Talent_S_Zhongli_08",
       "constellation1": "UI_Talent_S_Zhongli_01",
       "constellation2": "UI_Talent_S_Zhongli_02",
       "constellation3": "UI_Talent_U_Zhongli_01",
@@ -1850,6 +1860,7 @@
       "passive1": "UI_Talent_S_Chongyun_05",
       "passive2": "UI_Talent_S_Chongyun_06",
       "passive3": "UI_Talent_Expedition_Liyue",
+      "lockedPassive": "UI_Talent_S_Chongyun_08",
       "constellation1": "UI_Talent_S_Chongyun_01",
       "constellation2": "UI_Talent_S_Chongyun_02",
       "constellation3": "UI_Talent_U_Chongyun_01",
@@ -1867,6 +1878,7 @@
       "passive1": "UI_Talent_S_Ganyu_05",
       "passive2": "UI_Talent_S_Ganyu_06",
       "passive3": "UI_Talent_Forge_Bow",
+      "lockedPassive": "UI_Talent_S_Ganyu_08",
       "constellation1": "UI_Talent_S_Ganyu_01",
       "constellation2": "UI_Talent_S_Ganyu_02",
       "constellation3": "UI_Talent_U_Ganyu_01",
@@ -1939,6 +1951,7 @@
       "passive1": "UI_Talent_S_Keqing_05",
       "passive2": "UI_Talent_S_Keqing_06",
       "passive3": "UI_Talent_Expedition_Liyue",
+      "lockedPassive": "UI_Talent_S_Keqing_08",
       "constellation1": "UI_Talent_S_Keqing_01",
       "constellation2": "UI_Talent_S_Keqing_02",
       "constellation3": "UI_Talent_U_Keqing_01",
@@ -2008,6 +2021,7 @@
       "passive1": "UI_Talent_S_Hutao_05",
       "passive2": "UI_Talent_S_Hutao_06",
       "passive3": "UI_Talent_Cook_ExtraFailedItem",
+      "lockedPassive": "UI_Talent_S_Hutao_08",
       "constellation1": "UI_Talent_S_Hutao_03",
       "constellation2": "UI_Talent_S_Hutao_01",
       "constellation3": "UI_Talent_U_Hutao_01",
@@ -2042,6 +2056,7 @@
       "passive1": "UI_Talent_S_Feiyan_05",
       "passive2": "UI_Talent_S_Feiyan_06",
       "passive3": "UI_Talent_Collect_Local_Liyue",
+      "lockedPassive": "UI_Talent_S_Feiyan_08",
       "constellation1": "UI_Talent_S_Feiyan_01",
       "constellation2": "UI_Talent_S_Feiyan_02",
       "constellation3": "UI_Talent_U_Feiyan_01",
@@ -2248,6 +2263,7 @@
       "passive1": "UI_Talent_S_Yelan_05",
       "passive2": "UI_Talent_S_Yelan_06",
       "passive3": "UI_Talent_Expedition_Liyue",
+      "lockedPassive": "UI_Talent_S_Yelan_08",
       "constellation1": "UI_Talent_S_Yelan_01",
       "constellation2": "UI_Talent_S_Yelan_02",
       "constellation3": "UI_Talent_U_Yelan_01",
@@ -2299,6 +2315,7 @@
       "passive1": "UI_Talent_S_Shenhe_05",
       "passive2": "UI_Talent_S_Shenhe_06",
       "passive3": "UI_Talent_Expedition_Liyue",
+      "lockedPassive": "UI_Talent_S_Shenhe_08",
       "constellation1": "UI_Talent_S_Shenhe_02",
       "constellation2": "UI_Talent_S_Shenhe_01",
       "constellation3": "UI_Talent_U_Shenhe_01",
@@ -2811,6 +2828,7 @@
       "passive1": "UI_Talent_S_Liuyun_05",
       "passive2": "UI_Talent_S_Liuyun_06",
       "passive3": "UI_Talent_S_Liuyun_07",
+      "lockedPassive": "UI_Talent_S_Liuyun_08",
       "constellation1": "UI_Talent_S_Liuyun_01",
       "constellation2": "UI_Talent_S_Liuyun_02",
       "constellation3": "UI_Talent_U_Liuyun_02",
@@ -3728,6 +3746,42 @@
       "constellation4": "UI_Talent_S_Valeriy_03",
       "constellation5": "UI_Talent_U_Valeriy_02",
       "constellation6": "UI_Talent_S_Valeriy_04"
+    },
+    "Pingmo": {
+      "icon": "UI_AvatarIcon_Pingmo",
+      "iconSide": "UI_AvatarIcon_Side_Pingmo",
+      "banner": "UI_NameCardPic_Pingmo_P",
+      "bar": "UI_NameCardPic_Pingmo_Alpha",
+      "skill": "Skill_S_Pingmo_01",
+      "burst": "Skill_E_Pingmo_01_HD",
+      "passive1": "UI_Talent_S_Pingmo_05",
+      "passive2": "UI_Talent_S_Pingmo_06",
+      "passive3": "UI_Talent_S_Pingmo_08",
+      "lockedPassive": "UI_Talent_S_Pingmo_07",
+      "constellation1": "UI_Talent_S_Pingmo_01",
+      "constellation2": "UI_Talent_S_Pingmo_02",
+      "constellation3": "UI_Talent_U_Pingmo_01",
+      "constellation4": "UI_Talent_S_Pingmo_03",
+      "constellation5": "UI_Talent_U_Pingmo_02",
+      "constellation6": "UI_Talent_S_Pingmo_04"
+    },
+    "Qingping": {
+      "icon": "UI_AvatarIcon_Qingping",
+      "iconSide": "UI_AvatarIcon_Side_Qingping",
+      "banner": "UI_NameCardPic_Qingping_P",
+      "bar": "UI_NameCardPic_Qingping_Alpha",
+      "skill": "Skill_S_Qingping_01",
+      "burst": "Skill_E_Qingping_01_HD",
+      "passive1": "UI_Talent_S_Qingping_05",
+      "passive2": "UI_Talent_S_Qingping_06",
+      "passive3": "UI_Talent_S_Qingping_08",
+      "lockedPassive": "UI_Talent_S_Qingping_07",
+      "constellation1": "UI_Talent_S_Qingping_01",
+      "constellation2": "UI_Talent_S_Qingping_02",
+      "constellation3": "UI_Talent_U_Qingping_01",
+      "constellation4": "UI_Talent_S_Qingping_03",
+      "constellation5": "UI_Talent_U_Qingping_02",
+      "constellation6": "UI_Talent_S_Qingping_04"
     }
   }
 }

@@ -1014,3 +1014,72 @@ describe('Keqing', () => {
     expect(hitsWith('1')).toBe(11)
   })
 })
+
+describe('Keqing Enlightened (7.4 beta text)', () => {
+  const starslashes = (sim: ReturnType<typeof play>) =>
+    sim.hits.filter((h) => h.label === 'Sublime Starslash').map((h) => h.t)
+  const at = (sim: ReturnType<typeof play>, path: string) =>
+    sim.hits
+      .filter((h) => h.characterKey === 'Keqing' && h.path.join('.') === path)
+      .map((h) => h.t)
+
+  it('Accord: the Stiletto applies Thunderbrand; Starward Sword’s final strike spends a Sublime Starslash on it (Skill DMG)', () => {
+    const sim = play('Keqing E Q W3', ['Keqing', 'Xianyun'])
+    expect(starslashes(sim)).toEqual(at(sim, 'burst.final'))
+    const hit = sim.hits.find((h) => h.label === 'Sublime Starslash')!
+    expect([hit.tag, hit.element, hit.characterKey]).toEqual([
+      'skill',
+      'electro',
+      'Keqing',
+    ])
+    // no Profound Yin character: no Accord, no Thunderbrand from the Stiletto
+    expect(starslashes(play('Keqing E Q W3', ['Keqing', 'Fischl']))).toEqual([])
+  })
+
+  it('Accord: a Charged Attack dispels Thunderbrand for one Sublime Starslash; C1: +15% Electro DMG 10 s from applying it', () => {
+    const sim = play('Keqing E N1 CA CA W1', ['Keqing', 'Xianyun'], {
+      cons: { Keqing: 1 },
+    })
+    expect(starslashes(sim)).toEqual([at(sim, 'charged.dmg1')[0]])
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path.join('.') === 'Keqing.c1Thunderbrand')
+        .map((w) => [w.start, w.end - w.start])
+    ).toEqual([[25, 600]])
+  })
+
+  it('C2: the first strike spends a Sublime Starslash too, else applies Thunderbrand (no Accord needed)', () => {
+    const withAccord = play('Keqing E Q W3', ['Keqing', 'Xianyun'], {
+      cons: { Keqing: 2 },
+    })
+    expect(starslashes(withAccord)).toEqual([
+      ...at(withAccord, 'burst.initial'),
+      ...at(withAccord, 'burst.final'),
+    ])
+    // alone: the first strike applies it, the final strike (Accord) does nothing with it
+    expect(
+      starslashes(play('Keqing Q W3', ['Keqing', 'Fischl'], { cons: 2 }))
+    ).toEqual([])
+  })
+
+  it('C4: an off-field member’s hit on a Thunderbranded enemy opens the 10 s window', () => {
+    const sim = play(
+      'Fischl E -> Keqing E N3 W1',
+      ['Fischl', 'Keqing', 'Xianyun'],
+      {
+        cons: { Keqing: 4 },
+      }
+    )
+    const windows = sim.buffWindows.filter(
+      (w) => w.path.join('.') === 'Keqing.c4Thunderbrand'
+    )
+    expect(windows.length).toBeGreaterThan(0)
+    const keqingE = sim.actions.find((a) => a.characterKey === 'Keqing')!.start
+    expect(windows[0].start).toBeGreaterThan(keqingE + 25)
+    expect(windows[0].end - windows[0].start).toBe(600)
+    const oz = sim.hits.filter(
+      (h) => h.characterKey === 'Fischl' && h.t === windows[0].start
+    )
+    expect(oz.length).toBeGreaterThan(0)
+  })
+})

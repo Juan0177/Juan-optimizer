@@ -1,5 +1,6 @@
 import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allElementKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
   constant,
@@ -12,7 +13,9 @@ import {
   percent,
   prod,
   subscript,
+  target,
   threshold,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../sheetUtil'
 import {
@@ -23,8 +26,10 @@ import {
   healNodeTalent,
   plungingDmgNodes,
 } from './dataUtil'
+import { enlightened, targetEnlightened } from './enlightened'
 
 export const key = 'Xianyun' satisfies CharacterKey
+export const en = enlightened(key, 'yin')
 const skillParam_gen = allStats.char.skillParam[key]
 
 let a = 0,
@@ -76,6 +81,20 @@ export const dm = {
       skillParam_gen.passive1[3][0],
     ],
     duration: skillParam_gen.passive1[4][0],
+    critDMG: [
+      skillParam_gen.passive1[5][0],
+      skillParam_gen.passive1[6][0],
+      skillParam_gen.passive1[7][0],
+      skillParam_gen.passive1[8][0],
+    ],
+  },
+  lockedPassive: {
+    burstDurationInc: 4,
+    grandAccordRes_: 0.4,
+    grandAccordResDuration: 4.5,
+  },
+  constellation1: {
+    extraStackCd: skillParam_gen.constellation1[0],
   },
   passive2: {
     plunging_dmg_inc: skillParam_gen.passive2[0][0],
@@ -86,6 +105,7 @@ export const dm = {
     atk_: skillParam_gen.constellation2[0],
     duration: skillParam_gen.constellation2[1],
     plunging_dmg_inc_mult: skillParam_gen.constellation2[2],
+    otherAtk_: skillParam_gen.constellation2[3],
   },
   constellation4: {
     heal1: skillParam_gen.constellation4[0],
@@ -100,6 +120,8 @@ export const dm = {
       skillParam_gen.constellation6[2],
     ],
     cd: skillParam_gen.constellation6[3],
+    defRedDuration: skillParam_gen.constellation6[5],
+    defRed_: skillParam_gen.constellation6[6],
   },
 } as const
 
@@ -113,6 +135,24 @@ export const a1_plunging_critRate_ = greaterEq(
     objKeyMap(a1StacksArr, (stack) => percent(dm.passive1.critRate[stack - 1])),
     naught
   )
+)
+
+/** Enlightened: Storm Pinion also gives Plunging CRIT DMG */
+export const a1_plunging_critDMG_ = greaterEq(
+  input.asc,
+  1,
+  equal(
+    en.isEnlightened,
+    1,
+    lookup(
+      condA1Stacks,
+      objKeyMap(a1StacksArr, (stack) =>
+        percent(dm.passive1.critDMG[stack - 1])
+      ),
+      naught
+    )
+  ),
+  { path: 'plunging_critDMG_' }
 )
 
 export const [condA4HasStacksPath, condA4HasStacks] = cond(key, 'a4HasStacks')
@@ -147,6 +187,56 @@ export const c2AfterSkill_atk_ = greaterEq(
   input.constellation,
   2,
   equal(condC2AfterSkill, 'on', dm.constellation2.atk_)
+)
+/** C2 Accord: the other Enlightened members' ATK +50% for its duration */
+export const c2Other_atk_disp = greaterEq(
+  input.constellation,
+  2,
+  equal(
+    en.accord,
+    1,
+    equal(condC2AfterSkill, 'on', percent(dm.constellation2.otherAtk_))
+  ),
+  { path: 'atk_', isTeamBuff: true }
+)
+const c2Other_atk_ = unequal(
+  target.charKey,
+  key,
+  targetEnlightened(c2Other_atk_disp)
+)
+
+export const [condC6DefRedPath, condC6DefRed] = cond(key, 'c6DefRed')
+export const c6_enemyDefRed_ = greaterEq(
+  input.constellation,
+  6,
+  equal(
+    en.accord,
+    1,
+    equal(condC6DefRed, 'on', percent(dm.constellation6.defRed_))
+  )
+)
+
+/** Grand Accord: Starwicker's hits shred the active member's element's RES by 40% (4.5 s) */
+export const [condGrandAccordResPath, condGrandAccordRes] = cond(
+  key,
+  'grandAccordRes'
+)
+export const grandAccord_enemyRes_ = objKeyMap(
+  allElementKeys.map((ele) => `${ele}_enemyRes_` as const),
+  (stat) =>
+    equal(
+      en.isEnlightened,
+      1,
+      equal(
+        en.grandAccord,
+        1,
+        equal(
+          condGrandAccordRes,
+          stat.replace('_enemyRes_', ''),
+          percent(-dm.lockedPassive.grandAccordRes_)
+        )
+      )
+    )
 )
 
 export const c6SkyladderUsesArr = range(1, 3)
@@ -247,6 +337,11 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     premod: {
       plunging_impact_dmgInc: a4HasStacks_plunging_dmg_inc,
       plunging_critRate_: a1_plunging_critRate_,
+      plunging_critDMG_: a1_plunging_critDMG_,
+      atk_: c2Other_atk_,
+      enemyDefRed_: c6_enemyDefRed_,
+      ...grandAccord_enemyRes_,
     },
   },
+  flags: en.flags,
 })

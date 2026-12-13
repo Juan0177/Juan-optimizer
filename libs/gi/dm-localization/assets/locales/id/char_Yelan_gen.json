@@ -24,6 +24,25 @@
         "1": "Melancarkan hujan panah dari udara dan menerjang tanah dengan kecepatan tinggi, mengakibatkan DMG Area saat mendarat."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Melancarkan hingga 4 serangan berturut-turut menggunakan busur."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Melancarkan sebuah <strong>Serangan Membidik</strong> yang lebih akurat untuk mengakibatkan DMG lebih besar.",
+        "2": "Saat membidik, air yang mengalir akan berkumpul di ujung anak panah. Setelah terkumpul penuh, anak panah yang diluncurkan akan mengakibatkan <hydro>Hydro DMG</hydro>."
+      },
+      "breakthrough": {
+        "0": "<strong>Breakthrough</strong>",
+        "1": "Yelan akan memasuki kondisi \"Breakthrough\" setelah keluar dari status \"Breakthrough\" selama 4 detik. Dalam kondisi ini, waktu charge untuk Serangan Membidik-nya akan berkurang 80% dan saat dilancarkan, Yelan akan menembakkan \"Breakthrough Barb\" yang mengakibatkan <hydro>Hydro DMG Area</hydro> berdasarkan Max HP Yelan."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Melancarkan hujan panah dari udara dan menerjang tanah dengan kecepatan tinggi, mengakibatkan DMG Area saat mendarat."
+      }
+    },
     "skillParams": {
       "0": "DMG Tahap 1",
       "1": "DMG Tahap 2",
@@ -135,6 +154,11 @@
     "description": {
       "0": "Selama <strong>Exquisite Throw</strong> masih berjalan, maka Karakter aktif akan mengakibatkan 1% DMG lebih besar. Peningkatan ini berlangsung sebanyak 3,5% DMG setiap detik. Maksimum peningkatan DMG sampai 50%.",
       "1": "Jika Depth-Clarion Dice dilancarkan lagi saat durasinya masih berlangsung maka efek yang sudah ada sebelumnya akan hilang."
+    },
+    "upgradedDescription": {
+      "0": "Selama <strong>Exquisite Throw</strong> masih berjalan, maka Karakter aktifmu dalam party akan mengakibatkan 1% DMG lebih besar. Peningkatan ini berlangsung sebanyak 3,5% DMG setiap detik. Maksimum peningkatan DMG sampai 50%.",
+      "1": "Jika Depth-Clarion Dice dilancarkan lagi saat efek ini masih berlangsung, maka efek yang sudah ada sebelumnya akan hilang.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Karakter yang tidak berada di medan pertempuran juga mendapatkan 60% dari efek peningkatan DMG di atas."
     }
   },
   "passive3": {
@@ -143,10 +167,21 @@
       "0": "Ketika dikirim untuk melakukan ekspedisi di Liyue selama 20 jam, hadiah yang didapatkan akan bertambah 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jadecaster",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Exquisite Throw melancarkan serangan terkoordinasi, jika Yelan memiliki efek Breakthrough, efek ini akan dikonsumsi dan Yelan akan menembakkan 1 Exquisite Breakthrough Barb ke arah musuh untuk mengakibatkan <hydro>Hydro DMG Area</hydro> sebesar 8% Max HP Yelan. DMG ini dianggap sebagai DMG Elemental Burst.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG yang diakibatkan Breakthrough Barb dan Exquisite Breakthrough Barb meningkat 60%."
+    }
+  },
   "constellation1": {
     "name": "Enter the Plotters",
     "description": {
       "0": "<strong>Lingering Lifeline</strong> mendapatkan 1 charge tambahan."
+    },
+    "upgradedDescription": {
+      "0": "Jumlah penggunaan <strong>Lingering Lifeline</strong> bertambah 1 kali.",
+      "1": "Setelah Elemental Skill yang dilancarkan Yelan mengenai musuh, Elemental Mastery seluruh anggota party di sekitar juga meningkat 80 poin selama 15 detik."
     }
   },
   "constellation2": {
@@ -154,6 +189,12 @@
     "description": {
       "0": "Saat <strong>Exquisite Throw</strong> menghasilkan serangan terkoordinasi, akan menghasilkan pula panah air tambahan yang menjadikan 14% Max HP Yelan sebagai Hydro DMG.",
       "1": "Efek ini terpicu setiap 1,8 detik."
+    },
+    "upgradedDescription": {
+      "0": "Saat <strong>Exquisite Throw</strong> melancarkan serangan terkoordinasi, panah air tambahan akan ditembakkan, mengakibatkan Hydro DMG sebesar 14% Max HP Yelan.",
+      "1": "Efek ini dapat terpicu sekali setiap 1,8 detik.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
+      "3": "Panah air yang ditembakkan dianggap sebagai Exquisite Breakthrough Barb dari Talenta Penguatan <strong>Enlightenment: Jadecaster</strong>. Setiap kali Breakthrough Barb dan Exquisite Breakthrough Barb mengakibatkan DMG terhadap musuh, efek peningkatan DMG dan batas maksimum peningkatan DMG dari Talenta Ascension <strong>Adapt With Ease</strong> meningkat 4%, hingga maksimum 40%."
     }
   },
   "constellation3": {
@@ -167,6 +208,9 @@
     "name": "Bait-and-Switch",
     "description": {
       "0": "Meningkatkan Max HP semua anggota party sebesar 10% selama 25 detik untuk setiap musuh yang ditandai oleh <strong>Lifeline</strong> saat Lifeline tersebut meledak. Peningkatan Max HP yang bisa didapatkan dengan cara ini maksimum 40%."
+    },
+    "upgradedDescription": {
+      "0": "Meningkatkan Max HP semua anggota party sebesar 15% selama 25 detik untuk setiap musuh yang ditandai oleh <strong>Lifeline</strong> saat Lifeline tersebut meledak. Peningkatan Max HP yang bisa didapatkan dengan cara ini maksimum 60%."
     }
   },
   "constellation5": {
@@ -183,6 +227,13 @@
       "1": "Dalam kondisi ini, semua Normal Attack Yelan akan menjadi Breakthrough Barb spesial. Breakthrough Barb ini akan memiliki semua kemampuan Breakthrough Barb biasa dan DMG yang diakibatkan akan dianggap sebagai DMG Charged Attack, mengakibatkan 156% dari DMG Breakthrough Barb normal.",
       "2": "<br/>",
       "3": "Kondisi Mastermind berlangsung selama 20 detik dan akan berakhir setelah Yelan menembakkan 5 anak panah."
+    },
+    "upgradedDescription": {
+      "0": "Setelah menggunakan <strong>Depth-Clarion Dice</strong>, Yelan akan memasuki kondisi Mastermind.",
+      "1": "Dalam kondisi ini, semua Normal Attack Yelan akan menjadi Breakthrough Barb spesial. Breakthrough Barb ini akan memiliki semua kemampuan Breakthrough Barb biasa dan DMG yang diakibatkan akan dianggap sebagai DMG Charged Attack, mengakibatkan 156% dari DMG Breakthrough Barb normal.",
+      "2": "<br/>",
+      "3": "Kondisi Mastermind berlangsung selama 20 detik dan akan berakhir setelah Yelan menembakkan 5 anak panah.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: CRIT DMG Breakthrough Barb dan Exquisite Breakthrough Barb meningkat 100%."
     }
   }
 }

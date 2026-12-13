@@ -154,16 +154,42 @@
       "0": "Mızrak türü silahlar üretirken kullanılan cevherin %15'ini iade eder."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Göksel",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>:",
+      "1": "Zhongli tarafından oluşturulan tüm <strong>Dikili Taşlar</strong> güçlendirilir:",
+      "2": [
+        "Bir Dikili Taş, bir düşman tarafından yok edildiğinde o konumda <strong>Dikili Taş: Mostra</strong> oluşur."
+      ],
+      "3": "<strong>Dikili Taş: Mostra</strong>, bir <geo>Toprak Yapısı</geo> sayılmaz ve Dikili Taşlarla aşağıdaki ortak özelliklere sahiptir:",
+      "4": [
+        "Bir Dikili Taşın yakınındaki aktif karakterler <strong>Taş Birliği</strong> etkisi kazanır.",
+        "Dikili Taş rezonansa girdiğinde, <strong>Taş Birliği</strong> etkisindeki karakterler bir defalığına özel bir <strong>Göksel Rezonans</strong> tetikleyerek yakındaki düşmanlara Zhongli'nin Maks. Canının %25,9'u kadar <geo>Toprak Alan Hasarı</geo> verir. Bu etki her 1,8 saniyede bir tetiklenebilir. <strong>Göksel Rezonans</strong> saldırıları bir düşmana isabet ettiğinde, Zhongli'nin Maks. Canının her 1.000 puanı için 6 saniyeliğine düşmanın Tüm Element Direncini ve Fiziksel Direncini %0,25 azaltır (en fazla %10)."
+      ],
+      "5": "<br/>",
+      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>:",
+      "7": "<strong>Taş Birliği</strong> etkisindeki karakterlerin Kalkan Gücü %25 artar."
+    }
+  },
   "constellation1": {
     "name": "Dünyanın Omurgası Kaya",
     "description": {
       "0": "<strong>Taşların Efendisi</strong> becerisinin oluşturduğu ve aynı anda alanda olabilecek maksimum Dikili Taş sayısı 2'ye yükseltir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Taşların Efendisi</strong> ile oluşturulan en fazla 2 Dikili Taş aynı anda var olabilir. Element Becerisi yük sayısını 1 artırır.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Taş Birliği</strong> etkisindeki karakterler 2 <strong>Dikili Taş</strong> etkisi aldığında <strong>Göksel Rezonans</strong> orijinal Hasarının %130'u kadar Hasar verir."
     }
   },
   "constellation2": {
     "name": "Yeşimin Beşiği Taş",
     "description": {
       "0": "<strong>Düşen Gezegen</strong> çarptığında savaş alanında ve yakında bulunan karakterlere Yeşim Kalkan sağlar."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Düşen Gezegen</strong> indiğinde yakındaki aktif karakterlere bir Yeşim Kalkan verir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Mutabakat</tooltip>: Yeşim Kalkan ile korunan karakterler düşmanlara %50 daha fazla Hasar verir."
     }
   },
   "constellation3": {
@@ -177,6 +203,10 @@
     "name": "Sarsılmaz ve Korkusuz Topaz",
     "description": {
       "0": "<strong>Düşen Gezegen</strong> becerisinin Etki Alanı %20 artırır. Becerinin verdiği Taşlaşma etkisinin süresi de 2sn uzar."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Düşen Gezegen</strong> Element Patlamasının Etki Alanı %20 genişler, Taşlaşma etkisi 2 sn uzar ve verdiği Hasar %200 artar.",
+      "1": "Ayrıca <strong>Düşen Gezegen</strong> kullanıldıktan sonra 15 sn boyunca Zhongli'nin Canı %50 artar."
     }
   },
   "constellation5": {
@@ -191,6 +221,11 @@
     "description": {
       "0": "Yeşim Kalkan Hasar aldığında gelen Hasarın %40'ı mevcut karakter için Cana dönüşür.",
       "1": "Yenilenme miktarı tek seferde karakterin Maks. Canının %8'ini aşamaz."
+    },
+    "upgradedDescription": {
+      "0": "Bir Yeşim Kalkan Hasar aldığında, aktif karakteri verilen Hasarın %40'ı kadar iyileştirir.",
+      "1": "Bir seferde alınan iyileştirme, karakterin Maks. Canının %8'inden fazla olamaz.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Bir Dikili Taş rezonansa girdiğinde <strong>Taş Birliği</strong> etkisindeki karakterler <strong></strong> <strong>Muhteşem Gökler</strong> etkisini kazanır: Düşmana yapılan bir sonraki vuruşta bu etki tüketilir ve Zhongli'nin Canının %59'u kadar <strong>Toprak Alan Hasarı</strong> veren taş bir mızrak yere iner. Bu etki 3,8 saniyede bir tetiklenebilir."
     }
   }
 }

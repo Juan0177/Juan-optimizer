@@ -84,6 +84,7 @@ export type {
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,
+  TeamRotationScope,
 } from './DataManagers'
 export {
   allArtifactSetExclusionKeys,
@@ -132,6 +133,8 @@ export {
   TEAM_ROTATION_TYPE,
   teamOptEnergyRotationFields,
   teamRotationExport,
+  teamRotationScope,
+  teamRotationTargets,
   toBuildTc,
   validateArtifact,
   validateCustomMultiTarget,

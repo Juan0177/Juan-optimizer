@@ -556,7 +556,13 @@
       "setNums": [2, 4],
       "docs": {
         "2": [],
-        "4": []
+        "4": [
+          {
+            "path": ["PreludeOfTheKingfisherCanopy", "set4"],
+            "name": "hitOp.skillOrBurst",
+            "states": ["on"]
+          }
+        ]
       }
     },
     "ResolutionOfSojourner": {
@@ -1524,6 +1530,18 @@
         "states": ["on"]
       }
     ],
+    "AdeptalMelody": [
+      {
+        "path": ["AdeptalMelody", "melody"],
+        "name": "afterUse.skillOrBurst",
+        "states": ["on"]
+      },
+      {
+        "path": ["AdeptalMelody", "cadence"],
+        "name": "cadence",
+        "states": ["on"]
+      }
+    ],
     "BalladOfTheFjords": [],
     "BeginnersProtector": [],
     "BlackcliffPole": [
@@ -1626,6 +1644,13 @@
       {
         "path": ["Frostbreath", "react"],
         "name": "elementalReaction.cryoOrHydro",
+        "states": ["on"]
+      }
+    ],
+    "GeoContract": [
+      {
+        "path": ["GeoContract", "contract"],
+        "name": "creatingShield",
         "states": ["on"]
       }
     ],

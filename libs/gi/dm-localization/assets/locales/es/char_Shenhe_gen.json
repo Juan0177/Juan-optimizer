@@ -130,6 +130,13 @@
         "Pulsar una vez: el daño de las Habilidades Elementales y Definitivas aumenta en un 15% durante 10 s.",
         "Mantener pulsado: el daño de los Ataques Normales, Cargados y Descendentes aumenta en un 15% durante 15 s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Tras lanzar <strong>Espíritu exorcizador</strong>, Shenhe otorga los siguientes efectos a todos los miembros del equipo cercanos:",
+      "1": [
+        "Pulsar una vez: el daño de los Ataques Normales, Ataques Cargados, Ataques Descendentes y las Habilidades Elementales y Definitivas aumenta en un 15% durante 10 s.",
+        "Mantener pulsado: el daño de los Ataques Normales, Ataques Cargados, Ataques Descendentes y las Habilidades Elementales y Definitivas aumenta en un 15% durante 15 s."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,34 @@
       "0": "Aumenta en un 25% las recompensas de las expediciones de 20 h en Liyue."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Palabras talismánicas",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "Cuando un personaje iluminado inflija <hydro>Daño Hydro</hydro> contra un enemigo con un Ataque Normal, Ataque Cargado, Ataque Descendente, o con una Habilidad Elemental o Habilidad Definitiva, consumirá una carga de pluma glacial para aumentar el daño infligido.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "3": "El ATQ de Shenhe aumenta en un 30%."
+    }
+  },
   "constellation1": {
     "name": "Corazón puro",
     "description": {
       "0": "Aumenta en 1 las cargas de <strong>Espíritu exorcizador</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 1 las cargas de la Habilidad Elemental, <strong>Espíritu exorcizador</strong>.",
+      "1": "Además, la pluma glacial creada al pulsar una vez/mantener pulsado <strong>Espíritu exorcizador</strong> podrá activarse 2/3 veces más respectivamente."
     }
   },
   "constellation2": {
     "name": "Concentración espiritual",
     "description": {
       "0": "Aumenta en 6 s la duración de <strong>Encantamiento de la damisela divina</strong>. Además, cuando un personaje en uso está en el área de la habilidad, el Daño CRIT de los ataques que infligen <cryo>Daño Cryo</cryo> aumenta en un 15%."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 6 s la furación de la Habilidad Definitiva, <strong>Encantamiento de la damisela divina</strong>. Además, cuando un personaje en uso está en el área del espíritu hechizado, el Daño CRIT de los ataques que infligen Daño Cryo aumenta en un 15%.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "2": "El talento de ascensión “Sello de la convergencia espiritual” se fortalece, de manera que al lanzar la Habilidad Elemental, <strong>Espíritu exorcizador</strong>, el daño infligido con los Ataques Normales, Ataques Cargados, Ataques Descendentes y las Habilidades Elementales y Definitivas de todos los personajes cercanos del equipo aumenta en un 60%. Dicho efecto durará 10/15 s según si se pulsa una vez o se mantiene pulsado, respectivamente."
     }
   },
   "constellation3": {
@@ -164,6 +189,14 @@
       "1": [
         "Al lanzar <strong>Espíritu exorcizador</strong>, se consumirán todas las cargas del mantra de la escarcha y el daño infligido con Espíritu exorcizador aumentará en un 5% por cada carga consumida.",
         "Este efecto puede acumularse hasta 50 veces y su duración es de 60 s."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Cuando un personaje afectado por la <strong>pluma glacial</strong> de Shenhe activa el aumento de daño de la pluma, Shenhe obtiene una carga de “mantra de la escarcha”.",
+      "1": [
+        "Al lanzar la Habilidad Elemental, <strong>Espíritu exorcizador</strong>, se consumirán todas las cargas del mantra de la escarcha y el daño infligido con Espíritu exorcizador aumentará en un 5% por cada carga consumida.",
+        "Este efecto puede acumularse hasta 50 veces y su duración es de 60 s.",
+        "Si se consumen al menos 10 cargas de mantra de la escarcha, la Prob. CRIT de ese uso de la Habilidad Elemental, <strong>Espíritu exorcizador</strong>, aumentará en un 100%."
       ]
     }
   },

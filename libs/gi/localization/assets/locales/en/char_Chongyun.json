@@ -4,5 +4,10 @@
   "asc4Cond": "Opponent's been hit by Rimechaser Blade",
   "constellation1": "Ice Blade DMG",
   "constellation6": "Enemy has a lower percentage of their Max HP remaining",
-  "blades": "Spirit Blades summoned"
+  "blades": "Spirit Blades summoned",
+  "enlightened": {
+    "bladeDmg": "Coordinated Spirit Blade DMG",
+    "fieldActive": "While the <strong>Layered Frost</strong> field lasts",
+    "c6AfterCast": "After using <strong>Spirit Blade: Chonghua's Layered Frost</strong> or <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
 }

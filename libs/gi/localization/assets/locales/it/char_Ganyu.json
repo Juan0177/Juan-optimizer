@@ -8,5 +8,14 @@
   },
   "c4": {
     "lingerDuration": "Durata persistenza effetto"
+  },
+  "enlightened": {
+    "rampCond": "Pioggia celestiale attiva (2+ personaggi Cryo)",
+    "a4EleDmg": "Bonus DAN elementale dei membri Illuminati",
+    "lotusBloom": "DAN Fioritura della Freccia Fiocco di ghiaccio del Loto di ghiaccio (1 personaggio Cryo)",
+    "codexBloom": "DAN Fioritura del Codice della brina (2+ personaggi Cryo)",
+    "codexStacks": "Accumuli max del Codice della brina",
+    "c1BloomDmg": "Bonus DAN Fioritura della Freccia Fiocco di ghiaccio",
+    "c6Cond": "Prima Freccia Fiocco di ghiaccio dopo Scia del Qilin"
   }
 }

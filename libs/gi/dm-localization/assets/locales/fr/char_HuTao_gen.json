@@ -96,6 +96,13 @@
       "3": "<br/>",
       "4": "<i>Le Funérarium Wangsheng ne voit pas d'un bon œil les âmes refusant de quitter ce monde. La crémation est pour Hu Tao le meilleur moyen d'avoir l'esprit tranquille – mais plus elle est anxieuse et plus son feu est puissant.</i>"
     },
+    "upgradedDescription": {
+      "0": "Faisant appel aux âmes ardentes, Hu Tao inflige des <pyro>DGT Pyro</pyro> dans une large zone.",
+      "1": "Hu Tao récupère à chaque ennemi touché (5 ennemis maximum) une quantité de PV proportionnelle à ses PV max.",
+      "2": "Les DGT infligés et les PV récupérés sont plus importants si les PV de Hu Tao sont inférieurs ou égaux à 50 % lorsque la compétence touche. Lorsque le contrat passif de Liyue est actif, toucher une seule cible permet à la capacité de soigner pour 200 % de la valeur d'origine.",
+      "3": "<br/>",
+      "4": "<i>Le Funérarium Wangsheng ne voit pas d'un bon œil les âmes refusant de quitter ce monde. La crémation est pour Hu Tao le meilleur moyen d'avoir l'esprit tranquille – mais plus elle est anxieuse et plus son feu est puissant.</i>"
+    },
     "skillParams": {
       "0": "DGT compétence",
       "1": "DGT si PV faibles",
@@ -103,7 +110,7 @@
       "3": "PV récupérés si PV faibles",
       "4": "Temps de recharge",
       "5": "Énergie élémentaire",
-      "6": "",
+      "6": "Soins supplémentaires de la compétence en touchant une seule cible",
       "7": "",
       "8": "",
       "9": "",
@@ -123,12 +130,20 @@
     "name": "Chrysalide",
     "description": {
       "0": "Le taux CRIT de tous les personnages de l'équipe (hormis Hu Tao) augmente de 12 % pendant 8 s lorsque l'état <strong>Paramita Papilio</strong> conféré par <strong>Chaperon de la renaissance</strong> prend fin."
+    },
+    "upgradedDescription": {
+      "0": "Une fois l'état <strong>Paramita Papilio</strong> appliqué par la compétence élémentaire <strong>Chaperon de la renaissance</strong> terminé, le taux CRIT des autres personnages de l'équipe augmente de 12 % pendant 8 s.",
+      "1": "Pendant la durée de <strong>Paramita Papilio</strong>, tous les personnages illuminés de l'équipe bénéficient également de l'effet ci-dessus."
     }
   },
   "passive2": {
     "name": "Sang bouillant",
     "description": {
       "0": "Hu Tao obtient un <pyro>bonus de DGT Pyro</pyro> de 33 % lorsque ses PV sont inférieurs ou égaux à 50 %."
+    },
+    "upgradedDescription": {
+      "0": "Lorsque les PV de Hu Tao sont inférieurs à 50 %, elle obtient un <pyro>bonus de DGT Pyro</pyro> de 44 % ; lorsque ses PV sont inférieurs ou égaux à 75 %, elle obtient à la place un <pyro>bonus de DGT Pyro</pyro> de 33 %.",
+      "1": "Lorsque les PV de Hu Tao sont inférieurs ou égaux à 50 %, si ses PV sont restaurés au-dessus de 50 %, l'effet de <pyro>bonus de DGT Pyro</pyro> de 44 % est maintenu pendant 8 s."
     }
   },
   "passive3": {
@@ -137,10 +152,21 @@
       "0": "18 % de chances d'obtenir un plat suspect supplémentaire du même type lorsque vous cuisinez un plat parfait."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Pluie de fleurs",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : pendant la durée de l'état <strong>Paramita Papilio</strong> octroyé par la compétence élémentaire <strong>Chaperon de la renaissance</strong>, les attaques normales et les attaques chargées de Hu Tao infligent respectivement 175 %/110 % des DGT de base.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : les DGT CRIT de Hu Tao augmentent de 40 %."
+    }
+  },
   "constellation1": {
     "name": "Bouquet écarlate",
     "description": {
       "0": "Les attaques chargées de Hu Tao ne consomment pas d'endurance tant qu'elle se trouve dans l'état <strong>Paramita Papilio</strong> conféré par <strong>Chaperon de la renaissance</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Lorsque Hu Tao est sous l'effet de l'état <strong>Paramita Papilio</strong> appliqué par la compétence élémentaire <strong>Chaperon de la renaissance</strong>, ses attaques chargées ne consomment pas d'Endurance.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rituel d'union</strong></tooltip> : pendant la durée de <strong>Paramita Papilio</strong>, les dégâts infligés par les attaques normales et les attaques chargées de Hu Tao augmentent de 33 %. De plus, après chaque attaque normale, Hu Tao obtient un cumul d'<strong>Ombre de papillon</strong>. Lors d'une attaque chargée, tous les cumuls d'<strong>Ombre de papillon</strong> sont consommés, et chaque cumul consommé fait infliger à cette attaque chargée des dégâts supplémentaires équivalents à 30 % de l'ATQ. Si au moins 4 cumuls d'<strong>Ombre de papillon</strong> ont été consommés, cette attaque chargée inflige en plus des dégâts supplémentaires équivalents à 380 % de l'ATQ. Cet effet peut cumuler jusqu'à 4 fois. Au cours de chaque période de <strong>Paramita Papilio</strong>, après trois attaques chargées, Hu Tao n'obtient plus d'<strong>Ombre de papillon</strong>."
     }
   },
   "constellation2": {
@@ -148,6 +174,11 @@
     "description": {
       "0": "<strong>Bourgeon de prune</strong> inflige un bonus de DGT équivalant à 10 % des PV max de Hu Tao lorsqu'elle bénéficie de l'effet.",
       "1": "<strong>Apaisement divin</strong> applique de plus l'effet <strong>Bourgeon de prune</strong> lorsqu'il touche."
+    },
+    "upgradedDescription": {
+      "0": "Les dégâts infligés par <strong>Bourgeon de prune</strong> augmentent d'une valeur égale à 10 % des PV max de Hu Tao au moment de l'application de l'effet.",
+      "1": "De plus, <strong>Apaisement divin</strong> applique l'effet <strong>Bourgeon de prune</strong> aux ennemis touchés.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rituel</strong></tooltip> : lorsque Hu Tao est sous l'effet de <strong>Paramita Papilio</strong> appliqué par la compétence élémentaire <strong>Chaperon de la renaissance</strong>, ses attaques normales appliquent aussi <strong>Bourgeon de prune</strong> aux ennemis touchés. Lorsque les attaques normales et les attaques chargées de Hu Tao touchent un ennemi affecté par <strong>Bourgeon de prune</strong>, les dégâts infligés augmentent respectivement d'une valeur égale à 3,33 %/3 % des PV max de Hu Tao au moment de l'application de <strong>Bourgeon de prune</strong>."
     }
   },
   "constellation3": {
@@ -161,6 +192,10 @@
     "name": "Jardin du repos éternel",
     "description": {
       "0": "Lorsqu'un ennemi affecté par <strong>Bourgeon de prune</strong> est vaincu, le taux CRIT de tous les personnages de l'équipe proches (hormis Hu Tao) augmente de 12 % pendant 15 s."
+    },
+    "upgradedDescription": {
+      "0": "Lorsqu'un ennemi affecté par le <strong>Bourgeon de prune</strong> appliqué par Hu Tao est vaincu, le taux CRIT des autres personnages proches dans l'équipe augmente de 12 % pendant 15 s.",
+      "1": "De plus, le déchaînement élémentaire <strong>Apaisement divin</strong> inflige en plus 450 % de l'ATQ sous forme de <pyro>DGT Pyro de zone</pyro>."
     }
   },
   "constellation5": {
@@ -177,6 +212,16 @@
       "1": "Hu Tao n'est pas vaincue cette fois-ci. Pendant les 10 s qui suivent, ses RÉS élémentaires et physique augmentent de 200 %, son taux CRIT augmente de 100 %, et sa RÉS à l'interruption augmente considérablement.",
       "2": "Cet effet se déclenche automatiquement lorsqu'il ne reste qu'1 PV à Hu Tao.",
       "3": "Cet effet peut être déclenché une fois toutes les 60 s."
+    },
+    "upgradedDescription": {
+      "0": "Se déclenche lorsque les PV de Hu Tao tombent sous 25 % ou qu'elle subit des dégâts qui la mettraient K.O. :",
+      "1": "Ces dégâts ne mettent pas Hu Tao K.O. et, pendant les 10 s suivantes, toutes ses RÉS élémentaires et sa RÉS physique augmentent de 200 %, son taux CRIT augmente de 100 % et sa RÉS à l'interruption augmente considérablement.",
+      "2": "Cet effet se déclenche automatiquement lorsque les PV de Hu Tao sont à 1.",
+      "3": "Cet effet peut être déclenché une fois toutes les 60 s.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rite d'union</strong></tooltip>",
+      "6": "L'effet ci-dessus est renforcé : lorsque les PV de Hu Tao tombent sous 50 % (au lieu de 25 %), toutes ses RÉS élémentaires et sa RÉS physique augmentent de 200 %, son taux CRIT augmente de 100 % et sa RÉS à l'interruption augmente considérablement pendant les 10 s suivantes. Cet effet peut être déclenché une fois toutes les 30 s. Pendant sa durée, pour chaque point de taux CRIT de Hu Tao au-delà de 100 %, ses DGT CRIT augmentent de 150 %, avec un maximum de 150 % de DGT CRIT supplémentaires par ce biais.",
+      "7": "De plus, lorsque Hu Tao subit des dégâts qui la mettraient K.O., elle récupère un montant de PV équivalent à 40 % de ses PV max. Cet effet peut être déclenché une fois toutes les 60 s."
     }
   }
 }

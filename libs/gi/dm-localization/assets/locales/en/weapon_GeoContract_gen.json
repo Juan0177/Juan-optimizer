@@ -1,0 +1,22 @@
+{
+  "name": "Geo Contract",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "HP is increased by 16%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%. This bonus is increased by 50% if the equipping character is from Liyue."
+    },
+    "1": {
+      "0": "HP is increased by 20%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.875% increased DMG, up to 35%. This bonus is increased by 50% if the equipping character is from Liyue."
+    },
+    "2": {
+      "0": "HP is increased by 24%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.05% increased DMG, up to 42%. This bonus is increased by 50% if the equipping character is from Liyue."
+    },
+    "3": {
+      "0": "HP is increased by 28%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.225% increased DMG, up to 49%. This bonus is increased by 50% if the equipping character is from Liyue."
+    },
+    "4": {
+      "0": "HP is increased by 32%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.4% increased DMG, up to 56%. This bonus is increased by 50% if the equipping character is from Liyue."
+    }
+  }
+}

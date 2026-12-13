@@ -198,6 +198,14 @@
       "0": "Displays the location of nearby <strong>resources unique to Liyue</strong> on the mini-map."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Oathflame",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Passive Contract</strong></tooltip>: Charged Attacks deal 240% of their original DMG.",
+      "1": "Additionally, Yanfei gains the <strong>Sealed Verdict</strong> effect when she reaches the maximum number of Scarlet Seals: Her next Charged Attack gains a 20% Pyro DMG Bonus.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Gain a 30% Pyro DMG Bonus."
+    }
+  },
   "constellation1": {
     "name": "The Law Knows No Kindness",
     "description": {
@@ -236,6 +244,11 @@
     "name": "Extra Clause",
     "description": {
       "0": "Increases the maximum number of Scarlet Seals by 1."
+    },
+    "upgradedDescription": {
+      "0": "Yanfei can hold 1 additional maximum Scarlet Seal.",
+      "1": "If she does not have any Scarlet Seals, when she hits an opponent with a Normal Attack or when the Brilliance effect grants her a Scarlet Seal, she will gain an additional Scarlet Seal.",
+      "2": "Additionally, each Scarlet Seal consumed will increase this Charged Attack's CRIT Rate by 5%."
     }
   }
 }

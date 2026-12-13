@@ -1,0 +1,250 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Cleansing Whispers",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Performs up to 5 consecutive spear strikes."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Consumes a certain amount of Stamina to lunge forward, dealing damage to opponents along the way."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Plunges from mid-air to strike the ground below, damaging opponents along the path and dealing AoE DMG upon impact."
+      }
+    },
+    "skillParams": {
+      "0": "1-Hit DMG",
+      "1": "2-Hit DMG",
+      "2": "3-Hit DMG",
+      "3": "4-Hit DMG",
+      "4": "5-Hit DMG",
+      "5": "Charged Attack DMG",
+      "6": "Charged Attack Stamina Cost",
+      "7": "Plunge DMG",
+      "8": "Low/High Plunge DMG",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, percent(fixed: 1)}}%",
+      "2": "{{2, percent(fixed: 1)}}%×3",
+      "3": "{{3, percent(fixed: 1)}}%",
+      "4": "{{4, percent(fixed: 1)}}%",
+      "5": "{{5, percent(fixed: 1)}}%",
+      "6": "{{6, fixed(fixed: 1)}}",
+      "7": "{{7, percent(fixed: 1)}}%",
+      "8": "{{8, percent}}%/{{9, percent}}%",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Sanctifying Strains",
+    "description": {
+      "0": "Using adeptal arts, Pingmo designates a set AoE to be a <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Sub-Space Creation</tooltip></strong> realm that follows the current active character around. During this time, she will create <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmas</tooltip></strong> near opponents at intervals, with which to create different mind constructs.",
+      "1": "<br/>",
+      "2": "<strong>Enigma</strong>",
+      "3": [
+        " When the current active party member hits an opponent with a Normal, Charged, or Plunging Attack, a nearby <strong>Enigma</strong> will manifest as a <strong>Lake Lotus</strong>. This effect can trigger once every 3s. ",
+        " When a party member hits an opponent with their Elemental Skill or Burst, a nearby <strong>Enigma</strong> will manifest as a <strong>Mountain Pavilion</strong>. This effect can trigger once every 4s.",
+        " When an <strong>Enigma</strong> manifests, it will <hydro>apply Hydro</hydro> to nearby opponents, and grant Pingmo 1 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> stack."
+      ]
+    },
+    "skillParams": {
+      "0": "Skill DMG",
+      "1": "Fashioned Field Duration",
+      "2": "Normal/Charged/Plunging Attack DMG Bonus",
+      "3": "Off-Field Elemental Skill & Burst DMG Increase",
+      "4": "ATK Used in Cleansing",
+      "5": "Transfixing Truth Creation Interval",
+      "6": "CD",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, fixed(fixed: 1)}}s",
+      "2": "{{2, percent(fixed: 1)}}% ATK",
+      "3": "{{3, percent(fixed: 1)}}% ATK",
+      "4": "{{6}}",
+      "5": "{{5, fixed(fixed: 1)}}s",
+      "6": "{{4, fixed(fixed: 1)}}s",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Threefold Heart-Strings",
+    "description": {
+      "0": "Uses the zither's song to manifest the true shape of the \"Alignment of Spheres,\" designating an AoE as a <strong>Sub-Space Epiphany</strong> realm that follows the current active character around, dealing <hydro>AoE Hydro DMG</hydro> and granting Pingmo 3 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> stacks. If there is already a <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Sub-Space Creation</tooltip></strong> realm created by Pingmo on the field, it will be upgraded to a <strong>Sub-Space Epiphany</strong> realm, and its duration will be refreshed.",
+      "1": "<br/>",
+      "2": "A <strong>Sub-Space Epiphany</strong> realm has the various traits of a <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Sub-Space Creation</tooltip></strong> realm, and has the following additional traits:",
+      "3": [
+        " Creates 1 additional <strong>Enigma</strong> near opponents, manifesting it as an <strong>Arbored Zithersong</strong>.",
+        " When <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmas</tooltip></strong> manifest, they will instead deal <hydro>AoE Hydro DMG</hydro> to nearby opponents, and grant Pingmo 1 <strong>Cleansing</strong> stack."
+      ]
+    },
+    "skillParams": {
+      "0": "Skill DMG",
+      "1": "Type 1 On-Field Vista Trigger DMG",
+      "2": "Type 2 Off-Field Vista Trigger DMG",
+      "3": "Type 3 Pingmo Vista Trigger DMG",
+      "4": "Arbored Zithersong",
+      "5": "CD",
+      "6": "Energy Cost",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, percent(fixed: 1)}}%",
+      "2": "{{2, percent(fixed: 1)}}%",
+      "3": "{{3, percent(fixed: 1)}}%",
+      "4": "{{6, fixed(fixed: 1)}}s",
+      "5": "{{4, fixed(fixed: 1)}}s",
+      "6": "{{5}}",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Cloudborne Grandeur",
+    "description": {
+      "0": "For each party member from Liyue apart from Pingmo, all <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> has its creation interval decreased by 0.4s and its manifestation trigger CD decreased by 0.4s. This effect can have a maximum of 2 stacks."
+    }
+  },
+  "passive2": {
+    "name": "The Grand View Shines Upon All",
+    "description": {
+      "0": "When an <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), Pingmo will gain <strong>Preserved Panorama</strong> for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.",
+      "1": "<br/>",
+      "2": "Additionally, using the Elemental Burst <strong>Threefold Heart-Strings</strong> will be viewed as having manifested 3 different sceneries, which will grant Pingmo <strong>Preserved Panorama</strong> for 10s."
+    }
+  },
+  "passive3": {
+    "name": "Vistas of the Realm",
+    "description": {
+      "0": "When Pingmo crafts Landscape, Building, and Outdoor-type Furnishings, she has a 100% chance to refund a portion of the materials used."
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Baneward",
+    "description": {
+      "0": "After completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both <strong>Radiant Yang</strong> and <strong>Profound Yin</strong> simultaneously.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong>: When Pingmo gains <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, she will also grant other Enlightened party members an identical number of <strong>Cleansing</strong> stacks.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong>: Pingo and all Enlightened party members gain 30% ATK."
+    }
+  },
+  "constellation1": {
+    "name": "Walking the Earth to Map the Heavens",
+    "description": {
+      "0": "The max DMG increase granted by <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is increased to 3,000.",
+      "1": "Additionally, <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> manifestation will also increase Pingmo's ATK by 10% for 6s. Max 3 stacks. Each manifested scenery can grant Pingmo 1 stack at most.",
+      "2": "After unlocking the Ascension Talent <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>The Grand View Shines Upon All</tooltip></strong>, <strong>Preserved Panorama</strong> will also grant Pingmo an additional 20% ATK."
+    }
+  },
+  "constellation2": {
+    "name": "In Deep Contemplation to Cross the Stars",
+    "description": {
+      "0": "The DMG increase effect of <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is now 150% of the original.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When Pingmo gains <strong>Cleansing</strong>, she will also grant all other party members (not just Enlightened characters) the same number of <strong>Cleansing</strong> stacks."
+    }
+  },
+  "constellation3": {
+    "name": "Amidst the Flowers, Returning Clouds Know Me Not",
+    "description": {
+      "0": "Increases the Level of <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Sanctifying Strains</tooltip></strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation4": {
+    "name": "Winds Rippling Through Lush Waters",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmas</tooltip></strong> will also decrease nearby opponents' DEF by 30% for 6s when they manifest."
+    }
+  },
+  "constellation5": {
+    "name": "Through Shifting Eons Unbound I Remain",
+    "description": {
+      "0": "Increases the Level of <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation6": {
+    "name": "Sun and Moon Keeping Watch Over Past and Present",
+    "description": {
+      "0": "Within 3s after a party member gains <strong>Cleansing</strong>, their CRIT DMG is increased by 100%. Within 8s after using the Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo gains a <hydro>Hydro infusion</hydro> while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK. This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times."
+    }
+  }
+}

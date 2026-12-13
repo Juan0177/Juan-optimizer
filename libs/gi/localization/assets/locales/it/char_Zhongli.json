@@ -6,5 +6,14 @@
     "nearShield": "Nemico vicino allo <strong>Scudo di giada</strong>"
   },
   "p1cond": "Dopo che lo <strong>Scudo di giada</strong> ha subito DAN",
-  "c6heal": "RIGEN PS massima"
+  "c6heal": "RIGEN PS massima",
+  "enlightened": {
+    "empyreanDmg": "DAN Risonanza empirea",
+    "empyreanHit": "Avversario colpito dalla <strong>Risonanza empirea</strong>",
+    "lithicUnity": "Il personaggio attivo ha l'<strong>Unità litica</strong> (vicino a una Stele di pietra)",
+    "c1TwoSteles": "Il personaggio con l'<strong>Unità litica</strong> è influenzato da 2 Stele di pietra",
+    "empyreanMult": "DAN Risonanza empirea (dell'originale)",
+    "c2JadeShield": "Personaggi protetti dallo <strong>Scudo di giada</strong> (la condizione dello scudo dell'abilità)",
+    "c6SpearDmg": "DAN della lancia di pietra di Cieli sfolgoranti"
+  }
 }

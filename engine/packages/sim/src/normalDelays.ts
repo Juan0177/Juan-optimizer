@@ -77,7 +77,10 @@ export const NORMAL_START_DELAYS: Partial<
   Noelle: [24, 18],
   Odette: [12, 0],
   Ororon: [14, 0],
+  // (beta: Shenhe's, as her kit's frames)
+  Pingmo: [12, 0],
   Prune: [23, 9],
+  Qingping: [4, 0],
   Qiqi: [7, 0],
   RaidenShogun: [13, 0],
   Razor: [18, 0],

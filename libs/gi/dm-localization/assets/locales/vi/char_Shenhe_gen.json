@@ -130,6 +130,13 @@
         "Nhấn: Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 15%, duy trì 10s;",
         "Nhấn giữ: Sát thương tấn công thường, trọng kích, tấn công khi đáp tăng 15%, duy trì 15s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Shenhe sau khi thi triển <strong>Triệu Tướng Dịch Chú</strong>, tất cả nhân vật trong đội gần đó sẽ nhận hiệu ứng sau:",
+      "1": [
+        "Nhấn: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 15%, duy trì 10s;",
+        "Nhấn giữ: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 15%, duy trì 15s."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,31 @@
       "0": "Khi làm nhiệm vụ Phái Đi Thám Hiểm có thời gian là 20 giờ ở Liyue, phần thưởng nhận được tăng 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Phù Ngôn",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật Khải Huyền gây <hydro>Sát Thương Nguyên Tố Thủy</hydro> lên kẻ địch, cũng sẽ tiêu hao số lần kích hoạt của Băng Linh, đồng thời tăng sát thương gây ra.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công của Shenhe tăng 30%."
+    }
+  },
   "constellation1": {
     "name": "Tâm Trai",
     "description": {
       "0": "Số lần sử dụng của <strong>Triệu Tướng Dịch Chú</strong> tăng thêm 1"
+    },
+    "upgradedDescription": {
+      "0": "Số lần sử dụng của Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong> tăng thêm 1.",
+      "1": "Ngoài ra, số lần có hiệu lực của \"Băng Linh\" do <strong>Triệu Tướng Dịch Chú</strong> nhấn/nhấn giữ gây ra lần lượt tăng thêm 2/3 lần."
     }
   },
   "constellation2": {
     "name": "Định Mông",
     "description": {
       "0": "Thời gian duy trì của <strong>Thần Nữ Khiển Linh Quyết</strong> kéo dài thêm 6s. Nhân vật trong trận hiện tại đang trong vùng ảnh hưởng sẽ tăng 15% sát thương bạo kích của <cryo>Sát Thương Nguyên Tố Băng</cryo>."
+    },
+    "upgradedDescription": {
+      "0": "Thời gian duy trì Kỹ Năng Nộ <strong>Thần Nữ Khiển Linh Quyết</strong> kéo dài thêm 6s. Nhân vật đang có mặt trên sân trong khu vực Lục Linh được tăng 15% Sát Thương Bạo Kích của Sát Thương Nguyên Tố Băng.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Thiên Phú Đột Phá \"Phược Linh Thông Chân Pháp Ấn\" được cường hóa: Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong>, toàn bộ nhân vật ở gần trong đội tăng 60% sát thương gây ra bởi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ. Tùy theo Nhấn hay Nhấn Giữ, hiệu quả này lần lượt kéo dài 10/15s."
     }
   },
   "constellation3": {
@@ -164,6 +186,14 @@
       "1": [
         "Shenhe khi thi triển <strong>Triệu Tướng Dịch Chú</strong> sẽ xóa bỏ tất cả \"Sương Tiêu Quyết\", đồng thời căn cứ vào số tầng xóa bỏ, mỗi tầng tăng 5% sát thương cho Triệu Tướng Dịch Chú lần này;",
         "Hiệu quả này tối đa cộng dồn 50 lần, duy trì 60s."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Nhân vật trong trạng thái <strong>\"Băng Linh\"</strong> của Shenhe, khi kích hoạt tăng sát thương từ \"Băng Linh\" sẽ khiến Shenhe nhận 1 tầng \"Sương Tiêu Quyết\":",
+      "1": [
+        "Shenhe khi thi triển Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong> sẽ xóa bỏ tất cả \"Sương Tiêu Quyết\", đồng thời căn cứ vào số tầng xóa bỏ, mỗi tầng tăng 5% sát thương cho Triệu Tướng Dịch Chú lần này.",
+        "Hiệu quả này tối đa cộng dồn 50 lần, duy trì 60s.",
+        "Nếu số tầng \"Sương Tiêu Quyết\" xóa bỏ trong lần này đạt tối thiểu 10 tầng, sẽ còn khiến Tỷ Lệ Bạo Kích của Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong> lần này tăng 100%."
       ]
     }
   },

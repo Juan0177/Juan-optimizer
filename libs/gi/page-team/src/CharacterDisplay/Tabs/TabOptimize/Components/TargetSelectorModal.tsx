@@ -12,6 +12,7 @@ import type { DisplaySub } from '@genshin-optimizer/gi/wr'
 import CloseIcon from '@mui/icons-material/Close'
 import { Masonry } from '@mui/lab'
 import {
+  Box,
   CardContent,
   CardHeader,
   Divider,
@@ -21,6 +22,7 @@ import {
 } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { RotationTargetChoices } from '../../../RotationTarget'
 
 export interface TargetSelectorModalProps {
   show: boolean
@@ -30,6 +32,10 @@ export interface TargetSelectorModalProps {
   flatOnly?: boolean
   excludeSections?: string[]
   excludeHeal?: boolean
+  /** Offer the team's rotation too (the member's own optimization target) */
+  rotationTargets?: boolean
+  /** The target now, shown as chosen among the rotation ones */
+  selected?: string[]
 }
 export function TargetSelectorModal({
   show,
@@ -39,6 +45,8 @@ export function TargetSelectorModal({
   flatOnly = false,
   excludeSections = [],
   excludeHeal = false,
+  rotationTargets = false,
+  selected,
 }: TargetSelectorModalProps) {
   const { data } = useContext(DataContext)
   const { t } = useTranslation('page_character_optimize')
@@ -85,6 +93,11 @@ export function TargetSelectorModal({
         />
         <Divider />
         <CardContent>
+          {rotationTargets && (
+            <Box sx={{ mb: 1 }}>
+              <RotationTargetChoices selected={selected} onSelect={setTarget} />
+            </Box>
+          )}
           <Masonry columns={{ xs: 1, sm: 2, md: 3 }} spacing={1}>
             {sections.map(([key, Nodes]) => (
               <SelectorSection

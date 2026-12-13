@@ -63,6 +63,7 @@ export const allNonstackBuffs = [
   'angelos',
   'heartofthefurnace',
   'breezeborne',
+  'kingfisher4',
 ] as const
 export type NonStackBuff = (typeof allNonstackBuffs)[number]
 export const allMoves = [

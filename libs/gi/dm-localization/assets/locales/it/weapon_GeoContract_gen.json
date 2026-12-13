@@ -1,0 +1,22 @@
+{
+  "name": "Arma: Lancia",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "I PS aumentano di un 16%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 0,7%, fino a un massimo di un 28%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+    },
+    "1": {
+      "0": "I PS aumentano di un 20%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 0,875%, fino a un massimo di un 35%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+    },
+    "2": {
+      "0": "I PS aumentano di un 24%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,05%, fino a un massimo di un 42%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+    },
+    "3": {
+      "0": "I PS aumentano di un 28%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,225%, fino a un massimo di un 49%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+    },
+    "4": {
+      "0": "I PS aumentano di un 32%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,4%, fino a un massimo di un 56%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+    }
+  }
+}

@@ -1,10 +1,11 @@
 import { range } from '@genshin-optimizer/common/util'
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
-import { infoMut, input } from '@genshin-optimizer/gi/wr'
+import { equal, greaterEq, infoMut, input } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
@@ -17,16 +18,21 @@ const {
   condC2EnemyHpPath,
   condP1Seals,
   condP1SealsPath,
+  condSealedVerdict,
+  condSealedVerdictPath,
   data,
   dm,
   dmgFormulas,
   elementKey,
+  en,
+  grandAccord_pyro_dmg_,
   key,
   p1_pyro_dmg_,
+  sealedVerdict_pyro_dmg_disp,
   skillC3,
 } = characterFormulas.Yanfei
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -213,6 +219,44 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: enlightenedTalent(ct, key, 'yang', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      fields: [
+        { text: st('enlightened.accord') },
+        {
+          text: ct.ch('enlightened.chargedMult'),
+          value: dm.lockedPassive.chargedMult * 100,
+          unit: '%',
+        },
+      ],
+    }),
+    ct.condTem('lockedPassive', {
+      path: condSealedVerdictPath,
+      value: condSealedVerdict,
+      canShow: en.accord,
+      name: ct.ch('enlightened.sealedVerdict'),
+      states: {
+        on: {
+          fields: [
+            {
+              node: infoMut(
+                { ...sealedVerdict_pyro_dmg_disp },
+                { path: 'pyro_dmg_' }
+              ),
+            },
+          ],
+        },
+      },
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.isEnlightened, 1, en.grandAccord),
+      fields: [
+        { text: st('enlightened.grandAccordCond') },
+        { node: infoMut(grandAccord_pyro_dmg_, { path: 'pyro_dmg_' }) },
+      ],
+    }),
+  ]),
   constellation1: ct.talentTem('constellation1', [
     {
       fields: [
@@ -271,7 +315,18 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: burstC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.fieldsTem('constellation6', {
+      canShow: greaterEq(input.constellation, 6, en.isEnlightened),
+      fields: [
+        {
+          text: ct.ch('enlightened.c6CritRatePerSeal'),
+          value: dm.c6.critRate_PerSeal * 100,
+          unit: '%',
+        },
+      ],
+    }),
+  ]),
 }
 
 export default new CharacterSheet(sheet, data)

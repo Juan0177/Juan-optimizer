@@ -1,0 +1,22 @@
+{
+  "name": "Arma: Lança",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 20% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 20% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+    },
+    "1": {
+      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 25% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 27% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+    },
+    "2": {
+      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 30% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 34% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+    },
+    "3": {
+      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 35% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 41% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+    },
+    "4": {
+      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 40% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 48% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+    }
+  }
+}

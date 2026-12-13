@@ -186,6 +186,11 @@
     "description": {
       "0": "While under the effects of <strong>Bane of All Evil</strong>, all DMG dealt by Xiao increases by 5%. DMG increases by a further 5% for every 3s the ability persists.",
       "1": "The maximum DMG Bonus is 25%."
+    },
+    "upgradedDescription": {
+      "0": "While under the effects of <strong>Bane of All Evil</strong>, all DMG dealt by Xiao increases by an additional 5% for every 3s the ability persists.",
+      "1": "While <strong>Bane of All Evil</strong> is active, when Xiao hits an opponent with a Plunging Attack or his Elemental Skill <strong>Lemniscatic Wind Cycling</strong>, his DMG increases by an additional 5%. This effect can be triggered once every 0.1s.",
+      "2": "The maximum DMG Bonus that can be gained through the aforementioned effect is 25%."
     }
   },
   "passive2": {
@@ -193,6 +198,10 @@
     "description": {
       "0": "Using <strong>Lemniscatic Wind Cycling</strong> increases the DMG of subsequent uses of Lemniscatic Wind Cycling by 15%.",
       "1": "This effect lasts for 7s, and has a maximum of 3 stacks. Gaining a new stack refreshes the effect's duration."
+    },
+    "upgradedDescription": {
+      "0": "Using the Elemental Skill <strong>Lemniscatic Wind Cycling</strong> increases the DMG of subsequent uses of Lemniscatic Wind Cycling by 15%; this effect lasts for 7s, and has a maximum of 3 stacks. Gaining a new stack refreshes the effect's duration.",
+      "1": "Additionally, the Elemental Skill <strong>Lemniscatic Wind Cycling</strong> deals 150% of its original DMG."
     }
   },
   "passive3": {
@@ -202,16 +211,33 @@
       "1": "Not stackable with Passive Talents that provide the exact same effects."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Lazuli",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG. After using his Elemental Skill <strong>Lemniscatic Wind Cycling</strong> or Elemental Burst <strong>Bane of All Evil</strong>, Xiao will obtain 1 <strong>Feathered Fight</strong> stack for 12s. Mas 3 stacks. When the ground impact of Xiao's <anemo>Anemo DMG</anemo>-dealing Plunging Attacks hits an opponent, 1 <strong>Feathered Fight</strong> stack will be consumed to additionally deal 450% ATK as <anemo>AoE Anemo DMG</anemo>. This DMG is considerd DMG dealt by a Plunging Attack.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
+      "3": "Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state."
+    }
+  },
   "constellation1": {
     "name": "Dissolution Eon: Destroyer of Worlds",
     "description": {
       "0": "Increases <strong>Lemniscatic Wind Cycling</strong>'s charges by 1."
+    },
+    "upgradedDescription": {
+      "0": "The Elemental Skill <strong>Lemniscatic Wind Cycling</strong> gains 1 usage.",
+      "1": "Additionally, Xiao will also restore 30 Energy when consuming <strong>Feathered Fight</strong> stacks from the enhanced Talent <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>. This effect can be triggered once every 15s."
     }
   },
   "constellation2": {
     "name": "Annihilation Eon: Blossom of Kaleidos",
     "description": {
       "0": "When in the party and not on the field, Xiao's Energy Recharge is increased by 25%."
+    },
+    "upgradedDescription": {
+      "0": "When in the party and not on the field, Xiao's Energy Recharge is increased by 25%.",
+      "1": "When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG. Max 3 stacks."
     }
   },
   "constellation3": {
@@ -225,6 +251,10 @@
     "name": "Transcension: Extinction of Suffering",
     "description": {
       "0": "When Xiao's HP falls below 50%, he gains a 100% DEF Bonus."
+    },
+    "upgradedDescription": {
+      "0": "Xiao gains 100% DEF when his HP is less than 50%.",
+      "1": "Additionally, Xiao takes 50% decreased DMG when he is in the <strong>Bane of All Evil</strong> state; In this state, Xiao's DMG taken is further decreased by 20% when his HP is less than 50%."
     }
   },
   "constellation5": {
@@ -238,6 +268,11 @@
     "name": "Conqueror of Evil: Guardian Yaksha",
     "description": {
       "0": "While under the effects of <strong>Bane of All Evil</strong>, hitting at least 2 opponents with Xiao's Plunging Attack will immediately grant him 1 charge of <strong>Lemniscatic Wind Cycling</strong>, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD."
+    },
+    "upgradedDescription": {
+      "0": "While under the effects of <strong>Bane of All Evil</strong>, hitting at least 2 opponents with Xiao's Plunging Attack or upon triggering the consumption of <strong>Feathered Fight</strong> from his enhanced Talent <strong>Enlightenment: Lazuli</strong> will immediately grant him 1 charge of <strong>Lemniscatic Wind Cycling</strong>, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD.",
+      "1": "<br/>",
+      "2": "Additionally, the enhanced Talent <strong>Enlightenment: Lazuli</strong> is further enhanced: Plunging Attack ground impacts will consume all <strong>Feathered Fight</strong> stacks upon hitting an opponent instead. Each stack consumed will deal an additional 180% of ATK as <anemo>AoE Anemo DMG</anemo>."
     }
   }
 }

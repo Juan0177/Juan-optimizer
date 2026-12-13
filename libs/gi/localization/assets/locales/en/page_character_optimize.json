@@ -387,5 +387,22 @@
     "noBuildDetail": "{{value}} combinations checked · none meet the artifact set and stat constraints, try loosening them",
     "tested": "{{value}} tested"
   },
-  "statValuePlaceholder": "Stat Value"
+  "statValuePlaceholder": "Stat Value",
+  "rotationTarget": {
+    "title": "Team rotation",
+    "subtitle": "Team optimize’s rotation: every hit with its timing and buffs, the rest of the team in their current builds.",
+    "none": "Write the team’s rotation on Team optimize to optimize {{name}} for it: every hit with its timing and buffs.",
+    "openTeamOpt": "Open Team optimize",
+    "teamDps": "Team DPS",
+    "memberDps": "{{name}}'s DPS",
+    "ownDps": "Own DPS",
+    "teamDetail": "Everything the team deals, so the buffs {{name}} gives count too",
+    "memberDetail": "{{name}}’s own hits only{{share}}",
+    "noAttacks": "No attacks of {{name}}’s in the rotation",
+    "erNeeded": "With the team rotation as the target, Team optimize’s requirements apply: {{er}}% Energy Recharge for this rotation ({{now}}% now).",
+    "noErNeeded": "With the team rotation as the target, Team optimize’s requirements apply: no Energy Recharge minimum for this rotation.",
+    "noRotationIssue": "The team has no rotation yet: write it on Team optimize to optimize {{name}} for it.",
+    "noAttacksIssue": "None of {{name}}’s attacks are in the team’s rotation: choose Team DPS instead, or add them on Team optimize.",
+    "stale": "Team optimize has not set this team’s rotation up yet: open it once, and these figures will follow its own."
+  }
 }

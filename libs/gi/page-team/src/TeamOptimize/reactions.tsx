@@ -74,33 +74,6 @@ export const elementColor = (palette: unknown, element: string) =>
   (palette as Record<string, { main?: string } | undefined>)[element]?.main ??
   '#999'
 
-/**
- * A reaction's swatch, as the lanes mark it: a bead ringed in its colour (a hit it amplified), or
- * its caret (its own damage)
- */
-export const markSwatchSx = (
-  palette: unknown,
-  reaction: Pick<HitReaction, 'own' | 'elements'>,
-  color: string
-) =>
-  reaction.own
-    ? {
-        width: 7,
-        height: 6,
-        flexShrink: 0,
-        bgcolor: color,
-        clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
-      }
-    : {
-        width: 6,
-        height: 6,
-        borderRadius: '50%',
-        flexShrink: 0,
-        bgcolor: elementColor(palette, reaction.elements[0] ?? ''),
-        boxShadow: `0 0 0 1.5px ${color}`,
-        mx: 0.25,
-      }
-
 /** A reaction's colour, from the theme's palette */
 export const reactionColor = (
   palette: unknown,

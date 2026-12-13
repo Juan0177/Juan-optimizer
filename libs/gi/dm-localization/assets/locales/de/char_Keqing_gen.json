@@ -19,6 +19,21 @@
         "1": "Schlägt beim Fallen aus der Luft auf den Boden, greift alle Gegner in der Bahn an und verursacht beim Aufkommen Flächenschaden."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Standardangriff</strong>",
+        "1": "Führt bis zu 5 Schwerthiebe hintereinander aus."
+      },
+      "charged": {
+        "0": "<strong>Heftiger Schlag</strong>",
+        "1": "Verbraucht eine gewisse Menge Ausdauer und schwingt das Schwert zweimal schnell nach vorn.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Befinden sich Gegner in der Nähe, die unter dem Einfluss des Elektro-Mals stehen, entfernt Keqing zudem das Elektro-Mal des Ziels und führt einen <strong>Mystischen Sternenhieb</strong> gegen den entsprechenden Gegner aus, der <electro>Elektro-Schaden</electro> verursacht."
+      },
+      "plunging": {
+        "0": "<strong>Angriff aus dem Fall</strong>",
+        "1": "Schlägt beim Fallen aus der Luft auf den Boden, greift alle Gegner in der Bahn an und verursacht beim Aufkommen Flächenschaden."
+      }
+    },
     "skillParams": {
       "0": "SCH Phase 1",
       "1": "SCH Phase 2",
@@ -27,9 +42,9 @@
       "4": "SCH Phase 5",
       "5": "SCH heftiger Schläge",
       "6": "Ausdauerverbrauch heftiger Schläge",
-      "7": "SCH beim Fallen",
-      "8": "SCH beim Fallen aus niedriger/großer Höhe",
-      "9": "",
+      "7": "Ausdauerverbrauch heftiger Schläge",
+      "8": "SCH beim Fallen",
+      "9": "SCH beim Fallen aus niedriger/großer Höhe",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +140,9 @@
     "name": "Hochwohlgeborenheit",
     "description": {
       "0": "Erhöht Keqings KT bei Anwendung von <strong>Himmelswanderung</strong> 8 s lang um 15 % und ihre Aufladerate um 15 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht bei Anwendung von <strong>Himmelswanderung</strong> 8 s lang Keqings KT um 15 %, ihre Aufladerate um 15 % und ihre Elementarkunde um 80 Pkt."
     }
   },
   "passive3": {
@@ -133,10 +151,21 @@
       "0": "Verkürzt die bei Erkundungen innerhalb des Einflussbereichs von Liyue verbrauchte Zeit um 25 %."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Jademorgen",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht, wenn der Donnerkeil der Elementarfähigkeit <strong>Rückkehr der Sterne</strong> einen Gegner trifft, diesem zusätzlich 10 s lang ein <strong>Elektro-Mal</strong>. Führt, wenn der letzte Schlag der Spezialfähigkeit <strong>Himmelswanderung</strong> einen Gegner, der unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, trifft, einmalig einen <strong>Mystischen Sternenhieb</strong> auf den Gegner aus, der <electro>Elektro-Schaden</electro> in Höhe von 280 % des ANG verursacht. Hierdurch verursachter Schaden gilt als Schaden der Elementarfähigkeit. Verleiht dem Gegner, wenn dieser nicht unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, ein <strong>Elektro-Mal</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Keqings Standardangriffe und heftige Schläge verursachen 115 % des ursprünglichen Schadens. Die Elementarfähigkeit und Spezialfähigkeit verursachen 125 % des ursprünglichen Schadens."
+    }
+  },
   "constellation1": {
     "name": "Donnernde Gewalt",
     "description": {
       "0": "Verursacht bei erneuter Anwendung von <strong>Rückkehr der Sterne</strong> während der Wirkungsdauer eines Donnerkeils an den Stellen des Verschwindens und Auftauchens von Keqing <electro>Elektro-Flächenschaden</electro> in Höhe von 50 % ANG."
+    },
+    "upgradedDescription": {
+      "0": "Verursacht bei erneuter Anwendung der Elementarfähigkeit <strong>Rückkehr der Sterne</strong> während der Wirkungsdauer eines Donnerkeils an den Stellen des Verschwindens und Auftauchens von Keqing <electro>Elektro-Flächenschaden</electro> in Höhe von 50 % ANG.",
+      "1": "Verleiht Keqing nach dem Anwenden eines <strong>Elektro-Mals</strong> auf Gegner 10 s lang einen <electro>Elektro-SCH-Bonus</electro> von 15 %."
     }
   },
   "constellation2": {
@@ -144,6 +173,10 @@
     "description": {
       "0": "Erschafft beim Treffen von <electro>Elektro</electro>-Effekten betroffener Gegner mit Standardangriffen und heftigen Schlägen mit einer Wahrscheinlichkeit von 50 % ein Elementarteilchen.",
       "1": "5 s Abklingzeit."
+    },
+    "upgradedDescription": {
+      "0": "Erzeugt, wenn Keqings Standardangriffe und heftige Schläge einen Gegner treffen, der von <electro>Elektro</electro> betroffen ist, mit 100 %er Wahrscheinlichkeit ein Elementarteilchen, 5 s Abklingzeit.",
+      "1": "Führt zudem, wenn der erste Schlag der Spezialfähigkeit <strong>Himmelswanderung</strong> einen Gegner trifft, der unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, einmalig einen <strong>Mystischen Sternenhieb</strong> gegen ihn aus. Verleiht ihm, wenn er nicht unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, ein <strong>Elektro-Mal</strong>."
     }
   },
   "constellation3": {
@@ -157,6 +190,11 @@
     "name": "Abstimmung",
     "description": {
       "0": "Erhöht Keqings ANG nach Auslösen von <electro>Elektro-Reaktionen</electro> 10 s lang um 25 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht nach dem Auslösen einer <electro>Elektro-Reaktion</electro> durch Keqing 10 s lang ihren ANG um 25 %.",
+      "1": "Erhöht zudem, wenn der Angriff eines inaktiven Truppenmitglieds einen Gegner trifft, der unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, Keqings durch Standardangriffe und heftige Schläge verursachten Schaden zusätzlich 10 s lang um 20 %.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht den Schaden der Elementarfähigkeiten und Spezialfähigkeiten aller Qixuan-Truppenmitglieder um 20 %."
     }
   },
   "constellation5": {
@@ -170,6 +208,10 @@
     "name": "Störrischer Stern",
     "description": {
       "0": "Erhöht Keqings <electro>Elektro-Schaden</electro> bei Anwendung von Standardangriffen, heftigen Schlägen, Elementarfähigkeiten und Spezialfähigkeit 8 s lang um 6 %.",
+      "1": "Die Effekte für Standardangriffe, heftige Schläge, Elementarfähigkeiten und Spezialfähigkeit existieren unabhängig voneinander."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht Keqings <electro>Elektro-Schaden</electro> und Kritischen Schaden bei Anwendung von Standardangriffen, heftigen Schlägen, Elementarfähigkeiten und Spezialfähigkeit 8 s lang um 6 %.",
       "1": "Die Effekte für Standardangriffe, heftige Schläge, Elementarfähigkeiten und Spezialfähigkeit existieren unabhängig voneinander."
     }
   }

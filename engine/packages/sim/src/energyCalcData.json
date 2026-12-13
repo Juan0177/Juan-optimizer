@@ -1759,6 +1759,22 @@
     "burstDiscount": 0,
     "erDiscount": 0
   },
+  "Pingmo": {
+    "skills": [
+      {
+        "label": "Press",
+        "particles": 4,
+        "flatEnergy": 0,
+        "variance": 0,
+        "perSecond": 0,
+        "duration": 0,
+        "cooldown": 15
+      }
+    ],
+    "burstCost": 55,
+    "burstDiscount": 0,
+    "erDiscount": 0
+  },
   "Prune": {
     "skills": [
       {
@@ -1772,6 +1788,22 @@
       }
     ],
     "burstCost": 70,
+    "burstDiscount": 0,
+    "erDiscount": 0
+  },
+  "Qingping": {
+    "skills": [
+      {
+        "label": "Press",
+        "particles": 3,
+        "flatEnergy": 0,
+        "variance": 0,
+        "perSecond": 0,
+        "duration": 0,
+        "cooldown": 15
+      }
+    ],
+    "burstCost": 60,
     "burstDiscount": 0,
     "erDiscount": 0
   },

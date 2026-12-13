@@ -1,0 +1,22 @@
+{
+  "name": "Arme - Arme d'hast",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Augmente les PV de 16 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient l'effet Pacte géo pendant 20 s : pour chaque tranche de 1 000 PV max du personnage équipé de l'arme, les DGT infligés par celui-ci et par votre personnage déployé dans l'équipe augmentent de 0,7 %, jusqu'à un maximum de 28 %. Si le personnage équipé de l'arme est originaire de Liyue, cet effet d'augmentation de DGT est encore augmenté de 50 %."
+    },
+    "1": {
+      "0": "Augmente les PV de 20 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient l'effet Pacte géo pendant 20 s : pour chaque tranche de 1 000 PV max du personnage équipé de l'arme, les DGT infligés par celui-ci et par votre personnage déployé dans l'équipe augmentent de 0,875 %, jusqu'à un maximum de 35 %. Si le personnage équipé de l'arme est originaire de Liyue, cet effet d'augmentation de DGT est encore augmenté de 50 %."
+    },
+    "2": {
+      "0": "Augmente les PV de 24 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient l'effet Pacte géo pendant 20 s : pour chaque tranche de 1 000 PV max du personnage équipé de l'arme, les DGT infligés par celui-ci et par votre personnage déployé dans l'équipe augmentent de 1,05 %, jusqu'à un maximum de 42 %. Si le personnage équipé de l'arme est originaire de Liyue, cet effet d'augmentation de DGT est encore augmenté de 50 %."
+    },
+    "3": {
+      "0": "Augmente les PV de 28 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient l'effet Pacte géo pendant 20 s : pour chaque tranche de 1 000 PV max du personnage équipé de l'arme, les DGT infligés par celui-ci et par votre personnage déployé dans l'équipe augmentent de 1,225 %, jusqu'à un maximum de 49 %. Si le personnage équipé de l'arme est originaire de Liyue, cet effet d'augmentation de DGT est encore augmenté de 50 %."
+    },
+    "4": {
+      "0": "Augmente les PV de 32 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient l'effet Pacte géo pendant 20 s : pour chaque tranche de 1 000 PV max du personnage équipé de l'arme, les DGT infligés par celui-ci et par votre personnage déployé dans l'équipe augmentent de 1,4 %, jusqu'à un maximum de 56 %. Si le personnage équipé de l'arme est originaire de Liyue, cet effet d'augmentation de DGT est encore augmenté de 50 %."
+    }
+  }
+}

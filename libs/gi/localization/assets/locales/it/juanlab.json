@@ -141,6 +141,50 @@
     "entries": [
       {
         "date": "2026-12-13",
+        "title": "Aggiornamento a Stellar Optimizer 1.83.1",
+        "summary": "Arriva Stellar Optimizer 1.83.1: la beta 7.4 con Pingmo, Qingping, due nuove armi ad asta e i kit Illuminati di dieci personaggi di Liyue, la rotazione della squadra come obiettivo di Ottimizza, Migliora e Teorizza, un confronto degli investimenti più completo e frequenze dei Tripudi più chiare.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Beta 7.4**: Pingmo e Qingping, due nuove armi 5★ ad asta (Adeptal Melody e Geo Contract) e il 4 pezzi completo di Soggiorno empireo, con le immagini vere.",
+              "**Beta 7.4**: Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe e Xianyun hanno i kit Illuminati, con gli interruttori per la missione dell'Illuminazione e il Grande Patto; Ottimizza squadra e KQM li giocano Illuminati.",
+              "**Ottimizza, Migliora e Teorizza** possono puntare alla rotazione della squadra: nel selettore dell'obiettivo scegli DPS della squadra (contano anche i buff che dà il membro) o il DPS proprio del membro, dalla rotazione di Ottimizza squadra.",
+              "**Confronto degli investimenti**: Controlla tutti i budget completa le combinazioni saltate dalla ricerca rapida, e le opzioni che mancano un requisito sono segnate.",
+              "**Rotazioni**: un suggerimento nella scrittura della rotazione spiega le picchiate con salto di Xiao (J HP, 12 nei 15 s di Castigo di ogni male)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Scrittura della rotazione**: ogni chip del Tripudio dice se la frequenza è Auto o Fissa, la ricarica di energia si aggiorna da sola mentre scrivi (niente più Aggiorna) e cambiare la frequenza di un Tripudio tiene la bozza.",
+              "**Confronto degli investimenti**: i primi risultati arrivano prima, e Condividi › Costellazioni riusa il suo piano invece di cercare di nuovo.",
+              "**Buff e cronologia**: una passiva di missione si vede con il suo nome invece di «Passiva».",
+              "**Reazioni**: la scrittura della rotazione e la cronologia di KQM non mostrano più il riepilogo delle reazioni."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Confronto degli investimenti**: poteva valutare un potenziamento con condizioni di combattimento vecchie o perdere un requisito di ricarica di energia impostato a mano.",
+              "**Cronologia di KQM**: i Tripudi non aspettano più l'energia con build che raggiungono l'ER minima dell'esecuzione (i Favonius contano al CRIT delle build mostrate).",
+              "**Rotazioni**: un'abilità usata di nuovo mentre un Tripudio aspetta l'energia resta prolungata se è scritta così, e Anastasya tiene la sua Benedizione dell'Onore.",
+              "**Danica**: l'energia della C4 conta di nuovo i suoi colpi di Astroconduzione in campo, come dice l'ultimo testo della beta.",
+              "**Zhongli**: il bonus ai DAN della C2 Illuminata vale solo per il personaggio protetto dallo scudo, non per tutto il gruppo."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il nuovo pulsante Costellazioni di Condividi nei risultati di KQM resta insieme al nostro confronto KQM (squadra B), e i grafici degli investimenti tengono la firma di Juan-optimizer con numeri e data nella lingua del sito.",
+              "I nomi italiani di Danica arrivano dalla traduzione ufficiale e sostituiscono i nostri provvisori.",
+              "I testi nuovi (kit Illuminati e personaggi della beta 7.4, rotazione come obiettivo, frequenza dei Tripudi, confronto degli investimenti, picchiate di Xiao: 138) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-13",
         "title": "Aggiornamento a Stellar Optimizer 1.81.0",
         "summary": "Arriva Stellar Optimizer 1.81.0: un'immagine con le build di tutta la squadra, un interruttore per spegnere tutti i buff extra, KQM più veloce e con meno memoria, e qualche correzione su energia e particelle.",
         "sections": [
@@ -619,7 +663,7 @@
             "kind": "fixed",
             "items": [
               "I buff che prendono le statistiche di chi li dà quando si attivano le tengono per tutta la durata, come nel gioco (Sucrose, Kazuha, Rosaria, Chevreuse, Noelle, Hu Tao, Nahida, Yaoyao, la Cameriera di Difesa di Danica).",
-              "Fotogrammi più precisi per Valeriy, Mitya, la Benedizione dell'onore della Tsaritsa e la Sentenza di Anastasya; i selettori di armi e set danno a ogni membro i suoi interruttori (il Pyro del Rotolo della Città di cenere)."
+              "Fotogrammi più precisi per Valeriy, Mitya, la Benedizione dell'Onore della Tsaritsa e la Sentenza di Anastasya; i selettori di armi e set danno a ogni membro i suoi interruttori (il Pyro del Rotolo della Città di cenere)."
             ]
           },
           {

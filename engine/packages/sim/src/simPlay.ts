@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { type createEnergyPlan, isSkillAgain } from './energyWait'
+import { createGrandAccord } from './enlightened'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
 import type { SimCore } from './simCore'
@@ -47,6 +48,7 @@ export function createSimPlay(
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
   }
 ) {
+  const grandAccord = createGrandAccord(members)
   const {
     addWindow,
     cooldownFrames,
@@ -433,7 +435,7 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
-    const again = energy.skillsBefore(characterKey, action, actions)
+    const again = energy.skillsBefore(characterKey, action, actions, list, i)
     if (again.length)
       notes.add(
         `${characterKey} used E again while ${action.text} waited for Energy.`
@@ -584,6 +586,7 @@ export function createSimPlay(
       action,
       result.normalStarts
     )
+    grandAccord.onCast(ctxAt(live.now, characterKey), characterKey, action.kind)
     let frames = kitFramesInto(result, nextKind)
     let stateFrames = frames
     // gcsim queues the next item once the action reaches its earliest cancel (CanQueueAfter):

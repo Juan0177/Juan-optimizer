@@ -24,6 +24,25 @@
         "1": "Havadayken yaylım ok atışı yapar ve dalışa geçerek yere vurur. Yere vurduğunda Alan Hasarı verir."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Saldırı</strong>",
+        "1": "Arka arkaya en fazla 4 ok atar."
+      },
+      "charged": {
+        "0": "<strong>Yüklü Saldırı</strong>",
+        "1": "Daha isabetli ve daha yüksek Hasar veren bir <strong>Hedefli Atış</strong> yapar.",
+        "2": "Nişan alırken okun ucunda su akıntısı birikir. Suyun şiddeti ile tamamen dolan ok <hydro>Su Hasarı</hydro> verir."
+      },
+      "breakthrough": {
+        "0": "<strong>Del Geç</strong>",
+        "1": "Yelan 4sn boyunca Del Geç etkisi almadığında \"Del Geç\" durumuna girer ve ardından yapacağı Yüklü Hedefli Atışın yüklenme süresi %80 azalır. Saldırı yüklendiği zaman bir \"Delici Diken\" fırlatıp kendi Maks. Canına bağlı olarak <hydro>Su Alan Hasarı</hydro> verir."
+      },
+      "plunging": {
+        "0": "<strong>Havadan Saldırı</strong>",
+        "1": "Havadayken yaylım ok atışı yapar ve dalışa geçerek yere vurur. Yere vurduğunda Alan Hasarı verir."
+      }
+    },
     "skillParams": {
       "0": "1 Vuruş Hasarı",
       "1": "2 Vuruş Hasarı",
@@ -135,6 +154,11 @@
     "description": {
       "0": "<strong>Seçkin Zar</strong> oyunda olduğu sürece kendi aktif karakterin %1 daha fazla Hasar verir. Bu Hasar her saniye %3,5 artarak maksimum %50 seviyesine gelir.",
       "1": "Süre boyunca Berrak Zar becerisi tekrar kullanılırsa önceden var olan etki kaybolur."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Seçkin Zar</strong> oyundaysa aktif karakterin %1 daha fazla Hasar verir. Bu Hasar her saniye %3,5 artar ve en fazla %50 olabilir.",
+      "1": "Süre boyunca Berrak Zar becerisi tekrar kullanılırsa önceden var olan etki kaybolur.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Karakterler savaş alanı dışındayken yukarıdaki Hasar artışını %60 etkiyle alır."
     }
   },
   "passive3": {
@@ -143,10 +167,21 @@
       "0": "20 saatliğine bir Liyue Keşfine gönderildiğinde %25 daha fazla ödül kazanır."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Yeşim Atıcı",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yelan, Del Geç durumundayken Seçkin Zar bir ortak saldırı gerçekleştirdiğinde bir düşmana Seçkin Delici Diken ateşlenir ve Yelan'ın Del Geç durumu tüketilir. Bu diken, Yelan'ın Maks. Canının %8'i kadar <hydro>Su Alan Hasarı</hydro> verir ve Element Patlaması Hasarı sayılır.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Delici Diken ve Seçkin Delici Diken ile verilen Hasar %60 artar."
+    }
+  },
   "constellation1": {
     "name": "Komplocular",
     "description": {
       "0": "<strong>Uzun Yaşam Hattı</strong> 1 defa daha kullanılabilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Uzun Yaşam Hattı</strong> 1 defa daha kullanılabilir.",
+      "1": "Yelan'ın Element Becerisi bir düşmana isabet ettikten sonra 15 saniyeliğine yakındaki tüm grup üyelerinin Element Ustalığı 80 artar."
     }
   },
   "constellation2": {
@@ -154,6 +189,11 @@
     "description": {
       "0": "<strong>Seçkin Zar</strong> ortak saldırı düzenlediği zaman, Yelan'ın Maks. Canının %14'ünü Su Hasarı olarak veren fazladan bir su oku fırlatır.",
       "1": "Bu etkinin 1,8 saniye bekleme süresi vardır."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Seçkin Zar</strong> bir ortak saldırı gerçekleştirdiğinde fazladan bir su oku daha fırlatır ve Yelan'ın Maks. Canının %14'ü kadar Su Hasarı verir.",
+      "1": "Bu etki 1,8 saniyede bir tetiklenebilir.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Atılan su oku, <strong>Aydınlanma: Kazandıran Atış/Yeşim Atışı</strong> Gelişim Yeteneği ile oluşan bir Seçkin Delici Diken sayılır. Delici Diken ve Seçkin Delici Dikenler düşmanlara her Hasar verdiğinde, <strong>Kolay Uyum</strong> Yükseltme Yeteneğinin sağladığı Hasar Bonusu ve bu bonusun sınırı %4 artar. Her ikisi de en fazla %40'a kadar artırılabilir."
     }
   },
   "constellation3": {
@@ -167,6 +207,9 @@
     "name": "Sağ Gösterip Sol Vur",
     "description": {
       "0": "<strong>Yaşam Hattı</strong> patladığında işaretlenen her düşman için 25 saniye boyunca tüm grup üyelerinin Maks. Canını %10 artırır. Bu şekilde Maks. Can seviyesi en fazla %40 oranında artabilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Yaşam Hattı</strong> patladığında işaretlenen her düşman için 25 saniye boyunca tüm grup üyelerinin Maks. Canını %15 artırır. Bu şekilde Maks. Can seviyesi en fazla %60 oranında artabilir."
     }
   },
   "constellation5": {
@@ -183,6 +226,13 @@
       "1": "Bu evredeyken Yelan'ın bütün Normal Saldırıları özel Delici Dikenlere dönüşür. Bu Delici Dikenlerin yetenekleri normal Delici Dikenlere benzerdir ve her vuruşu Yüklü Saldırı Hasarı sayılarak normal Delici Diken Hasarının %156'sını verir.",
       "2": "<br/>",
       "3": "Deha evresi 20 saniye sürer ve Yelan 5 ok attığında sona erer."
+    },
+    "upgradedDescription": {
+      "0": "Yelan, <strong>Berrak Zar</strong> kullandıktan sonra Üst Akıl durumuna girer.",
+      "1": "Bu durumdayken Yelan'ın yaptığı tüm Normal Saldırılar, özel Delici Dikenlere dönüşür. Bunlar, normal Delici Dikenlerle benzer özelliklere sahiptir ve Yüklü Saldırı Hasarı sayılarak Delici Dikenlerin verdiği Hasarın %156'sını verir.",
+      "2": "<br/>",
+      "3": "Üst Akıl durumu 20sn sürer ve Yelan 5 ok attığında sona erer.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Delici Diken ve Seçkin Delici Diken Kritik Hasarı %100 artar."
     }
   }
 }

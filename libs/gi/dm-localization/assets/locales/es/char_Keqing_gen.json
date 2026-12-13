@@ -19,6 +19,22 @@
         "1": "Se lanza desde el aire para golpear el suelo, atacando a los enemigos que encuentre en su trayecto e infligiendo Daño en el AdE en el momento del impacto."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Realiza hasta 5 ataques consecutivos con espada."
+      },
+      "charged": {
+        "0": "<strong>Ataque Cargado</strong>",
+        "1": "Consume cierta cantidad de Aguante para desatar un doble golpe de espada.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+        "3": "Si hay algún enemigo cercano afectado por una marca del trueno, Keching eliminará la marca del objetivo y le asestará un <strong>tajo estelar del favor enigmático</strong>, con lo que infligirá <electro>Daño Electro</electro>."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Descendente</strong>",
+        "1": "Se lanza desde el aire para golpear el suelo, dañando a los enemigos cercanos e infligiendo Daño en el AdE en el momento del impacto."
+      }
+    },
     "skillParams": {
       "0": "Daño de 1er golpe",
       "1": "Daño de 2.º golpe",
@@ -27,9 +43,9 @@
       "4": "Daño de 5.º golpe",
       "5": "Ataque Cargado",
       "6": "Coste de Aguante de ATQ Cargado",
-      "7": "Daño de Caída",
-      "8": "Daño de impacto de caída baja/alta",
-      "9": "",
+      "7": "Coste de Aguante de ATQ Cargado",
+      "8": "Daño de Caída",
+      "9": "Daño de impacto de caída baja/alta",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +141,9 @@
     "name": "Dignidad aristocrática",
     "description": {
       "0": "Al lanzar <strong>Paseo celestial</strong>, la Prob. CRIT y la Recarga de Energía de Keching aumentan en un 15% durante 8 s."
+    },
+    "upgradedDescription": {
+      "0": "Al lanzar <strong>Paseo celestial</strong>, la Prob. CRIT y la Recarga de Energía de Keching aumentan en un 15%, y su Maestría Elemental en 80 pts. durante 8 s."
     }
   },
   "passive3": {
@@ -133,10 +152,23 @@
       "0": "Reduce en un 25% el tiempo necesario para completar una expedición en Liyue."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Alba de jade",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "Al golpear con la cuña relámpago de la Habilidad Elemental <strong>Retorno estelar</strong> a un enemigo, se le aplicará al mismo una <strong>marca del trueno</strong> durante 10 s. Al golpear a un enemigo con el último ataque de su Habilidad Definitiva, <strong>Paseo celestial</strong>, si el enemigo está afectado por la <strong>marca del trueno</strong>, Keching realizará contra el mismo un <strong>tajo estelar del favor enigmático</strong>, que inflige un 280% de su ATQ como <electro>Daño Electro</electro>. Esto se considerará daño de Habilidad Elemental. Si el enemigo no está afectado por una <strong>marca del trueno</strong>, se le aplicará dicho efecto al mismo.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "3": "Los Ataques Normales y Ataques Cargados de Keching infligen un 115% del daño original. Además, la Habilidad Elemental y la Habilidad Definitiva infligen un 125% del daño original."
+    }
+  },
   "constellation1": {
     "name": "Fuerza atronadora",
     "description": {
       "0": "Usar <strong>Retorno estelar</strong> mientras está presente una cuña relámpago hace que Keching inflija un 50% de su ATQ como <electro>Daño Electro en el AdE</electro> en el punto de inicio y de reaparición."
+    },
+    "upgradedDescription": {
+      "0": "Usar de nuevo la Habilidad Elemental, <strong>Retorno estelar</strong>, mientras está presente una cuña relámpago hace que Keching inflija un 50% de su ATQ como <electro>Daño Electro en el AdE</electro> en el punto de inicio y de reaparición.",
+      "1": "Tras aplicar una <strong>marca del trueno</strong> contra un enemigo, Keching obtiene un 15% de <electro>Bono de Daño Electro</electro> durante 10 s."
     }
   },
   "constellation2": {
@@ -144,6 +176,10 @@
     "description": {
       "0": "Cuando los Ataques Normales y Cargados de Keching golpean a enemigos afectados por <electro>Electro</electro>, hay una probabilidad del 50% de crear una partícula elemental.",
       "1": "Este efecto solo puede ocurrir una vez cada 5 s."
+    },
+    "upgradedDescription": {
+      "0": "Cuando los Ataques Normales y Cargados de Keching golpean a enemigos afectados por <electro>Electro</electro>, hay una probabilidad del 100% de crear una partícula elemental. Este efecto solo puede ocurrir una vez cada 5 s.",
+      "1": "Además, cuando golpee a un enemigo con el primer ataque de la Habilidad Definitiva, <strong>Paseo celestial</strong>, si el enemigo está afectado por la <strong>marca del trueno</strong>, asestará un <strong>tajo estelar del favor enigmático</strong> contra el mismo. Si el enemigo no está afectado por una <strong>marca del trueno</strong>, se le aplicará dicho efecto."
     }
   },
   "constellation3": {
@@ -157,6 +193,12 @@
     "name": "Sintonización",
     "description": {
       "0": "Cuando Keching causa una <electro>Reacción Elemental con Electro</electro>, su ATQ aumenta en un 25% durante 10 s."
+    },
+    "upgradedDescription": {
+      "0": "Cuando Keching causa una <electro>Reacción Elemental Electro</electro>, su ATQ aumenta en un 25% durante 10 s.",
+      "1": "Cuando un personaje en tu equipo pero no en uso golpee a un enemigo afectado por una <strong>marca del trueno</strong>, el daño infligido por los Ataques Normales y Cargados de Keching aumentará en un 20% durante 10 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Aumenta en un 20% el daño de la Habilidad Elemental y la Habilidad Definitiva de todos los personajes iluminados del equipo."
     }
   },
   "constellation5": {
@@ -170,6 +212,10 @@
     "name": "Estrella tenaz",
     "description": {
       "0": "Al hacer un Ataque Normal, un Ataque Cargado, una Habilidad Elemental o una Habilidad Definitiva, Keching obtiene un 6% de <electro>Bono de Daño Electro</electro> durante 8 s.",
+      "1": "Los efectos activados por Ataques Normales, Ataques Cargados, Habilidades Elementales y Habilidades Definitivas serán independientes unos de otros."
+    },
+    "upgradedDescription": {
+      "0": "Al realizar un Ataque Normal, un Ataque Cargado, una Habilidad Elemental o una Habilidad Definitiva, Keching obtiene un 6% de <electro>Bono de Daño Electro</electro> y un 6% de Daño CRIT durante 8 s.",
       "1": "Los efectos activados por Ataques Normales, Ataques Cargados, Habilidades Elementales y Habilidades Definitivas serán independientes unos de otros."
     }
   }

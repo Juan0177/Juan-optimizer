@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Cleansing Whispers",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Melancarkan hingga 5 serangan berturut-turut menggunakan tombak."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Mengonsumsi sejumlah Stamina untuk menerjang ke depan, mengakibatkan DMG pada musuh di jalurnya."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Menerjang dari udara untuk menghantam tanah, menyerang musuh di jalur terjangan dan mengakibatkan DMG area saat mendarat."
+      }
+    },
+    "skillParams": {
+      "0": "DMG Tahap 1",
+      "1": "DMG Tahap 2",
+      "2": "DMG Tahap 3",
+      "3": "DMG Tahap 4",
+      "4": "DMG Tahap 5",
+      "5": "DMG Charged Attack",
+      "6": "Konsumsi Stamina Charged Attack",
+      "7": "DMG Selama Plunging",
+      "8": "DMG Plunging Attack Rendah/Tinggi",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Sanctifying Strains",
+    "description": {
+      "0": "Dengan seni Adeptus, Pingmo menetapkan ruang di sekitarnya dalam jangkauan tertentu sebagai wilayah <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Sub-Space Creation</tooltip></strong> yang mengikuti pergerakan Karakter aktif. Selama durasinya, <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> juga akan tercipta secara berkala di dekat musuh, dan menciptakan wujud batinnya.",
+      "1": "<br/>",
+      "2": "<strong>Enigma</strong>",
+      "3": [
+        " Saat Karakter aktif dalam party mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi sebuah <strong>Lake Lotus</strong>. Efek ini dapat terpicu maksimum sekali setiap 3 detik.",
+        " Saat Karakter dalam party melancarkan Elemental Skill atau Elemental Burst dan mengenai musuh, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Mountain Pavilion</strong>. Efek ini dapat terpicu maksimum sekali setiap 4 detik.",
+        " Saat terjadi manifestasi <strong>Enigma</strong>, musuh di sekitar akan terkena efek <hydro>elemen Hydro</hydro>, dan Pingmo mendapatkan satu lapis <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "DMG Skill",
+      "1": "Durasi Fashioned Field",
+      "2": "Bonus DMG Normal/Charged/Plunging Attack",
+      "3": "Bonus DMG Elemental Skill dan Elemental Burst Saat Tidak di Medan Pertempuran",
+      "4": "Batas ATK yang Terpakai Dalam Cleansing",
+      "5": "Jeda Terbentuknya Transfixing Truth",
+      "6": "Cooldown",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Threefold Heart-Strings",
+    "description": {
+      "0": "Menampilkan wujud utuh dari \"Teknik Membentuk Lingkaran\" melalui alunan kecapi, lalu menetapkan ruang dalam jangkauan tertentu di sekitarnya sebagai alam <strong>Sub-Space Epiphany</strong> yang bergerak mengikuti Karakter aktif, mengakibatkan <hydro>Hydro DMG Area</hydro>, dan memberikan Pingmo 3 lapis <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>. Jika di medan pertempuran sudah terdapat alam <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Sub-Space Creation</tooltip></strong> yang diciptakan Pingmo sendiri, maka alam tersebut akan ditingkatkan menjadi <strong>Sub-Space Epiphany</strong>, dan durasinya diperbarui.",
+      "1": "<br/>",
+      "2": "Alam <strong>Sub-Space Epiphany</strong> memiliki semua karakteristik <strong>Sub-Space Creation</strong>, dan memiliki karakteristik tambahan berikut:",
+      "3": [
+        " Akan secara berkala menciptakan satu <strong>Enigma</strong> tambahan di dekat musuh, lalu memanifestasikannya sebagai <strong>Arbored Zithersong</strong>.",
+        " Saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> dimanifestasikan, efeknya berubah menjadi mengakibatkan <hydro>Hydro DMG Area</hydro> kepada musuh di sekitarnya, dan membuat Pingmo memperoleh satu lapis <strong>Cleansing</strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "DMG Skill",
+      "1": "DMG Pemicu Vista Aktif Tipe 1",
+      "2": "DMG Pemicu Vista Non-Aktif Tipe 2",
+      "3": "DMG Pemicu Vista Pingmo Tipe 3",
+      "4": "Interval Terbentuknya Arbored Zithersong",
+      "5": "Cooldown",
+      "6": "Energy",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Cloudborne Grandeur",
+    "description": {
+      "0": "Selain Pingmo, untuk setiap Karakter Liyue yang ada di dalam party, jeda penciptaan semua <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> berkurang 0,4 detik, dan cooldown manifestasinya berkurang 0,4 detik. Efek ini dapat ditumpuk sampai 2 lapis."
+    }
+  },
+  "passive2": {
+    "name": "The Grand View Shines Upon All",
+    "description": {
+      "0": "Saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> dimanifestasikan, jika ketiga jenis manifestasinya (termasuk manifestasi kali ini) telah terpicu dalam kurun waktu 6 detik terakhir, maka Pingmo juga akan memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik: Elemental DMG Bonus seluruh elemen untuk semua Karakter di sekitar dalam party meningkat 1,6% untuk setiap 100 ATK Pingmo, Elemental DMG Bonus maksimum yang bisa didapatkan dengan cara ini adalah 40%.",
+      "1": "<br/>",
+      "2": "Selain itu, saat melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, Karakter akan dianggap telah memanifestasikan tiga manifestasi yang berbeda, dan membuat Pingmo memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik."
+    }
+  },
+  "passive3": {
+    "name": "Vistas of the Realm",
+    "description": {
+      "0": "Saat Pingmo membuat Pemandangan, Bangunan, dan Perabotan Luar Ruangan, ada 100% kemungkinan untuk mendapatkan kembali sebagian Material."
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Baneward",
+    "description": {
+      "0": "Setelah menyelesaikan quest \"Hikayat Pencerahan: Mengejar Ombak\", Pingmo akan dianggap sebagai Karakter <strong>Radiant Yang</strong> dan <strong>Profound Yin</strong> secara bersamaan.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong>: Saat Pingmo memperoleh efek <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, Pingmo juga akan memberikan efek <strong>Cleansing</strong> dengan jumlah lapisan yang sama kepada semua Karakter Tercerahkan lain di party.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong>: ATK Pingmo dan semua Karakter Tercerahkan lain di party meningkat 30%."
+    }
+  },
+  "constellation1": {
+    "name": "Walking the Earth to Map the Heavens",
+    "description": {
+      "0": "Batas maksimum efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> meningkat menjadi 3.000 poin.",
+      "1": "Selain itu, saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> bermanifestasi, ATK Pingmo juga akan meningkat 10% selama 6 detik. Efek ini dapat ditumpuk sampai tiga lapis, dan setiap jenis pemandangan yang bermanifestasi hanya dapat memberikan Pingmo satu lapis.",
+      "2": "Setelah membuka Talenta Ascension <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>The Grand View Shines Upon All</tooltip></strong>, efek <strong>Preserved Panorama</strong> juga akan meningkatkan ATK Pingmo sendiri lagi sebesar 20%."
+    }
+  },
+  "constellation2": {
+    "name": "In Deep Contemplation to Cross the Stars",
+    "description": {
+      "0": "Efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> diubah menjadi 150% dari nilai awalnya.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Pingmo mendapatkan <strong>Cleansing</strong>, ia juga akan memberikan <strong>Cleansing</strong> dengan jumlah lapisan yang sama kepada semua Karakter lain di party (bukan hanya Karakter Tercerahkan)."
+    }
+  },
+  "constellation3": {
+    "name": "Amidst the Flowers, Returning Clouds Know Me Not",
+    "description": {
+      "0": "Meningkatkan 3 level Elemental Skill <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Sanctifying Strains</tooltip></strong>.",
+      "1": "Maksimum: Lv. 15."
+    }
+  },
+  "constellation4": {
+    "name": "Winds Rippling Through Lush Waters",
+    "description": {
+      "0": "Saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> bermanifestasi, DEF musuh di sekitar juga akan berkurang 30% selama 6 detik."
+    }
+  },
+  "constellation5": {
+    "name": "Through Shifting Eons Unbound I Remain",
+    "description": {
+      "0": "Meningkatkan 3 level Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>.",
+      "1": "Maksimum: Lv. 15."
+    }
+  },
+  "constellation6": {
+    "name": "Sun and Moon Keeping Watch Over Past and Present",
+    "description": {
+      "0": "Setelah Karakter dalam party mendapatkan <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, CRIT DMG meningkat 100% selama 3 detik. Setelah melancarkan Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo akan mendapatkan <hydro>Hydro Infusion</hydro> dan DMG yang diakibatkan Normal Attack terhadap musuh meningkat selama 8 detik, dengan nilai peningkatan setara dengan 360% ATK Pingmo. Setelah Normal Attack Pingmo mengakibatkan DMG terhadap musuh sebanyak 7 kali, efek ini akan dihapus."
+    }
+  }
+}

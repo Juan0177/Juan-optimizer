@@ -189,6 +189,13 @@
       "0": "When dispatched on an expedition in Liyue, time consumed is reduced by 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Overbalanced",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, his Normal and Charged Attacks will also summon <strong>Spirit Blades</strong> to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong>. This effect can trigger once every 3s. You must first unlock the Ascension Talent <strong>Rimechaser Blade</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, Chongyun deals 100% increased Elemental Skill DMG."
+    }
+  },
   "constellation1": {
     "name": "Ice Unleashed",
     "description": {
@@ -227,6 +234,11 @@
     "description": {
       "0": "<strong>Spirit Blade: Cloud-Parting Star</strong> deals 15% more DMG to opponents with a lower percentage of their Max HP remaining than Chongyun.",
       "1": "This skill will also summon 1 additional spirit blade."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Spirit Blade: Cloud-Parting Star</strong> deals 15% more DMG to opponents with a lower percentage of their Max HP remaining than Chongyun.",
+      "1": "This skill will also summon 1 additional spirit blade.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Chongyun's CRIT DMG is increased by 60% for 12s upon using <strong>Spirit Blade: Chonghua's Layered Frost</strong> or <strong>Spirit Blade: Cloud-Parting Star</strong>."
     }
   }
 }

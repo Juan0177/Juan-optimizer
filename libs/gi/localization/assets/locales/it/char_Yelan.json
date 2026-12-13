@@ -7,5 +7,13 @@
   },
   "c6": {
     "dmg": "DAN da Freccia squarciante Mente superiore"
+  },
+  "enlightened": {
+    "a4OffField": "Bonus DAN dei membri fuori campo",
+    "exquisiteBarb": "DAN Freccia squarciante raffinata",
+    "barbDmg": "Bonus DAN Freccia squarciante / Freccia squarciante raffinata",
+    "c2A4Stacks": "Colpi di Freccia squarciante / Freccia squarciante raffinata",
+    "c2A4Dmg": "Bonus e aumento del limite di Facilità di adattamento",
+    "c6CritDMG": "DAN da CRIT Freccia squarciante / Freccia squarciante raffinata"
   }
 }

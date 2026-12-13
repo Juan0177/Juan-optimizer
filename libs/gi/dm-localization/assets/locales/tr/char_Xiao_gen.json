@@ -120,6 +120,11 @@
     "description": {
       "0": "<strong>Tüm Şerlerin Laneti</strong> etkisindeyken Xiao'nun verdiği tüm Hasar %5 artar. Becerinin etkin kaldığı her 3 saniyede bir Hasar %5 daha artar.",
       "1": "Maksimum Hasar Bonusu %25'tir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Tüm Şerlerin Laneti</strong> etkisindeyken, becerinin devam ettiği her 3 saniye için Xiao'nun verdiği tüm Hasar fazladan %5 artar.",
+      "1": "<strong>Tüm Şerlerin Laneti</strong> etkinken, Xiao bir düşmana Havadan Saldırı veya <strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi ile vurduğunda verdiği Hasar %5 daha artar. Bu etki 0,1 saniyede bir tetiklenebilir.",
+      "2": "Yukarıda bahsedilen etkiyle kazanılabilecek maksimum Hasar Bonusu %25'tir."
     }
   },
   "passive2": {
@@ -127,6 +132,10 @@
     "description": {
       "0": "<strong>Sonsuz Rüzgar Türbini</strong> becerisinin sonraki kullanımlarında Hasarı %15 artar.",
       "1": "Bu etki 7sn sürer ve maksimum kademe sayısı 3'tür. Yeni bir kademe elde ettiğinde etki süresi yenilenir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi kullanıldığında, sonraki Sonsuz Rüzgar Türbini kullanımlarının verdiği Hasar %15 artar. Bu etki 7sn sürer ve 3 kademeye kadar birikebilir. Yeni bir kademe eklendiğinde etki süresi yenilenir.",
+      "1": "Ayrıca <strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi, orijinal Hasarının %150'si kadar Hasar verir."
     }
   },
   "passive3": {
@@ -136,16 +145,33 @@
       "1": "Aynı etkiyi veren Pasif Yeteneklerle birikmez."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Lacivert",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat Mührü</strong></tooltip>: Xiao'nun Havadan Saldırıları yere vurduğunda orijinal Hasarının %120'si kadar Hasar verir. Xiao, <strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi veya <strong>Tüm Şerlerin Laneti</strong> Element Patlaması kullandığında 12 saniyeliğine 1 <strong>Tüylü Dövüş</strong> kademesi kazanır, 3 kademeye kadar birikebilir. Xiao'nun <anemo>Rüzgar Hasarı</anemo> veren Havadan Saldırıları yere vurduğunda bir düşmana isabet ederse 1 <strong>Tüylü Dövüş</strong> kademesi harcayıp ek olarak Saldırısının %450'si kadar <anemo>Rüzgar Alan Hasarı</anemo> verir. Bu Hasar, Havadan Saldırı Hasarı sayılır.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>:",
+      "3": "Xiao bu etkiyi elde ettiğinde 50 Enerji yeniler. Bu etki, her Savaş durumuna girdiğinde bir defa tetiklenebilir."
+    }
+  },
   "constellation1": {
     "name": "Ebedi Çözünme: Dünyaların Yok Edicisi",
     "description": {
       "0": "<strong>Sonsuz Rüzgar Türbini</strong> yükünü 1 artırır."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi 1 kullanım hakkı kazanır.",
+      "1": "Ayrıca Xiao, geliştirilmiş <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Aydınlanma: Lazuli</strong></tooltip> Yeteneğinden gelen <strong>Tüylü Dövüş</strong> kademelerini tüketirken 30 Enerji yeniler. Bu etki 15 saniyede bir tetiklenebilir."
     }
   },
   "constellation2": {
     "name": "Ebedi İmha: Kaleidos'un Çiçeği",
     "description": {
       "0": "Savaş alanında değilken Xiao'nun Enerji Yüklemesi %25 artar."
+    },
+    "upgradedDescription": {
+      "0": "Xiao gruptayken ve savaş alanında değilken Enerji Yüklemesi %25 artar.",
+      "1": "Xiao savaş alanındayken her Hasar aldığında 15 sn. boyunca %25 Kritik Hasar kazanır. 3 kademeye kadar birikebilir."
     }
   },
   "constellation3": {
@@ -159,6 +185,10 @@
     "name": "Üstün Gelme: Acı Çekmeye Son",
     "description": {
       "0": "Xiao'nun Canı %50'nin altına düştüğünde %100 Savunma Bonusu kazanır."
+    },
+    "upgradedDescription": {
+      "0": "Xiao, Canı %50'nin altındayken %100 Savunma kazanır.",
+      "1": "Ayrıca Xiao, <strong>Tüm Şerlerin Laneti</strong> durumundayken %50 daha az Hasar alır, bu durumdayken Canı %50'nin altındaysa aldığı Hasar %20 daha azalır."
     }
   },
   "constellation5": {
@@ -172,6 +202,11 @@
     "name": "Şer Fatihi: Muhafız Yaksha",
     "description": {
       "0": "<strong>Tüm Şerlerin Laneti</strong> etkisi altındayken en az 2 düşmana vurduğunda Xiao'nun Havadan Saldırısı ona anında 1 <strong>Sonsuz Rüzgar Türbini</strong> yükü kazandırır. Sonraki 1sn boyunca Sonsuz Rüzgar Türbini becerisini Bekleme Süresinden bağımsız olarak kullanabilir."
+    },
+    "upgradedDescription": {
+      "0": "Xiao <strong>Tüm Şerlerin Laneti</strong> etkisindeyken bir Havadan Saldırı ile en az 2 düşmana vurduğunda veya geliştirilmiş <strong>Aydınlanma: Lacivert</strong> Yeteneğinden gelen <strong>Tüylü Dövüş</strong> kademelerini tükettiğinde, anında 1 <strong>Sonsuz Rüzgar Türbini</strong> yükü kazanır ve sonraki 1sn boyunca Bekleme Süresini yok sayarak Sonsuz Rüzgar Türbini kullanabilir.",
+      "1": "<br/>",
+      "2": "Ayrıca gelişen <strong>Aydınlanma: Lacivert</strong> Yeteneği daha da gelişir: Havadan Saldırıların yere çarpma darbeleri bir düşmana isabet ettiğinde tüm <strong>Tüylü Dövüş</strong> kademelerini tüketir. Tüketilen her kademe, ilave olarak Saldırının %180'i kadar <anemo>Rüzgar Alan Hasarı</anemo> verir."
     }
   }
 }
