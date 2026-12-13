@@ -4,6 +4,21 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.82.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.0) (2026-12-13)
+
+### New
+
+- Optimize, Improve and Theorycraft can aim at the team's rotation: pick Team DPS (the buffs a member gives count too) or the member's own DPS from Team optimize's rotation in the target picker.
+- Investment comparison: Check all budgets fills in the combinations the quick search skipped, and options that miss a requirement are marked.
+
+### Improved
+
+- Investment comparison shows its first results sooner, and Share › Constellations reuses its plan instead of searching again.
+
+### Fixed
+
+- Investment comparison could score an upgrade with outdated fight conditions or miss a hand-set Energy Recharge requirement.
+
 ## [v1.81.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.81.0) (2026-12-13)
 
 ### New

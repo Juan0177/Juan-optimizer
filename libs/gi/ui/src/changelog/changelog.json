@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.82.0",
+    "date": "2026-12-13",
+    "new": [
+      "Optimize, Improve and Theorycraft can aim at the team's rotation: pick Team DPS (the buffs a member gives count too) or the member's own DPS from Team optimize's rotation in the target picker.",
+      "Investment comparison: Check all budgets fills in the combinations the quick search skipped, and options that miss a requirement are marked."
+    ],
+    "improved": [
+      "Investment comparison shows its first results sooner, and Share › Constellations reuses its plan instead of searching again."
+    ],
+    "fixed": [
+      "Investment comparison could score an upgrade with outdated fight conditions or miss a hand-set Energy Recharge requirement."
+    ]
+  },
+  {
     "version": "1.81.0",
     "date": "2026-12-13",
     "new": [
