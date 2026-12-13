@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.82.1",
+    "date": "2026-12-13",
+    "new": [],
+    "improved": [
+      "Rotation writer: each Burst chip says whether its frequency is Auto or Fixed, Energy Recharge updates by itself as you edit (no Refresh), and changing a Burst frequency keeps your draft."
+    ],
+    "fixed": [
+      "KQM timeline: Bursts no longer wait for Energy with builds that meet the run's Min ER (Favonius procs now count at the shown builds' CRIT).",
+      "A Skill used again while a Burst waits for Energy is held when written held, so Anastasya keeps her Blessing of Honor."
+    ]
+  },
+  {
     "version": "1.82.0",
     "date": "2026-12-13",
     "new": [

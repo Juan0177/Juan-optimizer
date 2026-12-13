@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.82.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.1) (2026-12-13)
+
+### Improved
+
+- Rotation writer: each Burst chip says whether its frequency is Auto or Fixed, Energy Recharge updates by itself as you edit (no Refresh), and changing a Burst frequency keeps your draft.
+
+### Fixed
+
+- KQM timeline: Bursts no longer wait for Energy with builds that meet the run's Min ER (Favonius procs now count at the shown builds' CRIT).
+- A Skill used again while a Burst waits for Energy is held when written held, so Anastasya keeps her Blessing of Honor.
+
 ## [v1.82.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.0) (2026-12-13)
 
 ### New
