@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-13 16:42 +05:30 · pending · formulas: Pingmo's C6 Hydro infusion is overridable (`overridableSelf`): its text has no "cannot be overridden", as Kazuha's C6; team pingmo.test pins Cleansing's ATK cap (2,500, C1 3,000), A4 skipping Physical and C6's +100% CRIT DMG receivers
 - 2026-12-13 16:15 +05:30 · f485413e · formulas: Zhongli's Enlightened C2 (Accord, +50% DMG while protected by a Jade Shield) goes to the active character only, whom the shield protects (as Xinyan's A4 and Citlali's C2), not to off-field members (`c2_all_dmg_disp` for the sheet); team geo.test
 - 2026-12-13 15:53 +05:30 · 1725df13 · sim: Xiao's plunge under Xianyun's Adeptal Assistance is named by the height written (HP showed as Low Plunge), and a plunge with no jump before it adds a note to write `J HP`; anemo.test (user report)
 - 2026-12-13 14:50 +05:30 · fa395ed0 · data: 7.4 beta (gachabase beta_7.3.50; no game dump for it): Pingmo, Qingping and the polearms AdeptalMelody / GeoContract (provisional keys) with stats and talent values; the 10 Liyue characters' new values appended (Keqing's Normal Attack gains a row before the plunges), their Enlightenment passives as `lockedPassive` and their upgraded talents in `upgradeableSkills`; Enka ids; source params checked equal to ours before writing
