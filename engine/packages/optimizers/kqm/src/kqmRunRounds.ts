@@ -66,7 +66,6 @@ export function createKqmRunRounds(
     weaponsFor,
   } = runProblems
   const {
-    descendUnmet,
     descent,
     emit,
     lastChange,
@@ -88,6 +87,7 @@ export function createKqmRunRounds(
   const memberStep = async (
     ck: CharacterKey,
     state: Partial<Record<CharacterKey, KqmBuild>>,
+    currentProblem: Problem | undefined,
     report: (
       stage: 'weapons' | 'artifacts',
       done: number,
@@ -97,14 +97,36 @@ export function createKqmRunRounds(
     whileSearching?: (done: () => boolean) => Promise<void>
   ) => {
     const current = state[ck]!
+    const allowed = weaponsFor(ck, state)
+    const { four, two, mains: spaceMains } = spaces.get(ck)!
+    // A locked refit has only one possible weapon and set combination. Searching
+    // the current sets already covers every permitted main stat and roll.
+    if (
+      refitted?.has(ck) &&
+      allowed.length === 1 &&
+      allowed[0].key === current.weapon.key &&
+      allowed[0].refinement === current.weapon.refinement &&
+      ((four.length === 1 && !two.length && current.sets[four[0]] === 4) ||
+        (!four.length &&
+          two.length === 2 &&
+          two.every((key) => current.sets[key] === 2)))
+    ) {
+      await tick()
+      progressState.tried++
+      if (!currentProblem) return undefined
+      return (
+        await searchWith(ck, current.weapon, state, currentProblem, {
+          setsList: [current.sets],
+          setsKept: 1,
+        })
+      )[0]
+    }
     const counter: Counter = { done: 0, total: 0 }
     // Tentative leaders can fall out of the top four. Their full searches would block the finalists.
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
     const screens: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
     const rawScreened: { weapon: KqmWeapon; score: Score }[] | undefined =
       quick && !narrowed.value ? [] : undefined
-    const spaceMains = spaces.get(ck)!.mains
-    const allowed = weaponsFor(ck, state)
     // Keep a bounded prefetch window ahead of the loop so builder workers stay saturated
     // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
     const PREFETCH = 8
@@ -361,6 +383,7 @@ export function createKqmRunRounds(
         const best = await memberStep(
           ck,
           builds,
+          problem,
           (stage, done, total) =>
             emit(
               {
@@ -389,17 +412,14 @@ export function createKqmRunRounds(
           changed = true
           builds[ck] = best.build
           descent.lastDescendScore = best.score
-          descendUnmet[ck] = best.score.deficit > DEFICIT_TOL
           lastChange[ck] = ++descent.changes
           delete settled[ck]
         } else {
           if (best && (!beforeScore || better(best.score, beforeScore))) {
             builds[ck] = best.build
             descent.lastDescendScore = best.score
-            descendUnmet[ck] = best.score.deficit > DEFICIT_TOL
           } else if (beforeScore) {
             descent.lastDescendScore = beforeScore
-            descendUnmet[ck] = beforeScore.deficit > DEFICIT_TOL
           }
           settled[ck] = descent.changes
         }

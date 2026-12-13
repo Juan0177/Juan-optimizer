@@ -31,6 +31,8 @@ export type InvestmentRow = {
   value: number
   /** in the bar: the DPS itself, formatted ("61.2K") */
   detail?: string
+  /** Diagnostic row when no evaluated option meets every requirement. */
+  unmet?: boolean
 }
 
 /** Everything the constellation investment chart shows */
@@ -205,7 +207,7 @@ export async function renderInvestmentChart(
     ctx.shadowBlur = 10
     ctx.shadowOffsetY = 3
     rounded(ctx, BAR_X, cy - BAR_H / 2, w, BAR_H, [0, 10, 10, 0])
-    ctx.fillStyle = i ? BAR : BAR_BASE
+    ctx.fillStyle = row.unmet ? '#e4b399' : i ? BAR : BAR_BASE
     ctx.fill()
     ctx.restore()
     if (row.detail)

@@ -245,6 +245,7 @@ export default function TeamBuildWorkspace({
   const database = useDatabase()
   const team = useTeam(teamId)
   // switching between Team optimize and KQM: the page fades in rather than jumping
+  const investmentShare = useRef<() => void>(null)
   const workspaceRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined
@@ -1845,6 +1846,7 @@ export default function TeamBuildWorkspace({
           sx={{ ...revealSx, ...stepSurfaceSx(), p: 0 }}
         >
           <KqmResults
+            onShareConstellations={() => investmentShare.current?.()}
             teamId={teamId}
             running={running}
             improving={!!kqmEarly && kqmResult === kqmEarly}
@@ -2124,6 +2126,7 @@ export default function TeamBuildWorkspace({
           teamId={teamId}
           members={members}
           mode="kqm"
+          shareRef={investmentShare}
           setup={kqmResult.teamOpt}
           result={kqmResult.result}
           rotationTime={

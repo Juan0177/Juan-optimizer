@@ -1,20 +1,24 @@
 // @vitest-environment jsdom
 
+import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
 } from '@testing-library/react'
+import { createRef, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TeamInvestment } from './TeamInvestment'
 
+const calls = vi.hoisted(() => vi.fn())
 const rotationFields = new Map<string, string>()
 
 const mockDatabase = {
@@ -83,52 +87,89 @@ vi.mock('./consInvestment', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./consInvestment')>()
   return {
     ...actual,
-    evaluateInventoryInvestment: vi.fn(
-      async ({
-        cons,
-        signatures,
-        text,
-        autoCandidates,
-      }: {
-        cons: Partial<Record<CharacterKey, number>>
-        signatures?: Partial<Record<CharacterKey, number>>
-        text?: string
-        autoCandidates?: string[]
-      }) => {
-        const furinaC = cons.Furina ?? 0
-        const yelanC = cons.Yelan ?? 0
-        const flinsC = cons.Flins ?? 0
-        const furinaSig = signatures?.Furina ? 1 : 0
-        const yelanSig = signatures?.Yelan ? 1 : 0
-        const autoRotation =
-          !text && autoCandidates?.length ? autoCandidates[0] : undefined
-        const rotBonus = text || autoRotation ? 1.05 : 1
-        const mult =
-          (1 + furinaC * 0.14 + (furinaC >= 2 ? 0.1 : 0)) *
-          (1 + yelanC * 0.08) *
-          (1 + flinsC * 0.1) *
-          (1 + furinaSig * 0.12) *
-          (1 + yelanSig * 0.16) *
-          rotBonus
-        const total = Math.round(2_000_000 * mult)
-        return {
-          team: total,
-          members: {
-            Furina: Math.round(total * 0.5),
-            Yelan: Math.round(total * 0.4),
-            Bennett: Math.round(total * 0.1),
-          },
-          seconds: 20,
-          builds: {},
-          ...(autoRotation ? { autoRotation } : {}),
+    startInvestment: () => ({
+      key: 'snapshot',
+      close: vi.fn(),
+      evaluate: vi.fn(
+        async ({
+          cons,
+          signatures,
+          text,
+          autoCandidates,
+          summaryOnly,
+        }: {
+          cons: Partial<Record<CharacterKey, number>>
+          signatures?: Partial<Record<CharacterKey, number>>
+          text?: string
+          autoCandidates?: string[]
+          summaryOnly?: boolean
+        }) => {
+          calls({ cons, signatures, summaryOnly })
+          const furinaC = cons.Furina ?? 0
+          const yelanC = cons.Yelan ?? 0
+          const flinsC = cons.Flins ?? 0
+          const furinaSig = signatures?.Furina ? 1 : 0
+          const yelanSig = signatures?.Yelan ? 1 : 0
+          const autoRotation =
+            !text && autoCandidates?.length ? autoCandidates[0] : undefined
+          const rotBonus = text || autoRotation ? 1.05 : 1
+          const mult =
+            (1 + furinaC * 0.14 + (furinaC >= 2 ? 0.1 : 0)) *
+            (1 + yelanC * 0.08) *
+            (1 + flinsC * 0.1) *
+            (1 + furinaSig * 0.12) *
+            (1 + yelanSig * 0.16) *
+            rotBonus
+          const total = Math.round(2_000_000 * mult)
+          return {
+            team: total,
+            members: summaryOnly
+              ? {}
+              : {
+                  Furina: Math.round(total * 0.5),
+                  Yelan: Math.round(total * 0.4),
+                  Bennett: Math.round(total * 0.1),
+                },
+            seconds: 20,
+            builds: {},
+            ...(autoRotation ? { autoRotation } : {}),
+          }
         }
-      }
-    ),
+      ),
+    }),
   }
 })
 
 vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  CardImageDialog: ({
+    render,
+    watermark,
+    header,
+    placeholder,
+    onClose,
+    children,
+  }: {
+    render?: () => unknown
+    watermark?: () => unknown
+    header: ReactNode
+    placeholder: ReactNode
+    onClose: () => void
+    children: ReactNode
+  }) => (
+    <div role="dialog">
+      {header}
+      {render ? (
+        <div data-testid="chart">{JSON.stringify(watermark?.())}</div>
+      ) : (
+        placeholder
+      )}
+      {children}
+      <button type="button" onClick={onClose}>
+        Close chart
+      </button>
+    </div>
+  ),
   CharacterName: ({ characterKey }: { characterKey: string }) => (
     <>{characterKey}</>
   ),
@@ -191,6 +232,7 @@ const makeResult = (): TeamOptResult => ({
 
 beforeEach(() => {
   rotationFields.clear()
+  calls.mockClear()
 })
 
 afterEach(() => {
@@ -226,7 +268,14 @@ describe('TeamInvestment panel', () => {
     await waitFor(() => {
       expect(screen.getByText('Top options for +2 pulls')).toBeTruthy()
     })
-    expect(screen.getByText('Best path by pull count')).toBeTruthy()
+    expect(screen.getByText('Best evaluated path by pull count')).toBeTruthy()
+    const verify = screen.getByRole('button', { name: /Check all budgets/ })
+    const before = calls.mock.calls.length
+    fireEvent.click(verify)
+    expect(await screen.findByText('Best path by pull count')).toBeTruthy()
+    expect(screen.getByText('Evaluated 10 of 10 allocations')).toBeTruthy()
+    expect(calls.mock.calls.length).toBeGreaterThan(before)
+    expect(calls.mock.calls.length).toBe(14)
     expect(screen.getByText('Per-member upgrade value')).toBeTruthy()
     expect(screen.getAllByText(/\+38(\.0)?%/).length).toBeGreaterThan(0)
 
@@ -245,6 +294,76 @@ describe('TeamInvestment panel', () => {
     await waitFor(() => {
       expect(screen.queryAllByText('R1').length).toBe(0)
     })
+  })
+
+  it('reuses the team plan for both exports and loads C0–C6 personal damage only on demand', async () => {
+    const ref = createRef<() => void>()
+    const result: KqmResult = {
+      builds: {
+        Furina: {
+          weapon: { key: 'SplendorOfTranquilWaters', refinement: 5 },
+          sets: {},
+          mains: { sands: 'hp_', goblet: 'hp_', circlet: 'critRate_' },
+          rolls: {},
+        },
+      },
+      constellations: { Furina: 4 },
+      energyRecharge: {},
+      after: makeResult().after,
+      rankings: {},
+      assumed: {},
+      optimized: ['Furina'],
+      rounds: 1,
+    }
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_export"
+          members={[makeMember('Furina')]}
+          mode="kqm"
+          setup={initTeamOpt()}
+          result={result}
+          rotationTime={20}
+          shareRef={ref}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Compare investments' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Share' }))
+    const chart = async () =>
+      JSON.parse((await screen.findByTestId('chart')).textContent!)
+    const team = await chart()
+    expect(team.investmentBaseCost).toBe(5)
+    expect(team.investment.map((row: { sig: number[] }) => row.sig)).toEqual([
+      [5],
+      [5],
+      [5],
+    ])
+    expect(calls).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByText('Close chart'))
+    act(() => ref.current?.())
+    fireEvent.click(screen.getByText('Generate chart'))
+    expect((await chart()).investment).toEqual(team.investment)
+    expect(calls).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+    fireEvent.click(screen.getByText('Generate chart'))
+    const member = await chart()
+    expect(Object.keys(member.constellations.Furina)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '5',
+      '6',
+    ])
+    expect(member.constellations.Furina[0].point.members.Furina).toBe(1000000)
+    expect(calls).toHaveBeenCalledTimes(8)
+    fireEvent.click(screen.getByText('Close chart'))
+    act(() => ref.current?.())
+    fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+    fireEvent.click(screen.getByText('Generate chart'))
+    expect((await chart()).constellations).toEqual(member.constellations)
+    expect(calls).toHaveBeenCalledTimes(8)
   })
 
   it('opens Options popover and inline Cons rotations editor with constellation hints and direct row focus', async () => {

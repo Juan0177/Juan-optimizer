@@ -4,20 +4,24 @@ import {
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { clearInvestmentReplayCache, runInvestmentJob } from './investment'
+import { type investmentEvaluator, investmentWorker } from './investment'
 import { buildKqmProblem } from './kqmBuild'
 import type { KqmBuildCommand, KqmBuildReply } from './kqmBuildPool'
 
 /*
  * A KQM problem builder & investment evaluator (see `kqmBuildPool`): the page's database, copied
  * once per run (`data`), then builds KQM problems (`buildKqmProblem`) or runs full investment
- * evaluations (`runInvestmentJob`) across parallel worker threads.
+ * evaluations (`investmentEvaluator`) across parallel worker threads.
  */
 let database: ArtCharDatabase | undefined
 let key: string | undefined
 let dataError: string | undefined
 let replay: ReturnType<typeof writtenKqmReplay>
 let replayId: number | undefined
+let install: ReturnType<typeof investmentWorker> | undefined
+let investment:
+  | { id: number; evaluate: ReturnType<typeof investmentEvaluator> }
+  | undefined
 
 const post = (reply: KqmBuildReply) => self.postMessage(reply)
 
@@ -30,7 +34,8 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
       database = undefined
       key = undefined
       dataError = undefined
-      clearInvestmentReplayCache()
+      investment = undefined
+      install = undefined
       try {
         database = new ArtCharDatabase(
           data.dbIndex,
@@ -105,12 +110,22 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
       }
       return
     }
+    case 'releaseInvestment':
+      if (investment?.id === data.runId) investment = undefined
+      return
     case 'invest': {
       if (dataError)
         return post({ type: 'error', id: data.id, message: dataError })
       if (!database || key !== data.key)
         return post({ type: 'missing', id: data.id })
-      void runInvestmentJob(database, data.job)
+      if (data.base) {
+        install ??= investmentWorker(database)
+        investment = { id: data.runId, evaluate: install(data.base) }
+      }
+      if (!investment || investment.id !== data.runId)
+        return post({ type: 'missing', id: data.id })
+      void investment
+        .evaluate(data.changes)
         .then((result) => post({ type: 'invested', id: data.id, result }))
         .catch((e) =>
           post({

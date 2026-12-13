@@ -342,7 +342,6 @@ export function createKqmRunSearches(
     changes: 0,
     lastDescendScore: undefined as Score | undefined,
   }
-  const descendUnmet: Partial<Record<CharacterKey, boolean>> = {}
   const lastChange: Partial<Record<CharacterKey, number>> = {}
   const settled: Partial<Record<CharacterKey, number>> = {}
   const lastReplayed: { value: Partial<Record<CharacterKey, KqmBuild>> } = {
@@ -610,7 +609,6 @@ export function createKqmRunSearches(
 
   return {
     cancelled,
-    descendUnmet,
     descent,
     emit,
     lastChange,
