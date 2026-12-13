@@ -1,0 +1,386 @@
+import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import {
+  type GcsimConversion,
+  gcsimRotation,
+  type RotationMember,
+} from '@genshin-optimizer/engine/sim'
+import { giCtaSx } from '@genshin-optimizer/gi/theme'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import CloseIcon from '@mui/icons-material/Close'
+import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
+import {
+  alpha,
+  Box,
+  Button,
+  CardContent,
+  IconButton,
+  TextField,
+  Typography,
+} from '@mui/material'
+import { useDeferredValue, useId, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MemberAvatar } from './MemberAvatar'
+import { RotationCode } from './RotationCode'
+import { type } from './ui'
+
+const CODE_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+
+/** A short gcsim rotation in the team's own names, as the box's example */
+function example(names: readonly RotationMember[]) {
+  const [a, b] = names.map((n) => n.name.toLowerCase().split(/\s+/)[0])
+  if (!a) return 'xiangling skill, burst;'
+  return `for let i = 0; i < 4; i = i + 1 {\n  ${a} skill, attack:2;\n  if .${a}.burst.ready { ${a} burst; }\n${b ? `  ${b} skill;\n` : ''}}`
+}
+
+/**
+ * Import from gcsim: a config or rotation typed or pasted, shown as the writer's rotation as it
+ * is typed, with who each gcsim name is and what was read differently. `onPasteAsWritten`: it was
+ * pasted into the rotation box, and can still go in there as it was.
+ */
+export function GcsimImportDialog({
+  names,
+  initial = '',
+  replaces,
+  onClose,
+  onUse,
+  onPasteAsWritten,
+}: {
+  names: readonly RotationMember[]
+  initial?: string
+  /** The rotation box holds a rotation that Use replaces */
+  replaces?: boolean
+  onClose: () => void
+  onUse: (conversion: Pick<GcsimConversion, 'rotation' | 'opener'>) => void
+  onPasteAsWritten?: () => void
+}) {
+  const { t } = useTranslation('page_team')
+  const titleId = useId()
+  const [text, setText] = useState(initial)
+  const deferred = useDeferredValue(text)
+  const conversion = useMemo(
+    () => gcsimRotation(deferred, names),
+    [deferred, names]
+  )
+  const { rotation, opener, notes } = conversion
+  const usable = !!(rotation || opener)
+  const typing = deferred !== text
+  return (
+    <ModalWrapper
+      open
+      onClose={onClose}
+      aria-labelledby={titleId}
+      containerProps={{ maxWidth: 'md' }}
+    >
+      <CardThemed>
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            p: { xs: 1.5, sm: 2.25 },
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              <Typography component="h2" id={titleId} sx={type.title}>
+                {t('teamOpt.gcsim.title', 'Import from gcsim')}
+              </Typography>
+              <Typography sx={{ ...type.label, mt: 0.5 }}>
+                {onPasteAsWritten
+                  ? t(
+                      'teamOpt.gcsim.pastedDesc',
+                      'What you pasted looks like gcsim, so here it is in this writer’s words. Check it, then use it.'
+                    )
+                  : t(
+                      'teamOpt.gcsim.desc',
+                      'Paste or type a gcsim config, or just its rotation. Character, weapon and stat lines are left out: this team’s own are used.'
+                    )}
+              </Typography>
+            </Box>
+            <IconButton
+              size="small"
+              onClick={onClose}
+              aria-label={t('teamOpt.gcsim.close', 'Close')}
+              sx={{ color: 'text.secondary', mt: -0.5 }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Box>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' },
+              gap: 2,
+              alignItems: 'start',
+            }}
+          >
+            <TextField
+              autoFocus
+              multiline
+              minRows={10}
+              maxRows={20}
+              label={t('teamOpt.gcsim.input', 'gcsim')}
+              placeholder={example(names)}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              inputProps={{
+                spellCheck: false,
+                autoCapitalize: 'off',
+                autoCorrect: 'off',
+              }}
+              sx={{
+                '& textarea': {
+                  fontFamily: CODE_FONT,
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                },
+              }}
+            />
+            <Box
+              aria-live="polite"
+              aria-busy={typing}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 1.25,
+                minWidth: 0,
+                opacity: typing ? 0.7 : 1,
+                transition: 'opacity .12s',
+              }}
+            >
+              {opener && (
+                <>
+                  <Typography sx={type.label}>
+                    {t('teamOpt.writer.opener', 'First rotation only')}
+                  </Typography>
+                  <RotationCode
+                    readOnly
+                    minRows={1}
+                    value={opener}
+                    onChange={() => undefined}
+                    names={names}
+                    label={t('teamOpt.writer.opener', 'First rotation only')}
+                  />
+                </>
+              )}
+              <Typography sx={type.label}>
+                {t('teamOpt.writer.loop', 'Rotation')}
+              </Typography>
+              <RotationCode
+                readOnly
+                value={rotation}
+                onChange={() => undefined}
+                names={names}
+                label={t('teamOpt.writer.loop', 'Rotation')}
+                placeholder={t(
+                  'teamOpt.gcsim.empty',
+                  'The rotation shows here as you paste or type.'
+                )}
+              />
+              <GcsimNames conversion={conversion} names={names} />
+              <GcsimNotes
+                notes={notes}
+                read={!!text.trim() && usable && !notes.length}
+              />
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: 1,
+            }}
+          >
+            {onPasteAsWritten && (
+              <Button
+                variant="text"
+                color="inherit"
+                onClick={onPasteAsWritten}
+                sx={{ mr: 'auto', color: 'text.secondary' }}
+              >
+                {t('teamOpt.gcsim.pasteAsWritten', 'Paste it as written')}
+              </Button>
+            )}
+            {replaces && usable && (
+              <Typography sx={{ ...type.label, mr: { sm: 0.5 } }}>
+                {t(
+                  'teamOpt.gcsim.replaces',
+                  'Replaces the rotation in the box (Discard draft brings it back)'
+                )}
+              </Typography>
+            )}
+            <Button variant="text" color="inherit" onClick={onClose}>
+              {t('teamOpt.gcsim.cancel', 'Cancel')}
+            </Button>
+            <Button
+              variant="contained"
+              disabled={!usable}
+              sx={usable ? giCtaSx : undefined}
+              onClick={() => onUse({ rotation, opener })}
+            >
+              {t('teamOpt.gcsim.use', 'Use this rotation')}
+            </Button>
+          </Box>
+        </CardContent>
+      </CardThemed>
+    </ModalWrapper>
+  )
+}
+
+/** Who each of the script's names is (or that they are not in the team) */
+function GcsimNames({
+  conversion,
+  names,
+}: {
+  conversion: GcsimConversion
+  names: readonly RotationMember[]
+}) {
+  const { t } = useTranslation('page_team')
+  if (!conversion.names.length) return null
+  return (
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+      {conversion.names.map(({ written, characterKey }) => {
+        const member = names.find((n) => n.characterKey === characterKey)
+        return (
+          <Box
+            key={written}
+            sx={(theme) => ({
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.75,
+              pl: member ? 0.375 : 1,
+              pr: 1,
+              py: 0.375,
+              borderRadius: 99,
+              fontSize: 12.5,
+              bgcolor: alpha(
+                member
+                  ? theme.palette.text.primary
+                  : theme.palette.warning.main,
+                member ? 0.06 : 0.12
+              ),
+              color: member ? 'text.primary' : 'warning.main',
+            })}
+          >
+            {member && (
+              <MemberAvatar characterKey={member.characterKey} size={20} />
+            )}
+            <Box component="span" sx={{ fontFamily: CODE_FONT }}>
+              {written}
+            </Box>
+            <Box component="span" sx={{ color: 'text.secondary' }}>
+              {member
+                ? `→ ${member.name}`
+                : t('teamOpt.gcsim.notInTeam', 'not in this team')}
+            </Box>
+          </Box>
+        )
+      })}
+    </Box>
+  )
+}
+
+/** What was read differently, by line; or that all of it was read as written */
+function GcsimNotes({
+  notes,
+  read,
+}: {
+  notes: GcsimConversion['notes']
+  read: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  if (read)
+    return (
+      <Typography
+        sx={{
+          ...type.label,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          color: 'success.main',
+        }}
+      >
+        <CheckCircleOutlineIcon sx={{ fontSize: 16 }} />
+        {t('teamOpt.gcsim.allRead', 'All of it was read as written.')}
+      </Typography>
+    )
+  if (!notes.length) return null
+  return (
+    <Box
+      component="section"
+      aria-label={t('teamOpt.gcsim.notes', 'Read differently')}
+      sx={(theme) => ({
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0.75,
+        p: 1.25,
+        borderRadius: 1.5,
+        bgcolor: alpha(theme.palette.warning.main, 0.07),
+        boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.warning.main, 0.2)}`,
+      })}
+    >
+      <Typography
+        sx={{
+          ...type.label,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          color: 'warning.main',
+        }}
+      >
+        <WarningAmberRoundedIcon sx={{ fontSize: 16 }} />
+        {t('teamOpt.gcsim.notesTitle', {
+          defaultValue_one: '{{count}} thing read differently',
+          defaultValue_other: '{{count}} things read differently',
+          count: notes.length,
+        })}
+      </Typography>
+      <Box
+        component="ul"
+        sx={{
+          m: 0,
+          pl: 0,
+          listStyle: 'none',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0.5,
+          maxHeight: 220,
+          overflowY: 'auto',
+        }}
+      >
+        {notes.map((note) => (
+          <Box
+            component="li"
+            key={`${note.line}|${note.text}`}
+            sx={{ display: 'flex', gap: 1, fontSize: 13, lineHeight: 1.45 }}
+          >
+            <Box
+              component="span"
+              sx={{
+                flexShrink: 0,
+                minWidth: 52,
+                color: 'text.secondary',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {note.line !== undefined
+                ? t('teamOpt.gcsim.line', {
+                    defaultValue: 'Line {{line}}',
+                    line: note.line,
+                  })
+                : ''}
+            </Box>
+            <Box
+              component="span"
+              sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+            >
+              {note.text}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  )
+}

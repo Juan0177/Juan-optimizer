@@ -22,6 +22,7 @@ import {
   actionFrameDefaults,
   isSacrificialWeapon,
   kitModels,
+  looksLikeGcsim,
   REACTION_NAMES,
   STEADY_COUNTED,
   STEADY_REPEATS,
@@ -87,6 +88,7 @@ import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
+import { GcsimImportDialog } from './GcsimImport'
 import { MemberAvatar } from './MemberAvatar'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
@@ -777,6 +779,11 @@ function WriterModal({
       ? insertWord(openerRef.current, openerText, word, setOpenerText)
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
+  // Import from gcsim: its text, and where a paste into the rotation box would have gone
+  const [gcsim, setGcsim] = useState<{
+    text: string
+    paste?: { before: string; after: string }
+  }>()
   const [timing, setTiming] = useState(() =>
     parseTiming(readStored(database, timingKey(rid)))
   )
@@ -1512,6 +1519,19 @@ function WriterModal({
                         <Button
                           size="small"
                           color="inherit"
+                          aria-haspopup="dialog"
+                          onClick={() => setGcsim({ text: '' })}
+                          sx={{
+                            fontSize: 12.5,
+                            whiteSpace: 'nowrap',
+                            color: gcsim ? 'primary.main' : 'text.secondary',
+                          }}
+                        >
+                          {t('teamOpt.gcsim.button', 'From gcsim')}
+                        </Button>
+                        <Button
+                          size="small"
+                          color="inherit"
                           aria-expanded={syntaxOpen}
                           aria-controls="rotation-syntax"
                           onClick={() => setSyntaxOpen((open) => !open)}
@@ -1541,6 +1561,20 @@ function WriterModal({
                     inputRef={inputRef}
                     active={target === 'loop'}
                     onFocus={() => setTarget('loop')}
+                    onPaste={(e) => {
+                      // (gcsim pasted in: shown converted first)
+                      const pasted = e.clipboardData.getData('text')
+                      if (!looksLikeGcsim(pasted)) return
+                      e.preventDefault()
+                      const { selectionStart, selectionEnd } = e.currentTarget
+                      setGcsim({
+                        text: pasted,
+                        paste: {
+                          before: text.slice(0, selectionStart),
+                          after: text.slice(selectionEnd),
+                        },
+                      })
+                    }}
                   />
                   {openerShown && (
                     <>
@@ -1688,6 +1722,31 @@ function WriterModal({
                     members={members}
                     names={names}
                     constellations={ownTeam.constellations}
+                  />
+                )}
+                {gcsim && (
+                  <GcsimImportDialog
+                    names={names}
+                    initial={gcsim.text}
+                    replaces={
+                      !!text.trim() || (openerShown && !!openerText.trim())
+                    }
+                    onClose={() => setGcsim(undefined)}
+                    onPasteAsWritten={
+                      gcsim.paste &&
+                      (() => {
+                        const { before, after } = gcsim.paste!
+                        setText(`${before}${gcsim.text}${after}`)
+                        setGcsim(undefined)
+                      })
+                    }
+                    onUse={({ rotation, opener }) => {
+                      setText(rotation)
+                      setOpenerText(opener)
+                      setOpenerShown(!!opener.trim())
+                      setTarget('loop')
+                      setGcsim(undefined)
+                    }}
                   />
                 )}
               </Box>
@@ -3186,6 +3245,12 @@ function SyntaxSheet({
           ))}
         </Box>
       </Box>
+      <Typography sx={{ ...type.label }}>
+        {t(
+          'teamOpt.writer.syntax.gcsim',
+          'Coming from gcsim? Paste its config straight into the rotation box, or use From gcsim: it is written out in these words, with what reads differently listed.'
+        )}
+      </Typography>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', opacity: 0.8 }}>
         <Trans
           t={t}
