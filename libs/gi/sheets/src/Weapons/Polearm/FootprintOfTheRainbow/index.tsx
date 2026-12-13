@@ -11,7 +11,7 @@ const sheet: IWeaponSheet = {
     {
       value: condAfterSkill,
       path: condAfterSkillPath,
-      header: headerTemplate(key, st('cond')),
+      header: headerTemplate(key, st('conditional')),
       name: st('afterUse.skill'),
       states: {
         on: {
