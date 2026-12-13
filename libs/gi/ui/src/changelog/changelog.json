@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.84.2",
+    "date": "2026-12-14",
+    "fixed": [
+      "7.4 beta: Enlightened Xiao's C2 now gets its CRIT DMG stacks from Bane of All Evil's HP drain, and his C6 lets him use his Skill freely for 1 s after Feathered Fight is spent."
+    ]
+  },
+  {
     "version": "1.84.1",
     "date": "2026-12-13",
     "fixed": [
