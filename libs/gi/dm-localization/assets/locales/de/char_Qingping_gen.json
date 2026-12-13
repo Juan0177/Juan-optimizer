@@ -73,7 +73,7 @@
   "burst": {
     "name": "Phönixflügel-Formation",
     "description": {
-      "0": "Führt einen Spielzug mit dem Schwung eines flügelschlagenden Phönix aus, zerschmettert die schwarzen Spielsteine und verursacht <cryo>Kryo-Flächenschaden</cryo>. Steht in der Nähe ein <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Spielbrett</strong></tooltip>, werden zusätzlich mehrere <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>weiße Steine</strong></tooltip> gesetzt."
+      "0": "Führt einen Spielzug mit dem Schwung eines flügelschlagenden Phönix aus, zerschmettert die schwarzen Spielsteine und verursacht <cryo>Kryo-Flächenschaden</cryo>. Steht in der Nähe ein <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Spielbrett</strong></tooltip>, werden zusätzlich mehrere <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>weiße Steine</strong></tooltip> gesetzt."
     },
     "skillParams": {
       "0": "Fähigkeits-SCH",

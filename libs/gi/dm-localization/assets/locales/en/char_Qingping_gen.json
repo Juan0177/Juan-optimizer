@@ -16,7 +16,7 @@
       },
       "plunging": {
         "0": "<strong>Plunging Attack</strong>",
-        "1": "Calling upon the might of Cryo, plunges towards the ground from mid-air, damaging all opponents along the path. Deals <<cryo>AoE Cryo DMG</cryo> upon impact with the ground."
+        "1": "Calling upon the might of Cryo, plunges towards the ground from mid-air, damaging all opponents along the path. Deals <cryo>AoE Cryo DMG</cryo> upon impact with the ground."
       }
     },
     "skillParams": {
@@ -71,10 +71,10 @@
     },
     "skillParams": {
       "0": "Skill DMG",
-      "1": "Invigorate DMG",
-      "2": "Blackstone DMG Bonus",
-      "3": "Active Character Whitestone Drop Interval",
-      "4": "Off-Field Character Whitestone Drop Interval",
+      "1": "Capture DMG",
+      "2": "Black Stone DMG Bonus",
+      "3": "White Stone Drop Interval (Active Character)",
+      "4": "White Stone Drop Interval (Off-Field)",
       "5": "Duration",
       "6": "CD",
       "7": "",
@@ -117,7 +117,7 @@
   "burst": {
     "name": "Phoenix-Wing Formation",
     "description": {
-      "0": "Makes a play akin to a phoenix spreading its wings, culling the black stones and dealing <cryo>AoE Cryo DMG</cryo>. If there is a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> nearby, it will also let fall a number of <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>White Stones</strong></tooltip> upon said board."
+      "0": "Makes a play akin to a phoenix spreading its wings, culling the black stones and dealing <cryo>AoE Cryo DMG</cryo>. If there is a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> nearby, it will also let fall a number of <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stones</strong></tooltip> upon said board."
     },
     "skillParams": {
       "0": "Skill DMG",

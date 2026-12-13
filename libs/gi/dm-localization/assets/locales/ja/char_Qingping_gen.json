@@ -73,7 +73,7 @@
   "burst": {
     "name": "鳳翼の勢",
     "description": {
-      "0": "鳳鳥が羽ばたくがごとき勢いで駒を進め、黒子を打ち取り、<cryo>氷元素範囲ダメージ</cryo>を与える。近くに<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>が存在する場合、さらにその中に<tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>白子</strong></tooltip>を数枚落とす。"
+      "0": "鳳鳥が羽ばたくがごとき勢いで駒を進め、黒子を打ち取り、<cryo>氷元素範囲ダメージ</cryo>を与える。近くに<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>が存在する場合、さらにその中に<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>を数枚落とす。"
     },
     "skillParams": {
       "0": "スキルダメージ",

@@ -73,7 +73,7 @@
   "burst": {
     "name": "Thế Cánh Phượng",
     "description": {
-      "0": "Đi quân với thế phượng hoàng vỗ cánh, đánh hạ quân đen và gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>. Nếu ở gần có <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>, thì còn thả thêm vài <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Quân Trắng</strong></tooltip> vào trong đó."
+      "0": "Đi quân với thế phượng hoàng vỗ cánh, đánh hạ quân đen và gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>. Nếu ở gần có <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>, thì còn thả thêm vài <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> vào trong đó."
     },
     "skillParams": {
       "0": "Sát Thương Kỹ Năng",

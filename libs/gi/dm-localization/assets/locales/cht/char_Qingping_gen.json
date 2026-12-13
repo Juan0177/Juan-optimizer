@@ -73,7 +73,7 @@
   "burst": {
     "name": "鳳翼勢",
     "description": {
-      "0": "以鳳鳥振翅之勢行棋，撲殺黑子，並造成<cryo>冰元素範圍傷害</cryo>。若附近存在<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>，則還會在其中落下數枚<tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>白子</strong></tooltip>。"
+      "0": "以鳳鳥振翅之勢行棋，撲殺黑子，並造成<cryo>冰元素範圍傷害</cryo>。若附近存在<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>，則還會在其中落下數枚<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>。"
     },
     "skillParams": {
       "0": "技能傷害",
