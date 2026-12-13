@@ -73,7 +73,9 @@ function RotationEnergyNote({ statFilters }: { statFilters: StatFilters }) {
   if (!rotation?.scope || !rotation.target) return null
   // (100% or less: every build has it, no minimum)
   const rotationEr =
-    erRequirement && erRequirement.min > 1 + 1e-9 ? erRequirement.min : undefined
+    erRequirement && erRequirement.min > 1 + 1e-9
+      ? erRequirement.min
+      : undefined
   const ownEr = Math.max(
     ...(statFilters[ER_PATH] ?? [])
       .filter((f) => !f.disabled)
