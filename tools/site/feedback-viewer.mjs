@@ -376,7 +376,8 @@ box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1px var(--line2);display:none}
 <div class="toast" id="toast"></div>
 <script>
 const KINDS={bug:{label:'Bug',color:'var(--bug)'},idea:{label:'Idea',color:'var(--idea)'},other:{label:'Other',color:'var(--other)'}}
-const STATUS={new:'New',seen:'Seen',done:'Done'}
+const STATUS={new:'New',seen:'Seen',deferred:'Deferred',done:'Done'}
+const closed=(st)=>st==='done'||st==='deferred'
 let data={items:[],state:{}},sel,filter={kind:'all',status:'open',site:'all',q:''}
 const $=(id)=>document.getElementById(id)
 const esc=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
@@ -388,7 +389,7 @@ const siteName=(s)=>s?s.replace(/^www\./,''):'unknown'
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 function visible(){const q=filter.q.toLowerCase();return data.items.filter((x)=>{
  if(filter.kind!=='all'&&x.kind!==filter.kind)return false
- const st=statusOf(x.key);if(filter.status==='open'&&st==='done')return false;if(filter.status!=='open'&&filter.status!=='all'&&st!==filter.status)return false
+ const st=statusOf(x.key);if(filter.status==='open'&&closed(st))return false;if(filter.status!=='open'&&filter.status!=='all'&&st!==filter.status)return false
  if(filter.site!=='all'&&siteName(x.site)!==filter.site)return false
  if(q&&![x.message,x.page,x.contact,x.version,x.site].join(' ').toLowerCase().includes(q))return false;return true})}
 function facet(id,options,key){$(id).innerHTML=options.map(([v,label,n,color])=>'<button class="f'+(filter[key]===v?' on':'')+'" data-k="'+key+'" data-v="'+esc(v)+'">'+
@@ -396,13 +397,14 @@ function facet(id,options,key){$(id).innerHTML=options.map(([v,label,n,color])=>
 function render(){
  const all=data.items,count=(f)=>all.filter(f).length
  facet('kinds',[['all','All',all.length],...Object.entries(KINDS).map(([k,v])=>[k,v.label,count((x)=>x.kind===k),v.color])],'kind')
- facet('statuses',[['open','Open',count((x)=>statusOf(x.key)!=='done')],['new','New',count((x)=>statusOf(x.key)==='new')],
-  ['seen','Seen',count((x)=>statusOf(x.key)==='seen')],['done','Done',count((x)=>statusOf(x.key)==='done')],['all','All',all.length]],'status')
+ facet('statuses',[['open','Open',count((x)=>!closed(statusOf(x.key)))],['new','New',count((x)=>statusOf(x.key)==='new')],
+  ['seen','Seen',count((x)=>statusOf(x.key)==='seen')],['deferred','Deferred',count((x)=>statusOf(x.key)==='deferred')],
+  ['done','Done',count((x)=>statusOf(x.key)==='done')],['all','All',all.length]],'status')
  const sites=[...new Set(all.map((x)=>siteName(x.site)))].sort()
  facet('sites',[['all','All sites',all.length],...sites.map((s)=>[s,s,count((x)=>siteName(x.site)===s)])],'site')
  const list=visible()
  $('cards').innerHTML=list.length?list.map((x)=>{const k=KINDS[x.kind]??KINDS.other,st=statusOf(x.key)
-  return '<button class="card'+(x.key===sel?' sel':'')+(st==='done'?' done':'')+'" role="option" data-key="'+esc(x.key)+'">'+
+  return '<button class="card'+(x.key===sel?' sel':'')+(closed(st)?' done':'')+'" role="option" data-key="'+esc(x.key)+'">'+
   '<div class="top"><span class="kind" style="color:'+k.color+'">'+(st==='new'?'<span class="new"></span>':'')+k.label+'</span>'+
   '<span>'+ago(x.at)+'</span>'+(x.images?'<span class="chip">▣ '+x.images+'</span>':'')+(x.crash?'<span class="chip" title="Sent from the crash screen" style="color:var(--bug)">crash</span>':'')+(x.context?'<span class="chip" title="Page details">ⓘ</span>':'')+(x.data?'<span class="chip" title="Their data ('+Math.round(x.data/1024)+' KB gzipped)">data</span>':'')+(x.contact?'<span class="chip">@'+esc(x.contact)+'</span>':'')+
   '<span class="right">'+esc(siteName(x.site))+'</span></div><div class="msg">'+esc(x.message)+'</div></button>'}).join('')
@@ -425,7 +427,8 @@ async function renderDetail(){const x=data.items.find((i)=>i.key===sel);const d=
   (x.build?'<dt>Build</dt><dd>'+esc(x.build)+'</dd>':'')+(x.browser?'<dt>Browser</dt><dd>'+esc(x.browser)+'</dd>':'')+
   '<dt>Key</dt><dd>'+esc(x.key)+'</dd></dl>'+
   (x.context?'<div class="ctx" id="ctx">'+(x.key in ctxOf?renderContext(ctxOf[x.key],x):'<h3>Page details</h3><div class="box" style="color:var(--faint)">Loading…</div>')+'</div>':'')+
-  '<div class="actions">'+(st!=='done'?'<button class="btn gold" data-act="done">✓ Mark done</button>':'<button class="btn" data-act="new">Reopen</button>')+
+  '<div class="actions">'+(st!=='done'?'<button class="btn gold" data-act="done">✓ Mark done</button>':'')+
+  (closed(st)?'<button class="btn" data-act="new">Reopen</button>':'<button class="btn" data-act="deferred">Defer</button>')+
   (st==='new'?'<button class="btn" data-act="seen">Mark seen</button>':'')+
   (x.contact?'<button class="btn" data-act="copy">Copy Discord name</button>':'')+'<button class="btn" data-act="copymsg">Copy message</button>'+
   '<button class="btn danger" data-act="delete" style="margin-left:auto">Delete</button></div>'
@@ -509,7 +512,7 @@ document.addEventListener('click',async(e)=>{const f=e.target.closest('.f');if(f
  const img=e.target.closest('.shots img');if(img&&img.src){const l=$('lightbox');l.querySelector('img').src=img.src;l.classList.add('on');return}
  if(e.target.closest('#lightbox')){$('lightbox').classList.remove('on');return}
  const a=e.target.closest('[data-act]');if(!a)return;const x=data.items.find((i)=>i.key===sel);if(!x)return
- if(a.dataset.act==='done'||a.dataset.act==='seen'||a.dataset.act==='new')return setStatus(x.key,a.dataset.act)
+ if(['done','seen','new','deferred'].includes(a.dataset.act))return setStatus(x.key,a.dataset.act)
  if(a.dataset.act==='copy'){navigator.clipboard.writeText(x.contact);return toast('Copied '+x.contact)}
  if(a.dataset.act==='copymsg'){navigator.clipboard.writeText(x.message);return toast('Message copied')}
  if(a.dataset.act==='copyctx'){navigator.clipboard.writeText(JSON.stringify(ctxOf[x.key],null,1));return toast('Details copied')}
