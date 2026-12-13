@@ -68,6 +68,8 @@ export function toSteps(items: Item[], note: Note): Step[] {
     }
     return undefined
   }
+  // (an action whose first word a check before it took: "[Q? : N1 Q]")
+  const taken = new Set<number>()
   items.forEach((item, i) => {
     if (item.kind === 'wait') {
       const step = steps.at(-1)
@@ -86,12 +88,53 @@ export function toSteps(items: Item[], note: Note): Step[] {
         add(item.member, ['swap'])
         return
       }
-      add(item.member, item.tokens)
+      add(item.member, taken.has(i) ? item.tokens.slice(1) : item.tokens)
       return
     }
     const group = checkWord(item)
     if (group) {
       add(item.member, [group], false)
+      return
+    }
+    const played = (items: Item[]) =>
+      items.flatMap((it) =>
+        it.kind === 'act'
+          ? it.tokens
+              .filter((t) => !t.endsWith('?'))
+              .map((t) => `${it.member.characterKey} ${t}`)
+          : it.kind === 'wait'
+            ? [it.token]
+            : ['check']
+      )
+    const what = item.action === 'Q' ? 'Burst' : 'Skill'
+    // nothing while ready, then that Skill or Burst ("if !.x.burst.ready { x attack; } x burst;"):
+    // exactly "[Q? : N1 Q]"
+    const next = items[i + 1]
+    const lead = next?.kind === 'act' ? next.tokens[0] : undefined
+    if (
+      !played(item.ready).length &&
+      played(item.otherwise).length &&
+      ownedBy(item.member, item.otherwise) &&
+      next?.kind === 'act' &&
+      next.member === item.member &&
+      lead &&
+      (item.action === 'Q' ? lead === 'Q' : isSkill(lead))
+    ) {
+      const otherwise = joined(wordsOf(item.otherwise))
+      add(item.member, [`[${lead}? : ${otherwise.join(' ')} ${lead}]`], false)
+      taken.add(i + 1)
+      return
+    }
+    // nothing while ready ("if !.x.burst.ready { x attack; }"): the rest, always
+    if (!played(item.ready).length) {
+      if (played(item.otherwise).length) {
+        note(
+          item.line,
+          `${item.member.name}'s ${what} check: what it plays while not ready is always played`
+        )
+        for (const step of toSteps(item.otherwise, note))
+          add(step.member, step.words, false)
+      }
       return
     }
     // a check whose branch others play too: the branch, its Skill or Burst only when ready
@@ -109,16 +152,6 @@ export function toSteps(items: Item[], note: Note): Step[] {
       }
     })
     // (exact when "else" is the branch without that Skill or Burst: "{ x skill, burst } else { x skill }")
-    const played = (items: Item[]) =>
-      items.flatMap((it) =>
-        it.kind === 'act'
-          ? it.tokens
-              .filter((t) => !t.endsWith('?'))
-              .map((t) => `${it.member.characterKey} ${t}`)
-          : it.kind === 'wait'
-            ? [it.token]
-            : ['check']
-      )
     const exact =
       marked && played(ready).join(',') === played(item.otherwise).join(',')
     const elseIf =
@@ -128,7 +161,7 @@ export function toSteps(items: Item[], note: Note): Step[] {
     if (!exact)
       note(
         item.line,
-        `${item.member.name}'s ${item.action === 'Q' ? 'Burst' : 'Skill'} check spans other actions: its branch is played with ${item.action}?${
+        `${item.member.name}'s ${what} check spans other actions: its branch is played with ${item.action}?${
           !item.otherwise.length
             ? ''
             : elseIf
@@ -145,25 +178,35 @@ export function toSteps(items: Item[], note: Note): Step[] {
   return steps
 }
 
-/** A ready check as one word, when only its member plays it: "Q?", "Q?/N1", "[Q? E : E E]" */
-function checkWord(item: Extract<Item, { kind: 'check' }>): string | undefined {
-  const own = (items: Item[]) =>
-    items.every(
-      (it) =>
-        it.kind === 'wait' || (it.kind === 'act' && it.member === item.member)
-    )
-  if (!own(item.ready) || !own(item.otherwise)) return undefined
-  const words = (items: Item[]) =>
-    items.flatMap((it) =>
+/** Whether only this member plays these (and waits) */
+const ownedBy = (member: RotationMember, items: Item[]) =>
+  items.every(
+    (it) => it.kind === 'wait' || (it.kind === 'act' && it.member === member)
+  )
+
+/** The words these play, a swap left out */
+const wordsOf = (items: Item[]) =>
+  items
+    .flatMap((it) =>
       it.kind === 'act' ? it.tokens : it.kind === 'wait' ? [it.token] : []
     )
-  const join = (list: string[]) => {
-    const out: string[] = []
-    for (const word of list) pushWord(out, word)
-    return out
-  }
-  const ready = join(words(item.ready).filter((w) => w !== 'swap'))
-  const otherwise = join(words(item.otherwise).filter((w) => w !== 'swap'))
+    .filter((w) => w !== 'swap')
+
+const joined = (list: string[]) => {
+  const out: string[] = []
+  for (const word of list) pushWord(out, word)
+  return out
+}
+
+/** A ready check as one word, when only its member plays it: "Q?", "Q?/N1", "[Q? E : E E]" */
+function checkWord(item: Extract<Item, { kind: 'check' }>): string | undefined {
+  if (
+    !ownedBy(item.member, item.ready) ||
+    !ownedBy(item.member, item.otherwise)
+  )
+    return undefined
+  const ready = joined(wordsOf(item.ready))
+  const otherwise = joined(wordsOf(item.otherwise))
   const lead = ready[0]
   if (!lead || !(item.action === 'Q' ? lead === 'Q' : isSkill(lead)))
     return undefined

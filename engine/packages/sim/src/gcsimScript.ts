@@ -126,7 +126,8 @@ function tokenize(text: string): Token[] {
       let j = i + 1
       while (j < n && !'"“”\n'.includes(text[j])) j++
       tokens.push({ type: 'string', value: text.slice(i + 1, j), line })
-      i = j + 1
+      // (an unclosed quote ends at the line's end; the new line is still counted)
+      i = text[j] === '\n' ? j : j + 1
     } else if (c === '.' && /[A-Za-z_]/.test(text[i + 1] ?? '')) {
       // (a field's names may hold "-" and "%", as gcsim's do: ".status.xianyun-airborne-buff")
       const m = /^(?:\.[A-Za-z_][\w%-]*)+/.exec(text.slice(i))!
@@ -163,9 +164,23 @@ const PRECEDENCE: Record<string, number> = {
   '%': 6,
 }
 
+/** Blocks and brackets inside each other, at most (deeper reads as a mistake, not a crash) */
+const MOST_NESTED = 100
+
 class Reader {
   private i = 0
+  private nested = 0
   constructor(private readonly tokens: Token[]) {}
+
+  inside<T>(read: () => T): T {
+    if (++this.nested > MOST_NESTED)
+      throw new ScriptError(this.peek().line, 'nested too deeply')
+    try {
+      return read()
+    } finally {
+      this.nested--
+    }
+  }
 
   peek(k = 0) {
     return this.tokens[Math.min(this.i + k, this.tokens.length - 1)]
@@ -219,10 +234,12 @@ class Reader {
   }
 
   block(): GcsimStmt[] {
-    this.expect('{')
-    const body = this.statements('}')
-    this.expect('}')
-    return body
+    return this.inside(() => {
+      this.expect('{')
+      const body = this.statements('}')
+      this.expect('}')
+      return body
+    })
   }
 
   end() {
@@ -453,6 +470,10 @@ class Reader {
   }
 
   expression(min = 0): GcsimExpr {
+    return this.inside(() => this.binary(min))
+  }
+
+  binary(min: number): GcsimExpr {
     let left = this.unary()
     for (;;) {
       const token = this.peek()
@@ -472,7 +493,7 @@ class Reader {
   unary(): GcsimExpr {
     if (this.is('!') || this.is('-')) {
       const op = this.next().value
-      return { kind: 'unary', op, arg: this.unary() }
+      return { kind: 'unary', op, arg: this.inside(() => this.unary()) }
     }
     return this.primary()
   }

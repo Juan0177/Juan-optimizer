@@ -472,6 +472,108 @@ for let i = 0; i < 4; i = i + 1 {
     expect(whole.rotation).toContain('Xingqiu N2 W4f')
   })
 
+  it('says only what the passes it uses read differently', () => {
+    const result = convert(
+      `for let i = 0; i < 9; i = i + 1 {
+  xiangling skill;
+  if i == 3 { if .status.foo > 0 { bennett burst; } }
+}`,
+      names(['Xiangling', 'Bennett'])
+    )
+    expect(result.rotation).toBe('Xiangling E')
+    expect(result.notes).toEqual([])
+  })
+
+  it('keeps a function’s break and return inside it', () => {
+    const result = convert(
+      `fn f() { xiangling skill; break; xiangling burst; }
+for let i = 0; i < 4; i = i + 1 { f(); bennett burst; }`,
+      names(['Xiangling', 'Bennett'])
+    )
+    expect(result.rotation).toBe('Xiangling E -> Bennett Q -> Xiangling')
+  })
+
+  it('reads "while ready" as a ready check, and a branch only for not ready as always played', () => {
+    const team = names(['Bennett', 'Xiangling'])
+    const loop = convert(
+      'for { while .bennett.burst.ready { bennett burst; } xiangling skill; }',
+      team
+    )
+    expect(loop.rotation).toBe('Bennett Q? -> Xiangling E -> Bennett')
+    expect(loop.notes.map((n) => n.text)).toEqual([
+      'while .bennett.burst.ready: played once, when ready',
+    ])
+    // (a filler while not ready, then that Burst: exact)
+    for (const [text, words] of [
+      [
+        'if !.bennett.burst.ready { bennett attack:2; }\nbennett burst, skill;',
+        'Bennett [Q? : N2 Q] E',
+      ],
+      [
+        'if !.bennett.skill.ready { bennett attack; delay(10); }\nbennett skill[hold=1];',
+        'Bennett [hE? : N1 W10f hE]',
+      ],
+    ] as const) {
+      const filler = convert(text, team)
+      expect(filler.rotation, text).toBe(words)
+      expect(filler.notes, text).toEqual([])
+      readsClean(filler.rotation, team)
+    }
+    const notReady = convert(
+      'if !.bennett.burst.ready { bennett attack; } else { }\nxiangling skill;',
+      team
+    )
+    expect(notReady.rotation).toBe('Bennett N1 -> Xiangling E -> Bennett')
+    expect(notReady.notes.map((n) => n.text)).toEqual([
+      "Bennett's Burst check: what it plays while not ready is always played",
+    ])
+    // (nothing either way: nothing, and no note about it)
+    expect(
+      convert('if .bennett.burst.ready { yelan burst; }', team).notes.map(
+        (n) => n.text
+      )
+    ).toEqual(['"yelan" is not in this team: its actions are left out'])
+  })
+
+  it('counts lines past an unclosed quote, and reads deep nesting as a mistake without throwing', () => {
+    const team = names(['Xiangling'])
+    expect(
+      convert('print("open\nxiangling skill;\n@', team).notes.at(-1)
+    ).toEqual({ line: 3, text: '"@" is not gcsim (read up to here)' })
+    for (const deep of [
+      '{'.repeat(5000),
+      `let x = ${'('.repeat(5000)}1;`,
+      `let x = ${'!'.repeat(5000)}1;`,
+    ]) {
+      const result = convert(
+        `xiangling skill;
+${deep}`,
+        team
+      )
+      expect(result.rotation).toBe('Xiangling E')
+      expect(result.notes.map((n) => n.text)).toEqual([
+        'nested too deeply (read up to here)',
+      ])
+    }
+  })
+
+  it('says once when a script runs too long', () => {
+    const loop = (v: string, inner: string) =>
+      `for let ${v} = 0; ${v} < 30; ${v} = ${v} + 1 { ${inner} }`
+    const result = convert(
+      loop('a', loop('b', loop('c', loop('d', 'xiangling attack;')))),
+      names(['Xiangling'])
+    )
+    expect(
+      result.notes.filter((n) => n.text.includes('runs too long'))
+    ).toEqual([
+      {
+        line: undefined,
+        text: 'the script runs too long: the rest is left out',
+      },
+    ])
+  })
+
   it('stops a runaway script', () => {
     const result = convert(
       'let n = 0;\nfn f() { n = n + 1; f(); }\nf();\nxiangling skill;',

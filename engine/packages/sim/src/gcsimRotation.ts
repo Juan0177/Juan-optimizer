@@ -313,7 +313,7 @@ class Player {
   run(body: GcsimStmt[], env: Env, out: Item[]): Flow {
     for (const s of body) {
       if (++this.steps > MOST_STEPS) {
-        this.note(s.line, 'the script runs too long: the rest is left out')
+        this.note(undefined, 'the script runs too long: the rest is left out')
         return 'return'
       }
       const flow = this.statement(s, env, out)
@@ -415,6 +415,24 @@ class Player {
               ? true
               : this.condition(s.cond!, env, s.line)
           if (c === false) return 'normal'
+          // ("while .x.burst.ready { … }": a ready check, played once)
+          if (typeof c === 'object' && !c.negated && !this.waitsOnly(s.body)) {
+            this.note(
+              s.line,
+              `${s.kind} ${shortText(s.cond!)}: played once, when ready`
+            )
+            return this.statement(
+              {
+                line: s.line,
+                kind: 'if',
+                cond: s.cond!,
+                body: s.body,
+                otherwise: [],
+              },
+              env,
+              out
+            )
+          }
           const followed = c === true
           if (!followed) {
             // (waiting for something, "while !.x.skill.ready { wait(1); }": our sim waits by itself)
@@ -518,9 +536,10 @@ class Player {
         inner.set(p, e.args[i] && this.value(e.args[i], env))
       )
       this.depth++
-      const flow = this.run(fn.body, inner, out)
+      this.run(fn.body, inner, out)
       this.depth--
-      return flow === 'return' ? 'normal' : flow
+      // (a function's return, break or continue stays in it)
+      return 'normal'
     }
     this.note(line, `${e.name}(…): left out`)
     return 'normal'
@@ -565,7 +584,10 @@ export function gcsimRotation(
     if (player.acts(top.slice(main + 1)))
       player.note(top[main + 1].line, 'actions after the loop are left out')
     if (loop.kind === 'for' && loop.init) player.run([loop.init], env, opener)
-    // gcsim's first passes, one by one (a pass that depends on the loop's count differs)
+    // gcsim's first passes, one by one (a pass that depends on the loop's count differs); each
+    // pass's notes kept apart, for only the passes used to say theirs
+    const before = player.notes.splice(0)
+    const passNotes: GcsimNote[][] = []
     const passes: Item[][] = []
     for (let pass = 0; pass < 4; pass++) {
       const cond =
@@ -576,29 +598,44 @@ export function gcsimRotation(
       const out: Item[] = []
       const flow = player.run(loop.body, env, out)
       passes.push(out)
+      passNotes.push(player.notes.splice(0))
       if (flow === 'break' || flow === 'return') break
       if (loop.kind === 'for' && loop.post) player.run([loop.post], env, [])
     }
-    const texts = passes.map((p) => textOf(toSteps(p, note), false))
+    const texts = passes.map((p) =>
+      textOf(
+        toSteps(p, () => undefined),
+        false
+      )
+    )
     const pre = opener
-    if (passes.length <= 1) rotation = passes[0] ?? []
-    else if (passes.length === 2 || texts[1] === texts[2]) {
+    let used: number[]
+    if (passes.length <= 1) {
+      rotation = passes[0] ?? []
+      used = [0]
+    } else if (passes.length === 2 || texts[1] === texts[2]) {
       rotation = passes[1]
       opener =
         texts[0] === texts[1] && !pre.length ? [] : [...pre, ...passes[0]]
+      used = opener.length ? [0, 1] : [1]
     } else if (texts[0] === texts[2] && !pre.length) {
       // (passes alternating: two as one rotation, from the first)
       rotation = [...passes[0], ...passes[1]]
       opener = []
+      used = [0, 1]
     } else {
       rotation = [...passes[1], ...passes[2]]
       opener = [...pre, ...passes[0]]
-      if (passes.length > 3 && texts[3] !== texts[1])
-        player.note(
-          loop.line,
-          'the loop changes every pass: its 2nd and 3rd passes are the rotation'
-        )
+      used = [0, 1, 2]
     }
+    player.notes.push(...before)
+    for (const k of used)
+      for (const n of passNotes[k] ?? []) player.note(n.line, n.text)
+    if (used.length === 3 && passes.length > 3 && texts[3] !== texts[1])
+      player.note(
+        loop.line,
+        'the loop changes every pass: its 2nd and 3rd passes are the rotation'
+      )
   }
   const rotationText = textOf(toSteps(rotation, note), true)
   const openerText = textOf(toSteps(opener, note), false)
