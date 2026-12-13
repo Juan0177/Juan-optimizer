@@ -150,9 +150,40 @@ interface XiaoState {
   feathered: number[]
   /** Enlightened C1: its Energy's 15 s cooldown ends */
   c1Ready: number
+  /** Enlightened C2: each CRIT DMG stack's expiry frame */
+  c2Stacks: number[]
+  /** Enlightened C6: until this frame his Skill ignores its cooldown (no charge used) */
+  c6FreeUntil: number
   /** Grand Accord's 50 Energy, once per combat */
   grandAccordEnergy: boolean
 }
+
+/** Enlightened C2 (game text; no reference sim yet): 25% CRIT DMG for 15 s per DMG taken, 3 stacks */
+const C2_FRAMES = 900
+const C2_MAX = 3
+
+/**
+ * Enlightened C2: DMG he takes on the field gives a CRIT DMG stack (the oldest goes at 3). Bane of
+ * All Evil's HP drain counts as DMG taken (player report: in game it gives the stacks)
+ */
+function gainC2(ctx: SimContext, s: XiaoState) {
+  if (!betaKits || ctx.constellation('Xiao') < 2) return
+  s.c2Stacks = s.c2Stacks.filter((end) => end > ctx.now)
+  if (s.c2Stacks.length >= C2_MAX) s.c2Stacks.shift()
+  s.c2Stacks.push(ctx.now + C2_FRAMES)
+  ctx.state('Xiao', ['Xiao', 'c2CritStack'], `${s.c2Stacks.length}`)
+  ctx.at(C2_FRAMES, (c) => {
+    s.c2Stacks = s.c2Stacks.filter((end) => end > c.now)
+    c.state(
+      'Xiao',
+      ['Xiao', 'c2CritStack'],
+      s.c2Stacks.length ? `${s.c2Stacks.length}` : ''
+    )
+  })
+}
+
+/** Enlightened C6: "for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD" */
+const C6_FREE_FRAMES = 60
 
 /** Enlightenment: Lazuli (game text; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
 const FEATHERED_FRAMES = 720
@@ -208,7 +239,12 @@ function spendFeathered(ctx: SimContext, s: XiaoState) {
         label: 'Feathered Fight (C6)',
       })
   }
-  if (c >= 6) ctx.resetCooldown('skill', 1, 'Xiao')
+  // C6: a Skill charge, and for the next 1 s his Skill ignores its cooldown (kqmsim's C6 status:
+  // no charge used, no cooldown)
+  if (c >= 6) {
+    ctx.resetCooldown('skill', 1, 'Xiao')
+    s.c6FreeUntil = ctx.now + C6_FREE_FRAMES
+  }
   if (c >= 1 && ctx.now >= s.c1Ready) {
     s.c1Ready = ctx.now + 900
     flatEnergy(ctx, 0, 30, 'Xiao C1 (Feathered Fight)', { owner: 'Xiao' })
@@ -230,8 +266,17 @@ export const kit = defineKit({
     a1HitReady: -1,
     feathered: [],
     c1Ready: -1,
+    c2Stacks: [],
+    c6FreeUntil: -1,
     grandAccordEnergy: false,
   }),
+  // (Enlightened C6: a Skill in its free second waits for no charge)
+  cooldownKey: (s: XiaoState, action, now) =>
+    action.kind === 'burst'
+      ? 'burst'
+      : action.kind === 'skill' && now >= s.c6FreeUntil
+        ? 'skill'
+        : undefined,
   // Lemniscatic Wind Cycling: 2 charges (3 at C1), recharged one after another
   charges: (cons) => ({ skill: cons >= 1 ? 3 : 2 }),
   // In Bane of All Evil his jump is the Yaksha's high jump; under Xianyun's Adeptal Assistance his
@@ -296,6 +341,7 @@ export const kit = defineKit({
         )
       }
       case 'skill': {
+        const free = ctx.now < s.c6FreeUntil
         gainFeathered(ctx, s)
         ctx.hit(4, {
           path: ['skill', 'press'],
@@ -322,13 +368,15 @@ export const kit = defineKit({
         })
         return {
           // no particles inside Bane of All Evil (game DevilDash_DropBall_Handler): not a use
-          cooldown: { key: 'skill', frames: 600, ...(inQ && { use: false }) },
+          ...(!free && {
+            cooldown: { key: 'skill', frames: 600, ...(inQ && { use: false }) },
+          }),
           frames: 37,
           framesInto: { normal: 24, skill: 24, burst: 24, dash: 35, swap: 35 },
         }
       }
       case 'burst': {
-        // Bane of All Evil has no damage of its own (its HP drain is not damage). It lasts 15 s and
+        // Bane of All Evil has no damage of its own (its HP drain hits no one). It lasts 15 s and
         // its 57-frame start on his clock (gcsim's hitlag), or until he leaves the field.
         const tok = ctx.now
         s.inQ = true
@@ -355,8 +403,9 @@ export const kit = defineKit({
           ]
         for (let at = 117; at < BANE_FRAMES; at += 60)
           ctx.at(at, (c) => {
-            if (s.inQ && s.qTok === tok)
-              c.drainHp('Xiao', drain, 0, { ofCurrent: true })
+            if (!s.inQ || s.qTok !== tok) return
+            c.drainHp('Xiao', drain, 0, { ofCurrent: true })
+            gainC2(c, s)
           })
         return {
           cooldown: { key: 'burst', frames: 1080, delay: 29 },
@@ -428,7 +477,7 @@ export const kit = defineKit({
   onStart(ctx) {
     if (betaKits && ctx.constellation('Xiao') >= 2)
       ctx.note(
-        'Xiao C2 (Enlightened): the CRIT DMG from hits he takes is not modelled (no enemy attacks).'
+        "Xiao C2 (Enlightened): Bane of All Evil's HP drain counts as DMG he takes (a CRIT DMG stack each second); enemy hits are not modelled."
       )
   },
   onHit(ctx, s: XiaoState, hit) {
