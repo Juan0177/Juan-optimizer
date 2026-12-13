@@ -1020,11 +1020,20 @@ function WriterModal({
   // with the ER calculator's timed method, Energy shown: the play from the start at each build's
   // ER, its Bursts waiting for their Energy (the last rotation of it, or all of it, as shown)
   const [energyOn, setEnergyOn] = useEnergyShown()
+  // (KQM's, at a shown result's builds: played with them, as its timeline plays it, so Favonius
+  // procs count at their CRIT, as the run's Min ER does)
+  const energyArgs = useMemo(
+    () =>
+      isKqm && kqmOverrides
+        ? { ...playArgs, calculation: kqmOverrides }
+        : playArgs,
+    [isKqm, kqmOverrides, playArgs]
+  )
   const {
     energy,
     available: energyAvailable,
     untimed: energyUntimed,
-  } = useEnergyTimeline(teamId, primed ? playArgs : undefined, {
+  } = useEnergyTimeline(teamId, primed ? energyArgs : undefined, {
     primed,
     kqm,
     overrides: kqmOverrides,

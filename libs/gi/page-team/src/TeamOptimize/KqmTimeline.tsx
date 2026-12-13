@@ -62,6 +62,7 @@ import {
   rotationConditions,
   timelineTracks,
 } from './timelineModel'
+import { timelinePlay } from './timelinePlay'
 import {
   focusSx,
   numSx,
@@ -293,7 +294,7 @@ export function KqmTimeline({
         burstEvery: activeBurstEvery,
       } = simInputsRef.current
       void simulateWrittenAsync(
-        {
+        timelinePlay({
           kqm: isKqm,
           text: applied,
           opener,
@@ -306,12 +307,10 @@ export function KqmTimeline({
           teamId,
           gender,
           current,
-          // (the enemy's auras: an attack's window says which were on when it hit)
-          auraTimeline: true,
-          openerWarning: (warning) => warning,
+          overrides,
           // (a Burst every 2nd rotation, as the run plays it)
           ...(activeBurstEvery && { burstEvery: activeBurstEvery }),
-        },
+        }),
         () => cancelled
       )
         .then((next) => {
@@ -328,7 +327,17 @@ export function KqmTimeline({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [simKey, isKqm, applied, opener, database, teamId, gender, current])
+  }, [
+    simKey,
+    isKqm,
+    applied,
+    opener,
+    database,
+    teamId,
+    gender,
+    current,
+    overrides,
+  ])
   const result = played?.result
   const heldGear = played?.gear ?? team.gear
   // with the ER calculator's timed method, Energy shown: the same play from the start at each of
@@ -338,7 +347,7 @@ export function KqmTimeline({
   const energyArgs = useMemo(() => {
     if (!simKey) return undefined
     const { team, names, timing, frameData, burstEvery } = simInputsRef.current
-    return {
+    return timelinePlay({
       kqm: isKqm,
       text: applied,
       opener,
@@ -351,11 +360,20 @@ export function KqmTimeline({
       teamId,
       gender,
       current,
-      auraTimeline: true,
-      openerWarning: (warning: string) => warning,
+      overrides,
       ...(burstEvery && { burstEvery }),
-    }
-  }, [simKey, isKqm, applied, opener, database, teamId, gender, current])
+    })
+  }, [
+    simKey,
+    isKqm,
+    applied,
+    opener,
+    database,
+    teamId,
+    gender,
+    current,
+    overrides,
+  ])
   // Steady DPS: every rotation played (the opener before them) and the counted ones marked, as the
   // writer shows them; a single sample, never counted
   const repeating = !!result?.counted && result.fromStart === undefined
