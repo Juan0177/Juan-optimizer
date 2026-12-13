@@ -57,6 +57,7 @@ const settings = {} as Parameters<
   ReturnType<typeof kqmProblemBuilder>['build']
 >[2]
 
+let createInvestmentRun: typeof import('../kqmBuildPool.js')['createInvestmentRun']
 let pooledKqmReplay: typeof import('../kqmBuildPool.js')['pooledKqmReplay']
 let kqmProblemBuilder: typeof import('../kqmBuildPool.js')['kqmProblemBuilder']
 let releaseKqmBuilders: typeof import('../kqmBuildPool.js')['releaseKqmBuilders']
@@ -70,11 +71,14 @@ beforeAll(async () => {
   vi.doMock('@genshin-optimizer/engine/team', () => ({
     databaseSnapshot: snapshotSpy,
   }))
-  vi.doMock('../investment', () => ({ runInvestmentJob: vi.fn() }))
+  vi.doMock('../investment', () => ({ investmentEvaluator: () => vi.fn() }))
   vi.doMock('../kqmBuild', () => ({ buildKqmProblem: vi.fn() }))
-  ;({ kqmProblemBuilder, releaseKqmBuilders, pooledKqmReplay } = await import(
-    '../kqmBuildPool.js'
-  ))
+  ;({
+    createInvestmentRun,
+    kqmProblemBuilder,
+    releaseKqmBuilders,
+    pooledKqmReplay,
+  } = await import('../kqmBuildPool.js'))
 })
 
 afterAll(() => {
@@ -99,6 +103,71 @@ describe("a KQM run's builders", () => {
     releaseKqmBuilders(0)
     vi.useRealTimers()
     vi.unstubAllGlobals()
+  })
+
+  const invest = () =>
+    createInvestmentRun({} as never, {
+      mode: 'kqm',
+      teamId: 'team',
+      gender: 'F',
+      setup: {} as never,
+      from: {},
+      cons: {},
+    })
+  it('installs a single investment snapshot per run and retries lost context once', async () => {
+    const run = invest()
+    const first = run.evaluate({ cons: { Diluc: 1 } })
+    const [worker] = live()
+    const request = () => {
+      const last = worker.posted.at(-1)
+      if (last?.type !== 'invest') throw Error('Expected investment')
+      return last
+    }
+    const answer = (type: 'invested' | 'missing') =>
+      worker.onmessage?.({ data: { type, id: request().id } })
+    expect(request().base?.teamId).toBe('team')
+    answer('invested')
+    await first
+    const again = run.evaluate({ cons: { Diluc: 2 } })
+    expect(request().base).toBeUndefined()
+    expect(request().changes.cons).toEqual({ Diluc: 2 })
+    answer('missing')
+    expect(request().base?.teamId).toBe('team')
+    answer('invested')
+    await again
+    expect(snapshotSpy).toHaveBeenCalledTimes(1)
+    run.close()
+    expect(worker.posted.at(-1)?.type).toBe('releaseInvestment')
+  })
+  it('cancels active and queued investment work without disturbing other runs', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '2' })
+    const a = invest()
+    const b = invest()
+    const changes = { cons: { Diluc: 1 } }
+    const first = a.evaluate(changes)
+    const kept = b.evaluate(changes)
+    const waiting = a.evaluate(changes)
+    const [stale, busy] = live()
+    const reply = (w: FakeWorker) => {
+      const req = w.posted.at(-1)
+      if (req?.type !== 'invest') throw Error('Expected investment')
+      w.onmessage?.({
+        data: { type: 'invested', id: req.id, result: { team: 100 } },
+      })
+    }
+    a.close()
+    a.close()
+    expect(
+      (await Promise.allSettled([first, waiting, a.evaluate(changes)])).map(
+        (r) => r.status
+      )
+    ).toEqual(['rejected', 'rejected', 'rejected'])
+    expect(stale.terminated).toBe(true)
+    expect(busy.terminated).toBe(false)
+    reply(stale)
+    reply(busy)
+    expect((await kept)?.team).toBe(100)
+    b.close()
   })
 
   it('start one for one problem, and more only for the problems waiting', async () => {
