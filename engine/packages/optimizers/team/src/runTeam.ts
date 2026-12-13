@@ -17,7 +17,7 @@ import {
   type RunAttackState,
   rotationCalculation,
   simTeamOf,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamStatFilters,
   withAttackStates,
@@ -204,7 +204,7 @@ export function recalculateTeamOpt(
     simGear[ck] = { weapon: weapon?.key, refinement: weapon?.refinement, sets }
   }
 
-  const bonusStats = teamOptBonusStats(teamOpt, keys)
+  const { bonusStats, ownBonusStats } = teamOptExtraBuffs(teamOpt, keys)
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const automatic =
     teamOpt.energySource === 'calculator' && teamOpt.energyCalculator
@@ -241,7 +241,13 @@ export function recalculateTeamOpt(
   ) => {
     const played = replay?.({
       gear: equipped,
-      overrides: { arts, weapons, bonusStats, mainStatAssumptionLevel },
+      overrides: {
+        arts,
+        weapons,
+        bonusStats,
+        ownBonusStats,
+        mainStatAssumptionLevel,
+      },
     })
     const attacks = withAttackStates(
       played?.attacks ?? teamOpt.attacks,
@@ -269,6 +275,7 @@ export function recalculateTeamOpt(
       arts,
       weapons,
       bonusStats,
+      ownBonusStats,
       mainStatAssumptionLevel,
       onField: teamOpt.onField,
       statFilters: teamStatFilters(filters, weapons, settings),

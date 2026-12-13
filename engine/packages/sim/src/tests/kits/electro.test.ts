@@ -597,6 +597,60 @@ describe('Kujou Sara', () => {
   })
 })
 
+describe('Raiden Shogun', () => {
+  const level9 = { auto: 8, skill: 8, burst: 8 }
+  const resolveAt = (text: string, members: CharacterKey[], cons: Cons = {}) =>
+    play(text, members, {
+      cons,
+      talents: Object.fromEntries(members.map((k) => [k, level9])),
+    })
+      .buffWindows.filter(
+        (w) => w.path.join('.') === 'RaidenShogun.burstResolve'
+      )
+      .map((w) => Number(w.value))
+
+  it('A1: a teammate’s Skill particles give 2 Resolve, kept to a tenth (Bennett’s Burst 60 × 0.19 = 11.4)', () => {
+    expect(
+      resolveAt('Bennett E Q -> RaidenShogun Q', ['Bennett', 'RaidenShogun'])
+    ).toEqual([13.4])
+  })
+
+  it('A1: a teammate’s turret particles count too (Xiangling’s Burst 80 × 0.19 = 15.2, then Guoba’s first)', () => {
+    expect(
+      resolveAt('Xiangling E Q -> RaidenShogun Q', [
+        'Xiangling',
+        'RaidenShogun',
+      ])
+    ).toEqual([17.2])
+  })
+
+  it('Resolve at each Musou Shinsetsu is within one A1 proc of kqmsim 47a6bc7d6 (Bennett/Xiangling/Sara C6)', () => {
+    const rotation =
+      'Bennett E Q -> Xiangling E Q -> KujouSara E CA Q -> RaidenShogun Q N3C N3C E N3C N3C N3C'
+    const text = ['RaidenShogun E', ...Array(4).fill(rotation)].join(' -> ')
+    const members: CharacterKey[] = [
+      'Bennett',
+      'Xiangling',
+      'KujouSara',
+      'RaidenShogun',
+    ]
+    const at = (raiden: number) =>
+      resolveAt(text, members, {
+        Bennett: 6,
+        Xiangling: 6,
+        KujouSara: 6,
+        RaidenShogun: raiden,
+      })
+    const c0 = at(0)
+    expect(c0).toHaveLength(4)
+    ;[45.8, 53.8, 51.8, 53.8].forEach((kqmsim, i) =>
+      expect(Math.abs(c0[i]! - kqmsim)).toBeLessThanOrEqual(2)
+    )
+    // (C1's ×1.8 and ×1.2 reach the cap from the three Bursts)
+    expect(at(2)).toEqual([60])
+  })
+})
+
 describe('Razor', () => {
   const run = (text: string, hp = 40000, dahliaCons = 6) => {
     const members: CharacterKey[] = ['Razor', 'Dahlia']

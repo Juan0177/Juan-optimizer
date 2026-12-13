@@ -1,7 +1,7 @@
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import type { TeamOptOpeningEnergy } from '@genshin-optimizer/gi/db'
 import { describe, expect, it, vi } from 'vitest'
-import { kqmBuildThreadsMax } from '../kqmBuildPool'
+import { kqmBuildThreadsAuto, kqmBuildThreadsMax } from '../kqmBuildPool'
 import { playedKey } from '../kqmRunProblems'
 
 const opening = (cost: number): TeamOptOpeningEnergy => ({
@@ -60,12 +60,18 @@ describe('kqmBuildThreadsMax', () => {
     try {
       setNav(16, 8)
       expect(kqmBuildThreadsMax()).toBe(4)
+      expect(kqmBuildThreadsAuto()).toBe(2)
+      setNav(16)
+      expect(kqmBuildThreadsAuto()).toBe(2)
       setNav(16, 4)
       expect(kqmBuildThreadsMax()).toBe(2)
+      expect(kqmBuildThreadsAuto()).toBe(2)
       setNav(16, 2)
       expect(kqmBuildThreadsMax()).toBe(1)
+      expect(kqmBuildThreadsAuto()).toBe(1)
       setNav(2, 8)
       expect(kqmBuildThreadsMax()).toBe(1)
+      expect(kqmBuildThreadsAuto()).toBe(1)
     } finally {
       vi.unstubAllGlobals()
     }

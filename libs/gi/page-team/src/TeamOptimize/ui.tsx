@@ -706,7 +706,10 @@ export function Segmented<T extends string | number>({
   )
 }
 
-/** A section that opens and closes: a chevron, its label and an optional count */
+/**
+ * A section that opens and closes: a chevron, its label and an optional count; `action` sits at
+ * the header's end (a switch for the whole section)
+ */
 export function Disclosure({
   label,
   count,
@@ -714,6 +717,7 @@ export function Disclosure({
   onToggle,
   children,
   info,
+  action,
   sx,
 }: {
   label: ReactNode
@@ -722,6 +726,7 @@ export function Disclosure({
   onToggle: () => void
   children?: ReactNode
   info?: ReactNode
+  action?: ReactNode
   sx?: SxProps<Theme>
 }) {
   return (
@@ -771,6 +776,7 @@ export function Disclosure({
           )}
         </ButtonBase>
         {info && <InfoTooltipInline title={info} />}
+        {action && <Box sx={{ ml: 'auto' }}>{action}</Box>}
       </Box>
       <Collapse in={open} timeout={180} unmountOnExit>
         {/* (its own Suspense: content that loads lazily must not remount the measuring Collapse,

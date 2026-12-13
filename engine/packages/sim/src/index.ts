@@ -32,6 +32,13 @@ export {
   writtenStepTexts,
 } from './parse'
 export { actionVariants } from './parseActions'
+export {
+  ELECTRO_RESONANCE_REACTIONS,
+  HIT_MARKED,
+  PARTICLE_MARKED,
+  particleDelay,
+  particlesMarked,
+} from './particleSources'
 export { icdTracker } from './reactionIcd'
 export type { AuraTrace } from './reactionTables'
 export { polestarBonus } from './reactionTables'

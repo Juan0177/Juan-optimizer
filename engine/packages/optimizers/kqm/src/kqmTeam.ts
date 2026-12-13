@@ -230,8 +230,15 @@ export function kqmProblemAttacks(
   state: Partial<Record<CharacterKey, KqmBuild>>,
   dynSets?: ReadonlySet<string>
 ): TeamOpt['attacks'] {
-  const keep = attackBuffKeep(state, dyn, dynSets)
+  return mergeAttacks(attacks, attackBuffKeep(state, dyn, dynSets)).out
+}
+
+function mergeAttacks(
+  attacks: TeamOpt['attacks'],
+  keep: ReturnType<typeof attackBuffKeep>
+) {
   const out: TeamOpt['attacks'] = {}
+  let chars = 0
   for (const [ck, list] of Object.entries(attacks) as [
     CharacterKey,
     TeamOptAttack[] | undefined,
@@ -246,11 +253,63 @@ export function kqmProblemAttacks(
         : JSON.stringify({ ...next, hits: 0 })
       const same = merged.get(id)
       if (same) same.hits += a.hits
-      else merged.set(id, next)
+      else {
+        merged.set(id, next)
+        chars += partial ? JSON.stringify(next).length : id.length
+      }
     }
     out[ck] = [...merged.values()]
   }
-  return out
+  return { out, chars }
+}
+
+// The only inputs to the gear predicate are the owner and the first path key.
+export function createAttackCache(): typeof kqmProblemAttacks {
+  type Ref = Parameters<ReturnType<typeof attackBuffKeep>>[0]
+  const lists = new WeakMap<TeamOpt['attacks'], { id: number; refs: Ref[] }>()
+  const recent = new Map<string, ReturnType<typeof mergeAttacks>>()
+  // Bound large rotations too, using the serialized lengths already computed for merging.
+  const maxChars = 2 * 1024 * 1024
+  let retained = 0
+  let next = 0
+  return (attacks, dyn, state, dynSets) => {
+    const keep = attackBuffKeep(state, dyn, dynSets)
+    const list = lists.get(attacks)
+    const keyOf = (id: number, refs: Ref[]) =>
+      `${id}|${refs.map((s) => (keep(s) ? '1' : '0')).join('')}`
+    let key: string
+    let result: ReturnType<typeof mergeAttacks>
+    if (list) {
+      key = keyOf(list.id, list.refs)
+      const hit = recent.get(key)
+      if (hit) {
+        recent.delete(key)
+        recent.set(key, hit)
+        return hit.out
+      }
+      result = mergeAttacks(attacks, keep)
+    } else {
+      const checks = new Map<string, Ref>()
+      result = mergeAttacks(attacks, (s) => {
+        const k = s.path[0]
+        if (SET_KEYS.has(k) || WEAPON_KEYS.has(k))
+          checks.set(`${s.owner}|${k}`, s)
+        return keep(s)
+      })
+      const refs = [...checks.values()]
+      lists.set(attacks, { id: ++next, refs })
+      key = keyOf(next, refs)
+    }
+    if (result.chars > maxChars) return result.out
+    retained += result.chars
+    while (recent.size >= 32 || retained > maxChars) {
+      const oldest = recent.keys().next().value!
+      retained -= recent.get(oldest)!.chars
+      recent.delete(oldest)
+    }
+    recent.set(key, result)
+    return result.out
+  }
 }
 
 /**

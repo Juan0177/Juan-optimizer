@@ -49,6 +49,7 @@ import { BuildStudioHost } from './CharacterDisplay/BuildStudio'
 import Content from './CharacterDisplay/Content'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { TeamBuildCardButton } from './TeamBuildCardButton'
+import { TeamBuildsCardButton } from './TeamBuildsCardButton'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamBuildWorkspace from './TeamOptimize'
 import TeamSetting from './TeamSetting'
@@ -258,6 +259,7 @@ function Page({
             <TeamCharacterContext.Provider value={teamCharacterContextValue}>
               <DataContext.Provider value={dataContextValue}>
                 <TeamBuildCardButton />
+                <TeamBuildsCardButton teamId={teamId} />
               </DataContext.Provider>
             </TeamCharacterContext.Provider>
           )

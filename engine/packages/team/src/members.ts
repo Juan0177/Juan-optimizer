@@ -34,13 +34,13 @@ export function addBonusStats(
   return result
 }
 
-/** Each member's extra buffs (`TeamOpt.bonusStats`): the whole team's and its own */
+/** Each member's extra buffs (`TeamOpt.bonusStats`): the whole team's and its own; none while off */
 export function teamOptBonusStats(
-  teamOpt: Pick<TeamOpt, 'bonusStats'>,
+  teamOpt: Pick<TeamOpt, 'bonusStats' | 'extraBuffsOff'>,
   characterKeys: readonly CharacterKey[]
 ): Partial<Record<CharacterKey, BonusStats>> {
-  const { bonusStats } = teamOpt
-  if (!bonusStats) return {}
+  const { bonusStats, extraBuffsOff } = teamOpt
+  if (!bonusStats || extraBuffsOff) return {}
   return Object.fromEntries(
     characterKeys.map((characterKey) => [
       characterKey,
@@ -48,6 +48,18 @@ export function teamOptBonusStats(
     ])
   )
 }
+
+/**
+ * The extra buffs as the team's data takes them (`TeamDataOverrides`): each member's
+ * (`teamOptBonusStats`), and whether the members' own bonus stats count (not while off)
+ */
+export const teamOptExtraBuffs = (
+  teamOpt: Pick<TeamOpt, 'bonusStats' | 'extraBuffsOff'>,
+  characterKeys: readonly CharacterKey[]
+) => ({
+  bonusStats: teamOptBonusStats(teamOpt, characterKeys),
+  ownBonusStats: !teamOpt.extraBuffsOff,
+})
 
 /** A conditional of the team, by whose it is and its path */
 export interface BuffRef {

@@ -27,8 +27,8 @@ import {
   contextSource,
   reactionAttackNode,
   reactionContributions,
-  snapshotReader,
   sharedSource,
+  snapshotReader,
   type TeamSource,
 } from './teamSources'
 
@@ -275,11 +275,7 @@ function hitCrit(
   const [rate] = values([
     data(
       input.total.cappedCritRate,
-      attackLayer(
-        attack,
-        hitMode,
-        snapshotFor(characterKey, attack, own, view)
-      )
+      attackLayer(attack, hitMode, snapshotFor(characterKey, attack, own, view))
     ),
   ])
   return rate

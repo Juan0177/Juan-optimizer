@@ -53,6 +53,7 @@ export function createTeamSteps(
     allArts,
     artsIn,
     bonusStats,
+    ownBonusStats,
     breaksSetRules,
     currentIn,
     evaluateIn,
@@ -165,6 +166,7 @@ export function createTeamSteps(
       weapons,
       onField: teamOpt.onField,
       bonusStats,
+      ownBonusStats,
     })
     return (nodes?.constraints ?? [])
       .filter(

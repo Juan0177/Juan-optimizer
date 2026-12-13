@@ -415,7 +415,8 @@ export function kqmBackgroundReplayOf(
       ReturnType<typeof kqmRotationReplayOptions>,
       'text' | 'opener' | 'timing' | 'frameData'
     >
-  >
+  >,
+  shareBuilders = false
 ) {
   try {
     const options = {
@@ -424,7 +425,9 @@ export function kqmBackgroundReplayOf(
       ),
       ...draft,
     }
-    return options.text.trim() ? backgroundKqmReplay(options) : undefined
+    return options.text.trim()
+      ? backgroundKqmReplay(options, shareBuilders)
+      : undefined
   } catch (e) {
     console.error(e)
     return undefined
@@ -508,7 +511,15 @@ export async function startKqmRun(
             "Run the original first: this version keeps its teammates' gear from the original's result.",
         }),
       })
-    player = kqmBackgroundReplayOf(database, gender, i18n, teamId, teamOpt)
+    player = kqmBackgroundReplayOf(
+      database,
+      gender,
+      i18n,
+      teamId,
+      teamOpt,
+      undefined,
+      true
+    )
     job.closeReplay = player?.close
     const result = await optimizeTeamKqm({
       builders: kqmBuildWorkers,

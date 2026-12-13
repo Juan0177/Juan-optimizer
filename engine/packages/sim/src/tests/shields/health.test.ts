@@ -429,7 +429,9 @@ describe('HP and Bond of Life on the timeline', () => {
       startHp,
     })
   const rows = (sim: ReturnType<typeof run>) =>
-    (sim.resources ?? []).map((w) => `${w.owner} ${w.name} ${w.start}:${w.text}`)
+    (sim.resources ?? []).map(
+      (w) => `${w.owner} ${w.name} ${w.start}:${w.text}`
+    )
   const kit: KitModel = {
     characterKey: 'Vodyanitsa',
     element: 'hydro',

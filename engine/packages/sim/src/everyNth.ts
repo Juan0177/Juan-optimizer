@@ -92,10 +92,18 @@ export function everyNthBursts(
   rotation: ParsedRotation,
   burstEvery: Partial<Record<CharacterKey, number>>,
   copies?: number,
-  /** The first copy's place in the cadence (a first rotation played apart stands for copy 0) */
-  fromCopy = 0
+  /**
+   * The first copy's place in the cadence: 0 when the member enters the copies ready to burst, 1
+   * when an opener played before them emptied its Energy or stood for rotation 1 from an empty
+   * start (one number for every member, or per member)
+   */
+  fromCopy: number | Partial<Record<CharacterKey, number>> = 0
 ): { rotation: ParsedRotation; loops: number; index: number[] } | undefined {
   const every = everyOf(burstEvery)
+  const offsetOf =
+    typeof fromCopy === 'number'
+      ? () => fromCopy
+      : (ck: CharacterKey) => fromCopy[ck] ?? 0
   const cycle = burstCycle(rotation, burstEvery)
   if (cycle < 2 || (copies !== undefined && copies < 1)) return undefined
   const loops = copies ?? cycle
@@ -113,7 +121,7 @@ export function everyNthBursts(
         // (a Burst out of its copy stays as "short only": the simulation knows which one is
         // Varesa's Kablam or Flins' Symphony, and leaves the full ones out)
         actions.push(
-          (k + fromCopy) % every(step.characterKey) === 0
+          (k + offsetOf(step.characterKey)) % every(step.characterKey) === 0
             ? action
             : withoutBurst(action)
         )

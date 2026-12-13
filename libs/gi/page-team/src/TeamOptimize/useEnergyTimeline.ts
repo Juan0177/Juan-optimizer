@@ -13,7 +13,7 @@ import type {
 import {
   getTeamDataWith,
   replayWithEnergy,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
@@ -130,6 +130,7 @@ function useBuildEr(
   const teamOpt = useTeam(teamId)?.teamOpt
   const level = teamOpt?.assumeMaxMain ? 20 : 0
   const bonusStats = teamOpt?.bonusStats
+  const extraBuffsOff = teamOpt?.extraBuffsOff
   const [er, setEr] = useState<Partial<Record<CharacterKey, number>>>()
   useEffect(() => {
     if (!enabled) return undefined
@@ -142,11 +143,12 @@ function useBuildEr(
         )
         return
       }
+      const extra = teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys)
       const data = getTeamDataWith(database, teamId, {
         ...overrides,
         mainStatAssumptionLevel: level,
-        bonusStats:
-          overrides?.bonusStats ?? teamOptBonusStats({ bonusStats }, keys),
+        bonusStats: overrides?.bonusStats ?? extra.bonusStats,
+        ownBonusStats: overrides?.ownBonusStats ?? extra.ownBonusStats,
       })
       const active = keys.find((k) => data?.[k])
       if (!data || !active) return
@@ -178,6 +180,7 @@ function useBuildEr(
     overrides,
     level,
     bonusStats,
+    extraBuffsOff,
     minEr,
   ])
   return enabled ? er : undefined

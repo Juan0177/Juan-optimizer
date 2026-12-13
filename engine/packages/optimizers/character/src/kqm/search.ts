@@ -78,7 +78,24 @@ export function searchSet(
   mainsSearched?: number,
   exact = false
 ): KqmSetSearch | undefined {
-  const choices = distinctMains(problem, mains)
+  return searchDistinctSet(
+    problem,
+    sets,
+    distinctMains(problem, mains),
+    mainValues,
+    mainsSearched,
+    exact
+  )
+}
+
+export function searchDistinctSet(
+  problem: KqmProblem,
+  sets: KqmSets,
+  choices: readonly KqmMains[],
+  mainValues: KqmMainValues,
+  mainsSearched?: number,
+  exact = false
+): KqmSetSearch | undefined {
   const limit = mainsSearched ?? (exact ? choices.length : MAINS_SEARCHED)
   const four = kqmRarity(sets, mainValues).four
   const fourStar = exact && limit >= choices.length && four >= 4

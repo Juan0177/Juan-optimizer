@@ -779,7 +779,6 @@ export function KqmSettings({
     defaultValue: '{{count}} artifact sets',
     count: counts.sets.allowed,
   })
-  const calculated = kqm.energySource === 'calculator' && !calculatorDirty
   return (
     <Box
       component="fieldset"
@@ -1356,18 +1355,16 @@ export function KqmSettings({
         </Box>
         <Box sx={{ p: { xs: 1.5, sm: 2.5 }, overflowY: 'auto', flex: 1 }}>
           {panelTab === 1 && (
-            <>
-              <KqmWeaponChooser
-                embedded
-                teamId={teamId}
-                members={members}
-                teamData={teamData}
-                teamOpt={teamOpt}
-                setTeamOpt={setTeamOpt}
-                onOpenCalculator={() => setTab(3)}
-                onClose={closePanel}
-              />
-            </>
+            <KqmWeaponChooser
+              embedded
+              teamId={teamId}
+              members={members}
+              teamData={teamData}
+              teamOpt={teamOpt}
+              setTeamOpt={setTeamOpt}
+              onOpenCalculator={() => setTab(3)}
+              onClose={closePanel}
+            />
           )}
           {panelTab === 2 && (
             <KqmSetChooser
@@ -2229,7 +2226,7 @@ function KqmThreads() {
       <FieldLabel
         tip={t(
           'teamOpt.kqm.threadsTip',
-          'Background threads that build the team’s formulas during a run. More finish sooner; each uses about 200 MB of memory while a run lasts. Auto picks from this device’s memory and cores.'
+          'Background threads that build the team’s formulas. Auto uses up to two during team searches to leave memory for search and replay workers. More threads use more memory and may help on some teams.'
         )}
       >
         {label}

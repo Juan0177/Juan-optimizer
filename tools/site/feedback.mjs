@@ -71,8 +71,19 @@ if (!keys.length) {
   process.exit(0)
 }
 const dir = mkdtempSync(join(tmpdir(), 'stellar-feedback-'))
-writeFileSync(join(dir, 'keys.json'), JSON.stringify(keys))
-const got = json(wrangler('bulk', 'get', join(dir, 'keys.json')))
+/** KV values by key, read 100 at a time (the most one bulk get takes) */
+const bulkGet = (list) => {
+  const got = {}
+  for (let i = 0; i < list.length; i += 100) {
+    writeFileSync(
+      join(dir, 'keys.json'),
+      JSON.stringify(list.slice(i, i + 100))
+    )
+    Object.assign(got, json(wrangler('bulk', 'get', join(dir, 'keys.json'))))
+  }
+  return got
+}
+const got = bulkGet(keys)
 const items = keys
   .map((key) => {
     // (wrangler wraps each value: { value })
@@ -93,8 +104,7 @@ if (flag('--html')) {
     )
   )
   if (imageKeys.length) {
-    writeFileSync(join(dir, 'images.json'), JSON.stringify(imageKeys))
-    const shots = json(wrangler('bulk', 'get', join(dir, 'images.json')))
+    const shots = bulkGet(imageKeys)
     for (const f of items)
       f.shots = Array.from(
         { length: f.images ?? 0 },
