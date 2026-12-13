@@ -6,6 +6,8 @@ import {
   allArtifactSetExclusionKeys,
   forcedSet,
   isSetRule,
+  teamRotationScope,
+  teamRotationTargets,
   withForcedSet,
 } from './OptConfigDataManager'
 
@@ -260,5 +262,25 @@ describe('OptConfigDataManager', () => {
       rainbow: [2, 4],
     } as ArtSetExclusion
     expect(withForcedSet(mixedOff, owned)).toBe(mixedOff)
+  })
+
+  it('tells the rotation targets from the others, and keeps them as saved', () => {
+    expect(teamRotationScope([...teamRotationTargets.team])).toBe('team')
+    expect(teamRotationScope([...teamRotationTargets.member])).toBe('member')
+    for (const other of [
+      undefined,
+      [],
+      ['teamRotation'],
+      ['teamRotation', 'other'],
+      ['custom', '0'],
+      ['basic', 'atk'],
+      ['teamRotation', 'team', 'x'],
+    ])
+      expect(teamRotationScope(other)).toBeUndefined()
+    const id = optConfigs.new({ optimizationTarget: ['teamRotation', 'member'] })
+    expect(optConfigs.get(id)?.optimizationTarget).toEqual([
+      'teamRotation',
+      'member',
+    ])
   })
 })

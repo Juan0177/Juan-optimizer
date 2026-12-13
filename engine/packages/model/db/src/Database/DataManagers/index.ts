@@ -37,6 +37,7 @@ import type {
   OptConfig,
   StatFilterSetting,
   StatFilters,
+  TeamRotationScope,
 } from './OptConfigDataManager'
 import {
   allArtifactSetExclusionKeys,
@@ -45,6 +46,8 @@ import {
   handleArtSetExclusion,
   isSetRule,
   maxBuildsToShowList,
+  teamRotationScope,
+  teamRotationTargets,
   withForcedSet,
 } from './OptConfigDataManager'
 import type {
@@ -194,6 +197,7 @@ export type {
   PreviousBuild,
   StatFilterSetting,
   StatFilters,
+  TeamRotationScope,
   Team,
   TeamCharacter,
   TeamEnemy,
@@ -257,6 +261,8 @@ export {
   TEAM_ROTATION_TYPE,
   teamOptEnergyRotationFields,
   teamRotationExport,
+  teamRotationScope,
+  teamRotationTargets,
   toBuildTc,
   validateArtifact,
   validateCustomMultiTarget,
