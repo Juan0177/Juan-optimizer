@@ -338,6 +338,7 @@ function savedRotationPlayback(
         frameData,
         kqm,
         constellations: team.constellations,
+        preserveDraft: true,
         recordUndo: false,
       })
       return true
@@ -841,6 +842,8 @@ export function applyWritten({
   frameData,
   kqm,
   constellations,
+  playedCadence,
+  preserveDraft = false,
   recordUndo = true,
 }: {
   database: Database
@@ -859,6 +862,10 @@ export function applyWritten({
   kqm?: boolean
   /** The constellations it was played at (a change plays it again: `useRotationWriter`) */
   constellations: Partial<Record<CharacterKey, number>>
+  /** A preview may already have measured its own frequency while the tab still has the old one. */
+  playedCadence?: Partial<Record<CharacterKey, number>>
+  /** Replaying the saved rotation updates its attacks without submitting the writer's edits. */
+  preserveDraft?: boolean
   /** Saved replays have no undo UI. */
   recordUndo?: boolean
 }): WriterUndo | undefined {
@@ -888,6 +895,7 @@ export function applyWritten({
             storageKey(rid),
             manualAttacksKey(rid),
             draftKey(rid),
+            openerDraftKey(rid),
             openerKey(rid),
             timingKey(rid),
             consKey(rid),
@@ -955,8 +963,10 @@ export function applyWritten({
   }
   // (the setter is the tab's: on the KQM tab it changes KQM's rotation, `kqmRotationUpdate`)
   setTeamOpt(update)
-  writeStored(database, draftKey(rid), null)
-  writeStored(database, openerDraftKey(rid), null)
+  if (!preserveDraft) {
+    writeStored(database, draftKey(rid), null)
+    writeStored(database, openerDraftKey(rid), null)
+  }
   const after = attacksNow()
   database.teams.setRotationFields(rid, {
     Text: text,
@@ -964,7 +974,9 @@ export function applyWritten({
     Opener: opener,
     Timing: JSON.stringify(timing),
     Cons: JSON.stringify(constellations),
-    Cadence: cadencePrint(tabBurstEvery(database, teamId, kqm)),
+    Cadence: cadencePrint(
+      playedCadence ?? tabBurstEvery(database, teamId, kqm)
+    ),
     Enemy: enemyPrint(database.teams.get(teamId), kqm),
     Played: (kqm ? '' : timedGearPrintPrefix) + attacksPrint(after),
   })

@@ -1,7 +1,21 @@
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { applySavedRotation, cadenceReplay } from './rotationReplay'
+import {
+  applySavedRotation,
+  applySavedRotationAsync,
+  cadenceReplay,
+} from './rotationReplay'
+import {
+  draftKey,
+  openerDraftKey,
+  readStored,
+  rotationIdOf,
+  saveDrafts,
+  setOpenerDraft,
+  setRotationDraft,
+  writtenRotationOf,
+} from './rotationStore'
 import {
   i18nStub,
   replayTeam,
@@ -50,6 +64,48 @@ function setup() {
 }
 
 describe('a measured Burst cadence', () => {
+  it.each([
+    false,
+    true,
+  ])('replays the saved Q? without losing a draft Q or its opener (KQM %s)', async (kqm) => {
+    const saved = TEXT.replace('Q', 'Q?')
+    const { database, teamId, apply, setTeamOpt } = replayTeam(MEMBERS, saved)
+    const rid = rotationIdOf(teamId, kqm)
+    apply(kqm)
+    setRotationDraft(database, rid, TEXT)
+    setOpenerDraft(database, rid, 'Bennett E')
+    saveDrafts()
+    setTeamOpt((team) => {
+      const tab = kqm ? team.kqm! : team
+      const calc = defaultEnergyCalculator(MEMBERS)
+      calc.members.Bennett = {
+        ...calc.members.Bennett!,
+        burstEvery: 2,
+        edited: ['burstEvery'],
+      }
+      tab.energySource = 'calculator'
+      tab.energyCalculator = calc
+    })
+    expect(cadenceReplay(database, teamId, kqm)).toBe('replay')
+    const replay = applySavedRotationAsync(database, teamId, {
+      kqm,
+      i18n: i18nStub,
+      gender: 'F',
+    })
+    // An edit made while replay is in flight must also survive.
+    setOpenerDraft(database, rid, 'Bennett E N1')
+    expect(await replay).toBe(true)
+    expect(cadenceReplay(database, teamId, kqm)).toBeUndefined()
+    saveDrafts()
+    expect(writtenRotationOf(database, rid).text).toBe(saved)
+    expect(readStored(database, draftKey(rid))).toBe(TEXT)
+    expect(readStored(database, openerDraftKey(rid))).toBe('Bennett E N1')
+    apply(kqm)
+    expect(readStored(database, draftKey(rid))).toBeNull()
+    expect(readStored(database, openerDraftKey(rid))).toBeNull()
+    saveDrafts()
+  })
+
   it('plays the saved attacks again with it', () => {
     const { apply, bennettEvery, burstHits, replay, applySaved } = setup()
     apply()
@@ -69,7 +125,7 @@ describe('a measured Burst cadence', () => {
     setTeamOpt((o) => {
       o.attacks.Bennett = [
         ...(o.attacks.Bennett ?? []),
-        { path: ['normal', '0'], hits: 3 },
+        { path: ['normal', '0'], hits: 3, hitMode: 'avgHit' },
       ]
     })
     bennettEvery(2)

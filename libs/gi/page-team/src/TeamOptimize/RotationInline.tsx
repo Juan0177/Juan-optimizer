@@ -17,7 +17,7 @@ import {
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
@@ -43,6 +43,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { handSetCadences } from './draftEnergy'
 import { MemberAvatar } from './MemberAvatar'
 import { laneColor } from './RotationTimeline'
 import {
@@ -64,6 +65,7 @@ import {
 import { actionCode, writtenWords } from './rotationCodes'
 import {
   applyWritten,
+  tabBurstEvery,
   useMemberNames,
   useSimTeam,
   writtenHits,
@@ -163,10 +165,20 @@ export function RotationInline({
   }, [typed, writing])
   const { opener, timing, frameData } = settings
   const isKqm = !!kqm
+  const teamOpt = useTeam(teamId)?.teamOpt
+  const tab = kqm ?? teamOpt
+  // A draft can use explicit choices immediately. Inferred frequencies belong to the saved text.
+  const calculator =
+    tab?.energySource === 'calculator' ? tab.energyCalculator : undefined
+  const burstEvery = useMemo(
+    () => handSetCadences(calculator) ?? {},
+    [calculator]
+  )
   const prepare = useMemo(
     () =>
       (value: string, as: typeof team = team) => ({
         kqm: isKqm,
+        burstEvery,
         text: value,
         opener,
         timing,
@@ -185,6 +197,7 @@ export function RotationInline({
       }),
     [
       isKqm,
+      burstEvery,
       opener,
       timing,
       frameData,
@@ -271,6 +284,7 @@ export function RotationInline({
       members,
       setTeamOpt,
       result: now,
+      playedCadence: burstEvery,
       text,
       opener,
       timing,
@@ -818,6 +832,7 @@ export function RotationsSetting({
           text: applied,
           opener,
           timing: next,
+          burstEvery: tabBurstEvery(database, teamId, !!kqm),
           frameData,
           team: ownTeam,
           names,
@@ -840,6 +855,7 @@ export function RotationsSetting({
             frameData,
             kqm: !!kqm,
             constellations: ownTeam.constellations,
+            preserveDraft: true,
           })
           if (undo) writer.onApplied(undo)
           return

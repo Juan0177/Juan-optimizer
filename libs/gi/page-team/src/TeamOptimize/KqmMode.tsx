@@ -680,7 +680,12 @@ export function KqmSettings({
     // (written once per change: if the saved settings come back different, e.g. a value the
     // database does not keep, the same inputs are not written again, or it would loop)
     if (update.key !== undefined) {
-      if (update.key === lastWritten.current) return
+      if (
+        update.key === lastWritten.current &&
+        (!update.kqm.energyRotation ||
+          update.kqm.energyRotation === teamOpt.kqm?.energyRotation)
+      )
+        return
       lastWritten.current = update.key
     }
     setTeamOpt((o) => {

@@ -298,7 +298,8 @@ function useTeamEnergyAuto(
     // (written once per change: if the saved settings come back different, the same inputs are
     // not written again, or it would loop)
     const key = `${json}|${ready ? written : ''}`
-    if (key === lastWritten.current) return
+    // A rapid switch back to Auto can yield the previous result after the pin invalidated it.
+    if (key === lastWritten.current && !newRotation) return
     lastWritten.current = key
     setTeamOpt((o) => {
       o.energySource = 'calculator'

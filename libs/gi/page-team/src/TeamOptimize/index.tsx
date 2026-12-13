@@ -1807,14 +1807,16 @@ export default function TeamBuildWorkspace({
         </Box>
       )}
       {/* before a run: what it searches (main stats, inventory, weapons, builds) */}
-      {mode === 'inventory' && !calculateSelected && !runDialog && (
-        <TeamEnergySync
-          teamId={teamId}
-          members={members}
-          teamOpt={teamOpt}
-          setTeamOpt={setTeamOpt}
-        />
-      )}
+      {mode === 'inventory' &&
+        (!calculateSelected || teamOpt.energySource === 'calculator') &&
+        !runDialog && (
+          <TeamEnergySync
+            teamId={teamId}
+            members={members}
+            teamOpt={teamOpt}
+            setTeamOpt={setTeamOpt}
+          />
+        )}
       {mode === 'inventory' && runDialog && (
         <RunDialog
           open

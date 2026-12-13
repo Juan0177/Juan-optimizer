@@ -11,7 +11,6 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
-import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
   RotationAction,
@@ -66,12 +65,10 @@ import {
   Divider,
   IconButton,
   Link,
-  Menu,
-  MenuItem,
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   Fragment,
   startTransition,
@@ -88,11 +85,12 @@ import { AttackEditor } from './AttackEditor'
 import { useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
-import { useDraftEnergy } from './draftEnergy'
+import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
 import { MemberAvatar } from './MemberAvatar'
 import { hasReactions, ReactionSummary } from './ReactionSummary'
 import { RotationCode } from './RotationCode'
+import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
@@ -309,6 +307,7 @@ export function useRotationWriter({
         frameData,
         kqm: isKqm,
         constellations: ownTeam.constellations,
+        preserveDraft: true,
       })
       if (!next) return
       const saved = database.teams.get(teamId)?.teamOpt
@@ -724,52 +723,6 @@ function WriterModal({
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
   const { gender } = useDBMeta()
-  // (a member's Burst cadence set by hand from its chip: the tab's ER calculator's, as its panel sets)
-  const writerTeam = useTeam(teamId)
-  const savedCalculator = kqm
-    ? kqm.energyCalculator
-    : writerTeam?.teamOpt?.energyCalculator
-  const [cadenceMenu, setCadenceMenu] = useState<{
-    key: CharacterKey
-    anchor: HTMLElement
-  }>()
-  const cadenceLabel = (every: number) =>
-    every <= 0
-      ? t('teamOpt.kqm.calc.unused', 'Unused')
-      : every === 1
-        ? t('teamOpt.kqm.calc.burstEvery1', 'Every')
-        : every === 2
-          ? t('teamOpt.kqm.calc.burstEvery2', 'Every 2nd')
-          : every === 3
-            ? t('teamOpt.kqm.calc.burstEvery3', 'Every 3rd')
-            : t('teamOpt.kqm.calc.burstEveryN', {
-                defaultValue: 'Every {{n}}th',
-                n: every,
-              })
-  const setCadence = (key: CharacterKey, every: number | undefined) =>
-    setTeamOpt((draft) => {
-      const calculator = kqm
-        ? draft.kqm?.energyCalculator
-        : draft.energyCalculator
-      const member = calculator?.members[key]
-      if (!calculator || !member) return
-      const next =
-        every === undefined
-          ? {
-              ...calculator,
-              members: {
-                ...calculator.members,
-                [key]: {
-                  ...member,
-                  edited: member.edited?.filter((f) => f !== 'burstEvery'),
-                },
-              },
-            }
-          : withScenarioBurstEvery(calculator, { [key]: every }, true)
-      return kqm
-        ? { ...draft, kqm: { ...draft.kqm!, energyCalculator: next } }
-        : { ...draft, energyCalculator: next }
-    })
   // the rotation in use, and a draft typed since (kept when the writer is closed without using it):
   // the tab's own (Team optimize's, or KQM's)
   const rid = rotationIdOf(teamId, kqm)
@@ -889,8 +842,7 @@ function WriterModal({
   const closing = useRef(false)
   const lastResult = useRef<ReturnType<typeof simulateWritten>>(undefined)
   const isKqm = !!kqm
-  // (Automatic ER's Burst cadence, as its runs play it: the applied rotation's, or the draft's once
-  // "Refresh ER" works it out; until then the draft plays as written)
+  // Preview the same Burst frequency the tab will play after applying this draft.
   const savedSettings = useRotationSettings(rid)
   const draftEnergy = useDraftEnergy({
     teamId,
@@ -911,28 +863,6 @@ function WriterModal({
       frameData: savedSettings.frameData,
     },
   })
-  // ("Auto": the cadence worked out again for the rotation in use, as using it would)
-  const pickCadence = (key: CharacterKey, every: number | undefined) => {
-    setCadence(key, every)
-    if (every !== undefined) return
-    const rotation = {
-      text: applied,
-      opener: savedOpener,
-      timing: savedSettings.timing,
-      frameData: savedSettings.frameData,
-    }
-    void draftEnergy.workOut(rotation, `auto:${key}`).then((worked) => {
-      if (!worked) return
-      setTeamOpt((draft) =>
-        kqm
-          ? {
-              ...draft,
-              kqm: { ...draft.kqm!, energyCalculator: worked.calculator },
-            }
-          : { ...draft, energyCalculator: worked.calculator }
-      )
-    })
-  }
   const burstKey = JSON.stringify(draftEnergy.burstEvery ?? {})
   const burstEvery = useMemo(
     () => JSON.parse(burstKey) as Partial<Record<CharacterKey, number>>,
@@ -1022,7 +952,10 @@ function WriterModal({
   // marked, so that waits show where they happen. The whole play is played in a task of its own
   // after the preview's (never both in one), and is never counted (a single sample: what the
   // timeline shows of the others too)
-  const [whole, setWhole] = useState<ReturnType<typeof simulateWritten>>()
+  const [whole, setWhole] = useState<{
+    args: typeof playArgs
+    result: ReturnType<typeof simulateWritten>
+  }>()
   const repeating = !!result?.counted && result.fromStart === undefined
   useEffect(() => {
     if (!repeating || !primed) return undefined
@@ -1035,12 +968,13 @@ function WriterModal({
         samples: 1,
         timelineOnly: true,
       })
-      startTransition(() => setWhole(played))
+      startTransition(() => setWhole({ args: playArgs, result: played }))
     }, 0)
     return () => clearTimeout(id)
   }, [repeating, primed, playArgs])
-  const wholeShown = repeating && !!whole?.sim
-  const shown = wholeShown ? whole : result
+  const wholeShown =
+    repeating && whole?.args === playArgs && !!whole.result?.sim
+  const shown = wholeShown ? whole.result : result
   const countedSim = result?.counted?.sim ?? result?.sim
   const sacSummary = useMemo(() => {
     if (!countedSim || !sacHolders.length) return []
@@ -1095,7 +1029,7 @@ function WriterModal({
     kqm,
     overrides: kqmOverrides,
     shown: energyOn,
-    draft: draftEnergy.outOfDate ? 'stale' : draftEnergy.energy,
+    draft: draftEnergy.energy,
   })
   const energySim = useMemo(
     () => energyShownSim(energy, repeating, true),
@@ -1421,11 +1355,14 @@ function WriterModal({
     (!!sacHolders.length && sacPreview?.args !== playArgs)
   const apply = () => {
     if (!result?.sim && !stale) return
+    // Applying before typing has settled must never carry inferred values from older text.
+    const playedCadence = stale ? (draftEnergy.fixed ?? {}) : burstEvery
     const applied =
       kqm || stale
         ? simulateWritten({
             kqm: !!kqm,
             text,
+            burstEvery: playedCadence,
             opener: openerShown ? openerText : '',
             timing,
             frameData,
@@ -1446,6 +1383,7 @@ function WriterModal({
       members,
       setTeamOpt,
       result: applied,
+      playedCadence,
       text,
       opener: openerShown ? openerText : '',
       timing,
@@ -1897,8 +1835,29 @@ function WriterModal({
                       </Typography>
                       <Typography sx={{ ...type.label, ...numSx }}>
                         {t('teamOpt.writer.perRotation', 'per rotation')} ·{' '}
-                        {Math.round(seconds * 60)}{' '}
-                        {t('teamOpt.writer.frames', 'frames')}
+                        <Box
+                          component="span"
+                          role="status"
+                          sx={{ display: 'inline-grid' }}
+                        >
+                          <Box
+                            component="span"
+                            sx={{
+                              gridArea: '1 / 1',
+                              visibility: draftEnergy.pending
+                                ? 'hidden'
+                                : 'visible',
+                            }}
+                          >
+                            {Math.round(seconds * 60)}{' '}
+                            {t('teamOpt.writer.frames', 'frames')}
+                          </Box>
+                          {draftEnergy.pending && (
+                            <Box component="span" sx={{ gridArea: '1 / 1' }}>
+                              {t('teamOpt.writer.erUpdating', 'Updating ER…')}
+                            </Box>
+                          )}
+                        </Box>
                       </Typography>
                     </Box>
                     {/* the frame settings it plays with: together on the right, wrapping as one */}
@@ -1910,27 +1869,15 @@ function WriterModal({
                         gap: 0.75,
                       }}
                     >
-                      {draftEnergy.outOfDate && (
+                      {draftEnergy.failed && (
                         <SettingChip
-                          label={t('teamOpt.writer.erLabel', 'ER')}
-                          value={
-                            draftEnergy.working
-                              ? t('teamOpt.writer.erWorking', 'Working out…')
-                              : t(
-                                  'teamOpt.writer.erRefresh',
-                                  'Out of date · Refresh'
-                                )
-                          }
-                          edited
-                          onClick={
-                            draftEnergy.working
-                              ? undefined
-                              : draftEnergy.refresh
-                          }
-                          tip={t(
-                            'teamOpt.writer.erDraftTip',
-                            'Automatic ER and the Burst cadence are worked out for the rotation in use. This draft plays as written, without its Energy, until you refresh: then they are worked out for it, as they will be once you use it.'
+                          label={t(
+                            'teamOpt.writer.erUnavailable',
+                            'ER unavailable'
                           )}
+                          value={t('teamOpt.writer.erRetry', 'Retry')}
+                          edited
+                          onClick={draftEnergy.retry}
                         />
                       )}
                       {keys
@@ -1941,83 +1888,32 @@ function WriterModal({
                           )
                         )
                         .map((k) => {
-                          const name =
-                            names.find((n) => n.characterKey === k)?.name ?? k
-                          const member = savedCalculator?.members[k]
-                          const set = !!member?.edited?.includes('burstEvery')
-                          // (one set by hand shows at once, the draft's worked out or not)
-                          const every = Math.round(
-                            (set ? member?.burstEvery : burstEvery[k]) ?? 1
-                          )
+                          const member = draftEnergy.calculator?.members[k]
                           return (
-                            <SettingChip
+                            <BurstCadenceChip
                               key={k}
-                              label={t('teamOpt.writer.burstOf', {
-                                defaultValue: '{{name}} Burst',
-                                name,
-                              })}
-                              value={cadenceLabel(every)}
-                              edited={set}
-                              onClick={
-                                member
-                                  ? (event) =>
-                                      setCadenceMenu({
-                                        key: k,
-                                        anchor: event.currentTarget,
-                                      })
-                                  : undefined
+                              name={
+                                names.find((n) => n.characterKey === k)?.name ??
+                                k
                               }
-                              tip={
-                                set
-                                  ? t('teamOpt.writer.burstEverySetTip', {
-                                      defaultValue:
-                                        'Set by you: {{name}} uses the Burst in 1 of every {{count}} rotations; in the others a fallback written as Q/N3 plays instead. Click to change it, or to go back to Auto.',
-                                      name,
-                                      count: Math.max(1, every),
-                                    })
-                                  : t('teamOpt.writer.burstEveryAutoTip', {
-                                      defaultValue:
-                                        'Auto: inferred from the rotation, a "Q?" or "Q/N3" every 2nd unless its cooldown allows it more rarely. Click to set {{name}}’s yourself.',
-                                      name,
-                                    })
+                              automatic={draftEnergy.automatic}
+                              fixed={draftEnergy.fixed?.[k]}
+                              every={
+                                draftEnergy.energy === 'stale'
+                                  ? undefined
+                                  : (burstEvery[k] ?? 1)
+                              }
+                              onChange={
+                                member && draftEnergy.automatic
+                                  ? (every) =>
+                                      setTeamOpt(
+                                        changeBurstCadence(isKqm, k, every)
+                                      )
+                                  : undefined
                               }
                             />
                           )
                         })}
-                      <Menu
-                        anchorEl={cadenceMenu?.anchor}
-                        open={!!cadenceMenu}
-                        onClose={() => setCadenceMenu(undefined)}
-                      >
-                        {[undefined, 1, 2, 3].map((every) => {
-                          const key = cadenceMenu?.key
-                          const member = key && savedCalculator?.members[key]
-                          const set =
-                            !!member && !!member.edited?.includes('burstEvery')
-                          const selected =
-                            every === undefined
-                              ? !set
-                              : set &&
-                                Math.round(member?.burstEvery ?? 1) === every
-                          return (
-                            <MenuItem
-                              key={every ?? 'auto'}
-                              selected={selected}
-                              onClick={() => {
-                                if (key) pickCadence(key, every)
-                                setCadenceMenu(undefined)
-                              }}
-                            >
-                              {every === undefined
-                                ? t(
-                                    'teamOpt.writer.burstAuto',
-                                    'Auto (inferred from the rotation)'
-                                  )
-                                : cadenceLabel(every)}
-                            </MenuItem>
-                          )
-                        })}
-                      </Menu>
                       <SettingChip
                         label={t('teamOpt.timing.swap', 'Swap time')}
                         value={`${timing.swapFrames ?? DEFAULT_SWAP_FRAMES} f`}
@@ -2474,64 +2370,6 @@ function WaitsWarning({
         />
       </Typography>
     </Box>
-  )
-}
-
-/** A frame setting in the summary (opens the timing inspector; without `onClick`, shown only) */
-function SettingChip({
-  label,
-  value,
-  edited,
-  onClick,
-  tip,
-}: {
-  label: string
-  value: string
-  edited: boolean
-  onClick?: (event: ReactMouseEvent<HTMLElement>) => void
-  /** What it is, on hover or focus */
-  tip?: string
-}) {
-  const chip = (
-    <ButtonBase
-      onClick={onClick}
-      disabled={!onClick && !tip}
-      disableRipple={!onClick}
-      sx={(theme) => ({
-        cursor: onClick ? 'pointer' : 'default',
-        gap: 0.75,
-        px: 1,
-        py: 0.375,
-        borderRadius: 1.25,
-        fontSize: 12.5,
-        color: 'text.secondary',
-        border: `1px solid ${
-          edited
-            ? alpha(theme.palette.primary.main, 0.5)
-            : alpha(theme.palette.text.primary, 0.12)
-        }`,
-        '&:hover': { color: 'text.primary' },
-      })}
-    >
-      {label}
-      <Box
-        component="span"
-        sx={{
-          fontWeight: 700,
-          fontVariantNumeric: 'tabular-nums',
-          color: edited ? 'primary.main' : 'text.primary',
-        }}
-      >
-        {value}
-      </Box>
-    </ButtonBase>
-  )
-  return tip ? (
-    <Tooltip title={tip} arrow>
-      {chip}
-    </Tooltip>
-  ) : (
-    chip
   )
 }
 
