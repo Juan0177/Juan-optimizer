@@ -8,7 +8,7 @@ import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
-  c2_all_dmg_,
+  c2_all_dmg_disp,
   c4_burst_dmg_,
   c4_hp_,
   condC1TwoSteles,
@@ -299,7 +299,7 @@ const sheet: TalentSheet = {
       teamBuff: true,
       fields: [
         { text: ct.ch('enlightened.c2JadeShield') },
-        { node: c2_all_dmg_ },
+        { node: c2_all_dmg_disp },
       ],
     }),
   ]),

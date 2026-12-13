@@ -167,15 +167,22 @@ const empyreanMult = compareEq(
   1
 )
 
-// Enlightened C2, Accord: characters protected by a Jade Shield deal 50% more DMG
-export const c2_all_dmg_ = greaterEq(
+// Enlightened C2, Accord: characters protected by a Jade Shield deal 50% more DMG; the shield is
+// on the active character only (as Xinyan's A4 and Citlali's C2)
+export const c2_all_dmg_disp = greaterEq(
   input.constellation,
   2,
   equal(
     en.accord,
     1,
     equal('on', condSkill, percent(dm.constellation2.all_dmg_))
-  )
+  ),
+  { path: 'all_dmg_', isTeamBuff: true }
+)
+export const c2_all_dmg_ = equal(
+  input.activeCharKey,
+  target.charKey,
+  c2_all_dmg_disp
 )
 
 // Enlightened C4: Planet Befall's DMG +200%; his Max HP +50% for 15 s after it
