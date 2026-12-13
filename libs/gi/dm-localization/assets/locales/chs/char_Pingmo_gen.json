@@ -1,0 +1,184 @@
+{
+  "name": "萍末",
+  "title": "？？？",
+  "description": "",
+  "constellationName": "甘露瓶座",
+  "auto": {
+    "name": "涤尘步虚声",
+    "fields": {
+      "normal": {
+        "0": "<strong>普通攻击</strong>",
+        "1": "进行至多五段的连续枪击。"
+      },
+      "charged": {
+        "0": "<strong>重击</strong>",
+        "1": "消耗一定体力，向前方突进，对路径上的敌人造成伤害。"
+      },
+      "plunging": {
+        "0": "<strong>下落攻击</strong>",
+        "1": "从空中下坠冲击地面，攻击下落路径上的敌人，并在落地时造成范围伤害。"
+      }
+    },
+    "skillParams": {
+      "0": "一段伤害",
+      "1": "二段伤害",
+      "2": "三段伤害",
+      "3": "四段伤害",
+      "4": "五段伤害",
+      "5": "重击伤害",
+      "6": "重击体力消耗",
+      "7": "下坠期间伤害",
+      "8": "低空/高空坠地冲击伤害",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "鼓筝荡秽",
+    "description": {
+      "0": "以仙家秘法，将周围一定范围内的空间划定为跟随当前场上角色移动的<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>之域。持续期间，还会周期性在敌人附近创造用于构造不同心象的<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>。",
+      "1": "<br/>",
+      "2": "<strong>元虚</strong>",
+      "3": [
+        "队伍中的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，会将附近的一枚<strong>元虚</strong>显化为<strong>池中荷</strong>，该效果每3秒至多触发一次；",
+        "队伍中的角色施放元素战技或元素爆发命中敌人时，会将附近的一枚<strong>元虚</strong>显化为<strong>山中亭</strong>，该效果每4秒至多触发一次；",
+        "<strong>元虚</strong>显化时，会对附近的敌人施加<hydro>水元素附着</hydro>，并使萍末获得一层<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>。"
+      ]
+    },
+    "skillParams": {
+      "0": "技能伤害",
+      "1": "造景领域持续时间",
+      "2": "普攻重击下落攻击伤害提升",
+      "3": "后台元素战技或元素爆发伤害提升",
+      "4": "涤尘利用攻击力上限",
+      "5": "元虚生成间隔",
+      "6": "冷却时间",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "琴心三叠",
+    "description": {
+      "0": "以琴音示现立圆之法的全貌，将周围一定范围内的空间划定为跟随当前场上角色移动的<strong>外景缘觉</strong>之域，造成<hydro>水元素范围伤害</hydro>，并使萍末获得3层<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>。若场上已存在萍末自己划定的<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>之域，则会改为将其升级为<strong>外景缘觉</strong>之域，并刷新其持续时间。",
+      "1": "<br/>",
+      "2": "<strong>外景缘觉</strong>之域拥有<strong>外景</strong>之域的所有特性，并拥有以下额外特性：",
+      "3": [
+        "周期性在敌人附近创造一枚额外的<strong>元虚</strong>，并将其显化为<strong>树下琴</strong>；",
+        "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，会改为对附近的敌人造成<hydro>水元素范围伤害</hydro>，并使萍末获得一层<strong>涤尘</strong>。"
+      ]
+    },
+    "skillParams": {
+      "0": "技能伤害",
+      "1": "池中荷伤害",
+      "2": "山中亭伤害",
+      "3": "树下琴伤害",
+      "4": "树下琴生成间隔",
+      "5": "冷却时间",
+      "6": "元素能量",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "采华出霄间",
+    "description": {
+      "0": "除萍末外，队伍中每编入一名璃月角色，所有<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>的创造间隔减少0.4秒，触发显化的冷却时间减少0.4秒。该效果至多叠加2层。"
+    }
+  },
+  "passive2": {
+    "name": "御景照九隅",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的<strong>存服真景</strong>效果：队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。",
+      "1": "<br/>",
+      "2": "此外，施放元素爆发<strong>琴心三叠</strong>时，会视为显化过三种不同的景色，并使萍末获得持续10秒的<strong>存服真景</strong>效果。"
+    }
+  },
+  "passive3": {
+    "name": "洞中百景",
+    "description": {
+      "0": "制作景观、建筑、室外摆设时，有100%概率返还部分材料。"
+    }
+  },
+  "lockedPassive": {
+    "name": "启玄·直符避凶",
+    "description": {
+      "0": "完成任务「启玄存秘录·追澜」后，萍末将同时视为<strong>显阳</strong>与<strong>洞阴</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>小合仪</tooltip></strong>：萍末获得<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>时，也会为队伍中的所有其他启玄角色赋予层数相等的<strong>涤尘</strong>。",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>大合仪</tooltip></strong>：萍末与队伍中所有其他启玄角色的攻击力提升30%。"
+    }
+  },
+  "constellation1": {
+    "name": "浪迹浮尘步天歌",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>的伤害提升效果上限提高至3000点。",
+      "1": "此外，<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，还会使萍末的攻击力提升10%，持续6秒。该效果至多叠加三层，每种显化的景色至多使萍末获得一层。",
+      "2": "解锁突破天赋<strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>御景照九隅</tooltip></strong>后，<strong>存服真景</strong>效果还会使萍末自己的攻击力额外提升20%。"
+    }
+  },
+  "constellation2": {
+    "name": "凝神存思越灵河",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>的伤害提升效果改为原本的150%。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：萍末获得<strong>涤尘</strong>时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的<strong>涤尘</strong>。"
+    }
+  },
+  "constellation3": {
+    "name": "云归不识花间客",
+    "description": {
+      "0": "元素战技<strong><tooltip ns=char_Pingmo_gen baseKey18=skill>鼓筝荡秽</tooltip></strong>的技能等级提高3级。",
+      "1": "至多提升至15级。"
+    }
+  },
+  "constellation4": {
+    "name": "风起青萍水上沤",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，还会使附近敌人的防御力降低30%，持续6秒。"
+    }
+  },
+  "constellation5": {
+    "name": "星移斗转华胥梦",
+    "description": {
+      "0": "元素爆发<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三叠</tooltip></strong>的技能等级提高3级。",
+      "1": "至多提升至15级。"
+    }
+  },
+  "constellation6": {
+    "name": "郁仪结璘照古今",
+    "description": {
+      "0": "队伍中的角色获得<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>后的3秒内，暴击伤害提升100%。施放元素爆发<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三叠</tooltip></strong>后的8秒内，萍末会获得<hydro>水元素附魔</hydro>，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。萍末进行普通攻击对敌人造成7次伤害后，会移除该效果。"
+    }
+  }
+}

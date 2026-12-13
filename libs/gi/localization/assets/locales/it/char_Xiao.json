@@ -6,5 +6,15 @@
     "inBurst": "Sotto l'effetto di <strong>Castigo di ogni male</strong>",
     "stack": "Tempo trascorso in <strong>Castigo di ogni male</strong>"
   },
-  "skillStack": "Usi precedenti di <strong>Ciclone lemniscatico</strong>"
+  "skillStack": "Usi precedenti di <strong>Ciclone lemniscatico</strong>",
+  "enlightened": {
+    "a1HitStack": "Colpi in picchiata o dell'abilità in <strong>Castigo di ogni male</strong>",
+    "impactMult": "DAN dell'impatto a terra della picchiata (dell'originale)",
+    "featheredDmg": "DAN Lotta piumata",
+    "featheredStacks": "Accumuli max di Lotta piumata",
+    "grandAccordEnergy": "Energia ripristinata (una volta per combattimento)",
+    "c1Energy": "Energia ripristinata consumando Lotta piumata",
+    "c2Cond": "Colpi subiti in campo",
+    "c6FeatheredDmg": "DAN extra di Lotta piumata (per accumulo consumato)"
+  }
 }

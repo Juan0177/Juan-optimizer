@@ -130,6 +130,13 @@
         " Drücken: Erhöht den mit Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 10 s lang um 15 %.",
         " Gedrückt halten: Erhöht den mit Standardangriffen, heftigen Schlägen und Angriffen aus dem Fall verursachten Schaden 15 s lang um 15 %."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Verleiht nach Anwendung von <strong>Mantra der Geisterbeschwörung</strong> durch Shenhe allen Truppenmitgliedern in der Nähe folgende Effekte:",
+      "1": [
+        " Drücken: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 10 s lang um 15 %.",
+        " Gedrückt halten: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 15 s lang um 15 %."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,31 @@
       "0": "Bringt bei 20-stündigen Erkundungsentsendungen in Liyue 25 % mehr Belohnungen."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Talismanworte",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verbraucht, wenn Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten von Qixuan-Figuren Gegnern <hydro>Hydro-SCH</hydro> zufügen, zudem die Auslösemöglichkeiten von „Eisfeder“ und erhöht den verursachten Schaden.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht Shenhes ANG um 30 %."
+    }
+  },
   "constellation1": {
     "name": "Klarheiten im Herzen",
     "description": {
       "0": "Ermöglicht 1 weitere Anwendung von <strong>Mantra der Geisterbeschwörung</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht die Anzahl der Anwendungsmöglichkeiten der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> um 1.",
+      "1": "Erhöht zudem die Anzahl der Aktivierungen der „Eisfeder“, die durch Drücken bzw. Gedrückthalten von <strong>Mantra der Geisterbeschwörung</strong> verliehen wird, um 2 bzw. 3."
     }
   },
   "constellation2": {
     "name": "Fixierung des Geistes",
     "description": {
       "0": "Verlängert die Wirkungsdauer von <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht KSCH des <cryo>Kryo-Schadens</cryo> aktueller Figuren im Wirkungsbereich um 15 %."
+    },
+    "upgradedDescription": {
+      "0": "Verlängert die Dauer der Spezialfähigkeit <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht den kritischen Schaden von Kryo-Schaden der aktuellen Figur im Feld des Talismangeists um 15 %.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verstärkt das Aufstiegstalent „Siegel der Geisterbindung“: Erhöht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> den durch Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden aller Truppenmitglieder in der Nähe um 60 %. Dieser Effekt hält bei Drücken 10, bei Gedrückthalten 15 s an."
     }
   },
   "constellation3": {
@@ -164,6 +186,14 @@
       "1": [
         " Entfernt beim Auslösen von <strong>Mantra der Geisterbeschwörung</strong> durch Shenhe alle Stapelungen von Frosthimmelmantra und erhöht den mit diesem Mantra der Geisterbeschwörung verursachten Schaden je nach der Menge an entfernten Stapelungen um 5 %.",
         " Dieser Effekt ist 50-fach stapelbar und hält 60 s."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Verleiht Shenhe beim Auslösen des Schadensbonus von „Eisfeder“ durch Figuren im von Shenhe selbst verliehenen Zustand <strong>Eisfeder</strong> eine Stapelung „Frosthimmelmantra“:",
+      "1": [
+        " Entfernt beim Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> durch Shenhe alle Stapelungen von „Frosthimmelmantra“ und erhöht den mit diesem „Mantra der Geisterbeschwörung“ verursachten Schaden um 5 % pro Stapelung.",
+        " Dieser Effekt ist 50-fach stapelbar und hält 60 s.",
+        " Erhöht, wenn dabei mindestens 10 Stapelungen von Frosthimmelmantra entfernt werden, zusätzlich die KT der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> um 100 %."
       ]
     }
   },

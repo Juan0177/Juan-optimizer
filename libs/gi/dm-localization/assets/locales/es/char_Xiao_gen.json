@@ -117,6 +117,12 @@
     "description": {
       "0": "Al estar bajo los efectos de <strong>Azote de todos los males</strong>, el daño infligido por Xiao se incrementa en un 5%. Después, su daño continúa aumentando en un 5% cada 3 s hasta el fin de la habilidad.",
       "1": "Solo se puede alcanzar un 25% de bono de daño máximo."
+    },
+    "upgradedDescription": {
+      "0": "Al estar bajo los efectos de <strong>Azote de todos los males</strong>, el daño infligido por Xiao se incrementa en un 5%. Después, su daño continúa aumentando en un 5% cada 3 s hasta el fin de la habilidad.",
+      "1": "Mientras se encuentre en el estado de <strong>Azote de todos los males</strong>, cuando Xiao golpee a un enemigo con un Ataque Descendente o la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong>, el daño que inflija aumentará en un 5% adicional. Este efecto puede ocurrir como máximo una vez cada 0.1 s.",
+      "2": "<br/>",
+      "3": "Solo se puede alcanzar un 25% de bono de daño máximo."
     }
   },
   "passive2": {
@@ -124,6 +130,10 @@
     "description": {
       "0": "Usar <strong>Ciclón de viento lemniscático</strong> aumenta en un 15% el daño infligido por los siguientes Ciclones de viento lemniscático durante 7 s.",
       "1": "Este efecto puede acumularse un máximo de 3 veces y, cada vez que se obtenga una nueva carga, la duración de este efecto se reiniciará."
+    },
+    "upgradedDescription": {
+      "0": "Usar la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong> aumenta en un 15% el daño infligido por los siguientes Ciclones de viento lemniscático durante 7 s. Este efecto puede acumularse un máximo de 3 veces y, cada vez que se obtenga una nueva carga, la duración de este efecto se reiniciará.",
+      "1": "Además, la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong> infligirá un 150% de su daño original."
     }
   },
   "passive3": {
@@ -133,16 +143,34 @@
       "1": "No se puede acumular con otros talentos pasivos que tengan los mismos efectos."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Lazurita",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "El impacto de caída del Ataque Descendente de Xiao inflige un 120% del daño original. Al usar la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, o la Habilidad Definitiva, <strong>Azote de todos los males</strong>, Xiao obtendrá una carga de <strong>pugna emplumada</strong> durante 12 s. Esto podrá acumularse hasta 3 veces. Cuando Xiao golpee a un enemigo con el impacto de caída de un Ataque Descendente de tipo <anemo>Anemo</anemo>, consumirá una carga de <strong>pugna emplumada</strong> e infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 450% de su ATQ. Esto se considerará daño de Ataque Descendente.",
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "4": "Al obtener dicho efecto, Xiao recuperará 50 pts. de Energía Elemental. Cada vez que se entre en combate, esto solo podrá activarse una vez."
+    }
+  },
   "constellation1": {
     "name": "Desintegración: Destructor de mundos",
     "description": {
       "0": "Aumenta en 1 las cargas de <strong>Ciclón de viento lemniscático</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 1 las cargas de la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>.",
+      "1": "Además, al consumir las cargas de <strong>pugna emplumada</strong> del talento de fortalecimiento <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminación: Lazurita</strong></tooltip>, Xiao recuperará 30 pts. de Energía Elemental. Este efecto solo podrá ocurrir una vez cada 15 s."
     }
   },
   "constellation2": {
     "name": "Aniquilación: Flor de Kaleidos",
     "description": {
       "0": "Cuando Xiao está en tu equipo pero no en uso, su Recarga de Energía aumenta en un 25%."
+    },
+    "upgradedDescription": {
+      "0": "Cuando Xiao está en tu equipo pero no en uso, su Recarga de Energía aumenta en un 25%.",
+      "1": "Cuando esté en uso, cada vez que sufra daño, su Daño CRIT aumentará en un 25% durante 15 s. Esto puede acumularse hasta 3 veces."
     }
   },
   "constellation3": {
@@ -156,6 +184,10 @@
     "name": "Trascendencia: Fin del sufrimiento",
     "description": {
       "0": "Cuando la Vida de Xiao cae por debajo del 50%, obtiene un 100% de Bono de DEF."
+    },
+    "upgradedDescription": {
+      "0": "Cuando la Vida de Xiao cae por debajo del 50%, obtiene un 100% de Bono de DEF.",
+      "1": "Además, al encontrarse en el estado de <strong>Azote de todos los males</strong>, el daño recibido se reduce en un 50%. Cuando la Vida de Xiao cae por debajo del 50% en este estado, el daño recibido se reduce en un 20% adicional."
     }
   },
   "constellation5": {
@@ -169,6 +201,11 @@
     "name": "Conquista del mal: Guardián Yaksha",
     "description": {
       "0": "Mientras Xiao está bajo los efectos de <strong>Azote de todos los males</strong>, golpear a 2 o más enemigos con Ataque Descendente otorga a <strong>Ciclón de viento lemniscático</strong> 1 carga adicional y elimina su TdE durante 1 s."
+    },
+    "upgradedDescription": {
+      "0": "Mientras Xiao está bajo los efectos de <strong>Azote de todos los males</strong>, al golpear a 2 o más enemigos con el Ataque Descendente o al activarse el efecto de consumo de <strong>pugna emplumada</strong> del talento de fortalecimiento <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminación: Lazurita</strong></tooltip>, la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, obtendrá 1 carga adicional y eliminará su TdE durante 1 s.",
+      "1": "<br/>",
+      "2": "Además, mejora el efecto del talento de fortalecimiento <strong>Iluminación: Lazurita</strong>, de manera que al golpear a un enemigo con el impacto de caída, se consumirán todas las cargas de <strong>pugna emplumada</strong> y, por cada carga, se infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 180% del ATQ."
     }
   }
 }

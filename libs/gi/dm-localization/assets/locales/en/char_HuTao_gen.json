@@ -140,6 +140,13 @@
       "3": "<br/>",
       "4": "<i>Supernatural activity by those who have already left this world is a source of great anxiety for the Wangsheng Funeral Parlor. In such cases, cremation always lets Hu Tao find peace of mind. The more anxious she feels, the stronger the flame.</i>"
     },
+    "upgradedDescription": {
+      "0": "Commands a blazing spirit to attack, dealing <pyro>Pyro DMG</pyro> in a large AoE.",
+      "1": "Upon striking the enemy, regenerates a percentage of Hu Tao's Max HP. This effect can be triggered up to 5 times, based on the number of enemies hit.",
+      "2": "If Hu Tao's HP is below or equal to 50% when the enemy is hit, both the DMG and HP Regeneration are increased. When the Liyue Passive Contract is active: This Talent heals for 200% of the original amount when it hits only 1 target.",
+      "3": "<br/>",
+      "4": "<i>Supernatural activity by those who have already left this world is a source of great anxiety for the Wangsheng Funeral Parlor. In such cases, cremation always lets Hu Tao find peace of mind. The more anxious she feels, the stronger the flame.</i>"
+    },
     "skillParams": {
       "0": "Skill DMG",
       "1": "Low HP Skill DMG",
@@ -147,7 +154,7 @@
       "3": "Low HP Skill Regeneration",
       "4": "CD",
       "5": "Energy Cost",
-      "6": "",
+      "6": "Additional Skill Healing When Hitting a Single Target",
       "7": "",
       "8": "",
       "9": "",
@@ -169,7 +176,7 @@
       "3": "{{3, percent(fixed: 2)}}% Max HP",
       "4": "{{4, fixed(fixed: 1)}}s",
       "5": "{{5}}",
-      "6": "",
+      "6": "{{7, percent}}%",
       "7": "",
       "8": "",
       "9": "",
@@ -189,12 +196,20 @@
     "name": "Flutter By",
     "description": {
       "0": "When a <strong>Paramita Papilio</strong> state activated by <strong>Guide to Afterlife</strong> ends, all allies in the party (excluding Hu Tao herself) will have their CRIT Rate increased by 12% for 8s."
+    },
+    "upgradedDescription": {
+      "0": "When a <strong>Paramita Papilio</strong> state activated by her Elemental Skill <strong>Guide to Afterlife</strong> ends, all other party members will have their CRIT Rate increased by 12% for 8s.",
+      "1": "All Enlightened party members also gain the above effect while <strong>Paramita Papilio</strong> is active."
     }
   },
   "passive2": {
     "name": "Sanguine Rouge",
     "description": {
       "0": "When Hu Tao's HP is equal to or less than 50%, her <pyro>Pyro DMG Bonus</pyro> is increased by 33%."
+    },
+    "upgradedDescription": {
+      "0": "When Hu Tao's HP is less than 50%, she gains 44% <pyro>Pyro DMG Bonus</pyro>. When her HP is less than 75%, she gains 33% <pyro>Pyro DMG Bonus</pyro> instead.",
+      "1": "The 44% <pyro>Pyro DMG Bonus</pyro> persists for 8s after Hu Tao's HP is restored from 50% or below to above 50%."
     }
   },
   "passive3": {
@@ -203,10 +218,21 @@
       "0": "When Hu Tao cooks a dish perfectly, she has an 18% chance to receive an additional \"Suspicious\" dish of the same type."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Scatterbloom",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the <strong>Paramita Papilio</strong> applied by the Elemental Skill <strong>Guide to Afterlife</strong> is active, Hu Tao's Normal and Charged Attacks will deal 175%/110% of their original DMG respectively.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Hu Tao's CRIT DMG is increased by 40%."
+    }
+  },
   "constellation1": {
     "name": "Crimson Bouquet",
     "description": {
       "0": "While in a <strong>Paramita Papilio</strong> state activated by <strong>Guide to Afterlife</strong>, Hu Tao's Charged Attacks do not consume Stamina."
+    },
+    "upgradedDescription": {
+      "0": "When in the <strong>Paramita Papilio</strong> state imposed by the Elemental Skill <strong>Guide to Afterlife</strong>, Hu Tao's Charged Attacks will not consume Stamina.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Paramita Papilio</strong> is active, Hu Tao's Normal and Charged Attack DMG is increased by 33%. Also, she will gain 1 <strong>Umbra Papilionis</strong> stack after every Normal Attack: Upon using a Charged Attack, she consumes all her <strong>Umbra Papilionis</strong> stacks. Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK. If she consumes 4 <strong>Umbra Papilionis</strong> stacks, this Charged Attack instance will further increase DMG by 380% of her ATK. Max 4 stacks. You will stop gaining <strong>Umbra Papilionis</strong> after performing 3 Charged Attacks within 1 instance of <strong>Paramita Papilio</strong>."
     }
   },
   "constellation2": {
@@ -214,6 +240,11 @@
     "description": {
       "0": "Increases the <strong>Blood Blossom</strong> DMG by an amount equal to 10% of Hu Tao's Max HP at the time the effect is applied.",
       "1": "Additionally, <strong>Spirit Soother</strong> will also apply the <strong>Blood Blossom</strong> effect."
+    },
+    "upgradedDescription": {
+      "0": "Increases the <strong>Blood Blossom</strong> DMG by an amount equal to 10% of Hu Tao's Max HP at the time the effect is applied.",
+      "1": "Additionally, <strong>Spirit Soother</strong> will also apply the <strong>Blood Blossom</strong> effect.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While Hu Tao is in the <strong>Paramita Papilio</strong> state imposed by the Elemental Skill <strong>Guide to Afterlife</strong>, Hu Tao's Normal Attacks will also apply <strong>Blood Blossom</strong> to opponents they hit. When Hu Tao's Normal and Charged Attacks hit opponents affected by <strong>Blood Blossom</strong>, their DMG is increased by 3.33%/3% of the Max HP Hu Tao had when she applied the <strong>Blood Blossom</strong>."
     }
   },
   "constellation3": {
@@ -227,6 +258,10 @@
     "name": "Garden of Eternal Rest",
     "description": {
       "0": "Upon defeating an enemy affected by a <strong>Blood Blossom</strong> that Hu Tao applied herself, all nearby allies in the party (excluding Hu Tao herself) will have their CRIT Rate increased by 12% for 15s."
+    },
+    "upgradedDescription": {
+      "0": "Upon defeating an enemy affected by a <strong>Blood Blossom</strong> that Hu Tao applied herself, all other nearby party members will have their CRIT Rate increased by 12% for 15s.",
+      "1": "Additionally, the Elemental Burst <strong>Spirit Soother</strong> deals an additional 450% of ATK as <pyro>AoE Pyro DMG</pyro>."
     }
   },
   "constellation5": {
@@ -243,6 +278,16 @@
       "1": "Hu Tao will not fall as a result of the DMG sustained. Additionally, for the next 10s, her All Elemental and Physical RES is increased by 200%, her CRIT Rate is increased by 100%, and her resistance to interruption is greatly increased.",
       "2": "This effect triggers automatically when Hu Tao has 1 HP left.",
       "3": "Can only occur once every 60s."
+    },
+    "upgradedDescription": {
+      "0": "Triggers when Hu Tao's HP drops below 25%, or when she suffers a lethal strike:",
+      "1": "Hu Tao will not fall as a result of the DMG sustained. Additionally, for the next 10s, her All Elemental and Physical RES is increased by 200%, her CRIT Rate is increased by 100%, and her resistance to interruption is greatly increased.",
+      "2": "This effect triggers automatically when Hu Tao has 1 HP left.",
+      "3": "Can only occur once every 60s.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>",
+      "6": "The aforementioned effect is enhanced: When Hu Tao's HP is decreased to 50% or less (but not 25% or less), she will gain 200% All Elemental and Physical RES, 100% CRIT Rate, and immense interruption resistance for 10s. This effect can only be triggered once every 30s. During this time, every 1% CRIT Rate Hu Tao has over 100% will grant her 150% CRIT DMG. The maximum amount of CRIT DMG she can gain this way is 150%.",
+      "7": "Additionally, when Hu Tao takes fatal DMG, she will restore HP equal to 40% of her Max HP. This effect can occur once every 60s."
     }
   }
 }

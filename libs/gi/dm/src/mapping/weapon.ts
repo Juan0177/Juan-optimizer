@@ -169,6 +169,8 @@ export const weaponIdMap: Record<number | string, WeaponKey> = {
   13515: 'FracturedHalo',
   13516: 'BloodsoakedRuins',
   13517: 'DisasterAndRemorse',
+  13518: 'AdeptalMelody',
+  13519: 'GeoContract',
 
   //catalyst
   14101: 'ApprenticesNotes',

@@ -132,6 +132,16 @@
       "0": "Mostra sulla minimappa la posizione delle <strong>risorse uniche di Liyue</strong>."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Fiamma del giuramento",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contratto passivo di Liyue</strong></tooltip>: gli attacchi caricati infliggono un 240% dei loro DAN originali.",
+      "1": "Inoltre, Yanfei ottiene l'effetto <strong>Verdetto sigillato</strong> quando raggiunge il numero massimo di Sigilli scarlatti: il suo attacco caricato successivo ottiene un bonus DAN da Pyro pari a un 20%.",
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "4": " Yanfei ottiene un bonus DAN da Pyro pari a un 30%."
+    }
+  },
   "constellation1": {
     "name": "La legge non perdona",
     "description": {
@@ -169,6 +179,11 @@
     "name": "Clausola aggiuntiva",
     "description": {
       "0": "Aumenta di 1 il numero massimo di Sigilli scarlatti."
+    },
+    "upgradedDescription": {
+      "0": "Yanfei può accumulare 1 Sigillo scarlatto aggiuntivo.",
+      "1": "Se non possiede alcun Sigillo scarlatto, quando colpisce un avversario con un attacco normale o quando l'effetto Fulgore le conferisce un Sigillo scarlatto, ne ottiene uno aggiuntivo.",
+      "2": "Inoltre, il tasso di CRIT di questo attacco caricato aumenta di un 5% per ogni Sigillo scarlatto consumato."
     }
   }
 }

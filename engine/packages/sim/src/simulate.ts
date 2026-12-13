@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
 import { createEnergyPlan } from './energyWait'
+import { ENLIGHTENED_CHARACTERS } from './enlightened'
 import { Health } from './health'
 import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
@@ -334,6 +335,9 @@ function simulateWith(
         'Traveler: story quest bonuses and all elemental resonances are assumed unlocked.'
       )
     }
+    // Enlightenment quest done (as gcsim/kqmsim take quest upgrades): its upgraded kit
+    if (ENLIGHTENED_CHARACTERS.includes(member))
+      ctx.state(member, [member, 'lockEnlightened'], 'on')
     kits[member]?.onStart?.(ctx, states.get(member))
   }
   if (recordMeters) sampleKitMeters(timeline, core, members, kits)
@@ -410,7 +414,7 @@ function simulateWith(
   for (const m of members) {
     const kit = kits[m]
     if (!kit?.countedBuffs) continue
-    const { extraHits } = kit.countedBuffs(all, constellations[m] ?? 0)
+    const { extraHits } = kit.countedBuffs(all, constellations[m] ?? 0, members)
     if (extraHits.length) all = [...all, ...extraHits].sort((a, b) => a.t - b.t)
   }
   // the rotations counted: all, the last two (past the start, the steady pace), or the second
@@ -438,7 +442,8 @@ function simulateWith(
   for (const m of members) {
     const kit = kits[m]
     if (!kit?.countedBuffs) continue
-    for (const buff of kit.countedBuffs(all, constellations[m] ?? 0).buffs) {
+    for (const buff of kit.countedBuffs(all, constellations[m] ?? 0, members)
+      .buffs) {
       const hits = new Set<number>()
       for (const i of buff.hits) {
         const mapped = keptIndex.get(i)

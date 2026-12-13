@@ -1,0 +1,22 @@
+{
+  "name": "Vũ Khí - Cán Dài",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 20%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 20% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+    },
+    "1": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 25%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 27% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+    },
+    "2": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 30%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 34% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+    },
+    "3": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 35%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 41% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+    },
+    "4": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 40%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 48% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+    }
+  }
+}

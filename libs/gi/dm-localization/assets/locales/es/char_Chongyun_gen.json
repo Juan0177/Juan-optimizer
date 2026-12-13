@@ -122,6 +122,15 @@
       "0": "Reduce en un 25% el tiempo necesario para completar una expedición en Liyue."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Superación del equilibrio",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "Mientras esté activo el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, cuando Chongyun golpee a un enemigo con un Ataque Normal o Ataque Cargado, se invocará un <strong>filo espiritual</strong> que realizará un ataque coordinado contra los enemigos cercanos para infligir adicionalmente un 40% del daño de la explosión Cryo de su Habilidad Elemental <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>. Este efecto puede ocurrir una vez cada 3 s, y será necesario desbloquear el talento de ascensión <strong>Hoja cazaescarcha</strong> primero.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "3": "Mientras el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, esté activo, el daño de la Habilidad Elemental de Chongyun aumentará en un 100%."
+    }
+  },
   "constellation1": {
     "name": "Ventisca desatada",
     "description": {
@@ -160,6 +169,12 @@
     "description": {
       "0": "<strong>Filo espiritual: Estrella cortanubes</strong> inflige un 15% más de daño a los enemigos con un porcentaje de Vida restante más bajo que el de Chongyun.",
       "1": "Esta habilidad también invocará un filo espiritual adicional."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Filo espiritual: Estrella cortanubes</strong> inflige un 15% más de daño a los enemigos con un porcentaje de Vida restante más bajo que el de Chongyun.",
+      "1": "Esta habilidad también invocará un filo espiritual adicional.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Al usar <strong>Filo espiritual: Estratos de escarcha Chonghua</strong> o <strong>Filo espiritual: Estrella cortanubes</strong>, el Daño CRIT de Chongyun aumenta en un 60% durante 12 s."
     }
   }
 }

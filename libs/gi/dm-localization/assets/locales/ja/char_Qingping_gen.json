@@ -1,0 +1,173 @@
+{
+  "name": "青枰",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "先手",
+    "fields": {
+      "normal": {
+        "0": "<strong>通常攻撃</strong>",
+        "1": "氷元素の力を駒に凝らし、最大3段の攻撃を行って<cryo>氷元素ダメージ</cryo>を与える。"
+      },
+      "charged": {
+        "0": "<strong>重撃</strong>",
+        "1": "一定のスタミナを消費し、短く気を練った後、前方のエリアに<cryo>氷元素範囲ダメージ</cryo>を与える。"
+      },
+      "plunging": {
+        "0": "<strong>落下攻撃</strong>",
+        "1": "空中から氷元素の力を凝集しながら落下し、地面に衝撃を与える。落下経路上の敵を攻撃し、着地時に<cryo>氷元素範囲ダメージ</cryo>を与える。"
+      }
+    },
+    "skillParams": {
+      "0": "1段ダメージ",
+      "1": "2段ダメージ",
+      "2": "3段ダメージ",
+      "3": "重撃ダメージ",
+      "4": "重撃スタミナ消費",
+      "5": "落下期間のダメージ",
+      "6": "低空/高空落下攻撃ダメージ",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "逐鹿合戦",
+    "description": {
+      "0": "地上に縦横十九路の筋を刻み、<cryo>氷元素範囲ダメージ</cryo>を与え、付近のエリアを<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>として画定する。"
+    },
+    "skillParams": {
+      "0": "スキルダメージ",
+      "1": "気合ダメージ",
+      "2": "黒石ダメージアップ",
+      "3": "前衛キャラの白子落下間隔",
+      "4": "待機キャラの白子落下間隔",
+      "5": "継続時間",
+      "6": "クールタイム",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "鳳翼の勢",
+    "description": {
+      "0": "鳳鳥が羽ばたくがごとき勢いで駒を進め、黒子を打ち取り、<cryo>氷元素範囲ダメージ</cryo>を与える。近くに<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>が存在する場合、さらにその中に<tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>白子</strong></tooltip>を数枚落とす。"
+    },
+    "skillParams": {
+      "0": "スキルダメージ",
+      "1": "落下する白石",
+      "2": "クールタイム",
+      "3": "元素エネルギー",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "知幾",
+    "description": {
+      "0": "青枰に<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>を落とすと、以下の3種類のバフ効果のうち1つをランダムに獲得し、<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>が終了するまで持続する。",
+      "1": "・与えるダメージ+4%",
+      "2": "・会心率+4%",
+      "3": "・元素チャージ効率+4%",
+      "4": "上記3種類のバフ効果はそれぞれ最大4層まで重複させることができる。また、<strong>白子</strong>を落とすたびに、すでに4層まで重複したバフ効果を獲得することはない。"
+    }
+  },
+  "passive2": {
+    "name": "撃蒙",
+    "description": {
+      "0": "元素爆発<strong>鳳翼勢</strong>を発動した後、次に<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>の<strong>提子</strong>効果が発動した時、今回の攻撃で与えるダメージが上昇し、青枰の攻撃力の444%に相当するダメージとなる。"
+    }
+  },
+  "passive3": {
+    "name": "碁の極意",
+    "description": {
+      "0": "キャラクター天賦素材を合成する時、10%の確率でアイテムを2倍獲得する。"
+    }
+  },
+  "lockedPassive": {
+    "name": "啓玄・咸臨",
+    "description": {
+      "0": "<strong>「玄奥秘伝録・尋弈」</strong>を完成させると、青枰は<strong>玄奥・洞陰</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：固有天賦<strong>知幾</strong>の各効果の重ね掛け上限が6層に上昇する。",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：継続期間中、チーム内の他のすべての玄奥キャラクターは、青枰が持つ固有天賦<strong>知幾</strong>のバフ効果の75%を獲得する。"
+    }
+  },
+  "constellation1": {
+    "name": "洞微",
+    "description": {
+      "0": "元素スキル<strong>逐鹿合戦</strong>を発動した時、<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>の継続時間が6秒延長される。",
+      "1": "さらに、<strong>楸枰</strong>の継続期間中、青枰は3秒ごとに追加で<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>を1枚落とす。"
+    }
+  },
+  "constellation2": {
+    "name": "算を得る",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>の<strong>アゲハマ</strong>効果を発動した時、与えるダメージが25%上昇する。この効果は<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>碁盤</strong></tooltip>が終了するまで持続し、{color=#FFD780FF>碁盤</undefined>を生成するたびに最大3層まで重ね掛けできる。"
+    }
+  },
+  "constellation3": {
+    "name": "対局を見極める",
+    "description": {
+      "0": "元素スキル<strong>逐鹿合戦</strong>のスキルLv.+3。",
+      "1": "最大Lv.15まで。"
+    }
+  },
+  "constellation4": {
+    "name": "自知",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>を落下させると、さらに青枰の元素エネルギーを5ポイント回復する。この効果は6秒に1回まで発動できる。"
+    }
+  },
+  "constellation5": {
+    "name": "斜正",
+    "description": {
+      "0": "元素爆発<strong>鳳翼勢</strong>のスキルLv.+3。",
+      "1": "最大Lv.15まで。"
+    }
+  },
+  "constellation6": {
+    "name": "虚実",
+    "description": {
+      "0": "固有天賦<strong>知幾</strong>を突破すると強化され、すべてのバフ効果が本来の150%になる。",
+      "1": "固有天賦<strong>知幾</strong>を解放する必要がある。"
+    }
+  }
+}

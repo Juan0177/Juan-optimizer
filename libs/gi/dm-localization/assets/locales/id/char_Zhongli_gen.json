@@ -154,16 +154,39 @@
       "0": "Mengembalikan 15% jumlah Ore yang digunakan saat membuat senjata tipe Polearm."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Empyrean",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
+      "1": "Seluruh <strong>Stone Stele</strong> yang diciptakan Zhongli mendapatkan penguatan sebagai berikut:",
+      "2": [
+        "Saat Stone Stele dihancurkan oleh musuh, <strong>Stone Stele: Outcrop</strong> akan terbentuk di lokasi yang sama. <strong>Stone Stele: Outcrop</strong> tidak dianggap sebagai <geo>Geo Construct</geo>, tetapi memiliki karakteristik lain yang sama dengan Stone Stele.",
+        "Karakter aktif yang berada di dekat Stone Stele akan mendapatkan efek <strong>Lithic Unity</strong>.",
+        "Saat Stone Stele beresonansi, Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> akan memicu satu kali <strong>Empyrean Resonance</strong> khusus yang mengakibatkan <geo>Geo DMG Area</geo> sebesar 25,9% Max HP Zhongli terhadap musuh di sekitar. Efek ini dapat terpicu maksimum sekali setiap 1,8 detik. Saat serangan <strong>Empyrean Resonance</strong> mengenai musuh, seluruh Elemental RES dan Physical RES musuh tersebut juga akan berkurang berdasarkan Max HP Zhongli selama 6 detik. Setiap 1000 poin Max HP Zhongli akan mengurangi RES tersebut sebesar 0,25%, hingga maksimum 10%."
+      ],
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
+      "5": "Kekuatan Perisai Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> meningkat 25%."
+    }
+  },
   "constellation1": {
     "name": "Rock, the Backbone of Earth",
     "description": {
       "0": "Jumlah Stone Stele yang dapat diciptakan oleh <strong>Dominus Lapidis</strong> meningkat menjadi 2."
+    },
+    "upgradedDescription": {
+      "0": "Maksimum 2 Stone Stele yang diciptakan Elemental Skill <strong>Dominus Lapidis</strong> dapat berada di medan pertempuran secara bersamaan, dan jumlah penggunaan Elemental Skill bertambah 1 kali.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> terkena pengaruh setidaknya dua <strong>Stone Stele</strong>, <strong>Empyrean Resonance</strong> akan mengakibatkan 130% DMG awal."
     }
   },
   "constellation2": {
     "name": "Stone, the Cradle of Jade",
     "description": {
       "0": "Saat <strong>Planet Befall</strong> dilancarkan, sebuah Jade Shield akan tercipta untuk Karakter yang berada di dekatnya."
+    },
+    "upgradedDescription": {
+      "0": "Saat <strong>Planet Befall</strong> dilancarkan, sebuah Jade Shield akan tercipta untuk Karakter yang berada di dekatnya.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: DMG yang diakibatkan Karakter yang berada dalam perlindungan Jade Shield meningkat 50%."
     }
   },
   "constellation3": {
@@ -177,6 +200,10 @@
     "name": "Topaz, Unbreakable and Fearless",
     "description": {
       "0": "Meningkatkan radius <strong>Planet Befall</strong> sebesar 20% dan meningkatkan durasi dari efek Petrification Planet Befall sebanyak 2 detik."
+    },
+    "upgradedDescription": {
+      "0": "Meningkatkan radius <strong>Planet Befall</strong> sebesar 20%, memperpanjang durasi efek Petrification sebanyak 2 detik, dan meningkatkan DMG yang diakibatkan sebesar 200%.",
+      "1": "Selain itu, setelah melancarkan Elemental Burst <strong>Planet Befall</strong>, HP Zhongli meningkat 50% selama 15 detik."
     }
   },
   "constellation5": {
@@ -191,6 +218,11 @@
     "description": {
       "0": "Saat Jade Shield aktif, 40% DMG yang diterima akan dikonversi menjadi pemulihan HP.",
       "1": "Jumlah pemulihan yang diterima dalam satu kali konversi tidak dapat melebihi 8% dari Max HP karakter tersebut."
+    },
+    "upgradedDescription": {
+      "0": "Saat Jade Shield menerima DMG, akan memulihkan HP Karakter aktif sebesar 40% DMG yang diterima.",
+      "1": "Jumlah pemulihan HP dalam satu kali pemulihan tidak dapat melebihi 8% Max HP Karakter aktif.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Stone Stele beresonansi, Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> akan memperoleh efek <strong>Splendorous Heavens</strong>: Saat mengenai musuh berikutnya, efek ini akan dikonsumsi untuk memanggil tombak batu yang menghantam ke bawah dan mengakibatkan <strong>Geo DMG Area</strong> sebesar 59% HP Zhongli. Efek ini dapat diperoleh maksimum sekali setiap 3,8 detik."
     }
   }
 }

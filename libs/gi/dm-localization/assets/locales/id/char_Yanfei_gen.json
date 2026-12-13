@@ -132,6 +132,14 @@
       "0": "Memperlihatkan lokasi <strong>produk khas Liyue</strong> di sekitar pada peta kecil."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Oathflame",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Passive Contract</strong></tooltip>: Charged Attack mengakibatkan 240% dari DMG awalnya.",
+      "1": "Selain itu, saat jumlah Scarlet Seal yang dimiliki mencapai batas maksimum, Yanfei akan memperoleh efek <strong>Sealed Verdict</strong>: Charged Attack berikutnya akan mendapatkan 20% Pyro DMG Bonus.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Mendapatkan 30% Pyro DMG Bonus."
+    }
+  },
   "constellation1": {
     "name": "The Law Knows No Kindness",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Extra Clause",
     "description": {
       "0": "Meningkatkan jumlah maksimum Scarlet Seal sebanyak 1."
+    },
+    "upgradedDescription": {
+      "0": "Jumlah maksimum Scarlet Seal yang dapat dimiliki Yanfei bertambah satu.",
+      "1": "Saat Yanfei tidak memiliki Scarlet Seal, Normal Attack yang mengenai musuh atau perolehan Scarlet Seal melalui efek Brilliance akan memberikan satu Scarlet Seal tambahan kepada Yanfei.",
+      "2": "Selain itu, setiap Scarlet Seal yang dikonsumsi akan meningkatkan 5% CRIT Rate Charged Attack kali ini."
     }
   }
 }

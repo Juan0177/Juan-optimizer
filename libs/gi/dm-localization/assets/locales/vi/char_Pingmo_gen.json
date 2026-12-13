@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Hư Âm Bước Tẩy Trần",
+    "fields": {
+      "normal": {
+        "0": "<strong>Tấn Công Thường</strong>",
+        "1": "Thực hiện tối đa 5 lần đánh liên tiếp."
+      },
+      "charged": {
+        "0": "<strong>Trọng Kích</strong>",
+        "1": "Tiêu hao thể lực nhất định, xông về phía trước, gây sát thương cho địch trên đường đi."
+      },
+      "plunging": {
+        "0": "<strong>Tấn Công Khi Đáp</strong>",
+        "1": "Đáp xuống đất từ trên không, tấn công kẻ địch trên đường và gây sát thương phạm vi khi chạm đất."
+      }
+    },
+    "skillParams": {
+      "0": "Sát Thương Lần 1",
+      "1": "Sát Thương Lần 2",
+      "2": "Sát Thương Lần 3",
+      "3": "Sát Thương Lần 4",
+      "4": "Sát Thương Lần 5",
+      "5": "Sát Thương Trọng Kích",
+      "6": "Thể lực Trọng Kích tiêu hao",
+      "7": "Sát Thương Khi Đáp",
+      "8": "Sát Thương Khi Đáp Từ Độ Cao Thấp/Cao",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Đàn Tranh Xua Ô Uế",
+    "description": {
+      "0": "Dùng bí pháp tiên gia, biến không gian trong một phạm vi nhất định xung quanh thành vùng <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Ngoại Cảnh</tooltip></strong> đi theo nhân vật trong trận hiện tại. Trong thời gian duy trì, sẽ tạo ra <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong> ở gần kẻ địch theo chu kỳ, dùng để kiến tạo các Tâm Tượng khác nhau.",
+      "1": "<br/>",
+      "2": "<strong>Nguyên Hư</strong>",
+      "3": [
+        "Khi nhân vật ra trận hiện tại trong đội dùng Tấn Công Thường, Trọng Kích hoặc Tấn Công Khi Đáp đánh trúng kẻ địch, sẽ đem một <strong>Nguyên Hư</strong> gần đó hiện hóa thành <strong>Sen Trong Ao</strong>, hiệu quả này mỗi 3s tối đa kích hoạt một lần.",
+        "Khi nhân vật trong đội thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ đánh trúng kẻ địch, sẽ đem một <strong>Nguyên Hư</strong> gần đó hiện hóa thành <strong>Đình Trong Núi</strong>, hiệu quả này mỗi 4s tối đa kích hoạt một lần.",
+        "Khi hiện hóa <strong>Nguyên Hư</strong>, sẽ gán ấn <hydro>Nguyên Tố Thủy</hydro> lên kẻ địch ở gần, đồng thời giúp Pingmo nhận 1 tầng <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Sát Thương Kỹ Năng",
+      "1": "Thời Gian Duy Trì Khu Vực Tạo Cảnh",
+      "2": "Tăng ST Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp",
+      "3": "Tăng sát thương Kỹ Năng Nguyên Tố/Kỹ Năng Nộ ngoài sân",
+      "4": "Giới hạn Tấn Công Tẩy Trần sử dụng",
+      "5": "Khoảng cách tạo Phá Bạch",
+      "6": "CD",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Cầm Tâm Tam Điệp",
+    "description": {
+      "0": "Dùng tiếng đàn để thể hiện toàn cảnh Lập Viên Pháp, biến vùng không gian nhất định xung quanh thành vùng <strong>Ngoại Cảnh Duyên Giác</strong> đi theo nhân vật trong trận hiện tại, gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> và khiến Pingmo nhận 3 tầng <strong>Tẩy Trần</strong>. Nếu trong trận đã tồn tại vùng <strong>Ngoại Cảnh</strong> do chính Pingmo tạo ra, hiệu ứng sẽ chuyển thành nâng cấp vùng đó lên thành vùng <strong>Ngoại Cảnh Duyên Giác</strong> và làm mới thời gian duy trì.",
+      "1": "<br/>",
+      "2": "Vùng <strong>Ngoại Cảnh Duyên Giác</strong> sở hữu toàn bộ đặc tính của vùng <strong>Ngoại Cảnh</strong>, đồng thời có thêm các đặc tính sau:",
+      "3": [
+        "Định kỳ tạo thêm một <strong>Nguyên Hư</strong> ở gần kẻ địch và hiện hóa nó thành <strong>Đàn Dưới Cây</strong>.",
+        "Khi hiện hóa <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong>, sẽ đổi thành gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> lên kẻ địch ở gần và giúp Pingmo nhận một tầng <strong>Tẩy Trần</strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Sát Thương Kỹ Năng",
+      "1": "Sát thương kích hoạt cảnh trong sân loại 1",
+      "2": "Sát thương kích hoạt cảnh ngoài sân loại 2",
+      "3": "Sát thương kích hoạt cảnh Pingmo loại 3",
+      "4": "Khoảng cách tạo cảnh đàn dưới cây",
+      "5": "CD",
+      "6": "Năng Lượng Nguyên Tố",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Tinh Hoa Giữa Tầng Mây",
+    "description": {
+      "0": "Ngoài Pingmo, với mỗi nhân vật Liyue đưa vào đội sẽ giúp tất cả <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong> giảm 0.4s giãn cách tạo ra, đồng thời giảm 0.4s CD kích hoạt Hiện Hóa. Hiệu quả này tối đa cộng dồn 2 tầng."
+    }
+  },
+  "passive2": {
+    "name": "Ngự Cảnh Chiếu Chín Góc",
+    "description": {
+      "0": "Khi hiện hóa <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong>, nếu trong 6s trước đó đã hiện hóa đủ cả ba loại cảnh sắc khác nhau (tính cả lần hiện hóa này), Pingmo sẽ còn nhận được hiệu ứng <strong>Tồn Phục Chân Cảnh</strong> duy trì 10s: Tăng Sát Thương Nguyên Tố cho tất cả nhân vật trong đội ở gần, mức tăng dựa trên Tấn Công của bản thân Pingmo, mỗi 100 điểm Tấn Công sẽ giúp tất cả nhân vật nhận thêm 1.6% buff Sát Thương Nguyên Tố, tối đa nhận 40% buff Sát Thương Nguyên Tố theo cách này.",
+      "1": "<br/>",
+      "2": "Ngoài ra, khi thi triển Kỹ Năng Nộ <strong>Cầm Tâm Tam Điệp</strong>, sẽ được tính là đã hiện hóa ba loại cảnh sắc khác nhau, đồng thời giúp Pingmo nhận hiệu ứng <strong>Tồn Phục Chân Cảnh</strong> duy trì 10s."
+    }
+  },
+  "passive3": {
+    "name": "Trăm Cảnh Trong Động",
+    "description": {
+      "0": "Khi chế tạo đồ trang trí loại cảnh quan, kiến trúc, ngoài trời, có 100% tỷ lệ hoàn trả một phần nguyên liệu."
+    }
+  },
+  "lockedPassive": {
+    "name": "Khải Huyền - Phù Văn Tránh Hung",
+    "description": {
+      "0": "Sau khi hoàn thành nhiệm vụ Khải Huyền Bí Lục - Đuổi Sóng, Pingmo sẽ đồng thời được xem là nhân vật <strong>Hiển Dương</strong> và <strong>Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Tiểu Hợp Nghi</tooltip></strong>: Khi Pingmo nhận <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong>, cũng sẽ ban cho tất cả nhân vật Khải Huyền khác trong đội số tầng <strong>Tẩy Trần</strong> tương đương.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Đại Hợp Nghi</tooltip></strong>: Pingmo và tất cả nhân vật Khải Huyền khác trong đội tăng 30% Tấn Công."
+    }
+  },
+  "constellation1": {
+    "name": "Lãng Tích Phù Trần Bộ Thiên Ca",
+    "description": {
+      "0": "Giới hạn hiệu quả tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> tăng đến 3000 điểm.",
+      "1": "Ngoài ra, khi hiện hóa <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong>, sẽ còn tăng 10% Tấn Công của Pingmo trong 6s. Hiệu quả này tối đa cộng dồn 3 tầng, mỗi loại cảnh sắc được hiện hóa sẽ chỉ giúp Pingmo nhận được một tầng.",
+      "2": "Sau khi mở khóa Thiên Phú Đột Phá <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Ngự Cảnh Chiếu Chín Góc</tooltip></strong>, hiệu ứng <strong>Tồn Phục Chân Cảnh</strong> sẽ còn giúp bản thân Pingmo tăng thêm 20% Tấn Công."
+    }
+  },
+  "constellation2": {
+    "name": "Ngưng Thần Tồn Tư Việt Linh Hà",
+    "description": {
+      "0": "Hiệu quả tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> đổi thành 150% mức gốc.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Pingmo nhận <strong>Tẩy Trần</strong>, cũng sẽ ban cho tất cả nhân vật khác trong đội (không chỉ riêng nhân vật Khải Huyền) số tầng <strong>Tẩy Trần</strong> tương đương."
+    }
+  },
+  "constellation3": {
+    "name": "Vân Quy Bất Thức Hoa Gian Khách",
+    "description": {
+      "0": "Cấp kỹ năng <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Đàn Tranh Xua Ô Uế</tooltip></strong> +3.",
+      "1": "Tăng tối đa đến cấp 15."
+    }
+  },
+  "constellation4": {
+    "name": "Phong Khởi Thanh Bình Thủy Thượng Ẩu",
+    "description": {
+      "0": "Khi hiện hóa <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong>, sẽ còn khiến kẻ địch ở gần giảm 30% Phòng Ngự trong 6s."
+    }
+  },
+  "constellation5": {
+    "name": "Tinh Di Đẩu Chuyển Hoa Tư Mộng",
+    "description": {
+      "0": "Cấp kỹ năng <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cầm Tâm Tam Điệp</tooltip></strong> +3.",
+      "1": "Tăng tối đa đến cấp 15."
+    }
+  },
+  "constellation6": {
+    "name": "Úc Nghi Kết Lân Chiếu Cổ Kim",
+    "description": {
+      "0": "Trong 3s sau khi nhân vật trong đội nhận <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong>, Sát Thương Bạo Kích tăng 100%. Trong 8s sau khi thi triển Kỹ Năng Nộ <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cầm Tâm Tam Điệp</tooltip></strong>, Pingmo sẽ nhận <hydro>gán ấn Nguyên Tố Thủy</hydro>, đồng thời tăng sát thương Tấn Công Thường gây ra cho kẻ địch, mức tăng tương đương 360% Tấn Công của Pingmo. Sau khi Pingmo dùng Tấn Công Thường để gây 7 lần sát thương lên kẻ địch, hiệu quả này sẽ bị xóa."
+    }
+  }
+}

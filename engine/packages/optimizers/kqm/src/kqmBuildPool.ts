@@ -1,3 +1,4 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   KqmPlayed,
@@ -8,16 +9,17 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
   KqmSearchCancelled,
   kqmWorkersBusy,
   yieldTask,
 } from '@genshin-optimizer/gi/solver'
 import {
+  type InvestChanges,
   type InvestJob,
   type InvestResult,
-  runInvestmentJob,
+  investmentEvaluator,
 } from './investment'
 import type { KqmBuildSettings, KqmBuiltProblem } from './kqmBuild'
 import { buildKqmProblem } from './kqmBuild'
@@ -57,8 +59,11 @@ export type KqmBuildCommand =
       type: 'invest'
       id: number
       key: string
-      job: InvestJob
+      runId: number
+      base?: InvestJob
+      changes: InvestChanges
     }
+  | { type: 'releaseInvestment'; runId: number }
 export type KqmBuildReply =
   | { type: 'played'; id: number; played?: KqmPlayed }
   | { type: 'built'; id: number; built?: KqmBuiltProblem }
@@ -82,9 +87,11 @@ interface BuildJob {
 interface InvestPoolJob {
   kind: 'invest'
   id: number
-  database: ArtCharDatabase
+  runId: number
   snapshot: Snapshot
-  job: InvestJob
+  base: InvestJob
+  changes: InvestChanges
+  evaluate: ReturnType<typeof investmentEvaluator>
   isCancelled: () => boolean
   retried?: boolean
   resolve: (result: InvestResult | undefined) => void
@@ -110,6 +117,7 @@ interface Slot {
   /** The database copy it has */
   key?: string
   replayId?: number
+  investmentId?: number
   job?: PoolJob
 }
 
@@ -273,17 +281,15 @@ export function kqmProblemBuilder(
   }
 }
 
-/**
- * Runs one KQM or Inventory investment evaluation on the warm worker pool (several in parallel
- * across CPU cores, 0ms main-thread blocking). Falls back inline in test environments.
- */
-export function runInvestmentInPool(
+/** Install the baseline once on each participating slot and send only state changes afterwards. */
+export function createInvestmentRun(
   database: ArtCharDatabase,
   job: InvestJob,
-  isCancelled: () => boolean = () => false
-): Promise<InvestResult | undefined> {
-  clearTimeout(idleTimer)
-  if (!workersUsable()) return inlineInvest(database, job, isCancelled)
+  cancelled: () => boolean = () => false
+) {
+  const runId = nextId++
+  let closed = false
+  const isCancelled = () => closed || cancelled()
   const scope: SnapshotScope =
     job.mode === 'kqm'
       ? { teamId: job.teamId, artifacts: 'team', omitTeamAttacks: true }
@@ -296,19 +302,69 @@ export function runInvestmentInPool(
           extraWeaponIds: Object.values(job.result.weapons ?? {}),
         }
   const snapshot = databaseSnapshot(database, scope)
-  return new Promise((resolve, reject) => {
-    queue.push({
-      kind: 'invest',
-      id: nextId++,
-      database,
-      snapshot,
+  let inline: ReturnType<typeof investmentEvaluator> | undefined
+  const evaluate = (changes: InvestChanges) => {
+    // A missing worker and a normal worker must see the same team, even if the
+    // user has edited the live database since the comparison started.
+    inline ??= investmentEvaluator(
+      new ArtCharDatabase(
+        snapshot.dbIndex,
+        new SandboxStorage(snapshot.entries)
+      ),
       job,
-      isCancelled,
-      resolve,
-      reject,
-    })
-    schedule(investPoolSize())
-  })
+      isCancelled
+    )
+    return inline(changes)
+  }
+  return {
+    key: snapshot.key,
+    async evaluate(changes: InvestChanges): Promise<InvestResult | undefined> {
+      if (isCancelled()) throw new TeamOptCancelled()
+      if (!workersUsable()) return inlineInvest(evaluate, changes, isCancelled)
+      return new Promise((resolve, reject) => {
+        queue.push({
+          kind: 'invest',
+          id: nextId++,
+          runId,
+          snapshot,
+          base: job,
+          changes,
+          evaluate,
+          isCancelled,
+          resolve,
+          reject,
+        })
+        schedule(investPoolSize())
+      })
+    },
+    close() {
+      if (closed) return
+      closed = true
+      inline = undefined
+      cancelRun('invest', runId)
+      for (const slot of slots) {
+        if (slot.investmentId !== runId) continue
+        slot.investmentId = undefined
+        slot.worker.postMessage({
+          type: 'releaseInvestment',
+          runId,
+        } satisfies KqmBuildCommand)
+      }
+    },
+  }
+}
+
+export async function runInvestmentInPool(
+  database: ArtCharDatabase,
+  job: InvestJob,
+  isCancelled?: () => boolean
+) {
+  const run = createInvestmentRun(database, job, isCancelled)
+  try {
+    return await run.evaluate({ cons: job.cons })
+  } finally {
+    run.close()
+  }
 }
 
 /**
@@ -367,21 +423,25 @@ export function pooledKqmReplay(
     close() {
       if (closed) return
       closed = true
-      for (const job of queue.slice()) {
-        if (job.kind !== 'play' || job.runId !== runId) continue
-        queue.splice(queue.indexOf(job), 1)
-        job.reject(new TeamOptCancelled())
-      }
-      for (const slot of slots.slice()) {
-        const job = slot.job
-        if (job?.kind !== 'play' || job.runId !== runId) continue
-        slot.worker.terminate()
-        slots.splice(slots.indexOf(slot), 1)
-        job.reject(new TeamOptCancelled())
-      }
-      if (queue.length) schedule(poolSize())
+      cancelRun('play', runId)
     },
   }
+}
+
+function cancelRun(kind: 'play' | 'invest', runId: number) {
+  for (const job of queue.slice()) {
+    if (job.kind !== kind || job.runId !== runId) continue
+    queue.splice(queue.indexOf(job), 1)
+    job.reject(new TeamOptCancelled())
+  }
+  for (const slot of slots.slice()) {
+    const job = slot.job
+    if (job?.kind !== kind || job.runId !== runId) continue
+    slot.worker.terminate()
+    slots.splice(slots.indexOf(slot), 1)
+    job.reject(new TeamOptCancelled())
+  }
+  if (queue.length) schedule(kind === 'play' ? poolSize() : investPoolSize())
 }
 
 function startBuilders(target: number) {
@@ -441,6 +501,7 @@ function send(slot: Slot, job: PoolJob) {
       entries,
     } satisfies KqmBuildCommand)
     slot.key = key
+    slot.investmentId = undefined
     slot.replayId = undefined
   }
   if (job.kind === 'play') {
@@ -467,8 +528,11 @@ function send(slot: Slot, job: PoolJob) {
       type: 'invest',
       id: job.id,
       key: job.snapshot.key,
-      job: job.job,
+      runId: job.runId,
+      base: slot.investmentId === job.runId ? undefined : job.base,
+      changes: job.changes,
     } satisfies KqmBuildCommand)
+    slot.investmentId = job.runId
   }
 }
 
@@ -493,7 +557,7 @@ function runJobInline(job: PoolJob) {
       job.isCancelled
     ).then(job.resolve, job.reject)
   }
-  return inlineInvest(job.database, job.job, job.isCancelled).then(
+  return inlineInvest(job.evaluate, job.changes, job.isCancelled).then(
     job.resolve,
     job.reject
   )
@@ -573,13 +637,13 @@ async function inlineBuild(
 }
 
 async function inlineInvest(
-  database: ArtCharDatabase,
-  job: InvestJob,
+  evaluate: ReturnType<typeof investmentEvaluator>,
+  changes: InvestChanges,
   isCancelled: () => boolean
 ) {
   if (!pageHidden()) await yieldTask()
   if (isCancelled()) throw new KqmSearchCancelled()
-  return runInvestmentJob(database, job, isCancelled)
+  return evaluate(changes)
 }
 
 /** The queue run here, one at a time (the workers failed) */

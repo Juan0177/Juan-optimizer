@@ -87,7 +87,10 @@ export const burstEnergyFrames: Partial<Record<CharacterKey, number>> = {
   Noelle: 8,
   Odette: 7,
   Ororon: 22,
+  // (beta: Shenhe's, as her kit's frames)
+  Pingmo: 4,
   Prune: 18,
+  Qingping: 5,
   Qiqi: 8,
   RaidenShogun: 8,
   Razor: 6,

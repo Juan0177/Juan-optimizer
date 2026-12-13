@@ -132,6 +132,14 @@
       "0": "Zeigt alle <strong>Besonderheiten Liyues</strong> in der Nähe auf der Minikarte an."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Feuerschwur",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Passiver Liyue-Pakt</strong></tooltip>: Heftige Schläge verursachen 240 % des ursprünglichen Schadens.",
+      "1": "Verleiht Yanfei zudem, wenn die Flammensiegel die Obergrenze erreichen, den Effekt <strong>Besiegelt</strong>: Verleiht beim nächsten durch heftige Schläge zugefügten Schaden einen Elementar-SCH-Bonus von 20 %.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Verleiht einen Pyro-SCH-Bonus von 30 %."
+    }
+  },
   "constellation1": {
     "name": "Rechthaberei",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Extraklausel",
     "description": {
       "0": "Erhöht die Höchstmenge an Flammensiegeln um 1."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht die Höchstzahl an Flammensiegeln, die Yanfei besitzen kann, um 1.",
+      "1": "Verleiht Yanfei, wenn sie über kein Flammensiegel verfügt, beim Treffen von Gegnern mit Standardangriffen oder wenn sie durch den Effekt „Sengende Hitze“ ein Flammensiegel erhält, zusätzlich 1 Flammensiegel.",
+      "2": "Erhöht zudem für jedes verbrauchte Flammensiegel die KT des jeweiligen heftigen Schlags um 5 %."
     }
   }
 }

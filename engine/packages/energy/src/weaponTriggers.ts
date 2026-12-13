@@ -167,6 +167,7 @@ const ROTATION_TRIGGERS: Partial<
   BloodsoakedRuins: { match: marked('BloodsoakedRuins'), cooldown: 0 },
   LumidouceElegy: { match: marked('LumidouceElegy'), cooldown: 0 },
   AmenomaKageuchi: { match: marked('AmenomaKageuchi'), cooldown: 0 },
+  AdeptalMelody: { match: marked('AdeptalMelody'), cooldown: 0 },
 }
 
 /**

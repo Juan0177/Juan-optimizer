@@ -8,6 +8,7 @@ import {
   LEAF_REACTIONS,
   LEAF_WEAPONS,
   REACTION_ELEMENTS,
+  SKILL_BURST_HIT_SETS,
   SWIRLED,
 } from './constants'
 import type { GearState } from './gearState'
@@ -490,6 +491,11 @@ export function damageEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     (hit.tag === 'skill' || hit.tag === 'burst')
   )
     ctx.buff(k, ['DeepwoodMemories', 'set4'], 'on', 0, 480)
+  if (hit.tag === 'skill' || hit.tag === 'burst')
+    for (const [set, [conditional, frames]] of Object.entries(
+      SKILL_BURST_HIT_SETS
+    ))
+      if (g.opens(k, set)) ctx.buff(k, [set, conditional], 'on', 0, frames)
   // A Day Carved From Rising Winds (gcsim): 6 s after the wearer's own Normal, Charged, Skill
   // or Burst hit (off the field too); granted after the hit's damage
   if (

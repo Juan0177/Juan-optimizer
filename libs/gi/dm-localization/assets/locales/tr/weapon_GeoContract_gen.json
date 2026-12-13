@@ -1,0 +1,22 @@
+{
+  "name": "Silah: Mızrak",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Can %16 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %0,7 artar. Bu artış en fazla %28 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+    },
+    "1": {
+      "0": "Can %20 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %0,875 artar. Bu artış en fazla %35 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+    },
+    "2": {
+      "0": "Can %24 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,05 artar. Bu artış en fazla %42 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+    },
+    "3": {
+      "0": "Can %28 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,225 artar. Bu artış en fazla %49 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+    },
+    "4": {
+      "0": "Can %32 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,4 artar. Bu artış en fazla %56 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+    }
+  }
+}

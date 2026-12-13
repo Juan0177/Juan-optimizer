@@ -4,6 +4,48 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.83.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.83.0) (2026-12-13)
+
+### New
+
+- 7.4 beta 1: Pingmo and Qingping, two new 5★ polearms, and Empyrean Sojourn's full 4-piece.
+- 7.4 beta 1: Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe and Xianyun get their Enlightened kits, with switches for the Enlightenment quest and Grand Accord; Team optimize and KQM play them Enlightened.
+
+### Improved
+
+- Buff lists and the rotation timeline show a quest passive by its own name instead of “Passive”.
+- The rotation writer and the KQM timeline no longer show the Reactions summary.
+
+### Fixed
+
+- Danica's C4 Energy counts her own on-field Stellar-Conduct hits again, as the latest beta text says.
+
+## [v1.82.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.1) (2026-12-13)
+
+### Improved
+
+- Rotation writer: each Burst chip says whether its frequency is Auto or Fixed, Energy Recharge updates by itself as you edit (no Refresh), and changing a Burst frequency keeps your draft.
+
+### Fixed
+
+- KQM timeline: Bursts no longer wait for Energy with builds that meet the run's Min ER (Favonius procs now count at the shown builds' CRIT).
+- A Skill used again while a Burst waits for Energy is held when written held, so Anastasya keeps her Blessing of Honor.
+
+## [v1.82.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.0) (2026-12-13)
+
+### New
+
+- Optimize, Improve and Theorycraft can aim at the team's rotation: pick Team DPS (the buffs a member gives count too) or the member's own DPS from Team optimize's rotation in the target picker.
+- Investment comparison: Check all budgets fills in the combinations the quick search skipped, and options that miss a requirement are marked.
+
+### Improved
+
+- Investment comparison shows its first results sooner, and Share › Constellations reuses its plan instead of searching again.
+
+### Fixed
+
+- Investment comparison could score an upgrade with outdated fight conditions or miss a hand-set Energy Recharge requirement.
+
 ## [v1.81.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.81.0) (2026-12-13)
 
 ### New

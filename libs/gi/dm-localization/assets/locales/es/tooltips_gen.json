@@ -609,45 +609,45 @@
     }
   },
   "11470001": {
-    "name": "test Valor de entusiasmo",
+    "name": "Determinación purificadora",
     "description": {
-      "0": "test船锚存在期间，Dánica acumula <strong>Emoción</strong>. La Emoción puede obtenerse de las siguientes maneras:",
+      "0": "Mientras el <strong>ancla truenopreciso</strong> esté activa, Dánica acumulará <strong>determinación purificadora</strong>. Esta podrá obtenerse de las siguientes formas:",
       "1": [
-        "Cuando Dánica está en tu equipo pero no en uso, los <electro>Electro</electro> o los ataques <cryo>Cryo</cryo> de los personajes en uso del equipo que golpeen a un enemigo otorgan 50 puntos, con un máximo de una activación cada 0,1 s;",
-        "Cuando Dánica está en uso, los Ataques Normales del ancla especial que golpeen a un enemigo otorgan 25 puntos, con un máximo de una vez por segmento del Ataque Normal."
+        "Cuando Dánica se encuentre en tu equipo pero no en uso y el personaje en uso del equipo golpee a un enemigo con un ataque <electro>Electro</electro> o <cryo>Cryo</cryo>, obtendrá 50 pts. Este efecto solo puede ocurrir una vez cada 0.1 s.",
+        "Cuando Dánica esté en uso, al golpear a un enemigo con un Ataque Normal usando el <strong>ancla truenopreciso</strong>, obtendrá 25 pts. Cada Ataque Normal solo podrá proporcionar determinación purificadora una vez de esta forma."
       ],
       "2": "<br/>",
-      "3": "Además, cuando Dánica se encuentra en el estado <strong>sirvienta guardiana</strong>, solo puede obtener Emoción cuando los ataques <electro>Electro</electro> o <cryo>Cryo</cryo> de los personajes en uso del equipo golpeen a un enemigo; cuando se encuentra en el estado <strong>sirvienta guerrera</strong>, solo puede obtener Emoción mediante los <strong>Ataques Normales del ancla especial</strong>.",
+      "3": "Además, cuando Dánica se encuentre en el estado de <strong>sirvienta: guardia imperial</strong>, solo podrá obtener determinación purificadora a través de los ataques <electro>Electro</electro> o <cryo>Cryo</cryo> con los que otro personaje en uso del equipo golpee a un enemigo. Cuando se encuentre en el estado de <strong>sirvienta: purgadora</strong>, solo podrá obtener determinación purificadora a través de los Ataques Normales realizados con el <strong>ancla truenopreciso</strong> que golpeen a un enemigo.",
       "4": "<br/>",
-      "5": "Cuando la Emoción alcanza el límite de 100 puntos, Dánica puede consumir toda la Emoción para lanzar la Habilidad Elemental especial <strong>«Habilidad de Entrada E2»</strong> o <strong>«Habilidad en Campo E2»</strong>, y entrar en la <strong>forma de sirvienta</strong> correspondiente según el modo de activación."
+      "5": "Cuando la determinación purificadora llegue al límite de 100 pts., Dánica los podrá consumir todos para usar la Habilidad Elemental especial correspondiente y entrar en el respectivo <strong>estado de sirvienta</strong> dependiendo de si está en uso o no."
     }
   },
   "11470002": {
-    "name": "test«Habilidad de Entrada E2»",
+    "name": "Voluntad protectora",
     "description": {
-      "0": "test Dánica blande la cadena del ancla para acercarse rápidamente al enemigo y, a continuación, golpea el suelo con el ancla, infligiendo <electro>Daño Electro en el AdE</electro> que es considerado como daño de Superconductor Estelar.",
-      "1": "<br/>",
-      "2": "Tras su activación, Dánica entra en el estado de <strong>sirvienta guardiana</strong> y obtiene los siguientes efectos:",
-      "3": [
-        " Reinicia la duración del ancla;",
-        " Genera un escudo para el personaje en uso del equipo. El escudo durará hasta salir del estado de sirvienta guardiana, la cantidad de daño que absorbe es proporcional al ATQ de Dánica y tiene un 250% de efectividad de absorción contra el <electro>Daño Electro</electro>."
-      ]
+      "0": "Cuando la <strong>determinación purificadora</strong> alcance el límite máximo, si Dánica se encuentra en tu equipo pero no en uso, al cambiar a Dánica, esta usará una Habilidad Elemental especial.",
+      "1": "Dicha habilidad infligirá <electro>Daño Electro en el AdE</electro> considerado como daño de Superconductor Estelar, reiniciará la duración del <strong>ancla truenopreciso</strong> y creará un escudo de guardia imperial. La absorción del escudo aumentará en función del ATQ de Dánica, y tendrá un 250% de efectividad de absorción de <electro>Daño Electro</electro>. El escudo durará hasta que Dánica salga del estado de <strong>sirvienta: guardia imperial</strong>."
     }
   },
   "11470003": {
-    "name": "test«Hab. en campo E2»",
+    "name": "Voluntad aniquiladora",
     "description": {
-      "0": "Agita la cadena del ancla para acercarse rápidamente al enemigo y luego golpea el suelo con el ancla con fuerza, infligiendo una gran cantidad de <electro>Daño Electro en el AdE</electro> considerado como daño de Superconductor Estelar.",
-      "1": "<br/>",
-      "2": "Tras su uso, Dánica entra en el estado de <strong>sirvienta guerrera</strong> y obtiene los siguientes efectos: cada vez que se usa «Habilidad de campo E2», el siguiente <strong>Ataque Normal especial con ancla</strong> omitirá un segmento de Ataque Normal, pudiendo omitir hasta el último segmento.",
-      "3": "<br/>",
-      "4": "Tras usar 5 veces <strong>«Habilidad de campo E2»</strong>, Dánica saldrá del estado de <strong>sirvienta guerrera</strong> y destruirá el ancla."
+      "0": "Cuando la <strong>determinación purificadora</strong> alcance el límite máximo, si Dánica se encuentra en uso, podrá usar una Habilidad Elemental especial.",
+      "1": "Esta infligirá <electro>Daño Electro en el AdE</electro> considerado como daño de Superconductor Estelar."
     }
   },
   "11470004": {
-    "name": "Sirvienta guardiana",
+    "name": "Estado de sirvienta",
     "description": {
-      "0": "testEstado en el que entra Dánica tras usar la Habilidad Elemental especial <strong>«Habilidad de Entrada E2»</strong>. Mientras se encuentre en este estado, otorgará un escudo al personaje en uso y renovará la duración del <strong>Ancla</strong>."
+      "0": "Cuando la <strong>determinación purificadora</strong> alcance el límite máximo y Dánica haya usado la correspondiente Habilidad Elemental especial, entrará en el estado especial correspondiente.",
+      "1": "Al usar la Habilidad Elemental especial <strong>Voluntad protectora</strong> tras cambiar a Dánica cuando no esté en uso, entrará en el estado de <strong>sirvienta: guardia imperial</strong>.",
+      "2": "Al usar la Habilidad Elemental especial <strong>Voluntad aniquiladora</strong> mientras esté en uso, entrará en el estado de <strong>sirvienta: purgadora</strong>.",
+      "3": "Mientras el <strong>ancla truenopreciso</strong> esté actualmente activa, si Dánica está en un <strong>estado de sirvienta</strong>, no podrá entrar en otro.",
+      "4": "<br/>",
+      "5": "<strong>·Sirvienta: guardia imperial</strong>",
+      "6": "Al entrar en este estado, se reiniciará la duración del <strong>ancla truenopreciso</strong>.",
+      "7": "<strong>·Sirvienta: purgadora</strong>",
+      "8": "Al entrar en este estado, cada vez que use la Habilidad Elemental especial <strong>Voluntad aniquiladora</strong>, se omitirá un golpe de los Ataques Normales realizados con el <strong>ancla truenopreciso</strong>. Como máximo, se podrán omitir los tres primeros golpes. Tras haber usado 5 veces la Habilidad Elemental especial <strong>Voluntad aniquiladora</strong>, el <strong>ancla truenopreciso</strong> se destruirá y Dánica saldrá de este estado."
     }
   },
   "11470005": {
@@ -657,28 +657,28 @@
     }
   },
   "11490001": {
-    "name": "Trascendencia y bendiciones",
+    "name": "Bendición",
     "description": {
       "0": "Al usar la Habilidad Elemental, <strong>Juicio sagrado de la estrella polar</strong>, Anastasia liberará su autoridad de distintas formas y obtendrá diferentes bendiciones dependiendo de si se pulsa una vez o se mantiene pulsado.",
       "1": [
-        "<strong>Pulsar una vez</strong>: otorga la bendición del <strong>amor</strong>.",
-        "<strong>Mantener pulsado</strong>: otorga la bendición de la <strong>gloria</strong>."
+        "<strong>Pulsar una vez</strong>: obtiene la bendición del <strong>amor</strong>.",
+        "<strong>Mantener pulsado</strong>: obtiene la bendición de la <strong>gloria</strong>."
       ],
       "2": "<br/>",
       "3": "Al estar bajo los efectos de estas dos bendiciones, Anastasia podrá usar la Habilidad Definitiva correspondiente y aprovechará de distinta manera la autoridad de <strong>sellado</strong>.",
-      "4": "Mientras no otorgue la bendición de la <strong>gloria</strong>, Anastasia siempre poseerá la bendición del <strong>amor</strong>."
+      "4": "Mientras no esté bajo la bendición de la <strong>gloria</strong>, Anastasia siempre poseerá la bendición del <strong>amor</strong>."
     }
   },
   "11490002": {
     "name": "Sellado",
     "description": {
-      "0": "Un estado especial que Anastasia otorga a los personajes al usar su Habilidad Definitiva. Mientras un personaje esté sellado, no podrá entrar en el campo de batalla.",
+      "0": "Un estado especial que Anastasia otorga a los personajes al usar su Habilidad Definitiva. Mientras un personaje esté sellado, no podrás cambiar a él para que entre en el campo de batalla.",
       "1": "La duración inicial del sello será la misma que la duración de la Habilidad Definitiva correspondiente, y su duración restante se puede reducir a través de ciertos métodos.",
       "2": "<br/>",
       "3": "Dependiendo de la <strong>bendición</strong> que posea Anastasia, usará la Habilidad Definitiva correspondiente y empleará la autoridad de sellado de distintas maneras. Si la bendición que posee Anastasia es:",
       "4": [
-        "<strong>Amor</strong>: cuando pase a estar en el equipo pero no en uso, se sellará a sí misma. Cuando cualquier personaje cercano del equipo inflija daño de Destello Estelar, la duración restante del sello se reducirá. Durante un tiempo después de que el sello haya terminado, cuando Anastasia entre en el campo de batalla, usará la Habilidad Elemental de desellado especial <strong>Edicto Estrellalbina: Triunfo</strong>.",
-        "<strong>Gloria</strong>: Anastasia sellará a un máximo de tres personajes del equipo. Cuando realice Ataques Normales, la duración restante del sello se reducirá. Durante un tiempo después de que el sello haya terminado, al seleccionar por primera vez al personaje correspondiente, este no entrará en el campo de batalla, sino que, en su lugar, Anastasia usará la Habilidad Elemental de desellado especial <strong>Edicto Estrellalbina: Condena</strong>."
+        "<strong>Amor</strong>: cuando salga del campo de batalla, se sellará a sí misma. Cuando cualquier personaje cercano del equipo inflija daño de Destello Estelar, la duración restante del sello se reducirá. Durante un tiempo después de que el sello haya terminado, cuando cambies a Anastasia para que entre en el campo de batalla, usará la Habilidad Elemental especial de desellado <strong>Edicto Estrellalbina: Triunfo</strong>.",
+        "<strong>Gloria</strong>: Anastasia sellará a los demás personajes del equipo, hasta un máximo de 3 personajes. Cuando realice Ataques Normales, la duración restante del sello se reducirá. Durante un tiempo después de que el sello haya terminado, al seleccionar por primera vez al personaje correspondiente, este no entrará en el campo de batalla, sino que, en su lugar, Anastasia usará la Habilidad Elemental especial de desellado <strong>Edicto Estrellalbina: Condena</strong>."
       ]
     }
   },
@@ -694,11 +694,11 @@
     "name": "Edicto Estrellalbina: Condena",
     "description": {
       "0": "Durante un tiempo después de que el sello de los demás personajes del equipo haya terminado, al seleccionar por primera vez al personaje correspondiente, este no entrará en el campo de batalla, sino que, en su lugar, Anastasia usará esta Habilidad Elemental especial.",
-      "1": "<strong>Edicto Estrellalbina: Condena</strong> se divide en tres fases y, al seleccionar por primera vez al personaje correspondiente o al pulsar una vez la Habilidad Elemental, las tres fases se liberarán sucesivamente:",
+      "1": "<strong>Edicto Estrellalbina: Condena</strong> se divide en tres fases y, al seleccionar por primera vez al personaje correspondiente o al pulsar una vez la Habilidad Elemental, se liberará una fase según este orden:",
       "2": [
-        "Fase 1: realiza tajos consecutivos con la <strong>Lanza Bendita: Dejómenon</strong>, los cuales infligen varias veces <cryo>Daño Cryo en el AdE</cryo> que no puede sustituirse imbuyéndose de otro elemento y que se considera daño de Habilidad Elemental. Además, al final también infligirá una vez <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar.",
-        "Fase 2: salta hacia delante y realiza un tajo que inflige <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar.",
-        "Fase 3: dispara la <strong>Lanza Bendita</strong> como si fuera una flecha e inflige un mayor <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar, además de terminar los efectos de <strong>Amanecer de la noche eterna</strong>."
+        "Fase 1: realiza tajos consecutivos con la <strong>Lanza Bendita: Dolgomernoye</strong>, los cuales infligen varias veces <cryo>Daño Cryo en el AdE</cryo> que no puede sustituirse imbuyéndose de otro elemento y que se considera daño de Habilidad Elemental. Además, al final también infligirá una vez <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar.",
+        "Fase 2: realiza un tajo que inflige <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar.",
+        "Fase 3: dispara la <strong>Lanza Bendita</strong> como si fuera una flecha e inflige un mayor <cryo>Daño Cryo en el AdE</cryo> considerado como daño de Superconductor Estelar, además de reanudar la duración de la bendición."
       ],
       "3": "<br/>",
       "4": "<strong>Esplendor: Destello Estelar</strong>",
@@ -739,6 +739,70 @@
         "Al usar su Habilidad Elemental, <strong>Defensa ofensiva: Asedio blindado</strong>.",
         "Cuando, una vez que se haya desbloqueado el talento de ascensión “En compañía de un bombardeo”, los ataques <electro>Electro</electro> de los personajes en uso cercanos del equipo golpeen a un enemigo durante la Habilidad Definitiva, <strong>Fuego concentrado: Salva de electrometralla</strong>."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Avenencia",
+    "description": {
+      "0": "Si en el equipo hay al menos un personaje <strong>yang</strong> y uno <strong>yin</strong> al mismo tiempo, los personajes iluminados del equipo obtendrán el efecto de <strong>avenencia</strong>, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos."
+    }
+  },
+  "11420002": {
+    "name": "Gran avenencia",
+    "description": {
+      "0": "Cuando un personaje <strong>yang</strong> o <strong>yin</strong> usa una Habilidad Elemental o Definitiva, si en los X s anteriores otro personaje con la iluminación opuesta también usó una Habilidad Elemental o Definitiva, los personajes del equipo obtendrán el efecto de <strong>gran avenencia</strong> durante 30 s, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos. Este efecto solo se puede activar una vez cada 18 s."
+    }
+  },
+  "11420003": {
+    "name": "Vacío arcano",
+    "description": {
+      "0": "Una creación especial que sirve para moldear distintas imágenes mentales. Tras usar la Habilidad Elemental, <strong>Cítara acendradora</strong>, o la Habilidad Definitiva, <strong>Cuerdas de la triple serenidad</strong>, Pingmo delimitará el campo especial correspondiente y creará periódicamente <strong>vacíos arcanos</strong> en ella.",
+      "1": "<br/>",
+      "2": "Los <strong>vacíos arcanos</strong> pueden transformarse en tres paisajes distintos:",
+      "3": [
+        "<strong>Loto de estanque</strong>: cuando el personaje en uso del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, transformará un <strong>vacío arcano</strong> cercano en un <strong>loto de estanque</strong>. Este efecto solo puede ocurrir una vez cada 3 s.",
+        "<strong>Pabellón de montaña</strong>: cuando un personaje del equipo golpee a un enemigo con su Habilidad Elemental o Definitiva, transformará un <strong>vacío arcano</strong> cercano en un <strong>pabellón de montaña</strong>. Este efecto solo puede ocurrir una vez cada 4 s.",
+        "<strong>Cítara bajo el árbol</strong>: tras usar su Habilidad Definitiva, <strong>Cuerdas de la triple serenidad</strong>, Pingmo creará cada cierto tiempo un <strong>vacío arcano</strong> que se transformará de inmediato en una <strong>cítara bajo el árbol</strong>."
+      ],
+      "4": "<br/>",
+      "5": "Cuando un <strong>vacío arcano</strong> se transforme, aplicará <hydro>Hydro</hydro> a los enemigos cercanos y Pingmo obtendrá una carga de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, lo que que aumentará el daño de sus Ataques Normales, Cargados y Descendentes mientras esté en uso, o el daño de su Habilidad Elemental y Definitiva mientras esté en tu equipo pero no en uso."
+    }
+  },
+  "11420004": {
+    "name": "Creación dimensional",
+    "description": {
+      "0": "Un campo especial que se crea tras usar la Habilidad Elemental, <strong>Cítara acendradora</strong>. El campo se moverá junto al personaje en uso y cada cierto tiempo creará un <strong>vacío arcano</strong> cerca de los enemigos.",
+      "1": "<br/>",
+      "2": "Tras usar la Habilidad Definitiva, <strong>Cuerdas de la triple serenidad</strong>, se formará un campo de <strong>creación dimensional</strong> de mayor nivel que creará periódicamente cerca de los enemigos un <strong>vacío arcano</strong> que se transformará al instante, y que, al hacerlo, pasará a infligir <hydro>Daño Hydro en el AdE</hydro> a los enemigos."
+    }
+  },
+  "11420005": {
+    "name": "Purificación",
+    "description": {
+      "0": "Cuando un personaje en uso que esté bajo los efectos de <strong>purificación</strong> golpee a un enemigo con un Ataque Normal, Cargado o Descendente, o cuando un personaje que esté en el equipo pero no en uso golpee a un enemigo con su Habilidad Elemental o Definitiva, se consumirá una carga de <strong>purificación</strong> y el daño infligido aumentará en función del ATQ actual de Pingmo. El efecto de <strong>purificación</strong> dura 20 s y puede acumularse hasta 5 veces. Al infligir daño a varios enemigos a la vez con un golpe, se consumirán cargas según el número de enemigos golpeados. Las cargas de los personajes del equipo que estén bajo los efectos de <strong>purificación</strong> se calculan de manera independiente."
+    }
+  },
+  "11440001": {
+    "name": "Ficha blanca",
+    "description": {
+      "0": "Cuando los personajes en uso cercanos del equipo golpeen con un ataque a un enemigo que esté dentro del <strong>tablero de weiqi</strong>, o cuando un personaje que esté en tu equipo pero no en uso golpee con un ataque a dicho enemigo, Chingping colocará una <strong>ficha blanca</strong> en el <strong>tablero</strong>. El TdE de las dos formas distintas de colocar <strong>fichas blancas</strong> se calcula de manera independiente.",
+      "1": "Cuando en el <strong>tablero de weiqi</strong> haya al menos 4 <strong>fichas blancas</strong>, Chingping las consumirá todas para ejecutar un ataque de <strong>captura</strong> que inflige <cryo>Daño Cryo en el AdE</cryo>."
+    }
+  },
+  "11440002": {
+    "name": "Ficha negra",
+    "description": {
+      "0": "Efecto especial que Chingping aplica a los enemigos que entran en el <strong>tablero de weiqi</strong>.",
+      "1": "Cuando el ataque de <strong>captura</strong> golpea a un enemigo bajo este efecto, se elimina su ficha negra y aumenta el daño infligido por ese ataque. Durante cada activación del <strong>tablero de weiqi</strong>, cada enemigo solo puede recibir una vez el efecto de <strong>ficha negra</strong>."
+    }
+  },
+  "11440003": {
+    "name": "Tablero de weiqi",
+    "description": {
+      "0": "Un campo especial creado por Chingping tras usar su Habilidad Elemental, <strong>Batalla por la supremacía</strong>.",
+      "1": "Según ciertas condiciones, Chingping colocará en él <strong>fichas blancas</strong> o <strong>fichas negras</strong>.",
+      "2": "Tras colocar al menos 4 <strong>fichas blancas</strong>, Chingping las consumirá todas para ejecutar un ataque de <strong>captura</strong> que inflige <cryo>Daño Cryo en el AdE</cryo>. Si el enemigo está afectado por una <strong>ficha negra</strong>, el daño de este ataque aumentará.",
+      "3": "En el campo de batalla solo puede haber al mismo tiempo un <strong>tablero de weiqi</strong> creado por Chingping."
     }
   }
 }

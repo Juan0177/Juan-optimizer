@@ -1,23 +1,29 @@
 {
+  "setName": "Travesía Empírea",
   "setEffects": {
     "2": "Recarga de Energía +20%.",
-    "4": "Aumenta en un 25% el daño de la Habilidad Elemental y Definitiva del portador de este conjunto de artefactos. Otros efectos serán revelados en versiones futuras."
+    "4": "Aumenta un 25% el daño infligido por la Habilidad Elemental y Definitiva del portador de este conjunto de artefactos.\\nCuando el portador golpea a un enemigo con su Habilidad Elemental o Definitiva, todos los Bonos de Daño Elemental de los personajes iluminados cercanos del equipo aumentan un 30% durante 10 s. Este efecto se puede activar incluso cuando el portador de este conjunto de artefactos está en tu equipo pero no en uso. Los bonos de daño otorgados por este conjunto no se pueden acumular con los de otro conjunto del mismo tipo."
   },
   "pieces": {
     "flower": {
-      "desc": "El lazo con forma de flor que ella recibió como regalo de una amiga cuyas manos eran gélidas como el hielo."
+      "name": "Pizca de Polvo y Rocío",
+      "desc": "Una flor tallada en jade que cierta compositora le regaló a una amiga como amuleto."
     },
     "plume": {
-      "desc": "La pluma que ella otorgó a su seguidor, y con la cual una vez escribió sueños absurdos."
+      "name": "Pluma del Arroyo Cristalino",
+      "desc": "Una pluma adornada con jade que cierta compositora colocó una vez en las clavijas de su cítara."
     },
     "sands": {
-      "desc": "El reloj que ella le obsequió al taciturno alquimista para recordarle todos sus compromisos."
+      "name": "Desvelo del Reloj de Jade",
+      "desc": "Un reloj de sol fabricado con jade y que, como es natural, no puede indicar la hora por la noche."
     },
     "goblet": {
-      "desc": "La copa de vino que ella obtuvo de su compañero como parte de la celebración."
+      "name": "Cáliz del Esplendor Primaveral",
+      "desc": "Un cáliz forjado con jade que cierta compositora colocó una vez junto a su cítara."
     },
     "circlet": {
-      "desc": "El adorno que ella recibió de su único amo como premio."
+      "name": "Tocado de Nubes Claras",
+      "desc": "Un accesorio de jade para la cabeza que cierta compositora guardó con sumo cuidado en su joyero."
     }
   }
 }

@@ -1,8 +1,10 @@
 import { allStats } from '@genshin-optimizer/gi/stats'
+import { betaKits, grandAccordActive, partyHasAccord } from '../enlightened'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   airbornePlunge,
+  flatEnergy,
   GCSIM,
   type NormalHit,
   normalString,
@@ -141,12 +143,76 @@ interface XiaoState {
   a4Tok: number
   /** Frames his high plunge starts after the last jump's plunge cancel (the low plunge's) */
   highLead: number
+  /** Enlightened A1: the 5% steps from his plunge and Skill hits in this Bane, and the next frame one counts */
+  a1Hits: number
+  a1HitReady: number
+  /** Accord: each Feathered Fight stack's expiry frame */
+  feathered: number[]
+  /** Enlightened C1: its Energy's 15 s cooldown ends */
+  c1Ready: number
+  /** Grand Accord's 50 Energy, once per combat */
+  grandAccordEnergy: boolean
 }
+
+/** Enlightenment: Lazuli (game text; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
+const FEATHERED_FRAMES = 720
+const FEATHERED_MAX = 3
 
 function endBurst(ctx: SimContext, s: XiaoState) {
   s.inQ = false
   ctx.state('Xiao', ['Xiao', 'inBurst'], '')
   ctx.state('Xiao', ['Xiao', 'a1BurstStack'], '')
+  if (s.a1Hits) {
+    s.a1Hits = 0
+    ctx.state('Xiao', ['Xiao', 'a1HitStack'], '')
+  }
+}
+
+/** Accord: a Skill or Burst cast gives a Feathered Fight stack (the oldest goes at 3) */
+function gainFeathered(ctx: SimContext, s: XiaoState) {
+  if (!betaKits || !partyHasAccord(ctx.members)) return
+  s.feathered = s.feathered.filter((end) => end > ctx.now)
+  if (s.feathered.length >= FEATHERED_MAX) s.feathered.shift()
+  s.feathered.push(ctx.now + FEATHERED_FRAMES)
+}
+
+/**
+ * Accord: an Anemo plunge's ground impact spends a Feathered Fight stack (C6: all of them) for an
+ * AoE Anemo hit (450% ATK, Plunging DMG) each, on the impact's frame; C6 adds 180% ATK per stack
+ * spent and a Skill charge, C1 30 Energy (once every 15 s)
+ */
+function spendFeathered(ctx: SimContext, s: XiaoState) {
+  s.feathered = s.feathered.filter((end) => end > ctx.now)
+  if (!s.feathered.length) return
+  const c = ctx.constellation('Xiao')
+  const spent = c >= 6 ? s.feathered.length : 1
+  s.feathered.splice(0, spent)
+  for (let k = 0; k < spent; k++) {
+    ctx.hit(0, {
+      characterKey: 'Xiao',
+      path: ['lockedPassive', 'featheredDmg'],
+      tag: 'plunge',
+      element: 'anemo',
+      applies: true,
+      icd: 'none',
+      label: 'Feathered Fight',
+    })
+    if (c >= 6)
+      ctx.hit(0, {
+        characterKey: 'Xiao',
+        path: ['constellation6', 'featheredDmg'],
+        tag: 'plunge',
+        element: 'anemo',
+        applies: true,
+        icd: 'none',
+        label: 'Feathered Fight (C6)',
+      })
+  }
+  if (c >= 6) ctx.resetCooldown('skill', 1, 'Xiao')
+  if (c >= 1 && ctx.now >= s.c1Ready) {
+    s.c1Ready = ctx.now + 900
+    flatEnergy(ctx, 0, 30, 'Xiao C1 (Feathered Fight)', { owner: 'Xiao' })
+  }
 }
 
 export const kit = defineKit({
@@ -160,6 +226,11 @@ export const kit = defineKit({
     a4Stacks: 0,
     a4Tok: -1,
     highLead: 0,
+    a1Hits: 0,
+    a1HitReady: -1,
+    feathered: [],
+    c1Ready: -1,
+    grandAccordEnergy: false,
   }),
   // Lemniscatic Wind Cycling: 2 charges (3 at C1), recharged one after another
   charges: (cons) => ({ skill: cons >= 1 ? 3 : 2 }),
@@ -172,7 +243,7 @@ export const kit = defineKit({
     if (action.kind === 'plunge' && assisted)
       return {
         key: 'airborne',
-        label: 'Low Plunge',
+        label: action.height === 'high' ? 'High Plunge' : 'Low Plunge',
         mode: 'Adeptal Assistance',
       }
     return undefined
@@ -225,6 +296,7 @@ export const kit = defineKit({
         )
       }
       case 'skill': {
+        gainFeathered(ctx, s)
         ctx.hit(4, {
           path: ['skill', 'press'],
           tag: 'skill',
@@ -261,6 +333,7 @@ export const kit = defineKit({
         const tok = ctx.now
         s.inQ = true
         s.qTok = tok
+        gainFeathered(ctx, s)
         ctx.state('Xiao', ['Xiao', 'inBurst'], 'inBurst')
         // A1: +5% DMG, and 5% more every 3 s (up to 25%)
         ctx.state('Xiao', ['Xiao', 'a1BurstStack'], '0')
@@ -299,6 +372,11 @@ export const kit = defineKit({
             high ? 'high' : 'low'
           ]
         const lead = high && previous?.kind === 'jump' ? s.highLead : 0
+        // (a plunge is from a jump: one written without it is played without the jump's frames)
+        if (previous?.kind !== 'jump')
+          ctx.note(
+            'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
+          )
         ctx.hit(lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
@@ -346,5 +424,36 @@ export const kit = defineKit({
   onSwapOut(ctx, s: XiaoState) {
     // Bane of All Evil (and A1) end when he leaves the field
     if (s.inQ) endBurst(ctx, s)
+  },
+  onStart(ctx) {
+    if (betaKits && ctx.constellation('Xiao') >= 2)
+      ctx.note(
+        'Xiao C2 (Enlightened): the CRIT DMG from hits he takes is not modelled (no enemy attacks).'
+      )
+  },
+  onHit(ctx, s: XiaoState, hit) {
+    if (!betaKits || hit.characterKey !== 'Xiao' || !s.inQ) return
+    // Enlightened A1: his plunge and Skill hits in Bane of All Evil add 5% (once every 0.1 s)
+    if (
+      (hit.tag === 'plunge' || hit.tag === 'skill') &&
+      ctx.now >= s.a1HitReady
+    ) {
+      s.a1HitReady = ctx.now + 6
+      if (s.a1Hits < 4)
+        ctx.state('Xiao', ['Xiao', 'a1HitStack'], `${++s.a1Hits}`)
+    }
+    if (
+      hit.path[0] === 'plunging' &&
+      hit.path[1] !== 'dmg' &&
+      hit.element === 'anemo'
+    )
+      spendFeathered(ctx, s)
+  },
+  onPartyAction(ctx, s: XiaoState) {
+    // Grand Accord: 50 Energy as the party gains it, once per combat
+    if (!s.grandAccordEnergy && grandAccordActive(ctx)) {
+      s.grandAccordEnergy = true
+      flatEnergy(ctx, 0, 50, 'Xiao (Enlightenment)', { owner: 'Xiao' })
+    }
   },
 })

@@ -1,0 +1,22 @@
+{
+  "name": "Arma: Lancia",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 20% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 20% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+    },
+    "1": {
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 25% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 27% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+    },
+    "2": {
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 30% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 34% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+    },
+    "3": {
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 35% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 41% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+    },
+    "4": {
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 40% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 48% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+    }
+  }
+}

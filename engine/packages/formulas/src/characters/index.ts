@@ -82,7 +82,9 @@ import * as Ningguang from './Ningguang'
 import * as Noelle from './Noelle'
 import * as Odette from './Odette'
 import * as Ororon from './Ororon'
+import * as Pingmo from './Pingmo'
 import * as Prune from './Prune'
+import * as Qingping from './Qingping'
 import * as Qiqi from './Qiqi'
 import * as RaidenShogun from './RaidenShogun'
 import * as Razor from './Razor'
@@ -225,7 +227,9 @@ export const characterFormulas = {
   Noelle,
   Odette,
   Ororon,
+  Pingmo,
   Prune,
+  Qingping,
   Qiqi,
   RaidenShogun,
   Razor,

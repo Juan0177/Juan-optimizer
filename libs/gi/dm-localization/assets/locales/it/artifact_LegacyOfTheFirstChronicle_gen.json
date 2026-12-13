@@ -1,23 +1,29 @@
 {
+  "setName": "Avvento epocale",
   "setEffects": {
     "2": "ATT +18%.",
-    "4": "Il personaggio equipaggiato ottiene 1 Scintilla stellare quando usa un'abilità elementale, un Tripudio elementale o esegue un attacco normale. Può accumulare fino a 2 Scintille stellari alla volta. Il personaggio equipaggiato ottiene Radiosità immortale finché possiede almeno 1 Scintilla stellare. Quest'effetto aumenta di un 20% il tasso di CRIT dei DAN da Cryo, con un ulteriore aumento di un 20% se sono DAN da reazione di Barlume astrale. Questo effetto resta attivo anche quando il personaggio equipaggiato non è in campo. Il personaggio equipaggiato perde 1 Scintilla stellare ogni 3 s mentre è in campo. Radiosità immortale termina quando tutte le Scintille stellari si sono estinte."
+    "4": "Il personaggio che equipaggia il set ottiene 1 Scintilla astrale quando esegue un attacco normale, un'abilità elementale o un Tripudio elementale. Può accumulare fino a 2 Scintille astrali alla volta. Il personaggio ottiene Radiosità immortale finché possiede almeno 1 Scintilla astrale. Quest'effetto aumenta di un 20% il tasso di CRIT dei DAN da Cryo inflitti dal personaggio, con un ulteriore 20% di aumento se sono DAN da reazione di Barlume astrale. Il personaggio che equipaggia il set perde 1 Scintilla astrale ogni 3 s mentre è in campo. Radiosità immortale termina quando tutte le Scintille astrali si estinguono."
   },
   "pieces": {
     "flower": {
-      "desc": "Le sfere celesti conferirono alla loro emissaria un fiore che non avvizzisce: da un destino imperituro nacque la cupidigia."
+      "name": "Fiore della grazia",
+      "desc": "Il fiore che sboccia in eterno simboleggia una prosperità certa, prova dell'amore incondizionato che i cieli nutrono per la terra."
     },
     "plume": {
-      "desc": "Le sfere celesti conferirono alla loro emissaria una piuma della rinascita: ogni peccato sarebbe stato rimesso al compiersi del destino."
+      "name": "Piuma del mandato",
+      "desc": "Questa piuma che non sbiadisce mai rappresenta la fedeltà ai cieli. La più grande ricompensa della lealtà è la lealtà stessa."
     },
     "sands": {
-      "desc": "Le sfere celesti conferirono alla loro emissaria una meridiana contrapposta al tempo: un inviolabile divieto fu sorgente d'ira."
+      "name": "Meridiana della fede",
+      "desc": "La meridiana imperitura è l'emblema di una fede incrollabile. Ogni cosa può essere sacrificata per difendere l'\"eternità\"."
     },
     "goblet": {
-      "desc": "Le sfere celesti conferirono alla loro emissaria il dolce nettare: l'eterno banchetto spalancò le porte del desiderio."
+      "name": "Calice della determinazione",
+      "desc": "Un calice colmo di lacrime, ognuna a testimonianza della determinazione, simbolo di una lealtà imperitura. Bisogna amare tutti più di quanto si ama una sola persona."
     },
     "circlet": {
-      "desc": "Le sfere celesti conferirono alla loro emissaria una splendida corona: dal potere incontrollato scaturì l'arroganza."
+      "name": "Corona della rettitudine",
+      "desc": "Questa corona immortale simboleggia l'eterna rettitudine. Dinanzi a essa, il proprio compito è obbedire, non comprendere."
     }
   }
 }

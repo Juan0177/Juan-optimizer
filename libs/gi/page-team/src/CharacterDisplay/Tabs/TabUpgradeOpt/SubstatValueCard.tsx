@@ -6,6 +6,7 @@ import type {
   ArtifactSlotKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
+import { teamRotationScope } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useDatabase,
@@ -23,12 +24,16 @@ import {
   computeMainStatValue,
   computeSubstatValue,
   DataContext,
+  extraStatsTarget,
   getTeamDataCalc,
+  mainStatValueOf,
   StatWithUnit,
   statName,
+  substatValueOf,
 } from '@genshin-optimizer/gi/ui'
 import type { RollSize } from '@genshin-optimizer/gi/util'
 import { artDisplayValue } from '@genshin-optimizer/gi/util'
+import { prod } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
 import {
@@ -41,6 +46,8 @@ import {
 } from '@mui/material'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useRotationIssueText, useRotationTarget } from '../../RotationTarget'
+import { loadoutDynValues, onTopOf } from '../../rotationTargetNodes'
 import { SettingsCard } from '../TabOptimize/Components/SettingsCard'
 
 const ROLL_CHOICES = [1, 2, 5, 10] as const
@@ -96,12 +103,19 @@ export function useStatValues({
   const { optimizationTarget } = useOptConfig(optConfigId) ?? {}
   // The displayed build's data: when it changes, so do the values
   const dataContext = useContext(DataContext)
+  // the team's rotation as the target: its formulas once the page has worked them out
+  const rotation = useRotationTarget()
+  const rotationScope = teamRotationScope(optimizationTarget)
+  const rotationNode = rotationScope && rotation?.target?.[rotationScope]
+  const rotationTime = rotation?.rotationTime ?? 1
+  // (a rotation target with nothing to optimize says why instead)
+  const rotationIssue = useRotationIssueText()
   const [result, setResult] = useState<{
     sub: SubstatValueResult | undefined
     main: MainStatValueResult | undefined
   } | null>()
   useEffect(() => {
-    if (!optimizationTarget || !dataContext) {
+    if (!optimizationTarget || !dataContext || rotationIssue) {
       setResult(null)
       return
     }
@@ -119,6 +133,32 @@ export function useStatValues({
               level: art.level,
             }
         )
+      if (rotationScope) {
+        // the rotation's DPS with stats added on top of the build (a real or theorycraft one)
+        const base = loadoutDynValues(database, loadoutDatum)
+        const target =
+          rotationNode &&
+          extraStatsTarget(
+            onTopOf([prod(1 / rotationTime, rotationNode)], base)[0]
+          )
+        setResult(
+          target
+            ? {
+                sub: substatValueOf(
+                  target,
+                  rollsAll,
+                  rarity,
+                  rollSize,
+                  rollsByKey
+                ),
+                main: mainStatValueOf(target, pieces),
+              }
+            : rotationNode
+              ? null
+              : undefined
+        )
+        return
+      }
       // each computation folds the build into its own copy of the team data
       const teamData = () =>
         getTeamDataCalc(database, teamId, gender, teamCharId)
@@ -156,8 +196,12 @@ export function useStatValues({
     piecesProp,
     dataContext,
     delay,
+    rotationScope,
+    rotationNode,
+    rotationTime,
+    rotationIssue,
   ])
-  return { result, optimizationTarget }
+  return { result, optimizationTarget, rotationIssue }
 }
 
 /**
@@ -185,7 +229,7 @@ export function SubstatValueCard({
   const [rollsAll, setRollsAll] = useState<number>(1)
   const [rollsByKey, setRollsByKey] =
     useState<Partial<Record<SubstatKey, number>>>(NO_PICKS)
-  const { result, optimizationTarget } = useStatValues({
+  const { result, optimizationTarget, rotationIssue } = useStatValues({
     rollsAll,
     rollsByKey,
     rarity,
@@ -220,15 +264,16 @@ export function SubstatValueCard({
     >
       {result === null ? (
         <Typography variant="body2" color="text.secondary">
-          {optimizationTarget
-            ? t(
-                'substatValue.unavailable',
-                'Substat value is not available for this target.'
-              )
-            : t(
-                'substatValue.noTarget',
-                'Choose an optimization target to see which substats raise it the most.'
-              )}
+          {rotationIssue ||
+            (optimizationTarget
+              ? t(
+                  'substatValue.unavailable',
+                  'Substat value is not available for this target.'
+                )
+              : t(
+                  'substatValue.noTarget',
+                  'Choose an optimization target to see which substats raise it the most.'
+                ))}
         </Typography>
       ) : result === undefined ? (
         <Skeleton variant="rounded" height={160} />

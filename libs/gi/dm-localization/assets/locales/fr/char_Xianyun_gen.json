@@ -125,6 +125,10 @@
     "description": {
       "0": "Chaque ennemi touché par la vague de nuage flottant de <strong>Nuages blancs à l'aube</strong> accorde 1 cumul de penne de tempête à tous les personnages de l'équipe à proximité pendant 20 s : augmente le taux CRIT des attaques plongeantes de 4 %, 6 %, 8 % ou 10 % selon le nombre de cumuls. Cet effet peut être cumulé 4 fois maximum.",
       "1": "La durée des cumuls de penne de tempête est calculée indépendamment."
+    },
+    "upgradedDescription": {
+      "0": "Chaque ennemi touché par la vague de nuage flottant des <strong>Nuages blancs à l'aube</strong> accorde 1 cumul de penne de tempête à tous les personnages de l'équipe à proximité pendant 20 s : augmente le taux CRIT des attaques plongeantes de 4 %, 6 %, 8 % ou 10 % et leurs DGT CRIT de 28 %, 32 %, 36 % ou 40 % selon le nombre de cumuls. Cet effet peut être cumulé 4 fois maximum.",
+      "1": "La durée des cumuls de penne de tempête est calculée indépendamment."
     }
   },
   "passive2": {
@@ -132,6 +136,11 @@
     "description": {
       "0": "Lorsque l'étoileur d'osier créé par <strong>Étoiles réunies au crépuscule</strong> possède de l'aide adeptale, les DGT des attaques plongeantes (lorsqu'elles touchent le sol) des personnages déployés à proximité augmentent d'une valeur équivalant à 200 % de l'ATQ de Xianyun. Ces DGT peuvent être augmentés d'un maximum de 9 000 de cette manière.",
       "1": "Pour chaque attaque plongeante, cet effet d'augmentation des DGT ne s'applique qu'à un seul ennemi. Cet effet peut être déclenché une fois toutes les 0,4 s par personnage."
+    },
+    "upgradedDescription": {
+      "0": "Lorsque l'étoileur d'osier créé par <strong>Étoiles réunies au crépuscule</strong> possède de l'aide adeptale, les DGT des attaques plongeantes (lorsqu'elles touchent le sol) des personnages déployés à proximité augmentent d'une valeur équivalant à 200 % de l'ATQ de Xianyun. Ces DGT peuvent être augmentés d'un maximum de 9 000 de cette manière.",
+      "1": "Pour chaque attaque plongeante, cet effet d'augmentation des DGT ne s'applique qu'à un seul ennemi. Cet effet peut être déclenché une fois toutes les 0,4 s par personnage.",
+      "2": "De plus, lorsqu'un personnage déployé termine une attaque plongeante, si l'effet ci-dessus a été déclenché 2 fois, l'étoileur d'osier consomme en plus 1 cumul d'aide adeptale et inflige un surplus de DGT Anémo."
     }
   },
   "passive3": {
@@ -141,10 +150,21 @@
       "1": "Ne peut pas être cumulé avec d'autres aptitudes passives aux effets identiques."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Nid des nuages",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : la durée de <strong>Rassemblement des étoiles de bambou</strong> est prolongée de 4 s.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : pendant les 30 s suivant l'obtention de cet effet, lorsqu'une attaque des étoiles de bambou touche un ennemi, sa résistance à l'élément correspondant au type élémentaire des personnages actuellement sur le terrain dans l'équipe est réduite de 40 % pendant 4,5 s."
+    }
+  },
   "constellation1": {
     "name": "Vent d'épuration",
     "description": {
       "0": "Confère une utilisation supplémentaire de <strong>Nuages blancs à l'aube</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Le nombre d'utilisations de la compétence élémentaire <strong>Nuages blancs à l'aube</strong> augmente de 1.",
+      "1": "L'effet de l'aptitude d'élévation <strong>Poursuite des plumes de givre</strong> est renforcé : lorsque l'onde de choc de Xianyun touche un ennemi et génère une « Plume de vent », tous les personnages proches dans l'équipe obtiennent également 1 cumul de « Plume de vent ». Cet effet peut être déclenché une fois toutes les 0,5 s. Nécessite de débloquer l'aptitude d'Élévation <strong>Poursuite des plumes de givre</strong>."
     }
   },
   "constellation2": {
@@ -154,6 +174,13 @@
       "1": "De plus, l'effet de l'aptitude d'élévation « Adepte dans sa demeure » est amélioré : lorsque l'étoileur d'osier créé par <strong>Étoiles réunies au crépuscule</strong> possède de l'aide adeptale, les DGT des attaques plongeantes (lorsqu'elles touchent le sol) des personnages déployés à proximité augmentent d'une valeur équivalant à 400 % de l'ATQ de Xianyun, ces DGT pouvant être augmentés d'un maximum de 18 000 de cette manière.",
       "2": "Pour chaque attaque plongeante, cet effet d'augmentation des DGT ne s'applique qu'à un seul ennemi. Cet effet peut être déclenché une fois toutes les 0,4 s par personnage.",
       "3": "L'aptitude d'élévation « Adepte dans sa demeure » doit être déjà débloquée."
+    },
+    "upgradedDescription": {
+      "0": "Après avoir utilisé l'échelle céleste de <strong>Nuages blancs à l'aube</strong>, l'ATQ de Xianyun augmente de 20 % pendant 15 s ; <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit Emblème</strong></tooltip> : pendant toute la durée de l'effet, l'ATQ des autres personnages de Qi Xuan de l'équipe augmente de 50 %.",
+      "1": "De plus, l'effet de l'aptitude d'élévation « Songe d'un adepte en sa retraite » est renforcé : lorsque l'étoileur d'osier créé par <strong>Étoiles réunies au crépuscule</strong> possède de l'aide adeptale, les DGT de l'impact au sol des attaques plongeantes des personnages déployés à proximité augmentent d'une valeur équivalant à 400 % de l'ATQ de Xianyun. De cette manière, les DGT de l'impact au sol des attaques plongeantes des personnages déployés à proximité peuvent être augmentés d'un maximum de 18 000.",
+      "2": "Pour chaque attaque plongeante, cet effet d'augmentation des DGT ne s'applique qu'à un seul ennemi, et peut être déclenché jusqu'à 2 fois toutes les 0,4 s par personnage.",
+      "3": "Lorsqu'un personnage déployé termine une attaque plongeante après avoir déclenché 2 fois cet effet, l'étoileur d'osier consomme 1 charge supplémentaire d'aide adeptale et inflige une fois des <anemo>DGT Anémo</anemo> supplémentaires.",
+      "4": "L'aptitude d'élévation « Adepte dans sa demeure » doit être déjà débloquée."
     }
   },
   "constellation3": {
@@ -167,6 +194,10 @@
     "name": "Délectation du millet",
     "description": {
       "0": "Après avoir utilisé 1/2/3 échelles célestes pendant une transfiguration nimbo-gruiforme de <strong>Nuages blancs à l'aube</strong>, si la vague de nuage flottant déclenchée pendant cette transfiguration touche un ennemi, elle soigne tous les personnages de l'équipe à proximité d'une valeur équivalant respectivement à 50 %/80 %/150 % de l'ATQ de Xianyun. Cet effet peut être déclenché une fois toutes les 5 s."
+    },
+    "upgradedDescription": {
+      "0": "Après avoir utilisé 1/2/3 fois l'échelle céleste pendant une transfiguration nimbo-gruiforme de <strong>Nuages blancs à l'aube</strong>, lorsque l'onde de choc de Xianyun de cette transfiguration touche un ennemi, elle restaure les PV de tous les personnages de l'équipe à proximité d'une valeur équivalant à 50 %/80 %/150 % de l'ATQ de Xianyun. Cet effet peut être déclenché une fois toutes les 5 s.",
+      "1": "Lorsque l'onde de choc de Xianyun touche au moins un ennemi, elle restaure 1 charge d'énergie mystique de l'étoile de bambou ; chaque étoile de bambou peut ainsi récupérer au maximum 2 charges d'énergie mystique."
     }
   },
   "constellation5": {
@@ -181,6 +212,11 @@
     "description": {
       "0": "Après avoir utilisé 1/2/3 échelles célestes pendant une transfiguration nimbo-gruiforme de <strong>Nuages blancs à l'aube</strong>, les DGT CRIT de la vague de nuage flottant déclenchée pendant cette transfiguration augmentent respectivement de 15 %/35 %/70 %.",
       "1": "Pendant 16 s après avoir utilisé <strong>Étoiles réunies au crépuscule</strong>, Nuages blancs à l'aube ne déclenche aucun TdR. Cet effet est annulé lorsque Xianyun a déclenché 8 fois Nuages blancs à l'aube."
+    },
+    "upgradedDescription": {
+      "0": "Après avoir utilisé 1/2/3 échelles célestes pendant une transfiguration nimbo-gruiforme de <strong>Nuages blancs à l'aube</strong>, les DGT CRIT de la vague de nuage flottant déclenchée pendant cette transfiguration augmentent respectivement de 15 %/35 %/70 %.",
+      "1": "Pendant 16 s après avoir utilisé <strong>Étoiles réunies au crépuscule</strong>, Nuages blancs à l'aube ne déclenche aucun TdR. Cet effet est annulé lorsque Xianyun a déclenché 8 fois Nuages blancs à l'aube.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : l'onde de choc de Xianyun réduit aussi la DÉF des ennemis de 30 % pendant 16 s."
     }
   }
 }

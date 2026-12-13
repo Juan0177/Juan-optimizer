@@ -30,20 +30,25 @@ function replacePassiveLinkWithTooltip(
 ) {
   // ProudSkillExcelConfigData
   let passive = ''
+  const isPassive = (p: { proudSkillGroupId?: number }) =>
+    !!p.proudSkillGroupId &&
+    proudSkillExcelConfigData[
+      p.proudSkillGroupId
+    ][0].proudSkillId.toString() === id
   // Use .find since it returns early
-  const data = Object.values(avatarSkillDepotExcelConfigData).find((data) =>
-    data.inherentProudSkillOpens.find((p, i) => {
-      if (
-        p.proudSkillGroupId &&
-        proudSkillExcelConfigData[
-          p.proudSkillGroupId
-        ][0].proudSkillId.toString() === id
-      ) {
+  const data = Object.values(avatarSkillDepotExcelConfigData).find(
+    (data) =>
+      data.inherentProudSkillOpens.find((p, i) => {
+        if (!isPassive(p)) return false
         passive = ['passive1', 'passive2', 'passive3', '', 'passive'][i]
         return true
-      }
-      return false
-    })
+      }) ??
+      // (an Enlightenment passive, 7.4)
+      data.lockedProudSkillOpens?.find((p) => {
+        if (!isPassive(p)) return false
+        passive = 'lockedPassive'
+        return true
+      })
   )
   if (!data)
     throw new Error(`Failed to find passive ${id} for tooltip for ${string}`)

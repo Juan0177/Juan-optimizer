@@ -258,6 +258,17 @@ export function teamQuickTokens(
         'Insert after Mizuki’s Skill (E). Wait 0.8 s, then spend 0.8 s outside cloud range to delay the next cloud. Adjust the times to fit your rotation.'
       ),
     })
+  if (has('Xiao'))
+    tokens.push({
+      text: '12[J HP[collision]]',
+      key: 'xiaoPlunges',
+      characterKey: 'Xiao',
+      caption: t('teamOpt.writer.token.xiaoPlunges', 'Xiao jump-plunges'),
+      label: t(
+        'teamOpt.writer.token.xiaoPlungesTip',
+        'Insert after Xiao’s Q: jump, then high plunge (J HP), 12 times. 12 fit in Bane of All Evil’s 15 s. Every plunge needs its J. [collision] adds the hit on the way down.'
+      ),
+    })
   if (has('Fischl'))
     tokens.push({
       text: 'E[recast]',
@@ -431,6 +442,25 @@ export function teamSyntaxRows(
         ),
       }
     )
+  if (has('Xiao'))
+    teamRows.push(
+      {
+        code: 'E E Q 12[J HP[collision]]',
+        characterKey: 'Xiao',
+        meaning: t(
+          'teamOpt.writer.syntax.xiaoRotation',
+          'Xiao: both Skill charges, then Q, then 12 jump-plunges: 12 fit in Bane of All Evil’s 15 s, 13 only barely. [collision] adds the hit on the way down ([collision=0.5]: on half of them).'
+        ),
+      },
+      {
+        code: 'J HP · J LP',
+        characterKey: 'Xiao',
+        meaning: t(
+          'teamOpt.writer.syntax.xiaoJump',
+          'Xiao: write the jump before every plunge. In Bane of All Evil, J is his high jump; HP plunges from it as a high plunge, LP as a low one. Under Xianyun’s Adeptal Assistance, write the same: her assisted jump and plunge are played.'
+        ),
+      }
+    )
   if (holdMembers.length) {
     teamRows.push({
       code: 'hE',
@@ -452,16 +482,18 @@ export function teamSyntaxRows(
       ...(entryMembers.length === 1 && { characterKey: entryMembers[0] }),
     })
   }
-  if (plungeHeightMembers.length) {
+  // (Xiao's own rows above cover his)
+  const otherHeights = plungeHeightMembers.filter((k) => k !== 'Xiao')
+  if (otherHeights.length) {
     teamRows.push({
       code: 'HP · LP · HP[collision]',
       meaning: t('teamOpt.writer.syntax.plungeTeam', {
         defaultValue:
           '{{names}}: high or low plunge (P alone: usual height); HP[collision] adds the collision hit on the way down (HP[collision=0.5] on half)',
-        names: plungeHeightMembers.map(nameOf).join(', '),
+        names: otherHeights.map(nameOf).join(', '),
       }),
-      ...(plungeHeightMembers.length === 1 && {
-        characterKey: plungeHeightMembers[0],
+      ...(otherHeights.length === 1 && {
+        characterKey: otherHeights[0],
       }),
     })
   }

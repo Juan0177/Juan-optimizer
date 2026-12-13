@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Sussurri purificatori",
+    "fields": {
+      "normal": {
+        "0": "<strong>Attacco normale</strong>",
+        "1": "Sferra fino a 5 colpi di lancia consecutivi."
+      },
+      "charged": {
+        "0": "<strong>Attacco caricato</strong>",
+        "1": "Consuma una determinata quantità di vigore per attaccare balzando in avanti, infliggendo DAN agli avversari lungo la traiettoria."
+      },
+      "plunging": {
+        "0": "<strong>Attacco in picchiata</strong>",
+        "1": "Attacca scagliandosi contro il suolo da mezz'aria, infliggendo DAN agli avversari lungo la traiettoria e DAN ad area all'impatto."
+      }
+    },
+    "skillParams": {
+      "0": "DAN da 1º colpo",
+      "1": "DAN da 2º colpo",
+      "2": "DAN da 3º colpo",
+      "3": "DAN da 4º colpo",
+      "4": "DAN da 5º colpo",
+      "5": "DAN da ATT caricato",
+      "6": "Costo vigore ATT caricato",
+      "7": "DAN da ATT in picchiata",
+      "8": "DAN da ATT in picchiata basso/alto",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Melodie santificatrici",
+    "description": {
+      "0": "Usando le arti adeptiche, Pingmo stabilisce una determinata area d'effetto come regno della <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Creazione di Mondi alternativi</tooltip></strong> che segue il membro attivo del gruppo. Durante questo periodo, crea <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmi</tooltip></strong> vicino agli avversari a intervalli regolari, con cui dà vita a diversi costrutti mentali.",
+      "1": "<br/>",
+      "2": "<strong>Enigma</strong>",
+      "3": [
+        " Quando il membro attivo del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata, un <strong>Enigma</strong> nelle vicinanze si manifesta sotto forma di <strong>Loto lacustre</strong>. Questo effetto può attivarsi una volta ogni 3 s. ",
+        " Quando un membro del gruppo colpisce un avversario con la propria abilità elementale o il proprio Tripudio elementale, un <strong>Enigma</strong> nelle vicinanze si manifesta sotto forma di <strong>Padiglione montano</strong>. Questo effetto può attivarsi una volta ogni 4 s.",
+        " Quando un <strong>Enigma</strong> si manifesta, <hydro>applica Hydro</hydro> agli avversari vicini e conferisce a Pingmo 1 accumulo di <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "DAN da abilità",
+      "1": "Durata Campo modellato",
+      "2": "Bonus DAN da ATT normale/caricato/in picchiata",
+      "3": "Aumento DAN abilità elementale/Tripudio elementale fuori campo",
+      "4": "ATT usato nella Purificazione",
+      "5": "Intervallo di creazione Verità folgorante",
+      "6": "TdR",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Triplice corda del cuore",
+    "description": {
+      "0": "Usa la melodia della zither per manifestare la vera forma dell'Allineamento delle sfere, indicando un'area come regno di <strong>Epifania di Mondi alternativi</strong> che segue il personaggio attivo in campo, infligge <hydro>DAN da Hydro ad area</hydro> e conferisce a Pingmo 3 accumuli di <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong>. Se sul campo è già presente un regno di <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Creazione di Mondi alternativi</tooltip></strong> creato da Pingmo, questo si trasforma in un regno di <strong>Epifania di Mondi alternativi</strong> e la sua durata viene aggiornata.",
+      "1": "<br/>",
+      "2": "Un regno di <strong>Epifania di Mondi alternativi</strong> presenta le stesse caratteristiche di un regno di <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Creazione di Mondi alternativi</tooltip></strong>, oltre alle seguenti:",
+      "3": [
+        " crea 1 <strong>Enigma</strong> aggiuntivo vicino agli avversari, manifestandolo sotto forma di <strong>Canzone della zither arborea</strong>;",
+        " quando gli <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmi</tooltip></strong> si manifestano, infliggono <hydro>DAN da Hydro ad area</hydro> agli avversari nelle vicinanze e conferiscono a Pingmo 1 accumulo di <strong>Purificazione</strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "DAN da abilità",
+      "1": "DAN da attivazione elementi scenici in campo (tipo 1)",
+      "2": "DAN da attivazione elementi scenici fuori campo (tipo 2)",
+      "3": "DAN da attivazione elementi scenici di Pingmo (tipo 3)",
+      "4": "Canzone della zither arborea",
+      "5": "TdR",
+      "6": "Costo energia",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Maestosità delle nubi",
+    "description": {
+      "0": "Per ogni membro del gruppo di Liyue diverso da Pingmo, l'intervallo di creazione di ciascun <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> diminuisce di 0,4 s e il TdR di attivazione della sua manifestazione diminuisce di 0,4 s. Questo effetto può accumularsi fino a 2 volte."
+    }
+  },
+  "passive2": {
+    "name": "La grande veduta risplende su tutto",
+    "description": {
+      "0": "Quando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> si manifesta, se negli ultimi 6 s sono stati attivati tutti e 3 i diversi tipi di manifestazione (inclusa questa), Pingmo ottiene <strong>Panorama preservato</strong> per 10 s: tutti i membri vicini del gruppo ottengono un bonus DAN per tutti gli elementi pari a un 1,6% per ogni 100 punti ATT di Pingmo, fino a un massimo di un 40% di bonus DAN per tutti gli elementi ottenibile in questo modo.",
+      "1": "<br/>",
+      "2": "Inoltre, l'uso del Tripudio elementale <strong>Triplice corda del cuore</strong> viene considerato come la manifestazione di 3 panorami diversi, conferendo a Pingmo <strong>Panorama preservato</strong> per 10 s."
+    }
+  },
+  "passive3": {
+    "name": "Panorami del regno",
+    "description": {
+      "0": "Quando Pingmo crea paesaggi, edifici e oggetti decorativi per l'esterno, ha un 100% di probabilità di restituire una parte dei materiali utilizzati."
+    }
+  },
+  "lockedPassive": {
+    "name": "Illuminazione: Protezione dai flagelli",
+    "description": {
+      "0": "Dopo aver completato la missione \"Annali dell'Illuminazione: Inseguendo le onde\", Pingmo viene considerata contemporaneamente un personaggio Yang e Yin.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip></strong>: quando Pingmo ottiene <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong>, conferisce anche agli altri membri Illuminati del gruppo lo stesso numero di accumuli di <strong>Purificazione</strong>.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grande Patto</tooltip></strong>: Pingo e tutti i membri Illuminati del gruppo ottengono un ATT aumentato di un 30%."
+    }
+  },
+  "constellation1": {
+    "name": "Percorrere la terra per mappare i cieli",
+    "description": {
+      "0": "L'aumento massimo dei DAN conferito da <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> aumenta a 3.000.",
+      "1": "Inoltre, la manifestazione di <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> aumenta anche l'ATT di Pingmo di un 10% per 6 s. Massimo 3 accumuli. Ogni scenario manifestato può conferire a Pingmo al massimo 1 accumulo.",
+      "2": "Dopo aver sbloccato il talento d'ascensione <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>La grande veduta risplende su tutto</tooltip></strong>, <strong>Panorama preservato</strong> conferisce inoltre a Pingmo un ulteriore 20% di ATT."
+    }
+  },
+  "constellation2": {
+    "name": "Contemplazione profonda per attraversare le stelle",
+    "description": {
+      "0": "L'effetto di aumento dei DAN di <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> è ora pari a un 150% dell'originale.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Pingmo ottiene <strong>Purificazione</strong>, conferisce inoltre a tutti gli altri membri del gruppo (non solo ai personaggi Illuminati) lo stesso numero di accumuli di <strong>Purificazione</strong>."
+    }
+  },
+  "constellation3": {
+    "name": "Tra i fiori, le nuvole che tornano non mi riconoscono",
+    "description": {
+      "0": "Aumenta di 3 il livello di <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Melodie santificatrici</tooltip></strong>.",
+      "1": "Il livello di potenziamento massimo è 15."
+    }
+  },
+  "constellation4": {
+    "name": "Venti che increspano acque rigogliose",
+    "description": {
+      "0": "Quando si manifestano, gli <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigmi</tooltip></strong> riducono inoltre del 30% la DIF degli avversari vicini per 6 s."
+    }
+  },
+  "constellation5": {
+    "name": "Attraverso le ere mutevoli, rimango libera",
+    "description": {
+      "0": "Aumenta di 3 il livello di <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Triplice corda del cuore</tooltip></strong>.",
+      "1": "Il livello di potenziamento massimo è 15."
+    }
+  },
+  "constellation6": {
+    "name": "Sole e luna vegliano sul passato e sul presente",
+    "description": {
+      "0": "Entro 3 s dall'ottenimento di <strong>Purificazione</strong> da parte di un membro del gruppo, i suoi DAN da CRIT aumentano di un 100%. Entro 8 s dall'uso del Tripudio elementale <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Triplice corda del cuore</tooltip></strong>, Pingmo ottiene un'<hydro>infusione di Hydro</hydro> e i suoi attacchi normali infliggono agli avversari DAN aumentati pari a un 360% del suo ATT. Questo effetto si dissolve dopo che gli attacchi normali di Pingmo hanno inflitto DAN agli avversari 7 volte."
+    }
+  }
+}

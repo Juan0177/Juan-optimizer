@@ -1,5 +1,4 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import type { TimelineTrack } from './timelineModel'
@@ -12,8 +11,6 @@ import {
   hitReaction,
   measuredPlay,
   measuredRange,
-  reactionCounts,
-  reactionSummary,
   rotationConditions,
   stretchDamage,
   timelineTracks,
@@ -556,90 +553,5 @@ describe('the reactions on the timeline', () => {
     expect(
       amplifiedBy({ reaction: 'spread', element: 'dendro' })
     ).toBeUndefined()
-  })
-
-  it('counts each reaction in the hits, in the order they first come', () => {
-    const hits = [
-      at(['reaction', 'overloaded'], { t: 10 }),
-      at(['burst', 'dmg'], { t: 12, reaction: 'vaporize', element: 'pyro' }),
-      at(['reaction', 'overloaded'], { t: 30 }),
-      at(['normal', '0'], { t: 31, tag: 'normal' }),
-    ] as SimHit[]
-    expect(reactionCounts(hits).map((r) => [r.key, r.count])).toEqual([
-      ['overloaded', 2],
-      ['vaporize', 1],
-    ])
-  })
-})
-
-describe('the reaction summary', () => {
-  const pyronado = (t: number, reaction?: SimHit['reaction']) =>
-    ({
-      t,
-      characterKey: 'Xiangling',
-      path: ['burst', 'pyronadoDmg'],
-      label: 'Pyronado',
-      tag: 'burst',
-      element: 'pyro',
-      ...(reaction && { reaction }),
-    }) as SimHit
-  const overloaded = (t: number, characterKey: CharacterKey) =>
-    ({
-      t,
-      characterKey,
-      path: ['reaction', 'overloaded'],
-      label: 'Overloaded',
-      tag: 'other',
-      element: 'pyro',
-    }) as SimHit
-  // (Hydro on the enemy from frame 0 to 100, then none)
-  const sim = {
-    auras: [
-      { t: 0, auras: { hydro: 1 } },
-      { t: 100, auras: {} },
-    ],
-  } as unknown as SimulationResult
-  const hits = [
-    pyronado(10, 'vaporize'),
-    pyronado(50),
-    pyronado(150),
-    overloaded(160, 'Xiangling'),
-    overloaded(170, 'RaidenShogun'),
-    overloaded(180, 'RaidenShogun'),
-  ]
-  const damage = (h: SimHit) => (h.path[0] === 'reaction' ? 100 : 1000)
-
-  it('per amplifying reaction: each attack’s hits that reacted, and why the others didn’t', () => {
-    const [vaporize] = reactionSummary(sim, hits, damage)
-    expect(vaporize).toMatchObject({ key: 'vaporize', count: 1, damage: 1000 })
-    expect(vaporize.attacks).toEqual([
-      {
-        characterKey: 'Xiangling',
-        label: 'Pyronado',
-        element: 'pyro',
-        hits: 3,
-        reacted: 1,
-        noAura: 1,
-        other: 1,
-      },
-    ])
-  })
-
-  it('per reaction with its own damage: who set it off, most damage first', () => {
-    const overloadedRow = reactionSummary(sim, hits, damage)[1]
-    expect(overloadedRow).toMatchObject({
-      key: 'overloaded',
-      count: 3,
-      damage: 300,
-    })
-    expect(overloadedRow.triggers).toEqual([
-      { characterKey: 'RaidenShogun', count: 2, damage: 200 },
-      { characterKey: 'Xiangling', count: 1, damage: 100 },
-    ])
-  })
-
-  it('without the aura log, a miss is not said to have found no aura', () => {
-    const [vaporize] = reactionSummary({} as SimulationResult, hits)
-    expect(vaporize.attacks[0]).toMatchObject({ noAura: 0, other: 2 })
   })
 })

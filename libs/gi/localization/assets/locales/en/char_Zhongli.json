@@ -6,5 +6,14 @@
     "nearShield": "Enemy is near the <strong>Jade Shield</strong>"
   },
   "p1cond": "After the <strong>Jade Shield</strong> has taken DMG",
-  "c6heal": "Maximum Health Regen"
+  "c6heal": "Maximum Health Regen",
+  "enlightened": {
+    "empyreanDmg": "Empyrean Resonance DMG",
+    "empyreanHit": "Opponent hit by <strong>Empyrean Resonance</strong>",
+    "lithicUnity": "Active character has <strong>Lithic Unity</strong> (near a Stone Stele)",
+    "c1TwoSteles": "Character with <strong>Lithic Unity</strong> is affected by 2 Stone Steles",
+    "empyreanMult": "Empyrean Resonance DMG (of original)",
+    "c2JadeShield": "Characters protected by the <strong>Jade Shield</strong> (the Skill's shield condition)",
+    "c6SpearDmg": "Splendorous Heavens stone spear DMG"
+  }
 }

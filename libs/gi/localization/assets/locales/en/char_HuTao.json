@@ -11,5 +11,17 @@
   },
   "constellation6": {
     "condName": "After HP drops below 25% or suffering a lethal strike"
+  },
+  "enlightened": {
+    "regenSingle": "Skill HP Regeneration (single opponent)",
+    "lowHpRegenSingle": "Low HP Skill Regeneration (single opponent)",
+    "a1Papilio": "Enlightened members, while <strong>Paramita Papilio</strong> is active",
+    "a4Linger": "The 44% bonus lasts after HP rises above 50%",
+    "normalMult": "Normal Attack DMG in <strong>Paramita Papilio</strong>",
+    "chargedMult": "Charged Attack DMG in <strong>Paramita Papilio</strong>",
+    "c1Umbra": "<strong>Umbra Papilionis</strong> stacks consumed by the Charged Attack",
+    "c2BloodBlossom": "Opponent affected by <strong>Blood Blossom</strong>",
+    "c6Threshold": "Triggers when HP drops to",
+    "c6FatalHeal": "Healing on fatal DMG (once per 60s)"
   }
 }

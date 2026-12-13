@@ -125,12 +125,21 @@
     "description": {
       "0": "Ogni avversario colpito dall'Onda nubifendente di <strong>Candide nuvole dell'alba</strong> conferisce a tutti i membri del gruppo vicini 1 accumulo di Penna remigante per 20 s, fino a un massimo di 4. Questi accumuli aumentano il tasso di CRIT degli attacchi in picchiata dei personaggi di un 4%/6%/8%/10% rispettivamente.",
       "1": "Ciascuna Penna remigante creata colpendo gli avversari ha una durata indipendente dalle altre."
+    },
+    "upgradedDescription": {
+      "0": "Ogni avversario colpito dall'Onda nubifendente di <strong>Candide nuvole dell'alba</strong> conferisce a tutti i membri del gruppo vicini 1 accumulo di Penna remigante per 20 s, fino a un massimo di 4 accumuli. Questi accumuli aumentano il tasso di CRIT e i DAN da CRIT degli attacchi in picchiata dei personaggi di un 4%/6%/8%/10% e di un 28%/32%/36%/40% rispettivamente.",
+      "1": "Ciascuna Penna remigante creata colpendo gli avversari ha una durata indipendente dalle altre."
     }
   },
   "passive2": {
     "name": "Rimira l'Adepta nel suo reame",
     "description": {
       "0": "Quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN dell'onda d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 200% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 9.000, e può essere applicato a un solo avversario per ogni onda d'urto sprigionata dagli attacchi in picchiata. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN da onde d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 200% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 9.000.",
+      "1": " Ogni iterazione di DAN da onde d'urto degli attacchi in picchiata può applicare questo effetto a un solo avversario. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s.",
+      "2": "Inoltre, se l'effetto sopracitato si attiva due volte prima che il personaggio attivo completi un attacco in picchiata, Giuncostella consuma un accumulo aggiuntivo di Assistenza adeptica per infliggere DAN da Anemo aggiuntivi."
     }
   },
   "passive3": {
@@ -140,10 +149,22 @@
       "1": "Non è cumulabile con talenti passivi che conferiscono gli stessi effetti."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Riposo tra le nubi",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: aumenta la durata di <strong>Riunione astrale del tramonto</strong> di 4 s.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: per 30 s dopo aver ottenuto l'effetto, gli attacchi di Giuncostella riducono la RES elementale degli avversari di un 40% per 4,5 s quando li colpiscono. Il tipo di RES ridotta corrisponde al tipo elementale dell'attuale membro attivo del gruppo."
+    }
+  },
   "constellation1": {
     "name": "Brezza purificatrice",
     "description": {
       "0": "<strong>Candide nuvole dell'alba</strong> ottiene 1 carica aggiuntiva."
+    },
+    "upgradedDescription": {
+      "0": "L'abilità elementale <strong>Candide nuvole dell'alba</strong> ottiene 1 carica aggiuntiva.",
+      "1": "Potenzia il talento d'ascensione <strong>Piuma della tempesta</strong>: tutti i membri del gruppo nelle vicinanze ottengono 1 accumulo aggiuntivo di Penna remigante quando un'Onda nubifendente colpisce un avversario e genera un accumulo. Quest'effetto può attivarsi una volta ogni 0,5 s. Richiede il talento d'ascensione <strong>Piuma della tempesta</strong>."
     }
   },
   "constellation2": {
@@ -152,6 +173,13 @@
       "0": "Dopo aver usato Scala celeste di <strong>Candide nuvole dell'alba</strong>, l'ATT di Xianyun aumenta di un 20% per 15 s.",
       "1": "In più, l'effetto del talento d'ascensione Rimira l'Adepta nel suo reame riceve un potenziamento: quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN dell'onda d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 400% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 18.000, e può essere applicato a un solo avversario per ogni onda d'urto sprigionata dagli attacchi in picchiata. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s.",
       "2": "Richiede il talento d'ascensione Rimira l'Adepta nel suo reame."
+    },
+    "upgradedDescription": {
+      "0": "Dopo aver usato Scala celeste di <strong>Candide nuvole dell'alba</strong>, l'ATT di Xianyun aumenta di un 20% per 15 s.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'ATT degli altri personaggi Illuminati nel gruppo aumenta di un 50% per questo periodo di tempo.",
+      "2": "Inoltre, l'effetto del talento d'ascensione Rimira l'Adepta nel suo regno riceve un potenziamento: quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN dell'onda d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 400% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 18.000, e può essere applicato a un solo avversario per ogni onda d'urto sprigionata dagli attacchi in picchiata. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s.",
+      "3": "Inoltre, se l'effetto sopracitato si attiva due volte prima che il personaggio attivo completi un attacco in picchiata, Giuncostella consuma un accumulo aggiuntivo di Assistenza adeptica per infliggere DAN da Anemo aggiuntivi.",
+      "4": "Richiede il talento d'ascensione Rimira l'Adepta nel suo regno."
     }
   },
   "constellation3": {
@@ -165,6 +193,10 @@
     "name": "Buongustaia del miglio perlato",
     "description": {
       "0": "Dopo aver usato Scala celeste 1/2/3 volte in un'unica iterazione di Trasfigurazione burrascosa di <strong>Candide nuvole dell'alba</strong>, quando un'Onda nubifendente sprigionata durante la suddetta iterazione colpisce un avversario, i PS di tutti i membri vicini del gruppo vengono ripristinati di una quantità pari a un 50%/80%/150% dell'ATT di Xianyun. Quest'effetto può attivarsi una volta ogni 5 s."
+    },
+    "upgradedDescription": {
+      "0": "Dopo aver usato Scala celeste 1/2/3 volte in un'unica iterazione di Trasfigurazione burrascosa di <strong>Candide nuvole dell'alba</strong>, quando un'Onda nubifendente sprigionata durante la suddetta iterazione colpisce un avversario, i PS di tutti i membri vicini del gruppo vengono ripristinati di una quantità pari a un 50%/80%/150% dell'ATT di Xianyun. Quest'effetto può attivarsi una volta ogni 5 s.",
+      "1": "Quando le Onde nubifendenti colpiscono almeno un avversario, Giuncostella recupera 1 accumulo di Assistenza adeptica. Ogni Giuncostella può recuperare fino a 2 accumuli di Assistenza adeptica in questo modo."
     }
   },
   "constellation5": {
@@ -179,6 +211,11 @@
     "description": {
       "0": "Dopo aver usato Scala celeste 1/2/3 volte in un'unica iterazione di Trasfigurazione burrascosa di <strong>Candide nuvole dell'alba</strong>, i DAN da CRIT di un'Onda nubifendente creata nella medesima iterazione aumentano di un 15%/35%/70%.",
       "1": "Entro 16 s dall'uso di <strong>Riunione astrale del tramonto</strong>, Candide nuvole dell'alba non entra in TdR. Quest'effetto viene annullato dopo aver usato Candide nuvole dell'alba per 8 volte."
+    },
+    "upgradedDescription": {
+      "0": "Dopo aver usato Scala celeste 1/2/3 volte in un'unica iterazione di Trasfigurazione burrascosa di <strong>Candide nuvole dell'alba</strong>, i DAN da CRIT di un'Onda nubifendente creata nella medesima iterazione aumentano di un 15%/35%/70%.",
+      "1": "Entro 16 s dall'uso di <strong>Riunione astrale del tramonto</strong>, Candide nuvole dell'alba non entra in TdR. Quest'effetto viene annullato dopo aver usato Candide nuvole dell'alba per 8 volte.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: le Onde nubifendenti riducono inoltre la DIF degli avversari di un 30% per 16 s."
     }
   }
 }

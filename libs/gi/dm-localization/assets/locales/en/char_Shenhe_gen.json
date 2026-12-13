@@ -196,6 +196,13 @@
         " Press: Elemental Skill and Elemental Burst DMG increased by 15% for 10s.",
         " Hold: Normal, Charged, and Plunging Attack DMG increased by 15% for 15s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "After Shenhe uses <strong>Spring Spirit Summoning</strong>, she will grant all nearby party members the following effects:",
+      "1": [
+        " Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s.",
+        " Hold: Normal, Charged, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 15s."
+      ]
     }
   },
   "passive3": {
@@ -204,16 +211,31 @@
       "0": "Gains 25% more rewards when dispatched on a Liyue Expedition for 20 hours."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Sigilspeaker",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals <hydro>Hydro DMG</hydro> to an opponent, increases the DMG dealt and counting towards the trigger quota.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Shenhe's ATK is increased by 30%."
+    }
+  },
   "constellation1": {
     "name": "Clarity of Heart",
     "description": {
       "0": "<strong>Spring Spirit Summoning</strong> can be used 1 more time."
+    },
+    "upgradedDescription": {
+      "0": "The Elemental Skill <strong>Spring Spirit Summoning</strong> gains 1 additional charge.",
+      "1": "In addition, Icy Quills created by Tapping/Holding <strong>Spring Spirit Summoning</strong> can be triggered an additional 2/3 times respectively."
     }
   },
   "constellation2": {
     "name": "Centered Spirit",
     "description": {
       "0": "<strong>Divine Maiden's Deliverance</strong> lasts for 6 seconds longer. Active characters within the skill's field deal 15% increased <cryo>Cryo</cryo> CRIT DMG."
+    },
+    "upgradedDescription": {
+      "0": "Increases the duration of her Elemental Burst <strong>Divine Maiden's Deliverance</strong> by 6s. The CRIT DMG of Cryo DMG dealt by the current active character within the Talisman Spirit's field increases by 15%.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Ascension Talent Spirit Communion Seal is enhanced: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill <strong>Spring Spirit Summoning</strong>. This effect lasts for 10/15s for the Tap/Hold versions, respectively."
     }
   },
   "constellation3": {
@@ -231,6 +253,14 @@
         " When Shenhe uses <strong>Spring Spirit Summoning</strong>, she will consume all stacks of Skyfrost Mantra, increasing the DMG of that Spring Spirit Summoning by 5% for each stack consumed.",
         " Max 50 stacks. Stacks last for 60s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "When characters under the effect of <strong>Icy Quill</strong> applied by Shenhe trigger its DMG Bonus effects, Shenhe will gain a Skyfrost Mantra stack:",
+      "1": [
+        " When Shenhe uses her Elemental Skill <strong>Spring Spirit Summoning</strong>, she will consume all stacks of Skyfrost Mantra, increasing the DMG of that Spring Spirit Summoning by 5% for each stack consumed.",
+        " Max 50 stacks. Stacks last for 60s.",
+        " Her Elemental Skill <strong>Spring Spirit Summoning</strong> gains 100% increased CRIT Rate for that usage if at least 10 Skyfrost Mantra stacks are consumed."
+      ]
     }
   },
   "constellation5": {
@@ -244,6 +274,10 @@
     "name": "Mystical Abandon",
     "description": {
       "0": "When characters trigger <strong>Icy Quill</strong>'s effects using Normal and Charged Attack DMG, it does not count toward the Trigger Quota."
+    },
+    "upgradedDescription": {
+      "0": "After using the Elemental Skill <strong>Spring Spirit Summoning</strong>, all nearby party members gain an effect for 10/15s (Press/Hold): whether or not they have <strong>Icy Quill</strong>, their Normal and Charged Attacks can trigger <strong>Icy Quill</strong>'s effects, and doing so does not count toward the Trigger Quota.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Icy Quill</strong>'s effects are triggered, the CRIT DMG of that attack is increased by 70%."
     }
   }
 }

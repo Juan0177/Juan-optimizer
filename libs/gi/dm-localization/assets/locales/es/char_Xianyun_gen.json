@@ -125,6 +125,10 @@
     "description": {
       "0": "Por cada enemigo golpeado con la onda nublosa de <strong>Grulla del celaje</strong>, todos los personajes cercanos del equipo obtienen una carga del efecto “pluma huracanada”, el cual dura 20 s, puede acumularse hasta 4 veces y aumenta en un 4/6/8/10% la Prob. CRIT del Ataque Descendente de los personajes.",
       "1": "La duración del efecto de pluma huracanada creado cada vez que se golpea a un enemigo se calcula de manera independiente."
+    },
+    "upgradedDescription": {
+      "0": "Por cada enemigo golpeado con la onda nublosa de <strong>Grulla del celaje</strong>, todos los personajes cercanos del equipo obtienen una carga del efecto “pluma huracanada”, el cual dura 20 s, puede acumularse hasta 4 veces y aumenta en un 4/6/8/10% la Prob. CRIT y en un 28%/32%/36%/40% el Daño CRIT del Ataque Descendente de los personajes.",
+      "1": "La duración del efecto de pluma huracanada creado cada vez que se golpea a un enemigo se calcula de manera independiente."
     }
   },
   "passive2": {
@@ -132,6 +136,11 @@
     "description": {
       "0": "Cuando el lucero de bambú de <strong>Estrellas del crepúsculo</strong> tiene cargas de potenciación adéptica, el daño del Ataque Descendente de los personajes en uso cercanos aumenta en una cantidad equivalente al 200% del ATQ de Xianyun. Este daño solo puede aumentar en un máximo de 9000 pts. de esta manera.",
       "1": "El daño aumentado de cada Ataque Descendente solo puede surtir efecto contra 1 enemigo, y cada personaje solo podrá activar este efecto una vez cada 0.4 s."
+    },
+    "upgradedDescription": {
+      "0": "Cuando el lucero de bambú de <strong>Estrellas del crepúsculo</strong> tiene cargas de potenciación adéptica, el daño del Ataque Descendente de los personajes en uso cercanos aumenta en una cantidad equivalente al 200% del ATQ de Xianyun. Este daño solo puede aumentar en un máximo de 9000 pts. de esta manera.",
+      "1": "El daño aumentado de cada Ataque Descendente solo puede surtir efecto contra 1 enemigo, y cada personaje solo podrá activar este efecto dos veces cada 0.4 s.",
+      "2": "Además, cuando el personaje en uso termine de realizar un Ataque Descendente, si ha activado el efecto anterior 2 veces, el lucero de bambú también consumirá una carga de potenciación adéptica e infligirá un golpe de Daño Anemo adicional."
     }
   },
   "passive3": {
@@ -141,10 +150,23 @@
       "1": "No se puede acumular con otros talentos pasivos que tengan los mismos efectos."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Reposo nebuloso",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "Aumenta la duración de <strong>Estrellas del crepúsculo</strong> en 4 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "3": "Durante 30 s tras obtener dicho efecto, cuando el lucero de bambú golpee a un enemigo, reducirá en un 40% la RES Elemental correspondiente al tipo elemental del personaje en uso del equipo durante 4.5 s."
+    }
+  },
   "constellation1": {
     "name": "Vientos del destino",
     "description": {
       "0": "Aumenta en 1 las cargas de <strong>Grulla del celaje</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 1 las cargas de la Habilidad Elemental, <strong>Grulla del celaje</strong>.",
+      "1": "Además, el talento de ascensión <strong>Brisa alboalada</strong> se fortalece, de manera que, cuando la onda nublosa genere una pluma huracanada al golpear a un enemigo, hará que todos los personajes cercanos del equipo obtengan una carga de pluma huracanada adicional. Este efecto puede ocurrir una vez cada 0.5 s, y será necesario desbloquear el talento de ascensión <strong>Brisa alboalada</strong> primero."
     }
   },
   "constellation2": {
@@ -154,6 +176,14 @@
       "1": "Además, los efectos del talento de ascensión “Cual Adeptus en su morada” se fortalecen, de manera que, cuando el lucero de bambú de <strong>Estrellas del crepúsculo</strong> tiene cargas de potenciación adéptica, el daño del Ataque Descendente de los personajes en uso cercanos aumenta en una cantidad equivalente al 400% del ATQ de Xianyun. Este daño solo puede aumentar en un máximo de 18 000 pts. de esta manera.",
       "2": "El daño aumentado de cada Ataque Descendente solo puede surtir efecto contra 1 enemigo, y cada personaje solo podrá activar este efecto una vez cada 0.4 s.",
       "3": "Para activar este efecto, es necesario desbloquear el talento de ascensión “Cual Adeptus en su morada”."
+    },
+    "upgradedDescription": {
+      "0": "Tras efectuar un impulso célico de <strong>Grulla del celaje</strong>, el ATQ de Xianyun aumenta en un 20% durante 15 s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "El ATQ de los demás personajes iluminados del equipo aumenta en un 50% durante ese mismo tiempo.",
+      "2": "Además, los efectos del talento de ascensión “Cual Adeptus en su morada” se fortalecen, de manera que, cuando el lucero de bambú de <strong>Estrellas del crepúsculo</strong> tiene cargas de potenciación adéptica, el daño del Ataque Descendente de los personajes en uso cercanos aumenta en una cantidad equivalente al 400% del ATQ de Xianyun. Este daño solo puede aumentar en un máximo de 18 000 pts. de esta manera.",
+      "3": "El daño aumentado de cada Ataque Descendente solo puede surtir efecto contra 1 enemigo, y cada personaje solo podrá activar este efecto dos veces cada 0.4 s.",
+      "4": "Cuando el personaje en uso termine de realizar un Ataque Descendente, si ha activado el efecto anterior 2 veces, el lucero de bambú también consumirá una carga de potenciación adéptica e infligirá un golpe de <anemo>Daño Anemo</anemo> adicional.",
+      "5": "Para activar este efecto, es necesario desbloquear el talento de ascensión “Cual Adeptus en su morada”."
     }
   },
   "constellation3": {
@@ -167,6 +197,10 @@
     "name": "Maravillas del sorgo",
     "description": {
       "0": "Tras dar 1/2/3 impulsos célicos en el estado de nimbogrulla de <strong>Grulla del celaje</strong> y golpear a un enemigo con una onda nublosa mientras dicho estado está activo, todos los miembros cercanos del equipo recuperan una cantidad de Vida equivalente al 50/80/150% del ATQ de Xianyun. Este efecto puede ocurrir una vez cada 5 s."
+    },
+    "upgradedDescription": {
+      "0": "Tras dar 1/2/3 impulsos célicos en el estado de nimbogrulla de <strong>Grulla del celaje</strong> y golpear a un enemigo con una onda nublosa mientras dicho estado está activo, todos los miembros cercanos del equipo recuperan una cantidad de Vida equivalente al 50/80/150% del ATQ de Xianyun. Este efecto puede ocurrir una vez cada 5 s.",
+      "1": "Al golpear al menos a un enemigo con la onda nublosa, el lucero de bambú recuperará una carga de potenciación adéptica. Cada lucero de bambú podrá recuperar un máximo de 2 cargas de potenciación adéptica de esta manera."
     }
   },
   "constellation5": {
@@ -181,6 +215,12 @@
     "description": {
       "0": "Tras dar 1/2/3 impulsos célicos durante el estado de nimbogrulla de <strong>Grulla del celaje</strong>, el Daño CRIT de la onda nublosa liberada mientras dicho estado está activo aumenta en un 15/35/70%.",
       "1": "Durante 16 s después de que Xianyun use <strong>Estrellas del crepúsculo</strong>, la habilidad Grulla del celaje no entrará en TdE al usarla. Este efecto se elimina tras haber usado 8 veces Grulla del celaje."
+    },
+    "upgradedDescription": {
+      "0": "Tras dar 1/2/3 impulsos célicos durante el estado de nimbogrulla de <strong>Grulla del celaje</strong>, el Daño CRIT de la onda nublosa liberada mientras dicho estado está activo aumenta en un 15/35/70%.",
+      "1": "Durante 16 s después de que Xianyun use <strong>Estrellas del crepúsculo</strong>, la habilidad Grulla del celaje no entrará en TdE al usarla. Este efecto se elimina tras haber usado 8 veces Grulla del celaje.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "La onda nublosa también reduce la DEF de los enemigos en un 30% durante 16 s."
     }
   }
 }

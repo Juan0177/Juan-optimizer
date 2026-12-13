@@ -3,5 +3,19 @@
   "c4Heal": "Guarigione Buongustaia del miglio perlato",
   "wave_critDMG_": "DAN da CRIT Onda nubifendente",
   "a1Cond": "Penna remigante",
-  "c6Cond": "Usi di Scala celeste"
+  "c6Cond": "Usi di Scala celeste",
+  "enlightened": {
+    "c2OtherAtk": "ATT degli altri membri Illuminati",
+    "c6DefRed": "Avversario colpito da un'Onda nubifendente",
+    "grandAccordRes": "Colpo del Giuncostella (l'elemento del membro attivo)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
 }

@@ -19,8 +19,10 @@ import {
   dmgNode,
   plungingDmgNodes,
 } from './dataUtil'
+import { enlightened } from './enlightened'
 
 export const key = 'Chongyun' satisfies CharacterKey
+export const en = enlightened(key, 'yang')
 export const elementKey = 'cryo' satisfies ElementKey
 const skillParam_gen = allStats.char.skillParam[key]
 
@@ -77,14 +79,26 @@ export const dm = {
     energy_regen: skillParam_gen.constellation4[0],
     cd: skillParam_gen.constellation4[1],
   },
+  // Enlightenment: Overbalanced (no params in the game data: the numbers of its text)
+  lockedPassive: {
+    bladeMult: 0.4,
+    bladeCd: 3,
+    grandAccord_skill_dmg_: 1,
+  },
   constellation6: {
     burst_dmg_: skillParam_gen.constellation6[0],
+    critDMG_: skillParam_gen.constellation6[1],
+    duration: skillParam_gen.constellation6[2],
   },
 } as const
 
 export const [condAsc4Path, condAsc4] = cond(key, 'asc4')
 export const [condSkillPath, condSkill] = cond(key, 'skill')
 export const [condC6Path, condC6] = cond(key, 'c6')
+// Grand Accord: +100% Elemental Skill DMG while Layered Frost's field lasts
+export const [condFieldActivePath, condFieldActive] = cond(key, 'fieldActive')
+// Enlightened C6, Accord: +60% CRIT DMG for 12 s after his Skill or Burst
+export const [condC6AfterCastPath, condC6AfterCast] = cond(key, 'c6AfterCast')
 
 const skillDmg = dmgNode('atk', dm.skill.dmg, 'skill')
 
@@ -105,6 +119,25 @@ export const dmgFormulas = {
   },
   passive2: {
     dmg: greaterEq(input.asc, 4, skillDmg),
+  },
+  // Accord (needs Rimechaser Blade): his normal and charged hits in the field call Spirit Blades
+  // for 40% of Layered Frost's DMG (Elemental Skill DMG, as A4's blade)
+  lockedPassive: {
+    bladeDmg: greaterEq(
+      input.asc,
+      4,
+      equal(
+        en.accord,
+        1,
+        dmgNode(
+          'atk',
+          dm.skill.dmg,
+          'skill',
+          {},
+          percent(dm.lockedPassive.bladeMult)
+        )
+      )
+    ),
   },
   constellation1: {
     dmg: greaterEq(
@@ -149,6 +182,29 @@ export const nodeC6 = greaterEq(
   equal(condC6, 'on', dm.constellation6.burst_dmg_)
 )
 
+export const fieldActive_skill_dmg_ = equal(
+  en.isEnlightened,
+  1,
+  equal(
+    en.grandAccord,
+    1,
+    equal(
+      'on',
+      condFieldActive,
+      percent(dm.lockedPassive.grandAccord_skill_dmg_)
+    )
+  )
+)
+export const c6AfterCast_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  equal(
+    en.accord,
+    1,
+    equal('on', condC6AfterCast, percent(dm.constellation6.critDMG_))
+  )
+)
+
 export const nodeC3 = greaterEq(input.constellation, 3, 3)
 export const nodeC5 = greaterEq(input.constellation, 5, 3)
 
@@ -157,6 +213,8 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
     burst_dmg_: nodeC6,
+    skill_dmg_: fieldActive_skill_dmg_,
+    critDMG_: c6AfterCast_critDMG_,
   },
   teamBuff: {
     premod: {
@@ -167,4 +225,5 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       team: activeInAreaInfusion,
     },
   },
+  flags: en.flags,
 })

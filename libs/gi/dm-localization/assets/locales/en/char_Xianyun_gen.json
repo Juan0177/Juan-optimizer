@@ -191,6 +191,10 @@
     "description": {
       "0": "Each opponent hit by Driftcloud Waves from <strong>White Clouds at Dawn</strong> will grant all nearby party members 1 stack of Storm Pinion for 20s. Max 4 stacks. These will cause the characters' Plunging Attack CRIT Rate to increase by 4%/6%/8%/10% respectively.",
       "1": "Each Storm Pinion created by hitting an opponent has an independent duration."
+    },
+    "upgradedDescription": {
+      "0": "Each opponent hit by Driftcloud Waves from <strong>White Clouds at Dawn</strong> will grant all nearby party members 1 stack of Storm Pinion for 20s. Max 4 stacks. These will cause the characters' Plunging Attack CRIT Rate and CRIT DMG to increase by 4%/6%/8%/10% and 28%/32%/36%/40% respectively.",
+      "1": "Each Storm Pinion created by hitting an opponent has an independent duration."
     }
   },
   "passive2": {
@@ -198,6 +202,11 @@
     "description": {
       "0": "When the Starwicker created by <strong>Stars Gather at Dusk</strong> has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 200% of Xianyun's ATK. The maximum DMG increase that can be achieved this way is 9,000.",
       "1": "Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent. Each character can trigger this effect once every 0.4s."
+    },
+    "upgradedDescription": {
+      "0": "When the Starwicker created by <strong>Stars Gather at Dusk</strong> has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 200% of Xianyun's ATK. The maximum DMG increase that can be achieved this way is 9,000.",
+      "1": "Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent. Each character can trigger this effect once every 0.4s.",
+      "2": "In addition, if the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of Anemo DMG."
     }
   },
   "passive3": {
@@ -207,10 +216,20 @@
       "1": "Not stackable with Passive Talents that provide the exact same effects."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Nimbusrest",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Extends the duration of <strong>Stars Gather at Dusk</strong> by 4s.<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type."
+    }
+  },
   "constellation1": {
     "name": "Purifying Wind",
     "description": {
       "0": "<strong>White Clouds at Dawn</strong> gains 1 additional charge."
+    },
+    "upgradedDescription": {
+      "0": "The Elemental Skill <strong>White Clouds at Dawn</strong> gains 1 additional charge.",
+      "1": "Enhances the Ascension Talent <strong>Galefeather Pursuit</strong>: All nearby party members gain 1 additional stack of Storm Pinion when a Driftcloud Wave hits an opponent and generates a stack. This effect can be triggered once every 0.5s. You must first unlock the Ascension Talent <strong>Galefeather Pursuit</strong>."
     }
   },
   "constellation2": {
@@ -220,6 +239,13 @@
       "1": "Additionally, the effects of the Ascension Talent \"Consider, the Adeptus in Her Realm\" will be enhanced: When the Starwicker created by <strong>Stars Gather at Dusk</strong> has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 400% of Xianyun's ATK. The maximum DMG increase that can be achieved this way is 18,000.",
       "2": "Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent. Each character can trigger this effect once every 0.4s.",
       "3": "You must first unlock the Ascension Talent \"Consider, the Adeptus in Her Realm.\""
+    },
+    "upgradedDescription": {
+      "0": "After using a Skyladder from <strong>White Clouds at Dawn</strong>, Xianyun's ATK will be increased by 20% for 15s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The ATK of other Enlightened party members increases by 50% for the duration.",
+      "1": "Additionally, the effects of the Ascension Talent \"Consider, the Adeptus in Her Realm\" will be enhanced: When the Starwicker created by <strong>Stars Gather at Dusk</strong> has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 400% of Xianyun's ATK. The maximum DMG increase that can be achieved this way is 18,000.",
+      "2": "Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent. Each character can trigger this effect once every 0.4s.",
+      "3": "If the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of <anemo>Anemo DMG</anemo>.",
+      "4": "You must first unlock the Ascension Talent \"Consider, the Adeptus in Her Realm.\""
     }
   },
   "constellation3": {
@@ -233,6 +259,10 @@
     "name": "Mystery Millet Gourmet",
     "description": {
       "0": "After using Skyladder 1/2/3 times during one <strong>White Clouds at Dawn</strong> Cloud Transmogrification state, when a Driftcloud Wave unleashed during that instance hits an opponent, it will heal all nearby party members for 50%/80%/150% of Xianyun's ATK. This effect can be triggered once every 5s."
+    },
+    "upgradedDescription": {
+      "0": "After using Skyladder 1/2/3 times during one <strong>White Clouds at Dawn</strong> Cloud Transmogrification state, when a Driftcloud Wave unleashed during that instance hits an opponent, it will heal all nearby party members for 50%/80%/150% of Xianyun's ATK. This effect can be triggered once every 5s.",
+      "1": "When Driftcloud Waves hit at least one opponent, Starwicker will recover 1 stack of Adeptal Assistance. Each Starwicker can recover up to 2 stacks of Adeptal Assistance this way."
     }
   },
   "constellation5": {
@@ -247,6 +277,11 @@
     "description": {
       "0": "After Xianyun uses 1/2/3 Skyladders within one Cloud Transmogrification caused by <strong>White Clouds at Dawn</strong>, the CRIT DMG of a Driftcloud Wave created in this instance of Cloud Transmogrification will be increased by 15%/35%/70%.",
       "1": "Within 16s after Xianyun has used <strong>Stars Gather at Dusk</strong>, White Clouds at Dawn will not enter CD. This effect will be canceled once she has used White Clouds at Dawn 8 times."
+    },
+    "upgradedDescription": {
+      "0": "After Xianyun uses 1/2/3 Skyladders within one Cloud Transmogrification caused by <strong>White Clouds at Dawn</strong>, the CRIT DMG of a Driftcloud Wave created in this instance of Cloud Transmogrification will be increased by 15%/35%/70%.",
+      "1": "Within 16s after Xianyun has used <strong>Stars Gather at Dusk</strong>, White Clouds at Dawn will not enter CD. This effect will be canceled once she has used White Clouds at Dawn 8 times.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s."
     }
   }
 }

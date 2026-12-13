@@ -7,5 +7,13 @@
   },
   "c6": {
     "dmg": "Mastermind Breakthrough Barb DMG"
+  },
+  "enlightened": {
+    "a4OffField": "Off-field members' DMG Bonus",
+    "exquisiteBarb": "Exquisite Breakthrough Barb DMG",
+    "barbDmg": "Breakthrough Barb / Exquisite Breakthrough Barb DMG Bonus",
+    "c2A4Stacks": "Breakthrough / Exquisite Breakthrough Barb hits",
+    "c2A4Dmg": "Adapt With Ease bonus and cap increase",
+    "c6CritDMG": "Breakthrough Barb / Exquisite Breakthrough Barb CRIT DMG"
   }
 }

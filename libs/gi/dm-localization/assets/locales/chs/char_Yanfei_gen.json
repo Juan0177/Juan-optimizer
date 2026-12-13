@@ -132,6 +132,15 @@
       "0": "在小地图上显示周围的<strong>璃月区域特产</strong>的位置。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·誓火",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·启雾」</strong>后，烟绯将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：重击造成原本240%的伤害。此外，持有的丹火印达到上限时，烟绯将获得<strong>盖印论定</strong>效果：下一次重击造成的伤害获得20%<pyro>火元素伤害加成</pyro>。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：获得30%<pyro>火元素伤害加成</pyro>。"
+    }
+  },
   "constellation1": {
     "name": "占理不饶人",
     "description": {
@@ -170,6 +179,11 @@
     "name": "是额外条款",
     "description": {
       "0": "烟绯持有的丹火印最大数量增加一枚。"
+    },
+    "upgradedDescription": {
+      "0": "烟绯持有的丹火印最大数量增加一枚。",
+      "1": "绯未持有丹火印时，进行普通攻击命中敌人时，或灼灼效果为烟绯赋予丹火印时，会额外赋予烟绯一枚丹火印。",
+      "2": "此外，每消耗一枚丹火印，都会使当次重击的暴击率提升5%。"
     }
   }
 }

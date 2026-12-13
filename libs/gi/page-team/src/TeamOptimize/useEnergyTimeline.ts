@@ -120,6 +120,7 @@ function neededEr({
 function useBuildEr(
   teamId: string,
   enabled: boolean,
+  members: readonly CharacterKey[] | undefined,
   kqm: TeamOptKqm | undefined,
   overrides: TeamDataOverrides | undefined,
   /** The KQM tab's Min ER for a draft (its own Automatic ER) */
@@ -132,17 +133,14 @@ function useBuildEr(
   const bonusStats = teamOpt?.bonusStats
   const extraBuffsOff = teamOpt?.extraBuffsOff
   const [er, setEr] = useState<Partial<Record<CharacterKey, number>>>()
+  // Without a build, the current calculator already has the targets. Reading them in a
+  // delayed effect would replay a new cadence once at the previous cadence's ER.
+  const targetsOnly = !!kqm && !overrides
+  const targets = minEr ?? kqm?.energyRecharge
   useEffect(() => {
-    if (!enabled) return undefined
+    if (!enabled || targetsOnly) return undefined
     const timer = setTimeout(() => {
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      if (kqm && !overrides) {
-        const targets = minEr ?? kqm.energyRecharge
-        setEr(
-          Object.fromEntries(keys.map((k) => [k, (targets?.[k] ?? 100) / 100]))
-        )
-        return
-      }
       const extra = teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys)
       const data = getTeamDataWith(database, teamId, {
         ...overrides,
@@ -176,13 +174,16 @@ function useBuildEr(
     database,
     teamId,
     gender,
-    kqm,
+    targetsOnly,
     overrides,
     level,
     bonusStats,
     extraBuffsOff,
-    minEr,
   ])
+  if (enabled && targetsOnly && members)
+    return Object.fromEntries(
+      members.map((k) => [k, (targets?.[k] ?? 100) / 100])
+    )
   return enabled ? er : undefined
 }
 
@@ -235,6 +236,7 @@ export function useEnergyTimeline(
   const er = useBuildEr(
     teamId,
     primed && replays && wanted && !!args,
+    args?.team.members,
     kqm,
     overrides,
     draft === 'stale' ? undefined : draft?.minEr

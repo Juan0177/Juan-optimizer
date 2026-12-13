@@ -1,10 +1,10 @@
 {
   "name": "Anastasya",
-  "title": "",
+  "title": "Renaissance de la couronne de givre",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Autocratrix Anastasis",
   "auto": {
-    "name": "L'aube au-delà de l'Éternhiver",
+    "name": "L'aube au-delà de l'hiver éternel",
     "fields": {
       "normal": {
         "0": "<strong>Attaque normale</strong>",
@@ -44,37 +44,37 @@
     }
   },
   "skill": {
-    "name": "Jugement divin de l'Étoile polaire",
+    "name": "Le jugement divin de l'étoile polaire",
     "description": {
-      "0": "Révèle la véritable nature de <tooltip ns=tooltips_gen baseKey18=11490001 values=[]><strong>Transcendance</strong></tooltip>, infligeant des <cryo>DGT Cryo de zone d'effet</cryo> et déchaînant son pouvoir de différentes façons selon que la compétence est utilisée en appui simple ou en appui long.",
+      "0": "Anastasya révèle la véritable nature de la transcendance, infligeant des <cryo>DGT Cryo de zone</cryo>, libérant sa puissance de différentes manières selon la méthode de déclenchement et obtenant différentes <tooltip ns=tooltips_gen baseKey18=11490001 values=[]><strong>bénédictions</strong></tooltip>.",
       "1": "<br/>",
       "2": "<strong>Appui simple</strong>",
-      "3": "Obtient la Bénédiction de l'<strong>Amour</strong> et lance la <strong>Couronne Étoile Pâle</strong>, un héritage de la cour impériale.",
-      "4": "La <strong>Couronne Étoile Pâle</strong> suit le personnage actif et inflige 2 instances de <cryo>DGT Cryo de zone d'effet</cryo> aux adversaires proches toutes les 2s.",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11500004 values=[]><strong>Rayonnement : Éclat Stellaire</strong></tooltip> : La deuxième instance de DGT infligée par chaque attaque de la <strong>Couronne Étoile Pâle</strong> devient des <cryo>DGT Cryo de zone d'effet</cryo> considérés comme des DGT provenant de la réaction Éclat Stellaire correspondante.",
+      "3": "Accorde la bénédiction de l'<strong>amour</strong> et projette la <strong>couronne de l'étoile pâle</strong>, un héritage de la cour impériale.",
+      "4": "La <strong>couronne de l'étoile pâle</strong> suit le personnage déployé et inflige deux fois des <cryo>DGT Cryo de zone</cryo> aux ennemis proches toutes les 2 s.",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11500004 values=[]><strong>Radiance astrale</strong></tooltip> : les DGT infligés lors du 2e coup de la <strong>couronne de l'étoile pâle</strong> sont convertis en <cryo>DGT Cryo de zone</cryo> considérés comme des DGT de réaction astrale correspondante.",
       "6": "<br/>",
       "7": "<strong>Appui long</strong>",
-      "8": "Obtient la Bénédiction de l'<strong>Honneur</strong> et démontre la maîtrise des armes transmise par la cour impériale.",
-      "9": "Dans ce mode, les Attaques normales d'Anastasya sont remplacées par une séquence pouvant atteindre 5 attaques avec l'<strong>Armement Béni : Dekhomenon</strong>, infligeant des <cryo>DGT Cryo de zone d'effet</cryo> ne pouvant pas être supplantés par d'autres Infusions élémentaires. Elle ne peut pas effectuer d'Attaques chargées dans ce mode.",
-      "10": "<strong>Rayonnement : Éclat Stellaire</strong> : La dernière instance de DGT de chaque Attaque normale effectuée avec l'<strong>Armement Béni</strong> devient des <cryo>DGT Cryo de zone d'effet</cryo> considérés comme des DGT provenant de la réaction Éclat Stellaire correspondante."
+      "8": "Accorde la bénédiction de l'<strong>honneur</strong> et déploie une maîtrise exceptionnelle des armes héritée de la cour impériale.",
+      "9": "Dans cet état, les attaques normales d'Anastasya sont converties en un enchaînement de 5 coups avec la <strong>lance bénie « Dolgomernoye »</strong>, infligeant des <cryo>DGT Cryo de zone</cryo> ne pouvant pas être enchantés, elle ne peut pas utiliser d'attaques chargées, sa RÉS à l'interruption augmente et elle peut se déplacer sur l'eau.",
+      "10": "<strong>Radiance astrale</strong> : les derniers DGT infligés par chaque coup d'une attaque normale avec la <strong>lance bénie</strong> sont convertis en <cryo>DGT Cryo de zone</cryo> considérés comme des DGT de réaction astrale correspondante."
     },
     "skillParams": {
-      "0": "DGT instantanés (appui simple)",
-      "1": "DGT instantanés (appui long)",
-      "2": "DGT Cryo Couronne de Pâle Étoile",
-      "3": "Dégâts d'Astroconduction/Astrodispersion de la Couronne Étoile Pâle",
+      "0": "DGT appui simple",
+      "1": "DGT appui long",
+      "2": "DGT Cryo (couronne de l'étoile pâle)",
+      "3": "DGT d'Astroconduction/Astrodispersion (couronne de l'étoile pâle)",
       "4": "DGT Cryo 1er coup",
       "5": "DGT Cryo 2e coup",
       "6": "DGT Cryo 3e coup",
       "7": "DGT Cryo 4e coup",
       "8": "DGT Cryo 5e coup",
-      "9": "DGT Astroconduction/Astrodispersion 1 frappe",
-      "10": "Dégâts d'Astroconduction/Astrodispersion au 2e coup",
-      "11": "Dégâts d'Astroconduction/Astrodispersion à 3 coups",
-      "12": "Dégâts d'Astroconduction/Astrodispersion (4 coups)",
-      "13": "Dégâts d'Astroconduction/Astrodispersion à 5 coups",
-      "14": "Durée de la Couronne Palestar",
-      "15": "Durée de la Bénédiction de l'Honneur",
+      "9": "DGT d'Astroconduction/Astrodispersion (1er coup)",
+      "10": "DGT d'Astroconduction/Astrodispersion (2e coup)",
+      "11": "DGT d'Astroconduction/Astrodispersion (3e coup)",
+      "12": "DGT d'Astroconduction/Astrodispersion (4e coup)",
+      "13": "DGT d'Astroconduction/Astrodispersion (5e coup)",
+      "14": "Durée de couronne de l'étoile pâle",
+      "15": "Durée de bénédiction de l'honneur",
       "16": "Temps de recharge",
       "17": "",
       "18": "",
@@ -82,32 +82,32 @@
     }
   },
   "burst": {
-    "name": "Vers un Nouveau Monde",
+    "name": "Au nouveau monde",
     "description": {
-      "0": "Le <tooltip ns=tooltips_gen baseKey18=11490001 values=[]><strong>Bienfait</strong></tooltip> actuel d'Anastasya détermine quel déchaînement élémentaire elle peut utiliser et comment elle manie le pouvoir du <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scellement</strong></tooltip>.",
+      "0": "La <tooltip ns=tooltips_gen baseKey18=11490001 values=[]><strong>bénédiction</strong></tooltip> actuelle d'Anastasya détermine quel déchaînement élémentaire elle peut utiliser et comment elle manie le pouvoir du <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>scellement</strong></tooltip>.",
       "1": "<br/>",
-      "2": "<strong>致新世界</strong>",
-      "3": "Peut être utilisé lorsqu'Anastasya détient le Bienfait de l'<strong>Amour</strong>. Inflige des <cryo>DGT Cryo de zone d'effet</cryo> et <tooltip ns=tooltips_gen baseKey18=11490005 values=[]><strong>fige</strong></tooltip> la durée de la Couronne de Paléétoile.",
-      "4": "Pendant cette période, tous les membres du groupe à proximité infligent des DGT de réaction Lueur Stellaire augmentés, et la Couronne de Paléétoile inflige 1 instance supplémentaire de <cryo>DGT Cryo de zone d'effet</cryo> considérés comme des DGT de réaction d'Astroconduction à chaque attaque. Anastasya se <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scelle</strong></tooltip> également lorsqu'elle est remplacée pendant cette période. Lorsque son état <strong>Scellée</strong> prend fin, elle peut utiliser la compétence élémentaire de déscellement spéciale <tooltip ns=tooltips_gen baseKey18=11490003 values=[]><strong>Édit de Paléétoile : Triomphe</strong></tooltip>.",
+      "2": "<strong>Au nouveau monde</strong>",
+      "3": "Disponible lorsque Anastasya bénéficie de la bénédiction de l'<strong>amour</strong>, cette attaque inflige des <cryo>DGT Cryo de zone</cryo> et met en pause la durée de la couronne de l'étoile pâle.",
+      "4": "Pendant ce temps, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent et l'attaque de la couronne de l'étoile pâle inflige une instance supplémentaire de <cryo>DGT Cryo de zone</cryo> considérés comme des DGT de réaction d'Astroconduction. De plus, Anastasya se <strong>scelle</strong> lorsqu'elle n'est plus déployée pendant ce temps et, à la fin du <strong>scellement</strong>, peut utiliser sa compétence élémentaire de descellement spéciale <tooltip ns=tooltips_gen baseKey18=11490003 values=[]><strong>Édit de l'étoile pâle : Triomphe</strong></tooltip>.",
       "5": "<br/>",
-      "6": "<strong>La Nuit Éternelle Cède à l'Aube</strong>",
-      "7": "Peut être utilisé lorsqu'Anastasya détient le Bienfait de l'<strong>Honneur</strong>. Déchaîne la puissance de l'<strong>Armement Béni</strong>, infligeant des <cryo>DGT Cryo de zone d'effet</cryo> considérés comme des DGT de réaction d'Astroconduction, et <tooltip ns=tooltips_gen baseKey18=11490005 values=[]><strong>fige</strong></tooltip> la durée du Bienfait.",
-      "8": "Anastasya <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scelle</strong></tooltip> également jusqu'à 3 autres membres du groupe. Lorsque l'état <strong>Scellé</strong> prend fin, Anastasya peut utiliser la compétence élémentaire de déscellement spéciale <tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de Paléétoile : Fléau</strong></tooltip>.",
+      "6": "<strong>Nuit éternelle cédant devant l'aube</strong>",
+      "7": "Disponible lorsque Anastasya bénéficie de la bénédiction de l'<strong>honneur</strong>, cette attaque libère la puissance de la <strong>lance bénie</strong> pour infliger des <cryo>DGT Cryo de zone</cryo> considérés comme des DGT de réaction d'Astroconduction et met en pause la durée de la bénédiction.",
+      "8": "De plus, Anastasya <strong>scelle</strong> un maximum de 3 autres personnages dans l'équipe et, à la fin du <strong>scellement</strong>, peut utiliser sa compétence élémentaire de descellement spéciale <tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de l'étoile pâle : Annihilation</strong></tooltip>.",
       "9": "<br/>",
-      "10": "<strong>Radiance : Lueur Stellaire</strong> : Tous les DGT de réaction d'Astroconduction décrits ci-dessus sont infligés à la place en tant que <cryo>DGT Cryo de zone d'effet</cryo> considérés comme des DGT de la réaction Lueur Stellaire correspondante."
+      "10": "<strong>Radiance astrale</strong> : tous ces DGT de réaction d'Astroconduction sont convertis en <cryo>DGT Cryo de zone</cryo> considérés comme des DGT de réaction astrale correspondante."
     },
     "skillParams": {
-      "0": "Dégâts instantanés vers le Nouveau Monde",
-      "1": "Augmentation des dégâts de Réaction Lueur Stellaire de Vers le Nouveau Monde",
-      "2": "Dégâts Astroconduction/Astrodispersion de Couronne Palastre",
-      "3": "DMG Astroconduction/Astrodispersion Triomphe Stellaire",
-      "4": "Dégâts d'Astroconduction/Astrodispersion de La Nuit Éternelle Cède à L'aube",
-      "5": "DGT Cryo coup fatal",
-      "6": "Dégâts de 1 frappe Astroconduction/Astrodispersion Extinction",
-      "7": "Dégâts d'Astroconduction/Astrodispersion de la 2e frappe de Condamnation",
-      "8": "Dégâts d'Astroconduction/Astrodispersion de Crève-Monde en 3 coups",
-      "9": "Durée de « Vers le Nouveau Monde »",
-      "10": "Durée de La Nuit Éternelle Cède à l'Aube",
+      "0": "DGT compétence (Au nouveau monde)",
+      "1": "Bonus de DGT de réaction astrale (Au nouveau monde)",
+      "2": "DGT bonus d'Astroconduction/Astrodispersion (couronne de l'étoile pâle)",
+      "3": "DGT d'Astroconduction/Astrodispersion (Triomphe)",
+      "4": "DGT d'Astroconduction/Astrodispersion (Nuit éternelle cédant devant l'aube)",
+      "5": "DGT Cryo 1er coup (Annihilation)",
+      "6": "DGT d'Astroconduction/Astrodispersion 1er coup (Annihilation)",
+      "7": "DGT d'Astroconduction/Astrodispersion 2e coup (Annihilation)",
+      "8": "DGT d'Astroconduction/Astrodispersion 3e coup (Annihilation)",
+      "9": "Durée d'Au nouveau monde",
+      "10": "Durée de Nuit éternelle cédant devant l'aube",
       "11": "Temps de recharge",
       "12": "Énergie élémentaire",
       "13": "",
@@ -120,86 +120,85 @@
     }
   },
   "passive1": {
-    "name": "Le Règne Rayonnant de la Nuit",
+    "name": "Règne radieux de la nuit",
     "description": {
-      "0": "Tous les membres de l'équipe obtiennent des <strong>Accolades</strong> pendant 20s après qu'Anastasya utilise sa compétence élémentaire <strong>Jugement Divin de l'Étoile Polaire</strong>, augmentant leur DGT CRIT de 12%.",
-      "1": "Lorsqu'un membre de l'équipe est <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scellé</strong></tooltip>, ses <strong>Accolades</strong> sont temporairement réparties équitablement entre les membres de l'équipe qui ne sont pas <strong>Scellés</strong>, et ce jusqu'à 8s après la fin de l'état Scellé de ce Personnage."
+      "0": "Lorsque Anastasya a utilisé sa compétence élémentaire <strong>Le jugement divin de l'étoile polaire</strong>, tous les personnages de l'équipe obtiennent une <strong>distinction</strong> pendant 20 s : augmente les DGT CRIT de 12 %.",
+      "1": "Si un personnage de l'équipe est <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>scellé</strong></tooltip>, sa <strong>distinction</strong> est temporairement répartie équitablement entre les personnages de l'équipe qui ne sont pas <strong>scellés</strong> et ce, jusqu'à 8 s après la fin de son scellement."
     }
   },
   "passive2": {
-    "name": "Lament for the Lost",
+    "name": "Lamentation pour les disparus",
     "description": {
-      "0": "Lorsqu'Anastasya est dans l'équipe, les réactions Éclat Stellaire déclenchées par n'importe quel membre de l'équipe bénéficient des effets suivants :",
+      "0": "Lorsque Anastasya fait partie de l'équipe, les réactions astrales de tous les personnages de l'équipe obtiennent les effets suivants : ",
       "1": [
-        "<strong>Astroconduction</strong> : le Champ Polaire gagne de la puissance élémentaire supplémentaire à chaque fois qu'il en libère, et en reçoit également chaque fois qu'un Prisme Polaire est créé ;",
-        "<strong>Astrodispersion</strong> : le multiplicateur de réaction de base de l'Astrodispersion est augmenté de 15 %. Les Vortex Stellaires et les Vortex Dérivants nouvellement créés sont également immédiatement élevés au Niveau 2. Cette augmentation de niveau peut se déclencher une fois toutes les 1 s."
+        " <strong>Réactions d'Astroconduction</strong> : les effets bonus accordés par les étendues polaris sont davantage renforcés, et créer un prisme de lumière stellaire permet à l'étendue polaris d'accorder immédiatement un effet bonus.",
+        " <strong>Réactions d'Astrodispersion</strong> : les vortex stellaires et les vortex errants sont directement de Niv.2 lors de leur création, cet effet pouvant être déclenché une fois toutes les secondes, et le coefficient de DGT de base des réactions d'Astrodispersion augmente de 10 %."
       ]
     }
   },
   "passive3": {
-    "name": "Jubilé Stellaire : Retour Immaculé",
+    "name": "Jubilé stellaire : Retour immaculé",
     "description": {
-      "0": "Anastasya passe en <strong>radiance « Astroconduction »</strong> ou en <strong>radiance « Astrodispersion »</strong> pendant 8 s lorsqu'elle est dans une <strong>étendue polaris</strong> ou lorsqu'un personnage de l'équipe a déclenché une réaction d'Astrodispersion à proximité, respectivement.",
+      "0": "Anastasya passe en <strong>radiance « Astroconduction »</strong> lorsqu'elle est dans une <tooltip ns=tooltips_gen baseKey18=11330003 values=[]><strong>étendue polaris</strong></tooltip>, et en <strong>radiance « Astrodispersion »</strong> pendant 8 s lorsqu'un personnage de l'équipe a déclenché une réaction d'Astrodispersion à proximité.",
       "1": "Lorsqu'un personnage de l'équipe déclenche une réaction de Supraconduction ou de Dispersion Cryo, elle est convertie en réaction d'Astroconduction ou d'Astrodispersion, dont les DGT de base augmentent selon l'ATQ d'Anastasya : chaque tranche de 100 pts d'ATQ augmente les DGT de base de ces réactions de 0,7 %, les DGT pouvant être augmentés d'un maximum de 14 % de cette manière."
     }
   },
   "passive": {
-    "name": "La Faveur de la Neige Tombante",
+    "name": "Faveur de la neige tombante",
     "description": {
-      "0": "Les membres du groupe récupèrent progressivement des PV hors combat à Snezhnaya (à l'exception de Nod-Krai).",
-      "1": "De plus, lorsqu'Anastasya est dans le groupe, l'Œil de Graie ne perd pas d'énergie et son énergie est immédiatement rechargée à 30 % si elle est inférieure à 30 %.",
-      "2": "Ces effets ne s'appliquent pas dans les Donjons, les Donjons de la conquête ou les Profondeurs spiralées."
+      "0": "Les personnages de l'équipe qui sont hors combat dans une zone de Snezhnaya, hormis Nod-Krai, récupère graduellement des PV. Cet effet ne s'applique pas dans les donjons, dans les Donjons de la conquête et dans les Profondeurs spiralées.",
+      "1": "De plus, lorsque Anastasya fait partie de l'équipe, Œil de Graie ne perd pas d'énergie et son énergie est immédiatement restaurée à 30 % si elle est inférieure à ce seuil."
     }
   },
   "constellation1": {
-    "name": "Aux Années Révolues, Aux Cœurs Encore Embrasés",
+    "name": "Aux années passées, aux cœurs encore en flammes",
     "description": {
-      "0": "Le Talent d'Ascension <tooltip ns=char_Anastasya_gen baseKey18=passive1><strong>Le Rayonnement du règne nocturne</strong></tooltip> est renforcé : les <strong>Accolades</strong> augmentent également l'ATQ des personnages <cryo>Cryo</cryo> de 15% et la Maestria élémentaire des personnages d'autres Types élémentaires de 60.",
-      "1": "De plus, lorsqu'un personnage est <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scellé</strong></tooltip>, ses <strong>Accolades</strong> sont intégralement copiées vers chaque membre de l'équipe qui n'est pas Scellé, au lieu d'être divisées équitablement. Lorsqu'Anastasya est <strong>Scellée</strong>, les <strong>Accolades</strong> qu'elle accorde aux autres personnages fournissent 300% de leurs bonus d'origine."
+      "0": "L'effet de l'aptitude d'élévation <tooltip ns=char_Anastasya_gen baseKey18=passive1><strong>Règne radieux de la nuit</strong></tooltip> est renforcé : les <strong>distinctions</strong> augmentent également l'ATQ des personnages <cryo>Cryo</cryo> de 15 % et la maîtrise élémentaire des autres personnages de 60 pts.",
+      "1": "De plus, lorsqu'un personnage est <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>scellé</strong></tooltip>, la répartition de sa <strong>distinction</strong> ne lui fait pas perdre la sienne<strong></strong>. Si Anastasya est scellée à cause de son déchaînement élémentaire <strong>Au nouveau monde</strong>, les <strong>distinctions</strong> divisées équitablement entre chacun des autres personnages passent à 300 % de leur valeur d'origine."
     }
   },
   "constellation2": {
-    "name": "À l'Hiver, Tous Ceux Qui Goûtent Sa Morsure",
+    "name": "À l'hiver, à tous ceux qui en subissent la morsure",
     "description": {
-      "0": "Après qu'Anastasya utilise sa compétence élémentaire, <strong>Jugement divin de l'Étoile polaire</strong>, les effets suivants s'appliquent en fonction de sa Bénédiction actuelle :",
+      "0": "Lorsque Anastasya a utilisé sa compétence élémentaire <strong>Le jugement divin de l'étoile polaire</strong>, les effets suivants sont appliqués selon sa bénédiction actuelle :",
       "1": [
-        " <strong>Amour</strong> : le DGT CRIT des DMG de Réaction Lueur stellaire infligés par tous les membres du groupe est augmenté de 60% pendant 30s ;",
-        " <strong>Honneur</strong> : les Attaques normales, le déchaînement élémentaire <strong>La nuit éternelle cède à l'aube</strong> et la compétence élémentaire spéciale de Déscellement <tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de l'Étoile pâle : Doom</strong></tooltip> d'Anastasya infligent 130% de leurs DMG d'origine pendant 15s."
+        " <strong>Amour</strong> : les DGT CRIT des DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité augmentent de 50 % pendant 30 s.",
+        " <strong>Honneur</strong> : les attaques normales d'Anastasya, ainsi que son déchaînement élémentaire <strong>Nuit éternelle cédant devant l'aube</strong> et sa compétence élémentaire de descellement spéciale <tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de l'étoile pâle : Annihilation</strong></tooltip>, infligent des DGT d'une valeur équivalant à 130 % des DGT d'origine pendant 15 s."
       ],
       "2": "<br/>",
-      "3": "De plus, les DMG de Réaction Lueur stellaire infligés par tous les membres du groupe à proximité sont <tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>Amplifiés</strong></tooltip> de 5%."
+      "3": "De plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une <tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>élévation</strong></tooltip> de 5 %."
     }
   },
   "constellation3": {
-    "name": "Aux Nuits Blanches, Que Notre Deuil s'Embrase",
+    "name": "Aux nuits blanches, embrasons notre chagrin",
     "description": {
-      "0": "Augmente le niveau du déchaînement élémentaire <strong><tooltip ns=char_Anastasya_gen baseKey18=burst>To the New World</tooltip></strong> de 3.",
-      "1": "Le niveau maximum est 15."
+      "0": "Niveau d'aptitude <strong><tooltip ns=char_Anastasya_gen baseKey18=burst>Au nouveau monde</tooltip></strong> +3.",
+      "1": "Niveau max : 15"
     }
   },
   "constellation4": {
-    "name": "To Tyrants, Sing The Rebel's Choir",
+    "name": "Aux tyrans, chantez le chœur des rebelles",
     "description": {
-      "0": "Renforce <strong><tooltip ns=char_Anastasya_gen baseKey18=passive1>Accolades</tooltip></strong>, augmentant les bonus de DGT CRIT, d'ATQ et de Maestria élémentaire à 130% de leurs valeurs d'origine."
+      "0": "L'effet des <strong><tooltip ns=char_Anastasya_gen baseKey18=passive1>distinctions</tooltip><tooltip ns=char_Anastasya_gen baseKey18=constellation1></tooltip></strong> est renforcé : les bonus de DGT CRIT, d'ATQ et de maîtrise élémentaire passent à 130 % de leur valeur d'origine."
     }
   },
   "constellation5": {
-    "name": "March On, Till Rot's Last Ember Dies",
+    "name": "Marchez, jusqu'à ce que la dernière braise de la putréfaction s'éteigne",
     "description": {
-      "0": "Augmente le niveau de <strong><tooltip ns=char_Anastasya_gen baseKey18=skill>Jugement Divin de l'Étoile Polaire</tooltip></strong> de 3.",
-      "1": "Niveau d'amélioration maximum : 15."
+      "0": "Niveau d'aptitude <strong><tooltip ns=char_Anastasya_gen baseKey18=skill>Le jugement divin de l'étoile polaire</tooltip></strong> +3.",
+      "1": "Niveau max : 15"
     }
   },
   "constellation6": {
-    "name": "Lève les yeux, une aube sans tache se lèvera",
+    "name": "Levez les yeux, une aube immaculée arrivera",
     "description": {
-      "0": "Après qu'Anastasya utilise sa compétence élémentaire, <strong>Jugement divin de l'Étoile polaire</strong>, les effets suivants s'appliquent selon sa Bénédiction actuelle :",
+      "0": "Lorsque Anastasya a utilisé sa compétence élémentaire <strong>Le jugement divin de l'étoile polaire</strong>, les effets suivants sont appliqués selon sa bénédiction actuelle :",
       "1": [
-        " <strong>Amour</strong> : la prochaine fois qu'un autre personnage est remplacé sur le terrain, un effet équivalent à <tooltip ns=tooltips_gen baseKey18=11490003 values=[]><strong>Édit de l'Étoile pâle : Triomphe</strong></tooltip> est déclenché, infligeant 250 % de ses DGT d'origine. De plus, les DGT de réaction Lueur stellaire infligés par tous les membres proches du groupe sont <tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>Augmentés</strong></tooltip> de 10 % ;",
-        " <strong>Honneur</strong> : la prochaine fois que la compétence élémentaire est utilisée via un appui simple, un effet équivalent à la troisième attaque de <tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de l'Étoile pâle : Condamnation</strong></tooltip> est déclenché, infligeant 200 % de ses DGT d'origine. Si les autres membres du groupe ne sont pas <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scellés</strong></tooltip>, Anastasya est considérée comme possédant les <tooltip ns=char_Anastasya_gen baseKey18=passive1><strong>Accolades</strong></tooltip> de tous les membres du groupe pour cette attaque. De plus, les DGT de réaction Lueur stellaire infligés par Anastasya sont <tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>Augmentés</strong></tooltip> de 20 %."
+        " <strong>Amour</strong> : la prochaine fois qu'un autre personnage est déployé sur le terrain, un effet similaire à <tooltip ns=tooltips_gen baseKey18=11490003 values=[]><strong>Édit de l'étoile pâle : Triomphe</strong></tooltip> est déclenché, infligeant des DGT d'une valeur équivalant à 200 % des DGT d'origine. De plus, les DGT de réaction astrale infligés par tous les personnages de l'équipe à proximité bénéficient d'une <strong>élévation</strong> de 10 %.",
+        "<strong>Honneur</strong> : la prochaine fois que la compétence élémentaire est utilisée avec un appui simple, un effet similaire à la phase 3 d'<tooltip ns=tooltips_gen baseKey18=11490004 values=[]><strong>Édit de l'étoile pâle : Annihilation</strong></tooltip> est déclenché, infligeant des DGT d'une valeur équivalant à 250 % des DGT d'origine. Si aucun autre personnage de l'équipe n'est <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>scellé</strong></tooltip>, Anastasya est considérée comme bénéficiant des <tooltip ns=char_Anastasya_gen baseKey18=passive1><strong>distinctions</strong></tooltip> de tous les personnages de l'équipe pour cette attaque. Ces effets sont annulés à la fin du <strong>scellement</strong> des autres personnages de l'équipe. De plus, les DGT de réaction astrale infligés par Anastasya bénéficient d'une <tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>élévation</strong></tooltip> de 20 %."
       ],
       "2": "<br/>",
-      "3": "Les effets ci-dessus durent 30 s et peuvent être déclenchés toutes les 15 s. Ils sont retirés lorsque le statut <tooltip ns=tooltips_gen baseKey18=11490002 values=[]><strong>Scellé</strong></tooltip> des autres membres du groupe prend fin."
+      "3": "Ces effets durent 30 s et peuvent être déclenchés une fois toutes les 15 s."
     }
   }
 }

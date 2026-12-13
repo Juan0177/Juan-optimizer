@@ -130,6 +130,13 @@
         "Bas: 10 saniyeliğine Element Becerisi ve Element Patlaması Hasarı %15 artar.",
         "Basılı Tut: 15 saniyeliğine Normal, Yüklü ve Havadan Saldırı Hasarı %15 artar."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Shenhe <strong>Ruha Çağrı</strong> kullandığında yakındaki tüm grup üyelerine aşağıdaki etkileri verir:",
+      "1": [
+        "Bas: 10 saniye boyunca Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %15 artar.",
+        "Basılı Tut: 15 saniye boyunca Normal, Yüklü, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %15 artar."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,31 @@
       "0": "20 saatliğine bir Liyue Keşfine gönderildiğinde %25 daha fazla ödül kazanır."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Mühür Sözcüsü",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüy, Aydınlanmış karakterler Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması ile bir düşmana <hydro>Su Hasarı</hydro> verdiğinde de tetiklenir, verilen Hasar artar ve tetiklenme sınırına eklenir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Shenhe'nin Saldırısı %30 artar."
+    }
+  },
   "constellation1": {
     "name": "Duru Kalp",
     "description": {
       "0": "<strong>Ruha Çağrı</strong> 1 defa daha kullanılabilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Ruha Çağrı</strong> Element Becerisi 1 defa daha kullanılabilir.",
+      "1": "Ayrıca <strong>Ruha Çağrı</strong> Dokunularak/Basılı Tutularak oluşturulan Buzdan Tüyler sırasıyla fazladan 2/3 defa daha tetiklenebilir."
     }
   },
   "constellation2": {
     "name": "Dengeli Ruh",
     "description": {
       "0": "<strong>Kutsal Kadının Hükmü</strong> 6 saniye daha uzun sürer. Beceri alanında bulunan aktif karakterlerin <cryo>Buz</cryo> Kritik Hasarı %15 artar."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Kutsal Kadının Hükmü</strong> Element Patlamasının süresi 6sn uzar. Tılsım Ruhu alanında bulunan mevcut aktif karakterin verdiği Buz Hasarının Kritik Hasarı %15 artar.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ruh Birliği Mührü Yükseltme Yeteneği gelişir: Shenhe, <strong>Ruha Çağrı</strong> Element Becerisini kullandıktan sonra yakındaki grup üyelerinin Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması ile verdiği Hasar %60 artar. Bu etki, Dokunma/Basılı Tutma için sırasıyla 10/15sn boyunca sürer."
     }
   },
   "constellation3": {
@@ -164,6 +186,14 @@
       "1": [
         "Shenhe, <strong>Ruha Çağrı</strong> becerisini kullandığında Buzul Mantra'nın tüm kademeleri tükenir. Tükenen her kademe ile Ruha Çağrı becerisinin verdiği Hasar %5 artar.",
         "50 kademeye kadar birikir. Kademeler 60 saniye sürer."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Shenhe'nin <strong>Buzdan Tüy</strong> etkisini alan karakterler, becerinin Hasar Bonusunu tetiklediğinde Shenhe bir Buzul Mantra kademesi kazanır:",
+      "1": [
+        "Shenhe, <strong>Ruha Çağrı</strong> Element Becerisini kullandığında tüm Buzul Mantra kademeleri tüketilir. Tüketilen her kademe, Ruha Çağrı becerisinin verdiği Hasarı %5 artırır.",
+        "En fazla 50 kademe birikebilir, kademeler 60sn boyunca sürer.",
+        "En az 10 Buzul Mantra kademesi tüketilirse, <strong>Ruha Çağrı</strong> Element Becerisi kullanıldığında Kritik Oranı %100 artar."
       ]
     }
   },

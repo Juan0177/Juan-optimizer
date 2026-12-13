@@ -1,4 +1,5 @@
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
   RotationMember,
@@ -16,15 +17,23 @@ import type {
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
 import {
   kqmAutomaticCalculator,
   kqmRotationEnergyInBackground,
 } from './kqmEnergy'
-import { teamRotationEnergyAsync } from './rotationReplay'
-import { playedRotationKey } from './rotationStore'
+import { enemyPrint, teamRotationEnergyAsync } from './rotationReplay'
+import {
+  editedByHand,
+  manualAttacksKey,
+  playedRotationKey,
+  readStored,
+  rotationIdOf,
+} from './rotationStore'
+import type { TeamOptUpdate } from './useTeamOpt'
+import { kqmRotationView } from './useTeamOpt'
 
 /** A rotation as the writer plays it: its text, opener, timing and frame data */
 export interface WriterRotation {
@@ -51,12 +60,33 @@ export function handSetCadences(
   return set.length ? (Object.fromEntries(set) as BurstEvery) : undefined
 }
 
-/**
- * Automatic ER for the writer's draft. The tab's saved Burst cadence and ER are the applied
- * rotation's: a draft that differs from it plays as written, its Energy not shown, until "Refresh
- * ER" works out its own in a worker (`measuredEnergy`), as the tab would once it is used. Manual ER:
- * nothing to work out (every Burst plays, the targets are the ones typed).
- */
+/** The tab's normal Automatic ER sync measures the saved rotation on a change, including Auto.
+ * Only the pin changes here. A separate async write of a full calculator could undo a later pick. */
+export function changeBurstCadence(
+  kqm: boolean,
+  key: CharacterKey,
+  every: number | undefined
+): TeamOptUpdate {
+  return (draft) => {
+    const tab = kqm ? draft.kqm : draft
+    const calculator = tab?.energyCalculator
+    const member = calculator?.members[key]
+    if (tab?.energySource !== 'calculator' || !calculator || !member) return
+    if (every === undefined) {
+      if (!member.edited?.includes('burstEvery')) return
+      member.edited = member.edited?.filter((field) => field !== 'burstEvery')
+    } else {
+      tab.energyCalculator = withScenarioBurstEvery(calculator, {
+        [key]: every,
+      })
+    }
+    // The saved timing trace and targets belong to the previous selection.
+    delete tab.energyRotation
+  }
+}
+
+/** Preview the draft independently of the tab's saved rotation. Only a completed measurement
+ * for this exact text, opener, timing and set of overrides may supply its Energy or cadence. */
 export function useDraftEnergy({
   teamId,
   members,
@@ -79,11 +109,13 @@ export function useDraftEnergy({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { i18n } = useTranslation()
-  const teamOpt = useTeam(teamId)?.teamOpt
-  const automatic = kqm
-    ? kqm.energySource === 'calculator'
-    : teamOpt?.energySource === 'calculator'
-  const draftKey = playedRotationKey(
+  const team = useTeam(teamId)
+  const teamOpt = team?.teamOpt
+  const tab = kqm ?? teamOpt
+  const automatic = tab?.energySource === 'calculator'
+  const calculator = tab?.energyCalculator
+  const fixed = automatic ? handSetCadences(calculator) : undefined
+  const written = playedRotationKey(
     draft.text,
     draft.opener,
     draft.timing,
@@ -91,151 +123,138 @@ export function useDraftEnergy({
   )
   const changed =
     automatic &&
-    !!draftKey &&
-    draftKey !==
+    !!written &&
+    written !==
       playedRotationKey(
         applied.text,
         applied.opener,
         applied.timing,
         applied.frameData
       )
-  const [worked, setWorked] = useState<DraftEnergy & { key: string }>()
-  const [working, setWorking] = useState<string>()
-  const cancel = useRef<() => void>()
-  useEffect(() => () => cancel.current?.(), [])
-  const latest = useRef({ draft, members, names, ownTeam, teamOpt, kqm })
-  latest.current = { draft, members, names, ownTeam, teamOpt, kqm }
-  /** Automatic ER worked out for a rotation, in a worker (undefined: cancelled or failed) */
-  const workOut = useCallback(
-    (draft: WriterRotation, key: string) =>
-      new Promise<DraftEnergy | undefined>((resolve) => {
-        const {
+  // Exclude the saved calculator's measured values. Its background sync must not restart
+  // this preview, even when the draft and the saved rotation measure different cadences.
+  const key = changed
+    ? JSON.stringify([
+        teamId,
+        !!kqm,
+        written,
+        fixed,
+        ownTeam,
+        enemyPrint(team, !!kqm),
+        calculator?.method,
+        calculator?.clearTime,
+        calculator?.enemyParticles,
+        calculator?.rng,
+      ])
+    : ''
+  const [worked, setWorked] = useState<{ key: string; energy?: DraftEnergy }>()
+  const latest = useRef({ draft, members, names, ownTeam, teamOpt, kqm, fixed })
+  latest.current = { draft, members, names, ownTeam, teamOpt, kqm, fixed }
+  const settled = !!key && worked?.key === key
+  useEffect(() => {
+    if (!key || settled) return
+    let cancelled = false
+    let stop: (() => void) | undefined
+    const measure = async (): Promise<DraftEnergy | undefined> => {
+      const { draft, members, names, ownTeam, teamOpt, kqm, fixed } =
+        latest.current
+      if (!teamOpt) return
+      const keys = members.map((m) => m.characterKey)
+      if (kqm) {
+        const tabOpt = kqmRotationView(teamOpt)
+        const job = kqmRotationEnergyInBackground(
+          database,
+          gender,
+          i18n,
+          teamId,
+          tabOpt,
           members,
-          names,
-          ownTeam,
-          teamOpt: saved,
-          kqm: savedKqm,
-        } = latest.current
-        // (what is saved now: a cadence just set to Auto is no longer hand-set)
-        const teamOpt = database.teams.get(teamId)?.teamOpt ?? saved
-        const kqm = savedKqm && teamOpt?.kqm
-        if (!teamOpt) return resolve(undefined)
-        cancel.current?.()
-        let cancelled = false
-        setWorking(key)
-        const keys = members.map((m) => m.characterKey)
-        const done = (next: DraftEnergy | undefined) => {
-          if (cancelled) return resolve(undefined)
-          setWorking(undefined)
-          resolve(next)
-        }
-        if (kqm) {
-          const tabOpt = { ...teamOpt, kqm }
-          const job = kqmRotationEnergyInBackground(
-            database,
-            gender,
-            i18n,
-            teamId,
-            tabOpt,
-            members,
-            draft,
-            handSetCadences(kqm.energyCalculator)
-          )
-          cancel.current = () => {
-            cancelled = true
-            job.cancel()
-          }
-          void job.result.then(({ energy, rotationTime }) => {
-            const calculator = kqmAutomaticCalculator(
-              members,
-              tabOpt,
-              energy,
-              (energy && rotationTime) || (teamOpt.rotationTime ?? 20)
-            )
-            done({
-              calculator,
-              burstEvery: kqmBurstEvery({
-                ...kqm,
-                energySource: 'calculator',
-                energyCalculator: calculator,
-              }),
-              minEr: kqmEnergyEstimate(keys, calculator, kqm).targets,
-            })
-          })
-          return
-        }
-        cancel.current = () => {
-          cancelled = true
-        }
-        void teamRotationEnergyAsync(
-          {
-            database,
-            teamId,
-            members,
-            gender,
-            names,
-            team: ownTeam,
-            text: draft.text,
-            saved: {
-              opener: draft.opener,
-              timing: draft.timing,
-              frameData: draft.frameData,
-            },
-            fixed: handSetCadences(teamOpt.energyCalculator),
-          },
-          () => cancelled
+          draft,
+          fixed
         )
-          .catch(() => undefined)
-          .then((result) => {
-            const calculator = automaticEnergyCalculator(
-              keys,
-              teamOpt.energyCalculator,
-              result?.rotationTime || (teamOpt.rotationTime ?? 20),
-              teamOpt.onField ?? keys[0],
-              ownTeam.constellations,
-              result?.energy
-            )
-            done({
-              calculator,
-              burstEvery: teamBurstEvery({
-                ...teamOpt,
-                energySource: 'calculator',
-                energyCalculator: calculator,
-              }),
-            })
-          })
-      }),
-    [database, gender, i18n, teamId]
-  )
-  const refresh = useCallback(() => {
-    if (!draftKey) return
-    const { draft } = latest.current
-    void workOut(draft, draftKey).then(
-      (next) => next && setWorked({ key: draftKey, ...next })
-    )
-  }, [workOut, draftKey])
-  const ready = changed && worked?.key === draftKey
-  // (a cadence set by hand plays in the draft at once, worked out or not)
-  const handSet = handSetCadences(
-    kqm ? kqm.energyCalculator : teamOpt?.energyCalculator
-  )
-  const draftCadence = (worked?: BurstEvery) =>
-    worked || handSet ? { ...worked, ...handSet } : undefined
+        stop = job.cancel
+        const { energy, rotationTime } = await job.result
+        if (cancelled || !energy) return
+        const calculator = kqmAutomaticCalculator(
+          members,
+          tabOpt,
+          energy,
+          rotationTime || tabOpt.rotationTime || 20
+        )
+        return {
+          calculator,
+          burstEvery: kqmBurstEvery({ ...kqm, energyCalculator: calculator }),
+          minEr: kqmEnergyEstimate(keys, calculator, kqm).targets,
+        }
+      }
+      const result = await teamRotationEnergyAsync(
+        {
+          database,
+          teamId,
+          members,
+          gender,
+          names,
+          team: ownTeam,
+          text: draft.text,
+          saved: draft,
+          fixed,
+        },
+        () => cancelled
+      )
+      if (cancelled || !result?.energy) return
+      const calculator = automaticEnergyCalculator(
+        keys,
+        teamOpt.energyCalculator,
+        result.rotationTime || teamOpt.rotationTime || 20,
+        teamOpt.onField ?? keys[0],
+        ownTeam.constellations,
+        result.energy
+      )
+      return {
+        calculator,
+        burstEvery: teamBurstEvery({
+          ...teamOpt,
+          energyCalculator: calculator,
+        }),
+      }
+    }
+    // A full ER measurement can take several plays. Let rapid text edits and menu picks settle.
+    const timer = setTimeout(() => {
+      void measure()
+        .catch(() => undefined)
+        .then((energy) => {
+          if (!cancelled) setWorked({ key, energy })
+        })
+    }, 250)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      stop?.()
+    }
+  }, [database, teamId, gender, i18n, key, settled])
+  const energy = settled ? worked.energy : undefined
+  // (attacks edited by hand: the tab plays them as they are and works out no Energy for its saved
+  // rotation, so no `energyRotation` would end the wait)
+  const handEdited =
+    readStored(database, manualAttacksKey(rotationIdOf(teamId, kqm))) === '1' ||
+    (!!kqm && editedByHand(database, teamId, true))
+  const savedPending =
+    automatic && !changed && !!written && !handEdited && !tab.energyRotation
+  const pending = changed ? !settled : savedPending
   return {
-    /** The draft is not the applied rotation, and Automatic ER is not worked out for it yet */
-    outOfDate: changed && !ready,
-    working: changed && working === draftKey,
-    refresh,
-    workOut,
-    /** The Burst cadence to play the draft with */
+    automatic,
+    calculator,
+    pending,
+    failed: settled && !energy,
+    retry: () => setWorked(undefined),
+    fixed,
     burstEvery: !automatic
       ? undefined
-      : !changed
-        ? kqm
+      : changed || savedPending
+        ? (energy?.burstEvery ?? fixed)
+        : kqm
           ? kqmBurstEvery(kqm)
-          : teamBurstEvery(teamOpt)
-        : draftCadence(ready ? worked?.burstEvery : undefined),
-    /** The draft's own Automatic ER (none: the tab's saved one is the draft's) */
-    energy: ready ? worked : undefined,
+          : teamBurstEvery(teamOpt),
+    energy: (changed && !energy) || savedPending ? ('stale' as const) : energy,
   }
 }

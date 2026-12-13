@@ -58,10 +58,13 @@ const readFiles = (dir: string) => {
 /** A sheet folder's display half and, from engine/formulas, its formula half */
 function formulaHalf(dir: string) {
   const [kind, a, b] = relative(SHEET_ROOT, dir).split(sep)
+  // (the Enlightened characters' quest and Grand Accord switches: enlightened.ts)
   if (kind === 'Characters')
     return a?.startsWith('Traveler')
       ? readFiles(join(FORMULAS, 'characters/traveler'))
-      : readFile(join(FORMULAS, `characters/${a}.ts`))
+      : [`characters/${a}.ts`, 'characters/enlightened.ts']
+          .map((f) => readFile(join(FORMULAS, f)))
+          .join('\n')
   if (kind === 'Artifacts') return readFile(join(FORMULAS, `artifacts/${a}.ts`))
   if (kind === 'Weapons')
     return readFile(join(FORMULAS, `weapons/${a}/${b}.ts`))

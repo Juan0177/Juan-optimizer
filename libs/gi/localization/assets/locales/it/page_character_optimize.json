@@ -398,5 +398,22 @@
     "tested": "{{value}} provate"
   },
   "statValuePlaceholder": "Valore",
-  "noArtifactsBadge": "Nessun manufatto tuo"
+  "noArtifactsBadge": "Nessun manufatto tuo",
+  "rotationTarget": {
+    "title": "Rotazione della squadra",
+    "subtitle": "La rotazione di Ottimizza squadra: ogni colpo con i suoi tempi e i suoi buff, il resto della squadra con le build attuali.",
+    "none": "Scrivi la rotazione della squadra in Ottimizza squadra per ottimizzare {{name}} su di essa: ogni colpo con i suoi tempi e i suoi buff.",
+    "openTeamOpt": "Apri Ottimizza squadra",
+    "teamDps": "DPS della squadra",
+    "memberDps": "DPS di {{name}}",
+    "ownDps": "DPS proprio",
+    "teamDetail": "Tutto ciò che infligge la squadra, così contano anche i buff che dà {{name}}",
+    "memberDetail": "Solo i colpi di {{name}}{{share}}",
+    "noAttacks": "Nessun attacco di {{name}} nella rotazione",
+    "erNeeded": "Con la rotazione della squadra come obiettivo valgono i requisiti di Ottimizza squadra: {{er}}% di Ricarica di energia per questa rotazione (ora {{now}}%).",
+    "noErNeeded": "Con la rotazione della squadra come obiettivo valgono i requisiti di Ottimizza squadra: nessun minimo di Ricarica di energia per questa rotazione.",
+    "noRotationIssue": "La squadra non ha ancora una rotazione: scrivila in Ottimizza squadra per ottimizzare {{name}} su di essa.",
+    "noAttacksIssue": "Nessun attacco di {{name}} è nella rotazione della squadra: scegli DPS della squadra, oppure aggiungili in Ottimizza squadra.",
+    "stale": "Ottimizza squadra non ha ancora preparato la rotazione di questa squadra: aprilo una volta e questi valori seguiranno i suoi."
+  }
 }

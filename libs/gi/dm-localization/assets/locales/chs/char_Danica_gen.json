@@ -1,13 +1,13 @@
 {
   "name": "达妮卡",
-  "title": "？？？",
-  "description": "测试角色",
+  "title": "冬宫侍影",
+  "description": "至冬宫的宫廷女仆长，行事严谨、战力强悍。",
   "constellationName": "逆戟鲸座",
   "auto": {
-    "name": "test达妮卡普通攻击",
+    "name": "至洁典律",
     "fields": {
       "normal": {
-        "0": "test<strong>普通攻击</strong>",
+        "0": "<strong>普通攻击</strong>",
         "1": "进行至多四段的连续挥砍。"
       },
       "charged": {
@@ -44,37 +44,36 @@
     }
   },
   "skill": {
-    "name": "test达妮卡元素战技",
+    "name": "涤尘准锚",
     "description": {
-      "0": "test挥动锁链与船锚，对周围的敌人造成一次<electro>雷元素范围伤害</electro>，并召唤跟随当前场上角色行动的<strong>船锚</strong>。",
-      "1": "<br/>",
-      "2": "<strong>船锚</strong>存在期间，将根据达妮卡是否处于场上，以不同方式协助战斗。",
-      "3": "<strong>达妮卡处于后台时</strong>",
-      "4": "队伍中当前场上角色的<electro>雷元素</electro>或<cryo>冰元素</cryo>攻击命中敌人时，<strong>船锚</strong>将发动协同攻击，在敌人所在位置造成<electro>雷元素范围伤害</electro>。该效果每1.5秒至多触发一次。",
-      "5": "<strong>达妮卡处于场上时</strong>",
-      "6": "达妮卡的普通攻击将转为使用船锚进行的特殊攻击，造成无法被附魔覆盖的<electro>雷元素伤害</electro>，该伤害视为普通攻击伤害。",
+      "0": "挥动锁链与船锚，对周围的敌人造成<electro>雷元素范围伤害</electro>，并召唤出作为女仆必备的<strong>准雷定锚</strong>。",
+      "1": "<strong>准雷定锚</strong>将跟随队伍中自己的角色，并会依据达妮卡是否处于场上，以不同的方式协助战斗。若达妮卡处于：",
+      "2": [
+        "<strong>后台</strong>：队伍中当前场上角色的元素类型为<electro>雷元素</electro>或<cryo>冰元素</cryo>的攻击命中敌人时，<strong>准雷定锚</strong>将进行协同攻击，造成<electro>雷元素范围伤害</electro>，该效果每1.5秒至多触发一次；",
+        "<strong>场上</strong>：达妮卡进行普通攻击时，将转为挥舞<strong>准雷定锚</strong>，造成无法被附魔覆盖的<electro>雷元素伤害</electro>，无法进行重击与下落攻击。"
+      ],
+      "3": "<br/>",
+      "4": "此外，<strong>准雷定锚</strong>存在期间，队伍中当前场上其他角色的元素类型为<electro>雷元素</electro>或<cryo>冰元素</cryo>的攻击命中敌人时，或达妮卡挥舞<strong>准雷定锚</strong>进行的普通攻击命中敌人时，还会为达妮卡积攒特殊的<tooltip ns=tooltips_gen baseKey18=11470001 values=[\"50\",\"25\",\"100\"]><strong>涤尘的心意</strong></tooltip>。",
+      "5": "<strong>涤尘的心意</strong>积攒至上限时，依据达妮卡是否处于场上，可以消耗所有的<strong>涤尘的心意</strong>，施放对应的特殊元素战技。若达妮卡处于：",
+      "6": [
+        "<strong>后台</strong>：将达妮卡切换至场上时，将施放特殊的元素战技<tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>护持之志</strong></tooltip>，展开御卫护盾，并使达妮卡进入<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·御前护卫</strong></tooltip>形态；",
+        "<strong>场上</strong>：达妮卡可以施放特殊的元素战技<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>，并进入<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·清扫者</strong></tooltip>形态。"
+      ],
       "7": "<br/>",
-      "8": "<strong>兴奋值</strong>",
-      "9": "船锚存在期间，达妮卡可以通过施放船锚特殊普攻，或队伍中当前场上角色的<cryo>冰元素</cryo>或<electro>雷元素</electro>攻击命中敌人的方式积攒<tooltip ns=tooltips_gen baseKey18=11470001 values=[\"50\",\"25\",\"100\"]><strong>兴奋值</strong></tooltip>。兴奋值达到上限时，根据达妮卡是否处于场上，可以消耗全部兴奋值施放出不同的特殊元素战技，并进入对应的女仆形态：",
-      "10": "<strong>守护女仆</strong>",
-      "11": "达妮卡处于后台时，切换至达妮卡登场，将自动施放<tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>「登场技E2」</strong></tooltip>，并进入<strong>守护女仆</strong>。为场上角色生成护盾，并且刷新船锚的持续时间。期间不能再施放<strong>「在场技E2」</strong>。",
-      "12": "<strong>战斗女仆</strong>",
-      "13": "达妮卡处于场上时，元素战技将替换为<tooltip ns=tooltips_gen baseKey18=11470003 values=[\"5\"]><strong>「在场技E2」</strong></tooltip>，施放后进入<strong>战斗女仆</strong>。期间施放「在场技E2」后，特殊船锚普攻可以跳过部分普通攻击连段。期间不能再施放<strong>「登场技E2」</strong>。",
-      "14": "<br/>",
-      "15": "此外，船锚消失时，将退出女仆形态。船锚存在期间，战斗女仆与守护女仆无法同时存在，进入其中一种女仆形态时，将无法进入另一种女仆形态。"
+      "8": "<strong>准雷定锚</strong>存在期间，再次施放元素战技时，不会刷新已有的<strong>准雷定锚</strong>的持续时间。"
     },
     "skillParams": {
       "0": "技能伤害",
-      "1": "登场技E2星超导伤害",
-      "2": "在场技E2星超导伤害",
-      "3": "船锚协同攻击伤害",
+      "1": "护持之志星超导伤害",
+      "2": "荡除之志星超导伤害",
+      "3": "准雷定锚协同攻击伤害",
       "4": "护盾吸收量",
-      "5": "船锚普通攻击一段雷元素伤害",
-      "6": "船锚普通攻击二段雷元素伤害",
-      "7": "船锚普通攻击三段雷元素伤害",
-      "8": "船锚普通攻击四段雷元素伤害",
-      "9": "船锚持续时间",
-      "10": "登场技E2冷却时间",
+      "5": "准雷定锚普通攻击一段雷元素伤害",
+      "6": "准雷定锚普通攻击二段雷元素伤害",
+      "7": "准雷定锚普通攻击三段雷元素伤害",
+      "8": "准雷定锚普通攻击四段雷元素伤害",
+      "9": "准雷定锚持续时间",
+      "10": "护持之志冷却时间",
       "11": "技能冷却时间",
       "12": "",
       "13": "",
@@ -87,19 +86,18 @@
     }
   },
   "burst": {
-    "name": "test达妮卡元素爆发",
+    "name": "净世卫仪",
     "description": {
-      "0": "test以女皇近臣之仪统御战场，发动五段大范围攻击，造成<electro>雷元素范围伤害</electro>。",
+      "0": "以女皇近臣之仪统御战场，连续进行五段攻击，分别造成<electro>雷元素范围伤害</electro>。",
       "1": "<br/>",
       "2": "<strong>辉映·星超导</strong>：",
       "3": [
-        "第一段与第五段攻击将额外造成视为星超导反应伤害的<electro>雷元素范围伤害</electro>。",
-        "施放后的一段时间内，若达妮卡处于女仆形态，将强化当前的女仆形态，根据当前形态获得对应的强化效果："
+        "第一段与第五段攻击还会额外造成视为星超导反应伤害的<electro>雷元素范围伤害</electro>；",
+        "施放元素爆发后的20秒内，若达妮卡处于<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>侍者形态</strong></tooltip>，还会分别获得对应的强化效果。若达妮卡处于："
       ],
-      "4": "达妮卡处于<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>守护女仆</strong></tooltip>时，将提升队伍中所有角色的攻击力。",
-      "5": "达妮卡处于<tooltip ns=tooltips_gen baseKey18=11470005 values=[]><strong>战斗女仆</strong></tooltip>时，立即恢复全部兴奋值，并提升达妮卡<strong>「在场技E2」</strong>造成的伤害。",
-      "6": "<br/>",
-      "7": "女仆形态结束时，强化效果状态将被移除。"
+      "4": "<strong>女仆·御前护卫</strong>形态：队伍中所有角色的攻击力提升，提升值基于达妮卡的攻击力；",
+      "5": "<strong>女仆·清扫者</strong>形态：使达妮卡的<tooltip ns=tooltips_gen baseKey18=11470001 values=[\"50\",\"25\",\"100\"]><strong>涤尘的心意</strong></tooltip>积攒至上限，并使特殊元素战技<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>造成更高的伤害。",
+      "6": "退出<strong>侍者形态</strong>时，移除对应的强化效果。"
     },
     "skillParams": {
       "0": "一段雷元素伤害/星超导伤害",
@@ -107,7 +105,7 @@
       "2": "五段雷元素伤害/星超导伤害",
       "3": "攻击力加成比例",
       "4": "攻击力加成上限",
-      "5": "在场技E2伤害提升",
+      "5": "荡除之志伤害提升",
       "6": "强化效果持续时间",
       "7": "冷却时间",
       "8": "元素能量",
@@ -125,78 +123,82 @@
     }
   },
   "passive1": {
-    "name": "test突破天赋一",
+    "name": "古海浪的咏歌",
     "description": {
-      "0": "test<strong>船锚</strong>周围的敌人的<electro>雷元素抗性</electro>降低15%。",
-      "1": "<br/>",
-      "2": "<strong>辉映·星超导</strong>：船锚周围敌人的<electro>雷元素抗性</electro>额外降低15%，<cryo>冰元素抗性</cryo>降低30%。"
+      "0": "<strong>准雷定锚</strong>还会使附近敌人的<electro>雷元素抗性</electro>降低15%。",
+      "1": "<strong>辉映·星超导</strong>：<strong>准雷定锚</strong>附近敌人的<electro>雷元素抗性</electro>额外降低15%，<cryo>冰元素抗性</cryo>降低30%。"
     }
   },
   "passive2": {
-    "name": "test突破天赋二",
+    "name": "应是扫除之日",
     "description": {
-      "0": "test施放<strong>「登场技E2」</strong>后，达妮卡自身的攻击力提升20%。",
-      "1": "施放<strong>「在场技E2」</strong>后，达妮卡自身的攻击速度提升20%，且特殊船锚普通攻击命中敌人时将额外获得25点<strong>兴奋值</strong>，以上效果最多叠加3次。",
-      "2": "以上效果会持续至退出本次守护女仆或战斗女仆状态，重新触发会刷新持续时间。"
+      "0": "施放<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>后，达妮卡的攻击速度提升20%，且挥舞<strong>准雷定锚</strong>进行普通攻击命中敌人时，还会额外获得25点<tooltip ns=tooltips_gen baseKey18=11470001 values=[\"50\",\"25\",\"100\"]><strong>涤尘的心意</strong></tooltip>；上述效果至多叠加3层。",
+      "1": "施放<tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>护持之志</strong></tooltip>后，达妮卡的攻击力提升20%。",
+      "2": "上述每种效果分别持续至对应的<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>侍者形态</strong></tooltip>结束。"
     }
   },
   "passive3": {
-    "name": "test星之天赋",
+    "name": "星耀祝礼·纤毫不遗",
     "description": {
-      "0": "test队伍中的角色触发超导反应时，将转为触发星超导反应，且基于达妮卡的攻击力，提升队伍中角色造成的星超导反应的基础伤害：每点攻击力都将提升0.7%星超导反应的基础伤害，至多通过这种方式提升14%伤害。",
+      "0": "队伍中的角色触发超导反应时，将转为触发星超导反应，且基于达妮卡的攻击力，提升队伍中角色造成的星超导反应的基础伤害：每100点攻击力都将提升0.7%星超导反应的基础伤害，至多通过这种方式提升14%伤害。",
       "1": "此外，处于<tooltip ns=tooltips_gen baseKey18=11330003 values=[]><strong>极星辉域</strong></tooltip>中时，达妮卡将会进入<strong>辉映·星超导</strong>状态。"
     }
   },
   "passive": {
-    "name": "test生活天赋",
+    "name": "霜雪无犯之姿",
     "description": {
-      "0": "test队伍中自己的角色处于严寒环境影响下时，移动速度提高10%，体力消耗降低10%。"
+      "0": "在严寒环境下，队伍中自己的角色获得迅行效果：移动速度提高10%；同时，体力消耗降低10%。该效果在秘境、征讨领域、深境螺旋中无效，迅行效果无法叠加。"
     }
   },
   "constellation1": {
-    "name": "test命座1",
+    "name": "冰宫殿的奉侍",
     "description": {
-      "0": "test达妮卡施放<strong>「登场技E2」</strong>或<strong>「在场技E2」</strong>时，为自身恢复20点元素能量。该效果每14秒至多触发一次。",
-      "1": "此外，<strong>元素爆发</strong>中<strong>守护女仆</strong>强化效果提高100%，<strong>战斗女仆</strong>强化效果提高120%。"
+      "0": "施放特殊元素战技<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>或<tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>护持之志</strong></tooltip>时，还会为达妮卡恢复20点元素能量，该效果每14秒至多触发一次。",
+      "1": "此外，施放元素爆发<tooltip ns=char_Danica_gen baseKey18=burst><strong>净世卫仪</strong></tooltip>后，<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·清扫者</strong></tooltip>形态对应的强化效果提升120%，<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·御前护卫</strong></tooltip>形态对应的强化效果提升100%。"
     }
   },
   "constellation2": {
-    "name": "test命座2",
+    "name": "炽流砂的静心",
     "description": {
-      "0": "test船锚存在期间，达妮卡为附近的所有角色赋予7层「祝酒」，当附近的所有角色累积消耗6层「祝酒」时，额外再给当前场上角色赋予1层「祝酒」。",
-      "1": "「祝酒」：队伍角色造成星超导反应伤害时，将消耗1层「祝酒」，提升造成的伤害，提升值相当于达妮卡攻击力的100%。",
-      "2": "此外，达妮卡在战斗女仆形态下造成星超导反应伤害时，将消耗当前自己所有的「祝酒」层数，每层都会使造成的伤害提升，提升值相当于达妮卡攻击力的150%。",
-      "3": "重新召唤船锚或刷新船锚的持续时间时，会重置「祝酒」层数。"
+      "0": "每次进入战斗时，达妮卡可以立刻施放特殊元素战技<tooltip ns=tooltips_gen baseKey18=11470002 values=[]><strong>护持之志</strong></tooltip>。",
+      "1": "通过这种方式施放该特殊元素战技后的6秒内，达妮卡将获得「清扫御令」：期间，达妮卡可以长按普通攻击施放特殊元素战技<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>，造成原本150%的伤害，并切换至<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·清扫者</strong></tooltip>形态。达妮卡退场时，将移除「清扫御令」。",
+      "2": "上述效果在<strong>准雷定锚</strong>的持续期间内不会再次触发。",
+      "3": "<br/>",
+      "4": "召唤<strong>准雷定锚</strong>时，达妮卡还会为队伍中附近的所有角色赋予10层<strong>祝歌</strong>。",
+      "5": "持有该效果的角色造成星超导反应伤害时，将消耗一层<strong>祝歌</strong>，提升造成的伤害，提升值相当于达妮卡攻击力的80%。",
+      "6": "此外，达妮卡在<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·清扫者</strong></tooltip>形态下造成星超导反应伤害时，可以消耗至多2层<strong>祝歌</strong>，提升造成的伤害，提升值相当于达妮卡攻击力的500%。",
+      "7": "重置<strong>准雷定锚</strong>的持续时间或通过长按普通攻击施放特殊元素战技<strong>荡除之志</strong>时，将重置队伍中附近的所有角色拥有的<strong>祝歌</strong>层数。"
     }
   },
   "constellation3": {
-    "name": "test命座3",
+    "name": "刃林锋的游影",
     "description": {
-      "0": "test<strong><tooltip ns=char_Danica_gen baseKey18=burst>元素爆发</tooltip></strong>的技能等级提高3级。",
+      "0": "元素爆发<tooltip ns=char_Danica_gen baseKey18=burst><strong>净世卫仪</strong></tooltip>的技能等级提高3级。",
       "1": "至多提升至15级。"
     }
   },
   "constellation4": {
-    "name": "test命座4",
+    "name": "苦寒地的护持",
     "description": {
-      "0": "test处于达妮卡护盾庇佑下的当前场上角色对敌人造成星超导伤害时，为队伍的其他附近角色恢复3点元素能量，3.5秒内至多生效一次。",
-      "1": "此外，达妮卡进入战斗女仆状态时，也会生成护盾，期间若达妮卡退场，将销毁该护盾。"
+      "0": "处于御卫护盾庇护下的当前场上角色对敌人造成星超导反应伤害时，还会为队伍中附近的其他角色恢复3点元素能量，该效果每3.5秒至多触发一次。",
+      "1": "此外，达妮卡进入<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>女仆·清扫者</strong></tooltip>形态时，也会展开御卫护盾，持续至达妮卡退出该形态或退场。"
     }
   },
   "constellation5": {
-    "name": "test命座5",
+    "name": "纠葛场的斡旋",
     "description": {
-      "0": "test<strong><tooltip ns=char_Danica_gen baseKey18=skill>元素战技</tooltip></strong>的技能等级提高3级。",
+      "0": "元素战技<tooltip ns=char_Danica_gen baseKey18=skill><strong>涤尘准锚</strong></tooltip>的技能等级提高3级。",
       "1": "至多提升至15级。"
     }
   },
   "constellation6": {
-    "name": "test命座6",
+    "name": "醒于晨前之星",
     "description": {
-      "0": "test船锚存在期间，队伍中附近的角色造成的星超导伤害擢升20%。",
-      "1": "此外，达妮卡进入<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>守护女仆</strong></tooltip>状态后，达妮卡的每1000点攻击力将使前台角色的造成的星超导伤害提升10%，至多不超过40%。",
-      "2": "进入<tooltip ns=tooltips_gen baseKey18=11470005 values=[]><strong>战斗女仆</strong></tooltip>状态后，达妮卡的每500点攻击力将使自己在场技E2的暴击率提升2.5%，造成的暴击伤害提升25%。暴击率至多不超过10%，暴击伤害至多不超过100%。",
-      "3": "以上效果将持续至退出本次女仆状态。"
+      "0": "<strong>准雷定锚</strong>存在期间，队伍中附近的角色造成的星超导反应伤害<tooltip ns=tooltips_gen baseKey18=11190007 values=[]><strong>擢升</strong></tooltip>15%。",
+      "1": "此外，达妮卡的<tooltip ns=tooltips_gen baseKey18=11470004 values=[]><strong>侍者形态</strong></tooltip>获得强化：",
+      "2": "<strong>女仆·御前护卫</strong>形态：基于达妮卡的攻击力，每1000点攻击力都会使队伍中当前场上角色造成的星超导反应伤害提升10%，至多提升40%；",
+      "3": "<strong>女仆·清扫者</strong>形态：基于达妮卡的攻击力，每500点攻击力都会使达妮卡的特殊元素战技<tooltip ns=tooltips_gen baseKey18=11470003 values=[]><strong>荡除之志</strong></tooltip>的暴击率提升2.5%，暴击伤害提升25%，至多通过这种方式使暴击率提升10%，暴击伤害提升100%。",
+      "4": "上述强化效果持续至达妮卡退出对应的<strong>侍者形态</strong>。"
     }
   }
 }

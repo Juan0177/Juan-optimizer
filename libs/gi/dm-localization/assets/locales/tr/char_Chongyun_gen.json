@@ -123,6 +123,13 @@
       "0": "Liyue içinde keşfe gönderildiğinde harcanan zaman %25 azalır."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Aşırı Dengeli",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Ruh Kılıcı: Chonghua Buz Katmanı</strong> Element Becerisi ile oluşturulan yoğunlaşmış alan etkinken, Normal ve Yüklü Saldırılar düşmanlara isabet ettiğinde ek olarak <strong>Ruh Kılıçları</strong> çağrılarak yakındaki düşmanlara Ortak Saldırılar yapar. Bu kılıçlar, <strong>Ruh Kılıcı: Chonghua Buz Katmanı</strong> Element Becerisinin Buz patlaması Hasarının %40'ı kadar fazladan Hasar verir. Bu etki 3 saniyede bir tetiklenebilir. <strong>Buz Avlayan Kılıç</strong> Yükseltme Yeteneğinin açılmış olması gerekir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>Ruh Kılıcı: Chonghua Buz Katmanı</strong> Element Becerisi tarafından oluşturulan yoğunlaşmış alan etkinken, Chongyun %100 daha fazla Element Becerisi Hasarı verir."
+    }
+  },
   "constellation1": {
     "name": "Buz Şarkısı",
     "description": {
@@ -161,6 +168,11 @@
     "description": {
       "0": "<strong>Ruh Kılıcı: Bulut Yaran Yıldız</strong>, Chongyun'a kıyasla daha az oranda Canı kalan düşmanlara %15 daha fazla Hasar verir.",
       "1": "Bu beceri ayrıca 1 ruh kılıcı daha çağırır."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Ruh Kılıcı: Bulut Yaran Yıldız</strong>, kalan Maks. Can yüzdesi Chongyun'unkinden daha düşük olan düşmanlara %15 daha fazla Hasar verir.",
+      "1": "Bu beceri ayrıca 1 ilave ruh kılıcı çağırır.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Ruh Kılıcı: Chonghua Buz Katmanı</strong> veya <strong>Ruh Kılıcı: Bulut Yaran Yıldız</strong> kullanıldığında 12 sn. boyunca Chongyun'un Kritik Hasarı %60 artar."
     }
   }
 }

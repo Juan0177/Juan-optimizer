@@ -154,16 +154,39 @@
       "0": "锻造长柄武器时，返还15%消耗的矿石。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·天极",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·克己」</strong>后，钟离同时视为<strong>显阳</strong>与<strong>洞阴</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：钟离创造的所有<strong>岩脊</strong>获得强化：",
+      "3": [
+        "岩脊被敌人摧毁时，会在原地创造<strong>岩脊·衍形</strong>。岩脊·衍形不视为<geo>岩元素创造物</geo>，除此之外，与岩脊拥有相同的特性；",
+        "处于岩脊附近的当前场上角色会获得<strong>千岩同心</strong>效果；",
+        "岩脊进行共鸣时，处于<strong>千岩同心</strong>效果影响下的角色将触发一次特殊的<strong>天极共鸣</strong>，对附近的敌人造成相当于钟离生命值上限25.9%的<geo>岩元素范围伤害</geo>，该效果每1.8秒至多触发一次；<strong>天极共鸣</strong>的攻击命中敌人时，还会基于钟离的生命值上限，降低其每种元素抗性与物理抗性，每1000点生命值上限会降低0.25%上述抗性，至多降低10%，持续6秒。"
+      ],
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：处于<strong>千岩同心</strong>效果影响下的角色，护盾强效提升25%。"
+    }
+  },
   "constellation1": {
     "name": "岩者，六合引之为骨",
     "description": {
       "0": "<strong>地心</strong>创造的岩脊至多可以同时存在2个。"
+    },
+    "upgradedDescription": {
+      "0": "元素战技<strong>地心</strong>创造的岩脊至多可以同时存在2个，且元素战技的可使用次数增加1次。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：处于<strong>千岩同心</strong>效果影响下的角色被至少两根<strong>岩脊</strong>影响时，<strong>天极共鸣</strong>将造成原本130%的伤害。"
     }
   },
   "constellation2": {
     "name": "石者，八荒韫玉而明",
     "description": {
       "0": "<strong>天星</strong>陨落时，会为附近的当前场上角色赋予玉璋护盾。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>天星</strong>陨落时，会为附近的当前场上角色赋予玉璋护盾。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：处于玉璋护盾庇护下的角色，对敌人造成的伤害提升50%。"
     }
   },
   "constellation3": {
@@ -178,6 +201,10 @@
     "description": {
       "0": "<strong>天星</strong>的影响范围扩大20%。",
       "1": "此外，天星的石化效果持续时间延长2秒。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>天星</strong>的影响范围扩大20%，石化效果持续时间延长2秒，造成的伤害提高200%。",
+      "1": "此外，施放元素爆发<strong>天星</strong>后，钟离的生命值提升50%，持续15秒。"
     }
   },
   "constellation5": {
@@ -192,6 +219,11 @@
     "description": {
       "0": "玉璋护盾受到伤害时，将为当前角色恢复生命值，回复量为伤害的40%。",
       "1": "单次回复量不超过当前角色最大生命值的8%。"
+    },
+    "upgradedDescription": {
+      "0": "玉璋护盾受到伤害时，将为当前角色恢复生命值，回复量为伤害的40%。",
+      "1": "单次回复量不超过当前角色最大生命值的8%。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：岩脊进行共鸣时，处于<strong>千岩同心</strong>效果影响下的角色将获得<strong>天遒煌煌</strong>：下次命中敌人时，将消耗该效果，召唤一柄岩枪砸下，造成相当于钟离生命值59%的<strong>岩元素范围伤害</strong>。每3.8秒至多获得一次该效果。"
     }
   }
 }

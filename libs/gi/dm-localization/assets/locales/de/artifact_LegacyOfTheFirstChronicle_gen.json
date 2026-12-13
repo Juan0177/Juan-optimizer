@@ -1,23 +1,29 @@
 {
+  "setName": "Vermächtnis des Ursprungs",
   "setEffects": {
     "2": "Erhöht den ANG um 18 %.",
-    "4": "Verleiht dem Träger, wenn er eine Elementarfähigkeit, Spezialfähigkeit oder einen Standardangriff anwendet, 1 Stapelung „Sternenfunke“, max. 2 Stapelungen. Verleiht dem Träger, solange er über Stapelungen von „Sternenfunke“ verfügt, „Unvergängliches Licht“: Erhöht die KT des verursachten Kryo-Schadens um 20 %. Erhöht, wenn es sich bei diesem Schaden um Schaden durch eine Stellarfunkeln-Reaktion handelt, die KT um weitere 20 %. Dieser Effekt ist auch aktiv, wenn sich der Träger im Hintergrund befindet. Entfernt, wenn der Träger aktiv ist, alle 3 s eine Stapelung „Sternenfunke“ und entfernt „Unvergängliches Licht“, sobald alle Stapelungen „Sternenfunke“ verschwunden sind."
+    "4": "Verleiht dem Träger, wenn er eine Elementarfähigkeit, Spezialfähigkeit oder einen Standardangriff anwendet, 1 Stapelung „Sternenfunke“, max. 2 Stapelungen. Verleiht dem Träger, solange er über Stapelungen von „Sternenfunke“ verfügt, „Unvergängliches Licht“: Erhöht die KT des verursachten Kryo-Schadens um 20 %. Erhöht, wenn es sich bei diesem Schaden um Schaden durch eine Stellarfunkeln-Reaktion handelt, die KT zusätzlich um 20 %. Entfernt, wenn sich der Träger aktiv auf dem Feld befindet, alle 3 s eine Stapelung „Sternenfunke“ und entfernt „Unvergängliches Licht“, sobald alle Stapelungen „Sternenfunke“ entfernt sind."
   },
   "pieces": {
     "flower": {
-      "desc": "Die unvergängliche Blume, die der hohe Himmel dem Gesandten gewährte. Sie weckt durch ihr endloses Leben die Gier."
+      "name": "Blüte der Gnade",
+      "desc": "Die unvergängliche Blume symbolisiert den beständigen Wohlstand und zeugt zugleich von der bedingungslosen Liebe des Himmels zur Erde."
     },
     "plume": {
-      "desc": "Die Feder des Todes, die der hohe Himmel dem Gesandten gewährte. Sie tilgt am Ende des Schicksals alle Sünden."
+      "name": "Feder des Schicksalsrufs",
+      "desc": "Die nie verblassende Feder symbolisiert die Treue zum hohen Himmel, und der beste Lohn für Treue ist die Treue selbst."
     },
     "sands": {
-      "desc": "Die Uhr der umgekehrten Zeit, die der hohe Himmel dem Gesandten gewährte. Sie wurde zu einem unüberwindbaren Tabu und damit zum Hort des Zorns."
+      "name": "Sonnenuhr der Zuversicht",
+      "desc": "Die niemals stillstehende Sonnenuhr symbolisiert einen unerschütterlichen Glauben. Um die „Ewigkeit“ zu bewahren, ist jeder Preis gerechtfertigt."
     },
     "goblet": {
-      "desc": "Der süße Nektar, den der hohe Himmel den Gesandten gewährte. Er eröffnet mit einem nie endenden Festmahl die Pforten der Begierde."
+      "name": "Kelch der Standhaftigkeit",
+      "desc": "Der Kelch, gefüllt mit Tränen der Standhaftigkeit, symbolisiert unerschütterliche Treue – liebe alle Menschen mehr als den Einzelnen."
     },
     "circlet": {
-      "desc": "Die prächtige Krone, die der hohe Himmel dem Gesandten gewährte. Sie nährt durch unbegrenzte Macht den Hochmut."
+      "name": "Krone der Gerechtigkeit",
+      "desc": "Die unvergängliche Krone symbolisiert die ewige Gerechtigkeit – und vor der Gerechtigkeit ist Gehorsam gefragt, kein Verständnis."
     }
   }
 }

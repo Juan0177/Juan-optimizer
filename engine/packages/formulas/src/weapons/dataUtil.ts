@@ -1,16 +1,38 @@
-import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allStats, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import {
+  allCharacterKeys,
+  type RegionKey,
+  type WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allStats,
+  getCharStat,
+  getWeaponStat,
+} from '@genshin-optimizer/gi/stats'
 import type { Data, DisplaySub } from '@genshin-optimizer/gi/wr'
 import {
   constant,
   inferInfoMut,
   infoMut,
   input,
+  lookup,
   mergeData,
+  naught,
   prod,
   subscript,
   sum,
 } from '@genshin-optimizer/gi/wr'
+
+/** 1 when the wielder is from `region` (its character data), else 0 */
+export const wielderFrom = (region: RegionKey) =>
+  lookup(
+    input.charKey,
+    objKeyMap(
+      allCharacterKeys.filter((k) => getCharStat(k)?.region === region),
+      () => constant(1)
+    ),
+    naught
+  )
 
 export function dataObjForWeaponSheet(
   key: WeaponKey,

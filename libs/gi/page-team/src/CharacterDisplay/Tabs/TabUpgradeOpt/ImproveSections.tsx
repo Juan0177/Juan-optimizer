@@ -88,6 +88,7 @@ export function ImproveToolbar({
             }}
             targetSelectorModalProps={{
               excludeSections: ['character', 'bonusStats', 'teamBuff'],
+              rotationTargets: true,
             }}
           />
         </Box>

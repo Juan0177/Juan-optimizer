@@ -153,16 +153,41 @@
       "0": "Recupera el 15% de los minerales utilizados en la fabricación de lanzas."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Empíreo",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>:",
+      "1": "Todas las <strong>crestas de piedra</strong> creadas por Zhongli se fortalecen:",
+      "2": [
+        "Cuando un enemigo destruya una cresta de piedra, se creará una <strong>cresta de piedra: afloramiento</strong> en su ubicación original, que no se considerará una <geo>creación Geo</geo>. A excepción de esto, compartirá las demás características con las crestas de piedra.",
+        "Al encontrarse en las inmediaciones de una cresta de piedra, el personaje en uso obtendrá el efecto de <strong>unidad lítica</strong>.",
+        "Cuando una cresta de piedra resuene, los personajes que se encuentren bajo los efectos de <strong>unidad lítica</strong> causarán una <strong>resonancia empírea</strong> especial que infligirá <geo>Daño Geo en el AdE</geo> equivalente al 25.9% de la Vida Máx. de Zhongli a los enemigos cercanos. Este efecto podrá activarse una vez cada 1.8 s. Cuando la <strong>resonancia empírea</strong> golpee a un enemigo, reducirá sus RES Elementales y RES Física en un 0.25% por cada 1000 pts. de Vida Máx. que tenga Zhongli durante 6 s. Como máximo, podrá reducirse en un 10%."
+      ],
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "Mejora la Protección de Escudo de los personajes que se encuentren bajo los efectos de <strong>unidad lítica</strong> en un 25%."
+    }
+  },
   "constellation1": {
     "name": "Roca, el núcleo de la tierra",
     "description": {
       "0": "<strong>Dominus lapidis</strong> puede crear un máximo de 2 crestas de piedra al mismo tiempo."
+    },
+    "upgradedDescription": {
+      "0": "La Habilidad Elemental, <strong>Dominus lapidis</strong>, puede crear un máximo de 2 crestas de piedra al mismo tiempo. Además, el número de usos de la Habilidad Elemental aumenta en 1.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "2": "Cuando un personaje bajo los efectos de <strong>unidad lítica</strong> se vea afectado como mínimo por 2 <strong>crestas de piedra</strong>, la <strong>resonancia empírea</strong> infligirá un 130% del daño original."
     }
   },
   "constellation2": {
     "name": "Piedra, el origen del jade",
     "description": {
       "0": "Al caer <strong>Lluvia estelar</strong>, otorga un escudo de jade a los personajes en uso cercanos."
+    },
+    "upgradedDescription": {
+      "0": "Al caer <strong>Lluvia estelar</strong>, otorga un escudo de jade a los personajes en uso cercanos.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "2": "Los personajes protegidos por el escudo de jade infligen un 50% más de daño a los enemigos."
     }
   },
   "constellation3": {
@@ -177,6 +202,10 @@
     "description": {
       "0": "Aumenta el AdE de <strong>Lluvia estelar</strong> en un 20%.",
       "1": "Además, aumenta en 2 s la duración de Petrificación de Lluvia estelar."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta el AdE de <strong>Lluvia estelar</strong> en un 20%, en 2 s la duración de Petrificación, y en un 200% su daño.",
+      "1": "Además, al usar la Habilidad Definitiva, <strong>Lluvia estelar</strong>, la Vida de Zhongli aumenta en un 50% durante 15 s."
     }
   },
   "constellation5": {
@@ -191,6 +220,12 @@
     "description": {
       "0": "Cuando el escudo de jade recibe daño, el 40% del daño recibido se convierte en Vida para el personaje en uso.",
       "1": "No se puede recuperar más del 8% de la Vida Máx. del personaje cada vez que se activa el efecto."
+    },
+    "upgradedDescription": {
+      "0": "Cuando el escudo de jade recibe daño, el 40% del daño recibido se convierte en Vida para el personaje en uso.",
+      "1": "No se puede recuperar más del 8% de la Vida Máx. del personaje cada vez que se activa el efecto.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Cuando una cresta de piedra resuene, los personajes bajo el efecto de <strong>unidad lítica</strong> obtendrán el efecto de <strong>esplendor celestial</strong>, de manera que la próxima vez que golpeen a un enemigo, consumirán este efecto para invocar una lanza pétrea que caerá sobre este e infligirá <strong>Daño Geo en el AdE</strong> equivalente al 59% de la Vida de Zhongli. Este efecto puede ocurrir como máximo una vez cada 3.8  s."
     }
   }
 }

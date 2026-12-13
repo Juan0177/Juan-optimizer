@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Arındıran Fısıltılar",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Saldırı</strong>",
+        "1": "Arka arkaya en fazla 5 mızrak saldırısı yapar."
+      },
+      "charged": {
+        "0": "<strong>Yüklü Saldırı</strong>",
+        "1": "İleri atılırken belirli miktarda Dayanıklılık harcar ve önündeki düşmanlara hasar verir."
+      },
+      "plunging": {
+        "0": "<strong>Havadan Saldırı</strong>",
+        "1": "Havadayken dalışa geçerek yere vurur ve yoluna çıkan düşmanlara Alan Hasarı verir."
+      }
+    },
+    "skillParams": {
+      "0": "1 Vuruş Hasarı",
+      "1": "2 Vuruş Hasarı",
+      "2": "3 Vuruş Hasarı",
+      "3": "4 Vuruş Hasarı",
+      "4": "5 Vuruş Hasarı",
+      "5": "Yüklü Saldırı Hasarı",
+      "6": "Yüklü Saldırı Dayanıklılık Maliyeti",
+      "7": "Havadan Saldırı Hasarı",
+      "8": "Havadan Saldırı Hasarı (Alçaktan/Yüksekten)",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Kutsayan Ezgiler",
+    "description": {
+      "0": "Pingmo, Adeptus sanatlarını kullanarak belirli bir Etki Alanını, mevcut aktif karakteri takip eden bir <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Alt Uzay Yaratma</tooltip></strong> diyarı olarak belirler. Bu süre boyunca belirli aralıklarla düşmanların yakınında farklı zihin yapıları oluşturabilen <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muammalar</tooltip></strong> yaratır.",
+      "1": "<br/>",
+      "2": "<strong>Muamma</strong>",
+      "3": [
+        "Mevcut aktif grup üyesi bir Normal, Yüklü veya Havadan Saldırı ile bir düşmana vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Göl Nilüferi</strong> olarak tezahür eder. Bu etki 3 saniyede bir tetiklenebilir. ",
+        "Bir grup üyesi Element Becerisi veya Element Patlaması ile bir düşmana vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Dağ Köşkü</strong> olarak tezahür eder. Bu etki 4 saniyede bir tetiklenebilir.",
+        "Bir <strong>Muamma</strong> tezahür ettiğinde yakındaki düşmanlara <hydro>Su uygular</hydro> ve Pingmo'ya 1 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Arınma</tooltip></strong> kademesi kazandırır."
+      ]
+    },
+    "skillParams": {
+      "0": "Beceri Hasarı",
+      "1": "Biçimlendirilmiş Alan Süresi",
+      "2": "Normal/Yüklü/Havadan Saldırı Hasar Bonusu",
+      "3": "Alan Dışı Element Becerisi ve Patlaması Hasar Artışı",
+      "4": "Arınmada Kullanılan Saldırı",
+      "5": "Delici Hakikat Oluşturma Aralığı",
+      "6": "BS",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Üçlü Gönül Telleri",
+    "description": {
+      "0": "Zither ezgilerini kullanarak \"Kürelerin Hizalanmasının\" gerçek suretiyle tezahür etmesini sağlar. Belirli bir etki alanını, mevcut aktif karakteri takip eden bir <strong>Alt Uzay Aydınlanması</strong> diyarı olarak belirler, <hydro>Su Alan Hasarı</hydro> verir ve Pingmo'ya 3 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Arınma</tooltip></strong> kademesi kazandırır. Alanda Pingmo tarafından önceden oluşturulmuş bir <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Alt Uzay Yaratma</tooltip></strong> diyarı varsa bu <strong>Alt Uzay Aydınlanması</strong> diyarına yükseltilir ve süresi yenilenir.",
+      "1": "<br/>",
+      "2": "<strong>Alt Uzay Aydınlanması</strong> diyarı, <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Alt Uzay Yaratma</tooltip></strong> diyarının bazı özelliklerinin yanında aşağıdaki ek özelliklere de sahiptir:",
+      "3": [
+        "Düşmanların yakınında fazladan 1 <strong>Muamma</strong> oluşturur, bu bir <strong>Zither Ağaç Ezgisi</strong> olarak tezahür eder.",
+        "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muammalar</tooltip></strong> tezahür ettiğinde yakındaki düşmanlara <hydro>Su Alan Hasarı</hydro> verir ve Pingmo'ya 1 <strong>Arınma</strong> kademesi kazandırır."
+      ]
+    },
+    "skillParams": {
+      "0": "Beceri Hasarı",
+      "1": "1. Tür Savaş Alanı Manzara Tetikleme Hasarı",
+      "2": "2. Tür Savaş Alanı Dışı Manzara Tetikleme Hasarı",
+      "3": "3. Tür Pingmo Manzara Tetikleme Hasarı",
+      "4": "Zither Ağaç Ezgisi",
+      "5": "BS",
+      "6": "Enerji Maliyeti",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Bulutların İhtişamı",
+    "description": {
+      "0": "Pingmo dışındaki her Liyueli grup üyesi için tüm <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muammaların</tooltip></strong> oluşma aralığı 0,4sn. ve tezahür tetikleme Bekleme Süresi 0,4sn. azalır. Bu etki en fazla 2 kademe birikebilir."
+    }
+  },
+  "passive2": {
+    "name": "Görkemli Manzara Aydınlatır Herkesi",
+    "description": {
+      "0": "Bir <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muamma</tooltip></strong> tezahür ettiğinde, son 6sn içinde 3 farklı tezahür türünün tümü tetiklenmişse (bu tezahür dahil), Pingmo 10 saniyeliğine <strong>Korunan Panorama</strong> kazanır: Pingmo'nun sahip olduğu her 100 Saldırı için yakındaki tüm grup üyeleri %1,6 Tüm Element Hasarları Bonusu kazanır, bu şekilde en fazla %40 Element Hasarı Bonusu elde edilebilir.",
+      "1": "<br/>",
+      "2": "Ayrıca <strong>Üçlü Gönül Telleri</strong> Element Patlaması kullanıldığında 3 farklı manzara da tezahür etmiş sayılır ve bu durum Pingmo'ya 10 saniyeliğine <strong>Korunan Panorama</strong> sağlar."
+    }
+  },
+  "passive3": {
+    "name": "Diyar Manzaraları",
+    "description": {
+      "0": "Pingmo Peyzaj, Bina veya Dış Mekan türü Dekorasyonlar üretirken kullanılan malzemelerin bir kısmını %100 ihtimalle iade eder."
+    }
+  },
+  "lockedPassive": {
+    "name": "Aydınlanma: Belasavar",
+    "description": {
+      "0": "\"Aydınlanma Günlükleri: Dalgaların Peşinde\" görevi tamamlandıktan sonra, Pingmo aynı anda hem <strong>Işıltılı Yang</strong> hem de <strong>Derin Yin</strong> olarak kabul edilir.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Mutabakat</tooltip></strong>: Pingmo <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Arınma</tooltip></strong> kazandığında diğer Aydınlanmış grup üyelerine de aynı sayıda <strong>Arınma</strong> kademesi verir.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Büyük Mutabakat</tooltip></strong>: Pingmo ve tüm Aydınlanmış grup üyeleri %30 Saldırı kazanır."
+    }
+  },
+  "constellation1": {
+    "name": "Yeryüzünü Adımlayıp Gökleri Haritalamak",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Arınma</tooltip></strong> ile sağlanan maksimum Hasar artışı 3.000'e yükselir.",
+      "1": "Ayrıca bir <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muamma</tooltip></strong> tezahürü, 6sn boyunca Pingmo'nun Saldırısını %10 artırır. 3 kademeye kadar birikebilir. Tezahür eden her manzara Pingmo'ya en fazla 1 kademe sağlayabilir.",
+      "2": "<strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Görkemli Manzara Aydınlatır Herkesi</tooltip></strong> Yükseltme Yeteneği açıldıktan sonra <strong>Korunan Panorama</strong>, Pingmo'ya ek %20 Saldırı sağlar."
+    }
+  },
+  "constellation2": {
+    "name": "Tefekküre Dalıp Yıldızları Aşmak",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Arınma</tooltip></strong> Hasar artırma etkisi artık orijinalinin %150'si kadardır.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Pingmo <strong>Arınma</strong> elde ettiğinde diğer tüm grup üyelerine de aynı sayıda <strong>Arınma</strong> kademesi kazandırır (yalnızca Aydınlanmış Karakterlerle sınırlı değil)."
+    }
+  },
+  "constellation3": {
+    "name": "Çiçeklerin Arasında, Geri Dönen Bulutlar Beni Tanımaz",
+    "description": {
+      "0": "<strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Kutsal Ezgiler</tooltip></strong> seviyesini 3 artırır.",
+      "1": "Maksimum yükseltme seviyesi 15'tir."
+    }
+  },
+  "constellation4": {
+    "name": "Bereketli Suları Dalgalandıran Rüzgarlar",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Muammalar</tooltip></strong> tezahür ettiğinde 6 saniyeliğine yakındaki rakiplerin Savunmasını %30 azaltır."
+    }
+  },
+  "constellation5": {
+    "name": "Çağlar Değişse De Ben Özgür Kalırım",
+    "description": {
+      "0": "<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Üçlü Gönül Telleri</tooltip></strong> seviyesini 3 artırır.",
+      "1": "Maksimum yükseltme seviyesi 15'tir."
+    }
+  },
+  "constellation6": {
+    "name": "Geçmişi ve Bugünü Gözeten Güneş ile Ay",
+    "description": {
+      "0": "Bir grup üyesi <strong>Arınma</strong> kazandığında, sonraki 3sn boyunca Kritik Hasarı %100 artar. <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Üçlü Gönül Telleri</tooltip></strong> Element Patlaması kullanıldıktan sonraki 8sn boyunca Pingmo <hydro>Su Tesiri</hydro> kazanır ve Normal Saldırılarının düşmanlara verdiği Hasar, Saldırısının %360'ı kadar artar. Bu etki, Pingmo'nun Normal Saldırıları düşmanlara 7 defa Hasar verdikten sonra kaldırılır."
+    }
+  }
+}

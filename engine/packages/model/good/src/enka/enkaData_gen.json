@@ -588,12 +588,26 @@
       30502,
       30505
     ],
+    "Pingmo": [
+      10000142,
+      14201,
+      11421,
+      11422,
+      11425
+    ],
     "Prune": [
       10000132,
       13201,
       11321,
       11322,
       11325
+    ],
+    "Qingping": [
+      10000144,
+      14401,
+      11441,
+      11442,
+      11443
     ],
     "Qiqi": [
       10000035,
@@ -971,6 +985,7 @@
   },
   "weapons": {
     "Absolution": 11515,
+    "AdeptalMelody": 13518,
     "Akuoumaru": 12416,
     "AlleyHunter": 15410,
     "AmenomaKageuchi": 11414,
@@ -1062,6 +1077,7 @@
     "Frostbreath": 13435,
     "FruitfulHook": 12430,
     "FruitOfFulfillment": 14417,
+    "GeoContract": 13519,
     "GestOfTheMightyWolf": 12515,
     "GoldenFrostboundOath": 15516,
     "HakushinRing": 14414,

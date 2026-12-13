@@ -603,45 +603,43 @@
     }
   },
   "11470001": {
-    "name": "test兴奋值",
+    "name": "Will to Cleanse",
     "description": {
-      "0": "test船锚存在期间，Danica akan mengumpulkan <strong>Nilai Antusias</strong>. Nilai Antusias dapat diperoleh dengan cara berikut:",
+      "0": "Selama <strong>Storm Anchor</strong> aktif, Danica akan mengakumulasi <strong>Will to Cleanse</strong>. Will to Cleanse dapat diperoleh dengan cara berikut:",
       "1": [
-        " Saat Danica berada di belakang layar, setiap serangan <electro>Electro</electro> atau <cryo>Cryo</cryo> dari Karakter aktif di party yang mengenai musuh memberikan 50 poin, maksimal terpicu sekali setiap 0,1 detik;",
-        " Saat Danica berada di lapangan, setiap Normal Attack jangkar khusus yang mengenai musuh memberikan 25 poin, dengan maksimal perolehan Nilai Antusias satu kali per rangkaian Normal Attack melalui cara ini."
+        "Saat Danica berada di luar medan pertempuran, ia akan memperoleh 50 poin Will to Cleanse ketika serangan <electro>Electro</electro> atau <cryo>Cryo</cryo> milik Karakter aktif dalam party mengenai musuh. Cara ini hanya dapat terpicu sekali setiap 0,1 detik.",
+        "Saat Danica berada di medan pertempuran, menggunakan <strong>Storm Anchor</strong> untuk melancarkan Normal Attack dan mengenai musuh akan memberikan 25 poin Will to Cleanse. Setiap serangan dalam satu rangkaian Normal Attack hanya dapat memberikan Will to Cleanse satu kali dengan cara ini."
       ],
       "2": "<br/>",
-      "3": "Selain itu, saat Danica berada dalam status <strong>Defense Maid</strong>, Danica hanya dapat memperoleh Nilai Antusias melalui serangan <electro>Electro</electro> atau <cryo>Cryo</cryo> dari Karakter aktif di party yang mengenai musuh; saat berada dalam status <strong>Battle Maid</strong>, Danica hanya dapat memperoleh Nilai Antusias melalui <strong>Normal Attack jangkar khusus</strong> yang mengenai musuh.",
+      "3": "Selain itu, saat Danica berada dalam wujud <strong>Maid: Royal Guard</strong>, dia hanya dapat memperoleh Will to Cleanse melalui serangan <electro>Electro</electro> atau <cryo>Cryo</cryo> dari Karakter aktif lain dalam party yang mengenai musuh. Saat berada dalam wujud <strong>Maid: Cleaner</strong>, dia hanya dapat memperoleh Will to Cleanse melalui Normal Attack menggunakan <strong>Storm Anchor</strong> yang mengenai musuh.",
       "4": "<br/>",
-      "5": "Saat Nilai Antusias mencapai batas maksimum 100 poin, Danica dapat menggunakan seluruh Nilai Antusias untuk melancarkan Elemental Skill Khusus <strong>「Point Man's Horn E2」</strong> atau <strong>「在场技E2」</strong>, lalu memasuki <strong>Mode Maid</strong> yang sesuai berdasarkan cara melancarkannya."
+      "5": "Saat Will to Cleanse mencapai batas maksimum 100 poin, Danica dapat mengonsumsi seluruh Will to Cleanse untuk melancarkan Elemental Skill Khusus yang sesuai, tergantung apakah dirinya sedang berada di medan pertempuran atau tidak, lalu memasuki wujud <strong>Attendant Form</strong> yang sesuai."
     }
   },
   "11470002": {
-    "name": "test\"Point Man's Horn E2\"",
+    "name": "Will to Protect",
     "description": {
-      "0": "testDanica mengayunkan rantai jangkar untuk mendekati musuh dengan cepat, lalu menghantam tanah dengan jangkar kapal, menyebabkan <electro>Electro DMG Area</electro> yang dianggap sebagai reaksi Stellar-Conduct.",
-      "1": "<br/>",
-      "2": "Setelah melancarkan, Danica memasuki mode <strong>Defense Maid</strong> dan mendapatkan efek berikut:",
-      "3": [
-        "Menyegarkan Durasi jangkar kapal;",
-        "Memberikan Perisai kepada Karakter aktif dalam party saat ini, Perisai akan bertahan hingga keluar dari mode Defense Maid, ketahanan DMG-nya mendapat manfaat dari ATK Danica, dan memiliki 250% pertahanan terhadap Electro DMG."
-      ]
+      "0": "Elemental Skill Khusus yang dilancarkan ketika berganti Karakter aktif ke Danica saat jumlah <strong>Will to Cleanse</strong> telah dikumpulkan hingga maksimum.",
+      "1": "Skill ini akan mengakibatkan <electro>Electro DMG Area</electro> yang dianggap sebagai DMG reaksi Stellar-Conduct, mengulang durasi <strong>Storm Anchor</strong>, dan menciptakan Royal Aegis. Jumlah DMG yang dapat ditahan oleh Royal Aegis didasarkan pada ATK Danica. Perisai ini memiliki 250% ketahanan terhadap <electro>Electro DMG</electro> dan aktif hingga Danica keluar dari wujud <strong>Maid: Royal Guard</strong>."
     }
   },
   "11470003": {
-    "name": "test「在场技E2」",
+    "name": "Will to Purge",
     "description": {
-      "0": "testMemutar rantai jangkar untuk mendekat ke musuh dengan cepat, lalu menghantam tanah dengan jangkar kapal, menyebabkan <electro>DMG AoE Electro</electro> besar yang dianggap sebagai reaksi Stellar-Conduct.",
-      "1": "<br/>",
-      "2": "Setelah melancarkan skill ini, Danica memasuki <strong>Maid Tempur</strong>, dan mendapatkan efek berikut: Setiap kali melancarkan \"Skill Lapangan E2\", <strong>Normal Attack Jangkar Istimewa</strong> putaran berikutnya akan melewati satu segmen Normal Attack, maksimal hingga segmen Normal Attack terakhir.",
-      "3": "<br/>",
-      "4": "Setelah melancarkan <strong>\"Skill Lapangan E2\"</strong> sebanyak 5 kali, Danica akan keluar dari <strong>Maid Tempur</strong> dan menghancurkan jangkar kapal."
+      "0": "Elemental Skill Khusus yang dapat dilancarkan saat Danica berada di medan pertempuran jika <strong>Will to Cleanse</strong> sudah dikumpulkan hingga batas maksimum.",
+      "1": "Skill ini mengakibatkan <electro>Electro DMG Area</electro> yang dianggap sebagai DMG reaksi Stellar-Conduct."
     }
   },
   "11470004": {
-    "name": "testMaid Defense",
+    "name": "Attendant Form",
     "description": {
-      "0": "testStatus yang dimasuki Danica setelah melancarkan Elemental Skill Khusus<strong>「Point Man's Horn E2」</strong>. Saat berada dalam status ini, akan memberikan Perisai kepada Karakter aktif, dan memperbarui Durasi <strong>Jangkar Kapal</strong>."
+      "0": "Danica akan memasuki wujud khusus yang sesuai setelah melancarkan Elemental Skill Khusus dengan jumlah <strong>Will to Cleanse</strong> yang diakumulasi hingga batas maksimum.",
+      "1": "Danica akan memasuki wujud <strong>Maid: Royal Guard</strong> setelah melancarkan Elemental Skill Khusus <strong>Will to Protect</strong> saat berganti Karakter aktif ke Danica.",
+      "2": "Danica akan memasuki wujud <strong>Maid: Cleaner</strong> setelah melancarkan Elemental Skill Khusus <strong>Will to Purge</strong> saat sedang berada di medan pertempuran.",
+      "3": "Saat dalam wujud<strong>Attendant Form</strong>, tidak akan bisa memasuki wujud <strong>Attendant Form</strong> yang lain lagi selama durasi <strong>Storm Anchor</strong> kali ini.",
+      "4": "<br/>",
+      "5": "<strong>Maid: Royal Guard</strong>: Saat memasuki wujud ini, durasi <strong>Storm Anchor</strong> akan diulang.",
+      "6": "<strong>Maid: Cleaner</strong>: Saat berada dalam wujud ini, setiap kali melancarkan Elemental Skill Khusus <strong>Will to Purge</strong>, maka Normal Attack yang dilancarkan dengan mengayunkan <strong>Storm Anchor</strong> akan melewati satu tahap serangan, hingga maksimum tiga tahap serangan pertama. Setelah melancarkan Elemental Skill Khusus <strong>Will to Purge</strong> sebanyak 5 kali, maka <strong>Storm Anchor</strong> akan hancur dan Danica akan keluar dari wujud ini."
     }
   },
   "11470005": {
@@ -651,50 +649,50 @@
     }
   },
   "11490001": {
-    "name": "Transcendence and Blessings",
+    "name": "Blessing",
     "description": {
-      "0": "Saat melancarkan Elemental Skill <strong>Polestar's Divine Judgment</strong>, Anastasya akan melepaskan otoritasnya dengan cara yang berbeda dan memperoleh berkat__ yang berbeda berdasarkan <strong>Mode Tekan</strong> atau <strong>Mode Tahan</strong>",
+      "0": "Saat melancarkan Elemental Skill <strong>Polestar's Divine Judgment</strong>, Anastasya akan melepaskan kekuatannya dengan cara yang berbeda, dan memperoleh Blessing yang berbeda juga berdasarkan Mode Tekan atau Mode Tahan",
       "1": [
-        "<strong>Mode Tekan</strong>: memberikan berkat <strong>Love</strong>.",
-        "<strong>Mode Tahan</strong>: memberikan berkat <strong>Honor</strong>."
+        "<strong>Mode Tekan</strong>: memberikan Blessing of <strong>Love</strong>.",
+        "<strong>Mode Tahan</strong>: memberikan Blessing of <strong>Honor</strong>."
       ],
       "2": "<br/>",
-      "3": "Saat berada dalam dua berkat tersebut, Anastasya dapat melancarkan Elemental Burst yang sesuai dengan berkatnya dan dapat menggunakan otoritas <strong>segel</strong> dengan cara yang berbeda.",
-      "4": "Saat tidak mendapatkan berkat <strong>Honor</strong>, Anastasya akan selalu memiliki berkat <strong>Love</strong>."
+      "3": "Saat memiliki salah satu dari Blessing di atas, Anastasya dapat melancarkan Elemental Burst yang sesuai dengan Blessing-nya dan dapat menggunakan kekuatan <strong>Sealing</strong>-nya dengan cara yang berbeda.",
+      "4": "Anastasya selalu terhitung sedang memiliki Blessing of <strong>Love</strong> saat tidak sedang memiliki Blessing of <strong>Honor</strong>."
     }
   },
   "11490002": {
-    "name": "Penyegelan__",
+    "name": "Sealing",
     "description": {
-      "0": "Status khusus yang diberikan kepada Karakter saat Anastasya melancarkan Elemental Burst. Karakter yang berada dalam status tersegel tidak dapat diganti ke medan pertempuran.",
-      "1": "Durasi awal penyegelan sama dengan durasi Elemental Burst yang terkait. Sisa durasi penyegelan dapat dikurangi dengan cara tertentu.",
+      "0": "Status khusus yang diberikan kepada Karakter saat Anastasya melancarkan Elemental Burst. Karakter yang berada dalam status Sealed tidak dapat diganti ke medan pertempuran olehmu sendiri.",
+      "1": "Durasi awal status Sealed sama dengan durasi Elemental Burst yang terkait. Sisa durasi status Sealed dapat dikurangi dengan cara-cara tertentu.",
       "2": "<br/>",
-      "3": "Anastasya akan melancarkan Elemental Burst berdasarkan <strong>berkah</strong> yang dimiliki Anastasya dan menggunakan otoritas penyegelan dengan cara yang berbeda. Jika berkat yang dimiliki Anastasya adalah:",
+      "3": "Anastasya akan melancarkan Elemental Burst berbeda berdasarkan jenis <strong>Blessing</strong> yang dimilikinya, dan ia juga dapat memanfaatkan kekuatan Sealing-nya dengan cara yang berbeda. Jika Blessing yang dimiliki Anastasya adalah:",
       "4": [
-        "<strong>Love</strong>: Saat Anastasya meninggalkan medan pertempuran, ia akan menyegel dirinya sendiri. Saat seluruh Karakter sekitar di dalam party mengakibatkan DMG reaksi Stellar Glimmer, sisa durasi penyegelan akan berkurang. Beberapa saat setelah penyegelan berakhir, Anastasya akan melancarkan Elemental Skill pembukaan skill khusus saat ia kembali ke medan pertempuran.<strong>Palestar Edict: Triumph</strong> .",
-        "<strong>Honor</strong>: Anastasya akan menyegel hingga tiga Karakter lain dalam party. Saat Anastasya melakukan Normal Attack, sisa durasi penyegelan dapat dikurangi. Beberapa saat setelah penyegelan berakhir, setelah pertama kali menekan Karakter yang terkait, Karakter tersebut tidak memasuki medan pertempuran, melainkan akan melancarkan Elemental Skill pembukaan segel khusus <strong>Palestar Edict: Doom</strong>."
+        "<strong>Love</strong>: Saat Anastasya meninggalkan medan pertempuran, ia sendiri akan memasuki status Sealed. Sisa durasi status Sealed ini akan berkurang saat Karakter sekitar di dalam party mengakibatkan DMG reaksi Stellar Glimmer. Selama beberapa saat setelah status Sealed-nya berakhir, berganti Karakter aktif ke Anastasya akan membuatnya melancarkan Unsealing Elemental Skill khusus <strong>Palestar Edict: Triumph</strong> saat ia masuk ke medan pertempuran.",
+        "<strong>Honor</strong>: Anastasya akan melakukan Sealing pada maksimum tiga Karakter lain dalam party. Saat Anastasya melakukan Normal Attack, sisa durasi status Sealed-nya akan berkurang. Selama beberapa saat setelah status Sealed berakhir, berganti ke Karakter tersebut untuk pertama kalinya tidak akan membuatnya memasuki medan pertempuran, melainkan akan melancarkan Unsealing Elemental Skill khusus <strong>Palestar Edict: Doom</strong>."
       ]
     }
   },
   "11490003": {
     "name": "Palestar Edict: Triumph",
     "description": {
-      "0": "Skill ini adalah Elemental Skill khusus yang dipicu saat Anastasya diganti memasuki medan pertempuran setelah status penyegelannya berakhir. Mengakibatkan Cryo DMG Area terhadap musuh di sekitar, DMG ini dianggap sebagai DMG reaksi Stellar-Conduct.",
-      "1": "<strong>Radiance: Stellar Glimmer</strong>: DMG di atas diubah menjadi Cryo DMG Area yang dianggap sebagai DMG reaksi Stellar Glimmer."
+      "0": "Skill ini adalah Elemental Skill khusus yang dipicu saat Anastasya diganti memasuki medan pertempuran setelah status Sealed-nya berakhir. Mengakibatkan <cryo>Cryo DMG Area</cryo> terhadap musuh di sekitar, dan DMG ini dianggap sebagai DMG reaksi Stellar-Conduct.",
+      "1": "<strong>Radiance: Stellar Glimmer</strong>: DMG di atas diubah menjadi <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar Glimmer."
     }
   },
   "11490004": {
     "name": "Palestar Edict: Doom",
     "description": {
-      "0": "Setelah efek penyegelan Karakter lain dalam party berakhir, selama jangka waktu tertentu setelah menekan Karakter terkait untuk pertama kalinya, Karakter tersebut tidak akan memasuki medan pertempuran, melainkan akan melancarkan Elemental Skill Khusus tersebut.",
-      "1": "<strong>Palestar Edict: Doom</strong> terdiri dari tiga tahap. Saat pertama kali menekan Karakter terkait atau menekan Elemental Skill, ketiga serangan akan dilancarkan secara berurutan.",
+      "0": "Selama beberapa saat setelah status Sealed Karakter lain dalam party berakhir, menekan Karakter yang bersangkutan untuk pertama kalinya tidak akan menukarnya masuk ke medan pertempuran, melainkan akan melancarkan Elemental Skill Khusus ini.",
+      "1": "<strong>Palestar Edict: Doom</strong> terdiri dari tiga tahap. Menekan Karakter yang bersangkutan untuk pertama kalinya atau menekan Elemental Skill berikutnya akan melancarkan tiga tahap serangan secara berurutan.",
       "2": [
-        "Tahap pertama: menggunakan <strong>Blessed Armament: Dekhomenon</strong> untuk melakukan tebasan beruntun dan mengakibatkan beberapa kali <cryo>Cryo DMG Area</cryo> yang tidak bisa ditimpa Elemental Infusion lainnya dan dianggap sebagai DMG Elemental Skill, lalu mengakibatkan satu kali <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar-Conduct.",
-        "Tahap kedua: melompat ke depan dan melakukan satu kali tebasan, mengakibatkan <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar-Conduct.",
-        " Tahap ketiga: menembakkan <strong>Blessed Armament</strong> sebagai anak panah, mengakibatkan <cryo>Cryo DMG Area</cryo> yang lebih kuat dan dianggap sebagai DMG reaksi Stellar-Conduct, lalu mengakhiri efek <strong>The Evernight Yields to Dawn</strong>."
+        "Tahap Pertama: Melancarkan serangkaian tebasan dengan <strong>Blessed Spear: Dolgomernoye</strong>, mengakibatkan <cryo>Cryo DMG Area</cryo> beberapa kali yang tidak bisa ditimpa Elemental Infusion lainnya dan dihitung sebagai DMG Elemental Skill. Serangan terakhirnya juga mengakibatkan <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar-Conduct.",
+        "Tahap Kedua: Menebas satu kali dan mengakibatkan <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar-Conduct.",
+        "Tahap Ketiga: Menembakkan <strong>Blessed Spear</strong> sebagai anak panah untuk mengakibatkan <cryo>Cryo DMG Area</cryo> yang lebih kuat dan dianggap sebagai DMG reaksi Stellar-Conduct. Efek penghentian durasi Blessing juga akan berakhir."
       ],
       "3": "<br/>",
-      "4": "<strong>Radiance: Stellar Glimmer</strong>: DMG reaksi Stellar-Conduct yang disebutkan di atas diubah menjadi <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar Glimmer."
+      "4": "<strong>Radiance: Stellar Glimmer</strong>: Semua DMG reaksi Stellar-Conduct di atas berubah menjadi <cryo>Cryo DMG Area</cryo> yang dianggap sebagai DMG reaksi Stellar Glimmer terkait."
     }
   },
   "11490005": {
@@ -731,6 +729,70 @@
         "Saat melancarkan Elemental Skill <strong>Active Defense: Bastion Charge</strong>.",
         "Setelah membuka Talenta Ascension \"Advance With the Creeping Barrage\", selama durasi Elemental Burst <strong>Focused Fire: Lightning Salvo</strong> aktif dan ada serangan Karakter aktif di sekitar dalam party dengan jenis elemen <electro>Electro</electro> yang mengenai musuh."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Accord",
+    "description": {
+      "0": "Saat party memiliki setidaknya satu Karakter <strong>Radiant Yang</strong> dan setidaknya satu Karakter <strong>Profound Yin</strong> secara bersamaan, Karakter Enlightened dalam party akan mendapatkan efek <strong>Accord</strong>, yang semakin memperkuat beberapa skill dan Talenta mereka."
+    }
+  },
+  "11420002": {
+    "name": "Grand Accord",
+    "description": {
+      "0": "Saat Karakter <strong>Radiant Yang</strong> atau <strong>Profound Yin</strong> melancarkan Elemental Skill atau Elemental Burst, jika Karakter lain dengan karakteristik Enlightenment yang berlawanan juga telah melancarkan Elemental Skill atau Elemental Burst dalam X detik sebelumnya, Karakter dalam party akan mendapatkan efek <strong>Grand Accord</strong> selama 30 detik, yang memperkuat beberapa skill dan Talenta mereka lebih lanjut. Efek ini dapat terpicu maksimum sekali setiap 18 detik."
+    }
+  },
+  "11420003": {
+    "name": "Enigma",
+    "description": {
+      "0": "Benda ciptaan khusus yang digunakan untuk membentuk wujud batin yang berbeda-beda. Setelah melancarkan Elemental Skill <strong>Sanctifying Strains</strong> atau Elemental Burst <strong>Threefold Heart-Strings</strong>, Pingmo akan membentuk alam khusus yang sesuai, lalu secara berkala menciptakan <strong>Enigma</strong> di dalam alam tersebut.",
+      "1": "<br/>",
+      "2": "<strong>Enigma</strong> dapat dimanifestasikan menjadi tiga pemandangan yang berbeda, yaitu:",
+      "3": [
+        "<strong>Lake Lotus</strong>: Saat Karakter aktif dalam party mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Lake Lotus</strong>. Efek ini dapat terpicu maksimum sekali setiap 3 detik.",
+        "<strong>Mountain Pavilion</strong>: Saat Karakter dalam party mengenai musuh dengan Elemental Skill atau Elemental Burst, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Mountain Pavilion</strong>. Efek ini dapat terpicu maksimum sekali setiap 4 detik.",
+        "<strong>Arbored Zithersong</strong>: Setelah Pingmo melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, ia akan secara berkala menciptakan satu <strong>Enigma</strong> yang langsung dimanifestasikan menjadi <strong>Arbored Zithersong</strong>."
+      ],
+      "4": "<br/>",
+      "5": "Saat <strong>Enigma</strong> termanifestasi, ia akan memberikan <hydro>efek Hydro</hydro> kepada musuh di sekitar dan membuat Pingmo memperoleh satu lapis efek <strong>Cleansing</strong> yang meningkatkan DMG Normal Attack, Charged Attack, dan Plunging Attack saat berada di medan pertempuran, atau DMG Elemental Skill dan Elemental Burst saat berada di dalam party namun sedang tidak berada di medan pertempuran."
+    }
+  },
+  "11420004": {
+    "name": "Sub-Space Creation",
+    "description": {
+      "0": "Sebuah area khusus yang tercipta setelah melancarkan Elemental Skill <strong>Sanctifying Strains</strong>. Area ini akan mengikuti pergerakan Karakter aktif dan secara berkala menciptakan <strong>Enigma</strong> di dekat musuh.",
+      "1": "<br/>",
+      "2": "Setelah melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, akan tercipta alam <strong>Sub-Space Creation</strong> dengan tingkatan lebih tinggi, yang secara berkala menciptakan satu <strong>Enigma</strong> tambahan di dekat musuh yang langsung termanifestasi, dan membuat <strong>Enigma</strong> mengakibatkan <hydro>Hydro DMG Area</hydro> pada musuh saat dimanifestasikan."
+    }
+  },
+  "11420005": {
+    "name": "Cleansing",
+    "description": {
+      "0": "Ketika Karakter aktif yang memiliki <strong>Cleansing</strong> mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, atau ketika Karakter yang tidak berada di medan pertempuran melancarkan Elemental Skill dan Elemental Burst yang mengenai musuh, maka 1 lapis <strong>Cleansing</strong> akan dikonsumsi, dan DMG yang diakibatkan meningkat berdasarkan ATK Pingmo sendiri saat ini. Efek <strong>Cleansing</strong> berlangsung selama 20 detik dan dapat ditumpuk sampai 5 lapis. Ketika satu kali DMG mengenai beberapa musuh sekaligus, jumlah lapisan yang dikonsumsi disesuaikan dengan jumlah musuh yang terkena. Untuk setiap Karakter dalam party yang memiliki efek <strong>Cleansing</strong>, jumlah lapisan yang terkonsumsi akan dihitung secara terpisah."
+    }
+  },
+  "11440001": {
+    "name": "White Stone",
+    "description": {
+      "0": "Saat serangan Karakter aktif terdekat di dalam party mengenai musuh yang berada di dalam <strong>Game Board</strong>, atau saat serangan Karakter yang tidak berada di medan pertempuran mengenai musuh tersebut, Qingping akan menjatuhkan satu <strong>White Stone</strong> ke dalam <strong>Game Board</strong>. Kedua cara untuk menjatuhkan <strong>White Stone</strong> memiliki cooldown yang dihitung terpisah.",
+      "1": "Saat terdapat setidaknya 4 <strong>White Stone</strong> di dalam <strong>Game Board</strong>, Qingping akan mengonsumsi 4 <strong>White Stone</strong> dan memicu serangan <strong>Capture</strong>, yang mengakibatkan <cryo>Cryo DMG Area</cryo>."
+    }
+  },
+  "11440002": {
+    "name": "Black Stone",
+    "description": {
+      "0": "Efek khusus yang diberikan Qingping kepada musuh saat musuh memasuki <strong>Game Board</strong>.",
+      "1": "Saat serangan <strong>Capture</strong> mengenai musuh yang terkena efek ini, Black Stone akan dihapus dan DMG yang diakibatkan serangan tersebut akan meningkat. Selama durasi <strong>Game Board</strong>, setiap musuh hanya dapat menerima efek <strong>Black Stone</strong> maksimum satu kali."
+    }
+  },
+  "11440003": {
+    "name": "Game Board",
+    "description": {
+      "0": "Area khusus yang tercipta setelah Qingping melancarkan Elemental Skill <strong>Battle for the Throne</strong>.",
+      "1": "Qingping akan menjatuhkan <strong>White Stone</strong> atau <strong>Black Stone</strong> di dalamnya berdasarkan kondisi yang berbeda-beda.",
+      "2": "Setelah Qingping menjatuhkan setidaknya 4 <strong>White Stone</strong>, ia akan mengonsumsi 4 <strong>White Stone</strong> dan memicu serangan <strong>Capture</strong> yang mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika musuh sedang berada di bawah pengaruh <strong>Black Stone</strong>, maka DMG yang diakibatkan oleh serangan ini juga akan meningkat.",
+      "3": "Di medan pertempuran hanya bisa terdapat 1 <strong>Game Board</strong> yang diciptakan oleh Qingping sendiri."
     }
   }
 }

@@ -198,3 +198,58 @@ describe('Illuga C4', () => {
     expect(zibaiDef(4, true)).toBeCloseTo(without + 200, 6)
   })
 })
+
+describe('Zhongli (7.4 beta: Enlightened)', () => {
+  it('C2 Accord: the Jade Shield’s 50% DMG goes to the character it protects, the active one only', () => {
+    const members: CharacterKey[] = ['Zhongli', 'Yelan']
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of members)
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: key === 'Zhongli' ? 2 : 0,
+      })
+    for (const [location, key] of [
+      ['Zhongli', 'WhiteTassel'],
+      ['Yelan', 'Slingshot'],
+    ] as const)
+      database.weapons.new({
+        key,
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location,
+        lock: false,
+      })
+    const teamId = database.teams.new({
+      loadoutData: members.map((k) => ({
+        teamCharId: database.teamChars.new(k, {}),
+      })) as LoadoutDatum[],
+    })
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Zhongli hE -> Yelan N1 W1',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+      constellations: { Zhongli: 2 },
+      repeats: 1,
+      keep: 'all',
+    })
+    const n1 = rotationAttacks(sim).Yelan!.find(
+      (a) => a.path.join('.') === 'normal.0'
+    )!
+    const allDmg = (onField: CharacterKey) =>
+      attackHitData(database, teamId, 'F', {
+        attack: { ...n1, onField },
+        characterKey: 'Yelan',
+        onField,
+      })!.target.get(input.total.all_dmg_).value
+    expect(allDmg('Yelan')).toBeCloseTo(0.5)
+    // (off the field, the Jade Shield is not on her)
+    expect(allDmg('Zhongli')).toBe(0)
+  })
+})

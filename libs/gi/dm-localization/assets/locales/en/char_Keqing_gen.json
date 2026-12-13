@@ -19,6 +19,21 @@
         "1": "Plunges from mid-air to strike the ground below, damaging opponents along the path and dealing AoE DMG upon impact."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Performs up to 5 rapid strikes."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Consumes a certain amount of Stamina to unleash 2 rapid sword strikes.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 <strong>Sublime Starslash</strong> against said opponent, dealing <strong>Electro DMG</strong>."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Plunges from mid-air to strike the ground below, damaging opponents along the path and dealing AoE DMG upon impact."
+      }
+    },
     "skillParams": {
       "0": "1-Hit DMG",
       "1": "2-Hit DMG",
@@ -27,9 +42,9 @@
       "4": "5-Hit DMG",
       "5": "Charged Attack DMG",
       "6": "Charged Attack Stamina Cost",
-      "7": "Plunge DMG",
-      "8": "Low/High Plunge DMG",
-      "9": "",
+      "7": "Charged Attack Stamina Cost",
+      "8": "Plunge DMG",
+      "9": "Low/High Plunge DMG",
       "10": "",
       "11": "",
       "12": "",
@@ -49,9 +64,9 @@
       "4": "{{5, percent(fixed: 1)}}%",
       "5": "{{6, percent(fixed: 1)}}%+{{7, percent(fixed: 1)}}%",
       "6": "{{8, fixed(fixed: 1)}}",
-      "7": "{{9, percent(fixed: 1)}}%",
-      "8": "{{10, percent}}%/{{11, percent}}%",
-      "9": "",
+      "7": "{{9, fixed(fixed: 1)}}",
+      "8": "{{10, percent(fixed: 1)}}%",
+      "9": "{{11, percent}}%/{{12, percent}}%",
       "10": "",
       "11": "",
       "12": "",
@@ -191,6 +206,9 @@
     "name": "Aristocratic Dignity",
     "description": {
       "0": "When casting <strong>Starward Sword</strong>, Keqing's CRIT Rate is increased by 15%, and her Energy Recharge is increased by 15%. This effect lasts for 8s."
+    },
+    "upgradedDescription": {
+      "0": "When casting <strong>Starward Sword</strong>, Keqing's CRIT Rate is increased by 15%, her Elemental Mastery by 80, and her Energy Recharge by 15%. This effect lasts for 8s."
     }
   },
   "passive3": {
@@ -199,10 +217,21 @@
       "0": "When dispatched on an expedition in Liyue, time consumed is reduced by 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jademorn",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Lightning Stiletto from Keqing's Elemental Skill <strong>Stellar Restoration</strong> also applies <strong>Thunderbrand</strong> for 10s to opponents it hits. When the final strike of her Elemental Burst <strong>Starward Sword</strong> hits an opponent affected by <strong>Thunderbrand</strong>, she unleashes a <strong>Sublime Starslash</strong> attack against them, dealing <electro>Electro DMG</electro> equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. If the opponent is not affected by <strong>Thunderbrand</strong>, the final strike applies <strong>Thunderbrand</strong> to them instead.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Greater Accord</strong></tooltip>: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
+    }
+  },
   "constellation1": {
     "name": "Thundering Might",
     "description": {
       "0": "Recasting <strong>Stellar Restoration</strong> while a Lightning Stiletto is present causes Keqing to deal 50% of her ATK as <electro>AoE Electro DMG</electro> at the start point and terminus of her Blink."
+    },
+    "upgradedDescription": {
+      "0": "Recasting the Elemental Skill <strong>Stellar Restoration</strong> while a Lightning Stiletto is present causes Keqing to deal 50% of her ATK as <electro>AoE Electro DMG</electro> at the start point and terminus of her Blink.",
+      "1": "After Keqing applies <strong>Thunderbrand to an opponent</strong>, she gains 15% <electro>Electro DMG Bonus</electro> for 10s."
     }
   },
   "constellation2": {
@@ -210,6 +239,10 @@
     "description": {
       "0": "When Keqing's Normal and Charged Attacks hit opponents affected by <electro>Electro</electro>, they have a 50% chance of producing an Elemental Particle.",
       "1": "This effect can only occur once every 5s."
+    },
+    "upgradedDescription": {
+      "0": "When Keqing's Normal and Charged Attacks hit an opponent affected by <electro>Electro</electro>, there is a 100% chance of generating a Elemental Particle. This effect can trigger once every 5s.",
+      "1": "Additionally, when the first strike of the Elemental Burst <strong>Starward Sword</strong> hits an opponent, if that opponent is affected by <strong>Thunderbrand</strong>, Keqing will use 1 instance of <strong>Sublime Starslash</strong> on this opponent. If the opponent is not affected by <strong>Thunderbrand</strong>, she will instead apply <strong>Thunderbrand</strong> to them."
     }
   },
   "constellation3": {
@@ -223,6 +256,11 @@
     "name": "Attunement",
     "description": {
       "0": "For 10s after Keqing triggers an <electro>Electro-related Elemental Reaction</electro>, her ATK is increased by 25%."
+    },
+    "upgradedDescription": {
+      "0": "Keqing ATK increases by 25% within 10s after she triggers a <electro>Electro-related reaction</electro>.",
+      "1": "After an off-field character's attacks hit an opponent affected by <strong>Thunderbrand</strong>, Keqing's Normal and Charged Attack DMG increases by 20% for 10s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20%."
     }
   },
   "constellation5": {
@@ -236,6 +274,10 @@
     "name": "Tenacious Star",
     "description": {
       "0": "When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains a 6% <electro>Electro DMG Bonus</electro> for 8s.",
+      "1": "Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities."
+    },
+    "upgradedDescription": {
+      "0": "When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains a 6% <electro>Electro DMG Bonus</electro> and 6% CRIT DMG increase for 8s.",
       "1": "Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities."
     }
   }

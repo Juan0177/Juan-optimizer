@@ -59,6 +59,26 @@ export const isSetRule = (key: string): key is ArtSetRuleKey =>
   (artSetRuleKeys as readonly string[]).includes(key)
 
 /**
+ * Optimization targets from the team's rotation (Team optimize's): the team's DPS, or the
+ * member's own hits' DPS
+ */
+export const teamRotationTargets = {
+  team: ['teamRotation', 'team'],
+  member: ['teamRotation', 'member'],
+} as const satisfies Record<string, readonly string[]>
+
+export type TeamRotationScope = keyof typeof teamRotationTargets
+
+/** Which rotation target `target` is, if it is one */
+export function teamRotationScope(
+  target: readonly string[] | undefined
+): TeamRotationScope | undefined {
+  if (target?.length !== 2 || target[0] !== teamRotationTargets.team[0])
+    return undefined
+  return target[1] === 'team' || target[1] === 'member' ? target[1] : undefined
+}
+
+/**
  * The set every build wears 4 pieces of: the only one left on (its 4-piece bonus allowed), every
  * other set's bonuses turned off. Its builds then hold at most one piece of another set. With
  * `owned` (the sets the inventory has pieces of), a set left on that none are of does not count.

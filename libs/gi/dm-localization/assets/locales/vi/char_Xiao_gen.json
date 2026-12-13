@@ -120,6 +120,12 @@
     "description": {
       "0": "Trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>, tất cả sát thương Xiao gây ra tăng 5%. Sau đó, trong thời gian duy trì của kỹ năng, mỗi 3s, sát thương gây ra sẽ tăng thêm 5%.",
       "1": "Tối đa nhận 25% sát thương tăng thêm."
+    },
+    "upgradedDescription": {
+      "0": "Trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>, tất cả sát thương Xiao gây ra tăng 5%. Sau đó, trong thời gian duy trì của kỹ năng, mỗi 3s, sát thương gây ra sẽ tăng thêm 5%.",
+      "1": "Trong thời gian duy trì trạng thái <strong>Vũ Điệu Trừ Yêu</strong>, khi Xiao thực hiện Tấn Công Khi Đáp hoặc thi triển Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> đánh trúng kẻ địch, sát thương Xiao gây ra cũng sẽ tăng thêm 5%, hiệu ứng này mỗi 0,1s tối đa kích hoạt một lần.",
+      "2": "<br/>",
+      "3": "Nhờ các hiệu ứng trên, Xiao có thể nhận tối đa 25% sát thương tăng thêm."
     }
   },
   "passive2": {
@@ -127,6 +133,10 @@
     "description": {
       "0": "Sau khi thi triển <strong>Đôi Bánh Xe Gió</strong>, trong vòng 7s sau đó sẽ khiến cho sát thương của Đôi Bánh Xe Gió tăng 15%.",
       "1": "Hiệu quả kéo dài 7s, tối đa cộng dồn 3 lần, khi cộng dồn sẽ làm mới thời gian kéo dài."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong>, trong vòng 7s sau đó sẽ khiến cho sát thương của Đôi Bánh Xe Gió tăng 15%. Hiệu quả kéo dài 7s, tối đa cộng dồn 3 lần, khi cộng dồn sẽ làm mới thời gian kéo dài.",
+      "1": "Ngoài ra, Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> sẽ gây 150% sát thương gốc."
     }
   },
   "passive3": {
@@ -136,16 +146,34 @@
       "1": "Không thể cộng dồn với buff Thiên Phú cố định có cùng hiệu quả."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Thanh Kim",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>:",
+      "1": "Xung kích đáp đất trong Tấn Công Khi Đáp của Xiao sẽ gây 120% sát thương gốc. Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> hoặc Kỹ Năng Nộ <strong>Vũ Điệu Trừ Yêu</strong>, Xiao nhận được một tầng <strong>Phấn Vũ</strong>, kéo dài 12s, cộng dồn tối đa 3 tầng. Khi xung kích đáp đất của Xiao có Loại Nguyên Tố là <anemo>Nguyên Tố Phong</anemo> đánh trúng kẻ địch, sẽ tiêu hao một tầng <strong>Phấn Vũ</strong>, gây thêm một lần <anemo>Sát Thương Phạm Vi Nguyên Tố Phong</anemo> bằng 450% Tấn Công. Sát thương này được tính là sát thương Tấn Công Khi Đáp.",
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>:",
+      "4": "Khi nhận hiệu ứng này, còn giúp Xiao hồi phục 50 điểm Năng Lượng Nguyên Tố. Mỗi lần bước vào trạng thái chiến đấu, hiệu ứng này chỉ kích hoạt tối đa một lần."
+    }
+  },
   "constellation1": {
     "name": "Hoại Kiếp - Hủy Hoại Tam Giới",
     "description": {
       "0": "Số lần dùng <strong>Đôi Bánh Xe Gió</strong> tăng thêm 1."
+    },
+    "upgradedDescription": {
+      "0": "Số lần sử dụng Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> tăng thêm 1 lần.",
+      "1": "Ngoài ra, khi tiêu hao <strong>Phấn Vũ</strong> trong thiên phú cường hóa <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Khải Huyền - Thanh Kim</strong></tooltip>, còn hồi phục 30 điểm Năng Lượng Nguyên Tố cho Xiao, hiệu ứng này mỗi 15s tối đa kích hoạt một lần."
     }
   },
   "constellation2": {
     "name": "Không Kiếp - Hư Không Hoa Khai",
     "description": {
       "0": "Khi ở trong đội nhưng không ra trận, hiệu quả nạp nguyên tố của Xiao sẽ tăng 25%."
+    },
+    "upgradedDescription": {
+      "0": "Khi ở ngoài sân, Hiệu Quả Nạp Nguyên Tố Xiao tăng 25%.",
+      "1": "Khi ở trên sân, mỗi khi Xiao nhận sát thương, Sát Thương Bạo Kích của bản thân tăng 25%, kéo dài 15s, cộng dồn tối đa 3 tầng."
     }
   },
   "constellation3": {
@@ -159,6 +187,10 @@
     "name": "Thần Thông - Chư Khổ Diệt Tận",
     "description": {
       "0": "Khi HP của Xiao dưới 50%, tăng 100% phòng ngự."
+    },
+    "upgradedDescription": {
+      "0": "Khi HP của Xiao thấp hơn 50%, sẽ tăng 100% Phòng Ngự.",
+      "1": "Ngoài ra, khi ở trạng thái <strong>Vũ Điệu Trừ Tà</strong>, sát thương Xiao phải chịu giảm 50%. Trong trạng thái này, khi HP của Xiao thấp hơn 50%, sát thương Xiao phải chịu giảm thêm 20%."
     }
   },
   "constellation5": {
@@ -172,6 +204,11 @@
     "name": "Hàng Ma - Hộ Pháp Dạ Xoa",
     "description": {
       "0": "Trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>, khi tấn công khi đáp đánh trúng ít nhất 2 kẻ địch, <strong>Đôi Bánh Xe Gió</strong> lập tức nhận được 1 lần sử dụng, và trong 1s tiếp theo, có thể bỏ qua CD thi triển Đôi Bánh Xe Gió."
+    },
+    "upgradedDescription": {
+      "0": "Trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>, khi tấn công khi đáp đánh trúng ít nhất 2 kẻ địch, hoặc khi kích hoạt hiệu ứng tiêu hao <strong>Phấn Vũ</strong> của Thiên Phú Cường Hóa <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Khải Huyền - Thanh Kim</strong></tooltip>, Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> lập tức nhận 1 lần sử dụng, đồng thời trong 1s tiếp theo, có thể thi triển Đôi Bánh Xe Gió bỏ qua CD.",
+      "1": "<br/>",
+      "2": "Ngoài ra, tăng cường hiệu ứng của Thiên Phú Cường Hóa <strong>Khải Huyền - Thanh Kim</strong>: Khi Xúc Kích Đáp Đất trúng kẻ địch, sẽ chuyển thành tiêu hao toàn bộ <strong>Phấn Vũ</strong>, mỗi tầng tiêu hao sẽ gây thêm 1 lần <anemo>Sát Thương Phạm Vi Nguyên Tố Phong</anemo> bằng 180% Tấn Công."
     }
   }
 }

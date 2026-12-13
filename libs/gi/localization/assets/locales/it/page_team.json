@@ -1369,7 +1369,9 @@
         "caWeakspot": "{{names}}: CA[weakspot] conta un colpo mirato sul punto debole (attiva la Luna crescente prototipo)",
         "plungeHeights": "Attacco in picchiata ({{names}}: HP alta, LP bassa, HP[collision] aggiunge il colpo d'impatto)",
         "mizukiOutOfRange": "Mizuki fuori portata",
-        "mizukiOutOfRangeTip": "Inseriscilo dopo l'Abilità di Mizuki (E). Aspetta 0,8 s, poi passa 0,8 s fuori dalla portata della nuvola per ritardare la nuvola successiva. Adatta i tempi alla tua rotazione."
+        "mizukiOutOfRangeTip": "Inseriscilo dopo l'Abilità di Mizuki (E). Aspetta 0,8 s, poi passa 0,8 s fuori dalla portata della nuvola per ritardare la nuvola successiva. Adatta i tempi alla tua rotazione.",
+        "xiaoPlunges": "Picchiate con salto di Xiao",
+        "xiaoPlungesTip": "Da inserire dopo la Q di Xiao: salto, poi picchiata alta (J HP), 12 volte. Ne entrano 12 nei 15 s di Castigo di ogni male. Ogni picchiata vuole il suo J. [collision] aggiunge il colpo durante la discesa."
       },
       "hitCount_one": "{{count, number}} colpo",
       "hitCount_other": "{{count, number}} colpi",
@@ -1421,7 +1423,9 @@
         "ternary": "O l'uno o l'altro: quando l'Abilità o il Tripudio segnato con \"?\" è pronto si gioca lui e il resto, altrimenti quello dopo \":\" (come [E E W8]?/[W8]). Senza \": …\" al suo posto non si gioca niente.",
         "assumeReset": "Come E?, ma con un'arma Sacrificale che si considera abbia azzerato l'Abilità: la gioca ogni volta che l'arma avrebbe potuto azzerarla (finito il suo tempo di recupero), non a caso",
         "fischlRecast": "Fischl: richiama Oz al suo fianco (anche quello del Tripudio) invece di evocarne uno nuovo; una E semplice aspetta che se ne vada",
-        "pickup": "Viaggiatore Hydro: lo scatto raccoglie 2 Goccioline di Acquafonte (fino a 4; una D semplice non ne raccoglie)"
+        "pickup": "Viaggiatore Hydro: lo scatto raccoglie 2 Goccioline di Acquafonte (fino a 4; una D semplice non ne raccoglie)",
+        "xiaoRotation": "Xiao: entrambe le cariche dell'abilità, poi Q, poi 12 picchiate con salto: ne entrano 12 nei 15 s di Castigo di ogni male, 13 a malapena. [collision] aggiunge il colpo durante la discesa ([collision=0.5]: su metà di esse).",
+        "xiaoJump": "Xiao: scrivi il salto prima di ogni picchiata. In Castigo di ogni male J è il suo salto alto; HP da lì è una picchiata alta, LP una bassa. Sotto l'Assistenza adeptica di Xianyun scrivi lo stesso: si giocano il salto e la picchiata assistiti."
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -1483,7 +1487,19 @@
       "burstEveryAutoTip": "Auto: dedotto dalla rotazione, un \"Q?\" o \"Q/N3\" ogni 2 rotazioni, a meno che la ricarica non lo permetta più di rado. Clicca per scegliere tu quello di {{name}}.",
       "burstAuto": "Auto (dedotto dalla rotazione)",
       "reactionsTitle": "Riepilogo delle reazioni",
-      "reactionsInfo": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo."
+      "reactionsInfo": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo.",
+      "burstAutoShort": "Auto",
+      "burstAsWritten": "Come scritto",
+      "burstFixedValue": "Fissa · {{frequency}}",
+      "burstAutoValue": "Auto · {{frequency}}",
+      "burstRule": "Auto di solito programma Q a ogni rotazione e Q? ogni due rotazioni. Una frequenza fissa cambia quando provare il Tripudio. Q aspetta comunque che sia pronto; Q? viene saltato se non è disponibile.",
+      "burstManualEr": "Passa all'ER automatica per impostare la frequenza del Tripudio.",
+      "burstAutoOption": "Auto · Segue la rotazione",
+      "burstEveryRotation": "A ogni rotazione",
+      "burstScope": "Aggiorna la rotazione salvata e la bozza",
+      "erUpdating": "Aggiornamento ER…",
+      "erUnavailable": "ER non disponibile",
+      "erRetry": "Riprova"
     },
     "timeline": {
       "aura": {
@@ -2537,7 +2553,19 @@
       "customRotPill": "Rot. C{{cons}}",
       "editConsRotAria": "Modifica la rotazione {{name}} C{{cons}}",
       "idleLabel": "Tiri di 5★",
-      "menuHint": "Costellazioni, armi signature e rotazioni"
+      "menuHint": "Costellazioni, armi signature e rotazioni",
+      "consPreset": "Confronta i potenziamenti di costellazione fino a C6 per tutti i membri idonei, compresi i 4★. I raffinamenti delle signature restano fissi.",
+      "consPersonal": "Confronta i danni della squadra e personali da C0 a C6, con gli altri membri invariati.",
+      "generateChart": "Genera il grafico",
+      "cancel": "Annulla",
+      "missingPoint": "Impossibile valutare questa costellazione.",
+      "chartSubtitle": "{{unit}} della squadra a ogni costo · {{standard}}",
+      "chartCostNote": "Il costo comprende le copie 5★ di base più un passo per ogni costellazione o raffinamento della signature in più, compresi i potenziamenti dei 4★.",
+      "unmet": "Requisiti non raggiunti",
+      "bestEvaluated": "Miglior percorso valutato per numero di desideri",
+      "coverage": "Valutate {{count}} distribuzioni su {{total}}",
+      "noFeasible": "Nessuna distribuzione valutata soddisfa tutti i requisiti.",
+      "verify": "Controlla tutti i budget (ne restano {{count}})"
     },
     "directStats": {
       "setPieces": "Pezzi del set",

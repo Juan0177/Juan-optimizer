@@ -154,16 +154,39 @@
       "0": "Lorsque vous forgez une arme d'hast, 15 % du minerai utilisé vous sera rendu."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Pôle céleste",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> :",
+      "1": "Toutes les <strong>Dorsales rocheuses</strong> créées par Zhongli sont renforcées :",
+      "2": [
+        "Lorsqu'une Dorsale rocheuse est détruite par un ennemi, une <strong>Dorsale rocheuse dérivée</strong> est créée à son emplacement. La <strong>Dorsale rocheuse dérivée</strong> n'est pas considérée comme une <geo>construction Géo</geo>, mais possède par ailleurs les mêmes propriétés qu'une Dorsale rocheuse ;",
+        "Le personnage actif à proximité d'une Dorsale rocheuse bénéficie de l'effet <strong>Union des Millelithes</strong> ;",
+        "Lorsqu'une Dorsale rocheuse entre en résonance, le personnage affecté par l'effet <strong>Union des Millelithes</strong> déclenche une <strong>Résonance du Zénith</strong> spéciale, infligeant aux ennemis proches des <geo>DGT Géo de zone</geo> équivalents à 25,9 % des PV max de Zhongli. Cet effet peut être déclenché une fois toutes les 1,8 s. Lorsque la <strong>Résonance du Zénith</strong> touche un ennemi, elle réduit également, en fonction des PV max de Zhongli, la RÉS de ce dernier à chaque élément ainsi que sa RÉS physique pendant 6 s. Chaque tranche de 1 000 PV max réduit ces RÉS de 0,25 %, jusqu'à un maximum de 10 %."
+      ],
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Rituel d'harmonie</strong></tooltip> :",
+      "5": "Les personnages affectés par l'effet <strong>Doushin des Millelithes</strong> bénéficient d'un bonus de 25 % de force du bouclier."
+    }
+  },
   "constellation1": {
     "name": "Roche, le squelette de la terre",
     "description": {
       "0": "2 Dorsales de <strong>Dominus Lapidis</strong> peuvent exister en même temps."
+    },
+    "upgradedDescription": {
+      "0": "Jusqu'à 2 Dorsales rocheuses créées par la compétence élémentaire <strong>Dominus Lapidis</strong> peuvent exister en même temps, et le nombre d'utilisations de la compétence élémentaire augmente de 1.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rituel conjoint</strong></tooltip> : lorsqu'un personnage sous l'effet de <strong>doushin Millelithes</strong> est affecté par au moins deux <strong>Dorsales rocheuses</strong>, <strong>Résonance de l'apex céleste</strong> inflige 130 % de ses dégâts initiaux."
     }
   },
   "constellation2": {
     "name": "Pierre, le berceau du jade",
     "description": {
       "0": "Les personnages déployés à proximité sont protégés par un bouclier de jade lors de <strong>Chute de météore</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Lorsque <strong>Chute de météore</strong> s'abat, un Bouclier de jade est accordé aux personnages actifs à proximité.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite concorde</strong></tooltip> : les personnages protégés par un Bouclier de jade infligent 50 % de dégâts en plus aux ennemis."
     }
   },
   "constellation3": {
@@ -178,6 +201,10 @@
     "description": {
       "0": "Augmente la zone d'effet de <strong>Chute de météore</strong> de 20 %.",
       "1": "Prolonge de plus la durée de la pétrification de 2 s."
+    },
+    "upgradedDescription": {
+      "0": "La <strong>Chute de météore</strong> voit sa zone d'effet augmenter de 20 %, la durée de l'effet de Pétrification prolongée de 2 s et les DGT infligés augmentés de 200 %.",
+      "1": "De plus, après avoir lancé le déchaînement élémentaire <strong>Chute de météore</strong>, les PV de Zhongli augmentent de 50 % pendant 15 s."
     }
   },
   "constellation5": {
@@ -192,6 +219,11 @@
     "description": {
       "0": "40 % des DGT subis par le bouclier de jade sont convertis en PV pour le personnage déployé.",
       "1": "La quantité de PV restaurés en une fois ne peut pas dépasser 8 % des PV max du personnage."
+    },
+    "upgradedDescription": {
+      "0": "Lorsque le Bouclier de jade subit des dégâts, il restaure au personnage actif des PV équivalant à 40 % des dégâts subis.",
+      "1": "La quantité de PV restaurée en une fois ne peut pas dépasser 8 % des PV max du personnage actif.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rituel d'union</strong></tooltip> : lorsque la Dorsale rocheuse entre en Résonance, les personnages sous l'effet de <strong>doushin des Millelithes</strong> obtiennent <strong>Splendeur céleste</strong> : la prochaine fois qu'ils touchent un ennemi, cet effet est consommé et une lance de Géo s'abat, infligeant des <strong>DGT Géo de zone</strong> équivalant à 59 % des PV de Zhongli. Cet effet ne peut être obtenu qu'une fois toutes les 3,8 s."
     }
   }
 }

@@ -130,6 +130,13 @@
         " Pressionar: Aumento de Dano da Habilidade Elemental e do Supremo em 15% por 10s;",
         " Manter Pressionado: o Dano do Ataque Normal, Ataque Carregado e Ataque Imersivo aumenta em 15% por 15s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Após Shenhe utilizar <strong>Invocação Espiritual</strong>, ela concederá a todos os membros próximos da equipe os seguintes efeitos:",
+      "1": [
+        " Pressionar: aumento de Dano do Ataque Normal, Carregado, Imersivo, Habilidade Elemental do Supremo em 15% por 10s;",
+        " Manter Pressionado: o Dano do Ataque Normal, Ataque Carregado e Ataque Imersivo, Habilidade Elemental e Supremo aumenta em 15% por 15s."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,31 @@
       "0": "Ganha 25% mais recompensas quando enviada numa Expedição em Liyue por 20 horas."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Palavras Seladoras",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Ataque Normal, Carregado, Imersivo, Habilidade Elemental e Supremo do personagem Iluminado causarem <hydro>Dano Hydro</hydro> contra o inimigo, consumirão usos de Pena Gelada para aumentar o Dano causado.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o ATQ de Shenhe em 30%."
+    }
+  },
   "constellation1": {
     "name": "Clareza do Coração",
     "description": {
       "0": "<strong>Invocação Espiritual</strong> pode ser utilizada mais uma vez."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta os Usos da Habilidade Elemental <strong>Invocação Espiritual</strong> em 1.",
+      "1": "Além disso, os Usos de Pena Gelada aplicada por pressionar/manter pressionado <strong>Invocação Espiritual</strong> aumentam em 2/3."
     }
   },
   "constellation2": {
     "name": "Espírito Centrado",
     "description": {
       "0": "Prolonga a duração de <strong>Encantamento da Donzela Divina</strong> em 6s. Personagens ativos na AdE da Habilidade infligem 15% a mais de <cryo>Dano Cryo</cryo> CRIT."
+    },
+    "upgradedDescription": {
+      "0": "Prolonga a duração do Supremo <strong>Encantamento da Donzela Divina</strong> em 6s. Aumenta o Dano CRIT Cryo em 15% quando o personagem ativo estiver dentro da área de Talismã de Espírito.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: o Talento de Ascensão \"Selo da Comunhão Espiritual\" é fortalecido: depois de lançar a Habilidade Elemental <strong>Invocação Espiritual</strong>, aumenta o Dano causado pelo Ataque Normal, Carregado, Imersivo, Habilidade Elemental e Supremo de todos os membros próximos da equipes em 60%. Esse efeito dura 10/15s se for pressionado ou manter pressionado."
     }
   },
   "constellation3": {
@@ -164,6 +186,14 @@
       "1": [
         " Quando Shenhe lançar <strong>Invocação Espiritual</strong>, ela consumirá todos os Firmamentos Gelados, e de acordo com as cargas eliminadas, aumentará o Dano de Invocação Espiritual em 5% por cada carga consumida;",
         " Esse efeito pode ser acumulado em até 50 vezes por 60s."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Personagens que estejam sob o efeito de <strong>Pena Gelada</strong> de Shenhe farão com que, ao desencadearem o Dano Bônus de Pena Gelada, Shenhe obtenha uma carga de Firmamento Gelado:",
+      "1": [
+        " Quando Shenhe lançar a Habilidade Elemental <strong>Invocação Espiritual</strong>, ela consumirá todos os Firmamentos Gelados, e de acordo com as cargas eliminadas, aumentará o Dano de Invocação Espiritual em 5% por cada carga consumida;",
+        " Esse efeito pode ser acumulado em até 50 vezes por 60s.",
+        " Se os acúmulos de Firmamento Gelado removidos for de pelo menos 10, aumenta a Taxa CRIT da Habilidade Elemental <strong>Invocação Espiritual</strong> em 100%."
       ]
     }
   },

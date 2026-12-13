@@ -336,6 +336,102 @@ describe('Hu Tao', () => {
   })
 })
 
+describe('Hu Tao Enlightened (7.4 beta)', () => {
+  /** 20000 Max HP: her HP tracked */
+  const calculate: RotationCalculation = (_k, path) =>
+    path.join('.') === 'total.hp' ? 20000 : path[0] === 'total' ? 0 : 3000
+  const run = (
+    text: string,
+    members: CharacterKey[],
+    cons = 0,
+    startHp?: number
+  ) =>
+    play(text, members, {
+      cons: { HuTao: cons },
+      calculate,
+      ...(startHp !== undefined && { startHp: { HuTao: startHp } }),
+    })
+  const windows = (sim: ReturnType<typeof play>, cond: string) =>
+    sim.buffWindows
+      .filter(
+        (w) =>
+          w.path.join('.') === `HuTao.${cond}` && w.value && w.end > w.start
+      )
+      .map((w) => [w.start, w.end])
+  const state = (
+    hit: { states?: { path: string[]; value: string }[] },
+    cond: string
+  ) => hit.states?.find((s) => s.path.join('.') === `HuTao.${cond}`)?.value
+
+  it('A1: the Enlightened members get CRIT Rate while Paramita Papilio is up', () => {
+    const sim = run('HuTao E W12', ['HuTao', 'Yelan'])
+    expect(windows(sim, 'a1Papilio')).toEqual([[0, 554]])
+    expect(windows(sim, 'FlutterBy')).toEqual([[554, 554 + 480]])
+  })
+
+  it('A4: 33% at 75% HP or less, 44% below 50%', () => {
+    // each Skill drains 30% of her current HP: 90% → 63% → 44.1%
+    const sim = run('HuTao E W17 E W1', ['HuTao', 'Yelan'], 0, 0.9)
+    const second = sim.actions.filter((a) => a.text === 'E')[1].start
+    expect(windows(sim, 'a4Below75')).toEqual([[0, second]])
+    expect(windows(sim, 'SanguineRouge')).toEqual([
+      [second, Number.MAX_SAFE_INTEGER],
+    ])
+  })
+
+  it('C1 Accord: Normal Attacks in the stance stack Umbra Papilionis (4 at most) for the next charged attack, up to its 3rd charged attack', () => {
+    const charged = (text: string) =>
+      run(text, ['HuTao', 'Yelan'], 1)
+        .hits.filter((h) => h.path.join('.') === 'charged.dmg')
+        .map((h) => state(h, 'c1Umbra') ?? '')
+    expect(charged('HuTao E N2 CA N1 CA W1')).toEqual(['2', '1'])
+    expect(charged('HuTao E N3 N3 CA W1')).toEqual(['4'])
+    expect(charged('HuTao E N1 CA N1 CA N1 CA N1 CA W1')).toEqual([
+      '1',
+      '1',
+      '1',
+      '',
+    ])
+    // no Accord without a Profound Yin character
+    expect(
+      run('HuTao E N2 CA W1', ['HuTao', 'Xingqiu'], 1)
+        .hits.filter((h) => h.path.join('.') === 'charged.dmg')
+        .map((h) => state(h, 'c1Umbra') ?? '')
+    ).toEqual([''])
+  })
+
+  it('C2 Accord: her Normal Attacks in the stance apply Blood Blossom, and hit harder on it', () => {
+    const sim = run('HuTao E N1 N1 W5', ['HuTao', 'Yelan'], 2)
+    expect(hitFrames(sim, 'Blood Blossom').length).toBeGreaterThan(0)
+    const normals = sim.hits.filter(
+      (h) => h.characterKey === 'HuTao' && h.path[0] === 'normal'
+    )
+    expect(normals.map((h) => state(h, 'c2BloodBlossom'))).toEqual(['', 'on'])
+    expect(
+      hitFrames(
+        run('HuTao E N1 N1 W5', ['HuTao', 'Xingqiu'], 2),
+        'Blood Blossom'
+      )
+    ).toEqual([])
+  })
+
+  it('C6 Accord: triggers as her HP drops to 50% (not 25%)', () => {
+    const c6 = (members: CharacterKey[]) =>
+      windows(run('HuTao E W1', members, 6, 0.6), 'ButterflysEmbrace')
+    expect(c6(['HuTao', 'Yelan'])).toHaveLength(1)
+    expect(c6(['HuTao', 'Xingqiu'])).toEqual([])
+  })
+
+  it('Accord: the burst heals 200% on a single opponent', () => {
+    const heal = (members: CharacterKey[]) =>
+      run('HuTao Q W1', members)
+        .hits.find((h) => h.path[0] === '_heal')
+        ?.path.join('.')
+    expect(heal(['HuTao', 'Yelan'])).toBe('_heal.burst.regenSingle')
+    expect(heal(['HuTao', 'Xingqiu'])).toBe('_heal.burst.regen')
+  })
+})
+
 describe('Klee', () => {
   const run = (
     text: string,
@@ -850,5 +946,33 @@ describe('Yanfei (game files: Avatar_FeiyanGadgetSkill_ExtraAttack_Damage)', () 
       (w) => w.path.join('.') === 'Yanfei.p1Seals' && w.value === '1'
     )!
     expect(a1.start).toBe(charged[0].t - 6)
+  })
+})
+
+describe('Yanfei Enlightened (7.4 beta text)', () => {
+  const verdicts = (sim: ReturnType<typeof play>) =>
+    sim.hits
+      .filter((h) => h.path[0] === 'charged')
+      .map(
+        (h) =>
+          `${h.path[1]}:${h.states?.find((s) => s.path[1] === 'sealedVerdict')?.value ?? '-'}`
+      )
+
+  it('Accord: reaching the most seals gives Sealed Verdict to the next Charged Attack only', () => {
+    const sim = play('Yanfei E CA N1 CA W2', ['Yanfei', 'Xianyun'])
+    expect(verdicts(sim)).toEqual(['3:on', '1:'])
+    // no Profound Yin character: no Accord, no state
+    expect(verdicts(play('Yanfei E CA W2', ['Yanfei', 'Xingqiu']))).toEqual([
+      '3:-',
+    ])
+  })
+
+  it('C6: holding no seal, a normal attack hit gives two', () => {
+    const sim = play('Yanfei N1 CA N1 N1 CA W2', ['Yanfei', 'Xingqiu'], {
+      cons: { Yanfei: 6 },
+    })
+    expect(
+      sim.hits.filter((h) => h.path[0] === 'charged').map((h) => h.path[1])
+    ).toEqual(['2', '3'])
   })
 })

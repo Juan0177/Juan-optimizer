@@ -606,40 +606,41 @@
   "11470001": {
     "name": "Will to Cleanse",
     "description": {
-      "0": "While the Storm Anchor is present, Danica accumulates Will to Cleanse in the following ways:",
+      "0": "While the <strong>Storm Anchor</strong> is present, Danica accumulates <strong>Will to Cleanse</strong> in the following ways:",
       "1": [
-        "While off the field, Danica gains 50 Will to Cleanse when your active character's Electro or Cryo attacks hit an opponent. This effect can be triggered once every 0.1s;",
-        "While on the field, Danica gains 25 Will to Cleanse when her Normal Attacks using the Storm Anchor hit an opponent. Each attack in her Normal Attack sequence can grant Will to Cleanse this way only once."
+        " While off the field, Danica gains 50 Will to Cleanse when the active party member's <electro>Electro</electro> or <cryo>Cryo</cryo> attacks hit an opponent. This effect can be triggered once every 0.1s;",
+        " While on the field, Danica gains 25 Will to Cleanse when her Normal Attacks using the <strong>Storm Anchor</strong> hit an opponent. Each attack in her Normal Attack sequence can grant Will to Cleanse this way only once."
       ],
       "2": "<br/>",
-      "3": "Additionally, in Maid: Royal Guard form, Danica can only gain Will to Cleanse when Electro or Cryo attacks from other active characters hit an opponent; in Maid: Cleaner form, she can only gain Will to Cleanse by hitting opponents with Normal Attacks using the Storm Anchor.",
+      "3": "Additionally, in <strong>Maid: Royal Guard</strong> form, Danica can only gain Will to Cleanse when <electro>Electro</electro> or <cryo>Cryo</cryo> attacks from active characters (Danica excluded) hit an opponent; in <strong>Maid: Cleaner</strong> form, she can only gain Will to Cleanse by hitting opponents with Normal Attacks using the <strong>Storm Anchor</strong>.",
       "4": "<br/>",
-      "5": "Danica can consume all her Will to Cleanse once it reaches the maximum of 100 to use a special Elemental Skill and enter the corresponding Attendant Form. The Skill and form depend on whether or not she is on the field."
+      "5": "Danica can consume all her Will to Cleanse once it reaches the maximum of 100 to use a special Elemental Skill and enter the corresponding <strong>Attendant Form</strong>. The Skill and form depend on whether or not she is on the field."
     }
   },
   "11470002": {
     "name": "Will to Protect",
     "description": {
-      "0": "A special Elemental Skill used when Danica is switched in from off-field with maximum Will to Cleanse.",
-      "1": "Deals AoE Electro DMG that is considered Stellar-Conduct reaction DMG, resets the duration of the Storm Anchor, and creates a Royal Aegis. The shield's DMG Absorption scales with Danica's ATK and has 250% effectiveness against Electro DMG. It lasts until Danica leaves Maid: Royal Guard form."
+      "0": "A special Elemental Skill used when Danica is switched in from off-field with maximum <strong>Will to Cleanse</strong>.",
+      "1": "Deals <electro>AoE Electro DMG</electro> that is considered Stellar-Conduct reaction DMG, resets the duration of the <strong>Storm Anchor</strong>, and creates a Royal Aegis. The shield's DMG Absorption scales with Danica's ATK and has 250% effectiveness against <electro>Electro DMG</electro>. It lasts until Danica leaves <strong>Maid: Royal Guard</strong> form."
     }
   },
   "11470003": {
     "name": "Will to Purge",
     "description": {
-      "0": "A special Elemental Skill Danica can use while on the field with maximum Will to Cleanse.",
-      "1": "Deals AoE Electro DMG that is considered Stellar-Conduct reaction DMG."
+      "0": "A special Elemental Skill Danica can use while on the field with maximum <strong>Will to Cleanse</strong>.",
+      "1": "Deals <electro>AoE Electro DMG</electro> that is considered Stellar-Conduct reaction DMG."
     }
   },
   "11470004": {
     "name": "Attendant Form",
     "description": {
-      "0": "Danica enters the corresponding special form after using a special Elemental Skill at maximum Will to Cleanse.",
-      "1": "Danica enters Maid: Royal Guard form after using the special Elemental Skill Will to Protect when switched in.",
-      "2": "Danica enters Maid: Cleaner form after using the special Elemental Skill Will to Purge while on the field. While in an Attendant Form, she can't enter the other Attendant Form for the rest of the current Storm Anchor's duration.",
-      "3": "<br/>",
-      "4": "Maid: Royal Guard: Resets the duration of the Storm Anchor upon entering this form.",
-      "5": "Maid: Cleaner: Each use of the special Elemental Skill Will to Purge while in this form causes Danica's Normal Attack sequence using the Storm Anchor to skip 1 attack in the sequence, up to the first 3 attacks in the sequence. After 5 uses of the special Elemental Skill Will to Purge, the Storm Anchor is destroyed, causing Danica to leave this form."
+      "0": "Danica enters the corresponding special form after using a special Elemental Skill at maximum <strong>Will to Cleanse</strong>.",
+      "1": "Danica enters <strong>Maid: Royal Guard</strong> form after using the special Elemental Skill <strong>Will to Protect</strong> when switched in.",
+      "2": "Danica enters <strong>Maid: Cleaner</strong> form after using the special Elemental Skill <strong>Will to Purge</strong> while on the field.",
+      "3": "While she is in an <strong>Attendant Form</strong>, Danica will not be able to enter the other <strong>Attendant Form</strong> while the current <strong>Storm Anchor</strong> remains active.",
+      "4": "<br/>",
+      "5": "<strong>Maid: Royal Guard</strong>: Resets the duration of the <strong>Storm Anchor</strong> upon entering this form.",
+      "6": "<strong>Maid: Cleaner</strong>: Each use of the special Elemental Skill <strong>Will to Purge</strong> while in this form causes Danica's Normal Attack sequence using the <strong>Storm Anchor</strong> to skip 1 attack in the sequence, up to the first 3 attacks in the sequence. After 5 uses of the special Elemental Skill <strong>Will to Purge</strong>, the <strong>Storm Anchor</strong> is destroyed, causing Danica to leave this form."
     }
   },
   "11470005": {
@@ -649,7 +650,7 @@
     }
   },
   "11490001": {
-    "name": "Blessings",
+    "name": "Blessed",
     "description": {
       "0": "When Anastasya uses her Elemental Skill <strong>Polestar's Divine Judgment</strong>, she unleashes her power in different ways and gains a different Blessing depending on whether the skill is tapped or held.",
       "1": [
@@ -662,15 +663,15 @@
     }
   },
   "11490002": {
-    "name": "Sealing",
+    "name": "Seal",
     "description": {
-      "0": "A special state applied to characters when Anastasya uses her Elemental Burst. Characters in the Sealed state cannot be switched in.",
+      "0": "A special state applied to characters when Anastasya uses her Elemental Burst. Characters in the Sealed state cannot be actively switched in.",
       "1": "The initial Sealing duration matches the duration of the corresponding Elemental Burst. Its remaining duration can be reduced through specific means.",
       "2": "<br/>",
       "3": "Anastasya's <strong>Blessing</strong> determines which Elemental Burst she uses and how she wields the power of Sealing:",
       "4": [
-        "<strong>Love</strong>: Anastasya Seals herself when she switches off-field. Stellar Glimmer reaction DMG dealt by any nearby party member can reduce the remaining duration of her Sealed state. For a limited time after her Sealed state ends, switching Anastasya in triggers the special unsealing Elemental Skill <strong>Palestar Edict: Triumph</strong>;",
-        "<strong>Honor</strong>: Anastasya Seals up to 3 other party members. Anastasya can reduce the remaining duration of Sealing by using Normal Attacks. For a limited time after a character's Sealed state ends, selecting that character for the first time triggers the special unsealing Elemental Skill <strong>Palestar Edict: Doom</strong> instead of switching them in."
+        "<strong>Love</strong>: Anastasya Seals herself when she switches off-field. Stellar Glimmer reaction DMG dealt by any nearby party member can reduce the remaining duration of her Sealed state. For a limited time after her Sealed state ends, actively switching Anastasya in triggers the special Unsealing Elemental Skill <strong>Palestar Edict: Triumph</strong>;",
+        "<strong>Honor</strong>: Anastasya Seals up to 3 other party members. Anastasya can reduce the remaining duration of Sealing by using Normal Attacks. For a limited time after a character's Sealed state ends, selecting that character for the first time triggers the special Unsealing Elemental Skill <strong>Palestar Edict: Doom</strong> instead of switching them in."
       ]
     }
   },
@@ -688,8 +689,8 @@
       "1": "<strong>Palestar Edict: Doom</strong> has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill.",
       "2": [
         "Stage 1: Performs a series of slashes with the <strong>Blessed Spear: Dolgomernoye</strong>, dealing multiple instances of <cryo>AoE Cryo DMG</cryo> that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of <cryo>AoE Cryo DMG</cryo> that is considered Stellar-Conduct reaction DMG;",
-        "Stage 2: Leaps forward and performs a slash, dealing <cryo>AoE Cryo DMG</cryo> that is considered Stellar-Conduct reaction DMG;",
-        "Stage 3: Fires the <strong>Blessed Spear</strong> as an arrow, dealing greater <cryo>AoE Cryo DMG</cryo> considered Stellar-Conduct reaction DMG and ending the duration pause on Blessings."
+        "Stage 2: Performs a slash, dealing <cryo>AoE Cryo DMG</cryo> that is considered Stellar-Conduct reaction DMG;",
+        "Stage 3: Fires the <strong>Blessed Spear</strong> as an arrow, dealing greater <cryo>AoE Cryo DMG</cryo> considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration."
       ],
       "3": "<br/>",
       "4": "<strong>Radiance: Stellar Glimmer</strong>: The Stellar-Conduct reaction DMG described above is instead dealt as <cryo>AoE Cryo DMG</cryo> considered DMG from the corresponding Stellar Glimmer reaction."
@@ -729,6 +730,70 @@
         "By using his Elemental Skill <strong>Active Defense: Bastion Charge</strong>;",
         "After unlocking the Ascension Talent \"Advance With the Creeping Barrage,\" while his Elemental Burst <strong>Focused Fire: Lightning Salvo</strong> is active, when a nearby active character in the party hits an opponent with an <electro>Electro</electro> attack."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Accord",
+    "description": {
+      "0": "Enlightened characters in the party gain <strong>Accord</strong> when the party includes at least one <strong>Radiant Yang</strong> character and at least one <strong>Profound Yin</strong> character. This effect further enhances certain skills and talents."
+    }
+  },
+  "11420002": {
+    "name": "Grand Accord",
+    "description": {
+      "0": "All party members gain <strong>Grand Accord</strong> for 30s when a <strong>Radiant Yang</strong> character and a <strong>Profound Yin</strong> character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s."
+    }
+  },
+  "11420003": {
+    "name": "Enigma",
+    "description": {
+      "0": "Special models for the devising of different mind constructs. After using the Elemental Skill <strong>Sanctifying Strains</strong> or Elemental Burst <strong>Threefold Heart-Strings</strong>, Pingmo will create the corresponding realms and create <strong>Enigmas</strong> at intervals.",
+      "1": "<br/>",
+      "2": "<strong>Enigmas</strong> can manifest the following three different sceneries:",
+      "3": [
+        " <strong>Lake Lotus</strong>: When the current active character hits an opponent with Normal, Charged, or Plunging Attacks, a nearby <strong>Enigma</strong> will manifest as a <strong>Lake Lotus</strong>. This effect can trigger once every 3s. ",
+        " <strong>Mountain Pavilion</strong>: When a party member hits an opponent with their Elemental Skill or Burst, a nearby <strong>Enigma</strong> will manifest as a <strong>Mountain Pavilion</strong>. This effect can trigger once every 4s.",
+        " <strong>Arbored Zithersong</strong>: After Pingmo uses her Elemental Burst <strong>Threefold Heart-Strings</strong>, she will create an <strong>Enigma</strong> at intervals, which will manifest as an <strong>Arbored Zithersong</strong>."
+      ],
+      "4": "<br/>",
+      "5": "When <strong>Enigmas</strong>manifest, they will <hydro>apply Hydro</hydro> to nearby opponents while granting Pingmo 1 <strong>Cleansing</strong> stack, increasing on-field Normal, Charged, and Plunging Attack DMG, or off-field Elemental Skill and Burst DMG."
+    }
+  },
+  "11420004": {
+    "name": "Sub-Space Creation",
+    "description": {
+      "0": "A special realm created after the usage of the Elemental Skill <strong>Sanctifying Strains</strong>. It will move with the current active character and will create <strong>Enigmas</strong> near opponents at intervals.",
+      "1": "<br/>",
+      "2": "A higher-level <strong>Sub-Space Creation</strong> realm will be created after using the Elemental Burst <strong>Threefold Heart-Strings</strong>, which will create 1 additional <strong>Enigma</strong> near opponents at intervals, while causing <strong>Enigmas</strong> to deal <hydro>AoE Hydro DMG</hydro> to opponents when manifesting."
+    }
+  },
+  "11420005": {
+    "name": "Cleansing",
+    "description": {
+      "0": "When an active character possessing <strong>Cleansing</strong> stacks hits an opponent with Normal, Charged, or Plunging Attacks, or when an off-field character hits an opponent with their Elemental Skill or Elemental Burst, they will consume 1 <strong>Cleansing</strong> stack and increase their DMG dealt based on Pingmo's current ATK. <strong>Cleansing</strong> lasts 20s. Max 5 stacks. When 1 DMG instance hits multiple opponents, it will consume stacks based on the number of opponents hit. The number of times the effect is triggered is calculated independently for each party member with <strong>Cleansing</strong> stacks."
+    }
+  },
+  "11440001": {
+    "name": "White Stone",
+    "description": {
+      "0": "When nearby active party members hit opponents who are inside the <strong>Game Board</strong>, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a <strong>White Stone</strong> into the <strong>Game Board</strong>. The two different methods of dropping <strong>White Stones</strong> have indepedently calculated CDs.",
+      "1": "When t least 4 <strong>White Stones</strong> have been dropped inside the <strong>Game Board</strong>, Qingping will consume 4<strong>White Stones</strong> and trigger 1 <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>."
+    }
+  },
+  "11440002": {
+    "name": "Black Stone",
+    "description": {
+      "0": "When opponents enter the <strong>Game Board</strong>, Qingping will apply this special effect to them.",
+      "1": "When a <strong>Capture</strong> attack hits opponents affected by Black Stone, Black Stone will be dispelled to increase the DMG dealt by said attack. Each opponent can only gain 1 <strong>Black Stone</strong> effect per <strong>Game Board</strong> instance."
+    }
+  },
+  "11440003": {
+    "name": "Game Board",
+    "description": {
+      "0": "A unique field created by Qingping after she uses the Elemental Skill <strong>Battle for the Throne</strong>.",
+      "1": "Qingping will drop <strong>White Stones</strong> or <strong>Black Stones</strong> into the field based on the circumstances.",
+      "2": "After she has dropped at least 4 <strong>White Stones</strong> in, she will trigger the <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>. If the opponent is affected by <strong>Black Stone</strong>, this attack will deal increased DMG.",
+      "3": "Only 1 <strong>Game Board</strong> created by Qingping herself can exist at any one time."
     }
   }
 }

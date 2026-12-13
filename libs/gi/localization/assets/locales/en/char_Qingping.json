@@ -1,0 +1,15 @@
+{
+  "captureBlackDmg": "Capture DMG on an opponent with a Black Stone",
+  "stonesPerCapture": "White Stones per Capture",
+  "a1DmgCond": "Subtle Foresight: DMG stacks",
+  "a1CritRateCond": "Subtle Foresight: CRIT Rate stacks",
+  "a1EnerRechCond": "Subtle Foresight: Energy Recharge stacks",
+  "a4DmgInc": "Next Capture after the Elemental Burst: DMG increase",
+  "a4CaptureDmg": "Capture DMG after the Elemental Burst",
+  "a4CaptureBlackDmg": "Capture DMG after the Elemental Burst, on an opponent with a Black Stone",
+  "a1MaxStacks": "Max stacks of each Subtle Foresight buff",
+  "grandAccordShare": "Grand Accord: other Enlightened members get this share of the Subtle Foresight buffs",
+  "c1Duration": "Game Board duration extension",
+  "c1Interval": "Extra White Stone interval",
+  "c2Cond": "Captures triggered on the current Game Board"
+}

@@ -120,6 +120,12 @@
     "description": {
       "0": "Erhöht Xiaos gesamten Schaden im Zustand <strong>Geistervertreibung</strong> um 5 % und danach während der Dauer der Fähigkeit alle 3 s um zusätzliche 5 %.",
       "1": "Erhöht den Schaden dabei um bis zu 25 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht Xiaos gesamten verursachten Schaden während des Zustands <strong>Geistervertreibung</strong> um 5 %. Erhöht den verursachten Schaden danach während der Wirkungsdauer der Fähigkeit alle 3 s um weitere 5 %.",
+      "1": "Erhöht, wenn Xiao während des Zustands <strong>Geistervertreibung</strong> Gegner mit einem Angriff aus dem Fall oder der Elementarfähigkeit <strong>Doppeltes Windrad</strong> trifft, seinen verursachten Schaden zusätzlich um 5 %, 0,1 s Abklingzeit.",
+      "2": "<br/>",
+      "3": "Durch die oben genannten Effekte kann Xiao einen SCH-Bonus von bis zu 25 % erhalten."
     }
   },
   "passive2": {
@@ -127,6 +133,10 @@
     "description": {
       "0": "Erhöht den mit <strong>Doppeltes Windrad</strong> verursachten Schaden bei erneuter Anwendung von Doppeltes Windrad innerhalb von 7 s um 15 %.",
       "1": "Hält 7 s, 3-fach stapelbar, aktualisiert die Dauer beim Stapeln."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht den mit der Elementarfähigkeit <strong>Doppeltes Windrad</strong> verursachten Schaden bei erneuter Anwendung von Doppeltes Windrad innerhalb von 7 s um 15 %. Dieser Effekt hält 7 s, 3-fach stapelbar, aktualisiert die Dauer beim Stapeln.",
+      "1": "Zusätzlich verursacht die Elementarfähigkeit <strong>Doppeltes Windrad</strong> 150 % des ursprünglichen Schadens."
     }
   },
   "passive3": {
@@ -136,16 +146,34 @@
       "1": "Nicht mit passiven Talenten mit völlig gleichen Effekten stapelbar."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Lasurit",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>:",
+      "1": "Verursacht, wenn Xiao bei Angriffen aus dem Fall auf dem Boden aufprallt, 120 % des ursprünglichen Schadens. Verleiht Xiao nach dem Anwenden der Elementarfähigkeit <strong>Doppeltes Windrad</strong> oder der Spezialfähigkeit <strong>Geistervertreibung</strong> 12 s lang 1 Stapelung <strong>Schwungfeder</strong>, bis zu 3-fach stapelbar. Verbraucht, wenn Xiao mit dem Elementartyp <anemo>Anemo</anemo> beim Aufprall einen Gegner trifft, 1 Stapelung <strong>Schwungfeder</strong>, und fügt dem Gegner zusätzlich einmalig <anemo>Anemo-Flächenschaden</anemo> in Höhe von 450 % des ANG zu. Hierdurch verursachter Schaden gilt als Schaden von Angriffen aus dem Fall.",
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>:",
+      "4": "Stellt Xiao beim Erhalt dieses Effekts zusätzlich 50 Punkte Elementarenergie wieder her. Dieser Effekt kann nach jedem Kampfeintritt höchstens einmal ausgelöst werden."
+    }
+  },
   "constellation1": {
     "name": "Untergang – Zerstörung der Welten",
     "description": {
       "0": "Ermöglicht 1 weitere Anwendung von <strong>Doppeltes Windrad</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht die Anwendungsmöglichkeiten der Elementarfähigkeit <strong>Doppeltes Windrad</strong> um 1.",
+      "1": "Stellt Xiao beim Verbrauchen von <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Qixuan – Lasurit</strong></tooltip> außerdem 30 Punkte Elementarenergie wieder her, 15 s Abklingzeit."
     }
   },
   "constellation2": {
     "name": "Vernichtung – Ausweitung der Leere",
     "description": {
       "0": "Erhöht Xiaos Aufladerate, wenn er inaktiv in der Truppe ist, um 25 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht, solange sich Xiao inaktiv in der Truppe befindet, seine Aufladerate um 25 %.",
+      "1": "Erhöht zudem seinen kritischen Schaden, wenn Xiao aktiv ist und Schaden erleidet, 15 s lang um 25 %, 3-fach stapelbar."
     }
   },
   "constellation3": {
@@ -159,6 +187,10 @@
     "name": "Transzendenz – Auslöschung des Leids",
     "description": {
       "0": "Erhöht Xiaos VTD bei weniger als 50 % LP um 100 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht, wenn Xiaos LP unter 50 % liegen, seine VTD um 100 %.",
+      "1": "Verringert Xiaos erlittenen Schaden im Zustand <strong>Geistervertreibung</strong> außerdem um 50 %. Verringert, wenn seine LP in diesem Zustand unter 50 % liegen, den erlittenen Schaden zusätzlich um 20 %."
     }
   },
   "constellation5": {
@@ -172,6 +204,11 @@
     "name": "Eroberung – Schutz des Yaksha",
     "description": {
       "0": "Ermöglicht beim Treffen von mindestens 2 Gegnern mit einem Angriff aus dem Fall unter Anwendung von <strong>Geistervertreibung</strong> sofort 1 Anwendung von <strong>Doppeltes Windrad</strong>, das innerhalb der folgenden s trotz Abklingzeit angewendet werden kann."
+    },
+    "upgradedDescription": {
+      "0": "Verleiht, wenn im Zustand <strong>Geistervertreibung</strong> mindestens 2 Gegner mit einem Angriff aus dem Fall getroffen werden oder alle <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Qixuan – Lasurit</strong></tooltip> verbraucht werden, der Elementarfähigkeit <strong>Doppeltes Windrad</strong> sofort 1 Anwendung. Ihre Abklingzeit wird für 1 s ignoriert.",
+      "1": "<br/>",
+      "2": "Verbessert zudem den Effekt des Verstärkungstalents <strong>Qixuan – Lasurit</strong>: Verbraucht, wenn beim Aufprall Gegner getroffen werden, stattdessen alle <strong>Schwungfedern</strong> und verursacht pro Stapelung 1-mal <anemo>Anemo-Flächenschaden</anemo> in Höhe von 180 % ANG."
     }
   }
 }

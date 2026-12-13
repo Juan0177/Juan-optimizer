@@ -4,5 +4,8 @@
   "pressQuota": "Press Trigger Quota",
   "holdQuota": "Hold Trigger Quota",
   "pressDuration": "Press Duration",
-  "holdDuration": "Hold Duration"
+  "holdDuration": "Hold Duration",
+  "enlightened": {
+    "quillHydro": "Enlightened members' <hydro>Hydro DMG</hydro> also triggers <strong>Icy Quill</strong> (and uses its quota)"
+  }
 }

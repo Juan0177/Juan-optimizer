@@ -602,45 +602,43 @@
     }
   },
   "11470001": {
-    "name": "test Animação",
+    "name": "Intenção Faxineira",
     "description": {
-      "0": "testEnquanto a Âncora do Navio estiver presente, Danica acumula <strong>Animação</strong>. A Animação pode ser obtida das seguintes formas:",
+      "0": "Na duração de <strong>Âncora Trovejante</strong>, Danica acumulará <strong>Intenção Faxineira</strong>. Intenção Faxineira pode ser obtida das seguintes formas:",
       "1": [
-        "Quando Danica está fora de campo, cada Ataque <electro>Electro</electro> ou <cryo>Cryo</cryo> do Personagem em campo que cause Impacto em inimigos concede 50 pontos, podendo ser desencadeado no máximo uma vez a cada 0,1 segundo;",
-        "Quando Danica está em campo, cada Ataque Normal da Âncora do Navio Especial que cause Impacto em inimigos concede 25 pontos, podendo ser obtido no máximo uma vez por sequência de Ataque Normal."
+        " Quando Danica não estiver em campo e o personagem ativo <electro>Electro</electro> ou <cryo>Cryo</cryo> atingir um ataque no inimigo, obtém 50 pontos. Pode ser desencadeado uma vez a cada 0.1s.",
+        " Quando Danica estiver em campo, atingir um inimigo com a <strong>Âncora Trovejante</strong> em um Ataque Normal obtém 25 pontos. Cada Ataque Normal pode obter Intenção Faxineira uma vez."
       ],
       "2": "<br/>",
-      "3": "Além disso, quando Danica está no estado <strong>Empregada Protetora</strong>, ela só pode obter Animação por meio de Ataques <electro>Electro</electro> ou <cryo>Cryo</cryo> do Personagem em campo que causem Impacto em inimigos; quando está no estado <strong>Empregada Batalhadora</strong>, ela só pode obter Animação por meio do Impacto do <strong>Ataque Normal da Âncora do Navio Especial</strong>.",
+      "3": "Além disso, quando Danica estiver no estado <strong>Empregada: Proteção Real</strong>, ela só pode acumular Intenção Faxineira através dos ataques que atingirem o inimigo dos outros personagens ativos <electro>Electro</electro> ou <cryo>Cryo</cryo>. Quando estiver no estado <strong>Empregada: Faxineira</strong>, ela só poderá acumular Intenção Faxineira com os Ataques Normais que usam a <strong>Âncora Trovejante</strong> e que atingirem os inimigos.",
       "4": "<br/>",
-      "5": "Quando a Animação atingir o limite de 100 pontos, Danica pode consumir toda a Animação para usar a Habilidade Elemental especial <strong>\"Habilidade de Entrada E2\"</strong> ou <strong>\"Habilidade em Campo E2\"</strong>, entrando na <strong>Forma de Empregada</strong> correspondente com base na forma de uso."
+      "5": "Quando Intenção Faxineira chegar a o limite máximo de 100, Danica consumirá tudo de Intenção Faxineira e entrará na <strong>Forma Servente</strong> correspondente de acordo com a Habilidade Elemental especial lançada se estiver em campo ou não."
     }
   },
   "11470002": {
-    "name": "test\"Habilidade Elemental de Entrada E2\"",
+    "name": "Determinação Protetora",
     "description": {
-      "0": "testDanica balança a corrente da âncora para se aproximar rapidamente dos inimigos e, em seguida, golpeia o Solo com a Âncora do Navio, causando 1 instância de <electro>Dano Electro em uma AdE</electro> considerado como Reação de Supercondutor Estelar.",
-      "1": "<br/>",
-      "2": "Após ser usada, Danica entra no estado <strong>Empregada Protetora</strong> e obtém os seguintes Efeitos:",
-      "3": [
-        "Renova a Duração da Âncora do Navio;",
-        "Gera um Escudo para o Personagem em campo na equipe. O Escudo dura até o fim do estado Empregada Protetora, e sua Absorção escala com o ATQ de Danica, com 250% de eficiência de Absorção contra <electro>Dano Electro</electro>."
-      ]
+      "0": "Habilidade Elemental especial lançada quando <strong>Intenção Faxineira</strong> acumular ao máximo e trocar para Danica como personagem ativa.",
+      "1": "Causa <electro>Dano Electro em AdE</electro> que é considerado Dano de Supercondutor Estelar, redefine a duração de <strong>Âncora Trovejante</strong> e crie o Escudo Real. A absorção de Dano do Escudo Real é baseada no ATQ de Danica e possui 250% de eficácia contra <electro>Dano Electro</electro>. Dura até Danica sair do estado <strong>Empregada: Proteção Real</strong>."
     }
   },
   "11470003": {
-    "name": "\"Técnica em Campo E2\"",
+    "name": "Determinação Purificadora",
     "description": {
-      "0": "testAgita a corrente da âncora para se aproximar rapidamente dos inimigos e, em seguida, desfere um Soco no Solo com a Âncora do Navio, causando um alto <electro>Dano em uma AdE de Electro</electro> considerado uma Reação de Supercondutor Estelar.",
-      "1": "<br/>",
-      "2": "Após ser usada, Danica entra no modo <strong>Empregada Batalhadora</strong> e obtém os seguintes Efeitos: cada vez que \"Habilidade em Campo E2\" for usada, o próximo <strong>Ataque Normal Especial de Âncora do Navio</strong> da rodada seguinte irá Saltar uma sequência de Ataque Normal, podendo Saltar até a última sequência.",
-      "3": "<br/>",
-      "4": "Após usar <strong>\"Habilidade em Campo E2\"</strong> 5 vezes, o modo <strong>Empregada Batalhadora</strong> é encerrado e a Âncora do Navio é destruída."
+      "0": "Quando <strong>Intenção Faxineira</strong> acumular ao máximo, se Danica for a personagem ativa, pode lançar essa Habilidade Elemental especial.",
+      "1": "Causa <electro>Dano Electro em AdE</electro> que é considerado Dano de Supercondutor Estelar."
     }
   },
   "11470004": {
-    "name": "Empregada Protetora",
+    "name": "Forma Servente",
     "description": {
-      "0": "testEstado em que Danica entra após usar a Habilidade Elemental especial <strong>\"Habilidade de Entrada E2\"</strong>. Nesse estado, fornece um Escudo ao Personagem em campo e renova a Duração da <strong>Âncora do Navio</strong>."
+      "0": "Quando <strong>Intenção Faxineira</strong> acumular ao máximo, Danica entrará nos estados respectivos depois de lançar sua Habilidade Elemental especial correspondente.",
+      "1": "Depois de lançar a Habilidade Elemental especial <strong>Determinação Protetora</strong> fora de campo ao entrar em campo, entrará no estado <strong>Empregada: Proteção Real</strong>.",
+      "2": "Depois de lançar a Habilidade Elemental especial <strong>Determinação Purificadora</strong> quando estiver em campo, entrará no estado <strong>Empregada: Faxineira</strong>.",
+      "3": "Quando estiver em <strong>Forma Servente</strong>, não será possível entrar no outro tipo de <strong>Forma Servente</strong> nessa duração de <strong>Âncora Trovejante</strong>.",
+      "4": "<br/>",
+      "5": "<strong>Empregada: Proteção Real</strong>: ao entrar nesse estado, redefine a duração de <strong>Âncora Trovejante</strong>.",
+      "6": "<strong>Empregada: Faxineira</strong>: quando estiver nesse estado, cada vez que lançar a Habilidade Elemental especial <strong>Determinação Purificadora</strong>, brandirá sua <strong>Âncora Trovejante</strong> para realizar um Ataque Normal em que pula 1 golpe na sequência. Pode pular até 3 golpes. Depois de lançar a Habilidade Elemental especial <strong>Determinação Purificadora</strong> 5 vezes, a <strong>Âncora Trovejante</strong> será destruída e Danica sairá desse estado."
     }
   },
   "11470005": {
@@ -650,7 +648,7 @@
     }
   },
   "11490001": {
-    "name": "Transcendência e Bênção",
+    "name": "Bênção",
     "description": {
       "0": "Ao lançar a Habilidade Elemental <strong>Julgamento Sagrado da Estrela Polar</strong>, Anastasya lança autoridades diferentes se pressionar ou manter pressionado, e obtém Bênçãos diferentes.",
       "1": [
@@ -664,12 +662,12 @@
   "11490002": {
     "name": "Selo",
     "description": {
-      "0": "Estado especial que Anastasya concede para os personagens ao lançar seu Supremo. Quando os personagens estiverem Selados, não poderão entrar em campo.",
-      "1": "A duração inicial do Selo é igual a duração do Supremo correspondente. É possível diminuir a duração restante do Selo de uma certa forma.",
+      "0": "Estado especial que Anastasya concede para os personagens ao lançar seu Supremo. Quando os personagens estiverem Selados, não poderão entrar em campo manualmente.",
+      "1": "A duração inicial do Selo é igual à duração do Supremo correspondente. É possível diminuir a duração restante do Selo de uma certa forma.",
       "2": "<br/>",
       "3": "Anastasya usará sua autoridade sobre Selos de formas diferentes de acordo com as <strong>Bênçãos</strong> possuídas e o Supremo correspondente lançado. Se a Bênção que Anastasya possuir for:",
       "4": [
-        " <strong>Amor</strong>: quando Anastasya sair de campo, selará a si mesma. Quando todos os membros próximos da equipe causarem Dano de Brilho Estelar, reduzirão a duração restante do Selamento. Retornar Anastasya ao campo um certo tempo após a duração do Selamento acabar fará ela lançar sua Habilidade Elemental especial removedora de selos <strong>Édito das Estrelas Azuis: Retorno Triunfal</strong>.",
+        " <strong>Amor</strong>: quando Anastasya sair de campo, selará a si mesma. Quando todos os membros próximos da equipe causarem Dano de Brilho Estelar, reduzirão a duração restante do Selamento. Retornar Anastasya ao campo manualmente um certo tempo após a duração do Selamento acabar fará ela lançar sua Habilidade Elemental especial removedora de selos <strong>Édito das Estrelas Azuis: Retorno Triunfal</strong>.",
         " <strong>Honra</strong>: Anastasya selará até três personagens. Quando Anastasya realizar um Ataque Normal, reduzirá a duração restante do Selamento. Um certo tempo após o Selo acabar, ao pressionar para trocar para um personagem, ele não ficará ativo. Ao invés disso, lançará a Habilidade Elemental especial removedora de selos <strong>Édito das Estrelas Azuis: Julgamento Exterminador</strong>."
       ]
     }
@@ -688,8 +686,8 @@
       "1": "<strong>Édito das Estrelas Azuis: Julgamento Exterminador</strong> possui 3 estágios. Ao pressionar o personagem correspondente, ou ao pressionar a Habilidade Elemental, lançará esses ataques com 3 estágios.",
       "2": [
         " Primeiro Estágio: faz um corte contínuo com <strong>Armamento Abençoado: Dekhomenon</strong>, causando <cryo>Dano Cryo em AdE</cryo> várias vezes que é considerado Dano de Habilidade Elemental e não pode ser substituído, para no final causar uma instância de <cryo>Dano Cryo em AdE</cryo> que é considerado Dano de Supercondutor Estelar.",
-        " Segundo Estágio: salta em frente fazendo um corte e causando <cryo>Dano Cryo em AdE</cryo> que é considerado Dano de Supercondutor Estelar.",
-        " Terceiro Estágio: dispara o <strong>Armamento Abençoado</strong> como uma flecha, causando mais <cryo>Dano Cryo em AdE</cryo> que é considerado Dano de Supercondutor Estelar, e termina o efeito <strong>Alvorada da Noite Eterna</strong>."
+        " Segundo Estágio: faz um corte que causa<cryo>Dano Cryo em AdE</cryo> e é considerado Dano de Supercondutor Estelar.",
+        " Terceiro Estágio: dispara o <strong>Armamento Abençoado</strong> como uma flecha, causando mais <cryo>Dano Cryo em AdE</cryo> que é considerado Dano de Supercondutor Estelar, e termina o efeito de suspensão da duração da Bênção."
       ],
       "3": "<br/>",
       "4": "<strong>Brilho Reluzente: Brilho Estelar</strong>: o Dano de Supercondutor Estelar acima é alterado para <cryo>Dano Cryo em AdE</cryo> que é considerado Dano da Reação de Brilho Estelar correspondente."
@@ -729,6 +727,70 @@
         " Ao lançar a Habilidade Elemental <strong>Defesa de Ofensiva: Ataque Relâmpago da Fortaleza</strong>.",
         " Quando os ataques do personagem ativo de Tipo Elemental <electro>Electro</electro> da equipe atingirem o inimigo após desbloquear o Talento Passivo \"Na Companhia de Balas\" e na duração do Supremo <strong>Ponto de Fogo: Invasão Relâmpago</strong>."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Acordo",
+    "description": {
+      "0": "Quando a equipe possuir simultaneamente pelo menos um personagem <strong>Yang</strong> e pelo menos um personagem <strong>Yin</strong>, os personagens Iluminados obtêm o efeito <strong>Acordo</strong>, fortalecendo algumas Habilidades e Talentos."
+    }
+  },
+  "11420002": {
+    "name": "Grande Acordo",
+    "description": {
+      "0": "Quando personagens <strong>Yang</strong> ou <strong>Yin</strong> lançam sua Habilidade Elemental ou Supremo, se nos Xs segundos antes outro personagem que possui um atributo Iluminado lançar sua Habilidade ou Supremo, faz todos os membros da equipe obterem <strong>Grande Acordo</strong>, fortalecendo suas Habilidades e Talentos. Esse efeito pode ser desencadeado uma vez a cada 18s."
+    }
+  },
+  "11420003": {
+    "name": "Miragem",
+    "description": {
+      "0": "Criações especiais usadas para construir diferentes imagens mentais. Após usar a Habilidade Elemental <strong>Melodias Santificadoras</strong> ou o Supremo <strong>Cordas Tríplices do Coração</strong>, Pingmo delimita o domínio especial correspondente e periodicamente cria <strong>Miragens</strong> dentro dele.",
+      "1": "<br/>",
+      "2": "As <strong>Miragens</strong> podem se manifestar como três paisagens diferentes:",
+      "3": [
+        " <strong>Lótus do Lago</strong>: quando o personagem em campo da equipe acerta um inimigo com um Ataque Normal, Ataque Carregado ou Ataque Imersivo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Lótus do Lago</strong>. Este efeito pode ser ativado uma vez a cada 3s.",
+        " <strong>Pavilhão da Montanha</strong>: quando um personagem da equipe acerta um inimigo com uma Habilidade Elemental ou um Supremo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Pavilhão da Montanha</strong>. Este efeito pode ser ativado uma vez a cada 4s.",
+        " <strong>Cítara sob a Árvore</strong>: após Pingmo usar o Supremo <strong>Coração de Cítara em Três Dobras</strong>, periodicamente cria uma <strong>Miragem</strong> que imediatamente se manifesta como <strong>Cítara sob a Árvore</strong>."
+      ],
+      "4": "<br/>",
+      "5": "Quando uma <strong>Miragem</strong> se manifesta, <hydro>aplica Hydro</hydro> aos inimigos próximos e concede a Pingmo um acúmulo de <strong>Purificação</strong>, aumentando o Dano de Ataque Normal, Ataque Carregado e Ataque Imersivo enquanto ela estiver em campo, ou o Dano de Habilidade Elemental e Supremo enquanto estiver fora de campo."
+    }
+  },
+  "11420004": {
+    "name": "Subespaço",
+    "description": {
+      "0": "O domínio especial criado após usar a Habilidade Elemental <strong>Cordas Tríplices do Coração</strong> acompanha o personagem em campo e periodicamente cria <strong>Miragens</strong>.",
+      "1": "<br/>",
+      "2": "Após usar o Supremo <strong>Cordas Tríplices do Coração</strong>, cria um domínio de <strong>Subespaço</strong>, que periodicamente cria uma <strong>Miragem</strong> adicional perto dos inimigos com manifestação imediata e faz com que a <strong>Miragem</strong>, ao se manifestar, cause <hydro>DDano Hydro em uma AdE</hydro> aos inimigos."
+    }
+  },
+  "11420005": {
+    "name": "Purificação",
+    "description": {
+      "0": "Quando um personagem ativo com acúmulos de <strong>Purificação</strong> atinge um inimigo com Ataques Normais, Carregados ou Imersivos, ou quando um personagem fora de campo atinge um inimigo com sua Habilidade Elemental ou Supremo, ele consome 1 acúmulo de <strong>Purificação</strong> e aumenta o dano causado com base no ATQ atual de Pingmo. A <strong>Purificação</strong> dura 20s. Máximo de 5 acúmulos. Quando 1 instância de dano atinge vários inimigos, ela consumirá acúmulos conforme o número de inimigos atingidos. O número de vezes que o efeito é acionado é calculado independentemente para cada membro da equipe com acúmulos de <strong>Purificação</strong>."
+    }
+  },
+  "11440001": {
+    "name": "Pedras Brancas",
+    "description": {
+      "0": "Quando o ataque personagem ativo da equipe atingir um inimigo dentro do <strong>Tabuleiro de Jogo</strong>, ou quando o ataque de um personagem não ativo atingir esse inimigo, Qingping faz uma <strong>Peça Branca</strong> cair no <strong>Tabuleiro de Jogo</strong>. A recarga dos dois tipos de <strong>Pedras Brancas</strong> caídas são contadas separadamente.",
+      "1": "Quando houver pelo menos 4 <strong>Pedras Brancas</strong> dentro<strong>Tabuleiro de Jogo</strong>, Qingping consome as 4 <strong>Pedras Brancas</strong> para fazer 1 <strong>Captura</strong>, causando <cryo>Dano Cryo em AdE</cryo>."
+    }
+  },
+  "11440002": {
+    "name": "Pedras Pretas",
+    "description": {
+      "0": "Quando o inimigo entra no <strong>Tabuleiro de Jogo</strong>, Qingping aplica a ele esse efeito especial.",
+      "1": "Quando o Ataque de <strong>Captura</strong> atinge um inimigo afetado por esse efeito, remove as Pedras Pretas e aumenta o Dano causado por esse Ataque. A cada duração do <strong>Tabuleiro de Jogo</strong>, cada inimigo pode receber o efeito de <strong>Pedras Pretas</strong> no máximo uma vez."
+    }
+  },
+  "11440003": {
+    "name": "Tabuleiro de Jogo",
+    "description": {
+      "0": "Área especial criada depois que Qingping lançar a Habilidade Elemental <strong>Batalha pelo Trono</strong>.",
+      "1": "Qingping jogará <strong>Pedras Brancas</strong> e <strong>Pedras Brancas</strong> de acordo com condições diferentes.",
+      "2": "Depois de jogar pelo menos 4 <strong>Pedras Brancas</strong>, Qingping consumirá as 4 <strong>Pedras Brancas</strong> para causar o ataque de <strong>Captura</strong>, causando <cryo>Dano Cryo em AdE</cryo>. Se o inimigo estiver sob influência de <strong>Pedras Pretas</strong>, aumenta o Dano causado por esse ataque.",
+      "3": "Só é possível existir um <strong>Tabuleiro de Jogo</strong> criado por Qingping simultaneamente ativo."
     }
   }
 }

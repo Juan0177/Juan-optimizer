@@ -178,8 +178,9 @@ Modelling notes / assumptions (beta text, may change):
 - LegacyOfTheFirstChronicle: Cryo CRIT Rate +20%; the extra 20% for Stellar Glimmer DMG is given to Cryo
   wearers only (a non-Cryo wearer's Cryo-variant Stellar Swirl would miss it). An older leak had a
   different 4pc (Burst-triggered); this follows the dump (CNCBWin7.2.50).
-- PreludeOfTheKingfisherCanopy: only the revealed 4pc part (Skill + Burst DMG +25%); params 0.3 and 10 are
-  for effects "revealed in later versions".
+- PreludeOfTheKingfisherCanopy: 4pc Skill + Burst DMG +25%, and (text complete since 7.3.50 = 7.4 beta, params
+  0.3 and 10) the wearer's Skill/Burst hit gives the party's Enlightened members +30% All Elemental DMG for 10 s,
+  off the field too, not stacking (non-stacking key `kingfisher4`).
 - English set names: official since Lunaris 7.2.51 (Epochal Advent, Empyrean Sojourn; en_overrides.json), the keys keep the provisional names; weapon names are the dump's. Lunaris'
   data (`https://api.lunaris.moe/data/<version>/{artifactlist,weaponlist}.json`, `<version>/en/<kind>/<id>.json`)
   had no English set names either (7.2.50, checked 2026-11-05); its per-level weapon stats matched ours at all

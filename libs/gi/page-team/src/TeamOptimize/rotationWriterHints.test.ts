@@ -142,8 +142,16 @@ describe('rotationWriterHints', () => {
 
     const { teamRows } = teamSyntaxRows(members, names, t)
     const codes = teamRows.map((r) => r.code)
-    expect(codes).toContain('HP · LP · HP[collision]')
+    // (Xiao's own rows explain his heights and collision hit)
+    expect(codes).toContain('J HP · J LP')
+    expect(codes.some((code) => code.includes('HP[collision]'))).toBe(true)
     expect(codes).toContain('CA[weakspot]')
+    const diluc = makeTeam(['Diluc', 'Xiao'])
+    expect(
+      teamSyntaxRows(diluc.members, diluc.names, t).teamRows.find(
+        (r) => r.code === 'HP · LP · HP[collision]'
+      )
+    ).toMatchObject({ characterKey: 'Diluc' })
   })
 
   it('includes entry chip and names teammates dynamically for kits with onSwapIn', () => {
@@ -175,6 +183,51 @@ describe('rotationWriterHints', () => {
         (r) => r.characterKey === 'Sandrone' && r.code.includes('CA[beams=6]')
       )
     ).toBe(true)
+  })
+
+  it('explains Xiao’s jump-plunges to his teams: a shortcut and a row that read without a warning, a jump before every plunge (a user request)', () => {
+    const { members, names } = makeTeam([
+      'Xiao',
+      'Xianyun',
+      'Faruzan',
+      'Bennett',
+    ])
+    const token = teamQuickTokens(members, names, t).find(
+      (tok) => tok.key === 'xiaoPlunges'
+    )
+    expect(token).toMatchObject({
+      text: '12[J HP[collision]]',
+      characterKey: 'Xiao',
+      caption: 'Xiao jump-plunges',
+    })
+    expect(token?.label).toContain('J HP')
+    const rows = teamSyntaxRows(members, names, t).teamRows.filter(
+      (row) => row.characterKey === 'Xiao'
+    )
+    expect(rows.map((row) => row.code)).toEqual([
+      'E E Q 12[J HP[collision]]',
+      'J HP · J LP',
+    ])
+    for (const actions of [
+      `Q ${token?.text}`,
+      ...rows.map((row) => row.code.replace(' · ', ' ')),
+    ]) {
+      const rotation = parseRotation(`Xiao ${actions}`, names)
+      expect(rotation.warnings, actions).toEqual([])
+      const played = rotation.steps[0].actions.flatMap((a) =>
+        a.kind === 'plunge' || a.kind === 'jump' ? [a.kind] : []
+      )
+      // (each plunge comes right after a jump)
+      played.forEach((kind, i) => {
+        if (kind === 'plunge') expect(played[i - 1], actions).toBe('jump')
+      })
+    }
+    const other = makeTeam(['Furina', 'Xingqiu'])
+    expect(
+      teamQuickTokens(other.members, other.names, t).some(
+        (tok) => tok.key === 'xiaoPlunges'
+      )
+    ).toBe(false)
   })
 
   it('offers Hydro Traveler’s D[pickup=2], which reads without a warning, only to her teams', () => {

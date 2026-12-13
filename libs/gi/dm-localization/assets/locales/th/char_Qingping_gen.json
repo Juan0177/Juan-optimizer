@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Initiative Seized",
+    "fields": {
+      "normal": {
+        "0": "<strong>โจมตีปกติ</strong>",
+        "1": "ควบแน่นพลังแห่งธาตุน้ำแข็งเป็นตัวหมาก ทำการโจมตีต่อเนื่องมากสุด 3 ครั้ง เพื่อสร้าง<cryo>ความเสียหายน้ำแข็ง</cryo>"
+      },
+      "charged": {
+        "0": "<strong>ชาร์จโจมตี</strong>",
+        "1": "ใช้พลังกายบางส่วน โดยหลังจากรวบรวมพลังเสร็จ จะสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> ไปยังพื้นที่ด้านหน้า"
+      },
+      "plunging": {
+        "0": "<strong>โจมตีพุ่งลงจากอากาศ</strong>",
+        "1": "รวบรวมพลังแห่งธาตุน้ำแข็ง กระโจนจากกลางอากาศลงมายังพื้นดิน เพื่อโจมตีศัตรูที่อยู่ในเส้นทางการโจมตี โดยจะสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> เมื่อลงถึงพื้น"
+      }
+    },
+    "skillParams": {
+      "0": "ความเสียหายขั้น 1",
+      "1": "ความเสียหายขั้น 2",
+      "2": "ความเสียหายขั้น 3",
+      "3": "ความเสียหายชาร์จโจมตี",
+      "4": "ชาร์จโจมตีใช้พลังกาย",
+      "5": "ความเสียหายพุ่งลง",
+      "6": "ความเสียหายพุ่งถึงพื้นจากที่ต่ำ/สูง",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Battle for the Throne",
+    "description": {
+      "0": "สลักลายตารางสิบเก้าเส้นลงบนพื้น สร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> และกำหนดพื้นที่โดยรอบให้เป็น<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip>"
+    },
+    "skillParams": {
+      "0": "ความเสียหายสกิล",
+      "1": "ความเสียหาย Invigorate",
+      "2": "โบนัสความเสียหายของหมากดำ",
+      "3": "ช่วงเวลาวางหมากขาวของตัวละครในสนาม",
+      "4": "ช่วงเวลาวางหมากขาวของตัวละครนอกสนาม",
+      "5": "ระยะเวลาต่อเนื่อง",
+      "6": "คูลดาวน์",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Phoenix-Wing Formation",
+    "description": {
+      "0": "เดินหมากด้วยท่วงท่าวิหคสยายปีก เพื่อสังหารหมากดำ และสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> หากมี<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip> อยู่ในบริเวณใกล้เคียง จะวาง<tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>หมากขาว</strong></tooltip>ลงบนนั้นจำนวนหนึ่ง"
+    },
+    "skillParams": {
+      "0": "ความเสียหายสกิล",
+      "1": "วางหมากขาว",
+      "2": "คูลดาวน์",
+      "3": "พลังงานธาตุ",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Subtle Foresight",
+    "description": {
+      "0": "เมื่อ Qingping วาง<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> จะสุ่มรับหนึ่งในเอฟเฟกต์บัฟ 3 ชนิดต่อไปนี้ ซึ่งจะคงอยู่ต่อเนื่องจนกว่า<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip>จะสิ้นสุดลง:",
+      "1": [
+        " สร้างความเสียหายเพิ่มขึ้น 4%;",
+        " อัตราคริเพิ่มขึ้น 4%;",
+        " ประสิทธิภาพการฟื้นฟูพลังงานธาตุเพิ่มขึ้น 4%"
+      ],
+      "2": "เอฟเฟกต์บัฟทั้ง 3 ชนิดข้างต้น แต่ละชนิดซ้อนทับได้มากสุด 4 ชั้น; ทุกครั้งที่วาง<strong>หมากขาว</strong> จะไม่ได้รับเอฟเฟกต์บัฟที่ซ้อนทับครบ 4 ชั้นแล้ว"
+    }
+  },
+  "passive2": {
+    "name": "Wake-Up Call",
+    "description": {
+      "0": "หลังจากใช้ท่าไม้ตาย <strong>Phoenix-Wing Formation</strong> เมื่อทำให้เกิดเอฟเฟกต์ <strong>จับกิน</strong> ของ <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> ในครั้งถัดไป จะเพิ่มความเสียหายที่เกิดจากการโจมตีในครั้งนี้ โดยจะเพิ่มขึ้นจนเท่ากับ 444% ของพลังโจมตีของ Qingping"
+    }
+  },
+  "passive3": {
+    "name": "The Way of Weiqi",
+    "description": {
+      "0": "เมื่อสร้างวัสดุพรสวรรค์ของตัวละคร จะมีโอกาส 10% ที่จะได้รับผลผลิตเพิ่มเป็น 2 เท่า"
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Counsel",
+    "description": {
+      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ - เสาะหาหมาก\"</strong> แล้ว Qingping จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยิน</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: การซ้อนทับสูงสุดของเอฟเฟกต์แต่ละชนิดจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> เพิ่มขึ้นเป็น 6 ชั้น",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ในช่วงเวลาต่อเนื่อง ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะได้รับเอฟเฟกต์บัฟ 75% ของเอฟเฟกต์บัฟจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ที่ Qingping มี"
+    }
+  },
+  "constellation1": {
+    "name": "Precise Perception",
+    "description": {
+      "0": "เมื่อใช้สกิลธาตุ <strong>Battle for the Throne</strong> ระยะเวลาต่อเนื่องของ<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip> จะเพิ่มขึ้น 6 วินาที",
+      "1": "นอกจากนี้ ในช่วงเวลาต่อเนื่องของ<strong>กระดานหมาก</strong> ในทุก 3 วินาที Qingping จะวาง<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip>ลงบนกระดานเพิ่มอีก 1 เม็ด"
+    }
+  },
+  "constellation2": {
+    "name": "Strategic Superiority",
+    "description": {
+      "0": "เมื่อทำให้เกิดเอฟเฟกต์<strong>จับกิน</strong>จาก<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> ความเสียหายที่สร้างจะเพิ่มขึ้น 25% มีผลต่อเนื่องจนกว่า<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip>จะสิ้นสุดลง เอฟเฟกต์นี้ซ้อนทับได้มากสุด 3 ชั้น หลังจากสร้าง<strong>กระดานหมาก</strong>ในแต่ละครั้ง"
+    }
+  },
+  "constellation3": {
+    "name": "Circumstantial Calculus",
+    "description": {
+      "0": "เพิ่มเลเวลสกิลของสกิลธาตุ <strong>Battle for the Throne</strong> ขึ้น 3 ระดับ",
+      "1": "เพิ่มได้สูงสุดถึงระดับ 15"
+    }
+  },
+  "constellation4": {
+    "name": "Solid Self-Knowledge",
+    "description": {
+      "0": "เมื่อวาง<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> จะฟื้นฟูพลังงานธาตุ 5 หน่วยให้แก่ Qingping เอฟเฟกต์นี้จะเกิดขึ้นได้มากสุดหนึ่งครั้งในทุก 6 วินาที"
+    }
+  },
+  "constellation5": {
+    "name": "All-Angle Approach",
+    "description": {
+      "0": "เพิ่มเลเวลสกิลของท่าไม้ตาย <strong>Phoenix-Wing Formation</strong> ขึ้น 3 ระดับ",
+      "1": "เพิ่มได้สูงสุดถึงระดับ 15"
+    }
+  },
+  "constellation6": {
+    "name": "Facts and Fabrications",
+    "description": {
+      "0": "พรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ได้รับการเสริมพลัง: เอฟเฟกต์บัฟทั้งหมดเปลี่ยนเป็น 150% ของเอฟเฟกต์เดิม",
+      "1": "จำเป็นต้องปลดล็อกพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ก่อน"
+    }
+  }
+}

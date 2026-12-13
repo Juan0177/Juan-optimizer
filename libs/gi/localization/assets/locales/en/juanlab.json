@@ -141,6 +141,50 @@
     "entries": [
       {
         "date": "2026-12-13",
+        "title": "Update to Stellar Optimizer 1.83.1",
+        "summary": "Stellar Optimizer 1.83.1 arrives: the 7.4 beta with Pingmo, Qingping, two new polearms and ten Liyue characters' Enlightened kits, the team's rotation as an Optimize, Improve and Theorycraft target, a more thorough investment comparison and clearer Burst frequencies.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**7.4 beta**: Pingmo and Qingping, two new 5★ polearms (Adeptal Melody and Geo Contract) and Empyrean Sojourn's full 4-piece, with their real art.",
+              "**7.4 beta**: Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe and Xianyun get their Enlightened kits, with switches for the Enlightenment quest and Grand Accord; Team optimize and KQM play them Enlightened.",
+              "**Optimize, Improve and Theorycraft** can aim at the team's rotation: in the target picker choose Team DPS (the buffs a member gives count too) or the member's own DPS, from Team optimize's rotation.",
+              "**Investment comparison**: Check all budgets fills in the combinations the quick search skipped, and options that miss a requirement are marked.",
+              "**Rotations**: a rotation writer hint explains Xiao's jump-plunges (J HP, 12 in Bane of All Evil's 15 s)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation writer**: each Burst chip says whether its frequency is Auto or Fixed, Energy Recharge updates by itself as you edit (no Refresh), and changing a Burst frequency keeps your draft.",
+              "**Investment comparison**: shows its first results sooner, and Share › Constellations reuses its plan instead of searching again.",
+              "**Buffs and timeline**: a quest passive shows its own name instead of “Passive”.",
+              "**Reactions**: the rotation writer and the KQM timeline no longer show the Reactions summary."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Investment comparison**: could score an upgrade with outdated fight conditions or miss a hand-set Energy Recharge requirement.",
+              "**KQM timeline**: Bursts no longer wait for Energy with builds that meet the run's Min ER (Favonius procs count at the shown builds' CRIT).",
+              "**Rotations**: a Skill used again while a Burst waits for Energy is held when written held, so Anastasya keeps her Blessing of Honor.",
+              "**Danica**: her C4 Energy counts her own on-field Stellar-Conduct hits again, as the latest beta text says.",
+              "**Zhongli**: his Enlightened C2 DMG bonus applies only to the shielded character, not the whole party."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Share's new Constellations button in KQM results sits alongside our KQM Compare (team B), and the investment charts keep the Juan-optimizer signature with numbers and date in the site's language.",
+              "Danica's Italian names come from the official translation and replace our provisional ones.",
+              "The new texts (Enlightened kits and 7.4 beta characters, rotation as a target, Burst frequency, investment comparison, Xiao's plunges: 138) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-13",
         "title": "Update to Stellar Optimizer 1.81.0",
         "summary": "Stellar Optimizer 1.81.0 arrives: one picture with the whole team's builds, a switch that turns all extra buffs off, faster KQM with less memory, and a few energy and particle fixes.",
         "sections": [

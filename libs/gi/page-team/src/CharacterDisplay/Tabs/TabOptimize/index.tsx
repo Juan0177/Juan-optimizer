@@ -27,7 +27,11 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild, OptConfig } from '@genshin-optimizer/gi/db'
-import { maxBuildsToShowList, withForcedSet } from '@genshin-optimizer/gi/db'
+import {
+  maxBuildsToShowList,
+  teamRotationScope,
+  withForcedSet,
+} from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useArtifacts,
@@ -106,6 +110,18 @@ import {
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import useCompareData from '../../../useCompareData'
+import {
+  RotationBuildFigure,
+  RotationTargetIssue,
+  useRotationIssueText,
+  useRotationTarget,
+  useRotationTargetName,
+} from '../../RotationTarget'
+import {
+  evaluateBuilds,
+  rotationDps,
+  rotationRequirements,
+} from '../../rotationTargetNodes'
 import ArtifactSetConfig from './Components/ArtifactSetConfig'
 import BonusStatsCard from './Components/BonusStatsCard'
 import type { BuildStatus, BuildStatusStore } from './Components/BuildAlert'
@@ -281,6 +297,15 @@ export default function TabBuild() {
       | undefined)
   // (a target that adds up to nothing, e.g. its talent conditional is off: nothing to optimize)
   const emptyTarget = !!optimizationTargetNode?.isEmpty
+  // the team's rotation as the target: ready once the team has one (and, for the member's own
+  // DPS, attacks of the member's in it)
+  const rotation = useRotationTarget()
+  const rotationScope = teamRotationScope(optimizationTarget)
+  const rotationName = useRotationTargetName(rotationScope)
+  const rotationIssue = useRotationIssueText()
+  const targetReady = rotationScope
+    ? !!rotation && !rotation.issue
+    : !!optimizationTargetNode && !emptyTarget
   const isSM = ['xs', 'sm'].includes(useMediaQueryUp())
   const deferredBuildSetting = useDeferredValue(buildSetting)
   const teammateArtifactIds = useTeammateArtifactIds()
@@ -472,13 +497,25 @@ export default function TabBuild() {
       )[characterKey]?.target.data[0]
       if (!workerData) return
       Object.assign(workerData, mergeData([workerData, dynamicData])) // Mark art fields as dynamic
-      const unoptimizedOptimizationTargetNode = objPathValue(
-        workerData.display ?? {},
-        optimizationTarget
-      ) as NumNode | undefined
+      // the team's rotation: Team optimize's formulas for this member, with its requirements
+      const rotationTarget = rotationScope ? rotation?.getTarget() : undefined
+      if (rotationScope && !rotationTarget) return
+      const unoptimizedOptimizationTargetNode =
+        rotationScope && rotationTarget
+          ? rotationDps(
+              rotationTarget,
+              rotationScope,
+              rotation!.rotationTime,
+              rotationName
+            )
+          : (objPathValue(workerData.display ?? {}, optimizationTarget) as
+              | NumNode
+              | undefined)
       if (!unoptimizedOptimizationTargetNode) return
       const targetNode = unoptimizedOptimizationTargetNode
-      const valueFilter = statFilterToNumNode(workerData, statFilters)
+      const valueFilter = rotationTarget
+        ? rotationRequirements(rotationTarget)
+        : statFilterToNumNode(workerData, statFilters)
 
       startTransition(() => setChartData(undefined))
 
@@ -648,6 +685,9 @@ export default function TabBuild() {
     publishStatus,
     t,
     throwGlobalError,
+    rotation,
+    rotationScope,
+    rotationName,
   ])
 
   const characterName = (
@@ -675,6 +715,7 @@ export default function TabBuild() {
       }}
       targetSelectorModalProps={{
         excludeSections: ['character', 'bonusStats', 'teamBuff'],
+        rotationTargets: true,
       }}
     />
   )
@@ -867,25 +908,18 @@ export default function TabBuild() {
             title={
               !optimizationTarget
                 ? t('selectTargetFirst')
-                : emptyTarget
-                  ? t('emptyTarget')
-                  : ''
+                : rotationScope
+                  ? rotationIssue
+                  : emptyTarget
+                    ? t('emptyTarget')
+                    : ''
             }
           >
             <span>
               <GenerateButton
                 store={statusStore}
-                disabled={
-                  !characterKey ||
-                  !optimizationTarget ||
-                  !optimizationTargetNode ||
-                  emptyTarget
-                }
-                cta={
-                  !!optimizationTarget &&
-                  !!optimizationTargetNode &&
-                  !emptyTarget
-                }
+                disabled={!characterKey || !optimizationTarget || !targetReady}
+                cta={!!optimizationTarget && targetReady}
                 onGenerate={generateBuilds}
                 onCancel={cancelBuilds}
               />
@@ -893,6 +927,7 @@ export default function TabBuild() {
           </BootstrapTooltip>
         </ButtonGroup>
       </Box>
+      {!!rotationScope && <RotationTargetIssue />}
       {!!characterKey && (
         <BuildAlert
           {...{
@@ -979,6 +1014,26 @@ const BuildList = memo(function BuildList({
   const {
     teamChar: { key: characterKey },
   } = teamCharacterContextValue
+  // with the team's rotation as the target, each build's figure (its stats do not show it)
+  const database = useDatabase()
+  const rotation = useRotationTarget()
+  const rotationScope = rotation?.scope
+  const rotationNode = rotationScope && rotation.target?.[rotationScope]
+  const rotationTime = rotation?.rotationTime ?? 1
+  const rotationFigures = useMemo(
+    () =>
+      rotationNode &&
+      evaluateBuilds(
+        rotationNode,
+        builds.map((build) =>
+          Object.values(build.artifactIds)
+            .map((id) => (id ? database.arts.get(id) : undefined))
+            .filter(notEmpty)
+        ),
+        mainStatAssumptionLevel
+      ).map((value) => value / rotationTime),
+    [rotationNode, rotationTime, builds, database, mainStatAssumptionLevel]
+  )
   return (
     <Suspense
       fallback={<Skeleton variant="rectangular" width="100%" height={600} />}
@@ -996,7 +1051,16 @@ const BuildList = memo(function BuildList({
           >
             <BuildItemWrapper
               index={index}
-              label={getLabel(index)}
+              label={
+                rotationFigures ? (
+                  <>
+                    {getLabel(index)}
+                    <RotationBuildFigure value={rotationFigures[index]} />
+                  </>
+                ) : (
+                  getLabel(index)
+                )
+              }
               build={build}
               disabled={disabled}
               deleteBuild={setBuilds ? deleteBuild : undefined}

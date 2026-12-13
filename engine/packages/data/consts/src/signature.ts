@@ -48,6 +48,7 @@ export const signatureWeapons: Partial<Record<CharacterKey, WeaponKey>> = {
   Nicole: 'AngelosHeptades',
   Nilou: 'KeyOfKhajNisut',
   Odette: 'WhitelakeFrostfeather',
+  Pingmo: 'AdeptalMelody',
   RaidenShogun: 'EngulfingLightning',
   Sandrone: 'ATeaspoonOfTranscendence',
   SangonomiyaKokomi: 'EverlastingMoonglow',

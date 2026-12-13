@@ -24,6 +24,25 @@
         "1": "Fires off a shower of arrows in mid-air before falling and striking the ground, dealing AoE DMG upon impact."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Performs up to 4 consecutive shots with a bow."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Performs a more precise <strong>Aimed Shot</strong> with increased DMG.",
+        "2": "While aiming, flowing water will accumulate on the arrowhead. A fully charged torrential arrow will deal <hydro>Hydro DMG</hydro>."
+      },
+      "breakthrough": {
+        "0": "<strong>Breakthrough</strong>",
+        "1": "Yelan will enter a \"Breakthrough\" state after 4 seconds of not being affected by Breakthrough, which will cause her next Charged Aimed Shot to have 80% decreased charge time, and once charged, she can fire a \"Breakthrough Barb\" that will deal <hydro>AoE Hydro DMG</hydro> based on Yelan's Max HP."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Fires off a shower of arrows in mid-air before falling and striking the ground, dealing AoE DMG upon impact."
+      }
+    },
     "skillParams": {
       "0": "1-Hit DMG",
       "1": "2-Hit DMG",
@@ -201,6 +220,11 @@
     "description": {
       "0": "So long as an <strong>Exquisite Throw</strong> is in play, your own active character deals 1% more DMG. This increases by a further 3.5% DMG every second. The maximum increase to DMG dealt is 50%.",
       "1": "The pre-existing effect will be dispelled if Depth-Clarion Dice is recast during its duration."
+    },
+    "upgradedDescription": {
+      "0": "So long as an <strong>Exquisite Throw</strong> is in play, your own active character deals 1% more DMG. This increases by a further 3.5% DMG every second. The maximum increase to DMG dealt is 50%.",
+      "1": "The pre-existing effect will be dispelled if Depth-Clarion Dice is recast during its duration.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Characters will receive the above DMG increase while off-field at 60% effectiveness."
     }
   },
   "passive3": {
@@ -209,10 +233,21 @@
       "0": "Gains 25% more rewards when dispatched on a Liyue Expedition for 20 hours."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jadecaster",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals <hydro>AoE Hydro DMG</hydro> equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%."
+    }
+  },
   "constellation1": {
     "name": "Enter the Plotters",
     "description": {
       "0": "<strong>Lingering Lifeline</strong> gains 1 additional charge."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Lingering Lifeline</strong> gains 1 additional charge.",
+      "1": "After Yelan's Elemental Skill hits an opponent, all nearby party members' Elemental Mastery is increased by 80 for 15s."
     }
   },
   "constellation2": {
@@ -220,6 +255,11 @@
     "description": {
       "0": "When <strong>Exquisite Throw</strong> conducts a coordinated attack, it will fire an additional water arrow that will deal 14% of Yelan's Max HP as Hydro DMG.",
       "1": "This effect can trigger once every 1.8s."
+    },
+    "upgradedDescription": {
+      "0": "When <strong>Exquisite Throw</strong> conducts a coordinated attack, it will fire an additional water arrow that will deal 14% of Yelan's Max HP as Hydro DMG.",
+      "1": "This effect can trigger once every 1.8s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The water arrow fired is considered an Exquisite Breakthrough Barb from the Enhancement Talent <strong>Enlightened: Jadecaster</strong>. Each time Breakthrough Barbs and Exquisite Breakthrough Barbs deal DMG to opponents, both the DMG bonus granted by the Ascension Talent <strong>Adapt With Ease</strong> and its cap increase by 4%. Both can be increased to a max of 40%."
     }
   },
   "constellation3": {
@@ -233,6 +273,9 @@
     "name": "Bait-and-Switch",
     "description": {
       "0": "Increases all party members' Max HP by 10% for 25s for every opponent marked by <strong>Lifeline</strong> when the Lifeline explodes. A maximum increase of 40% Max HP can be attained in this manner."
+    },
+    "upgradedDescription": {
+      "0": "Increases all party members' Max HP by 15% for 25s for every opponent marked by <strong>Lifeline</strong> when the Lifeline explodes. A maximum increase of 60% Max HP can be attained in this manner."
     }
   },
   "constellation5": {
@@ -249,6 +292,13 @@
       "1": "In this state, all of Yelan's Normal Attacks will be special Breakthrough Barbs. These Breakthrough Barbs will have similar abilities to normal ones and the DMG dealt will be considered Charged Attack DMG, dealing 156% of a normal Breakthrough Barb's DMG.",
       "2": "<br/>",
       "3": "The Mastermind state lasts 20s and will be cleared after Yelan fires 5 arrows."
+    },
+    "upgradedDescription": {
+      "0": "After using <strong>Depth-Clarion Dice</strong>, Yelan will enter the Mastermind state.",
+      "1": "In this state, all of Yelan's Normal Attacks will be special Breakthrough Barbs. These Breakthrough Barbs will have similar abilities to normal ones and the DMG dealt will be considered Charged Attack DMG, dealing 156% of a normal Breakthrough Barb's DMG.",
+      "2": "<br/>",
+      "3": "The Mastermind state lasts 20s and will be cleared after Yelan fires 5 arrows.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The CRIT DMG of Breakthrough Barb and Exquisite Breakthrough Barb increases by 100%."
     }
   }
 }

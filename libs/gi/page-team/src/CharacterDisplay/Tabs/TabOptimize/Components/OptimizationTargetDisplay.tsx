@@ -1,5 +1,6 @@
 import { SqBadge } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
+import { teamRotationScope } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   DataContext,
@@ -10,6 +11,7 @@ import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { Box, Divider, Stack, useMediaQuery, useTheme } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { RotationTargetDisplay } from '../../../RotationTarget'
 
 export default function OptimizationTargetDisplay({
   optimizationTarget,
@@ -52,6 +54,8 @@ export default function OptimizationTargetDisplay({
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
+  const rotationScope = teamRotationScope(optimizationTarget)
+  if (rotationScope) return <RotationTargetDisplay scope={rotationScope} />
   return invalidTarget ? (
     <strong>{defaultText}</strong>
   ) : (

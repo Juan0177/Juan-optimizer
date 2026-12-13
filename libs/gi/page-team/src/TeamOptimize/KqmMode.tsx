@@ -697,7 +697,12 @@ export function KqmSettings({
     // (written once per change: if the saved settings come back different, e.g. a value the
     // database does not keep, the same inputs are not written again, or it would loop)
     if (update.key !== undefined) {
-      if (update.key === lastWritten.current) return
+      if (
+        update.key === lastWritten.current &&
+        (!update.kqm.energyRotation ||
+          update.kqm.energyRotation === teamOpt.kqm?.energyRotation)
+      )
+        return
       lastWritten.current = update.key
     }
     setTeamOpt((o) => {
@@ -2426,6 +2431,7 @@ function KqmResultsView({
   onDiscard,
   actions,
   onCompareInvestments,
+  onShareConstellations,
   onView,
   database: ownDatabase,
   readOnly = !!ownDatabase,
@@ -2480,6 +2486,7 @@ function KqmResultsView({
   actions?: ReactNode
   /** Scroll to / focus the interactive Investment comparison panel */
   onCompareInvestments?: () => void
+  onShareConstellations?: () => void
   /** The builds shown now: the run's, or the team with other equipment picked here */
   onView?: (view: KqmResult) => void
   /**
@@ -2788,6 +2795,7 @@ function KqmResultsView({
           )}
           {!readOnly && (
             <KqmShareMenu
+              onShareConstellations={onShareConstellations}
               teamId={teamId}
               result={result}
               shown={view}

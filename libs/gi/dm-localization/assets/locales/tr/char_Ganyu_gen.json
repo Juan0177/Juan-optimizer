@@ -92,13 +92,20 @@
       "2": "<br/>",
       "3": "<i>Ganyu tabii ki yağmurla bereket getirebilir ama iblisleri ve dalalete düşenleri acı, dondurucu bir son bekler.</i>"
     },
+    "upgradedDescription": {
+      "0": "Havadaki kar ve ayazı toplayarak kötülüğü defeden bir Kutsal Buz İncisi çağırır.",
+      "1": "Kutsal Buz İncisi, beceri süresi boyunca buz parçaları yağdırır. Bunlar etki alanındaki düşmanlara vurur ve <cryo>Buz Hasarı</cryo> verir.",
+      "2": "<br/>",
+      "3": "Eğer grupta yalnızca 1 <cryo>Buz</cryo> karakteri varsa, Kutsal Buz İncisi farklı olarak dev buz parçaları yağdırır, buz parçası yağma sıklığı azalır ve buz parçalarının hasarı artar.",
+      "4": "Grupta en az 2 <cryo>Buz</cryo> karakteri varsa, Kutsal Buz İncisinin etkin kaldığı her 3 saniyede bir buz parçalarının hasarı artar.",
+      "5": "<br/>",
+      "6": "<i>Ganyu tabii ki yağmurla bereket getirebilir ama iblisleri ve dalalete düşenleri acı, dondurucu bir son bekler.</i>"
+    },
     "skillParams": {
       "0": "Buz Parçası Hasarı",
       "1": "Süre",
-      "2": "BS",
-      "3": "Enerji Maliyeti",
-      "4": "",
-      "5": "",
+      "4": "BS",
+      "5": "Enerji Maliyeti",
       "6": "",
       "7": "",
       "8": "",
@@ -125,6 +132,9 @@
     "name": "Yerin ve Göğün Uyumu",
     "description": {
       "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki aktif grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Göklerin Görkemi</strong>, Etki Alanındaki tüm grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir. <strong>Liyue Pasif Sözleşmesi</strong> etkin haldeki tüm grup üyeleri de ayrıca %20 Element Hasarı Bonusu kazanır."
     }
   },
   "passive3": {
@@ -133,17 +143,32 @@
       "0": "Yay türü silahlar üretirken kullanılan cevherin %15'ini iade eder."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Şafak Boynuzu",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Qilin'in İzi</strong> Element Becerisi 1 kullanım hakkı kazanır. Grupta en az 2 <cryo>Buz</cryo> karakteri olduğunda, her <strong>Qilin'in İzi</strong> kullanımı Ganyu'ya 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi kazandırır. En fazla 2 kademe birikebilir. Ganyu'nun attığı bir sonraki Buzdan Ok bir düşmana isabet ettiğinde 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi tüketerek <strong>buzdan ok patlaması</strong> ile eş değer bir etki tetikler ve orijinal Hasarının %200'ü kadar Hasar verir. Grupta yalnızca 1 <cryo>Buz</cryo> karakteri olduğunda, Ganyu bir Buzdan Ok fırlattığı sırada yakınlarda <strong>Qilin'in İzi</strong> ile oluşturulan bir Buz Nilüferi varsa bu Buzdan Okun <strong>buzdan ok patlaması</strong>, orijinal Hasarının %300'ü kadar Hasar verir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Ganyu'nun Kritik Hasarı %40 artar."
+    }
+  },
   "constellation1": {
     "name": "Çiy Tadı",
     "description": {
       "0": "2. Yük Seviyesindeki Buzdan Oklar veya Buzdan Ok Çiçekleri isabet ettiğinde 6 saniyeliğine düşmanların <cryo>Buz Direncini</cryo> %15 azaltır.",
       "1": "İsabet eden oklar, Ganyu için 2 Enerji yeniler. Bu etki her 2. Yük Seviyesindeki Buzdan Ok başına yalnızca bir defa uygulanabilir ve Buzdan Okun veya Çiçeğinin hedefe isabet edip etmemesine göre değişmez."
+    },
+    "upgradedDescription": {
+      "0": "2. Seviye Yüklü Buzdan Oklar veya Buzdan Ok Çiçekleri düşmana isabet ettiğinde 6 saniye boyunca <cryo>Buz Direncini</cryo> %15 azaltır. Buzdan Ok Çiçeği patlamaları, <strong>Göklerin Görkemi</strong> alanı içindeki düşmanlara %60 daha fazla Hasar verir.",
+      "1": "İsabet eden oklar Ganyu'ya 2 Enerji verir. Bu etki her 2. Seviye Yüklü Buzdan Ok için yalnızca bir defa uygulanabilir ve Buzdan Okun veya Çiçeğinin hedefe isabet edip etmemesine göre değişmez."
     }
   },
   "constellation2": {
     "name": "Bahtı Açık",
     "description": {
       "0": "<strong>Qilin'in İzi</strong> 1 defa daha kullanılabilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Qilin'in İzi</strong> Element Becerisi 1 yük kazanır.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ganyu, <strong>Qilin'in İzi</strong> kullandığında <strong>Muhakeme</strong> etkisi kazanır: 10sn boyunca Saldırı %50 artar. Ayrıca gelişen <strong>Aydınlanma: Şafak Boynuzu</strong> Yeteneğinin <strong>Bilge Ayaz Kanunnamesi</strong> etkisi en fazla 3 kademe birikebilir."
     }
   },
   "constellation3": {
@@ -159,6 +184,11 @@
       "0": "<strong>Göklerin Görkemi</strong> etki alanındaki düşmanlar daha fazla Hasar alır. Bu etki zamanla güçlenir.",
       "1": "Alınan Hasardaki artış %5 ile başlar, her 3 saniyede %5 artar. Maksimum %25'e çıkabilir.",
       "2": "Bu etki, düşman Etki Alanından çıktıktan sonra 3sn daha sürer."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Göklerin Görkemi</strong> etki alanındaki düşmanlar daha fazla Hasar alır. Bu etki zamanla güçlenir.",
+      "1": "Alınan Hasardaki artış %5 ile başlar, her 3 saniyede %15 artar ve en fazla %50'ye çıkabilir.",
+      "2": "Bu etki, düşman Etki Alanından çıktıktan sonra 3sn daha sürer."
     }
   },
   "constellation5": {
@@ -172,6 +202,10 @@
     "name": "Uysal",
     "description": {
       "0": "<strong>Qilin'in İzi</strong> kullanıldıktan sonraki 30sn içinde atılan Buzdan Okun yüklenmesi gerekmez."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Qilin'in İzi</strong> Element Becerisi kullanıldıktan sonraki 30 sn içinde atılan Buzdan Okun yüklenmesi gerekmez.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: İlk Buzdan Okun ve tetiklediği buzdan ok patlamasının Kritik Hasarı %60 artar."
     }
   }
 }

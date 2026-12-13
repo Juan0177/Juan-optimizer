@@ -1,17 +1,25 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
 import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
-import { infoMut } from '@genshin-optimizer/gi/wr'
+import { equal, infoMut } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
   afterBurstCritRate_,
+  afterBurstEleMas,
   afterBurstEnerRech_,
   afterReactAtk_,
   afterRecastInfusion,
+  c1Thunderbrand_electro_dmg_,
+  c4Thunderbrand_burst_dmg_disp,
+  c4Thunderbrand_charged_dmg_,
+  c4Thunderbrand_normal_dmg_,
+  c4Thunderbrand_skill_dmg_disp,
+  c6CritDMG_,
   c6Electro_dmg_,
   condAfterBurst,
   condAfterBurstPath,
@@ -19,18 +27,23 @@ const {
   condAfterReactPath,
   condAfterRecast,
   condAfterRecastPath,
+  condC1Thunderbrand,
+  condC1ThunderbrandPath,
+  condC4Thunderbrand,
+  condC4ThunderbrandPath,
   condC6Stack,
   condC6StackPath,
   data,
   dm,
   dmgFormulas,
   elementKey,
+  en,
   key,
   nodeC3,
   nodeC5,
 } = characterFormulas.Keqing
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -194,6 +207,9 @@ const sheet: TalentSheet = {
             {
               node: afterBurstEnerRech_,
             },
+            {
+              node: afterBurstEleMas,
+            },
           ],
         },
       },
@@ -203,8 +219,72 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
-  constellation2: ct.talentTem('constellation2'),
+  lockedPassive: enlightenedTalent(ct, key, 'yang', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      fields: [
+        { text: st('enlightened.accord') },
+        {
+          text: ct.ch('enlightened.thunderbrand'),
+          value: dm.lockedPassive.thunderbrandDuration,
+          unit: 's',
+        },
+        {
+          node: infoMut(dmgFormulas.lockedPassive.starslashDmg, {
+            name: ct.ch('enlightened.starslashDmg'),
+          }),
+        },
+      ],
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.isEnlightened, 1, en.grandAccord),
+      fields: [
+        { text: st('enlightened.grandAccordCond') },
+        {
+          text: ct.ch('enlightened.autoMult'),
+          value: dm.lockedPassive.autoMult * 100,
+          unit: '%',
+        },
+        {
+          text: ct.ch('enlightened.skillBurstMult'),
+          value: dm.lockedPassive.skillBurstMult * 100,
+          unit: '%',
+        },
+      ],
+    }),
+  ]),
+  constellation1: ct.talentTem('constellation1', [
+    ct.condTem('constellation1', {
+      value: condC1Thunderbrand,
+      path: condC1ThunderbrandPath,
+      canShow: equal(en.isEnlightened, 1, 1),
+      name: ct.ch('enlightened.c1Thunderbrand'),
+      states: {
+        on: {
+          fields: [
+            { node: c1Thunderbrand_electro_dmg_ },
+            {
+              text: stg('duration'),
+              value: dm.constellation1.duration,
+              unit: 's',
+            },
+          ],
+        },
+      },
+    }),
+  ]),
+  constellation2: ct.talentTem('constellation2', [
+    ct.fieldsTem('constellation2', {
+      canShow: equal(en.isEnlightened, 1, 1),
+      fields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.starslashDmg, {
+            name: ct.ch('enlightened.starslashDmg'),
+          }),
+        },
+      ],
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
   ]),
@@ -218,6 +298,38 @@ const sheet: TalentSheet = {
           fields: [
             {
               node: afterReactAtk_,
+            },
+          ],
+        },
+      },
+    }),
+    ct.condTem('constellation4', {
+      value: condC4Thunderbrand,
+      path: condC4ThunderbrandPath,
+      teamBuff: true,
+      canShow: equal(en.isEnlightened, 1, 1),
+      name: ct.ch('enlightened.c4Thunderbrand'),
+      states: {
+        on: {
+          fields: [
+            { node: c4Thunderbrand_normal_dmg_ },
+            { node: c4Thunderbrand_charged_dmg_ },
+            {
+              node: infoMut(
+                { ...c4Thunderbrand_skill_dmg_disp },
+                { path: 'skill_dmg_', isTeamBuff: true }
+              ),
+            },
+            {
+              node: infoMut(
+                { ...c4Thunderbrand_burst_dmg_disp },
+                { path: 'burst_dmg_', isTeamBuff: true }
+              ),
+            },
+            {
+              text: stg('duration'),
+              value: dm.constellation4.thunderbrandDuration,
+              unit: 's',
             },
           ],
         },
@@ -237,6 +349,9 @@ const sheet: TalentSheet = {
         fields: [
           {
             node: c6Electro_dmg_,
+          },
+          {
+            node: c6CritDMG_,
           },
         ],
       })),

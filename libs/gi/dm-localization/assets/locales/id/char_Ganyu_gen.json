@@ -92,13 +92,20 @@
       "2": "<br/>",
       "3": "<i>Ganyu tentunya dapat membuat hujan manis, tapi terhadap iblis dan monster, hujannya menjadi salju yang dingin dan pahit.</i>"
     },
+    "upgradedDescription": {
+      "0": "Mengumpulkan es dan salju di udara untuk memanggil Sacred Cryo Pearl yang membasmi iblis.",
+      "1": "Selama durasi skill, Sacred Cryo Pearl akan terus menjatuhkan bongkahan es yang mengenai musuh dalam area dan mengakibatkan <cryo>Cryo DMG</cryo>.",
+      "2": "<br/>",
+      "3": "Selain itu, saat party hanya memiliki satu Karakter dengan elemen <cryo>Cryo</cryo>, Sacred Cryo Pearl akan menjatuhkan bongkahan es yang lebih besar: frekuensi jatuhnya bongkahan es berkurang, tetapi DMG yang diakibatkan meningkat.",
+      "4": "Saat party memiliki setidaknya dua Karakter dengan elemen <cryo>Cryo</cryo>, DMG yang diakibatkan bongkahan es akan meningkat setiap 3 detik selama durasi Sacred Cryo Pearl.",
+      "5": "<br/>",
+      "6": "<i>Ganyu tentunya dapat membuat hujan manis, tapi terhadap iblis dan monster, hujannya menjadi salju yang dingin dan pahit.</i>"
+    },
     "skillParams": {
       "0": "DMG Ice Shard",
       "1": "Durasi",
-      "2": "Cooldown",
-      "3": "Konsumsi Energy",
-      "4": "",
-      "5": "",
+      "4": "Cooldown",
+      "5": "Konsumsi Energy",
       "6": "",
       "7": "",
       "8": "",
@@ -125,6 +132,9 @@
     "name": "Harmony between Heaven and Earth",
     "description": {
       "0": "<strong>Celestial Shower</strong> memberikan 20% <cryo>Cryo DMG Bonus</cryo> kepada anggota party yang berada di dalam lingkup areanya."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Celestial Shower</strong> memberikan 20% <cryo>Cryo DMG Bonus</cryo> kepada seluruh anggota party yang berada di dalam lingkup areanya. Seluruh anggota party yang mengaktifkan <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月被动契约</strong></tooltip> memperoleh 20% Elemental DMG Bonus tambahan."
     }
   },
   "passive3": {
@@ -133,17 +143,32 @@
       "0": "Mengembalikan 15% jumlah Ore yang digunakan saat membuat senjata tipe Bow."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Dawnhorn",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Jumlah penggunaan Elemental Skill <strong>Trail of the Qilin</strong> bertambah 1 kali. Saat terdapat minimal 2 Karakter <cryo>Cryo</cryo> dalam party, setiap kali melancarkan Elemental Skill <strong>Trail of the Qilin</strong>, Ganyu juga akan memperoleh 1 lapis <strong>Sagefrost Codex</strong>, maksimum 2 lapis. Saat Frostflake Arrow berikutnya mengenai musuh, satu lapis <strong>Sagefrost Codex</strong> akan dikonsumsi untuk memicu satu efek tambahan yang setara dengan <strong>Frostflake Arrow Bloom</strong> dan mengakibatkan 200% dari DMG awalnya. Saat hanya terdapat 1 Karakter <cryo>Cryo</cryo> dalam party, jika ada Ice Lotus yang diciptakan oleh Elemental Skill <strong>Trail of the Qilin</strong> di sekitar saat Ganyu menembakkan Frostflake Arrow, satu Ice Lotus akan dikonsumsi agar <strong>Frostflake Arrow Bloom</strong> yang dipicu oleh Frostflake Arrow tersebut mengakibatkan 300% dari DMG awalnya.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: CRIT DMG Ganyu meningkat 40%."
+    }
+  },
   "constellation1": {
     "name": "Dew-Drinker",
     "description": {
       "0": "Mengurangi 15% <cryo>Cryo RES</cryo> musuh yang terkena Frostflake Arrow Charge Tahap 2 atau Frostflake Arrow Bloom selama 6 detik.",
       "1": "Serangan ini juga akan memulihkan 2 Energy Ganyu. Efek pemulihan Energy terpicu maksimum 1 kali dalam 1 serangan, tak peduli musuh terkena Frostflake Arrow Charge Tahap 2 atau ledakan Frostflake Arrow Bloom."
+    },
+    "upgradedDescription": {
+      "0": "Mengurangi 15% <cryo>Cryo RES</cryo> musuh yang terkena Frostflake Arrow Charge Tahap 2 atau Frostflake Arrow Bloom selama 6 detik. DMG Frostflake Arrow Bloom terhadap musuh di dalam area <strong>Celestial Shower</strong> meningkat 60%.",
+      "1": "Serangan ini juga akan memulihkan 2 Energy Ganyu. Efek pemulihan Energy dapat terpicu maksimum 1 kali dalam 1 serangan, tak peduli musuh terkena Frostflake Arrow Charge Tahap 2 atau ledakan Frostflake Arrow Bloom."
     }
   },
   "constellation2": {
     "name": "The Auspicious",
     "description": {
       "0": "Meningkatkan 1 charge <strong>Trail of the Qilin</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Jumlah penggunaan Elemental Skill <strong>Trail of the Qilin</strong> bertambah 1 kali.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat melancarkan Elemental Skill <strong>Trail of the Qilin</strong>, Ganyu juga akan mendapatkan efek <strong>Discernment</strong>: ATK meningkat 50% selama 10 detik. Selain itu, <strong>Sagefrost Codex</strong> dari Talenta Penguatan <strong>Enlightenment: Dawnhorn</strong> dapat ditumpuk hingga 3 lapis."
     }
   },
   "constellation3": {
@@ -159,6 +184,11 @@
       "0": "Meningkatkan DMG yang diterima musuh saat mereka berada di dalam area <strong>Celestial Shower</strong>. Semakin lama musuh berada di dalam area, semakin besar efek peningkatan DMG.",
       "1": "Peningkatan DMG mula-mula 5%, dan meningkat 5% setiap 3 detik, peningkatan DMG maksimum: 25%.",
       "2": "Efek ini bertahan selama 3 detik setelah musuh meninggalkan area."
+    },
+    "upgradedDescription": {
+      "0": "Meningkatkan DMG yang diterima musuh saat mereka berada di dalam area <strong>Celestial Shower</strong>. Semakin lama musuh berada di dalam area, semakin besar efek peningkatan DMG.",
+      "1": "Peningkatan DMG mula-mula 5%, dan meningkat 15% setiap 3 detik, peningkatan DMG maksimum: 50%.",
+      "2": "Efek ini bertahan selama 3 detik setelah musuh meninggalkan area."
     }
   },
   "constellation5": {
@@ -172,6 +202,10 @@
     "name": "The Clement",
     "description": {
       "0": "Menggunakan <strong>Trail of the Qilin</strong> akan menyebabkan Frostflake Arrow yang ditembakkan dalam waktu 30 detik ke depan tidak memerlukan Charge."
+    },
+    "upgradedDescription": {
+      "0": "Menggunakan Elemental Skill <strong>Trail of the Qilin</strong> akan menyebabkan Frostflake Arrow pertama yang ditembakkan dalam waktu 30 detik ke depan tidak memerlukan Charge.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: CRIT DMG Frostflake Arrow pertama ini dan Frostflake Arrow Bloom yang dipicu olehnya meningkat 60%."
     }
   }
 }

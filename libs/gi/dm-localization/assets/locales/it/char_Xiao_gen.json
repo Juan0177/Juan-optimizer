@@ -120,6 +120,11 @@
     "description": {
       "0": "Sotto gli effetti di <strong>Castigo di ogni male</strong>, tutti i DAN inflitti da Xiao aumentano di un 5%. I DAN aumentano di un ulteriore 5% ogni 3 s finché l'abilità è attiva.",
       "1": "Il bonus DAN massimo corrisponde a un 25%."
+    },
+    "upgradedDescription": {
+      "0": "Sotto l'effetto di <strong>Castigo di ogni male</strong>, tutti i DAN inflitti da Xiao aumentano di un ulteriore 5% ogni 3 s in cui l'abilità è attiva.",
+      "1": "Mentre <strong>Castigo di ogni male</strong> è attivo, quando Xiao colpisce un avversario con un attacco in picchiata o con la sua abilità elementale <strong>Ciclone lemniscatico</strong>, i suoi DAN aumentano di un ulteriore 5%. Quest'effetto può attivarsi una volta ogni 0,1  s.",
+      "2": "Il bonus DAN massimo ottenibile tramite l'effetto sopracitato è di un 25%."
     }
   },
   "passive2": {
@@ -127,6 +132,11 @@
     "description": {
       "0": "Usare <strong>Ciclone lemniscatico</strong> aumenta di un 15% i DAN dei suoi usi successivi.",
       "1": "Questo effetto dura per 7 s ed è cumulabile per un massimo di 3 volte. Ottenere un nuovo accumulo ripristina la durata dell'effetto."
+    },
+    "upgradedDescription": {
+      "0": "Usare l'abilità elementale <strong>Ciclone lemniscatico</strong> aumenta di un 15% i DAN dei suoi utilizzi successivi.",
+      "1": "Questo effetto dura per 7 s ed è cumulabile per un massimo di 3 volte. Ottenere un nuovo accumulo ripristina la durata dell'effetto.",
+      "2": "Inoltre, l'abilità elementale <strong>Ciclone lemniscatico</strong> infligge DAN pari a un 150% dei suoi DAN originali."
     }
   },
   "passive3": {
@@ -136,16 +146,33 @@
       "1": "Non è cumulabile con talenti passivi che conferiscono gli stessi effetti."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Lapislazzuli",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Sigillo del Patto</strong></tooltip>: l'impatto a terra degli attacchi in picchiata di Xiao infligge DAN pari a un 120% dei DAN originali. Dopo aver usato la sua abilità elementale <strong>Ciclone lemniscatico</strong> o il suo Tripudio elementale <strong>Castigo di ogni male</strong>, Xiao ottiene 1 accumulo di <strong>Lotta piumata</strong> per 12 s, per un massimo di 3 accumuli. Quando l'impatto a terra degli attacchi in picchiata di Xiao che infliggono <anemo>DAN da Anemo</anemo> colpisce un avversario, consuma 1 accumulo di <strong>Lotta piumata</strong> per infliggere DAN da Anemo ad area aggiuntivi pari a un 450% dell'ATT. Questi DAN sono considerati DAN da attacco in picchiata.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "3": "Xiao recupera 50 di energia quando ottiene questo effetto. Può attivarsi una volta ogni volta che entra in combattimento."
+    }
+  },
   "constellation1": {
     "name": "Dissoluzione cosmica: Distruttore di mondi",
     "description": {
       "0": "Aumenta di 1 le cariche di <strong>Ciclone lemniscatico</strong>."
+    },
+    "upgradedDescription": {
+      "0": "L'abilità elementale <strong>Ciclone lemniscatico</strong> ottiene 1 utilizzo aggiuntivo.",
+      "1": "Inoltre, Xiao rigenera 30 di energia consumando gli accumuli di <strong>Lotta piumata</strong> del talento potenziato <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illuminazione: Lapislazzuli</strong></tooltip>. Quest'effetto può attivarsi una volta ogni 15 s."
     }
   },
   "constellation2": {
     "name": "Sterminio cosmico: Fiore di Kaleidos",
     "description": {
       "0": "Quando Xiao è nel gruppo ma non in campo, la sua ricarica d'energia aumenta di un 25%."
+    },
+    "upgradedDescription": {
+      "0": "Quando Xiao è nel gruppo ma non in campo, la sua ricarica d'energia aumenta di un 25%.",
+      "1": "Quando è in campo, Xiao ottiene un 25% di DAN da CRIT per 15 s ogni volta che subisce DAN. Massimo 3 accumuli."
     }
   },
   "constellation3": {
@@ -159,6 +186,10 @@
     "name": "Trascendenza: Fine del dolore",
     "description": {
       "0": "Quando i PS di Xiao scendono al di sotto di un 50%, ottiene un 100% di bonus DIF."
+    },
+    "upgradedDescription": {
+      "0": "Xiao ottiene un 100% di DIF quando i suoi PS sono inferiori a un 50%.",
+      "1": "Inoltre, quando si trova nello stato di <strong>Castigo di ogni male</strong>, Xiao subisce un 50% di DAN in meno; in questo stato, i DAN subiti da Xiao diminuiscono ulteriormente di un 20% quando i suoi PS sono inferiori a un 50%."
     }
   },
   "constellation5": {
@@ -172,6 +203,11 @@
     "name": "Conquistatore del male: Guardiano Yaksha",
     "description": {
       "0": "Sotto l'effetto di <strong>Castigo di ogni male</strong>, se Xiao colpisce almeno 2 avversari con l'attacco in picchiata, otterrà immediatamente 1 carica di <strong>Ciclone lemniscatico</strong>, e per 1 s successivo potrà usare Ciclone lemniscatico ignorando il suo TdR."
+    },
+    "upgradedDescription": {
+      "0": "Mentre è sotto gli effetti di <strong>Castigo di ogni male</strong>, quando Xiao colpisce almeno 2 avversari con l'attacco in picchiata, o quando attiva il consumo di <strong>Lotta piumata</strong> dal talento potenziato <strong>Illuminazione: Lapislazzuli</strong>, ottiene immediatamente 1 carica di <strong>Ciclone lemniscatico</strong> e, per il secondo successivo, può usare Ciclone lemniscatico ignorandone il TdR.",
+      "1": "<br/>",
+      "2": "Inoltre, il talento potenziato <strong>Illuminazione: Lapislazzuli</strong> viene ulteriormente potenziato: gli impatti a terra degli attacchi in picchiata consumano tutti gli accumuli di <strong>Lotta piumata</strong> quando colpiscono un avversario. Ogni accumulo consumato infligge <anemo>DAN da Anemo ad area</anemo> aggiuntivi pari a un 180% dell'ATT."
     }
   }
 }

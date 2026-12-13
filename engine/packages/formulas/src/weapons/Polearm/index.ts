@@ -1,3 +1,4 @@
+import * as AdeptalMelody from './AdeptalMelody'
 import * as BalladOfTheFjords from './BalladOfTheFjords'
 import * as BeginnersProtector from './BeginnersProtector'
 import * as BlackcliffPole from './BlackcliffPole'
@@ -16,6 +17,7 @@ import * as FavoniusLance from './FavoniusLance'
 import * as FootprintOfTheRainbow from './FootprintOfTheRainbow'
 import * as FracturedHalo from './FracturedHalo'
 import * as Frostbreath from './Frostbreath'
+import * as GeoContract from './GeoContract'
 import * as Halberd from './Halberd'
 import * as IronPoint from './IronPoint'
 import * as KitainCrossSpear from './KitainCrossSpear'
@@ -43,6 +45,7 @@ import * as WavebreakersFin from './WavebreakersFin'
 import * as WhiteTassel from './WhiteTassel'
 
 export const polearmFormulas = {
+  AdeptalMelody,
   BalladOfTheFjords,
   BeginnersProtector,
   BlackcliffPole,
@@ -61,6 +64,7 @@ export const polearmFormulas = {
   FootprintOfTheRainbow,
   FracturedHalo,
   Frostbreath,
+  GeoContract,
   Halberd,
   IronPoint,
   KitainCrossSpear,

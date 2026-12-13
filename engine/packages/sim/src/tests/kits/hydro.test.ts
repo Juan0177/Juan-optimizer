@@ -244,3 +244,64 @@ describe('Yelan', () => {
     ).toEqual(['', '1'])
   })
 })
+
+describe('Yelan Enlightened (7.4 beta)', () => {
+  const labels = (sim: ReturnType<typeof play>, ...of: string[]) =>
+    sim.hits.filter((h) => of.includes(h.label)).map((h) => h.label)
+
+  it('gets Breakthrough back 4 s after using it', () => {
+    const sim = play('Yelan CA W1 CA W4 CA W2', ['Yelan'])
+    expect(
+      labels(sim, 'Breakthrough Barb', 'Fully-Charged Aimed Shot')
+    ).toEqual([
+      'Breakthrough Barb',
+      'Fully-Charged Aimed Shot',
+      'Breakthrough Barb',
+    ])
+  })
+
+  it('Accord: an Exquisite Throw wave with Breakthrough fires an Exquisite Breakthrough Barb and uses it', () => {
+    const sim = play('Yelan Q -> Ganyu N1 W1 N1 W2', ['Yelan', 'Ganyu'])
+    const waves = sim.hits
+      .filter((h) => h.label === 'Exquisite Throw')
+      .map((h) => h.t)
+    const barbs = sim.hits.filter(
+      (h) => h.label === 'Exquisite Breakthrough Barb'
+    )
+    expect(waves.length).toBeGreaterThanOrEqual(6)
+    expect(barbs.map((h) => [h.t, h.weight])).toEqual([[waves[0], 1]])
+    expect(barbs[0].path.join('.')).toBe('lockedPassive.exquisiteBarb')
+    // no Accord without a Radiant Yang character
+    expect(
+      labels(
+        play('Yelan Q -> Xingqiu N1 W2', ['Yelan', 'Xingqiu']),
+        'Exquisite Breakthrough Barb'
+      )
+    ).toEqual([])
+  })
+
+  it('C1: the party gets 80 EM for 15 s once Lingering Lifeline hits', () => {
+    const sim = play('Yelan E W1', ['Yelan'], { cons: 1 })
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path.join('.') === 'Yelan.c1Em')
+        .map((w) => [w.start, w.end])
+    ).toEqual([[36, 36 + 900]])
+  })
+
+  it('C2 Accord: each Exquisite Breakthrough Barb (its extra arrow too) raises A4', () => {
+    const sim = play('Yelan Q -> Ganyu N1 W2', ['Yelan', 'Ganyu'], {
+      cons: { Yelan: 2 },
+    })
+    expect(
+      sim.buffWindows
+        .filter(
+          (w) =>
+            w.path.join('.') === 'Yelan.c2A4Stacks' &&
+            w.value &&
+            w.end > w.start
+        )
+        .map((w) => w.value)
+    ).toEqual(['1', '2'])
+  })
+})

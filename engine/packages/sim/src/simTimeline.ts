@@ -256,7 +256,8 @@ export function createSimTimeline({
     const [member, action] = key.split('.')
     return (
       kits[member as CharacterKey]?.charges?.(
-        constellations[member as CharacterKey] ?? 0
+        constellations[member as CharacterKey] ?? 0,
+        members
       )[action] ?? 1
     )
   })

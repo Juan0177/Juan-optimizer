@@ -1,5 +1,11 @@
 {
-  "seals": ["0 seals", "1 seal", "2 seals", "3 seals", "4 seals"],
+  "seals": [
+    "0 seals",
+    "1 seal",
+    "2 seals",
+    "3 seals",
+    "4 seals"
+  ],
   "perSeal": "(per seal)",
   "maxSeals": "Maximum number of Scarlet Seals",
   "charged": {
@@ -24,5 +30,10 @@
   },
   "c6": {
     "maxSealInc": "Max number of Scarlet Seals increase"
+  },
+  "enlightened": {
+    "chargedMult": "Charged Attack DMG (of original)",
+    "sealedVerdict": "<strong>Sealed Verdict</strong> (reached the most Scarlet Seals)",
+    "c6CritRatePerSeal": "Charged Attack CRIT Rate per Scarlet Seal consumed"
   }
 }

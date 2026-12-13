@@ -1,0 +1,176 @@
+{
+  "name": "Chingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Iniciativa",
+    "fields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Concentra el poder del elemento Cryo en forma de fichas de weiqi para atacar hasta 3 veces e infligir <cryo>Daño Cryo</cryo>."
+      },
+      "charged": {
+        "0": "<strong>Ataque Cargado</strong>",
+        "1": "Consume una cierta cantidad de Aguante para infligir <cryo>Daño Cryo en el AdE</cryo> frente a sí misma después de un corto tiempo de canalización."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Descendente</strong>",
+        "1": "Concentra el poder del hielo y se lanza desde el aire para golpear el suelo, atacando a los enemigos que encuentre en su trayecto e infligiendo <cryo>Daño Cryo en el AdE</cryo> en el momento del impacto."
+      }
+    },
+    "skillParams": {
+      "0": "Daño de 1er golpe",
+      "1": "Daño de 2.º golpe",
+      "2": "Daño de 3er golpe",
+      "3": "Daño de ATQ Cargado",
+      "4": "Coste de Aguante de ATQ Cargado",
+      "5": "Daño de Caída",
+      "6": "Daño de impacto de caída baja/alta",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Batalla por la supremacía",
+    "description": {
+      "0": "Traza en el suelo una cuadrícula de diecinueve por diecinueve casillas que inflige <cryo>Daño Cryo en el AdE</cryo> y convierte el área cercana en un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Daño de habilidad",
+      "1": "Daño de vigorización",
+      "2": "Aumento de daño de fichas negras",
+      "3": "Intervalo de colocación de fichas blancas del personaje en uso",
+      "4": "Intervalo de colocación de fichas blancas del personaje en el equipo pero no en uso",
+      "5": "Duración",
+      "6": "TdE",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Ímpetu de las alas del fénix",
+    "description": {
+      "0": "Mueve las fichas con la fuerza del aleteo del fénix para capturar las fichas negras e <cryo>infligir Daño Cryo en el AdE</cryo>. Si en las cercanías hay un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>, colocará en él varias <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>fichas blancas</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Daño de habilidad",
+      "1": "Colocación de fichas blancas",
+      "2": "TdE",
+      "3": "Energía Elemental",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Observar los cambios",
+    "description": {
+      "0": "Cuando Chingping coloca una <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, obtiene al azar una de las siguientes tres bonificaciones, que dura hasta que finalice el <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>:",
+      "1": [
+        "El daño infligido aumenta en un 4%.",
+        "La Prob. CRIT aumenta en un 4%.",
+        "La Recarga de Energía aumenta en un 4%."
+      ],
+      "2": "Cada una de estas tres bonificaciones puede acumularse hasta 4 veces. Cada vez que se coloque una <strong>ficha blanca</strong>, no se obtendrán las bonificaciones que ya hayan alcanzado 4 cargas."
+    }
+  },
+  "passive2": {
+    "name": "Castigar la inmadurez",
+    "description": {
+      "0": "Tras usar la Habilidad Definitiva, <strong>Ímpetu de las alas del fénix</strong>, la próxima vez que se active el efecto de <strong>captura</strong> de la <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, el daño infligido por dicho ataque aumentará en una cantidad equivalente al 444% del ATQ de Chingping."
+    }
+  },
+  "passive3": {
+    "name": "Fundamentos del weiqi",
+    "description": {
+      "0": "Al crear materiales de talento de personaje, hay una probabilidad del 10% de recibir el doble."
+    }
+  },
+  "lockedPassive": {
+    "name": "Iluminación: Acercar la unión",
+    "description": {
+      "0": "Tras completar «<strong>Compendio de la iluminación: Buscando una partida</strong>», Chingping se convertirá en un personaje <strong>iluminado: yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: aumenta a 6 el límite de acumulaciones de cada efecto del talento de ascensión <strong>Observar los cambios</strong>.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>: mientras esté activa, todos los demás personajes iluminados del equipo obtendrán el 75% de la bonificación del talento de ascensión <strong>Observar los cambios</strong> que posea Chingping."
+    }
+  },
+  "constellation1": {
+    "name": "Percepción sagaz",
+    "description": {
+      "0": "Al usar la Habilidad Elemental,<strong>Batalla por la supremacía</strong>, la duración del <strong>tablero de weiqi</strong> se prolonga 6 s.",
+      "1": "Además, mientras el <strong>tablero de weiqi</strong> esté activo, Chingping colocará en él una <strong>ficha blanca</strong> adicional cada 3 s."
+    }
+  },
+  "constellation2": {
+    "name": "Táctica maestra",
+    "description": {
+      "0": "Al activar el efecto de <strong>captura</strong> de la <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, el daño infligido aumenta en un 25% hasta que finalice el <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>. Este efecto puede acumularse hasta 3 veces por cada vez que se cree un <strong>tablero de weiqi</strong>."
+    }
+  },
+  "constellation3": {
+    "name": "Análisis del tablero",
+    "description": {
+      "0": "Aumenta el nivel de habilidad de <strong>",
+      "1": "Batalla por la supremacía</strong> +3.",
+      "2": "Puede ser aumentado hasta Niv. 15."
+    }
+  },
+  "constellation4": {
+    "name": "Autoconocimiento",
+    "description": {
+      "0": "Al colocar una <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, Chingping recupera 5 pts. de Energía Elemental. Este efecto solo puede ocurrir una vez cada 6 s."
+    }
+  },
+  "constellation5": {
+    "name": "Enfoque holístico",
+    "description": {
+      "0": "Aumenta el nivel de habilidad de <strong>Ímpetu de las alas del fénix</strong> +3.",
+      "1": "Puede ser aumentado hasta Niv. 15."
+    }
+  },
+  "constellation6": {
+    "name": "Hechos y falsedades",
+    "description": {
+      "0": "Fortalece el talento de ascensión <strong>Observar los cambios</strong>, de manera que todas las bonificaciones pasan a ser el 150% del efecto original.",
+      "1": "Es necesario desbloquear el talento de ascensión <strong>Observar los cambios</strong>."
+    }
+  }
+}

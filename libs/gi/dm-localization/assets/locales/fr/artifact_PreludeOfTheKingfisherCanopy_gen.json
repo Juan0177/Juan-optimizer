@@ -1,23 +1,29 @@
 {
+  "setName": "Séjour empyréen",
   "setEffects": {
     "2": "Augmente la recharge d'énergie de 20 %.",
-    "4": "Augmente les DGT de compétence élémentaire et de déchaînement élémentaire du personnage qui l'équipe de 25 %. D'autres effets seront dévoilés dans les versions ultérieures."
+    "4": "Les DGT infligés par la compétence élémentaire et le déchaînement élémentaire du personnage équipé de l'artéfact augmentent de 25 %.\\nQuand la compétence élémentaire ou le déchaînement élémentaire du personnage équipé de l'artéfact touche un ennemi, le bonus de DGT élémentaires de tous types des personnages illuminés proches dans l'équipe augmente de 30 % pendant 10 s. Cet effet peut aussi se déclencher lorsque le personnage équipé de l'artéfact fait partie de l'équipe mais n'est pas déployé. Les bonus de DGT générés par des sets d'artéfacts du même nom ne peuvent pas se cumuler."
   },
   "pieces": {
     "flower": {
-      "desc": "C'était une fleur de ruban offerte en cadeau par un ami dont les mains étaient froides comme de la glace."
+      "name": "Fleur de l'aube éphémère",
+      "desc": "Une fleur délicate sculptée dans du jade, autrefois offerte par une certaine musicienne à un être cher en guise de souvenir."
     },
     "plume": {
-      "desc": "C'était une plume offerte pour écrire des rêves fantastiques à ses adeptes."
+      "name": "Plume du ruisseau de cristal",
+      "desc": "Une plume ornée de jade, autrefois conservée près des chevilles de l'instrument d'une certaine musicienne."
     },
     "sands": {
-      "desc": "C'était un moment fugace accordé pour rappeler à un alchimiste silencieux chacun de ses rendez-vous."
+      "name": "Cadran solaire des heures restantes",
+      "desc": "Un cadran solaire en jade, dont l'ombre ne peut plus indiquer l'heure une fois que le soleil a glissé au-delà de l'horizon."
     },
     "goblet": {
-      "desc": "C'était un gobelet de vin accepté en signe de célébration, des mains d'un collègue."
+      "name": "Coupe de la splendeur printanière",
+      "desc": "Une coupe en jade, autrefois déposée auprès de l'instrument d'une certaine musicienne."
     },
     "circlet": {
-      "desc": "C'était une décoration délicate offerte en signe de louange de la main de son unique maître."
+      "name": "Cercle du firmament ensoleillé",
+      "desc": "Un ornement de cheveux en jade finement façonné, autrefois chéri par une certaine musicienne qui le conservait soigneusement, bien à l'abri dans sa trousse de toilette."
     }
   }
 }

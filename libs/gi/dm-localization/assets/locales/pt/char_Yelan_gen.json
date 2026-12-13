@@ -22,6 +22,23 @@
         "1": "Dispara uma chuva de flechas em pleno ar antes de atingir o chão, infligindo Dano em uma AdE durante o impacto."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Realiza até quatro disparos consecutivos com o arco."
+      },
+      "charged": {
+        "0": "<strong>Ataque Carregado</strong>",
+        "1": "Realiza um <strong>disparo com mira</strong> de maior dano e precisão.",
+        "2": "Ao mirar, o fluxo de água acumulará continuamente na ponta da flecha. Quando a flecha estiver totalmente carregada com esse fluxo torrencial, infligirá <hydro>Dano Hydro</hydro>.",
+        "3": "<strong>Ruptura</strong>",
+        "4": "Nos 4s após Yelan não estar em Ruptura, obtém Ruptura, no qual o carregamento de seu próximo Disparo com Mira terá seu tempo necessário reduzido em 80%, e quando estiver totalmente carregado, ela disparará a sua \"Flecha da Ruptura\", que infligirá <hydro>Dano Hydro em AdE</hydro> baseado em sua Vida Máxima."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Imersivo</strong>",
+        "1": "Dispara uma chuva de flechas em pleno ar antes de atingir o chão, infligindo Dano em uma AdE durante o impacto."
+      }
+    },
     "skillParams": {
       "0": "Dano do 1° Golpe",
       "1": "Dano do 2° Golpe",
@@ -133,6 +150,11 @@
     "description": {
       "0": "Enquanto o <strong>Dado Misterioso</strong> existir, aumenta o Dano do personagem ativo no campo de batalha em 1%, e a cada 1s aumenta em 3.5%. Permite aumentar o Dano infligido pela personagem em até 50%.",
       "1": "Se Dado das Profundezas Claras for lançado novamente enquanto o efeito estiver ativo, esse efeito original será eliminado."
+    },
+    "upgradedDescription": {
+      "0": "Enquanto o <strong>Dado Misterioso</strong> existir, aumenta o Dano do personagem ativo no campo de batalha em 1%, e a cada 1s aumenta em 3.5%. Permite aumentar o Dano infligido pela personagem em até 50%.",
+      "1": "Se Dado das Profundezas Claras for lançado novamente enquanto o efeito estiver ativo, esse efeito original será eliminado.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o personagem não estiver ativo, obtém um efeito equivalente a 60% do aumento de Dano acima."
     }
   },
   "passive3": {
@@ -141,10 +163,21 @@
       "0": "Ganha 25% recompensas a mais quando enviada numa Expedição em Liyue por 20 horas."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Arremesso de Jade",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Dado Misterioso fizer um Ataque Coordenado, Se Yelan possuir Flecha da Ruptura, consome ela para disparar uma Flecha da Ruptura Refinada, causando 8% da Vida Máxima atual de Yelan como <hydro>Dano Hydro em AdE</hydro>. Esse Dano é considerado Dano de Supremo.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano causado pela Flecha da Ruptura e Flecha da Ruptura Refinada em 60%."
+    }
+  },
   "constellation1": {
     "name": "Entram os Trapaceadores",
     "description": {
       "0": "<strong>Rede da Vida Salvadora</strong> pode ser utilizada mais uma vez."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta os Usos de <strong>Rede da Vida Salvadora</strong> em 1.",
+      "1": "Quando Yelan atingir o inimigo com sua Habilidade Elemental, aumenta a Proficiência Elemental de todos os personagens próximos da equipe em 80 por 15s."
     }
   },
   "constellation2": {
@@ -152,6 +185,12 @@
     "description": {
       "0": "Quando <strong>Dado Misterioso</strong> faz um Ataque Coordenado, será disparada uma flecha d'água adicional, infligindo Dano Hydro equivalente a 14% da Vida Máxima de Yelan.",
       "1": "Esse efeito pode ocorrer até uma vez a cada 1.8s."
+    },
+    "upgradedDescription": {
+      "0": "Quando <strong>Dado Misterioso</strong> faz um Ataque Coordenado, será disparada uma flecha d'água adicional, infligindo Dano Hydro equivalente a 14% da Vida Máxima de Yelan.",
+      "1": "Esse efeito pode ocorrer até uma vez a cada 1.8s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
+      "3": "A flecha d'água disparada será considerada Flecha da Ruptura Refinada do Talento Fortalecido <strong>Iluminado: Arremesso de Jade</strong>. Cada vez que a Flecha da Ruptura e Flecha da Ruptura Refinada causarem Dano contra o inimigo, aumentam o efeito de aumento de Dano e o máximo do aumento de Dano do Talento de Ascensão <strong>Adaptação Esperta</strong> em 4%. É possível aumentar até 40%."
     }
   },
   "constellation3": {
@@ -165,6 +204,9 @@
     "name": "Blefe e Reviravolta",
     "description": {
       "0": "De acordo com a quantidade de inimigos marcados por <strong>Fio da Vida</strong>, a explosão de cada marca aumentará a Vida Máxima de todos os membros da equipe em 10% por 25s. É possível no máximo obter 40% de aumento da Vida Máxima desta forma."
+    },
+    "upgradedDescription": {
+      "0": "De acordo com a quantidade de inimigos marcados por <strong>Fio da Vida</strong>, a explosão de cada marca aumentará a Vida Máxima de todos os membros da equipe em 15% por 25s. É possível no máximo obter 40% de aumento da Vida Máxima desta forma."
     }
   },
   "constellation5": {
@@ -181,6 +223,14 @@
       "1": "Os Ataques Normais de Yelan serão convertidos em \"Flechas da Ruptura\" especiais. Essas flechas possuem as características similares à \"Flecha da Ruptura\", e seu Dano infligido será considerado como Dano de Ataque Carregado, infligindo 156% do Dano da Flecha da Ruptura normal.",
       "2": "<br/>",
       "3": "O estado \"Mestra Estrategista\" dura 20s e será eliminado quando Yelan disparar 5 flechas."
+    },
+    "upgradedDescription": {
+      "0": "Depois de lançar <strong>Dado das Profundezas Claras</strong>, Yelan entra no estado \"Mestra Estrategista\":",
+      "1": "Os Ataques Normais de Yelan serão convertidos em \"Flechas da Ruptura\" especiais. Essas flechas possuem as características similares à \"Flecha da Ruptura\", e seu Dano infligido será considerado como Dano de Ataque Carregado, infligindo 156% do Dano da Flecha da Ruptura normal.",
+      "2": "<br/>",
+      "3": "O estado \"Mestra Estrategista\" dura 20s e será eliminado quando Yelan disparar 5 flechas.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
+      "5": "Aumenta o Dano CRIT da Flecha da Ruptura e Flecha da Ruptura Refinada em 100%."
     }
   }
 }

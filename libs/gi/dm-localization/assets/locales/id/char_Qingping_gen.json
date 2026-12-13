@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Initiative Seized",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Memadatkan kekuatan Cryo menjadi buah catur, lalu melancarkan hingga 3 serangan yang mengakibatkan <cryo>Cryo DMG</cryo>."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Mengonsumsi sejumlah Stamina dan mengumpulkan kekuatan sejenak, lalu mengakibatkan <cryo>Cryo DMG Area</cryo> ke area di depan."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Mengumpulkan kekuatan Cryo dan menerjang ke tanah dari udara, menyerang musuh di jalur terjangan, serta mengakibatkan <cryo>Cryo DMG Area</cryo> saat mendarat."
+      }
+    },
+    "skillParams": {
+      "0": "DMG Tahap 1",
+      "1": "DMG Tahap 2",
+      "2": "DMG Tahap 3",
+      "3": "DMG Charged Attack",
+      "4": "Konsumsi Stamina Charged Attack",
+      "5": "DMG Selama Plunging",
+      "6": "DMG Plunging Attack Rendah/Tinggi",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Battle for the Throne",
+    "description": {
+      "0": "Mengukir pola berbentuk sembilan belas garis vertikal dan horizontal di atas tanah, mengakibatkan <cryo>DMG area Cryo</cryo>, dan membuat area di sekitar menjadi sebuah<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "DMG Skill",
+      "1": "DMG Invigorate",
+      "2": "Peningkatan DMG Blackstone",
+      "3": "Jeda Penempatan White Stone Karakter Aktif",
+      "4": "Jeda Penempatan Whitestone Karakter di Baris Belakang",
+      "5": "Durasi",
+      "6": "Cooldown",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Phoenix-Wing Formation",
+    "description": {
+      "0": "Melangkah di papan bagaikan burung phoenix yang mengepakkan sayap, membunuh batu-batu hitam dan mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika di sekitar terdapat <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>, maka beberapa <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>White Stone</strong></tooltip> juga akan dijatuhkan di atasnya."
+    },
+    "skillParams": {
+      "0": "DMG Skill",
+      "1": "Whitestone Dijatuhkan",
+      "2": "Cooldown",
+      "3": "Konsumsi Energy",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Subtle Foresight",
+    "description": {
+      "0": "Saat Qingping menjatuhkan <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, ia akan memperoleh salah satu dari tiga buff berikut secara acak, yang bertahan hingga durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir:",
+      "1": [
+        "DMG yang diakibatkan meningkat 4%.",
+        "CRIT Rate meningkat 4%.",
+        "Energy Recharge meningkat 4%."
+      ],
+      "2": "Ketiga buff di atas masing-masing dapat ditumpuk sampai 4 lapis. Buff yang sudah mencapai 4 lapis tidak akan didapatkan lagi setiap kali <strong>White Stone</strong> dijatuhkan."
+    }
+  },
+  "passive2": {
+    "name": "Wake-Up Call",
+    "description": {
+      "0": "Setelah melancarkan Elemental Burst <strong>Phoenix-Wing Formation</strong>, maka efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> yang terpicu berikutnya akan mendapatkan peningkatan DMG yang setara dengan 444% ATK Qingping."
+    }
+  },
+  "passive3": {
+    "name": "The Way of Weiqi",
+    "description": {
+      "0": "Saat membuat Material Talenta Karakter, memiliki 10% kemungkinan untuk mendapatkan hasil 2 kali lipat."
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Counsel",
+    "description": {
+      "0": "Setelah menyelesaikan <strong>\"Hikayat Pencerahan: Pertandingan Sengit\"</strong>, Qingping akan menjadi Karakter <strong>Tercerahkan: Yin Tersembunyi</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Batas maksimum setiap efek buff dari Talenta Ascension <strong>Subtle Foresight</strong> bertambah menjadi 6 lapis.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama efeknya berlangsung, semua Karakter Tercerahkan lain di party akan mendapatkan 75% dari efek buff Talenta Ascension <strong>Subtle Foresight</strong> yang dimiliki Qingping."
+    }
+  },
+  "constellation1": {
+    "name": "Precise Perception",
+    "description": {
+      "0": "Saat melancarkan Elemental Skill <strong>Battle for the Throne</strong>, durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> diperpanjang 6 detik.",
+      "1": "Selain itu, selama <strong>Game Board</strong> aktif, Qingping juga akan menjatuhkan satu <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> tambahan ke dalamnya setiap 3 detik."
+    }
+  },
+  "constellation2": {
+    "name": "Strategic Superiority",
+    "description": {
+      "0": "Saat memicu efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, DMG yang diakibatkan meningkat 25%, bertahan hingga <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir. Setiap kali menciptakan <strong>Game Board</strong>, efek ini dapat ditumpuk sampai 3 lapis."
+    }
+  },
+  "constellation3": {
+    "name": "Circumstantial Calculus",
+    "description": {
+      "0": "Meningkatkan 3 level Elemental Skill <strong>Battle for the Throne</strong>.",
+      "1": "Maksimum: Lv. 15."
+    }
+  },
+  "constellation4": {
+    "name": "Solid Self-Knowledge",
+    "description": {
+      "0": "Saat <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> dijatuhkan, juga akan memulihkan 5 Energy untuk Qingping. Efek ini hanya dapat dipicu sekali setiap 6 detik."
+    }
+  },
+  "constellation5": {
+    "name": "All-Angle Approach",
+    "description": {
+      "0": "Meningkatkan 3 level Elemental Burst <strong>Phoenix-Wing Formation</strong>.",
+      "1": "Maksimum: Lv. 15."
+    }
+  },
+  "constellation6": {
+    "name": "Facts and Fabrications",
+    "description": {
+      "0": "Talenta Ascension <strong>Subtle Foresight</strong> diperkuat: semua buff diubah menjadi 150% dari nilai awalnya.",
+      "1": "Perlu membuka Talenta Ascension <strong>Subtle Foresight</strong>."
+    }
+  }
+}

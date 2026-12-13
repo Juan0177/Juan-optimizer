@@ -1,0 +1,184 @@
+{
+  "name": "평말",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "정화의 발걸음",
+    "fields": {
+      "normal": {
+        "0": "<strong>일반 공격</strong>",
+        "1": "창으로 최대 5번 공격한다."
+      },
+      "charged": {
+        "0": "<strong>강공격</strong>",
+        "1": "일정 스태미나를 소모해 전방으로 돌진하며 경로상의 적에게 피해를 준다."
+      },
+      "plunging": {
+        "0": "<strong>낙하 공격</strong>",
+        "1": "공중에서 땅을 내려찍어 경로상의 적을 공격하고 착지 시 범위 피해를 준다"
+      }
+    },
+    "skillParams": {
+      "0": "1단 공격 피해",
+      "1": "2단 공격 피해",
+      "2": "3단 공격 피해",
+      "3": "4단 공격 피해",
+      "4": "5단 공격 피해",
+      "5": "강공격 피해",
+      "6": "강공격 스태미나 소모",
+      "7": "낙하 기간 피해",
+      "8": "저공/고공 추락 충격 피해",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "정화의 쟁 연주",
+    "description": {
+      "0": "선가의 비법으로 주변 일정 범위 내의 공간을 현재 필드 위 캐릭터를 따라 이동하는 <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>외경</tooltip></strong> 영역으로 지정한다. 지속 시간 동안, 주기적으로 적 주변에 다양한 심상을 구성하는 데 사용되는 <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong>을 생성한다.",
+      "1": "<br/>",
+      "2": "<strong>근원 허공</strong>",
+      "3": [
+        "파티 내 현재 필드 위 캐릭터의 일반 공격, 강공격, 낙하 공격이 적에게 명중하면 주변의 <strong>근원 허공</strong> 1개가 <strong>연못의 연꽃</strong>으로 구현된다. 해당 효과는 3초마다 최대 1회 발동된다.",
+        "파티 내 캐릭터가 발동한 원소전투 스킬 또는 원소폭발이 적에게 명중하면 주변의 <strong>근원 허공</strong> 1개가 <strong>산속 정자</strong>로 구현된다. 해당 효과는 4초마다 최대 1회 발동된다.",
+        "<strong>근원 허공</strong>이 구현될 시 주변의 적에게 <hydro>물 원소 부착</hydro>을 부여하고, 평말이 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong>를 1스택 획득한다"
+      ]
+    },
+    "skillParams": {
+      "0": "스킬 피해",
+      "1": "조경 영역 지속 시간",
+      "2": "일반 공격/강공격/낙하 공격 피해 증가",
+      "3": "대기 상태에서 원소전투 스킬 및 원소폭발 피해 증가",
+      "4": "척진이 이용하는 공격력 최대치",
+      "5": "파백 생성 간격",
+      "6": "재사용 대기시간",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "진심삼첩",
+    "description": {
+      "0": "거문고의 음률로 입원의 법을 온전히 펼쳐내, 주변 일정 범위 내의 공간을 현재 필드 위 캐릭터를 따라 이동하는 <strong>외경 연각</strong>의 영역으로 지정하고 <hydro>물 원소 범위 피해</hydro>를 준다. 또한, 평말이 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong>를 3스택 획득한다. 필드에 평말이 지정한 <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>외경</tooltip></strong> 영역이 이미 존재하는 경우, 해당 영역을 <strong>외경 연각</strong> 영역으로 승격하고, 지속 시간을 갱신한다.",
+      "1": "<br/>",
+      "2": "<strong>외경 연각</strong> 영역은 <strong>외경</strong> 영역이 가진 모든 특성을 보유하며, 다음 특성을 추가로 보유한다:",
+      "3": [
+        "주기적으로 적 주변에 추가로 <strong>근원 허공</strong> 1개를 생성하고, 해당 근원 허공을 <strong>나무 밑 거문고</strong>로 구현한다.",
+        "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong> 구현 시 주변의 적에게 <hydro>물 원소 범위 피해</hydro>를 주고, 평말이 <strong>정화</strong>를 1스택 획득한다"
+      ]
+    },
+    "skillParams": {
+      "0": "스킬 피해",
+      "1": "종류 1의 프런트 장면 발동 피해",
+      "2": "종류 2의 대기 상태 장면 발동 피해",
+      "3": "종류 3의 부평초 장면 발동 피해",
+      "4": "나무 밑 거문고 장면 생성 간격",
+      "5": "재사용 대기시간",
+      "6": "원소 에너지",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "화려한 빛과 함께 구름 너머로",
+    "description": {
+      "0": "평말을 제외하고, 파티에 편성된 리월 캐릭터 1명당 모든 <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong>의 생성 간격이 0.4초 감소하고, 구현 발동의 재사용 대기시간이 0.4초 감소한다. 최대 중첩수: 2스택"
+    }
+  },
+  "passive2": {
+    "name": "천하를 비추는 광휘",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong> 구현 시, 이번 구현화를 포함해 지난 6초 동안 서로 다른 경치 3종을 모두 구현했다면 평말은 10초 동안 <strong>참된 형상</strong> 효과를 획득한다: 주변에 있는 파티 내 모든 캐릭터의 모든 원소 피해 보너스가 증가하며, 증가량은 평말의 공격력에 기반한다. 공격력 100pt마다 모든 캐릭터가 원소 피해 보너스를 1.6% 획득하며, 해당 방식을 통해 원소 피해 보너스를 최대 40%까지 획득한다.",
+      "1": "<br/>",
+      "2": "또한, 원소폭발 <strong>금심삼첩</strong> 발동 시 서로 다른 경치 3종을 구현한 것으로 간주되며, 평말이 10초 동안 <strong>참된 형상</strong> 효과를 획득한다"
+    }
+  },
+  "passive3": {
+    "name": "동굴 속 풍경",
+    "description": {
+      "0": "경관, 건축, 실외 장식 제작 시 100%의 확률로 일부 재료를 반환한다"
+    }
+  },
+  "lockedPassive": {
+    "name": "각성·피흉의 부적",
+    "description": {
+      "0": "임무 「각성 비전록·파도 쫓기」 완료 후, 평말은 동시에 <strong>현양</strong> 및 <strong>동음</strong> 캐릭터로 취급된다.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>작은 화합의 의식</tooltip></strong>: 평말이 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong> 획득 시 파티 내 모든 다른 각성 캐릭터에게도 동일한 중첩 수의 <strong>정화</strong>를 부여한다.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>큰 화합의 의식</tooltip></strong>: 평말과 파티 내 모든 다른 각성 캐릭터의 공격력이 30% 증가한다"
+    }
+  },
+  "constellation1": {
+    "name": "속세를 누비는 하늘의 노래",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong>의 피해 증가 효과 상한이 3000pt로 증가한다.",
+      "1": "또한, <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong> 구현 시 평말의 공격력이 10% 증가한다. 지속 시간: 6초. 최대 중첩수: 3스택. 평말이 구현한 경치 1종마다 최대 1스택 획득한다.",
+      "2": "돌파 특성 <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>천하를 비추는 광휘</tooltip></strong> 해금 후, <strong>참된 형상</strong> 효과로 평말 자신의 공격력이 추가로 20% 증가한다"
+    }
+  },
+  "constellation2": {
+    "name": "정신을 모아 건너는 영혼의 강",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong>의 피해 증가 효과가 기존의 150%로 변경된다.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 평말이 <strong>정화</strong> 획득 시, 파티 내 모든 다른 캐릭터(각성 캐릭터에게만 제한되지 않음)에게 동일한 중첩 수의 <strong>정화</strong>를 부여한다"
+    }
+  },
+  "constellation3": {
+    "name": "구름은 꽃 사이의 나그네를 못 알아보는구나",
+    "description": {
+      "0": "원소전투 스킬 <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>정화의 쟁 연주</tooltip></strong>의 스킬 레벨+3",
+      "1": "최대 Lv.15까지 상승"
+    }
+  },
+  "constellation4": {
+    "name": "부평초에 바람이 일고, 물거품이 흔들린다",
+    "description": {
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>근원 허공</tooltip></strong> 구현 시 주변 적의 방어력이 30% 감소한다. 지속 시간: 6초간"
+    }
+  },
+  "constellation5": {
+    "name": "별과 북두칠성이 돌아가며 꾸는 꿈의 낙원",
+    "description": {
+      "0": "원소폭발 <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>금심삼첩</tooltip></strong>의 스킬 레벨+3",
+      "1": "최대 Lv.15까지 상승"
+    }
+  },
+  "constellation6": {
+    "name": "해와 달은 과거와 현재를 비춘다",
+    "description": {
+      "0": "파티 내 캐릭터가 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong> 획득 후, 3초 동안 치명타 피해가 100% 증가한다. 원소폭발 <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>금심삼첩</tooltip></strong> 발동 후, 8초 동안 평말이 <hydro>물 원소 부여</hydro>를 획득하며, 일반 공격으로 적에게 주는 피해가 평말 공격력의 360%만큼 증가한다. 평말이 일반 공격으로 적에게 피해를 7회 주면 해당 효과는 제거된다"
+    }
+  }
+}

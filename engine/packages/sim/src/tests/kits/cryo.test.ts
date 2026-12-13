@@ -416,6 +416,101 @@ describe('Ganyu Cons', () => {
   })
 })
 
+describe('Ganyu Enlightened (7.4 beta)', () => {
+  const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
+    play(text, members, { cons })
+  const state = (
+    hit: { states?: { path: string[]; value: string }[] },
+    path: string
+  ) => hit.states?.find((s) => s.path.join('.') === path)?.value ?? ''
+
+  it('rains giant shards when she is the only Cryo character (every 1.8 s, assumed)', () => {
+    const sim = run('Ganyu Q W1000f', ['Ganyu', 'Xingqiu'])
+    expect(hitFrames(sim, 'Celestial Shower (giant shard)')).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => 130 + 108 * i)
+    )
+    expect(hitFrames(sim, 'Celestial Shower')).toEqual([])
+  })
+
+  it('with 2+ Cryo characters, keeps the shards and raises their DMG every 3 s', () => {
+    const sim = run('Ganyu Q W1000f', ['Ganyu', 'Rosaria'])
+    expect(hitFrames(sim, 'Celestial Shower').length).toBeGreaterThan(0)
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path[1] === 'burstRamp')
+        .map((w) => [w.value, w.start, w.end])
+    ).toEqual([
+      ['1', 302, 482],
+      ['2', 482, 662],
+      ['3', 662, 842],
+      ['4', 842, 1031],
+    ])
+  })
+
+  it('Accord gives Trail of the Qilin a charge (C0: 2, C2: 3)', () => {
+    const starts = (cons: number) =>
+      run('Ganyu E E E W1', ['Ganyu', 'Yelan'], { Ganyu: cons }).actions.map(
+        (a) => a.start
+      )
+    expect(starts(0).slice(0, 2)).toEqual([0, 28])
+    expect(starts(0)[2]).toBeGreaterThanOrEqual(600)
+    expect(starts(2)).toEqual([0, 28, 56])
+    // no Profound Yin character: no Accord
+    expect(
+      run('Ganyu E E W1', ['Ganyu', 'Xingqiu']).actions[1].start
+    ).toBeGreaterThanOrEqual(600)
+  })
+
+  it('Accord, 1 Cryo: an arrow fired near an Ice Lotus consumes it for a 300% bloom', () => {
+    const sim = run('Ganyu E CA CA W1', ['Ganyu', 'Yelan'])
+    const lotus = sim.hits.filter(
+      (h) => h.path.join('.') === 'lockedPassive.lotusBloom'
+    )
+    expect(lotus.map((h) => h.t)).toEqual([28 + 131])
+    // the consumed Lotus explodes as the arrow is fired, not at its end
+    expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([28 + 103])
+    expect(hitFrames(sim, 'Frostflake Arrow Bloom')).toHaveLength(1)
+  })
+
+  it('Accord, 2+ Cryo: each Trail of the Qilin gives a Sagefrost Codex stack for a 200% bloom', () => {
+    const sim = run('Ganyu E CA CA W5', ['Ganyu', 'Yelan', 'Rosaria'])
+    expect(hitFrames(sim, 'Sagefrost Codex Bloom')).toEqual([28 + 131])
+    expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([373])
+    expect(hitFrames(sim, 'Frostflake Arrow Bloom')).toHaveLength(2)
+  })
+
+  it('C2 Accord: Discernment ATK +50% for 10 s on Trail of the Qilin', () => {
+    const sim = run('Ganyu E W1', ['Ganyu', 'Yelan'], { Ganyu: 2 })
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path[1] === 'c2Discernment')
+        .map((w) => [w.start, w.end])
+    ).toEqual([[0, 600]])
+    expect(
+      run('Ganyu E W1', ['Ganyu', 'Xingqiu'], { Ganyu: 2 }).buffWindows.filter(
+        (w) => w.path[1] === 'c2Discernment'
+      )
+    ).toEqual([])
+  })
+
+  it('C6 Accord: the uncharged arrow and its bloom get +60% CRIT DMG', () => {
+    const sim = run('Ganyu E CA CA W1', ['Ganyu', 'Yelan', 'Rosaria'], {
+      Ganyu: 6,
+    })
+    const arrows = sim.hits.filter((h) => h.label === 'Frostflake Arrow')
+    expect(arrows.map((h) => state(h, 'Ganyu.c6Crit'))).toEqual(['on', ''])
+  })
+
+  it('C1: blooms deal more DMG to enemies in Celestial Shower', () => {
+    const sim = run('Ganyu Q W1', ['Ganyu', 'Rosaria'], { Ganyu: 1 })
+    expect(
+      sim.buffWindows
+        .filter((w) => w.path[1] === 'c1Field')
+        .map((w) => [w.start, w.end])
+    ).toEqual([[122, 1022]])
+  })
+})
+
 describe('Kaeya Cons', () => {
   const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
     play(text, members, { cons })
@@ -1166,6 +1261,74 @@ describe('Shenhe Cons', () => {
   })
 })
 
+describe('Shenhe Enlightened (7.4 beta)', () => {
+  const press: SimHit = {
+    t: 10,
+    characterKey: 'Shenhe',
+    onField: 'Shenhe',
+    path: ['skill', 'press'],
+    tag: 'skill',
+    element: 'cryo',
+    label: 'press',
+  }
+  const hit = (
+    t: number,
+    characterKey: CharacterKey,
+    element: SimHit['element'],
+    tag: SimHit['tag'] = 'burst'
+  ): SimHit => ({
+    t,
+    characterKey,
+    onField: characterKey,
+    path: [tag, 'dmg'],
+    tag,
+    element,
+    label: `${characterKey} ${t}`,
+  })
+  /** How many of the hits after the press Icy Quill boosts */
+  const boosted = (
+    hits: SimHit[],
+    cons: number,
+    members: CharacterKey[] = ['Shenhe', 'Ganyu']
+  ) => {
+    const { buffs } = kitModels.Shenhe!.countedBuffs!(
+      [press, ...hits],
+      cons,
+      members
+    )
+    return [...buffs[0].hits].filter((i) => i > 0).length
+  }
+  const ganyuBursts = Array.from({ length: 12 }, (_, i) =>
+    hit(20 + i, 'Ganyu', 'cryo')
+  )
+
+  it('C1: a press’s quills trigger 2 more times', () => {
+    expect(boosted(ganyuBursts, 0)).toBe(5)
+    expect(boosted(ganyuBursts, 1)).toBe(7)
+  })
+
+  it('C6: Normal and Charged Attacks are boosted for the quill’s duration, quota used up or not', () => {
+    const normal = hit(40, 'Ganyu', 'cryo', 'normal')
+    expect(boosted([...ganyuBursts, normal], 6)).toBe(8)
+    expect(
+      boosted([...ganyuBursts, hit(700, 'Ganyu', 'cryo', 'normal')], 6)
+    ).toBe(7)
+  })
+
+  it('Accord: Enlightened members’ Hydro DMG triggers the quills too', () => {
+    const yelan = Array.from({ length: 3 }, (_, i) =>
+      hit(20 + i, 'Yelan', 'hydro')
+    )
+    expect(boosted(yelan, 0, ['Shenhe', 'Yelan', 'HuTao'])).toBe(3)
+    // no Accord: no Radiant Yang character
+    expect(boosted(yelan, 0, ['Shenhe', 'Yelan'])).toBe(0)
+    // a Hydro member who is not Enlightened
+    expect(
+      boosted([hit(20, 'Xingqiu', 'hydro')], 0, ['Shenhe', 'Xingqiu', 'HuTao'])
+    ).toBe(0)
+  })
+})
+
 describe('Skirk', () => {
   /** A Frozen reaction (by a teammate) at each of these frames (after the first hit, at 11) */
   const freezes = (frames: number[]): RotationReactions => {
@@ -1488,6 +1651,49 @@ describe('Chongyun field modifiers and C4', () => {
     expect(c4.map((h) => h.path[2])).toEqual(['1', '1'])
     // (the field's expiry blade lands with Diluc on the field: no Energy)
     expect(hitFrames(sim, 'Spirit Blade (A4, field expiry)')).toEqual([655])
+  })
+})
+
+describe('Chongyun Enlightened (7.4 beta text)', () => {
+  const blades = (sim: ReturnType<typeof play>) =>
+    hitFrames(sim, 'Spirit Blade (Enlightenment)')
+
+  it('Accord: his normal hits in the field call Spirit Blades (40% of Layered Frost, Skill DMG) once every 3 s', () => {
+    const sim = play('Chongyun E N4 N4 N4 W1', ['Chongyun', 'Xianyun'])
+    const n = sim.hits
+      .filter((h) => h.characterKey === 'Chongyun' && h.tag === 'normal')
+      .map((h) => h.t)
+    const b = blades(sim)
+    expect(b[0]).toBe(n[0])
+    expect(b.every((t, i) => i === 0 || t - b[i - 1] >= 180)).toBe(true)
+    const blade = sim.hits.find(
+      (h) => h.label === 'Spirit Blade (Enlightenment)'
+    )!
+    expect([blade.tag, blade.element, blade.path.join('.')]).toEqual([
+      'skill',
+      'cryo',
+      'lockedPassive.bladeDmg',
+    ])
+    // no Profound Yin character: no Accord
+    expect(blades(play('Chongyun E N4 W1', ['Chongyun', 'Bennett']))).toEqual(
+      []
+    )
+  })
+
+  it('Grand Accord’s Skill DMG window follows the field; C6 (Accord): CRIT DMG 12 s from E and Q', () => {
+    const sim = play('Chongyun E Q W1', ['Chongyun', 'Xianyun'], {
+      cons: { Chongyun: 6 },
+    })
+    const windows = (path: string) =>
+      sim.buffWindows
+        .filter((w) => w.path.join('.') === path)
+        .map((w) => [w.start, w.end - w.start])
+    expect(windows('Chongyun.fieldActive')).toEqual([[36, 600]])
+    const q = sim.actions.find((a) => a.text === 'Q')!
+    expect(windows('Chongyun.c6AfterCast')).toEqual([
+      [0, 720],
+      [q.start, 720],
+    ])
   })
 })
 

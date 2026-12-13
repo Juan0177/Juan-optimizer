@@ -24,6 +24,25 @@
         "1": "Tire une pluie de flèches depuis les airs et plonge au sol, infligeant des DGT de zone à l'impact."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Attaque normale</strong>",
+        "1": "Enchaîne jusqu'à 4 tirs consécutifs."
+      },
+      "charged": {
+        "0": "<strong>Attaque chargée</strong>",
+        "1": "Effectue un <strong>tir visé</strong> plus précis infligeant davantage de DGT.",
+        "2": "Lors de la visée, la flèche se charge de flux d'eau, infligeant des <hydro>DGT Hydro</hydro> quand elle est complètement chargée."
+      },
+      "breakthrough": {
+        "0": "<strong>Percée</strong>",
+        "1": "Si Yelan n'est pas affectée par une percée pendant 4 s, elle entre dans l'état Percée permettant de diminuer le temps de charge de son prochain tir visé de 80 %, et une fois le tir complètement chargé, elle peut tirer une flèche perçante qui inflige des <hydro>DGT Hydro de zone</hydro> selon ses PV max."
+      },
+      "plunging": {
+        "0": "<strong>Attaque plongeante</strong>",
+        "1": "Tire une pluie de flèches depuis les airs et plonge au sol, infligeant des DGT de zone à l'impact."
+      }
+    },
     "skillParams": {
       "0": "DGT 1er coup",
       "1": "DGT 2e coup",
@@ -135,6 +154,11 @@
     "description": {
       "0": "Tant qu'un <strong>dé exquis</strong> est en combat, les DGT infligés par votre personnage déployé augmentent de 1 %, puis de 3,5 % supplémentaires toutes les secondes. Les DGT peuvent être augmentés d'un maximum de 50 % de cette manière.",
       "1": "Utiliser à nouveau Dé exquis des profondeurs pendant la durée de l'effet décrit ci-dessus dissipera ce dernier."
+    },
+    "upgradedDescription": {
+      "0": "Tant qu'un <strong>« Dé exquis »</strong> est en combat, les DGT infligés par votre personnage déployé augmentent de 1 %, puis de 3,5 % supplémentaires toutes les secondes, jusqu'à un maximum de 50 %.",
+      "1": "Réutiliser Dé dé duveteux des abysses pendant la durée de l'effet dissipera ce dernier.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit accord</strong></tooltip> : Lorsqu'un personnage fait partie de l'équipe mais n'est pas déployé, il bénéficie également de 60 % de l'augmentation des DGT ci-dessus."
     }
   },
   "passive3": {
@@ -143,10 +167,21 @@
       "0": "Augmente les récompenses d'une expédition de 20 h à Liyue de 25 %."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Jet de jade",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : lorsque « Dés de la clarté profonde » déclenche une attaque coordonnée, si Yelan possède l'effet « Percée », celui-ci est consommé et une « Flèche de percée aboutie » est tirée sur l'ennemi, lui infligeant <hydro>DGT Hydro de zone</hydro> équivalents à 8 % des PV max de Yelan, ces DGT étant considérés comme des DGT de déchaînement élémentaire.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : les DGT infligés par la « Flèche de percée » et la « Flèche de percée aboutie » augmentent de 60 %."
+    }
+  },
   "constellation1": {
     "name": "Tricheur en jeu",
     "description": {
       "0": "Confère une utilisation supplémentaire de <strong>Ligne vitale persistante</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Le nombre d'utilisations de <strong>Ligne vitale persistante</strong> augmente de 1.",
+      "1": "Lorsque la compétence élémentaire de Yelan touche un ennemi, elle augmente aussi de 80 la maîtrise élémentaire de tous les personnages proches dans l'équipe pendant 15 s."
     }
   },
   "constellation2": {
@@ -154,6 +189,12 @@
     "description": {
       "0": "Lorsqu'un <strong>dé exquis</strong> déclenche une attaque coordonnée, une flèche d'eau supplémentaire est envoyée pour infliger des DGT Hydro équivalant à 14 % des PV max de Yelan.",
       "1": "Cet effet peut être déclenché une fois toutes les 1,8 s."
+    },
+    "upgradedDescription": {
+      "0": "Lors de l'attaque coordonnée <strong>« Lancer exquis »</strong>, une flèche d'eau supplémentaire est tirée et inflige des DGT Hydro équivalant à 14 % des PV max de Yelan.",
+      "1": "Cet effet peut être déclenché une fois toutes les 1,8 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> :",
+      "3": "La flèche d'eau tirée est considérée comme une « Flèche de rupture exquise » de l'aptitude de renforcement <strong>Éveil mystique · Lancer de jade</strong>. Chaque fois que la « Flèche de rupture » ou la « Flèche de rupture exquise » inflige des DGT à un ennemi, le bonus de dégâts et la limite de bonus de DGT de l'aptitude d'Élévation <strong>Tournoiement habile</strong> augmentent de 4 %, jusqu'à un maximum de 40 %."
     }
   },
   "constellation3": {
@@ -167,6 +208,9 @@
     "name": "Tour de passe-passe",
     "description": {
       "0": "Augmente les PV max de tous les personnages de l'équipe de 10 % pendant 25 s pour chaque ennemi marqué par la <strong>ligne vitale</strong> lorsqu'elle explose. Les PV max peuvent être augmentés jusqu'à 40 % de cette manière."
+    },
+    "upgradedDescription": {
+      "0": "Augmente les PV max de tous les personnages de l'équipe de 15 % pendant 25 s pour chaque ennemi marqué par la <strong>ligne vitale</strong> lorsqu'elle explose. Les PV max peuvent être augmentés jusqu'à 60 % de cette manière."
     }
   },
   "constellation5": {
@@ -183,6 +227,13 @@
       "1": "Ses attaques normales deviennent alors des flèches perçantes spéciales. Ces flèches possèdent les mêmes capacités que les flèches perçantes normales, et les DGT qu'elles infligent sont considérés comme des DGT d'attaque chargée infligeant 156 % des DGT des flèches perçantes normales.",
       "2": "<br/>",
       "3": "L'état Stratège dure 20 s maximum ou est annulé après avoir tiré 5 flèches."
+    },
+    "upgradedDescription": {
+      "0": "Après avoir utilisé <strong>Dé exquis des profondeurs</strong>, Yelan entre dans l'état Stratège.",
+      "1": "Ses attaques normales deviennent alors des flèches perçantes spéciales. Ces flèches possèdent les mêmes capacités que les flèches perçantes normales, et les DGT qu'elles infligent sont considérés comme des DGT d'attaque chargée infligeant 156 % des DGT des flèches perçantes normales.",
+      "2": "<br/>",
+      "3": "L'état Stratège dure 20 s maximum ou est annulé après avoir tiré 5 flèches.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit rite d'union</strong></tooltip> : les DGT CRIT des flèches perçantes et des flèches perçantes exquises augmentent de 100 %."
     }
   }
 }

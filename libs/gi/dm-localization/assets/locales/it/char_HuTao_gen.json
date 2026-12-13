@@ -96,6 +96,13 @@
       "3": "<br/>",
       "4": "<i>Le attività soprannaturali di coloro che hanno già lasciato questo mondo è fonte di grande ansia per i Servizi Funebri Wangsheng. In questi casi, la cremazione porta sempre sollievo a Hu Tao. Più ansia prova, più forte è la fiamma.</i>"
     },
+    "upgradedDescription": {
+      "0": "Ordina a uno spirito infuocato di attaccare, infliggendo <pyro>DAN da Pyro</pyro> in un'ampia area d'effetto.",
+      "1": "Dopo aver colpito il nemico, rigenera una percentuale dei PS max di Hu Tao. Questo effetto può attivarsi fino a 5 volte, in base al numero di nemici colpiti.",
+      "2": "Se i PS di Hu Tao sono inferiori o pari a un 50% quando il nemico viene colpito, sia i DAN che la RIGEN PS aumentano. Quando il Contratto passivo di Liyue è attivo, questo talento ripristina PS di una quantità pari a un 200% del valore originale quando colpisce solo 1 bersaglio.",
+      "3": "<br/>",
+      "4": "<i>Le attività soprannaturali di coloro che hanno già lasciato questo mondo sono fonte di grande ansia per i Servizi Funebri Wangsheng. In questi casi, la cremazione porta sempre sollievo a Hu Tao. Più ansia prova, più intensa è la fiamma.</i>"
+    },
     "skillParams": {
       "0": "DAN da abilità",
       "1": "DAN da abilità con PS bassi",
@@ -103,7 +110,7 @@
       "3": "RIGEN abilità PS bassi",
       "4": "TdR",
       "5": "Costo energia",
-      "6": "",
+      "6": "Guarigione aggiuntiva abilità quando colpisce un singolo bersaglio",
       "7": "",
       "8": "",
       "9": "",
@@ -123,12 +130,20 @@
     "name": "Farfalla nascosta",
     "description": {
       "0": "Quando lo stato di <strong>Paramita Papilio</strong> attivato da <strong>Guida all'aldilà</strong> termina, il tasso di CRIT di tutti gli alleati nel gruppo (esclusa Hu Tao) aumenta di un 12% per 8 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando termina uno stato <strong>Paramita Papilio</strong> attivato dalla sua abilità elementale <strong>Guida all'aldilà</strong>, il tasso di CRIT di tutti gli altri membri del gruppo aumenta di un 12% per 8 s.",
+      "1": "Tutti i membri Illuminati del gruppo ottengono inoltre l'effetto di cui sopra mentre <strong>Paramita Papilio</strong> è attivo."
     }
   },
   "passive2": {
     "name": "Rosso sangue",
     "description": {
       "0": "Quando i PS di Hu Tao sono pari o inferiori a un 50%, il suo <pyro>bonus DAN da Pyro</pyro> aumenta di un 33%."
+    },
+    "upgradedDescription": {
+      "0": "Quando i PS di Hu Tao sono inferiori a un 50%, ottiene un <pyro>bonus DAN da Pyro</pyro> pari a un 44%. Quando i suoi PS sono inferiori a un 75%, ottiene invece un <pyro>bonus DAN da Pyro</pyro> pari a un 33%.",
+      "1": "Il <pyro>bonus DAN da Pyro</pyro> di un 44% persiste per 8 s dopo che i PS di Hu Tao sono passati da un valore pari o inferiore a un 50% a uno superiore a un 50%."
     }
   },
   "passive3": {
@@ -137,10 +152,23 @@
       "0": "Quando Hu Tao prepara alla perfezione un piatto, ha un 18% di probabilità di ricevere anche una versione \"sospetta\" dello stesso tipo di piatto."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Fioritura diffusa",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: Mentre la <strong>Paramita Papilio</strong> applicata dall'<strong>abilità elementale</strong> <strong>Guida all'aldilà</strong> è attiva, gli attacchi normali e gli attacchi caricati di Hu Tao infliggono rispettivamente un 175% e un 110% dei DAN originali.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "3": "I DAN da CRIT di Hu Tao aumentano di un 40%."
+    }
+  },
   "constellation1": {
     "name": "Fioritura cremisi",
     "description": {
       "0": "Mentre è nello stato di <strong>Paramita Papilio</strong> attivato da <strong>Guida all'aldilà</strong>, gli attacchi caricati di Hu Tao non consumano vigore."
+    },
+    "upgradedDescription": {
+      "0": "Durante lo stato di <strong>Paramita Papilio</strong> applicato dall'abilità elementale <strong>Guida all'aldilà</strong>, gli attacchi caricati di Hu Tao non consumano vigore.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando <strong>Paramita Papilio</strong> è attivo, i DAN inflitti dagli attacchi normali e dagli attacchi caricati di Hu Tao aumentano di un 33%. Inoltre, Hu Tao ottiene 1 accumulo di <strong>Umbra Papilionis</strong> dopo ogni attacco normale. Quando usa un attacco caricato, consuma tutti gli accumuli di <strong>Umbra Papilionis</strong>. Ogni accumulo consumato fa sì che questo attacco caricato infligga DAN aggiuntivi pari a un 30% dell'ATT di Hu Tao. Se consuma 4 accumuli di <strong>Umbra Papilionis</strong>, i DAN di questa iterazione dell'attacco caricato aumentano inoltre di un 380% dell'ATT di Hu Tao. Massimo 4 accumuli. Dopo aver eseguito 3 attacchi caricati durante una singola iterazione di <strong>Paramita Papilio</strong>, Hu Tao non ottiene più accumuli di <strong>Umbra Papilionis</strong>."
     }
   },
   "constellation2": {
@@ -148,6 +176,11 @@
     "description": {
       "0": "Aumenta i DAN di <strong>Bocciolo di sangue</strong> di una quantità pari a un 10% dei PS max di Hu Tao nel momento in cui viene applicato l'effetto.",
       "1": "Inoltre, <strong>Sollievo dello spirito</strong> applicherà l'effetto <strong>Bocciolo di sangue</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta i DAN di <strong>Bocciolo di sangue</strong> di una quantità pari a un 10% dei PS max di Hu Tao nel momento in cui viene applicato l'effetto.",
+      "1": "Inoltre, <strong>Sollievo dello spirito</strong> applica l'effetto <strong>Bocciolo di sangue</strong>.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: mentre Hu Tao è nello stato <strong>Paramita Papilio</strong> imposto dall'<strong>abilità elementale</strong> <strong>Guida all'aldilà</strong>, i suoi attacchi normali applicano anche <strong>Bocciolo di sangue</strong> agli avversari colpiti. Quando gli attacchi normali e caricati di Hu Tao colpiscono avversari affetti da <strong>Bocciolo di sangue</strong>, i DAN inflitti aumentano rispettivamente di un 3,33% e di un 3% dei PS max che Hu Tao aveva al momento dell'applicazione di <strong>Bocciolo di sangue</strong>."
     }
   },
   "constellation3": {
@@ -161,6 +194,10 @@
     "name": "Giardino dell'eterno riposo",
     "description": {
       "0": "Quando viene sconfitto un nemico sotto l'effetto di <strong>Bocciolo di sangue</strong> applicato da Hu Tao, il tasso di CRIT di tutti gli alleati vicini del gruppo (esclusa Hu Tao) aumenterà di un 12% per 15 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando viene sconfitto un nemico sotto l'effetto di <strong>Bocciolo di sangue</strong> applicato da Hu Tao, il tasso di CRIT di tutti i membri vicini del gruppo aumenta di un 12% per 15 s.",
+      "1": "Inoltre, il Tripudio elementale <strong>Sollievo dello spirito</strong> infligge <pyro>DAN da Pyro ad area</pyro> aggiuntivi pari a un 450% del suo ATT."
     }
   },
   "constellation5": {
@@ -177,6 +214,16 @@
       "1": "Hu Tao non verrà sconfitta a causa dei DAN subiti. Inoltre, per i 10 s successivi, la sua RES elementale e fisica aumenta di un 200%, il suo tasso di CRIT aumenta di un 100%, e la sua resistenza all'interruzione aumenta notevolmente.",
       "2": "Questo effetto si attiva in automatico quando Hu Tao ha 1 PS rimanente.",
       "3": "Si può verificare una sola volta ogni 60 s."
+    },
+    "upgradedDescription": {
+      "0": "Si attiva quando i PS di Hu Tao scendono al di sotto di un 25% o quando subisce un colpo letale:",
+      "1": "Hu Tao non verrà sconfitta a causa dei DAN subiti. Inoltre, per i 10 s successivi, la sua RES fisica e a tutti gli elementi aumenta di un 200%, il suo tasso di CRIT aumenta di un 100%, e la sua resistenza all'interruzione aumenta notevolmente.",
+      "2": "Questo effetto si attiva in automatico quando Hu Tao ha 1 PS rimanente.",
+      "3": "Si può verificare una sola volta ogni 60 s.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>",
+      "6": "L'effetto sopracitato viene potenziato. Quando i PS di Hu Tao scendono a un 50% o meno (ma non sotto un 25% o meno), ottiene una RES fisica e una RES a tutti gli elementi aumentate di un 200%, un tasso di CRIT aumentato di un 100% e un'enorme resistenza all'interruzione per 10 s. Questo effetto può attivarsi una volta ogni 30  s. Durante questo periodo di tempo, ogni 1% di tasso di CRIT oltre il 100% conferisce a Hu Tao un 150% di DAN da CRIT. La quantità massima di DAN da CRIT ottenibile in questo modo è pari a un 150%.",
+      "7": "Inoltre, quando Hu Tao subisce DAN letali, ripristina PS pari a un 40% dei suoi PS max. Questo effetto può verificarsi una volta ogni 60 s."
     }
   }
 }

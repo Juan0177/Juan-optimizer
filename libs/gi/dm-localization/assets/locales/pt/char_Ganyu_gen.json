@@ -90,13 +90,20 @@
       "2": "<br/>",
       "3": "<i>Ganyu pode trazer uma chuva agradável de forma natural. Mas contra demônios e hereges, elas viram uma desagradável neve congelante.</i>"
     },
+    "upgradedDescription": {
+      "0": "Funde a geada e a neve atmosférica, evocando uma Gema Cryo Sagrada que exorciza o mal.",
+      "1": "Ao longo da duração desta habilidade, a Gema Cryo Sagrada irá chover continuamente lascas de gelo, golpeando inimigos em uma AdE e infligindo <cryo>Dano Cryo</cryo>.",
+      "2": "<br/>",
+      "3": "Além disso, quando a equipe possuir apenas um personagem <cryo>Cryo</cryo>, a Gema Cryo Sagrada será alterada para o Prisma Glacial Gigante: reduz a frequência de queda de estalactites Cryo, mas aumenta o Dano.",
+      "4": "Quando estiver na duração da Gema Cryo Sagrada e a equipe possuir pelo menos 2 personagens <cryo>Cryo</cryo>, aumenta o Dano causado pelas estalactites Cryo uma vez a cada 3s.",
+      "5": "<br/>",
+      "6": "<i>Ganyu pode trazer uma chuva agradável de forma natural. Mas contra demônios e hereges, elas viram uma desagradável neve congelante.</i>"
+    },
     "skillParams": {
       "0": "Dano de Fragmento de Gelo",
       "1": "Duração",
-      "2": "Tempo de Recarga",
-      "3": "Energia Elemental",
-      "4": "",
-      "5": "",
+      "4": "Tempo de Recarga",
+      "5": "Energia Elemental",
       "6": "",
       "7": "",
       "8": "",
@@ -123,6 +130,9 @@
     "name": "Harmonia entre o Céu e a Terra",
     "description": {
       "0": "<strong>Chuva Celestial</strong> concede 20% de <cryo>Bônus de Dano Cryo</cryo> aos membros ativos no grupo em uma AdE."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Chuva Celestial</strong> concede 20% de <cryo>Bônus de Dano Cryo</cryo> de todos os membros da equipe no grupo em uma AdE. Todos os membros da equipe que ativarem um <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contrato Passivo de Liyue</strong></tooltip> obtêm 20% de Bônus de Dano Elemental adicional."
     }
   },
   "passive3": {
@@ -131,10 +141,21 @@
       "0": "Retorna 15% dos minérios usados ao criar armas do tipo Arco."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Chifre da Alvorada",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta os Usos da Habilidade Elemental <strong>Rastros de Qilin</strong> em 1. Quando a equipe possuir pelo menos 2 personagens <cryo>Cryo</cryo>, cada vez que lançar a Habilidade Elemental <strong>Rastros de Qilin</strong> faz Ganyu obter 1 acúmulo de <strong>Cânone Gélido</strong>. Acumula até 2 vezes. Na próxima vez que a Flecha Congelante atingir um inimigo, consome 1 acúmulo de <strong>Cânone Gélido</strong>, causando um efeito adicional equivalente a <strong>Florescimento Gélido</strong>, causando 200% do Dano original. Quando a equipe possui apenas 1 personagem <cryo>Cryo</cryo>, ao disparar uma Flecha Congelante, se houver uma Lótus de Gelo por perto criada pela Habilidade Elemental <strong>Rastros de Qilin</strong>, consome essa Lótus de Gelo e aumenta o Dano causado por <strong>Florescimento Gélido</strong> da Flecha Congelante em 300%.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Ganyu em 40%."
+    }
+  },
   "constellation1": {
     "name": "Bebedor de Orvalho",
     "description": {
       "0": "Receber Dano de uma Carga Nível 2 da Flecha Congelante ou da Explosão da Flecha Congelante diminui a <cryo>RES Cryo</cryo> dos inimigos em 15% por 6s.",
+      "1": "Um golpe restaura 2 de Energia para Ganyu. Este efeito pode ocorrer apenas uma vez por Carga Nível 2 da Flecha Congelante, independentemente se a Flecha Congelante em si ou sua explosão acertar o alvo."
+    },
+    "upgradedDescription": {
+      "0": "Receber Dano de uma Carga Nível 2 da Flecha Congelante ou da Explosão da Flecha Congelante diminui a <cryo>RES Cryo</cryo> dos inimigos em 15% por 6s. Aumenta o Dano causado pela Explosão da Flecha Congelante contra os inimigos dentro da área de <strong>Chuva Celestial</strong> em 60%.",
       "1": "Um golpe restaura 2 de Energia para Ganyu. Este efeito pode ocorrer apenas uma vez por Carga Nível 2 da Flecha Congelante, independentemente se a Flecha Congelante em si ou sua explosão acertar o alvo."
     }
   },
@@ -142,6 +163,10 @@
     "name": "O Auspicioso",
     "description": {
       "0": "Os <strong>Rastros de Qilin</strong> aumentam 1 Carga Adicional."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta os Usos da Habilidade Elemental <strong>Rastros de Qilin</strong> em 1.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: ao lançar a Habilidade Elemental <strong>Rastros de Qilin</strong>, Ganyu obtém <strong>Plano Claro</strong>: aumenta o ATQ em 50% por 10s. Além disso, <strong>Cânone Gélido</strong> do Talento fortalecido <strong>Iluminado: Conhecimento dos Chifres</strong> pode acumular até 3 vezes."
     }
   },
   "constellation3": {
@@ -157,6 +182,11 @@
       "0": "Os inimigos dentro da AdE da <strong>Chuva Celestial</strong> recebem Dano aumentado. Este efeito fica mais forte com o tempo.",
       "1": "O Dano aumentado recebido começa em 5% e aumenta 5% a cada 3s, chegando no máximo a 25%.",
       "2": "Este efeito permanece por 3s após o inimigo sair da AdE."
+    },
+    "upgradedDescription": {
+      "0": "Os inimigos dentro da AdE da <strong>Chuva Celestial</strong> recebem Dano aumentado. Este efeito fica mais forte com o tempo.",
+      "1": "O Dano aumentado recebido começa em 5% e aumenta 15% a cada 3s, chegando no máximo a 25%.",
+      "2": "Este efeito permanece por 3s após o inimigo sair da AdE."
     }
   },
   "constellation5": {
@@ -170,6 +200,10 @@
     "name": "O Clemente",
     "description": {
       "0": "Usando o <strong>Rastros de Qilin</strong> faz com que durante 30s seguintes a primeira Flecha Congelante não precise ser carregada."
+    },
+    "upgradedDescription": {
+      "0": "A primeira Flecha Congelante Nos 30s após lançar a Habilidade Elemental <strong>Rastros de Qilin</strong> não precisará ser carregada para ser lançada.",
+      "1": "<strong>Acordo</strong>: essa primeira Flecha Congelante, bem como a sua explosão têm seu Dano CRIT aumentado em 60%."
     }
   }
 }

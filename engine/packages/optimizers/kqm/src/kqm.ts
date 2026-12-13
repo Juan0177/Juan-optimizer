@@ -152,7 +152,6 @@ async function runKqm({
   })
   const {
     cancelled,
-    descendUnmet,
     descent,
     lastChange,
     progressState,
@@ -429,31 +428,13 @@ async function runKqm({
     }
   }
 
-  // Fast summary-only path for investment refits: `lastDescendScore` already holds the exact
-  // team damage & ER constraint deficit from the final refitted member's compiled problem.
-  if (summaryOnly && refitted && descent.lastDescendScore) {
+  // Only calculator problems check the entire team. Manual constraints on unchanged
+  // teammates need the full finish even when the requested result is just a summary.
+  if (summaryOnly && refitted && calculator.value && descent.lastDescendScore) {
     const unmetMap: Partial<Record<CharacterKey, number[]>> = {}
-    if (calculator.value) {
-      // In ER calculator mode every member's problem checks ALL members' constraints, so only the
-      // final step's deficit reflects the fully-refitted team state (no false positives from order).
-      if (descent.lastDescendScore.deficit > DEFICIT_TOL) {
-        const firstRaised = [...refitted][0]
-        if (firstRaised) unmetMap[firstRaised] = [0]
-      }
-    } else {
-      for (const [ck, isUnmet] of Object.entries(descendUnmet) as [
-        CharacterKey,
-        boolean,
-      ][]) {
-        if (isUnmet) unmetMap[ck] = [0]
-      }
-      if (
-        descent.lastDescendScore.deficit > DEFICIT_TOL &&
-        Object.keys(unmetMap).length === 0
-      ) {
-        const firstRaised = [...refitted][0]
-        if (firstRaised) unmetMap[firstRaised] = [0]
-      }
+    if (descent.lastDescendScore.deficit > DEFICIT_TOL) {
+      const firstRaised = [...refitted][0]
+      if (firstRaised) unmetMap[firstRaised] = [0]
     }
     return {
       builds: { ...builds },

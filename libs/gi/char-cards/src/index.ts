@@ -85,7 +85,9 @@ import Ningguang from './Character_Ningguang_Card.jpg'
 import Noelle from './Character_Noelle_Card.jpg'
 import Odette from './Character_Odette_Card.webp'
 import Ororon from './Character_Ororon_Card.jpg'
+import Pingmo from './Character_Pingmo_Card.webp'
 import Prune from './Character_Prune_Card.png'
+import Qingping from './Character_Qingping_Card.webp'
 import Qiqi from './Character_Qiqi_Card.jpg'
 import RaidenShogun from './Character_Raiden_Shogun_Card.png'
 import Razor from './Character_Razor_Card.jpg'
@@ -214,7 +216,9 @@ const charCards = {
   Noelle,
   Odette,
   Ororon,
+  Pingmo,
   Prune,
+  Qingping,
   Qiqi,
   RaidenShogun,
   Razor,

@@ -1,8 +1,16 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  betaKits,
+  ENLIGHTENED_CHARACTERS,
+  partyHasAccord,
+} from '../enlightened'
 import type { ActionResult, SimContext, SimCountedBuff, SimHit } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/shenhe, main as of 2026-11-10. */
+/* 7.4 Enlightened kit (beta 7.3.50 text, no reference sim yet): C1 quota, C6 normals/charged
+ * without quills, Accord's Hydro quills. A4, C2/C4/C6 Accord and Grand Accord are sheet values. */
 
 /** The normal attack string (gcsim's attackHitmarks and attackFrames) */
 const shenheNormals: NormalHit[] = [
@@ -78,13 +86,29 @@ const freshQuill = (): QuillState => ({
   mantraUntil: -1,
 })
 
+/** C1 Enlightened: a press's / hold's quills trigger 2 / 3 more times */
+const C1_QUOTA = { press: 2, hold: 3 }
+
+/** Accord: an Enlightened member's Hydro DMG triggers Icy Quill too */
+const quillElement = (hit: SimHit, accord: boolean) =>
+  hit.element === 'cryo' ||
+  (accord &&
+    hit.element === 'hydro' &&
+    ENLIGHTENED_CHARACTERS.includes(hit.characterKey))
+
 /**
  * Icy Quill, hit by hit: a press or hold sets it (from one frame before its own hit, so the
  * hit itself is under it). A Cryo hit of a member under it gets the bonus while that member has
  * stacks: burst, skill, plunge (and normal and charged, which don't use a stack from C6) use one.
  * Each boosted hit is a C4 Skyfrost Mantra stack. Returns whether the hit is boosted.
+ * Enlightened C6: normal and charged attacks get it for the quill's 10 / 15 s, stacks or not.
  */
-function quillHit(q: QuillState, hit: SimHit, c: number): boolean {
+function quillHit(
+  q: QuillState,
+  hit: SimHit,
+  c: number,
+  accord = false
+): boolean {
   if (
     hit.characterKey === 'Shenhe' &&
     hit.path[0] === 'skill' &&
@@ -93,13 +117,17 @@ function quillHit(q: QuillState, hit: SimHit, c: number): boolean {
     const press = hit.path[1] === 'press'
     q.start = hit.t - 1
     q.until = q.start + (press ? 600 : 900)
-    q.stacks = press ? 5 : 7
+    q.stacks =
+      (press ? 5 : 7) +
+      (betaKits && c >= 1 ? C1_QUOTA[press ? 'press' : 'hold'] : 0)
     q.used = {}
   }
-  if (hit.element !== 'cryo' || hit.t < q.start || hit.t >= q.until)
+  if (!quillElement(hit, accord) || hit.t < q.start || hit.t >= q.until)
     return false
   const used = q.used[hit.characterKey] ?? 0
-  if (used >= q.stacks) return false
+  const freeAttack =
+    betaKits && c >= 6 && (hit.tag === 'normal' || hit.tag === 'charged')
+  if (used >= q.stacks && !freeAttack) return false
   let useStack: boolean
   switch (hit.tag) {
     case 'burst':
@@ -305,14 +333,20 @@ export const kit = defineKit({
     }
   },
   onHit(ctx, s: ShenheState, hit) {
-    quillHit(s.quill, hit, ctx.constellation('Shenhe'))
+    quillHit(
+      s.quill,
+      hit,
+      ctx.constellation('Shenhe'),
+      partyHasAccord(ctx.members)
+    )
   },
   // Icy Quill's bonus is a hit count (each member's stacks): the hits it boosts
-  countedBuffs(hits, c) {
+  countedBuffs(hits, c, members?: readonly CharacterKey[]) {
     const q = freshQuill()
     const covered = new Set<number>()
+    const accord = !!members && partyHasAccord(members)
     hits.forEach((hit, i) => {
-      if (quillHit(q, hit, c)) covered.add(i)
+      if (quillHit(q, hit, c, accord)) covered.add(i)
     })
     const buffs: SimCountedBuff[] = [
       {

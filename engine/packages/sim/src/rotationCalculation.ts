@@ -142,6 +142,7 @@ export const TALENT_LEVEL_KITS: ReadonlySet<CharacterKey> =
     'Lohen',
     'Mika',
     'Noelle',
+    'Qingping',
     'RaidenShogun',
     'TravelerElectro',
     'Xiao',

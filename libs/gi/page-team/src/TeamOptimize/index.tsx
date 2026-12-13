@@ -21,6 +21,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   evaluateTeamRotation,
+  teamOptCurrentSettings,
   teamOptPool,
   teamOptResultGear,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -33,11 +34,8 @@ import type {
 import {
   enemyHpStates,
   teamEnergyAuto,
-  teamOptCurrentWeapons,
   teamOptExtraBuffs,
   teamOptMembers,
-  teamStatFilters,
-  withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -247,6 +245,7 @@ export default function TeamBuildWorkspace({
   const database = useDatabase()
   const team = useTeam(teamId)
   // switching between Team optimize and KQM: the page fades in rather than jumping
+  const investmentShare = useRef<() => void>(null)
   const workspaceRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined
@@ -1816,14 +1815,16 @@ export default function TeamBuildWorkspace({
         </Box>
       )}
       {/* before a run: what it searches (main stats, inventory, weapons, builds) */}
-      {mode === 'inventory' && !calculateSelected && !runDialog && (
-        <TeamEnergySync
-          teamId={teamId}
-          members={members}
-          teamOpt={teamOpt}
-          setTeamOpt={setTeamOpt}
-        />
-      )}
+      {mode === 'inventory' &&
+        (!calculateSelected || teamOpt.energySource === 'calculator') &&
+        !runDialog && (
+          <TeamEnergySync
+            teamId={teamId}
+            members={members}
+            teamOpt={teamOpt}
+            setTeamOpt={setTeamOpt}
+          />
+        )}
       {mode === 'inventory' && runDialog && (
         <RunDialog
           open
@@ -1855,6 +1856,7 @@ export default function TeamBuildWorkspace({
           sx={{ ...revealSx, ...stepSurfaceSx(), p: 0 }}
         >
           <KqmResults
+            onShareConstellations={() => investmentShare.current?.()}
             teamId={teamId}
             running={running}
             improving={!!kqmEarly && kqmResult === kqmEarly}
@@ -2134,6 +2136,7 @@ export default function TeamBuildWorkspace({
           teamId={teamId}
           members={members}
           mode="kqm"
+          shareRef={investmentShare}
           setup={kqmResult.teamOpt}
           result={kqmResult.result}
           rotationTime={
@@ -3253,29 +3256,12 @@ function useCurrentEvaluation(
     if (!teamData) return undefined
     const teamOpt = latestTeamOpt.current
     const timer = setTimeout(() => {
-      const members = teamOptMembers(database, teamId)
-      // with what the team's energy weapons save each member
-      const statFilters = teamStatFilters(
-        Object.fromEntries(
-          members.map((m) => [
-            m.characterKey,
-            database.optConfigs.get(m.teamChar.optConfigId)?.statFilters ?? {},
-          ])
-        ),
-        teamOptCurrentWeapons(database, members),
-        teamOpt
+      const settings = teamOptCurrentSettings(
+        database,
+        teamId,
+        teamOpt,
+        attackStates
       )
-      const settings = {
-        arts: {},
-        attacks: withAttackStates(teamOpt.attacks, attackStates),
-        mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
-        statFilters,
-        onField: teamOpt.onField,
-        ...teamOptExtraBuffs(
-          teamOpt,
-          members.map((m) => m.characterKey)
-        ),
-      }
       setCurrent({
         evaluation: evaluateTeamRotation(database, teamId, gender, settings),
         settings,
