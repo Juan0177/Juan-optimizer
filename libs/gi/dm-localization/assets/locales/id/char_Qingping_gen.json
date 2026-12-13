@@ -73,7 +73,7 @@
   "burst": {
     "name": "Phoenix-Wing Formation",
     "description": {
-      "0": "Melangkah di papan bagaikan burung phoenix yang mengepakkan sayap, membunuh batu-batu hitam dan mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika di sekitar terdapat <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>, maka beberapa <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>White Stone</strong></tooltip> juga akan dijatuhkan di atasnya."
+      "0": "Melangkah di papan bagaikan burung phoenix yang mengepakkan sayap, membunuh batu-batu hitam dan mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika di sekitar terdapat <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>, maka beberapa <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> juga akan dijatuhkan di atasnya."
     },
     "skillParams": {
       "0": "DMG Skill",

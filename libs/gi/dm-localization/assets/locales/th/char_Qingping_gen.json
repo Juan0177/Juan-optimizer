@@ -73,7 +73,7 @@
   "burst": {
     "name": "Phoenix-Wing Formation",
     "description": {
-      "0": "เดินหมากด้วยท่วงท่าวิหคสยายปีก เพื่อสังหารหมากดำ และสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> หากมี<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip> อยู่ในบริเวณใกล้เคียง จะวาง<tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>หมากขาว</strong></tooltip>ลงบนนั้นจำนวนหนึ่ง"
+      "0": "เดินหมากด้วยท่วงท่าวิหคสยายปีก เพื่อสังหารหมากดำ และสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> หากมี<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip> อยู่ในบริเวณใกล้เคียง จะวาง<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip>ลงบนนั้นจำนวนหนึ่ง"
     },
     "skillParams": {
       "0": "ความเสียหายสกิล",

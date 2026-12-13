@@ -212,9 +212,10 @@ const c1FieldBloom_dmg_ = greaterEq(
     equal(condC1Field, 'on', percent(dm.constellation1.fieldBloom_dmg_))
   )
 )
+// (its own row, not `all_dmg_`: a sheet's name for a stat path renames that stat everywhere)
 export const c1FieldBloom_dmg_disp = infoMut(
   { ...c1FieldBloom_dmg_ },
-  { path: 'all_dmg_' }
+  { unit: '%' }
 )
 
 export const [condC2DiscernmentPath, condC2Discernment] = cond(

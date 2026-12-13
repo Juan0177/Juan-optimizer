@@ -73,7 +73,7 @@
   "burst": {
     "name": "Formação da Asa de Fênix",
     "description": {
-      "0": "Faz uma jogada semelhante a uma fênix abrindo as asas, capturando as Pedras Pretas e causando <cryo>Dano Cryo em uma AdE</cryo>. Se houver um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> nas proximidades, também fará cair sobre ele algumas <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Pedras Brancas</strong></tooltip>."
+      "0": "Faz uma jogada semelhante a uma fênix abrindo as asas, capturando as Pedras Pretas e causando <cryo>Dano Cryo em uma AdE</cryo>. Se houver um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> nas proximidades, também fará cair sobre ele algumas <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>."
     },
     "skillParams": {
       "0": "Dano de Habilidade",

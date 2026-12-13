@@ -141,6 +141,44 @@
     "entries": [
       {
         "date": "2026-12-13",
+        "title": "Aggiornamento a Stellar Optimizer 1.84.1",
+        "summary": "Arriva Stellar Optimizer 1.84.1: un pulsante Equipaggia per mettere le build salvate ai personaggi (uno o tutta la squadra, con anteprima e Annulla), Togli i manufatti nell'editor del personaggio, il Personalizzato di KQM per un solo membro e correzioni per Hu Tao, Pingmo, Ganyu e la pagina della squadra.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Equipaggia**: nella pagina di ogni membro un pulsante mette al personaggio i manufatti e l'arma della sua build salvata. Prima vedi cosa si sposta e chi perde un pezzo, e Annulla rimette tutto com'era.",
+              "**Equipaggia le build** mette a tutti i membri la loro build salvata in un colpo solo, dalle impostazioni della squadra o da Equipaggiamento della squadra in Ottimizza squadra.",
+              "**Togli i manufatti** nell'editor del personaggio toglie tutto quello che indossa, con Annulla."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: scegliere Personalizzato nella riga di un membro cambia solo quel membro, e l'editor dei manufatti su misura può tornare a uno standard.",
+              "**Novità della versione**: le versioni più vecchie si caricano mentre scorri, così la finestra si apre prima."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Hu Tao**: le picchiate seguono l'altezza scritta nella rotazione: J HP è una picchiata alta (prima ogni picchiata era bassa) e [collision=…] aggiunge il colpo della caduta.",
+              "**Equipaggia**: un'arma condivisa da due membri va al membro scelto per tenerla.",
+              "**Beta 7.4**: l'infusione Hydro della C6 di Pingmo lascia il posto a un'altra infusione (come il campo di Chongyun), la riga della C1 Illuminata di Ganyu non rinomina più ogni bonus ai DAN del sito, e i testi di Pingmo e Qingping seguono la beta.",
+              "**Squadre**: la pagina di una squadra non va più in errore nella versione senza beta, e alcune voci delle schede non mostrano più una chiave grezza o niente."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il pulsante per inviare i manufatti a gc-web resta nell'editor del personaggio, accanto al nuovo Togli i manufatti e a Card della build.",
+              "I testi nuovi (Equipaggia e Equipaggia le build, Togli i manufatti, standard di KQM, versioni precedenti: 34) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-13",
         "title": "Aggiornamento a Stellar Optimizer 1.83.1",
         "summary": "Arriva Stellar Optimizer 1.83.1: la beta 7.4 con Pingmo, Qingping, due nuove armi ad asta e i kit Illuminati di dieci personaggi di Liyue, la rotazione della squadra come obiettivo di Ottimizza, Migliora e Teorizza, un confronto degli investimenti più completo e frequenze dei Tripudi più chiare.",
         "sections": [

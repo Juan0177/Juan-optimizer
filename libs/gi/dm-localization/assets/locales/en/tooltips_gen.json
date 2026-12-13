@@ -776,8 +776,8 @@
   "11440001": {
     "name": "White Stone",
     "description": {
-      "0": "When nearby active party members hit opponents who are inside the <strong>Game Board</strong>, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a <strong>White Stone</strong> into the <strong>Game Board</strong>. The two different methods of dropping <strong>White Stones</strong> have indepedently calculated CDs.",
-      "1": "When t least 4 <strong>White Stones</strong> have been dropped inside the <strong>Game Board</strong>, Qingping will consume 4<strong>White Stones</strong> and trigger 1 <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>."
+      "0": "When nearby active party members hit opponents who are inside the <strong>Game Board</strong>, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a <strong>White Stone</strong> into the <strong>Game Board</strong>. The two different methods of dropping <strong>White Stones</strong> have independently calculated CDs.",
+      "1": "When at least 4 <strong>White Stones</strong> have been dropped inside the <strong>Game Board</strong>, Qingping will consume 4 <strong>White Stones</strong> and trigger 1 <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>."
     }
   },
   "11440002": {

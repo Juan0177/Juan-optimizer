@@ -19,7 +19,17 @@ import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import { Box, Button, Grid, IconButton, Typography } from '@mui/material'
+import LayersClearRoundedIcon from '@mui/icons-material/LayersClearRounded'
+import {
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -27,6 +37,7 @@ import { BuildEditContext, DataContext } from '../../../context'
 import { BetaNotice } from '../../../juanlab/beta' // juanlab-beta
 import { SendToGcwebButton } from '../../../juanlab/GcwebLink' // juanlab
 import { AddTeamInfo } from '../../team/AddTeamInfo'
+import { showUndoToast } from '../../UndoToast'
 import { BuildCardButton } from '../buildCard'
 import { CharacterLevelSelect } from '../CharacterLevelSelect'
 import {
@@ -40,6 +51,7 @@ import { CharacterConstellationName, CharacterName } from '../Trans'
 import { CharacterBuilds } from './CharacterBuilds'
 import { LoadoutCard } from './LoadoutCard'
 import { TravelerGenderSelect } from './TravelerGenderSelect'
+import { unequipArtifacts } from './unequipArtifacts'
 
 export function Content({ onClose }: { onClose?: () => void }) {
   const { t } = useTranslation([
@@ -54,6 +66,9 @@ export function Content({ onClose }: { onClose?: () => void }) {
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
+  const theme = useTheme()
+  // (a phone: the header's actions as icons, their names in tooltips, so they keep one row)
+  const phone = !useMediaQuery(theme.breakpoints.up('sm'))
   const characterSheet = getCharSheet(characterKey, gender)
   const deleteCharacter = useCallback(async () => {
     const name = t(
@@ -69,7 +84,9 @@ export function Content({ onClose }: { onClose?: () => void }) {
     <Box display="flex" flexDirection="column" gap={1}>
       <Box display="flex" gap={1}>
         <TravelerGenderSelect />
-        <BuildCardButton sx={{ marginLeft: 'auto' }} />
+        <Box sx={{ flex: 1 }} />
+        <UnequipArtifactsButton />
+        <BuildCardButton compact={phone} />
         {/* juanlab: solo con il collegamento a gc-web attivo */}
         <SendToGcwebButton />
         <Button
@@ -301,5 +318,64 @@ function InTeam() {
       </Button>
       <CardThemed bgt="light" />
     </Box>
+  )
+}
+
+/** "Unequip artifacts": every artifact the character wears to the inventory, with an Undo toast */
+function UnequipArtifactsButton() {
+  const { t } = useTranslation('page_character')
+  const database = useDatabase()
+  const {
+    character: { key: characterKey, equippedArtifacts },
+  } = useContext(CharacterContext)
+  const theme = useTheme()
+  // (like the header's other actions on a phone: the icon, its name in the tooltip)
+  const compact = !useMediaQuery(theme.breakpoints.up('sm'))
+  const worn = Object.values(equippedArtifacts).filter(
+    (id) => !!id && !!database.arts.get(id)
+  ).length
+  if (!worn) return null
+  const label = t('unequipArtifacts', 'Unequip artifacts')
+  return (
+    <Tooltip
+      arrow
+      title={
+        <>
+          {compact && (
+            <>
+              <strong>{label}</strong>
+              <br />
+            </>
+          )}
+          {t(
+            'unequipArtifactsTip',
+            'Move every artifact this character wears to the inventory, as when gearing another team. The weapon stays: a character always holds one.'
+          )}
+        </>
+      }
+    >
+      <Button
+        variant="outlined"
+        color="neutral400"
+        size="small"
+        aria-label={compact ? label : undefined}
+        startIcon={compact ? undefined : <LayersClearRoundedIcon />}
+        sx={compact ? { minWidth: 0, px: 1 } : undefined}
+        onClick={() => {
+          const { count, undo } = unequipArtifacts(database, characterKey)
+          if (count)
+            showUndoToast({
+              message: t('unequipArtifactsDone', {
+                defaultValue_one: 'Unequipped {{count}} artifact',
+                defaultValue_other: 'Unequipped {{count}} artifacts',
+                count,
+              }),
+              undo,
+            })
+        }}
+      >
+        {compact ? <LayersClearRoundedIcon /> : label}
+      </Button>
+    </Tooltip>
   )
 }

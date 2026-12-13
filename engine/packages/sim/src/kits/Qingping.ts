@@ -253,7 +253,9 @@ function act(
 }
 
 // Assumed (no data): the one opponent stays inside the Game Board; her Captures and the carving
-// that makes the board drop no White Stones; each of the Burst's White Stones is a drop (A1, C4).
+// that makes the board drop no White Stones; each of the Burst's White Stones is a drop (A1, C4),
+// and the Burst's hit, an active character's hit (the White Stone tooltip), drops one more on the
+// 1.5 s cooldown; C2's stack comes with each Capture, the first included (CHS: 触发提子效果时).
 // Subtle Foresight draws its buff at random (ctx.random, averaged over samples).
 export const kit = defineKit({
   characterKey: 'Qingping',

@@ -97,7 +97,7 @@ const sheet: TalentSheet = {
     ct.headerTem('passive2', {
       fields: [
         {
-          node: infoMut(nodeA4Bonus, { name: ct.ch('a4:dmgInc') }),
+          node: infoMut(nodeA4Bonus, { name: ct.ch('a4.dmgInc') }),
         },
       ],
     }),

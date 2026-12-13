@@ -73,7 +73,7 @@
   "burst": {
     "name": "Formazione Ala di fenice",
     "description": {
-      "0": "Muove le pedine in un modo simile a una fenice che dispiega le ali, eliminando le Pietre nere e infliggendo <cryo>DAN da Cryo ad area</cryo>. Se nelle vicinanze è presente un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>, fa anche cadere su di esso un certo numero di <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Pietre bianche</strong></tooltip>."
+      "0": "Muove le pedine in un modo simile a una fenice che dispiega le ali, eliminando le Pietre nere e infliggendo <cryo>DAN da Cryo ad area</cryo>. Se nelle vicinanze è presente un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>, fa anche cadere su di esso un certo numero di <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>."
     },
     "skillParams": {
       "0": "DAN da abilità",

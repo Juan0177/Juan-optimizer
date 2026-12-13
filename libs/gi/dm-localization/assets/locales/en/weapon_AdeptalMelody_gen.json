@@ -1,7 +1,7 @@
 {
   "name": "Adeptal Melody",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Adeptal Melody",
   "passiveDescription": {
     "0": {
       "0": "The equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 20% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."

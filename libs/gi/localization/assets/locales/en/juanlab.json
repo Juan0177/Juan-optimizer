@@ -141,6 +141,44 @@
     "entries": [
       {
         "date": "2026-12-13",
+        "title": "Update to Stellar Optimizer 1.84.1",
+        "summary": "Stellar Optimizer 1.84.1 arrives: an Equip button that puts saved builds on characters (one member or the whole team, with a preview and Undo), Unequip artifacts in the character editor, KQM's Custom for a single member, and fixes for Hu Tao, Pingmo, Ganyu and the team page.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Equip**: a button on each member's page puts their saved build's artifacts and weapon on the character. You see first what moves and who loses a piece, and Undo puts it all back.",
+              "**Equip builds** puts every member's saved build on at once, from Team Settings or from Team gear on Team optimize.",
+              "**Unequip artifacts** in the character editor takes off everything the character wears, with Undo."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: picking Custom on a member's row changes only that member, and the Custom editor can go back to a preset.",
+              "**What's new**: older releases load as you scroll, so the dialog opens sooner."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Hu Tao**: plunges play the height written in the rotation: J HP is a High Plunge (before, every plunge was a Low Plunge) and [collision=…] adds the falling hit.",
+              "**Equip**: a weapon two members share goes to the member picked to keep it.",
+              "**7.4 beta**: Pingmo's C6 Hydro infusion gives way to another infusion (such as Chongyun's field), Ganyu's Enlightened C1 row no longer renames every DMG Bonus on the site, and Pingmo's and Qingping's texts match the beta.",
+              "**Teams**: a team's page no longer crashes on the released (non-beta) site, and some sheet labels no longer show a raw key or nothing."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The button that sends artifacts to gc-web stays in the character editor, next to the new Unequip artifacts and Build card.",
+              "The new texts (Equip and Equip builds, Unequip artifacts, KQM presets, older releases: 34) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-13",
         "title": "Update to Stellar Optimizer 1.83.1",
         "summary": "Stellar Optimizer 1.83.1 arrives: the 7.4 beta with Pingmo, Qingping, two new polearms and ten Liyue characters' Enlightened kits, the team's rotation as an Optimize, Improve and Theorycraft target, a more thorough investment comparison and clearer Burst frequencies.",
         "sections": [

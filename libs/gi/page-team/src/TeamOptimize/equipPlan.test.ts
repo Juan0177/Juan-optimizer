@@ -23,6 +23,7 @@ import {
   saveTargets,
   saveTeamResult,
   sharedWeaponCopies,
+  teamBuildsEquip,
   teamEquipUndoStatus,
   undoTeamEquip,
   updatableBuild,
@@ -331,6 +332,289 @@ describe('Equip plan', () => {
     expect(plan.displaced.map((d) => [d.location, d.characterKey])).toEqual([
       ['Traveler', 'TravelerDendro'],
     ])
+  })
+})
+
+describe('Equip the team’s builds (a player request: one Equip for every member’s saved build)', () => {
+  /** Bennett and Xingqiu on saved builds, Xiangling on Equipped */
+  function onBuilds() {
+    const { database, teamId, loadouts, art } = setup()
+    const furinaFlower = art('flower', 'Furina')
+    const freePlume = art('plume', '')
+    const kazuhaSands = art('sands', 'KaedeharaKazuha')
+    const bennettGoblet = art('goblet', 'Bennett')
+    const kazuhaSword = weaponOf(database, 'KaedeharaKazuha')
+    const save = (key: CharacterKey, gear: object) =>
+      database.builds.new({
+        characterKey: key,
+        name: `${key} build`,
+        artifactIds: {
+          flower: undefined,
+          plume: undefined,
+          sands: undefined,
+          goblet: undefined,
+          circlet: undefined,
+          ...gear,
+        },
+        weaponId: weaponOf(database, key),
+      })!
+    const bennettBuild = save('Bennett', {
+      flower: furinaFlower,
+      plume: freePlume,
+      goblet: bennettGoblet,
+    })
+    database.builds.set(bennettBuild, { weaponId: kazuhaSword })
+    const xingqiuBuild = save('Xingqiu', { sands: kazuhaSands })
+    for (const [key, buildId] of [
+      ['Bennett', bennettBuild],
+      ['Xingqiu', xingqiuBuild],
+    ] as const)
+      database.teams.setLoadoutDatum(teamId, loadouts[key], {
+        buildType: 'real',
+        buildId,
+      })
+    return {
+      database,
+      teamId,
+      loadouts,
+      art,
+      bennettBuild,
+      xingqiuBuild,
+      furinaFlower,
+      freePlume,
+      kazuhaSands,
+      bennettGoblet,
+      kazuhaSword,
+    }
+  }
+
+  it('puts every member’s saved build on it, the members staying on their builds', () => {
+    const c = onBuilds()
+    const source = teamBuildsEquip(c.database, c.teamId)
+    // (Xiangling uses Equipped: nothing to equip)
+    expect(source.optimized).toEqual(['Bennett', 'Xingqiu'])
+    const plan = equipAndCompare(c.database, c.teamId, source, {
+      keepLoadouts: true,
+    })
+    expect(plan.members.map((m) => [m.characterKey, m.fromSaved])).toEqual([
+      ['Bennett', false],
+      ['Xingqiu', false],
+    ])
+    const bennett = c.database.chars.get('Bennett')!
+    expect(bennett.equippedArtifacts).toMatchObject({
+      flower: c.furinaFlower,
+      plume: c.freePlume,
+      goblet: c.bennettGoblet,
+    })
+    expect(bennett.equippedWeapon).toBe(c.kazuhaSword)
+    expect(c.database.chars.get('Xingqiu')!.equippedArtifacts.sands).toBe(
+      c.kazuhaSands
+    )
+    // (the builds stay picked: the team still uses them)
+    expect(
+      c.database.teams
+        .get(c.teamId)!
+        .loadoutData.flatMap((d) => (d ? [[d.buildType, d.buildId ?? '']] : []))
+    ).toEqual([
+      ['real', c.bennettBuild],
+      ['real', c.xingqiuBuild],
+      ['equipped', ''],
+    ])
+    // (worn now: nothing more to equip)
+    expect(
+      planTeamEquip(
+        c.database,
+        c.teamId,
+        teamBuildsEquip(c.database, c.teamId),
+        {
+          keepLoadouts: true,
+        }
+      ).members
+    ).toEqual([])
+    expect(undoTeamEquip(c.database, c.teamId)).toBe(true)
+    expect(c.database.chars.get('Furina')!.equippedArtifacts.flower).toBe(
+      c.furinaFlower
+    )
+    expect(c.database.chars.get('Bennett')!.equippedWeapon).not.toBe(
+      c.kazuhaSword
+    )
+  })
+
+  it('leaves out builds without gear and pieces deleted since, and gives a piece two builds share to the later member', () => {
+    const c = onBuilds()
+    // (Xiangling on a saved build without gear: rolls or Direct stats)
+    const tc = c.database.buildTcs.new({ characterKey: 'Xiangling' } as never)
+    c.database.teams.setLoadoutDatum(c.teamId, c.loadouts.Xiangling, {
+      buildType: 'tc',
+      buildTcId: tc,
+    })
+    // (Xingqiu's build shares Bennett's flower)
+    c.database.builds.set(c.xingqiuBuild, (build) => {
+      build.artifactIds.flower = c.furinaFlower
+    })
+    const source = teamBuildsEquip(c.database, c.teamId)
+    expect(source.optimized).toEqual(['Bennett', 'Xingqiu'])
+    equipAndCompare(c.database, c.teamId, source, { keepLoadouts: true })
+    expect(c.database.chars.get('Xingqiu')!.equippedArtifacts.flower).toBe(
+      c.furinaFlower
+    )
+    expect(c.database.chars.get('Bennett')!.equippedArtifacts.flower).not.toBe(
+      c.furinaFlower
+    )
+    // (a piece deleted since: an empty slot, as the build shows it)
+    const d = onBuilds()
+    d.database.arts.remove(d.freePlume)
+    expect(teamBuildsEquip(d.database, d.teamId).builds.Bennett?.plume).toBe(
+      undefined
+    )
+  })
+})
+
+describe('Equip the team’s builds: edge cases', () => {
+  it('puts a Traveler’s saved build on the Traveler (every element’s gear)', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of ['TravelerAnemo', 'Bennett'] as const)
+      database.chars.getWithInitWeapon(key)
+    const bennettFlower = database.arts.new({
+      ...randomDevArtifact('flower'),
+      location: 'Bennett',
+    })
+    const traveler = database.teamChars.new('TravelerAnemo')
+    const teamId = database.teams.new({
+      loadoutData: [{ teamCharId: traveler }] as LoadoutDatum[],
+    })
+    const buildId = database.builds.new({
+      characterKey: 'TravelerAnemo',
+      name: 'Traveler build',
+      artifactIds: {
+        flower: bennettFlower,
+        plume: undefined,
+        sands: undefined,
+        goblet: undefined,
+        circlet: undefined,
+      },
+      weaponId: weaponOf(database, 'TravelerAnemo'),
+    })!
+    database.teams.setLoadoutDatum(teamId, traveler, {
+      buildType: 'real',
+      buildId,
+    })
+    const source = teamBuildsEquip(database, teamId)
+    const plan = equipAndCompare(database, teamId, source, {
+      keepLoadouts: true,
+    })
+    expect(plan.members.map((m) => m.location)).toEqual(['Traveler'])
+    expect(plan.displaced.map((d) => d.characterKey)).toEqual(['Bennett'])
+    expect(database.arts.get(bennettFlower)!.location).toBe('Traveler')
+    expect(database.chars.get('TravelerAnemo')!.equippedArtifacts.flower).toBe(
+      bennettFlower
+    )
+  })
+
+  it('leaves the second copy of a weapon two saved builds share to the member picked to keep it', () => {
+    const { database, teamId, loadouts } = setup()
+    const sword = weaponOf(database, 'KaedeharaKazuha')
+    const builds = (['Bennett', 'Xingqiu'] as const).map((key) => {
+      const id = database.builds.new({
+        characterKey: key,
+        name: `${key} build`,
+        artifactIds: {
+          flower: undefined,
+          plume: undefined,
+          sands: undefined,
+          goblet: undefined,
+          circlet: undefined,
+        },
+        weaponId: sword,
+      })!
+      database.teams.setLoadoutDatum(teamId, loadouts[key], {
+        buildType: 'real',
+        buildId: id,
+      })
+      return id
+    })
+    expect(builds).toHaveLength(2)
+    const source = teamBuildsEquip(database, teamId)
+    const copies = sharedWeaponCopies(database, teamId, source)
+    // (one copy: Bennett, the first, gets it; Xingqiu keeps its own)
+    expect([...copies]).toEqual([['Xingqiu', 'Bennett']])
+    equipAndCompare(database, teamId, source, { keepLoadouts: true })
+    expect(weaponOf(database, 'Bennett')).toBe(sword)
+    expect(weaponOf(database, 'Xingqiu')).not.toBe(sword)
+    // (picked the other way, Xingqiu gets it)
+    const again = setup()
+    const sword2 = weaponOf(again.database, 'KaedeharaKazuha')
+    for (const key of ['Bennett', 'Xingqiu'] as const) {
+      const id = again.database.builds.new({
+        characterKey: key,
+        name: `${key} build`,
+        artifactIds: {
+          flower: undefined,
+          plume: undefined,
+          sands: undefined,
+          goblet: undefined,
+          circlet: undefined,
+        },
+        weaponId: sword2,
+      })!
+      again.database.teams.setLoadoutDatum(again.teamId, again.loadouts[key], {
+        buildType: 'real',
+        buildId: id,
+      })
+    }
+    const source2 = teamBuildsEquip(again.database, again.teamId)
+    equipAndCompare(again.database, again.teamId, source2, {
+      keepLoadouts: true,
+      weaponKeepers: { [sword2]: 'Xingqiu' },
+    })
+    expect(weaponOf(again.database, 'Xingqiu')).toBe(sword2)
+  })
+
+  it('gives a shared weapon to the member picked to keep it when the other member holds it', () => {
+    // (Team optimize: Bennett and Xingqiu share Xingqiu's sword, Bennett is picked to keep it;
+    // Xingqiu comes later in the team, so equipping it must not take the sword back)
+    for (const keeper of ['Bennett', 'Xingqiu'] as const) {
+      const { database, teamId, art } = setup()
+      const sword = weaponOf(database, 'Xingqiu')
+      const result = {
+        builds: {
+          Bennett: { flower: art('flower', '') },
+          Xingqiu: { flower: art('flower', '') },
+        },
+        weapons: { Bennett: sword, Xingqiu: sword },
+        optimized: ['Bennett', 'Xingqiu'],
+      } as TeamOptResult
+      equipAndCompare(database, teamId, result, {
+        weaponKeepers: { [sword]: keeper },
+      })
+      expect(weaponOf(database, keeper)).toBe(sword)
+    }
+  })
+
+  it('never strips a member whose saved build was deleted', () => {
+    const { database, teamId, loadouts, art } = setup()
+    const worn = art('flower', 'Bennett')
+    const buildId = database.builds.new({
+      characterKey: 'Bennett',
+      name: 'Bennett build',
+      artifactIds: {
+        flower: undefined,
+        plume: undefined,
+        sands: undefined,
+        goblet: undefined,
+        circlet: undefined,
+      },
+      weaponId: weaponOf(database, 'Bennett'),
+    })!
+    database.teams.setLoadoutDatum(teamId, loadouts.Bennett, {
+      buildType: 'real',
+      buildId,
+    })
+    database.builds.remove(buildId)
+    const source = teamBuildsEquip(database, teamId)
+    expect(source.optimized).toEqual([])
+    equipTeamResult(database, teamId, source, { keepLoadouts: true })
+    expect(database.arts.get(worn)!.location).toBe('Bennett')
   })
 })
 
