@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.2) (2026-12-14)
+
+### Fixed
+
+- 7.4 beta: Enlightened Xiao's C2 now gets its CRIT DMG stacks from Bane of All Evil's HP drain, and his C6 lets him use his Skill freely for 1 s after Feathered Fight is spent.
+
 ## [v1.84.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.1) (2026-12-13)
 
 ### Fixed
