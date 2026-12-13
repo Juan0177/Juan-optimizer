@@ -409,6 +409,7 @@ const teamOptSchema = z.object({
         .optional()
         .catch(undefined),
       bonusStats: teamBonusStatsSchema,
+      extraBuffsOff: z.boolean().optional().catch(undefined),
       onField: z.enum(allCharacterKeys).optional().catch(undefined),
       teamConditional: z
         .unknown()
@@ -683,6 +684,7 @@ const teamOptSchema = z.object({
       }) as TeamOptKqm
     }),
   bonusStats: teamBonusStatsSchema,
+  extraBuffsOff: z.boolean().optional().catch(undefined),
 })
 
 /** Optional fields are left out rather than stored as `undefined` */

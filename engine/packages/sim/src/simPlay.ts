@@ -185,7 +185,11 @@ export function createSimPlay(
         : undefined
       if (!short || variant?.key !== short) {
         if (action.optional)
-          skippedOptionalBursts.push({ characterKey, t: live.now })
+          skippedOptionalBursts.push({
+            characterKey,
+            t: live.now,
+            cadence: true,
+          })
         // (its alternative, "Q/N1", instead: the Burst is not used in this rotation)
         if (action.otherwise?.length) {
           if (r === Math.min(1, repeats - 1) || keep !== 'middle')
@@ -370,7 +374,11 @@ export function createSimPlay(
               )
             : undefined
           if (!short || variant?.key !== short)
-            skippedOptionalBursts.push({ characterKey, t: live.now })
+            skippedOptionalBursts.push({
+              characterKey,
+              t: live.now,
+              ...(opener && { opener: true }),
+            })
         }
         if (action.otherwise?.length) {
           // its alternative instead ("Q?/N3"), then on to what follows it
@@ -722,7 +730,11 @@ export function createSimPlay(
   const recordOmittedBursts = (omitted = rotation.omittedOptionalBursts) => {
     for (const ck of Object.keys(omitted ?? {}) as CharacterKey[])
       for (let k = 0; k < (omitted?.[ck] ?? 0); k++)
-        skippedOptionalBursts.push({ characterKey: ck, t: live.now })
+        skippedOptionalBursts.push({
+          characterKey: ck,
+          t: live.now,
+          cadence: true,
+        })
   }
 
   return {

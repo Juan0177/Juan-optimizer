@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-13",
+        "title": "Aggiornamento a Stellar Optimizer 1.81.0",
+        "summary": "Arriva Stellar Optimizer 1.81.0: un'immagine con le build di tutta la squadra, un interruttore per spegnere tutti i buff extra, KQM più veloce e con meno memoria, e qualche correzione su energia e particelle.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Build della squadra**: un'unica immagine compatta con la build attuale di ogni membro (immagine, arma, set, statistiche e manufatti), dal pulsante Build della squadra accanto a Card della build nella pagina di un membro.",
+              "**Ottimizza squadra**: un interruttore nella sezione Buff extra li spegne tutti, comprese le statistiche bonus dei membri, senza cancellarli. La scheda KQM ha il suo."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: le esecuzioni finiscono prima, fino a quasi il doppio più veloci su alcune squadre, con gli stessi risultati; una ricerca Completa sulle squadre grandi è ancora più rapida.",
+              "**KQM**: le esecuzioni usano il 20–30% di memoria in meno. Auto ora usa due thread per le formule per lasciare memoria alla ricerca; se il dispositivo ha spazio puoi sceglierne di più in Thread."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energia**: con un Tripudio ogni 2 rotazioni dopo un'apertura, l'apertura ora conta nella cadenza, così il Tripudio non cade più nelle rotazioni 1 e 2 una dopo l'altra chiedendo troppa ricarica di energia.",
+              "**Raiden Shogun**: la sua passiva A1 ottiene Risoluzione quando un qualsiasi membro raccoglie particelle, non solo le sue, e la Risoluzione tiene i decimali, così le squadre con Raiden sotto C1 guadagnano qualche accumulo in più a Tripudio.",
+              "**Jean**: il bonus alla velocità d'attacco della C2 arriva anche dalle particelle dei compagni che raccoglie in campo."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "L'immagine Build della squadra porta la firma di Juan-optimizer, come le altre card.",
+              "I testi nuovi (Build della squadra, interruttore dei buff extra, thread di KQM: 8) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-12",
         "title": "Aggiornamento a Stellar Optimizer 1.80.3",
         "summary": "Arriva Stellar Optimizer 1.80.3: le rotazioni seguono PS e Legame di vita di ogni membro, si possono impostare i PS all'inizio, le cronologie mostrano le reazioni e KQM finisce prima.",

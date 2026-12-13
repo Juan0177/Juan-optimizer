@@ -123,6 +123,8 @@ export interface TeamDataOverrides {
   extraConditionals?: Partial<Record<CharacterKey, IConditionalValues>>
   /** Bonus stats per member, on top of its own (extra buffs: food, an Abyss blessing...) */
   bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+  /** Whether the members' own bonus stats count with their builds (default: yes; Team optimize's Extra buffs switch) */
+  ownBonusStats?: boolean
   /** A member's character assumptions (e.g. one talent level more, or a standard constellation). */
   characters?: Partial<Record<CharacterKey, CharacterOverride>>
   /**
@@ -187,6 +189,7 @@ export function getTeamDataWith(
     conditionalOverrides = {},
     enemyOverride: enemyExtra,
     ownBuild = true,
+    ownBonusStats = true,
     ownKit = true,
     teamConditional: teamSwitches,
     enemy,
@@ -263,11 +266,12 @@ export function getTeamDataWith(
         infusionAura,
         customMultiTargets,
         conditional: { ...ownConditional, ...teamConditional },
-        bonusStats: ownBuild
-          ? extraBonusStats[characterKey]
-            ? addBonusStats(bonusStats, extraBonusStats[characterKey])
-            : bonusStats
-          : (extraBonusStats[characterKey] ?? {}),
+        bonusStats:
+          ownBuild && ownBonusStats
+            ? extraBonusStats[characterKey]
+              ? addBonusStats(bonusStats, extraBonusStats[characterKey])
+              : bonusStats
+            : (extraBonusStats[characterKey] ?? {}),
         enemyOverride,
         hitMode,
         reaction,
@@ -327,6 +331,7 @@ export function getTeamDataSelect(
     conditionalOverrides = {},
     enemyOverride: enemyExtra,
     ownBuild = true,
+    ownBonusStats = true,
     ownKit = true,
     teamConditional: teamSwitches,
     enemy,
@@ -478,11 +483,12 @@ export function getTeamDataSelect(
         customMultiTargets,
         conditional: universal as unknown as TeamCharacter['conditional'] &
           typeof team.conditional,
-        bonusStats: ownBuild
-          ? extraBonusStats[characterKey]
-            ? addBonusStats(bonusStats, extraBonusStats[characterKey])
-            : bonusStats
-          : (extraBonusStats[characterKey] ?? {}),
+        bonusStats:
+          ownBuild && ownBonusStats
+            ? extraBonusStats[characterKey]
+              ? addBonusStats(bonusStats, extraBonusStats[characterKey])
+              : bonusStats
+            : (extraBonusStats[characterKey] ?? {}),
         enemyOverride,
         hitMode,
         reaction,

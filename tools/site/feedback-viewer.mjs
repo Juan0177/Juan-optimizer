@@ -48,6 +48,20 @@ const json = (out) => {
   return at < 0 ? undefined : JSON.parse(out.slice(at))
 }
 
+/** KV values by key, read 100 at a time (the most one bulk get takes) */
+async function bulkGet(keys) {
+  const dir = mkdtempSync(join(tmpdir(), 'stellar-feedback-'))
+  const got = {}
+  for (let i = 0; i < keys.length; i += 100) {
+    writeFileSync(
+      join(dir, 'keys.json'),
+      JSON.stringify(keys.slice(i, i + 100))
+    )
+    Object.assign(got, json(await kv('bulk', 'get', join(dir, 'keys.json'))))
+  }
+  return got
+}
+
 const readState = () => {
   try {
     return JSON.parse(readFileSync(STATE_FILE, 'utf8'))
@@ -78,9 +92,7 @@ async function load() {
       if (!keys.length) {
         items = []
       } else {
-        const dir = mkdtempSync(join(tmpdir(), 'stellar-feedback-'))
-        writeFileSync(join(dir, 'keys.json'), JSON.stringify(keys))
-        const got = json(await kv('bulk', 'get', join(dir, 'keys.json'))) ?? {}
+        const got = await bulkGet(keys)
         items = keys
           .map((key) => {
             const raw = got[key]?.value ?? got[key]
@@ -116,9 +128,7 @@ async function screenshots(key) {
     { length: count },
     (_, n) => `img:${key.slice(3)}:${n}`
   )
-  const dir = mkdtempSync(join(tmpdir(), 'stellar-feedback-'))
-  writeFileSync(join(dir, 'keys.json'), JSON.stringify(names))
-  const got = json(await kv('bulk', 'get', join(dir, 'keys.json'))) ?? {}
+  const got = await bulkGet(names)
   const urls = names
     .map((n) => got[n]?.value ?? got[n])
     .filter((x) => typeof x === 'string')

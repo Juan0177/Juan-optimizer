@@ -100,46 +100,68 @@ export function createKqmRunRounds(
     const counter: Counter = { done: 0, total: 0 }
     // Tentative leaders can fall out of the top four. Their full searches would block the finalists.
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
-    const screened: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
-    const rawScreened: { weapon: KqmWeapon; score: Score }[] = []
+    const screens: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
+    const rawScreened: { weapon: KqmWeapon; score: Score }[] | undefined =
+      quick && !narrowed.value ? [] : undefined
     const spaceMains = spaces.get(ck)!.mains
     const allowed = weaponsFor(ck, state)
     // Keep a bounded prefetch window ahead of the loop so builder workers stay saturated
     // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
     const PREFETCH = 8
-    const problems: Promise<Problem | undefined>[] = []
+    const problems: (Promise<Problem | undefined> | undefined)[] = []
+    const order = allowed.map((_, i) => i)
+    const resetHeld = (build: KqmBuild | undefined) =>
+      build && isSacrificialWeapon(build.weapon.key)
+    const overlap =
+      kqm.fullSearch &&
+      runSettings.replay &&
+      !Object.values(state).some(resetHeld) &&
+      !Object.values(runSearches.lastReplayed.value).some(resetHeld)
+    const resets = overlap
+      ? order.filter((i) => isSacrificialWeapon(allowed[i].key))
+      : []
+    // Start independent resets first, but consume ordinary weapons while the replay runs.
+    const deferred = resets.slice(0, PREFETCH - 1)
+    const sequence = deferred.length
+      ? [...order.filter((i) => !deferred.includes(i)), ...deferred]
+      : order
     const enqueueProblem = (index: number) => {
-      if (index >= allowed.length) return
+      if (problems[index]) return
       const p = problemFor(ck, allowed[index], state)
       p.catch(() => undefined)
       problems[index] = p
     }
-    for (let k = 0; k < Math.min(PREFETCH, allowed.length); k++)
-      enqueueProblem(k)
-    for (const [i, weapon] of allowed.entries()) {
+    for (const i of deferred) enqueueProblem(i)
+    const window = PREFETCH - deferred.length
+    for (let k = 0; k < Math.min(window, sequence.length); k++)
+      enqueueProblem(sequence[k])
+    for (const [i, index] of sequence.entries()) {
+      const weapon = allowed[index]
       await tick()
       report('weapons', i, allowed.length)
-      const problem = await problems[i]
-      enqueueProblem(i + PREFETCH)
+      const problem = await problems[index]
+      problems[index] = undefined
+      if (i + window < sequence.length) enqueueProblem(sequence[i + window])
       if (!problem) continue
-      rawScreened.push({ weapon, score: scoreOf(problem, kqmValues(current)) })
+      rawScreened?.push({ weapon, score: scoreOf(problem, kqmValues(current)) })
       const score = createProblemScreener(
         problem,
         current,
         spaceMains
       )(current.sets)
-      screened.push({ weapon, score, problem })
+      screens[index] = { weapon, score, problem }
       const found = searchWith(ck, weapon, state, problem, {
         setsList: [current.sets],
         setsKept: 1,
         counter,
       })
       found.catch(() => undefined)
-      withCurrentSets.push(found)
+      withCurrentSets[index] = found
     }
     progressState.tried += allowed.length
+    // Both tie breaks follow the original weapon order, independent of worker completion.
+    const screened = screens.filter(Boolean)
     screened.sort((a, b) => compareScores(a.score, b.score))
-    weaponScreens.set(ck, rawScreened)
     const finalists = screened.slice(0, WEAPONS_SEARCHED)
     const found = finalists.map(({ weapon, problem }) =>
       searchWith(ck, weapon, state, problem, { counter })
@@ -151,7 +173,7 @@ export function createKqmRunRounds(
       found.push(searchArtifacts(ck, current.weapon, state, { counter }))
     counter.onDone = () => report('artifacts', counter.done, counter.total)
     report('artifacts', counter.done, counter.total)
-    const all = Promise.all([...found, ...withCurrentSets])
+    const all = Promise.all([...found, ...withCurrentSets.filter(Boolean)])
     let finished = false
     all.then(
       () => {
@@ -166,13 +188,14 @@ export function createKqmRunRounds(
     let best: { build: KqmBuild; score: Score } | undefined
     for (const [top] of results)
       if (top && (!best || better(top.score, best.score))) best = top
-    weaponScreens.set(
-      ck,
-      weaponScreen(
-        rawScreened,
-        results.map(([top]) => top)
+    if (rawScreened)
+      weaponScreens.set(
+        ck,
+        weaponScreen(
+          rawScreened,
+          results.map(([top]) => top)
+        )
       )
-    )
     return best
   }
 
@@ -184,9 +207,8 @@ export function createKqmRunRounds(
   const prebuild =
     (ck: CharacterKey, state: Partial<Record<CharacterKey, KqmBuild>>) =>
     async (done: () => boolean) => {
-      const space = spaces.get(ck)
-      if (!space) return
-      for (const weapon of space.weapons) {
+      if (keptMembers.has(ck) || (refitted && !refitted.has(ck))) return
+      for (const weapon of weaponsFor(ck, state)) {
         await yieldTask()
         if (done() || isCancelled()) return
         await problemFor(ck, weapon, state).catch(() => undefined)
@@ -472,13 +494,16 @@ export function createKqmRunRounds(
       const { problem, allSets, weapons, compareFrom } = plan
       // An option misses its requirements when it misses one the chosen build meets, or is further
       // from them in all; its shortfalls are the ones it misses by more than the chosen build
-      const chosen = scoreOf(problem, kqmValues(best))
-      const chosenCons = problem.run(kqmValues(best)).cons
+      const { total, cons: chosenCons } = problem.run(kqmValues(best))
       const missedBy = (value: number, min: number) =>
         value >= min ? 0 : (min - (value || 0)) / Math.max(Math.abs(min), 1e-9)
       const chosenMissed = problem.mins.map((min, j) =>
         missedBy(chosenCons[j], min)
       )
+      const chosen = {
+        total,
+        deficit: chosenMissed.reduce((sum, miss) => sum + miss, 0),
+      }
       const meetsAsChosen = (score: Score) =>
         score.deficit <= chosen.deficit + DEFICIT_TOL
       // (the rounds keep a build that a search from scratch may not find again: the row with the
@@ -585,7 +610,7 @@ export function createKqmRunRounds(
         const PREFETCH = 8
         const problems: (Promise<Problem | undefined> | undefined)[] = []
         const enqueueOption = (index: number) => {
-          if (index >= found.length) return
+          if (!weapons || index >= found.length) return
           const top = found[index]
           if (!top) return
           const p = problemFor(ck, top.build.weapon, { ...builds, ...top.team })
@@ -597,7 +622,8 @@ export function createKqmRunRounds(
         const options: KqmOption[] = []
         for (const [i, top] of found.entries()) {
           if (top) {
-            const own = await problems[i]
+            const own = weapons ? await problems[i] : problem
+            problems[i] = undefined
             enqueueOption(i + PREFETCH)
             await tick()
             const made = option(top, own)
@@ -615,7 +641,7 @@ export function createKqmRunRounds(
       for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
       await byWeaponAll
       const byWeapon = await optionsOf(byWeaponResults.map(keptIfBetter), true)
-      const withCatchUp = async (options: KqmOption[]) => {
+      const withCatchUp = async (options: KqmOption[], fixed?: Problem) => {
         options.sort(optionOrder)
         // (every option against the ranking's best: one measure that reads the same on every row)
         const best = options[0]
@@ -623,10 +649,12 @@ export function createKqmRunRounds(
           await tick()
           const current = options[i]
           if (!best || current.unmet || best.unmet) continue
-          const own = await problemFor(ck, current.weapon, {
-            ...builds,
-            ...current.team,
-          })
+          const own =
+            fixed ??
+            (await problemFor(ck, current.weapon, {
+              ...builds,
+              ...current.team,
+            }))
           if (!own) continue
           current.behind = estimateKqmCatchUp(current, best.total, (values) => {
             const score = scoreOf(own, values)
@@ -636,7 +664,7 @@ export function createKqmRunRounds(
         return options
       }
       const ranking = {
-        sets: await withCatchUp(bySets),
+        sets: await withCatchUp(bySets, problem),
         weapons: await withCatchUp(byWeapon),
       }
       rankedDone.add(ck)

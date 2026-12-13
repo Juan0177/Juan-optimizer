@@ -1,6 +1,6 @@
+import { PARTICLE_MARKED } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { PARTICLE_MARKED } from '../kitEnergy'
 
 declare global {
   interface ImportMeta {

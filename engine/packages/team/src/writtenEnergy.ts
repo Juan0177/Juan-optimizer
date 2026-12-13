@@ -22,6 +22,7 @@ function playOpening(args: WrittenOptions, wholeEncounter: boolean) {
     ...args,
     timing: wholeEncounter ? args.timing : { ...args.timing, rotations: 0 },
     startingEmpty: onlyOpening ? 'first' : 'checks',
+    zeroEnergy: true,
     repeats: 1,
     keep: 'play',
     samples: 4,
@@ -46,22 +47,6 @@ export function writtenEnergy(
 ): RotationEnergy {
   const { members, constellations } = args.team
   const crit = writtenAttackReader(args)
-  const withCadence = (
-    trace: ReturnType<typeof trackedEnergyFromRotation>['trace']
-  ) => {
-    const every = args.burstEvery
-    if (!trace || !every) return trace
-    // (an optional Burst on an every-Nth cadence is decided, also where the counted rotations hold
-    // none of its skipped copies: the first rotation alone)
-    const pending = trace.pendingOptional?.filter(
-      (k) => Math.round(every[k] ?? 1) < 2
-    )
-    return {
-      ...trace,
-      cadence: every,
-      pendingOptional: pending?.length ? pending : undefined,
-    }
-  }
   // A finite encounter can spend energy in an uncounted opener before the first counted loop. The
   // steady pace is checked on the whole run, Burst to Burst (see `trackEnergyRecharge`).
   let full = sim
@@ -88,10 +73,19 @@ export function writtenEnergy(
           constellations,
           repeated,
           undefined,
-          crit
+          crit,
+          args.burstEvery
         )
       : {
-          energy: energyFromRotation(sim, members, counted, constellations),
+          energy: energyFromRotation(
+            sim,
+            members,
+            counted,
+            constellations,
+            undefined,
+            false,
+            args.burstEvery
+          ),
           trace: energyTraceFromRotation(
             full,
             members,
@@ -99,10 +93,45 @@ export function writtenEnergy(
             constellations,
             false,
             repeated ? counted : undefined,
-            crit
+            crit,
+            args.burstEvery
           ),
         }
   const { energy } = tracked
+  const withCadence = (
+    trace: ReturnType<typeof trackedEnergyFromRotation>['trace']
+  ) => {
+    if (!trace) return trace
+    const every = args.burstEvery
+    // (an optional Burst on an every-Nth cadence is decided, also where the counted rotations hold
+    // none of its skipped copies: the first rotation alone)
+    const pending = every
+      ? trace.pendingOptional?.filter((k) => Math.round(every[k] ?? 1) < 2)
+      : trace.pendingOptional
+    // (the copy cadence this play ran with: set even when every member bursts every rotation, so a
+    // counted opener without a Burst does not read back as Every 2nd from `burstEvery`)
+    const cadence = Object.fromEntries(
+      members.map((k) => {
+        const played = every?.[k]
+        const n =
+          played !== undefined
+            ? Math.round(played) >= 2
+              ? Math.round(played)
+              : played === 0
+                ? 0
+                : 1
+            : energy.cadence?.[k] === 0
+              ? 0
+              : 1
+        return [k, n]
+      })
+    ) as Partial<Record<(typeof members)[number], number>>
+    return {
+      ...trace,
+      cadence,
+      pendingOptional: pending?.length ? pending : undefined,
+    }
+  }
   let opening: typeof tracked.trace
   if (zeroEnergy) {
     const first = playOpening(args, false)

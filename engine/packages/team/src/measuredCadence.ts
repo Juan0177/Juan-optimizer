@@ -28,7 +28,7 @@ export function burstEveryMeasured(
   ).members
   const every = Object.fromEntries(
     keys.map((k) => {
-      const n = members[k]?.burstEvery ?? 1
+      const n = energy?.cadence?.[k] ?? members[k]?.burstEvery ?? 1
       return [k, Math.round(n) <= MAX_LOOPS ? n : 1]
     })
   ) as BurstEvery
@@ -142,8 +142,17 @@ function mostBursts<T extends { energy?: RotationEnergy }>(
   const energy = result.energy!
   const measured = burstEveryMeasured(keys, energy)
   const members = { ...energy.members }
+  const cadence = energy.cadence ? { ...energy.cadence } : undefined
   for (const key of keys)
-    if (members[key] && playedPrint([key], measured) !== playedPrint([key], at))
+    if (
+      members[key] &&
+      playedPrint([key], measured) !== playedPrint([key], at)
+    ) {
       members[key] = { ...members[key], burstEvery: at?.[key] ?? 1 }
-  return { ...result, energy: { ...energy, members } }
+      if (cadence) cadence[key] = at?.[key] ?? 1
+    }
+  return {
+    ...result,
+    energy: { ...energy, members, ...(cadence && { cadence }) },
+  }
 }

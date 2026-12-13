@@ -27,6 +27,7 @@ export function createNightsoulPoll(
   >()
   const nightsoulSpans: NonNullable<SimulationResult['nightsoulSpans']> = []
   const openNightsoul = new Map<CharacterKey, (typeof nightsoulSpans)[number]>()
+  const lastBlessing = new Map<CharacterKey, boolean>()
   const pollNightsoul = (frame: number) => {
     if (!live.resourcePolling) return
     for (const m of members) {
@@ -63,12 +64,17 @@ export function createNightsoulPoll(
             gain
           )
       }
-      setState(
-        frame,
-        m,
-        ['ObsidianCodex', '2NightsoulBlessing'],
-        next.active && m === live.onField ? 'on' : ''
-      )
+      // Swapping can change Codex even while the same blessing stays active.
+      const blessing = next.active && m === live.onField
+      if (lastBlessing.get(m) !== blessing) {
+        lastBlessing.set(m, blessing)
+        setState(
+          frame,
+          m,
+          ['ObsidianCodex', '2NightsoulBlessing'],
+          blessing ? 'on' : ''
+        )
+      }
       if (next.active && !previous?.active) {
         const span = {
           characterKey: m,

@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-13",
+        "title": "Update to Stellar Optimizer 1.81.0",
+        "summary": "Stellar Optimizer 1.81.0 arrives: one picture with the whole team's builds, a switch that turns all extra buffs off, faster KQM with less memory, and a few energy and particle fixes.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Team builds**: one compact picture of every member's current build (art, weapon, sets, stats and artifacts), from the Team builds button next to Build card on a team member's page.",
+              "**Team optimize**: one switch on the Extra buffs section turns all of them off, the members' own bonus stats included, without deleting them. The KQM tab has its own."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM**: runs finish faster, up to nearly twice as fast on some teams, with the same results; a Full search on big teams is faster still.",
+              "**KQM**: runs use 20–30% less memory. Auto now runs two formula threads to leave memory for the search; pick more under Threads if your device has room."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy**: with a Burst every 2nd rotation after an opener, the opener now counts toward the cadence, so the Burst no longer lands in rotations 1 and 2 back to back, asking for far too much Energy Recharge.",
+              "**Raiden Shogun**: her A1 gains Resolve when any party member picks up particles, not only her own, and Resolve keeps its decimals, so Raiden teams below C1 gain a few more stacks a Burst.",
+              "**Jean**: C2's ATK SPD bonus also comes from teammates' particles she catches on the field."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The Team builds picture carries the Juan-optimizer signature, like the other cards.",
+              "The new texts (Team builds, the extra buffs switch, KQM threads: 8) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-12",
         "title": "Update to Stellar Optimizer 1.80.3",
         "summary": "Stellar Optimizer 1.80.3 arrives: rotations follow each member's HP and Bond of Life, you can set HP at the start, the timelines show reactions and KQM finishes sooner.",

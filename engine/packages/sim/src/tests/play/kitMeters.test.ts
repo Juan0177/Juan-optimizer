@@ -5,7 +5,12 @@ import { parseRotation } from '../../parse'
 import { simulateRotation } from '../../simulate'
 import type { SimResourceWindow } from '../../types'
 
-const run = (members: CharacterKey[], text: string, constellation = 0) =>
+const run = (
+  members: CharacterKey[],
+  text: string,
+  constellation = 0,
+  recordMeters?: boolean
+) =>
   simulateRotation({
     rotation: parseRotation(
       text,
@@ -17,6 +22,7 @@ const run = (members: CharacterKey[], text: string, constellation = 0) =>
     ) as never,
     constellations: Object.fromEntries(members.map((m) => [m, constellation])),
     repeats: 1,
+    recordMeters,
     keep: 'all',
     reactions: { onHit() {} },
   })
@@ -31,6 +37,21 @@ const at = (windows: SimResourceWindow[], t: number) =>
   windows.find((w) => w.start <= t && t < w.end)?.value
 
 describe('kit meters on the timeline', () => {
+  it('can skip the display gauges without changing Nightsoul, swaps or hits', () => {
+    const members: CharacterKey[] = ['Mavuika', 'Xilonen', 'Bennett']
+    const text = 'Mavuika E N2 -> Xilonen E N2 -> Bennett E Q -> Mavuika Q N4'
+    const shown = run(members, text)
+    const hidden = run(members, text, 0, false)
+    expect(meter(shown, 'Mavuika', 'Nightsoul points').length).toBeGreaterThan(
+      1
+    )
+    expect(meter(hidden, 'Mavuika', 'Nightsoul points')).toHaveLength(0)
+    expect(shown.nightsoulSpans?.length).toBeGreaterThan(0)
+    expect({ ...hidden, resources: undefined }).toEqual({
+      ...shown,
+      resources: undefined,
+    })
+  })
   it("Zibai's Phase Shift Radiance: 1 at the mode's entry, +1 every 6 frames, +5 a Normal Attack hit; the mode as a band", () => {
     const sim = run(['Zibai', 'Columbina'], 'Zibai E N3 N3 N3 N3 E N3 W1')
     const radiance = meter(sim, 'Zibai', 'Phase Shift Radiance')

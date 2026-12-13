@@ -14,7 +14,7 @@ import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   getTeamDataWith,
   momentTargets,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
   teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
@@ -75,7 +75,7 @@ export function useTimelineFigures(
     evaluations: new WeakMap(),
   })
   const assumeMaxMain = !!teamOpt.assumeMaxMain
-  const { onField, bonusStats } = teamOpt
+  const { onField, bonusStats, extraBuffsOff } = teamOpt
   const kqmOnField = teamOpt.kqm?.onField
   const basis = [
     own,
@@ -87,6 +87,7 @@ export function useTimelineFigures(
     onField,
     kqmOnField,
     bonusStats,
+    extraBuffsOff,
     overrides,
   ]
   if (known.current.basis.some((x, i) => x !== basis[i]))
@@ -139,7 +140,7 @@ export function useTimelineFigures(
             attacks: mapped.attacks,
             mainStatAssumptionLevel: assumeMaxMain ? 20 : 0,
             onField,
-            bonusStats: teamOptBonusStats({ bonusStats } as never, keys),
+            ...teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys),
           })
       if (!evaluation) return
       cache.evaluations.set(mapped, evaluation)
@@ -156,6 +157,7 @@ export function useTimelineFigures(
     onField,
     kqmOnField,
     bonusStats,
+    extraBuffsOff,
     overrides,
   ])
   return useMemo(() => {
@@ -262,7 +264,7 @@ export function useMomentFigures(
     useState<Partial<Record<CharacterKey, MomentStat[]>>>()
   const [effects, setEffects] = useState<MomentEffects>()
   const assumeMaxMain = !!teamOpt.assumeMaxMain
-  const { bonusStats } = teamOpt
+  const { bonusStats, extraBuffsOff } = teamOpt
   const level = mainStatAssumptionLevel ?? (assumeMaxMain ? 20 : 0)
   // (what the buffs gave at earlier moments: kept while the team is the same)
   const known = useRef<{ basis: unknown[]; map: Map<string, BuffEffect[]> }>({
@@ -278,11 +280,12 @@ export function useMomentFigures(
     }
     const timer = setTimeout(() => {
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+      const extra = teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys)
       const builds = {
         ...overrides,
         mainStatAssumptionLevel: level,
-        bonusStats:
-          overrides?.bonusStats ?? teamOptBonusStats({ bonusStats }, keys),
+        bonusStats: overrides?.bonusStats ?? extra.bonusStats,
+        ownBonusStats: overrides?.ownBonusStats ?? extra.ownBonusStats,
       }
       // (the ones on all rotation too: what they give is read in this data)
       const states = [...moment.states, ...(moment.always ?? [])]
@@ -350,7 +353,14 @@ export function useMomentFigures(
           return bundle && target ? [[ck, { ...bundle, target }]] : []
         })
       )
-      const basis = [teamData, overrides, level, bonusStats, gender]
+      const basis = [
+        teamData,
+        overrides,
+        level,
+        bonusStats,
+        extraBuffsOff,
+        gender,
+      ]
       if (known.current.basis.some((x, i) => x !== basis[i]))
         known.current = { basis, map: new Map() }
       const map = new Map(known.current.map)
@@ -409,6 +419,7 @@ export function useMomentFigures(
     key,
     level,
     bonusStats,
+    extraBuffsOff,
     overrides,
     teamData,
     withStats,

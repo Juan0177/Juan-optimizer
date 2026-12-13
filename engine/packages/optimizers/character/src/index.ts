@@ -73,6 +73,7 @@ export {
   KqmSearchCancelled,
   kqmCustomOf,
   kqmCustomTier,
+  kqmFormulaIR,
   kqmFourStarPieces,
   kqmOwnOf,
   kqmParallelism,

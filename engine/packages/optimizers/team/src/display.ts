@@ -1,7 +1,7 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import {
   getTeamDataWith,
-  teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
@@ -66,7 +66,7 @@ export function teamOptUIData(
     arts,
     weapons,
     mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
-    bonusStats: teamOptBonusStats(teamOpt, keys),
+    ...teamOptExtraBuffs(teamOpt, keys),
   })
   if (!teamData) return undefined
   const active =

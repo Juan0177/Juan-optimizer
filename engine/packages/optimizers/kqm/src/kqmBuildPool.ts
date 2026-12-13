@@ -1,4 +1,11 @@
-import type { Snapshot, SnapshotScope } from '@genshin-optimizer/engine/team'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  KqmPlayed,
+  KqmReplayInput,
+  Snapshot,
+  SnapshotScope,
+  writtenKqmReplay,
+} from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
@@ -16,15 +23,21 @@ import type { KqmBuildSettings, KqmBuiltProblem } from './kqmBuild'
 import { buildKqmProblem } from './kqmBuild'
 import type { KqmBuilders } from './kqmTypes'
 
-/*
- * The KQM problems' builders (and parallel investment evaluators): a problem (`buildKqmProblem`)
- * or investment evaluation (`runInvestmentJob`) runs in a pool of workers, several at once, each
- * with a copy of the page's database (sent once per run, when it changed), so the page stays
- * smooth and runs use multiple CPU cores. Without workers (tests, or a worker that fails to load)
- * the same work runs here, one at a time.
- */
+export type KqmReplaySetup = Omit<
+  Parameters<typeof writtenKqmReplay>[0],
+  'database' | 'members' | 'warnings'
+>
+type PlayInput = Omit<KqmReplayInput, 'calculate' | 'onPlay'>
 
 export type KqmBuildCommand =
+  | {
+      type: 'play'
+      id: number
+      key: string
+      runId: number
+      setup?: KqmReplaySetup
+      input: PlayInput
+    }
   | {
       type: 'data'
       /** Which copy of the database it is (`snapshot`) */
@@ -47,6 +60,7 @@ export type KqmBuildCommand =
       job: InvestJob
     }
 export type KqmBuildReply =
+  | { type: 'played'; id: number; played?: KqmPlayed }
   | { type: 'built'; id: number; built?: KqmBuiltProblem }
   | { type: 'invested'; id: number; result?: InvestResult }
   | { type: 'missing'; id: number }
@@ -76,12 +90,26 @@ interface InvestPoolJob {
   resolve: (result: InvestResult | undefined) => void
   reject: (e: unknown) => void
 }
-type PoolJob = BuildJob | InvestPoolJob
+interface ReplayJob {
+  kind: 'play'
+  id: number
+  runId: number
+  snapshot: Snapshot
+  setup: KqmReplaySetup
+  input: PlayInput
+  fallback: () => KqmPlayed
+  isCancelled: () => boolean
+  retried?: boolean
+  resolve: (result: KqmPlayed | undefined) => void
+  reject: (e: unknown) => void
+}
+type PoolJob = BuildJob | InvestPoolJob | ReplayJob
 
 interface Slot {
   worker: Worker
   /** The database copy it has */
   key?: string
+  replayId?: number
   job?: PoolJob
 }
 
@@ -108,15 +136,9 @@ export const kqmBuildThreadsMax = () => {
   const cap = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
   return Math.max(1, Math.min(cores() - 1, cap))
 }
-/**
- * The builders this device gets by default: the searches' workers run beside them, and each
- * builder holds the game data and a database copy (~190 MB at a run's peak), so fewer on a device
- * with less memory (in GB, as the browser rounds it)
- */
+// Leave room for set searches and, on Quick runs, a separate replay worker.
 export function kqmBuildThreadsAuto() {
-  const memory = deviceMemoryGb()
-  const most = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
-  return Math.max(1, Math.min(cores() - 2, most))
+  return Math.max(1, Math.min(cores() - 2, kqmBuildThreadsMax(), 2))
 }
 const THREADS_KEY = 'kqm_build_threads'
 /** The builders chosen on this device (undefined: `kqmBuildThreadsAuto`) */
@@ -152,17 +174,12 @@ function poolSize() {
     kqmBuildThreads() ?? kqmBuildThreadsAuto()
   )
 }
-/**
- * Heavy investment evaluations run full rotation replays + KQM optimization inside each worker,
- * so cap concurrent investment workers to stay comfortably inside Chrome's shared 4 GB V8 cage
- * even when KQM build threads are manually raised to 6–8.
- */
-function maxInvestWorkers() {
-  const memory = deviceMemoryGb()
-  return memory >= 8 ? 4 : memory >= 4 ? 2 : 1
-}
+// Investment jobs run the search inline in each builder, without a separate search pool.
 function investPoolSize() {
-  return Math.max(1, Math.min(poolSize(), maxInvestWorkers()))
+  return Math.min(
+    kqmBuildThreadsMax(),
+    kqmBuildThreads() ?? Math.max(1, cores() - 2)
+  )
 }
 const workersUsable = () => !failed && typeof Worker !== 'undefined'
 
@@ -250,15 +267,7 @@ export function kqmProblemBuilder(
           resolve,
           reject,
         })
-        try {
-          const limit = poolSize()
-          trimIdleBuilders(limit)
-          startBuilders(neededBuilders(limit))
-        } catch {
-          failed = true
-        }
-        if (workersUsable()) dispatch()
-        else void runInline()
+        schedule(poolSize())
       })
     },
   }
@@ -298,16 +307,7 @@ export function runInvestmentInPool(
       resolve,
       reject,
     })
-    try {
-      const limit = investPoolSize()
-      // Reclaim memory from excess idle KQM build workers (e.g. 8-thread KQM -> 4-thread invest)
-      trimIdleBuilders(limit)
-      startBuilders(neededBuilders(limit))
-    } catch {
-      failed = true
-    }
-    if (workersUsable()) dispatch()
-    else void runInline()
+    schedule(investPoolSize())
   })
 }
 
@@ -318,7 +318,73 @@ export function runInvestmentInPool(
 const neededBuilders = (limit: number) =>
   Math.min(limit, slots.filter((s) => s.job).length + queue.length)
 
-function startBuilders(target = poolSize()) {
+function schedule(limit: number) {
+  clearTimeout(idleTimer)
+  if (!workersUsable()) return void runInline()
+  try {
+    trimIdleBuilders(limit)
+    startBuilders(neededBuilders(limit))
+  } catch {
+    return buildersBroke()
+  }
+  dispatch()
+}
+
+// A Full run can play a reset candidate on one builder while the other builds ordinary weapons.
+export function pooledKqmReplay(
+  database: ArtCharDatabase,
+  setup: KqmReplaySetup,
+  fallback: NonNullable<ReturnType<typeof writtenKqmReplay>>
+) {
+  if (!workersUsable() || poolSize() < 2) return undefined
+  const runId = nextId++
+  const snapshot = databaseSnapshot(database, {
+    teamId: setup.teamId,
+    artifacts: 'team',
+    omitTeamAttacks: true,
+  })
+  let closed = false
+  return {
+    replay(input: KqmReplayInput) {
+      if (closed) return Promise.reject(new TeamOptCancelled())
+      if (input.calculate || input.onPlay) return fallback(input)
+      return new Promise<KqmPlayed | undefined>((resolve, reject) => {
+        queue.push({
+          kind: 'play',
+          id: nextId++,
+          runId,
+          snapshot,
+          setup,
+          input,
+          fallback: () => fallback(input),
+          isCancelled: () => closed,
+          resolve,
+          reject,
+        })
+        schedule(poolSize())
+      })
+    },
+    close() {
+      if (closed) return
+      closed = true
+      for (const job of queue.slice()) {
+        if (job.kind !== 'play' || job.runId !== runId) continue
+        queue.splice(queue.indexOf(job), 1)
+        job.reject(new TeamOptCancelled())
+      }
+      for (const slot of slots.slice()) {
+        const job = slot.job
+        if (job?.kind !== 'play' || job.runId !== runId) continue
+        slot.worker.terminate()
+        slots.splice(slots.indexOf(slot), 1)
+        job.reject(new TeamOptCancelled())
+      }
+      if (queue.length) schedule(poolSize())
+    },
+  }
+}
+
+function startBuilders(target: number) {
   while (slots.length < target) {
     const slot: Slot = {
       // @ts-expect-error TS1470 (as above: loaded as a module)
@@ -330,7 +396,7 @@ function startBuilders(target = poolSize()) {
       onReply(slot, data)
     slot.worker.onerror = (e) => {
       e.preventDefault?.()
-      buildersBroke()
+      if (slots.includes(slot)) buildersBroke()
     }
     slots.push(slot)
   }
@@ -375,8 +441,19 @@ function send(slot: Slot, job: PoolJob) {
       entries,
     } satisfies KqmBuildCommand)
     slot.key = key
+    slot.replayId = undefined
   }
-  if (job.kind === 'build') {
+  if (job.kind === 'play') {
+    slot.worker.postMessage({
+      type: 'play',
+      id: job.id,
+      key: job.snapshot.key,
+      runId: job.runId,
+      setup: slot.replayId === job.runId ? undefined : job.setup,
+      input: job.input,
+    } satisfies KqmBuildCommand)
+    slot.replayId = job.runId
+  } else if (job.kind === 'build') {
     slot.worker.postMessage({
       type: 'build',
       id: job.id,
@@ -398,7 +475,15 @@ function send(slot: Slot, job: PoolJob) {
 /** Another tab or window in front: nothing is drawn, and a task queued to draw waits long */
 const pageHidden = () => globalThis.document?.visibilityState === 'hidden'
 
+async function inlineReplay(job: ReplayJob) {
+  if (!pageHidden()) await yieldTask()
+  if (job.isCancelled()) throw new TeamOptCancelled()
+  return job.fallback()
+}
+
 function runJobInline(job: PoolJob) {
+  if (job.kind === 'play')
+    return inlineReplay(job).then(job.resolve, job.reject)
   if (job.kind === 'build') {
     return inlineBuild(
       job.database,
@@ -418,17 +503,17 @@ function dispatch() {
   const investCap = investPoolSize()
   let activeInvest = slots.filter((s) => s.job?.kind === 'invest').length
   for (const slot of slots) {
-    if (slot.job) continue
-    const job = nextJob(activeInvest < investCap)
-    if (!job) break
-    if (job.kind === 'invest') activeInvest++
-    try {
-      send(slot, job)
-    } catch {
-      // (settings a worker cannot be sent: that job runs here)
-      slot.job = undefined
-      if (job.kind === 'invest') activeInvest--
-      void runJobInline(job)
+    while (!slot.job) {
+      const job = nextJob(activeInvest < investCap)
+      if (!job) break
+      try {
+        send(slot, job)
+        if (job.kind === 'invest') activeInvest++
+      } catch {
+        // A failed clone must not strand later jobs on an idle worker.
+        slot.job = undefined
+        void runJobInline(job)
+      }
     }
   }
   if (!queue.length && slots.every((s) => !s.job)) {
@@ -439,9 +524,12 @@ function dispatch() {
 
 function onReply(slot: Slot, reply: KqmBuildReply) {
   const job = slot.job
+  if (!job || job.id !== reply.id || !slots.includes(slot)) return
   slot.job = undefined
-  if (!job || job.id !== reply.id) return dispatch()
   switch (reply.type) {
+    case 'played':
+      if (job.kind === 'play') job.resolve(reply.played)
+      break
     case 'built':
       if (job.kind === 'build') job.resolve(reply.built)
       break
@@ -459,6 +547,11 @@ function onReply(slot: Slot, reply: KqmBuildReply) {
       }
       break
     case 'error':
+      if (job.kind === 'play') {
+        slot.replayId = undefined
+        job.reject(new Error(reply.message))
+        break
+      }
       // (as run here: the same error, or the result when only the worker failed; a cancelled job
       // is not run)
       void runJobInline(job)

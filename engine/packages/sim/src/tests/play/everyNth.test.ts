@@ -81,4 +81,20 @@ describe('a Burst every Nth rotation (KQM ER calculator)', () => {
     // (still bursting, every other rotation)
     expect(bursts.length).toBeGreaterThan(0)
   })
+  it('supports per-member starting phase so only members that spent Q in an opener skip copy 0', () => {
+    const rotation = parse('Sucrose E Q -> Flins E Q')
+    const nth = everyNthBursts(rotation, { Sucrose: 2, Flins: 2 }, 4, {
+      Sucrose: 1,
+    })!
+    expect(written(nth.rotation)).toEqual([
+      'Sucrose E (Q)',
+      'Flins E Q',
+      'Sucrose E Q',
+      'Flins E (Q)',
+      'Sucrose E (Q)',
+      'Flins E Q',
+      'Sucrose E Q',
+      'Flins E (Q)',
+    ])
+  })
 })

@@ -4,10 +4,10 @@ import {
   isFrostbreathReaction,
   isLunarHit,
   isReactionEvent,
+  particleDelay,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { particleDelay } from './energyParticles'
 import { energyWeaponCooldown, isCalcEnergyWeapon } from './energyWeapons'
 
 /** What a rotation trigger rule sees besides the hit */

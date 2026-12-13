@@ -20,8 +20,8 @@ import {
   teamCalculatorTargets,
   teamEnergyAuto,
   teamFavoniusCrit,
-  teamOptBonusStats,
   teamOptCurrentWeapons,
+  teamOptExtraBuffs,
   teamOptWeaponCandidates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
@@ -209,7 +209,7 @@ function useTeamEnergyAuto(
           { timeline },
           {
             mainStatAssumptionLevel: settings.assumeMaxMain ? 20 : 0,
-            bonusStats: teamOptBonusStats(
+            ...teamOptExtraBuffs(
               settings,
               now.map((m) => m.characterKey)
             ),

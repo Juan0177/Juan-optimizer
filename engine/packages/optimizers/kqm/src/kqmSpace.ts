@@ -58,6 +58,14 @@ export function compile(
   const { paths, members, ...rest } = built
   // (the artifact standard goes with the spec to the search workers)
   const spec: KqmProblemSpec = { id: `kqm${++problemCount}`, ...rest, standard }
+  return restoreProblem({ spec, paths, members })
+}
+
+export function restoreProblem({
+  spec,
+  paths,
+  members,
+}: Pick<Problem, 'spec' | 'paths' | 'members'>): Problem {
   return { ...kqmProblem(spec), spec, paths, members }
 }
 

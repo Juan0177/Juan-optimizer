@@ -19,7 +19,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmSets, optionOrder } from '../kqmArtifacts'
-import { kqmProblemAttacks, kqmTopTeams } from '../kqmTeam'
+import { createAttackCache, kqmProblemAttacks, kqmTopTeams } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { KQM_ONE_COPY } from '../kqmWeaponSources'
 
@@ -212,6 +212,28 @@ describe("a problem's attacks", () => {
     // Mizuki's VV limit (not on her) is dropped: the first two are one of 2 hits
     const pruned = kqmProblemAttacks(attacks, 'Odette', state).Odette!
     expect(pruned.map((a) => a.hits)).toEqual([2, 1])
+    const cached = createAttackCache()
+    const first = cached(attacks, 'Odette', state)
+    expect(first.Odette).toEqual(pruned)
+    expect(
+      cached(attacks, 'Odette', {
+        ...state,
+        Odette: build({ BlizzardStrayer: 4 }, 'SacrificialSword'),
+      })
+    ).toBe(first)
+    expect(cached(structuredClone(attacks), 'Odette', state)).not.toBe(first)
+    expect(cached(attacks, 'YumemizukiMizuki', state)).not.toBe(first)
+    expect(
+      cached(
+        attacks,
+        'Odette',
+        state,
+        new Set(['GladiatorsFinale'])
+      ).Odette?.map((a) => a.hits)
+    ).toEqual([3])
+    for (let i = 0; i < 32; i++)
+      cached(structuredClone(attacks), 'Odette', state)
+    expect(cached(attacks, 'Odette', state)).not.toBe(first)
     expect(pruned[1].limits).toEqual([{ ...noblesse, hits: 0 }])
     // Odette's Noblesse outside her sets: dropped too, all three are one
     const narrowed = kqmProblemAttacks(

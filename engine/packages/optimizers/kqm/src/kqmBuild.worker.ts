@@ -1,4 +1,8 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  teamOptMembers,
+  writtenKqmReplay,
+} from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { clearInvestmentReplayCache, runInvestmentJob } from './investment'
 import { buildKqmProblem } from './kqmBuild'
@@ -12,6 +16,8 @@ import type { KqmBuildCommand, KqmBuildReply } from './kqmBuildPool'
 let database: ArtCharDatabase | undefined
 let key: string | undefined
 let dataError: string | undefined
+let replay: ReturnType<typeof writtenKqmReplay>
+let replayId: number | undefined
 
 const post = (reply: KqmBuildReply) => self.postMessage(reply)
 
@@ -19,6 +25,8 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
   switch (data.type) {
     case 'data':
       // Release old DB & replay cache references before allocating the new database
+      replay = undefined
+      replayId = undefined
       database = undefined
       key = undefined
       dataError = undefined
@@ -33,6 +41,32 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
         dataError = String((e as Error)?.message ?? e)
       }
       return
+    case 'play': {
+      if (dataError)
+        return post({ type: 'error', id: data.id, message: dataError })
+      if (!database || key !== data.key)
+        return post({ type: 'missing', id: data.id })
+      try {
+        if (data.setup) {
+          replay = writtenKqmReplay({
+            ...data.setup,
+            database,
+            members: teamOptMembers(database, data.setup.teamId),
+          })
+          replayId = data.runId
+        }
+        if (replayId !== data.runId)
+          return post({ type: 'missing', id: data.id })
+        post({ type: 'played', id: data.id, played: replay?.(data.input) })
+      } catch (e) {
+        post({
+          type: 'error',
+          id: data.id,
+          message: String((e as Error)?.message ?? e),
+        })
+      }
+      return
+    }
     case 'build': {
       if (dataError)
         return post({ type: 'error', id: data.id, message: dataError })
@@ -45,7 +79,23 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
           data.gender,
           data.settings
         )
-        post({ type: 'built', id: data.id, built })
+        // The builder owns these fresh arrays. The page keeps them for retries and other searches.
+        const graph = built?.graph
+        const transfer = graph
+          ? [
+              graph.ops,
+              graph.starts,
+              graph.args,
+              graph.constants,
+              graph.outputs,
+            ]
+              .map((a) => a.buffer)
+              .filter((b) => b instanceof ArrayBuffer)
+          : []
+        self.postMessage(
+          { type: 'built', id: data.id, built } satisfies KqmBuildReply,
+          { transfer }
+        )
       } catch (e) {
         post({
           type: 'error',

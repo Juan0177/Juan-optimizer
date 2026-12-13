@@ -8,7 +8,7 @@ export const CHANGELOG_PATH = join(ENGINE_ROOT, 'CHANGELOG.md')
 export const PENDING = 'pending'
 
 const ENTRY =
-  /^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} [+-]\d{2}:\d{2}) · ([0-9a-f]{8}|pending) · ([a-z][a-z0-9/-]*): (\S.*)$/
+  /^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} [+-]\d{2}:\d{2}) · ([0-9a-f]{8}|pending) · ([a-z][a-z0-9/-]*(?:, [a-z][a-z0-9/-]*)*): (\S.*)$/
 
 export function git(...args) {
   return execFileSync('git', args, {

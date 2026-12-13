@@ -35,6 +35,20 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     expect('excludedLocations' in validateTeamOpt(initTeamOpt())!).toBe(false)
   })
 
+  it('keeps the Extra buffs switch off, on each tab, and drops anything but true or false', () => {
+    const result = validateTeamOpt({
+      ...initTeamOpt(),
+      extraBuffsOff: true,
+      kqm: { ...initTeamOpt().kqm, extraBuffsOff: true },
+    })!
+    expect(result.extraBuffsOff).toBe(true)
+    expect(result.kqm?.extraBuffsOff).toBe(true)
+    expect(
+      'extraBuffsOff' in
+        validateTeamOpt({ ...initTeamOpt(), extraBuffsOff: 'yes' as never })!
+    ).toBe(false)
+  })
+
   it('is not added to teams without it (GOOD import)', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     database.importGOOD(good(), false, false, false)

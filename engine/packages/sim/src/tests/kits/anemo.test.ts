@@ -366,6 +366,21 @@ describe('Jean Cons', () => {
       )!.frames
     expect(strings(2)).toBeLessThan(strings(0))
   })
+
+  it('Jean C2: a teammate’s particles count too, only when they land while she is on the field', () => {
+    const c2 = (text: string) => {
+      const sim = run(text, ['Bennett', 'Jean'], { Jean: 2 })
+      const press = sim.hits.find(
+        (h) => h.characterKey === 'Bennett' && h.path[0] === 'skill'
+      )!
+      return sim.buffWindows
+        .filter((w) => w.path.join('.') === 'Jean.c2')
+        .map((w) => w.start - press.t)
+    }
+    // (Bennett's particles arrive 80 frames after his Skill's hit, gcsim's ParticleDelay)
+    expect(c2('Bennett E -> Jean W3')).toEqual([80])
+    expect(c2('Bennett E W3 -> Jean W1')).toEqual([])
+  })
 })
 
 describe('Freeze application and Kazuha burst timing', () => {

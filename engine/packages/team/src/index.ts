@@ -49,6 +49,7 @@ export {
   buffRefKey,
   sameBuff,
   teamOptBonusStats,
+  teamOptExtraBuffs,
   teamOptMembers,
 } from './members'
 export type { RotationDamageCache } from './objective'
@@ -117,7 +118,6 @@ export {
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
-  writtenCopyShare,
   writtenSeconds,
   writtenWaits,
 } from './writtenRotation'

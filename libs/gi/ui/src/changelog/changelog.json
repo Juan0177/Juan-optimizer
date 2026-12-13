@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.81.0",
+    "date": "2026-12-13",
+    "new": [
+      "Team builds: one compact picture of every member's current build (art, weapon, sets, stats and artifacts), from the Team builds button next to Build card on a team member's page.",
+      "Team optimize: one switch on the Extra buffs section turns all of them off, the members' own bonus stats included, without deleting them. The KQM tab has its own."
+    ],
+    "improved": [
+      "KQM: a Full search finishes faster on big teams and holds a little less memory."
+    ],
+    "fixed": [
+      "A Burst every 2nd rotation after an opener: the opener now counts toward the cadence, so the Burst no longer lands in rotations 1 and 2 back to back, which asked for far too much Energy Recharge."
+    ]
+  },
+  {
+    "version": "1.80.5",
+    "date": "2026-12-13",
+    "improved": [
+      "KQM: runs finish faster, up to nearly twice as fast on some teams, with the same results.",
+      "KQM: runs use 20–30% less memory. Auto now runs two formula threads to leave memory for the search; pick more under Threads if your device has room."
+    ]
+  },
+  {
+    "version": "1.80.4",
+    "date": "2026-12-13",
+    "fixed": [
+      "Raiden Shogun: her A1 gains Resolve when any party member picks up particles, not only from her own, and Resolve keeps its decimals, so Raiden teams below C1 gain a few stacks a Burst.",
+      "Jean: C2's ATK SPD bonus also comes from teammates' particles she catches on the field."
+    ]
+  },
+  {
     "version": "1.80.3",
     "date": "2026-12-12"
   },

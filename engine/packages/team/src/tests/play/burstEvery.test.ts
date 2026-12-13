@@ -11,11 +11,7 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { teamOptMembers } from '../../members'
 import { writtenTeamReplay } from '../../teamReplay'
-import {
-  kqmBurstEvery,
-  teamBurstEvery,
-  writtenCopyShare,
-} from '../../writtenRotation'
+import { kqmBurstEvery, teamBurstEvery } from '../../writtenRotation'
 
 const keys = ['Bennett', 'Xiangling'] as const
 
@@ -136,21 +132,37 @@ describe('an optional Burst under the ER calculator', () => {
 })
 
 describe('a cadence in the written rotation’s copies', () => {
-  it('is the counted one, unless an opener counted from the start is one of the counted', () => {
-    expect(writtenCopyShare({ edits: {} }, true)).toBe(1)
-    expect(writtenCopyShare({ edits: {}, rotations: 2 }, true)).toBe(1)
-    expect(
-      writtenCopyShare({ edits: {}, rotations: 2, countOpener: true }, false)
-    ).toBe(1)
-    // (the first rotation alone: no copies, the opener's own)
-    expect(
-      writtenCopyShare({ edits: {}, rotations: 1, countOpener: true }, true)
-    ).toBe(1)
-    expect(
-      writtenCopyShare({ edits: {}, rotations: 2, countOpener: true }, true)
-    ).toBe(1 / 2)
-    expect(
-      writtenCopyShare({ edits: {}, rotations: 4, countOpener: true }, true)
-    ).toBe(3 / 4)
+  it('prefers the trace copy cadence over counted-rotation burstEvery when not hand-edited', () => {
+    const base = calculator({ burstEvery: 3 })
+    const withTrace: TeamOptEnergyCalculator = {
+      ...base,
+      timeline: {
+        opening: {
+          members: [...keys],
+          frames: 1200,
+          repeat: false,
+          active: [{ frame: 0, character: 'Bennett' }],
+          events: [],
+          cadence: { Bennett: 2, Xiangling: 1 },
+        },
+      },
+    }
+    expect(teamBurstEvery(team(withTrace))).toEqual({
+      Bennett: 2,
+      Xiangling: 1,
+    })
+    expect(kqmBurstEvery(kqm(withTrace))).toEqual({
+      Bennett: 2,
+      Xiangling: 1,
+    })
+    // Hand-edited cadence overrides the trace cadence
+    const edited = calculatorWith(withTrace, {
+      burstEvery: 3,
+      edited: ['burstEvery'],
+    })
+    expect(teamBurstEvery(team(edited))).toEqual({
+      Bennett: 3,
+      Xiangling: 1,
+    })
   })
 })

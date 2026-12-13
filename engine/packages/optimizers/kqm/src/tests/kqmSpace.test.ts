@@ -3,10 +3,11 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optionOrder } from '../kqmArtifacts'
-import { runBounded } from '../kqmRunAdoption'
+import { createProblemCache } from '../kqmProblemCache'
 import { bestMissed } from '../kqmRunEnergyMoves'
 import type { MemberSpace } from '../kqmSpace'
-import { gainOver, memberSpace } from '../kqmSpace'
+import { compile, gainOver, memberSpace } from '../kqmSpace'
+import { runBounded } from '../kqmTasks'
 import { kqmEnergyRelief, kqmTopTeams, startBuild } from '../kqmTeam'
 import type { KqmBuild, KqmResult, KqmWeapon } from '../kqmTypes'
 
@@ -76,8 +77,22 @@ describe('a build the rounds missed', () => {
       }),
       2
     )
-    expect(peak).toBeLessThanOrEqual(2)
+    expect(peak).toBe(2)
     expect(out).toEqual([0, 1, 2, 3, 4])
+  })
+  it('stops taking more tasks after a failure', async () => {
+    const started: number[] = []
+    await expect(
+      runBounded(
+        [0, 1, 2, 3].map((i) => async () => {
+          started.push(i)
+          if (!i) throw new Error('cancelled')
+          await Promise.resolve()
+        }),
+        2
+      )
+    ).rejects.toThrow('cancelled')
+    expect(started).toEqual([0, 1])
   })
 })
 
@@ -134,5 +149,71 @@ describe('one-copy weapons', () => {
     const [, swap] = kqmTopTeams(result)
     expect(swap?.builds.TravelerAnemo?.weapon).toBe(blade)
     expect(swap?.builds.KamisatoAyaka?.weapon).toBe(sting)
+  })
+})
+
+describe('KQM problem reuse', () => {
+  const build = async () =>
+    compile(
+      {
+        source: 'return [1,2]',
+        scales: [],
+        mins: [1],
+        members: ['Nahida'],
+        paths: [['basic', 'enerRech_']],
+        nTerms: 1,
+      },
+      'kqms'
+    )
+  it('recompiles from source under the same search id and discards the oldest source', async () => {
+    const cache = createProblemCache(1, 1, 100)
+    const a = await cache.get('a', build)
+    const b = await cache.get('b', build)
+    const hit = await cache.get('a', build)
+    expect(hit).not.toBe(a)
+    expect(hit?.spec.id).toBe(a?.spec.id)
+    expect(hit?.run({})).toEqual({ total: 1, cons: [2] })
+    expect(hit?.paths).toEqual(a?.paths)
+    expect(hit?.members).toEqual(a?.members)
+    await cache.get('c', build)
+    expect((await cache.get('b', build))?.spec.id).not.toBe(b?.spec.id)
+  })
+  it('shares equivalent filtered builds only while pending or retained in this play', async () => {
+    const cache = createProblemCache(1, 1, 100)
+    const a = cache.get('a', build)
+    expect(cache.equivalent('a', 'same')).toBeUndefined()
+    expect(cache.equivalent('b', 'same')).toBe(a)
+    const source = await a
+    expect(await cache.equivalent('c', 'same')).toBe(source)
+    await cache.get('other', build)
+    expect((await cache.equivalent('c', 'same'))?.spec).toBe(source?.spec)
+    await cache.get('third', build)
+    expect(cache.equivalent('c', 'same')).toBeUndefined()
+    expect(cache.equivalent('c', 'different')).toBeUndefined()
+    expect(createProblemCache().equivalent('c', 'same')).toBeUndefined()
+  })
+  it('bounds the total source length across entries', async () => {
+    const cache = createProblemCache(1, 10, 15)
+    const a = await cache.get('a', build)
+    await cache.get('b', build)
+    await cache.get('c', build)
+    expect((await cache.get('a', build))?.spec.id).not.toBe(a?.spec.id)
+  })
+  it('shares pending work under eviction pressure and retries failed builds', async () => {
+    const cache = createProblemCache(1, 1, 100)
+    let reject!: (error: Error) => void
+    const pending = cache.get(
+      'a',
+      () =>
+        new Promise((_, fail) => {
+          reject = fail
+        })
+    )
+    await cache.get('b', build)
+    await cache.get('c', build)
+    expect(cache.get('a', build)).toBe(pending)
+    reject(new Error('cancelled'))
+    await expect(pending).rejects.toThrow('cancelled')
+    expect(await cache.get('a', build)).toBeDefined()
   })
 })

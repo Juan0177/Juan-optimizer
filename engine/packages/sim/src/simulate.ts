@@ -150,6 +150,8 @@ export interface SimulationRequest {
   auraTrace?: (entry: AuraTrace) => void
   /** Record the enemy's auras over time (`SimulationResult.auras`), for a timeline */
   auraTimeline?: boolean
+  /** Sample display gauges for the rotation timeline. Defaults to true. */
+  recordMeters?: boolean
   /**
    * Player-edited timing: frames until the next action, by the action's position in the written
    * rotation (its actions in order). Hits keep their own timing; everything after shifts.
@@ -225,6 +227,7 @@ function simulateWith(
     sacrificial = true,
     auraTrace,
     auraTimeline,
+    recordMeters = true,
     frameOverrides = {},
     frameData = {},
     openerCounted = false,
@@ -333,7 +336,7 @@ function simulateWith(
     }
     kits[member]?.onStart?.(ctx, states.get(member))
   }
-  sampleKitMeters(timeline, core, members, kits)
+  if (recordMeters) sampleKitMeters(timeline, core, members, kits)
   const player = createSimPlay(timeline, core, {
     energy: createEnergyPlan({ energyWaits, energySkills, energySkips }),
     frameData,

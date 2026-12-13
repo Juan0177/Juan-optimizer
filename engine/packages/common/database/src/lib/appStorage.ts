@@ -301,7 +301,11 @@ export function announcingBackend(
       if (told) announce()
       const written = backend.write(batch)
       // (a failed save is tried again with newer changes: sent then)
-      if (told) written.then(() => share(batch), () => undefined)
+      if (told)
+        written.then(
+          () => share(batch),
+          () => undefined
+        )
       return written
     },
   }

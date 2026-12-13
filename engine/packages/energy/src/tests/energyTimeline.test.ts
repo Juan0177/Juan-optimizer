@@ -280,7 +280,10 @@ describe('the written rotation Energy gauge', () => {
     // (the 2nd rotation gets half the particles, as when an effect carried over from the one
     // before it is missing: its Burst, the first refill, needs (60 − 10) / 15)
     const run = {
-      ...trace(steadyEvents((r) => (r === 1 ? 5 : 10)), false),
+      ...trace(
+        steadyEvents((r) => (r === 1 ? 5 : 10)),
+        false
+      ),
       frames: 2400,
       countedFrom: 1200,
     }

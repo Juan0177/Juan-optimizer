@@ -19,6 +19,7 @@ import type {
   TeamDataOverrides,
 } from '@genshin-optimizer/engine/team'
 import {
+  burstEveryMeasured,
   kqmBurstEvery,
   rotationCalculation,
   rotationDamage,
@@ -249,7 +250,10 @@ export function rotationScorer(
         : setup.timing
     const warnings: string[] = []
     let counted: { sim: SimulationResult; rotations: number } | undefined
-    const play = (settings: TeamOpt) => {
+    const play = (
+      settings: TeamOpt,
+      burstEvery?: Partial<Record<CharacterKey, number>>
+    ) => {
       warnings.length = 0
       return (setup.play === 'team' ? writtenTeamReplay : writtenKqmReplay)({
         database,
@@ -268,6 +272,7 @@ export function rotationScorer(
         gear: sim.gear,
         overrides: sim.overrides,
         calculate,
+        ...(burstEvery !== undefined && { burstEvery }),
         onPlay: (played, rotations) => {
           counted = { sim: played, rotations }
         },
@@ -297,8 +302,20 @@ export function rotationScorer(
     let calculator = played?.energy ? calculatorOf(played) : undefined
     if (played && calculator && cadenceFromCalculator) {
       const measured = withCalculator(setup, calculator)
-      if (!sameCadence(playedCadence(setup, measured), savedCadence)) {
-        played = play(measured)
+      const inferred = burstEveryMeasured(keys, played.energy)
+      const handSet = Object.fromEntries(
+        Object.entries(calculator.members).flatMap(([k, m]) =>
+          m?.edited?.includes('burstEvery') ? [[k, m.burstEvery] as const] : []
+        )
+      ) as Partial<Record<CharacterKey, number>>
+      const combined = Object.fromEntries(
+        keys.map((k) => [k, handSet[k] ?? inferred?.[k] ?? 1])
+      ) as Partial<Record<CharacterKey, number>>
+      const nextCadence = Object.values(combined).some((n) => n !== 1)
+        ? combined
+        : undefined
+      if (!sameCadence(nextCadence, savedCadence)) {
+        played = play(measured, nextCadence ?? {})
         calculator = played?.energy ? calculatorOf(played) : undefined
       }
     }

@@ -730,7 +730,7 @@
       "teammatesFixed": "Compagni fissi",
       "threads": "Thread",
       "threadsAuto": "Auto ({{n}})",
-      "threadsTip": "Thread in background che costruiscono le formule della squadra durante un'esecuzione. Più thread finiscono prima; ognuno usa circa 200 MB di memoria finché dura l'esecuzione. Auto sceglie in base alla memoria e ai core di questo dispositivo.",
+      "threadsTip": "Thread in background che costruiscono le formule della squadra. Auto ne usa al massimo due durante le ricerche della squadra, per lasciare memoria ai worker della ricerca e della riproduzione. Più thread usano più memoria e su alcune squadre possono aiutare.",
       "tiedPrevious": "Alla pari con il n. {{rank}}",
       "title": "Build KQM",
       "toPrevious": "Per salire di una posizione",
@@ -1973,7 +1973,11 @@
       "title": "Buff extra",
       "value": "Valore",
       "zero": "A 0 non fa niente: inserisci il suo valore.",
-      "characterBonus": "Statistiche bonus del personaggio"
+      "characterBonus": "Statistiche bonus del personaggio",
+      "off": "Spenti",
+      "switch": "Usa i buff extra",
+      "switchTip": "Spenti: non conta nessuno dei buff extra, né le statistiche bonus dei membri, ma restano salvati",
+      "offNote": "Spenti: Ottimizza squadra non tiene conto di questi buff, né delle statistiche bonus dei membri. Restano salvati per quando li riaccendi."
     },
     "frames": {
       "button": "Dati dei frame",
@@ -3049,5 +3053,10 @@
     "close": "Chiudi",
     "copied": "Copiato",
     "copy": "Copia"
+  },
+  "teamBuilds": {
+    "button": "Build della squadra",
+    "title": "Build della squadra",
+    "alt": "Le build attuali di {{team}}"
   }
 }

@@ -81,6 +81,7 @@ function* teamRotationHitSteps(
     weapons,
     onField,
     bonusStats,
+    ownBonusStats,
   }: {
     /** Artifacts per member (data or real ones); members without an entry use their loadout's */
     arts?: Partial<Record<CharacterKey, ICachedArtifact[]>>
@@ -91,6 +92,8 @@ function* teamRotationHitSteps(
     onField?: CharacterKey
     /** Extra bonus stats per member (`teamOptBonusStats`) */
     bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    /** Whether the members' own bonus stats count (`teamOptExtraBuffs`) */
+    ownBonusStats?: boolean
   }
 ): Generator<void, Partial<Record<CharacterKey, TeamOptHit[][]>> | undefined> {
   const members = teamOptMembers(database, teamId)
@@ -103,6 +106,7 @@ function* teamRotationHitSteps(
     mainStatAssumptionLevel,
     weapons,
     bonusStats,
+    ownBonusStats,
   })
   const snapshotFor = snapshotReader(source)
   // one team calculation per group of hits (as `teamRotationNodes`), one group at a time: a team's
@@ -154,6 +158,7 @@ function* teamRotationHitSteps(
       mainStatAssumptionLevel,
       weapons,
       bonusStats,
+      ownBonusStats,
     })
     const team = teamData?.[active]
       ? uiDataForTeam(
@@ -199,6 +204,7 @@ export function attackHitData(
     mainStatAssumptionLevel = 0,
     onField,
     bonusStats,
+    ownBonusStats,
     overrides,
   }: {
     attack: TeamOptAttack
@@ -208,6 +214,8 @@ export function attackHitData(
     onField?: CharacterKey
     /** Extra bonus stats per member (`teamOptBonusStats`) */
     bonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    /** Whether the members' own bonus stats count (`teamOptExtraBuffs`) */
+    ownBonusStats?: boolean
     /** Other builds than the members' own (KQM theorycrafting's: `kqmTeamOverrides`) */
     overrides?: TeamDataOverrides
   }
@@ -230,6 +238,7 @@ export function attackHitData(
     states: attack.states ?? [],
     mainStatAssumptionLevel,
     bonusStats: overrides?.bonusStats ?? bonusStats,
+    ownBonusStats: overrides?.ownBonusStats ?? ownBonusStats,
   })
   if (!teamData?.[active]) return undefined
   const ui = uiDataForTeam(
@@ -244,6 +253,7 @@ export function attackHitData(
     ...overrides,
     mainStatAssumptionLevel,
     bonusStats: overrides?.bonusStats ?? bonusStats,
+    ownBonusStats: overrides?.ownBonusStats ?? ownBonusStats,
   })
   const view = viewOf(ui)
   const snapshotFor = snapshotReader(source)

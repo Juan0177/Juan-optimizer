@@ -4,7 +4,6 @@ import {
   energyMethod,
   energySkillConstellation,
   energyWeaponPerBurst,
-  HIT_MARKED,
   isCalcEnergyWeapon,
   isFavonius,
   shortBurstOf,
@@ -15,6 +14,7 @@ import {
 import {
   ENERGY_CALC_SOURCE,
   energyCalcData,
+  HIT_MARKED,
 } from '@genshin-optimizer/engine/sim'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { weaponCalculatorImpact } from '@genshin-optimizer/engine/team'

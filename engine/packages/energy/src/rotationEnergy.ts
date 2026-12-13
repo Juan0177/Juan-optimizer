@@ -1,5 +1,11 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
-import { energyCalcData } from '@genshin-optimizer/engine/sim'
+import {
+  ELECTRO_RESONANCE_REACTIONS,
+  energyCalcData,
+  PARTICLE_MARKED,
+  particleDelay,
+  particlesMarked,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamEnergyEvent,
@@ -11,6 +17,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { attackEnergyFromRotation } from './attackEnergy'
+import { copyBurstCadence, hasCountedOpener } from './burstCadence'
 import { burstEnergyFrames } from './burstEnergyFrames'
 import {
   defaultSkillMode,
@@ -18,15 +25,12 @@ import {
   syncEnergyCalculator,
 } from './calculatorSettings'
 import { energySkillConstellation } from './energyCalc'
-import { particleDelay } from './energyParticles'
 import type { KitEnergy } from './kitEnergy'
 import {
   FLAT_ENERGY_KIT_MARKED,
   flatEnergyRecipients,
   KIT_ENERGY,
   MARKER_OPTIONS,
-  PARTICLE_MARKED,
-  particlesMarked,
   REACTION_ENERGY,
   SHORT_BURSTS,
   USE_OPTIONS,
@@ -39,18 +43,6 @@ import {
   weaponTriggersFromRotation,
 } from './weaponTriggers'
 
-/** The reactions that make Electro resonance's particle (gcsim's, every 5 s at most) */
-const ELECTRO_RESONANCE_REACTIONS = [
-  'overloaded',
-  'superconduct',
-  'stellarConduct',
-  'electroCharged',
-  'lunarCharged',
-  'quicken',
-  'aggravate',
-  'hyperbloom',
-]
-
 /** What a written rotation says about each member's energy inputs (see `energyFromRotation`) */
 export interface RotationEnergy {
   /** Seconds between Electro resonance particles (its Electro reactions, 5 s apart at least) */
@@ -59,6 +51,8 @@ export interface RotationEnergy {
   nightsoulBursts?: number
   opening?: TeamOptOpeningEnergy[]
   timeline?: TeamEnergyTimeline
+  /** Each member's Burst cadence in the written rotation's repeats (1: every, 2: every 2nd…) */
+  cadence?: Partial<Record<CharacterKey, number>>
   members: Partial<
     Record<
       CharacterKey,
@@ -136,13 +130,15 @@ export function energyFromRotation(
     | 'skillUses'
     | 'skippedOptionalBursts'
     | 'actions'
+    | 'waits'
     | 'rotationStarts'
   >,
   keys: readonly CharacterKey[],
   rotations = 1,
   constellations?: Partial<Record<CharacterKey, number>>,
   trace?: EnergyEventCollector,
-  bounded = false
+  bounded = false,
+  playedCadence?: Partial<Record<CharacterKey, number>>
 ): RotationEnergy {
   const start = sim.start
   const end = sim.start + sim.frames
@@ -297,6 +293,8 @@ export function energyFromRotation(
         } else kitEnergy[k] = (kitEnergy[k] ?? 0) + amount
       }
   const members: RotationEnergy['members'] = {}
+  const cadence: Partial<Record<CharacterKey, number>> = {}
+  const copyCount = hasCountedOpener(sim) ? Math.max(0, per - 1) : per
   for (const key of keys) {
     const data = energyCalcData[key]
     if (!data) continue
@@ -426,9 +424,10 @@ export function energyFromRotation(
       (a) => a.optional || /\?$/.test(a.text)
     ).length
     const mandatoryBursts = fullBurstActions.length - optionalBursts
-    const skippedOptional = (sim.skippedOptionalBursts ?? []).filter(
+    const skippedInWindow = (sim.skippedOptionalBursts ?? []).filter(
       (s) => s.characterKey === key && s.t >= start && s.t < end
-    ).length
+    )
+    const skippedOptional = skippedInWindow.length
     if (trace) {
       if (optionalBursts > 0 && skippedOptional === 0)
         trace.pendingOptional.push(key)
@@ -462,6 +461,14 @@ export function energyFromRotation(
       (optionalBursts > 0 && skippedOptional === 0
         ? optionalBursts / 2
         : optionalBursts)
+    cadence[key] = copyBurstCadence(
+      key,
+      fullBurstActions,
+      skippedInWindow,
+      bursts,
+      copyCount,
+      playedCadence
+    )
     const member: Partial<TeamOptEnergyMember> = {
       fieldTime:
         total > 0 ? Math.round(((field.get(key) ?? 0) / total) * 1000) / 10 : 0,
@@ -625,6 +632,7 @@ export function energyFromRotation(
         trace.add({ kind: 'nightsoul', frame: hit.t })
   return {
     members,
+    cadence,
     ...(electroInterval !== undefined && { electroInterval }),
     ...(nightsoulBursts > 0 && { nightsoulBursts }),
   }

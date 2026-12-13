@@ -252,6 +252,8 @@ export function createTeamSetup({
         ])
       )
     : shownBonusStats
+  // (the Extra buffs switch: off, the members' own bonus stats do not count either)
+  const ownBonusStats = !teamOpt.extraBuffsOff
 
   // The starting state: the members' current builds (an artifact in two of them stays with the
   // first) and weapons. An optimized member's pieces outside its pool are left out (`teamOptPool`:
@@ -442,6 +444,7 @@ export function createTeamSetup({
       weapons,
       onField: teamOpt.onField,
       bonusStats: shown ? shownBonusStats : bonusStats,
+      ownBonusStats,
     })
     const scale = shown ? 1 : timeScaleOf(weapons)
     return evaluation && scale !== 1 ? scaled(evaluation, scale) : evaluation
@@ -497,6 +500,7 @@ export function createTeamSetup({
       // (what a play of other weapons is ranked over: the members' own weapons' play)
       baseTime,
       bonusStats,
+      ownBonusStats,
       statFilters,
       teamCond: teamEntry?.conditional,
       enemyOverride: teamEntry?.enemyOverride,
@@ -582,6 +586,7 @@ export function createTeamSetup({
       weapons,
       onField: teamOpt.onField,
       bonusStats,
+      ownBonusStats,
     })
     if (!nodes) return undefined
     const scale = timeScaleOf(weapons)
@@ -653,6 +658,7 @@ export function createTeamSetup({
     artsIn,
     before,
     bonusStats,
+    ownBonusStats,
     breaksSetRules,
     currentIn,
     evaluateIn,

@@ -8,7 +8,11 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  type ParticleWatch,
+  particleWatch,
   turretParticles,
+  watchParticles,
+  watchSkillUse,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/raiden, main as of 2026-11-10. */
@@ -119,10 +123,11 @@ interface RaidenState {
   eyeUntil: Partial<Record<CharacterKey, number>>
   eyeIcd: number
   resolve: number
+  /** A1: the party's particle pickups, and when the next gives Resolve (3 s ICD) */
+  particles: ParticleWatch
   particleReady: number
-  /** Her Eye strikes' particles: their 0.8 s ICD and the expected count (a 50% chance each) */
+  /** Her Eye strikes' particles: their 0.8 s ICD */
   eyeParticleIcd: number
-  eyeParticles: number
   /** C6: its 1 s ICD and the count in this Musou Isshin (5 at most) */
   c6Icd: number
   c6Count: number
@@ -179,9 +184,9 @@ export const kit = defineKit({
     eyeUntil: {},
     eyeIcd: -1,
     resolve: 0,
+    particles: particleWatch(),
     particleReady: -1,
     eyeParticleIcd: -1,
-    eyeParticles: 0,
     c6Icd: -1,
     c6Count: 0,
   }),
@@ -326,7 +331,7 @@ export const kit = defineKit({
           c2.state(
             'RaidenShogun',
             ['RaidenShogun', 'burstResolve'],
-            `${Math.floor(s.resolve)}`
+            `${Math.round(s.resolve * 10) / 10}`
           )
           s.resolve = 0
         })
@@ -425,16 +430,16 @@ export const kit = defineKit({
       )
     }
     // A1: a party member gaining particles gives 2 Resolve (once per 3 s)
-    if (hit.path[0] === '_particle' && ctx.now >= s.particleReady) {
+    watchParticles(ctx, s.particles, hit, (c) => {
+      if (c.now < s.particleReady) return
       s.resolve = Math.min(60, s.resolve + 2)
-      s.particleReady = ctx.now + 180
-    }
+      s.particleReady = c.now + 180
+    })
     if (hit.path[0].startsWith('_')) return
     if (hit.characterKey === 'RaidenShogun') {
       // C6: her Musou Isshin attacks (burst-tagged) while it lasts
       if (hit.tag === 'burst' && hit.path[1] !== 'dmg') c6(ctx, s)
-      // her Eye strikes' particles: a 50% chance of 1 (0.8 s ICD), as expected counts, 100 frames
-      // later (gcsim's particle delay)
+      // her Eye strikes' particles: a 50% chance of 1 (0.8 s ICD), as expected counts
       if (
         hit.path[0] === 'skill' &&
         hit.path[1] === 'coorDmg' &&
@@ -442,16 +447,6 @@ export const kit = defineKit({
       ) {
         s.eyeParticleIcd = ctx.characterFrame('RaidenShogun') + 48
         turretParticles(ctx, 0, 0.5, 'RaidenShogun')
-        s.eyeParticles += 0.5
-        if (s.eyeParticles >= 1) {
-          s.eyeParticles -= 1
-          ctx.hit(100, {
-            path: ['_particle', 'electro'],
-            tag: 'other',
-            element: 'electro',
-            label: 'Eye of Stormy Judgement (particle)',
-          })
-        }
       }
     }
     // The Eye: a party member's hit (not the Eye's own strike) sets off a coordinated strike, 0.9 s
@@ -478,6 +473,7 @@ export const kit = defineKit({
     })
   },
   onPartyAction(ctx, s: RaidenState, actor, action) {
+    watchSkillUse(s.particles, actor, action)
     if (actor === 'RaidenShogun' || action.kind !== 'burst') return
     const cost = energyCalcData[actor]?.burstCost
     if (!cost) {
