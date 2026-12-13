@@ -56,6 +56,23 @@ describe('Unequip artifacts', () => {
     )
   })
 
+  it('unequips a Traveler’s artifacts (every element’s) and puts them back', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    database.chars.getWithInitWeapon('TravelerGeo')
+    const flower = database.arts.new({
+      ...randomDevArtifact('flower'),
+      location: 'Traveler',
+    })
+    const { count, undo } = unequipArtifacts(database, 'TravelerGeo')
+    expect(count).toBe(1)
+    expect(database.arts.get(flower)!.location).toBe('')
+    undo()
+    expect(database.arts.get(flower)!.location).toBe('Traveler')
+    expect(database.chars.get('TravelerGeo')!.equippedArtifacts.flower).toBe(
+      flower
+    )
+  })
+
   it('does nothing for a character with no artifacts', () => {
     const { database } = setup()
     expect(unequipArtifacts(database, 'Bennett').count).toBe(0)

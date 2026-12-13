@@ -145,9 +145,13 @@ export function equipChanges(
     )
       return []
     const char = database.chars.get(characterKey)
+    const shared = result.weapons?.[characterKey] ?? member.weaponId
+    // (a weapon another member keeps: this one keeps its own, else the keeper's swap gives it one)
     const weaponId = copies.has(characterKey)
-      ? member.weaponId
-      : (result.weapons?.[characterKey] ?? member.weaponId)
+      ? [member.weaponId, char?.equippedWeapon].find(
+          (id) => !!id && id !== shared
+        )
+      : shared
     const changed =
       (!options?.keepLoadouts && loadoutDatum.buildType === 'real') ||
       allArtifactSlotKeys.some(
