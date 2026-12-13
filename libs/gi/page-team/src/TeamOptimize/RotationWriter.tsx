@@ -113,6 +113,7 @@ import {
   enemyPrint,
   enemyReplay,
   tabBurstEvery,
+  unplayedImport,
   useMemberNames,
   useSimTeam,
 } from './rotationReplay'
@@ -121,20 +122,16 @@ import {
   cadenceKey,
   consKey,
   copiedKey,
-  editedByHand,
   enemyKey,
   exampleRotation,
   frameDataKey,
-  manualAttacksKey,
   openerDraftKey,
   openerKey,
-  playedKey,
   readStored,
   restoreWriterUndo,
   rotationIdOf,
   saveDrafts,
   scopeAttacks,
-  timedGearPrintPrefix,
   timingKey,
   timingOpenKey,
   useAppliedRotation,
@@ -247,16 +244,7 @@ export function useRotationWriter({
     if (!appliedText.trim()) return
     const stored = readStored(database, key)
     // Replay older imports once, provided the saved attack list has never been edited.
-    const legacyImport = () => {
-      if (isKqm || !database.teams.get(teamId)?.importedFrom) return false
-      const played = readStored(database, playedKey(rid))
-      return (
-        !!played &&
-        !played.startsWith(timedGearPrintPrefix) &&
-        readStored(database, manualAttacksKey(rid)) !== '1' &&
-        !editedByHand(database, teamId)
-      )
-    }
+    const legacyImport = () => unplayedImport(database, teamId, isKqm)
     if (legacyImport()) {
       const id = setTimeout(() => {
         if (legacyImport())

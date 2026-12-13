@@ -67,7 +67,11 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useRotationTarget, useRotationTargetName } from '../../RotationTarget'
+import {
+  RotationTargetIssue,
+  useRotationTarget,
+  useRotationTargetName,
+} from '../../RotationTarget'
 import { rotationDps, rotationRequirements } from '../../rotationTargetNodes'
 import ArtifactSetConfig from '../TabOptimize/Components/ArtifactSetConfig'
 import BonusStatsCard from '../TabOptimize/Components/BonusStatsCard'
@@ -725,15 +729,19 @@ export default function TabUpopt() {
                 allowUpload
               />
             </Suspense>
-            {!!optimizationTarget && !upOptCalc?.candidates.length && (
-              <NoUpgradesAlert
-                unmet={upOptCalc?.unmetConstraints ?? []}
-                unfillable={upOptCalc?.unfillableSlots ?? []}
-                funnel={funnel}
-                onShowConstraints={showConstraints}
-                onShowOptions={() => setMoreOpen(true)}
-              />
-            )}
+            {!!rotationScope && <RotationTargetIssue />}
+            {/* (a rotation target still being worked out, or with nothing to optimize: no verdict) */}
+            {!!optimizationTarget &&
+              !upOptCalc?.candidates.length &&
+              !(rotationScope && !rotationTarget) && (
+                <NoUpgradesAlert
+                  unmet={upOptCalc?.unmetConstraints ?? []}
+                  unfillable={upOptCalc?.unfillableSlots ?? []}
+                  funnel={funnel}
+                  onShowConstraints={showConstraints}
+                  onShowOptions={() => setMoreOpen(true)}
+                />
+              )}
             <Suspense
               fallback={
                 <Skeleton

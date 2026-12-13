@@ -112,6 +112,8 @@ import { Trans, useTranslation } from 'react-i18next'
 import useCompareData from '../../../useCompareData'
 import {
   RotationBuildFigure,
+  RotationTargetIssue,
+  useRotationIssueText,
   useRotationTarget,
   useRotationTargetName,
 } from '../../RotationTarget'
@@ -300,10 +302,9 @@ export default function TabBuild() {
   const rotation = useRotationTarget()
   const rotationScope = teamRotationScope(optimizationTarget)
   const rotationName = useRotationTargetName(rotationScope)
-  const rotationReady =
-    !!rotation?.hasRotation && (rotationScope === 'team' || !!rotation.attacks)
+  const rotationIssue = useRotationIssueText()
   const targetReady = rotationScope
-    ? rotationReady
+    ? !!rotation && !rotation.issue
     : !!optimizationTargetNode && !emptyTarget
   const isSM = ['xs', 'sm'].includes(useMediaQueryUp())
   const deferredBuildSetting = useDeferredValue(buildSetting)
@@ -908,17 +909,7 @@ export default function TabBuild() {
               !optimizationTarget
                 ? t('selectTargetFirst')
                 : rotationScope
-                  ? rotationReady
-                    ? ''
-                    : rotation?.hasRotation
-                      ? t(
-                          'rotationTarget.noOwnAttacks',
-                          'No attacks of this member’s in the team’s rotation: choose Team DPS instead'
-                        )
-                      : t(
-                          'rotationTarget.notReady',
-                          'Write the team’s rotation on Team optimize first'
-                        )
+                  ? rotationIssue
                   : emptyTarget
                     ? t('emptyTarget')
                     : ''
@@ -936,6 +927,7 @@ export default function TabBuild() {
           </BootstrapTooltip>
         </ButtonGroup>
       </Box>
+      {!!rotationScope && <RotationTargetIssue />}
       {!!characterKey && (
         <BuildAlert
           {...{

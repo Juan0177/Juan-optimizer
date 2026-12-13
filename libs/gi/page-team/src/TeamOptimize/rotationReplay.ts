@@ -219,6 +219,57 @@ export async function applySavedRotationAsync(
   return playback.apply(result)
 }
 
+/**
+ * Whether a team's saved rotation is an older import never played here: its writer plays it
+ * once, if its attacks were never edited
+ */
+export function unplayedImport(
+  database: Database,
+  teamId: string,
+  kqm?: boolean
+) {
+  if (kqm || !database.teams.get(teamId)?.importedFrom) return false
+  const rid = rotationIdOf(teamId, kqm)
+  const played = readStored(database, playedKey(rid))
+  return (
+    !!played &&
+    !played.startsWith(timedGearPrintPrefix) &&
+    readStored(database, manualAttacksKey(rid)) !== '1' &&
+    !editedByHand(database, teamId)
+  )
+}
+
+/**
+ * Team optimize's saved attacks brought up to date as its writer does on opening: played again
+ * when the Burst cadence or the enemy changed since they were played, or an older import was
+ * never played here (else the prints are kept), for a page that reads them without opening it
+ * (a member's rotation target). True when they were played again.
+ */
+export async function refreshSavedRotation(
+  database: Database,
+  teamId: string,
+  settings: { i18n: i18n; gender: GenderKey }
+): Promise<boolean> {
+  const rid = rotationIdOf(teamId)
+  const cadence = cadenceReplay(database, teamId)
+  if (cadence === 'record')
+    writeStored(
+      database,
+      cadenceKey(rid),
+      cadencePrint(tabBurstEvery(database, teamId))
+    )
+  const enemy = enemyReplay(database, teamId)
+  if (enemy === 'record')
+    writeStored(database, enemyKey(rid), enemyPrint(database.teams.get(teamId)))
+  if (
+    cadence !== 'replay' &&
+    enemy !== 'replay' &&
+    !unplayedImport(database, teamId)
+  )
+    return false
+  return applySavedRotationAsync(database, teamId, settings)
+}
+
 function savedRotationPlayback(
   database: Database,
   teamId: string,

@@ -27,6 +27,7 @@ import { forEachNodes } from '@genshin-optimizer/gi/wr'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import GroupsIcon from '@mui/icons-material/Groups'
 import {
+  Alert,
   alpha,
   Box,
   Button,
@@ -40,6 +41,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import type { ContextType, ReactNode } from 'react'
 import {
   createContext,
@@ -58,6 +60,13 @@ import {
   formatRateFull,
   formatShare,
 } from '../TeamOptimize/format'
+import {
+  manualAttacksKey,
+  playedKey,
+  readStored,
+  rotationIdOf,
+  storageKey,
+} from '../TeamOptimize/rotationStore'
 import { useTeamOpt } from '../TeamOptimize/useTeamOpt'
 import { figuresAt, loadoutDynValues } from './rotationTargetNodes'
 
@@ -76,6 +85,16 @@ export interface RotationTargetInfo {
   rotationTime: number
   /** The member's optimization target, when it is a rotation one */
   scope: TeamRotationScope | undefined
+  /**
+   * Why that target has nothing to optimize: the team has no rotation, or the member's own DPS
+   * is chosen and none of its attacks are in it
+   */
+  issue: RotationTargetIssueKind | undefined
+  /**
+   * The team's written rotation was not set up by Team optimize yet (never played there, or its
+   * Automatic ER never chosen): opening it once plays it, and the figures then change to its own
+   */
+  stale: boolean
   /** With the current builds (undefined: being worked out, or nothing asked for them) */
   figures: RotationFigures | undefined
   /** The member's rotation formulas, when the target is a rotation one (once worked out) */
@@ -85,6 +104,8 @@ export interface RotationTargetInfo {
   /** Has the figures worked out while the returned release is not called (a picker showing them) */
   request: () => () => void
 }
+
+export type RotationTargetIssueKind = 'noRotation' | 'noAttacks'
 
 const RotationTargetContext = createContext<RotationTargetInfo | undefined>(
   undefined
@@ -178,6 +199,35 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
     return () => setRequests((n) => n - 1)
   }, [])
   const wanted = hasRotation && (!!scope || requests > 0)
+  const rid = rotationIdOf(teamId)
+  const stale =
+    hasRotation &&
+    !!readStored(database, storageKey(rid))?.trim() &&
+    readStored(database, manualAttacksKey(rid)) !== '1' &&
+    (teamOpt.energySource === undefined ||
+      readStored(database, playedKey(rid)) === null)
+  const issue: RotationTargetIssueKind | undefined = !scope
+    ? undefined
+    : !hasRotation
+      ? 'noRotation'
+      : scope === 'member' && !attacks
+        ? 'noAttacks'
+        : undefined
+  // The saved attacks are played again first when Team optimize would on opening (its Burst
+  // cadence or enemy changed since they were played): the figures are then the ones it shows
+  const { i18n } = useTranslation('charNames_gen')
+  useEffect(() => {
+    if (!wanted) return undefined
+    const id = setTimeout(
+      () =>
+        void import('../TeamOptimize/rotationReplay.js').then(
+          ({ refreshSavedRotation }) =>
+            refreshSavedRotation(database, teamId, { i18n, gender })
+        ),
+      0
+    )
+    return () => clearTimeout(id)
+  }, [wanted, database, teamId, i18n, gender, teamOpt])
   // what was last worked out (kept while the next is: no flicker), for this member only
   const [shown, setShown] = useState<{
     who: string
@@ -212,12 +262,24 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
       attacks,
       rotationTime,
       scope,
+      issue,
+      stale,
       figures: hasRotation ? current?.figures : undefined,
-      target: scope ? current?.target : undefined,
+      target: scope && !issue ? current?.target : undefined,
       getTarget,
       request,
     }),
-    [hasRotation, attacks, rotationTime, scope, current, getTarget, request]
+    [
+      hasRotation,
+      attacks,
+      rotationTime,
+      scope,
+      issue,
+      stale,
+      current,
+      getTarget,
+      request,
+    ]
   )
   return (
     <RotationTargetContext.Provider value={value}>
@@ -290,6 +352,60 @@ export function useRotationTargetName(scope: TeamRotationScope | undefined) {
 
 function RotationTargetName({ scope }: { scope: TeamRotationScope }) {
   return useRotationTargetName(scope)
+}
+
+/** What a rotation target with nothing to optimize says ('' when it has something) */
+export function useRotationIssueText() {
+  const { t } = useTranslation('page_character_optimize')
+  const name = useMemberName()
+  const issue = useRotationTarget()?.issue
+  if (issue === 'noRotation')
+    return t('rotationTarget.noRotationIssue', {
+      defaultValue:
+        'The team has no rotation yet: write it on Team optimize to optimize {{name}} for it.',
+      name,
+    })
+  if (issue === 'noAttacks')
+    return t('rotationTarget.noAttacksIssue', {
+      defaultValue:
+        'None of {{name}}’s attacks are in the team’s rotation: choose Team DPS instead, or add them on Team optimize.',
+      name,
+    })
+  return ''
+}
+
+const staleText = (t: TFunction) =>
+  t(
+    'rotationTarget.stale',
+    'Team optimize has not set this team’s rotation up yet: open it once, and these figures will follow its own.'
+  )
+
+/** A rotation target with nothing to optimize, or not set up by Team optimize yet: the way there */
+export function RotationTargetIssue() {
+  const { t } = useTranslation('page_character_optimize')
+  const issue = useRotationIssueText()
+  const stale = !!useRotationTarget()?.stale
+  const text = issue || (stale ? staleText(t) : '')
+  const { teamId } = useContext(TeamCharacterContext)
+  if (!text) return null
+  return (
+    <Alert
+      severity={issue ? 'warning' : 'info'}
+      action={
+        <Button
+          component={RouterLink}
+          to={`/teams/${teamId}/optimize`}
+          size="small"
+          color="inherit"
+          sx={{ whiteSpace: 'nowrap' }}
+        >
+          {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
+        </Button>
+      }
+    >
+      {text}
+    </Alert>
+  )
 }
 
 /** A generated build's figure for the rotation target, and its change from the current build */
@@ -425,6 +541,15 @@ export function RotationTargetChoices({
               disabled={!attacks}
               onClick={() => onSelect([...teamRotationTargets.member])}
             />
+            {rotation.stale && (
+              <Typography
+                variant="caption"
+                color="info.light"
+                sx={{ gridColumn: '1 / -1' }}
+              >
+                {staleText(t)}
+              </Typography>
+            )}
           </CardContent>
         </>
       )}
@@ -527,7 +652,8 @@ export function RotationTargetDisplay({ scope }: { scope: TeamRotationScope }) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const rotation = useRotationTarget()
-  const figure = rotation?.figures?.[scope]
+  const issue = !!rotation?.issue
+  const figure = issue ? undefined : rotation?.figures?.[scope]
   return (
     <Stack
       direction="row"
@@ -539,7 +665,10 @@ export function RotationTargetDisplay({ scope }: { scope: TeamRotationScope }) {
         {!isMobile && <span>{t('rotationTarget.title', 'Team rotation')}</span>}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <SqBadge color="success" sx={{ whiteSpace: 'normal' }}>
+        <SqBadge
+          color={issue ? 'warning' : 'success'}
+          sx={{ whiteSpace: 'normal' }}
+        >
           <strong>
             <RotationTargetName scope={scope} />
           </strong>

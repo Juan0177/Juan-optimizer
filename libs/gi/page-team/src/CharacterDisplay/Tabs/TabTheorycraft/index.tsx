@@ -479,7 +479,7 @@ function ArtifactTheorycraft() {
               setDistributedSubstats={setDistributedSubstats}
               maxTotalRolls={maxTotalRolls}
               usedRolls={usedRolls}
-              hasTarget={!!optimizationTarget}
+              hasTarget={!!optimizationTarget && !rotation?.issue}
               solving={solving}
               onDistribute={() => optimizeSubstats(true)}
               onCancel={terminateWorker}

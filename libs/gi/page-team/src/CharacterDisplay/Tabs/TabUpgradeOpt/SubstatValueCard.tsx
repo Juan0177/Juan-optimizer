@@ -46,7 +46,7 @@ import {
 } from '@mui/material'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRotationTarget } from '../../RotationTarget'
+import { useRotationIssueText, useRotationTarget } from '../../RotationTarget'
 import { loadoutDynValues, onTopOf } from '../../rotationTargetNodes'
 import { SettingsCard } from '../TabOptimize/Components/SettingsCard'
 
@@ -108,12 +108,14 @@ export function useStatValues({
   const rotationScope = teamRotationScope(optimizationTarget)
   const rotationNode = rotationScope && rotation?.target?.[rotationScope]
   const rotationTime = rotation?.rotationTime ?? 1
+  // (a rotation target with nothing to optimize says why instead)
+  const rotationIssue = useRotationIssueText()
   const [result, setResult] = useState<{
     sub: SubstatValueResult | undefined
     main: MainStatValueResult | undefined
   } | null>()
   useEffect(() => {
-    if (!optimizationTarget || !dataContext) {
+    if (!optimizationTarget || !dataContext || rotationIssue) {
       setResult(null)
       return
     }
@@ -197,8 +199,9 @@ export function useStatValues({
     rotationScope,
     rotationNode,
     rotationTime,
+    rotationIssue,
   ])
-  return { result, optimizationTarget }
+  return { result, optimizationTarget, rotationIssue }
 }
 
 /**
@@ -226,7 +229,7 @@ export function SubstatValueCard({
   const [rollsAll, setRollsAll] = useState<number>(1)
   const [rollsByKey, setRollsByKey] =
     useState<Partial<Record<SubstatKey, number>>>(NO_PICKS)
-  const { result, optimizationTarget } = useStatValues({
+  const { result, optimizationTarget, rotationIssue } = useStatValues({
     rollsAll,
     rollsByKey,
     rarity,
@@ -261,15 +264,16 @@ export function SubstatValueCard({
     >
       {result === null ? (
         <Typography variant="body2" color="text.secondary">
-          {optimizationTarget
-            ? t(
-                'substatValue.unavailable',
-                'Substat value is not available for this target.'
-              )
-            : t(
-                'substatValue.noTarget',
-                'Choose an optimization target to see which substats raise it the most.'
-              )}
+          {rotationIssue ||
+            (optimizationTarget
+              ? t(
+                  'substatValue.unavailable',
+                  'Substat value is not available for this target.'
+                )
+              : t(
+                  'substatValue.noTarget',
+                  'Choose an optimization target to see which substats raise it the most.'
+                ))}
         </Typography>
       ) : result === undefined ? (
         <Skeleton variant="rounded" height={160} />
