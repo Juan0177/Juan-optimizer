@@ -1729,7 +1729,11 @@ function WriterModal({
                     names={names}
                     initial={gcsim.text}
                     replaces={
-                      !!text.trim() || (openerShown && !!openerText.trim())
+                      !text.trim() && !(openerShown && openerText.trim())
+                        ? undefined
+                        : isDraft
+                          ? 'draft'
+                          : 'saved'
                     }
                     onClose={() => setGcsim(undefined)}
                     onPasteAsWritten={
@@ -1738,6 +1742,12 @@ function WriterModal({
                         const { before, after } = gcsim.paste!
                         setText(`${before}${gcsim.text}${after}`)
                         setGcsim(undefined)
+                        // (the caret after what was pasted, as a paste leaves it)
+                        const at = before.length + gcsim.text.length
+                        requestAnimationFrame(() => {
+                          inputRef.current?.focus()
+                          inputRef.current?.setSelectionRange(at, at)
+                        })
                       })
                     }
                     onUse={({ rotation, opener }) => {

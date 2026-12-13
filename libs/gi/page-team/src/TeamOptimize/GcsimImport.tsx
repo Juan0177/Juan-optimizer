@@ -47,8 +47,8 @@ export function GcsimImportDialog({
 }: {
   names: readonly RotationMember[]
   initial?: string
-  /** The rotation box holds a rotation that Use replaces */
-  replaces?: boolean
+  /** What Use replaces in the rotation boxes: the rotation in use, or a draft typed since */
+  replaces?: 'saved' | 'draft'
   onClose: () => void
   onUse: (conversion: Pick<GcsimConversion, 'rotation' | 'opener'>) => void
   onPasteAsWritten?: () => void
@@ -205,10 +205,15 @@ export function GcsimImportDialog({
             )}
             {replaces && usable && (
               <Typography sx={{ ...type.label, mr: { sm: 0.5 } }}>
-                {t(
-                  'teamOpt.gcsim.replaces',
-                  'Replaces the rotation in the box (Discard draft brings it back)'
-                )}
+                {replaces === 'saved'
+                  ? t(
+                      'teamOpt.gcsim.replaces',
+                      'Replaces the rotation in the box (Discard draft brings it back)'
+                    )
+                  : t(
+                      'teamOpt.gcsim.replacesDraft',
+                      'Replaces your draft in the box'
+                    )}
               </Typography>
             )}
             <Button variant="text" color="inherit" onClick={onClose}>

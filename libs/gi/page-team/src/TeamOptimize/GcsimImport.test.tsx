@@ -136,7 +136,7 @@ describe('Import from gcsim', () => {
     await renderDialog({
       initial: 'bennett burst;',
       onPasteAsWritten,
-      replaces: true,
+      replaces: 'saved',
     })
     expect(screen.getByText(/looks like gcsim/)).toBeTruthy()
     expect(screen.getByText(/Replaces the rotation in the box/)).toBeTruthy()
@@ -252,13 +252,19 @@ describe('the writer with gcsim', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Import from gcsim',
     })
+    // (a draft typed since: Discard draft would not bring it back)
+    expect(
+      within(dialog).getByText('Replaces your draft in the box')
+    ).toBeTruthy()
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Paste it as written' })
     )
-    // (at the cursor, as a plain paste)
+    // (at the cursor, as a plain paste, the caret after it)
     await waitFor(() =>
       expect(input.value).toBe('Zibai E Nzibai skill;1 -> Illuga Q')
     )
+    await waitFor(() => expect(input.selectionStart).toBe(21))
+    expect(document.activeElement).toBe(input)
   }, 60_000)
 
   it('opens from its button, empty', async () => {
