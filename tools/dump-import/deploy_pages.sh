@@ -29,6 +29,12 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 gh repo view $OWNER/$REPO >/dev/null 2>&1 || gh repo create $OWNER/$REPO --public --description "Genshin Optimizer (unofficial build)"
 
+# what players see, checked in ~20 s before anything is built: every sheet label reads as English
+# text, no sheet renames a stat for the others, the released build's sheets have every talent
+if ! (cd libs/gi/sheets && npx vitest run --maxWorkers=4 --reporter=dot); then
+  echo "ABORT: the sheet tests failed (labels, released sheets): fix them before deploying"; exit 1
+fi
+
 # images are converted to WebP at build time (apps/frontend/vite-plugin-webp.mts); without cwebp
 # the site still works but ships ~4x larger PNGs
 command -v cwebp >/dev/null || echo "WARNING: cwebp not found (brew install webp): images will ship as large PNGs"
