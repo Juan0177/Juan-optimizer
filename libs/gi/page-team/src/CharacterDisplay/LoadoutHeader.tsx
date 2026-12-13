@@ -11,12 +11,13 @@ import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildPill } from '../BuildSwitcher'
 import { ellipsisSx, fieldButtonSx } from '../fieldButtonSx'
+import { EquipMemberBuildButton } from '../TeamOptimize/EquipBuilds'
 import { openBuildStudio } from './BuildStudio'
 import { LoadoutEditorModal } from './LoadoutEditorModal'
 
 /**
- * The open member's build (the switcher, and the studio for every build) and, quieter, its loadout:
- * the buffs and optimizer settings it uses.
+ * The open member's build (the switcher, the studio for every build, and Equip while a saved build
+ * is not worn) and, quieter, its loadout: the buffs and optimizer settings it uses.
  */
 export function LoadoutHeader() {
   const { teamId, teamChar, teamCharId } = useContext(TeamCharacterContext)
@@ -43,6 +44,7 @@ export function LoadoutHeader() {
           </Button>
         )}
       />
+      <EquipMemberBuildButton teamId={teamId} characterKey={teamChar.key} />
       <BootstrapTooltip
         placement="top"
         title={

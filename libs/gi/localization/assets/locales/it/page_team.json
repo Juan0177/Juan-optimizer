@@ -791,7 +791,8 @@
         "value": "Valore dei roll",
         "avg": "Media",
         "max": "Max",
-        "use": "Usa questi"
+        "use": "Usa questi",
+        "preset": "Usa uno standard"
       },
       "default": "Standard",
       "erAuto": "Calcolo automatico",
@@ -3023,7 +3024,8 @@
     "equippedTravelerTip": "Una modifica qui equipaggia il pezzo, togliendolo a chi lo ha ora. Tutti gli elementi del Viaggiatore condividono questa build.",
     "equippedTip": "Una modifica qui equipaggia il pezzo, togliendolo a chi lo ha ora.",
     "equip": "Equipaggia questa build",
-    "snapshot": "Salva come build"
+    "snapshot": "Salva come build",
+    "worn": "Equipaggiata"
   },
   "equipDiff": {
     "backupName": "Prima di equipaggiare {{team}}",
@@ -3039,7 +3041,23 @@
     "empty": "Vuoto",
     "sharedWeapon": "Servirebbe una 2ª copia dell'arma: tiene la sua.",
     "sharedKeeper": "Va a",
-    "giveHere": "Dalla a questo membro"
+    "giveHere": "Dalla a questo membro",
+    "titleBuild": "Equipaggia questa build",
+    "titleBuilds": "Equipaggia le build della squadra",
+    "membersTipBuilds": "Ogni membro spuntato indossa i manufatti e l'arma della sua build salvata, presi da chi li indossa. Resta su quella build salvata.",
+    "single": "Cosa indossa",
+    "members_one": "{{count}} di {{total}} membri",
+    "members_other": "{{count}} di {{total}} membri",
+    "displaced_one": "Prende equipaggiamento da {{count}} altro personaggio",
+    "displaced_other": "Prende equipaggiamento da altri {{count}} personaggi",
+    "confirmBuild": "Equipaggia questa build",
+    "confirm_one": "Equipaggia {{count}} membro",
+    "confirm_other": "Equipaggia {{count}} membri",
+    "sharedPiece": "In questa build e nella build di",
+    "sharedPieceKeeper": ", che alla fine lo tiene",
+    "leftWorn": "Indossano già la loro build",
+    "leftEquipped": "Usano la build equipaggiata",
+    "leftNoGear": "Su una build salvata senza equipaggiamento (roll o statistiche dirette)"
   },
   "kqmSave": {
     "name": "KQM · {{team}}",
@@ -3070,7 +3088,11 @@
     "useBuild": "Usa una build",
     "useBuildTip": "Tiene la build che scegli così com'è: l'equipaggiata o una build salvata",
     "conflictWeapon": "Arma",
-    "conflictTip": "Un pezzo lo può indossare un solo personaggio: Ottimizza squadra lo lascia al primo, gli altri partono senza."
+    "conflictTip": "Un pezzo lo può indossare un solo personaggio: Ottimizza squadra lo lascia al primo, gli altri partono senza.",
+    "conflictLoses_one": "Cede {{count}} pezzo a",
+    "conflictLoses_other": "Cede {{count}} pezzi a",
+    "conflictKeeps_one": "Condivide {{count}} pezzo con",
+    "conflictKeeps_other": "Condivide {{count}} pezzi con"
   },
   "gcsim": {
     "title": "Esporta in gcsim",
@@ -3086,5 +3108,14 @@
     "button": "Build della squadra",
     "title": "Build della squadra",
     "alt": "Le build attuali di {{team}}"
+  },
+  "equipBuilds": {
+    "button": "Equipaggia le build",
+    "tip_one": "Mette a ogni membro la sua build salvata: {{count}} non è ancora indossata. Prima vedi cosa si sposta.",
+    "tip_other": "Mette a ogni membro la sua build salvata: {{count}} non sono ancora indossate. Prima vedi cosa si sposta.",
+    "member": "Equipaggia",
+    "memberTip": "Mette al personaggio i manufatti e l'arma di questa build salvata, presi da chi li indossa. Prima vedi cosa si sposta.",
+    "done_one": "{{count}} build equipaggiata",
+    "done_other": "{{count}} build equipaggiate"
   }
 }

@@ -2,6 +2,7 @@ import { betaKits, partyHasAccord } from '../enlightened'
 import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
+  airbornePlunge,
   GCSIM,
   hitParticles,
   type NormalHit,
@@ -312,10 +313,43 @@ function ppChargeCancels(last: number | undefined): {
   }
 }
 
+/** kqmsim's plunges (internal/characters/hutao/plunge.go): hitmark, collision hitmark, frames */
+const PLUNGES = {
+  plain: {
+    low: {
+      hitmark: 44,
+      collision: 38,
+      frames: 75,
+      into: { normal: 58, skill: 59, burst: 59, jump: 74, swap: 61 },
+    },
+    high: {
+      hitmark: 45,
+      collision: 38,
+      frames: 76,
+      into: { normal: 59, skill: 60, burst: 60, swap: 64 },
+    },
+  },
+  stance: {
+    low: {
+      hitmark: 45,
+      collision: 39,
+      frames: 75,
+      into: { normal: 58, skill: 58, burst: 58, swap: 61 },
+    },
+    high: {
+      hitmark: 46,
+      collision: 39,
+      frames: 77,
+      into: { normal: 60, skill: 59, burst: 59, swap: 63 },
+    },
+  },
+} as const
+
 export const kit = defineKit({
   characterKey: 'HuTao',
   element: 'pyro',
   source: `${GCSIM}/hutao`,
+  plungeHeights: true,
   init: (): HuTaoState => ({
     a1Owed: false,
     bbLive: false,
@@ -472,32 +506,40 @@ export const kit = defineKit({
       }
       case 'plunge': {
         s.lastNormal = undefined
-        // (the low plunge; the high plunge and the collision (only when asked) are not modelled)
-        if (stanceNow) {
-          hitAt(ctx, s, 45, {
-            path: ['plunging', 'low'],
+        // kqmsim's Xianyun-assisted plunges, low and high (a plain P is the low one); in the stance
+        // Pyro and a frame later. After the airborne jump the high plunge starts later than the low
+        const high = action.height === 'high'
+        const p = PLUNGES[stanceNow ? 'stance' : 'plain'][high ? 'high' : 'low']
+        const lead =
+          high &&
+          previous?.kind === 'jump' &&
+          ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+            ? airbornePlunge('polearm', 'high') - airbornePlunge('polearm', 'low')
+            : 0
+        const element = stanceNow ? 'pyro' : 'physical'
+        const mode = stanceNow ? ' (Paramita Papilio)' : ''
+        if (action.collision)
+          hitAt(ctx, s, lead + p.collision, {
+            path: ['plunging', 'dmg'],
             tag: 'plunge',
-            element: 'pyro',
-            applies: true,
+            element,
             icd: 'none',
-            label: 'Low Plunge (Paramita Papilio)',
+            label: `Plunge Collision${mode}`,
+            weight: action.collision,
           })
-          return {
-            frames: 75,
-            framesInto: { normal: 58, skill: 58, burst: 58, swap: 61 },
-          }
-        }
-        hitAt(ctx, s, 44, {
-          path: ['plunging', 'low'],
+        hitAt(ctx, s, lead + p.hitmark, {
+          path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
-          element: 'physical',
+          element,
           applies: true,
           icd: 'none',
-          label: 'Low Plunge',
+          label: `${high ? 'High' : 'Low'} Plunge${mode}`,
         })
         return {
-          frames: 75,
-          framesInto: { normal: 58, skill: 59, burst: 59, jump: 74, swap: 61 },
+          frames: lead + p.frames,
+          framesInto: Object.fromEntries(
+            Object.entries(p.into).map(([k, v]) => [k, lead + v])
+          ),
         }
       }
       case 'skill': {

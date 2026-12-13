@@ -30,6 +30,8 @@ import {
   IconButton,
   InputAdornment,
   InputBase,
+  Menu,
+  MenuItem,
   Popover,
   TextField,
   Tooltip,
@@ -39,8 +41,8 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { artifactStatValue } from './KqmBuildView'
 import { mainStatCaption } from './format'
+import { artifactStatValue } from './KqmBuildView'
 import { MemberAvatar } from './MemberAvatar'
 import {
   controlSx,
@@ -164,6 +166,14 @@ function problemText(t: TFunction, problem: OwnRollsProblem) {
   }
 }
 
+/** A named standard the editor can take a member back to */
+export interface KqmPreset {
+  standard: KqmStandard
+  name: string
+  /** What its artifacts are */
+  detail: string
+}
+
 /**
  * A member's Custom artifacts in its row: its rolls in all, and its editor on a click (before it
  * has rolls of its own: its standard's name, `label`)
@@ -174,6 +184,7 @@ export function KqmCustomField({
   label,
   build,
   tip,
+  presets,
   onChange,
 }: {
   characterKey: CharacterKey
@@ -183,6 +194,8 @@ export function KqmCustomField({
   build?: KqmBuild
   /** What its artifacts are, on hover (not while the editor is open) */
   tip?: ReactNode
+  /** The named standards its editor can take it back to */
+  presets?: readonly KqmPreset[]
   onChange: (standard: KqmStandard) => void
 }) {
   const { t } = useTranslation('page_team')
@@ -285,6 +298,7 @@ export function KqmCustomField({
             characterKey={characterKey}
             standard={standard}
             build={build}
+            presets={presets}
             onChange={onChange}
             onClose={() => setAnchor(null)}
           />
@@ -371,16 +385,19 @@ function KqmCustomEditor({
   characterKey,
   standard,
   build,
+  presets,
   onChange,
   onClose,
 }: {
   characterKey: CharacterKey
   standard: KqmStandard
   build?: KqmBuild
+  presets?: readonly KqmPreset[]
   onChange: (standard: KqmStandard) => void
   onClose: () => void
 }) {
   const { t } = useTranslation('page_team')
+  const [presetMenu, setPresetMenu] = useState<HTMLElement | null>(null)
   const own = kqmOwnOf(standard)
   const fromRun = build ? kqmBuildRollTotals(build) : undefined
   const [draft, setDraft] = useState(() =>
@@ -435,6 +452,51 @@ function KqmCustomEditor({
         <Typography sx={{ ...type.title, flex: 1 }}>
           {t('teamOpt.kqm.custom.heading', 'Custom artifacts')}
         </Typography>
+        {!!presets?.length && (
+          <>
+            <Button
+              size="small"
+              color="inherit"
+              aria-haspopup="menu"
+              onClick={(e) => setPresetMenu(e.currentTarget)}
+              sx={{
+                minWidth: 0,
+                py: 0,
+                fontSize: 12.5,
+                color: 'text.secondary',
+              }}
+            >
+              {t('teamOpt.kqm.custom.preset', 'Use a preset')}
+            </Button>
+            <Menu
+              anchorEl={presetMenu}
+              open={!!presetMenu}
+              onClose={() => setPresetMenu(null)}
+            >
+              {presets.map((preset) => (
+                <MenuItem
+                  key={preset.name}
+                  onClick={() => {
+                    setPresetMenu(null)
+                    onClose()
+                    onChange(preset.standard)
+                  }}
+                  sx={{ display: 'block', maxWidth: 360, whiteSpace: 'normal' }}
+                >
+                  <Box component="span" sx={{ display: 'block' }}>
+                    {preset.name}
+                  </Box>
+                  <Box
+                    component="span"
+                    sx={{ ...type.label, display: 'block' }}
+                  >
+                    {preset.detail}
+                  </Box>
+                </MenuItem>
+              ))}
+            </Menu>
+          </>
+        )}
         <IconButton
           size="small"
           onClick={onClose}

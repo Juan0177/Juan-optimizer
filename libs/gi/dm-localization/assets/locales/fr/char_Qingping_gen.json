@@ -16,7 +16,7 @@
       },
       "plunging": {
         "0": "<strong>Plunging Attack</strong>",
-        "1": "Calling upon the might of Cryo, plunges towards the ground from mid-air, damaging all opponents along the path. Deals <<cryo>AoE Cryo DMG</cryo> upon impact with the ground."
+        "1": "Calling upon the might of Cryo, plunges towards the ground from mid-air, damaging all opponents along the path. Deals <cryo>AoE Cryo DMG</cryo> upon impact with the ground."
       }
     },
     "skillParams": {
@@ -73,7 +73,7 @@
   "burst": {
     "name": "Formation « Aile de phénix »",
     "description": {
-      "0": "Exécute une manœuvre rappelant un phénix déployant ses ailes, éliminant les pierres noires et infligeant des <cryo>dégâts Cryo de zone</cryo>. Si un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>plateau de jeu</strong></tooltip> se trouve à proximité, cela fera également tomber plusieurs <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>pierres blanches</strong></tooltip> sur ledit plateau."
+      "0": "Exécute une manœuvre rappelant un phénix déployant ses ailes, éliminant les pierres noires et infligeant des <cryo>dégâts Cryo de zone</cryo>. Si un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>plateau de jeu</strong></tooltip> se trouve à proximité, cela fera également tomber plusieurs <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>pierres blanches</strong></tooltip> sur ledit plateau."
     },
     "skillParams": {
       "0": "DGT compétence",

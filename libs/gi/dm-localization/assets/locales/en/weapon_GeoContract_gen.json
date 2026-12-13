@@ -1,7 +1,7 @@
 {
   "name": "Geo Contract",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Geo Contract",
   "passiveDescription": {
     "0": {
       "0": "HP is increased by 16%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%. This bonus is increased by 50% if the equipping character is from Liyue."

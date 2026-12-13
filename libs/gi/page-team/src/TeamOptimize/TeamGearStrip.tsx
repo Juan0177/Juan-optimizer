@@ -41,6 +41,7 @@ import {
   buildBeforeTc,
   previousBuildDatum,
 } from '../CharacterDisplay/Tabs/TabTheorycraft/buildBeforeTc'
+import { EquipTeamBuildsButton } from './EquipBuilds'
 import { MemberAvatar } from './MemberAvatar'
 import {
   focusSx,
@@ -115,6 +116,14 @@ export function TeamGearStrip({
   const optimizing = members.filter(
     (m) => !m.isTc && !keep.includes(m.characterKey)
   ).length
+  // (Equip builds: the members on "Use a build", the ones whose build shows here)
+  const usingBuilds = useMemo(
+    () =>
+      members
+        .filter((m) => m.isTc || keep.includes(m.characterKey))
+        .map((m) => m.characterKey),
+    [members, keep]
+  )
   const lockedTip = running
     ? t('gearStrip.locked', 'Builds are locked while Team optimize runs')
     : undefined
@@ -192,6 +201,11 @@ export function TeamGearStrip({
             ]}
           />
         )}
+        <EquipTeamBuildsButton
+          teamId={teamId}
+          only={usingBuilds}
+          locked={lockedTip}
+        />
         {actions}
         <IconButton
           size="small"

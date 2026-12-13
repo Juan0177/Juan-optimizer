@@ -73,7 +73,7 @@
   "burst": {
     "name": "Anka Kanadı Dizilişi",
     "description": {
-      "0": "Kanatlarını açmış bir anka kuşunu andıran bir hamle yaparak siyah taşları ayıklar ve <cryo>Buz Alan Hasarı</cryo> verir. Ayrıca yakınlarda bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> varsa bu tahtanın üzerine belirli sayıda <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Beyaz Taş</strong></tooltip> düşürür."
+      "0": "Kanatlarını açmış bir anka kuşunu andıran bir hamle yaparak siyah taşları ayıklar ve <cryo>Buz Alan Hasarı</cryo> verir. Ayrıca yakınlarda bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> varsa bu tahtanın üzerine belirli sayıda <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taş</strong></tooltip> düşürür."
     },
     "skillParams": {
       "0": "Beceri Hasarı",
@@ -127,7 +127,7 @@
     "description": {
       "0": "\"Aydınlanma Günlükleri: Karşılaşma Aramak\" tamamlandıktan sonra Qingping bir <strong>Derin Yin</strong> karakteri olarak kabul edilir.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>{LINK#}İnce Öngörü</tooltip></strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
       "3": "<br/>",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> güçlendirmeleri etkinken, diğer tüm Aydınlanmış grup üyeleri bu etkilerin %75'ini elde eder."
     }

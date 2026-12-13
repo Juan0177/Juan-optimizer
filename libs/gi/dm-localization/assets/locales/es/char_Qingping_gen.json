@@ -73,7 +73,7 @@
   "burst": {
     "name": "Ímpetu de las alas del fénix",
     "description": {
-      "0": "Mueve las fichas con la fuerza del aleteo del fénix para capturar las fichas negras e <cryo>infligir Daño Cryo en el AdE</cryo>. Si en las cercanías hay un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>, colocará en él varias <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>fichas blancas</strong></tooltip>."
+      "0": "Mueve las fichas con la fuerza del aleteo del fénix para capturar las fichas negras e <cryo>infligir Daño Cryo en el AdE</cryo>. Si en las cercanías hay un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>, colocará en él varias <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>fichas blancas</strong></tooltip>."
     },
     "skillParams": {
       "0": "Daño de habilidad",

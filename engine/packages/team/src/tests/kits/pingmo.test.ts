@@ -118,5 +118,50 @@ describe('Pingmo formulas', () => {
     )
     expect(read(t, 'Xiao', attack, 'atk_')).toBeCloseTo(0.3, 6)
     expect(read(t, 'Bennett', attack, 'atk_')).toBe(0)
+    // (all seven elements, not Physical)
+    expect(read(t, 'Bennett', attack, 'physical_dmg_')).toBe(0)
+  })
+
+  it('Cleansing uses her ATK up to 2,500, 3,000 at C1', () => {
+    const cleansingInc = (constellation: number) => {
+      const { database, teamId } = team(constellation)
+      return attackHitData(database, teamId, 'F', {
+        characterKey: 'Pingmo',
+        attack: {
+          path: ['normal', '0'],
+          hits: 1,
+          hitMode: 'hit',
+          onField: 'Pingmo',
+          states: [st('Pingmo', 'cleansing')],
+        },
+        bonusStats: { Pingmo: { atk: 5000 } },
+      })!.target.get({
+        operation: 'read',
+        path: ['total', 'normal_dmgInc'],
+      } as never).value as number
+    }
+    expect(cleansingInc(0)).toBeCloseTo(skill[2][9] * 2500, 6)
+    expect(cleansingInc(1)).toBeCloseTo(skill[2][9] * 3000, 6)
+  })
+
+  it('C6: +100% CRIT DMG to whoever gains Cleansing, so the party only with Accord', () => {
+    const t = team(6)
+    const critDMG = (who: CharacterKey, states: ReturnType<typeof st>[]) =>
+      read(
+        t,
+        who,
+        {
+          path: ['normal', '0'],
+          hits: 1,
+          hitMode: 'hit',
+          states: [...states, st('Pingmo', 'c6Cleansing')],
+        },
+        'critDMG_'
+      )
+    expect(critDMG('Bennett', enlightened) - critDMG('Bennett', [])).toBeCloseTo(
+      1,
+      6
+    )
+    expect(critDMG('Pingmo', []) - 0.5 - 0.384).toBeCloseTo(1, 6)
   })
 })

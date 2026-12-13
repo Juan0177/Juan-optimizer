@@ -73,7 +73,7 @@
   "burst": {
     "name": "봉익세",
     "description": {
-      "0": "마치 봉황이 날개를 펼치는 듯한 기세로 흑돌을 잡아내고, <cryo>얼음 원소 범위 피해</cryo>를 준다. 주변에 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip>이 있는 경우, 그 위에 <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>백돌</strong></tooltip>을 몇 개 더 놓는다"
+      "0": "마치 봉황이 날개를 펼치는 듯한 기세로 흑돌을 잡아내고, <cryo>얼음 원소 범위 피해</cryo>를 준다. 주변에 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip>이 있는 경우, 그 위에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>을 몇 개 더 놓는다"
     },
     "skillParams": {
       "0": "스킬 피해",

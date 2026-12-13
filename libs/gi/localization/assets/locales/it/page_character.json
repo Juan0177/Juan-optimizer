@@ -166,5 +166,9 @@
   "newBadge": "Nuovo",
   "newBadgeUpper": "NUOVO",
   "mTargetDeleteConfirm": "Vuoi davvero eliminare «{{name}}»?",
-  "mTargetDuplicateSuffix": "(copia)"
+  "mTargetDuplicateSuffix": "(copia)",
+  "unequipArtifacts": "Togli i manufatti",
+  "unequipArtifactsTip": "Sposta nell'inventario tutti i manufatti che il personaggio indossa, come quando si equipaggia un'altra squadra. L'arma resta: un personaggio ne tiene sempre una.",
+  "unequipArtifactsDone_one": "{{count}} manufatto tolto",
+  "unequipArtifactsDone_other": "{{count}} manufatti tolti"
 }

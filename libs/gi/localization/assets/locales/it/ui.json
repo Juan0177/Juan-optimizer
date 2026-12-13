@@ -115,7 +115,8 @@
     "onGitHub": "Versione su GitHub",
     "open": "Novità della versione",
     "title": "Novità della versione",
-    "whatsNew": "Cosa c'è di nuovo"
+    "whatsNew": "Cosa c'è di nuovo",
+    "older": "Mostra le versioni precedenti"
   },
   "characterOptimizers": "Ottimizzatori dei personaggi",
   "faq": "Domande frequenti",

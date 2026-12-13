@@ -1,4 +1,3 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -7,7 +6,7 @@ import {
   useBuild,
   useDatabase,
 } from '@genshin-optimizer/gi/db-ui'
-import { EquipBuildModal, showUndoToast } from '@genshin-optimizer/gi/ui'
+import { showUndoToast } from '@genshin-optimizer/gi/ui'
 import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
 import { alpha, Box, Button, Typography } from '@mui/material'
@@ -15,6 +14,7 @@ import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildKindIcon, buildKindColor } from '../../../BuildSwitcher'
 import { uniqueName } from '../../../buildNames'
+import { useEquipBuilds } from '../../../TeamOptimize/EquipBuilds'
 
 /**
  * What the equipment below changes: the character's equipped build (pieces move between
@@ -32,7 +32,8 @@ export function EquipmentScopeBar() {
     character: { key: characterKey, equippedArtifacts, equippedWeapon },
   } = useContext(CharacterContext)
   const build = useBuild(buildType === 'real' ? buildId : '')
-  const [equipOpen, onEquipOpen, onEquipClose] = useBoolState()
+  const only = useMemo(() => [characterKey], [characterKey])
+  const equip = useEquipBuilds(teamId, only, true)
   const otherTeams = useMemo(
     () =>
       build
@@ -71,19 +72,6 @@ export function EquipmentScopeBar() {
       detail: t('scope.snapshotDetail', 'Find it under Saved builds'),
       undo: () => database.builds.remove(id),
     })
-  }
-  const equip = () => {
-    if (!build) return
-    const location = charKeyToLocCharKey(characterKey)
-    for (const [slotKey, id] of Object.entries(build.artifactIds)) {
-      if (id) database.arts.set(id, { location })
-      else {
-        const old = equippedArtifacts[slotKey as keyof typeof equippedArtifacts]
-        if (old && database.arts.get(old))
-          database.arts.set(old, { location: '' })
-      }
-    }
-    if (build.weaponId) database.weapons.set(build.weaponId, { location })
   }
 
   return (
@@ -156,21 +144,14 @@ export function EquipmentScopeBar() {
             size="small"
             color="inherit"
             startIcon={<CheckroomIcon />}
-            onClick={onEquipOpen}
-            disabled={!build.weaponId}
+            onClick={equip.open}
+            disabled={!equip.pending}
           >
-            {t('scope.equip', 'Equip this build')}
+            {equip.pending
+              ? t('scope.equip', 'Equip this build')
+              : t('scope.worn', 'Equipped')}
           </Button>
-          <EquipBuildModal
-            currentName={t('build:buildRealCard.copy.equipped', 'Equipped')}
-            currentWeaponId={equippedWeapon}
-            currentArtifactIds={equippedArtifacts}
-            newWeaponId={build.weaponId}
-            newArtifactIds={build.artifactIds}
-            show={equipOpen}
-            onEquip={equip}
-            onHide={onEquipClose}
-          />
+          {equip.dialog}
         </>
       ) : (
         <Button

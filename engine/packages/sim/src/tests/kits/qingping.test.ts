@@ -63,11 +63,16 @@ describe('Qingping', () => {
     expect(caps[0].t).toBe(oz[5] + 20)
   })
 
-  it('her Burst drops 4 White Stones (Lv. 10) on the board, and the next Capture is Wake-Up Call', () => {
+  it('her Burst drops 4 White Stones (Lv. 10) on the board, its hit one more, and the next Capture is Wake-Up Call', () => {
     const sim = run('Qingping E Q', ['Qingping'])
     const caps = captures(sim)
     expect(caps.length).toBe(1)
     expect(caps[0].path).toEqual(['passive2', 'captureBlackDmg'])
+    // (one Subtle Foresight stack per stone, whichever buff each draws)
+    const stacks = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks'].map(
+      (c) => Math.max(0, ...stateWindows(sim, c).map(([, , v]) => +v))
+    )
+    expect(stacks.reduce((a, b) => a + b, 0)).toBe(5)
   })
 
   it('Subtle Foresight gains a random buff per White Stone, at most 4 of each without Accord, until the board ends', () => {
@@ -77,10 +82,23 @@ describe('Qingping', () => {
     const all = conds.flatMap((c) => stateWindows(sim, c))
     expect(all.length).toBeGreaterThan(0)
     expect(all.every(([, , v]) => +v >= 1 && +v <= 4)).toBe(true)
-    // (C1: the board lasts 21 s)
-    expect(Math.max(...all.map(([, end]) => end))).toBeLessThanOrEqual(
-      skill.t + 21 * 60
+    // (C1: the board lasts 21 s, its stacks to the frame)
+    expect(Math.max(...all.map(([, end]) => end))).toBe(skill.t + 21 * 60)
+  })
+
+  it('C2 stacks once per Capture, up to 3, and a new board starts over', () => {
+    const sim = run(
+      `Qingping E Q ${'N3 '.repeat(14)}E N3 N3 N3 N3 N3 N3`,
+      ['Qingping'],
+      2
     )
+    const [, board2] = hitsOf(sim, 'Qingping', 'skill.dmg').map((h) => h.t)
+    const values = stateWindows(sim, 'c2Stacks')
+    expect(captures(sim).filter((h) => h.t < board2).length).toBeGreaterThan(3)
+    expect(
+      values.filter(([start]) => start < board2).map(([, , v]) => v)
+    ).toEqual(['1', '2', '3'])
+    expect(values.find(([start]) => start >= board2)?.[2]).toBe('1')
   })
 
   it('C1 drops a White Stone every 3 s; C2 stacks up to 3; C4 restores 5 Energy once per 6 s', () => {

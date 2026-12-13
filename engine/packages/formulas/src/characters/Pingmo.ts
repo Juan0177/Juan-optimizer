@@ -305,7 +305,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     normal_dmgInc: c6_normal_dmgInc,
   },
   infusion: {
-    nonOverridableSelf: c6Infusion,
+    overridableSelf: c6Infusion,
   },
   teamBuff: {
     premod: {
