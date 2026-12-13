@@ -164,11 +164,15 @@ export function releasedOnlyPlugin(
         return changed ? { code: JSON.stringify(data), map: null } : null
       }
       if (!/\.(ts|tsx)$/.test(path)) return null
+      // a kit-updated character's icons: without the beta talents' art
+      const assetChar = /\/assets\/src\/gen\/chars\/(\w+)\/index\.ts$/.exec(path)
+      const kitUpdated = (beta.kitUpdates ?? []).includes(assetChar?.[1] ?? '')
       let out = code
         .split('\n')
         .filter((line) => {
           const m = importLine.exec(line) ?? entryLine.exec(line)
-          if (m && keys.has(m[1])) return false
+          if (m && (keys.has(m[1]) || (kitUpdated && BETA_KIT_TEXT.has(m[1]))))
+            return false
           const k = keyedLine.exec(line)
           return !(k && isBeta(k[1]) && balanced(k[2]))
         })

@@ -12,7 +12,7 @@ import constellation4 from './UI_Talent_S_Keqing_03.png'
 import constellation6 from './UI_Talent_S_Keqing_04.png'
 import passive1 from './UI_Talent_S_Keqing_05.png'
 import passive2 from './UI_Talent_S_Keqing_06.png'
-import lockedPassive from './UI_Talent_S_Keqing_07.png'
+import lockedPassive from './UI_Talent_S_Keqing_08.png'
 import constellation3 from './UI_Talent_U_Keqing_01.png'
 import constellation5 from './UI_Talent_U_Keqing_02.png'
 

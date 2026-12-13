@@ -1,6 +1,6 @@
 // This is a generated index file.
-import icon from './UI_EquipIcon_Pole_GeoContract.png'
-import awakenIcon from './UI_EquipIcon_Pole_GeoContract_Awaken.png'
+import icon from './UI_EquipIcon_Pole_Jiegui.png'
+import awakenIcon from './UI_EquipIcon_Pole_Jiegui_Awaken.png'
 
 const data = {
   awakenIcon,
