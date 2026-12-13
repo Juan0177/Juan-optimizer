@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-13 19:11 +05:30 · pending · formulas: Ganyu's Enlightened C1 display (`c1FieldBloom_dmg_disp`) has its own row (unit %), not the `all_dmg_` path: the sheet's "Frostflake Arrow Bloom DMG Bonus" name was filed under `all_dmg_` in `infoManager`, so every DMG Bonus on the site read as it (player report: Furina's Fanfare); sheets sheetNames.test checks no sheet names a stat path
 - 2026-12-13 16:42 +05:30 · 117f38e9 · formulas: Pingmo's C6 Hydro infusion is overridable (`overridableSelf`): its text has no "cannot be overridden", as Kazuha's C6; team pingmo.test pins Cleansing's ATK cap (2,500, C1 3,000), A4 skipping Physical and C6's +100% CRIT DMG receivers
 - 2026-12-13 16:42 +05:30 · f975622c · sim: Qingping's assumptions written out (the Burst's own hit drops a White Stone on the active 1.5 s cooldown, so 5 at Lv. 10; C2's stack comes with every Capture, the first included); qingping.test pins the 5 stones, C1's 21 s board to the frame and C2's 3-stack cap reset per board
 - 2026-12-13 16:15 +05:30 · f485413e · formulas: Zhongli's Enlightened C2 (Accord, +50% DMG while protected by a Jade Shield) goes to the active character only, whom the shield protects (as Xinyan's A4 and Citlali's C2), not to off-field members (`c2_all_dmg_disp` for the sheet); team geo.test
