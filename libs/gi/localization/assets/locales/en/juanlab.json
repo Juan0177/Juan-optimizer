@@ -140,6 +140,19 @@
     },
     "entries": [
       {
+        "date": "2026-12-14",
+        "title": "Update to Stellar Optimizer 1.84.2",
+        "summary": "Stellar Optimizer 1.84.2 arrives: a fix for Enlightened Xiao in the 7.4 beta.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**7.4 beta**: Enlightened Xiao's C2 now gets its CRIT DMG stacks from Bane of All Evil's HP drain, and his C6 lets him use his Skill freely for 1 s after a Feathered Fight stack is spent."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-13",
         "title": "Update to Stellar Optimizer 1.84.1",
         "summary": "Stellar Optimizer 1.84.1 arrives: an Equip button that puts saved builds on characters (one member or the whole team, with a preview and Undo), Unequip artifacts in the character editor, KQM's Custom for a single member, and fixes for Hu Tao, Pingmo, Ganyu and the team page.",

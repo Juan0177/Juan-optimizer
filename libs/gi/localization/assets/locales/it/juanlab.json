@@ -140,6 +140,19 @@
     },
     "entries": [
       {
+        "date": "2026-12-14",
+        "title": "Aggiornamento a Stellar Optimizer 1.84.2",
+        "summary": "Arriva Stellar Optimizer 1.84.2: una correzione per Xiao Illuminato nella beta 7.4.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Beta 7.4**: le cariche di DAN CRIT della C2 di Xiao Illuminato arrivano dalla perdita di PS di Castigo di ogni male, e la sua C6 gli lascia usare l'abilità elementale senza ricarica per 1 s dopo aver consumato una carica di Feathered Fight."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-13",
         "title": "Aggiornamento a Stellar Optimizer 1.84.1",
         "summary": "Arriva Stellar Optimizer 1.84.1: un pulsante Equipaggia per mettere le build salvate ai personaggi (uno o tutta la squadra, con anteprima e Annulla), Togli i manufatti nell'editor del personaggio, il Personalizzato di KQM per un solo membro e correzioni per Hu Tao, Pingmo, Ganyu e la pagina della squadra.",

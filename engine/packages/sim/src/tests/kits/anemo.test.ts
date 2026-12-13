@@ -1186,6 +1186,54 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
     expect(c1.map((h) => [h.t, h.path[2]])).toEqual([[lp[0], '30']])
   })
 
+  it("C2: Bane of All Evil's HP drain is DMG he takes, a 25% CRIT DMG stack each drain (15 s, up to 3)", () => {
+    // (a player report: in game the drain gives him the stacks)
+    const sim = play('Xiao Q W2 J LP W25', ['Xiao'], { cons: { Xiao: 2 } })
+    const q = sim.actions.find(
+      (a) => a.characterKey === 'Xiao' && a.text === 'Q'
+    )!
+    const stacks = (t: number) =>
+      sim.buffWindows.find(
+        (w) => w.path[1] === 'c2CritStack' && w.start <= t && t < w.end
+      )?.value ?? ''
+    // drains each second from 117 frames on, the last at 897; each stack lasts 900 frames
+    expect(
+      [116, 117, 177, 237, 897, 1676, 1677, 1737, 1797].map((d) =>
+        stacks(q.start + d)
+      )
+    ).toEqual(['', '1', '2', '3', '3', '3', '2', '1', ''])
+    // (his plunge in Bane lands with stacks up)
+    const plunge = sim.hits.find((h) => h.label === 'Low Plunge')!
+    expect(stacks(plunge.t)).not.toBe('')
+    // (below C2: none)
+    expect(
+      play('Xiao Q W2', ['Xiao'], { cons: { Xiao: 1 } }).buffWindows.filter(
+        (w) => w.path[1] === 'c2CritStack'
+      )
+    ).toEqual([])
+  })
+
+  it('C6: for 1 s after Feathered Fight is spent his Skill ignores its cooldown (no charge used)', () => {
+    const skillsAfter = (cons: number) => {
+      const sim = play('Xiao E Q J LP E E E E W1', ['Xiao', 'Xianyun'], {
+        cons: { Xiao: cons },
+      })
+      const lp = impacts(sim)[0]
+      return sim.actions
+        .filter(
+          (a) => a.characterKey === 'Xiao' && a.text === 'E' && a.start > lp
+        )
+        .map((a) => a.start)
+    }
+    // (C6: two free in that second, then its charge and one of his own: no wait)
+    const c6 = skillsAfter(6)
+    expect(c6).toHaveLength(4)
+    expect(c6[3] - c6[0]).toBeLessThan(120)
+    // (C5, three charges and none given: the fourth waits for a charge)
+    const c5 = skillsAfter(5)
+    expect(c5[3] - c5[0]).toBeGreaterThan(300)
+  })
+
   it('Grand Accord: 50 Energy once per combat as the party gains it', () => {
     const sim = play('Xianyun E -> Xiao E Q W5 -> Xianyun E -> Xiao E W1', [
       'Xiao',
@@ -1565,7 +1613,8 @@ describe('Xiao (kqmsim internal/characters/xiao)', () => {
   })
 
   it('a plunge with no jump before it is noted: the jump is written (J HP), never implied', () => {
-    const note = 'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
+    const note =
+      'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
     expect(play('Xiao Q HP W1', ['Xiao']).notes).toContain(note)
     expect(play('Xiao Q J HP N1 J LP W1', ['Xiao']).notes).not.toContain(note)
   })
