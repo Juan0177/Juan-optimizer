@@ -35,6 +35,7 @@ import { openBuildStudio } from '../CharacterDisplay/BuildStudio'
 import { EnemyCard } from '../Enemy/EnemyCard'
 import { ellipsisSx, fieldButtonSx } from '../fieldButtonSx'
 import { LoadoutDropdown } from '../LoadoutDropdown'
+import { EquipTeamBuildsButton } from '../TeamOptimize/EquipBuilds'
 import { ResonanceDisplay } from './ResonanceDisplay'
 import { TeammateDisplay } from './TeamComponents'
 
@@ -279,17 +280,20 @@ function TeamEditor({
               </Box>
             }
             action={
-              <Button
-                size="small"
-                variant="contained"
-                color="secondary"
-                startIcon={<Filter4Icon />}
-                onClick={() => setShowMultiSelect(true)}
-                // the page's main action while the team is still empty
-                sx={hasMembers ? undefined : giCtaSx}
-              >
-                {tk('quickSetup')}
-              </Button>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <EquipTeamBuildsButton teamId={teamId} />
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="secondary"
+                  startIcon={<Filter4Icon />}
+                  onClick={() => setShowMultiSelect(true)}
+                  // the page's main action while the team is still empty
+                  sx={hasMembers ? undefined : giCtaSx}
+                >
+                  {tk('quickSetup')}
+                </Button>
+              </Box>
             }
           >
             {t('teamSettings.title')}

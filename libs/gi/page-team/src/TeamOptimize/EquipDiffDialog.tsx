@@ -1,4 +1,4 @@
-import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSlotKey,
@@ -36,6 +36,7 @@ import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   type EquipGearChange,
+  type EquipSource,
   equipChanges,
   equipTeamResult,
   planTeamEquip,
@@ -47,20 +48,30 @@ import { hairline, numSx, tokens, type } from './ui'
 
 /**
  * Equip, looked at first: per member what it gets (the members to equip ticked), what each other
- * character ends up with, a backup of their gear, and who gets a weapon two results share
+ * character ends up with, a backup of their gear, and who gets a weapon two results share. Of a
+ * Team optimize result, or (`builds`) of the members' saved builds, which they keep using.
  */
 export function EquipDiffDialog({
   teamId,
   result,
+  builds = false,
+  only,
+  single = false,
   open,
   onClose,
   onEquipped,
 }: {
   teamId: string
-  result: TeamOptResult
+  result: EquipSource
+  /** `result` is the members' saved builds (`teamBuildsEquip`) */
+  builds?: boolean
+  /** The members it may equip (absent: all) */
+  only?: readonly CharacterKey[]
+  /** One member's build, from its own page: nothing to choose, nothing left out */
+  single?: boolean
   open: boolean
   onClose: () => void
-  onEquipped: () => void
+  onEquipped: (members: number) => void
 }) {
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true })
@@ -86,6 +97,9 @@ export function EquipDiffDialog({
         <DiffContent
           teamId={teamId}
           result={result}
+          builds={builds}
+          only={only}
+          single={single}
           titleId={titleId}
           onClose={onClose}
           onEquipped={onEquipped}
@@ -98,21 +112,30 @@ export function EquipDiffDialog({
 function DiffContent({
   teamId,
   result,
+  builds,
+  only,
+  single,
   titleId,
   onClose,
   onEquipped,
 }: {
   teamId: string
-  result: TeamOptResult
+  result: EquipSource
+  builds: boolean
+  only?: readonly CharacterKey[]
+  single: boolean
   titleId: string
   onClose: () => void
-  onEquipped: () => void
+  onEquipped: (members: number) => void
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const team = useTeam(teamId)
+  const keepLoadouts = builds
   const [initial] = useState(() =>
-    equipChanges(database, teamId, result).map((m) => m.characterKey)
+    equipChanges(database, teamId, result, { keepLoadouts })
+      .map((m) => m.characterKey)
+      .filter((key) => !only || only.includes(key))
   )
   const [selected, setSelected] = useState<readonly CharacterKey[]>(initial)
   const [keepers, setKeepers] = useState<Record<string, CharacterKey>>({})
@@ -122,16 +145,43 @@ function DiffContent({
       planTeamEquip(database, teamId, result, {
         members: selected,
         weaponKeepers: keepers,
+        keepLoadouts,
       }),
-    [database, teamId, result, selected, keepers, team]
+    [database, teamId, result, selected, keepers, keepLoadouts, team]
   )
   // every member Equip could change, ticked or not (a weapon two share: as it is kept now)
   const candidates = useMemo(
     () =>
-      equipChanges(database, teamId, result, { weaponKeepers: keepers }).map(
-        (m) => m.characterKey
-      ),
-    [database, teamId, result, keepers]
+      equipChanges(database, teamId, result, {
+        weaponKeepers: keepers,
+        keepLoadouts,
+      })
+        .map((m) => m.characterKey)
+        .filter((key) => !only || only.includes(key)),
+    [database, teamId, result, keepers, keepLoadouts, only]
+  )
+  // the saved builds: each member's build name, and the members left out (and why)
+  const members = useMemo(
+    () => (builds ? teamOptMembers(database, teamId) : []),
+    [database, teamId, builds, team]
+  )
+  const buildName = (key: CharacterKey) => {
+    const datum = members.find((m) => m.characterKey === key)?.loadoutDatum
+    return datum?.buildType === 'real' && datum.buildId
+      ? database.builds.get(datum.buildId)?.name
+      : undefined
+  }
+  const left =
+    builds && !single
+      ? leftOut(
+          members.filter((m) => !only || only.includes(m.characterKey)),
+          candidates
+        )
+      : undefined
+  // (a piece two ticked members' builds share: the later one in the team ends up with it)
+  const sharedPieces = useMemo(
+    () => sharedArtifacts(result, builds ? plan.members : []),
+    [builds, result, plan]
   )
   const shared = useMemo(
     () => sharedWeaponCopies(database, teamId, result, keepers),
@@ -148,6 +198,7 @@ function DiffContent({
     equipTeamResult(database, teamId, result, {
       members: selected,
       weaponKeepers: keepers,
+      keepLoadouts,
       ...(backup &&
         plan.displaced.length && {
           backupName: t('equipDiff.backupName', {
@@ -156,7 +207,7 @@ function DiffContent({
           }),
         }),
     })
-    onEquipped()
+    onEquipped(plan.members.length)
     onClose()
   }
   const count = plan.members.length
@@ -175,7 +226,11 @@ function DiffContent({
       >
         <CheckroomIcon sx={{ color: 'text.secondary' }} />
         <Typography id={titleId} component="h2" sx={{ ...type.title, flex: 1 }}>
-          {t('equipDiff.title', 'Equip the result')}
+          {!builds
+            ? t('equipDiff.title', 'Equip the result')
+            : single
+              ? t('equipDiff.titleBuild', 'Equip this build')
+              : t('equipDiff.titleBuilds', 'Equip the team’s builds')}
         </Typography>
         <IconButton
           onClick={onClose}
@@ -189,17 +244,26 @@ function DiffContent({
       >
         <Box sx={{ display: 'grid', gap: 1 }}>
           <SectionLabel
-            tip={t(
-              'equipDiff.membersTip',
-              'Each ticked member equips the result’s artifacts and weapon. A member on a saved build switches to Equipped; the saved build is kept.'
-            )}
+            tip={
+              builds
+                ? t(
+                    'equipDiff.membersTipBuilds',
+                    'Each ticked member puts on its saved build’s artifacts and weapon, taken from whoever wears them. It stays on that saved build.'
+                  )
+                : t(
+                    'equipDiff.membersTip',
+                    'Each ticked member equips the result’s artifacts and weapon. A member on a saved build switches to Equipped; the saved build is kept.'
+                  )
+            }
           >
-            {t('equipDiff.members', {
-              defaultValue_one: '{{count}} of {{total}} members',
-              defaultValue_other: '{{count}} of {{total}} members',
-              count,
-              total: candidates.length,
-            })}
+            {single
+              ? t('equipDiff.single', 'What it puts on')
+              : t('equipDiff.members', {
+                  defaultValue_one: '{{count}} of {{total}} members',
+                  defaultValue_other: '{{count}} of {{total}} members',
+                  count,
+                  total: candidates.length,
+                })}
           </SectionLabel>
           {candidates.map((key) => {
             const change = plan.members.find((m) => m.characterKey === key)
@@ -209,31 +273,43 @@ function DiffContent({
                 key={key}
                 characterKey={key}
                 checked={!!change}
-                onToggle={() => toggle(key)}
+                onToggle={single ? undefined : () => toggle(key)}
                 change={change}
                 note={
-                  change?.fromSaved
-                    ? t(
-                        'equipDiff.fromSaved',
-                        'Switches from its saved build to Equipped'
-                      )
-                    : undefined
+                  builds
+                    ? buildName(key)
+                    : change?.fromSaved
+                      ? t(
+                          'equipDiff.fromSaved',
+                          'Switches from its saved build to Equipped'
+                        )
+                      : undefined
                 }
                 shared={
-                  keeper && (
-                    <SharedWeapon
-                      keeper={keeper}
-                      onGive={() => {
-                        const weaponId = result.weapons?.[key]
-                        if (weaponId)
-                          setKeepers((k) => ({ ...k, [weaponId]: key }))
-                      }}
-                    />
-                  )
+                  <>
+                    {keeper && (
+                      <SharedWeapon
+                        keeper={keeper}
+                        onGive={() => {
+                          const weaponId = result.weapons?.[key]
+                          if (weaponId)
+                            setKeepers((k) => ({ ...k, [weaponId]: key }))
+                        }}
+                      />
+                    )}
+                    {sharedPieces.get(key)?.map(({ slotKey, keeper }) => (
+                      <SharedPiece
+                        key={slotKey}
+                        slotKey={slotKey}
+                        keeper={keeper}
+                      />
+                    ))}
+                  </>
                 }
               />
             )
           })}
+          {left && <LeftOut left={left} />}
         </Box>
         {!!plan.displaced.length && (
           <Box sx={{ display: 'grid', gap: 1 }}>
@@ -293,11 +369,13 @@ function DiffContent({
           onClick={equip}
           sx={count ? giCtaSx : undefined}
         >
-          {t('equipDiff.confirm', {
-            defaultValue_one: 'Equip {{count}} member',
-            defaultValue_other: 'Equip {{count}} members',
-            count,
-          })}
+          {single
+            ? t('equipDiff.confirmBuild', 'Equip this build')
+            : t('equipDiff.confirm', {
+                defaultValue_one: 'Equip {{count}} member',
+                defaultValue_other: 'Equip {{count}} members',
+                count,
+              })}
         </Button>
       </DialogActions>
     </>
@@ -345,7 +423,8 @@ function MemberDiff({
 }: {
   characterKey: CharacterKey
   checked: boolean
-  onToggle: () => void
+  /** absent: the one member, nothing to choose */
+  onToggle?: () => void
   change?: EquipGearChange
   note?: string
   shared?: ReactNode
@@ -365,15 +444,17 @@ function MemberDiff({
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Checkbox
-          size="small"
-          checked={checked}
-          onChange={onToggle}
-          inputProps={{
-            'aria-label': t('equipDiff.equipMember', 'Equip this member'),
-          }}
-          sx={{ p: 0.5, ml: -0.5 }}
-        />
+        {onToggle && (
+          <Checkbox
+            size="small"
+            checked={checked}
+            onChange={onToggle}
+            inputProps={{
+              'aria-label': t('equipDiff.equipMember', 'Equip this member'),
+            }}
+            sx={{ p: 0.5, ml: -0.5 }}
+          />
+        )}
         <MemberAvatar characterKey={characterKey} size={28} />
         <Typography sx={{ fontSize: 14, fontWeight: 650, flex: 1 }} noWrap>
           <CharacterName characterKey={characterKey} gender={gender} />
@@ -609,6 +690,125 @@ function SharedWeapon({
       <Button size="small" color="inherit" onClick={onGive}>
         {t('equipDiff.giveHere', 'Give it to this member')}
       </Button>
+    </Box>
+  )
+}
+
+/** The team's members Equip leaves out of the saved builds' Equip, by why */
+function leftOut(
+  members: ReturnType<typeof teamOptMembers>,
+  candidates: readonly CharacterKey[]
+) {
+  const out = members.filter((m) => !candidates.includes(m.characterKey))
+  return {
+    worn: out
+      .filter((m) => !m.isTc && m.loadoutDatum.buildType === 'real')
+      .map((m) => m.characterKey),
+    equipped: out
+      .filter((m) => !m.isTc && m.loadoutDatum.buildType !== 'real')
+      .map((m) => m.characterKey),
+    noGear: out.filter((m) => m.isTc).map((m) => m.characterKey),
+  }
+}
+
+/**
+ * Per ticked member, the pieces its saved build shares with a later ticked member's: who ends up
+ * with each (Equip puts them on in team order, so the later member takes it)
+ */
+function sharedArtifacts(
+  result: EquipSource,
+  members: readonly { characterKey: CharacterKey }[]
+) {
+  const users = new Map<string, CharacterKey[]>()
+  const slots = new Map<string, ArtifactSlotKey>()
+  for (const { characterKey } of members)
+    for (const [slotKey, id] of Object.entries(
+      result.builds[characterKey] ?? {}
+    ) as [ArtifactSlotKey, string | undefined][]) {
+      if (!id) continue
+      users.set(id, [...(users.get(id) ?? []), characterKey])
+      slots.set(id, slotKey)
+    }
+  const shared = new Map<
+    CharacterKey,
+    { slotKey: ArtifactSlotKey; keeper: CharacterKey }[]
+  >()
+  for (const [id, keys] of users) {
+    if (keys.length < 2) continue
+    const keeper = keys[keys.length - 1]
+    for (const key of keys.slice(0, -1))
+      shared.set(key, [
+        ...(shared.get(key) ?? []),
+        { slotKey: slots.get(id)!, keeper },
+      ])
+  }
+  return shared
+}
+
+/** A piece a member's saved build shares with another ticked member's, who ends up with it */
+function SharedPiece({
+  slotKey,
+  keeper,
+}: {
+  slotKey: ArtifactSlotKey
+  keeper: CharacterKey
+}) {
+  const { t } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  return (
+    <Typography
+      sx={{
+        ...type.label,
+        fontSize: 12.5,
+        color: 'warning.light',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.5,
+        pl: { xs: 0, sm: 4.5 },
+      }}
+    >
+      <SlotIcon slotKey={slotKey} iconProps={{ sx: { fontSize: 16 } }} />
+      <span>
+        {t('equipDiff.sharedPiece', 'In this build and in the build of')}{' '}
+        <CharacterName characterKey={keeper} gender={gender} />
+        {t('equipDiff.sharedPieceKeeper', ', who ends up with it')}
+      </span>
+    </Typography>
+  )
+}
+
+/** The members a saved builds' Equip leaves out, and why */
+function LeftOut({ left }: { left: ReturnType<typeof leftOut> }) {
+  const { t } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  const names = (keys: readonly CharacterKey[]) =>
+    keys.map((key, i) => (
+      <span key={key}>
+        {i > 0 && ', '}
+        <CharacterName characterKey={key} gender={gender} />
+      </span>
+    ))
+  const lines = [
+    [left.worn, t('equipDiff.leftWorn', 'Already wearing their build')],
+    [left.equipped, t('equipDiff.leftEquipped', 'Using Equipped')],
+    [
+      left.noGear,
+      t(
+        'equipDiff.leftNoGear',
+        'On a saved build without gear (rolls or Direct stats)'
+      ),
+    ],
+  ] as const
+  if (!lines.some(([keys]) => keys.length)) return null
+  return (
+    <Box sx={{ display: 'grid', gap: 0.25, pl: 0.5 }}>
+      {lines.map(([keys, label]) =>
+        keys.length ? (
+          <Typography key={label} sx={{ ...type.label, fontSize: 12.5 }}>
+            {label}: {names(keys)}
+          </Typography>
+        ) : null
+      )}
     </Box>
   )
 }
