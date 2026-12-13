@@ -10,6 +10,8 @@ export {
 } from './enlightened'
 export { burstCycle, everyNthBursts, MAX_LOOPS } from './everyNth'
 export { isFrostbreathReaction } from './frostbreath'
+export type { GcsimConversion, GcsimNote } from './gcsimRotation'
+export { gcsimRotation, looksLikeGcsim } from './gcsimRotation'
 export {
   GEAR_KEYS,
   playsOwnRotation,
