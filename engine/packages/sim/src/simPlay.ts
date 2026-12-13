@@ -433,7 +433,7 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
-    const again = energy.skillsBefore(characterKey, action, actions)
+    const again = energy.skillsBefore(characterKey, action, actions, list, i)
     if (again.length)
       notes.add(
         `${characterKey} used E again while ${action.text} waited for Energy.`
