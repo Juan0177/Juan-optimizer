@@ -21,6 +21,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   evaluateTeamRotation,
+  teamOptCurrentSettings,
   teamOptPool,
   teamOptResultGear,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -33,11 +34,8 @@ import type {
 import {
   enemyHpStates,
   teamEnergyAuto,
-  teamOptCurrentWeapons,
   teamOptExtraBuffs,
   teamOptMembers,
-  teamStatFilters,
-  withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -3245,29 +3243,12 @@ function useCurrentEvaluation(
     if (!teamData) return undefined
     const teamOpt = latestTeamOpt.current
     const timer = setTimeout(() => {
-      const members = teamOptMembers(database, teamId)
-      // with what the team's energy weapons save each member
-      const statFilters = teamStatFilters(
-        Object.fromEntries(
-          members.map((m) => [
-            m.characterKey,
-            database.optConfigs.get(m.teamChar.optConfigId)?.statFilters ?? {},
-          ])
-        ),
-        teamOptCurrentWeapons(database, members),
-        teamOpt
+      const settings = teamOptCurrentSettings(
+        database,
+        teamId,
+        teamOpt,
+        attackStates
       )
-      const settings = {
-        arts: {},
-        attacks: withAttackStates(teamOpt.attacks, attackStates),
-        mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
-        statFilters,
-        onField: teamOpt.onField,
-        ...teamOptExtraBuffs(
-          teamOpt,
-          members.map((m) => m.characterKey)
-        ),
-      }
       setCurrent({
         evaluation: evaluateTeamRotation(database, teamId, gender, settings),
         settings,

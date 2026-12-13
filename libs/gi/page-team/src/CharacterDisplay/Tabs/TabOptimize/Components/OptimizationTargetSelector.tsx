@@ -53,6 +53,7 @@ export default function OptimizationTargetSelector({
         onClose={onClose}
         setTarget={setTargetHandler}
         showEmptyTargets={showEmptyTargets}
+        selected={optimizationTarget}
         {...targetSelectorModalProps}
       />
     </>

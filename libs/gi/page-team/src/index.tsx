@@ -47,6 +47,7 @@ import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
 import { BuildStudioHost } from './CharacterDisplay/BuildStudio'
 import Content from './CharacterDisplay/Content'
+import { RotationTargetProvider } from './CharacterDisplay/RotationTarget'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { TeamBuildCardButton } from './TeamBuildCardButton'
 import { TeamBuildsCardButton } from './TeamBuildsCardButton'
@@ -345,20 +346,22 @@ function InnerContent({ tab }: { tab?: string }) {
         <GraphContext.Provider value={graphContextValue}>
           <FormulaDataWrapper>
             <OptTargetWrapper>
-              <Routes>
-                <Route path=":characterKey">
-                  <Route
-                    path="*"
-                    index
-                    element={
-                      <Content
-                        key={`${characterKey}${loadoutDatum.teamCharId}${loadoutDatum.buildType === 'tc' ? loadoutDatum.buildTcId : loadoutDatum.buildId}`}
-                        tab={tab}
-                      />
-                    }
-                  />
-                </Route>
-              </Routes>
+              <RotationTargetProvider>
+                <Routes>
+                  <Route path=":characterKey">
+                    <Route
+                      path="*"
+                      index
+                      element={
+                        <Content
+                          key={`${characterKey}${loadoutDatum.teamCharId}${loadoutDatum.buildType === 'tc' ? loadoutDatum.buildTcId : loadoutDatum.buildId}`}
+                          tab={tab}
+                        />
+                      }
+                    />
+                  </Route>
+                </Routes>
+              </RotationTargetProvider>
             </OptTargetWrapper>
           </FormulaDataWrapper>
         </GraphContext.Provider>

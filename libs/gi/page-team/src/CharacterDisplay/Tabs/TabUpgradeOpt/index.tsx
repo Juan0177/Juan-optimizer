@@ -20,7 +20,7 @@ import {
   artSlotMainKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
-import { withForcedSet } from '@genshin-optimizer/gi/db'
+import { teamRotationScope, withForcedSet } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useDatabase,
@@ -67,6 +67,8 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { useRotationTarget, useRotationTargetName } from '../../RotationTarget'
+import { rotationDps, rotationRequirements } from '../../rotationTargetNodes'
 import ArtifactSetConfig from '../TabOptimize/Components/ArtifactSetConfig'
 import BonusStatsCard from '../TabOptimize/Components/BonusStatsCard'
 import MainStatSelectionCard from '../TabOptimize/Components/MainStatSelectionCard'
@@ -124,6 +126,12 @@ export default function TabUpopt() {
     upOptDefine,
     upOptDefineSubstats,
   } = optConfig
+  // the team's rotation as the target: its formulas once the page has worked them out
+  const rotation = useRotationTarget()
+  const rotationScope = teamRotationScope(optimizationTarget)
+  const rotationName = useRotationTargetName(rotationScope)
+  const rotationTarget = rotationScope ? rotation?.target : undefined
+  const rotationTime = rotation?.rotationTime ?? 1
   // the team page's data (same team, member and no overrides): not worked out a second time
   const { teamData } = useContext(DataContext)
   const teammateArtifactIds = useTeammateArtifactIds()
@@ -302,28 +310,32 @@ export default function TabUpopt() {
     )[characterKey]?.target.data[0]
     if (!workerData) return
     Object.assign(workerData, mergeData([workerData, dynamicData])) // Mark art fields as dynamic
-    const optimizationTargetNode = objPathValue(
-      workerData.display ?? {},
-      optimizationTarget
-    ) as NumNode | undefined
+    if (rotationScope && !rotationTarget) return
+    const optimizationTargetNode =
+      rotationScope && rotationTarget
+        ? rotationDps(rotationTarget, rotationScope, rotationTime, rotationName)
+        : (objPathValue(workerData.display ?? {}, optimizationTarget) as
+            | NumNode
+            | undefined)
     if (!optimizationTargetNode) return
 
-    const valueFilter: { value: NumNode; minimum: number }[] = Object.entries(
-      statFilters
-    ).flatMap(([pathStr, settings]) =>
-      settings
-        .filter((setting) => !setting.disabled)
-        .map((setting) => {
-          const filterNode: NumNode = objPathValue(
-            workerData.display ?? {},
-            JSON.parse(pathStr)
-          )
-          const infoResolved = filterNode?.info && resolveInfo(filterNode.info)
-          const minimum =
-            infoResolved?.unit === '%' ? setting.value / 100 : setting.value // TODO: Conversion
-          return { value: filterNode, minimum }
-        })
-    )
+    const valueFilter: { value: NumNode; minimum: number }[] = rotationTarget
+      ? rotationRequirements(rotationTarget)
+      : Object.entries(statFilters).flatMap(([pathStr, settings]) =>
+          settings
+            .filter((setting) => !setting.disabled)
+            .map((setting) => {
+              const filterNode: NumNode = objPathValue(
+                workerData.display ?? {},
+                JSON.parse(pathStr)
+              )
+              const infoResolved =
+                filterNode?.info && resolveInfo(filterNode.info)
+              const minimum =
+                infoResolved?.unit === '%' ? setting.value / 100 : setting.value // TODO: Conversion
+              return { value: filterNode, minimum }
+            })
+        )
 
     const respectsSetRules = setRulesPredicate(
       equippedArts,
@@ -426,6 +438,10 @@ export default function TabUpopt() {
     filteredArts,
     filterOption,
     equippedArts,
+    rotationScope,
+    rotationTarget,
+    rotationTime,
+    rotationName,
   ])
 
   /**

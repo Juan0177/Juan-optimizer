@@ -1,7 +1,8 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { isDev, objMap, toPercent } from '@genshin-optimizer/common/util'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
-import type { BuildTc } from '@genshin-optimizer/gi/db'
+import type { BuildTc, TeamRotationScope } from '@genshin-optimizer/gi/db'
+import { teamRotationScope } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useDatabase,
@@ -29,6 +30,7 @@ import { getSubstatValue } from '@genshin-optimizer/gi/util'
 import {
   getBuildTcArtifactData,
   getBuildTcWeaponData,
+  prod,
 } from '@genshin-optimizer/gi/wr'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import {
@@ -50,6 +52,12 @@ import useCompareData from '../../../useCompareData'
 import BonusStatsModal from '../../BonusStatsModal'
 import CompareBtn from '../../CompareBtn'
 import { CustomMultiTargetModal } from '../../CustomMultiTarget/CustomMultiTargetModal'
+import { useRotationTarget } from '../../RotationTarget'
+import {
+  buildTcDynValues,
+  onTopOf,
+  rotationRequirements,
+} from '../../rotationTargetNodes'
 import OptimizationTargetSelector from '../TabOptimize/Components/OptimizationTargetSelector'
 import StatFilterCard from '../TabOptimize/Components/StatFilterCard'
 import { SubstatValueCard } from '../TabUpgradeOpt/SubstatValueCard'
@@ -179,6 +187,9 @@ function ArtifactTheorycraft() {
   const { buildTc, setBuildTc } = useContext(BuildTcContext)
   const optConfig = useOptConfig(optConfigId)!
   const { optimizationTarget, statFilters } = optConfig
+  // the team's rotation as the target: Team optimize's formulas for this member
+  const rotation = useRotationTarget()
+  const rotationScope = teamRotationScope(optimizationTarget)
 
   const weaponTypeKey = getCharStat(characterKey).weaponType
 
@@ -231,6 +242,21 @@ function ArtifactTheorycraft() {
   const maxTotalRolls = useMemo(() => tcRollCapacity(buildTc), [buildTc])
   const usedRolls = useMemo(() => tcRollsUsed(buildTc), [buildTc])
 
+  /** The rotation's DPS and requirements with substats added on top of `buildTc` */
+  const rotationOnTopOf = (scope: TeamRotationScope, buildTc: BuildTc) => {
+    const target = rotation?.getTarget()
+    if (!target) return {}
+    const valueFilter = rotationRequirements(target)
+    const nodes = onTopOf(
+      [
+        prod(1 / rotation!.rotationTime, target[scope]),
+        ...target.constraints.map((c) => c.value),
+      ],
+      buildTcDynValues(buildTc)
+    )
+    return { nodes, valueFilter }
+  }
+
   const optimizeSubstats = (apply: boolean) => {
     if (!workerRef.current) return
     /**
@@ -247,12 +273,14 @@ function ArtifactTheorycraft() {
       getBuildTcWeaponData(buildTc)
     )
     if (!tempTeamData) return
-    const { nodes, valueFilter } = optimizeNodesForScaling(
-      tempTeamData,
-      characterKey,
-      optimizationTarget,
-      statFilters
-    )
+    const { nodes, valueFilter } = rotationScope
+      ? rotationOnTopOf(rotationScope, buildTc)
+      : optimizeNodesForScaling(
+          tempTeamData,
+          characterKey,
+          optimizationTarget,
+          statFilters
+        )
     if (!nodes || !valueFilter) return
     workerRef.current.postMessage({ buildTc, nodes, valueFilter })
     setNoDistribution(false)
@@ -425,6 +453,7 @@ function ArtifactTheorycraft() {
                 }}
                 targetSelectorModalProps={{
                   excludeSections: ['character', 'bonusStats', 'teamBuff'],
+                  rotationTargets: true,
                 }}
               />
             </CardContent>
