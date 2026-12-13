@@ -1,0 +1,22 @@
+{
+  "name": "Senjata: Polearm",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "HP +16%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 0,7%, hingga maksimum 28%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+    },
+    "1": {
+      "0": "HP +20%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 0,875%, hingga maksimum 35%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+    },
+    "2": {
+      "0": "HP +24%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,05%, hingga maksimum 42%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+    },
+    "3": {
+      "0": "HP +28%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,225%, hingga maksimum 49%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+    },
+    "4": {
+      "0": "HP +32%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,4%, hingga maksimum 56%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+    }
+  }
+}

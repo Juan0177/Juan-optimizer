@@ -7,6 +7,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { Cooldowns } from '../../cooldowns'
+import { betaKits } from '../../enlightened'
 import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
@@ -1143,6 +1144,62 @@ describe('Xiao Cons', () => {
   })
 })
 
+describe('Xiao (Enlightened, 7.4 beta text)', () => {
+  const feathered = (sim: ReturnType<typeof play>) =>
+    sim.hits.filter((h) => h.path[0] === 'lockedPassive').map((h) => h.t)
+  const impacts = (sim: ReturnType<typeof play>) =>
+    sim.hits
+      .filter((h) => h.characterKey === 'Xiao' && h.path[0] === 'plunging')
+      .map((h) => h.t)
+
+  it('Accord: E and Q each give a Feathered Fight stack; an Anemo plunge impact spends one for a 450% hit', () => {
+    const sim = play('Xiao E Q J LP J LP J LP W1', ['Xiao', 'Xianyun'])
+    const lp = impacts(sim)
+    expect(lp).toHaveLength(3)
+    expect(feathered(sim)).toEqual(lp.slice(0, 2))
+    const ff = sim.hits.find((h) => h.label === 'Feathered Fight')!
+    expect([ff.tag, ff.element]).toEqual(['plunge', 'anemo'])
+    // without a Profound Yin character: no Accord, no Feathered Fight
+    expect(feathered(play('Xiao E Q J LP W1', ['Xiao']))).toEqual([])
+  })
+
+  it('A1: his plunge and Skill hits in Bane of All Evil add 5% steps (once every 0.1 s), up to 4', () => {
+    const sim = play('Xiao Q E J LP J LP J LP J LP W1', ['Xiao'])
+    const steps = sim.buffWindows
+      .filter((w) => w.path[1] === 'a1HitStack')
+      .map((w) => w.value)
+    expect(steps).toEqual(['1', '2', '3', '4', ''])
+  })
+
+  it('C6 spends every stack (450% + 180% each) and gives a Skill charge; C1 restores 30 Energy once every 15 s', () => {
+    const sim = play('Xiao E Q J LP J LP W1', ['Xiao', 'Xianyun'], {
+      cons: { Xiao: 6 },
+    })
+    const lp = impacts(sim)
+    expect(feathered(sim)).toEqual([lp[0], lp[0]])
+    expect(
+      sim.hits.filter((h) => h.label === 'Feathered Fight (C6)').map((h) => h.t)
+    ).toEqual([lp[0], lp[0]])
+    const c1 = sim.hits.filter(
+      (h) => h.path[1] === 'flatEnergy' && h.label.startsWith('Xiao C1')
+    )
+    expect(c1.map((h) => [h.t, h.path[2]])).toEqual([[lp[0], '30']])
+  })
+
+  it('Grand Accord: 50 Energy once per combat as the party gains it', () => {
+    const sim = play('Xianyun E -> Xiao E Q W5 -> Xianyun E -> Xiao E W1', [
+      'Xiao',
+      'Xianyun',
+    ])
+    const ga = sim.hits.filter((h) => h.label === 'Xiao (Enlightenment)')
+    expect(ga.map((h) => h.path.slice(1, 3))).toEqual([['flatEnergy', '50']])
+    const xiaoE = sim.actions.find(
+      (a) => a.characterKey === 'Xiao' && a.text === 'E'
+    )!
+    expect(ga[0].t).toBe(xiaoE.start)
+  })
+})
+
 describe('Yumemizuki Mizuki', () => {
   const KEY: CharacterKey = 'YumemizukiMizuki'
   /** Every Mizuki Anemo hit swirls Pyro (a reaction mark, then the Swirl's DMG 1 frame later) */
@@ -1514,6 +1571,111 @@ describe('Xiao (kqmsim internal/characters/xiao)', () => {
   })
 })
 
+describe('Xianyun Enlightened (7.4 beta)', () => {
+  const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
+    play(text, members, { cons })
+  const windows = (sim: ReturnType<typeof play>, cond: string) =>
+    sim.buffWindows
+      .filter((w) => w.path.join('.') === `Xianyun.${cond}` && w.value)
+      .map((w) => [w.value, w.start, w.end])
+  /** Bennett's every action is one plunge hit */
+  const plunger: KitModel = {
+    characterKey: 'Bennett',
+    element: 'pyro',
+    source: 'test',
+    act(c) {
+      c.hit(0, {
+        path: ['plunging', 'low'],
+        tag: 'plunge',
+        element: 'physical',
+        applies: true,
+        label: 'Low Plunge',
+      })
+      return { frames: 40 }
+    },
+  }
+
+  it('Accord: Stars Gather at Dusk lasts 4 s longer', () => {
+    const ticks = (members: CharacterKey[]) =>
+      run('Xianyun Q W20', members).hits.filter(
+        (h) => h.label === 'Starwicker (heal)'
+      ).length
+    expect(ticks(['Xianyun'])).toBe(7)
+    expect(ticks(['Xianyun', 'HuTao'])).toBe(9)
+  })
+
+  it('A4: a second trigger in one plunge spends another stack for another Starwicker hit', () => {
+    const sim = play('Xianyun Q -> Bennett P W1', ['Xianyun', 'Bennett'], {
+      kits: {
+        Xianyun: kitModels.Xianyun,
+        Bennett: {
+          ...plunger,
+          act(c) {
+            for (const t of [0, 1])
+              c.hit(t, {
+                path: ['plunging', 'low'],
+                tag: 'plunge',
+                element: 'physical',
+                applies: true,
+                label: 'Low Plunge',
+              })
+            return { frames: 40 }
+          },
+        },
+      },
+    })
+    const first = sim.hits.find((h) => h.label === 'Starwicker')!
+    expect(
+      sim.hits
+        .filter((h) => h.label === 'Starwicker (A4, 2nd trigger)')
+        .map((h) => h.t)
+    ).toEqual([first.t + 1])
+  })
+
+  it('C1: a Driftcloud Wave gives one more Storm Pinion', () => {
+    const stacks = (cons: number) =>
+      windows(run('Xianyun E P W1', ['Xianyun'], { Xianyun: cons }), 'a1Stacks')
+        .length
+    expect(stacks(0)).toBe(1)
+    expect(stacks(1)).toBe(2)
+  })
+
+  it('C4: a Driftcloud Wave gives Starwicker a stack back', () => {
+    const starwickers = (cons: number) =>
+      play(
+        `Xianyun Q E P -> Bennett ${Array(10).fill('P').join(' ')} W1`,
+        ['Xianyun', 'Bennett'],
+        {
+          cons: { Xianyun: cons },
+          kits: { Xianyun: kitModels.Xianyun, Bennett: plunger },
+        }
+      ).hits.filter((h) => h.label === 'Starwicker').length
+    expect(starwickers(0)).toBe(8)
+    expect(starwickers(4)).toBe(9)
+  })
+
+  it('C6 Accord: Driftcloud Waves lower DEF by 30% for 16 s', () => {
+    const sim = run('Xianyun E P W1', ['Xianyun', 'HuTao'], { Xianyun: 6 })
+    const wave = sim.hits.find((h) => h.label.startsWith('Driftcloud'))!
+    expect(windows(sim, 'c6DefRed')).toEqual([['on', wave.t, wave.t + 960]])
+    expect(
+      windows(run('Xianyun E P W1', ['Xianyun'], { Xianyun: 6 }), 'c6DefRed')
+    ).toEqual([])
+  })
+
+  it('Grand Accord: Starwicker hits shred the active member’s element’s RES for 4.5 s', () => {
+    const sim = play(
+      'HuTao E -> Xianyun Q -> Bennett P W1',
+      ['HuTao', 'Xianyun', 'Bennett'],
+      { kits: { ...kitModels, Bennett: plunger } }
+    )
+    const hit = sim.hits.find((h) => h.label === 'Starwicker')!
+    expect(windows(sim, 'grandAccordRes')).toEqual([
+      ['pyro', hit.t, hit.t + 270],
+    ])
+  })
+})
+
 describe('Xianyun (kqmsim internal/characters/xianyun)', () => {
   const starwickers = (sim: ReturnType<typeof play>) =>
     sim.hits.filter((h) => h.label === 'Starwicker').map((h) => h.t)
@@ -1532,7 +1694,8 @@ describe('Xianyun (kqmsim internal/characters/xianyun)', () => {
     )
     const a1 = sim.hits.find((h) => h.path.join('.') === 'passive1.absorb')!
     expect(starwickers(sim)).toEqual([a1.t + 5])
-    expect(a4(sim)).toEqual([a1.t])
+    // (7.4 Enlightened A4: twice per 0.4 s, and its second spends a stack for another hit)
+    expect(a4(sim)).toEqual(betaKits ? [a1.t, a1.t + 1] : [a1.t])
   })
 
   it('A4 once per character every 0.4 s, though plunge hits 4 frames apart each spend a stack (asc.go)', () => {
@@ -1559,7 +1722,7 @@ describe('Xianyun (kqmsim internal/characters/xianyun)', () => {
     const near = run([0, 10])
     const [t] = a4(near)
     expect(starwickers(near)).toEqual([t + 5, t + 15])
-    expect(a4(near)).toEqual([t])
+    expect(a4(near)).toEqual(betaKits ? [t, t + 10] : [t])
     expect(a4(run([0, 25]))).toEqual([t, t + 25])
   })
 

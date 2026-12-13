@@ -606,45 +606,43 @@
     }
   },
   "11470001": {
-    "name": "test Heyecanlı",
+    "name": "Temizlik İradesi",
     "description": {
-      "0": "testDayanak mevcutken Danica <strong>Heyecan</strong> biriktirir. Heyecan şu yollarla kazanılabilir:",
+      "0": "<strong>Fırtına Çapası</strong> alandayken Danica aşağıdaki yollarla <strong>Temizlik İradesi</strong> biriktirir:",
       "1": [
-        "Danica alan dışındayken, takımdaki Aktif Karakter düşmanlara <electro>Elektrik</electro> veya <cryo>Buz</cryo> saldırılarıyla isabet sağladığında 50 puan kazanılır, bu en fazla her 0,1 saniyede bir tetiklenir;",
-        "Danica alandayken, Özel Dayanak'ın Normal Saldırıları düşmanlara isabet ettiğinde 25 puan kazanılır, bu şekilde kazanılan Heyecan her Normal Saldırı isabeti başına en fazla bir kez elde edilebilir."
+        "Danica savaş alanında değilken, aktif grup üyesinin <electro>Elektrik</electro> veya <cryo>Buz</cryo> saldırıları bir düşmana isabet ettiğinde 50 Temizlik İradesi kazanır. Bu etki 0,1 saniyede bir tetiklenebilir.",
+        "Danica savaş alanındayken, <strong>Fırtına Çapası</strong> ile yaptığı Normal Saldırılar bir düşmana isabet ettiğinde 25 Temizlik İradesi kazanır. Normal Saldırı dizisindeki her bir vuruş, bu yolla yalnızca bir defa Temizlik İradesi kazandırabilir."
       ],
       "2": "<br/>",
-      "3": "Ayrıca Danica <strong>Savunma Hizmetçisi</strong> durumundayken, yalnızca takımdaki Aktif Karakter düşmanlara <electro>Elektrik</electro> veya <cryo>Buz</cryo> saldırılarıyla isabet sağladığında Heyecan kazanabilir; <strong>Savaş Hizmetçisi</strong> durumundayken ise Danica yalnızca <strong>Özel Dayanak Normal Saldırıları</strong> ile isabet sağlayarak Heyecan kazanabilir.",
+      "3": "Ayrıca Danica <strong>Hizmetçi: Kraliyet Muhafızı</strong> formundayken, yalnızca Danica dışındaki aktif karakterlerin <electro>Elektrik</electro> veya <cryo>Buz</cryo> saldırıları düşmana isabet ettiğinde Temizlik İradesi kazanabilir. <strong>Hizmetçi: Temizlikçi</strong> formundayken ise yalnızca <strong>Fırtına Çapası</strong> ile yaptığı Normal Saldırılar düşmana isabet ettiğinde Temizlik İradesi kazanabilir.",
       "4": "<br/>",
-      "5": "Heyecan maksimum 100 puana ulaştığında Danica tüm Heyecanı tüketerek özel Element Becerisi <strong>\"Giriş Becerisi E2\"</strong> veya <strong>\"Alandaki Beceri E2\"</strong>'yi açığa çıkarabilir ve nasıl kullanıldığına bağlı olarak ilgili <strong>Hizmetçi Formu</strong>'na girebilir."
+      "5": "Temizlik İradesi üst sınırı 100'dür ve bu sınıra ulaştığında Danica tüm iradesini tüketerek bir özel Element Becerisi kullanabilir ve ilgili <strong>Hizmetkar Formuna</strong> geçebilir. Kullanacağı Beceri ve geçeceği form, o sırada savaş alanında olup olmamasına göre değişir."
     }
   },
   "11470002": {
-    "name": "test\"Giriş Becerisi E2\"",
+    "name": "Koruma İradesi",
     "description": {
-      "0": "testDanica, düşmanlara hızla yaklaşmak için dayanak zincirini savurur, ardından dayanağı yere çarparak bir Etki Alanında, Yıldız İletimi tepkime Hasarı olarak kabul edilen <electro>Elektrik Hasarı</electro> verir.",
-      "1": "<br/>",
-      "2": "Bu yeteneği kullandıktan sonra Danica, <strong>Koruyucu Hizmetçi</strong> durumuna girer ve şu etkileri kazanır:",
-      "3": [
-        "Dayanağın Süresini yeniler;",
-        "Gruptaki mevcut Aktif Karakter için bir Kalkan oluşturur. Kalkan, Koruyucu Hizmetçi durumu sona erene kadar devam eder, Hasar Emilimi Danica'nın Saldırısı ile orantılıdır ve <electro>Elektrik Hasarı</electro>na karşı %250 etkilidir."
-      ]
+      "0": "Danica savaş alanında değilken <strong>Temizlik İradesi</strong> tamamen dolu halde alana girdiğinde kullandığı bir özel Element Becerisi.",
+      "1": "Yıldız İletimi tepkimesi Hasarı sayılan <electro>Elektrik Alan Hasarı</electro> verir, <strong>Fırtına Çapası</strong> süresini sıfırlar ve bir Kraliyet Kalkanı oluşturur. Bu kalkanın Hasar Emilimi, Danica'nın Saldırısına bağlı olarak artar ve <electro>Elektrik Hasarına</electro> karşı %250 etkilidir. Kalkan, Danica <strong>Hizmetçi: Kraliyet Muhafızı</strong> formundan çıkana kadar kaybolmaz."
     }
   },
   "11470003": {
-    "name": "test\"Sahadaki Beceri E2\"",
+    "name": "Arındırma İradesi",
     "description": {
-      "0": "testDüşmanlara hızla yaklaşmak için dayanak zincirini sallar, ardından gemi dayanağını yere çarparak Yıldız İletimi tepkime Hasarı sayılan büyük miktarda <electro>Elektrik Alan Hasarı</electro> verir.",
-      "1": "<br/>",
-      "2": "Bu beceriyi kullandıktan sonra Danica <strong>Savaş Hizmetçisi</strong> durumuna girer ve aşağıdaki etkileri kazanır: \"Sahadaki Beceri E2\" her kullanıldığında, sonraki turun <strong>Özel Dayanak Normal Saldırısı</strong> bir Normal Saldırı aşamasını atlar, en fazla son Normal Saldırı aşamasına kadar atlanabilir.",
-      "3": "<br/>",
-      "4": "<strong>\"Sahadaki Beceri E2\"</strong> 5 kez kullanıldıktan sonra Danica, <strong>Savaş Hizmetçisi</strong> durumundan çıkar ve gemi dayanağını yok eder."
+      "0": "Danica'nın savaş alanındayken <strong>Temizlik İradesi</strong> tamamen dolduğunda kullanabildiği özel Element Becerisi.",
+      "1": "Yıldız İletimi tepkimesi Hasarı sayılan <electro>Elektrik Alan Hasarı</electro> verir."
     }
   },
   "11470004": {
-    "name": "testSavunma Hizmetçisi",
+    "name": "Hizmetkar Formu",
     "description": {
-      "0": "testDanica'nın özel Element Becerisi <strong>\"Giriş Becerisi E2\"</strong>'yi kullandıktan sonra girdiği durumdur. Bu durumdayken sahadaki aktif Karaktere bir Kalkan sağlar ve <strong>Gemi Dayanağı</strong> Süresini yeniler."
+      "0": "Danica, maksimum <strong>Temizlik İradesi</strong> kademesine ulaşıp özel Element Becerisini kullandığında ilgili özel forma geçer.",
+      "1": "Danica, savaş alanına girerken <strong>Koruma İradesi</strong> özel Element Becerisini kullanırsa <strong>Hizmetçi: Kraliyet Muhafızı</strong> formuna girer.",
+      "2": "Danica, savaş alanındayken <strong>Arındırma İradesi</strong> özel Element Becerisini kullanırsa <strong>Hizmetçi: Temizlikçi</strong> formuna girer.",
+      "3": "Danica bir <strong>Hizmetkar Formundayken</strong>, mevcut <strong>Fırtına Çapası</strong> aktif kaldığı sürece diğer <strong>Hizmetkar Formuna</strong> geçemez.",
+      "4": "<br/>",
+      "5": "<strong>Hizmetçi: Kraliyet Muhafızı</strong>: Bu forma geçildiğinde <strong>Fırtına Çapasının</strong> süresi sıfırlanır.",
+      "6": "<strong>Hizmetçi: Temizlikçi</strong>: Bu formdayken <strong>Arındırma İradesi</strong> özel Element Becerisi her kullanıldığında, Danica'nın <strong>Fırtına Çapası</strong> ile yaptığı Normal Saldırı kombosunda (en fazla ilk 3 saldırıya kadar) 1 saldırı adımı atlanır. <strong>Arındırma İradesi</strong> özel Element Becerisi 5 kere kullanıldıktan sonra <strong>Fırtına Çapası</strong> yok olur ve Danica bu formdan çıkar."
     }
   },
   "11470005": {
@@ -654,28 +652,28 @@
     }
   },
   "11490001": {
-    "name": "Aşkınlık ve Kutsanmalar",
+    "name": "Lütuflar",
     "description": {
-      "0": "Anastasya, <strong>Kutup Yıldızının İlahi Yargısı</strong> Element Becerisini kullandığında gücünü farklı şekillerde açığa çıkarır ve beceriye dokunulmasına veya basılı tutulmasına göre farklı bir Kutsanma kazanır.",
+      "0": "Anastasya, <strong>Kutup Yıldızının İlahi Yargısı</strong> Element Becerisini kullandığında, Beceriye dokunulmasına veya basılı tutulmasına bağlı olarak gücünü farklı biçimlerde açığa çıkarır ve farklı Lütuflar kazanır.",
       "1": [
-        "<strong>Dokunduğunda</strong>: <strong>Sevgi</strong> Kutsanması kazanır;",
-        "<strong>Basılı Tuttuğunda</strong>: <strong>Onur</strong> Kutsanması kazanır."
+        "<strong>Dokun</strong>: <strong>Sevgi</strong> Lütfu kazanır.",
+        "<strong>Basılı Tut</strong>: <strong>Onur</strong> Lütfu kazanır."
       ],
       "2": "<br/>",
-      "3": "Her bir Kutsanma, Anastasya'nın farklı bir Element Patlaması kullanmasını ve <strong>Mühürleme</strong> gücünü farklı bir şekilde yönlendirmesini sağlar.",
-      "4": "Anastasya, <strong>Onur</strong> Kutsanmasına sahip olmadığında daima <strong>Sevgi</strong> Kutsanmasına sahiptir."
+      "3": "Her bir Lütuf, Anastasya'nın farklı bir Element Patlaması kullanmasını ve <strong>Mühürleme</strong> gücünü farklı bir şekilde kontrol etmesini sağlar.",
+      "4": "Anastasya, <strong>Onur</strong> Lütfuna sahip olmadığında daima <strong>Sevgi</strong> Lütfuna sahiptir."
     }
   },
   "11490002": {
     "name": "Mühürleme",
     "description": {
-      "0": "Anastasya Element Patlaması kullandığında karakterlere uygulanan özel bir durumdur. Mühürlü durumdaki karakterlere geçiş yapılamaz.",
+      "0": "Anastasya'nın Element Patlaması kullanıldığında karakterlere uygulanan özel bir durum. Mühürlü durumdaki karakterlere doğrudan geçiş yapılamaz.",
       "1": "Başlangıçtaki Mühürleme süresi, ilgili Element Patlamasının süresine eşittir. Kalan süre belirli yöntemlerle kısaltılabilir.",
       "2": "<br/>",
-      "3": "Anastasya'nın <strong>Kutsanması</strong>, hangi Element Patlamasını kullanacağını ve Mühürleme gücünü nasıl yöneteceğini belirler:",
+      "3": "Anastasya'nın <strong>Lütuf</strong> durumu, hangi Element Patlamasını kullanacağını ve Mühürleme gücünü nasıl kontrol edeceğini belirler:",
       "4": [
-        "<strong>Sevgi</strong>: Anastasya saha dışına geçtiğinde kendini mühürler. Yakındaki herhangi bir grup üyesinin verdiği Yıldız Parıltısı Tepkimesi Hasarı, bu Mühürlü durumun kalan süresini kısaltabilir. Mühürlü durumu bittikten sonra kısa bir süreliğine Anastasya'ya geçiş yapmak, özel mühür açma Element Becerisi <strong>Soluk Yıldız Fermanı: Zafer'i</strong> tetikler;",
-        "<strong>Onur</strong>: Anastasya en fazla 3 üye olmak üzere diğer grup üyelerini mühürler. Anastasya Normal Saldırı yaparak Mühürlemenin kalan süresini kısaltabilir. Bir karakterin Mühürlü durumu bittikten sonra kısa bir süreliğine o karakteri ilk kez seçmek, karaktere geçiş yapmak yerine özel mühür açma Element Becerisi <strong>Soluk Yıldız Fermanı: Kıyamet'i</strong> tetikler."
+        "<strong>Sevgi</strong>: Anastasya, savaş alanından çıktığında kendini mühürler. Yakındaki herhangi bir grup üyesinin verdiği Yıldız Parıltısı Tepkimesi Hasarı, bu Mühürlü durumun kalan süresini kısaltabilir. Mühürlü durumu bittikten sonra belirli bir süre içinde Anastasya'ya geçiş yapmak, <strong>Soluk Yıldız Fermanı: Zafer</strong> özel Mühür Açma Element Becerisini tetikler.",
+        "<strong>Onur</strong>: Anastasya diğer grup üyelerinden en fazla üçünü mühürler. Anastasya ile Normal Saldırı yapmak, Mühürlemenin kalan süresini kısaltabilir. Bir karakterin Mühürlü durumu sona erdikten sonra belirli bir süre içinde o karakteri ilk defa seçmek, karaktere geçiş yapmak yerine <strong>Soluk Yıldız Fermanı: Kıyamet</strong> özel Mühür Açma Element Becerisini tetikler."
       ]
     }
   },
@@ -683,21 +681,21 @@
     "name": "Soluk Yıldız Fermanı: Zafer",
     "description": {
       "0": "Kendi Mühürlü durumu bittikten sonra Anastasya'ya geçiş yapıldığında tetiklenen bir özel Element Becerisi. Yakındaki düşmanlara <cryo>Buz Alan Hasarı</cryo> verir. Bu Hasar, Yıldız İletimi tepkimesi Hasarı sayılır.",
-      "1": "<strong>Işıltı: Yıldız Parıltısı</strong>: Söz konusu Hasar, ilgili Yıldız Parıltısı tepkimesi Hasarı sayılan <cryo>Buz Alan Hasarı</cryo> olarak verilir."
+      "1": "<strong>Işıltı: Yıldız Parıltısı</strong>: Söz konusu Hasar, artık ilgili Yıldız Parıltısı tepkimesinin hasarı sayılan <cryo>Buz Alan Hasarı</cryo> verir."
     }
   },
   "11490004": {
     "name": "Soluk Yıldız Fermanı: Kıyamet",
     "description": {
-      "0": "Başka bir grup üyesinin Mühürlü durumu bittikten sonraki kısa bir süre boyunca, o karakteri ilk kez seçmek, karaktere geçiş yapmak yerine bu özel Element Becerisini tetikler.",
-      "1": "<strong>Soluk Yıldız Fermanı: Kıyamet</strong> 3 aşamadan oluşur; bu aşamalar ilgili karakterleri ilk kez seçerek veya Element Becerisine basarak sırayla gerçekleştirilir.",
+      "0": "Farklı bir grup üyesinin Mühürlü durumu sona erdikten sonra belirli bir süre içinde o karakteri ilk defa seçmek, karaktere geçiş yapmak yerine bu özel Element Becerisini tetikler.",
+      "1": "<strong>Soluk Yıldız Fermanı: Kıyamet</strong> 3 aşamadan oluşur, bu aşamalar ilgili karakterler ilk kez seçildiğinde veya Element Becerisine basıldığında sırayla gerçekleşir.",
       "2": [
-        "1. Aşama: <strong>Kutsanmış Silah: Dekhomenon</strong> ile art arda kesici darbeler savurarak diğer Element Tesirleriyle değiştirilemeyen ve Element Becerisi Hasarı sayılan çok sayıda <cryo>Buz Alan Hasarı</cryo> verir, ardından Yıldız İletimi tepkimesi Hasarı sayılan son bir <cryo>Buz Alan Hasarı</cryo> daha verir.",
-        "2. Aşama: İleri atılarak bir kesici darbe yapar ve Yıldız İletimi tepkimesi Hasarı sayılan <cryo>Buz Alan Hasarı</cryo> verir.",
-        "3. Aşama: <strong>Kutsanmış Silahı</strong> bir ok gibi fırlatarak Yıldız İletimi tepkimesi Hasarı sayılan daha büyük bir <cryo>Buz Alan Hasarı</cryo> verir ve <strong>Ebedi Gece Yerini Şafağa Bırakır</strong> etkisini sonlandırır."
+        "1. Aşama: <strong>Kutsanmış Mızrak: Dolgomernoye</strong> ile art arda kesici darbeler savurarak birden fazla defa <cryo>Buz Alan Hasarı</cryo> veren, diğer Element Tesirleriyle değiştirilemeyen ve Element Becerisi Hasarı sayılan vuruşlar yapar. Ardından Yıldız İletimi tepkimesi Hasarı sayılan son bir <cryo>Buz Alan Hasarı</cryo> daha verir.",
+        "2. Aşama: Bir darbe indirir ve Yıldız İletimi tepkimesi Hasarı sayılan <cryo>Buz Alan Hasarı</cryo> verir.",
+        "3. Aşama: <strong>Kutsanmış Mızrağı</strong> bir ok gibi fırlatarak, Yıldız İletimi tepkimesi Hasarı sayılan daha büyük bir <cryo>Buz Alan Hasarı</cryo> verir ve Lütufların süresindeki geçici duraklatma etkisini sonlandırır."
       ],
       "3": "<br/>",
-      "4": "<strong>Işıltı: Yıldız Parıltısı</strong>: Yukarıda belirtilen Yıldız İletimi tepkimesi Hasarı, ilgili Yıldız Parıltısı tepkimesinden gelen Hasar sayılan <cryo>Buz Alan Hasarı</cryo> olarak verilir."
+      "4": "<strong>Işıltı: Yıldız Parıltısı</strong>: Yukarıda belirtilen Yıldız İletimi tepkimesi Hasarı, bunun yerine ilgili Yıldız Parıltısı tepkimesinin Hasarı sayılan <cryo>Buz Alan Hasarı</cryo> olarak verilir."
     }
   },
   "11490005": {
@@ -734,6 +732,68 @@
         "<strong>Aktif Savunma: Hisar Hücumu</strong> Element Becerisini kullanarak.",
         "\"Genişleyen Yaylım Ateşiyle İlerleme\" Yükseltme Yeteneğini açtıktan sonra, <strong>Odaklı Ateş: Yıldırım Yaylımı</strong> Element Patlaması etkinken, yakında bulunan bir grup üyesi bir düşmana Element Türü <electro>Elektrik</electro> olan bir saldırı ile vurduğunda."
       ]
+    }
+  },
+  "11420001": {
+    "name": "Mutabakat",
+    "description": {
+      "0": "Grupta en az bir <strong>Işıltılı Yang</strong> ve en az bir <strong>Derin Yin</strong> karakteri bulunduğunda gruptaki Aydınlanmış karakterler <strong>Mutabakat</strong> kazanır. Bu etki, belirli becerileri ve yetenekleri daha da geliştirir."
+    }
+  },
+  "11420002": {
+    "name": "Büyük Mutabakat",
+    "description": {
+      "0": "Bir <strong>Işıltılı Yang</strong> ve bir <strong>Derin Yin</strong> karakteri birbirinden en fazla Xsn. arayla Element Becerisi veya Element Patlaması kullandığında tüm grup üyeleri 30 saniyeliğine <strong>Büyük Mutabakat</strong> kazanır. Bu etki belirli becerileri ve yetenekleri daha da geliştirir ve her 18 saniyede bir tetiklenebilir."
+    }
+  },
+  "11420003": {
+    "name": "Muamma",
+    "description": {
+      "0": "Farklı zihin yapılarının tasarlanması için kullanılan özel modeller. Pingmo, <strong>Kutsayan Ezgiler</strong> Element Becerisi veya <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra ilgili diyarları oluşturur ve belirli aralıklarla <strong>Muammalar</strong> yaratır.",
+      "1": "<br/>",
+      "2": "<strong>Muammalar</strong> üç farklı manzara halinde tezahür edebilir:",
+      "3": [
+        "<strong>Göl Nilüferi</strong>: Mevcut aktif karakter bir düşmana Normal, Yüklü veya Havadan Saldırı ile vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Göl Nilüferi</strong> olarak tezahür eder. Bu etki 3 saniyede bir tetiklenebilir.",
+        "<strong>Dağ Köşkü</strong>: Bir grup üyesi Element Becerisi veya Element Patlamasıyla bir düşmana vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Dağ Köşkü</strong> olarak tezahür eder. Bu etki 4 saniyede bir tetiklenebilir.",
+        "<strong>Zither Ağaç Ezgisi</strong>: Pingmo, <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra, belirli aralıklarla <strong>Zither Ağaç Ezgisi</strong> olarak tezahür eden bir <strong>Muamma</strong> oluşturur. <strong>Muammalar</strong> tezahür ettiğinde yakındaki düşmanlara <hydro>Su uygular</hydro> ve Pingmo'ya 1 <strong>Arınma</strong> kademesi vererek alandaki Normal, Yüklü ve Havadan Saldırı Hasarını veya alan dışındaki Element Becerisi ve Patlaması Hasarını artırır."
+      ]
+    }
+  },
+  "11420004": {
+    "name": "Alt Uzay Yaratma",
+    "description": {
+      "0": "<strong>Kutsayan Ezgiler</strong> Element Becerisi kullanıldıktan sonra oluşturulan özel bir diyar. Mevcut aktif karakterle birlikte hareket eder ve belirli aralıklarla düşmanların yakınında <strong>Muammalar</strong> oluşturur.",
+      "1": "<br/>",
+      "2": "<strong>Üçlü Gönül Telleri</strong> Element Patlaması kullanıldıktan sonra daha yüksek seviyeli bir <strong>Alt Uzay Yaratma</strong> diyarı oluşturulur. Bu diyar, belirli aralıklarla düşmanların yakınında 1 ek <strong>Muamma</strong> oluştururken <strong>Muammalar</strong> tezahür ettiğinde düşmanlara <hydro>Su Alan Hasarı</hydro> vermelerini sağlar."
+    }
+  },
+  "11420005": {
+    "name": "Arınma",
+    "description": {
+      "0": "<strong>Arınma</strong> kademelerine sahip bir aktif karakter, Normal, Yüklü veya Havadan Saldırıyla bir düşmana vurduğunda ya da savaş alanı dışındaki bir karakter, Element Becerisi veya Element Patlamasıyla bir düşmana vurduğunda 1 <strong>Arınma</strong> kademesi tüketir ve Pingmo'nun mevcut Saldırısına bağlı olarak verdiği Hasar artar. <strong>Arınma</strong> 20 sn sürer ve en fazla 5 kademe birikebilir. Verilen tek bir Hasar birden fazla düşmana isabet ettiğinde, isabet eden düşman sayısına bağlı olarak kademe tüketilir. Etkinin tetiklenme sayısı <strong>Arınma</strong> kademelerine sahip her bir grup üyesi için ayrı hesaplanır."
+    }
+  },
+  "11440001": {
+    "name": "Beyaz Taş",
+    "description": {
+      "0": "Yakındaki aktif grup üyeleri <strong>Oyun Tahtası</strong> içindeki düşmanlara vurduğunda veya savaş alanı dışındaki grup üyelerinin saldırıları bu durumdaki düşmanlara isabet ettiğinde, Qingping <strong>Oyun Tahtasına</strong> bir <strong>Beyaz Taş</strong> bırakır. Bu iki farklı yöntemle bırakılan <strong>Beyaz Taşların</strong> Bekleme Süreleri birbirinden bağımsızdır.",
+      "1": "<strong>Oyun Tahtasına</strong> en az 4 <strong>Beyaz Taş</strong> bırakıldığında, Qingping 4 <strong>Beyaz Taş</strong> tüketir ve 1 <strong>Ele Geçirme</strong> saldırısı tetikleyerek <cryo>Buz Alan Hasarı</cryo> verir."
+    }
+  },
+  "11440002": {
+    "name": "Siyah Taş",
+    "description": {
+      "0": "Düşmanlar <strong>{LINK#}Oyun Tahtasına</tooltip></strong> girdiğinde Qingping onlara bu özel etkiyi uygular.",
+      "1": "Bir <strong>Ele Geçirme</strong> saldırısı Siyah Taş etkisindeki düşmanlara isabet ettiğinde, Siyah Taş kaldırılır ve bu saldırının verdiği Hasar artar. Her düşman <strong>Oyun Tahtası</strong> başına yalnızca 1 <strong>Siyah Taş</strong> etkisi kazanabilir."
+    }
+  },
+  "11440003": {
+    "name": "Oyun Tahtası",
+    "description": {
+      "0": "Qingping, <strong>Taht Mücadelesi</strong> Element Becerisini kullandıktan sonra oluşturulan özel bir alan.",
+      "1": "Duruma bağlı olarak Qingping alana <strong>Beyaz Taşlar</strong> veya <strong>Siyah Taşlar</strong> bırakır.",
+      "2": "Alana en az 4 <strong>Beyaz Taş</strong> bıraktıktan sonra <cryo>Buz Alan Hasarı</cryo> veren <strong>Ele Geçirme</strong> saldırısını tetikler. Rakip <strong>Siyah Taş</strong> etkisindeyse bu saldırı daha fazla Hasar verir.",
+      "3": "Aynı anda Qingping'in kendisinin oluşturduğu yalnızca 1 <strong>Oyun Tahtası</strong> bulunabilir."
     }
   }
 }

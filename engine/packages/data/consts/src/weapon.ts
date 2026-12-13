@@ -125,6 +125,7 @@ export const allWeaponClaymoreKeys = [
 export type WeaponClaymoreKey = (typeof allWeaponClaymoreKeys)[number]
 
 export const allWeaponPolearmKeys = [
+  'AdeptalMelody',
   'BalladOfTheFjords',
   'BeginnersProtector',
   'BlackcliffPole',
@@ -143,6 +144,7 @@ export const allWeaponPolearmKeys = [
   'FootprintOfTheRainbow',
   'FracturedHalo',
   'Frostbreath',
+  'GeoContract',
   'Halberd',
   'IronPoint',
   'KitainCrossSpear',

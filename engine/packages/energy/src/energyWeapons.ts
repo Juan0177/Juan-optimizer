@@ -45,6 +45,7 @@ const ENERGY_WEAPONS: Partial<
   TheDockhandsAssistant: { energy: [6, 7.5, 9, 10.5, 12], cooldown: 15 },
   TomeOfTheEternalFlow: { energy: [8, 9, 10, 11, 12], cooldown: 12 },
   WhitelakeFrostfeather: { energy: [4, 4.5, 5, 5.5, 6], cooldown: 3.5 },
+  AdeptalMelody: { energy: [2, 2, 2, 2, 2], cooldown: 2 },
 }
 
 const energyOf = (key: WeaponKey | undefined, refinement = 1) => {

@@ -123,6 +123,13 @@
       "0": "璃月の探索任務の所要時間-25%。"
     }
   },
+  "lockedPassive": {
+    "name": "啓玄・越衡",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の通常攻撃と重撃が敵に命中すると、さらに<strong>霊刃</strong>を召喚し、近くの敵に連携攻撃を行う。この攻撃は元素スキル<strong>霊刃・重華積霜</strong>の氷爆ダメージ40%分の追加ダメージを与える。この効果は3秒毎に最大1回まで発動し、固有天賦<strong>追氷剣訣</strong>を解放する必要がある。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の与える元素スキルダメージ+100%。"
+    }
+  },
   "constellation1": {
     "name": "釈凌詠氷",
     "description": {
@@ -161,6 +168,11 @@
     "description": {
       "0": "HPの割合が重雲より低い敵に<strong>霊刃·雲開星落</strong>が命中した時、ダメージ+15%。",
       "1": "また、スキル発動時さらに追加で霊刃を1本を召喚する。"
+    },
+    "upgradedDescription": {
+      "0": "<strong>霊刃・雲開星落</strong>がHPの割合が重雲未満の敵にダメージを与える時、与えるダメージ+15%。",
+      "1": "また、発動時に追加で霊刃を1本召喚する。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：<strong>霊刃・重華積霜</strong>または<strong>霊刃・雲開星落</strong>を発動した時、重雲の会心ダメージ+60%、継続時間12秒。"
     }
   }
 }

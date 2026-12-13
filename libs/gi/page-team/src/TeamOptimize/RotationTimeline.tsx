@@ -5332,7 +5332,7 @@ function useShortName() {
   return (track: TimelineTrack, info: TrackInfo): ReactNode =>
     track.group === 'gear'
       ? info.label
-      : (talentLabel(t, info.talent) ??
+      : (talentLabel(t, info.talent, track.owner) ??
         (track.owner === 'team' ? info.source : undefined) ??
         info.label)
 }

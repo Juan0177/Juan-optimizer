@@ -24,6 +24,25 @@
         "1": "Schießt in der Luft einen Pfeilregen ab, trifft schnell auf dem Boden auf und verursacht dort Flächenschaden."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Standardangriff</strong>",
+        "1": "Führt bis zu 4 Pfeilschüsse hintereinander aus."
+      },
+      "charged": {
+        "0": "<strong>Heftiger Schlag</strong>",
+        "1": "Führt einen <strong>gezielten Schuss</strong> mit höherem Schaden und höherer Genauigkeit aus.",
+        "2": "Konzentriert das fließende Wasser während des Zielens an der Pfeilspitze, die voll aufgeladen <hydro>Hydro-Schaden</hydro> verursacht."
+      },
+      "breakthrough": {
+        "0": "<strong>Durchstoß</strong>",
+        "1": "Verleiht, nachdem sich Yelan 4 s lang nicht im Zustand „Durchstoß“ befindet, den Zustand „Durchstoß“, der die Aufladedauer beim nächsten voll aufgeladenen gezielten Schuss um 80 % verringert und den Pfeil beim Schießen des voll aufgeladenen Schusses in einen „Durchstoßpfeil“ verwandelt, der basierend auf Yelans max. LP <hydro>Hydro-Flächenschaden</hydro> verursacht."
+      },
+      "plunging": {
+        "0": "<strong>Angriff aus dem Fall</strong>",
+        "1": "Schießt in der Luft einen Pfeilregen ab, trifft schnell auf dem Boden auf und verursacht dort Flächenschaden."
+      }
+    },
     "skillParams": {
       "0": "SCH Phase 1",
       "1": "SCH Phase 2",
@@ -135,6 +154,11 @@
     "description": {
       "0": "Erhöht den von eigenen aktuellen Truppenmitgliedern während der Wirkungsdauer von <strong>„Würfel der Mystik“</strong> verursachten Schaden um 1 % und danach alle 1 s um 3,5 %, insgesamt um bis zu 50 %.",
       "1": "Erneutes Aktivieren von Würfel des Strategems innerhalb der Laufzeit des oben beschriebenen Effekts entfernt diesen."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht den von eigenen aktuellen Truppenmitgliedern während der Wirkungsdauer von <strong>Würfel der Mystik</strong> verursachten Schaden um 1 % und danach alle 1 s um 3,5 %, insgesamt um bis zu 50 %.",
+      "1": "Erneutes Aktivieren von Würfel des Strategems innerhalb der Laufzeit des oben beschriebenen Effekts entfernt diesen.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht, wenn die Figur inaktiv in der Truppe ist, ebenfalls einen SCH-Bonus von 60 % des obigen Effekts."
     }
   },
   "passive3": {
@@ -143,10 +167,21 @@
       "0": "Bringt bei 20-stündigen Erkundungsentsendungen in Liyue 25 % mehr Belohnungen."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Jadewurf",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verbraucht, wenn „Würfel der Mystik“ einen abgestimmten Angriff ausführt und Yelan über den Effekt „Durchstoß“ verfügt, den Effekt „Durchstoß“ und feuert dabei einen „Durchstoßpfeil der Mystik“ auf Gegner ab. Dieser verursacht <hydro>Hydro-Flächenschaden</hydro> in Höhe von 8 % von Yelans max. LP. Hierdurch verursachter Schaden gilt als Schaden der Spezialfähigkeit.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht den durch „Durchstoßpfeil“ und „Durchstoßpfeil der Mystik“ verursachten Schaden um 60 %."
+    }
+  },
   "constellation1": {
     "name": "Falle in der Falle",
     "description": {
       "0": "Ermöglicht 1 weitere Anwendung von <strong>Seil der Todesbotin</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht die Anzahl der Anwendungsmöglichkeiten von <strong>Seil der Todesbotin</strong> um 1.",
+      "1": "Erhöht zudem, wenn Yelan Gegner mit ihrer Elementarfähigkeit trifft, die Elementarkunde aller Truppenmitglieder in der Nähe 15 s lang um 80 Punkte."
     }
   },
   "constellation2": {
@@ -154,6 +189,12 @@
     "description": {
       "0": "Schießt beim abgestimmten Angriff von <strong>„Würfel der Mystik“</strong> einen zusätzlichen Wasserpfeil ab, der Hydro-Schaden in Höhe von 14 % der max. LP von Yelan verursacht.",
       "1": "1,8 s Abklingzeit."
+    },
+    "upgradedDescription": {
+      "0": "Schießt beim abgestimmten Angriff von <strong>Würfel der Mystik</strong> einen zusätzlichen Wasserpfeil ab, der Hydro-Schaden in Höhe von 14 % der max. LP von Yelan verursacht.",
+      "1": "1,8 s Abklingzeit.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>:",
+      "3": "Der abgefeuerte Hydro-Pfeile gilt als „Durchstoßpfeil der Mystik“ des Verstärkungstalents <strong>Qixuan – Jadewurf</strong>. Erhöht jedes Mal, wenn ein „Durchstoßpfeil“ oder ein „Durchstoßpfeil der Mystik“ Gegnern Schaden zufügt, den Schadensbonus-Effekt sowie die Obergrenze des Schadensbonus aus dem Aufstiegstalent <strong>Glückswürfel</strong> um 4 %, auf bis zum 40 %."
     }
   },
   "constellation3": {
@@ -167,6 +208,9 @@
     "name": "Täuschung des Schwindlers",
     "description": {
       "0": "Erhöht für jeden von dem <strong>„todbringenden Seil“</strong> markierten Gegner bei der Explosion die max. LP aller Truppenmitglieder 25 s lang um 10 %. Auf diese Weise können die max. LP um bis zu 40 % erhöht werden."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht für jeden von dem <strong>„todbringenden Seil“</strong> markierten Gegner bei der Explosion die max. LP aller Truppenmitglieder 25 s lang um 15 %. Auf diese Weise können die max. LP um bis zu 60 % erhöht werden."
     }
   },
   "constellation5": {
@@ -183,6 +227,13 @@
       "1": "Yelans Standardangriffe verwandeln sich in spezielle „Durchstoßpfeile“. Diese Pfeile verfügen über ähnliche Eigenschaften wie normale „Durchstoßpfeile“. Ihr Schaden wird als Schaden heftiger Schläge betrachtet und sie verursachen 156 % des Schadens von normalen „Durchstoßpfeilen“.",
       "2": "<br/>",
       "3": "Der Zustand „Gewinnstrategie“ hält bis zu 20 s und erlischt, nachdem Yelan 5 Pfeile abgeschossen hat."
+    },
+    "upgradedDescription": {
+      "0": "Verleiht Yelan nach dem Auslösen des <strong>Würfels des Strategems</strong> den Zustand „Gewinnstrategie“:",
+      "1": "Yelans Standardangriffe verwandeln sich in spezielle „Durchstoßpfeile“. Diese Pfeile verfügen über ähnliche Eigenschaften wie normale „Durchstoßpfeile“. Ihr Schaden wird als Schaden heftiger Schläge betrachtet und sie verursachen 156 % des Schadens von normalen „Durchstoßpfeilen“.",
+      "2": "<br/>",
+      "3": "Der Zustand „Gewinnstrategie“ hält bis zu 20 s und erlischt, nachdem Yelan 5 Pfeile abgeschossen hat.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht den kritischer Schaden von „Durchstoßpfeilen“ und „Durchstoßpfeilen der Mystik“ um 100 %."
     }
   }
 }

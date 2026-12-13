@@ -1,0 +1,22 @@
+{
+  "name": "Waffe – Stangenwaffe",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Erhöht die LP um 16 %. Verleiht dem Träger nach dem Erzeugen eines Schilds 20 s lang den Effekt „Geo-Pakt“: Erhöht basierend auf den max. LP des Trägers pro 1.000 Punkte der max. LP den durch den Träger und das eigene aktuelle Truppenmitglied verursachten Schaden um 0,7 %, auf bis zu 28 %. Erhöht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, den obigen SCH-Bonus um weitere 50 %."
+    },
+    "1": {
+      "0": "Erhöht die LP um 20 %. Verleiht dem Träger nach dem Erzeugen eines Schilds 20 s lang den Effekt „Geo-Pakt“: Erhöht basierend auf den max. LP des Trägers pro 1.000 Punkte der max. LP den durch den Träger und das eigene aktuelle Truppenmitglied verursachten Schaden um 0,875 %, auf bis zu 35 %. Erhöht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, den obigen SCH-Bonus um weitere 50 %."
+    },
+    "2": {
+      "0": "Erhöht die LP um 24 %. Verleiht dem Träger nach dem Erzeugen eines Schilds 20 s lang den Effekt „Geo-Pakt“: Erhöht basierend auf den max. LP des Trägers pro 1.000 Punkte der max. LP den durch den Träger und das eigene aktuelle Truppenmitglied verursachten Schaden um 1,05 %, auf bis zu 42 %. Erhöht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, den obigen SCH-Bonus um weitere 50 %."
+    },
+    "3": {
+      "0": "Erhöht die LP um 28 %. Verleiht dem Träger nach dem Erzeugen eines Schilds 20 s lang den Effekt „Geo-Pakt“: Erhöht basierend auf den max. LP des Trägers pro 1.000 Punkte der max. LP den durch den Träger und das eigene aktuelle Truppenmitglied verursachten Schaden um 1,225 %, auf bis zu 49 %. Erhöht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, den obigen SCH-Bonus um weitere 50 %."
+    },
+    "4": {
+      "0": "Erhöht die LP um 32 %. Verleiht dem Träger nach dem Erzeugen eines Schilds 20 s lang den Effekt „Geo-Pakt“: Erhöht basierend auf den max. LP des Trägers pro 1.000 Punkte der max. LP den durch den Träger und das eigene aktuelle Truppenmitglied verursachten Schaden um 1,4 %, auf bis zu 56 %. Erhöht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, den obigen SCH-Bonus um weitere 50 %."
+    }
+  }
+}

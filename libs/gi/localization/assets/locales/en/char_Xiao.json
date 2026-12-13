@@ -6,5 +6,15 @@
     "inBurst": "Under the effects of <strong>Bane of All Evil</strong>",
     "stack": "Time spent in <strong>Bane of All Evil</strong>"
   },
-  "skillStack": "Past <strong>Lemniscatic Wind Cycling</strong> uses"
+  "skillStack": "Past <strong>Lemniscatic Wind Cycling</strong> uses",
+  "enlightened": {
+    "a1HitStack": "Plunge or Skill hits in <strong>Bane of All Evil</strong>",
+    "impactMult": "Plunge ground impact DMG (of original)",
+    "featheredDmg": "Feathered Fight DMG",
+    "featheredStacks": "Max Feathered Fight stacks",
+    "grandAccordEnergy": "Energy restored (once per combat)",
+    "c1Energy": "Energy restored on consuming Feathered Fight",
+    "c2Cond": "Hits taken on the field",
+    "c6FeatheredDmg": "Feathered Fight extra DMG (per stack consumed)"
+  }
 }

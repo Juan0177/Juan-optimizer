@@ -25,6 +25,12 @@ export type BetaContent = {
   leakNames: string[]
   /** names released content can use too (so not scanned for), kept out of the changelog */
   otherNames?: string[]
+  /**
+   * released characters whose kits a beta changes (7.4's Enlightenment): their beta-only texts
+   * (`lockedPassive`, `upgradedDescription`/`upgradedFields`, the manual `enlightened` strings) are
+   * left out; the code gates the kit changes on `__GO_BETA_KITS__`
+   */
+  kitUpdates?: string[]
 }
 
 export function readBetaContent(file: string): BetaContent {
@@ -67,6 +73,23 @@ export function stripBetaKeys(
     } else changed = stripBetaKeys(obj[k], isBeta) || changed
   }
   return changed
+}
+
+const BETA_KIT_TEXT = new Set([
+  'lockedPassive',
+  'upgradedDescription',
+  'upgradedFields',
+  'enlightened',
+])
+/** Strips a kit-updated character's beta texts from its char_<Key>(_gen).json; true if any went */
+export function stripKitUpdate(
+  file: string,
+  data: unknown,
+  kitUpdates: readonly string[]
+): boolean {
+  const m = /^char_(\w+?)(_gen)?\.json$/.exec(file)
+  if (!m || !kitUpdates.includes(m[1])) return false
+  return stripBetaKeys(data, (k) => BETA_KIT_TEXT.has(k))
 }
 
 /** The changelog's lines that name beta content are left out (the beta site keeps them) */
@@ -180,6 +203,7 @@ export function releasedOnlyPlugin(
       for (const rel of files.filter((r) => /^en[/\\]/.test(r))) {
         const data = JSON.parse(readFileSync(join(dir, rel), 'utf8'))
         stripBetaKeys(data, isBeta)
+        stripKitUpdate(basename(rel), data, beta.kitUpdates ?? [])
         const ids = Object.keys(data).filter((id) => {
           const text = JSON.stringify(data[id])
           return words.some((w) => text.includes(w))
@@ -194,6 +218,8 @@ export function releasedOnlyPlugin(
         }
         const data = JSON.parse(readFileSync(file, 'utf8'))
         let changed = stripBetaKeys(data, isBeta)
+        changed =
+          stripKitUpdate(basename(rel), data, beta.kitUpdates ?? []) || changed
         for (const id of byId.get(basename(rel)) ?? [])
           if (id in data) {
             delete data[id]

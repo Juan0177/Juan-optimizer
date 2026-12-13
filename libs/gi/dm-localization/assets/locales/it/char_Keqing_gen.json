@@ -19,6 +19,20 @@
         "1": "Attacca scagliandosi contro il suolo da mezz'aria, infliggendo DAN agli avversari lungo la traiettoria e DAN ad area all'impatto."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Attacco normale</strong>",
+        "1": "Sferra fino a 5 colpi rapidi."
+      },
+      "charged": {
+        "0": "<strong>Attacco caricato</strong>",
+        "1": "Consuma una determinata quantità di vigore per sferrare 2 colpi di spada rapidi.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Sigillo del Patto</strong></tooltip>: se un avversario nelle vicinanze è affetto da Cicatrice tempestosa, Keqing la elimina dal suddetto bersaglio e gli scaglia contro 1 <strong>Taglio stellare sublime</strong>, che infligge <strong>DAN da Electro</strong>."
+      },
+      "plunging": {
+        "0": "<strong>Attacco in picchiata</strong>Attacca scagliandosi contro il suolo da mezz'aria, infliggendo DAN agli avversari lungo la traiettoria e DAN ad area all'impatto."
+      }
+    },
     "skillParams": {
       "0": "DAN da 1º colpo",
       "1": "DAN da 2º colpo",
@@ -27,9 +41,9 @@
       "4": "DAN da 5º colpo",
       "5": "DAN da ATT caricato",
       "6": "Costo vigore ATT caricato",
-      "7": "DAN da ATT in picchiata",
-      "8": "DAN da ATT in picchiata basso/alto",
-      "9": "",
+      "7": "Costo vigore ATT caricato",
+      "8": "DAN da ATT in picchiata",
+      "9": "DAN da ATT in picchiata basso/alto",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +139,9 @@
     "name": "Dignità aristocratica",
     "description": {
       "0": "Quando si usa <strong>Spada celestiale</strong>, il tasso di CRIT e la ricarica d'energia di Keqing aumentano di un 15%. Quest'effetto dura 8 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando usa <strong>Spada celestiale</strong>, il tasso di CRIT di Keqing aumenta di un 15%, la sua maestria elementale di 80 e la sua ricarica d'energia di un 15%. Quest'effetto dura 8 s."
     }
   },
   "passive3": {
@@ -133,10 +150,23 @@
       "0": "Quando intraprende una spedizione a Liyue, il tempo impiegato per portarla a termine si riduce di un 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Aurora di giada",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: lo <strong>Stiletto saettante</strong> dell'abilità elementale di Keqing <strong>Ripristino stellare</strong> applica inoltre <strong>Marchio fulmineo</strong> per 10 s agli avversari colpiti. Quando il colpo finale del suo Tripudio elementale <strong>Spada celestiale</strong> colpisce un avversario affetto da <strong>Marchio fulmineo</strong>, Keqing scatena contro di esso un attacco <strong>Taglio stellare sublime</strong>, infliggendo DAN da Electro pari a un 280% del suo ATT. Questi DAN sono considerati DAN da abilità elementale. Se l'avversario non è affetto da <strong>Marchio fulmineo</strong>, quest'ultimo gli viene <strong>applicato</strong> tramite il colpo finale.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "3": "Gli attacchi normali e caricati di Keqing infliggono DAN pari a un 115% dei DAN originali. La sua abilità elementale e il suo Tripudio elementale infliggono DAN pari a un 125% dei DAN originali."
+    }
+  },
   "constellation1": {
     "name": "Potenza tonante",
     "description": {
       "0": "Quando Keqing usa di nuovo <strong>Ripristino stellare</strong> mentre uno Stiletto saettante è attivo, infligge <electro>DAN da Electro ad area</electro> pari a un 50% del suo ATT all'inizio e alla fine del suo Balzo."
+    },
+    "upgradedDescription": {
+      "0": "Riutilizzare l'abilità elementale <strong>Ripristino stellare</strong> mentre è presente uno <strong>Stiletto saettante</strong> permette a Keqing di infliggere DAN da Electro ad area pari a un 50% del suo ATT nel punto di partenza e alla fine del suo Balzo.",
+      "1": "Dopo aver applicato <strong>Marchio fulmineo</strong> a un avversario, ottiene un bonus DAN da Electro pari a un 15% per 10 s."
     }
   },
   "constellation2": {
@@ -144,6 +174,10 @@
     "description": {
       "0": "Quando gli attacchi normali e caricati di Keqing colpiscono gli avversari sotto l'effetto di <electro>Electro</electro>, hanno una probabilità di un 50% di generare una particella elementale.",
       "1": "Si può verificare una sola volta ogni 5 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando gli attacchi normali e caricati di Keqing colpiscono un avversario affetto da <electro>Electro</electro>, hanno un 100% di probabilità di generare una particella elementale. Questo effetto può verificarsi una volta ogni 5 s.",
+      "1": "Inoltre, quando il primo colpo del Tripudio elementale <strong>Spada celestiale</strong> colpisce un avversario, se quest'ultimo è affetto da <strong>Marchio fulmineo</strong>, Keqing usa 1 volta <strong>Taglio stellare sublime</strong> su di esso. Se l'avversario non è affetto da <strong>Marchio fulmineo</strong>, Keqing <strong>glielo applica</strong>."
     }
   },
   "constellation3": {
@@ -157,6 +191,11 @@
     "name": "Armonizzazione",
     "description": {
       "0": "Per 10 s dopo l'innesco di una <electro>reazione elementale di Electro</electro> da parte di Keqing, il suo ATT aumenta di un 25%."
+    },
+    "upgradedDescription": {
+      "0": "L'ATT di Keqing aumenta di un 25% per 10 s dopo aver innescato una reazione legata a <electro>Electro</electro>.",
+      "1": "Dopo che gli attacchi di un personaggio fuori campo hanno colpito un avversario affetto da <strong>Marchio fulmineo</strong>, i DAN degli attacchi normali e caricati di Keqing aumentano di un 20% per 10 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i DAN inflitti dalle abilità elementali e dai Tripudi elementali di tutti i membri Illuminati del gruppo aumentano di un 20%."
     }
   },
   "constellation5": {
@@ -171,6 +210,10 @@
     "description": {
       "0": "Quando Keqing usa un attacco normale, un attacco caricato, un'abilità elementale o un Tripudio elementale, ottiene un <electro>bonus DAN da Electro</electro> di un 6% per 8 s.",
       "1": "Gli effetti attivati dagli attacchi normali e caricati, e da abilità elementali e Tripudi elementali, sono indipendenti gli uni dagli altri."
+    },
+    "upgradedDescription": {
+      "0": "Quando Keqing usa un attacco normale, un attacco caricato, un'abilità elementale o un Tripudio elementale, ottiene un <electro>bonus DAN da Electro</electro> e un aumento ai DAN da CRIT di un 6% per 8 s.",
+      "1": "Gli effetti attivati dagli attacchi normali e caricati, da abilità elementali e Tripudi elementali, sono indipendenti gli uni dagli altri."
     }
   }
 }

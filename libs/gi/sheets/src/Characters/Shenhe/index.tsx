@@ -1,13 +1,17 @@
 import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
-import { infoMut, input } from '@genshin-optimizer/gi/wr'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
+import { equal, infoMut, input } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
+  c4CritRate_,
   c4Inc,
+  c6Quill_critDMG_,
   condAsc1,
   condAsc1Path,
   condAsc4,
@@ -23,6 +27,8 @@ const {
   data,
   dm,
   dmgFormulas,
+  en,
+  grandAccord_atk_,
   key,
   nodeAsc1Disp,
   nodeAsc4Hold_charged_dmg_,
@@ -39,7 +45,12 @@ const {
   nodeSkill,
 } = characterFormulas.Shenhe
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
+const isEnlightened = (data: UIData) => !!data.get(en.isEnlightened).value
+/** C1 Enlightened: the quills' trigger quota +2 (press) / +3 (hold) */
+const quota = (base: number, addl: number) => (data: UIData) =>
+  base +
+  (data.get(input.constellation).value >= 1 && isEnlightened(data) ? addl : 0)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -109,7 +120,7 @@ const sheet: TalentSheet = {
         },
         {
           text: ct.ch('pressQuota'),
-          value: dm.skill.trigger,
+          value: quota(dm.skill.trigger, dm.constellation1.pressQuota),
         },
         {
           text: stg('press.cd'),
@@ -128,7 +139,7 @@ const sheet: TalentSheet = {
         },
         {
           text: ct.ch('holdQuota'),
-          value: dm.skill.triggerHold,
+          value: quota(dm.skill.triggerHold, dm.constellation1.holdQuota),
         },
         {
           text: stg('hold.cd'),
@@ -153,6 +164,13 @@ const sheet: TalentSheet = {
             {
               node: nodeSkill,
             },
+            {
+              canShow: (data) => !!data.get(en.accord).value,
+              text: ct.ch('enlightened.quillHydro'),
+            },
+            {
+              node: c6Quill_critDMG_,
+            },
           ],
         },
       },
@@ -171,6 +189,11 @@ const sheet: TalentSheet = {
             {
               node: nodeAsc4Press_burst_dmg_,
             },
+            ...[
+              nodeAsc4Hold_normal_dmg_,
+              nodeAsc4Hold_charged_dmg_,
+              nodeAsc4Hold_plunging_dmg_,
+            ].map((node) => ({ canShow: isEnlightened, node })),
             {
               text: stg('duration'),
               value: dm.passive2.durationPress,
@@ -192,6 +215,9 @@ const sheet: TalentSheet = {
             {
               node: nodeAsc4Hold_plunging_dmg_,
             },
+            ...[nodeAsc4Press_skill_dmg_, nodeAsc4Press_burst_dmg_].map(
+              (node) => ({ canShow: isEnlightened, node })
+            ),
             {
               text: stg('duration'),
               value: dm.passive2.durationHold,
@@ -209,7 +235,7 @@ const sheet: TalentSheet = {
         range(1, 50).map((i) => i),
         (i) => ({
           name: st('stack', { count: i }),
-          fields: [{ node: c4Inc }],
+          fields: [{ node: c4Inc }, { node: c4CritRate_ }],
         })
       ),
     }),
@@ -311,6 +337,17 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: enlightenedTalent(ct, key, 'yin', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      text: st('enlightened.accord'),
+      fields: [{ text: ct.ch('enlightened.quillHydro') }],
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.grandAccord, 1, en.isEnlightened),
+      fields: [{ node: grandAccord_atk_ }],
+    }),
+  ]),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [

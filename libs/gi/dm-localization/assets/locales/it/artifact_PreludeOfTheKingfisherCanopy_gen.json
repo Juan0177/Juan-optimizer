@@ -1,23 +1,29 @@
 {
+  "setName": "Soggiorno empireo",
   "setEffects": {
     "2": "Ricarica d'energia +20%.",
-    "4": "Aumenta di un 25% i DAN dell'abilità elementale e del Tripudio elementale del personaggio equipaggiato. Ulteriori effetti verranno rivelati nelle versioni successive."
+    "4": "Aumenta di un 25% i DAN da abilità elementale e da Tripudio elementale del personaggio che equipaggia il set.\\nI membri Illuminati del gruppo nelle vicinanze ricevono un bonus DAN per tutti gli elementi di un 30% per 10 s quando l'abilità elementale o il Tripudio elementale del personaggio che equipaggia il set colpisce un avversario. L'effetto sopracitato può attivarsi anche quando il personaggio non è in campo, e i bonus DAN forniti da set di manufatti con lo stesso nome non si accumulano."
   },
   "pieces": {
     "flower": {
-      "desc": "Era un fiore fatto di seta, donatole da un'amica le cui mani erano fredde come il ghiaccio."
+      "name": "Fiore dell'alba effimera",
+      "desc": "Un fiore delicato scolpito nella giada, un tempo regalato da una certa musicista a un'amica come ricordo."
     },
     "plume": {
-      "desc": "Era una penna piumata donata ai suoi seguaci, usata per scrivere i sogni più inverosimili."
+      "name": "Piuma del rivolo cristallino",
+      "desc": "Una piuma ornata di giada, un tempo custodita accanto alle chiavi dello strumento di una certa musicista."
     },
     "sands": {
-      "desc": "Era un attimo fugace concesso a un alchimista silenzioso, per ricordargli ogni voce nel suo programma."
+      "name": "Meridiana delle ore persistenti",
+      "desc": "Una meridiana di giada, la cui ombra non può più indicare l'ora una volta che il sole è scivolato oltre l'orizzonte."
     },
     "goblet": {
-      "desc": "Era un calice di vino che ella accettò in segno di celebrazione dalle mani di un collega."
+      "name": "Calice dello splendore primaverile",
+      "desc": "Un calice di giada, un tempo collocato accanto allo strumento di una certa musicista."
     },
     "circlet": {
-      "desc": "Era un delicato ninnolo conferitole in segno di elogio dal suo unico e solo padrone."
+      "name": "Corona del firmamento soleggiato",
+      "desc": "Un ornamento per capelli di giada, finemente lavorato, un tempo caro a una certa musicista, che lo custodiva con cura nel suo portagioie."
     }
   }
 }

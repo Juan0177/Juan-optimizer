@@ -71,13 +71,12 @@ describe("Keqing's Skill particles", () => {
   })
 })
 
+// (7.4 beta: the simulator plays Keqing Enlightened, whose C2 drops a particle every time; the live
+// kit's half chance, the running cooldown's share taken off, is the released build's)
 describe("Keqing's C2 particles", () => {
-  it('her Normal and Charged Attack hits on an Electro-affected enemy: 1 particle half the time, the chance of a running 5 s cooldown taken off', () => {
+  it('her Normal and Charged Attack hits on an Electro-affected enemy: 1 particle (Enlightened: every time), then a 5 s cooldown', () => {
     // (the Stiletto's hit at 25 leaves Electro; N1 and N2 land at 46 and 67)
-    expect(marked(play('Keqing E N2', 2), 'turretParticles')).toEqual([
-      [46, 0.5],
-      [67, 0.25],
-    ])
+    expect(marked(play('Keqing E N2', 2), 'turretParticles')).toEqual([[46, 1]])
     expect(marked(play('Keqing E N2', 1), 'turretParticles')).toEqual([])
     // (no Electro on the enemy: her Physical normals drop none)
     expect(marked(play('Keqing N2', 2), 'turretParticles')).toEqual([])
@@ -85,13 +84,13 @@ describe("Keqing's C2 particles", () => {
 
   it('the cooldown ends 5 s of her clock after a drop: the full chance again', () => {
     const drops = marked(play('Keqing E N2 W5 N1', 2), 'turretParticles')
-    expect(drops.map((d) => (d as number[])[1])).toEqual([0.5, 0.25, 0.5])
+    expect(drops.map((d) => (d as number[])[1])).toEqual([1, 1])
   })
 
-  it('the ER calculator counts them with the Skill’s (C2: 2.5 + 0.97 in the Burst opener)', () => {
+  it('the ER calculator counts them with the Skill’s (C2: 2.5 + 1 in the Burst opener)', () => {
     const sim = play('Keqing E N2 Q E N1 CA', 2)
-    // (N1, N2, the infused N1 and both Charged Attack hits: 1/2 + 1/4 + … + 1/32)
-    expect(energyOf(sim, 2).turretParticles).toBe(3.47)
+    // (the first N1 drops one; the cooldown takes the rest)
+    expect(energyOf(sim, 2).turretParticles).toBe(3.5)
     expect(energyOf(play('Keqing E N2 Q E N1 CA', 1), 1).turretParticles).toBe(
       2.5
     )

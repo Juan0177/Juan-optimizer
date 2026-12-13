@@ -1,5 +1,6 @@
 // This is a generated index file.
 import Absolution from './Absolution'
+import AdeptalMelody from './AdeptalMelody'
 import Akuoumaru from './Akuoumaru'
 import AlleyHunter from './AlleyHunter'
 import AmenomaKageuchi from './AmenomaKageuchi'
@@ -91,6 +92,7 @@ import Frostbearer from './Frostbearer'
 import Frostbreath from './Frostbreath'
 import FruitfulHook from './FruitfulHook'
 import FruitOfFulfillment from './FruitOfFulfillment'
+import GeoContract from './GeoContract'
 import GestOfTheMightyWolf from './GestOfTheMightyWolf'
 import GoldenFrostboundOath from './GoldenFrostboundOath'
 import HakushinRing from './HakushinRing'
@@ -262,6 +264,7 @@ const data = {
   AThousandBlazingSuns,
   AThousandFloatingDreams,
   Absolution,
+  AdeptalMelody,
   Akuoumaru,
   AlleyHunter,
   AmenomaKageuchi,
@@ -350,6 +353,7 @@ const data = {
   Frostbreath,
   FruitOfFulfillment,
   FruitfulHook,
+  GeoContract,
   GestOfTheMightyWolf,
   GoldenFrostboundOath,
   HakushinRing,

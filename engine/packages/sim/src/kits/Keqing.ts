@@ -1,3 +1,4 @@
+import { betaKits, partyHasAccord } from '../enlightened'
 import type { HitElement, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -63,6 +64,46 @@ interface KeqingState {
   c6Until: Record<C6Source, number>
   /** C2: each drop that may be the latest (its chance) and its cooldown's last frame on her clock */
   c2Drops: { chance: number; until: number }[]
+  /** Enlightened: the enemy's Thunderbrand lasts until this frame */
+  thunderbrandUntil: number
+}
+
+/**
+ * Enlightenment: Jademorn and the Enlightened constellations (game text; no reference sim yet).
+ * Thunderbrand lasts 10 s on the enemy: with Accord the Lightning Stiletto's hit applies it, and
+ * Starward Sword's final strike (C2: its first strike too) spends a Sublime Starslash on a
+ * Thunderbranded enemy (keeping the Thunderbrand), else applies it; with Accord a Charged Attack's
+ * first hit dispels it for a Sublime Starslash. Each Sublime Starslash is taken to land on the
+ * triggering hit's frame. C1: +15% Electro DMG for 10 s on applying it; C4: an off-field member's
+ * hit on it gives the sheet's 10 s window.
+ */
+const THUNDERBRAND = 600
+const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
+const thunderbranded = (ctx: SimContext, s: KeqingState) =>
+  ctx.now < s.thunderbrandUntil
+
+function applyThunderbrand(ctx: SimContext, s: KeqingState) {
+  s.thunderbrandUntil = ctx.now + THUNDERBRAND
+  if (ctx.constellation('Keqing') >= 1)
+    ctx.buff('Keqing', ['Keqing', 'c1Thunderbrand'], 'on', 0, THUNDERBRAND)
+}
+
+function starslash(ctx: SimContext) {
+  ctx.hit(0, {
+    characterKey: 'Keqing',
+    path: ['lockedPassive', 'starslashDmg'],
+    tag: 'skill',
+    element: 'electro',
+    applies: true,
+    icd: 'none',
+    label: 'Sublime Starslash',
+  })
+}
+
+/** A Starward Sword strike: a Sublime Starslash on a Thunderbranded enemy, else it applies one */
+function burstStrike(ctx: SimContext, s: KeqingState) {
+  if (thunderbranded(ctx, s)) starslash(ctx)
+  else applyThunderbrand(ctx, s)
 }
 
 /** Normal, charged and plunging attacks are Electro while the A1 infusion is up (at the hit) */
@@ -106,7 +147,9 @@ function c2Particle(ctx: SimContext, s: KeqingState) {
   if (ctx.absorb(['electro']) !== 'electro') return
   const own = ctx.characterFrame('Keqing')
   s.c2Drops = s.c2Drops.filter((drop) => drop.until >= own)
-  const chance = (1 - s.c2Drops.reduce((n, drop) => n + drop.chance, 0)) / 2
+  // (Enlightened: a 100% chance)
+  const chance =
+    (1 - s.c2Drops.reduce((n, drop) => n + drop.chance, 0)) / (betaKits ? 1 : 2)
   if (chance <= 0) return
   turretParticles(ctx, 0, chance, 'Keqing')
   s.c2Drops.push({ chance, until: own + 300 })
@@ -139,6 +182,7 @@ export const kit = defineKit({
     infuseEnd: -1e9,
     c6Until: { attack: -1e9, charge: -1e9, skill: -1e9, burst: -1e9 },
     c2Drops: [],
+    thunderbrandUntil: -1,
   }),
   // a recast (the Stiletto is up) does not wait for the skill's cooldown
   cooldownKey: (s: KeqingState, action) =>
@@ -358,6 +402,38 @@ export const kit = defineKit({
     }
   },
   onHit(ctx, s: KeqingState, hit) {
+    if (
+      betaKits &&
+      !hit.path[0].startsWith('_') &&
+      hit.path[0] !== 'reaction'
+    ) {
+      const node = hit.path.join('.')
+      const own = hit.characterKey === 'Keqing'
+      if (own && node === 'skill.stiletto' && accord(ctx))
+        applyThunderbrand(ctx, s)
+      else if (
+        own &&
+        node === 'burst.initial' &&
+        ctx.constellation('Keqing') >= 2
+      )
+        burstStrike(ctx, s)
+      else if (own && node === 'burst.final' && accord(ctx)) burstStrike(ctx, s)
+      else if (
+        own &&
+        node === 'charged.dmg1' &&
+        accord(ctx) &&
+        thunderbranded(ctx, s)
+      ) {
+        s.thunderbrandUntil = -1
+        starslash(ctx)
+      }
+      if (
+        hit.characterKey !== hit.onField &&
+        ctx.constellation('Keqing') >= 4 &&
+        thunderbranded(ctx, s)
+      )
+        ctx.buff('Keqing', ['Keqing', 'c4Thunderbrand'], 'on', 0, 600)
+    }
     // C4: an Electro reaction she triggers gives +25% ATK for 10 s
     if (
       hit.characterKey === 'Keqing' &&

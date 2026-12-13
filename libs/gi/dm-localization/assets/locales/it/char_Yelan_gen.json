@@ -24,6 +24,25 @@
         "1": "Scocca una pioggia di frecce a mezz'aria prima di cadere e colpire il suolo, infliggendo DAN ad area all'impatto."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Attacco normale</strong>",
+        "1": "Effettua fino a 4 tiri consecutivi con un arco."
+      },
+      "charged": {
+        "0": "<strong>Attacco caricato</strong>",
+        "1": "Effettua un <strong>attacco mirato</strong> più preciso con DAN aumentati.",
+        "2": "Mentre mira, sulla punta della freccia si accumula un flusso d'acqua. Una freccia torrenziale caricata al massimo infligge <hydro>DAN da Hydro</hydro>."
+      },
+      "breakthrough": {
+        "0": "<strong>Squarcio</strong>",
+        "1": "Trascorsi 4 s senza essere entrata nello stato di Squarcio, Yelan entra nel suddetto stato, che comporta la riduzione di un 80% del tempo di carica del suo attacco mirato, il quale, una volta a piena carica, permette a Yelan di scoccare una Freccia squarciante, che infligge <hydro>DAN da Hydro ad area</hydro> in base ai suoi PS max."
+      },
+      "plunging": {
+        "0": "<strong>Attacco in picchiata</strong>",
+        "1": "Scocca una pioggia di frecce a mezz'aria prima di cadere e colpire il suolo, infliggendo DAN ad area all'impatto."
+      }
+    },
     "skillParams": {
       "0": "DAN da 1º colpo",
       "1": "DAN da 2º colpo",
@@ -135,6 +154,12 @@
     "description": {
       "0": "Finché un <strong>Dado raffinato</strong> è presente, il tuo personaggio attivo infligge un 1% di DAN in più. I DAN aumentano di un ulteriore 3,5% ogni secondo. L'aumento massimo di DAN inflitti è pari a un 50%.",
       "1": "L'effetto preesistente sarà annullato se usi Dado Chiaroprofondo di nuovo durante la sua durata."
+    },
+    "upgradedDescription": {
+      "0": "Finché un <strong>Dado raffinato</strong> è presente, il tuo personaggio attivo infligge un 1% di DAN in più. I DAN aumentano di un ulteriore 3,5% ogni secondo. L'aumento massimo di DAN inflitti è pari a un 50%.",
+      "1": "L'effetto preesistente sarà annullato se usi Dado Chiaroprofondo di nuovo durante la sua durata.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip>",
+      "3": "Quando non sono in campo, i personaggi ottengono il suddetto effetto, ma con un'efficacia pari a un 60%."
     }
   },
   "passive3": {
@@ -143,10 +168,22 @@
       "0": "Ottiene un 25% in più di ricompense quando intraprende una spedizione a Liyue per 20 ore."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Giadomante",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Dado raffinato esegue un attacco coordinato mentre Yelan è nello stato di Squarcio, viene scoccata contro un avversario una Freccia squarciante raffinata e lo Squarcio di Yelan viene consumato. Questa freccia infligge <hydro>DAN da Hydro ad area</hydro> pari a un 8% dei PS max di Yelan e tali DAN sono considerati DAN da Tripudio elementale.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "2": "I DAN inflitti da Freccia squarciante e Freccia squarciante raffinata aumentano di un 60%."
+    }
+  },
   "constellation1": {
     "name": "Trappola anticospiratori",
     "description": {
       "0": "<strong>Linea persistente</strong> ottiene 1 carica aggiuntiva."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Linea persistente</strong> ottiene 1 carica aggiuntiva.",
+      "1": "Dopo che l'abilità elementale di Yelan ha colpito un avversario, la maestria elementale di tutti i membri del gruppo nelle vicinanze aumenta di 80 per 15 s."
     }
   },
   "constellation2": {
@@ -154,6 +191,11 @@
     "description": {
       "0": "Quando <strong>Dado raffinato</strong> sferra un attacco coordinato, scocca una freccia acquatica aggiuntiva che infligge DAN da Hydro pari a un 14% dei PS max di Yelan.",
       "1": "Questo effetto si può attivare una volta ogni 1,8 s."
+    },
+    "upgradedDescription": {
+      "0": "Quando il <strong>Dado raffinato</strong> esegue un attacco coordinato, scocca una freccia d'acqua aggiuntiva che infligge DAN da Hydro pari a un 14% dei PS max di Yelan.",
+      "1": "Questo effetto può attivarsi una volta ogni 1,8 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: la freccia d'acqua scoccata è considerata una Freccia squarciante raffinata del talento d'ascensione <strong>Illuminazione: Giadomante</strong>. Ogni volta che le Frecce squarcianti e le Frecce squarcianti raffinate infliggono DAN agli avversari, il bonus DAN e il limite del talento d'ascensione <strong>Facilità di adattamento</strong> aumentano di un 4%. Entrambi possono aumentare fino a un valore massimo di un 40%."
     }
   },
   "constellation3": {
@@ -167,6 +209,9 @@
     "name": "Scambio favorevole",
     "description": {
       "0": "Aumenta di un 10% i PS max di tutti i membri del gruppo per 25 s per ogni avversario marchiato dalla <strong>Linea salvavita</strong> quando essa esplode. È possibile ottenere un aumento massimo di un 40% dei PS max in questo modo."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta di un 15% i PS max di tutti i membri del gruppo per 25 s per ogni avversario marchiato dalla <strong>Linea salvavita</strong> quando essa esplode. È possibile ottenere un aumento massimo di un 60% dei PS max in questo modo."
     }
   },
   "constellation5": {
@@ -183,6 +228,13 @@
       "1": "In questo stato, tutti gli attacchi normali di Yelan saranno convertiti in Frecce squarcianti speciali. Queste Frecce squarcianti possiedono abilità simili a quelle normali e i DAN inflitti sono considerati DAN da attacco caricato, infliggendo un 156% dei DAN da Freccia squarciante normale.",
       "2": "<br/>",
       "3": "Lo stato Mente superiore ha una durata di 20 s e termina quando Yelan scocca 5 frecce."
+    },
+    "upgradedDescription": {
+      "0": "Dopo aver usato <strong>Dado Chiaroprofondo</strong>, Yelan entra nello stato di Mente superiore.",
+      "1": "In questo stato, tutti gli attacchi normali di Yelan sono convertiti in Frecce squarcianti speciali. Queste Frecce squarcianti possiedono abilità simili a quelle normali, e i DAN inflitti sono considerati DAN da attacco caricato, infliggendo un 156% dei DAN da Freccia squarciante normale.",
+      "2": "<br/>",
+      "3": "Lo stato Mente superiore ha una durata di 20 s e termina quando Yelan scocca 5 frecce.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i DAN da CRIT delle Frecce squarcianti e delle Frecce squarcianti raffinate aumentano di un 100%."
     }
   }
 }

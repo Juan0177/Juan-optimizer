@@ -85,7 +85,9 @@ import { kit as Ningguang } from './Ningguang'
 import { kit as Noelle } from './Noelle'
 import { kit as Odette } from './Odette'
 import { kit as Ororon } from './Ororon'
+import { kit as Pingmo } from './Pingmo'
 import { kit as Prune } from './Prune'
+import { kit as Qingping } from './Qingping'
 import { kit as Qiqi } from './Qiqi'
 import { kit as RaidenShogun } from './RaidenShogun'
 import { kit as Razor } from './Razor'
@@ -223,7 +225,9 @@ export const kitModels: Partial<Record<CharacterKey, KitModel>> =
       Noelle,
       Odette,
       Ororon,
+      Pingmo,
       Prune,
+      Qingping,
       Qiqi,
       RaidenShogun,
       Razor,

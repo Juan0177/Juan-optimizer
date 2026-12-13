@@ -1,23 +1,29 @@
 {
+  "setName": "Advenimiento de una Época",
   "setEffects": {
     "2": "ATQ +18%.",
-    "4": "Cuando el portador de este conjunto de artefactos use una Habilidad Elemental, una Habilidad Definitiva o realice un Ataque Normal, obtendrá una “chispa astral”, acumulable hasta un máximo de dos. Al tener una chispa astral, el portador obtendrá el efecto de “luz inextinguible”, el cual aumenta en un 20% la Prob. CRIT del Daño Cryo infligido. Si dicho daño es daño de Destello Estelar, la Prob. CRIT aumentará en un 20% adicional. Este efecto se puede activar incluso cuando el portador está en tu equipo pero no en uso. Mientras el portador esté en uso, cada 3 s se eliminará una chispa astral, y cuando todas ellas se hayan apagado, el efecto de luz inextinguible se anulará."
+    "4": "Cuando el portador de este conjunto use una Habilidad Elemental, una Habilidad Definitiva o realice un Ataque Normal, obtendrá una “chispa astral”, acumulable hasta un máximo de dos. Al tener al menos una chispa astral, el portador obtendrá el efecto de “luz inextinguible”, el cual aumenta en un 20% la Prob. CRIT del Daño Cryo infligido. Si dicho daño es daño de Destello Estelar, la Prob. CRIT aumentará en un 20% adicional. Mientras el portador esté en uso, cada 3 s se eliminará una chispa astral, y cuando todas ellas se hayan apagado, el efecto de luz inextinguible se anulará."
   },
   "pieces": {
     "flower": {
-      "desc": "Una flor inmarcesible que los cielos le otorgaron a la emisaria. Una vida sin fin dio paso a la codicia."
+      "name": "Flor de la Gracia",
+      "desc": "Una flor que nunca se marchita y que simboliza un destino de prosperidad. Es la prueba del amor incondicional de los cielos hacia la tierra."
     },
     "plume": {
-      "desc": "Una pluma del más allá que los cielos le otorgaron a la emisaria. Todos los pecados serán perdonados cuando el destino llegue a su fin."
+      "name": "Pluma del Mandato",
+      "desc": "Una pluma de color indeleble que simboliza la lealtad a los cielos. La mejor recompensa a la lealtad es la lealtad en sí misma."
     },
     "sands": {
-      "desc": "Un reloj que cuenta el tiempo en sentido contrario, y que los cielos le otorgaron a la emisaria. La prohibición de transgredir se convirtió en el caldo de cultivo de la ira."
+      "name": "Reloj de Sol de la Fe",
+      "desc": "Un reloj de sol que nunca se detiene y que simboliza una fe inalterable. Ningún precio es demasiado alto para proteger la eternidad."
     },
     "goblet": {
-      "desc": "Un dulce néctar que los cielos le otorgaron a la emisaria. Un banquete interminable abrió las puertas del deseo."
+      "name": "Cáliz de la Inquebrantabilidad",
+      "desc": "Un cáliz del que rebosan lágrimas de perseverancia que simbolizan una lealtad inquebrantable. Debes amar a todo el mundo más que a cualquier otra persona."
     },
     "circlet": {
-      "desc": "Una espléndida corona que los cielos le otorgaron a la emisaria. El poder sin restricciones alimentó su arrogancia."
+      "name": "Corona de la Justicia",
+      "desc": "Una corona imperecedera que simboliza la justicia eterna. Ante la justicia se requiere obediencia, no comprensión."
     }
   }
 }

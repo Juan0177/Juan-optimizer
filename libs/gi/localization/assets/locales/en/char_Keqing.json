@@ -1,4 +1,12 @@
 {
   "c1DMG": "Thundering Might DMG",
-  "recast": "After recasting <strong>Stellar Restoration</strong>"
+  "recast": "After recasting <strong>Stellar Restoration</strong>",
+  "enlightened": {
+    "thunderbrand": "Thunderbrand duration (from the Lightning Stiletto)",
+    "starslashDmg": "Sublime Starslash DMG",
+    "autoMult": "Normal and Charged Attack DMG (of original)",
+    "skillBurstMult": "Elemental Skill and Burst DMG (of original)",
+    "c1Thunderbrand": "After applying <strong>Thunderbrand</strong>",
+    "c4Thunderbrand": "An off-field character hit an opponent affected by <strong>Thunderbrand</strong>"
+  }
 }

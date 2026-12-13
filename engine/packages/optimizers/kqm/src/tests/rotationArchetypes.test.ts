@@ -165,8 +165,12 @@ it('Xianyun consumes only eight Adeptal Assistance stacks on teammates’ plunge
     constellations: {},
     repeats: 1,
   })
+  // (not his 7.4 Accord Feathered Fight hits, Plunging DMG on the same impacts)
   const plunges = sim.hits.filter(
-    (h) => h.characterKey === 'Xiao' && h.tag === 'plunge'
+    (h) =>
+      h.characterKey === 'Xiao' &&
+      h.tag === 'plunge' &&
+      h.path[1] !== 'featheredDmg'
   )
   const followups = sim.hits.filter(
     (h) =>
@@ -175,5 +179,7 @@ it('Xianyun consumes only eight Adeptal Assistance stacks on teammates’ plunge
   )
   expect(plunges).toHaveLength(10)
   expect(followups).toHaveLength(8)
-  followups.forEach((h, i) => expect(h.t).toBe(plunges[i].t + 5))
+  // (each 5 f after a plunge; with 7.4 Accord the Feathered Fight hit on an impact triggers too)
+  for (const h of followups)
+    expect(plunges.some((p) => h.t === p.t + 5)).toBe(true)
 })

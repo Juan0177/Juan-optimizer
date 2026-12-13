@@ -132,6 +132,14 @@
       "0": "Mostra a localização de <strong>Especialidades de Liyue</strong> próximos no mapa."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Juramento de Fogo",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contrato Passivo de Liyue</strong></tooltip>: o Ataque Carregado causa 240% do Dano original.",
+      "1": "Além disso, quando possuir o máximo de Insígnia de Chamas, Yanfei obtém o efeito <strong>Veredito Carimbado</strong>: quando o próximo Ataque Carregado causar Dano, obtém 20% de Bônus de Dano Pyro.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: obtém 30% de Bônus de Dano Pyro."
+    }
+  },
   "constellation1": {
     "name": "A Lei Não Perdoa",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Uma Cláusula Adicional",
     "description": {
       "0": "Aumenta a capacidade máxima de Insígnia de Chamas que Yanfei pode ter em 1."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta o número máximo de Insígnias de Chamas que Yanfei possui em 1.",
+      "1": "Quando Yanfei não possuir Insígnia de Chamas, ao atingir um Ataque Normal em um inimigo ou quando o Efeito de Clarão conceder Insígnia de Chamas para Yanfei, concede uma Insígnia de Chamas adicional.",
+      "2": "Além disso, cada Insígnia de Chamas consumida aumenta a Taxa CRIT do Ataque Carregado em 5%."
     }
   }
 }

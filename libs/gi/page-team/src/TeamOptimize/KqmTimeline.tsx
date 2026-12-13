@@ -42,7 +42,6 @@ import { AttackEditor } from './AttackEditor'
 import { AttackName } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker } from './buffs'
-import { hasReactions, ReactionSummary } from './ReactionSummary'
 import type { TimelineMoment } from './RotationTimeline'
 import { RotationTimeline } from './RotationTimeline'
 import { STEADY_COUNTED, STEADY_REPEATS } from './RotationTiming'
@@ -779,24 +778,6 @@ export function KqmTimeline({
           onMoment={overrides ? setMoment : undefined}
         />
       </TimelineDetailDialog>
-      {/* the reactions in the rotations shown: counts, damage, and why amplified hits missed */}
-      {hasReactions(shownSim ?? result.sim) && (
-        <Box sx={{ mt: 2 }}>
-          <SubsectionTitle
-            dense
-            info={t(
-              'teamOpt.result.reactionsTip',
-              'The reactions in the rotations the timeline shows: how many, their damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack’s hits reacted and why the others didn’t. Open one to see.'
-            )}
-          >
-            {t('teamOpt.result.reactions', 'Reactions')}
-          </SubsectionTitle>
-          <ReactionSummary
-            sim={shownSim ?? result.sim}
-            damage={shownHitDamage}
-          />
-        </Box>
-      )}
       {/* the attack a bar opened: its damage and the buffs during it, as the KQM builds have them */}
       {opened && (
         <AttackEditor

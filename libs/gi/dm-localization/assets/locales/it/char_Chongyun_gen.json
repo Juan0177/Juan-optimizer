@@ -123,6 +123,15 @@
       "0": "Quando intraprende una spedizione a Liyue, il tempo impiegato per portarla a termine si riduce di un 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Illuminazione: Squilibrio",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando il campo di Condensazione creato dall'abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> è attivo, i suoi attacchi normali e caricati evocano anche delle <strong>Lame spirituali</strong> che eseguono attacchi coordinati contro gli avversari vicini quando colpiscono gli avversari. Queste lame infliggono DAN aggiuntivi pari a un 40% dei DAN da esplosione di Cryo della sua abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong>. Questo effetto può attivarsi una volta ogni 3 s. Richiede il talento d'ascensione <strong>Lama del cacciatore di brina</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "3": "Quando il campo di Condensazione creato dall'abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> è attivo, Chongyun infligge un 100% di DAN da abilità elementale in più."
+    }
+  },
   "constellation1": {
     "name": "Potenza di ghiaccio",
     "description": {
@@ -161,6 +170,11 @@
     "description": {
       "0": "<strong>Lama spirituale: Stella squarcianuvole</strong> infligge un 15% di DAN extra agli avversari con una percentuale di PS rimanenti inferiore rispetto a quella di Chongyun.",
       "1": "Inoltre, quest'abilità evocherà 1 Lama spirituale aggiuntiva."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Lama spirituale: Stella squarcianuvole</strong> infligge un 15% di DAN extra agli avversari con una percentuale di PS rimanenti inferiore rispetto a quella di Chongyun.",
+      "1": "Inoltre, quest'abilità evoca 1 Lama spirituale aggiuntiva.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i DAN da CRIT di Chongyun aumentano di un 60% per 12 s quando usa <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> o <strong>Lama spirituale: Stella squarcianuvole</strong>."
     }
   }
 }

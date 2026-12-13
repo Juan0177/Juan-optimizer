@@ -1,5 +1,6 @@
 import type { WeaponPoleArmKey } from '@genshin-optimizer/gi/consts'
 import type { WeaponSheet } from '../WeaponSheet'
+import AdeptalMelody from './AdeptalMelody'
 import BalladOfTheFjords from './BalladOfTheFjords'
 import BeginnersProtector from './BeginnersProtector'
 import BlackcliffPole from './BlackcliffPole'
@@ -18,6 +19,7 @@ import FavoniusLance from './FavoniusLance'
 import FootprintOfTheRainbow from './FootprintOfTheRainbow'
 import FracturedHalo from './FracturedHalo'
 import Frostbreath from './Frostbreath'
+import GeoContract from './GeoContract'
 import Halberd from './Halberd'
 import IronPoint from './IronPoint'
 import KitainCrossSpear from './KitainCrossSpear'
@@ -45,6 +47,7 @@ import WavebreakersFin from './WavebreakersFin'
 import WhiteTassel from './WhiteTassel'
 
 const polearm: Record<WeaponPoleArmKey, WeaponSheet> = {
+  AdeptalMelody,
   BalladOfTheFjords,
   BeginnersProtector,
   BlackcliffPole,
@@ -63,6 +66,7 @@ const polearm: Record<WeaponPoleArmKey, WeaponSheet> = {
   FootprintOfTheRainbow,
   FracturedHalo,
   Frostbreath,
+  GeoContract,
   Halberd,
   IronPoint,
   KitainCrossSpear,

@@ -123,6 +123,13 @@
       "0": "Diminue la durée d'une expédition de 25 % lorsqu'elle se déroule à Liyue."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Déséquilibre",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : tant que le champ créé par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est actif, lorsque les attaques normales et les attaques chargées de Chongyun touchent des ennemis, des <strong>Lames de l'esprit</strong> apparaissent et lancent une attaque coordonnée contre les ennemis proches, infligeant des dégâts supplémentaires équivalant à 40 % de ceux de l'explosion Cryo de la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong>. Cet effet ne peut se déclencher qu'une fois toutes les 3 secondes au maximum et nécessite de débloquer l'aptitude d'Élévation <strong>Lame du chasseur de glace</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : tant que le champ créé par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est actif, les dégâts de compétence élémentaire de Chongyun augmentent de 100 %."
+    }
+  },
   "constellation1": {
     "name": "Glace déchaînée",
     "description": {
@@ -161,6 +168,11 @@
     "description": {
       "0": "<strong>Lame de l'esprit : Chute d'étoiles</strong> inflige 15 % de DGT supplémentaires aux ennemis dont les PV sont inférieurs à ceux de Chongyun.",
       "1": "De plus, une lame supplémentaire est générée à l'activation de la compétence."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Lame de l'esprit : Chute d'étoiles</strong> inflige 15 % de DGT supplémentaires aux ennemis dont le pourcentage de PV est inférieur à celui de Chongyun ;",
+      "1": "De plus, lors de son utilisation, invoque une Lame de l'esprit supplémentaire.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit Coquillage</strong></tooltip> : lors de l'utilisation de <strong>Lame de l'esprit : Givre superposé</strong> ou de <strong>Lame de l'esprit : Chute d'étoiles</strong>, les DGT CRIT de Chongyun augmentent de 60 % pendant 12 s."
     }
   }
 }

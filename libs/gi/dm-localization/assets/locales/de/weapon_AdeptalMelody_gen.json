@@ -1,0 +1,22 @@
+{
+  "name": "Waffe – Stangenwaffe",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Verleiht dem Träger nach dem Anwenden einer Elementarfähigkeit oder Spezialfähigkeit den Effekt „Himmlischer Klang“, bei dem sich dessen ANG 20 s lang um 20 % erhöht. Stellt dem Träger, wenn Truppenmitglieder mit einem Standardangriff/heftigen Schlag/Angriff aus dem Fall einen Gegner treffen, 2 Punkte Elementarenergie wieder her, und verleiht ihm den Effekt „Himmlische Melodie“. Gewährt dem Träger zudem 4 s lang einen Elementar-SCH-Bonus von 20 %, 2 s Abklingzeit. Verleiht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, Truppenmitgliedern in der Nähe zudem mithilfe von „Himmlischer Klang“ und „Himmlische Melodie“ einen Effekt von 100 %."
+    },
+    "1": {
+      "0": "Verleiht dem Träger nach dem Anwenden einer Elementarfähigkeit oder Spezialfähigkeit den Effekt „Himmlischer Klang“, bei dem sich dessen ANG 20 s lang um 25 % erhöht. Stellt dem Träger, wenn Truppenmitglieder mit einem Standardangriff/heftigen Schlag/Angriff aus dem Fall einen Gegner treffen, 2 Punkte Elementarenergie wieder her, und verleiht ihm den Effekt „Himmlische Melodie“. Gewährt dem Träger zudem 4 s lang einen Elementar-SCH-Bonus von 27 %, 2 s Abklingzeit. Verleiht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, Truppenmitgliedern in der Nähe zudem mithilfe von „Himmlischer Klang“ und „Himmlische Melodie“ einen Effekt von 100 %."
+    },
+    "2": {
+      "0": "Verleiht dem Träger nach dem Anwenden einer Elementarfähigkeit oder Spezialfähigkeit den Effekt „Himmlischer Klang“, bei dem sich dessen ANG 20 s lang um 30 % erhöht. Stellt dem Träger, wenn Truppenmitglieder mit einem Standardangriff/heftigen Schlag/Angriff aus dem Fall einen Gegner treffen, 2 Punkte Elementarenergie wieder her, und verleiht ihm den Effekt „Himmlische Melodie“. Gewährt dem Träger zudem 4 s lang einen Elementar-SCH-Bonus von 34 %, 2 s Abklingzeit. Verleiht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, Truppenmitgliedern in der Nähe zudem mithilfe von „Himmlischer Klang“ und „Himmlische Melodie“ einen Effekt von 100 %."
+    },
+    "3": {
+      "0": "Verleiht dem Träger nach dem Anwenden einer Elementarfähigkeit oder Spezialfähigkeit den Effekt „Himmlischer Klang“, bei dem sich dessen ANG 20 s lang um 35 % erhöht. Stellt dem Träger, wenn Truppenmitglieder mit einem Standardangriff/heftigen Schlag/Angriff aus dem Fall einen Gegner treffen, 2 Punkte Elementarenergie wieder her, und verleiht ihm den Effekt „Himmlische Melodie“. Gewährt dem Träger zudem 4 s lang einen Elementar-SCH-Bonus von 41 %, 2 s Abklingzeit. Verleiht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, Truppenmitgliedern in der Nähe zudem mithilfe von „Himmlischer Klang“ und „Himmlische Melodie“ einen Effekt von 100 %."
+    },
+    "4": {
+      "0": "Verleiht dem Träger nach dem Anwenden einer Elementarfähigkeit oder Spezialfähigkeit den Effekt „Himmlischer Klang“, bei dem sich dessen ANG 20 s lang um 40 % erhöht. Stellt dem Träger, wenn Truppenmitglieder mit einem Standardangriff/heftigen Schlag/Angriff aus dem Fall einen Gegner treffen, 2 Punkte Elementarenergie wieder her, und verleiht ihm den Effekt „Himmlische Melodie“. Gewährt dem Träger zudem 4 s lang einen Elementar-SCH-Bonus von 48 %, 2 s Abklingzeit. Verleiht, wenn es sich bei dem Träger um eine Liyue-Figur handelt, Truppenmitgliedern in der Nähe zudem mithilfe von „Himmlischer Klang“ und „Himmlische Melodie“ einen Effekt von 100 %."
+    }
+  }
+}

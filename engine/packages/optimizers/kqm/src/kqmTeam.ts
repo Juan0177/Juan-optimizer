@@ -1,5 +1,8 @@
 import type { SimGear } from '@genshin-optimizer/engine/sim'
-import { HEXEREI_CHARACTERS } from '@genshin-optimizer/engine/sim'
+import {
+  ENLIGHTENED_CHARACTERS,
+  HEXEREI_CHARACTERS,
+} from '@genshin-optimizer/engine/sim'
 import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   itemConditionals,
@@ -86,6 +89,12 @@ export function kqmRuleConditionals(
         rules.conditional[m.characterKey] = {
           ...rules.conditional[m.characterKey],
           lockHomework: 'on',
+        }
+      // an Enlightened member has done its Enlightenment quest (7.4 beta kits)
+      if (ENLIGHTENED_CHARACTERS.includes(m.characterKey))
+        rules.conditional[m.characterKey] = {
+          ...rules.conditional[m.characterKey],
+          lockEnlightened: 'on',
         }
       return [m.characterKey, rules]
     })

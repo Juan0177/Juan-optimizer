@@ -8,5 +8,14 @@
   },
   "c4": {
     "lingerDuration": "Effect Linger Duration"
+  },
+  "enlightened": {
+    "rampCond": "Celestial Shower active (2+ Cryo characters)",
+    "a4EleDmg": "Enlightened members' Elemental DMG Bonus",
+    "lotusBloom": "Ice Lotus Frostflake Arrow Bloom DMG (1 Cryo character)",
+    "codexBloom": "Sagefrost Codex Bloom DMG (2+ Cryo characters)",
+    "codexStacks": "Sagefrost Codex max stacks",
+    "c1BloomDmg": "Frostflake Arrow Bloom DMG Bonus",
+    "c6Cond": "First Frostflake Arrow after Trail of the Qilin"
   }
 }

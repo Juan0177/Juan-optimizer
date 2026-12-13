@@ -1,7 +1,101 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { SimHit } from '../types'
 import { healedBy, type WeaponModule } from '../weaponEffects'
 
 const CRIMSON_MOON = ['CrimsonMoonsSemblance', 'bond']
+
+/** A damage hit (not a marker or a reaction's own damage) */
+const isDamage = (hit: SimHit) =>
+  !hit.path[0].startsWith('_') && hit.path[0] !== 'reaction'
+
+/**
+ * 7.4 beta (13518; the game's text, no reference sim): the wielder's Skill or Burst gives its
+ * 'melody' (ATK) for 20 s; any party member's Normal, Charged or Plunging hit, once per 2 s of the
+ * wielder's clock, gives it 2 Energy (marked for the ER calculator) and its 'cadence' (Elemental
+ * DMG) for 4 s. Its sheet passes both to the party when the wielder is from Liyue.
+ */
+function partyAttackCadence(weapon: string): WeaponModule {
+  const cadence = [weapon, 'cadence']
+  return {
+    weapon,
+    timed: [
+      {
+        cond: 'melody',
+        on: [{ kind: 'action', actions: ['skill', 'burst'] }],
+        duration: 1200,
+      },
+    ],
+    custom: ({ members, holds, wears, window, ready }) => {
+      const holders = members.filter(holds)
+      const live = new Map<CharacterKey, number>()
+      return {
+        declare() {
+          for (const k of holders) window(k, cadence, 'on', 0, 0)
+        },
+        onHit(ctx, hit) {
+          if (
+            !isDamage(hit) ||
+            (hit.tag !== 'normal' &&
+              hit.tag !== 'charged' &&
+              hit.tag !== 'plunge')
+          )
+            return
+          for (const k of holders) {
+            if (!ready(`${weapon}.cadence.${k}`, ctx.characterFrame(k), 120))
+              continue
+            const gen = (live.get(k) ?? 0) + 1
+            live.set(k, gen)
+            ctx.state(k, cadence, 'on')
+            ctx.atCharacter(k, 240, (c) => {
+              if (live.get(k) === gen) c.state(k, cadence, '')
+            })
+            if (wears(k))
+              ctx.hit(0, {
+                characterKey: k,
+                path: ['_marker', 'weaponEnergy', weapon],
+                tag: 'other',
+                element: 'physical',
+                label: `${weapon} Energy`,
+              })
+          }
+        },
+      }
+    },
+  }
+}
+
+/**
+ * 7.4 beta (13519; the game's text, no reference sim): for 20 s after the wielder creates a shield
+ * (its kit's shield markers, off the field too), DMG for it and the member on the field
+ */
+function shieldContract(weapon: string): WeaponModule {
+  const path = [weapon, 'contract']
+  return {
+    weapon,
+    custom: ({ members, holds, window }) => {
+      const holders = members.filter(holds)
+      return {
+        declare() {
+          for (const k of holders) window(k, path, 'on', 0, 0)
+        },
+        onHit(ctx, hit) {
+          if (
+            hit.path[0] === '_marker' &&
+            hit.path[1] === 'shield' &&
+            holders.includes(hit.characterKey)
+          )
+            ctx.buff(hit.characterKey, path, 'on', 0, 1200)
+        },
+      }
+    },
+  }
+}
+
+/** Beta weapons, one complete entry per line (the released-only build drops these lines) */
+const BETA: Record<string, WeaponModule> = {
+  AdeptalMelody: partyAttackCadence('AdeptalMelody'),
+  GeoContract: shieldContract('GeoContract'),
+}
 
 /** The polearm3 weapons' effects, as kqmsim and the game's text give them */
 export const polearm3: WeaponModule[] = [
@@ -135,4 +229,5 @@ export const polearm3: WeaponModule[] = [
       }
     },
   },
+  ...Object.values(BETA),
 ]

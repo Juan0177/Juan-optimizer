@@ -1,23 +1,29 @@
 {
+  "setName": "Avènement historique",
   "setEffects": {
     "2": "Augmente l'ATQ de 18 %.",
-    "4": "Le personnage équipé gagne 1 Starspark lorsqu'il utilise une compétence élémentaire, un déchaînement élémentaire, ou effectue une Attaque normale. Il est possible de détenir jusqu'à 2 Starsparks simultanément. Le personnage équipé bénéficie de la Radiance Éternelle tant qu'il détient au moins 1 Starspark. Cet effet augmente le taux CRIT de ses DGT Cryo de 20 %, avec 20 % de taux CRIT supplémentaires si ces DGT proviennent d'une réaction Lueur Stellaire. Cet effet reste actif même lorsque le personnage équipé est hors du terrain. Le personnage équipé perd 1 Starspark toutes les 3 s lorsqu'il est sur le terrain. La Radiance Éternelle prend fin lorsque tous les Starsparks sont épuisés."
+    "4": "Lorsque le personnage équipé de l'artéfact utilise une compétence élémentaire, un déchaînement élémentaire ou une attaque normale, il obtient une étincelle stellaire, jusqu'à un maximum de 2 étincelles. Avec des étincelles stellaires, le personnage équipé de l'artéfact obtient l'effet Éclat éternel : augmente le taux CRIT des DGT Cryo infligés de 20 %, avec une augmentation supplémentaire de 20 % si les DGT sont des DGT de réaction astrale. Le personnage équipé de l'artéfact perd une étincelle stellaire toutes les 3 s lorsqu'il est sur le terrain, l'éclat éternel prenant fin lorsque toutes les étincelles ont été consommées."
   },
   "pieces": {
     "flower": {
-      "desc": "Les hauts cieux donnèrent une fleur impérissable à leur envoyé, et un destin sans fin n'engendra que la cupidité."
+      "name": "Fleur de la bénédiction",
+      "desc": "La fleur qui fleurit sans cesse symbolise la prospérité assurée, preuve de l'amour inconditionnel que le ciel porte à la terre."
     },
     "plume": {
-      "desc": "Les hauts cieux remirent une plume de renaissance à leur envoyé, et tout péché fut pardonné à l'achèvement du destin."
+      "name": "Plume du devoir ordonné",
+      "desc": "Cette plume qui ne se fane jamais symbolise la fidélité aux cieux. La plus grande récompense pour la loyauté est la loyauté elle-même."
     },
     "sands": {
-      "desc": "Les hauts cieux remirent un cadran solaire inversé à leur envoyé, et une interdiction inviolable devint une source de rage."
+      "name": "Cadran solaire de la fidélité",
+      "desc": "Le garde-temps qui ne cesse de fonctionner est l'emblème d'une foi inébranlable. Aucun prix n'est trop élevé pour préserver l'éternité."
     },
     "goblet": {
-      "desc": "Les hauts cieux offrirent un doux nectar à leur envoyé, et le festin éternel ouvrit grand les portes au désir."
+      "name": "Calice de la constance",
+      "desc": "Un calice débordant de larmes, chacune témoignant de la constance, symbolisant une fidélité indéfectible. Il faut aimer tous plus que quiconque."
     },
     "circlet": {
-      "desc": "Les hauts cieux donnèrent une splendide couronne à leur envoyé, et un pouvoir sans entraves contribua à nourrir les germes de l'arrogance."
+      "name": "Diadème du règne juste",
+      "desc": "Cette couronne immortelle symbolise la justice éternelle. Devant la justice, votre devoir est d'obéir, non de comprendre."
     }
   }
 }

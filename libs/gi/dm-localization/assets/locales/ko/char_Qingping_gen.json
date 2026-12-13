@@ -1,0 +1,175 @@
+{
+  "name": "청평",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "선수 잡기",
+    "fields": {
+      "normal": {
+        "0": "<strong>일반 공격</strong>",
+        "1": "얼음 원소의 힘을 바둑돌로 응집하고, 최대 3번 공격해 <cryo>얼음 원소 피해</cryo>를 준다."
+      },
+      "charged": {
+        "0": "<strong>강공격</strong>",
+        "1": "일정 스태미나를 소모해, 잠깐 힘을 모은 후 전방 구역에 <cryo>얼음 원소 범위 피해</cryo>를 준다."
+      },
+      "plunging": {
+        "0": "<strong>낙하 공격</strong>",
+        "1": "얼음 원소의 힘을 모아, 공중에서 땅을 내려찍어 경로상의 적을 공격하고 착지 시 <cryo>얼음 원소 범위 피해</cryo>를 준다"
+      }
+    },
+    "skillParams": {
+      "0": "1단 공격 피해",
+      "1": "2단 공격 피해",
+      "2": "3단 공격 피해",
+      "3": "강공격 피해",
+      "4": "강공격 스태미나 소모",
+      "5": "낙하 기간 피해",
+      "6": "저공/고공 추락 충격 피해",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "축록합전",
+    "description": {
+      "0": "지면에 가로세로 19줄의 선을 새겨 <cryo>얼음 원소 범위 피해</cryo>를 주고, 주변 구역을 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip>으로 지정한다"
+    },
+    "skillParams": {
+      "0": "스킬 피해",
+      "1": "기운 피해",
+      "2": "검정 말 피해 증가",
+      "3": "프런트 캐릭터의 흰색 말 놓는 간격",
+      "4": "대기 캐릭터의 흰색 말 놓는 간격",
+      "5": "지속 시간",
+      "6": "재사용 대기시간",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "봉익세",
+    "description": {
+      "0": "마치 봉황이 날개를 펼치는 듯한 기세로 흑돌을 잡아내고, <cryo>얼음 원소 범위 피해</cryo>를 준다. 주변에 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip>이 있는 경우, 그 위에 <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>백돌</strong></tooltip>을 몇 개 더 놓는다"
+    },
+    "skillParams": {
+      "0": "스킬 피해",
+      "1": "흰색 말 놓기",
+      "2": "재사용 대기시간",
+      "3": "원소 에너지",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "간파하기",
+    "description": {
+      "0": "청평이 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>을 놓을 시 다음 3가지 버프 중 하나를 랜덤으로 획득한다. 버프는 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip> 종료 시까지 지속된다.",
+      "1": [
+        "주는 피해 4% 증가.",
+        "치명타 확률 4% 증가.",
+        "원소 충전 효율 4% 증가."
+      ],
+      "2": "상술한 3가지 버프는 각각 중첩된다. 최대 중첩수: 4스택. <strong>백돌</strong>을 놓을 시 이미 4스택까지 중첩된 버프는 획득하지 않는다"
+    }
+  },
+  "passive2": {
+    "name": "일깨우기",
+    "description": {
+      "0": "원소폭발 <strong>봉익세</strong> 발동 후, 다음에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>흰색 돌</strong></tooltip>의 <strong>따내기</strong> 효과가 발동할 시 이번 공격이 주는 피해가 증가하며, 청평 공격력의 444%만큼 증가한다"
+    }
+  },
+  "passive3": {
+    "name": "대국의 본질",
+    "description": {
+      "0": "캐릭터 특성 소재 합성 시 10%의 확률로 생산량의 2배를 획득한다"
+    }
+  },
+  "lockedPassive": {
+    "name": "각성·함림",
+    "description": {
+      "0": "<strong>「각성 비전록·묘수 찾기」</strong> 완료 시, 청평은 <strong>각성·동음</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합의</strong></tooltip>: 돌파 특성 <strong>지기</strong>의 각 효과별 최대 중첩수가 6중첩으로 증가한다.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합의</strong></tooltip>: 지속 시간 동안, 파티 내 다른 모든 각성 캐릭터가 청평이 보유한 돌파 특성 <strong>지기</strong>의 버프 효과 75%를 획득한다."
+    }
+  },
+  "constellation1": {
+    "name": "깊은 통찰",
+    "description": {
+      "0": "원소전투 스킬 <strong>축록합전</strong> 발동 시 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip>의 지속 시간이 6초 연장된다.",
+      "1": "또한, <strong>바둑판</strong>의 지속 시간 동안, 청평은 3초마다 바둑판에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>을 추가로 1개 더 놓는다"
+    }
+  },
+  "constellation2": {
+    "name": "계획을 따라",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>의 <strong>따내기</strong> 효과가 발동하면 주는 피해가 25% 증가한다. <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip> 종료 시까지 지속된다. <strong>바둑판</strong> 창조 후마다 해당 효과는 최대 3스택까지 중첩된다"
+    }
+  },
+  "constellation3": {
+    "name": "판세 파악",
+    "description": {
+      "0": "원소전투 스킬 <strong>축록합전</strong>의 스킬 레벨+3",
+      "1": "최대 Lv.15까지 상승"
+    }
+  },
+  "constellation4": {
+    "name": "본연 자각",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>을 놓을 시 청평이 원소 에너지를 5pt 회복한다. 해당 효과는 6초마다 최대 1회 발동된다"
+    }
+  },
+  "constellation5": {
+    "name": "정석과 변칙",
+    "description": {
+      "0": "원소 폭발 <strong>봉익세</strong>의 스킬 레벨+3",
+      "1": "최대 Lv.15까지 상승"
+    }
+  },
+  "constellation6": {
+    "name": "허와 실",
+    "description": {
+      "0": "돌파 특성 <strong>간파하기</strong> 의 효과가 강화된다: 모든 버프 효과가 기존의 150%로 변경된다.",
+      "1": "돌파 특성 <strong>간파하기</strong>를 해금해야 한다"
+    }
+  }
+}

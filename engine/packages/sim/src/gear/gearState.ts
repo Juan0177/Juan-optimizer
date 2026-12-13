@@ -16,6 +16,7 @@ import {
   REACTION_ELEMENTS,
   SHIELD_CREATED,
   SHIELDED,
+  SKILL_BURST_HIT_SETS,
   STARSPARK_SETS,
   SWIRLED,
 } from './constants'
@@ -409,6 +410,8 @@ export function gearState({
       window(k, ['MartialArtist', 'state'], 'on', 0, 0)
     if (opens(k, 'MaidenBeloved'))
       window(k, ['MaidenBeloved', 'state'], 'on', 0, 0)
+    for (const [set, [conditional]] of Object.entries(SKILL_BURST_HIT_SETS))
+      if (opens(k, set)) window(k, [set, conditional], 'on', 0, 0)
   }
   /**
    * Stacks kept as intervals, one per status or slot (Nymph's Dream: one per attack kind; Long

@@ -19,6 +19,21 @@
         "1": "從空中下墜衝擊地面，攻擊下落路徑上的敵人，並在落地時造成範圍傷害。"
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>普通攻擊</strong>",
+        "1": "進行至多五段的連續劍擊。"
+      },
+      "charged": {
+        "0": "<strong>重擊</strong>",
+        "1": "消耗一定體力，瞬間向前方揮出兩劍。",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：若附近存在處於雷痕影響下的敵人，刻晴還會消除目標的雷痕，並向對應敵人進行一次<strong>玄恩星斬</strong>，造成<electro>雷元素傷害</electro>。"
+      },
+      "plunging": {
+        "0": "<strong>下落攻擊</strong>",
+        "1": "從空中下墜衝擊地面，攻擊下落路徑上的敵人，並在落地時造成範圍傷害。"
+      }
+    },
     "skillParams": {
       "0": "一段傷害",
       "1": "二段傷害",
@@ -27,9 +42,9 @@
       "4": "五段傷害",
       "5": "重擊傷害",
       "6": "重擊體力消耗",
-      "7": "下墜期間傷害",
-      "8": "低空/高空墜地衝擊傷害",
-      "9": "",
+      "7": "重擊體力消耗",
+      "8": "下墜期間傷害",
+      "9": "低空/高空墜地衝擊傷害",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +140,9 @@
     "name": "玉衡之貴",
     "description": {
       "0": "施放<strong>天街巡遊</strong>時，刻晴的暴擊率提升15%，元素充能效率提升15%，持續8秒。"
+    },
+    "upgradedDescription": {
+      "0": "施放<strong>天街巡遊</strong>時，刻晴的暴擊率提升15%，元素充能效率提升15%，元素精通提升80點，持續8秒。"
     }
   },
   "passive3": {
@@ -133,10 +151,21 @@
       "0": "在璃月執行探索派遣任務時，消耗的時間縮短25%。"
     }
   },
+  "lockedPassive": {
+    "name": "啟玄·玉晨",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>星斗歸位</strong>的雷楔命中敵人時，還會為敵人施加<strong>雷痕</strong>，持續10秒。元素爆發<strong>天街巡遊</strong>的最後一擊命中敵人時，若敵人處於<strong>雷痕</strong>影響下，則會對敵人進行一次<strong>玄恩星斬</strong>，造成攻擊力280%的<electro>雷元素傷害</electro>，該傷害視為元素戰技傷害。若敵人不處於<strong>雷痕</strong>影響下，則會為敵人施加<strong>雷痕</strong>。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴的普通攻擊與重擊造成原本115%的傷害。元素戰技與元素爆發造成原本125%的傷害"
+    }
+  },
   "constellation1": {
     "name": "雷厲",
     "description": {
       "0": "雷楔存在期間再次施放<strong>星斗歸位</strong>時，在刻晴消失與出現的位置造成50%攻擊力的<electro>雷元素範圍傷害</electro>。"
+    },
+    "upgradedDescription": {
+      "0": "雷楔存在期間再次施放元素戰技<strong>星斗歸位</strong>時，在刻晴消失與出現的位置造成50%攻擊力的<electro>雷元素範圍傷害</electro>。",
+      "1": "刻晴為敵人施加<strong>雷痕</strong>後，獲得15%<electro>雷元素傷害加成</electro>，持續10秒。"
     }
   },
   "constellation2": {
@@ -144,6 +173,10 @@
     "description": {
       "0": "刻晴普通攻擊與重擊命中受到<electro>雷元素</electro>影響的敵人時，有50%的機率產生一個元素微粒。",
       "1": "該效果每5秒只能觸發一次。"
+    },
+    "upgradedDescription": {
+      "0": "刻晴的普通攻擊與重擊命中受到<electro>雷元素</electro>影響的敵人時，有100%機率產生一個元素微粒，該效果每5秒只能觸發一次。",
+      "1": "此外，元素爆發<strong>天街巡遊</strong>的第一段攻擊命中敵人時，若敵人處於<strong>雷痕</strong>影響下，則會對敵人進行一次<strong>玄恩星斬</strong>。若敵人不處於<strong>雷痕</strong>影響下，會為敵人施加<strong>雷痕</strong>。"
     }
   },
   "constellation3": {
@@ -157,6 +190,11 @@
     "name": "調律",
     "description": {
       "0": "刻晴觸發<electro>雷元素相關反應</electro>後的10秒內，攻擊力提升25%。"
+    },
+    "upgradedDescription": {
+      "0": "刻晴觸發<electro>雷元素相關反應</electro>後的10秒內，攻擊力提升25%。",
+      "1": "隊伍中的角色處於後臺時，其攻擊命中處於<strong>雷痕</strong>影響下的敵人後，還會使刻晴的普通攻擊與重擊造成的傷害提升20%，持續10秒。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：隊伍中所有啟玄角色的元素戰技與元素爆發傷害提升20%。"
     }
   },
   "constellation5": {
@@ -170,6 +208,10 @@
     "name": "廉貞",
     "description": {
       "0": "進行普通攻擊、重擊、施放元素戰技或元素爆發時，刻晴獲得6%<electro>雷元素傷害加成</electro>，持續8秒。",
+      "1": "由普通攻擊、重擊、元素戰技或元素爆發引起的效果分別獨立存在。"
+    },
+    "upgradedDescription": {
+      "0": "進行普通攻擊、重擊、施放元素戰技或元素爆發時，刻晴獲得6%<electro>雷元素傷害加成</electro>與6%暴擊傷害提升，持續8秒。",
       "1": "由普通攻擊、重擊、元素戰技或元素爆發引起的效果分別獨立存在。"
     }
   }

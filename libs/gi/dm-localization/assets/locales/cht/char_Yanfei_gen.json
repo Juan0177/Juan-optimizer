@@ -132,6 +132,14 @@
       "0": "在小地圖上顯示周圍的<strong>璃月區域特產</strong>的位置。"
     }
   },
+  "lockedPassive": {
+    "name": "啟玄·誓火",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月被動契約</strong></tooltip>：重擊造成原本240%的傷害。",
+      "1": "此外，持有的丹火印達到上限時，煙緋將獲得<strong>蓋印論定</strong>效果：下一次重擊造成的傷害時獲得20%火元素傷害加成。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：獲得30%火元素傷害加成。"
+    }
+  },
   "constellation1": {
     "name": "佔理不饒人",
     "description": {
@@ -170,6 +178,11 @@
     "name": "是額外條款",
     "description": {
       "0": "煙緋持有的丹火印最大數量增加一枚。"
+    },
+    "upgradedDescription": {
+      "0": "煙緋持有的丹火印最大數量增加一枚。",
+      "1": "煙緋未持有丹火印時，進行普通攻擊命中敵人時，或灼灼效果為煙緋賦予丹火印時，會額外賦予煙緋一枚丹火印。",
+      "2": "此外，每消耗一枚丹火印，都會使當次重擊的暴擊率提升5%。"
     }
   }
 }

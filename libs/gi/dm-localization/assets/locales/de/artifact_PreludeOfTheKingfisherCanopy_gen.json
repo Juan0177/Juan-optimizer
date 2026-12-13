@@ -1,23 +1,29 @@
 {
+  "setName": "Ferner Himmelsglanz",
   "setEffects": {
     "2": "Erhöht die Aufladerate um 20 %.",
-    "4": "Erhöht den Schaden durch die Elementarfähigkeit und Spezialfähigkeit des Trägers um 25 %. Weitere Effekte werden in zukünftigen Versionen enthüllt."
+    "4": "Erhöht den durch die Elementarfähigkeit und Spezialfähigkeit des Trägers verursachten Schaden um 25 %.\\nErhöht, wenn die Elementarfähigkeit oder Spezialfähigkeit des Trägers Gegner trifft, die Elementar-SCH-Boni aller Elemente von Qixuan-Truppenmitgliedern in der Nähe 10 s lang um 30 %. Dieser Effekt kann auch ausgelöst werden, wenn sich der Träger inaktiv in der Truppe befindet. Die SCH-Bonus-Effekte mehrerer gleicher Artefaktsets sind nicht stapelbar."
   },
   "pieces": {
     "flower": {
-      "desc": "Die Schleifenblume, die sie als Geschenk von einem Freund mit eiskalten Händen erhalten hat."
+      "name": "Blüte der vergänglichen Morgendämmerung",
+      "desc": "Die aus Jade hergestellte Blume war einst ein Andenken, das eine Musikerin einem Freund geschenkt hatte."
     },
     "plume": {
-      "desc": "Die Schreibfeder, die sie ihren Anhängern schenkte, mit der sie einst absurde Träume niedergeschrieben hatte."
+      "name": "Feder des Kristallbachs",
+      "desc": "Eine mit Jade verzierte Vogelfeder. Eine Musikerin hat sie einst am Saitenhalter ihrer Zither befestigt."
     },
     "sands": {
-      "desc": "Die Uhr, die sie dem schweigsamen Alchimisten schenkte, um ihn an alle Termine zu erinnern."
+      "name": "Sonnenuhr der verweilenden Stunden",
+      "desc": "Eine Sonnenuhr aus Jade – nachts kann sie die Zeit logischerweise nicht anzeigen."
     },
     "goblet": {
-      "desc": "Der gut gefüllte Becher, den sie von ihren Kollegen als Geschenk zur Feier erhalten hatte."
+      "name": "Kelch der Frühlingspracht",
+      "desc": "Der aus grüner Jade geschmiedete Kelch wurde einst von einer Musikerin neben ihre Zither gestellt."
     },
     "circlet": {
-      "desc": "Das Schmuckstück, das sie als Belohnung von ihrem einzigen Meister erhalten hatte."
+      "name": "Diadem des sonnenbeschienenen Firmaments",
+      "desc": "Ein Haarschmuck, kunstvoll aus grüner Jade geschnitzt, den eine Musikerin einst voller Sorgfalt in ihrer Schmuckschatulle aufbewahrte."
     }
   }
 }

@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { betaKits, partyHasAccord } from '../enlightened'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -61,7 +62,18 @@ interface ChongyunState {
   enemyHit: boolean
   /** C4: its Energy's 2 s ICD ends (Chongyun's clock) */
   c4Ready: number
+  /** Accord: the coordinated Spirit Blades' 3 s cooldown ends */
+  bladeReady: number
 }
+
+/**
+ * Enlightenment: Overbalanced (game text; no reference sim yet): with Accord (and A4, taken as
+ * unlocked) his normal and charged hits in the field call Spirit Blades for 40% of Layered Frost's
+ * DMG once every 3 s, taken to land on the triggering hit's frame; Grand Accord's Skill DMG and
+ * C6's CRIT DMG are the sheet's windows
+ */
+const BLADE_CD = 180
+const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
 
 /** A1's attack speed and C2's cooldown cut last 2.1 s, not the infusion's duration (game files) */
 const FIELD_MODIFIER_FRAMES = 126
@@ -107,6 +119,12 @@ const a4Blade = (c: SimContext, snapshot?: ChongyunState['snapshot']) => {
   c.buff('Chongyun', ['Chongyun', 'asc4'], 'hit', 0, 480, { hitlag: 'enemy' })
 }
 
+/** Enlightened C6 (Accord): +60% CRIT DMG for 12 s from his Skill or Burst */
+function c6Cast(ctx: SimContext) {
+  if (ctx.constellation('Chongyun') >= 6 && accord(ctx))
+    ctx.buff('Chongyun', ['Chongyun', 'c6AfterCast'], 'on', 0, 720)
+}
+
 export const kit = defineKit({
   characterKey: 'Chongyun',
   element: 'cryo',
@@ -118,10 +136,30 @@ export const kit = defineKit({
     enemyDamage: 0,
     enemyHit: false,
     c4Ready: -1,
+    bladeReady: -1,
   }),
   // C4: his hits on a Cryo-affected enemy restore 1 Energy (the game text; the reference 2), once
   // per 2 s, while he is on the field; checked after the hit applied its own Cryo (kqmsim's callback)
   onHit(ctx, s: ChongyunState, hit) {
+    if (
+      hit.characterKey === 'Chongyun' &&
+      (hit.tag === 'normal' || hit.tag === 'charged') &&
+      ctx.now >= s.fieldStart &&
+      ctx.now < s.fieldEnd &&
+      ctx.now >= s.bladeReady &&
+      accord(ctx)
+    ) {
+      s.bladeReady = ctx.now + BLADE_CD
+      ctx.hit(0, {
+        path: ['lockedPassive', 'bladeDmg'],
+        tag: 'skill',
+        element: 'cryo',
+        applies: true,
+        icd: 'none',
+        blunt: true,
+        label: 'Spirit Blade (Enlightenment)',
+      })
+    }
     if (
       hit.characterKey !== 'Chongyun' ||
       hit.path[0].startsWith('_') ||
@@ -254,7 +292,10 @@ export const kit = defineKit({
           if (s.src !== src) return
           s.fieldStart = at.now
           s.fieldEnd = at.now + 600
+          if (accord(at))
+            at.buff('Chongyun', ['Chongyun', 'fieldActive'], 'on', 0, 600)
         })
+        c6Cast(ctx)
         for (let delay = 36; delay <= 636; delay += 60)
           ctx.at(delay, (at) => {
             if (s.src === src) infuseField(at, at.onField, s.linger)
@@ -280,6 +321,7 @@ export const kit = defineKit({
         )
       }
       case 'burst': {
+        c6Cast(ctx)
         // Spirit Blade: Cloud-Parting Star (3 blades, + a 4th at C6), Cryo, ICD none
         for (const delay of [50, 59, 67])
           ctx.hit(delay, {

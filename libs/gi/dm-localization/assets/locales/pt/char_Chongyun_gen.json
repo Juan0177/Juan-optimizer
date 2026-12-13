@@ -123,6 +123,13 @@
       "0": "Quando despachado em uma expedição em Liyue, o tempo consumido é reduzido em 25%"
     }
   },
+  "lockedPassive": {
+    "name": "Iluminado: Superequilíbrio",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando os Ataques Normais e Carregados de Chongyun atingirem um inimigo na duração do campo condensando da Habilidade Elemental <strong>Lâmina Espiritual - Geada de Chongyun</strong>, invocam uma <strong>Lâmina Espiritual</strong> para fazer um Ataque Coordenado contra os inimigos próximos, causando 40% do Dano da Explosão Cryo da Habilidade Elemental <strong>Lâmina Espiritual - Geada de Chongyun</strong>. Esse efeito pode ser desencadeado uma vez a cada 3s. É necessário desbloquear o Talento de Ascensão <strong>Lâmina do Caçador de Gelo</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano causado pela Habilidade Elemental de Chongyun na duração do campo condensado da Habilidade Elemental <strong>Lâmina Espiritual - Geada de Chongyun</strong> em 100%."
+    }
+  },
   "constellation1": {
     "name": "Nevasca Desencadeada",
     "description": {
@@ -161,6 +168,11 @@
     "description": {
       "0": "A <strong>Lâmina Espiritual - Estrela Cadente</strong> inflige 15% a mais de Dano em inimigos com uma baixa porcentagem de sua Vida Máxima restante menor que a de Chongyun.",
       "1": "Essa Habilidade também irá evocar uma lâmina espiritual adicional."
+    },
+    "upgradedDescription": {
+      "0": "A <strong>Lâmina Espiritual - Estrela Cadente</strong> inflige 15% a mais de Dano em inimigos com uma baixa porcentagem de sua Vida Máxima restante menor que a de Chongyun.",
+      "1": "Essa Habilidade também irá evocar uma lâmina espiritual adicional.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: ao lançar <strong>Lâmina Espiritual - Geada de Chongyun</strong> ou <strong>Lâmina Espiritual - Estrela Cadente</strong>, aumenta o Dano CRIT de Chongyun em 60% por 12s."
     }
   }
 }

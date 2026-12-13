@@ -88,7 +88,6 @@ import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
 import { MemberAvatar } from './MemberAvatar'
-import { hasReactions, ReactionSummary } from './ReactionSummary'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
@@ -2129,20 +2128,6 @@ function WriterModal({
                     />
                   )}
                 </WriterSection>
-                {hasReactions(timelineSim ?? result.sim) && (
-                  <WriterSection
-                    title={t('teamOpt.writer.reactionsTitle', 'Reactions')}
-                    info={t(
-                      'teamOpt.writer.reactionsInfo',
-                      'The reactions in the rotations the timeline shows: how many, their damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack’s hits reacted and why the others didn’t. Open one to see.'
-                    )}
-                  >
-                    <ReactionSummary
-                      sim={timelineSim ?? result.sim}
-                      damage={timelineFigures.damage}
-                    />
-                  </WriterSection>
-                )}
                 <WriterSection
                   title={t('teamOpt.writer.hitsTitle', 'Hits per rotation')}
                   info={t(

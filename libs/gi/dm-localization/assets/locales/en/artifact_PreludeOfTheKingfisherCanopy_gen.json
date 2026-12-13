@@ -2,28 +2,28 @@
   "setName": "Empyrean Sojourn",
   "setEffects": {
     "2": "Energy Recharge +20%.",
-    "4": "Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%. More effects will be revealed in later versions."
+    "4": "Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%.\\nNearby Enlightened party members gain a 30% All Elemental DMG Bonus for 10s when the equipping character's Elemental Skill or Elemental Burst hits an opponent. This effect can trigger even when the equipping character is off-field. DMG bonuses from Artifact Sets with the same name do not stack."
   },
   "pieces": {
     "flower": {
       "name": "Blossom of the Ephemeral Dawn",
-      "desc": "It was a flower made of silk, gifted to her by a friend whose hands were as cold as ice."
+      "desc": "A delicate flower carved from jade, once gifted by a certain musician to a dear friend as a keepsake."
     },
     "plume": {
       "name": "Plume of the Crystal Rill",
-      "desc": "It was a feathered quill given to her followers, once used to pen the most absurd of dreams."
+      "desc": "A feather embellished with jade, once kept beside the tuning pegs of a certain musician's instrument."
     },
     "sands": {
       "name": "Sundial of the Lingering Hours",
-      "desc": "It was a fleeting moment she gave a certain silent alchemist to remind him of every item on his schedule."
+      "desc": "A jade sundial, whose shadow can tell no time once the sun has slipped beyond the horizon."
     },
     "goblet": {
       "name": "Goblet of Vernal Splendor",
-      "desc": "It was a goblet of wine she had accepted in celebration from the hands of a colleague."
+      "desc": "A jade goblet, once placed beside a certain musician's instrument."
     },
     "circlet": {
       "name": "Circlet of the Sunlit Firmament",
-      "desc": "It was a delicate trinket awarded to her in praise by the hand of her only master."
+      "desc": "A finely wrought jade hairpiece, once held dear by a certain musician, who kept it carefully tucked away in a dressing case."
     }
   }
 }

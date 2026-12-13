@@ -1,0 +1,13 @@
+{
+  "cleansingCond": "Consuming a Cleansing stack on this hit",
+  "cleansingReceivers": "Cleansing: Pingmo's own stacks; with Accord, Enlightened party members get the same stacks (C2: every party member). The active character's Normal, Charged and Plunging Attacks or an off-field character's Elemental Skill and Burst consume one per hit.",
+  "lotusCd": "Lake Lotus trigger CD",
+  "pavilionCd": "Mountain Pavilion trigger CD",
+  "a1Stacks": "Other Liyue party members (max 2)",
+  "a4Cond": "Preserved Panorama",
+  "accordCleansing": "Each Cleansing stack Pingmo gains is also granted to the other Enlightened party members",
+  "c1Cond": "Enigma manifestations in the last 6s (one stack per scenery)",
+  "c4Cond": "Opponent near an Enigma that manifested",
+  "c6CritCond": "Gained Cleansing in the last 3s",
+  "c6Hits": "Normal Attack DMG instances"
+}

@@ -138,6 +138,12 @@ const inputBase = {
   flags: {
     isHexerei: read(),
     isMoonsign: read(),
+    /** Enlightenment quest done (7.4 Liyue kits); Radiant Yang / Profound Yin (both for some) */
+    isEnlightened: read(),
+    isRadiantYang: read(),
+    isProfoundYin: read(),
+    /** this member's Grand Accord switch (any member's switch gives the party Grand Accord) */
+    grandAccord: read(),
     radiance: stringRead('small'),
   },
 
@@ -240,6 +246,9 @@ const inputBase = {
     maxEleMas: read('max'),
     moonsign: read('add'),
     hexerei: read('add'),
+    radiantYang: read('add'),
+    profoundYin: read('add'),
+    grandAccord: read('add'),
   },
 }
 const input = setReadNodeKeys(deepNodeClone(inputBase))

@@ -132,6 +132,14 @@
       "0": "Yakınlardaki <strong>Liyue'ye özgü kaynakların</strong> yerini mini haritada gösterir."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Yemin Alevi",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Pasif Sözleşmesi</strong></tooltip>: Yüklü Saldırılar, orijinal Hasarının %240'ı kadar Hasar verir.",
+      "1": "Ayrıca Yanfei maksimum Kızıl Mühür sayısına ulaştığında <strong>Mühürlü Karar</strong> etkisi elde eder: Bir sonraki Yüklü Saldırısı %20 Ateş Hasarı Bonusu kazanır.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: %30 Ateş Hasarı Bonusu kazanır."
+    }
+  },
   "constellation1": {
     "name": "Kanunlar Affetmez",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Ek Madde",
     "description": {
       "0": "Maksimum Kızıl Mühür sayısını 1 artırır."
+    },
+    "upgradedDescription": {
+      "0": "Yanfei'nin taşıyabileceği maksimum Kızıl Mühür 1 artar.",
+      "1": "Hiç Kızıl Mührü yoksa Normal Saldırıyla bir düşmana vurduğunda veya Parlaklık etkisi ona bir Kızıl Mühür kazandırdığında ek bir Kızıl Mühür daha kazanır.",
+      "2": "Ayrıca harcanan her Kızıl Mühür, yapılan Yüklü Saldırının Kritik Oranını %5 artırır."
     }
   }
 }

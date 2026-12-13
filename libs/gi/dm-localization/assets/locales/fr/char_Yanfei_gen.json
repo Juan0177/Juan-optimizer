@@ -132,6 +132,14 @@
       "0": "Affiche l'emplacement des <strong>produits de Liyue</strong> sur la mini-carte."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Serment de feu",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Pacte passif de Liyue</strong></tooltip> : l'attaque chargée inflige 240 % de DGT en plus.",
+      "1": "De plus, lorsque le nombre de sceaux écarlates atteint la limite, Yanfei obtient l'effet <strong>Verdict scellé</strong> : la prochaine Attaque chargée bénéficie de 20 % de bonus de DGT Pyro.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : confère 30 % de bonus de DGT Pyro."
+    }
+  },
   "constellation1": {
     "name": "Plaidoyer convaincant",
     "description": {
@@ -170,6 +178,11 @@
     "name": "Clause complémentaire",
     "description": {
       "0": "Augmente le nombre maximum de sceaux écarlates de 1."
+    },
+    "upgradedDescription": {
+      "0": "Le nombre maximal de sceaux écarlates que Yanfei peut posséder augmente de 1.",
+      "1": "Lorsque Yanfei n'a aucun sceau écarlate, si son Attaque normale touche un ennemi ou si l'effet de Brillance lui confère un sceau écarlate, elle obtient 1 sceau écarlate supplémentaire.",
+      "2": "De plus, chaque sceau écarlate consommé augmente de 5 % le taux CRIT de l'Attaque chargée en cours."
     }
   }
 }

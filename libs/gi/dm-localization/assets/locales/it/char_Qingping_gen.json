@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Iniziativa conquistata",
+    "fields": {
+      "normal": {
+        "0": "<strong>Attacco normale</strong>",
+        "1": "Sferra fino a 3 attacchi usando pedine da weiqi forgiate con Cryo, infliggendo <cryo>DAN da Cryo</cryo> agli avversari davanti a sé."
+      },
+      "charged": {
+        "0": "<strong>Attacco caricato</strong>",
+        "1": "Consuma una determinata quantità di vigore per infliggere <cryo>DAN da Cryo ad area</cryo> agli avversari davanti a sé dopo un breve periodo di lancio."
+      },
+      "plunging": {
+        "0": "<strong>Attacco in picchiata</strong>",
+        "1": "Evocando il potere di Cryo, si scaglia verso il suolo da mezz'aria, infliggendo DAN a tutti gli avversari lungo la sua traiettoria. Infligge <dendro>DAN da Cryo ad area</dendro> all'impatto con il suolo."
+      }
+    },
+    "skillParams": {
+      "0": "DAN da 1º colpo",
+      "1": "DAN da 2º colpo",
+      "2": "DAN da 3º colpo",
+      "3": "DAN da ATT caricato",
+      "4": "Costo vigore ATT caricato",
+      "5": "DAN da ATT in picchiata",
+      "6": "DAN da ATT in picchiata basso/alto",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Battaglia per la supremazia",
+    "description": {
+      "0": "Traccia sul terreno una griglia di diciannove righe e colonne, infliggendo <cryo>DAN da Cryo ad area</cryo> e indicando l'area circostante come un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "DAN da abilità",
+      "1": "DAN da Rinvigorimento",
+      "2": "Bonus DAN da Pietra nera",
+      "3": "Intervallo di rilascio Pietra bianca del personaggio attivo",
+      "4": "Intervallo di rilascio Pietra bianca del personaggio fuori campo",
+      "5": "Durata",
+      "6": "TdR",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Formazione Ala di fenice",
+    "description": {
+      "0": "Muove le pedine in un modo simile a una fenice che dispiega le ali, eliminando le Pietre nere e infliggendo <cryo>DAN da Cryo ad area</cryo>. Se nelle vicinanze è presente un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>, fa anche cadere su di esso un certo numero di <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Pietre bianche</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "DAN da abilità",
+      "1": "Rilascio di Pietre bianche",
+      "2": "TdR",
+      "3": "Costo energia",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Cogliere i primi segni",
+    "description": {
+      "0": "Quando Qingping fa cadere le <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, ottiene casualmente 1 dei 3 seguenti tipi di effetto positivo, che dura fino alla scadenza del <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>:",
+      "1": [
+        " i DAN inflitti aumentano di un 4%;",
+        " il tasso di CRIT aumenta di un 4%;",
+        " la ricarica d'energia aumenta di un 4%."
+      ],
+      "2": "Ogni tipo d'effetto può avere un massimo di 4 accumuli. Un effetto positivo che ha già raggiunto 4 accumuli non può essere ottenuto quando cade una <strong>Pietra bianca</strong>."
+    }
+  },
+  "passive2": {
+    "name": "Punire l'ignoranza",
+    "description": {
+      "0": "Dopo aver usato il Tripudio elementale <strong>Formazione Ala di fenice</strong>, la volta successiva in cui viene usato l'effetto <strong>Cattura</strong> delle <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, questo attacco infligge DAN aggiuntivi pari a un 444% dell'ATT di Qingping."
+    }
+  },
+  "passive3": {
+    "name": "La via del weiqi",
+    "description": {
+      "0": "Quando Qingping crea materiali per i talenti dei personaggi, ha un 10% di probabilità di ricevere il doppio del prodotto."
+    }
+  },
+  "lockedPassive": {
+    "name": "Illuminazione: Consiglio",
+    "description": {
+      "0": "Dopo aver completato \"Annali dell'Illuminazione: Cercare una partita\", Qingping viene considerata un personaggio <strong>Illuminato: Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i vari effetti positivi del <strong>talento d'ascensione Cogliere i primi segni</strong> hanno ora un massimo di 6 accumuli ciascuno.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: quando gli effetti positivi di <strong>Cogliere i primi segni</strong> sono attivi, tutti gli altri personaggi Illuminati del gruppo ottengono un 75% dei loro effetti."
+    }
+  },
+  "constellation1": {
+    "name": "Percezione precisa",
+    "description": {
+      "0": "Quando usa l'abilità elementale <strong>Battaglia per la supremazia</strong>, la durata del <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip> aumenta di 6 s.",
+      "1": "Inoltre, finché il <strong>Tavoliere</strong> è attivo, Qingping lascia cadere sul campo 1 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietra bianca</tooltip></strong> aggiuntiva ogni 3 s."
+    }
+  },
+  "constellation2": {
+    "name": "Supremazia strategica",
+    "description": {
+      "0": "Quando si attiva l'effetto <strong>Cattura</strong> delle <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, i DAN inflitti aumentano di un 25% finché il <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip> non scade. Questo effetto può raggiungere un massimo di 3 accumuli dopo la creazione di un <strong>Tavoliere</strong>."
+    }
+  },
+  "constellation3": {
+    "name": "Calcolo circostanziale",
+    "description": {
+      "0": "Aumenta di 3 il livello di <strong>Battaglia per la supremazia</strong>.",
+      "1": "Il livello di potenziamento massimo è 15."
+    }
+  },
+  "constellation4": {
+    "name": "Solida conoscenza di sé",
+    "description": {
+      "0": "Lasciare cadere una <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietra bianca</strong></tooltip> rigenera inoltre 5 di energia a Qingping. Questo effetto può attivarsi una volta ogni 6 s."
+    }
+  },
+  "constellation5": {
+    "name": "Approccio a 360°",
+    "description": {
+      "0": "Aumenta di 3 il livello di <strong>Formazione Ala di fenice</strong>.",
+      "1": "Il livello di potenziamento massimo è 15."
+    }
+  },
+  "constellation6": {
+    "name": "Fatti e invenzioni",
+    "description": {
+      "0": "Il talento d'ascensione <strong>Cogliere i primi segni</strong> viene potenziato. Tutti gli effetti positivi ora hanno un'efficacia pari a un 150% di quella originale.",
+      "1": "Richiede il talento d'ascensione <strong>Cogliere i primi segni</strong>."
+    }
+  }
+}

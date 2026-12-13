@@ -125,6 +125,10 @@
     "description": {
       "0": "Untuk setiap satu musuh yang terkena Driftcloud Wave dari <strong>White Clouds at Dawn</strong>, akan menghasilkan satu lapis efek Storm Pinion untuk seluruh Karakter party di sekitar. Efek ini berlangsung selama 20 detik dan dapat ditumpuk hingga 4 lapis. Efek ini akan meningkatkan CRIT Rate Plunging Attack Karakter sebesar 4%/6%/8%/10%.",
       "1": "Durasi setiap Storm Pinion yang dihasilkan saat serangan mengenai musuh akan dihitung secara terpisah."
+    },
+    "upgradedDescription": {
+      "0": "Untuk setiap satu musuh yang terkena Driftcloud Wave dari <strong>White Clouds at Dawn</strong>, akan menghasilkan satu lapis efek Storm Pinion untuk seluruh Karakter party di sekitar. Efek ini berlangsung selama 20 detik dan dapat ditumpuk hingga 4 lapis. Efek ini akan meningkatkan CRIT Rate Plunging Attack Karakter sebesar 4%/6%/8%/10% dan CRIT DMG sebesar 28%/32%/36%/40%.",
+      "1": "Durasi setiap Storm Pinion yang dihasilkan saat serangan mengenai musuh akan dihitung secara terpisah."
     }
   },
   "passive2": {
@@ -132,6 +136,11 @@
     "description": {
       "0": "Saat Starwicker yang diciptakan oleh <strong>Stars Gather at Dusk</strong> memiliki lapisan Adeptal Assistance, DMG terjangan Plunging Attack Karakter aktif di sekitar meningkat sebesar 200% ATK Xianyun. Jumlah peningkatan DMG Plunging Attack Karakter aktif di sekitar yang bisa diperoleh dengan cara ini maksimum 9.000 poin.",
       "1": "Dalam satu kali DMG terjangan Plunging Attack, hanya satu musuh yang bisa menerima efek yang disebutkan di atas. Bisa terpicu maksimum sekali setiap 0,4 detik untuk setiap Karakter."
+    },
+    "upgradedDescription": {
+      "0": "Saat Starwicker yang diciptakan oleh <strong>Stars Gather at Dusk</strong> memiliki lapisan Adeptal Assistance, DMG terjangan Plunging Attack Karakter aktif di sekitar meningkat sebesar 200% ATK Xianyun. Jumlah peningkatan DMG Plunging Attack Karakter aktif di sekitar yang bisa diperoleh dengan cara ini maksimum 9.000 poin.",
+      "1": "Dalam satu kali DMG terjangan Plunging Attack, hanya satu musuh yang bisa menerima efek yang disebutkan di atas. Bisa terpicu maksimum 2 kali setiap 0,4 detik untuk setiap Karakter.",
+      "2": "Selain itu, setelah Karakter aktif selesai melancarkan Plunging Attack, jika efek di atas terpicu 2 kali, Starwicker juga akan mengonsumsi 1 lapis Adeptal Assistance tambahan dan mengakibatkan satu kali Anemo DMG tambahan."
     }
   },
   "passive3": {
@@ -141,10 +150,21 @@
       "1": "Efek ini tidak dapat ditumpuk dengan Talenta Pasif lain dengan efek yang sama persis."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Nimbusrest",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Durasi <strong>Stars Gather at Dusk</strong> diperpanjang 4 detik.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Dalam durasi 30 detik setelah mendapatkan efek ini, saat serangan Starwicker mengenai musuh, Elemental RES musuh yang sesuai dengan jenis elemen Karakter aktif dalam party akan berkurang 40% selama 4,5 detik."
+    }
+  },
   "constellation1": {
     "name": "Purifying Wind",
     "description": {
       "0": "<strong>White Clouds at Dawn</strong> bisa digunakan satu kali lagi."
+    },
+    "upgradedDescription": {
+      "0": "Elemental Skill <strong>White Clouds at Dawn</strong> bisa digunakan 1 kali lagi.",
+      "1": "Efek Talenta Ascension <strong>Galefeather Pursuit</strong> diperkuat: Saat Driftcloud Wave Xianyun mengenai musuh dan menghasilkan Storm Pinion, seluruh Karakter dalam party di sekitar juga akan mendapatkan satu lapis Storm Pinion tambahan. Efek ini dapat terpicu sekali setiap 0,5 detik. Sudah harus membuka Talenta Ascension <strong>Galefeather Pursuit</strong>."
     }
   },
   "constellation2": {
@@ -154,6 +174,13 @@
       "1": "Selain itu, efek Talenta Ascension \"Consider, the Adeptus in Her Realm\" akan mendapatkan peningkatan: Saat Starwicker yang diciptakan oleh <strong>Stars Gather at Dusk</strong> memiliki lapisan Adeptal Assistance, DMG terjangan Plunging Attack Karakter aktif di sekitar meningkat sebesar 400% ATK Xianyun. Jumlah peningkatan Plunging Attack Karakter aktif yang bisa diperoleh dengan cara ini adalah maksimum 18.000 DMG.",
       "2": "Dalam satu kali terjangan Plunging Attack, hanya satu musuh yang bisa menerima efek yang disebutkan di atas. Bisa terpicu maksimum sekali setiap 0,4 detik untuk setiap Karakter.",
       "3": "Harus membuka Talenta Ascension \"Consider, the Adeptus in Her Realm\" terlebih dahulu."
+    },
+    "upgradedDescription": {
+      "0": "Setelah melancarkan Skyladder dari <strong>White Clouds at Dawn</strong>, ATK Xianyun meningkat 20% selama 15 detik. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama efek ini berlangsung, ATK Karakter Enlightened lain dalam party meningkat 50%.",
+      "1": "Selain itu, efek Talenta Ascension \"Consider, the Adeptus in Her Realm\" akan mendapatkan peningkatan: Saat Starwicker dari <strong>Stars Gather at Dusk</strong> memiliki Adeptal Assistance, DMG terjangan Plunging Attack Karakter aktif di sekitar meningkat sebesar 400% ATK Xianyun. Jumlah peningkatan DMG terjangan Plunging Attack Karakter aktif di sekitar yang bisa diperoleh dengan cara ini adalah maksimum 18.000.",
+      "2": "Dalam satu kali DMG terjangan Plunging Attack, hanya satu musuh yang bisa menerima efek yang disebutkan di atas. Efek ini dapat terpicu 2 kali setiap 0,4 detik untuk setiap Karakter.",
+      "3": "Saat Karakter aktif selesai melancarkan Plunging Attack, jika efek di atas terpicu 2 kali, Starwicker juga akan mengonsumsi 1 lapis Adeptal Assistance tambahan dan mengakibatkan satu kali <anemo>Anemo DMG</anemo> tambahan.",
+      "4": "Efek ini harus membuka Talenta \"Ascension Consider, the Adeptus in Her Realm\" terlebih dahulu."
     }
   },
   "constellation3": {
@@ -167,6 +194,10 @@
     "name": "Mystery Millet Gourmet",
     "description": {
       "0": "Setelah Cloud Transmogrification dari <strong>White Clouds at Dawn</strong> melancarkan 1/2/3 kali Skyladder, saat Driftcloud Wave yang dilancarkan pada Cloud Transmogrification kali ini mengenai musuh, akan memulihkan HP seluruh anggota party di sekitar sebesar 50%/80%/150% ATK Xianyun. Efek ini dapat terpicu sekali setiap 5 detik."
+    },
+    "upgradedDescription": {
+      "0": "Setelah melancarkan 1/2/3 kali Skyladder dalam satu kali Cloud Transmogrification dari <strong>White Clouds at Dawn</strong>, saat Driftcloud Wave yang dilancarkan selama Cloud Transmogrification kali ini mengenai musuh, akan memulihkan HP seluruh anggota party di sekitar sebesar 50%/80%/150% ATK Xianyun. Efek ini dapat terpicu sekali setiap 5 detik.",
+      "1": "Saat Driftcloud Wave Xianyun mengenai minimal satu musuh, Starwicker akan memulihkan 1 lapis Adeptal Assistance lagi. Setiap Starwicker dapat memulihkan maksimum 2 lapis Adeptal Assistance dengan cara ini."
     }
   },
   "constellation5": {
@@ -181,6 +212,11 @@
     "description": {
       "0": "Setelah Xianyun menggunakan 1/2/3 Skyladder dalam satu kali Cloud Transmogrification dari <strong>White Clouds at Dawn</strong>, CRIT DMG Driftcloud Wave selama Cloud Transmogrification kali ini meningkat 15%/35%/70%.",
       "1": "Selama 16 detik setelah Xianyun melancarkan <strong>Stars Gather at Dusk</strong>, White Clouds at Dawn tidak akan memasuki CD. Efek ini akan dihapus setelah Xianyun melancarkan 8 kali White Clouds at Dawn."
+    },
+    "upgradedDescription": {
+      "0": "Setelah Xianyun menggunakan 1/2/3 Skyladder dalam satu kali Cloud Transmogrification dari <strong>White Clouds at Dawn</strong>, CRIT DMG Driftcloud Wave selama Cloud Transmogrification kali ini meningkat 15%/35%/70%.",
+      "1": "Selama 16 detik setelah Xianyun melancarkan <strong>Stars Gather at Dusk</strong>, White Clouds at Dawn tidak akan memasuki CD lagi. Efek ini akan dihapus setelah Xianyun melancarkan 8 kali White Clouds at Dawn.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Driftcloud Wave Xianyun juga akan mengurangi DEF musuh sebesar 30% selama 16 detik."
     }
   }
 }

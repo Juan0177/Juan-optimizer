@@ -19,6 +19,21 @@
         "1": "Đáp xuống đất từ trên không, tấn công kẻ địch trên đường và gây sát thương phạm vi khi chạm đất."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Tấn Công Thường</strong>",
+        "1": "Thực hiện tối đa 5 lần đánh kiếm liên tiếp."
+      },
+      "charged": {
+        "0": "<strong>Trọng Kích</strong>",
+        "1": "Tiêu hao thể lực nhất định, vung ra hai nhát kiếm về phía trước trong chớp mắt.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Nếu xung quanh có kẻ địch đang chịu ảnh hưởng của Vết Lôi, Keqing sẽ xóa bỏ Vết Lôi của mục tiêu và thi triển một đòn <strong>Huyền Ân Tinh Trảm</strong> lên kẻ địch tương ứng, gây <electro>Sát Thương Nguyên Tố Lôi</electro>."
+      },
+      "plunging": {
+        "0": "<strong>Tấn Công Khi Đáp</strong>",
+        "1": "Đáp xuống đất từ trên không, tấn công kẻ địch trên đường và gây sát thương phạm vi khi chạm đất."
+      }
+    },
     "skillParams": {
       "0": "Sát Thương Lần 1",
       "1": "Sát Thương Lần 2",
@@ -27,9 +42,9 @@
       "4": "Sát Thương Lần 5",
       "5": "Sát Thương Trọng Kích",
       "6": "Trọng Kích tiêu hao thể lực",
-      "7": "Sát Thương Khi Rơi",
-      "8": "Sát Thương Khi Rơi Từ Độ Cao Thấp/Cao",
-      "9": "",
+      "7": "Thể lực Trọng Kích tiêu hao",
+      "8": "Sát Thương Khi Đáp",
+      "9": "Sát Thương Khi Rơi Từ Độ Cao Thấp/Cao",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +140,9 @@
     "name": "Ngọc Hành Cao Quý",
     "description": {
       "0": "Khi thi triển <strong>Tuần Du Thiên Nhai</strong>, tỷ lệ bạo kích của Keqing tăng 15%, hiệu quả nạp nguyên tố tăng 15%, duy trì 8s."
+    },
+    "upgradedDescription": {
+      "0": "Khi thi triển <strong>Tuần Du Thiên Nhai</strong>, tỷ lệ bạo kích của Keqing tăng 15%, hiệu quả nạp nguyên tố tăng 15%, Tinh Thông Nguyên Tố tăng 80 điểm duy trì 8s."
     }
   },
   "passive3": {
@@ -133,10 +151,21 @@
       "0": "Khi làm nhiệm vụ phái đi thám hiểm ở Liyue, thời gian tiêu hao rút ngắn 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Ngọc Thần",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Đá Lôi của Kỹ Năng Nguyên Tố <strong>Tinh Đẩu Quy Vị</strong> đánh trúng kẻ địch, còn gây thêm <strong>Vết Lôi</strong> lên kẻ địch, kéo dài 10s. Khi đòn đánh cuối cùng của Kỹ Năng Nộ <strong>Tuần Du Thiên Nhai</strong> đánh trúng kẻ địch, nếu kẻ địch đang chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ thi triển một lần <strong>Huyền Ân Tinh Trảm</strong> lên kẻ địch, gây <electro>Sát Thương Nguyên Tố Lôi</electro> bằng 280% Tấn Công, sát thương này được tính là sát thương Kỹ Năng Nguyên Tố, nếu kẻ địch không chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ gây <strong>Vết Lôi</strong> lên kẻ địch.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công Thường và Trọng Kích của Keqing gây 115% sát thương gốc. Kỹ Năng Nguyên Tố và Kỹ Năng Nộ gây 125% sát thương gốc."
+    }
+  },
   "constellation1": {
     "name": "Sấm Sét Trừng Phạt",
     "description": {
       "0": "Trong thời gian Đá Lôi tồn tại, khi thi triển <strong>Tinh Đẩu Quy Vị</strong> lần nữa, ở nơi Keqing biến mất và xuất hiện gây ra <electro>sát thương phạm vi nguyên tố Lôi</electro> bằng 50% tấn công."
+    },
+    "upgradedDescription": {
+      "0": "Trong thời gian Đá Lôi tồn tại, khi thi triển Kỹ Năng Nguyên Tố <strong>Tinh Đẩu Quy Vị</strong> lần nữa, ở nơi Keqing biến mất và xuất hiện gây ra <electro>sát thương phạm vi nguyên tố Lôi</electro> bằng 50% tấn công.",
+      "1": "Sau khi Keqing áp dụng <strong>Vết Lôi</strong> lên kẻ địch, nhận 15% <electro>Tăng Sát Thương Nguyên Tố Lôi</electro>, duy trì 10s."
     }
   },
   "constellation2": {
@@ -144,6 +173,10 @@
     "description": {
       "0": "Khi Keqing tấn công thường và trọng kích trúng kẻ địch bị ảnh hưởng bởi <electro>Nguyên Tố Lôi</electro>, có tỷ lệ 50% tạo 1 Nguyên Tố Hạt Nhân.",
       "1": "Hiệu quả này mỗi 5s chỉ kích hoạt 1 lần."
+    },
+    "upgradedDescription": {
+      "0": "Khi Tấn Công Thường và Trọng Kích của Keqing đánh trúng kẻ địch đang chịu ảnh hưởng của <electro>Nguyên Tố Lôi</electro>, có 100% xác suất tạo ra một hạt nguyên tố, hiệu ứng này mỗi 5s chỉ kích hoạt một lần.",
+      "1": "Ngoài ra, khi đòn tấn công đầu tiên của Kỹ Năng Nộ <strong>Tuần Du Thiên Nhai</strong> đánh trúng kẻ địch, nếu kẻ địch đang chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ thi triển một lần <strong>Huyền Ân Tinh Trảm</strong> lên kẻ địch. Nếu kẻ địch không chịu ảnh hưởng của <strong>Vết Lôi</strong>, sẽ áp dụng<strong>Vết Lôi</strong> lên kẻ địch."
     }
   },
   "constellation3": {
@@ -157,6 +190,11 @@
     "name": "Điều Luật",
     "description": {
       "0": "Trong vòng 10s sau khi Keqing kích hoạt <electro>phản ứng Nguyên Tố Lôi</electro>, lực tấn công tăng 25%."
+    },
+    "upgradedDescription": {
+      "0": "Trong 10s sau khi Keqing kích hoạt <electro>phản ứng liên quan đến Nguyên Tố Lôi</electro>, Tấn Công tăng 25%.",
+      "1": "Sau khi đòn tấn công của nhân vật trong đội đang ở ngoài sân đánh trúng kẻ địch đang chịu ảnh hưởng của <strong>Vết Lôi</strong>, sát thương do Tấn Công Thường và Trọng Kích của Keqing gây ra cũng tăng 20%, kéo dài 10s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của toàn bộ nhân vật Khải Huyền trong đội tăng 20%."
     }
   },
   "constellation5": {
@@ -171,6 +209,10 @@
     "description": {
       "0": "Khi tấn công thường, trọng kích, thi triển kỹ năng nguyên tố hoặc kỹ năng nộ, Keqing sẽ nhận 6% <electro>buff sát thương nguyên tố Lôi</electro>, kéo dài 8s.",
       "1": "Hiệu quả xuất phát từ tấn công thường, trọng kích, kỹ năng nguyên tố hoặc kỹ năng nộ tồn tại độc lập với nhau."
+    },
+    "upgradedDescription": {
+      "0": "Khi Tấn Công Thường, Trọng Kích, Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, Keqing sẽ nhận 6% <electro>buff sát thương nguyên tố Lôi</electro> và tăng 6% Sát Thương Bạo Kích, kéo dài 8s.",
+      "1": "Hiệu quả xuất phát từ Tấn Công Thường, Trọng Kích, Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ tồn tại độc lập với nhau."
     }
   }
 }

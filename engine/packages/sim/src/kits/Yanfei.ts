@@ -1,3 +1,4 @@
+import { betaKits, partyHasAccord } from '../enlightened'
 import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
@@ -40,14 +41,43 @@ interface YanfeiState {
   brilliance: number
   /** A1's latest Charged Attack (a new one dispels the previous effect) */
   a1: number
+  /** Accord: Sealed Verdict (reached the most seals) waits for her next Charged Attack */
+  verdict: boolean
 }
 
 const yanfeiClock = (ctx: SimContext) => ctx.characterFrame('Yanfei')
 
-function addSeal(ctx: SimContext, s: YanfeiState, max = false) {
-  const top = maxSeals(ctx.constellation('Yanfei'))
+/**
+ * Enlightenment: Oathflame and C6 (game text; no reference sim yet): with Accord, reaching the most
+ * seals gives Sealed Verdict to her next Charged Attack (kept until then); Enlightened C6, holding
+ * none, a normal attack hit or Brilliance's seal gives one more
+ */
+function addSeal(
+  ctx: SimContext,
+  s: YanfeiState,
+  max = false,
+  source?: 'normal' | 'brilliance'
+) {
+  const c = ctx.constellation('Yanfei')
+  const top = maxSeals(c)
+  const before = s.seals
+  if (
+    betaKits &&
+    c >= 6 &&
+    source &&
+    !max &&
+    (s.seals === 0 || yanfeiClock(ctx) > s.sealEnd)
+  )
+    s.seals = 1
   s.seals = max ? Math.max(s.seals, top) : Math.min(top, s.seals + 1)
   s.sealEnd = yanfeiClock(ctx) + 600
+  if (
+    s.seals === top &&
+    before < top &&
+    betaKits &&
+    partyHasAccord(ctx.members)
+  )
+    s.verdict = true
 }
 
 function act(
@@ -89,6 +119,8 @@ function act(
         const n = s.seals
         s.seals = 0
         s.sealEnd = -1
+        const verdict = s.verdict
+        s.verdict = false
         // A1: +5% Pyro DMG per seal consumed for 6 s; this Charged Attack dispels the previous one
         const a1 = ++s.a1
         c.state('Yanfei', ['Yanfei', 'p1Seals'], n ? `${n}` : '')
@@ -103,6 +135,16 @@ function act(
           durability: 25,
           icd: 'none',
           label: n ? `Charged Attack (${n} seals)` : 'Charged Attack',
+          ...(betaKits &&
+            partyHasAccord(c.members) && {
+              states: [
+                {
+                  owner: 'Yanfei' as const,
+                  path: ['Yanfei', 'sealedVerdict'],
+                  value: verdict ? 'on' : '',
+                },
+              ],
+            }),
         })
       })
       // A4: a crit Charged Attack's extra hit, 10 frames later, while she is on the field (the
@@ -183,7 +225,7 @@ function act(
       // the seal ticks at 1..15 s (gcsim's 901-frame status lets the 15th one in)
       const tick = (c: SimContext, k: number) => {
         if (s.brilliance !== run) return
-        addSeal(c, s)
+        addSeal(c, s, false, 'brilliance')
         if (k < 15) c.atCharacter('Yanfei', 60, (c2) => tick(c2, k + 1))
       }
       ctx.atCharacter('Yanfei', 60, (c) => tick(c, 1))
@@ -246,6 +288,7 @@ export const kit = defineKit({
     animEnd: -1,
     brilliance: 0,
     a1: 0,
+    verdict: false,
   }),
   act(ctx, s: YanfeiState, action, previous) {
     const result = act(ctx, s, action, previous)
@@ -256,7 +299,7 @@ export const kit = defineKit({
     if (hit.characterKey !== 'Yanfei') return
     if (hit.tag === 'normal' && hit.onField === 'Yanfei') {
       // A normal attack hit adds a seal while she is on the field
-      addSeal(ctx, s)
+      addSeal(ctx, s, false, 'normal')
     } else if (
       hit.path[1] === 'dmg' &&
       (hit.path[0] === 'skill' || hit.path[0] === 'burst')

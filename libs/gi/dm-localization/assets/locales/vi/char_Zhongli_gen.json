@@ -154,16 +154,39 @@
       "0": "Khi rèn vũ khí cán dài, hoàn trả 15% Khoáng Thạch tiêu hao."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Thiên Cực",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>:",
+      "1": "Tất cả <strong>Vách Đá</strong> do Zhongli tạo ra được cường hóa:",
+      "2": [
+        "Khi Vách Đá bị kẻ địch phá hủy, sẽ tạo ra <strong>Vách Đá - Diễn Hình</strong> tại chỗ. <strong>Vách Đá - Diễn Hình</strong> không được xem là <geo>tạo vật Nguyên Tố Nham</geo>, ngoài ra có đặc tính giống Vách Đá.",
+        "Nhân vật đang trong trận ở gần Vách Đá sẽ nhận được hiệu ứng <strong>Thiên Nham Đồng Tâm</strong>.",
+        "Khi Vách Đá cộng hưởng, nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> sẽ kích hoạt một lần <strong>Cộng Hưởng Thiên Cực</strong> đặc biệt, gây <geo>Sát Thương Phạm Vi Nguyên Tố Nham</geo> bằng 25.9 Giới Hạn HP của Zhongli lên kẻ địch xung quanh, hiệu ứng này mỗi 1.8s kích hoạt tối đa 1 lần. Khi đòn tấn công của <strong>Cộng Hưởng Thiên Cực</strong> trúng kẻ địch, còn giảm kháng từng loại nguyên tố và Kháng Vật Lý của kẻ địch dựa trên Giới Hạn HP của Zhongli, kéo dài 6s, mỗi 1000 điểm Giới Hạn HP sẽ giảm 0.25% các loại kháng nói trên, tối đa giảm 10%."
+      ],
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>:",
+      "5": "Nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> được tăng 25% Hiệu Quả Khiên."
+    }
+  },
   "constellation1": {
     "name": "Nham, Lục Hợp Dẫn Thành Cốt",
     "description": {
       "0": "Vách đá tạo thành từ <strong>Tâm Trái Đất</strong> có thể tồn tại cùng lúc 2 cái."
+    },
+    "upgradedDescription": {
+      "0": "Có thể cùng lúc tồn tại tối đa 2 Vách Đá do Kỹ Năng Nguyên Tố <strong>Tâm Trái Đất</strong> tạo ra, đồng thời số lần sử dụng Kỹ Năng Nguyên Tố tăng thêm 1 lần.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi nhân vật đang chịu ảnh hưởng của hiệu ứng <strong> Thiên Nham Đồng Tâm</strong> bị ít nhất hai <strong>Vách Đá</strong> tác động, <strong>Cộng Hưởng Thiên Cực</strong> sẽ gây 130% sát thương gốc."
     }
   },
   "constellation2": {
     "name": "Thạch, Bát Hoang Ngọc Minh",
     "description": {
       "0": "Khi <strong>Thiên Tinh</strong> rơi xuống, các nhân vật trong trận hiện tại ở lân cận sẽ nhận được Khiên Ngọc bảo vệ."
+    },
+    "upgradedDescription": {
+      "0": "Khi <strong>Thiên Tinh</strong> rơi xuống, nhân vật đang trong trận ở gần đó sẽ nhận được Khiên Ngọc.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Nhân vật được Khiên Ngọc bảo vệ sẽ tăng 50% sát thương gây ra cho kẻ địch."
     }
   },
   "constellation3": {
@@ -178,6 +201,10 @@
     "description": {
       "0": "Tăng 20% phạm vi ảnh hưởng của <strong>Thiên Tinh</strong>.",
       "1": "Đồng thời hiệu quả Hóa Thạch của Thiên Tinh sẽ kéo dài thêm 2s."
+    },
+    "upgradedDescription": {
+      "0": "Tăng 20% phạm vi ảnh hưởng của <strong>Thiên Tinh</strong>, hiệu quả Hóa Thạch kéo dài thêm 2s, sát thương gây ra tăng 200%.",
+      "1": "Ngoài ra, sau khi thi triển Kỹ Năng Nộ <strong>Thiên Tinh</strong>, HP của Zhongli tăng 50%, kéo dài 15s."
     }
   },
   "constellation5": {
@@ -192,6 +219,11 @@
     "description": {
       "0": "Khi Khiên Ngọc chịu sát thương, sẽ hồi HP cho nhân vật hiện tại, lượng hồi phục bằng 40% sát thương.",
       "1": "Lượng hồi phục của 1 lần không vượt quá 8% HP tối đa của nhân vật."
+    },
+    "upgradedDescription": {
+      "0": "Khi Khiên Ngọc nhận sát thương, sẽ hồi HP cho nhân vật hiện tại, lượng hồi bằng 40% sát thương nhận vào.",
+      "1": "Lượng hồi mỗi lần không vượt quá 8% HP Tối Đa của nhân vật hiện tại.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Vách Đá cộng hưởng, nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> sẽ nhận được <strong>Thiên Tù Hoàng Hoàng</strong>: Vào lần trúng kẻ địch tiếp theo, sẽ tiêu hao hiệu ứng này, triệu hồi một ngọn thương đá giáng xuống, gây <strong>Sát Thương Phạm Vi Nguyên Tố Nham</strong> bằng 59% HP của Zhongli. Mỗi 3.8s tối đa nhận được hiệu ứng này 1 lần."
     }
   }
 }

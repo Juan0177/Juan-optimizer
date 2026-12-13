@@ -3,5 +3,19 @@
   "c4Heal": "Mystery Millet Gourmet Healing",
   "wave_critDMG_": "Driftcloud Wave CRIT DMG",
   "a1Cond": "Storm Pinion",
-  "c6Cond": "Skyladder uses"
+  "c6Cond": "Skyladder uses",
+  "enlightened": {
+    "c2OtherAtk": "Other Enlightened members' ATK",
+    "c6DefRed": "Opponent hit by a Driftcloud Wave",
+    "grandAccordRes": "Starwicker hit (the active member's element)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
 }

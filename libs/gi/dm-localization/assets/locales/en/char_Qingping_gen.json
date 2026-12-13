@@ -1,0 +1,241 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Initiative Seized",
+    "fields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Performs up to 3 attacks using Cryo-forged weiqi pieces that deal <cryo>Cryo DMG</cryo> to opponents in front."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Consumes a certain amount of Stamina to deal <cryo>AoE Cryo DMG</cryo> to opponents in front after a short charge-up."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Calling upon the might of Cryo, plunges towards the ground from mid-air, damaging all opponents along the path. Deals <<cryo>AoE Cryo DMG</cryo> upon impact with the ground."
+      }
+    },
+    "skillParams": {
+      "0": "1-Hit DMG",
+      "1": "2-Hit DMG",
+      "2": "3-Hit DMG",
+      "3": "Charged Attack DMG",
+      "4": "Charged Attack Stamina Cost",
+      "5": "Plunge DMG",
+      "6": "Low/High Plunge DMG",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, percent(fixed: 1)}}%",
+      "2": "{{2, percent(fixed: 1)}}%",
+      "3": "{{3, percent(fixed: 1)}}%",
+      "4": "{{4, fixed(fixed: 1)}}",
+      "5": "{{5, percent(fixed: 1)}}%",
+      "6": "{{6, percent(fixed: 1)}}%/{{7, percent(fixed: 1)}}%",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Battle for the Throne",
+    "description": {
+      "0": "Carves a pattern of nineteen rows and columns along the ground, dealing <cryo>AoE Cryo DMG</cryo>, designating the nearby area as a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Skill DMG",
+      "1": "Invigorate DMG",
+      "2": "Blackstone DMG Bonus",
+      "3": "Active Character Whitestone Drop Interval",
+      "4": "Off-Field Character Whitestone Drop Interval",
+      "5": "Duration",
+      "6": "CD",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, percent(fixed: 1)}}%",
+      "2": "{{2, percent(fixed: 1)}}%",
+      "3": "{{3, fixed(fixed: 1)}}s",
+      "4": "{{4, fixed(fixed: 1)}}s",
+      "5": "{{5, fixed(fixed: 1)}}s",
+      "6": "{{6, fixed(fixed: 1)}}s",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Phoenix-Wing Formation",
+    "description": {
+      "0": "Makes a play akin to a phoenix spreading its wings, culling the black stones and dealing <cryo>AoE Cryo DMG</cryo>. If there is a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> nearby, it will also let fall a number of <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>White Stones</strong></tooltip> upon said board."
+    },
+    "skillParams": {
+      "0": "Skill DMG",
+      "1": "White Stones Dropped",
+      "2": "CD",
+      "3": "Energy Cost",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    },
+    "skillParamsEncoding": {
+      "0": "{{0, percent(fixed: 1)}}%",
+      "1": "{{1, fixed(fixed: 1)}}",
+      "2": "{{2, fixed(fixed: 1)}}s",
+      "3": "{{3}}",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Subtle Foresight",
+    "description": {
+      "0": "When Qingping drops <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stones</strong></tooltip>, she will randomly gain 1 of the following 3 buff types until the <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> expires:",
+      "1": [
+        " DMG dealt increased by 4%.",
+        " CRIT Rate increased by 4%.",
+        " Energy Recharge increased by 4%."
+      ],
+      "2": "Each of the 3 types have a maximum of 4 stacks. A buff that has already reached 4 stacks cannot be gained on <strong>White Stone</strong> drop."
+    }
+  },
+  "passive2": {
+    "name": "Wake-Up Call",
+    "description": {
+      "0": "After using the Elemental Burst <strong>Phoenix-Wing Formation</strong>, the next time the <strong>Capture</strong> effect of the <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stones</strong></tooltip> is used, this attack will deal increased DMG equal to 444% of Qingping's ATK."
+    }
+  },
+  "passive3": {
+    "name": "The Way of Weiqi",
+    "description": {
+      "0": "When Qingping crafts Character Talent Materials, she has a 10% chance to receive double the product."
+    }
+  },
+  "lockedPassive": {
+    "name": "Enlightenment: Counsel",
+    "description": {
+      "0": "After completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an <strong>Enlightened: Profound Yin</strong> character.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Ascension Talent <strong>Subtle Foresight</strong>'s various buffs now have a maximum of 6 stacks each.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: While <strong>Subtle Foresight</strong> buffs are active, all other Enlightened party members will obtain 75% of their effects."
+    }
+  },
+  "constellation1": {
+    "name": "Precise Perception",
+    "description": {
+      "0": "When using the Elemental Skill <strong>Battle for the Throne</strong>, <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>'s duration is extended by 6s.",
+      "1": "Additionally, while <strong>Game Board</strong> is active, Qingping will drop 1 additional <tooltip ns=tooltips_gen baseKey18=11440001 values=[]>White Stone</tooltip> on the field every 3s."
+    }
+  },
+  "constellation2": {
+    "name": "Strategic Superiority",
+    "description": {
+      "0": "When triggering the <strong>Capture</strong> effect of <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stones</strong></tooltip>, the DMG dealt is increased by 25% until the <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> expires. This effect can gain a maximum of 3 stacks after a <strong>Game Board</strong> is created."
+    }
+  },
+  "constellation3": {
+    "name": "Circumstantial Calculus",
+    "description": {
+      "0": "Increases the Level of <strong>Battle for the Throne</strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation4": {
+    "name": "Solid Self-Knowledge",
+    "description": {
+      "0": "Dropping a <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> will also restore 5 Energy for Qingping. This effect can trigger once every 6s."
+    }
+  },
+  "constellation5": {
+    "name": "All-Angle Approach",
+    "description": {
+      "0": "Increases the Level of <strong>Phoenix-Wing Formation</strong> by 3.",
+      "1": "Maximum upgrade level is 15."
+    }
+  },
+  "constellation6": {
+    "name": "Facts and Fabrications",
+    "description": {
+      "0": "The Ascension Talent <strong>Subtle Foresight</strong> is enhanced: All buffs now perform at 150% of their original effect.",
+      "1": "You must first unlock the Ascension Talent <strong>Subtle Foresight</strong>."
+    }
+  }
+}

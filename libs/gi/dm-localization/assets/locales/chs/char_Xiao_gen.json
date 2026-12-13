@@ -120,6 +120,12 @@
     "description": {
       "0": "在<strong>靖妖傩舞</strong>状态下，魈造成的所有伤害提高5%。此后，在技能持续时间内，每经过3秒，造成的伤害再额外提高5%。",
       "1": "至多获得25%伤害加成。"
+    },
+    "upgradedDescription": {
+      "0": "在<strong>靖妖傩舞</strong>状态下，魈造成的所有伤害提高5%。此后，在技能持续时间内，每经过3秒，造成的伤害再额外提高5%。",
+      "1": "<strong>靖妖傩舞</strong>状态持续期间，魈进行下落攻击或施放元素战技<strong>风轮两立</strong>命中敌人时，还会使魈造成的伤害再额外提高5%，该效果每0.1秒至多触发一次。",
+      "2": "<br/>",
+      "3": "通过上述效果，至多使魈获得25%伤害加成。"
     }
   },
   "passive2": {
@@ -127,6 +133,10 @@
     "description": {
       "0": "施放<strong>风轮两立</strong>会使之后7秒内的风轮两立造成的伤害提高15%。",
       "1": "该效果持续7秒，最多叠加3次，叠加时刷新持续时间。"
+    },
+    "upgradedDescription": {
+      "0": "施放元素战技<strong>风轮两立</strong>会使之后7秒内的风轮两立造成的伤害提高15%；该效果持续7秒，最多叠加3次，叠加时刷新持续时间。",
+      "1": "此外，元素战技<strong>风轮两立</strong>会造成原本150%的伤害。"
     }
   },
   "passive3": {
@@ -136,16 +146,34 @@
       "1": "无法与效果完全相同的固有天赋叠加。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·青金",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·听风」</strong>后，魈将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：魈的下落攻击坠地冲击会造成原本120%的伤害。施放元素战技<strong>风轮两立</strong>或元素爆发<strong>靖妖傩舞</strong>后，魈会获得一层<strong>奋羽</strong>，持续12秒，至多叠加3层。魈元素类型为<anemo>风元素</anemo>的坠地冲击命中敌人时，将会消耗一层<strong>奋羽</strong>，额外造成一次攻击力450%的<anemo>风元素范围伤害</anemo>，该伤害视为下落攻击造成的伤害。",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：获得该效果时，还会为魈恢复50点元素能量；每次进入战斗状态后，该效果至多触发一次。"
+    }
+  },
   "constellation1": {
     "name": "坏劫·毁坏三界",
     "description": {
       "0": "<strong>风轮两立</strong>的可使用次数增加1次。"
+    },
+    "upgradedDescription": {
+      "0": "元素战技<strong>风轮两立</strong>的可使用次数增加1次。",
+      "1": "此外，消耗强化天赋<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>启玄·青金</strong></tooltip>中的<strong>奋羽</strong>时，还会为魈恢复30点元素能量，该效果每15秒至多触发一次。"
     }
   },
   "constellation2": {
     "name": "空劫·虚空华开敷变",
     "description": {
       "0": "处于队伍后台时，魈自己的元素充能效率提高25%。"
+    },
+    "upgradedDescription": {
+      "0": "处于队伍后台时，魈自己的元素充能效率提高25%。",
+      "1": "处于场上时，魈每次受到伤害时，都会使自身的暴击伤害提升25%，持续15秒，至多叠加3层。"
     }
   },
   "constellation3": {
@@ -159,6 +187,10 @@
     "name": "神通·诸苦灭尽",
     "description": {
       "0": "魈的生命值低于50%时，获得100%防御力提升。"
+    },
+    "upgradedDescription": {
+      "0": "魈的生命值低于50%时，获得100%防御力提升。",
+      "1": "此外，在<strong>靖妖傩舞</strong>状态下，魈受到的伤害降低50%；该状态下，当魈的生命值低于50%时，魈受到的伤害再降低20%。"
     }
   },
   "constellation5": {
@@ -172,6 +204,11 @@
     "name": "降魔·护法夜叉",
     "description": {
       "0": "在<strong>靖妖傩舞</strong>状态下，下落攻击命中至少2个敌人时，<strong>风轮两立</strong>立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。"
+    },
+    "upgradedDescription": {
+      "0": "在<strong>靖妖傩舞</strong>状态下，下落攻击命中至少2个敌人时，或触发强化天赋<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>启玄·青金</strong></tooltip>中消耗<strong>奋羽</strong>的效果时，元素战技<strong>风轮两立</strong>立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。",
+      "1": "<br/>",
+      "2": "此外，强化天赋<strong>启玄·青金</strong>的效果获得提升：坠地冲击命中敌人时，将改为消耗所有的<strong>奋羽</strong>，每消耗一层，都会额外造成一次攻击力180%的<anemo>风元素范围伤害</anemo>。"
     }
   }
 }

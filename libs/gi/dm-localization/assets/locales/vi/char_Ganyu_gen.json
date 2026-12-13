@@ -92,13 +92,20 @@
       "2": "<br/>",
       "3": "<i>Đương nhiên Ganyu có thể giáng cơn mưa mát lành xuống, nhưng đối với tà ma ngoại đạo, những thứ này đều sẽ hóa thành bông tuyết khổ đau.</i>"
     },
+    "upgradedDescription": {
+      "0": "Ngưng tụ sương tuyết trong không khí, triệu hồi Linh Châu Băng diệt ma.",
+      "1": "Trong thời gian tồn tại, Linh Châu Băng sẽ không ngừng giáng Nhũ Băng xuống, tấn công kẻ địch trong phạm vi, gây <cryo>Sát Thương Nguyên Tố Băng</cryo>.",
+      "2": "<br/>",
+      "3": "Ngoài ra, khi trong đội chỉ có một nhân vật có Loại Nguyên Tố là <cryo>Băng</cryo>, Băng Linh Châu sẽ chuyển sang rơi xuống những Nhũ Băng to lớn hơn: Tần suất rơi Nhũ Băng giảm, sát thương gây ra tăng.",
+      "4": "Khi trong đội có ít nhất hai nhân vật có Loại Nguyên Tố là <cryo>Băng</cryo>, trong thời gian Băng Linh Châu tồn tại, cứ mỗi 3s sát thương do băng nhọn gây ra sẽ tăng.",
+      "5": "<br/>",
+      "6": "<i>Đương nhiên Ganyu có thể giáng cơn mưa mát lành xuống, nhưng đối với tà ma ngoại đạo, những thứ này đều sẽ hóa thành bông tuyết khổ đau.</i>"
+    },
     "skillParams": {
       "0": "Sát thương Nhũ Băng",
       "1": "Thời Gian Kéo Dài",
-      "2": "CD",
-      "3": "Năng Lượng Nguyên Tố",
-      "4": "",
-      "5": "",
+      "4": "CD",
+      "5": "Năng Lượng Nguyên Tố",
       "6": "",
       "7": "",
       "8": "",
@@ -125,6 +132,9 @@
     "name": "Thiên Địa Giao Hòa",
     "description": {
       "0": "Nhân vật trong đội đang trong trận ở khu vực <strong>Thiên Hoa Hạ Phàm</strong> sẽ nhận 20% <cryo>tăng sát thương Nguyên Tố Băng</cryo>."
+    },
+    "upgradedDescription": {
+      "0": "Tất cả nhân vật trong đội đang ở trong khu vực <strong>Thiên Hoa Hạ Phàm</strong> sẽ nhận 20% <cryo>Sát Thương Nguyên Tố Băng</cryo>. Tất cả nhân vật trong đội đã kích hoạt <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Khế Ước Liyue Bị Động</strong></tooltip> nhận thêm 20% buff Sát Thương Nguyên Tố."
     }
   },
   "passive3": {
@@ -133,17 +143,32 @@
       "0": "Khi rèn vũ khí loại cung, hoàn trả 15% Khoáng Thạch tiêu hao."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Hiểu Giác",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Số lần sử dụng Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tăng thêm 1 lần. Khi đội có ít nhất 2 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, mỗi lần thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> còn giúp Ganyu nhận 1 tầng <strong>Huyền Sương Chương Điển</strong>, cộng dồn tối đa 2 tầng. Lần tiếp theo bắn Cung Sương Hoa trúng kẻ địch sẽ tiêu hao 1 tầng <strong>Huyền Sương Chương Điển</strong>, kích hoạt thêm một lần hiệu ứng tương đương <strong>Sương Hoa Bung Nở</strong>, gây 200% sát thương gốc. Khi đội chỉ có 1 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, khi bắn Cung Sương Hoa, nếu gần đó có Sen Băng do Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tạo ra thì sẽ tiêu hao một Sen Băng, khiến <strong>Sương Hoa Bung Nở</strong> kích hoạt bởi lần bắn Cung Sương Hoa này gây 300% sát thương gốc.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Ganyu tăng 40%."
+    }
+  },
   "constellation1": {
     "name": "Ẩm Lộ",
     "description": {
       "0": "Khi Cung Sương Hoa hoặc Sương Giá Tung Bay tụ lực trọng kích lần 2 trúng kẻ địch sẽ khiến địch bị giảm 15% <cryo>Kháng Nguyên Tố Băng</cryo>, kéo dài 6s;",
       "1": "Ngoài ra, khi trúng sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho Ganyu. Mỗi lần tụ lực trọng kích lần 2 chỉ có thể kích hoạt hiệu quả hồi Năng Lượng Nguyên Tố 1 lần, bất kể Cung Sương Hoa hoặc Sương Giá Tung Bay có trúng địch hay không."
+    },
+    "upgradedDescription": {
+      "0": "Khi Cung Sương Hoa hoặc Sương Giá Tung Bay tụ lực trọng kích lần 2 trúng kẻ địch sẽ khiến địch bị giảm 15% <cryo>Kháng Nguyên Tố Băng</cryo>, kéo dài 6s. Tăng 60% sát thương Sương Giá Tung Bay gây ra cho kẻ địch trong khu vực<strong>Thiên Hoa Hạ Phàm</strong>.",
+      "1": "Ngoài ra khi trúng kẻ địch, sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho Ganyu. Mỗi lần tụ lực trọng kích lần 2 chỉ có thể kích hoạt hiệu quả hồi Năng Lượng Nguyên Tố 1 lần, bất kể Cung Sương Hoa hoặc Sương Giá Tung Bay có trúng mục tiêu hay không."
     }
   },
   "constellation2": {
     "name": "Hoạch Lân",
     "description": {
       "0": "Số lần sử dụng <strong>Sơn Trạch Lân Tích</strong> tăng thêm 1."
+    },
+    "upgradedDescription": {
+      "0": "Số lần sử dụng Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tăng thêm 1 lần.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong>, còn giúp Ganyu nhận <strong>Sách Minh</strong>: Tấn Công tăng 50%, kéo dài 10s. Ngoài ra, <strong>Huyền Sương Chương Điển</strong> trong Thiên Phú Cường Hóa <strong>Khải Huyền - Hiểu Giác</strong> có thể cộng dồn tối đa 3 tầng."
     }
   },
   "constellation3": {
@@ -159,6 +184,11 @@
       "0": "Trong khu vực của <strong>Thiên Hoa Hạ Phàm</strong>, tăng sát thương kẻ địch phải chịu, hiệu quả này sẽ dần mạnh hơn theo thời gian.",
       "1": "Ban đầu lượng tăng sát thương phải chịu là 5%, mỗi 3s tăng 5%, tăng nhiều nhất đến 25%.",
       "2": "Sau khi rời khỏi khu vực, hiệu quả kéo dài nhiều nhất 3s."
+    },
+    "upgradedDescription": {
+      "0": "Trong khu vực của <strong>Thiên Hoa Hạ Phàm</strong>, tăng sát thương kẻ địch phải chịu, hiệu quả này sẽ dần mạnh hơn theo thời gian.",
+      "1": "Ban đầu lượng tăng sát thương phải chịu là 5%, mỗi 3s tăng 15%, tăng nhiều nhất đến 50%.",
+      "2": "Sau khi rời khỏi khu vực, hiệu quả kéo dài nhiều nhất 3s."
     }
   },
   "constellation5": {
@@ -172,6 +202,10 @@
     "name": "Lữ Trùng",
     "description": {
       "0": "Trong vòng 30s sau khi thi triển <strong>Sơn Trạch Lân Tích</strong>, không cần tụ lực cũng có thể thi triển Cung Sương Hoa lần đầu."
+    },
+    "upgradedDescription": {
+      "0": "Trong 30s sau khi thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong>, không cần tụ lực cũng có thể thi triển Cung Sương Hoa lần đầu.",
+      "1": "<strong>Tiểu Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Cung Sương Hoa lần đầu nêu trên và Sương Hoa Bung Nở mà nó kích hoạt tăng 60%."
     }
   }
 }

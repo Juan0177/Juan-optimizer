@@ -132,6 +132,16 @@
       "0": "Muestra la ubicación de los <strong>objetos típicos de Liyue</strong> cercanos en el minimapa."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Fuego del juramento",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Pacto pasivo de Liyue</strong></tooltip>",
+      "1": "Aumenta el daño del Ataque Cargado en un 240% de la cantidad original.",
+      "2": "Además, si tiene el máximo de sellos escarlatas, Yanfei obtendrá el efecto de <strong>dictamen sellado</strong>, con lo el daño infligido por el próximo Ataque Cargado contará con un Bono de Daño Pyro del 20%.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran rito</strong></tooltip>",
+      "4": "Obtiene un 30% de Bono de Daño Pyro."
+    }
+  },
   "constellation1": {
     "name": "Insisto, Señoría",
     "description": {
@@ -169,6 +179,11 @@
     "name": "Cláusula adicional",
     "description": {
       "0": "Aumenta en 1 la cantidad máxima de sellos escarlatas que puede llevar Yanfei."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 1 la cantidad máxima de sellos escarlatas que puede llevar Yanfei.",
+      "1": "Si no tiene sellos escarlatas, al golpear a un enemigo con un Ataque Normal o cuando el efecto de resplandor le otorgue un sello escarlata, Yanfei obtendrá un sello escarlata adicional.",
+      "2": "Además, por cada sello escarlata consumido, la Prob. CRIT de ese mismo Ataque Cargado aumentará en un 5%."
     }
   }
 }

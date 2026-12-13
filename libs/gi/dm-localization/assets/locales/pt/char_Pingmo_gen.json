@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Cânticos de Purificação",
+    "fields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Realiza até 5 golpes com a lança."
+      },
+      "charged": {
+        "0": "<strong>Ataque Carregado</strong>",
+        "1": "Consome uma certa quantidade de Stamina para avançar em frente, causando Dano aos inimigos pelo caminho."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Imersivo</strong>",
+        "1": "Mergulha em pleno ar para golpear o chão, causando dano aos inimigos ao longo do caminho e infligindo Dano em uma AdE durante o impacto."
+      }
+    },
+    "skillParams": {
+      "0": "Dano do 1° Golpe",
+      "1": "Dano do 2° Golpe",
+      "2": "Dano do 3° Golpe",
+      "3": "Dano do 4° Golpe",
+      "4": "Dano do 5° Golpe",
+      "5": "Dano de Ataque Carregado",
+      "6": "Consumo de Stamina de Ataque Carregado",
+      "7": "Dano Durante a Queda",
+      "8": "Dano de Queda de Baixa/Alta Altitude",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Melodias Santificadoras",
+    "description": {
+      "0": "Com uma arte secreta dos Adepti, Pingmo designa um espaço ao redor como uma área de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Subespaço</tooltip></strong> que acompanha o personagem em campo. Enquanto durar, também cria periodicamente <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragens</tooltip></strong> perto dos inimigos para dar forma a diferentes imagens mentais.",
+      "1": "<br/>",
+      "2": "<strong>Miragem</strong>",
+      "3": [
+        " Quando o personagem em campo da equipe atinge um inimigo com Ataque Normal, Ataque Carregado ou Ataque Imersivo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Lótus do Lago</strong>. Este efeito pode ser ativado uma vez a cada 3s.",
+        " Quando um personagem da equipe atinge um inimigo com Habilidade Elemental ou Supremo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Pavilhão da Montanha</strong>. Este efeito pode ser ativado uma vez a cada 4s.",
+        " Quando uma <strong>Miragem</strong> se manifesta, <hydro>aplica Hydro</hydro> aos inimigos próximos e concede a Pingmo um acúmulo de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Dano de Habilidade",
+      "1": "Duração de Área Paisagística",
+      "2": "Aumento de Dano de Golpe de Ataque Normal, Carregado e Imersivo",
+      "3": "Aumento de Dano de Habilidade Elemental e Supremo Fora de Campo",
+      "4": "Limite de ATQ Usado em Purificação",
+      "5": "Intervalo de Geração de Verdade Enfeitiçadora",
+      "6": "Tempo de Recarga",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Cordas Tríplices do Coração",
+    "description": {
+      "0": "Revela, com o som da cítara, a plenitude da arte de erigir o círculo, delimitando o espaço ao redor como um domínio de <strong>Subespaço Iluminado</strong> que acompanha o personagem em campo, causando <hydro>Dano Hydro em uma AdE</hydro> e concedendo a Pingmo 3 acúmulos de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>. Se já houver em campo um domínio de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Subespaço</tooltip></strong> designado pela própria Pingmo, ele será aprimorado para um domínio de <strong>Subespaço Iluminado</strong>, e sua duração será renovada.",
+      "1": "<br/>",
+      "2": "O domínio de <strong>Subespaço Iluminado</strong> possui todas as características do domínio de <strong>Subespaço</strong> e conta com as seguintes características adicionais:",
+      "3": [
+        " Periodicamente, cria uma <strong>Miragem</strong> extra perto dos inimigos e a manifesta como <strong>Cítara sob a Árvore</strong>.",
+        " Quando uma <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifesta, passa a causar <hydro>Dano Hydro em uma AdE</hydro> aos inimigos próximos e concede a Pingmo um acúmulo de <strong>Purificação</strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Dano de Habilidade",
+      "1": "Dano de Ativação de Cena de Palco de Tipo 1",
+      "2": "Dano de Ativação de Cena de Bastidores de Tipo 2",
+      "3": "Dano de Ativação de Cena de Pingmo de Tipo 3",
+      "4": "Intervalo de Geração da Cena Cítara sob a Árvore",
+      "5": "Tempo de Recarga",
+      "6": "Energia Elemental",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Grandeza das Nuvens",
+    "description": {
+      "0": "Reduz o intervalo de criação de todas as <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragens</tooltip></strong> em 0.4s para todos os personagens de Liyue da equipe, com exceção de Pingmo. Reduz a recarga de manifestação em 0.4s. Esse efeito pode acumular até 2 vezes."
+    }
+  },
+  "passive2": {
+    "name": "Grande Paisagem Sobre Todos",
+    "description": {
+      "0": "Quando <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifestar, se os 3 tipos diferentes de manifestações foram ativados nos últimos 6s, incluindo essa manifestação, Pingo obtém o efeito <strong>Paisagem Preservada</strong> por 10s: aumenta o bônus de todos os Danos Elementais de todos os membros próximos da equipe com base no ATQ de Pingmo. Cada 100 de ATQ aumentam o bônus de Dano Elemental de todos os personagens em 1.6%. É possível obter até 40% de bônus de Dano Elemental dessa forma.",
+      "1": "<br/>",
+      "2": "Além disso, ao lançar o Supremo <strong>Cordas Tríplices do Coração</strong>, será considerado como se manifestou os três tipos de paisagens diferentes, concedendo a Pingmo o efeito <strong>Paisagem Preservada</strong> por 10s."
+    }
+  },
+  "passive3": {
+    "name": "Paisagens do Reino",
+    "description": {
+      "0": "Quando Pingmo cria uma decoração dos tipos Paisagem, Estrutura ou Externo, ela tem 100% de chance de reembolsar uma parte dos materiais utilizados."
+    }
+  },
+  "lockedPassive": {
+    "name": "Iluminado: Talismã do Banimento",
+    "description": {
+      "0": "Depois de completar a Missão Crônicas da Iluminação: Perseguindo a Água, Pingmo se tornará uma personagem <strong>Yang</strong> e <strong>Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando Pingmo obter <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>, concederá a mesma quantidade acúmulos de <strong>Purificação</strong> para todos os outros personagens Iluminados da equipe.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grande Acordo</tooltip></strong>: aumenta o ATQ de Pingmo e de todos os outros personagens Iluminados da equipe em 30%."
+    }
+  },
+  "constellation1": {
+    "name": "Caminhando na Terra para Mapear os Céus",
+    "description": {
+      "0": "Aumenta o máximo do efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> para 3000.",
+      "1": "Além disso, quando manifestar <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong>, aumenta o ATQ de Pingmo em 10% por 6s. Esse efeito pode ser acumulado até três vezes. Cada tipo de paisagem manifestada por fazer Pingmo obter 1 acúmulo.",
+      "2": "Depois de desbloquear o Talento de Ascensão <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Grande Paisagem Sobre Todos</tooltip></strong>, o efeito <strong>Paisagem Preservada</strong> aumentará o ATQ de Pingmo em mais 20%."
+    }
+  },
+  "constellation2": {
+    "name": "Contemplando para Cruzar as Estrelas",
+    "description": {
+      "0": "O efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> é alterado para 150% do valor original.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando Pingo obter <strong>Purificação</strong>, concede uma quantidade equivalente de acúmulos de <strong>Purificação</strong> para todos os outros personagens da equipe (não limitado a personagens Iluminados)."
+    }
+  },
+  "constellation3": {
+    "name": "Entre as Flores, as Nuvens Retornantes Não me Conhecem",
+    "description": {
+      "0": "Aumenta o nível da Habilidade Elemental<strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Melodias Santificadoras</tooltip></strong> em 3.",
+      "1": "Nível máximo de elevação é 15."
+    }
+  },
+  "constellation4": {
+    "name": "Ventos Cortado pelas Águas",
+    "description": {
+      "0": "Quando uma <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> aparecer, reduz a DEF dos inimigos próximos em 30% por 6s."
+    }
+  },
+  "constellation5": {
+    "name": "Permaneço Entre as Eras Transitórias",
+    "description": {
+      "0": "Aumenta o nível do Supremo <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cordas Tríplices do Coração</tooltip></strong> em 3.",
+      "1": "Nível máximo de elevação é 15."
+    }
+  },
+  "constellation6": {
+    "name": "Sol e Lua Vigiando o Passado e Presente",
+    "description": {
+      "0": "Nos 3s após o personagem obter <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>, aumenta o Dano CRIT em 100%. Nos 8s após lançar o Supremo <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cordas Tríplices do Coração</tooltip></strong>, Pingmo obtém <hydro>Encantamento Hydro</hydro>, e aumenta o Dano causado pelo seu Ataque Normal em 360% do ATQ atual de Pingmo. Remove esse efeito depois que Pingmo causar Dano de Ataque Normal 7 vezes contra o inimigo."
+    }
+  }
+}

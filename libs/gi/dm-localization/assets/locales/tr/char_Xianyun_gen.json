@@ -125,6 +125,10 @@
     "description": {
       "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> tarafından oluşturulan Sürüklenen Bulut Dalgalarının isabet ettiği her bir düşman, yakındaki tüm grup üyelerine 20sn boyunca 1 kademe Rüzgar Tüyü verir. 4 kademeye kadar birikir. Rüzgar Tüyü kademeleri, karakterlerin Havadan Saldırı Kritik Oranını sırasıyla %4/%6/%8/%10 artırır.",
       "1": "Bir düşmana vurulduğunda elde edilen Rüzgar Tüyü kademelerinin süreleri birbirinden bağımsızdır."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> tarafından oluşturulan Sürüklenen Bulut Dalgalarının isabet ettiği her bir düşman, yakındaki tüm grup üyelerine 20sn boyunca 1 kademe Rüzgar Tüyü verir. 4 kademeye kadar birikir. Rüzgar Tüyü kademeleri, karakterlerin Havadan Saldırı Kritik Oranını ve Kritik Hasarını sırasıyla %4/%6/%8/%10 ve %28/%32/%36/%40 olarak artırır.",
+      "1": "Bir düşmana vurulduğunda elde edilen Rüzgar Tüyü kademelerinin süreleri birbirinden bağımsızdır."
     }
   },
   "passive2": {
@@ -132,6 +136,11 @@
     "description": {
       "0": "<strong>Alacakaranlıkta Beliren Yıldızlar</strong> tarafından oluşturulan Hasır Yıldızın Adeptus Yardımı kademeleri olduğunda, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %200'ü kadar artar. Bu şekilde kazanılabilecek en fazla Hasar artışı 9.000'dir.",
       "1": "Her bir Havadan Saldırı şok dalgası Hasarı, bu artan Hasar etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Alacakaranlıkta Beliren Yıldızlar</strong> tarafından oluşturulan Hasır Yıldızın Adeptus Yardımı kademeleri olduğunda, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %200'ü kadar artar. Bu şekilde kazanılabilecek en fazla Hasar artışı 9.000'dir.",
+      "1": "Her bir Havadan Saldırı şok dalgası Hasarı, bu artan Hasar etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir.",
+      "2": "Ayrıca mevcut aktif karakter bir Havadan Saldırıyı tamamladığında yukarıdaki etki iki kez tetiklenmişse Hasır Yıldız, fazladan bir Adeptus Yardımı kademesi tüketerek ek bir Rüzgar Hasarı verir."
     }
   },
   "passive3": {
@@ -141,10 +150,20 @@
       "1": "Aynı etkiyi veren Pasif Yeteneklerle birikmez."
     }
   },
+  "lockedPassive": {
+    "name": "Aydınlanma: Bulut Konağı",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> süresini 4 sn. uzatır.<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Etki elde edildikten sonraki 30 sn. boyunca düşmanlara isabet eden Hasır Yıldız saldırıları, 4,5 saniyeliğine Element Direncini %40 azaltır. Azaltılan Direnç türü, mevcut aktif grup üyesinin Element Türüyle aynıdır."
+    }
+  },
   "constellation1": {
     "name": "Arındırıcı Rüzgar",
     "description": {
       "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> 1 defa daha kullanılabilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> Element Becerisi 1 defa daha kullanılabilir.",
+      "1": "<strong>Fırtına Tüyünün Peşinde</strong> Yükseltme Yeteneği gelişir: Bir Sürüklenen Bulut Dalgası, bir düşmana isabet edip kademe biriktirdiğinde yakındaki tüm grup üyeleri fazladan 1 Rüzgar Tüyü kademesi kazanır. Bu etki 0,5 saniyede bir tetiklenebilir. <strong>Fırtına Tüyünün Peşinde</strong> Yükseltme Yeteneğinin açılmış olması gerekir."
     }
   },
   "constellation2": {
@@ -154,6 +173,13 @@
       "1": "Ayrıca \"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin etkileri güçlenir: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> tarafından oluşturulan Hasır Yıldızın Adeptus Yardımı kademeleri olduğunda, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %400'ü kadar artar. Bu şekilde kazanılabilecek en fazla Hasar artışı 18.000'dir.",
       "2": "Her bir Havadan Saldırı şok dalgası Hasarı, bu Hasar artışı etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir.",
       "3": "\"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin açılmış olması gerekir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> ile oluşturulan bir Göğe Uzanan Merdiven kullandıktan sonra 15sn boyunca Xianyun'un Saldırısı %20 artar. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Bu süre boyunca diğer Aydınlanmış grup üyelerinin Saldırısı %50 artar.",
+      "1": "Ayrıca \"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin etkileri gelişir: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> ile oluşturulan Hasır Yıldız, Adeptus Yardımı kademeleri biriktirdiğinde, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %400'ü kadar artar. Bu şekilde en fazla 18.000 Hasar artışı elde edilebilir.",
+      "2": "Her bir Havadan Saldırı şok dalgası Hasarı, bu Hasar artışı etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir.",
+      "3": "Mevcut aktif karakter bir Havadan Saldırıyı tamamladığında yukarıdaki etki iki kez tetiklenmişse Hasır Yıldız, fazladan bir Adeptus Yardımı kademesi tüketerek ek bir <anemo>Rüzgar Hasarı</anemo> verir.",
+      "4": "\"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin açılmış olması gerekir."
     }
   },
   "constellation3": {
@@ -167,6 +193,10 @@
     "name": "Gizemli Darı Gurmesi",
     "description": {
       "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> yeteneğinin Bulut Başkalaşımı durumu sırasında 1/2/3 defa Göğe Uzanan Merdiven kullanıldığında, o esnada kullanılan bir Sürüklenen Bulut Dalgası bir düşmana isabet ederse yakındaki tüm grup üyelerini Xianyun'un Saldırısının %50/%80/%150 kadarı iyileştirir. Bu etki 5 saniyede bir tetiklenebilir."
+    },
+    "upgradedDescription": {
+      "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> becerisinin, Bulut Başkalaşımı durumu sırasında 1/2/3 defa Göğe Uzanan Merdiven kullanıldığında bir Sürüklenen Bulut Dalgası düşmana isabet ederse yakındaki tüm grup üyeleri Xianyun'un Saldırısının %50/%80/%150 kadar iyileştirilir. Bu etki 5 saniyede bir tetiklenebilir.",
+      "1": "Sürüklenen Bulut Dalgaları en az bir düşmana isabet ettiğinde, Hasır Yıldız 1 Adeptus Yardımı kademesi yeniler. Her Hasır Yıldız bu şekilde en fazla 2 Adeptus Yardımı kademesi yenileyebilir."
     }
   },
   "constellation5": {
@@ -181,6 +211,11 @@
     "description": {
       "0": "Xianyun, <strong>Şafaktaki Beyaz Bulutlar</strong> tarafından oluşturulan bir Bulut Başkalaşımı durumunda 1/2/3 defa Göğe Uzanan Merdiven kullandığında, bu Bulut Başkalaşımıyla oluşan Sürüklenen Bulut Dalgasının Kritik Hasarı %15/%35/%70 oranında artar.",
       "1": "Xianyun, <strong>Alacakaranlıkta Beliren Yıldızları</strong> kullandıktan sonraki 16sn boyunca Şafaktaki Beyaz Bulutlar Bekleme Süresine girmez. Bu etki, Şafaktaki Beyaz Bulutlar 8 defa kullanıldıktan sonra sona erer."
+    },
+    "upgradedDescription": {
+      "0": "Xianyun, <strong>Şafaktaki Beyaz Bulutlar</strong> ile oluşturulan bir Bulut Başkalaşımı sırasında 1/2/3 defa Göğe Uzanan Merdiven kullandığında, bu Bulut Başkalaşımıyla oluşan Sürüklenen Bulut Dalgasının Kritik Hasarı %15/%35/%70 artar.",
+      "1": "Xianyun, <strong>Alacakaranlıkta Beliren Yıldızlar</strong> kullandıktan sonraki 16sn boyunca Şafaktaki Beyaz Bulutlar Bekleme Süresine girmez. Bu etki, Şafaktaki Beyaz Bulutlar 8 defa kullanıldıktan sonra sona erer.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Sürüklenen Bulut Dalgaları ayrıca 16sn boyunca düşmanların Savunmasını %30 azaltır."
     }
   }
 }

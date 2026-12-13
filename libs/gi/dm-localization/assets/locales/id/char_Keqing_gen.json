@@ -19,6 +19,21 @@
         "1": "Menerjang dari udara untuk menghantam tanah, menyerang musuh di jalur terjangan dan mengakibatkan DMG area saat mendarat."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Normal Attack</strong>",
+        "1": "Melancarkan hingga 5 serangan pedang berturut-turut."
+      },
+      "charged": {
+        "0": "<strong>Charged Attack</strong>",
+        "1": "Mengonsumsi sejumlah Stamina untuk melancarkan dua tebasan pedang.",
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: Jika ada musuh di sekitar yang berada di bawah pengaruh Stormscar, Keqing juga akan menghapus Stormscar target dan melancarkan satu kali <strong>Sublime Starslash</strong> terhadap musuh ini yang mengakibatkan <electro>Electro DMG</electro>."
+      },
+      "plunging": {
+        "0": "<strong>Plunging Attack</strong>",
+        "1": "Menerjang dari udara untuk menghantam tanah di bawahnya, menyerang musuh di jalurnya dan mengakibatkan DMG area saat mendarat."
+      }
+    },
     "skillParams": {
       "0": "DMG Tahap 1",
       "1": "DMG Tahap 2",
@@ -27,9 +42,9 @@
       "4": "DMG Tahap 5",
       "5": "DMG Charged Attack",
       "6": "Konsumsi Stamina Charged Attack",
-      "7": "DMG Selama Plunging",
-      "8": "DMG Plunging Attack Rendah/Tinggi",
-      "9": "",
+      "7": "Konsumsi Stamina Charged Attack",
+      "8": "DMG Selama Plunging",
+      "9": "DMG Plunging Attack Min./Maks.",
       "10": "",
       "11": "",
       "12": "",
@@ -125,6 +140,9 @@
     "name": "Aristocratic Dignity",
     "description": {
       "0": "Meningkatkan 15% CRIT Rate dan Energy Recharge Keqing selama 8 detik ketika menggunakan skill <strong>Starward Sword</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Meningkatkan 15% CRIT Rate dan Energy Recharge, serta 80 poin Elemental Mastery Keqing selama 8 detik saat menggunakan skill <strong>Starward Sword</strong>."
     }
   },
   "passive3": {
@@ -133,10 +151,21 @@
       "0": "Ketika dikirim untuk melakukan ekspedisi di Liyue, waktu yang dibutuhkan berkurang 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jademorn",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Lightning Stiletto dari Elemental Skill <strong>Stellar Restoration</strong> mengenai musuh, musuh juga akan diberikan efek <strong>Thunderbrand</strong> selama 10 detik. Saat serangan terakhir Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada di bawah pengaruh <strong>Thunderbrand</strong>, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh dan mengakibatkan <electro>Electro DMG</electro> sebesar 280% ATK. DMG ini dianggap sebagai DMG Elemental Skill. Jika tidak berada di bawah pengaruh <strong>Thunderbrand</strong>, musuh akan terkena efek <strong>Thunderbrand</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Normal Attack dan Charged Attack Keqing mengakibatkan 115% dari DMG awalnya. Elemental Skill dan Elemental Burst mengakibatkan 125% dari DMG awalnya."
+    }
+  },
   "constellation1": {
     "name": "Thundering Might",
     "description": {
       "0": "Saat Lightning Stiletto masih ada, dan <strong>Stellar Restoration</strong> diluncurkan kembali, akan menyebabkan 50% dari ATK Keqing menjadi <electro>Electro DMG area</electro> pada titik awal dan titik akhir Blink."
+    },
+    "upgradedDescription": {
+      "0": "Saat Lightning Stiletto masih ada, dan Elemental Skill <strong>Stellar Restoration</strong> dilancarkan kembali, akan mengakibatkan <electro>Electro DMG Area</electro> sebesar 50% dari ATK Keqing pada titik awal dan titik akhir Blink.",
+      "1": "Setelah memberikan <strong>Thunderbrand</strong> terhadap musuh, Keqing mendapatkan 15% <electro>Electro DMG Bonus</electro> selama 10 detik."
     }
   },
   "constellation2": {
@@ -144,6 +173,10 @@
     "description": {
       "0": "Saat Normal dan Charged Attack Keqing mengenai musuh yang terkena efek <electro>Electro</electro>, memiliki 50% persentase untuk menghasilkan Elemental Particle.",
       "1": "Efek ini terpicu setiap 5 detik"
+    },
+    "upgradedDescription": {
+      "0": "Saat Normal Attack dan Charged Attack Keqing mengenai musuh yang terpengaruh <electro>Electro</electro>, memiliki 100% kemungkinan untuk menghasilkan satu Elemental Particle. Efek ini dapat terpicu sekali setiap 5 detik.",
+      "1": "Selain itu, saat serangan pertama Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada dalam pengaruh <strong>Thunderbrand</strong>, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh. Jika musuh tidak berada dalam pengaruh <strong>Thunderbrand</strong>, musuh akan terkena efek <strong>Thunderbrand</strong>."
     }
   },
   "constellation3": {
@@ -157,6 +190,11 @@
     "name": "Attunement",
     "description": {
       "0": "Setelah Keqing memicu <electro>Reaksi Elemental yang berhubungan dengan elemen Electro</electro>, ATK Keqing meningkat 25% selama 10 detik."
+    },
+    "upgradedDescription": {
+      "0": "Dalam 10 detik setelah Keqing memicu <electro>reaksi terkait Electro</electro>, ATK-nya meningkat 25%.",
+      "1": "Saat serangan Karakter dalam party yang sedang tidak berada di medan pertempuran mengenai musuh yang berada dalam pengaruh <strong>Thunderbrand</strong>, DMG Normal Attack dan Charged Attack Keqing juga akan meningkat 20% selama 10 detik.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: DMG Elemental Skill dan Elemental Burst seluruh Karakter Enlightened dalam party meningkat 20%."
     }
   },
   "constellation5": {
@@ -170,6 +208,10 @@
     "name": "Tenacious Star",
     "description": {
       "0": "Saat memulai Normal Attack, Charged Attack, Elemental Skill atau Elemental Burst, Keqing mendapatkan 6% <electro>Electro DMG Bonus</electro> selama 8 detik.",
+      "1": "Efek yang terpicu oleh Normal Attack, Charged Attack, Elemental Skill dan Elemental Burst aktif secara independen."
+    },
+    "upgradedDescription": {
+      "0": "Saat memulai Normal Attack, Charged Attack, Elemental Skill atau Elemental Burst, Keqing mendapatkan 6% <electro>Electro DMG Bonus</electro> dan peningkatan 6% CRIT DMG selama 8 detik.",
       "1": "Efek yang terpicu oleh Normal Attack, Charged Attack, Elemental Skill dan Elemental Burst aktif secara independen."
     }
   }

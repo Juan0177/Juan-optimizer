@@ -96,6 +96,13 @@
       "3": "<br/>",
       "4": "<i>Thứ đã rời khỏi trần thế nếu vẫn còn tự do đi lại, sẽ khiến Vãng Sinh Đường vô cùng lo lắng. Hỏa táng là cách giúp Hu Tao yên tâm nhất. Hơn nữa, cô ấy càng lo thì lửa sẽ càng lớn.</i>"
     },
+    "upgradedDescription": {
+      "0": "Vung linh hồn rực lửa, gây <pyro>sát thương Nguyên Tố Hỏa</pyro> phạm vi lớn.",
+      "1": "Khi trúng kẻ địch, sẽ hồi HP cho Hu Tao dựa theo giới hạn HP của Hu Tao. Hiệu quả này có hiệu lực với tối đa 5 kẻ địch bị đánh trúng.",
+      "2": "Nếu HP của Hu Tao thấp hơn hoặc bằng 50% khi bị kỹ năng đánh trúng thì sẽ gây ra sát thương và lượng trị liệu cao hơn. Khi kích hoạt Khế Ước Liyue Bị Động: Khi chỉ đánh trúng 1 mục tiêu, kỹ năng sẽ tạo ra 200% lượng trị liệu gốc.",
+      "3": "<br/>",
+      "4": "<i>Thứ đã rời khỏi trần thế nếu vẫn còn tự do đi lại, sẽ khiến Vãng Sinh Đường vô cùng lo lắng. Hỏa táng là cách giúp Hu Tao yên tâm nhất. Hơn nữa, cô ấy càng lo thì lửa sẽ càng lớn.</i>"
+    },
     "skillParams": {
       "0": "Sát Thương Kỹ Năng",
       "1": "Sát thương kỹ năng khi HP thấp",
@@ -103,7 +110,7 @@
       "3": "Kỹ năng hồi HP khi HP thấp",
       "4": "CD",
       "5": "Năng Lượng Nguyên Tố",
-      "6": "",
+      "6": "Lượng hồi HP thêm của kỹ năng khi trúng một mục tiêu",
       "7": "",
       "8": "",
       "9": "",
@@ -123,12 +130,20 @@
     "name": "Điệp Ẩn Chi Thời",
     "description": {
       "0": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> mà <strong>Điệp Dẫn Lai Sinh</strong> tạo ra kết thúc, tỷ lệ bạo kích của tất cả nhân vật trong đội (Không bao gồm Hu Tao) tăng 12%, duy trì 8s."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> gây ra kết thúc, Tỷ Lệ Bạo Kích của các nhân vật khác trong đội tăng 12%, kéo dài 8s.",
+      "1": " Trong thời gian <strong>Bỉ Ngạn Điệp Vũ</strong> duy trì, tất cả nhân vật Khải Huyền trong đội cũng sẽ nhận được hiệu quả nêu trên."
     }
   },
   "passive2": {
     "name": "Huyết Chi Táo Hỏa",
     "description": {
       "0": "Khi HP của Hu Tao dưới hoặc bằng 50% sẽ nhận được 33% <pyro>buff sát thương Nguyên Tố Hỏa</pyro>."
+    },
+    "upgradedDescription": {
+      "0": "Khi HP của Hu Tao dưới 50%, nhận được 44% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro>. Khi HP dưới hoặc bằng 75%, sẽ chuyển thành nhận 33% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro>.",
+      "1": "Khi HP của Hu Tao dưới hoặc bằng 50%, nếu HP hồi phục lên trên 50%, hiệu ứng nhận 44% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro> nêu trên vẫn sẽ được giữ lại trong 8s."
     }
   },
   "passive3": {
@@ -137,10 +152,21 @@
       "0": "Khi nấu hoàn mỹ món ăn có 18% cơ hội nhận thêm 1 món cùng loại với phẩm chất \"kỳ lạ\"."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Tản Hoa",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> tạo ra, Tấn Công Thường và Trọng Kích của Hu Tao lần lượt gây 175%/110% sát thương gốc .",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Hu Tao tăng 40%."
+    }
+  },
   "constellation1": {
     "name": "Cánh Bướm Bay Nghiêng Về Chân Trời",
     "description": {
       "0": "Khi ở trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> mà <strong>Điệp Dẫn Lai Sinh</strong> mang đến, trọng kích của Hu Tao sẽ không tiêu hao thể lực."
+    },
+    "upgradedDescription": {
+      "0": "Khi ở trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> tạo ra, Trọng Kích của Hu Tao sẽ không tiêu hao Thể Lực.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì<strong>Bỉ Ngạn Điệp Vũ</strong>, sát thương gây ra bởi Tấn Công Thường và Trọng Kích của Hu Tao tăng 33%, đồng thời mỗi lần thực hiện Tấn Công Thường sẽ nhận 1 tầng <strong>Cánh Bướm</strong>: Khi thực hiện Trọng Kích, tiêu hao toàn bộ <strong>Cánh Bướm</strong>, mỗi tầng tiêu hao giúp lần Trọng Kích này gây thêm sát thương bằng 30% Tấn Công, nếu tiêu hao ít nhất 4 tầng <strong>Cánh Bướm</strong> khi thực hiện Trọng Kích, lần Trọng Kích này sẽ gây thêm sát thương bằng 380% Tấn Công nữa. Hiệu ứng này cộng dồn tối đa 4 tầng. Trong mỗi lần <strong>Bỉ Ngạn Điệp Vũ</strong> duy trì, sau khi thực hiện 3 lần Trọng Kích, sẽ không nhận thêm <strong>Cánh Bướm</strong> nữa."
     }
   },
   "constellation2": {
@@ -148,6 +174,11 @@
     "description": {
       "0": "Tăng sát thương <strong>Huyết Mai Hương</strong> gây ra, mức tăng tương đương với 10% giới hạn HP của Hu Tao khi hiệu quả này diễn ra.",
       "1": "Ngoài ra, <strong>An Thần Bí Pháp</strong> sẽ gây thêm hiệu quả <strong>Huyết Mai Hương</strong> cho kẻ địch bị đánh trúng."
+    },
+    "upgradedDescription": {
+      "0": "Tăng sát thương <strong>Huyết Mai Hương</strong> gây ra, mức tăng tương đương với 10% giới hạn HP của Hu Tao khi hiệu quả này diễn ra.",
+      "1": "Ngoài ra, <strong>An Thần Bí Pháp</strong> sẽ gây thêm hiệu quả <strong>Huyết Mai Hương</strong> cho kẻ địch bị đánh trúng.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi ở trong trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> tạo ra, Tấn Công Thường của Hu Tao cũng sẽ áp dụng <strong>Huyết Mai Hương</strong> lên kẻ địch trúng đòn. Khi Tấn Công Thường và Trọng Kích của Hu Tao đánh trúng kẻ địch đang chịu ảnh hưởng của <strong>Huyết Mai Hương</strong>, sẽ tăng sát thương gây ra, mức tăng lần lượt tương đương 3.33%/3% Giới Hạn HP của Hu Tao tại thời điểm áp dụng <strong>Huyết Mai Hương</strong>."
     }
   },
   "constellation3": {
@@ -161,6 +192,10 @@
     "name": "Hoa Phòng Bầu Bạn",
     "description": {
       "0": "Khi kẻ địch bị ảnh hưởng bởi trạng thái <strong>Huyết Mai Hương</strong> của Hu Tao bị đánh bại, tất cả nhân vật trong đội ở gần (Không bao gồm Hu Tao) sẽ tăng 12% tỷ lệ bạo kích, kéo dài 15s."
+    },
+    "upgradedDescription": {
+      "0": "Khi kẻ địch bị ảnh hưởng bởi trạng thái <strong>Huyết Mai Hương</strong> của Hu Tao bị đánh bại, các nhân vật khác ở gần trong đội sẽ tăng 12% Tỷ Lệ Bạo Kích, kéo dài 15s.",
+      "1": "Ngoài ra, Kỹ Năng Nộ <strong>An Thần Bí Pháp</strong> gây thêm <pyro>Sát Thương Phạm Vi Nguyên Tố Hỏa</pyro> bằng 450% Tấn Công."
     }
   },
   "constellation5": {
@@ -177,6 +212,16 @@
       "1": "Sát thương lần này sẽ không đánh gục Hu Tao, và trong 10s kế tiếp, tất cả Kháng Nguyên Tố và Kháng Vật Lý của Hu Tao sẽ tăng 200%, tỷ lệ bạo kích tăng 100% và khả năng kháng gián đoạn tăng mạnh.",
       "2": "Hiệu quả này sẽ tự động kích hoạt khi HP của Hu Tao còn 1.",
       "3": "Mỗi 60s chỉ kích hoạt 1 lần."
+    },
+    "upgradedDescription": {
+      "0": "Khi HP của Hu Tao giảm xuống dưới 25% hoặc chịu sát thương đủ để khiến cô ấy ngã xuống, sẽ kích hoạt:",
+      "1": "Sát thương lần này sẽ không đánh gục Hu Tao, và trong 10s kế tiếp, tất cả Kháng Nguyên Tố và Kháng Vật Lý của Hu Tao sẽ tăng 200%, tỷ lệ bạo kích tăng 100% và khả năng kháng gián đoạn tăng mạnh.",
+      "2": "Hiệu quả này sẽ tự động kích hoạt khi HP của Hu Tao còn 1.",
+      "3": "Mỗi 60s chỉ kích hoạt 1 lần.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>",
+      "6": "Các hiệu ứng trên được cường hóa: Khi HP của Hu Tao giảm xuống dưới 50% (thay vì dưới 25%), trong 10s tiếp theo, Kháng Tất Cả Nguyên Tố và Kháng Vật Lý của Hu Tao tăng 200%, Tỷ Lệ Bạo Kích tăng 100%, đồng thời tăng mạnh khả năng Kháng Gián Đoạn. Hiệu ứng này mỗi 30s chỉ có thể kích hoạt một lần. Trong thời gian duy trì, dựa trên phần Tỷ Lệ Bạo Kích của Hu Tao vượt quá 100%, mỗi 1 điểm Tỷ Lệ Bạo Kích đều sẽ khiến Sát Thương Bạo Kích của Hu Tao tăng 150%, tối đa thông qua cách này khiến Sát Thương Bạo Kích của Hu Tao tăng 150%.",
+      "7": "Ngoài ra, khi Hu Tao nhận sát thương đủ để khiến cô ấy gục ngã, còn hồi phục cho Hu Tao lượng HP bằng 40% HP Tối Đa, hiệu ứng này mỗi 60s tối đa kích hoạt một lần."
     }
   }
 }

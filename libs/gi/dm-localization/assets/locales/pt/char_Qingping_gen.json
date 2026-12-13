@@ -1,0 +1,175 @@
+{
+  "name": "Qingping",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Iniciativa Conquistada",
+    "fields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Conjura peças forjadas em Cryo para desferir até 3 ataques, causando <cryo>Dano Cryo</cryo>."
+      },
+      "charged": {
+        "0": "<strong>Ataque Carregado</strong>",
+        "1": "Consome uma certa quantidade de Stamina para, após um breve acúmulo de energia, causar <cryo>Dano Cryo em uma AdE</cryo>."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Imersivo</strong>",
+        "1": "Reúne o poder do Cryo e mergulha ao chão em pleno ar, infligindo dano a todos os inimigos em seu caminho. Inflige <cryo>Dano Cryo em uma AdE</cryo> durante o impacto com o chão."
+      }
+    },
+    "skillParams": {
+      "0": "Dano do 1° Golpe",
+      "1": "Dano do 2° Golpe",
+      "2": "Dano do 3° Golpe",
+      "3": "Dano de Ataque Carregado",
+      "4": "Consumo de Stamina de Ataque Carregado",
+      "5": "Dano Durante a Queda",
+      "6": "Dano de Queda de Baixa/Alta Altitude",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Batalha pelo Trono",
+    "description": {
+      "0": "Marca no solo um padrão de dezenove linhas e colunas, causando <cryo>Dano Cryo em uma AdE</cryo>, e designando a área próxima como um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Dano de Habilidade",
+      "1": "Dano de Elevação Espiritual",
+      "2": "Bônus de Dano de Pedras Pretas",
+      "3": "Intervalo de Colocação de Pedras Brancas pelo Personagem Ativo",
+      "4": "Pedras Brancas de Colocação de Pedras Brancas pelo Personagem Inativo",
+      "5": "Duração",
+      "6": "Tempo de Recarga",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Formação da Asa de Fênix",
+    "description": {
+      "0": "Faz uma jogada semelhante a uma fênix abrindo as asas, capturando as Pedras Pretas e causando <cryo>Dano Cryo em uma AdE</cryo>. Se houver um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> nas proximidades, também fará cair sobre ele algumas <tooltip ns=tooltips_gen baseKey18=11440002 values=[]><strong>Pedras Brancas</strong></tooltip>."
+    },
+    "skillParams": {
+      "0": "Dano de Habilidade",
+      "1": "Pedras Brancas Jogadas",
+      "2": "Recarga",
+      "3": "Energia Elemental",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Previsão",
+    "description": {
+      "0": "Quando Qingping jogar uma <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedra Branca</strong></tooltip>, obtém aleatoriamente um dos três efeitos até o <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> terminar:",
+      "1": [
+        " Aumenta o Dano causado em 4%.",
+        " Aumenta a Taxa CRIT em 4%.",
+        " Aumenta a Recarga de Energia de 4%."
+      ],
+      "2": "Esses efeitos podem ser acumulados até 4 vezes. Não poderá obter mais nenhum acúmulo de um efeito que já alcançou 4 acúmulos por vez que jogar <strong>Pedras Brancas.</strong>"
+    }
+  },
+  "passive2": {
+    "name": "Despertando",
+    "description": {
+      "0": "Depois de lançar o Supremo <strong>Formação da Asa de Fênix</strong>, na próxima vez que desencadear o efeito <strong>Captura</strong> de <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>, aumenta o Dano causado pelo ataque em 444% do ATQ atual de Qingping."
+    }
+  },
+  "passive3": {
+    "name": "Caminho de Weiqi",
+    "description": {
+      "0": "Quando Pingmo sintetiza Materiais de Talento de Personagem, tem uma chance de 10% de obter o dobro da Produção."
+    }
+  },
+  "lockedPassive": {
+    "name": "Iluminado: Conselho",
+    "description": {
+      "0": "Depois de completar <strong>\"Crônicas da Iluminação: Em Busca de uma Partida\"</strong>, Qingping se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o limite de acúmulo de cada efeito do Talento de Ascensão <strong>Previsão</strong> para 6.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: durante sua duração, todos os outros personagens Iluminados da equipe recebem 75% dos efeitos de bônus do Talento de Ascensão <strong>Previsão</strong> que Qingping possui."
+    }
+  },
+  "constellation1": {
+    "name": "Percepção Precisa",
+    "description": {
+      "0": "Ao lançar a Habilidade Elemental<strong>Batalha pelo Trono</strong>, prolonga a duração do <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> em 6s.",
+      "1": "Além disso, na duração do <strong>Tabuleiro de Jogo</strong>, Qingping faz uma <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedra Branca</strong></tooltip> adicional cair a cada 3s."
+    }
+  },
+  "constellation2": {
+    "name": "Superioridade Estratégica",
+    "description": {
+      "0": "Ao ativar o efeito de <strong>Captura</strong> de <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>, aumenta o Dano causado em 25% e dura até o fim de <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip>. Esse efeito pode acumular até 3 vezes por <strong>Tabuleiro de Jogo</strong> criado."
+    }
+  },
+  "constellation3": {
+    "name": "Cálculo Circunstancial",
+    "description": {
+      "0": "Aumenta o nível da Habilidade Elemental <strong>Batalha pelo Trono</strong> em 3.",
+      "1": "O nível máximo de elevação é 15."
+    }
+  },
+  "constellation4": {
+    "name": "Conhecimento de Si",
+    "description": {
+      "0": "Ao jogar <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>, regenera 5 de Energia Elemental para Qingping. Esse efeito pode ser desencadeado uma vez a cada 6s."
+    }
+  },
+  "constellation5": {
+    "name": "Abordagem Geral",
+    "description": {
+      "0": "Aumenta o nível do Supremo <strong>Formação da Asa de Fênix</strong> em 3.",
+      "1": "O nível máximo de elevação é 15."
+    }
+  },
+  "constellation6": {
+    "name": "Verdade",
+    "description": {
+      "0": "O Talento de Ascensão <strong>Previsão</strong> é fortalecido: todos os efeitos de bônus mudam para 150% do valor original.",
+      "1": "É necessário desbloquear o Talento de Ascensão <strong>Previsão</strong>."
+    }
+  }
+}

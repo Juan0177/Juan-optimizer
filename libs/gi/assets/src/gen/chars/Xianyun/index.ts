@@ -12,6 +12,7 @@ import constellation6 from './UI_Talent_S_Liuyun_04.png'
 import passive1 from './UI_Talent_S_Liuyun_05.png'
 import passive2 from './UI_Talent_S_Liuyun_06.png'
 import passive3 from './UI_Talent_S_Liuyun_07.png'
+import lockedPassive from './UI_Talent_S_Liuyun_09.png'
 import constellation5 from './UI_Talent_U_Liuyun_01.png'
 import constellation3 from './UI_Talent_U_Liuyun_02.png'
 
@@ -27,6 +28,7 @@ const data = {
   constellation6,
   icon,
   iconSide,
+  lockedPassive,
   passive1,
   passive2,
   passive3,

@@ -123,6 +123,13 @@
       "0": "Khi làm nhiệm vụ Phái Đi thám Hiểm ở Liyue, thời gian tiêu hao rút ngắn 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Khải Huyền - Việt Hành",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, khi Tấn Công Thường và Trọng Kích của Chongyun đánh trúng kẻ địch sẽ còn triệu hồi <strong>Linh Đao</strong> phối hợp tấn công kẻ địch xung quanh, gây thêm sát thương bằng 40% nổ băng của Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong>, hiệu ứng này mỗi 3s tối đa kích hoạt 1 lần, cần mở khóa Thiên Phú Đột Phá <strong>Truy Băng Kiếm Quyết</strong>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, sát thương Kỹ Năng Nguyên Tố do Chongyun gây ra tăng 100%."
+    }
+  },
   "constellation1": {
     "name": "Phóng Thích Đao Băng",
     "description": {
@@ -161,6 +168,11 @@
     "description": {
       "0": "<strong>Linh Đao - Vân Khai Tinh Lạc</strong> khi gây sát thương cho kẻ địch có tỷ lệ HP thấp hơn Chongyun, sát thương tăng 15%;",
       "1": "Ngoài ra, khi thi triển sẽ triệu hồi thêm một linh đao."
+    },
+    "upgradedDescription": {
+      "0": "Khi <strong>Linh Đao - Vân Khai Tinh Lạc</strong> gây sát thương lên kẻ địch có tỉ lệ HP thấp hơn Chongyun, sát thương tăng 15%.",
+      "1": "Ngoài ra, khi thi triển sẽ triệu hồi thêm một Linh Đao.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi thi triển <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hoặc <strong>Linh Đao - Vân Khai Tinh Lạc</strong>, Sát Thương Bạo Kích của Chongyun tăng 60%, kéo dài 12s."
     }
   }
 }

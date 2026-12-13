@@ -135,7 +135,8 @@ it('expires an unused Layla C4 on the recipient clock without letting skill dama
 
 it('targets Ganyu shards once per mark interval and models only collateral hits between them', () => {
   expect(annulusHitChance(0.5, 9.5, 2 + 2.5, 2.4)).toBeCloseTo(2 / 9)
-  const sim = run('Ganyu Q W17', { members: ['Ganyu'] })
+  // (a second Cryo member: alone, Ganyu's 7.4 Enlightened Burst rains giant shards instead)
+  const sim = run('Ganyu Q W17', { members: ['Ganyu', 'Rosaria'] })
   const hits = sim.hits.filter((h) => h.label === 'Celestial Shower')
   expect(hits).toHaveLength(18)
   expect(hits[0].t).toBe(130)

@@ -1,0 +1,22 @@
+{
+  "name": "Silah: Mızrak",
+  "description": {},
+  "passiveName": "",
+  "passiveDescription": {
+    "0": {
+      "0": "Kuşanan karakter bir Element Becerisi veya Element Patlaması kullandığında \"Adeptus Melodisi\" etkisini kazanır ve 20 saniyeliğine Saldırısı %20 artar. Ayrıca bir grup üyesi bir düşmana Normal/Yüklü/Havadan Saldırıyla vurduğunda kuşanan karakter 2 Enerji yeniler ve \"Adeptus Ahengi\" etkisini kazanır. Bu durum 2 saniyede bir tetiklenebilir. Adeptus Ahengi, kuşanan karaktere 4 saniyeliğine %20 Element Hasarı Bonusu verir. Eğer kuşanan karakter Liyue'dense Adeptus Melodisi ve Adeptus Ahengi etkilerinin sağladığı bonusları grup üyeleri de kazanır."
+    },
+    "1": {
+      "0": "Kuşanan karakter bir Element Becerisi veya Element Patlaması kullandığında \"Adeptus Melodisi\" etkisini kazanır ve 20 saniyeliğine Saldırısı %25 artar. Ayrıca bir grup üyesi bir düşmana Normal/Yüklü/Havadan Saldırıyla vurduğunda kuşanan karakter 2 Enerji yeniler ve \"Adeptus Ahengi\" etkisini kazanır. Bu durum 2 saniyede bir tetiklenebilir. Adeptus Ahengi, kuşanan karaktere 4 saniyeliğine %27 Element Hasarı Bonusu verir. Eğer kuşanan karakter Liyue'dense Adeptus Melodisi ve Adeptus Ahengi etkilerinin sağladığı bonusları grup üyeleri de kazanır."
+    },
+    "2": {
+      "0": "Kuşanan karakter bir Element Becerisi veya Element Patlaması kullandığında \"Adeptus Melodisi\" etkisini kazanır ve 20 saniyeliğine Saldırısı %30 artar. Ayrıca bir grup üyesi bir düşmana Normal/Yüklü/Havadan Saldırıyla vurduğunda kuşanan karakter 2 Enerji yeniler ve \"Adeptus Ahengi\" etkisini kazanır. Bu durum 2 saniyede bir tetiklenebilir. Adeptus Ahengi, kuşanan karaktere 4 saniyeliğine %34 Element Hasarı Bonusu verir. Eğer kuşanan karakter Liyue'dense Adeptus Melodisi ve Adeptus Ahengi etkilerinin sağladığı bonusları grup üyeleri de kazanır."
+    },
+    "3": {
+      "0": "Kuşanan karakter bir Element Becerisi veya Element Patlaması kullandığında \"Adeptus Melodisi\" etkisini kazanır ve 20 saniyeliğine Saldırısı %35 artar. Ayrıca bir grup üyesi bir düşmana Normal/Yüklü/Havadan Saldırıyla vurduğunda kuşanan karakter 2 Enerji yeniler ve \"Adeptus Ahengi\" etkisini kazanır. Bu durum 2 saniyede bir tetiklenebilir. Adeptus Ahengi, kuşanan karaktere 4 saniyeliğine %41 Element Hasarı Bonusu verir. Eğer kuşanan karakter Liyue'dense Adeptus Melodisi ve Adeptus Ahengi etkilerinin sağladığı bonusları grup üyeleri de kazanır."
+    },
+    "4": {
+      "0": "Kuşanan karakter bir Element Becerisi veya Element Patlaması kullandığında \"Adeptus Melodisi\" etkisini kazanır ve 20 saniyeliğine Saldırısı %40 artar. Ayrıca bir grup üyesi bir düşmana Normal/Yüklü/Havadan Saldırıyla vurduğunda kuşanan karakter 2 Enerji yeniler ve \"Adeptus Ahengi\" etkisini kazanır. Bu durum 2 saniyede bir tetiklenebilir. Adeptus Ahengi, kuşanan karaktere 4 saniyeliğine %48 Element Hasarı Bonusu verir. Eğer kuşanan karakter Liyue'dense Adeptus Melodisi ve Adeptus Ahengi etkilerinin sağladığı bonusları grup üyeleri de kazanır."
+    }
+  }
+}

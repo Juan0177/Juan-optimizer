@@ -24,6 +24,25 @@
         "1": "Dispara una lluvia de flechas desde el aire mientras desciende rápidamente, infligiendo Daño en el AdE al impactar contra el suelo."
       }
     },
+    "upgradedFields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Realiza hasta 4 disparos consecutivos con arco."
+      },
+      "charged": {
+        "0": "<strong>Ataque Cargado</strong>",
+        "1": "Realiza un <strong>Disparo Preciso</strong> que inflige mayor daño y tiene mayor precisión.",
+        "2": "Al apuntar, un flujo de agua se acumulará en la punta de la flecha. Una flecha torrencial totalmente cargada infligirá <hydro>Daño Hydro</hydro>."
+      },
+      "breakthrough": {
+        "0": "<strong>Irrupción</strong>",
+        "1": "Después de 4 s sin estar bajo los efectos del estado de “irrupción”, Yelan entrará en dicho estado, en el que el tiempo de carga de su siguiente Disparo Preciso totalmente cargado se reduce en un 80%. Una vez cargado, el disparo se convertirá en una flecha irruptora que inflige <hydro>Daño Hydro en el AdE</hydro> en proporción a la Vida Máx. de Yelan."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Descendente</strong>",
+        "1": "Dispara una lluvia de flechas desde el aire mientras desciende rápidamente, infligiendo Daño en el AdE al impactar contra el suelo."
+      }
+    },
     "skillParams": {
       "0": "Daño de 1er golpe",
       "1": "Daño de 2.º golpe",
@@ -135,6 +154,12 @@
     "description": {
       "0": "Mientras el <strong>dado intrincado</strong> esté activo, el daño de tu personaje en uso aumenta en un 1%, e irá aumentando en un 3.5% adicional por segundo hasta un máximo de un 50%.",
       "1": "Si vuelves a usar Dado clarividente mientras el dado intrincado está activo, el efecto anterior se disipará."
+    },
+    "upgradedDescription": {
+      "0": "Mientras el <strong>dado intrincado</strong> esté activo, el daño de tu personaje en uso aumenta en un 1%, e irá aumentando en un 3.5% adicional por segundo hasta un máximo de un 50%.",
+      "1": "Si vuelves a usar Dado clarividente mientras el dado intrincado está activo, el efecto anterior se disipará.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Cuando un personaje esté en tu equipo pero no en uso, también obtendrá un 60% del efecto equivalente al aumento de daño anteriormente descrito."
     }
   },
   "passive3": {
@@ -143,10 +168,23 @@
       "0": "Aumenta en un 25% las recompensas de las expediciones de 20 h en Liyue."
     }
   },
+  "lockedPassive": {
+    "name": "Iluminación: Lanzamiento de jade",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "1": "Cuando el dado intrincado realice un ataque coordinado, si Yelan tiene el efecto de irrupción, consumirá dicho efecto para lanzar una flecha irruptora intrincada, con la que infligirá <hydro>Daño Hydro en el AdE</hydro> equivalente al 8% de su Vida Máx. Este daño se considera daño de Habilidad Definitiva.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "3": "El daño infligido por la flecha irruptora y la flecha irruptora intrincada aumenta en un 60%."
+    }
+  },
   "constellation1": {
     "name": "Trampa anticonspiradores",
     "description": {
       "0": "Aumenta en 1 las cargas de <strong>Atadura salvavidas</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Aumenta en 1 las cargas de <strong>Atadura salvavidas</strong>.",
+      "1": "Cuando la Habilidad Elemental de Yelan golpee a un enemigo, la Maestría Elemental de todos los personajes cercanos del equipo aumentará en 80 pts. durante 15 s."
     }
   },
   "constellation2": {
@@ -154,6 +192,12 @@
     "description": {
       "0": "Cuando el <strong>dado intrincado</strong> activa un ataque coordinado, lanzará una flecha Hydro adicional que inflige Daño Hydro equivalente al 14% de la Vida Máx. de Yelan.",
       "1": "Esto solo puede ocurrir una vez cada 1.8 s."
+    },
+    "upgradedDescription": {
+      "0": "Cuando el <strong>dado intrincado</strong> active un ataque coordinado, lanzará una flecha Hydro adicional que inflige Daño Hydro equivalente al 14% de la Vida Máx. de Yelan.",
+      "1": "Esto solo puede ocurrir una vez cada 1.8 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "La flecha Hydro se considerará una flecha irruptora intrincada del talento de fortalecimiento <strong>Iluminación: Lanzamiento de jade</strong>. Cada vez que una flecha irruptora o una flecha irruptora intrincada inflijan daño a un enemigo, el efecto de aumento de daño y el límite máximo del mismo del talento de ascensión <strong>Adaptación maestra</strong> se incrementarán en un 4%, hasta un máximo de un 40%."
     }
   },
   "constellation3": {
@@ -167,6 +211,9 @@
     "name": "Intercambio encubierto",
     "description": {
       "0": "Por cada enemigo marcado con la <strong>cuerda salvavidas</strong>, la explosión de cada marca aumenta la Vida Máx. de todos los miembros del equipo en un 10% durante 25 s. La Vida Máx. solo podrá aumentar hasta un máximo del 40% de esta manera."
+    },
+    "upgradedDescription": {
+      "0": "Por cada enemigo marcado con la <strong>cuerda salvavidas</strong>, la explosión de cada marca aumenta la Vida Máx. de todos los miembros del equipo en un 15% durante 25 s. La Vida Máx. solo podrá aumentar hasta un máximo del 60% de esta manera."
     }
   },
   "constellation5": {
@@ -183,6 +230,14 @@
       "1": "En este estado, sus Ataques Normales se convierten en flechas irruptoras especiales con unas características similares a las de las flechas irruptoras normales y que infligen un 156% de su daño original. Este daño es considerado daño de Ataque Cargado.",
       "2": "<br/>",
       "3": "El estado de planificación táctica dura un máximo de 20 s y se anulará después de que Yelan haya disparado 5 flechas."
+    },
+    "upgradedDescription": {
+      "0": "Tras usar <strong>Dado clarividente</strong>, Yelan entra en el estado de “planificación táctica”.",
+      "1": "En este estado, sus Ataques Normales se convierten en flechas irruptoras especiales con unas características similares a las de las flechas irruptoras normales y que infligen un 156% de su daño original. Este daño es considerado daño de Ataque Cargado.",
+      "2": "<br/>",
+      "3": "El estado de planificación táctica dura un máximo de 20 s y se anulará después de que Yelan haya disparado 5 flechas.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "5": "El Daño CRIT de flecha irruptora y flecha irruptora intrincada aumenta en un 100%."
     }
   }
 }

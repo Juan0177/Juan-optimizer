@@ -1,19 +1,37 @@
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import { infoMut } from '@genshin-optimizer/gi/wr'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
+import { equal, infoMut, input, unequal } from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
+import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
+  a1Papilio_critRate_disp,
   atk,
+  c1_dmg_,
+  c1Umbra_charged_dmgInc,
+  c1UmbraStacks,
+  c2_charged_dmgInc,
+  c2_normal_dmgInc,
+  c4_burst_dmgInc,
+  c6_critDMG_,
   condA1,
+  condA1Papilio,
+  condA1PapilioPath,
   condA1Path,
   condA4,
+  condA4Mid,
+  condA4MidPath,
   condA4Path,
   condAfterlife,
   condAfterlifePath,
+  condC1Umbra,
+  condC1UmbraPath,
+  condC2BloodBlossom,
+  condC2BloodBlossomPath,
   condC4,
   condC4Path,
   condC6,
@@ -25,13 +43,17 @@ const {
   dm,
   dmgFormulas,
   ele_res_s,
+  en,
+  grandAccord_critDMG_,
   key,
   nodeC3,
   nodeC5,
   pyro_dmg_,
 } = characterFormulas.HuTao
 
-const ct = charTemplates(key)
+const ct = charTemplates(key, en.isEnlightened)
+const isEnlightened = (data: UIData) => !!data.get(en.isEnlightened).value
+const hasAccord = (data: UIData) => !!data.get(en.accord).value
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -170,6 +192,25 @@ const sheet: TalentSheet = {
           }),
         },
         {
+          canShow: hasAccord,
+          text: ct.chg('burst.skillParams.6'),
+          value: (data) =>
+            dm.burst.singleRegen_[data.get(input.total.burstIndex).value] * 100,
+          unit: '%',
+        },
+        {
+          canShow: hasAccord,
+          node: infoMut(dmgFormulas.burst.regenSingle, {
+            name: ct.ch('enlightened.regenSingle'),
+          }),
+        },
+        {
+          canShow: hasAccord,
+          node: infoMut(dmgFormulas.burst.lowHpRegenSingle, {
+            name: ct.ch('enlightened.lowHpRegenSingle'),
+          }),
+        },
+        {
           text: ct.chg('burst.skillParams.4'),
           value: dm.burst.cd,
           unit: 's',
@@ -186,6 +227,10 @@ const sheet: TalentSheet = {
           text: ct.ch('constellation2.applyBloodBlossom'),
         },
       ],
+    }),
+    ct.headerTem('constellation4', {
+      canShow: en.isEnlightened,
+      fields: [{ node: c4_burst_dmgInc }],
     }),
   ]),
 
@@ -210,6 +255,18 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    ct.condTem('passive1', {
+      value: condA1Papilio,
+      path: condA1PapilioPath,
+      teamBuff: true,
+      canShow: en.isEnlightened,
+      name: ct.ch('enlightened.a1Papilio'),
+      states: {
+        on: {
+          fields: [{ node: a1Papilio_critRate_disp }],
+        },
+      },
+    }),
   ]),
   passive2: ct.talentTem('passive2', [
     ct.condTem('passive2', {
@@ -222,14 +279,88 @@ const sheet: TalentSheet = {
             {
               node: pyro_dmg_,
             },
+            {
+              canShow: isEnlightened,
+              text: ct.ch('enlightened.a4Linger'),
+              value: dm.passive2.lowDuration,
+              unit: 's',
+            },
           ],
         },
       },
     }),
+    ct.condTem('passive2', {
+      value: condA4Mid,
+      path: condA4MidPath,
+      canShow: equal(en.isEnlightened, 1, unequal(condA4, 'on', 1)),
+      name: st('lessEqPercentHP', { percent: dm.passive2.midHp * 100 }),
+      states: {
+        on: {
+          fields: [{ node: pyro_dmg_ }],
+        },
+      },
+    }),
+  ]),
+  lockedPassive: enlightenedTalent(ct, key, 'yang', en, [
+    ct.fieldsTem('lockedPassive', {
+      canShow: en.accord,
+      text: st('enlightened.accord'),
+      fields: [
+        {
+          text: ct.ch('enlightened.normalMult'),
+          value: dm.lockedPassive.normalMult * 100,
+          unit: '%',
+        },
+        {
+          text: ct.ch('enlightened.chargedMult'),
+          value: dm.lockedPassive.chargedMult * 100,
+          unit: '%',
+        },
+      ],
+    }),
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.grandAccord, 1, en.isEnlightened),
+      fields: [{ node: grandAccord_critDMG_ }],
+    }),
   ]),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
-  constellation2: ct.talentTem('constellation2'),
+  constellation1: ct.talentTem('constellation1', [
+    ct.fieldsTem('constellation1', {
+      canShow: en.accord,
+      fields: [
+        { node: infoMut({ ...c1_dmg_ }, { path: 'normal_dmg_' }) },
+        { node: infoMut({ ...c1_dmg_ }, { path: 'charged_dmg_' }) },
+      ],
+    }),
+    ct.condTem('constellation1', {
+      value: condC1Umbra,
+      path: condC1UmbraPath,
+      canShow: en.accord,
+      name: ct.ch('enlightened.c1Umbra'),
+      states: Object.fromEntries(
+        c1UmbraStacks.map((i) => [
+          i,
+          {
+            name: st('stack', { count: i }),
+            fields: [{ node: c1Umbra_charged_dmgInc }],
+          },
+        ])
+      ),
+    }),
+  ]),
+  constellation2: ct.talentTem('constellation2', [
+    ct.condTem('constellation2', {
+      value: condC2BloodBlossom,
+      path: condC2BloodBlossomPath,
+      canShow: en.accord,
+      name: ct.ch('enlightened.c2BloodBlossom'),
+      states: {
+        on: {
+          fields: [{ node: c2_normal_dmgInc }, { node: c2_charged_dmgInc }],
+        },
+      },
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
   ]),
@@ -271,6 +402,9 @@ const sheet: TalentSheet = {
               node: critRate_,
             },
             {
+              node: c6_critDMG_,
+            },
+            {
               text: st('incInterRes'),
             },
             {
@@ -280,12 +414,28 @@ const sheet: TalentSheet = {
             },
             {
               text: stg('cd'),
-              value: 60,
+              value: (data) =>
+                hasAccord(data) ? dm.constellation6.accordCd : 60,
               unit: 's',
             },
           ],
         },
       },
+    }),
+    ct.fieldsTem('constellation6', {
+      canShow: en.accord,
+      fields: [
+        {
+          text: ct.ch('enlightened.c6Threshold'),
+          value: dm.constellation6.accordMinHp * 100,
+          unit: '%',
+        },
+        {
+          node: infoMut(dmgFormulas.constellation6.fatalHeal, {
+            name: ct.ch('enlightened.c6FatalHeal'),
+          }),
+        },
+      ],
     }),
   ]),
 }

@@ -1,0 +1,184 @@
+{
+  "name": "Pingmo",
+  "title": "",
+  "description": "",
+  "constellationName": "",
+  "auto": {
+    "name": "Recitación purificadora",
+    "fields": {
+      "normal": {
+        "0": "<strong>Ataque Normal</strong>",
+        "1": "Realiza hasta 5 ataques rápidos con lanza."
+      },
+      "charged": {
+        "0": "<strong>Ataque Cargado</strong>",
+        "1": "Consume una cierta cantidad de Aguante para lanzarse al frente, infligiendo daño a los enemigos en el camino."
+      },
+      "plunging": {
+        "0": "<strong>Ataque Descendente</strong>",
+        "1": "Se lanza desde el aire para golpear el suelo, atacando a los enemigos que encuentre en su trayecto e infligiendo Daño en el AdE en el momento del impacto."
+      }
+    },
+    "skillParams": {
+      "0": "Daño de 1er golpe",
+      "1": "Daño de 2.º golpe",
+      "2": "Daño de 3er golpe",
+      "3": "Daño de 4.º golpe",
+      "4": "Daño de 5.º golpe",
+      "5": "Daño de ATQ Cargado",
+      "6": "Coste de Aguante de ATQ Cargado",
+      "7": "Daño de Caída",
+      "8": "Daño de impacto de caída baja/alta",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "skill": {
+    "name": "Cítara acendradora",
+    "description": {
+      "0": "Con una técnica secreta de los Adeptus, delimita un área circundante para convertirla en un campo de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>creación dimensional</tooltip></strong> que se mueve junto al personaje en uso. Mientras este efecto esté activo, también creará periódicamente cerca de los enemigos unos <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacíos arcanos</tooltip></strong> con los que se moldeanpabellón de montañ distintas imágenes mentales.",
+      "1": "<br/>",
+      "2": "<strong>Vacío arcano</strong>",
+      "3": [
+        "Cuando el personaje en uso del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, transformará un <strong>vacío arcano</strong> cercano en un <strong>loto de estanque</strong>. Este efecto solo puede ocurrir una vez cada 3 s.",
+        "Cuando un personaje del equipo golpee a un enemigo con su Habilidad Elemental o Definitiva, transformará un <strong>vacío arcano</strong> cercano en un <strong>pabellón de montaña</strong>. Este efecto solo puede ocurrir una vez cada 4 s.",
+        "Cuando un <strong>vacío arcano</strong> se transforme, aplicará <hydro>Hydro</hydro> a los enemigos cercanos y Pingmo obtendrá una carga de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Daño de habilidad",
+      "1": "Duración del campo dimensional",
+      "2": "Aumento de daño de ATQ Normal/Cargado/Descendente",
+      "3": "Aumento de daño de Habilidad Elemental/Definitiva estando en el equipo pero no en uso",
+      "4": "Límite de ATQ aprovechable de purificación",
+      "5": "Intervalo de creación de nominación",
+      "6": "TdE",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "burst": {
+    "name": "Cuerdas de la triple serenidad",
+    "description": {
+      "0": "Usa la música de la cítara para manifestar la técnica del círculo perfecto, con lo que delimita un área circundante para convertirla en un campo de <strong>creación dimensional del despertar</strong> que sigue al personaje en uso, inflige <hydro>Daño Hydro en el AdE</hydro> y otorga a Pingmo 3 cargas de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>. Si en el campo de batalla ya hay un campo de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>creación dimensional</tooltip></strong> delimitado por Pingmo, este será mejorado a un campo de <strong>creación dimensional del despertar</strong> y su duración se reiniciará.",
+      "1": "<br/>",
+      "2": "El campo de <strong>creación dimensional del despertar</strong> posee todas las características del campo de <strong>creación dimensional</strong>, además de las siguientes propiedades adicionales:",
+      "3": [
+        "Cada cierto tiempo, crea cerca de los enemigos un <strong>vacío arcano</strong> adicional y lo transforma en una <strong>cítara bajo el árbol</strong>.",
+        "Cuando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacío arcano</tooltip></strong> se transforme, pasará a infligir <hydro>Daño Hydro en el AdE</hydro> a los enemigos cercanos y otorgará a Pingmo una carga de <strong>purificación</strong>."
+      ]
+    },
+    "skillParams": {
+      "0": "Daño de habilidad",
+      "1": "Daño de activación de escena de primer plano (tipo 1)",
+      "2": "Daño de activación de escena de fondo (tipo 2)",
+      "3": "Daño de activación de escena de Pingmo (tipo 3)",
+      "4": "Intervalo de creación de cítara bajo el árbol",
+      "5": "TdE",
+      "6": "Energía Elemental",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": "",
+      "13": "",
+      "14": "",
+      "15": "",
+      "16": "",
+      "17": "",
+      "18": "",
+      "19": ""
+    }
+  },
+  "passive1": {
+    "name": "Florecimiento entre las nubes",
+    "description": {
+      "0": "Por cada personaje de Liyue que haya en el equipo (a excepción de Pingmo), el intervalo de creación de todos los <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacíos arcanos</tooltip></strong> y el TdE para transformarlos se reducen en 0.4 s. Este efecto puede acumularse hasta 2 veces."
+    }
+  },
+  "passive2": {
+    "name": "Nueve confines iluminados",
+    "description": {
+      "0": "Cuando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacío arcano</tooltip></strong> se transforme, si en los 6 s previos ya se transformaron los tres paisajes distintos (incluida esta transformación), Pingmo también obtendrá durante 10 s el efecto de <strong>paisaje preservado</strong>, el cual aumenta todos los Bonos de Daño Elemental de todos los personajes cercanos del equipo en un 1.6% por cada 100 pts. de ATQ que tenga Pingmo, hasta un máximo de un 40% de Bono de Daño Elemental.",
+      "1": "<br/>",
+      "2": "Además, al usar la Habilidad Definitiva, <strong>Cuerdas de la triple serenidad</strong>, se contará como si se hubieran transformado los tres paisajes distintos, y Pingmo obtendrá durante 10 s el efecto de <strong>paisaje preservado</strong>."
+    }
+  },
+  "passive3": {
+    "name": "Paisajes del mundo interior",
+    "description": {
+      "0": "Al fabricar edificios y decoraciones de exteriores y de paisaje, se recuperan parte de los materiales usados."
+    }
+  },
+  "lockedPassive": {
+    "name": "Iluminación: Protección contra el mal",
+    "description": {
+      "0": "Tras completar la misión «Compendio de la iluminación: Persiguiendo las olas», Pingmo se considerará al mismo tiempo un personaje <strong>yang</strong> y uno <strong>yin</strong>.",
+      "1": "<br/>",
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Avenencia</tooltip></strong>: cuando Pingmo obtenga el efecto de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, aplicará la misma cantidad de cargas de dicho efecto a los demás personajes iluminados del equipo.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Gran avenencia</tooltip></strong>: el ATQ de Pingmo y de los demás personajes iluminados del equipo aumenta en un 30%."
+    }
+  },
+  "constellation1": {
+    "name": "Errando en la tierra para cartografiar los cielos",
+    "description": {
+      "0": "Aumenta a 3000 pts. el límite máximo del efecto de aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>.",
+      "1": "Además, cuando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacío arcano</tooltip></strong> se transforme, también aumentará el ATQ de Pingmo en un 10% durante 6 s. Este efecto puede acumularse hasta 3 veces y cada tipo de paisaje transformado otorga como máximo una carga a Pingmo.",
+      "2": "Tras desbloquear el talento de ascensión <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Nueve confines iluminados</tooltip></strong>, el efecto de <strong>paisaje preservado</strong> también hará que el ATQ de Pingmo aumente en un 20% adicional."
+    }
+  },
+  "constellation2": {
+    "name": "Contemplando en profundidad para cruzar las estrellas",
+    "description": {
+      "0": "El aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong> pasa a ser el 150% del efecto original.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: cuando Pingmo obtenga el efecto de <strong>purificación</strong>, también aplicará a todos los demás personajes del equipo (y no solo a los personajes iluminados) la misma cantidad de cargas de <strong>purificación</strong>."
+    }
+  },
+  "constellation3": {
+    "name": "Las nubes retornantes no me reconocen entre las flores",
+    "description": {
+      "0": "Aumenta el nivel de habilidad de <strong><tooltip ns=char_Pingmo_gen baseKey18=skill>Cítara acendradora</tooltip></strong> +3.",
+      "1": "Puede ser aumentado hasta Niv. 15."
+    }
+  },
+  "constellation4": {
+    "name": "Vientos que ondulan sobre aguas cristalinas",
+    "description": {
+      "0": "Cuando se transforme un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacío arcano</tooltip></strong>, también reducirá la DEF de los enemigos cercanos en un 30% durante 6 s."
+    }
+  },
+  "constellation5": {
+    "name": "Libre de ataduras en el paso de las eras",
+    "description": {
+      "0": "Aumenta el nivel de habilidad de <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cuerdas de la triple serenidad</tooltip></strong> +3.",
+      "1": "Puede ser aumentado hasta Niv. 15."
+    }
+  },
+  "constellation6": {
+    "name": "El sol y la luna velan por el pasado y el presente",
+    "description": {
+      "0": "Cuando un personaje del equipo obtiene el efecto de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, su Daño CRIT aumenta en un 100% durante 3 s. Durante 8 s tras usar la Habilidad Definitiva, <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cuerdas de la triple serenidad</tooltip></strong>, Pingmo se <hydro>imbuye del elemento Hydro</hydro> y el daño que inflige a los enemigos con sus Ataques Normales aumenta en una cantidad equivalente al 360% de su ATQ. Este efecto se elimina después de que Pingmo inflija daño a los enemigos 7 veces con su Ataque Normal."
+    }
+  }
+}

@@ -92,13 +92,20 @@
       "2": "<br/>",
       "3": "<i>Ohne Frage kann Ganyu einen erfrischenden Sommerregen fallen lassen. Für böse Kräfte jedoch zieht ein rauer Schneesturm auf.</i>"
     },
+    "upgradedDescription": {
+      "0": "Konzentriert den Schnee und Frost in der Luft und beschwört eine Eisseelenperle, die das Böse vertreibt.",
+      "1": "Die Eisseelenperle lässt während der Wirkungsdauer fortlaufend Eiszapfen fallen, die den Gegnern im Wirkungsbereich <cryo>Kryo-Schaden</cryo> zufügen.",
+      "2": "<br/>",
+      "3": "Befindet sich außerdem nur eine <cryo>Kryo</cryo>-Figur in der Truppe, lässt die Eisseelenperle stattdessen noch größere Eiszapfen herabregnen: Die Frequenz der herabfallenden Eiszapfen wird verringert und der verursachte Schaden wird erhöht.",
+      "4": "Befinden sich mindestens zwei <cryo>Kryo</cryo>-Figuren in der Truppe, wird während der Wirkungsdauer der Eisseelenperle der durch Eiszapfen verursachte Schaden alle 3 s erhöht.",
+      "5": "<br/>",
+      "6": "<i>Ohne Frage kann Ganyu einen erfrischenden Sommerregen fallen lassen. Für böse Kräfte jedoch zieht ein rauer Schneesturm auf.</i>"
+    },
     "skillParams": {
       "0": "Eiszapfen-SCH",
       "1": "Dauer",
-      "2": "Abklingzeit",
-      "3": "Elementarenergie",
-      "4": "",
-      "5": "",
+      "4": "Abklingzeit",
+      "5": "Elementarenergie",
       "6": "",
       "7": "",
       "8": "",
@@ -125,6 +132,9 @@
     "name": "Frieden zwischen Himmel und Erde",
     "description": {
       "0": "Erhöht den <cryo>Kryo-Schaden</cryo> der aktuellen Figuren in der Truppe im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> um 20 %."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht den <cryo>Kryo-SCH-Bonus</cryo> aller Truppenmitglieder im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> um 20 %. Erhöht zusätzlich den Elementar-SCH-Bonus aller Truppenmitglieder, die den <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>passiven Liyue-Pakt</strong></tooltip> aktiviert haben, um 20 %."
     }
   },
   "passive3": {
@@ -133,17 +143,32 @@
       "0": "Gibt beim Schmieden von Bögen 15 % des verbrauchten Erzes zurück."
     }
   },
+  "lockedPassive": {
+    "name": "Qixuan – Horn der Morgenröte",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht die Anzahl möglicher Anwendungen der Elementarfähigkeit <strong>Spuren des Qilins</strong> um 1. Verleiht Ganyu, wenn sich mindestens 2 <cryo>Kryo</cryo>-Figuren in der Truppe befinden, bei jeder Anwendung der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich 1 Stapelung <strong>Tieffrost-Kanon</strong>, 2-fach stapelbar. Verbraucht, wenn der nächste abgefeuerte Frostblütenpfeil einen Gegner trifft, 1 Stapelung <strong>Tieffrost-Kanon</strong> und löst zusätzlich einen Effekt aus, der dem der <strong>Frostblüte</strong> entspricht und 200 % des ursprünglichen Schadens verursacht. Verbraucht, wenn nur 1 <cryo>Kryo</cryo>-Figur in der Truppe ist und sich beim Abfeuern eines Frostblütenpfeils ein durch die Elementarfähigkeit <strong>Spuren des Qilins</strong> erschaffener Eislotos in der Nähe befindet, einen Eislotos, wodurch die durch diesen Frostblütenpfeil ausgelöste <strong>Frostblüte</strong> 300 % des ursprünglichen Schadens verursacht.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht Ganyus kritischen Schaden um 40 %."
+    }
+  },
   "constellation1": {
     "name": "Geschmack des Taus",
     "description": {
       "0": "Verringert den <cryo>Kryo-WDS</cryo> von mit Frostblütenpfeilen von heftigen Schlägen beim Aufladen Phase 2 oder durch das Erblühen von Frostblüten getroffenen Gegnern 6 s lang um 15 %.",
       "1": "Stellt Ganyu bei Treffern außerdem 2 Punkte Elementarenergie wieder her. Stellt für jeden heftigen Schlag mit Aufladen Phase 2 nur einmal Elementarenergie wieder her, egal ob die Frostblütenpfeile oder das Erblühen der Frostblüten Ziele treffen oder nicht."
+    },
+    "upgradedDescription": {
+      "0": "Verringert den <cryo>Kryo-WDS</cryo> von mit Frostblütenpfeilen von heftigen Schlägen beim Aufladen Phase 2 oder durch das Erblühen von Frostblüten getroffenen Gegnern 6 s lang um 15 %. Erhöht den durch das Erblühen von Frostblüten an Gegnern im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> verursachten Schaden um 60 %.",
+      "1": "Stellt Ganyu bei Treffern außerdem 2 Punkte Elementarenergie wieder her. Stellt für jeden heftigen Schlag mit Aufladen Phase 2 nur einmal Elementarenergie wieder her, egal ob die Frostblütenpfeile oder das Erblühen der Frostblüten Ziele treffen oder nicht."
     }
   },
   "constellation2": {
     "name": "Qilin-Jagd",
     "description": {
       "0": "Ermöglicht 1 weitere Anwendung von <strong>Spuren des Qilins</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht die möglichen Anwendungen der Elementarfähigkeit <strong>Spuren des Qilins</strong> um 1.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht Ganyu beim Anwenden der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich <strong>Urteilsvermögen</strong>: Erhöht den ANG 10 s lang um 50 %. <strong>Tieffrost-Kanon</strong> des Verstärkungstalents <strong>Qixuan – Horn der Morgenröte</strong> ist zudem bis zu 3-fach stapelbar."
     }
   },
   "constellation3": {
@@ -159,6 +184,11 @@
       "0": "Erhöht den Gegnern im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> zugefügten Schaden fortlaufend.",
       "1": "Der anfängliche SCH-Bonus beträgt 5 %, erhöht den Schaden alle 3 s um weitere 5 % auf bis zu 25 % SCH-Bonus.",
       "2": "Der Effekt hält nach dem Verlassen des Wirkungsbereichs bis zu 3 s."
+    },
+    "upgradedDescription": {
+      "0": "Erhöht den Gegnern im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> zugefügten Schaden fortlaufend.",
+      "1": "Der anfängliche SCH-Bonus beträgt 5 %, erhöht den Schaden alle 3 s um weitere 15 % auf bis zu 50 % SCH-Bonus.",
+      "2": "Der Effekt hält nach dem Verlassen des Wirkungsbereichs bis zu 3 s."
     }
   },
   "constellation5": {
@@ -172,6 +202,10 @@
     "name": "Nachsicht",
     "description": {
       "0": "Nach Anwendung von <strong>Spuren des Qilins</strong> wird 30 s lang keine Aufladung für den nächsten Frostblütenpfeil benötigt."
+    },
+    "upgradedDescription": {
+      "0": "Der erste Frostblütenpfeil innerhalb von 30 s nach dem Anwenden der Elementarfähigkeit <strong>Spuren des Qilins</strong> kann ohne Aufladen abgefeuert werden.",
+      "1": "<strong>Kleine Harmonie</strong></tooltip>: Erhöht den kritischen Schaden des oben genannten ersten Frostblütenpfeils und der dadurch ausgelösten Frostblüte um 60 %."
     }
   }
 }

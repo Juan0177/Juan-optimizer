@@ -130,6 +130,13 @@
         " Appui simple : les DGT infligés par les compétences et les déchaînements élémentaires augmentent de 15 % pendant 10 s.",
         " Appui long : les DGT infligés par les attaques normales, chargées et plongeantes augmentent de 15 % pendant 15 s."
       ]
+    },
+    "upgradedDescription": {
+      "0": "Lorsque Shenhe utilise <strong>Invocation d'esprit printanier</strong>, tous les personnages de l'équipe à proximité bénéficient des effets suivants :",
+      "1": [
+        " Appui simple : les DGT infligés par les attaques normales, chargées et plongeantes, les compétences élémentaires et les déchaînements élémentaires augmentent de 15 % pendant 10 s.",
+        " Appui long : les DGT infligés par les attaques normales, chargées et plongeantes, les compétences élémentaires et les déchaînements élémentaires augmentent de 15 % pendant 15 s."
+      ]
     }
   },
   "passive3": {
@@ -138,16 +145,31 @@
       "0": "Augmente les récompenses d'une expédition de 20 h à Liyue de 25 %."
     }
   },
+  "lockedPassive": {
+    "name": "Illumination : Talisman",
+    "description": {
+      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : lorsque les attaques normales, attaques chargées, attaques plongeantes, compétences élémentaires et déchaînements élémentaires des personnages Qixuan infligent des <hydro>DGT Hydro</hydro> aux ennemis, elles consomment aussi des charges de « Pennage glacé » et augmentent les dégâts infligés.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : l'ATQ de Shenhe augmente de 30 %."
+    }
+  },
   "constellation1": {
     "name": "Clarté du cœur",
     "description": {
       "0": "Confère une utilisation supplémentaire d'<strong>Invocation d'esprit printanier</strong>."
+    },
+    "upgradedDescription": {
+      "0": "Le nombre d'utilisations de la compétence élémentaire <strong>Invocation d'esprit printanier</strong> augmente de 1.",
+      "1": "De plus, le nombre d'activations du « Pennage glacé » conféré par Appui simple/Appui long de <strong>Invocation des esprits yisheng</strong> augmente respectivement de 2/3."
     }
   },
   "constellation2": {
     "name": "Esprit centré",
     "description": {
       "0": "Prolonge la durée de <strong>Délivrance de la demoiselle divine</strong> de 6 s. De plus, les DGT CRIT des <cryo>DGT Cryo</cryo> du personnage déployé dans le champ augmentent de 15 %."
+    },
+    "upgradedDescription": {
+      "0": "La durée du déchaînement élémentaire <strong>Délivrance de la demoiselle divine</strong> est prolongée de 6 s. Dans la zone du talisman, les DGT CRIT Cryo des personnages actifs sur le terrain augmentent de 15 %.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit Emblème</strong></tooltip> : l'aptitude d'élévation « Sceau de la vraie voie » est renforcée : après avoir lancé la compétence élémentaire <strong>Invocation de l'esprit tutélaire</strong>, les DGT infligés par les attaques normales, les attaques chargées, les attaques plongeantes, les compétences élémentaires et les déchaînements élémentaires de tous les personnages proches de l'équipe augmentent de 60 %. Cet effet dure 10 s en cas d'appui simple et 15 s en cas d'appui long."
     }
   },
   "constellation3": {
@@ -164,6 +186,14 @@
       "1": [
         " Lorsque Shenhe utilise <strong>Invocation d'esprit printanier</strong>, tous les cumuls de mantra de givre sont consommés pour augmenter les DGT infligés par cette invocation d'esprit printanier de 5 % pour chaque cumul consommé.",
         " Cet effet peut être cumulé 50 fois maximum et dure 60 s."
+      ]
+    },
+    "upgradedDescription": {
+      "0": "Lorsqu'un personnage sous l'état <strong>« pennage glacé »</strong> appliqué par Shenhe déclenche le bonus de DGT du pennage glacé, Shenhe obtient 1 cumul de « mantra de givre » :",
+      "1": [
+        " Lorsque Shenhe utilise la compétence élémentaire <strong>Invocation d'esprit printanier</strong>, tous les cumuls de « mantra de givre » sont consommés et, pour chaque cumul consommé, les DGT infligés par cette invocation d'esprit printanier augmentent de 5 % ;",
+        " Cet effet peut être cumulé 50 fois maximum et dure 60 s ;",
+        " Si au moins 10 cumuls de « mantra de givre » sont consommés, le taux CRIT de cette compétence élémentaire <strong>Invocation d'esprit printanier</strong> augmente de 100 %."
       ]
     }
   },
