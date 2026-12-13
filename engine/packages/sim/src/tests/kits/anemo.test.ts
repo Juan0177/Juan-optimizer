@@ -1553,6 +1553,23 @@ describe('Xiao (kqmsim internal/characters/xiao)', () => {
     }
   })
 
+  it('a plunge under Xianyun’s Adeptal Assistance is named by the height written (a player report: HP showed as Low Plunge)', () => {
+    const sim = play('Xianyun Q -> Xiao Q J HP J LP W1', ['Xianyun', 'Xiao'])
+    const plunges = sim.actions.filter(
+      (a) => a.characterKey === 'Xiao' && a.text.endsWith('P')
+    )
+    expect(plunges.map((a) => [a.text, a.variant?.label])).toEqual([
+      ['HP', 'High Plunge'],
+      ['LP', 'Low Plunge'],
+    ])
+  })
+
+  it('a plunge with no jump before it is noted: the jump is written (J HP), never implied', () => {
+    const note = 'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
+    expect(play('Xiao Q HP W1', ['Xiao']).notes).toContain(note)
+    expect(play('Xiao Q J HP N1 J LP W1', ['Xiao']).notes).not.toContain(note)
+  })
+
   it('Charged Attack hitlag: 5 frames, 6 in Bane of All Evil, where N1’s first hit pauses 1 frame (charge.go, xiao.go)', () => {
     const sim = play('Xiao N1 CA Q N1 CA E W1', ['Xiao'])
     // kqmsim: CA → Q 42, Q N1 → CA 32, Q CA → E 44

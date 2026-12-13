@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-13 15:53 +05:30 · pending · sim: Xiao's plunge under Xianyun's Adeptal Assistance is named by the height written (HP showed as Low Plunge), and a plunge with no jump before it adds a note to write `J HP`; anemo.test (user report)
 - 2026-12-13 14:50 +05:30 · fa395ed0 · data: 7.4 beta (gachabase beta_7.3.50; no game dump for it): Pingmo, Qingping and the polearms AdeptalMelody / GeoContract (provisional keys) with stats and talent values; the 10 Liyue characters' new values appended (Keqing's Normal Attack gains a row before the plunges), their Enlightenment passives as `lockedPassive` and their upgraded talents in `upgradeableSkills`; Enka ids; source params checked equal to ours before writing
 - 2026-12-13 14:50 +05:30 · fa395ed0 · calc/wr: Enlightened reads: `flags.isEnlightened`, `isRadiantYang`, `isProfoundYin`, `grandAccord` and party tallies `radiantYang`, `profoundYin`, `grandAccord` (filled from each member's flags in dataUtil, as Hexerei's)
 - 2026-12-13 14:50 +05:30 · fa395ed0 · formulas: `enlightened(key, type)` (characters/enlightened.ts): the Enlightenment-quest switch `lockEnlightened`, Accord (a Radiant Yang and a Profound Yin character), Grand Accord (any member's `grandAccord` switch); `betaKits` (`__GO_BETA_KITS__`, false in the released-only build) keeps live kits as they are there

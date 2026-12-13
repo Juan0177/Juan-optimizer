@@ -243,7 +243,7 @@ export const kit = defineKit({
     if (action.kind === 'plunge' && assisted)
       return {
         key: 'airborne',
-        label: 'Low Plunge',
+        label: action.height === 'high' ? 'High Plunge' : 'Low Plunge',
         mode: 'Adeptal Assistance',
       }
     return undefined
@@ -372,6 +372,11 @@ export const kit = defineKit({
             high ? 'high' : 'low'
           ]
         const lead = high && previous?.kind === 'jump' ? s.highLead : 0
+        // (a plunge is from a jump: one written without it is played without the jump's frames)
+        if (previous?.kind !== 'jump')
+          ctx.note(
+            'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
+          )
         ctx.hit(lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
