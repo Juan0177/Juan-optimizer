@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.84.1",
+    "date": "2026-12-13",
+    "fixed": [
+      "Hu Tao's plunging attacks play the height you write in the rotation: J HP is a High Plunge (before, every plunge was played as a Low Plunge), and [collision=…] adds the falling hit."
+    ]
+  },
+  {
     "version": "1.84.0",
     "date": "2026-12-13",
     "new": [

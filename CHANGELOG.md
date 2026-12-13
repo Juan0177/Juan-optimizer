@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.1) (2026-12-13)
+
+### Fixed
+
+- Hu Tao's plunging attacks play the height you write in the rotation: J HP is a High Plunge (before, every plunge was played as a Low Plunge), and [collision=…] adds the falling hit.
+
 ## [v1.84.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.0) (2026-12-13)
 
 ### New
