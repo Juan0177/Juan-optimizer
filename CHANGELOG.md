@@ -4,6 +4,23 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.0) (2026-12-13)
+
+### New
+
+- An Equip button on each member's page puts their saved build's artifacts and weapon on the character. You see first what moves and who loses a piece, and Undo puts it all back.
+- Equip builds puts every member's saved build on at once, from Team Settings or from Team gear on Team optimize.
+- Unequip artifacts in the character editor takes off everything the character wears, with Undo.
+
+### Improved
+
+- KQM: picking Custom on a member's row changes only that member, and the Custom editor can go back to a preset.
+
+### Fixed
+
+- Equip gives a weapon two members share to the member you picked to keep it.
+- 7.4 beta: Pingmo's C6 Hydro infusion gives way to another infusion such as Chongyun's field, Ganyu's Enlightened C1 row no longer renames every DMG Bonus on the site, and Pingmo's and Qingping's texts match the beta.
+
 ## [v1.83.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.83.0) (2026-12-13)
 
 ### New

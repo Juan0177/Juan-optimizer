@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.84.0",
+    "date": "2026-12-13",
+    "new": [
+      "An Equip button on each member's page puts their saved build's artifacts and weapon on the character. You see first what moves and who loses a piece, and Undo puts it all back.",
+      "Equip builds puts every member's saved build on at once, from Team Settings or from Team gear on Team optimize.",
+      "Unequip artifacts in the character editor takes off everything the character wears, with Undo."
+    ],
+    "improved": [
+      "KQM: picking Custom on a member's row changes only that member, and the Custom editor can go back to a preset."
+    ],
+    "fixed": [
+      "Equip gives a weapon two members share to the member you picked to keep it.",
+      "7.4 beta: Pingmo's C6 Hydro infusion gives way to another infusion such as Chongyun's field, Ganyu's Enlightened C1 row no longer renames every DMG Bonus on the site, and Pingmo's and Qingping's texts match the beta."
+    ]
+  },
+  {
     "version": "1.83.2",
     "date": "2026-12-13"
   },
