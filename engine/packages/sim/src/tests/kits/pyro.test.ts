@@ -7,6 +7,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { kitModels } from '../../kits'
+import { airbornePlunge } from '../../kits/common'
 import { emilieCollateralChance } from '../../kits/Emilie'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
@@ -974,5 +975,41 @@ describe('Yanfei Enlightened (7.4 beta text)', () => {
     expect(
       sim.hits.filter((h) => h.path[0] === 'charged').map((h) => h.path[1])
     ).toEqual(['2', '3'])
+  })
+})
+
+describe('Hu Tao: Xianyun-assisted plunges', () => {
+  it('plays the height written (J HP a High Plunge), Pyro in Paramita Papilio, with kqmsim hitmarks', () => {
+    const sim = play(
+      'Xianyun E P Q -> HuTao J HP D J LP E J HP[collision=0.5] D J LP',
+      ['Xianyun', 'HuTao'],
+      { cons: 0 }
+    )
+    const jumps = sim.actions
+      .filter((a) => a.characterKey === 'HuTao' && a.text === 'J')
+      .map((a) => a.start)
+    const plunges = sim.hits.filter(
+      (h) => h.characterKey === 'HuTao' && h.tag === 'plunge'
+    )
+    expect(
+      plunges.map((h) => [h.label, h.path.join('.'), h.element, h.weight ?? 1])
+    ).toEqual([
+      ['High Plunge', 'plunging.high', 'physical', 1],
+      ['Low Plunge', 'plunging.low', 'physical', 1],
+      ['Plunge Collision (Paramita Papilio)', 'plunging.dmg', 'pyro', 0.5],
+      ['High Plunge (Paramita Papilio)', 'plunging.high', 'pyro', 1],
+      ['Low Plunge (Paramita Papilio)', 'plunging.low', 'pyro', 1],
+    ])
+    // (a high plunge leaves the airborne jump at its own, later frame)
+    const high = airbornePlunge('polearm', 'high')
+    const low = airbornePlunge('polearm', 'low')
+    expect(plunges.map((h) => h.t)).toEqual([
+      jumps[0] + high + 45,
+      jumps[1] + low + 44,
+      jumps[2] + high + 39,
+      jumps[2] + high + 46,
+      jumps[3] + low + 45,
+    ])
+    expect(sim.notes.join(' ')).not.toContain('not modelled')
   })
 })
