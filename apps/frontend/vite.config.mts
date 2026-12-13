@@ -75,27 +75,43 @@ function coreStatsPlugin(): Plugin {
 /**
  * The footer and home page only need the latest release version and the latest release's notes,
  * not the full ~125 kB changelog history. Precompute that tiny summary at build time so
- * `changelog.json` is only downloaded when a user actually opens the Changelog dialog.
+ * `changelog.json` is only downloaded when a user actually opens the Changelog dialog. The dialog
+ * itself gets its releases a page at a time: the first inlined, each later page its own chunk.
  */
 function changelogSummaryPlugin(): Plugin {
   const changelogDir = resolve(__dirname, '../../libs/gi/ui/src/changelog')
   const summaryModule = normalizePath(resolve(changelogDir, 'summary.ts'))
+  const pagesModule = normalizePath(resolve(changelogDir, 'pages.ts'))
+  const pageId = 'virtual:changelog-page-'
+  const PAGE_SIZE = 10
+  type Release = {
+    version: string
+    date: string
+    title?: string
+    new?: string[]
+    improved?: string[]
+    fixed?: string[]
+  }
+  const noted = (releases: Release[]) =>
+    releases.filter(
+      (r) => !!(r.new?.length || r.improved?.length || r.fixed?.length)
+    )
+  const page = (releases: Release[], i: number) =>
+    noted(releases).slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE)
   return {
     name: 'go-changelog-summary',
     apply: 'build',
     enforce: 'pre',
+    resolveId(id) {
+      return id.startsWith(pageId) ? `\0${id}` : null
+    },
     load(id) {
-      if (normalizePath(id) !== summaryModule) return null
+      const path = normalizePath(id)
+      const isPage = id.startsWith(`\0${pageId}`)
+      if (path !== summaryModule && path !== pagesModule && !isPage) return null
       const jsonFile = resolve(changelogDir, 'changelog.json')
       this.addWatchFile(jsonFile)
-      const data = JSON.parse(readFileSync(jsonFile, 'utf8')) as Array<{
-        version: string
-        date: string
-        title?: string
-        new?: string[]
-        improved?: string[]
-        fixed?: string[]
-      }>
+      const data = JSON.parse(readFileSync(jsonFile, 'utf8')) as Release[]
       if (released) {
         stripBetaKeys(data, betaKeyTest(beta))
         dropLinesNaming(data, [
@@ -104,12 +120,28 @@ function changelogSummaryPlugin(): Plugin {
           ...(beta.otherNames ?? []),
         ])
       }
-      const noted = data.filter(
-        (r) => !!(r.new?.length || r.improved?.length || r.fixed?.length)
-      )
+      if (isPage) {
+        const i = Number(id.slice(`\0${pageId}`.length))
+        return `export default JSON.parse(${JSON.stringify(JSON.stringify(page(data, i)))})`
+      }
+      if (path === pagesModule) {
+        const count = Math.ceil(noted(data).length / PAGE_SIZE)
+        const loaders = Array.from({ length: count }, (_, i) =>
+          i === 0
+            ? 'async () => firstPage'
+            : `() => import(${JSON.stringify(`${pageId}${i}`)}).then((m) => m.default)`
+        )
+        return [
+          `export const PAGE_SIZE = ${PAGE_SIZE}`,
+          `export const firstPage = ${JSON.stringify(page(data, 0))}`,
+          `export const pageCount = ${count}`,
+          `const loaders = [${loaders.join(', ')}]`,
+          'export const loadPage = (page) => loaders[page]()',
+        ].join('\n')
+      }
       const current = data[0]
-      const latestNoted = noted[0] ?? current
-      const hasEarlier = noted.length > 1
+      const latestNoted = noted(data)[0] ?? current
+      const hasEarlier = noted(data).length > 1
       return [
         `export const currentRelease = ${JSON.stringify(current)}`,
         `export const latestNotedRelease = ${JSON.stringify(latestNoted)}`,
