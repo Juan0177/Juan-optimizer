@@ -4,6 +4,22 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.83.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.83.0) (2026-12-13)
+
+### New
+
+- 7.4 beta 1: Pingmo and Qingping, two new 5★ polearms, and Empyrean Sojourn's full 4-piece.
+- 7.4 beta 1: Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe and Xianyun get their Enlightened kits, with switches for the Enlightenment quest and Grand Accord; Team optimize and KQM play them Enlightened.
+
+### Improved
+
+- Buff lists and the rotation timeline show a quest passive by its own name instead of “Passive”.
+- The rotation writer and the KQM timeline no longer show the Reactions summary.
+
+### Fixed
+
+- Danica's C4 Energy counts her own on-field Stellar-Conduct hits again, as the latest beta text says.
+
 ## [v1.82.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.82.1) (2026-12-13)
 
 ### Improved
