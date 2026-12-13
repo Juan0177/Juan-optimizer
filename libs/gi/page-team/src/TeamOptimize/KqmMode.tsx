@@ -132,7 +132,6 @@ import {
   kqmStandardName,
   kqmStandardsMixed,
   kqmStandardText,
-  useKqmCustom,
 } from './KqmStandard'
 import { KqmTopTeams } from './KqmTopTeams'
 import {
@@ -444,7 +443,6 @@ export function KqmSettings({
     () => members.map((m) => m.characterKey),
     [members]
   )
-  const [customStandards, setCustomStandards] = useKqmCustom(kqm, memberKeys)
   // a team never set to a talent level takes the one last picked on any team (else KQM's 10)
   const unsetTalents = teamOpt.kqm?.talents === undefined
   useEffect(() => {
@@ -967,8 +965,6 @@ export function KqmSettings({
               kqm={kqm}
               members={memberKeys}
               builds={runBuilds}
-              custom={customStandards}
-              setCustom={setCustomStandards}
               setTeamOpt={setTeamOpt}
             />
             <FieldLabel
@@ -1137,8 +1133,6 @@ export function KqmSettings({
                     members={memberKeys}
                     kqm={kqm}
                     builds={runBuilds}
-                    custom={customStandards}
-                    setCustom={setCustomStandards}
                     setTeamOpt={setTeamOpt}
                   />
                 </Box>

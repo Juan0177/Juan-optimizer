@@ -22,7 +22,6 @@ import {
 } from '@genshin-optimizer/gi/solver'
 import { Box, MenuItem, TextField } from '@mui/material'
 import type { TFunction } from 'i18next'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   KqmCustomField,
@@ -201,17 +200,9 @@ function ownRollsFor(standard: KqmStandard, build: KqmBuild | undefined) {
     : kqmStandardOf({ subs: {} })
 }
 
-/** Whether the standards are typed in, one box per member: Custom was picked, or a member is at one */
-export function useKqmCustom(
-  kqm: Pick<TeamOptKqm, 'standard' | 'memberStandards'> | undefined,
-  keys: readonly CharacterKey[]
-) {
-  const typed = memberStandards(kqm, keys).some(
-    (s) => !!kqmCustomOf(s) || !!kqmOwnOf(s)
-  )
-  const [picked, setPicked] = useState(typed)
-  return [picked || typed, setPicked] as const
-}
+/** A standard typed in (Custom): its own rolls, or wanted rolls saved before */
+const isCustom = (standard: KqmStandard) =>
+  !!kqmCustomOf(standard) || !!kqmOwnOf(standard)
 
 /** Every member at `standard` */
 function setAllStandards(o: TeamOpt, standard: KqmStandard) {
@@ -298,21 +289,18 @@ export function KqmArtifactStandard({
   kqm,
   members,
   builds,
-  custom,
-  setCustom,
   setTeamOpt,
 }: {
   kqm: TeamOptKqm | undefined
   members: readonly CharacterKey[]
   /** The last run's builds: where Custom's rolls start */
   builds?: KqmRunBuilds
-  /** The standards are typed in, per member (`useKqmCustom`) */
-  custom: boolean
-  setCustom: (custom: boolean) => void
   setTeamOpt: (update: TeamOptUpdate) => void
 }) {
   const { t } = useTranslation('page_team')
   const mixed = kqmStandardsMixed(kqm, members)
+  const custom =
+    members.length > 0 && memberStandards(kqm, members).every(isCustom)
   const standard = members.length
     ? kqmMemberStandard(members[0], kqm)
     : kqmStandardOf(kqm?.standard)
@@ -332,11 +320,9 @@ export function KqmArtifactStandard({
         value={custom ? CUSTOM : mixed ? MIXED : standard}
         onChange={(e) => {
           if (e.target.value === CUSTOM) {
-            setCustom(true)
             setTeamOpt((o) => setAllCustom(o, members, builds))
             return
           }
-          setCustom(false)
           setTeamOpt((o) => setAllStandards(o, kqmStandardOf(e.target.value)))
         }}
         SelectProps={{
@@ -366,14 +352,15 @@ export function KqmArtifactStandard({
   )
 }
 
-/** A member's artifact standard in its row: a named one, or its Custom artifacts and their editor */
+/**
+ * A member's artifact standard in its row: a named one, or its Custom artifacts and their editor
+ * (Custom picked here is this member's alone; the editor takes it back to a named one)
+ */
 export function KqmMemberStandard({
   characterKey,
   members,
   kqm,
   builds,
-  custom,
-  setCustom,
   setTeamOpt,
 }: {
   characterKey: CharacterKey
@@ -381,8 +368,6 @@ export function KqmMemberStandard({
   kqm: TeamOptKqm | undefined
   /** The last run's builds: where Custom's rolls start */
   builds?: KqmRunBuilds
-  custom: boolean
-  setCustom: (custom: boolean) => void
   setTeamOpt: (update: TeamOptUpdate) => void
 }) {
   const { t } = useTranslation('page_team')
@@ -391,7 +376,7 @@ export function KqmMemberStandard({
     defaultValue: '{{character}} artifacts',
     character: characterKey,
   })
-  if (!custom)
+  if (!isCustom(standard))
     return (
       <TextField
         select
@@ -400,8 +385,14 @@ export function KqmMemberStandard({
         value={typeof standard === 'object' ? CUSTOM : standard}
         onChange={(e) => {
           if (e.target.value === CUSTOM) {
-            setCustom(true)
-            setTeamOpt((o) => setAllCustom(o, members, builds))
+            setTeamOpt((o) =>
+              setMemberStandard(
+                o,
+                members,
+                characterKey,
+                ownRollsFor(standard, builds?.[characterKey])
+              )
+            )
             return
           }
           setTeamOpt((o) =>
@@ -436,6 +427,11 @@ export function KqmMemberStandard({
       }
       build={builds?.[characterKey]}
       tip={kqmStandardDetail(t, standard)}
+      presets={allKqmStandardKeys.map((preset) => ({
+        standard: preset,
+        name: kqmStandardName(t, preset),
+        detail: kqmStandardDetail(t, preset),
+      }))}
       onChange={(next) =>
         setTeamOpt((o) => setMemberStandard(o, members, characterKey, next))
       }

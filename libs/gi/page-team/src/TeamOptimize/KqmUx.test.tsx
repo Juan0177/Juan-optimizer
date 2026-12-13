@@ -655,6 +655,67 @@ describe('KQM first-time setup', () => {
     expect(back.standard).toBeUndefined()
     expect(back.memberStandards).toBeUndefined()
   })
+  it('makes one member Custom from its row, the others keeping their standards, and takes it back to a preset from its editor (a player request)', async () => {
+    const start = vi.fn()
+    render(<Setup start={start} runBuilds={{ KamisatoAyaka: build }} />, {
+      wrapper: wrap,
+    })
+    const all = () =>
+      screen.getByRole('combobox', {
+        name: 'Every member’s artifacts',
+        hidden: true,
+      })
+    const row = (key: string) =>
+      screen.queryByRole('combobox', { name: `${key} artifacts`, hidden: true })
+    const box = (key: string) =>
+      screen.queryByLabelText(`${key} substat rolls`) as HTMLInputElement | null
+    const choose = async (combo: HTMLElement, option: RegExp) => {
+      fireEvent.mouseDown(combo)
+      fireEvent.click(await screen.findByRole('option', { name: option }))
+    }
+    const generated = () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Generate builds', hidden: true })
+      )
+      return start.mock.lastCall![0].kqm
+    }
+    await choose(all(), /^Great/)
+    await choose(row('KamisatoAyaka')!, /^Custom/)
+    // (only she is typed in, from her build in the last run: the others keep Great)
+    expect(box('KamisatoAyaka')!.value).toBe('40 rolls')
+    for (const key of keys.slice(1)) {
+      expect(box(key)).toBeNull()
+      expect(row(key)!.textContent).toBe('Great')
+    }
+    expect(all().textContent).toBe('Mixed')
+    expect(generated()).toMatchObject({
+      standard: 'great',
+      memberStandards: {
+        KamisatoAyaka: { subs: expect.objectContaining({ critDMG_: 12 }) },
+      },
+    })
+    // (another member's preset changes its row alone)
+    await choose(row('Shenhe')!, /^Top/)
+    expect(box('KamisatoAyaka')!.value).toBe('40 rolls')
+    expect(generated().memberStandards).toMatchObject({ Shenhe: 'top' })
+    // (back to a preset from her editor: her row is a standard again)
+    fireEvent.click(box('KamisatoAyaka')!)
+    const editor = await screen.findByRole('dialog', {
+      name: 'Custom artifacts for KamisatoAyaka',
+    })
+    fireEvent.click(
+      within(editor).getByRole('button', { name: 'Use a preset' })
+    )
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^Great/ }))
+    await waitFor(() => expect(box('KamisatoAyaka')).toBeNull())
+    expect(row('KamisatoAyaka')!.textContent).toBe('Great')
+    expect(generated()).toMatchObject({
+      standard: 'great',
+      memberStandards: { Shenhe: 'top' },
+    })
+    // (hers is Great again: the team's, or her own entry at it while the team is mixed)
+    expect(generated().memberStandards.KamisatoAyaka ?? 'great').toBe('great')
+  })
   it('sets a member’s Custom rolls of each substat, checked against what five artifacts hold', async () => {
     const start = vi.fn()
     render(<Setup start={start} runBuilds={{ KamisatoAyaka: build }} />, {
