@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.90.1",
+    "date": "2026-12-15",
+    "fixed": [
+      "Team optimize and KQM no longer apply a character page's reaction (Vaporize, Melt, Spread or Aggravate) to rotation hits that did not react: every such hit of that member was counted as reacting. Teams with a reaction set on a member's page now show lower, correct DPS (a Melt Arlecchino team: 179.5K → 79.5K, matching kqmsim)."
+    ]
+  },
+  {
     "version": "1.90.0",
     "date": "2026-12-14",
     "new": [

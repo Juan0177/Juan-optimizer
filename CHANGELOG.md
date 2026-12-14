@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.90.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.90.1) (2026-12-15)
+
+### Fixed
+
+- Team optimize and KQM no longer apply a character page's reaction (Vaporize, Melt, Spread or Aggravate) to rotation hits that did not react: every such hit of that member was counted as reacting. Teams with a reaction set on a member's page now show lower, correct DPS (a Melt Arlecchino team: 179.5K → 79.5K, matching kqmsim).
+
 ## [v1.90.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.90.0) (2026-12-14)
 
 ### New
