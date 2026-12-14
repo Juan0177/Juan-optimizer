@@ -1,9 +1,6 @@
 import { valueString } from '@genshin-optimizer/common/util'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
-import {
-  evaluateTeamNodes,
-  evaluateTeamRotation,
-} from '@genshin-optimizer/engine/optimizers/team'
+import { previewEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   SimBuffOwner,
   SimHit,
@@ -16,15 +13,14 @@ import {
   momentTargets,
   teamOptExtraBuffs,
   teamOptMembers,
-  teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { resolveInfo } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import type { BuffEffect } from './buffs'
 import { buffEffects, describeTimed } from './buffs'
 import { basicStats } from './ResultDetails'
@@ -90,7 +86,7 @@ export function useTimelineFigures(
     extraBuffsOff,
     overrides,
   ]
-  if (known.current.basis.some((x, i) => x !== basis[i]))
+  if (basis.some((x, i) => x !== known.current.basis[i]))
     known.current = {
       basis,
       mapped: new WeakMap(),
@@ -128,25 +124,34 @@ export function useTimelineFigures(
   const seenEvaluation = mapped && cache.evaluations.get(mapped)
   useEffect(() => {
     if (!mapped || cache.evaluations.has(mapped)) return undefined
+    let cancelled = false
     const timer = setTimeout(() => {
       const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-      const evaluation = overrides
-        ? kqmEvaluation(database, teamId, gender, overrides, {
-            attacks: mapped.attacks,
-            onField: kqmOnField ?? onField,
-          })
-        : evaluateTeamRotation(database, teamId, gender, {
-            arts: {},
-            attacks: mapped.attacks,
-            mainStatAssumptionLevel: assumeMaxMain ? 20 : 0,
-            onField,
-            ...teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys),
-          })
-      if (!evaluation) return
-      cache.evaluations.set(mapped, evaluation)
-      setEvaluated({ mapped, evaluation })
+      void previewEvaluation(
+        database,
+        teamId,
+        gender,
+        {
+          arts: {},
+          attacks: mapped.attacks,
+          mainStatAssumptionLevel: assumeMaxMain ? 20 : 0,
+          onField: overrides ? (kqmOnField ?? onField) : onField,
+          ...teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys),
+        },
+        () => cancelled,
+        overrides
+      )
+        .catch(() => undefined)
+        .then((evaluation) => {
+          if (cancelled || !evaluation) return
+          cache.evaluations.set(mapped, evaluation)
+          startTransition(() => setEvaluated({ mapped, evaluation }))
+        })
     }, 150)
-    return () => clearTimeout(timer)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   }, [
     mapped,
     cache,
@@ -182,26 +187,6 @@ export function useTimelineFigures(
       },
     }
   }, [mapped, evaluated, seenEvaluation])
-}
-
-/**
- * Attacks evaluated with KQM theorycrafting's builds and settings, as its run does (its own
- * switches, enemy and rules included, which `evaluateTeamRotation` leaves out)
- */
-function kqmEvaluation(
-  database: ReturnType<typeof useDatabase>,
-  teamId: string,
-  gender: GenderKey,
-  overrides: TeamDataOverrides,
-  { attacks, onField }: { attacks: Mapped['attacks']; onField?: CharacterKey }
-) {
-  const nodes = teamRotationNodes(database, teamId, gender, {
-    ...overrides,
-    arts: overrides.arts ?? {},
-    attacks,
-    onField,
-  })
-  return nodes && evaluateTeamNodes(database, teamId, attacks, nodes)
 }
 
 /** The stats a member's card lists at a moment, in this order */

@@ -152,13 +152,10 @@ import {
   tokens,
   type,
 } from './ui'
-import {
-  energyShownSim,
-  useEnergyShown,
-  useEnergyTimeline,
-} from './useEnergyTimeline'
+import { energyShownSim } from './useEnergyTimeline'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, useTeamOpt } from './useTeamOpt'
+import { useWriterPreview } from './useWriterPreview'
 
 /**
  * "Write rotation": the rotation as players write it ("Zibai E N1 E N4 Q …"), turned into each
@@ -568,20 +565,16 @@ function WriterHost({
   ) : null
 }
 
-/**
- * `value` for playing the rotation: at once while a play is quick, once typing pauses when it is
- * slow (`playMs`, the last play's time: a heavy team's play blocks the page for a few hundred ms,
- * too long to run on every key)
- */
-function useSettled<T>(value: T, playMs: { current: number }) {
+// Coalesce keystrokes before sending a new full play and energy replay.
+function useSettled<T>(value: T) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
     const timer = setTimeout(
       () => startTransition(() => setSettled(value)),
-      playMs.current > 50 ? 250 : 0
+      200
     )
     return () => clearTimeout(timer)
-  }, [value, playMs])
+  }, [value])
   return settled
 }
 
@@ -731,9 +724,7 @@ function WriterModal({
   const savedOpener = useStored(openerKey(rid)) ?? ''
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const openerRef = useRef<HTMLTextAreaElement | null>(null)
-  // (the last play's time: a slow one waits for typing to pause)
-  const playMs = useRef(0)
-  const deferred = useSettled(text, playMs)
+  const deferred = useSettled(text)
   const names = useMemberNames(members)
   const memberKeys = useMemo(
     () => members.map((m) => m.characterKey),
@@ -759,7 +750,7 @@ function WriterModal({
     },
     [database, rid]
   )
-  const deferredOpener = useSettled(openerText, playMs)
+  const deferredOpener = useSettled(openerText)
   const [openerShown, setOpenerShown] = useState(() => !!openerText.trim())
   const isDraft = changed || (openerShown ? openerText : '') !== savedOpener
   const revert = () => {
@@ -839,7 +830,6 @@ function WriterModal({
 
   // (using the rotation closes the writer: the team it changes is not played again before that)
   const closing = useRef(false)
-  const lastResult = useRef<ReturnType<typeof simulateWritten>>(undefined)
   const isKqm = !!kqm
   // Preview the same Burst frequency the tab will play after applying this draft.
   const savedSettings = useRotationSettings(rid)
@@ -867,8 +857,7 @@ function WriterModal({
     () => JSON.parse(burstKey) as Partial<Record<CharacterKey, number>>,
     [burstKey]
   )
-  // the window first: the rotation is played once it is open (a play blocks the page for a moment,
-  // which would hold the window back and stall its opening)
+  // Let the writer open before starting the first preview.
   const [primed, setPrimed] = useState(false)
   useEffect(() => {
     const id = setTimeout(() => startTransition(() => setPrimed(true)), 200)
@@ -913,67 +902,20 @@ function WriterModal({
       teamId,
     ]
   )
-  const [sacPreview, setSacPreview] = useState<{
-    args: typeof playArgs
-    result: ReturnType<typeof simulateWritten>
-  }>()
-  useEffect(() => {
-    if (!primed || !sacHolders.length || closing.current) return undefined
-    let cancelled = false
-    const start = performance.now()
-    void simulateWrittenAsync(playArgs, () => cancelled || closing.current)
-      .then((played) => {
-        if (cancelled || closing.current) return
-        playMs.current = performance.now() - start
-        lastResult.current = played
-        startTransition(() => setSacPreview({ args: playArgs, result: played }))
-      })
-      .catch(() => {
-        if (!cancelled) setSacPreview({ args: playArgs, result: undefined })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [primed, playArgs, sacHolders])
-  const basicResult = useMemo(() => {
-    if (!primed || sacHolders.length) return undefined
-    if (closing.current && lastResult.current) return lastResult.current
-    const start = performance.now()
-    const played = simulateWritten(playArgs)
-    playMs.current = performance.now() - start
-    lastResult.current = played
-    return played
-  }, [primed, playArgs, sacHolders])
-  const result = sacHolders.length ? sacPreview?.result : basicResult
+  const { preview, nextPreview, energy, energyToggle } = useWriterPreview(
+    playArgs,
+    primed,
+    closing,
+    kqm,
+    kqmOverrides,
+    draftEnergy.energy
+  )
+  const result = preview?.result
   const [sacView, setSacView] = useState<'used' | 'skipped'>()
   const [sacEnergyOpen, setSacEnergyOpen] = useState(false)
-  // The steady pace's timeline: every rotation played (the opener before them), the counted ones
-  // marked, so that waits show where they happen. The whole play is played in a task of its own
-  // after the preview's (never both in one), and is never counted (a single sample: what the
-  // timeline shows of the others too)
-  const [whole, setWhole] = useState<{
-    args: typeof playArgs
-    result: ReturnType<typeof simulateWritten>
-  }>()
   const repeating = !!result?.counted && result.fromStart === undefined
-  useEffect(() => {
-    if (!repeating || !primed) return undefined
-    const id = setTimeout(() => {
-      if (closing.current) return
-      const played = simulateWritten({
-        ...playArgs,
-        repeats: STEADY_REPEATS,
-        keep: 'play',
-        samples: 1,
-        timelineOnly: true,
-      })
-      startTransition(() => setWhole({ args: playArgs, result: played }))
-    }, 0)
-    return () => clearTimeout(id)
-  }, [repeating, primed, playArgs])
-  const wholeShown =
-    repeating && whole?.args === playArgs && !!whole.result?.sim
-  const shown = wholeShown ? whole.result : result
+  const wholeShown = repeating && !!preview?.whole?.sim
+  const shown = wholeShown ? preview.whole : result
   const countedSim = result?.counted?.sim ?? result?.sim
   const sacSummary = useMemo(() => {
     if (!countedSim || !sacHolders.length) return []
@@ -1016,39 +958,9 @@ function WriterModal({
     }
     return out
   }, [result, sacSummary, sacHolders])
-  // with the ER calculator's timed method, Energy shown: the play from the start at each build's
-  // ER, its Bursts waiting for their Energy (the last rotation of it, or all of it, as shown)
-  const [energyOn, setEnergyOn] = useEnergyShown()
-  // (KQM's, at a shown result's builds: played with them, as its timeline plays it, so Favonius
-  // procs count at their CRIT, as the run's Min ER does)
-  const energyArgs = useMemo(
-    () =>
-      isKqm && kqmOverrides
-        ? { ...playArgs, calculation: kqmOverrides }
-        : playArgs,
-    [isKqm, kqmOverrides, playArgs]
-  )
-  const {
-    energy,
-    available: energyAvailable,
-    untimed: energyUntimed,
-  } = useEnergyTimeline(teamId, primed ? energyArgs : undefined, {
-    primed,
-    kqm,
-    overrides: kqmOverrides,
-    shown: energyOn,
-    draft: draftEnergy.energy,
-  })
   const energySim = useMemo(
     () => energyShownSim(energy, repeating, true),
     [energy, repeating]
-  )
-  const energyToggle = useMemo(
-    () =>
-      energyAvailable
-        ? { on: energyOn, onChange: setEnergyOn, untimed: energyUntimed }
-        : undefined,
-    [energyAvailable, energyOn, setEnergyOn, energyUntimed]
   )
   // (a Sacrificial example asked for: that sample's play, its last rotation)
   const sacExample = sacView ? examples[sacView] : undefined
@@ -1065,7 +977,7 @@ function WriterModal({
       !sacEnergyOpen ||
       !countedSim ||
       !sacSummary.length ||
-      sacPreview?.args !== playArgs
+      preview?.args !== playArgs
     )
       return undefined
     const active = countedSim
@@ -1175,7 +1087,7 @@ function WriterModal({
     sacEnergyOpen,
     countedSim,
     sacSummary,
-    sacPreview,
+    preview,
     playArgs,
     database,
     teamId,
@@ -1334,16 +1246,6 @@ function WriterModal({
     keys.some((k) => Object.keys(frameData[k] ?? {}).length > 0) ||
     (!!result &&
       Object.keys(frameOverrides(result.rotation, timing.edits)).length > 0)
-  const updateRotationsTiming = (next: RotationTimingSettings) => {
-    if (
-      next.rotations !== timing.rotations ||
-      next.countOpener !== timing.countOpener
-    ) {
-      setWhole(undefined)
-    }
-    setTiming(next)
-  }
-
   const seconds = result ? writtenSeconds(result) : undefined
   const waited = result ? writtenWaits(result) : undefined
   // (the waits have their own warning, above the timeline)
@@ -1355,16 +1257,17 @@ function WriterModal({
     (a) => !!a?.length
   )
   // (changed since the preview's play, which waits for a pause on a heavy team: used as it is now)
-  const stale =
+  const unsettled =
     deferred !== text ||
     deferredOpener !== openerText ||
     deferredTiming !== timing ||
     deferredFrameData !== frameData ||
-    (!!sacHolders.length && sacPreview?.args !== playArgs)
+    (!!sacHolders.length && nextPreview?.args !== playArgs)
+  const stale = unsettled || nextPreview?.args !== playArgs
   const apply = () => {
-    if (!result?.sim && !stale) return
+    if (!nextPreview?.result?.sim && !stale) return
     // Applying before typing has settled must never carry inferred values from older text.
-    const playedCadence = stale ? (draftEnergy.fixed ?? {}) : burstEvery
+    const playedCadence = unsettled ? (draftEnergy.fixed ?? {}) : burstEvery
     const applied =
       kqm || stale
         ? simulateWritten({
@@ -1382,24 +1285,27 @@ function WriterModal({
             gender,
             openerWarning: (warning) => warning,
           })
-        : result
+        : nextPreview?.result
     if (!applied?.sim) return
     closing.current = true
-    const undo = applyWritten({
-      database,
-      teamId,
-      members,
-      setTeamOpt,
-      result: applied,
-      playedCadence,
-      text,
-      opener: openerShown ? openerText : '',
-      timing,
-      frameData,
-      kqm: !!kqm,
-      constellations: ownTeam.constellations,
+    // Save synchronously, but let React schedule the team page refresh behind the dialog close.
+    startTransition(() => {
+      const undo = applyWritten({
+        database,
+        teamId,
+        members,
+        setTeamOpt,
+        result: applied,
+        playedCadence,
+        text,
+        opener: openerShown ? openerText : '',
+        timing,
+        frameData,
+        kqm: !!kqm,
+        constellations: ownTeam.constellations,
+      })
+      if (undo) onApplied(undo)
     })
-    if (undo) onApplied(undo)
     onClose()
   }
 
@@ -1453,7 +1359,7 @@ function WriterModal({
           <RotationsDropdown
             timing={timing}
             hasOpener={openerShown && !!openerText.trim()}
-            onChange={updateRotationsTiming}
+            onChange={setTiming}
             variant="outlined"
           />
           <Button
@@ -1579,7 +1485,7 @@ function WriterModal({
                             setOpenerText(value)
                             setOpenerShown(!!value.trim())
                             if (counted && !timing.countOpener)
-                              updateRotationsTiming({
+                              setTiming({
                                 ...timing,
                                 countOpener: true,
                               })
@@ -2150,7 +2056,9 @@ function WriterModal({
               </>
             ) : (
               <WriterSection>
-                <EmptyTimeline playing={!primed && !!deferred.trim()} />
+                <EmptyTimeline
+                  playing={preview?.args !== playArgs && !!deferred.trim()}
+                />
               </WriterSection>
             )}
           </Box>
@@ -2225,9 +2133,9 @@ function WriterModal({
           </Button>
           <Button
             variant="contained"
-            disabled={!result?.sim && !stale}
+            disabled={!nextPreview?.result?.sim && !stale}
             onClick={apply}
-            sx={result?.sim || stale ? giCtaSx : undefined}
+            sx={nextPreview?.result?.sim || stale ? giCtaSx : undefined}
           >
             {hadRotation
               ? t('teamOpt.writer.replace', 'Replace rotation')

@@ -6,7 +6,7 @@ import type {
   TeamDataOverrides,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
-import { buffRefKey, sameBuff } from '@genshin-optimizer/engine/team'
+import { buffRefKey } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptBuffOwner } from '@genshin-optimizer/gi/db'
 import {
@@ -1464,16 +1464,13 @@ function useBuffNames(
   teamData: TeamData | undefined
 ): BuffNames {
   return useMemo(() => {
-    const described = new Map<
-      string,
-      Pick<
-        TeamBuff,
-        'name' | 'label' | 'title' | 'states' | 'unnamed' | 'talent'
-      >
-    >()
+    const described = new Map<string, ReturnType<BuffNames>>()
+    // Preserve the first match even if the build and rotation both describe a buff.
+    for (const buff of buffs) {
+      const key = buffRefKey(buff.ref)
+      if (!described.has(key)) described.set(key, buff)
+    }
     return (ref, value = 'on') => {
-      const own = buffs.find((b) => sameBuff(b.ref, ref))
-      if (own) return own
       const key = buffRefKey(ref)
       let found = described.get(key)
       if (!found) {

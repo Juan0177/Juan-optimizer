@@ -1,4 +1,5 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   RotationMember,
   RotationStep,
@@ -11,7 +12,6 @@ import {
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   simulateWritten,
-  simulateWrittenAsync,
   type WrittenRotation,
   writtenSeconds,
 } from '@genshin-optimizer/engine/team'
@@ -224,7 +224,6 @@ export function RotationInline({
         .filter((key) => isSacrificialWeapon(team.gear[key]?.weapon)),
     [members, team]
   )
-  const hasSacrificial = sacHolders.length > 0
   const [sampled, setSampled] = useState<{
     input: string
     prepare: typeof prepare
@@ -232,10 +231,11 @@ export function RotationInline({
     error?: string
   }>()
   useEffect(() => {
-    if (!hasSacrificial || !settled.trim() || writing) return undefined
+    if (!settled.trim() || writing) return undefined
     let cancelled = false
-    void simulateWrittenAsync(prepare(settled), () => cancelled)
-      .then((result) => {
+    void previewRotation(prepare(settled), () => cancelled)
+      .then((preview) => {
+        const result = preview?.result
         if (!cancelled)
           startTransition(() => setSampled({ prepare, input: settled, result }))
       })
@@ -250,22 +250,14 @@ export function RotationInline({
     return () => {
       cancelled = true
     }
-  }, [hasSacrificial, writing, settled, prepare])
-  const basic = useMemo(() => {
-    if (hasSacrificial) return {}
-    try {
-      return { result: simulateWritten(prepare(settled)) }
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) }
-    }
-  }, [hasSacrificial, prepare, settled])
+  }, [writing, settled, prepare])
   const sampleReady = sampled?.input === settled && sampled.prepare === prepare
-  const played = (hasSacrificial ? sampleReady && sampled : basic) || {}
-  const result: WrittenRotation | undefined = played.result
-  const stale = settled !== text || (hasSacrificial && !sampleReady)
+  const played = sampleReady ? sampled : undefined
+  const result: WrittenRotation | undefined = played?.result
+  const stale = settled !== text || !sampleReady
   const warnings = [
     ...new Set([
-      ...(played.error ? [played.error] : []),
+      ...(played?.error ? [played.error] : []),
       ...(result?.sim?.warnings ?? result?.rotation.warnings ?? []),
     ]),
   ]

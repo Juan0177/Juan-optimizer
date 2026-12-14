@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import { windowReader } from './buffWindows'
 import { GEAR_KEYS } from './gearEffects'
 import { ownerSnapshots } from './ownerSnapshots'
 import type { SimulationResult } from './simulationTypes'
@@ -175,19 +176,6 @@ export function extendHitlagEnd(
   return at
 }
 
-/** A buff's state from its windows on at a moment ('' when none is) */
-export function windowsValue(path: string[], on: SimBuffWindow[]) {
-  if (!on.length) return ''
-  // stacking windows (e.g. Columbina's A1, one per Gravity Interference): the count
-  if (
-    on.every((w) => w.value === '1') &&
-    (path[1]?.toLowerCase().includes('stack') ||
-      on.some((w) => w.max !== undefined))
-  )
-    return `${Math.min(Math.max(...on.map((w) => w.max ?? 3)), on.length)}`
-  return on.reduce((latest, w) => (w.start >= latest.start ? w : latest)).value
-}
-
 /** Append every modelled buff ref in `sim` not already in `known` (in simulation order). */
 function collectBuffRefs(
   sim: SimulationResult,
@@ -266,6 +254,15 @@ function buffStates(
         late.add(refKey(w))
     return late
   }
+  const readers = keys.map((key, r) => {
+    const counted = countedOf.get(key)
+    if (!counted) return windowReader(refs[r].path, windowsOf.get(key), endAt)
+    const values = new Map<number, string>()
+    for (const buff of counted)
+      for (const index of buff.hits)
+        if (!values.has(index)) values.set(index, buff.value)
+    return (_hit: SimHit, index: number) => values.get(index) ?? ''
+  })
   const stateAt = (hit: SimHit, index: number) => {
     // (the hit's own states by buff; the first one for a buff, as `find` took it)
     let snapshots: Map<string, string> | undefined
@@ -276,23 +273,9 @@ function buffStates(
         if (!snapshots.has(key)) snapshots.set(key, s.value)
       }
     }
-    return refs.map((ref, r) => {
-      if (blank[r]) return ''
-      const key = keys[r]
-      const snapshot = snapshots?.get(key)
-      if (snapshot !== undefined) return snapshot
-      // counted buffs (one entry per cast or value): the entry that counts this hit
-      const counted = countedOf.get(key)
-      if (counted?.length)
-        return counted.find((c) => c.hits.has(index))?.value ?? ''
-      const on = (windowsOf.get(key) ?? []).filter(
-        (w) =>
-          w.start <= hit.t &&
-          hit.t < endAt(w, hit.characterKey) &&
-          (!w.recipient || w.recipient === hit.characterKey)
-      )
-      return windowsValue(ref.path, on)
-    })
+    return readers.map((read, r) =>
+      blank[r] ? '' : (snapshots?.get(keys[r]) ?? read(hit, index))
+    )
   }
   const givenSnapshots = ownerSnapshots({
     windows: sim.buffWindows,

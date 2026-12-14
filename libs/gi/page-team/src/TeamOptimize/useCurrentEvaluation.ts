@@ -1,0 +1,75 @@
+import type {
+  EvaluationSettings,
+  TeamOptEvaluation,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  previewEvaluation,
+  teamOptCurrentSettings,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { RunAttackState } from '@genshin-optimizer/engine/team'
+import type { TeamOpt } from '@genshin-optimizer/gi/db'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+/** The rotation's damage with the members' current builds, recomputed shortly after a change */
+export function useCurrentEvaluation(
+  teamId: string,
+  teamOpt: TeamOpt,
+  teamData: TeamData | undefined,
+  /** States every attack gets, as a run sets them (Wolf's Gravestone's uptime) */
+  attackStates?: readonly RunAttackState[]
+) {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const [current, setCurrent] = useState<{
+    evaluation: TeamOptEvaluation | undefined
+    settings: EvaluationSettings
+  }>()
+  // (evaluated again only when what it reads changes: not for a weapon ticked in Weapons)
+  const latestTeamOpt = useRef(teamOpt)
+  latestTeamOpt.current = teamOpt
+  const readKey = useMemo(
+    () =>
+      JSON.stringify([
+        teamOpt.attacks,
+        teamOpt.assumeMaxMain,
+        teamOpt.onField,
+        teamOpt.bonusStats,
+        teamOpt.energySource,
+        teamOpt.energyCalculator,
+        teamOpt.weaponEnergy,
+      ]),
+    [teamOpt]
+  )
+  useEffect(() => {
+    if (!teamData) return undefined
+    const teamOpt = latestTeamOpt.current
+    let cancelled = false
+    const timer = setTimeout(() => {
+      const settings = teamOptCurrentSettings(
+        database,
+        teamId,
+        teamOpt,
+        attackStates
+      )
+      void previewEvaluation(
+        database,
+        teamId,
+        gender,
+        settings,
+        () => cancelled
+      )
+        .catch(() => undefined)
+        .then((evaluation) => {
+          if (!cancelled) setCurrent({ evaluation, settings })
+        })
+    }, 120)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [database, teamId, gender, readKey, teamData, attackStates])
+  // (and the settings it was found with: the Moongecko's cocoon evaluates the same)
+  return [current?.evaluation, current?.settings] as const
+}
