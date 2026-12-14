@@ -210,7 +210,13 @@ export const kit = defineKit({
     }
     s.enemyHit = true
   },
-  observesDamage: (ctx) => ctx.constellation('Chongyun') >= 6,
+  // (the default enemy, of no set HP, is below his full HP from its first damage on: each hit's
+  // damage evaluated after it changes nothing and costs a team calculation per hit)
+  observesDamage: (ctx, s: ChongyunState) =>
+    ctx.constellation('Chongyun') >= 6 &&
+    (s.enemyDamage <= 0 ||
+      ctx.target.maxHp !== undefined ||
+      (ctx.hpRatio('Chongyun') ?? 1) < 1),
   onDamage(_ctx, s: ChongyunState, _hit, outcomes) {
     s.enemyDamage += (outcomes ?? []).reduce(
       (sum, o) => sum + o.damage * o.probability,

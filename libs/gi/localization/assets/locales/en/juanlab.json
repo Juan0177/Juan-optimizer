@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Update to Stellar Optimizer 1.87.1",
+        "summary": "Stellar Optimizer 1.87.1 arrives: every hit of a rotation can be downloaded as a spreadsheet or a text report, and teams with a C6 Chongyun simulate much faster.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Download every hit** of a rotation: the download icon at the top right of the rotation timeline saves a spreadsheet (CSV, a row per hit) or a text report (Markdown). Each hit has its time and rotation, who dealt it, the attack, element and reaction, its damage, the attacker's stats as it lands (ATK, CRIT, DMG Bonus, the enemy's RES and DEF) and the buffs it takes. The report adds the setup, each rotation's damage and DPS and each member's share, and can be copied to read or give to an AI."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Teams with a C6 Chongyun play their rotation several times faster: the rotation writer no longer freezes for seconds on each change, most of all with Qingping in the team."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The download button sits next to our timeline and rotation writer customizations (translated hit names, localized decimals).",
+              "The download's new texts (button, menu, build source and energy note: 14 texts) are in Italian; the headers inside the files stay in English as in Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Update to Stellar Optimizer 1.86.0",
         "summary": "Stellar Optimizer 1.86.0 arrives: Import from gcsim (a config, its rotation or a share link), blocks of steps decided by a condition, Crystallize shards picked up with PU, and fixes for Grand Accord, Zhongli and Ganyu in the 7.4 beta.",
         "sections": [

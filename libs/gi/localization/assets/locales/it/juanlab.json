@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Aggiornamento a Stellar Optimizer 1.87.1",
+        "summary": "Arriva Stellar Optimizer 1.87.1: si possono scaricare tutti i colpi di una rotazione come foglio di calcolo o report di testo, e le squadre con Chongyun C6 vengono simulate molto più velocemente.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Scarica tutti i colpi** di una rotazione: l'icona di download in alto a destra della timeline della rotazione salva un foglio di calcolo (CSV, una riga per colpo) o un report di testo (Markdown). Ogni colpo ha il suo tempo e la rotazione, chi lo infligge, l'attacco, l'elemento e la reazione, il danno, le statistiche dell'attaccante quando colpisce (ATT, CRIT, bonus danni, RES e DIF del nemico) e i buff che riceve. Il report aggiunge la configurazione, danno e DPS di ogni rotazione e la quota di ogni membro, e si può copiare per leggerlo o darlo a un'IA."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Le squadre con Chongyun C6 giocano la rotazione molto più velocemente: lo scrittore di rotazioni non si blocca più per secondi a ogni modifica, soprattutto con Qingping in squadra."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il pulsante di download sta accanto alle nostre personalizzazioni della timeline e dello scrittore di rotazioni (nomi dei colpi tradotti, numeri con la virgola).",
+              "I testi nuovi del download (pulsante, menu, origine delle build e nota sull'energia: 14 testi) sono in italiano; le intestazioni dentro i file restano in inglese come in Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Aggiornamento a Stellar Optimizer 1.86.0",
         "summary": "Arriva Stellar Optimizer 1.86.0: importazione da gcsim (config, rotazione o link condiviso), blocchi di passi decisi da una condizione, raccolta delle schegge di Cristallizza con PU, e correzioni per il Grande Patto, Zhongli e Ganyu della beta 7.4.",
         "sections": [
