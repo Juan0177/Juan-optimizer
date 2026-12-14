@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.84.4",
+    "date": "2026-12-14",
+    "fixed": [
+      "Qingping's Charged Attack, Skill, Captures and Burst apply Cryo every hit, with no element ICD, and her Burst applies 1U instead of 2U, as the game's attack data has them.",
+      "Pingmo's Vista triggers and Enigma manifestations now share one Hydro application per 1.5 s, and her Skill and Burst each give 5 particles (at most one drop per 12 s between them), as the game's attack data has them."
+    ]
+  },
+  {
     "version": "1.84.3",
     "date": "2026-12-14",
     "improved": [
