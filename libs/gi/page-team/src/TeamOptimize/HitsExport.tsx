@@ -8,6 +8,8 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSetKeys,
+  allCharacterSheetKeys,
+  allWeaponKeys,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
@@ -152,6 +154,22 @@ export function readHitStats(target: UIData, hit: SimHit): HitStats {
     defMulti: get(ENEMY['def']),
     dmgTaken: get(ENEMY['dmgTakenMulti']),
   }
+}
+
+/** Where a stat's term comes from, as the hit's stats show it: " (Bennett)", " (The Catch)" */
+export function sourceText(source: string | undefined, tr: Translator) {
+  if (!source) return ''
+  if (source === 'resonance') return ' (Elemental Resonance)'
+  if (source === 'reaction') return ' (Reaction)'
+  const ns = (allArtifactSetKeys as readonly string[]).includes(source)
+    ? 'artifactNames_gen'
+    : (allWeaponKeys as readonly string[]).includes(source)
+      ? 'weaponNames_gen'
+      : (allCharacterSheetKeys as readonly string[]).includes(source)
+        ? 'charNames_gen'
+        : undefined
+  const text = ns && tr(`${ns}:${source}`)
+  return text ? ` (${text})` : ''
 }
 
 /** A timed buff as its owner sets it during an attack */
@@ -360,7 +378,8 @@ export function HitsExportButton({
         return (found ? (fromTeammates.get(found.attack) ?? []) : []).map(
           (term) => {
             const display = GetCalcDisplay(term)
-            return `${nodeText(display.name, tr)} ${display.valueString}`
+            const name = nodeText(display.name, tr).trim()
+            return `${name}${sourceText(term.info.source, tr)} ${display.valueString}`
           }
         )
       },
