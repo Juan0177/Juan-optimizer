@@ -36,12 +36,20 @@ import {
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { AttackEditor } from './AttackEditor'
 import { AttackName } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker } from './buffs'
+import { HitsExportButton } from './HitsExport'
 import type { TimelineMoment } from './RotationTimeline'
 import { RotationTimeline } from './RotationTimeline'
 import { STEADY_COUNTED, STEADY_REPEATS } from './RotationTiming'
@@ -672,6 +680,65 @@ export function KqmTimeline({
     overrides,
     mainStatAssumptionLevel,
   })
+  // every hit of the play shown, to download: its attack and damage as the timeline has them
+  const exportSim = shownSim
+  const exportCounted =
+    repeating && (energySim || wholeSim)
+      ? STEADY_REPEATS - STEADY_COUNTED
+      : undefined
+  const exportRotation = useCallback(
+    () => ({ text: applied, opener }),
+    [applied, opener]
+  )
+  const hitsExport = useMemo(() => {
+    if (!exportSim || !shownMapping) return undefined
+    const { attacks, hitAttacks } = shownMapping
+    const attackOf = (hit: SimHit) => {
+      const at = hitAttacks.get(hit)
+      const attack = at && attacks[at.characterKey]?.[at.index]
+      return at && attack ? { ...at, attack } : undefined
+    }
+    return (
+      <HitsExportButton
+        teamId={teamId}
+        sim={exportSim}
+        countedFrom={exportCounted}
+        figures={{ attackOf, damage: shownHitDamage }}
+        teamData={teamData}
+        buffs={kqmBuffs}
+        overrides={overrides}
+        builds={isKqm ? 'kqm' : 'result'}
+        onField={onField}
+        mainStatAssumptionLevel={mainStatAssumptionLevel}
+        rotation={exportRotation}
+        measure={measure}
+        note={
+          energySim
+            ? t(
+                'teamOpt.hitsExport.energyNote',
+                'Energy is shown: each Burst waits for its Energy (the timed ER calculator), so a rotation can take longer than written.'
+              )
+            : undefined
+        }
+      />
+    )
+  }, [
+    exportSim,
+    shownMapping,
+    exportCounted,
+    shownHitDamage,
+    teamId,
+    teamData,
+    kqmBuffs,
+    overrides,
+    isKqm,
+    onField,
+    mainStatAssumptionLevel,
+    exportRotation,
+    measure,
+    energySim,
+    t,
+  ])
   if (!result?.sim) return null
   // (one written rotation's length, as the writer shows it)
   const length =
@@ -750,6 +817,7 @@ export function KqmTimeline({
         buffs={kqmBuffs}
         damage={shownHitDamage}
         measure={measure}
+        actions={hitsExport}
       />
       <TimelineDetailDialog
         open={detailOpen}
@@ -772,6 +840,7 @@ export function KqmTimeline({
           buffs={kqmBuffs}
           damage={shownHitDamage}
           measure={measure}
+          actions={hitsExport}
           detail
           stats={stats}
           effects={effects}
