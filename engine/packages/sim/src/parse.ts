@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { blockInside, type ReadStep, readBlock } from './rotationBlocks'
 import { memberHead, nameStarts } from './rotationMembers'
 import { closings, shownText, stepSyntax } from './rotationSyntax'
 
@@ -39,6 +40,10 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *                ": …": left out when not ready)
  *   D? / D?/CA  a dash only when the kit allows it (Wanderer: Descent up), else left out or the
  *                alternative
+ *   {Xiangling Q? -> Bennett E | Bennett N1}  a block of whole steps, any members: decided as it
+ *                starts (before any swap) by its first "?" Skill or Burst, wherever it is
+ *                ("{Fischl N1 E? | Fischl N2 Q}"); the steps after "|" play when it is not ready
+ *                (gcsim's "if .xiangling.burst.ready { … } else { … }")
  *   entry / swap  swap in and straight out again (a name alone mid-rotation is the same): her
  *                swap-in effects only, e.g. Danica's Entry Skill once Will to Cleanse is full
  * A trailing step with no actions ("-> bina") marks the swap back to that member: where the
@@ -93,6 +98,13 @@ export interface RotationAction {
   inGroup?: number
   /** A group's first action as written alone ("Q" in "[Q EEE]?"): its label when the group plays */
   leadText?: string
+  /**
+   * The blocks it is in ("{Xiangling Q? -> Bennett E | Bennett N1}"), outermost first: played
+   * only when each block took this branch ("then": its gate was ready, "else": it was not)
+   */
+  blocks?: RotationBlockRef[]
+  /** The block whose gate it is (its id): the "?" Skill or Burst whose readiness decides it */
+  blockLead?: number
   /** The metres the active member moves with it, per normal attack of a string ("N3[movement=4]") */
   movement?: number
   /** Charged: Sandrone's condensed beams before she releases it ("CA[beams=2]") */
@@ -120,6 +132,11 @@ export interface RotationAction {
    * the member's short Burst (Varesa's Volcanic Kablam, Flins' Thunderous Symphony)
    */
   onlyShort?: boolean
+}
+
+export interface RotationBlockRef {
+  id: number
+  branch: 'then' | 'else'
 }
 
 export interface RotationStep {
@@ -250,7 +267,7 @@ export function writtenParts(
   // (how many closed brackets or parentheses each place is in)
   const inside = new Int32Array(s.length + 1)
   for (let i = 0; i < s.length; i++)
-    if ((s[i] === '(' || s[i] === '[') && close[i] > i) {
+    if ((s[i] === '(' || s[i] === '[' || s[i] === '{') && close[i] > i) {
       inside[i + 1]++
       inside[close[i]]--
     }
@@ -324,9 +341,12 @@ export function writtenParts(
 }
 
 /** Each written step read: its member, actions and problems (`broken`: words but none played) */
-function readParts(text: string, members: readonly RotationMember[]) {
+function readParts(
+  text: string,
+  members: readonly RotationMember[],
+  ids = { next: 0 }
+) {
   const { s, parts } = writtenParts(text, members)
-  const ids = { next: 0 }
   const read = parts.map((part) => {
     const head = part.head
     const rest = head
@@ -366,7 +386,22 @@ export function parseRotation(
   members: readonly RotationMember[]
 ): ParsedRotation {
   const warnings: string[] = []
-  const steps: RotationStep[] = []
+  const { steps, loopsTo } = readSteps(text, members, { next: 0 }, warnings)
+  return { steps: steps.map((r) => r.step), loopsTo, warnings }
+}
+
+/**
+ * The text's steps, each with its actions as written (`ids`: the rotation's group and block ids so
+ * far; `inner`: a block's part, with no loop back)
+ */
+function readSteps(
+  text: string,
+  members: readonly RotationMember[],
+  ids: { next: number },
+  warnings: string[],
+  inner = false
+): { steps: ReadStep[]; loopsTo?: CharacterKey } {
+  const steps: ReadStep[] = []
   // steps naming no member: said once, with every name that was not found
   const unknown: string[] = []
   let loopsTo: CharacterKey | undefined
@@ -374,12 +409,34 @@ export function parseRotation(
     head,
     part: written,
     text: part,
+    rest,
     syntax,
     loopBack,
     broken,
     notesOnly,
     misplaced,
-  } of readParts(text, members)) {
+  } of readParts(text, members, ids)) {
+    // (a block, "{A Q? -> B E | B N1}", even where its first word reads as a name)
+    const block = blockInside(
+      part.slice((written.notesTo ?? written.from) - written.from)
+    )
+    if (block && 'inside' in block) {
+      steps.push(
+        ...readBlock(
+          block.inside,
+          (t) => readSteps(t, members, ids, warnings, true).steps,
+          ids,
+          (m) => warnings.push(m)
+        )
+      )
+      continue
+    }
+    if (block) {
+      warnings.push(
+        `"${part.trim().slice(0, 24)}…": no "}" closes the block (skipped)`
+      )
+      continue
+    }
     if (!head) {
       // (a note on its own, "(setup)", is no step; else the name after the notes is said)
       if (!notesOnly)
@@ -396,16 +453,21 @@ export function parseRotation(
       warnings.push(
         `${name}: "${misplaced}" is before the name: a step's actions go after it (left out)`
       )
+    if (/[{}]/.test(rest))
+      warnings.push(
+        `${name}: a block "{…}" is a step of its own, written between "->" ("A E -> {B Q? | B N1} -> C E")`
+      )
     warnings.push(...syntax.problems.map((p) => `${name}: ${p.message}`))
-    if (loopBack) {
+    if (loopBack && !inner) {
       loopsTo = characterKey
       continue
     }
     // (its actions all left out: no step, not a swap in for nothing)
     if (broken) continue
+    const shown = actions.length ? shownText(rest, syntax.nodes) : 'swap'
     // a name alone mid-rotation: swap in and out (Danica's Entry Skill once Will to Cleanse is full)
     if (!actions.length) actions.push({ kind: 'swap', text: 'swap' })
-    steps.push({ characterKey, actions })
+    steps.push({ step: { characterKey, actions }, text: shown })
   }
   if (unknown.length) {
     const names = [...new Set(unknown)].map((n) => `"${n}"`).join(', ')
@@ -415,7 +477,7 @@ export function parseRotation(
         : `${names}: no team member with that name (${unknown.length} steps skipped)`
     )
   }
-  return { steps, loopsTo, warnings }
+  return { steps, loopsTo }
 }
 
 /**
@@ -426,13 +488,7 @@ export function writtenStepTexts(
   text: string,
   members: readonly RotationMember[]
 ): string[] {
-  return readParts(text, members).flatMap(
-    ({ head, rest, syntax, loopBack, broken }) => {
-      if (!head || loopBack || broken) return []
-      if (!syntax.actions.length) return ['swap']
-      return [shownText(rest, syntax.nodes)]
-    }
-  )
+  return readSteps(text, members, { next: 0 }, []).steps.map((r) => r.text)
 }
 
 /** A written step's member and the rest of its text, named as `parseRotation` reads it */

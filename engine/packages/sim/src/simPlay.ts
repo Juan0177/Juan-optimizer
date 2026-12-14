@@ -3,6 +3,7 @@ import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
+import { blockGate, createBlockPlay } from './simBlocks'
 import type { SimCore } from './simCore'
 import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
@@ -97,6 +98,21 @@ export function createSimPlay(
   const actionData: NonNullable<SimulationResult['actionData']> = {}
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
+  /** Blocks ("{A Q? -> B E | B N1}"): a gate not ready is recorded and noted as an optional one */
+  const blocks = createBlockPlay(
+    blockGate({
+      actionReadyAt,
+      actions,
+      bounds,
+      energy,
+      kits,
+      notes,
+      noted: (r) => r === Math.min(1, repeats - 1) || keep !== 'middle',
+      optionalSkills,
+      skipOptionalBursts,
+      skippedOptionalBursts,
+    })
+  )
   /** An optional action already found not ready when the action before it was cancelled */
   let decidedNotReady: RotationAction | undefined
   let swapReadyAt = 0
@@ -114,6 +130,9 @@ export function createSimPlay(
     alternative?: { next: (typeof flat)[number] | undefined }
   ) => {
     const { characterKey, action } = list[i]
+    // (a block's actions: only its part as decided, nothing of the other, not even a swap)
+    if (!alternative) blocks.enter(list, i)
+    if (!blocks.plays(list, i, live.now, { opener, r })) return
     // (a group's first action is not played until it is; an inner group's, left out with the
     // group around it, leaves its own out too)
     if (action.group !== undefined) groupsPlayed.set(action.group, false)
@@ -571,13 +590,20 @@ export function createSimPlay(
       } else if (delay) push(at, spend)
       else spend()
     }
-    const next =
-      list[i + 1] ??
-      (alternative
-        ? alternative.next
-        : opener
-          ? flat[0]
-          : loopNext || undefined)
+    const after = opener ? flat[0] : loopNext || undefined
+    let next: (typeof flat)[number] | typeof loopNext | undefined =
+      list[i + 1] ?? (alternative ? alternative.next : after)
+    // (a block next: decided at this action's earliest cancel, as gcsim's `if` once it can queue,
+    // so this action cancels into what plays)
+    if (!alternative && !result.duration && list[i + 1]?.action.blocks) {
+      const queue = Math.min(
+        result.frames,
+        ...Object.values(result.framesInto ?? {}).filter(
+          (n): n is number => n !== undefined
+        )
+      )
+      next = blocks.next(list, i + 1, live.now + queue, { opener, r }) ?? after
+    }
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
     gearFx.onAction(
@@ -724,7 +750,9 @@ export function createSimPlay(
       if (entry) {
         live.now += kitFramesInto(
           entry,
-          next?.characterKey === live.onField ? next.action.kind : 'swap'
+          next?.characterKey === live.onField && next.action
+            ? next.action.kind
+            : 'swap'
         )
         runUntil(live.now, true)
       }

@@ -62,9 +62,9 @@ export function closings(s: string) {
   const open: number[] = []
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
-    if (c === '(' || c === '[') open.push(i)
-    else if (c === ')' || c === ']') {
-      const want = c === ')' ? '(' : '['
+    if (c === '(' || c === '[' || c === '{') open.push(i)
+    else if (c === ')' || c === ']' || c === '}') {
+      const want = c === ')' ? '(' : c === ']' ? '[' : '{'
       let k = open.length - 1
       while (k >= 0 && s[open[k]] !== want) k--
       if (k < 0) continue

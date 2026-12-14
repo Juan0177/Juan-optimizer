@@ -693,6 +693,13 @@ export function teamSyntaxRows(
       ),
     },
     {
+      code: `{${secondName} Q? -> ${firstName} E | ${firstName} N1}`,
+      meaning: t(
+        'teamOpt.writer.syntax.block',
+        'A block of whole steps, any members: decided as it starts by its first "?" Skill or Burst (wherever it is). Ready: the steps before "|" play; not ready: the steps after it, with no swap to anyone it leaves out (gcsim\'s if … else).'
+      ),
+    },
+    {
       code: '(note) · A/B',
       meaning: t(
         'teamOpt.writer.syntax.notes',

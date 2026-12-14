@@ -279,14 +279,21 @@ for let i = 0; i < 4; i = i + 1 {
     readsClean(result.rotation, team)
   })
 
-  it('plays a check spanning members with its Burst made optional', () => {
+  it('reads a check spanning members as a block of steps, else its Burst made optional', () => {
     const team = names(['Bennett', 'Xiangling', 'Chasca', 'YaeMiko'])
     const span = convert(
       'if .bennett.burst.ready { bennett burst; xiangling burst; } else { bennett skill; }',
       team
     )
-    expect(span.rotation).toBe('Bennett Q? -> Xiangling Q -> Bennett')
-    expect(span.notes.map((n) => n.text)).toEqual([
+    expect(span.rotation).toBe('{Bennett Q? -> Xiangling Q | Bennett E}')
+    expect(span.notes).toEqual([])
+    readsClean(span.rotation, team)
+    // (the check's own Burst not played in its branch: no gate for a block)
+    const gateless = convert(
+      'if .bennett.burst.ready { xiangling burst; } else { bennett skill; }',
+      team
+    )
+    expect(gateless.notes.map((n) => n.text)).toEqual([
       'Bennett\'s Burst check spans other actions: its branch is played with Q? and its "else" left out',
     ])
     // (exact, no note: the "else" is the branch without the Burst)
@@ -304,12 +311,13 @@ for let i = 0; i < 4; i = i + 1 {
         team
       ).rotation
     ).toBe('Bennett E Q?')
-    // ("else if": each check on its own)
+    // ("else if": a block in the block's "|" part, Yae's Skill only with her Burst ready)
     const chain = convert(
       'if .chasca.burst.ready { chasca burst; } else if .yae.burst.ready { yae skill, burst; }',
       team
     )
-    expect(chain.rotation).toBe('Chasca Q? -> YaeMiko E Q? -> Chasca')
+    expect(chain.rotation).toBe('{Chasca Q? | {YaeMiko E Q?}}')
+    expect(chain.notes).toEqual([])
     readsClean(chain.rotation, team)
   })
 

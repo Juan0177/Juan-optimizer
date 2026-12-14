@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMember } from './parse'
 import { writtenParts } from './parse'
+import { blockBars, blockInside } from './rotationBlocks'
 import type { SyntaxNode } from './rotationSyntax'
 import { stepSyntax } from './rotationSyntax'
 
@@ -117,6 +118,26 @@ export function rotationSpans(
   for (const part of parts) {
     const head = part.head
     const pieces: RotationSpan[] = []
+    // a block, "{A Q? -> B E | B N1}": its braces and "|" as separators, each part's steps as read
+    const at = part.notesTo ?? part.from
+    const block = blockInside(s.slice(at, part.to))
+    if (block && 'inside' in block) {
+      if (part.notesTo !== undefined)
+        pieces.push({ from: part.from, to: part.notesTo, kind: 'note' })
+      const open = at + s.slice(at, part.to).indexOf('{')
+      const close = at + s.slice(at, part.to).lastIndexOf('}')
+      const bars = blockBars(block.inside).map((b) => open + 1 + b)
+      for (const sign of [open, ...bars, close])
+        spans.push({ from: sign, to: sign + 1, kind: 'separator' })
+      const ends = [open, ...bars, close]
+      for (let k = 0; k + 1 < ends.length; k++) {
+        const from = ends[k] + 1
+        for (const sp of rotationSpans(s.slice(from, ends[k + 1]), members))
+          spans.push({ ...sp, from: sp.from + from, to: sp.to + from })
+      }
+      spans.push(...pieces)
+      continue
+    }
     if (!head) {
       const syntax = stepSyntax(s.slice(part.from, part.to))
       const notes = syntax.nodes.every((n) => n.type === 'note')

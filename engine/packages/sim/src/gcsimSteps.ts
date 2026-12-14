@@ -42,7 +42,10 @@ function pushWord(words: string[], word: string) {
   words.push(word)
 }
 
-type Step = { member: RotationMember; words: string[] }
+type Step =
+  | { member: RotationMember; words: string[] }
+  /** A block of steps, "{Xiangling Q? -> Bennett E | Bennett N1}" */
+  | { block: string; member?: undefined }
 
 /** Items as steps: one per member's run, their words in order (Normal Attacks joined: N1 N2 is N3) */
 export function toSteps(items: Item[], note: Note): Step[] {
@@ -50,7 +53,7 @@ export function toSteps(items: Item[], note: Note): Step[] {
   let waits: string[] = []
   const add = (member: RotationMember, words: string[], joinNormals = true) => {
     let step = steps.at(-1)
-    if (!step || step.member !== member) {
+    if (!step || !('words' in step) || step.member !== member) {
       step = { member, words: [...waits] }
       waits = []
       steps.push(step)
@@ -60,6 +63,11 @@ export function toSteps(items: Item[], note: Note): Step[] {
       else step.words.push(word)
       joinNormals = true
     }
+  }
+  // (an inner check's steps: a block as it is)
+  const addStep = (step: Step) => {
+    if ('words' in step) add(step.member, step.words, false)
+    else steps.push(step)
   }
   const nextMember = (from: number) => {
     for (let i = from; i < items.length; i++) {
@@ -73,7 +81,7 @@ export function toSteps(items: Item[], note: Note): Step[] {
   items.forEach((item, i) => {
     if (item.kind === 'wait') {
       const step = steps.at(-1)
-      if (step) pushWord(step.words, item.token)
+      if (step && 'words' in step) pushWord(step.words, item.token)
       else waits.push(item.token)
       return
     }
@@ -132,8 +140,7 @@ export function toSteps(items: Item[], note: Note): Step[] {
           item.line,
           `${item.member.name}'s ${what} check: what it plays while not ready is always played`
         )
-        for (const step of toSteps(item.otherwise, note))
-          add(step.member, step.words, false)
+        for (const step of toSteps(item.otherwise, note)) addStep(step)
       }
       return
     }
@@ -154,6 +161,14 @@ export function toSteps(items: Item[], note: Note): Step[] {
     // (exact when "else" is the branch without that Skill or Burst: "{ x skill, burst } else { x skill }")
     const exact =
       marked && played(ready).join(',') === played(item.otherwise).join(',')
+    // else a block of steps, decided by that Skill or Burst ("{Xiangling Q? -> Bennett E | Bennett
+    // N1}"): exact when it is played in the branch with no other "?" before it
+    if (!exact && marked && gateFirst(ready)) {
+      const then = textOf(toSteps(ready, note), false)
+      const otherwise = textOf(toSteps(item.otherwise, note), false)
+      steps.push({ block: `{${then}${otherwise ? ` | ${otherwise}` : ''}}` })
+      return
+    }
     const elseIf =
       !exact &&
       item.otherwise.length > 0 &&
@@ -173,9 +188,20 @@ export function toSteps(items: Item[], note: Note): Step[] {
       elseIf ? [...ready, ...item.otherwise] : ready,
       note
     ))
-      add(step.member, step.words, false)
+      addStep(step)
   })
   return steps
+}
+
+/** Whether the marked Skill or Burst ("Q?") is the first "?" these play: a block's gate */
+function gateFirst(items: Item[]) {
+  for (const it of items) {
+    if (it.kind === 'check') return false
+    if (it.kind !== 'act') continue
+    const at = it.tokens.findIndex((t) => t.includes('?'))
+    if (at >= 0) return /^[th]?[EQ](\[[^\]]*\])?\?$/.test(it.tokens[at])
+  }
+  return false
 }
 
 /** Whether only this member plays these (and waits) */
@@ -220,11 +246,14 @@ function checkWord(item: Extract<Item, { kind: 'check' }>): string | undefined {
 }
 
 export function textOf(steps: Step[], loop: boolean) {
-  const used = steps.filter((s) => s.words.length)
+  const used = steps.filter((s) => !('words' in s) || s.words.length)
   if (!used.length) return ''
-  const parts = used.map((s) => `${s.member.name} ${s.words.join(' ')}`)
+  const parts = used.map((s) =>
+    'words' in s ? `${s.member.name} ${s.words.join(' ')}` : s.block
+  )
   // (where the rotation loops: back to its first member)
-  if (loop && used.length > 1 && used.at(-1)!.member !== used[0].member)
-    parts.push(used[0].member.name)
+  const first = used[0].member
+  if (loop && first && used.length > 1 && used.at(-1)!.member !== first)
+    parts.push(first.name)
   return parts.join(' -> ')
 }
