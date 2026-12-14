@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Update to Stellar Optimizer 1.89.0",
+        "summary": "Stellar Optimizer 1.89.0 arrives: database backups are about a fifth of the size, the hit download has Non-CRIT and CRIT damage columns, and the gcsim import and rotation search are more accurate.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "The **hit download** has two more columns: each hit's damage without a CRIT and with one, next to its average damage."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Database backups** (Settings → Download or Copy) are about a fifth of the size: each team's saved attacks are written compactly, with nothing left out. Older backups load as before, and Genshin Optimizer still imports the new ones.",
+              "A more faithful **Import from gcsim**: block conditions see the fight's events up to the right moment (Clorinde's Bond of Life after her last shot), `let` variables inside a branch stay in that branch, waits and pickups around blocks stay in place, and deeply nested or very long configs no longer break the import. A pasted link loads after a short pause while you type, and a config too long to fit is trimmed."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Search rotations keeps to its switches: with Order or Coming back off, it no longer offers rotations in another order or with members coming back.",
+              "**7.4 beta**: a hit's buffs show what Grand Accord adds when two members have it on (as KQM plays it); before, both were listed under \"No effect on this attack\", though the damage already counted it.",
+              "Vodyanitsa's A4 shows on each hit that spends a Lead Vocal or Chorus stack, with what it adds, in Team optimize and KQM; the Lead Vocal and Chorus switches, which a rotation turns off hit by hit, are no longer listed as off.",
+              "The hit download calls its per-hit damage \"Average damage\": the expected damage with CRITs counted at their rate, between the Non-CRIT and CRIT damage columns. The Markdown report gives the formula.",
+              "A new team made from a rotation no longer gets two Travelers, and can be made when the rotation only has an opener."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The gcsim import's new text (trimmed config, 1 text) is in Italian; the headers inside the downloaded files stay in English as in Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Update to Stellar Optimizer 1.87.1",
         "summary": "Stellar Optimizer 1.87.1 arrives: every hit of a rotation can be downloaded as a spreadsheet or a text report, and teams with a C6 Chongyun simulate much faster.",
         "sections": [

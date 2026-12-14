@@ -1,6 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { GcsimExpr } from './gcsimScript'
-import { blockInside, type ReadStep, readBlock } from './rotationBlocks'
+import {
+  blockBars,
+  blockHeaderEnd,
+  blockInside,
+  MAX_BLOCK_DEPTH,
+  type ReadStep,
+  readBlock,
+} from './rotationBlocks'
 import { memberHead, nameStarts } from './rotationMembers'
 import { closings, shownText, stepSyntax } from './rotationSyntax'
 
@@ -369,6 +376,18 @@ function readParts(
 ) {
   const { s, parts } = writtenParts(text, members)
   const read = parts.map((part) => {
+    const block = blockInside(s.slice(part.notesTo ?? part.from, part.to))
+    if (block)
+      return {
+        part,
+        text: s.slice(part.from, part.to),
+        block,
+        head: undefined,
+        rest: '',
+        syntax: { actions: [] as RotationAction[], nodes: [], problems: [] },
+        notesOnly: false,
+        misplaced: undefined,
+      }
     const head = part.head
     const rest = head
       ? s.slice(head.restFrom, part.to)
@@ -381,6 +400,7 @@ function readParts(
     return {
       part,
       text: s.slice(part.from, part.to),
+      block: undefined,
       head,
       rest,
       syntax,
@@ -420,13 +440,15 @@ function readSteps(
   members: readonly RotationMember[],
   ids: { next: number },
   warnings: string[],
-  inner = false
+  inner = false,
+  depth = 0
 ): { steps: ReadStep[]; loopsTo?: CharacterKey } {
   const steps: ReadStep[] = []
   // steps naming no member: said once, with every name that was not found
   const unknown: string[] = []
   let loopsTo: CharacterKey | undefined
   for (const {
+    block,
     head,
     part: written,
     text: part,
@@ -438,14 +460,15 @@ function readSteps(
     misplaced,
   } of readParts(text, members, ids)) {
     // (a block, "{A Q? -> B E | B N1}", even where its first word reads as a name)
-    const block = blockInside(
-      part.slice((written.notesTo ?? written.from) - written.from)
-    )
     if (block && 'inside' in block) {
+      if (depth >= MAX_BLOCK_DEPTH) {
+        warnings.push('blocks nested too deeply (skipped)')
+        continue
+      }
       steps.push(
         ...readBlock(
           block.inside,
-          (t) => readSteps(t, members, ids, warnings, true).steps,
+          (t) => readSteps(t, members, ids, warnings, true, depth + 1).steps,
           ids,
           (m) => warnings.push(m)
         )
@@ -533,14 +556,37 @@ export const writtenSteps = (
   return parts.map((p) => s.slice(p.from, p.to))
 }
 
-/** A member's steps in a rotation, as written without its name ("E Q") */
+/** Split a block's inside into header prefix ("if …:") and branch texts */
+function splitBlockText(inside: string) {
+  const headEnd = blockHeaderEnd(inside) ?? 0
+  const prefix = inside.slice(0, headEnd)
+  const body = inside.slice(headEnd)
+  const bars = blockBars(body)
+  const parts: string[] = []
+  let at = 0
+  for (const b of bars) {
+    parts.push(body.slice(at, b))
+    at = b + 1
+  }
+  parts.push(body.slice(at))
+  return { prefix, parts }
+}
+
+/** A member's steps in a rotation, as written without its name ("E Q"), inside blocks too */
 export function memberSteps(
   text: string,
   members: readonly RotationMember[],
-  characterKey: CharacterKey
+  characterKey: CharacterKey,
+  depth = 0
 ): string[] {
+  if (depth >= MAX_BLOCK_DEPTH) return []
   const { s, parts } = writtenParts(text, members)
-  return parts.flatMap(({ head, to }) => {
+  return parts.flatMap(({ head, from, notesTo, to }) => {
+    const block = blockInside(s.slice(notesTo ?? from, to))
+    if (block && 'inside' in block)
+      return splitBlockText(block.inside).parts.flatMap((p) =>
+        memberSteps(p, members, characterKey, depth + 1)
+      )
     const rest = head && s.slice(head.restFrom, to).trim()
     return head?.characterKey === characterKey && rest ? [rest] : []
   })
@@ -564,44 +610,67 @@ export function swapRotationMembers(
     longest?: boolean
   }[]
 ): string {
-  const read = readParts(text, members)
-  // (the step each replacement plays its part at)
-  const at = new Map<CharacterKey, number>()
-  for (const swap of swaps) {
-    if (swap.part === undefined) continue
-    read.forEach((r, i) => {
-      if (r.head?.characterKey !== swap.from || r.loopBack || r.broken) return
-      const best = at.get(swap.from)
-      const size = r.syntax.actions.length
-      const bestSize = best === undefined ? 0 : read[best].syntax.actions.length
-      if (
-        best === undefined ||
-        (!bestSize && size) ||
-        (swap.longest && size > bestSize)
-      )
-        at.set(swap.from, i)
+  const placed = new Set<CharacterKey>()
+  const rewrite = (src: string, top: boolean, depth: number): string => {
+    if (depth >= MAX_BLOCK_DEPTH) return src
+    const read = readParts(src, members)
+    const at = new Map<CharacterKey, number>()
+    for (const swap of swaps) {
+      if (swap.part === undefined || placed.has(swap.from)) continue
+      read.forEach((r, i) => {
+        if (r.head?.characterKey !== swap.from || r.loopBack || r.broken) return
+        const best = at.get(swap.from)
+        const size = r.syntax.actions.length
+        const bestSize =
+          best === undefined ? 0 : read[best].syntax.actions.length
+        if (
+          best === undefined ||
+          (!bestSize && size) ||
+          (swap.longest && size > bestSize)
+        )
+          at.set(swap.from, i)
+      })
+    }
+    const out: { text: string; name?: string }[] = []
+    let loop: string | undefined
+    let loopSwapped = false
+    read.forEach((r, index) => {
+      if (r.block && 'inside' in r.block) {
+        const { prefix, parts } = splitBlockText(r.block.inside)
+        const mapped = parts.map((p) => rewrite(p, false, depth + 1))
+        // (a branch left with no steps keeps its place: the others stay the branches they were)
+        const body = mapped.some(Boolean) ? mapped.join(' | ').trim() : ''
+        if (body)
+          out.push({
+            text: `{${prefix ? `${prefix.trimEnd()} ` : ''}${body}}`,
+          })
+        return
+      }
+      const swap = r.head && swaps.find((s) => s.from === r.head!.characterKey)
+      if (top && r.loopBack) {
+        if (swap) loopSwapped = true
+        else loop = r.text
+        return
+      }
+      if (!swap) {
+        out.push({ text: r.text, name: r.head?.name })
+        return
+      }
+      if (at.get(swap.from) === index) {
+        placed.add(swap.from)
+        out.push({ text: `${swap.name} ${swap.part}`.trim(), name: swap.name })
+      }
     })
+    if (top) {
+      for (const swap of swaps)
+        if (swap.part !== undefined && !placed.has(swap.from) && src.trim())
+          out.push({
+            text: `${swap.name} ${swap.part}`.trim(),
+            name: swap.name,
+          })
+      if (loopSwapped) loop = out.find((o) => o.name)?.name
+    }
+    return [...out.map((o) => o.text), ...(loop ? [loop] : [])].join(' -> ')
   }
-  const out: { text: string; name?: string }[] = []
-  let loop: string | undefined
-  let loopSwapped = false
-  read.forEach((r, index) => {
-    const swap = r.head && swaps.find((s) => s.from === r.head!.characterKey)
-    if (r.loopBack) {
-      if (swap) loopSwapped = true
-      else loop = r.text
-      return
-    }
-    if (!swap) {
-      out.push({ text: r.text, name: r.head?.name })
-      return
-    }
-    if (at.get(swap.from) === index)
-      out.push({ text: `${swap.name} ${swap.part}`.trim(), name: swap.name })
-  })
-  for (const swap of swaps)
-    if (swap.part !== undefined && !at.has(swap.from) && text.trim())
-      out.push({ text: `${swap.name} ${swap.part}`.trim(), name: swap.name })
-  if (loopSwapped) loop = out.find((o) => o.name)?.name
-  return [...out.map((o) => o.text), ...(loop ? [loop] : [])].join(' -> ')
+  return rewrite(text, true, 0)
 }

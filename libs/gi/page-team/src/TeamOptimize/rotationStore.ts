@@ -359,13 +359,36 @@ if (typeof window !== 'undefined') {
 const isDraftField = (rotation: ReturnType<typeof rotationField>) =>
   rotation?.field === 'Draft' || rotation?.field === 'OpenerDraft'
 
+function readLocal(key: string): string | null {
+  try {
+    return typeof globalThis.localStorage?.getItem === 'function'
+      ? globalThis.localStorage.getItem(key)
+      : null
+  } catch {
+    return null
+  }
+}
+
+function writeLocal(key: string, value: string | null) {
+  try {
+    if (value === null) {
+      if (typeof globalThis.localStorage?.removeItem === 'function')
+        globalThis.localStorage.removeItem(key)
+    } else if (typeof globalThis.localStorage?.setItem === 'function') {
+      globalThis.localStorage.setItem(key, value)
+    }
+  } catch {
+    // storage unavailable
+  }
+}
+
 export function readStored(database: Database, key: string): string | null {
   const pending = pendingDrafts.get(key)
   if (pending) return pending.value
   const rotation = rotationField(key)
   return rotation
     ? (database.teams.getRotationField(rotation.id, rotation.field) ?? null)
-    : (globalThis.localStorage?.getItem(key) ?? null)
+    : readLocal(key)
 }
 
 export function writeStored(
@@ -385,9 +408,9 @@ export function writeStored(
     database.teams.setRotationField(rotation.id, rotation.field, value)
     return
   }
-  if (value === null) localStorage.removeItem(key)
-  else localStorage.setItem(key, value)
-  window.dispatchEvent(new Event(storageEvent))
+  writeLocal(key, value)
+  if (typeof window !== 'undefined')
+    window.dispatchEvent(new Event(storageEvent))
 }
 
 /** Saves the rotation's timing settings (the page's Rotations setting writes it directly) */

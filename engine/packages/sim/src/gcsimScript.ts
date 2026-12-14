@@ -105,6 +105,10 @@ class ScriptError extends Error {
   }
 }
 
+const NUM_RE = /\d*\.?\d+(?:e[+-]?\d+)?/iy
+const FIELD_RE = /(?:\.[A-Za-z_][\w%-]*)+/y
+const IDENT_RE = /[A-Za-z_]\w*/y
+
 function tokenize(text: string): Token[] {
   const tokens: Token[] = []
   let line = 1
@@ -118,25 +122,44 @@ function tokenize(text: string): Token[] {
     } else if (/\s/.test(c)) i++
     else if (c === '#' || (c === '/' && text[i + 1] === '/')) {
       while (i < n && text[i] !== '\n') i++
+    } else if (c === '/' && text[i + 1] === '*') {
+      i += 2
+      while (i < n && !(text[i] === '*' && text[i + 1] === '/')) {
+        if (text[i] === '\n') line++
+        i++
+      }
+      if (i < n) i += 2
     } else if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(text[i + 1]))) {
-      const m = /^\d*\.?\d+(?:e[+-]?\d+)?/i.exec(text.slice(i))!
+      NUM_RE.lastIndex = i
+      const m = NUM_RE.exec(text)!
       tokens.push({ type: 'number', value: m[0], line })
-      i += m[0].length
+      i = NUM_RE.lastIndex
     } else if (c === '"' || c === '“' || c === '”') {
       let j = i + 1
-      while (j < n && !'"“”\n'.includes(text[j])) j++
-      tokens.push({ type: 'string', value: text.slice(i + 1, j), line })
+      let val = ''
+      while (j < n && !'"“”\n'.includes(text[j])) {
+        if (text[j] === '\\' && j + 1 < n && text[j + 1] !== '\n') {
+          val += text[j + 1]
+          j += 2
+        } else {
+          val += text[j]
+          j++
+        }
+      }
+      tokens.push({ type: 'string', value: val, line })
       // (an unclosed quote ends at the line's end; the new line is still counted)
       i = text[j] === '\n' ? j : j + 1
     } else if (c === '.' && /[A-Za-z_]/.test(text[i + 1] ?? '')) {
       // (a field's names may hold "-" and "%", as gcsim's do: ".status.xianyun-airborne-buff")
-      const m = /^(?:\.[A-Za-z_][\w%-]*)+/.exec(text.slice(i))!
+      FIELD_RE.lastIndex = i
+      const m = FIELD_RE.exec(text)!
       tokens.push({ type: 'field', value: m[0], line })
-      i += m[0].length
+      i = FIELD_RE.lastIndex
     } else if (/[A-Za-z_]/.test(c)) {
-      const m = /^[A-Za-z_]\w*/.exec(text.slice(i))!
+      IDENT_RE.lastIndex = i
+      const m = IDENT_RE.exec(text)!
       tokens.push({ type: 'ident', value: m[0], line })
-      i += m[0].length
+      i = IDENT_RE.lastIndex
     } else {
       const op = OPERATORS.find((o) => text.startsWith(o, i))
       if (!op) throw new ScriptError(line, `"${c}" is not gcsim`)
@@ -286,7 +309,9 @@ class Reader {
         case 'return': {
           this.next()
           const value =
-            this.is(';') || this.is('}') ? undefined : this.expression()
+            this.is(';') || this.is('}') || this.peek().type === 'end'
+              ? undefined
+              : this.expression()
           this.end()
           return { line, kind: 'return', value }
         }
@@ -301,19 +326,7 @@ class Reader {
       }
     if (token.type === 'ident') {
       const after = this.peek(1)
-      // a config line: "xiangling char …", "xiangling add …", "target …"
-      if (
-        CONFIG_WORDS.has(token.value) ||
-        (after.type === 'ident' &&
-          (after.value === 'char' || after.value === 'add'))
-      ) {
-        const parts: string[] = []
-        while (!this.is(';') && this.peek().type !== 'end')
-          parts.push(this.next().value)
-        this.accept(';')
-        return { line, kind: 'config', text: parts.join(' ') }
-      }
-      if (after.type === 'ident') return this.actionStatement()
+      // (assignments and calls take priority over config words like "target", "active", "energy")
       if (
         ['=', '+=', '-=', '*=', '/='].includes(after.value) &&
         after.type === 'op'
@@ -324,20 +337,71 @@ class Reader {
         this.end()
         return { line, kind: 'assign', name, op, value }
       }
+      if (after.type === 'op' && after.value === '(') {
+        const expr = this.expression()
+        this.end()
+        return { line, kind: 'expr', expr }
+      }
+      // a config line: "xiangling char …", "xiangling add …", "target …"
+      if (
+        CONFIG_WORDS.has(token.value) ||
+        (after.type === 'ident' &&
+          (after.value === 'char' || after.value === 'add'))
+      ) {
+        const parts: string[] = []
+        let lastLine = line
+        while (!this.is(';') && this.peek().type !== 'end') {
+          const cur = this.peek()
+          if (cur.line !== lastLine && this.startsStatement()) break
+          lastLine = cur.line
+          parts.push(this.next().value)
+        }
+        this.accept(';')
+        return { line, kind: 'config', text: parts.join(' ') }
+      }
+      if (after.type === 'ident') return this.actionStatement()
     }
     const expr = this.expression()
     this.end()
     return { line, kind: 'expr', expr }
   }
 
+  /** Whether the current token on a new line clearly starts a new statement (config missing ";") */
+  private startsStatement() {
+    const t = this.peek()
+    if (t.type === 'op') return t.value === '{' || t.value === '}'
+    if (t.type !== 'ident') return false
+    if (
+      [
+        'if',
+        'while',
+        'for',
+        'fn',
+        'let',
+        'switch',
+        'return',
+        'break',
+        'continue',
+      ].includes(t.value) ||
+      CONFIG_WORDS.has(t.value)
+    )
+      return true
+    const after = this.peek(1)
+    return (
+      after.type === 'ident' || (after.type === 'op' && after.value === '(')
+    )
+  }
+
   ifStatement(): GcsimStmt {
-    const { line } = this.next()
-    const cond = this.expression()
-    const body = this.block()
-    let otherwise: GcsimStmt[] = []
-    if (this.accept('else'))
-      otherwise = this.is('if') ? [this.ifStatement()] : this.block()
-    return { line, kind: 'if', cond, body, otherwise }
+    return this.inside(() => {
+      const { line } = this.next()
+      const cond = this.expression()
+      const body = this.block()
+      let otherwise: GcsimStmt[] = []
+      if (this.accept('else'))
+        otherwise = this.is('if') ? [this.ifStatement()] : this.block()
+      return { line, kind: 'if', cond, body, otherwise }
+    })
   }
 
   forStatement(): GcsimStmt {
@@ -349,16 +413,22 @@ class Reader {
       this.peek(k).type === 'ident' &&
       this.peek(k + 1).type === 'op' &&
       ['=', '+=', '-=', '*=', '/='].includes(this.peek(k + 1).value)
-    if (this.findBeforeBrace(';') && (this.is('let') || assigns(0)))
-      init = this.statement()
-    const cond = this.expression()
+    if (this.findBeforeBrace(';')) {
+      if (this.accept(';')) init = undefined
+      else if (this.is('let') || assigns(0)) init = this.statement()
+    }
+    const cond = this.is(';') || this.is('{') ? undefined : this.expression()
     let post: GcsimStmt | undefined
     if (this.accept(';') && !this.is('{')) {
       const at = this.peek().line
-      const name = this.ident()
-      const op = this.next().value
-      const value = this.expression()
-      post = { line: at, kind: 'assign', name, op, value }
+      if (assigns(0)) {
+        const name = this.ident()
+        const op = this.next().value
+        const value = this.expression()
+        post = { line: at, kind: 'assign', name, op, value }
+      } else {
+        post = { line: at, kind: 'expr', expr: this.expression() }
+      }
     }
     return { line, kind: 'for', init, cond, post, body: this.block() }
   }
@@ -373,33 +443,35 @@ class Reader {
   }
 
   switchStatement(): GcsimStmt {
-    const { line } = this.next()
-    const value = this.is('{') ? undefined : this.expression()
-    this.expect('{')
-    const cases: GcsimCase[] = []
-    while (!this.is('}') && this.peek().type !== 'end') {
-      let values: GcsimExpr[] | undefined
-      if (this.accept('case')) {
-        values = [this.expression()]
-        while (this.accept(',')) values.push(this.expression())
-      } else this.expect('default')
-      this.expect(':')
-      const body: GcsimStmt[] = []
-      let fallthrough = false
-      while (
-        !this.is('case') &&
-        !this.is('default') &&
-        !this.is('}') &&
-        this.peek().type !== 'end'
-      ) {
-        if (this.is('fallthrough')) fallthrough = true
-        const stmt = this.statement()
-        if (stmt) body.push(stmt)
+    return this.inside(() => {
+      const { line } = this.next()
+      const value = this.is('{') ? undefined : this.expression()
+      this.expect('{')
+      const cases: GcsimCase[] = []
+      while (!this.is('}') && this.peek().type !== 'end') {
+        let values: GcsimExpr[] | undefined
+        if (this.accept('case')) {
+          values = [this.expression()]
+          while (this.accept(',')) values.push(this.expression())
+        } else this.expect('default')
+        this.expect(':')
+        const body: GcsimStmt[] = []
+        let fallthrough = false
+        while (
+          !this.is('case') &&
+          !this.is('default') &&
+          !this.is('}') &&
+          this.peek().type !== 'end'
+        ) {
+          if (this.is('fallthrough')) fallthrough = true
+          const stmt = this.statement()
+          if (stmt) body.push(stmt)
+        }
+        cases.push({ values, body, fallthrough })
       }
-      cases.push({ values, body, fallthrough })
-    }
-    this.expect('}')
-    return { line, kind: 'switch', value, cases }
+      this.expect('}')
+      return { line, kind: 'switch', value, cases }
+    })
   }
 
   actionStatement(): GcsimStmt {
@@ -409,7 +481,9 @@ class Reader {
     for (;;) {
       const at = this.peek().line
       const verb = this.ident()
-      const params = this.is('[') ? this.mapLiteral().fields : {}
+      let params: Record<string, GcsimExpr> = this.is('[')
+        ? this.mapLiteral().fields
+        : {}
       let count = 1
       if (this.accept(':')) {
         const token = this.next()
@@ -420,6 +494,7 @@ class Reader {
             `":" takes a count, not "${token.value}"`
           )
       }
+      if (this.is('[')) params = { ...params, ...this.mapLiteral().fields }
       actions.push({ verb, params, count, line: at })
       if (!this.accept(',')) break
     }
@@ -587,4 +662,22 @@ export function parseGcsimScript(text: string): GcsimScript {
     if (!(e instanceof ScriptError)) throw e
     return { body, error: { line: e.line, message: e.message } }
   }
+}
+
+const ACTION_VERBS =
+  '(?:skill|burst|attack|charge|high_plunge|low_plunge|aim|dash|jump|walk|swap)'
+
+/**
+ * Whether pasted text is gcsim rather than a written rotation: a config's character lines
+ * ("xiangling char …", "xiangling add …"), an action line ("xiangling skill, attack:3;"), or
+ * control flow wrapping gcsim actions ("while 1 { xiangling skill; }")
+ */
+export function looksLikeGcsim(text: string) {
+  return (
+    /^\s*\w+\s+(?:char|add)\s+\w/m.test(text) ||
+    new RegExp(`^\\s*\\w+\\s+${ACTION_VERBS}\\b[^\\n]*[;}]`, 'm').test(text) ||
+    new RegExp(
+      `\\b(?:while|for|if)\\b[^{\\n]*\\{[^}]*\\b\\w+\\s+${ACTION_VERBS}\\b`
+    ).test(text)
+  )
 }

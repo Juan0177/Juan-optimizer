@@ -41,6 +41,9 @@ export interface HitRow {
   /** How many hits it counts as (expected extra hits: 1.33) */
   weight: number
   damage?: number
+  /** Its damage without a CRIT and with one (equal for a hit that cannot CRIT) */
+  nonCrit?: number
+  crit?: number
   /** The damage of the play up to and with this hit */
   cumulative?: number
   stats?: HitStats
@@ -84,6 +87,7 @@ export function hitRows({
   damage,
   buffsOf,
   statsOf,
+  rollsOf,
 }: {
   sim: SimulationResult
   countedFrom?: number
@@ -91,6 +95,10 @@ export function hitRows({
   damage?: (hit: SimHit) => number | undefined
   buffsOf?: (hit: SimHit) => string[]
   statsOf?: (hit: SimHit) => HitStats | undefined
+  /** One hit of its attack without a CRIT, with one and on average: scaled to the row's damage */
+  rollsOf?: (
+    hit: SimHit
+  ) => { normal: number; crit: number; average: number } | undefined
 }): HitRow[] {
   const starts = sim.rotationStarts?.length ? sim.rotationStarts : [sim.start]
   let cumulative = 0
@@ -103,6 +111,8 @@ export function hitRows({
       const value = damage?.(hit)
       if (value !== undefined) cumulative += value
       const reaction = hitReaction(hit)
+      const rolls = value !== undefined ? rollsOf?.(hit) : undefined
+      const scale = rolls?.average ? value! / rolls.average : undefined
       return {
         time: round((hit.t - sim.start) / FPS, 3),
         rotationTime: round((hit.t - from) / FPS, 3),
@@ -121,6 +131,11 @@ export function hitRows({
           damage: value,
           cumulative,
         }),
+        ...(rolls &&
+          scale !== undefined && {
+            nonCrit: rolls.normal * scale,
+            crit: rolls.crit * scale,
+          }),
         ...(statsOf && { stats: statsOf(hit) }),
         buffs: buffsOf?.(hit) ?? [],
       }
@@ -183,11 +198,13 @@ const COLUMNS: { head: string; cell: (row: HitRow) => string | number }[] = [
   { head: 'On field', cell: (r) => r.onField },
   { head: 'Hits', cell: (r) => r.weight },
   {
-    head: 'Damage',
+    head: 'Average damage',
     cell: (r) => (r.damage === undefined ? '' : Math.round(r.damage)),
   },
+  { head: 'Non-CRIT damage', cell: (r) => whole(r.nonCrit) },
+  { head: 'CRIT damage', cell: (r) => whole(r.crit) },
   {
-    head: 'Damage so far',
+    head: 'Average damage so far',
     cell: (r) => (r.cumulative === undefined ? '' : Math.round(r.cumulative)),
   },
   { head: 'HP', cell: (r) => stat(r, 'hp', 0) },
@@ -203,6 +220,8 @@ const COLUMNS: { head: string; cell: (row: HitRow) => string | number }[] = [
   { head: 'Enemy DMG taken multiplier', cell: (r) => stat(r, 'dmgTaken', 3) },
   { head: 'Buffs', cell: (r) => r.buffs.join('; ') },
 ]
+const whole = (n: number | undefined) =>
+  n !== undefined && Number.isFinite(n) ? Math.round(n) : ''
 const stat = (row: HitRow, key: keyof HitStats, digits: number) => {
   const value = row.stats?.[key]
   return value !== undefined && Number.isFinite(value)
@@ -345,7 +364,7 @@ export function hitsMarkdown(
   lines.push(
     '## Hits',
     '',
-    'Damage is each hit\'s expected damage (CRIT counted at its rate). Stats are the attacker\'s while the hit lands, with the buffs listed for it; "DMG Bonus" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit\'s element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. "Hits" is how many hits it counts as.',
+    "Average damage is each hit's expected damage, CRIT counted at its rate: Non-CRIT damage + CRIT Rate × (CRIT damage − Non-CRIT damage). Non-CRIT and CRIT damage are the same hit without and with a CRIT (equal for a hit that cannot CRIT; for a shared Lunar or Stellar reaction, no contributor's or every one's). Stats are the attacker's while the hit lands, with the buffs listed for it; \"DMG Bonus\" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit's element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. \"Hits\" is how many hits it counts as.",
     '',
     `| ${COLUMNS.map((c) => c.head).join(' | ')} |`,
     `| ${COLUMNS.map(() => '---').join(' | ')} |`,

@@ -107,6 +107,25 @@ describe('every hit’s export, with a real team', () => {
     expect(stats.dmgBonus).toBeCloseTo(0, 5)
   })
 
+  it('gives a hit without and with a CRIT, at its CRIT DMG, around the expected damage', () => {
+    const { database, teamId, sim, attackOf } = play()
+    const guoba = sim.hits.find(
+      (h) => h.characterKey === 'Xiangling' && h.tag === 'skill'
+    )!
+    const found = attackOf(guoba)!
+    const data = attackHitData(database, teamId, 'F', {
+      attack: found.attack,
+      characterKey: 'Xiangling',
+      onField: 'Bennett',
+      rolls: true,
+    })!
+    const { normal, crit } = data.rolls!
+    // (her base CRIT: 5% Rate, 50% DMG)
+    expect(normal).toBeGreaterThan(0)
+    expect(crit / normal).toBeCloseTo(1.5, 5)
+    expect(data.hit!.value).toBeCloseTo(normal * (1 + 0.05 * 0.5), 3)
+  })
+
   it('names the timed buffs a hit takes by their sheets, with whose they are', () => {
     const { sim, attackOf, teamData } = play()
     const rows = hitRows({

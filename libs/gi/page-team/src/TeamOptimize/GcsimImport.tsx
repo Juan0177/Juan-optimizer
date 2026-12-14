@@ -20,7 +20,14 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
+import {
+  useDeferredValue,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchGcsimConfig, type GcsimLink, gcsimLinkOf } from './gcsimLink'
 import { MemberAvatar } from './MemberAvatar'
@@ -29,10 +36,17 @@ import { RotationCode } from './RotationCode'
 import { type } from './ui'
 
 const CODE_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+const LINK_DEBOUNCE_MS = 250
+const EMPTY_CONVERSION: GcsimConversion = {
+  rotation: '',
+  opener: '',
+  notes: [],
+  names: [],
+}
 
-/** A short gcsim rotation in the team's own names, as the box's example */
+/** A short gcsim rotation in the team's own character keys, as the box's example */
 function example(names: readonly RotationMember[]) {
-  const [a, b] = names.map((n) => n.name.toLowerCase().split(/\s+/)[0])
+  const [a, b] = names.map((n) => n.characterKey.toLowerCase())
   if (!a) return 'xiangling skill, burst;'
   return `for let i = 0; i < 4; i = i + 1 {\n  ${a} skill, attack:2;\n  if .${a}.burst.ready { ${a} burst; }\n${b ? `  ${b} skill;\n` : ''}}`
 }
@@ -70,39 +84,53 @@ export function GcsimImportDialog({
   const titleId = useId()
   const [text, setText] = useState(initial)
   const deferred = useDeferredValue(text)
+  const deferredLink = gcsimLinkOf(deferred)
   const conversion = useMemo(
-    () => gcsimRotation(deferred, names),
-    [deferred, names]
+    () => (deferredLink ? EMPTY_CONVERSION : gcsimRotation(deferred, names)),
+    [deferred, deferredLink, names]
   )
   const { rotation, opener, notes } = conversion
   // a link: its config loaded into the box (`attempt`: Try again)
   const link = gcsimLinkOf(text)
   const linkId = link && `${link.site}/${link.key}`
+  const immediateRef = useRef(!!gcsimLinkOf(initial))
   const [attempt, setAttempt] = useState(0)
   const [linkState, setLinkState] = useState<
     | { loading: GcsimLink }
     | { failed: GcsimLink; error: string }
-    | { loaded: GcsimLink }
+    | { loaded: GcsimLink; truncated?: boolean }
   >()
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per link (and Try again)
   useEffect(() => {
     if (!link) return
     const controller = new AbortController()
-    setLinkState({ loading: link })
-    fetchGcsimConfig(link, controller.signal)
-      .then((result) => {
-        if (controller.signal.aborted) return
-        if ('config' in result) {
-          setText(result.config)
-          setLinkState({ loaded: link })
-        } else setLinkState({ failed: link, error: result.error })
-      })
-      .catch(() => undefined)
-    return () => controller.abort()
+    const delay = immediateRef.current || attempt > 0 ? 0 : LINK_DEBOUNCE_MS
+    immediateRef.current = false
+    const run = () => {
+      setLinkState({ loading: link })
+      fetchGcsimConfig(link, controller.signal)
+        .then((result) => {
+          if (controller.signal.aborted) return
+          if ('config' in result) {
+            setText(result.config)
+            setLinkState({ loaded: link, truncated: result.truncated })
+          } else setLinkState({ failed: link, error: result.error })
+        })
+        .catch(() => undefined)
+    }
+    const timer = delay ? setTimeout(run, delay) : undefined
+    if (!delay) run()
+    return () => {
+      if (timer) clearTimeout(timer)
+      controller.abort()
+    }
   }, [linkId, attempt])
-  const outsiders = conversion.names.flatMap((n) =>
-    n.character ? [n.character] : []
-  )
+  const outsiders = [
+    ...new Set(
+      conversion.names.flatMap((n) => (n.character ? [n.character] : []))
+    ),
+  ]
+  const hasUnknownNames = conversion.names.some((n) => !n.characterKey)
   const usable = !!(rotation || opener)
   const typing = deferred !== text
   return (
@@ -163,7 +191,15 @@ export function GcsimImportDialog({
               label={t('teamOpt.gcsim.input', 'gcsim')}
               placeholder={example(names)}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onPaste={() => {
+                immediateRef.current = true
+              }}
+              onChange={(e) => {
+                setText(e.target.value)
+                setLinkState((prev) =>
+                  prev && 'loaded' in prev ? undefined : prev
+                )
+              }}
               inputProps={{
                 spellCheck: false,
                 autoCapitalize: 'off',
@@ -250,7 +286,11 @@ export function GcsimImportDialog({
               <GcsimNotes
                 notes={link ? [] : notes}
                 read={
-                  !!text.trim() && usable && !notes.length && !outsiders.length
+                  !!text.trim() &&
+                  usable &&
+                  !notes.length &&
+                  !outsiders.length &&
+                  !hasUnknownNames
                 }
               />
             </Box>
@@ -294,7 +334,13 @@ export function GcsimImportDialog({
               variant="contained"
               disabled={!usable}
               sx={usable ? giCtaSx : undefined}
-              onClick={() => onUse({ rotation, opener })}
+              onClick={() =>
+                onUse(
+                  rotation.trim()
+                    ? { rotation, opener }
+                    : { rotation: opener, opener: '' }
+                )
+              }
             >
               {t('teamOpt.gcsim.use', 'Use this rotation')}
             </Button>
@@ -469,7 +515,7 @@ function GcsimLinkStatus({
   state:
     | { loading: GcsimLink }
     | { failed: GcsimLink; error: string }
-    | { loaded: GcsimLink }
+    | { loaded: GcsimLink; truncated?: boolean }
     | undefined
   onRetry: () => void
 }) {
@@ -514,10 +560,16 @@ function GcsimLinkStatus({
               host,
             })
           : 'loaded' in state
-            ? t('teamOpt.gcsim.link.loaded', {
-                defaultValue: 'The config from {{host}}, loaded into the box',
-                host,
-              })
+            ? state.truncated
+              ? t('teamOpt.gcsim.link.loadedTruncated', {
+                  defaultValue:
+                    'The config from {{host}}, loaded into the box (trimmed to fit)',
+                  host,
+                })
+              : t('teamOpt.gcsim.link.loaded', {
+                  defaultValue: 'The config from {{host}}, loaded into the box',
+                  host,
+                })
             : state.error === 'not_found'
               ? t('teamOpt.gcsim.link.notFound', {
                   defaultValue:

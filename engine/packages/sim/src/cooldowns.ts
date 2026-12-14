@@ -4,14 +4,19 @@ export class Cooldowns {
 
   constructor(private capacity: (key: string) => number = () => 1) {}
 
+  /** Active charges at `now` without mutating the stored queue (safe for future lookahead reads) */
+  private active(key: string, now: number) {
+    return (this.queues.get(key) ?? []).filter((c) => c.end > now)
+  }
+
   private queue(key: string, now: number) {
-    const queue = (this.queues.get(key) ?? []).filter((c) => c.end > now)
+    const queue = this.active(key, now)
     this.queues.set(key, queue)
     return queue
   }
 
   readyAt(key: string, now: number) {
-    const queue = this.queue(key, now)
+    const queue = this.active(key, now)
     return queue.length < this.capacity(key) ? now : queue[0].end
   }
 
@@ -21,13 +26,14 @@ export class Cooldowns {
     now: number,
     pending: readonly { at: number; duration: number }[]
   ) {
-    const queue = this.queue(key, now).map((c) => ({ ...c }))
-    for (const p of pending)
-      if (p.at <= now)
-        queue.push({
-          end: Math.max(p.at, queue.at(-1)?.end ?? p.at) + p.duration,
-          duration: p.duration,
-        })
+    const due = pending.filter((p) => p.at <= now).sort((a, b) => a.at - b.at)
+    const from = due.length ? Math.min(now, due[0].at) : now
+    const queue = this.active(key, from).map((c) => ({ ...c }))
+    for (const p of due)
+      queue.push({
+        end: Math.max(p.at, queue.at(-1)?.end ?? p.at) + p.duration,
+        duration: p.duration,
+      })
     const left = queue.filter((c) => c.end > now)
     return left.length < this.capacity(key) ? now : left[0].end
   }

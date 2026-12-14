@@ -45,6 +45,7 @@ import {
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
 import { membersAttacksOnly } from './teamAttacks'
+import { packTeamAttacks } from './teamExportPack'
 import { validateImportedFrom, validateVersionCons } from './teamFields'
 import {
   importedLoadoutData,
@@ -524,6 +525,12 @@ export class TeamDataManager extends DataManager<
         ? { importedFrom: {} }
         : {}),
     })
+  }
+  // (each team's attack lists packed: most of an export otherwise)
+  override exportGOOD(go: Partial<IGOOD & IGO>) {
+    super.exportGOOD(go)
+    const teams = go[this.dataKey]
+    if (Array.isArray(teams)) go[this.dataKey] = teams.map(packTeamAttacks)
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult): void {
     result.teams.beforeImport = this.entries.length

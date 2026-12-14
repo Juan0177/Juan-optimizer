@@ -6,7 +6,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { kitModels } from '../../kits'
-import { gcsimFieldRead } from '../../simConditions'
+import { gcsimFieldRead, gcsimMember } from '../../simConditions'
 import { play } from '../kit'
 
 const seq = (sim: ReturnType<typeof play>, who?: CharacterKey) =>
@@ -140,7 +140,34 @@ describe('gcsim fields', () => {
       '.bennett.mods.favonius-cd',
       '.bennett.nightsoul.state',
       '.stam',
+      '.element.pyro',
     ])
       expect(read(f), f).toBe(false)
+  })
+
+  it('reads Dendro and compound enemy auras, rejects malformed .element paths, and normalizes aliases like hu_tao', () => {
+    const team: CharacterKey[] = ['Nahida', 'Bennett', 'HuTao']
+    for (const el of ['dendro', 'quicken', 'frozen', 'burning'])
+      expect(gcsimFieldRead(['element', 't0', el], team, kitModels), el).toBe(
+        true
+      )
+    expect(gcsimFieldRead(['element', 'pyro'], team, kitModels)).toBe(false)
+
+    const dendroSim = play(
+      'Nahida E W0.5 -> {if .element.t0.dendro: Bennett E | Bennett N1}',
+      ['Nahida', 'Bennett'],
+      { repeats: 1 }
+    )
+    expect(seq(dendroSim, 'Bennett')).toEqual(['E'])
+
+    const malformed = play(
+      'Bennett E W0.5 -> {if .element.pyro: Bennett E | Bennett N2}',
+      ['Bennett'],
+      { repeats: 1 }
+    )
+    expect(seq(malformed)).toEqual(['E', 'N2'])
+
+    expect(gcsimMember('hu_tao', team)).toBe('HuTao')
+    expect(gcsimFieldRead(['hu_tao', 'hpratio'], team, kitModels)).toBe(true)
   })
 })

@@ -214,10 +214,14 @@ function inactiveIn(
 
 /**
  * Switches the rotation sets for itself that stand for a sheet conditional in one of its states:
- * the timeline names and describes them as that one
+ * the timeline names and describes them as that one. `replaces`: the sheet's switches it stands
+ * in for, which the rotation turns off on every hit it plays (not listed beside it)
  */
 const SHOWN_AS: Partial<
-  Record<string, { path: readonly string[]; value: string }>
+  Record<
+    string,
+    { path: readonly string[]; value: string; replaces?: readonly string[] }
+  >
 > = {
   // the member Bennett's field reached at its last tick: his "active character in the field"
   'Bennett.fieldRecipient': {
@@ -228,6 +232,22 @@ const SHOWN_AS: Partial<
     path: ['Cyno', 'c1Together'],
     value: 'on',
   },
+  // the hit spent a Lead Vocal or Chorus stack (the same effects)
+  'Vodyanitsa.a4Hit': {
+    path: ['Vodyanitsa', 'a4LeadVocal'],
+    value: 'on',
+    replaces: ['Vodyanitsa.a4LeadVocal', 'Vodyanitsa.a4Chorus'],
+  },
+}
+
+/** `buffs` without the sheet switches a timed buff among them stands in for */
+export function withoutStoodIn<T extends Pick<TeamBuff, 'ref'>>(buffs: T[]) {
+  const replaced = new Set(
+    buffs.flatMap((b) => SHOWN_AS[b.ref.path.join('.')]?.replaces ?? [])
+  )
+  return replaced.size
+    ? buffs.filter((b) => !replaced.has(b.ref.path.join('.')))
+    : buffs
 }
 
 /** `describe` for a buff the simulation timed: its own switches as the conditional they stand for */
@@ -460,26 +480,35 @@ export function useTeamOptBuffs(
   attacks: Partial<Record<CharacterKey, readonly TeamOptAttack[]>>
 ): TeamBuff[] {
   const buffs = useTeamBuffs(teamId, teamData)
-  return useMemo(() => {
-    if (!teamData) return buffs
-    const known = new Set(buffs.map((b) => b.key))
-    const timed = new Map<string, TeamBuff>()
-    for (const list of Object.values(attacks))
-      for (const attack of list ?? [])
-        for (const { owner, path, value } of attack.states ?? []) {
-          const ref = { owner, path }
-          const key = buffRefKey(ref)
-          if (known.has(key) || timed.has(key)) continue
-          timed.set(key, {
-            ref,
-            key,
-            value,
-            fromRotation: true,
-            ...describeTimed(ref, value, teamData),
-          })
-        }
-    return timed.size ? [...buffs, ...timed.values()] : buffs
-  }, [buffs, attacks, teamData])
+  return useMemo(
+    () => (teamData ? withTimedBuffs(buffs, attacks, teamData) : buffs),
+    [buffs, attacks, teamData]
+  )
+}
+
+/** The team's switches (`buffs`), and the ones `attacks`' rotation turns on for some hits */
+export function withTimedBuffs(
+  buffs: TeamBuff[],
+  attacks: Partial<Record<CharacterKey, readonly TeamOptAttack[]>>,
+  teamData: TeamData
+): TeamBuff[] {
+  const known = new Set(buffs.map((b) => b.key))
+  const timed = new Map<string, TeamBuff>()
+  for (const list of Object.values(attacks))
+    for (const attack of list ?? [])
+      for (const { owner, path, value } of attack.states ?? []) {
+        const ref = { owner, path }
+        const key = buffRefKey(ref)
+        if (known.has(key) || timed.has(key)) continue
+        timed.set(key, {
+          ref,
+          key,
+          value,
+          fromRotation: true,
+          ...describeTimed(ref, value, teamData),
+        })
+      }
+  return timed.size ? withoutStoodIn([...buffs, ...timed.values()]) : buffs
 }
 
 /** One thing a buff gives, as its sheet shows it: a stat and its value, or a line of text */
@@ -688,17 +717,19 @@ export function useKqmTeamBuffs(
       for (const attack of attacks ?? [])
         for (const { owner, path, value } of attack.states ?? [])
           add({ owner, path }, value)
-    return [...refs.values()]
-      .map(({ ref, value }) => ({
-        ref,
-        key: buffRefKey(ref),
-        value,
-        ...describe(ref, value, kqmData),
-      }))
-      .filter(
-        (buff) =>
-          buff.inactive !== 'gear' && kqmBuildHas(result.builds, buff.ref)
-      )
+    return withoutStoodIn(
+      [...refs.values()]
+        .map(({ ref, value }) => ({
+          ref,
+          key: buffRefKey(ref),
+          value,
+          ...describeTimed(ref, value, kqmData),
+        }))
+        .filter(
+          (buff) =>
+            buff.inactive !== 'gear' && kqmBuildHas(result.builds, buff.ref)
+        )
+    )
   }, [database, gender, teamId, teamData, overrides, result])
 }
 

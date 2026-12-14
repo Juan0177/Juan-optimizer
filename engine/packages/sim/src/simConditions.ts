@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { createEnergyPlan } from './energyWait'
 import type { GcsimLookup } from './gcsimEval'
 import { GCSIM_NAMES } from './gcsimNames'
 import type { RotationAction, RotationActionKind } from './parse'
@@ -29,6 +30,9 @@ const ELEMENTS = new Set([
   'dendro',
   'anemo',
   'geo',
+  'quicken',
+  'frozen',
+  'burning',
 ])
 /** A member's own fields every kit has (gcsim's conditional/character.go) */
 const MEMBER_FIELDS = new Set([
@@ -50,14 +54,17 @@ const PARTY_STATUS: Record<
 }
 const NIGHTSOUL = new Set(['nightsoul.points', 'nightsoul.state'])
 
-/** A gcsim name's member ("xl", "raiden", "hutao"), among the team */
+/** A gcsim name's member ("xl", "raiden", "hutao", "hu_tao"), among the team */
 export function gcsimMember(
   name: string,
   members: readonly CharacterKey[]
 ): CharacterKey | undefined {
-  const n = name.toLowerCase()
+  const n = name.toLowerCase().replace(/[^a-z0-9]/g, '')
   const key = GCSIM_NAMES[n]
-  return members.find((m) => m === key || m.toLowerCase() === n)
+  const exact = members.find((m) => m === key || m.toLowerCase() === n)
+  if (exact || n.length < 3) return exact
+  const starts = members.filter((m) => m.toLowerCase().startsWith(n))
+  return starts.length === 1 ? starts[0] : undefined
 }
 
 /**
@@ -99,19 +106,29 @@ export function gcsimLookup(
     actions,
     current,
     ctxAt,
+    energy,
     kits,
     live,
     members,
+    opener = false,
+    reactions,
+    skipOptionalBursts,
     states,
   }: {
     actionReadyAt: SimCore['actionReadyAt']
     actions: SimulationResult['actions']
     /** The action playing, when the condition is read at its earliest cancel (not yet in `actions`) */
-    current?: () => { characterKey: CharacterKey; text: string } | undefined
+    current?: () =>
+      | { characterKey: CharacterKey; kind?: RotationActionKind; text: string }
+      | undefined
     ctxAt: SimCore['ctxAt']
+    energy?: ReturnType<typeof createEnergyPlan>
     kits: NonNullable<SimulationRequest['kits']>
     live: SimTimeline['live']
     members: readonly CharacterKey[]
+    opener?: boolean
+    reactions?: SimTimeline['reactions']
+    skipOptionalBursts?: (opener: boolean) => boolean
     states: SimTimeline['states']
   }
 ): GcsimLookup {
@@ -124,6 +141,8 @@ export function gcsimLookup(
       const [first, ...rest] = path
       if (first === 'keys') return path.join('.')
       if (first === 'element') {
+        if (rest.length !== 2 || !ELEMENTS.has(rest[1])) return undefined
+        if (reactions?.hasAuraAt) return reactions.hasAuraAt(t, rest[1]) ? 1 : 0
         const element = rest[1] as HitElement
         return ctxAt(t, live.onField).absorb([element]) === element ? 1 : 0
       }
@@ -141,7 +160,26 @@ export function gcsimLookup(
       const kind = ACTION_KINDS[rest[0]]
       if (kind && rest.length === 2) {
         const readyAt = actionReadyAt(ck, action(kind), t)
-        if (rest[1] === 'ready') return readyAt <= t ? 1 : 0
+        if (rest[1] === 'ready') {
+          if (readyAt > t) return 0
+          if (kind === 'burst') {
+            if (skipOptionalBursts?.(opener)) return 0
+            const cur = current?.()
+            const extra =
+              cur?.characterKey === ck && cur.kind === 'burst' ? 1 : 0
+            if (
+              energy?.wouldSkip(
+                ck,
+                { kind: 'burst', text: 'Q?', optional: true },
+                actions,
+                false,
+                extra
+              )
+            )
+              return 0
+          }
+          return 1
+        }
         if (rest[1] === 'cd') return Math.max(0, readyAt - t)
         return undefined
       }

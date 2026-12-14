@@ -63,16 +63,14 @@ export function elementalReactions({
     transformative,
     mark,
     offGcd,
-
     dewBoosts,
-
     stackIcd,
-
     tryFreeze,
     tryAggravate,
     trySpread,
     blunt,
     attachOrRefill,
+    peekAura,
   } = core
   const {
     conductRadianceEnd,
@@ -616,6 +614,8 @@ export function elementalReactions({
           (element === 'cryo' && aura('frozen') > ZERO)
       )
     },
+    hasAuraAt: (t, el) =>
+      peekAura(el, t - frame, frozenFrames, burningTickSrc > -1),
     radianceAt: (t) =>
       t < conductRadianceEnd()
         ? 'conduct'

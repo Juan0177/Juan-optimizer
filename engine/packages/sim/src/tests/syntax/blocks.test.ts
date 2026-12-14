@@ -5,7 +5,14 @@
  */
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { parseRotation, writtenStepTexts } from '../../parse'
+import { Cooldowns } from '../../cooldowns'
+import {
+  memberSteps,
+  parseRotation,
+  swapRotationMembers,
+  writtenStepTexts,
+} from '../../parse'
+import { namedCharacters } from '../../rotationOutsiders'
 import { rotationSpans } from '../../rotationSpans'
 import { names, play } from '../kit'
 
@@ -248,6 +255,141 @@ describe('blocks', () => {
       expect(
         parseRotation('{if .a.b ++ : Bennett E}', members).warnings[0]
       ).toMatch(/is not a gcsim condition/)
+    })
+
+    it('lookahead does not mutate cooldown queues or reaction timelines, and sees hits before the block', () => {
+      const cds = new Cooldowns(() => 1)
+      cds.spend('Bennett.skill', 0, 115)
+      expect(cds.readyAt('Bennett.skill', 100)).toBe(115)
+      expect(cds.readyAtWith('Bennett.skill', 120, [])).toBe(120)
+      expect(cds.readyAt('Bennett.skill', 100)).toBe(115)
+
+      const base = play('Bennett E -> Xingqiu E', ['Bennett', 'Xingqiu'], {
+        repeats: 1,
+        auraTimeline: true,
+      })
+      const withIf = play(
+        'Bennett E -> {if .element.t0.pyro: Xingqiu E | Xingqiu N1}',
+        ['Bennett', 'Xingqiu'],
+        { repeats: 1, auraTimeline: true }
+      )
+      expect(withIf.auras).toEqual(base.auras)
+      expect(seq(withIf)).toEqual(['B:E', 'X:E'])
+
+      // Clorinde N3 grants BoL >= 1 before the block condition reads it (no wait needed)
+      const bolIf = play(
+        'Clorinde E N3 -> {if .clorinde.bolratio >= 1: Clorinde E | Clorinde N1}',
+        ['Clorinde'],
+        { repeats: 1 }
+      )
+      expect(seq(bolIf)).toEqual(['C:E', 'C:N3', 'C:E'])
+      const bolWhile = play(
+        'Clorinde E N3 -> {while .clorinde.bolratio >= 1: Clorinde E}',
+        ['Clorinde'],
+        { repeats: 1 }
+      )
+      expect(seq(bolWhile)).toEqual(['C:E', 'C:N3', 'C:E'])
+    })
+
+    it('keeps while-loop lookahead bounded, resets nested while state, and respects custom cooldown keys', () => {
+      const withWhile = play(
+        '{while f() < 120: {if .bennett.skill.ready: Bennett E | Bennett N1}} -> {Xiangling Q? | Xiangling N1} -> {Xiangling Q? | Xiangling N2}',
+        ['Bennett', 'Xiangling'],
+        { repeats: 1, energySkips: { Xiangling: [0] } }
+      )
+      expect(played(withWhile, 'Xiangling')).toEqual(['N1', 'Q?'])
+      expect(withWhile.skippedOptionalBursts).toHaveLength(1)
+
+      const nested = play(
+        '{while f() < 4000: {while f() % 1800 < 200: Bennett N1} -> Bennett W30}',
+        ['Bennett'],
+        { repeats: 1 }
+      )
+      expect(nested.warnings).toEqual([])
+
+      for (const ck of ['KaedeharaKazuha', 'Arlecchino'] as const) {
+        const sim = play(
+          `${ck} N1 -> {while .${ck.toLowerCase()}.skill.ready: ${ck} E} -> ${ck} N2`,
+          [ck],
+          { repeats: 1 }
+        )
+        expect(sim.actions.filter((a) => a.text === 'E')).toHaveLength(1)
+        expect(sim.warnings).toEqual([])
+      }
+    })
+
+    it('honors skipOptionalBursts and energySkips for "{if .x.burst.ready}"', () => {
+      const opt = play(
+        '{if .bennett.burst.ready: Bennett Q | Bennett N1}',
+        ['Bennett'],
+        { repeats: 1, skipOptionalBursts: true }
+      )
+      expect(seq(opt)).toEqual(['B:N1'])
+      const skip = play(
+        '{if .bennett.burst.ready: Bennett Q | Bennett N1}',
+        ['Bennett'],
+        { repeats: 1, energySkips: { Bennett: [0] } }
+      )
+      expect(seq(skip)).toEqual(['B:N1'])
+    })
+
+    it('handles manualShards inside fallback and Mualani PU without walk cancel', () => {
+      const fallbackPu = play(
+        'Xiangling E W2 -> Zhongli E W1 Q?/PU[cryo] D',
+        ['Xiangling', 'Zhongli'],
+        { repeats: 1 }
+      )
+      expect(
+        fallbackPu.hits.filter((h) => h.label === 'Crystallize shield')
+      ).toHaveLength(0)
+
+      const plain = play('Mualani E -> Mualani N1', ['Mualani'], { repeats: 1 })
+      const withPu = play('Mualani E PU -> Mualani N1', ['Mualani'], {
+        repeats: 1,
+      })
+      expect(withPu.actions[0].frames).toBe(plain.actions[0].frames)
+    })
+
+    it('guards deep block nesting, quoted condition delimiters, extra bars, emoji slicing, and member helpers', () => {
+      const members = names(['Bennett', 'Xiangling', 'Sucrose'])
+      const deep = `${'{'.repeat(3000)}Bennett E${'}'.repeat(3000)}`
+      expect(parseRotation(deep, members).warnings).toEqual([
+        'blocks nested too deeply (skipped)',
+      ])
+      expect(() => rotationSpans(deep, members)).not.toThrow()
+      expect(namedCharacters(deep, members, members)).toEqual([])
+
+      const quoted = '{if "a:b|c}" == "a:b|c}": Bennett E}'
+      expect(parseRotation(quoted, members).warnings).toEqual([])
+
+      const extraBar = '{if f() > 0: Bennett E | Bennett N1 | Bennett N2}'
+      expect(
+        rotationSpans(extraBar, members)
+          .filter((s) => s.kind === 'unknown')
+          .map((s) => extraBar.slice(s.from, s.to))
+      ).toContain('|')
+
+      const whileBar = '{while f() < 60: Bennett N1 | Bennett E}'
+      expect(
+        rotationSpans(whileBar, members)
+          .filter((s) => s.kind === 'unknown')
+          .map((s) => whileBar.slice(s.from, s.to))
+      ).toContain('|')
+
+      const blockText = '{Xiangling Q? -> Bennett E | Bennett N1}'
+      expect(memberSteps(blockText, members, 'Bennett')).toEqual(['E', 'N1'])
+      expect(
+        swapRotationMembers('{Xiangling Q? -> Bennett E}', members, [
+          { from: 'Bennett', name: 'Sucrose', part: 'E' },
+        ])
+      ).toBe('{Xiangling Q? -> Sucrose E}')
+
+      const emoji = '{Bennett E? (🔥) | Xiangling E}'
+      expect(
+        namedCharacters(emoji, names(['Bennett']), members).map(
+          (c) => c.characterKey
+        )
+      ).toEqual(['Bennett', 'Xiangling'])
     })
   })
 })
