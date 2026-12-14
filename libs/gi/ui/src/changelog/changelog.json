@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.88.2",
+    "date": "2026-12-14",
+    "fixed": [
+      "Vodyanitsa's A4 shows on each hit that spends a Lead Vocal or Chorus stack, with what it adds, in Team optimize and KQM. The Lead Vocal and Chorus switches, which a rotation turns off on every hit (it spends the stacks hit by hit), are no longer listed as off there."
+    ]
+  },
+  {
     "version": "1.88.1",
     "date": "2026-12-14",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.88.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.2) (2026-12-14)
+
+### Fixed
+
+- Vodyanitsa's A4 shows on each hit that spends a Lead Vocal or Chorus stack, with what it adds, in Team optimize and KQM. The Lead Vocal and Chorus switches, which a rotation turns off on every hit (it spends the stacks hit by hit), are no longer listed as off there.
+
 ## [v1.88.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.1) (2026-12-14)
 
 ### Fixed
