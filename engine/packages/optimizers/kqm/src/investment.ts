@@ -163,6 +163,8 @@ export interface InvestResult {
   seconds?: number
   builds: Partial<Record<CharacterKey, KqmBuild>>
   unmet?: boolean
+  /** Who misses a requirement (ER or another stat target) */
+  unmetMembers?: CharacterKey[]
   autoRotation?: string
 }
 
@@ -499,10 +501,14 @@ async function runKqmInvestJob(
     isCancelled,
   })
   if (!found || isCancelled()) return undefined
-  const unmet =
-    Object.values(found.energyRecharge).some(
-      (er) => !!er && er.value + 1e-6 < er.minimum
-    ) || Object.values(found.after.unmet).some((u) => !!u?.length)
+  const shortOfEr = (ck: CharacterKey) => {
+    const er = found.energyRecharge[ck]
+    return !!er && er.value + 1e-6 < er.minimum
+  }
+  const unmetMembers = memberKeys.filter(
+    (ck) => shortOfEr(ck) || !!found.after.unmet[ck]?.length
+  )
+  const unmet = unmetMembers.length > 0
   return {
     team: found.after.total,
     members: found.after.members,
@@ -510,6 +516,7 @@ async function runKqmInvestJob(
       found.played?.rotationTime ?? teamOpt.rotationTime ?? setup.rotationTime,
     builds: found.builds,
     unmet,
+    ...(unmet && { unmetMembers }),
   }
 }
 
@@ -773,12 +780,14 @@ function runInventoryInvestJob(
     extraConditionals,
   })
   if (!evaluated) return undefined
-  const unmet = Object.values(evaluated.unmet).some((u) => !!u?.length)
+  const unmetMembers = memberKeys.filter((ck) => !!evaluated.unmet[ck]?.length)
+  const unmet = unmetMembers.length > 0
   return {
     team: evaluated.total,
     members: evaluated.members,
     seconds,
     builds: {},
     unmet,
+    ...(unmet && { unmetMembers }),
   }
 }
