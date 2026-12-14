@@ -103,6 +103,7 @@ export function KqmEnergyCalculator({
   members,
   kqm,
   gear: gearProp,
+  estimate: prepared,
   settings,
   setSettings: setSettingsProp,
   fromRotation = false,
@@ -115,6 +116,7 @@ export function KqmEnergyCalculator({
   kqm: TeamOptKqm | undefined
   /** Instead of KQM's: the members' constellations and weapons (Team optimize: their own) */
   gear?: EnergyGear
+  estimate?: ReturnType<typeof energyEstimate>
   /** The written rotation fills in the inputs not set by hand */
   fromRotation?: boolean
   settings: TeamOptEnergyCalculator
@@ -183,12 +185,13 @@ export function KqmEnergyCalculator({
   const gear = useMemo(() => gearProp ?? kqmEnergyGear(kqm), [gearProp, kqm])
   const estimate = useMemo(
     () =>
+      prepared ??
       energyEstimate(
         members.map((m) => m.characterKey),
         settings,
         gear
       ),
-    [members, settings, gear]
+    [prepared, members, settings, gear]
   )
   const updateMember = (
     key: CharacterKey,

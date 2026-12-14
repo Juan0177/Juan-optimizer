@@ -11,6 +11,7 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   FrameData,
   RotationAction,
@@ -283,24 +284,24 @@ export function useRotationWriter({
       const beforeTime = before?.rotationTime
       let result: WrittenRotation | undefined
       try {
-        result = await simulateWrittenAsync(
-          {
-            kqm: isKqm,
-            text: appliedText,
-            opener,
-            timing,
-            frameData,
-            team: ownTeam,
-            names,
-            members,
-            database,
-            teamId,
-            gender,
-            openerWarning: (warning) => warning,
-            burstEvery: tabBurstEvery(database, teamId, isKqm),
-          },
-          () => cancelled
-        )
+        const args = {
+          kqm: isKqm,
+          text: appliedText,
+          opener,
+          timing,
+          frameData,
+          team: ownTeam,
+          names,
+          members,
+          database,
+          teamId,
+          gender,
+          openerWarning: (warning: string) => warning,
+          burstEvery: tabBurstEvery(database, teamId, isKqm),
+        }
+        result = isKqm
+          ? (await previewRotation(args, () => cancelled))?.result
+          : await simulateWrittenAsync(args, () => cancelled)
       } catch {
         if (!cancelled) writeStored(database, key, consSig)
         return

@@ -63,11 +63,11 @@ import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
-import { kqmRotationEnergyOf, teamCalculator } from './kqmEnergy'
+import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
 import { kqmResultDps } from './rotationConfirm'
 import { applyWritten } from './rotationReplay'
 import type { RotationSearchBase } from './rotationSearchSource'
-import { kqmReplayOf } from './useKqmRun'
+import { kqmBackgroundReplayOf } from './useKqmRun'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { initStatus, teamOptSolver } from './useTeamOptRun'
 
@@ -238,29 +238,37 @@ function teamScenarioSettings(
 }
 
 /** Build a KQM `TeamOpt` with a scenario's burst cadence & ER calculator applied. */
-function kqmScenarioSettings(
+async function kqmScenarioSettings(
   ctx: ScenarioRunContext,
   scenario: RotationScenario,
-  members: TeamOptMember[]
-): {
-  runTeamOpt: TeamOpt
-  rotationTime?: number
-} {
+  members: TeamOptMember[],
+  signal?: AbortSignal
+): Promise<{ runTeamOpt: TeamOpt; rotationTime?: number }> {
   const { database, gender, i18n, teamId, teamOpt } = ctx
   const keys = members.map((m) => m.characterKey)
   const baseKqm = teamOpt.kqm ?? defaultTeamOptKqm
+  const measure = async (settings: TeamOpt) => {
+    const job = kqmRotationEnergyInBackground(
+      database,
+      gender,
+      i18n,
+      teamId,
+      settings,
+      members,
+      scenario.text,
+      scenario.isBaseline ? undefined : scenario.burstEvery
+    )
+    signal?.addEventListener('abort', job.cancel)
+    try {
+      return await job.result
+    } finally {
+      signal?.removeEventListener('abort', job.cancel)
+    }
+  }
   if (scenario.isBaseline)
     return {
       runTeamOpt: teamOpt,
-      rotationTime: kqmRotationEnergyOf(
-        database,
-        gender,
-        i18n,
-        teamId,
-        teamOpt,
-        members,
-        scenario.text
-      ).rotationTime,
+      rotationTime: (await measure(teamOpt)).rotationTime,
     }
 
   const seedCalc = withScenarioBurstEvery(
@@ -285,16 +293,7 @@ function kqmScenarioSettings(
     },
   }
 
-  const { energy, rotationTime } = kqmRotationEnergyOf(
-    database,
-    gender,
-    i18n,
-    teamId,
-    seedTeamOpt,
-    members,
-    scenario.text,
-    scenario.burstEvery
-  )
+  const { energy, rotationTime } = await measure(seedTeamOpt)
 
   const calc = teamCalculator(
     members,
@@ -327,10 +326,11 @@ function kqmScenarioSettings(
 /**
  * Fast pre-run preview of a scenario: rotation length & auto-calculated ER targets per member.
  */
-export function previewRotationScenario(
+export async function previewRotationScenario(
   ctx: ScenarioRunContext,
-  scenario: RotationScenario
-): ScenarioPreview {
+  scenario: RotationScenario,
+  signal?: AbortSignal
+): Promise<ScenarioPreview> {
   const members = teamOptMembers(ctx.database, ctx.teamId)
   const keys = members.map((m) => m.characterKey)
   try {
@@ -350,10 +350,11 @@ export function previewRotationScenario(
         warnings,
       }
     }
-    const { runTeamOpt, rotationTime } = kqmScenarioSettings(
+    const { runTeamOpt, rotationTime } = await kqmScenarioSettings(
       ctx,
       scenario,
-      members
+      members,
+      signal
     )
     const calc = runTeamOpt.kqm?.energyCalculator
     const erTargets = calc
@@ -1360,7 +1361,7 @@ export async function runRotationScenario(
         error: 'Cancelled',
       }
 
-    const { runTeamOpt } = kqmScenarioSettings(ctx, scenario, members)
+    const { runTeamOpt } = await kqmScenarioSettings(ctx, scenario, members)
     // In fast mode, build a surgical per-member space from the base run's builds & rankings
     // (0 problems for unchanged teammates, 1 problem for ER-only refits, ~4-6 for changed members).
     const spaceLimits =
@@ -1402,6 +1403,15 @@ export async function runRotationScenario(
     const warnings: string[] = []
     let lastReport = 0
     let lastMember: CharacterKey | undefined
+    const player = kqmBackgroundReplayOf(
+      ctx.database,
+      ctx.gender,
+      ctx.i18n,
+      ctx.teamId,
+      runTeamOpt,
+      scenario.text,
+      true
+    )
     const kqmResult = await optimizeTeamKqm({
       builders: kqmBuildWorkers,
       database: ctx.database,
@@ -1412,14 +1422,7 @@ export async function runRotationScenario(
       maxRounds: isFast ? 2 : 3,
       spaceLimits,
       seedScreenedOut,
-      replay: kqmReplayOf(
-        ctx.database,
-        ctx.gender,
-        ctx.i18n,
-        ctx.teamId,
-        runTeamOpt,
-        scenario.text
-      ),
+      replay: player?.replay,
       attackStates: ctx.attackStates,
       skipRankings: true,
       keepWorkers: options?.keepKqmWorkers ?? true,
@@ -1432,7 +1435,7 @@ export async function runRotationScenario(
         lastReport = now
         onStep(kqmLiveStep(ctx.names, step))
       },
-    })
+    }).finally(() => player?.close())
 
     const elapsedSeconds = (performance.now() - startedAt) / 1000
     if (!kqmResult) {

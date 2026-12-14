@@ -532,9 +532,10 @@ function useKqmClicks(
     }
   }, [flush])
   const update = useCallback((change: TeamOptUpdate) => {
+    const { attacks, ...settings } = latest.current.kqm ?? defaultTeamOptKqm
     const draft: TeamOpt = {
       ...latest.current,
-      kqm: structuredClone(latest.current.kqm ?? defaultTeamOptKqm),
+      kqm: { ...structuredClone(settings), attacks },
     }
     const next = change(draft) ?? draft
     latest.current = next

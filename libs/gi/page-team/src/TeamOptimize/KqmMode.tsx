@@ -526,12 +526,10 @@ export function KqmSettings({
   )
   const automaticTargets = useMemo(
     () =>
-      kqmEnergyEstimate(
-        members.map((m) => m.characterKey),
-        automaticCalculator,
-        kqm
-      ).targets,
-    [members, automaticCalculator, kqm]
+      automatic
+        ? calculatorEstimate.targets
+        : kqmEnergyEstimate(memberKeys, automaticCalculator, kqm).targets,
+    [automatic, calculatorEstimate, memberKeys, automaticCalculator, kqm]
   )
   /**
    * Automatic ER: the rotation's targets as it is now, at once (still being worked out: the sync
@@ -1371,6 +1369,7 @@ export function KqmSettings({
               }}
               setFight={automatic ? setFight : undefined}
               settings={shownCalculator}
+              estimate={calculatorEstimate}
               setSettings={(update) => {
                 setCalculatorDraft((previous) =>
                   update(teamCalculator(members, teamOpt, previous))
