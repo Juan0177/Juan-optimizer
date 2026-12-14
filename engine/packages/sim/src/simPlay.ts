@@ -61,6 +61,7 @@ export function createSimPlay(
     notes,
     pendingSkillSpends,
     push,
+    reactions,
     runUntil,
     states,
     warnings,
@@ -104,8 +105,10 @@ export function createSimPlay(
     actionReadyAt,
     cooldownFrames,
     cooldowns,
+    kits,
     pendingSkillSpends,
     push,
+    states,
   })
   const blocks = createRotationBlocks({
     actionReadyAt: ahead.readyAt,
@@ -119,6 +122,7 @@ export function createSimPlay(
     notes,
     noted: (r) => r === Math.min(1, repeats - 1) || keep !== 'middle',
     optionalSkills,
+    reactions,
     skipOptionalBursts,
     skippedOptionalBursts,
     states,
@@ -598,65 +602,55 @@ export function createSimPlay(
     const after = opener ? flat[0] : loopNext || undefined
     let next: (typeof flat)[number] | typeof loopNext | undefined =
       list[i + 1] ?? (alternative ? alternative.next : after)
-    // (a block next, or a "while" block's next round: decided at this action's earliest cancel, as
-    // gcsim's `if` once it can queue, so this action cancels into what plays)
-    if (!alternative && !result.duration) {
-      const at =
-        live.now +
-        Math.min(
-          result.frames,
-          ...Object.values(result.framesInto ?? {}).filter(
-            (n): n is number => n !== undefined
-          )
+    const ctxNow = ctxAt(live.now, characterKey)
+    gearFx.onAction(ctxNow, characterKey, action, result.normalStarts)
+    grandAccord.onCast(ctxNow, characterKey, action.kind)
+    const notifyParty = (f: number, sf: number) => {
+      for (const m of members)
+        kits[m]?.onPartyAction?.(
+          ctxAt(live.now, m),
+          states.get(m),
+          characterKey,
+          action,
+          f,
+          result.normalStarts,
+          sf
         )
-      const ahead = blocks.lookahead(list, i, at, { opener, r }, after)
-      if (ahead) next = ahead.item
+    }
+    const earliestCancel = Math.min(
+      result.frames,
+      ...Object.values(result.framesInto ?? {}).filter((n) => n !== undefined)
+    )
+    const minCancel = Math.min(
+      earliestCancel,
+      result.walkFrames ?? Number.POSITIVE_INFINITY
+    )
+    // (a block next, or a "while" block's next round: settle events up to earliest cancel first)
+    const lookedAhead =
+      !alternative && !result.duration && blocks.needsLookahead(list, i)
+    if (lookedAhead) {
+      notifyParty(result.frames, result.frames + 1)
+      const at = live.now + minCancel
+      runUntil(at, true)
+      next = blocks.lookahead(list, i, at, { opener, r }, after)?.item ?? next
     }
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
-    gearFx.onAction(
-      ctxAt(live.now, characterKey),
-      characterKey,
-      action,
-      result.normalStarts
-    )
-    grandAccord.onCast(ctxAt(live.now, characterKey), characterKey, action.kind)
     let frames = kitFramesInto(result, nextKind)
     let stateFrames = frames
-    // gcsim queues the next item once the action reaches its earliest cancel (CanQueueAfter):
-    // a written wait starts there, and the action after it is held until this one allows it
     if (
       nextKind === 'wait' &&
-      (next?.action?.walk || result.walkFrames !== undefined)
+      (next?.action?.walk ||
+        (result.walkFrames !== undefined && !next?.action?.shard))
     ) {
-      // (a wait that is a walk: it starts at the action's walk cancel and ends it there, as an
-      // action of its own)
       frames = result.walkFrames ?? result.frames
       stateFrames = frames
     } else if (nextKind === 'wait' && !result.duration) {
-      frames = Math.min(
-        result.frames,
-        ...Object.values(result.framesInto ?? {}).filter(
-          (n): n is number => n !== undefined
-        )
-      )
+      frames = earliestCancel
       animationLock = { start: live.now, result, actor: characterKey }
-      // its state (e.g. a normal attack's) lasts through the wait to the animation's end (gcsim
-      // ends it once the time passed exceeds AnimationLength: one frame after)
       stateFrames = Math.max(frames, result.frames) + 1
     }
-    // Notify action watchers before a growing channel runs any events, so Raincutter/Oz
-    // stop observing the previous normal-attack state immediately.
-    for (const m of members)
-      kits[m]?.onPartyAction?.(
-        ctxAt(live.now, m),
-        states.get(m),
-        characterKey,
-        action,
-        frames,
-        result.normalStarts,
-        stateFrames
-      )
+    if (!lookedAhead) notifyParty(frames, stateFrames)
     if (result.duration) {
       for (;;) {
         runUntil(live.now + frames, true)
@@ -729,39 +723,27 @@ export function createSimPlay(
       })
       live.now += swapFrames
       runUntil(live.now, true)
-      kits[live.onField]?.onSwapOut?.(
-        ctxAt(live.now, live.onField),
-        states.get(live.onField)
-      )
-      gearFx.onSwap(
-        live.now,
-        live.onField,
-        result.forcedSwap,
-        ctxAt(live.now, live.onField)
-      )
       const from = live.onField
+      const fromCtx = ctxAt(live.now, from)
+      kits[from]?.onSwapOut?.(fromCtx, states.get(from))
+      gearFx.onSwap(live.now, from, result.forcedSwap, fromCtx)
       live.onField = result.forcedSwap
       refreshGeoResonance(live.now)
-      for (const member of members)
-        kits[member]?.onPartySwap?.(
-          ctxAt(live.now, member),
-          states.get(member),
+      for (const m of members)
+        kits[m]?.onPartySwap?.(
+          ctxAt(live.now, m),
+          states.get(m),
           from,
           live.onField
         )
       live.normalCounter = 0
       swapReadyAt = live.now + FPS
-      const entry = kits[live.onField]?.onSwapIn?.(
-        ctxAt(live.now, live.onField),
-        states.get(live.onField)
-      )
+      const to = live.onField
+      const entry = kits[to]?.onSwapIn?.(ctxAt(live.now, to), states.get(to))
       if (entry) {
-        live.now += kitFramesInto(
-          entry,
-          next?.characterKey === live.onField && next.action
-            ? next.action.kind
-            : 'swap'
-        )
+        const entryNext =
+          next?.characterKey === to && next.action ? next.action.kind : 'swap'
+        live.now += kitFramesInto(entry, entryNext)
         runUntil(live.now, true)
       }
     }

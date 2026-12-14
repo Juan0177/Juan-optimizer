@@ -49,7 +49,21 @@ export function createEnergyPlan({
     characterKey: CharacterKey,
     actions: SimulationResult['actions']
   ) => burstsPlayed(characterKey, actions) + (skipped.get(characterKey) ?? 0)
+  const willSkip = (
+    characterKey: CharacterKey,
+    action: RotationAction,
+    actions: SimulationResult['actions'],
+    fallback: boolean,
+    extraBursts = 0
+  ) =>
+    action.kind === 'burst' &&
+    (!!action.optional || fallback) &&
+    !!energySkips?.[characterKey]?.includes(
+      attempt(characterKey, actions) + extraBursts
+    )
   return {
+    /** Read-only check whether an optional Burst would be skipped for Energy (no counter mutation) */
+    wouldSkip: willSkip,
     /**
      * An optional Burst ("Q?"), or one played as a fallback ("tE/Q"), the replay found short of
      * Energy: left out as one not ready
@@ -58,13 +72,10 @@ export function createEnergyPlan({
       characterKey: CharacterKey,
       action: RotationAction,
       actions: SimulationResult['actions'],
-      fallback: boolean
+      fallback: boolean,
+      extraBursts = 0
     ) {
-      if (
-        action.kind !== 'burst' ||
-        (!action.optional && !fallback) ||
-        !energySkips?.[characterKey]?.includes(attempt(characterKey, actions))
-      )
+      if (!willSkip(characterKey, action, actions, fallback, extraBursts))
         return false
       skipped.set(characterKey, (skipped.get(characterKey) ?? 0) + 1)
       return true
@@ -114,7 +125,10 @@ export function createEnergyPlan({
       characterKey: CharacterKey,
       action: RotationAction,
       actions: SimulationResult['actions'],
-      written: readonly { characterKey: CharacterKey; action: RotationAction }[],
+      written: readonly {
+        characterKey: CharacterKey
+        action: RotationAction
+      }[],
       at: number
     ): { characterKey: CharacterKey; action: RotationAction }[] {
       const counts = energySkills?.[characterKey]

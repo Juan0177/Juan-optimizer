@@ -1,7 +1,10 @@
 import { type GcsimExpr, parseGcsimExpr } from './gcsimScript'
 import type { RotationAction, RotationBlockRef, RotationStep } from './parse'
 import { compactText } from './rotationNodes'
-import { closings } from './rotationSyntax'
+import { closings, quoteEnd } from './rotationSyntax'
+
+/** Blocks nested inside each other at most (guards against stack overflow and O(N·D) blowup) */
+export const MAX_BLOCK_DEPTH = 32
 
 /** A step as read, with its actions as written (a block's: one per step inside it) */
 export interface ReadStep {
@@ -20,13 +23,17 @@ export function blockInside(
   return { inside: t.slice(1, -1) }
 }
 
-/** Where a block's inside has "|" outside brackets */
+/** Where a block's inside has "|" outside brackets and quoted strings */
 export function blockBars(inside: string) {
   const close = closings(inside)
   const bars: number[] = []
   for (let j = 0; j < inside.length; j++) {
     const ch = inside[j]
-    if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j) j = close[j]
+    if (ch === '"') {
+      const q = quoteEnd(inside, j)
+      if (q > j) j = q
+    } else if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j)
+      j = close[j]
     else if (ch === '|') bars.push(j)
   }
   return bars
@@ -50,7 +57,11 @@ export function blockHeaderEnd(inside: string): number | undefined {
   const close = closings(inside)
   for (let j = m[0].length; j < inside.length; j++) {
     const ch = inside[j]
-    if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j) j = close[j]
+    if (ch === '"') {
+      const q = quoteEnd(inside, j)
+      if (q > j) j = q
+    } else if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j)
+      j = close[j]
     else if (ch === ':') return j + 1
   }
   return undefined
@@ -71,22 +82,16 @@ function header(inside: string):
   | undefined {
   const m = /^\s*(if|while)\s+/.exec(inside)
   if (!m) return undefined
-  const close = closings(inside)
-  let colon = -1
-  for (let j = m[0].length; j < inside.length && colon < 0; j++) {
-    const ch = inside[j]
-    if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j) j = close[j]
-    else if (ch === ':') colon = j
-  }
-  if (colon < 0)
+  const end = blockHeaderEnd(inside)
+  if (end === undefined)
     return {
       body: inside.slice(m[0].length),
       problem: `"${m[1]} …" needs ":" after its condition (played as written)`,
     }
-  const condText = inside.slice(m[0].length, colon).trim()
+  const condText = inside.slice(m[0].length, end - 1).trim()
   const cond = parseGcsimExpr(condText)
   return {
-    body: inside.slice(colon + 1),
+    body: inside.slice(end),
     ...(cond
       ? { cond, condText, loop: m[1] === 'while' }
       : {
@@ -114,7 +119,8 @@ export function readBlock(
   ids: { next: number },
   warn: (message: string) => void
 ): ReadStep[] {
-  const written = `{${compactText(inside)}}`
+  const compact = compactText(inside)
+  const written = `{${compact.length > 60 ? `${compact.slice(0, 57)}…` : compact}}`
   const head = header(inside)
   if (head?.problem) warn(`"${written}": ${head.problem}`)
   const parts = branches(head?.body ?? inside)
@@ -133,7 +139,7 @@ export function readBlock(
     ? undefined
     : thenSteps.flatMap((r) => r.step.actions).find(decidesBlock)
   if (!cond && !lead) {
-    if (!head?.problem)
+    if (!head?.problem && (thenSteps.length || !inside.includes('{')))
       warn(
         `"${written}": a block is decided by a Skill or Burst written with "?" before its "|", as "{Xiangling Q? -> Bennett E | Bennett N1}", or by a condition, "{if .airborne: …}" (played as written${elseSteps.length ? ', its "|" part left out' : ''})`
       )

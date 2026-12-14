@@ -206,6 +206,7 @@ export function attackHitData(
     bonusStats,
     ownBonusStats,
     overrides,
+    rolls = false,
   }: {
     attack: TeamOptAttack
     characterKey: CharacterKey
@@ -218,6 +219,8 @@ export function attackHitData(
     ownBonusStats?: boolean
     /** Other builds than the members' own (KQM theorycrafting's: `kqmTeamOverrides`) */
     overrides?: TeamDataOverrides
+    /** Also the hit's damage without and with a CRIT (`AttackHitData.rolls`) */
+    rolls?: boolean
   }
 ): AttackHitData | undefined {
   const members = teamOptMembers(database, teamId)
@@ -260,16 +263,27 @@ export function attackHitData(
   // (the attacker's data with the attack's own layer: the stats shown are the ones its damage
   // takes, never the member's beside them)
   const own = team.data[0]
-  const target = team.child(
-    attackLayer(
-      attack,
-      member.teamChar.hitMode,
-      snapshotFor(characterKey, attack, own, view)
+  const snapshot = snapshotFor(characterKey, attack, own, view)
+  const layered = (hitMode: TeamOptAttack['hitMode']) =>
+    team.child(
+      attackLayer({ ...attack, hitMode }, member.teamChar.hitMode, snapshot)
     )
+  const target = team.child(
+    attackLayer(attack, member.teamChar.hitMode, snapshot)
   )
   const formula = attackFormula(own.display, attack)
   if (!attack.reactionContributors?.length)
-    return { target, hit: formula ? target.get(formula) : undefined }
+    return {
+      target,
+      hit: formula ? target.get(formula) : undefined,
+      ...(rolls &&
+        formula && {
+          rolls: {
+            normal: layered('hit').get(formula).value,
+            crit: layered('critHit').get(formula).value,
+          },
+        }),
+    }
   // (a shared reaction's damage is ranked from each contributor's own data)
   const contributions = reactionContributions(
     view,
@@ -298,10 +312,22 @@ export function attackHitData(
       }
     }
   )
+  // (shared: no contributor's hit a CRIT, or every one's)
+  const ranked = (hitMode: TeamOptAttack['hitMode']) =>
+    team.get(
+      rankedReactionNode(
+        contributions,
+        { ...attack, hitMode },
+        member.teamChar.hitMode
+      )
+    ).value
   return {
     target,
     hit,
     shared: { contributors, own: formula ? target.get(formula) : undefined },
+    ...(rolls && {
+      rolls: { normal: ranked('hit'), crit: ranked('critHit') },
+    }),
   }
 }
 
@@ -319,6 +345,8 @@ export interface AttackHitData {
     contributors: { characterKey: CharacterKey; damage: number }[]
     own: CalcResult | undefined
   }
+  /** With `rolls`: the hit's damage without a CRIT and with one (equal for one that cannot CRIT) */
+  rolls?: { normal: number; crit: number }
 }
 
 /**

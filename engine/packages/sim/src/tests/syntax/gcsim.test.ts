@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { gcsimRotation, looksLikeGcsim } from '../../gcsimRotation'
-import { parseGcsimScript } from '../../gcsimScript'
+import { gcsimRotation } from '../../gcsimRotation'
+import { looksLikeGcsim, parseGcsimScript } from '../../gcsimScript'
 import type { RotationMember } from '../../parse'
 import { parseRotation } from '../../parse'
 import { names, play } from '../kit'
@@ -635,6 +635,239 @@ ${deep}`,
     expect(sim.hits.some((h) => h.characterKey === 'Xiangling')).toBe(true)
     expect(sim.notes.filter((n) => /not|unknown/i.test(n))).toEqual([])
   })
+
+  it('caps huge :count and stops deep else-if chains and nested switches without overflowing', () => {
+    const team = names(['Bennett'])
+    const huge = convert('bennett skill:4294967296;', team)
+    expect(huge.rotation.split(' ').filter((w) => w === 'E')).toHaveLength(100)
+    expect(huge.notes[0]?.text).toMatch(/capped at 100/)
+
+    const elseIf = `if 1 { bennett skill; }${' else if 1 { bennett skill; }'.repeat(5000)}`
+    expect(convert(elseIf, team).notes[0]?.text).toMatch(/nested too deeply/)
+
+    const nestedSwitch = `${'switch { default: '.repeat(3000)}bennett skill;${'}'.repeat(3000)}`
+    expect(convert(nestedSwitch, team).notes[0]?.text).toMatch(
+      /nested too deeply/
+    )
+  })
+
+  it('unrolls static counter bounds on live while loops and keeps nested else branches', () => {
+    const clorinde = convert(
+      'let i = 0; while .clorinde.bolratio >= 1 && i < 3 { clorinde attack:3, skill; i = i + 1; }',
+      names(['Clorinde'])
+    )
+    expect(clorinde.rotation).toBe(
+      '{if .clorinde.bolratio >= 1: Clorinde N3 E} -> {if .clorinde.bolratio >= 1: Clorinde N3 E} -> {if .clorinde.bolratio >= 1: Clorinde N3 E}'
+    )
+    const nestedElse = convert(
+      `if .xiangling.burst.ready {
+  xiangling burst;
+  if .bennett.skill.ready { bennett skill; }
+} else {
+  if .xingqiu.burst.ready { xingqiu burst; }
+}`,
+      names(['Xiangling', 'Bennett', 'Xingqiu'])
+    )
+    expect(nestedElse.rotation).toBe(
+      '{Xiangling Q? -> Bennett E? | Xingqiu Q?}'
+    )
+    expect(nestedElse.notes).toEqual([])
+  })
+
+  it('keeps straight-line scripts ending in a combo loop intact and preserves missing-member notes in while 1', () => {
+    const straight = convert(
+      `zhongli skill[hold=1];
+xingqiu skill, burst;
+for let i = 0; i < 6; i = i + 1 {
+  hutao attack, charge, jump;
+}`,
+      names(['Zhongli', 'Xingqiu', 'HuTao'])
+    )
+    expect(straight.opener).toBe('')
+    expect(straight.rotation).toBe(
+      'Zhongli hE -> Xingqiu E Q -> HuTao N1 CA J N1 CA J N1 CA J N1 CA J N1 CA J N1 CA J -> Zhongli'
+    )
+
+    const missing = convert(
+      'while 1 { raiden skill; bennett burst; }',
+      names(['Bennett', 'Xiangling'])
+    )
+    expect(missing.notes).toEqual([
+      {
+        line: 1,
+        text: '"raiden" is not in this team: its actions are left out',
+      },
+    ])
+  })
+
+  it('handles lexical scoping, fn globals/returns, config word variables, and value-less switch cases', () => {
+    const ben = names(['Bennett'])
+    expect(
+      convert(
+        'let x = 0; if .bennett.skill.ready { x = 1; bennett skill; } else { if x == 1 { bennett burst; } else { bennett attack; } }',
+        ben
+      ).rotation
+    ).toBe('Bennett E?/N1')
+
+    expect(
+      convert(
+        'let c = 0; fn step() { c = c + 1; if c == 2 { bennett burst; } else { bennett skill; } } for let i = 0; i < 3; i = i + 1 { step(); }',
+        ben
+      ).rotation
+    ).toBe('Bennett E Q')
+
+    expect(
+      convert(
+        'fn hits() { return 3; } bennett attack:2; if hits() == 3 { bennett burst; }',
+        ben
+      ).rotation
+    ).toBe('Bennett N2 Q')
+
+    expect(
+      convert(
+        'for let i = 0; i < 2; i = i + 1 { bennett skill; for let i = 0; i < 3; i = i + 1 { bennett attack; } }',
+        ben
+      ).rotation
+    ).toBe('Bennett E N3')
+
+    expect(
+      convert(
+        'let target = 0;\ntarget = target + 1;\nif target == 1 { bennett burst; }',
+        ben
+      ).rotation
+    ).toBe('Bennett Q')
+
+    expect(convert('options swap_delay=12\nbennett burst;', ben).rotation).toBe(
+      'Bennett Q'
+    )
+
+    expect(convert('switch { case 0, 1: bennett burst; }', ben).rotation).toBe(
+      'Bennett Q'
+    )
+
+    expect(
+      convert('switch { default: bennett attack; case 1: bennett burst; }', ben)
+        .rotation
+    ).toBe('Bennett Q')
+  })
+
+  it('preserves waits and pickups around blocks, guards invalid action params, and recognizes extra syntax & aliases', () => {
+    const team = names(['Bennett', 'Xiangling', 'Zhongli'])
+    expect(
+      convert(
+        'wait(30); if .bennett.skill.ready { bennett attack; } xiangling skill;',
+        team
+      ).rotation
+    ).toBe(
+      'Bennett W30f -> {if .bennett.skill.ready: Bennett N1} -> Xiangling E -> Bennett'
+    )
+    expect(
+      convert(
+        'bennett skill; if !.bennett.burst.ready { wait(30); } xiangling skill;',
+        team
+      ).rotation
+    ).toBe(
+      'Bennett E -> {if !.bennett.burst.ready: Bennett W30f} -> Xiangling E -> Bennett'
+    )
+    expect(
+      convert(
+        'zhongli skill; if .zhongli.burst.ready { zhongli burst; } pick_up_crystallize("pyro"); xiangling skill;',
+        team
+      ).rotation
+    ).toBe('Zhongli E Q? PU[pyro] -> Xiangling E -> Zhongli')
+
+    expect(convert('bennett attack:45;', names(['Bennett'])).rotation).toBe(
+      'Bennett N20 N20 N5'
+    )
+    expect(
+      convert('sandrone charge[beams=n];', names(['Sandrone'])).rotation
+    ).toBe('Sandrone CA')
+    expect(convert('chasca aim[bullets=n];', names(['Chasca'])).rotation).toBe(
+      'Chasca CA'
+    )
+    expect(
+      convert('bennett skill; wait(0.4);', names(['Bennett'])).rotation
+    ).toBe('Bennett E W1f')
+    expect(
+      convert('bennett skill; wait(1e309);', names(['Bennett'])).rotation
+    ).toBe('Bennett E')
+    expect(convert('bennett wait[f=-10];', names(['Bennett'])).rotation).toBe(
+      ''
+    )
+
+    expect(
+      convert(
+        '/* block comment */ print("a\\"b"); bennett skill:2[hold=1];',
+        names(['Bennett'])
+      ).rotation
+    ).toBe('Bennett hE hE')
+    expect(
+      convert(
+        'let i = 0; for ; i < 2; i = i + 1 { bennett skill; }',
+        names(['Bennett'])
+      ).rotation
+    ).toBe('Bennett E')
+    expect(
+      convert(
+        'shinobu skill; miko skill; benny burst;',
+        names(['KukiShinobu', 'YaeMiko', 'Bennett'])
+      ).rotation
+    ).toBe('KukiShinobu E -> YaeMiko E -> Bennett Q -> KukiShinobu')
+    expect(
+      convert('if .hu_tao.hpratio < 0.5 { hu_tao skill; }', names(['HuTao']))
+        .rotation
+    ).toBe('{if .hu_tao.hpratio < 0.5: HuTao E}')
+  })
+})
+
+describe('gcsim variables set by a branch on the fight', () => {
+  it('reads one value for every later "if", noted, so exclusive parts never play together', () => {
+    const members = names(['Fischl', 'RaidenShogun'])
+    const r = convert(
+      `let i=1;
+for let r=0; r<4; r=r+1 {
+  if .fischl.skill.ready {
+    fischl skill;
+    i=0;
+  } else {
+    i=1;
+  }
+  if i == 0 {
+    fischl burst;
+  }
+  if i == 1 {
+    fischl attack;
+  }
+  raiden skill;
+}`,
+      members
+    )
+    // (the first branch's value, i = 0: the Burst plays, the attack does not)
+    expect(r.rotation).toMatch(/^Fischl E\? Q -> /)
+    expect(r.rotation).not.toMatch(/N1/)
+    expect(r.notes.map((n) => n.line)).toEqual([9, 12])
+    expect(r.notes[0].text).toMatch(/^if i == 0: /)
+  })
+
+  it('notes a loop whose counter such a branch set', () => {
+    const r = convert(
+      `for let i=0; i<4; i=i+1 {
+  kinich skill;
+  for let j=0; j < 1; {
+    if .kinich.nightsoul.points == 20 {
+      kinich skill[hold=1];
+      j = j + 1;
+    }
+    kinich attack;
+  }
+  kinich burst;
+}`,
+      names(['Kinich'])
+    )
+    expect(r.notes.map((n) => n.text)).toContain(
+      'for j < 1: j as set where the fight\'s earlier "if" holds'
+    )
+  })
 })
 
 describe('gcsim script', () => {
@@ -659,6 +892,8 @@ describe('looksLikeGcsim', () => {
     expect(
       looksLikeGcsim('for let i = 0; i < 4; i = i + 1 {\n  raiden skill;\n}')
     ).toBe(true)
+    expect(looksLikeGcsim('while 1 { xiangling skill; }')).toBe(true)
+    expect(looksLikeGcsim('while 1 { xiangling skill }')).toBe(true)
   })
   it('is not gcsim', () => {
     expect(looksLikeGcsim('Bennett E -> Xiangling Q N3')).toBe(false)

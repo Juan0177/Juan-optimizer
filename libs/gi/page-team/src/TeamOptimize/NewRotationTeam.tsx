@@ -30,6 +30,23 @@ import { createRotationTeam } from './rotationTeam'
 import { hairline, tokens, type } from './ui'
 
 const TEAM_SIZE = 4
+const isTraveler = (k: CharacterKey) => k.startsWith('Traveler')
+
+function dedupeCharacters(keys: readonly CharacterKey[]): CharacterKey[] {
+  const seen = new Set<CharacterKey>()
+  let traveler = false
+  const out: CharacterKey[] = []
+  for (const k of keys) {
+    if (seen.has(k)) continue
+    if (isTraveler(k)) {
+      if (traveler) continue
+      traveler = true
+    }
+    seen.add(k)
+    out.push(k)
+  }
+  return out
+}
 
 /** Every character's name in the player's language: names in a rotation outside the team */
 export function useEveryoneNames(): RotationMember[] {
@@ -164,7 +181,9 @@ export function NewRotationTeamDialog({
   const { gender } = useDBMeta()
   const navigate = useNavigate()
   const titleId = useId()
-  const [chosen, setChosen] = useState<CharacterKey[]>(() => [...characters])
+  const [chosen, setChosen] = useState<CharacterKey[]>(() =>
+    dedupeCharacters(characters)
+  )
   const [name, setName] = useState('')
   const [placeholder] = useState(() => database.teams.newName())
   const [busy, setBusy] = useState(false)
@@ -193,20 +212,33 @@ export function NewRotationTeamDialog({
         .map((c) => nameIn(names, c.characterKey)),
     [rotation, members, names]
   )
+  const hasTraveler = chosen.some(isTraveler)
   const addable = [...new Set([...characters, ...team])].filter(
-    (k) => !chosen.includes(k)
+    (k) => !chosen.includes(k) && !(hasTraveler && isTraveler(k))
   )
   const over = chosen.length - TEAM_SIZE
-  const ready = !!chosen.length && over <= 0 && !!rotation.text.trim() && !busy
+  const ready =
+    !!chosen.length &&
+    over <= 0 &&
+    !!(rotation.text.trim() || rotation.opener.trim()) &&
+    !busy
   const create = async () => {
     setBusy(true)
     setFailed(false)
-    const teamId = await createRotationTeam(database, chosen, {
-      name,
-      ...rotation,
-      i18n,
-      gender,
-    })
+    let teamId = ''
+    try {
+      const effective = rotation.text.trim()
+        ? rotation
+        : { text: rotation.opener, opener: '' }
+      teamId = await createRotationTeam(database, chosen, {
+        name,
+        ...effective,
+        i18n,
+        gender,
+      })
+    } catch {
+      teamId = ''
+    }
     if (!teamId) {
       setBusy(false)
       setFailed(true)

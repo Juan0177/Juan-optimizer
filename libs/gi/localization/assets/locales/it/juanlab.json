@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Aggiornamento a Stellar Optimizer 1.89.0",
+        "summary": "Arriva Stellar Optimizer 1.89.0: i backup del database pesano circa un quinto, il download dei colpi ha le colonne del danno senza e con CRIT, e l'importazione da gcsim e la ricerca delle rotazioni sono più precise.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Il **download dei colpi** ha due colonne in più: il danno di ogni colpo senza CRIT e con CRIT, accanto al danno medio."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "I **backup del database** (Impostazioni → Scarica o Copia) pesano circa un quinto: gli attacchi salvati di ogni squadra vengono scritti in modo compatto, senza perdere niente. I backup vecchi si caricano come prima e Genshin Optimizer importa anche quelli nuovi.",
+              "**Importa da gcsim** più fedele: le condizioni dei blocchi vedono gli eventi della lotta fino al momento giusto (il Legame vitale di Clorinde dopo il suo ultimo colpo), le variabili `let` dentro un ramo restano nel ramo, attese e raccolte attorno ai blocchi restano al loro posto e le config molto annidate o lunghe non bloccano più l'importazione. Un link incollato si carica dopo una breve pausa mentre scrivi, e una config troppo lunga viene accorciata per starci."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Cerca rotazioni rispetta i suoi interruttori: con Ordine o Ritorni in campo spenti non propone più rotazioni in un altro ordine o con membri che tornano in campo.",
+              "**Beta 7.4**: i buff di un colpo mostrano cosa aggiunge il Grande Patto quando è attivo per due membri (come lo gioca KQM); prima finivano entrambi in «Nessun effetto su questo attacco», anche se il danno lo contava già.",
+              "L'abilità passiva A4 di Vodyanitsa compare sui colpi che consumano una carica di «Lead Vocal» o «Chorus», con quanto aggiunge, in Ottimizza squadra e in KQM; gli interruttori di «Lead Vocal» e «Chorus», che la rotazione spegne colpo per colpo, non risultano più spenti.",
+              "Nel download dei colpi il danno di ogni colpo si chiama «Average damage» (danno medio): il danno atteso contando i CRIT alla loro probabilità, tra le colonne senza CRIT e con CRIT. Il report Markdown riporta la formula.",
+              "La nuova squadra creata da una rotazione non mette più due Viaggiatori, e si può creare anche quando la rotazione ha solo l'apertura."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il nuovo testo dell'importazione da gcsim (config accorciata, 1 testo) è in italiano; le intestazioni dentro i file scaricati restano in inglese come in Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Aggiornamento a Stellar Optimizer 1.87.1",
         "summary": "Arriva Stellar Optimizer 1.87.1: si possono scaricare tutti i colpi di una rotazione come foglio di calcolo o report di testo, e le squadre con Chongyun C6 vengono simulate molto più velocemente.",
         "sections": [

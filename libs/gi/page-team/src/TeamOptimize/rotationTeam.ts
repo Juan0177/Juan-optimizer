@@ -28,7 +28,7 @@ export async function createRotationTeam(
     gender: GenderKey
   }
 ): Promise<string> {
-  if (!members.length) return ''
+  if (!members.length || members.length > 4) return ''
   const loadoutData = members.map((characterKey): LoadoutDatum => {
     database.chars.getWithInitWeapon(characterKey)
     return {
@@ -48,7 +48,10 @@ export async function createRotationTeam(
     teamOpt: { ...initTeamOpt(), onField: members[0] },
     lastEdit: Date.now(),
   })
-  if (!teamId) return ''
+  if (!teamId) {
+    for (const d of loadoutData) database.teamChars.remove(d.teamCharId)
+    return ''
+  }
   for (const kqm of [false, true]) {
     setWrittenRotation(database, rotationIdOf(teamId, kqm), {
       text,

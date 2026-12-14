@@ -11,7 +11,8 @@ export {
 export { burstCycle, everyNthBursts, MAX_LOOPS } from './everyNth'
 export { isFrostbreathReaction } from './frostbreath'
 export type { GcsimConversion, GcsimNote } from './gcsimRotation'
-export { gcsimRotation, looksLikeGcsim } from './gcsimRotation'
+export { gcsimRotation } from './gcsimRotation'
+export { looksLikeGcsim } from './gcsimScript'
 export {
   GEAR_KEYS,
   playsOwnRotation,

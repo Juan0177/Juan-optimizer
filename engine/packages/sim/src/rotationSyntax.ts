@@ -53,6 +53,15 @@ const REPEAT_GLUED = /(\d+)(?=[a-z])/iy
 const SETTING_ONLY =
   /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo)\s*$|[a-z_]+\s*=)/i
 
+/** Closing `"` of a double-quoted string at `at` on the same line (-1: unclosed) */
+export function quoteEnd(s: string, at: number) {
+  for (let j = at + 1; j < s.length && s[j] !== '\n'; j++) {
+    if (s[j] === '\\' && j + 1 < s.length && s[j + 1] !== '\n') j++
+    else if (s[j] === '"') return j
+  }
+  return -1
+}
+
 /**
  * Each "(" and "[" with its closing one, both ways (-1: none), in one pass; one left open inside
  * another stays unmatched ("(note [) -> …]": the "[" closes nothing after the note)
@@ -62,6 +71,11 @@ export function closings(s: string) {
   const open: number[] = []
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
+    if (c === '"') {
+      const q = quoteEnd(s, i)
+      if (q > i) i = q
+      continue
+    }
     if (c === '(' || c === '[' || c === '{') open.push(i)
     else if (c === ')' || c === ']' || c === '}') {
       const want = c === ')' ? '(' : c === ']' ? '[' : '{'

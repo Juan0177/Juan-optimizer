@@ -1,12 +1,24 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { type RotationMember, stepHead, writtenParts } from './parse'
-import { blockBars, blockHeaderEnd, blockInside } from './rotationBlocks'
+import {
+  blockBars,
+  blockHeaderEnd,
+  blockInside,
+  MAX_BLOCK_DEPTH,
+} from './rotationBlocks'
 
 /** A block's steps as plain steps: its condition left out, its branches one after the other */
 function blockSteps(inside: string) {
   const body = inside.slice(blockHeaderEnd(inside) ?? 0)
-  const bars = new Set(blockBars(body))
-  return [...body].map((ch, i) => (bars.has(i) ? '->' : ch)).join('')
+  const bars = blockBars(body)
+  if (!bars.length) return body
+  let out = ''
+  let at = 0
+  for (const b of bars) {
+    out += `${body.slice(at, b)}->`
+    at = b + 1
+  }
+  return out + body.slice(at)
 }
 
 /**
@@ -23,19 +35,20 @@ export function namedCharacters(
   const found = new Map<CharacterKey, boolean>()
   const isMember = (key: CharacterKey) =>
     members.some((m) => m.characterKey === key)
-  const read = (t: string) => {
+  const read = (t: string, depth: number) => {
+    if (depth >= MAX_BLOCK_DEPTH) return
     const { s, parts } = writtenParts(t, members)
     for (const p of parts) {
       const part = s.slice(p.notesTo ?? p.from, p.to)
       const block = blockInside(part)
       if (block) {
-        if ('inside' in block) read(blockSteps(block.inside))
+        if ('inside' in block) read(blockSteps(block.inside), depth + 1)
         continue
       }
       const key = p.head?.characterKey ?? stepHead(part, everyone)?.characterKey
       if (key && !found.has(key)) found.set(key, isMember(key))
     }
   }
-  read(text)
+  read(text, 0)
   return [...found].map(([characterKey, member]) => ({ characterKey, member }))
 }

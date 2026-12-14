@@ -4,6 +4,38 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.89.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.89.0) (2026-12-14)
+
+### Improved
+
+- Database backups (Settings → Download or Copy) are about a fifth of the size: each team's saved attacks are written compactly, with nothing left out. Older backups load as before, and Genshin Optimizer still imports the new ones.
+
+### Fixed
+
+- The hit download calls its per-hit damage "Average damage": the expected damage with CRITs counted at their rate, which falls between the Non-CRIT and CRIT damage columns. The Markdown file gives the formula.
+
+## [v1.88.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.2) (2026-12-14)
+
+### Fixed
+
+- Vodyanitsa's A4 shows on each hit that spends a Lead Vocal or Chorus stack, with what it adds, in Team optimize and KQM. The Lead Vocal and Chorus switches, which a rotation turns off on every hit (it spends the stacks hit by hit), are no longer listed as off there.
+
+## [v1.88.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.1) (2026-12-14)
+
+### Fixed
+
+- 7.4 beta: a hit's buffs show what Grand Accord adds to it. With two members' Grand Accord on (as KQM plays it), both were listed under "No effect on this attack", though the damage already counted it.
+
+## [v1.88.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.0) (2026-12-14)
+
+### New
+
+- The hit download has two more columns: each hit's damage without a CRIT and with one, next to its expected damage.
+
+### Fixed
+
+- Search rotations keeps to its switches: with Order or Coming back off, it no longer offers rotations in another order or with members coming back.
+
 ## [v1.87.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.87.1) (2026-12-14)
 
 ### Improved

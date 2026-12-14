@@ -18,6 +18,13 @@ describe('gcsim share links', () => {
       key: 'kqm-12ab',
     })
     expect(
+      gcsimLinkOf('https://sim.kqm.gg/v3/viewer/share/kqm-v3_id')
+    ).toMatchObject({
+      site: 'kqm',
+      key: 'kqm-v3_id',
+      host: 'sim.kqm.gg',
+    })
+    expect(
       gcsimLinkOf('https://db.kqm.gg/db/kqm-f5bbfb3f-8750-464f-90f7')
     ).toMatchObject({ site: 'kqmdb', key: 'kqm-f5bbfb3f-8750-464f-90f7' })
     // (a link inside a config, another site, or no key: no link)
@@ -74,5 +81,29 @@ describe('gcsim share links', () => {
     expect(
       await fetchGcsimConfig(gcsimLinkOf('https://db.kqm.gg/db/kqm-x')!)
     ).toEqual({ error: 'not_found' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('rate limited', { status: 429 }))
+    )
+    expect(
+      await fetchGcsimConfig(gcsimLinkOf('https://db.kqm.gg/db/kqm-x')!)
+    ).toEqual({ error: 'busy' })
+    const big = 'bennett attack;\n'.repeat(15_000)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ data: [{ _id: 'kqm-big', config: big }] })
+          )
+      )
+    )
+    const clipped = await fetchGcsimConfig(
+      gcsimLinkOf('https://db.kqm.gg/db/kqm-big')!
+    )
+    expect('config' in clipped && clipped.truncated).toBe(true)
+    expect('config' in clipped && clipped.config.length).toBeLessThanOrEqual(
+      200_000
+    )
   })
 })

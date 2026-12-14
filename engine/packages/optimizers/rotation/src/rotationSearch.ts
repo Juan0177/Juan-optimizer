@@ -12,7 +12,12 @@ import type { RotationCandidate, RotationScore } from './rotationCandidate'
 import { candidateRank, samePlay } from './rotationCandidate'
 import type { RotationDiagnostics } from './rotationDiagnostics'
 import { rotationDiagnostics } from './rotationDiagnostics'
-import { diverseBeam, rotationPlan, simplestFirst } from './rotationDiversity'
+import {
+  diverseBeam,
+  rotationPlan,
+  simplestFirst,
+  withinKinds,
+} from './rotationDiversity'
 import type { RotationEditKinds } from './rotationEdits'
 import {
   allRotationEdits,
@@ -436,10 +441,13 @@ export async function searchRotations({
   const endedNow = () => (isCancelled() ? 'cancelled' : 'time')
   let ended: RotationSearchResult['ended'] = 'rounds'
   const firstTexts = await unseen([
-    ...starts.map((text) => ({
-      steps: rotationWords(text, members),
-      guarded: false,
-    })),
+    // (a start is a move too: only one within what the search may change)
+    ...starts.flatMap((text) => {
+      const steps = rotationWords(text, members)
+      return withinKinds(seedSteps, steps, kinds)
+        ? [{ steps, guarded: false }]
+        : []
+    }),
     ...movesOf(start, seedDiagnostics).map((steps) => ({
       steps,
       guarded: true,

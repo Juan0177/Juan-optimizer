@@ -9,7 +9,11 @@ import {
   rotationPlan,
   simplestFirst,
 } from '../rotationDiversity'
-import { allRotationEdits, rotationEdits } from '../rotationEdits'
+import {
+  allRotationEdits,
+  type RotationEditKinds,
+  rotationEdits,
+} from '../rotationEdits'
 import {
   buffOrderMove,
   cadenceMoves,
@@ -295,5 +299,45 @@ describe('the first round: the starts and the diagnosed moves', () => {
     expect(played).toContain('Bennett E Q? -> HuTao E 3[N2 CA] Q')
     expect(result.best[0].dps).toBe(110)
     expect(reports.some((p) => p.stage === 'climb')).toBe(true)
+  })
+
+  it('plays only the starts that change what the search may change', async () => {
+    const played = async (kinds: Partial<RotationEditKinds>) => {
+      const texts = new Set<string>()
+      await searchRotations({
+        seed: 'Bennett E Q -> HuTao E 3[N2 CA] Q',
+        starts: [
+          'HuTao E 3[N2 CA] Q -> Bennett E Q',
+          'Bennett E Q -> HuTao E 4[N2 CA] Q',
+          'Bennett E Q -> HuTao E 3[N2 CA] Q -> Bennett E',
+          'Bennett Q -> HuTao E 3[N2 CA] Q',
+        ],
+        members,
+        score: async (list) => {
+          for (const t of list) texts.add(t)
+          return score(list)
+        },
+        deadline: Date.now() + 60_000,
+        maxRounds: 1,
+        kinds: { ...allRotationEdits, ...kinds },
+      })
+      return texts
+    }
+    // (player report: Order switched off, the search still offered another order)
+    const noOrder = await played({ order: false, visits: false })
+    expect(noOrder).not.toContain('HuTao E 3[N2 CA] Q -> Bennett E Q')
+    expect(noOrder).not.toContain(
+      'Bennett E Q -> HuTao E 3[N2 CA] Q -> Bennett E'
+    )
+    expect(noOrder).toContain('Bennett E Q -> HuTao E 4[N2 CA] Q')
+    const onlyOrder = await played({
+      visits: false,
+      attacks: false,
+      actions: false,
+      cadence: false,
+    })
+    expect(onlyOrder).toContain('HuTao E 3[N2 CA] Q -> Bennett E Q')
+    expect(onlyOrder).not.toContain('Bennett E Q -> HuTao E 4[N2 CA] Q')
+    expect(onlyOrder).not.toContain('Bennett Q -> HuTao E 3[N2 CA] Q')
   })
 })

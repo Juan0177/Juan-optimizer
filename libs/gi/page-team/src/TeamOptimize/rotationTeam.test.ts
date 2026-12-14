@@ -45,4 +45,30 @@ describe('createRotationTeam', () => {
     })
     expect(database.teams.get(teamId)?.name).toBe(expected)
   })
+
+  it('rejects teams with more than 4 members and cleans up orphan teamChars if creation fails', async () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    expect(
+      await createRotationTeam(
+        database,
+        ['Furina', 'Bennett', 'Xiangling', 'Xingqiu', 'Sucrose'],
+        { name: '', text: 'Furina E', opener: '', i18n, gender: 'F' }
+      )
+    ).toBe('')
+    expect(database.teamChars.keys).toHaveLength(0)
+
+    const origNew = database.teams.new.bind(database.teams)
+    database.teams.new = () => ''
+    expect(
+      await createRotationTeam(database, ['Furina', 'Bennett'], {
+        name: '',
+        text: 'Furina E',
+        opener: '',
+        i18n,
+        gender: 'F',
+      })
+    ).toBe('')
+    expect(database.teamChars.keys).toHaveLength(0)
+    database.teams.new = origNew
+  })
 })

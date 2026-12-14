@@ -5,6 +5,7 @@ import type { IGO } from '../exim'
 import van from '../Van_2025-07-16_19-59-13.json'
 import type { TeamOpt } from './TeamOpt'
 import { initTeamOpt } from './TeamOpt'
+import { unpackTeamAttacks } from './teamExportPack'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
 
 /** A team's fields (`id` is the cache's), as before Team Optimize */
@@ -810,10 +811,14 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     )
     const again = second.exportGOOD()
     expect(again['teams']).toEqual(exported['teams'])
-    const roundTripped = (again['teams'] as { teamOpt?: TeamOpt }[]).find(
-      (t) => t.teamOpt
-    )?.teamOpt
-    expect(roundTripped).toEqual(teamOpt)
+    expect(second.teams.get(teamId)!.teamOpt).toEqual(teamOpt)
+    // (the export holds the attack lists packed beside the settings: the same once unpacked)
+    const team = (exported['teams'] as { id: string }[]).find(
+      (t) => t.id === teamId
+    )
+    expect(unpackTeamAttacks(team) as { teamOpt?: TeamOpt }).toMatchObject({
+      teamOpt,
+    })
   })
 
   it('keeps a team build count of 2 to 5 only (absent: 1, never stored)', () => {

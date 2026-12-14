@@ -2709,6 +2709,7 @@
       "link": {
         "loading": "Carico la config da {{host}}…",
         "loaded": "La config da {{host}}, caricata nel riquadro",
+        "loadedTruncated": "La config da {{host}}, caricata nel riquadro (accorciata per starci)",
         "notFound": "Nessuna simulazione a quel link su {{host}} (un link condiviso può scadere).",
         "busy": "Troppi link caricati in questo momento: riprova tra un minuto.",
         "failed": "Impossibile raggiungere {{host}}. Riprova, oppure incolla direttamente la config.",

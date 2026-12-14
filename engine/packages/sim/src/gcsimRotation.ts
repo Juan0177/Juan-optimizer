@@ -1,10 +1,33 @@
 import { actionWords, shortText } from './gcsimActions'
 import { GCSIM_NAMES, type GcsimName, gcsimFound } from './gcsimNames'
+import {
+  actionActors,
+  bodyActs,
+  bodyHasBurst,
+  cloneScope,
+  createScope,
+  evalBinaryOp,
+  evalBuiltinCall,
+  foldExpr,
+  type GcsimScope,
+  getVar,
+  hasLiveField,
+  isWaitsOnly,
+  joinAnd,
+  leavesLoop,
+  liveTextOf,
+  loopVariesByPass,
+  maskScope,
+  mergeScopes,
+  mutatedVars,
+  readsAny,
+  setVar,
+  splitAnd,
+  waitsForCooldown,
+} from './gcsimScope'
 import { type GcsimExpr, type GcsimStmt, parseGcsimScript } from './gcsimScript'
 import { type Item, textOf, toSteps } from './gcsimSteps'
-import { kitModels } from './kits'
 import type { RotationMember } from './parse'
-import { gcsimFieldRead } from './simConditions'
 
 export interface GcsimNote {
   line?: number
@@ -25,24 +48,9 @@ export interface GcsimConversion {
   names: GcsimName[]
 }
 
-/**
- * Whether pasted text is gcsim rather than a written rotation: a config's character lines
- * ("xiangling char …", "xiangling add …") or an action line ("xiangling skill, attack:3;")
- */
-export function looksLikeGcsim(text: string) {
-  return (
-    /^\s*\w+\s+(?:char|add)\s+\w/m.test(text) ||
-    /^\s*\w+\s+(?:skill|burst|attack|charge|high_plunge|low_plunge|aim|dash|jump|walk|swap)\b[^\n]*;/m.test(
-      text
-    )
-  )
-}
-
 type Check = { member: RotationMember; action: 'Q' | 'E'; negated: boolean }
 type Condition = boolean | Check | undefined
-
 type Flow = 'normal' | 'break' | 'continue' | 'return'
-type Env = Map<string, number | undefined>
 type Fn = { params: string[]; body: GcsimStmt[] }
 
 /** Calls that only set up gcsim's scene (positions, logging): left out without a note */
@@ -66,64 +74,43 @@ const norm = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '')
 
-/** Whether a loop's body leaves it early (break, continue, return): no "while" block for it */
-function leaves(body: GcsimStmt[]): boolean {
-  return body.some((s) => {
-    switch (s.kind) {
-      case 'break':
-      case 'continue':
-      case 'return':
-        return true
-      case 'if':
-        return leaves(s.body) || leaves(s.otherwise)
-      case 'block':
-        return leaves(s.body)
-      case 'switch':
-        return s.cases.some((c) => leaves(c.body))
-      default:
-        return false
-    }
-  })
-}
-
-/** A condition on a cooldown or readiness (".x.skill.cd > 0", "!.x.swap.ready") */
-function waitsForCooldown(e: GcsimExpr): boolean {
-  switch (e.kind) {
-    case 'field':
-      return ['ready', 'cd'].includes(e.path.at(-1)!)
-    case 'unary':
-      return waitsForCooldown(e.arg)
-    case 'binary':
-      return waitsForCooldown(e.left) || waitsForCooldown(e.right)
-    default:
-      return false
-  }
-}
-
 class Player {
   readonly notes: GcsimNote[] = []
+  private readonly noteKeys = new Set<string>()
+  private readonly missingNoted = new Set<string>()
   readonly names = new Map<string, Omit<GcsimName, 'written'>>()
   readonly fns = new Map<string, Fn>()
+  readonly root: GcsimScope = createScope()
+  activeMember: RotationMember | undefined
+  private readonly assumed = new Set<string>()
   private steps = 0
   private depth = 0
+  private retValue: number | undefined
 
   constructor(private readonly members: readonly RotationMember[]) {}
 
   note(line: number | undefined, text: string) {
-    if (!this.notes.some((n) => n.line === line && n.text === text))
-      this.notes.push({ line, text })
+    const key = `${line ?? ''}|${text}`
+    if (this.noteKeys.has(key)) return
+    this.noteKeys.add(key)
+    this.notes.push({ line, text })
   }
 
-  member(written: string, line: number): RotationMember | undefined {
+  takeNotes(): GcsimNote[] {
+    this.noteKeys.clear()
+    this.missingNoted.clear()
+    return this.notes.splice(0)
+  }
+
+  private findMember(written: string): RotationMember | undefined {
     const name = norm(written)
     const key = GCSIM_NAMES[name]
-    const found =
+    return (
       (key && this.members.find((m) => m.characterKey === key)) ||
       this.members.find(
         (m) => m.characterKey.toLowerCase() === name || norm(m.name) === name
       ) ||
       (() => {
-        // (a name's start, as the writer reads one: "xilo", "furi")
         if (name.length < 3) return undefined
         const starts = this.members.filter(
           (m) =>
@@ -132,79 +119,61 @@ class Player {
         )
         return starts.length === 1 ? starts[0] : undefined
       })()
-    if (!this.names.has(written)) {
-      this.names.set(written, gcsimFound(name, found?.characterKey))
-      if (!found)
-        this.note(
-          line,
-          `"${written}" is not in this team: its actions are left out`
-        )
+    )
+  }
+
+  member(written: string, line: number): RotationMember | undefined {
+    const found = this.findMember(written)
+    if (!this.names.has(written))
+      this.names.set(written, gcsimFound(norm(written), found?.characterKey))
+    if (!found && !this.missingNoted.has(written)) {
+      this.missingNoted.add(written)
+      this.note(
+        line,
+        `"${written}" is not in this team: its actions are left out`
+      )
     }
     return found
   }
 
-  value(e: GcsimExpr, env: Env): number | undefined {
+  value(e: GcsimExpr, scope: GcsimScope): number | undefined {
     switch (e.kind) {
       case 'number':
         return e.value
       case 'ident':
-        return env.get(e.name)
+        return getVar(scope, e.name)
       case 'unary': {
-        const v = this.value(e.arg, env)
+        const v = this.value(e.arg, scope)
         if (v === undefined) return undefined
         return e.op === '!' ? (v ? 0 : 1) : -v
       }
       case 'binary': {
-        const l = this.value(e.left, env)
+        const l = this.value(e.left, scope)
         if (e.op === '&&' && l === 0) return 0
         if (e.op === '||' && l !== undefined && l !== 0) return 1
-        const r = this.value(e.right, env)
+        const r = this.value(e.right, scope)
         if (e.op === '&&' && r === 0) return 0
         if (e.op === '||' && r !== undefined && r !== 0) return 1
         if (l === undefined || r === undefined) return undefined
-        switch (e.op) {
-          case '+':
-            return l + r
-          case '-':
-            return l - r
-          case '*':
-            return l * r
-          case '/':
-            return r === 0 ? undefined : l / r
-          case '%':
-            return r === 0 ? undefined : l % r
-          case '==':
-            return +(l === r)
-          case '!=':
-            return +(l !== r)
-          case '<':
-            return +(l < r)
-          case '>':
-            return +(l > r)
-          case '<=':
-            return +(l <= r)
-          case '>=':
-            return +(l >= r)
-          case '&&':
-            return +(!!l && !!r)
-          case '||':
-            return +(!!l || !!r)
-        }
-        return undefined
+        return evalBinaryOp(e.op, l, r)
       }
       case 'call': {
-        const args = e.args.map((a) => this.value(a, env))
+        const args = e.args.map((a) => this.value(a, scope))
         if (args.some((a) => a === undefined)) return undefined
-        const [a] = args as number[]
-        switch (e.name) {
-          case 'is_even':
-            return +(Math.round(a) % 2 === 0)
-          case 'max':
-            return Math.max(...(args as number[]))
-          case 'min':
-            return Math.min(...(args as number[]))
-          case 'sign':
-            return Math.sign(a)
+        const builtin = evalBuiltinCall(e.name, args as number[])
+        if (builtin !== undefined) return builtin
+        const fn = this.fns.get(e.name)
+        if (fn && !bodyActs(fn.body, this.fns) && this.depth < 20) {
+          const inner = createScope(this.root)
+          fn.params.forEach((p, i) => inner.vars.set(p, args[i]))
+          const prevRet = this.retValue
+          this.retValue = undefined
+          this.depth++
+          this.run(fn.body, inner, [])
+          this.depth--
+          const got = this.retValue
+          this.retValue = prevRet
+          return got
         }
         return undefined
       }
@@ -213,76 +182,16 @@ class Player {
     }
   }
 
-  /**
-   * The condition with what does not depend on the fight worked out ("i % 2 == 0 && .x.status.y"
-   * on pass 0: ".x.status.y"; on pass 1: 0), as "&&" and "||" short-circuit
-   */
-  fold(e: GcsimExpr, env: Env): GcsimExpr {
-    const fixed = this.value(e, env)
-    if (fixed !== undefined) return { kind: 'number', value: fixed }
-    if (e.kind === 'unary') return { ...e, arg: this.fold(e.arg, env) }
-    if (e.kind !== 'binary') return e
-    const left = this.fold(e.left, env)
-    const right = this.fold(e.right, env)
-    const num = (x: GcsimExpr) => (x.kind === 'number' ? x.value : undefined)
-    const l = num(left)
-    const r = num(right)
-    if (e.op === '&&') {
-      if (l === 0 || r === 0) return { kind: 'number', value: 0 }
-      if (l !== undefined) return right
-      if (r !== undefined) return left
-    }
-    if (e.op === '||') {
-      if ((l ?? 0) !== 0 || (r ?? 0) !== 0) return { kind: 'number', value: 1 }
-      if (l !== undefined) return right
-      if (r !== undefined) return left
-    }
-    return { ...e, left, right }
+  fold(e: GcsimExpr, scope: GcsimScope): GcsimExpr {
+    return foldExpr(e, (x) => this.value(x, scope))
   }
 
-  /**
-   * A condition the simulation reads in the fight, as gcsim text ("{if .clorinde.bolratio >= 1:
-   * …}"): variables as their values; none when it has a field the simulation can't read, a
-   * variable with no value or a call other than f() and rand()
-   */
-  liveText(e: GcsimExpr, env: Env): string | undefined {
-    const keys = this.members.map((m) => m.characterKey)
-    const wrap = (x: GcsimExpr, t: string) =>
-      x.kind === 'binary' ? `(${t})` : t
-    const text = (x: GcsimExpr): string | undefined => {
-      switch (x.kind) {
-        case 'number':
-          return String(x.value)
-        case 'string':
-          return JSON.stringify(x.value)
-        case 'ident': {
-          const v = env.get(x.name)
-          return v === undefined ? undefined : String(v)
-        }
-        case 'field':
-          return gcsimFieldRead(x.path, keys, kitModels)
-            ? `.${x.path.join('.')}`
-            : undefined
-        case 'unary': {
-          const a = text(x.arg)
-          return a === undefined ? undefined : `${x.op}${wrap(x.arg, a)}`
-        }
-        case 'binary': {
-          const l = text(x.left)
-          const r = text(x.right)
-          return l === undefined || r === undefined
-            ? undefined
-            : `${wrap(x.left, l)} ${x.op} ${wrap(x.right, r)}`
-        }
-        case 'call':
-          return (x.name === 'f' || x.name === 'rand') && !x.args.length
-            ? `${x.name}()`
-            : undefined
-        default:
-          return undefined
-      }
-    }
-    return text(e)
+  liveText(e: GcsimExpr, scope: GcsimScope): string | undefined {
+    return liveTextOf(
+      e,
+      scope,
+      this.members.map((m) => m.characterKey)
+    )
   }
 
   /** A ready check ".x.burst.ready" (or a full ".x.energy"), else nothing */
@@ -323,15 +232,15 @@ class Player {
 
   condition(
     e: GcsimExpr,
-    env: Env,
+    scope: GcsimScope,
     line: number,
     whole: GcsimExpr = e
   ): Condition {
     const check = this.check(e, line)
     if (check) return check
     if (e.kind === 'binary' && (e.op === '&&' || e.op === '||')) {
-      const l = this.condition(e.left, env, line, whole)
-      const r = this.condition(e.right, env, line, whole)
+      const l = this.condition(e.left, scope, line, whole)
+      const r = this.condition(e.right, scope, line, whole)
       if (e.op === '&&') {
         if (l === false || r === false) return false
         if (l === true) return r
@@ -359,66 +268,69 @@ class Player {
       }
       return undefined
     }
-    const v = this.value(e, env)
+    const v = this.value(e, scope)
     return v === undefined ? undefined : v !== 0
   }
 
-  /** Whether statements play anything (actions, here or in a function they call) */
-  acts(body: GcsimStmt[], seen = new Set<string>()): boolean {
-    const inExpr = (e: GcsimExpr): boolean =>
-      e.kind === 'call' &&
-      (e.name === 'execute_action' ||
-        (!seen.has(e.name) &&
-          this.fns.has(e.name) &&
-          (seen.add(e.name), this.acts(this.fns.get(e.name)!.body, seen))))
-    return body.some((s) => {
-      switch (s.kind) {
-        case 'action':
-          return true
-        case 'expr':
-          return inExpr(s.expr)
-        case 'if':
-          return this.acts(s.body, seen) || this.acts(s.otherwise, seen)
-        case 'while':
-        case 'for':
-        case 'block':
-          return this.acts(s.body, seen)
-        case 'switch':
-          return s.cases.some((c) => this.acts(c.body, seen))
-        default:
-          return false
-      }
-    })
+  /** A condition decided by variables a branch on the fight's state set: noted */
+  private noteAssumed(
+    head: string,
+    cond: GcsimExpr,
+    line: number,
+    c: Condition
+  ) {
+    const read = readsAny(cond, this.assumed)
+    if (read.length && typeof c === 'boolean')
+      this.note(
+        line,
+        `${head} ${shortText(cond)}: ${read.join(', ')} as set where the fight's earlier "if" holds`
+      )
   }
 
-  /** A loop that only waits for something ("while !.x.skill.ready { wait(1); }"): our sim waits by itself */
+  acts(body: GcsimStmt[]) {
+    return bodyActs(body, this.fns)
+  }
+
   private waitsOnly(body: GcsimStmt[]) {
-    return body.every(
-      (s) =>
-        (s.kind === 'expr' &&
-          s.expr.kind === 'call' &&
-          (WAIT_CALLS.has(s.expr.name) || SETUP_CALLS.has(s.expr.name))) ||
-        s.kind === 'assign' ||
-        s.kind === 'let'
-    )
+    return isWaitsOnly(body, WAIT_CALLS, SETUP_CALLS)
   }
 
-  run(body: GcsimStmt[], env: Env, out: Item[]): Flow {
+  run(body: GcsimStmt[], scope: GcsimScope, out: Item[]): Flow {
     for (const s of body) {
       if (++this.steps > MOST_STEPS) {
         this.note(undefined, 'the script runs too long: the rest is left out')
         return 'return'
       }
-      const flow = this.statement(s, env, out)
+      const flow = this.statement(s, scope, out)
       if (flow !== 'normal') return flow
     }
     return 'normal'
   }
 
-  private statement(s: GcsimStmt, env: Env, out: Item[]): Flow {
+  private runBranches(
+    body: GcsimStmt[],
+    otherwise: GcsimStmt[],
+    scope: GcsimScope
+  ): { ready: Item[]; otherwise: Item[]; overflow: boolean } {
+    const aScope = cloneScope(scope)
+    const bScope = cloneScope(scope)
+    const ready: Item[] = []
+    const other: Item[] = []
+    this.run(body, createScope(aScope), ready)
+    if (this.steps > MOST_STEPS)
+      return { ready, otherwise: other, overflow: true }
+    this.run(otherwise, createScope(bScope), other)
+    mergeScopes(scope, aScope, bScope, this.assumed)
+    return { ready, otherwise: other, overflow: this.steps > MOST_STEPS }
+  }
+
+  private statement(s: GcsimStmt, scope: GcsimScope, out: Item[]): Flow {
     switch (s.kind) {
-      case 'config':
+      case 'config': {
+        const m = /^active\s+(\w+)/i.exec(s.text)
+        if (m) this.activeMember = this.findMember(m[1])
         return 'normal'
+      }
       case 'action': {
         const member = this.member(s.character, s.line)
         if (!member) return 'normal'
@@ -426,7 +338,7 @@ class Player {
           const tokens = actionWords(
             action,
             member,
-            (e) => this.value(e, env),
+            (e) => this.value(e, scope),
             (l, t) => this.note(l, t)
           )
           if (tokens.length) out.push({ kind: 'act', member, tokens })
@@ -439,12 +351,15 @@ class Player {
       case 'let':
         if (s.value.kind === 'function')
           this.fns.set(s.name, { params: s.value.params, body: s.value.body })
-        else env.set(s.name, this.value(s.value, env))
+        else scope.vars.set(s.name, this.value(s.value, scope))
+        this.assumed.delete(s.name)
         return 'normal'
       case 'assign': {
-        const v = this.value(s.value, env)
-        const old = env.get(s.name)
-        env.set(
+        const v = this.value(s.value, scope)
+        const old = getVar(scope, s.name)
+        if (s.op === '=') this.assumed.delete(s.name)
+        setVar(
+          scope,
           s.name,
           s.op === '='
             ? v
@@ -463,11 +378,12 @@ class Player {
         return 'normal'
       }
       case 'expr':
-        if (s.expr.kind === 'call') return this.call(s.expr, env, out, s.line)
+        if (s.expr.kind === 'call') return this.call(s.expr, scope, out, s.line)
         return 'normal'
       case 'block':
-        return this.run(s.body, env, out)
+        return this.run(s.body, createScope(scope), out)
       case 'return':
+        this.retValue = s.value ? this.value(s.value, scope) : undefined
         return 'return'
       case 'break':
         return 'break'
@@ -475,56 +391,102 @@ class Player {
         return 'continue'
       case 'if': {
         // (what reads the fight beyond one ready check: a block on its condition, read as it plays)
-        const folded = this.fold(s.cond, env)
+        const folded = this.fold(s.cond, scope)
         const live =
           folded.kind !== 'number' && !this.check(folded, s.line)
-            ? this.liveText(folded, env)
+            ? this.liveText(folded, scope)
             : undefined
         if (live !== undefined) {
-          const ready: Item[] = []
-          const otherwise: Item[] = []
-          this.run(s.body, env, ready)
-          this.run(s.otherwise, env, otherwise)
-          out.push({ kind: 'cond', text: live, ready, otherwise, line: s.line })
-          return 'normal'
+          const b = this.runBranches(s.body, s.otherwise, scope)
+          out.push({
+            kind: 'cond',
+            text: live,
+            ready: b.ready,
+            otherwise: b.otherwise,
+            line: s.line,
+          })
+          return b.overflow ? 'return' : 'normal'
         }
-        const c = this.condition(s.cond, env, s.line)
-        if (c === true) return this.run(s.body, env, out)
-        if (c === false) return this.run(s.otherwise, env, out)
+        const c = this.condition(s.cond, scope, s.line)
+        this.noteAssumed('if', s.cond, s.line, c)
+        if (c === true) return this.run(s.body, createScope(scope), out)
+        if (c === false) return this.run(s.otherwise, createScope(scope), out)
         if (c === undefined) {
           this.note(s.line, `if ${shortText(s.cond)}: played as if true`)
-          return this.run(s.body, env, out)
+          return this.run(s.body, createScope(scope), out)
         }
-        const ready: Item[] = []
-        const otherwise: Item[] = []
-        this.run(s.body, env, ready)
-        this.run(s.otherwise, env, otherwise)
+        const b = this.runBranches(s.body, s.otherwise, scope)
         out.push({
           kind: 'check',
           member: c.member,
           action: c.action,
-          ready: c.negated ? otherwise : ready,
-          otherwise: c.negated ? ready : otherwise,
+          ready: c.negated ? b.otherwise : b.ready,
+          otherwise: c.negated ? b.ready : b.otherwise,
           line: s.line,
         })
-        return 'normal'
+        return b.overflow ? 'return' : 'normal'
       }
       case 'while':
       case 'for': {
-        // (a loop on the fight: a "while" block, its condition read as it plays; a wait for a
-        // cooldown our simulation does by itself)
+        const loopScope = createScope(scope)
         if (
           s.kind === 'while' &&
-          this.value(s.cond, env) === undefined &&
+          this.value(s.cond, loopScope) === undefined &&
           !(this.waitsOnly(s.body) && waitsForCooldown(s.cond)) &&
-          !leaves(s.body)
+          !leavesLoop(s.body)
         ) {
-          const folded = this.fold(s.cond, env)
+          const mutated = mutatedVars(s.body, this.fns)
+          const masked = maskScope(loopScope, mutated)
+          // ("while .clorinde.bolratio >= 1 && i < 3 { ...; i = i + 1 }": unroll static bound)
+          const parts = splitAnd(s.cond)
+          const boundParts = mutated.size
+            ? parts.filter(
+                (p) =>
+                  this.value(p, loopScope) !== undefined &&
+                  this.value(p, masked) === undefined
+              )
+            : []
+          const liveParts = boundParts.length
+            ? parts.filter((p) => !boundParts.includes(p))
+            : []
+          if (boundParts.length && liveParts.length) {
+            const liveFolded = this.fold(joinAnd(liveParts), masked)
+            const live =
+              liveFolded.kind === 'number'
+                ? undefined
+                : this.liveText(liveFolded, masked)
+            if (live !== undefined) {
+              const boundExpr = joinAnd(boundParts)
+              for (let pass = 0; ; pass++) {
+                const ok = this.value(boundExpr, loopScope)
+                if (!ok) return 'normal'
+                if (pass >= MOST_PASSES) {
+                  this.note(
+                    s.line,
+                    `this loop stops after ${MOST_PASSES} passes`
+                  )
+                  return 'normal'
+                }
+                const body: Item[] = []
+                if (this.run(s.body, createScope(loopScope), body) === 'return')
+                  return 'return'
+                out.push({
+                  kind: 'cond',
+                  text: live,
+                  ready: body,
+                  otherwise: [],
+                  line: s.line,
+                })
+              }
+            }
+          }
+          const folded = this.fold(s.cond, masked)
           const live =
-            folded.kind === 'number' ? undefined : this.liveText(folded, env)
+            folded.kind === 'number' ? undefined : this.liveText(folded, masked)
           if (live !== undefined) {
             const body: Item[] = []
-            if (this.run(s.body, env, body) === 'return') return 'return'
+            if (this.run(s.body, createScope(loopScope), body) === 'return')
+              return 'return'
             out.push({
               kind: 'cond',
               text: live,
@@ -536,16 +498,18 @@ class Player {
             return 'normal'
           }
         }
-        if (s.kind === 'for' && s.init) this.statement(s.init, env, out)
+        if (s.kind === 'for' && s.init) this.statement(s.init, loopScope, out)
+        const empty = createScope()
         const endless =
           s.kind === 'for'
-            ? !s.cond || this.value(s.cond, new Map()) === 1
-            : !!this.value(s.cond, new Map())
+            ? !s.cond || this.value(s.cond, empty) === 1
+            : !!this.value(s.cond, empty)
         for (let pass = 0; ; pass++) {
           const c =
             s.kind === 'for' && !s.cond
               ? true
-              : this.condition(s.cond!, env, s.line)
+              : this.condition(s.cond!, loopScope, s.line)
+          if (s.cond) this.noteAssumed(s.kind, s.cond, s.line, c)
           if (c === false) return 'normal'
           // ("while .x.burst.ready { … }": a ready check, played once)
           if (typeof c === 'object' && !c.negated && !this.waitsOnly(s.body)) {
@@ -561,7 +525,7 @@ class Player {
                 body: s.body,
                 otherwise: [],
               },
-              env,
+              loopScope,
               out
             )
           }
@@ -582,10 +546,10 @@ class Player {
             this.note(s.line, `this loop stops after ${MOST_PASSES} passes`)
             return 'normal'
           }
-          const flow = this.run(s.body, env, out)
+          const flow = this.run(s.body, createScope(loopScope), out)
           if (flow === 'return') return 'return'
           if (flow === 'break') return 'normal'
-          if (s.kind === 'for' && s.post) this.statement(s.post, env, out)
+          if (s.kind === 'for' && s.post) this.statement(s.post, loopScope, out)
           if (!followed) return 'normal'
           // (a loop with no end inside the rotation: once)
           if (endless) {
@@ -595,31 +559,35 @@ class Player {
         }
       }
       case 'switch': {
-        // (no value: its cases are an if / else if chain)
+        // (no value: cases as an if / else if chain, default always last, multi-case ORed)
         if (!s.value) {
-          const chain = s.cases.reduceRight<GcsimStmt[]>(
-            (otherwise, c) =>
-              c.values
-                ? [
-                    {
-                      line: s.line,
-                      kind: 'if',
-                      cond: c.values[0],
-                      body: c.body,
-                      otherwise,
-                    },
-                  ]
-                : c.body,
-            []
+          const def = s.cases.find((c) => !c.values)?.body ?? []
+          const nonDef = s.cases.filter((c) => !!c.values?.length)
+          const chain = nonDef.reduceRight<GcsimStmt[]>(
+            (otherwise, c) => [
+              {
+                line: s.line,
+                kind: 'if',
+                cond: c.values!.reduce((left, right) => ({
+                  kind: 'binary',
+                  op: '||',
+                  left,
+                  right,
+                })),
+                body: c.body,
+                otherwise,
+              },
+            ],
+            def
           )
-          return this.run(chain, env, out)
+          return this.run(chain, scope, out)
         }
-        const v = this.value(s.value, env)
+        const v = this.value(s.value, scope)
         let at =
           v === undefined
             ? -1
             : s.cases.findIndex((c) =>
-                c.values?.some((x) => this.value(x, env) === v)
+                c.values?.some((x) => this.value(x, scope) === v)
               )
         if (at < 0) at = s.cases.findIndex((c) => !c.values)
         if (v === undefined) {
@@ -630,7 +598,7 @@ class Player {
           at = 0
         }
         for (; at >= 0 && at < s.cases.length; at++) {
-          const flow = this.run(s.cases[at].body, env, out)
+          const flow = this.run(s.cases[at].body, createScope(scope), out)
           if (flow === 'return' || flow === 'continue') return flow
           if (flow === 'break' || !s.cases[at].fallthrough) break
         }
@@ -641,19 +609,22 @@ class Player {
 
   private call(
     e: Extract<GcsimExpr, { kind: 'call' }>,
-    env: Env,
+    scope: GcsimScope,
     out: Item[],
     line: number
   ): Flow {
     if (WAIT_CALLS.has(e.name)) {
-      const frames = e.args[0] && this.value(e.args[0], env)
-      if (frames === undefined || Number.isNaN(frames))
+      const frames = e.args[0] && this.value(e.args[0], scope)
+      if (frames === undefined || !Number.isFinite(frames))
         this.note(
           line,
           `${e.name}(${e.args.map(shortText).join(', ')}): left out`
         )
       else if (frames > 0)
-        out.push({ kind: 'wait', token: `W${Math.round(frames)}f` })
+        out.push({
+          kind: 'wait',
+          token: `W${Math.max(1, Math.round(frames))}f`,
+        })
       return 'normal'
     }
     if (SETUP_CALLS.has(e.name)) return 'normal'
@@ -675,9 +646,9 @@ class Player {
         this.note(line, `${e.name}(…) calls itself too deep: left out`)
         return 'normal'
       }
-      const inner: Env = new Map(env)
+      const inner = createScope(this.root)
       fn.params.forEach((p, i) =>
-        inner.set(p, e.args[i] && this.value(e.args[i], env))
+        inner.vars.set(p, e.args[i] && this.value(e.args[i], scope))
       )
       this.depth++
       this.run(fn.body, inner, out)
@@ -711,44 +682,67 @@ export function gcsimRotation(
     if (s.kind === 'fn')
       player.fns.set(s.name, { params: s.params, body: s.body })
   let main = -1
+  const empty = createScope()
   for (let i = top.length - 1; i >= 0; i--) {
     const s = top[i]
-    if ((s.kind === 'for' || s.kind === 'while') && player.acts(s.body)) {
+    if (
+      (s.kind === 'for' || s.kind === 'while') &&
+      player.acts(s.body) &&
+      !(s.cond && hasLiveField(s.cond))
+    ) {
+      const endless =
+        s.kind === 'for'
+          ? !s.cond || player.value(s.cond, empty) === 1
+          : !!player.value(s.cond, empty)
+      // (a bounded single-character combo loop without a Burst or pass-varying branch is not the main loop)
+      if (
+        !endless &&
+        !bodyHasBurst(s.body, player.fns) &&
+        !loopVariesByPass(s, player.fns)
+      ) {
+        const preActors = actionActors(top.slice(0, i), player.fns, norm)
+        const loopActors = actionActors(s.body, player.fns, norm)
+        const preOutside = [...preActors].some((a) => !loopActors.has(a))
+        if (preOutside && loopActors.size <= 1) continue
+      }
       main = i
       break
     }
   }
-  const env: Env = new Map()
+  const scope = player.root
   let opener: Item[] = []
   let rotation: Item[] = []
-  if (main < 0) player.run(top, env, rotation)
+  if (main < 0) player.run(top, scope, rotation)
   else {
     const loop = top[main] as Extract<GcsimStmt, { kind: 'for' | 'while' }>
-    player.run(top.slice(0, main), env, opener)
+    player.run(top.slice(0, main), scope, opener)
     if (player.acts(top.slice(main + 1)))
       player.note(top[main + 1].line, 'actions after the loop are left out')
-    if (loop.kind === 'for' && loop.init) player.run([loop.init], env, opener)
+    const loopScope = createScope(scope)
+    if (loop.kind === 'for' && loop.init)
+      player.run([loop.init], loopScope, opener)
     // gcsim's first passes, one by one (a pass that depends on the loop's count differs); each
     // pass's notes kept apart, for only the passes used to say theirs
-    const before = player.notes.splice(0)
+    const before = player.takeNotes()
     const passNotes: GcsimNote[][] = []
     const passes: Item[][] = []
     for (let pass = 0; pass < 4; pass++) {
       const cond =
         loop.kind === 'for' && !loop.cond
           ? true
-          : player.condition(loop.cond!, env, loop.line)
+          : player.condition(loop.cond!, loopScope, loop.line)
       if (cond === false) break
       const out: Item[] = []
-      const flow = player.run(loop.body, env, out)
+      const flow = player.run(loop.body, createScope(loopScope), out)
       passes.push(out)
-      passNotes.push(player.notes.splice(0))
+      passNotes.push(player.takeNotes())
       if (flow === 'break' || flow === 'return') break
-      if (loop.kind === 'for' && loop.post) player.run([loop.post], env, [])
+      if (loop.kind === 'for' && loop.post)
+        player.run([loop.post], loopScope, [])
     }
     const texts = passes.map((p) =>
       textOf(
-        toSteps(p, () => undefined),
+        toSteps(p, () => undefined, player.activeMember),
         false
       )
     )
@@ -772,7 +766,7 @@ export function gcsimRotation(
       opener = [...pre, ...passes[0]]
       used = [0, 1, 2]
     }
-    player.notes.push(...before)
+    for (const n of before) player.note(n.line, n.text)
     for (const k of used)
       for (const n of passNotes[k] ?? []) player.note(n.line, n.text)
     if (used.length === 3 && passes.length > 3 && texts[3] !== texts[1])
@@ -781,8 +775,11 @@ export function gcsimRotation(
         'the loop changes every pass: its 2nd and 3rd passes are the rotation'
       )
   }
-  const rotationText = textOf(toSteps(rotation, note), true)
-  const openerText = textOf(toSteps(opener, note), false)
+  const rotationText = textOf(
+    toSteps(rotation, note, player.activeMember),
+    true
+  )
+  const openerText = textOf(toSteps(opener, note, player.activeMember), false)
   if (!rotationText && !openerText && !player.notes.length && text.trim())
     player.note(undefined, 'no actions found')
   return {

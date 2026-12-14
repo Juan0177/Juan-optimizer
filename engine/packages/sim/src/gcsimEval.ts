@@ -10,6 +10,7 @@ export interface GcsimLookup {
 
 const truth = (v: GcsimValue) => (typeof v === 'string' ? v !== '' : v !== 0)
 const num = (v: GcsimValue) => (typeof v === 'number' ? v : Number(v) || 0)
+const equal = (a: GcsimValue, b: GcsimValue) => a === b
 
 /**
  * A gcsim expression's value as gcsl has it: comparisons and logic 1 or 0, "!" of 0 is 1. Fields and
@@ -48,9 +49,9 @@ export function evaluateGcsim(
         const b = value(e.right)
         switch (e.op) {
           case '==':
-            return a === b || num(a) === num(b) ? 1 : 0
+            return equal(a, b) ? 1 : 0
           case '!=':
-            return a === b || num(a) === num(b) ? 0 : 1
+            return equal(a, b) ? 0 : 1
           case '<':
             return num(a) < num(b) ? 1 : 0
           case '>':
