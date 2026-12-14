@@ -91,6 +91,8 @@ export interface GearEffects {
    * now (Navia's Skill pulls them): picked up then, with their shield; how many
    */
   takeShards(ctx: SimContext, who: CharacterKey, arrive: number): number
+  /** "PU": `who` picks up a Crystallize shard now (of `element`, or any): whether one was there */
+  pickShard(ctx: SimContext, who: CharacterKey, element?: string): boolean
   /**
    * "E!": `k`'s Sacrificial weapon resets its Skill now, as a proc would: whether it did, or why
    * not (no Sacrificial weapon, or the weapon's own cooldown not over)
@@ -141,6 +143,11 @@ export function gearEffects(
     end: (t) => endEffects(g, t),
     shieldedAt: (k, t) => shieldedAt(g, k, t),
     takeShards: (ctx, who, arrive) => takeShards(g, ctx, who, arrive),
+    pickShard: (ctx, who, element) => {
+      const before = g.shards.length
+      g.takeOne(ctx, who, element)
+      return g.shards.length < before
+    },
     canAssumeSacrificialReset: (ctx, k) =>
       !!g.sacrificial &&
       !!g.sac?.get(k) &&

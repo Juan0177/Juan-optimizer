@@ -24,6 +24,7 @@ export function createSimCore(
     elements,
     gear,
     kits,
+    manualShards,
     members,
     normalStrings,
     random,
@@ -32,6 +33,8 @@ export function createSimCore(
     swapFrames,
     target,
   }: {
+    /** The rotation picks up Crystallize shards where it says ("PU"), none on their own */
+    manualShards: boolean
     calculate: SimulationRequest['calculate']
     constellations: SimulationRequest['constellations']
     elements: SimulationRequest['elements']
@@ -154,6 +157,7 @@ export function createSimCore(
   const gearFx = gearEffects({
     members,
     gear,
+    manualShards,
     inNightsoul: (k, t) => inNightsoulAt(k, t),
     onField: live.onField,
     window: (owner, path, value, start, end, offOnly) =>

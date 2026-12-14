@@ -141,6 +141,41 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Update to Stellar Optimizer 1.86.0",
+        "summary": "Stellar Optimizer 1.86.0 arrives: Import from gcsim (a config, its rotation or a share link), blocks of steps decided by a condition, Crystallize shards picked up with PU, and fixes for Grand Accord, Zhongli and Ganyu in the 7.4 beta.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Import from gcsim**: paste a gcsim config, or just its rotation, into the rotation writer (or use its Import from gcsim button). It is written out in the writer's words, with anything read differently listed by line. gcsim.app and sim.kqm.gg share links and KQM database entries (db.kqm.gg) work too.",
+              "**Blocks**: a rotation can decide whole steps across members: {Xiangling Q? -> Bennett E | Bennett N1} plays the first part when Xiangling's Burst is ready, the second otherwise. gcsim's conditions work too, as {if .element.t0.pyro: … | …} and {while …: …}, checked as the rotation plays.",
+              "**PU** picks up a Crystallize shard where you write it (PU[pyro] for one element). Without it, shards are still picked up automatically.",
+              "**LP[short]** plays Alhaitham's shorter low plunge, and **hE[short]** Kirara's short hold.",
+              "When a rotation names characters outside the team, the writer offers to make a new team with them, with the rotation copied there.",
+              "A tidier rotation writer toolbar: Import from gcsim and Templates together, Burst scenarios and Search rotations together, Discard beside the title, and help as a ? icon."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**7.4 beta**: Grand Accord needs two Enlightened members; Zhongli or Pingmo alone gives Accord only.",
+              "**7.4 beta**: Zhongli's signature weapon is now Geo Contract, for KQM's signature lock and investments.",
+              "**7.4 beta**: Enlightened Ganyu's Ice Lotus no longer explodes when a Frostflake Arrow uses it up for the 300% bloom. As in the game files, it vanishes without damage and still gives its particles.",
+              "The \"How to write it\" sheet keeps its descriptions readable: long entries wrap instead of squeezing the text into a narrow column."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our rotation writer customizations (translated hit names, localized decimals) stay next to the new toolbar and the gcsim import.",
+              "In the help sheet, the PU row has its own explanation: in Stellar it shared its text with Hydro Traveler's Sourcewater Droplets.",
+              "The new texts (gcsim import, new team from a rotation, writer toolbar, blocks and PU in the help) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Update to Stellar Optimizer 1.84.5",
         "summary": "Stellar Optimizer 1.84.5 arrives: the rotation writer stays responsive while you type, opponents' DMG taken becomes its own multiplier as in game, and fixes for Qingping, Pingmo and the 7.4 beta Enlightened kits.",
         "sections": [

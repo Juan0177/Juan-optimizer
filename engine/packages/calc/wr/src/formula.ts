@@ -248,6 +248,7 @@ const inputBase = {
     maxEleMas: read('max'),
     moonsign: read('add'),
     hexerei: read('add'),
+    enlightened: read('add'),
     radiantYang: read('add'),
     profoundYin: read('add'),
     grandAccord: read('add'),

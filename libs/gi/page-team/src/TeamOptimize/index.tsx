@@ -1449,6 +1449,7 @@ export default function TeamBuildWorkspace({
               writer.openWriter()
             }}
             onManual={chooseManual}
+            onGcsim={writer.openGcsim}
             disabled={running}
             footer={
               <RotationTransfer

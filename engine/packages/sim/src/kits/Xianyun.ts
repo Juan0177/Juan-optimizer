@@ -194,6 +194,10 @@ function a4Trigger(s: XianyunState, member: string, now: number) {
 export const kit = defineKit({
   characterKey: 'Xianyun',
   element: 'anemo',
+  gcsimFields: {
+    'adeptal-assistance': (ctx, s: XianyunState) =>
+      ctx.now < s.airEnd ? s.stacks : 0,
+  },
   source: `${GCSIM}/xianyun`,
   init: (): XianyunState => ({
     presses: 0,

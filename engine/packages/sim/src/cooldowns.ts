@@ -15,6 +15,23 @@ export class Cooldowns {
     return queue.length < this.capacity(key) ? now : queue[0].end
   }
 
+  /** When it is ready at `now`, the spends made later in the play (`pending`, each at its `at`) counted */
+  readyAtWith(
+    key: string,
+    now: number,
+    pending: readonly { at: number; duration: number }[]
+  ) {
+    const queue = this.queue(key, now).map((c) => ({ ...c }))
+    for (const p of pending)
+      if (p.at <= now)
+        queue.push({
+          end: Math.max(p.at, queue.at(-1)?.end ?? p.at) + p.duration,
+          duration: p.duration,
+        })
+    const left = queue.filter((c) => c.end > now)
+    return left.length < this.capacity(key) ? now : left[0].end
+  }
+
   spend(key: string, now: number, duration: number, delay = 0) {
     const queue = this.queue(key, now)
     queue.push({

@@ -308,7 +308,9 @@ export const kit = defineKit({
         // after a hold Skill it is Universality's low plunge (always Dendro); otherwise a low plunge
         // out of a jump, Dendro while infused
         const afterHold = previous?.kind === 'skill' && !!previous.hold
-        const d = afterHold ? 38 : 46
+        // (gcsim's low_plunge[short=1] after the hold: its hit and cancels 20 frames earlier)
+        const skip = afterHold && action.short ? 20 : 0
+        const d = (afterHold ? 38 : 46) - skip
         ctx.hit(d, {
           path: ['plunging', 'low'],
           tag: 'plunge',
@@ -329,8 +331,14 @@ export const kit = defineKit({
           label: afterHold ? 'Low Plunge (after hold Skill)' : 'Low Plunge',
         })
         return {
-          frames: 70,
-          framesInto: { normal: 49, skill: 50, burst: 50, dash: 40, swap: 58 },
+          frames: 70 - skip,
+          framesInto: {
+            normal: 49 - skip,
+            skill: 50 - skip,
+            burst: 50 - skip,
+            dash: 40 - skip,
+            swap: 58 - skip,
+          },
         }
       }
       case 'dash':

@@ -693,6 +693,27 @@ export function teamSyntaxRows(
       ),
     },
     {
+      code: `{${secondName} Q? -> ${firstName} E | ${firstName} N1}`,
+      meaning: t(
+        'teamOpt.writer.syntax.block',
+        'A block of whole steps, any members: decided as it starts by its first "?" Skill or Burst (wherever it is). Ready: the steps before "|" play; not ready: the steps after it, with no swap to anyone it leaves out (gcsim\'s if … else).'
+      ),
+    },
+    {
+      code: `{if .element.t0.pyro: ${firstName} E | ${firstName} N1} · {while f() < 600: ${firstName} N1}`,
+      meaning: t(
+        'teamOpt.writer.syntax.conditions',
+        'A block decided by a gcsim condition, read in the fight as it starts: readiness and cooldowns (.x.skill.ready, .x.burst.cd), the Normal Attack count (.x.normal), the enemy\'s aura (.element.t0.pyro), f() and rand(), and what a kit adds. "while" plays its steps again while it holds (for up to 60 s).'
+      ),
+    },
+    {
+      code: 'PU · PU[pyro]',
+      meaning: t(
+        'teamOpt.writer.syntax.pickupShard',
+        "Pick up a Crystallize shard now (any, or of that element), as gcsim's pick_up_crystallize. Without PU, shards are picked up as a player would; with one in the rotation, only where it says."
+      ),
+    },
+    {
       code: '(note) · A/B',
       meaning: t(
         'teamOpt.writer.syntax.notes',

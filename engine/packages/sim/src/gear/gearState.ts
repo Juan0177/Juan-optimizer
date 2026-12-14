@@ -30,7 +30,10 @@ export function gearState({
   reduceCooldown,
   sacrificial,
   onShield,
+  manualShards = false,
 }: {
+  /** Crystallize shards are picked up only where the rotation says ("PU"), as gcsim does */
+  manualShards?: boolean
   /** A shield is created (Geo resonance is checked again) */
   onShield?: (t: number) => void
   members: CharacterKey[]
@@ -521,9 +524,12 @@ export function gearState({
     })
     if (petra.includes(who)) petraProc(ctx, who, shard.element)
   }
-  const takeOne = (ctx: SimContext, who: CharacterKey) => {
+  const takeOne = (ctx: SimContext, who: CharacterKey, element?: string) => {
     const t = ctx.now
-    const i = shards.findIndex((x) => x.pickable <= t && t < x.expiry)
+    const i = shards.findIndex(
+      (x) =>
+        x.pickable <= t && t < x.expiry && (!element || x.element === element)
+    )
     if (i < 0) return
     const [shard] = shards.splice(i, 1)
     collect(ctx, who, shard)
@@ -649,6 +655,8 @@ export function gearState({
     collect,
     takeOne,
     pickUp,
+    /** Shards picked up as a player would (none: only where the rotation says, "PU") */
+    autoShards: !manualShards,
     SPARK_LOSS,
     sparks,
     settleSparks,
