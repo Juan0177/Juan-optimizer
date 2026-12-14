@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.84.6",
+    "date": "2026-12-14",
+    "fixed": [
+      "7.4 beta: Enlightened Ganyu's Ice Lotus no longer explodes when a Frostflake Arrow uses it up for the 300% bloom. As in the game files, it vanishes without damage and still gives its particles."
+    ]
+  },
+  {
     "version": "1.84.5",
     "date": "2026-12-14",
     "fixed": [

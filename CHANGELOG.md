@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.6) (2026-12-14)
+
+### Fixed
+
+- 7.4 beta: Enlightened Ganyu's Ice Lotus no longer explodes when a Frostflake Arrow uses it up for the 300% bloom. As in the game files, it vanishes without damage and still gives its particles.
+
 ## [v1.84.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.5) (2026-12-14)
 
 ### Fixed
