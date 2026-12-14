@@ -43,6 +43,19 @@ function branches(inside: string) {
   }
 }
 
+/** Where a block's "if …:" / "while …:" ends (after its ":"; none: no such header) */
+export function blockHeaderEnd(inside: string): number | undefined {
+  const m = /^\s*(if|while)\s+/.exec(inside)
+  if (!m) return undefined
+  const close = closings(inside)
+  for (let j = m[0].length; j < inside.length; j++) {
+    const ch = inside[j]
+    if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j) j = close[j]
+    else if (ch === ':') return j + 1
+  }
+  return undefined
+}
+
 /**
  * "if …:" / "while …:" before a block's steps: its gcsim condition and the rest (a condition that
  * does not read: `problem`, the block played as written)

@@ -56,6 +56,8 @@ function spanSx(theme: Theme, span: RotationSpan) {
     case 'note':
       // (no italic: the text area under it is upright, and italic glyphs can be wider)
       return { color: alpha(theme.palette.text.primary, 0.4) }
+    case 'condition':
+      return { color: theme.palette.info.main }
     case 'unknown':
       return {
         color: theme.palette.warning.main,

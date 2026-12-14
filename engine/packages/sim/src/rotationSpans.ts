@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMember } from './parse'
 import { writtenParts } from './parse'
-import { blockBars, blockInside } from './rotationBlocks'
+import { blockBars, blockHeaderEnd, blockInside } from './rotationBlocks'
 import type { SyntaxNode } from './rotationSyntax'
 import { stepSyntax } from './rotationSyntax'
 
@@ -16,6 +16,8 @@ export type RotationSpanKind =
   | 'wait'
   /** (a note in parentheses), or what follows "/" when only the first is played ("N2/N3") */
   | 'note'
+  /** A block's "if …:" / "while …:", its gcsim condition */
+  | 'condition'
   /**
    * Skipped by the parser: not an action, a step naming no member, actions before a member's name
    * or a setting it can't play ("CA[cancel]" with no dash after it)
@@ -126,10 +128,16 @@ export function rotationSpans(
         pieces.push({ from: part.from, to: part.notesTo, kind: 'note' })
       const open = at + s.slice(at, part.to).indexOf('{')
       const close = at + s.slice(at, part.to).lastIndexOf('}')
-      const bars = blockBars(block.inside).map((b) => open + 1 + b)
+      // (its "if …:" / "while …:", then its parts' steps)
+      const head = blockHeaderEnd(block.inside) ?? 0
+      if (head)
+        spans.push({ from: open + 1, to: open + 1 + head, kind: 'condition' })
+      const bars = blockBars(block.inside.slice(head)).map(
+        (b) => open + 1 + head + b
+      )
       for (const sign of [open, ...bars, close])
         spans.push({ from: sign, to: sign + 1, kind: 'separator' })
-      const ends = [open, ...bars, close]
+      const ends = [open + head, ...bars, close]
       for (let k = 0; k + 1 < ends.length; k++) {
         const from = ends[k] + 1
         for (const sp of rotationSpans(s.slice(from, ends[k + 1]), members))
