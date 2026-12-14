@@ -147,8 +147,8 @@ export const dmgFormulas = {
   lockedPassive: {
     featheredDmg: featheredDmg(dm.lockedPassive.featheredDmg),
   },
-  // (C6's extra hit per Feathered Fight stack consumed, besides the stack's own 450%: read as
-  // Plunging DMG like the stack's)
+  // (C6's hit per Feathered Fight stack consumed, instead of the stack's 450%: game files; Plunging
+  // DMG like the stack's)
   constellation6: {
     featheredDmg: greaterEq(
       input.constellation,

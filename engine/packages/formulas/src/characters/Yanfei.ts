@@ -6,6 +6,7 @@ import {
   constant,
   equal,
   greaterEq,
+  infoMut,
   input,
   lookup,
   naught,
@@ -136,12 +137,6 @@ export const p1_pyro_dmg_ = greaterEq(
   )
 )
 
-const a4_dmg = greaterEq(
-  input.asc,
-  4,
-  customDmgNode(prod(input.total.atk, dm.passive2.dmg), 'charged')
-)
-
 export const [condC2EnemyHpPath, condC2EnemyHp] = cond(key, 'c2EnemyHp')
 export const c2EnemyHp_critRate_ = greaterEq(
   input.constellation,
@@ -151,6 +146,15 @@ export const c2EnemyHp_critRate_ = greaterEq(
 
 /** Accord: Charged Attacks deal 240% of their original DMG */
 const chargedMult = compareEq(en.accord, 1, dm.lockedPassive.chargedMult, 1)
+/** A4's 80% hit is Charged Attack DMG: Accord's 240% too (game files) */
+const a4_dmg = greaterEq(
+  input.asc,
+  4,
+  customDmgNode(
+    prod(input.total.atk, dm.passive2.dmg, infoMut(chargedMult, { unit: '%' })),
+    'charged'
+  )
+)
 /** Accord: Sealed Verdict (from reaching the most Scarlet Seals): the next Charged Attack's Pyro DMG Bonus */
 export const [condSealedVerdictPath, condSealedVerdict] = cond(
   key,

@@ -4,6 +4,7 @@ import {
   timedEnergyStatus,
 } from '@genshin-optimizer/engine/energy'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
+import { previewEnergy } from '@genshin-optimizer/engine/optimizers/team'
 import { keptRotations, lastRotation } from '@genshin-optimizer/engine/sim'
 import type {
   EnergyReplay,
@@ -12,7 +13,6 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   getTeamDataWith,
-  replayWithEnergy,
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -254,26 +254,32 @@ export function useEnergyTimeline(
   )
   const [replay, setReplay] = useState<{
     inputs: typeof inputs
-    energy: TimelineEnergy
+    energy?: TimelineEnergy
   }>()
   const played = !!inputs && replay?.inputs === inputs
   useEffect(() => {
     if (!inputs || !shown || played) return undefined
     let cancelled = false
     const id = setTimeout(() => {
-      void replayWithEnergy(
+      void previewEnergy(
         inputs.args,
         { settings: inputs.settings, er: inputs.er, empty: inputs.empty },
         () => cancelled
-      ).then((played) => {
-        if (cancelled || !played) return
-        startTransition(() =>
-          setReplay({
-            inputs,
-            energy: { ...played, er: inputs.er, need: neededEr(inputs) },
-          })
-        )
-      })
+      )
+        .catch(() => undefined)
+        .then((played) => {
+          if (cancelled) return
+          startTransition(() =>
+            setReplay({
+              inputs,
+              energy: played && {
+                ...played,
+                er: inputs.er,
+                need: neededEr(inputs),
+              },
+            })
+          )
+        })
     }, 0)
     return () => {
       cancelled = true
@@ -285,7 +291,12 @@ export function useEnergyTimeline(
     () => (energy && need ? { ...energy, need } : energy),
     [energy, need]
   )
-  return { available: timed, untimed, energy: judged }
+  return {
+    available: timed,
+    untimed,
+    energy: judged,
+    pending: !!inputs && shown && !played,
+  }
 }
 
 /**

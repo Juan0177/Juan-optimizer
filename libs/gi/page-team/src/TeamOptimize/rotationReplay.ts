@@ -12,6 +12,10 @@ import {
   kqmSimGear,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptRunRotation } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  previewMeasurement,
+  teamEnergyOf,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type {
   FrameData,
   RotationMember,
@@ -28,21 +32,17 @@ import type {
   WrittenRotation,
 } from '@genshin-optimizer/engine/team'
 import {
-  KQM_COUNTED,
   KQM_REPEATS,
   kqmBurstEvery,
   measuredEnergy,
-  measuredEnergyAsync,
   parseFrameData,
   parseTiming,
   perRotation,
   simTeamOf,
   simulateWritten,
   simulateWrittenAsync,
-  tabStartsWithoutEnergy,
   teamBurstEvery,
   teamOptMembers,
-  writtenEnergy,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
@@ -520,7 +520,7 @@ export function teamRotationEnergy(
     burstEvery: Partial<Record<CharacterKey, number>> | undefined
   ) => {
     const playArgs = teamEnergyPlay(args, burstEvery)
-    return playArgs && teamEnergyOf(args, playArgs, simulateWritten(playArgs))
+    return playArgs && teamEnergyOf(playArgs, simulateWritten(playArgs))
   }
   return args.burstEvery
     ? at(args.burstEvery)
@@ -531,27 +531,13 @@ export function teamRotationEnergy(
       )
 }
 
-/** `teamRotationEnergy`, yielding between the sampled timelines (the page stays responsive) */
+/** `teamRotationEnergy`, including the sampled timelines and cadence search, in the preview worker */
 export async function teamRotationEnergyAsync(
   args: TeamRotationEnergyArgs,
   isCancelled: () => boolean
 ): Promise<{ energy: RotationEnergy; rotationTime: number } | undefined> {
-  const at = async (
-    burstEvery: Partial<Record<CharacterKey, number>> | undefined
-  ) => {
-    const playArgs = teamEnergyPlay(args, burstEvery)
-    if (!playArgs || isCancelled()) return undefined
-    const played = await simulateWrittenAsync(playArgs, isCancelled)
-    return isCancelled() ? undefined : teamEnergyOf(args, playArgs, played)
-  }
-  const worked = args.burstEvery
-    ? await at(args.burstEvery)
-    : await measuredEnergyAsync(
-        args.members.map((m) => m.characterKey),
-        at,
-        args.fixed
-      )
-  return isCancelled() ? undefined : worked
+  const playArgs = teamEnergyPlay(args, args.burstEvery)
+  return playArgs && previewMeasurement(playArgs, args.fixed, isCancelled)
 }
 
 function teamEnergyPlay(
@@ -593,25 +579,6 @@ function teamEnergyPlay(
     samples: 32,
     burstEvery,
     sacrificial: false,
-  }
-}
-
-function teamEnergyOf(
-  { database, teamId }: TeamRotationEnergyArgs,
-  playArgs: NonNullable<ReturnType<typeof teamEnergyPlay>>,
-  played: ReturnType<typeof simulateWritten> | undefined
-) {
-  if (!played?.sim || played.sim.frames <= 0) return undefined
-  const counted = played.fromStart ?? played.countedRotations ?? KQM_COUNTED
-  return {
-    energy: writtenEnergy(
-      played.sim,
-      counted,
-      playArgs,
-      played.fromStart === undefined,
-      tabStartsWithoutEnergy(database, teamId)
-    ),
-    rotationTime: Math.round((played.sim.frames / 60 / counted) * 10) / 10,
   }
 }
 
@@ -890,7 +857,8 @@ export function applyWritten({
   const before = database.teams.get(teamId)
   const snapshot = recordUndo
     ? {
-        teamOpt: before?.teamOpt ? structuredClone(before.teamOpt) : undefined,
+        // Cached teams are deeply frozen. Undo can retain the previous attack list by reference.
+        teamOpt: before?.teamOpt,
         teamConditional: structuredClone(before?.conditional ?? {}),
         charConditionals: Object.fromEntries(
           members.map((m) => [

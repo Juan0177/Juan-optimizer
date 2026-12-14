@@ -11,5 +11,6 @@
   "grandAccordShare": "Grand Accord: other Enlightened members get this share of the Subtle Foresight buffs",
   "c1Duration": "Game Board duration extension",
   "c1Interval": "Extra White Stone interval",
-  "c2Cond": "Captures triggered on the current Game Board"
+  "c2Cond": "Captures triggered on the current Game Board",
+  "c2CaptureDmg": "Capture DMG Bonus"
 }

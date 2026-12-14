@@ -18,7 +18,7 @@ const {
   blackStone_dmgInc,
   burstC5,
   burstWhiteStones,
-  c2_all_dmg_,
+  c2Capture_dmg_,
   c2StackArr,
   condC2Stacks,
   condC2StacksPath,
@@ -258,7 +258,11 @@ const sheet: TalentSheet = {
       name: ct.ch('c2Cond'),
       states: objKeyMap(c2StackArr, (n) => ({
         name: st('stack', { count: n }),
-        fields: [{ node: c2_all_dmg_ }],
+        fields: [
+          {
+            node: infoMut(c2Capture_dmg_, { name: ct.ch('c2CaptureDmg') }),
+          },
+        ],
       })),
     }),
   ]),

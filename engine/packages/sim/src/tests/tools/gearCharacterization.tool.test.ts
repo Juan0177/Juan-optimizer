@@ -5,6 +5,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { GEAR_KEYS } from '../../gearEffects'
 import { parseRotation } from '../../parse'
+import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { SimGear } from '../../types'
 
@@ -30,7 +31,7 @@ const TEAMS: CharacterKey[][] = [
   ['Ganyu', 'Mona', 'Diona', 'Venti'],
 ]
 
-function run(
+async function run(
   team: CharacterKey[],
   gear: Partial<Record<CharacterKey, SimGear>>
 ) {
@@ -48,7 +49,15 @@ function run(
     gear,
     repeats: 2,
   })
+  const data = JSON.stringify([sim, rotationAttacks(sim)], (_, v) =>
+    v instanceof Set || v instanceof Map ? [...v] : v
+  )
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(data)
+  )
   return {
+    digest: Buffer.from(hash).toString('hex'),
     frames: sim.frames,
     hits: sim.hits.map((h) => [
       h.t,
@@ -68,12 +77,12 @@ function run(
 }
 
 describe.skipIf(!OUT)('gear effects characterization (GEAR_OUT=<dir>)', () => {
-  it('writes every gear item on every member of every team', () => {
+  it('writes every gear item on every member of every team', async () => {
     if (!OUT) return
     mkdirSync(OUT, { recursive: true })
     for (const [ti, team] of TEAMS.entries()) {
       const lines: string[] = []
-      lines.push(JSON.stringify(['none', run(team, {})]))
+      lines.push(JSON.stringify(['none', await run(team, {})]))
       for (const item of items)
         for (const m of team) {
           const worn: SimGear = {
@@ -81,13 +90,17 @@ describe.skipIf(!OUT)('gear effects characterization (GEAR_OUT=<dir>)', () => {
             weapon: item,
             refinement: 1,
           }
-          lines.push(JSON.stringify([`${item}@${m}`, run(team, { [m]: worn })]))
+          lines.push(
+            JSON.stringify([`${item}@${m}`, await run(team, { [m]: worn })])
+          )
         }
       for (const m of team)
         lines.push(
           JSON.stringify([
             `candidates@${m}`,
-            run(team, { [m]: { candidates: { sets: items, weapons: items } } }),
+            await run(team, {
+              [m]: { candidates: { sets: items, weapons: items } },
+            }),
           ])
         )
       writeFileSync(join(OUT, `team${ti}.jsonl`), `${lines.join('\n')}\n`)

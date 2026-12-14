@@ -1171,12 +1171,13 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
     expect(steps).toEqual(['1', '2', '3', '4', ''])
   })
 
-  it('C6 spends every stack (450% + 180% each) and gives a Skill charge; C1 restores 30 Energy once every 15 s', () => {
+  it('C6 spends every stack (180% each, no 450% hit) and gives a Skill charge; C1 restores 30 Energy once every 15 s', () => {
     const sim = play('Xiao E Q J LP J LP W1', ['Xiao', 'Xianyun'], {
       cons: { Xiao: 6 },
     })
     const lp = impacts(sim)
-    expect(feathered(sim)).toEqual([lp[0], lp[0]])
+    // (game files: C6's stacks fire only the 180% attacks)
+    expect(feathered(sim)).toEqual([])
     expect(
       sim.hits.filter((h) => h.label === 'Feathered Fight (C6)').map((h) => h.t)
     ).toEqual([lp[0], lp[0]])

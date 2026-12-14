@@ -226,6 +226,20 @@ export function createSimCore(
     ctxAt: (t, actor) => ctxAt(t, actor),
     setResource,
   })
+  const attackSpeedAt = (t: number, actor: CharacterKey) => {
+    let speed = actionModifierAt('attackSpeed', actor, t)
+    for (const w of speedWindows)
+      if (
+        (w.path[1] === '_attackSpeed' ||
+          (w.path[1] === '_selfAttackSpeed' && w.owner === actor)) &&
+        w.start <= t &&
+        t < w.end &&
+        (!w.recipient || w.recipient === actor)
+      )
+        speed += Number(w.value)
+    return speed
+  }
+
   const ctxAt = (t: number, actor: CharacterKey): SimContext => ({
     now: t,
     onField: live.onField,
@@ -233,7 +247,6 @@ export function createSimCore(
     damageTracked: !!calculate?.damage,
     calculate: (member, path) => calculateAt(t, member, path),
     snapshot: (member = actor) => snapshotAt(t, member),
-    ...health.context(t, actor),
     members,
     moonsign,
     random,
@@ -290,21 +303,9 @@ export function createSimCore(
     },
     target,
     swapFrames,
-    attackSpeed: speedWindows
-      .filter(
-        (w) =>
-          (w.path[1] === '_attackSpeed' ||
-            (w.path[1] === '_selfAttackSpeed' && w.owner === actor)) &&
-          w.start <= t &&
-          t < w.end &&
-          (!w.recipient || w.recipient === actor)
-      )
-      .reduce(
-        (total, w) => total + Number(w.value),
-        actionModifierAt('attackSpeed', actor, t)
-      ),
+    attackSpeed: attackSpeedAt(t, actor),
     normalAttackSpeed: (continuing) =>
-      ctxAt(t, actor).attackSpeed +
+      attackSpeedAt(t, actor) +
       // (a weapon's Normal Attack SPD: its wielder's, or each recipient's)
       speedWindows
         .filter(
@@ -441,9 +442,7 @@ export function createSimCore(
         end: start + duration,
         recipient,
         characterEnd: recipient
-          ? ctxAt(t, actor).characterFrame(recipient) +
-            Math.max(0, delay) +
-            duration
+          ? characterFrameAt(recipient, t) + Math.max(0, delay) + duration
           : undefined,
       })
     },
@@ -558,6 +557,8 @@ export function createSimCore(
     warn: (text) => {
       if (!warnings.includes(text)) warnings.push(text)
     },
+    // A spread before the methods makes every following property a dynamic insertion.
+    ...health.context(t, actor),
   })
 
   const land = (hit: SimHit) => {
@@ -573,8 +574,7 @@ export function createSimCore(
           i.start <= hit.t &&
           (!i.recipient || i.recipient === hit.characterKey) &&
           (i.recipient && i.characterEnd !== undefined
-            ? ctxAt(hit.t, hit.characterKey).characterFrame(i.recipient) <
-              i.characterEnd
+            ? characterFrameAt(i.recipient, hit.t) < i.characterEnd
             : hit.t < i.end)
       )
       if (inf) hit.element = inf.element

@@ -12,6 +12,7 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
+import { previewFavoniusCrit } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   canWield,
@@ -19,7 +20,6 @@ import {
   teamCalculatorEnergy,
   teamCalculatorTargets,
   teamEnergyAuto,
-  teamFavoniusCrit,
   teamOptCurrentWeapons,
   teamOptExtraBuffs,
   teamOptWeaponCandidates,
@@ -198,26 +198,33 @@ function useTeamEnergyAuto(
   const critReady = !!crit && crit.for.every((value, i) => value === critFor[i])
   useEffect(() => {
     if (!timeline) return undefined
+    let cancelled = false
     const id = setTimeout(() => {
       const { members: now, teamOpt: settings } = latest.current
-      setCrit({
-        for: [timeline, gearVersion, critInputs],
-        chances: teamFavoniusCrit(
-          database,
-          teamId,
-          gender,
-          { timeline },
-          {
-            mainStatAssumptionLevel: settings.assumeMaxMain ? 20 : 0,
-            ...teamOptExtraBuffs(
-              settings,
-              now.map((m) => m.characterKey)
-            ),
-          }
-        ),
-      })
+      void previewFavoniusCrit(
+        database,
+        teamId,
+        gender,
+        { timeline },
+        {
+          mainStatAssumptionLevel: settings.assumeMaxMain ? 20 : 0,
+          ...teamOptExtraBuffs(
+            settings,
+            now.map((m) => m.characterKey)
+          ),
+        },
+        () => cancelled
+      )
+        .catch(() => undefined)
+        .then((chances) => {
+          if (!cancelled)
+            setCrit({ for: [timeline, gearVersion, critInputs], chances })
+        })
     }, 0)
-    return () => clearTimeout(id)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
   }, [database, teamId, gender, timeline, gearVersion, critInputs])
   const favoniusCrit = critReady ? crit?.chances : undefined
 

@@ -155,7 +155,8 @@ const a1GrandAccord = objKeyMap(a1Types, (type) =>
 
 export const [condC2StacksPath, condC2Stacks] = cond(key, 'c2Stacks')
 export const c2StackArr = range(1, c2MaxStacks)
-export const c2_all_dmg_ = greaterEq(
+/** C2: +25% per stack on her Captures only (game files: an opponent's be-hit bonus for the Capture tag) */
+export const c2Capture_dmg_ = greaterEq(
   input.constellation,
   2,
   lookup(
@@ -163,7 +164,7 @@ export const c2_all_dmg_ = greaterEq(
     objKeyMap(c2StackArr, (n) => percent(dm.constellation2.dmg_ * n)),
     naught
   ),
-  { path: 'all_dmg_' }
+  { unit: '%' }
 )
 
 export const blackStone_dmgInc = prod(
@@ -190,9 +191,11 @@ export const dmgFormulas = {
   plunging: plungingDmgNodes('atk', dm.plunging),
   skill: {
     dmg: dmgNode('atk', dm.skill.dmg, 'skill'),
-    captureDmg: dmgNode('atk', dm.skill.captureDmg, 'skill'),
+    captureDmg: dmgNode('atk', dm.skill.captureDmg, 'skill', {
+      premod: { all_dmg_: c2Capture_dmg_ },
+    }),
     captureBlackDmg: dmgNode('atk', dm.skill.captureDmg, 'skill', {
-      premod: { skill_dmgInc: blackStone_dmgInc },
+      premod: { skill_dmgInc: blackStone_dmgInc, all_dmg_: c2Capture_dmg_ },
     }),
   },
   burst: {
@@ -201,10 +204,13 @@ export const dmgFormulas = {
   // Wake-Up Call: the first Capture after her Burst
   passive2: {
     captureDmg: dmgNode('atk', dm.skill.captureDmg, 'skill', {
-      premod: { skill_dmgInc: a4_dmgInc },
+      premod: { skill_dmgInc: a4_dmgInc, all_dmg_: c2Capture_dmg_ },
     }),
     captureBlackDmg: dmgNode('atk', dm.skill.captureDmg, 'skill', {
-      premod: { skill_dmgInc: sum(blackStone_dmgInc, a4_dmgInc) },
+      premod: {
+        skill_dmgInc: sum(blackStone_dmgInc, a4_dmgInc),
+        all_dmg_: c2Capture_dmg_,
+      },
     }),
   },
 }
@@ -216,7 +222,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC3,
     burstBoost: burstC5,
-    all_dmg_: sum(a1Buffs.all_dmg_, c2_all_dmg_),
+    all_dmg_: a1Buffs.all_dmg_,
     critRate_: a1Buffs.critRate_,
     enerRech_: a1Buffs.enerRech_,
   },

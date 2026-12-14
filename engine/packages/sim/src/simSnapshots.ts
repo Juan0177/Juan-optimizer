@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { windowsValue } from './buffWindows'
 import type { HitlagEnd } from './rotationAttacks'
-import { extendHitlagEnd, refKey, windowsValue } from './rotationAttacks'
+import { extendHitlagEnd, refKey } from './rotationAttacks'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type {

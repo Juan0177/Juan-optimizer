@@ -13,15 +13,12 @@ import {
   kqmTeamOverrides,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
-  TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptPicks,
   TeamOptPickView,
   TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
-  evaluateTeamRotation,
-  teamOptCurrentSettings,
   teamOptPool,
   teamOptResultGear,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -194,6 +191,7 @@ import {
   tokens,
   type,
 } from './ui'
+import { useCurrentEvaluation } from './useCurrentEvaluation'
 import type { KqmRunState } from './useKqmRun'
 import { kqmShownFor, useKqmRun } from './useKqmRun'
 import {
@@ -3220,57 +3218,6 @@ function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
     fraction: kept.current.fraction,
     done: seen.filter((ck) => ck !== step.characterKey),
   }
-}
-
-/** The rotation's damage with the members' current builds, recomputed shortly after a change */
-function useCurrentEvaluation(
-  teamId: string,
-  teamOpt: TeamOpt,
-  teamData: TeamData | undefined,
-  /** States every attack gets, as a run sets them (Wolf's Gravestone's uptime) */
-  attackStates?: readonly RunAttackState[]
-) {
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  const [current, setCurrent] = useState<{
-    evaluation: TeamOptEvaluation | undefined
-    settings: Parameters<typeof evaluateTeamRotation>[3]
-  }>()
-  // (evaluated again only when what it reads changes: not for a weapon ticked in Weapons)
-  const latestTeamOpt = useRef(teamOpt)
-  latestTeamOpt.current = teamOpt
-  const readKey = useMemo(
-    () =>
-      JSON.stringify([
-        teamOpt.attacks,
-        teamOpt.assumeMaxMain,
-        teamOpt.onField,
-        teamOpt.bonusStats,
-        teamOpt.energySource,
-        teamOpt.energyCalculator,
-        teamOpt.weaponEnergy,
-      ]),
-    [teamOpt]
-  )
-  useEffect(() => {
-    if (!teamData) return undefined
-    const teamOpt = latestTeamOpt.current
-    const timer = setTimeout(() => {
-      const settings = teamOptCurrentSettings(
-        database,
-        teamId,
-        teamOpt,
-        attackStates
-      )
-      setCurrent({
-        evaluation: evaluateTeamRotation(database, teamId, gender, settings),
-        settings,
-      })
-    }, 120)
-    return () => clearTimeout(timer)
-  }, [database, teamId, gender, readKey, teamData, attackStates])
-  // (and the settings it was found with: the Moongecko's cocoon evaluates the same)
-  return [current?.evaluation, current?.settings] as const
 }
 
 /** How many artifacts the team may use (any member, before main-stat filters) */

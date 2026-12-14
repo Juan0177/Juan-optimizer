@@ -4,6 +4,27 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.5) (2026-12-14)
+
+### Fixed
+
+- Damage: effects that make opponents take more DMG now apply as their own multiplier, as in game, instead of as DMG Bonus.
+- 7.4 beta: several Enlightened kit effects now match the game files.
+- Enlightened characters' passives say what Accord still needs when the party has no Enlightened Profound Yin or Radiant Yang member, and the Grand Accord switch appears only once the party has Accord.
+
+## [v1.84.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.4) (2026-12-14)
+
+### Fixed
+
+- Qingping's Charged Attack, Skill, Captures and Burst apply Cryo every hit, with no element ICD, and her Burst applies 1U instead of 2U, as the game's attack data has them.
+- Pingmo's Vista triggers and Enigma manifestations now share one Hydro application per 1.5 s, and her Skill and Burst each give 5 particles (at most one drop per 12 s between them), as the game's attack data has them.
+
+## [v1.84.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.3) (2026-12-14)
+
+### Improved
+
+- The rotation writer stays responsive while you type, even on slower computers: its previews, Energy timeline and damage figures now work in the background.
+
 ## [v1.84.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.2) (2026-12-14)
 
 ### Fixed

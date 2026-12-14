@@ -6,8 +6,9 @@ import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
 
 /*
- * Qingping (7.4 beta, 10000144): mechanics from the beta's game text (CHS authoritative); no
- * reference sim has her yet. Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the
+ * Qingping (7.4 beta, 10000144): mechanics from the beta's game text (CHS authoritative), element
+ * applications from the game's attack data (Normal Attacks 1U on standard ICD; her Charged Attack,
+ * plunges, Skill, Capture and Burst 1U with no ICD); no reference sim has her yet. Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the
  * nearest 4★ Liyue catalyst: her real animations are unknown.
  */
 
@@ -91,7 +92,7 @@ function capture(ctx: SimContext, s: QingpingState, b: Board) {
     element: 'cryo',
     applies: true,
     durability: 25,
-    icd: 'capture',
+    icd: 'none',
     label: `Capture${black ? ' (Black Stone)' : ''}${wakeUp ? ' (Wake-Up Call)' : ''}`,
   })
 }
@@ -176,7 +177,7 @@ function act(
         element: 'cryo',
         applies: true,
         durability: 25,
-        icd: 'charged',
+        icd: 'none',
         label: 'Charged Attack',
       })
       return {
@@ -198,7 +199,7 @@ function act(
         element: 'cryo',
         applies: true,
         durability: 25,
-        icd: 'skill',
+        icd: 'none',
         label: 'Battle for the Throne',
       })
       return {
@@ -213,7 +214,7 @@ function act(
         tag: 'burst',
         element: 'cryo',
         applies: true,
-        durability: 50,
+        durability: 25,
         icd: 'none',
         label: 'Phoenix-Wing Formation',
       })

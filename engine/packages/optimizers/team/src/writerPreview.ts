@@ -1,0 +1,176 @@
+import type {
+  EnergyReplay,
+  Snapshot,
+  TeamDataOverrides,
+  WrittenOptions,
+} from '@genshin-optimizer/engine/team'
+import {
+  databaseSnapshot,
+  replayWithEnergy,
+} from '@genshin-optimizer/engine/team'
+import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type {
+  EvaluationSettings,
+  ReplaySettings,
+  WriterJob,
+  WriterMessage,
+  WriterReply,
+} from './writerJobs'
+import { restore, runWriterJob, writerOptions } from './writerJobs'
+
+type Cancelled = () => boolean
+let worker: Worker | undefined
+let loaded: Snapshot | undefined
+let idle: ReturnType<typeof setTimeout> | undefined
+let active: Cancelled | undefined
+let tail = Promise.resolve()
+
+function release() {
+  worker?.terminate()
+  worker = undefined
+  loaded = undefined
+}
+
+function dispatch(database: ArtCharDatabase, teamId: string, job: WriterJob) {
+  const snapshot = databaseSnapshot(database, { teamId })
+  const target = (worker ??= new Worker(
+    // @ts-expect-error TS1470: the app's bundler loads this as an ES module.
+    new URL('./writer.worker.ts', import.meta.url),
+    { type: 'module' }
+  ))
+  return new Promise<WriterReply | undefined>((resolve, reject) => {
+    target.onerror = target.onmessageerror = reject
+    target.onmessage = ({
+      data,
+    }: MessageEvent<WriterReply | { failed: true } | undefined>) => {
+      if (data && 'failed' in data) reject(new Error('Writer worker failed'))
+      else resolve(data)
+    }
+    target.postMessage({
+      job,
+      snapshot: snapshot === loaded ? undefined : snapshot,
+    } satisfies WriterMessage)
+    loaded = snapshot
+  })
+}
+
+// One in-flight request keeps sampled plays bounded. Skip superseded edits before cloning.
+function submit(
+  database: ArtCharDatabase,
+  job: WriterJob,
+  cancelled: Cancelled
+) {
+  if (active?.()) worker?.postMessage({ cancel: true } satisfies WriterMessage)
+  const work = tail.then(async () => {
+    if (cancelled()) return undefined
+    // Loading a snapshot equips a starter weapon on an unarmed character. Preserve incomplete drafts.
+    const teamId = 'teamId' in job ? job.teamId : job.args.teamId
+    const incomplete = database.teams.get(teamId)?.loadoutData.some((slot) => {
+      const key = slot && database.teamChars.get(slot.teamCharId)?.key
+      return key && !database.chars.get(key)?.equippedWeapon
+    })
+    if (incomplete || typeof Worker === 'undefined')
+      return runWriterJob(database, job, cancelled)
+    clearTimeout(idle)
+    active = cancelled
+    try {
+      return await dispatch(database, teamId, job)
+    } catch {
+      // Workers can be blocked by browser policy or an outdated bundle.
+      release()
+      return cancelled()
+        ? undefined
+        : await runWriterJob(database, job, cancelled)
+    } finally {
+      active = undefined
+      idle = setTimeout(release, 15000)
+    }
+  })
+  tail = work.then(
+    () => {},
+    () => {}
+  )
+  return work.then((reply) => (cancelled() ? undefined : reply))
+}
+
+type PreviewOptions = WrittenOptions & { current?: never; calculate?: never }
+
+export async function previewRotation(
+  args: PreviewOptions,
+  cancelled: Cancelled,
+  whole = false
+) {
+  const reply = await submit(
+    args.database,
+    { type: 'play', args: writerOptions(args), whole },
+    cancelled
+  )
+  if (reply?.type !== 'play') return undefined
+  return {
+    result: restore(args, reply.result),
+    whole: restore(args, reply.whole),
+  }
+}
+
+export async function previewEnergy(
+  args: WrittenOptions,
+  energy: ReplaySettings,
+  cancelled: Cancelled
+): Promise<EnergyReplay | undefined> {
+  if (args.current || args.calculate)
+    return replayWithEnergy(args, energy, cancelled)
+  const reply = await submit(
+    args.database,
+    { type: 'replay', args: writerOptions(args), energy },
+    cancelled
+  )
+  if (reply?.type !== 'replay' || !reply.result) return undefined
+  const played = restore(args, reply.result.played)
+  return played && { ...reply.result, played }
+}
+
+export async function previewMeasurement(
+  args: PreviewOptions,
+  fixed: WrittenOptions['burstEvery'],
+  cancelled: Cancelled
+) {
+  const reply = await submit(
+    args.database,
+    { type: 'measure', args: writerOptions(args), fixed },
+    cancelled
+  )
+  return reply?.type === 'measure' ? reply.result : undefined
+}
+
+export async function previewEvaluation(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  settings: EvaluationSettings,
+  cancelled: Cancelled,
+  overrides?: TeamDataOverrides
+) {
+  const reply = await submit(
+    database,
+    { type: 'evaluate', teamId, gender, settings, overrides },
+    cancelled
+  )
+  return reply?.type === 'evaluate' ? reply.evaluation : undefined
+}
+
+export async function previewFavoniusCrit(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  calculator: Extract<WriterJob, { type: 'favonius' }>['calculator'],
+  overrides: TeamDataOverrides,
+  cancelled: Cancelled
+) {
+  const reply = await submit(
+    database,
+    { type: 'favonius', teamId, gender, calculator, overrides },
+    cancelled
+  )
+  return reply?.type === 'favonius' ? reply.chances : undefined
+}

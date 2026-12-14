@@ -11,6 +11,7 @@
   },
   "enlightened": {
     "rampCond": "Pioggia celestiale attiva (2+ personaggi Cryo)",
+    "rampMult": "Aumento del moltiplicatore del talento delle schegge di ghiaccio",
     "a4EleDmg": "Bonus DAN elementale dei membri Illuminati",
     "lotusBloom": "DAN Fioritura della Freccia Fiocco di ghiaccio del Loto di ghiaccio (1 personaggio Cryo)",
     "codexBloom": "DAN Fioritura del Codice della brina (2+ personaggi Cryo)",
