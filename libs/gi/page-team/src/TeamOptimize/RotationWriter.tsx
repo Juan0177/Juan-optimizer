@@ -93,6 +93,7 @@ import { FrameDataPanel } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
 import { gcsimLinkOf } from './gcsimLink'
 import { attackHitGroup } from './hitLabel'
+import { HitsExportButton } from './HitsExport'
 import { MemberAvatar } from './MemberAvatar'
 import {
   NewRotationTeamDialog,
@@ -1161,6 +1162,10 @@ function WriterModal({
   // the detailed timeline's window
   const [detailOpen, setDetailOpen] = useState(false)
   // (what both timelines, the writer's and the detailed window's, are given)
+  const countedFrom =
+    !sacExample && (wholeShown || (energySim && repeating))
+      ? STEADY_REPEATS - STEADY_COUNTED
+      : undefined
   const timelineProps = (
     rotation: NonNullable<typeof result>['rotation'],
     sim: NonNullable<NonNullable<typeof result>['sim']>
@@ -1178,12 +1183,10 @@ function WriterModal({
     measure,
     onHit: openHit,
     onSelect: selectStep,
-    countedFrom:
-      !sacExample && (wholeShown || (energySim && repeating))
-        ? STEADY_REPEATS - STEADY_COUNTED
-        : undefined,
+    countedFrom,
     energy: energySim ? energy : undefined,
     energyToggle,
+    actions: hitsExport,
   })
   // the members' stats at the timeline's moment and what each buff up then gives: their own
   // builds; on the KQM tab the shown result's (none before a result)
@@ -1227,6 +1230,53 @@ function WriterModal({
         ? { sim: countedPlay, damage: countedDamage }
         : undefined,
     [countedPlay, countedDamage]
+  )
+  // the rotation as typed, read when its hits are downloaded (the timeline is not drawn again for
+  // every key typed)
+  const typed = useRef({ text, opener: openerShown ? openerText : '' })
+  typed.current = { text, opener: openerShown ? openerText : '' }
+  const typedNow = useCallback(() => typed.current, [])
+  const exportSim = timelineSim ?? result?.sim
+  const timelineBuffs = figures ? teamBuffs : kqmBuffs
+  const exportOverrides = figures ? undefined : kqmOverrides
+  const hitsExport = useMemo(
+    () =>
+      exportSim ? (
+        <HitsExportButton
+          teamId={teamId}
+          sim={exportSim}
+          countedFrom={countedFrom}
+          figures={timelineFigures}
+          teamData={teamData}
+          buffs={timelineBuffs}
+          overrides={exportOverrides}
+          builds={figures ? 'own' : 'kqm'}
+          rotation={typedNow}
+          measure={measure}
+          note={
+            energySim
+              ? t(
+                  'teamOpt.hitsExport.energyNote',
+                  'Energy is shown: each Burst waits for its Energy (the timed ER calculator), so a rotation can take longer than written.'
+                )
+              : undefined
+          }
+        />
+      ) : undefined,
+    [
+      exportSim,
+      teamId,
+      countedFrom,
+      timelineFigures,
+      teamData,
+      timelineBuffs,
+      exportOverrides,
+      figures,
+      typedNow,
+      measure,
+      energySim,
+      t,
+    ]
   )
   // a hit double-clicked on the timeline: its attack window, read only (as the KQM tab opens one)
   const [teamOpt] = useTeamOpt(teamId)

@@ -369,7 +369,10 @@ export const RotationTimeline = memo(function RotationTimeline({
   countedFrom,
   energy,
   energyToggle,
+  actions,
 }: {
+  /** At the header's right end: what can be done with the play shown (download its hits) */
+  actions?: ReactNode
   /**
    * Each member's Energy (the timed ER calculator's): under each lane its gauge, the particles
    * reaching it and its Energy at each Burst; the Bursts' waits for it among the lanes' waits
@@ -1648,6 +1651,9 @@ export const RotationTimeline = memo(function RotationTimeline({
             energy={energy}
             narrow={narrow}
           />
+          {actions && (
+            <Box sx={{ ml: 'auto', display: 'flex', gap: 0.75 }}>{actions}</Box>
+          )}
         </Box>
         <Box
           sx={(theme) => ({

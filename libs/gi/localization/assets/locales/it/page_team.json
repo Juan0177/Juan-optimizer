@@ -2738,6 +2738,22 @@
       "cancel": "Annulla",
       "creating": "Creo la squadra…",
       "create": "Crea la squadra e aprila"
+    },
+    "hitsExport": {
+      "button": "Scarica tutti i colpi",
+      "busy": "Preparazione…",
+      "copied": "Copiato",
+      "copy": "Copia il report di testo",
+      "csv": "Foglio di calcolo (CSV)",
+      "csvTip": "Una riga per colpo, per Excel o Fogli Google",
+      "markdown": "Report di testo (Markdown)",
+      "markdownTip": "Configurazione, totali e ogni colpo, da leggere o da dare a un'IA",
+      "team": "Squadra",
+      "untitled": "Squadra",
+      "kqmSource": "Theorycrafting KQM, con le build mostrate dal suo risultato",
+      "resultSource": "Ottimizzazione squadra, con le build del risultato mostrato",
+      "ownSource": "Ottimizzazione squadra, con le build dei membri",
+      "energyNote": "Energia mostrata: ogni Tripudio aspetta la sua Energia (calcolatore di ER nel tempo), quindi una rotazione può durare più di quanto scritto."
     }
   },
   "tcNoOptimize": {

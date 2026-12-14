@@ -235,6 +235,32 @@ describe('Chongyun', () => {
       '',
     ])
   })
+
+  it('stops evaluating damage at the standard enemy’s first damage while Chongyun is at full HP', () => {
+    const evaluated: string[] = []
+    const calculate: RotationCalculation = (_member, path) =>
+      path.join('.') === 'total.hp' ? 20000 : 0
+    calculate.damage = (_member, attack) => {
+      evaluated.push(attack.description ?? '')
+      return [{ damage: 250, probability: 1 }]
+    }
+    const sim = run('Chongyun E N4 Q W1', { calculate })
+    // (the default enemy's HP, 999,999,999, is below Chongyun's full HP from its first damage on)
+    expect(evaluated).toHaveLength(1)
+    expect(sim.hits.filter((h) => h.tag === 'burst').map(c6State)).toEqual([
+      'on',
+      'on',
+      'on',
+      'on',
+    ])
+    // (an enemy of a set HP still counts every hit's damage)
+    evaluated.length = 0
+    run('Chongyun E N4 Q W1', {
+      calculate,
+      target: { radius: 2, distance: 2.4, maxHp: 1000 },
+    })
+    expect(evaluated.length).toBeGreaterThan(5)
+  })
 })
 
 describe("Anastasya's Palestar Edict: Doom needs the others' Sealing full", () => {
