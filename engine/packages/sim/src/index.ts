@@ -63,6 +63,7 @@ export {
   needsRotationCalculation,
   TALENT_LEVEL_KITS,
 } from './rotationCalculation'
+export { namedCharacters } from './rotationOutsiders'
 export {
   rotationSamples,
   simulateRotationSamples,

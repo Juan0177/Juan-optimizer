@@ -1,6 +1,5 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { actionWords, shortText } from './gcsimActions'
-import { GCSIM_NAMES } from './gcsimNames'
+import { GCSIM_NAMES, type GcsimName, gcsimFound } from './gcsimNames'
 import { type GcsimExpr, type GcsimStmt, parseGcsimScript } from './gcsimScript'
 import { type Item, textOf, toSteps } from './gcsimSteps'
 import { kitModels } from './kits'
@@ -22,8 +21,8 @@ export interface GcsimConversion {
   opener: string
   /** What was approximated or left out, in the order met */
   notes: GcsimNote[]
-  /** The script's names for characters, and the member each is (none: not in the team) */
-  names: { written: string; characterKey?: CharacterKey }[]
+  /** The script's names for characters: the member each is, or the character outside the team */
+  names: GcsimName[]
 }
 
 /**
@@ -103,7 +102,7 @@ function waitsForCooldown(e: GcsimExpr): boolean {
 
 class Player {
   readonly notes: GcsimNote[] = []
-  readonly names = new Map<string, CharacterKey | undefined>()
+  readonly names = new Map<string, Omit<GcsimName, 'written'>>()
   readonly fns = new Map<string, Fn>()
   private steps = 0
   private depth = 0
@@ -134,7 +133,7 @@ class Player {
         return starts.length === 1 ? starts[0] : undefined
       })()
     if (!this.names.has(written)) {
-      this.names.set(written, found?.characterKey)
+      this.names.set(written, gcsimFound(name, found?.characterKey))
       if (!found)
         this.note(
           line,
@@ -790,9 +789,6 @@ export function gcsimRotation(
     rotation: rotationText,
     opener: openerText,
     notes: player.notes,
-    names: [...player.names].map(([written, characterKey]) => ({
-      written,
-      characterKey,
-    })),
+    names: [...player.names].map(([written, n]) => ({ written, ...n })),
   }
 }

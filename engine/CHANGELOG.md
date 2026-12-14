@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-14 13:14 +05:30 · pending · sim: `namedCharacters(text, members, everyone)` lists the characters a rotation's steps name in the order first written, team members and characters outside the team alike (read as the parser reads a name, inside blocks too; a name several characters share names none), for the writer's new team; the gcsim conversion's names give `character` for a name outside the team; outsiders.test, gcsim.test
 - 2026-12-14 11:00 +05:30 · 3920115e · sim: "PU" / "PU[pyro]", gcsim's pick_up_crystallize: the member on the field picks up a Crystallize shard (the first pickable, of that element), taking no time; a rotation with one picks shards up only where it says (`manualShards`: the gear's auto pickups at 54 frames, on dashes, actions and swaps off; Navia's pull stays), else they are picked up as before; the gcsim import writes it (1,500 KQM configs: 988 → 1,030 exact); syntax gcsimParams.test, gcsim.test
 - 2026-12-14 10:47 +05:30 · c27ed4f0 · sim: a block's "if …:" / "while …:" coloured as a condition (`rotationSpans` kind `condition`, `blockHeaderEnd`), not as unknown words; syntax blocks.test
 - 2026-12-14 10:36 +05:30 · bcd9110a · sim: gcsim fields of Razor (`mods.razor-q`, The Wolf Within's frames left) and Fischl (`oz` from the cast that summons him, as gcsim's ozActive; `oz-duration`) for blocks (1,500 KQM configs: 976 → 988 exact); syntax gcsimFields.test

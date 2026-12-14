@@ -20,9 +20,11 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   actionFrameDefaults,
+  gcsimRotation,
   isSacrificialWeapon,
   kitModels,
   looksLikeGcsim,
+  namedCharacters,
   REACTION_NAMES,
   STEADY_COUNTED,
   STEADY_REPEATS,
@@ -90,6 +92,11 @@ import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
 import { MemberAvatar } from './MemberAvatar'
+import {
+  NewRotationTeamDialog,
+  OutsidersNotice,
+  useEveryoneNames,
+} from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
@@ -754,6 +761,24 @@ function WriterModal({
   )
   const deferredOpener = useSettled(openerText)
   const [openerShown, setOpenerShown] = useState(() => !!openerText.trim())
+  // characters the rotation names outside the team (their steps are skipped): a new team with them
+  const everyone = useEveryoneNames()
+  const named = useMemo(
+    () =>
+      namedCharacters(
+        [openerShown ? deferredOpener : '', deferred].join('\n'),
+        names,
+        everyone
+      ),
+    [openerShown, deferredOpener, deferred, names, everyone]
+  )
+  const [newTeam, setNewTeam] = useState<{
+    characters: CharacterKey[]
+    rotationFor: (members: readonly RotationMember[]) => {
+      text: string
+      opener: string
+    }
+  }>()
   const isDraft = changed || (openerShown ? openerText : '') !== savedOpener
   const revert = () => {
     setText(applied)
@@ -1757,9 +1782,47 @@ function WriterModal({
                       setTarget('loop')
                       setGcsim(undefined)
                     }}
+                    onNewTeam={(characters, script) => {
+                      setGcsim(undefined)
+                      setNewTeam({
+                        characters,
+                        rotationFor: (members) => {
+                          const c = gcsimRotation(script, members)
+                          return { text: c.rotation, opener: c.opener }
+                        },
+                      })
+                    }}
+                  />
+                )}
+                {newTeam && (
+                  <NewRotationTeamDialog
+                    characters={newTeam.characters}
+                    team={memberKeys}
+                    names={everyone}
+                    kqm={!!kqm}
+                    rotationFor={newTeam.rotationFor}
+                    onClose={() => setNewTeam(undefined)}
+                    onCreated={() => {
+                      setNewTeam(undefined)
+                      onClose()
+                    }}
                   />
                 )}
               </Box>
+              <OutsidersNotice
+                outsiders={named
+                  .filter((c) => !c.member)
+                  .map((c) => c.characterKey)}
+                names={everyone}
+                onNewTeam={() => {
+                  const loop = text
+                  const opener = openerShown ? openerText : ''
+                  setNewTeam({
+                    characters: named.map((c) => c.characterKey),
+                    rotationFor: () => ({ text: loop, opener }),
+                  })
+                }}
+              />
               {!!warnings.length && (
                 <Box
                   role="status"

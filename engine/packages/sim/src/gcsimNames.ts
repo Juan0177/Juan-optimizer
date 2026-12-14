@@ -1,4 +1,7 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  allCharacterKeys,
+  type CharacterKey,
+} from '@genshin-optimizer/gi/consts'
 
 /**
  * gcsim's other names for characters (its pkg/shortcut/character.dm.go, kqmsim 47a6bc7d6): the ones that
@@ -74,4 +77,22 @@ export const GCSIM_NAMES: Readonly<Record<string, CharacterKey>> = {
   yoi: 'Yoimiya',
   zhong: 'Zhongli',
   zl: 'Zhongli',
+}
+
+/** A script's name for a character: the member it is, or (not in the team) the character it stands for */
+export interface GcsimName {
+  written: string
+  characterKey?: CharacterKey
+  character?: CharacterKey
+}
+
+/** What a script's name is: the member found, or else the character gcsim's name stands for */
+export function gcsimFound(
+  name: string,
+  characterKey: CharacterKey | undefined
+): Omit<GcsimName, 'written'> {
+  if (characterKey) return { characterKey }
+  const character =
+    GCSIM_NAMES[name] ?? allCharacterKeys.find((k) => k.toLowerCase() === name)
+  return character ? { character } : {}
 }

@@ -254,10 +254,17 @@ for let i = 0; i < 4; i = i + 1 {
         text: '"yelan" is not in this team: its actions are left out',
       },
     ])
+    // (the character it stands for, for a team with the script's characters)
     expect(result.names).toContainEqual({
       written: 'yelan',
       characterKey: undefined,
+      character: 'Yelan',
     })
+    expect(
+      convert('kazuha skill;\nbennett burst;', team).names.find(
+        (n) => n.written === 'kazuha'
+      )?.character
+    ).toBe('KaedeharaKazuha')
   })
 
   it('knows gcsim’s other names and a name’s start', () => {

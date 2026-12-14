@@ -4,6 +4,7 @@ import {
   gcsimRotation,
   type RotationMember,
 } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import CloseIcon from '@mui/icons-material/Close'
@@ -20,6 +21,7 @@ import {
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
+import { OutsidersNotice, useEveryoneNames } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
 import { type } from './ui'
 
@@ -35,7 +37,8 @@ function example(names: readonly RotationMember[]) {
 /**
  * Import from gcsim: a config or rotation typed or pasted, shown as the writer's rotation as it
  * is typed, with who each gcsim name is and what was read differently. `onPasteAsWritten`: it was
- * pasted into the rotation box, and can still go in there as it was.
+ * pasted into the rotation box, and can still go in there as it was. `onNewTeam`: a team with the
+ * script's characters, for one naming characters outside this team.
  */
 export function GcsimImportDialog({
   names,
@@ -44,6 +47,7 @@ export function GcsimImportDialog({
   onClose,
   onUse,
   onPasteAsWritten,
+  onNewTeam,
 }: {
   names: readonly RotationMember[]
   initial?: string
@@ -52,6 +56,7 @@ export function GcsimImportDialog({
   onClose: () => void
   onUse: (conversion: Pick<GcsimConversion, 'rotation' | 'opener'>) => void
   onPasteAsWritten?: () => void
+  onNewTeam?: (characters: CharacterKey[], script: string) => void
 }) {
   const { t } = useTranslation('page_team')
   const titleId = useId()
@@ -62,6 +67,10 @@ export function GcsimImportDialog({
     [deferred, names]
   )
   const { rotation, opener, notes } = conversion
+  const everyone = useEveryoneNames()
+  const outsiders = conversion.names.flatMap((n) =>
+    n.character ? [n.character] : []
+  )
   const usable = !!(rotation || opener)
   const typing = deferred !== text
   return (
@@ -178,6 +187,24 @@ export function GcsimImportDialog({
                 )}
               />
               <GcsimNames conversion={conversion} names={names} />
+              {onNewTeam && (
+                <OutsidersNotice
+                  outsiders={outsiders}
+                  names={everyone}
+                  onNewTeam={() =>
+                    onNewTeam(
+                      [
+                        ...new Set(
+                          conversion.names.flatMap(
+                            (n) => n.characterKey ?? n.character ?? []
+                          )
+                        ),
+                      ],
+                      deferred
+                    )
+                  }
+                />
+              )}
               <GcsimNotes
                 notes={notes}
                 read={!!text.trim() && usable && !notes.length}
