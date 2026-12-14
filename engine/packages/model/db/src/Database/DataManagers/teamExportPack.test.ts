@@ -6,7 +6,7 @@ import type { IGO } from '../exim'
 import van from '../Van_2025-07-16_19-59-13.json'
 import type { TeamOpt, TeamOptAttack } from './TeamOpt'
 import { initTeamOpt } from './TeamOpt'
-import { packTeamAttacks } from './teamExportPack'
+import { packTeamAttacks, unpackTeamAttacks } from './teamExportPack'
 
 type Exported = IGOOD & IGO
 const st = (owner: CharacterKey, condition: string, value: string) => ({
@@ -130,5 +130,101 @@ describe("a database export's attack lists", () => {
       },
     }
     expect(packTeamAttacks(odd)).toBe(odd)
+  })
+})
+
+describe('edge cases of a packed team', () => {
+  const json = <V>(v: V): V => JSON.parse(JSON.stringify(v))
+  const roundTrip = (team: unknown) =>
+    unpackTeamAttacks(json(packTeamAttacks(team)))
+  const state = { owner: 'Bennett', path: ['Bennett', 'c6'], value: 'on' }
+  const team = (teamOpt: Record<string, unknown>) => ({
+    id: 'team_x',
+    name: 'X',
+    teamOpt,
+  })
+
+  it('is left as it is without any attack (an empty list packed would only grow)', () => {
+    const empty = team({ rotationTime: 20, attacks: {}, kqm: { attacks: {} } })
+    expect(packTeamAttacks(empty)).toBe(empty)
+    const none = team({ rotationTime: 20 })
+    expect(packTeamAttacks(none)).toBe(none)
+  })
+
+  it('keeps every setting as it was, a KQM part that is no object too', () => {
+    for (const kqm of [null, 'x', undefined, {}, { refinement5: 1 }]) {
+      const original = team({
+        rotationTime: 20,
+        attacks: { Bennett: [{ path: ['skill', 'press'], states: [state] }] },
+        ...(kqm !== undefined ? { kqm } : {}),
+      })
+      const packed = packTeamAttacks(original) as Record<string, unknown>
+      expect(packed['packedAttacks']).toBeDefined()
+      expect(roundTrip(original)).toEqual(json(original))
+    }
+  })
+
+  it('gives back only KQM lists, or only Team optimize ones, where they were', () => {
+    const kqmOnly = team({
+      kqm: { refinement5: 1, attacks: { Bennett: [{ states: [state] }] } },
+    })
+    expect(roundTrip(kqmOnly)).toEqual(kqmOnly)
+    const teamOptOnly = team({ attacks: { Bennett: [{ states: [state] }] } })
+    expect(roundTrip(teamOptOnly)).toEqual(teamOptOnly)
+  })
+
+  it('keeps lists it cannot pack (other fields, mixed entries) and repeated entries as they are', () => {
+    const original = team({
+      attacks: {
+        Bennett: [
+          {
+            // (fields in another order: the same state)
+            states: [{ value: '', path: ['Bennett', 'c6'], owner: 'Bennett' }],
+            limits: [state, { owner: 'Bennett', path: ['x'], hits: 0.5 }],
+            other: [{ ...state, extra: 1 }],
+            twice: [state, state],
+            none: [],
+          },
+        ],
+      },
+    })
+    expect(roundTrip(original)).toEqual(json(original))
+  })
+
+  it('stays as it is for data the packed form cannot hold', () => {
+    for (const odd of [
+      // (a list's own marker, an empty path part)
+      { attacks: { Bennett: [{ description: { $s: 0 }, states: [state] }] } },
+      { attacks: { Bennett: [{ states: [{ ...state, path: [''] }] }] } },
+    ]) {
+      const original = team(odd)
+      expect(packTeamAttacks(original)).toBe(original)
+    }
+  })
+
+  it('imports without its lists when the packed field is damaged, never failing', () => {
+    const packed = json(
+      packTeamAttacks(
+        team({ attacks: { Bennett: [{ states: [state] }] } })
+      ) as Record<string, unknown>
+    )
+    const field = packed['packedAttacks'] as Record<string, unknown>
+    for (const damaged of [
+      { ...field, refs: [] },
+      { ...field, lists: [[7, 9]] },
+      { ...field, data: 'x' },
+      { ...field, $packed: 2 },
+      null,
+      'text',
+    ]) {
+      const out = unpackTeamAttacks({ ...packed, packedAttacks: damaged }) as
+        | Record<string, unknown>
+        | undefined
+      expect(out?.['packedAttacks']).toBeUndefined()
+      expect((out?.['teamOpt'] as Record<string, unknown>)?.['attacks']).toBe(
+        undefined
+      )
+      expect(out?.['name']).toBe('X')
+    }
   })
 })

@@ -45,7 +45,7 @@ import {
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
 import { membersAttacksOnly } from './teamAttacks'
-import { packTeamAttacks, unpackTeamAttacks } from './teamExportPack'
+import { packTeamAttacks } from './teamExportPack'
 import { validateImportedFrom, validateVersionCons } from './teamFields'
 import {
   importedLoadoutData,
@@ -538,7 +538,6 @@ export class TeamDataManager extends DataManager<
     const teams = good[this.dataKey]
     if (teams && Array.isArray(teams)) {
       result.teams.import = teams.length
-      good = { ...good, [this.dataKey]: teams.map(unpackTeamAttacks) }
     }
 
     super.importGOOD(good, result)

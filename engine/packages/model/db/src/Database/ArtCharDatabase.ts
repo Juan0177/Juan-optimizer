@@ -28,6 +28,7 @@ import { PandoOptConfigDataManager } from './DataManagers/PandoOptConfigDataMana
 import { PandoTeamDataManager } from './DataManagers/PandoTeamDataManager'
 import { TeamCharacterDataManager } from './DataManagers/TeamCharacterDataManager'
 import { TeamDataManager } from './DataManagers/TeamDataManager'
+import { unpackExportedTeams } from './DataManagers/teamExportPack'
 import { WeaponDataManager } from './DataManagers/WeaponDataManager'
 import type { IGO, ImportResult } from './exim'
 import { GOSource, newImportResult } from './exim'
@@ -193,7 +194,8 @@ export class ArtCharDatabase extends Database {
     keepCharNotInImport: boolean,
     ignoreDups: boolean
   ): ImportResult {
-    good = migrateGOOD(good)
+    // (the teams' packed attack lists back first, for the migrations to see them)
+    good = migrateGOOD(unpackExportedTeams(good))
     const source = good.source ?? 'Unknown'
     // Some Scanners might carry their own id field, which would conflict with GO dup resolution.
     if (source !== 'Genshin Optimizer') {

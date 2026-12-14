@@ -42,26 +42,45 @@ function same(a: unknown, b: unknown): boolean {
   )
 }
 
-/** `team` (as exported) with its attack lists in `packedAttacks`, when they unpack exactly */
+const count = (lists: unknown) =>
+  isObject(lists)
+    ? Object.values(lists).reduce<number>(
+        (n, list) => n + (Array.isArray(list) ? list.length : 0),
+        0
+      )
+    : 0
+
+/** `team` (as exported) with its attack lists in `packedAttacks`, when it comes back exactly */
 export function packTeamAttacks<T>(team: T): T {
   if (!isObject(team) || !isObject(team['teamOpt'])) return team
   const { attacks, kqm, ...settings } = team['teamOpt']
   const kqmAttacks = isObject(kqm) ? kqm['attacks'] : undefined
-  if (attacks === undefined && kqmAttacks === undefined) return team
+  if (!count(attacks) && !count(kqmAttacks)) return team
   const lists = {
     ...(attacks !== undefined ? { attacks } : {}),
     ...(kqmAttacks !== undefined ? { kqm: kqmAttacks } : {}),
   }
-  const packed: PackedTeamAttacks = { $packed: 1, ...packRefLists(lists) }
+  const { attacks: _, ...kqmSettings } = isObject(kqm) ? kqm : {}
+  const packed = {
+    ...team,
+    teamOpt: {
+      ...settings,
+      ...(kqm !== undefined ? { kqm: isObject(kqm) ? kqmSettings : kqm } : {}),
+    },
+    packedAttacks: {
+      $packed: 1,
+      ...packRefLists(lists),
+    } satisfies PackedTeamAttacks,
+  }
   // (as the export is read back: JSON)
   const json = <V>(v: V): V => JSON.parse(JSON.stringify(v))
-  if (!same(unpackRefLists(json(packed)), json(lists))) return team
-  const { attacks: _, ...kqmSettings } = isObject(kqm) ? kqm : {}
-  return {
-    ...team,
-    teamOpt: { ...settings, ...(isObject(kqm) ? { kqm: kqmSettings } : {}) },
-    packedAttacks: packed,
-  }
+  return same(unpackTeamAttacks(json(packed)), json(team)) ? packed : team
+}
+
+/** A database export's teams with their attack lists back in place (`unpackTeamAttacks`) */
+export function unpackExportedTeams<G>(good: G): G {
+  if (!isObject(good) || !Array.isArray(good['teams'])) return good
+  return { ...good, teams: good['teams'].map(unpackTeamAttacks) }
 }
 
 /** `team` (as imported) with the attack lists of its `packedAttacks` back in `teamOpt` */
