@@ -1,6 +1,7 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
+import { elementApplication } from './elementApplication'
 import type { TimelineTrack } from './timelineModel'
 import {
   amplifiedBy,
@@ -553,5 +554,66 @@ describe('the reactions on the timeline', () => {
     expect(
       amplifiedBy({ reaction: 'spread', element: 'dendro' })
     ).toBeUndefined()
+  })
+})
+
+describe('the elements a rotation applies to the enemy', () => {
+  const applied = (
+    t: number,
+    characterKey: string,
+    element: SimHit['element'],
+    durability = 25
+  ) => ({ t, characterKey, label: 'hit', element, durability })
+  // (two 10 s rotations: Hydro 4 times a rotation from Xingqiu, 1 from Furina; Electro 2U once)
+  const sim = {
+    start: 0,
+    frames: 1200,
+    rotationStarts: [0, 600],
+    applications: [
+      ...[0, 600].flatMap((r) => [
+        applied(r + 10, 'Xingqiu', 'hydro'),
+        applied(r + 100, 'Xingqiu', 'hydro'),
+        applied(r + 200, 'Xingqiu', 'hydro'),
+        applied(r + 300, 'Furina', 'hydro'),
+        applied(r + 400, 'Xingqiu', 'hydro'),
+        applied(r + 500, 'Raiden', 'electro', 50),
+      ]),
+      // (after the rotations shown: left out)
+      applied(1300, 'Xingqiu', 'hydro'),
+    ],
+    // (Hydro on 0–900; Electro alongside it 900–1200)
+    auras: [
+      { t: 0, auras: { hydro: 20 } },
+      { t: 900, auras: { electro: 20 } },
+    ],
+    hits: [],
+  } as unknown as SimulationResult
+
+  it('per second, per rotation, in gauge units, and how long its aura stays on', () => {
+    const { elements } = elementApplication(sim)!
+    expect(elements.map((e) => e.element)).toEqual(['hydro', 'electro'])
+    const [hydro, electro] = elements
+    expect(hydro.perRotation).toBe(5)
+    expect(hydro.perSecond).toBeCloseTo(0.5, 9)
+    expect(hydro.unitsPerSecond).toBeCloseTo(0.5, 9)
+    expect(hydro.aura).toBeCloseTo(0.75, 9)
+    expect(electro.perRotation).toBe(1)
+    expect(electro.unitsPerSecond).toBeCloseTo(0.2, 9)
+    expect(electro.aura).toBeCloseTo(0.25, 9)
+  })
+
+  it("each member's own, without the enemy's aura", () => {
+    const { members } = elementApplication(sim)!
+    const xingqiu = members.find((m) => m.characterKey === 'Xingqiu')!
+    expect(xingqiu.elements).toEqual([
+      expect.objectContaining({ element: 'hydro', perRotation: 4 }),
+    ])
+    expect(xingqiu.elements[0].aura).toBeUndefined()
+  })
+
+  it('nothing when the play did not record its applications', () => {
+    expect(elementApplication({ ...sim, applications: undefined })).toBe(
+      undefined
+    )
   })
 })

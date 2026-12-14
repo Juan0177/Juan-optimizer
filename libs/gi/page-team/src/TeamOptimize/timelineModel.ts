@@ -16,6 +16,10 @@ import {
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { BuffEffect } from './buffs'
+import {
+  type ElementApplication,
+  elementApplication,
+} from './elementApplication'
 
 /** One stretch of a track: its value from `start` to `end` (frames) */
 export interface TrackSegment {
@@ -503,6 +507,8 @@ export interface RotationConditions {
       damageStacks?: number
     }[]
   }
+  /** The elements the rotation applies to the enemy (`elementApplication`) */
+  application?: ElementApplication
 }
 
 const segmentAt = (track: TimelineTrack | undefined, frame: number) =>
@@ -684,6 +690,8 @@ export function rotationConditions(
       ...(perMember.length > 0 && { members: perMember }),
     }
   }
+  const application = elementApplication(sim)
+  if (application?.elements.length) out.application = application
   return out
 }
 
