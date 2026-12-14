@@ -100,3 +100,85 @@ describe('Accord', () => {
     ).toEqual([0, 0])
   })
 })
+
+/**
+ * Zhongli and Pingmo carry both side tags (FeatureTagGroupExcelConfigData 2002 and 2003 in
+ * 7.3.50), so either one alone has Accord. Grand Accord pairs the casts of two different members
+ * (ConfigAbility_Team's Lydwt windows skip the caster's own events): alone, neither gets it.
+ */
+describe('Accord and Grand Accord with a character who is both Radiant Yang and Profound Yin', () => {
+  const on = (owner: CharacterKey, condition: string) => ({
+    owner,
+    path: [owner, condition],
+    value: 'on',
+  })
+  type Member = 'Zhongli' | 'Pingmo' | 'Xiao' | 'Bennett'
+  const party = (
+    members: Member[],
+    reader: 'Zhongli' | 'Pingmo',
+    states: ReturnType<typeof on>[]
+  ) => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of members) {
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 10, skill: 10, burst: 10 },
+        constellation: 0,
+      })
+      database.weapons.new({
+        key: key === 'Bennett' ? 'FavoniusSword' : 'FavoniusLance',
+        level: 90,
+        ascension: 6,
+        refinement: 5,
+        location: key,
+        lock: false,
+      })
+    }
+    const teamId = database.teams.new({
+      loadoutData: members.map(
+        (m) => ({ teamCharId: database.teamChars.new(m) }) as LoadoutDatum
+      ),
+    })
+    const data = attackHitData(database, teamId, 'F', {
+      characterKey: reader,
+      attack: { path: ['normal', '0'], hits: 1, hitMode: 'hit', states },
+    })!.target
+    const { en } = characterFormulas[reader]
+    return [en.accord, en.canGrandAccord, en.grandAccord].map(
+      (n) => data.get(n).value
+    )
+  }
+
+  it.each([
+    'Zhongli',
+    'Pingmo',
+  ] as const)('%s alone: Accord, but no Grand Accord, its switch on or not', (key) => {
+    expect(
+      party([key, 'Bennett'], key, [
+        on(key, 'lockEnlightened'),
+        on(key, 'grandAccord'),
+      ])
+    ).toEqual([1, 0, 0])
+  })
+
+  it('Zhongli with an Enlightened Radiant Yang character: Grand Accord', () => {
+    expect(
+      party(['Zhongli', 'Xiao', 'Bennett'], 'Zhongli', [
+        on('Zhongli', 'lockEnlightened'),
+        on('Xiao', 'lockEnlightened'),
+        on('Zhongli', 'grandAccord'),
+      ])
+    ).toEqual([1, 1, 1])
+  })
+
+  it('Zhongli with Xiao not Enlightened: Accord alone, no Grand Accord', () => {
+    expect(
+      party(['Zhongli', 'Xiao', 'Bennett'], 'Zhongli', [
+        on('Zhongli', 'lockEnlightened'),
+        on('Zhongli', 'grandAccord'),
+      ])
+    ).toEqual([1, 0, 0])
+  })
+})

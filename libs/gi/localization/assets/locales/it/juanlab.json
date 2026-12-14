@@ -141,6 +141,41 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Aggiornamento a Stellar Optimizer 1.86.0",
+        "summary": "Arriva Stellar Optimizer 1.86.0: importazione da gcsim (config, rotazione o link condiviso), blocchi di passi decisi da una condizione, raccolta delle schegge di Cristallizza con PU, e correzioni per il Grande Patto, Zhongli e Ganyu della beta 7.4.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Importa da gcsim**: incolla una config di gcsim, o solo la sua rotazione, nello scrittore di rotazioni (o usa il pulsante Importa da gcsim). Viene riscritta con le parole dello scrittore, con l'elenco riga per riga di ciò che viene letto in modo diverso. Accetta anche i link condivisi di gcsim.app e sim.kqm.gg e le voci del database KQM (db.kqm.gg).",
+              "**Blocchi**: una rotazione può decidere passi interi tra più membri: {Xiangling Q? -> Bennett E | Bennett N1} gioca la prima parte quando il tripudio di Xiangling è pronto, altrimenti la seconda. Funzionano anche le condizioni di gcsim, come {if .element.t0.pyro: … | …} e {while …: …}, controllate mentre la rotazione si gioca.",
+              "**PU** raccoglie una scheggia di Cristallizza dove lo scrivi (PU[pyro] per un elemento). Senza PU le schegge vengono comunque raccolte da sole.",
+              "**LP[short]** gioca la picchiata bassa più corta di Alhaitham, e **hE[short]** la pressione breve di Kirara.",
+              "Quando una rotazione nomina personaggi fuori dalla squadra, lo scrittore propone di creare una nuova squadra con loro e ci copia la rotazione.",
+              "Barra dello scrittore di rotazioni più ordinata: Importa da gcsim e Modelli insieme, Scenari del tripudio e Cerca rotazioni insieme, Scarta accanto al titolo e l'aiuto come icona ?."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Beta 7.4**: il Grande Patto richiede due membri Illuminati; Zhongli o Pingmo da soli danno solo il Patto.",
+              "**Beta 7.4**: l'arma firma di Zhongli ora è Geo Contract, per il blocco dell'arma firma e gli investimenti di KQM.",
+              "**Beta 7.4**: il Loto di ghiaccio di Ganyu Illuminata, consumato da una Freccia Gelofiocco per la fioritura al 300%, non esplode più: come nei file del gioco sparisce senza danni e dà comunque le sue particelle.",
+              "La guida «Come scriverla» mantiene leggibili le descrizioni: le voci lunghe vanno a capo invece di stringersi in una colonna stretta."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le personalizzazioni dello scrittore di rotazioni (nomi dei colpi tradotti, numeri con la virgola) restano accanto alla nuova barra e all'importazione da gcsim.",
+              "Nella guida, la riga PU ha la sua spiegazione: in Stellar condivideva il testo con quella delle Goccioline del Viaggiatore Hydro.",
+              "I testi nuovi (importazione da gcsim, nuova squadra dalla rotazione, barra dello scrittore, blocchi e PU nella guida) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Aggiornamento a Stellar Optimizer 1.84.5",
         "summary": "Arriva Stellar Optimizer 1.84.5: lo scrittore di rotazioni resta reattivo mentre scrivi, i DAN subiti dal nemico diventano un moltiplicatore a parte come nel gioco, e correzioni per Qingping, Pingmo e i kit Illuminati della beta 7.4.",
         "sections": [

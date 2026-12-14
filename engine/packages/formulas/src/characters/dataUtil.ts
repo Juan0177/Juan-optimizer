@@ -466,6 +466,7 @@ export function dataObjForCharacterSheet(
   // Tally handling for faction stuff
   data.teamBuff!.tally!.hexerei = additional[0]?.flags?.isHexerei
   data.teamBuff!.tally!.moonsign = additional[0]?.flags?.isMoonsign
+  data.teamBuff!.tally!.enlightened = additional[0]?.flags?.isEnlightened
   data.teamBuff!.tally!.radiantYang = additional[0]?.flags?.isRadiantYang
   data.teamBuff!.tally!.profoundYin = additional[0]?.flags?.isProfoundYin
   data.teamBuff!.tally!.grandAccord = additional[0]?.flags?.grandAccord

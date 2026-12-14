@@ -35,6 +35,26 @@ const withoutBurst = (a: RotationAction): RotationAction => {
   }
 }
 
+/** Copies' block ids apart: each copy's blocks decided on their own ("{A Q? | B N1}") */
+const BLOCK_IDS_PER_COPY = 1_000_000
+
+const inCopy = (a: RotationAction, k: number): RotationAction =>
+  !k || (!a.blocks && a.blockLead === undefined && !a.otherwise)
+    ? a
+    : {
+        ...a,
+        ...(a.blocks && {
+          blocks: a.blocks.map((b) => ({
+            ...b,
+            id: b.id + k * BLOCK_IDS_PER_COPY,
+          })),
+        }),
+        ...(a.blockLead !== undefined && {
+          blockLead: a.blockLead + k * BLOCK_IDS_PER_COPY,
+        }),
+        ...(a.otherwise && { otherwise: a.otherwise.map((o) => inCopy(o, k)) }),
+      }
+
 /**
  * Whether a copy's step plays anything: not when only Bursts left out remain, with the groups
  * they lead ("[Q E N1]?" with no fallback); a member's with a short Burst may still play it
@@ -121,9 +141,12 @@ export function everyNthBursts(
         // (a Burst out of its copy stays as "short only": the simulation knows which one is
         // Varesa's Kablam or Flins' Symphony, and leaves the full ones out)
         actions.push(
-          (k + offsetOf(step.characterKey)) % every(step.characterKey) === 0
-            ? action
-            : withoutBurst(action)
+          inCopy(
+            (k + offsetOf(step.characterKey)) % every(step.characterKey) === 0
+              ? action
+              : withoutBurst(action),
+            k
+          )
         )
         index.push(i)
         i++

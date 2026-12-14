@@ -3,6 +3,8 @@ import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
+import { createCooldownsAhead } from './simAhead'
+import { createRotationBlocks } from './simBlocks'
 import type { SimCore } from './simCore'
 import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
@@ -97,6 +99,31 @@ export function createSimPlay(
   const actionData: NonNullable<SimulationResult['actionData']> = {}
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
+  /** Blocks ("{A Q? -> B E | B N1}", "{if …}", "{while …}") as they play */
+  const ahead = createCooldownsAhead({
+    actionReadyAt,
+    cooldownFrames,
+    cooldowns,
+    pendingSkillSpends,
+    push,
+  })
+  const blocks = createRotationBlocks({
+    actionReadyAt: ahead.readyAt,
+    actions,
+    bounds,
+    ctxAt,
+    energy,
+    kits,
+    live,
+    members,
+    notes,
+    noted: (r) => r === Math.min(1, repeats - 1) || keep !== 'middle',
+    optionalSkills,
+    skipOptionalBursts,
+    skippedOptionalBursts,
+    states,
+    warnings,
+  })
   /** An optional action already found not ready when the action before it was cancelled */
   let decidedNotReady: RotationAction | undefined
   let swapReadyAt = 0
@@ -105,7 +132,7 @@ export function createSimPlay(
     | { start: number; result: ActionResult; actor: CharacterKey }
     | undefined
   // one written action: the opener's (played once before the loops) or the loop's
-  const play = (
+  const playAction = (
     list: typeof flat,
     i: number,
     r: number,
@@ -114,6 +141,9 @@ export function createSimPlay(
     alternative?: { next: (typeof flat)[number] | undefined }
   ) => {
     const { characterKey, action } = list[i]
+    // (a block's actions: only its part as decided, nothing of the other, not even a swap)
+    if (!alternative) blocks.enter(list, i)
+    if (!blocks.plays(list, i, live.now, { opener, r })) return
     // (a group's first action is not played until it is; an inner group's, left out with the
     // group around it, leaves its own out too)
     if (action.group !== undefined) groupsPlayed.set(action.group, false)
@@ -323,6 +353,13 @@ export function createSimPlay(
         frames,
         action
       )
+      // "PU": a Crystallize shard picked up by the member on the field (gcsim's pick_up_crystallize)
+      if (action.shard)
+        gearFx.pickShard(
+          ctxAt(live.now, live.onField),
+          live.onField,
+          action.shard === 'any' ? undefined : action.shard
+        )
       live.now += frames
       return
     }
@@ -547,37 +584,34 @@ export function createSimPlay(
     }
     live.lastNormalActor = action.kind === 'normal' ? characterKey : undefined
     if (result.cooldown) {
-      const { key, frames, delay = 0, use } = result.cooldown
-      const at = live.now + delay
+      const { key, delay = 0, use } = result.cooldown
       // (the Skill's cooldown: 'skill', or 'skill<n>' for a kit whose Burst resets it, Kazuha's and
       // Arlecchino's; not Cyno's 'skillB' or Xilonen's 'skillRecast', which kits set themselves)
-      const skill = /^skill\d*$/.test(key)
-      if (skill && use !== false)
-        skillUses.push({ characterKey, t: at, hold: !!action.hold })
-      const spend = () =>
-        cooldowns.spend(
-          `${characterKey}.${key}`,
-          at,
-          cooldownFrames(key, frames, characterKey, at)
-        )
-      if (delay && skill) {
-        const pending = { cancelled: false }
-        pendingSkillSpends.set(characterKey, pending)
-        push(at, () => {
-          if (pendingSkillSpends.get(characterKey) === pending)
-            pendingSkillSpends.delete(characterKey)
-          if (!pending.cancelled) spend()
+      if (/^skill\d*$/.test(key) && use !== false)
+        skillUses.push({
+          characterKey,
+          t: live.now + delay,
+          hold: !!action.hold,
         })
-      } else if (delay) push(at, spend)
-      else spend()
+      ahead.start(characterKey, result.cooldown, live.now)
     }
-    const next =
-      list[i + 1] ??
-      (alternative
-        ? alternative.next
-        : opener
-          ? flat[0]
-          : loopNext || undefined)
+    const after = opener ? flat[0] : loopNext || undefined
+    let next: (typeof flat)[number] | typeof loopNext | undefined =
+      list[i + 1] ?? (alternative ? alternative.next : after)
+    // (a block next, or a "while" block's next round: decided at this action's earliest cancel, as
+    // gcsim's `if` once it can queue, so this action cancels into what plays)
+    if (!alternative && !result.duration) {
+      const at =
+        live.now +
+        Math.min(
+          result.frames,
+          ...Object.values(result.framesInto ?? {}).filter(
+            (n): n is number => n !== undefined
+          )
+        )
+      const ahead = blocks.lookahead(list, i, at, { opener, r }, after)
+      if (ahead) next = ahead.item
+    }
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
     gearFx.onAction(
@@ -724,12 +758,16 @@ export function createSimPlay(
       if (entry) {
         live.now += kitFramesInto(
           entry,
-          next?.characterKey === live.onField ? next.action.kind : 'swap'
+          next?.characterKey === live.onField && next.action
+            ? next.action.kind
+            : 'swap'
         )
         runUntil(live.now, true)
       }
     }
   }
+  /** One written action, then where the play goes on: a "while" block's next round (none: the next) */
+  const play = blocks.wrap(playAction)
   const recordOmittedBursts = (omitted = rotation.omittedOptionalBursts) => {
     for (const ck of Object.keys(omitted ?? {}) as CharacterKey[])
       for (let k = 0; k < (omitted?.[ck] ?? 0); k++)

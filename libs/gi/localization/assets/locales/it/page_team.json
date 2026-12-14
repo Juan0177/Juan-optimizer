@@ -1426,7 +1426,11 @@
         "fischlRecast": "Fischl: richiama Oz al suo fianco (anche quello del Tripudio) invece di evocarne uno nuovo; una E semplice aspetta che se ne vada",
         "pickup": "Viaggiatore Hydro: lo scatto raccoglie 2 Goccioline di Acquafonte (fino a 4; una D semplice non ne raccoglie)",
         "xiaoRotation": "Xiao: entrambe le cariche dell'abilità, poi Q, poi 12 picchiate con salto: ne entrano 12 nei 15 s di Castigo di ogni male, 13 a malapena. [collision] aggiunge il colpo durante la discesa ([collision=0.5]: su metà di esse).",
-        "xiaoJump": "Xiao: scrivi il salto prima di ogni picchiata. In Castigo di ogni male J è il suo salto alto; HP da lì è una picchiata alta, LP una bassa. Sotto l'Assistenza adeptica di Xianyun scrivi lo stesso: si giocano il salto e la picchiata assistiti."
+        "xiaoJump": "Xiao: scrivi il salto prima di ogni picchiata. In Castigo di ogni male J è il suo salto alto; HP da lì è una picchiata alta, LP una bassa. Sotto l'Assistenza adeptica di Xianyun scrivi lo stesso: si giocano il salto e la picchiata assistiti.",
+        "gcsim": "Vieni da gcsim? Incolla la sua config direttamente nel riquadro della rotazione, oppure usa Da gcsim: viene riscritta con queste parole, con l'elenco di ciò che viene letto in modo diverso.",
+        "block": "Un blocco di passi interi, con qualsiasi membro: si decide quando inizia, dalla sua prima Abilità o dal suo primo Tripudio con \"?\" (ovunque si trovi). Pronto: si giocano i passi prima di \"|\"; non pronto: quelli dopo, senza cambio verso chi viene lasciato fuori (l'if … else di gcsim).",
+        "conditions": "Un blocco deciso da una condizione di gcsim, letta nel combattimento quando inizia: disponibilità e ricariche (.x.skill.ready, .x.burst.cd), il numero di attacchi normali (.x.normal), l'aura del nemico (.element.t0.pyro), f() e rand(), e quello che aggiunge un kit. \"while\" ripete i suoi passi finché la condizione vale (fino a 60 s).",
+        "pickupShard": "Raccogli ora una scheggia di Cristallizza (qualsiasi, o di quell'elemento), come pick_up_crystallize di gcsim. Senza PU le schegge vengono raccolte come farebbe un giocatore; con un PU nella rotazione, solo dove indicato."
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -1500,7 +1504,10 @@
       "burstScope": "Aggiorna la rotazione salvata e la bozza",
       "erUpdating": "Aggiornamento ER…",
       "erUnavailable": "ER non disponibile",
-      "erRetry": "Riprova"
+      "erRetry": "Riprova",
+      "discard": "Scarta",
+      "startGroup": "Parti da",
+      "toolsGroup": "Strumenti"
     },
     "timeline": {
       "aura": {
@@ -2117,7 +2124,9 @@
       "write": "Scrivi la rotazione",
       "manual": "Aggiungi attacchi",
       "manualTip": "Scegli a mano i talenti di ogni membro e quante volte colpisce.",
-      "writeTip": "Digitala come fanno i giocatori (\"Bennett E Q -> …\"): attacchi, colpi e tempi vengono da ogni kit."
+      "writeTip": "Digitala come fanno i giocatori (\"Bennett E Q -> …\"): attacchi, colpi e tempi vengono da ogni kit.",
+      "gcsim": "Importa da gcsim",
+      "gcsimTip": "Incolla una config di gcsim, la sua rotazione o un link condiviso di gcsim.app o KQM: viene riscritta con le parole di questo editor, con l'elenco di ciò che viene letto in modo diverso."
     },
     "buff": {
       "skill": "Abilità elementale",
@@ -2677,6 +2686,58 @@
       "gap": ": questa squadra gioca la build a {{build}}, la pagina del personaggio ha {{page}}",
       "failed": " (le statistiche inserite non si possono abbinare a quei livelli: apri Inserisci le statistiche del personaggio)",
       "use": "Usa {{page}}"
+    },
+    "gcsim": {
+      "title": "Importa da gcsim",
+      "button": "Importa da gcsim",
+      "pastedDesc": "Quello che hai incollato sembra gcsim, quindi eccolo con le parole di questo editor. Controllalo, poi usalo.",
+      "desc": "Incolla o scrivi una config di gcsim, o solo la sua rotazione, oppure incolla un link condiviso di gcsim.app o KQM. Le righe di personaggi, armi e statistiche vengono ignorate: si usano quelle di questa squadra.",
+      "close": "Chiudi",
+      "input": "gcsim",
+      "empty": "La rotazione compare qui mentre incolli o scrivi.",
+      "pasteAsWritten": "Incollala così com'è",
+      "replaces": "Sostituisce la rotazione nel riquadro (Scarta la riporta)",
+      "replacesDraft": "Sostituisce la tua bozza nel riquadro",
+      "cancel": "Annulla",
+      "use": "Usa questa rotazione",
+      "notInTeam": "non è in questa squadra",
+      "allRead": "È stato letto tutto così com'è scritto.",
+      "notes": "Letto in modo diverso",
+      "notesTitle_one": "{{count}} cosa letta in modo diverso",
+      "notesTitle_other": "{{count}} cose lette in modo diverso",
+      "line": "Riga {{line}}",
+      "link": {
+        "loading": "Carico la config da {{host}}…",
+        "loaded": "La config da {{host}}, caricata nel riquadro",
+        "notFound": "Nessuna simulazione a quel link su {{host}} (un link condiviso può scadere).",
+        "busy": "Troppi link caricati in questo momento: riprova tra un minuto.",
+        "failed": "Impossibile raggiungere {{host}}. Riprova, oppure incolla direttamente la config.",
+        "retry": "Riprova"
+      }
+    },
+    "newTeam": {
+      "list": "{{first}} e {{last}}",
+      "outsiderOne": "{{who}} non è in questa squadra",
+      "outsiderMany": "{{who}} non sono in questa squadra",
+      "outsiderDesc": "I loro passi qui vengono saltati. Crea una squadra con i personaggi che la rotazione nomina per giocarla tutta: questa squadra resta com'è.",
+      "open": "Crea una nuova squadra",
+      "added": "Aggiunto ai tuoi personaggi",
+      "fromTeam": "Da questa squadra",
+      "joins": "Entra nella squadra",
+      "title": "Nuova squadra per questa rotazione",
+      "desc": "I personaggi che la rotazione nomina, nell'ordine in cui agiscono la prima volta. Togline uno o aggiungine uno, poi la rotazione viene copiata nella nuova squadra e giocata lì. Questa squadra resta com'è.",
+      "close": "Chiudi",
+      "leaveOut": "Lascia fuori {{name}}",
+      "empty": "Vuoto",
+      "tooMany": "Una squadra ha 4 membri: lasciane fuori {{count}} per crearla.",
+      "add": "Aggiungi",
+      "stillSkipped": "Non sono nella nuova squadra, quindi anche lì i loro passi vengono saltati: {{who}}",
+      "name": "Nome della squadra",
+      "failed": "Impossibile creare la squadra. Riprova.",
+      "builds": "Ogni membro gioca con la build che ha equipaggiata. La rotazione e la sua apertura vengono giocate in entrambe le schede.",
+      "cancel": "Annulla",
+      "creating": "Creo la squadra…",
+      "create": "Crea la squadra e aprila"
     }
   },
   "tcNoOptimize": {

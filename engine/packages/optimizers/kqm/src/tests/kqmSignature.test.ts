@@ -11,6 +11,20 @@ describe('signature weapons in KQM', () => {
     expect(new Set(keys).size).toBe(keys.length)
     for (const key of keys) expect(getWeaponStat(key!).rarity).toBe(5)
   })
+  it('the 7.4 beta’s: Pingmo’s Adeptal Melody, and Zhongli’s Geo Contract with his Enlightened rerun (player report)', () => {
+    expect(signatureWeapons.Pingmo).toBe('AdeptalMelody')
+    expect(signatureWeapons.Zhongli).toBe('GeoContract')
+    for (const [ck, key] of [
+      ['Pingmo', 'AdeptalMelody'],
+      ['Zhongli', 'GeoContract'],
+    ] as const)
+      expect(
+        kqmLockedWeapons(ck, {
+          ...defaultTeamOptKqm,
+          signature: { [ck]: 1 },
+        })
+      ).toEqual([{ key, refinement: 1 }])
+  })
   it('a member locked to its signature at the chosen refinement, or never given it', () => {
     // (every weapon on: the default list leaves the 5★ event wish ones out)
     const all: TeamOptKqm = {

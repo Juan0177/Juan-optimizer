@@ -4,7 +4,13 @@ import {
   rotationSpans,
 } from '@genshin-optimizer/engine/sim'
 import { alpha, Box, type Theme } from '@mui/material'
-import { type ChangeEvent, type ReactNode, type Ref, useMemo } from 'react'
+import {
+  type ChangeEvent,
+  type ClipboardEvent,
+  type ReactNode,
+  type Ref,
+  useMemo,
+} from 'react'
 import { laneColor } from './RotationTimeline'
 import { tokens } from './ui'
 
@@ -50,6 +56,8 @@ function spanSx(theme: Theme, span: RotationSpan) {
     case 'note':
       // (no italic: the text area under it is upright, and italic glyphs can be wider)
       return { color: alpha(theme.palette.text.primary, 0.4) }
+    case 'condition':
+      return { color: theme.palette.info.main }
     case 'unknown':
       return {
         color: theme.palette.warning.main,
@@ -78,6 +86,8 @@ export function RotationCode({
   active,
   inputRef,
   onFocus,
+  onPaste,
+  readOnly,
 }: {
   value: string
   onChange: (value: string) => void
@@ -90,6 +100,9 @@ export function RotationCode({
   active?: boolean
   inputRef?: Ref<HTMLTextAreaElement>
   onFocus?: () => void
+  onPaste?: (e: ClipboardEvent<HTMLTextAreaElement>) => void
+  /** Shown to read and copy, not to type in (a preview) */
+  readOnly?: boolean
 }) {
   const spans = useMemo(() => rotationSpans(value, names), [value, names])
   const painted = useMemo(() => {
@@ -152,7 +165,9 @@ export function RotationCode({
         autoCapitalize="off"
         autoCorrect="off"
         aria-label={label}
+        readOnly={readOnly}
         onFocus={onFocus}
+        onPaste={onPaste}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
           onChange(e.target.value)
         }

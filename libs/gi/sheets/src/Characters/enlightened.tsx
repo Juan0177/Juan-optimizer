@@ -10,8 +10,8 @@ type Enlightened = ReturnType<typeof enlightened>
 
 /**
  * The Enlightenment passive (lockedPassive) of a 7.4 Liyue kit: the quest switch, what the party
- * lacks for Accord, the Grand Accord switch (only with Accord: it needs the same pair), then the
- * character's own Accord / Grand Accord sections. Absent from the released-only build (the kit
+ * lacks for Accord, the Grand Accord switch (only with a pair of Enlightened members for it), then
+ * the character's own Accord / Grand Accord sections. Absent from the released-only build (the kit
  * stays the live one there).
  */
 export function enlightenedTalent(
@@ -53,7 +53,7 @@ export function enlightenedTalent(
       path: en.condGrandAccordPath,
       value: en.condGrandAccord,
       teamBuff: true,
-      canShow: en.accord,
+      canShow: en.canGrandAccord,
       name: st('enlightened.grandAccordCond'),
       states: {
         on: {

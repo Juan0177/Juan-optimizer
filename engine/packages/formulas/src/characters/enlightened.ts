@@ -41,8 +41,11 @@ export const enlightenedTypes = {
  *   lockedPassive); the upgraded talent texts and every Enlightened effect hang on it
  * - `accord`: Enlightened and the party has a Radiant Yang and a Profound Yin character
  * - `noAccord`: Enlightened, but the party lacks one of the two (no Accord, no Grand Accord)
+ * - `canGrandAccord`: Enlightened, and two Enlightened members can pair for Grand Accord (a
+ *   Radiant Yang and a Profound Yin character between them: Zhongli or Pingmo alone has Accord,
+ *   not Grand Accord, as the game pairs casts of two different members)
  * - `grandAccord`: the party has Grand Accord (any Enlightened member's `grandAccord` switch, with
- *   a Radiant Yang and a Profound Yin character in the party); lasts 30 s in game
+ *   such a pair in the party); lasts 30 s in game
  * - `flags`: for the character's `dataObjForCharacterSheet(..., { flags })`
  *
  * Effects that reach other members check the receiver with `target.flags.isEnlightened`.
@@ -57,7 +60,9 @@ export function enlightened(key: CharacterKey, type: EnlightenedType) {
     greaterEq(tally.radiantYang, 1, greaterEq(tally.profoundYin, 1, n))
   const accord = equal(isEnlightened, 1, yinYang(constant(1)))
   const noAccord = equal(isEnlightened, 1, equal(accord, 0, 1))
-  const grandAccord = greaterEq(tally.grandAccord, 1, yinYang(constant(1)))
+  const pair = (n: NumNode) => greaterEq(tally.enlightened, 2, yinYang(n))
+  const canGrandAccord = equal(isEnlightened, 1, pair(constant(1)))
+  const grandAccord = greaterEq(tally.grandAccord, 1, pair(constant(1)))
   return {
     condEnlightenedPath,
     condEnlightened,
@@ -66,6 +71,7 @@ export function enlightened(key: CharacterKey, type: EnlightenedType) {
     condGrandAccord,
     accord,
     noAccord,
+    canGrandAccord,
     grandAccord,
     flags: {
       isEnlightened,

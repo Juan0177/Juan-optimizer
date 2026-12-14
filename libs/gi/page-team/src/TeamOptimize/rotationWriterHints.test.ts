@@ -25,6 +25,22 @@ describe('rotationWriterHints', () => {
     const { members, names } = makeTeam(['YaeMiko', 'Fischl'])
     const { generalRows, examples } = teamSyntaxRows(members, names, t)
     expect(generalRows.some((r) => r.code === '[Q E]?/[N3 N3]')).toBe(true)
+    // (the block row, in the team's names, reads clean as a block of the two members)
+    const block = generalRows.find((r) => r.code.startsWith('{'))!
+    const read = parseRotation(block.code, names)
+    expect(read.warnings, block.code).toEqual([])
+    expect(read.steps.map((s) => s.actions[0].blocks?.[0].branch)).toEqual([
+      'then',
+      'then',
+      'else',
+    ])
+    // (the conditions row: each of its blocks reads clean, with its condition)
+    const conditions = generalRows.find((r) => r.code.startsWith('{if'))!
+    for (const code of conditions.code.split(' · ')) {
+      const parsed = parseRotation(code, names)
+      expect(parsed.warnings, code).toEqual([])
+      expect(parsed.steps[0].actions[0].blocks?.[0].cond, code).toBeTruthy()
+    }
     expect(examples.length).toBeGreaterThanOrEqual(3)
     for (const { code } of examples) {
       const rotation = parseRotation(code, names)

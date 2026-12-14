@@ -75,3 +75,14 @@ export const signatureWeapons: Partial<Record<CharacterKey, WeaponKey>> = {
   Zhongli: 'VortexVanquisher',
   Zibai: 'LightbearingMoonshard',
 }
+
+/**
+ * Signatures a beta weapon takes over, keyed by the weapon: the released-only build drops these
+ * lines and keeps the old one. 7.4: Zhongli's "Geo Contract" (Max HP, 岩之契 after a Shield, more
+ * for a Liyue wielder), released with his Enlightened rerun.
+ */
+const betaSignatures: Partial<Record<WeaponKey, CharacterKey>> = {
+  GeoContract: 'Zhongli',
+}
+for (const [weapon, characterKey] of Object.entries(betaSignatures))
+  signatureWeapons[characterKey] = weapon as WeaponKey

@@ -4,6 +4,34 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.86.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.86.0) (2026-12-14)
+
+### New
+
+- Import from gcsim takes a link too: paste a gcsim.app or sim.kqm.gg share link, or a KQM database entry (db.kqm.gg), into the import or straight into the rotation box, and its config loads.
+
+### Fixed
+
+- The rotation writer's "How to write it" sheet keeps its descriptions readable: long entries wrap instead of squeezing the text into a narrow column.
+- 7.4 beta: Zhongli's signature weapon is now Geo Contract, for KQM's signature lock and investments.
+
+## [v1.85.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.85.0) (2026-12-14)
+
+### New
+
+- Import from gcsim: paste a gcsim config, or just its rotation, into the rotation writer (or use its Import from gcsim button). It is written out in the writer's words, with anything read differently listed by line.
+- Rotations can decide whole steps across members: {Xiangling Q? -> Bennett E | Bennett N1} plays the first part when Xiangling's Burst is ready, the second otherwise. gcsim's conditions work too, as {if .element.t0.pyro: … | …} and {while …: …}, checked as the rotation plays.
+- PU picks up a Crystallize shard where you write it (PU[pyro] for one element). Without it, shards are still picked up automatically.
+- LP[short] plays Alhaitham's shorter low plunge, and hE[short] Kirara's short hold.
+- When a rotation names characters outside the team, the writer offers to make a new team with them, with the rotation copied there.
+- A tidier rotation writer toolbar: Import from gcsim and Templates together, Burst scenarios and Search rotations together, Discard beside the title, and help as a ? icon. A team with no rotation yet also offers Import from gcsim.
+
+## [v1.84.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.6) (2026-12-14)
+
+### Fixed
+
+- 7.4 beta: Enlightened Ganyu's Ice Lotus no longer explodes when a Frostflake Arrow uses it up for the 300% bloom. As in the game files, it vanishes without damage and still gives its particles.
+
 ## [v1.84.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.5) (2026-12-14)
 
 ### Fixed

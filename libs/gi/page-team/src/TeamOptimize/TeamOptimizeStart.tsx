@@ -22,6 +22,7 @@ import {
 } from './motion'
 import { TemplateCards } from './RotationTemplates'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
+import { GCSIM_BLUE, GcsimMark } from './WriterToolbar'
 
 /** Whether this tab has moved from the start screen to manual attack entry. */
 export function useManualStart(teamId: string, kqm: boolean) {
@@ -45,7 +46,8 @@ const PREVIEW_HEIGHT = { xs: 92, sm: 112 }
  * The rotation before it has anything in it: two ways to start, each a tile with a small picture
  * of what it gives (a written line of the team's actions; the members' attack rows). Writing opens
  * the writer; adding attacks shows the members' attack lists (remembered). Under them, the built-in
- * templates for the team's main DPS (one opens in the writer). `footer`: Import.
+ * templates for the team's main DPS (one opens in the writer). `onGcsim`: the writer, importing a
+ * gcsim config. `footer`: Import.
  */
 export function TeamOptimizeStart({
   members,
@@ -53,6 +55,7 @@ export function TeamOptimizeStart({
   onTemplate,
   onStarter,
   onManual,
+  onGcsim,
   footer,
   disabled,
 }: {
@@ -61,6 +64,7 @@ export function TeamOptimizeStart({
   onTemplate: (template: RotationTemplate) => void
   onStarter: () => void
   onManual: () => void
+  onGcsim?: () => void
   footer?: ReactNode
   disabled?: boolean
 }) {
@@ -113,6 +117,7 @@ export function TeamOptimizeStart({
           <AttackRows members={members} />
         </Tile>
       </Box>
+      {onGcsim && <GcsimStrip onClick={onGcsim} disabled={disabled} />}
       {!disabled && (
         <TemplateCards
           templates={templates}
@@ -401,5 +406,71 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
         />
       </Box>
     </Box>
+  )
+}
+
+/** A gcsim config to start from: the writer, its gcsim import open (gcsim's mascot and blue) */
+function GcsimStrip({
+  onClick,
+  disabled,
+}: {
+  onClick: () => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <ButtonBase
+      onClick={onClick}
+      disabled={disabled}
+      focusRipple
+      sx={{
+        ...quickSx,
+        ...focusSx,
+        ...pressSx,
+        ...riseInSx(140),
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.5,
+        width: '100%',
+        maxWidth: 620,
+        mt: 1.5,
+        px: { xs: 1.5, sm: 2 },
+        py: 1.25,
+        textAlign: 'left',
+        borderRadius: tokens.radius.inset,
+        bgcolor: alpha(GCSIM_BLUE, 0.07),
+        border: `1px solid ${alpha(GCSIM_BLUE, 0.3)}`,
+        '&:hover': {
+          bgcolor: alpha(GCSIM_BLUE, 0.13),
+          borderColor: alpha(GCSIM_BLUE, 0.55),
+        },
+        [finePointer]: {
+          '&:hover .tile-arrow': { transform: 'translateX(4px)' },
+        },
+        '&.Mui-disabled': { opacity: 0.5 },
+      }}
+    >
+      <GcsimMark size={36} />
+      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 650, color: '#cfe0fb' }}>
+          {t('teamOpt.start.gcsim', 'Import from gcsim')}
+        </Typography>
+        <Typography sx={{ ...type.label, fontSize: 12, mt: 0.25 }}>
+          {t(
+            'teamOpt.start.gcsimTip',
+            'Paste a gcsim config, its rotation or a gcsim.app or KQM share link: it is written out in this writer’s words, with what reads differently listed.'
+          )}
+        </Typography>
+      </Box>
+      <ArrowForwardRoundedIcon
+        className="tile-arrow"
+        sx={{
+          fontSize: 20,
+          color: '#b9d4fb',
+          flexShrink: 0,
+          transition: `transform .22s ${ease.spring}`,
+        }}
+      />
+    </ButtonBase>
   )
 }

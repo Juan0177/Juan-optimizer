@@ -4,6 +4,8 @@ import { rotationTemplateKinds } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import { alpha, Box, Button, ButtonBase, Menu, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -215,6 +217,7 @@ export function TemplateCards({
 }
 
 /** The writer's Templates menu: picking one puts its rotation (and first rotation) in the boxes */
+/** Templates for this team's main DPS, in a menu (one replaces the rotation written) */
 export function TemplatesButton({
   templates,
   team,
@@ -237,11 +240,15 @@ export function TemplatesButton({
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         onClick={(e) => setAnchor(e.currentTarget)}
-        sx={{
-          fontSize: 12.5,
-          whiteSpace: 'nowrap',
-          color: anchor ? 'primary.main' : 'text.secondary',
-        }}
+        startIcon={<MenuBookRoundedIcon />}
+        endIcon={
+          <KeyboardArrowDownRoundedIcon
+            sx={{
+              transition: 'transform .18s',
+              transform: anchor ? 'rotate(180deg)' : 'none',
+            }}
+          />
+        }
       >
         {t('teamOpt.templates.heading', 'Templates')}
       </Button>
