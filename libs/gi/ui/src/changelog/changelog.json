@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.87.1",
+    "date": "2026-12-14",
+    "improved": [
+      "Teams with a C6 Chongyun play their rotation several times faster: the rotation writer no longer freezes for seconds on each change, most of all with Qingping in the team."
+    ]
+  },
+  {
     "version": "1.87.0",
     "date": "2026-12-14",
     "new": [

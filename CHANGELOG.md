@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.87.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.87.1) (2026-12-14)
+
+### Improved
+
+- Teams with a C6 Chongyun play their rotation several times faster: the rotation writer no longer freezes for seconds on each change, most of all with Qingping in the team.
+
 ## [v1.87.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.87.0) (2026-12-14)
 
 ### New
