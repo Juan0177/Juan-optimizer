@@ -482,63 +482,69 @@ function ApplicationTable({
   const value = { ...type.stat, fontSize: 16, textAlign: 'right' } as const
   const valueColumn = 'minmax(min-content, max-content)'
   return (
-    <Box
-      role="table"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: `max-content repeat(${columns.length - 1}, ${valueColumn})`,
-        columnGap: 2,
-        rowGap: 0.75,
-        alignItems: 'baseline',
-        [wide]: {
-          gridTemplateColumns: `max-content repeat(${columns.length}, ${valueColumn})`,
-          columnGap: 3.5,
-        },
-      }}
-    >
-      <Box role="row" sx={{ display: 'contents' }}>
-        <Box role="columnheader" />
-        {columns.map((c) => (
-          <Typography
-            key={c.label}
-            role="columnheader"
-            sx={{ ...caption, ...c.sx }}
-          >
-            {c.label}
-          </Typography>
+    // (its own size, not the page's: Damage share can sit beside another panel)
+    <Box sx={{ containerType: 'inline-size', width: '100%' }}>
+      <Box
+        role="table"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: `max-content repeat(${columns.length - 1}, ${valueColumn})`,
+          columnGap: 2,
+          rowGap: 0.75,
+          alignItems: 'baseline',
+          [wide]: {
+            gridTemplateColumns: `max-content repeat(${columns.length}, ${valueColumn})`,
+            columnGap: 3.5,
+          },
+        }}
+      >
+        <Box role="row" sx={{ display: 'contents' }}>
+          <Box role="columnheader" />
+          {columns.map((c) => (
+            <Typography
+              key={c.label}
+              role="columnheader"
+              sx={{ ...caption, ...c.sx }}
+            >
+              {c.label}
+            </Typography>
+          ))}
+        </Box>
+        {elements.map((e) => (
+          <Box key={e.element} role="row" sx={{ display: 'contents' }}>
+            <Typography
+              role="rowheader"
+              noWrap
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75,
+                fontSize: 13,
+              }}
+            >
+              <ElementIcon
+                ele={e.element}
+                iconProps={{ sx: { fontSize: 15 } }}
+              />
+              {name(e.element)}
+            </Typography>
+            <Typography role="cell" noWrap sx={value}>
+              {e.perSecond.toFixed(2)}
+            </Typography>
+            <Typography role="cell" noWrap sx={value}>
+              {count(Math.round(e.perRotation * 10) / 10)}
+            </Typography>
+            <Typography role="cell" noWrap sx={{ ...value, ...gauge }}>
+              {`${e.unitsPerSecond.toFixed(2)}U`}
+            </Typography>
+            {withAura && (
+              <Typography role="cell" noWrap sx={value}>
+                {e.aura === undefined ? '–' : `${Math.round(e.aura * 100)}%`}
+              </Typography>
+            )}
+          </Box>
         ))}
       </Box>
-      {elements.map((e) => (
-        <Box key={e.element} role="row" sx={{ display: 'contents' }}>
-          <Typography
-            role="rowheader"
-            noWrap
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              fontSize: 13,
-            }}
-          >
-            <ElementIcon ele={e.element} iconProps={{ sx: { fontSize: 15 } }} />
-            {name(e.element)}
-          </Typography>
-          <Typography role="cell" noWrap sx={value}>
-            {e.perSecond.toFixed(2)}
-          </Typography>
-          <Typography role="cell" noWrap sx={value}>
-            {count(Math.round(e.perRotation * 10) / 10)}
-          </Typography>
-          <Typography role="cell" noWrap sx={{ ...value, ...gauge }}>
-            {`${e.unitsPerSecond.toFixed(2)}U`}
-          </Typography>
-          {withAura && (
-            <Typography role="cell" noWrap sx={value}>
-              {e.aura === undefined ? '–' : `${Math.round(e.aura * 100)}%`}
-            </Typography>
-          )}
-        </Box>
-      ))}
     </Box>
   )
 }

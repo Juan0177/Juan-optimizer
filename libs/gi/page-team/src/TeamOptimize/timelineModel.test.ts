@@ -611,6 +611,37 @@ describe('the elements a rotation applies to the enemy', () => {
     expect(xingqiu.elements[0].aura).toBeUndefined()
   })
 
+  it("a play with random effects: every sample's own, by its chance", () => {
+    const play = (frames: number, hydro: number) =>
+      ({
+        start: 0,
+        frames,
+        rotationStarts: [0],
+        applications: Array.from({ length: hydro }, (_, i) =>
+          applied(i * 10, 'Xingqiu', 'hydro')
+        ),
+        auras: [{ t: 0, auras: { hydro: 20 } }],
+        hits: [],
+      }) as unknown as SimulationResult
+    const short = play(600, 3)
+    const long = play(900, 6)
+    // (as the samples are summed up: the first's play, the samples' average length)
+    const sampled = {
+      ...short,
+      frames: 750,
+      samples: [
+        { probability: 0.5, result: short },
+        { probability: 0.5, result: long },
+      ],
+    } as unknown as SimulationResult
+    const [hydro] = elementApplication(sampled)!.elements
+    expect(hydro.perSecond).toBeCloseTo(0.5 * (3 / 10) + 0.5 * (6 / 15), 9)
+    expect(hydro.perRotation).toBeCloseTo(4.5, 9)
+    expect(hydro.aura).toBeCloseTo(1, 9)
+    const [xingqiu] = elementApplication(sampled)!.members
+    expect(xingqiu.elements[0].perRotation).toBeCloseTo(4.5, 9)
+  })
+
   it('nothing when the play did not record its applications', () => {
     expect(elementApplication({ ...sim, applications: undefined })).toBe(
       undefined
