@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.84.3",
+    "date": "2026-12-14",
+    "improved": [
+      "The rotation writer stays responsive while you type, even on slower computers: its previews, Energy timeline and damage figures now work in the background."
+    ]
+  },
+  {
     "version": "1.84.2",
     "date": "2026-12-14",
     "fixed": [

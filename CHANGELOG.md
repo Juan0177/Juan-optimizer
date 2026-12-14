@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.84.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.3) (2026-12-14)
+
+### Improved
+
+- The rotation writer stays responsive while you type, even on slower computers: its previews, Energy timeline and damage figures now work in the background.
+
 ## [v1.84.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.84.2) (2026-12-14)
 
 ### Fixed
