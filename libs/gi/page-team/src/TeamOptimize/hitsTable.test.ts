@@ -108,6 +108,10 @@ describe('the timeline’s hits as rows', () => {
     expect(csv.startsWith('﻿Time (s),Frame,Rotation,Counted,')).toBe(true)
     const lines = csv.trim().split('\r\n')
     expect(lines).toHaveLength(5)
+    // (the expected damage, between a hit without and with a CRIT: named so in a spreadsheet)
+    expect(lines[0]).toContain(
+      ',Hits,Average damage,Non-CRIT damage,CRIT damage,Average damage so far,'
+    )
     expect(lines[3]).toBe(
       '11.67,700,2,yes,0.67,Xiangling,"Guoba, ""big"" hit",Elemental Skill,Pyro,Vaporize,Bennett,1.5,150,120,300,350,10000,2000,700,96,100.0,5.0,50.0,46.6,0.900,0.487,1.000,Bennett: Inspiration Field'
     )

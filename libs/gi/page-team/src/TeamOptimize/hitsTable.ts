@@ -198,13 +198,13 @@ const COLUMNS: { head: string; cell: (row: HitRow) => string | number }[] = [
   { head: 'On field', cell: (r) => r.onField },
   { head: 'Hits', cell: (r) => r.weight },
   {
-    head: 'Damage',
+    head: 'Average damage',
     cell: (r) => (r.damage === undefined ? '' : Math.round(r.damage)),
   },
   { head: 'Non-CRIT damage', cell: (r) => whole(r.nonCrit) },
   { head: 'CRIT damage', cell: (r) => whole(r.crit) },
   {
-    head: 'Damage so far',
+    head: 'Average damage so far',
     cell: (r) => (r.cumulative === undefined ? '' : Math.round(r.cumulative)),
   },
   { head: 'HP', cell: (r) => stat(r, 'hp', 0) },
@@ -364,7 +364,7 @@ export function hitsMarkdown(
   lines.push(
     '## Hits',
     '',
-    'Damage is each hit\'s expected damage (CRIT counted at its rate); Non-CRIT and CRIT damage are the same hit without and with a CRIT (equal for a hit that cannot CRIT; for a shared Lunar or Stellar reaction, no contributor\'s or every one\'s). Stats are the attacker\'s while the hit lands, with the buffs listed for it; "DMG Bonus" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit\'s element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. "Hits" is how many hits it counts as.',
+    "Average damage is each hit's expected damage, CRIT counted at its rate: Non-CRIT damage + CRIT Rate × (CRIT damage − Non-CRIT damage). Non-CRIT and CRIT damage are the same hit without and with a CRIT (equal for a hit that cannot CRIT; for a shared Lunar or Stellar reaction, no contributor's or every one's). Stats are the attacker's while the hit lands, with the buffs listed for it; \"DMG Bonus\" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit's element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. \"Hits\" is how many hits it counts as.",
     '',
     `| ${COLUMNS.map((c) => c.head).join(' | ')} |`,
     `| ${COLUMNS.map(() => '---').join(' | ')} |`,
