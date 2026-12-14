@@ -87,6 +87,7 @@ export const PARTICLE_MARKED = new Set<CharacterKey>([
   'Kirara',
   'Mavuika',
   'Mona',
+  'Pingmo',
   'Sandrone',
   'Skirk',
   'TravelerPyro',

@@ -1763,7 +1763,7 @@
     "skills": [
       {
         "label": "Press",
-        "particles": 4,
+        "particles": 5,
         "flatEnergy": 0,
         "variance": 0,
         "perSecond": 0,

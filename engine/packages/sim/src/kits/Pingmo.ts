@@ -7,6 +7,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  particleMarker,
   templateJump,
   warnHeldPress,
 } from './common'
@@ -21,8 +22,12 @@ import {
  *   one waits to manifest (ENIGMA_CAP); a Skill recast restarts the timer, the Burst keeps it
  * - Arbored Zithersong: its own Enigma every 3.4 s from the Burst (the first one interval in)
  * - a manifestation lands one frame after the hit that triggered it (that hit takes none of its
- *   effects), applies 1U Hydro outside ICD; Enigma hits never trigger a Mountain Pavilion
+ *   effects), applies 1U Hydro; Enigma hits never trigger a Mountain Pavilion
  * - Cleansing: each gain refreshes the 20 s of the member's stacks; one stack per hit (one target)
+ * Element applications and particles follow the game's attack data: her Skill's and Burst's own
+ * hits apply 1U with no ICD and each drop her 5 particles, one drop per 12 s between them; the
+ * Vista triggers and the Enigma manifestations (no DMG) share one gadget group, one application
+ * per 1.5 s (Pingmo_GadgetAttack)
  */
 
 const p = allStats.char.skillParam.Pingmo
@@ -48,6 +53,7 @@ const C1_DURATION = sec(6)
 const C6_HITS = 7
 const ENIGMA_CAP = 1
 const MANIFEST_DELAY = 1
+const PARTICLE_CD = sec(12)
 const SKILL_HIT = 4
 const BURST_HIT = 78
 
@@ -123,6 +129,7 @@ interface State {
   c1Until: Record<Scenery, number>
   c6Until: number
   c6Left: number
+  particleReady: number
 }
 
 const cond = (path: string, value: string) => ({
@@ -160,7 +167,8 @@ function manifest(c: SimContext, s: State, type: Scenery) {
       tag: 'burst',
       element: 'hydro',
       applies: true,
-      icd: 'none',
+      icd: 'gadget',
+      icdGroup: 'PingmoGadgetAttack',
       label: VISTA[type].label,
     })
   else
@@ -170,7 +178,8 @@ function manifest(c: SimContext, s: State, type: Scenery) {
       tag: 'other',
       element: 'hydro',
       applies: true,
-      icd: 'none',
+      icd: 'gadget',
+      icdGroup: 'PingmoGadgetAttack',
       damage: false,
       label: `${VISTA[type].label} (Hydro)`,
     })
@@ -222,6 +231,13 @@ function openRealm(c: SimContext, s: State, epiphany: boolean) {
   if (fresh || !epiphany) startEnigmas(c, s)
 }
 
+function dropParticles(c: SimContext, s: State, label: string) {
+  const own = c.characterFrame('Pingmo')
+  if (own < s.particleReady) return
+  s.particleReady = own + PARTICLE_CD + 1
+  particleMarker(c, 0, `${label} particles`, undefined, 'Pingmo')
+}
+
 /** C6's Burst window: this hit is infused (and, a Normal Attack, one of its 7) */
 function c6Hit(c: SimContext, s: State, delay: number, normal: boolean) {
   if (c.now + delay >= s.c6Until || s.c6Left <= 0) return false
@@ -263,6 +279,7 @@ export const kit = defineKit({
     c1Until: { lotus: -1, pavilion: -1, zither: -1 },
     c6Until: -1,
     c6Left: 0,
+    particleReady: Number.NEGATIVE_INFINITY,
   }),
   onStart(ctx, s: State) {
     const c2 = ctx.constellation('Pingmo') >= 2
@@ -344,13 +361,16 @@ export const kit = defineKit({
       }
       case 'skill':
         warnHeldPress(ctx, 'Pingmo', action, 'Sanctifying Strains')
-        ctx.at(SKILL_HIT, (c2) => openRealm(c2, s, false))
+        ctx.at(SKILL_HIT, (c2) => {
+          openRealm(c2, s, false)
+          dropParticles(c2, s, 'Sanctifying Strains')
+        })
         ctx.hit(SKILL_HIT, {
           path: ['skill', 'dmg'],
           tag: 'skill',
           element: 'hydro',
           applies: true,
-          icd: 'skill',
+          icd: 'none',
           label: 'Sanctifying Strains',
         })
         return {
@@ -373,13 +393,16 @@ export const kit = defineKit({
           s.c6Until = ctx.now + C6_WINDOW
           s.c6Left = C6_HITS
         }
-        ctx.at(BURST_HIT, (c2) => openRealm(c2, s, true))
+        ctx.at(BURST_HIT, (c2) => {
+          openRealm(c2, s, true)
+          dropParticles(c2, s, 'Threefold Heart-Strings')
+        })
         ctx.hit(BURST_HIT, {
           path: ['burst', 'dmg'],
           tag: 'burst',
           element: 'hydro',
           applies: true,
-          icd: 'burst',
+          icd: 'none',
           label: 'Threefold Heart-Strings',
         })
         ctx.at(BURST_HIT, (c2) => gain(c2, s, 3))
