@@ -51,7 +51,7 @@ const SIGNED = /(?:^|[^\p{L}])(?:wk|w|out)$/iu
 const REPEAT_GLUED = /(\d+)(?=[a-z])/iy
 /** "[movement=4]", "[recast]" and the like, written where no action is before it */
 const SETTING_ONLY =
-  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision|short)\s*$|[a-z_]+\s*=)/i
+  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo)\s*$|[a-z_]+\s*=)/i
 
 /**
  * Each "(" and "[" with its closing one, both ways (-1: none), in one pass; one left open inside

@@ -353,6 +353,13 @@ export function createSimPlay(
         frames,
         action
       )
+      // "PU": a Crystallize shard picked up by the member on the field (gcsim's pick_up_crystallize)
+      if (action.shard)
+        gearFx.pickShard(
+          ctxAt(live.now, live.onField),
+          live.onField,
+          action.shard === 'any' ? undefined : action.shard
+        )
       live.now += frames
       return
     }

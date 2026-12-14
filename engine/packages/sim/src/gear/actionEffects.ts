@@ -13,7 +13,8 @@ export function beforeActionEffects(
   action: RotationAction
 ) {
   g.weapons.onAction(ctx, actor, action)
-  if (action.kind === 'dash' && actor === g.live.active) g.takeOne(ctx, actor)
+  if (g.autoShards && action.kind === 'dash' && actor === g.live.active)
+    g.takeOne(ctx, actor)
 }
 
 /** A member acts */
@@ -24,7 +25,7 @@ export function actionEffects(
   action: RotationAction,
   normalStarts?: readonly NormalStateStart[]
 ) {
-  if (actor === g.live.active) g.pickUp(ctx)
+  if (g.autoShards && actor === g.live.active) g.pickUp(ctx)
   // Clash of Kings (gcsim): the wielder's Skill on the field grants Laws of the Board (ATK, EM)
   // for 6 s (hitlag-extended), once per 12 s on its own clock
   if (

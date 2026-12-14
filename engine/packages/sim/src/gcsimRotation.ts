@@ -658,6 +658,18 @@ class Player {
       return 'normal'
     }
     if (SETUP_CALLS.has(e.name)) return 'normal'
+    // (a shard picked up where the rotation says: "PU", "PU[pyro]")
+    if (e.name === 'pick_up_crystallize') {
+      const arg = e.args[0]
+      const element = arg?.kind === 'string' ? arg.value.toLowerCase() : 'any'
+      if (['any', 'pyro', 'hydro', 'electro', 'cryo'].includes(element))
+        out.push({
+          kind: 'wait',
+          token: element === 'any' ? 'PU' : `PU[${element}]`,
+        })
+      else this.note(line, `pick_up_crystallize("${element}"): left out`)
+      return 'normal'
+    }
     const fn = this.fns.get(e.name)
     if (fn) {
       if (this.depth >= 20) {

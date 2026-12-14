@@ -116,7 +116,7 @@ export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
         pickable: t + 54,
         expiry: t + 23 + 900,
       })
-      if (g.petra.length) ctx.at(54, (c) => g.pickUp(c))
+      if (g.petra.length && g.autoShards) ctx.at(54, (c) => g.pickUp(c))
     } else if (
       hit.path[1] === 'lunarCrystallize' &&
       g.petra.includes(g.live.active)

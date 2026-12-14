@@ -17,7 +17,7 @@ export function swapEffects(
   g.settleSparks(to, t)
   g.live.active = to
   g.fieldLog.push([t, to])
-  if (ctx) g.pickUp(ctx)
+  if (ctx && g.autoShards) g.pickUp(ctx)
   // Thrilling Tales of Dragon Slayers: the wielder's swap-out gives the incoming member
   // its ATK for 10 s. The 20 s cooldown runs on the holder's clock (gcsim).
   const ttds = g.triedGear(from, 'ThrillingTalesOfDragonSlayers')

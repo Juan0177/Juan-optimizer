@@ -34,6 +34,8 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *   W1.5    wait 1.5 s (W90f: 90 frames; Mualani in her blessing walks on Sharky meanwhile)
  *   OUT0.8  Mizuki stays outside Dreamdrifter cloud range for 0.8 s (OUT48f: 48 frames)
  *   WK / WK11f  walk (gcsim's walk: 1 frame by default; Tartaglia's next Skill is his walking one)
+ *   PU / PU[pyro]  pick up a Crystallize shard now (gcsim's pick_up_crystallize): with one in the
+ *                rotation, shards are picked up only where it says (else they are, as a player would)
  *   E? / Q?  only when ready (left out, not waited for, when it is not: "Sucrose N1 E? D")
  *   [Q EEE]?/[N3 N3 N3]  a group played only when its first Skill or Burst is ready, the
  *                alternative instead of all of it ("[Q EEE]?" alone: left out)
@@ -87,6 +89,11 @@ export interface RotationAction {
   walk?: boolean
   /** Wait: Mizuki moves beyond Dreamdrifter cloud range for this duration (OUT0.8). */
   outOfRange?: true
+  /**
+   * "PU": the member on the field picks up a Crystallize shard (any, or of this element: "PU[pyro]"),
+   * gcsim's pick_up_crystallize; with one in the rotation, shards are picked up only there
+   */
+  shard?: 'any' | 'pyro' | 'hydro' | 'electro' | 'cryo'
   /** Used only when ready ("E?", "Q?"): left out, not waited for, when it is not */
   optional?: boolean
   /** "E!": an optional Skill that a Sacrificial weapon's reset is assumed to make ready */

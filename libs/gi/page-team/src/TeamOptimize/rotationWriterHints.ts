@@ -707,6 +707,13 @@ export function teamSyntaxRows(
       ),
     },
     {
+      code: 'PU · PU[pyro]',
+      meaning: t(
+        'teamOpt.writer.syntax.pickup',
+        "Pick up a Crystallize shard now (any, or of that element), as gcsim's pick_up_crystallize. Without PU, shards are picked up as a player would; with one in the rotation, only where it says."
+      ),
+    },
+    {
       code: '(note) · A/B',
       meaning: t(
         'teamOpt.writer.syntax.notes',

@@ -76,11 +76,13 @@ export interface TokenRead {
 
 const SWAP_WORD = /(entry|swap)(?![a-z])/iy
 const OUT_WORD = /out(?![a-z])(?:[^\S\n]*((?:\d+(?:\.\d*)?|\.\d+)f?))?/iy
+const PICKUP_WORD = /pu(?![a-z])/iy
+const SHARD_ELEMENTS = ['pyro', 'hydro', 'electro', 'cryo'] as const
 const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
 const SETTING =
-  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|collision|short|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
+  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
 /** Seconds of a wait written "1.5" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
@@ -114,7 +116,9 @@ export function readAction(
   }
   const swapRead = word(SWAP_WORD)
   const outRead = !swapRead && word(OUT_WORD)
-  const tokenRead = !swapRead && !outRead ? word(TOKEN) : null
+  const pickupRead = !swapRead && !outRead && word(PICKUP_WORD)
+  const tokenRead =
+    !swapRead && !outRead && !pickupRead ? word(TOKEN) : null
   const swap = swapRead?.m
   const out = outRead ? outRead.m : undefined
   const m = tokenRead?.m
@@ -139,6 +143,9 @@ export function readAction(
         true
       )
     else action = { kind: 'wait', count, outOfRange: true, text }
+  } else if (pickupRead) {
+    end = pickupRead.end
+    action = { kind: 'wait', count: 0, shard: 'any', text: s.slice(i, end) }
   } else if (m?.[0] && tokenRead) {
     end = tokenRead.end
     action = tokenAction(m, s.slice(i, end), characterKey, say)
@@ -465,6 +472,14 @@ function applySetting(
         )
         if (share) action.collision = share
       } else if (n) action.collision = n
+      return
+    }
+    case 'pyro':
+    case 'hydro':
+    case 'electro':
+    case 'cryo': {
+      if (!action.shard || value !== undefined) return ignored()
+      action.shard = key
       return
     }
     case 'short': {

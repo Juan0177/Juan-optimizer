@@ -294,6 +294,9 @@ function simulateWith(
     elements,
     gear,
     kits,
+    manualShards: [...rotation.steps, ...(rotation.opener ?? [])].some((s) =>
+      s.actions.some((a) => a.shard)
+    ),
     members,
     normalStrings,
     random,

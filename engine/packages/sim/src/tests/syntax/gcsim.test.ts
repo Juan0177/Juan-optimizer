@@ -440,10 +440,10 @@ sigewinne dash[pickup_droplets=2];`,
 bennett burst;`,
       team
     )
-    expect(result.rotation).toBe('Xiangling E')
+    // (pick_up_crystallize is read: a pickup, "PU")
+    expect(result.rotation).toBe('Xiangling E PU[pyro]')
     expect(result.notes.map((n) => n.text)).toEqual([
       'actions after the loop are left out',
-      'pick_up_crystallize(…): left out',
       'execute_action(…): left out',
     ])
   })
