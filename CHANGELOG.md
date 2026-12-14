@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.87.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.87.0) (2026-12-14)
+
+### New
+
+- Download every hit of a rotation: the download icon at the top right of the rotation timeline saves a spreadsheet (CSV, a row per hit) or a text report (Markdown). Each hit has its time and rotation, who dealt it, the attack, element and reaction, its damage, the attacker's stats as it lands (ATK, CRIT, DMG Bonus, the enemy's RES and DEF) and the buffs it takes. The report adds the setup, each rotation's damage and DPS and each member's share, and can be copied to read or give to an AI.
+
 ## [v1.86.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.86.0) (2026-12-14)
 
 ### New
