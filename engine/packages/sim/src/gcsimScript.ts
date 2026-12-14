@@ -547,6 +547,18 @@ class Reader {
   }
 }
 
+/** One gcsim expression ("!.xiangling.burst.ready && f() > 600"): undefined when it is not one */
+export function parseGcsimExpr(text: string): GcsimExpr | undefined {
+  try {
+    const reader = new Reader(tokenize(text))
+    const expr = reader.expression()
+    return reader.peek().type === 'end' ? expr : undefined
+  } catch (e) {
+    if (e instanceof ScriptError) return undefined
+    throw e
+  }
+}
+
 export function parseGcsimScript(text: string): GcsimScript {
   let tokens: Token[]
   try {

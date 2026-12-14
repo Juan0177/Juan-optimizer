@@ -3,7 +3,7 @@ import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
-import { blockGate, createBlockPlay } from './simBlocks'
+import { createRotationBlocks } from './simBlocks'
 import type { SimCore } from './simCore'
 import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
@@ -98,21 +98,24 @@ export function createSimPlay(
   const actionData: NonNullable<SimulationResult['actionData']> = {}
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
-  /** Blocks ("{A Q? -> B E | B N1}"): a gate not ready is recorded and noted as an optional one */
-  const blocks = createBlockPlay(
-    blockGate({
-      actionReadyAt,
-      actions,
-      bounds,
-      energy,
-      kits,
-      notes,
-      noted: (r) => r === Math.min(1, repeats - 1) || keep !== 'middle',
-      optionalSkills,
-      skipOptionalBursts,
-      skippedOptionalBursts,
-    })
-  )
+  /** Blocks ("{A Q? -> B E | B N1}", "{if …}", "{while …}") as they play */
+  const blocks = createRotationBlocks({
+    actionReadyAt,
+    actions,
+    bounds,
+    ctxAt,
+    energy,
+    kits,
+    live,
+    members,
+    notes,
+    noted: (r) => r === Math.min(1, repeats - 1) || keep !== 'middle',
+    optionalSkills,
+    skipOptionalBursts,
+    skippedOptionalBursts,
+    states,
+    warnings,
+  })
   /** An optional action already found not ready when the action before it was cancelled */
   let decidedNotReady: RotationAction | undefined
   let swapReadyAt = 0
@@ -121,7 +124,7 @@ export function createSimPlay(
     | { start: number; result: ActionResult; actor: CharacterKey }
     | undefined
   // one written action: the opener's (played once before the loops) or the loop's
-  const play = (
+  const playAction = (
     list: typeof flat,
     i: number,
     r: number,
@@ -593,16 +596,19 @@ export function createSimPlay(
     const after = opener ? flat[0] : loopNext || undefined
     let next: (typeof flat)[number] | typeof loopNext | undefined =
       list[i + 1] ?? (alternative ? alternative.next : after)
-    // (a block next: decided at this action's earliest cancel, as gcsim's `if` once it can queue,
-    // so this action cancels into what plays)
-    if (!alternative && !result.duration && list[i + 1]?.action.blocks) {
-      const queue = Math.min(
-        result.frames,
-        ...Object.values(result.framesInto ?? {}).filter(
-          (n): n is number => n !== undefined
+    // (a block next, or a "while" block's next round: decided at this action's earliest cancel, as
+    // gcsim's `if` once it can queue, so this action cancels into what plays)
+    if (!alternative && !result.duration) {
+      const at =
+        live.now +
+        Math.min(
+          result.frames,
+          ...Object.values(result.framesInto ?? {}).filter(
+            (n): n is number => n !== undefined
+          )
         )
-      )
-      next = blocks.next(list, i + 1, live.now + queue, { opener, r }) ?? after
+      const ahead = blocks.lookahead(list, i, at, { opener, r }, after)
+      if (ahead) next = ahead.item
     }
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
@@ -758,6 +764,8 @@ export function createSimPlay(
       }
     }
   }
+  /** One written action, then where the play goes on: a "while" block's next round (none: the next) */
+  const play = blocks.wrap(playAction)
   const recordOmittedBursts = (omitted = rotation.omittedOptionalBursts) => {
     for (const ck of Object.keys(omitted ?? {}) as CharacterKey[])
       for (let k = 0; k < (omitted?.[ck] ?? 0); k++)

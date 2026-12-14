@@ -34,6 +34,13 @@ describe('rotationWriterHints', () => {
       'then',
       'else',
     ])
+    // (the conditions row: each of its blocks reads clean, with its condition)
+    const conditions = generalRows.find((r) => r.code.startsWith('{if'))!
+    for (const code of conditions.code.split(' · ')) {
+      const parsed = parseRotation(code, names)
+      expect(parsed.warnings, code).toEqual([])
+      expect(parsed.steps[0].actions[0].blocks?.[0].cond, code).toBeTruthy()
+    }
     expect(examples.length).toBeGreaterThanOrEqual(3)
     for (const { code } of examples) {
       const rotation = parseRotation(code, names)

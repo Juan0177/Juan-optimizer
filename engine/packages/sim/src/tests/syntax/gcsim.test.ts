@@ -288,14 +288,16 @@ for let i = 0; i < 4; i = i + 1 {
     expect(span.rotation).toBe('{Bennett Q? -> Xiangling Q | Bennett E}')
     expect(span.notes).toEqual([])
     readsClean(span.rotation, team)
-    // (the check's own Burst not played in its branch: no gate for a block)
+    // (the check's own Burst not played in its branch: a block on the check itself)
     const gateless = convert(
       'if .bennett.burst.ready { xiangling burst; } else { bennett skill; }',
       team
     )
-    expect(gateless.notes.map((n) => n.text)).toEqual([
-      'Bennett\'s Burst check spans other actions: its branch is played with Q? and its "else" left out',
-    ])
+    expect(gateless.rotation).toBe(
+      '{if .bennett.burst.ready: Xiangling Q | Bennett E}'
+    )
+    expect(gateless.notes).toEqual([])
+    readsClean(gateless.rotation, team)
     // (exact, no note: the "else" is the branch without the Burst)
     for (const text of [
       'if .bennett.burst.ready { bennett skill, burst; } else { bennett skill; }',
@@ -501,16 +503,17 @@ for let i = 0; i < 4; i = i + 1 { f(); bennett burst; }`,
     expect(result.rotation).toBe('Xiangling E -> Bennett Q -> Xiangling')
   })
 
-  it('reads "while ready" as a ready check, and a branch only for not ready as always played', () => {
+  it('reads "while ready" as a "while" block, and a branch only for not ready as a block on it', () => {
     const team = names(['Bennett', 'Xiangling'])
     const loop = convert(
       'for { while .bennett.burst.ready { bennett burst; } xiangling skill; }',
       team
     )
-    expect(loop.rotation).toBe('Bennett Q? -> Xiangling E -> Bennett')
-    expect(loop.notes.map((n) => n.text)).toEqual([
-      'while .bennett.burst.ready: played once, when ready',
-    ])
+    expect(loop.rotation).toBe(
+      '{while .bennett.burst.ready: Bennett Q} -> Xiangling E'
+    )
+    expect(loop.notes).toEqual([])
+    readsClean(loop.rotation, team)
     // (a filler while not ready, then that Burst: exact)
     for (const [text, words] of [
       [
@@ -531,10 +534,11 @@ for let i = 0; i < 4; i = i + 1 { f(); bennett burst; }`,
       'if !.bennett.burst.ready { bennett attack; } else { }\nxiangling skill;',
       team
     )
-    expect(notReady.rotation).toBe('Bennett N1 -> Xiangling E -> Bennett')
-    expect(notReady.notes.map((n) => n.text)).toEqual([
-      "Bennett's Burst check: what it plays while not ready is always played",
-    ])
+    expect(notReady.rotation).toBe(
+      '{if !.bennett.burst.ready: Bennett N1} -> Xiangling E'
+    )
+    expect(notReady.notes).toEqual([])
+    readsClean(notReady.rotation, team)
     // (nothing either way: nothing, and no note about it)
     expect(
       convert('if .bennett.burst.ready { yelan burst; }', team).notes.map(

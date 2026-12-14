@@ -135,4 +135,88 @@ describe('blocks', () => {
       'X:E',
     ])
   })
+
+  describe('conditions', () => {
+    const seq = (sim: ReturnType<typeof play>) =>
+      sim.actions.map((a) => `${a.characterKey[0]}:${a.text}`)
+
+    it('"{if …: …}": a gcsim condition read in the fight as the block starts', () => {
+      // (Bennett's Skill: 5 s cooldown, so ready on the first pass only)
+      const ready = play(
+        'Bennett N1 -> {if .bennett.skill.ready: Bennett E | Bennett N2}',
+        ['Bennett'],
+        { repeats: 2 }
+      )
+      expect(seq(ready)).toEqual(['B:N1', 'B:E', 'B:N1', 'B:N2'])
+      // (the frame now: f())
+      const late = play(
+        'Bennett N1 -> {if f() < 30: Bennett N2 | Bennett N3}',
+        ['Bennett'],
+        { repeats: 2 }
+      )
+      expect(seq(late)).toEqual(['B:N1', 'B:N2', 'B:N1', 'B:N3'])
+    })
+
+    it('reads the enemy\'s aura: ".element.t0.pyro"', () => {
+      const sim = play(
+        'Bennett E W0.5 -> {if .element.t0.pyro: Xingqiu E | Xingqiu N1}',
+        ['Bennett', 'Xingqiu'],
+        { repeats: 1 }
+      )
+      // (read once the Skill's hit has landed: at its earliest cancel there is no Pyro yet, as in gcsim)
+      expect(seq(sim)).toEqual(['B:E', 'X:E'])
+      const dry = play(
+        'Bennett N1 -> {if .element.t0.pyro: Xingqiu E | Xingqiu N1}',
+        ['Bennett', 'Xingqiu'],
+        { repeats: 1 }
+      )
+      expect(seq(dry)).toEqual(['B:N1', 'X:N1'])
+    })
+
+    it('"{while …: …}": its steps again while the condition holds, read at each round\'s earliest cancel', () => {
+      const sim = play(
+        '{while f() < 100: Bennett N1} -> Bennett E',
+        ['Bennett'],
+        {
+          repeats: 1,
+        }
+      )
+      const n1 = sim.actions.filter((a) => a.text === 'N1')
+      expect(n1.length).toBeGreaterThan(2)
+      // (each round starts before frame 100, and the next would have)
+      expect(n1.every((a) => a.start < 100)).toBe(true)
+      expect(sim.actions.at(-1)?.text).toBe('E')
+      expect(sim.actions.at(-1)!.start).toBeGreaterThanOrEqual(100 - 30)
+    })
+
+    it('a "while" that never stops: cut at 100 rounds, said', () => {
+      const sim = play('{while 1: Bennett N1} -> Bennett E', ['Bennett'], {
+        repeats: 1,
+      })
+      expect(sim.actions.filter((a) => a.text === 'N1')).toHaveLength(100)
+      expect(sim.warnings.some((w) => /100 rounds/.test(w))).toBe(true)
+    })
+
+    it("fields it can't read count as 0 and are noted; a condition that does not read is said", () => {
+      const sim = play(
+        '{if .bennett.stam > 50: Bennett E | Bennett N1}',
+        ['Bennett'],
+        { repeats: 1 }
+      )
+      expect(seq(sim)).toEqual(['B:N1'])
+      expect(
+        [...sim.notes].some((n) => /\.bennett\.stam not read/.test(n))
+      ).toBe(true)
+      const members = names(['Bennett'])
+      expect(
+        parseRotation(
+          '{if .bennett.skill.ready Bennett E}',
+          members
+        ).warnings.some((w) => /needs ":" after its condition/.test(w))
+      ).toBe(true)
+      expect(
+        parseRotation('{if .a.b ++ : Bennett E}', members).warnings[0]
+      ).toMatch(/is not a gcsim condition/)
+    })
+  })
 })

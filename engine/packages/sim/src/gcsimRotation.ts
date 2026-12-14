@@ -3,7 +3,9 @@ import { actionWords, shortText } from './gcsimActions'
 import { GCSIM_NAMES } from './gcsimNames'
 import { type GcsimExpr, type GcsimStmt, parseGcsimScript } from './gcsimScript'
 import { type Item, textOf, toSteps } from './gcsimSteps'
+import { kitModels } from './kits'
 import type { RotationMember } from './parse'
+import { gcsimFieldRead } from './simConditions'
 
 export interface GcsimNote {
   line?: number
@@ -66,6 +68,26 @@ const norm = (s: string) =>
     .replace(/[^\p{L}\p{N}]/gu, '')
 
 /** A condition on a cooldown or readiness (".x.skill.cd > 0", "!.x.swap.ready") */
+/** Whether a loop's body leaves it early (break, continue, return): no "while" block for it */
+function leaves(body: GcsimStmt[]): boolean {
+  return body.some((s) => {
+    switch (s.kind) {
+      case 'break':
+      case 'continue':
+      case 'return':
+        return true
+      case 'if':
+        return leaves(s.body) || leaves(s.otherwise)
+      case 'block':
+        return leaves(s.body)
+      case 'switch':
+        return s.cases.some((c) => leaves(c.body))
+      default:
+        return false
+    }
+  })
+}
+
 function waitsForCooldown(e: GcsimExpr): boolean {
   switch (e.kind) {
     case 'field':
@@ -190,6 +212,78 @@ class Player {
       default:
         return undefined
     }
+  }
+
+  /**
+   * The condition with what does not depend on the fight worked out ("i % 2 == 0 && .x.status.y"
+   * on pass 0: ".x.status.y"; on pass 1: 0), as "&&" and "||" short-circuit
+   */
+  fold(e: GcsimExpr, env: Env): GcsimExpr {
+    const fixed = this.value(e, env)
+    if (fixed !== undefined) return { kind: 'number', value: fixed }
+    if (e.kind === 'unary') return { ...e, arg: this.fold(e.arg, env) }
+    if (e.kind !== 'binary') return e
+    const left = this.fold(e.left, env)
+    const right = this.fold(e.right, env)
+    const num = (x: GcsimExpr) => (x.kind === 'number' ? x.value : undefined)
+    const l = num(left)
+    const r = num(right)
+    if (e.op === '&&') {
+      if (l === 0 || r === 0) return { kind: 'number', value: 0 }
+      if (l !== undefined) return right
+      if (r !== undefined) return left
+    }
+    if (e.op === '||') {
+      if ((l ?? 0) !== 0 || (r ?? 0) !== 0) return { kind: 'number', value: 1 }
+      if (l !== undefined) return right
+      if (r !== undefined) return left
+    }
+    return { ...e, left, right }
+  }
+
+  /**
+   * A condition the simulation reads in the fight, as gcsim text ("{if .clorinde.bolratio >= 1:
+   * …}"): variables as their values; none when it has a field the simulation can't read, a
+   * variable with no value or a call other than f() and rand()
+   */
+  liveText(e: GcsimExpr, env: Env): string | undefined {
+    const keys = this.members.map((m) => m.characterKey)
+    const wrap = (x: GcsimExpr, t: string) =>
+      x.kind === 'binary' ? `(${t})` : t
+    const text = (x: GcsimExpr): string | undefined => {
+      switch (x.kind) {
+        case 'number':
+          return String(x.value)
+        case 'string':
+          return JSON.stringify(x.value)
+        case 'ident': {
+          const v = env.get(x.name)
+          return v === undefined ? undefined : String(v)
+        }
+        case 'field':
+          return gcsimFieldRead(x.path, keys, kitModels)
+            ? `.${x.path.join('.')}`
+            : undefined
+        case 'unary': {
+          const a = text(x.arg)
+          return a === undefined ? undefined : `${x.op}${wrap(x.arg, a)}`
+        }
+        case 'binary': {
+          const l = text(x.left)
+          const r = text(x.right)
+          return l === undefined || r === undefined
+            ? undefined
+            : `${wrap(x.left, l)} ${x.op} ${wrap(x.right, r)}`
+        }
+        case 'call':
+          return (x.name === 'f' || x.name === 'rand') && !x.args.length
+            ? `${x.name}()`
+            : undefined
+        default:
+          return undefined
+      }
+    }
+    return text(e)
   }
 
   /** A ready check ".x.burst.ready" (or a full ".x.energy"), else nothing */
@@ -381,6 +475,20 @@ class Player {
       case 'continue':
         return 'continue'
       case 'if': {
+        // (what reads the fight beyond one ready check: a block on its condition, read as it plays)
+        const folded = this.fold(s.cond, env)
+        const live =
+          folded.kind !== 'number' && !this.check(folded, s.line)
+            ? this.liveText(folded, env)
+            : undefined
+        if (live !== undefined) {
+          const ready: Item[] = []
+          const otherwise: Item[] = []
+          this.run(s.body, env, ready)
+          this.run(s.otherwise, env, otherwise)
+          out.push({ kind: 'cond', text: live, ready, otherwise, line: s.line })
+          return 'normal'
+        }
         const c = this.condition(s.cond, env, s.line)
         if (c === true) return this.run(s.body, env, out)
         if (c === false) return this.run(s.otherwise, env, out)
@@ -404,6 +512,31 @@ class Player {
       }
       case 'while':
       case 'for': {
+        // (a loop on the fight: a "while" block, its condition read as it plays; a wait for a
+        // cooldown our simulation does by itself)
+        if (
+          s.kind === 'while' &&
+          this.value(s.cond, env) === undefined &&
+          !(this.waitsOnly(s.body) && waitsForCooldown(s.cond)) &&
+          !leaves(s.body)
+        ) {
+          const folded = this.fold(s.cond, env)
+          const live =
+            folded.kind === 'number' ? undefined : this.liveText(folded, env)
+          if (live !== undefined) {
+            const body: Item[] = []
+            if (this.run(s.body, env, body) === 'return') return 'return'
+            out.push({
+              kind: 'cond',
+              text: live,
+              loop: true,
+              ready: body,
+              otherwise: [],
+              line: s.line,
+            })
+            return 'normal'
+          }
+        }
         if (s.kind === 'for' && s.init) this.statement(s.init, env, out)
         const endless =
           s.kind === 'for'

@@ -381,14 +381,16 @@ function simulateWith(
       recordOmittedBursts(
         copies ? (copies[0].omittedOptionalBursts ?? {}) : undefined
       )
-      for (const i of flat.keys()) {
-        const copy = copyAt.get(i)
+      // (a "while" block's next round goes back: a copy starts only once)
+      for (let i = 0, reached = -1; i < flat.length; ) {
+        const copy = i > reached ? copyAt.get(i) : undefined
+        reached = Math.max(reached, i)
         if (copy !== undefined) {
           bounds.push(live.now)
           recordOmittedBursts(copies?.[copy]?.omittedOptionalBursts ?? {})
           r++
         }
-        play(flat, i, r, false)
+        i = play(flat, i, r, false) ?? i + 1
       }
       r++
     }
@@ -396,11 +398,13 @@ function simulateWith(
   if (openerCounted && openerFlat.length) {
     // the opener as the first rotation, counted: the rotation's copies after it
     bounds.push(live.now)
-    for (const i of openerFlat.keys()) play(openerFlat, i, 0, true)
+    for (let i = 0; i < openerFlat.length; )
+      i = play(openerFlat, i, 0, true) ?? i + 1
     playRepeats(1)
   } else {
     // the opener: once, before the first loop (its effects carry into the loops)
-    for (const i of openerFlat.keys()) play(openerFlat, i, -1, true)
+    for (let i = 0; i < openerFlat.length; )
+      i = play(openerFlat, i, -1, true) ?? i + 1
     playRepeats(0)
   }
   bounds.push(live.now)

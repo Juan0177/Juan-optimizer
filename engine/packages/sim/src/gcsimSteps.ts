@@ -20,6 +20,15 @@ export type Item =
       otherwise: Item[]
       line: number
     }
+  /** A condition on the fight ("{if .airborne: …}", "{while …: …}"), as gcsim text */
+  | {
+      kind: 'cond'
+      text: string
+      loop?: true
+      ready: Item[]
+      otherwise: Item[]
+      line: number
+    }
 
 const NORMAL = /^N(\d+)$/
 const WAIT = /^W(\d+)f$/
@@ -48,7 +57,12 @@ type Step =
   | { block: string; member?: undefined }
 
 /** Items as steps: one per member's run, their words in order (Normal Attacks joined: N1 N2 is N3) */
-export function toSteps(items: Item[], note: Note): Step[] {
+export function toSteps(
+  items: Item[],
+  note: Note,
+  /** Who waits that no one else does ("{while …: Kinich W1f}"): the member on the field */
+  waitBy?: RotationMember
+): Step[] {
   const steps: Step[] = []
   let waits: string[] = []
   const add = (member: RotationMember, words: string[], joinNormals = true) => {
@@ -72,6 +86,8 @@ export function toSteps(items: Item[], note: Note): Step[] {
   const nextMember = (from: number) => {
     for (let i = from; i < items.length; i++) {
       const item = items[i]
+      // (a condition's block: who acts after it is not known before it plays)
+      if (item.kind === 'cond') return undefined
       if (item.kind !== 'wait') return item.member
     }
     return undefined
@@ -97,6 +113,15 @@ export function toSteps(items: Item[], note: Note): Step[] {
         return
       }
       add(item.member, taken.has(i) ? item.tokens.slice(1) : item.tokens)
+      return
+    }
+    if (item.kind === 'cond') {
+      const by = [...steps].reverse().find((s) => s.member)?.member ?? waitBy
+      const then = textOf(toSteps(item.ready, note, by), false)
+      const otherwise = textOf(toSteps(item.otherwise, note, by), false)
+      steps.push({
+        block: `{${item.loop ? 'while' : 'if'} ${item.text}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+      })
       return
     }
     const group = checkWord(item)
@@ -133,15 +158,13 @@ export function toSteps(items: Item[], note: Note): Step[] {
       taken.add(i + 1)
       return
     }
-    // nothing while ready ("if !.x.burst.ready { x attack; }"): the rest, always
+    // nothing while ready ("if !.x.burst.ready { x attack; }"): a block on the check, read as it
+    // plays
     if (!played(item.ready).length) {
-      if (played(item.otherwise).length) {
-        note(
-          item.line,
-          `${item.member.name}'s ${what} check: what it plays while not ready is always played`
-        )
-        for (const step of toSteps(item.otherwise, note)) addStep(step)
-      }
+      if (played(item.otherwise).length)
+        steps.push({
+          block: `{if !${readyField(item)}: ${textOf(toSteps(item.otherwise, note), false)}}`,
+        })
       return
     }
     // a check whose branch others play too: the branch, its Skill or Burst only when ready
@@ -169,6 +192,15 @@ export function toSteps(items: Item[], note: Note): Step[] {
       steps.push({ block: `{${then}${otherwise ? ` | ${otherwise}` : ''}}` })
       return
     }
+    // (no gate to mark: a block on the check itself, its branches as written)
+    if (!exact) {
+      const then = textOf(toSteps(item.ready, note), false)
+      const otherwise = textOf(toSteps(item.otherwise, note), false)
+      steps.push({
+        block: `{if ${readyField(item)}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+      })
+      return
+    }
     const elseIf =
       !exact &&
       item.otherwise.length > 0 &&
@@ -190,8 +222,13 @@ export function toSteps(items: Item[], note: Note): Step[] {
     ))
       addStep(step)
   })
+  if (waits.length && waitBy) steps.push({ member: waitBy, words: waits })
   return steps
 }
+
+/** A check's gcsim field, as the simulation reads it (".bennett.burst.ready") */
+const readyField = (item: Extract<Item, { kind: 'check' }>) =>
+  `.${item.member.characterKey.toLowerCase()}.${item.action === 'Q' ? 'burst' : 'skill'}.ready`
 
 /** Whether the marked Skill or Burst ("Q?") is the first "?" these play: a block's gate */
 function gateFirst(items: Item[]) {

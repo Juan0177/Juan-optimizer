@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { GcsimExpr } from './gcsimScript'
 import { blockInside, type ReadStep, readBlock } from './rotationBlocks'
 import { memberHead, nameStarts } from './rotationMembers'
 import { closings, shownText, stepSyntax } from './rotationSyntax'
@@ -44,6 +45,9 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *                starts (before any swap) by its first "?" Skill or Burst, wherever it is
  *                ("{Fischl N1 E? | Fischl N2 Q}"); the steps after "|" play when it is not ready
  *                (gcsim's "if .xiangling.burst.ready { … } else { … }")
+ *   {if .airborne: Xiao HP | Xiao N1}  a block decided by a gcsim condition, read in the fight as it
+ *                starts (fields the simulation can't read count as 0, said)
+ *   {while .kinich.nightsoul.state: Kinich N1}  its steps again while the condition holds
  *   entry / swap  swap in and straight out again (a name alone mid-rotation is the same): her
  *                swap-in effects only, e.g. Danica's Entry Skill once Will to Cleanse is full
  * A trailing step with no actions ("-> bina") marks the swap back to that member: where the
@@ -137,6 +141,11 @@ export interface RotationAction {
 export interface RotationBlockRef {
   id: number
   branch: 'then' | 'else'
+  /** "{if .airborne: …}": a gcsim condition decides it (not a "?" Skill or Burst), as written */
+  cond?: GcsimExpr
+  condText?: string
+  /** "{while …: …}": played again while its condition holds */
+  loop?: true
 }
 
 export interface RotationStep {

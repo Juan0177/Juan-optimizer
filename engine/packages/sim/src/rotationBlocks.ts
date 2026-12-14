@@ -1,3 +1,4 @@
+import { type GcsimExpr, parseGcsimExpr } from './gcsimScript'
 import type { RotationAction, RotationBlockRef, RotationStep } from './parse'
 import { compactText } from './rotationNodes'
 import { closings } from './rotationSyntax'
@@ -42,6 +43,45 @@ function branches(inside: string) {
   }
 }
 
+/**
+ * "if …:" / "while …:" before a block's steps: its gcsim condition and the rest (a condition that
+ * does not read: `problem`, the block played as written)
+ */
+function header(inside: string):
+  | {
+      body: string
+      problem?: string
+      cond?: GcsimExpr
+      condText?: string
+      loop?: boolean
+    }
+  | undefined {
+  const m = /^\s*(if|while)\s+/.exec(inside)
+  if (!m) return undefined
+  const close = closings(inside)
+  let colon = -1
+  for (let j = m[0].length; j < inside.length && colon < 0; j++) {
+    const ch = inside[j]
+    if ((ch === '(' || ch === '[' || ch === '{') && close[j] > j) j = close[j]
+    else if (ch === ':') colon = j
+  }
+  if (colon < 0)
+    return {
+      body: inside.slice(m[0].length),
+      problem: `"${m[1]} …" needs ":" after its condition (played as written)`,
+    }
+  const condText = inside.slice(m[0].length, colon).trim()
+  const cond = parseGcsimExpr(condText)
+  return {
+    body: inside.slice(colon + 1),
+    ...(cond
+      ? { cond, condText, loop: m[1] === 'while' }
+      : {
+          problem: `"${condText}" is not a gcsim condition (played as written)`,
+        }),
+  }
+}
+
 const decidesBlock = (a: RotationAction) =>
   !a.blocks?.length &&
   a.group === undefined &&
@@ -51,8 +91,9 @@ const decidesBlock = (a: RotationAction) =>
 
 /**
  * "{Xiangling Q? -> Bennett E | Bennett N1}": the steps of both parts, read by `read`, each action
- * tagged with the block and its part; the first "?" Skill, Burst or dash of the first part (not one
- * in a group or an inner block) is its gate
+ * tagged with the block and its part; decided by its condition ("{if .airborne: …}", "{while …:
+ * …}") or else by the first "?" Skill, Burst or dash of the first part (not one in a group or an
+ * inner block), its gate
  */
 export function readBlock(
   inside: string,
@@ -60,25 +101,39 @@ export function readBlock(
   ids: { next: number },
   warn: (message: string) => void
 ): ReadStep[] {
-  const parts = branches(inside)
   const written = `{${compactText(inside)}}`
+  const head = header(inside)
+  if (head?.problem) warn(`"${written}": ${head.problem}`)
+  const parts = branches(head?.body ?? inside)
   if (parts.extra)
     warn(
       `"${written}": one "|" in a block (the rest after a second "|" left out)`
     )
+  if (head?.loop && parts.second !== undefined)
+    warn(`"${written}": a "while" block has no "|" part (left out)`)
   const id = ++ids.next
   const thenSteps = read(parts.first)
-  const elseSteps = parts.second?.trim() ? read(parts.second) : []
-  const lead = thenSteps.flatMap((r) => r.step.actions).find(decidesBlock)
-  if (!lead) {
-    warn(
-      `"${written}": a block is decided by a Skill or Burst written with "?" before its "|", as "{Xiangling Q? -> Bennett E | Bennett N1}" (played as written${elseSteps.length ? ', its "|" part left out' : ''})`
-    )
+  const elseSteps =
+    parts.second?.trim() && !head?.loop ? read(parts.second) : []
+  const cond = head?.cond
+  const lead = cond
+    ? undefined
+    : thenSteps.flatMap((r) => r.step.actions).find(decidesBlock)
+  if (!cond && !lead) {
+    if (!head?.problem)
+      warn(
+        `"${written}": a block is decided by a Skill or Burst written with "?" before its "|", as "{Xiangling Q? -> Bennett E | Bennett N1}", or by a condition, "{if .airborne: …}" (played as written${elseSteps.length ? ', its "|" part left out' : ''})`
+      )
     return thenSteps
   }
-  lead.blockLead = id
+  if (lead) lead.blockLead = id
   const tag = (branch: RotationBlockRef['branch']) => {
-    const ref: RotationBlockRef = { id, branch }
+    const ref: RotationBlockRef = {
+      id,
+      branch,
+      ...(cond && { cond, condText: head?.condText }),
+      ...(head?.loop && { loop: true }),
+    }
     const action = (a: RotationAction): RotationAction => ({
       ...a,
       blocks: [ref, ...(a.blocks ?? [])],

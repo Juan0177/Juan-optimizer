@@ -598,6 +598,13 @@ export const defineKit = <S>(kit: KitModel<S>) => kit
 export interface KitModel<S = unknown> {
   characterKey: CharacterKey
   /**
+   * gcsim fields of this character that a condition can read ("{if .clorinde.bolratio >= 1: …}"),
+   * by their name after the character's ("bolratio", "status.clorinde-night-watch",
+   * "nightsoul.points"; "airborne" for the party's ".airborne" while this one is on the field):
+   * their value now
+   */
+  gcsimFields?: Record<string, (ctx: SimContext, state: S) => number>
+  /**
    * Its held Skill differs from a tap only in a state of its own (Nightsoul's Blessing): played
    * alone, the two look alike (`holdsSkill`)
    */
