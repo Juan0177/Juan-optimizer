@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest'
 import type { DocumentSection } from '../sheet'
 import { getCharSheet } from './index'
 
-const i18nKey = (section: DocumentSection) =>
-  'text' in section &&
-  section.text &&
-  typeof section.text === 'object' &&
-  'props' in section.text
-    ? (section.text.props as { key18?: string }).key18
+const i18nKey = (section: DocumentSection) => {
+  const text = 'fields' in section ? section.fields[0]?.text : undefined
+  return text && typeof text === 'object' && 'props' in text
+    ? (text.props as { key18?: string }).key18
     : undefined
+}
 
 /**
  * The Enlightenment passive says when Accord is missing (a player report: Ganyu's Accord and a

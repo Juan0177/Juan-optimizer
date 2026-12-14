@@ -43,7 +43,12 @@ export function enlightenedTalent(
     }),
     ...(type === 'both'
       ? []
-      : [{ canShow: en.noAccord, text: st(`enlightened.noAccord.${type}`) }]),
+      : [
+          ct.fieldsTem('lockedPassive', {
+            canShow: en.noAccord,
+            fields: [{ text: st(`enlightened.noAccord.${type}`) }],
+          }),
+        ]),
     ct.condTem('lockedPassive', {
       path: en.condGrandAccordPath,
       value: en.condGrandAccord,
