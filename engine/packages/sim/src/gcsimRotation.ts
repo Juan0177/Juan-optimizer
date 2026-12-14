@@ -67,7 +67,6 @@ const norm = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '')
 
-/** A condition on a cooldown or readiness (".x.skill.cd > 0", "!.x.swap.ready") */
 /** Whether a loop's body leaves it early (break, continue, return): no "while" block for it */
 function leaves(body: GcsimStmt[]): boolean {
   return body.some((s) => {
@@ -88,6 +87,7 @@ function leaves(body: GcsimStmt[]): boolean {
   })
 }
 
+/** A condition on a cooldown or readiness (".x.skill.cd > 0", "!.x.swap.ready") */
 function waitsForCooldown(e: GcsimExpr): boolean {
   switch (e.kind) {
     case 'field':
