@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.86.0",
+    "date": "2026-12-14",
+    "new": [
+      "Import from gcsim takes a link too: paste a gcsim.app or sim.kqm.gg share link, or a KQM database entry (db.kqm.gg), into the import or straight into the rotation box, and its config loads."
+    ],
+    "fixed": [
+      "The rotation writer's \"How to write it\" sheet keeps its descriptions readable: long entries wrap instead of squeezing the text into a narrow column.",
+      "7.4 beta: Zhongli's signature weapon is now Geo Contract, for KQM's signature lock and investments."
+    ]
+  },
+  {
     "version": "1.85.0",
     "date": "2026-12-14",
     "new": [

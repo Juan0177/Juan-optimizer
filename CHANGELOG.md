@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.86.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.86.0) (2026-12-14)
+
+### New
+
+- Import from gcsim takes a link too: paste a gcsim.app or sim.kqm.gg share link, or a KQM database entry (db.kqm.gg), into the import or straight into the rotation box, and its config loads.
+
+### Fixed
+
+- The rotation writer's "How to write it" sheet keeps its descriptions readable: long entries wrap instead of squeezing the text into a narrow column.
+- 7.4 beta: Zhongli's signature weapon is now Geo Contract, for KQM's signature lock and investments.
+
 ## [v1.85.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.85.0) (2026-12-14)
 
 ### New
