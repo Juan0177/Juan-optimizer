@@ -54,6 +54,11 @@ fi
 rsync -a dist/apps/frontend/ $SITE/
 cd $SITE
 git add -A
+# the assets of the new build and of the last 4 deploys stay (open tabs still load their chunks);
+# older ones go: GitHub Pages timed out publishing ~15.7K files. A failed prune doesn't stop the
+# deploy.
+python3 -I $REPO_ROOT/tools/site/prune_site.py $SITE $REPO_ROOT/dist/apps/frontend 4 --apply ||
+  echo "WARNING: old builds not pruned (the deploy goes on)"
 git -c user.name="$OWNER" -c user.email="$OWNER@users.noreply.github.com" commit -q -m "Deploy v$VERSION $(date '+%F %T')" || echo "nothing changed"
 git push -q origin $BRANCH
 gh api -X POST repos/$OWNER/$REPO/pages -f "source[branch]=$BRANCH" -f "source[path]=/" >/dev/null 2>&1 || true
