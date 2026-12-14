@@ -6,8 +6,12 @@ import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate } from './rotationCandidate'
 import { candidateRank } from './rotationCandidate'
-import { fieldAttacks, memberWords } from './rotationEdits'
-import { burstUses, wordActions } from './rotationWordParts'
+import {
+  fieldAttacks,
+  memberWords,
+  type RotationEditKinds,
+} from './rotationEdits'
+import { anyBurst, burstUses, wordActions } from './rotationWordParts'
 
 /** Rotations this close to the best one's rank are a tie: the simplest of them goes first */
 const TIE = 0.0015
@@ -156,4 +160,32 @@ export function rotationChanges(
       changes.push({ kind: 'er', characterKey: k, from: was, to: need })
   }
   return changes
+}
+
+/**
+ * Whether `next` changes from `from` only in what a search may change (`kinds`): its order, visits,
+ * Burst cadence, attacks and, member by member, its other actions
+ */
+export function withinKinds(
+  from: readonly RotationWordStep[],
+  next: readonly RotationWordStep[],
+  kinds: RotationEditKinds
+) {
+  if (
+    rotationChanges({ steps: from }, { steps: next }).some(
+      (c) => c.kind !== 'er' && !kinds[c.kind]
+    )
+  )
+    return false
+  if (kinds.actions) return true
+  const others = (steps: readonly RotationWordStep[]) =>
+    [...new Set(steps.map((s) => s.characterKey))]
+      .sort()
+      .map((k) =>
+        memberWords(steps, k)
+          .filter((w) => !fieldAttacks([w]) && !anyBurst(wordActions([w])))
+          .join(' ')
+      )
+      .join('|')
+  return others(from) === others(next)
 }
