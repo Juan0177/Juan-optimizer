@@ -9,9 +9,10 @@ import type { TalentSheetElement } from './ICharacterSheet.d'
 type Enlightened = ReturnType<typeof enlightened>
 
 /**
- * The Enlightenment passive (lockedPassive) of a 7.4 Liyue kit: the quest switch, the Grand Accord
- * switch, then the character's own Accord / Grand Accord sections. Absent from the released-only
- * build (the kit stays the live one there).
+ * The Enlightenment passive (lockedPassive) of a 7.4 Liyue kit: the quest switch, what the party
+ * lacks for Accord, the Grand Accord switch (only with Accord: it needs the same pair), then the
+ * character's own Accord / Grand Accord sections. Absent from the released-only build (the kit
+ * stays the live one there).
  */
 export function enlightenedTalent(
   ct: ICharacterTemplate,
@@ -40,11 +41,14 @@ export function enlightenedTalent(
         },
       },
     }),
+    ...(type === 'both'
+      ? []
+      : [{ canShow: en.noAccord, text: st(`enlightened.noAccord.${type}`) }]),
     ct.condTem('lockedPassive', {
       path: en.condGrandAccordPath,
       value: en.condGrandAccord,
       teamBuff: true,
-      canShow: en.isEnlightened,
+      canShow: en.accord,
       name: st('enlightened.grandAccordCond'),
       states: {
         on: {

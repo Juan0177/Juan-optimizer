@@ -309,6 +309,10 @@
     },
     "talentEnhance": "Talents are enhanced",
     "accord": "<strong>Accord</strong>: the party has a Radiant Yang and a Profound Yin character",
+    "noAccord": {
+      "yang": "No <strong>Accord</strong> yet: the party also needs an Enlightened <strong>Profound Yin</strong> character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on",
+      "yin": "No <strong>Accord</strong> yet: the party also needs an Enlightened <strong>Radiant Yang</strong> character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on"
+    },
     "grandAccordCond": "Grand Accord",
     "grandAccordParty": "A Radiant Yang and a Profound Yin character used their Elemental Skill or Burst close together: the party gains <strong>Grand Accord</strong>",
     "partyMembers": "For the <strong>Enlightened</strong> party members"
