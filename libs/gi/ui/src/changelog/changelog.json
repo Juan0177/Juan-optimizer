@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.88.1",
+    "date": "2026-12-14",
+    "fixed": [
+      "7.4 beta: a hit's buffs show what Grand Accord adds to it. With two members' Grand Accord on (as KQM plays it), both were listed under \"No effect on this attack\", though the damage already counted it."
+    ]
+  },
+  {
     "version": "1.88.0",
     "date": "2026-12-14",
     "new": [

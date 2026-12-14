@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.88.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.1) (2026-12-14)
+
+### Fixed
+
+- 7.4 beta: a hit's buffs show what Grand Accord adds to it. With two members' Grand Accord on (as KQM plays it), both were listed under "No effect on this attack", though the damage already counted it.
+
 ## [v1.88.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.0) (2026-12-14)
 
 ### New
