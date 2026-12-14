@@ -231,9 +231,8 @@ for let i = 0; i < 4; i = i + 1 {
     expect(run('Ganyu', 'ganyu aim[hold=1];')).toEqual([
       'Ganyu: aim[hold=1] played as the fully charged shot (CA)',
     ])
-    expect(run('Kirara', 'kirara skill[short_hold=1];')).toEqual([
-      'Kirara: skill[short_hold=1] played as a hold (hE)',
-    ])
+    // (Kirara's short hold is read: hE[short], no note)
+    expect(run('Kirara', 'kirara skill[short_hold=1];')).toEqual([])
     expect(run('Kinich', 'kinich attack[direction=1];')).toEqual([
       'Kinich: attack[direction] is not read (played without it)',
     ])

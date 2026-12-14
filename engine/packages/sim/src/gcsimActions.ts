@@ -88,8 +88,9 @@ export function actionWords(
         const stacks = Math.max(0, Math.min(2, take('counter') ?? 0))
         word = stacks ? `hE[stacks=${stacks}]` : 'E'
       } else if (has('short_hold') && take('short_hold')) {
-        word = 'hE'
-        note(line, `${member.name}: ${said} played as a hold (hE)`)
+        word = key === 'Kirara' ? 'hE[short]' : 'hE'
+        if (key !== 'Kirara')
+          note(line, `${member.name}: ${said} played as a hold (hE)`)
       } else if (has('hold')) word = take('hold') ? 'hE' : 'E'
       if (has('recast') && take('recast')) {
         if (key === 'Fischl') word += '[recast]'
@@ -135,6 +136,8 @@ export function actionWords(
     case 'high_plunge':
     case 'low_plunge': {
       let word = verb === 'high_plunge' ? 'HP' : 'LP'
+      if (key === 'Alhaitham' && has('short') && take('short'))
+        word += '[short]'
       if (has('collision')) {
         const share = take('collision')
         if (share)

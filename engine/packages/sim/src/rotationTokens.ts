@@ -20,6 +20,10 @@ const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 
 /** Members whose Skill can recall their summon while it is out ("E[recast]") */
 const SKILL_RECAST: Partial<Record<CharacterKey, true>> = { Fischl: true }
+/** Plunges that have a short form (gcsim's low_plunge[short=1]: Alhaitham's after his held Skill) */
+const SHORT_PLUNGE: Partial<Record<CharacterKey, true>> = { Alhaitham: true }
+/** Held Skills that have a short form (gcsim's skill[short_hold=1]: Kirara's) */
+const SHORT_HOLD: Partial<Record<CharacterKey, true>> = { Kirara: true }
 
 /** Members whose dash picks up their Skill's drops ("D[pickup=2]"), and the most out at once */
 const DASH_PICKUP: Partial<Record<CharacterKey, number>> = { TravelerHydro: 4 }
@@ -76,7 +80,7 @@ const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
 const SETTING =
-  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|collision|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
+  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|collision|short|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
 /** Seconds of a wait written "1.5" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
@@ -312,6 +316,7 @@ const SETTING_FIELD: Partial<
     | 'weakspot'
     | 'collision'
     | 'pickup'
+    | 'short'
   >
 > = {
   movement: 'movement',
@@ -325,6 +330,7 @@ const SETTING_FIELD: Partial<
   collision: 'collision',
   pickup: 'pickup',
   pickup_droplets: 'pickup',
+  short: 'short',
 }
 
 /** One "[setting]" after an action, checked against the action and its member's kit */
@@ -459,6 +465,32 @@ function applySetting(
         )
         if (share) action.collision = share
       } else if (n) action.collision = n
+      return
+    }
+    case 'short': {
+      const on = flag(value)
+      if ((kind !== 'plunge' && kind !== 'skill') || on === undefined)
+        return ignored()
+      if (!on) return
+      if (kind === 'skill') {
+        if (characterKey && SHORT_HOLD[characterKey] && action.hold)
+          action.short = true
+        else
+          say(
+            `"${text}": only Kirara's held Skill has a short hold, written hE[short] (played as written)`
+          )
+        return
+      }
+      if (
+        characterKey &&
+        SHORT_PLUNGE[characterKey] &&
+        action.height !== 'high'
+      )
+        action.short = true
+      else
+        say(
+          `"${text}": only Alhaitham's low plunge after his held Skill is short (played as written)`
+        )
       return
     }
     default:

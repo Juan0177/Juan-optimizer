@@ -182,6 +182,55 @@ export const kit = defineKit({
           }
           return withHitlag(result, { hitmarks: [14], hitlag: [4] })
         }
+        // gcsim's short hold (skill[short_hold=1]): one parcel, then the kick (skillShortHold)
+        if (action.short) {
+          ctx.hit(17, {
+            path: ['skill', 'parcelDmg'],
+            tag: 'skill',
+            element: 'dendro',
+            applies: true,
+            icd: 'skillHold',
+            label: 'Urgent Neko Parcel',
+          })
+          ctx.at(17, (c2) => {
+            const own = c2.characterFrame('Kirara')
+            if (own < s.rollUntil) return
+            s.rollUntil = own + 241
+            particleMarker(c2, 0, 'Collision particle', 'Collision')
+          })
+          ctx.hit(48, {
+            path: ['skill', 'strikeDmg'],
+            tag: 'skill',
+            element: 'dendro',
+            applies: true,
+            icd: 'none',
+            label: 'Flipclaw Strike',
+          })
+          particleMarker(ctx, 48, 'Kick particles', 'Final Kick')
+          skillShield(ctx, s)
+          ctx.atCharacter('Kirara', 26, (c2) => {
+            s.shieldUntil = c2.now + SHIELD_DURATION
+            shieldMarker(
+              c2,
+              0,
+              SHIELD_DURATION,
+              'Shield of Safe Transport (A1)'
+            )
+          })
+          c6Buff(ctx)
+          return {
+            cooldown: { key: 'skill', frames: Math.round(8.2 * 60), delay: 27 },
+            frames: 79,
+            framesInto: {
+              normal: 72,
+              skill: 75,
+              burst: 74,
+              dash: 74,
+              jump: 74,
+              swap: 72,
+            },
+          }
+        }
         // Urgent Neko Parcel (hold): a hit every 30 frames from 16 (up to the hold's end)
         const duration = HOLD_DURATION
         for (let t = 16; t <= duration + 12; t += 30) {
