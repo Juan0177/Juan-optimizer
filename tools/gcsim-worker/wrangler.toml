@@ -1,0 +1,17 @@
+# Stellar Optimizer's Import from gcsim links: a Cloudflare Worker that fetches a shared sim's config
+# for the site (gcsim.app's API sends no CORS headers), keeps each answer in the Cloudflare cache and
+# limits requests per visitor.
+# Local: `npx wrangler@4 dev --port 8789`; deploy: `npx wrangler@4 deploy`.
+name = "stellar-gcsim"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# (served on the site's own domain; no workers.dev address)
+workers_dev = false
+routes = [
+  { pattern = "stellaroptimizer.com/api/gcsim/*", zone_name = "stellaroptimizer.com" },
+]
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1102"
+simple = { limit = 20, period = 60 }

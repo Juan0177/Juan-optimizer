@@ -84,6 +84,55 @@ describe('Import from gcsim', () => {
     return { onUse, onClose }
   }
 
+  it('loads a share link’s config into the box, saying where it came from', async () => {
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ config: gcsim }))
+    )
+    vi.stubGlobal('fetch', fetch)
+    await renderDialog()
+    fireEvent.change(screen.getByRole('textbox', { name: 'gcsim' }), {
+      target: { value: 'https://gcsim.app/sh/gpHbNkdRwkc9' },
+    })
+    await waitFor(() =>
+      expect(preview('Rotation')).toBe(
+        'Xingqiu E Q -> Bennett Q?/N1 -> Xiangling Q E -> Xingqiu'
+      )
+    )
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(
+      (screen.getByRole('textbox', { name: 'gcsim' }) as HTMLTextAreaElement)
+        .value
+    ).toBe(gcsim)
+    expect(
+      screen.getByText('The config from gcsim.app, loaded into the box')
+    ).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('says why a link did not load, and tries again', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('{"error":"upstream_fail"}', { status: 502 })
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ config: gcsim })))
+    vi.stubGlobal('fetch', fetch)
+    await renderDialog({ initial: 'https://gcsim.app/sh/abc' })
+    await screen.findByText(
+      'gcsim.app could not be reached. Try again, or paste the config itself.'
+    )
+    expect(
+      screen.getByRole('button', { name: 'Use this rotation' })
+    ).toHaveProperty('disabled', true)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await waitFor(() =>
+      expect(preview('Rotation')).toBe(
+        'Xingqiu E Q -> Bennett Q?/N1 -> Xiangling Q E -> Xingqiu'
+      )
+    )
+    vi.unstubAllGlobals()
+  })
+
   it('shows the rotation as it is typed, who each name is and what was read differently', async () => {
     const { onUse } = await renderDialog()
     const use = screen.getByRole('button', { name: 'Use this rotation' })

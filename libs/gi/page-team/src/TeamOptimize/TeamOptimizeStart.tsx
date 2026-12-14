@@ -458,7 +458,7 @@ function GcsimStrip({
         <Typography sx={{ ...type.label, fontSize: 12, mt: 0.25 }}>
           {t(
             'teamOpt.start.gcsimTip',
-            'Paste a gcsim config, or just its rotation: it is written out in this writer’s words, with what reads differently listed.'
+            'Paste a gcsim config, its rotation or a gcsim.app or KQM share link: it is written out in this writer’s words, with what reads differently listed.'
           )}
         </Typography>
       </Box>

@@ -8,18 +8,21 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import CloseIcon from '@mui/icons-material/Close'
+import LinkRoundedIcon from '@mui/icons-material/LinkRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
   alpha,
   Box,
   Button,
   CardContent,
+  CircularProgress,
   IconButton,
   TextField,
   Typography,
 } from '@mui/material'
-import { useDeferredValue, useId, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { fetchGcsimConfig, type GcsimLink, gcsimLinkOf } from './gcsimLink'
 import { MemberAvatar } from './MemberAvatar'
 import { OutsidersNotice } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
@@ -36,7 +39,8 @@ function example(names: readonly RotationMember[]) {
 
 /**
  * Import from gcsim: a config or rotation typed or pasted, shown as the writer's rotation as it
- * is typed, with who each gcsim name is and what was read differently. `onPasteAsWritten`: it was
+ * is typed, with who each gcsim name is and what was read differently; a share link (gcsim.app,
+ * sim.kqm.gg, KQM's database) loads its config. `onPasteAsWritten`: it was
  * pasted into the rotation box, and can still go in there as it was. `newTeam`: a team with the
  * script's characters, for one naming characters outside this team (`everyone`: all characters'
  * names).
@@ -71,6 +75,31 @@ export function GcsimImportDialog({
     [deferred, names]
   )
   const { rotation, opener, notes } = conversion
+  // a link: its config loaded into the box (`attempt`: Try again)
+  const link = gcsimLinkOf(text)
+  const linkId = link && `${link.site}/${link.key}`
+  const [attempt, setAttempt] = useState(0)
+  const [linkState, setLinkState] = useState<
+    | { loading: GcsimLink }
+    | { failed: GcsimLink; error: string }
+    | { loaded: GcsimLink }
+  >()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per link (and Try again)
+  useEffect(() => {
+    if (!link) return
+    const controller = new AbortController()
+    setLinkState({ loading: link })
+    fetchGcsimConfig(link, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return
+        if ('config' in result) {
+          setText(result.config)
+          setLinkState({ loaded: link })
+        } else setLinkState({ failed: link, error: result.error })
+      })
+      .catch(() => undefined)
+    return () => controller.abort()
+  }, [linkId, attempt])
   const outsiders = conversion.names.flatMap((n) =>
     n.character ? [n.character] : []
   )
@@ -105,7 +134,7 @@ export function GcsimImportDialog({
                     )
                   : t(
                       'teamOpt.gcsim.desc',
-                      'Paste or type a gcsim config, or just its rotation. Character, weapon and stat lines are left out: this team’s own are used.'
+                      'Paste or type a gcsim config, or just its rotation, or paste a gcsim.app or KQM share link. Character, weapon and stat lines are left out: this team’s own are used.'
                     )}
               </Typography>
             </Box>
@@ -189,6 +218,16 @@ export function GcsimImportDialog({
                   'The rotation shows here as you paste or type.'
                 )}
               />
+              <GcsimLinkStatus
+                state={
+                  link
+                    ? linkState
+                    : linkState && 'loaded' in linkState
+                      ? linkState
+                      : undefined
+                }
+                onRetry={() => setAttempt((n) => n + 1)}
+              />
               <GcsimNames conversion={conversion} names={names} />
               {newTeam && (
                 <OutsidersNotice
@@ -209,7 +248,7 @@ export function GcsimImportDialog({
                 />
               )}
               <GcsimNotes
-                notes={notes}
+                notes={link ? [] : notes}
                 read={
                   !!text.trim() && usable && !notes.length && !outsiders.length
                 }
@@ -418,6 +457,89 @@ function GcsimNotes({
           </Box>
         ))}
       </Box>
+    </Box>
+  )
+}
+
+/** A share link's config: loading, where it came from, or why it could not be loaded */
+function GcsimLinkStatus({
+  state,
+  onRetry,
+}: {
+  state:
+    | { loading: GcsimLink }
+    | { failed: GcsimLink; error: string }
+    | { loaded: GcsimLink }
+    | undefined
+  onRetry: () => void
+}) {
+  const { t } = useTranslation('page_team')
+  if (!state) return null
+  const host =
+    'loading' in state
+      ? state.loading.host
+      : 'failed' in state
+        ? state.failed.host
+        : state.loaded.host
+  const failed = 'failed' in state
+  return (
+    <Box
+      role="status"
+      sx={(theme) => ({
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        px: 1.25,
+        py: 0.75,
+        borderRadius: 1.5,
+        fontSize: 12.5,
+        bgcolor: alpha(
+          failed ? theme.palette.warning.main : theme.palette.info.main,
+          0.1
+        ),
+        color: failed ? 'warning.main' : 'text.secondary',
+      })}
+    >
+      {'loading' in state ? (
+        <CircularProgress size={14} color="inherit" />
+      ) : failed ? (
+        <WarningAmberRoundedIcon sx={{ fontSize: 17 }} />
+      ) : (
+        <LinkRoundedIcon sx={{ fontSize: 17, color: 'info.main' }} />
+      )}
+      <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
+        {'loading' in state
+          ? t('teamOpt.gcsim.link.loading', {
+              defaultValue: 'Loading the config from {{host}}…',
+              host,
+            })
+          : 'loaded' in state
+            ? t('teamOpt.gcsim.link.loaded', {
+                defaultValue: 'The config from {{host}}, loaded into the box',
+                host,
+              })
+            : state.error === 'not_found'
+              ? t('teamOpt.gcsim.link.notFound', {
+                  defaultValue:
+                    'No sim at that link on {{host}} (a share can expire).',
+                  host,
+                })
+              : state.error === 'busy'
+                ? t(
+                    'teamOpt.gcsim.link.busy',
+                    'Too many links loaded just now: try again in a minute.'
+                  )
+                : t('teamOpt.gcsim.link.failed', {
+                    defaultValue:
+                      '{{host}} could not be reached. Try again, or paste the config itself.',
+                    host,
+                  })}
+      </Box>
+      {failed && (
+        <Button size="small" color="inherit" onClick={onRetry}>
+          {t('teamOpt.gcsim.link.retry', 'Try again')}
+        </Button>
+      )}
     </Box>
   )
 }

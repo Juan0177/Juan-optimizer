@@ -92,6 +92,7 @@ import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
+import { gcsimLinkOf } from './gcsimLink'
 import { MemberAvatar } from './MemberAvatar'
 import {
   NewRotationTeamDialog,
@@ -1616,9 +1617,10 @@ function WriterModal({
                     active={target === 'loop'}
                     onFocus={() => setTarget('loop')}
                     onPaste={(e) => {
-                      // (gcsim pasted in: shown converted first)
+                      // (gcsim pasted in, or a share link: shown converted first)
                       const pasted = e.clipboardData.getData('text')
-                      if (!looksLikeGcsim(pasted)) return
+                      if (!looksLikeGcsim(pasted) && !gcsimLinkOf(pasted))
+                        return
                       e.preventDefault()
                       const { selectionStart, selectionEnd } = e.currentTarget
                       setGcsim({
@@ -3209,6 +3211,89 @@ function EditorHead({
   )
 }
 
+/**
+ * The syntax sheet's entries: each its code (wrapped within its column, however long) and what it
+ * means, two to a row on wider screens; a member's own entries marked with the member's colour
+ */
+function SyntaxList({
+  rows,
+}: {
+  rows: readonly {
+    code: string
+    meaning: ReactNode
+    characterKey?: CharacterKey
+  }[]
+}) {
+  return (
+    <Box
+      component="dl"
+      sx={{
+        m: 0,
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: 'repeat(2, minmax(0, 1fr))',
+        },
+        columnGap: 4,
+        fontSize: 12.5,
+        lineHeight: 1.5,
+      }}
+    >
+      {rows.map(({ code, meaning, characterKey }) => (
+        <Box
+          key={code}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 9.5em) minmax(0, 1fr)',
+              sm: 'minmax(0, 12em) minmax(0, 1fr)',
+            },
+            columnGap: 1.5,
+            alignItems: 'baseline',
+            py: 0.75,
+            borderBottom: `1px solid ${tokens.hairline}`,
+          }}
+        >
+          <Box
+            component="dt"
+            sx={{
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: 0.75,
+              minWidth: 0,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              fontWeight: 500,
+              color: 'text.primary',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {characterKey && (
+              <Box
+                component="span"
+                sx={(theme) => ({
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  bgcolor: laneColor(theme, characterKey),
+                  flexShrink: 0,
+                  alignSelf: 'center',
+                })}
+              />
+            )}
+            <span>{code}</span>
+          </Box>
+          <Box
+            component="dd"
+            sx={{ m: 0, minWidth: 0, color: 'text.secondary' }}
+          >
+            {meaning}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
 /** How a rotation is written: team-specific mechanics first, then universal syntax */
 function SyntaxSheet({
   members,
@@ -3224,27 +3309,6 @@ function SyntaxSheet({
     () => teamSyntaxRows(members, names, t, constellations),
     [members, names, t, constellations]
   )
-  const listSx = {
-    m: 0,
-    display: 'grid',
-    gridTemplateColumns: {
-      xs: 'max-content minmax(0, 1fr)',
-      md: 'max-content minmax(0, 1fr) max-content minmax(0, 1fr)',
-    },
-    columnGap: 2,
-    rowGap: 0.75,
-    fontSize: 12.5,
-    lineHeight: 1.5,
-    '& dt': {
-      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-      color: 'text.primary',
-      whiteSpace: 'nowrap',
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 0.625,
-    },
-    '& dd': { m: 0, color: 'text.secondary' },
-  } as const
   return (
     <Box
       id="rotation-syntax"
@@ -3270,38 +3334,10 @@ function SyntaxSheet({
           <Typography sx={{ ...type.label, fontWeight: 600 }}>
             {t('teamOpt.writer.syntax.forTeam', 'For this team')}
           </Typography>
-          <Box component="dl" sx={listSx}>
-            {teamRows.map(({ code, meaning, characterKey }) => (
-              <Fragment key={code}>
-                <dt>
-                  {characterKey && (
-                    <Box
-                      component="span"
-                      sx={(theme) => ({
-                        width: 6,
-                        height: 6,
-                        borderRadius: '50%',
-                        bgcolor: laneColor(theme, characterKey),
-                        flexShrink: 0,
-                      })}
-                    />
-                  )}
-                  {code}
-                </dt>
-                <dd>{meaning}</dd>
-              </Fragment>
-            ))}
-          </Box>
+          <SyntaxList rows={teamRows} />
         </Box>
       )}
-      <Box component="dl" sx={listSx}>
-        {generalRows.map(({ code, meaning }) => (
-          <Fragment key={code}>
-            <dt>{code}</dt>
-            <dd>{meaning}</dd>
-          </Fragment>
-        ))}
-      </Box>
+      <SyntaxList rows={generalRows} />
       {/* whole rotations with the conditional forms, as they are written */}
       <Box
         sx={{
