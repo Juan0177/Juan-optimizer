@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.88.0",
+    "date": "2026-12-14",
+    "new": [
+      "The hit download has two more columns: each hit's damage without a CRIT and with one, next to its expected damage."
+    ],
+    "fixed": [
+      "Search rotations keeps to its switches: with Order or Coming back off, it no longer offers rotations in another order or with members coming back."
+    ]
+  },
+  {
     "version": "1.87.1",
     "date": "2026-12-14",
     "improved": [

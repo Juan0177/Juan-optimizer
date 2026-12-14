@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.88.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.0) (2026-12-14)
+
+### New
+
+- The hit download has two more columns: each hit's damage without a CRIT and with one, next to its expected damage.
+
+### Fixed
+
+- Search rotations keeps to its switches: with Order or Coming back off, it no longer offers rotations in another order or with members coming back.
+
 ## [v1.87.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.87.1) (2026-12-14)
 
 ### Improved
