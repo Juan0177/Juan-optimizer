@@ -47,6 +47,11 @@ const rows = () =>
     name: (ck) => ck,
     damage: (h) => (h.label === 'Overloaded' ? 500 : 100 * (h.weight ?? 1)),
     buffsOf: (h) => (h.t === 700 ? ['Bennett: Inspiration Field'] : []),
+    // (one hit: 80 without a CRIT, 200 with one, 100 on average; the Overloaded cannot CRIT)
+    rollsOf: (h) =>
+      h.label === 'Overloaded'
+        ? { normal: 500, crit: 500, average: 500 }
+        : { normal: 80, crit: 200, average: 100 },
     statsOf: (h) =>
       h.t === 700
         ? {
@@ -84,10 +89,18 @@ describe('the timeline’s hits as rows', () => {
       onField: 'Bennett',
       weight: 1.5,
       damage: 150,
+      // (the row's damage counts 1.5 hits: its rolls too)
+      nonCrit: 120,
+      crit: 300,
       cumulative: 350,
       buffs: ['Bennett: Inspiration Field'],
     })
-    expect(r[3]).toMatchObject({ talent: 'Reaction', reaction: 'Overloaded' })
+    expect(r[3]).toMatchObject({
+      talent: 'Reaction',
+      reaction: 'Overloaded',
+      nonCrit: 500,
+      crit: 500,
+    })
   })
 
   it('writes CSV a spreadsheet opens as written: a byte order mark, quoted cells, a header', () => {
@@ -96,7 +109,7 @@ describe('the timeline’s hits as rows', () => {
     const lines = csv.trim().split('\r\n')
     expect(lines).toHaveLength(5)
     expect(lines[3]).toBe(
-      '11.67,700,2,yes,0.67,Xiangling,"Guoba, ""big"" hit",Elemental Skill,Pyro,Vaporize,Bennett,1.5,150,350,10000,2000,700,96,100.0,5.0,50.0,46.6,0.900,0.487,1.000,Bennett: Inspiration Field'
+      '11.67,700,2,yes,0.67,Xiangling,"Guoba, ""big"" hit",Elemental Skill,Pyro,Vaporize,Bennett,1.5,150,120,300,350,10000,2000,700,96,100.0,5.0,50.0,46.6,0.900,0.487,1.000,Bennett: Inspiration Field'
     )
   })
 

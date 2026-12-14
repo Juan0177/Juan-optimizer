@@ -277,6 +277,10 @@ export function HitsExportButton({
     const level = mainStatAssumptionLevel ?? (teamOpt.assumeMaxMain ? 20 : 0)
     // (each attack's data once: hits of one attack share its buffs and stats)
     const data = new Map<TeamOptAttack, UIData | undefined>()
+    const rolls = new Map<
+      TeamOptAttack,
+      { normal: number; crit: number; average: number }
+    >()
     const memberData = new Map<CharacterKey, UIData>()
     let done = 0
     for (const hit of damagingHits(sim)) {
@@ -289,8 +293,12 @@ export function HitsExportButton({
         onField,
         ...extra,
         overrides,
+        rolls: true,
       })
       data.set(found.attack, hitData?.target)
+      const average = hitData?.hit?.value
+      if (hitData?.rolls && typeof average === 'number')
+        rolls.set(found.attack, { ...hitData.rolls, average })
       if (hitData && !memberData.has(found.characterKey))
         memberData.set(found.characterKey, hitData.target)
       if (++done % 6 === 0) await yieldTask()
@@ -339,6 +347,10 @@ export function HitsExportButton({
         const found = figures.attackOf?.(hit)
         const target = found && data.get(found.attack)
         return target ? readHitStats(target, hit) : undefined
+      },
+      rollsOf: (hit) => {
+        const found = figures.attackOf?.(hit)
+        return found && rolls.get(found.attack)
       },
     })
     const team = database.teams.get(teamId)
