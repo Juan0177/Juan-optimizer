@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.90.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.90.0) (2026-12-14)
+
+### New
+
+- The hit download has a "From teammates" column: what each other member, their weapon or set, and the elemental resonance add to the hit, with the amount ("Enemy Cryo DMG RES (Vodyanitsa) -30%"), passives included, as the hit's stats show them.
+
+### Improved
+
+- The investment comparison names who misses a requirement: "ER unmet: Sandrone, Alyosha" instead of only "ER unmet".
+
+### Fixed
+
+- The investment comparison no longer marks upgrades "ER unmet" that meet every requirement: an upgrade that plays the rotation again counted its Favonius hits at 50% CRIT Rate instead of the builds' own, so teammates with Favonius weapons seemed to need more ER.
+
 ## [v1.89.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.89.0) (2026-12-14)
 
 ### Improved
