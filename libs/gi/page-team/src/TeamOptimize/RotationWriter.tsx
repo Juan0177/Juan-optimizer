@@ -55,9 +55,11 @@ import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
+import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
 import TuneIcon from '@mui/icons-material/Tune'
+import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
 import type { Theme } from '@mui/material'
 import {
   alpha,
@@ -99,7 +101,7 @@ import {
 } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
-import { TemplatesButton } from './RotationTemplates'
+import { StartFromButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
 import type { RotationTimingSettings } from './RotationTiming'
@@ -1493,22 +1495,33 @@ function WriterModal({
                         ? t('teamOpt.writer.rotationDraft', 'Rotation draft')
                         : t('teamOpt.writer.loop', 'Rotation')
                     }
+                    after={
+                      isDraft && (
+                        <Button
+                          size="small"
+                          color="inherit"
+                          onClick={revert}
+                          aria-label={t(
+                            'teamOpt.writer.discardDraft',
+                            'Discard draft'
+                          )}
+                          startIcon={<UndoRoundedIcon />}
+                          sx={{
+                            color: 'text.secondary',
+                            whiteSpace: 'nowrap',
+                            fontSize: 12.5,
+                            minWidth: 0,
+                            px: 1,
+                            '& .MuiButton-startIcon': { mr: 0.5 },
+                            '& .MuiButton-startIcon svg': { fontSize: 16 },
+                          }}
+                        >
+                          {t('teamOpt.writer.discard', 'Discard')}
+                        </Button>
+                      )
+                    }
                     aside={
                       <>
-                        {isDraft && (
-                          <Button
-                            size="small"
-                            color="inherit"
-                            onClick={revert}
-                            sx={{
-                              color: 'text.secondary',
-                              whiteSpace: 'nowrap',
-                              fontSize: 12.5,
-                            }}
-                          >
-                            {t('teamOpt.writer.discardDraft', 'Discard draft')}
-                          </Button>
-                        )}
                         {searchButton?.({
                           text,
                           names,
@@ -1529,7 +1542,7 @@ function WriterModal({
                             frameData,
                           },
                         })}
-                        <TemplatesButton
+                        <StartFromButton
                           templates={templates}
                           team={memberKeys}
                           onPick={pickTemplate}
@@ -1540,39 +1553,35 @@ function WriterModal({
                             setOpenerText('')
                             setOpenerShown(false)
                           }}
+                          onGcsim={() => setGcsim({ text: '' })}
+                          active={!!gcsim}
                         />
-                        <Button
-                          size="small"
-                          color="inherit"
-                          aria-haspopup="dialog"
-                          onClick={() => setGcsim({ text: '' })}
-                          sx={{
-                            fontSize: 12.5,
-                            whiteSpace: 'nowrap',
-                            color: gcsim ? 'primary.main' : 'text.secondary',
-                          }}
+                        <Tooltip
+                          arrow
+                          title={t('teamOpt.writer.syntax', 'How to write it')}
                         >
-                          {t('teamOpt.gcsim.button', 'From gcsim')}
-                        </Button>
-                        <Button
-                          size="small"
-                          color="inherit"
-                          aria-expanded={syntaxOpen}
-                          aria-controls="rotation-syntax"
-                          onClick={() => setSyntaxOpen((open) => !open)}
-                          sx={(theme) => ({
-                            fontSize: 12.5,
-                            whiteSpace: 'nowrap',
-                            color: syntaxOpen
-                              ? 'primary.main'
-                              : 'text.secondary',
-                            bgcolor: syntaxOpen
-                              ? alpha(theme.palette.primary.main, 0.1)
-                              : 'transparent',
-                          })}
-                        >
-                          {t('teamOpt.writer.syntax', 'How to write it')}
-                        </Button>
+                          <IconButton
+                            size="small"
+                            aria-label={t(
+                              'teamOpt.writer.syntax',
+                              'How to write it'
+                            )}
+                            aria-expanded={syntaxOpen}
+                            aria-controls="rotation-syntax"
+                            onClick={() => setSyntaxOpen((open) => !open)}
+                            sx={(theme) => ({
+                              borderRadius: 2,
+                              color: syntaxOpen
+                                ? 'primary.main'
+                                : 'text.secondary',
+                              bgcolor: syntaxOpen
+                                ? alpha(theme.palette.primary.main, 0.1)
+                                : 'transparent',
+                            })}
+                          >
+                            <HelpOutlineRoundedIcon sx={{ fontSize: 19 }} />
+                          </IconButton>
+                        </Tooltip>
                       </>
                     }
                   />
@@ -1782,15 +1791,18 @@ function WriterModal({
                       setTarget('loop')
                       setGcsim(undefined)
                     }}
-                    onNewTeam={(characters, script) => {
-                      setGcsim(undefined)
-                      setNewTeam({
-                        characters,
-                        rotationFor: (members) => {
-                          const c = gcsimRotation(script, members)
-                          return { text: c.rotation, opener: c.opener }
-                        },
-                      })
+                    newTeam={{
+                      everyone,
+                      onNewTeam: (characters, script) => {
+                        setGcsim(undefined)
+                        setNewTeam({
+                          characters,
+                          rotationFor: (members) => {
+                            const c = gcsimRotation(script, members)
+                            return { text: c.rotation, opener: c.opener }
+                          },
+                        })
+                      },
                     }}
                   />
                 )}
@@ -3132,11 +3144,14 @@ export function OptionalSyntaxHint({
 function EditorHead({
   label,
   info,
+  after,
   aside,
   sx,
 }: {
   label?: ReactNode
   info?: string
+  /** Beside the title (the draft's Discard) */
+  after?: ReactNode
   aside?: ReactNode
   sx?: object
 }) {
@@ -3155,6 +3170,7 @@ function EditorHead({
         {label}
       </Typography>
       {info && <InfoTooltipInline title={info} />}
+      {after}
       <Box
         sx={{
           display: 'flex',

@@ -237,7 +237,7 @@ describe('the writer with gcsim', () => {
         }) as HTMLTextAreaElement
       ).value
     ).toBe('Linnea E -> Columbina E Q -> Zibai E N1 Q N4')
-    expect(screen.getByText('Discard draft')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Discard draft' })).toBeTruthy()
   }, 60_000)
 
   it('leaves a paste of the writer’s own words alone, and pastes gcsim as written when asked', async () => {
@@ -252,7 +252,7 @@ describe('the writer with gcsim', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Import from gcsim',
     })
-    // (a draft typed since: Discard draft would not bring it back)
+    // (a draft typed since: Discard would not bring it back)
     expect(
       within(dialog).getByText('Replaces your draft in the box')
     ).toBeTruthy()
@@ -269,7 +269,10 @@ describe('the writer with gcsim', () => {
 
   it('opens from its button, empty', async () => {
     await renderWriter()
-    fireEvent.click(screen.getByRole('button', { name: 'From gcsim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start from' }))
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: /Import from gcsim/ })
+    )
     const dialog = await screen.findByRole('dialog', {
       name: 'Import from gcsim',
     })

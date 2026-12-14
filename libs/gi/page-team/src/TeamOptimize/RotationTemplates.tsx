@@ -4,7 +4,17 @@ import { rotationTemplateKinds } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { alpha, Box, Button, ButtonBase, Menu, Typography } from '@mui/material'
+import ContentPasteGoRoundedIcon from '@mui/icons-material/ContentPasteGoRounded'
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
+import {
+  alpha,
+  Box,
+  Button,
+  ButtonBase,
+  Divider,
+  Menu,
+  Typography,
+} from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
@@ -15,7 +25,15 @@ import {
   spotlightSx,
   trackPointer,
 } from './motion'
-import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
+import {
+  capsLabelSx,
+  focusSx,
+  hairline,
+  numSx,
+  quickSx,
+  tokens,
+  type,
+} from './ui'
 
 const hasCompatibleTemplate = (
   templates: RotationTemplate[],
@@ -215,20 +233,30 @@ export function TemplateCards({
 }
 
 /** The writer's Templates menu: picking one puts its rotation (and first rotation) in the boxes */
-export function TemplatesButton({
+/**
+ * Start from: a rotation to begin with, in one menu (it replaces the one written): gcsim's
+ * (`onGcsim`, its import window), then the templates for this team
+ */
+export function StartFromButton({
   templates,
   team,
   onPick,
   onStarter,
+  onGcsim,
+  active,
 }: {
   templates: RotationTemplate[]
   team: CharacterKey[]
   onPick: (template: RotationTemplate) => void
   onStarter: () => void
+  onGcsim?: () => void
+  /** One of its windows is open */
+  active?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const useStarter = !hasCompatibleTemplate(templates, team)
+  const lit = !!anchor || active
   return (
     <>
       <Button
@@ -237,13 +265,22 @@ export function TemplatesButton({
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         onClick={(e) => setAnchor(e.currentTarget)}
+        endIcon={
+          <KeyboardArrowDownRoundedIcon
+            sx={{
+              transition: 'transform .18s',
+              transform: anchor ? 'rotate(180deg)' : 'none',
+            }}
+          />
+        }
         sx={{
           fontSize: 12.5,
           whiteSpace: 'nowrap',
-          color: anchor ? 'primary.main' : 'text.secondary',
+          color: lit ? 'primary.main' : 'text.secondary',
+          '& .MuiButton-endIcon': { ml: 0.25 },
         }}
       >
-        {t('teamOpt.templates.heading', 'Templates')}
+        {t('teamOpt.writer.startFrom', 'Start from')}
       </Button>
       <Menu
         open={!!anchor}
@@ -266,6 +303,46 @@ export function TemplatesButton({
         >
           {t('teamOpt.templates.replace', 'Replaces the rotation written here')}
           <InfoTooltipInline title={infoText(t)} />
+        </Typography>
+        {onGcsim && (
+          <ButtonBase
+            role="menuitem"
+            onClick={() => {
+              setAnchor(null)
+              onGcsim()
+            }}
+            sx={{
+              ...quickSx,
+              ...focusSx,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.25,
+              width: '100%',
+              textAlign: 'left',
+              px: 2,
+              py: 1,
+              '&:hover': { bgcolor: alpha('#ffffff', 0.04) },
+            }}
+          >
+            <ContentPasteGoRoundedIcon
+              sx={{ fontSize: 20, color: 'text.secondary' }}
+            />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                {t('teamOpt.gcsim.menu', 'Import from gcsim…')}
+              </Typography>
+              <Typography sx={{ ...type.label, fontSize: 11.5 }}>
+                {t(
+                  'teamOpt.gcsim.menuDesc',
+                  'Paste a gcsim config, or just its rotation'
+                )}
+              </Typography>
+            </Box>
+          </ButtonBase>
+        )}
+        {onGcsim && <Divider sx={{ my: 0.75 }} />}
+        <Typography sx={{ ...capsLabelSx, px: 2, pt: 0.5, pb: 0.75 }}>
+          {t('teamOpt.templates.heading', 'Templates')}
         </Typography>
         {useStarter && (
           <ButtonBase

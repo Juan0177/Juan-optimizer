@@ -134,7 +134,7 @@ it('keeps the draft and remeasures its Burst frequency independently of the save
       }
     }, SETTLED)
     expect(input.value).toBe(draft)
-    expect(screen.getByText('Discard draft')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Discard draft' })).toBeTruthy()
     expect(writtenRotationOf(database, teamId)).toMatchObject({ text, opener })
   }
   await checkDraft(1)
@@ -144,7 +144,7 @@ it('keeps the draft and remeasures its Burst frequency independently of the save
   await choose(await chip('Fixed · Every 2nd'), /Auto/)
   await chip('Auto · Every$')
   await checkDraft(1)
-  fireEvent.click(screen.getByText('Discard draft'))
+  fireEvent.click(screen.getByRole('button', { name: 'Discard draft' }))
   await chip('Auto · Every 2nd')
   expect(input.value).toBe(text)
 }, 120_000)
