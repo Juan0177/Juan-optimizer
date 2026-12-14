@@ -156,6 +156,12 @@ const recastMode = (
 export const kit = defineKit({
   characterKey: 'Fischl',
   element: 'electro',
+  // (gcsim's oz: from the cast that summons him, ozActive; oz-duration: his frames left)
+  gcsimFields: {
+    oz: (ctx, s: FischlState) => (ozActive(s, ctx.now) ? 1 : 0),
+    'oz-duration': (ctx, s: FischlState) =>
+      ozUp(s, ctx.now) ? s.ozEnd - ctx.now : 0,
+  },
   source: `${GCSIM}/fischl`,
   init: (): FischlState => ({
     ozStart: Number.POSITIVE_INFINITY,

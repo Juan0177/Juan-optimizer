@@ -129,6 +129,11 @@ function clearSigils(c: SimContext, s: RazorState) {
 export const kit = defineKit({
   characterKey: 'Razor',
   element: 'electro',
+  // (gcsim's razor-q: The Wolf Within's frames left)
+  gcsimFields: {
+    'mods.razor-q': (ctx, s: RazorState) =>
+      wolfAt(s, ctx.now) ? s.wolfEnd - ctx.now : 0,
+  },
   source: `${GCSIM}/razor`,
   init: (): RazorState => ({
     noted: false,

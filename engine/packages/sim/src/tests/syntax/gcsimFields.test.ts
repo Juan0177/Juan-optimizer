@@ -89,6 +89,27 @@ describe('gcsim fields', () => {
     expect(sim.warnings).toEqual([])
   })
 
+  it('Razor\'s Wolf Within (mods.razor-q) and Fischl\'s Oz (oz) as "while" blocks: they end with them', () => {
+    const wolf = play(
+      'Razor Q -> {while .razor.mods.razor-q > 0: Razor N1} -> Razor E',
+      ['Razor'],
+      { repeats: 1 }
+    )
+    const n1 = wolf.actions.filter((a) => a.text === 'N1')
+    expect(n1.length).toBeGreaterThan(5)
+    expect(wolf.warnings).toEqual([])
+    expect(wolf.actions.at(-1)?.text).toBe('E')
+    const oz = play(
+      'Fischl E -> {while .fischl.oz: Fischl N1} -> Fischl Q',
+      ['Fischl'],
+      {
+        repeats: 1,
+      }
+    )
+    expect(oz.actions.filter((a) => a.text === 'N1').length).toBeGreaterThan(5)
+    expect(oz.warnings).toEqual([])
+  })
+
   it('the import writes only what it reads: fields of members, kits and the party', () => {
     const team: CharacterKey[] = ['Xianyun', 'Clorinde', 'Mualani', 'Bennett']
     const read = (f: string) =>
@@ -105,6 +126,15 @@ describe('gcsim fields', () => {
       '.xianyun.adeptal-assistance',
     ])
       expect(read(f), f).toBe(true)
+    const withOz: CharacterKey[] = ['Fischl', 'Razor']
+    for (const f of [
+      '.fischl.oz',
+      '.fischl.oz-duration',
+      '.razor.mods.razor-q',
+    ])
+      expect(gcsimFieldRead(f.slice(1).split('.'), withOz, kitModels), f).toBe(
+        true
+      )
     for (const f of [
       '.bennett.energy',
       '.bennett.mods.favonius-cd',
