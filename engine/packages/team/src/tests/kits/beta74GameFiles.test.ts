@@ -1,0 +1,160 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  type CharacterKey,
+  charKeyToLocCharKey,
+  type WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, type TeamOptAttack } from '@genshin-optimizer/gi/db'
+import { describe, expect, it } from 'vitest'
+import { attackHitData } from '../../teamRotationHits'
+
+/**
+ * 7.4 beta kit effects checked against the game files (OSCBWin7.3.50): the ones applied to a hit's
+ * talent multiplier (its DMG % times a ratio, not DMG Bonus) are exact ratios of the hit's damage
+ */
+describe('7.4 beta kits as the game files apply them', () => {
+  const team = (
+    members: { key: CharacterKey; weapon: WeaponKey; cons?: number }[]
+  ) => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const { key, weapon, cons = 0 } of members) {
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 10, skill: 10, burst: 10 },
+        constellation: cons,
+      })
+      database.weapons.new({
+        key: weapon,
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location: charKeyToLocCharKey(key),
+        lock: false,
+      })
+    }
+    const teamId = database.teams.new({
+      loadoutData: members.map(
+        ({ key }) =>
+          ({ teamCharId: database.teamChars.new(key) }) as LoadoutDatum
+      ),
+    })
+    return { database, teamId }
+  }
+  const st = (owner: CharacterKey, condition: string, value = 'on') => ({
+    owner,
+    path: [owner, condition],
+    value,
+  })
+  const hit = (
+    { database, teamId }: ReturnType<typeof team>,
+    characterKey: CharacterKey,
+    path: string[],
+    states: TeamOptAttack['states']
+  ) => {
+    const data = attackHitData(database, teamId, 'F', {
+      characterKey,
+      attack: { path, hits: 1, hitMode: 'hit', onField: characterKey, states },
+    })!
+    return {
+      dmg: data.hit!.value,
+      stat: (key: string) =>
+        data.target.get({ operation: 'read', path: ['total', key] } as never)
+          .value as number,
+    }
+  }
+
+  it("Ganyu: Celestial Shower's shards x1.1 per 3 s with 2+ Cryo characters, not Burst DMG Bonus", () => {
+    const t = team([
+      { key: 'Ganyu', weapon: 'AmosBow' },
+      { key: 'Rosaria', weapon: 'FavoniusLance' },
+    ])
+    const on = [st('Ganyu', 'lockEnlightened')]
+    const base = hit(t, 'Ganyu', ['burst', 'dmg'], on)
+    const ramped = hit(
+      t,
+      'Ganyu',
+      ['burst', 'dmg'],
+      [...on, st('Ganyu', 'burstRamp', '4')]
+    )
+    expect(ramped.dmg / base.dmg).toBeCloseTo(1.4, 9)
+    expect(ramped.stat('burst_dmg_')).toBe(base.stat('burst_dmg_'))
+  })
+
+  it('Keqing: Grand Accord x1.25 on Sublime Starslash and C1 blinks too', () => {
+    const t = team([
+      { key: 'Keqing', weapon: 'MistsplitterReforged', cons: 1 },
+      { key: 'Shenhe', weapon: 'FavoniusLance' },
+    ])
+    const accord = [
+      st('Keqing', 'lockEnlightened'),
+      st('Shenhe', 'lockEnlightened'),
+    ]
+    const grand = [...accord, st('Keqing', 'grandAccord')]
+    for (const path of [
+      ['lockedPassive', 'starslashDmg'],
+      ['constellation1', 'dmg'],
+    ])
+      expect(
+        hit(t, 'Keqing', path, grand).dmg / hit(t, 'Keqing', path, accord).dmg
+      ).toBeCloseTo(1.25, 9)
+  })
+
+  it("Yanfei: Accord's 240% on A4's Blazing Eye hit as on her Charged Attacks", () => {
+    const t = team([
+      { key: 'Yanfei', weapon: 'LostPrayerToTheSacredWinds' },
+      { key: 'Shenhe', weapon: 'FavoniusLance' },
+    ])
+    const solo = [st('Yanfei', 'lockEnlightened')]
+    const accord = [...solo, st('Shenhe', 'lockEnlightened')]
+    for (const path of [
+      ['passive2', 'dmg'],
+      ['charged', '0'],
+    ])
+      expect(
+        hit(t, 'Yanfei', path, accord).dmg / hit(t, 'Yanfei', path, solo).dmg
+      ).toBeCloseTo(2.4, 9)
+  })
+
+  it("Qingping: C2's +25% per stack is on her Captures only", () => {
+    const t = team([
+      { key: 'Qingping', weapon: 'SacrificialFragments', cons: 2 },
+    ])
+    const c2 = [st('Qingping', 'c2Stacks', '3')]
+    const charged = (states: TeamOptAttack['states']) =>
+      hit(t, 'Qingping', ['charged', 'dmg'], states).dmg
+    expect(charged(c2)).toBe(charged([]))
+    const capture = hit(t, 'Qingping', ['skill', 'captureDmg'], [])
+    const bonus = ['all_dmg_', 'cryo_dmg_', 'skill_dmg_'].reduce(
+      (sum, key) => sum + capture.stat(key),
+      0
+    )
+    expect(
+      hit(t, 'Qingping', ['skill', 'captureDmg'], c2).dmg / capture.dmg
+    ).toBeCloseTo((1 + bonus + 0.75) / (1 + bonus), 9)
+  })
+
+  it("Ganyu: C4's DMG taken is its own multiplier (live 25%, Enlightened 50%), not DMG Bonus", () => {
+    const t = team([
+      { key: 'Ganyu', weapon: 'AmosBow', cons: 4 },
+      { key: 'Rosaria', weapon: 'FavoniusLance' },
+    ])
+    const c4 = [st('Ganyu', 'C4', '5')]
+    const enlightened = [st('Ganyu', 'lockEnlightened')]
+    for (const [who, path] of [
+      ['Ganyu', ['normal', '0']],
+      ['Rosaria', ['skill', 'hit1']],
+    ] as const) {
+      const base = hit(t, who, [...path], [])
+      const live = hit(t, who, [...path], c4)
+      expect(live.dmg / base.dmg).toBeCloseTo(1.25, 9)
+      expect(live.stat('all_dmg_')).toBe(base.stat('all_dmg_'))
+      expect(
+        hit(t, who, [...path], [...c4, ...enlightened]).dmg /
+          hit(t, who, [...path], enlightened).dmg
+      ).toBeCloseTo(1.5, 9)
+    }
+  })
+})

@@ -1,5 +1,16 @@
-import { icdGroups } from './icdGroups'
+import { icdGroups as gcsimGroups } from './icdGroups'
 import type { SimHit } from './types'
+
+/**
+ * ICD groups no reference sim has yet: from the game's attack data (application group, its timer
+ * and applications), for beta kits
+ */
+const ownGroups: Record<string, { reset: number; apply: number[] }> = {
+  // Pingmo_GadgetAttack: her Vista triggers and Enigma manifestations, one application per 1.5 s
+  PingmoGadgetAttack: { reset: 90, apply: [1, 0] },
+}
+
+const icdGroups = { ...gcsimGroups, ...ownGroups }
 
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '')
 

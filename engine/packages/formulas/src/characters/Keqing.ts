@@ -142,13 +142,17 @@ export const dmgFormulas = {
     final: dmgNode('atk', dm.burst.final, 'burst', {}, skillBurstMult),
   },
   // Sublime Starslash (Accord's Burst final strike, Accord's Charged Attack, C2's first strike):
-  // 280% ATK Electro, Elemental Skill DMG
+  // 280% ATK Electro, Elemental Skill DMG; Grand Accord's x1.25 too (game files), as C1's blinks
   lockedPassive: {
     starslashDmg: equal(
       en.isEnlightened,
       1,
       customDmgNode(
-        prod(percent(dm.lockedPassive.starslashDmg), input.total.atk),
+        prod(
+          percent(dm.lockedPassive.starslashDmg),
+          input.total.atk,
+          infoMut(skillBurstMult, { unit: '%' })
+        ),
         'skill',
         { hit: { ele: constant(elementKey) } }
       )
@@ -159,9 +163,15 @@ export const dmgFormulas = {
       input.constellation,
       1,
       // (Elemental Skill DMG: gcsim's AttackTagElementalArtHold)
-      customDmgNode(prod(input.total.atk, dm.constellation1.dmg), 'skill', {
-        hit: { ele: constant(elementKey) },
-      })
+      customDmgNode(
+        prod(
+          input.total.atk,
+          dm.constellation1.dmg,
+          infoMut(skillBurstMult, { unit: '%' })
+        ),
+        'skill',
+        { hit: { ele: constant(elementKey) } }
+      )
     ),
   },
 }

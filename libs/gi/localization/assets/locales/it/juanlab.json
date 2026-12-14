@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Aggiornamento a Stellar Optimizer 1.84.5",
+        "summary": "Arriva Stellar Optimizer 1.84.5: lo scrittore di rotazioni resta reattivo mentre scrivi, i DAN subiti dal nemico diventano un moltiplicatore a parte come nel gioco, e correzioni per Qingping, Pingmo e i kit Illuminati della beta 7.4.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Scrittore di rotazioni**: resta reattivo mentre scrivi anche sui computer più lenti, perché anteprime, timeline dell'energia e numeri dei danni vengono calcolati in background."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Danni**: gli effetti che fanno subire più DAN agli avversari si applicano come moltiplicatore a parte, come nel gioco, e non più come bonus DAN.",
+              "**Beta 7.4**: diversi effetti dei kit Illuminati seguono i file del gioco. Le passive dei personaggi Illuminati dicono cosa manca per il Patto quando nel gruppo non c'è un membro Yin o Yang, e l'interruttore del Grande Patto compare solo quando il gruppo ha il Patto.",
+              "**Qingping**: attacco caricato, abilità, Catture e tripudio applicano Cryo a ogni colpo senza ICD elementale, e il tripudio applica 1U invece di 2U, come nei dati d'attacco del gioco.",
+              "**Pingmo**: le attivazioni di Vista e le manifestazioni di Enigma condividono un'applicazione Hydro ogni 1,5 s, e abilità e tripudio danno 5 particelle ciascuno (al massimo una volta ogni 12 s tra i due)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le personalizzazioni della timeline di rotazione e di KQM restano accanto al nuovo calcolo in background dello scrittore di rotazioni.",
+              "I testi nuovi (DAN subiti dal nemico, suggerimento del Patto, bonus Cattura di Qingping, moltiplicatore delle schegge di Ganyu: 7) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Aggiornamento a Stellar Optimizer 1.84.2",
         "summary": "Arriva Stellar Optimizer 1.84.2: una correzione per Xiao Illuminato nella beta 7.4.",
         "sections": [

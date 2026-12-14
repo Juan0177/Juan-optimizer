@@ -79,8 +79,10 @@ const baseMap = {
   enemyLevel: 'Enemy Level',
   enemyLevel_multi_: 'Enemy Level RES Multiplier',
   enemyDef_multi_: 'Enemy DEF Multiplier',
+  enemyDmgTaken_multi_: 'Enemy DMG Taken Multiplier',
   enemyDefRed_: 'Enemy DEF Reduction',
   enemyDefIgn_: 'Enemy DEF Ignore',
+  enemyDmgTaken_: 'Enemy DMG Taken',
 
   //infusion
   infusionSelf: 'Elemental Infusion',

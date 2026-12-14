@@ -7,6 +7,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { shieldMarker } from '../../kits/common'
 import { parseRotation } from '../../parse'
+import { icdTracker } from '../../reactionIcd'
 import { simulateRotation } from '../../simulate'
 import type { SimulationResult } from '../../simulationTypes'
 import type { KitModel, SimGear } from '../../types'
@@ -113,6 +114,27 @@ describe('Qingping', () => {
     expect(energy.every((h) => h.path[2] === '5')).toBe(true)
     for (let i = 1; i < energy.length; i++)
       expect(energy[i].t - energy[i - 1].t).toBeGreaterThanOrEqual(360)
+  })
+
+  it('attack data: Normal Attacks on standard ICD; her Charged Attack, plunge, Skill, Captures and Burst apply 1U Cryo with no ICD', () => {
+    const sim = run('Qingping E Q CA CA N3 N3 N3 N3', ['Qingping'])
+    const applies = icdTracker()
+    const own = hitsOf(sim, 'Qingping').filter(
+      (h) => h.element === 'cryo' && !h.path[0].startsWith('_')
+    )
+    const rest = own.filter((h) => h.tag !== 'normal')
+    expect(rest.map((h) => h.path[0])).toEqual(
+      expect.arrayContaining(['skill', 'burst', 'charged', 'passive2'])
+    )
+    expect(rest.filter((h) => h.tag === 'charged').length).toBe(2)
+    for (const h of own) {
+      const ok = applies(h)
+      if (h.tag !== 'normal') expect([h.label, ok]).toEqual([h.label, true])
+    }
+    expect(rest.every((h) => (h.durability ?? 25) === 25)).toBe(true)
+    expect(
+      own.filter((h) => h.tag === 'normal').every((h) => h.icd === 'normal')
+    ).toBe(true)
   })
 })
 

@@ -65,8 +65,10 @@ const base: Record<string, string> = {
   enemyLevel: 'Livello del nemico',
   enemyLevel_multi_: 'Moltiplicatore RES livello del nemico',
   enemyDef_multi_: 'Moltiplicatore DIF del nemico',
+  enemyDmgTaken_multi_: 'Moltiplicatore DAN subiti dal nemico',
   enemyDefRed_: 'Riduzione DIF del nemico',
   enemyDefIgn_: 'DIF del nemico ignorata',
+  enemyDmgTaken_: 'DAN subiti dal nemico',
 
   infusionSelf: 'Infusione elementale',
   infusionAura: 'Aura di infusione elementale',

@@ -11,6 +11,7 @@
   },
   "enlightened": {
     "rampCond": "Celestial Shower active (2+ Cryo characters)",
+    "rampMult": "Ice shard talent multiplier increase",
     "a4EleDmg": "Enlightened members' Elemental DMG Bonus",
     "lotusBloom": "Ice Lotus Frostflake Arrow Bloom DMG (1 Cryo character)",
     "codexBloom": "Sagefrost Codex Bloom DMG (2+ Cryo characters)",

@@ -310,6 +310,10 @@
     },
     "talentEnhance": "I talenti vengono potenziati",
     "accord": "<strong>Patto</strong>: il gruppo ha un personaggio Yang e uno Yin",
+    "noAccord": {
+      "yang": "Ancora nessun <strong>Patto</strong>: al gruppo serve anche un personaggio Illuminato <strong>Yin</strong>, con attivo il suo interruttore della missione <strong>Annali dell'Illuminazione</strong>",
+      "yin": "Ancora nessun <strong>Patto</strong>: al gruppo serve anche un personaggio Illuminato <strong>Yang</strong>, con attivo il suo interruttore della missione <strong>Annali dell'Illuminazione</strong>"
+    },
     "grandAccordCond": "Grande Patto",
     "grandAccordParty": "Un personaggio Yang e uno Yin hanno usato l'abilità o il tripudio elementale a poca distanza: il gruppo ottiene il <strong>Grande Patto</strong>",
     "partyMembers": "Per i membri <strong>Illuminati</strong> del gruppo"

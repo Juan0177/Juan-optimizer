@@ -217,6 +217,8 @@ const inputBase = {
     ]),
     defRed: read(undefined),
     defIgn: read(undefined),
+    /** Opponents' DMG taken multiplier (every hit and reaction) */
+    dmgTakenMulti: read(undefined, info('enemyDmgTaken_multi_')),
   },
 
   hit: {
@@ -472,6 +474,7 @@ const common: Data = {
         objKeyMap(allElements, (ele) => enemy[`${ele}_resMulti_` as const]),
         Number.NaN
       ),
+      enemy.dmgTakenMulti,
       hit.ampMulti
     ),
     ampMulti: lookup(
@@ -536,6 +539,7 @@ const common: Data = {
       res(total[`${ele}_enemyRes_`]),
     ]),
     defIgn: total.enemyDefIgn_,
+    dmgTakenMulti: sum(one, total.enemyDmgTaken_),
   },
 }
 

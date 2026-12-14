@@ -9,8 +9,8 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
   a4Ele_dmg_disp,
-  all_dmg_,
-  burstRamp_dmg_,
+  c4_enemyDmgTaken_,
+  burstRampMult_,
   burstRampStacks,
   c1FieldBloom_dmg_disp,
   c2Discernment_atk_,
@@ -226,7 +226,13 @@ const sheet: TalentSheet = {
           i,
           {
             name: st('seconds', { count: i * 3 }),
-            fields: [{ node: burstRamp_dmg_ }],
+            fields: [
+              {
+                node: infoMut(burstRampMult_, {
+                  name: ct.ch('enlightened.rampMult'),
+                }),
+              },
+            ],
           },
         ])
       ),
@@ -264,7 +270,7 @@ const sheet: TalentSheet = {
           {
             name: st('seconds', { count: (i - 1) * 3 }),
             fields: [
-              { node: all_dmg_ },
+              { node: c4_enemyDmgTaken_ },
               { text: ct.ch('c4.lingerDuration'), value: 3, unit: 's' },
             ],
           },

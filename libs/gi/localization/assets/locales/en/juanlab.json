@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-14",
+        "title": "Update to Stellar Optimizer 1.84.5",
+        "summary": "Stellar Optimizer 1.84.5 arrives: the rotation writer stays responsive while you type, opponents' DMG taken becomes its own multiplier as in game, and fixes for Qingping, Pingmo and the 7.4 beta Enlightened kits.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation writer**: stays responsive while you type, even on slower computers, because previews, the Energy timeline and damage figures now work in the background."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Damage**: effects that make opponents take more DMG now apply as their own multiplier, as in game, instead of as DMG Bonus.",
+              "**7.4 beta**: several Enlightened kit effects now match the game files. Enlightened characters' passives say what Accord still needs when the party has no Profound Yin or Radiant Yang member, and the Grand Accord switch appears only once the party has Accord.",
+              "**Qingping**: Charged Attack, Skill, Captures and Burst apply Cryo every hit with no element ICD, and her Burst applies 1U instead of 2U, as the game's attack data has them.",
+              "**Pingmo**: Vista triggers and Enigma manifestations share one Hydro application per 1.5 s, and her Skill and Burst each give 5 particles (at most one drop per 12 s between them)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our rotation timeline and KQM customizations stay alongside the rotation writer's new background work.",
+              "The new texts (opponents' DMG taken, the Accord hint, Qingping's Capture DMG Bonus, Ganyu's ice shard multiplier: 7) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-14",
         "title": "Update to Stellar Optimizer 1.84.2",
         "summary": "Stellar Optimizer 1.84.2 arrives: a fix for Enlightened Xiao in the 7.4 beta.",
         "sections": [

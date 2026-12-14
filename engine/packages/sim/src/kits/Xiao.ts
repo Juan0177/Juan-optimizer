@@ -208,9 +208,10 @@ function gainFeathered(ctx: SimContext, s: XiaoState) {
 }
 
 /**
- * Accord: an Anemo plunge's ground impact spends a Feathered Fight stack (C6: all of them) for an
- * AoE Anemo hit (450% ATK, Plunging DMG) each, on the impact's frame; C6 adds 180% ATK per stack
- * spent and a Skill charge, C1 30 Energy (once every 15 s)
+ * Accord: an Anemo plunge's ground impact spends a Feathered Fight stack for an AoE Anemo hit (450%
+ * ATK, Plunging DMG) on the impact's frame. C6 spends all of them instead, 180% ATK per stack and
+ * no 450% hit (game files: C6's stacks fire only the 180% attacks), plus a Skill charge; C1 30
+ * Energy (once every 15 s)
  */
 function spendFeathered(ctx: SimContext, s: XiaoState) {
   s.feathered = s.feathered.filter((end) => end > ctx.now)
@@ -218,27 +219,19 @@ function spendFeathered(ctx: SimContext, s: XiaoState) {
   const c = ctx.constellation('Xiao')
   const spent = c >= 6 ? s.feathered.length : 1
   s.feathered.splice(0, spent)
-  for (let k = 0; k < spent; k++) {
+  for (let k = 0; k < spent; k++)
     ctx.hit(0, {
       characterKey: 'Xiao',
-      path: ['lockedPassive', 'featheredDmg'],
+      path:
+        c >= 6
+          ? ['constellation6', 'featheredDmg']
+          : ['lockedPassive', 'featheredDmg'],
       tag: 'plunge',
       element: 'anemo',
       applies: true,
       icd: 'none',
-      label: 'Feathered Fight',
+      label: c >= 6 ? 'Feathered Fight (C6)' : 'Feathered Fight',
     })
-    if (c >= 6)
-      ctx.hit(0, {
-        characterKey: 'Xiao',
-        path: ['constellation6', 'featheredDmg'],
-        tag: 'plunge',
-        element: 'anemo',
-        applies: true,
-        icd: 'none',
-        label: 'Feathered Fight (C6)',
-      })
-  }
   // C6: a Skill charge, and for the next 1 s his Skill ignores its cooldown (kqmsim's C6 status:
   // no charge used, no cooldown)
   if (c >= 6) {

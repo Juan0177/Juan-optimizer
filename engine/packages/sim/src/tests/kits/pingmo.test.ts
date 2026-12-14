@@ -6,9 +6,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
+import { energyCalcData } from '../../energyCalcData'
 import { kitModels } from '../../kits'
+import { icdTracker } from '../../reactionIcd'
 import type { KitModel, SimHit } from '../../types'
-import { type Cons, hitFrames, play } from '../kit'
+import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
 const p = allStats.char.skillParam.Pingmo
 const sec = (s: number) => Math.round(s * 60)
@@ -155,5 +157,44 @@ describe('Pingmo', () => {
       normals.map((h) => state(h, 'Pingmo.c6Burst')).filter(Boolean).length
     ).toBe(7)
     expect(windows(sim, 'c6Cleansing')[0]).toEqual(['on', 79, 79 + 180])
+  })
+
+  it('attack data: her Skill and Burst hits apply Hydro with no ICD; Vista triggers and Enigma manifestations share one application per 1.5 s', () => {
+    const sim = run('Pingmo E Q -> Bennett N5 N5 N5 N5', ['Pingmo', 'Bennett'])
+    const applies = icdTracker()
+    const own = hitsOf(sim, 'Pingmo').filter(
+      (h) => h.element === 'hydro' && !h.path[0].startsWith('_')
+    )
+    const passed = own.map((h) => [h, applies(h)] as const)
+    for (const [h, ok] of passed)
+      if (h.path.join('.') === 'skill.dmg' && h.damage !== false)
+        expect(ok).toBe(true)
+    expect(
+      passed.filter(([h]) => h.label === 'Threefold Heart-Strings')
+    ).toEqual([[expect.anything(), true]])
+    // (the gadget group: a new 90-frame window from the first hit after the last one ended)
+    const gadget = passed.filter(([h]) => h.icd === 'gadget')
+    let start = Number.NEGATIVE_INFINITY
+    const expected = gadget.map(([h]) => {
+      if (h.t - start < 89) return false
+      start = h.t
+      return true
+    })
+    expect(gadget.map(([, ok]) => ok)).toEqual(expected)
+    expect(expected).toContain(false)
+  })
+
+  it("attack data: her Skill's and Burst's hits drop 5 particles, one drop per 12 s between them", () => {
+    expect(energyCalcData.Pingmo?.skills[0].particles).toBe(5)
+    const drops = (sim: ReturnType<typeof play>) =>
+      hitsOf(sim, 'Pingmo', '_marker.particles').map((h) => h.t)
+    expect(drops(run('Pingmo E Q W20', ['Pingmo']))).toEqual([4])
+    const apart = run('Pingmo E W12.5 Q W20', ['Pingmo'])
+    expect(drops(apart)).toEqual([
+      4,
+      hitFrames(apart, 'Threefold Heart-Strings')[0],
+    ])
+    const burstFirst = run('Pingmo Q W90f E W20', ['Pingmo'])
+    expect(drops(burstFirst)).toEqual([78])
   })
 })

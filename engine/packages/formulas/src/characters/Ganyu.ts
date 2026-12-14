@@ -142,7 +142,11 @@ const { cryo_dmg_: a4EleCryo_dmg_, ...a4Ele_dmg_ } = objKeyMap(
   () => targetEnlightened(a4Ele_dmg_disp)
 )
 const c4 = dm.constellation4
-export const all_dmg_ = greaterEq(
+/**
+ * C4: opponents in Celestial Shower take more DMG (game files: their DMG reduction goes below zero,
+ * its own multiplier on every hit and reaction, not DMG Bonus)
+ */
+export const c4_enemyDmgTaken_ = greaterEq(
   input.constellation,
   4,
   sum(
@@ -176,13 +180,17 @@ export const all_dmg_ = greaterEq(
         naught
       )
     )
-  )
+  ),
+  { path: 'enemyDmgTaken_' }
 )
 
 export const [condBurstRampPath, condBurstRamp] = cond(key, 'burstRamp')
 export const burstRampStacks = range(1, 4)
-/** Enlightened, 2+ Cryo characters: the shards' DMG goes up every 3 s of Celestial Shower */
-export const burstRamp_dmg_ = equal(
+/**
+ * Enlightened, 2+ Cryo characters: the shards' talent multiplier goes up by 10% of itself every 3 s
+ * of Celestial Shower (game files: the shard's DMG % x a ratio from 1, +0.1 each 3 s; not DMG Bonus)
+ */
+export const burstRampMult_ = equal(
   en.isEnlightened,
   1,
   equal(
@@ -197,10 +205,11 @@ export const burstRamp_dmg_ = equal(
         ])
       ),
       naught
-    ),
-    { path: 'burst_dmg_' }
-  )
+    )
+  ),
+  { unit: '%' }
 )
+const burstRampMult = sum(1, burstRampMult_)
 
 export const [condC1FieldPath, condC1Field] = cond(key, 'c1Field')
 const c1FieldBloom_dmg_ = greaterEq(
@@ -291,7 +300,7 @@ export const dmgFormulas = {
     dmg: dmgNode('atk', dm.skill.dmg, 'skill'),
   },
   burst: {
-    dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
+    dmg: dmgNode('atk', dm.burst.dmg, 'burst', {}, burstRampMult),
     giantDmg: dmgNode('atk', dm.burst.giantDmg, 'burst'),
   },
   lockedPassive: {
@@ -318,7 +327,6 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
-    burst_dmg_: burstRamp_dmg_,
     atk_: c2Discernment_atk_,
     critDMG_: grandAccord_critDMG_,
   },
@@ -326,7 +334,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     premod: {
       ...a4Ele_dmg_,
       cryo_dmg_: sum(cryo_dmg_, a4EleCryo_dmg_),
-      all_dmg_,
+      enemyDmgTaken_: c4_enemyDmgTaken_,
       cryo_enemyRes_,
     },
   },
