@@ -1,0 +1,116 @@
+/**
+ * gcsim fields a block's condition reads in the fight, as gcsim's conditional package has them:
+ * ".x.normal" (the next hit of the string), ".airborne" (a jump under Xianyun's buff), kits' own
+ * (Clorinde's Night Watch, Mualani's momentum), Nightsoul for any kit with it
+ */
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { describe, expect, it } from 'vitest'
+import { kitModels } from '../../kits'
+import { gcsimFieldRead } from '../../simConditions'
+import { play } from '../kit'
+
+const seq = (sim: ReturnType<typeof play>, who?: CharacterKey) =>
+  sim.actions.filter((a) => !who || a.characterKey === who).map((a) => a.text)
+
+describe('gcsim fields', () => {
+  it('".x.normal": the next hit of the string, 1 again after its last (Razor\'s 4)', () => {
+    const after3 = play(
+      'Razor N3 -> {if .razor.normal > 3: Razor E | Razor N1}',
+      ['Razor'],
+      {
+        repeats: 1,
+      }
+    )
+    expect(seq(after3)).toEqual(['N3', 'E'])
+    const after4 = play(
+      'Razor N4 -> {if .razor.normal > 3: Razor E | Razor N1}',
+      ['Razor'],
+      {
+        repeats: 1,
+      }
+    )
+    expect(seq(after4)).toEqual(['N4', 'N1'])
+  })
+
+  it('".airborne": after a jump under Xianyun\'s airborne buff only', () => {
+    const team: CharacterKey[] = ['Xianyun', 'Chongyun']
+    const lifted = play(
+      'Xianyun Q -> Chongyun J -> {if .airborne: Chongyun HP | Chongyun N1}',
+      team,
+      { repeats: 1 }
+    )
+    expect(seq(lifted, 'Chongyun')).toEqual(['J', 'HP'])
+    const grounded = play(
+      'Xianyun N1 -> Chongyun J -> {if .airborne: Chongyun HP | Chongyun N1}',
+      team,
+      { repeats: 1 }
+    )
+    expect(seq(grounded, 'Chongyun')).toEqual(['J', 'N1'])
+  })
+
+  it("kits' own: Clorinde's Night Watch as a \"while\", Mualani's Nightsoul and momentum", () => {
+    const vigil = play(
+      'Clorinde E -> {while .clorinde.status.clorinde-night-watch > 0: Clorinde N1} -> Clorinde Q',
+      ['Clorinde'],
+      { repeats: 1 }
+    )
+    const normals = vigil.actions.filter((a) => a.text === 'N1')
+    expect(normals.length).toBeGreaterThan(3)
+    expect(vigil.warnings.filter((w) => /rounds/.test(w))).toEqual([])
+    const blessing = play(
+      'Mualani E -> {while .mualani.nightsoul.state: Mualani N1}',
+      ['Mualani'],
+      { repeats: 1 }
+    )
+    expect(
+      blessing.actions.filter((a) => a.text === 'N1').length
+    ).toBeGreaterThan(3)
+    // (gcsim's "while .mualani.momentum < 3 { mualani dash; }": dashes until the bite has 3)
+    const momentum = play(
+      'Mualani E -> {while .mualani.momentum < 3: Mualani D} -> Mualani N1',
+      ['Mualani'],
+      { repeats: 1 }
+    )
+    // (a stack per 0.7 s of surfing: 4 dashes of 24 frames, then a Surging Bite at 3)
+    expect(seq(momentum)).toEqual(['E', 'D', 'D', 'D', 'D', 'N1'])
+    expect(momentum.hits.some((h) => /Surging Bite/.test(h.label ?? ''))).toBe(
+      true
+    )
+  })
+
+  it('a Skill whose cooldown starts later reads as used from then ("while .chongyun.skill.ready")', () => {
+    // (gcsim's SetCDWithDelay: Chongyun's Skill cooldown 34 frames in, read at its 35-frame cancel)
+    const sim = play(
+      'Chongyun N1 -> {while .chongyun.skill.ready: Chongyun E} -> Chongyun N2',
+      ['Chongyun'],
+      { repeats: 1 }
+    )
+    expect(seq(sim)).toEqual(['N1', 'E', 'N2'])
+    expect(sim.warnings).toEqual([])
+  })
+
+  it('the import writes only what it reads: fields of members, kits and the party', () => {
+    const team: CharacterKey[] = ['Xianyun', 'Clorinde', 'Mualani', 'Bennett']
+    const read = (f: string) =>
+      gcsimFieldRead(f.slice(1).split('.'), team, kitModels)
+    for (const f of [
+      '.airborne',
+      '.bennett.normal',
+      '.bennett.onfield',
+      '.clorinde.bolratio',
+      '.clorinde.status.clorinde-night-watch',
+      '.bennett.status.xianyun-airborne-buff',
+      '.mualani.nightsoul.points',
+      '.mualani.momentum',
+      '.xianyun.adeptal-assistance',
+    ])
+      expect(read(f), f).toBe(true)
+    for (const f of [
+      '.bennett.energy',
+      '.bennett.mods.favonius-cd',
+      '.bennett.nightsoul.state',
+      '.stam',
+    ])
+      expect(read(f), f).toBe(false)
+  })
+})

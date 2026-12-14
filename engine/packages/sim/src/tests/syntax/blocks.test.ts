@@ -189,12 +189,26 @@ describe('blocks', () => {
       expect(sim.actions.at(-1)!.start).toBeGreaterThanOrEqual(100 - 30)
     })
 
-    it('a "while" that never stops: cut at 100 rounds, said', () => {
+    it('a "while" that never stops: cut after 60 s in a row (or 1000 rounds), said', () => {
       const sim = play('{while 1: Bennett N1} -> Bennett E', ['Bennett'], {
         repeats: 1,
       })
-      expect(sim.actions.filter((a) => a.text === 'N1')).toHaveLength(100)
-      expect(sim.warnings.some((w) => /100 rounds/.test(w))).toBe(true)
+      const n1 = sim.actions.filter((a) => a.text === 'N1')
+      expect(n1.length).toBeGreaterThan(50)
+      expect(n1.at(-1)!.start).toBeLessThanOrEqual(60 * 60 + 60)
+      expect(sim.warnings.some((w) => /in a row/.test(w))).toBe(true)
+      expect(sim.actions.at(-1)?.text).toBe('E')
+    })
+
+    it('a "while" round that takes no time (its actions fail) is left at once, said', () => {
+      // (Itto's Saichimonji Slash cannot follow itself: the Charged Attacks fail once his stacks are out)
+      const sim = play(
+        'AratakiItto N1 Q E -> {while !.itto.skill.ready: AratakiItto CA} -> AratakiItto N1',
+        ['AratakiItto'],
+        { repeats: 1 }
+      )
+      expect(sim.warnings.some((w) => /took no time/.test(w))).toBe(true)
+      expect(sim.actions.at(-1)?.text).toBe('N1')
     })
 
     it("fields it can't read count as 0 and are noted; a condition that does not read is said", () => {

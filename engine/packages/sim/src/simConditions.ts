@@ -5,7 +5,8 @@ import type { RotationAction, RotationActionKind } from './parse'
 import type { SimCore } from './simCore'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
-import type { HitElement } from './types'
+import type { SimulationResult } from './simulationTypes'
+import type { HitElement, SimContext } from './types'
 
 /** gcsim's actions as ours, for "<char>.<action>.ready" and ".cd" */
 const ACTION_KINDS: Record<string, RotationActionKind> = {
@@ -29,6 +30,25 @@ const ELEMENTS = new Set([
   'anemo',
   'geo',
 ])
+/** A member's own fields every kit has (gcsim's conditional/character.go) */
+const MEMBER_FIELDS = new Set([
+  'normal',
+  'cons',
+  'onfield',
+  'hpratio',
+  'bolratio',
+])
+/** Statuses gcsim puts on whichever member, read from the kit that gives them */
+const PARTY_STATUS: Record<
+  string,
+  { from: CharacterKey; read: (ctx: SimContext) => boolean }
+> = {
+  'xianyun-airborne-buff': {
+    from: 'Xianyun',
+    read: (ctx) => ctx.hasBuff('Xianyun', ['Xianyun', '_airborne']),
+  },
+}
+const NIGHTSOUL = new Set(['nightsoul.points', 'nightsoul.state'])
 
 /** A gcsim name's member ("xl", "raiden", "hutao"), among the team */
 export function gcsimMember(
@@ -52,8 +72,7 @@ export function gcsimFieldRead(
   const [first, ...rest] = path
   if (first === 'keys') return true
   if (first === 'element') return rest.length === 2 && ELEMENTS.has(rest[1])
-  if (first === 'airborne')
-    return members.some((m) => !!kits[m]?.gcsimFields?.['airborne'])
+  if (first === 'airborne') return members.includes('Xianyun')
   const ck = gcsimMember(first, members)
   if (!ck) return false
   const name = rest.join('.')
@@ -62,7 +81,10 @@ export function gcsimFieldRead(
       rest[1] === 'ready' ||
       (rest[1] === 'cd' && ['skill', 'burst', 'dash'].includes(rest[0]))
     )
-  if (name === 'normal' || name === 'cons') return true
+  if (MEMBER_FIELDS.has(name)) return true
+  if (rest[0] === 'status' && PARTY_STATUS[rest[1]])
+    return members.includes(PARTY_STATUS[rest[1]].from)
+  if (NIGHTSOUL.has(name)) return !!kits[ck]?.nightsoul
   return !!kits[ck]?.gcsimFields?.[name]
 }
 
@@ -74,6 +96,8 @@ export function gcsimLookup(
   t: number,
   {
     actionReadyAt,
+    actions,
+    current,
     ctxAt,
     kits,
     live,
@@ -81,6 +105,9 @@ export function gcsimLookup(
     states,
   }: {
     actionReadyAt: SimCore['actionReadyAt']
+    actions: SimulationResult['actions']
+    /** The action playing, when the condition is read at its earliest cancel (not yet in `actions`) */
+    current?: () => { characterKey: CharacterKey; text: string } | undefined
     ctxAt: SimCore['ctxAt']
     kits: NonNullable<SimulationRequest['kits']>
     live: SimTimeline['live']
@@ -100,14 +127,14 @@ export function gcsimLookup(
         const element = rest[1] as HitElement
         return ctxAt(t, live.onField).absorb([element]) === element ? 1 : 0
       }
+      // (gcsim: a jump under Xianyun's airborne buff leaves the player airborne until it plunges)
       if (first === 'airborne') {
-        const get = kits[live.onField]?.gcsimFields?.['airborne']
-        if (get) return get(ctxAt(t, live.onField), states.get(live.onField))
-        for (const m of members) {
-          const own = kits[m]?.gcsimFields?.['airborne']
-          if (own) return own(ctxAt(t, m), states.get(m))
-        }
-        return undefined
+        const last = current?.() ?? actions.at(-1)
+        return last?.characterKey === live.onField &&
+          /^j/i.test(last.text) &&
+          ctxAt(t, live.onField).hasBuff('Xianyun', ['Xianyun', '_airborne'])
+          ? 1
+          : 0
       }
       const ck = gcsimMember(first, members)
       if (!ck) return undefined
@@ -119,9 +146,21 @@ export function gcsimLookup(
         return undefined
       }
       const name = rest.join('.')
-      if (name === 'normal') return live.onField === ck ? live.normalCounter : 0
+      // (gcsim's NextNormalCounter: the next Normal Attack's hit, 1 after the string's last)
+      if (name === 'normal')
+        return live.onField === ck ? live.normalCounter + 1 : 1
+      if (name === 'onfield') return live.onField === ck ? 1 : 0
       const ctx = ctxAt(t, ck)
       if (name === 'cons') return ctx.constellation(ck)
+      if (name === 'hpratio') return ctx.hpRatio(ck) ?? 1
+      if (name === 'bolratio') return ctx.bondRatio(ck)
+      if (rest[0] === 'status' && PARTY_STATUS[rest[1]])
+        return PARTY_STATUS[rest[1]].read(ctx) ? 1 : 0
+      if (NIGHTSOUL.has(name)) {
+        const ns = kits[ck]?.nightsoul?.(ctx, states.get(ck))
+        if (!ns) return undefined
+        return name === 'nightsoul.state' ? (ns.active ? 1 : 0) : ns.points
+      }
       const get = kits[ck]?.gcsimFields?.[name]
       return get ? get(ctx, states.get(ck)) : undefined
     },

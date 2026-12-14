@@ -11,7 +11,9 @@ import type { SimulationResult } from './simulationTypes'
 type Item = { characterKey: CharacterKey; action: RotationAction }
 
 /** A "while" block plays at most this many rounds in a row (gcsim scripts that never end) */
-export const MOST_ROUNDS = 100
+export const MOST_ROUNDS = 1000
+/** …or at most this long in a row (frames): gcsim's own loops end with the fight */
+export const MOST_LOOP_FRAMES = 60 * 60
 
 /**
  * Blocks ("{Xiangling Q? -> Bennett E | Bennett N1}", "{if .airborne: …}", "{while …: …}") as the
@@ -22,11 +24,14 @@ export const MOST_ROUNDS = 100
 export function createBlockPlay<C>(
   ready: (lead: Item, t: number, context: C) => boolean,
   holds: (ref: RotationBlockRef, t: number, context: C) => boolean,
-  /** A "while" block cut at `MOST_ROUNDS` */
-  capped: (ref: RotationBlockRef) => void = () => undefined
+  /** A "while" block cut at `MOST_ROUNDS` or `MOST_LOOP_FRAMES`, or after a round that took no time */
+  capped: (ref: RotationBlockRef, still: boolean) => void = () => undefined
 ) {
   const decided = new Map<number, RotationBlockRef['branch']>()
   const rounds = new Map<number, number>()
+  /** When each "while" block's first round went round again, and its latest */
+  const since = new Map<number, number>()
+  const latest = new Map<number, number>()
   let lastList: unknown
   /** The block's gate among its actions from `from` (none: left out of this copy, as not ready) */
   const leadOf = (list: readonly Item[], from: number, id: number) => {
@@ -68,6 +73,8 @@ export function createBlockPlay<C>(
       if (list !== lastList || (i === 0 && !round)) {
         decided.clear()
         rounds.clear()
+        since.clear()
+        latest.clear()
         lastList = list
       }
       const inside = new Set(list[i].action.blocks?.map((b) => b.id))
@@ -75,6 +82,8 @@ export function createBlockPlay<C>(
         if (!inside.has(id)) {
           decided.delete(id)
           rounds.delete(id)
+          since.delete(id)
+          latest.delete(id)
         }
     },
     /** The first item from `from` that plays, its blocks decided at `t` (none: past the list's end) */
@@ -94,10 +103,18 @@ export function createBlockPlay<C>(
         if (!ref.loop || inBlock(list[i + 1], ref.id)) continue
         if (decided.get(ref.id) !== 'then') continue
         const n = (rounds.get(ref.id) ?? 0) + 1
-        if (n >= MOST_ROUNDS) {
-          capped(ref)
+        if (n === 1) since.set(ref.id, t)
+        // (a round that took no time, its actions failing: gcsim's never does, each takes a frame)
+        const still = n > 1 && t <= (latest.get(ref.id) ?? -1)
+        if (
+          still ||
+          n >= MOST_ROUNDS ||
+          t - (since.get(ref.id) ?? t) > MOST_LOOP_FRAMES
+        ) {
+          capped(ref, still)
           continue
         }
+        latest.set(ref.id, t)
         if (!holds(ref, t, context)) continue
         rounds.set(ref.id, n)
         let start = i
@@ -194,12 +211,23 @@ export function createRotationBlocks(
   deps: Parameters<typeof blockGate>[0] &
     Parameters<typeof blockCondition>[0] & { warnings: string[] }
 ) {
+  /** The action playing while its earliest cancel decides what follows */
+  let current: Item | undefined
   const blocks = createBlockPlay<Context>(
     blockGate(deps),
-    blockCondition(deps),
-    (ref) =>
+    blockCondition({
+      ...deps,
+      current: () =>
+        current && {
+          characterKey: current.characterKey,
+          text: current.action.text,
+        },
+    }),
+    (ref, still) =>
       deps.warnings.push(
-        `"while ${ref.condText}": played ${MOST_ROUNDS} rounds in a row, then left (its condition never stopped holding).`
+        still
+          ? `"while ${ref.condText}": a round took no time (its actions could not be played), so it was left.`
+          : `"while ${ref.condText}": played ${MOST_ROUNDS} rounds or ${MOST_LOOP_FRAMES / 60} s in a row, then left (its condition never stopped holding).`
       )
   )
   /** Where the play goes after this item, as its earliest cancel decided (null: not decided) */
@@ -223,6 +251,7 @@ export function createRotationBlocks(
       context: Context,
       after: A
     ): { item: I | A } | undefined {
+      current = list[i]
       round = blocks.again(list, i, t, context)
       if (round !== undefined)
         return {
@@ -250,6 +279,7 @@ export function createRotationBlocks(
       ): number | undefined => {
         round = null
         playAction(list, i, r, opener, alternative)
+        current = undefined
         if (alternative) return undefined
         const back =
           round !== null

@@ -3,6 +3,7 @@ import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
+import { createCooldownsAhead } from './simAhead'
 import { createRotationBlocks } from './simBlocks'
 import type { SimCore } from './simCore'
 import { createNightsoulPoll } from './simNightsoul'
@@ -99,8 +100,15 @@ export function createSimPlay(
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
   /** Blocks ("{A Q? -> B E | B N1}", "{if …}", "{while …}") as they play */
-  const blocks = createRotationBlocks({
+  const ahead = createCooldownsAhead({
     actionReadyAt,
+    cooldownFrames,
+    cooldowns,
+    pendingSkillSpends,
+    push,
+  })
+  const blocks = createRotationBlocks({
+    actionReadyAt: ahead.readyAt,
     actions,
     bounds,
     ctxAt,
@@ -569,29 +577,16 @@ export function createSimPlay(
     }
     live.lastNormalActor = action.kind === 'normal' ? characterKey : undefined
     if (result.cooldown) {
-      const { key, frames, delay = 0, use } = result.cooldown
-      const at = live.now + delay
+      const { key, delay = 0, use } = result.cooldown
       // (the Skill's cooldown: 'skill', or 'skill<n>' for a kit whose Burst resets it, Kazuha's and
       // Arlecchino's; not Cyno's 'skillB' or Xilonen's 'skillRecast', which kits set themselves)
-      const skill = /^skill\d*$/.test(key)
-      if (skill && use !== false)
-        skillUses.push({ characterKey, t: at, hold: !!action.hold })
-      const spend = () =>
-        cooldowns.spend(
-          `${characterKey}.${key}`,
-          at,
-          cooldownFrames(key, frames, characterKey, at)
-        )
-      if (delay && skill) {
-        const pending = { cancelled: false }
-        pendingSkillSpends.set(characterKey, pending)
-        push(at, () => {
-          if (pendingSkillSpends.get(characterKey) === pending)
-            pendingSkillSpends.delete(characterKey)
-          if (!pending.cancelled) spend()
+      if (/^skill\d*$/.test(key) && use !== false)
+        skillUses.push({
+          characterKey,
+          t: live.now + delay,
+          hold: !!action.hold,
         })
-      } else if (delay) push(at, spend)
-      else spend()
+      ahead.start(characterKey, result.cooldown, live.now)
     }
     const after = opener ? flat[0] : loopNext || undefined
     let next: (typeof flat)[number] | typeof loopNext | undefined =

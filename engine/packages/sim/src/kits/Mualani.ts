@@ -318,6 +318,7 @@ function bites(ctx: SimContext, s: MualaniState, count: number): ActionResult {
 export const kit = defineKit({
   characterKey: 'Mualani',
   element: 'hydro',
+  gcsimFields: { momentum: (_ctx, s: MualaniState) => s.momentum },
   source: `${GCSIM}/mualani`,
   nightsoul(ctx, state: MualaniState) {
     const s = { ...state }
