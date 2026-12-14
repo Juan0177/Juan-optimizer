@@ -523,6 +523,7 @@ const inputPremodKeyToGroupMap: Record<InputPremodKey, GroupKey> = {
   dendro_enemyRes_: 'enemy_debuffs',
   enemyDefRed_: 'enemy_debuffs',
   enemyDefIgn_: 'misc',
+  enemyDmgTaken_: 'enemy_debuffs',
   stamina: 'stamina_buffs',
   staminaDec_: 'stamina_buffs',
   staminaSprintDec_: 'stamina_buffs',

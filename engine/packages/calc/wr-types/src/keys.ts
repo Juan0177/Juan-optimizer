@@ -182,6 +182,8 @@ export const allNonModStats = [
   ...allEleEnemyResKeys,
   'enemyDefRed_' as const,
   'enemyDefIgn_' as const,
+  // (opponents take more DMG: the game's DMG reduction, below zero; its own multiplier)
+  'enemyDmgTaken_' as const,
   ...allMisc,
   ...allBase,
 ] as const

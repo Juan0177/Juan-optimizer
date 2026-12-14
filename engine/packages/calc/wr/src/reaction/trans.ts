@@ -101,7 +101,8 @@ const trans = {
             Number.NaN
           ),
           input.enemy.transDef,
-          input.enemy[`${resist}_resMulti_`]
+          input.enemy[`${resist}_resMulti_`],
+          input.enemy.dmgTakenMulti
         ),
         info(`${reaction}_hit`)
       )
@@ -124,7 +125,7 @@ const trans = {
       ),
       input.total.swirl_dmgInc
     )
-    const res = input.enemy[`${ele}_resMulti_`]
+    const res = prod(input.enemy[`${ele}_resMulti_`], input.enemy.dmgTakenMulti)
     const crit = sum(one, input.total.swirl_critDMG_)
     const avgCrit = sum(
       one,

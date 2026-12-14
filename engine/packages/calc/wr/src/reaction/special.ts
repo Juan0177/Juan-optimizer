@@ -119,7 +119,8 @@ export function specialReactionDmgNode(
       ),
       sum(percent(1), input.total[`${variant}_specialDmg_`]),
       input.enemy.transDef,
-      input.enemy[`${resist}_resMulti_`]
+      input.enemy[`${resist}_resMulti_`],
+      input.enemy.dmgTakenMulti
     ),
     additional
   )
