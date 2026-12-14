@@ -49,6 +49,8 @@ export interface HitRow {
   stats?: HitStats
   /** The timed buffs its damage was calculated with, by name (and state) */
   buffs: string[]
+  /** What the other members add to it, each with its value ("ATK (Bennett) 1,203") */
+  teammates: string[]
 }
 
 const TALENTS: Record<string, string> = {
@@ -86,6 +88,7 @@ export function hitRows({
   name,
   damage,
   buffsOf,
+  teammatesOf,
   statsOf,
   rollsOf,
 }: {
@@ -94,6 +97,7 @@ export function hitRows({
   name: (characterKey: CharacterKey) => string
   damage?: (hit: SimHit) => number | undefined
   buffsOf?: (hit: SimHit) => string[]
+  teammatesOf?: (hit: SimHit) => string[]
   statsOf?: (hit: SimHit) => HitStats | undefined
   /** One hit of its attack without a CRIT, with one and on average: scaled to the row's damage */
   rollsOf?: (
@@ -138,6 +142,7 @@ export function hitRows({
           }),
         ...(statsOf && { stats: statsOf(hit) }),
         buffs: buffsOf?.(hit) ?? [],
+        teammates: teammatesOf?.(hit) ?? [],
       }
     })
 }
@@ -219,6 +224,7 @@ const COLUMNS: { head: string; cell: (row: HitRow) => string | number }[] = [
   { head: 'Enemy DEF multiplier', cell: (r) => stat(r, 'defMulti', 3) },
   { head: 'Enemy DMG taken multiplier', cell: (r) => stat(r, 'dmgTaken', 3) },
   { head: 'Buffs', cell: (r) => r.buffs.join('; ') },
+  { head: 'From teammates', cell: (r) => r.teammates.join('; ') },
 ]
 const whole = (n: number | undefined) =>
   n !== undefined && Number.isFinite(n) ? Math.round(n) : ''
@@ -364,7 +370,7 @@ export function hitsMarkdown(
   lines.push(
     '## Hits',
     '',
-    "Average damage is each hit's expected damage, CRIT counted at its rate: Non-CRIT damage + CRIT Rate × (CRIT damage − Non-CRIT damage). Non-CRIT and CRIT damage are the same hit without and with a CRIT (equal for a hit that cannot CRIT; for a shared Lunar or Stellar reaction, no contributor's or every one's). Stats are the attacker's while the hit lands, with the buffs listed for it; \"DMG Bonus\" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit's element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. \"Hits\" is how many hits it counts as.",
+    'Average damage is each hit\'s expected damage, CRIT counted at its rate: Non-CRIT damage + CRIT Rate × (CRIT damage − Non-CRIT damage). Non-CRIT and CRIT damage are the same hit without and with a CRIT (equal for a hit that cannot CRIT; for a shared Lunar or Stellar reaction, no contributor\'s or every one\'s). Stats are the attacker\'s while the hit lands, with the buffs listed for it; "DMG Bonus" adds its all, element and talent DMG Bonus. The enemy multipliers are its RES to the hit\'s element and its DEF as the damage takes them (0.9: 10% less), and its DMG taken. "Hits" is how many hits it counts as. "Buffs" are the switches the rotation turns on for the hit; "From teammates" is what each other member adds to it, with its value, as the hit\'s stats show it (switches or not: a passive too).',
     '',
     `| ${COLUMNS.map((c) => c.head).join(' | ')} |`,
     `| ${COLUMNS.map(() => '---').join(' | ')} |`,
