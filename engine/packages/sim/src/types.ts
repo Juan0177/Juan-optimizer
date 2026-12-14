@@ -24,9 +24,8 @@ export interface SimGear {
   /**
    * Sets and weapons played as if worn, but only for the effects that open their own buff windows
    * (the sheets count such a window only when the set's pieces or the weapon are on): what KQM's
-   * search may give the member, so every option is judged with its effects in the rotation.
-   * Effects that change the play itself (cooldowns, attack speed, heals, extra hits) stay on the
-   * gear worn.
+   * search may give the member, so every option is judged with its effects in the rotation. Effects
+   * that change the play itself (cooldowns, attack speed, heals, extra hits) stay on the gear worn.
    */
   candidates?: { sets?: readonly string[]; weapons?: readonly string[] }
 }
@@ -597,8 +596,8 @@ export const defineKit = <S>(kit: KitModel<S>) => kit
 /** A character's kit: what its actions do, and what it reacts to */
 export interface KitModel<S = unknown> {
   characterKey: CharacterKey
-  /** gcsim fields a condition reads ("bolratio", "status.x"; "airborne": the party's), now */
-  gcsimFields?: Record<string, (ctx: SimContext, state: S) => number>
+  /** gcsim fields a condition reads ("bolratio", "status.x"), now (method-typed: any kit's state) */
+  gcsimFields?: Record<string, { read(ctx: SimContext, s: S): number }['read']>
   /**
    * Its held Skill differs from a tap only in a state of its own (Nightsoul's Blessing): played
    * alone, the two look alike (`holdsSkill`)

@@ -58,11 +58,17 @@ describe('blocks', () => {
 
   it('a condition coloured as one, its steps as steps: nothing unknown', () => {
     const members = names(['Xiangling', 'Bennett'])
-    const text = '{if .element.t0.pyro: Xiangling E | Bennett N1} -> {while f() < 600: Bennett N1}'
+    const text =
+      '{if .element.t0.pyro: Xiangling E | Bennett N1} -> {while f() < 600: Bennett N1}'
     const spans = rotationSpans(text, members)
     const kinds = (kind: string) =>
-      spans.filter((sp) => sp.kind === kind).map((sp) => text.slice(sp.from, sp.to))
-    expect(kinds('condition')).toEqual(['if .element.t0.pyro:', 'while f() < 600:'])
+      spans
+        .filter((sp) => sp.kind === kind)
+        .map((sp) => text.slice(sp.from, sp.to))
+    expect(kinds('condition')).toEqual([
+      'if .element.t0.pyro:',
+      'while f() < 600:',
+    ])
     expect(kinds('member')).toEqual(['Xiangling', 'Bennett', 'Bennett'])
     expect(kinds('unknown')).toEqual([])
   })
@@ -116,7 +122,7 @@ describe('blocks', () => {
       'X:E',
     ])
     expect(
-      sim.swaps.filter((s) => s.to === 'Xiangling').map((s) => s.start)
+      (sim.swaps ?? []).filter((s) => s.to === 'Xiangling').map((s) => s.start)
     ).toHaveLength(3)
   })
 

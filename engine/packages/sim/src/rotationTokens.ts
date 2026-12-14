@@ -77,7 +77,6 @@ export interface TokenRead {
 const SWAP_WORD = /(entry|swap)(?![a-z])/iy
 const OUT_WORD = /out(?![a-z])(?:[^\S\n]*((?:\d+(?:\.\d*)?|\.\d+)f?))?/iy
 const PICKUP_WORD = /pu(?![a-z])/iy
-const SHARD_ELEMENTS = ['pyro', 'hydro', 'electro', 'cryo'] as const
 const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
@@ -117,8 +116,7 @@ export function readAction(
   const swapRead = word(SWAP_WORD)
   const outRead = !swapRead && word(OUT_WORD)
   const pickupRead = !swapRead && !outRead && word(PICKUP_WORD)
-  const tokenRead =
-    !swapRead && !outRead && !pickupRead ? word(TOKEN) : null
+  const tokenRead = !swapRead && !outRead && !pickupRead ? word(TOKEN) : null
   const swap = swapRead?.m
   const out = outRead ? outRead.m : undefined
   const m = tokenRead?.m
