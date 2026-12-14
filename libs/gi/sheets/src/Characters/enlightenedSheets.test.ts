@@ -13,8 +13,8 @@ const i18nKey = (section: DocumentSection) => {
 /**
  * The Enlightenment passive says when Accord is missing (a player report: Ganyu's Accord and a
  * checked Grand Accord switch did nothing, with Shenhe in the party but not Enlightened), and
- * shows the Grand Accord switch only with Accord, as it needs the same Radiant Yang and Profound
- * Yin pair.
+ * shows the Grand Accord switch only when two Enlightened members pair for it (Zhongli alone has
+ * Accord, not Grand Accord).
  */
 describe('Enlightenment passives', () => {
   it.each([
@@ -29,6 +29,6 @@ describe('Enlightenment passives', () => {
     const grandAccord = sections.find(
       (s) => 'path' in s && s.path === en.condGrandAccordPath
     )
-    expect(grandAccord?.canShow).toBe(en.accord)
+    expect(grandAccord?.canShow).toBe(en.canGrandAccord)
   })
 })
