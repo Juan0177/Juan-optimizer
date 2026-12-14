@@ -467,8 +467,17 @@ describe('Ganyu Enlightened (7.4 beta)', () => {
       (h) => h.path.join('.') === 'lockedPassive.lotusBloom'
     )
     expect(lotus.map((h) => h.t)).toEqual([28 + 131])
-    // the consumed Lotus explodes as the arrow is fired, not at its end
-    expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([28 + 103])
+    // the consumed Lotus vanishes without exploding, dropping its explosion's particles as the
+    // arrow is fired (game files: the Lotus's onKill skips its EndBoom once an arrow selected it)
+    expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([])
+    expect(
+      sim.hits
+        .filter((h) => h.path[1] === 'turretParticles')
+        .map((h) => [h.t, h.path[2]])
+    ).toEqual([
+      [13, '2'],
+      [28 + 103, '2'],
+    ])
     expect(hitFrames(sim, 'Frostflake Arrow Bloom')).toHaveLength(1)
   })
 

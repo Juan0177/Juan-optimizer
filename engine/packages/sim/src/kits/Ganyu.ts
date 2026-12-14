@@ -157,15 +157,16 @@ export const kit = defineKit({
                 },
               ]
             : undefined
-        // Accord, 1 Cryo: firing near an Ice Lotus consumes it (it explodes then: a destroyed
-        // Lotus explodes, assumed) for a 300% bloom
+        // Accord, 1 Cryo: firing near an Ice Lotus consumes it for a 300% bloom. The consumed
+        // Lotus drops its explosion's particles and vanishes without exploding (game files:
+        // Ganyu_P3_Shoot_1IceAvatarHasSelected, the Lotus's onKill skips its EndBoom)
         const lotus =
           accord && oneCryo
             ? s.lotuses.find((l) => !l.done && l.end > ctx.now + 103 - skip)
             : undefined
         if (lotus) {
           lotus.done = true
-          ctx.at(103 - skip, (at) => lotusExplosion(at, 0))
+          turretParticles(ctx, 103 - skip, 2)
         }
         // Accord, 2+ Cryo: a Sagefrost Codex stack adds a 200% bloom with the arrow's
         const codex = accord && !oneCryo && s.codex > 0
