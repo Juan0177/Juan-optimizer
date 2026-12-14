@@ -288,6 +288,16 @@ function simulateWith(
   } = timeline
   const snapshots = createSimSnapshots(timeline, { calculate, talents })
   const { calculateAt } = snapshots
+  const hasShard = (
+    actions: readonly {
+      shard?: unknown
+      otherwise?: readonly { shard?: unknown; otherwise?: unknown[] }[]
+    }[]
+  ): boolean =>
+    actions.some(
+      (a) =>
+        !!a.shard || (!!a.otherwise && hasShard(a.otherwise as typeof actions))
+    )
   const core = createSimCore(timeline, snapshots, {
     calculate,
     constellations,
@@ -295,7 +305,7 @@ function simulateWith(
     gear,
     kits,
     manualShards: [...rotation.steps, ...(rotation.opener ?? [])].some((s) =>
-      s.actions.some((a) => a.shard)
+      hasShard(s.actions)
     ),
     members,
     normalStrings,

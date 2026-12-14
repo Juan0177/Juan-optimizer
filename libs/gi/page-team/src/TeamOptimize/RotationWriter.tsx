@@ -72,7 +72,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { ClipboardEvent, ReactNode } from 'react'
 import {
   Fragment,
   startTransition,
@@ -803,6 +803,10 @@ function WriterModal({
       text: string
       opener: string
     }
+    returnGcsim?: {
+      text: string
+      paste?: { field: 'loop' | 'opener'; before: string; after: string }
+    }
   }>()
   const isDraft = changed || (openerShown ? openerText : '') !== savedOpener
   const revert = () => {
@@ -829,10 +833,31 @@ function WriterModal({
       ? insertWord(openerRef.current, openerText, word, setOpenerText)
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
-  // Import from gcsim: its text, and where a paste into the rotation box would have gone
+  // Import from gcsim: its text, and where a paste into a rotation box would have gone
   const [gcsim, setGcsim] = useState<
-    { text: string; paste?: { before: string; after: string } } | undefined
+    | {
+        text: string
+        paste?: { field: 'loop' | 'opener'; before: string; after: string }
+      }
+    | undefined
   >(() => (takeGcsim?.() ? { text: '' } : undefined))
+  const handleGcsimPaste =
+    (field: 'loop' | 'opener', current: string) =>
+    (e: ClipboardEvent<HTMLTextAreaElement>) => {
+      // (gcsim pasted in, or a share link: shown converted first)
+      const pasted = e.clipboardData.getData('text')
+      if (!looksLikeGcsim(pasted) && !gcsimLinkOf(pasted)) return
+      e.preventDefault()
+      const { selectionStart, selectionEnd } = e.currentTarget
+      setGcsim({
+        text: pasted,
+        paste: {
+          field,
+          before: current.slice(0, selectionStart),
+          after: current.slice(selectionEnd),
+        },
+      })
+    }
   const [timing, setTiming] = useState(() =>
     parseTiming(readStored(database, timingKey(rid)))
   )
@@ -842,7 +867,9 @@ function WriterModal({
   )
   const deferredFrameData = useDeferredValue(frameData)
   const [timingOpen, setTimingOpen] = useState(
-    () => localStorage.getItem(timingOpenKey) === 'on'
+    () =>
+      typeof globalThis.localStorage?.getItem === 'function' &&
+      globalThis.localStorage.getItem(timingOpenKey) === 'on'
   )
   const [inspectorTab, setInspectorTab] = useState<'steps' | 'characters'>(
     'steps'
@@ -851,7 +878,8 @@ function WriterModal({
   const toggleTiming = (force?: boolean) => {
     const next = force ?? !timingOpen
     if (next === timingOpen) return
-    localStorage.setItem(timingOpenKey, next ? 'on' : '')
+    if (typeof globalThis.localStorage?.setItem === 'function')
+      globalThis.localStorage.setItem(timingOpenKey, next ? 'on' : '')
     setTimingOpen(next)
     // (narrow screens: the panel is under the previews, so bring it into view)
     if (next && window.matchMedia('(max-width: 899.95px)').matches)
@@ -1666,21 +1694,7 @@ function WriterModal({
                     inputRef={inputRef}
                     active={target === 'loop'}
                     onFocus={() => setTarget('loop')}
-                    onPaste={(e) => {
-                      // (gcsim pasted in, or a share link: shown converted first)
-                      const pasted = e.clipboardData.getData('text')
-                      if (!looksLikeGcsim(pasted) && !gcsimLinkOf(pasted))
-                        return
-                      e.preventDefault()
-                      const { selectionStart, selectionEnd } = e.currentTarget
-                      setGcsim({
-                        text: pasted,
-                        paste: {
-                          before: text.slice(0, selectionStart),
-                          after: text.slice(selectionEnd),
-                        },
-                      })
-                    }}
+                    onPaste={handleGcsimPaste('loop', text)}
                   />
                   {openerShown && (
                     <>
@@ -1770,6 +1784,7 @@ function WriterModal({
                         inputRef={openerRef}
                         active={target === 'opener'}
                         onFocus={() => setTarget('opener')}
+                        onPaste={handleGcsimPaste('opener', openerText)}
                       />
                     </>
                   )}
@@ -1845,14 +1860,17 @@ function WriterModal({
                     onPasteAsWritten={
                       gcsim.paste &&
                       (() => {
-                        const { before, after } = gcsim.paste!
-                        setText(`${before}${gcsim.text}${after}`)
+                        const { field, before, after } = gcsim.paste!
+                        const next = `${before}${gcsim.text}${after}`
+                        if (field === 'opener') setOpenerText(next)
+                        else setText(next)
                         setGcsim(undefined)
                         // (the caret after what was pasted, as a paste leaves it)
                         const at = before.length + gcsim.text.length
+                        const box = field === 'opener' ? openerRef : inputRef
                         requestAnimationFrame(() => {
-                          inputRef.current?.focus()
-                          inputRef.current?.setSelectionRange(at, at)
+                          box.current?.focus()
+                          box.current?.setSelectionRange(at, at)
                         })
                       })
                     }
@@ -1866,6 +1884,7 @@ function WriterModal({
                     newTeam={{
                       everyone,
                       onNewTeam: (characters, script) => {
+                        const prev = gcsim
                         setGcsim(undefined)
                         setNewTeam({
                           characters,
@@ -1873,6 +1892,7 @@ function WriterModal({
                             const c = gcsimRotation(script, members)
                             return { text: c.rotation, opener: c.opener }
                           },
+                          returnGcsim: { text: script, paste: prev?.paste },
                         })
                       },
                     }}
@@ -1885,7 +1905,11 @@ function WriterModal({
                     names={everyone}
                     kqm={!!kqm}
                     rotationFor={newTeam.rotationFor}
-                    onClose={() => setNewTeam(undefined)}
+                    onClose={() => {
+                      const back = newTeam.returnGcsim
+                      setNewTeam(undefined)
+                      if (back) setGcsim(back)
+                    }}
                     onCreated={() => {
                       setNewTeam(undefined)
                       onClose()

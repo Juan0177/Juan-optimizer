@@ -65,6 +65,29 @@ export function toSteps(
 ): Step[] {
   const steps: Step[] = []
   let waits: string[] = []
+  let lastMember: RotationMember | undefined
+  const flushWaits = (fallback?: RotationMember) => {
+    if (!waits.length) return
+    const step = steps.at(-1)
+    if (step && 'words' in step) {
+      for (const w of waits) pushWord(step.words, w)
+      waits = []
+    } else if (fallback) {
+      steps.push({ member: fallback, words: waits })
+      lastMember = fallback
+      waits = []
+    }
+  }
+  const firstMember = (list: readonly Item[]): RotationMember | undefined => {
+    for (const it of list) {
+      if (it.kind === 'act' || it.kind === 'check') return it.member
+      if (it.kind === 'cond') {
+        const m = firstMember(it.ready) ?? firstMember(it.otherwise)
+        if (m) return m
+      }
+    }
+    return undefined
+  }
   const add = (member: RotationMember, words: string[], joinNormals = true) => {
     let step = steps.at(-1)
     if (!step || !('words' in step) || step.member !== member) {
@@ -72,6 +95,7 @@ export function toSteps(
       waits = []
       steps.push(step)
     }
+    lastMember = member
     for (const word of words) {
       if (joinNormals) pushWord(step.words, word)
       else step.words.push(word)
@@ -116,12 +140,14 @@ export function toSteps(
       return
     }
     if (item.kind === 'cond') {
-      const by = [...steps].reverse().find((s) => s.member)?.member ?? waitBy
+      const by = lastMember ?? waitBy
+      flushWaits(by ?? firstMember([item]) ?? firstMember(items.slice(i + 1)))
       const then = textOf(toSteps(item.ready, note, by), false)
       const otherwise = textOf(toSteps(item.otherwise, note, by), false)
-      steps.push({
-        block: `{${item.loop ? 'while' : 'if'} ${item.text}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
-      })
+      if (then || otherwise)
+        steps.push({
+          block: `{${item.loop ? 'while' : 'if'} ${item.text}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+        })
       return
     }
     const group = checkWord(item)
@@ -129,8 +155,8 @@ export function toSteps(
       add(item.member, [group], false)
       return
     }
-    const played = (items: Item[]) =>
-      items.flatMap((it) =>
+    const played = (list: Item[]) =>
+      list.flatMap((it) =>
         it.kind === 'act'
           ? it.tokens
               .filter((t) => !t.endsWith('?'))
@@ -139,7 +165,8 @@ export function toSteps(
             ? [it.token]
             : ['check']
       )
-    const what = item.action === 'Q' ? 'Burst' : 'Skill'
+    const hasBlocks = (list: Item[]) =>
+      list.some((it) => it.kind === 'check' || it.kind === 'cond')
     // nothing while ready, then that Skill or Burst ("if !.x.burst.ready { x attack; } x burst;"):
     // exactly "[Q? : N1 Q]"
     const next = items[i + 1]
@@ -158,13 +185,20 @@ export function toSteps(
       taken.add(i + 1)
       return
     }
+    const by = lastMember ?? waitBy
+    const waitOwner = () =>
+      by ?? firstMember([item]) ?? firstMember(items.slice(i + 1))
     // nothing while ready ("if !.x.burst.ready { x attack; }"): a block on the check, read as it
     // plays
     if (!played(item.ready).length) {
-      if (played(item.otherwise).length)
-        steps.push({
-          block: `{if !${readyField(item)}: ${textOf(toSteps(item.otherwise, note), false)}}`,
-        })
+      if (played(item.otherwise).length) {
+        flushWaits(waitOwner())
+        const otherwise = textOf(toSteps(item.otherwise, note, by), false)
+        if (otherwise)
+          steps.push({
+            block: `{if !${readyField(item)}: ${otherwise}}`,
+          })
+      }
       return
     }
     // a check whose branch others play too: the branch, its Skill or Burst only when ready
@@ -181,48 +215,37 @@ export function toSteps(
         tokens: it.tokens.map((t, k) => (k === at ? `${t}?` : t)),
       }
     })
-    // (exact when "else" is the branch without that Skill or Burst: "{ x skill, burst } else { x skill }")
+    // (exact when "else" is the branch without that Skill or Burst, with no nested blocks to collide)
     const exact =
-      marked && played(ready).join(',') === played(item.otherwise).join(',')
+      marked &&
+      !hasBlocks(ready) &&
+      !hasBlocks(item.otherwise) &&
+      played(ready).join(',') === played(item.otherwise).join(',')
     // else a block of steps, decided by that Skill or Burst ("{Xiangling Q? -> Bennett E | Bennett
     // N1}"): exact when it is played in the branch with no other "?" before it
     if (!exact && marked && gateFirst(ready)) {
-      const then = textOf(toSteps(ready, note), false)
-      const otherwise = textOf(toSteps(item.otherwise, note), false)
-      steps.push({ block: `{${then}${otherwise ? ` | ${otherwise}` : ''}}` })
+      flushWaits(waitOwner())
+      const then = textOf(toSteps(ready, note, by), false)
+      const otherwise = textOf(toSteps(item.otherwise, note, by), false)
+      if (then || otherwise)
+        steps.push({ block: `{${then}${otherwise ? ` | ${otherwise}` : ''}}` })
       return
     }
     // (no gate to mark: a block on the check itself, its branches as written)
     if (!exact) {
-      const then = textOf(toSteps(item.ready, note), false)
-      const otherwise = textOf(toSteps(item.otherwise, note), false)
-      steps.push({
-        block: `{if ${readyField(item)}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
-      })
+      flushWaits(waitOwner())
+      const then = textOf(toSteps(item.ready, note, by), false)
+      const otherwise = textOf(toSteps(item.otherwise, note, by), false)
+      if (then || otherwise)
+        steps.push({
+          block: `{if ${readyField(item)}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+        })
       return
     }
-    const elseIf =
-      !exact &&
-      item.otherwise.length > 0 &&
-      item.otherwise.every((it) => it.kind === 'check')
-    if (!exact)
-      note(
-        item.line,
-        `${item.member.name}'s ${what} check spans other actions: its branch is played with ${item.action}?${
-          !item.otherwise.length
-            ? ''
-            : elseIf
-              ? ', then the "else if" as its own check'
-              : ' and its "else" left out'
-        }`
-      )
-    for (const step of toSteps(
-      elseIf ? [...ready, ...item.otherwise] : ready,
-      note
-    ))
-      addStep(step)
+    for (const step of toSteps(ready, note, by)) addStep(step)
   })
-  if (waits.length && waitBy) steps.push({ member: waitBy, words: waits })
+  if (waits.length && (lastMember ?? waitBy))
+    steps.push({ member: (lastMember ?? waitBy)!, words: waits })
   return steps
 }
 

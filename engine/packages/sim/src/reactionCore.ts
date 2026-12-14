@@ -4,6 +4,7 @@ import { icdTracker } from './reactionIcd'
 import type { Attack, Mod, ReactionOptions } from './reactionTables'
 import {
   FRZ_DECAY_CAP,
+  FRZ_DELTA,
   INNATE_DURABILITY,
   MOD_ELEMENT,
   MODS,
@@ -269,6 +270,65 @@ export function createReactionCore({
     )[a.element]
     if (m) attachNormal(m, a.dur, a.hit.characterKey)
   }
+  /** Read-only check whether an enemy aura is present `dt` frames ahead, without mutating gauges */
+  const peekAura = (
+    element: string,
+    dt: number,
+    hitlag: number,
+    burningActive: boolean
+  ): boolean => {
+    if (element === innateAura) return true
+    const steps = Math.max(0, Math.min(7200, dt - hitlag))
+    const left = (m: Mod): boolean => {
+      if (m === 'frozen') {
+        let f = memberAura('frozen')
+        let r = decay.frozen
+        for (let k = 0; k < steps && f > ZERO; k++) {
+          r += FRZ_DELTA
+          f -= r
+        }
+        return f > ZERO
+      }
+      if (m === 'burning')
+        return (
+          aura('burning') > ZERO &&
+          (!burningActive ||
+            memberAura('burningFuel') - decay.burningFuel * steps > ZERO)
+        )
+      if (m === 'dendro' || m === 'quicken') {
+        const a = memberAura(m)
+        if (a <= ZERO) return false
+        const fuel = memberAura('burningFuel')
+        if (fuel > ZERO) {
+          if (burningActive && fuel - decay.burningFuel * steps <= ZERO)
+            return false
+          const rate =
+            m === 'dendro'
+              ? Math.max(decay.burningFuel, decay[m] * 2)
+              : decay.burningFuel
+          return a - rate * steps > ZERO
+        }
+        return a - decay[m] * steps > ZERO
+      }
+      const a = memberAura(m)
+      return a > ZERO && a - decay[m] * steps > ZERO
+    }
+    switch (element) {
+      case 'pyro':
+        return left('pyro') || left('burning')
+      case 'dendro':
+        return left('dendro') || left('burningFuel')
+      case 'hydro':
+      case 'electro':
+      case 'cryo':
+      case 'quicken':
+      case 'frozen':
+      case 'burning':
+        return left(element)
+      default:
+        return false
+    }
+  }
 
   return {
     lunarCharged,
@@ -307,6 +367,7 @@ export function createReactionCore({
     trySpread,
     blunt,
     attachOrRefill,
+    peekAura,
   }
 }
 

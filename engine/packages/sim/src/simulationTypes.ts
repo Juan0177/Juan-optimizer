@@ -23,6 +23,8 @@ export interface RotationReactions {
     t: number,
     priority?: readonly HitElement[]
   ) => HitElement | undefined
+  /** Read-only check for an enemy aura at `t` (pyro, hydro, electro, cryo, dendro, quicken, frozen, burning) */
+  hasAuraAt?: (t: number, element: string) => boolean
   moondriftsAt?: (t: number) => number
   burningAt?: (t: number) => boolean
   frozenAt?: (t: number) => boolean

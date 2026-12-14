@@ -51,6 +51,21 @@ describe('swapRotationMembers', () => {
       )
     ).toBe('Odette E E -> Mitya E -> Varesa E Q N1 P -> Odette')
   })
+  it("keeps a block's branches in place when one is left with no steps", () => {
+    const text = swapRotationMembers(
+      '{if .mitya.burst.ready: Mitya Q | Odette E} -> Sandrone E N5 -> Sandrone',
+      members,
+      [{ from: 'Mitya', name: 'Bennett' }]
+    )
+    expect(text).toBe(
+      '{if .mitya.burst.ready: | Odette E} -> Sandrone E N5 -> Sandrone'
+    )
+    // (Odette's Skill still plays only when the condition does not hold)
+    const read = parseRotation(text, members)
+    expect(read.warnings).toEqual([])
+    const odette = read.steps.find((s) => s.characterKey === 'Odette')!
+    expect(odette.actions[0].blocks?.[0].branch).toBe('else')
+  })
   it("only leaves out the member's steps without a part (an opener's setup)", () => {
     expect(
       swapRotationMembers('Mitya E -> Odette E', members, [

@@ -13,8 +13,11 @@ import {
 import { createInstance } from 'i18next'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GcsimImportDialog } from './GcsimImport'
+import { NewRotationTeamDialog } from './NewRotationTeam'
+import { RotationCode } from './RotationCode'
 import { useRotationWriter } from './RotationWriter'
 import { replayTeam } from './tests/replayTeam'
 
@@ -203,6 +206,132 @@ describe('Import from gcsim', () => {
     ).toHaveProperty('disabled', true)
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('debounces typed share links, clears loaded banner on edit, deduplicates outsiders, and flags unknown names', async () => {
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ config: 'bennett burst;' }))
+    )
+    vi.stubGlobal('fetch', fetch)
+    await renderDialog({
+      newTeam: {
+        everyone: [
+          ...names,
+          { characterKey: 'Yelan', name: 'Yelan' },
+          { characterKey: 'RaidenShogun', name: 'Raiden Shogun' },
+        ],
+        onNewTeam: vi.fn(),
+      },
+    })
+    const box = screen.getByRole('textbox', { name: 'gcsim' })
+    fireEvent.change(box, { target: { value: 'https://gcsim.app/sh/a' } })
+    fireEvent.change(box, { target: { value: 'https://gcsim.app/sh/ab' } })
+    fireEvent.change(box, { target: { value: 'https://gcsim.app/sh/abc123' } })
+    await waitFor(() =>
+      expect(
+        screen.getByText('The config from gcsim.app, loaded into the box')
+      ).toBeTruthy()
+    )
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    // Editing the loaded config clears the stale loaded banner
+    fireEvent.change(box, {
+      target: { value: 'raiden skill; ei burst; bennett burst;' },
+    })
+    await waitFor(() =>
+      expect(
+        screen.queryByText('The config from gcsim.app, loaded into the box')
+      ).toBeNull()
+    )
+    // Duplicate aliases for the same outsider appear once in the notice
+    expect(screen.getByText('Raiden Shogun isn’t in this team')).toBeTruthy()
+
+    // Unknown outsider inside while 1 must not show "All of it was read as written."
+    fireEvent.change(box, {
+      target: { value: 'while 1 { foo skill; bennett burst; }' },
+    })
+    await waitFor(() => expect(preview('Rotation')).toBe('Bennett Q'))
+    expect(screen.queryByText('All of it was read as written.')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('promotes opener-only conversions when using the rotation', async () => {
+    const { onUse } = await renderDialog({
+      initial: 'bennett burst;\nwhile 1 { yelan skill; }',
+    })
+    await waitFor(() =>
+      expect(preview('First rotation only')).toBe('Bennett Q')
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Use this rotation' }))
+    expect(onUse).toHaveBeenCalledWith({
+      rotation: 'Bennett Q',
+      opener: '',
+    })
+  })
+
+  it('renders very large rotations in RotationCode without per-span DOM explosion', () => {
+    const big = 'Bennett E -> Xiangling Q -> '.repeat(900)
+    const { container } = render(
+      <ThemeProvider theme={theme}>
+        <RotationCode
+          value={big}
+          onChange={() => undefined}
+          names={names}
+          label="Big"
+          readOnly
+        />
+      </ThemeProvider>
+    )
+    expect(container.querySelectorAll('span')).toHaveLength(0)
+  })
+
+  it('NewRotationTeamDialog deduplicates Travelers and recovers if team creation throws', async () => {
+    const i18n = await i18nInstance([
+      'TravelerDendro',
+      'TravelerHydro',
+      'Bennett',
+    ])
+    const { database } = replayTeam(['Bennett'], 'Bennett E')
+    database.teams.new = () => {
+      throw new Error('storage full')
+    }
+    const onClose = vi.fn()
+    render(
+      <MemoryRouter>
+        <DatabaseContext.Provider
+          value={{ database, databases: [database], setDatabase: vi.fn() }}
+        >
+          <I18nextProvider i18n={i18n}>
+            <ThemeProvider theme={theme}>
+              <NewRotationTeamDialog
+                characters={['TravelerDendro', 'TravelerHydro', 'Bennett']}
+                team={['Bennett']}
+                names={[
+                  { characterKey: 'TravelerDendro', name: 'Traveler (Dendro)' },
+                  { characterKey: 'TravelerHydro', name: 'Traveler (Hydro)' },
+                  { characterKey: 'Bennett', name: 'Bennett' },
+                ]}
+                kqm={false}
+                rotationFor={() => ({ text: 'Bennett E', opener: '' })}
+                onClose={onClose}
+                onCreated={vi.fn()}
+              />
+            </ThemeProvider>
+          </I18nextProvider>
+        </DatabaseContext.Provider>
+      </MemoryRouter>
+    )
+    expect(screen.getByText('Traveler (Dendro)')).toBeTruthy()
+    expect(screen.queryByText('Traveler (Hydro)')).toBeNull()
+    const submit = screen.getByRole('button', {
+      name: 'Make the team and open it',
+    })
+    fireEvent.click(submit)
+    await screen.findByText('The team could not be made. Try again.')
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty(
+      'disabled',
+      false
+    )
   })
 })
 

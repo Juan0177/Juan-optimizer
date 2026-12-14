@@ -1,7 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { createEnergyPlan } from './energyWait'
 import { holdsGcsim } from './gcsimEval'
-import type { RotationAction, RotationBlockRef } from './parse'
+import type {
+  RotationAction,
+  RotationActionKind,
+  RotationBlockRef,
+} from './parse'
 import { gcsimLookup } from './simConditions'
 import type { SimCore } from './simCore'
 import type { SimTimeline } from './simTimeline'
@@ -44,6 +48,35 @@ export function createBlockPlay<C>(
   }
   const inBlock = (item: Item | undefined, id: number) =>
     !!item?.action.blocks?.some((b) => b.id === id)
+  const clearOutside = (keep: Set<number>) => {
+    for (const id of new Set([
+      ...decided.keys(),
+      ...rounds.keys(),
+      ...since.keys(),
+      ...latest.keys(),
+    ]))
+      if (!keep.has(id)) {
+        decided.delete(id)
+        rounds.delete(id)
+        since.delete(id)
+        latest.delete(id)
+      }
+  }
+  /** Whether any item after `i` inside `id` can still play in this round (not already rejected) */
+  const hasRemaining = (list: readonly Item[], i: number, id: number) => {
+    for (let j = i + 1; j < list.length; j++) {
+      const refs = list[j].action.blocks
+      if (!refs?.some((b) => b.id === id)) return false
+      if (
+        refs.every((b) => {
+          const d = decided.get(b.id)
+          return d === undefined || d === b.branch
+        })
+      )
+        return true
+    }
+    return false
+  }
   /** Whether the item at `i` plays: each of its blocks decided (at `t`) as its part */
   const plays = (list: readonly Item[], i: number, t: number, context: C) => {
     for (const ref of list[i].action.blocks ?? []) {
@@ -65,6 +98,7 @@ export function createBlockPlay<C>(
   }
   return {
     plays,
+    isThen: (id: number) => decided.get(id) === 'then',
     /**
      * The play reaches the item at `i` of `list` (not an alternative's; `round`: a "while" block's
      * next round, its decision kept): the blocks it left are forgotten
@@ -77,19 +111,20 @@ export function createBlockPlay<C>(
         latest.clear()
         lastList = list
       }
-      const inside = new Set(list[i].action.blocks?.map((b) => b.id))
-      for (const id of [...decided.keys()])
-        if (!inside.has(id)) {
-          decided.delete(id)
-          rounds.delete(id)
-          since.delete(id)
-          latest.delete(id)
-        }
+      clearOutside(new Set(list[i].action.blocks?.map((b) => b.id)))
     },
-    /** The first item from `from` that plays, its blocks decided at `t` (none: past the list's end) */
-    next(list: readonly Item[], from: number, t: number, context: C) {
-      for (let j = from; j < list.length; j++)
+    /** The first item from `from` that plays, its blocks decided at `t` (bounded to `within` if set) */
+    next(
+      list: readonly Item[],
+      from: number,
+      t: number,
+      context: C,
+      within?: number
+    ) {
+      for (let j = from; j < list.length; j++) {
+        if (within !== undefined && !inBlock(list[j], within)) return undefined
         if (plays(list, j, t, context)) return list[j]
+      }
       return undefined
     },
     /**
@@ -100,7 +135,7 @@ export function createBlockPlay<C>(
       const refs = list[i].action.blocks ?? []
       for (let k = refs.length - 1; k >= 0; k--) {
         const ref = refs[k]
-        if (!ref.loop || inBlock(list[i + 1], ref.id)) continue
+        if (!ref.loop || hasRemaining(list, i, ref.id)) continue
         if (decided.get(ref.id) !== 'then') continue
         const n = (rounds.get(ref.id) ?? 0) + 1
         if (n === 1) since.set(ref.id, t)
@@ -112,17 +147,19 @@ export function createBlockPlay<C>(
           t - (since.get(ref.id) ?? t) > MOST_LOOP_FRAMES
         ) {
           capped(ref, still)
+          decided.set(ref.id, 'else')
           continue
         }
         latest.set(ref.id, t)
-        if (!holds(ref, t, context)) continue
+        if (!holds(ref, t, context)) {
+          decided.set(ref.id, 'else')
+          continue
+        }
         rounds.set(ref.id, n)
         let start = i
         while (start > 0 && inBlock(list[start - 1], ref.id)) start--
-        // (a new round: the blocks inside it decided again)
-        const kept = new Set(refs.slice(0, k + 1).map((r) => r.id))
-        for (const id of [...decided.keys()])
-          if (!kept.has(id)) decided.delete(id)
+        // (a new round: inner blocks' decisions and loop counters reset)
+        clearOutside(new Set(refs.slice(0, k + 1).map((r) => r.id)))
         return start
       }
       return undefined
@@ -138,6 +175,9 @@ export function blockGate(deps: {
   actionReadyAt: SimCore['actionReadyAt']
   actions: SimulationResult['actions']
   bounds: number[]
+  current?: () =>
+    | { characterKey: CharacterKey; kind?: RotationActionKind; text: string }
+    | undefined
   energy: ReturnType<typeof createEnergyPlan>
   kits: NonNullable<SimulationRequest['kits']>
   notes: SimTimeline['notes']
@@ -151,6 +191,8 @@ export function blockGate(deps: {
     t: number,
     { opener, r }: { opener: boolean; r: number }
   ) => {
+    const cur = deps.current?.()
+    const extra = cur?.characterKey === ck && cur.kind === 'burst' ? 1 : 0
     const ready =
       !(
         lead.kind === 'burst' &&
@@ -158,7 +200,7 @@ export function blockGate(deps: {
           (lead.onlyShort && !deps.kits[ck]?.shortBurstVariant))
       ) &&
       deps.actionReadyAt(ck, lead, t) <= t &&
-      !deps.energy.skips(ck, lead, deps.actions, false)
+      !deps.energy.skips(ck, lead, deps.actions, false, extra)
     if (ready) return true
     if (lead.kind === 'skill')
       deps.optionalSkills.push({
@@ -184,15 +226,23 @@ export function blockGate(deps: {
 
 /** A block's gcsim condition, read in the fight at `t`: fields it can't read count as 0, noted */
 export function blockCondition(
-  deps: Parameters<typeof gcsimLookup>[1] & {
+  deps: Omit<Parameters<typeof gcsimLookup>[1], 'opener'> & {
     notes: SimTimeline['notes']
     noted: (r: number) => boolean
   }
 ) {
-  return (ref: RotationBlockRef, t: number, { r }: { r: number }) => {
+  return (
+    ref: RotationBlockRef,
+    t: number,
+    { opener, r }: { opener: boolean; r: number }
+  ) => {
     if (!ref.cond) return false
     const unknown = new Set<string>()
-    const holds = holdsGcsim(ref.cond, gcsimLookup(t, deps), unknown)
+    const holds = holdsGcsim(
+      ref.cond,
+      gcsimLookup(t, { ...deps, opener }),
+      unknown
+    )
     if (unknown.size && deps.noted(r))
       deps.notes.add(
         `"${ref.condText}": ${[...unknown].join(', ')} not read in the simulation (taken as 0).`
@@ -208,21 +258,22 @@ type Context = { opener: boolean; r: number }
  * block's rounds (`wrap`: the play of one action, then where it goes on)
  */
 export function createRotationBlocks(
-  deps: Parameters<typeof blockGate>[0] &
-    Parameters<typeof blockCondition>[0] & { warnings: string[] }
+  deps: Omit<Parameters<typeof blockGate>[0], 'current'> &
+    Omit<Parameters<typeof blockCondition>[0], 'current'> & {
+      warnings: string[]
+    }
 ) {
   /** The action playing while its earliest cancel decides what follows */
   let current: Item | undefined
+  const currentInfo = () =>
+    current && {
+      characterKey: current.characterKey,
+      kind: current.action.kind,
+      text: current.action.text,
+    }
   const blocks = createBlockPlay<Context>(
-    blockGate(deps),
-    blockCondition({
-      ...deps,
-      current: () =>
-        current && {
-          characterKey: current.characterKey,
-          text: current.action.text,
-        },
-    }),
+    blockGate({ ...deps, current: currentInfo }),
+    blockCondition({ ...deps, current: currentInfo }),
     (ref, still) =>
       deps.warnings.push(
         still
@@ -236,6 +287,9 @@ export function createRotationBlocks(
   let roundStart: number | undefined
   return {
     plays: blocks.plays,
+    needsLookahead: (list: readonly Item[], i: number) =>
+      !!list[i].action.blocks?.some((b) => b.loop) ||
+      !!list[i + 1]?.action.blocks,
     enter(list: readonly Item[], i: number) {
       blocks.enter(list, i, i === roundStart)
       roundStart = undefined
@@ -257,6 +311,18 @@ export function createRotationBlocks(
         return {
           item: (blocks.next(list, round, t, context) as I) ?? list[round],
         }
+      const loops = (list[i].action.blocks ?? []).filter(
+        (b) => b.loop && blocks.isThen(b.id)
+      )
+      for (let k = loops.length - 1; k >= 0; k--) {
+        const inner = blocks.next(list, i + 1, t, context, loops[k].id)
+        if (inner) return { item: inner as I }
+        round = blocks.again(list, i, t, context)
+        if (round !== undefined)
+          return {
+            item: (blocks.next(list, round, t, context) as I) ?? list[round],
+          }
+      }
       if (list[i + 1]?.action.blocks)
         return { item: (blocks.next(list, i + 1, t, context) as I) ?? after }
       return undefined

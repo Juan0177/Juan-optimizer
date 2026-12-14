@@ -1,9 +1,8 @@
 import {
   type RotationMember,
-  type RotationSpan,
   rotationSpans,
 } from '@genshin-optimizer/engine/sim'
-import { alpha, Box, type Theme } from '@mui/material'
+import { alpha, Box, useTheme } from '@mui/material'
 import {
   type ChangeEvent,
   type ClipboardEvent,
@@ -40,34 +39,15 @@ const CODE = {
   tabSize: 2,
 } as const
 
-/** A piece's colour: names in their member's colour, the rest quieter around the actions */
-function spanSx(theme: Theme, span: RotationSpan) {
-  switch (span.kind) {
-    case 'member':
-      return {
-        color: span.characterKey
-          ? laneColor(theme, span.characterKey)
-          : theme.palette.text.primary,
-      }
-    case 'separator':
-      return { color: alpha(theme.palette.text.primary, 0.32) }
-    case 'wait':
-      return { color: alpha(theme.palette.text.primary, 0.55) }
-    case 'note':
-      // (no italic: the text area under it is upright, and italic glyphs can be wider)
-      return { color: alpha(theme.palette.text.primary, 0.4) }
-    case 'condition':
-      return { color: theme.palette.info.main }
-    case 'unknown':
-      return {
-        color: theme.palette.warning.main,
-        textDecoration: 'underline wavy',
-        textDecorationColor: alpha(theme.palette.warning.main, 0.7),
-        textUnderlineOffset: '4px',
-      }
-    default:
-      return { color: theme.palette.text.primary }
-  }
+/** Above this length, render plain text instead of thousands of coloured spans */
+const MAX_HIGHLIGHT_CHARS = 15_000
+
+const SPAN_CLASS: Record<string, string | undefined> = {
+  separator: 'rc-sep',
+  wait: 'rc-wait',
+  note: 'rc-note',
+  condition: 'rc-cond',
+  unknown: 'rc-unk',
 }
 
 /**
@@ -104,28 +84,57 @@ export function RotationCode({
   /** Shown to read and copy, not to type in (a preview) */
   readOnly?: boolean
 }) {
-  const spans = useMemo(() => rotationSpans(value, names), [value, names])
+  const theme = useTheme()
+  const memberColors = useMemo(
+    () =>
+      new Map(
+        names.map((n) => [n.characterKey, laneColor(theme, n.characterKey)])
+      ),
+    [theme, names]
+  )
+  const spans = useMemo(
+    () =>
+      value.length > MAX_HIGHLIGHT_CHARS
+        ? undefined
+        : rotationSpans(value, names),
+    [value, names]
+  )
   const painted = useMemo(() => {
+    if (!spans) return `${value}\u200B`
     const out: ReactNode[] = []
     let at = 0
     for (const span of spans) {
       if (span.from > at) out.push(value.slice(at, span.from))
-      out.push(
-        <Box
-          key={span.from}
-          component="span"
-          sx={(theme) => spanSx(theme, span)}
-        >
-          {value.slice(span.from, span.to)}
-        </Box>
-      )
+      const slice = value.slice(span.from, span.to)
+      if (span.kind === 'member') {
+        const color = span.characterKey
+          ? (memberColors.get(span.characterKey) ??
+            laneColor(theme, span.characterKey))
+          : undefined
+        out.push(
+          <span key={span.from} style={color ? { color } : undefined}>
+            {slice}
+          </span>
+        )
+      } else {
+        const className = SPAN_CLASS[span.kind]
+        out.push(
+          className ? (
+            <span key={span.from} className={className}>
+              {slice}
+            </span>
+          ) : (
+            slice
+          )
+        )
+      }
       at = span.to
     }
     if (at < value.length) out.push(value.slice(at))
     // (a last empty line still takes its height)
-    out.push('​')
+    out.push('\u200B')
     return out
-  }, [spans, value])
+  }, [spans, value, memberColors, theme])
   return (
     <Box
       sx={(theme) => ({
@@ -145,13 +154,24 @@ export function RotationCode({
     >
       <Box
         aria-hidden
-        sx={{
+        sx={(t) => ({
           ...CODE,
           minHeight: `calc(${minRows} * ${CODE.lineHeight}em + 20px)`,
           color: 'text.primary',
           pointerEvents: 'none',
           userSelect: 'none',
-        }}
+          '& .rc-sep': { color: alpha(t.palette.text.primary, 0.32) },
+          '& .rc-wait': { color: alpha(t.palette.text.primary, 0.55) },
+          // (no italic: the text area under it is upright, and italic glyphs can be wider)
+          '& .rc-note': { color: alpha(t.palette.text.primary, 0.4) },
+          '& .rc-cond': { color: t.palette.info.main },
+          '& .rc-unk': {
+            color: t.palette.warning.main,
+            textDecoration: 'underline wavy',
+            textDecorationColor: alpha(t.palette.warning.main, 0.7),
+            textUnderlineOffset: '4px',
+          },
+        })}
       >
         {painted}
       </Box>

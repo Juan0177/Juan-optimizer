@@ -37,6 +37,12 @@ export const shortText = (e: GcsimExpr) => {
   return text.length > 60 ? `${text.slice(0, 57)}…` : text
 }
 
+/** The most times one gcsim action repeat (":N") is expanded (guards against huge allocations) */
+const MOST_REPEAT = 100
+
+const finiteNonNeg = (v: number | undefined) =>
+  v !== undefined && Number.isFinite(v) && v >= 0 ? v : undefined
+
 /** One gcsim action as the writer's words ("attack:3" N3, "skill[hold=1]" hE) */
 export function actionWords(
   action: GcsimAction,
@@ -44,7 +50,11 @@ export function actionWords(
   value: (e: GcsimExpr) => number | undefined,
   note: Note
 ): string[] {
-  const { verb, count, line } = action
+  const { verb, line } = action
+  const rawCount = action.count
+  const count = Math.min(rawCount, MOST_REPEAT)
+  if (rawCount > MOST_REPEAT && verb !== 'wait' && verb !== 'delay')
+    note(line, `${member.name}: ${verb}:${rawCount} capped at ${MOST_REPEAT}`)
   const key = member.characterKey
   const said = `${verb}[${Object.entries(action.params)
     .map(([k, v]) => `${k}=${shortText(v)}`)
@@ -62,7 +72,9 @@ export function actionWords(
       const x = value(v.right)
       params.set(
         k,
-        x === undefined ? undefined : Math.max(0, Math.min(1, 1 - x))
+        x === undefined || !Number.isFinite(x)
+          ? undefined
+          : Math.max(0, Math.min(1, 1 - x))
       )
     } else params.set(k, value(v))
   }
@@ -74,19 +86,24 @@ export function actionWords(
   const has = (k: string) => params.has(k)
   let tokens: string[]
   switch (verb) {
-    case 'attack':
+    case 'attack': {
       if (!count) return []
-      tokens = [`N${Math.min(count, MOST_NORMALS)}`]
-      if (count > MOST_NORMALS)
-        tokens.push(`N${Math.min(count - MOST_NORMALS, MOST_NORMALS)}`)
-      if (params.get('movement') !== undefined)
-        tokens[0] += `[movement=${take('movement')}]`
+      tokens = []
+      for (let rem = count; rem > 0; ) {
+        const n = Math.min(rem, MOST_NORMALS)
+        tokens.push(`N${n}`)
+        rem -= n
+      }
       break
+    }
     case 'skill': {
       let word = 'E'
       if (has('counter')) {
-        const stacks = Math.max(0, Math.min(2, take('counter') ?? 0))
-        word = stacks ? `hE[stacks=${stacks}]` : 'E'
+        const stacks = Math.max(
+          0,
+          Math.min(2, finiteNonNeg(take('counter')) ?? 0)
+        )
+        word = stacks ? `hE[stacks=${Math.round(stacks)}]` : 'E'
       } else if (has('short_hold') && take('short_hold')) {
         word = key === 'Kirara' ? 'hE[short]' : 'hE'
         if (key !== 'Kirara')
@@ -106,24 +123,34 @@ export function actionWords(
     case 'charge': {
       let word = 'CA'
       if (key === 'Mavuika' && (has('hold') || has('final'))) {
-        const hold = take('hold')
+        const hold = finiteNonNeg(take('hold'))
         const spins = hold ? Math.max(1, Math.round(hold / 45)) : 0
         word = `C${spins || ''}${take('final') ? 'F' : ''}` || 'CA'
         if (word === 'C') word = 'CA'
       } else if (key === 'Sandrone' && has('frames')) {
-        const frames = take('frames') ?? 180
+        const frames = finiteNonNeg(take('frames')) ?? 180
         word = `CA[beams=${Math.max(1, Math.min(6, Math.floor(frames / 60)))}]`
-      } else if (has('beams')) word = `CA[beams=${take('beams')}]`
+      } else if (has('beams')) {
+        const beams = finiteNonNeg(take('beams'))
+        if (beams !== undefined) word = `CA[beams=${Math.round(beams)}]`
+        else
+          note(line, `${member.name}: ${said} played as a plain Charged Attack`)
+      }
       if (has('early_cancel') && take('early_cancel')) word += '[cancel]'
       tokens = Array(count).fill(word)
       break
     }
     case 'aim': {
       let word = 'CA'
-      if (has('bullets')) word = `CA[bullets=${take('bullets')}]`
+      if (has('bullets')) {
+        const bullets = finiteNonNeg(take('bullets'))
+        if (bullets !== undefined) word = `CA[bullets=${Math.round(bullets)}]`
+        else
+          note(line, `${member.name}: ${said} played as a plain Charged Attack`)
+      }
       if (has('weakspot') && take('weakspot')) word += '[weakspot]'
       if (has('hold')) {
-        const level = take('hold')
+        const level = finiteNonNeg(take('hold'))
         if (level !== undefined && level < 2)
           note(
             line,
@@ -139,7 +166,7 @@ export function actionWords(
       if (key === 'Alhaitham' && has('short') && take('short'))
         word += '[short]'
       if (has('collision')) {
-        const share = take('collision')
+        const share = finiteNonNeg(take('collision'))
         if (share)
           word +=
             share >= 1 ? '[collision]' : `[collision=${+share.toFixed(2)}]`
@@ -149,8 +176,11 @@ export function actionWords(
     }
     case 'dash': {
       let word = 'D'
-      if (key === 'TravelerHydro' && has('pickup_droplets'))
-        word = `D[pickup=${take('pickup_droplets')}]`
+      if (key === 'TravelerHydro' && has('pickup_droplets')) {
+        const pickup = finiteNonNeg(take('pickup_droplets'))
+        if (pickup !== undefined) word = `D[pickup=${Math.round(pickup)}]`
+        else note(line, `${member.name}: ${said} played as a plain Dash`)
+      }
       tokens = Array(count).fill(word)
       break
     }
@@ -158,8 +188,13 @@ export function actionWords(
       tokens = Array(count).fill('J')
       break
     case 'walk': {
-      const frames = has('f') ? take('f') : undefined
-      tokens = Array(count).fill(frames ? `WK${Math.round(frames)}f` : 'WK')
+      const raw = has('f') ? take('f') : undefined
+      const frames = finiteNonNeg(raw)
+      if (has('f') && frames === undefined)
+        note(line, `${member.name}: ${said} played as WK`)
+      tokens = Array(count).fill(
+        frames && frames > 0 ? `WK${Math.max(1, Math.round(frames))}f` : 'WK'
+      )
       break
     }
     case 'swap':
@@ -167,8 +202,13 @@ export function actionWords(
       break
     case 'wait':
     case 'delay': {
-      const frames = has('f') ? take('f') : count
-      tokens = frames ? [`W${Math.round(frames)}f`] : []
+      const raw = has('f') ? take('f') : rawCount
+      const frames = finiteNonNeg(raw)
+      if (frames === undefined) {
+        note(line, `${member.name}: ${said}: left out`)
+        return []
+      }
+      tokens = frames > 0 ? [`W${Math.max(1, Math.round(frames))}f`] : []
       break
     }
     default:
@@ -176,9 +216,12 @@ export function actionWords(
       return []
   }
   // (a movement after any action, as the writer reads it)
-  const movement = take('movement')
-  if (verb !== 'attack' && movement !== undefined)
-    tokens = tokens.map((t) => `${t}[movement=${movement}]`)
+  if (has('movement')) {
+    const movement = finiteNonNeg(take('movement'))
+    if (movement !== undefined)
+      tokens = tokens.map((t) => `${t}[movement=${movement}]`)
+    else note(line, `${member.name}: ${said} played without movement`)
+  }
   const ignored = [...params.keys()].filter((k) => !used.has(k))
   if (ignored.length)
     note(

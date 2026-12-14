@@ -1,7 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMember } from './parse'
 import { writtenParts } from './parse'
-import { blockBars, blockHeaderEnd, blockInside } from './rotationBlocks'
+import {
+  blockBars,
+  blockHeaderEnd,
+  blockInside,
+  MAX_BLOCK_DEPTH,
+} from './rotationBlocks'
 import type { SyntaxNode } from './rotationSyntax'
 import { stepSyntax } from './rotationSyntax'
 
@@ -110,7 +115,8 @@ function joined(s: string, pieces: RotationSpan[]) {
  */
 export function rotationSpans(
   text: string,
-  members: readonly RotationMember[]
+  members: readonly RotationMember[],
+  depth = 0
 ): RotationSpan[] {
   const { s, parts, separators, places } = writtenParts(text, members)
   const spans: RotationSpan[] = separators.map((sep) => ({
@@ -126,24 +132,39 @@ export function rotationSpans(
     if (block && 'inside' in block) {
       if (part.notesTo !== undefined)
         pieces.push({ from: part.from, to: part.notesTo, kind: 'note' })
+      if (depth >= MAX_BLOCK_DEPTH) {
+        pieces.push({ from: at, to: part.to, kind: 'unknown' })
+        spans.push(...joined(s, pieces))
+        continue
+      }
       const open = at + s.slice(at, part.to).indexOf('{')
       const close = at + s.slice(at, part.to).lastIndexOf('}')
       // (its "if …:" / "while …:", then its parts' steps)
       const head = blockHeaderEnd(block.inside) ?? 0
+      const isWhile = /^\s*while\s+/.test(block.inside)
       if (head)
         spans.push({ from: open + 1, to: open + 1 + head, kind: 'condition' })
       const bars = blockBars(block.inside.slice(head)).map(
         (b) => open + 1 + head + b
       )
-      for (const sign of [open, ...bars, close])
+      const maxBars = isWhile ? 0 : 1
+      const validBars = bars.slice(0, maxBars)
+      const cutAt = bars[maxBars] ?? close
+      for (const sign of [open, ...validBars, close])
         spans.push({ from: sign, to: sign + 1, kind: 'separator' })
-      const ends = [open + head, ...bars, close]
+      const ends = [open + head, ...validBars, cutAt]
       for (let k = 0; k + 1 < ends.length; k++) {
         const from = ends[k] + 1
-        for (const sp of rotationSpans(s.slice(from, ends[k + 1]), members))
+        for (const sp of rotationSpans(
+          s.slice(from, ends[k + 1]),
+          members,
+          depth + 1
+        ))
           spans.push({ ...sp, from: sp.from + from, to: sp.to + from })
       }
-      spans.push(...pieces)
+      if (cutAt < close)
+        pieces.push({ from: cutAt, to: close, kind: 'unknown' })
+      spans.push(...joined(s, pieces))
       continue
     }
     if (!head) {
