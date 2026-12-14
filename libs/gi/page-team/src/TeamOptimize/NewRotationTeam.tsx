@@ -317,11 +317,11 @@ export function NewRotationTeamDialog({
                     {nameIn(names, k)}
                   </Typography>
                   <Typography
-                    noWrap
                     sx={{
                       ...type.label,
                       fontSize: 11.5,
-                      maxWidth: '100%',
+                      lineHeight: 1.3,
+                      textAlign: 'center',
                       color: fresh ? 'info.main' : 'text.secondary',
                     }}
                   >

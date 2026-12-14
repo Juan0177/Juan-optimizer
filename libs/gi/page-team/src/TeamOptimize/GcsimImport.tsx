@@ -207,7 +207,9 @@ export function GcsimImportDialog({
               )}
               <GcsimNotes
                 notes={notes}
-                read={!!text.trim() && usable && !notes.length}
+                read={
+                  !!text.trim() && usable && !notes.length && !outsiders.length
+                }
               />
             </Box>
           </Box>
