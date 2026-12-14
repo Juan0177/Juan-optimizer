@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.89.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.89.0) (2026-12-14)
+
+### Improved
+
+- Database backups (Settings → Download or Copy) are about a fifth of the size: each team's saved attacks are written compactly, with nothing left out. Older backups load as before, and Genshin Optimizer still imports the new ones.
+
+### Fixed
+
+- The hit download calls its per-hit damage "Average damage": the expected damage with CRITs counted at their rate, which falls between the Non-CRIT and CRIT damage columns. The Markdown file gives the formula.
+
 ## [v1.88.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.88.2) (2026-12-14)
 
 ### Fixed

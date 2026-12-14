@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.89.0",
+    "date": "2026-12-14",
+    "improved": [
+      "Database backups (Settings → Download or Copy) are about a fifth of the size: each team's saved attacks are written compactly, with nothing left out. Older backups load as before, and Genshin Optimizer still imports the new ones."
+    ],
+    "fixed": [
+      "The hit download calls its per-hit damage \"Average damage\": the expected damage with CRITs counted at their rate, which falls between the Non-CRIT and CRIT damage columns. The Markdown file gives the formula."
+    ]
+  },
+  {
     "version": "1.88.2",
     "date": "2026-12-14",
     "fixed": [
