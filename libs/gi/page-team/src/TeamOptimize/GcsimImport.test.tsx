@@ -162,14 +162,17 @@ describe('the writer with gcsim', () => {
   const written = 'Linnea E -> Columbina E Q -> Illuga Q E -> Zibai E N1 Q N4'
   const SETTLED = { timeout: 20_000 }
 
-  const renderWriter = async () => {
+  const renderWriter = async (opens: 'writer' | 'gcsim' = 'writer') => {
     const i18n = await i18nInstance(keys)
     const { members, teamId, database, setTeamOpt } = replayTeam(keys, written)
     function Editor({ children }: { children?: ReactNode }) {
       const writer = useRotationWriter({ teamId, members, setTeamOpt })
       return (
         <>
-          <button type="button" onClick={writer.openWriter}>
+          <button
+            type="button"
+            onClick={opens === 'gcsim' ? writer.openGcsim : writer.openWriter}
+          >
             Open writer
           </button>
           {writer.element}
@@ -267,12 +270,23 @@ describe('the writer with gcsim', () => {
     expect(document.activeElement).toBe(input)
   }, 60_000)
 
+  it('opens with the writer when the writer is opened importing from gcsim (the start screen)', async () => {
+    await renderWriter('gcsim')
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Import from gcsim',
+    })
+    expect(
+      (
+        within(dialog).getByRole('textbox', {
+          name: 'gcsim',
+        }) as HTMLTextAreaElement
+      ).value
+    ).toBe('')
+  }, 60_000)
+
   it('opens from its button, empty', async () => {
     await renderWriter()
-    fireEvent.click(screen.getByRole('button', { name: 'Start from' }))
-    fireEvent.click(
-      await screen.findByRole('menuitem', { name: /Import from gcsim/ })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Import from gcsim' }))
     const dialog = await screen.findByRole('dialog', {
       name: 'Import from gcsim',
     })

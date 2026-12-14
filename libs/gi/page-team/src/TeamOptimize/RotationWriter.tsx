@@ -55,7 +55,6 @@ import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
-import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -101,7 +100,7 @@ import {
 } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
-import { StartFromButton } from './RotationTemplates'
+import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
 import type { RotationTimingSettings } from './RotationTiming'
@@ -167,6 +166,11 @@ import { energyShownSim } from './useEnergyTimeline'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
+import {
+  GcsimImportButton,
+  SyntaxHelpButton,
+  ToolbarGroup,
+} from './WriterToolbar'
 
 /**
  * "Write rotation": the rotation as players write it ("Zibai E N1 E N4 Q …"), turned into each
@@ -492,6 +496,8 @@ export function useRotationWriter({
     openWriter: openStore.open,
     /** Opens the writer with a template in its boxes (used once the player applies it) */
     openTemplate: openStore.openTemplate,
+    /** Opens the writer importing from gcsim */
+    openGcsim: openStore.openGcsim,
     onApplied: setApplied,
     element,
     /** The tab's saved rotation (`rotationIdOf`) */
@@ -505,6 +511,7 @@ export type RotationWriterHandle = ReturnType<typeof useRotationWriter>
 function writerOpenStore() {
   let open = false
   let template: RotationTemplate | undefined
+  let gcsim = false
   const listeners = new Set<() => void>()
   const set = (next: boolean) => {
     if (next === open) return
@@ -521,16 +528,26 @@ function writerOpenStore() {
     },
     open: () => {
       template = undefined
+      gcsim = false
       set(true)
     },
     openTemplate: (next: RotationTemplate) => {
       template = next
+      gcsim = false
+      set(true)
+    },
+    openGcsim: () => {
+      template = undefined
+      gcsim = true
       set(true)
     },
     /** The template it was opened with (until it closes) */
     takeTemplate: () => template,
+    /** Whether it was opened importing from gcsim */
+    takeGcsim: () => gcsim,
     close: () => {
       template = undefined
+      gcsim = false
       set(false)
     },
   }
@@ -564,13 +581,14 @@ function WriterHost({
   ...props
 }: { store: WriterOpenStore } & Omit<
   Parameters<typeof WriterModal>[0],
-  'onClose' | 'takeTemplate'
+  'onClose' | 'takeTemplate' | 'takeGcsim'
 >) {
   const open = useSyncExternalStore(store.subscribe, store.get)
   return open ? (
     <WriterModal
       {...props}
       takeTemplate={store.takeTemplate}
+      takeGcsim={store.takeGcsim}
       onClose={store.close}
     />
   ) : null
@@ -708,6 +726,7 @@ function WriterModal({
   onClose,
   onApplied,
   takeTemplate,
+  takeGcsim,
 }: {
   teamId: string
   members: TeamOptMember[]
@@ -722,6 +741,8 @@ function WriterModal({
   onApplied: (undo: WriterUndo) => void
   /** The template it opens with, if any */
   takeTemplate?: () => RotationTemplate | undefined
+  /** Whether it opens importing from gcsim */
+  takeGcsim?: () => boolean
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
@@ -807,10 +828,9 @@ function WriterModal({
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
   // Import from gcsim: its text, and where a paste into the rotation box would have gone
-  const [gcsim, setGcsim] = useState<{
-    text: string
-    paste?: { before: string; after: string }
-  }>()
+  const [gcsim, setGcsim] = useState<
+    { text: string; paste?: { before: string; after: string } } | undefined
+  >(() => (takeGcsim?.() ? { text: '' } : undefined))
   const [timing, setTiming] = useState(() =>
     parseTiming(readStored(database, timingKey(rid)))
   )
@@ -1521,68 +1541,68 @@ function WriterModal({
                       )
                     }
                     aside={
-                      <>
-                        {searchButton?.({
-                          text,
-                          names,
-                          setText,
-                          setOpener: (value, counted) => {
-                            setOpenerText(value)
-                            setOpenerShown(!!value.trim())
-                            if (counted && !timing.countOpener)
-                              setTiming({
-                                ...timing,
-                                countOpener: true,
-                              })
-                          },
-                          close: onClose,
-                          saved: {
-                            opener: openerShown ? openerText : '',
-                            timing,
-                            frameData,
-                          },
-                        })}
-                        <StartFromButton
-                          templates={templates}
-                          team={memberKeys}
-                          onPick={pickTemplate}
-                          onStarter={() => {
-                            setText(
-                              starterRotation(names, templates[0]?.characterKey)
-                            )
-                            setOpenerText('')
-                            setOpenerShown(false)
-                          }}
-                          onGcsim={() => setGcsim({ text: '' })}
-                          active={!!gcsim}
-                        />
-                        <Tooltip
-                          arrow
-                          title={t('teamOpt.writer.syntax', 'How to write it')}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          gap: 0.75,
+                        }}
+                      >
+                        <ToolbarGroup
+                          label={t('teamOpt.writer.startGroup', 'Start from')}
                         >
-                          <IconButton
-                            size="small"
-                            aria-label={t(
-                              'teamOpt.writer.syntax',
-                              'How to write it'
-                            )}
-                            aria-expanded={syntaxOpen}
-                            aria-controls="rotation-syntax"
-                            onClick={() => setSyntaxOpen((open) => !open)}
-                            sx={(theme) => ({
-                              borderRadius: 2,
-                              color: syntaxOpen
-                                ? 'primary.main'
-                                : 'text.secondary',
-                              bgcolor: syntaxOpen
-                                ? alpha(theme.palette.primary.main, 0.1)
-                                : 'transparent',
-                            })}
+                          <GcsimImportButton
+                            onClick={() => setGcsim({ text: '' })}
+                            open={!!gcsim}
+                          />
+                          <TemplatesButton
+                            templates={templates}
+                            team={memberKeys}
+                            onPick={pickTemplate}
+                            onStarter={() => {
+                              setText(
+                                starterRotation(
+                                  names,
+                                  templates[0]?.characterKey
+                                )
+                              )
+                              setOpenerText('')
+                              setOpenerShown(false)
+                            }}
+                          />
+                        </ToolbarGroup>
+                        {searchButton && (
+                          <ToolbarGroup
+                            label={t('teamOpt.writer.toolsGroup', 'Tools')}
                           >
-                            <HelpOutlineRoundedIcon sx={{ fontSize: 19 }} />
-                          </IconButton>
-                        </Tooltip>
-                      </>
+                            {searchButton({
+                              text,
+                              names,
+                              setText,
+                              setOpener: (value, counted) => {
+                                setOpenerText(value)
+                                setOpenerShown(!!value.trim())
+                                if (counted && !timing.countOpener)
+                                  setTiming({
+                                    ...timing,
+                                    countOpener: true,
+                                  })
+                              },
+                              close: onClose,
+                              saved: {
+                                opener: openerShown ? openerText : '',
+                                timing,
+                                frameData,
+                              },
+                            })}
+                          </ToolbarGroup>
+                        )}
+                        <SyntaxHelpButton
+                          open={syntaxOpen}
+                          onClick={() => setSyntaxOpen((open) => !open)}
+                        />
+                      </Box>
                     }
                   />
                   <RotationCode
