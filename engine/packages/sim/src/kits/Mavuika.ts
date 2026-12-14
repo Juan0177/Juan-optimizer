@@ -163,6 +163,7 @@ export function bikeChargeTiming(
 export const kit = defineKit({
   characterKey: 'Mavuika',
   element: 'pyro',
+  gcsimFields: { fightingspirit: (_ctx, s: MavuikaState) => s.spirit },
   source: `${GCSIM}/mavuika`,
   nightsoul(ctx, state: MavuikaState) {
     const s = { ...state }

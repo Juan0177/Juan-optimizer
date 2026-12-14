@@ -1,0 +1,296 @@
+import type { RotationMember } from './parse'
+import { MOST_NORMALS } from './rotationTokens'
+
+/**
+ * gcsim's rotation as the writer's words: what a script played (actions, waits, ready checks with
+ * their branches), then steps (one per member's run), then the text.
+ */
+
+/** A place the conversion reads differently, by line */
+export type Note = (line: number | undefined, text: string) => void
+
+export type Item =
+  | { kind: 'act'; member: RotationMember; tokens: string[] }
+  | { kind: 'wait'; token: string }
+  | {
+      kind: 'check'
+      member: RotationMember
+      action: 'Q' | 'E'
+      ready: Item[]
+      otherwise: Item[]
+      line: number
+    }
+  /** A condition on the fight ("{if .airborne: …}", "{while …: …}"), as gcsim text */
+  | {
+      kind: 'cond'
+      text: string
+      loop?: true
+      ready: Item[]
+      otherwise: Item[]
+      line: number
+    }
+
+const NORMAL = /^N(\d+)$/
+const WAIT = /^W(\d+)f$/
+const isSkill = (token: string) => /^[th]?E(\[|$)/.test(token)
+
+/** A word after others: Normal Attacks one string (N1 N2 is N3), waits one wait (W1f W3f is W4f) */
+function pushWord(words: string[], word: string) {
+  const last = words.at(-1)
+  for (const [form, most, make] of [
+    [NORMAL, MOST_NORMALS, (n: number) => `N${n}`],
+    [WAIT, Number.POSITIVE_INFINITY, (n: number) => `W${n}f`],
+  ] as const) {
+    const a = last && form.exec(last)
+    const b = form.exec(word)
+    if (a && b && +a[1] + +b[1] <= most) {
+      words[words.length - 1] = make(+a[1] + +b[1])
+      return
+    }
+  }
+  words.push(word)
+}
+
+type Step =
+  | { member: RotationMember; words: string[] }
+  /** A block of steps, "{Xiangling Q? -> Bennett E | Bennett N1}" */
+  | { block: string; member?: undefined }
+
+/** Items as steps: one per member's run, their words in order (Normal Attacks joined: N1 N2 is N3) */
+export function toSteps(
+  items: Item[],
+  note: Note,
+  /** Who waits that no one else does ("{while …: Kinich W1f}"): the member on the field */
+  waitBy?: RotationMember
+): Step[] {
+  const steps: Step[] = []
+  let waits: string[] = []
+  const add = (member: RotationMember, words: string[], joinNormals = true) => {
+    let step = steps.at(-1)
+    if (!step || !('words' in step) || step.member !== member) {
+      step = { member, words: [...waits] }
+      waits = []
+      steps.push(step)
+    }
+    for (const word of words) {
+      if (joinNormals) pushWord(step.words, word)
+      else step.words.push(word)
+      joinNormals = true
+    }
+  }
+  // (an inner check's steps: a block as it is)
+  const addStep = (step: Step) => {
+    if ('words' in step) add(step.member, step.words, false)
+    else steps.push(step)
+  }
+  const nextMember = (from: number) => {
+    for (let i = from; i < items.length; i++) {
+      const item = items[i]
+      // (a condition's block: who acts after it is not known before it plays)
+      if (item.kind === 'cond') return undefined
+      if (item.kind !== 'wait') return item.member
+    }
+    return undefined
+  }
+  // (an action whose first word a check before it took: "[Q? : N1 Q]")
+  const taken = new Set<number>()
+  items.forEach((item, i) => {
+    if (item.kind === 'wait') {
+      const step = steps.at(-1)
+      if (step && 'words' in step) pushWord(step.words, item.token)
+      else waits.push(item.token)
+      return
+    }
+    if (item.kind === 'act') {
+      if (item.tokens[0] === 'swap') {
+        // (a swap to someone who acts next is their step; a swap on its own is an entry)
+        if (
+          nextMember(i + 1) === item.member ||
+          steps.at(-1)?.member === item.member
+        )
+          return
+        add(item.member, ['swap'])
+        return
+      }
+      add(item.member, taken.has(i) ? item.tokens.slice(1) : item.tokens)
+      return
+    }
+    if (item.kind === 'cond') {
+      const by = [...steps].reverse().find((s) => s.member)?.member ?? waitBy
+      const then = textOf(toSteps(item.ready, note, by), false)
+      const otherwise = textOf(toSteps(item.otherwise, note, by), false)
+      steps.push({
+        block: `{${item.loop ? 'while' : 'if'} ${item.text}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+      })
+      return
+    }
+    const group = checkWord(item)
+    if (group) {
+      add(item.member, [group], false)
+      return
+    }
+    const played = (items: Item[]) =>
+      items.flatMap((it) =>
+        it.kind === 'act'
+          ? it.tokens
+              .filter((t) => !t.endsWith('?'))
+              .map((t) => `${it.member.characterKey} ${t}`)
+          : it.kind === 'wait'
+            ? [it.token]
+            : ['check']
+      )
+    const what = item.action === 'Q' ? 'Burst' : 'Skill'
+    // nothing while ready, then that Skill or Burst ("if !.x.burst.ready { x attack; } x burst;"):
+    // exactly "[Q? : N1 Q]"
+    const next = items[i + 1]
+    const lead = next?.kind === 'act' ? next.tokens[0] : undefined
+    if (
+      !played(item.ready).length &&
+      played(item.otherwise).length &&
+      ownedBy(item.member, item.otherwise) &&
+      next?.kind === 'act' &&
+      next.member === item.member &&
+      lead &&
+      (item.action === 'Q' ? lead === 'Q' : isSkill(lead))
+    ) {
+      const otherwise = joined(wordsOf(item.otherwise))
+      add(item.member, [`[${lead}? : ${otherwise.join(' ')} ${lead}]`], false)
+      taken.add(i + 1)
+      return
+    }
+    // nothing while ready ("if !.x.burst.ready { x attack; }"): a block on the check, read as it
+    // plays
+    if (!played(item.ready).length) {
+      if (played(item.otherwise).length)
+        steps.push({
+          block: `{if !${readyField(item)}: ${textOf(toSteps(item.otherwise, note), false)}}`,
+        })
+      return
+    }
+    // a check whose branch others play too: the branch, its Skill or Burst only when ready
+    let marked = false
+    const ready = item.ready.map((it) => {
+      if (marked || it.kind !== 'act' || it.member !== item.member) return it
+      const at = it.tokens.findIndex((t) =>
+        item.action === 'Q' ? t === 'Q' : isSkill(t)
+      )
+      if (at < 0) return it
+      marked = true
+      return {
+        ...it,
+        tokens: it.tokens.map((t, k) => (k === at ? `${t}?` : t)),
+      }
+    })
+    // (exact when "else" is the branch without that Skill or Burst: "{ x skill, burst } else { x skill }")
+    const exact =
+      marked && played(ready).join(',') === played(item.otherwise).join(',')
+    // else a block of steps, decided by that Skill or Burst ("{Xiangling Q? -> Bennett E | Bennett
+    // N1}"): exact when it is played in the branch with no other "?" before it
+    if (!exact && marked && gateFirst(ready)) {
+      const then = textOf(toSteps(ready, note), false)
+      const otherwise = textOf(toSteps(item.otherwise, note), false)
+      steps.push({ block: `{${then}${otherwise ? ` | ${otherwise}` : ''}}` })
+      return
+    }
+    // (no gate to mark: a block on the check itself, its branches as written)
+    if (!exact) {
+      const then = textOf(toSteps(item.ready, note), false)
+      const otherwise = textOf(toSteps(item.otherwise, note), false)
+      steps.push({
+        block: `{if ${readyField(item)}: ${then}${otherwise ? ` | ${otherwise}` : ''}}`,
+      })
+      return
+    }
+    const elseIf =
+      !exact &&
+      item.otherwise.length > 0 &&
+      item.otherwise.every((it) => it.kind === 'check')
+    if (!exact)
+      note(
+        item.line,
+        `${item.member.name}'s ${what} check spans other actions: its branch is played with ${item.action}?${
+          !item.otherwise.length
+            ? ''
+            : elseIf
+              ? ', then the "else if" as its own check'
+              : ' and its "else" left out'
+        }`
+      )
+    for (const step of toSteps(
+      elseIf ? [...ready, ...item.otherwise] : ready,
+      note
+    ))
+      addStep(step)
+  })
+  if (waits.length && waitBy) steps.push({ member: waitBy, words: waits })
+  return steps
+}
+
+/** A check's gcsim field, as the simulation reads it (".bennett.burst.ready") */
+const readyField = (item: Extract<Item, { kind: 'check' }>) =>
+  `.${item.member.characterKey.toLowerCase()}.${item.action === 'Q' ? 'burst' : 'skill'}.ready`
+
+/** Whether the marked Skill or Burst ("Q?") is the first "?" these play: a block's gate */
+function gateFirst(items: Item[]) {
+  for (const it of items) {
+    if (it.kind === 'check') return false
+    if (it.kind !== 'act') continue
+    const at = it.tokens.findIndex((t) => t.includes('?'))
+    if (at >= 0) return /^[th]?[EQ](\[[^\]]*\])?\?$/.test(it.tokens[at])
+  }
+  return false
+}
+
+/** Whether only this member plays these (and waits) */
+const ownedBy = (member: RotationMember, items: Item[]) =>
+  items.every(
+    (it) => it.kind === 'wait' || (it.kind === 'act' && it.member === member)
+  )
+
+/** The words these play, a swap left out */
+const wordsOf = (items: Item[]) =>
+  items
+    .flatMap((it) =>
+      it.kind === 'act' ? it.tokens : it.kind === 'wait' ? [it.token] : []
+    )
+    .filter((w) => w !== 'swap')
+
+const joined = (list: string[]) => {
+  const out: string[] = []
+  for (const word of list) pushWord(out, word)
+  return out
+}
+
+/** A ready check as one word, when only its member plays it: "Q?", "Q?/N1", "[Q? E : E E]" */
+function checkWord(item: Extract<Item, { kind: 'check' }>): string | undefined {
+  if (
+    !ownedBy(item.member, item.ready) ||
+    !ownedBy(item.member, item.otherwise)
+  )
+    return undefined
+  const ready = joined(wordsOf(item.ready))
+  const otherwise = joined(wordsOf(item.otherwise))
+  const lead = ready[0]
+  if (!lead || !(item.action === 'Q' ? lead === 'Q' : isSkill(lead)))
+    return undefined
+  const rest = ready.slice(1)
+  if (!rest.length && !otherwise.length) return `${lead}?`
+  if (!rest.length && otherwise.length === 1 && !/^W/.test(otherwise[0]))
+    return `${lead}?/${otherwise[0]}`
+  return `[${lead}?${rest.length ? ` ${rest.join(' ')}` : ''}${
+    otherwise.length ? ` : ${otherwise.join(' ')}` : ''
+  }]`
+}
+
+export function textOf(steps: Step[], loop: boolean) {
+  const used = steps.filter((s) => !('words' in s) || s.words.length)
+  if (!used.length) return ''
+  const parts = used.map((s) =>
+    'words' in s ? `${s.member.name} ${s.words.join(' ')}` : s.block
+  )
+  // (where the rotation loops: back to its first member)
+  const first = used[0].member
+  if (loop && first && used.length > 1 && used.at(-1)!.member !== first)
+    parts.push(first.name)
+  return parts.join(' -> ')
+}

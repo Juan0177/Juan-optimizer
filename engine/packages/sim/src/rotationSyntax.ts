@@ -51,7 +51,7 @@ const SIGNED = /(?:^|[^\p{L}])(?:wk|w|out)$/iu
 const REPEAT_GLUED = /(\d+)(?=[a-z])/iy
 /** "[movement=4]", "[recast]" and the like, written where no action is before it */
 const SETTING_ONLY =
-  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision)\s*$|[a-z_]+\s*=)/i
+  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo)\s*$|[a-z_]+\s*=)/i
 
 /**
  * Each "(" and "[" with its closing one, both ways (-1: none), in one pass; one left open inside
@@ -62,9 +62,9 @@ export function closings(s: string) {
   const open: number[] = []
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
-    if (c === '(' || c === '[') open.push(i)
-    else if (c === ')' || c === ']') {
-      const want = c === ')' ? '(' : '['
+    if (c === '(' || c === '[' || c === '{') open.push(i)
+    else if (c === ')' || c === ']' || c === '}') {
+      const want = c === ')' ? '(' : c === ']' ? '[' : '{'
       let k = open.length - 1
       while (k >= 0 && s[open[k]] !== want) k--
       if (k < 0) continue

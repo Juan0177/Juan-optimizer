@@ -20,8 +20,11 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   actionFrameDefaults,
+  gcsimRotation,
   isSacrificialWeapon,
   kitModels,
+  looksLikeGcsim,
+  namedCharacters,
   REACTION_NAMES,
   STEADY_COUNTED,
   STEADY_REPEATS,
@@ -55,6 +58,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
 import TuneIcon from '@mui/icons-material/Tune'
+import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
 import type { Theme } from '@mui/material'
 import {
   alpha,
@@ -87,7 +91,13 @@ import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel } from './FrameDataPanel'
+import { GcsimImportDialog } from './GcsimImport'
 import { MemberAvatar } from './MemberAvatar'
+import {
+  NewRotationTeamDialog,
+  OutsidersNotice,
+  useEveryoneNames,
+} from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
 import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
@@ -156,6 +166,11 @@ import { energyShownSim } from './useEnergyTimeline'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
+import {
+  GcsimImportButton,
+  SyntaxHelpButton,
+  ToolbarGroup,
+} from './WriterToolbar'
 
 /**
  * "Write rotation": the rotation as players write it ("Zibai E N1 E N4 Q …"), turned into each
@@ -481,6 +496,8 @@ export function useRotationWriter({
     openWriter: openStore.open,
     /** Opens the writer with a template in its boxes (used once the player applies it) */
     openTemplate: openStore.openTemplate,
+    /** Opens the writer importing from gcsim */
+    openGcsim: openStore.openGcsim,
     onApplied: setApplied,
     element,
     /** The tab's saved rotation (`rotationIdOf`) */
@@ -494,6 +511,7 @@ export type RotationWriterHandle = ReturnType<typeof useRotationWriter>
 function writerOpenStore() {
   let open = false
   let template: RotationTemplate | undefined
+  let gcsim = false
   const listeners = new Set<() => void>()
   const set = (next: boolean) => {
     if (next === open) return
@@ -510,16 +528,26 @@ function writerOpenStore() {
     },
     open: () => {
       template = undefined
+      gcsim = false
       set(true)
     },
     openTemplate: (next: RotationTemplate) => {
       template = next
+      gcsim = false
+      set(true)
+    },
+    openGcsim: () => {
+      template = undefined
+      gcsim = true
       set(true)
     },
     /** The template it was opened with (until it closes) */
     takeTemplate: () => template,
+    /** Whether it was opened importing from gcsim */
+    takeGcsim: () => gcsim,
     close: () => {
       template = undefined
+      gcsim = false
       set(false)
     },
   }
@@ -553,13 +581,14 @@ function WriterHost({
   ...props
 }: { store: WriterOpenStore } & Omit<
   Parameters<typeof WriterModal>[0],
-  'onClose' | 'takeTemplate'
+  'onClose' | 'takeTemplate' | 'takeGcsim'
 >) {
   const open = useSyncExternalStore(store.subscribe, store.get)
   return open ? (
     <WriterModal
       {...props}
       takeTemplate={store.takeTemplate}
+      takeGcsim={store.takeGcsim}
       onClose={store.close}
     />
   ) : null
@@ -697,6 +726,7 @@ function WriterModal({
   onClose,
   onApplied,
   takeTemplate,
+  takeGcsim,
 }: {
   teamId: string
   members: TeamOptMember[]
@@ -711,6 +741,8 @@ function WriterModal({
   onApplied: (undo: WriterUndo) => void
   /** The template it opens with, if any */
   takeTemplate?: () => RotationTemplate | undefined
+  /** Whether it opens importing from gcsim */
+  takeGcsim?: () => boolean
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
@@ -752,6 +784,24 @@ function WriterModal({
   )
   const deferredOpener = useSettled(openerText)
   const [openerShown, setOpenerShown] = useState(() => !!openerText.trim())
+  // characters the rotation names outside the team (their steps are skipped): a new team with them
+  const everyone = useEveryoneNames()
+  const named = useMemo(
+    () =>
+      namedCharacters(
+        [openerShown ? deferredOpener : '', deferred].join('\n'),
+        names,
+        everyone
+      ),
+    [openerShown, deferredOpener, deferred, names, everyone]
+  )
+  const [newTeam, setNewTeam] = useState<{
+    characters: CharacterKey[]
+    rotationFor: (members: readonly RotationMember[]) => {
+      text: string
+      opener: string
+    }
+  }>()
   const isDraft = changed || (openerShown ? openerText : '') !== savedOpener
   const revert = () => {
     setText(applied)
@@ -777,6 +827,10 @@ function WriterModal({
       ? insertWord(openerRef.current, openerText, word, setOpenerText)
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
+  // Import from gcsim: its text, and where a paste into the rotation box would have gone
+  const [gcsim, setGcsim] = useState<
+    { text: string; paste?: { before: string; after: string } } | undefined
+  >(() => (takeGcsim?.() ? { text: '' } : undefined))
   const [timing, setTiming] = useState(() =>
     parseTiming(readStored(database, timingKey(rid)))
   )
@@ -1461,74 +1515,94 @@ function WriterModal({
                         ? t('teamOpt.writer.rotationDraft', 'Rotation draft')
                         : t('teamOpt.writer.loop', 'Rotation')
                     }
-                    aside={
-                      <>
-                        {isDraft && (
-                          <Button
-                            size="small"
-                            color="inherit"
-                            onClick={revert}
-                            sx={{
-                              color: 'text.secondary',
-                              whiteSpace: 'nowrap',
-                              fontSize: 12.5,
-                            }}
-                          >
-                            {t('teamOpt.writer.discardDraft', 'Discard draft')}
-                          </Button>
-                        )}
-                        {searchButton?.({
-                          text,
-                          names,
-                          setText,
-                          setOpener: (value, counted) => {
-                            setOpenerText(value)
-                            setOpenerShown(!!value.trim())
-                            if (counted && !timing.countOpener)
-                              setTiming({
-                                ...timing,
-                                countOpener: true,
-                              })
-                          },
-                          close: onClose,
-                          saved: {
-                            opener: openerShown ? openerText : '',
-                            timing,
-                            frameData,
-                          },
-                        })}
-                        <TemplatesButton
-                          templates={templates}
-                          team={memberKeys}
-                          onPick={pickTemplate}
-                          onStarter={() => {
-                            setText(
-                              starterRotation(names, templates[0]?.characterKey)
-                            )
-                            setOpenerText('')
-                            setOpenerShown(false)
-                          }}
-                        />
+                    after={
+                      isDraft && (
                         <Button
                           size="small"
                           color="inherit"
-                          aria-expanded={syntaxOpen}
-                          aria-controls="rotation-syntax"
-                          onClick={() => setSyntaxOpen((open) => !open)}
-                          sx={(theme) => ({
-                            fontSize: 12.5,
+                          onClick={revert}
+                          aria-label={t(
+                            'teamOpt.writer.discardDraft',
+                            'Discard draft'
+                          )}
+                          startIcon={<UndoRoundedIcon />}
+                          sx={{
+                            color: 'text.secondary',
                             whiteSpace: 'nowrap',
-                            color: syntaxOpen
-                              ? 'primary.main'
-                              : 'text.secondary',
-                            bgcolor: syntaxOpen
-                              ? alpha(theme.palette.primary.main, 0.1)
-                              : 'transparent',
-                          })}
+                            fontSize: 12.5,
+                            minWidth: 0,
+                            px: 1,
+                            '& .MuiButton-startIcon': { mr: 0.5 },
+                            '& .MuiButton-startIcon svg': { fontSize: 16 },
+                          }}
                         >
-                          {t('teamOpt.writer.syntax', 'How to write it')}
+                          {t('teamOpt.writer.discard', 'Discard')}
                         </Button>
-                      </>
+                      )
+                    }
+                    aside={
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          gap: 0.75,
+                        }}
+                      >
+                        <ToolbarGroup
+                          label={t('teamOpt.writer.startGroup', 'Start from')}
+                        >
+                          <GcsimImportButton
+                            onClick={() => setGcsim({ text: '' })}
+                            open={!!gcsim}
+                          />
+                          <TemplatesButton
+                            templates={templates}
+                            team={memberKeys}
+                            onPick={pickTemplate}
+                            onStarter={() => {
+                              setText(
+                                starterRotation(
+                                  names,
+                                  templates[0]?.characterKey
+                                )
+                              )
+                              setOpenerText('')
+                              setOpenerShown(false)
+                            }}
+                          />
+                        </ToolbarGroup>
+                        {searchButton && (
+                          <ToolbarGroup
+                            label={t('teamOpt.writer.toolsGroup', 'Tools')}
+                          >
+                            {searchButton({
+                              text,
+                              names,
+                              setText,
+                              setOpener: (value, counted) => {
+                                setOpenerText(value)
+                                setOpenerShown(!!value.trim())
+                                if (counted && !timing.countOpener)
+                                  setTiming({
+                                    ...timing,
+                                    countOpener: true,
+                                  })
+                              },
+                              close: onClose,
+                              saved: {
+                                opener: openerShown ? openerText : '',
+                                timing,
+                                frameData,
+                              },
+                            })}
+                          </ToolbarGroup>
+                        )}
+                        <SyntaxHelpButton
+                          open={syntaxOpen}
+                          onClick={() => setSyntaxOpen((open) => !open)}
+                        />
+                      </Box>
                     }
                   />
                   <RotationCode
@@ -1541,6 +1615,20 @@ function WriterModal({
                     inputRef={inputRef}
                     active={target === 'loop'}
                     onFocus={() => setTarget('loop')}
+                    onPaste={(e) => {
+                      // (gcsim pasted in: shown converted first)
+                      const pasted = e.clipboardData.getData('text')
+                      if (!looksLikeGcsim(pasted)) return
+                      e.preventDefault()
+                      const { selectionStart, selectionEnd } = e.currentTarget
+                      setGcsim({
+                        text: pasted,
+                        paste: {
+                          before: text.slice(0, selectionStart),
+                          after: text.slice(selectionEnd),
+                        },
+                      })
+                    }}
                   />
                   {openerShown && (
                     <>
@@ -1690,7 +1778,83 @@ function WriterModal({
                     constellations={ownTeam.constellations}
                   />
                 )}
+                {gcsim && (
+                  <GcsimImportDialog
+                    names={names}
+                    initial={gcsim.text}
+                    replaces={
+                      !text.trim() && !(openerShown && openerText.trim())
+                        ? undefined
+                        : isDraft
+                          ? 'draft'
+                          : 'saved'
+                    }
+                    onClose={() => setGcsim(undefined)}
+                    onPasteAsWritten={
+                      gcsim.paste &&
+                      (() => {
+                        const { before, after } = gcsim.paste!
+                        setText(`${before}${gcsim.text}${after}`)
+                        setGcsim(undefined)
+                        // (the caret after what was pasted, as a paste leaves it)
+                        const at = before.length + gcsim.text.length
+                        requestAnimationFrame(() => {
+                          inputRef.current?.focus()
+                          inputRef.current?.setSelectionRange(at, at)
+                        })
+                      })
+                    }
+                    onUse={({ rotation, opener }) => {
+                      setText(rotation)
+                      setOpenerText(opener)
+                      setOpenerShown(!!opener.trim())
+                      setTarget('loop')
+                      setGcsim(undefined)
+                    }}
+                    newTeam={{
+                      everyone,
+                      onNewTeam: (characters, script) => {
+                        setGcsim(undefined)
+                        setNewTeam({
+                          characters,
+                          rotationFor: (members) => {
+                            const c = gcsimRotation(script, members)
+                            return { text: c.rotation, opener: c.opener }
+                          },
+                        })
+                      },
+                    }}
+                  />
+                )}
+                {newTeam && (
+                  <NewRotationTeamDialog
+                    characters={newTeam.characters}
+                    team={memberKeys}
+                    names={everyone}
+                    kqm={!!kqm}
+                    rotationFor={newTeam.rotationFor}
+                    onClose={() => setNewTeam(undefined)}
+                    onCreated={() => {
+                      setNewTeam(undefined)
+                      onClose()
+                    }}
+                  />
+                )}
               </Box>
+              <OutsidersNotice
+                outsiders={named
+                  .filter((c) => !c.member)
+                  .map((c) => c.characterKey)}
+                names={everyone}
+                onNewTeam={() => {
+                  const loop = text
+                  const opener = openerShown ? openerText : ''
+                  setNewTeam({
+                    characters: named.map((c) => c.characterKey),
+                    rotationFor: () => ({ text: loop, opener }),
+                  })
+                }}
+              />
               {!!warnings.length && (
                 <Box
                   role="status"
@@ -3000,11 +3164,14 @@ export function OptionalSyntaxHint({
 function EditorHead({
   label,
   info,
+  after,
   aside,
   sx,
 }: {
   label?: ReactNode
   info?: string
+  /** Beside the title (the draft's Discard) */
+  after?: ReactNode
   aside?: ReactNode
   sx?: object
 }) {
@@ -3023,6 +3190,7 @@ function EditorHead({
         {label}
       </Typography>
       {info && <InfoTooltipInline title={info} />}
+      {after}
       <Box
         sx={{
           display: 'flex',
@@ -3186,6 +3354,12 @@ function SyntaxSheet({
           ))}
         </Box>
       </Box>
+      <Typography sx={{ ...type.label }}>
+        {t(
+          'teamOpt.writer.syntax.gcsim',
+          'Coming from gcsim? Paste its config straight into the rotation box, or use From gcsim: it is written out in these words, with what reads differently listed.'
+        )}
+      </Typography>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', opacity: 0.8 }}>
         <Trans
           t={t}

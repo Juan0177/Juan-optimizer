@@ -1,0 +1,89 @@
+import type { GcsimExpr } from './gcsimScript'
+
+export type GcsimValue = number | string
+
+/** Where a gcsim condition reads the fight: a field ("xiangling.burst.ready") or a call ("f()") */
+export interface GcsimLookup {
+  field(path: readonly string[]): GcsimValue | undefined
+  call(name: string, args: readonly GcsimValue[]): GcsimValue | undefined
+}
+
+const truth = (v: GcsimValue) => (typeof v === 'string' ? v !== '' : v !== 0)
+const num = (v: GcsimValue) => (typeof v === 'number' ? v : Number(v) || 0)
+
+/**
+ * A gcsim expression's value as gcsl has it: comparisons and logic 1 or 0, "!" of 0 is 1. Fields and
+ * calls the lookup can't answer are 0, and named in `unknown`
+ */
+export function evaluateGcsim(
+  expr: GcsimExpr,
+  lookup: GcsimLookup,
+  unknown?: Set<string>
+): GcsimValue {
+  const value = (e: GcsimExpr): GcsimValue => {
+    switch (e.kind) {
+      case 'number':
+      case 'string':
+        return e.value
+      case 'field': {
+        const v = lookup.field(e.path)
+        if (v === undefined) unknown?.add(`.${e.path.join('.')}`)
+        return v ?? 0
+      }
+      case 'call': {
+        const v = lookup.call(e.name, e.args.map(value))
+        if (v === undefined) unknown?.add(`${e.name}()`)
+        return v ?? 0
+      }
+      case 'unary': {
+        const a = value(e.arg)
+        return e.op === '!' ? (truth(a) ? 0 : 1) : -num(a)
+      }
+      case 'binary': {
+        if (e.op === '&&')
+          return truth(value(e.left)) && truth(value(e.right)) ? 1 : 0
+        if (e.op === '||')
+          return truth(value(e.left)) || truth(value(e.right)) ? 1 : 0
+        const a = value(e.left)
+        const b = value(e.right)
+        switch (e.op) {
+          case '==':
+            return a === b || num(a) === num(b) ? 1 : 0
+          case '!=':
+            return a === b || num(a) === num(b) ? 0 : 1
+          case '<':
+            return num(a) < num(b) ? 1 : 0
+          case '>':
+            return num(a) > num(b) ? 1 : 0
+          case '<=':
+            return num(a) <= num(b) ? 1 : 0
+          case '>=':
+            return num(a) >= num(b) ? 1 : 0
+          case '+':
+            return num(a) + num(b)
+          case '-':
+            return num(a) - num(b)
+          case '*':
+            return num(a) * num(b)
+          case '/':
+            return num(b) ? num(a) / num(b) : 0
+          case '%':
+            return num(b) ? num(a) % num(b) : 0
+        }
+        unknown?.add(e.op)
+        return 0
+      }
+      default:
+        unknown?.add(e.kind)
+        return 0
+    }
+  }
+  return value(expr)
+}
+
+/** Whether a gcsim condition holds */
+export const holdsGcsim = (
+  expr: GcsimExpr,
+  lookup: GcsimLookup,
+  unknown?: Set<string>
+) => truth(evaluateGcsim(expr, lookup, unknown))

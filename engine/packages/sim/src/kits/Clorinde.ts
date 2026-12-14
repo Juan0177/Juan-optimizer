@@ -357,6 +357,13 @@ const clorindeNormal = (ctx: SimContext, count: number): ActionResult =>
 export const kit = defineKit({
   characterKey: 'Clorinde',
   element: 'electro',
+  // (gcsim's status: Night Vigil's frames left on her clock)
+  gcsimFields: {
+    'status.clorinde-night-watch': (ctx, s: ClorindeState) =>
+      s.vigilOn
+        ? Math.max(0, s.vigilUntil - ctx.characterFrame('Clorinde'))
+        : 0,
+  },
   source: `${GCSIM}/clorinde`,
   init: (): ClorindeState => ({
     shot: 0,
