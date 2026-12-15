@@ -1,4 +1,8 @@
-import { parseRotation, STEADY_REPEATS } from '@genshin-optimizer/engine/sim'
+import {
+  isSacrificialWeapon,
+  parseRotation,
+  STEADY_REPEATS,
+} from '@genshin-optimizer/engine/sim'
 import type {
   Snapshot,
   TeamDataOverrides,
@@ -89,22 +93,53 @@ export function restore(
     : result
 }
 
+const countedOf = (played: WrittenRotation) =>
+  played.fromStart ?? played.countedRotations ?? KQM_COUNTED
+
+/** Seconds per counted rotation, to 0.1 s */
+const secondsOf = (played: WrittenRotation, frames: number) =>
+  Math.round((frames / 60 / countedOf(played)) * 10) / 10
+
 export function teamEnergyOf(
   args: WrittenOptions,
   played: WrittenRotation | undefined
 ) {
   if (!played?.sim || played.sim.frames <= 0) return undefined
-  const counted = played.fromStart ?? played.countedRotations ?? KQM_COUNTED
   return {
     energy: writtenEnergy(
       played.sim,
-      counted,
+      countedOf(played),
       args,
       played.fromStart === undefined,
       tabStartsWithoutEnergy(args.database, args.teamId)
     ),
-    rotationTime: Math.round((played.sim.frames / 60 / counted) * 10) / 10,
+    rotationTime: secondsOf(played, played.sim.frames),
   }
+}
+
+/**
+ * For an Energy play made without Sacrificial Skill resets: the rotation's seconds with them, as
+ * the writer and a run's DPS play it, when they change it
+ */
+async function withResetsTime(
+  args: WrittenOptions,
+  burstEvery: WrittenOptions['burstEvery'],
+  rotationTime: number,
+  cancelled: () => boolean
+) {
+  const { members, gear } = args.team
+  if (
+    args.sacrificial !== false ||
+    !members.some((key) => isSacrificialWeapon(gear[key]?.weapon))
+  )
+    return undefined
+  const played = await simulateWrittenAsync(
+    { ...args, burstEvery, sacrificial: true, timelineOnly: true },
+    cancelled
+  )
+  if (cancelled() || !played?.sim || played.sim.frames <= 0) return undefined
+  const seconds = secondsOf(played, played.sim.frames)
+  return seconds === rotationTime ? undefined : seconds
 }
 
 export async function runWriterJob(
@@ -153,16 +188,31 @@ export async function runWriterJob(
       if (cancelled()) return undefined
       const options = { ...args, burstEvery }
       const played = await simulateWrittenAsync(options, cancelled)
-      return cancelled() ? undefined : teamEnergyOf(options, played)
+      const measured = cancelled() ? undefined : teamEnergyOf(options, played)
+      return measured && { ...measured, burstEvery }
     }
-    const result = args.burstEvery
+    const measured = args.burstEvery
       ? await at(args.burstEvery)
       : await measuredEnergyAsync(
           args.members.map((m) => m.characterKey),
           at,
           job.fixed
         )
-    return { type: job.type, result }
+    if (!measured) return { type: job.type, result: measured }
+    const { burstEvery, ...result } = measured
+    const sacrificialRotationTime = await withResetsTime(
+      args,
+      burstEvery,
+      result.rotationTime,
+      cancelled
+    )
+    return {
+      type: job.type,
+      result:
+        sacrificialRotationTime === undefined
+          ? result
+          : { ...result, sacrificialRotationTime },
+    }
   }
   if (job.type === 'replay') {
     const result = await replayWithEnergy(args, job.energy, cancelled)

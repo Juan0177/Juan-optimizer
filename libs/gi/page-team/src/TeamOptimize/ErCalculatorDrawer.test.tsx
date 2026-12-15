@@ -240,6 +240,47 @@ describe('the ER calculator in Automatic ER', () => {
     ).toBeNull()
   })
 
+  it('says its rotation assumes no Sacrificial Skill resets, with the time it plays in with them, only when the two differ (an audit: 29 s against the writer’s 19.1 s)', () => {
+    const settings = defaultEnergyCalculator(
+      keys,
+      29,
+      'Bennett',
+      constellations
+    )
+    const shown = (sacrificialRotationTime?: number) =>
+      render(
+        <ThemeProvider theme={theme}>
+          <KqmEnergyCalculator
+            members={members}
+            kqm={undefined}
+            gear={gear}
+            settings={settings}
+            setSettings={() => undefined}
+            readOnly
+            fromRotation
+            sacrificialRotationTime={sacrificialRotationTime}
+          />
+        </ThemeProvider>
+      )
+    shown(19.1)
+    expect(screen.getByText('29 s rotation')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'ER assumes no Sacrificial Skill resets: a 29.0 s rotation (it plays in 19.1 s with them).'
+      )
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Xingqiu/ }))
+    expect(
+      screen.getByText(/ER assumes no Sacrificial Skill resets/)
+    ).toBeTruthy()
+    cleanup()
+    shown()
+    expect(screen.queryByText(/Sacrificial/)).toBeNull()
+    cleanup()
+    shown(29)
+    expect(screen.queryByText(/Sacrificial/)).toBeNull()
+  })
+
   it('keeps the opponent read-only too without a way to save it', () => {
     render(<Automatic />)
     const rng = screen.getByRole('combobox', { name: 'Particle RNG' })

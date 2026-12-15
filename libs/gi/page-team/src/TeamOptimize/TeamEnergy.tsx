@@ -57,8 +57,19 @@ const ER_PATH = JSON.stringify(['basic', 'enerRech_'])
 /** The last play of each team's written rotation for its ER inputs (by its play key) */
 const playedEnergy = new WeakMap<
   ReturnType<typeof useDatabase>,
-  Map<string, { for: string; energy?: RotationEnergy; rotationTime?: number }>
+  Map<string, WorkedEnergy>
 >()
+
+/**
+ * A play of the written rotation for its ER inputs (`teamRotationEnergyAsync`): its length (s),
+ * and the length with Sacrificial Skill resets when they change it (the play has none)
+ */
+interface WorkedEnergy {
+  for: string
+  energy?: RotationEnergy
+  rotationTime?: number
+  sacrificialRotationTime?: number
+}
 
 /** How a ticked energy weapon changes a member's Min ER (shown under Min ER in RunDialog) */
 export interface MemberErHint {
@@ -124,11 +135,7 @@ function useTeamEnergyAuto(
   // the rest from the rotation, `measuredEnergy`)
   const handSet = handSetCadences(teamOpt.energyCalculator)
   const playKey = `${written}|${JSON.stringify([own.constellations, own.gear, zeroEnergy, handSet])}`
-  const [worked, setWorked] = useState<{
-    for: string
-    energy?: RotationEnergy
-    rotationTime?: number
-  }>()
+  const [worked, setWorked] = useState<WorkedEnergy>()
   const latest = useRef({ own, names, members, teamOpt })
   latest.current = { own, names, members, teamOpt }
   useEffect(() => {
@@ -163,6 +170,7 @@ function useTeamEnergyAuto(
             for: playKey,
             energy: result?.energy,
             rotationTime: result?.rotationTime,
+            sacrificialRotationTime: result?.sacrificialRotationTime,
           }
           const byTeam = playedEnergy.get(database) ?? new Map()
           playedEnergy.set(database, byTeam)
@@ -180,6 +188,9 @@ function useTeamEnergyAuto(
     teamOpt.energySource !== 'manual' && !!written && worked?.for !== playKey
   const energy = ready ? worked?.energy : undefined
   const playedTime = ready ? worked?.rotationTime : undefined
+  const sacrificialRotationTime = ready
+    ? worked?.sacrificialRotationTime
+    : undefined
 
   // The Favonius hits' CRIT chances for the members' builds as they are, after the play
   const arts = useDataManagerValues(database.arts)
@@ -342,6 +353,7 @@ function useTeamEnergyAuto(
     automatic,
     automaticOf,
     calculatorOf,
+    sacrificialRotationTime,
   }
 }
 
@@ -386,6 +398,7 @@ export function useTeamEnergy(
     automatic,
     automaticOf,
     calculatorOf,
+    sacrificialRotationTime,
   } = useTeamEnergyAuto(teamId, members, teamOpt, setTeamOpt)
   // the weapons a member may hold in a run: its own, or (weapons chosen too) those it may wield
   const gear = useMemo<EnergyGear>(() => {
@@ -651,6 +664,12 @@ export function useTeamEnergy(
     setTeamOpt((o) => {
       o.energySource = 'manual'
     })
+  // (Automatic ER's targets are its saved calculator's: its length, played without the resets)
+  const savedTime = teamOpt.energyCalculator?.rotationTime
+  const sacrificialTimes =
+    calculated && savedTime !== undefined && sacrificialRotationTime
+      ? { seconds: savedTime, withResets: sacrificialRotationTime }
+      : undefined
   return {
     calculated,
     targets,
@@ -658,6 +677,8 @@ export function useTeamEnergy(
     erHints,
     gear,
     fromRotation: ready,
+    sacrificialRotationTime,
+    sacrificialTimes,
     updating,
     draft,
     updateDraft,
@@ -755,6 +776,7 @@ export function TeamEnergyDrawer({
             kqm={undefined}
             gear={energy.gear}
             fromRotation={energy.fromRotation}
+            sacrificialRotationTime={energy.sacrificialRotationTime}
             readOnly={energy.calculated}
             mode={{
               automatic: energy.calculated,
