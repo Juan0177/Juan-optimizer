@@ -19,6 +19,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
+import { createRunFailures } from './runFailures'
 import { sessionOf } from './session'
 import type {
   TeamOptAlternative,
@@ -231,6 +232,11 @@ export async function optimizeTeam({
     onStep,
     teamOpt,
   })
+  const { setRuleShortfalls } = createRunFailures(setup, {
+    database,
+    isCancelled,
+    teamOpt,
+  })
 
   // Minimums come first. An Energy Recharge minimum no build can reach, whatever the weapon (every
   // stat at its best in each slot, among every piece the member may use), stops the run before any
@@ -382,22 +388,33 @@ export async function optimizeTeam({
   const after = evaluateIn(state)
   if (!after) return undefined
   // A member below its minimums is no result: the run stops, saying how far each one is (the most
-  // a build of its pieces reaches, when that falls short too; else what the run left it with)
-  const belowMinimums = order.filter((m) => after.unmet[m.characterKey]?.length)
+  // a build of its pieces reaches, when that falls short too; else what the run left it with). So is
+  // one left in a build outside its set rules as no build within them meets its minimums: how far
+  // the best one within them is.
+  const outside = outsideSetRules(state)
+  const withinSetRules = await setRuleShortfalls(state, outside)
+  const belowMinimums = order.filter(
+    ({ characterKey }) =>
+      after.unmet[characterKey]?.length || withinSetRules[characterKey]
+  )
   if (belowMinimums.length)
     throw new TeamOptRequirementsUnmet(
       Object.fromEntries(
         belowMinimums.map(({ characterKey }) => [
           characterKey,
-          (after.shortfalls?.[characterKey] ?? []).map((shortfall) => {
-            const note = minimumNotes
-              .get(characterKey)
-              ?.get(shortfall.path.join('.'))
-            return note && note.value < note.min ? note : shortfall
-          }),
+          withinSetRules[characterKey] ??
+            (after.shortfalls?.[characterKey] ?? []).map((shortfall) => {
+              const note = minimumNotes
+                .get(characterKey)
+                ?.get(shortfall.path.join('.'))
+              return note && note.value < note.min ? note : shortfall
+            }),
         ])
       )
     )
+  // no team build keeps every member's set rules: no result (a partial one would break them)
+  if (outside.length)
+    throw new TeamOptSetRulesUnmet(outside.map((m) => m.characterKey))
 
   // The next best team builds: each optimized member's next best builds (the others as they are,
   // their pieces out of reach), by the team's damage. One member changes at a time; one that
@@ -513,9 +530,6 @@ export async function optimizeTeam({
     state.weaponIds,
     teamOpt
   )
-  // no team build keeps every member's set rules: no result (a partial one would break them)
-  const setRulesUnmet = outsideSetRules(state).map((m) => m.characterKey)
-  if (setRulesUnmet.length) throw new TeamOptSetRulesUnmet(setRulesUnmet)
   const startBreaksSetRules = order
     .filter(({ characterKey }) => isFull(start, characterKey))
     .filter(
