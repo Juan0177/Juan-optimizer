@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.91.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.3) (2026-12-15)
+
+### Fixed
+
+- Vodyanitsa's normal attacks, charged attack and Burst now follow their counted in-game frames, so rotations where she attacks are timed correctly.
+
 ## [v1.91.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.2) (2026-12-15)
 
 ### Improved

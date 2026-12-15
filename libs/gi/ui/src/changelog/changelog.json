@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.91.3",
+    "date": "2026-12-15",
+    "fixed": [
+      "Vodyanitsa's normal attacks, charged attack and Burst now follow their counted in-game frames, so rotations where she attacks are timed correctly."
+    ]
+  },
+  {
     "version": "1.91.2",
     "date": "2026-12-15",
     "improved": [
