@@ -445,9 +445,18 @@ export function RunDialog({
             <Box sx={{ flexGrow: 1 }} />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               {/* (phones: the title bar's close is the cancel) */}
-              <Button color="inherit" size="small" onClick={resetSetup}>
-                {t('teamOpt.run.resetSetup', 'Reset edits')}
-              </Button>
+              <Tooltip
+                arrow
+                describeChild
+                title={t(
+                  'teamOpt.run.resetSetupTip',
+                  'Undo the changes made since this window opened'
+                )}
+              >
+                <Button color="inherit" size="small" onClick={resetSetup}>
+                  {t('teamOpt.run.resetSetup', 'Reset edits')}
+                </Button>
+              </Tooltip>
               <Button color="inherit" size="small" onClick={onClose}>
                 {t('teamOpt.editor.close', 'Close')}
               </Button>
@@ -944,6 +953,13 @@ function MemberRunRow({
           </>
         )}
       </Box>
+      {!kept && (
+        <OptimizeTabLimits
+          characterName={characterName}
+          optConfigId={teamChar.optConfigId}
+          manualEr={!energy.calculated}
+        />
+      )}
       {expanded && teamCharContext && (
         <Suspense fallback={<Skeleton height={120} sx={{ mx: 2 }} />}>
           <MemberCustomize
@@ -964,6 +980,106 @@ function MemberRunRow({
           onClose={() => setSettings(undefined)}
         />
       )}
+    </Box>
+  )
+}
+
+/**
+ * Where a member's limits come from: its loadout's Optimize-tab settings, the ones the dialog edits
+ * (the sets, main stats and minimums set there), and a way to clear them
+ */
+export function OptimizeTabLimits({
+  characterName,
+  optConfigId,
+  manualEr,
+}: {
+  characterName: string
+  optConfigId: string
+  /** ER is Manual: its own minimum ER counts */
+  manualEr: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const database = useDatabase()
+  const optConfig = useOptConfig(optConfigId)
+  if (!optConfig) return null
+  const sets = Object.values(optConfig.artSetExclusion).some((n) => n?.length)
+  const mainStats = mainSlots.some((slot) => {
+    const keys = optConfig.mainStatKeys[slot]
+    return keys.length > 0 && keys.length < artSlotMainKeys[slot].length
+  })
+  const minEr =
+    manualEr &&
+    (optConfig.statFilters[ER_PATH]?.find((f) => !f.disabled)?.value ??
+      BASE_ER) > BASE_ER
+  const constraints = Object.entries(optConfig.statFilters).some(
+    ([path, filters]) => path !== ER_PATH && filters.some((f) => !f.disabled)
+  )
+  const limits = [
+    sets && t('teamOpt.runDialog.limitSets', 'sets'),
+    mainStats && t('teamOpt.runDialog.limitMainStats', 'main stats'),
+    minEr && t('teamOpt.runDialog.limitMinEr', 'Min ER'),
+    constraints && t('teamOpt.runDialog.limitConstraints', 'constraints'),
+  ].filter(Boolean)
+  if (!limits.length) return null
+  const clear = () =>
+    database.optConfigs.set(optConfigId, {
+      ...(sets && { artSetExclusion: {} }),
+      ...(mainStats && {
+        mainStatKeys: {
+          sands: [...artSlotMainKeys.sands],
+          goblet: [...artSlotMainKeys.goblet],
+          circlet: [...artSlotMainKeys.circlet],
+        },
+      }),
+      // (an Automatic ER team keeps its manual minimum for Manual)
+      statFilters: Object.fromEntries(
+        Object.entries(optConfig.statFilters).filter(([path]) =>
+          path === ER_PATH ? !minEr : !constraints
+        )
+      ),
+    })
+  return (
+    <Box
+      sx={{
+        ...type.label,
+        fontSize: 12,
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        columnGap: 1,
+        px: 2,
+        pb: 1,
+        mt: -0.5,
+      }}
+    >
+      <span>
+        {t('teamOpt.runDialog.fromOptimizeTab', {
+          defaultValue: 'From {{character}}’s Optimize tab: {{limits}}',
+          character: characterName,
+          limits: limits.join(', '),
+        })}
+      </span>
+      <Tooltip
+        arrow
+        describeChild
+        title={t(
+          'teamOpt.runDialog.clearLimitsTip',
+          'Allows every set and main stat and removes these minimums, here and on the Optimize tab: they are the same settings. Reset edits undoes it.'
+        )}
+      >
+        <Button
+          size="small"
+          color="inherit"
+          onClick={clear}
+          aria-label={t('teamOpt.runDialog.clearLimitsNamed', {
+            defaultValue: 'Clear {{character}}’s limits',
+            character: characterName,
+          })}
+          sx={{ minWidth: 0, py: 0, px: 0.75, fontSize: 12 }}
+        >
+          {t('teamOpt.runDialog.clearLimits', 'Clear')}
+        </Button>
+      </Tooltip>
     </Box>
   )
 }

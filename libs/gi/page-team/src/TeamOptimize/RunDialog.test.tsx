@@ -3,6 +3,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import {
   act,
   cleanup,
@@ -12,9 +13,10 @@ import {
   within,
 } from '@testing-library/react'
 import { lazy, Suspense } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   MinErField,
+  OptimizeTabLimits,
   otherWeaponCounts,
   RequirementsButton,
   WeaponCandidates,
@@ -220,4 +222,64 @@ it('draws a member’s sets and set effects as buttons named for that member, ke
       name: 'Edit sets for Xilonen: 7 of 61 allowed',
     })
   ).toBe(sets)
+})
+
+describe('a member’s limits from its Optimize tab (audit: “I didn’t set that”)', () => {
+  const ER = JSON.stringify(['basic', 'enerRech_'])
+  const HEALING = JSON.stringify(['total', 'heal_'])
+  const setUp = (manualEr: boolean) => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const optConfigId = database.optConfigs.new({
+      artSetExclusion: { GladiatorsFinale: [2, 4] },
+      mainStatKeys: { sands: ['def_'], goblet: ['def_'], circlet: [] },
+      statFilters: {
+        [ER]: [{ value: 229, disabled: false }],
+        [HEALING]: [{ value: 20, disabled: false }],
+      },
+    })
+    render(
+      <DatabaseContext.Provider
+        value={{ database, databases: [database], setDatabase: vi.fn() }}
+      >
+        <OptimizeTabLimits
+          characterName="Xilonen"
+          optConfigId={optConfigId}
+          manualEr={manualEr}
+        />
+      </DatabaseContext.Provider>
+    )
+    return { database, optConfigId }
+  }
+
+  it('says they come from the member’s Optimize tab, naming which, and clears them', () => {
+    const { database, optConfigId } = setUp(true)
+    expect(
+      screen.getByText(
+        'From Xilonen’s Optimize tab: sets, main stats, Min ER, constraints'
+      )
+    ).toBeTruthy()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear Xilonen’s limits' })
+    )
+    const cleared = database.optConfigs.get(optConfigId)!
+    expect(Object.values(cleared.artSetExclusion).flat()).toEqual([])
+    expect(cleared.mainStatKeys.sands.length).toBeGreaterThan(1)
+    expect(cleared.statFilters).toEqual({})
+    expect(screen.queryByText(/Optimize tab/)).toBeNull()
+  })
+
+  it('leaves out an Automatic team’s manual Min ER, and keeps it on Clear', () => {
+    const { database, optConfigId } = setUp(false)
+    expect(
+      screen.getByText(
+        'From Xilonen’s Optimize tab: sets, main stats, constraints'
+      )
+    ).toBeTruthy()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear Xilonen’s limits' })
+    )
+    expect(database.optConfigs.get(optConfigId)!.statFilters).toEqual({
+      [ER]: [{ value: 229, disabled: false }],
+    })
+  })
 })

@@ -334,6 +334,7 @@
       "setup": "setting up the search",
       "searching": "searching {{total}} builds",
       "summary": "{{count}} of {{total}} members optimized",
+      "resetSetupTip": "Undo the changes made since this window opened",
       "how": "Each member is optimized in turn for the whole rotation’s damage, the others fixed, the biggest damage dealer first. Rounds repeat until no build changes; then members trade pieces and weapons where the team gains.",
       "weapon": "weapon {{weapon}}/{{weapons}}",
       "energyFor": "energy check:",
@@ -475,7 +476,15 @@
       "start": "Start",
       "otherWeapons_one": "{{count}} other weapon to try",
       "otherWeapons_other": "{{count}} other weapons to try",
-      "keepsWeapon": "Keeps its own weapon: no other to try"
+      "keepsWeapon": "Keeps its own weapon: no other to try",
+      "fromOptimizeTab": "From {{character}}’s Optimize tab: {{limits}}",
+      "limitSets": "sets",
+      "limitMainStats": "main stats",
+      "limitMinEr": "Min ER",
+      "limitConstraints": "constraints",
+      "clearLimits": "Clear",
+      "clearLimitsNamed": "Clear {{character}}’s limits",
+      "clearLimitsTip": "Allows every set and main stat and removes these minimums, here and on the Optimize tab: they are the same settings. Reset edits undoes it."
     },
     "short": {
       "eleMas": "EM",
