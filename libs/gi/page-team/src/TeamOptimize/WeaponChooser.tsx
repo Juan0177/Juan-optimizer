@@ -695,11 +695,11 @@ function WeaponChooserModal({
             calcEnergy
               ? t(
                   'teamOpt.weapons.descCalc',
-                  'Each member tries the ticked weapons allowed for them, along with their artifacts. A passive counts only when it is on for that character. ER is calculated per weapon by the ER calculator: click ⚡ on Favonius or an energy weapon to view its savings or adjust its triggers.'
+                  'Each member tries the ticked weapons allowed for them, along with their artifacts. Passives don’t need switching on: each is set automatically for the rotation and team, and a written rotation times the ones it triggers (Thrilling Tales when its wielder switches out). A switch sets an untimed passive by hand. ER is calculated per weapon by the ER calculator: click ⚡ on Favonius or an energy weapon to view its savings or adjust its triggers.'
                 )
               : t(
                   'teamOpt.weapons.desc',
-                  'Each member tries the ticked weapons allowed for them, along with their artifacts. A passive counts only when it is on for that character. An energy weapon in the team lowers each member’s Energy Recharge requirement by what you set for them: click ⚡ on it.'
+                  'Each member tries the ticked weapons allowed for them, along with their artifacts. Passives don’t need switching on: each is set automatically for the rotation and team, and a written rotation times the ones it triggers (Thrilling Tales when its wielder switches out). A switch sets an untimed passive by hand. An energy weapon in the team lowers each member’s Energy Recharge requirement by what you set for them: click ⚡ on it.'
                 )
           }
           actions={

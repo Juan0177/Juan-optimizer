@@ -93,6 +93,7 @@ import {
   useKqmSwitchBuffs,
   useKqmTeamBuffs,
   useTeamOptBuffs,
+  useTeamOptResultBuffs,
 } from './buffs'
 import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
@@ -1040,13 +1041,6 @@ export default function TeamBuildWorkspace({
   fightBuffsNow.current = fightBuffs
   searchFightNow.current =
     enemyTeam && fightNow ? { enemy: enemyTeam, team: fightNow } : undefined
-  // The buffs an attack lists: the KQM builds' when a KQM result is shown; on the KQM tab
-  // without one, the team's own without the passives of gear (KQM never shows the members' own
-  // builds)
-  const rotationBuffs = useMemo(
-    () => (mode === 'kqm' ? (kqmRotation ? kqmBuffs : kqmSwitchBuffs) : buffs),
-    [mode, kqmRotation, kqmBuffs, kqmSwitchBuffs, buffs]
-  )
   const setAttacks = useCallback(
     (characterKey: CharacterKey) =>
       (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => {
@@ -1120,6 +1114,27 @@ export default function TeamBuildWorkspace({
         ...teamOptExtraBuffs(shownTeamOpt, memberKeys),
       },
     [shownGear, shownTeamOpt, memberKeys]
+  )
+  // (a result's views list the buffs of its builds: the weapons and sets it picked are in use)
+  const resultBuffs = useTeamOptResultBuffs(
+    teamId,
+    teamData,
+    mode === 'inventory' ? shownOverrides : undefined,
+    shownTeamOpt.attacks
+  )
+  // The buffs an attack lists: the KQM builds' when a KQM result is shown; on the KQM tab
+  // without one, the team's own without the passives of gear (KQM never shows the members' own
+  // builds); Team optimize's result's builds while its attacks are shown
+  const rotationBuffs = useMemo(
+    () =>
+      mode === 'kqm'
+        ? kqmRotation
+          ? kqmBuffs
+          : kqmSwitchBuffs
+        : teamShown && resultBuffs
+          ? resultBuffs
+          : buffs,
+    [mode, kqmRotation, kqmBuffs, kqmSwitchBuffs, teamShown, resultBuffs, buffs]
   )
   // the shown builds in the Moongecko's Radiant Cocoon and Disentangled, when the run's enemy is it
   const resultCocoonSettings = useMemo(
@@ -1970,7 +1985,7 @@ export default function TeamBuildWorkspace({
             }
             runTeamOpt={shownTeamOpt}
             rotationTime={shownResultTime}
-            buffs={buffs}
+            buffs={resultBuffs ?? buffs}
             onField={onField}
             gear={shownSimGear}
             // (trying other equipment)
@@ -2092,7 +2107,7 @@ export default function TeamBuildWorkspace({
                 members={members}
                 teamData={teamData}
                 gear={shownSimGear}
-                kqmBuffs={rotationBuffs}
+                kqmBuffs={resultBuffs ?? buffs}
                 kqmAttacks={shownTeamOpt.attacks}
                 kqmDamage={shown.after.attacks}
                 overrides={shownOverrides}

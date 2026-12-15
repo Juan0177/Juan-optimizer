@@ -12,6 +12,7 @@ import {
 import type {
   ArtifactSetKey,
   CharacterKey,
+  GenderKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
@@ -657,6 +658,82 @@ export function useAttackTeamData(
   return enabled ? teamData : undefined
 }
 
+/** The members' sheets (`teamData`'s) with the calculation data of other builds (`overrides`) */
+function buildsTeamData(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  teamData: TeamData,
+  overrides: TeamDataOverrides
+): TeamData | undefined {
+  const data = getTeamDataWith(database, teamId, overrides)
+  if (!data) return undefined
+  const keys = Object.keys(data) as CharacterKey[]
+  if (!keys.length) return undefined
+  const ui = uiDataForTeam(data, gender, keys[0])
+  return Object.fromEntries(
+    keys.flatMap((ck) => {
+      const bundle = teamData[ck]
+      const target = ui[ck]?.target
+      return bundle && target ? [[ck, { ...bundle, target }]] : []
+    })
+  )
+}
+
+/**
+ * Team optimize's buffs for a result's builds (`overrides`: their artifacts and weapons), as
+ * `useTeamOptBuffs` lists them for the members' own: the weapons and sets those builds hold are
+ * the ones in use, and `attacks` (the result's, as the run played them) the timed states
+ */
+export function teamOptResultBuffs(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  teamData: TeamData,
+  overrides: TeamDataOverrides,
+  attacks: Partial<Record<CharacterKey, readonly TeamOptAttack[]>>
+): TeamBuff[] | undefined {
+  const resultData = buildsTeamData(
+    database,
+    teamId,
+    gender,
+    teamData,
+    overrides
+  )
+  return (
+    resultData &&
+    withTimedBuffs(
+      teamBuffsOf(database, teamId, resultData),
+      attacks,
+      resultData
+    )
+  )
+}
+
+export function useTeamOptResultBuffs(
+  teamId: string,
+  teamData: TeamData | undefined,
+  overrides: TeamDataOverrides | undefined,
+  attacks: Partial<Record<CharacterKey, readonly TeamOptAttack[]>>
+): TeamBuff[] | undefined {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  return useMemo(
+    () =>
+      teamData && overrides
+        ? teamOptResultBuffs(
+            database,
+            teamId,
+            gender,
+            teamData,
+            overrides,
+            attacks
+          )
+        : undefined,
+    [database, teamId, gender, teamData, overrides, attacks]
+  )
+}
+
 /**
  * KQM theorycrafting's buffs for the builds of `result` (`overrides`: `kqmTeamOverrides` of it):
  * the team's conditionals that are on, the gear effects it counts by rule, and every state its
@@ -673,19 +750,14 @@ export function useKqmTeamBuffs(
   const { gender } = useDBMeta()
   return useMemo(() => {
     if (!teamData || !overrides || !result) return []
-    const data = getTeamDataWith(database, teamId, overrides)
-    if (!data) return []
-    const keys = Object.keys(data) as CharacterKey[]
-    if (!keys.length) return []
-    const ui = uiDataForTeam(data, gender, keys[0])
-    // (the sheets are the members'; the calculation data the builds')
-    const kqmData: TeamData = Object.fromEntries(
-      keys.flatMap((ck) => {
-        const bundle = teamData[ck]
-        const target = ui[ck]?.target
-        return bundle && target ? [[ck, { ...bundle, target }]] : []
-      })
+    const kqmData = buildsTeamData(
+      database,
+      teamId,
+      gender,
+      teamData,
+      overrides
     )
+    if (!kqmData) return []
     const refs = new Map<string, { ref: BuffRef; value: string }>()
     const add = (ref: BuffRef, value: string) => {
       const key = buffRefKey(ref)
