@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.91.4",
+    "date": "2026-12-15",
+    "improved": [
+      "Loading a database file in Settings no longer freezes the page: it shows its progress step by step and finishes faster. Updating, replacing and importing from Enka are smoother too."
+    ],
+    "fixed": [
+      "A database file from a newer version of the site is always refused, also after changing an upload option."
+    ]
+  },
+  {
     "version": "1.91.3",
     "date": "2026-12-15",
     "fixed": [

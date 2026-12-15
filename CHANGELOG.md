@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.91.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.4) (2026-12-15)
+
+### Improved
+
+- Loading a database file in Settings no longer freezes the page: it shows its progress step by step and finishes faster. Updating, replacing and importing from Enka are smoother too.
+
+### Fixed
+
+- A database file from a newer version of the site is always refused, also after changing an upload option.
+
 ## [v1.91.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.3) (2026-12-15)
 
 ### Fixed
