@@ -642,6 +642,7 @@
         "methodSkippedBurst": "Using rotation average while the written rotation includes a Burst marked unused.",
         "methodUseRotation": "Use rotation inputs",
         "noSacrificialResets": "ER assumes no Sacrificial Skill resets: a {{seconds}} s rotation (it plays in {{withResets}} s with them).",
+        "withFavoniusMethod": "With Favonius (R{{r}}) · {{method}}:",
         "source": "Based on ERC 7.3 · Source sheet",
         "intro": "Confirm skill uses, particle catching and field time for one rotation. ER is calculated for the whole team, then applied to KQM. Extra energy from abilities or effects goes in Bonus flat energy.",
         "rotation": "Rotation",

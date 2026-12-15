@@ -40,6 +40,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({
     t: (key: string, options?: string | Record<string, unknown>) => {
+      if (key === 'charNames_gen:TravelerF') return 'Lumine'
       let text =
         typeof options === 'string'
           ? options
@@ -287,6 +288,73 @@ describe('the ER calculator in Automatic ER', () => {
     expect(rng.getAttribute('aria-disabled')).toBe('true')
     const clear = screen.getByRole('textbox', { name: 'Clear time' })
     expect((clear as HTMLInputElement).disabled).toBe(true)
+  })
+})
+
+describe('a Favonius weapon’s figures in the drawer', () => {
+  const team: CharacterKey[] = ['Faruzan', 'TravelerCryo', 'Xingqiu', 'Bennett']
+  const shown = (timeline = false) => {
+    const settings = defaultEnergyCalculator(team, 20, 'Faruzan', {})
+    settings.members.Faruzan = {
+      ...settings.members.Faruzan!,
+      favoniusProcs: 1,
+      favoniusCatchBy: 'TravelerCryo',
+    }
+    if (timeline)
+      settings.timeline = {
+        rotation: {
+          members: team,
+          frames: 1200,
+          repeat: true,
+          active: [{ frame: 0, character: 'Faruzan' }],
+          events: [
+            { kind: 'burst', frame: 50, character: 'Faruzan', amount: 60 },
+            { kind: 'favonius', frame: 100, character: 'Faruzan' },
+            {
+              kind: 'particle',
+              frame: 400,
+              catcher: 'Faruzan',
+              element: 'anemo',
+              amount: 10,
+            },
+          ],
+        },
+      }
+    render(
+      <ThemeProvider theme={theme}>
+        <KqmEnergyCalculator
+          members={team.map(
+            (characterKey) => ({ characterKey }) as TeamOptMember
+          )}
+          kqm={undefined}
+          gear={{
+            constellation: () => 6,
+            weapons: (k) =>
+              k === 'Faruzan' ? [{ key: 'FavoniusWarbow', refinement: 5 }] : [],
+          }}
+          settings={settings}
+          setSettings={() => undefined}
+          readOnly
+          fromRotation
+        />
+      </ThemeProvider>
+    )
+  }
+  it('names a Traveler catcher as the game does, not by its key', () => {
+    shown()
+    expect(screen.getByText('× 1, caught by Lumine')).toBeTruthy()
+    expect(screen.queryByText(/TravelerCryo \d/)).toBeNull()
+  })
+  it('says which way its figures are worked out', () => {
+    shown()
+    expect(
+      screen.getByText(/^With Favonius \(R5\) · Rotation average:/)
+    ).toBeTruthy()
+    cleanup()
+    shown(true)
+    expect(
+      screen.getByText(/^With Favonius \(R5\) · Timed rotation:/)
+    ).toBeTruthy()
   })
 })
 

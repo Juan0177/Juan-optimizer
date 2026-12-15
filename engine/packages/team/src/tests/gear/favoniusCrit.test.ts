@@ -18,6 +18,7 @@ import {
   withFavoniusCrit,
 } from '../../favoniusCrit'
 import { teamOptMembers } from '../../members'
+import { weaponCalculatorImpact } from '../../weapons'
 import { writtenEnergy } from '../../writtenEnergy'
 import type { WrittenOptions } from '../../writtenRotation'
 import {
@@ -277,5 +278,38 @@ describe('Favonius CRIT chances for the builds', () => {
       expect(
         [0.65, 0.8].some((v) => Math.abs(chances[hit.key] - v) < 1e-9)
       ).toBe(true)
+  })
+})
+
+describe('a Favonius weapon’s ER impact says how it was worked out', () => {
+  it('timed with a written rotation, else the rotation average (its count set by hand too)', () => {
+    const keys: CharacterKey[] = ['Bennett', 'Xiangling', 'Xingqiu', 'Sucrose']
+    const calc = defaultEnergyCalculator(keys, 20)
+    calc.members.Bennett!.favoniusProcs = 1
+    const timed = () =>
+      weaponCalculatorImpact(keys, calc, 'Bennett', 'FavoniusSword', 5)?.timed
+    expect(timed()).toBe(false)
+    calc.timeline = {
+      rotation: {
+        members: keys,
+        frames: 1200,
+        repeat: true,
+        active: [{ frame: 0, character: 'Bennett' }],
+        events: [
+          { kind: 'burst', frame: 50, character: 'Bennett', amount: 60 },
+          { kind: 'favonius', frame: 100, character: 'Bennett' },
+          {
+            kind: 'particle',
+            frame: 400,
+            catcher: 'Bennett',
+            element: 'pyro',
+            amount: 10,
+          },
+        ],
+      },
+    }
+    expect(timed()).toBe(true)
+    calc.members.Bennett!.edited = ['favoniusProcs']
+    expect(timed()).toBe(false)
   })
 })
