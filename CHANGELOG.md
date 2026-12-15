@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.91.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.1) (2026-12-15)
+
+### Fixed
+
+- Summons that keep the stats they were cast with, such as Fischl's Oz, now get Yelan's A4 and Mona's Omen (with her C4) whenever those are up at the hit, as in the game. Before, they counted only if they were up when the summon was cast.
+- The attack dialog no longer shows "No effect" for buffs a summon's hit keeps from when it was cast (such as Celestial Gift on Fischl's Oz): they show as on, and turning one off removes it from that hit.
+- Nicole's A1 (+300 ATK) now stays with the member on the field and ends when they swap out, so a member who is not Hexerei waits 3 s on the field again after each swap-in. Before, after the first upgrade every member had it until her Grace ended.
+
 ## [v1.91.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.0) (2026-12-15)
 
 ### New
