@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.4) (2026-12-15)
+
+### Fixed
+
+- Team optimize: a result's attack details and timeline now list the buffs of the weapons and sets the optimizer picked. Before, a picked weapon such as Thrilling Tales of Dragon Slayers could show as "not equipped" even though its buff was already counted in the damage.
+- Team optimize: the "Weapons to choose from" tooltip now says that weapon passives are applied automatically, so they don't need switching on.
+
 ## [v1.93.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.3) (2026-12-15)
 
 ### Fixed

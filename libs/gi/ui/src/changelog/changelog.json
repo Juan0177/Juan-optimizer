@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.93.4",
+    "date": "2026-12-15",
+    "fixed": [
+      "Team optimize: a result's attack details and timeline now list the buffs of the weapons and sets the optimizer picked. Before, a picked weapon such as Thrilling Tales of Dragon Slayers could show as \"not equipped\" even though its buff was already counted in the damage.",
+      "Team optimize: the \"Weapons to choose from\" tooltip now says that weapon passives are applied automatically, so they don't need switching on."
+    ]
+  },
+  {
     "version": "1.93.3",
     "date": "2026-12-15",
     "fixed": [
