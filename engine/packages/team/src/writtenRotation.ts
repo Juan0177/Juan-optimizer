@@ -40,6 +40,7 @@ import type {
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { buildConditionals } from './buildConditionals'
 import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
@@ -264,6 +265,7 @@ function prepareWritten({
   samples,
   calculation,
   calculate,
+  buildConditionals: switches,
   current,
   kqm,
   auraTimeline,
@@ -341,6 +343,7 @@ function prepareWritten({
    * A conditional's state where no attack sets it (default: the member's or team's own): the
    * buff states an attack carries are the ones that differ from it
    */
+  buildConditionals?: TeamDataOverrides
   current?: (owner: SimBuffOwner, path: string[]) => string | undefined
 }) {
   if (!text.trim()) return undefined
@@ -518,6 +521,7 @@ function prepareWritten({
   function finish(played: ReturnType<typeof simulateRotationSamples>) {
     const sim = writtenSteps(played)
     const { current: own, explicitGear } = writtenAttackReader({
+      buildConditionals: switches,
       current,
       kqm,
       database,
@@ -695,6 +699,7 @@ export function writtenWaits(result: WrittenRotation) {
  * states, else the KQM tab's or the members' own; its energy trace's CRIT contexts take the same
  */
 export function writtenAttackReader({
+  buildConditionals: switches,
   current,
   kqm,
   database,
@@ -702,8 +707,15 @@ export function writtenAttackReader({
   members,
 }: Pick<
   WrittenOptions,
-  'current' | 'kqm' | 'database' | 'teamId' | 'members'
+  'buildConditionals' | 'current' | 'kqm' | 'database' | 'teamId' | 'members'
 >): CritContextReader {
+  if (switches && !current)
+    return {
+      current: buildConditionals(switches, (owner, path) =>
+        ownConditional(database, teamId, members, owner, path)
+      ),
+      explicitGear: false,
+    }
   return {
     current:
       current ??

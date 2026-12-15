@@ -4,9 +4,8 @@ import type {
   FrameData,
   RotationMember,
   RotationTimingSettings,
-  SimBuffOwner,
 } from '@genshin-optimizer/engine/sim'
-import { GEAR_KEYS, isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
+import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamOptMember } from './members'
@@ -19,7 +18,6 @@ import { writtenEnergy } from './writtenEnergy'
 import type { KqmPlayed, KqmReplayInput } from './writtenRotation'
 import {
   kqmBurstEvery,
-  ownConditional,
   simTeamOf,
   simulateWrittenWithPlay,
 } from './writtenRotation'
@@ -94,39 +92,12 @@ export function writtenKqmReplay({
     onPlay,
     burstEvery = savedBurstEvery,
   }) => {
-    // the state where no attack sets one, as KQM counts it: KQM's own switches ('' off), else
-    // the rule's (never the members' or the team's own, once KQM has its own: `kqmOwnSettings`)
-    const current = (owner: SimBuffOwner, path: string[]) => {
-      if (owner === 'team') {
-        const switches = overrides.teamConditional as
-          | Record<string, Record<string, string>>
-          | undefined
-        return switches
-          ? switches[path[0]]?.[path[1]] || undefined
-          : ownConditional(database, teamId, members, owner, path)
-      }
-      const kqm = overrides.conditionalOverrides?.[owner]?.[path[0]]?.[path[1]]
-      if (kqm !== undefined) return kqm || undefined
-      if (
-        overrides.ownKit !== false &&
-        !(overrides.ownBuild === false && GEAR_KEYS.has(path[0]))
-      ) {
-        const own = ownConditional(database, teamId, members, owner, path)
-        if (own !== undefined) return own
-      }
-      const rule = (
-        overrides.extraConditionals?.[owner] as
-          | Record<string, Record<string, string>>
-          | undefined
-      )?.[path[0]]?.[path[1]]
-      return rule
-    }
     const playArgs = {
       ...common,
       team: { members: keys, constellations, elements, gear },
       calculation: overrides,
       calculate,
-      current,
+      buildConditionals: overrides,
       repeats: KQM_REPEATS,
       keep: 'last2' as const,
       burstEvery,

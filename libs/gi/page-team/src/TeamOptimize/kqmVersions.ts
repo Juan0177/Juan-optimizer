@@ -16,7 +16,7 @@ import type {
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { memberNamesOf } from './memberNames'
-import { applySavedRotation } from './rotationReplay'
+import { applySavedRotation, applySavedRotationAsync } from './rotationReplay'
 import {
   kqmRotationId,
   setWrittenRotation,
@@ -219,6 +219,45 @@ export function setShowInTeams(
   return true
 }
 
+// An immediate run or navigation must see the original's updated attacks even if the worker is busy.
+const pending = new WeakMap<ArtCharDatabase, Map<string, () => void>>()
+
+export function followVersionSettings(
+  database: ArtCharDatabase,
+  teamId: string,
+  names: { i18n: i18n; gender: GenderKey }
+) {
+  const rootId = versionRoot(database, teamId)
+  const jobs = pending.get(database) ?? new Map<string, () => void>()
+  pending.set(database, jobs)
+  const settings = { ...names, kqm: true }
+  const flush = () => {
+    if (jobs.get(rootId) !== flush) return
+    jobs.delete(rootId)
+    applySavedRotation(database, rootId, settings)
+  }
+  let revision = 0
+  const replay = () => {
+    const current = ++revision
+    jobs.set(rootId, flush)
+    const cancelled = () => current !== revision || jobs.get(rootId) !== flush
+    void applySavedRotationAsync(database, rootId, settings, cancelled).then(
+      () => {
+        if (!cancelled()) jobs.delete(rootId)
+      }
+    )
+  }
+  const stop = database.teams.follow(teamId, () =>
+    pushVersionSettings(database, teamId, names, replay)
+  )
+  globalThis.addEventListener?.('pagehide', flush)
+  return () => {
+    stop()
+    globalThis.removeEventListener?.('pagehide', flush)
+    flush()
+  }
+}
+
 /**
  * A version's shared settings and rotation timing made its original's again; its rotation is
  * played again (at the new constellations or timing) when they change. Whether anything did.
@@ -228,6 +267,7 @@ export function syncVersion(
   teamId: string,
   names: { i18n: i18n; gender: GenderKey }
 ): boolean {
+  pending.get(database)?.get(teamId)?.()
   const rootId = versionRoot(database, teamId)
   if (rootId === teamId) return false
   const rootKqm = database.teams.get(rootId)?.teamOpt?.kqm
@@ -270,7 +310,8 @@ export function syncVersion(
 export function pushVersionSettings(
   database: ArtCharDatabase,
   teamId: string,
-  names: { i18n: i18n; gender: GenderKey }
+  names: { i18n: i18n; gender: GenderKey },
+  replay?: () => void
 ): boolean {
   const rootId = versionRoot(database, teamId)
   if (rootId === teamId) return false
@@ -322,7 +363,8 @@ export function pushVersionSettings(
       'Timing',
       timing || null
     )
-  applySavedRotation(database, rootId, { kqm: true, ...names })
+  if (replay) replay()
+  else applySavedRotation(database, rootId, { kqm: true, ...names })
   return true
 }
 

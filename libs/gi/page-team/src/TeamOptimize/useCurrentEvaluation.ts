@@ -31,8 +31,10 @@ export function useCurrentEvaluation(
   // (evaluated again only when what it reads changes: not for a weapon ticked in Weapons)
   const latestTeamOpt = useRef(teamOpt)
   latestTeamOpt.current = teamOpt
+  const enabled = !!teamData
   const readKey = useMemo(
     () =>
+      enabled &&
       JSON.stringify([
         teamOpt.attacks,
         teamOpt.assumeMaxMain,
@@ -46,7 +48,7 @@ export function useCurrentEvaluation(
         requirementsKey,
         inputsKey,
       ]),
-    [teamOpt, requirementsKey, inputsKey]
+    [enabled, teamOpt, requirementsKey, inputsKey]
   )
   useEffect(() => {
     if (!teamData) return undefined

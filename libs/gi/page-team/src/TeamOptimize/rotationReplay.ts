@@ -14,6 +14,7 @@ import {
 import type { TeamOptRunRotation } from '@genshin-optimizer/engine/optimizers/team'
 import {
   previewMeasurement,
+  previewRotation,
   teamEnergyOf,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -201,19 +202,23 @@ export function applySavedRotation(
 export async function applySavedRotationAsync(
   database: Database,
   teamId: string,
-  settings: SavedRotationSettings
+  settings: SavedRotationSettings,
+  cancelled: () => boolean = () => false
 ): Promise<boolean> {
   const playback = savedRotationPlayback(database, teamId, settings)
   if (!playback) return false
   let result: WrittenRotation | undefined
   try {
-    result = await simulateWrittenAsync(playback.options, () => false)
+    result = settings.kqm
+      ? (await previewRotation(playback.options, cancelled))?.result
+      : await simulateWrittenAsync(playback.options, cancelled)
   } catch {
     return false
   }
   if (
+    cancelled() ||
     savedRotationPlayback(database, teamId, settings)?.inputs !==
-    playback.inputs
+      playback.inputs
   )
     return false
   return playback.apply(result)
@@ -299,6 +304,7 @@ function savedRotationPlayback(
       team,
       members.map((m) => m.characterKey),
       burstEvery,
+      enemyPrint(database.teams.get(teamId), kqm),
     ]),
     options: {
       kqm,

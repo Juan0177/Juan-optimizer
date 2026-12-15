@@ -4,6 +4,8 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { input } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { getTeamDataWith } from '../../data'
+import { teamOptMembers } from '../../members'
+import { writtenAttackReader } from '../../writtenRotation'
 
 describe("KQM never takes a member's own weapon and set switches", () => {
   it("drops the member's own gear switches and bonus stats with ownBuild off", () => {
@@ -40,6 +42,24 @@ describe("KQM never takes a member's own weapon and set switches", () => {
     const teamId = db.teams.new({
       loadoutData: [{ teamCharId: dId }, { teamCharId: bId }] as LoadoutDatum[],
     })
+    const read = (value?: string) =>
+      writtenAttackReader({
+        database: db,
+        teamId,
+        members: teamOptMembers(db, teamId),
+        kqm: true,
+        buildConditionals: structuredClone({
+          ownBuild: false,
+          ...(value !== undefined && {
+            conditionalOverrides: {
+              Diluc: { WolfsGravestone: { WolfishTracker: value } },
+            },
+          }),
+        }),
+      }).current('Diluc', ['WolfsGravestone', 'WolfishTracker'])
+    expect(read()).toBeUndefined()
+    expect(read('on')).toBe('on')
+    expect(read('')).toBeUndefined()
     const atk = (ownBuild: boolean, kqm?: string) =>
       uiDataForTeam(
         getTeamDataWith(db, teamId, {

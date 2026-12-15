@@ -169,7 +169,11 @@ export function kqmRotationView(teamOpt: TeamOpt): TeamOpt {
 export const kqmRotationUpdate =
   (update: TeamOptUpdate): TeamOptUpdate =>
   (teamOpt) => {
-    const view = structuredClone(kqmRotationView(teamOpt))
+    // The setter already cloned the draft. Only an uninitialized tab still shares inventory attacks.
+    const view =
+      teamOpt.kqm?.attacks === undefined
+        ? structuredClone(teamOpt)
+        : kqmRotationView(teamOpt)
     const next = update(view) ?? view
     const kqm: TeamOptKqm = {
       ...(next.kqm ?? defaultTeamOptKqm),

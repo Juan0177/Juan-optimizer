@@ -32,10 +32,18 @@ import { useKqmRun } from './useKqmRun'
 const mocks = vi.hoisted(() => {
   // the saved last runs (`database.teamKqmResults`), as the browser's storage keeps them
   const saved: {
-    runs: Record<string, any>
-    summaries: Record<string, any>
+    runs: Record<
+      string,
+      {
+        savedAt: number
+        members: string[]
+        run: { type: string; result: unknown; teamOpt: TeamOpt }
+      }
+    >
+    summaries: Record<string, unknown>
   } = { runs: {}, summaries: {} }
   return {
+    i18n: { t: (key: string) => key },
     compare: vi.fn(),
     optimize: vi.fn(),
     saved,
@@ -127,6 +135,7 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: mocks.i18n,
     t: (key: string, options?: string | Record<string, unknown>) => {
       let text =
         typeof options === 'string'
@@ -985,6 +994,13 @@ describe('KQM first-time setup', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Locks for KamisatoAyaka',
     })
+    const weapons = within(dialog).getByRole('tab', { name: /Weapons/ })
+    const artifacts = within(dialog).getByRole('tab', { name: /Artifacts/ })
+    fireEvent.keyDown(weapons, { key: 'ArrowRight' })
+    expect(artifacts.getAttribute('aria-selected')).toBe('true')
+    expect(weapons.tabIndex).toBe(-1)
+    fireEvent.keyDown(artifacts, { key: 'Home' })
+    expect(weapons.tabIndex).toBe(0)
     const search = within(dialog).getByRole('textbox', {
       name: 'Search weapons',
     })

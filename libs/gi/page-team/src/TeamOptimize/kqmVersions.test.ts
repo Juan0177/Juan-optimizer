@@ -35,6 +35,7 @@ import {
 import {
   createVersion,
   editVersion,
+  followVersionSettings,
   KQM_SHARED,
   kqmSharedKey,
   makeOriginal,
@@ -247,6 +248,33 @@ describe('KQM versions', () => {
     expect(database.teams.get(second)!.teamOpt!.kqm!.standard).toBe('top')
     // (an original's own changes are not pushed anywhere)
     expect(pushVersionSettings(database, teamId, names)).toBe(false)
+  })
+
+  it('flushes the latest pending replay before running the original', async () => {
+    const { database, teamId } = setup()
+    const id = createVersion(
+      database,
+      teamId,
+      [{ from: 'Rosaria', to: 'Xilonen' }],
+      names
+    )
+    const stop = followVersionSettings(database, id, names)
+    for (const rotations of [2, 6])
+      database.teams.setRotationField(
+        kqmRotationId(id),
+        'Timing',
+        JSON.stringify({ edits: {}, rotations })
+      )
+    syncVersion(database, teamId, names)
+    const applied = database.teams.get(teamId)!.teamOpt!.kqm!
+    expect(Object.keys(applied.attacks!).length).toBeGreaterThan(0)
+    expect(
+      JSON.parse(writtenRotationOf(database, kqmRotationId(teamId)).timing!)
+        .rotations
+    ).toBe(6)
+    stop()
+    await Promise.resolve()
+    expect(database.teams.get(teamId)!.teamOpt!.kqm).toEqual(applied)
   })
 
   it('takes the rotation chosen for it, on both tabs', () => {

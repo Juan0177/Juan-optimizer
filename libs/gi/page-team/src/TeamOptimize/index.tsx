@@ -113,7 +113,7 @@ import { KqmProgress, KqmResults, KqmSettings } from './KqmMode'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
-import { pushVersionSettings, syncVersion, versionRoot } from './kqmVersions'
+import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
 import {
@@ -278,9 +278,7 @@ export default function TeamBuildWorkspace({
     if (mode !== 'kqm' || !versionOf) return
     const names = { i18n: namesI18n, gender }
     syncVersion(database, teamId, names)
-    return database.teams.follow(teamId, () =>
-      pushVersionSettings(database, teamId, names)
-    )
+    return followVersionSettings(database, teamId, names)
   }, [database, mode, teamId, versionOf, namesI18n, gender])
   // Each tab has its own rotation: on the KQM tab the page reads and changes KQM's (its attacks
   // and rotation time), at its constellations; the rest of the settings are shared
@@ -573,17 +571,21 @@ export default function TeamBuildWorkspace({
         })
       )
   }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
-  // KQM theorycrafting's own rotation, while its result is for the rotation as it is: the attacks
-  // it played for its builds (at its constellations, with their gear), with their damage
-  const kqmRotation =
-    mode === 'kqm' &&
-    kqmResult &&
-    kqmRunKey(kqmResult.teamOpt) === kqmRunKey(teamOpt) &&
-    !kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) &&
-    (kqmResult.rotation === 'played') === !!kqmRunText.trim() &&
-    !enemyChanged(kqmResult.enemy)
-      ? kqmResult
-      : undefined
+  const runSetup = kqmResult?.teamOpt
+  const setupChanged = useMemo(
+    () =>
+      !!runSetup &&
+      runSetup !== teamOpt &&
+      kqmRunKey(runSetup) !== kqmRunKey(teamOpt),
+    [runSetup, teamOpt]
+  )
+  const kqmBaseStale =
+    !!kqmResult &&
+    (setupChanged ||
+      kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
+      (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
+      enemyChanged(kqmResult.enemy))
+  const kqmRotation = mode === 'kqm' && !kqmBaseStale ? kqmResult : undefined
   // the builds shown in the KQM results (the run's, or other equipment picked there): the rotation
   // they played, its damage, and each attack's buffs, read with those builds
   const [kqmView, setKqmView] = useState<KqmResult>()
@@ -795,12 +797,6 @@ export default function TeamBuildWorkspace({
         : undefined,
     [result, shown, shownTeamOpt]
   )
-  const kqmBaseStale =
-    !!kqmResult &&
-    (kqmRunKey(kqmResult.teamOpt) !== kqmRunKey(teamOpt) ||
-      kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-      (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
-      enemyChanged(kqmResult.enemy))
   const teamBaseStale =
     !!result &&
     (result.requirementsKey !== requirementsKey ||
@@ -1871,12 +1867,7 @@ export default function TeamBuildWorkspace({
               (kqmResult.runTeamOpt ?? kqmResult.teamOpt).rotationTime ??
               rotationTime
             }
-            stale={
-              kqmRunKey(kqmResult.teamOpt) !== kqmRunKey(teamOpt) ||
-              kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-              (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
-              enemyChanged(kqmResult.enemy)
-            }
+            stale={kqmBaseStale}
             now={teamOpt}
             enemy={kqmResult.enemy}
             enemyNow={enemyChanged(kqmResult.enemy) ? enemyTeam : undefined}

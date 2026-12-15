@@ -69,13 +69,14 @@ import {
   InputAdornment,
   Menu,
   MenuItem,
+  Portal,
   Skeleton,
   Switch,
   TextField,
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import {
   Suspense,
   startTransition,
@@ -532,9 +533,10 @@ function useKqmClicks(
     }
   }, [flush])
   const update = useCallback((change: TeamOptUpdate) => {
+    const { attacks, ...settings } = latest.current.kqm ?? defaultTeamOptKqm
     const draft: TeamOpt = {
       ...latest.current,
-      kqm: structuredClone(latest.current.kqm ?? defaultTeamOptKqm),
+      kqm: { ...structuredClone(settings), attacks },
     }
     const next = change(draft) ?? draft
     latest.current = next
@@ -552,8 +554,10 @@ export function KqmWeaponChooser({
   setTeamOpt: saveTeamOpt,
   onOpenCalculator,
   onClose,
+  countContainer,
   embedded = false,
 }: {
+  countContainer?: RefObject<HTMLElement>
   embedded?: boolean
   teamId: string
   members: TeamOptMember[]
@@ -932,6 +936,14 @@ export function KqmWeaponChooser({
   ])
   return (
     <PassiveStoreContext.Provider value={store}>
+      {countContainer && (
+        <Portal container={() => countContainer.current}>
+          {t('teamOpt.kqm.weaponsCount', {
+            defaultValue: '{{count}} weapons',
+            count: all.filter((key) => !excludedKeys.has(key)).length,
+          })}
+        </Portal>
+      )}
       <ChooserFrame
         embedded={embedded}
         title={t('teamOpt.kqm.weaponsTitle', 'KQM weapons')}
@@ -1016,8 +1028,10 @@ export function KqmSetChooser({
   teamOpt: savedTeamOpt,
   setTeamOpt: saveTeamOpt,
   onClose,
+  countContainer,
   embedded = false,
 }: {
+  countContainer?: RefObject<HTMLElement>
   embedded?: boolean
   teamId: string
   members: TeamOptMember[]
@@ -1097,6 +1111,14 @@ export function KqmSetChooser({
   )
   return (
     <PassiveStoreContext.Provider value={store}>
+      {countContainer && (
+        <Portal container={() => countContainer.current}>
+          {t('teamOpt.kqm.setsCount', {
+            defaultValue: '{{count}} artifact sets',
+            count: allowedCount,
+          })}
+        </Portal>
+      )}
       <ChooserFrame
         embedded={embedded}
         title={t('teamOpt.kqm.setsTitle', 'KQM artifact sets')}
