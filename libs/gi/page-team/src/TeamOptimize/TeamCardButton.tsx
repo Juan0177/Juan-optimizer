@@ -5,6 +5,7 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { RunEnemy, TeamCardData } from '@genshin-optimizer/gi/ui'
 import {
+  buildTcCardGear,
   CardImageDialog,
   enemyDetails,
   makeBuildCardData,
@@ -98,17 +99,26 @@ export function TeamCardDialog({
     const rollColors = rollColorsOf(theme)
     const { total } = result.after
     const members = teamOptMembers(database, teamId).flatMap(
-      ({ characterKey }) => {
+      ({ characterKey, isTc, loadoutDatum }) => {
         const build = uiData[characterKey]
+        // (a theorycraft build the result kept as it is: its gear, as the team sheet shows it)
+        const buildTc =
+          isTc && !result.builds[characterKey]
+            ? database.buildTcs.get(loadoutDatum.buildTcId)
+            : undefined
         const card =
           build &&
-          makeBuildCardData(build, {
-            database,
-            gender,
-            t: t as unknown as TFunction,
-            rollColors,
-            rvKeys: rvKeysOf(database.charMeta.get(characterKey).rvFilter),
-          })
+          makeBuildCardData(
+            build,
+            {
+              database,
+              gender,
+              t: t as unknown as TFunction,
+              rollColors,
+              rvKeys: rvKeysOf(database.charMeta.get(characterKey).rvFilter),
+            },
+            buildTc && buildTcCardGear(buildTc)
+          )
         if (!card) return []
         const damage = result.after.members[characterKey] ?? 0
         return [

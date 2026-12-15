@@ -1,18 +1,12 @@
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
-import type {
-  ArtifactSetKey,
-  ArtifactSlotKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type {
-  BuildTc,
-  ICachedArtifact,
-  ICachedWeapon,
-} from '@genshin-optimizer/gi/db'
+import type { BuildTc, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import {
   ArtifactCardPico,
   ArtifactSetName,
   ArtifactSetTooltip,
+  tcPieces,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import { Box, Typography } from '@mui/material'
@@ -20,39 +14,6 @@ import { useTranslation } from 'react-i18next'
 import { mainStatCaption } from './format'
 import { numSx, pieceCaptionSx, type } from './ui'
 import { WeaponThumb } from './WeaponThumb'
-
-/**
- * A theorycraft build's pieces as artifacts to show: each slot's rarity, level and main stat, its
- * set from the build's sets in slot order (4 + the off-piece, or 2 + 2 + the off-piece, which
- * shows the first set)
- */
-export function tcPieces(
-  artifact: BuildTc['artifact']
-): Record<ArtifactSlotKey, ICachedArtifact> {
-  const order = (Object.entries(artifact.sets) as [ArtifactSetKey, number][])
-    .sort(([, a], [, b]) => b - a)
-    .flatMap(([key, n]) => Array<ArtifactSetKey>(n).fill(key))
-  return Object.fromEntries(
-    allArtifactSlotKeys.map((slotKey, i) => {
-      const { rarity, level, statKey } = artifact.slots[slotKey]
-      return [
-        slotKey,
-        {
-          id: `tc:${slotKey}`,
-          setKey: order[i] ?? order[0],
-          slotKey,
-          rarity,
-          level,
-          mainStatKey: statKey,
-          substats: [],
-          unactivatedSubstats: [],
-          location: '',
-          lock: false,
-        } as unknown as ICachedArtifact,
-      ]
-    })
-  ) as Record<ArtifactSlotKey, ICachedArtifact>
-}
 
 /**
  * A theorycraft build laid out as Team optimize's result cards show a member's gear: its five
