@@ -107,7 +107,7 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
-import { KqmProgress, KqmResults, KqmSettings } from './KqmMode'
+import { KqmInterrupted, KqmProgress, KqmResults, KqmSettings } from './KqmMode'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
@@ -1833,6 +1833,13 @@ export default function TeamBuildWorkspace({
         />
       )}
 
+      {mode === 'kqm' && kqm.interrupted !== undefined && (
+        <KqmInterrupted
+          startedAt={kqm.interrupted}
+          hasResult={!!kqmResult}
+          onClose={kqm.dismissInterrupted}
+        />
+      )}
       {mode === 'kqm' && kqm.state.type === 'error' && (
         <Alert severity="error" onClose={kqm.clear}>
           {t('teamOpt.kqm.error', 'KQM builds stopped:')} {kqm.state.message}

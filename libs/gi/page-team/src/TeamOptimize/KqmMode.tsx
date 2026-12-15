@@ -70,6 +70,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
+  Alert,
   alpha,
   Box,
   Button,
@@ -401,6 +402,35 @@ function rememberKqmTalents(level: 9 | 10) {
   } catch {
     // (no storage: the team keeps its own setting all the same)
   }
+}
+
+/** A run this tab lost before it ended (a reload), started at `startedAt` (`Date.now()`) */
+export function KqmInterrupted({
+  startedAt,
+  hasResult,
+  onClose,
+}: {
+  startedAt: number
+  /** The setup's button reads Run again (there is a result), else Generate builds */
+  hasResult: boolean
+  onClose: () => void
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Alert severity="warning" onClose={onClose}>
+      {t('teamOpt.kqm.interrupted', {
+        defaultValue:
+          'The search started at {{time}} didn’t finish: the page was reloaded or closed while it ran. Press {{action}} to run it again.',
+        time: new Date(startedAt).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        action: hasResult
+          ? t('teamOpt.result.runAgain', 'Run again')
+          : t('teamOpt.kqm.generateShort', 'Generate builds'),
+      })}
+    </Alert>
+  )
 }
 
 export function KqmSettings({

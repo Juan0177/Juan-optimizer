@@ -26,7 +26,7 @@ import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { KqmCompare } from './KqmComparison'
 import { KqmMemberLock } from './KqmMemberLock'
-import { KqmResults, KqmSettings } from './KqmMode'
+import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
 import { useKqmRun } from './useKqmRun'
 
 const mocks = vi.hoisted(() => {
@@ -1610,5 +1610,91 @@ describe('KQM focused results', () => {
     const hook = renderHook(() => useKqmRun('ui-other'))
     expect(hook.result.current.state.type).toBe('idle')
     expect(mocks.saved.runs['ui-other']).toBeUndefined()
+  })
+
+  it('says a run the tab lost to a reload, once, and not one that ended or another tab’s', async () => {
+    // (a reload: the page's memory starts over, the browser's storage stays)
+    const reload = async () => {
+      vi.resetModules()
+      const page = await import('@testing-library/react')
+      const { useKqmRun } = await import('./useKqmRun')
+      return { page, useKqmRun }
+    }
+    mocks.optimize.mockImplementationOnce(() => new Promise(() => undefined))
+    const hook = renderHook(() => useKqmRun('ui-lost'))
+    act(() => {
+      void hook.result.current.run(initial())
+    })
+    await waitFor(() => expect(mocks.optimize).toHaveBeenCalled())
+    // (going on in this page: nothing lost)
+    expect(hook.result.current.interrupted).toBeUndefined()
+
+    const first = await reload()
+    const lost = first.page.renderHook(() => first.useKqmRun('ui-lost'))
+    expect(lost.result.current.state.type).toBe('idle')
+    expect(lost.result.current.interrupted).toBeTypeOf('number')
+    first.page.act(() => lost.result.current.dismissInterrupted())
+    expect(lost.result.current.interrupted).toBeUndefined()
+    // a run that ends says nothing after a reload
+    mocks.optimize.mockResolvedValueOnce(sampleResult())
+    const ended = first.page.renderHook(() => first.useKqmRun('ui-ended'))
+    await first.page.act(async () => {
+      await ended.result.current.run(initial())
+    })
+    first.page.cleanup()
+
+    const second = await reload()
+    expect(
+      second.page.renderHook(() => second.useKqmRun('ui-lost')).result.current
+        .interrupted
+    ).toBeUndefined()
+    expect(
+      second.page.renderHook(() => second.useKqmRun('ui-ended')).result.current
+        .interrupted
+    ).toBeUndefined()
+    second.page.cleanup()
+
+    // another tab's run (it may be going on there): not this tab's to report
+    mocks.optimize.mockImplementationOnce(() => new Promise(() => undefined))
+    const running = second.page.renderHook(() =>
+      second.useKqmRun('ui-elsewhere')
+    )
+    second.page.act(() => {
+      void running.result.current.run(initial())
+    })
+    await waitFor(() => expect(mocks.optimize).toHaveBeenCalledTimes(3))
+    sessionStorage.setItem('kqmTab', 'another-tab')
+    const third = await reload()
+    expect(
+      third.page.renderHook(() => third.useKqmRun('ui-elsewhere')).result
+        .current.interrupted
+    ).toBeUndefined()
+    third.page.cleanup()
+    second.page.cleanup()
+  })
+
+  it('says on the result area that the search did not finish, with the button to run it again', () => {
+    const onClose = vi.fn()
+    const startedAt = new Date(2026, 11, 15, 14, 5).getTime()
+    const time = new Date(startedAt).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    const { rerender } = render(
+      <KqmInterrupted
+        startedAt={startedAt}
+        hasResult={false}
+        onClose={onClose}
+      />
+    )
+    expect(screen.getByRole('alert').textContent).toBe(
+      `The search started at ${time} didn’t finish: the page was reloaded or closed while it ran. Press Generate builds to run it again.`
+    )
+    rerender(
+      <KqmInterrupted startedAt={startedAt} hasResult onClose={onClose} />
+    )
+    expect(screen.getByRole('alert').textContent).toContain('Press Run again')
+    fireEvent.click(screen.getByRole('button', { name: /close/i }))
+    expect(onClose).toHaveBeenCalled()
   })
 })
