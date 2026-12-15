@@ -554,10 +554,21 @@ export function RotationReadout({
 }) {
   const { t } = useTranslation('page_team')
   const parsed = useMemo(() => parseRotation(text, names), [text, names])
-  const openerSteps = useMemo(
-    () => (opener.trim() ? parseRotation(opener, names).steps : []),
+  const parsedOpener = useMemo(
+    () => (opener.trim() ? parseRotation(opener, names) : undefined),
     [opener, names]
   )
+  const openerSteps = parsedOpener?.steps ?? []
+  // (what the saved text leaves out or plays otherwise, as the writer warns of it)
+  const warnings = [
+    ...(parsedOpener?.warnings ?? []).map((warning) =>
+      t('teamOpt.writer.openerWarning', {
+        defaultValue: 'Opener: {{warning}}',
+        warning,
+      })
+    ),
+    ...parsed.warnings,
+  ]
   // (each step's actions as written, as the writer has them: a group or a repeat stays one)
   const written = useMemo(() => writtenStepTexts(text, names), [text, names])
   const openerWritten = useMemo(
@@ -664,22 +675,33 @@ export function RotationReadout({
           </Tooltip>
         </>
       )}
-      {!!parsed.warnings.length && (
-        <Tooltip
-          arrow
-          title={
-            <Box component="span" sx={{ display: 'grid', gap: 0.25 }}>
-              {parsed.warnings.map((w, i) => (
-                <span key={`${i}:${w}`}>{w}</span>
-              ))}
-            </Box>
-          }
+      {!!warnings.length && (
+        <Box
+          component="span"
+          role="status"
+          sx={{
+            flexBasis: '100%',
+            display: 'grid',
+            gap: 0.25,
+            color: 'warning.main',
+            fontSize: 12.5,
+            lineHeight: 1.5,
+            wordBreak: 'break-word',
+          }}
         >
-          <WarningAmberRoundedIcon
-            aria-label={parsed.warnings.join('; ')}
-            sx={{ fontSize: 16, color: 'warning.main', flexShrink: 0 }}
-          />
-        </Tooltip>
+          {warnings.map((w, i) => (
+            <Box
+              key={`${i}:${w}`}
+              component="span"
+              sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}
+            >
+              <WarningAmberRoundedIcon
+                sx={{ fontSize: 15, flexShrink: 0, mt: '1px' }}
+              />
+              {w}
+            </Box>
+          ))}
+        </Box>
       )}
     </Box>
   )
