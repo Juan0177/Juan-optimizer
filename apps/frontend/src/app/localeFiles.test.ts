@@ -42,6 +42,15 @@ describe('locale files a language does not have', () => {
     })
   })
 
+  it('leaves out the namespaces it is told to (beta content on the released site)', () => {
+    const gi = folder({
+      en: ['ui', 'char_Odette', 'char_Danica', 'weapon_MoonweaversDawn'],
+      fr: ['ui'],
+    })
+    const isBeta = (ns: string) => /danica|moonweaversdawn/i.test(ns)
+    expect(missingLocales([gi], isBeta)).toEqual({ fr: ['char_Odette'] })
+  })
+
   it('requests none of them (French Team page text), and every other file', () => {
     const loadPath = localeLoadPath({ fr: ['page_team', 'keymap'] })
     expect(loadPath(['fr'], ['page_team'])).toBe('')

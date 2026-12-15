@@ -4,9 +4,13 @@ import { join } from 'node:path'
 /**
  * Each language's hand-written namespaces that English has and it lacks, from the locale folders
  * the build copies (`<dir>/<language>/<namespace>.json`). The game's own text (`*_gen`) is in
- * every language. Languages lacking none are left out.
+ * every language. Languages lacking none are left out, and so are the namespaces `leaveOut` names
+ * (the released build's beta content, whose names must not reach it).
  */
-export function missingLocales(dirs: string[]): Record<string, string[]> {
+export function missingLocales(
+  dirs: string[],
+  leaveOut: (namespace: string) => boolean = () => false
+): Record<string, string[]> {
   const namespaces = new Map<string, Set<string>>()
   for (const dir of dirs) {
     if (!existsSync(dir)) continue
@@ -19,7 +23,9 @@ export function missingLocales(dirs: string[]): Record<string, string[]> {
           found.add(file.slice(0, -'.json'.length))
     }
   }
-  const english = [...(namespaces.get('en') ?? [])].sort()
+  const english = [...(namespaces.get('en') ?? [])]
+    .filter((ns) => !leaveOut(ns))
+    .sort()
   const missing: Record<string, string[]> = {}
   for (const [language, found] of [...namespaces].sort()) {
     if (language === 'en') continue
