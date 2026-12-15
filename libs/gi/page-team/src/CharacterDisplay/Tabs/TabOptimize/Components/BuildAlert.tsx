@@ -6,10 +6,16 @@ import {
   CardContent,
   CircularProgress,
   LinearProgress,
+  Link,
   Typography,
 } from '@mui/material'
 import type { MutableRefObject, ReactNode } from 'react'
-import { useEffect, useReducer, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useReducer, useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
+
+/** A minimum the run's artifacts cannot reach in any build */
+export type UnmetConstraint = { key: string; name: ReactNode; minimum: string }
+
 export type BuildStatus = {
   type: 'active' | 'inactive'
   tested: number // tested, including `failed`
@@ -22,6 +28,10 @@ export type BuildStatus = {
   skippedPerSecond: number // number of configs skipped in the last second (none are tested)
   startTime?: number
   finishTime?: number
+  /** Builds a finished run found (unset while running, and for a cancelled run) */
+  found?: number
+  /** With none found, the minimums out of reach of the run's artifacts */
+  unmet?: UnmetConstraint[]
 }
 
 /** Build status published outside of React state (see TabOptimize) */
@@ -61,12 +71,15 @@ export default function BuildAlert({
   store,
   live,
   characterName,
+  onEditConstraints,
 }: {
   store: BuildStatusStore
   /** Live progress of the running solver; polled while the status is active */
   live?: MutableRefObject<Omit<BuildStatus, 'type'> | undefined>
   characterName: ReactNode
+  onEditConstraints?: () => void
 }) {
+  const { t } = useTranslation('page_character_optimize')
   const status = useSyncExternalStore(store.subscribe, store.get)
   const [, tick] = useReducer((x: number) => x + 1, 0)
   useEffect(() => {
@@ -85,13 +98,15 @@ export default function BuildAlert({
     skippedPerSecond,
     startTime,
     finishTime,
+    found,
+    unmet,
   } =
     status.type === 'active' && live?.current
       ? { ...live.current, type: status.type }
       : status
 
   const active = type !== 'inactive'
-  if (!active && !(tested + skipped)) return null
+  if (!active && !(tested + skipped) && found === undefined) return null
 
   const hasTotal = Number.isFinite(total) && total > 0
   // (the GPU's sweep before the exact total: a share of every combination, never shown as a count)
@@ -103,7 +118,7 @@ export default function BuildAlert({
       ? Math.min(100, (checked / upper!) * 100)
       : 0
   const elapsed = (finishTime ?? performance.now()) - (startTime ?? Number.NaN)
-  const noBuild = !active && tested - failed <= 0
+  const noBuild = !active && (found ?? tested - failed) <= 0
 
   let icon: ReactNode
   let title: ReactNode
@@ -150,7 +165,7 @@ export default function BuildAlert({
       <CheckCircleRoundedIcon color="success" fontSize="small" />
     )
     title = noBuild ? (
-      <>No valid build found for {characterName}</>
+      t('buildAlert.noBuild', 'No build meets your constraints')
     ) : (
       <>
         Checked {count(checked)} combinations for {characterName}
@@ -159,8 +174,49 @@ export default function BuildAlert({
     summary = duration(elapsed)
     details = noBuild ? (
       <>
-        {count(checked)} combinations checked · none meet the artifact set and
-        stat constraints, try loosening them
+        {unmet?.length ? (
+          <>
+            {t(
+              'buildAlert.unreachable',
+              'Out of reach with the artifacts this run may use:'
+            )}{' '}
+            {unmet.map(({ key, name, minimum }, i) => (
+              <Fragment key={key}>
+                {i > 0 && ', '}
+                <Box
+                  component="span"
+                  sx={{ color: 'warning.main', fontWeight: 600 }}
+                >
+                  {name} ≥ {minimum}
+                </Box>
+              </Fragment>
+            ))}
+          </>
+        ) : checked ? (
+          t(
+            'buildAlert.noneMeet',
+            '{{checked}} combinations checked · none meet the artifact set and stat constraints together',
+            { checked: count(checked) }
+          )
+        ) : (
+          t(
+            'buildAlert.noneCheckable',
+            'No combination can meet the artifact set and stat constraints, so none was checked'
+          )
+        )}
+        {onEditConstraints && (
+          <>
+            {' · '}
+            <Link
+              component="button"
+              variant="body2"
+              onClick={onEditConstraints}
+              sx={{ verticalAlign: 'baseline' }}
+            >
+              {t('buildAlert.editConstraints', 'Edit constraints')}
+            </Link>
+          </>
+        )}
       </>
     ) : (
       <>

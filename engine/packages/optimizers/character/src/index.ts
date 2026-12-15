@@ -18,6 +18,7 @@ export {
   pruneAll,
   pruneArtRange,
   pruneExclusion,
+  unreachableConstraints,
 } from './common.js'
 export type { ExclusionMasks, GPUSetRulesOverride } from './GOSolver/index.js'
 export {

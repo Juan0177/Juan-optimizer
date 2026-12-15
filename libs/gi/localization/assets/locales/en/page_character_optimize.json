@@ -237,8 +237,11 @@
     "builds": "Builds",
     "buildCount_one": "{{count}} build",
     "buildCount_other": "{{count}} builds",
+    "earlierBuildCount_one": "{{count}} build from an earlier run",
+    "earlierBuildCount_other": "{{count}} builds from an earlier run",
     "generatedAt": "generated {{date}}",
     "noBuilds": "None yet",
+    "noneFound": "No build meets your constraints",
     "clearBuilds": "Clear",
     "scalesWith": "Target scales with",
     "graph": "Graph",
@@ -262,6 +265,13 @@
   "thread_other": "<0>{{count}}</0> Threads",
   "optAlert": {
     "scalesWith": "The selected Optimization target and constraints scales with: "
+  },
+  "buildAlert": {
+    "noBuild": "No build meets your constraints",
+    "unreachable": "Out of reach with the artifacts this run may use:",
+    "noneMeet": "{{checked}} combinations checked · none meet the artifact set and stat constraints together",
+    "noneCheckable": "No combination can meet the artifact set and stat constraints, so none was checked",
+    "editConstraints": "Edit constraints"
   },
   "targetSelector": {
     "selectOptTarget": "Select an Optimization Target",

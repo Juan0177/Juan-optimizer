@@ -14,7 +14,7 @@ import {
   threshold,
 } from '@genshin-optimizer/gi/wr'
 import type { ArtifactBuildData, ArtifactsBySlot } from './common.js'
-import { pruneAll } from './common.js'
+import { pruneAll, unreachableConstraints } from './common.js'
 import {
   artSetPerm,
   exclusionToAllowed,
@@ -215,4 +215,38 @@ describe('artSetPerm with slot availability', () => {
       expect(pruned).toEqual(full)
     })
   }
+})
+
+describe('unreachableConstraints', () => {
+  it('names the minimums no build of the pool reaches, from the most each slot gives', () => {
+    const art = (id: string, values: Record<string, number>) => ({
+      id,
+      set: 'Adventurer' as const,
+      values,
+    })
+    const arts: ArtifactsBySlot = {
+      base: { enerRech_: 0.2 },
+      values: {
+        flower: [art('f1', { enerRech_: 0.1 }), art('f2', { critRate_: 0.1 })],
+        plume: [art('p1', { enerRech_: 0.1, critRate_: 0.1 })],
+        sands: [art('s1', { enerRech_: 0.5 })],
+        goblet: [],
+        circlet: [art('c1', { critRate_: 0.3 })],
+      },
+    }
+    const er = sum(1, dynRead('enerRech_'))
+    const cr = dynRead('critRate_')
+    expect(
+      unreachableConstraints(
+        [
+          { value: er, min: 9.99 },
+          { value: er, min: 1.85 },
+          { value: cr, min: 0.45 },
+          { value: cr, min: 0.6 },
+        ],
+        arts
+      )
+    ).toEqual([0, 3])
+    expect(unreachableConstraints([], arts)).toEqual([])
+  })
 })
