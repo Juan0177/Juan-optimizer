@@ -1,5 +1,8 @@
 import {
+  DBCachedStorage,
   DBLocalStorage,
+  getAppStorage,
+  type KVBatch,
   SandboxStorage,
 } from '@genshin-optimizer/common/database'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -7,11 +10,12 @@ import type { IArtifact, IGOOD, IWeapon } from '@genshin-optimizer/gi/good'
 import { randomizeArtifact } from '@genshin-optimizer/gi/util'
 import { ArtCharDatabase } from './ArtCharDatabase'
 import { initialCharacter } from './DataManagers/CharacterDataManager'
+import { initTeamOpt } from './DataManagers/TeamOpt'
 import {
   defaultInitialWeapon,
   initialWeapon,
 } from './DataManagers/WeaponDataManager'
-import type { IGO } from './exim'
+import type { IGO, ImportProgress } from './exim'
 
 const dbStorage = new DBLocalStorage(localStorage)
 const dbIndex = 1
@@ -809,5 +813,314 @@ describe('Database', () => {
     expect(
       database.weapons.get(database.chars.get('Albedo')?.equippedWeapon)?.key
     ).toEqual('DullBlade')
+  })
+
+  test('GO weapon import sets each weapon once and scanner import does not mutate input ids', () => {
+    const goodGo = {
+      format: 'GOOD',
+      version: 3,
+      dbVersion: 26,
+      source: 'Genshin Optimizer',
+      weapons: [
+        { ...initialWeapon('AmenomaKageuchi'), id: 'weapon_0' },
+        { ...initialWeapon('Deathmatch'), id: 'weapon_1' },
+      ],
+    } as unknown as IGOOD & IGO
+    const goRes = database.importGOOD(goodGo, false, false, false)
+    expect(goRes.weapons.new).toHaveLength(2)
+    expect(goRes.weapons.update).toHaveLength(2)
+
+    const scannerInput = {
+      format: 'GOOD',
+      version: 3,
+      source: 'Scanner',
+      weapons: [{ ...initialWeapon('FavoniusSword'), id: 'scanner_w1' }],
+      artifacts: [
+        { ...randomizeArtifact({ slotKey: 'flower' }), id: 'scanner_a1' },
+      ],
+    } as unknown as IGOOD & IGO
+    database.importGOOD(scannerInput, true, true, false)
+    expect(
+      (scannerInput.weapons?.[0] as unknown as { id?: string } | undefined)?.id
+    ).toBe('scanner_w1')
+    expect(
+      (scannerInput.artifacts?.[0] as unknown as { id?: string } | undefined)
+        ?.id
+    ).toBe('scanner_a1')
+  })
+
+  test('importing a team over an existing id replaces it instead of leaking stale optional fields', () => {
+    const tcId = database.teamChars.new('Bennett')
+    database.teams.set('team_0', {
+      name: 'Old Team',
+      enemyPreset: 'stygian:1013061:regular',
+      enemyHp: 2_000_000,
+      loadoutData: [{ teamCharId: tcId } as never],
+      teamOpt: { ...initTeamOpt(), rotationTime: 22 },
+      rotationDocuments: { inventory: { Text: 'Bennett E Q' } },
+    })
+    expect(database.teams.get('team_0')?.teamOpt).toBeDefined()
+    expect(database.teams.get('team_0')?.enemyPreset).toBe(
+      'stygian:1013061:regular'
+    )
+
+    const replacement = {
+      format: 'GOOD',
+      version: 3,
+      dbVersion: 26,
+      source: 'Genshin Optimizer',
+      teams: [
+        {
+          id: 'team_0',
+          name: 'Fresh Team',
+          description: '',
+          enemyOverride: { enemyLevel: 100 },
+          conditional: { resonance: {}, reaction: {} },
+          loadoutData: [],
+          lastEdit: 123,
+        },
+      ],
+    } as unknown as IGOOD & IGO
+    database.importGOOD(replacement, false, true, false)
+    const team = database.teams.get('team_0')!
+    expect(team.name).toBe('Fresh Team')
+    expect(team.teamOpt).toBeUndefined()
+    expect(team.enemyPreset).toBeUndefined()
+    expect(team.enemyHp).toBeUndefined()
+    expect(team.rotationDocuments).toBeUndefined()
+  })
+
+  test('clone creates an independent copy without copying extraDatabase_* keys', () => {
+    const storage = new SandboxStorage()
+    storage.setString('extraDatabase_2', 'other-slot-backup')
+    const src = new ArtCharDatabase(1, storage)
+    src.chars.set('Albedo', initialCharacter('Albedo'))
+    const artId = src.arts.new(randomizeArtifact({ slotKey: 'flower' }))
+    src.dbMeta.set({ name: 'Main' })
+
+    const cloned = src.clone()
+    expect(cloned.storage.getString('extraDatabase_2')).toBeUndefined()
+    expect(cloned.dbMeta.get().name).toBe('Main')
+    expect(cloned.arts.get(artId)).toEqual(src.arts.get(artId))
+
+    cloned.dbMeta.set({ name: 'Cloned' })
+    cloned.arts.remove(artId)
+    expect(src.dbMeta.get().name).toBe('Main')
+    expect(src.arts.get(artId)).toBeDefined()
+  })
+
+  test('takeStorageFrom diffs writes on DBCachedStorage and keeps extraDatabase_* intact', async () => {
+    const batches: KVBatch[] = []
+    const cached = new DBCachedStorage([['extraDatabase_2', 'keep-me']], {
+      write: async (batch) => {
+        batches.push(batch)
+      },
+    })
+    const live = new ArtCharDatabase(1, cached)
+    live.chars.set('Albedo', initialCharacter('Albedo'))
+    const unchangedArtId = live.arts.new(
+      randomizeArtifact({ slotKey: 'flower' })
+    )
+    const removedArtId = live.arts.new(randomizeArtifact({ slotKey: 'plume' }))
+    await cached.flush()
+    batches.length = 0
+
+    const cloned = live.clone()
+    const addedArtId = cloned.arts.new(randomizeArtifact({ slotKey: 'sands' }))
+    cloned.arts.remove(removedArtId)
+    cloned.takeStorageFrom(live)
+    await cached.flush()
+
+    expect(cached.getString('extraDatabase_2')).toBe('keep-me')
+    expect(cached.getString(removedArtId)).toBeUndefined()
+    expect(cached.getString(addedArtId)).toBeDefined()
+    expect(cached.getString(unchangedArtId)).toBeDefined()
+    const writtenKeys = batches.flatMap((b) => b.entries.map(([k]) => k))
+    expect(writtenKeys).toContain(addedArtId)
+    expect(writtenKeys).toContain(removedArtId)
+    expect(writtenKeys).not.toContain(unchangedArtId)
+  })
+
+  test('importGOODAsync matches importGOOD, emits progress, and supports abort', async () => {
+    const src = new ArtCharDatabase(1, new SandboxStorage())
+    src.chars.set('Albedo', initialCharacter('Albedo'))
+    src.chars.set('Amber', initialCharacter('Amber'))
+    src.weapons.new({ ...defaultInitialWeapon('sword'), location: 'Albedo' })
+    src.weapons.new({ ...defaultInitialWeapon('bow'), location: 'Amber' })
+    for (let i = 0; i < 40; i++) src.arts.new(randomizeArtifact())
+    src.teams.new({ name: 'Async Team' })
+    const good = src.exportGOOD()
+
+    const syncDb = new ArtCharDatabase(1, new SandboxStorage())
+    const syncRes = syncDb.importGOOD(structuredClone(good), false, true, false)
+
+    const asyncDb = new ArtCharDatabase(1, new SandboxStorage())
+    const progressEvents: ImportProgress[] = []
+    const asyncRes = await asyncDb.importGOODAsync(
+      structuredClone(good),
+      false,
+      true,
+      false,
+      { onProgress: (p) => progressEvents.push(p) }
+    )
+
+    expect(asyncRes.artifacts.new.length).toBe(syncRes.artifacts.new.length)
+    expect(asyncRes.weapons.new.length).toBe(syncRes.weapons.new.length)
+    expect(asyncRes.characters.new.length).toBe(syncRes.characters.new.length)
+    expect(asyncDb.arts.values).toEqual(syncDb.arts.values)
+    expect(asyncDb.weapons.values).toEqual(syncDb.weapons.values)
+    expect(asyncDb.teams.values).toEqual(syncDb.teams.values)
+    expect(progressEvents.length).toBeGreaterThan(0)
+    expect(progressEvents[progressEvents.length - 1].percent).toBe(100)
+    for (let i = 1; i < progressEvents.length; i++)
+      expect(progressEvents[i].percent).toBeGreaterThanOrEqual(
+        progressEvents[i - 1].percent
+      )
+
+    const controller = new AbortController()
+    controller.abort()
+    const abortedDb = new ArtCharDatabase(1, new SandboxStorage())
+    await expect(
+      abortedDb.importGOODAsync(good, false, true, false, {
+        signal: controller.signal,
+      })
+    ).rejects.toThrow()
+    // Ensure suppressLastEdit was cleaned up after abort.
+    abortedDb.chars.set('Albedo', initialCharacter('Albedo'))
+    expect(abortedDb.dbMeta.get().lastEdit).toBeGreaterThan(0)
+  })
+
+  test('toExtraLocalDBAsync does not overwrite a newer sync backup', async () => {
+    const first = new ArtCharDatabase(2, new SandboxStorage())
+    first.dbMeta.set({ name: 'Older' })
+    const second = new ArtCharDatabase(2, new SandboxStorage())
+    second.dbMeta.set({ name: 'Newer' })
+
+    const olderWrite = first.toExtraLocalDBAsync()
+    second.toExtraLocalDB()
+    await olderWrite
+
+    const savedRaw = getAppStorage().getString('extraDatabase_2')
+    expect(savedRaw).toBeDefined()
+    const { unzipFromB64Gzip } = await import('@genshin-optimizer/common/util')
+    const decoded = JSON.parse(unzipFromB64Gzip(savedRaw!)) as Record<
+      string,
+      string
+    >
+    expect(JSON.parse(decoded['dbMeta']).name).toBe('Newer')
+  })
+
+  test('unsupported future dbVersion throws repeatedly without mutating input or storage', async () => {
+    const futureGood = {
+      format: 'GOOD',
+      version: 3,
+      dbVersion: 999,
+      source: 'Genshin Optimizer',
+    } as unknown as IGOOD & IGO
+    await expect(
+      database.importGOODAsync(futureGood, false, true, false)
+    ).rejects.toThrow('Database version 999 is not supported')
+    expect(futureGood.dbVersion).toBe(999)
+    // Calling again on the same object (e.g. after toggling an import option) must still reject.
+    await expect(
+      database.importGOODAsync(futureGood, true, false, true)
+    ).rejects.toThrow('Database version 999 is not supported')
+
+    const futureStorage = new SandboxStorage()
+    futureStorage.setDBVersion(999)
+    expect(() => new ArtCharDatabase(1, futureStorage)).toThrow(
+      'Database version 999 is not supported'
+    )
+    expect(futureStorage.getDBVersion()).toBe(999)
+  })
+
+  test('importGOOD handles null or keyless character/weapon/artifact entries safely and updates lastEdit on display-only import', async () => {
+    const malformed = {
+      format: 'GOOD',
+      version: 3,
+      dbVersion: 26,
+      source: 'Genshin Optimizer',
+      characters: [null, {}],
+      weapons: [null, { id: 123 }],
+      artifacts: [null, { id: 456 }],
+    } as unknown as IGOOD & IGO
+    const res = await database.importGOODAsync(malformed, false, true, false)
+    expect(res.characters.invalid).toHaveLength(2)
+    expect(res.weapons.invalid).toHaveLength(2)
+    expect(res.artifacts.invalid).toHaveLength(2)
+
+    const displayOnlyDb = new ArtCharDatabase(1, new SandboxStorage())
+    expect(displayOnlyDb.dbMeta.get().lastEdit).toBe(0)
+    await displayOnlyDb.importGOODAsync(
+      {
+        format: 'GOOD',
+        version: 3,
+        dbVersion: 26,
+        source: 'Genshin Optimizer',
+        display_artifact: { ascending: true },
+      } as unknown as IGOOD & IGO,
+      false,
+      true,
+      false
+    )
+    expect(displayOnlyDb.displayArtifact.get().ascending).toBe(true)
+    expect(displayOnlyDb.dbMeta.get().lastEdit).toBeGreaterThan(0)
+  })
+
+  test('takeStorageFrom skips expendable packed runs on quota error and rolls back on required write failure', () => {
+    class QuotaStorage extends SandboxStorage {
+      failKey?: (key: string) => boolean
+      override setString(key: string, value: string): void {
+        if (this.failKey?.(key))
+          throw new DOMException('Quota exceeded', 'QuotaExceededError')
+        super.setString(key, value)
+      }
+    }
+
+    const storage = new QuotaStorage()
+    const live = new ArtCharDatabase(1, storage)
+    live.chars.set('Albedo', initialCharacter('Albedo'))
+    live.dbMeta.set({ name: 'Original' })
+
+    const incoming = live.clone()
+    incoming.dbMeta.set({ name: 'Incoming' })
+    const teamId = incoming.teams.new({ name: 'Team' })
+    incoming.teamOptResults.setRun(teamId, {
+      savedAt: 100,
+      seconds: 1,
+      teamOpt: initTeamOpt(),
+      result: { builds: {}, weapons: {} },
+    })
+
+    // Expendable teamOptRun_* quota error should not fail takeStorageFrom.
+    storage.failKey = (k) => k.startsWith('teamOptRun_')
+    expect(() => incoming.takeStorageFrom(live)).not.toThrow()
+    expect(incoming.storage).toBe(storage)
+    expect(incoming.dbMeta.get().name).toBe('Incoming')
+
+    // Required entry quota error must rethrow, leave live attached, and restore live storage.
+    const next = incoming.clone()
+    next.chars.set('Amber', initialCharacter('Amber'))
+    next.dbMeta.set({ name: 'TooBig' })
+    storage.failKey = (k) => k === 'char_Amber'
+    expect(() => next.takeStorageFrom(incoming)).toThrow('Quota exceeded')
+    expect(incoming.storage).toBe(storage)
+    expect(storage.getString('char_Amber')).toBeUndefined()
+    expect(JSON.parse(storage.getString('dbMeta')!).name).toBe('Incoming')
+  })
+
+  test('TeamCharacterDataManager.validate does not mutate frozen legacy conditional objects', () => {
+    const frozenCond = Object.freeze({
+      resonance: { pyro: 'on' },
+      reaction: { melt: 'on' },
+      Bennett: { burst: 'on' },
+    })
+    const tcId = database.teamChars.new('Bennett', {
+      conditional: frozenCond as never,
+    })
+    expect(database.teamChars.get(tcId)?.conditional).toEqual({
+      Bennett: { burst: 'on' },
+    })
+    expect(frozenCond.resonance).toEqual({ pyro: 'on' })
   })
 })

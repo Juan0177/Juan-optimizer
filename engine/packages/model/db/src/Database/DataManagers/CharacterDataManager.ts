@@ -50,22 +50,40 @@ export class CharacterDataManager extends DataManager<
   }
   override toCache(storageObj: ICharacter, id: CharacterKey): ICachedCharacter {
     const oldChar = this.get(id)
+    if (oldChar) {
+      return {
+        equippedArtifacts: oldChar.equippedArtifacts,
+        equippedWeapon: oldChar.equippedWeapon,
+        ...storageObj,
+      }
+    }
+    const locKey = charKeyToLocCharKey(id)
+    const equippedArtifacts = objKeyMap(allArtifactSlotKeys, () => '')
+    const artsData = this.database.arts?.data
+    if (artsData) {
+      let found = 0
+      for (const artKey in artsData) {
+        const a = artsData[artKey]
+        if (a && a.location === locKey && !equippedArtifacts[a.slotKey]) {
+          equippedArtifacts[a.slotKey] = a.id
+          if (++found === 5) break
+        }
+      }
+    }
+    let equippedWeapon = ''
+    const weaponsData = this.database.weapons?.data
+    if (weaponsData) {
+      for (const wKey in weaponsData) {
+        const w = weaponsData[wKey]
+        if (w && w.location === locKey) {
+          equippedWeapon = w.id
+          break
+        }
+      }
+    }
     return {
-      equippedArtifacts: oldChar
-        ? oldChar.equippedArtifacts
-        : objKeyMap(
-            allArtifactSlotKeys,
-            (sk) =>
-              Object.values(this.database.arts?.data ?? {}).find(
-                (a) =>
-                  a?.location === charKeyToLocCharKey(id) && a.slotKey === sk
-              )?.id ?? ''
-          ),
-      equippedWeapon: oldChar
-        ? oldChar.equippedWeapon
-        : (Object.values(this.database.weapons?.data ?? {}).find(
-            (w) => w?.location === charKeyToLocCharKey(id)
-          )?.id ?? ''),
+      equippedArtifacts,
+      equippedWeapon,
       ...storageObj,
     }
   }
@@ -194,32 +212,61 @@ export class CharacterDataManager extends DataManager<
     else this.trigger(key, reason, this.get(key))
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) plan.importAt(i)
+    plan.finish()
+  }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) {
+      plan.importAt(i)
+      if (onStep) await onStep(i + 1, plan.importCount)
+    }
+    plan.finish()
+  }
+  private prepareImportGOOD(good: IGOOD & IGO, result: ImportResult) {
     result.characters.beforeMerge = this.values.length
 
     const source = good.source ?? 'Unknown'
     const characters = good[this.dataKey]
-    if (Array.isArray(characters) && characters?.length) {
-      result.characters.import = characters.length
-      const idsToRemove = new Set(this.keys)
-      characters.forEach((c) => {
-        if (!c.key) result.characters.invalid.push(c as ICharacter)
+    if (!Array.isArray(characters) || !characters.length) {
+      result.characters.notInImport = this.values.length
+      return undefined
+    }
+    result.characters.import = characters.length
+    const idsToRemove = new Set(this.keys)
+    return {
+      importCount: characters.length,
+      importAt: (i: number) => {
+        const c = characters[i]
+        if (!c || typeof c !== 'object' || !c.key) {
+          result.characters.invalid.push(c as ICharacter)
+          return
+        }
         idsToRemove.delete(c.key)
         if (
           this.hasDup({ ...initialCharacter(c.key), ...c }, source === GOSource)
         )
           result.characters.unchanged.push(c as ICharacter)
         else this.set(c.key, c)
-      })
+      },
+      finish: () => {
+        // Somnia shouldn't be removed on import.
+        idsToRemove.delete('Somnia')
 
-      // Somnia shouldn't be removed on import.
-      idsToRemove.delete('Somnia')
-
-      const idtoRemoveArr = Array.from(idsToRemove)
-      if (result.keepCharNotInImport || result.ignoreDups)
-        result.characters.notInImport = idtoRemoveArr.length
-      else idtoRemoveArr.forEach((k) => this.remove(k))
-      result.characters.unchanged = []
-    } else result.characters.notInImport = this.values.length
+        const idtoRemoveArr = Array.from(idsToRemove)
+        if (result.keepCharNotInImport || result.ignoreDups)
+          result.characters.notInImport = idtoRemoveArr.length
+        else idtoRemoveArr.forEach((k) => this.remove(k))
+        result.characters.unchanged = []
+      },
+    }
   }
 }
 

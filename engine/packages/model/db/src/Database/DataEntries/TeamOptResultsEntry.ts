@@ -214,6 +214,19 @@ export class TeamOptResultsEntry extends DataEntry<
     for (const teamId of [...this.packedRuns.keys()]) this.dropRun(teamId)
     super.clear()
   }
+  override copyCacheFrom(other: this) {
+    super.copyCacheFrom(other)
+    this.packed = new Map(other.packedRuns)
+  }
+  collectPackedEntries(target: Map<string, string>) {
+    const runs = this.get().runs
+    for (const [teamId, packed] of this.packedRuns)
+      if (teamId in runs) target.set(runStorageKey(teamId), packed)
+  }
+  collectPackedKeys(target: Set<string>) {
+    for (const teamId of this.packedRuns.keys())
+      target.add(runStorageKey(teamId))
+  }
   /** A team's saved result (unpacked from its key: a copy of its own), if it still validates */
   getRun(teamId: string): TeamOptSavedRun | undefined {
     const index = this.get().runs[teamId]

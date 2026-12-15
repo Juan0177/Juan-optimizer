@@ -1,12 +1,10 @@
-import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type {
   ArtifactSetKey,
   CharacterKey,
   GenderKey,
 } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
-import type { ImportResult } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, ImportResult } from '@genshin-optimizer/gi/db'
 import {
   DatabaseContext,
   useDatabase,
@@ -45,7 +43,7 @@ import {
   useTheme,
 } from '@mui/material'
 import type { FormEvent } from 'react'
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import {
@@ -84,6 +82,10 @@ export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
   const [stage, setStage] = useState<Stage>({ step: 'form' })
   const [selected, setSelected] = useState<Set<CharacterKey>>(new Set())
   const [withGear, setWithGear] = useState(true)
+  const importAbortRef = useRef<AbortController | null>(null)
+  const latestDbRef = useRef(database)
+  latestDbRef.current = database
+  useEffect(() => () => importAbortRef.current?.abort(), [])
 
   const fetchShowcase = async (e?: FormEvent) => {
     e?.preventDefault()
@@ -111,36 +113,48 @@ export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
     if (stage.step !== 'preview') return
     const { data } = stage
     setStage({ ...stage, step: 'importing' })
-    // (a moment to show it is working: the import is one synchronous step)
-    setTimeout(() => {
-      const locations = new Set<string>(
-        [...selected].map((k) => charKeyToLocCharKey(k))
-      )
-      const worn = <T extends { location: string }>(list?: T[]) =>
-        withGear ? list?.filter((x) => locations.has(x.location)) : undefined
-      const good = {
-        ...data.good,
-        characters: data.good.characters?.filter((c) => selected.has(c.key)),
-        weapons: worn(data.good.weapons),
-        artifacts: worn(data.good.artifacts),
+    const controller = new AbortController()
+    importAbortRef.current?.abort()
+    importAbortRef.current = controller
+    void (async () => {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        if (controller.signal.aborted) return
+        const locations = new Set<string>(
+          [...selected].map((k) => charKeyToLocCharKey(k))
+        )
+        const worn = <T extends { location: string }>(list?: T[]) =>
+          withGear ? list?.filter((x) => locations.has(x.location)) : undefined
+        const good = {
+          ...data.good,
+          characters: data.good.characters?.filter((c) => selected.has(c.key)),
+          weapons: worn(data.good.weapons),
+          artifacts: worn(data.good.artifacts),
+        }
+        const imported = database.clone()
+        const result = await imported.importGOODAsync(
+          good as Parameters<ArtCharDatabase['importGOOD']>[0],
+          true,
+          true,
+          false,
+          { signal: controller.signal }
+        )
+        if (controller.signal.aborted || latestDbRef.current !== database)
+          return
+        if (data.gender && [...selected].some((k) => k.startsWith('Traveler')))
+          imported.dbMeta.set({ gender: data.gender })
+        imported.takeStorageFrom(database)
+        setDatabase(database.dbIndex - 1, imported)
+        await imported
+          .toExtraLocalDBAsync()
+          .catch((e) => console.error('Failed to save database backup copy', e))
+        if (!controller.signal.aborted) setStage({ step: 'done', result })
+      } catch (err) {
+        if (controller.signal.aborted) return
+        console.error('Enka import failed', err)
+        setStage({ step: 'form', error: 'unknown' })
       }
-      const storage = new SandboxStorage()
-      storage.copyFrom(database.storage)
-      const imported = new ArtCharDatabase(database.dbIndex, storage)
-      // (merged: what is not in the showcase stays, and pieces already there are matched)
-      const result = imported.importGOOD(
-        good as Parameters<ArtCharDatabase['importGOOD']>[0],
-        true,
-        true,
-        false
-      )
-      if (data.gender && [...selected].some((k) => k.startsWith('Traveler')))
-        imported.dbMeta.set({ gender: data.gender })
-      imported.swapStorage(database)
-      setDatabase(database.dbIndex - 1, imported)
-      imported.toExtraLocalDB()
-      setStage({ step: 'done', result })
-    }, 30)
+    })()
   }
 
   const busy = stage.step === 'loading' || stage.step === 'importing'

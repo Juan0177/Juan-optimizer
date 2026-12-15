@@ -1,7 +1,6 @@
 import {
   zodBoolean,
   zodClampedNumber,
-  zodEnumWithDefault,
   zodFilteredArray,
 } from '@genshin-optimizer/common/database'
 import type {
@@ -11,161 +10,34 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import {
-  allAdditiveReactions,
-  allAmpReactionKeys,
   allArtifactSetKeys,
   allCharacterKeys,
-  allElementWithPhyKeys,
-  allInfusionAuraElementKeys,
   allLocationCharacterKeys,
-  allMultiOptHitModeKeys,
   allWeaponKeys,
   defaultOptArtifactLevel,
 } from '@genshin-optimizer/gi/consts'
-import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
 import { z } from 'zod'
 import { validateTeamEnemy } from './TeamEnemy'
 import { energyTimelineSchema } from './TeamEnergyTimeline'
-import type {
-  TeamOpt,
-  TeamOptAttack,
-  TeamOptBuffLimit,
-  TeamOptBuffState,
-  TeamOptEnergyCalculator,
-  TeamOptKqm,
-} from './TeamOpt'
+import type { TeamOpt, TeamOptEnergyCalculator, TeamOptKqm } from './TeamOpt'
 import {
   kqmStandardFromRolls,
   kqmStandardValue,
-  TEAM_OPT_MAX_ATTACKS,
   teamOptEnergyRotationFields,
 } from './TeamOpt'
+import {
+  characterKeySet,
+  cleanBonusStats,
+  maybeEqualAttacks,
+  parseTeamOptAttacks,
+} from './teamOptAttackSchema'
 import { lockedSetsSchema, lockedWeaponsSchema } from './teamOptLocks'
 
-const reactionKeys = [...allAmpReactionKeys, ...allAdditiveReactions] as const
-
-const ownerKeys = [...allCharacterKeys, 'team'] as const
-
-const buffLimitSchema = z.object({
-  owner: z.enum(ownerKeys as unknown as [string, ...string[]]),
-  path: z.array(z.string()).min(1).max(6),
-  hits: z.number().finite().min(0),
-})
-
-/** Bonus stats with valid keys and finite values; undefined when none */
-function cleanBonusStats(
-  val: unknown
-): Partial<Record<InputPremodKey, number>> | undefined {
-  if (typeof val !== 'object' || val === null) return undefined
-  const result: Partial<Record<InputPremodKey, number>> = {}
-  for (const [key, value] of Object.entries(val))
-    if (
-      allInputPremodKeys.includes(key as InputPremodKey) &&
-      typeof value === 'number' &&
-      Number.isFinite(value)
-    )
-      result[key as InputPremodKey] = value
-  return Object.keys(result).length ? result : undefined
-}
-
-const bonusStatsSchema = z.preprocess(
-  cleanBonusStats,
-  z.record(z.string(), z.number()).optional()
-) as z.ZodType<Partial<Record<InputPremodKey, number>> | undefined>
-
-const buffStateSchema = z.object({
-  owner: z.enum(ownerKeys),
-  path: z.array(z.string()).min(1).max(6),
-  value: z.string().min(1).max(60),
-})
-
-/** A state that may be '' (off), as an attack's states, snapshots and contributors keep them */
-const offOrBuffStateSchema = buffStateSchema.extend({
-  value: z.string().max(60),
-})
-
-const attackSchema = z.object({
-  path: z.array(z.string()).min(1).max(6),
-  hits: z.number().finite().min(0).catch(1),
-  hitMode: zodEnumWithDefault(allMultiOptHitModeKeys, 'avgHit'),
-  element: z.enum(allElementWithPhyKeys).optional().catch(undefined),
-  reaction: z.enum(reactionKeys).optional().catch(undefined),
-  infusionAura: z.enum(allInfusionAuraElementKeys).optional().catch(undefined),
-  bonusStats: bonusStatsSchema.catch(undefined),
-  talentMultiplier: z
-    .number()
-    .finite()
-    .min(0)
-    .max(100)
-    .optional()
-    .catch(undefined),
-  reactionContributors: z
-    .array(z.enum(allCharacterKeys))
-    .min(1)
-    .max(4)
-    .optional()
-    .catch(undefined),
-  reactionContributorStates: z
-    .partialRecord(
-      z.enum(allCharacterKeys),
-      z.array(offOrBuffStateSchema).max(300)
-    )
-    .optional()
-    .catch(undefined),
-  healing: z
-    .array(
-      z.object({
-        path: z.array(z.string()).min(1).max(6),
-        count: z.number().finite().positive().max(100),
-      })
-    )
-    .max(20)
-    .optional()
-    .catch(undefined),
-  statSnapshots: z
-    .array(
-      z.object({
-        stat: z.enum(allInputPremodKeys),
-        characterKey: z.enum(allCharacterKeys).optional(),
-        recipient: z.enum(allCharacterKeys).optional(),
-        path: z.array(z.string()).min(2).max(7),
-        level: z.literal('total').optional(),
-        buff: buffStateSchema.omit({ value: true }).optional(),
-        onField: z.enum(allCharacterKeys),
-        states: z.array(offOrBuffStateSchema).max(300),
-      })
-    )
-    // (a shared reaction's four contributors each take the owners' snapshots of the buffs on them)
-    .max(64)
-    .optional()
-    .catch(undefined),
-  limits: z
-    .array(z.unknown())
-    .optional()
-    .catch(undefined)
-    .transform((limits) => {
-      const valid = (limits ?? []).flatMap((limit) => {
-        const parsed = buffLimitSchema.safeParse(limit)
-        return parsed.success ? [parsed.data as TeamOptBuffLimit] : []
-      })
-      return valid.length ? valid : undefined
-    }),
-  states: z
-    .array(z.unknown())
-    .optional()
-    .catch(undefined)
-    .transform((states) => {
-      const valid = (states ?? []).flatMap((state) => {
-        // (an empty state pins a conditional off for these hits, as the kits play it)
-        const parsed = offOrBuffStateSchema.safeParse(state)
-        return parsed.success ? [parsed.data as TeamOptBuffState] : []
-      })
-      return valid.length ? valid : undefined
-    }),
-  onField: z.enum(allCharacterKeys).optional().catch(undefined),
-  description: z.string().max(500).optional().catch(undefined),
-})
+const locationCharacterKeySet: ReadonlySet<string> = new Set(
+  allLocationCharacterKeys
+)
+const weaponKeySet: ReadonlySet<string> = new Set(allWeaponKeys)
+const artifactSetKeySet: ReadonlySet<string> = new Set(allArtifactSetKeys)
 
 const energyMemberSchema = z.object({
   fieldTime: z.number().finite().min(0).max(100),
@@ -256,23 +128,7 @@ const energyCalculatorSchema = z.object({
   }),
 })
 
-const attacksSchema = z
-  .record(z.string(), z.unknown())
-  .catch({})
-  .transform((record) => {
-    const result: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
-    for (const [key, attacks] of Object.entries(record)) {
-      if (!allCharacterKeys.includes(key as CharacterKey)) continue
-      if (!Array.isArray(attacks)) continue
-      result[key as CharacterKey] = attacks
-        .flatMap((attack) => {
-          const parsed = attackSchema.safeParse(attack)
-          return parsed.success ? [stripUndefined(parsed.data)] : []
-        })
-        .slice(0, TEAM_OPT_MAX_ATTACKS)
-    }
-    return result
-  })
+const attacksSchema = z.unknown().transform(parseTeamOptAttacks)
 
 const teamBonusStatsSchema = z
   .unknown()
@@ -281,8 +137,7 @@ const teamBonusStatsSchema = z
     if (typeof record !== 'object' || record === null) return undefined
     const result: NonNullable<TeamOpt['bonusStats']> = {}
     for (const [key, stats] of Object.entries(record)) {
-      if (key !== 'team' && !allCharacterKeys.includes(key as CharacterKey))
-        continue
+      if (key !== 'team' && !characterKeySet.has(key)) continue
       const cleaned = cleanBonusStats(stats)
       if (cleaned) result[key as CharacterKey | 'team'] = cleaned
     }
@@ -301,8 +156,9 @@ const teamOptSchema = z.object({
     .transform((keys) => {
       const valid = [
         ...new Set(
-          (keys ?? []).filter((key): key is LocationCharacterKey =>
-            allLocationCharacterKeys.includes(key as LocationCharacterKey)
+          (keys ?? []).filter(
+            (key): key is LocationCharacterKey =>
+              typeof key === 'string' && locationCharacterKeySet.has(key)
           )
         ),
       ]
@@ -399,7 +255,7 @@ const teamOptSchema = z.object({
         .unknown()
         .optional()
         .transform((v) =>
-          v === undefined ? undefined : attacksSchema.parse(v)
+          v === undefined ? undefined : parseTeamOptAttacks(v)
         ),
       rotationTime: z
         .number()
@@ -534,8 +390,9 @@ const teamOptSchema = z.object({
         .catch(undefined)
         .transform((keys) =>
           keys
-            ? [...new Set(keys)].filter((k): k is WeaponKey =>
-                allWeaponKeys.includes(k as WeaponKey)
+            ? [...new Set(keys)].filter(
+                (k): k is WeaponKey =>
+                  typeof k === 'string' && weaponKeySet.has(k)
               )
             : undefined
         ),
@@ -568,7 +425,7 @@ const teamOptSchema = z.object({
         .transform((keys) => {
           const kept = [...new Set(keys ?? [])].filter(
             (k): k is ArtifactSetKey =>
-              allArtifactSetKeys.includes(k as ArtifactSetKey)
+              typeof k === 'string' && artifactSetKeySet.has(k)
           )
           return kept.length ? kept : undefined
         }),
@@ -733,7 +590,8 @@ export function validateTeamOptFrom(
   previous: TeamOpt
 ): TeamOpt | undefined {
   if (teamOpt === previous) return previous
-  if (typeof teamOpt !== 'object' || teamOpt === null) return undefined
+  if (typeof teamOpt !== 'object' || teamOpt === null || Array.isArray(teamOpt))
+    return undefined
   const raw = teamOpt as Record<string, unknown>
   const before = previous as unknown as Record<string, unknown>
   const shape = teamOptSchema.shape as Record<string, z.ZodType>
@@ -741,8 +599,24 @@ export function validateTeamOptFrom(
   let changed = false
   for (const [key, field] of Object.entries(shape)) {
     const value = raw[key]
-    if (value === before[key] || fieldJson(value) === fieldJson(before[key])) {
-      data[key] = before[key]
+    const prev = before[key]
+    if (value === prev) {
+      data[key] = prev
+      continue
+    }
+    const skipJsonEq =
+      (key === 'attacks' && !maybeEqualAttacks(value, prev)) ||
+      (key === 'kqm' &&
+        typeof value === 'object' &&
+        value !== null &&
+        typeof prev === 'object' &&
+        prev !== null &&
+        !maybeEqualAttacks(
+          (value as Record<string, unknown>)['attacks'],
+          (prev as Record<string, unknown>)['attacks']
+        ))
+    if (!skipJsonEq && fieldJson(value) === fieldJson(prev)) {
+      data[key] = prev
       continue
     }
     const parsed = field.safeParse(value)

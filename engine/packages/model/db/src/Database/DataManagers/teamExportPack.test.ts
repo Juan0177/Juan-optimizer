@@ -90,6 +90,20 @@ describe("a database export's attack lists", () => {
     expect(back).toEqual(stored)
   })
 
+  it('come back exactly through the progressive import too', async () => {
+    const { database, teamId } = setup()
+    const stored = database.teams.get(teamId)!.teamOpt!
+    const good = database.exportGOOD()
+    const into = new ArtCharDatabase(1, new SandboxStorage())
+    await into.importGOODAsync(
+      JSON.parse(JSON.stringify(good)),
+      false,
+      false,
+      false
+    )
+    expect(into.teams.get(teamId)!.teamOpt!).toEqual(stored)
+  })
+
   it('take far less room than the lists as they are', () => {
     const { database, teamId } = setup()
     const packed = JSON.stringify(teamIn(database.exportGOOD(), teamId))

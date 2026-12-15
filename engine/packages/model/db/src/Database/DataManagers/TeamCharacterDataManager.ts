@@ -124,12 +124,15 @@ export class TeamCharacterDataManager extends DataManager<
       Array.isArray(conditional)
     )
       conditional = {}
-
-    // Resonance/reaction conditionals have been moved to teams
-    if ((conditional as any)['resonance'])
-      delete (conditional as any)['resonance']
-    if ((conditional as any)['reaction'])
-      delete (conditional as any)['reaction']
+    else if (
+      (conditional as Record<string, unknown>)['resonance'] ||
+      (conditional as Record<string, unknown>)['reaction']
+    ) {
+      conditional = { ...conditional }
+      // Resonance/reaction conditionals have been moved to teams
+      delete (conditional as Record<string, unknown>)['resonance']
+      delete (conditional as Record<string, unknown>)['reaction']
+    }
 
     if (
       !bonusStats ||
@@ -395,5 +398,16 @@ export class TeamCharacterDataManager extends DataManager<
     }
 
     super.importGOOD(good, result)
+  }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ): Promise<void> {
+    result.teamChars.beforeImport = this.entries.length
+    const loadouts = good[this.dataKey]
+    if (loadouts && Array.isArray(loadouts))
+      result.teamChars.import = loadouts.length
+    await super.importGOODAsync(good, result, onStep)
   }
 }

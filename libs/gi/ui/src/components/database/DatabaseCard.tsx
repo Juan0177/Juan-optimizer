@@ -18,27 +18,43 @@ import {
   Button,
   CardContent,
   Chip,
+  CircularProgress,
   Divider,
   Grid,
+  LinearProgress,
   Typography,
 } from '@mui/material'
-import { useCallback, useContext } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { UploadCard } from './UploadCard'
 
+const nextPaint = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function')
+      requestAnimationFrame(() => setTimeout(resolve, 0))
+    else setTimeout(resolve, 0)
+  })
+
 export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
   const { t } = useTranslation(['settings'])
+  const [swappingIndex, setSwappingIndex] = useState<number | null>(null)
   return (
     <CardThemed bgt="light">
       <CardContent sx={{ py: 1 }}>
         <Typography variant="subtitle1">{t('DatabaseCard.title')}</Typography>
       </CardContent>
       <Divider />
+      {swappingIndex !== null && <LinearProgress color="warning" />}
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Grid container spacing={2} columns={{ xs: 1, md: 2 }}>
           {range(0, 3).map((i) => (
             <Grid key={i} item xs={1}>
-              <DataCard index={i} readOnly={readOnly} />
+              <DataCard
+                index={i}
+                readOnly={readOnly}
+                swappingIndex={swappingIndex}
+                setSwappingIndex={setSwappingIndex}
+              />
             </Grid>
           ))}
         </Grid>
@@ -47,7 +63,17 @@ export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
   )
 }
 
-function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
+function DataCard({
+  index,
+  readOnly,
+  swappingIndex,
+  setSwappingIndex,
+}: {
+  index: number
+  readOnly: boolean
+  swappingIndex: number | null
+  setSwappingIndex: (index: number | null) => void
+}) {
   const {
     databases,
     database: mainDB,
@@ -58,6 +84,10 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
 
   const current = mainDB === database
   const [uploadOpen, onOpen, onClose] = useBoolState()
+  const [uploadBusy, setUploadBusy] = useState(false)
+  const [busyAction, setBusyAction] = useState<
+    'delete' | 'download' | 'copy' | null
+  >(null)
   const { t } = useTranslation(['settings'])
   const numChar = useDataManagerKeys(database.chars).length
   const numArt = useDataManagerKeys(database.arts).length
@@ -68,46 +98,103 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
   const hasData = Boolean(
     numChar || numArt || numWeapon || numTeams || numLoadouts || numBuilds
   )
-  const copyToClipboard = useCallback(
-    () =>
-      navigator.clipboard
-        .writeText(JSON.stringify(database.exportGOOD()))
-        .then(() => alert('Copied database to clipboard.'))
-        .catch(console.error),
-    [database]
+  const isSwapping = swappingIndex !== null
+  const isThisSwapping = swappingIndex === index
+  const anyBusy = isSwapping || busyAction !== null
+  const latestRef = useRef({ database, mainDB })
+  latestRef.current = { database, mainDB }
+  const mountedRef = useRef(true)
+  useEffect(
+    () => () => {
+      mountedRef.current = false
+    },
+    []
   )
 
-  const onDelete = useCallback(() => {
+  const copyToClipboard = useCallback(async () => {
+    if (anyBusy) return
+    setBusyAction('copy')
+    await nextPaint()
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(database.exportGOOD()))
+      alert('Copied database to clipboard.')
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setBusyAction(null)
+    }
+  }, [anyBusy, database])
+
+  const onDelete = useCallback(async () => {
+    if (anyBusy) return
     if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return
-    database.clear()
-    database.toExtraLocalDB()
-  }, [database, name])
+    setBusyAction('delete')
+    await nextPaint()
+    if (!mountedRef.current || latestRef.current.database !== database) {
+      if (mountedRef.current) setBusyAction(null)
+      return
+    }
+    try {
+      database.clear()
+      await database.toExtraLocalDBAsync()
+    } catch (e) {
+      console.error('Failed to delete database', e)
+    } finally {
+      setBusyAction(null)
+    }
+  }, [anyBusy, database, name])
 
-  const download = useCallback(() => {
-    const date = new Date()
-    const dateStr = date
-      .toISOString()
-      .split('.')[0]
-      .replace('T', '_')
-      .replaceAll(':', '-')
-    const JSONStr = JSON.stringify(database.exportGOOD())
-    const filename = `${name.trim().replaceAll(' ', '_')}_${dateStr}.json`
-    const contentType = 'application/json;charset=utf-8'
-    const a = document.createElement('a')
-    a.download = filename
-    a.href = `data:${contentType},${encodeURIComponent(JSONStr)}`
-    a.target = '_blank'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-  }, [database, name])
+  const download = useCallback(async () => {
+    if (anyBusy) return
+    setBusyAction('download')
+    await nextPaint()
+    try {
+      const date = new Date()
+      const dateStr = date
+        .toISOString()
+        .split('.')[0]
+        .replace('T', '_')
+        .replaceAll(':', '-')
+      const JSONStr = JSON.stringify(database.exportGOOD())
+      const filename = `${name.trim().replaceAll(' ', '_')}_${dateStr}.json`
+      const blob = new Blob([JSONStr], {
+        type: 'application/json;charset=utf-8',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.download = filename
+      a.href = url
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (e) {
+      console.error('Failed to download database', e)
+    } finally {
+      setBusyAction(null)
+    }
+  }, [anyBusy, database, name])
 
-  const onSwap = useCallback(() => {
-    if (current) return
-    mainDB.toExtraLocalDB()
-    database.swapStorage(mainDB)
-    setDatabase(index, database)
-  }, [index, setDatabase, mainDB, current, database])
+  const onSwap = useCallback(async () => {
+    if (current || anyBusy) return
+    setSwappingIndex(index)
+    await nextPaint()
+    try {
+      await mainDB.toExtraLocalDBAsync()
+      if (
+        !mountedRef.current ||
+        latestRef.current.mainDB !== mainDB ||
+        latestRef.current.database !== database
+      )
+        return
+      database.swapStorage(mainDB)
+      setDatabase(index, database)
+    } catch (e) {
+      console.error('Failed to swap database', e)
+    } finally {
+      setSwappingIndex(null)
+    }
+  }, [index, setDatabase, mainDB, current, database, anyBusy, setSwappingIndex])
 
   const onAddDevData = useCallback(() => {
     if (
@@ -142,15 +229,21 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
           sx={{ borderRadius: 1, px: 1, flexGrow: 1 }}
           onChange={(name) => {
             database.dbMeta.set({ name })
-            database.toExtraLocalDB()
+            void database.toExtraLocalDBAsync().catch(console.error)
           }}
         />
         {!current && (
           <Button
-            startIcon={<ImportExport />}
-            onClick={onSwap}
+            startIcon={
+              isThisSwapping ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <ImportExport />
+              )
+            }
+            onClick={() => void onSwap()}
             color="warning"
-            disabled={readOnly}
+            disabled={readOnly || anyBusy}
           >
             {t('DatabaseCard.button.swap')}
           </Button>
@@ -195,17 +288,30 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
               <Grid item xs={1}>
                 <Button
                   fullWidth
-                  disabled={!hasData}
+                  disabled={!hasData || anyBusy}
                   color="info"
-                  onClick={copyToClipboard}
-                  startIcon={<ContentPasteIcon />}
+                  onClick={() => void copyToClipboard()}
+                  startIcon={
+                    busyAction === 'copy' ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <ContentPasteIcon />
+                    )
+                  }
                 >
                   <Trans t={t} i18nKey="DatabaseCard.button.copy" />
                 </Button>
               </Grid>
               <Grid item xs={1}>
-                <ModalWrapper open={uploadOpen} onClose={onClose}>
-                  <UploadCard index={index} onReplace={onClose} />
+                <ModalWrapper
+                  open={uploadOpen}
+                  onClose={uploadBusy ? undefined : onClose}
+                >
+                  <UploadCard
+                    index={index}
+                    onReplace={onClose}
+                    onBusyChange={setUploadBusy}
+                  />
                 </ModalWrapper>
                 <Button
                   fullWidth
@@ -213,7 +319,7 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
                   color="info"
                   startIcon={<Upload />}
                   onClick={onOpen}
-                  disabled={readOnly}
+                  disabled={readOnly || anyBusy}
                 >
                   {t('DatabaseCard.button.upload')}
                 </Button>
@@ -221,9 +327,15 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
               <Grid item xs={1}>
                 <Button
                   fullWidth
-                  disabled={!hasData}
-                  onClick={download}
-                  startIcon={<Download />}
+                  disabled={!hasData || anyBusy}
+                  onClick={() => void download()}
+                  startIcon={
+                    busyAction === 'download' ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <Download />
+                    )
+                  }
                 >
                   {t('DatabaseCard.button.download')}
                 </Button>
@@ -231,10 +343,16 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
               <Grid item xs={1}>
                 <Button
                   fullWidth
-                  disabled={!hasData || readOnly}
+                  disabled={!hasData || readOnly || anyBusy}
                   color="error"
-                  onClick={onDelete}
-                  startIcon={<Delete />}
+                  onClick={() => void onDelete()}
+                  startIcon={
+                    busyAction === 'delete' ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <Delete />
+                    )
+                  }
                 >
                   {t('DatabaseCard.button.delete')}
                 </Button>
@@ -244,7 +362,7 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
                   <Button
                     fullWidth
                     color="warning"
-                    disabled={readOnly}
+                    disabled={readOnly || anyBusy}
                     onClick={onAddDevData}
                   >
                     Add Dev Data

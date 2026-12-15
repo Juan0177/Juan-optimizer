@@ -46,10 +46,28 @@
       "jsonParse": "Unable to parse JSON file.",
       "unknown": "Unknown file format.",
       "monaInvalid": "Invalid Mona-Uranai file format",
-      "goInvalid": "Invalid backup file format."
+      "goInvalid": "Invalid backup file format.",
+      "fileRead": "Unable to read the selected file."
     },
+    "status": {
+      "reading": "Reading file…",
+      "parsing": "Parsing JSON…",
+      "importing": "Processing database…",
+      "stage": {
+        "characters": "Importing characters…",
+        "weapons": "Importing weapons…",
+        "artifacts": "Importing artifacts…",
+        "builds": "Importing builds and loadouts…",
+        "teams": "Importing teams…",
+        "settings": "Finalizing settings…"
+      },
+      "updating": "Updating database…",
+      "savingBackup": "Saving backup…"
+    },
+    "pastedData": "Pasted JSON",
     "buttons": {
       "open": "Open",
+      "clear": "Clear",
       "detectDups": "Detect Updates/Dupes",
       "delWepArtiNotInImport": "Delete weapons/artifacts not in import",
       "delCharNotInImport": "Delete characters not in import"

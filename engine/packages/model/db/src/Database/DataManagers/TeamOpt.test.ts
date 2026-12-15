@@ -1025,4 +1025,57 @@ describe('validateTeamOptFrom (a team write over its saved settings)', () => {
     expect(validateTeamOptFrom(saved, saved)).toBe(saved)
     expect(validateTeamOptFrom(undefined, saved)).toBeUndefined()
   })
+
+  it('preserves statSnapshots key order and rejects undefined reactionContributorStates values', () => {
+    const parsed = validateTeamOpt({
+      attacks: {
+        Bennett: [
+          {
+            path: ['burst', 'dmg'],
+            hits: 1,
+            hitMode: 'avgHit',
+            statSnapshots: [
+              {
+                stat: 'atk',
+                characterKey: 'Bennett',
+                recipient: 'KamisatoAyaka',
+                path: ['burst', 'atk'],
+                level: 'total',
+                buff: { owner: 'Bennett', path: ['burst'] },
+                onField: 'Bennett',
+                states: [{ owner: 'Bennett', path: ['burst'], value: 'on' }],
+              },
+            ],
+            reactionContributorStates: {
+              Bennett: undefined,
+            },
+          },
+        ],
+      },
+    })
+    const attack = parsed?.attacks?.Bennett?.[0]
+    expect(attack).toBeDefined()
+    expect(Object.keys(attack!.statSnapshots![0])).toEqual([
+      'stat',
+      'characterKey',
+      'recipient',
+      'path',
+      'level',
+      'buff',
+      'onField',
+      'states',
+    ])
+    expect(attack!.reactionContributorStates).toBeUndefined()
+  })
+
+  it('TeamDataManager.validate does not mutate a frozen enemyOverride input', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const frozenEnemy = Object.freeze({ enemyLevel: 95 })
+    const id = database.teams.new({
+      name: 'Frozen Enemy',
+      enemyOverride: frozenEnemy,
+    })
+    expect(database.teams.get(id)?.enemyOverride.enemyLevel).toBe(95)
+    expect(frozenEnemy).toEqual({ enemyLevel: 95 })
+  })
 })
