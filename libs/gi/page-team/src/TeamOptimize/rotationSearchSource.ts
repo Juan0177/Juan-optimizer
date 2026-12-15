@@ -20,6 +20,7 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
   teamOptResultGear,
   teamOptRunGear,
@@ -470,7 +471,8 @@ export async function teamRotationRun({
     if (
       error instanceof TeamOptCancelled ||
       error instanceof TeamOptRequirementsUnmet ||
-      error instanceof TeamOptSetRulesUnmet
+      error instanceof TeamOptSetRulesUnmet ||
+      error instanceof TeamOptSlotsUnfilled
     )
       return undefined
     throw error

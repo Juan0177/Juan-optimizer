@@ -9,7 +9,11 @@ import {
 } from './runClient'
 import { initStatus } from './runSolver'
 import { runTeamOpt } from './runTeam'
-import { TeamOptRequirementsUnmet, TeamOptSetRulesUnmet } from './solveTypes'
+import {
+  TeamOptRequirementsUnmet,
+  TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
+} from './solveTypes'
 
 const post = (reply: TeamOptWorkerReply) => self.postMessage(reply)
 
@@ -68,6 +72,8 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
       post({ type: 'requirements', shortfalls: error.shortfalls })
     else if (error instanceof TeamOptSetRulesUnmet)
       post({ type: 'sets', characterKeys: error.characterKeys })
+    else if (error instanceof TeamOptSlotsUnfilled)
+      post({ type: 'slots', slots: error.slots })
     else
       post({
         type: 'error',

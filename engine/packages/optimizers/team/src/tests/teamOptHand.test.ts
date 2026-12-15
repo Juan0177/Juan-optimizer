@@ -43,9 +43,14 @@ import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precompute } from '@genshin-optimizer/gi/wr'
 import { evaluateTeamRotation, teamOptArtValues } from '../evaluate'
 import { teamSensitivity } from '../sensitivity'
+import { meetsSetRules } from '../setRules'
 import { optimizeTeam } from '../solve'
 import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
-import { TeamOptRequirementsUnmet } from '../solveTypes'
+import {
+  TeamOptRequirementsUnmet,
+  TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
+} from '../solveTypes'
 
 const LEVEL_90 = 1446.8535
 const OVERLOADED = 2.75
@@ -172,19 +177,28 @@ const pyroSwirl = (hits: number): TeamOptAttack => ({
   hitMode: 'avgHit',
 })
 
-/** Every build of the pool, for the best one: small pools only */
+/**
+ * Every build of the pool, for the best one: small pools only. As the solver: within the set rules,
+ * and a slot without pieces left empty.
+ */
 function evalAt(nodes: OptNode[], arts: ICachedArtifact[]): number[] {
   const compute = precompute(nodes, {}, (r) => r.path[1], arts.length)
   return compute(arts.map((a) => ({ values: teamOptArtValues(a, 0) })) as never)
 }
-const bruteForce: TeamOptSolver = async ({ arts, objective, constraints }) => {
-  const bySlot = allArtifactSlotKeys.map((s) =>
-    arts.filter((a) => a.slotKey === s)
-  )
+const bruteForce: TeamOptSolver = async ({
+  arts,
+  objective,
+  constraints,
+  exclusion,
+}) => {
+  const bySlot = allArtifactSlotKeys
+    .map((s) => arts.filter((a) => a.slotKey === s))
+    .filter((pieces) => pieces.length)
   const nodes = [objective, ...constraints.map((c) => c.value)]
   let best: { value: number; artifactIds: string[] } | undefined
   const rec = (i: number, picked: ICachedArtifact[]) => {
     if (i === bySlot.length) {
+      if (!meetsSetRules(picked, exclusion)) return
       const [value, ...cons] = evalAt(nodes, picked)
       if (constraints.some((c, j) => !(cons[j] >= c.min))) return
       if (!best || value > best.value)
@@ -704,5 +718,220 @@ describe('hand-checked team: Raiden + Xiangling (one Dragon’s Bane)', () => {
     // Xiangling kept a weapon that is not ticked (Raiden's, the only ticked one, cannot be
     // swapped for it): the result says so
     expect(kept.untickedWeapons).toEqual([xiangling])
+  })
+})
+
+/**
+ * Fischl alone, Xiangling kept (she wears no sands): Fischl's Energy Recharge is 100% and what her
+ * pieces add (Slingshot's substat is CRIT Rate). Her set rules leave Noblesse Oblige on alone: 4 of
+ * its pieces, one other at most. Noblesse has no DEF% goblet at +16 or above (a Pyro one, and a DEF%
+ * one at +12), and her goblets must be DEF%: the goblet is the other piece. Within her set rules
+ * the most she reaches is 100% + 4 × 6.5% + 13% ≈ 138.9%; her own Gladiator's Finale has
+ * 100% + 5 × 13% ≈ 164.8%.
+ */
+function erTeam() {
+  const noblesse: ArtifactSetKey = 'NoblesseOblige'
+  const gladiators: ArtifactSetKey = 'GladiatorsFinale'
+  const built = team(
+    [
+      { key: fischl, weapon: 'Slingshot' },
+      { key: xiangling, weapon: 'WhiteTassel' },
+    ],
+    []
+  )
+  const { database, teamCharIds } = built
+  const piece = (
+    setKey: ArtifactSetKey,
+    slotKey: ArtifactSlotKey,
+    mainStatKey: MainStatKey,
+    at: CharacterKey | '',
+    er = 0,
+    level = 20
+  ) =>
+    database.arts.new({
+      setKey,
+      slotKey,
+      level,
+      rarity: 5,
+      mainStatKey,
+      location: at && charKeyToLocCharKey(at),
+      lock: false,
+      substats: [
+        ...(er ? [{ key: 'enerRech_' as SubstatKey, value: er }] : []),
+        ...fillerSubstats(mainStatKey),
+      ].slice(0, 4),
+    })
+  const own = {
+    flower: piece(gladiators, 'flower', 'hp', fischl, 13),
+    plume: piece(gladiators, 'plume', 'atk', fischl, 13),
+    sands: piece(gladiators, 'sands', 'def_', fischl, 13),
+    goblet: piece(gladiators, 'goblet', 'def_', fischl, 13),
+    circlet: piece(gladiators, 'circlet', 'hp_', fischl, 13),
+  }
+  const set = {
+    flower: piece(noblesse, 'flower', 'hp', '', 6.5),
+    plume: piece(noblesse, 'plume', 'atk', '', 6.5),
+    sands: piece(noblesse, 'sands', 'def_', '', 6.5),
+    circlet: piece(noblesse, 'circlet', 'hp_', '', 6.5),
+  }
+  piece(noblesse, 'goblet', 'pyro_dmg_', '', 6.5)
+  piece(noblesse, 'goblet', 'def_', '', 6.5, 12)
+  piece(gladiators, 'flower', 'hp', xiangling)
+  piece(gladiators, 'plume', 'atk', xiangling)
+  piece(gladiators, 'goblet', 'def_', xiangling)
+  piece(gladiators, 'circlet', 'hp_', xiangling)
+  const settings = (
+    characterKey: CharacterKey,
+    {
+      er,
+      sands = [],
+      sets = true,
+    }: { er?: number; sands?: MainStatKey[]; sets?: boolean }
+  ) =>
+    database.optConfigs.set(
+      database.teamChars.get(teamCharIds[characterKey]!)!.optConfigId,
+      {
+        ...(sets ? { artSetExclusion: { [gladiators]: [2, 4] } } : {}),
+        mainStatKeys: { sands, goblet: sets ? ['def_'] : [], circlet: [] },
+        ...(er
+          ? {
+              statFilters: {
+                [JSON.stringify(['basic', 'enerRech_'])]: [
+                  { value: er, disabled: false },
+                ],
+              },
+            }
+          : {}),
+      }
+    )
+  const erOf = (ids: string[]) =>
+    ids.reduce(
+      (er, id) =>
+        er + (teamOptArtValues(database.arts.get(id)!, 0)['enerRech_'] ?? 0),
+      1
+    )
+  return { ...built, piece, own, set, settings, erOf }
+}
+
+describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
+  const teamOpt: TeamOpt = {
+    ...initTeamOpt(),
+    attacks: { [fischl]: [overloaded(4)], [xiangling]: [overloaded(4)] },
+    rotationTime: 20,
+    keep: [xiangling],
+    levelLow: 16,
+  }
+  const sands = ['enerRech_'] as MainStatKey[]
+
+  it('names the Energy Recharge her set rules leave out of reach, at the most a build within them has (player report)', async () => {
+    const { database, teamId, own, set, settings, erOf } = erTeam()
+    settings(fischl, { er: 150, sands: ['def_'] })
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptRequirementsUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her unmet minimum`
+      )
+    expect(Object.keys(error.shortfalls)).toEqual([fischl])
+    const missed = error.shortfalls[fischl]!
+    expect(missed).toHaveLength(1)
+    expect(missed[0].path).toEqual(['basic', 'enerRech_'])
+    expect(missed[0].min).toBeCloseTo(1.5, 9)
+    expectNear(missed[0].value, erOf([...Object.values(set), own.goblet]))
+    expect(missed[0].value).toBeCloseTo(1.389, 3)
+    // (her own build reaches it, outside her set rules)
+    expect(erOf(Object.values(own))).toBeCloseTo(1.648, 3)
+  })
+
+  it('meets a minimum her set rules reach: 4 Noblesse pieces and her DEF% goblet', async () => {
+    const { database, teamId, own, set, settings } = erTeam()
+    settings(fischl, { er: 130, sands: ['def_'] })
+    const result = await run(database, teamId, teamOpt)
+    expect(result.builds[fischl]).toEqual({ ...set, goblet: own.goblet })
+    expect(result.after.unmet[fischl]).toBeUndefined()
+  })
+
+  it('names her sets when no build of her pieces keeps to them, whatever her minimum', async () => {
+    const { database, teamId, set, settings } = erTeam()
+    database.arts.remove(set.circlet)
+    settings(fischl, { er: 150, sands: ['def_'] })
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptSetRulesUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her set rules`
+      )
+    expect(error.characterKeys).toEqual([fischl])
+  })
+
+  it('stops when no piece she may use fills a slot, naming the slot and its rule, instead of leaving it empty (player report)', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    // (below the levels the run takes)
+    piece('NoblesseOblige', 'sands', 'enerRech_', '', 0, 12)
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her empty sands`
+      )
+    expect(error.slots).toEqual({
+      [fischl]: [
+        { slotKey: 'sands', mainStatKeys: sands, levelLow: 16, levelHigh: 20 },
+      ],
+    })
+  })
+
+  it('says so when every piece that fills it is in another member’s build', async () => {
+    const worn = erTeam()
+    worn.settings(fischl, { sands, sets: false })
+    worn.piece('NoblesseOblige', 'sands', 'enerRech_', xiangling)
+    const kept = await run(worn.database, worn.teamId, teamOpt).catch((e) => e)
+    if (!(kept instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${kept.message ?? 'a result'}, not her empty sands`
+      )
+    expect(kept.slots[fischl]).toEqual([
+      {
+        slotKey: 'sands',
+        mainStatKeys: sands,
+        levelLow: 16,
+        levelHigh: 20,
+        held: true,
+      },
+    ])
+    // both optimized, both on the only ER sands: Xiangling deals more, is optimized first and takes it
+    const shared = erTeam()
+    shared.settings(fischl, { sands, sets: false })
+    shared.settings(xiangling, { sands, sets: false })
+    shared.piece('NoblesseOblige', 'sands', 'enerRech_', '')
+    const both = await run(shared.database, shared.teamId, {
+      ...teamOpt,
+      keep: [],
+    }).catch((e) => e)
+    if (!(both instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${both.message ?? 'a result'}, not her empty sands`
+      )
+    expect(both.slots).toEqual({
+      [fischl]: [
+        {
+          slotKey: 'sands',
+          mainStatKeys: sands,
+          levelLow: 16,
+          levelHigh: 20,
+          held: true,
+        },
+      ],
+    })
+  })
+
+  it('fills every slot when a piece qualifies, and leaves a kept member’s empty slot as it is', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    const erSands = piece('NoblesseOblige', 'sands', 'enerRech_', '')
+    const result = await run(database, teamId, teamOpt)
+    expect(result.builds[fischl]?.sands).toBe(erSands)
+    expect(Object.values(result.builds[fischl]!).filter(Boolean)).toHaveLength(
+      5
+    )
+    expect(result.builds[xiangling]?.sands).toBeUndefined()
   })
 })

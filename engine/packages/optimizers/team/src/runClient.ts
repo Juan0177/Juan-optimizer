@@ -4,6 +4,7 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { TeamOptStatus } from './runSolver'
 import type { TeamOptRunJob, TeamOptRunUpdates } from './runTeam'
 import type {
+  TeamOptEmptySlot,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -13,6 +14,7 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
 } from './solveTypes'
 
 /**
@@ -59,6 +61,10 @@ export type TeamOptWorkerReply =
       shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>
     }
   | { type: 'sets'; characterKeys: CharacterKey[] }
+  | {
+      type: 'slots'
+      slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+    }
   | { type: 'error'; message: string }
 
 export class TeamOptWorkerUnavailable extends Error {}
@@ -207,6 +213,9 @@ export function startTeamOptWorker(
           break
         case 'sets':
           finish(new TeamOptSetRulesUnmet(data.characterKeys), true)
+          break
+        case 'slots':
+          finish(new TeamOptSlotsUnfilled(data.slots), true)
           break
         case 'error':
           finish(new Error(data.message))

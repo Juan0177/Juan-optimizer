@@ -339,11 +339,21 @@
       "setRulesUnmetWhy": "Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.",
       "requirementsUnmet": "The search did not find a build that meets the minimums for",
       "requirementsUnmetWhy": "The search uses the allowed sets, main stats, artifact levels and weapons. To change a manual minimum, open the member’s Optimize tab.",
-      "automaticErShortfall": "Automatic ER gets its target from the team’s ER calculator. It can change with the rotation and the team’s weapons."
+      "automaticErShortfall": "Automatic ER gets its target from the team’s ER calculator. It can change with the rotation and the team’s weapons.",
+      "slotUnfilled": "No {{piece}} {{levels}} for {{name}}.",
+      "slotHeld": "Every {{piece}} {{levels}} is in another member’s build: none is left for {{name}}.",
+      "slotUnfilledWhy": "Every optimized member gets a piece in each slot. The search takes the main stats ticked on its Optimize tab, at the inventory’s artifact levels, without excluded artifacts or other characters’ ones unless the inventory settings allow them. Allow more, or keep that member’s build.",
+      "slotMainStats": "{{stats}} {{slot}}",
+      "slotLevel": "at +{{level}}",
+      "slotLevels": "at +{{low}} to +{{high}}",
+      "slotLevelLow": "at +{{level}} or above",
+      "slotAnyLevel": "at any level"
     },
     "slot": {
       "circlet": "Circlet",
+      "flower": "Flower",
       "goblet": "Goblet",
+      "plume": "Plume",
       "sands": "Sands"
     },
     "tab": "Team optimize",
