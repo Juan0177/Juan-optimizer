@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.3) (2026-12-15)
+
+### Fixed
+
+- Settings: uploading a file that holds only part of your inventory no longer removes the weapons or artifacts it doesn't list by default. The dialog shows how many are missing, and the Update button names what it will remove.
+- Team optimize: picking a weapon or set in Equipment rankings now shows that gear's real DPS and moves it to its true place in the list. The other rows are marked as estimates.
+- Team optimize: the Team card shows an imported or theorycraft member's weapon, sets and pieces instead of Empty, and says when a detail isn't known.
+- KQM Theorycrafting: after Run all, the variants list and the result agree on whether a run is up to date, so Share is no longer disabled by mistake.
+- Energy Recharge: when a Sacrificial weapon's Skill resets change the rotation's length, the ER calculator explains that ER is worked out without resets and shows both times.
+- Character Optimize: a run that finds no build now says so and names the requirement that can't be met, instead of going back to None yet. The earlier builds stay visible.
+
 ## [v1.93.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.2) (2026-12-15)
 
 ### Fixed

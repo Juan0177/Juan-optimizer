@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.93.3",
+    "date": "2026-12-15",
+    "fixed": [
+      "Settings: uploading a file that holds only part of your inventory no longer removes the weapons or artifacts it doesn't list by default. The dialog shows how many are missing, and the Update button names what it will remove.",
+      "Team optimize: picking a weapon or set in Equipment rankings now shows that gear's real DPS and moves it to its true place in the list. The other rows are marked as estimates.",
+      "Team optimize: the Team card shows an imported or theorycraft member's weapon, sets and pieces instead of Empty, and says when a detail isn't known.",
+      "KQM Theorycrafting: after Run all, the variants list and the result agree on whether a run is up to date, so Share is no longer disabled by mistake.",
+      "Energy Recharge: when a Sacrificial weapon's Skill resets change the rotation's length, the ER calculator explains that ER is worked out without resets and shows both times.",
+      "Character Optimize: a run that finds no build now says so and names the requirement that can't be met, instead of going back to None yet. The earlier builds stay visible."
+    ]
+  },
+  {
     "version": "1.93.2",
     "date": "2026-12-15",
     "fixed": [
