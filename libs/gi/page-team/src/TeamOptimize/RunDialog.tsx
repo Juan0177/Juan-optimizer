@@ -2,7 +2,11 @@ import {
   useDataManagerEntries,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  ModalWrapper,
+  SuspenseTooltip,
+} from '@genshin-optimizer/common/ui'
 import { teamOptPool } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
@@ -944,7 +948,7 @@ function MemberRunRow({
 }
 
 /** A member's stat constraints (minimums besides ER): their count on the button, the editor on a click */
-function RequirementsButton({
+export function RequirementsButton({
   characterName,
   minimums,
   onClick,
@@ -956,7 +960,7 @@ function RequirementsButton({
   const { t } = useTranslation('page_team')
   const label = t('teamOpt.member.constraints', 'Constraints')
   return (
-    <Tooltip
+    <SuspenseTooltip
       arrow
       title={
         <Box sx={{ py: 0.25 }}>
@@ -1020,7 +1024,7 @@ function RequirementsButton({
           </Box>
         )}
       </IconButton>
-    </Tooltip>
+    </SuspenseTooltip>
   )
 }
 
@@ -1216,7 +1220,7 @@ function ErWeaponHint({
     )
   )
   return (
-    <Tooltip arrow title={tip}>
+    <SuspenseTooltip arrow title={tip}>
       <Box
         component="span"
         sx={{
@@ -1241,7 +1245,7 @@ function ErWeaponHint({
               er: fmt(higher.target),
             })}
       </Box>
-    </Tooltip>
+    </SuspenseTooltip>
   )
 }
 
