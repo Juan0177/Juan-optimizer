@@ -44,6 +44,7 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
 import { GOODUploadInfo } from './UploadSummary'
 
 const InvisInput = styled('input')({
@@ -151,6 +152,8 @@ export function UploadCard({
   const [parseState, setParseState] = useState<{
     parsed?: Parameters<ArtCharDatabase['importGOOD']>[0]
     error?: string
+    /** One team's export (Export team): it belongs in Teams → Import team */
+    teamFile?: boolean
     parsing: boolean
   }>({ parsing: false })
   const [importState, setImportState] = useState<{
@@ -237,10 +240,18 @@ export function UploadCard({
         const record = parsed as Record<string, unknown>
         if (record['format'] !== 'GOOD') {
           if (!cancelled)
-            setParseState({
-              parsing: false,
-              error: t('uploadCard.error.unknown'),
-            })
+            setParseState(
+              Array.isArray(record['loadoutData'])
+                ? {
+                    parsing: false,
+                    error: t(
+                      'uploadCard.error.teamFile',
+                      'This is a team’s file, not a database backup. Import it in Teams → Import team.'
+                    ),
+                    teamFile: true,
+                  }
+                : { parsing: false, error: t('uploadCard.error.unknown') }
+            )
           return
         }
         if (!cancelled) {
@@ -466,6 +477,7 @@ export function UploadCard({
   }, [committing, readProgress, parseState.parsing, importState.progress, t])
 
   const errorMsg = commitError || parseState.error || importState.error || ''
+  const teamFile = !commitError && !!parseState.teamFile
   const isBusy = Boolean(committing)
   const isProcessing = Boolean(activeProgress)
   const { importResult, importedDatabase } = importState
@@ -666,7 +678,23 @@ export function UploadCard({
           </CardThemed>
         )}
         {errorMsg && !activeProgress && (
-          <Alert severity="error" sx={{ mb: 1 }}>
+          <Alert
+            severity={teamFile ? 'info' : 'error'}
+            sx={{ mb: 1 }}
+            action={
+              teamFile && (
+                <Button
+                  color="inherit"
+                  size="small"
+                  component={RouterLink}
+                  to="/teams"
+                  state={{ openImportModal: true, teamData: rawText }}
+                >
+                  {t('uploadCard.openTeamImport', 'Open in Import team')}
+                </Button>
+              )
+            }
+          >
             {errorMsg}
           </Alert>
         )}

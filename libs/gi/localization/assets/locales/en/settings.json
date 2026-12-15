@@ -68,6 +68,7 @@
     "error": {
       "jsonParse": "Unable to parse JSON file.",
       "unknown": "Unknown file format.",
+      "teamFile": "This is a team’s file, not a database backup. Import it in Teams → Import team.",
       "monaInvalid": "Invalid Mona-Uranai file format",
       "goInvalid": "Invalid backup file format.",
       "fileRead": "Unable to read the selected file."
@@ -88,6 +89,7 @@
       "savingBackup": "Saving backup…"
     },
     "pastedData": "Pasted JSON",
+    "openTeamImport": "Open in Import team",
     "buttons": {
       "open": "Open",
       "clear": "Clear",
