@@ -1,9 +1,11 @@
 export {
   defaultEnergyCalculator,
+  resetEnergyCalcMember,
   syncEnergyCalculator,
   updateEnergyCalcMember,
   upgradeConstellationModes,
   withFieldTime,
+  withRotationInputs,
 } from './calculatorSettings'
 export {
   calculateEnergyRecharge,

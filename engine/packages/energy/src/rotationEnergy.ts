@@ -733,11 +733,19 @@ export function withRotationEnergy(
   return next
 }
 
+/** The member inputs Automatic ER keeps when set by hand */
+const AUTOMATIC_HAND_SET: ReadonlySet<TeamOptEnergyRotationField> = new Set([
+  'burstEvery',
+  'favoniusProcs',
+  'favoniusCatchBy',
+])
+
 /**
  * Automatic ER's calculator: every member's inputs as the rotation plays them (`energy`; none: the
  * starting assumptions), nothing set in the calculator kept but the fight's own settings (method,
- * clear time, enemy particles, RNG) and a Burst cadence set by hand. A pure function of the rotation
- * and those, so it is never out of step.
+ * clear time, enemy particles, RNG) and what is set by hand on the team's page: a Burst cadence (its
+ * chip) and a Favonius count or catcher (its weapon's card). A pure function of the rotation and
+ * those, so it is never out of step.
  */
 export function automaticEnergyCalculator(
   keys: readonly CharacterKey[],
@@ -763,15 +771,23 @@ export function automaticEnergyCalculator(
     onField,
     constellations
   )
-  // (a Burst cadence set by hand, on its chip or the calculator's panel, stays through every sync)
+  // (set by hand on a Burst chip, a weapon's card or the calculator: kept through every sync)
   for (const key of keys) {
     const own = saved?.members[key]
     const member = settings.members[key]
-    if (!member || !own?.edited?.includes('burstEvery')) continue
+    const kept = own?.edited?.filter((field) => AUTOMATIC_HAND_SET.has(field))
+    if (!member || !own || !kept?.length) continue
+    const catcher = own.favoniusCatchBy
     settings.members[key] = {
       ...member,
-      burstEvery: own.burstEvery,
-      edited: [...new Set([...(member.edited ?? []), 'burstEvery' as const])],
+      ...(kept.includes('burstEvery') && { burstEvery: own.burstEvery }),
+      ...(kept.includes('favoniusProcs') && {
+        favoniusProcs: own.favoniusProcs,
+      }),
+      ...(kept.includes('favoniusCatchBy') && {
+        favoniusCatchBy: catcher && keys.includes(catcher) ? catcher : key,
+      }),
+      edited: [...new Set([...(member.edited ?? []), ...kept])],
     }
   }
   return { ...withRotationEnergy(settings, keys, energy), rotationTime }

@@ -228,6 +228,46 @@ export function updateEnergyCalcMember(
     : withFieldTime(next, keys, key, fieldTime)
 }
 
+/** A member's `fields` given back to the written rotation: no longer set by hand */
+export function resetEnergyCalcMember(
+  previous: TeamOptEnergyCalculator,
+  key: CharacterKey,
+  fields: readonly TeamOptEnergyRotationField[]
+): TeamOptEnergyCalculator {
+  const member = previous.members[key]
+  if (!member?.edited?.some((field) => fields.includes(field))) return previous
+  const { edited, ...rest } = member
+  const kept = edited.filter((field) => !fields.includes(field))
+  return {
+    ...previous,
+    members: {
+      ...previous.members,
+      [key]: { ...rest, ...(kept.length ? { edited: kept } : {}) },
+    },
+  }
+}
+
+/**
+ * Every input given back to the written rotation but a Burst cadence set by hand, which Timed
+ * rotation plays (`timedEnergyStatus`)
+ */
+export function withRotationInputs(
+  previous: TeamOptEnergyCalculator,
+  keys: readonly CharacterKey[]
+): TeamOptEnergyCalculator {
+  const members = { ...previous.members }
+  for (const key of keys) {
+    const member = members[key]
+    if (!member) continue
+    members[key] = {
+      ...member,
+      edited: member.edited?.filter((field) => field === 'burstEvery'),
+      weaponEnergyTriggers: 0,
+    }
+  }
+  return { ...previous, members, edited: undefined }
+}
+
 /**
  * Energy a Skill use restores directly, not from particles (so not scaled by Energy Recharge): the
  * ERC sheet's "bonus non-particle energy" for these, at Skill level 9 (KQM's guides).

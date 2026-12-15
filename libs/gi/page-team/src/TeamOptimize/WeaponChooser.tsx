@@ -21,6 +21,7 @@ import {
   energyWeaponPerBurst,
   isCalcEnergyWeapon,
   isFavonius,
+  resetEnergyCalcMember,
   updateEnergyCalcMember,
 } from '@genshin-optimizer/engine/energy'
 import type {
@@ -49,6 +50,7 @@ import type {
   TeamOpt,
   TeamOptEnergyCalculator,
   TeamOptEnergyMember,
+  TeamOptEnergyRotationField,
 } from '@genshin-optimizer/gi/db'
 import {
   defaultInitialWeaponKey,
@@ -95,6 +97,7 @@ import {
   IconButton,
   InputAdornment,
   InputBase,
+  Link,
   Menu,
   MenuItem,
   Select,
@@ -150,8 +153,19 @@ export interface WeaponCalcEnergyConfig {
     characterKey: CharacterKey,
     values: Partial<TeamOptEnergyMember>
   ) => void
+  /** A member's inputs given back to the written rotation (absent: no way back from the card) */
+  resetMember?: (
+    characterKey: CharacterKey,
+    fields: readonly TeamOptEnergyRotationField[]
+  ) => void
   onOpenCalculator?: () => void
 }
+
+/** A Favonius weapon's inputs on its card: its triggers a rotation and who catches them */
+const FAVONIUS_FIELDS = [
+  'favoniusProcs',
+  'favoniusCatchBy',
+] as const satisfies readonly TeamOptEnergyRotationField[]
 
 const ER_FILTER_PATH = JSON.stringify(['basic', 'enerRech_'])
 
@@ -536,6 +550,17 @@ function WeaponChooserModal({
             values
           )
         }),
+      resetMember: (characterKey, fields) => {
+        const reset = (settings: TeamOptEnergyCalculator) =>
+          resetEnergyCalcMember(settings, characterKey, fields)
+        const energy = latest.current.energy
+        if (energy) energy.setHandSet(reset)
+        else
+          setTeamOpt((o) => {
+            if (o.energyCalculator)
+              o.energyCalculator = reset(o.energyCalculator)
+          })
+      },
       onOpenCalculator: openCalculator,
     }
   }, [
@@ -1657,6 +1682,14 @@ function WeaponRowCard({
           passives={passives}
           wielders={wielders}
           teamData={teamData}
+          none={
+            (calcEnergy ? isCalcWeapon : isEnergyWeapon(weapon.key))
+              ? t(
+                  'teamOpt.weapons.energyPassive',
+                  'Its passive gives Energy: see ⚡'
+                )
+              : undefined
+          }
         />
       </Box>
       <Collapse in={energyOpen} timeout={180} unmountOnExit>
@@ -1918,7 +1951,7 @@ function CalcWeaponEnergy({
   const { gender } = useDBMeta()
   const fav = isFavonius(weapon.key)
   const perBurst = energyWeaponPerBurst(weapon.key)
-  const { calculator, updateMember, onOpenCalculator } = calcEnergy
+  const { calculator, updateMember, resetMember, onOpenCalculator } = calcEnergy
   const impactByKey = new Map(
     impacts.map((x) => [x.member.characterKey, x.impact])
   )
@@ -1981,6 +2014,9 @@ function CalcWeaponEnergy({
               )
             : []
         const sharesTotal = caughtShares.reduce((s, [, v]) => s + (v ?? 0), 0)
+        const handSet =
+          fav &&
+          FAVONIUS_FIELDS.some((field) => calcMember.edited?.includes(field))
         return (
           <Box
             key={ck}
@@ -2031,15 +2067,15 @@ function CalcWeaponEnergy({
               )}
               {fav && (
                 <>
-                  <Typography
-                    sx={{
-                      fontSize: 12,
-                      color: 'text.secondary',
-                      flexShrink: 0,
-                    }}
+                  <FieldLabel
+                    tip={t(
+                      'teamOpt.weapons.favCaughtTip',
+                      'How many times Favonius triggers a rotation (3 particles each), and who is on the field to catch them.'
+                    )}
+                    sx={{ fontSize: 12, flexShrink: 0 }}
                   >
                     {t('teamOpt.kqm.calc.caughtBy', 'caught by')}
-                  </Typography>
+                  </FieldLabel>
                   <Select
                     size="small"
                     value={calcMember.favoniusCatchBy ?? ck}
@@ -2086,6 +2122,31 @@ function CalcWeaponEnergy({
                 </>
               )}
             </Box>
+            {handSet && (
+              <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
+                {t(
+                  'teamOpt.weapons.favHandSet',
+                  'Set by hand: the ER calculator uses the rotation average.'
+                )}
+                {resetMember && (
+                  <>
+                    {' '}
+                    <Link
+                      component="button"
+                      type="button"
+                      onClick={() => resetMember(ck, FAVONIUS_FIELDS)}
+                      sx={{
+                        fontSize: 11.5,
+                        verticalAlign: 'baseline',
+                        ...focusSx,
+                      }}
+                    >
+                      {t('teamOpt.kqm.calc.useRotation', 'Use rotation')}
+                    </Link>
+                  </>
+                )}
+              </Typography>
+            )}
             {caughtShares.length >= 2 && sharesTotal > 0 && (
               <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
                 {t('teamOpt.kqm.calc.asPlayed', {
@@ -2515,6 +2576,7 @@ export function PassiveLines({
   passives,
   wielders,
   teamData,
+  none,
 }: {
   /** The weapon's (or artifact set's) key: the passives' paths start with it */
   weaponKey: WeaponKey | string
@@ -2522,6 +2584,8 @@ export function PassiveLines({
   wielders: TeamOptMember[]
   /** Where each member's states that depend on the character are read */
   teamData: TeamData | undefined
+  /** What to say when it has no passive to switch (absent: that it has no passive effects) */
+  none?: string
 }) {
   const lines = useMemo(
     () =>
@@ -2539,7 +2603,7 @@ export function PassiveLines({
       <Typography
         sx={{ fontSize: 13, lineHeight: '32px', color: 'text.disabled' }}
       >
-        {t('teamOpt.weapons.noPassive', 'No passive effects')}
+        {none ?? t('teamOpt.weapons.noPassive', 'No passive effects')}
       </Typography>
     )
   return (

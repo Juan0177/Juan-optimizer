@@ -10,6 +10,7 @@ import {
   isFavonius,
   syncEnergyCalculator,
   withRotationEnergy,
+  withRotationInputs,
 } from '@genshin-optimizer/engine/energy'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { previewFavoniusCrit } from '@genshin-optimizer/engine/optimizers/team'
@@ -228,27 +229,34 @@ function useTeamEnergyAuto(
   }, [database, teamId, gender, timeline, gearVersion, critInputs])
   const favoniusCrit = critReady ? crit?.chances : undefined
 
-  // Automatic ER's calculator: from the rotation alone (only the fight's settings kept)
-  const automatic = useMemo(() => {
-    const settings = automaticEnergyCalculator(
+  // Automatic ER's calculator: from the rotation alone (only the fight's settings and what is set
+  // by hand on the page kept)
+  const automaticOf = useCallback(
+    (saved: TeamOptEnergyCalculator | undefined) => {
+      const settings = automaticEnergyCalculator(
+        keys,
+        saved,
+        playedTime || (teamOpt.rotationTime ?? 20),
+        teamOpt.onField ?? keys[0],
+        own.constellations,
+        energy
+      )
+      return favoniusCrit ? { ...settings, favoniusCrit } : settings
+    },
+    [
       keys,
-      teamOpt.energyCalculator,
-      playedTime || (teamOpt.rotationTime ?? 20),
-      teamOpt.onField ?? keys[0],
+      playedTime,
+      teamOpt.rotationTime,
+      teamOpt.onField,
       own.constellations,
-      energy
-    )
-    return favoniusCrit ? { ...settings, favoniusCrit } : settings
-  }, [
-    keys,
-    teamOpt.energyCalculator,
-    playedTime,
-    teamOpt.rotationTime,
-    teamOpt.onField,
-    own.constellations,
-    energy,
-    favoniusCrit,
-  ])
+      energy,
+      favoniusCrit,
+    ]
+  )
+  const automatic = useMemo(
+    () => automaticOf(teamOpt.energyCalculator),
+    [automaticOf, teamOpt.energyCalculator]
+  )
   // Manual ER's calculator: the inputs changed by hand kept, the rotation's filling in the rest
   const calculatorOf = useCallback(
     (saved: TeamOptEnergyCalculator | undefined) => {
@@ -332,6 +340,7 @@ function useTeamEnergyAuto(
     ready,
     updating,
     automatic,
+    automaticOf,
     calculatorOf,
   }
 }
@@ -375,6 +384,7 @@ export function useTeamEnergy(
     ready,
     updating,
     automatic,
+    automaticOf,
     calculatorOf,
   } = useTeamEnergyAuto(teamId, members, teamOpt, setTeamOpt)
   // the weapons a member may hold in a run: its own, or (weapons chosen too) those it may wield
@@ -616,6 +626,18 @@ export function useTeamEnergy(
       o.energyCalculator = structuredClone(automatic)
       o.energyRotation = written
     })
+  /**
+   * Automatic ER: what it keeps set by hand changed (a weapon card's Favonius count given back to
+   * the rotation), its calculator saved at once (the sync saves one calculator once)
+   */
+  const setHandSet = (
+    update: (settings: TeamOptEnergyCalculator) => TeamOptEnergyCalculator
+  ) =>
+    setTeamOpt((o) => {
+      if (!o.energyCalculator) return
+      const next = update(o.energyCalculator)
+      o.energyCalculator = updating ? next : automaticOf(next)
+    })
   /** Automatic ER's fight settings, kept on the team: its calculator follows them */
   const setFight = (fight: EnergyFight) =>
     setTeamOpt((o) => {
@@ -646,6 +668,7 @@ export function useTeamEnergy(
     toAuto,
     toManual,
     setFight,
+    setHandSet,
   }
 }
 
@@ -738,6 +761,17 @@ export function TeamEnergyDrawer({
               onChange: (on) => (on ? energy.toAuto() : energy.toManual()),
             }}
             setFight={energy.calculated ? energy.setFight : undefined}
+            onUseRotationInputs={
+              energy.calculated
+                ? () =>
+                    energy.setHandSet((previous) =>
+                      withRotationInputs(
+                        previous,
+                        members.map((m) => m.characterKey)
+                      )
+                    )
+                : undefined
+            }
             settings={settings}
             setSettings={updateDraft}
           />

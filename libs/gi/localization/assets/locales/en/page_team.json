@@ -395,6 +395,9 @@
       "deleteCancel": "Cancel",
       "deleteConfirm": "Delete",
       "noPassive": "No passive effects",
+      "energyPassive": "Its passive gives Energy: see ⚡",
+      "favCaughtTip": "How many times Favonius triggers a rotation (3 particles each), and who is on the field to catch them.",
+      "favHandSet": "Set by hand: the ER calculator uses the rotation average.",
       "add": "Add",
       "swap": "Change weapon"
     },
