@@ -24,6 +24,7 @@ import { sessionOf } from './session'
 import type {
   TeamOptAlternative,
   TeamOptBuilds,
+  TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -314,8 +315,26 @@ export async function optimizeTeam({
     )
     if (missed.length) outOfReach[characterKey] = missed
   }
+  /** The kept members (theorycraft builds too) below their minimums in `evaluation`, but `named` */
+  const keptBelow = (
+    evaluation: TeamOptEvaluation,
+    named: Partial<Record<CharacterKey, unknown>> = {}
+  ): Partial<Record<CharacterKey, TeamOptShortfall[]>> =>
+    Object.fromEntries(
+      members
+        .filter(
+          (m) =>
+            !order.includes(m) &&
+            !named[m.characterKey] &&
+            evaluation.unmet[m.characterKey]?.length
+        )
+        .map(({ characterKey }) => [
+          characterKey,
+          evaluation.shortfalls?.[characterKey] ?? [],
+        ])
+    )
   if (Object.keys(outOfReach).length)
-    throw new TeamOptRequirementsUnmet(outOfReach)
+    throw new TeamOptRequirementsUnmet(outOfReach, keptBelow(before))
 
   await runRounds()
   // The provisional takes can leave the team below where it started: a bigger damage dealer's
@@ -397,14 +416,17 @@ export async function optimizeTeam({
   if (!after) return undefined
   // A member below its minimums is no result: the run stops, saying how far each one is (the most
   // a build of its pieces reaches, when that falls short too; else what the run left it with). So is
-  // one left in a build outside its set rules as no build within them meets its minimums: how far
-  // the best one within them is.
+  // one left in a build outside its set rules as no build within them meets its minimums (or a
+  // teammate's its build moves): how far the best one within them is. Either way, and when set rules
+  // stop it, the kept members below their own minimums are named too.
   const outside = outsideSetRules(state)
   const withinSetRules = await setRuleShortfalls(state, outside)
-  const belowMinimums = order.filter(
-    ({ characterKey }) =>
-      after.unmet[characterKey]?.length || withinSetRules[characterKey]
+  const belowMinimums = members.filter(
+    (m) =>
+      withinSetRules[m.characterKey] ||
+      (order.includes(m) && after.unmet[m.characterKey]?.length)
   )
+  const kept = keptBelow(after, withinSetRules)
   if (belowMinimums.length)
     throw new TeamOptRequirementsUnmet(
       Object.fromEntries(
@@ -418,11 +440,15 @@ export async function optimizeTeam({
               return note && note.value < note.min ? note : shortfall
             }),
         ])
-      )
+      ),
+      kept
     )
   // no team build keeps every member's set rules: no result (a partial one would break them)
   if (outside.length)
-    throw new TeamOptSetRulesUnmet(outside.map((m) => m.characterKey))
+    throw new TeamOptSetRulesUnmet(
+      outside.map((m) => m.characterKey),
+      kept
+    )
   // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
   if (maxRounds > 0) {
     const empty = emptySlots(state, true)

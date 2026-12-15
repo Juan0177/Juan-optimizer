@@ -13,7 +13,6 @@ import type {
   TeamOptGearComparison,
   TeamOptPicks,
   TeamOptPickView,
-  TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamOptPool,
@@ -70,7 +69,6 @@ import {
   Typography,
 } from '@mui/material'
 import {
-  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -137,6 +135,7 @@ import {
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
 import { type RunMemberState, RunMembers, useElementColor } from './RunMembers'
+import { RequirementsUnmet, SetRulesUnmet } from './RunUnmet'
 import { useResultSession } from './resultSession'
 import { conditionsKey } from './rotationConditionsStore'
 import {
@@ -168,7 +167,6 @@ import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptimizeStart, useManualStart } from './TeamOptimizeStart'
 import {
   RestoreTeamBuildsButton,
-  Shortfalls,
   TeamEquipUndo,
   TeamOptResults,
 } from './TeamOptResults'
@@ -1925,12 +1923,17 @@ export default function TeamBuildWorkspace({
       {mode === 'inventory' && state.type === 'error' && (
         <Alert severity="error" onClose={clear}>
           {state.setRulesUnmet?.length ? (
-            <SetRulesUnmet characterKeys={state.setRulesUnmet} />
+            <SetRulesUnmet
+              characterKeys={state.setRulesUnmet}
+              kept={state.keptBelow}
+              teamData={teamData}
+            />
           ) : state.slotsUnfilled ? (
             <SlotsUnfilled slots={state.slotsUnfilled} />
           ) : state.requirementsUnmet ? (
             <RequirementsUnmet
               shortfalls={state.requirementsUnmet}
+              kept={state.keptBelow}
               teamData={teamData}
               automaticEr={teamEnergyAuto(teamOpt)}
             />
@@ -2939,88 +2942,6 @@ function RunBar({
         </Button>
       )}
     </Box>
-  )
-}
-
-/** A run without a result: no team build keeps these members to their allowed sets */
-function SetRulesUnmet({ characterKeys }: { characterKeys: CharacterKey[] }) {
-  const { t } = useTranslation('page_team')
-  const { gender } = useDBMeta()
-  return (
-    <>
-      {t('teamOpt.run.setRulesUnmet', 'No team build fits the allowed sets of')}{' '}
-      {characterKeys.map((ck, i) => (
-        <Fragment key={ck}>
-          {i > 0 && ', '}
-          <strong>
-            <CharacterName characterKey={ck} gender={gender} />
-          </strong>
-        </Fragment>
-      ))}
-      {'. '}
-      <InfoTooltipInline
-        title={t(
-          'teamOpt.run.setRulesUnmetWhy',
-          'Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.'
-        )}
-      />
-    </>
-  )
-}
-
-/** A run without a result: no team build gets these members to their minimums */
-function RequirementsUnmet({
-  shortfalls,
-  teamData,
-  automaticEr,
-}: {
-  shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>
-  teamData: TeamData | undefined
-  automaticEr: boolean
-}) {
-  const { t } = useTranslation('page_team')
-  const { gender } = useDBMeta()
-  const why = t(
-    'teamOpt.run.requirementsUnmetWhy',
-    'The search uses the allowed sets, main stats, artifact levels and weapons. To change a manual minimum, open the member’s Optimize tab.'
-  )
-  return (
-    <>
-      {t(
-        'teamOpt.run.requirementsUnmet',
-        'The search did not find a build that meets the minimums for'
-      )}{' '}
-      {Object.keys(shortfalls).map((ck, i) => (
-        <Fragment key={ck}>
-          {i > 0 && ', '}
-          <strong>
-            <CharacterName characterKey={ck as CharacterKey} gender={gender} />
-          </strong>
-        </Fragment>
-      ))}
-      {'.'}
-      {Object.entries(shortfalls).map(([ck, missed]) => (
-        <Box key={ck} sx={{ mt: 0.75 }}>
-          <Shortfalls
-            shortfalls={missed ?? []}
-            data={teamData?.[ck as CharacterKey]?.target}
-            optimized
-            why={why}
-          />
-        </Box>
-      ))}
-      {automaticEr &&
-        Object.values(shortfalls).some((missed) =>
-          missed?.some(({ path }) => path.at(-1) === 'enerRech_')
-        ) && (
-          <Box sx={{ mt: 0.75 }}>
-            {t(
-              'teamOpt.run.automaticErShortfall',
-              'Automatic ER gets its target from the team’s ER calculator. It can change with the rotation and the team’s weapons.'
-            )}
-          </Box>
-        )}
-    </>
   )
 }
 

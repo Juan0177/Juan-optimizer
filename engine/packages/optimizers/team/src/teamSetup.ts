@@ -640,10 +640,16 @@ export function createTeamSetup({
       {},
       shouldFold
     )
-    // constraints that do not depend on this member are what they are: nothing to optimize
+    // constraints that do not depend on this member are what they are: nothing to optimize (a
+    // teammate's that its build moves stay, with whose they are)
     const constraints = nodes.constraints
       .filter(({ value }) => value.operation !== 'const')
-      .map(({ value, min, path }) => ({ value, min, path }))
+      .map(({ characterKey, value, min, path }) => ({
+        characterKey,
+        value,
+        min,
+        path,
+      }))
     const unmetOthers = new Set(
       nodes.constraints
         .filter(

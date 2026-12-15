@@ -110,7 +110,8 @@ export function createRunFailures(
    * Of `outside` (members left outside their set rules in `s`), those whose minimums no build within
    * their set rules meets, among the pieces they may use but the kept members': each minimum such a
    * build misses, at the most one reaches (the others aside; when each is in reach alone but not all
-   * at once, the ones the best build within them misses). Not a member some build within its set
+   * at once, the ones the best build within them misses), under the member whose minimum it is (a
+   * teammate's its build moves, as a share of its stats). Not a member some build within its set
    * rules meets its minimums with (the others hold those pieces), nor one whose sets no build keeps
    * to at all: its set rules are what stops it.
    */
@@ -148,15 +149,20 @@ export function createRunFailures(
       if (await search(input)) continue
       const best = await search({ ...input, constraints: [] })
       if (!best) continue
-      const missed: TeamOptShortfall[] = []
-      for (const { value, min, path } of problem.constraints) {
+      const missed: [CharacterKey, TeamOptShortfall][] = []
+      for (const {
+        characterKey: of,
+        value,
+        min,
+        path,
+      } of problem.constraints) {
         const most = await search({
           ...input,
           objective: value,
           constraints: [],
         })
         if (most && most.value < min - Math.abs(min) * MIN_GAIN)
-          missed.push({ path, min, value: most.value })
+          missed.push([of, { path, min, value: most.value }])
       }
       if (!missed.length) {
         const values = evaluateNodes(
@@ -164,11 +170,13 @@ export function createRunFailures(
           best.artifactIds.map((id) => database.arts.get(id)).filter(notEmpty),
           mainStatAssumptionLevel
         )
-        problem.constraints.forEach(({ min, path }, j) => {
-          if (values[j] < min) missed.push({ path, min, value: values[j] })
+        problem.constraints.forEach(({ characterKey: of, min, path }, j) => {
+          if (values[j] < min)
+            missed.push([of, { path, min, value: values[j] }])
         })
       }
-      if (missed.length) shortfalls[characterKey] = missed
+      for (const [of, shortfall] of missed)
+        (shortfalls[of] ??= []).push(shortfall)
     }
     return shortfalls
   }
