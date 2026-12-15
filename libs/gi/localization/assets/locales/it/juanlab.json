@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Aggiornamento a Stellar Optimizer 1.91.4",
+        "summary": "Arriva Stellar Optimizer 1.91.4: il Danno per membro mostra l'applicazione elementale della squadra, caricare un database non blocca più la pagina, KQM è più fluido e Yelan, Mona, Nicole e Vodyanitsa giocano più fedeli al gioco.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Il **Danno per membro** ha la tabella **Applicazione elementale**: per ogni elemento che la squadra applica al nemico, quante applicazioni al secondo e per rotazione, la gauge applicata al secondo e per quanto resta l'aura. Passa sopra un membro per vedere la sua."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Caricare un database** nelle Impostazioni non blocca più la pagina: mostra i passaggi con l'avanzamento e finisce prima. Anche aggiornare, sostituire, scaricare o cancellare un database è più fluido.",
+              "**KQM**: cambiare nemico, talenti, costellazioni, cadenza della Tripla o valori personalizzati di una versione non blocca più la pagina per un attimo, perché la rotazione si gioca in background; gli scenari della Tripla e la cronologia dei risultati si aprono senza pausa, soprattutto su telefono, e le ricerche scattano meno.",
+              "**Ottimizza squadra** cerca in modo più leggero (anche con la GPU) e i risultati mostrano lo stesso DPS di squadra di Ricalcola sulle squadre con una rotazione scritta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Le evocazioni che tengono le statistiche del momento del lancio, come Oz di Fischl, ricevono l'A4 di Yelan e il Presagio di Mona (con la sua C4) quando sono attivi al colpo, come nel gioco; la finestra dell'attacco non segna più «Nessun effetto» sui buff che il colpo di un'evocazione si porta dal lancio.",
+              "L'A1 di Nicole (+300 ATT) resta al membro in campo e finisce quando esce: un membro che non è Hexerei aspetta di nuovo 3 s in campo dopo ogni cambio.",
+              "Attacchi normali, caricato e Tripla di Vodyanitsa seguono i frame contati nel gioco, così le rotazioni in cui attacca hanno i tempi giusti.",
+              "In KQM i selettori di armi e set aggiornano il conteggio mentre spunti, il menu dei blocchi non cambia dimensione durante la ricerca e cambia scheda con le frecce; su telefono le righe delle versioni non coprono più i pulsanti.",
+              "Un file di database di una versione più nuova del sito viene sempre rifiutato, anche dopo aver cambiato un'opzione di caricamento."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "L'importazione dalla vetrina di Enka o da Akasha e il collegamento a gc-web restano nella nuova scheda di caricamento; i messaggi di copia ed eliminazione del database restano in italiano, e i nuovi testi dell'applicazione elementale e del caricamento sono tradotti (22 testi)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Aggiornamento a Stellar Optimizer 1.90.1",
         "summary": "Arriva Stellar Optimizer 1.90.1: Ottimizza squadra e KQM non applicano più la reazione della pagina del personaggio ai colpi che non reagiscono, il confronto degli investimenti dice chi non raggiunge un requisito e il download dei colpi elenca cosa aggiunge ogni compagno.",
         "sections": [

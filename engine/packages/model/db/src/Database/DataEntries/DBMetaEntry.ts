@@ -1,32 +1,60 @@
 import type { Database } from '@genshin-optimizer/common/database'
 import {
   allGenderKeys,
+  type CharacterKey,
   type GenderKey,
   isCharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
-import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 import type { IGO, ImportResult } from '../exim'
 
-// Schema with defaults - single source of truth
-// Uses .catch() to provide fallback values for invalid data
-const createDbMetaSchema = (defaultName: string) =>
-  z.object({
-    name: z.string().catch(defaultName),
-    lastEdit: z.number().catch(0),
-    gender: z
-      .enum(allGenderKeys as unknown as [GenderKey, ...GenderKey[]])
-      .catch('F'),
-    optCharKey: z
-      .string()
-      .optional()
-      .transform((k) => (k && isCharacterKey(k) ? k : undefined)),
-  })
+export interface IDBMeta {
+  name: string
+  lastEdit: number
+  gender: GenderKey
+  optCharKey?: CharacterKey | undefined
+}
 
-// Type derived from schema
-export type IDBMeta = z.infer<ReturnType<typeof createDbMetaSchema>>
+const defaultDbMeta = (defaultName: string): IDBMeta => ({
+  name: defaultName,
+  lastEdit: 0,
+  gender: 'F',
+  optCharKey: undefined,
+})
+
+function validateDbMeta(
+  obj: unknown,
+  defaultName: string
+): IDBMeta | undefined {
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj))
+    return undefined
+  const raw = obj as Record<string, unknown>
+  const rawOptCharKey = raw['optCharKey']
+  if (rawOptCharKey !== undefined && typeof rawOptCharKey !== 'string')
+    return undefined
+  const rawGender = raw['gender']
+  const gender: GenderKey =
+    typeof rawGender === 'string' &&
+    allGenderKeys.includes(rawGender as GenderKey)
+      ? (rawGender as GenderKey)
+      : 'F'
+  const rawLastEdit = raw['lastEdit']
+  const lastEdit =
+    typeof rawLastEdit === 'number' && Number.isFinite(rawLastEdit)
+      ? rawLastEdit
+      : 0
+  return {
+    name: typeof raw['name'] === 'string' ? raw['name'] : defaultName,
+    lastEdit,
+    gender,
+    optCharKey:
+      rawOptCharKey && isCharacterKey(rawOptCharKey)
+        ? rawOptCharKey
+        : undefined,
+  }
+}
 
 export class DBMetaEntry extends DataEntry<
   'dbMeta',
@@ -36,17 +64,10 @@ export class DBMetaEntry extends DataEntry<
 > {
   constructor(database: ArtCharDatabase) {
     const defaultName = (db: Database) => `Database ${db.storage.getDBIndex()}`
-    super(
-      database,
-      'dbMeta',
-      (db) => createDbMetaSchema(defaultName(db)).parse({}),
-      'dbMeta'
-    )
+    super(database, 'dbMeta', (db) => defaultDbMeta(defaultName(db)), 'dbMeta')
   }
   override validate(obj: unknown): IDBMeta | undefined {
-    const defaultName = `Database ${this.database.storage.getDBIndex()}`
-    const result = createDbMetaSchema(defaultName).safeParse(obj)
-    return result.success ? result.data : undefined
+    return validateDbMeta(obj, `Database ${this.database.storage.getDBIndex()}`)
   }
   override importGOOD(go: IGO & IGOOD, _result: ImportResult): void {
     const data = go[this.dataKey]

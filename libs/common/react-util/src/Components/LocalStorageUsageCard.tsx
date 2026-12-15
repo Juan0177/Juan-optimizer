@@ -1,4 +1,6 @@
 import {
+  DBCachedStorage,
+  followRemoteSaves,
   getAppStorage,
   getAppStorageKind,
 } from '@genshin-optimizer/common/database'
@@ -20,34 +22,28 @@ import {
   Typography,
   tableCellClasses,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const MAX_LOCAL_STORAGE_MB = 5
-const COLORS = {
-  activeGo: '#55aaff',
-  goDb1: '#5577ff',
-  goDb2: '#22ff55',
-  goDb3: '#ffaa55',
-  goDb4: '#ff6655',
+/** UTF-8 byte length matching `new Blob([str]).size` without allocating Blobs per key. */
+function utf8ByteLength(str: string): number {
+  let bytes = 0
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i)
+    if (code < 0x80) bytes += 1
+    else if (code < 0x800) bytes += 2
+    else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+      const next = str.charCodeAt(i + 1)
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        bytes += 4
+        i++
+      } else bytes += 3
+    } else bytes += 3
+  }
+  return bytes
 }
-const DISPLAY_PERCENT_THRESH = 1
-const WARNING_PERCENT_THRESH = 75
-const ERROR_PERCENT_THRESH = 90
-/** What the data take: in IndexedDB (of what the browser allows this site), or in localStorage (of 5 MB) */
-export function LocalStorageUsageCard() {
-  const { t } = useTranslation('common')
-  const indexedDb = getAppStorageKind() === 'indexeddb'
-  // (IndexedDB: the browser's allowance for the site, a share of the disk)
-  const [quotaMB, setQuotaMB] = useState<number>()
-  useEffect(() => {
-    if (!indexedDb) return
-    navigator.storage
-      ?.estimate?.()
-      .then(({ quota }) => quota && setQuotaMB(quota / 1024 / 1024))
-      .catch(() => undefined)
-  }, [indexedDb])
-  const limitMB = indexedDb ? (quotaMB ?? 0) : MAX_LOCAL_STORAGE_MB
+
+function computeStorageUsage(indexedDb: boolean) {
   const entries: [string, string][] = indexedDb
     ? getAppStorage().entries
     : Object.keys(localStorage).map((key) => [
@@ -62,10 +58,8 @@ export function LocalStorageUsageCard() {
     goDb3: 0,
     goDb4: 0,
   }
-
   for (const [key, value] of entries) {
-    // Calculate bytes for both the key and the value
-    const size = new Blob(value ? [key, value] : [key]).size
+    const size = utf8ByteLength(key) + (value ? utf8ByteLength(value) : 0)
     totalBytes += size
     if (key.startsWith('extraDatabase')) {
       switch (key[key.length - 1]) {
@@ -86,6 +80,53 @@ export function LocalStorageUsageCard() {
       bytesByCategory.activeGo += size
     }
   }
+  return { totalBytes, bytesByCategory }
+}
+
+const MAX_LOCAL_STORAGE_MB = 5
+const COLORS = {
+  activeGo: '#55aaff',
+  goDb1: '#5577ff',
+  goDb2: '#22ff55',
+  goDb3: '#ffaa55',
+  goDb4: '#ff6655',
+}
+const DISPLAY_PERCENT_THRESH = 1
+const WARNING_PERCENT_THRESH = 75
+const ERROR_PERCENT_THRESH = 90
+/** What the data take: in IndexedDB (of what the browser allows this site), or in localStorage (of 5 MB) */
+export function LocalStorageUsageCard() {
+  const { t } = useTranslation('common')
+  const indexedDb = getAppStorageKind() === 'indexeddb'
+  // (IndexedDB: the browser's allowance for the site, a share of the disk)
+  const [quotaMB, setQuotaMB] = useState<number>()
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    if (!indexedDb) return
+    navigator.storage
+      ?.estimate?.()
+      .then(({ quota }) => quota && setQuotaMB(quota / 1024 / 1024))
+      .catch(() => undefined)
+  }, [indexedDb])
+  const storage = getAppStorage()
+  const isCachedStorage = storage instanceof DBCachedStorage
+  useEffect(() => {
+    if (!(storage instanceof DBCachedStorage)) return
+    const bump = () => setRevision((r) => r + 1)
+    const stopLocal = storage.follow(bump)
+    const stopRemote = followRemoteSaves(bump)
+    return () => {
+      stopLocal()
+      stopRemote()
+    }
+  }, [storage])
+  const limitMB = indexedDb ? (quotaMB ?? 0) : MAX_LOCAL_STORAGE_MB
+  const memoizedUsage = useMemo(() => {
+    void revision
+    return isCachedStorage ? computeStorageUsage(indexedDb) : undefined
+  }, [indexedDb, isCachedStorage, revision])
+  const { totalBytes, bytesByCategory } =
+    memoizedUsage ?? computeStorageUsage(indexedDb)
   const MBByCategory = objMap(bytesByCategory, (v) => v / 1024 / 1024)
   const percentByCategory = objMap(MBByCategory, (v) =>
     limitMB ? (v / limitMB) * 100 : 0

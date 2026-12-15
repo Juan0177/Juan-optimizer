@@ -46,7 +46,11 @@ import {
 import { migrateLegacyRotations } from './TeamRotationMigration'
 import { membersAttacksOnly } from './teamAttacks'
 import { packTeamAttacks } from './teamExportPack'
-import { validateImportedFrom, validateVersionCons } from './teamFields'
+import {
+  hasTeamContentChanged,
+  validateImportedFrom,
+  validateVersionCons,
+} from './teamFields'
 import {
   importedLoadoutData,
   isolatedLoadoutData,
@@ -95,6 +99,7 @@ export class TeamDataManager extends DataManager<
       Array.isArray(enemyOverride)
     )
       enemyOverride = {}
+    else enemyOverride = { ...enemyOverride }
 
     if (typeof enemyOverride.enemyLevel !== 'number')
       enemyOverride.enemyLevel = 100
@@ -295,21 +300,15 @@ export class TeamDataManager extends DataManager<
     )
     if (Object.keys(rotationDocuments).length)
       validated.rotationDocuments = rotationDocuments
-    if (previous && previous.lastEdit === lastEdit) {
-      const {
-        lastEdit: _,
-        id: _id,
-        rotationDocuments: _documents,
-        ...before
-      } = this.deCache(previous) as Team & { id?: string }
-      const {
-        lastEdit: _next,
-        rotationDocuments: _nextDocuments,
-        ...after
-      } = validated
-      if (JSON.stringify(before) !== JSON.stringify(after))
-        validated.lastEdit = Date.now()
-    }
+    if (
+      previous &&
+      previous.lastEdit === lastEdit &&
+      hasTeamContentChanged(
+        this.deCache(previous) as Team & { id?: string },
+        validated
+      )
+    )
+      validated.lastEdit = Date.now()
     return validated
   }
 
@@ -403,7 +402,9 @@ export class TeamDataManager extends DataManager<
     return this.set(id, value) ? id : ''
   }
   override clear(): void {
-    super.clear()
+    this.database.teamOptResults?.clear()
+    this.database.teamKqmResults?.clear()
+    for (const key in this.data) super.remove(key)
   }
 
   /** A copy of the team; `isolateLoadouts`: on copies of its loadouts (a KQM version shares them) */
@@ -541,6 +542,16 @@ export class TeamDataManager extends DataManager<
     }
 
     super.importGOOD(good, result)
+  }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ): Promise<void> {
+    result.teams.beforeImport = this.entries.length
+    const teams = good[this.dataKey]
+    if (teams && Array.isArray(teams)) result.teams.import = teams.length
+    await super.importGOODAsync(good, result, onStep)
   }
 
   getActiveTeamChar(teamId: string) {

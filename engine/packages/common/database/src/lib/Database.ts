@@ -6,4 +6,8 @@ export class Database {
     this.storage = storage
   }
   toExtraLocalDB() {}
+  toExtraLocalDBAsync(): Promise<void> {
+    this.toExtraLocalDB()
+    return Promise.resolve()
+  }
 }

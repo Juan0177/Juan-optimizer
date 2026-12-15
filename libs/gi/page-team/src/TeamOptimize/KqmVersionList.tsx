@@ -126,7 +126,6 @@ import {
   editVersion,
   keepsTeammates,
   kqmRunFresh,
-  kqmSharedKey,
   makeOriginal,
   pickVersionMember,
   setShowInTeams,
@@ -143,7 +142,6 @@ import { insertWord, WriterQuickRow } from './RotationWriter'
 import { applySavedRotation } from './rotationReplay'
 import {
   kqmRotationId,
-  runPlayedRotationKey,
   savedTimingOf,
   setWrittenRotation,
   writtenRotationOf,
@@ -1602,9 +1600,9 @@ function VersionLine({
             flex: 1,
             minWidth: 0,
             display: { xs: 'grid', sm: 'flex' },
-            gridTemplateColumns: 'auto auto minmax(0, 1fr) auto',
-            gridTemplateAreas: '"rank faces . value" "text text text text"',
-            columnGap: 1.75,
+            gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+            gridTemplateAreas: '"rank faces faces" "text text value"',
+            columnGap: { xs: 1, sm: 1.75 },
             rowGap: 0.75,
             alignItems: 'center',
             justifyContent: 'flex-start',
@@ -1812,7 +1810,7 @@ function VersionLine({
               gridArea: 'value',
               textAlign: 'right',
               flexShrink: 0,
-              minWidth: 92,
+              minWidth: { xs: 0, sm: 92 },
             }}
           >
             {runningNow ? (

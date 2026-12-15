@@ -19,6 +19,11 @@ function database() {
   }
   const team = {
     name: 'Team',
+    enemyPreset: '',
+    enemyOverride: {},
+    fightSettings: { fullEnergy: true, startHp: { Mitya: 100 } },
+    freezeImmune: false,
+    innateAura: 'hydro',
     loadoutData: [{ teamCharId: 'tc_1' }],
     conditional: {},
   }
@@ -48,6 +53,26 @@ describe('damageInputsKey: what a result’s damage reads outside its settings (
     expect(bonus).not.toBe(switches)
     team.conditional = { resonance: { on: 'on' } }
     expect(damageInputsKey(db, 'team_1')).not.toBe(bonus)
+  })
+
+  it('invalidates gear rules when starting HP, freeze immunity or innate aura changes', () => {
+    const { db, team } = database()
+    const key = () => damageInputsKey(db, 'team_1')
+    const initial = key()
+    team.fightSettings.startHp.Mitya = 50
+    const hp = key()
+    team.freezeImmune = true
+    const immune = key()
+    team.innateAura = 'cryo'
+    const aura = key()
+    team.fightSettings.fullEnergy = false
+    const empty = key()
+    team.enemyPreset = 'test'
+    const preset = key()
+    team.enemyOverride = { level: 100 }
+    expect(
+      new Set([initial, hp, immune, aura, empty, preset, key()]).size
+    ).toBe(7)
   })
 
   it('stays the same for what the damage doesn’t read (the team’s name)', () => {

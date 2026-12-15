@@ -1665,7 +1665,14 @@
         "lunarcrystallize": "Cristallizzazione lunare",
         "stellarswirl": "Turbinio astrale",
         "stellarconduct": "Astroconduzione"
-      }
+      },
+      "application": "Applicazione elementale",
+      "applicationTip": "Colpi che hanno applicato il loro elemento rispettando l'ICD, e per quanto tempo la sua aura resta sul nemico.",
+      "applicationNone": "Non applica nessun elemento",
+      "applicationPerSecond": "al secondo",
+      "applicationPerRotation": "per rotazione",
+      "applicationGauge": "gauge / s",
+      "applicationAura": "durata aura"
     },
     "member": {
       "setsCount": "{{allowed}}/{{total}} set",

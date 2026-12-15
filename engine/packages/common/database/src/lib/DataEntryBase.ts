@@ -90,7 +90,9 @@ export class DataEntryBase<
     if (!data) return
     this.data = data
     this.setCached(this.data)
-    this.listeners = []
+  }
+  copyCacheFrom(other: this) {
+    this.data = other.data
   }
   clearStorage() {
     this.database.storage.remove(this.toStorageKey())

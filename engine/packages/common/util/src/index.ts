@@ -11,7 +11,11 @@ export {
 } from './lib/array'
 export { BorrowManager } from './lib/BorrowManager'
 export { colorToRgbaString, hexToColor } from './lib/color'
-export { compressToB64Gzip, unzipFromB64Gzip } from './lib/compress'
+export {
+  compressToB64Gzip,
+  compressToB64GzipAsync,
+  unzipFromB64Gzip,
+} from './lib/compress'
 export { isDev, shouldShowDevComponents } from './lib/isDev'
 export { clamp, clamp01, toDecimal, toPercent, within } from './lib/number'
 export type { Unit } from './lib/numDisplay'

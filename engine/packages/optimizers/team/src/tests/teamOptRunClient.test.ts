@@ -3,6 +3,7 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   disposeTeamOptWorkerPool,
+  optionsReply,
   startTeamOptWorker,
   type TeamOptWorkerReply,
   TeamOptWorkerUnavailable,
@@ -29,9 +30,12 @@ class StubWorker {
   }
 }
 
-function start() {
+function start(
+  database = new ArtCharDatabase(1, new SandboxStorage()),
+  teamId = 'team_0',
+  teamOpt = initTeamOpt()
+) {
   vi.stubGlobal('Worker', StubWorker)
-  const database = new ArtCharDatabase(1, new SandboxStorage())
   const updates = {
     onResult: vi.fn(),
     onOptions: vi.fn(),
@@ -42,9 +46,9 @@ function start() {
   const run = startTeamOptWorker(
     database,
     {
-      teamId: 'team_0',
+      teamId,
       gender: 'F',
-      teamOpt: initTeamOpt(),
+      teamOpt,
       maxWorkers: 4,
       lowImpact: true,
     },
@@ -78,7 +82,12 @@ describe('Team Optimize worker', () => {
     worker.reply({ type: 'ready' })
     worker.reply({ type: 'progress', status })
     worker.reply({ type: 'result', result })
-    worker.reply({ type: 'setOptions', characterKey: 'Sucrose', options })
+    const sets = [{ weaponId: 'one', set: 'ViridescentVenerer', value: 10 }]
+    worker.reply({
+      type: 'setOptions',
+      characterKey: 'Sucrose',
+      options: { ...options, sets },
+    })
     const comparisons = [
       {
         changed: ['Sucrose' as const],
@@ -88,14 +97,26 @@ describe('Team Optimize worker', () => {
       },
     ]
     worker.reply({ type: 'gearComparisons', comparisons })
+    const extra = { ...comparisons[0], changed: ['Fischl' as const] }
+    worker.reply({ type: 'gearComparisons', comparisons: [extra] })
     worker.reply({ type: 'options', characterKey: 'Sucrose', options })
     worker.reply({ type: 'done' })
     await run.done
     expect(updates.onProgress).toHaveBeenCalledWith(status)
     expect(updates.onResult).toHaveBeenCalledWith(result)
-    expect(updates.onSetOptions).toHaveBeenCalledWith('Sucrose', options)
+    expect(updates.onSetOptions).toHaveBeenCalledWith('Sucrose', {
+      ...options,
+      sets,
+    })
     expect(updates.onGearComparisons).toHaveBeenCalledWith(comparisons)
-    expect(updates.onOptions).toHaveBeenCalledWith('Sucrose', options)
+    expect(updates.onGearComparisons).toHaveBeenLastCalledWith([
+      ...comparisons,
+      extra,
+    ])
+    expect(updates.onOptions).toHaveBeenCalledWith('Sucrose', {
+      ...options,
+      sets,
+    })
     // Pooled warm instead of terminated immediately
     expect(worker.terminate).not.toHaveBeenCalled()
     // Next run reuses the exact same pooled worker
@@ -104,6 +125,54 @@ describe('Team Optimize worker', () => {
     second.run.stop()
     await expect(second.run.done).rejects.toBeInstanceOf(TeamOptCancelled)
     expect(worker.terminate).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a member’s set rankings in its options when no setOptions carried them', async () => {
+    const sets = [{ weaponId: 'one', set: 'ViridescentVenerer', value: 10 }]
+    const options = { best: 1, sets, weapons: [] }
+    // (sent with setOptions: left out, the page puts them back)
+    expect(optionsReply('Sucrose', options, new Set(['Sucrose']))).toEqual({
+      type: 'options',
+      characterKey: 'Sucrose',
+      options: { ...options, sets: [] },
+    })
+    // (the set rankings stopped before this member: its options carry them)
+    const reply = optionsReply('Fischl', options, new Set(['Sucrose']))
+    expect(reply).toEqual({ type: 'options', characterKey: 'Fischl', options })
+    const { run, worker, updates } = start()
+    worker.reply({ type: 'ready' })
+    worker.reply(reply)
+    worker.reply({ type: 'done' })
+    await run.done
+    expect(updates.onOptions).toHaveBeenCalledWith('Fischl', options)
+  })
+
+  it('reuses saved attacks only when the job uses the exact saved timeline', async () => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const teamOpt = initTeamOpt()
+    teamOpt.attacks = {
+      Fischl: [{ path: ['normal', '0'], hits: 1, hitMode: 'avgHit' }],
+    }
+    const teamId = db.teams.new({ teamOpt })
+    const saved = db.teams.get(teamId)!.teamOpt!
+    const first = start(db, teamId, saved)
+    const request = first.worker.postMessage.mock.calls[0][0]
+    expect(request.useSavedAttacks).toBe(true)
+    expect(request.teamOpt.attacks).toEqual({})
+    const copy = new ArtCharDatabase(
+      1,
+      new SandboxStorage({ ...request.entries })
+    )
+    expect(copy.teams.get(teamId)?.teamOpt?.attacks).toEqual(saved.attacks)
+    first.worker.reply({ type: 'done' })
+    await first.run.done
+    const override = { ...saved, attacks: {} }
+    const second = start(db, teamId, override)
+    expect(
+      second.worker.postMessage.mock.calls.at(-1)?.[0].useSavedAttacks
+    ).toBeUndefined()
+    second.worker.reply({ type: 'done' })
+    await second.run.done
   })
 
   it('stops an active run and ignores late progress', async () => {

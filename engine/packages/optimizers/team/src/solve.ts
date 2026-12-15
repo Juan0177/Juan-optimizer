@@ -529,6 +529,9 @@ export async function optimizeTeam({
     builds: state.builds,
     weapons: { ...state.weaponIds },
     before: shownIn(worn, evaluateIn(worn) ?? before),
+    ...(played && {
+      beforeRotationTime: rotationForWeapons?.(weaponsIn(worn))?.rotationTime,
+    }),
     after: shownIn(state, after),
     rounds: roundsRun(),
     optimized: order.map((m) => m.characterKey),
@@ -545,6 +548,10 @@ export async function optimizeTeam({
       ? { alternatives: alternatives.map(({ state: _, ...a }) => a) }
       : {}),
     ...(attackStates?.length ? { attackStates: [...attackStates] } : {}),
+  }
+  if (!onSession && (!onResult || skipRankings)) {
+    onResult?.(result)
+    return result
   }
   const session = sessionOf(
     {

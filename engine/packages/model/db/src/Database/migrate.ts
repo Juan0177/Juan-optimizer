@@ -332,9 +332,9 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
     }
   })
 
-  good.dbVersion = currentDBVersion
   if (version > currentDBVersion)
     throw new Error(`Database version ${version} is not supported`)
+  good.dbVersion = currentDBVersion
   return good
 }
 
@@ -637,9 +637,9 @@ export function migrate(storage: DBStorage) {
     }
   })
 
-  storage.setDBVersion(currentDBVersion)
   if (version > currentDBVersion)
     throw new Error(`Database version ${version} is not supported`)
+  storage.setDBVersion(currentDBVersion)
 }
 
 // used to migrate version 24

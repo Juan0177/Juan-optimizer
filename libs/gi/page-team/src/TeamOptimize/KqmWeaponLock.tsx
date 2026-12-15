@@ -622,7 +622,7 @@ export function LockOption({
   id: string
   /** Where the arrow keys are */
   active: boolean
-  onHover: () => void
+  onHover?: () => void
   selected: boolean
   disabled?: boolean
   /** Not ticked: shown fainter (`hint` says why) */
@@ -659,6 +659,7 @@ export function LockOption({
         textAlign: 'left',
         opacity: disabled ? 0.4 : 1,
         bgcolor: active ? alpha(theme.palette.text.primary, 0.07) : undefined,
+        '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.07) },
         // (the choice: a lighter row)
         ...(selected && {
           bgcolor: alpha(theme.palette.text.primary, 0.08),

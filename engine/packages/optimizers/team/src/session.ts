@@ -526,14 +526,13 @@ export function sessionOf(
     const byDamage = (a: TeamOptGearComparison, b: TeamOptGearComparison) =>
       b.after.total / (b.rotationTime ?? played?.rotationTime ?? 1) -
       a.after.total / (a.rotationTime ?? played?.rotationTime ?? 1)
-    results.sort((a, b) => byDamage(a.gear, b.gear))
-    // Rebuild at most one alternative per pass. Normal ranking has already
-    // found suitable artifacts for the other valid alternatives.
-    const strongest = results[0]
     if (repair) {
       const gear = await searchAssignment(repair.choices)
       if (gear) results.push({ ...repair, gear })
-    } else if (withWeapons && strongest) {
+    } else if (withWeapons && results.length) {
+      const strongest = results.reduce((best, next) =>
+        byDamage(next.gear, best.gear) < 0 ? next : best
+      )
       const gear = await searchAssignment(strongest.choices, strongest.gear)
       if (gear) strongest.gear = gear
     }
@@ -552,34 +551,57 @@ export function sessionOf(
       .filter((entry) => shown.has(entry))
       .map(({ gear }) => gear)
   }
-  // (a pick on a team: the team with it, per team and pick)
-  const picked = new Map<string, Promise<TeamState | undefined>>()
-  const withPick = (s: TeamState, ck: CharacterKey, pick: TeamOptPick) => {
-    const key = `${keyOf(s)}#${ck}#${pick.weaponId}#${teamOptSetKey(pick)}`
-    let next = picked.get(key)
-    if (!next) {
-      next = (async () => {
-        const member = memberOf(ck)
-        const weapon = database.weapons.get(pick.weaponId)
-        if (!member || !weapon) return undefined
-        const searched = await search(s, member, weapon, pick)
-        if (!searched?.found) return undefined
-        const team = copyState(s)
-        team.builds[ck] = bySlot(database, searched.found.artifactIds)
-        team.weaponIds[ck] = weapon.id
-        if (pick.setPair)
-          team.lockedPairs = { ...s.lockedPairs, [ck]: pick.setPair }
-        // (its teammates whose ER requirement the pick changes: searched again)
-        return settle(team, s, ck, pick, () => false)
-      })()
-      picked.set(key, next)
-      // (one that failed is made again when picked again)
-      const made = next
-      made.catch(() => {
-        if (picked.get(key) === made) picked.delete(key)
-      })
+  const picked = new Map<string, TeamState>()
+  const pending = new Map<
+    string,
+    {
+      listeners: (() => boolean)[]
+      result: Promise<TeamState | undefined>
     }
-    return next
+  >()
+  const withPick = async (
+    s: TeamState,
+    ck: CharacterKey,
+    pick: TeamOptPick,
+    cancelled: () => boolean
+  ) => {
+    const key = `${keyOf(s)}#${ck}#${pick.weaponId}#${teamOptSetKey(pick)}`
+    const cached = picked.get(key)
+    if (cached) return cached
+    const shared = pending.get(key)
+    if (shared) {
+      shared.listeners.push(cancelled)
+      return shared.result
+    }
+    const member = memberOf(ck)
+    const weapon = database.weapons.get(pick.weaponId)
+    if (!member || !weapon) return undefined
+    // A newer selection may still need the same first pick.
+    const listeners = [cancelled]
+    const detach = () => {
+      if (pending.get(key)?.listeners === listeners) pending.delete(key)
+    }
+    const abandoned = () => {
+      if (!listeners.every((stopped) => stopped())) return false
+      detach()
+      return true
+    }
+    const result = (async () => {
+      const searched = await search(s, member, weapon, pick)
+      if (!searched?.found || abandoned()) return undefined
+      const team = copyState(s)
+      team.builds[ck] = bySlot(database, searched.found.artifactIds)
+      team.weaponIds[ck] = weapon.id
+      if (pick.setPair)
+        team.lockedPairs = { ...s.lockedPairs, [ck]: pick.setPair }
+      const settled = await settle(team, s, ck, pick, abandoned)
+      if (abandoned()) return undefined
+      picked.set(key, settled)
+      if (picked.size > 32) picked.delete(picked.keys().next().value!)
+      return settled
+    })().finally(detach)
+    pending.set(key, { listeners, result })
+    return result
   }
   return {
     best,
@@ -590,17 +612,19 @@ export function sessionOf(
       ck,
       { onFigures, isCancelled: cancelled = () => false } = {}
     ) {
+      if (cancelled()) return undefined
       let s: TeamState | undefined = copyState(found)
       for (const [m, pick] of Object.entries(picks) as [
         CharacterKey,
         TeamOptPick,
       ][]) {
         if (!pick || !s) continue
-        s = await withPick(s, m, pick)
+        s = await withPick(s, m, pick, cancelled)
         if (cancelled()) return undefined
       }
       if (!s) return undefined
       await breathe()
+      if (cancelled()) return undefined
       const ev = evaluateIn(s)
       if (!ev) return undefined
       const er = teammatesEr(s)
@@ -616,6 +640,7 @@ export function sessionOf(
         ...(er.length && { teammatesEr: er }),
       }
       onFigures?.(view)
+      if (cancelled()) return undefined
       const own = picks[ck] ?? {
         weaponId: s.weaponIds[ck] ?? memberOf(ck)?.weaponId ?? '',
       }

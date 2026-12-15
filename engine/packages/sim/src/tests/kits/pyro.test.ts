@@ -628,7 +628,7 @@ describe('Lyney kit', () => {
 })
 
 describe('Nicole (gcsim frames and constellations)', () => {
-  const members: CharacterKey[] = ['Nicole', 'Bennett']
+  const members: CharacterKey[] = ['Nicole', 'Bennett', 'Mona']
   const run = (text: string, constellation = 0) =>
     simulateRotation({
       rotation: parseRotation(
@@ -636,7 +636,7 @@ describe('Nicole (gcsim frames and constellations)', () => {
         members.map((characterKey) => ({ characterKey, name: characterKey }))
       ),
       members,
-      elements: { Nicole: 'pyro', Bennett: 'pyro' },
+      elements: { Nicole: 'pyro', Bennett: 'pyro', Mona: 'hydro' },
       constellations: { Nicole: constellation },
       repeats: 1,
       keep: 'all',
@@ -660,6 +660,24 @@ describe('Nicole (gcsim frames and constellations)', () => {
     expect(covered).toHaveLength(8)
     expect(covered[0].label).toBe('Revelation: Uncreated Light')
     expect(covered.every((h) => h.characterKey === 'Nicole')).toBe(true)
+  })
+
+  it('A1: a Hexerei member’s Guidance ends as they leave the field, the next member waits 3 s on it', () => {
+    const sim = run('Nicole E -> Mona N1 -> Bennett N1 W4')
+    const guidance = sim.buffWindows.filter(
+      (w) => w.path.join('.') === 'Nicole.a1GuidanceActive' && w.value
+    )
+    const mona = sim.hits.find((h) => h.characterKey === 'Mona')!
+    const bennett = sim.hits.find((h) => h.characterKey === 'Bennett')!
+    const at = (t: number) => guidance.some((w) => w.start <= t && t < w.end)
+    expect(at(mona.t)).toBe(true)
+    expect(at(bennett.t)).toBe(false)
+    expect(at(bennett.t + 200)).toBe(true)
+    expect(
+      rotationAttacks(sim)
+        .Bennett!.flatMap((a) => a.states ?? [])
+        .some((s) => s.path[1] === 'a1GuidanceActive' && s.value)
+    ).toBe(false)
   })
 
   it('C6: her upgrade gives every member A1’s Guidance at once, for the rest of the skill’s buff', () => {

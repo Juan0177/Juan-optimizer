@@ -32,10 +32,19 @@ import { kqmShownFor, setKqmShownView, useKqmRun } from './useKqmRun'
 const mocks = vi.hoisted(() => {
   // the saved last runs (`database.teamKqmResults`), as the browser's storage keeps them
   const saved: {
-    runs: Record<string, any>
-    summaries: Record<string, any>
+    runs: Record<
+      string,
+      {
+        savedAt: number
+        members: string[]
+        run: { type: string; result: unknown; teamOpt: TeamOpt }
+      }
+    >
+    summaries: Record<string, unknown>
   } = { runs: {}, summaries: {} }
   return {
+    // (juanlab: names as KQM plays the rotation: the key; language for the site's number format)
+    i18n: { language: 'en', t: (key: string) => key.split(':').at(-1) },
     compare: vi.fn(),
     optimize: vi.fn(),
     // (the "Artifacts for gc-web" buttons: what each was given, its input read on click)
@@ -135,9 +144,9 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
   BootstrapTooltip: (props: object) => <Tooltip {...props} />,
   SuspenseTooltip: Tooltip,
 }))
-const fakeI18n = { language: 'en', t: (key: string) => key.split(':').at(-1) }
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: mocks.i18n,
     t: (key: string, options?: string | Record<string, unknown>) => {
       let text =
         typeof options === 'string'
@@ -148,8 +157,6 @@ vi.mock('react-i18next', () => ({
           text = text.replaceAll(`{{${k}}}`, String(v))
       return text
     },
-    // (names as KQM plays the rotation: the key; one object, as react-i18next gives)
-    i18n: fakeI18n,
   }),
 }))
 vi.mock('@genshin-optimizer/gi/ui', () => ({
@@ -1014,6 +1021,13 @@ describe('KQM first-time setup', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Locks for KamisatoAyaka',
     })
+    const weapons = within(dialog).getByRole('tab', { name: /Weapons/ })
+    const artifacts = within(dialog).getByRole('tab', { name: /Artifacts/ })
+    fireEvent.keyDown(weapons, { key: 'ArrowRight' })
+    expect(artifacts.getAttribute('aria-selected')).toBe('true')
+    expect(weapons.tabIndex).toBe(-1)
+    fireEvent.keyDown(artifacts, { key: 'Home' })
+    expect(weapons.tabIndex).toBe(0)
     const search = within(dialog).getByRole('textbox', {
       name: 'Search weapons',
     })

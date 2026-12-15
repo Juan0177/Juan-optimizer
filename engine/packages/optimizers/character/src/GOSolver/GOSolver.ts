@@ -1,5 +1,5 @@
-import type { SolverBuild } from '../common.js'
-import { mergeBuilds, mergePlot } from '../common.js'
+import type { ArtifactsBySlot, SolverBuild } from '../common.js'
+import { countBuilds, mergeBuilds, mergePlot } from '../common.js'
 import type {
   FinalizeResult,
   OptProblemInput,
@@ -10,7 +10,9 @@ import type {
   WorkItem,
 } from '../type.js'
 import { exclusionMasks } from './exclusion.js'
-import { type GPUCandidate, GPUSolver } from './gpu.js'
+import { GPUSolver } from './gpu.js'
+import { getSharedDevice } from './gpuDevice.js'
+import type { GPUCandidate } from './gpuSubsets.js'
 import { PlotStore } from './plotStore.js'
 import {
   chunkSizeFor,
@@ -37,6 +39,12 @@ const GPU_HEDGE_MS = 60_000
 const POOL_IDLE_MS = 120_000
 /** If the lead worker does not answer within this long, it is replaced (once) by a fresh worker */
 const LEAD_TIMEOUT_MS = 20_000
+
+type GpuCoverage = {
+  /** Every build using only these IDs is known to miss the requested floor. */
+  covered?: ReadonlySet<string>
+  completed: (arts: ArtifactsBySlot, best: number | undefined) => void
+}
 
 type Status = Record<
   | 'tested'
@@ -120,6 +128,8 @@ export class GOSolver {
   private readonly busy = new Set<Worker>()
   private gpu: GPUSolver | undefined
   private finished = false
+  private waitingLead?: Worker
+  private leadTimer?: ReturnType<typeof setTimeout>
   private rejectSolve: ((e: unknown) => void) | undefined
   private stopTracking: (() => void) | undefined
 
@@ -127,6 +137,8 @@ export class GOSolver {
   private readonly useGpu: boolean | undefined
   /** The GPU takes searches of at least this many builds (default `GPU_MIN_TOTAL`) */
   private readonly gpuMinTotal: number
+  private readonly coverage?: GpuCoverage
+  private readonly claimHelpers?: (requested: number) => number
   private readonly background: boolean
   constructor(
     problem: OptProblemInput,
@@ -135,14 +147,24 @@ export class GOSolver {
     {
       gpu,
       gpuMinTotal,
+      coverage,
       background = false,
-    }: { gpu?: boolean; gpuMinTotal?: number; background?: boolean } = {}
+      claimHelpers,
+    }: {
+      gpu?: boolean
+      gpuMinTotal?: number
+      coverage?: GpuCoverage
+      background?: boolean
+      claimHelpers?: (requested: number) => number
+    } = {}
   ) {
     this.problem = problem
     this.status = status
     this.useGpu = gpu
+    this.coverage = coverage
     this.gpuMinTotal = gpuMinTotal ?? GPU_MIN_TOTAL
     this.background = background
+    this.claimHelpers = claimHelpers
     // one core is left for the browser (drawing the page, the GPU process): with every core busy
     // computing, the whole tab stutters while the optimizer runs
     const cores = globalThis.navigator?.hardwareConcurrency || 8
@@ -161,6 +183,13 @@ export class GOSolver {
       this.finished = true
       this.rejectSolve?.(e ?? new Error('Solver cancelled'))
     }
+    clearTimeout(this.leadTimer)
+    // An idle GPU lead can still retain the entire CPU fallback until its next run.
+    this.waitingLead?.postMessage({
+      command: 'discard',
+      run: this.run,
+    } satisfies WorkerCommand)
+    this.waitingLead = undefined
     this.stopTracking?.()
     // Busy workers are still computing for this run: stop them. Idle ones go back to the pool.
     this.workers.filter((w) => this.busy.has(w)).forEach((w) => w.terminate())
@@ -179,6 +208,7 @@ export class GOSolver {
         this.start(resolve)
       })
     } finally {
+      clearTimeout(this.leadTimer)
       this.stopTracking()
     }
   }
@@ -210,14 +240,17 @@ export class GOSolver {
     // is needed (`proceed`), and meanwhile stays idle, so it is not stopped when the GPU wins
     // (and goes back to the pool, warm, for the next run)
     const waitForCPU =
-      optimizerGpuSupported() && (this.useGpu ?? optimizerGpuEnabled())
+      optimizerGpuSupported() &&
+      (this.useGpu ?? optimizerGpuEnabled()) &&
+      countBuilds(problem.arts) >= this.gpuMinTotal
+    // Start adapter negotiation while the lead preprocesses the first large problem.
+    if (waitForCPU) void getSharedDevice()
     let leadWorker: Worker | undefined
-    /** The lead waits for `proceed` */
-    let leadWaiting = false
     const proceed = () => {
-      if (!leadWaiting || !leadWorker) return
-      leadWaiting = false
-      post(leadWorker, { command: 'proceed', run })
+      const lead = this.waitingLead
+      if (!lead) return
+      this.waitingLead = undefined
+      post(lead, { command: 'proceed', run })
     }
     /** Builds the lead dropped while preparing, counted once the CPU does the work */
     let leadSkipped = 0
@@ -356,7 +389,7 @@ export class GOSolver {
             },
             floored,
             this.background,
-            exhaustive ? { exhaustive } : undefined
+            exhaustive ? { exhaustive } : { covered: this.coverage?.covered }
           )
         let res = await sweep(false)
         if (this.finished) return
@@ -404,11 +437,23 @@ export class GOSolver {
           top = await topOf(res.candidates)
           if (this.finished) return
         }
-        // the builds the set rules allow, all evaluated
-        status.total = res.tested
+        if (
+          this.coverage &&
+          !cpuHedge &&
+          !plotMode &&
+          topN === 1 &&
+          !res.raised
+        ) {
+          // Include near misses in the bound, even when an f64 requirement rejected them.
+          let upper: number | undefined
+          for (const { values } of res.candidates)
+            upper = Math.max(upper ?? Number.NEGATIVE_INFINITY, values[0])
+          this.coverage.completed(setup.arts, upper)
+        }
+        status.total = res.tested + (res.skipped ?? 0)
         status.tested = res.tested
         status.failed = res.failed
-        status.skipped = 0
+        status.skipped = res.skipped ?? 0
         finish(
           top,
           plotCfg && store
@@ -428,14 +473,16 @@ export class GOSolver {
       if (r.resultType === 'err' && r.run !== run)
         return fail(new Error(`Worker Error: ${r.message}`))
       if (r.run !== run) return
-      leadAnswered = true
+      if (w === leadWorker && this.leadTimer !== undefined) {
+        clearTimeout(this.leadTimer)
+        this.leadTimer = undefined
+      }
       // the lead is alive and still preparing the work
       if (r.resultType === 'started') return
       if (r.resultType === 'prepared') {
         if (waitForCPU) {
-          leadWaiting = true
+          this.waitingLead = w
           if (r.fullTotal >= this.gpuMinTotal) {
-            // (the lead finishes listing the items, then idles until `proceed`)
             this.busy.delete(w)
             void raceGPU(r.setup, r.plot, r.fullTotal)
           } else proceed()
@@ -475,7 +522,8 @@ export class GOSolver {
             ) - 1
           spawnHelpers = () => {
             spawnHelpers = undefined
-            for (let i = 0; i < helpers; i++) {
+            const available = this.claimHelpers?.(helpers) ?? helpers
+            for (let i = 0; i < available; i++) {
               const h = acquireWorker()
               attach(h)
               starting.add(h)
@@ -529,11 +577,20 @@ export class GOSolver {
       this.workers.push(w)
     }
 
-    let leadAnswered = false
     const startLead = (attempt: number) => {
       const lead = attempt ? newWorker() : acquireWorker()
       leadWorker = lead
       attach(lead)
+      this.leadTimer = setTimeout(() => {
+        if (this.finished || lead !== leadWorker) return
+        lead.onmessage = null
+        lead.onerror = null
+        lead.terminate()
+        this.busy.delete(lead)
+        this.workers = this.workers.filter((w) => w !== lead)
+        if (attempt) fail(new Error('The optimizer worker did not start'))
+        else startLead(1)
+      }, LEAD_TIMEOUT_MS)
       post(lead, {
         command: 'init',
         run,
@@ -543,15 +600,6 @@ export class GOSolver {
         waitForCPU,
         gpuMinTotal: this.gpuMinTotal,
       })
-      // A worker that never answers (failed to load, stale code, ...) must not hang the UI
-      setTimeout(() => {
-        if (this.finished || leadAnswered) return
-        lead.terminate()
-        this.busy.delete(lead)
-        this.workers = this.workers.filter((w) => w !== lead)
-        if (attempt) fail(new Error('The optimizer worker did not start'))
-        else startLead(1)
-      }, LEAD_TIMEOUT_MS)
     }
     startLead(0)
   }

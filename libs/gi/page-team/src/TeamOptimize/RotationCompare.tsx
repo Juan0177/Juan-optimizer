@@ -494,42 +494,50 @@ function RotationCompareDialog({
     ]
   )
 
-  // Instant pre-run ER & rotation time previews (deferred after paint so dialog opens smoothly)
-  const [previews, setPreviews] = useState<Record<string, ScenarioPreview>>({})
-  const scenarioSig = useMemo(
-    () =>
-      scenarios
-        .map((s) => `${s.id}|${s.text}|${JSON.stringify(s.burstEvery)}`)
-        .join(';;'),
-    [scenarios]
-  )
-  useEffect(() => {
-    if (hasInvalidInstead || !scenarios.length) return
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const next: Record<string, ScenarioPreview> = {}
-    let idx = 0
-    const step = () => {
-      if (cancelled) return
-      const sc = scenarios[idx++]
-      if (!sc) return
-      next[sc.id] = previewRotationScenario(ctx, sc)
-      if (idx >= scenarios.length) {
-        if (!cancelled) setPreviews({ ...next })
-      } else {
-        timer = setTimeout(step, 0)
-      }
-    }
-    timer = setTimeout(step, 30)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [ctx, scenarios, scenarioSig, hasInvalidInstead])
-
-  // Optimization run state
   const [compareMode, setCompareMode] = useState<ScenarioCompareMode>('fast')
   const [running, setRunning] = useState(false)
+  const [ready, setReady] = useState<{
+    teamOpt: TeamOpt
+    rotationKey?: string
+    values: Record<string, ScenarioPreview>
+  }>()
+  const previews = useMemo(() => {
+    const values: Record<string, ScenarioPreview> = {}
+    if (
+      !hasInvalidInstead &&
+      ready?.teamOpt === teamOpt &&
+      ready.rotationKey === ctx.rotationKey
+    )
+      for (const sc of scenarios) {
+        const key = JSON.stringify([sc.id, sc.text, sc.burstEvery])
+        if (ready.values[key]) values[sc.id] = ready.values[key]
+      }
+    return values
+  }, [ready, teamOpt, ctx.rotationKey, scenarios, hasInvalidInstead])
+  useEffect(() => {
+    if (running || hasInvalidInstead) return
+    const sc = scenarios.find((sc) => !previews[sc.id])
+    if (!sc) return
+    const controller = new AbortController()
+    const { signal } = controller
+    const timer = setTimeout(async () => {
+      const preview = await previewRotationScenario(ctx, sc, signal)
+      if (signal.aborted) return
+      const key = JSON.stringify([sc.id, sc.text, sc.burstEvery])
+      const values: Record<string, ScenarioPreview> = { [key]: preview }
+      for (const other of scenarios) {
+        if (previews[other.id])
+          values[JSON.stringify([other.id, other.text, other.burstEvery])] =
+            previews[other.id]
+      }
+      setReady({ teamOpt, rotationKey: ctx.rotationKey, values })
+    }, 30)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [ctx, teamOpt, scenarios, previews, hasInvalidInstead, running])
+
   const [runStartedAt, setRunStartedAt] = useState<number>()
   const [results, setResults] = useState<Record<string, ScenarioRunResult>>({})
   const [progress, setProgress] = useState<{
@@ -1864,6 +1872,7 @@ function ScenarioRow({
               rowGap: 0.5,
             }}
           >
+            {!preview && !result && !running && <CircularProgress size={12} />}
             {rotTime !== undefined && rotTime > 0 && (
               <Box
                 component="span"

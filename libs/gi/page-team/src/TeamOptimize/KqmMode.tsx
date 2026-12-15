@@ -125,12 +125,7 @@ import {
   localizeDecimal,
 } from './format'
 import { KqmBuildGear, KqmGearIcons, KqmRollLine } from './KqmBuildView'
-import {
-  KqmPool,
-  KqmSetChooser,
-  KqmWeaponChooser,
-  kqmChooserCounts,
-} from './KqmChoosers'
+import { KqmPool, KqmSetChooser, KqmWeaponChooser } from './KqmChoosers'
 import { KqmCompare, setKqmPicks } from './KqmComparison'
 import type { EnergyFight } from './KqmEnergyCalculator'
 import { KqmEnergyCalculator } from './KqmEnergyCalculator'
@@ -471,10 +466,7 @@ export function KqmSettings({
       if (settings.talents === undefined) settings.talents = last
     })
   }, [unsetTalents, disabled, setTeamOpt])
-  const counts = useMemo(
-    () => kqmChooserCounts(members, teamOpt.kqm),
-    [members, teamOpt.kqm]
-  )
+  const countContainer = useRef<HTMLSpanElement>(null)
   // every member gets a KQM build (the KQM standard is for the whole team)
   const optimized = members
   const [calculatorInputs, setCalculatorDraft] = useState(() =>
@@ -543,12 +535,10 @@ export function KqmSettings({
   )
   const automaticTargets = useMemo(
     () =>
-      kqmEnergyEstimate(
-        members.map((m) => m.characterKey),
-        automaticCalculator,
-        kqm
-      ).targets,
-    [members, automaticCalculator, kqm]
+      automatic
+        ? calculatorEstimate.targets
+        : kqmEnergyEstimate(memberKeys, automaticCalculator, kqm).targets,
+    [automatic, calculatorEstimate, memberKeys, automaticCalculator, kqm]
   )
   /**
    * Automatic ER: the rotation's targets as it is now, at once (still being worked out: the sync
@@ -774,14 +764,6 @@ export function KqmSettings({
             'teamOpt.kqm.calc.intro',
             'Confirm skill uses, particle catching and field time for one rotation. ER is calculated for the whole team, then applied to KQM. Extra energy from abilities or effects goes in Bonus flat energy.'
           )
-  const weaponsLabel = t('teamOpt.kqm.weaponsCount', {
-    defaultValue: '{{count}} weapons',
-    count: counts.weapons.allowed,
-  })
-  const setsLabel = t('teamOpt.kqm.setsCount', {
-    defaultValue: '{{count}} artifact sets',
-    count: counts.sets.allowed,
-  })
   return (
     <Box
       component="fieldset"
@@ -1356,6 +1338,7 @@ export function KqmSettings({
           {panelTab === 1 && (
             <KqmWeaponChooser
               embedded
+              countContainer={countContainer}
               teamId={teamId}
               members={members}
               teamData={teamData}
@@ -1368,6 +1351,7 @@ export function KqmSettings({
           {panelTab === 2 && (
             <KqmSetChooser
               embedded
+              countContainer={countContainer}
               teamId={teamId}
               members={members}
               teamData={teamData}
@@ -1388,6 +1372,7 @@ export function KqmSettings({
               }}
               setFight={automatic ? setFight : undefined}
               settings={shownCalculator}
+              estimate={calculatorEstimate}
               setSettings={(update) => {
                 setCalculatorDraft((previous) =>
                   update(teamCalculator(members, teamOpt, previous))
@@ -1438,9 +1423,11 @@ export function KqmSettings({
             </>
           ) : (
             <>
-              <Typography sx={{ ...type.label, ...numSx, flex: 1 }}>
-                {panelTab === 1 ? weaponsLabel : setsLabel}
-              </Typography>
+              <Typography
+                component="span"
+                ref={countContainer}
+                sx={{ ...type.label, ...numSx, flex: 1 }}
+              />
               <Button variant="contained" sx={giCtaSx} onClick={closePanel}>
                 {t('teamOpt.kqm.done', 'Done')}
               </Button>

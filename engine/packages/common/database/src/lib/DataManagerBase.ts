@@ -117,6 +117,41 @@ export class DataManagerBase<
     if (!old && notify) this.trigger(key, 'new', cached)
     return true
   }
+  /** Validate and store a full entry without merging fields from any previous entry at `key`. */
+  replace(key: CacheKey, value: Partial<StorageValue>, notify = true): boolean {
+    const existed = key in this.data
+    const validated = this.validate(value, key)
+    if (!validated) {
+      this.trigger(key, 'invalid', value)
+      return false
+    }
+    const cached = this.toCache(validated, key)
+    if (!cached) {
+      this.trigger(key, 'invalid', value)
+      return false
+    }
+    this.setCached(key, cached)
+    if (!existed && notify) this.trigger(key, 'new', cached)
+    return true
+  }
+  /** Store an entry that has already passed `validate`, avoiding a duplicate validation pass. */
+  setValidated(key: CacheKey, validated: StorageValue, notify = true): boolean {
+    const existed = key in this.data
+    const cached = this.toCache(validated, key)
+    if (!cached) {
+      this.trigger(key, 'invalid', validated)
+      return false
+    }
+    this.setCached(key, cached)
+    if (!existed && notify) this.trigger(key, 'new', cached)
+    return true
+  }
+  copyCacheFrom(other: this) {
+    this.data = { ...other.data }
+    this.cachedKeys = undefined
+    this.cachedValues = undefined
+    this.cachedEntries = undefined
+  }
   setCached(key: CacheKey, cached: CacheValue) {
     deepFreeze(cached)
     // (a new key, notified or not: an import's silent `set` must not leave `keys` stale)

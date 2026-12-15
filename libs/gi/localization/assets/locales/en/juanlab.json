@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Update to Stellar Optimizer 1.91.4",
+        "summary": "Stellar Optimizer 1.91.4 arrives: Damage share shows the team's elemental application, loading a database no longer freezes the page, KQM runs smoother and Yelan, Mona, Nicole and Vodyanitsa play closer to the game.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Damage share** has an **Elemental application** table: for each element the team applies to the enemy, how many applications a second and a rotation, the gauge applied a second, and how long its aura stays on. Hover a member to see their own."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Loading a database** in Settings no longer freezes the page: it shows its progress step by step and finishes faster. Updating, replacing, downloading or deleting a database is smoother too.",
+              "**KQM**: changing a version's enemy, talents, constellations, Burst cadence or custom rolls no longer freezes the page for a moment, as the rotation now plays in the background; Burst scenarios and the results timeline open without the pause, most noticeably on phones, and runs stutter less while they search.",
+              "**Team optimize** runs leaner searches (GPU ones too) and its results show the same team DPS as Recalculate on teams with a written rotation."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Summons that keep the stats they were cast with, such as Fischl's Oz, get Yelan's A4 and Mona's Omen (with her C4) whenever those are up at the hit, as in the game; the attack dialog no longer shows \"No effect\" for buffs a summon's hit keeps from its cast.",
+              "Nicole's A1 (+300 ATK) stays with the member on the field and ends when they swap out: a member who is not Hexerei waits 3 s on the field again after each swap-in.",
+              "Vodyanitsa's normal attacks, charged attack and Burst follow their counted in-game frames, so rotations where she attacks are timed correctly.",
+              "KQM's weapon and set pickers update their count as you tick items, the lock menu keeps its size while you search and switches tabs with the arrow keys; on phones, version rows no longer overlap their buttons.",
+              "A database file from a newer version of the site is always refused, also after changing an upload option."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Importing from an Enka showcase or Akasha and the gc-web link stay in the new upload card; the database copy and delete messages stay in Italian, and the new elemental application and upload texts are translated (22 texts)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Update to Stellar Optimizer 1.90.1",
         "summary": "Stellar Optimizer 1.90.1 arrives: Team optimize and KQM no longer apply a character page's reaction to hits that did not react, the investment comparison names who misses a requirement, and the hit download lists what each teammate adds.",
         "sections": [

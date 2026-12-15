@@ -24,7 +24,13 @@ import type {
 import type { RotationSearchBase } from './rotationSearchSource'
 
 const mockPreview =
-  vi.fn<(ctx: ScenarioRunContext, sc: RotationScenario) => ScenarioPreview>()
+  vi.fn<
+    (
+      ctx: ScenarioRunContext,
+      sc: RotationScenario,
+      signal?: AbortSignal
+    ) => ScenarioPreview | Promise<ScenarioPreview>
+  >()
 const mockBaseline =
   vi.fn<
     (
@@ -50,8 +56,11 @@ const mockRun =
 const mockApply = vi.fn<(args: { scenario: RotationScenario }) => boolean>()
 
 vi.mock('./rotationScenarioRun', () => ({
-  previewRotationScenario: (ctx: ScenarioRunContext, sc: RotationScenario) =>
-    mockPreview(ctx, sc),
+  previewRotationScenario: (
+    ctx: ScenarioRunContext,
+    sc: RotationScenario,
+    signal?: AbortSignal
+  ) => mockPreview(ctx, sc, signal),
   baselineScenarioResult: (ctx: ScenarioRunContext, sc: RotationScenario) =>
     mockBaseline(ctx, sc),
   runRotationScenario: (
@@ -161,6 +170,32 @@ describe('RotationCompare', () => {
       name: /Burst scenarios/i,
     }) as HTMLButtonElement
     expect(btn.disabled).toBe(true)
+  })
+
+  it('cancels a pending preview when leaving burst scenarios', async () => {
+    mockPreview.mockImplementationOnce(
+      () => new Promise<ScenarioPreview>(() => {})
+    )
+    const view = render(
+      <ThemeProvider theme={theme}>
+        <RotationCompareButton
+          compact
+          tab="team"
+          teamId="team_1"
+          text={example}
+          names={names}
+          teamOpt={initTeamOpt()}
+          setTeamOpt={vi.fn()}
+          base={teamBase}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Burst scenarios/i }))
+    await waitFor(() => expect(mockPreview).toHaveBeenCalled())
+    const signal = mockPreview.mock.calls.at(-1)?.[2]
+    expect(signal?.aborted).toBe(false)
+    view.unmount()
+    expect(signal?.aborted).toBe(true)
   })
 
   it('detects bursting members, reuses fresh baseline, runs remaining scenarios, ranks, and applies winner', async () => {

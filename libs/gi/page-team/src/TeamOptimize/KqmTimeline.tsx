@@ -1,23 +1,17 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
-  SimBuffOwner,
   SimGear,
   SimHit,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
-import {
-  GEAR_KEYS,
-  rotationAttacks,
-  sampledAttacks,
-} from '@genshin-optimizer/engine/sim'
+import { rotationAttacks, sampledAttacks } from '@genshin-optimizer/engine/sim'
 import type {
   TeamDataOverrides,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
   kqmBurstEvery,
-  ownConditional,
-  simulateWrittenAsync,
   teamBurstEvery,
   type WrittenRotation,
   writtenSeconds,
@@ -32,6 +26,7 @@ import {
   Box,
   ButtonBase,
   IconButton,
+  Skeleton,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -205,42 +200,6 @@ export function KqmTimeline({
       ]),
     [teamConditional, members, database]
   )
-  // Match `writtenKqmReplay`'s baseline conditionals when KQM overrides are given, so hits with a
-  // timed buff off (e.g. TTDS on cooldown) carry the same `limits` as `kqmAttacks`.
-  const current = useMemo(() => {
-    if (!isKqm || !overrides) return undefined
-    return (owner: SimBuffOwner, path: string[]) => {
-      if (owner === 'team') {
-        const switches = overrides.teamConditional as
-          | Record<string, Record<string, string>>
-          | undefined
-        return switches
-          ? switches[path[0]]?.[path[1]] || undefined
-          : ownConditional(database, teamId, membersRef.current, owner, path)
-      }
-      const kqmSwitch =
-        overrides.conditionalOverrides?.[owner]?.[path[0]]?.[path[1]]
-      if (kqmSwitch !== undefined) return kqmSwitch || undefined
-      if (
-        overrides.ownKit !== false &&
-        !(overrides.ownBuild === false && GEAR_KEYS.has(path[0]))
-      ) {
-        const own = ownConditional(
-          database,
-          teamId,
-          membersRef.current,
-          owner,
-          path
-        )
-        if (own !== undefined) return own
-      }
-      return (
-        overrides.extraConditionals?.[owner] as
-          | Record<string, Record<string, string>>
-          | undefined
-      )?.[path[0]]?.[path[1]]
-    }
-  }, [isKqm, overrides, database, teamId, rosterKey, condsSig])
   const simInputsRef = useRef({ team, names, timing, frameData, burstEvery })
   simInputsRef.current = { team, names, timing, frameData, burstEvery }
   // (the tab's enemy as the replay plays on it: freezing, innate aura, members' HP at the start)
@@ -280,78 +239,7 @@ export function KqmTimeline({
       enemy,
     ]
   )
-  // (a heavy team's sampled play can take seconds: yield between samples so clicks and saves paint
-  // first, and never re-run when only unrelated loadout state changes)
-  const [played, setPlayed] = useState<{
-    result: WrittenRotation | undefined
-    gear: typeof team.gear
-  }>()
-  useEffect(() => {
-    if (!simKey) {
-      setPlayed(undefined)
-      return undefined
-    }
-    let cancelled = false
-    const timer = setTimeout(() => {
-      if (cancelled) return
-      const {
-        team: activeTeam,
-        names: activeNames,
-        timing: activeTiming,
-        frameData: activeFrameData,
-        burstEvery: activeBurstEvery,
-      } = simInputsRef.current
-      void simulateWrittenAsync(
-        timelinePlay({
-          kqm: isKqm,
-          text: applied,
-          opener,
-          timing: activeTiming,
-          frameData: activeFrameData,
-          team: activeTeam,
-          names: activeNames,
-          members: membersRef.current,
-          database,
-          teamId,
-          gender,
-          current,
-          overrides,
-          // (a Burst every 2nd rotation, as the run plays it)
-          ...(activeBurstEvery && { burstEvery: activeBurstEvery }),
-        }),
-        () => cancelled
-      )
-        .then((next) => {
-          if (!cancelled)
-            startTransition(() =>
-              setPlayed({ result: next, gear: activeTeam.gear })
-            )
-        })
-        .catch(() => {
-          if (!cancelled) setPlayed(undefined)
-        })
-    }, 0)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [
-    simKey,
-    isKqm,
-    applied,
-    opener,
-    database,
-    teamId,
-    gender,
-    current,
-    overrides,
-  ])
-  const result = played?.result
-  const heldGear = played?.gear ?? team.gear
-  // with the ER calculator's timed method, Energy shown: the same play from the start at each of
-  // these builds' ER, its Bursts waiting for their Energy (all of it shown, as the writer does)
   const [energyOn, setEnergyOn] = useEnergyShown()
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `simKey` stands for the play's inputs
   const energyArgs = useMemo(() => {
     if (!simKey) return undefined
     const { team, names, timing, frameData, burstEvery } = simInputsRef.current
@@ -367,51 +255,42 @@ export function KqmTimeline({
       database,
       teamId,
       gender,
-      current,
       overrides,
       ...(burstEvery && { burstEvery }),
     })
-  }, [
-    simKey,
-    isKqm,
-    applied,
-    opener,
-    database,
-    teamId,
-    gender,
-    current,
-    overrides,
-  ])
-  // Steady DPS: every rotation played (the opener before them) and the counted ones marked, as the
-  // writer shows them; a single sample, never counted
-  const repeating = !!result?.counted && result.fromStart === undefined
-  const [whole, setWhole] = useState<WrittenRotation>()
+  }, [simKey, isKqm, applied, opener, database, teamId, gender, overrides])
+  const [preview, setPlayed] = useState<{
+    args: typeof energyArgs
+    result?: WrittenRotation
+    whole?: WrittenRotation
+    gear: typeof team.gear
+  }>()
   useEffect(() => {
-    if (!repeating || !energyArgs) {
-      setWhole(undefined)
-      return undefined
+    if (!energyArgs) {
+      setPlayed(undefined)
+      return
     }
     let cancelled = false
-    void simulateWrittenAsync(
-      {
-        ...energyArgs,
-        repeats: STEADY_REPEATS,
-        keep: 'play',
-        samples: 1,
-        timelineOnly: true,
-      },
-      () => cancelled
-    )
+    void previewRotation(energyArgs, () => cancelled, true)
       .then((next) => {
-        if (!cancelled) startTransition(() => setWhole(next))
+        if (!cancelled)
+          startTransition(() =>
+            setPlayed({ ...next, args: energyArgs, gear: energyArgs.team.gear })
+          )
       })
       .catch(() => {
-        if (!cancelled) setWhole(undefined)
+        if (!cancelled)
+          setPlayed({ args: energyArgs, gear: energyArgs.team.gear })
       })
     return () => {
       cancelled = true
     }
-  }, [repeating, energyArgs])
+  }, [energyArgs])
+  const played = preview?.args === energyArgs ? preview : undefined
+  const result = played?.result
+  const heldGear = played?.gear ?? team.gear
+  const whole = played?.whole
+  const repeating = !!result?.counted && result.fromStart === undefined
   const wholeSim = repeating ? whole?.sim : undefined
   const {
     energy,
@@ -740,6 +619,19 @@ export function KqmTimeline({
     energySim,
     t,
   ])
+  if (energyArgs && !played)
+    return (
+      <Box component="section" aria-busy sx={{ ...subsectionSx, minWidth: 0 }}>
+        <SubsectionTitle dense>
+          {t('teamOpt.kqm.timeline', 'Rotation timeline')}
+        </SubsectionTitle>
+        <Skeleton
+          variant="rounded"
+          height={48 * members.length}
+          animation={false}
+        />
+      </Box>
+    )
   if (!result?.sim) return null
   // (one written rotation's length, as the writer shows it)
   const length =
