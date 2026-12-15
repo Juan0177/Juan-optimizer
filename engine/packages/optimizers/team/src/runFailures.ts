@@ -1,15 +1,27 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  MainStatKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  artSlotMainKeys,
+} from '@genshin-optimizer/gi/consts'
 import { evaluateNodes } from './evaluate'
 import type { OptimizeTeamRequest } from './solve'
-import type { TeamOptShortfall, TeamOptSolveInput } from './solveTypes'
+import type {
+  TeamOptEmptySlot,
+  TeamOptShortfall,
+  TeamOptSolveInput,
+} from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { MIN_GAIN, teamOptPool } from './teamState'
 
-/** Why a run has no result: the minimums its members' set rules leave out of reach */
+/** Why a run has no result: the slots its members cannot fill, the minimums their set rules leave out of reach */
 export function createRunFailures(
   setup: TeamSetup,
   {
@@ -32,6 +44,7 @@ export function createRunFailures(
     solve,
     teamLocations,
   } = setup
+  const inInventory = new Set<ArtifactSlotKey>(allArts.map((a) => a.slotKey))
   /** The pieces in `s` of the members other than `member`: the kept ones' only, unless `all` */
   const heldIn = (s: TeamState, member: TeamOptMember, all: boolean) =>
     new Set<string>(
@@ -40,6 +53,58 @@ export function createRunFailures(
         .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
         .filter(notEmpty)
     )
+
+  /**
+   * The slots of the optimized members that no piece fills, though the inventory has pieces of
+   * them (one it has none of stays empty: there is nothing to wear). Before the search (`after`
+   * false), the slots none of the pieces a member may use fills, apart from the kept members'; after
+   * it, the slots its build in `s` leaves empty.
+   */
+  const emptySlots = (s: TeamState, after: boolean) => {
+    const slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>> = {}
+    for (const member of order) {
+      const { characterKey } = member
+      const optConfig = optConfigs[characterKey]
+      if (!optConfig) continue
+      const pool = teamOptPool(
+        allArts,
+        member,
+        optConfig,
+        teamOpt,
+        teamLocations,
+        new Set()
+      )
+      const held = heldIn(s, member, after)
+      const empty = allArtifactSlotKeys.filter(
+        (slotKey) =>
+          inInventory.has(slotKey) &&
+          (after
+            ? !s.builds[characterKey]?.[slotKey]
+            : !pool.some((a) => a.slotKey === slotKey && !held.has(a.id)))
+      )
+      if (!empty.length) continue
+      const mainStats = optConfig.mainStatKeys as Partial<
+        Record<ArtifactSlotKey, MainStatKey[]>
+      >
+      slots[characterKey] = empty.map((slotKey) => {
+        const mainStatKeys = mainStats[slotKey]
+        const fits = pool.filter((a) => a.slotKey === slotKey)
+        const limited =
+          !!mainStatKeys?.length &&
+          mainStatKeys.length < artSlotMainKeys[slotKey].length
+        return {
+          slotKey,
+          ...(limited ? { mainStatKeys: [...mainStatKeys] } : {}),
+          levelLow: teamOpt.levelLow,
+          levelHigh: teamOpt.levelHigh,
+          ...(fits.length && fits.every((a) => held.has(a.id))
+            ? { held: true as const }
+            : {}),
+        }
+      })
+    }
+    return slots
+  }
 
   /**
    * Of `outside` (members left outside their set rules in `s`), those whose minimums no build within
@@ -108,5 +173,5 @@ export function createRunFailures(
     return shortfalls
   }
 
-  return { setRuleShortfalls }
+  return { emptySlots, setRuleShortfalls }
 }

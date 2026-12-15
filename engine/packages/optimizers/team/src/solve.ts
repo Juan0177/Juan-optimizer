@@ -36,6 +36,7 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
 } from './solveTypes'
 import { createTeamRounds } from './teamRounds'
 import { createSetSwapStarts } from './teamSetSwaps'
@@ -232,11 +233,18 @@ export async function optimizeTeam({
     onStep,
     teamOpt,
   })
-  const { setRuleShortfalls } = createRunFailures(setup, {
+  const { emptySlots, setRuleShortfalls } = createRunFailures(setup, {
     database,
     isCancelled,
     teamOpt,
   })
+
+  // A slot none of the pieces a member may use fills (the kept members' aside) stops the run before
+  // any search: its builds would leave the slot empty. Not a ranking of given builds (no rounds).
+  if (maxRounds > 0) {
+    const empty = emptySlots(state, false)
+    if (Object.keys(empty).length) throw new TeamOptSlotsUnfilled(empty)
+  }
 
   // Minimums come first. An Energy Recharge minimum no build can reach, whatever the weapon (every
   // stat at its best in each slot, among every piece the member may use), stops the run before any
@@ -415,6 +423,11 @@ export async function optimizeTeam({
   // no team build keeps every member's set rules: no result (a partial one would break them)
   if (outside.length)
     throw new TeamOptSetRulesUnmet(outside.map((m) => m.characterKey))
+  // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
+  if (maxRounds > 0) {
+    const empty = emptySlots(state, true)
+    if (Object.keys(empty).length) throw new TeamOptSlotsUnfilled(empty)
+  }
 
   // The next best team builds: each optimized member's next best builds (the others as they are,
   // their pieces out of reach), by the team's damage. One member changes at a time; one that

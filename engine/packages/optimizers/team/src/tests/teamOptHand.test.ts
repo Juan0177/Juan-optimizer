@@ -46,7 +46,11 @@ import { teamSensitivity } from '../sensitivity'
 import { meetsSetRules } from '../setRules'
 import { optimizeTeam } from '../solve'
 import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
-import { TeamOptRequirementsUnmet, TeamOptSetRulesUnmet } from '../solveTypes'
+import {
+  TeamOptRequirementsUnmet,
+  TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
+} from '../solveTypes'
 
 const LEVEL_90 = 1446.8535
 const OVERLOADED = 2.75
@@ -817,6 +821,7 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
     keep: [xiangling],
     levelLow: 16,
   }
+  const sands = ['enerRech_'] as MainStatKey[]
 
   it('names the Energy Recharge her set rules leave out of reach, at the most a build within them has (player report)', async () => {
     const { database, teamId, own, set, settings, erOf } = erTeam()
@@ -855,5 +860,78 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
         `the run ended with ${error.message ?? 'a result'}, not her set rules`
       )
     expect(error.characterKeys).toEqual([fischl])
+  })
+
+  it('stops when no piece she may use fills a slot, naming the slot and its rule, instead of leaving it empty (player report)', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    // (below the levels the run takes)
+    piece('NoblesseOblige', 'sands', 'enerRech_', '', 0, 12)
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her empty sands`
+      )
+    expect(error.slots).toEqual({
+      [fischl]: [
+        { slotKey: 'sands', mainStatKeys: sands, levelLow: 16, levelHigh: 20 },
+      ],
+    })
+  })
+
+  it('says so when every piece that fills it is in another member’s build', async () => {
+    const worn = erTeam()
+    worn.settings(fischl, { sands, sets: false })
+    worn.piece('NoblesseOblige', 'sands', 'enerRech_', xiangling)
+    const kept = await run(worn.database, worn.teamId, teamOpt).catch((e) => e)
+    if (!(kept instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${kept.message ?? 'a result'}, not her empty sands`
+      )
+    expect(kept.slots[fischl]).toEqual([
+      {
+        slotKey: 'sands',
+        mainStatKeys: sands,
+        levelLow: 16,
+        levelHigh: 20,
+        held: true,
+      },
+    ])
+    // both optimized, both on the only ER sands: Xiangling deals more, is optimized first and takes it
+    const shared = erTeam()
+    shared.settings(fischl, { sands, sets: false })
+    shared.settings(xiangling, { sands, sets: false })
+    shared.piece('NoblesseOblige', 'sands', 'enerRech_', '')
+    const both = await run(shared.database, shared.teamId, {
+      ...teamOpt,
+      keep: [],
+    }).catch((e) => e)
+    if (!(both instanceof TeamOptSlotsUnfilled))
+      expect.fail(
+        `the run ended with ${both.message ?? 'a result'}, not her empty sands`
+      )
+    expect(both.slots).toEqual({
+      [fischl]: [
+        {
+          slotKey: 'sands',
+          mainStatKeys: sands,
+          levelLow: 16,
+          levelHigh: 20,
+          held: true,
+        },
+      ],
+    })
+  })
+
+  it('fills every slot when a piece qualifies, and leaves a kept member’s empty slot as it is', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    const erSands = piece('NoblesseOblige', 'sands', 'enerRech_', '')
+    const result = await run(database, teamId, teamOpt)
+    expect(result.builds[fischl]?.sands).toBe(erSands)
+    expect(Object.values(result.builds[fischl]!).filter(Boolean)).toHaveLength(
+      5
+    )
+    expect(result.builds[xiangling]?.sands).toBeUndefined()
   })
 })

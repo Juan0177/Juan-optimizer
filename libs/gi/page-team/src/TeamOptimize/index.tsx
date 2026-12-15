@@ -163,6 +163,7 @@ import {
 } from './rotationStore'
 import { starterRotation } from './rotationText'
 import { sameBuildRoster, teamRoster } from './runScope'
+import { SlotsUnfilled } from './SlotsUnfilled'
 import { TeamEnergySync } from './TeamEnergy'
 import { TeamGearStrip } from './TeamGearStrip'
 import { TeamInvestment } from './TeamInvestment'
@@ -1919,6 +1920,8 @@ export default function TeamBuildWorkspace({
         <Alert severity="error" onClose={clear}>
           {state.setRulesUnmet?.length ? (
             <SetRulesUnmet characterKeys={state.setRulesUnmet} />
+          ) : state.slotsUnfilled ? (
+            <SlotsUnfilled slots={state.slotsUnfilled} />
           ) : state.requirementsUnmet ? (
             <RequirementsUnmet
               shortfalls={state.requirementsUnmet}
