@@ -19,6 +19,7 @@ import {
   addArtRange,
   affineEvaluator,
   computeArtRange,
+  computeFullArtRange,
   computeNodeRange,
   nodeRangeEvaluator,
 } from './ranges.js'
@@ -418,6 +419,23 @@ function pruneNodeRange(nodes: OptNode[], arts: ArtifactsBySlot): OptNode[] {
       return f
     },
     (f) => f
+  )
+}
+
+/**
+ * Indices of the constraints no build of `arts` meets: the most their value can reach (an upper
+ * bound, every slot at its best for each stat) is below their minimum
+ */
+export function unreachableConstraints(
+  constraints: { value: OptNode; min: number }[],
+  arts: ArtifactsBySlot
+): number[] {
+  const ranges = computeNodeRange(
+    constraints.map(({ value }) => value),
+    computeFullArtRange(arts)
+  )
+  return constraints.flatMap(({ value, min }, i) =>
+    ranges.get(value)!.max < min ? [i] : []
   )
 }
 
