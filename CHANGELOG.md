@@ -4,6 +4,26 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.5) (2026-12-15)
+
+### Fixed
+
+- Team optimize: the search now scores each build with its own stat-based effects (HP drains and heals, Bond of Life, CRIT and HP readings), the same way the shown result is calculated, so the search and the result agree.
+- Team optimize: when a run stops on minimums or set rules, it now also names kept teammates who are below their own minimums.
+- Optimize gear: each member shows which limits come from their Optimize tab (sets, main stats, Min ER, constraints), with a Clear button. The set and set-effect tags are clearer buttons, and the weapon count says how many other weapons each member can try.
+- Team optimize results: one Rank equipment action per result. While weapons are still being ranked, the list says so instead of asking you to tick more weapons.
+- Energy Recharge: the weapon card and the ER calculator say whether a figure comes from the timed rotation or the rotation average, and a Traveler who catches Favonius particles is shown by name.
+- Enemy: when the time to defeat includes an opening rotation (empty starting Energy), the label and breakdown say so.
+- Hit download: buffs from a teammate's weapon or artifact set (such as Elegy for the End) now appear under From teammates, and your own weapon no longer does.
+- Rotation: actions the rotation skips are now listed in words in the team's rotation summary.
+- KQM Theorycrafting: if the page is reloaded while a search runs, it now says the search was interrupted and how to run it again.
+- Character Optimize: the Feedback button no longer covers Generate, and on phones the build and thread counts get their own row.
+- Home and Settings count teams the same way as the Teams page and list hidden versions separately.
+- Settings: uploading a single team's file now points you to Teams → Import team instead of saying the format is unknown.
+- Weapons: an empty Weapons page shows how to import or add weapons, and a search with no matches offers Clear filters.
+- On a phone, the error page shows the recovery steps first.
+- Languages: pages that aren't translated yet show English without failed downloads in the background.
+
 ## [v1.93.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.4) (2026-12-15)
 
 ### Fixed
