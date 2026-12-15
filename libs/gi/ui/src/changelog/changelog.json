@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.92.0",
+    "date": "2026-12-15",
+    "improved": [
+      "Rotation writer: the action bar always has Wait (W1) and Walk (WK). A wait keeps the Normal Attack string going, while a walk starts it again at N1, as in N2 WK N2."
+    ]
+  },
+  {
     "version": "1.91.4",
     "date": "2026-12-15",
     "improved": [

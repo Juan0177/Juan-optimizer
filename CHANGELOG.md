@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.92.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.92.0) (2026-12-15)
+
+### Improved
+
+- Rotation writer: the action bar always has Wait (W1) and Walk (WK). A wait keeps the Normal Attack string going, while a walk starts it again at N1, as in N2 WK N2.
+
 ## [v1.91.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.4) (2026-12-15)
 
 ### Improved
