@@ -27,6 +27,7 @@ export {
   recalculateTeamOpt,
   runTeamOpt,
   teamOptRotationForRun,
+  withReplayedPicks,
 } from './runTeam'
 export { teamOptScreen } from './searchSizes'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'
@@ -41,6 +42,7 @@ export { meetsSetRules } from './setRules'
 export { optimizeTeam } from './solve'
 export { clearTeamOptSolveMemo, hash53 } from './solveMemo'
 export type {
+  TeamOptEmptySlot,
   TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
@@ -59,6 +61,7 @@ export {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
   teamOptSetKey,
 } from './solveTypes'
 export { teamOptPool, teamOptRunGear } from './teamState'

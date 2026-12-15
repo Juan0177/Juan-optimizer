@@ -109,6 +109,8 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Fit to screen",
     "emptySlot": "Empty",
+    "unknownPiece": "Not known",
+    "unknownSubs": "Substats not known",
     "level": "Lv.",
     "pieces_one": "{{count}}-piece",
     "pieces_other": "{{count}}-piece",

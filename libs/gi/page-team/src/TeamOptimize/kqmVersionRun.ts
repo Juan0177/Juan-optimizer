@@ -1,22 +1,19 @@
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { useSyncExternalStore } from 'react'
-import { kqmEnergyUpdate, kqmRotationEnergyOf } from './kqmEnergy'
+import { handSetCadences } from './draftEnergy'
+import {
+  kqmEnergyRotationKey,
+  kqmEnergyUpdate,
+  kqmRotationEnergyOf,
+} from './kqmEnergy'
 import { syncVersion } from './kqmVersions'
 import { kqmRotationId, savedPlayedRotationKey } from './rotationStore'
 import { cancelKqmRun, startKqmRun } from './useKqmRun'
-import { kqmRotationView } from './useTeamOpt'
-
-/** A team's KQM settings as its KQM tab runs them (`useTeamOpt`, `kqmRotationView`) */
-function kqmRunTeamOpt(stored: TeamOpt | undefined): TeamOpt {
-  const teamOpt = stored ?? initTeamOpt()
-  return kqmRotationView(
-    teamOpt.assumeMaxMain ? { ...teamOpt, assumeMaxMain: false } : teamOpt
-  )
-}
+import { kqmRunTeamOpt } from './useTeamOpt'
 
 /**
  * A team's KQM run started from another page (a version, from its family's list): its shared
@@ -33,9 +30,22 @@ export function startVersionRun(
   syncVersion(database, teamId, { i18n, gender })
   const view = () => kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
   const members = teamOptMembers(database, teamId)
-  const written = savedPlayedRotationKey(database, kqmRotationId(teamId))
+  const written = kqmEnergyRotationKey(
+    savedPlayedRotationKey(database, kqmRotationId(teamId)),
+    view(),
+    database.teams.get(teamId)
+  )
   const worked = written
-    ? kqmRotationEnergyOf(database, gender, i18n, teamId, view(), members)
+    ? kqmRotationEnergyOf(
+        database,
+        gender,
+        i18n,
+        teamId,
+        view(),
+        members,
+        undefined,
+        handSetCadences(view().kqm?.energyCalculator)
+      )
     : {}
   const update = kqmEnergyUpdate({
     members,

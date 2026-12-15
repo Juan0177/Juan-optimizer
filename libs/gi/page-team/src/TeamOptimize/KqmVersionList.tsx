@@ -125,7 +125,6 @@ import {
   createVersion,
   editVersion,
   keepsTeammates,
-  kqmRunFresh,
   makeOriginal,
   pickVersionMember,
   setShowInTeams,
@@ -166,7 +165,12 @@ import {
   tokens,
   type,
 } from './ui'
-import { savedRunSummary, useKqmProgress, useKqmRun } from './useKqmRun'
+import {
+  kqmSummaryFresh,
+  savedRunSummary,
+  useKqmProgress,
+  useKqmRun,
+} from './useKqmRun'
 
 /** A team of the family as its row shows it: its members, last run and whether it still holds */
 interface VersionRow {
@@ -196,7 +200,7 @@ function rowOf(
   const team = database.teams.get(id)
   const members = teamOptMembers(database, id).map((m) => m.characterKey)
   const summary = database.teamKqmResults.getSummary(id)
-  const fresh = kqmRunFresh(database, id)
+  const fresh = kqmSummaryFresh(database, id)
   const prefix = `${rootName} · `
   const name = team?.name ?? ''
   return {

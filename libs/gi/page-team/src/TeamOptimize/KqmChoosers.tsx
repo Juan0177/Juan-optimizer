@@ -7,6 +7,7 @@ import { objPathValue } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
   energyCalcWeapons,
+  resetEnergyCalcMember,
   updateEnergyCalcMember,
 } from '@genshin-optimizer/engine/energy'
 import type {
@@ -40,6 +41,7 @@ import type {
 import type {
   ICachedWeapon,
   TeamOpt,
+  TeamOptEnergyCalculator,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
@@ -553,6 +555,7 @@ export function KqmWeaponChooser({
   teamOpt: savedTeamOpt,
   setTeamOpt: saveTeamOpt,
   onOpenCalculator,
+  handSetChange,
   onClose,
   countContainer,
   embedded = false,
@@ -565,6 +568,10 @@ export function KqmWeaponChooser({
   teamOpt: TeamOpt
   setTeamOpt: (update: TeamOptUpdate) => void
   onOpenCalculator?: () => void
+  /** Automatic ER: the change that saves what it keeps set by hand, with its calculator at once */
+  handSetChange?: (
+    update: (settings: TeamOptEnergyCalculator) => TeamOptEnergyCalculator
+  ) => TeamOptUpdate
   onClose: () => void
 }) {
   const { t } = useTranslation(['page_team', 'page_weapon', 'weaponNames_gen'])
@@ -649,6 +656,14 @@ export function KqmWeaponChooser({
           if (!estimate.errors.length)
             settings.energyRecharge = estimate.targets
         }),
+      resetMember: handSetChange
+        ? (characterKey, fields) =>
+            setTeamOpt(
+              handSetChange((settings) =>
+                resetEnergyCalcMember(settings, characterKey, fields)
+              )
+            )
+        : undefined,
       onOpenCalculator,
     }
   }, [
@@ -657,6 +672,7 @@ export function KqmWeaponChooser({
     memberKeys,
     setTeamOpt,
     onOpenCalculator,
+    handSetChange,
   ])
   // Typing only updates the field: the list follows the deferred query, in the background
   const query = useDeferredValue(search).trim().toLocaleLowerCase()

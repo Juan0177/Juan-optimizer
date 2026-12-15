@@ -43,7 +43,9 @@ import type {
   TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
+  TeamOptPickView,
   TeamOptResult,
+  TeamOptSession,
 } from './solveTypes'
 import { teamOptRunGear } from './teamState'
 
@@ -195,6 +197,51 @@ export function withRunVerdict(
   }
 }
 
+type ReplayJob = Pick<
+  TeamOptRunJob,
+  'teamId' | 'gender' | 'teamOpt' | 'rotation' | 'attackStates'
+>
+
+/**
+ * `session` with each pick's figures as `runTeamOpt` publishes a result's: its gear's own replay
+ * of the written rotation, with the session's verdict on the requirements. The session scores
+ * builds on the run's play (shared by the candidates, its stat-driven effects from the saved
+ * builds), which differs from each build's replay by a factor of its own
+ */
+export function withReplayedPicks(
+  database: ArtCharDatabase,
+  job: ReplayJob,
+  session: TeamOptSession
+): TeamOptSession {
+  if (!job.rotation) return session
+  const replayed = (view: TeamOptPickView): TeamOptPickView => {
+    const { selected } = scoreInventoryGear(database, job, view)
+    return {
+      ...view,
+      after: withRunVerdict(selected.evaluation, view.after),
+      attacks: selected.attacks,
+      rotationTime: selected.rotationTime,
+    }
+  }
+  return {
+    ...session,
+    async pick(picks, characterKey, { onFigures, isCancelled } = {}) {
+      let shown: TeamOptPickView | undefined
+      const found = await session.pick(picks, characterKey, {
+        isCancelled,
+        onFigures: (view) => {
+          if (isCancelled?.()) return
+          shown = replayed(view)
+          onFigures?.(shown)
+        },
+      })
+      return (
+        found && { ...(shown ?? replayed(found)), rankings: found.rankings }
+      )
+    },
+  }
+}
+
 /**
  * A warm start's gear as the run's "before" counts it (`createTeamSetup`'s `worn`): each member's
  * own build and weapon, the warm start's in their place where it has them, without the artifacts
@@ -240,7 +287,7 @@ export function warmStartGear(
 
 function scoreInventoryGear(
   database: ArtCharDatabase,
-  { teamId, gender, teamOpt, rotation, attackStates }: TeamOptRunJob,
+  { teamId, gender, teamOpt, rotation, attackStates }: ReplayJob,
   from: Pick<TeamOptResult, 'builds' | 'weapons'>
 ) {
   for (const build of Object.values(from.builds))

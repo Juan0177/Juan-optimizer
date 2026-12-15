@@ -57,13 +57,21 @@ const enemyValues = (e: Team['enemyOverride']) => [
 export const sameEnemy = (a: Team['enemyOverride'], b: Team['enemyOverride']) =>
   enemyValues(a).every((v, i) => v === enemyValues(b)[i])
 /**
+ * What a run depends on of its enemy, as text: the damage it takes, whether it can be frozen, and
+ * its innate aura
+ */
+export const runEnemyKey = (enemy: RunEnemy) =>
+  JSON.stringify([
+    ...enemyValues(enemy.enemyOverride),
+    enemyFreezeImmune(enemy),
+    enemy.innateAura ?? null,
+  ])
+/**
  * Whether a run's enemy is the one now: the same damage taken, frozen or not alike, and the same
  * innate aura
  */
 export const sameRunEnemy = (a: RunEnemy, b: RunEnemy) =>
-  sameEnemy(a.enemyOverride, b.enemyOverride) &&
-  enemyFreezeImmune(a) === enemyFreezeImmune(b) &&
-  a.innateAura === b.innateAura
+  runEnemyKey(a) === runEnemyKey(b)
 
 /** A summary's parts with "·" between them */
 const dotted = (parts: ReactElement[]) =>

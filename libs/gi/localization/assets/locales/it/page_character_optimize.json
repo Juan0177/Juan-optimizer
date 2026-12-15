@@ -346,7 +346,10 @@
     "teammates": "Usa i manufatti dei compagni",
     "teammatesHint": "Usa anche i manufatti delle build attive dei compagni di squadra",
     "thresholdLine": "Linea soglia della statistica",
-    "useExcluded": "Escludi manufatti"
+    "useExcluded": "Escludi manufatti",
+    "earlierBuildCount_one": "{{count}} build da una ricerca precedente",
+    "earlierBuildCount_other": "{{count}} build da una ricerca precedente",
+    "noneFound": "Nessuna build rispetta i tuoi requisiti"
   },
   "statValue": {
     "current": "attuale",
@@ -392,10 +395,13 @@
     "skipped": "{{value}} scartate dalla potatura",
     "rate": "{{value}} combinazioni/s",
     "progressLabel": "Avanzamento dell'ottimizzazione",
-    "noBuild": "Nessuna build valida trovata per",
+    "noBuild": "Nessuna build rispetta i tuoi requisiti",
     "checked": "Verificate {{value}} combinazioni per",
-    "noBuildDetail": "{{value}} combinazioni verificate · nessuna rispetta i requisiti dei set di manufatti e delle statistiche, prova ad allentarli",
-    "tested": "{{value}} provate"
+    "tested": "{{value}} provate",
+    "unreachable": "Irraggiungibili con i manufatti che questa ricerca può usare:",
+    "noneMeet": "{{checked}} combinazioni verificate · nessuna rispetta insieme i requisiti dei set di manufatti e delle statistiche",
+    "noneCheckable": "Nessuna combinazione può rispettare i requisiti dei set di manufatti e delle statistiche, quindi non ne è stata verificata nessuna",
+    "editConstraints": "Modifica i requisiti"
   },
   "statValuePlaceholder": "Valore",
   "noArtifactsBadge": "Nessun manufatto tuo",

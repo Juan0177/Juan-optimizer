@@ -13,6 +13,7 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
 } from '../solveTypes'
 
 class StubWorker {
@@ -193,6 +194,15 @@ describe('Team Optimize worker', () => {
     ],
     [{ type: 'requirements', shortfalls: {} }, TeamOptRequirementsUnmet],
     [{ type: 'sets', characterKeys: ['Sucrose'] }, TeamOptSetRulesUnmet],
+    [
+      {
+        type: 'slots',
+        slots: {
+          Sucrose: [{ slotKey: 'sands', levelLow: 16, levelHigh: 20 }],
+        },
+      },
+      TeamOptSlotsUnfilled,
+    ],
   ] satisfies [
     TeamOptWorkerReply,
     abstract new (...args: never[]) => Error,

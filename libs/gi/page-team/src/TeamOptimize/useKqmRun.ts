@@ -5,9 +5,13 @@ import type {
 import {
   backgroundKqmReplay,
   kqmBuildWorkers,
+  kqmResultStandardChanged,
   optimizeTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  hash53,
+  TeamOptCancelled,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
@@ -18,9 +22,9 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { nextPaint } from '@genshin-optimizer/gi/solver'
+import { KQM_TIER_MODEL, nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
-import { runEnemyOf } from '@genshin-optimizer/gi/ui'
+import { runEnemyKey, runEnemyOf, sameRunEnemy } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import {
   startTransition,
@@ -34,9 +38,9 @@ import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { keptTeammates, kqmSharedKey } from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
-import { runPlayedRotationKey } from './rotationStore'
+import { attacksPrint, runPlayedRotationKey } from './rotationStore'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
-import { kqmRotationView, kqmRunKey } from './useTeamOpt'
+import { kqmRunKey, kqmRunTeamOpt } from './useTeamOpt'
 
 export type KqmRunState =
   | { type: 'idle' }
@@ -72,6 +76,8 @@ export interface KqmDoneRun {
   savedAt?: number
   /** When its run started, in this visit (its early builds and its result are the same run's) */
   startTime?: number
+  /** What it depends on (`kqmSetupKey`) when it started; absent: a run from before this was kept */
+  setupKey?: string
 }
 
 /**
@@ -212,10 +218,14 @@ function subscribeRun(teamId: string, onChange: () => void) {
 const runState = (database: ArtCharDatabase, teamId: string): KqmRunState =>
   jobs.get(teamRunKey(database, teamId))?.state ?? lastRun(database, teamId)
 
-/** What a run started with: the settings a version shares with its original, and its rotation */
+/**
+ * What a run started with: the settings a version shares with its original, its rotation, and all
+ * it depends on (`kqmSetupKey`)
+ */
 interface KqmRunStart {
   settings: string
   rotation: string
+  setupKey?: string
 }
 /** A finished run in brief, for KQM versions (`TeamKqmRunSummary`) */
 function runSummary(
@@ -458,6 +468,7 @@ export async function startKqmRun(
   const start: KqmRunStart = {
     settings: kqmSharedKey(database, teamId),
     rotation: runPlayedRotationKey(database, teamId),
+    setupKey: kqmSetupKey(database, teamId, teamOpt),
   }
   // (a run already going for the team is replaced)
   cancelJob(jobs.get(key))
@@ -502,6 +513,7 @@ export async function startKqmRun(
       rotationKey: played ? start.rotation : undefined,
       stalls: played?.stalls,
       startTime: job.state.startTime,
+      setupKey: start.setupKey,
     }
   }
   // (the running state paints before the first problem is built; a hidden page goes on at once)
@@ -580,14 +592,9 @@ export function savedRunSummary(
   const stored = database.teams.get(teamId)?.teamOpt
   if (!saved || run?.type !== 'done' || !run.result || !run.teamOpt || !stored)
     return undefined
-  const now = kqmRotationView(
-    stored.assumeMaxMain ? { ...stored, assumeMaxMain: false } : stored
-  )
-  const rotation = runPlayedRotationKey(database, teamId)
   const members = memberKeys(database, teamId)
   if (
-    kqmRunKey(run.teamOpt) !== kqmRunKey(now) ||
-    (run.rotation === 'played') !== !!rotation ||
+    !kqmRunCurrent(database, teamId, run) ||
     saved.members.length !== members.length ||
     !saved.members.every((m) => members.includes(m))
   )
@@ -597,7 +604,85 @@ export function savedRunSummary(
     teamId,
     { ...run, runTeamOpt: run.runTeamOpt ?? run.teamOpt },
     saved.savedAt,
-    { settings: kqmSharedKey(database, teamId), rotation }
+    {
+      settings: kqmSharedKey(database, teamId),
+      rotation: runPlayedRotationKey(database, teamId),
+      setupKey: run.setupKey,
+    }
+  )
+}
+
+/**
+ * What a KQM run of the team depends on, as one short key: its settings as its KQM tab runs them
+ * (`kqmRunKey`, its attacks by their print), what it shares with its original (`kqmSharedKey`), the
+ * rotation it plays, its enemy, its members with the theorycraft builds it keeps (`teamRoster`) and
+ * the artifact tiers' model. A run keeps the key it started with and is for the team while the
+ * team's is the same, as both the versions list and the team's page decide (`kqmSummaryFresh`,
+ * `kqmRunCurrent`).
+ */
+export function kqmSetupKey(
+  database: ArtCharDatabase,
+  teamId: string,
+  teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
+) {
+  const team = database.teams.get(teamId)
+  return hash53(
+    JSON.stringify([
+      kqmRunKey({ ...teamOpt, attacks: {} }),
+      attacksPrint(teamOpt.attacks),
+      kqmSharedKey(database, teamId),
+      runPlayedRotationKey(database, teamId),
+      team ? runEnemyKey(kqmEnemyTeam(team)) : '',
+      teamRoster(database, teamId),
+      KQM_TIER_MODEL,
+    ])
+  )
+}
+
+/**
+ * Whether a KQM run is for the team as it is now (the team's page: its Share and Run with): it
+ * started with the team's `kqmSetupKey`. One from before runs kept it: its settings, artifact
+ * standard, rotation and enemy compared.
+ */
+export function kqmRunCurrent(
+  database: ArtCharDatabase,
+  teamId: string,
+  run: Pick<
+    KqmDoneRun,
+    'setupKey' | 'teamOpt' | 'result' | 'rotation' | 'enemy'
+  >
+): boolean {
+  if (run.setupKey !== undefined)
+    return run.setupKey === kqmSetupKey(database, teamId)
+  const team = database.teams.get(teamId)
+  const now = kqmRunTeamOpt(team?.teamOpt)
+  return (
+    kqmRunKey(run.teamOpt) === kqmRunKey(now) &&
+    !kqmResultStandardChanged(run.result, now.kqm) &&
+    (run.rotation === 'played') === !!runPlayedRotationKey(database, teamId) &&
+    !(run.enemy && team && !sameRunEnemy(run.enemy, kqmEnemyTeam(team)))
+  )
+}
+
+/**
+ * Whether a team's last run in brief is for the team as it is now (the versions list), as
+ * `kqmRunCurrent` decides for its run. One from before runs kept their `kqmSetupKey`: its shared
+ * settings, rotation and members compared.
+ */
+export function kqmSummaryFresh(
+  database: ArtCharDatabase,
+  teamId: string
+): boolean {
+  const summary = database.teamKqmResults.getSummary(teamId)
+  if (!summary) return false
+  if (summary.setupKey !== undefined)
+    return summary.setupKey === kqmSetupKey(database, teamId)
+  const members = memberKeys(database, teamId)
+  return (
+    summary.settings === kqmSharedKey(database, teamId) &&
+    summary.rotation === runPlayedRotationKey(database, teamId) &&
+    summary.members.length === members.length &&
+    summary.members.every((m) => members.includes(m))
   )
 }
 

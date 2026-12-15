@@ -8,10 +8,7 @@ import {
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  kqmResultStandardChanged,
-  kqmTeamOverrides,
-} from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmTeamOverrides } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   TeamOptGearComparison,
   TeamOptPicks,
@@ -93,6 +90,7 @@ import {
   useKqmSwitchBuffs,
   useKqmTeamBuffs,
   useTeamOptBuffs,
+  useTeamOptResultBuffs,
 } from './buffs'
 import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
@@ -158,11 +156,11 @@ import {
   setOpenerDraft,
   setRotationDraft,
   useAppliedRotation,
-  useEditedByHand,
   useSameRotations,
 } from './rotationStore'
 import { starterRotation } from './rotationText'
 import { sameBuildRoster, teamRoster } from './runScope'
+import { SlotsUnfilled } from './SlotsUnfilled'
 import { TeamEnergySync } from './TeamEnergy'
 import { TeamGearStrip } from './TeamGearStrip'
 import { TeamInvestment } from './TeamInvestment'
@@ -194,12 +192,11 @@ import {
 } from './ui'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
 import type { KqmRunState } from './useKqmRun'
-import { kqmShownFor, useKqmRun } from './useKqmRun'
+import { kqmRunCurrent, kqmShownFor, useKqmRun } from './useKqmRun'
 import {
   kqmRotationSetUp,
   kqmRotationUpdate,
   kqmRotationView,
-  kqmRunKey,
   rotationTimeReadout,
   type TeamOptUpdate,
   teamOptRunKey,
@@ -395,9 +392,6 @@ export default function TeamBuildWorkspace({
   const writtenRotation = useAppliedRotation(
     rotationIdOf(teamId, mode === 'kqm')
   )
-  // (what a KQM run plays: none when its attacks were changed by hand since)
-  const kqmEditedByHand = useEditedByHand(teamId, true)
-  const kqmRunText = mode === 'kqm' && kqmEditedByHand ? '' : writtenRotation
   const { manual, chooseManual } = useManualStart(teamId, mode === 'kqm')
   // (each tab: its own rotation)
   const showStart = !attackCount && !writtenRotation && !manual
@@ -571,20 +565,11 @@ export default function TeamBuildWorkspace({
         })
       )
   }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
-  const runSetup = kqmResult?.teamOpt
-  const setupChanged = useMemo(
-    () =>
-      !!runSetup &&
-      runSetup !== teamOpt &&
-      kqmRunKey(runSetup) !== kqmRunKey(teamOpt),
-    [runSetup, teamOpt]
+  // (as the versions list decides; `team` holds what it reads: settings, rotation and enemy)
+  const kqmBaseStale = useMemo(
+    () => !!kqmResult && !kqmRunCurrent(database, teamId, kqmResult),
+    [database, teamId, kqmResult, team]
   )
-  const kqmBaseStale =
-    !!kqmResult &&
-    (setupChanged ||
-      kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-      (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
-      enemyChanged(kqmResult.enemy))
   const kqmRotation = mode === 'kqm' && !kqmBaseStale ? kqmResult : undefined
   // the builds shown in the KQM results (the run's, or other equipment picked there): the rotation
   // they played, its damage, and each attack's buffs, read with those builds
@@ -1047,13 +1032,6 @@ export default function TeamBuildWorkspace({
   fightBuffsNow.current = fightBuffs
   searchFightNow.current =
     enemyTeam && fightNow ? { enemy: enemyTeam, team: fightNow } : undefined
-  // The buffs an attack lists: the KQM builds' when a KQM result is shown; on the KQM tab
-  // without one, the team's own without the passives of gear (KQM never shows the members' own
-  // builds)
-  const rotationBuffs = useMemo(
-    () => (mode === 'kqm' ? (kqmRotation ? kqmBuffs : kqmSwitchBuffs) : buffs),
-    [mode, kqmRotation, kqmBuffs, kqmSwitchBuffs, buffs]
-  )
   const setAttacks = useCallback(
     (characterKey: CharacterKey) =>
       (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => {
@@ -1127,6 +1105,27 @@ export default function TeamBuildWorkspace({
         ...teamOptExtraBuffs(shownTeamOpt, memberKeys),
       },
     [shownGear, shownTeamOpt, memberKeys]
+  )
+  // (a result's views list the buffs of its builds: the weapons and sets it picked are in use)
+  const resultBuffs = useTeamOptResultBuffs(
+    teamId,
+    teamData,
+    mode === 'inventory' ? shownOverrides : undefined,
+    shownTeamOpt.attacks
+  )
+  // The buffs an attack lists: the KQM builds' when a KQM result is shown; on the KQM tab
+  // without one, the team's own without the passives of gear (KQM never shows the members' own
+  // builds); Team optimize's result's builds while its attacks are shown
+  const rotationBuffs = useMemo(
+    () =>
+      mode === 'kqm'
+        ? kqmRotation
+          ? kqmBuffs
+          : kqmSwitchBuffs
+        : teamShown && resultBuffs
+          ? resultBuffs
+          : buffs,
+    [mode, kqmRotation, kqmBuffs, kqmSwitchBuffs, teamShown, resultBuffs, buffs]
   )
   // the shown builds in the Moongecko's Radiant Cocoon and Disentangled, when the run's enemy is it
   const resultCocoonSettings = useMemo(
@@ -1927,6 +1926,8 @@ export default function TeamBuildWorkspace({
         <Alert severity="error" onClose={clear}>
           {state.setRulesUnmet?.length ? (
             <SetRulesUnmet characterKeys={state.setRulesUnmet} />
+          ) : state.slotsUnfilled ? (
+            <SlotsUnfilled slots={state.slotsUnfilled} />
           ) : state.requirementsUnmet ? (
             <RequirementsUnmet
               shortfalls={state.requirementsUnmet}
@@ -1975,7 +1976,7 @@ export default function TeamBuildWorkspace({
             }
             runTeamOpt={shownTeamOpt}
             rotationTime={shownResultTime}
-            buffs={buffs}
+            buffs={resultBuffs ?? buffs}
             onField={onField}
             gear={shownSimGear}
             // (trying other equipment)
@@ -2004,7 +2005,7 @@ export default function TeamBuildWorkspace({
                   onPicks={setPicks}
                   view={pickView}
                   onView={setPickView}
-                  rotationTime={pickView?.rotationTime ?? baseResultTime}
+                  rotationTime={baseResultTime}
                   preview={refreshed}
                 />
               )
@@ -2034,6 +2035,7 @@ export default function TeamBuildWorkspace({
                       members={members.map((m) => m.characterKey)}
                       result={result.result}
                       picks={picks}
+                      shown={pickView}
                       optionsRunning={result.optionsRunning}
                       comparison={gearComparison}
                       rotationTime={baseResultTime}
@@ -2097,7 +2099,7 @@ export default function TeamBuildWorkspace({
                 members={members}
                 teamData={teamData}
                 gear={shownSimGear}
-                kqmBuffs={rotationBuffs}
+                kqmBuffs={resultBuffs ?? buffs}
                 kqmAttacks={shownTeamOpt.attacks}
                 kqmDamage={shown.after.attacks}
                 overrides={shownOverrides}

@@ -3,7 +3,9 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { IWeapon } from '@genshin-optimizer/gi/good'
 import { theme } from '@genshin-optimizer/gi/theme'
+import { randomizeArtifact } from '@genshin-optimizer/gi/util'
 import { ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -153,7 +155,7 @@ describe('UploadCard', () => {
     )
     // Toggling an import option must keep rejecting the unsupported dbVersion.
     fireEvent.click(
-      screen.getByRole('button', { name: 'Detect Updates/Dupes' })
+      screen.getByRole('checkbox', { name: 'Detect Updates/Dupes' })
     )
     await waitFor(() =>
       expect(
@@ -284,5 +286,94 @@ describe('UploadCard', () => {
     await waitFor(() => expect(onReplace).toHaveBeenCalledTimes(1))
     expect(getLatestDb().chars.get('Albedo')?.level).toBe(90)
     expect(getLatestDb().dbMeta.get().name).toBe('Big Pasted DB')
+  })
+
+  const favonius = (): IWeapon => ({
+    key: 'FavoniusSword',
+    level: 90,
+    ascension: 6,
+    refinement: 5,
+    location: '',
+    lock: false,
+  })
+  function inventory(weapons: number, artifacts: number) {
+    const db = new ArtCharDatabase(1, new SandboxStorage())
+    for (let i = 0; i < weapons; i++) db.weapons.new(favonius())
+    for (let i = 0; i < artifacts; i++) db.arts.new(randomizeArtifact())
+    return db
+  }
+  const scannerFile = (weapons: number) =>
+    JSON.stringify({
+      format: 'GOOD',
+      version: 2,
+      source: 'Irminsul',
+      weapons: Array.from({ length: weapons }, favonius),
+      artifacts: [],
+    })
+
+  it('keeps missing gear by default for a file with 6 of 555 weapons and no artifacts, with the counts at the action', async () => {
+    const { onReplace, getLatestDb } = renderUploadCard(inventory(555, 30))
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: scannerFile(6) },
+    })
+
+    await waitFor(
+      () =>
+        expect(
+          screen.getByText(
+            'Weapons not in this file: 549 of your 555 (the file has 6).'
+          )
+        ).toBeTruthy(),
+      { timeout: 10_000 }
+    )
+    const del = screen.getByRole('checkbox', {
+      name: 'Delete weapons/artifacts not in import',
+    }) as HTMLInputElement
+    expect(del.checked).toBe(false)
+    expect(
+      screen.getByText(
+        'This file has no artifacts, so your artifacts (30) are kept.'
+      )
+    ).toBeTruthy()
+    const keep = screen.getByRole('button', { name: 'Update Database' })
+    await waitFor(() =>
+      expect((keep as HTMLButtonElement).disabled).toBe(false)
+    )
+
+    fireEvent.click(del)
+    const remove = await screen.findByRole(
+      'button',
+      { name: 'Update and remove 549 weapons' },
+      { timeout: 10_000 }
+    )
+    expect(del.checked).toBe(true)
+    await waitFor(() =>
+      expect((remove as HTMLButtonElement).disabled).toBe(false)
+    )
+    fireEvent.click(remove)
+    await waitFor(() => expect(onReplace).toHaveBeenCalledTimes(1))
+    expect(getLatestDb().weapons.values).toHaveLength(6)
+    expect(getLatestDb().arts.values).toHaveLength(30)
+  })
+
+  it('still deletes by default for a full export missing a few items, and names the count on the button', async () => {
+    renderUploadCard(inventory(20, 0))
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: scannerFile(17) },
+    })
+
+    const remove = await screen.findByRole(
+      'button',
+      { name: 'Update and remove 3 weapons' },
+      { timeout: 10_000 }
+    )
+    await waitFor(() =>
+      expect((remove as HTMLButtonElement).disabled).toBe(false)
+    )
+    const del = screen.getByRole('checkbox', {
+      name: 'Delete weapons/artifacts not in import',
+    }) as HTMLInputElement
+    expect(del.checked).toBe(true)
+    expect(screen.queryByText(/not in this file/)).toBeNull()
   })
 })

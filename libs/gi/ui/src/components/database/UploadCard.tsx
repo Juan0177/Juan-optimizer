@@ -5,24 +5,23 @@ import type {
   ImportProgress,
   ImportProgressStage,
   ImportResult,
+  MergeResultCounter,
 } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import {
-  CheckBox,
-  CheckBoxOutlineBlank,
-  Close,
-  FileOpen,
-} from '@mui/icons-material'
+import { Close, FileOpen } from '@mui/icons-material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import TextSnippetIcon from '@mui/icons-material/TextSnippet'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
+  AlertTitle,
   Box,
   Button,
   CardContent,
+  Checkbox,
   CircularProgress,
   Divider,
+  FormControlLabel,
   Grid,
   IconButton,
   LinearProgress,
@@ -34,6 +33,7 @@ import type {
   ChangeEventHandler,
   ClipboardEventHandler,
   DragEventHandler,
+  ReactNode,
 } from 'react'
 import {
   useCallback,
@@ -87,6 +87,52 @@ const STAGE_DEFAULTS: Record<ImportProgressStage, string> = {
   settings: 'Finalizing settings…',
 }
 
+const removalKinds = ['weapons', 'artifacts', 'characters'] as const
+type RemovalKind = (typeof removalKinds)[number]
+type Removals = Record<RemovalKind, number>
+
+/**
+ * Per kind, the database's items the file does not have: those the update removes, or would
+ * remove with its option on (none when the file has none of the kind, or without dupe detection)
+ */
+function notInFile({
+  weapons,
+  artifacts,
+  characters,
+  keepWepArtiNotInImport,
+  keepCharNotInImport,
+  ignoreDups,
+}: ImportResult): Removals {
+  const missing = (counter: MergeResultCounter<unknown>, keep: boolean) =>
+    ignoreDups || !counter.import
+      ? 0
+      : keep
+        ? counter.notInImport
+        : counter.remove.length
+  return {
+    weapons: missing(weapons, keepWepArtiNotInImport),
+    artifacts: missing(artifacts, keepWepArtiNotInImport),
+    characters: missing(characters, keepCharNotInImport),
+  }
+}
+
+function removed(result: ImportResult): Removals {
+  const missing = notInFile(result)
+  const keepGear = result.keepWepArtiNotInImport
+  return {
+    weapons: keepGear ? 0 : missing.weapons,
+    artifacts: keepGear ? 0 : missing.artifacts,
+    characters: result.keepCharNotInImport ? 0 : missing.characters,
+  }
+}
+
+/** Gear kinds of which the file lacks more than half of the database: a partial inventory */
+function partialKinds(result: ImportResult, missing: Removals) {
+  return (['weapons', 'artifacts'] as const).filter(
+    (kind) => missing[kind] * 2 > result[kind].beforeMerge
+  )
+}
+
 export function UploadCard({
   index,
   onReplace,
@@ -133,9 +179,14 @@ export function UploadCard({
   const [committing, setCommitting] = useState<WorkProgress | null>(null)
   const [commitError, setCommitError] = useState('')
 
-  const [keepWepArtiNotInImport, setKeepWepArtiNotInImport] = useState(
-    !!initialData // juanlab: una build da gc-web non cancella il resto dell'inventario
-  )
+  /** The player's choice for this file; until then it follows the file (`partialFile`) */
+  const [delWepArtiChoice, setDelWepArtiChoice] = useState<boolean>()
+  const [partialFile, setPartialFile] = useState(false)
+  const autoWepArti = delWepArtiChoice === undefined
+  // juanlab: una build da gc-web non cancella il resto dell'inventario (finché non si sceglie)
+  const keepWepArtiNotInImport = autoWepArti
+    ? partialFile || !!initialData
+    : !delWepArtiChoice
   const [keepCharNotInImport, setKeepCharNotInImport] = useState(true)
   const [ignoreDups, setIgnoreDups] = useState(false)
 
@@ -212,6 +263,8 @@ export function UploadCard({
           return
         }
         if (!cancelled) {
+          setDelWepArtiChoice(undefined)
+          setPartialFile(false)
           setParseState({
             parsing: false,
             parsed: parsed as Parameters<ArtCharDatabase['importGOOD']>[0],
@@ -290,6 +343,14 @@ export function UploadCard({
           })
           return
         }
+        if (autoWepArti) {
+          const partial =
+            partialKinds(importResult, notInFile(importResult)).length > 0
+          if ((partial || !!initialData) !== keepWepArtiNotInImport) {
+            setPartialFile(partial)
+            return
+          }
+        }
         setImportState({
           importResult,
           importedDatabase,
@@ -313,6 +374,8 @@ export function UploadCard({
   }, [
     parsedGood,
     database,
+    autoWepArti,
+    initialData,
     keepWepArtiNotInImport,
     keepCharNotInImport,
     ignoreDups,
@@ -520,86 +583,50 @@ export function UploadCard({
             </CardThemed>
           </Grid>
         </Grid>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 1.5 }}>
-          <Tooltip
-            title={
-              <Typography>
-                {ignoreDups
-                  ? t('uploadCard.tooltip.ignoreDup')
-                  : t('uploadCard.tooltip.detectdup')}
-              </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            columnGap: 2,
+            rowGap: 0.5,
+            flexWrap: 'wrap',
+            mb: 1.5,
+          }}
+        >
+          <ImportOption
+            label={t('uploadCard.buttons.detectDups')}
+            tooltip={
+              ignoreDups
+                ? t('uploadCard.tooltip.ignoreDup')
+                : t('uploadCard.tooltip.detectdup')
             }
-            placement="top"
-            arrow
-          >
-            <Box sx={{ flexGrow: 1, flexBasis: '10em' }}>
-              <Button
-                fullWidth
-                disabled={!hasInput || isBusy}
-                color={ignoreDups ? 'primary' : 'success'}
-                onClick={() => setIgnoreDups(!ignoreDups)}
-                startIcon={ignoreDups ? <CheckBoxOutlineBlank /> : <CheckBox />}
-              >
-                {t('uploadCard.buttons.detectDups')}
-              </Button>
-            </Box>
-          </Tooltip>
-          <Tooltip
-            title={
-              <Typography>
-                {keepWepArtiNotInImport
-                  ? t('uploadCard.tooltip.keepWepArtiNotInImport')
-                  : t('uploadCard.tooltip.delWepArtiNotInImport')}
-              </Typography>
+            checked={!ignoreDups}
+            disabled={!hasInput || isBusy}
+            onChange={(checked) => setIgnoreDups(!checked)}
+          />
+          <ImportOption
+            label={t('uploadCard.buttons.delWepArtiNotInImport')}
+            tooltip={
+              keepWepArtiNotInImport
+                ? t('uploadCard.tooltip.keepWepArtiNotInImport')
+                : t('uploadCard.tooltip.delWepArtiNotInImport')
             }
-            placement="top"
-            arrow
-          >
-            <Box sx={{ flexGrow: 1, flexBasis: '10em' }}>
-              <Button
-                fullWidth
-                disabled={!hasInput || isBusy}
-                color={keepWepArtiNotInImport ? 'primary' : 'success'}
-                onClick={() =>
-                  setKeepWepArtiNotInImport(!keepWepArtiNotInImport)
-                }
-                startIcon={
-                  keepWepArtiNotInImport ? (
-                    <CheckBoxOutlineBlank />
-                  ) : (
-                    <CheckBox />
-                  )
-                }
-              >
-                {t('uploadCard.buttons.delWepArtiNotInImport')}
-              </Button>
-            </Box>
-          </Tooltip>
-          <Tooltip
-            title={
-              <Typography>
-                {keepCharNotInImport
-                  ? t('uploadCard.tooltip.keepCharNotInImport')
-                  : t('uploadCard.tooltip.delCharNotInImport')}
-              </Typography>
+            checked={!keepWepArtiNotInImport}
+            destructive
+            disabled={!hasInput || isBusy}
+            onChange={setDelWepArtiChoice}
+          />
+          <ImportOption
+            label={t('uploadCard.buttons.delCharNotInImport')}
+            tooltip={
+              keepCharNotInImport
+                ? t('uploadCard.tooltip.keepCharNotInImport')
+                : t('uploadCard.tooltip.delCharNotInImport')
             }
-            placement="top"
-            arrow
-          >
-            <Box sx={{ flexGrow: 1, flexBasis: '10em' }}>
-              <Button
-                fullWidth
-                disabled={!hasInput || isBusy}
-                color={keepCharNotInImport ? 'primary' : 'success'}
-                onClick={() => setKeepCharNotInImport(!keepCharNotInImport)}
-                startIcon={
-                  keepCharNotInImport ? <CheckBoxOutlineBlank /> : <CheckBox />
-                }
-              >
-                {t('uploadCard.buttons.delCharNotInImport')}
-              </Button>
-            </Box>
-          </Tooltip>
+            checked={!keepCharNotInImport}
+            destructive
+            disabled={!hasInput || isBusy}
+            onChange={(checked) => setKeepCharNotInImport(!checked)}
+          />
         </Box>
         {!source && (
           <>
@@ -681,12 +708,14 @@ export function UploadCard({
               importResult={importResult}
               importedDatabase={importedDatabase}
             />
+            <RemovalNotes result={importResult} />
           </Box>
         )}
       </CardContent>
       <GOUploadAction
         index={index}
         importedDatabase={importedDatabase}
+        removals={importResult && removed(importResult)}
         committing={Boolean(committing)}
         disabled={isProcessing || !importState.ready || !importedDatabase}
         onCommitProgress={setCommitting}
@@ -697,9 +726,123 @@ export function UploadCard({
   )
 }
 
+function ImportOption({
+  label,
+  tooltip,
+  checked,
+  destructive = false,
+  disabled,
+  onChange,
+}: {
+  label: ReactNode
+  tooltip: ReactNode
+  checked: boolean
+  destructive?: boolean
+  disabled: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <Tooltip title={<Typography>{tooltip}</Typography>} placement="top" arrow>
+      <FormControlLabel
+        label={label}
+        disabled={disabled}
+        control={
+          <Checkbox
+            checked={checked}
+            color={destructive ? 'error' : 'primary'}
+            onChange={(_, checked) => onChange(checked)}
+          />
+        }
+      />
+    </Tooltip>
+  )
+}
+
+/** Before the update: a file that looks partial, and kinds it has none of (always kept) */
+function RemovalNotes({ result }: { result: ImportResult }) {
+  const { t } = useTranslation('settings')
+  const missing = notInFile(result)
+  const partial = partialKinds(result, missing)
+  const emptyKinds = removalKinds.filter(
+    (kind) =>
+      !result[kind].import &&
+      result[kind].beforeMerge > 0 &&
+      (kind !== 'characters' || !result.keepCharNotInImport)
+  )
+  if (!partial.length && !emptyKinds.length) return null
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1 }}>
+      {!!partial.length && (
+        <Alert severity="warning">
+          <AlertTitle>
+            {t(
+              'uploadCard.partial.title',
+              'This file looks like only part of your inventory'
+            )}
+          </AlertTitle>
+          {partial.map((kind) => (
+            <Typography key={kind} variant="body2">
+              {kind === 'weapons'
+                ? t(
+                    'uploadCard.partial.weapons',
+                    'Weapons not in this file: {{missing, number}} of your {{total, number}} (the file has {{inFile, number}}).',
+                    {
+                      missing: missing[kind],
+                      total: result[kind].beforeMerge,
+                      inFile: result[kind].import,
+                    }
+                  )
+                : t(
+                    'uploadCard.partial.artifacts',
+                    'Artifacts not in this file: {{missing, number}} of your {{total, number}} (the file has {{inFile, number}}).',
+                    {
+                      missing: missing[kind],
+                      total: result[kind].beforeMerge,
+                      inFile: result[kind].import,
+                    }
+                  )}
+            </Typography>
+          ))}
+          <Typography variant="body2" sx={{ mt: 0.5 }}>
+            {result.keepWepArtiNotInImport
+              ? t(
+                  'uploadCard.partial.kept',
+                  'They are kept. Turn on “{{option}}” only if this file is your whole inventory.',
+                  { option: t('uploadCard.buttons.delWepArtiNotInImport') }
+                )
+              : t('uploadCard.partial.removed', 'Updating will remove them.')}
+          </Typography>
+        </Alert>
+      )}
+      {emptyKinds.map((kind) => (
+        <Alert key={kind} severity="info">
+          {kind === 'weapons'
+            ? t(
+                'uploadCard.emptyKept.weapons',
+                'This file has no weapons, so your weapons ({{count, number}}) are kept.',
+                { count: result[kind].beforeMerge }
+              )
+            : kind === 'artifacts'
+              ? t(
+                  'uploadCard.emptyKept.artifacts',
+                  'This file has no artifacts, so your artifacts ({{count, number}}) are kept.',
+                  { count: result[kind].beforeMerge }
+                )
+              : t(
+                  'uploadCard.emptyKept.characters',
+                  'This file has no characters, so your characters ({{count, number}}) are kept.',
+                  { count: result[kind].beforeMerge }
+                )}
+        </Alert>
+      ))}
+    </Box>
+  )
+}
+
 function GOUploadAction({
   index,
   importedDatabase,
+  removals,
   committing,
   disabled,
   onCommitProgress,
@@ -708,6 +851,7 @@ function GOUploadAction({
 }: {
   index: number
   importedDatabase?: ArtCharDatabase
+  removals?: Removals
   committing: boolean
   disabled: boolean
   onCommitProgress: (progress: WorkProgress | null) => void
@@ -716,7 +860,28 @@ function GOUploadAction({
 }) {
   const { databases, setDatabase } = useContext(DatabaseContext)
   const database = databases[index]
-  const { t } = useTranslation('settings')
+  const { t, i18n } = useTranslation('settings')
+  const removedItems = removalKinds
+    .filter((kind) => removals?.[kind])
+    .map((kind) =>
+      kind === 'weapons'
+        ? t('uploadCard.removeCount.weapons', {
+            count: removals!.weapons,
+            defaultValue_one: '{{count, number}} weapon',
+            defaultValue_other: '{{count, number}} weapons',
+          })
+        : kind === 'artifacts'
+          ? t('uploadCard.removeCount.artifacts', {
+              count: removals!.artifacts,
+              defaultValue_one: '{{count, number}} artifact',
+              defaultValue_other: '{{count, number}} artifacts',
+            })
+          : t('uploadCard.removeCount.characters', {
+              count: removals!.characters,
+              defaultValue_one: '{{count, number}} character',
+              defaultValue_other: '{{count, number}} characters',
+            })
+    )
   const latestDbRef = useRef(database)
   latestDbRef.current = database
   const mountedRef = useRef(true)
@@ -784,7 +949,7 @@ function GOUploadAction({
       <Divider />
       <CardContent sx={{ py: 1 }}>
         <Button
-          color={importedDatabase ? 'success' : 'error'}
+          color={importedDatabase && !removedItems.length ? 'success' : 'error'}
           disabled={disabled || committing}
           onClick={() => void replaceDB()}
           startIcon={
@@ -795,7 +960,15 @@ function GOUploadAction({
             )
           }
         >
-          <Trans t={t} i18nKey="settings:uploadCard.replaceDatabase" />
+          {removedItems.length ? (
+            t('uploadCard.replaceAndRemove', 'Update and remove {{items}}', {
+              items: new Intl.ListFormat(i18n.language, {
+                type: 'conjunction',
+              }).format(removedItems),
+            })
+          ) : (
+            <Trans t={t} i18nKey="settings:uploadCard.replaceDatabase" />
+          )}
         </Button>
       </CardContent>
     </>

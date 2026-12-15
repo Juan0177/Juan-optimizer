@@ -1,4 +1,5 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import { kqmSetsId } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   TeamOptMemberOptions,
   TeamOptOption,
@@ -65,15 +66,34 @@ function pickedSets({ set, setPair }: TeamOptSetChoice): KqmSets {
 }
 
 /**
- * The set rankings with the build the team has (found with any sets) among them when it is not 4
- * pieces of one set, best first: the best is then the build the team has, not the best 4 pieces
+ * The set rankings with the build the team has (found with any sets) among them, in place of the
+ * row of the same sets, best first: the best is then the build the team has, not the best 4
+ * pieces, and its figure the team's own, not that row's estimate
  */
-export function withFoundBuild<
-  T extends { total: number; sets: Partial<Record<string, number>> },
->(rows: readonly T[], found: T | undefined): T[] {
-  const own =
-    found && !Object.values(found.sets).some((n) => n === 4) ? [found] : []
-  return [...own, ...rows].sort((a, b) => b.total - a.total)
+export function withFoundBuild<T extends { total: number; sets: KqmSets }>(
+  rows: readonly T[],
+  found: T | undefined
+): T[] {
+  const own = found ? kqmSetsId(found.sets) : undefined
+  return [
+    ...(found ? [found] : []),
+    ...rows.filter((row) => kqmSetsId(row.sets) !== own),
+  ].sort((a, b) => b.total - a.total)
+}
+
+/**
+ * Rows with the team shown in place of its own row's estimate (`total`: the team's figure), best
+ * first. A row's figure is the run's ranking value scaled to the result's; the team shown is
+ * played with its own gear, which can move it past rows it was ranked under
+ */
+export function withShownTotal<T extends { total: number }>(
+  rows: readonly T[],
+  shown: (row: T) => boolean,
+  total: number | undefined
+): T[] {
+  return rows
+    .map((row) => (total !== undefined && shown(row) ? { ...row, total } : row))
+    .sort((a, b) => b.total - a.total)
 }
 
 /**
@@ -107,6 +127,7 @@ export function TeamOptInspector({
   /** The team with the picks (undefined: the run's) */
   view: TeamOptPickView | undefined
   onView: (view: TeamOptPickView | undefined) => void
+  /** The result's rotation time: the rows' figures are over it */
   rotationTime?: number
   preview?: TeamOptResult
 }) {
@@ -130,6 +151,11 @@ export function TeamOptInspector({
         : worked.get(session)?.get(key)?.rankings
   )
   const [pending, setPending] = useState<'figures' | 'rankings'>()
+  // (the picks' figures as soon as found: `view` follows in a transition, a render or more behind)
+  const [figures, setFigures] = useState<{
+    key: string
+    view: TeamOptPickView
+  }>()
 
   // (the page's figures follow in the background: the inspector answers first)
   const show = useCallback(
@@ -151,9 +177,13 @@ export function TeamOptInspector({
       cache.set(key, view)
       if (cache.size > 32) cache.delete(cache.keys().next().value!)
     }
+    const present = (next: TeamOptPickView) => {
+      setFigures({ key, view: next })
+      show(next)
+    }
     const hit = cache.get(key)
     if (hit) {
-      show(hit)
+      present(hit)
       if (hit.rankings) {
         setRankings(hit.rankings)
         setPending(undefined)
@@ -169,7 +199,7 @@ export function TeamOptInspector({
           onFigures: (next) => {
             if (cancelled) return
             remember(next)
-            show(next)
+            present(next)
             setPending('rankings')
           },
         })
@@ -228,27 +258,48 @@ export function TeamOptInspector({
         },
       ]
     })
-  const weapons = ranked(rankings?.weapons)
-  const total = (view ?? result).after.total
-  const setRows = ranked(rankings?.sets)
+  // (a pick's play can be longer, a Sacrificial reset: its figure over the rows' time)
+  const totalOf = ({
+    after,
+    rotationTime: time,
+  }: Pick<TeamOptPickView, 'after' | 'rotationTime'>) =>
+    rotationTime && time ? (after.total * rotationTime) / time : after.total
+  const evaluated = optimistic
+    ? undefined
+    : none
+      ? result
+      : figures?.key === key
+        ? figures.view
+        : undefined
+  const shownTotal =
+    evaluated && evaluated.weapons[characterKey] === pick.weaponId
+      ? totalOf(evaluated)
+      : undefined
+  const setKey = teamOptSetKey(pick)
+  const weapons = withShownTotal(
+    ranked(rankings?.weapons),
+    ({ option }) => option.weaponId === pick.weaponId,
+    shownTotal
+  )
+  const setRows = withShownTotal(
+    ranked(rankings?.sets),
+    ({ option }) => !!setKey && teamOptSetKey(option) === setKey,
+    shownTotal
+  )
   const found =
-    rankings && !teamOptSetKey(pick)
+    rankings && !setKey
       ? ranked([
           {
             weaponId: pick.weaponId,
             artifactIds: (view ?? result).builds[characterKey] as
               | TeamOptOption['artifactIds']
               | undefined,
-            value: (rankings.best * total) / result.after.total,
+            value:
+              (rankings.best * totalOf(view ?? result)) / result.after.total,
           },
         ])[0]
       : undefined
-  const represented =
-    found &&
-    setRows.some(({ option }) =>
-      option.setPair?.every((key) => found.sets[key] === 2)
-    )
-  const sets = withFoundBuild(setRows, represented ? undefined : found)
+  const sets = withFoundBuild(setRows, found)
   const busy = !!pending || (!rankings && optionsRunning)
   const changed = !!picks[characterKey]
   const shortfalls =
@@ -501,20 +552,28 @@ export function TeamOptInspector({
 
       {/* the rankings: weapons and sets side by side (one under the other when narrow) */}
       {rankings ? (
-        <Box
-          aria-busy={busy}
-          sx={{
-            display: 'grid',
-            gap: 1.5,
-            alignItems: 'start',
-            '@container (min-width: 900px)': {
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            },
-          }}
-        >
-          {column('weapons')}
-          {column('sets')}
-        </Box>
+        <>
+          <Box
+            aria-busy={busy}
+            sx={{
+              display: 'grid',
+              gap: 1.5,
+              alignItems: 'start',
+              '@container (min-width: 900px)': {
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              },
+            }}
+          >
+            {column('weapons')}
+            {column('sets')}
+          </Box>
+          <Typography sx={{ ...type.label, px: 0.5, mt: -0.5 }}>
+            {t(
+              'teamOpt.inspect.estimates',
+              'Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down.'
+            )}
+          </Typography>
+        </>
       ) : (
         <Box
           aria-busy={busy}

@@ -537,11 +537,21 @@ export function teamRotationEnergy(
       )
 }
 
-/** `teamRotationEnergy`, including the sampled timelines and cadence search, in the preview worker */
+/**
+ * `teamRotationEnergy`, including the sampled timelines and cadence search, in the preview worker;
+ * with the rotation's length with Sacrificial Skill resets when they change it
+ */
 export async function teamRotationEnergyAsync(
   args: TeamRotationEnergyArgs,
   isCancelled: () => boolean
-): Promise<{ energy: RotationEnergy; rotationTime: number } | undefined> {
+): Promise<
+  | {
+      energy: RotationEnergy
+      rotationTime: number
+      sacrificialRotationTime?: number
+    }
+  | undefined
+> {
   const playArgs = teamEnergyPlay(args, args.burstEvery)
   return playArgs && previewMeasurement(playArgs, args.fixed, isCancelled)
 }

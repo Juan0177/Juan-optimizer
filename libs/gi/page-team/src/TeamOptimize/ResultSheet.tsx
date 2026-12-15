@@ -39,6 +39,7 @@ import {
   renderKqmCard,
   SheetThemePicker,
   safeName,
+  tcPieces,
   useSheetTheme,
   WeaponDetails,
   WeaponName,
@@ -67,7 +68,6 @@ import { rotationTurns } from './KqmShareMenu'
 import { betaOf, shareStamp } from './kqmTeamCard'
 import { memberLevel, NewDot } from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
-import { tcPieces } from './TcBuildGear'
 import { focusSx, numSx, pieceCaptionSx } from './ui'
 
 /** The sheet's grid lines, and a cell's surface tinted toward a color */

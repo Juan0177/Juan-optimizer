@@ -3,6 +3,7 @@ import type {
   ArtifactSetKey,
   ArtifactSlotKey,
   CharacterKey,
+  MainStatKey,
 } from '@genshin-optimizer/gi/consts'
 import type {
   ArtSetExclusion,
@@ -306,6 +307,36 @@ export class TeamOptSetRulesUnmet extends Error {
   constructor(readonly characterKeys: CharacterKey[]) {
     super(
       `No build of the artifacts they may use keeps to the allowed sets of ${characterKeys.join(', ')}`
+    )
+  }
+}
+
+/** A slot no artifact an optimized member may use fills: what a piece of it must be */
+export interface TeamOptEmptySlot {
+  slotKey: ArtifactSlotKey
+  /** The main stats its Optimize tab allows in the slot (absent: any) */
+  mainStatKeys?: MainStatKey[]
+  /** The artifact levels the run takes */
+  levelLow: number
+  levelHigh: number
+  /** Pieces qualify, but every one is in another member's build */
+  held?: true
+}
+
+/**
+ * Optimized members with a slot no artifact they may use fills, though the inventory has pieces of
+ * it: no result (its build would leave the slot empty)
+ */
+export class TeamOptSlotsUnfilled extends Error {
+  constructor(
+    readonly slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+  ) {
+    super(
+      `No artifact they may use fills ${Object.entries(slots)
+        .map(
+          ([ck, empty]) => `${ck}'s ${empty?.map((s) => s.slotKey).join(', ')}`
+        )
+        .join('; ')}`
     )
   }
 }
