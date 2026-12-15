@@ -10,13 +10,21 @@ import {
 import { teamOptPool } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
-import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  MainStatKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   artSlotMainKeys,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { StatFilters, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  StatFilters,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import type { TeamCharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
   TeamCharacterContext,
@@ -204,28 +212,11 @@ export function RunDialog({
   const eligible = toOptimize.every(
     (member) => !!pools[member.characterKey]?.size
   )
-  const weaponCounts = useMemo(() => {
-    if (!teamOpt.optimizeWeapons) return {}
-    const taken = new Set(
-      members
-        .filter((member) => !toOptimize.includes(member))
-        .map((member) => member.weaponId)
-    )
-    return Object.fromEntries(
-      toOptimize.map((member) => [
-        member.characterKey,
-        teamOptWeaponCandidates(
-          database,
-          member,
-          member.weaponId,
-          teamOpt,
-          locations,
-          taken
-        ).length,
-      ])
-    )
+  const weaponCounts = useMemo(
+    () => otherWeaponCounts(database, members, toOptimize, teamOpt, locations),
     // A weapon can be added or edited from inside the chooser.
-  }, [database, inventoryWeapons, locations, members, teamOpt, toOptimize])
+    [database, inventoryWeapons, locations, members, teamOpt, toOptimize]
+  )
   const asItIs = !!evaluateOnly && !toOptimize.length
   const energy = useTeamEnergy(teamId, members, teamOpt, setTeamOpt)
   const canStart =
@@ -495,6 +486,38 @@ export function RunDialog({
         <TeamEnergyDrawer members={members} energy={energy} />
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/**
+ * Per optimized member, the weapons a run may give it besides its own (with none, it keeps its
+ * own); none with weapons off
+ */
+export function otherWeaponCounts(
+  database: ArtCharDatabase,
+  members: readonly TeamOptMember[],
+  toOptimize: readonly TeamOptMember[],
+  teamOpt: TeamOpt,
+  locations: ReadonlySet<string>
+): Partial<Record<CharacterKey, number>> {
+  if (!teamOpt.optimizeWeapons) return {}
+  const taken = new Set(
+    members
+      .filter((member) => !toOptimize.includes(member))
+      .map((member) => member.weaponId)
+  )
+  return Object.fromEntries(
+    toOptimize.map((member) => [
+      member.characterKey,
+      teamOptWeaponCandidates(
+        database,
+        member,
+        member.weaponId,
+        teamOpt,
+        locations,
+        taken
+      ).filter((weapon) => weapon.id !== member.weaponId).length,
+    ])
   )
 }
 
@@ -793,13 +816,7 @@ function MemberRunRow({
               </Box>
               {meta}
               {!kept && weaponCount !== undefined && (
-                <Box component="span" sx={{ display: 'block' }}>
-                  {t(
-                    'teamOpt.runDialog.weaponCandidates',
-                    '{{count}} weapon candidates at start',
-                    { count: weaponCount }
-                  )}
-                </Box>
+                <WeaponCandidates count={weaponCount} />
               )}
             </Typography>
           </Box>
@@ -945,6 +962,25 @@ function MemberRunRow({
           onClose={() => setSettings(undefined)}
         />
       )}
+    </Box>
+  )
+}
+
+/** The weapons a run may give a member besides its own (with none, it keeps its own) */
+export function WeaponCandidates({ count }: { count: number }) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box component="span" sx={{ display: 'block' }}>
+      {count
+        ? t('teamOpt.runDialog.otherWeapons', {
+            defaultValue_one: '{{count}} other weapon to try',
+            defaultValue_other: '{{count}} other weapons to try',
+            count,
+          })
+        : t(
+            'teamOpt.runDialog.keepsWeapon',
+            'Keeps its own weapon: no other to try'
+          )}
     </Box>
   )
 }

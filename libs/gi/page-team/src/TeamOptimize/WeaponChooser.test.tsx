@@ -12,6 +12,7 @@ import type {
   ICachedWeapon,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
+import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -23,7 +24,17 @@ import {
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WeaponCalcEnergyConfig } from './WeaponChooser'
-import { isDefaultVisibleWeapon, WeaponGroup } from './WeaponChooser'
+import {
+  isDefaultVisibleWeapon,
+  WeaponGroup,
+  WeaponSettings,
+} from './WeaponChooser'
+
+const inventory = vi.hoisted(() => ({ weapons: [] as unknown[] }))
+vi.mock('@genshin-optimizer/common/database-ui', () => ({
+  useDataManagerValues: () => inventory.weapons,
+  useDataManagerEntries: () => [],
+}))
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({}),
@@ -436,5 +447,36 @@ describe('isDefaultVisibleWeapon', () => {
     expect(
       isWeaponGloballyExcluded(high4, { excludedWeapons: ['w_hi4'] })
     ).toBe(true)
+  })
+})
+
+describe('Weapons too tile', () => {
+  const tile = (weapons: ICachedWeapon[]) => {
+    inventory.weapons = weapons
+    render(
+      <ThemeProvider theme={theme}>
+        <WeaponSettings
+          members={swordMembers}
+          teamData={undefined}
+          teamOpt={{ ...initTeamOpt(), optimizeWeapons: true }}
+          setTeamOpt={() => {}}
+        />
+      </ThemeProvider>
+    )
+    return screen.getByRole('button', { name: 'Weapons to choose from' })
+      .textContent
+  }
+
+  it('says each member keeps its own weapon when none is ticked, not 0/0 (audit: starter weapons only)', () => {
+    expect(
+      tile([
+        { ...sword('w_dull', 'DullBlade'), level: 1, location: 'Skirk' },
+        { ...sword('w_silver', 'SilverSword'), level: 1, location: 'Furina' },
+      ])
+    ).toContain('None ticked: own weapons kept')
+  })
+
+  it('counts the ticked weapons when there are some', () => {
+    expect(tile(swords)).toContain('3/3 weapons')
   })
 })

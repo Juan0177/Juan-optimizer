@@ -292,7 +292,14 @@ export function WeaponSettings({
           teamOpt.optimizeWeapons && (
             <Tooltip
               arrow
-              title={t('teamOpt.weapons.title', 'Weapons to choose from')}
+              title={
+                allowed
+                  ? t('teamOpt.weapons.title', 'Weapons to choose from')
+                  : t(
+                      'teamOpt.weapons.noneTip',
+                      'No weapon is ticked, so each member keeps its own. Weapons below level 70 and 1–3★ ones are hidden until you show them.'
+                    )
+              }
             >
               <span style={{ display: 'inline-flex' }}>
                 <TileAction
@@ -307,11 +314,16 @@ export function WeaponSettings({
                     'Weapons to choose from'
                   )}
                 >
-                  {t('teamOpt.weapons.count', {
-                    defaultValue: '{{allowed}}/{{total}} weapons',
-                    allowed,
-                    total,
-                  })}
+                  {allowed
+                    ? t('teamOpt.weapons.count', {
+                        defaultValue: '{{allowed}}/{{total}} weapons',
+                        allowed,
+                        total,
+                      })
+                    : t(
+                        'teamOpt.weapons.countNone',
+                        'None ticked: own weapons kept'
+                      )}
                 </TileAction>
               </span>
             </Tooltip>
