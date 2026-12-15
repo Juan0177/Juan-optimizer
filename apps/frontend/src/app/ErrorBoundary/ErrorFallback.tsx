@@ -17,6 +17,7 @@ import {
   Stack,
   StyledEngineProvider,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,6 +33,7 @@ export function ErrorFallback({
   componentStack?: string
 }) {
   const { t } = useTranslation('page_error')
+  const narrow = useMediaQuery(theme.breakpoints.down('md'), { noSsr: true })
   useEffect(() => {
     document.title = 'ERROR'
   }, [])
@@ -111,11 +113,20 @@ export function ErrorFallback({
                       <li>{t`report.2`}</li>
                     </Typography>
                   </ul>
+                  {narrow && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<RefreshIcon />}
+                      onClick={() => document.location.reload()}
+                    >{t`refresh`}</Button>
+                  )}
                 </CardContent>
-                <Stack p={1}>
-                  <Box component="img" src={SpaghettiCode} maxWidth={400} />
-                  <Typography fontStyle="italic">{t`caption`}</Typography>
-                </Stack>
+                {!narrow && (
+                  <Stack p={1}>
+                    <Box component="img" src={SpaghettiCode} maxWidth={400} />
+                    <Typography fontStyle="italic">{t`caption`}</Typography>
+                  </Stack>
+                )}
               </Box>
               <CardContent sx={{ gap: 2, p: 0 }}>
                 <Box p={2} pb={0}>
