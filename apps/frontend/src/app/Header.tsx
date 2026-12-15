@@ -1,14 +1,15 @@
-import {
-  useDataManagerKeys,
-  useDataManagerValues,
-} from '@genshin-optimizer/common/database-ui'
+import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
 import {
   isPlainLeftClick,
   useOptimisticValue,
 } from '@genshin-optimizer/common/ui'
 import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import {
+  useDatabase,
+  useDBMeta,
+  useTeamCounts,
+} from '@genshin-optimizer/gi/db-ui'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
 import ArticleIcon from '@mui/icons-material/Article'
@@ -160,12 +161,8 @@ function CharacterCount() {
   return <NavCount count={useDataManagerKeys(database.chars).length} />
 }
 function TeamCount() {
-  const database = useDatabase()
-  useDataManagerValues(database.teams)
-  const count = database.teams.keys.filter(
-    (id) => !database.teams.isHiddenVersion(id)
-  ).length
-  return <NavCount count={count} />
+  const { teams } = useTeamCounts(useDatabase())
+  return <NavCount count={teams} />
 }
 function WeaponCount() {
   const database = useDatabase()

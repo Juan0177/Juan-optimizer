@@ -9,6 +9,8 @@
     "arts": "Artifacts:",
     "weapons": "Weapons:",
     "teams": "Teams:",
+    "teamVersions_one": "+ {{count}} version",
+    "teamVersions_other": "+ {{count}} versions",
     "loadouts": "Loadouts:",
     "builds": "Builds: ",
     "buildTcs": "TC Builds: ",
