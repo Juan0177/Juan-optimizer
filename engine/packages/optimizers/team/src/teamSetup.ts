@@ -681,8 +681,7 @@ export function createTeamSetup({
       {},
       shouldFold
     )
-    // constraints that do not depend on this member are what they are: nothing to optimize (a
-    // teammate's that its build moves stay, with whose they are)
+    // constraints its build can't move: nothing to optimize (a teammate's keeps its owner)
     const constraints = nodes.constraints
       .filter(({ value }) => value.operation !== 'const')
       .map(({ characterKey, value, min, path }) => ({
@@ -757,6 +756,7 @@ export function createTeamSetup({
     members,
     optConfigs,
     order,
+    playKeyIn,
     problemIn,
     requirementsFor,
     settledIn,
