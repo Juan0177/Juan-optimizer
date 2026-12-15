@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.90.1",
+    "date": "2026-12-15",
+    "fixed": [
+      "Team optimize and KQM no longer apply a character page's reaction (Vaporize, Melt, Spread or Aggravate) to rotation hits that did not react: every such hit of that member was counted as reacting. Teams with a reaction set on a member's page now show lower, correct DPS."
+    ]
+  },
+  {
+    "version": "1.90.0",
+    "date": "2026-12-14",
+    "new": [
+      "The hit download has a \"From teammates\" column: what each other member, their weapon or set, and the elemental resonance add to the hit, with the amount (\"Enemy Cryo DMG RES (Vodyanitsa) -30%\"), passives included, as the hit's stats show them."
+    ],
+    "improved": [
+      "The investment comparison names who misses a requirement: \"ER unmet: Sandrone, Alyosha\" instead of only \"ER unmet\"."
+    ],
+    "fixed": [
+      "The investment comparison no longer marks upgrades \"ER unmet\" that meet every requirement: an upgrade that plays the rotation again counted its Favonius hits at 50% CRIT Rate instead of the builds' own, so teammates with Favonius weapons seemed to need more ER."
+    ]
+  },
+  {
     "version": "1.89.0",
     "date": "2026-12-14",
     "improved": [

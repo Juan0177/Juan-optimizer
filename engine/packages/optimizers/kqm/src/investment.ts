@@ -1,6 +1,7 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
+  energyMethod,
   isCalcEnergyWeapon,
   isFavonius,
   type RotationEnergy,
@@ -24,16 +25,19 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import {
   type CharacterOverride,
+  favoniusHolders,
   type KqmPlayed,
   type RunAttackState,
   rotationCalculation,
   simTeamOf,
+  type TeamDataOverrides,
   tabStartHp,
   teamOptBonusStats,
   teamOptMembers,
   teamRuleConditionals,
   teamStatFilters,
   withAttackStates,
+  withFavoniusCrit,
   writtenKqmReplay,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
@@ -50,6 +54,7 @@ import type {
   ICachedWeapon,
   StatFilters,
   TeamOpt,
+  TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { optimizeTeamKqm } from './kqm'
@@ -158,6 +163,8 @@ export interface InvestResult {
   seconds?: number
   builds: Partial<Record<CharacterKey, KqmBuild>>
   unmet?: boolean
+  /** Who misses a requirement (ER or another stat target) */
+  unmetMembers?: CharacterKey[]
   autoRotation?: string
 }
 
@@ -494,10 +501,14 @@ async function runKqmInvestJob(
     isCancelled,
   })
   if (!found || isCancelled()) return undefined
-  const unmet =
-    Object.values(found.energyRecharge).some(
-      (er) => !!er && er.value + 1e-6 < er.minimum
-    ) || Object.values(found.after.unmet).some((u) => !!u?.length)
+  const shortOfEr = (ck: CharacterKey) => {
+    const er = found.energyRecharge[ck]
+    return !!er && er.value + 1e-6 < er.minimum
+  }
+  const unmetMembers = memberKeys.filter(
+    (ck) => shortOfEr(ck) || !!found.after.unmet[ck]?.length
+  )
+  const unmet = unmetMembers.length > 0
   return {
     team: found.after.total,
     members: found.after.members,
@@ -505,7 +516,61 @@ async function runKqmInvestJob(
       found.played?.rotationTime ?? teamOpt.rotationTime ?? setup.rotationTime,
     builds: found.builds,
     unmet,
+    ...(unmet && { unmetMembers }),
   }
+}
+
+/**
+ * The ER calculator an upgrade is judged with: synced to its constellations and rotation time,
+ * with the rotation's Energy when it was played again. A replay's hits have CRIT contexts of their
+ * own, so its Favonius hits' chances are worked out again for the builds evaluated: the saved
+ * ones are keyed by the earlier play's, and a hit without one counts as 50%.
+ */
+export function investmentCalculator(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  calculator: TeamOptEnergyCalculator,
+  {
+    memberKeys,
+    onField,
+    constellations,
+    rotationTime,
+    playedEnergy,
+    overrides,
+  }: {
+    memberKeys: CharacterKey[]
+    onField: CharacterKey
+    constellations: Partial<Record<CharacterKey, number>>
+    rotationTime: number
+    playedEnergy?: RotationEnergy
+    overrides: TeamDataOverrides
+  }
+): TeamOptEnergyCalculator {
+  const synced = syncEnergyCalculator(
+    memberKeys,
+    calculator,
+    rotationTime,
+    onField,
+    constellations
+  )
+  const next = {
+    ...(playedEnergy
+      ? withRotationEnergy(synced, memberKeys, playedEnergy)
+      : upgradeConstellationModes(synced, memberKeys, constellations)),
+    rotationTime,
+  }
+  if (!playedEnergy || energyMethod(next) !== 'timed') return next
+  const holders = favoniusHolders(
+    Object.fromEntries(
+      memberKeys.map((ck) => [
+        ck,
+        overrides.weapons?.[ck]?.key ??
+          database.weapons.get(database.chars.get(ck)?.equippedWeapon)?.key,
+      ])
+    )
+  )
+  return withFavoniusCrit(database, teamId, gender, next, holders, overrides)
 }
 
 function runInventoryInvestJob(
@@ -582,6 +647,13 @@ function runInventoryInvestJob(
   }
 
   const bonusStats = teamOptBonusStats(teamOpt, memberKeys)
+  const overrides = {
+    arts,
+    weapons,
+    characters,
+    mainStatAssumptionLevel,
+    bonusStats,
+  }
   // (as the result played them over its `rotationTime`: its weapons may play differently)
   let attacks = result.attacks ?? teamOpt.attacks
   let seconds = result.rotationTime ?? teamOpt.rotationTime
@@ -633,13 +705,6 @@ function runInventoryInvestJob(
         includeEnergy: useCalc,
       })
       if (replay) {
-        const overrides = {
-          arts,
-          weapons,
-          characters,
-          mainStatAssumptionLevel,
-          bonusStats,
-        }
         // (heals, HP and the kits' other calculations with the gear and constellations evaluated)
         const calculate = rotationCalculation(
           database,
@@ -674,22 +739,26 @@ function runInventoryInvestJob(
       ...simTeam.constellations,
       ...cons,
     }
-    const calcTime =
-      energyRotationTime ?? seconds ?? teamOpt.energyCalculator.rotationTime
-    const synced = syncEnergyCalculator(
-      memberKeys,
-      teamOpt.energyCalculator,
-      calcTime,
-      teamOpt.onField ?? memberKeys[0],
-      teamConstellations
-    )
-    const nextCalc = {
-      ...(playedEnergy
-        ? withRotationEnergy(synced, memberKeys, playedEnergy)
-        : upgradeConstellationModes(synced, memberKeys, teamConstellations)),
-      rotationTime: calcTime,
+    effectiveTeamOpt = {
+      ...teamOpt,
+      energyCalculator: investmentCalculator(
+        database,
+        teamId,
+        gender,
+        teamOpt.energyCalculator,
+        {
+          memberKeys,
+          onField: teamOpt.onField ?? memberKeys[0],
+          constellations: teamConstellations,
+          rotationTime:
+            energyRotationTime ??
+            seconds ??
+            teamOpt.energyCalculator.rotationTime,
+          playedEnergy,
+          overrides,
+        }
+      ),
     }
-    effectiveTeamOpt = { ...teamOpt, energyCalculator: nextCalc }
   }
   const statFilters = teamStatFilters(
     baseStatFilters,
@@ -711,12 +780,14 @@ function runInventoryInvestJob(
     extraConditionals,
   })
   if (!evaluated) return undefined
-  const unmet = Object.values(evaluated.unmet).some((u) => !!u?.length)
+  const unmetMembers = memberKeys.filter((ck) => !!evaluated.unmet[ck]?.length)
+  const unmet = unmetMembers.length > 0
   return {
     team: evaluated.total,
     members: evaluated.members,
     seconds,
     builds: {},
     unmet,
+    ...(unmet && { unmetMembers }),
   }
 }

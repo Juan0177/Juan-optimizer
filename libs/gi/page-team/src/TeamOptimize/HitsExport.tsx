@@ -8,13 +8,16 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSetKeys,
+  allCharacterSheetKeys,
+  allWeaponKeys,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { yieldTask } from '@genshin-optimizer/gi/solver'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import type { UIData } from '@genshin-optimizer/gi/uidata'
+import { GetCalcDisplay } from '@genshin-optimizer/gi/ui'
+import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { input, type NumNode } from '@genshin-optimizer/gi/wr'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
@@ -44,6 +47,7 @@ import {
   hitsMarkdown,
   playRotations,
 } from './hitsTable'
+import { teammateTerms } from './hitTeammates'
 import { damagingHits, measuredPlay, measuredRange } from './timelineModel'
 import { focusSx, quickSx, tokens } from './ui'
 import { useTeamOpt } from './useTeamOpt'
@@ -150,6 +154,22 @@ export function readHitStats(target: UIData, hit: SimHit): HitStats {
     defMulti: get(ENEMY['def']),
     dmgTaken: get(ENEMY['dmgTakenMulti']),
   }
+}
+
+/** Where a stat's term comes from, as the hit's stats show it: " (Bennett)", " (The Catch)" */
+export function sourceText(source: string | undefined, tr: Translator) {
+  if (!source) return ''
+  if (source === 'resonance') return ' (Elemental Resonance)'
+  if (source === 'reaction') return ' (Reaction)'
+  const ns = (allArtifactSetKeys as readonly string[]).includes(source)
+    ? 'artifactNames_gen'
+    : (allWeaponKeys as readonly string[]).includes(source)
+      ? 'weaponNames_gen'
+      : (allCharacterSheetKeys as readonly string[]).includes(source)
+        ? 'charNames_gen'
+        : undefined
+  const text = ns && tr(`${ns}:${source}`)
+  return text ? ` (${text})` : ''
 }
 
 /** A timed buff as its owner sets it during an attack */
@@ -282,6 +302,7 @@ export function HitsExportButton({
       { normal: number; crit: number; average: number }
     >()
     const memberData = new Map<CharacterKey, UIData>()
+    const fromTeammates = new Map<TeamOptAttack, CalcResult[]>()
     let done = 0
     for (const hit of damagingHits(sim)) {
       const found = figures.attackOf?.(hit)
@@ -299,6 +320,11 @@ export function HitsExportButton({
       const average = hitData?.hit?.value
       if (hitData?.rolls && typeof average === 'number')
         rolls.set(found.attack, { ...hitData.rolls, average })
+      if (hitData?.hit)
+        fromTeammates.set(
+          found.attack,
+          teammateTerms(hitData.hit, found.characterKey)
+        )
       if (hitData && !memberData.has(found.characterKey))
         memberData.set(found.characterKey, hitData.target)
       if (++done % 6 === 0) await yieldTask()
@@ -324,6 +350,10 @@ export function HitsExportButton({
         textNamespaces(describeTimed(ref, st.value, teamData).name, namespaces)
       }
     for (const ck of keys) namespaces.add(`char_${ck}_gen`)
+    namespaces.add('charNames_gen')
+    for (const terms of fromTeammates.values())
+      for (const term of terms)
+        textNamespaces(GetCalcDisplay(term).name, namespaces)
     await i18n.loadNamespaces([...namespaces]).catch(() => undefined)
     const tr: Translator = (key, values) =>
       i18n.t(key, { ...values, defaultValue: '' }) as string
@@ -343,6 +373,16 @@ export function HitsExportButton({
         (figures.attackOf?.(hit)?.attack.states ?? []).flatMap(
           (state) => buffName(state) ?? []
         ),
+      teammatesOf: (hit) => {
+        const found = figures.attackOf?.(hit)
+        return (found ? (fromTeammates.get(found.attack) ?? []) : []).map(
+          (term) => {
+            const display = GetCalcDisplay(term)
+            const name = nodeText(display.name, tr).trim()
+            return `${name}${sourceText(term.info.source, tr)} ${display.valueString}`
+          }
+        )
+      },
       statsOf: (hit) => {
         const found = figures.attackOf?.(hit)
         const target = found && data.get(found.attack)

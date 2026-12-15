@@ -140,6 +140,38 @@
     },
     "entries": [
       {
+        "date": "2026-12-15",
+        "title": "Aggiornamento a Stellar Optimizer 1.90.1",
+        "summary": "Arriva Stellar Optimizer 1.90.1: Ottimizza squadra e KQM non applicano più la reazione della pagina del personaggio ai colpi che non reagiscono, il confronto degli investimenti dice chi non raggiunge un requisito e il download dei colpi elenca cosa aggiunge ogni compagno.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Il **download dei colpi** ha la colonna «From teammates»: cosa aggiungono al colpo gli altri membri, le loro armi e i set e la risonanza elementale, con il valore (per esempio «Enemy Cryo DMG RES (Vodyanitsa) -30%»), abilità passive comprese, come le mostrano le statistiche del colpo."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Il **confronto degli investimenti** dice chi non raggiunge un requisito: «ER non raggiunta: Sandrone, Alyosha» invece del solo «ER non raggiunta»."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Ottimizza squadra e KQM non applicano più la reazione impostata nella pagina del personaggio (Vaporizzazione, Fusione, Diffusione o Aggravamento) ai colpi della rotazione che non reagiscono: prima ogni colpo di quel membro contava come reazione. Le squadre con una reazione impostata nella pagina di un membro ora mostrano DPS più bassi e corretti.",
+              "Il confronto degli investimenti non segna più «ER non raggiunta» sui potenziamenti che soddisfano tutti i requisiti: rigiocando la rotazione contava i colpi Favonius al 50% di Tasso CRIT invece che al CRIT delle build, e i compagni con armi Favonius sembravano aver bisogno di più ER."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nomi di chi non raggiunge un requisito si aggiungono al testo italiano già presente e il DPS del confronto resta nel formato numerico italiano; le intestazioni dentro i file scaricati restano in inglese come in Stellar (nessun testo nuovo da tradurre)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-14",
         "title": "Aggiornamento a Stellar Optimizer 1.89.0",
         "summary": "Arriva Stellar Optimizer 1.89.0: i backup del database pesano circa un quinto, il download dei colpi ha le colonne del danno senza e con CRIT, e l'importazione da gcsim e la ricerca delle rotazioni sono più precise.",

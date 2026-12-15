@@ -47,6 +47,8 @@ const rows = () =>
     name: (ck) => ck,
     damage: (h) => (h.label === 'Overloaded' ? 500 : 100 * (h.weight ?? 1)),
     buffsOf: (h) => (h.t === 700 ? ['Bennett: Inspiration Field'] : []),
+    teammatesOf: (h) =>
+      h.t === 700 ? ['ATK (Bennett) 1,203', 'Pyro RES (Bennett) -15%'] : [],
     // (one hit: 80 without a CRIT, 200 with one, 100 on average; the Overloaded cannot CRIT)
     rollsOf: (h) =>
       h.label === 'Overloaded'
@@ -113,7 +115,7 @@ describe('the timeline’s hits as rows', () => {
       ',Hits,Average damage,Non-CRIT damage,CRIT damage,Average damage so far,'
     )
     expect(lines[3]).toBe(
-      '11.67,700,2,yes,0.67,Xiangling,"Guoba, ""big"" hit",Elemental Skill,Pyro,Vaporize,Bennett,1.5,150,120,300,350,10000,2000,700,96,100.0,5.0,50.0,46.6,0.900,0.487,1.000,Bennett: Inspiration Field'
+      '11.67,700,2,yes,0.67,Xiangling,"Guoba, ""big"" hit",Elemental Skill,Pyro,Vaporize,Bennett,1.5,150,120,300,350,10000,2000,700,96,100.0,5.0,50.0,46.6,0.900,0.487,1.000,Bennett: Inspiration Field,"ATK (Bennett) 1,203; Pyro RES (Bennett) -15%"'
     )
   })
 
