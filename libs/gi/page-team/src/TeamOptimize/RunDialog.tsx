@@ -828,6 +828,7 @@ function MemberRunRow({
                 <CellLabel>{t('teamOpt.member.sets', 'Sets')}</CellLabel>
                 <RequirementTag
                   req={sets}
+                  characterName={characterName}
                   onClick={() => setSettings('sets')}
                 />
               </Box>
@@ -839,6 +840,7 @@ function MemberRunRow({
                 </CellLabel>
                 <RequirementTag
                   req={effects}
+                  characterName={characterName}
                   onClick={() => setSettings('sets')}
                 />
               </Box>

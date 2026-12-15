@@ -19,6 +19,7 @@ import {
   RequirementsButton,
   WeaponCandidates,
 } from './RunDialog'
+import { RequirementTag } from './TeamOptSettings'
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -166,4 +167,57 @@ it('counts only the weapons a run may give a member besides the one it holds (au
       new Set()
     )
   ).toEqual({})
+})
+
+it('draws a member’s sets and set effects as buttons named for that member, keeping the count (audit: the count was the only editor)', async () => {
+  const onClick = vi.fn()
+  render(
+    <>
+      <RequirementTag
+        req={
+          {
+            key: 'sets',
+            kind: 'sets',
+            allowed4: 7,
+            total: 61,
+            allowed: Array.from({ length: 7 }, (_, i) => [`Set${i}`, [2, 4]]),
+            excluded: Array.from({ length: 54 }, (_, i) => [
+              `Other${i}`,
+              [2, 4],
+            ]),
+          } as never
+        }
+        characterName="Xilonen"
+        onClick={onClick}
+      />
+      <RequirementTag
+        req={{
+          key: 'effects',
+          kind: 'effects',
+          sets: ['Instructor'],
+        }}
+        characterName="Xilonen"
+        onClick={onClick}
+      />
+    </>
+  )
+  const sets = screen.getByRole('button', {
+    name: 'Edit sets for Xilonen: 7 of 61 allowed',
+  })
+  expect(sets.textContent).toContain('7/61 sets')
+  expect(sets.getAttribute('aria-haspopup')).toBe('dialog')
+  fireEvent.click(sets)
+  expect(onClick).toHaveBeenCalledTimes(1)
+  const effects = screen.getByRole('button', {
+    name: 'Set effects for Xilonen: 1 effect on',
+  })
+  expect(effects.getAttribute('aria-haspopup')).toBe('dialog')
+  // (hovered, the list of sets describes it: the name stays)
+  fireEvent.mouseOver(sets)
+  await screen.findByRole('tooltip')
+  expect(
+    screen.getByRole('button', {
+      name: 'Edit sets for Xilonen: 7 of 61 allowed',
+    })
+  ).toBe(sets)
 })
