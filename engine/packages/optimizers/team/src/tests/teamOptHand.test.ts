@@ -42,6 +42,7 @@ import { transformativeReactionLevelMultipliers } from '@genshin-optimizer/gi/ke
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precompute } from '@genshin-optimizer/gi/wr'
 import { evaluateTeamRotation, teamOptArtValues } from '../evaluate'
+import { createRunFailures } from '../runFailures'
 import { teamSensitivity } from '../sensitivity'
 import { meetsSetRules } from '../setRules'
 import { optimizeTeam } from '../solve'
@@ -51,6 +52,7 @@ import {
   TeamOptSetRulesUnmet,
   TeamOptSlotsUnfilled,
 } from '../solveTypes'
+import { createTeamSetup } from '../teamSetup'
 
 const LEVEL_90 = 1446.8535
 const OVERLOADED = 2.75
@@ -933,5 +935,141 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
       5
     )
     expect(result.builds[xiangling]?.sands).toBeUndefined()
+  })
+
+  // (Xiangling's pieces have no Energy Recharge: 100%)
+  const xianglingBelow = [{ path: ['basic', 'enerRech_'], min: 1.5, value: 1 }]
+
+  it('names a kept teammate below her own minimum too when Fischl misses hers (audit: only the optimized member was named)', async () => {
+    const { database, teamId, settings } = erTeam()
+    settings(fischl, { er: 150, sands: ['def_'] })
+    settings(xiangling, { er: 150, sets: false })
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptRequirementsUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not the unmet minimums`
+      )
+    expect(Object.keys(error.shortfalls)).toEqual([fischl])
+    expect(error.kept).toEqual({ [xiangling]: xianglingBelow })
+  })
+
+  it('names a kept teammate below her own minimum beside Fischl’s sets', async () => {
+    const { database, teamId, set, settings } = erTeam()
+    database.arts.remove(set.circlet)
+    settings(fischl, { er: 150, sands: ['def_'] })
+    settings(xiangling, { er: 150, sets: false })
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptSetRulesUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her set rules`
+      )
+    expect(error.characterKeys).toEqual([fischl])
+    expect(error.kept).toEqual({ [xiangling]: xianglingBelow })
+  })
+
+  it('names a kept teammate below her own minimum when Fischl’s is out of any build’s reach', async () => {
+    const { database, teamId, settings } = erTeam()
+    settings(fischl, { er: 200, sands: ['def_'] })
+    settings(xiangling, { er: 150, sets: false })
+    const error = await run(database, teamId, teamOpt).catch((e) => e)
+    if (!(error instanceof TeamOptRequirementsUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not the unmet minimums`
+      )
+    expect(Object.keys(error.shortfalls)).toEqual([fischl])
+    expect(error.kept).toEqual({ [xiangling]: xianglingBelow })
+  })
+
+  it('still gives a result when only a kept teammate is below her minimum, saying so', async () => {
+    const { database, teamId, settings } = erTeam()
+    settings(fischl, { er: 130, sands: ['def_'] })
+    settings(xiangling, { er: 150, sets: false })
+    const result = await run(database, teamId, teamOpt)
+    expect(result.after.unmet[fischl]).toBeUndefined()
+    expect(result.after.shortfalls?.[xiangling]).toEqual(xianglingBelow)
+  })
+})
+
+/**
+ * Sucrose optimized, Xiangling kept. Sucrose's A4 gives her teammates 20% of her Elemental Mastery
+ * (her Skill hit, switched on): Xiangling's EM is her own 96 and 20% of Sucrose's. Sucrose's set
+ * rules leave Viridescent Venerer on alone (4 pieces, one other at most); its pieces have no EM main
+ * stat, so within them she has at most one EM piece (186.5) and Xiangling 96 + 37.3 = 133.3. In her
+ * own Gladiator's Finale (three EM pieces, 559.5) Xiangling has 96 + 111.9 = 207.9.
+ */
+function emShareTeam() {
+  const vv: ArtifactSetKey = 'ViridescentVenerer'
+  const g: ArtifactSetKey = 'GladiatorsFinale'
+  const built = team(
+    [
+      { key: sucrose, weapon: 'TwinNephrite' },
+      { key: xiangling, weapon: 'WhiteTassel' },
+    ],
+    [
+      { set: g, slot: 'flower', main: 'hp', at: sucrose },
+      { set: g, slot: 'plume', main: 'atk', at: sucrose },
+      { set: g, slot: 'sands', main: 'eleMas', at: sucrose },
+      { set: g, slot: 'goblet', main: 'eleMas', at: sucrose },
+      { set: g, slot: 'circlet', main: 'eleMas', at: sucrose },
+      { set: vv, slot: 'flower', main: 'hp', at: '' },
+      { set: vv, slot: 'plume', main: 'atk', at: '' },
+      { set: vv, slot: 'sands', main: 'hp_', at: '' },
+      { set: vv, slot: 'goblet', main: 'def_', at: '' },
+      { set: vv, slot: 'circlet', main: 'hp_', at: '' },
+      { set: g, slot: 'flower', main: 'hp', at: xiangling },
+      { set: g, slot: 'plume', main: 'atk', at: xiangling },
+      { set: g, slot: 'sands', main: 'hp_', at: xiangling },
+      { set: g, slot: 'goblet', main: 'def_', at: xiangling },
+      { set: g, slot: 'circlet', main: 'hp_', at: xiangling },
+    ]
+  )
+  const { database, teamCharIds } = built
+  database.teamChars.set(teamCharIds[sucrose]!, {
+    conditional: { Sucrose: { skillHit: 'hit' } },
+  })
+  const optConfigOf = (characterKey: CharacterKey) =>
+    database.teamChars.get(teamCharIds[characterKey]!)!.optConfigId
+  database.optConfigs.set(optConfigOf(sucrose), {
+    artSetExclusion: { [g]: [2, 4] },
+  })
+  database.optConfigs.set(optConfigOf(xiangling), {
+    statFilters: {
+      [JSON.stringify(['basic', 'eleMas'])]: [{ value: 150, disabled: false }],
+    },
+  })
+  return built
+}
+
+describe('hand-checked limits: Sucrose shares her EM, Xiangling kept', () => {
+  it('puts a teammate’s minimum that a member’s set rules leave out of reach under the teammate, not the member', async () => {
+    const { database, teamId } = emShareTeam()
+    const teamOpt: TeamOpt = {
+      ...initTeamOpt(),
+      attacks: { [sucrose]: [pyroSwirl(3)], [xiangling]: [overloaded(4)] },
+      rotationTime: 20,
+      keep: [xiangling],
+    }
+    const setup = createTeamSetup({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      solve: bruteForce,
+      maxRounds: 4,
+    })!
+    const { setRuleShortfalls } = createRunFailures(setup, {
+      database,
+      isCancelled: () => false,
+      teamOpt,
+    })
+    // (she starts in her Gladiator's Finale: outside her set rules, Xiangling at 207.9 EM)
+    const { artsIn, keepsSetRules, order, state } = setup
+    expect(keepsSetRules(sucrose, artsIn(state, sucrose))).toBe(false)
+    const shortfalls = await setRuleShortfalls(state, order)
+    expect(Object.keys(shortfalls)).toEqual([xiangling])
+    const [missed] = shortfalls[xiangling]!
+    expect(missed.path).toEqual(['basic', 'eleMas'])
+    expect(missed.min).toBe(150)
+    expectNear(missed.value, XIANGLING_EM + 0.2 * EM_MAIN)
   })
 })

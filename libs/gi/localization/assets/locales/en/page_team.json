@@ -344,6 +344,7 @@
       "requirementsUnmet": "The search did not find a build that meets the minimums for",
       "requirementsUnmetWhy": "The search uses the allowed sets, main stats, artifact levels and weapons. To change a manual minimum, open the member’s Optimize tab.",
       "automaticErShortfall": "Automatic ER gets its target from the team’s ER calculator. It can change with the rotation and the team’s weapons.",
+      "keptBelow": "{{name}} keeps its build, below its own minimums:",
       "slotUnfilled": "No {{piece}} {{levels}} for {{name}}.",
       "slotHeld": "Every {{piece}} {{levels}} is in another member’s build: none is left for {{name}}.",
       "slotUnfilledWhy": "Every optimized member gets a piece in each slot. The search takes the main stats ticked on its Optimize tab, at the inventory’s artifact levels, without excluded artifacts or other characters’ ones unless the inventory settings allow them. Allow more, or keep that member’s build.",
