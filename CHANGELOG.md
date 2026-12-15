@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.91.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.2) (2026-12-15)
+
+### Improved
+
+- KQM: changing a version's enemy, talents, constellations, Burst cadence or custom rolls no longer freezes the page for a moment: the rotation now plays in the background. Burst scenarios and the results timeline open without the pause too, most noticeably on phones and slower computers.
+- KQM runs stutter less while they search.
+
+### Fixed
+
+- KQM's weapon and set pickers update their count as you tick items, and the lock menu keeps its size while you search and switches tabs with the arrow keys.
+- On phones, KQM version rows no longer overlap their buttons.
+
 ## [v1.91.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.1) (2026-12-15)
 
 ### Fixed

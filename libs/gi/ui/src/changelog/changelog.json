@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.91.2",
+    "date": "2026-12-15",
+    "improved": [
+      "KQM: changing a version's enemy, talents, constellations, Burst cadence or custom rolls no longer freezes the page for a moment: the rotation now plays in the background. Burst scenarios and the results timeline open without the pause too, most noticeably on phones and slower computers.",
+      "KQM runs stutter less while they search."
+    ],
+    "fixed": [
+      "KQM's weapon and set pickers update their count as you tick items, and the lock menu keeps its size while you search and switches tabs with the arrow keys.",
+      "On phones, KQM version rows no longer overlap their buttons."
+    ]
+  },
+  {
     "version": "1.91.1",
     "date": "2026-12-15",
     "fixed": [
