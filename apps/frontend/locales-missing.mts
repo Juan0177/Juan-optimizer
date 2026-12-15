@@ -1,0 +1,30 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+/**
+ * Each language's hand-written namespaces that English has and it lacks, from the locale folders
+ * the build copies (`<dir>/<language>/<namespace>.json`). The game's own text (`*_gen`) is in
+ * every language. Languages lacking none are left out.
+ */
+export function missingLocales(dirs: string[]): Record<string, string[]> {
+  const namespaces = new Map<string, Set<string>>()
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue
+    for (const language of readdirSync(dir, { withFileTypes: true })) {
+      if (!language.isDirectory()) continue
+      const found = namespaces.get(language.name) ?? new Set<string>()
+      namespaces.set(language.name, found)
+      for (const file of readdirSync(join(dir, language.name)))
+        if (file.endsWith('.json') && !file.endsWith('_gen.json'))
+          found.add(file.slice(0, -'.json'.length))
+    }
+  }
+  const english = [...(namespaces.get('en') ?? [])].sort()
+  const missing: Record<string, string[]> = {}
+  for (const [language, found] of [...namespaces].sort()) {
+    if (language === 'en') continue
+    const lacks = english.filter((ns) => !found.has(ns))
+    if (lacks.length) missing[language] = lacks
+  }
+  return missing
+}
