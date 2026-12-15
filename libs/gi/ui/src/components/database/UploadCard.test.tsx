@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import type { IWeapon } from '@genshin-optimizer/gi/good'
@@ -17,6 +18,7 @@ import {
 import i18n from 'i18next'
 import { useState } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UploadCard } from './UploadCard'
 
@@ -113,8 +115,21 @@ function renderUploadCard(initialDb?: ArtCharDatabase, onReplace = vi.fn()) {
       </ThemeProvider>
     )
   }
-  const view = render(<Harness />)
-  return { ...view, onReplace, getLatestDb: () => latestDb }
+  function TeamsPage() {
+    const { state } = useLocation()
+    return (
+      <p>Teams import: {state?.openImportModal ? state.teamData : 'closed'}</p>
+    )
+  }
+  const view = render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={<Harness />} />
+        <Route path="/teams" element={<TeamsPage />} />
+      </Routes>
+    </MemoryRouter>
+  )
+  return { ...view, onReplace, getLatestDb: () => latestDb, dbs }
 }
 
 describe('UploadCard', () => {
@@ -234,6 +249,51 @@ describe('UploadCard', () => {
       takeSpy.mockRestore()
       errSpy2.mockRestore()
     }
+  })
+
+  it('names a team file and opens it in Teams → Import team, leaving the database alone', async () => {
+    const exporter = new ArtCharDatabase(1, new SandboxStorage())
+    exporter.chars.getWithInitWeapon('RaidenShogun')
+    const teamId = exporter.teams.new({
+      name: 'Raiden team',
+      loadoutData: [
+        { teamCharId: exporter.teamChars.new('RaidenShogun') },
+      ] as LoadoutDatum[],
+    })
+    const teamFile = JSON.stringify(
+      exporter.teams.export(teamId, [
+        {
+          convertEquipped: true,
+          convertbuilds: [],
+          convertTcBuilds: [],
+          exportCustomMultiTarget: [],
+        },
+      ])
+    )
+    const { onReplace, dbs } = renderUploadCard()
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: teamFile },
+    })
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'This is a team’s file, not a database backup. Import it in Teams → Import team.'
+        )
+      ).toBeTruthy()
+    )
+    expect(screen.queryByText('Unknown file format.')).toBeNull()
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Update Database',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Open in Import team' }))
+    expect(screen.getByText(`Teams import: ${teamFile}`)).toBeTruthy()
+    expect(onReplace).not.toHaveBeenCalled()
+    expect(dbs[0].teams.keys).toHaveLength(0)
   })
 
   it('ignores drops without files without throwing', () => {

@@ -33,6 +33,8 @@
     "title": "Your inventory",
     "loadouts_one": "{{count}} character loadout",
     "loadouts_other": "{{count}} character loadouts",
+    "versions_one": "+ {{count}} version",
+    "versions_other": "+ {{count}} versions",
     "recentTeams": "Recent teams",
     "allTeams": "All teams"
   },
