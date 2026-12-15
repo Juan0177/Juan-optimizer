@@ -144,6 +144,11 @@ export interface RotationAction {
   /** Plunge: its collision hit on the way down, the share of plunges that get one ("HP[collision]": 1) */
   collision?: number
   /**
+   * Gaming's Burst or E-plunge: the frames Suanni Man Chai takes to come back to him
+   * ("Q[man_chai_delay=40]", gcsim's man_chai_delay; 100 after the Burst and 92 after a plunge when absent)
+   */
+  manChaiDelay?: number
+  /**
    * Its short form ("[short]"): Alhaitham's low plunge after his held Skill, 20 frames short
    * (gcsim's low_plunge[short=1]); Kirara's short hold, one parcel then the kick (skill[short_hold=1])
    */

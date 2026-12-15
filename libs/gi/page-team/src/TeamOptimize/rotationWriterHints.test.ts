@@ -1,5 +1,6 @@
-import { parseRotation } from '@genshin-optimizer/engine/sim'
+import { parseRotation, simulateRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
@@ -21,6 +22,90 @@ const makeTeam = (keys: CharacterKey[]) => ({
 })
 
 describe('rotationWriterHints', () => {
+  it('offers a wait and a walk on every team, as the sim plays them', () => {
+    const { members, names } = makeTeam(['HuTao', 'Furina', 'Yelan', 'Xilonen'])
+    const tokens = teamQuickTokens(members, names, t)
+    const wait = tokens.find((tok) => tok.key === 'wait')!
+    const walk = tokens.find((tok) => tok.key === 'walk')!
+    expect([wait.caption, walk.caption]).toEqual(['W1 wait', 'WK walk'])
+    expect(tokens.filter((tok) => tok.text === 'WK')).toHaveLength(1)
+    expect(
+      parseRotation(`HuTao ${walk.text}`, names).steps[0].actions[0]
+    ).toMatchObject({ kind: 'wait', walk: true })
+    expect(
+      teamSyntaxRows(members, names, t).generalRows.map((r) => r.code)
+    ).toContain('WK · WK11f')
+    // (the tips' examples: a wait goes on with the string, a walk starts it again)
+    const normals = (text: string) =>
+      simulateRotation({
+        rotation: parseRotation(text, names),
+        members: ['HuTao'],
+        elements: { HuTao: getCharEle('HuTao') },
+        constellations: {},
+        repeats: 1,
+        keep: 'all',
+      })
+        .hits.filter((h) => h.path[0] === 'normal')
+        .map((h) => h.path[1])
+    expect(new Set(normals('HuTao N2 W0.3 N2'))).toContain('3')
+    expect(new Set(normals('HuTao N2 WK N2'))).not.toContain('2')
+  })
+
+  it('documents high and low plunges and the collision hit on every team', () => {
+    const { members, names } = makeTeam([
+      'KamisatoAyaka',
+      'Furina',
+      'Xingqiu',
+      'Escoffier',
+    ])
+    const row = teamSyntaxRows(members, names, t).generalRows.find((r) =>
+      r.code.includes('HP[collision]')
+    )!
+    expect(row.meaning).toContain('Xiao, Hu Tao and Diluc')
+    const xiao = makeTeam(['Xiao'])
+    for (const code of row.code.split(' · ')) {
+      const read = parseRotation(`Xiao J ${code}`, xiao.names)
+      expect(read.warnings, code).toEqual([])
+    }
+    expect(
+      parseRotation('Xiao J HP[collision]', xiao.names).steps[0].actions[1]
+    ).toMatchObject({ kind: 'plunge', height: 'high', collision: 1 })
+    expect(
+      parseRotation('Xiao J LP', xiao.names).steps[0].actions[1]
+    ).toMatchObject({ kind: 'plunge', height: 'low' })
+  })
+
+  it('offers Gaming’s E-plunges with Man Chai’s walk back, read without a warning', () => {
+    const { members, names } = makeTeam([
+      'Gaming',
+      'Bennett',
+      'Sucrose',
+      'Citlali',
+    ])
+    const chip = teamQuickTokens(members, names, t).find(
+      (tok) => tok.key === 'gamingPlunges'
+    )!
+    expect(parseRotation(`Gaming Q ${chip.text}`, names).warnings).toEqual([])
+    const row = teamSyntaxRows(members, names, t).teamRows.find((r) =>
+      r.code.includes('man_chai_delay')
+    )!
+    for (const code of row.code.split(' · '))
+      expect(parseRotation(`Gaming ${code}`, names).warnings, code).toEqual([])
+  })
+
+  it('notes Tartaglia’s walking Skill on the walk', () => {
+    const { members, names } = makeTeam([
+      'Tartaglia',
+      'Bennett',
+      'Xiangling',
+      'KaedeharaKazuha',
+    ])
+    const walk = teamQuickTokens(members, names, t).find(
+      (tok) => tok.key === 'walk'
+    )!
+    expect(walk.label).toContain('Tartaglia')
+  })
+
   it('documents groups, and every example is a rotation that reads without a warning', () => {
     const { members, names } = makeTeam(['YaeMiko', 'Fischl'])
     const { generalRows, examples } = teamSyntaxRows(members, names, t)

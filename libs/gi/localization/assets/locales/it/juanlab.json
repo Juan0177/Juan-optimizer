@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Aggiornamento a Stellar Optimizer 1.93.0",
+        "summary": "Arriva Stellar Optimizer 1.93.0: lo scrittore di rotazioni ha sempre Attesa e Camminata nella barra, la guida spiega le picchiate a ogni squadra e Gaming accetta man_chai_delay come in gcsim.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Gaming**: il Tripudio e la E in picchiata accettano [man_chai_delay=N], come in gcsim: i frame prima che il Suanni Man Chai torni e azzeri la ricarica dell'abilità. Un ritorno più rapido, come quando lo si fa rimbalzare, fa entrare più E in picchiata nella Posizione Wushou. Le squadre con Gaming hanno una scorciatoia per le E in picchiata, e le importazioni da gcsim mantengono l'impostazione."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Scrittore di rotazioni**: la barra delle azioni ha sempre Attesa (W1) e Camminata (WK). Un'attesa lascia continuare la sequenza di attacchi normali, una camminata la fa ripartire da N1, come in N2 WK N2.",
+              "**Come scriverla** spiega le picchiate a ogni squadra: P all'altezza solita, HP alta, LP bassa e HP[collision] per il colpo durante la discesa."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I testi nuovi (attesa e camminata, picchiate, scorciatoia e man_chai_delay di Gaming: 12) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Aggiornamento a Stellar Optimizer 1.91.4",
         "summary": "Arriva Stellar Optimizer 1.91.4: il Danno per membro mostra l'applicazione elementale della squadra, caricare un database non blocca più la pagina, KQM è più fluido e Yelan, Mona, Nicole e Vodyanitsa giocano più fedeli al gioco.",
         "sections": [

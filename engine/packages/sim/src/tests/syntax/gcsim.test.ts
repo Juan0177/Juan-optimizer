@@ -215,6 +215,11 @@ for let i = 0; i < 4; i = i + 1 {
       ['Xiangling', 'xiangling burst:2, jump, dash;', 'Q Q J D'],
       ['Xiangling', 'xiangling attack:25;', 'N20 N5'],
       ['Lauma', 'lauma skill[hold=1], skill[hold=0];', 'hE E'],
+      [
+        'Gaming',
+        'gaming burst[man_chai_delay=40], skill, high_plunge[man_chai_delay=36];',
+        'Q[man_chai_delay=40] E HP[man_chai_delay=36]',
+      ],
     ]
     for (const [key, text, words] of cases) {
       const team = names([key])

@@ -287,6 +287,9 @@ function tokenAction(
   return { kind: 'jump', text: raw }
 }
 
+/** The longest walk back written for Suanni Man Chai, in frames: longer than Wushou Stance's 12 s */
+const MOST_MAN_CHAI_DELAY = 720
+
 /** The furthest one action moves, in metres ("[movement=100]") */
 const LONGEST_MOVE = 100
 
@@ -322,6 +325,7 @@ const SETTING_FIELD: Partial<
     | 'collision'
     | 'pickup'
     | 'short'
+    | 'manChaiDelay'
   >
 > = {
   movement: 'movement',
@@ -336,6 +340,7 @@ const SETTING_FIELD: Partial<
   pickup: 'pickup',
   pickup_droplets: 'pickup',
   short: 'short',
+  man_chai_delay: 'manChaiDelay',
 }
 
 /** One "[setting]" after an action, checked against the action and its member's kit */
@@ -470,6 +475,22 @@ function applySetting(
         )
         if (share) action.collision = share
       } else if (n) action.collision = n
+      return
+    }
+    case 'man_chai_delay': {
+      if (kind !== 'burst' && kind !== 'plunge') return ignored()
+      if (characterKey !== 'Gaming') {
+        say(
+          `"${text}": only Gaming's Burst and E-plunge send Suanni Man Chai (played without it)`
+        )
+        return
+      }
+      const n = whole(value)
+      if (!n || n > MOST_MAN_CHAI_DELAY)
+        say(
+          `"${text}": write the frames Man Chai takes to come back, 1 to ${MOST_MAN_CHAI_DELAY}, as [man_chai_delay=40] (played without it)`
+        )
+      else action.manChaiDelay = n
       return
     }
     case 'pyro':

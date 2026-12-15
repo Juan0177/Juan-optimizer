@@ -10,6 +10,10 @@ const otherwiseCode = (a: RotationAction): string => {
   return codes.length > 1 ? `/[${codes.join(' ')}]` : `/${codes[0]}`
 }
 
+/** Gaming's Suanni Man Chai walk back ("[man_chai_delay=40]") */
+const manChaiCode = (a: RotationAction): string =>
+  a.manChaiDelay !== undefined ? `[man_chai_delay=${a.manChaiDelay}]` : ''
+
 /** Its written movement ("[movement=4]") */
 const movementCode = (a: RotationAction): string =>
   a.movement !== undefined ? `[movement=${a.movement}]` : ''
@@ -20,7 +24,7 @@ export const actionCode = (a: RotationAction): string => {
     case 'skill':
       return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${movementCode(a)}${a.assumeReset ? '!' : a.optional ? '?' : ''}${otherwiseCode(a)}`
     case 'burst':
-      return `Q${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
+      return `Q${manChaiCode(a)}${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
     case 'dash':
       return `D${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
     default:
@@ -47,7 +51,7 @@ const baseCode = (a: RotationAction): string => {
             ? '[collision]'
             : `[collision=${a.collision}]`
           : ''
-      }`
+      }${manChaiCode(a)}`
     case 'jump':
       return 'J'
     case 'wait': {

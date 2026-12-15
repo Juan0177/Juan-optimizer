@@ -218,16 +218,30 @@ export function teamQuickTokens(
     {
       text: 'W1',
       key: 'wait',
-      label:
-        has('Tartaglia') || has('Iansan')
-          ? t(
-              'teamOpt.writer.token.wait',
-              'Wait: W1.5 is 1.5 s, W90f is 90 frames; WK is a walk (WK11f: 11 frames)'
-            )
-          : t(
-              'teamOpt.writer.token.waitBasic',
-              'Wait: W1.5 is 1.5 s, W90f is 90 frames'
-            ),
+      caption: t('teamOpt.writer.token.waitCaption', 'W1 wait'),
+      label: t(
+        'teamOpt.writer.token.waitString',
+        'Wait: W1.5 is 1.5 s, W90f is 90 frames. The Normal Attack string goes on after it: N2 W0.3 N2 plays N3 and N4'
+      ),
+    },
+    {
+      text: 'WK',
+      key: 'walk',
+      caption: t('teamOpt.writer.token.walkCaption', 'WK walk'),
+      label: [
+        t(
+          'teamOpt.writer.token.walk',
+          'Walk: WK is 1 frame, WK11f is 11 frames. It ends the Normal Attack string, so the next one starts again at N1: N2 WK N2 plays N1 N2 twice'
+        ),
+        ...(has('Tartaglia')
+          ? [
+              t(
+                'teamOpt.writer.token.walkTartaglia',
+                'Tartaglia: his next Skill is his walking one'
+              ),
+            ]
+          : []),
+      ].join(' · '),
     }
   )
 
@@ -267,6 +281,17 @@ export function teamQuickTokens(
       label: t(
         'teamOpt.writer.token.xiaoPlungesTip',
         'Insert after Xiao’s Q: jump, then high plunge (J HP), 12 times. 12 fit in Bane of All Evil’s 15 s. Every plunge needs its J. [collision] adds the hit on the way down.'
+      ),
+    })
+  if (has('Gaming'))
+    tokens.push({
+      text: '8[E P[man_chai_delay=40]]',
+      key: 'gamingPlunges',
+      characterKey: 'Gaming',
+      caption: t('teamOpt.writer.token.gamingPlunges', 'Gaming E-plunges'),
+      label: t(
+        'teamOpt.writer.token.gamingPlungesTip',
+        'Insert after Gaming’s Q: 8 E-plunges. [man_chai_delay=40]: Suanni Man Chai comes back 40 frames after each plunge hits (92 by default) and resets the Skill’s cooldown, so a quicker return fits more plunges in Wushou Stance. He only comes while Gaming’s HP is above 50%.'
       ),
     })
   if (has('Fischl'))
@@ -365,16 +390,6 @@ export function teamQuickTokens(
         'After any action: the metres the active member moves with it, each normal attack counted (gcsim’s movement). Only Iansan’s Kinetic Energy Scale uses it: 0.67 Nightsoul points a metre while another member is on the field, 6 m an action when not written'
       ),
     })
-  if (has('Tartaglia'))
-    tokens.push({
-      text: 'WK',
-      key: 'tartagliaWalk',
-      characterKey: 'Tartaglia',
-      label: t(
-        'teamOpt.writer.syntax.walk',
-        'Walk 1 frame · 11 frames (an action: Tartaglia’s next Skill is his walking one)'
-      ),
-    })
   if (has('Wanderer'))
     tokens.push({
       text: 'D?/CA',
@@ -414,7 +429,6 @@ export function teamSyntaxRows(
     nameOf,
     holdMembers,
     entryMembers,
-    plungeMembers,
     plungeHeightMembers,
     bowMembers,
   } = teamCapabilities(members, names)
@@ -482,6 +496,15 @@ export function teamSyntaxRows(
       ...(entryMembers.length === 1 && { characterKey: entryMembers[0] }),
     })
   }
+  if (has('Gaming'))
+    teamRows.push({
+      code: 'Q[man_chai_delay=40] · E P[man_chai_delay=40]',
+      characterKey: 'Gaming',
+      meaning: t(
+        'teamOpt.writer.syntax.gamingManChai',
+        'Gaming: the frames until Suanni Man Chai comes back, from the hit (gcsim’s man_chai_delay; 100 after the Burst, 92 after an E-plunge). Each return while Gaming is on the field resets his Skill’s cooldown, so a quicker one fits more E-plunges in Wushou Stance. He only comes while Gaming’s HP is above 50%'
+      ),
+    })
   // (Xiao's own rows above cover his)
   const otherHeights = plungeHeightMembers.filter((k) => k !== 'Xiao')
   if (otherHeights.length) {
@@ -577,11 +600,11 @@ export function teamSyntaxRows(
     })
   if (has('Tartaglia'))
     teamRows.push({
-      code: 'WK · WK11f',
+      code: 'WK E',
       characterKey: 'Tartaglia',
       meaning: t(
-        'teamOpt.writer.syntax.walk',
-        'Walk 1 frame · 11 frames (an action: Tartaglia’s next Skill is his walking one)'
+        'teamOpt.writer.syntax.walkTartaglia',
+        'Tartaglia: after a walk his next Skill is his walking one'
       ),
     })
   if (has('Wanderer'))
@@ -638,10 +661,15 @@ export function teamSyntaxRows(
       meaning: t('teamOpt.writer.syntax.charged', 'Charged Attack'),
     },
     {
-      code: plungeMembers.length ? 'P · D · J' : 'D · J',
-      meaning: plungeMembers.length
-        ? t('teamOpt.writer.syntax.moves', 'Plunge · dash · jump')
-        : t('teamOpt.writer.syntax.dashJump', 'Dash · jump'),
+      code: 'D · J',
+      meaning: t('teamOpt.writer.syntax.dashJump', 'Dash · jump'),
+    },
+    {
+      code: 'P · HP · LP · HP[collision]',
+      meaning: t(
+        'teamOpt.writer.syntax.plunges',
+        'Plunging Attack: P at the usual height, HP a high plunge, LP a low one; [collision] adds the hit on the way down ([collision=0.5]: on half of them). Heights and the collision hit are played for Xiao, Hu Tao and Diluc; others play their usual plunge'
+      ),
     },
     {
       code: '4[N5 CD] · 4(N5 CD)',
@@ -653,8 +681,15 @@ export function teamSyntaxRows(
     {
       code: 'W1.5 · W90f',
       meaning: t(
-        'teamOpt.writer.syntax.wait',
-        'Wait 1.5 s · 90 frames, from when the next action could start (gcsim’s wait)'
+        'teamOpt.writer.syntax.waitString',
+        'Wait 1.5 s · 90 frames, from when the next action could start (gcsim’s wait); the Normal Attack string goes on after it'
+      ),
+    },
+    {
+      code: 'WK · WK11f',
+      meaning: t(
+        'teamOpt.writer.syntax.walkString',
+        'Walk 1 frame · 11 frames, once the action before it has ended (gcsim’s walk): the next Normal Attack starts again at N1'
       ),
     },
     {

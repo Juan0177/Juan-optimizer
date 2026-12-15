@@ -4,6 +4,24 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.0) (2026-12-15)
+
+### New
+
+- Rotation writer: Gaming's Burst and E-plunge take [man_chai_delay=N], as in gcsim: the frames until Suanni Man Chai comes back and resets his Skill. A quicker return, as when juggling him, fits more E-plunges in Wushou Stance. Gaming teams get an E-plunges shortcut, and gcsim imports keep the setting.
+
+## [v1.92.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.92.1) (2026-12-15)
+
+### Improved
+
+- Rotation writer: More syntax explains plunges for every team: P at the usual height, HP high, LP low, and HP[collision] for the hit on the way down.
+
+## [v1.92.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.92.0) (2026-12-15)
+
+### Improved
+
+- Rotation writer: the action bar always has Wait (W1) and Walk (WK). A wait keeps the Normal Attack string going, while a walk starts it again at N1, as in N2 WK N2.
+
 ## [v1.91.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.4) (2026-12-15)
 
 ### Improved
