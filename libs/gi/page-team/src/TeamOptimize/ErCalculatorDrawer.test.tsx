@@ -1,9 +1,23 @@
 // @vitest-environment jsdom
 
-import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
+import {
+  automaticEnergyCalculator,
+  calculateEnergyRecharge,
+  defaultEnergyCalculator,
+  updateEnergyCalcMember,
+} from '@genshin-optimizer/engine/energy'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamCalculatorTargets } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOptEnergyCalculator } from '@genshin-optimizer/gi/db'
+import type {
+  ICachedWeapon,
+  LoadoutDatum,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { createTheme, Drawer, ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -17,6 +31,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EnergyGear } from './energyEstimate'
 import type { EnergyFight } from './KqmEnergyCalculator'
 import { calculatorDrawerZ, KqmEnergyCalculator } from './KqmEnergyCalculator'
+import { settingsJson } from './settingsJson'
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDBMeta: () => ({ gender: 'F' }),
@@ -173,12 +188,181 @@ describe('the ER calculator in Automatic ER', () => {
     expect(screen.getByText(/The opponent is yours to set/)).toBeTruthy()
   })
 
+  it('gives a Favonius count set on a weapon’s card back to the rotation from Use rotation inputs, only with a way to save it', () => {
+    const settings = defaultEnergyCalculator(
+      keys,
+      20,
+      'Bennett',
+      constellations
+    )
+    settings.members.Bennett = {
+      ...settings.members.Bennett!,
+      favoniusProcs: 0.8,
+      edited: ['favoniusProcs'],
+    }
+    settings.timeline = {
+      rotation: {
+        members: keys,
+        frames: 1200,
+        repeat: true,
+        active: [{ frame: 0, character: 'Bennett' }],
+        events: [
+          { kind: 'burst', frame: 50, character: 'Bennett', amount: 60 },
+        ],
+      },
+    }
+    const shown = (onUseRotationInputs?: () => void) =>
+      render(
+        <ThemeProvider theme={theme}>
+          <KqmEnergyCalculator
+            members={members}
+            kqm={undefined}
+            gear={gear}
+            settings={settings}
+            setSettings={() => undefined}
+            readOnly
+            fromRotation
+            onUseRotationInputs={onUseRotationInputs}
+          />
+        </ThemeProvider>
+      )
+    const onUseRotationInputs = vi.fn()
+    shown(onUseRotationInputs)
+    expect(
+      screen.getByText('Using rotation average with your edited energy inputs.')
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Use rotation inputs' }))
+    expect(onUseRotationInputs).toHaveBeenCalledOnce()
+    cleanup()
+    shown()
+    expect(
+      screen.queryByRole('button', { name: 'Use rotation inputs' })
+    ).toBeNull()
+  })
+
   it('keeps the opponent read-only too without a way to save it', () => {
     render(<Automatic />)
     const rng = screen.getByRole('combobox', { name: 'Particle RNG' })
     expect(rng.getAttribute('aria-disabled')).toBe('true')
     const clear = screen.getByRole('textbox', { name: 'Clear time' })
     expect((clear as HTMLInputElement).disabled).toBe(true)
+  })
+})
+
+describe('a Favonius count set on a weapon’s card, in Automatic ER', () => {
+  // (the written rotation's: Bennett's Favonius, held, would trigger once a rotation, his to catch)
+  const energy: RotationEnergy = {
+    members: { Bennett: { favoniusProcs: 1, favoniusCatchBy: 'Bennett' } },
+  }
+  /** Automatic ER's calculator for what is saved: what its sync saves and its drawer shows */
+  const automatic = (saved: TeamOptEnergyCalculator | undefined) =>
+    automaticEnergyCalculator(
+      keys,
+      saved,
+      20,
+      'Bennett',
+      constellations,
+      energy
+    )
+  const favonius = {
+    id: 'weapon_fav',
+    key: 'FavoniusSword',
+    level: 90,
+    ascension: 6,
+    refinement: 5,
+    location: 'Bennett',
+    lock: false,
+  } as ICachedWeapon
+  /** A team of the four, its Team optimize settings on Automatic ER, in its own database */
+  const teamIn = (storage: SandboxStorage) => {
+    const database = new ArtCharDatabase(1, storage)
+    for (const key of keys)
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: 6,
+      })
+    const ids = keys.map((key) => database.teamChars.new(key))
+    const teamId = database.teams.new({
+      loadoutData: ids.map((teamCharId) => ({ teamCharId })) as LoadoutDatum[],
+    })
+    const teamOpt: TeamOpt = {
+      ...initTeamOpt(),
+      energySource: 'calculator',
+      energyCalculator: automatic(undefined),
+    }
+    database.teams.set(teamId, { teamOpt })
+    return { database, teamId }
+  }
+
+  it('is saved, kept through a reload, an export and Automatic ER’s sync, and is what the drawer shows and a run counts (an audit: back to × 1 after a reload)', () => {
+    const storage = new SandboxStorage()
+    const { database, teamId } = teamIn(storage)
+    // (the card's stepper, as Team optimize's weapon chooser saves it)
+    const before = database.teams.get(teamId)!.teamOpt!
+    database.teams.set(teamId, {
+      teamOpt: {
+        ...before,
+        energyCalculator: updateEnergyCalcMember(
+          before.energyCalculator!,
+          keys,
+          'Bennett',
+          { favoniusProcs: 0.8 }
+        ),
+      },
+    })
+    // (the page reloaded: the database read again, Automatic ER worked out again)
+    const saved = new ArtCharDatabase(1, storage).teams.get(teamId)!.teamOpt!
+    expect(saved.energyCalculator?.members.Bennett?.favoniusProcs).toBe(0.8)
+    const synced = automatic(saved.energyCalculator)
+    // (the sync has nothing to write over it)
+    expect(settingsJson(synced)).toBe(settingsJson(saved.energyCalculator))
+    const restored = new ArtCharDatabase(1, new SandboxStorage())
+    restored.importGOOD(
+      structuredClone(database.exportGOOD()),
+      false,
+      false,
+      false
+    )
+    expect(
+      restored.teams.values.find((team) => team.teamOpt)?.teamOpt
+        ?.energyCalculator
+    ).toEqual(saved.energyCalculator)
+    // (the drawer, read-only in Automatic, shows the card's count)
+    render(
+      <ThemeProvider theme={theme}>
+        <KqmEnergyCalculator
+          members={members}
+          kqm={undefined}
+          gear={gear}
+          settings={synced}
+          setSettings={() => undefined}
+          readOnly
+          fromRotation
+        />
+      </ThemeProvider>
+    )
+    expect(screen.getByText('× 0.8, caught by Bennett')).toBeTruthy()
+    // (a run's Min ER with Bennett's Favonius: the saved calculator's, as the drawer's; not the
+    // rotation's × 1)
+    const run = teamCalculatorTargets(keys, { Bennett: favonius }, saved)
+    expect(run).toEqual(
+      calculateEnergyRecharge(
+        keys,
+        synced,
+        { Bennett: 'FavoniusSword' },
+        { Bennett: 5 }
+      ).targets
+    )
+    expect(run).not.toEqual(
+      teamCalculatorTargets(
+        keys,
+        { Bennett: favonius },
+        { energySource: 'calculator', energyCalculator: automatic(undefined) }
+      )
+    )
   })
 })
 

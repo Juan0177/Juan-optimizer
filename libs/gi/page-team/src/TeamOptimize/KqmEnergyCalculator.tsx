@@ -10,6 +10,7 @@ import {
   timedEnergyStatus,
   turretParticlesOf,
   withFieldTime,
+  withRotationInputs,
 } from '@genshin-optimizer/engine/energy'
 import {
   ENERGY_CALC_SOURCE,
@@ -110,6 +111,7 @@ export function KqmEnergyCalculator({
   readOnly = false,
   mode,
   setFight,
+  onUseRotationInputs,
 }: {
   members: TeamOptMember[]
   /** KQM's settings: the members' constellations and the weapons they may use */
@@ -129,6 +131,8 @@ export function KqmEnergyCalculator({
   mode?: { automatic: boolean; onChange: (automatic: boolean) => void }
   /** Automatic ER: the fight's settings changed here all the same (absent: they follow `readOnly`) */
   setFight?: (fight: EnergyFight) => void
+  /** Automatic ER: what it keeps set by hand (a weapon card's Favonius count) given back to the rotation */
+  onUseRotationInputs?: () => void
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const keys = members.map((m) => m.characterKey)
@@ -366,27 +370,18 @@ export function KqmEnergyCalculator({
             </Typography>
             {method === 'timed' &&
               methodStatus === 'editedSources' &&
-              fromRotation && (
+              fromRotation &&
+              (!readOnly || onUseRotationInputs) && (
                 <Link
                   component="button"
                   type="button"
                   sx={{ fontSize: 12, minHeight: 24, ...focusSx }}
                   onClick={() =>
-                    setSettings((previous) => {
-                      const members = { ...previous.members }
-                      for (const key of keys) {
-                        const member = members[key]
-                        if (!member) continue
-                        members[key] = {
-                          ...member,
-                          edited: member.edited?.filter(
-                            (field) => field === 'burstEvery'
-                          ),
-                          weaponEnergyTriggers: 0,
-                        }
-                      }
-                      return { ...previous, members, edited: undefined }
-                    })
+                    readOnly
+                      ? onUseRotationInputs?.()
+                      : setSettings((previous) =>
+                          withRotationInputs(previous, keys)
+                        )
                   }
                 >
                   {t(
