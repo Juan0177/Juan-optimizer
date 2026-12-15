@@ -551,6 +551,7 @@ export function useTeamOptRun(teamId: string) {
         gender,
         teamOpt: run.teamOpt,
         rotation: run.result.writtenRotation,
+        from: run.result,
       })
       const session = optimizeTeam({
         database,

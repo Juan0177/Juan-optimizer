@@ -132,6 +132,9 @@ export interface TeamState {
   lockedPairs?: Partial<Record<CharacterKey, TeamOptSetPair>>
 }
 
+/** The builds and weapons a run's play reads the team's stats with (a round's, a result's) */
+export type TeamGearContext = Pick<TeamState, 'builds' | 'weaponIds'>
+
 export const copyState = ({
   builds,
   weaponIds,

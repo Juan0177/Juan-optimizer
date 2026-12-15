@@ -9,6 +9,8 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
+import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { constant, dynRead, prod } from '@genshin-optimizer/gi/wr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateTeamNodes } from '../evaluate'
@@ -22,7 +24,11 @@ import {
 } from '../runTeam'
 import { optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo, solveKey, solveMemo } from '../solveMemo'
-import type { TeamOptResult, TeamOptSession } from '../solveTypes'
+import type {
+  TeamOptResult,
+  TeamOptSession,
+  TeamOptSolver,
+} from '../solveTypes'
 import { createTeamSetup } from '../teamSetup'
 import { createTeamSteps } from '../teamSteps'
 
@@ -171,6 +177,98 @@ function poolPerSlot(count: number) {
       })
     )
   )
+}
+
+/** The character solver in process, every build of a small pool tried */
+const localSolve: TeamOptSolver = async ({
+  arts,
+  objective,
+  constraints,
+  exclusion,
+  mainStatAssumptionLevel,
+}) => {
+  const [best] = solveLocal(
+    preprocess({
+      arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
+      optimizationTarget: objective,
+      constraints,
+      exclusion,
+      topN: 1,
+    }),
+    exclusion
+  ).builds
+  return best && { value: best.value, artifactIds: best.artifactIds }
+}
+
+/**
+ * Furina optimized, Neuvillette kept: as Pneuma's Singer she heals him while his Charged Attacks
+ * drain his HP, so her Max HP sets how much HP his A4 and Fanfare read in the play. Her pieces: an
+ * HP% or a CRIT Rate circlet.
+ */
+function healerTeam() {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  const roster: [CharacterKey, WeaponKey][] = [
+    ['Furina', 'FavoniusSword'],
+    ['Neuvillette', 'SacrificialJade'],
+  ]
+  const loadoutData = roster.map(([key, weapon]) => {
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      talent: { auto: 9, skill: 9, burst: 9 },
+    })
+    database.weapons.new({
+      key: weapon,
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: charKeyToLocCharKey(key),
+      lock: false,
+    })
+    return { teamCharId: database.teamChars.new(key) }
+  })
+  const teamId = database.teams.new({
+    loadoutData: loadoutData as LoadoutDatum[],
+  })
+  const pieces: [ICachedArtifact['slotKey'], string, string, number][] = [
+    ['flower', 'hp', 'critDMG_', 20],
+    ['plume', 'atk', 'critDMG_', 20],
+    ['sands', 'hp_', 'critDMG_', 10],
+    ['goblet', 'hydro_dmg_', 'critDMG_', 10],
+    ['circlet', 'hp_', 'critRate_', 10],
+    ['circlet', 'critRate_', 'critDMG_', 10],
+  ]
+  for (const [slotKey, mainStatKey, key, value] of pieces)
+    database.arts.new({
+      setKey: 'GladiatorsFinale',
+      slotKey,
+      rarity: 5,
+      level: 20,
+      mainStatKey: mainStatKey as never,
+      location: '',
+      lock: false,
+      substats: [{ key: key as never, value }],
+    })
+  const job = {
+    teamId,
+    gender: 'F' as const,
+    teamOpt: { ...initTeamOpt(), keep: ['Neuvillette' as const] },
+    maxWorkers: 1,
+    lowImpact: true,
+    rotation: {
+      names: roster.map(([characterKey]) => ({
+        characterKey,
+        name: characterKey,
+      })),
+      text: 'Furina CA E Q -> Neuvillette E Q CA CA CA CA',
+      opener: '',
+      timing: { edits: {} },
+      frameData: {},
+    },
+  }
+  return { database, job }
 }
 
 describe('gear-dependent team objectives across runs', () => {
@@ -549,5 +647,52 @@ describe('gear-dependent team objectives across runs', () => {
     expect(own!.beforeRotationTime).toBe(rotation.base.rotationTime)
     expect(warm!.beforeRotationTime).toBe(selected.rotationTime)
     expect(own!.beforeRotationTime).toBeGreaterThan(warm!.beforeRotationTime!)
+  })
+
+  it("scores the builds found with their own stat-driven effects, as their replay: a healer's Max HP", async () => {
+    const { database, job } = healerTeam()
+    const rotation = teamOptRotationForRun(database, job)!
+    let session: TeamOptSession | undefined
+    const result = (await optimizeTeam({
+      ...job,
+      database,
+      teamOpt: { ...job.teamOpt, attacks: rotation.base.attacks },
+      rotationForWeapons: rotation.forWeapons,
+      rotationKey: rotation.key,
+      solve: localSolve,
+      onSession: (s) => {
+        session = s
+      },
+    }))!
+    const replayed = recalculateTeamOpt(database, job, result).after.total
+    // (before, the run read Furina's stats from her saved build, no artifacts: 0.33% over)
+    expect(Math.abs(result.after.total / replayed - 1)).toBeLessThan(1e-9)
+    expect(Math.abs(session!.best / replayed - 1)).toBeLessThan(1e-9)
+    const ids = (slotKey: string) =>
+      database.arts.values.filter((a) => a.slotKey === slotKey).map((a) => a.id)
+    const [flower, plume, sands, goblet] = [
+      'flower',
+      'plume',
+      'sands',
+      'goblet',
+    ].map((slotKey) => ids(slotKey)[0])
+    const builds = ids('circlet').map((circlet) => ({
+      flower,
+      plume,
+      sands,
+      goblet,
+      circlet,
+    }))
+    const byReplay = builds.map((build) => ({
+      build,
+      total: recalculateTeamOpt(database, job, {
+        builds: { Furina: build },
+        weapons: {},
+        optimized: ['Furina'],
+      }).after.total,
+    }))
+    const best = byReplay.reduce((a, b) => (b.total > a.total ? b : a))
+    expect(result.builds.Furina).toEqual(best.build)
+    expect(replayed).toBeCloseTo(best.total, 6)
   })
 })

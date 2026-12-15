@@ -131,7 +131,7 @@ export function sessionOf(
       ({ ck }) => s.weaponIds[ck] !== found.weaponIds[ck]
     )
     const replay = changedWeapons
-      ? rotationForWeapons?.(weaponsIn(s))
+      ? rotationForWeapons?.(weaponsIn(s), found)
       : undefined
     return {
       changed: choices.map(({ ck }) => ck),
@@ -628,7 +628,7 @@ export function sessionOf(
       const ev = evaluateIn(s)
       if (!ev) return undefined
       const er = teammatesEr(s)
-      const played = rotationForWeapons?.(weaponsIn(s))
+      const played = rotationForWeapons?.(weaponsIn(s), found)
       const view: TeamOptPickView = {
         builds: s.builds,
         weapons: { ...s.weaponIds },

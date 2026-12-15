@@ -74,6 +74,7 @@ export function createTeamRounds(
     statFilters,
     state,
     teamLocations,
+    useContext,
     weaponsIn,
   } = setup
   const {
@@ -101,9 +102,14 @@ export function createTeamRounds(
   let provisional = !skipProvisional
   const runRounds = async () => {
     const optimizedOnce = new Set<CharacterKey>()
+    /** The team as each member's last step left it */
+    const leftAt = new Map<CharacterKey, string>()
     let repairRoundTried = false
     for (let round = 1; round <= maxRounds && order.length; round++) {
       rounds = round
+      // (the play's stat-driven effects with the builds the last round left: a round with no
+      // change then scores the team as its replay does)
+      if (round > 1) useContext(state)
       let changed = false
       // When a member still misses a requirement after everyone has had a turn, run the repair
       // round lowest-DPS first so supports take energy weapons before the main carry does.
@@ -149,21 +155,28 @@ export function createTeamRounds(
         const currentWeaponId = state.weaponIds[characterKey] ?? member.weaponId
         const currentWeapon = database.weapons.get(currentWeaponId)
         const allowedWeapons = weaponFilter?.[characterKey]
-        const rawWeapons = teamOpt.optimizeWeapons
-          ? teamOptWeaponCandidates(
-              database,
-              member,
-              currentWeaponId,
-              teamOpt,
-              teamLocations,
-              new Set(
-                settled
-                  .map((m) => state.weaponIds[m.characterKey])
-                  .filter(notEmpty)
-              ),
-              state.weaponIds
-            )
-          : []
+        // (only the stat-driven effects changed since its last step, with the builds it settled
+        // on: its weapon stays, its artifacts are searched again. Every weapon again would play
+        // and search them all once more for a share of a percent.)
+        const contextOnly =
+          leftAt.get(characterKey) ===
+          JSON.stringify([state.builds, state.weaponIds])
+        const rawWeapons =
+          teamOpt.optimizeWeapons && !contextOnly
+            ? teamOptWeaponCandidates(
+                database,
+                member,
+                currentWeaponId,
+                teamOpt,
+                teamLocations,
+                new Set(
+                  settled
+                    .map((m) => state.weaponIds[m.characterKey])
+                    .filter(notEmpty)
+                ),
+                state.weaponIds
+              )
+            : []
         const weaponChoices = allowedWeapons
           ? rawWeapons.filter(
               (w) => w.id === currentWeaponId || allowedWeapons.has(w.id)
@@ -542,6 +555,10 @@ export function createTeamRounds(
           changed = true
         }
         optimizedOnce.add(characterKey)
+        leftAt.set(
+          characterKey,
+          JSON.stringify([state.builds, state.weaponIds])
+        )
       }
       // a member left outside its set rules takes the pieces it needs from the others
       if (order.length > 1 && (await repairIn(state, round))) changed = true

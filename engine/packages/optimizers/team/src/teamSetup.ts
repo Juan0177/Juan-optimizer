@@ -54,7 +54,7 @@ import type {
   TeamOptSolveInput,
   TeamOptSolver,
 } from './solveTypes'
-import type { TeamState } from './teamState'
+import type { TeamGearContext, TeamState } from './teamState'
 import { buildsOf, copyState, teamOptPool } from './teamState'
 
 /** A run's members, gear pools, evaluation, solver problems and set rules, from its request */
@@ -354,6 +354,29 @@ export function createTeamSetup({
       if (id && database.weapons.get(id))
         state.weaponIds[ck] = worn.weaponIds[ck] = id
   }
+  /**
+   * The builds and weapons the play reads the team's stats with (a heal's or a drain's share of
+   * Max HP, a CRIT for Energy): the members' own at first, then each round's from its start
+   * (`useContext`). A member's step counts the others' stat-driven effects with their builds then,
+   * its own with the build it had.
+   */
+  let context: TeamGearContext = copyState(worn)
+  const useContext = (s: TeamGearContext) => {
+    context = copyState(s)
+  }
+  const playIn = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) => rotationForWeapons?.(weapons, ctx)
+  // (problems and evaluations are kept by the play they score on; a play without a key is taken
+  // to be one per set of weapons)
+  const playKeyIn = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) => {
+    const key = rotationForWeapons?.playKey?.(weapons, ctx)
+    return key === undefined ? '' : String(hash53(key))
+  }
   const artsIn = (s: TeamState, characterKey: CharacterKey) =>
     Object.values(s.builds[characterKey] ?? {})
       .map((id) => id && database.arts.get(id))
@@ -390,13 +413,14 @@ export function createTeamSetup({
   // A play of other weapons that lasts longer or shorter (a Sacrificial weapon's extra Skill) is
   // ranked by its damage over the members' own play's length: damage per second, as the result
   // shows it. Only the ranking: what is shown is its own (`shownIn`).
-  const baseTime = rotationForWeapons?.(
+  const baseTime = playIn(
     weaponsIn({ builds: {}, weaponIds: ownWeaponIds })
   )?.rotationTime
   const timeScaleOf = (
-    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
   ) => {
-    const time = baseTime && rotationForWeapons?.(weapons)?.rotationTime
+    const time = baseTime && playIn(weapons, ctx)?.rotationTime
     return baseTime && time && time !== baseTime ? baseTime / time : 1
   }
   // The states of sets and weapons that `s` gives nobody (the run's candidates, `teamOptRunGear`)
@@ -405,7 +429,8 @@ export function createTeamSetup({
   const heldAttacksIn = (
     fixed: ReturnType<typeof fixedArtsIn>,
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
-    dyn?: CharacterKey
+    dyn?: CharacterKey,
+    ctx: TeamGearContext = context
   ): TeamOpt['attacks'] => {
     const sets = new Map<string, Set<string>>()
     for (const [ck, arts] of Object.entries(fixed)) {
@@ -429,7 +454,7 @@ export function createTeamSetup({
       const weapon = weapons[owner as CharacterKey]
       return !WEAPON_KEYS.has(key) || !weapon || weapon.key === key
     }
-    const played = rotationForWeapons?.(weapons)
+    const played = playIn(weapons, ctx)
     const current = played
       ? withAttackStates(played.attacks, attackStates)
       : attacks
@@ -460,19 +485,30 @@ export function createTeamSetup({
   }
   // (a state is evaluated once: several steps ask for the same one)
   const evaluations = new Map<string, ReturnType<typeof evaluateInRaw>>()
-  const evaluateIn = (s: TeamState) => {
-    const key = JSON.stringify([s.builds, s.weaponIds])
+  /** `s`'s damage, its stat-driven effects with `ctx`'s builds (the round's) */
+  const evaluateIn = (s: TeamState, ctx: TeamGearContext = context) => {
+    const key = JSON.stringify([
+      s.builds,
+      s.weaponIds,
+      playKeyIn(weaponsIn(s), ctx),
+    ])
     if (evaluations.has(key)) return evaluations.get(key)
-    const result = evaluateInRaw(s)
+    const result = evaluateInRaw(s, false, ctx)
     evaluations.set(key, result)
     return result
   }
-  const evaluateInRaw = (s: TeamState, shown = false) => {
+  /** `s`'s damage with its own builds' stat-driven effects, as its replay counts it */
+  const settledIn = (s: TeamState) => evaluateIn(s, s)
+  const evaluateInRaw = (
+    s: TeamState,
+    shown = false,
+    ctx: TeamGearContext = context
+  ) => {
     const weapons = weaponsIn(s)
     const arts = fixedArtsIn(s)
     const evaluation = evaluateTeamRotation(database, teamId, gender, {
       arts,
-      attacks: heldAttacksIn(arts, weapons),
+      attacks: heldAttacksIn(arts, weapons, undefined, ctx),
       mainStatAssumptionLevel,
       statFilters: requirementsFor(weapons).filters,
       weapons,
@@ -480,16 +516,20 @@ export function createTeamSetup({
       bonusStats: shown ? shownBonusStats : bonusStats,
       ownBonusStats,
     })
-    const scale = shown ? 1 : timeScaleOf(weapons)
+    const scale = shown ? 1 : timeScaleOf(weapons, ctx)
     return evaluation && scale !== 1 ? scaled(evaluation, scale) : evaluation
   }
   /**
    * `s`'s damage as the result shows it: without the ranking's bonus stats, over its own play's
    * length
    */
-  const shownIn = (s: TeamState, ranked: TeamOptEvaluation) =>
-    rankingBonusStats || timeScaleOf(weaponsIn(s)) !== 1
-      ? (evaluateInRaw(s, true) ?? ranked)
+  const shownIn = (
+    s: TeamState,
+    ranked: TeamOptEvaluation,
+    ctx: TeamGearContext = context
+  ) =>
+    rankingBonusStats || timeScaleOf(weaponsIn(s), ctx) !== 1
+      ? (evaluateInRaw(s, true, ctx) ?? ranked)
       : ranked
 
   const before = evaluateIn(state)
@@ -568,6 +608,7 @@ export function createTeamSetup({
     weapon?: ICachedWeapon
   ) => {
     const weapons = weaponsIn(s, characterKey, weapon)
+    const playKey = playKeyIn(weapons)
     const key = members
       .map(
         (m) =>
@@ -578,11 +619,11 @@ export function createTeamSetup({
           }`
       )
       .join('|')
-    const id = `${characterKey}>${key}`
+    const id = `${characterKey}>${key}>${playKey}`
     if (problems.has(id)) {
       return problems.get(id)
     }
-    const crossKey = `${problemRunKey}|${characterKey}|${hash53(
+    const crossKey = `${problemRunKey}|${characterKey}|${playKey}|${hash53(
       members
         .map(
           (m) =>
@@ -712,12 +753,14 @@ export function createTeamSetup({
     order,
     problemIn,
     requirementsFor,
+    settledIn,
     shownIn,
     solve,
     start,
     statFilters,
     state,
     teamLocations,
+    useContext,
     weaponsIn,
     worn,
   }
