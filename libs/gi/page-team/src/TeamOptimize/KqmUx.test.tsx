@@ -167,6 +167,8 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   quickTooltipProps: {},
   weaponSheetNs: (key: string) => `weapon_${key}_gen`,
   runEnemyOf: () => undefined,
+  runEnemyKey: () => '',
+  sameRunEnemy: () => true,
   KQM_FIXED_ROLLS: 2,
   KQM_SUBSTAT_ROLLS: { critRate_: 0.0331, critDMG_: 0.0662, atk_: 0.0496 },
 }))
@@ -328,6 +330,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/rotation', () => ({
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/team', () => ({
   TeamOptCancelled: class extends Error {},
+  hash53: (text: string) => text,
 }))
 vi.mock('@genshin-optimizer/engine/team', () => ({
   getTeamDataWith: () => undefined,

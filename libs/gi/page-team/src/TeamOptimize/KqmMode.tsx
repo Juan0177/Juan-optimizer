@@ -135,6 +135,7 @@ import {
 import { KqmTopTeams } from './KqmTopTeams'
 import {
   kqmAutomaticCalculator,
+  kqmEnergyRotationKey,
   kqmEnergyUpdate,
   kqmRotationEnergyInBackground,
   teamCalculator,
@@ -272,7 +273,6 @@ function useRotationEnergy(
   latest.current = { teamOpt, members }
   const text = useAppliedRotation(kqmRotationId(teamId))
   const team = useTeam(teamId)
-  const zeroEnergy = startsWithoutEnergy(teamOpt.kqm?.enemy ?? team)
   const constellations = JSON.stringify(
     members.map((m) => kqmMemberConstellation(m.characterKey, teamOpt.kqm))
   )
@@ -289,8 +289,11 @@ function useRotationEnergy(
   const { opener, timing, frameData } = useRotationSettings(
     kqmRotationId(teamId)
   )
-  const written = playedRotationKey(text, opener, timing, frameData)
-  const rotation = written && zeroEnergy ? `${written}|0 Energy` : written
+  const rotation = kqmEnergyRotationKey(
+    playedRotationKey(text, opener, timing, frameData),
+    teamOpt,
+    team
+  )
   // (with the Burst cadences set by hand on their chips: the replay plays them, measures the rest)
   const handSet = handSetCadences(teamOpt.kqm?.energyCalculator)
   const replayKey = JSON.stringify([

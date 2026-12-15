@@ -48,6 +48,11 @@ export interface TeamKqmRunSummary {
   /** What it ran with: the settings a version shares with its original, and its own rotation */
   settings: string
   rotation: string
+  /**
+   * All it depends on, as KQM mode keys it (its settings, rotation, enemy, members): what decides
+   * whether it is current; absent: a run from before this was kept
+   */
+  setupKey?: string
 }
 
 /** A team's saved run in the entry: when, and for which members (its run is under its own key) */
@@ -99,7 +104,7 @@ function validateSummary(v: unknown): TeamKqmRunSummary | undefined {
       : undefined
   const er = numbers(v['er'])
   const field = numbers(v['field'])
-  const { settings, rotation } = v
+  const { settings, rotation, setupKey } = v
   if (
     !isFiniteNumber(savedAt) ||
     !isStringArray(members) ||
@@ -109,7 +114,8 @@ function validateSummary(v: unknown): TeamKqmRunSummary | undefined {
     (rotationTime !== undefined && !isFiniteNumber(rotationTime)) ||
     !isObject(gear) ||
     typeof settings !== 'string' ||
-    typeof rotation !== 'string'
+    typeof rotation !== 'string' ||
+    (setupKey !== undefined && typeof setupKey !== 'string')
   )
     return undefined
   const builds: TeamKqmRunSummary['gear'] = {}
@@ -132,6 +138,7 @@ function validateSummary(v: unknown): TeamKqmRunSummary | undefined {
     gear: builds,
     settings,
     rotation,
+    ...(setupKey !== undefined ? { setupKey } : {}),
   }
 }
 

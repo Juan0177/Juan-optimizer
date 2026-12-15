@@ -302,6 +302,7 @@ describe('database.teamKqmResults summaries (KQM versions)', () => {
     },
     settings: '{}',
     rotation: 'Sandrone E',
+    ...(total % 2 ? { setupKey: `k${total}` } : {}),
   })
   it('keeps every team’s summary across reloads, apart from the runs kept', () => {
     const storage = new SandboxStorage()
@@ -326,6 +327,11 @@ describe('database.teamKqmResults summaries (KQM versions)', () => {
       total: Number.NaN,
     })
     expect(database.teamKqmResults.getSummary('team_3')).toBeUndefined()
+    database.teamKqmResults.setSummary('team_5', {
+      ...summary(5),
+      setupKey: 5 as never,
+    })
+    expect(database.teamKqmResults.getSummary('team_5')).toBeUndefined()
     expect(database.teamKqmResults.getSummary('team_2')).toEqual(summary(2))
     const teamId = database.teams.new({})
     database.teamKqmResults.setSummary(teamId, summary(4))

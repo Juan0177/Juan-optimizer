@@ -8,10 +8,7 @@ import {
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  kqmResultStandardChanged,
-  kqmTeamOverrides,
-} from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmTeamOverrides } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   TeamOptGearComparison,
   TeamOptPicks,
@@ -158,7 +155,6 @@ import {
   setOpenerDraft,
   setRotationDraft,
   useAppliedRotation,
-  useEditedByHand,
   useSameRotations,
 } from './rotationStore'
 import { starterRotation } from './rotationText'
@@ -195,12 +191,11 @@ import {
 } from './ui'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
 import type { KqmRunState } from './useKqmRun'
-import { useKqmRun } from './useKqmRun'
+import { kqmRunCurrent, useKqmRun } from './useKqmRun'
 import {
   kqmRotationSetUp,
   kqmRotationUpdate,
   kqmRotationView,
-  kqmRunKey,
   rotationTimeReadout,
   type TeamOptUpdate,
   teamOptRunKey,
@@ -396,9 +391,6 @@ export default function TeamBuildWorkspace({
   const writtenRotation = useAppliedRotation(
     rotationIdOf(teamId, mode === 'kqm')
   )
-  // (what a KQM run plays: none when its attacks were changed by hand since)
-  const kqmEditedByHand = useEditedByHand(teamId, true)
-  const kqmRunText = mode === 'kqm' && kqmEditedByHand ? '' : writtenRotation
   const { manual, chooseManual } = useManualStart(teamId, mode === 'kqm')
   // (each tab: its own rotation)
   const showStart = !attackCount && !writtenRotation && !manual
@@ -572,20 +564,11 @@ export default function TeamBuildWorkspace({
         })
       )
   }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
-  const runSetup = kqmResult?.teamOpt
-  const setupChanged = useMemo(
-    () =>
-      !!runSetup &&
-      runSetup !== teamOpt &&
-      kqmRunKey(runSetup) !== kqmRunKey(teamOpt),
-    [runSetup, teamOpt]
+  // (as the versions list decides; `team` holds what it reads: settings, rotation and enemy)
+  const kqmBaseStale = useMemo(
+    () => !!kqmResult && !kqmRunCurrent(database, teamId, kqmResult),
+    [database, teamId, kqmResult, team]
   )
-  const kqmBaseStale =
-    !!kqmResult &&
-    (setupChanged ||
-      kqmResultStandardChanged(kqmResult.result, teamOpt.kqm) ||
-      (kqmResult.rotation === 'played') !== !!kqmRunText.trim() ||
-      enemyChanged(kqmResult.enemy))
   const kqmRotation = mode === 'kqm' && !kqmBaseStale ? kqmResult : undefined
   // the builds shown in the KQM results (the run's, or other equipment picked there): the rotation
   // they played, its damage, and each attack's buffs, read with those builds
