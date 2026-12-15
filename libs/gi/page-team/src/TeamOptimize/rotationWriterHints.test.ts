@@ -51,6 +51,30 @@ describe('rotationWriterHints', () => {
     expect(new Set(normals('HuTao N2 WK N2'))).not.toContain('2')
   })
 
+  it('documents high and low plunges and the collision hit on every team', () => {
+    const { members, names } = makeTeam([
+      'KamisatoAyaka',
+      'Furina',
+      'Xingqiu',
+      'Escoffier',
+    ])
+    const row = teamSyntaxRows(members, names, t).generalRows.find((r) =>
+      r.code.includes('HP[collision]')
+    )!
+    expect(row.meaning).toContain('Xiao, Hu Tao and Diluc')
+    const xiao = makeTeam(['Xiao'])
+    for (const code of row.code.split(' · ')) {
+      const read = parseRotation(`Xiao J ${code}`, xiao.names)
+      expect(read.warnings, code).toEqual([])
+    }
+    expect(
+      parseRotation('Xiao J HP[collision]', xiao.names).steps[0].actions[1]
+    ).toMatchObject({ kind: 'plunge', height: 'high', collision: 1 })
+    expect(
+      parseRotation('Xiao J LP', xiao.names).steps[0].actions[1]
+    ).toMatchObject({ kind: 'plunge', height: 'low' })
+  })
+
   it('notes Tartaglia’s walking Skill on the walk', () => {
     const { members, names } = makeTeam([
       'Tartaglia',

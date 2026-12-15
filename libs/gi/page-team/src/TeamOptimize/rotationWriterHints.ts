@@ -418,7 +418,6 @@ export function teamSyntaxRows(
     nameOf,
     holdMembers,
     entryMembers,
-    plungeMembers,
     plungeHeightMembers,
     bowMembers,
   } = teamCapabilities(members, names)
@@ -642,10 +641,15 @@ export function teamSyntaxRows(
       meaning: t('teamOpt.writer.syntax.charged', 'Charged Attack'),
     },
     {
-      code: plungeMembers.length ? 'P · D · J' : 'D · J',
-      meaning: plungeMembers.length
-        ? t('teamOpt.writer.syntax.moves', 'Plunge · dash · jump')
-        : t('teamOpt.writer.syntax.dashJump', 'Dash · jump'),
+      code: 'D · J',
+      meaning: t('teamOpt.writer.syntax.dashJump', 'Dash · jump'),
+    },
+    {
+      code: 'P · HP · LP · HP[collision]',
+      meaning: t(
+        'teamOpt.writer.syntax.plunges',
+        'Plunging Attack: P at the usual height, HP a high plunge, LP a low one; [collision] adds the hit on the way down ([collision=0.5]: on half of them). Heights and the collision hit are played for Xiao, Hu Tao and Diluc; others play their usual plunge'
+      ),
     },
     {
       code: '4[N5 CD] · 4(N5 CD)',
