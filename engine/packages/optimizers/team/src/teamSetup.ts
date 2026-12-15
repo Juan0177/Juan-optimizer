@@ -751,6 +751,7 @@ export function createTeamSetup({
     members,
     optConfigs,
     order,
+    playKeyIn,
     problemIn,
     requirementsFor,
     settledIn,
