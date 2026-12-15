@@ -9,12 +9,19 @@ import type { SimBuffOwner, SimBuffWindow, SimHit } from './types'
 
 /**
  * States a snapshotted attack takes at its hit, by the stat they give: the enemy's aura (Cryo
- * Resonance's and Blizzard Strayer's CRIT Rate, Lavawalker's and Thundersoother's DMG Bonus) and
- * Furina's Fanfare
+ * Resonance's and Blizzard Strayer's CRIT Rate, Lavawalker's and Thundersoother's DMG Bonus),
+ * Furina's Fanfare, and kqmsim's attack modifiers (Yelan's A4, Mona's Omen and its C4)
  */
 const LIVE_SNAPSHOT_STATES: Partial<Record<string, readonly string[]>> = {
-  critRate_: ['resonance.ShatteringIce', 'BlizzardStrayer.state'],
-  all_dmg_: ['Lavawalker.state', 'Thundersoother.state', 'Furina.burstFanfare'],
+  critRate_: ['resonance.ShatteringIce', 'BlizzardStrayer.state', 'Mona.Omen'],
+  critDMG_: ['Mona.Omen'],
+  all_dmg_: [
+    'Lavawalker.state',
+    'Thundersoother.state',
+    'Furina.burstFanfare',
+    'Yelan.a4Stacks',
+    'Mona.Omen',
+  ],
 }
 
 /**

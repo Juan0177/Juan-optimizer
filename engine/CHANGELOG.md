@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-15 07:29 +05:30 · pending · sim: Yelan's A4 (Adapt With Ease) and Mona's Omen (its DMG Bonus and C4's CRIT) stay live in a snapshotted attack's stats, as kqmsim's attack modifiers: an Oz summoned before Yelan's Burst never got her A4, and an Enlightened team's off-field 60% of it, for his whole 10–12 s (player report), and Omen counted on him only when it was up at his summon. timing.test
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/team: review fixes to the speed work: the worker keeps a member's set rankings in its options when no setOptions carried them (`optionsReply`); a warm start's "before" is the members' own gear overlaid with it, without what left the inventory (`warmStartGear`); a written rotation's replayed scores keep the run's own verdict on the requirements (`withRunVerdict`: the run solves against the saved ER calculator, the replay times its own). warmStartGear.test, runVerdict.test, teamOptRunClient.test
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/team: Group main stats and sets once per shortlist, skip redundant scores and accumulate requirement bounds in one pass over artifact stats.
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/character: Overlap WebGPU device setup with preprocessing and collect floored single winners in a reusable 256 KiB output buffer with a full retry on overflow.
