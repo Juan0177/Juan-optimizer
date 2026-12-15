@@ -38,6 +38,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({
     t: (key: string, options?: string | Record<string, unknown>) => {
+      if (key === 'charNames_gen:TravelerF') return 'Lumine'
       let text =
         typeof options === 'string'
           ? options
@@ -107,6 +108,7 @@ function Harness({
   onOpenCalculator,
   members = swordMembers,
   teamMembers = allMembers,
+  adjust,
 }: {
   initialExcluded?: string[]
   initialExcludedMembers?: Record<string, CharacterKey[]>
@@ -115,6 +117,7 @@ function Harness({
   onOpenCalculator?: () => void
   members?: TeamOptMember[]
   teamMembers?: TeamOptMember[]
+  adjust?: (calculator: TeamOptEnergyCalculator) => void
 }) {
   const [excluded, setExcluded] = useState<string[]>(initialExcluded)
   const [excludedMembers, setExcludedMembers] = useState<
@@ -129,6 +132,7 @@ function Harness({
     base.members.Furina!.favoniusProcs = initialFavProcs
     base.members.Furina!.edited = ['favoniusProcs']
     base.members.Skirk!.favoniusProcs = 0
+    adjust?.(base)
     return base
   })
 
@@ -349,6 +353,65 @@ describe('WeaponGroup ER & Favonius energy UX', () => {
       })
     )
     expect(within(favCard).getByText(note)).toBeTruthy()
+  })
+
+  it('says which way its ER figures are worked out, and names a Traveler catcher as the game does', () => {
+    const team = [...allMembers.slice(0, 3), memberOf('TravelerCryo')]
+    const favCard = () =>
+      document.querySelector('[data-weapon-id="w_fav"]') as HTMLElement
+    const open = () =>
+      fireEvent.click(within(favCard()).getByRole('button', { name: /−\d/ }))
+    // (set by hand: the rotation average)
+    render(
+      <Harness
+        calculatorMode
+        initialExcludedMembers={{ w_fav: ['Skirk'] }}
+        teamMembers={team}
+        adjust={(c) => {
+          c.members.Furina!.favoniusCatchShares = { Furina: 1, TravelerCryo: 1 }
+        }}
+      />
+    )
+    open()
+    expect(within(favCard()).getByText(/^Rotation average:/)).toBeTruthy()
+    expect(
+      within(favCard()).getByText('As played: Furina 50% · Lumine 50%')
+    ).toBeTruthy()
+    expect(within(favCard()).queryByText(/TravelerCryo \d/)).toBeNull()
+    cleanup()
+    // (from the written rotation: timed)
+    render(
+      <Harness
+        calculatorMode
+        initialExcludedMembers={{ w_fav: ['Skirk'] }}
+        teamMembers={team}
+        adjust={(c) => {
+          delete c.members.Furina!.edited
+          c.timeline = {
+            rotation: {
+              members: team.map((m) => m.characterKey),
+              frames: 1200,
+              repeat: true,
+              active: [{ frame: 0, character: 'Furina' }],
+              events: [
+                { kind: 'burst', frame: 50, character: 'Furina', amount: 60 },
+                { kind: 'favonius', frame: 100, character: 'Furina' },
+                {
+                  kind: 'particle',
+                  frame: 400,
+                  catcher: 'Furina',
+                  element: 'hydro',
+                  amount: 10,
+                },
+              ],
+            },
+          }
+        }}
+      />
+    )
+    open()
+    expect(within(favCard()).getByText(/^Timed rotation:/)).toBeTruthy()
+    expect(within(favCard()).queryByText(/^Rotation average:/)).toBeNull()
   })
 
   it('says a Favonius passive gives Energy, not that it has no passive effects', () => {

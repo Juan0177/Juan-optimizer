@@ -73,7 +73,17 @@
     "defRed": "DEF Red. {{value}}%",
     "announceBtn": "To get the specific resistance values of enemies, please visit the wiki.",
     "note": "Note: Genshin Impact halves resistance shred values below 0%. For the sake of calculations enter the RAW value and Stellar Optimizer will do the rest. (e.g. 10% - 20% = -10%)",
-    "immunity": "Immunity"
+    "immunity": "Immunity",
+    "fight": {
+      "opener": "Opening rotation: {{time}} at {{dps}} DPS ({{hp}} of its HP)",
+      "steady": "Then the remaining HP at {{dps}} steady DPS: {{time}}",
+      "note": {
+        "mechanicsOpener": "Its mechanics are not counted"
+      }
+    }
+  },
+  "enemy": {
+    "openerThenDps": "Opening rotation + remaining HP at steady DPS"
   },
   "teamComponents": {
     "teamBuffs": "Received Team Buffs",
@@ -292,7 +302,8 @@
       "include": "Use it again",
       "exclude": "Exclude from this team's optimization",
       "autoRankAfter": "Auto-rank after optimize",
-      "autoRankShort": "Auto-rank"
+      "autoRankShort": "Auto-rank",
+      "rankAbove": "Rank in Equipment rankings"
     },
     "rotation": {
       "add": "Add attack",
@@ -632,6 +643,7 @@
         "methodSkippedBurst": "Using rotation average while the written rotation includes a Burst marked unused.",
         "methodUseRotation": "Use rotation inputs",
         "noSacrificialResets": "ER assumes no Sacrificial Skill resets: a {{seconds}} s rotation (it plays in {{withResets}} s with them).",
+        "withFavoniusMethod": "With Favonius (R{{r}}) · {{method}}:",
         "source": "Based on ERC 7.3 · Source sheet",
         "intro": "Confirm skill uses, particle catching and field time for one rotation. ER is calculated for the whole team, then applied to KQM. Extra energy from abilities or effects goes in Bonus flat energy.",
         "rotation": "Rotation",
@@ -696,7 +708,11 @@
       "erInvalidShort_other": "{{count}} ER targets below 100%"
     },
     "inspect": {
-      "estimates": "Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down."
+      "estimates": "Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down.",
+      "rankingWeapons": "Ranking weapons…",
+      "weaponsNotRanked": "Weapons not ranked: the ranking stopped before them.",
+      "ownWeaponOnly": "Only its own weapon was compared: turn on Weapons too in Optimize gear to compare others.",
+      "noSets": "No other artifact sets were compared: its allowed sets and your artifacts have no others."
     }
   }
 }

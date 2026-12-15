@@ -643,6 +643,7 @@ export default function TeamBuildWorkspace({
   const [pickView, setPickView] = useState<TeamOptPickView>()
   const [gearComparison, setGearComparison] = useState<TeamOptGearComparison>()
   const [inspected, setInspected] = useState<CharacterKey>()
+  const inspectorRef = useRef<HTMLDivElement>(null)
   const sessionOfResult = useResultSession(result, sessionOf)
   const firstOptimized = result?.result.optimized[0]
   // biome-ignore lint/correctness/useExhaustiveDependencies: another result shown
@@ -1991,22 +1992,27 @@ export default function TeamBuildWorkspace({
               inspected &&
               picked &&
               !gearComparison && (
-                <TeamOptInspector
-                  key={inspected}
-                  characterKey={inspected}
-                  result={result.result}
-                  optionsRunning={!!result.optionsRunning}
-                  onRank={
-                    teamBaseStale ? undefined : () => void rankEquipment(result)
-                  }
-                  session={sessionOfResult}
-                  picks={picks}
-                  onPicks={setPicks}
-                  view={pickView}
-                  onView={setPickView}
-                  rotationTime={baseResultTime}
-                  preview={refreshed}
-                />
+                <Box ref={inspectorRef} sx={{ scrollMarginTop: 88 }}>
+                  <TeamOptInspector
+                    key={inspected}
+                    characterKey={inspected}
+                    result={result.result}
+                    optionsRunning={!!result.optionsRunning}
+                    onRank={
+                      teamBaseStale
+                        ? undefined
+                        : () => void rankEquipment(result)
+                    }
+                    session={sessionOfResult}
+                    picks={picks}
+                    onPicks={setPicks}
+                    view={pickView}
+                    onView={setPickView}
+                    rotationTime={baseResultTime}
+                    preview={refreshed}
+                    weaponsChosen={!!result.teamOpt.optimizeWeapons}
+                  />
+                </Box>
               )
             }
             supplement={
@@ -2049,6 +2055,22 @@ export default function TeamBuildWorkspace({
                               error: result.optionsError,
                               onStart: () => void rankEquipment(result),
                               onStop: cancel,
+                              // (the inspected member not ranked yet: its Equipment rankings
+                              // offer the action)
+                              onShowRankings:
+                                inspected &&
+                                !hasPicks &&
+                                !result.result.options?.[inspected]
+                                  ? () =>
+                                      inspectorRef.current?.scrollIntoView({
+                                        behavior: window.matchMedia(
+                                          '(prefers-reduced-motion: reduce)'
+                                        ).matches
+                                          ? 'instant'
+                                          : 'smooth',
+                                        block: 'start',
+                                      })
+                                  : undefined,
                             }
                           : undefined
                       }

@@ -351,6 +351,17 @@ export function formatDuration(t: TFunction, seconds: number) {
   return t('page_team:enemyEditor.duration.s', { defaultValue: '{{s}}s', s })
 }
 
+/**
+ * A fight without modelled mechanics that starts at 0 Energy: its opening rotation's stretch, then
+ * the rest at the steady DPS (none: its opener defeated it). Undefined: no opener in its time
+ */
+export function openerSplit(estimate: FightEstimate) {
+  if (estimate.modelled || !estimate.notes.includes('opening')) return undefined
+  const [opening, steady] = estimate.timeline.segments
+  if (opening?.start !== 0) return undefined
+  return { opening, steady }
+}
+
 /** The breakdown of a fight's estimate, line by line */
 export function FightBreakdown({
   estimate,
@@ -364,7 +375,32 @@ export function FightBreakdown({
 }) {
   const { t } = useTranslation('page_team')
   const pct = (v: number) => `${Math.round(v * 100)}%`
-  const lines = estimate.parts.map((part) => {
+  const opener = openerSplit(estimate)
+  const openerLines = opener
+    ? [
+        t('enemyEditor.fight.opener', {
+          defaultValue:
+            'Opening rotation: {{time}} at {{dps}} DPS ({{hp}} of its HP)',
+          time: formatDuration(t, opener.opening.end - opener.opening.start),
+          dps: compact(3).format(opener.opening.dps ?? 0),
+          hp: pct(opener.opening.hpStart - opener.opening.hpEnd),
+        }),
+        ...(opener.steady
+          ? [
+              t('enemyEditor.fight.steady', {
+                defaultValue:
+                  'Then the remaining HP at {{dps}} steady DPS: {{time}}',
+                time: formatDuration(
+                  t,
+                  opener.steady.end - opener.steady.start
+                ),
+                dps: compact(3).format(opener.steady.dps ?? 0),
+              }),
+            ]
+          : []),
+      ]
+    : []
+  const partLines = estimate.parts.map((part) => {
     switch (part.key) {
       case 'phase':
         return t('enemyEditor.fight.phase', {
@@ -429,6 +465,7 @@ export function FightBreakdown({
           hp: pct(part.hp),
         })
       case 'custom':
+        if (opener) return ''
         return t('enemyEditor.fight.custom', {
           defaultValue: '{{time}} at {{dps}} DPS (its HP ÷ the team’s DPS)',
           time: formatDuration(t, part.seconds),
@@ -652,13 +689,19 @@ export function FightBreakdown({
             'enemyEditor.fight.note.noNightsoul',
             'No written rotation: Nightsoul’s Blessing not known, its Adaptive Countermeasures fill on their own (100 s)'
           ),
-          mechanics: t(
-            'enemyEditor.fight.note.mechanics',
-            'Its HP ÷ the team’s DPS: its mechanics are not counted'
-          ),
+          mechanics: opener
+            ? t(
+                'enemyEditor.fight.note.mechanicsOpener',
+                'Its mechanics are not counted'
+              )
+            : t(
+                'enemyEditor.fight.note.mechanics',
+                'Its HP ÷ the team’s DPS: its mechanics are not counted'
+              ),
         }) as Record<FightNote, string>
       )[note]
   )
+  const lines = [...partLines, ...openerLines]
   return (
     <Box sx={{ display: 'grid', gap: 0.5, maxWidth: 380 }}>
       <Box component="span" sx={{ fontWeight: 650 }}>
