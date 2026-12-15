@@ -135,6 +135,8 @@ import {
   FieldLabel,
   focusSx,
   hairline,
+  memberName,
+  methodName,
   numSx,
   Pill,
   quickSx,
@@ -292,7 +294,14 @@ export function WeaponSettings({
           teamOpt.optimizeWeapons && (
             <Tooltip
               arrow
-              title={t('teamOpt.weapons.title', 'Weapons to choose from')}
+              title={
+                allowed
+                  ? t('teamOpt.weapons.title', 'Weapons to choose from')
+                  : t(
+                      'teamOpt.weapons.noneTip',
+                      'No weapon is ticked, so each member keeps its own. Weapons below level 70 and 1–3★ ones are hidden until you show them.'
+                    )
+              }
             >
               <span style={{ display: 'inline-flex' }}>
                 <TileAction
@@ -307,11 +316,16 @@ export function WeaponSettings({
                     'Weapons to choose from'
                   )}
                 >
-                  {t('teamOpt.weapons.count', {
-                    defaultValue: '{{allowed}}/{{total}} weapons',
-                    allowed,
-                    total,
-                  })}
+                  {allowed
+                    ? t('teamOpt.weapons.count', {
+                        defaultValue: '{{allowed}}/{{total}} weapons',
+                        allowed,
+                        total,
+                      })
+                    : t(
+                        'teamOpt.weapons.countNone',
+                        'None ticked: own weapons kept'
+                      )}
                 </TileAction>
               </span>
             </Tooltip>
@@ -1737,10 +1751,7 @@ function UsableAvatarToggle({
     'weaponNames_gen',
   ])
   const { gender } = useDBMeta()
-  const charLabel = t(
-    `charNames_gen:${member.characterKey}`,
-    member.characterKey
-  )
+  const charLabel = memberName(t, member.characterKey, gender)
   const weaponLabel = t(`weaponNames_gen:${weaponKey}`, weaponKey)
   return (
     <SuspenseTooltip
@@ -1837,6 +1848,7 @@ function CalcEnergyTag({
   const anyTriggers = wielders.some((m) => triggersOf(m.characterKey) > 0)
   const singleChanges =
     impacts.length === 1 ? (impacts[0]?.impact?.changes ?? []) : []
+  const timed = impacts.find(({ impact }) => impact)?.impact?.timed
   const warnZero = allowed && !perBurst && !anyTriggers
   const tooltip = (
     <Box sx={{ py: 0.25 }}>
@@ -1845,6 +1857,7 @@ function CalcEnergyTag({
           'teamOpt.weapons.calcEnergyTitle',
           'Calculated by the ER calculator'
         )}
+        {timed !== undefined && ` · ${methodName(t, timed)}`}
       </Typography>
       {impacts.map(({ member, impact }) => (
         <Typography
@@ -1859,7 +1872,7 @@ function CalcEnergyTag({
             ? impact.changes
                 .map(
                   ({ characterKey: ck, to, diff }) =>
-                    `${t(`charNames_gen:${ck}`, ck)} ${to}% (−${diff}%)`
+                    `${memberName(t, ck, gender)} ${to}% (−${diff}%)`
                 )
                 .join(', ')
             : !perBurst && triggersOf(member.characterKey) <= 0
@@ -2057,7 +2070,7 @@ function CalcWeaponEnergy({
                   value={triggers}
                   ariaLabel={t('teamOpt.weapons.triggersAria', {
                     defaultValue: '{{character}} triggers per rotation',
-                    character: ck,
+                    character: memberName(t, ck, gender),
                   })}
                   onChange={(next) => {
                     if (fav) updateMember(ck, { favoniusProcs: next })
@@ -2085,7 +2098,7 @@ function CalcWeaponEnergy({
                       })
                     }
                     inputProps={{
-                      'aria-label': `${ck}: ${t('teamOpt.kqm.calc.favCatcher', 'Favonius catcher')}`,
+                      'aria-label': `${memberName(t, ck, gender)}: ${t('teamOpt.kqm.calc.favCatcher', 'Favonius catcher')}`,
                     }}
                     sx={{
                       height: 28,
@@ -2155,7 +2168,7 @@ function CalcWeaponEnergy({
                     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
                     .map(
                       ([k, v]) =>
-                        `${t(`charNames_gen:${k}`, k)} ${Math.round(((v ?? 0) / sharesTotal) * 100)}%`
+                        `${memberName(t, k as CharacterKey, gender)} ${Math.round(((v ?? 0) / sharesTotal) * 100)}%`
                     )
                     .join(' · '),
                 })}
@@ -2165,33 +2178,36 @@ function CalcWeaponEnergy({
               sx={{ fontSize: 12, color: 'text.secondary', ...numSx }}
             >
               {impact?.changes.length ? (
-                impact.changes.map(
-                  ({ characterKey: rec, from, to, diff }, i) => (
-                    <Fragment key={rec}>
-                      {i > 0 && ' · '}
-                      <Box
-                        component="span"
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 0.375,
-                        }}
-                      >
-                        <MemberAvatar characterKey={rec} size={14} />
-                        <span>
-                          {from}% →{' '}
-                          <Box
-                            component="span"
-                            sx={{ color: 'text.primary', fontWeight: 600 }}
-                          >
-                            {to}%
-                          </Box>{' '}
-                          (−{diff}%)
-                        </span>
-                      </Box>
-                    </Fragment>
-                  )
-                )
+                <>
+                  {`${methodName(t, impact.timed)}: `}
+                  {impact.changes.map(
+                    ({ characterKey: rec, from, to, diff }, i) => (
+                      <Fragment key={rec}>
+                        {i > 0 && ' · '}
+                        <Box
+                          component="span"
+                          sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.375,
+                          }}
+                        >
+                          <MemberAvatar characterKey={rec} size={14} />
+                          <span>
+                            {from}% →{' '}
+                            <Box
+                              component="span"
+                              sx={{ color: 'text.primary', fontWeight: 600 }}
+                            >
+                              {to}%
+                            </Box>{' '}
+                            (−{diff}%)
+                          </span>
+                        </Box>
+                      </Fragment>
+                    )
+                  )}
+                </>
               ) : !perBurst && triggers <= 0 ? (
                 <Box component="span" sx={{ color: 'warning.main' }}>
                   {t(

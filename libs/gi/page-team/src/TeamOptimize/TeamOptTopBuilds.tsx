@@ -15,6 +15,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
+import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded'
 import LeaderboardRoundedIcon from '@mui/icons-material/LeaderboardRounded'
 import StopRoundedIcon from '@mui/icons-material/StopRounded'
 import {
@@ -54,6 +55,8 @@ export interface GearRankingControlProps {
   error?: string
   onStart: () => void
   onStop: () => void
+  /** The member's Equipment rankings above offer the action: a way to it here, not a second one */
+  onShowRankings?: () => void
 }
 
 export function TeamOptTopBuilds({
@@ -277,6 +280,7 @@ export function GearRankingControls({
   standalone = false,
   onStart,
   onStop,
+  onShowRankings,
 }: GearRankingControlProps & {
   /** True when no Top builds table is visible yet: renders a balanced card alongside Damage share */
   standalone?: boolean
@@ -298,7 +302,28 @@ export function GearRankingControls({
           'Compare alternative weapons and sets for this result.'
         )
 
-  const actionButton = (
+  const above = !running && !!onShowRankings
+  const actionButton = above ? (
+    <Button
+      size="small"
+      color="inherit"
+      onClick={onShowRankings}
+      startIcon={<ArrowUpwardRoundedIcon sx={{ fontSize: 16 }} />}
+      sx={{
+        flexShrink: 0,
+        px: 1,
+        borderRadius: tokens.radius.control,
+        fontSize: 13,
+        fontWeight: 600,
+        textTransform: 'none',
+        color: 'text.secondary',
+        ...quickSx,
+        '&:hover': { color: 'text.primary', bgcolor: tokens.hover },
+      }}
+    >
+      {t('teamOpt.result.rankAbove', 'Rank in Equipment rankings')}
+    </Button>
+  ) : (
     <Button
       size="small"
       onClick={running ? onStop : onStart}
@@ -471,7 +496,7 @@ export function GearRankingControls({
             }}
           >
             {actionButton}
-            <AutoRankToggle />
+            {!above && <AutoRankToggle />}
             {error && (
               <Typography
                 role="alert"
@@ -522,7 +547,7 @@ export function GearRankingControls({
         <Typography role="status" sx={{ ...type.label, ...numSx, flex: 1 }}>
           {statusText}
         </Typography>
-        <AutoRankToggle compact />
+        {!above && <AutoRankToggle compact />}
         {actionButton}
       </Box>
       {(running || done > 0) && (

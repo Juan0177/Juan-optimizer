@@ -21,6 +21,7 @@ import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import {
   WeaponCard,
   WeaponEditor,
+  WeaponListEmpty,
   WeaponSelectionModal,
   weaponFilterConfigs,
   weaponSortConfigs,
@@ -241,6 +242,16 @@ export default function PageWeapon() {
           <WeaponBulkActions weaponIds={weaponIds} />
         </CardContent>
       </CardThemed>
+      {!weaponIds.length && (
+        <WeaponListEmpty
+          total={totalWeaponNum}
+          onAdd={onNewWeaponModalShow}
+          onClearFilters={() => {
+            setSearchTerm('')
+            database.displayWeapon.set({ action: 'reset' })
+          }}
+        />
+      )}
       <Suspense
         fallback={
           <Skeleton

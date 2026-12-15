@@ -83,6 +83,8 @@ export type TeamOptRunState =
       setRulesUnmet?: CharacterKey[]
       /** The members no team build gets to their minimums: each one they miss, and how far */
       requirementsUnmet?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+      /** With either: the kept members whose builds miss their own minimums */
+      keptBelow?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
       /** The members with a slot no artifact they may use fills: each slot, and what fills it */
       slotsUnfilled?: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
     }
@@ -505,12 +507,14 @@ export function useTeamOptRun(teamId: string) {
             type: 'error',
             message: e.message,
             setRulesUnmet: e.characterKeys,
+            keptBelow: e.kept,
           })
         else if (e instanceof TeamOptRequirementsUnmet)
           setState({
             type: 'error',
             message: e.message,
             requirementsUnmet: e.shortfalls,
+            keptBelow: e.kept,
           })
         else if (e instanceof TeamOptSlotsUnfilled)
           setState({
@@ -562,6 +566,7 @@ export function useTeamOptRun(teamId: string) {
         gender,
         teamOpt: run.teamOpt,
         rotation: run.result.writtenRotation,
+        from: run.result,
       })
       const session = optimizeTeam({
         database,

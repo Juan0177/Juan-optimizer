@@ -114,6 +114,7 @@ export function TeamOptInspector({
   onView,
   rotationTime,
   preview,
+  weaponsChosen,
 }: {
   characterKey: CharacterKey
   /** The run's best team build */
@@ -130,6 +131,8 @@ export function TeamOptInspector({
   /** The result's rotation time: the rows' figures are over it */
   rotationTime?: number
   preview?: TeamOptResult
+  /** The run chose weapons too (false: each member kept its own) */
+  weaponsChosen?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
@@ -301,6 +304,13 @@ export function TeamOptInspector({
       : undefined
   const sets = withFoundBuild(setRows, found)
   const busy = !!pending || (!rankings && optionsRunning)
+  // (a run's sets are ranked before its weapons: its weapons can still be on their way, or never
+  // ranked when the ranking was stopped)
+  const weaponsRanked =
+    !none ||
+    !result.rankedMembers ||
+    result.rankedMembers.includes(characterKey)
+  const weaponsPending = !weaponsRanked && optionsRunning
   const changed = !!picks[characterKey]
   const shortfalls =
     (preview ?? view ?? result).after.shortfalls?.[characterKey] ?? []
@@ -308,6 +318,29 @@ export function TeamOptInspector({
   /** A ranking: each row is the team with that weapon (or set) on this member */
   const column = (kind: 'weapons' | 'sets') => {
     const options = kind === 'weapons' ? weapons : sets
+    const unranked = kind === 'weapons' && !weaponsRanked
+    const working = busy || (kind === 'weapons' && weaponsPending)
+    const selected = (o: Ranked) =>
+      kind === 'weapons'
+        ? o.option.weaponId === pick.weaponId
+        : teamOptSetKey(o.option) === teamOptSetKey(pick)
+    // (what the ranking found besides the pick: nothing, said why)
+    const nothingElse =
+      kind === 'weapons'
+        ? weaponsChosen === false
+          ? t(
+              'teamOpt.inspect.ownWeaponOnly',
+              'Only its own weapon was compared: turn on Weapons too in Optimize gear to compare others.'
+            )
+          : t(
+              'teamOpt.inspect.noWeapons',
+              'No other weapons were compared in this run: tick more in the run’s weapons.'
+            )
+        : t(
+            'teamOpt.inspect.noSets',
+            'No other artifact sets were compared: its allowed sets and your artifacts have no others.'
+          )
+    const noteSx = { ...type.label, fontWeight: 400, px: 0.5 }
     return (
       <Box
         component="section"
@@ -352,7 +385,7 @@ export function TeamOptInspector({
         </Box>
         {/* (a thin line while the rankings update) */}
         <Box sx={{ height: 2, mb: 0.5 }}>
-          {busy && (
+          {working && (
             <LinearProgress
               aria-label={t(
                 'teamOpt.kqm.updatingRankings',
@@ -363,16 +396,15 @@ export function TeamOptInspector({
           )}
         </Box>
         {!options.length && !busy ? (
-          <Typography sx={{ ...type.label, fontWeight: 400, px: 0.5, py: 1.5 }}>
-            {kind === 'weapons'
-              ? t(
-                  'teamOpt.inspect.noWeapons',
-                  'No other weapons were compared in this run: tick more in the run’s weapons.'
-                )
-              : t(
-                  'teamOpt.inspect.noSets',
-                  'No other artifact sets were compared in this run.'
-                )}
+          <Typography sx={{ ...noteSx, py: 1.5 }}>
+            {unranked
+              ? weaponsPending
+                ? t('teamOpt.inspect.rankingWeapons', 'Ranking weapons…')
+                : t(
+                    'teamOpt.inspect.weaponsNotRanked',
+                    'Weapons not ranked: the ranking stopped before them.'
+                  )
+              : nothingElse}
           </Typography>
         ) : (
           <Box
@@ -386,11 +418,7 @@ export function TeamOptInspector({
             <RankList
               options={options}
               rotationTime={rotationTime}
-              selected={(o) =>
-                kind === 'weapons'
-                  ? o.option.weaponId === pick.weaponId
-                  : teamOptSetKey(o.option) === teamOptSetKey(pick)
-              }
+              selected={selected}
               onSelect={(o) =>
                 choose(
                   kind === 'weapons'
@@ -421,6 +449,9 @@ export function TeamOptInspector({
               }}
             />
           </Box>
+        )}
+        {!busy && !unranked && !!options.length && options.every(selected) && (
+          <Typography sx={{ ...noteSx, pt: 1 }}>{nothingElse}</Typography>
         )}
       </Box>
     )

@@ -59,8 +59,13 @@ export type TeamOptWorkerReply =
   | {
       type: 'requirements'
       shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+      kept?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
     }
-  | { type: 'sets'; characterKeys: CharacterKey[] }
+  | {
+      type: 'sets'
+      characterKeys: CharacterKey[]
+      kept?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+    }
   | {
       type: 'slots'
       slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
@@ -209,10 +214,10 @@ export function startTeamOptWorker(
           finish(new TeamOptWorkerUnavailable(data.message))
           break
         case 'requirements':
-          finish(new TeamOptRequirementsUnmet(data.shortfalls), true)
+          finish(new TeamOptRequirementsUnmet(data.shortfalls, data.kept), true)
           break
         case 'sets':
-          finish(new TeamOptSetRulesUnmet(data.characterKeys), true)
+          finish(new TeamOptSetRulesUnmet(data.characterKeys, data.kept), true)
           break
         case 'slots':
           finish(new TeamOptSlotsUnfilled(data.slots), true)

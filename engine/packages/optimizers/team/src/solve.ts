@@ -24,6 +24,7 @@ import { sessionOf } from './session'
 import type {
   TeamOptAlternative,
   TeamOptBuilds,
+  TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -41,7 +42,7 @@ import {
 import { createTeamRounds } from './teamRounds'
 import { createSetSwapStarts } from './teamSetSwaps'
 import { createTeamSetup } from './teamSetup'
-import type { TeamState } from './teamState'
+import type { TeamGearContext, TeamState } from './teamState'
 import { beatOf, copyState, MIN_GAIN, teamOptPool } from './teamState'
 import { createTeamSteps } from './teamSteps'
 
@@ -102,15 +103,26 @@ export interface OptimizeTeamRequest {
   setSwaps?: boolean
   /** Restrict candidate weapon IDs considered per member (current weapon is always allowed) */
   weaponFilter?: Partial<Record<CharacterKey, ReadonlySet<string>>>
-  rotationForWeapons?: (
-    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+  /**
+   * The rotation played with these weapons, its stats read with `context`'s builds (else the
+   * builds the run starts from). `playKey`: which play that is, without playing it (else one
+   * play per set of weapons).
+   */
+  rotationForWeapons?: ((
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    context?: TeamGearContext
   ) =>
     | {
         attacks: TeamOpt['attacks']
         rotationTime?: number
         fieldTime?: Partial<Record<CharacterKey, number>>
       }
-    | undefined
+    | undefined) & {
+    playKey?: (
+      weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+      context?: TeamGearContext
+    ) => string
+  }
   rotationKey?: string
 }
 
@@ -184,12 +196,14 @@ export async function optimizeTeam({
     optConfigs,
     order,
     problemIn,
+    settledIn,
     shownIn,
     solve,
     start,
     statFilters,
     state,
     teamLocations,
+    useContext,
     weaponsIn,
     worn,
   } = setup
@@ -314,8 +328,26 @@ export async function optimizeTeam({
     )
     if (missed.length) outOfReach[characterKey] = missed
   }
+  /** The kept members (theorycraft builds too) below their minimums in `evaluation`, but `named` */
+  const keptBelow = (
+    evaluation: TeamOptEvaluation,
+    named: Partial<Record<CharacterKey, unknown>> = {}
+  ): Partial<Record<CharacterKey, TeamOptShortfall[]>> =>
+    Object.fromEntries(
+      members
+        .filter(
+          (m) =>
+            !order.includes(m) &&
+            !named[m.characterKey] &&
+            evaluation.unmet[m.characterKey]?.length
+        )
+        .map(({ characterKey }) => [
+          characterKey,
+          evaluation.shortfalls?.[characterKey] ?? [],
+        ])
+    )
   if (Object.keys(outOfReach).length)
-    throw new TeamOptRequirementsUnmet(outOfReach)
+    throw new TeamOptRequirementsUnmet(outOfReach, keptBelow(before))
 
   await runRounds()
   // The provisional takes can leave the team below where it started: a bigger damage dealer's
@@ -323,8 +355,10 @@ export async function optimizeTeam({
   // its weapon, which another member keeps once settled). The result is never worse than the
   // members' own builds (when those keep every requirement and set rule): run again from them
   // without provisional takes (each step then only adds), else keep them as they are.
+  // (whole teams are compared as their replays score them: each with its own builds' stat-driven
+  // effects, `settledIn`)
   const notBelowStart = () => {
-    const now = evaluateIn(state)
+    const now = settledIn(state)
     return (
       !now ||
       now.total >= before.total - Math.abs(before.total) * MIN_GAIN ||
@@ -353,12 +387,12 @@ export async function optimizeTeam({
       .map((m) => m.characterKey)
   if (!notBelowStart()) {
     const first = copyState(state)
-    const firstRun = evaluateIn(state)
+    const firstRun = settledIn(state)
     const firstTotal = firstRun?.total ?? Number.NEGATIVE_INFINITY
     state.builds = copyState(start).builds
     state.weaponIds = { ...start.weaponIds }
     await rerunWithoutProvisional()
-    const again = evaluateIn(state)
+    const again = settledIn(state)
     // (the first run, if the second did no better: requirements first, so not when the second
     // meets one the first missed, whatever its damage)
     if (
@@ -375,13 +409,14 @@ export async function optimizeTeam({
   }
   // (Full) the rounds again from the best set swaps between two members (teamSetSwaps), the better
   // team kept (no requirement or set rule it met broken)
+  useContext(state)
   for (const from of setSwaps ? await setSwapStarts(state, roundsRun()) : []) {
     const settled = copyState(state)
-    const was = evaluateIn(state)
+    const was = settledIn(state)
     state.builds = from.builds
     state.weaponIds = from.weaponIds
     await rerunWithoutProvisional()
-    const now = evaluateIn(state)
+    const now = settledIn(state)
     if (
       !was ||
       !now ||
@@ -393,18 +428,23 @@ export async function optimizeTeam({
       state.weaponIds = settled.weaponIds
     }
   }
-  const after = evaluateIn(state)
+  const after = settledIn(state)
   if (!after) return undefined
+  // (what follows, the alternatives and the session's rankings, with the found builds' effects)
+  useContext(state)
   // A member below its minimums is no result: the run stops, saying how far each one is (the most
   // a build of its pieces reaches, when that falls short too; else what the run left it with). So is
-  // one left in a build outside its set rules as no build within them meets its minimums: how far
-  // the best one within them is.
+  // one left in a build outside its set rules as no build within them meets its minimums (or a
+  // teammate's its build moves): how far the best one within them is. Either way, and when set rules
+  // stop it, the kept members below their own minimums are named too.
   const outside = outsideSetRules(state)
   const withinSetRules = await setRuleShortfalls(state, outside)
-  const belowMinimums = order.filter(
-    ({ characterKey }) =>
-      after.unmet[characterKey]?.length || withinSetRules[characterKey]
+  const belowMinimums = members.filter(
+    (m) =>
+      withinSetRules[m.characterKey] ||
+      (order.includes(m) && after.unmet[m.characterKey]?.length)
   )
+  const kept = keptBelow(after, withinSetRules)
   if (belowMinimums.length)
     throw new TeamOptRequirementsUnmet(
       Object.fromEntries(
@@ -418,11 +458,15 @@ export async function optimizeTeam({
               return note && note.value < note.min ? note : shortfall
             }),
         ])
-      )
+      ),
+      kept
     )
   // no team build keeps every member's set rules: no result (a partial one would break them)
   if (outside.length)
-    throw new TeamOptSetRulesUnmet(outside.map((m) => m.characterKey))
+    throw new TeamOptSetRulesUnmet(
+      outside.map((m) => m.characterKey),
+      kept
+    )
   // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
   if (maxRounds > 0) {
     const empty = emptySlots(state, true)
@@ -551,15 +595,16 @@ export async function optimizeTeam({
     )
     .map((m) => m.characterKey)
   const startUntickedWeapons = untickedAgainst(start, state)
-  const played = rotationForWeapons?.(weaponsIn(state))
+  const played = rotationForWeapons?.(weaponsIn(state), state)
   const result: TeamOptResult = {
     builds: state.builds,
     weapons: { ...state.weaponIds },
-    before: shownIn(worn, evaluateIn(worn) ?? before),
+    before: shownIn(worn, settledIn(worn) ?? before, worn),
     ...(played && {
-      beforeRotationTime: rotationForWeapons?.(weaponsIn(worn))?.rotationTime,
+      beforeRotationTime: rotationForWeapons?.(weaponsIn(worn), worn)
+        ?.rotationTime,
     }),
-    after: shownIn(state, after),
+    after: shownIn(state, after, state),
     rounds: roundsRun(),
     optimized: order.map((m) => m.characterKey),
     ...(played && {

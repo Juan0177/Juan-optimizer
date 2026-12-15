@@ -146,7 +146,8 @@
         "noNightsoul": "Nessuna rotazione scritta: Grazia dell'Anima della Notte non nota, le Contromisure adattive si riempiono da sole (100 s)",
         "radianceAssumed": "Nessuna rotazione scritta: Splendore: Barlume astrale considerato sempre attivo (la squadra infligge DAN da Barlume astrale)",
         "transitionsEstimated": "La durata delle sue trasformazioni e dei cambi di modalità è una stima (non è nei file del gioco)",
-        "windowEstimated": "Il momento in cui deve avere Splendore (1–5 s dall'inizio di ogni scultura) è una stima"
+        "windowEstimated": "Il momento in cui deve avere Splendore (1–5 s dall'inizio di ogni scultura) è una stima",
+        "mechanicsOpener": "Le sue meccaniche non sono contate"
       },
       "title": "{{hp}} PS, con la rotazione della squadra ripetuta:",
       "source": "PS e meccaniche: stygian.moe, la wiki di Fandom e i file del gioco.",
@@ -175,7 +176,9 @@
       "paralysis": "{{count}} paralisi: {{time}} in tutto",
       "sculptures": "{{count}} sculture, {{interrupted}} trasformate in statue da Splendore: Barlume astrale (2 × 499.999 DAN e 2 accumuli di RES ridotta ciascuna): {{hp}} dei suoi PS",
       "sweeper": "{{count}} Modalità Pulizia ({{time}} in tutto, 270% RES): fermate dal Cryo per {{stopped}} (30%, Cryo −30%), {{counter}} in Contrattacco forzato (110%); {{cryo}} colpi Cryo/s contro i suoi 5/s di Slancio fluido (3 ciascuno)",
-      "vortex": "{{count}} vortici, {{failed}} fatti fallire (Splendore, o colpi Hydro/Pyro/Electro/Cryo sulle sue sfere di Anemo)"
+      "vortex": "{{count}} vortici, {{failed}} fatti fallire (Splendore, o colpi Hydro/Pyro/Electro/Cryo sulle sue sfere di Anemo)",
+      "opener": "Rotazione d'apertura: {{time}} a {{dps}} DPS ({{hp}} dei suoi PS)",
+      "steady": "Poi i PS rimanenti a {{dps}} DPS stabile: {{time}}"
     },
     "customHpTip": "I suoi PS, come impostati.",
     "stygian": {
@@ -580,7 +583,8 @@
         "electroTipAuto": "Particelle della risonanza Electro (due membri Electro): l'ER automatica le prende dalla rotazione.",
         "openingWaits": "Il Tripudio a {{time}} s aspetta l'energia: lo scontro inizia senza e nessuna ER lo carica entro allora. L'ER qui sopra è per i Tripudi successivi.",
         "hitsMade": "I suoi colpi: {{value}} particelle a rotazione, come le gioca la rotazione",
-        "noSacrificialResets": "L'ER presuppone nessun reset dell'abilità elementale da Sacrificale: una rotazione di {{seconds}} s (con i reset dura {{withResets}} s)."
+        "noSacrificialResets": "L'ER presuppone nessun reset dell'abilità elementale da Sacrificale: una rotazione di {{seconds}} s (con i reset dura {{withResets}} s).",
+        "withFavoniusMethod": "Con Favonio (R{{r}}) · {{method}}:"
       },
       "calculated": "Calcolata",
       "catchUp": "≈ +{{amount}} roll per il n. {{rank}}",
@@ -941,7 +945,8 @@
       "customDetailSet": "roll impostati: {{limits}}",
       "customItemDetailOwn": "Imposta i roll di ogni statistica secondaria per ogni membro (partendo dalle build dell'ultima esecuzione); KQM sceglie set, statistiche principali e armi attorno a essi",
       "standardAllTipCustomFull": "Imposta i manufatti di tutti i membri; ognuno si può cambiare nella sua riga. Lo Standard KQM è quello di KQM: 20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica. Casual, Buono, Ottimo, Eccellente e Perfetto sono di questo sito: ogni pezzo è costruito come lo fa il gioco (4 righe diverse, mai la sua statistica principale, e 4 o 5 potenziamenti); i suoi roll utili vanno sulle statistiche che la build vuole, il resto su statistiche che non usa. Un pezzo che non può avere così tante righe volute (perché la sua statistica principale è una di quelle) ne ha di più casuali. Perfetto sono i cinque migliori manufatti che il gioco può creare. Su misura: per ogni membro, i roll di ogni secondaria come li imposti tu (partendo dalle build dell'ultima esecuzione), a valori medi o massimi; KQM sceglie set, statistiche principali e armi attorno a essi. Un pezzo 4★ ha 2 roll in meno, ognuno 0,8 di uno 5★. Ogni roll vale il roll medio di KQM (Tasso di CRIT 3,31%, DAN CRIT 6,62%), tranne quelli di Perfetto, al massimo. CV: il valore critico più alto che i cinque manufatti possono raggiungere, compreso il 62,2 di un diadema critico. Senza diadema critico sono solo le secondarie: Buono 172, Ottimo 205, Eccellente 232.",
-      "customChoice": "Personalizzato"
+      "customChoice": "Personalizzato",
+      "interrupted": "La ricerca avviata alle {{time}} non è finita: la pagina è stata ricaricata o chiusa mentre era in corso. Premi {{action}} per avviarla di nuovo."
     },
     "card": {
       "button": "Card della squadra",
@@ -1140,7 +1145,8 @@
       "undoEquipNone": "Tutto quello che Equipaggia ha spostato è cambiato nel frattempo: niente da rimettere.",
       "undoDismiss": "Chiudi",
       "reactions": "Reazioni",
-      "reactionsTip": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo."
+      "reactionsTip": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo.",
+      "rankAbove": "Classifica l'equipaggiamento"
     },
     "editor": {
       "close": "Chiudi",
@@ -1309,7 +1315,9 @@
       "share": "Condividi le armi",
       "energyPassive": "La sua passiva dà energia: vedi ⚡",
       "favCaughtTip": "Quante volte Favonio si attiva in una rotazione (3 particelle ciascuna), e chi è in campo per raccoglierle.",
-      "favHandSet": "Impostato a mano: il calcolatore di ER usa la media della rotazione."
+      "favHandSet": "Impostato a mano: il calcolatore di ER usa la media della rotazione.",
+      "noneTip": "Nessuna arma spuntata, quindi ogni membro tiene la sua. Le armi sotto il livello 70 e quelle da 1–3★ restano nascoste finché non le mostri.",
+      "countNone": "Nessuna spuntata: si tengono le proprie armi"
     },
     "writer": {
       "addOpener": "Aggiungi un'apertura solo per la prima rotazione",
@@ -1717,7 +1725,10 @@
       "effectsNone": "Nessun effetto attivo",
       "setsFew": "{{count}} set",
       "optimizeNamed": "Ottimizza i manufatti di {{character}}",
-      "constraintsNamed": "Vincoli di {{character}}"
+      "constraintsNamed": "Vincoli di {{character}}",
+      "setsEdit": "Modifica i set di {{character}}: {{sets}}",
+      "setsAllowedCount": "{{allowed}} di {{total}} permessi",
+      "effectsEdit": "Effetti dei set di {{character}}: {{effects}}"
     },
     "onField": {
       "info": "Chi è in campo durante i colpi della rotazione, a meno che un attacco non dica altro (aprilo per cambiarlo). I buff per il personaggio attivo, come il DAN da CRIT della C1 di Mitya, vanno a lui, e quelli per i personaggi fuori campo agli altri. Nel resto del sito si considera in campo il primo membro della squadra.",
@@ -1851,7 +1862,9 @@
       "slotLevel": "a +{{level}}",
       "slotLevels": "da +{{low}} a +{{high}}",
       "slotLevelLow": "a +{{level}} o più",
-      "slotAnyLevel": "a qualsiasi livello"
+      "slotAnyLevel": "a qualsiasi livello",
+      "resetSetupTip": "Annulla le modifiche fatte da quando hai aperto questa finestra",
+      "keptBelow": "{{name}} tiene la sua build, sotto i propri minimi:"
     },
     "runDialog": {
       "anyMain": "Qualsiasi",
@@ -1880,7 +1893,18 @@
       "weaponCandidates_one": "{{count}} arma candidata all'inizio",
       "weaponCandidates_other": "{{count}} armi candidate all'inizio",
       "mainStatsNamed": "Scegli le statistiche principali di {{character}}",
-      "rawSize": "{{size}} combinazioni di manufatti"
+      "rawSize": "{{size}} combinazioni di manufatti",
+      "limitSets": "set",
+      "limitMainStats": "statistiche principali",
+      "limitMinEr": "ER minima",
+      "limitConstraints": "vincoli",
+      "fromOptimizeTab": "Dalla scheda Ottimizza di {{character}}: {{limits}}",
+      "clearLimits": "Azzera",
+      "clearLimitsNamed": "Azzera i limiti di {{character}}",
+      "clearLimitsTip": "Permette ogni set e statistica principale e toglie questi minimi, qui e nella scheda Ottimizza: sono le stesse impostazioni. «Annulla le modifiche» lo annulla.",
+      "otherWeapons_one": "{{count}} altra arma da provare",
+      "otherWeapons_other": "{{count}} altre armi da provare",
+      "keepsWeapon": "Tiene la sua arma: nessun'altra da provare"
     },
     "sens": {
       "hideNoGain": "Nascondi queste righe",
@@ -2457,7 +2481,10 @@
       "noSets": "In questa esecuzione non sono stati confrontati altri set di manufatti.",
       "viewPieces": "I suoi manufatti",
       "piecesNew": "Non nella build mostrata ora",
-      "estimates": "Le righe sono stime ricavate da come questa ricerca ha giocato la rotazione. La riga scelta è giocata con la sua attrezzatura, come la squadra qui sopra, e può salire o scendere."
+      "estimates": "Le righe sono stime ricavate da come questa ricerca ha giocato la rotazione. La riga scelta è giocata con la sua attrezzatura, come la squadra qui sopra, e può salire o scendere.",
+      "ownWeaponOnly": "È stata confrontata solo la sua arma: attiva anche Armi in Ottimizza l'equipaggiamento per confrontarne altre.",
+      "rankingWeapons": "Classifica delle armi in corso…",
+      "weaponsNotRanked": "Armi non classificate: la classifica si è fermata prima."
     },
     "compare": {
       "everyShort": "Sempre",
@@ -2989,7 +3016,8 @@
     "startHpFullTip": "Tutti partono con i PS pieni; costi, prosciugamenti e cure li cambiano da lì.",
     "startHpCustom": "Personalizzati",
     "startHpCustomTip": "Imposta i PS di un membro all’inizio, in % dei PS max.",
-    "startHpOf": "PS all’inizio: {{name}}"
+    "startHpOf": "PS all’inizio: {{name}}",
+    "openerThenDps": "Rotazione d'apertura + PS rimanenti al DPS stabile"
   },
   "teamLink": {
     "buffs": "Buff extra",

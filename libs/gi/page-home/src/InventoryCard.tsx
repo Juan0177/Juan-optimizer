@@ -10,7 +10,7 @@ import {
   allElementKeys,
   allWeaponTypeKeys,
 } from '@genshin-optimizer/gi/consts'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useTeamCounts } from '@genshin-optimizer/gi/db-ui'
 import { coreStats, getCharEle } from '@genshin-optimizer/gi/stats'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
@@ -64,6 +64,7 @@ export default function InventoryCard() {
   // values: re-render when a team is edited, so "recent" stays current
   const teams = useDataManagerValues(database.teams)
   const teamIds = useDataManagerKeys(database.teams)
+  const teamCounts = useTeamCounts(database)
   const numLoadouts = useDataManagerKeys(database.teamChars).length
 
   const charTally = objKeyMap(allElementKeys, () => 0)
@@ -171,7 +172,7 @@ export default function InventoryCard() {
             to="/teams"
             icon={<TeamIcon />}
             label={t('ui:tabs.teams')}
-            count={teamIds.length}
+            count={teamCounts.teams}
             art={
               teamLead && (
                 <Suspense fallback={null}>
@@ -181,6 +182,12 @@ export default function InventoryCard() {
             }
             breakdown={
               <Typography variant="body2" color="text.secondary">
+                {!!teamCounts.versions &&
+                  `${t('inventoryCard.versions', {
+                    defaultValue_one: '+ {{count}} version',
+                    defaultValue_other: '+ {{count}} versions',
+                    count: teamCounts.versions,
+                  })} · `}
                 {t('inventoryCard.loadouts', { count: numLoadouts })}
               </Typography>
             }

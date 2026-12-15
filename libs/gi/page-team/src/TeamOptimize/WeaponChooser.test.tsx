@@ -12,6 +12,7 @@ import type {
   ICachedWeapon,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
+import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -23,7 +24,17 @@ import {
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WeaponCalcEnergyConfig } from './WeaponChooser'
-import { isDefaultVisibleWeapon, WeaponGroup } from './WeaponChooser'
+import {
+  isDefaultVisibleWeapon,
+  WeaponGroup,
+  WeaponSettings,
+} from './WeaponChooser'
+
+const inventory = vi.hoisted(() => ({ weapons: [] as unknown[] }))
+vi.mock('@genshin-optimizer/common/database-ui', () => ({
+  useDataManagerValues: () => inventory.weapons,
+  useDataManagerEntries: () => [],
+}))
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({}),
@@ -38,6 +49,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({
     t: (key: string, options?: string | Record<string, unknown>) => {
+      if (key === 'charNames_gen:TravelerF') return 'Lumine'
       let text =
         typeof options === 'string'
           ? options
@@ -107,6 +119,7 @@ function Harness({
   onOpenCalculator,
   members = swordMembers,
   teamMembers = allMembers,
+  adjust,
 }: {
   initialExcluded?: string[]
   initialExcludedMembers?: Record<string, CharacterKey[]>
@@ -115,6 +128,7 @@ function Harness({
   onOpenCalculator?: () => void
   members?: TeamOptMember[]
   teamMembers?: TeamOptMember[]
+  adjust?: (calculator: TeamOptEnergyCalculator) => void
 }) {
   const [excluded, setExcluded] = useState<string[]>(initialExcluded)
   const [excludedMembers, setExcludedMembers] = useState<
@@ -129,6 +143,7 @@ function Harness({
     base.members.Furina!.favoniusProcs = initialFavProcs
     base.members.Furina!.edited = ['favoniusProcs']
     base.members.Skirk!.favoniusProcs = 0
+    adjust?.(base)
     return base
   })
 
@@ -351,6 +366,65 @@ describe('WeaponGroup ER & Favonius energy UX', () => {
     expect(within(favCard).getByText(note)).toBeTruthy()
   })
 
+  it('says which way its ER figures are worked out, and names a Traveler catcher as the game does', () => {
+    const team = [...allMembers.slice(0, 3), memberOf('TravelerCryo')]
+    const favCard = () =>
+      document.querySelector('[data-weapon-id="w_fav"]') as HTMLElement
+    const open = () =>
+      fireEvent.click(within(favCard()).getByRole('button', { name: /−\d/ }))
+    // (set by hand: the rotation average)
+    render(
+      <Harness
+        calculatorMode
+        initialExcludedMembers={{ w_fav: ['Skirk'] }}
+        teamMembers={team}
+        adjust={(c) => {
+          c.members.Furina!.favoniusCatchShares = { Furina: 1, TravelerCryo: 1 }
+        }}
+      />
+    )
+    open()
+    expect(within(favCard()).getByText(/^Rotation average:/)).toBeTruthy()
+    expect(
+      within(favCard()).getByText('As played: Furina 50% · Lumine 50%')
+    ).toBeTruthy()
+    expect(within(favCard()).queryByText(/TravelerCryo \d/)).toBeNull()
+    cleanup()
+    // (from the written rotation: timed)
+    render(
+      <Harness
+        calculatorMode
+        initialExcludedMembers={{ w_fav: ['Skirk'] }}
+        teamMembers={team}
+        adjust={(c) => {
+          delete c.members.Furina!.edited
+          c.timeline = {
+            rotation: {
+              members: team.map((m) => m.characterKey),
+              frames: 1200,
+              repeat: true,
+              active: [{ frame: 0, character: 'Furina' }],
+              events: [
+                { kind: 'burst', frame: 50, character: 'Furina', amount: 60 },
+                { kind: 'favonius', frame: 100, character: 'Furina' },
+                {
+                  kind: 'particle',
+                  frame: 400,
+                  catcher: 'Furina',
+                  element: 'hydro',
+                  amount: 10,
+                },
+              ],
+            },
+          }
+        }}
+      />
+    )
+    open()
+    expect(within(favCard()).getByText(/^Timed rotation:/)).toBeTruthy()
+    expect(within(favCard()).queryByText(/^Rotation average:/)).toBeNull()
+  })
+
   it('says a Favonius passive gives Energy, not that it has no passive effects', () => {
     for (const calculatorMode of [true, false]) {
       render(<Harness calculatorMode={calculatorMode} />)
@@ -436,5 +510,36 @@ describe('isDefaultVisibleWeapon', () => {
     expect(
       isWeaponGloballyExcluded(high4, { excludedWeapons: ['w_hi4'] })
     ).toBe(true)
+  })
+})
+
+describe('Weapons too tile', () => {
+  const tile = (weapons: ICachedWeapon[]) => {
+    inventory.weapons = weapons
+    render(
+      <ThemeProvider theme={theme}>
+        <WeaponSettings
+          members={swordMembers}
+          teamData={undefined}
+          teamOpt={{ ...initTeamOpt(), optimizeWeapons: true }}
+          setTeamOpt={() => {}}
+        />
+      </ThemeProvider>
+    )
+    return screen.getByRole('button', { name: 'Weapons to choose from' })
+      .textContent
+  }
+
+  it('says each member keeps its own weapon when none is ticked, not 0/0 (audit: starter weapons only)', () => {
+    expect(
+      tile([
+        { ...sword('w_dull', 'DullBlade'), level: 1, location: 'Skirk' },
+        { ...sword('w_silver', 'SilverSword'), level: 1, location: 'Furina' },
+      ])
+    ).toContain('None ticked: own weapons kept')
+  })
+
+  it('counts the ticked weapons when there are some', () => {
+    expect(tile(swords)).toContain('3/3 weapons')
   })
 })
