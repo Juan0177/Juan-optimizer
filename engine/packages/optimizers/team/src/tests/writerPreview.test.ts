@@ -7,8 +7,9 @@ import {
   simTeamOf,
   simulateWritten,
   teamOptMembers,
+  writtenSeconds,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -177,6 +178,91 @@ it('skips obsolete drafts and falls back to the same play when a worker cannot s
   expect(await obsolete).toBeUndefined()
   expect(data((await latest)?.result)).toEqual(data(simulateWritten(args)))
   expect(worker).toHaveBeenCalledOnce()
+})
+
+function mizukiInput(weapon: WeaponKey, text: string) {
+  const database = new ArtCharDatabase(1, new SandboxStorage())
+  const keys: CharacterKey[] = [
+    'YumemizukiMizuki',
+    'Faruzan',
+    'Bennett',
+    'Sucrose',
+  ]
+  for (const key of keys)
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      talent: { auto: 9, skill: 9, burst: 9 },
+    })
+  database.weapons.ensureEquipments()
+  database.weapons.new({
+    key: weapon,
+    level: 90,
+    ascension: 6,
+    refinement: 5,
+    lock: false,
+    location: 'YumemizukiMizuki',
+  })
+  const teamId = database.teams.new({
+    loadoutData: keys.map((k) => ({
+      teamCharId: database.teamChars.new(k),
+    })) as LoadoutDatum[],
+    teamOpt: initTeamOpt(),
+  })
+  const members = teamOptMembers(database, teamId)
+  const args = {
+    database,
+    teamId,
+    members,
+    team: simTeamOf(members, database),
+    gender: 'F' as const,
+    names: keys.map((characterKey) => ({ characterKey, name: characterKey })),
+    text,
+    timing: parseTiming(null),
+    frameData: {},
+    opener: '',
+    openerWarning: (w: string) => w,
+  }
+  // (as Automatic ER measures it: `teamRotationEnergyAsync`)
+  const measured = {
+    ...args,
+    keep: 'last2' as const,
+    repeats: 4,
+    samples: 32,
+    sacrificial: false,
+  }
+  return { args, measured }
+}
+
+/** The second plain E relies on a reset: without one it waits for the Skill's cooldown */
+const RESET_E =
+  'Faruzan Q -> YumemizukiMizuki E W1 -> Bennett E Q -> YumemizukiMizuki E W2 -> Faruzan E'
+
+it('measures Automatic ER without Sacrificial resets and gives the time with them when they change it', async () => {
+  const sac = mizukiInput('SacrificialFragments', RESET_E)
+  const withResets = writtenSeconds(simulateWritten(sac.args)!)!
+  expect(await previewMeasurement(sac.measured, undefined, keep)).toEqual({
+    ...teamEnergyOf(sac.measured, simulateWritten(sac.measured)),
+    sacrificialRotationTime: Math.round(withResets * 10) / 10,
+  })
+  expect(await previewMeasurement(sac.measured, undefined, keep)).toMatchObject(
+    { rotationTime: 29.3, sacrificialRotationTime: 19 }
+  )
+
+  const widsith = mizukiInput('TheWidsith', RESET_E)
+  const plain = await previewMeasurement(widsith.measured, undefined, keep)
+  expect(plain?.rotationTime).toBe(29.3)
+  expect(plain).not.toHaveProperty('sacrificialRotationTime')
+
+  const optional = mizukiInput(
+    'SacrificialFragments',
+    'Faruzan E Q -> YumemizukiMizuki E W2 E E? W8'
+  )
+  const same = await previewMeasurement(optional.measured, undefined, keep)
+  expect(same?.rotationTime).toBe(19)
+  expect(same).not.toHaveProperty('sacrificialRotationTime')
 })
 
 it('keeps unarmed characters unarmed when evaluating a draft', async () => {

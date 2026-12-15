@@ -55,6 +55,7 @@ import { ActiveBuildLine } from '../BuildSwitcher'
 import MainStatSelectionCard from '../CharacterDisplay/Tabs/TabOptimize/Components/MainStatSelectionCard'
 import { AutoRankToggle } from './AutoRankToggle'
 import { formatDamage } from './format'
+import { sacrificialTimeNote } from './KqmEnergyCalculator'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber } from './motion'
 import { DialogHead } from './OptionTile'
@@ -905,6 +906,7 @@ function MemberRunRow({
                           ? (energy.targets[characterKey] ?? 100)
                           : Number.NaN
                     }
+                    sacrificialTimes={energy.sacrificialTimes}
                   />
                 </Box>
                 <ErWeaponHint
@@ -1036,20 +1038,33 @@ const BASE_ER = 100
  * A member's minimum Energy Recharge, on its line: the same requirement as its Optimize settings
  * (empty: none). Saved when the field is left or Enter is pressed.
  */
-function MinErField({
+export function MinErField({
   characterName,
   optConfigId,
   statFilters,
   calculated,
+  sacrificialTimes,
 }: {
   characterName: string
   optConfigId: string
   statFilters: StatFilters
   /** Automatic ER: the calculator's target for it, shown (not typed); NaN: it has none */
   calculated?: number
+  /**
+   * Automatic ER: the calculator's rotation length, played without Sacrificial Skill resets, and
+   * the rotation's with them
+   */
+  sacrificialTimes?: { seconds: number; withResets: number }
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
+  const sacrificialNote =
+    sacrificialTimes &&
+    sacrificialTimeNote(
+      t,
+      sacrificialTimes.seconds,
+      sacrificialTimes.withResets
+    )
   const saved = statFilters[ER_PATH]?.find((f) => !f.disabled)?.value
   // (every character has 100% ER: no minimum reads as 100)
   const shown =
@@ -1073,15 +1088,24 @@ function MinErField({
       <Tooltip
         arrow
         title={
-          Number.isNaN(calculated)
-            ? t(
-                'teamOpt.energy.autoMissing',
-                'The ER calculator cannot work out a target yet: open Calculate ER to finish it.'
-              )
-            : t(
+          Number.isNaN(calculated) ? (
+            t(
+              'teamOpt.energy.autoMissing',
+              'The ER calculator cannot work out a target yet: open Calculate ER to finish it.'
+            )
+          ) : (
+            <>
+              {t(
                 'teamOpt.energy.autoTarget',
                 'Worked out by the ER calculator for the weapons each build holds. Choose Manual to set your own.'
-              )
+              )}
+              {sacrificialNote && (
+                <Box component="span" sx={{ display: 'block', mt: 0.5 }}>
+                  {sacrificialNote}
+                </Box>
+              )}
+            </>
+          )
         }
       >
         <Box
