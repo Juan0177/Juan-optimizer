@@ -1,7 +1,8 @@
+import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it } from 'vitest'
-import { withFoundBuild } from './TeamOptInspector'
+import { withFoundBuild, withShownTotal } from './TeamOptInspector'
 
-const row = (total: number, sets: Record<string, number>) => ({ total, sets })
+const row = (total: number, sets: KqmSets) => ({ total, sets })
 
 describe('the set rankings of a member', () => {
   const fourPieces = [
@@ -21,9 +22,19 @@ describe('the set rankings of a member', () => {
       319.81, 318.95, 318.9, 306.92,
     ])
   })
-  it('list a 4-piece build found only once: its set has its row', () => {
-    const found = row(319.81, { TenacityOfTheMillelith: 4 })
-    expect(withFoundBuild(fourPieces, found)).toEqual(fourPieces)
+  it('list a 4-piece build found once, in place of its set’s row: with its own figure, not the row’s estimate', () => {
+    const found = row(318.2, { TenacityOfTheMillelith: 4 })
+    const list = withFoundBuild(fourPieces, found)
+    expect(list).toEqual([fourPieces[1], found, fourPieces[2]])
+    expect(list[1]).toBe(found)
+  })
+  it('list a 2+2 build found in place of the row of its pair', () => {
+    const pair = row(340, { GildedDreams: 2, TenacityOfTheMillelith: 2 })
+    const found = row(321.5, { TenacityOfTheMillelith: 2, GildedDreams: 2 })
+    expect(withFoundBuild([pair, ...fourPieces], found)).toEqual([
+      found,
+      ...fourPieces,
+    ])
   })
   it('add a build without any set bonus (mixed pieces)', () => {
     const found = row(330, {})
@@ -39,5 +50,41 @@ describe('the set rankings of a member', () => {
         (r) => r.total
       )
     ).toEqual([319.81, 306.92])
+  })
+})
+
+describe('the weapon rankings of a member, with a weapon picked', () => {
+  // (the reported case: the run ranked Flute of Ezpitzal 0.18% under Wolf-Fang; picked, the team
+  // played with its own gear beat it)
+  const weapon = (key: string, total: number) => ({ key, total })
+  const rows = [
+    weapon('WolfFang', 110_606),
+    weapon('FluteOfEzpitzal', 110_406),
+    weapon('ExaiphanesBlade', 110_236),
+    weapon('Azurelight', 110_144),
+  ]
+  const flute = ({ key }: { key: string }) => key === 'FluteOfEzpitzal'
+  it('show the picked row with the team’s own figure and rank it by it', () => {
+    const list = withShownTotal(rows, flute, 111_028)
+    expect(list.map((r) => r.key)).toEqual([
+      'FluteOfEzpitzal',
+      'WolfFang',
+      'ExaiphanesBlade',
+      'Azurelight',
+    ])
+    expect(list[0].total).toBe(111_028)
+    expect(list[1]).toBe(rows[0])
+  })
+  it('move it under a row it was ranked over when its own figure is lower', () => {
+    const list = withShownTotal(rows, flute, 110_200)
+    expect(list.map((r) => [r.key, r.total])).toEqual([
+      ['WolfFang', 110_606],
+      ['ExaiphanesBlade', 110_236],
+      ['FluteOfEzpitzal', 110_200],
+      ['Azurelight', 110_144],
+    ])
+  })
+  it('keep the estimates while the pick’s figures are not known', () => {
+    expect(withShownTotal(rows, flute, undefined)).toEqual(rows)
   })
 })

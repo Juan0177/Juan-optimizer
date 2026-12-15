@@ -27,6 +27,7 @@ export {
   recalculateTeamOpt,
   runTeamOpt,
   teamOptRotationForRun,
+  withReplayedPicks,
 } from './runTeam'
 export { teamOptScreen } from './searchSizes'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'

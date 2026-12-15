@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
-import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  TeamOptPickView,
+  TeamOptResult,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
@@ -64,6 +67,15 @@ const weaponsById: Record<string, ICachedWeapon> = {
     ascension: 6,
     refinement: 2,
     location: 'Furina',
+    lock: false,
+  },
+  w_rain: {
+    id: 'w_rain',
+    key: 'Rainslasher',
+    level: 90,
+    ascension: 6,
+    refinement: 5,
+    location: '',
     lock: false,
   },
 }
@@ -286,6 +298,65 @@ it('adds coordinated rows to the existing 50 Top builds and ranks by replay DPS'
   expect(rows[50].getAttribute('aria-label')).toMatch('247,550')
   fireEvent.click(rows[0])
   expect(onCompare).toHaveBeenCalledWith(coordinated)
+})
+
+it('shows the picked row with the team’s own figures, ranked by them, not the run’s estimate', () => {
+  const baseline = makeResult()
+  const pieces = {
+    flower: 'Gambler:flower',
+    plume: 'Gambler:plume',
+    sands: undefined,
+    goblet: undefined,
+    circlet: undefined,
+  }
+  const result = makeResult({
+    options: {
+      Sandrone: {
+        best: baseline.after.total,
+        weapons: [
+          { weaponId: 'w_wgs', value: baseline.after.total },
+          { weaponId: 'w_rain', value: 4_990_000, artifactIds: pieces },
+        ],
+        sets: [],
+      },
+    },
+  })
+  const view = (weaponId: string): TeamOptPickView => ({
+    builds: { ...baseline.builds, Sandrone: pieces },
+    weapons: { ...baseline.weapons, Sandrone: weaponId },
+    after: { ...baseline.after, total: 5_100_000 },
+    rotationTime: 20,
+  })
+  const ranks = (shown: TeamOptPickView) => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptTopBuilds
+          members={baseline.optimized}
+          result={result}
+          picks={{ Sandrone: { weaponId: 'w_rain' } }}
+          shown={shown}
+          rotationTime={20}
+          onPick={vi.fn()}
+          onCompare={vi.fn()}
+        />
+      </ThemeProvider>
+    )
+    const labels = within(screen.getByRole('region', { name: 'Top builds' }))
+      .getAllByRole('button', { name: /^Rank \d/ })
+      .map((row) => row.getAttribute('aria-label'))
+    cleanup()
+    return labels
+  }
+  // (250,000 DPS the run's; Rainslasher ranked under it at 249,500, 255,000 once played)
+  expect(ranks(view('w_rain'))).toEqual([
+    expect.stringMatching(/^Rank 1: 255,000/),
+    expect.stringMatching(/^Rank 2: 250,000/),
+  ])
+  // (the figures of an earlier pick, the page's view a step behind: the estimate stays)
+  expect(ranks(view('w_wgs'))).toEqual([
+    expect.stringMatching(/^Rank 1: 250,000/),
+    expect.stringMatching(/^Rank 2: 249,500/),
+  ])
 })
 
 // (player idea: a picture of the result shows who is not at level 90)

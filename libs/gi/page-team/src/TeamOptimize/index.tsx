@@ -1999,7 +1999,7 @@ export default function TeamBuildWorkspace({
                   onPicks={setPicks}
                   view={pickView}
                   onView={setPickView}
-                  rotationTime={pickView?.rotationTime ?? baseResultTime}
+                  rotationTime={baseResultTime}
                   preview={refreshed}
                 />
               )
@@ -2029,6 +2029,7 @@ export default function TeamBuildWorkspace({
                       members={members.map((m) => m.characterKey)}
                       result={result.result}
                       picks={picks}
+                      shown={pickView}
                       optionsRunning={result.optionsRunning}
                       comparison={gearComparison}
                       rotationTime={baseResultTime}
