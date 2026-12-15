@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-15 01:44 +05:30 · pending · team: KQM replay and the results timeline share the build conditional reader, so the writer worker can play the timeline and its Energy with the shown builds. kqmOwnGear.test, timelinePlay.test
+- 2026-12-15 01:44 +05:30 · 7d282394 · team: KQM replay and the results timeline share the build conditional reader, so the writer worker can play the timeline and its Energy with the shown builds. kqmOwnGear.test, timelinePlay.test
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/team: review fixes to the speed work: the worker keeps a member's set rankings in its options when no setOptions carried them (`optionsReply`); a warm start's "before" is the members' own gear overlaid with it, without what left the inventory (`warmStartGear`); a written rotation's replayed scores keep the run's own verdict on the requirements (`withRunVerdict`: the run solves against the saved ER calculator, the replay times its own). warmStartGear.test, runVerdict.test, teamOptRunClient.test
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/team: Group main stats and sets once per shortlist, skip redundant scores and accumulate requirement bounds in one pass over artifact stats.
 - 2026-12-15 01:13 +05:30 · 7a264ab9 · optimizers/character: Overlap WebGPU device setup with preprocessing and collect floored single winners in a reusable 256 KiB output buffer with a full retry on overflow.
