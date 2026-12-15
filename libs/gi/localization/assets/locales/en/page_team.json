@@ -73,7 +73,17 @@
     "defRed": "DEF Red. {{value}}%",
     "announceBtn": "To get the specific resistance values of enemies, please visit the wiki.",
     "note": "Note: Genshin Impact halves resistance shred values below 0%. For the sake of calculations enter the RAW value and Stellar Optimizer will do the rest. (e.g. 10% - 20% = -10%)",
-    "immunity": "Immunity"
+    "immunity": "Immunity",
+    "fight": {
+      "opener": "Opening rotation: {{time}} at {{dps}} DPS ({{hp}} of its HP)",
+      "steady": "Then the remaining HP at {{dps}} steady DPS: {{time}}",
+      "note": {
+        "mechanicsOpener": "Its mechanics are not counted"
+      }
+    }
+  },
+  "enemy": {
+    "openerThenDps": "Opening rotation + remaining HP at steady DPS"
   },
   "teamComponents": {
     "teamBuffs": "Received Team Buffs",
