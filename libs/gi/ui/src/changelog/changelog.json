@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.93.1",
+    "date": "2026-12-15",
+    "fixed": [
+      "Team optimize: the Optimize gear dialog no longer crashes the page when the pointer or the keyboard reaches a member's Constraints button that lists a talent-based constraint."
+    ]
+  },
+  {
     "version": "1.93.0",
     "date": "2026-12-15",
     "new": [

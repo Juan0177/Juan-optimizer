@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.1) (2026-12-15)
+
+### Fixed
+
+- Team optimize: the Optimize gear dialog no longer crashes the page when the pointer or the keyboard reaches a member's Constraints button that lists a talent-based constraint.
+
 ## [v1.93.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.0) (2026-12-15)
 
 ### New
