@@ -162,6 +162,14 @@ export function kqmRotationView(teamOpt: TeamOpt): TeamOpt {
   return view
 }
 
+/** A team's KQM settings as its KQM tab runs them (`useTeamOpt`, `kqmRotationView`) */
+export function kqmRunTeamOpt(stored: TeamOpt | undefined): TeamOpt {
+  const teamOpt = stored ?? initTeamOpt()
+  return kqmRotationView(
+    teamOpt.assumeMaxMain ? { ...teamOpt, assumeMaxMain: false } : teamOpt
+  )
+}
+
 /**
  * A change made on the KQM tab (`kqmRotationView`): to its own rotation, length, extra buffs and
  * on-field member, the rest as it is; Team optimize's are left alone

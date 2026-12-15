@@ -1,0 +1,195 @@
+import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { i18n } from 'i18next'
+import { describe, expect, it, vi } from 'vitest'
+import { handSetCadences } from './draftEnergy'
+import {
+  kqmEnergyRotationKey,
+  kqmEnergyUpdate,
+  kqmRotationEnergyOf,
+} from './kqmEnergy'
+import { startVersionRun } from './kqmVersionRun'
+import { createVersion, syncVersion } from './kqmVersions'
+import { applySavedRotation } from './rotationReplay'
+import { kqmRotationId, savedPlayedRotationKey } from './rotationStore'
+import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
+import { kqmRunCurrent, kqmSummaryFresh } from './useKqmRun'
+import { kqmRunTeamOpt, sortedJson } from './useTeamOpt'
+
+// Run all with the builds search left out: every member a build, the rotation played as given
+vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
+  ...(await original<object>()),
+  backgroundKqmReplay: () => undefined,
+  optimizeTeamKqm: async ({
+    database,
+    teamId,
+    teamOpt,
+  }: {
+    database: ArtCharDatabase
+    teamId: string
+    teamOpt: TeamOpt
+  }) => {
+    const { teamOptMembers } = await import('@genshin-optimizer/engine/team')
+    const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
+    return {
+      builds: Object.fromEntries(
+        keys.map((k) => [
+          k,
+          {
+            weapon: { key: 'FavoniusSword', refinement: 5 },
+            sets: { NoblesseOblige: 4 },
+            standard: 'kqms',
+          },
+        ])
+      ),
+      optimized: keys,
+      after: {
+        total: 1000,
+        members: Object.fromEntries(keys.map((k) => [k, 500])),
+      },
+      energyRecharge: {},
+      played: { attacks: teamOpt.attacks, rotationTime: 10 },
+      tiers: 4,
+    } as unknown as KqmResult
+  },
+}))
+
+const MEMBERS: CharacterKey[] = ['Sucrose', 'Bennett']
+const TEXT = 'Sucrose E -> Bennett E N1 -> Sucrose'
+const names = {
+  i18n: {
+    t: (key: string) => key.split(':').pop() ?? key,
+  } as unknown as i18n,
+  gender: 'F' as const,
+}
+
+withMemoryLocalStorage()
+
+/** What the KQM tab writes once it shows the team: its Automatic ER for the rotation as it is */
+function tabEnergySync(database: ArtCharDatabase, teamId: string) {
+  const team = database.teams.get(teamId)!
+  const teamOpt = kqmRunTeamOpt(team.teamOpt)
+  const members = teamOptMembers(database, teamId)
+  const written = kqmEnergyRotationKey(
+    savedPlayedRotationKey(database, kqmRotationId(teamId)),
+    teamOpt,
+    team
+  )
+  const worked = kqmRotationEnergyOf(
+    database,
+    names.gender,
+    names.i18n,
+    teamId,
+    teamOpt,
+    members,
+    undefined,
+    handSetCadences(teamOpt.kqm?.energyCalculator)
+  )
+  const update = kqmEnergyUpdate({
+    members,
+    teamOpt,
+    written,
+    ready: !!worked.energy,
+    rotationEnergy: worked.energy,
+    playedTime: worked.rotationTime,
+  })
+  if (update)
+    database.teams.set(teamId, (t) => {
+      t.teamOpt = { ...t.teamOpt!, kqm: { ...t.teamOpt!.kqm!, ...update.kqm } }
+    })
+}
+
+/**
+ * A browser audit: after Run all in the variants drawer (the original's game mode Stygian, so its
+ * fight starts without Energy), the drawer said "All run with these settings" while the original's
+ * result said "Setup changed" and its Share stayed disabled, also after a reload
+ */
+describe('a KQM run’s freshness: the variants list and the team’s page decide alike', () => {
+  it('after Run all both say current, and one setting changed makes both say stale', async () => {
+    const { database, teamId: rootId } = replayTeam(MEMBERS, TEXT)
+    database.chars.set('Xiangling', {
+      key: 'Xiangling',
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
+    })
+    database.teams.set(rootId, (team) => {
+      team.fightSettings = { fullEnergy: false }
+      team.teamOpt = {
+        ...team.teamOpt!,
+        kqm: { ...defaultTeamOptKqm, energySource: 'calculator' },
+      }
+    })
+    database.teams.setRotationField(kqmRotationId(rootId), 'Text', TEXT)
+    applySavedRotation(database, rootId, { kqm: true, ...names })
+    const versionId = createVersion(
+      database,
+      rootId,
+      [{ from: 'Bennett', to: 'Xiangling' }],
+      names
+    )
+    expect(versionId).toBeTruthy()
+    const family = [rootId, versionId]
+    for (const id of family)
+      await startVersionRun(database, names.gender, names.i18n, id)
+    // (a result is saved once the page could show it)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // (the run as the page reads it after a reload; its brief as the list reads it)
+    const decisions = (id: string) => [
+      kqmSummaryFresh(database, id),
+      kqmRunCurrent(
+        database,
+        id,
+        database.teamKqmResults.getRun(id)!.run as unknown as Parameters<
+          typeof kqmRunCurrent
+        >[2]
+      ),
+    ]
+    for (const id of family) {
+      const saved = sortedJson(database.teams.get(id)!.teamOpt)
+      tabEnergySync(database, id)
+      expect(decisions(id)).toEqual([true, true])
+      expect(sortedJson(database.teams.get(id)!.teamOpt)).toBe(saved)
+    }
+
+    // the original's enemy (its KQM tab has none of its own): only its result goes out of date
+    database.teams.set(rootId, (team) => {
+      team.enemyOverride = { ...team.enemyOverride, enemyLevel: 90 }
+    })
+    expect(decisions(rootId)).toEqual([false, false])
+    expect(decisions(versionId)).toEqual([true, true])
+    database.teams.set(rootId, (team) => {
+      team.enemyOverride = { ...team.enemyOverride, enemyLevel: 100 }
+    })
+    expect(decisions(rootId)).toEqual([true, true])
+
+    // an ER target typed in Manual ER: the run reads it
+    database.teams.set(rootId, (team) => {
+      team.teamOpt = {
+        ...team.teamOpt!,
+        kqm: {
+          ...team.teamOpt!.kqm!,
+          energySource: 'manual',
+          energyRecharge: { Bennett: 180 },
+        },
+      }
+    })
+    expect(decisions(rootId)).toEqual([false, false])
+
+    // a setting the family shares, changed on the original: its version's too
+    database.teams.set(rootId, (team) => {
+      team.teamOpt = {
+        ...team.teamOpt!,
+        kqm: { ...team.teamOpt!.kqm!, talents: 9 },
+      }
+    })
+    expect(decisions(versionId)).toEqual([false, false])
+    syncVersion(database, versionId, names)
+    expect(decisions(versionId)).toEqual([false, false])
+  })
+})

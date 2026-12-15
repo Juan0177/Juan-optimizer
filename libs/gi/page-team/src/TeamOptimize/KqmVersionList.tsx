@@ -112,7 +112,6 @@ import type { VersionSwap } from './kqmVersions'
 import {
   createVersion,
   editVersion,
-  kqmSharedKey,
   makeOriginal,
   pickVersionMember,
   setShowInTeams,
@@ -129,7 +128,6 @@ import { insertWord, WriterQuickRow } from './RotationWriter'
 import { applySavedRotation } from './rotationReplay'
 import {
   kqmRotationId,
-  runPlayedRotationKey,
   savedTimingOf,
   setWrittenRotation,
   writtenRotationOf,
@@ -153,7 +151,12 @@ import {
   tokens,
   type,
 } from './ui'
-import { savedRunSummary, useKqmProgress, useKqmRun } from './useKqmRun'
+import {
+  kqmSummaryFresh,
+  savedRunSummary,
+  useKqmProgress,
+  useKqmRun,
+} from './useKqmRun'
 
 /** A team of the family as its row shows it: its members, last run and whether it still holds */
 interface VersionRow {
@@ -181,12 +184,7 @@ function rowOf(
   const team = database.teams.get(id)
   const members = teamOptMembers(database, id).map((m) => m.characterKey)
   const summary = database.teamKqmResults.getSummary(id)
-  const fresh =
-    !!summary &&
-    summary.settings === kqmSharedKey(database, id) &&
-    summary.rotation === runPlayedRotationKey(database, id) &&
-    summary.members.length === members.length &&
-    summary.members.every((m) => members.includes(m as CharacterKey))
+  const fresh = kqmSummaryFresh(database, id)
   const prefix = `${rootName} · `
   const name = team?.name ?? ''
   return {
