@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.92.1",
+    "date": "2026-12-15",
+    "improved": [
+      "Rotation writer: More syntax explains plunges for every team: P at the usual height, HP high, LP low, and HP[collision] for the hit on the way down."
+    ]
+  },
+  {
     "version": "1.92.0",
     "date": "2026-12-15",
     "improved": [

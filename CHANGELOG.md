@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.92.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.92.1) (2026-12-15)
+
+### Improved
+
+- Rotation writer: More syntax explains plunges for every team: P at the usual height, HP high, LP low, and HP[collision] for the hit on the way down.
+
 ## [v1.92.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.92.0) (2026-12-15)
 
 ### Improved
