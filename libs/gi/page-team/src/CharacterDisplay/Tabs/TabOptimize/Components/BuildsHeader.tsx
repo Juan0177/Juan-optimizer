@@ -13,19 +13,28 @@ import { SettingsCard } from './SettingsCard'
 export function BuildsHeader({
   count,
   buildDate,
+  earlierRun = false,
   canClear,
   onClear,
 }: {
   count: number
   /** 0 or missing when there is no generated list */
   buildDate?: number
+  /** The latest run found no build: the builds are an earlier run's */
+  earlierRun?: boolean
   canClear: boolean
   onClear: () => void
 }) {
   const { t } = useTranslation('page_character_optimize')
   const summary = count
     ? [
-        t('settings.buildCount', { count }),
+        earlierRun
+          ? t('settings.earlierBuildCount', {
+              count,
+              defaultValue_one: '{{count}} build from an earlier run',
+              defaultValue_other: '{{count}} builds from an earlier run',
+            })
+          : t('settings.buildCount', { count }),
         buildDate &&
           t('settings.generatedAt', {
             date: new Date(buildDate).toLocaleString(),
@@ -33,7 +42,9 @@ export function BuildsHeader({
       ]
         .filter(Boolean)
         .join(' · ')
-    : t('settings.noBuilds')
+    : buildDate
+      ? t('settings.noneFound', 'No build meets your constraints')
+      : t('settings.noBuilds')
   return (
     <SettingsCard
       title={t('settings.builds')}

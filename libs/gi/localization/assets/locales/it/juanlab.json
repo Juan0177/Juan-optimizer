@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Aggiornamento a Stellar Optimizer 1.93.4",
+        "summary": "Arriva Stellar Optimizer 1.93.4: una ricerca senza risultati dice quale requisito non si può raggiungere, caricare solo una parte dell'inventario non cancella più il resto e i risultati di Ottimizza squadra mostrano i dati veri dell'attrezzatura scelta.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Caricare un database**: un file che contiene solo una parte dell'inventario non rimuove più, di default, le armi e i manufatti che non elenca. La finestra dice quanti ne mancano e il pulsante Aggiorna dice cosa rimuoverà.",
+              "**Ottimizza personaggio**: una ricerca che non trova build lo dice e indica il requisito irraggiungibile (per esempio Ricarica di energia ≥ 999%), con un collegamento per modificare i requisiti; le build delle ricerche precedenti restano visibili.",
+              "**Ottimizza squadra**: quando nessuna build nei set e nelle statistiche principali ammessi raggiunge un minimo come la Ricarica di energia, la ricerca dice quale minimo e quanto ci arriva vicino la build migliore, invece di dare la colpa ai set.",
+              "**Ricarica di energia**: quando i reset dell'abilità delle armi Sacrificali cambiano la durata della rotazione, il calcolatore di ER spiega che l'ER è calcolata senza reset e mostra entrambi i tempi.",
+              "Il suggerimento di **Armi tra cui scegliere** spiega che le passive delle armi si applicano da sole, senza doverle attivare."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra** non restituisce più una build con uno slot di manufatto vuoto: se nessun pezzo va bene per uno slot (statistica principale, livello o altre regole), la ricerca si ferma e indica lo slot.",
+              "**Ottimizza squadra**: scegliere un'arma o un set nelle classifiche dell'attrezzatura mostra il DPS vero di quell'attrezzatura e la sposta al suo posto reale; le altre righe sono indicate come stime. I dettagli degli attacchi e la timeline di un risultato elencano i buff delle armi e dei set scelti dall'ottimizzatore (un'arma come Epiche gesta degli Ammazzadraghi non risulta più «non equipaggiata»).",
+              "**Ottimizza squadra** e **KQM**: il numero di attivazioni di Favonio o chi raccoglie le particelle, impostati sulla scheda dell'arma, vengono salvati, restano dopo un ricaricamento e sono usati dal calcolatore di ER e dalle ricerche; la scheda spiega l'impostazione e ha un collegamento Usa la rotazione.",
+              "La **scheda squadra** mostra arma, set e pezzi di un membro importato o di theorycrafting invece di Vuoto, e dice quando un dettaglio non è noto.",
+              "**KQM**: dopo Esegui tutto, l'elenco delle versioni e il risultato sono d'accordo su quando una ricerca è aggiornata, così Condividi non resta più disattivato per errore.",
+              "La finestra Ottimizza attrezzatura non blocca più la pagina sul pulsante Requisiti di un membro che ha un requisito basato su un talento."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Una build caricata da gc-web continua a non cancellare il resto dell'inventario, anche con la nuova scelta automatica dei file parziali; i messaggi di Ottimizza squadra restano in italiano, e i nuovi testi (slot vuoti, requisiti irraggiungibili, caricamento parziale, Favonio e Sacrificale, scheda squadra: 43) sono tradotti."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Aggiornamento a Stellar Optimizer 1.93.0",
         "summary": "Arriva Stellar Optimizer 1.93.0: lo scrittore di rotazioni ha sempre Attesa e Camminata nella barra, la guida spiega le picchiate a ogni squadra e Gaming accetta man_chai_delay come in gcsim.",
         "sections": [

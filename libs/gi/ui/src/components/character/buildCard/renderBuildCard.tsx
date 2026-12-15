@@ -1055,11 +1055,13 @@ export async function renderBuildCard(
     ctx.strokeStyle = HAIRLINE
     ctx.stroke()
     if (!a) {
-      text(ctx, data.labels.emptySlot, x + tileW / 2, artY + ART_TILE_H / 2, {
-        size: 17,
-        color: FAINT,
-        align: 'center',
-      })
+      text(
+        ctx,
+        data.piecesUnknown ? data.labels.unknownPiece : data.labels.emptySlot,
+        x + tileW / 2,
+        artY + ART_TILE_H / 2,
+        { size: 17, color: FAINT, align: 'center' }
+      )
       return
     }
     const cx = x + tileW / 2
@@ -1094,6 +1096,16 @@ export async function renderBuildCard(
     })
     ctx.fillStyle = HAIRLINE
     ctx.fillRect(x + 16, artY + 186, tileW - 32, 1)
+    if (a.subsUnknown) {
+      text(ctx, data.labels.unknownSubs, cx, artY + 250, {
+        size: 15,
+        color: FAINT,
+        align: 'center',
+        maxWidth: tileW - 24,
+        minSize: 11,
+      })
+      return
+    }
     // substats, colored by how many times they rolled; those that don't count toward RV dimmed
     a.subs.slice(0, 4).forEach((s, j) => {
       const sy = artY + 218 + j * 32

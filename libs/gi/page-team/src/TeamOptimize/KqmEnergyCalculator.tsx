@@ -10,6 +10,7 @@ import {
   timedEnergyStatus,
   turretParticlesOf,
   withFieldTime,
+  withRotationInputs,
 } from '@genshin-optimizer/engine/energy'
 import {
   ENERGY_CALC_SOURCE,
@@ -51,6 +52,7 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
+import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -93,6 +95,25 @@ export type EnergyFight = Pick<
 >
 
 /**
+ * ER's rotation length played without Sacrificial Skill resets, said with the length the rotation
+ * plays in with them (the writer's and the DPS's); none when the two are the same
+ */
+export function sacrificialTimeNote(
+  t: TFunction,
+  seconds: number,
+  withResets: number | undefined
+) {
+  if (withResets === undefined || withResets.toFixed(1) === seconds.toFixed(1))
+    return undefined
+  return t('teamOpt.kqm.calc.noSacrificialResets', {
+    defaultValue:
+      'ER assumes no Sacrificial Skill resets: a {{seconds}} s rotation (it plays in {{withResets}} s with them).',
+    seconds: seconds.toFixed(1),
+    withResets: withResets.toFixed(1),
+  })
+}
+
+/**
  * The ER calculator shared by Inventory and KQM. After the calculation method and the opponent
  * the whole team faces come the member tabs, each with the ER it needs, then the chosen
  * member's energy, nothing folded away: where its energy comes from against what its Bursts spend
@@ -111,6 +132,8 @@ export function KqmEnergyCalculator({
   readOnly = false,
   mode,
   setFight,
+  onUseRotationInputs,
+  sacrificialRotationTime,
 }: {
   members: TeamOptMember[]
   /** KQM's settings: the members' constellations and the weapons they may use */
@@ -120,6 +143,11 @@ export function KqmEnergyCalculator({
   estimate?: ReturnType<typeof energyEstimate>
   /** The written rotation fills in the inputs not set by hand */
   fromRotation?: boolean
+  /**
+   * The rotation's length (s) with its Sacrificial Skill resets, when the play the calculator's
+   * inputs come from (without them) takes another
+   */
+  sacrificialRotationTime?: number
   settings: TeamOptEnergyCalculator
   setSettings: (
     update: (previous: TeamOptEnergyCalculator) => TeamOptEnergyCalculator
@@ -130,6 +158,8 @@ export function KqmEnergyCalculator({
   mode?: { automatic: boolean; onChange: (automatic: boolean) => void }
   /** Automatic ER: the fight's settings changed here all the same (absent: they follow `readOnly`) */
   setFight?: (fight: EnergyFight) => void
+  /** Automatic ER: what it keeps set by hand (a weapon card's Favonius count) given back to the rotation */
+  onUseRotationInputs?: () => void
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const keys = members.map((m) => m.characterKey)
@@ -367,27 +397,18 @@ export function KqmEnergyCalculator({
             </Typography>
             {method === 'timed' &&
               methodStatus === 'editedSources' &&
-              fromRotation && (
+              fromRotation &&
+              (!readOnly || onUseRotationInputs) && (
                 <Link
                   component="button"
                   type="button"
                   sx={{ fontSize: 12, minHeight: 24, ...focusSx }}
                   onClick={() =>
-                    setSettings((previous) => {
-                      const members = { ...previous.members }
-                      for (const key of keys) {
-                        const member = members[key]
-                        if (!member) continue
-                        members[key] = {
-                          ...member,
-                          edited: member.edited?.filter(
-                            (field) => field === 'burstEvery'
-                          ),
-                          weaponEnergyTriggers: 0,
-                        }
-                      }
-                      return { ...previous, members, edited: undefined }
-                    })
+                    readOnly
+                      ? onUseRotationInputs?.()
+                      : setSettings((previous) =>
+                          withRotationInputs(previous, keys)
+                        )
                   }
                 >
                   {t(
@@ -442,6 +463,15 @@ export function KqmEnergyCalculator({
             settings={settings}
             member={settings.members[shown]}
             rotationTime={settings.rotationTime}
+            sacrificialNote={
+              fromRotation
+                ? sacrificialTimeNote(
+                    t,
+                    settings.rotationTime,
+                    sacrificialRotationTime
+                  )
+                : undefined
+            }
             estimate={estimate}
             updateMember={updateMember}
             fromRotation={fromRotation}
@@ -1146,6 +1176,7 @@ export function MemberEnergy({
   settings,
   member,
   rotationTime,
+  sacrificialNote,
   estimate,
   updateMember,
   fromRotation,
@@ -1157,6 +1188,8 @@ export function MemberEnergy({
   lockFieldTime?: boolean
   /** The written rotation fills in the inputs not set by hand */
   fromRotation: boolean
+  /** `rotationTime` is a play without Sacrificial Skill resets: what it is with them */
+  sacrificialNote?: string
   /** Lets the rotation fill in all of this member's inputs again */
   onUseRotation: () => void
   keys: CharacterKey[]
@@ -1604,6 +1637,11 @@ export function MemberEnergy({
             </Typography>
           </Box>
         </Box>
+        {sacrificialNote && (
+          <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
+            {sacrificialNote}
+          </Typography>
+        )}
       </Box>
 
       {tracked && (

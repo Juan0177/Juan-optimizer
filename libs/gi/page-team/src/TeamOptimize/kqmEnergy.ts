@@ -4,6 +4,7 @@ import {
   syncEnergyCalculator,
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
+import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import {
   kqmMemberConstellation,
   kqmWeapons,
@@ -16,6 +17,7 @@ import {
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
+  Team,
   TeamOpt,
   TeamOptEnergyCalculator,
   TeamOptKqm,
@@ -24,6 +26,19 @@ import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
 import { settingsJson } from './settingsJson'
 import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
+
+/**
+ * The written rotation (`playedRotationKey`) as Automatic ER is worked out and saved for it
+ * (`energyRotation`): marked when the KQM tab's fight starts without Energy, which the replay plays
+ */
+export const kqmEnergyRotationKey = (
+  written: string,
+  teamOpt: TeamOpt,
+  team: Team | undefined
+) =>
+  written && startsWithoutEnergy(teamOpt.kqm?.enemy ?? team)
+    ? `${written}|0 Energy`
+    : written
 
 /**
  * KQM's Automatic ER calculator: every member's inputs from the written rotation as KQM plays it

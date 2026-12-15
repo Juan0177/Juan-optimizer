@@ -18,6 +18,7 @@ import {
   recalculateTeamOpt,
   runTeamOpt,
   teamOptRotationForRun,
+  withReplayedPicks,
 } from '../runTeam'
 import { optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo, solveKey, solveMemo } from '../solveMemo'
@@ -367,6 +368,70 @@ describe('gear-dependent team objectives across runs', () => {
       result?.attacks?.Fischl?.filter((a) => a.path[0] === 'weapon:SkywardHarp')
     ).toHaveLength(1)
     expect(result?.before.total).toBeCloseTo(refreshed.after.total, 6)
+  })
+
+  it("shows a pick's figures with its own replay, as the run's result: a Quick candidate's proc counts once picked", async () => {
+    const { database, job, weapon } = inventory(
+      [['Fischl', 'TheStringless']],
+      'SkywardHarp'
+    )
+    job.rotation.text = 'Fischl N5 N5 N5 N5'
+    const rankFrom = {
+      builds: {},
+      weapons: {},
+      optimized: ['Fischl' as const],
+    }
+    let result: TeamOptResult | undefined
+    await runTeamOpt(
+      database,
+      { ...job, rankFrom, ranking: false },
+      initStatus(),
+      {
+        onResult: (r) => {
+          result = r
+        },
+        onOptions: () => {},
+      }
+    )
+    let session: TeamOptSession | undefined
+    await optimizeTeam({
+      ...job,
+      database,
+      teamOpt: { ...job.teamOpt, attacks: result!.attacks! },
+      solve: async () => ({ value: 1, artifactIds: [] }),
+      maxRounds: 0,
+      from: result,
+      onSession: (s) => {
+        session = s
+      },
+    })
+    const picks = { Fischl: { weaponId: weapon.id } }
+    const own = await session!.pick(picks, 'Fischl')
+    const figures = vi.fn()
+    const shown = await withReplayedPicks(database, job, session!).pick(
+      picks,
+      'Fischl',
+      { onFigures: figures }
+    )
+    const replayed = recalculateTeamOpt(database, job, {
+      builds: shown!.builds,
+      weapons: shown!.weapons,
+      optimized: ['Fischl'],
+    })
+    expect(shown!.weapons.Fischl).toBe(weapon.id)
+    expect(shown!.after.total).toBeCloseTo(replayed.after.total, 6)
+    expect(shown!.rotationTime).toBe(replayed.rotationTime)
+    expect(
+      shown!.attacks?.Fischl?.filter((a) => a.path[0] === 'weapon:SkywardHarp')
+    ).toHaveLength(1)
+    expect(figures).toHaveBeenCalledWith(
+      expect.objectContaining({ after: shown!.after })
+    )
+    expect(shown!.rankings.weapons.map((o) => o.weaponId)).toEqual(
+      own!.rankings.weapons.map((o) => o.weaponId)
+    )
+    // (the session's own figure: the run's shared play, without the proc)
+    expect(own!.after.total).toBeLessThan(shown!.after.total * 0.99)
   })
 
   it('publishes only the chosen set effects on a Full Mizuki rotation', async () => {

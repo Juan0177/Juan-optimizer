@@ -49,6 +49,7 @@ import {
   mergePlot,
   nextPaint,
   prewarmSolver,
+  unreachableConstraints,
 } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
@@ -124,7 +125,11 @@ import {
 } from '../../rotationTargetNodes'
 import ArtifactSetConfig from './Components/ArtifactSetConfig'
 import BonusStatsCard from './Components/BonusStatsCard'
-import type { BuildStatus, BuildStatusStore } from './Components/BuildAlert'
+import type {
+  BuildStatus,
+  BuildStatusStore,
+  UnmetConstraint,
+} from './Components/BuildAlert'
 import BuildAlert from './Components/BuildAlert'
 import { BuildsHeader } from './Components/BuildsHeader'
 import ChartCard from './Components/ChartCard'
@@ -261,8 +266,13 @@ export default function TabBuild() {
 
   const [maxWorkers, nativeThreads, setMaxWorkers] = useNumWorkers()
 
+  /** The latest run found no build: the list shows an earlier run's */
+  const [earlierRun, setEarlierRun] = useState(false)
   // Clear state when changing characters
-  if (usePrev(characterKey) !== characterKey) setBuildStatus(initBuildStatus())
+  if (usePrev(characterKey) !== characterKey) {
+    setBuildStatus(initBuildStatus())
+    setEarlierRun(false)
+  }
   useEffect(
     () => statusStore.set(initBuildStatus()),
     [characterKey, statusStore]
@@ -513,7 +523,11 @@ export default function TabBuild() {
               | undefined)
       if (!unoptimizedOptimizationTargetNode) return
       const targetNode = unoptimizedOptimizationTargetNode
-      const valueFilter = rotationTarget
+      const valueFilter: {
+        value: NumNode
+        minimum: number
+        path?: string[]
+      }[] = rotationTarget
         ? rotationRequirements(rotationTarget)
         : statFilterToNumNode(workerData, statFilters)
 
@@ -564,12 +578,35 @@ export default function TabBuild() {
       solver.cancel() // Done using `solver`
 
       cancelToken.current = () => {}
+      const builds = mergeBuilds(
+        results.map((x) => x.builds),
+        maxBuildsToShow
+      )
+      const unmet = builds.length
+        ? undefined
+        : unreachableConstraints(problem.constraints, problem.arts).map(
+            (i): UnmetConstraint => {
+              const { value, minimum, path } = valueFilter[i]
+              const info = path
+                ? (objPathValue(data?.getDisplay(), path) as CalcResult)?.info
+                : value.info
+              const { name, unit } = info ? resolveInfo(info) : {}
+              const percent = unit === '%'
+              return {
+                key: `${i}`,
+                name: name ?? info?.path ?? path?.[path.length - 1],
+                minimum: `${+(percent ? minimum * 100 : minimum).toFixed(2)}${percent ? '%' : ''}`,
+              }
+            }
+          )
       // Show "done" before committing the builds: re-rendering the build list
       // takes a moment, and the run is over as soon as the solver is.
       finalStatus = {
         type: 'inactive',
         ...status,
         finishTime: performance.now(),
+        found: builds.length,
+        unmet,
       }
       publishStatus(finalStatus)
       await nextPaint()
@@ -608,24 +645,26 @@ export default function TabBuild() {
         }
         startTransition(() => setChartData(chartData))
       }
-      const builds = mergeBuilds(
-        results.map((x) => x.builds),
-        maxBuildsToShow
-      )
       if (process.env['NODE_ENV'] === 'development')
         console.log('Build Result', builds)
 
-      database.optConfigs.newOrSetGeneratedBuildList(optConfigId, {
-        builds: builds.map((build) => ({
-          artifactIds: objKeyMap(allArtifactSlotKeys, (slotKey) =>
-            build.artifactIds.find(
-              (aId) => database.arts.get(aId)?.slotKey === slotKey
-            )
-          ),
-          weaponId,
-        })),
-        buildDate: Date.now(),
-      })
+      const listId = database.optConfigs.get(optConfigId)?.generatedBuildListId
+      const keepEarlier =
+        !builds.length &&
+        !!(listId && database.generatedBuildList.get(listId)?.builds.length)
+      if (!keepEarlier)
+        database.optConfigs.newOrSetGeneratedBuildList(optConfigId, {
+          builds: builds.map((build) => ({
+            artifactIds: objKeyMap(allArtifactSlotKeys, (slotKey) =>
+              build.artifactIds.find(
+                (aId) => database.arts.get(aId)?.slotKey === slotKey
+              )
+            ),
+            weaponId,
+          })),
+          buildDate: Date.now(),
+        })
+      startTransition(() => setEarlierRun(keepEarlier))
 
       setTimeout(async () => {
         // Using a ref because a user can cancel the notification while the build is going.
@@ -673,6 +712,7 @@ export default function TabBuild() {
     buildSetting,
     characterKey,
     getFilteredArts,
+    data,
     database,
     teamId,
     teamCharId,
@@ -732,6 +772,16 @@ export default function TabBuild() {
 
   const buildShowingCount =
     builds.length + (graphBuilds ? graphBuilds.length : 0)
+
+  const constraintsRef = useRef<HTMLDivElement>(null)
+  const editConstraints = useCallback(
+    () =>
+      constraintsRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      }),
+    []
+  )
 
   return (
     <Box display="flex" flexDirection="column" gap={1}>
@@ -807,7 +857,9 @@ export default function TabBuild() {
           />
 
           {/*Minimum Final Stat Filter */}
-          <StatFilterCard disabled={generatingBuilds} />
+          <Box ref={constraintsRef}>
+            <StatFilterCard disabled={generatingBuilds} />
+          </Box>
         </Grid>
       </Grid>
       {/* Footer: sticks to the bottom of the screen while the filters above are being set, so
@@ -935,6 +987,7 @@ export default function TabBuild() {
             live: liveStatus,
             characterName,
             maxBuildsToShow,
+            onEditConstraints: editConstraints,
           }}
         />
       )}
@@ -952,8 +1005,10 @@ export default function TabBuild() {
         <BuildsHeader
           count={buildShowingCount}
           buildDate={buildDate}
+          earlierRun={earlierRun && !!builds.length}
           canClear={!!builds.length}
           onClear={() => {
+            setEarlierRun(false)
             setGraphBuilds(undefined)
             database.optConfigs.newOrSetGeneratedBuildList(optConfigId, {
               builds: [],

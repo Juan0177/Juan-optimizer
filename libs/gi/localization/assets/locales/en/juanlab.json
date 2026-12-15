@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Update to Stellar Optimizer 1.93.4",
+        "summary": "Stellar Optimizer 1.93.4 arrives: a run that finds no build names the requirement out of reach, uploading part of your inventory no longer removes the rest, and Team optimize results show the picked gear's real figures.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Uploading a database**: a file that holds only part of your inventory no longer removes the weapons or artifacts it doesn't list by default. The dialog shows how many are missing, and the Update button names what it will remove.",
+              "**Character Optimize**: a run that finds no build says so and names the requirement that can't be met (such as Energy Recharge ≥ 999%), with a link to edit the constraints; earlier builds stay visible.",
+              "**Team optimize**: when no build within a member's allowed sets and main stats reaches a minimum such as Energy Recharge, the run says which minimum and how close the best allowed build gets, instead of blaming the sets.",
+              "**Energy Recharge**: when a Sacrificial weapon's Skill resets change the rotation's length, the ER calculator explains that ER is worked out without resets and shows both times.",
+              "The **Weapons to choose from** tooltip says that weapon passives are applied automatically, so they don't need switching on."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize** no longer returns a build with an empty artifact slot: when no piece fits a slot (its main stat, level or other rules), the run stops and names the slot.",
+              "**Team optimize**: picking a weapon or set in the equipment rankings shows that gear's real DPS and moves it to its true place; the other rows are marked as estimates. A result's attack details and timeline list the buffs of the weapons and sets the optimizer picked (a weapon such as Thrilling Tales of Dragon Slayers no longer shows as \"not equipped\").",
+              "**Team optimize** and **KQM**: a Favonius trigger count or catcher set on a weapon card is saved, survives a reload and is what the ER calculator and runs use; the card explains the setting and has a Use rotation link.",
+              "The **Team card** shows an imported or theorycraft member's weapon, sets and pieces instead of Empty, and says when a detail isn't known.",
+              "**KQM**: after Run all, the versions list and the result agree on whether a run is up to date, so Share is no longer disabled by mistake.",
+              "The Optimize gear dialog no longer crashes the page on a member's Constraints button that lists a talent-based constraint."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "A build loaded from gc-web still keeps the rest of your inventory, also with the new automatic choice for partial files; Team optimize's messages stay in Italian, and the new texts (empty slots, unreachable requirements, partial uploads, Favonius and Sacrificial, Team card: 43) are translated."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Update to Stellar Optimizer 1.93.0",
         "summary": "Stellar Optimizer 1.93.0 arrives: the rotation writer always has Wait and Walk in its bar, the syntax help explains plunges for every team, and Gaming takes man_chai_delay as in gcsim.",
         "sections": [

@@ -102,7 +102,9 @@
     "share": "Condividi",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Adatta allo schermo",
-    "noArtifacts": "Questa build non ha manufatti tuoi da mostrare su una card"
+    "noArtifacts": "Questa build non ha manufatti tuoi da mostrare su una card",
+    "unknownPiece": "Non noto",
+    "unknownSubs": "Statistiche secondarie non note"
   },
   "buyMeACoffee": "Offrimi un caffè",
   "changelog": {

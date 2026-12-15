@@ -2,6 +2,7 @@
 
 import {
   defaultEnergyCalculator,
+  resetEnergyCalcMember,
   updateEnergyCalcMember,
 } from '@genshin-optimizer/engine/energy'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
@@ -188,6 +189,8 @@ function Harness({
         calculator: calc,
         updateMember: (ck, values) =>
           setCalc((prev) => updateEnergyCalcMember(prev, keys, ck, values)),
+        resetMember: (ck, fields) =>
+          setCalc((prev) => resetEnergyCalcMember(prev, ck, fields)),
         onOpenCalculator,
       }
     : undefined
@@ -318,6 +321,50 @@ describe('WeaponGroup ER & Favonius energy UX', () => {
       })
     )
     expect(onOpenCalculator).toHaveBeenCalledOnce()
+  })
+
+  it('says what × and caught by mean, and gives a Favonius count set by hand back to the rotation', () => {
+    render(
+      <Harness calculatorMode initialExcludedMembers={{ w_fav: ['Skirk'] }} />
+    )
+    const favCard = document.querySelector(
+      '[data-weapon-id="w_fav"]'
+    ) as HTMLElement
+    fireEvent.click(within(favCard).getByRole('button', { name: /−\d/ }))
+    expect(
+      within(favCard).getByText('caught by').getAttribute('aria-label')
+    ).toBe(
+      'How many times Favonius triggers a rotation (3 particles each), and who is on the field to catch them.'
+    )
+    const note = 'Set by hand: the ER calculator uses the rotation average.'
+    expect(within(favCard).getByText(note)).toBeTruthy()
+    fireEvent.click(
+      within(favCard).getByRole('button', { name: 'Use rotation' })
+    )
+    expect(within(favCard).queryByText(note)).toBeNull()
+    // (set again: the stepper marks it set by hand)
+    fireEvent.click(
+      within(favCard).getByRole('button', {
+        name: 'Furina triggers per rotation +1',
+      })
+    )
+    expect(within(favCard).getByText(note)).toBeTruthy()
+  })
+
+  it('says a Favonius passive gives Energy, not that it has no passive effects', () => {
+    for (const calculatorMode of [true, false]) {
+      render(<Harness calculatorMode={calculatorMode} />)
+      const card = (id: string) =>
+        document.querySelector(`[data-weapon-id="${id}"]`) as HTMLElement
+      expect(
+        within(card('w_fav')).getByText('Its passive gives Energy: see ⚡')
+      ).toBeTruthy()
+      expect(within(card('w_fav')).queryByText('No passive effects')).toBeNull()
+      expect(
+        within(card('w_azure')).getByText('No passive effects')
+      ).toBeTruthy()
+      cleanup()
+    }
   })
 
   it('in manual ER mode, shows Less ER with positive −% input, live resulting Min ER and Calculate ER shortcut', () => {

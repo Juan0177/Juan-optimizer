@@ -579,7 +579,8 @@
         "readOnly": "Automatico: tutto qui è calcolato dalla rotazione com'è ora. Scegli Manuale per cambiarlo.",
         "electroTipAuto": "Particelle della risonanza Electro (due membri Electro): l'ER automatica le prende dalla rotazione.",
         "openingWaits": "Il Tripudio a {{time}} s aspetta l'energia: lo scontro inizia senza e nessuna ER lo carica entro allora. L'ER qui sopra è per i Tripudi successivi.",
-        "hitsMade": "I suoi colpi: {{value}} particelle a rotazione, come le gioca la rotazione"
+        "hitsMade": "I suoi colpi: {{value}} particelle a rotazione, come le gioca la rotazione",
+        "noSacrificialResets": "L'ER presuppone nessun reset dell'abilità elementale da Sacrificale: una rotazione di {{seconds}} s (con i reset dura {{withResets}} s)."
       },
       "calculated": "Calcolata",
       "catchUp": "≈ +{{amount}} roll per il n. {{rank}}",
@@ -1253,7 +1254,7 @@
       "deleteLabel": "Elimina dall'inventario",
       "deleteReplaced": ", che riceve",
       "deleteTitle": "Elimina",
-      "desc": "Ogni membro prova le armi spuntate ammesse per lui, insieme ai suoi manufatti. Una passiva conta solo se è attiva per quel personaggio. Un'arma di energia in squadra abbassa l'ER richiesta di ogni membro di quanto imposti per lui: clicca ⚡ sull'arma.",
+      "desc": "Ogni membro prova le armi spuntate ammesse per lui, insieme ai suoi manufatti. Le passive non vanno attivate: ognuna è impostata da sola per la rotazione e la squadra, e una rotazione scritta temporizza quelle che fa scattare (Epiche gesta degli Ammazzadraghi quando chi la impugna esce dal campo). Un interruttore imposta a mano una passiva senza tempi. Un'arma di energia in squadra abbassa l'ER richiesta di ogni membro di quanto imposti per lui: clicca ⚡ sull'arma.",
       "energy": "Energia",
       "energyAdd": "Dà energia? Imposta quanta Ricarica di energia in meno serve a ogni membro",
       "energyHint": "Dà energia o particelle: clicca per impostare quanta Ricarica di energia in meno serve a ogni membro con quest'arma in squadra.",
@@ -1276,7 +1277,7 @@
       "swap": "Cambia arma",
       "teamEnergy": "ER necessaria",
       "count": "{{allowed}}/{{total}} armi",
-      "descCalc": "Ogni membro prova le armi spuntate ammesse per lui, insieme ai suoi manufatti. Una passiva conta solo se è attiva per quel personaggio. L'ER è calcolata per arma dal calcolatore di ER: clicca ⚡ su Favonio o su un'arma di energia per vederne il risparmio o regolarne le attivazioni.",
+      "descCalc": "Ogni membro prova le armi spuntate ammesse per lui, insieme ai suoi manufatti. Le passive non vanno attivate: ognuna è impostata da sola per la rotazione e la squadra, e una rotazione scritta temporizza quelle che fa scattare (Epiche gesta degli Ammazzadraghi quando chi la impugna esce dal campo). Un interruttore imposta a mano una passiva senza tempi. L'ER è calcolata per arma dal calcolatore di ER: clicca ⚡ su Favonio o su un'arma di energia per vederne il risparmio o regolarne le attivazioni.",
       "calcModeTip": "I requisiti di ER sono ricalcolati per arma dal calcolatore di ER (Favonio compreso). Clicca ⚡ su Favonio o su un'arma di energia per regolarne le attivazioni, o apri il calcolatore di ER.",
       "memberNoWeapon": "nessuna arma spuntata per lui: tiene l'arma attuale.",
       "usableByTip": "Chi può equipaggiare quest'arma. Clicca un personaggio per ammetterlo o escluderlo.",
@@ -1305,7 +1306,10 @@
       "showHidden": "Mostra < Liv. 70 e 1–3★ ({{count}})",
       "allHiddenInGroup": "Nessuna arma da 4–5★ di livello 70 o più ({{count}} nascoste, disattivate di base).",
       "shareTip": "Più membri possono usare la stessa arma, come se ognuno ne avesse una copia: per capire se ne varrebbe la pena averne un'altra. Equipaggia la dà a uno solo di loro.",
-      "share": "Condividi le armi"
+      "share": "Condividi le armi",
+      "energyPassive": "La sua passiva dà energia: vedi ⚡",
+      "favCaughtTip": "Quante volte Favonio si attiva in una rotazione (3 particelle ciascuna), e chi è in campo per raccoglierle.",
+      "favHandSet": "Impostato a mano: il calcolatore di ER usa la media della rotazione."
     },
     "writer": {
       "addOpener": "Aggiungi un'apertura solo per la prima rotazione",
@@ -1839,7 +1843,15 @@
       "weaponCandidate": "arma candidata {{weapon}}/{{weapons}}",
       "autoRankTip": "Confronta in automatico armi e set di manufatti alternativi appena finisce l'ottimizzazione della squadra.",
       "autoRank": "Classifica automatica dell'equipaggiamento",
-      "buildsPerSecond": "{{rate}} build/s"
+      "buildsPerSecond": "{{rate}} build/s",
+      "slotUnfilled": "Nessun pezzo {{piece}} {{levels}} per {{name}}.",
+      "slotHeld": "Ogni pezzo {{piece}} {{levels}} è nella build di un altro membro: non ne resta nessuno per {{name}}.",
+      "slotUnfilledWhy": "Ogni membro ottimizzato riceve un pezzo per ogni slot. La ricerca prende le statistiche principali spuntate nella sua scheda Ottimizza, ai livelli dei manufatti dell'inventario, senza i manufatti esclusi o quelli di altri personaggi, salvo che le impostazioni dell'inventario li ammettano. Ammettine di più, o tieni la build di quel membro.",
+      "slotMainStats": "{{slot}} {{stats}}",
+      "slotLevel": "a +{{level}}",
+      "slotLevels": "da +{{low}} a +{{high}}",
+      "slotLevelLow": "a +{{level}} o più",
+      "slotAnyLevel": "a qualsiasi livello"
     },
     "runDialog": {
       "anyMain": "Qualsiasi",
@@ -1904,7 +1916,9 @@
     "slot": {
       "circlet": "Corona",
       "goblet": "Calice",
-      "sands": "Sabbie"
+      "sands": "Sabbie",
+      "flower": "Fiore",
+      "plume": "Piuma"
     },
     "tab": "Ottimizza squadra",
     "timing": {
@@ -2442,7 +2456,8 @@
       "noWeapons": "In questa esecuzione non sono state confrontate altre armi: spuntane di più tra le armi dell'esecuzione.",
       "noSets": "In questa esecuzione non sono stati confrontati altri set di manufatti.",
       "viewPieces": "I suoi manufatti",
-      "piecesNew": "Non nella build mostrata ora"
+      "piecesNew": "Non nella build mostrata ora",
+      "estimates": "Le righe sono stime ricavate da come questa ricerca ha giocato la rotazione. La riga scelta è giocata con la sua attrezzatura, come la squadra qui sopra, e può salire o scendere."
     },
     "compare": {
       "everyShort": "Sempre",

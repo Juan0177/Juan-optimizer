@@ -3,7 +3,10 @@ import {
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
 import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
-import { isFavonius } from '@genshin-optimizer/engine/energy'
+import {
+  isFavonius,
+  withRotationInputs,
+} from '@genshin-optimizer/engine/energy'
 import type { FightEnemy, FightTeam } from '@genshin-optimizer/engine/fight'
 import {
   appliedStygianPreset,
@@ -44,6 +47,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   TeamOpt,
+  TeamOptEnergyCalculator,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
@@ -142,6 +146,7 @@ import {
 import { KqmTopTeams } from './KqmTopTeams'
 import {
   kqmAutomaticCalculator,
+  kqmEnergyRotationKey,
   kqmEnergyUpdate,
   kqmRotationEnergyInBackground,
   teamCalculator,
@@ -285,7 +290,6 @@ function useRotationEnergy(
   latest.current = { teamOpt, members }
   const text = useAppliedRotation(kqmRotationId(teamId))
   const team = useTeam(teamId)
-  const zeroEnergy = startsWithoutEnergy(teamOpt.kqm?.enemy ?? team)
   const constellations = JSON.stringify(
     members.map((m) => kqmMemberConstellation(m.characterKey, teamOpt.kqm))
   )
@@ -302,8 +306,11 @@ function useRotationEnergy(
   const { opener, timing, frameData } = useRotationSettings(
     kqmRotationId(teamId)
   )
-  const written = playedRotationKey(text, opener, timing, frameData)
-  const rotation = written && zeroEnergy ? `${written}|0 Energy` : written
+  const rotation = kqmEnergyRotationKey(
+    playedRotationKey(text, opener, timing, frameData),
+    teamOpt,
+    team
+  )
   // (with the Burst cadences set by hand on their chips: the replay plays them, measures the rest)
   const handSet = handSetCadences(teamOpt.kqm?.energyCalculator)
   const replayKey = JSON.stringify([
@@ -491,26 +498,26 @@ export function KqmSettings({
     !!writtenRotation && energyFor === writtenRotation && !!rotationEnergy
   const energyUpdating = !!writtenRotation && energyFor !== writtenRotation
   // Automatic ER: the calculator worked out from the rotation alone, as the sync below saves it
-  const automaticCalculator = useMemo(() => {
-    const settings = kqmAutomaticCalculator(
-      members,
-      teamOpt,
-      energyReady ? rotationEnergy : undefined,
-      (energyReady && playedTime) || (teamOpt.rotationTime ?? 20)
-    )
-    if (!writtenRotation) {
-      delete settings.opening
-      delete settings.timeline
-    }
-    return settings
-  }, [
-    members,
-    teamOpt,
-    energyReady,
-    rotationEnergy,
-    playedTime,
-    writtenRotation,
-  ])
+  const automaticOf = useCallback(
+    (settings: TeamOpt) => {
+      const calculator = kqmAutomaticCalculator(
+        members,
+        settings,
+        energyReady ? rotationEnergy : undefined,
+        (energyReady && playedTime) || (settings.rotationTime ?? 20)
+      )
+      if (!writtenRotation) {
+        delete calculator.opening
+        delete calculator.timeline
+      }
+      return calculator
+    },
+    [members, energyReady, rotationEnergy, playedTime, writtenRotation]
+  )
+  const automaticCalculator = useMemo(
+    () => automaticOf(teamOpt),
+    [automaticOf, teamOpt]
+  )
   // Manual ER's calculator: changed by hand (the written rotation fills in the rest)
   const calculatorDraft = useMemo(() => {
     const settings = {
@@ -555,6 +562,35 @@ export function KqmSettings({
     })
     setCalculatorDirty(false)
   }
+  /**
+   * Automatic ER: what it keeps set by hand changed (a weapon card's Favonius count given back to
+   * the rotation), its calculator and targets saved at once (the sync saves one calculator once)
+   */
+  const handSetChange = useCallback(
+    (
+      update: (settings: TeamOptEnergyCalculator) => TeamOptEnergyCalculator
+    ): TeamOptUpdate =>
+      (o) => {
+        const settings = (o.kqm ??= { ...defaultTeamOptKqm })
+        if (!settings.energyCalculator) return
+        const next = update(settings.energyCalculator)
+        if (energyUpdating) {
+          settings.energyCalculator = next
+          return
+        }
+        const calculator = automaticOf({
+          ...o,
+          kqm: { ...settings, energyCalculator: next },
+        })
+        settings.energyCalculator = calculator
+        settings.energyRecharge = kqmEnergyEstimate(
+          memberKeys,
+          calculator,
+          settings
+        ).targets
+      },
+    [energyUpdating, automaticOf, memberKeys]
+  )
   /** Automatic ER's fight settings, kept on the team: the sync works the targets out again */
   const setFight = (fight: EnergyFight) =>
     setTeamOpt((o) => {
@@ -1345,6 +1381,7 @@ export function KqmSettings({
               teamOpt={teamOpt}
               setTeamOpt={setTeamOpt}
               onOpenCalculator={() => setTab(3)}
+              handSetChange={automatic ? handSetChange : undefined}
               onClose={closePanel}
             />
           )}
@@ -1371,6 +1408,16 @@ export function KqmSettings({
                 onChange: (on) => (on ? toAuto() : toManual()),
               }}
               setFight={automatic ? setFight : undefined}
+              onUseRotationInputs={
+                automatic
+                  ? () =>
+                      setTeamOpt(
+                        handSetChange((previous) =>
+                          withRotationInputs(previous, memberKeys)
+                        )
+                      )
+                  : undefined
+              }
               settings={shownCalculator}
               estimate={calculatorEstimate}
               setSettings={(update) => {

@@ -1,6 +1,12 @@
 export * from './BuildCardButton'
-export type { BuildCardData } from './buildCardData'
-export { makeBuildCardData, rollColorsOf, rvKeysOf } from './buildCardData'
+export type { BuildCardData, BuildCardGear } from './buildCardData'
+export {
+  buildTcCardGear,
+  makeBuildCardData,
+  rollColorsOf,
+  rvKeysOf,
+  tcPieces,
+} from './buildCardData'
 export * from './cardDetails'
 export * from './kqmSheetThemes'
 export * from './renderCompareChart'

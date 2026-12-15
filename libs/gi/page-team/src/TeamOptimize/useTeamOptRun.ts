@@ -1,4 +1,5 @@
 import type {
+  TeamOptEmptySlot,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -15,9 +16,11 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
   teamOptRotationForRun,
   teamOptSolver,
+  withReplayedPicks,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -80,6 +83,8 @@ export type TeamOptRunState =
       setRulesUnmet?: CharacterKey[]
       /** The members no team build gets to their minimums: each one they miss, and how far */
       requirementsUnmet?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+      /** The members with a slot no artifact they may use fills: each slot, and what fills it */
+      slotsUnfilled?: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
     }
 
 /**
@@ -507,6 +512,12 @@ export function useTeamOptRun(teamId: string) {
             message: e.message,
             requirementsUnmet: e.shortfalls,
           })
+        else if (e instanceof TeamOptSlotsUnfilled)
+          setState({
+            type: 'error',
+            message: e.message,
+            slotsUnfilled: e.slots,
+          })
         else {
           const message = (e as Error)?.message ?? `${e}`
           // juanlab: the run's own message in the site's language (it is thrown in English)
@@ -570,7 +581,21 @@ export function useTeamOptRun(teamId: string) {
           made = s
         },
       })
-        .then(() => made)
+        .then(
+          () =>
+            made &&
+            withReplayedPicks(
+              database,
+              {
+                teamId,
+                gender,
+                teamOpt: run.teamOpt,
+                rotation: run.result.writtenRotation,
+                attackStates: run.result.attackStates,
+              },
+              made
+            )
+        )
         .catch(() => undefined)
       sessions.delete(key)
       sessions.set(key, {

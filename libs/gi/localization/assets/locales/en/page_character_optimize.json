@@ -241,8 +241,11 @@
     "builds": "Builds",
     "buildCount_one": "{{count}} build",
     "buildCount_other": "{{count}} builds",
+    "earlierBuildCount_one": "{{count}} build from an earlier run",
+    "earlierBuildCount_other": "{{count}} builds from an earlier run",
     "generatedAt": "generated {{date}}",
     "noBuilds": "None yet",
+    "noneFound": "No build meets your constraints",
     "clearBuilds": "Clear",
     "scalesWith": "Target scales with",
     "graph": "Graph",
@@ -382,10 +385,13 @@
     "skipped": "{{value}} skipped by pruning",
     "rate": "{{value}} combinations/s",
     "progressLabel": "Optimization progress",
-    "noBuild": "No valid build found for",
+    "noBuild": "No build meets your constraints",
     "checked": "Checked {{value}} combinations for",
-    "noBuildDetail": "{{value}} combinations checked · none meet the artifact set and stat constraints, try loosening them",
-    "tested": "{{value}} tested"
+    "tested": "{{value}} tested",
+    "unreachable": "Out of reach with the artifacts this run may use:",
+    "noneMeet": "{{checked}} combinations checked · none meet the artifact set and stat constraints together",
+    "noneCheckable": "No combination can meet the artifact set and stat constraints, so none was checked",
+    "editConstraints": "Edit constraints"
   },
   "statValuePlaceholder": "Stat Value",
   "rotationTarget": {
