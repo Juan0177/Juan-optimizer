@@ -33,6 +33,15 @@
   "header": {
     "add": "Add weapon"
   },
+  "empty": {
+    "title": "No weapons yet",
+    "description": "Import your characters with the weapons they wear from Enka, upload a scanner or backup file in Settings, or add weapons by hand.",
+    "upload": "Upload a file",
+    "add": "Add by hand",
+    "noMatches": "No matching weapons",
+    "noMatchesDesc": "Try a different name or clear the filters.",
+    "clear": "Clear filters"
+  },
   "filters": {
     "title": "Filters",
     "active_one": "{{count}} active",
