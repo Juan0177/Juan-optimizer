@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.91.0",
+    "date": "2026-12-15",
+    "new": [
+      "Damage share has an Elemental application table: for each element the team applies to the enemy, how many applications a second and a rotation, the gauge applied a second, and how long its aura stays on. Hover a member to see their own."
+    ],
+    "fixed": [
+      "Team optimize results show the same team DPS as Recalculate on teams with a written rotation. The figure came from the search's own estimate and could differ slightly."
+    ]
+  },
+  {
     "version": "1.90.1",
     "date": "2026-12-15",
     "fixed": [

@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.91.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.91.0) (2026-12-15)
+
+### New
+
+- Damage share has an Elemental application table: for each element the team applies to the enemy, how many applications a second and a rotation, the gauge applied a second, and how long its aura stays on. Hover a member to see their own.
+
+### Fixed
+
+- Team optimize results show the same team DPS as Recalculate on teams with a written rotation. The figure came from the search's own estimate and could differ slightly.
+
 ## [v1.90.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.90.1) (2026-12-15)
 
 ### Fixed
