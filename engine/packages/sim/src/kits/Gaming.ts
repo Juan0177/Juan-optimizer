@@ -173,8 +173,8 @@ export const kit = defineKit({
           s.burstUntil = gamingClock(c) + 720
           if (c.healthTracked) c.healPercent('Gaming', 0.3, ['Gaming'])
         })
-        // Suanni Man Chai: out 61 frames in, back 100 frames later
-        ctx.at(61, (c) => manChai(c, s, 100))
+        // Suanni Man Chai: out 61 frames in, back 100 frames later ("Q[man_chai_delay=N]": N)
+        ctx.at(61, (c) => manChai(c, s, action.manChaiDelay ?? 100))
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 77,
@@ -208,7 +208,8 @@ export const kit = defineKit({
           // a frame later: Man Chai while Wushou Stance is up with HP above 50%, then the HP cost
           // (15% of his Max HP, not below 10%)
           ctx.at(33, (c) => {
-            if (gamingClock(c) <= s.burstUntil && hpAbove(c)) manChai(c, s, 92)
+            if (gamingClock(c) <= s.burstUntil && hpAbove(c))
+              manChai(c, s, action.manChaiDelay ?? 92)
             const ratio = c.hpRatio('Gaming')
             if (ratio !== undefined && ratio > 0.1)
               c.drainHp('Gaming', Math.min(0.15, ratio - 0.1))

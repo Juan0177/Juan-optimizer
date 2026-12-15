@@ -75,6 +75,24 @@ describe('rotationWriterHints', () => {
     ).toMatchObject({ kind: 'plunge', height: 'low' })
   })
 
+  it('offers Gaming’s E-plunges with Man Chai’s walk back, read without a warning', () => {
+    const { members, names } = makeTeam([
+      'Gaming',
+      'Bennett',
+      'Sucrose',
+      'Citlali',
+    ])
+    const chip = teamQuickTokens(members, names, t).find(
+      (tok) => tok.key === 'gamingPlunges'
+    )!
+    expect(parseRotation(`Gaming Q ${chip.text}`, names).warnings).toEqual([])
+    const row = teamSyntaxRows(members, names, t).teamRows.find((r) =>
+      r.code.includes('man_chai_delay')
+    )!
+    for (const code of row.code.split(' · '))
+      expect(parseRotation(`Gaming ${code}`, names).warnings, code).toEqual([])
+  })
+
   it('notes Tartaglia’s walking Skill on the walk', () => {
     const { members, names } = makeTeam([
       'Tartaglia',

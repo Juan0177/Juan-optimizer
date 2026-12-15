@@ -283,6 +283,17 @@ export function teamQuickTokens(
         'Insert after Xiao’s Q: jump, then high plunge (J HP), 12 times. 12 fit in Bane of All Evil’s 15 s. Every plunge needs its J. [collision] adds the hit on the way down.'
       ),
     })
+  if (has('Gaming'))
+    tokens.push({
+      text: '8[E P[man_chai_delay=40]]',
+      key: 'gamingPlunges',
+      characterKey: 'Gaming',
+      caption: t('teamOpt.writer.token.gamingPlunges', 'Gaming E-plunges'),
+      label: t(
+        'teamOpt.writer.token.gamingPlungesTip',
+        'Insert after Gaming’s Q: 8 E-plunges. [man_chai_delay=40]: Suanni Man Chai comes back 40 frames after each plunge hits (92 by default) and resets the Skill’s cooldown, so a quicker return fits more plunges in Wushou Stance. He only comes while Gaming’s HP is above 50%.'
+      ),
+    })
   if (has('Fischl'))
     tokens.push({
       text: 'E[recast]',
@@ -485,6 +496,15 @@ export function teamSyntaxRows(
       ...(entryMembers.length === 1 && { characterKey: entryMembers[0] }),
     })
   }
+  if (has('Gaming'))
+    teamRows.push({
+      code: 'Q[man_chai_delay=40] · E P[man_chai_delay=40]',
+      characterKey: 'Gaming',
+      meaning: t(
+        'teamOpt.writer.syntax.gamingManChai',
+        'Gaming: the frames until Suanni Man Chai comes back, from the hit (gcsim’s man_chai_delay; 100 after the Burst, 92 after an E-plunge). Each return while Gaming is on the field resets his Skill’s cooldown, so a quicker one fits more E-plunges in Wushou Stance. He only comes while Gaming’s HP is above 50%'
+      ),
+    })
   // (Xiao's own rows above cover his)
   const otherHeights = plungeHeightMembers.filter((k) => k !== 'Xiao')
   if (otherHeights.length) {

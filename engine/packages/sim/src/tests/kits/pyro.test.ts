@@ -288,6 +288,65 @@ describe('Durin', () => {
   })
 })
 
+describe('Gaming: Suanni Man Chai (gcsim man_chai_delay)', () => {
+  const plunges = (text: string, calculate?: RotationCalculation) =>
+    hitFrames(
+      play(text, ['Gaming', 'Bennett'], calculate ? { calculate } : {}),
+      'Plunging Attack: Charmed Cloudstrider'
+    )
+  /** Wushou Stance: from 36 frames into the Burst, 12 s */
+  const inStance = (frames: number[]) => frames.filter((t) => t <= 36 + 720)
+  /** 20000 Max HP and no other stats: his HP is tracked */
+  const calculate: RotationCalculation = (_k, path) =>
+    path.join('.') === 'total.hp' ? 20000 : 0
+
+  it('comes back 92 frames after an E-plunge hits by default: 5 plunges in Wushou Stance', () => {
+    const at = plunges('Gaming Q 10[E P]')
+    expect(inStance(at)).toHaveLength(5)
+    // (the second plunge waits for Man Chai, sent 1 frame after the first hit)
+    expect(at[2] - at[1]).toBe(148)
+  })
+
+  it('comes back sooner with [man_chai_delay=N], fitting more plunges', () => {
+    const at = plunges('Gaming Q[man_chai_delay=40] 10[E P[man_chai_delay=40]]')
+    expect(inStance(at)).toHaveLength(9)
+    expect(at[1] - at[0]).toBe(75)
+  })
+
+  it('only while his HP is above 50%: each plunge costs 15%', () => {
+    const at = plunges(
+      'Gaming Q[man_chai_delay=40] 10[E P[man_chai_delay=40]]',
+      calculate
+    )
+    expect(inStance(at)).toHaveLength(8)
+  })
+
+  it('reads the setting only on Gaming’s Burst and plunges', () => {
+    const names = (keys: CharacterKey[]) =>
+      keys.map((characterKey) => ({ characterKey, name: characterKey }))
+    const read = (text: string, keys: CharacterKey[]) =>
+      parseRotation(text, names(keys))
+    const ok = read('Gaming Q[man_chai_delay=40] E P[man_chai_delay=36]', [
+      'Gaming',
+    ])
+    expect(ok.warnings).toEqual([])
+    expect(ok.steps[0].actions.map((a) => a.manChaiDelay)).toEqual([
+      40,
+      undefined,
+      36,
+    ])
+    expect(read('Bennett Q[man_chai_delay=40]', ['Bennett']).warnings).toEqual([
+      'Bennett: "Q[man_chai_delay=40]": only Gaming\'s Burst and E-plunge send Suanni Man Chai (played without it)',
+    ])
+    expect(
+      read('Gaming E[man_chai_delay=40]', ['Gaming']).warnings
+    ).toHaveLength(1)
+    expect(
+      read('Gaming Q[man_chai_delay=0]', ['Gaming']).warnings
+    ).toHaveLength(1)
+  })
+})
+
 describe('Hu Tao', () => {
   const play = (text: string) => {
     const members: CharacterKey[] = ['HuTao', 'Xingqiu']
