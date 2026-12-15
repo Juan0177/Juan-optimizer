@@ -3,6 +3,7 @@ import type {
   TeamOptGearComparison,
   TeamOptPick,
   TeamOptPicks,
+  TeamOptPickView,
   TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptSetKey } from '@genshin-optimizer/engine/optimizers/team'
@@ -59,6 +60,7 @@ export function TeamOptTopBuilds({
   members,
   result,
   picks,
+  shown,
   rotationTime,
   disabled,
   optionsRunning,
@@ -73,6 +75,8 @@ export function TeamOptTopBuilds({
   result: TeamOptResult
   /** The equipment picked by hand now */
   picks: TeamOptPicks
+  /** The team with the picks, as shown: its row's figures in place of the run's estimate */
+  shown?: TeamOptPickView
   rotationTime?: number
   disabled?: boolean
   optionsRunning?: boolean
@@ -117,6 +121,13 @@ export function TeamOptTopBuilds({
             .sort()
             .join()}`
         : ''
+    const [only, ...more] = Object.keys(picks) as CharacterKey[]
+    const shownCk = shown && !more.length ? only : undefined
+    const shownWeapon = shownCk && weaponOf(shown?.weapons[shownCk])
+    const shownId =
+      shownCk && shownWeapon
+        ? gear({ weapon: shownWeapon, sets: setsOf(shown?.builds[shownCk]) })
+        : undefined
     const rows: TeamOptTopOption[] = []
     for (const ck of result.optimized) {
       const ranked = result.options?.[ck]
@@ -131,12 +142,16 @@ export function TeamOptTopBuilds({
         const id = gear(build)
         if (seen.has(id)) continue
         seen.add(id)
+        const isShown = shown && ck === shownCk && id === shownId
         rows.push({
           changed: ck,
           disabled: optionsRunning,
           builds: { ...own, [ck]: build },
-          // (the run's value as shown: the options are ranked on its scale)
-          total: (option.value / ranked.best) * result.after.total,
+          // (the run's value scaled to the result's, an estimate; the one member's pick shown is
+          // played with its own gear)
+          ...(isShown
+            ? { total: shown.after.total, rotationTime: shown.rotationTime }
+            : { total: (option.value / ranked.best) * result.after.total }),
           pick: {
             weaponId: option.weaponId,
             set: option.set,
@@ -189,7 +204,7 @@ export function TeamOptTopBuilds({
       ...row,
       rank: i + 1,
     }))
-  }, [result, database, optionsRunning, rotationTime])
+  }, [result, database, optionsRunning, rotationTime, picks, shown])
 
   const picked = Object.entries(picks) as [CharacterKey, TeamOptPick][]
   const current = comparison

@@ -691,6 +691,9 @@
       "erInvalidShort": "{{count}} ER targets below 100%",
       "erInvalidShort_one": "{{count}} ER target below 100%",
       "erInvalidShort_other": "{{count}} ER targets below 100%"
+    },
+    "inspect": {
+      "estimates": "Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down."
     }
   }
 }

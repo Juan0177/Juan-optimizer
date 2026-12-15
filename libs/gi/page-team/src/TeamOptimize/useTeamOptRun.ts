@@ -20,6 +20,7 @@ import {
   TeamOptWorkerUnavailable,
   teamOptRotationForRun,
   teamOptSolver,
+  withReplayedPicks,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -569,7 +570,21 @@ export function useTeamOptRun(teamId: string) {
           made = s
         },
       })
-        .then(() => made)
+        .then(
+          () =>
+            made &&
+            withReplayedPicks(
+              database,
+              {
+                teamId,
+                gender,
+                teamOpt: run.teamOpt,
+                rotation: run.result.writtenRotation,
+                attackStates: run.result.attackStates,
+              },
+              made
+            )
+        )
         .catch(() => undefined)
       sessions.delete(key)
       sessions.set(key, {
