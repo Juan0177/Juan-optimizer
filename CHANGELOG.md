@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.93.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.2) (2026-12-15)
+
+### Fixed
+
+- Team optimize: when no build within a member's allowed sets and main stats reaches a minimum such as Energy Recharge, the run now says which minimum and how close the best allowed build gets, instead of blaming the sets.
+- Team optimize: a run no longer returns a build with an empty artifact slot. When no piece fits a slot (its main stat, level or other rules), the run stops and names the slot.
+- Team optimize and KQM: a Favonius trigger count or catcher set on a weapon card is now saved, survives a reload, and is the value the ER calculator and runs use. The card explains the setting and has a Use rotation link to go back to the rotation's value.
+
 ## [v1.93.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.1) (2026-12-15)
 
 ### Fixed
