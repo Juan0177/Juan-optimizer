@@ -84,6 +84,12 @@ export function actionWords(
     return params.get(k)
   }
   const has = (k: string) => params.has(k)
+  // (Gaming's Burst and plunges: how long Suanni Man Chai takes to come back)
+  const manChaiDelay = () => {
+    if (key !== 'Gaming' || !has('man_chai_delay')) return ''
+    const frames = finiteNonNeg(take('man_chai_delay'))
+    return frames && frames >= 1 ? `[man_chai_delay=${Math.round(frames)}]` : ''
+  }
   let tokens: string[]
   switch (verb) {
     case 'attack': {
@@ -118,7 +124,7 @@ export function actionWords(
       break
     }
     case 'burst':
-      tokens = Array(count).fill('Q')
+      tokens = Array(count).fill(`Q${manChaiDelay()}`)
       break
     case 'charge': {
       let word = 'CA'
@@ -171,6 +177,7 @@ export function actionWords(
           word +=
             share >= 1 ? '[collision]' : `[collision=${+share.toFixed(2)}]`
       }
+      word += manChaiDelay()
       tokens = Array(count).fill(word)
       break
     }

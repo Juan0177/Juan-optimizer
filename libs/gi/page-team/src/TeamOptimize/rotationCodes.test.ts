@@ -18,6 +18,19 @@ describe("the writer's codes (parser audit RP-62)", () => {
     const [code] = codes('Mizuki Q?/[OUT0.8 E]')
     expect(parseRotation(`Mizuki ${code}`, members).warnings).toEqual([])
   })
+  it('keeps Gaming’s Man Chai walk back on his Burst and plunges', () => {
+    const gaming: RotationMember[] = [
+      { characterKey: 'Gaming', name: 'Gaming' },
+    ]
+    const written = 'Gaming Q[man_chai_delay=40] E P[man_chai_delay=36]'
+    const back = parseRotation(written, gaming).steps.flatMap((s) =>
+      s.actions.map(actionCode)
+    )
+    expect(back).toEqual(['Q[man_chai_delay=40]', 'E', 'P[man_chai_delay=36]'])
+    expect(parseRotation(`Gaming ${back.join(' ')}`, gaming).warnings).toEqual(
+      []
+    )
+  })
   it('splits a written step into its words, spaced or not', () => {
     expect(writtenWords('E Q / N2 [Q N1] ? / [N2] 2 [N1 CA]')).toEqual([
       'E',

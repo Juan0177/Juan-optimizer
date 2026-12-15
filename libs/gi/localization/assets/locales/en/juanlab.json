@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Update to Stellar Optimizer 1.93.0",
+        "summary": "Stellar Optimizer 1.93.0 arrives: the rotation writer always has Wait and Walk in its bar, the syntax help explains plunges for every team, and Gaming takes man_chai_delay as in gcsim.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Gaming**: his Burst and E-plunge take [man_chai_delay=N], as in gcsim: the frames until Suanni Man Chai comes back and resets his Skill. A quicker return, as when juggling him, fits more E-plunges in Wushou Stance. Gaming teams get an E-plunges shortcut, and gcsim imports keep the setting."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation writer**: the action bar always has Wait (W1) and Walk (WK). A wait keeps the Normal Attack string going, while a walk starts it again at N1, as in N2 WK N2.",
+              "**How to write it** explains plunges for every team: P at the usual height, HP high, LP low, and HP[collision] for the hit on the way down."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts (wait and walk, plunges, Gaming's shortcut and man_chai_delay: 12) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Update to Stellar Optimizer 1.91.4",
         "summary": "Stellar Optimizer 1.91.4 arrives: Damage share shows the team's elemental application, loading a database no longer freezes the page, KQM runs smoother and Yelan, Mona, Nicole and Vodyanitsa play closer to the game.",
         "sections": [
