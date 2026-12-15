@@ -302,7 +302,8 @@
       "include": "Use it again",
       "exclude": "Exclude from this team's optimization",
       "autoRankAfter": "Auto-rank after optimize",
-      "autoRankShort": "Auto-rank"
+      "autoRankShort": "Auto-rank",
+      "rankAbove": "Rank in Equipment rankings"
     },
     "rotation": {
       "add": "Add attack",
@@ -707,7 +708,9 @@
     "inspect": {
       "estimates": "Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down.",
       "rankingWeapons": "Ranking weapons…",
-      "weaponsNotRanked": "Weapons not ranked: the ranking stopped before them."
+      "weaponsNotRanked": "Weapons not ranked: the ranking stopped before them.",
+      "ownWeaponOnly": "Only its own weapon was compared: turn on Weapons too in Optimize gear to compare others.",
+      "noSets": "No other artifact sets were compared: its allowed sets and your artifacts have no others."
     }
   }
 }

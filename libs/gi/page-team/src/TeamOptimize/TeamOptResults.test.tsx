@@ -460,6 +460,156 @@ describe('the equipment rankings while a ranking runs', () => {
   })
 })
 
+describe('one Rank equipment action on a result', () => {
+  const rankAction = { name: /^Rank equipment$/ }
+  const autoRank = { name: /Auto-rank/ }
+  const page = (onShowRankings?: () => void) =>
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          result={makeResult()}
+          optionsRunning={false}
+          onRank={vi.fn()}
+          session={async () => undefined}
+          picks={{}}
+          onPicks={vi.fn()}
+          view={undefined}
+          onView={vi.fn()}
+          rotationTime={20}
+        />
+        <TeamOptTopBuilds
+          members={['Sandrone', 'Furina']}
+          result={makeResult()}
+          picks={{}}
+          rotationTime={20}
+          ranking={{
+            done: 0,
+            total: 2,
+            running: false,
+            onStart: vi.fn(),
+            onStop: vi.fn(),
+            onShowRankings,
+          }}
+          onPick={vi.fn()}
+          onCompare={vi.fn()}
+        />
+      </ThemeProvider>
+    )
+
+  it('is in the member’s Equipment rankings, Top builds linking to it', () => {
+    const onShowRankings = vi.fn()
+    page(onShowRankings)
+    expect(screen.getAllByRole('button', rankAction)).toHaveLength(1)
+    expect(screen.getAllByRole('checkbox', autoRank)).toHaveLength(1)
+    const topBuilds = within(screen.getByRole('region', { name: 'Top builds' }))
+    expect(topBuilds.queryByRole('button', rankAction)).toBeNull()
+    expect(topBuilds.queryByRole('checkbox', autoRank)).toBeNull()
+    fireEvent.click(
+      topBuilds.getByRole('button', { name: 'Rank in Equipment rankings' })
+    )
+    expect(onShowRankings).toHaveBeenCalledTimes(1)
+  })
+  it('keeps Top builds’ own action when the member’s rankings offer none', () => {
+    page(undefined)
+    const topBuilds = within(screen.getByRole('region', { name: 'Top builds' }))
+    expect(topBuilds.getByRole('button', rankAction)).toBeTruthy()
+  })
+  it('keeps Stop in Top builds while ranking', () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <GearRankingControls
+          done={0}
+          total={2}
+          running
+          standalone
+          onStart={vi.fn()}
+          onStop={vi.fn()}
+          onShowRankings={vi.fn()}
+        />
+      </ThemeProvider>
+    )
+    expect(screen.getByRole('button', { name: 'Stop ranking' })).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: /Equipment rankings/ })
+    ).toBeNull()
+  })
+})
+
+describe('a ranking where only the picked equipment qualifies', () => {
+  const pieces = (set: string) => ({
+    flower: `${set}:flower`,
+    plume: `${set}:plume`,
+    sands: `${set}:sands`,
+    goblet: `${set}:goblet`,
+    circlet: `${set}:circlet`,
+  })
+  const inspect = (
+    weapons: string[],
+    sets: string[],
+    weaponsChosen: boolean
+  ) => {
+    const result = makeResult({
+      builds: { ...makeResult().builds, Sandrone: pieces('Instructor') },
+      rankedMembers: ['Sandrone'],
+      options: {
+        Sandrone: {
+          best: 5_000_000,
+          weapons: weapons.map((weaponId, i) => ({
+            weaponId,
+            value: 5_000_000 - i * 100_000,
+            artifactIds: pieces('Instructor'),
+          })),
+          sets: sets.map((set, i) => ({
+            set,
+            weaponId: 'w_wgs',
+            value: 5_000_000 - i * 100_000,
+            artifactIds: pieces(set),
+          })),
+        },
+      },
+    })
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          result={result}
+          optionsRunning={false}
+          session={async () => undefined}
+          picks={{}}
+          onPicks={vi.fn()}
+          view={undefined}
+          onView={vi.fn()}
+          rotationTime={20}
+          weaponsChosen={weaponsChosen}
+        />
+      </ThemeProvider>
+    )
+  }
+  const column = (name: string) => within(screen.getByRole('region', { name }))
+  const ownWeaponOnly = /Only its own weapon was compared/
+  const noSets = /No other artifact sets were compared/
+
+  it('says why under the picked row', () => {
+    inspect(['w_wgs'], ['Instructor'], false)
+    expect(column('Weapons').getByText('WolfsGravestone')).toBeTruthy()
+    expect(column('Weapons').getByText(ownWeaponOnly)).toBeTruthy()
+    expect(column('Artifact sets').getByText(noSets)).toBeTruthy()
+  })
+  it('asks to tick more weapons when the run chose weapons', () => {
+    inspect(['w_wgs'], ['Instructor'], true)
+    expect(
+      column('Weapons').getByText(/tick more in the run’s weapons/)
+    ).toBeTruthy()
+  })
+  it('says nothing more when there are alternatives', () => {
+    inspect(['w_wgs', 'w_rain'], ['Instructor', 'Gambler'], false)
+    expect(column('Weapons').getByText('Rainslasher')).toBeTruthy()
+    expect(screen.queryByText(ownWeaponOnly)).toBeNull()
+    expect(screen.queryByText(noSets)).toBeNull()
+  })
+})
+
 // (player idea: a picture of the result shows who is not at level 90)
 it('shows each member’s level beside its constellation, one below 90 marked', () => {
   charLevels = { Sandrone: 80, Furina: 90 }
