@@ -540,6 +540,7 @@
       "compare": "Compare",
       "compareInfo": "The team’s damage with each set (and the best weapon), and with each weapon (and the best sets), for this member: its main stats and rolls chosen again each time, the others’ builds as they are.",
       "error": "KQM builds stopped:",
+      "interrupted": "The search started at {{time}} didn’t finish: the page was reloaded or closed while it ran. Press {{action}} to run it again.",
       "free": "Free weapons",
       "goblet": "Goblet",
       "info": "KQM builds use C6 for 4★ characters and C0 for 5★ characters, selected level 90 weapons and five 5★ artifacts at +20. Each build has 2 fixed rolls of every substat and 20 optimized rolls. Your rotation, main stat filters and requirements apply.",

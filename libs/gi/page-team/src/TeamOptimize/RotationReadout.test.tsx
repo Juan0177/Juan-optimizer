@@ -28,7 +28,7 @@ const names = members.map((characterKey) => ({
 afterEach(cleanup)
 
 // (its translations load first: the readout suspends until then)
-const codes = async (text: string, opener = '') => {
+const readout = async (text: string, opener = '') => {
   const { container } = render(
     <ThemeProvider theme={createTheme()}>
       <Suspense fallback={null}>
@@ -42,6 +42,10 @@ const codes = async (text: string, opener = '') => {
     </ThemeProvider>
   )
   await waitFor(() => expect(container.textContent).toBeTruthy())
+  return container
+}
+const codes = async (text: string, opener = '') => {
+  const container = await readout(text, opener)
   return [...container.querySelectorAll('span')]
     .filter((s) => !s.children.length)
     .map((s) => s.textContent ?? '')
@@ -71,5 +75,14 @@ describe('RotationReadout', () => {
     expect(await codes('Zibai N4E', 'Zibai E [Q? N1 : N4]')).toContain(
       '[Q? N1 : N4]'
     )
+  })
+  it('shows what the saved text skips, in words, and nothing once it is fixed', async () => {
+    const shown = await readout('Zibai E BAD -> Illuga Q', 'Linnea ZZ')
+    const status = shown.querySelector('[role="status"]')?.textContent ?? ''
+    expect(status).toMatch(/Zibai: "BAD" is not an action \(skipped\)/)
+    expect(status).toMatch(/Opener: Linnea: "ZZ" is not an action/)
+    cleanup()
+    const fixed = await readout('Zibai E -> Illuga Q', 'Linnea E')
+    expect(fixed.querySelector('[role="status"]')).toBeNull()
   })
 })

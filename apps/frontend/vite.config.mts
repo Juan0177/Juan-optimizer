@@ -13,6 +13,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import { testTier } from '../../engine/tools/testTier.mjs'
 import pkg from '../../package.json' with { type: 'json' }
+import { missingLocales } from './locales-missing.mts'
 import {
   betaKeys,
   betaKeyTest,
@@ -412,6 +413,7 @@ export default defineConfig(({ command }) => ({
     ),
     __VERSION__: `"${pkg.version}"`,
     __GO_LOCALES_VERSION__: JSON.stringify(hashLocales()),
+    __GO_LOCALES_MISSING__: JSON.stringify(missingLocales(localeDirs)),
     __GO_BUILD_ID__: JSON.stringify(buildId),
     // unreleased content's keys and the beta's name, for the mark on share pictures that show it
     // (neither on the released site: no names)
