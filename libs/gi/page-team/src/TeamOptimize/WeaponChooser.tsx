@@ -77,9 +77,11 @@ import AddIcon from '@mui/icons-material/Add'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import BoltIcon from '@mui/icons-material/Bolt'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
+import CloseIcon from '@mui/icons-material/Close'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import RemoveIcon from '@mui/icons-material/Remove'
+import SearchIcon from '@mui/icons-material/Search'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import type { SxProps, Theme } from '@mui/material'
 import {
@@ -114,6 +116,7 @@ import {
   startTransition,
   useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useId,
   useMemo,
@@ -132,6 +135,7 @@ import {
 import { type PassiveLine, passiveLines } from './passiveLines'
 import type { TeamEnergy as TeamEnergyHook } from './TeamEnergy'
 import {
+  EmptyLine,
   FieldLabel,
   focusSx,
   hairline,
@@ -175,6 +179,10 @@ export { DEFAULT_WEAPON_MIN_LEVEL, DEFAULT_WEAPON_MIN_RARITY }
 
 /** Weapons shown and enabled by default in Team optimize's chooser: 4★–5★ at level 70 and above */
 export const isDefaultVisibleWeapon = isDefaultTeamOptWeapon
+
+/** Text as a search compares it: case and accents ignored */
+const fold = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
 
 /** Effective set of globally excluded weapon ids (explicitly excluded, or hidden-by-default and not included) */
 function effectiveExcludedIds(
@@ -392,7 +400,7 @@ function WeaponChooserModal({
   energy?: TeamEnergyHook
   onClose: () => void
 }) {
-  const { t } = useTranslation(['page_team', 'page_weapon'])
+  const { t } = useTranslation(['page_team', 'page_weapon', 'weaponNames_gen'])
   const database = useDatabase()
   const optConfigs = useDataManagerEntries(database.optConfigs)
   // Clicks are kept here and saved once, when the dialog closes (or the page is left): a save
@@ -605,7 +613,7 @@ function WeaponChooserModal({
     )
     return () => cancelAnimationFrame(id)
   }, [])
-  // the quick picks: lit when the ticks are exactly theirs (and for "All", no member restrictions)
+  // the quick picks: lit when the ticks are exactly theirs (and for the "All" ones, no member restrictions)
   const hasRestrictions = (exceptIds: ReadonlySet<string>) =>
     groups.some((g) =>
       g.weapons.some(
@@ -623,6 +631,15 @@ function WeaponChooserModal({
   const defaultWeapons = all.filter(isDefaultTeamOptWeapon)
   const hiddenWeapons = all.filter((w) => !isDefaultTeamOptWeapon(w))
   const hiddenIds = hiddenWeapons.map((w) => w.id)
+  const threeStarIds = new Set(
+    hiddenWeapons
+      .filter(
+        (w) =>
+          getWeaponStat(w.key).rarity === 3 &&
+          w.level >= DEFAULT_WEAPON_MIN_LEVEL
+      )
+      .map((w) => w.id)
+  )
   const defaultBelow5 = defaultWeapons
     .filter((w) => getWeaponStat(w.key).rarity < 5)
     .map((w) => w.id)
@@ -632,15 +649,33 @@ function WeaponChooserModal({
   const picks = [
     {
       key: 'all',
-      label: t('teamOpt.weapons.all', 'All'),
+      label: t('teamOpt.weapons.allFourFive', 'All 4–5★'),
+      tip: t(
+        'teamOpt.weapons.allFourFiveTip',
+        'Every 4–5★ weapon at level 70 and up'
+      ),
       excludedDefaultIds: [] as string[],
+      includedIds: [] as string[],
       effectiveExcludedIds: hiddenIds,
+      clearAll: true,
+    },
+    {
+      key: '3',
+      label: t('teamOpt.weapons.allThreeFive', 'All 3–5★'),
+      tip: t(
+        'teamOpt.weapons.allThreeFiveTip',
+        'Every 3–5★ weapon at level 70 and up'
+      ),
+      excludedDefaultIds: [],
+      includedIds: [...threeStarIds],
+      effectiveExcludedIds: hiddenIds.filter((id) => !threeStarIds.has(id)),
       clearAll: true,
     },
     {
       key: '5',
       label: t('teamOpt.weapons.fiveStar', 'Only 5★'),
       excludedDefaultIds: defaultBelow5,
+      includedIds: [],
       effectiveExcludedIds: [...hiddenIds, ...defaultBelow5],
       clearAll: false,
     },
@@ -648,6 +683,7 @@ function WeaponChooserModal({
       key: '80',
       label: t('teamOpt.weapons.leveled', 'Level 80 and up'),
       excludedDefaultIds: defaultBelow80,
+      includedIds: [],
       effectiveExcludedIds: [...hiddenIds, ...defaultBelow80],
       clearAll: false,
     },
@@ -656,6 +692,7 @@ function WeaponChooserModal({
       key: 'none',
       label: t('teamOpt.weapons.pickNone', 'None'),
       excludedDefaultIds: defaultWeapons.map((w) => w.id),
+      includedIds: [],
       effectiveExcludedIds: all.map((w) => w.id),
       clearAll: true,
     },
@@ -675,24 +712,54 @@ function WeaponChooserModal({
   const collapsedHiddenCount = hiddenWeapons.filter(
     (w) => !includedSet.has(w.id)
   ).length
+  // Typing only updates the field: the list follows the deferred query, in the background
+  const [search, setSearch] = useState('')
+  const query = useDeferredValue(search).trim()
+  const words = useMemo(() => fold(query).split(/\s+/).filter(Boolean), [query])
+  const searchText = useMemo(
+    () =>
+      new Map(
+        groups.flatMap((g) =>
+          g.weapons.map((w) => [
+            w.id,
+            fold(`${t(`weaponNames_gen:${w.key}`, w.key)} ${w.key}`),
+          ])
+        )
+      ),
+    [groups, t]
+  )
+  // a search finds every weapon of the type, hidden ones too; counts and warnings keep the whole pool
   const visibleGroups = useMemo(
     () =>
-      groups.map((g) => ({
-        ...g,
-        visibleWeapons: showHidden
+      groups.map((g) => {
+        const visibleWeapons = showHidden
           ? g.weapons
           : g.weapons.filter(
               (w) => isDefaultTeamOptWeapon(w) || includedSet.has(w.id)
-            ),
-      })),
-    [groups, showHidden, includedSet]
+            )
+        return {
+          ...g,
+          visibleWeapons,
+          shownWeapons: words.length
+            ? g.weapons.filter((w) => {
+                const text = searchText.get(w.id) ?? ''
+                return words.every((word) => text.includes(word))
+              })
+            : visibleWeapons,
+        }
+      }),
+    [groups, showHidden, includedSet, words, searchText]
   )
   const visibleTotal = visibleGroups.reduce(
     (n, g) => n + g.visibleWeapons.length,
     0
   )
+  const shownTotal = visibleGroups.reduce(
+    (n, g) => n + g.shownWeapons.length,
+    0
+  )
   // (rows come in batches: the first screenful at once, the rest a batch per frame)
-  const shown = useBatches(ready ? visibleTotal : 0, 24, 12)
+  const shown = useBatches(ready ? shownTotal : 0, 24, 12, words.join(' '))
   let left = shown
   return (
     <ModalWrapper
@@ -738,14 +805,16 @@ function WeaponChooserModal({
             borderBottom: hairline,
           }}
         >
+          <WeaponSearch value={search} onChange={setSearch} />
           {picks.map((p) => (
             <Pill
               key={p.key}
-              selected={sameAs(p.effectiveExcludedIds, p.key === 'all')}
+              selected={sameAs(p.effectiveExcludedIds, p.clearAll)}
+              tip={p.tip}
               onClick={() =>
                 setSelection(
                   p.excludedDefaultIds,
-                  [],
+                  p.includedIds,
                   p.clearAll ? all.map((w) => w.id) : undefined
                 )
               }
@@ -775,11 +844,12 @@ function WeaponChooserModal({
                 >
                   {showHidden
                     ? t('teamOpt.weapons.showingHidden', {
-                        defaultValue: 'Showing < Lv. 70 & 1–3★ ({{count}})',
+                        defaultValue:
+                          'Showing 1–3★ & under level 70 ({{count}})',
                         count: defaultHiddenCount,
                       })
                     : t('teamOpt.weapons.showHidden', {
-                        defaultValue: 'Show < Lv. 70 & 1–3★ ({{count}})',
+                        defaultValue: 'Show 1–3★ & under level 70 ({{count}})',
                         count: collapsedHiddenCount,
                       })}
                 </Pill>
@@ -834,7 +904,7 @@ function WeaponChooserModal({
             display: 'flex',
             flexDirection: 'column',
             gap: 3,
-            maxHeight: { xs: 'calc(100dvh - 170px)', sm: '70vh' },
+            maxHeight: { xs: 'calc(100dvh - 240px)', sm: '70vh' },
             overflowY: 'auto',
           }}
         >
@@ -858,9 +928,10 @@ function WeaponChooserModal({
             visibleGroups.map((group) => {
               const visible = Math.max(
                 0,
-                Math.min(group.visibleWeapons.length, left)
+                Math.min(group.shownWeapons.length, left)
               )
-              left -= group.visibleWeapons.length
+              left -= group.shownWeapons.length
+              if (words.length && !group.shownWeapons.length) return null
               const groupDefaults = group.weapons.filter(isDefaultTeamOptWeapon)
               const groupAllowed = group.weapons.filter((w) =>
                 isWeaponTicked(w.id, group.members, excluded, excludedMembers)
@@ -878,7 +949,7 @@ function WeaponChooserModal({
                   key={group.type}
                   type={group.type}
                   members={group.members}
-                  weapons={group.visibleWeapons}
+                  weapons={group.shownWeapons}
                   allWeapons={group.weapons}
                   visible={visible}
                   selectionCounts={{
@@ -890,6 +961,7 @@ function WeaponChooserModal({
                   allSelected={groupAllSelected}
                   note={
                     !showHidden &&
+                    !words.length &&
                     group.visibleWeapons.length === 0 &&
                     group.weapons.length > 0 ? (
                       <Box
@@ -975,9 +1047,74 @@ function WeaponChooserModal({
                 />
               )
             })}
+          {ready && words.length > 0 && !shownTotal && (
+            <EmptyLine>
+              {t('teamOpt.weapons.noMatch', {
+                defaultValue: 'No weapon matches “{{query}}”',
+                query,
+              })}
+            </EmptyLine>
+          )}
         </Box>
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/** Finds weapons by name (Escape clears it first, then closes the dialog) */
+function WeaponSearch({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation('page_team')
+  const label = t('teamOpt.weapons.search', 'Search weapons')
+  return (
+    <InputBase
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && value) {
+          e.stopPropagation()
+          onChange('')
+        }
+      }}
+      placeholder={label}
+      inputProps={{ 'aria-label': label }}
+      startAdornment={
+        <SearchIcon sx={{ fontSize: 18, color: 'text.secondary', mr: 0.75 }} />
+      }
+      endAdornment={
+        value ? (
+          <InputAdornment position="end">
+            <IconButton
+              size="small"
+              aria-label={t('teamOpt.weapons.clearSearch', 'Clear search')}
+              onClick={() => onChange('')}
+              sx={{ p: 0.25, ...quickSx, ...focusSx }}
+            >
+              <CloseIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </InputAdornment>
+        ) : undefined
+      }
+      sx={{
+        width: { xs: '100%', sm: 220 },
+        height: 30,
+        pl: 1.25,
+        pr: 0.5,
+        borderRadius: tokens.radius.pill,
+        bgcolor: tokens.inset,
+        boxShadow: `inset 0 0 0 1px ${tokens.hairlineStrong}`,
+        fontSize: 13.5,
+        ...quickSx,
+        '&.Mui-focused': {
+          boxShadow: `inset 0 0 0 1px ${alpha(tokens.gold, 0.7)}`,
+        },
+      }}
+    />
   )
 }
 

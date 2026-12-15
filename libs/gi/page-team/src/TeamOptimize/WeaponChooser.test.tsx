@@ -10,6 +10,7 @@ import { isWeaponGloballyExcluded } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
+  TeamOpt,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -19,6 +20,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { useState } from 'react'
@@ -30,14 +32,28 @@ import {
   WeaponSettings,
 } from './WeaponChooser'
 
-const inventory = vi.hoisted(() => ({ weapons: [] as unknown[] }))
+// the inventory the weapons dialog lists, and weapon names as a player's language shows them
+const mocks = vi.hoisted(() => ({
+  inventory: [] as unknown[],
+  names: {
+    HarbingerOfDawn: 'Harbinger of Dawn',
+    TheFlute: 'La Flûte',
+  } as Record<string, string>,
+}))
 vi.mock('@genshin-optimizer/common/database-ui', () => ({
-  useDataManagerValues: () => inventory.weapons,
+  useDataManagerValues: () => mocks.inventory,
   useDataManagerEntries: () => [],
 }))
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
-  useDatabase: () => ({}),
+  // (the add-a-weapon picker reads its rarity filter)
+  useDatabase: () => ({
+    displayWeapon: {
+      get: () => ({ rarity: [] }),
+      follow: () => () => {},
+      set: () => {},
+    },
+  }),
   useDBMeta: () => ({ gender: 'F' }),
   useOptConfig: () => undefined,
   useTeamChar: () => undefined,
@@ -50,6 +66,8 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({
     t: (key: string, options?: string | Record<string, unknown>) => {
       if (key === 'charNames_gen:TravelerF') return 'Lumine'
+      const [ns, name] = key.split(':')
+      if (ns === 'weaponNames_gen') return mocks.names[name] ?? name
       let text =
         typeof options === 'string'
           ? options
@@ -515,7 +533,7 @@ describe('isDefaultVisibleWeapon', () => {
 
 describe('Weapons too tile', () => {
   const tile = (weapons: ICachedWeapon[]) => {
-    inventory.weapons = weapons
+    mocks.inventory = weapons
     render(
       <ThemeProvider theme={theme}>
         <WeaponSettings
@@ -541,5 +559,120 @@ describe('Weapons too tile', () => {
 
   it('counts the ticked weapons when there are some', () => {
     expect(tile(swords)).toContain('3/3 weapons')
+  })
+})
+
+describe('Team optimize weapons dialog: search and quick picks', () => {
+  const owned = (id: string, key: WeaponKey, level: number) => ({
+    ...sword(id, key),
+    level,
+  })
+  const inventory = [
+    owned('w_azure', 'Azurelight', 90),
+    owned('w_fav', 'FavoniusSword', 90),
+    owned('w_flute', 'TheFlute', 60),
+    owned('w_hod', 'HarbingerOfDawn', 90),
+    owned('w_cool', 'CoolSteel', 50),
+    owned('w_dull', 'DullBlade', 90),
+  ]
+
+  function Chooser({ initial }: { initial?: Partial<TeamOpt> }) {
+    const [teamOpt, setTeamOpt] = useState(
+      () =>
+        ({
+          optimizeWeapons: true,
+          excludedWeapons: [],
+          weaponEnergy: {},
+          ...initial,
+        }) as unknown as TeamOpt
+    )
+    return (
+      <ThemeProvider theme={theme}>
+        <WeaponSettings
+          members={swordMembers}
+          teamData={undefined}
+          teamOpt={teamOpt}
+          setTeamOpt={(update) =>
+            setTeamOpt((o) => {
+              const next = structuredClone(o)
+              return update(next) ?? next
+            })
+          }
+        />
+      </ThemeProvider>
+    )
+  }
+
+  const card = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-weapon-id="${id}"]`)
+  const ticked = (id: string) =>
+    (within(card(id)!).getByRole('checkbox') as HTMLInputElement).checked
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed')
+  const search = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search weapons' }), {
+      target: { value },
+    })
+
+  async function open(initial?: Partial<TeamOpt>) {
+    mocks.inventory = inventory
+    render(<Chooser initial={initial} />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Weapons to choose from' })
+    )
+    await waitFor(() => expect(card('w_azure')).toBeTruthy())
+  }
+
+  it('finds a hidden 3★ weapon by name, ticks it, and keeps the counts of the whole list', async () => {
+    await open()
+    expect(card('w_hod')).toBeNull()
+    expect(screen.getAllByText('2 of 2').length).toBeGreaterThan(0)
+    search('HARBINGER  dawn')
+    await waitFor(() => expect(card('w_hod')).toBeTruthy())
+    expect(card('w_azure')).toBeNull()
+    expect(ticked('w_hod')).toBe(false)
+    expect(screen.getAllByText('2 of 2').length).toBeGreaterThan(0)
+    fireEvent.click(within(card('w_hod')!).getByRole('checkbox'))
+    expect(ticked('w_hod')).toBe(true)
+    expect(screen.getAllByText('3 of 3').length).toBeGreaterThan(0)
+    // (by the name in the player's language, accents and case ignored)
+    search('FLUTE')
+    await waitFor(() => expect(card('w_flute')).toBeTruthy())
+    expect(card('w_hod')).toBeNull()
+    search('zzz')
+    expect(await screen.findByText('No weapon matches “zzz”')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    await waitFor(() => expect(card('w_azure')).toBeTruthy())
+    // (ticked, it stays in the list; the other hidden ones are hidden again)
+    expect(ticked('w_hod')).toBe(true)
+    expect(card('w_dull')).toBeNull()
+  })
+
+  it('“All 3–5★” ticks the 3★ weapons at level 70 and up and lights up; “All 4–5★” is the old “All”', async () => {
+    await open({ excludedWeapons: ['w_azure'], includedWeapons: ['w_dull'] })
+    expect(pressed('All 4–5★')).toBe('false')
+    expect(pressed('All 3–5★')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: 'All 3–5★' }))
+    await waitFor(() => expect(card('w_hod')).toBeTruthy())
+    expect(ticked('w_hod')).toBe(true)
+    expect(ticked('w_azure')).toBe(true)
+    expect(ticked('w_fav')).toBe(true)
+    expect(card('w_cool')).toBeNull()
+    expect(card('w_dull')).toBeNull()
+    expect(pressed('All 3–5★')).toBe('true')
+    expect(pressed('All 4–5★')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: 'All 4–5★' }))
+    await waitFor(() => expect(card('w_hod')).toBeNull())
+    expect(ticked('w_azure')).toBe(true)
+    expect(ticked('w_fav')).toBe(true)
+    expect(pressed('All 4–5★')).toBe('true')
+    expect(pressed('All 3–5★')).toBe('false')
+    // (shown, the hidden ones stay unticked under “All 4–5★”)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show 1–3★ & under level 70 (4)' })
+    )
+    await waitFor(() => expect(card('w_dull')).toBeTruthy())
+    for (const id of ['w_flute', 'w_hod', 'w_cool', 'w_dull'])
+      expect(ticked(id)).toBe(false)
   })
 })
