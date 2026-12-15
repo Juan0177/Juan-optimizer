@@ -8,7 +8,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { getTeamDataCalc } from '@genshin-optimizer/gi/ui'
 import { describe, expect, it } from 'vitest'
-import { readHitStats, timedBuffName } from './HitsExport'
+import { readHitStats, sourceText, timedBuffName } from './HitsExport'
 import { hitRows } from './hitsTable'
 import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
 
@@ -154,5 +154,19 @@ describe('every hit’s export, with a real team', () => {
     for (const r of rows)
       for (const b of r.buffs)
         expect(b).not.toMatch(/\btimeline\b|fieldRecipient/)
+  })
+})
+
+describe("where a teammate's term comes from, in the hit download", () => {
+  const tr = (key: string) => `[${key}]`
+  it('names a member, a weapon, a set, or the party', () => {
+    expect(sourceText('Bennett', tr)).toBe(' ([charNames_gen:Bennett])')
+    expect(sourceText('TheCatch', tr)).toBe(' ([weaponNames_gen:TheCatch])')
+    expect(sourceText('NoblesseOblige', tr)).toBe(
+      ' ([artifactNames_gen:NoblesseOblige])'
+    )
+    expect(sourceText('resonance', tr)).toBe(' (Elemental Resonance)')
+    expect(sourceText('reaction', tr)).toBe(' (Reaction)')
+    expect(sourceText(undefined, tr)).toBe('')
   })
 })

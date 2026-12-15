@@ -1,3 +1,4 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InvestResult as ConsPoint } from './investment'
 
 const MAX_CONS = 6
@@ -35,6 +36,8 @@ export interface InvestmentEval {
   /** Resolved rotation text (custom or auto-adapted) played for this evaluation */
   rotationText?: string
   unmet?: boolean
+  /** Who misses a requirement */
+  unmetMembers?: CharacterKey[]
   point?: ConsPoint
 }
 
@@ -53,6 +56,8 @@ export interface InvestmentPath extends InvestmentState {
   autoAdapted?: boolean
   rotationText?: string
   unmet?: boolean
+  /** Who misses a requirement */
+  unmetMembers?: CharacterKey[]
   point?: ConsPoint
 }
 
@@ -232,6 +237,7 @@ export async function planInvestments({
       autoAdapted: ev.autoAdapted,
       rotationText: ev.rotationText,
       unmet: ev.unmet,
+      unmetMembers: ev.unmetMembers,
       point: ev.point,
     }
   }
@@ -241,6 +247,7 @@ export async function planInvestments({
     seconds: baseSeconds,
     point: basePoint,
     unmet: basePoint?.unmet,
+    unmetMembers: basePoint?.unmetMembers,
   }
   const basePath = toPath(
     { cons: [...baseCons], sig: [...baseSig] },

@@ -557,5 +557,8 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
     expect(sigInv).toBeTruthy()
     expect(baseInv!.unmet).toBe(false)
     expect(sigInv!.unmet).toBe(true)
+    // (and who misses it, for the comparison to name)
+    expect(baseInv!.unmetMembers).toBeUndefined()
+    expect(sigInv!.unmetMembers).toEqual(['Furina'])
   })
 })

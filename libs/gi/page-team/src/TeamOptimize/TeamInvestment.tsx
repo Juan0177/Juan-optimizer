@@ -237,6 +237,12 @@ export function TeamInvestment({
       t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`),
     [t, gender]
   )
+  /** Who misses a requirement, after its label (": Sandrone, Alyosha") */
+  const unmetWho = useCallback(
+    (members?: readonly CharacterKey[]) =>
+      members?.length ? `: ${members.map(charName).join(', ')}` : '',
+    [charName]
+  )
 
   const baseConsSig = keys
     .map((k) => {
@@ -283,20 +289,23 @@ export function TeamInvestment({
       ? (kqmResult?.played?.rotationTime ?? rotationTime)
       : (invResult?.rotationTime ?? rotationTime)
 
-  const basePoint = useMemo(
-    (): ConsPoint => ({
+  const basePoint = useMemo((): ConsPoint => {
+    const unmetMembers = keys.filter((k) => {
+      const er = kqmResult?.energyRecharge[k]
+      return (
+        !!result.after.unmet[k]?.length ||
+        (!!er && er.value + 1e-6 < er.minimum)
+      )
+    })
+    return {
       team: result.after.total,
-      unmet:
-        Object.values(result.after.unmet).some((u) => !!u?.length) ||
-        Object.values(kqmResult?.energyRecharge ?? {}).some(
-          (er) => !!er && er.value + 1e-6 < er.minimum
-        ),
+      unmet: unmetMembers.length > 0,
+      ...(unmetMembers.length && { unmetMembers }),
       members: result.after.members,
       seconds: baseSeconds,
       builds: kqmResult?.builds ?? {},
-    }),
-    [result, baseSeconds, kqmResult]
-  )
+    }
+  }, [result, baseSeconds, kqmResult, keys])
   const baseDps = dpsOf(basePoint)
 
   const baseSig = useMemo(
@@ -1361,7 +1370,8 @@ export function TeamInvestment({
         detail: row.unmet
           ? formatRateFull(row.dps, undefined, i18n?.language) +
             ' · ' +
-            t('teamOpt.invest.unmet', 'Requirements unmet')
+            t('teamOpt.invest.unmet', 'Requirements unmet') +
+            unmetWho(row.unmetMembers)
           : formatRateFull(row.dps, undefined, i18n?.language),
       })),
       beta: beta.length ? BETA_LABEL : undefined,
@@ -1389,6 +1399,7 @@ export function TeamInvestment({
     t,
     i18n?.language,
     charName,
+    unmetWho,
   ])
 
   if (!keys.length) return null
@@ -2661,6 +2672,7 @@ export function TeamInvestment({
                           {row.unmet && (
                             <Typography color="warning.main" variant="caption">
                               {t('teamOpt.invest.unmet', 'Requirements unmet')}
+                              {unmetWho(row.unmetMembers)}
                             </Typography>
                           )}
                         </Box>
@@ -3057,6 +3069,7 @@ export function TeamInvestment({
                                       'teamOpt.invest.erShortfall',
                                       'ER unmet'
                                     )}
+                                    {unmetWho(path.unmetMembers)}
                                   </Box>
                                 </Tooltip>
                               )}
@@ -3197,6 +3210,7 @@ export function TeamInvestment({
                     showStep: boolean
                     dps: number
                     unmet?: boolean
+                    unmetMembers?: CharacterKey[]
                     rot?: string
                     rotText?: string
                     autoAdapted?: boolean
@@ -3221,6 +3235,7 @@ export function TeamInvestment({
                       showStep: r > baseR + 1,
                       dps: ev.dps,
                       unmet: ev.unmet,
+                      unmetMembers: ev.unmetMembers,
                       rot: ev.rotationLabel,
                     })
                     prevSigDps = ev.dps
@@ -3265,6 +3280,7 @@ export function TeamInvestment({
                       showStep: c > baseC + 1,
                       dps: ev.dps,
                       unmet: ev.unmet,
+                      unmetMembers: ev.unmetMembers,
                       rot: ev.rotationLabel,
                       rotText: ev.rotationText,
                       autoAdapted: autoOwn,
@@ -3448,10 +3464,12 @@ export function TeamInvestment({
                                   {entry.unmet && (
                                     <WarningAmberRoundedIcon
                                       color="warning"
-                                      titleAccess={t(
-                                        'teamOpt.invest.unmet',
-                                        'Requirements unmet'
-                                      )}
+                                      titleAccess={
+                                        t(
+                                          'teamOpt.invest.unmet',
+                                          'Requirements unmet'
+                                        ) + unmetWho(entry.unmetMembers)
+                                      }
                                       sx={{ fontSize: 14 }}
                                     />
                                   )}

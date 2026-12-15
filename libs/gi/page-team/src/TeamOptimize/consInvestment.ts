@@ -193,6 +193,7 @@ export function comparisonScorer({
       dps: baseSeconds ? dpsOf(point) : point.team,
       seconds: point.seconds,
       unmet: point.unmet,
+      unmetMembers: point.unmetMembers,
       rotationLabel: auto ? autoLabel(auto.ck, auto.cons) : res.label,
       autoAdapted: !!auto || res.isAuto,
       rotationText: point.autoRotation ?? res.text,

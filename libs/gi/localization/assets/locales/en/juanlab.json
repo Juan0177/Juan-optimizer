@@ -140,6 +140,38 @@
     },
     "entries": [
       {
+        "date": "2026-12-15",
+        "title": "Update to Stellar Optimizer 1.90.1",
+        "summary": "Stellar Optimizer 1.90.1 arrives: Team optimize and KQM no longer apply a character page's reaction to hits that did not react, the investment comparison names who misses a requirement, and the hit download lists what each teammate adds.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "The **hit download** has a \"From teammates\" column: what each other member, their weapon or set, and the elemental resonance add to the hit, with the amount (\"Enemy Cryo DMG RES (Vodyanitsa) -30%\"), passives included, as the hit's stats show them."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The **investment comparison** names who misses a requirement: \"ER unmet: Sandrone, Alyosha\" instead of only \"ER unmet\"."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Team optimize and KQM no longer apply a character page's reaction (Vaporize, Melt, Spread or Aggravate) to rotation hits that did not react: every such hit of that member was counted as reacting. Teams with a reaction set on a member's page now show lower, correct DPS.",
+              "The investment comparison no longer marks upgrades \"ER unmet\" that meet every requirement: an upgrade that played the rotation again counted its Favonius hits at 50% CRIT Rate instead of the builds' own, so teammates with Favonius weapons seemed to need more ER."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The names of who misses a requirement follow the existing Italian text, and the comparison's DPS keeps the Italian number format; the headers inside the downloaded files stay in English as in Stellar (no new text to translate)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-14",
         "title": "Update to Stellar Optimizer 1.89.0",
         "summary": "Stellar Optimizer 1.89.0 arrives: database backups are about a fifth of the size, the hit download has Non-CRIT and CRIT damage columns, and the gcsim import and rotation search are more accurate.",

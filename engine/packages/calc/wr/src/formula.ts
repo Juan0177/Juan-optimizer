@@ -256,12 +256,18 @@ const inputBase = {
 }
 const input = setReadNodeKeys(deepNodeClone(inputBase))
 const { base, customBonus, premod, total, art, hit, enemy } = input
-/** The hit's reaction: a simulated one (rotations) wins over the configured one */
+/**
+ * The hit's reaction: an attack's (a rotation's, `none` when it played none) wins over the
+ * configured one, which only data without an attack reads (a character's page)
+ */
 const effectiveReaction = lookup(
   hit.simReaction,
-  objKeyMap(['vaporize', 'melt', 'spread', 'aggravate'] as const, (r) =>
-    constant(r)
-  ),
+  {
+    ...objKeyMap(['vaporize', 'melt', 'spread', 'aggravate'] as const, (r) =>
+      constant(r)
+    ),
+    none,
+  },
   hit.reaction
 )
 
