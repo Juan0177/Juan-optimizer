@@ -1,9 +1,6 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import {
-  teamEnergyNeeds,
-  teamOptWeaponCandidates,
-} from '@genshin-optimizer/engine/team'
+import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported, yieldTask } from '@genshin-optimizer/gi/solver'
@@ -58,7 +55,7 @@ export function createSessionSearch(
     problemIn,
     reoptimizeIn,
     solve,
-    statFilters,
+    requirementsFor,
     teamLocations,
     weaponsIn,
   } = run
@@ -74,8 +71,7 @@ export function createSessionSearch(
   // (the page between steps: a pick's work never holds it up; workers are already off-thread)
   const breathe =
     typeof document === 'undefined' ? () => Promise.resolve() : yieldTask
-  const needsIn = (s: TeamState) =>
-    teamEnergyNeeds(statFilters, weaponsIn(s), teamOpt)
+  const needsIn = (s: TeamState) => requirementsFor(weaponsIn(s)).needs
   /**
    * `team` (`ck`'s equipment changed from `before` by `pick`) with the teammates whose Energy
    * Recharge requirement that changes searched again, as a run does (Favonius' particles free
@@ -107,10 +103,13 @@ export function createSessionSearch(
         changed,
         member ? [member] : [],
         unmetBefore,
-        () => breathe(),
+        async () => {
+          await breathe()
+          if (cancelled()) throw new TeamOptCancelled()
+        },
         background
       )
-      if (!settled || !member) return team
+      if (!settled || !member || cancelled()) return team
       const weapon = database.weapons.get(settled.weaponIds[ck] ?? '')
       const again =
         weapon && (await search(settled, member, weapon, pick, background))
@@ -133,19 +132,29 @@ export function createSessionSearch(
     )
   }
   /** The artifacts the member may use in `s`: not its teammates' */
-  const poolIn = (s: TeamState, member: TeamOptMember) =>
-    teamOptPool(
+  const pools = new Map<
+    CharacterKey,
+    { key: string; arts: ICachedArtifact[] }
+  >()
+  const poolIn = (s: TeamState, member: TeamOptMember) => {
+    const ck = member.characterKey
+    const taken = othersIn(ck)
+      .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
+      .filter(notEmpty)
+    const key = JSON.stringify(taken)
+    const known = pools.get(ck)
+    if (known?.key === key) return known.arts
+    const arts = teamOptPool(
       allArts,
       member,
-      optConfigs[member.characterKey]!,
+      optConfigs[ck]!,
       teamOpt,
       teamLocations,
-      new Set(
-        othersIn(member.characterKey)
-          .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
-          .filter(notEmpty)
-      )
+      new Set(taken)
     )
+    pools.set(ck, { key, arts })
+    return arts
+  }
   /** The weapons the member may take in `s` (its own, unless weapons are optimized) */
   const weaponsIn_ = (s: TeamState, member: TeamOptMember) => {
     const own = database.weapons.get(
@@ -207,6 +216,10 @@ export function createSessionSearch(
         allowed: (build) => meetsSetRules(build, exclusion),
       }).then((q) => q.arts)
       kept.set(key, keeping)
+      if (kept.size > 32) kept.delete(kept.keys().next().value!)
+      keeping.catch(() => {
+        if (kept.get(key) === keeping) kept.delete(key)
+      })
     }
     return keeping
   }
@@ -403,11 +416,7 @@ export function createSessionSearch(
     const baseNeeds = needsIn(s)
     const weaponCandidates = scope === 'sets' ? [] : weaponsIn_(s, member)
     const changesTeamEr = (w: ICachedWeapon) => {
-      const nextNeeds = teamEnergyNeeds(
-        statFilters,
-        weaponsIn(s, ck, w),
-        teamOpt
-      )
+      const nextNeeds = requirementsFor(weaponsIn(s, ck, w)).needs
       return order.some(
         (m) =>
           m.characterKey !== ck &&
@@ -471,6 +480,7 @@ export function createSessionSearch(
       const option = await rankWeapon(w, true)
       if (option) weapons.push(option)
     }
+    if (cancelled()) return undefined
     if (scope === 'weapons')
       return { best, weapons: weapons.sort(byValue), sets: [] }
     const sets: TeamOptOption[] = []

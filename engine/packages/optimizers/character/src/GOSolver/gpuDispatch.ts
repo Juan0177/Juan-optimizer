@@ -19,8 +19,10 @@
  * that bin (see `PlotStore.add`). Only builds right on a bin edge can land on the other side in
  * f64, and those land on either side on the CPU too, depending on the order of its sums (e.g. a
  * stat total of exactly 38.4 with bins 0.02 wide).
- * Dispatches are queued back to back; a run reads back three times in all, whatever its size.
+ * A floored single winner can skip bucket reduction and read the candidate count directly.
  */
+
+import { WORKGROUP } from './gpuShader.js'
 
 // WebGPU constants (lib.dom has the interfaces but not these objects)
 export const BUFFER = {
@@ -37,9 +39,8 @@ export const MAP_READ = 0x1
 export const MAX_INVOCATIONS = 1 << 22
 
 /**
- * Builds per dispatch (each invocation loops over the largest slot): a few milliseconds of GPU
- * time, so that the browser can draw the page between dispatches. Long dispatches hold the GPU,
- * and the whole tab stutters while the optimizer runs.
+ * Builds per timing batch (each invocation loops over the innermost slot). The pacing loop
+ * chooses how many batches fit in a slice based on the last measured GPU time.
  */
 export const DISPATCH_BUILDS = 1 << 24
 
@@ -55,3 +56,35 @@ export const SLICE_MS = 8
 export const BACKGROUND_SLICE_MS = 4
 
 export const PARAMS_BYTES = 128
+
+/** Compute each range as its slice is submitted, without keeping a list for the sweep. */
+export function gpuDispatchPlan(
+  outer: number,
+  inner: number,
+  batchBuilds: number
+) {
+  const perBatch = Math.max(
+    WORKGROUP,
+    Math.min(
+      MAX_INVOCATIONS,
+      Math.floor(batchBuilds / inner / WORKGROUP) * WORKGROUP
+    )
+  )
+  return {
+    batches: Math.ceil(outer / perBatch),
+    submit(
+      first: number,
+      end: number,
+      send: (start: number, count: number, wx: number, wy: number) => void
+    ) {
+      for (let i = first; i < end; i++) {
+        const start = i * perBatch
+        const count = Math.min(perBatch, outer - start)
+        const groups = Math.ceil(count / WORKGROUP)
+        // For 65,536 groups, dispatch two rows of 32,768, avoiding an almost empty second row.
+        const wy = Math.ceil(groups / 65535)
+        send(start, count, Math.ceil(groups / wy), wy)
+      }
+    },
+  }
+}

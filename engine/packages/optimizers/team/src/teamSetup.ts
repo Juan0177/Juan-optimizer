@@ -3,9 +3,12 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
   constValue,
+  energyNeedsFromFilters,
+  tabStartsWithoutEnergy,
   teamOptBonusStats,
   teamOptMembers,
   teamRotationNodes,
+  teamRuleInputs,
   teamStatFilters,
   withAttackStates,
 } from '@genshin-optimizer/engine/team'
@@ -67,19 +70,19 @@ export function createTeamSetup({
   solve: solveRaw,
   teamId,
   teamOpt,
-}: {
-  attackStates: OptimizeTeamRequest['attackStates']
-  database: OptimizeTeamRequest['database']
-  from: OptimizeTeamRequest['from']
-  gender: OptimizeTeamRequest['gender']
-  maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
-  rankingBonusStats: OptimizeTeamRequest['rankingBonusStats']
-  rotationForWeapons: OptimizeTeamRequest['rotationForWeapons']
-  rotationKey: OptimizeTeamRequest['rotationKey']
-  solve: OptimizeTeamRequest['solve']
-  teamId: OptimizeTeamRequest['teamId']
-  teamOpt: OptimizeTeamRequest['teamOpt']
-}) {
+}: Pick<
+  OptimizeTeamRequest,
+  | 'attackStates'
+  | 'database'
+  | 'from'
+  | 'gender'
+  | 'rankingBonusStats'
+  | 'rotationForWeapons'
+  | 'rotationKey'
+  | 'solve'
+  | 'teamId'
+  | 'teamOpt'
+> & { maxRounds: number }) {
   /**
    * The search `solveRaw` is given: Quick narrows each slot to the artifacts that can matter
    * (`quickPool`); both start above a good build found fast, when it meets every requirement and
@@ -88,38 +91,33 @@ export function createTeamSetup({
   const prepare = async (
     input: TeamOptSolveInput,
     floor: number,
-    quick = !teamOpt.fullSearch
+    narrow: boolean,
+    gpuSpace: number
   ) => {
     const problem: PrefilterProblem = {
       arts: input.arts,
       objective: input.objective,
       constraints: input.constraints.filter((c) => c.value !== input.objective),
       values: (art) => teamOptArtValues(art, input.mainStatAssumptionLevel),
-      allowed: (arts) => meetsSetRules(arts, input.exclusion),
+      allowed: Object.values(input.exclusion).some((rule) => rule?.length)
+        ? (arts) => meetsSetRules(arts, input.exclusion)
+        : undefined,
     }
-    const space = buildsOf(input.arts)
-    const quickLimit = optimizerGpuSupported()
-      ? input.background
-        ? QUICK_FROM_BUILDS_BG
-        : QUICK_FROM_BUILDS
-      : QUICK_FROM_BUILDS_CPU
-    // (a search this small is fast as it is: narrowing it would cost more than it saves)
-    const { arts, seed, refine } =
-      quick && space > quickLimit
-        ? await quickPool(problem)
-        : {
-            arts: input.arts,
-            // A fast single-start climb speeds up very large GPU searches (>= 200M builds)
-            // by establishing a tight floor that prunes >90% of prefixes and skips Pass 1.
-            seed: input.background
-              ? undefined
-              : optimizerGpuSupported() && space >= TEAM_GPU_MIN_TOTAL
-                ? space >= GPU_SEED_FROM_BUILDS
-                  ? await fastSeedBuild(problem)
-                  : undefined
-                : await seedBuild(problem),
-            refine: undefined,
-          }
+    const { arts, seed, refine } = narrow
+      ? await quickPool(problem)
+      : {
+          arts: input.arts,
+          // A fast single-start climb speeds up very large GPU searches (>= 200M builds)
+          // by establishing a tight floor that prunes >90% of prefixes and skips Pass 1.
+          seed: input.background
+            ? undefined
+            : gpuSpace >= TEAM_GPU_MIN_TOTAL
+              ? gpuSpace >= GPU_SEED_FROM_BUILDS
+                ? await fastSeedBuild(problem)
+                : undefined
+              : await seedBuild(problem),
+          refine: undefined,
+        }
     const seeded =
       (input.topN ?? 1) === 1 && seed?.feasible && seed.value >= floor
         ? seed
@@ -147,31 +145,39 @@ export function createTeamSetup({
     input: TeamOptSolveInput,
     quick = !teamOpt.fullSearch
   ): ReturnType<TeamOptSolver> => {
+    const gpu = optimizerGpuSupported()
+    const space = gpu || quick ? buildsOf(input.arts) : 0
+    const limit = gpu
+      ? input.background
+        ? QUICK_FROM_BUILDS_BG
+        : QUICK_FROM_BUILDS
+      : QUICK_FROM_BUILDS_CPU
+    const narrow = quick && space > limit
+    const gpuSpace = gpu ? space : 0
     // several builds: not in the memo (it keeps a problem's top 1)
     if ((input.topN ?? 1) > 1) {
       const result = await solveRaw(
-        (await prepare(input, Number.NEGATIVE_INFINITY, quick)).input
+        (await prepare(input, Number.NEGATIVE_INFINITY, narrow, gpuSpace)).input
       )
       return result
     }
     // the same problem solved before (this run or an earlier one): its answer is known.
     // An exact (full) memo entry is also valid for a quick lookup.
     const { key: problemKey, floor } = solveKey(input)
-    const key = quick ? `${problemKey}|quick` : problemKey
-    const known =
-      solveMemo.get(key) ?? (quick ? solveMemo.get(problemKey) : undefined)
+    const key = narrow ? `${problemKey}|quick` : problemKey
+    const exact = solveMemo.get(problemKey)
+    if (exact?.below !== undefined && exact.below <= floor) return undefined
+    const known = narrow && !exact?.best ? solveMemo.get(key) : exact
     if (known?.best) {
       return known.best.value >= floor ? known.best : undefined
     }
     if (known?.below !== undefined && known.below <= floor) {
       return undefined
     }
-    const prepared = await prepare(input, floor, quick)
+    const prepared = await prepare(input, floor, narrow, gpuSpace)
     // the solver picks CPU or GPU itself: measured on Apple Silicon, starting members on the
     // CPU's branch and bound was slower than the GPU's sweep, even where the floor pruned it well
-    const found = await solveRaw({
-      ...prepared.input,
-    })
+    const found = await solveRaw(prepared.input)
     // (nothing above the seed's floor: the seed is the best, as its value was computed apart)
     let result =
       found ??
@@ -202,7 +208,7 @@ export function createTeamSetup({
       })
       if (again && again.value > result.value) result = again
     }
-    // a build found is the problem's best (floors only cut what is below it)
+    // A reduced pool can only prove a bound for that same reduced search.
     const entry = result
       ? { best: result }
       : { ...known, below: Math.min(known?.below ?? floor, floor) }
@@ -233,6 +239,33 @@ export function createTeamSetup({
       optConfigs[m.characterKey]?.statFilters ?? {},
     ])
   ) as Partial<Record<CharacterKey, StatFilters>>
+  // The calculator and manual weapon relief depend on the ordered weapons, never artifacts.
+  const requirements = new Map<
+    string,
+    {
+      filters: ReturnType<typeof teamStatFilters>
+      needs: ReturnType<typeof energyNeedsFromFilters>
+    }
+  >()
+  const requirementsFor = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+  ) => {
+    const key = members
+      .map(({ characterKey }) => {
+        const weapon = weapons[characterKey]
+        return weapon ? `${weapon.id}:${weapon.key}:${weapon.refinement}` : ''
+      })
+      .join('|')
+    let value = requirements.get(key)
+    if (!value) {
+      const filters = teamStatFilters(statFilters, weapons, teamOpt)
+      value = { filters, needs: energyNeedsFromFilters(filters) }
+      requirements.set(key, value)
+      if (requirements.size > 128)
+        requirements.delete(requirements.keys().next().value!)
+    }
+    return value
+  }
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const attacks = withAttackStates(teamOpt.attacks, attackStates)
   // the extra buffs (food, an Abyss blessing...) of each member
@@ -370,12 +403,12 @@ export function createTeamSetup({
   // count nowhere: dropped, so the hits they split share buff contexts again. `dyn`'s sets stay
   // (its artifacts are the variables).
   const heldAttacksIn = (
-    s: TeamState,
+    fixed: ReturnType<typeof fixedArtsIn>,
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
     dyn?: CharacterKey
   ): TeamOpt['attacks'] => {
     const sets = new Map<string, Set<string>>()
-    for (const [ck, arts] of Object.entries(fixedArtsIn(s, dyn))) {
+    for (const [ck, arts] of Object.entries(fixed)) {
       const counts = new Map<string, number>()
       for (const { setKey } of arts ?? [])
         counts.set(setKey, (counts.get(setKey) ?? 0) + 1)
@@ -436,11 +469,12 @@ export function createTeamSetup({
   }
   const evaluateInRaw = (s: TeamState, shown = false) => {
     const weapons = weaponsIn(s)
+    const arts = fixedArtsIn(s)
     const evaluation = evaluateTeamRotation(database, teamId, gender, {
-      arts: fixedArtsIn(s),
-      attacks: heldAttacksIn(s, weapons),
+      arts,
+      attacks: heldAttacksIn(arts, weapons),
       mainStatAssumptionLevel,
-      statFilters: teamStatFilters(statFilters, weapons, teamOpt),
+      statFilters: requirementsFor(weapons).filters,
       weapons,
       onField: teamOpt.onField,
       bonusStats: shown ? shownBonusStats : bonusStats,
@@ -485,6 +519,8 @@ export function createTeamSetup({
   // the per-step weapon/build state is hashed into `problemRunKey` so any inventory, character,
   // enemy, conditional or rotation change cleanly misses the cache.
   const teamEntry = database.teams.get(teamId)
+  // A custom replay without a stable identity can share only within this run.
+  const reuseProblems = !rotationForWeapons || rotationKey !== undefined
   const problemRunKey = hash53(
     JSON.stringify({
       teamId,
@@ -503,6 +539,10 @@ export function createTeamSetup({
       ownBonusStats,
       statFilters,
       teamCond: teamEntry?.conditional,
+      rules: teamRuleInputs(database, teamId),
+      startsEmpty:
+        rotationForWeapons && tabStartsWithoutEnergy(database, teamId),
+      attackStates: rotationForWeapons && attackStates,
       enemyOverride: teamEntry?.enemyOverride,
       members: members.map((m) => ({
         ck: m.characterKey,
@@ -517,7 +557,7 @@ export function createTeamSetup({
   const artSig = (id: string | undefined) => {
     const a = id ? database.arts.get(id) : undefined
     if (!a) return ''
-    return `${a.setKey}:${a.slotKey}:${a.rarity}:${a.level}:${a.mainStatKey}:${a.substats.map((x) => `${x.key}=${x.value}`).join(',')}`
+    return `${a.setKey}:${a.slotKey}:${a.rarity}:${a.level}:${a.mainStatKey}:${a.substats.map((x) => `${x.key}=${x.accurateValue}`).join(',')}`
   }
   const wepSig = (w: ICachedWeapon | undefined) =>
     w ? `${w.id}:${w.key}:${w.level}:${w.ascension}:${w.refinement}` : ''
@@ -556,7 +596,7 @@ export function createTeamSetup({
         )
         .join('|')
     )}`
-    if (problemMemo.has(crossKey)) {
+    if (reuseProblems && problemMemo.has(crossKey)) {
       const cached = problemMemo.get(crossKey)
       problemMemo.delete(crossKey)
       problemMemo.set(crossKey, cached)
@@ -565,6 +605,7 @@ export function createTeamSetup({
     }
     const result = problemInRaw(s, characterKey, weapon)
     problems.set(id, result)
+    if (!reuseProblems) return result
     problemMemo.set(crossKey, result)
     if (problemMemo.size > PROBLEM_MEMO_SIZE)
       problemMemo.delete(problemMemo.keys().next().value as string)
@@ -576,13 +617,14 @@ export function createTeamSetup({
     weapon?: ICachedWeapon
   ) => {
     const weapons = weaponsIn(s, characterKey, weapon)
+    const arts = fixedArtsIn(s, characterKey)
     const nodes = teamRotationNodes(database, teamId, gender, {
       dyn: characterKey,
-      arts: fixedArtsIn(s, characterKey),
-      attacks: heldAttacksIn(s, weapons, characterKey),
+      arts,
+      attacks: heldAttacksIn(arts, weapons, characterKey),
       mainStatAssumptionLevel,
       // the team's energy weapons lower the members' Energy Recharge requirements
-      statFilters: teamStatFilters(statFilters, weapons, teamOpt),
+      statFilters: requirementsFor(weapons).filters,
       weapons,
       onField: teamOpt.onField,
       bonusStats,
@@ -669,6 +711,7 @@ export function createTeamSetup({
     optConfigs,
     order,
     problemIn,
+    requirementsFor,
     shownIn,
     solve,
     start,

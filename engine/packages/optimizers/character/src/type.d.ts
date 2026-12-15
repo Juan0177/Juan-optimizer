@@ -129,9 +129,9 @@ export interface Finalize {
   command: 'finalize'
   run: number
 }
-/** The CPU is needed after all (see `LeadInit.waitForCPU`): the lead prepares its work */
+/** Start or discard the lead's deferred CPU work once the GPU outcome is known. */
 export interface Proceed {
-  command: 'proceed'
+  command: 'proceed' | 'discard'
   run: number
 }
 

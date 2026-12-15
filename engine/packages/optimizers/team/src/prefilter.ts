@@ -13,7 +13,7 @@ export interface PrefilterProblem {
   /** An artifact's stats as the solver sees them */
   values: (art: ICachedArtifact) => Record<string, number>
   /** Whether a build keeps to the member's set rules */
-  allowed: (arts: readonly ICachedArtifact[]) => boolean
+  allowed?: (arts: readonly ICachedArtifact[]) => boolean
 }
 
 /** A build found by climbing: one artifact per slot that has any */
@@ -111,7 +111,10 @@ function evaluator(problem: PrefilterProblem) {
           ? 1
           : (min - reached) / Math.max(Math.abs(min), 1)
     })
-    if (!problem.allowed(build.filter((a): a is ICachedArtifact => !!a)))
+    if (
+      problem.allowed &&
+      !problem.allowed(build.filter((a): a is ICachedArtifact => !!a))
+    )
       miss += 1000
     return { value: outs[0], miss, outs }
   }
@@ -437,6 +440,19 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       })
   )
   const requirements = problem.constraints.map((_, i) => i + 1)
+  const groups = bySlot.map((pieces) => {
+    const mains = new Map<string, ICachedArtifact[]>()
+    const sets = new Map<string, ICachedArtifact[]>()
+    for (const art of pieces) {
+      const main = mains.get(art.mainStatKey)
+      if (main) main.push(art)
+      else mains.set(art.mainStatKey, [art])
+      const set = sets.get(art.setKey)
+      if (set) set.push(art)
+      else sets.set(art.setKey, [art])
+    }
+    return { mains, sets }
+  })
   const around = async (
     build: (ICachedArtifact | undefined)[],
     share: number
@@ -447,23 +463,27 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       const restValues = ev.rest(build, s)
       const heldSet = build[s]?.setKey
       const byStats = new Map<ICachedArtifact, number[]>()
-      const statsScore = (art: ICachedArtifact) => {
-        let outs = byStats.get(art)
-        if (!outs) {
-          const values = { ...ev.valuesOf(art) }
-          delete values[art.setKey]
-          if (heldSet) values[heldSet] = (values[heldSet] ?? 0) + 1
-          byStats.set(art, (outs = ev.outs(restValues, values)))
-        }
-        return outs
-      }
+      const statsScore = (art: ICachedArtifact) => byStats.get(art)!
       const take = (arts: readonly ICachedArtifact[]) =>
         arts.forEach((a) => keep.add(a))
       const asIs = new Map<ICachedArtifact, number>()
       for (const [i, art] of candidates.entries()) {
         if (i && i % 32 === 0) await pace()
-        statsScore(art)
-        asIs.set(art, ev.outs(restValues, ev.valuesOf(art))[0])
+        const values = ev.valuesOf(art)
+        const own = ev.outs(restValues, values)
+        asIs.set(art, own[0])
+        if (
+          heldSet === art.setKey ||
+          (!referenced.has(art.setKey) &&
+            (!heldSet || !referenced.has(heldSet)))
+        ) {
+          byStats.set(art, own)
+        } else {
+          const swapped = { ...values }
+          delete swapped[art.setKey]
+          if (heldSet) swapped[heldSet] = (swapped[heldSet] ?? 0) + 1
+          byStats.set(art, ev.outs(restValues, swapped))
+        }
       }
       take(topBy(candidates, count(KEEP_BY_STATS), (a) => statsScore(a)[0]))
       take(topBy(candidates, count(KEEP_AS_IS), (a) => asIs.get(a)!))
@@ -477,9 +497,7 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
           )
       }
       tradeOffs(candidates, KEEP_PER_REQUIREMENT)
-      const mains = new Map<string, ICachedArtifact[]>()
-      for (const art of candidates)
-        mains.set(art.mainStatKey, [...(mains.get(art.mainStatKey) ?? []), art])
+      const { mains, sets } = groups[s]
       const plain = ev.outs(restValues, heldSet ? { [heldSet]: 1 } : {})
       for (const [main, pieces] of mains) {
         const alone = ev.outs(restValues, {
@@ -491,7 +509,8 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
         tradeOffs(pieces, KEEP_PER_MAIN_REQUIREMENT)
       }
       for (const setKey of worthSets) {
-        const pieces = candidates.filter((a) => a.setKey === setKey)
+        const pieces = sets.get(setKey)
+        if (!pieces) continue
         take(topBy(pieces, count(KEEP_PER_SET), (a) => statsScore(a)[0]))
         tradeOffs(pieces, KEEP_PER_SET_REQUIREMENT)
       }
@@ -504,12 +523,11 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
     seed: toSeed(best),
     refine: async (found) => {
       const size = keep.size
-      await around(
-        bySlot.map((_, s) =>
-          found.find((a) => a.slotKey === allArtifactSlotKeys[s])
-        ),
-        1
+      const picked = allArtifactSlotKeys.map((slot) =>
+        found.find((a) => a.slotKey === slot)
       )
+      if (picked.every((a, s) => a === best.build[s])) return undefined
+      await around(picked, 1)
       return keep.size > size
         ? problem.arts.filter((a) => keep.has(a))
         : undefined

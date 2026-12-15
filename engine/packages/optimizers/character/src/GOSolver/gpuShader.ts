@@ -512,7 +512,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
         ${
           plot
             ? ''
-            : `if (P.mode == 2u && atomicLoad(&CNT[0]) <= P.cap) {
+            : `if (P.mode >= 2u && atomicLoad(&CNT[0]) <= P.cap) {
           let s = atomicAdd(&CNT[0], 1u);
           if (s < P.cap) { OUT[s * 2u] = P.start + li; OUT[s * 2u + 1u] = i4; }
         }`
@@ -540,6 +540,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
   if (P.mode == 0u) { for (var b: u32 = lid; b < ${plot!.len}u; b = b + ${WORKGROUP}u) { let u = atomicLoad(&LB[b]); if (u != 0u) { atomicMax(&BIN[b], u); } } }`
       : ''
   }
+  if (P.mode == 3u) { return; }
   if (P.countFailed != 0u && failed > 0u) { atomicAdd(&CNT[1], failed); }
   if (P.mode != 1u) {
     red[lid] = best;

@@ -86,7 +86,13 @@ export type TeamOptRunState =
  * The last result per team, so that it is still there after visiting another page (one object
  * per result: views cache their work by it). Also saved in the database, for after a reload.
  */
-const lastRuns: Record<string, TeamOptRunState> = {}
+const lastRuns = new Map<string, TeamOptRunState>()
+const remember = (key: string, state: TeamOptRunState) => {
+  lastRuns.delete(key)
+  if (state.type === 'idle') return
+  lastRuns.set(key, state)
+  if (lastRuns.size > 8) lastRuns.delete(lastRuns.keys().next().value!)
+}
 
 function inventoryResultFits(
   database: ArtCharDatabase,
@@ -158,34 +164,32 @@ function savedRun(
 /** The team's last result: of this visit, else the saved one */
 function lastRun(database: ArtCharDatabase, teamId: string): TeamOptRunState {
   const key = teamRunKey(database, teamId)
-  const cached = lastRuns[key]
+  const cached = lastRuns.get(key)
   if (
     cached?.type === 'done' &&
     !inventoryResultFits(database, teamId, cached.result, cached.roster)
   )
-    delete lastRuns[key]
-  if (!lastRuns[key]) {
+    lastRuns.delete(key)
+  if (!lastRuns.has(key)) {
     const saved = savedRun(database, teamId)
-    if (saved) lastRuns[key] = saved
+    if (saved) remember(key, saved)
   }
-  return lastRuns[key] ?? { type: 'idle' }
+  return lastRuns.get(key) ?? { type: 'idle' }
 }
 
-/**
- * The results' teams to try other equipment on (`TeamOptSession`), by when they were found: the
- * latest few (a run's, or rebuilt for a saved result)
- */
-const sessions = new Map<number, Promise<TeamOptSession | undefined>>()
-const SESSIONS_KEPT = 3
-const keepSession = (
-  savedAt: number,
-  session: Promise<TeamOptSession | undefined>
-) => {
-  sessions.delete(savedAt)
-  sessions.set(savedAt, session)
-  if (sessions.size > SESSIONS_KEPT)
-    sessions.delete(sessions.keys().next().value as number)
-}
+// A result's builds keep their identity while equipment rankings stream in.
+const sessions = new Map<
+  string,
+  {
+    builds: TeamOptResult['builds']
+    weapons: TeamOptResult['weapons']
+    gender: string
+    maxWorkers: number
+    inputsKey: string
+    requirementsKey: string
+    session: Promise<TeamOptSession | undefined>
+  }
+>()
 
 /** Runs Team Optimize for a team: one solver run per member and round (see `optimizeTeam`) */
 export function useTeamOptRun(teamId: string) {
@@ -207,7 +211,7 @@ export function useTeamOptRun(teamId: string) {
           ? { ...state, savedAt: Date.now() }
           : state
       // a run in progress is not worth keeping: leaving the page cancels it
-      if (next.type !== 'running') lastRuns[key] = next
+      if (next.type !== 'running') remember(key, next)
       const previous = database.teamOptResults.get().runs[teamId]
       // a new result replaces the saved one (an error keeps it; the saved one shown again after
       // a cancel stays as it is, with what was computed for it since)
@@ -260,7 +264,6 @@ export function useTeamOptRun(teamId: string) {
     () => damageInputsKey(database, teamId)
   )
   // A roster edit cancels the active job and rechecks the cached result.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a roster change also invalidates the mounted result
   useEffect(
     () => setStateRaw(lastRun(database, teamId)),
     [database, teamId, activeRoster]
@@ -324,9 +327,9 @@ export function useTeamOptRun(teamId: string) {
         }
         if (mine()) startTransition(() => setState(next, true))
         else {
-          const last = lastRuns[key]
+          const last = lastRuns.get(key)
           if (last?.type === 'done' && last.savedAt === next.savedAt)
-            lastRuns[key] = next
+            remember(key, next)
         }
       }
       const startTime = performance.now()
@@ -354,7 +357,7 @@ export function useTeamOptRun(teamId: string) {
           if (save) {
             startTransition(() => setState(found, true))
           } else {
-            lastRuns[key] = found
+            remember(key, found)
             startTransition(() => {
               if (mounted.current) setStateRaw(found)
             })
@@ -520,41 +523,58 @@ export function useTeamOptRun(teamId: string) {
    */
   const sessionOf = useCallback(
     (run: TeamOptRunState & { type: 'done' }) => {
-      const savedAt = run.savedAt ?? 0
-      let session = sessions.get(savedAt)
-      if (!session) {
-        let made: TeamOptSession | undefined
-        const replay = teamOptRotationForRun(database, {
-          teamId,
-          gender,
-          teamOpt: run.teamOpt,
-          rotation: run.result.writtenRotation,
-        })
-        session = optimizeTeam({
-          database,
-          teamId,
-          gender,
-          teamOpt: run.result.attacks
-            ? { ...run.teamOpt, attacks: run.result.attacks }
-            : run.teamOpt,
-          solve: teamOptSolver(initStatus(), maxWorkers, () => {}),
-          maxRounds: 0,
-          from: run.result,
-          attackStates: run.result.attackStates,
-          rotationForWeapons: replay?.forWeapons,
-          rotationKey: replay?.key,
-          rankingBonusStats: run.rankingBonusStats,
-          onSession: (s) => {
-            made = s
-          },
-        })
-          .then(() => made)
-          .catch(() => undefined)
-        keepSession(savedAt, session)
-      }
+      const cached = sessions.get(key)
+      const builds = run.result.builds
+      if (
+        cached?.builds === builds &&
+        cached.weapons === run.result.weapons &&
+        cached.gender === gender &&
+        cached.maxWorkers === maxWorkers &&
+        cached.inputsKey === inputsKey &&
+        cached.requirementsKey === requirementsKey
+      )
+        return cached.session
+      let made: TeamOptSession | undefined
+      const replay = teamOptRotationForRun(database, {
+        teamId,
+        gender,
+        teamOpt: run.teamOpt,
+        rotation: run.result.writtenRotation,
+      })
+      const session = optimizeTeam({
+        database,
+        teamId,
+        gender,
+        teamOpt: run.result.attacks
+          ? { ...run.teamOpt, attacks: run.result.attacks }
+          : run.teamOpt,
+        solve: teamOptSolver(initStatus(), maxWorkers, () => {}),
+        maxRounds: 0,
+        from: run.result,
+        attackStates: run.result.attackStates,
+        rotationForWeapons: replay?.forWeapons,
+        rotationKey: replay?.key,
+        rankingBonusStats: run.rankingBonusStats,
+        onSession: (s) => {
+          made = s
+        },
+      })
+        .then(() => made)
+        .catch(() => undefined)
+      sessions.delete(key)
+      sessions.set(key, {
+        builds,
+        weapons: run.result.weapons,
+        inputsKey,
+        requirementsKey,
+        gender,
+        maxWorkers,
+        session,
+      })
+      if (sessions.size > 3) sessions.delete(sessions.keys().next().value!)
       return session
     },
-    [database, teamId, gender, maxWorkers]
+    [database, teamId, gender, maxWorkers, key, inputsKey, requirementsKey]
   )
 
   const rankEquipment = useCallback(
@@ -684,9 +704,10 @@ export function useTeamOptRun(teamId: string) {
   const clear = useCallback(() => {
     ++latestRun.current
     cancelRef.current()
+    sessions.delete(key)
     database.teamOptResults.setRun(teamId, undefined)
     setState({ type: 'idle' })
-  }, [database, teamId, setState])
+  }, [database, teamId, setState, key])
   return {
     state,
     status: status.current,

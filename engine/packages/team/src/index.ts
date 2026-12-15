@@ -63,6 +63,7 @@ export { rotationCalculation } from './rotationCalculation'
 export {
   memberCtx,
   teamRuleConditionals,
+  teamRuleInputs,
   teamRuleOptions,
 } from './ruleConditionals'
 export { tabStartHp, tabStartsWithoutEnergy } from './teamEnemy'
@@ -81,6 +82,7 @@ export {
   canWield,
   DEFAULT_WEAPON_MIN_LEVEL,
   DEFAULT_WEAPON_MIN_RARITY,
+  energyNeedsFromFilters,
   givesTeamEnergyRecharge,
   hasEnergyRequirement,
   isDefaultTeamOptWeapon,

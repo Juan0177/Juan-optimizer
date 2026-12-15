@@ -23,7 +23,11 @@ import {
   withAttackStates,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  type CharacterKey,
+  type GenderKey,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   ICachedWeapon,
@@ -35,6 +39,8 @@ import { evaluateTeamRotation } from './evaluate'
 import { type TeamOptStatus, teamOptSolver } from './runSolver'
 import { optimizeTeam } from './solve'
 import type {
+  TeamOptBuilds,
+  TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -137,7 +143,7 @@ export function teamOptRotationForRun(
     cache.set(signature(gear), base)
     return {
       base,
-      key: JSON.stringify([rotation, gear]),
+      key: JSON.stringify([rotation, gear, wearers]),
       forWeapons(weapons: Partial<Record<CharacterKey, ICachedWeapon>>) {
         const next = { ...gear }
         for (const key of wearers) {
@@ -172,12 +178,71 @@ export function teamOptRotationForRun(
   }
 }
 
-/** Score the chosen equipment against the current talents, buffs, enemy and rotation. */
-export function recalculateTeamOpt(
+/**
+ * A replayed score (`scoreInventoryGear`: its damage as Recalculate gives it) with the run's own
+ * verdict on the requirements: the run solved against the team's saved ER calculator, the replay
+ * times its own, so a build the run found meeting them stays met
+ */
+export function withRunVerdict(
+  replayed: TeamOptEvaluation,
+  run: TeamOptEvaluation
+): TeamOptEvaluation {
+  const { shortfalls: _, ...scored } = replayed
+  return {
+    ...scored,
+    unmet: run.unmet,
+    ...(run.shortfalls && { shortfalls: run.shortfalls }),
+  }
+}
+
+/**
+ * A warm start's gear as the run's "before" counts it (`createTeamSetup`'s `worn`): each member's
+ * own build and weapon, the warm start's in their place where it has them, without the artifacts
+ * and weapons no longer in the inventory
+ */
+export function warmStartGear(
+  database: ArtCharDatabase,
+  teamId: string,
+  from: Pick<TeamOptResult, 'builds' | 'weapons'>
+): Pick<TeamOptResult, 'builds' | 'weapons'> {
+  const builds: TeamOptBuilds = {}
+  const weapons: TeamOptResult['weapons'] = {}
+  const claimed = new Set<string>()
+  const there = (id: string | undefined) =>
+    id && database.arts.get(id) ? id : undefined
+  for (const member of teamOptMembers(database, teamId)) {
+    if (member.isTc) continue
+    const ck = member.characterKey
+    const own = Object.fromEntries(
+      allArtifactSlotKeys.map((slotKey) => {
+        const id = there(member.artifactIds[slotKey])
+        if (!id || claimed.has(id)) return [slotKey, undefined]
+        claimed.add(id)
+        return [slotKey, id]
+      })
+    ) as NonNullable<TeamOptBuilds[CharacterKey]>
+    const started = from.builds[ck]
+    builds[ck] = started
+      ? (Object.fromEntries(
+          allArtifactSlotKeys.map((slotKey) => [
+            slotKey,
+            there(started[slotKey]),
+          ])
+        ) as NonNullable<TeamOptBuilds[CharacterKey]>)
+      : own
+    const weapon = [from.weapons[ck], member.weaponId].find(
+      (id) => id && database.weapons.get(id)
+    )
+    if (weapon) weapons[ck] = weapon
+  }
+  return { builds, weapons }
+}
+
+function scoreInventoryGear(
   database: ArtCharDatabase,
   { teamId, gender, teamOpt, rotation, attackStates }: TeamOptRunJob,
-  from: NonNullable<TeamOptRunJob['refreshFrom']>
-): TeamOptResult {
+  from: Pick<TeamOptResult, 'builds' | 'weapons'>
+) {
   for (const build of Object.values(from.builds))
     for (const id of Object.values(build ?? {}))
       if (id && !database.arts.get(id))
@@ -227,13 +292,14 @@ export function recalculateTeamOpt(
         : (database.optConfigs.get(teamChar.optConfigId)?.statFilters ?? {}),
     ])
   )
-  const equippedWeapons = Object.fromEntries(
-    members.flatMap((member) => {
-      if (member.isTc) return []
-      const weapon = database.weapons.get(member.weaponId)
-      return weapon ? [[member.characterKey, weapon]] : []
-    })
-  )
+  const equippedWeapons = () =>
+    Object.fromEntries(
+      members.flatMap((member) => {
+        if (member.isTc) return []
+        const weapon = database.weapons.get(member.weaponId)
+        return weapon ? [[member.characterKey, weapon]] : []
+      })
+    )
   const evaluate = (
     equipped: typeof simGear,
     weapons: typeof gear.weapons,
@@ -283,8 +349,22 @@ export function recalculateTeamOpt(
     if (!evaluation) throw new Error('The team could not be computed.')
     return { evaluation, attacks, rotationTime, energyCalculator, played }
   }
-  const selected = evaluate(simGear, gear.weapons, gear.arts)
-  const equipped = evaluate(own.gear, equippedWeapons, {})
+  return {
+    selected: evaluate(simGear, gear.weapons, gear.arts),
+    equipped: () => evaluate(own.gear, equippedWeapons(), {}),
+  }
+}
+
+/** Score the chosen equipment against the current talents, buffs, enemy and rotation. */
+export function recalculateTeamOpt(
+  database: ArtCharDatabase,
+  job: TeamOptRunJob,
+  from: NonNullable<TeamOptRunJob['refreshFrom']>
+): TeamOptResult {
+  const { rotation, attackStates } = job
+  const scores = scoreInventoryGear(database, job, from)
+  const selected = scores.selected
+  const equipped = scores.equipped()
   return {
     ...from,
     before: equipped.evaluation,
@@ -340,7 +420,7 @@ export async function runTeamOpt(
     rotationKey: rotation?.key,
     attackStates,
     rankingBonusStats,
-    parallelWeaponSolves: lowImpact ? 1 : 3,
+    parallelWeaponSolves: lowImpact ? 1 : Math.max(1, Math.min(3, maxWorkers)),
     solve: teamOptSolver(status, maxWorkers, onSolver, {
       responsive: true,
       lowImpact,
@@ -357,18 +437,32 @@ export async function runTeamOpt(
       await nextPaint()
       lastPaint = performance.now()
     },
-    onResult: (result) =>
-      onResult(
-        attacks
-          ? {
-              ...result,
-              attacks: result.attacks ?? attacks,
-              rotationTime: result.rotationTime ?? rotation?.base.rotationTime,
-              fieldTime: result.fieldTime ?? rotation?.base.fieldTime,
-              writtenRotation: job.rotation,
-            }
-          : result
-      ),
+    onResult: (result) => {
+      if (!rotation) return onResult(result)
+      // Candidate set windows can split hits even in Full. Only publish the actual builds' replays.
+      const scores = scoreInventoryGear(database, job, result)
+      const { selected } = scores
+      const reference = job.rankFrom
+        ? selected
+        : job.warmStart
+          ? scoreInventoryGear(
+              database,
+              job,
+              warmStartGear(database, job.teamId, job.warmStart)
+            ).selected
+          : scores.equipped()
+      onResult({
+        ...result,
+        before: withRunVerdict(reference.evaluation, result.before),
+        beforeRotationTime: reference.rotationTime,
+        after: withRunVerdict(selected.evaluation, result.after),
+        attacks: selected.attacks,
+        rotationTime: selected.rotationTime,
+        fieldTime: selected.played?.fieldTime,
+        writtenRotation: job.rotation,
+        refreshedEnergyCalculator: selected.energyCalculator || undefined,
+      })
+    },
     onOptions,
     onSetOptions,
     onGearComparisons,

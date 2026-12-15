@@ -1,8 +1,5 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
-import {
-  teamEnergyNeeds,
-  teamOptWeaponCandidates,
-} from '@genshin-optimizer/engine/team'
+import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
@@ -72,6 +69,7 @@ export function createTeamRounds(
     optConfigs,
     order,
     problemIn,
+    requirementsFor,
     solve,
     statFilters,
     state,
@@ -176,7 +174,7 @@ export function createTeamRounds(
         // A build with an empty slot (a piece went to a member optimized before) takes any full one
         const full = isFull(state, characterKey)
         // what the team's energy weapons lower each member's Energy Recharge requirement by, now
-        const need = teamEnergyNeeds(statFilters, weaponsIn(state), teamOpt)
+        const need = requirementsFor(weaponsIn(state)).needs
         let unmetNow: ReadonlySet<CharacterKey> | undefined
         const unmetBefore = () =>
           (unmetNow ??= new Set(
@@ -286,11 +284,9 @@ export function createTeamRounds(
           if (!problem || !c.reachable) return undefined
           // The other members whose Energy Recharge requirement this weapon changes (it is an
           // energy weapon, or it replaces one)
-          const needWith = teamEnergyNeeds(
-            statFilters,
-            weaponsIn(state, characterKey, weapon),
-            teamOpt
-          )
+          const needWith = requirementsFor(
+            weaponsIn(state, characterKey, weapon)
+          ).needs
           const changes = members.filter(
             (m) =>
               !m.isTc &&
@@ -522,9 +518,10 @@ export function createTeamRounds(
             continue
           }
           if (bestRepairCount) continue
-          startEarly(w)
-          const result = await (early.get(w) ?? solve(input))
+          const current = early.get(w) ?? solve(input)
           early.delete(w)
+          startEarly(w)
+          const result = await current
           if (isCancelled()) throw new TeamOptCancelled()
           if (result && result.value >= beat) {
             best = { ...result, weaponId: weapon.id }

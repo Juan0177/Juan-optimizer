@@ -15,6 +15,7 @@ import {
   sum,
   threshold,
 } from '@genshin-optimizer/gi/wr'
+import { afterEach, vi } from 'vitest'
 import type {
   ArtifactBuildData,
   ArtifactsBySlot,
@@ -24,6 +25,7 @@ import type {
 import { filterArts, mergePlot } from '../common.js'
 import { computeFullArtRange } from '../ranges.js'
 import { artSetPerm, filterFeasiblePerm } from '../setPerm.js'
+import type { WorkerCommand, WorkerResult } from '../type.js'
 import { testing as kernelTesting } from './kernel.js'
 import { solveLocal } from './local.js'
 import { insideBin, PlotStore } from './plotStore.js'
@@ -518,5 +520,161 @@ describe('kernel interval bounds are sound', () => {
         })
       }
     }
+  })
+})
+
+describe('solver worker lifecycle', () => {
+  const problem = () => ({
+    arts: makeArts(rng(42), 3, false),
+    optimizationTarget: formula().target,
+    constraints: [],
+    exclusion: {},
+    topN: 1,
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    vi.resetModules()
+  })
+
+  test('CPU leads solve the listed work directly, GPU leads wait for a decision for the same run', async () => {
+    const scope = { onmessage: (_event: { data: WorkerCommand }) => {} }
+    const replies: WorkerResult[] = []
+    vi.stubGlobal('self', scope)
+    vi.stubGlobal('postMessage', (msg: WorkerResult) => replies.push(msg))
+    await import('./BackgroundWorker.js')
+    const input = problem()
+    const send = (data: WorkerCommand) => scope.onmessage({ data })
+    const init = (run: number, waitForCPU: boolean) =>
+      send({
+        command: 'init',
+        lead: true,
+        run,
+        problem: input,
+        localMax: 1e6,
+        waitForCPU,
+        gpuMinTotal: 1,
+      })
+    init(1, false)
+    expect(replies.map((r) => r.resultType)).toEqual(['started', 'ready'])
+    const expected = solveLocal(preprocess(input), input.exclusion)
+    expect(replies[1]).toMatchObject({ lead: { local: expected } })
+    replies.length = 0
+    init(2, true)
+    send({ command: 'discard', run: 2 })
+    send({ command: 'proceed', run: 2 })
+    expect(replies.map((r) => r.resultType)).toEqual(['started', 'prepared'])
+    replies.length = 0
+    init(3, true)
+    send({ command: 'discard', run: 2 })
+    send({ command: 'proceed', run: 3 })
+    expect(replies.map((r) => r.resultType)).toEqual([
+      'started',
+      'prepared',
+      'ready',
+    ])
+    expect(replies[2]).toMatchObject({ lead: { local: expected } })
+  })
+
+  test('discards CPU fallback work if cancelled during GPU setup', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('navigator', { gpu: {} })
+    const { GPUSolver } = await import('./gpu.js')
+    vi.spyOn(GPUSolver, 'create').mockResolvedValue(undefined)
+    const commands: WorkerCommand[] = []
+    class Lead {
+      onmessage?: (e: { data: WorkerResult }) => void
+      terminate = vi.fn()
+      postMessage(msg: WorkerCommand) {
+        commands.push(msg)
+        if (msg.command === 'init' && msg.lead) {
+          const setup = preprocess(msg.problem)
+          this.onmessage?.({
+            data: {
+              resultType: 'prepared',
+              run: msg.run,
+              setup,
+              plot: setup.plot,
+              fullTotal: 1000,
+            },
+          })
+        }
+      }
+    }
+    vi.stubGlobal('Worker', Lead)
+    const { GOSolver } = await import('./GOSolver.js')
+    const solver = new GOSolver(
+      problem(),
+      {
+        total: 0,
+        tested: 0,
+        skipped: 0,
+        failed: 0,
+        testedPerSecond: 0,
+        skippedPerSecond: 0,
+      },
+      1,
+      { gpu: true, gpuMinTotal: 1 }
+    )
+    const done = solver.solve()
+    solver.cancel()
+    await expect(done).rejects.toThrow('Solver cancelled')
+    expect(commands.map((c) => c.command)).toEqual(['init', 'discard'])
+    expect(commands[1].run).toBe(commands[0].run)
+    vi.runOnlyPendingTimers()
+  })
+
+  test('retires a silent lead once and clears its replacement timer on a matching reply', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('navigator', { gpu: {} })
+    const leads: Lead[] = []
+    class Lead {
+      run = -1
+      waitForCPU?: boolean
+      onmessage?: (e: { data: WorkerResult }) => void
+      terminate = vi.fn()
+      postMessage(msg: WorkerCommand) {
+        this.run = msg.run
+        if (msg.command === 'init' && msg.lead) this.waitForCPU = msg.waitForCPU
+      }
+      constructor() {
+        leads.push(this)
+      }
+    }
+    vi.stubGlobal('Worker', Lead)
+    const { GOSolver } = await import('./GOSolver.js')
+    const solver = new GOSolver(
+      problem(),
+      {
+        total: 0,
+        tested: 0,
+        skipped: 0,
+        failed: 0,
+        testedPerSecond: 0,
+        skippedPerSecond: 0,
+      },
+      1,
+      { gpu: true }
+    )
+    const done = solver.solve()
+    expect(leads[0].waitForCPU).toBe(false)
+    vi.advanceTimersByTime(20_000)
+    expect(leads).toHaveLength(2)
+    expect(leads[0].terminate).toHaveBeenCalledOnce()
+    const current = leads[1]
+    const pending = vi.getTimerCount()
+    current.onmessage?.({
+      data: { resultType: 'started', run: current.run - 1 },
+    })
+    expect(vi.getTimerCount()).toBe(pending)
+    current.onmessage?.({ data: { resultType: 'started', run: current.run } })
+    expect(vi.getTimerCount()).toBe(pending - 1)
+    vi.advanceTimersByTime(20_000)
+    expect(current.terminate).not.toHaveBeenCalled()
+    solver.cancel()
+    await expect(done).rejects.toThrow('Solver cancelled')
+    expect(current.terminate).toHaveBeenCalledOnce()
   })
 })

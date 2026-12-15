@@ -139,6 +139,7 @@ import {
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
 import { type RunMemberState, RunMembers, useElementColor } from './RunMembers'
+import { useResultSession } from './resultSession'
 import { conditionsKey } from './rotationConditionsStore'
 import {
   teamRunRotationForRun,
@@ -199,6 +200,7 @@ import {
   kqmRotationUpdate,
   kqmRotationView,
   kqmRunKey,
+  rotationTimeReadout,
   type TeamOptUpdate,
   teamOptRunKey,
   useTeamOpt,
@@ -354,12 +356,6 @@ export default function TeamBuildWorkspace({
   // counts or shows the members' own builds)
   // (Wolf's Gravestone's uptime against the enemy, as a run counts it: from the fight below)
   const [wolfStates, setWolfStates] = useState<RunAttackState[]>()
-  const [evaluation, evaluationSettings] = useCurrentEvaluation(
-    teamId,
-    teamOpt,
-    mode === 'inventory' ? teamData : undefined,
-    wolfStates
-  )
   const {
     state,
     status,
@@ -371,6 +367,14 @@ export default function TeamBuildWorkspace({
     sessionOf,
     rankEquipment,
   } = useTeamOptRun(teamId)
+  const [evaluation, evaluationSettings] = useCurrentEvaluation(
+    teamId,
+    teamOpt,
+    mode === 'inventory' ? teamData : undefined,
+    requirementsKey,
+    inputsKey,
+    wolfStates
+  )
   const kqm = useKqmRun(teamId)
   const kqmRunning = kqm.state.type === 'running'
   // either run in progress: the settings stay as they are
@@ -652,10 +656,7 @@ export default function TeamBuildWorkspace({
   const [pickView, setPickView] = useState<TeamOptPickView>()
   const [gearComparison, setGearComparison] = useState<TeamOptGearComparison>()
   const [inspected, setInspected] = useState<CharacterKey>()
-  const sessionOfResult = useCallback(
-    () => (result ? sessionOf(result) : Promise.resolve(undefined)),
-    [result, sessionOf]
-  )
+  const sessionOfResult = useResultSession(result, sessionOf)
   const firstOptimized = result?.result.optimized[0]
   // biome-ignore lint/correctness/useExhaustiveDependencies: another result shown
   useEffect(() => {
@@ -685,6 +686,7 @@ export default function TeamBuildWorkspace({
             teamOpt,
             teamData,
             requirementsKey,
+            inputsKey,
             inventoryRotationDocument,
             enemyTeam,
             roster,
@@ -697,6 +699,7 @@ export default function TeamBuildWorkspace({
       teamOpt,
       teamData,
       requirementsKey,
+      inputsKey,
       inventoryRotationDocument,
       enemyTeam,
       roster,
@@ -723,7 +726,11 @@ export default function TeamBuildWorkspace({
   )
   const savedSettings = result?.teamOpt
   const resultSettings = refreshed ? teamOpt : (savedSettings ?? teamOpt)
-  const replayedEnergyCalculator = refreshed?.refreshedEnergyCalculator
+  const replayedEnergyCalculator = refreshed
+    ? refreshed.refreshedEnergyCalculator
+    : !gearComparison && !pickView
+      ? picked?.refreshedEnergyCalculator
+      : undefined
   const resultAttacks =
     refreshed?.attacks ??
     gearComparison?.attacks ??
@@ -797,11 +804,9 @@ export default function TeamBuildWorkspace({
   const teamBaseStale =
     !!result &&
     (result.requirementsKey !== requirementsKey ||
+      (!!result.inputsKey && result.inputsKey !== inputsKey) ||
       resultSettingsChanged ||
       enemyChanged(result.enemy))
-  // Recalculate (the gear shown's damage now) only once something it reads changed since the run
-  const recalculable =
-    teamBaseStale || (!!result?.inputsKey && result.inputsKey !== inputsKey)
   // The Team optimize result for the current rotation & settings (absent when none or stale)
   const teamShown =
     mode === 'inventory' && result && shown && (!teamBaseStale || refreshed)
@@ -886,14 +891,12 @@ export default function TeamBuildWorkspace({
   const rotationTimeInput = (compact: boolean) => (
     <RotationTimeInput
       compact={compact}
-      // (KQM's: the time of the rotation it played, which it counts)
-      value={
-        kqmRotation?.rotation === 'played'
-          ? (kqmRotationTime ?? rotationTime)
-          : rotationTime
-      }
+      {...rotationTimeReadout(
+        rotationTime,
+        teamShown,
+        kqmPlayed ? (kqmRotationTime ?? rotationTime) : undefined
+      )}
       disabled={running}
-      played={kqmRotation?.rotation === 'played'}
       onChange={(seconds) =>
         setTeamOpt((o) => {
           if (seconds && seconds !== defaultRotationTime)
@@ -1958,7 +1961,7 @@ export default function TeamBuildWorkspace({
               running: !!refresh.state?.running,
               error: refresh.state?.error,
               onRefresh:
-                refreshInputs && !result.optionsRunning && recalculable
+                refreshInputs && !result.optionsRunning && teamBaseStale
                   ? recalculateDps
                   : undefined,
               onReset: refresh.reset,
@@ -2076,11 +2079,7 @@ export default function TeamBuildWorkspace({
             }
             onDiscard={clear}
             teamData={teamData}
-            stale={
-              result.requirementsKey !== requirementsKey ||
-              resultSettingsChanged ||
-              enemyChanged(result.enemy)
-            }
+            stale={teamBaseStale}
             enemy={resultEnemy}
             enemyNow={
               !refreshed && enemyChanged(result.enemy) ? team : undefined
@@ -2269,7 +2268,7 @@ function RotationTimeInput({
   value: number
   onChange: (seconds: number | undefined) => void
   disabled?: boolean
-  /** The time the rotation took as played (KQM's): shown, not edited */
+  /** The time the displayed builds took to play the rotation. */
   played?: boolean
   /** A chip at the end of the rotation's line: its icon for the label, the help on hover */
   compact?: boolean

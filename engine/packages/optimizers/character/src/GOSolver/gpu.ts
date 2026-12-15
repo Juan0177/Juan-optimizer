@@ -22,45 +22,34 @@ import {
   BACKGROUND_SLICE_MS,
   BUFFER,
   DISPATCH_BUILDS,
+  gpuDispatchPlan,
   MAP_READ,
-  MAX_INVOCATIONS,
   PARAMS_BYTES,
   SLICE_MS,
 } from './gpuDispatch.js'
 import type { GPUSetRulesOverride, SetRules } from './gpuSetRules.js'
 import { dec, setRulesFor } from './gpuSetRules.js'
+import { BUCKETS, CANDIDATE_CAP, REL, shaderSource } from './gpuShader.js'
 import {
-  BUCKETS,
-  CANDIDATE_CAP,
-  REL,
-  shaderSource,
-  WORKGROUP,
-} from './gpuShader.js'
+  freeSlot,
+  type GPUCandidate,
+  type GPURun,
+  sweepRemaining,
+} from './gpuSubsets.js'
 import { readKeys } from './SolverWorker.js'
 import { yieldTask } from './yieldTask.js'
 
-/** A candidate's plot bin when it has none (out of range) */
+// Nearly every floored top-one sweep fits. Overflow retries with the ordinary buffer.
+const SMALL_CAP = 1 << 15
 const NO_BIN = 0xffffffff
-
 const NO_SET = 0xffffffff
 
-/** `bin`: the build's plot bin, per the GPU (none: out of range, or no plot) */
-export type GPUCandidate = {
-  arts: ArtifactBuildData[]
-  values: number[]
-  bin?: number
+type SweepOptions = {
+  floor?: number
+  rules?: GPUSetRulesOverride
+  exhaustive?: boolean
+  covered?: ReadonlySet<string>
 }
-
-export type GPURun =
-  | {
-      ok: true
-      tested: number
-      failed: number
-      candidates: GPUCandidate[]
-      /** The second sweep was cut at the first's best builds, above the threshold */
-      raised?: boolean
-    }
-  | { ok: false; reason: 'too-large' | 'overflow' }
 
 export class GPUSolver {
   private readonly device: GPUDevice
@@ -74,9 +63,13 @@ export class GPUSolver {
   /** The table's values (f32), and where its two range rows start (see `run`) */
   private readonly tableData: Float32Array
   private readonly rangeRows: number
+  private readonly slotRows: GPUBuffer
+  private bind: GPUBindGroup
+  private destroyed = false
   private readonly params: GPUBuffer
   private readonly counters: GPUBuffer
-  private readonly out: GPUBuffer
+  private out: GPUBuffer
+  private capacity: number
   /** u32 per candidate in `out`: its build (two), then its plot bin when plotting */
   private readonly stride: number
   /** Per plot bin: the best value (encoded, see `enc`), then the number of candidates taken */
@@ -211,8 +204,12 @@ export class GPUSolver {
     )
     const plotting = !!(setup.plotBase && plot)
     this.stride = plotting ? 3 : 2
+    this.capacity =
+      setup.topN === 1 && !plotting && !setRules && Number.isFinite(floorMin)
+        ? SMALL_CAP
+        : CANDIDATE_CAP
     this.out = this.buffer(
-      CANDIDATE_CAP * this.stride * 4,
+      this.capacity * this.stride * 4,
       BUFFER.STORAGE | BUFFER.COPY_SRC
     )
     this.wg = this.buffer(
@@ -236,6 +233,11 @@ export class GPUSolver {
         Math.max(8, this.plotLen * 8),
         BUFFER.STORAGE | BUFFER.COPY_DST
       )
+    this.slotRows = this.buffer(
+      arts.length * 4,
+      BUFFER.STORAGE | BUFFER.COPY_DST
+    )
+    this.bind = this.bindBuffers()
     this.targetRange = nodeRangeEvaluator([nodes[0]])
     this.base = setup.arts.base
     this.evaluate = precompute(
@@ -248,6 +250,8 @@ export class GPUSolver {
 
   /** Destroy this solver's GPU buffers (keeps the shared GPUDevice and pipeline cache warm). */
   destroy() {
+    this.destroyed = true
+    this.slotRows.destroy()
     this.table.destroy()
     this.params.destroy()
     this.counters.destroy()
@@ -267,23 +271,44 @@ export class GPUSolver {
     onProgress?: (fraction: number) => void,
     collect = false,
     background = false,
-    options?: {
-      floor?: number
-      rules?: GPUSetRulesOverride
-      /** Cut the second sweep at the threshold only, not at the first sweep's best builds */
-      exhaustive?: boolean
-    }
+    options?: SweepOptions
   ): Promise<GPURun> {
     const releaseSweep = await acquireGpuSweep()
     try {
-      return await this.runExclusive(
-        arts,
-        threshold,
-        onProgress,
-        collect,
-        background,
-        options
+      // The full slot order fixes rounding in both the shader and the exact scorer.
+      const lists = allArtifactSlotKeys.map((slot) => arts.values[slot])
+      const free = freeSlot(lists, this.keys, this.base, this.targetRange)
+      const order = lists
+        .map((_, i) => i)
+        .sort((a, b) => lists[a].length - lists[b].length)
+      const outer = [...order.filter((i) => i !== free), free]
+      const toScore = order.map((i) => outer.indexOf(i))
+      const sweep = (
+        part: ArtifactsBySlot,
+        progress?: (fraction: number) => void
+      ) =>
+        this.runExclusive(
+          part,
+          outer,
+          toScore,
+          threshold,
+          progress,
+          collect,
+          background,
+          options
+        )
+      if (
+        options?.covered &&
+        this.topN === 1 &&
+        collect &&
+        !this.bins &&
+        !this.rules &&
+        !options.rules &&
+        !options.exhaustive &&
+        Number.isFinite(this.floorMin)
       )
+        return await sweepRemaining(arts, options.covered, sweep, onProgress)
+      return await sweep(arts, onProgress)
     } finally {
       releaseSweep()
     }
@@ -291,34 +316,16 @@ export class GPUSolver {
 
   private async runExclusive(
     arts: ArtifactsBySlot,
+    order: number[],
+    toScore: number[],
     threshold: number,
     onProgress?: (fraction: number) => void,
     collect = false,
     background = false,
-    options?: {
-      floor?: number
-      rules?: GPUSetRulesOverride
-      /** Cut the second sweep at the threshold only, not at the first sweep's best builds */
-      exhaustive?: boolean
-    }
+    options?: SweepOptions
   ): Promise<GPURun> {
-    if (this.deviceLost.value) throw new Error('WebGPU device lost')
-    // The innermost (free) slot: the one whose pieces move the target least. Each invocation
-    // bounds its prefix's builds (four pieces fixed) over that slot, and a tight bound skips
-    // more of them.
-    const slotLists = allArtifactSlotKeys.map((slot) => arts.values[slot])
-    const free = this.freeSlot(slotLists)
-    const lists = [
-      ...slotLists
-        .filter((_, i) => i !== free)
-        .sort((a, b) => a.length - b.length),
-      slotLists[free],
-    ]
-    // Candidates are re-evaluated with their pieces in one fixed order (slots by size, as the
-    // sweep used to be ordered): the sums' rounding, and so every value to the last bit, does
-    // not depend on which slot the sweep left free
-    const scoreOrder = [...slotLists].sort((a, b) => a.length - b.length)
-    const toScore = scoreOrder.map((list) => lists.indexOf(list))
+    this.checkDevice()
+    const lists = order.map((i) => arts.values[allArtifactSlotKeys[i]])
     const n = lists.map((l) => l.length)
     const outer = n[0] * n[1] * n[2] * n[3]
     if (!outer || !n[4])
@@ -421,14 +428,8 @@ export class GPUSolver {
       }
       this.device.queue.writeBuffer(this.table, this.rangeRows * 4, ranges)
     }
-    const slotRows = this.buffer(
-      rows.length * 4,
-      BUFFER.STORAGE | BUFFER.COPY_DST
-    )
-    this.device.queue.writeBuffer(slotRows, 0, new Uint32Array(rows))
+    this.device.queue.writeBuffer(this.slotRows, 0, new Uint32Array(rows))
 
-    const batches: { start: number; count: number; wx: number; wy: number }[] =
-      []
     const dispatchBuilds = Math.max(
       1 << 20,
       Math.floor(
@@ -436,80 +437,48 @@ export class GPUSolver {
           this.shaderComplexity
       )
     )
-    const perDispatch = Math.max(
-      WORKGROUP,
-      Math.min(
-        MAX_INVOCATIONS,
-        Math.floor(dispatchBuilds / n[4] / WORKGROUP) * WORKGROUP
-      )
-    )
-    for (let start = 0; start < outer; start += perDispatch) {
-      const count = Math.min(perDispatch, outer - start)
-      const groups = Math.ceil(count / WORKGROUP)
-      const wx = Math.min(groups, 65535),
-        wy = Math.ceil(groups / wx)
-      batches.push({ start, count, wx, wy })
-    }
-    const buffers: (GPUBuffer | undefined)[] = [
-      this.params,
-      this.table,
-      slotRows,
-      this.wg,
-      this.counters,
-      this.out,
-      this.bins,
-      this.rules,
-    ]
-    const bind = this.device.createBindGroup({
-      layout: this.pipeline.getBindGroupLayout(0),
-      entries: buffers.flatMap((buffer, binding) =>
-        buffer ? [{ binding, resource: { buffer } }] : []
-      ),
-    })
-    const submit = (
-      b: (typeof batches)[number],
-      mode: number,
-      thr: number,
-      countFailed: boolean
-    ) => {
-      const p = new ArrayBuffer(PARAMS_BYTES),
-        u = new Uint32Array(p),
-        f = new Float32Array(p)
-      u.set([
-        n[0],
-        n[1],
-        n[2],
-        n[3],
-        n[4],
-        offsets[0],
-        offsets[1],
-        offsets[2],
-        offsets[3],
-        offsets[4],
-      ])
-      u.set([b.start, b.count, 0, mode, CANDIDATE_CAP, countFailed ? 1 : 0], 10)
-      f[16] = Math.fround(thr)
-      f[17] = floor5
-      f[18] = floor4
-      u[19] = hasFloor
-      u[20] = this.rangeRows
-      u[21] = this.ruleMaskOffset
-      u[22] = rainbowMask >>> 0
-      u[23] = noFourMask >>> 0
-      u[24] = reqSet0 >>> 0
-      u[25] = reqMin0 >>> 0
-      u[26] = reqSet1 >>> 0
-      u[27] = reqMin1 >>> 0
-      u[28] = forbid0a >>> 0
-      u[29] = forbid0b >>> 0
-      u[30] = forbid1a >>> 0
-      u[31] = forbid1b >>> 0
-      this.device.queue.writeBuffer(this.params, 0, p)
+    const { batches, submit } = gpuDispatchPlan(outer, n[4], dispatchBuilds)
+    // writeBuffer copies its source. Only the range changes between submissions.
+    const params = new ArrayBuffer(PARAMS_BYTES)
+    const u = new Uint32Array(params)
+    const f = new Float32Array(params)
+    u.set([
+      n[0],
+      n[1],
+      n[2],
+      n[3],
+      n[4],
+      offsets[0],
+      offsets[1],
+      offsets[2],
+      offsets[3],
+      offsets[4],
+    ])
+    u[14] = this.capacity
+    f[17] = floor5
+    f[18] = floor4
+    u[19] = hasFloor
+    u[20] = this.rangeRows
+    u[21] = this.ruleMaskOffset
+    u[22] = rainbowMask >>> 0
+    u[23] = noFourMask >>> 0
+    u[24] = reqSet0 >>> 0
+    u[25] = reqMin0 >>> 0
+    u[26] = reqSet1 >>> 0
+    u[27] = reqMin1 >>> 0
+    u[28] = forbid0a >>> 0
+    u[29] = forbid0b >>> 0
+    u[30] = forbid1a >>> 0
+    u[31] = forbid1b >>> 0
+    const send = (start: number, count: number, wx: number, wy: number) => {
+      u[10] = start
+      u[11] = count
+      this.device.queue.writeBuffer(this.params, 0, params)
       const enc = this.device.createCommandEncoder()
       const pass = enc.beginComputePass()
       pass.setPipeline(this.pipeline)
-      pass.setBindGroup(0, bind)
-      pass.dispatchWorkgroups(b.wx, b.wy)
+      pass.setBindGroup(0, this.bind)
+      pass.dispatchWorkgroups(wx, wy)
       pass.end()
       this.device.queue.submit([enc.finish()])
     }
@@ -523,16 +492,18 @@ export class GPUSolver {
       thr: number,
       countFailed: boolean
     ) => {
+      u[13] = mode
+      u[15] = countFailed ? 1 : 0
+      f[16] = thr
       doneDispatches = 0
       const paced = () =>
         background ||
         (inPage ? document.visibilityState === 'visible' : gpuPageVisible)
       // Tiny sweeps (1-2 batches) already fit well under a single frame budget; skip intermediate
       // onSubmittedWorkDone IPC round-trips and submit directly before readback.
-      if (batches.length <= 2) {
-        for (let b = 0; b < batches.length; b++)
-          submit(batches[b], mode, thr, countFailed)
-        doneDispatches = batches.length
+      if (batches <= 2) {
+        submit(0, batches, send)
+        doneDispatches = batches
         return
       }
       // Double-buffered slices (at most two queued): the browser's own GPU work (drawing the
@@ -547,11 +518,9 @@ export class GPUSolver {
       const retire = async () => {
         const { count, done } = queued.shift()!
         const at = await done
-        if (this.deviceLost.value) throw new Error('WebGPU device lost')
+        this.checkDevice()
         doneDispatches += count
-        onProgress?.(
-          progress.base + (progress.span * doneDispatches) / batches.length
-        )
+        onProgress?.(progress.base + (progress.span * doneDispatches) / batches)
         // the time between two slices finishing is about the GPU time of one: aim at targetSliceMs.
         // Smooth growth (at most 2x per step, capped by `maxSlice`) so leaving a heavily-pruned
         // region into a dense region cannot suddenly stack a 100+ ms GPU frame stall.
@@ -561,16 +530,15 @@ export class GPUSolver {
         perSlice = Math.max(1, Math.min(maxSlice, count * 2, nextSlice))
         this.lastPerSlice = perSlice
       }
-      while (i < batches.length) {
+      while (i < batches) {
         if (!paced()) {
-          doneDispatches += batches.length - i
-          for (; i < batches.length; i++)
-            submit(batches[i], mode, thr, countFailed)
+          doneDispatches += batches - i
+          submit(i, batches, send)
           break
         }
         const start = i
-        for (const end = Math.min(batches.length, i + perSlice); i < end; i++)
-          submit(batches[i], mode, thr, countFailed)
+        i = Math.min(batches, i + perSlice)
+        submit(start, i, send)
         queued.push({
           count: i - start,
           done: this.device.queue
@@ -585,74 +553,97 @@ export class GPUSolver {
       while (queued.length) await retire()
     }
 
-    // pass 0: cutoff that at least `topN` distinct builds reach (bucket maxima)
-    const wgWords = BUCKETS * (this.rules ? 2 : 1)
-    this.device.queue.writeBuffer(this.wg, 0, new Uint32Array(wgWords))
-    if (this.bins)
-      this.device.queue.writeBuffer(
-        this.bins,
-        0,
-        new Uint32Array(Math.max(2, 2 * this.plotLen))
-      )
-    this.device.queue.writeBuffer(this.counters, 0, new Uint32Array([0, 0]))
-    // (collecting while sweeping: not when plotting, whose candidates depend on each bin's best)
     const collecting = collect && !this.bins
-    progress = { base: 0, span: collecting ? 1 : 0.5 }
-    await dispatch(collecting ? 2 : 0, 0, true)
-    const [wgRaw, cnt0] = await this.read([
-      [this.wg, wgWords * 4],
-      [this.counters, 8],
-    ])
-    const wgMax = new Uint32Array(wgRaw, 0, BUCKETS)
-    const failed = new Uint32Array(cnt0)[1]
-    /** The builds that met the constraints, all collected (`collecting`) */
-    const collected = new Uint32Array(cnt0)[0]
-    // allowed builds: counted by the shader when set rules apply (excluded ones are not part of
-    // the search), all of them otherwise
-    let tested = total
-    if (this.rules) {
-      tested = 0
-      for (const c of new Uint32Array(wgRaw, BUCKETS * 4, BUCKETS)) tested += c
-    }
-    const best = new Array<number>(this.topN).fill(Number.NEGATIVE_INFINITY)
-    for (let i = 0; i < wgMax.length; i++) {
-      if (!wgMax[i]) continue // empty bucket
-      const v = dec(wgMax[i])
-      // (-3e38: a workgroup without any valid build)
-      if (!(v > -3e38) || !(v > best[this.topN - 1])) continue
-      let j = this.topN - 1
-      while (j > 0 && best[j - 1] < v) {
-        best[j] = best[j - 1]
-        j--
-      }
-      best[j] = v
-    }
-    // No build meets the constraints, not even within the shader's f32 slack: there is nothing to
-    // collect, and the second sweep is skipped. (Each step of Team Optimize asks its member to
-    // beat its current build, and most of the time nothing does.)
-    if (!(best[0] > Number.NEGATIVE_INFINITY)) {
-      slotRows.destroy()
-      onProgress?.(1)
-      return { ok: true, tested, failed, candidates: [] }
-    }
-    let found = collected
+    let found: number | undefined, tested: number, failed: number
     let raised = false
-    if (!collecting || collected > CANDIDATE_CAP) {
-      let cut = options?.exhaustive
-        ? threshold
-        : Math.max(threshold, best[this.topN - 1])
-      raised = cut > threshold
-      cut = Number.isFinite(cut) ? cut - Math.abs(cut) * REL : -3e38
-      // pass 1: candidates
-      progress = collecting ? { base: 1, span: 0 } : { base: 0.5, span: 0.5 }
-      this.device.queue.writeBuffer(this.counters, 0, new Uint32Array([0, 0]))
-      await dispatch(1, cut, false)
+    if (this.capacity < CANDIDATE_CAP && collecting) {
+      this.device.queue.writeBuffer(this.counters, 0, new Uint32Array(2))
+      progress = { base: 0, span: 1 }
+      // Mode 3 collects without the bucket reduction. Only the count is needed on success.
+      await dispatch(3, 0, false)
       found = new Uint32Array((await this.read([[this.counters, 8]]))[0])[0]
     }
-    if (found > CANDIDATE_CAP) {
-      slotRows.destroy()
-      console.warn(`WebGPU sweep: ${found} candidates, over ${CANDIDATE_CAP}`)
-      return { ok: false, reason: 'overflow' }
+    if (found !== undefined && found <= this.capacity) {
+      tested = total
+      failed = total - found
+      onProgress?.(1)
+    } else {
+      if (this.capacity < CANDIDATE_CAP) {
+        this.checkDevice()
+        this.out.destroy()
+        this.capacity = CANDIDATE_CAP
+        u[14] = this.capacity
+        this.out = this.buffer(
+          this.capacity * this.stride * 4,
+          BUFFER.STORAGE | BUFFER.COPY_SRC
+        )
+        this.bind = this.bindBuffers()
+      }
+      // pass 0: cutoff that at least `topN` distinct builds reach (bucket maxima)
+      const wgWords = BUCKETS * (this.rules ? 2 : 1)
+      this.device.queue.writeBuffer(this.wg, 0, new Uint32Array(wgWords))
+      if (this.bins)
+        this.device.queue.writeBuffer(
+          this.bins,
+          0,
+          new Uint32Array(Math.max(2, 2 * this.plotLen))
+        )
+      this.device.queue.writeBuffer(this.counters, 0, new Uint32Array([0, 0]))
+      progress = { base: 0, span: collecting ? 1 : 0.5 }
+      await dispatch(collecting ? 2 : 0, 0, true)
+      const [wgRaw, cnt0] = await this.read([
+        [this.wg, wgWords * 4],
+        [this.counters, 8],
+      ])
+      const wgMax = new Uint32Array(wgRaw, 0, BUCKETS)
+      failed = new Uint32Array(cnt0)[1]
+      /** The builds that met the constraints, all collected (`collecting`) */
+      const collected = new Uint32Array(cnt0)[0]
+      // allowed builds: counted by the shader when set rules apply (excluded ones are not part of
+      // the search), all of them otherwise
+      tested = total
+      if (this.rules) {
+        tested = 0
+        for (const c of new Uint32Array(wgRaw, BUCKETS * 4, BUCKETS))
+          tested += c
+      }
+      const best = new Array<number>(this.topN).fill(Number.NEGATIVE_INFINITY)
+      for (let i = 0; i < wgMax.length; i++) {
+        if (!wgMax[i]) continue // empty bucket
+        const v = dec(wgMax[i])
+        // (-3e38: a workgroup without any valid build)
+        if (!(v > -3e38) || !(v > best[this.topN - 1])) continue
+        let j = this.topN - 1
+        while (j > 0 && best[j - 1] < v) {
+          best[j] = best[j - 1]
+          j--
+        }
+        best[j] = v
+      }
+      // No build meets the constraints, not even within the shader's f32 slack: there is nothing to
+      // collect, and the second sweep is skipped. (Each step of Team Optimize asks its member to
+      // beat its current build, and most of the time nothing does.)
+      if (!(best[0] > Number.NEGATIVE_INFINITY)) {
+        onProgress?.(1)
+        return { ok: true, tested, failed, candidates: [] }
+      }
+      found = collected
+      if (!collecting || collected > CANDIDATE_CAP) {
+        let cut = options?.exhaustive
+          ? threshold
+          : Math.max(threshold, best[this.topN - 1])
+        raised = cut > threshold
+        cut = Number.isFinite(cut) ? cut - Math.abs(cut) * REL : -3e38
+        // pass 1: candidates
+        progress = collecting ? { base: 1, span: 0 } : { base: 0.5, span: 0.5 }
+        this.device.queue.writeBuffer(this.counters, 0, new Uint32Array([0, 0]))
+        await dispatch(1, cut, false)
+        found = new Uint32Array((await this.read([[this.counters, 8]]))[0])[0]
+      }
+      if (found > CANDIDATE_CAP) {
+        console.warn(`WebGPU sweep: ${found} candidates, over ${CANDIDATE_CAP}`)
+        return { ok: false, reason: 'overflow' }
+      }
     }
     const { stride } = this
     const pairs = new Uint32Array(
@@ -660,14 +651,13 @@ export class GPUSolver {
         ? (await this.read([[this.out, found * stride * 4]]))[0]
         : new ArrayBuffer(0)
     )
-    slotRows.destroy()
     const candidates: GPUCandidate[] = []
     let sliceStarted = performance.now()
     for (let c = 0; c < found; c++) {
       // Bound each exact-eval slice on the page thread so UI stays responsive.
       if (inPage && c % 32 === 0 && performance.now() - sliceStarted > 10) {
         await yieldTask()
-        if (this.deviceLost.value) throw new Error('WebGPU device lost')
+        this.checkDevice()
         sliceStarted = performance.now()
       }
       let r = pairs[stride * c]
@@ -695,57 +685,28 @@ export class GPUSolver {
     return { ok: true, tested, failed, candidates, raised }
   }
 
-  /**
-   * The slot that moves the target least: the target's range with that slot's pieces free and
-   * every other slot at its middle (per stat). Ties: the largest slot.
-   */
-  private freeSlot(slotLists: ArtifactBuildData[][]): number {
-    const { keys } = this
-    const ranges = slotLists.map((list) => {
-      const r: Record<string, MinMax> = {}
-      for (const k of keys) {
-        let min = Number.POSITIVE_INFINITY,
-          max = Number.NEGATIVE_INFINITY
-        for (const art of list) {
-          const v = art.values[k] ?? 0
-          if (v < min) min = v
-          if (v > max) max = v
-        }
-        r[k] = list.length ? { min, max } : { min: 0, max: 0 }
-      }
-      return r
+  private bindBuffers() {
+    const buffers = [
+      this.params,
+      this.table,
+      this.slotRows,
+      this.wg,
+      this.counters,
+      this.out,
+      this.bins,
+      this.rules,
+    ]
+    return this.device.createBindGroup({
+      layout: this.pipeline.getBindGroupLayout(0),
+      entries: buffers.flatMap((buffer, binding) =>
+        buffer ? [{ binding, resource: { buffer } }] : []
+      ),
     })
-    let best = -1,
-      bestWidth = Number.POSITIVE_INFINITY
-    slotLists.forEach((list, s) => {
-      if (!list.length) return
-      const reads: DynMinMax = {}
-      for (const k of keys) {
-        let mid = this.base[k] ?? 0
-        for (let t = 0; t < ranges.length; t++)
-          if (t !== s) mid += (ranges[t][k].min + ranges[t][k].max) / 2
-        reads[k] = { min: mid + ranges[s][k].min, max: mid + ranges[s][k].max }
-      }
-      const [{ min, max }] = this.targetRange(reads)
-      const width = max - min
-      if (
-        width < bestWidth ||
-        (width === bestWidth &&
-          best >= 0 &&
-          list.length > slotLists[best].length) ||
-        (!(width >= 0) && best < 0)
-      ) {
-        best = s
-        bestWidth = Number.isFinite(width) ? width : Number.POSITIVE_INFINITY
-      }
-    })
-    if (best >= 0) return best
-    // (no usable widths): the largest slot, as before
-    let largest = 0
-    slotLists.forEach((list, s) => {
-      if (list.length > slotLists[largest].length) largest = s
-    })
-    return largest
+  }
+
+  private checkDevice() {
+    if (this.destroyed || this.deviceLost.value)
+      throw new Error('WebGPU solver stopped')
   }
 
   private buffer(size: number, usage: number) {

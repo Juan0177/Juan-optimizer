@@ -1,3 +1,4 @@
+import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   ArtCharDatabase,
   TeamOpt,
@@ -9,6 +10,20 @@ import { useCallback, useMemo } from 'react'
 
 /** A change to the team's Team Optimize settings: edit the draft in place, or return new ones */
 export type TeamOptUpdate = (draft: TeamOpt) => TeamOpt | void
+
+/** Only a current replay supplies a measured duration. Manual rotations keep their editable time. */
+export function rotationTimeReadout(
+  saved: number,
+  inventory:
+    | Pick<TeamOptResult, 'writtenRotation' | 'rotationTime'>
+    | undefined,
+  kqmPlayedTime?: number
+) {
+  const seconds =
+    kqmPlayedTime ??
+    (inventory?.writtenRotation ? inventory.rotationTime : undefined)
+  return { value: seconds ?? saved, played: seconds !== undefined }
+}
 
 /**
  * The team's Team Optimize settings (the defaults until something is set: the team only stores
@@ -98,6 +113,12 @@ export function damageInputsKey(database: ArtCharDatabase, teamId: string) {
       }
     }),
     conditional: team?.conditional,
+    enemyPreset: team?.enemyPreset,
+    enemyOverride: team?.enemyOverride,
+    fullEnergy: team?.fightSettings?.fullEnergy,
+    startHp: team?.fightSettings?.startHp,
+    freezeImmune: team?.freezeImmune,
+    innateAura: team?.innateAura,
   })
 }
 

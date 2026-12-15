@@ -106,6 +106,7 @@ vi.mock(
   '@genshin-optimizer/engine/optimizers/team',
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
+    optimizeTeam: async () => undefined,
     startTeamOptWorker: (
       _db: unknown,
       job: Record<string, unknown>,
@@ -132,6 +133,33 @@ afterEach(() => {
   capturedJobs.length = 0
   for (const k of Object.keys(savedRuns)) delete savedRuns[k]
   setAutoRankEquipment(false)
+})
+
+it('scopes inspector sessions to the team and gear even when save times coincide', () => {
+  const first = renderHook(() => useTeamOptRun('team_first')).result
+  const other = renderHook(() => useTeamOptRun('team_other')).result
+  const run = {
+    type: 'done' as const,
+    result: sampleResult(),
+    savedAt: 10,
+    teamOpt: initTeamOpt(),
+    seconds: 1,
+  }
+  const session = first.current.sessionOf(run)
+  expect(first.current.sessionOf({ ...run, optionsRunning: true })).toBe(
+    session
+  )
+  expect(other.current.sessionOf(run)).not.toBe(session)
+  expect(
+    first.current.sessionOf({
+      ...run,
+      result: {
+        ...run.result,
+        weapons: { ...run.result.weapons, Furina: 'w3' },
+      },
+    })
+  ).not.toBe(session)
+  act(() => first.current.clear())
 })
 
 describe('useTeamOptRun auto-rank equipment preference', () => {
