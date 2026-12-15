@@ -57,5 +57,14 @@
   },
   "header": {
     "add": "Aggiungi arma"
+  },
+  "empty": {
+    "noMatches": "Nessuna arma corrisponde",
+    "noMatchesDesc": "Prova un altro nome o azzera i filtri.",
+    "clear": "Azzera i filtri",
+    "title": "Ancora nessuna arma",
+    "description": "Importa da Enka i tuoi personaggi con le armi che hanno equipaggiate, carica un file dello scanner o un backup nelle Impostazioni, oppure aggiungi le armi a mano.",
+    "upload": "Carica un file",
+    "add": "Aggiungi a mano"
   }
 }

@@ -490,6 +490,8 @@ export interface WeaponCalculatorImpact {
     to: number
     diff: number
   }[]
+  /** The figures are the timed rotation's (else the rotation average's) */
+  timed: boolean
 }
 
 export function weaponCalculatorImpact(
@@ -527,7 +529,12 @@ export function weaponCalculatorImpact(
     const diff = Math.round((from - to) * 10) / 10
     if (diff >= 0.1) changes.push({ characterKey: ck, from, to, diff })
   }
-  return { base: without.targets, withWeapon: withIt.targets, changes }
+  return {
+    base: without.targets,
+    withWeapon: withIt.targets,
+    changes,
+    timed: !!without.tracked,
+  }
 }
 
 /** The members' current weapons */

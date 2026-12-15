@@ -69,9 +69,17 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
     post({ type: 'done' })
   } catch (error) {
     if (error instanceof TeamOptRequirementsUnmet)
-      post({ type: 'requirements', shortfalls: error.shortfalls })
+      post({
+        type: 'requirements',
+        shortfalls: error.shortfalls,
+        kept: error.kept,
+      })
     else if (error instanceof TeamOptSetRulesUnmet)
-      post({ type: 'sets', characterKeys: error.characterKeys })
+      post({
+        type: 'sets',
+        characterKeys: error.characterKeys,
+        kept: error.kept,
+      })
     else if (error instanceof TeamOptSlotsUnfilled)
       post({ type: 'slots', slots: error.slots })
     else

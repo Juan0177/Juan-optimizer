@@ -214,6 +214,61 @@ function subscribeRun(teamId: string, onChange: () => void) {
     set.delete(onChange)
   }
 }
+/*
+ * A run in progress, saved per team until it ends: one still saved when the page loads again in
+ * the same browser tab was lost (a reload, the tab closed or crashed). Another tab's may be going
+ * on, so only this tab's (`sessionStorage`) counts.
+ */
+const runningKey = (database: ArtCharDatabase, teamId: string) =>
+  `kqmRunning:${database.dbIndex}:${teamId}`
+let ownTab: string | undefined
+function tabId() {
+  if (ownTab) return ownTab
+  ownTab = Math.random().toString(36).slice(2)
+  try {
+    const saved = sessionStorage.getItem('kqmTab')
+    if (saved) ownTab = saved
+    else sessionStorage.setItem('kqmTab', ownTab)
+  } catch {
+    // storage unavailable
+  }
+  return ownTab
+}
+function markRunning(
+  database: ArtCharDatabase,
+  teamId: string,
+  startedAt?: number
+) {
+  try {
+    if (startedAt === undefined)
+      localStorage.removeItem(runningKey(database, teamId))
+    else
+      localStorage.setItem(
+        runningKey(database, teamId),
+        JSON.stringify({ tab: tabId(), startedAt })
+      )
+  } catch {
+    // storage unavailable
+  }
+}
+/** When the team's last run started (`Date.now()`), when this tab lost it before it ended */
+export function kqmRunInterrupted(
+  database: ArtCharDatabase,
+  teamId: string
+): number | undefined {
+  if (jobs.has(teamRunKey(database, teamId))) return undefined
+  try {
+    const marker = JSON.parse(
+      localStorage.getItem(runningKey(database, teamId)) ?? 'null'
+    )
+    return marker?.tab === tabId() && typeof marker.startedAt === 'number'
+      ? marker.startedAt
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** The team's run in progress, else its last result */
 const runState = (database: ArtCharDatabase, teamId: string): KqmRunState =>
   jobs.get(teamRunKey(database, teamId))?.state ?? lastRun(database, teamId)
@@ -477,6 +532,7 @@ export async function startKqmRun(
     cancelled: false,
   }
   jobs.set(key, job)
+  markRunning(database, teamId, Date.now())
   setProgress(key, undefined)
   notifyRun(key)
   const isCancelled = () => job.cancelled
@@ -486,6 +542,7 @@ export async function startKqmRun(
   const end = (s?: KqmRunState) => {
     stopFollowing()
     if (jobs.get(key) !== job) return
+    markRunning(database, teamId)
     if (s) keep(database, teamId, s, start)
     jobs.delete(key)
     notifyRun(key)
@@ -710,10 +767,15 @@ export function useKqmRun(teamId: string) {
   const [state, setState] = useState<KqmRunState>(() =>
     runState(database, teamId)
   )
+  const [interrupted, setInterrupted] = useState(() =>
+    kqmRunInterrupted(database, teamId)
+  )
   const activeRoster = teamRoster(database, teamId)
   useEffect(() => {
     setState(runState(database, teamId))
+    setInterrupted(kqmRunInterrupted(database, teamId))
     return subscribeRun(key, () => {
+      setInterrupted(kqmRunInterrupted(database, teamId))
       const next = runState(database, teamId)
       // (the results are a big render: interruptible, so the page does not freeze)
       if (next.type === 'done' || (next.type === 'running' && next.early))
@@ -736,7 +798,20 @@ export function useKqmRun(teamId: string) {
     database.teamKqmResults.setSummary(teamId, undefined)
     notifyRun(key)
   }, [database, teamId, key])
+  const dismissInterrupted = useCallback(() => {
+    markRunning(database, teamId)
+    setInterrupted(undefined)
+  }, [database, teamId])
   const previous = lastRuns[key]
   const lastResult = previous?.type === 'done' ? previous : undefined
-  return { state, run, cancel, clear, lastResult }
+  return {
+    state,
+    run,
+    cancel,
+    clear,
+    lastResult,
+    /** When a run of the team started that this tab lost before it ended (a reload) */
+    interrupted,
+    dismissInterrupted,
+  }
 }

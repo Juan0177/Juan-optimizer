@@ -154,7 +154,9 @@ describe('Favonius particles', () => {
 
   it('shows the live ER impact of Favonius and a hint when triggers are 0', () => {
     render(<Calculator bennett={{ favoniusProcs: 1 }} />)
-    expect(screen.getByText(/With Favonius \(R5\):/)).toBeTruthy()
+    expect(
+      screen.getByText(/With Favonius \(R5\) · Rotation average:/)
+    ).toBeTruthy()
     expect(screen.getByText(/−\d+(\.\d)?%/)).toBeTruthy()
     cleanup()
     render(<Calculator bennett={{ favoniusProcs: 0 }} />)

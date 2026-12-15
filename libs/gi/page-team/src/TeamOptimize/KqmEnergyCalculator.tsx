@@ -67,6 +67,8 @@ import {
   EmptyLine,
   focusSx,
   insetSx,
+  memberName,
+  methodName,
   numSx,
   quickSx,
   Segmented,
@@ -1067,7 +1069,7 @@ function EnergyBalance({
               p.key === 'team' && givers.length
                 ? givers.map(([k, v], i) => ({
                     key: `team-${k}`,
-                    title: `${p.label} · ${t(`charNames_gen:${k}`, k)}: ${n(v)}`,
+                    title: `${p.label} · ${memberName(t, k, gender)}: ${n(v)}`,
                     value: v,
                     color: p.color,
                     // (the teammates apart by a thin line, the sources by a wider one)
@@ -1215,7 +1217,7 @@ export function MemberEnergy({
   // no longer count)
   const turretMade =
     member && data ? turretParticlesOf(characterKey, member, data) : undefined
-  const name = t(`charNames_gen:${characterKey}`, characterKey)
+  const name = memberName(t, characterKey, gender)
   // Favonius and energy weapon triggers count only with such a weapon, which the run picks from
   // these: shown when it may hold one (or something was entered)
   const allowedWeapons = useMemo(
@@ -1322,7 +1324,7 @@ export function MemberEnergy({
       .sort((a, b) => b[1] - a[1])
       .map(
         ([k, v]) =>
-          `${t(`charNames_gen:${k}`, k)} ${Math.round((v / total) * 100)}%`
+          `${memberName(t, k, gender)} ${Math.round((v / total) * 100)}%`
       )
       .join(' · ')
   }
@@ -1992,7 +1994,7 @@ export function MemberEnergy({
                 {(typed.includes('catchBy') || typed.includes('funnelShare')
                   ? undefined
                   : playedShares(member.catchShares, 1)) ??
-                  `${t(`charNames_gen:${member.catchBy ?? characterKey}`, member.catchBy ?? characterKey)} ${member.funnelShare}%`}
+                  `${memberName(t, member.catchBy ?? characterKey, gender)} ${member.funnelShare}%`}
               </PlayedValue>
             ) : (
               <>
@@ -2081,10 +2083,7 @@ export function MemberEnergy({
               <PlayedValue>
                 {`× ${member.favoniusProcs}, ${t('teamOpt.kqm.calc.caughtBy', 'caught by')} ${
                   favoniusShares ??
-                  t(
-                    `charNames_gen:${member.favoniusCatchBy ?? characterKey}`,
-                    member.favoniusCatchBy ?? characterKey
-                  )
+                  memberName(t, member.favoniusCatchBy ?? characterKey, gender)
                 }`}
               </PlayedValue>
             ) : (
@@ -2125,15 +2124,16 @@ export function MemberEnergy({
                       ...numSx,
                     }}
                   >
-                    {t('teamOpt.kqm.calc.withFavonius', {
-                      defaultValue: 'With Favonius (R{{r}}):',
+                    {t('teamOpt.kqm.calc.withFavoniusMethod', {
+                      defaultValue: 'With Favonius (R{{r}}) · {{method}}:',
                       r: bestFavonius.refinement,
+                      method: methodName(t, favoniusImpact.timed),
                     })}{' '}
                     {favoniusImpact.changes.length
                       ? favoniusImpact.changes
                           .map(
                             ({ characterKey: ck, to, diff }) =>
-                              `${t(`charNames_gen:${ck}`, ck)} ${to}% (−${diff}%)`
+                              `${memberName(t, ck, gender)} ${to}% (−${diff}%)`
                           )
                           .join(' · ')
                       : t(
@@ -2209,11 +2209,11 @@ export function MemberEnergy({
                     }}
                   >
                     <WeaponName weaponKey={bestEnergyWeapon.key} />{' '}
-                    {`(R${bestEnergyWeapon.refinement}): `}
+                    {`(R${bestEnergyWeapon.refinement}) · ${methodName(t, energyWeaponImpact.timed)}: `}
                     {energyWeaponImpact.changes
                       .map(
                         ({ characterKey: ck, to, diff }) =>
-                          `${t(`charNames_gen:${ck}`, ck)} ${to}% (−${diff}%)`
+                          `${memberName(t, ck, gender)} ${to}% (−${diff}%)`
                       )
                       .join(' · ')}
                   </Typography>
@@ -2251,7 +2251,7 @@ export function MemberEnergy({
                   defaultValue:
                     'And {{value}} from {{name}} a rotation at 100% ER, more with their Energy Recharge',
                   value: +(value ?? 0).toFixed(1),
-                  name: t(`charNames_gen:${giver}`, giver),
+                  name: memberName(t, giver as CharacterKey, gender),
                 })}
               </Typography>
             ))}

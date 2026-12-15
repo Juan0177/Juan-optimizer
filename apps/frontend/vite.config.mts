@@ -14,6 +14,7 @@ import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/
 import { testTier } from '../../engine/tools/testTier.mjs'
 import pkg from '../../package.json' with { type: 'json' }
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
+import { missingLocales } from './locales-missing.mts'
 import {
   betaKeys,
   betaKeyTest,
@@ -372,6 +373,9 @@ export default defineConfig(() => ({
     ),
     __VERSION__: `"${pkg.version}"`,
     __GO_LOCALES_VERSION__: JSON.stringify(hashLocales()),
+    __GO_LOCALES_MISSING__: JSON.stringify(
+      missingLocales(localeDirs, released ? betaKeyTest(beta) : undefined)
+    ),
     __GO_BUILD_ID__: JSON.stringify(buildId),
     // unreleased content's keys and the beta's name, for the mark on share pictures that show it
     // (neither on the released site: no names)

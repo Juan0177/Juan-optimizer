@@ -27,7 +27,9 @@
     "upgraded": "Potenziati:",
     "invalid": "Non validi:",
     "dbTotal": "Totale unito:",
-    "notInImport": "Non nell'importazione:"
+    "notInImport": "Non nell'importazione:",
+    "teamVersions_one": "+ {{count}} versione",
+    "teamVersions_other": "+ {{count}} versioni"
   },
   "DatabaseCard": {
     "title": "Database",
@@ -56,7 +58,8 @@
       "unknown": "Formato di file sconosciuto.",
       "monaInvalid": "Formato di file Mona-Uranai non valido",
       "goInvalid": "Formato di backup GO non valido.",
-      "fileRead": "Impossibile leggere il file selezionato."
+      "fileRead": "Impossibile leggere il file selezionato.",
+      "teamFile": "Questo è il file di una squadra, non un backup del database. Importalo in Squadre → Importa squadra."
     },
     "status": {
       "reading": "Lettura del file…",
@@ -109,7 +112,8 @@
       "weapons": "Questo file non ha armi, quindi le tue armi ({{count, number}}) vengono tenute.",
       "artifacts": "Questo file non ha manufatti, quindi i tuoi manufatti ({{count, number}}) vengono tenuti.",
       "characters": "Questo file non ha personaggi, quindi i tuoi personaggi ({{count, number}}) vengono tenuti."
-    }
+    },
+    "openTeamImport": "Apri in Importa squadra"
   },
   "snowLight": "Leggera",
   "snowMedium": "Media",

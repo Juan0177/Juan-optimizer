@@ -211,4 +211,19 @@ describe('Team Optimize worker', () => {
     worker.reply(reply)
     await expect(run.done).rejects.toBeInstanceOf(error)
   })
+
+  it('keeps the kept members below their minimums that a failed run names', async () => {
+    const kept = {
+      Xiangling: [{ path: ['basic', 'enerRech_'], min: 1.5, value: 1 }],
+    }
+    const requirements = start()
+    requirements.worker.reply({ type: 'requirements', shortfalls: {}, kept })
+    await expect(requirements.run.done).rejects.toMatchObject({ kept })
+    const sets = start()
+    sets.worker.reply({ type: 'sets', characterKeys: ['Sucrose'], kept })
+    await expect(sets.run.done).rejects.toMatchObject({
+      characterKeys: ['Sucrose'],
+      kept,
+    })
+  })
 })

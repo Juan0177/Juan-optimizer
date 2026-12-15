@@ -58,7 +58,12 @@ export const problemMemo = new Map<
   string,
   | {
       objective: OptNode
-      constraints: { value: OptNode; min: number; path: string[] }[]
+      constraints: {
+        characterKey: CharacterKey
+        value: OptNode
+        min: number
+        path: string[]
+      }[]
       unmetOthers: Set<CharacterKey>
     }
   | undefined

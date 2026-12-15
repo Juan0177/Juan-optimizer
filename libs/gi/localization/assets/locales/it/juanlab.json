@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Aggiornamento a Stellar Optimizer 1.93.5",
+        "summary": "Arriva Stellar Optimizer 1.93.5: Ottimizza squadra valuta le build come il risultato mostrato, Ottimizza l'equipaggiamento dice da dove vengono i limiti di ogni membro, e tante piccole correzioni in risultati, nemico, KQM, impostazioni e armi.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: la ricerca valuta ogni build con i suoi effetti legati alle statistiche (PS consumati e cure, Legame di vita, letture di CRIT e PS) come il risultato mostrato, così ricerca e risultato coincidono. Se un'esecuzione si ferma per minimi o regole dei set, nomina anche i compagni rimasti sotto i propri minimi.",
+              "**Ottimizza l'equipaggiamento**: ogni membro mostra quali limiti vengono dalla sua scheda Ottimizza (set, statistiche principali, ER minima, vincoli), con il pulsante Azzera; i set e gli effetti dei set sono pulsanti più chiari, e il conteggio delle armi dice quante altre armi può provare ogni membro.",
+              "**Risultati**: una sola azione per classificare l'equipaggiamento; mentre le armi sono ancora in classifica la lista lo dice, invece di chiedere di spuntarne altre.",
+              "**Ricarica di energia**: la scheda dell'arma e il calcolatore dell'ER dicono se un valore viene dalla rotazione cronometrata o dalla media, e il Viaggiatore che raccoglie le particelle di Favonio è indicato per nome.",
+              "**Nemico**: quando il tempo per sconfiggerlo include la rotazione d'apertura (energia iniziale vuota), etichetta e dettaglio lo dicono.",
+              "**Download dei colpi**: i buff dell'arma o del set di un compagno (come Elegia finale) compaiono sotto Dai compagni, e la tua arma non più.",
+              "**Rotazione**: le azioni che la rotazione salta sono elencate a parole nel riepilogo della rotazione della squadra.",
+              "**KQM**: se la pagina viene ricaricata durante una ricerca, dice che è stata interrotta e come riavviarla.",
+              "**Home e Impostazioni** contano le squadre come la pagina Squadre ed elencano a parte le versioni nascoste; caricare il file di una sola squadra rimanda a Squadre → Importa squadra invece di dire che il formato è sconosciuto.",
+              "**Armi**: la pagina vuota spiega come importare o aggiungere armi, e una ricerca senza risultati propone di azzerare i filtri.",
+              "Su telefono la pagina di errore mostra prima i passaggi per rimediare, e le lingue non ancora tradotte mostrano l'inglese senza download falliti in background."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le nostre aggiunte restano accanto alle novità: importazione da Enka e collegamento a GC-Web nel caricamento del database, barra di avanzamento all'avvio, angoli della barra di Ottimizza.",
+              "I testi nuovi (Ottimizza squadra ed equipaggiamento, nemico, KQM, impostazioni, pagina Armi vuota: 38) sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Aggiornamento a Stellar Optimizer 1.93.4",
         "summary": "Arriva Stellar Optimizer 1.93.4: una ricerca senza risultati dice quale requisito non si può raggiungere, caricare solo una parte dell'inventario non cancella più il resto e i risultati di Ottimizza squadra mostrano i dati veri dell'attrezzatura scelta.",
         "sections": [

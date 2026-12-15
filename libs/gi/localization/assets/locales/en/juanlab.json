@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-15",
+        "title": "Update to Stellar Optimizer 1.93.5",
+        "summary": "Stellar Optimizer 1.93.5 arrives: Team optimize scores builds the way the shown result is calculated, Optimize gear says where each member's limits come from, and many small fixes to results, the enemy, KQM, settings and weapons.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: the search scores each build with its own stat-based effects (HP drains and heals, Bond of Life, CRIT and HP readings), the same way the shown result is calculated, so the search and the result agree. When a run stops on minimums or set rules, it also names kept teammates below their own minimums.",
+              "**Optimize gear**: each member shows which limits come from their Optimize tab (sets, main stats, Min ER, constraints), with a Clear button; set and set-effect tags are clearer buttons, and the weapon count says how many other weapons each member can try.",
+              "**Results**: one Rank equipment action per result; while weapons are still being ranked, the list says so instead of asking you to tick more weapons.",
+              "**Energy Recharge**: the weapon card and the ER calculator say whether a figure comes from the timed rotation or the rotation average, and a Traveler who catches Favonius particles is shown by name.",
+              "**Enemy**: when the time to defeat includes an opening rotation (empty starting Energy), the label and breakdown say so.",
+              "**Hit download**: buffs from a teammate's weapon or artifact set (such as Elegy for the End) appear under From teammates, and your own weapon no longer does.",
+              "**Rotation**: actions the rotation skips are listed in words in the team's rotation summary.",
+              "**KQM**: if the page is reloaded while a search runs, it says the search was interrupted and how to run it again.",
+              "**Home and Settings** count teams like the Teams page and list hidden versions separately; uploading a single team's file points you to Teams → Import team instead of saying the format is unknown.",
+              "**Weapons**: an empty Weapons page shows how to import or add weapons, and a search with no matches offers Clear filters.",
+              "On a phone the error page shows the recovery steps first, and languages not yet translated show English without failed downloads in the background."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our additions stay next to the new features: Enka import and the GC-Web link in database upload, the boot progress bar, the Optimize bar's corners.",
+              "The new texts (Team optimize and Optimize gear, enemy, KQM, settings, the empty Weapons page: 38) are in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
         "title": "Update to Stellar Optimizer 1.93.4",
         "summary": "Stellar Optimizer 1.93.4 arrives: a run that finds no build names the requirement out of reach, uploading part of your inventory no longer removes the rest, and Team optimize results show the picked gear's real figures.",
         "sections": [

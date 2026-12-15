@@ -10,13 +10,21 @@ import {
 import { teamOptPool } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
-import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  MainStatKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   artSlotMainKeys,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { StatFilters, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  StatFilters,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import type { TeamCharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
   TeamCharacterContext,
@@ -204,28 +212,11 @@ export function RunDialog({
   const eligible = toOptimize.every(
     (member) => !!pools[member.characterKey]?.size
   )
-  const weaponCounts = useMemo(() => {
-    if (!teamOpt.optimizeWeapons) return {}
-    const taken = new Set(
-      members
-        .filter((member) => !toOptimize.includes(member))
-        .map((member) => member.weaponId)
-    )
-    return Object.fromEntries(
-      toOptimize.map((member) => [
-        member.characterKey,
-        teamOptWeaponCandidates(
-          database,
-          member,
-          member.weaponId,
-          teamOpt,
-          locations,
-          taken
-        ).length,
-      ])
-    )
+  const weaponCounts = useMemo(
+    () => otherWeaponCounts(database, members, toOptimize, teamOpt, locations),
     // A weapon can be added or edited from inside the chooser.
-  }, [database, inventoryWeapons, locations, members, teamOpt, toOptimize])
+    [database, inventoryWeapons, locations, members, teamOpt, toOptimize]
+  )
   const asItIs = !!evaluateOnly && !toOptimize.length
   const energy = useTeamEnergy(teamId, members, teamOpt, setTeamOpt)
   const canStart =
@@ -454,9 +445,18 @@ export function RunDialog({
             <Box sx={{ flexGrow: 1 }} />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               {/* (phones: the title bar's close is the cancel) */}
-              <Button color="inherit" size="small" onClick={resetSetup}>
-                {t('teamOpt.run.resetSetup', 'Reset edits')}
-              </Button>
+              <Tooltip
+                arrow
+                describeChild
+                title={t(
+                  'teamOpt.run.resetSetupTip',
+                  'Undo the changes made since this window opened'
+                )}
+              >
+                <Button color="inherit" size="small" onClick={resetSetup}>
+                  {t('teamOpt.run.resetSetup', 'Reset edits')}
+                </Button>
+              </Tooltip>
               <Button color="inherit" size="small" onClick={onClose}>
                 {t('teamOpt.editor.close', 'Close')}
               </Button>
@@ -495,6 +495,38 @@ export function RunDialog({
         <TeamEnergyDrawer members={members} energy={energy} />
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/**
+ * Per optimized member, the weapons a run may give it besides its own (with none, it keeps its
+ * own); none with weapons off
+ */
+export function otherWeaponCounts(
+  database: ArtCharDatabase,
+  members: readonly TeamOptMember[],
+  toOptimize: readonly TeamOptMember[],
+  teamOpt: TeamOpt,
+  locations: ReadonlySet<string>
+): Partial<Record<CharacterKey, number>> {
+  if (!teamOpt.optimizeWeapons) return {}
+  const taken = new Set(
+    members
+      .filter((member) => !toOptimize.includes(member))
+      .map((member) => member.weaponId)
+  )
+  return Object.fromEntries(
+    toOptimize.map((member) => [
+      member.characterKey,
+      teamOptWeaponCandidates(
+        database,
+        member,
+        member.weaponId,
+        teamOpt,
+        locations,
+        taken
+      ).filter((weapon) => weapon.id !== member.weaponId).length,
+    ])
   )
 }
 
@@ -793,13 +825,7 @@ function MemberRunRow({
               </Box>
               {meta}
               {!kept && weaponCount !== undefined && (
-                <Box component="span" sx={{ display: 'block' }}>
-                  {t(
-                    'teamOpt.runDialog.weaponCandidates',
-                    '{{count}} weapon candidates at start',
-                    { count: weaponCount }
-                  )}
-                </Box>
+                <WeaponCandidates count={weaponCount} />
               )}
             </Typography>
           </Box>
@@ -811,6 +837,7 @@ function MemberRunRow({
                 <CellLabel>{t('teamOpt.member.sets', 'Sets')}</CellLabel>
                 <RequirementTag
                   req={sets}
+                  characterName={characterName}
                   onClick={() => setSettings('sets')}
                 />
               </Box>
@@ -822,6 +849,7 @@ function MemberRunRow({
                 </CellLabel>
                 <RequirementTag
                   req={effects}
+                  characterName={characterName}
                   onClick={() => setSettings('sets')}
                 />
               </Box>
@@ -925,6 +953,13 @@ function MemberRunRow({
           </>
         )}
       </Box>
+      {!kept && (
+        <OptimizeTabLimits
+          characterName={characterName}
+          optConfigId={teamChar.optConfigId}
+          manualEr={!energy.calculated}
+        />
+      )}
       {expanded && teamCharContext && (
         <Suspense fallback={<Skeleton height={120} sx={{ mx: 2 }} />}>
           <MemberCustomize
@@ -945,6 +980,125 @@ function MemberRunRow({
           onClose={() => setSettings(undefined)}
         />
       )}
+    </Box>
+  )
+}
+
+/**
+ * Where a member's limits come from: its loadout's Optimize-tab settings, the ones the dialog edits
+ * (the sets, main stats and minimums set there), and a way to clear them
+ */
+export function OptimizeTabLimits({
+  characterName,
+  optConfigId,
+  manualEr,
+}: {
+  characterName: string
+  optConfigId: string
+  /** ER is Manual: its own minimum ER counts */
+  manualEr: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const database = useDatabase()
+  const optConfig = useOptConfig(optConfigId)
+  if (!optConfig) return null
+  const sets = Object.values(optConfig.artSetExclusion).some((n) => n?.length)
+  const mainStats = mainSlots.some((slot) => {
+    const keys = optConfig.mainStatKeys[slot]
+    return keys.length > 0 && keys.length < artSlotMainKeys[slot].length
+  })
+  const minEr =
+    manualEr &&
+    (optConfig.statFilters[ER_PATH]?.find((f) => !f.disabled)?.value ??
+      BASE_ER) > BASE_ER
+  const constraints = Object.entries(optConfig.statFilters).some(
+    ([path, filters]) => path !== ER_PATH && filters.some((f) => !f.disabled)
+  )
+  const limits = [
+    sets && t('teamOpt.runDialog.limitSets', 'sets'),
+    mainStats && t('teamOpt.runDialog.limitMainStats', 'main stats'),
+    minEr && t('teamOpt.runDialog.limitMinEr', 'Min ER'),
+    constraints && t('teamOpt.runDialog.limitConstraints', 'constraints'),
+  ].filter(Boolean)
+  if (!limits.length) return null
+  const clear = () =>
+    database.optConfigs.set(optConfigId, {
+      ...(sets && { artSetExclusion: {} }),
+      ...(mainStats && {
+        mainStatKeys: {
+          sands: [...artSlotMainKeys.sands],
+          goblet: [...artSlotMainKeys.goblet],
+          circlet: [...artSlotMainKeys.circlet],
+        },
+      }),
+      // (an Automatic ER team keeps its manual minimum for Manual)
+      statFilters: Object.fromEntries(
+        Object.entries(optConfig.statFilters).filter(([path]) =>
+          path === ER_PATH ? !minEr : !constraints
+        )
+      ),
+    })
+  return (
+    <Box
+      sx={{
+        ...type.label,
+        fontSize: 12,
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        columnGap: 1,
+        px: 2,
+        pb: 1,
+        mt: -0.5,
+      }}
+    >
+      <span>
+        {t('teamOpt.runDialog.fromOptimizeTab', {
+          defaultValue: 'From {{character}}’s Optimize tab: {{limits}}',
+          character: characterName,
+          limits: limits.join(', '),
+        })}
+      </span>
+      <Tooltip
+        arrow
+        describeChild
+        title={t(
+          'teamOpt.runDialog.clearLimitsTip',
+          'Allows every set and main stat and removes these minimums, here and on the Optimize tab: they are the same settings. Reset edits undoes it.'
+        )}
+      >
+        <Button
+          size="small"
+          color="inherit"
+          onClick={clear}
+          aria-label={t('teamOpt.runDialog.clearLimitsNamed', {
+            defaultValue: 'Clear {{character}}’s limits',
+            character: characterName,
+          })}
+          sx={{ minWidth: 0, py: 0, px: 0.75, fontSize: 12 }}
+        >
+          {t('teamOpt.runDialog.clearLimits', 'Clear')}
+        </Button>
+      </Tooltip>
+    </Box>
+  )
+}
+
+/** The weapons a run may give a member besides its own (with none, it keeps its own) */
+export function WeaponCandidates({ count }: { count: number }) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box component="span" sx={{ display: 'block' }}>
+      {count
+        ? t('teamOpt.runDialog.otherWeapons', {
+            defaultValue_one: '{{count}} other weapon to try',
+            defaultValue_other: '{{count}} other weapons to try',
+            count,
+          })
+        : t(
+            'teamOpt.runDialog.keepsWeapon',
+            'Keeps its own weapon: no other to try'
+          )}
     </Box>
   )
 }

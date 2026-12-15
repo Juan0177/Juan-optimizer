@@ -287,11 +287,12 @@ export class TeamOptCancelled extends Error {
 /**
  * No team build meets every optimized member's minimums (their Optimize tab's requirements, the ER
  * calculator's): per member, each one it misses, with the most a build of the artifacts and weapons
- * it may use can reach (`value`)
+ * it may use can reach (`value`); `kept`, the kept members' builds below their own
  */
 export class TeamOptRequirementsUnmet extends Error {
   constructor(
-    readonly shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+    readonly shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>,
+    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
   ) {
     super(
       `No build of the artifacts they may use meets the minimums of ${Object.keys(shortfalls).join(', ')}`
@@ -301,10 +302,14 @@ export class TeamOptRequirementsUnmet extends Error {
 
 /**
  * No team build keeps every optimized member's set rules (their Optimize tab's set exclusions):
- * `characterKeys` are the members left outside them, even with the pieces the others hold
+ * `characterKeys` are the members left outside them, even with the pieces the others hold; `kept`,
+ * the kept members' builds below their minimums
  */
 export class TeamOptSetRulesUnmet extends Error {
-  constructor(readonly characterKeys: CharacterKey[]) {
+  constructor(
+    readonly characterKeys: CharacterKey[],
+    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+  ) {
     super(
       `No build of the artifacts they may use keeps to the allowed sets of ${characterKeys.join(', ')}`
     )

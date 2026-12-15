@@ -10,7 +10,7 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { range, shouldShowDevComponents } from '@genshin-optimizer/common/util'
 import { addDevData } from '@genshin-optimizer/gi/db'
-import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { DatabaseContext, useTeamCounts } from '@genshin-optimizer/gi/db-ui'
 import { Delete, Download, ImportExport, Upload } from '@mui/icons-material'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import {
@@ -92,11 +92,17 @@ function DataCard({
   const numChar = useDataManagerKeys(database.chars).length
   const numArt = useDataManagerKeys(database.arts).length
   const numWeapon = useDataManagerKeys(database.weapons).length
-  const numTeams = useDataManagerKeys(database.teams).length
+  const { teams: numTeams, versions: numVersions } = useTeamCounts(database)
   const numLoadouts = useDataManagerKeys(database.teamChars).length
   const numBuilds = useDataManagerKeys(database.builds).length
   const hasData = Boolean(
-    numChar || numArt || numWeapon || numTeams || numLoadouts || numBuilds
+    numChar ||
+      numArt ||
+      numWeapon ||
+      numTeams ||
+      numVersions ||
+      numLoadouts ||
+      numBuilds
   )
   const isSwapping = swappingIndex !== null
   const isThisSwapping = swappingIndex === index
@@ -283,6 +289,16 @@ function DataCard({
             </Typography>
             <Typography noWrap>
               <Trans t={t} i18nKey="count.teams" /> <strong>{numTeams}</strong>
+              {!!numVersions && (
+                <Box component="span" sx={{ color: 'text.secondary' }}>
+                  {' '}
+                  {t('count.teamVersions', {
+                    defaultValue_one: '+ {{count}} version',
+                    defaultValue_other: '+ {{count}} versions',
+                    count: numVersions,
+                  })}
+                </Box>
+              )}
             </Typography>
             <Typography noWrap>
               <Trans t={t} i18nKey="count.loadouts" />{' '}

@@ -34,7 +34,9 @@
     "allTeams": "Tutte le squadre",
     "loadouts_one": "{{count}} configurazione di personaggio",
     "loadouts_other": "{{count}} configurazioni di personaggi",
-    "recentTeams": "Squadre recenti"
+    "recentTeams": "Squadre recenti",
+    "versions_one": "+ {{count}} versione",
+    "versions_other": "+ {{count}} versioni"
   },
   "vidGuideCard": {
     "title": "Video guide"

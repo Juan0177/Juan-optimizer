@@ -22,6 +22,7 @@ import {
   FightBreakdown,
   formatCompact,
   formatDuration,
+  openerSplit,
   StygianResSummary,
   stygianPhaseName,
 } from '@genshin-optimizer/gi/ui'
@@ -421,7 +422,13 @@ function mechanicsLine(t: TFunction, estimate: FightEstimate) {
  * The setup's two figures: the enemy's HP, and about how long the builds take to defeat it (its
  * breakdown in the tooltip)
  */
-function EnemyFigures({ team, fight }: { team: Team; fight?: FightTeam }) {
+export function EnemyFigures({
+  team,
+  fight,
+}: {
+  team: Team
+  fight?: FightTeam
+}) {
   const { t } = useTranslation('page_team')
   const preset = appliedStygianPreset(team)
   const hp = enemyHpOf(team)
@@ -430,20 +437,26 @@ function EnemyFigures({ team, fight }: { team: Team; fight?: FightTeam }) {
   const figure = figureSx
   const none = { ...figure, color: 'text.disabled', fontWeight: 500 }
   const meta = { ...type.label, fontWeight: 400, ...numSx }
+  const opener = estimate && openerSplit(estimate)
   // what the time is worked out from
   const from =
     hp === undefined
       ? t('enemy.needsHp', 'Needs its HP')
       : !fight || !estimate
         ? t('enemy.afterRun', 'Once there are builds for it')
-        : !preset
-          ? t('enemy.atDps', {
-              defaultValue: 'At {{dps}} team DPS',
-              dps: compact(3).format(teamDps(fight)),
-            })
-          : stygianFightModelled(preset.boss.id)
-            ? mechanicsLine(t, estimate)
-            : t('enemy.hpOverDps', 'Its HP ÷ the team’s DPS')
+        : preset && stygianFightModelled(preset.boss.id)
+          ? mechanicsLine(t, estimate)
+          : opener
+            ? t(
+                'enemy.openerThenDps',
+                'Opening rotation + remaining HP at steady DPS'
+              )
+            : !preset
+              ? t('enemy.atDps', {
+                  defaultValue: 'At {{dps}} team DPS',
+                  dps: compact(3).format(teamDps(fight)),
+                })
+              : t('enemy.hpOverDps', 'Its HP ÷ the team’s DPS')
   return (
     <Box
       sx={{
@@ -469,6 +482,8 @@ function EnemyFigures({ team, fight }: { team: Team; fight?: FightTeam }) {
         </Typography>
         <Tooltip
           arrow
+          enterTouchDelay={0}
+          leaveTouchDelay={10000}
           title={
             estimate && hp !== undefined ? (
               <FightBreakdown estimate={estimate} hp={hp} custom={!preset} />
@@ -500,9 +515,7 @@ function EnemyFigures({ team, fight }: { team: Team; fight?: FightTeam }) {
             )}
           </Typography>
         </Tooltip>
-        <Typography noWrap sx={meta}>
-          {from}
-        </Typography>
+        <Typography sx={meta}>{from}</Typography>
       </Box>
     </Box>
   )

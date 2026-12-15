@@ -8,6 +8,11 @@ import {
   InfoTooltipInline,
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
+import {
+  type CharacterKey,
+  charKeyToLocGenderedCharKey,
+  type GenderKey,
+} from '@genshin-optimizer/gi/consts'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
@@ -19,6 +24,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
+import type { TFunction } from 'i18next'
 import {
   createContext,
   type ReactNode,
@@ -48,6 +54,23 @@ export const tokens = {
   gold: giTokens.gold,
   ease: 'cubic-bezier(.2,.7,.2,1)',
 } as const
+
+/** A member's name as text, as `CharacterName` shows it: the Traveler's by the save's gender */
+export const memberName = (
+  t: TFunction,
+  characterKey: CharacterKey,
+  gender: GenderKey
+) =>
+  t(
+    `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`,
+    characterKey
+  )
+
+/** Which way the ER calculator's figures were worked out, as its method switch names it */
+export const methodName = (t: TFunction, timed: boolean) =>
+  timed
+    ? t('teamOpt.kqm.calc.methodTimed', 'Timed rotation')
+    : t('teamOpt.kqm.calc.methodAverage', 'Rotation average')
 
 /** A hairline border */
 export const hairline = `1px solid ${giTokens.hairline}`

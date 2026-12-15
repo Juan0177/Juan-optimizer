@@ -2,10 +2,7 @@ import {
   useDataManagerEntries,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import {
-  useBoolState,
-  useMediaQueryUp,
-} from '@genshin-optimizer/common/react-util'
+import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   BootstrapTooltip,
   CardThemed,
@@ -83,7 +80,6 @@ import NotificationsOffIcon from '@mui/icons-material/NotificationsOff'
 import {
   Box,
   Button,
-  ButtonGroup,
   CardContent,
   CardHeader,
   Divider,
@@ -123,6 +119,7 @@ import {
   rotationDps,
   rotationRequirements,
 } from '../../rotationTargetNodes'
+import { ActionBar } from './Components/ActionBar'
 import ArtifactSetConfig from './Components/ArtifactSetConfig'
 import BonusStatsCard from './Components/BonusStatsCard'
 import type {
@@ -208,7 +205,7 @@ function GpuButton({ disabled }: { disabled: boolean }) {
     >
       <Box>
         <Button
-          sx={{ borderRadius: 0, gap: 0.75, opacity: on ? 1 : 0.75 }}
+          sx={{ gap: 0.75, opacity: on ? 1 : 0.75 }}
           color="secondary"
           aria-pressed={on}
           onClick={() => setEnabled(!enabled)}
@@ -316,7 +313,6 @@ export default function TabBuild() {
   const targetReady = rotationScope
     ? !!rotation && !rotation.issue
     : !!optimizationTargetNode && !emptyTarget
-  const isSM = ['xs', 'sm'].includes(useMediaQueryUp())
   const deferredBuildSetting = useDeferredValue(buildSetting)
   const teammateArtifactIds = useTeammateArtifactIds()
   const allArts = useDataManagerValues(database.arts)
@@ -862,27 +858,9 @@ export default function TabBuild() {
           </Box>
         </Grid>
       </Grid>
-      {/* Footer: sticks to the bottom of the screen while the filters above are being set, so
-          choosing the target and generating never needs a scroll; settles in place above the
-          results once they are scrolled into view. */}
-      <Box
-        sx={{
-          position: 'sticky',
-          bottom: 8,
-          zIndex: 3,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-          p: 1,
-          borderRadius: 1.5,
-          bgcolor: 'rgba(12, 16, 32, 0.96)',
-          outline: '1px solid rgba(160, 180, 255, 0.14)',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
-        }}
-      >
-        {isSM && targetSelector}
-        <ButtonGroup>
-          {!isSM && targetSelector}
+      <ActionBar
+        target={targetSelector}
+        builds={
           <DropdownButton
             disabled={generatingBuilds || !characterKey || !optimizationTarget}
             title={
@@ -910,9 +888,10 @@ export default function TabBuild() {
               </MenuItem>
             ))}
           </DropdownButton>
+        }
+        threads={
           <DropdownButton
             disabled={generatingBuilds || !characterKey || !optimizationTarget}
-            sx={{ borderRadius: '4px 0px 0px 4px' }}
             title={
               <Trans t={t} i18nKey="thread" count={maxWorkers}>
                 {{ count: maxWorkers }} Threads
@@ -935,7 +914,9 @@ export default function TabBuild() {
                 </MenuItem>
               ))}
           </DropdownButton>
-          <GpuButton disabled={generatingBuilds} />
+        }
+        gpu={<GpuButton disabled={generatingBuilds} />}
+        notify={
           <BootstrapTooltip placement="top" title={t('notifyTooltip')}>
             <Box>
               <Button
@@ -955,6 +936,8 @@ export default function TabBuild() {
               </Button>
             </Box>
           </BootstrapTooltip>
+        }
+        generate={
           <BootstrapTooltip
             placement="top"
             title={
@@ -967,7 +950,7 @@ export default function TabBuild() {
                     : ''
             }
           >
-            <span>
+            <Box component="span" sx={{ display: 'flex' }}>
               <GenerateButton
                 store={statusStore}
                 disabled={!characterKey || !optimizationTarget || !targetReady}
@@ -975,10 +958,10 @@ export default function TabBuild() {
                 onGenerate={generateBuilds}
                 onCancel={cancelBuilds}
               />
-            </span>
+            </Box>
           </BootstrapTooltip>
-        </ButtonGroup>
-      </Box>
+        }
+      />
       {!!rotationScope && <RotationTargetIssue />}
       {!!characterKey && (
         <BuildAlert
@@ -1208,6 +1191,7 @@ const GenerateButton = memo(function GenerateButton({
       onClick={generating ? onCancel : onGenerate}
       startIcon={generating ? <Close /> : <TrendingUp />}
       sx={{
+        flexGrow: 1,
         borderRadius: '0px 8px 8px 0px',
         ...(!generating && cta && giCtaSx),
       }}
