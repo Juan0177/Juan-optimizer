@@ -218,16 +218,30 @@ export function teamQuickTokens(
     {
       text: 'W1',
       key: 'wait',
-      label:
-        has('Tartaglia') || has('Iansan')
-          ? t(
-              'teamOpt.writer.token.wait',
-              'Wait: W1.5 is 1.5 s, W90f is 90 frames; WK is a walk (WK11f: 11 frames)'
-            )
-          : t(
-              'teamOpt.writer.token.waitBasic',
-              'Wait: W1.5 is 1.5 s, W90f is 90 frames'
-            ),
+      caption: t('teamOpt.writer.token.waitCaption', 'W1 wait'),
+      label: t(
+        'teamOpt.writer.token.waitString',
+        'Wait: W1.5 is 1.5 s, W90f is 90 frames. The Normal Attack string goes on after it: N2 W0.3 N2 plays N3 and N4'
+      ),
+    },
+    {
+      text: 'WK',
+      key: 'walk',
+      caption: t('teamOpt.writer.token.walkCaption', 'WK walk'),
+      label: [
+        t(
+          'teamOpt.writer.token.walk',
+          'Walk: WK is 1 frame, WK11f is 11 frames. It ends the Normal Attack string, so the next one starts again at N1: N2 WK N2 plays N1 N2 twice'
+        ),
+        ...(has('Tartaglia')
+          ? [
+              t(
+                'teamOpt.writer.token.walkTartaglia',
+                'Tartaglia: his next Skill is his walking one'
+              ),
+            ]
+          : []),
+      ].join(' · '),
     }
   )
 
@@ -363,16 +377,6 @@ export function teamQuickTokens(
       label: t(
         'teamOpt.writer.syntax.movement',
         'After any action: the metres the active member moves with it, each normal attack counted (gcsim’s movement). Only Iansan’s Kinetic Energy Scale uses it: 0.67 Nightsoul points a metre while another member is on the field, 6 m an action when not written'
-      ),
-    })
-  if (has('Tartaglia'))
-    tokens.push({
-      text: 'WK',
-      key: 'tartagliaWalk',
-      characterKey: 'Tartaglia',
-      label: t(
-        'teamOpt.writer.syntax.walk',
-        'Walk 1 frame · 11 frames (an action: Tartaglia’s next Skill is his walking one)'
       ),
     })
   if (has('Wanderer'))
@@ -577,11 +581,11 @@ export function teamSyntaxRows(
     })
   if (has('Tartaglia'))
     teamRows.push({
-      code: 'WK · WK11f',
+      code: 'WK E',
       characterKey: 'Tartaglia',
       meaning: t(
-        'teamOpt.writer.syntax.walk',
-        'Walk 1 frame · 11 frames (an action: Tartaglia’s next Skill is his walking one)'
+        'teamOpt.writer.syntax.walkTartaglia',
+        'Tartaglia: after a walk his next Skill is his walking one'
       ),
     })
   if (has('Wanderer'))
@@ -653,8 +657,15 @@ export function teamSyntaxRows(
     {
       code: 'W1.5 · W90f',
       meaning: t(
-        'teamOpt.writer.syntax.wait',
-        'Wait 1.5 s · 90 frames, from when the next action could start (gcsim’s wait)'
+        'teamOpt.writer.syntax.waitString',
+        'Wait 1.5 s · 90 frames, from when the next action could start (gcsim’s wait); the Normal Attack string goes on after it'
+      ),
+    },
+    {
+      code: 'WK · WK11f',
+      meaning: t(
+        'teamOpt.writer.syntax.walkString',
+        'Walk 1 frame · 11 frames, once the action before it has ended (gcsim’s walk): the next Normal Attack starts again at N1'
       ),
     },
     {
