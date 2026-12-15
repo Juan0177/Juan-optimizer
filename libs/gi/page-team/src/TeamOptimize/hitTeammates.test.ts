@@ -70,3 +70,65 @@ describe("what a hit's teammates add to it", () => {
     ).toEqual([])
   })
 })
+
+describe("a teammate's weapon in what it adds to a hit", () => {
+  const members: CharacterKey[] = ['Mona', 'Venti']
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  for (const key of members) {
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
+    })
+    database.weapons.new({
+      key: key === 'Venti' ? 'ElegyForTheEnd' : 'TheWidsith',
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: charKeyToLocCharKey(key),
+      lock: false,
+    })
+  }
+  const teamId = database.teams.new({
+    loadoutData: members.map(
+      (m) => ({ teamCharId: database.teamChars.new(m) }) as LoadoutDatum
+    ),
+  })
+  const terms = (states: TeamOptAttack['states']) =>
+    teammateTerms(
+      attackHitData(database, teamId, 'F', {
+        characterKey: 'Mona',
+        attack: {
+          path: ['skill', 'dmg'],
+          hits: 1,
+          hitMode: 'avgHit',
+          onField: 'Mona',
+          reaction: 'vaporize',
+          states,
+        },
+      })!.hit!,
+      'Mona'
+    ).map((t) => [t.info.path, t.info.source, t.value])
+  const elegy = [
+    {
+      owner: 'Venti',
+      path: ['ElegyForTheEnd', 'ThePartingRefrain'],
+      value: 'on',
+    },
+  ] as TeamOptAttack['states']
+
+  it("lists Elegy's ATK% and Elemental Mastery on Mona's hit, as Venti's", () => {
+    expect(terms(elegy)).toEqual(
+      expect.arrayContaining([
+        ['atk_', 'Venti', expect.closeTo(0.2, 9)],
+        ['eleMas', 'Venti', 100],
+      ])
+    )
+  })
+
+  it('lists neither while Elegy is off, nor her own weapon', () => {
+    expect(terms([])).toEqual([])
+  })
+})
