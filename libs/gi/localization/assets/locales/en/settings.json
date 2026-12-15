@@ -36,6 +36,27 @@
   "uploadCard": {
     "title": "Database Upload",
     "replaceDatabase": "Update Database",
+    "replaceAndRemove": "Update and remove {{items}}",
+    "removeCount": {
+      "weapons_one": "{{count, number}} weapon",
+      "weapons_other": "{{count, number}} weapons",
+      "artifacts_one": "{{count, number}} artifact",
+      "artifacts_other": "{{count, number}} artifacts",
+      "characters_one": "{{count, number}} character",
+      "characters_other": "{{count, number}} characters"
+    },
+    "partial": {
+      "title": "This file looks like only part of your inventory",
+      "weapons": "Weapons not in this file: {{missing, number}} of your {{total, number}} (the file has {{inFile, number}}).",
+      "artifacts": "Artifacts not in this file: {{missing, number}} of your {{total, number}} (the file has {{inFile, number}}).",
+      "kept": "They are kept. Turn on “{{option}}” only if this file is your whole inventory.",
+      "removed": "Updating will remove them."
+    },
+    "emptyKept": {
+      "weapons": "This file has no weapons, so your weapons ({{count, number}}) are kept.",
+      "artifacts": "This file has no artifacts, so your artifacts ({{count, number}}) are kept.",
+      "characters": "This file has no characters, so your characters ({{count, number}}) are kept."
+    },
     "hint": "Load your JSON file here...",
     "hintPaste": "...or paste your data below.",
     "dbSource": "Data source:",
@@ -75,7 +96,7 @@
     "tooltip": {
       "detectdup": "Find upgrades/duplicates in your inventory and merge the import into it.",
       "ignoreDup": "Do not detect upgrades/duplicates. The import will be added on top of your existing inventory.",
-      "delWepArtiNotInImport": "Assume the import is your full inventory of weapons and artifacts. Weapons and artifacts in your inventory that don't exist in the import will be deleted.",
+      "delWepArtiNotInImport": "Assume the import is your full inventory of weapons and artifacts. Weapons and artifacts in your inventory that don't exist in the import will be deleted. A kind the import has none of (no weapons, or no artifacts) is kept.",
       "keepWepArtiNotInImport": "Assume the import is a partial inventory of weapons and artifacts. Nothing will be deleted.",
       "delCharNotInImport": "Assume the import is your full inventory of characters. Characters in your inventory that don't exist in the import will be deleted.",
       "keepCharNotInImport": "Assume the import is a partial inventory of characters. Nothing will be deleted."
