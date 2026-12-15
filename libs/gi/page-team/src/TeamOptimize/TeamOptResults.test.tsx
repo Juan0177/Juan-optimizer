@@ -36,6 +36,7 @@ import {
   readSavedBuildNameFormat,
   setSavedBuildNameFormat,
 } from './savedBuildNameFormat'
+import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptResults } from './TeamOptResults'
 import { GearRankingControls, TeamOptTopBuilds } from './TeamOptTopBuilds'
 
@@ -357,6 +358,106 @@ it('shows the picked row with the team’s own figures, ranked by them, not the 
     expect.stringMatching(/^Rank 1: 250,000/),
     expect.stringMatching(/^Rank 2: 249,500/),
   ])
+})
+
+describe('the equipment rankings while a ranking runs', () => {
+  const pieces = (set: string) => ({
+    flower: `${set}:flower`,
+    plume: `${set}:plume`,
+    sands: `${set}:sands`,
+    goblet: `${set}:goblet`,
+    circlet: `${set}:circlet`,
+  })
+  const ranked = (
+    weapons: { weaponId: string; value: number }[],
+    rankedMembers: CharacterKey[]
+  ) =>
+    makeResult({
+      rankedMembers,
+      options: {
+        Sandrone: {
+          best: 5_000_000,
+          weapons: weapons.map((w) => ({
+            ...w,
+            artifactIds: pieces('Gambler'),
+          })),
+          sets: [
+            {
+              set: 'Gambler',
+              weaponId: 'w_wgs',
+              value: 5_000_000,
+              artifactIds: pieces('Gambler'),
+            },
+            {
+              set: 'Instructor',
+              weaponId: 'w_wgs',
+              value: 4_900_000,
+              artifactIds: pieces('Instructor'),
+            },
+          ],
+        },
+      },
+    })
+  const inspect = (result: TeamOptResult, optionsRunning: boolean) =>
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          result={result}
+          optionsRunning={optionsRunning}
+          session={async () => undefined}
+          picks={{}}
+          onPicks={vi.fn()}
+          view={undefined}
+          onView={vi.fn()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+  const weaponsColumn = () =>
+    within(screen.getByRole('region', { name: 'Weapons' }))
+  const tickMore = /tick more in the run’s weapons/
+
+  it('says the weapons are still being ranked, not to tick more, while only the sets are in', () => {
+    inspect(ranked([], []), true)
+    expect(weaponsColumn().getByText('Ranking weapons…')).toBeTruthy()
+    expect(weaponsColumn().getByRole('progressbar')).toBeTruthy()
+    expect(screen.queryByText(tickMore)).toBeNull()
+    // (the sets ranked already)
+    expect(
+      within(
+        screen.getByRole('region', { name: 'Artifact sets' })
+      ).getAllByRole('button', { name: /Instructor/ }).length
+    ).toBeGreaterThan(0)
+  })
+  it('lists the weapons once ranked', () => {
+    inspect(
+      ranked(
+        [
+          { weaponId: 'w_wgs', value: 5_000_000 },
+          { weaponId: 'w_rain', value: 4_800_000 },
+        ],
+        ['Sandrone']
+      ),
+      false
+    )
+    expect(weaponsColumn().queryByText('Ranking weapons…')).toBeNull()
+    expect(weaponsColumn().getByText('Rainslasher')).toBeTruthy()
+    expect(screen.queryByText(tickMore)).toBeNull()
+  })
+  it('suggests ticking more weapons only when a finished ranking found none', () => {
+    inspect(ranked([], ['Sandrone']), false)
+    expect(weaponsColumn().getByText(tickMore)).toBeTruthy()
+  })
+  it('says the weapons were not ranked when the ranking stopped before them', () => {
+    inspect(ranked([], []), false)
+    expect(
+      weaponsColumn().getByText(
+        'Weapons not ranked: the ranking stopped before them.'
+      )
+    ).toBeTruthy()
+    expect(screen.queryByText(tickMore)).toBeNull()
+  })
 })
 
 // (player idea: a picture of the result shows who is not at level 90)

@@ -301,6 +301,13 @@ export function TeamOptInspector({
       : undefined
   const sets = withFoundBuild(setRows, found)
   const busy = !!pending || (!rankings && optionsRunning)
+  // (a run's sets are ranked before its weapons: its weapons can still be on their way, or never
+  // ranked when the ranking was stopped)
+  const weaponsRanked =
+    !none ||
+    !result.rankedMembers ||
+    result.rankedMembers.includes(characterKey)
+  const weaponsPending = !weaponsRanked && optionsRunning
   const changed = !!picks[characterKey]
   const shortfalls =
     (preview ?? view ?? result).after.shortfalls?.[characterKey] ?? []
@@ -308,6 +315,8 @@ export function TeamOptInspector({
   /** A ranking: each row is the team with that weapon (or set) on this member */
   const column = (kind: 'weapons' | 'sets') => {
     const options = kind === 'weapons' ? weapons : sets
+    const unranked = kind === 'weapons' && !weaponsRanked
+    const working = busy || (kind === 'weapons' && weaponsPending)
     return (
       <Box
         component="section"
@@ -352,7 +361,7 @@ export function TeamOptInspector({
         </Box>
         {/* (a thin line while the rankings update) */}
         <Box sx={{ height: 2, mb: 0.5 }}>
-          {busy && (
+          {working && (
             <LinearProgress
               aria-label={t(
                 'teamOpt.kqm.updatingRankings',
@@ -364,15 +373,22 @@ export function TeamOptInspector({
         </Box>
         {!options.length && !busy ? (
           <Typography sx={{ ...type.label, fontWeight: 400, px: 0.5, py: 1.5 }}>
-            {kind === 'weapons'
-              ? t(
-                  'teamOpt.inspect.noWeapons',
-                  'No other weapons were compared in this run: tick more in the run’s weapons.'
-                )
-              : t(
-                  'teamOpt.inspect.noSets',
-                  'No other artifact sets were compared in this run.'
-                )}
+            {unranked
+              ? weaponsPending
+                ? t('teamOpt.inspect.rankingWeapons', 'Ranking weapons…')
+                : t(
+                    'teamOpt.inspect.weaponsNotRanked',
+                    'Weapons not ranked: the ranking stopped before them.'
+                  )
+              : kind === 'weapons'
+                ? t(
+                    'teamOpt.inspect.noWeapons',
+                    'No other weapons were compared in this run: tick more in the run’s weapons.'
+                  )
+                : t(
+                    'teamOpt.inspect.noSets',
+                    'No other artifact sets were compared in this run.'
+                  )}
           </Typography>
         ) : (
           <Box
