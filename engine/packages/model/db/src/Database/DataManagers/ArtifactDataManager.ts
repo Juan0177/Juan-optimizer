@@ -11,7 +11,7 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, IGOOD, ISubstat } from '@genshin-optimizer/gi/good'
-import { parseArtifact, substatSchema } from '@genshin-optimizer/gi/good'
+import { parseArtifact } from '@genshin-optimizer/gi/good'
 import { coreStats } from '@genshin-optimizer/gi/stats'
 import {
   getMainStatDisplayValue,
@@ -22,6 +22,7 @@ import {
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
+import { GOSource } from '../exim'
 
 export interface ICachedArtifact extends IArtifact {
   id: string
@@ -171,6 +172,33 @@ export class ArtifactDataManager extends DataManager<
     super.clear()
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) plan.importAt(i)
+    const remCount = plan.prepareRemove()
+    for (let i = 0; i < remCount; i++) plan.removeAt(i)
+    plan.finish()
+  }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) {
+      plan.importAt(i)
+      if (onStep) await onStep(i + 1, plan.importCount)
+    }
+    const remCount = plan.prepareRemove()
+    for (let i = 0; i < remCount; i++) {
+      plan.removeAt(i)
+      if (onStep && (i & 63) === 63)
+        await onStep(plan.importCount, plan.importCount)
+    }
+    plan.finish()
+  }
+  private prepareImportGOOD(good: IGOOD & IGO, result: ImportResult) {
     result.artifacts.beforeMerge = this.values.length
 
     // Match artifacts for counter, metadata, and locations
@@ -178,94 +206,133 @@ export class ArtifactDataManager extends DataManager<
 
     if (!Array.isArray(artifacts) || !artifacts.length) {
       result.artifacts.notInImport = this.values.length
-      return
+      return undefined
     }
 
+    const keepIds = result.source === GOSource
     const takenIds = new Set(this.keys)
-    artifacts.forEach((a) => {
-      const id = (a as ICachedArtifact).id
-      if (!id) return
-      takenIds.add(id)
-    })
+    if (keepIds) {
+      artifacts.forEach((a) => {
+        const id = (a as Partial<ICachedArtifact> | null | undefined)?.id
+        if (typeof id !== 'string' || !id) return
+        takenIds.add(id)
+      })
+    }
 
     result.artifacts.import = artifacts.length
-    const idsToRemove = new Set(this.values.map((a) => a.id))
-    const hasEquipment = artifacts.some((a) => a.location)
-    const hasLock = artifacts.some((a) => a.lock)
-    artifacts.forEach((a): void => {
-      const art = this.validate(a)
-      if (!art) {
-        result.artifacts.invalid.push(a)
-        return
-      }
-
-      let importArt = art
-      let importId: string | undefined = (a as ICachedArtifact).id
-      let foundDupOrUpgrade = false
+    const dupBucketKey = (
+      a: Pick<IArtifact, 'setKey' | 'rarity' | 'slotKey' | 'mainStatKey'>
+    ) => `${a.setKey}|${a.rarity}|${a.slotKey}|${a.mainStatKey}`
+    const idsToRemove = new Set<string>()
+    const buckets = new Map<string, Set<string>>()
+    for (const a of this.values) {
+      idsToRemove.add(a.id)
       if (!result.ignoreDups) {
-        const { duplicated, upgraded } = this.findDups(
-          art,
-          Array.from(idsToRemove)
-        )
-        if (duplicated[0] || upgraded[0]) {
-          foundDupOrUpgrade = true
-          // Favor upgrades with the same location, else use 1st dupe
-          let [match, isUpgrade] =
-            hasEquipment &&
-            art.location &&
-            upgraded[0]?.location === art.location
-              ? [upgraded[0], true]
-              : duplicated[0]
-                ? [duplicated[0], false]
-                : [upgraded[0], true]
-          if (importId) {
-            // favor exact id matches
-            const up = upgraded.find((a) => a.id === importId)
-            if (up) [match, isUpgrade] = [up, true]
-            const dup = duplicated.find((a) => a.id === importId)
-            if (dup) [match, isUpgrade] = [dup, false]
-          }
-          isUpgrade
-            ? result.artifacts.upgraded.push(art)
-            : result.artifacts.unchanged.push(art)
-          idsToRemove.delete(match.id)
-
-          //Imported artifact will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
-          this.remove(match.id, false) // Do not notify, since this is a "replacement"
-          if (!importId) importId = match.id // always resolve some id
-          importArt = {
-            ...art,
-            location: hasEquipment ? art.location : match.location,
-            // Preserve existing lock state for artifacts reported as unlocked or when the scanner doesn't detect locks ("lock": false JSON)
-            lock: hasLock ? art.lock : match.lock,
-          }
-        }
+        const bk = dupBucketKey(a)
+        let bucket = buckets.get(bk)
+        if (!bucket) buckets.set(bk, (bucket = new Set()))
+        bucket.add(a.id)
       }
-      if (importId) {
-        if (this.get(importId)) {
-          // `importid` already in use, get a new id
-          const newId = this.generateKey(takenIds)
-          takenIds.add(newId)
-          if (this.changeId(importId, newId)) {
-            // Sync the id in `idsToRemove` due to the `changeId`
-            if (idsToRemove.has(importId)) {
-              idsToRemove.delete(importId)
-              idsToRemove.add(newId)
+    }
+    const hasEquipment = artifacts.some((a) => a?.location)
+    const hasLock = artifacts.some((a) => a?.lock)
+    let idtoRemoveArr: string[] = []
+
+    return {
+      importCount: artifacts.length,
+      importAt: (i: number) => {
+        const a = artifacts[i]
+        const art = this.validate(a)
+        if (!art) {
+          result.artifacts.invalid.push(a)
+          return
+        }
+
+        let importArt = art
+        const rawId = (a as Partial<ICachedArtifact>).id
+        let importId: string | undefined =
+          keepIds && typeof rawId === 'string' && rawId ? rawId : undefined
+        let foundDupOrUpgrade = false
+        if (!result.ignoreDups) {
+          const bucket = buckets.get(dupBucketKey(art))
+          const { duplicated, upgraded } = bucket?.size
+            ? this.findDups(art, Array.from(bucket))
+            : { duplicated: [], upgraded: [] }
+          if (duplicated[0] || upgraded[0]) {
+            foundDupOrUpgrade = true
+            // Favor upgrades with the same location, else use 1st dupe
+            let [match, isUpgrade] =
+              hasEquipment &&
+              art.location &&
+              upgraded[0]?.location === art.location
+                ? [upgraded[0], true]
+                : duplicated[0]
+                  ? [duplicated[0], false]
+                  : [upgraded[0], true]
+            if (importId) {
+              // favor exact id matches
+              const up = upgraded.find((item) => item.id === importId)
+              if (up) [match, isUpgrade] = [up, true]
+              const dup = duplicated.find((item) => item.id === importId)
+              if (dup) [match, isUpgrade] = [dup, false]
+            }
+            isUpgrade
+              ? result.artifacts.upgraded.push(art)
+              : result.artifacts.unchanged.push(art)
+            idsToRemove.delete(match.id)
+            buckets.get(dupBucketKey(match))?.delete(match.id)
+
+            //Imported artifact will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
+            this.remove(match.id, false) // Do not notify, since this is a "replacement"
+            if (!importId) importId = match.id // always resolve some id
+            importArt = {
+              ...art,
+              location: hasEquipment ? art.location : match.location,
+              // Preserve existing lock state for artifacts reported as unlocked or when the scanner doesn't detect locks ("lock": false JSON)
+              lock: hasLock ? art.lock : match.lock,
             }
           }
         }
-      } else {
-        importId = this.generateKey(takenIds)
-        takenIds.add(importId)
-      }
-      this.set(importId, importArt, !foundDupOrUpgrade)
-    })
-    const idtoRemoveArr = Array.from(idsToRemove)
-    if (result.keepWepArtiNotInImport || result.ignoreDups)
-      result.artifacts.notInImport = idtoRemoveArr.length
-    else idtoRemoveArr.forEach((k) => this.remove(k))
-
-    this.database.weapons.ensureEquipments()
+        if (importId) {
+          const existing = this.get(importId)
+          if (existing) {
+            // `importid` already in use, get a new id
+            const newId = this.generateKey(takenIds)
+            takenIds.add(newId)
+            if (this.changeId(importId, newId)) {
+              // Sync the id in `idsToRemove` due to the `changeId`
+              if (idsToRemove.has(importId)) {
+                idsToRemove.delete(importId)
+                idsToRemove.add(newId)
+                const b = buckets.get(dupBucketKey(existing))
+                if (b) {
+                  b.delete(importId)
+                  b.add(newId)
+                }
+              }
+            }
+          }
+        } else {
+          importId = this.generateKey(takenIds)
+          takenIds.add(importId)
+        }
+        this.setValidated(importId, importArt, !foundDupOrUpgrade)
+      },
+      prepareRemove: () => {
+        idtoRemoveArr = Array.from(idsToRemove)
+        if (result.keepWepArtiNotInImport || result.ignoreDups) {
+          result.artifacts.notInImport = idtoRemoveArr.length
+          return 0
+        }
+        return idtoRemoveArr.length
+      },
+      removeAt: (i: number) => {
+        this.remove(idtoRemoveArr[i])
+      },
+      finish: () => {
+        this.database.weapons.ensureEquipments()
+      },
+    }
   }
   findDups(
     editorArt: IArtifact,
@@ -557,20 +624,16 @@ function defSub(): ISubstat {
 }
 
 function parseSubstats(
-  obj: unknown,
+  items: ISubstat[] | undefined,
   rarity: ArtifactRarity,
   allowZeroSub = false
 ): ISubstat[] {
-  if (!obj || !Array.isArray(obj)) {
+  if (!items || !Array.isArray(items)) {
     return Array.from({ length: 4 }, () => defSub())
   }
 
-  const substats = obj.slice(0, 4).map((item): ISubstat => {
-    const result = substatSchema.safeParse(item)
-    if (!result.success) return defSub()
-
-    const { key, value: rawValue, initialValue } = result.data
-
+  const substats = items.slice(0, 4).map((item): ISubstat => {
+    const { key, value: rawValue, initialValue } = item
     if (!key) return { key: '', value: 0 }
 
     let value = key.endsWith('_')

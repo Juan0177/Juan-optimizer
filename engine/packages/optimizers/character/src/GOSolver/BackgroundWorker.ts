@@ -36,7 +36,7 @@ function handle(data: WorkerCommand) {
       // minimums (like ER/CR): takes <1 ms instead of hundreds of ms evaluating a huge
       // team-damage floor per artifact, while still eliminating ER-impossible artifacts.
       // Smaller GPU sweeps run faster without range pruning at all.
-      const builds = countBuilds(problem.arts)
+      const builds = data.waitForCPU ? countBuilds(problem.arts) : 0
       const gpuFirst =
         !!data.waitForCPU &&
         builds >= (data.gpuMinTotal ?? Number.POSITIVE_INFINITY)
@@ -45,13 +45,14 @@ function handle(data: WorkerCommand) {
         gpuFirst ? (builds >= 5e8 ? 'minimums' : false) : true
       )
       prepared.plot = plotConfigFor(prepared)
-      postMessage({
-        resultType: 'prepared',
-        run,
-        setup: prepared,
-        plot: prepared.plot,
-        fullTotal: countBuilds(prepared.arts),
-      })
+      if (data.waitForCPU)
+        postMessage({
+          resultType: 'prepared',
+          run,
+          setup: prepared,
+          plot: prepared.plot,
+          fullTotal: countBuilds(prepared.arts),
+        })
       const thisRun = run
       /**
        * The CPU's work: a small problem is solved right away, else its items are listed and
@@ -61,7 +62,9 @@ function handle(data: WorkerCommand) {
         const { plot } = setup
         const { items, total } = initialItems(setup.arts, problem.exclusion)
         if (total <= localMax) {
-          const local = solveLocal(setup, problem.exclusion)
+          const local = solveLocal(setup, problem.exclusion, {
+            listed: { items, total },
+          })
           postMessage({
             resultType: 'ready',
             run: thisRun,
@@ -108,6 +111,9 @@ function handle(data: WorkerCommand) {
       }
       break
     }
+    case 'discard':
+      if (data.run === run) prepareCPU = undefined
+      break
     case 'proceed':
       if (data.run === run) prepareCPU?.()
       break

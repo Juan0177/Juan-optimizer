@@ -21,6 +21,7 @@ export interface ICachedWeapon extends IWeapon {
 
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
+import { GOSource } from '../exim'
 import { initialCharacter } from './CharacterDataManager'
 
 export class WeaponDataManager extends DataManager<
@@ -139,6 +140,33 @@ export class WeaponDataManager extends DataManager<
     return deletedWeapon
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) plan.importAt(i)
+    const remCount = plan.prepareRemove()
+    for (let i = 0; i < remCount; i++) plan.removeAt(i)
+    plan.finish()
+  }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ) {
+    const plan = this.prepareImportGOOD(good, result)
+    if (!plan) return
+    for (let i = 0; i < plan.importCount; i++) {
+      plan.importAt(i)
+      if (onStep) await onStep(i + 1, plan.importCount)
+    }
+    const remCount = plan.prepareRemove()
+    for (let i = 0; i < remCount; i++) {
+      plan.removeAt(i)
+      if (onStep && (i & 63) === 63)
+        await onStep(plan.importCount, plan.importCount)
+    }
+    plan.finish()
+  }
+  private prepareImportGOOD(good: IGOOD & IGO, result: ImportResult) {
     result.weapons.beforeMerge = this.values.length
 
     // Match weapons for counter, metadata, and locations.
@@ -146,96 +174,129 @@ export class WeaponDataManager extends DataManager<
 
     if (!Array.isArray(weapons) || !weapons.length) {
       result.weapons.notInImport = this.values.length
-      return
+      return undefined
     }
 
+    const keepIds = result.source === GOSource
     const takenIds = new Set(this.keys)
-    weapons.forEach((a) => {
-      const id = (a as ICachedWeapon).id
-      if (!id) return
-      takenIds.add(id)
-    })
+    if (keepIds) {
+      weapons.forEach((a) => {
+        const id = (a as Partial<ICachedWeapon> | null | undefined)?.id
+        if (typeof id !== 'string' || !id) return
+        takenIds.add(id)
+      })
+    }
 
     result.weapons.import = weapons.length
-    const idsToRemove = new Set(this.values.map((w) => w.id))
-    const hasEquipment = weapons.some((w) => w.location)
-    weapons.forEach((w): void => {
-      const weapon = this.validate(w)
-      if (!weapon) {
-        result.weapons.invalid.push(w)
-        return
-      }
-
-      let importWeapon = weapon
-      let importId: string | undefined = (w as ICachedWeapon).id
-      let foundDupOrUpgrade = false
+    const idsToRemove = new Set<string>()
+    const bucketsByKey = new Map<WeaponKey, Set<string>>()
+    for (const w of this.values) {
+      idsToRemove.add(w.id)
       if (!result.ignoreDups) {
-        const { duplicated, upgraded } = this.findDups(
-          weapon,
-          Array.from(idsToRemove)
-        )
-        if (duplicated[0] || upgraded[0]) {
-          foundDupOrUpgrade = true
-          // Favor upgrades with the same location, else use 1st dupe
-          let [match, isUpgrade] =
-            hasEquipment &&
-            weapon.location &&
-            upgraded[0]?.location === weapon.location
-              ? [upgraded[0], true]
-              : duplicated[0]
-                ? [duplicated[0], false]
-                : [upgraded[0], true]
-          if (importId) {
-            // favor exact id matches
-            const up = upgraded.find((w) => w.id === importId)
-            if (up) [match, isUpgrade] = [up, true]
-            const dup = duplicated.find((w) => w.id === importId)
-            if (dup) [match, isUpgrade] = [dup, false]
-          }
-          isUpgrade
-            ? result.weapons.upgraded.push(weapon)
-            : result.weapons.unchanged.push(weapon)
-          idsToRemove.delete(match.id)
-
-          //Imported weapon will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
-          super.remove(match.id, false) // Do not notify, since this is a "replacement". Also use super to bypass the equipment check
-          if (!importId) importId = match.id // always resolve some id
-          importWeapon = {
-            ...weapon,
-            location: hasEquipment ? weapon.location : match.location,
-          }
-        }
+        let bucket = bucketsByKey.get(w.key)
+        if (!bucket) bucketsByKey.set(w.key, (bucket = new Set()))
+        bucket.add(w.id)
       }
-      if (importId) {
-        if (this.get(importId)) {
-          // `importid` already in use, get a new id
-          const newId = this.generateKey(takenIds)
-          takenIds.add(newId)
-          if (this.changeId(importId, newId)) {
-            // Sync the id in `idsToRemove` due to the `changeId`
-            if (idsToRemove.has(importId)) {
-              idsToRemove.delete(importId)
-              idsToRemove.add(newId)
+    }
+    const hasEquipment = weapons.some((w) => w?.location)
+    let idtoRemoveArr: string[] = []
+
+    return {
+      importCount: weapons.length,
+      importAt: (i: number) => {
+        const w = weapons[i]
+        const weapon = this.validate(w)
+        if (!weapon) {
+          result.weapons.invalid.push(w)
+          return
+        }
+
+        let importWeapon = weapon
+        const rawId = (w as Partial<ICachedWeapon>).id
+        let importId: string | undefined =
+          keepIds && typeof rawId === 'string' && rawId ? rawId : undefined
+        let foundDupOrUpgrade = false
+        if (!result.ignoreDups) {
+          const bucket = bucketsByKey.get(weapon.key)
+          const { duplicated, upgraded } = bucket?.size
+            ? this.findDups(weapon, Array.from(bucket))
+            : { duplicated: [], upgraded: [] }
+          if (duplicated[0] || upgraded[0]) {
+            foundDupOrUpgrade = true
+            // Favor upgrades with the same location, else use 1st dupe
+            let [match, isUpgrade] =
+              hasEquipment &&
+              weapon.location &&
+              upgraded[0]?.location === weapon.location
+                ? [upgraded[0], true]
+                : duplicated[0]
+                  ? [duplicated[0], false]
+                  : [upgraded[0], true]
+            if (importId) {
+              // favor exact id matches
+              const up = upgraded.find((item) => item.id === importId)
+              if (up) [match, isUpgrade] = [up, true]
+              const dup = duplicated.find((item) => item.id === importId)
+              if (dup) [match, isUpgrade] = [dup, false]
+            }
+            isUpgrade
+              ? result.weapons.upgraded.push(weapon)
+              : result.weapons.unchanged.push(weapon)
+            idsToRemove.delete(match.id)
+            bucketsByKey.get(match.key)?.delete(match.id)
+
+            //Imported weapon will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
+            super.remove(match.id, false) // Do not notify, since this is a "replacement". Also use super to bypass the equipment check
+            if (!importId) importId = match.id // always resolve some id
+            importWeapon = {
+              ...weapon,
+              location: hasEquipment ? weapon.location : match.location,
             }
           }
         }
-        this.set(importId, importWeapon, !foundDupOrUpgrade)
-      } else {
-        importId = this.generateKey(takenIds)
-        takenIds.add(importId)
-      }
-      this.set(importId, importWeapon, !foundDupOrUpgrade)
-    })
-
-    // Shouldn't remove Somnia's signature
-    const idtoRemoveArr = Array.from(idsToRemove).filter(
-      (id) => this.get(id)?.key !== 'QuantumCatalyst'
-    )
-    if (result.keepWepArtiNotInImport || result.ignoreDups)
-      result.weapons.notInImport = idtoRemoveArr.length
-    else idtoRemoveArr.forEach((k) => this.remove(k))
-
-    this.database.weapons.ensureEquipments()
+        if (importId) {
+          const existing = this.get(importId)
+          if (existing) {
+            // `importid` already in use, get a new id
+            const newId = this.generateKey(takenIds)
+            takenIds.add(newId)
+            if (this.changeId(importId, newId)) {
+              // Sync the id in `idsToRemove` due to the `changeId`
+              if (idsToRemove.has(importId)) {
+                idsToRemove.delete(importId)
+                idsToRemove.add(newId)
+                const b = bucketsByKey.get(existing.key)
+                if (b) {
+                  b.delete(importId)
+                  b.add(newId)
+                }
+              }
+            }
+          }
+        } else {
+          importId = this.generateKey(takenIds)
+          takenIds.add(importId)
+        }
+        this.setValidated(importId, importWeapon, !foundDupOrUpgrade)
+      },
+      prepareRemove: () => {
+        // Shouldn't remove Somnia's signature
+        idtoRemoveArr = Array.from(idsToRemove).filter(
+          (id) => this.get(id)?.key !== 'QuantumCatalyst'
+        )
+        if (result.keepWepArtiNotInImport || result.ignoreDups) {
+          result.weapons.notInImport = idtoRemoveArr.length
+          return 0
+        }
+        return idtoRemoveArr.length
+      },
+      removeAt: (i: number) => {
+        this.remove(idtoRemoveArr[i])
+      },
+      finish: () => {
+        this.database.weapons.ensureEquipments()
+      },
+    }
   }
 
   findDups(

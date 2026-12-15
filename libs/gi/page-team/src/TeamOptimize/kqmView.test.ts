@@ -11,7 +11,34 @@ import {
   kqmRotationUpdate,
   kqmRotationView,
   kqmRunKey,
+  rotationTimeReadout,
 } from './useTeamOpt'
+
+it('shows the duration used for DPS only while the played result is current', () => {
+  const replay = {
+    writtenRotation: {
+      text: 'YumemizukiMizuki E W8 Q?',
+      names: [],
+      opener: '',
+      timing: { edits: {} },
+      frameData: {},
+    },
+    rotationTime: 18.2,
+  }
+  expect(rotationTimeReadout(18.1, replay)).toEqual({
+    value: 18.2,
+    played: true,
+  })
+  expect(rotationTimeReadout(18.1, undefined, 20)).toEqual({
+    value: 20,
+    played: true,
+  })
+  for (const result of [undefined, { rotationTime: 18.2 }])
+    expect(rotationTimeReadout(18.1, result)).toEqual({
+      value: 18.1,
+      played: false,
+    })
+})
 
 describe("the KQM tab's own settings", () => {
   it('keeps its own rotation length, extra buffs and on-field member apart from Team optimize', () => {

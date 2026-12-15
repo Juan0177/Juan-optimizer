@@ -52,7 +52,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { KeyboardEvent, ReactNode } from 'react'
-import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mainStatLabel } from './format'
 import { LockOption, SHORT_STAT } from './KqmWeaponLock'
@@ -121,7 +121,7 @@ export function KqmMemberLock({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [tab, setTab] = useState<LockTab>('weapons')
   const [search, setSearch] = useState('')
-  const query = useDeferredValue(search).trim().toLocaleLowerCase()
+  const query = search.trim().toLocaleLowerCase()
   const listId = useId()
   const lockedWeapons = useMemo(
     () => kqmLockedWeapons(characterKey, kqm) ?? [],
@@ -372,7 +372,8 @@ export function KqmMemberLock({
           sx: {
             width: 360,
             maxWidth: 'calc(100vw - 24px)',
-            maxHeight: 'min(500px, calc(100vh - 32px))',
+            height: 'min(500px, calc(100dvh - 32px))',
+            maxHeight: 'calc(100vh - 32px)',
             display: 'flex',
             flexDirection: 'column',
             bgcolor: tokens.raised,
@@ -408,6 +409,26 @@ export function KqmMemberLock({
                   role="tab"
                   aria-selected={selected}
                   aria-controls={listId}
+                  tabIndex={selected ? 0 : -1}
+                  onKeyDown={(event) => {
+                    if (
+                      !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(
+                        event.key
+                      )
+                    )
+                      return
+                    event.preventDefault()
+                    const index =
+                      event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? 1
+                          : Number(tab === tabs[0].value)
+                    if (tabs[index].value !== tab) {
+                      setTab(tabs[index].value)
+                      setSearch('')
+                    }
+                  }}
                   onClick={() => {
                     setTab(option.value)
                     setSearch('')
@@ -648,23 +669,25 @@ function useListCursor(
         ?.scrollIntoView?.({ block: 'nearest' })
   }, [active, listId])
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!options.length) return
+    if (e.nativeEvent.isComposing || !options.length) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const step = e.key === 'ArrowDown' ? 1 : -1
       let i = active < 0 ? (step > 0 ? -1 : 0) : active
       for (let n = 0; n < options.length; n++) {
         i = (i + step + options.length) % options.length
-        if (!options[i].disabled) break
+        if (!options[i].disabled) {
+          setActive(i)
+          break
+        }
       }
-      setActive(i)
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const index = active >= 0 ? active : 0
       if (options[index] && !options[index].disabled) onPick(index)
     }
   }
-  return { active, setActive, onKeyDown }
+  return { active, onKeyDown }
 }
 
 function GroupHeader({ label, count }: { label: string; count: number }) {
@@ -814,11 +837,8 @@ function WeaponsTab({
     if (key) onToggle(key)
     else if (locked.length) onAny()
   }
-  const { active, setActive, onKeyDown } = useListCursor(
-    query,
-    options,
-    listId,
-    (index) => pick(options[index].key)
+  const { active, onKeyDown } = useListCursor(query, options, listId, (index) =>
+    pick(options[index].key)
   )
   const weaponType = getCharWeaponType(characterKey)
   return (
@@ -904,7 +924,6 @@ function WeaponsTab({
           <LockOption
             id={`${listId}-0`}
             active={active === 0}
-            onHover={() => setActive(0)}
             selected={!locked.length}
             onClick={() => pick(undefined)}
             icon={
@@ -939,7 +958,6 @@ function WeaponsTab({
                   multi
                   id={`${listId}-${index}`}
                   active={active === index}
-                  onHover={() => setActive(index)}
                   selected={chosen.has(w.key)}
                   disabled={!!holder}
                   dim={unticked}
@@ -1122,11 +1140,8 @@ function SetsTab({
     if (key) onToggle(key)
     else if (locked.length) onAny()
   }
-  const { active, setActive, onKeyDown } = useListCursor(
-    query,
-    options,
-    listId,
-    (index) => pick(options[index].key)
+  const { active, onKeyDown } = useListCursor(query, options, listId, (index) =>
+    pick(options[index].key)
   )
   return (
     <>
@@ -1208,7 +1223,6 @@ function SetsTab({
           <LockOption
             id={`${listId}-0`}
             active={active === 0}
-            onHover={() => setActive(0)}
             selected={!locked.length}
             onClick={() => pick(undefined)}
             icon={
@@ -1240,7 +1254,6 @@ function SetsTab({
                   multi
                   id={`${listId}-${index}`}
                   active={active === index}
-                  onHover={() => setActive(index)}
                   selected={chosen.has(key)}
                   dim={unticked}
                   hint={

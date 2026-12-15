@@ -19,6 +19,7 @@ import {
 } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { TEAM_GPU_MIN_TOTAL } from './searchSizes'
+import { createSolveCoverage } from './solveCoverage'
 import type { TeamOptSetRanker, TeamOptSolver, TeamOptStep } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 
@@ -54,18 +55,14 @@ const ALL_COUNTS = 0x3f // 0..5 pieces
  * Build a reusable GPU set ranker for one `(member, weapon)` problem: compiles one shader and
  * evaluates every 4pc set and 2pc+2pc pair by updating only the tiny set-rule masks and slot rows.
  */
-async function buildGpuSetRanker(
-  input: {
-    arts: ICachedArtifact[]
-    objective: OptProblemInput['optimizationTarget']
-    constraints: OptProblemInput['constraints']
-    exclusion: ArtSetExclusion
-    mainStatAssumptionLevel: number
-    background?: boolean
-  },
-  activeGpu: Set<GPUSolver>
-): Promise<TeamOptSetRanker | undefined> {
-  if (!optimizerGpuSupported()) return undefined
+async function buildGpuSetRanker(input: {
+  arts: ICachedArtifact[]
+  objective: OptProblemInput['optimizationTarget']
+  constraints: OptProblemInput['constraints']
+  exclusion: ArtSetExclusion
+  mainStatAssumptionLevel: number
+  background?: boolean
+}): Promise<TeamOptSetRanker | undefined> {
   const problem: OptProblemInput = {
     arts: compactArtifacts(input.arts, input.mainStatAssumptionLevel, false),
     optimizationTarget: input.objective,
@@ -81,7 +78,6 @@ async function buildGpuSetRanker(
     forceRules: true,
   })
   if (!gpu) return undefined
-  activeGpu.add(gpu)
 
   const mins = setup.constraints
     .filter((c) => c.min > Number.NEGATIVE_INFINITY)
@@ -244,10 +240,7 @@ async function buildGpuSetRanker(
         forbidPairs,
       })
     },
-    destroy: () => {
-      activeGpu.delete(gpu)
-      gpu.destroy()
-    },
+    destroy: () => gpu.destroy(),
   }
 }
 
@@ -264,66 +257,91 @@ export function teamOptSolver(
   { responsive = false, lowImpact = false } = {}
 ): TeamOptSolver {
   const running = new Set<GOSolver>()
-  const activeGpu = new Set<GPUSolver>()
-  const stopAll = () => {
-    for (const solver of running) solver.cancel(new TeamOptCancelled())
-    for (const gpu of activeGpu) gpu.destroy()
-    activeGpu.clear()
-  }
+  const activeRankers = new Set<TeamOptSetRanker>()
+  let creatingRankers = 0
   const inWorker = typeof document === 'undefined'
   const cores = globalThis.navigator?.hardwareConcurrency || 8
-  const solverFn: TeamOptSolver = async ({
-    arts,
-    objective,
-    constraints,
-    exclusion,
-    mainStatAssumptionLevel,
-    topN = 1,
-    onWork,
-    background,
-  }) => {
-    const problem: OptProblemInput = {
-      arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
-      optimizationTarget: objective,
+  const limit = Math.max(
+    1,
+    Math.min(
+      Math.floor(maxWorkers) || 1,
+      cores - (inWorker ? 2 : 1),
+      lowImpact ? 1 : !inWorker && responsive ? 4 : cores
+    )
+  )
+  const backgroundLimit = Math.min(limit, inWorker ? 4 : 2)
+  // Reserve one lead first. Only CPU jobs that actually split consume helper slots.
+  let used = 0
+  let generation = 0
+  const waiting: { limit: number; start: () => void; cancel: () => void }[] = []
+  const release = (count: number) => {
+    used -= count
+    while (waiting.length && used < waiting[0].limit) {
+      used++
+      waiting.shift()!.start()
+    }
+  }
+  const clearWhenIdle = () => {
+    if (!used && !creatingRankers && !activeRankers.size) onSolver(undefined)
+  }
+  const stopAll = () => {
+    generation++
+    for (const job of waiting.splice(0)) job.cancel()
+    for (const solver of running) solver.cancel(new TeamOptCancelled())
+    for (const ranker of activeRankers) ranker.destroy()
+  }
+  const coverage = createSolveCoverage()
+  const solverFn: TeamOptSolver = async (input) => {
+    const {
+      arts,
+      objective,
       constraints,
       exclusion,
-      topN,
-    }
-    const shown = !running.size
-    const counters = shown ? Object.assign(status, initStatus()) : initStatus()
-    // When running off the page thread in a worker, foreground solves can use full CPU workers
-    // (leaving 2 cores for the browser compositor/GPU process) and double-buffered GPU slices.
-    // On the page thread (fallback) or during post-result background rankings, stay gentle.
-    const fgThreads = lowImpact
-      ? 1
-      : inWorker
-        ? Math.min(maxWorkers, Math.max(1, cores - 2))
-        : responsive
-          ? Math.min(maxWorkers, 4)
-          : maxWorkers
-    const bgThreads = lowImpact
-      ? 1
-      : inWorker
-        ? Math.min(fgThreads, 4)
-        : Math.min(fgThreads, 2)
-    const solver = new GOSolver(
-      problem,
-      counters,
-      // (one running beside another shares the cores, should the CPU take it)
-      background
-        ? bgThreads
-        : shown
-          ? fgThreads
-          : Math.max(1, Math.floor(fgThreads / 2)),
-      {
+      mainStatAssumptionLevel,
+      topN = 1,
+      onWork,
+      background,
+    } = input
+    const ticket = generation
+    const cap = background ? backgroundLimit : limit
+    if (used < cap) used++
+    else
+      await new Promise<void>((resolve, reject) => {
+        waiting.push({
+          limit: cap,
+          start: resolve,
+          cancel: () => reject(new TeamOptCancelled()),
+        })
+      })
+    let held = 1
+    let solver: GOSolver | undefined
+    try {
+      if (ticket !== generation) throw new TeamOptCancelled()
+      const problem: OptProblemInput = {
+        arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
+        optimizationTarget: objective,
+        constraints,
+        exclusion,
+        topN,
+      }
+      const shown = !running.size
+      const counters = shown
+        ? Object.assign(status, initStatus())
+        : initStatus()
+      solver = new GOSolver(problem, counters, cap, {
+        coverage: optimizerGpuSupported() ? coverage(input) : undefined,
+        claimHelpers(requested) {
+          const count = Math.max(0, Math.min(requested, cap - used))
+          used += count
+          held += count
+          return count
+        },
         gpu: true,
         gpuMinTotal: TEAM_GPU_MIN_TOTAL,
         background: inWorker ? !!background : responsive || !!background,
-      }
-    )
-    running.add(solver)
-    onSolver(stopAll)
-    try {
+      })
+      running.add(solver)
+      onSolver(stopAll)
       const results = await solver.solve()
       onWork?.({
         tested: counters.tested,
@@ -348,11 +366,40 @@ export function teamOptSolver(
         }
       )
     } finally {
-      running.delete(solver)
-      if (!running.size && !activeGpu.size) onSolver(undefined)
-      solver.cancel()
+      if (solver) {
+        running.delete(solver)
+        solver.cancel()
+      }
+      release(held)
+      clearWhenIdle()
     }
   }
-  solverFn.createSetRanker = (input) => buildGpuSetRanker(input, activeGpu)
+  solverFn.createSetRanker = async (input) => {
+    if (!optimizerGpuSupported()) return undefined
+    const ticket = generation
+    creatingRankers++
+    onSolver(stopAll)
+    try {
+      const gpu = await buildGpuSetRanker(input)
+      if (ticket !== generation) {
+        gpu?.destroy()
+        throw new TeamOptCancelled()
+      }
+      if (!gpu) return undefined
+      const ranker: TeamOptSetRanker = {
+        ...gpu,
+        destroy() {
+          if (!activeRankers.delete(ranker)) return
+          gpu.destroy()
+          clearWhenIdle()
+        },
+      }
+      activeRankers.add(ranker)
+      return ranker
+    } finally {
+      creatingRankers--
+      clearWhenIdle()
+    }
+  }
   return solverFn
 }

@@ -410,20 +410,29 @@ export function kqmBackgroundReplayOf(
   teamOpt: TeamOpt,
   /** A rotation not saved yet (the writer's draft); absent: the tab's saved one */
   // (juanlab: Partial, KQM Compare's team B sets only what its rotation has)
-  draft?: Partial<
-    Pick<
-      ReturnType<typeof kqmRotationReplayOptions>,
-      'text' | 'opener' | 'timing' | 'frameData'
-    >
-  >,
+  draft?:
+    | string
+    | Partial<
+        Pick<
+          ReturnType<typeof kqmRotationReplayOptions>,
+          'text' | 'opener' | 'timing' | 'frameData'
+        >
+      >,
   shareBuilders = false
 ) {
   try {
     const options = {
       ...kqmRotationReplayOptions(
-        kqmReplayArgs(database, gender, i18n, teamId, teamOpt)
+        kqmReplayArgs(
+          database,
+          gender,
+          i18n,
+          teamId,
+          teamOpt,
+          typeof draft === 'string' ? draft : undefined
+        )
       ),
-      ...draft,
+      ...(typeof draft === 'object' && draft),
     }
     return options.text.trim()
       ? backgroundKqmReplay(options, shareBuilders)
@@ -617,7 +626,6 @@ export function useKqmRun(teamId: string) {
     runState(database, teamId)
   )
   const activeRoster = teamRoster(database, teamId)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a roster change also invalidates the mounted result
   useEffect(() => {
     setState(runState(database, teamId))
     return subscribeRun(key, () => {

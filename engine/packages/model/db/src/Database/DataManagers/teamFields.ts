@@ -50,3 +50,31 @@ export function validateVersionCons(
   )
   return Object.keys(cons).length ? cons : undefined
 }
+
+/** True when a team changed in fields other than `lastEdit` and `rotationDocuments`. */
+export function hasTeamContentChanged(
+  previous: Team & { id?: string },
+  validated: Team
+): boolean {
+  const {
+    lastEdit: _prevEdit,
+    id: _id,
+    rotationDocuments: _prevDocs,
+    teamOpt: beforeTeamOpt,
+    ...beforeRest
+  } = previous
+  const {
+    lastEdit: _nextEdit,
+    rotationDocuments: _nextDocs,
+    teamOpt: afterTeamOpt,
+    ...afterRest
+  } = validated
+  const sameTeamOpt =
+    beforeTeamOpt === afterTeamOpt ||
+    (beforeTeamOpt !== undefined &&
+      afterTeamOpt !== undefined &&
+      JSON.stringify(beforeTeamOpt) === JSON.stringify(afterTeamOpt))
+  return (
+    !sameTeamOpt || JSON.stringify(beforeRest) !== JSON.stringify(afterRest)
+  )
+}

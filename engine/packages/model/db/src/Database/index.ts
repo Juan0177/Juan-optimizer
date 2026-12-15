@@ -147,10 +147,20 @@ export {
 
 import { ArtCharDatabase } from './ArtCharDatabase'
 import type {
+  ImportGOODOptions,
+  ImportProgress,
+  ImportProgressStage,
   ImportResult,
   ImportResultCounter,
   MergeResultCounter,
 } from './exim'
 
-export type { ImportResult, ImportResultCounter, MergeResultCounter }
+export type {
+  ImportGOODOptions,
+  ImportProgress,
+  ImportProgressStage,
+  ImportResult,
+  ImportResultCounter,
+  MergeResultCounter,
+}
 export { ArtCharDatabase }

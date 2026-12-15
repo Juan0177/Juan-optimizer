@@ -157,4 +157,14 @@ export class BuildDataManager extends DataManager<
 
     super.importGOOD(good, result)
   }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ): Promise<void> {
+    result.builds.beforeImport = this.entries.length
+    const builds = good[this.dataKey]
+    if (builds && Array.isArray(builds)) result.builds.import = builds.length
+    await super.importGOODAsync(good, result, onStep)
+  }
 }

@@ -17,6 +17,8 @@ export function useCurrentEvaluation(
   teamId: string,
   teamOpt: TeamOpt,
   teamData: TeamData | undefined,
+  requirementsKey: string,
+  inputsKey: string,
   /** States every attack gets, as a run sets them (Wolf's Gravestone's uptime) */
   attackStates?: readonly RunAttackState[]
 ) {
@@ -29,18 +31,24 @@ export function useCurrentEvaluation(
   // (evaluated again only when what it reads changes: not for a weapon ticked in Weapons)
   const latestTeamOpt = useRef(teamOpt)
   latestTeamOpt.current = teamOpt
+  const enabled = !!teamData
   const readKey = useMemo(
     () =>
+      enabled &&
       JSON.stringify([
         teamOpt.attacks,
         teamOpt.assumeMaxMain,
         teamOpt.onField,
         teamOpt.bonusStats,
+        teamOpt.extraBuffsOff,
+        teamOpt.rotationTime,
         teamOpt.energySource,
         teamOpt.energyCalculator,
         teamOpt.weaponEnergy,
+        requirementsKey,
+        inputsKey,
       ]),
-    [teamOpt]
+    [enabled, teamOpt, requirementsKey, inputsKey]
   )
   useEffect(() => {
     if (!teamData) return undefined

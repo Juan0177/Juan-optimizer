@@ -420,10 +420,14 @@ export function teamEnergyNeeds(
   weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
   teamOpt: TeamOpt
 ): Partial<Record<CharacterKey, number>> {
+  return energyNeedsFromFilters(teamStatFilters(base, weapons, teamOpt))
+}
+
+export function energyNeedsFromFilters(
+  statFilters: Partial<Record<CharacterKey, StatFilters>>
+): Partial<Record<CharacterKey, number>> {
   const needs: Partial<Record<CharacterKey, number>> = {}
-  for (const [ck, filters] of Object.entries(
-    teamStatFilters(base, weapons, teamOpt)
-  ))
+  for (const [ck, filters] of Object.entries(statFilters))
     for (const [path, settings] of Object.entries(filters ?? {}))
       if (isErFilter(path))
         for (const s of settings)

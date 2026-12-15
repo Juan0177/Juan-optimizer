@@ -13,6 +13,7 @@ import type { ReactNode } from 'react'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attackElement, attackKind } from './attackElement'
+import type { ElementApplied } from './elementApplication'
 import { formatRateFull, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion } from './motion'
@@ -248,9 +249,9 @@ function Conditions({
   /** Hovered in the member ring: the conditions as this member had them */
   member?: CharacterKey
 }) {
-  const { t } = useTranslation(['page_team', 'charNames_gen'])
-  const { cryo, polestar } = conditions
-  if (!cryo && !polestar) return null
+  const { t } = useTranslation(['page_team', 'charNames_gen', 'sheet_gen'])
+  const { cryo, polestar, application } = conditions
+  if (!cryo && !polestar && !application) return null
   const ownCryo = cryo?.members?.find((m) => m.characterKey === member)
   const ownPolestar = polestar?.members?.find((m) => m.characterKey === member)
   const who = member && t(`charNames_gen:${member}`, member)
@@ -310,6 +311,12 @@ function Conditions({
   const uptime = t('teamOpt.timeline.uptime', 'uptime')
   const avgStacks = t('teamOpt.timeline.avgStacks', 'avg stacks')
   const byDamage = t('teamOpt.timeline.stacksByDamage', 'by damage')
+  const applied = application
+    ? member
+      ? (application.members.find((m) => m.characterKey === member)?.elements ??
+        [])
+      : application.elements
+    : undefined
   return (
     <Box
       sx={{
@@ -404,6 +411,140 @@ function Conditions({
                 ]),
           ]
         )}
+      {applied && (
+        <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+          {group(
+            'application',
+            undefined,
+            t('teamOpt.timeline.application', 'Elemental application'),
+            t(
+              'teamOpt.timeline.applicationTip',
+              'Hits that applied their element through their ICD, and how long its aura stays on the enemy.'
+            ),
+            [
+              applied.length ? (
+                <ApplicationTable
+                  key="table"
+                  elements={applied}
+                  name={(element) =>
+                    t(`sheet_gen:element.${element}`, {
+                      defaultValue: element[0].toUpperCase() + element.slice(1),
+                    })
+                  }
+                />
+              ) : (
+                <Typography
+                  key="none"
+                  sx={{ fontSize: 12.5, color: 'text.secondary' }}
+                >
+                  {t('teamOpt.timeline.applicationNone', 'Applies no element')}
+                </Typography>
+              ),
+            ]
+          )}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+/**
+ * Each element applied, a row: a second, a rotation, its gauge a second (on a wide panel), its
+ * aura's uptime. The headers wrap and the gaps close up on a narrow one, the names in full.
+ */
+function ApplicationTable({
+  elements,
+  name,
+}: {
+  elements: ElementApplied[]
+  name: (element: string) => string
+}) {
+  const { t } = useTranslation('page_team')
+  const withAura = elements.some((e) => e.aura !== undefined)
+  const wide = '@container (min-width: 520px)'
+  const gauge = { display: 'none', [wide]: { display: 'block' } } as const
+  const columns: { label: string; sx?: object }[] = [
+    { label: t('teamOpt.timeline.applicationPerSecond', 'per second') },
+    { label: t('teamOpt.timeline.applicationPerRotation', 'per rotation') },
+    { label: t('teamOpt.timeline.applicationGauge', 'gauge / s'), sx: gauge },
+    ...(withAura
+      ? [{ label: t('teamOpt.timeline.applicationAura', 'aura uptime') }]
+      : []),
+  ]
+  const count = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1))
+  const caption = {
+    fontSize: 11.5,
+    color: 'text.secondary',
+    lineHeight: 1.3,
+    textAlign: 'right',
+    alignSelf: 'end',
+  } as const
+  const value = { ...type.stat, fontSize: 16, textAlign: 'right' } as const
+  const valueColumn = 'minmax(min-content, max-content)'
+  return (
+    // (its own size, not the page's: Damage share can sit beside another panel)
+    <Box sx={{ containerType: 'inline-size', width: '100%' }}>
+      <Box
+        role="table"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: `max-content repeat(${columns.length - 1}, ${valueColumn})`,
+          columnGap: 2,
+          rowGap: 0.75,
+          alignItems: 'baseline',
+          [wide]: {
+            gridTemplateColumns: `max-content repeat(${columns.length}, ${valueColumn})`,
+            columnGap: 3.5,
+          },
+        }}
+      >
+        <Box role="row" sx={{ display: 'contents' }}>
+          <Box role="columnheader" />
+          {columns.map((c) => (
+            <Typography
+              key={c.label}
+              role="columnheader"
+              sx={{ ...caption, ...c.sx }}
+            >
+              {c.label}
+            </Typography>
+          ))}
+        </Box>
+        {elements.map((e) => (
+          <Box key={e.element} role="row" sx={{ display: 'contents' }}>
+            <Typography
+              role="rowheader"
+              noWrap
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75,
+                fontSize: 13,
+              }}
+            >
+              <ElementIcon
+                ele={e.element}
+                iconProps={{ sx: { fontSize: 15 } }}
+              />
+              {name(e.element)}
+            </Typography>
+            <Typography role="cell" noWrap sx={value}>
+              {e.perSecond.toFixed(2)}
+            </Typography>
+            <Typography role="cell" noWrap sx={value}>
+              {count(Math.round(e.perRotation * 10) / 10)}
+            </Typography>
+            <Typography role="cell" noWrap sx={{ ...value, ...gauge }}>
+              {`${e.unitsPerSecond.toFixed(2)}U`}
+            </Typography>
+            {withAura && (
+              <Typography role="cell" noWrap sx={value}>
+                {e.aura === undefined ? '–' : `${Math.round(e.aura * 100)}%`}
+              </Typography>
+            )}
+          </Box>
+        ))}
+      </Box>
     </Box>
   )
 }

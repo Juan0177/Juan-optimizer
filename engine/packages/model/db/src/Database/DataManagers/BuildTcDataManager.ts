@@ -313,6 +313,17 @@ export class BuildTcDataManager extends DataManager<
     }
     super.importGOOD(good, result)
   }
+  override async importGOODAsync(
+    good: IGOOD & IGO,
+    result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ): Promise<void> {
+    result.buildTcs.beforeImport = this.entries.length
+    const buildTcs = good[this.dataKey]
+    if (buildTcs && Array.isArray(buildTcs))
+      result.buildTcs.import = buildTcs.length
+    await super.importGOODAsync(good, result, onStep)
+  }
 }
 
 function initCharTCArtifactSlots(): BuildTc['artifact']['slots'] {

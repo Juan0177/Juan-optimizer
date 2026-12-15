@@ -12,13 +12,17 @@ import type {
 export function timelinePlay({
   overrides,
   ...options
-}: Omit<WrittenOptions, 'auraTimeline' | 'openerWarning' | 'calculation'> & {
+}: Omit<
+  WrittenOptions,
+  'auraTimeline' | 'openerWarning' | 'calculation' | 'current' | 'calculate'
+> & {
   overrides?: TeamDataOverrides
-}): WrittenOptions {
+}) {
   return {
     ...options,
     auraTimeline: true,
-    openerWarning: (warning) => warning,
-    ...(options.kqm && overrides && { calculation: overrides }),
+    openerWarning: (warning: string) => warning,
+    ...(options.kqm &&
+      overrides && { calculation: overrides, buildConditionals: overrides }),
   }
 }

@@ -15,9 +15,26 @@ import {
   TeamOptSetRulesUnmet,
 } from './solveTypes'
 
+/**
+ * A member's rankings as the worker posts them: its sets left out only when `setOptions` carried
+ * them already (the page puts those back); the set rankings can stop before a member
+ */
+export function optionsReply(
+  characterKey: CharacterKey,
+  options: TeamOptMemberOptions,
+  setsSent: ReadonlySet<CharacterKey>
+): TeamOptWorkerReply {
+  return {
+    type: 'options',
+    characterKey,
+    options: setsSent.has(characterKey) ? { ...options, sets: [] } : options,
+  }
+}
+
 export type TeamOptWorkerRequest = TeamOptRunJob & {
   dbIndex: ArtCharDatabase['dbIndex']
   entries: Record<string, string>
+  useSavedAttacks?: boolean
   visible?: boolean
 }
 
@@ -111,6 +128,8 @@ export function startTeamOptWorker(
   }
   let finish: (error?: Error, keepWarm?: boolean) => void
   const done = new Promise<void>((resolve, reject) => {
+    const sets = new Map<CharacterKey, TeamOptMemberOptions['sets']>()
+    let comparisons: TeamOptGearComparison[] = []
     let ready = false
     let finished = false
     const startup = setTimeout(
@@ -163,13 +182,19 @@ export function startTeamOptWorker(
           onResult(data.result)
           break
         case 'options':
-          onOptions(data.characterKey, data.options)
+          onOptions(data.characterKey, {
+            ...data.options,
+            sets: sets.get(data.characterKey) ?? data.options.sets,
+          })
+          sets.delete(data.characterKey)
           break
         case 'setOptions':
+          sets.set(data.characterKey, data.options.sets)
           onSetOptions?.(data.characterKey, data.options)
           break
         case 'gearComparisons':
-          onGearComparisons?.(data.comparisons)
+          comparisons = [...comparisons, ...data.comparisons]
+          onGearComparisons?.(comparisons)
           break
         case 'done':
           finish(undefined, true)
@@ -202,8 +227,16 @@ export function startTeamOptWorker(
             }
           : { teamId: job.teamId, artifacts: 'all', allEquipment: true }
       )
+      // The saved timeline must remain intact for gear rules, even with a different job timeline.
+      const useSavedAttacks =
+        !!entries[job.teamId] &&
+        database.teams.get(job.teamId)?.teamOpt?.attacks === job.teamOpt.attacks
       worker.postMessage({
         ...job,
+        ...(useSavedAttacks && {
+          useSavedAttacks,
+          teamOpt: { ...job.teamOpt, attacks: {} },
+        }),
         dbIndex: database.dbIndex,
         entries,
         visible:

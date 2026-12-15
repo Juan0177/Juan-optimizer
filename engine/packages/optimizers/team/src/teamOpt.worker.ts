@@ -1,7 +1,12 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { prewarmSolver, setGpuPageVisible } from '@genshin-optimizer/gi/solver'
-import type { TeamOptWorkerMessage, TeamOptWorkerReply } from './runClient'
+import {
+  optionsReply,
+  type TeamOptWorkerMessage,
+  type TeamOptWorkerReply,
+} from './runClient'
 import { initStatus } from './runSolver'
 import { runTeamOpt } from './runTeam'
 import { TeamOptRequirementsUnmet, TeamOptSetRulesUnmet } from './solveTypes'
@@ -32,19 +37,30 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
   const timer = setInterval(() => post({ type: 'progress', status }), 300)
   try {
     post({ type: 'ready' })
-    const { dbIndex, entries, visible: _v, ...job } = req
+    const { dbIndex, entries, visible: _v, useSavedAttacks, ...job } = req
     const database = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
+    if (useSavedAttacks) {
+      const saved = database.teams.get(job.teamId)?.teamOpt
+      if (!saved) throw new Error('Missing saved rotation in the team snapshot')
+      job.teamOpt = { ...job.teamOpt, attacks: saved.attacks }
+    }
+    let sent = 0
+    const setsSent = new Set<CharacterKey>()
     await runTeamOpt(database, job, status, {
       onResult: (result) => {
         clearInterval(timer)
         post({ type: 'result', result })
       },
       onOptions: (characterKey, options) =>
-        post({ type: 'options', characterKey, options }),
-      onSetOptions: (characterKey, options) =>
-        post({ type: 'setOptions', characterKey, options }),
-      onGearComparisons: (comparisons) =>
-        post({ type: 'gearComparisons', comparisons }),
+        post(optionsReply(characterKey, options, setsSent)),
+      onSetOptions: (characterKey, options) => {
+        setsSent.add(characterKey)
+        post({ type: 'setOptions', characterKey, options })
+      },
+      onGearComparisons: (comparisons) => {
+        post({ type: 'gearComparisons', comparisons: comparisons.slice(sent) })
+        sent = comparisons.length
+      },
     })
     post({ type: 'done' })
   } catch (error) {

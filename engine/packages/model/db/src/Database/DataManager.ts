@@ -24,6 +24,19 @@ export class DataManager<
   importGOOD(go: IGOOD & IGO, _result: ImportResult) {
     const entries = go[this.dataKey]
     if (entries && Array.isArray(entries))
-      entries.forEach((ele) => ele.id && this.set(ele.id, ele))
+      entries.forEach((ele) => ele.id && this.replace(ele.id, ele))
+  }
+  async importGOODAsync(
+    go: IGOOD & IGO,
+    _result: ImportResult,
+    onStep?: (done: number, total: number) => Promise<void> | void
+  ) {
+    const entries = go[this.dataKey]
+    if (!entries || !Array.isArray(entries)) return
+    for (let i = 0; i < entries.length; i++) {
+      const ele = entries[i]
+      if (ele?.id) this.replace(ele.id, ele)
+      if (onStep) await onStep(i + 1, entries.length)
+    }
   }
 }

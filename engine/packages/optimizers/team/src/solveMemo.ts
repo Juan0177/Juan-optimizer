@@ -92,7 +92,7 @@ export function solveKey(input: TeamOptSolveInput): {
         a.rarity,
         a.level,
         a.mainStatKey,
-        ...a.substats.map((sub) => `${sub.key}:${sub.value}`),
+        ...a.substats.map((sub) => `${sub.key}:${sub.accurateValue}`),
       ].join('|')
     )
     .sort()

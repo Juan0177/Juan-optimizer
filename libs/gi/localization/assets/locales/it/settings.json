@@ -55,10 +55,28 @@
       "jsonParse": "Impossibile leggere il file JSON.",
       "unknown": "Formato di file sconosciuto.",
       "monaInvalid": "Formato di file Mona-Uranai non valido",
-      "goInvalid": "Formato di backup GO non valido."
+      "goInvalid": "Formato di backup GO non valido.",
+      "fileRead": "Impossibile leggere il file selezionato."
     },
+    "status": {
+      "reading": "Lettura del file…",
+      "parsing": "Analisi del JSON…",
+      "importing": "Elaborazione del database…",
+      "stage": {
+        "characters": "Importazione dei personaggi…",
+        "weapons": "Importazione delle armi…",
+        "artifacts": "Importazione dei manufatti…",
+        "builds": "Importazione di build e loadout…",
+        "teams": "Importazione delle squadre…",
+        "settings": "Completamento delle impostazioni…"
+      },
+      "updating": "Aggiornamento del database…",
+      "savingBackup": "Salvataggio del backup…"
+    },
+    "pastedData": "JSON incollato",
     "buttons": {
       "open": "Apri",
+      "clear": "Cancella",
       "detectDups": "Rileva aggiornamenti/duplicati",
       "delWepArtiNotInImport": "Elimina armi/manufatti non presenti nell'importazione",
       "delCharNotInImport": "Elimina personaggi non presenti nell'importazione"

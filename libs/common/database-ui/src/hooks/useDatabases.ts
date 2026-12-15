@@ -33,10 +33,29 @@ export function useDatabases<DB extends Database>(
   latest.current = state[0]
   useEffect(() => {
     const initial = latest.current
-    return whenIdle(() => {
-      for (const db of initial)
-        if (latest.current.includes(db)) db.toExtraLocalDB()
-    })
+    let cancelled = false
+    let cancelIdle = () => {}
+    const queue = [...initial]
+    const next = () => {
+      if (cancelled) return
+      const db = queue.shift()
+      if (!db) return
+      if (!latest.current.includes(db)) {
+        cancelIdle = whenIdle(next)
+        return
+      }
+      void db
+        .toExtraLocalDBAsync()
+        .catch(() => undefined)
+        .finally(() => {
+          if (!cancelled) cancelIdle = whenIdle(next)
+        })
+    }
+    cancelIdle = whenIdle(next)
+    return () => {
+      cancelled = true
+      cancelIdle()
+    }
   }, [])
 
   return state

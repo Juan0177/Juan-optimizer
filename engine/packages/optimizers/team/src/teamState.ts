@@ -33,6 +33,9 @@ export function teamOptPool(
 ): ICachedArtifact[] {
   // (characters outside the team whose artifacts are not taken)
   const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
+  const excluded = new Set(teamOpt.excludedArts)
+  if (!teamOpt.useExcludedArts)
+    for (const id of optConfig.artExclusion) excluded.add(id)
   return arts.filter((art) => {
     if (taken.has(art.id)) return false
     if (art.level < teamOpt.levelLow || art.level > teamOpt.levelHigh)
@@ -41,9 +44,7 @@ export function teamOptPool(
       optConfig.mainStatKeys as Partial<Record<ArtifactSlotKey, string[]>>
     )[art.slotKey]
     if (mainStats?.length && !mainStats.includes(art.mainStatKey)) return false
-    if (teamOpt.excludedArts?.includes(art.id)) return false
-    if (!teamOpt.useExcludedArts && optConfig.artExclusion.includes(art.id))
-      return false
+    if (excluded.has(art.id)) return false
     if (
       art.location &&
       art.location !== member.location &&

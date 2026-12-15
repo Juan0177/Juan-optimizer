@@ -4,7 +4,6 @@ import {
   canWield,
   isWeaponExcludedFor,
   teamRotationNodes,
-  teamStatFilters,
 } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSlotKey,
@@ -65,7 +64,7 @@ export function createTeamSteps(
     order,
     problemIn,
     solve,
-    statFilters,
+    requirementsFor,
     teamLocations,
     weaponsIn,
   } = setup
@@ -79,21 +78,33 @@ export function createTeamSteps(
     let ranges = poolRanges.get(arts)
     if (ranges) return ranges
     ranges = {}
+    const slots = new Map<
+      ArtifactSlotKey,
+      {
+        count: number
+        stats: Record<string, { count: number; min: number; max: number }>
+      }
+    >()
+    for (const art of arts) {
+      let slot = slots.get(art.slotKey)
+      if (!slot) slots.set(art.slotKey, (slot = { count: 0, stats: {} }))
+      slot.count++
+      const values = teamOptArtValues(art, mainStatAssumptionLevel)
+      for (const key in values) {
+        const v = values[key]
+        const stat = (slot.stats[key] ??= { count: 0, min: v, max: v })
+        stat.count++
+        if (v < stat.min) stat.min = v
+        if (v > stat.max) stat.max = v
+      }
+    }
     for (const slotKey of allArtifactSlotKeys) {
-      const pieces = arts
-        .filter((art) => art.slotKey === slotKey)
-        .map((art) => teamOptArtValues(art, mainStatAssumptionLevel))
-      for (const key of new Set(pieces.flatMap((v) => Object.keys(v)))) {
-        let min = Number.POSITIVE_INFINITY,
-          max = Number.NEGATIVE_INFINITY
-        for (const values of pieces) {
-          const v = values[key] ?? 0
-          if (v < min) min = v
-          if (v > max) max = v
-        }
+      const slot = slots.get(slotKey)
+      if (!slot) continue
+      for (const [key, { min, max, count }] of Object.entries(slot.stats)) {
         const total = (ranges[key] ??= { min: 0, max: 0 })
-        total.min += min
-        total.max += max
+        total.min += count < slot.count ? Math.min(0, min) : min
+        total.max += count < slot.count ? Math.max(0, max) : max
       }
     }
     poolRanges.set(arts, ranges)
@@ -112,6 +123,7 @@ export function createTeamSteps(
     constraints: readonly { value: OptNode; min: number }[],
     arts: readonly ICachedArtifact[]
   ) => {
+    if (!constraints.length) return { most: [], reachable: true }
     const reads = rangeOf(arts)
     const most = constraints.map(({ value }) => {
       let evaluate = rangeEvaluators.get(value)
@@ -162,7 +174,7 @@ export function createTeamSteps(
       arts: fixedArtsIn(s, characterKey),
       attacks: {},
       mainStatAssumptionLevel,
-      statFilters: teamStatFilters(statFilters, weapons, teamOpt),
+      statFilters: requirementsFor(weapons).filters,
       weapons,
       onField: teamOpt.onField,
       bonusStats,
@@ -619,8 +631,10 @@ export function createTeamSteps(
     for (let pass = 0; pass < 3; pass++) {
       let swapped = false
       const fns = new Map<CharacterKey, ReturnType<typeof compileIn>>()
+      const baselines = new Map<CharacterKey, { value: number; ok: boolean }>()
       // (every member's: a swap changes what the others' builds are worth to the team too)
       const recompile = async () => {
+        baselines.clear()
         for (const m of order) {
           await yieldBetweenSteps()
           fns.set(m.characterKey, compileIn(s, m.characterKey))
@@ -635,7 +649,8 @@ export function createTeamSteps(
         const fn = fns.get(member.characterKey)
         const build = s.builds[member.characterKey]
         if (!fn || !build) return Number.NEGATIVE_INFINITY
-        const now = fn(build)
+        const now = baselines.get(member.characterKey) ?? fn(build)
+        baselines.set(member.characterKey, now)
         const then = fn({ ...build, [slotKey]: id })
         return now.ok && !then.ok
           ? Number.NEGATIVE_INFINITY
@@ -682,7 +697,8 @@ export function createTeamSteps(
             )
               continue
             const buildA = s.builds[a.characterKey] ?? {}
-            const nowA = fns.get(a.characterKey)?.(buildA)
+            const nowA =
+              baselines.get(a.characterKey) ?? fns.get(a.characterKey)?.(buildA)
             await yieldBetweenSteps()
             // (a's problem with b's weapon is the team with both swapped: its damage, b's too)
             const thenA = compileIn(s, a.characterKey, weaponB)?.(buildA)

@@ -28,12 +28,17 @@ export type LocalResult = {
 export function solveLocal(
   setup: Setup,
   exclusion: ArtSetExclusion,
-  opts: { workers?: number; chunkSize?: number } = {}
+  opts: {
+    workers?: number
+    chunkSize?: number
+    listed?: ReturnType<typeof initialItems>
+  } = {}
 ): LocalResult {
   const plot = plotConfigFor(setup)
   const plotMode = !!setup.plotBase
   const numWorkers = opts.workers ?? 1
-  const { items: initial, total } = initialItems(setup.arts, exclusion)
+  const { items: initial, total } =
+    opts.listed ?? initialItems(setup.arts, exclusion)
   // same preparation as the lead worker's (see `SolverWorker.packItems`)
   const first = new SolverWorker(setup, plot)
   const packed = first.packItems(initial)

@@ -68,6 +68,26 @@ export type MergeResultCounter<T> = {
   beforeMerge: number
 }
 
+export type ImportProgressStage =
+  | 'characters'
+  | 'weapons'
+  | 'artifacts'
+  | 'builds'
+  | 'teams'
+  | 'settings'
+
+export interface ImportProgress {
+  stage: ImportProgressStage
+  current: number
+  total: number
+  percent: number
+}
+
+export interface ImportGOODOptions {
+  signal?: AbortSignal
+  onProgress?: (progress: ImportProgress) => void
+}
+
 export type ImportResult = {
   type: 'GOOD'
   source: string

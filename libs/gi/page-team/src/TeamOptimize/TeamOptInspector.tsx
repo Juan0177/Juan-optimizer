@@ -46,9 +46,9 @@ import { workingSx } from './motion'
 import { RankPiecesButton } from './RankPieces'
 import { capsLabelSx, numSx, quickSx, tokens, type } from './ui'
 
-/** Per result: a pick set's team and each member's rankings under it */
+// A session changes when the run or the live inputs behind the inspector change.
 const worked = new WeakMap<
-  TeamOptResult,
+  () => Promise<TeamOptSession | undefined>,
   Map<string, TeamOptPickView & { rankings?: TeamOptMemberOptions }>
 >()
 const picksKey = (picks: TeamOptPicks, characterKey: CharacterKey) =>
@@ -127,7 +127,7 @@ export function TeamOptInspector({
     () =>
       none
         ? result.options?.[characterKey]
-        : worked.get(result)?.get(key)?.rankings
+        : worked.get(session)?.get(key)?.rankings
   )
   const [pending, setPending] = useState<'figures' | 'rankings'>()
 
@@ -143,8 +143,14 @@ export function TeamOptInspector({
       setPending(undefined)
       return undefined
     }
-    const cache = worked.get(result) ?? new Map()
-    worked.set(result, cache)
+    const cache = worked.get(session) ?? new Map()
+    worked.set(session, cache)
+    const remember = (
+      view: TeamOptPickView & { rankings?: TeamOptMemberOptions }
+    ) => {
+      cache.set(key, view)
+      if (cache.size > 32) cache.delete(cache.keys().next().value!)
+    }
     const hit = cache.get(key)
     if (hit) {
       show(hit)
@@ -162,7 +168,7 @@ export function TeamOptInspector({
           isCancelled: () => cancelled,
           onFigures: (next) => {
             if (cancelled) return
-            cache.set(key, next)
+            remember(next)
             show(next)
             setPending('rankings')
           },
@@ -172,7 +178,7 @@ export function TeamOptInspector({
         if (cancelled) return
         setPending(undefined)
         if (!found) return
-        cache.set(key, found)
+        remember(found)
         setRankings(found.rankings)
       })
       .catch(() => !cancelled && setPending(undefined))

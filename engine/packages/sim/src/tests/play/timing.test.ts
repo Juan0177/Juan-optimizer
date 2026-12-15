@@ -117,6 +117,35 @@ describe('rotation frame ordering', () => {
     expect(captured('atk')).toBe('')
   })
 
+  it("keeps Yelan's A4 and Mona's Omen (kqmsim attack modifiers) at impact in a snapshot", () => {
+    const kit: KitModel = {
+      ...idle,
+      characterKey: 'Xilonen',
+      element: 'geo',
+      act(c) {
+        c.state('Yelan', ['Yelan', 'a4Stacks'], '')
+        c.state('Mona', ['Mona', 'Omen'], '')
+        c.hit(10, { ...hit, snapshotDelay: 0 })
+        c.at(5, (at) => {
+          at.state('Yelan', ['Yelan', 'a4Stacks'], '2')
+          at.state('Mona', ['Mona', 'Omen'], 'on')
+        })
+        return { frames: 20 }
+      },
+    }
+    const attack = rotationAttacks(run('Xilonen E', { Xilonen: kit }))
+      .Xilonen![0]
+    const captured = (stat: string, path: string) =>
+      attack.statSnapshots
+        ?.find((s) => s.stat === stat)
+        ?.states.find((s) => s.path.join('.') === path)?.value
+    expect(captured('all_dmg_', 'Yelan.a4Stacks')).toBe('2')
+    expect(captured('all_dmg_', 'Mona.Omen')).toBe('on')
+    expect(captured('critRate_', 'Mona.Omen')).toBe('on')
+    expect(captured('critDMG_', 'Mona.Omen')).toBe('on')
+    expect(captured('atk', 'Yelan.a4Stacks')).toBe('')
+  })
+
   it('combines a cast-time snapshot with a separately captured teammate buff while keeping target debuffs at impact', () => {
     const kit: KitModel = {
       ...idle,

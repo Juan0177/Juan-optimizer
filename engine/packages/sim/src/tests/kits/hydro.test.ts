@@ -10,6 +10,7 @@ import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
+import { DEFAULT_SWAP_FRAMES } from '../../timing'
 import type { KitModel } from '../../types'
 import { type Cons, play } from '../kit'
 
@@ -120,6 +121,58 @@ describe('Tartaglia', () => {
         sim.hits.find((h) => h.label === 'Soumon Swordsmanship (A1)')?.element
       ).toBe('pyro')
     })
+  })
+})
+
+describe('Vodyanitsa frames (gcsim normals, charged attack and Burst)', () => {
+  const hitTimes = (text: string, path: string) =>
+    play(text, ['Vodyanitsa', 'Bennett'])
+      .hits.filter((h) => h.path.join('.') === path)
+      .map((h) => h.t)
+
+  it('plays the normal string with its projectile travel and the restart windup', () => {
+    const n = (i: number) => `normal.${i}`
+    expect(hitTimes('Vodyanitsa N4 W2', n(0))).toEqual([23])
+    expect(hitTimes('Vodyanitsa N4 W2', n(1))).toEqual([43])
+    expect(hitTimes('Vodyanitsa N4 W2', n(2))).toEqual([83])
+    expect(hitTimes('Vodyanitsa N4 W2', n(3))).toEqual([131])
+    // N4 into N1 at 67, with the 9-frame windup of an N1 out of her own attack
+    expect(hitTimes('Vodyanitsa N5 W2', n(0))).toEqual([23, 186])
+  })
+
+  it('times the charged attack by the state it starts from', () => {
+    expect(hitTimes('Vodyanitsa CA W2', 'charged.dmg')).toEqual([62])
+    expect(hitTimes('Vodyanitsa N1 CA W2', 'charged.dmg')).toEqual([73])
+    const sim = play('Vodyanitsa CA -> Bennett N1', ['Vodyanitsa', 'Bennett'])
+    expect(sim.actions.find((a) => a.text === 'N1')?.start).toBe(
+      60 + DEFAULT_SWAP_FRAMES
+    )
+  })
+
+  it('lands the Burst at 95 (the dump: 0.95 of its state) and swaps at 99', () => {
+    const sim = play('Vodyanitsa Q -> Bennett N1', ['Vodyanitsa', 'Bennett'])
+    expect(
+      sim.hits
+        .filter((h) => h.path.join('.') === 'burst.skillDmg')
+        .map((h) => h.t)
+    ).toEqual([95])
+    expect(sim.actions.find((a) => a.text === 'N1')?.start).toBe(
+      99 + DEFAULT_SWAP_FRAMES
+    )
+    // an N1 out of the Burst has a 2-frame windup
+    expect(hitTimes('Vodyanitsa Q N1 W2', 'normal.0')).toEqual([126])
+  })
+
+  it('keeps the Skill as the real runs show it (hit at 37, swap at 56)', () => {
+    const sim = play('Vodyanitsa E -> Bennett N1', ['Vodyanitsa', 'Bennett'])
+    expect(
+      sim.hits
+        .filter((h) => h.path.join('.') === 'skill.skillDmg')
+        .map((h) => h.t)
+    ).toEqual([37])
+    expect(sim.actions.find((a) => a.text === 'N1')?.start).toBe(
+      56 + DEFAULT_SWAP_FRAMES
+    )
   })
 })
 
