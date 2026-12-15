@@ -304,14 +304,14 @@ export const kit = defineKit({
     const delay = HEXEREI_CHARACTERS.includes(to) ? 0 : 180
     ctx.atCharacter('Nicole', delay, (c) => {
       if (token !== s.swapToken || c.now >= s.graceEnd) return
-      c.buff(
-        'Nicole',
-        ['Nicole', 'a1GuidanceActive'],
-        'on',
-        0,
-        s.graceEnd - c.now,
-        { hitlag: 'recipient' }
-      )
+      // (the member on the field's until they leave it or the Grace ends, as gcsim's StatMod on
+      // them, deleted at their swap-out)
+      c.state('Nicole', ['Nicole', 'a1GuidanceActive'], 'on')
+      const end = s.graceEnd
+      c.atCharacter('Nicole', end - c.now, (at) => {
+        if (token === s.swapToken && end === s.graceEnd)
+          at.state('Nicole', ['Nicole', 'a1GuidanceActive'], '')
+      })
       if (!s.hasGuidance.has(to)) {
         s.hasGuidance.add(to)
         upgraded(c, s, to)
