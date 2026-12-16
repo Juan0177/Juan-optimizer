@@ -375,13 +375,11 @@ export function createKqmRunProblems(
     const space = spaces.get(k)
     if (!space) continue
     const pick = k === comparison?.characterKey ? comparison : undefined
+    // (the picked weapon kept at the refinement it is built at: picked at one ranked for
+    // comparison only, that one is what the space holds)
     const out1 = new Set(
       out.weapons
-        .filter(
-          (w) =>
-            w.key !== pick?.weapon.key ||
-            w.refinement !== pick?.weapon.refinement
-        )
+        .filter((w) => w.key !== pick?.weapon.key)
         .map((w) => `${w.key}@${w.refinement}`)
     )
     const outSets = new Set(out.sets.filter((set) => !pick?.sets[set]))
