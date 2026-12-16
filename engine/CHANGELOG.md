@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-17 01:42 +05:30 · pending · sim: Diona's held Icy Paws land 41–45 frames in, 12 after the release at 29 (Kolibri's count: hitmark 40–41), not gcsim's 34–38, whose travel + release − 5 only fits the tap; release, cooldown and cancels unchanged (they match the count); shieldKits.test
 - 2026-12-17 01:11 +05:30 · 369693e4 · optimizers/kqm: a KQM inspector pick may take a weapon at a refinement its rankings show for comparison only (several ticked for its group: Battle Pass R1 beside the R5 the builds use); it failed with "This weapon is not allowed by the run settings" (Mitya's Wandering Evenstar R1, player report). A quick run's pick keeps that weapon at the refinement it is built at among the contenders. kqmComparison.test
 - 2026-12-17 01:06 +05:30 · 4bf89ffe · model/db: preserve the optional gear fingerprint when restoring a saved Team Optimize run. TeamOptResultsEntry.test
 - 2026-12-17 01:02 +05:30 · 3529a685 · optimizers/team: check free single-slot upgrades against settled scores after positive-round searches, report the move limit and keep a feasible Quick candidate per slot. Median ms Quick/Full, reference 182.7/130.4 → 197.0/134.4, 350 artifacts 22.5/23.4 → 24.8/26.4. teamFinalCheck.test, teamOptHand.test, teamOptAutoGear.test, teamOptSetSwap.test
