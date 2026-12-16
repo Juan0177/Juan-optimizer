@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.94.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.94.2) (2026-12-16)
+
+### Fixed
+
+- Team optimize: after you pick something in Equipment rankings, the other members' rows now time weapon and set effects that nobody in the result wears, so their estimates match what picking them gives instead of overstating timed party buffs.
+
+## [v1.94.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.94.1) (2026-12-16)
+
+### Fixed
+
+- Energy Recharge: with a counted first rotation that leaves out a member's Burst, the ER calculator's rotation average no longer spreads that member's later Bursts over the extra rotation, so it no longer understates the Energy each Burst needs.
+
 ## [v1.94.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.94.0) (2026-12-16)
 
 ### New

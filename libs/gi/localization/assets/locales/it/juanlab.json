@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Aggiornamento a Stellar Optimizer 1.94.2",
+        "summary": "Arriva Stellar Optimizer 1.94.2 (con la 1.94.1): due correzioni alle stime di Ottimizza squadra e del calcolatore di ER.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: dopo aver scelto qualcosa nelle classifiche dell'attrezzatura, le righe degli altri membri tengono conto della durata degli effetti di armi e set che nessuno porta nel risultato, così le stime coincidono con quello che dà sceglierli e non sopravvalutano più i buff a tempo per la squadra.",
+              "**Ricarica di energia**: con una prima rotazione contata in cui manca il Tripudio di un membro, la media della rotazione nel calcolatore di ER non distribuisce più i Tripudi successivi di quel membro sulla rotazione in più, quindi non sottostima più l'energia che serve a ogni Tripudio."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Testi in italiano mancanti",
         "summary": "12 testi arrivati con gli aggiornamenti passati da Stellar Optimizer erano rimasti in inglese: ora sono in italiano.",
         "sections": [

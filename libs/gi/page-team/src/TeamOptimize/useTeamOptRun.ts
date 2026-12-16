@@ -10,7 +10,6 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   initStatus,
-  optimizeTeam,
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
@@ -18,9 +17,8 @@ import {
   TeamOptSetRulesUnmet,
   TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
-  teamOptRotationForRun,
+  teamOptResultSession,
   teamOptSolver,
-  withReplayedPicks,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -560,48 +558,17 @@ export function useTeamOptRun(teamId: string) {
         cached.requirementsKey === requirementsKey
       )
         return cached.session
-      let made: TeamOptSession | undefined
-      const replay = teamOptRotationForRun(database, {
-        teamId,
-        gender,
-        teamOpt: run.teamOpt,
-        rotation: run.result.writtenRotation,
-        from: run.result,
-      })
-      const session = optimizeTeam({
+      const session = teamOptResultSession(
         database,
-        teamId,
-        gender,
-        teamOpt: run.result.attacks
-          ? { ...run.teamOpt, attacks: run.result.attacks }
-          : run.teamOpt,
-        solve: teamOptSolver(initStatus(), maxWorkers, () => {}),
-        maxRounds: 0,
-        from: run.result,
-        attackStates: run.result.attackStates,
-        rotationForWeapons: replay?.forWeapons,
-        rotationKey: replay?.key,
-        rankingBonusStats: run.rankingBonusStats,
-        onSession: (s) => {
-          made = s
+        {
+          teamId,
+          gender,
+          teamOpt: run.teamOpt,
+          rankingBonusStats: run.rankingBonusStats,
         },
-      })
-        .then(
-          () =>
-            made &&
-            withReplayedPicks(
-              database,
-              {
-                teamId,
-                gender,
-                teamOpt: run.teamOpt,
-                rotation: run.result.writtenRotation,
-                attackStates: run.result.attackStates,
-              },
-              made
-            )
-        )
-        .catch(() => undefined)
+        run.result,
+        teamOptSolver(initStatus(), maxWorkers, () => {})
+      ).catch(() => undefined)
       sessions.delete(key)
       sessions.set(key, {
         builds,
