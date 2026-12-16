@@ -92,12 +92,13 @@ describe('kit meters on the timeline', () => {
     const burst = honor.actions.find(
       (a) => a.characterKey === 'Anastasya' && a.text === 'Q'
     )!
-    // Sealed 100 frames into the Burst: the first Blessed Spear attack adds 10, the time +1
-    // every 12 frames
+    // Sealed 100 frames into the Burst: the time +1 every 12 frames, then the first Blessed
+    // Spear attack (3 frames into the N1 after the 113-frame Burst) adds 10
     expect(at(others, burst.start + 100)).toBe(0)
     const sealedAt = others.find((w) => w.value > 0)!
-    expect(sealedAt.value).toBe(10)
-    expect(at(others, sealedAt.start + 1)).toBe(11)
+    expect(sealedAt.value).toBe(1)
+    expect(sealedAt.start).toBe(burst.start + 112)
+    expect(at(others, burst.start + 116)).toBe(11)
     // one N5 string fills it (its last attack's 30 past 120): the others unseal, and it stays
     // full while Doom is ready, until Doom's 3rd hit
     const dooms = honor.actions.filter(
