@@ -103,6 +103,7 @@ export const kit = defineKit({
           }
         // gcsim: during a normal attack's animation the windup is 14 frames shorter
         const w = wasAttack && ctx.now < s.normalAnimEnd ? 14 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -w })
         ctx.hit(55 - w, {
           path: ['charged', 'dmg'],
           tag: 'charged',

@@ -214,6 +214,7 @@ export const kit = defineKit({
       case 'charged': {
         // The windup (14f) is skipped after a normal attack
         const windup = !swappedIn && previous?.kind === 'normal' ? 14 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         // Five 2×2 m boxes, 9f apart from 90f, centred 1.65 m, 3.3 m, ... ahead: those touching the
         // target's disk hit it, but the YaeCharged group deals damage once per 0.5 s (kqmsim
         // ICDGroupDamageSequence 1, 0, 0, ...), so one target takes one hit, as in the game (the

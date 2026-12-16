@@ -187,6 +187,7 @@ function monaAct(
     case 'charged': {
       // the windup (14 frames) when Mona is still in her previous action's animation
       const windup = now <= s.busyUntil ? 14 : 0
+      ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
       ctx.hit(66 - windup, {
         path: ['charged', 'dmg'],
         tag: 'charged',

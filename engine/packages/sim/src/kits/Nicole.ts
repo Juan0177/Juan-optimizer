@@ -71,6 +71,7 @@ function nicoleString(
         : i === 0 && (step > 0 || from === 'normal')
           ? 7
           : 0
+    if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
     normalStarts.push({ offset: start, index: i })
     ctx.hit(start + h.hitmarks[0] + windup, {
       path: ['normal', `${i}`],
@@ -171,6 +172,7 @@ function nicoleAct(
     case 'charged': {
       // gcsim: from Idle, the charged attack's cancels come 2 frames sooner (the hit stays at 66)
       const windup = idle ? 2 : 0
+      ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
       ctx.hit(66, {
         path: ['charged', 'dmg'],
         tag: 'charged',

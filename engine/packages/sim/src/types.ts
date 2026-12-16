@@ -283,15 +283,15 @@ export interface ActionResult {
 
 /** The simulation, as a character's kit sees it */
 export interface SimContext {
+  frameTrace?: import('./frameTrace').FrameTrace
+  hitlagEdit?: Record<string, number>
   /** Frame the current action started */
   readonly now: number
-  /** Who is on the field now */
   readonly onField: CharacterKey
   readonly members: readonly CharacterKey[]
   /** Independent draws in [0, 1); injectable for mechanics tests. */
   random(): number
   readonly constellation: (characterKey: CharacterKey) => number
-  /** Number of party members of an element */
   readonly partyCount: (element: HitElement) => number
   /** Continue the current normal combo, wrapping at its length. Non-normal actions reset it. */
   normalSequence(length: number, count: number): number
@@ -391,18 +391,18 @@ export interface SimContext {
     duration: number,
     options?: { kind?: string; replace?: boolean }
   ): void
-  /** Moonsign level of the party */
   readonly moonsign: number
   /** The Stellar Radiance currently active on the party (Conduct takes precedence). */
   readonly radiance: 'conduct' | 'swirl' | undefined
   /** Swirl radiance can coexist with Conduct, even when a kit gives Conduct priority. */
   readonly hasStellarSwirl: boolean
-  /** Schedule a hit `delay` frames from now */
+  /** Schedule a hit from now. scheduledTravel describes flight already spent in a task. */
   hit(
     delay: number,
     hit: Omit<SimHit, 't' | 'characterKey' | 'onField'> & {
       characterKey?: CharacterKey
-    }
+    },
+    scheduledTravel?: number
   ): void
   /** Turn a conditional on for `duration` frames from `delay` frames from now */
   buff(
@@ -656,6 +656,7 @@ export interface KitModel<S = unknown> {
    * Flins' 'symphony'): it still plays in a rotation copy without the member's full Burst
    */
   shortBurstVariant?: string
+  timingVariant?: KitModel<S>['variant']
   /**
    * The version an action is in the member's current state, asked just before it is played (no
    * side effects): undefined for the ordinary one

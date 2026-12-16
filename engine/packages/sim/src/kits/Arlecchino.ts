@@ -221,6 +221,7 @@ export const kit = defineKit({
         // the windup is 12 frames shorter
         const w =
           own?.kind === 'normal' && ctx.now < (s.normalAnimEnd ?? -1) ? 12 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -w })
         ctx.at(12 - w, (c2) => absorbDirective(c2, s))
         if (action.cancel) return { frames: 13 - w }
         ctx.at(37 - w, (c2) => {

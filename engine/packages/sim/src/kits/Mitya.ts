@@ -395,6 +395,7 @@ function play(
             : s.lastKind === 'burst'
               ? 11
               : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
         hit(
           ctx,
           42 + windup,

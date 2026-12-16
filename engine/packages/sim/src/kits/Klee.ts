@@ -332,6 +332,7 @@ export const kit = defineKit({
           (previous?.kind === 'normal' && [1, 2].includes(s.normalCounter))
             ? 14
             : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.at(61 - windup, (c) => chargeHit(c, s, 25, false))
         c1(ctx, s, 86 - windup)
         return {

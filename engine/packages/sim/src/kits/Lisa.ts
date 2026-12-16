@@ -86,6 +86,7 @@ function act(
         (s.lastKind === 'normal' || s.lastKind === 'hold')
           ? 14
           : 0
+      ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
       ctx.hit(70 - windup, {
         path: ['charged', 'dmg'],
         tag: 'charged',

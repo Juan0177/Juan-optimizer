@@ -216,6 +216,7 @@ export const kit = defineKit({
               : previous?.kind === 'burst'
                 ? 3
                 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(67 - windup, {
           path: ['charged', 'dmg'],
           tag: 'charged',

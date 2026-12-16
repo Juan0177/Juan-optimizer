@@ -158,6 +158,27 @@ export const kit = defineKit({
         'Vodyanitsa C4: HP is not tracked, so every Song heal is assumed to land on a character at 40% HP or more (Max HP stacks).'
       )
   },
+  timingVariant(c, s: State, action) {
+    const prev = c.now <= s.lastEnd ? s.lastKind : undefined
+    if (!prev || (action.kind !== 'charged' && action.kind !== 'normal'))
+      return undefined
+    const code = {
+      skill: 'E',
+      burst: 'Q',
+      normal: 'N',
+      charged: 'CA',
+      dash: 'D',
+      jump: 'J',
+      wait: 'W',
+      plunge: 'P',
+      swap: 'swap',
+    }[prev]
+    return {
+      key: `after${code}`,
+      label: action.kind === 'normal' ? 'Normal Attack' : 'Charged Attack',
+      mode: `After ${code}`,
+    }
+  },
   act(c, s: State, action) {
     const r = vodyanitsaAct(
       c,
@@ -373,6 +394,7 @@ function vodyanitsaAct(
       return normalAttacks(c, action.count ?? 1, prev)
     case 'charged': {
       const w = chargedWindup(prev)
+      c.frameTrace?.windups.push({ at: 0, frames: w })
       c.hit(37 + w + TRAVEL, {
         path: ['charged', 'dmg'],
         tag: 'charged',
@@ -422,6 +444,7 @@ function normalAttacks(
     const i = (first + step) % normals.length
     const h = normals[i]
     const windup = i === 0 ? (step > 0 ? 9 : n1Windup(prev)) : 0
+    if (i === 0) c.frameTrace?.windups.push({ at: start, frames: windup })
     normalStarts.push({ offset: start, index: i })
     c.hit(start + h.hitmarks[0] + windup + TRAVEL, {
       path: ['normal', String(i)],
