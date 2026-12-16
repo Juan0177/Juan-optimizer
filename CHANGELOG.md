@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.0) (2026-12-16)
+
+### New
+
+- Team optimize: Frame data opens in its own window and lists every action of each character, including the versions a stance or Skill state plays, with its length, hit frames, cancels and hitlag. Edit any value or reset it, and filter to the actions in use or the ones you changed.
+- Team optimize: This rotation shows every step with when it starts, its frames and why the rotation waits (a cooldown, Energy or a swap), linked to the timeline.
+- Team optimize: hitlag on each hit and a projectile's travel can be edited, and every edited value is marked with its own reset.
+
 ## [v1.94.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.94.2) (2026-12-16)
 
 ### Fixed
