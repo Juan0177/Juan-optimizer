@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.95.5",
+    "date": "2026-12-17",
+    "improved": [
+      "Team investment comparison: the share picture uses the site's current colours instead of gold."
+    ],
+    "fixed": [
+      "Team investment comparison: a higher cost no longer shows a weaker team than the cost below it. Near the top of the chart, a cost could drop to a lower constellation (up to 12% less DPS) before climbing back."
+    ]
+  },
+  {
     "version": "1.95.4",
     "date": "2026-12-17",
     "improved": [

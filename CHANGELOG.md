@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.5) (2026-12-17)
+
+### Improved
+
+- Team investment comparison: the share picture uses the site's current colours instead of gold.
+
+### Fixed
+
+- Team investment comparison: a higher cost no longer shows a weaker team than the cost below it. Near the top of the chart, a cost could drop to a lower constellation (up to 12% less DPS) before climbing back.
+
 ## [v1.95.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.4) (2026-12-17)
 
 ### Improved
