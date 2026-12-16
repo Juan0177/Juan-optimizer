@@ -140,6 +140,25 @@
     },
     "entries": [
       {
+        "date": "2026-12-16",
+        "title": "Update to Stellar Optimizer 1.94.0",
+        "summary": "Stellar Optimizer 1.94.0 arrives: version 7.3 is live, so Danica, the Tsaritsa, their weapons and the Epochal Advent and Empyrean Sojourn sets move to released content.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Version 7.3**: Danica, the Tsaritsa, Torrents of Spring, Silverdawn and the Epochal Advent and Empyrean Sojourn sets are released content, with their optimizer pages also on Stellar's site without the beta. Empyrean Sojourn uses its live 4-piece effect; the 7.4 beta's Enlightened effect stays only where the beta is on."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The beta stays on here, so Danica, the Tsaritsa and their gear were already available and don't change. The \"provisional data\" notice no longer shows on their cards and moves to the 7.4 beta characters (Pingmo and Qingping)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-15",
         "title": "Update to Stellar Optimizer 1.93.5",
         "summary": "Stellar Optimizer 1.93.5 arrives: Team optimize scores builds the way the shown result is calculated, Optimize gear says where each member's limits come from, and many small fixes to results, the enemy, KQM, settings and weapons.",

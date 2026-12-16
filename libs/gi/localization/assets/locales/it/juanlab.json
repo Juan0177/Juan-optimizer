@@ -140,6 +140,25 @@
     },
     "entries": [
       {
+        "date": "2026-12-16",
+        "title": "Aggiornamento a Stellar Optimizer 1.94.0",
+        "summary": "Arriva Stellar Optimizer 1.94.0: la versione 7.3 è uscita, quindi Danica, la Zarina, le loro armi e i set Avvento epocale e Soggiorno empireo passano tra i contenuti già rilasciati.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Versione 7.3**: Danica, la Zarina, Torrenti primaverili, Alba argentea e i set Avvento epocale e Soggiorno empireo sono contenuti rilasciati, con le loro pagine dell'ottimizzatore anche sul sito di Stellar senza beta. Soggiorno empireo usa l'effetto da 4 pezzi della versione live; l'effetto Illuminato della beta 7.4 resta solo dove la beta è attiva."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Qui la beta resta attiva, quindi Danica, la Zarina e i loro equipaggiamenti c'erano già e non cambiano. L'avviso «dati provvisori» non compare più sulle loro schede e passa ai personaggi della beta 7.4 (Pingmo e Qingping)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-15",
         "title": "Aggiornamento a Stellar Optimizer 1.93.5",
         "summary": "Arriva Stellar Optimizer 1.93.5: Ottimizza squadra valuta le build come il risultato mostrato, Ottimizza l'equipaggiamento dice da dove vengono i limiti di ogni membro, e tante piccole correzioni in risultati, nemico, KQM, impostazioni e armi.",
