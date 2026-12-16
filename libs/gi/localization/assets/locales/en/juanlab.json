@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Missing Italian texts",
+        "summary": "12 texts from past Stellar Optimizer updates had stayed in English: they are now in Italian.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "In Italian, singular and plural: builds' \"Also on N teams\" and \"Also used by N other teams\", \"In use by N teams\" in the character's builds, counted rotations and notes in link import, stats, effects on and weapons allowed in Team optimize, the results' save messages and \"Undo N changes\", and members you don't have keeping the imported build."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Update to Stellar Optimizer 1.94.0",
         "summary": "Stellar Optimizer 1.94.0 arrives: version 7.3 is live, so Danica, the Tsaritsa, their weapons and the Epochal Advent and Empyrean Sojourn sets move to released content.",
         "sections": [

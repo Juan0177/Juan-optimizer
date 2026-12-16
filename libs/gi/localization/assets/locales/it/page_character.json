@@ -138,7 +138,9 @@
     "addTeam": "Aggiungi nuova squadra",
     "savedBuilds": "Build salvate ({{count}})",
     "rename": "Rinomina",
-    "buildNoTeams": "Nessuna squadra la usa"
+    "buildNoTeams": "Nessuna squadra la usa",
+    "buildTeams_one": "Usata da {{count}} squadra",
+    "buildTeams_other": "Usata da {{count}} squadre"
   },
   "constellations": {
     "active": "Attiva",

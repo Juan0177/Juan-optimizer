@@ -1146,7 +1146,13 @@
       "undoDismiss": "Chiudi",
       "reactions": "Reazioni",
       "reactionsTip": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo.",
-      "rankAbove": "Classifica l'equipaggiamento"
+      "rankAbove": "Classifica l'equipaggiamento",
+      "saveUpdateOnly_one": "Aggiorna {{count}} build di questa squadra. L'equipaggiamento indossato non cambia.",
+      "saveUpdateOnly_other": "Aggiorna {{count}} build di questa squadra. L'equipaggiamento indossato non cambia.",
+      "saveUpdateHint_one": "Aggiorna {{updates}} build e ne crea {{count}} nuova usata da questa squadra. L'equipaggiamento indossato non cambia.",
+      "saveUpdateHint_other": "Aggiorna {{updates}} build e ne crea {{count}} nuove usate da questa squadra. L'equipaggiamento indossato non cambia.",
+      "undoEquipRest_one": "Annulla {{count}} modifica",
+      "undoEquipRest_other": "Annulla {{count}} modifiche"
     },
     "editor": {
       "close": "Chiudi",
@@ -1317,7 +1323,9 @@
       "favCaughtTip": "Quante volte Favonio si attiva in una rotazione (3 particelle ciascuna), e chi è in campo per raccoglierle.",
       "favHandSet": "Impostato a mano: il calcolatore di ER usa la media della rotazione.",
       "noneTip": "Nessuna arma spuntata, quindi ogni membro tiene la sua. Le armi sotto il livello 70 e quelle da 1–3★ restano nascoste finché non le mostri.",
-      "countNone": "Nessuna spuntata: si tengono le proprie armi"
+      "countNone": "Nessuna spuntata: si tengono le proprie armi",
+      "memberAllowedCount_one": "{{count}} arma permessa",
+      "memberAllowedCount_other": "{{count}} armi permesse"
     },
     "writer": {
       "addOpener": "Aggiungi un'apertura solo per la prima rotazione",
@@ -1728,7 +1736,9 @@
       "constraintsNamed": "Vincoli di {{character}}",
       "setsEdit": "Modifica i set di {{character}}: {{sets}}",
       "setsAllowedCount": "{{allowed}} di {{total}} permessi",
-      "effectsEdit": "Effetti dei set di {{character}}: {{effects}}"
+      "effectsEdit": "Effetti dei set di {{character}}: {{effects}}",
+      "effectsOnCount_one": "{{count}} effetto attivo",
+      "effectsOnCount_other": "{{count}} effetti attivi"
     },
     "onField": {
       "info": "Chi è in campo durante i colpi della rotazione, a meno che un attacco non dica altro (aprilo per cambiarlo). I buff per il personaggio attivo, come il DAN da CRIT della C1 di Mitya, vanno a lui, e quelli per i personaggi fuori campo agli altri. Nel resto del sito si considera in campo il primo membro della squadra.",
@@ -1864,7 +1874,9 @@
       "slotLevelLow": "a +{{level}} o più",
       "slotAnyLevel": "a qualsiasi livello",
       "resetSetupTip": "Annulla le modifiche fatte da quando hai aperto questa finestra",
-      "keptBelow": "{{name}} tiene la sua build, sotto i propri minimi:"
+      "keptBelow": "{{name}} tiene la sua build, sotto i propri minimi:",
+      "importedMissing_one": "{{count}} membro che non hai tiene la build importata.",
+      "importedMissing_other": "{{count}} membri che non hai tengono la build importata."
     },
     "runDialog": {
       "anyMain": "Qualsiasi",
@@ -1904,7 +1916,9 @@
       "clearLimitsTip": "Permette ogni set e statistica principale e toglie questi minimi, qui e nella scheda Ottimizza: sono le stesse impostazioni. «Annulla le modifiche» lo annulla.",
       "otherWeapons_one": "{{count}} altra arma da provare",
       "otherWeapons_other": "{{count}} altre armi da provare",
-      "keepsWeapon": "Tiene la sua arma: nessun'altra da provare"
+      "keepsWeapon": "Tiene la sua arma: nessun'altra da provare",
+      "statsCount_one": "{{count}} statistica",
+      "statsCount_other": "{{count}} statistiche"
     },
     "sens": {
       "hideNoGain": "Nascondi queste righe",
@@ -3088,7 +3102,11 @@
     "headerReferenceNamed": "Riferimento di {{source}} · {{dps}} DPS",
     "headerReference": "Riferimento della fonte · {{dps}} DPS",
     "referenceDamage": "{{damage}} di danno",
-    "innateAura": "Nemico con {{element}} innato"
+    "innateAura": "Nemico con {{element}} innato",
+    "countedRotations_one": "{{count}} rotazione contata",
+    "countedRotations_other": "{{count}} rotazioni contate",
+    "notes_one": "{{count}} nota su come è stato letto",
+    "notes_other": "{{count}} note su come è stato letto"
   },
   "artifactBenchmarks": {
     "title": "Benchmark dei manufatti",
@@ -3139,7 +3157,9 @@
       "kqm": "KQM",
       "tc": "Theorycraft"
     },
-    "manage": "Tutte le build…"
+    "manage": "Tutte le build…",
+    "otherTeams_one": "Anche in {{count}} squadra",
+    "otherTeams_other": "Anche in {{count}} squadre"
   },
   "buildStudio": {
     "missing": "Questo membro non è più nella squadra, oppure il suo personaggio è stato rimosso.",
@@ -3165,7 +3185,9 @@
     "equippedTip": "Una modifica qui equipaggia il pezzo, togliendolo a chi lo ha ora.",
     "equip": "Equipaggia questa build",
     "snapshot": "Salva come build",
-    "worn": "Equipaggiata"
+    "worn": "Equipaggiata",
+    "otherTeams_one": "Usata anche da {{count}} altra squadra",
+    "otherTeams_other": "Usata anche da {{count}} altre squadre"
   },
   "equipDiff": {
     "backupName": "Prima di equipaggiare {{team}}",
