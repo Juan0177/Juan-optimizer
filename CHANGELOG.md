@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.6) (2026-12-17)
+
+### Fixed
+
+- Timeline: a moment's details list every buff in effect then, including what a constellation or another passive adds to a buff, and the buffs the hit there takes on its own (marked "This hit").
+
 ## [v1.95.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.5) (2026-12-17)
 
 ### Improved

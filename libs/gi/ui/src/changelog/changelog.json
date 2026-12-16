@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.95.6",
+    "date": "2026-12-17",
+    "fixed": [
+      "Timeline: a moment's details list every buff in effect then, including what a constellation or another passive adds to a buff, and the buffs the hit there takes on its own (marked \"This hit\")."
+    ]
+  },
+  {
     "version": "1.95.5",
     "date": "2026-12-17",
     "improved": [
