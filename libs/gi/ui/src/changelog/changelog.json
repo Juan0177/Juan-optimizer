@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.95.2",
+    "date": "2026-12-17",
+    "fixed": [
+      "KQM: picking a weapon at a refinement that is only shown for comparison (such as a Battle Pass weapon at R1 when builds use R5) no longer fails with \"This weapon is not allowed by the run settings\"."
+    ]
+  },
+  {
     "version": "1.95.1",
     "date": "2026-12-17",
     "fixed": [

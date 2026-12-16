@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.2) (2026-12-17)
+
+### Fixed
+
+- KQM: picking a weapon at a refinement that is only shown for comparison (such as a Battle Pass weapon at R1 when builds use R5) no longer fails with "This weapon is not allowed by the run settings".
+
 ## [v1.95.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.1) (2026-12-17)
 
 ### Fixed
