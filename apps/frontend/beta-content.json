@@ -1,18 +1,13 @@
 {
-  "about": "Unreleased content from beta data. The beta site (gi-beta73.github.io) shows it; the released-only build (GO_RELEASED=1, stellaroptimizer.com) leaves it out entirely: its code, data, text and images. When something is released, delete it here (keys as in libs/gi/consts) and redeploy. leakNames: what the leak scan looks for, besides the keys. otherNames: names released content can use too (lore mentions the Tsaritsa), so the scan skips them, but changelog lines naming them still stay off the released site. label: the beta's name, marked over share pictures that show beta content (update it with the beta data).",
+  "about": "Unreleased content from beta data. The beta site (gi-beta73.github.io) shows it; the released-only build (GO_RELEASED=1, stellaroptimizer.com) leaves it out entirely: its code, data, text and images. When something is released, delete it here (keys as in libs/gi/consts) and redeploy. leakNames: what the leak scan looks for, besides the keys. otherNames: names released content can use too, so the scan skips them, but changelog lines naming them still stay off the released site. kitUpdates and setUpdates: released characters and sets a beta changes, kept at their live versions there. label: the beta's name, marked over share pictures that show beta content (update it with the beta data).",
   "label": "7.4 beta 1",
-  "characters": ["Danica", "Anastasya", "Pingmo", "Qingping"],
-  "weapons": ["TorrentsOfSpring", "Silverdawn", "AdeptalMelody", "GeoContract"],
-  "artifactSets": ["LegacyOfTheFirstChronicle", "PreludeOfTheKingfisherCanopy"],
+  "characters": ["Pingmo", "Qingping"],
+  "weapons": ["AdeptalMelody", "GeoContract"],
+  "artifactSets": [],
   "kitUpdates": ["Chongyun", "Ganyu", "HuTao", "Keqing", "Shenhe", "Xianyun", "Xiao", "Yanfei", "Yelan", "Zhongli"],
-  "pageSlugs": ["danica", "tsaritsa", "anastasya", "pingmo", "qingping"],
+  "setUpdates": ["PreludeOfTheKingfisherCanopy"],
+  "pageSlugs": ["pingmo", "qingping"],
   "leakNames": [
-    "Torrents of Spring",
-    "Epochal Advent",
-    "Empyrean Sojourn",
-    "tsaritsa-optimizer",
-    "肇史之遗",
-    "遥天奉翠华引",
     "萍末",
     "青枰",
     "Adeptal Melody",
@@ -25,5 +20,5 @@
     "Sub-Space Creation",
     "Sanctifying Strains"
   ],
-  "otherNames": ["Tsaritsa", "Enlightened"]
+  "otherNames": ["Enlightened"]
 }

@@ -31,6 +31,12 @@ export type BetaContent = {
    * left out; the code gates the kit changes on `__GO_BETA_KITS__`
    */
   kitUpdates?: string[]
+  /**
+   * released artifact sets whose 4-piece effect a beta extends (7.4's Enlightened effects): their
+   * 4-piece text keeps its first paragraph, the live effect; the code gates the rest on
+   * `__GO_BETA_KITS__`
+   */
+  setUpdates?: string[]
 }
 
 export function readBetaContent(file: string): BetaContent {
@@ -90,6 +96,23 @@ export function stripKitUpdate(
   const m = /^char_(\w+?)(_gen)?\.json$/.exec(file)
   if (!m || !kitUpdates.includes(m[1])) return false
   return stripBetaKeys(data, (k) => BETA_KIT_TEXT.has(k))
+}
+
+/** Cuts a beta-extended set's 4-piece text in artifact_<Key>_gen.json to its live first paragraph */
+export function stripSetUpdate(
+  file: string,
+  data: unknown,
+  setUpdates: readonly string[]
+): boolean {
+  const m = /^artifact_(\w+)_gen\.json$/.exec(file)
+  if (!m || !setUpdates.includes(m[1])) return false
+  const effects = (data as { setEffects?: Record<string, unknown> }).setEffects
+  const text = effects?.['4']
+  if (typeof text !== 'string') return false
+  const live = text.split(/\\n|\n/)[0]
+  if (live === text) return false
+  effects['4'] = live
+  return true
 }
 
 /** The changelog's lines that name beta content are left out (the beta site keeps them) */
@@ -165,7 +188,9 @@ export function releasedOnlyPlugin(
       }
       if (!/\.(ts|tsx)$/.test(path)) return null
       // a kit-updated character's icons: without the beta talents' art
-      const assetChar = /\/assets\/src\/gen\/chars\/(\w+)\/index\.ts$/.exec(path)
+      const assetChar = /\/assets\/src\/gen\/chars\/(\w+)\/index\.ts$/.exec(
+        path
+      )
       const kitUpdated = (beta.kitUpdates ?? []).includes(assetChar?.[1] ?? '')
       let out = code
         .split('\n')
@@ -208,6 +233,7 @@ export function releasedOnlyPlugin(
         const data = JSON.parse(readFileSync(join(dir, rel), 'utf8'))
         stripBetaKeys(data, isBeta)
         stripKitUpdate(basename(rel), data, beta.kitUpdates ?? [])
+        stripSetUpdate(basename(rel), data, beta.setUpdates ?? [])
         const ids = Object.keys(data).filter((id) => {
           const text = JSON.stringify(data[id])
           return words.some((w) => text.includes(w))
@@ -224,6 +250,8 @@ export function releasedOnlyPlugin(
         let changed = stripBetaKeys(data, isBeta)
         changed =
           stripKitUpdate(basename(rel), data, beta.kitUpdates ?? []) || changed
+        changed =
+          stripSetUpdate(basename(rel), data, beta.setUpdates ?? []) || changed
         for (const id of byId.get(basename(rel)) ?? [])
           if (id in data) {
             delete data[id]
