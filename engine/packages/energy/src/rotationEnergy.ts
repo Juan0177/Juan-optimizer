@@ -17,7 +17,11 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { attackEnergyFromRotation } from './attackEnergy'
-import { copyBurstCadence, hasCountedOpener } from './burstCadence'
+import {
+  averageBurstEvery,
+  copyBurstCadence,
+  hasCountedOpener,
+} from './burstCadence'
 import { burstEnergyFrames } from './burstEnergyFrames'
 import {
   defaultSkillMode,
@@ -476,7 +480,7 @@ export function energyFromRotation(
       skillUses: (modes[0]?.[1] ?? 0) / per,
       secondaryMode: modes[1]?.[0] ?? modes[0]?.[0] ?? base,
       secondaryUses: (modes[1]?.[1] ?? 0) / per,
-      burstEvery: bursts ? per / bursts : 0,
+      burstEvery: averageBurstEvery(bursts, per, copyCount, cadence[key]!),
     }
     // (Emilie: her Burst replaces her Lumidouce Case, the sheet's "Burst" option)
     const burstOption = data.skills.findIndex((s) => s.label === 'Burst')

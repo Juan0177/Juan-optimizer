@@ -235,6 +235,51 @@ describe('energy inputs: Sandrone', () => {
     expect(attack).toBeGreaterThan(3)
     expect(attack).toBeLessThan(8)
   })
+  it('a counted first rotation without her Burst does not lower what each later Burst needs (a player report)', () => {
+    const team: CharacterKey[] = ['Odette', 'Alyosha', 'Anastasya', 'Sandrone']
+    const names = team.map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    }))
+    const rotation = parseRotation(
+      'Odette E E -> Alyosha E Q -> Anastasya E Q -> Sandrone CA E Q CA E CA',
+      names
+    )
+    rotation.opener = parseRotation(
+      'Odette E E -> Alyosha E Q -> Anastasya E Q -> Sandrone CA E CA E CA',
+      names
+    ).steps
+    // (the first N rotations, the opener counted as the first)
+    const firstN = (rotations: number) => {
+      const sim = simulateRotation({
+        rotation,
+        members: team,
+        elements: Object.fromEntries(
+          team.map((m) => [m, getCharEle(m)])
+        ) as never,
+        constellations: {},
+        repeats: rotations,
+        keep: 'all',
+        openerCounted: true,
+      })
+      const energy = energyFromRotation(sim, team, rotations)
+      const settings = withRotationEnergy(
+        defaultEnergyCalculator(team, sim.frames / 60 / rotations),
+        team,
+        energy
+      )
+      return { energy, result: calculateEnergyRecharge(team, settings, {}) }
+    }
+    // (First 4: her Bursts in rotations 2, 3 and 4, one rotation apart; a gauge holds one Burst's
+    // Energy, so the first rotation's pays for her first only: 60 a rotation, not 3 × 60 / 4)
+    const first4 = firstN(4)
+    expect(first4.energy.members.Sandrone!.burstEvery).toBe(1)
+    expect(first4.energy.members.Anastasya!.burstEvery).toBe(1)
+    expect(first4.result.members.Sandrone!.burstSpend).toBe(60)
+    expect(first4.result.targets.Sandrone!).toBeGreaterThan(100)
+    // (First 2: her one Burst has both rotations' Energy)
+    expect(firstN(2).energy.members.Sandrone!.burstEvery).toBe(2)
+  })
 })
 
 describe('energy inputs: Flins (two Bursts)', () => {
@@ -1253,8 +1298,9 @@ describe('energy inputs: optional and alternative Bursts auto-default to every 2
     const energy = energyFromRotation(sim, zibaiTeam, 6, {}, undefined, false, {
       Columbina: 2,
     })
-    // 2 Columbina bursts across 6 counted rotations (average 3), still Every 2nd in repeats
-    expect(energy.members.Columbina!.burstEvery).toBe(3)
+    // 2 Columbina bursts across 6 counted rotations (rotations 3 and 5), Every 2nd in repeats: the
+    // calculator's too, the second has 2 rotations' Energy (not the average 3)
+    expect(energy.members.Columbina!.burstEvery).toBe(2)
     expect(energy.cadence?.Columbina).toBe(2)
     expect(energy.cadence?.Illuga).toBe(1)
   })
