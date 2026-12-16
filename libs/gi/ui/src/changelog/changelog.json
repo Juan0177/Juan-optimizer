@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.95.7",
+    "date": "2026-12-17",
+    "fixed": [
+      "Anastasya and Danica now show their in-game character cards, namecards and side icons instead of pre-release art."
+    ]
+  },
+  {
     "version": "1.95.6",
     "date": "2026-12-17",
     "fixed": [
