@@ -455,6 +455,11 @@ export const kit = defineKit({
   // Sealing, or C6 Honor's strike before it ends; with the Blessing of Honor her normal attacks are
   // the Blessed Spear and her Q is The Evernight Yields to Dawn (each with frames of its own,
   // estimates)
+  timingVariant(ctx, s: State, action) {
+    if (action.kind === 'dash' && honorActive(ctx, s))
+      return { key: 'honor', label: 'Dash', mode: 'Blessing of Honor' }
+    return undefined
+  },
   variant(ctx, s: State, action) {
     if (action.kind === 'skill') {
       if (ctx.now < s.triumphUntil) return { key: 'triumph', label: 'Triumph' }

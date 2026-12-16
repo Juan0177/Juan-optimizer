@@ -604,8 +604,12 @@ export function createSimCore(
         live.currentAction?.actor === hit.characterKey &&
         hit.t >= live.currentAction.start &&
         hit.t < live.now
-      )
+      ) {
+        const trace = live.currentAction.trace
+        if (trace)
+          trace.extension = (trace.extension ?? 0) + (hit.animationPause ?? 0)
         live.now += hit.animationPause ?? 0
+      }
       kits[hit.characterKey]?.onHitlag?.(
         ctxAt(hit.t, hit.characterKey),
         states.get(hit.characterKey),

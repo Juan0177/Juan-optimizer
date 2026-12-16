@@ -230,6 +230,14 @@ export const kit = defineKit({
         }
         // the judgment's end, then the endLag of the next action; a written wait starts at the
         // earliest cancel (windup + 3)
+        if (ctx.frameTrace) {
+          ctx.frameTrace.windups.push({ at: 0, frames: windup })
+          ctx.frameTrace.droplets = {
+            count: picked.length,
+            evaluation: LEGAL_EVAL[picked.length],
+            channel: dur,
+          }
+        }
         const base = first + dur
         if (!ctx.healthTracked)
           ctx.note(

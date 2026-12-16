@@ -283,6 +283,7 @@ function columbinaString(ctx: SimContext, count: number, fromAttack: boolean) {
     const i = (first + step) % columbinaNormals.length
     const h = columbinaNormals[i]
     const windup = i === 0 && (step > 0 || fromAttack) ? 2 : 0
+    if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
     normalStarts.push({ offset: start, index: i })
     ctx.hit(start + h.hitmarks[0] + windup, {
       path: ['normal', `${i}`],
@@ -339,6 +340,7 @@ function columbinaAct(
         // spend one Dew (Verdant first)
         const windup =
           prevKind === 'charged' ? 3 : prevKind === 'normal' ? -5 : 12
+        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
         for (const d of [50, 58, 80])
           ctx.hit(d + windup, {
             path: ['charged', 'dewDmg'],
@@ -363,6 +365,7 @@ function columbinaAct(
       }
       const windup =
         prevKind === 'charged' ? 3 : prevKind === 'normal' ? -2 : 15
+      ctx.frameTrace?.windups.push({ at: 0, frames: windup })
       ctx.hit(57 + windup, {
         path: ['charged', 'dmg'],
         tag: 'charged',

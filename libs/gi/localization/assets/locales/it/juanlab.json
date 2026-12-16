@@ -141,6 +141,27 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Aggiornamento a Stellar Optimizer 1.95.0",
+        "summary": "Arriva Stellar Optimizer 1.95.0: i dati dei frame di Ottimizza squadra si aprono in una finestra tutta loro, con ogni azione di ogni personaggio, i passi della rotazione e hitlag e tempo di volo modificabili.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Ottimizza squadra**: i dati dei frame si aprono in una finestra a parte ed elencano ogni azione di ogni personaggio, comprese le versioni giocate in una posizione o in uno stato dell'Abilità, con durata, frame dei colpi, cancellazioni e hitlag. Puoi modificare o reimpostare qualsiasi valore e filtrare le azioni in uso o quelle che hai cambiato.",
+              "**Ottimizza squadra**: «Questa rotazione» mostra ogni passo con il momento in cui inizia, i suoi frame e il motivo per cui la rotazione aspetta (un tempo di recupero, l'Energia o un cambio), collegato alla cronologia.",
+              "**Ottimizza squadra**: si possono modificare l'hitlag di ogni colpo e il tempo di volo dei proiettili, e ogni valore modificato ha il suo pulsante per reimpostarlo."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi dei dati dei frame sono in italiano (124 tra nuovi e aggiornati), e i tempi in secondi della nuova finestra usano la virgola decimale come il resto del sito."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Aggiornamento a Stellar Optimizer 1.94.2",
         "summary": "Arriva Stellar Optimizer 1.94.2 (con la 1.94.1): due correzioni alle stime di Ottimizza squadra e del calcolatore di ER.",
         "sections": [

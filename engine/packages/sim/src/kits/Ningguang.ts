@@ -211,6 +211,7 @@ export const kit = defineKit({
         // Normal or Charged Attack
         const afterNormal = previous?.kind === 'normal'
         const windup = afterNormal || previous?.kind === 'charged' ? 15 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         const k: Kind = afterNormal
           ? s.prev === 'right'
             ? 'right'

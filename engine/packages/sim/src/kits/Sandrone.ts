@@ -321,6 +321,7 @@ function playAction(
         previous.kind === 'jump'
           ? 25
           : 0
+      ctx.frameTrace?.windups.push({ at: 0, frames: windup })
       const t0 = windup + 18 // the first tick
       s.decode = channel.decode
       s.nextDecay = ctx.now + t0 + channel.exit + 30

@@ -110,6 +110,7 @@ function act(
       // The Charged Attack has a 16-frame windup, unless she is idle (her last action's animation
       // is over) or has just swapped in (gcsim: CurrentState Idle or SwapState)
       const w = away || previous === undefined || ctx.now > s.animEnd ? 0 : 16
+      ctx.frameTrace?.windups.push({ at: 0, frames: -w })
       // The seals are read and consumed as its damage object spawns at the release, 6 frames
       // before the hit (game files: Avatar_FeiyanGadgetSkill_ExtraAttack_Damage copies the count
       // and clears it; kqmsim reads them as the attack starts)

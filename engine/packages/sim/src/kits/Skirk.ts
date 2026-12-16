@@ -281,6 +281,7 @@ function skirkString(
         (!flash && previous?.kind === 'burst'))
         ? WINDUP
         : 0
+    if (remove) ctx.frameTrace?.windups.push({ at: start, frames: -remove })
     normalStarts.push({ offset: start, index: i })
     const hit = table[i]
     const hitShift = flash ? remove : 0

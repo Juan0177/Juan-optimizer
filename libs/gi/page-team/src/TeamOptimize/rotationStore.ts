@@ -293,8 +293,6 @@ export function useEditedByHand(teamId: string, kqm?: boolean) {
   )
 }
 
-export const timingOpenKey = 'teamOpt.timingOpen'
-
 /**
  * Character frame data: the player's own, for every team. (Ping, once its own setting that
  * delayed every action, is now the swap time it gives, in each team's timing.)

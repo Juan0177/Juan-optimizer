@@ -140,6 +140,7 @@ function tapString(
     // gcsim: windup 7 frames, none when chained into a Normal Attack. Damage: the sheet's Multitarget
     // Fire Tap node (gcsim applies its 1-Hit DMG table to the tap instead)
     const windup = j === 0 && !chained ? 7 : 0
+    if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
     ctx.hit(start + windup + 11, {
       path: ['skill', 'pressDmg'],
       tag: 'normal',
@@ -179,6 +180,7 @@ function aimInBlessing(
   const c = ctx.constellation('Chasca')
   // gcsim: windup 11 frames, none when chained into a normal attack, aim, skill or burst
   const windup = chained ? 0 : 11
+  ctx.frameTrace?.windups.push({ at: 0, frames: windup })
   // C6 Fatal Rounds, consumed by this charge: instant reload, and +120% CRIT DMG on the shells
   // (gcsim requires all six bullets then)
   const fatal = c >= 6 && now < s.fatalUntil
@@ -343,6 +345,7 @@ export const kit = defineKit({
           return tapString(ctx, s, action.count ?? 1, kind === 'normal')
         // gcsim: windup 5 frames, none when chained into a Normal Attack or an aim
         const w = kind === 'normal' || kind === 'charged' ? 0 : 5
+        ctx.frameTrace?.windups.push({ at: 0, frames: w })
         return shiftBy(
           normalString(
             chascaNormals,

@@ -1,5 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { actionFrameProfiles } from '../../frameProfiles'
+import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { simulateRotation } from '../../simulate'
 
@@ -146,4 +148,163 @@ describe('character frame data', () => {
     expect(frames(sim)).toEqual(frames(base))
     expect(sim.frames).toBeGreaterThan(base.frames)
   })
+})
+
+describe('frame inspector', () => {
+  const team = (member: CharacterKey) => ({
+    members: [member],
+    constellations: {},
+    elements: { [member]: kitModels[member]!.element },
+  })
+  const play = (
+    member: CharacterKey,
+    text: string,
+    recordFrames = true,
+    frameData = {}
+  ) =>
+    simulateRotation({
+      ...team(member),
+      rotation: parseRotation(`${member} ${text}`, [
+        { characterKey: member, name: member },
+      ]),
+      repeats: 1,
+      keep: 'all',
+      recordFrames,
+      frameData,
+    })
+  it('exposes Honor before writing it, including the 47a6bc7 dash and delayed spear hits', () => {
+    const profiles = actionFrameProfiles(team('Anastasya'), 'Anastasya')
+    expect(profiles.get('dash@honor')?.trace.frames).toBe(14)
+    expect(profiles.get('dash')?.trace.frames).toBe(21)
+    expect(profiles.get('skill@doom3')?.trace.frames).toBe(100)
+    const spear = profiles.get('normal3@honor')!.trace
+    expect(spear.framesInto.dash).toBe(64)
+    expect(spear.normalStarts?.map((n) => n.offset)).toEqual([0, 16, 48])
+    expect(
+      spear.hits.filter((h) => h.pause === undefined).map((h) => h.at)
+    ).toEqual([8, 22, 38, 62])
+    expect(spear.pauses.map((p) => p.frames)).toEqual([2, 2, 2, 2])
+    expect(spear.lastNormal?.into.dash).toBe(14)
+  })
+  it('keeps existing dash edits and allows an independent pause and dash in Honor', () => {
+    const text = 'D hE Q N3 D E'
+    const old = play('Anastasya', text, true, {
+      Anastasya: { dash: { frames: 24 } },
+    })
+    expect(
+      old.actions.filter((a) => a.text === 'D').map((a) => a.frames)
+    ).toEqual([24, 24])
+    const dash = old.actions.filter((a) => a.text === 'D')[1]
+    expect(dash.frameKey).toBe('dash')
+    expect(dash.trace?.key).toBe('dash@honor')
+    const edited = play('Anastasya', text, false, {
+      Anastasya: {
+        dash: { frames: 24 },
+        'dash@honor': { frames: 18 },
+        'normal3@honor': { hitlag: { '2.0': 5 } },
+      },
+    })
+    expect(
+      edited.actions
+        .filter((a) => a.text === 'D' || a.text === 'N3')
+        .map((a) => a.frames)
+    ).toEqual([24, 67, 18])
+  })
+  it('records actual windups and flight, and changes only arrival for a travel edit', () => {
+    const profiles = actionFrameProfiles(team('Vodyanitsa'), 'Vodyanitsa')
+    expect(
+      [
+        'charged',
+        'charged@afterN',
+        'charged@afterE',
+        'charged@afterCA',
+        'charged@afterQ',
+      ].map((k) => profiles.get(k)?.trace.windups[0].frames)
+    ).toEqual([15, 0, 17, 32, 15])
+    const sim = play('Vodyanitsa', 'Q N1 W2', true, {
+      Vodyanitsa: { normal1: { travel: 4 } },
+    })
+    expect(sim.actions[1].frameKey).toBe('normal1')
+    expect(sim.actions[1].trace?.key).toBe('normal1@afterQ')
+    expect(sim.actions[1].trace?.hits[0]).toMatchObject({ at: 19, travel: 4 })
+    expect(sim.hits.find((h) => h.tag === 'normal')?.t).toBe(120)
+    expect(sim.frames).toBe(play('Vodyanitsa', 'Q N1 W2').frames)
+  })
+  it('includes high, low, collision, charged variants and Man Chai', () => {
+    expect(
+      actionFrameProfiles(team('Xiao'), 'Xiao').get('plunge:high-collision')
+        ?.action.collision
+    ).toBe(1)
+    expect(
+      actionFrameProfiles(team('Sandrone'), 'Sandrone').has('charged:beams2')
+    ).toBe(true)
+    expect(
+      play('Gaming', 'Q E P[man_chai_delay=40]').actions[2].trace?.manChai
+    ).toBe(40)
+  })
+  it('distinguishes tap, hold and unassisted plunges and a jump after dash', () => {
+    const profiles = actionFrameProfiles(
+      team('KaedeharaKazuha'),
+      'KaedeharaKazuha'
+    )
+    expect(
+      ['plunge', 'plunge:afterE', 'plunge:afterhE'].map(
+        (k) => profiles.get(k)?.trace.frames
+      )
+    ).toEqual([73, 55, 61])
+    expect(profiles.get('jump:afterD')?.trace.frames).toBe(34)
+    const sim = play('KaedeharaKazuha', 'E P W1', true, {
+      KaedeharaKazuha: { plunge: { frames: 78 } },
+    })
+    expect(sim.actions[1].frames).toBe(66)
+  })
+  it('keeps Xianyun-assisted jumps and high plunges separate from unassisted actions', () => {
+    const profiles = actionFrameProfiles(
+      {
+        members: ['Diluc', 'Xianyun'],
+        constellations: {},
+        elements: { Diluc: 'pyro', Xianyun: 'anemo' },
+      },
+      'Diluc'
+    )
+    expect(profiles.get('jump')?.trace.frames).toBe(28)
+    expect(profiles.get('jump:assisted')?.trace.frames).toBe(60)
+    expect(profiles.get('plunge:high-assisted')?.trace.frames).toBe(
+      profiles.get('plunge:high')!.trace.frames + 4
+    )
+  })
+  it('records skipped windup and scheduled projectile travel separately', () => {
+    const sim = play('Furina', 'E W5 N1 CA')
+    expect(sim.actions[0].trace?.hits.some((h) => h.travel === 20)).toBe(true)
+    expect(sim.actions[2].trace?.windups).toEqual([{ at: 0, frames: -11 }])
+    expect(sim.actions[2].frameKey).toBe('charged')
+    expect(sim.actions[2].trace?.key).toBe('charged:afterN')
+  })
+  it('separates continuation and a walk reset without changing the original action key', () => {
+    const sim = play('Anastasya', 'N3 N3 WK N3 D', true, {
+      Anastasya: { normal3: { frames: 60 }, 'normal3:from4': { frames: 100 } },
+    })
+    const normals = sim.actions.filter((a) => a.frameKey === 'normal3')
+    expect(normals.map((a) => a.trace?.key)).toEqual([
+      'normal3',
+      'normal3:from4',
+      'normal3',
+    ])
+    expect(normals.map((a) => a.trace?.normalStarts?.[0].index)).toEqual([
+      0, 3, 0,
+    ])
+  })
+  it('leaves the full play unchanged across kits, including callbacks and hitlag', () => {
+    for (const kit of Object.values(kitModels)) {
+      if (!kit) continue
+      const sample = (trace: boolean) => {
+        const sim = play(kit.characterKey, 'E Q N3 D N3 CA W1 J P hE', trace)
+        return {
+          ...sim,
+          actions: sim.actions.map(({ trace: _, ...action }) => action),
+        }
+      }
+      expect(sample(true), kit.characterKey).toEqual(sample(false))
+    }
+  }, 30000)
 })

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.95.0",
+    "date": "2026-12-16",
+    "new": [
+      "Team optimize: Frame data opens in its own window and lists every action of each character, including the versions a stance or Skill state plays, with its length, hit frames, cancels and hitlag. Edit any value or reset it, and filter to the actions in use or the ones you changed.",
+      "Team optimize: This rotation shows every step with when it starts, its frames and why the rotation waits (a cooldown, Energy or a swap), linked to the timeline.",
+      "Team optimize: hitlag on each hit and a projectile's travel can be edited, and every edited value is marked with its own reset."
+    ]
+  },
+  {
     "version": "1.94.2",
     "date": "2026-12-16",
     "fixed": [
