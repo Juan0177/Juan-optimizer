@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.95.4",
+    "date": "2026-12-17",
+    "improved": [
+      "Team optimize: hovering a changed artifact now shows where the piece it replaces goes: to a teammate, or unused in this team.",
+      "Team optimize: a result says \"Gear changed\" when the artifacts or weapons it used were edited, removed or swapped since the run (equipping the result, or undoing that, doesn't count), and pieces from a saved build are labelled \"Current build\" instead of \"Equipped\"."
+    ],
+    "fixed": [
+      "Team optimize no longer finishes with a member on a weaker artifact while a better one for them sits unused: every result now gets a last check against all of each member's artifacts.",
+      "Diona's held Elemental Skill now hits at its in-game time."
+    ]
+  },
+  {
     "version": "1.95.3",
     "date": "2026-12-17",
     "fixed": [

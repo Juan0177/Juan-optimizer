@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.4) (2026-12-17)
+
+### Improved
+
+- Team optimize: hovering a changed artifact now shows where the piece it replaces goes: to a teammate, or unused in this team.
+- Team optimize: a result says "Gear changed" when the artifacts or weapons it used were edited, removed or swapped since the run (equipping the result, or undoing that, doesn't count), and pieces from a saved build are labelled "Current build" instead of "Equipped".
+
+### Fixed
+
+- Team optimize no longer finishes with a member on a weaker artifact while a better one for them sits unused: every result now gets a last check against all of each member's artifacts.
+- Diona's held Elemental Skill now hits at its in-game time.
+
 ## [v1.95.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.3) (2026-12-17)
 
 ### Fixed
