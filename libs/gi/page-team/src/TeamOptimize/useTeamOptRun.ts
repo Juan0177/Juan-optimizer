@@ -45,7 +45,7 @@ import { useTranslation } from 'react-i18next'
 import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey } from './rotationStore'
-import { captureRunGear, useRunGearKey } from './runGear'
+import { captureRunGear, useRunGear } from './runGear'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
 import { damageInputsKey, inventoryRequirementsKey } from './useTeamOpt'
 
@@ -277,12 +277,10 @@ export function useTeamOptRun(teamId: string) {
     ),
     () => damageInputsKey(database, teamId)
   )
-  const gearKey = useRunGearKey(
+  const { gearKey, gearChanged } = useRunGear(
     database,
     teamId,
-    state.type === 'done' && state.gearKey !== undefined
-      ? state.result
-      : undefined
+    state.type === 'done' ? state : undefined
   )
   // A roster edit cancels the active job and rechecks the cached result.
   useEffect(
@@ -742,10 +740,7 @@ export function useTeamOptRun(teamId: string) {
     clear,
     requirementsKey,
     gearKey,
-    gearChanged:
-      state.type === 'done' &&
-      state.gearKey !== undefined &&
-      gearKey !== state.gearKey,
+    gearChanged,
     inputsKey,
     sessionOf,
     rankEquipment,

@@ -714,6 +714,15 @@ it.each([
   expect(tooltip.queryByText('Equipped')).toBeNull()
 })
 
+it('keeps the result card visible when a selected artifact is missing', () => {
+  const result = makeResult()
+  result.builds.Sandrone!.flower = 'deleted'
+  render(comparisonCard(baseMembers, result, 'gear'))
+  expect(screen.getByText('Gear changed')).toBeTruthy()
+  fireEvent.click(screen.getByText('Compare with equipped'))
+  expect(screen.getByText('Compare artifact')).toBeTruthy()
+})
+
 it('identifies gear changes separately from earlier settings and shows a limited search', async () => {
   render(
     comparisonCard(baseMembers, makeResult({ finalCheckLimited: true }), 'gear')
