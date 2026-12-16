@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.95.3",
+    "date": "2026-12-17",
+    "fixed": [
+      "Searching characters for Aether or Lumine now finds the Traveler, whichever one you picked."
+    ]
+  },
+  {
     "version": "1.95.2",
     "date": "2026-12-17",
     "fixed": [
