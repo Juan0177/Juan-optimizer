@@ -1,5 +1,8 @@
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+} from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { Box, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
@@ -8,11 +11,17 @@ import { memberName } from './ui'
 
 /** Reuse the usual item details for both sides of an equipment change. */
 export function EquipmentComparison({
+  savedBuild,
   outgoing,
   equipped,
   optimized,
 }: {
-  outgoing?: { id: string; builds: TeamOptResult['builds'] }
+  savedBuild: boolean
+  outgoing?: {
+    id: string
+    slotKey: ArtifactSlotKey
+    builds: TeamOptResult['builds']
+  }
   equipped: ReactNode
   optimized: ReactNode
 }) {
@@ -20,11 +29,16 @@ export function EquipmentComparison({
   const { gender } = useDBMeta()
   const recipient =
     outgoing &&
-    (Object.keys(outgoing.builds) as CharacterKey[]).find((key) =>
-      Object.values(outgoing.builds[key] ?? {}).includes(outgoing.id)
+    (Object.keys(outgoing.builds) as CharacterKey[]).find(
+      (key) => outgoing.builds[key]?.[outgoing.slotKey] === outgoing.id
     )
   const columns = [
-    [t('teamOpt.result.equippedShort', 'Equipped'), equipped],
+    [
+      savedBuild
+        ? t('teamOpt.result.currentBuild', 'Current build')
+        : t('teamOpt.result.equippedShort', 'Equipped'),
+      equipped,
+    ],
     [t('teamOpt.result.optimized', 'Optimized'), optimized],
   ] as const
   return (

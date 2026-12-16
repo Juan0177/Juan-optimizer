@@ -645,7 +645,11 @@ it('shows each member’s level beside its constellation, one below 90 marked', 
   expect(badge('80').className).not.toBe(badge('90').className)
 })
 
-function comparisonCard(members: TeamOptMember[], result: TeamOptResult) {
+function comparisonCard(
+  members: TeamOptMember[],
+  result: TeamOptResult,
+  stale?: 'gear'
+) {
   return (
     <ThemeProvider theme={theme}>
       <TeamOptResults
@@ -653,6 +657,7 @@ function comparisonCard(members: TeamOptMember[], result: TeamOptResult) {
         teamId="team_1"
         members={members}
         result={result}
+        stale={stale}
         seconds={15}
         runTeamOpt={initTeamOpt()}
         rotationTime={20}
@@ -684,6 +689,41 @@ it('shows the outgoing artifact’s destination in the displayed team only', asy
   rerender(comparisonCard(members, other))
   expect(await screen.findByText('Not used in this team')).toBeTruthy()
   expect(screen.queryByText('Goes to Furina')).toBeNull()
+})
+
+it.each([
+  'artifact',
+  'weapon',
+])('compares a saved %s with the current build', async (item) => {
+  const member = makeMember('Furina', 'w_fav')
+  member.loadoutDatum.buildType = 'real'
+  const result = makeResult()
+  if (item === 'artifact') {
+    member.artifactIds.flower = 'Gambler:flower'
+    result.builds.Furina!.flower = 'Instructor:flower'
+  } else result.weapons.Furina = 'w_pjc'
+  render(comparisonCard([baseMembers[0], member], result))
+  fireEvent.click(screen.getByText('Compare with current builds'))
+  const target =
+    item === 'artifact'
+      ? screen.getByText('Compare artifact').parentElement!
+      : screen.getByLabelText('Compare weapons')
+  fireEvent.mouseOver(target)
+  const tooltip = within(await screen.findByRole('tooltip'))
+  expect(tooltip.getByText('Current build')).toBeTruthy()
+  expect(tooltip.queryByText('Equipped')).toBeNull()
+})
+
+it('identifies gear changes separately from earlier settings and shows a limited search', async () => {
+  render(
+    comparisonCard(baseMembers, makeResult({ finalCheckLimited: true }), 'gear')
+  )
+  expect(screen.queryByText('Earlier settings')).toBeNull()
+  expect(screen.getByText('Upgrade limit reached')).toBeTruthy()
+  fireEvent.mouseOver(screen.getByText('Gear changed'))
+  expect((await screen.findByRole('tooltip')).textContent).toContain(
+    'Gear changed since this run'
+  )
 })
 
 describe('TeamOptResults ER requirement display', () => {

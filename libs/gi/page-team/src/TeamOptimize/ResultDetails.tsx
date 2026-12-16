@@ -526,7 +526,7 @@ export const MemberDetails = memo(function MemberDetails({
               />
             ))}
           </FieldDisplayList>,
-          compare && t('teamOpt.result.vsNow', 'change vs equipped now')
+          compare && t('teamOpt.result.vsCurrent', 'change vs current build')
         )}
         {!!extras?.length &&
           section(

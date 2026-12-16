@@ -224,7 +224,7 @@ export function TeamOptResults({
   onCompareInvestments,
   onDiscard,
   teamData,
-  stale,
+  stale: staleReason,
   onRunAgain,
   timeline,
   enemy,
@@ -282,8 +282,7 @@ export function TeamOptResults({
   enemyNow?: RunEnemy
   /** The team's data now: what names the members' requirements */
   teamData: TeamData | undefined
-  /** The rotation or the settings changed since the run: the result does not include it */
-  stale?: boolean
+  stale?: boolean | 'gear'
   onRunAgain?: () => void
   /** The written rotation as these builds play it (its timeline), under the members */
   timeline?: ReactNode
@@ -298,6 +297,7 @@ export function TeamOptResults({
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const team = useTeam(teamId)
+  const stale = !!staleReason
   const [savedFormat, setSavedFormat] = useSavedBuildNameFormat()
   const [saveAnchor, setSaveAnchor] = useState<HTMLElement | null>(null)
   const [saveName, setSaveName] = useState('')
@@ -649,15 +649,20 @@ export function TeamOptResults({
                       tone="neutral"
                       icon={<HistoryRoundedIcon />}
                       tip={
-                        refreshDps?.applied
+                        staleReason === 'gear'
                           ? t(
-                              'teamOpt.result.earlierSearchTip',
-                              'The gear search used earlier settings.'
+                              'teamOpt.result.gearChangedTip',
+                              'Gear changed since this run. Run it again to use what you have now.'
                             )
-                          : t(
-                              'teamOpt.result.stale',
-                              'Found with an earlier rotation or settings: what changed since is not in it.'
-                            )
+                          : refreshDps?.applied
+                            ? t(
+                                'teamOpt.result.earlierSearchTip',
+                                'The gear search used earlier settings.'
+                              )
+                            : t(
+                                'teamOpt.result.stale',
+                                'Found with an earlier rotation or settings: what changed since is not in it.'
+                              )
                       }
                       action={
                         onRunAgain && {
@@ -666,12 +671,25 @@ export function TeamOptResults({
                         }
                       }
                     >
-                      {refreshDps?.applied
-                        ? t(
-                            'teamOpt.result.earlierSearch',
-                            'Earlier optimization'
-                          )
-                        : t('teamOpt.result.staleShort', 'Earlier settings')}
+                      {staleReason === 'gear'
+                        ? t('teamOpt.result.gearChanged', 'Gear changed')
+                        : refreshDps?.applied
+                          ? t(
+                              'teamOpt.result.earlierSearch',
+                              'Earlier optimization'
+                            )
+                          : t('teamOpt.result.staleShort', 'Earlier settings')}
+                    </HeadPill>
+                  )}
+                  {result.finalCheckLimited && (
+                    <HeadPill
+                      tone="warning"
+                      tip={t(
+                        'teamOpt.result.moveLimitTip',
+                        'The final check reached its move limit with another artifact upgrade available.'
+                      )}
+                    >
+                      {t('teamOpt.result.moveLimit', 'Upgrade limit reached')}
                     </HeadPill>
                   )}
                   {refreshDps?.applied && (
@@ -1891,10 +1909,6 @@ export function TeamOptResults({
                 result={result}
                 teamData={teamData}
                 rotationTime={rotationTime}
-                runTeamOpt={runTeamOpt}
-                buffs={buffs}
-                onField={onField ?? member.characterKey}
-                gear={gear}
                 details={details}
                 onViewStats={() => viewStats(member.characterKey)}
                 erMeta={erMeta[member.characterKey]}
@@ -2595,10 +2609,6 @@ function MemberResult({
   result,
   teamData,
   rotationTime,
-  runTeamOpt,
-  buffs,
-  onField,
-  gear,
   details,
   onViewStats,
   erMeta,
@@ -2619,10 +2629,6 @@ function MemberResult({
   result: TeamOptResult
   teamData: TeamData | undefined
   rotationTime?: number
-  runTeamOpt: TeamOpt
-  buffs: readonly TeamBuff[]
-  onField: CharacterKey
-  gear?: MemberGear
   details: ResultDetailsData | undefined
   /** Opens the modal with its stats and damage */
   onViewStats: () => void
@@ -3141,9 +3147,11 @@ function MemberResult({
                           slotProps={comparisonTooltipProps}
                           title={
                             <EquipmentComparison
+                              savedBuild={loadoutDatum.buildType === 'real'}
                               outgoing={
                                 equippedArtifact && {
                                   id: equippedArtifact.id,
+                                  slotKey,
                                   builds: result.builds,
                                 }
                               }
@@ -3266,6 +3274,7 @@ function MemberResult({
                 title={
                   newWeapon ? (
                     <EquipmentComparison
+                      savedBuild={loadoutDatum.buildType === 'real'}
                       equipped={
                         equippedWeapon && (
                           <WeaponDetails weapon={equippedWeapon} />
