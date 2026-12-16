@@ -48,6 +48,7 @@ import type {
   TeamOptPickView,
   TeamOptResult,
   TeamOptSession,
+  TeamOptSolver,
 } from './solveTypes'
 import { type TeamGearContext, teamOptRunGear } from './teamState'
 
@@ -329,6 +330,59 @@ export function withReplayedPicks(
       )
     },
   }
+}
+
+/**
+ * A result's team to try other equipment on, scored as the run that found it scores gear: on the
+ * run's play, every candidate's buff windows in it, not on the result's replay (only its own
+ * gear's windows: a weapon or set it does not wear would count as its toggle says for the whole
+ * rotation). Each pick's figures are replayed (`withReplayedPicks`).
+ */
+export async function teamOptResultSession(
+  database: ArtCharDatabase,
+  {
+    teamId,
+    gender,
+    teamOpt,
+    rankingBonusStats,
+  }: Pick<TeamOptRunJob, 'teamId' | 'gender' | 'teamOpt' | 'rankingBonusStats'>,
+  result: TeamOptResult,
+  solve: TeamOptSolver
+): Promise<TeamOptSession | undefined> {
+  const { writtenRotation: rotation, attackStates } = result
+  const replay = teamOptRotationForRun(database, {
+    teamId,
+    gender,
+    teamOpt,
+    rotation,
+    from: result,
+  })
+  const attacks = replay?.base.attacks ?? result.attacks
+  let made: TeamOptSession | undefined
+  await optimizeTeam({
+    database,
+    teamId,
+    gender,
+    teamOpt: attacks ? { ...teamOpt, attacks } : teamOpt,
+    solve,
+    maxRounds: 0,
+    from: result,
+    attackStates,
+    rotationForWeapons: replay?.forWeapons,
+    rotationKey: replay?.key,
+    rankingBonusStats,
+    onSession: (s) => {
+      made = s
+    },
+  })
+  return (
+    made &&
+    withReplayedPicks(
+      database,
+      { teamId, gender, teamOpt, rotation, attackStates },
+      made
+    )
+  )
 }
 
 /**

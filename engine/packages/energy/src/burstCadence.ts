@@ -57,3 +57,21 @@ export function copyBurstCadence(
       : copyOptional)
   return copyBursts ? copyCount / copyBursts : 0
 }
+
+/**
+ * A member's Burst cadence for the calculator's rotation average: the counted rotations over its
+ * Bursts, but after a counted opener never rarer than the copies' cadence when it bursts more than
+ * once. A gauge holds one Burst's Energy, so an opener without the Burst pays for the first only
+ * (Bursts in rotations 2–4 of 4 need a rotation's Energy each, not 4/3 of one).
+ */
+export function averageBurstEvery(
+  bursts: number,
+  rotations: number,
+  copyCount: number,
+  copyCadence: number
+) {
+  const average = bursts ? rotations / bursts : 0
+  return copyCount < rotations && bursts > 1 && copyCadence > 0
+    ? Math.min(average, copyCadence)
+    : average
+}

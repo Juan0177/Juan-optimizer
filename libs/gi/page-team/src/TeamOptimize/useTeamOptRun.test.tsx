@@ -106,7 +106,7 @@ vi.mock(
   '@genshin-optimizer/engine/optimizers/team',
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    optimizeTeam: async () => undefined,
+    teamOptResultSession: async () => undefined,
     startTeamOptWorker: (
       _db: unknown,
       job: Record<string, unknown>,

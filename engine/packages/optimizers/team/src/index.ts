@@ -26,6 +26,7 @@ export type { TeamOptRunJob, TeamOptRunRotation } from './runTeam'
 export {
   recalculateTeamOpt,
   runTeamOpt,
+  teamOptResultSession,
   teamOptRotationForRun,
   withReplayedPicks,
 } from './runTeam'

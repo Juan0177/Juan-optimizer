@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Update to Stellar Optimizer 1.94.2",
+        "summary": "Stellar Optimizer 1.94.2 arrives (with 1.94.1): two fixes to Team optimize and ER calculator estimates.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: after you pick something in Equipment rankings, the other members' rows now time weapon and set effects that nobody in the result wears, so their estimates match what picking them gives instead of overstating timed party buffs.",
+              "**Energy Recharge**: with a counted first rotation that leaves out a member's Burst, the ER calculator's rotation average no longer spreads that member's later Bursts over the extra rotation, so it no longer understates the Energy each Burst needs."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Missing Italian texts",
         "summary": "12 texts from past Stellar Optimizer updates had stayed in English: they are now in Italian.",
         "sections": [
