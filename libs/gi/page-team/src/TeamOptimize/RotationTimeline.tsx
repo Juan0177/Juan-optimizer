@@ -352,6 +352,7 @@ export const RotationTimeline = memo(function RotationTimeline({
   sim,
   edited,
   selected,
+  selectedStart,
   onSelect,
   teamData,
   buffs,
@@ -411,7 +412,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   /** The steps with a timing edit (their action positions) */
   edited: ReadonlySet<number>
   selected?: number
-  onSelect: (index: number) => void
+  selectedStart?: number
+  onSelect: (index: number, start: number) => void
   /** The team's data: the names of what the tracks follow */
   teamData?: TeamData
   /**
@@ -968,6 +970,9 @@ export const RotationTimeline = memo(function RotationTimeline({
     store.set(undefined)
     stretchStore.set(undefined)
   }, [sim, store, stretchStore])
+  useEffect(() => {
+    if (selectedStart !== undefined) setPin({ frame: selectedStart })
+  }, [selectedStart, sim])
   /** The hit at a moment: the nearest within a few pixels, on the pointed member's lane first */
   const hitAt = useCallback(
     (moment: Moment) => {
@@ -1224,7 +1229,6 @@ export const RotationTimeline = memo(function RotationTimeline({
       unsubscribe()
     }
   }, [store, hitAt])
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the simulation changes
   useEffect(() => setRested(undefined), [sim])
   const shown = pin ?? (detail ? (rested ?? { frame: start }) : undefined)
   // what is up then, for whoever works out the members' stats at that moment
@@ -2161,7 +2165,10 @@ export const RotationTimeline = memo(function RotationTimeline({
                               ? opener[a.openerIndex]?.action
                               : undefined
                         const isSelected =
-                          index !== undefined && index === selected
+                          index !== undefined &&
+                          index === selected &&
+                          (selectedStart === undefined ||
+                            selectedStart === a.start)
                         const isEdited =
                           index !== undefined && edited.has(index)
                         // (a part of an action and its state, in words: the action, a wait
@@ -2287,7 +2294,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                             frames: a.frames,
                             text: a.text,
                           })
-                          if (index !== undefined) onSelect(index)
+                          if (index !== undefined) onSelect(index, a.start)
                         }
                         const label = a.parts
                           ? `${a.text}${state ? ` · ${state}` : ''}`

@@ -321,6 +321,7 @@ export const kit = defineKit({
           s.a1Stacks = 0
         }
         const w = windupFrames(ctx, previous, prev, cur)
+        ctx.frameTrace?.windups.push({ at: 0, frames: -w })
         const burst = inBurst(ctx, s)
         const hitAt = CA_HITMARKS[cur] - w
         const path =

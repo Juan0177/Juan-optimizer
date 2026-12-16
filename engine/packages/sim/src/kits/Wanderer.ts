@@ -307,6 +307,7 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'normal': {
         const windup = normalWindup(wf, previous) + fall
+        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
         const table = wf ? windNormals : wandererNormals
         const cancels = wf ? windCancels : normalCancels
         const n = action.count ?? 1
@@ -339,6 +340,7 @@ export const kit = defineKit({
       }
       case 'charged': {
         const windup = chargeWindup(wf, previous) + fall
+        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
         ctx.hit(windup + (wf ? 36 : 34), {
           path: ['charged', 'dmg'],
           tag: 'charged',

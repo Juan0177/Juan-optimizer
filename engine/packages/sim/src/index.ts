@@ -9,6 +9,12 @@ export {
   partyHasAccord,
 } from './enlightened'
 export { burstCycle, everyNthBursts, MAX_LOOPS } from './everyNth'
+export {
+  actionFrameProfiles,
+  type FrameProfile,
+  playedProfile,
+} from './frameProfiles'
+export { type FrameTrace, frameBaseKey, frameResult } from './frameTrace'
 export { isFrostbreathReaction } from './frostbreath'
 export type { GcsimConversion, GcsimNote } from './gcsimRotation'
 export { gcsimRotation } from './gcsimRotation'

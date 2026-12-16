@@ -1,6 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
+import {
+  actionContext,
+  frameResult,
+  frameSuffix,
+  recordResult,
+} from './frameTrace'
 import { kitFramesInto } from './kits'
 import { playedText, type RotationAction } from './parse'
 import { createCooldownsAhead } from './simAhead'
@@ -26,6 +32,7 @@ export function createSimPlay(
   core: SimCore,
   {
     energy,
+    recordFrames,
     frameData,
     frameOverrides,
     keep,
@@ -38,6 +45,7 @@ export function createSimPlay(
     swapFrames,
   }: {
     energy: ReturnType<typeof createEnergyPlan>
+    recordFrames: boolean
     frameData: NonNullable<SimulationRequest['frameData']>
     frameOverrides: NonNullable<SimulationRequest['frameOverrides']>
     keep: NonNullable<SimulationRequest['keep']>
@@ -487,8 +495,20 @@ export function createSimPlay(
     const actCtx = ctxAt(live.now, characterKey)
     // a mode or stance's version of the action has its own frame data and edits
     const variant = kit.variant?.(actCtx, states.get(characterKey), action)
+    const prior = list[i - 1]
+    const previous =
+      prior?.characterKey === characterKey ? prior.action : undefined
     const frameKey = actionFrameKey(action, variant)
-    const edit = frameData[characterKey]?.[frameKey]
+    const saved = frameData[characterKey]
+    const inspect = recordFrames || saved
+    const timingVariant = inspect
+      ? kit.timingVariant?.(actCtx, states.get(characterKey), action)
+      : undefined
+    const profileKey = inspect
+      ? actionFrameKey(action, timingVariant ?? variant) +
+        frameSuffix(action, characterKey, previous, live.normalCounter, actCtx)
+      : frameKey
+    const edit = saved?.[profileKey] ?? saved?.[frameKey]
     gearFx.beforeAction(actCtx, characterKey, action)
     if (
       action.kind === 'plunge' &&
@@ -501,13 +521,23 @@ export function createSimPlay(
     // "N3-4": the string carries on from its 3rd hit, whatever came before
     if (action.kind === 'normal' && action.from)
       live.normalCounter = action.from - 1
+    const context =
+      recordFrames ||
+      edit?.hitDelay ||
+      edit?.hitlag ||
+      edit?.travel !== undefined
+        ? actionContext(
+            actCtx,
+            characterKey,
+            action,
+            variant?.key,
+            profileKey,
+            edit,
+            recordFrames
+          )
+        : actCtx
     const kitResult = kit.act(
-      edit?.hitDelay
-        ? {
-            ...actCtx,
-            hit: (d, h) => actCtx.hit(d + edit.hitDelay!, h),
-          }
-        : actCtx,
+      context,
       states.get(characterKey),
       action,
       list[i - 1]?.action
@@ -526,27 +556,9 @@ export function createSimPlay(
         ...(variant && { variant }),
       }
     }
-    // An edited length shifts the action's own cancels by as much (unless a cancel is edited)
-    const shift =
-      edit?.frames !== undefined ? edit.frames - kitResult.frames : 0
-    const result: ActionResult = edit
-      ? {
-          ...kitResult,
-          frames: edit.frames ?? kitResult.frames,
-          ...(kitResult.walkFrames !== undefined && {
-            walkFrames: Math.max(0, kitResult.walkFrames + shift),
-          }),
-          framesInto: {
-            ...Object.fromEntries(
-              Object.entries(kitResult.framesInto ?? {}).map(([k, v]) => [
-                k,
-                Math.max(0, (v ?? 0) + shift),
-              ])
-            ),
-            ...edit.framesInto,
-          },
-        }
-      : kitResult
+    const result = frameResult(kitResult, edit)
+    const trace = context.frameTrace
+    if (trace) recordResult(trace, kitResult, timingVariant)
     if (action.kind !== 'normal') live.normalCounter = 0
     if (result.failed) {
       if (
@@ -636,6 +648,7 @@ export function createSimPlay(
     }
     const nextKind =
       next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
+    if (trace) trace.next = nextKind
     let frames = kitFramesInto(result, nextKind)
     let stateFrames = frames
     if (
@@ -643,6 +656,7 @@ export function createSimPlay(
       (next?.action?.walk ||
         (result.walkFrames !== undefined && !next?.action?.shard))
     ) {
+      if (trace) trace.walk = true
       frames = result.walkFrames ?? result.frames
       stateFrames = frames
     } else if (nextKind === 'wait' && !result.duration) {
@@ -687,6 +701,7 @@ export function createSimPlay(
         actionReadyAt(characterKey, next.action, live.now + frames) >
           live.now + frames
       ) {
+        if (trace) trace.next = alt.kind
         frames = kitFramesInto(result, alt.kind)
         decidedNotReady = next.action
       }
@@ -704,13 +719,14 @@ export function createSimPlay(
       ...(opener && !alternative && { openerIndex: i }),
       defaultFrames,
       frameKey,
+      ...(trace && { trace }),
       ...(variant && { variant }),
       ...(action.optional && { optional: true }),
       ...(alternative && action.kind === 'burst' && { fallback: true }),
       ...(isSkillAgain(action) && { energySkill: true }),
     })
     recordOptionalSkill(true)
-    live.currentAction = { actor: characterKey, start: live.now }
+    live.currentAction = { actor: characterKey, start: live.now, trace }
     live.now += frames
     if (result.forcedSwap && result.forcedSwap !== live.onField) {
       swaps.push({

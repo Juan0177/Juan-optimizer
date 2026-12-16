@@ -409,6 +409,7 @@ export const kit = defineKit({
           previous.kind === 'wait'
             ? 13
             : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: w })
         ctx.hit(71 + w, {
           path: ['charged', 'dmg'],
           tag: 'charged',

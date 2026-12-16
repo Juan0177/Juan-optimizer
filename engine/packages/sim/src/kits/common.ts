@@ -76,6 +76,15 @@ export function normalString(
   onHit: (i: number, delay: number, hitIndex: number) => void,
   ctx?: SimContext
 ): ActionResult {
+  const trace = ctx?.frameTrace
+  const pauses = ctx?.hitlagEdit
+  const original = hits
+  if (pauses)
+    hits = hits.map((h, i) =>
+      !h.hitlag
+        ? h
+        : { ...h, hitlag: h.hitlag.map((v, j) => pauses[`${i}.${j}`] ?? v) }
+    )
   let start = 0
   const n = Math.max(1, count)
   const first = ctx?.normalSequence(hits.length, n) ?? 0
@@ -86,6 +95,13 @@ export function normalString(
     let pause = 0
     hits[i].hitmarks.forEach((h, j) => {
       const at = start + h + (hits[i].worldTimeHits ? 0 : pause)
+      if (trace && original[i].hitlag?.[j] !== undefined)
+        trace.pauses.push({
+          key: `${i}.${j}`,
+          at,
+          frames: hits[i].hitlag![j],
+          base: original[i].hitlag![j],
+        })
       onHit(i, at, j)
       if (ctx && hits[i].hitlag?.[j])
         ctx.hit(at, {
@@ -119,13 +135,9 @@ export function normalString(
       Math.max(last.toAbil, atkSpdAdjust(frames!, speed)),
     ])
   )
-  const result = withHitlag(
-    {
-      frames: Math.max(last.toAbil, atkSpdAdjust(last.frames, speed)),
-      framesInto: into,
-    },
-    last
-  )
+  const frames = Math.max(last.toAbil, atkSpdAdjust(last.frames, speed))
+  if (trace) trace.lastNormal = { frames, into }
+  const result = withHitlag({ frames, framesInto: into }, last)
   return {
     normalStarts,
     frames: start + result.frames,

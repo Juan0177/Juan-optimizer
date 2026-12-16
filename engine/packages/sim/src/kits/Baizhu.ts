@@ -146,6 +146,7 @@ export const kit = defineKit({
       case 'charged': {
         // gcsim: the charge's hitmark and frames come 14 frames earlier after a normal attack
         const windup = previous?.kind === 'normal' ? 14 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(59 - windup, {
           path: ['charged', 'dmg'],
           tag: 'charged',
