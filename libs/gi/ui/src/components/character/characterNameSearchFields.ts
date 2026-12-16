@@ -29,6 +29,13 @@ export function characterNameSearchFieldsFor(
     splitCamelCaseForSearch(ck),
     getCharEle(ck),
   ]
+  // the Traveler answers to Aether and Lumine whichever one is picked
+  const otherLocKey = charKeyToLocGenderedCharKey(
+    ck,
+    gender === 'F' ? 'M' : 'F'
+  )
+  if (otherLocKey !== locKey)
+    fields.push(i18n.t(`charNames_gen:${otherLocKey}` as const).toString())
   return fields
 }
 
