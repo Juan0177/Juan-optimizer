@@ -1,12 +1,10 @@
 import { hexRgb } from './renderBuildCard'
 import {
   BAR,
-  BAR_BASE,
   BAR_TEXT,
-  FIGURE,
+  type NightTone,
   nightGround,
   SHADOW,
-  SUBTITLE,
   TITLE,
 } from './renderCompareChart'
 import {
@@ -62,11 +60,23 @@ const ROW_H = 60
 const BAR_H = 40
 const FACE = 84
 
+// the site's theme: neutral graphite, parchment type and bars, the members' element colours the
+// only hues
+const PARCHMENT = '#ece5d8'
+const MUTED = 'rgba(236, 229, 216, 0.64)'
+const RAISED = '#fbf8f2'
+const GRAPHITE: NightTone = {
+  top: '#0e0e11',
+  bottom: '#1a1a1d',
+  corner: '236, 229, 216',
+  cornerAlpha: 0.05,
+}
+
 /**
  * The team's constellations, as an investment: for each cost (one constellation of any member),
  * the team's best constellations and its DPS with them. Read across a row: the cost, each
- * member's constellation (the raised ones in gold), the team's DPS bar and its percentage of the
- * run's. On the charts' graphite night, each member's element glowing over its column.
+ * member's constellation (the raised ones in a pill of its element), the team's DPS bar and its
+ * percentage of the run's. On graphite, each member's element glowing over its column.
  */
 export async function renderInvestmentChart(
   data: InvestmentChartData,
@@ -97,7 +107,8 @@ export async function renderInvestmentChart(
       r: 300,
       color: m.elementColor,
       alpha: 0.22,
-    }))
+    })),
+    GRAPHITE
   )
   const shaded = (draw: () => void) => {
     ctx.save()
@@ -122,7 +133,7 @@ export async function renderInvestmentChart(
     ink(ctx, data.subtitle, W / 2, 140, {
       size: 25,
       weight: 650,
-      color: SUBTITLE,
+      color: MUTED,
       align: 'center',
       maxWidth: W - 2 * M,
       minSize: 16,
@@ -175,19 +186,19 @@ export async function renderInvestmentChart(
     ink(ctx, `${row.cost}`, M + COST_W / 2 - 6, cy + 10, {
       size: 28,
       weight: 750,
-      color: i ? FIGURE : 'rgba(230, 213, 177, 0.6)',
+      color: i ? PARCHMENT : 'rgba(236, 229, 216, 0.5)',
       align: 'center',
     })
-    // each member's constellation (and signature refinement): upgraded ones in gold, the others faint
+    // each member's constellation (and signature refinement): upgraded ones in an element pill
     row.cons.forEach((c, j) => {
       const ref = row.sig?.[j] ?? 0
       const raised = c > (baseCons[j] ?? 0) || ref > (baseSig[j] ?? 0)
       const x = colX(j)
       const pillW = ref ? 88 : 68
       if (raised) {
-        const rgb = hexRgb(data.members[j]?.elementColor ?? '#d3bc8e')
+        const rgb = hexRgb(data.members[j]?.elementColor ?? PARCHMENT)
         rounded(ctx, x - pillW / 2, cy - 18, pillW, 36, 18)
-        ctx.fillStyle = 'rgba(211, 188, 142, 0.2)'
+        ctx.fillStyle = `rgba(${rgb}, 0.2)`
         ctx.fill()
         ctx.strokeStyle = `rgba(${rgb}, 0.7)`
         ctx.lineWidth = 1.5
@@ -196,25 +207,43 @@ export async function renderInvestmentChart(
       ink(ctx, ref ? `C${c}R${ref}` : `C${c}`, x, cy + (ref ? 8 : 9), {
         size: ref ? 21 : raised ? 25 : 22,
         weight: raised ? 800 : 650,
-        color: raised ? '#f4e3bc' : 'rgba(236, 229, 216, 0.3)',
+        color: raised ? RAISED : 'rgba(236, 229, 216, 0.3)',
         align: 'center',
       })
     })
-    // the team's DPS: a bar (the run's in gold), its figure in it, its percentage after
+    // the team's DPS: a bar (the run's an outline), its figure in it, its percentage after
     const w = Math.max(BAR_H * 2.5, (row.value / best) * BAR_MAX)
+    const outline = !i && !row.unmet
     ctx.save()
     ctx.shadowColor = 'rgba(0, 0, 0, 0.25)'
     ctx.shadowBlur = 10
     ctx.shadowOffsetY = 3
     rounded(ctx, BAR_X, cy - BAR_H / 2, w, BAR_H, [0, 10, 10, 0])
-    ctx.fillStyle = row.unmet ? '#e4b399' : i ? BAR : BAR_BASE
+    ctx.fillStyle = row.unmet
+      ? '#e4b399'
+      : outline
+        ? 'rgba(236, 229, 216, 0.14)'
+        : BAR
     ctx.fill()
     ctx.restore()
+    if (outline) {
+      rounded(
+        ctx,
+        BAR_X + 0.75,
+        cy - BAR_H / 2 + 0.75,
+        w - 1.5,
+        BAR_H - 1.5,
+        [0, 10, 10, 0]
+      )
+      ctx.strokeStyle = 'rgba(236, 229, 216, 0.55)'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+    }
     if (row.detail)
       ink(ctx, row.detail, BAR_X + 16, cy + 8, {
         size: 21,
         weight: 700,
-        color: BAR_TEXT,
+        color: outline ? PARCHMENT : BAR_TEXT,
         maxWidth: w - 28,
         minSize: 13,
       })
@@ -229,7 +258,7 @@ export async function renderInvestmentChart(
     ink(ctx, pct, BAR_X + w + 12, cy + 10, {
       size: 28,
       weight: 750,
-      color: FIGURE,
+      color: PARCHMENT,
     })
   })
 

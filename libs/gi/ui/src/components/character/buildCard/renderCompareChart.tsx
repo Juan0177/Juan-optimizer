@@ -87,22 +87,36 @@ export const FIGURE = '#e6d5b1'
 export const TITLE = '#f5f0e6'
 export const SUBTITLE = '#d3bc8e'
 export const SHADOW = 'rgba(6, 6, 10, 0.7)'
+/** The night's two ends and the glow at its top left */
+export type NightTone = {
+  top: string
+  bottom: string
+  corner: string
+  cornerAlpha: number
+}
+const NIGHT: NightTone = {
+  top: GROUND_TOP,
+  bottom: GROUND_BOTTOM,
+  corner: '211, 188, 142',
+  cornerAlpha: 0.1,
+}
 
 /**
  * The charts' ground (drawn: sharp at any size): graphite night, glows (an element's where its
- * character stands; always a gold one at the top left), faint stars (the same for the same
- * `seedText`, denser toward the right), the corners deeper
+ * character stands; always one at the top left, gold unless `tone` says otherwise), faint stars
+ * (the same for the same `seedText`, denser toward the right), the corners deeper
  */
 export function nightGround(
   ctx: CanvasRenderingContext2D,
   W: number,
   H: number,
   seedText: string,
-  glows: { x: number; y: number; r: number; color: string; alpha: number }[]
+  glows: { x: number; y: number; r: number; color: string; alpha: number }[],
+  tone: NightTone = NIGHT
 ) {
   const ground = ctx.createLinearGradient(0, 0, W * 0.4, H)
-  ground.addColorStop(0, GROUND_TOP)
-  ground.addColorStop(1, GROUND_BOTTOM)
+  ground.addColorStop(0, tone.top)
+  ground.addColorStop(1, tone.bottom)
   ctx.fillStyle = ground
   ctx.fillRect(0, 0, W, H)
   const glowAt = (
@@ -120,7 +134,7 @@ export function nightGround(
     ctx.fillRect(0, 0, W, H)
   }
   for (const g of glows) glowAt(g.x, g.y, g.r, hexRgb(g.color), g.alpha)
-  glowAt(W * 0.06, 0, W * 0.55, '211, 188, 142', 0.1)
+  glowAt(W * 0.06, 0, W * 0.55, tone.corner, tone.cornerAlpha)
   let seed = [...seedText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
   const random = () => {
     seed = (seed + 0x6d2b79f5) | 0
