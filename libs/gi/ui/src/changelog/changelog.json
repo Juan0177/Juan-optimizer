@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.94.1",
+    "date": "2026-12-16",
+    "fixed": [
+      "Energy Recharge: with a counted first rotation that leaves out a member's Burst, the ER calculator's rotation average no longer spreads that member's later Bursts over the extra rotation, so it no longer understates the Energy each Burst needs."
+    ]
+  },
+  {
     "version": "1.94.0",
     "date": "2026-12-16",
     "new": [
