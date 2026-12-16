@@ -120,6 +120,10 @@ import {
 } from './bento'
 import type { TeamBuff } from './buffs'
 import { EquipDiffDialog } from './EquipDiffDialog'
+import {
+  comparisonTooltipProps,
+  EquipmentComparison,
+} from './EquipmentComparison'
 import { expandStore } from './expandStore'
 import type { CocoonEvaluations } from './fightTeam'
 import { fightTeamOf } from './fightTeam'
@@ -3137,6 +3141,12 @@ function MemberResult({
                           slotProps={comparisonTooltipProps}
                           title={
                             <EquipmentComparison
+                              outgoing={
+                                equippedArtifact && {
+                                  id: equippedArtifact.id,
+                                  builds: result.builds,
+                                }
+                              }
                               equipped={
                                 equippedArtifact && (
                                   <ArtifactDetails art={equippedArtifact} />
@@ -3540,61 +3550,6 @@ export function ViewStatsButton({
       />
     </ButtonBase>
   )
-}
-
-/** Reuse the usual item details for both sides of an equipment change. */
-function EquipmentComparison({
-  equipped,
-  optimized,
-}: {
-  equipped: ReactNode
-  optimized: ReactNode
-}) {
-  const { t } = useTranslation('page_team')
-  const columns = [
-    [t('teamOpt.result.equippedShort', 'Equipped'), equipped],
-    [t('teamOpt.result.optimized', 'Optimized'), optimized],
-  ] as const
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        gap: { xs: 1, sm: 2 },
-        p: 0.5,
-      }}
-    >
-      {columns.map(([name, item]) => (
-        <Box key={name} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-          <Typography
-            variant="caption"
-            sx={{ fontWeight: 650, color: 'text.secondary' }}
-          >
-            {name}
-          </Typography>
-          {item ?? (
-            <Typography variant="body2" color="text.secondary">
-              {t('teamOpt.result.emptySlot', 'Empty slot')}
-            </Typography>
-          )}
-        </Box>
-      ))}
-    </Box>
-  )
-}
-
-const comparisonTooltipProps = {
-  // (gone at once on leaving a piece: moving fast between pieces left the last one's wide box
-  // fading out over the next)
-  transition: { timeout: { enter: 150, exit: 0 } },
-  tooltip: {
-    // BootstrapTooltip caps its surface at 500px. Set the comparison width on that surface.
-    style: {
-      boxSizing: 'border-box',
-      width: 'min(688px, calc(100vw - 40px))',
-      maxWidth: 'none',
-    } as const,
-  },
 }
 
 // (moved to gi/ui so the Teams page can show the same tooltip)

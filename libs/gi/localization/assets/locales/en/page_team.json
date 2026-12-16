@@ -247,6 +247,8 @@
       "equip": "Equip",
       "equipConfirm": "Equip",
       "equipped": "Equipped",
+      "goesTo": "Goes to {{name}}",
+      "unusedArtifact": "Not used in this team",
       "from": "from {{value}}",
       "kept": "Kept",
       "noChange": "The current builds are already the best ones found for this rotation.",

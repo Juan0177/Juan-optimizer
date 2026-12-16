@@ -88,7 +88,9 @@ const mockDatabase = {
   arts: {
     get: (id: string) => {
       const key = id.split(':')[0] as ArtifactSetKey
-      return allArtifactSetKeys.includes(key) ? { setKey: key } : undefined
+      return allArtifactSetKeys.includes(key)
+        ? { id, setKey: key, mainStatKey: 'critRate_' }
+        : undefined
     },
   },
   chars: {
@@ -154,6 +156,8 @@ vi.mock('./MemberAvatar', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  ArtifactDetails: ({ art }: { art: { id: string } }) => <span>{art.id}</span>,
+  ArtifactSlotName: () => null,
   ArtifactCardPico: () => <span data-art="" />,
   ArtifactSetName: ({ setKey }: { setKey: string }) => <>{setKey}</>,
   ArtifactSetTooltip: ({ children }: { children: React.ReactNode }) => (
@@ -209,7 +213,7 @@ const makeMember = (
     },
     teamCharId: `tc_${characterKey}`,
     teamChar: { optConfigId: `opt_${characterKey}` },
-    loadoutDatum: {},
+    loadoutDatum: { buildType: 'equipped' },
   }) as unknown as TeamOptMember
 
 const baseMembers = [
@@ -639,6 +643,47 @@ it('shows each member’s level beside its constellation, one below 90 marked', 
       .find((label) => label.parentElement!.textContent!.endsWith(level))!
       .parentElement!
   expect(badge('80').className).not.toBe(badge('90').className)
+})
+
+function comparisonCard(members: TeamOptMember[], result: TeamOptResult) {
+  return (
+    <ThemeProvider theme={theme}>
+      <TeamOptResults
+        buffs={[]}
+        teamId="team_1"
+        members={members}
+        result={result}
+        seconds={15}
+        runTeamOpt={initTeamOpt()}
+        rotationTime={20}
+        teamData={undefined}
+        onDiscard={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+}
+
+it('shows the outgoing artifact’s destination in the displayed team only', async () => {
+  const outgoing = 'Gambler:flower'
+  const owner = makeMember('Sandrone', 'w_wgs')
+  owner.artifactIds.flower = outgoing
+  const members = [owner, baseMembers[1]]
+  const result = makeResult({ optimized: ['Sandrone'] })
+  result.builds.Sandrone!.flower = 'Instructor:flower'
+  result.builds.Furina!.flower = outgoing
+  const { rerender } = render(comparisonCard(members, result))
+  fireEvent.click(screen.getByText('Compare with equipped'))
+  fireEvent.mouseOver(screen.getByText('Compare artifact').parentElement!)
+  const tooltip = await screen.findByRole('tooltip')
+  expect(within(tooltip).getByText('Equipped')).toBeTruthy()
+  expect(
+    within(tooltip).getByText('Goes to Furina').parentElement?.textContent
+  ).toContain(outgoing)
+  const other = makeResult({ optimized: ['Sandrone'] })
+  other.builds.Sandrone = result.builds.Sandrone
+  rerender(comparisonCard(members, other))
+  expect(await screen.findByText('Not used in this team')).toBeTruthy()
+  expect(screen.queryByText('Goes to Furina')).toBeNull()
 })
 
 describe('TeamOptResults ER requirement display', () => {
