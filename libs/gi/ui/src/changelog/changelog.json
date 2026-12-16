@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.95.1",
+    "date": "2026-12-17",
+    "fixed": [
+      "Anastasya's frames are updated to match the live game: her Blessing of Honor dash, Blessed Spear N3, hold Skill hit, both Bursts, Palestar Edict: Doom's third strike and Triumph."
+    ]
+  },
+  {
     "version": "1.95.0",
     "date": "2026-12-16",
     "new": [
