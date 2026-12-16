@@ -9,14 +9,11 @@ import { Alert } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 export const juanlabBeta = {
-  label: '7.3',
+  label: '7.4',
   source: 'Stellar Optimizer',
-  characters: ['Danica', 'Anastasya'] as CharacterKey[],
-  weapons: ['TorrentsOfSpring', 'Silverdawn'] as WeaponKey[],
-  artifacts: [
-    'LegacyOfTheFirstChronicle',
-    'PreludeOfTheKingfisherCanopy',
-  ] as ArtifactSetKey[],
+  characters: ['Pingmo', 'Qingping'] as CharacterKey[],
+  weapons: ['AdeptalMelody', 'GeoContract'] as WeaponKey[],
+  artifacts: [] as ArtifactSetKey[],
 }
 
 export const isBetaCharacter = (key: CharacterKey) =>

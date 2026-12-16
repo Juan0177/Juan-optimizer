@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.94.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.94.0) (2026-12-16)
+
+### New
+
+- Version 7.3 is live, so stellaroptimizer.com now has Danica, the Tsaritsa, Torrents of Spring, Silverdawn, and the Epochal Advent and Empyrean Sojourn artifact sets, with their optimizer pages.
+
 ## [v1.93.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.93.5) (2026-12-15)
 
 ### Fixed
