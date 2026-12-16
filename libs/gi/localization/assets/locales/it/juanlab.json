@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Testi in italiano mancanti",
+        "summary": "12 testi arrivati con gli aggiornamenti passati da Stellar Optimizer erano rimasti in inglese: ora sono in italiano.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "In italiano, con singolare e plurale: «Anche in N squadre» e «Usata anche da N altre squadre» delle build, «Usata da N squadre» nelle build del personaggio, rotazioni contate e note dell'importazione da link, statistiche, effetti attivi e armi permesse in Ottimizza squadra, i messaggi di salvataggio e «Annulla N modifiche» dei risultati, e i membri che non hai che tengono la build importata."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Aggiornamento a Stellar Optimizer 1.94.0",
         "summary": "Arriva Stellar Optimizer 1.94.0: la versione 7.3 è uscita, quindi Danica, la Zarina, le loro armi e i set Avvento epocale e Soggiorno empireo passano tra i contenuti già rilasciati.",
         "sections": [
