@@ -20,7 +20,6 @@ import type {
   SimHit,
 } from '@genshin-optimizer/engine/sim'
 import {
-  actionFrameDefaults,
   gcsimRotation,
   isSacrificialWeapon,
   kitModels,
@@ -90,11 +89,11 @@ import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
-import { FrameDataPanel } from './FrameDataPanel'
+import { FrameDataPanel, type FrameTab } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
 import { gcsimLinkOf } from './gcsimLink'
-import { attackHitGroup } from './hitLabel'
 import { HitsExportButton } from './HitsExport'
+import { attackHitGroup } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
 import {
   NewRotationTeamDialog,
@@ -102,18 +101,20 @@ import {
   useEveryoneNames,
 } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
-import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
+import {
+  BurstCadenceChip,
+  SettingChip,
+  SwapTimeChip,
+} from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
 import type { RotationTimingSettings } from './RotationTiming'
 import {
-  DEFAULT_SWAP_FRAMES,
   firstRotations,
   frameOverrides,
   RotationsDropdown,
   STEADY_RANGE,
-  timingPing,
 } from './RotationTiming'
 import {
   applySavedRotationAsync,
@@ -143,7 +144,6 @@ import {
   saveDrafts,
   scopeAttacks,
   timingKey,
-  timingOpenKey,
   useAppliedRotation,
   useRotationSettings,
   useRotationText,
@@ -676,7 +676,7 @@ export function RotationConfigureButton({
               component="span"
               role="img"
               aria-label={t(
-                'teamOpt.timing.edited',
+                'teamOpt.timing.draftEdited',
                 'Opener, timing or frame data edited'
               )}
               sx={{
@@ -875,29 +875,9 @@ function WriterModal({
     parseFrameData(readStored(database, frameDataKey))
   )
   const deferredFrameData = useDeferredValue(frameData)
-  const [timingOpen, setTimingOpen] = useState(
-    () =>
-      typeof globalThis.localStorage?.getItem === 'function' &&
-      globalThis.localStorage.getItem(timingOpenKey) === 'on'
-  )
-  const [inspectorTab, setInspectorTab] = useState<'steps' | 'characters'>(
-    'steps'
-  )
+  const [frameTab, openFrames] = useState<FrameTab>()
   const [selectedStep, setSelectedStep] = useState<number>()
-  const toggleTiming = (force?: boolean) => {
-    const next = force ?? !timingOpen
-    if (next === timingOpen) return
-    if (typeof globalThis.localStorage?.setItem === 'function')
-      globalThis.localStorage.setItem(timingOpenKey, next ? 'on' : '')
-    setTimingOpen(next)
-    // (narrow screens: the panel is under the previews, so bring it into view)
-    if (next && window.matchMedia('(max-width: 899.95px)').matches)
-      requestAnimationFrame(() =>
-        document
-          .getElementById('rotation-timing')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      )
-  }
+  const [occurrence, setOccurrence] = useState<number>()
   const keys = members.map((m) => m.characterKey)
 
   const team = useSimTeam(members, kqm, kqmBuilds)
@@ -910,17 +890,6 @@ function WriterModal({
   // without the shown builds' gear)
   const ownTeam = useSimTeam(members, kqm)
   const figures = !kqm
-  // each member's own frame data for every action (shown as the defaults), once the panel opens
-  const frameDefaults = useMemo(
-    () =>
-      timingOpen
-        ? Object.fromEntries(
-            team.members.map((m) => [m, actionFrameDefaults(team, m)])
-          )
-        : {},
-    [team, timingOpen]
-  )
-
   // (using the rotation closes the writer: the team it changes is not played again before that)
   const closing = useRef(false)
   const isKqm = !!kqm
@@ -1058,6 +1027,29 @@ function WriterModal({
   // (a Sacrificial example asked for: that sample's play, its last rotation)
   const sacExample = sacView ? examples[sacView] : undefined
   const timelineSim = sacExample ?? energySim ?? shown?.sim
+  const frameSim = timelineSim ?? result?.sim
+  const occurrences = useCallback(
+    (index?: number) =>
+      [...(frameSim?.actions ?? []), ...(frameSim?.waits ?? [])].filter(
+        (a) => a.index === index
+      ),
+    [frameSim]
+  )
+  const selectedStart =
+    occurrence === undefined
+      ? undefined
+      : occurrences(selectedStep)[occurrence]?.start
+  const chooseStep = useCallback(
+    (index?: number, start?: number) => {
+      setSelectedStep(index)
+      setOccurrence(
+        start === undefined
+          ? undefined
+          : occurrences(index).findIndex((a) => a.start === start)
+      )
+    },
+    [occurrences]
+  )
   const [sacEnergyPreview, setSacEnergyPreview] = useState<{
     args: typeof playArgs
     noReset?: Partial<Record<CharacterKey, number>>
@@ -1205,6 +1197,7 @@ function WriterModal({
     sim,
     edited: editedSteps,
     selected: selectedStep,
+    selectedStart,
     teamData,
     // (on the KQM tab, the KQM builds' effects: never the members' own)
     buffs: figures ? teamBuffs : kqmBuffs,
@@ -1358,31 +1351,15 @@ function WriterModal({
               ? () => openHit(memberHits[openedIndex + 1])
               : undefined,
         }
-  // (a step's block: its timing opened; the latest toggle, which reads the panel's state)
-  const toggleTimingRef = useRef(toggleTiming)
-  toggleTimingRef.current = toggleTiming
-  const selectStep = useCallback((i: number) => {
-    setDetailOpen(false)
-    setSelectedStep(i)
-    setInspectorTab('steps')
-    toggleTimingRef.current(true)
-  }, [])
+  const selectStep = useCallback(
+    (i: number, start?: number) => {
+      setDetailOpen(false)
+      chooseStep(i, start)
+      openFrames('steps')
+    },
+    [chooseStep]
+  )
   const openDetail = useCallback(() => setDetailOpen(true), [])
-  // a mode or stance's version of an action (Zibai's Spirit Steed's Stride) has its own frame data:
-  // the versions this rotation played join each member's defaults
-  const frameDefaultsWithVersions = useMemo(() => {
-    const played = result?.sim?.actionData
-    if (!played) return frameDefaults
-    const out = { ...frameDefaults }
-    for (const [member, data] of Object.entries(played))
-      for (const [key, d] of Object.entries(data ?? {}))
-        if (d.variant && out[member as CharacterKey])
-          out[member as CharacterKey] = {
-            ...out[member as CharacterKey],
-            [key]: d,
-          }
-    return out
-  }, [frameDefaults, result])
   const timingEdited =
     timing.swapFrames !== undefined ||
     keys.some((k) => Object.keys(frameData[k] ?? {}).length > 0) ||
@@ -1509,25 +1486,16 @@ function WriterModal({
             color="inherit"
             variant="outlined"
             startIcon={<TuneIcon fontSize="small" />}
-            onClick={() => toggleTiming()}
-            aria-pressed={timingOpen}
-            aria-controls="rotation-timing"
-            sx={(theme) => ({
-              borderColor: timingOpen
-                ? alpha(theme.palette.primary.main, 0.6)
-                : 'divider',
-              color: timingOpen ? 'primary.main' : 'text.primary',
-              bgcolor: timingOpen
-                ? alpha(theme.palette.primary.main, 0.1)
-                : 'transparent',
-              whiteSpace: 'nowrap',
-            })}
+            onClick={() => openFrames('characters')}
+            aria-haspopup="dialog"
+            aria-expanded={!!frameTab}
+            sx={{ borderColor: 'divider', whiteSpace: 'nowrap' }}
           >
             {t('teamOpt.frames.button', 'Frame data')}
             {timingEdited && (
               <Box
                 component="span"
-                title={t('teamOpt.timing.edited', 'Timing edited')}
+                title={t('teamOpt.timing.hasEdits', 'Timing edited')}
                 sx={{
                   ml: 0.75,
                   width: 7,
@@ -1549,15 +1517,8 @@ function WriterModal({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: timingOpen ? 'minmax(0, 1fr) 420px' : 'minmax(0, 1fr)',
-            },
+            gridTemplateColumns: 'minmax(0, 1fr)',
             minHeight: 0,
-            // (a phone in landscape: one column, the window scrolls, not each column in its 76%)
-            [`@media ${SHORT_SCREEN}`]: {
-              gridTemplateColumns: 'minmax(0, 1fr)',
-            },
           }}
         >
           <Box
@@ -2077,18 +2038,7 @@ function WriterModal({
                             />
                           )
                         })}
-                      <SettingChip
-                        label={t('teamOpt.timing.swap', 'Swap time')}
-                        value={`${timing.swapFrames ?? DEFAULT_SWAP_FRAMES} f`}
-                        edited={timing.swapFrames !== undefined}
-                        onClick={() => toggleTiming(true)}
-                      />
-                      <SettingChip
-                        label={t('teamOpt.frames.ping', 'Ping')}
-                        value={`${timingPing(timing)} ms`}
-                        edited={timing.swapFrames !== undefined}
-                        onClick={() => toggleTiming(true)}
-                      />
+                      <SwapTimeChip timing={timing} setTiming={setTiming} />
                     </Box>
                   </Box>
                   {waited && <WaitsWarning waited={waited} />}
@@ -2247,9 +2197,6 @@ function WriterModal({
                         timelineSim ?? result.sim
                       )}
                       detail
-                      // (a bar double-clicked here: its step selected; the window stays, where
-                      // the simple timeline's bar opens the step's timing)
-                      onSelect={setSelectedStep}
                       stats={momentStats}
                       effects={momentEffects}
                       onMoment={momentOn ? setMoment : undefined}
@@ -2311,43 +2258,34 @@ function WriterModal({
               </WriterSection>
             )}
           </Box>
-          {timingOpen && (
-            <Box
-              id="rotation-timing"
-              component="aside"
-              sx={(theme) => ({
-                borderLeft: { md: `1px solid ${theme.palette.divider}` },
-                borderTop: {
-                  xs: `1px solid ${theme.palette.divider}`,
-                  md: 'none',
-                },
-                display: 'flex',
-                flexDirection: 'column',
-                maxHeight: { md: '76vh' },
-                minHeight: 0,
-                minWidth: 0,
-                [`@media ${SHORT_SCREEN}`]: {
-                  maxHeight: 'none',
-                  borderLeft: 'none',
-                  borderTop: `1px solid ${theme.palette.divider}`,
-                },
-              })}
-            >
-              <FrameDataPanel
-                members={keys}
-                rotation={result?.rotation}
-                sim={result?.sim}
-                defaults={frameDefaultsWithVersions}
-                frameData={frameData}
-                setFrameData={setFrameData}
-                timing={timing}
-                setTiming={setTiming}
-                tab={inspectorTab}
-                setTab={setInspectorTab}
-                selectedStep={selectedStep}
-                onSelectStep={setSelectedStep}
-              />
-            </Box>
+          {frameTab && (
+            <FrameDataPanel
+              team={team}
+              rotation={shown?.rotation ?? result?.rotation}
+              sim={frameSim}
+              average={seconds}
+              energy={!!energySim && !sacExample}
+              onClose={() => openFrames(undefined)}
+              onTimeline={() => {
+                openFrames(undefined)
+                openDetail()
+              }}
+              onWrite={() => {
+                openFrames(undefined)
+                requestAnimationFrame(() => {
+                  inputRef.current?.focus()
+                  inputRef.current?.scrollIntoView({ block: 'center' })
+                })
+              }}
+              frameData={frameData}
+              setFrameData={setFrameData}
+              timing={timing}
+              setTiming={setTiming}
+              initialTab={frameTab}
+              selectedStep={selectedStep}
+              selectedStart={selectedStart}
+              onSelectStep={chooseStep}
+            />
           )}
         </Box>
         <Divider />

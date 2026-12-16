@@ -10,6 +10,7 @@ import type {
   SimBuffOwner,
   SimBuffSnapshot,
   SimBuffWindow,
+  SimContext,
   SimHit,
   SimResourceDisplay,
   SimResourceWindow,
@@ -28,7 +29,9 @@ export interface SimLive {
   now: number
   onField: CharacterKey
   /** The action being played (its actor and start), for triggered hitlag that lengthens it */
-  currentAction: { actor: CharacterKey; start: number } | undefined
+  currentAction:
+    | { actor: CharacterKey; start: number; trace?: SimContext['frameTrace'] }
+    | undefined
   normalCounter: number
   lastNormalActor: CharacterKey | undefined
   /** HP and Bond of Life: always kept, in Max HP units (1) when HP isn't tracked */

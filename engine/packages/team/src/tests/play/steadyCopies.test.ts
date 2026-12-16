@@ -145,3 +145,27 @@ describe('the steady pace with a Burst every Nth rotation', () => {
     expect(whole.loops).toBe(1)
   })
 })
+
+it('round-trips legacy character edits, per-swing hitlag and travel and ignores malformed overrides', () => {
+  const data = {
+    Anastasya: {
+      normal1: { frames: 51, hitDelay: 4, framesInto: { dash: 34 } },
+      'normal3@honor': { hitlag: { '0.0': 0, '1.1': 4 } },
+    },
+    Vodyanitsa: { 'charged@afterE': { travel: 5 } },
+  }
+  expect(parseFrameData(JSON.stringify(data))).toEqual(data)
+  expect(
+    parseFrameData(
+      JSON.stringify({
+        Anastasya: {
+          normal1: {
+            travel: -1,
+            frames: 41,
+            hitlag: { '0.0': 80, '3.0': '3', wrong: 1 },
+          },
+        },
+      })
+    )
+  ).toEqual({ Anastasya: { normal1: { frames: 41 } } })
+})

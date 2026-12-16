@@ -141,6 +141,27 @@
     "entries": [
       {
         "date": "2026-12-16",
+        "title": "Update to Stellar Optimizer 1.95.0",
+        "summary": "Stellar Optimizer 1.95.0 arrives: Team optimize's frame data opens in its own window, with every action of each character, the rotation's steps and editable hitlag and projectile travel.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Team optimize**: Frame data opens in its own window and lists every action of each character, including the versions a stance or Skill state plays, with its length, hit frames, cancels and hitlag. Edit any value or reset it, and filter to the actions in use or the ones you changed.",
+              "**Team optimize**: This rotation shows every step with when it starts, its frames and why the rotation waits (a cooldown, Energy or a swap), linked to the timeline.",
+              "**Team optimize**: hitlag on each hit and a projectile's travel can be edited, and every edited value is marked with its own reset."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new frame data texts are in Italian (124 new or updated), and the new window's times in seconds use the decimal comma like the rest of the site in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
         "title": "Update to Stellar Optimizer 1.94.2",
         "summary": "Stellar Optimizer 1.94.2 arrives (with 1.94.1): two fixes to Team optimize and ER calculator estimates.",
         "sections": [

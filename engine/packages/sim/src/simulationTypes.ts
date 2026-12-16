@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { FrameTrace } from './frameTrace'
 import type { RotationAction } from './parse'
 import type {
   ActionVariant,
@@ -109,6 +110,7 @@ export interface SimulationResult {
     defaultFrames?: number
     /** Its frame-data key (`actionFrameKey`, with the version its kit played) */
     frameKey?: string
+    trace?: FrameTrace
     /** The version its kit played (a mode or stance's), if not the ordinary one */
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
@@ -205,6 +207,10 @@ export interface ActionFrameEdit {
   frames?: number
   framesInto?: Partial<Record<FrameKind, number>>
   hitDelay?: number
+  /** Flight time from release for direct projectiles with a known travel time. */
+  travel?: number
+  /** Normal string pauses by swing and damage instance (zero-based). */
+  hitlag?: Record<string, number>
 }
 
 export type FrameData = Partial<

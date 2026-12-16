@@ -148,16 +148,7 @@ export const parseTiming = (raw: string | null): RotationTimingSettings => {
   }
   return { edits: {} }
 }
-/** The saved frame data (none: the defaults) */
-export const parseFrameData = (raw: string | null): FrameData => {
-  try {
-    const v = JSON.parse(raw ?? '')
-    if (v && typeof v === 'object') return v
-  } catch {
-    // (none saved)
-  }
-  return {}
-}
+export { parseFrameData } from './frameData'
 
 /** The team as its members' own builds play it: constellations, elements, weapons and sets */
 export function simTeamOf(members: TeamOptMember[], database: ArtCharDatabase) {

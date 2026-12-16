@@ -491,6 +491,7 @@ export const kit = defineKit({
           if (prev === 'normal' && !afterCharged) windup = 0
           else if (prev === 'burst' && !lastKablam) windup = 4
         }
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         return normalAttack(ctx, action.count ?? 1, fiery, windup, 0)
       }
       case 'charged':

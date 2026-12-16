@@ -228,6 +228,7 @@ export const kit = defineKit({
       }
       case 'charged': {
         const windup = caWindup(ctx, s, previous)
+        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
         const token = ++s.caToken
         const clock = ctx.characterFrame('Noelle')
         s.caStart = ctx.now

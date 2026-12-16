@@ -155,6 +155,7 @@ export const kit = defineKit({
       case 'charged': {
         // a Charged Attack straight after a Normal Attack has a 10-frame windup less
         const windup = previous?.kind === 'normal' ? 10 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(65 - windup, {
           path: ['charged', 'dmg'],
           tag: 'charged',

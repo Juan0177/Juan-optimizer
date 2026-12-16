@@ -398,6 +398,7 @@ function varkaAct(
       // normal, a charged attack, a skill or a burst
       const windup =
         idle || own?.kind === 'dash' || own?.kind === 'jump' ? 5 : 0
+      ctx.frameTrace?.windups.push({ at: 0, frames: windup })
       return normals(ctx, s, action.count ?? 1, sturm, windup)
     }
     case 'charged': {
@@ -405,6 +406,7 @@ function varkaAct(
       // gcsim's windup: none straight out of a normal or charged attack, else 14 frames
       const windup =
         !idle && (own?.kind === 'normal' || own?.kind === 'charged') ? 0 : 14
+      ctx.frameTrace?.windups.push({ at: 0, frames: windup })
       const freeCa = s.timed.c6Ca !== undefined
       if (
         sturm &&

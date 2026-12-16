@@ -235,24 +235,28 @@ function salonTick(
     if (turretReady(s.particles, 'salon', c2.characterFrame('Furina'), 150))
       turretParticles(c2, 0, 1, 'Furina')
     c4Energy(c2, s)
-    c2.hit(0, {
-      path: ['skill', m.node],
-      tag: 'skill',
-      element: 'hydro',
-      applies: true,
-      icd: m.icd,
-      icdGroup: m.icdGroup,
-      label: m.label,
-      states: c.healthTracked
-        ? [
-            {
-              owner: 'Furina',
-              path: ['Furina', 'skillHpConsumeStacks'],
-              value: String(consumed),
-            },
-          ]
-        : undefined,
-    })
+    c2.hit(
+      0,
+      {
+        path: ['skill', m.node],
+        tag: 'skill',
+        element: 'hydro',
+        applies: true,
+        icd: m.icd,
+        icdGroup: m.icdGroup,
+        label: m.label,
+        states: c.healthTracked
+          ? [
+              {
+                owner: 'Furina',
+                path: ['Furina', 'skillHpConsumeStacks'],
+                value: String(consumed),
+              },
+            ]
+          : undefined,
+      },
+      m.travel
+    )
   })
   // the next tick: gcsim's tick n is at src + initial + n·interval (rounded)
   c.at(Math.round(m.initial + (n + 1) * m.mean) - (c.now - src), (c2) =>
@@ -500,6 +504,7 @@ export const kit = defineKit({
       case 'charged': {
         // the charged attack starts 11 frames early after a normal attack
         const windup = previous?.kind === 'normal' ? 11 : 0
+        ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         const hitAt = 33 - windup
         ctx.at(hitAt, (c2) => {
           const c6 = c >= 6 && s.c6On
