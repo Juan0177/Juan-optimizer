@@ -379,7 +379,10 @@ export function FramesInput({
       onBlur={commit}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-        if (e.key === 'Escape') setDraft(undefined)
+        if (e.key === 'Escape' && draft !== undefined) {
+          e.stopPropagation()
+          setDraft(undefined)
+        }
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           e.preventDefault()
           setDraft(undefined)

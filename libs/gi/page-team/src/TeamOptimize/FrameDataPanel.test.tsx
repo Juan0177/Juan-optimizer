@@ -47,9 +47,9 @@ const wrap = (node: ReactNode) => (
 afterEach(cleanup)
 
 const team: FrameTeam = {
-  members: ['Anastasya', 'Vodyanitsa'],
+  members: ['Anastasya', 'Vodyanitsa', 'Yelan'],
   constellations: {},
-  elements: { Anastasya: 'cryo', Vodyanitsa: 'hydro' },
+  elements: { Anastasya: 'cryo', Vodyanitsa: 'hydro', Yelan: 'hydro' },
 }
 const rotation = parseRotation(
   'Anastasya hE Q N3 D W1',
@@ -57,14 +57,17 @@ const rotation = parseRotation(
 )
 function Inspector({
   timeline = vi.fn(),
+  close = vi.fn(),
   initial = {},
+  initialTab,
 }: {
   timeline?: ReturnType<typeof vi.fn>
+  close?: ReturnType<typeof vi.fn>
   initial?: FrameData
+  initialTab?: FrameTab
 }) {
   const [frameData, setFrameData] = useState<FrameData>(initial)
   const [timing, setTiming] = useState<RotationTimingSettings>({ edits: {} })
-  const [tab, setTab] = useState<FrameTab>('steps')
   const [selectedStep, select] = useState<number>()
   const [selectedStart, startAt] = useState<number>()
   const sim = simulateRotation({
@@ -85,8 +88,7 @@ function Inspector({
         sim,
         timing,
         setTiming,
-        tab,
-        setTab,
+        initialTab,
         selectedStep,
         selectedStart,
         frameData,
@@ -97,6 +99,7 @@ function Inspector({
         startAt(start)
       }}
       onTimeline={timeline}
+      onClose={close}
       onWrite={vi.fn()}
       average={sim.frames / 60}
     />
@@ -108,27 +111,89 @@ function change(label: string, n: number) {
   fireEvent.change(field, { target: { value: String(n) } })
   fireEvent.blur(field)
 }
-const time = () =>
-  Number(screen.getByText(/s avg/).textContent?.split(' · ')[1].split(' ')[0])
+const time = () => Number(screen.getByText(/s avg/).textContent?.split(' ')[0])
 const expand = () =>
-  fireEvent.click(screen.getByRole('button', { name: /Anastasya N3/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Anastasya N3/ }))
 describe('Frame inspector', () => {
+  it('defaults to character editing with just two tabs and follows the app theme', () => {
+    render(wrap(<Inspector />))
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
+    expect(
+      screen
+        .getByRole('radio', { name: 'Characters' })
+        .getAttribute('aria-checked')
+    ).toBe('true')
+    expect(screen.queryByText('Settings')).toBeNull()
+    expect(screen.queryByLabelText(/frame view/)).toBeNull()
+    expect(screen.getByLabelText('Filter by action')).toBeTruthy()
+    const actions = screen
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+    const n5 = actions.findIndex((label) => label?.startsWith('N5'))
+    expect(actions[n5 + 1]).toMatch(/^N6/)
+    fireEvent.click(screen.getByText('This rotation'))
+    expect(input('N3 Frames').value).toBe('64')
+  })
+  it('compares the two N4 releases and impacts for Yelan without a paragraph of rules', () => {
+    render(wrap(<Inspector />))
+    fireEvent.click(screen.getByRole('button', { name: 'Yelan' }))
+    fireEvent.click(screen.getByRole('button', { name: /^N4 / }))
+    expect(screen.queryByRole('table')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Timing details' }))
+    expect(
+      screen.getAllByRole('columnheader').map((h) => h.textContent)
+    ).toEqual(['Hit', 'Release', 'Flight', 'Impact'])
+    const rows = screen.getAllByRole('row')
+    expect(rows).toHaveLength(6)
+    expect(rows[4].textContent).toBe('N4+8910 f+99 f')
+    expect(rows[5].textContent).toBe('N4+10310 f+113 f')
+    expect(screen.getByText('W +103 · WK +141 f')).toBeTruthy()
+    expect(screen.getByText('gcsim · yelan')).toBeTruthy()
+  })
+  it('opens a standalone dialog with sources tucked away and returns to the writer', () => {
+    const close = vi.fn()
+    render(wrap(<Inspector initialTab="steps" close={close} />))
+    expect(screen.getByRole('dialog', { name: 'Frame data' })).toBeTruthy()
+    expand()
+    const summary = screen.getByRole('button', { name: 'Timing details' })
+    expect(summary.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(summary)
+    expect(summary.getAttribute('aria-expanded')).toBe('true')
+    expect(document.body.textContent).toContain('47a6bc7')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(close).toHaveBeenCalledOnce()
+  })
   it('replays the step, shows the original cancel and restores its timing', () => {
     const timeline = vi.fn()
-    render(wrap(<Inspector timeline={timeline} />))
+    render(wrap(<Inspector initialTab="steps" timeline={timeline} />))
     const before = time()
     expect(input('N3 Frames').value).toBe('64')
     expand()
     expect(document.body.textContent).toContain('16 + 32 + 14 + 2')
+    expect(screen.getByText('N3 → Dash at 64 f')).toBeTruthy()
     change('N3 Frames', 124)
     expect(time()).toBeCloseTo(before + 1)
+    expect(screen.getByText('N3 → Dash at 124 f')).toBeTruthy()
+    expect(document.body.textContent).not.toContain('16 + 32 + 14 + 2')
     fireEvent.click(screen.getByText('Reset to 64 frames'))
     expect(time()).toBe(before)
     fireEvent.click(screen.getByText('View on timeline'))
     expect(timeline).toHaveBeenCalledOnce()
   })
+  it('discards an unfinished value before Escape closes the dialog', () => {
+    const close = vi.fn()
+    render(wrap(<Inspector initialTab="steps" close={close} />))
+    expand()
+    const duration = input('Step duration')
+    fireEvent.change(duration, { target: { value: '109' } })
+    fireEvent.keyDown(duration, { key: 'Escape' })
+    expect(duration.value).toBe('64')
+    expect(close).not.toHaveBeenCalled()
+    fireEvent.keyDown(duration, { key: 'Escape' })
+    expect(close).toHaveBeenCalledOnce()
+  })
   it('links to the actual state and back, with separate cancel and pause resets', () => {
-    render(wrap(<Inspector />))
+    render(wrap(<Inspector initialTab="steps" />))
     const before = time()
     expand()
     fireEvent.click(screen.getByText('Character frames'))
@@ -137,7 +202,7 @@ describe('Frame inspector', () => {
     expect(time()).toBeCloseTo(before + 1)
     fireEvent.click(screen.getByText('Reset Dash to 64 f'))
     expect(time()).toBe(before)
-    fireEvent.click(screen.getByText('Adjust hitlag per hit'))
+    fireEvent.click(screen.getByText('Hitlag per hit'))
     change('N3 · N3 · hit 1', 5)
     expect(time()).toBeCloseTo(before + 0.05)
     fireEvent.click(screen.getByText('Reset this character'))
@@ -147,12 +212,17 @@ describe('Frame inspector', () => {
   })
   it('can use the kit value on an inherited dash and restore the original shared edit', () => {
     render(
-      wrap(<Inspector initial={{ Anastasya: { dash: { frames: 24 } } }} />)
+      wrap(
+        <Inspector
+          initialTab="steps"
+          initial={{ Anastasya: { dash: { frames: 24 } } }}
+        />
+      )
     )
     expect(input('D Frames').value).toBe('12')
-    fireEvent.click(screen.getByRole('button', { name: /Anastasya D/ }))
-    expect(document.body.textContent).toContain('Full length 24 f')
-    expect(document.body.textContent).toContain('Kit length 14 f')
+    fireEvent.click(screen.getByRole('button', { name: /^Anastasya D/ }))
+    expect(document.body.textContent).toContain('Full length24 f')
+    expect(document.body.textContent).toContain('Kit length14 f')
     fireEvent.click(screen.getByText('Character frames'))
     fireEvent.click(screen.getByText('Use 14 f for this variant'))
     expect(input('D · Full length').value).toBe('14')
@@ -161,28 +231,27 @@ describe('Frame inspector', () => {
   })
   it('finds unplayed windups, limits to charged attacks and resets a flight edit', () => {
     render(wrap(<Inspector />))
-    fireEvent.click(screen.getByText('Characters'))
     fireEvent.click(screen.getByRole('button', { name: 'Vodyanitsa' }))
-    fireEvent.click(screen.getByText(/^Variants /))
+    fireEvent.click(screen.getByText('Variants'))
     fireEvent.change(screen.getByLabelText('Filter by action'), {
       target: { value: 'charged' },
     })
     fireEvent.click(screen.getByRole('button', { name: /After E/ }))
-    expect(document.body.textContent).toContain('17 f before release')
+    expect(document.body.textContent).toContain('Windup 17 f')
     change('CA · Projectile travel', 4)
     fireEvent.click(screen.getByText('Reset Projectile travel to 10 f'))
     expect(input('CA · Projectile travel').value).toBe('10')
   })
-  it('explains waits and links ping and swap settings in both color modes', () => {
-    render(wrap(<Inspector />))
-    fireEvent.click(screen.getByRole('button', { name: /Anastasya W1/ }))
+  it('explains waits and changes ping in place without losing the step', () => {
+    render(wrap(<Inspector initialTab="steps" />))
+    fireEvent.click(screen.getByRole('button', { name: /^Anastasya W1/ }))
     expect(document.body.textContent).toContain('W1 waits for 60 frames')
-    fireEvent.click(screen.getByLabelText('Use light frame view'))
-    fireEvent.click(screen.getByText('Settings'))
+    fireEvent.click(screen.getByRole('button', { name: /Ping.*100 ms/ }))
     change('Ping', 200)
     expect(input('Swap time').value).toBe('24')
-    fireEvent.click(screen.getByText(/Use KQM standard/))
+    fireEvent.click(screen.getByText(/KQM default/))
     expect(input('Swap time').value).toBe('12')
-    fireEvent.click(screen.getByLabelText('Use dark frame view'))
+    fireEvent.keyDown(input('Ping'), { key: 'Escape' })
+    expect(document.body.textContent).toContain('W1 waits for 60 frames')
   })
 })

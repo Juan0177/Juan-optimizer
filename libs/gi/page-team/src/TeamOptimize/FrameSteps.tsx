@@ -13,23 +13,35 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
-import { alpha, Box, Button, ButtonBase, Typography } from '@mui/material'
+import TimelineRoundedIcon from '@mui/icons-material/TimelineRounded'
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
+import {
+  alpha,
+  Box,
+  Button,
+  ButtonBase,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SelectFrame } from './FrameDataPanel'
+import { FrameFacts, type PlayedStep } from './FrameFacts'
 import {
   caption,
-  FrameFacts,
-  frameSummary,
+  FrameCode,
+  FrameHeading,
+  FrameSplit,
+  frameRow,
   line,
-  type PlayedStep,
-} from './FrameFacts'
+} from './FrameLayout'
+import { laneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
+import { AnimatedNumber } from './motion'
 import { actionName, FramesInput } from './RotationTiming'
-import { focusSx, memberName, numSx, Pill, rowHoverSx, type } from './ui'
+import { focusSx, memberName, numSx, Pill, type } from './ui'
 
 export function FrameSteps({
   rotation,
@@ -187,7 +199,7 @@ export function FrameSteps({
       sx={{
         ...line,
         ...caption,
-        px: 1.75,
+        px: 1.5,
         py: 0.5,
         color: g.wait ? 'warning.main' : 'text.secondary',
       }}
@@ -208,313 +220,484 @@ export function FrameSteps({
         taken.add(g)
         return gapRow(g, i)
       })
-  return (
-    <>
-      <Box sx={{ px: 1.75, pt: 1.25, pb: 0.75 }}>
-        {bounds.length > 1 && (
-          <Box sx={{ ...line, flexWrap: 'wrap', mb: 1, gap: 0.5 }}>
-            <Typography sx={{ ...caption, mr: 0.5 }}>
-              {t('teamOpt.frames.rotation', 'Rotation')}
-            </Typography>
-            {bounds.map((start, i) => (
-              <Pill
-                key={start}
-                selected={current === i}
-                onClick={() => {
-                  onSelect()
-                  choose(i)
-                }}
-                sx={{ minWidth: 32 }}
-              >
-                {setup && i === 0
-                  ? t('teamOpt.frames.setup', 'Setup')
-                  : i + (setup ? 0 : 1)}
-              </Pill>
-            ))}
-          </Box>
-        )}
-        <Box sx={{ ...line, flexWrap: 'wrap' }}>
-          <Typography sx={type.stat}>{seconds(to - from)} s</Typography>
-          <Typography sx={caption}>{to - from} f</Typography>
-          {!!stalls && (
-            <Typography sx={{ ...caption, color: 'warning.main', ml: 'auto' }}>
-              {t('teamOpt.frames.stalled', {
-                defaultValue: '{{time}} s waiting',
-                time: seconds(stalls),
+
+  const first = selectedRow ?? steps[0]
+  const pick = (a: PlayedStep) => {
+    choose(current)
+    onSelect(a.index, a.start)
+  }
+  const describe = (a: PlayedStep) => {
+    const idx = a.index
+    const action: RotationAction | undefined =
+      idx !== undefined
+        ? flat[idx]?.action
+        : a.openerIndex !== undefined
+          ? opener[a.openerIndex]?.action
+          : sim.actionData?.[a.characterKey]?.[a.frameKey ?? '']?.action
+    const profile = action && playedProfile(a, action)
+    const variant = profile?.variant ?? a.variant
+    const characterEdit =
+      profile &&
+      (frameData[a.characterKey]?.[profile.key] ??
+        frameData[a.characterKey]?.[frameBaseKey(profile.key)])
+    const edited = idx !== undefined && idx in overrides
+    const title = a.energySkill
+      ? t('teamOpt.frames.extraSkill', 'Skill for Energy')
+      : (variant?.label ??
+        (action
+          ? actionName(t, action)
+          : a.text === 'Entry'
+            ? t('teamOpt.timing.entry', 'Entry (automatic)')
+            : a.text))
+    const def = a.defaultFrames ?? a.frames
+    const input = (large = false) =>
+      idx !== undefined && action ? (
+        <FramesInput
+          large={large}
+          value={a.frames}
+          defaultValue={def}
+          min={action.kind === 'wait' ? 0 : 1}
+          onChange={(v) => change(idx, v === def ? undefined : v)}
+          label={
+            large
+              ? t('teamOpt.frames.duration', 'Step duration')
+              : `${a.text} ${t('teamOpt.timing.frames', 'Frames')}`
+          }
+        />
+      ) : undefined
+    return {
+      action,
+      profile,
+      characterEdit,
+      variant,
+      title,
+      edited,
+      def,
+      input,
+    }
+  }
+  const detail = (a: PlayedStep) => {
+    const {
+      action,
+      profile,
+      characterEdit,
+      variant,
+      title,
+      edited,
+      def,
+      input,
+    } = describe(a)
+    return (
+      <>
+        <FrameHeading
+          member={a.characterKey}
+          frames={a.frames}
+          control={input(true)}
+          title={[a.text, title !== a.text && title]
+            .filter(Boolean)
+            .join(' · ')}
+          sub={[
+            name(a.characterKey),
+            variant?.mode,
+            t('teamOpt.frames.startsAt', {
+              defaultValue: 'Starts at {{n}} f',
+              n: a.start - from,
+            }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+        {edited && (
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<RestartAltIcon />}
+              onClick={() => change(a.index!)}
+            >
+              {t('teamOpt.timing.resetOne', {
+                defaultValue: 'Reset to {{frames}} frames',
+                frames: def,
               })}
-            </Typography>
-          )}
-        </Box>
-        <Typography sx={{ ...caption, mt: 0.5 }}>
-          {energy
-            ? t(
-                'teamOpt.frames.replay',
-                'Energy replay includes time spent waiting for Bursts. '
-              )
-            : null}
-          {t(
-            'teamOpt.frames.stepHelp',
-            'Open a step to see its hits. Edit the frames to change this step in every repeat.'
-          )}
-        </Typography>
-        {notes.length > 0 && (
-          <Box
-            component="details"
-            sx={{
-              ...caption,
-              mt: 0.75,
-              '& summary': {
-                cursor: 'pointer',
-                color: sim.warnings.length ? 'warning.main' : 'text.primary',
-              },
-            }}
-          >
-            <summary>
-              {t('teamOpt.frames.notes', {
-                defaultValue: 'Warnings and notes ({{n}})',
-                n: notes.length,
-              })}
-            </summary>
-            {notes.map((n) => (
-              <Box key={n} sx={{ mt: 0.75 }}>
-                {n}
-              </Box>
-            ))}
-            <Button size="small" onClick={onWrite}>
-              {t('teamOpt.frames.editText', 'Edit rotation text')}
             </Button>
           </Box>
         )}
-      </Box>
+        {profile && (
+          <FrameFacts
+            member={a.characterKey}
+            profile={profile}
+            frames={characterEdit?.frames ?? profile.trace.frames}
+            step={a}
+            edited={!!characterEdit || edited}
+          />
+        )}
+        {action?.kind === 'wait' && (
+          <Typography sx={type.body}>{waitReason(t, action, a)}</Typography>
+        )}
+        {a.openerIndex !== undefined && (
+          <Typography sx={caption}>
+            {t(
+              'teamOpt.frames.opener',
+              'This step belongs to the opener. Edit it in the opener text.'
+            )}
+          </Typography>
+        )}
+        <Box sx={{ ...line, flexWrap: 'wrap', mt: 2 }}>
+          {profile && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<TuneRoundedIcon />}
+              onClick={() => onCharacter(a.characterKey, profile.key)}
+            >
+              {t('teamOpt.frames.characterLink', 'Character frames')}
+            </Button>
+          )}
+          {a.index !== undefined && (
+            <Button
+              color="inherit"
+              startIcon={<TimelineRoundedIcon />}
+              onClick={() => {
+                pick(a)
+                onTimeline()
+              }}
+            >
+              {t('teamOpt.frames.timelineLink', 'View on timeline')}
+            </Button>
+          )}
+          {(action?.kind === 'wait' ||
+            action?.manChaiDelay ||
+            profile?.trace.manChai ||
+            a.openerIndex !== undefined) && (
+            <Button size="small" onClick={onWrite}>
+              {t('teamOpt.frames.editText', 'Edit rotation text')}
+            </Button>
+          )}
+        </Box>
+      </>
+    )
+  }
+  return (
+    <>
       <Box
         sx={{
-          ...line,
-          ...caption,
-          px: 1.75,
-          py: 0.5,
-          borderBlock: '1px solid',
+          display: { xs: selectedRow ? 'none' : 'block', md: 'block' },
+          px: { xs: 1.75, md: 3 },
+          py: 1.75,
+          borderBottom: 1,
           borderColor: 'divider',
         }}
       >
-        <Box sx={{ flex: 1 }}>{t('teamOpt.timing.action', 'Action')}</Box>
-        <Box>{t('teamOpt.timing.start', 'Starts')}</Box>
-        <Box sx={{ width: 84, textAlign: 'right', pr: 1 }}>
-          {t('teamOpt.timing.frames', 'Frames')}
-        </Box>
-      </Box>
-      {steps.map((a, i) => {
-        const idx = a.index
-        const action: RotationAction | undefined =
-          idx !== undefined
-            ? flat[idx]?.action
-            : a.openerIndex !== undefined
-              ? opener[a.openerIndex]?.action
-              : sim.actionData?.[a.characterKey]?.[a.frameKey ?? '']?.action
-        const profile = action && playedProfile(a, action)
-        const isWait = action?.kind === 'wait'
-        const editable = idx !== undefined && !!action
-        const edited = idx !== undefined && idx in overrides
-        const characterEdit =
-          profile &&
-          (frameData[a.characterKey]?.[profile.key] ??
-            frameData[a.characterKey]?.[frameBaseKey(profile.key)])
-        const changed = !!characterEdit
-        const variant = profile?.variant ?? a.variant
-        const expanded = a === selectedRow
-        const def = a.defaultFrames ?? a.frames
-        const title = a.energySkill
-          ? t('teamOpt.frames.extraSkill', 'Skill for Energy')
-          : (variant?.label ??
-            (action
-              ? actionName(t, action)
-              : a.text === 'Entry'
-                ? t('teamOpt.timing.entry', 'Entry (automatic)')
-                : a.text))
-        const previous = steps[i - 1]
-        const newTurn = !previous || previous.characterKey !== a.characterKey
-        const start = a.start - from
-        const summary = profile && frameSummary(t, profile.trace)
-        const gap =
-          previous &&
-          a.start -
-            previous.start -
-            previous.frames -
-            (previous.trace?.extension ?? 0) -
-            gaps
-              .filter((g) => g.at >= previous.start && g.at < a.start)
-              .reduce((sum, g) => sum + g.duration, 0)
-        return (
-          <Fragment
-            key={`${a.start}-${a.index ?? a.openerIndex}-${a.characterKey}-${a.text}`}
-          >
-            {renderGaps(a.start)}
-            {gap > 0 && (
-              <Box sx={{ ...caption, px: 1.75, color: 'warning.main' }}>
-                {t('teamOpt.frames.lock', {
-                  defaultValue: 'Remaining animation or entry · {{frames}} f',
-                  frames: gap,
+        <Box
+          sx={{
+            ...line,
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            mb: 1.5,
+          }}
+        >
+          <Box sx={{ ...line, flexWrap: 'wrap', gap: 1.5 }}>
+            <Typography sx={type.stat}>
+              <AnimatedNumber
+                value={to - from}
+                format={(n) => `${seconds(n)} s`}
+                duration={380}
+                reserve="start"
+              />
+            </Typography>
+            <Box sx={caption}>{to - from} f</Box>
+            {!!stalls && (
+              <Box
+                sx={{ ...line, ...caption, gap: 0.5, color: 'warning.main' }}
+              >
+                <HourglassBottomRoundedIcon sx={{ fontSize: 16 }} />
+                {t('teamOpt.frames.stalled', {
+                  defaultValue: '{{time}} s waiting',
+                  time: seconds(stalls),
                 })}
               </Box>
             )}
-            {newTurn && (
-              <Box sx={{ ...line, px: 1.75, pt: 1.25, pb: 0.5 }}>
-                <MemberAvatar characterKey={a.characterKey} size={23} />
-                <Typography sx={{ ...type.body, fontWeight: 650 }}>
-                  {name(a.characterKey)}
-                </Typography>
+            {energy && (
+              <Box sx={caption}>
+                {t('teamOpt.frames.energyReplay', 'Energy replay')}
               </Box>
             )}
-            <Box
-              ref={expanded ? ref : undefined}
-              sx={(theme) => ({
-                bgcolor: expanded
-                  ? alpha(theme.palette.primary.main, 0.065)
-                  : undefined,
-                boxShadow: expanded
-                  ? `inset 3px 0 ${theme.palette.primary.main}`
-                  : undefined,
-              })}
-            >
-              <Box sx={{ ...line, pr: 1.75, gap: 0.5 }}>
-                <ButtonBase
-                  aria-expanded={expanded}
-                  aria-label={`${name(a.characterKey)} ${a.text} · ${start} f`}
+          </Box>
+          {bounds.length > 1 && (
+            <Box sx={{ ...line, flexWrap: 'wrap', gap: 0.5 }}>
+              <Typography sx={{ ...caption, mr: 0.5 }}>
+                {t('teamOpt.frames.rotation', 'Rotation')}
+              </Typography>
+              {bounds.map((start, i) => (
+                <Pill
+                  key={start}
+                  selected={current === i}
                   onClick={() => {
-                    choose(current)
-                    if (expanded) onSelect()
-                    else onSelect(idx, a.start)
+                    onSelect()
+                    choose(i)
                   }}
-                  sx={{
-                    ...line,
-                    ...focusSx,
-                    ...rowHoverSx,
-                    gap: 0.5,
-                    flex: 1,
-                    px: 1,
-                    py: 0.75,
-                    minHeight: 46,
-                    textAlign: 'left',
+                  sx={{ minWidth: 32 }}
+                >
+                  {setup && i === 0
+                    ? t('teamOpt.frames.setup', 'Setup')
+                    : i + (setup ? 0 : 1)}
+                </Pill>
+              ))}
+            </Box>
+          )}
+        </Box>
+        <Box
+          sx={{
+            position: 'relative',
+            height: { xs: 24, md: 34 },
+            borderRadius: 1,
+            bgcolor: 'action.hover',
+            overflow: 'hidden',
+          }}
+        >
+          {steps.map((a) => {
+            const span =
+              (100 * (a.frames + (a.trace?.extension ?? 0))) /
+              Math.max(1, to - from)
+            const label = `${name(a.characterKey)} ${a.text} · ${a.frames} f`
+            return (
+              <Tooltip
+                key={`${a.start}-${a.index ?? a.openerIndex}-${a.text}`}
+                title={label}
+                arrow
+              >
+                <ButtonBase
+                  aria-label={t('teamOpt.frames.jumpTo', {
+                    defaultValue: 'Jump to {{label}}',
+                    label,
+                  })}
+                  tabIndex={-1}
+                  onClick={() => pick(a)}
+                  sx={(theme) => {
+                    const color = laneColor(theme, a.characterKey)
+                    return {
+                      ...numSx,
+                      position: 'absolute',
+                      insetBlock: 0,
+                      left: `${((a.start - from) * 100) / Math.max(1, to - from)}%`,
+                      width: `max(1px, calc(${span}% - 2px))`,
+                      bgcolor: alpha(color, a === first ? 0.56 : 0.22),
+                      boxShadow:
+                        a === first
+                          ? `inset 0 0 0 1.5px ${theme.palette.primary.main}`
+                          : undefined,
+                      borderRadius: 0.75,
+                      fontWeight: 650,
+                      fontSize: 12,
+                      overflow: 'hidden',
+                      '&:hover': { bgcolor: alpha(color, 0.5) },
+                    }
                   }}
                 >
-                  <ExpandMoreRoundedIcon
-                    sx={{
-                      fontSize: 17,
-                      transform: expanded ? 'rotate(180deg)' : 'none',
-                      color: 'text.secondary',
-                    }}
-                  />
-                  <Box sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
-                    <Box sx={{ fontSize: 13.5, lineHeight: 1.35 }}>
-                      <Box component="strong" sx={{ mr: 0.75, ...numSx }}>
-                        {a.text}
-                      </Box>
-                      {title !== a.text && title}
+                  {span > Math.max(3, a.text.length * 1.1) && (
+                    <Box
+                      sx={{
+                        display: {
+                          xs: span < 10 ? 'none' : 'block',
+                          md: 'block',
+                        },
+                      }}
+                    >
+                      {a.text}
                     </Box>
-                    {variant?.mode && <Box sx={caption}>{variant.mode}</Box>}
-                    {summary && (
-                      <Box sx={{ ...caption, fontSize: 12 }}>{summary}</Box>
+                  )}
+                </ButtonBase>
+              </Tooltip>
+            )
+          })}
+        </Box>
+      </Box>
+      <FrameSplit
+        active={!!selectedRow}
+        identity={
+          first &&
+          `${current}-${first.index ?? first.openerIndex}-${first.text}`
+        }
+        back={() => onSelect()}
+        detail={first ? detail(first) : null}
+        list={
+          <>
+            <Box
+              sx={{
+                ...line,
+                ...caption,
+                px: 2.5,
+                py: 1.25,
+                borderBottom: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Box sx={{ flex: 1 }}>{t('teamOpt.timing.action', 'Action')}</Box>
+              <Box>{t('teamOpt.timing.start', 'Starts')}</Box>
+              <Box sx={{ width: 72, textAlign: 'right', pr: 0.5 }}>
+                {t('teamOpt.timing.frames', 'Frames')}
+              </Box>
+            </Box>
+            <Box
+              sx={{
+                minHeight: 0,
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                px: 1,
+                py: 0.75,
+                flex: 1,
+              }}
+            >
+              {steps.map((a, i) => {
+                const { title, characterEdit, edited, input } = describe(a)
+                const previous = steps[i - 1]
+                const gap =
+                  previous &&
+                  a.start -
+                    previous.start -
+                    previous.frames -
+                    (previous.trace?.extension ?? 0) -
+                    gaps
+                      .filter((g) => g.at >= previous.start && g.at < a.start)
+                      .reduce((sum, g) => sum + g.duration, 0)
+                const start = a.start - from
+                return (
+                  <Fragment
+                    key={`${a.start}-${a.index ?? a.openerIndex}-${a.characterKey}-${a.text}`}
+                  >
+                    {renderGaps(a.start)}
+                    {gap > 0 && (
+                      <Box sx={{ ...caption, px: 1.5, color: 'warning.main' }}>
+                        {t('teamOpt.frames.lock', {
+                          defaultValue:
+                            'Remaining animation or entry · {{frames}} f',
+                          frames: gap,
+                        })}
+                      </Box>
                     )}
-                    {(changed || edited) && (
-                      <Box
+                    {(!previous ||
+                      previous.characterKey !== a.characterKey) && (
+                      <Box sx={{ ...line, px: 1.5, pt: 1, pb: 0.75 }}>
+                        <MemberAvatar characterKey={a.characterKey} size={24} />
+                        <Typography sx={{ ...type.body, fontWeight: 650 }}>
+                          {name(a.characterKey)}
+                        </Typography>
+                      </Box>
+                    )}
+                    <Box
+                      ref={a === selectedRow ? ref : undefined}
+                      sx={frameRow(first === a)}
+                    >
+                      <ButtonBase
+                        aria-pressed={first === a}
+                        aria-label={`${name(a.characterKey)} ${a.text} · ${start} f`}
+                        onClick={() => pick(a)}
                         sx={{
-                          ...caption,
-                          color: 'primary.main',
-                          fontWeight: 650,
+                          ...line,
+                          ...focusSx,
+                          flex: 1,
+                          textAlign: 'left',
+                          minHeight: 44,
                         }}
                       >
-                        {edited
-                          ? t('teamOpt.frames.stepEdited', {
-                              defaultValue: 'Step edit · was {{n}} f',
-                              n: def,
-                            })
-                          : t('teamOpt.frames.characterEdit', 'Character edit')}
+                        <FrameCode edited={!!characterEdit || edited}>
+                          {a.text}
+                        </FrameCode>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography noWrap sx={{ fontSize: 13.5 }}>
+                            {title !== a.text && title}
+                          </Typography>
+                          {characterEdit && (
+                            <Box
+                              sx={{
+                                ...caption,
+                                color: 'primary.main',
+                                fontSize: 11,
+                              }}
+                            >
+                              {t(
+                                'teamOpt.frames.characterEdit',
+                                'Character edit'
+                              )}
+                            </Box>
+                          )}
+                        </Box>
+                        <Box sx={caption}>{start} f</Box>
+                      </ButtonBase>
+                      <Box
+                        sx={{
+                          width: 72,
+                          textAlign: 'right',
+                          ...numSx,
+                          '& .MuiInputBase-root': { width: '100%' },
+                        }}
+                      >
+                        {input() ?? <Box sx={caption}>{a.frames} f</Box>}
                       </Box>
-                    )}
-                  </Box>
-                  <Box sx={{ ...caption, textAlign: 'right' }}>
-                    <Box sx={{ color: 'text.primary' }}>{start} f</Box>
-                    {seconds(start)} s
-                  </Box>
-                </ButtonBase>
-                {editable ? (
-                  <FramesInput
-                    value={a.frames}
-                    defaultValue={def}
-                    min={isWait ? 0 : 1}
-                    onChange={(v) => change(idx, v === def ? undefined : v)}
-                    label={`${a.text} ${t('teamOpt.timing.frames', 'Frames')}`}
-                  />
-                ) : (
-                  <Box
-                    sx={{ ...caption, width: 84, textAlign: 'right', pr: 1 }}
+                    </Box>
+                  </Fragment>
+                )
+              })}
+              {renderGaps(Number.POSITIVE_INFINITY)}
+            </Box>
+            <Box
+              sx={{
+                ...caption,
+                px: 2.5,
+                py: 1.25,
+                borderTop: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Box sx={{ ...line, justifyContent: 'space-between' }}>
+                {t('teamOpt.frames.units', '60 f = 1 s')}
+                {!!Object.keys(overrides).length && (
+                  <Button
+                    size="small"
+                    color="inherit"
+                    startIcon={<RestartAltIcon />}
+                    onClick={() => setTiming({ ...timing, edits: {} })}
                   >
-                    {a.frames} f
-                  </Box>
+                    {t('teamOpt.frames.resetSteps', 'Reset steps')}
+                  </Button>
                 )}
               </Box>
-              {expanded && (
-                <Box sx={{ px: 2, pb: 1.25, pt: 0.5, ...caption }}>
-                  {profile && (
-                    <FrameFacts
-                      profile={profile}
-                      frames={characterEdit?.frames ?? profile.trace.frames}
-                      step={a}
-                      edited={!!changed || edited}
-                    />
-                  )}
-                  {isWait && <Box>{waitReason(t, action, a)}</Box>}
-                  {a.openerIndex !== undefined && (
-                    <Box>
-                      {t(
-                        'teamOpt.frames.opener',
-                        'This step belongs to the opener. Edit it in the opener text.'
-                      )}
+              {notes.length > 0 && (
+                <Box
+                  component="details"
+                  sx={{
+                    ...caption,
+                    mt: 0.5,
+                    maxHeight: 120,
+                    overflowY: 'auto',
+                    '& summary': {
+                      cursor: 'pointer',
+                      color: sim.warnings.length
+                        ? 'warning.main'
+                        : 'text.primary',
+                    },
+                  }}
+                >
+                  <summary>
+                    {t('teamOpt.frames.notes', {
+                      defaultValue: 'Warnings and notes ({{n}})',
+                      n: notes.length,
+                    })}
+                  </summary>
+                  {notes.map((n) => (
+                    <Box key={n} sx={{ mt: 0.75 }}>
+                      {n}
                     </Box>
-                  )}
-                  <Box sx={{ ...line, flexWrap: 'wrap', mt: 0.75, gap: 0.5 }}>
-                    {edited && (
-                      <Button
-                        size="small"
-                        color="inherit"
-                        startIcon={<RestartAltIcon />}
-                        onClick={() => change(idx)}
-                      >
-                        {t('teamOpt.timing.resetOne', {
-                          defaultValue: 'Reset to {{frames}} frames',
-                          frames: def,
-                        })}
-                      </Button>
-                    )}
-                    {profile && (
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="inherit"
-                        onClick={() => onCharacter(a.characterKey, profile.key)}
-                      >
-                        {t('teamOpt.frames.characterLink', 'Character frames')}
-                      </Button>
-                    )}
-                    {idx !== undefined && (
-                      <Button size="small" onClick={onTimeline}>
-                        {t('teamOpt.frames.timelineLink', 'View on timeline')}
-                      </Button>
-                    )}
-                    {(isWait ||
-                      action?.manChaiDelay ||
-                      profile?.trace.manChai) && (
-                      <Button size="small" onClick={onWrite}>
-                        {t('teamOpt.frames.editText', 'Edit rotation text')}
-                      </Button>
-                    )}
-                  </Box>
+                  ))}
+                  <Button size="small" onClick={onWrite}>
+                    {t('teamOpt.frames.editText', 'Edit rotation text')}
+                  </Button>
                 </Box>
               )}
             </Box>
-          </Fragment>
-        )
-      })}
-      {renderGaps(Number.POSITIVE_INFINITY)}
+          </>
+        }
+      />
     </>
   )
 }

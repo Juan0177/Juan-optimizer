@@ -15,26 +15,30 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
-import { alpha, Box, Button, ButtonBase, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FrameTeam, SelectFrame } from './FrameDataPanel'
+import { cancelName, FrameFacts, type PlayedStep } from './FrameFacts'
 import {
-  cancelName,
   caption,
-  FrameFacts,
-  frameSummary,
+  FrameCode,
+  FrameDisclosure,
+  FrameHeading,
+  FrameSplit,
+  frameRow,
   line,
-  type PlayedStep,
-} from './FrameFacts'
+} from './FrameLayout'
 import { MemberAvatar } from './MemberAvatar'
 import { actionName, FramesInput } from './RotationTiming'
 import {
+  FieldLabel,
   focusSx,
+  hairline,
   memberName,
   numSx,
+  PanelHeader,
   Pill,
   rowHoverSx,
   selectedSx,
@@ -116,7 +120,7 @@ export function CharacterFrames({
   useEffect(() => {
     if (!open) return
     const id = requestAnimationFrame(() =>
-      ref.current?.scrollIntoView?.({ block: 'start' })
+      ref.current?.scrollIntoView?.({ block: 'nearest' })
     )
     return () => cancelAnimationFrame(id)
   }, [open])
@@ -126,7 +130,13 @@ export function CharacterFrames({
     if (key && edit && Object.keys(edit).length) next[key] = edit
     else if (key) delete next[key]
     if (key && Object.keys(next).length) data[member] = next
-    else delete data[member]
+    else {
+      delete data[member]
+      if (filter === 'edited') {
+        setFilter('all')
+        setKind('')
+      }
+    }
     setFrameData(data)
   }
   const version = (profile: FrameProfile) =>
@@ -141,6 +151,11 @@ export function CharacterFrames({
           : true
   )
   const kinds = [...new Set(matching.map((p) => p.action.kind))]
+  matching.sort(
+    (a, b) =>
+      Number(version(a)) - Number(version(b)) ||
+      kinds.indexOf(a.action.kind) - kinds.indexOf(b.action.kind)
+  )
   const visible =
     kind && matching.some((p) => p.action.kind === kind)
       ? matching.filter((p) => p.action.kind === kind)
@@ -159,319 +174,362 @@ export function CharacterFrames({
       Object.keys(edits ?? {}).length,
     ],
   ] as const
-  return (
-    <Box>
-      <Box sx={{ px: 1.75, pt: 1.25, pb: 1 }}>
-        <Box sx={{ ...line, gap: 0.75, mb: 1 }}>
-          {team.members.map((m) => (
-            <ButtonBase
-              key={m}
-              aria-pressed={m === member}
-              aria-label={memberName(t, m, gender)}
-              onClick={() => {
-                select(m)
-                setKind('')
-                setFilter('all')
-              }}
-              sx={(theme) => ({
-                ...focusSx,
-                p: 0.5,
-                borderRadius: 1.5,
-                ...(m === member ? selectedSx(theme) : rowHoverSx),
-              })}
-            >
-              <MemberAvatar characterKey={m} size={31} />
-              {frameData[m] && (
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    top: 2,
-                    right: 2,
-                    bgcolor: 'primary.main',
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                  }}
-                />
-              )}
-            </ButtonBase>
-          ))}
-          <Typography
-            sx={{ ...type.title, ml: 0.25, overflowWrap: 'anywhere' }}
-          >
-            {memberName(t, member, gender)}
-          </Typography>
-        </Box>
-        <Box sx={caption}>
-          {t(
-            'teamOpt.frames.everyTeam',
-            'These edits apply to every team. Open an action for hits, cancels and sources.'
-          )}
-        </Box>
-        <Box sx={{ ...line, flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
-          {filters.map(([value, label, count]) =>
-            count || filter === value ? (
+
+  const current = visible.find((p) => p.key === open) ?? visible[0]
+  const rowData = (profile: FrameProfile) => {
+    const { key, action, variant, trace } = profile
+    const edited = edits?.[key]
+    const baseKey = frameBaseKey(key)
+    const base = key !== baseKey ? edits?.[baseKey] : undefined
+    const inherited = !edited && base
+    const edit = edited || base
+    const label = variant?.label ?? actionName(t, action)
+    const after = key.match(/[:-]after(\w+)$/)?.[1]
+    const from = key.match(/:from(\d+)$/)?.[1]
+    const mode = [
+      variant?.mode,
+      key.includes('assisted') &&
+        t('teamOpt.frames.assisted', 'With Xianyun’s Burst'),
+      after &&
+        t('teamOpt.frames.after', {
+          defaultValue: 'After {{setup}}',
+          setup: after,
+        }),
+      from &&
+        t('teamOpt.frames.fromSwing', {
+          defaultValue: 'Starts at N{{n}}',
+          n: from,
+        }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return {
+      edit,
+      inherited,
+      base,
+      label,
+      mode,
+      length: edit?.frames ?? trace.frames,
+    }
+  }
+  const detail = (profile: FrameProfile) => {
+    const { key, action } = profile
+    const { edit, inherited, base, label, mode, length } = rowData(profile)
+    const occurrences = used.get(key) ?? []
+    return (
+      <>
+        <FrameHeading
+          member={member}
+          frames={length}
+          title={`${action.text} · ${label}`}
+          sub={[
+            mode,
+            t('teamOpt.frames.everyTeam', 'All teams'),
+            inherited
+              ? t('teamOpt.frames.inherited', 'Inherits base edits')
+              : edit
+                ? t('teamOpt.frames.edits', 'Edited')
+                : undefined,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+        {occurrences.length > 0 && (
+          <Box sx={{ ...line, flexWrap: 'wrap', pb: 1.5, gap: 0.5 }}>
+            <Typography sx={caption}>
+              {t('teamOpt.frames.inTimeline', 'On timeline')}
+            </Typography>
+            {occurrences
+              .slice(0, expandedUses === key ? undefined : 2)
+              .map((a) => (
+                <Pill
+                  key={`${a.start}-${a.index ?? a.openerIndex}`}
+                  onClick={() => onStep(a.index, a.start)}
+                  sx={numSx}
+                >
+                  {seconds(a.start - (sim?.start ?? 0))} s
+                </Pill>
+              ))}
+            {occurrences.length > 2 && (
               <Pill
-                key={value}
-                selected={filter === value}
-                onClick={() => {
-                  setOpen()
-                  setFilter(value)
-                  setKind('')
-                }}
-                sx={{ fontSize: 12, px: 1 }}
+                onClick={() => showUses(expandedUses === key ? undefined : key)}
               >
-                {label} {count}
+                {expandedUses === key
+                  ? t('teamOpt.frames.less', 'Fewer')
+                  : t('teamOpt.frames.more', {
+                      defaultValue: '+{{n}} more',
+                      n: occurrences.length - 2,
+                    })}
               </Pill>
-            ) : null
-          )}
-        </Box>
-        {kinds.length > 1 && (
-          <Box
-            component="select"
-            value={kind}
-            onChange={(e) => {
-              setOpen()
-              setKind(e.target.value)
-            }}
-            aria-label={t('teamOpt.frames.filterAction', 'Filter by action')}
-            sx={(theme) => ({
-              width: '100%',
-              font: 'inherit',
-              fontSize: 13,
-              mt: 1,
-              px: 1,
-              height: 34,
-              border: 1,
-              borderRadius: 1,
-              borderColor: 'divider',
-              color: 'text.primary',
-              bgcolor: 'action.hover',
-              colorScheme: theme.palette.mode,
-            })}
-          >
-            <option value="">
-              {t('teamOpt.frames.allActions', 'All actions')}
-            </option>
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {cancelName(t, k)}
-              </option>
-            ))}
+            )}
           </Box>
         )}
-        {edits && (
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<RestartAltIcon />}
+
+        <EditProfile
+          key={key}
+          member={member}
+          profile={profile}
+          edit={edit}
+          inherited={!!inherited}
+          hasBaseEdit={!!base}
+          save={(e) => save(key, e)}
+        />
+      </>
+    )
+  }
+  return (
+    <>
+      <Box
+        sx={{
+          ...line,
+          px: { xs: 1.5, md: 2.5 },
+          py: 1.25,
+          borderBottom: hairline,
+          flexWrap: 'wrap',
+          gap: 0.75,
+        }}
+      >
+        {team.members.map((m) => (
+          <ButtonBase
+            key={m}
+            aria-pressed={m === member}
+            aria-label={memberName(t, m, gender)}
             onClick={() => {
-              save()
+              select(m)
               setKind('')
               setFilter('all')
             }}
-            sx={{ mt: 0.5 }}
-          >
-            {t('teamOpt.frames.resetCharacter', 'Reset this character')}
-          </Button>
-        )}
-      </Box>
-      {!rows.size && (
-        <Typography sx={{ ...caption, px: 1.75 }}>
-          {t('teamOpt.frames.noKit', 'No frame data for this character yet.')}
-        </Typography>
-      )}
-      {visible.map((profile) => {
-        const { key, variant, action, trace } = profile
-        const edited = edits?.[key]
-        const baseKey = frameBaseKey(key)
-        const base = key !== baseKey ? edits?.[baseKey] : undefined
-        const inherited = !edited && base
-        const current = edited || inherited || undefined
-        const selected = open === key
-        const summary = frameSummary(t, trace)
-        const label = variant?.label ?? actionName(t, action)
-        const after = key.match(/[:-]after(\w+)$/)?.[1]
-        const from = key.match(/:from(\d+)$/)?.[1]
-        const occurrences = used.get(key) ?? []
-        const length = current?.frames ?? trace.frames
-        return (
-          <Box
-            key={key}
-            ref={selected ? ref : undefined}
             sx={(theme) => ({
-              borderTop: 1,
-              borderColor: 'divider',
-              scrollMarginTop: 4,
-              ...(selected && {
-                bgcolor: alpha(theme.palette.primary.main, 0.06),
-                boxShadow: `inset 3px 0 ${theme.palette.primary.main}`,
-              }),
+              ...focusSx,
+              gap: 1,
+              px: { xs: 0.6, md: 1.25 },
+              py: 0.5,
+              borderRadius: 1.5,
+              ...(m === member ? selectedSx(theme) : rowHoverSx),
             })}
           >
-            <ButtonBase
-              aria-expanded={selected}
-              onClick={() => setOpen(selected ? undefined : key)}
+            <MemberAvatar characterKey={m} size={31} />
+            <Box
               sx={{
-                ...line,
-                ...focusSx,
-                ...rowHoverSx,
-                px: 1.75,
-                py: 1,
-                textAlign: 'left',
-                width: '100%',
-                minHeight: 48,
+                display: { xs: 'none', md: 'block' },
+                ...type.body,
+                fontWeight: 600,
               }}
             >
+              {memberName(t, m, gender)}
+            </Box>
+            {frameData[m] && (
               <Box
                 sx={{
-                  minWidth: 35,
-                  px: 0.5,
-                  py: 0.35,
-                  borderRadius: 1,
-                  fontWeight: 650,
-                  fontSize: 13,
-                  textAlign: 'center',
-                  bgcolor: 'action.selected',
-                  maxWidth: 96,
-                  overflowWrap: 'anywhere',
-                }}
-              >
-                {action.text}
-              </Box>
-              <Box sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
-                <Box sx={{ fontSize: 13.5, fontWeight: 600 }}>{label}</Box>
-                {variant?.mode && <Box sx={caption}>{variant.mode}</Box>}
-                {key.includes('assisted') && (
-                  <Box sx={caption}>
-                    {t('teamOpt.frames.assisted', 'With Xianyun’s Burst')}
-                  </Box>
-                )}
-                {after && (
-                  <Box sx={caption}>
-                    {t('teamOpt.frames.after', {
-                      defaultValue: 'After {{setup}}',
-                      setup: after,
-                    })}
-                  </Box>
-                )}
-                {from && (
-                  <Box sx={caption}>
-                    {t('teamOpt.frames.fromSwing', {
-                      defaultValue: 'Starts at N{{n}}',
-                      n: from,
-                    })}
-                  </Box>
-                )}
-                {summary && (
-                  <Box sx={{ ...caption, fontSize: 12 }}>{summary}</Box>
-                )}
-                {current && (
-                  <Box sx={{ ...caption, color: 'primary.main' }}>
-                    {inherited
-                      ? t('teamOpt.frames.inherited', 'Inherits base edits')
-                      : t('teamOpt.frames.edits', 'Edited')}
-                  </Box>
-                )}
-              </Box>
-              <Box
-                sx={{
-                  ...numSx,
-                  fontSize: 14,
-                  fontWeight: 650,
-                  textAlign: 'right',
-                }}
-              >
-                {length} f
-                {occurrences.length > 0 && (
-                  <Box sx={{ ...caption, fontSize: 11.5 }}>
-                    {t('teamOpt.frames.used', 'In use')}
-                  </Box>
-                )}
-              </Box>
-              <ExpandMoreRoundedIcon
-                sx={{
-                  fontSize: 18,
-                  color: 'text.secondary',
-                  transform: selected ? 'rotate(180deg)' : 'none',
+                  position: 'absolute',
+                  top: 2,
+                  right: 2,
+                  bgcolor: 'primary.main',
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
                 }}
               />
-            </ButtonBase>
-            {selected && (
-              <Box sx={{ px: 1.75, pb: 1.5 }}>
-                {occurrences.length > 0 && (
-                  <Box sx={{ ...line, flexWrap: 'wrap', pb: 1, gap: 0.5 }}>
-                    <Typography sx={caption}>
-                      {t('teamOpt.frames.inTimeline', 'On timeline')}
-                    </Typography>
-                    {occurrences
-                      .slice(0, expandedUses === key ? undefined : 2)
-                      .map((a) => (
-                        <Pill
-                          key={`${a.start}-${a.index ?? a.openerIndex}`}
-                          onClick={() => onStep(a.index, a.start)}
-                          sx={numSx}
-                        >
-                          {seconds(a.start - (sim?.start ?? 0))} s
-                        </Pill>
-                      ))}
-                    {occurrences.length > 2 && (
-                      <Pill
-                        onClick={() =>
-                          showUses(expandedUses === key ? undefined : key)
-                        }
-                      >
-                        {expandedUses === key
-                          ? t('teamOpt.frames.less', 'Fewer')
-                          : t('teamOpt.frames.more', {
-                              defaultValue: '+{{n}} more',
-                              n: occurrences.length - 2,
-                            })}
-                      </Pill>
-                    )}
-                  </Box>
-                )}
-                {inherited && (
-                  <Typography sx={caption}>
-                    {t(
-                      'teamOpt.frames.inheritHelp',
-                      'This variant uses the base action’s edits. Its first edit makes an independent copy. Reset the action to inherit again.'
-                    )}
-                  </Typography>
-                )}
-                <EditProfile
-                  profile={profile}
-                  edit={current}
-                  inherited={!!inherited}
-                  hasBaseEdit={!!base}
-                  save={(e) => save(key, e)}
-                />
-              </Box>
             )}
-          </Box>
-        )
-      })}
-      {Object.keys(edits ?? {})
-        .filter((k) => !rows.has(k))
-        .map((k) => (
-          <Button key={k} color="inherit" size="small" onClick={() => save(k)}>
-            {t('teamOpt.frames.unavailable', {
-              defaultValue: 'Reset unavailable edit · {{key}}',
-              key: k,
-            })}
-          </Button>
+          </ButtonBase>
         ))}
-    </Box>
+
+        <Typography sx={{ ...type.title, display: { md: 'none' }, ml: 0.5 }}>
+          {memberName(t, member, gender)}
+        </Typography>
+      </Box>
+      <FrameSplit
+        identity={member + current?.key}
+        active={!!open && open === current?.key}
+        back={() => setOpen()}
+        detail={current && detail(current)}
+        list={
+          <>
+            <Box
+              sx={{
+                ...line,
+                px: 1.5,
+                py: 1.25,
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                borderBottom: hairline,
+              }}
+            >
+              <Box sx={{ ...line, flexWrap: 'wrap', gap: 0.5 }}>
+                {filters.map(([value, label, count]) =>
+                  count || filter === value ? (
+                    <Pill
+                      key={value}
+                      selected={filter === value}
+                      onClick={() => {
+                        setOpen()
+                        setFilter(value)
+                        setKind('')
+                      }}
+                      sx={{ fontSize: 12, px: 1 }}
+                    >
+                      {label}
+                    </Pill>
+                  ) : null
+                )}
+              </Box>
+              {kinds.length > 1 && (
+                <Box
+                  component="select"
+                  value={kind}
+                  onChange={(e) => {
+                    setOpen()
+                    setKind(e.target.value)
+                  }}
+                  aria-label={t(
+                    'teamOpt.frames.filterAction',
+                    'Filter by action'
+                  )}
+                  sx={(theme) => ({
+                    minWidth: 104,
+                    maxWidth: '100%',
+                    font: 'inherit',
+                    fontSize: 13,
+                    px: 0.5,
+                    height: 32,
+                    border: 1,
+                    borderRadius: 1,
+                    borderColor: 'divider',
+                    color: 'text.primary',
+                    bgcolor: 'action.hover',
+                    colorScheme: theme.palette.mode,
+                  })}
+                >
+                  <option value="">
+                    {t('teamOpt.frames.allActions', 'All actions')}
+                  </option>
+                  {kinds.map((k) => (
+                    <option key={k} value={k}>
+                      {cancelName(t, k)}
+                    </option>
+                  ))}
+                </Box>
+              )}
+            </Box>
+            <Box
+              key={member + kind + filter}
+              sx={{
+                minHeight: 0,
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                px: 1,
+                py: 0.75,
+                flex: 1,
+              }}
+            >
+              {!rows.size && (
+                <Typography sx={{ ...caption, p: 1.5 }}>
+                  {t(
+                    'teamOpt.frames.noKit',
+                    'No frame data for this character yet.'
+                  )}
+                </Typography>
+              )}
+              {visible.map((profile) => {
+                const { key, action } = profile
+                const { label, edit, mode, length } = rowData(profile)
+                const selected = key === current?.key
+                return (
+                  <Box
+                    key={key}
+                    ref={selected ? ref : undefined}
+                    sx={frameRow(selected)}
+                  >
+                    <ButtonBase
+                      aria-pressed={selected}
+                      onClick={() => setOpen(key)}
+                      sx={{
+                        ...line,
+                        ...focusSx,
+                        textAlign: 'left',
+                        minHeight: 44,
+                        py: 0.75,
+                        width: '100%',
+                      }}
+                    >
+                      <FrameCode edited={!!edit}>{action.text}</FrameCode>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography
+                          sx={{
+                            ...type.body,
+                            fontWeight: selected ? 650 : 500,
+                          }}
+                        >
+                          {label}
+                        </Typography>
+                        {mode && <Box sx={caption}>{mode}</Box>}
+                      </Box>
+                      {edit && (
+                        <Box sx={{ fontSize: 11.5, color: 'primary.main' }}>
+                          {t('teamOpt.frames.edits', 'Edited')}
+                        </Box>
+                      )}
+                      <Box sx={{ ...numSx, fontSize: 14, fontWeight: 650 }}>
+                        {length} f
+                      </Box>
+                    </ButtonBase>
+                  </Box>
+                )
+              })}
+              {Object.keys(edits ?? {})
+                .filter((k) => !rows.has(k))
+                .map((k) => (
+                  <Button
+                    key={k}
+                    color="inherit"
+                    size="small"
+                    onClick={() => save(k)}
+                  >
+                    {t('teamOpt.frames.unavailable', {
+                      defaultValue: 'Reset unavailable edit · {{key}}',
+                      key: k,
+                    })}
+                  </Button>
+                ))}
+            </Box>
+            <Box
+              sx={{
+                px: 2,
+                py: 1,
+                borderTop: hairline,
+                ...line,
+                justifyContent: 'space-between',
+              }}
+            >
+              <Box sx={caption}>{t('teamOpt.frames.units', '60 f = 1 s')}</Box>
+              {edits && (
+                <Button
+                  size="small"
+                  color="inherit"
+                  startIcon={<RestartAltIcon />}
+                  onClick={() => save()}
+                  sx={{ mt: 0.5 }}
+                >
+                  {t('teamOpt.frames.resetCharacter', 'Reset this character')}
+                </Button>
+              )}
+            </Box>
+          </>
+        }
+      />
+    </>
   )
 }
 
 function EditProfile({
+  member,
   profile,
   edit = {},
   inherited,
   hasBaseEdit,
   save,
 }: {
+  member: CharacterKey
   profile: FrameProfile
   edit?: ActionFrameEdit
   inherited: boolean
@@ -521,13 +579,17 @@ function EditProfile({
     value: number | undefined,
     change: (v?: number) => void,
     min = 0,
-    max = Number.MAX_SAFE_INTEGER
+    max = Number.MAX_SAFE_INTEGER,
+    tip?: string
   ) => (
     <Box key={label} sx={{ py: 0.375 }}>
       <Box sx={{ ...line, justifyContent: 'space-between' }}>
-        <Typography sx={{ fontSize: 13, overflowWrap: 'anywhere' }}>
+        <FieldLabel
+          tip={tip}
+          sx={{ overflowWrap: 'anywhere', color: 'text.primary' }}
+        >
           {label}
-        </Typography>
+        </FieldLabel>
         <FramesInput
           value={value ?? def}
           defaultValue={def}
@@ -568,127 +630,140 @@ function EditProfile({
   const pauses = Array.from(
     new Map(trace.pauses.map((p) => [p.key, p])).values()
   )
-  const [more, showMore] = useState(false)
+  const inputGrid = {
+    display: 'grid',
+    gridTemplateColumns: {
+      xs: 'repeat(2,minmax(0,1fr))',
+      sm: 'repeat(3,minmax(0,1fr))',
+    },
+    columnGap: 2,
+    '& .MuiInputBase-root': { width: 70, flexShrink: 0 },
+  }
   return (
-    <Box sx={{ display: 'grid', gap: 0.5 }}>
-      {input(
-        t('teamOpt.frames.length', 'Full length'),
-        trace.frames,
-        edit.frames,
-        (v) => update('frames', v),
-        1
-      )}
-      {trace.hits.some((h) => h.direct && h.pause === undefined) ||
-      edit.hitDelay !== undefined ? (
-        <>
-          {input(
-            t('teamOpt.frames.hitDelay', 'Extra hit delay'),
-            0,
-            edit.hitDelay,
-            (v) => update('hitDelay', v)
-          )}
-          <Box sx={caption}>
-            {t(
-              'teamOpt.frames.hitDelayHelp',
-              'Shifts direct hits and their pause markers. Follow-up tasks and action length keep their own clocks.'
-            )}
-          </Box>
-        </>
-      ) : null}
-      {trace.travel !== undefined &&
-        input(
-          t('teamOpt.frames.flightLabel', 'Projectile travel'),
-          trace.travel,
-          edit.travel,
-          (v) => update('travel', v),
-          0,
-          600
-        )}
-      <FrameFacts
-        profile={profile}
-        frames={shifted.frames}
-        edited={!!Object.keys(edit).length}
-      />
-      {pauses.length > 0 && (
-        <>
-          <Button
-            size="small"
-            color="inherit"
-            aria-expanded={more}
-            onClick={() => showMore(!more)}
-            endIcon={
-              <ExpandMoreRoundedIcon
-                sx={{ transform: more ? 'rotate(180deg)' : 'none' }}
-              />
-            }
-            sx={{ justifyContent: 'space-between', px: 0 }}
-          >
-            {t('teamOpt.frames.editLag', 'Adjust hitlag per hit')}
-          </Button>
-          {more &&
-            pauses.map((p) => {
-              const [swing, hit] = p.key.split('.').map(Number)
-              return input(
-                t('teamOpt.frames.swingHit', {
-                  defaultValue: 'N{{swing}} · hit {{hit}}',
-                  swing: swing + 1,
-                  hit: hit + 1,
-                }),
-                p.base,
-                edit.hitlag?.[p.key],
-                (v) => mapEdit('hitlag', p.key, v),
-                0,
-                60
-              )
-            })}
-        </>
-      )}
-      <Typography sx={{ ...type.title, mt: 0.75 }}>
-        {t('teamOpt.frames.cancels', 'Cancel into')}
-      </Typography>
-      <Box sx={caption}>
-        {t(
-          'teamOpt.frames.cancelHelp',
-          'The next action chooses the cancel. Full length shifts all unedited cancels together.'
-        )}
-      </Box>
+    <Box sx={{ display: 'grid', gap: 1.5, minWidth: 0 }}>
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
-          columnGap: 1.5,
-          '& .MuiInputBase-root': { width: 70, flexShrink: 0 },
+          gridTemplateColumns: 'repeat(auto-fit,minmax(min(180px,100%),1fr))',
+          gap: 1.5,
+          '& .MuiInputBase-root': { width: 78, flexShrink: 0 },
         }}
       >
-        {cancels.map((kind) =>
-          input(
-            kind === 'wait'
-              ? t('teamOpt.frames.queueLimit', 'Queue limit')
-              : cancelName(t, kind),
-            shifted.framesInto?.[kind] ?? shifted.frames,
-            edit.framesInto?.[kind],
-            (v) => mapEdit('framesInto', kind, v)
-          )
-        )}
-      </Box>
-      <Box sx={caption}>
-        {actual.walkFrames !== undefined
-          ? t('teamOpt.frames.walkQueue', {
-              defaultValue: 'W and WK both use the walk cancel at {{n}} f.',
-              n: actual.walkFrames,
-            })
-          : trace.dynamic
+        {input(
+          t('teamOpt.frames.length', 'Full length'),
+          trace.frames,
+          edit.frames,
+          (v) => update('frames', v),
+          1,
+          undefined,
+          inherited
             ? t(
-                'teamOpt.frames.channelQueue',
-                'W uses the queue limit. The channel can delay the next step.'
+                'teamOpt.frames.inheritHelp',
+                'The first edit copies the base values to this variant. Reset the action to inherit them again.'
               )
-            : t('teamOpt.frames.queueHelp', {
-                defaultValue:
-                  'W starts at the earliest cancel ({{n}} f). Its queue limit can shorten that time. WK uses the walk cancel ({{walk}} f).',
-                n: earliest,
-                walk: actual.frames,
-              })}
+            : t(
+                'teamOpt.frames.lengthHelp',
+                'Changing the length shifts all unedited cancel times by the same amount.'
+              )
+        )}
+        {trace.hits.some((h) => h.direct && h.pause === undefined) ||
+        edit.hitDelay !== undefined
+          ? input(
+              t('teamOpt.frames.hitDelay', 'Extra hit delay'),
+              0,
+              edit.hitDelay,
+              (v) => update('hitDelay', v),
+              0,
+              undefined,
+              t(
+                'teamOpt.frames.hitDelayHelp',
+                'Delays direct hits and their pauses. Action length and follow-up times stay the same.'
+              )
+            )
+          : null}
+        {trace.travel !== undefined &&
+          input(
+            t('teamOpt.frames.flightLabel', 'Projectile travel'),
+            trace.travel,
+            edit.travel,
+            (v) => update('travel', v),
+            0,
+            600,
+            t(
+              'teamOpt.frames.importHelp',
+              'Time from release to impact. Imports use kit travel times and may treat partial charges as full shots.'
+            )
+          )}
       </Box>
+      <FrameFacts
+        member={member}
+        profile={profile}
+        frames={shifted.frames}
+        edited={!!Object.keys(edit).length}
+        waitAt={
+          actual.walkFrames ??
+          (trace.dynamic
+            ? (actual.framesInto?.wait ?? actual.frames)
+            : earliest)
+        }
+        walkAt={actual.walkFrames ?? actual.frames}
+      >
+        <PanelHeader
+          title={t('teamOpt.frames.cancels', 'Cancel into')}
+          info={t(
+            'teamOpt.frames.cancelHelp',
+            'The next action selects its cancel time. Missing values use the full length. A step edit takes priority.'
+          )}
+          sx={{ mb: -0.5, color: 'text.primary' }}
+        />
+        <Box sx={inputGrid}>
+          {cancels.map((kind) =>
+            input(
+              kind === 'wait'
+                ? t('teamOpt.frames.queueLimit', 'Queue limit')
+                : cancelName(t, kind),
+              shifted.framesInto?.[kind] ?? shifted.frames,
+              edit.framesInto?.[kind],
+              (v) => mapEdit('framesInto', kind, v),
+              0,
+              undefined,
+              kind === 'wait'
+                ? t(
+                    'teamOpt.frames.queueHelp',
+                    'W can queue at the earliest cancel. A lower limit allows it sooner. The previous animation can still delay your next action.'
+                  )
+                : undefined
+            )
+          )}
+        </Box>
+        {pauses.length > 0 && (
+          <FrameDisclosure
+            title={t('teamOpt.frames.editLag', 'Hitlag per hit')}
+            info={t(
+              'teamOpt.frames.pauseHelp',
+              'A hit can pause the attacker. Earlier swings include their pauses. A dash may wait for the last pause to end.'
+            )}
+          >
+            <Box sx={inputGrid}>
+              {pauses.map((p) => {
+                const [swing, hit] = p.key.split('.').map(Number)
+                return input(
+                  t('teamOpt.frames.swingHit', {
+                    defaultValue: 'N{{swing}} · hit {{hit}}',
+                    swing: swing + 1,
+                    hit: hit + 1,
+                  }),
+                  p.base,
+                  edit.hitlag?.[p.key],
+                  (v) => mapEdit('hitlag', p.key, v),
+                  0,
+                  60
+                )
+              })}
+            </Box>
+          </FrameDisclosure>
+        )}
+      </FrameFacts>
       {!inherited && !!Object.keys(edit).length && (
         <Button
           size="small"

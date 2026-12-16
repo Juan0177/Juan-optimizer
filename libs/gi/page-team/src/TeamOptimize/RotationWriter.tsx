@@ -101,18 +101,20 @@ import {
   useEveryoneNames,
 } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'
-import { BurstCadenceChip, SettingChip } from './RotationSettingChip'
+import {
+  BurstCadenceChip,
+  SettingChip,
+  SwapTimeChip,
+} from './RotationSettingChip'
 import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
 import type { RotationTimingSettings } from './RotationTiming'
 import {
-  DEFAULT_SWAP_FRAMES,
   firstRotations,
   frameOverrides,
   RotationsDropdown,
   STEADY_RANGE,
-  timingPing,
 } from './RotationTiming'
 import {
   applySavedRotationAsync,
@@ -142,7 +144,6 @@ import {
   saveDrafts,
   scopeAttacks,
   timingKey,
-  timingOpenKey,
   useAppliedRotation,
   useRotationSettings,
   useRotationText,
@@ -866,28 +867,9 @@ function WriterModal({
     parseFrameData(readStored(database, frameDataKey))
   )
   const deferredFrameData = useDeferredValue(frameData)
-  const [timingOpen, setTimingOpen] = useState(
-    () =>
-      typeof globalThis.localStorage?.getItem === 'function' &&
-      globalThis.localStorage.getItem(timingOpenKey) === 'on'
-  )
-  const [inspectorTab, setInspectorTab] = useState<FrameTab>('steps')
+  const [frameTab, openFrames] = useState<FrameTab>()
   const [selectedStep, setSelectedStep] = useState<number>()
   const [occurrence, setOccurrence] = useState<number>()
-  const toggleTiming = (force?: boolean) => {
-    const next = force ?? !timingOpen
-    if (next === timingOpen && !next) return
-    if (typeof globalThis.localStorage?.setItem === 'function')
-      globalThis.localStorage.setItem(timingOpenKey, next ? 'on' : '')
-    setTimingOpen(next)
-    // (narrow screens: the panel is under the previews, so bring it into view)
-    if (next && window.matchMedia('(max-width: 899.95px)').matches)
-      requestAnimationFrame(() =>
-        document
-          .getElementById('rotation-timing')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      )
-  }
   const keys = members.map((m) => m.characterKey)
 
   const team = useSimTeam(members, kqm, kqmBuilds)
@@ -1361,15 +1343,11 @@ function WriterModal({
               ? () => openHit(memberHits[openedIndex + 1])
               : undefined,
         }
-  // (a step's block: its timing opened; the latest toggle, which reads the panel's state)
-  const toggleTimingRef = useRef(toggleTiming)
-  toggleTimingRef.current = toggleTiming
   const selectStep = useCallback(
     (i: number, start?: number) => {
       setDetailOpen(false)
       chooseStep(i, start)
-      setInspectorTab('steps')
-      toggleTimingRef.current(true)
+      openFrames('steps')
     },
     [chooseStep]
   )
@@ -1500,19 +1478,10 @@ function WriterModal({
             color="inherit"
             variant="outlined"
             startIcon={<TuneIcon fontSize="small" />}
-            onClick={() => toggleTiming()}
-            aria-pressed={timingOpen}
-            aria-controls="rotation-timing"
-            sx={(theme) => ({
-              borderColor: timingOpen
-                ? alpha(theme.palette.primary.main, 0.6)
-                : 'divider',
-              color: timingOpen ? 'primary.main' : 'text.primary',
-              bgcolor: timingOpen
-                ? alpha(theme.palette.primary.main, 0.1)
-                : 'transparent',
-              whiteSpace: 'nowrap',
-            })}
+            onClick={() => openFrames('characters')}
+            aria-haspopup="dialog"
+            aria-expanded={!!frameTab}
+            sx={{ borderColor: 'divider', whiteSpace: 'nowrap' }}
           >
             {t('teamOpt.frames.button', 'Frame data')}
             {timingEdited && (
@@ -1540,17 +1509,8 @@ function WriterModal({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: timingOpen
-                ? 'minmax(0, 1fr) clamp(400px, 33vw, 496px)'
-                : 'minmax(0, 1fr)',
-            },
+            gridTemplateColumns: 'minmax(0, 1fr)',
             minHeight: 0,
-            // (a phone in landscape: one column, the window scrolls, not each column in its 76%)
-            [`@media ${SHORT_SCREEN}`]: {
-              gridTemplateColumns: 'minmax(0, 1fr)',
-            },
           }}
         >
           <Box
@@ -2070,24 +2030,7 @@ function WriterModal({
                             />
                           )
                         })}
-                      <SettingChip
-                        label={t('teamOpt.frames.swapTime', 'Swap time')}
-                        value={`${timing.swapFrames ?? DEFAULT_SWAP_FRAMES} f`}
-                        edited={timing.swapFrames !== undefined}
-                        onClick={() => {
-                          setInspectorTab('settings')
-                          toggleTiming(true)
-                        }}
-                      />
-                      <SettingChip
-                        label={t('teamOpt.frames.ping', 'Ping')}
-                        value={`${timingPing(timing)} ms`}
-                        edited={timing.swapFrames !== undefined}
-                        onClick={() => {
-                          setInspectorTab('settings')
-                          toggleTiming(true)
-                        }}
-                      />
+                      <SwapTimeChip timing={timing} setTiming={setTiming} />
                     </Box>
                   </Box>
                   {waited && <WaitsWarning waited={waited} />}
@@ -2307,50 +2250,34 @@ function WriterModal({
               </WriterSection>
             )}
           </Box>
-          {timingOpen && (
-            <Box
-              id="rotation-timing"
-              component="aside"
-              sx={(theme) => ({
-                borderLeft: { md: `1px solid ${theme.palette.divider}` },
-                borderTop: {
-                  xs: `1px solid ${theme.palette.divider}`,
-                  md: 'none',
-                },
-                display: 'flex',
-                flexDirection: 'column',
-                height: { xs: 'calc(100dvh - 80px)', md: '80vh' },
-                minHeight: 0,
-                minWidth: 0,
-                [`@media ${SHORT_SCREEN}`]: {
-                  maxHeight: 'none',
-                  borderLeft: 'none',
-                  borderTop: `1px solid ${theme.palette.divider}`,
-                },
-              })}
-            >
-              <FrameDataPanel
-                team={team}
-                rotation={shown?.rotation ?? result?.rotation}
-                sim={frameSim}
-                average={seconds}
-                energy={!!energySim && !sacExample}
-                onTimeline={openDetail}
-                onWrite={() => {
+          {frameTab && (
+            <FrameDataPanel
+              team={team}
+              rotation={shown?.rotation ?? result?.rotation}
+              sim={frameSim}
+              average={seconds}
+              energy={!!energySim && !sacExample}
+              onClose={() => openFrames(undefined)}
+              onTimeline={() => {
+                openFrames(undefined)
+                openDetail()
+              }}
+              onWrite={() => {
+                openFrames(undefined)
+                requestAnimationFrame(() => {
                   inputRef.current?.focus()
                   inputRef.current?.scrollIntoView({ block: 'center' })
-                }}
-                frameData={frameData}
-                setFrameData={setFrameData}
-                timing={timing}
-                setTiming={setTiming}
-                tab={inspectorTab}
-                setTab={setInspectorTab}
-                selectedStep={selectedStep}
-                selectedStart={selectedStart}
-                onSelectStep={chooseStep}
-              />
-            </Box>
+                })
+              }}
+              frameData={frameData}
+              setFrameData={setFrameData}
+              timing={timing}
+              setTiming={setTiming}
+              initialTab={frameTab}
+              selectedStep={selectedStep}
+              selectedStart={selectedStart}
+              onSelectStep={chooseStep}
+            />
           )}
         </Box>
         <Divider />
