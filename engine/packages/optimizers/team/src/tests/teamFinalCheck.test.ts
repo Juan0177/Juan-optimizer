@@ -1,0 +1,320 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  type ArtifactSetKey,
+  type ArtifactSlotKey,
+  allArtifactSlotKeys,
+  type CharacterKey,
+  charKeyToLocCharKey,
+  type SubstatKey,
+  type WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  ArtCharDatabase,
+  initTeamOpt,
+  initTeamOptAttack,
+  type LoadoutDatum,
+} from '@genshin-optimizer/gi/db'
+import { afterEach, expect, it } from 'vitest'
+import { type OptimizeTeamRequest, optimizeTeam } from '../solve'
+import { clearTeamOptSolveMemo } from '../solveMemo'
+import type { TeamOptResult } from '../solveTypes'
+import { localSolve, optimizeAndCheck } from './teamOptCertificate'
+
+afterEach(clearTeamOptSolveMemo)
+
+function setup(roster: [CharacterKey, WeaponKey][]) {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  const loadoutData = roster.map(([key, weapon]) => {
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      talent: { auto: 10, skill: 10, burst: 10 },
+    })
+    database.weapons.new({
+      key: weapon,
+      location: charKeyToLocCharKey(key),
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      lock: false,
+    })
+    return { teamCharId: database.teamChars.new(key) }
+  })
+  const teamId = database.teams.new({
+    loadoutData: loadoutData as LoadoutDatum[],
+    enemyOverride: { enemyLevel: 100 },
+  } as never)
+  const mains = {
+    flower: 'hp',
+    plume: 'atk',
+    sands: 'atk_',
+    goblet: 'atk_',
+    circlet: 'critRate_',
+  } as const
+  const add = (
+    slotKey: ArtifactSlotKey,
+    stats: Partial<Record<SubstatKey, number>>,
+    wearer?: CharacterKey,
+    setKey: ArtifactSetKey = 'HeartOfTheFurnace'
+  ) =>
+    database.arts.new({
+      slotKey,
+      setKey,
+      rarity: 5,
+      level: 20,
+      lock: false,
+      location: wearer ? charKeyToLocCharKey(wearer) : '',
+      mainStatKey: mains[slotKey],
+      substats: Object.entries(stats)
+        .filter(([k]) => k !== mains[slotKey])
+        .slice(0, 4)
+        .map(([key, value]) => ({ key: key as SubstatKey, value })),
+    })
+  const config = (index: number) =>
+    database.teamChars.get(loadoutData[index].teamCharId)!.optConfigId
+  const pair = () => [
+    add(
+      'goblet',
+      { eleMas: 23, critDMG_: 25.6, critRate_: 7, def_: 5.8 },
+      'Anastasya',
+      'EmblemOfSeveredFate'
+    ),
+    add(
+      'goblet',
+      { hp_: 5.8, hp: 837, critDMG_: 17.1, critRate_: 7 },
+      undefined,
+      'GildedDreams'
+    ),
+  ]
+  const request = { database, teamId, gender: 'F' as const, solve: localSolve }
+  return { request, database, config, add, pair }
+}
+
+it.each([
+  false,
+  true,
+])('rechecks free pieces after the last exchange (Full %s)', async (fullSearch) => {
+  const roster: [CharacterKey, WeaponKey][] = [
+    ['Anastasya', 'Silverdawn'],
+    ['Fischl', 'SkywardHarp'],
+    ['Amber', 'SkywardHarp'],
+  ]
+  const { request, database, config, add, pair } = setup(roster)
+  for (const [key] of roster)
+    for (const slot of allArtifactSlotKeys)
+      if (slot !== 'goblet')
+        add(
+          slot,
+          {
+            critRate_: 7,
+            critDMG_: 14,
+            eleMas: 42,
+            enerRech_: 11.7,
+            def_: 14.6,
+          },
+          key === 'Amber' ? undefined : key
+        )
+  const other = (critDMG_: number) =>
+    add(
+      'goblet',
+      { critRate_: 7, critDMG_, eleMas: 23, def_: critDMG_ < 15 ? 21.9 : 5.8 },
+      undefined,
+      'NoblesseOblige'
+    )
+  const ids = [other(32.6), other(28), ...pair(), other(10.9)]
+  const banned = [[1, 4], [2], [2, 3]]
+  banned.forEach((indices, i) =>
+    database.optConfigs.set(config(i), {
+      artExclusion: indices.map((j) => ids[j]),
+    })
+  )
+  const attacks = Object.fromEntries(
+    roster.map(([key], i) => [
+      key,
+      [initTeamOptAttack(['normal', '0'], [86, 63, 86][i])],
+    ])
+  )
+  const exchanges = new Set<number>()
+  let published: TeamOptResult | undefined
+  const result = await optimizeAndCheck({
+    ...request,
+    teamOpt: { ...initTeamOpt(), attacks, fullSearch },
+    builds: 2,
+    skipRankings: true,
+    onStep: (step) => {
+      if (step.exchange) exchanges.add(step.round)
+    },
+    onResult: (r) => {
+      published = r
+    },
+  })
+  expect([...exchanges]).toEqual([2, 4])
+  expect(result?.rounds).toBe(4)
+  expect(roster.map(([key]) => published?.builds[key]?.goblet)).toEqual([
+    ids[2],
+    ids[1],
+    ids[0],
+  ])
+  expect(published?.after.total).toBeCloseTo(467075.910752, 4)
+  expect(result?.alternatives?.[0]?.after.total).toBeLessThan(
+    result!.after.total
+  )
+})
+
+it('keeps a feasible upgrade when higher scoring pieces miss the CRIT Rate minimum', async () => {
+  const { request, database, config, add, pair } = setup([
+    ['Anastasya', 'Silverdawn'],
+  ])
+  // Repeated profiles cross the CPU Quick threshold without an expensive solve.
+  for (let i = 0; i < 46; i++) {
+    add(
+      'flower',
+      i % 2
+        ? { critDMG_: 38.9, hp_: 5.8, def: 23, def_: 5.8 }
+        : { critRate_: 3.9, hp_: 5.8, def: 69, def_: 21.9 }
+    )
+    for (const slot of ['plume', 'sands', 'circlet'] as const)
+      add(slot, {
+        critRate_: 15.6,
+        ...(slot === 'circlet' ? { enerRech_: 11.7 } : {}),
+        def: 23,
+        def_: slot === 'circlet' ? 14.6 : 5.8,
+        hp: 837,
+      })
+  }
+  const rates = [2.7, 3.1, 3.5, 3.9, 5.4, 5.8, 6.2, 6.6]
+  const damage = [43.5, 42, 40.4, 38.9, 32.6, 31.1, 29.5, 28]
+  for (let i = 0; i < 25; i++)
+    add(
+      'goblet',
+      {
+        critRate_: rates[i % 8],
+        critDMG_: damage[i % 8],
+        eleMas: 23,
+        enerRech_: 5.8,
+      },
+      undefined,
+      'EmblemOfSeveredFate'
+    )
+  const [better] = pair()
+  database.optConfigs.set(config(0), {
+    statFilters: {
+      [JSON.stringify(['basic', 'critRate_'])]: [
+        { value: 74, disabled: false },
+      ],
+      [JSON.stringify(['basic', 'enerRech_'])]: [
+        { value: 105, disabled: false },
+      ],
+    },
+  })
+  const attacks = {
+    Anastasya: [
+      {
+        ...initTeamOptAttack(['skill', 'tapDmg'], 1),
+        reaction: 'melt' as const,
+      },
+      initTeamOptAttack(['skill', 'tapDmg'], 10),
+    ],
+  }
+  const pools: string[][] = []
+  const result = await optimizeTeam({
+    ...request,
+    teamOpt: { ...initTeamOpt(), attacks, fullSearch: false },
+    solve: (input) => {
+      pools.push(input.arts.map((a) => a.id))
+      return localSolve(input)
+    },
+  })
+  expect(pools[0].length).toBeLessThan(database.arts.values.length)
+  expect(pools.some((pool) => pool.includes(better))).toBe(true)
+  expect(result?.builds.Anastasya?.goblet).toBe(better)
+  expect(result?.after.total).toBeCloseTo(77056.642229, 4)
+  expect(result?.after.unmet).toEqual({})
+})
+
+it('uses each candidate’s own play and leaves a scored starting build alone', async () => {
+  const { request, add, pair } = setup([['Anastasya', 'Silverdawn']])
+  for (const slot of allArtifactSlotKeys)
+    if (slot !== 'goblet') add(slot, { critDMG_: 14 }, 'Anastasya')
+  const [current, next] = pair()
+  const attack = initTeamOptAttack(['normal', '0'], 1)
+  const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+    _,
+    state
+  ) => ({
+    attacks: {
+      Anastasya: [
+        { ...attack, hits: state?.builds.Anastasya?.goblet === next ? 2 : 1 },
+      ],
+    },
+    rotationTime: 20,
+  })
+  rotation.playKey = (_, state) => state?.builds.Anastasya?.goblet ?? ''
+  const job = {
+    ...request,
+    teamOpt: { ...initTeamOpt(), attacks: { Anastasya: [attack] } },
+    rotationForWeapons: rotation,
+  }
+  const scored = await optimizeTeam({ ...job, maxRounds: 0 })
+  expect(scored?.builds.Anastasya?.goblet).toBe(current)
+  const result = await optimizeAndCheck(job)
+  expect(result?.builds.Anastasya?.goblet).toBe(next)
+  expect(result?.attacks?.Anastasya?.[0].hits).toBe(2)
+  const replay = await optimizeTeam({ ...job, maxRounds: 0, from: result })
+  expect(result?.after).toEqual(replay?.after)
+})
+
+it('takes successive free improvements and respects exclusions', async () => {
+  const { request, database, add, config } = setup([['Fischl', 'SkywardHarp']])
+  for (const slot of allArtifactSlotKeys) add(slot, { def: 23 }, 'Fischl')
+  const flower = add('flower', { critDMG_: 21 })
+  const plume = add('plume', { critDMG_: 21 })
+  const excluded = add('flower', { critDMG_: 35 })
+  database.optConfigs.set(config(0), { artExclusion: [excluded] })
+  const result = await optimizeAndCheck({
+    ...request,
+    solve: async () => undefined,
+    teamOpt: {
+      ...initTeamOpt(),
+      attacks: { Fischl: [initTeamOptAttack(['normal', '0'], 1)] },
+    },
+  })
+  expect(result?.builds.Fischl).toMatchObject({ flower, plume })
+  expect(result?.finalCheckLimited).toBeUndefined()
+})
+
+it('reports a move limit only when another upgrade is available', async () => {
+  const { request, add } = setup([['Fischl', 'SkywardHarp']])
+  const slot = (key: 'flower' | 'plume') =>
+    Array.from({ length: 12 }, (_, i) =>
+      add(key, { def: 23 }, i === 0 ? 'Fischl' : undefined)
+    )
+  const flowers = slot('flower')
+  const plumes = slot('plume')
+  for (const key of ['sands', 'goblet', 'circlet'] as const)
+    add(key, { def: 23 }, 'Fischl')
+  const attack = initTeamOptAttack(['normal', '0'], 1)
+  const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+    _,
+    state
+  ) => {
+    const build = state?.builds.Fischl
+    const i = flowers.indexOf(build?.flower ?? '')
+    const j = plumes.indexOf(build?.plume ?? '')
+    // Only alternating the two slots improves the play, one step at a time.
+    const hits = i === j || i === j + 1 ? i + j + 1 : 1
+    return { attacks: { Fischl: [{ ...attack, hits }] } }
+  }
+  rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
+  const result = await optimizeTeam({
+    ...request,
+    solve: async () => undefined,
+    teamOpt: { ...initTeamOpt(), attacks: { Fischl: [attack] } },
+    rotationForWeapons: rotation,
+    maxRounds: 1,
+  })
+  expect(result?.finalCheckLimited).toBe(true)
+  expect(result?.attacks?.Fischl?.[0].hits).toBe(21)
+})

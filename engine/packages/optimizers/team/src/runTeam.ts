@@ -233,11 +233,15 @@ export function teamOptRotationForRun(
     const first = variant({})
     const base = play(gear, first.stats)
     if (!wearers.length && !first.stats) return { base }
+    // A stat-aware kit can play without ever reading the builds.
+    const fixedPlay =
+      !wearers.length && !calculations.get(fromStats.key)?.kept()
     const cache = new Map([[first.key, base]])
     const forWeapons = (
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
     ) => {
+      if (fixedPlay) return base
       const { next, stats, key } = variant(weapons, context)
       const found = cache.get(key)
       if (found) {
@@ -261,7 +265,7 @@ export function teamOptRotationForRun(
         playKey: (
           weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
           context?: TeamGearContext
-        ) => variant(weapons, context).key,
+        ) => (fixedPlay ? '' : variant(weapons, context).key),
       }),
     }
   } catch {

@@ -39,6 +39,7 @@ import {
   TeamOptSetRulesUnmet,
   TeamOptSlotsUnfilled,
 } from './solveTypes'
+import { checkFreeArtifacts } from './teamFinalCheck'
 import { createTeamRounds } from './teamRounds'
 import { createSetSwapStarts } from './teamSetSwaps'
 import { createTeamSetup } from './teamSetup'
@@ -428,6 +429,9 @@ export async function optimizeTeam({
       state.weaponIds = settled.weaponIds
     }
   }
+  const finalCheckLimited =
+    maxRounds > 0 &&
+    (await checkFreeArtifacts(setup, steps, teamOpt, isCancelled))
   const after = settledIn(state)
   if (!after) return undefined
   // (what follows, the alternatives and the session's rankings, with the found builds' effects)
@@ -606,6 +610,7 @@ export async function optimizeTeam({
     }),
     after: shownIn(state, after, state),
     rounds: roundsRun(),
+    ...(finalCheckLimited && { finalCheckLimited }),
     optimized: order.map((m) => m.characterKey),
     ...(played && {
       attacks: played.attacks,
