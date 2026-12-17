@@ -1,3 +1,4 @@
+import type { SimHit } from '@genshin-optimizer/engine/sim'
 import { energyCalcData, HIT_MARKED } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -21,6 +22,27 @@ import {
   isFavonius,
 } from './energyWeapons'
 import { filledWeaponTriggers } from './weaponTriggers'
+
+/**
+ * Shimenawa's Reminiscence triggers a rotation that `key` played with it open, worn or a candidate
+ * (`_marker.setDrain`): its build's 15 Energy each when it wears the 4 pieces
+ */
+export function setDrains(
+  hits: readonly SimHit[],
+  key: CharacterKey,
+  inWindow: (t: number) => boolean,
+  rotations: number
+): { shimenawaProcs: number } {
+  const n = hits.filter(
+    (h) =>
+      h.characterKey === key &&
+      h.path[1] === 'setDrain' &&
+      h.path[2] === 'ShimenawasReminiscence' &&
+      inWindow(h.t)
+  ).length
+  // (0 too: a rotation without them clears the count an earlier one filled in)
+  return { shimenawaProcs: n / rotations }
+}
 
 export interface EnergyCalcResult {
   targets: Partial<Record<CharacterKey, number>>
@@ -393,9 +415,15 @@ export function calculateEnergyRecharge(
           ? 6 * (settings.nightsoulBursts ?? 0)
           : 0
       sources.bonus = own.flatEnergy
+      // Shimenawa's Reminiscence (4 pieces): 15 Energy for each trigger the rotation played
+      const shimenawaEnergy =
+        (sets?.[recipient]?.['ShimenawasReminiscence'] ?? 0) >= 4
+          ? -15 * (own.shimenawaProcs ?? 0)
+          : 0
       sources.gear =
         exileEnergy +
         scrollEnergy +
+        shimenawaEnergy +
         energyWeaponFlat(weapons?.[recipient], refinements?.[recipient]) *
           weaponTriggers(recipient) +
         teamWeaponEnergy

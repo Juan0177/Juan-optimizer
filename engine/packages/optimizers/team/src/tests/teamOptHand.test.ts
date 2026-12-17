@@ -45,6 +45,7 @@ import { evaluateTeamRotation, teamOptArtValues } from '../evaluate'
 import { createRunFailures } from '../runFailures'
 import { teamSensitivity } from '../sensitivity'
 import { meetsSetRules } from '../setRules'
+import { optimizeTeam } from '../solve'
 import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
 import {
   TeamOptRequirementsUnmet,
@@ -862,6 +863,29 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
         `the run ended with ${error.message ?? 'a result'}, not her set rules`
       )
     expect(error.characterKeys).toEqual([fischl])
+  })
+
+  it('stops before any search when no build of the pieces she may use keeps her set rules (player report)', async () => {
+    const { database, teamId, set, settings } = erTeam()
+    database.arts.remove(set.circlet)
+    settings(fischl, { sands: ['def_'] })
+    let searches = 0
+    const error = await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      solve: (input) => {
+        searches++
+        return bruteForce(input)
+      },
+    }).catch((e) => e)
+    if (!(error instanceof TeamOptSetRulesUnmet))
+      expect.fail(
+        `the run ended with ${error.message ?? 'a result'}, not her set rules`
+      )
+    expect(error.characterKeys).toEqual([fischl])
+    expect(searches).toBe(0)
   })
 
   it('stops when no piece she may use fills a slot, naming the slot and its rule, instead of leaving it empty (player report)', async () => {

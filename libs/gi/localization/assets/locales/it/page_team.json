@@ -1473,7 +1473,7 @@
         "pickupShard": "Raccogli ora una scheggia di Cristallizza (qualsiasi, o di quell'elemento), come pick_up_crystallize di gcsim. Senza PU le schegge vengono raccolte come farebbe un giocatore; con un PU nella rotazione, solo dove indicato.",
         "gamingManChai": "Gaming: i frame prima che il Suanni Man Chai torni, contati dal colpo (il man_chai_delay di gcsim; 100 dopo il Tripudio, 92 dopo una E in picchiata). Ogni ritorno mentre Gaming è in campo azzera la ricarica della sua abilità, quindi un ritorno più rapido fa entrare più E in picchiata nella Posizione Wushou. Arriva solo finché Gaming ha più del 50% dei PS",
         "walkTartaglia": "Tartaglia: dopo una camminata la sua abilità successiva è quella in camminata",
-        "plunges": "Attacco in picchiata: P all'altezza solita, HP una picchiata alta, LP una bassa; [collision] aggiunge il colpo durante la discesa ([collision=0.5]: su metà delle picchiate). Altezze e colpo di discesa vengono giocati per Xiao, Hu Tao e Diluc; gli altri fanno la loro picchiata solita",
+        "plunges": "Attacco in picchiata: P all'altezza solita, HP una picchiata alta, LP una bassa; [collision] aggiunge il colpo durante la discesa ([collision=0.5]: su metà delle picchiate). Altezze e colpo di discesa vengono giocati per Xiao, Hu Tao, Diluc e Furina; gli altri fanno la loro picchiata solita",
         "waitString": "Attesa di 1,5 s · 90 frame, da quando l'azione successiva potrebbe iniziare (l'attesa di gcsim); dopo l'attesa la sequenza di attacchi normali continua",
         "walkString": "Camminata di 1 frame · 11 frame, appena finita l'azione precedente (la camminata di gcsim): l'attacco normale successivo riparte da N1"
       },
@@ -1848,6 +1848,7 @@
       "energyFor": "verifica dell'energia:",
       "error": "Ottimizza squadra interrotto:",
       "exchange": "scambi tra i membri",
+      "finalCheck": "controllo dei pezzi liberi",
       "how": "Ogni membro viene ottimizzato a turno per il danno di tutta la rotazione, con gli altri fissi, partendo da chi infligge più danno. I giri si ripetono finché nessuna build cambia; poi i membri si scambiano pezzi e armi dove la squadra ci guadagna.",
       "noAttacks": "Aggiungi prima gli attacchi della rotazione.",
       "preparing": "Preparazione…",

@@ -28,7 +28,7 @@ import {
   SKILL_FLAT_ENERGY,
   syncEnergyCalculator,
 } from './calculatorSettings'
-import { energySkillConstellation } from './energyCalc'
+import { energySkillConstellation, setDrains } from './energyCalc'
 import type { KitEnergy } from './kitEnergy'
 import {
   FLAT_ENERGY_KIT_MARKED,
@@ -561,6 +561,7 @@ export function energyFromRotation(
     member.weaponTriggers = weaponTriggers[key] ?? {}
     member.weaponEnergyTriggers = filledWeaponTriggers(key, weaponTriggers[key])
     member.favoniusProcs = favonius[key]?.procs ?? 0
+    Object.assign(member, setDrains(sim.hits, key, inWindow, per))
     member.favoniusCatchBy = favonius[key]?.catchBy ?? key
     member.favoniusCatchShares = favonius[key]?.shares
     if (attackEnergy[key])

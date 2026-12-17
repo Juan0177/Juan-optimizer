@@ -100,7 +100,8 @@ function sourceFor(member: CharacterKey, key: string) {
   if (member === 'Vodyanitsa' && key.startsWith('skill'))
     return 'Vodyanitsa.ts · 37 / 56 f'
   if (member === 'Danica' && /anchor|battleMaid|cleansingEdict/.test(key))
-    return 'Danica.ts'
+    return 'Danica.ts · live 7.3'
+  if (member === 'Danica') return 'kqmsim · 7bdf45f · live 7.3'
   return source
     .replace(
       /^https:\/\/github.com\/KQM-git\/kqmsim\/tree\/(\w{7})\w+\/internal\/characters\//,
@@ -121,9 +122,10 @@ export function playedProfile(
     trace: step.trace,
     source: sourceFor(step.characterKey, step.trace.key),
     basis:
-      step.characterKey === 'Danica' &&
-      /anchor|battleMaid|cleansingEdict/.test(step.frameKey)
-        ? 'estimate'
+      step.characterKey === 'Danica'
+        ? /cleansingEdict/.test(step.frameKey)
+          ? 'estimate'
+          : 'play'
         : step.characterKey === 'Anastasya' &&
             /@honor|@doom|@c6doom|skillHold/.test(step.trace.key)
           ? 'count'

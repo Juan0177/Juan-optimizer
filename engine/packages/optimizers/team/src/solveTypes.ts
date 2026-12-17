@@ -85,6 +85,8 @@ export interface TeamOptStep {
   energyFor?: CharacterKey
   /** Trying exchanges with the other members (see `optimizeTeam`) */
   exchange?: boolean
+  /** Checking the member's free pieces one slot at a time, once the rounds are done */
+  finalCheck?: boolean
   /** Finding the next best team builds (`TeamOpt.topN`), once the best one is found */
   alternatives?: boolean
 }

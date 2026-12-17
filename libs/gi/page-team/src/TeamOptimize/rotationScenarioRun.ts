@@ -436,8 +436,8 @@ export function createTeamProgressTracker(
     fraction: number
   ): ScenarioLiveStep => {
     const who = nameOf(names, step.characterKey)
-    if (step.exchange) {
-      const parts = ['Trading pieces', who]
+    if (step.exchange || step.finalCheck) {
+      const parts = [step.exchange ? 'Trading pieces' : 'Free pieces', who]
       if (denom > 0) parts.push(`${Math.round(solvePct * 100)}%`)
       return { fraction, detail: parts.join(' · ') }
     }

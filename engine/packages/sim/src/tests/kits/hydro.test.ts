@@ -358,3 +358,63 @@ describe('Yelan Enlightened (7.4 beta)', () => {
     ).toEqual(['1', '2'])
   })
 })
+
+describe('Furina plunges (kqmsim plunge.go)', () => {
+  it("plays Xianyun-assisted high and low plunges with kqmsim's frames and collision", () => {
+    const sim = play(
+      'Xianyun E P Q -> Furina D J HP[collision=0.5] D J LP',
+      ['Xianyun', 'Furina'],
+      { cons: { Furina: 0 } }
+    )
+    const [jump1, jump2] = sim.actions
+      .filter((a) => a.characterKey === 'Furina' && a.text === 'J')
+      .map((a) => a.start)
+    const plunges = sim.hits.filter(
+      (h) => h.characterKey === 'Furina' && h.tag === 'plunge'
+    )
+    // the high plunge leaves the airborne jump at 9 frames (5 for the low one: a sword)
+    expect(plunges.map((h) => [h.label, h.t, h.weight ?? 1])).toEqual([
+      ['Plunge Collision', jump1 + 9 + 40, 0.5],
+      ['High Plunge', jump1 + 9 + 47, 1],
+      ['Low Plunge', jump2 + 5 + 46, 1],
+    ])
+    expect(plunges.map((h) => h.path.join('.'))).toEqual([
+      'plunging.dmg',
+      'plunging.high',
+      'plunging.low',
+    ])
+    expect(plunges.map((h) => [!!h.applies, !!h.blunt])).toEqual([
+      [false, false],
+      [true, true],
+      [true, true],
+    ])
+    // the next dash after the high plunge: at its hitmark
+    const dash2 = sim.actions.filter(
+      (a) => a.characterKey === 'Furina' && a.text === 'D'
+    )[1].start
+    expect(dash2).toBe(jump1 + 9 + 47)
+    expect(sim.notes.join(' ')).not.toContain('not modelled')
+  })
+
+  it('C6: the collision hit is Hydro with C6’s states but no trigger; the impact triggers', () => {
+    const sim = play(
+      'Furina E -> Xianyun E P Q -> Furina D J HP[collision] W3',
+      ['Xianyun', 'Furina'],
+      { cons: { Furina: 6 } }
+    )
+    const furina = sim.hits.filter((h) => h.characterKey === 'Furina')
+    const plunges = furina.filter((h) => h.tag === 'plunge')
+    expect(plunges.map((h) => [h.label, h.element])).toEqual([
+      ['Plunge Collision', 'hydro'],
+      ['High Plunge', 'hydro'],
+    ])
+    for (const h of plunges)
+      expect(
+        h.states?.find((x) => x.path.join('.') === 'Furina.c6')?.value
+      ).toBe('on')
+    // (Ousia: a trigger starts the 4% heal 1 s later; one trigger, the impact's)
+    const heals = furina.filter((h) => h.label === 'Center of Attention (Heal)')
+    expect(heals.length).toBeGreaterThan(0)
+    expect(heals[0].t).toBe(plunges[1].t + 60)
+  })
+})

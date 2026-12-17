@@ -694,7 +694,7 @@ export function teamSyntaxRows(
       code: 'P · HP · LP · HP[collision]',
       meaning: t(
         'teamOpt.writer.syntax.plunges',
-        'Plunging Attack: P at the usual height, HP a high plunge, LP a low one; [collision] adds the hit on the way down ([collision=0.5]: on half of them). Heights and the collision hit are played for Xiao, Hu Tao and Diluc; others play their usual plunge'
+        'Plunging Attack: P at the usual height, HP a high plunge, LP a low one; [collision] adds the hit on the way down ([collision=0.5]: on half of them). Heights and the collision hit are played for Xiao, Hu Tao, Diluc and Furina; others play their usual plunge'
       ),
     },
     {
