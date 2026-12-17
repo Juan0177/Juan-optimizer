@@ -432,6 +432,58 @@ describe('RP-01 to RP-30', () => {
       for (const s of rotationSpans(text, names))
         expect(s.to).toBeLessThanOrEqual(text.length)
     })
+    it("CA[ground] is Ganyu's only, =0 off", () => {
+      const ganyu = team('Ganyu')
+      expect(actions('Ganyu CA[ground]', ganyu)[0].ground).toBe(true)
+      expect(actions('Ganyu C[ground]', ganyu)[0].ground).toBe(true)
+      expect(actions('Ganyu CA[ ground = 1 ]', ganyu)[0].ground).toBe(true)
+      expect(actions('Ganyu CA[ground=0]', ganyu)[0].ground).toBeUndefined()
+      expect(parse('Ganyu CA[ground] C[ground=0]', ganyu).warnings).toEqual([])
+      expect(
+        actions('Fischl CA[ground]', team('Fischl'))[0].ground
+      ).toBeUndefined()
+      expect(
+        parse('Fischl CA[ground]', team('Fischl')).warnings.join()
+      ).toMatch(/only Ganyu/)
+      for (const text of ['Ganyu N1[ground]', 'Ganyu CA[ground=2]']) {
+        expect(actions(text, ganyu)[0].ground).toBeUndefined()
+        expect(parse(text, ganyu).warnings.join()).toMatch(
+          /not one of its settings/
+        )
+      }
+    })
+    it('CA[ground] in a repeat, a group and a fallback', () => {
+      const ganyu = team('Ganyu')
+      const grounds = (text: string) =>
+        actions(text, ganyu).map((a) => [
+          a.kind,
+          !!a.ground,
+          a.otherwise?.map((o) => !!o.ground),
+        ])
+      expect(grounds('Ganyu 3[CA[ground]]')).toEqual(
+        Array(3).fill(['charged', true, undefined])
+      )
+      expect(grounds('Ganyu 2[CA[ground] CA]').map((a) => a[1])).toEqual([
+        true,
+        false,
+        true,
+        false,
+      ])
+      expect(grounds('Ganyu Q?/CA[ground]')).toEqual([['burst', false, [true]]])
+      for (const text of ['Ganyu 3[CA[ground]]', 'Ganyu Q?/CA[ground]'])
+        expect(parse(text, ganyu).warnings).toEqual([])
+    })
+    it('CA[ground] with [weakspot], either order: no weak point (said)', () => {
+      const ganyu = team('Ganyu')
+      for (const text of [
+        'Ganyu CA[ground][weakspot]',
+        'Ganyu CA[weakspot][ground]',
+      ]) {
+        const [action] = actions(text, ganyu)
+        expect([action.ground, action.weakspot]).toEqual([true, undefined])
+        expect(parse(text, ganyu).warnings.join()).toMatch(/no weak point/)
+      }
+    })
     it('RP-30: gcsim flags off with =0', () => {
       expect(
         actions('Arlecchino CA[early_cancel=0]', team('Arlecchino'))[0].cancel

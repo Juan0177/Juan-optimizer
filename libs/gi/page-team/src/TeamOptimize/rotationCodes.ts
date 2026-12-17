@@ -43,7 +43,7 @@ const baseCode = (a: RotationAction): string => {
       // (every setting it has: Chasca's "CA[bullets=4][weakspot]")
       return a.spins
         ? `C${a.spins}${a.final ? 'F' : ''}`
-        : `CA${a.beams ? `[beams=${a.beams}]` : ''}${a.bullets ? `[bullets=${a.bullets}]` : ''}${a.weakspot ? '[weakspot]' : ''}${a.cancel ? '[cancel]' : ''}`
+        : `CA${a.beams ? `[beams=${a.beams}]` : ''}${a.bullets ? `[bullets=${a.bullets}]` : ''}${a.weakspot ? '[weakspot]' : ''}${a.ground ? '[ground]' : ''}${a.cancel ? '[cancel]' : ''}`
     case 'plunge':
       return `${a.height === 'high' ? 'HP' : a.height === 'low' ? 'LP' : 'P'}${
         a.collision

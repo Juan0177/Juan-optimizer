@@ -32,6 +32,9 @@ describe('when a rotation tracks HP (plays with the team’s stats)', () => {
         Xingqiu: 0.6,
       })
     ).toBe(true)
+    // (Vodyanitsa: her C4 reads the healed member's HP, which stays full without a drain)
+    expect(needsRotationCalculation(['Vodyanitsa', 'Faruzan'])).toBe(false)
+    expect(needsRotationCalculation(['Vodyanitsa', 'Xiao'])).toBe(true)
     // (one kept for a character no longer in the team)
     expect(
       needsRotationCalculation(['Bennett', 'Xingqiu'], undefined, {

@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext, SimHit } from '../types'
 import {
   clearedShareState,
+  healedBy,
   type WeaponApi,
   type WeaponModule,
 } from '../weaponEffects'
@@ -265,9 +266,10 @@ export const catalyst2: WeaponModule[] = [
     // clock, gives All Elemental DMG for 15 s and a Bond of Life (24% Max HP, the core's); the
     // first heal reaching it once that Bond is gone gives All Elemental DMG 15 s more, from the
     // Bond cleared (its share of Max HP: the formula's state, capped there). A candidate (not
-    // worn) has no Bond of its own: its 24% counts as cleared by the first heal.
+    // worn) has no Bond of its own: its 24% counts as cleared by the first heal (a heal hit on it
+    // when HP is untracked).
     weapon: 'FlowingPurity',
-    custom: ({ members, holds, wears, window, ready }) => {
+    custom: ({ members, holds, wears, window, ready, onFieldAt }) => {
       const holders = members.filter(holds)
       /** Wielders whose Skill's Bond a heal has yet to see cleared */
       const owed = new Set<CharacterKey>()
@@ -292,6 +294,14 @@ export const catalyst2: WeaponModule[] = [
           if (wears(actor)) ctx.addBond(actor, 0.24)
         },
         onHit(ctx, hit) {
+          if (!ctx.healthTracked && hit.path[0] === '_heal') {
+            for (const k of healedBy(hit, members, onFieldAt(hit.t)))
+              if (!wears(k) && owed.delete(k))
+                ctx.buff(k, ['FlowingPurity', 'bond'], 'on', 0, 900, {
+                  hitlag: 'recipient',
+                })
+            return
+          }
           const k = hit.characterKey
           if (!owed.has(k) || hit.path[0] !== '_marker') return
           if (hit.path[1] === 'bondOfLife' && hit.path[2] === 'clear') {

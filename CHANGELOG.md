@@ -4,6 +4,28 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.96.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.0) (2026-12-17)
+
+### New
+
+- Rotation writer: CA[ground] shoots Ganyu's Frostflake Arrow at the ground next to the opponent, so only its bloom hits. In Melt teams the bloom then melts the Pyro aura the arrow would have taken. Her C1 Energy and Cryo RES shred come with the bloom.
+
+### Fixed
+
+- Ganyu's CA[weakspot] now counts as a weak-point hit, so Prototype Crescent's passive triggers.
+- 7.4 beta: Enlightened Ganyu's Ice Lotus bloom refreshes her C1 Cryo RES shred like her other blooms.
+
+## [v1.95.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.9) (2026-12-17)
+
+### Improved
+
+- Team optimize: runs finish much faster for teams whose rotation reads the team's stats (Vodyanitsa's teams among them), instead of sitting on "exchanges between members" for minutes after the last round.
+
+### Fixed
+
+- Ganyu's C4 adds to DMG Bonus again, as in the game, instead of counting as a separate damage multiplier.
+- Finale of the Deep and Flowing Purity, tried as weapons for a member, now get their bonus from a healer's heals in teams where nobody loses HP.
+
 ## [v1.95.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.8) (2026-12-17)
 
 ### Improved

@@ -9,7 +9,7 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
   a4Ele_dmg_disp,
-  c4_enemyDmgTaken_,
+  c4_dmg_,
   burstRampMult_,
   burstRampStacks,
   c1FieldBloom_dmg_disp,
@@ -270,7 +270,7 @@ const sheet: TalentSheet = {
           {
             name: st('seconds', { count: (i - 1) * 3 }),
             fields: [
-              { node: c4_enemyDmgTaken_ },
+              { node: c4_dmg_ },
               { text: ct.ch('c4.lingerDuration'), value: 3, unit: 's' },
             ],
           },

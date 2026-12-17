@@ -15,6 +15,9 @@ const CHARGE_SPINS: Partial<Record<CharacterKey, number>> = { Mavuika: 8 }
 /** Members whose Charged Attack can be cancelled before it hits ("CA[cancel]") */
 const CHARGE_CANCEL: Partial<Record<CharacterKey, true>> = { Arlecchino: true }
 
+/** Members whose aimed shot can be fired at the ground, only its bloom hitting ("CA[ground]") */
+const CHARGE_GROUND: Partial<Record<CharacterKey, true>> = { Ganyu: true }
+
 /** Members whose held Skill is held for a number of stacks ("hE[stacks=1]"), and the most */
 const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 
@@ -81,7 +84,7 @@ const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
 const SETTING =
-  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
+  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
 /** Seconds of a wait written "1.5" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
@@ -204,6 +207,12 @@ export function readAction(
   }
   for (const { key, value, text: setting } of settings)
     applySetting(action, key, value, setting, text, characterKey, say)
+  if (action.ground && action.weakspot) {
+    delete action.weakspot
+    say(
+      `"${text}": a shot at the ground hits no weak point (played without weakspot)`
+    )
+  }
   return { end, action, problems }
 }
 
@@ -322,6 +331,7 @@ const SETTING_FIELD: Partial<
     | 'bullets'
     | 'cancel'
     | 'weakspot'
+    | 'ground'
     | 'collision'
     | 'pickup'
     | 'short'
@@ -336,6 +346,7 @@ const SETTING_FIELD: Partial<
   cancel: 'cancel',
   early_cancel: 'cancel',
   weakspot: 'weakspot',
+  ground: 'ground',
   collision: 'collision',
   pickup: 'pickup',
   pickup_droplets: 'pickup',
@@ -445,6 +456,17 @@ function applySetting(
       const on = flag(value)
       if (!plainCharge || on === undefined) return ignored()
       if (on) action.weakspot = true
+      return
+    }
+    case 'ground': {
+      const on = flag(value)
+      if (!plainCharge || on === undefined) return ignored()
+      if (!on) return
+      if (characterKey && CHARGE_GROUND[characterKey]) action.ground = true
+      else
+        say(
+          `"${text}": only Ganyu's Frostflake Arrow is shot at the ground (played as a plain Charged Attack)`
+        )
       return
     }
     case 'pickup':

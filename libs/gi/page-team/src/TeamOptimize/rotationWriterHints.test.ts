@@ -247,6 +247,10 @@ describe('rotationWriterHints', () => {
     expect(codes).toContain('J HP · J LP')
     expect(codes.some((code) => code.includes('HP[collision]'))).toBe(true)
     expect(codes).toContain('CA[weakspot]')
+    expect(tokens.map((tok) => tok.text)).toContain('CA[ground]')
+    expect(teamRows.find((r) => r.code === 'CA[ground]')).toMatchObject({
+      characterKey: 'Ganyu',
+    })
     const diluc = makeTeam(['Diluc', 'Xiao'])
     expect(
       teamSyntaxRows(diluc.members, diluc.names, t).teamRows.find(
