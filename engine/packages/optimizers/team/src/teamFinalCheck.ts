@@ -7,6 +7,7 @@ import { beatOf, type TeamState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 const MAX_MOVES = 20
+const PLAY_WITHIN = 0.03
 
 export async function checkFreeArtifacts(
   setup: TeamSetup,
@@ -62,11 +63,14 @@ export async function checkFreeArtifacts(
         if (isCancelled()) throw new TeamOptCancelled()
         const candidate = { ...build, [slotKey]: id }
         const next = { ...state, builds: { ...state.builds, [key]: candidate } }
-        // A different play can gain even when the round's frozen damage goes down.
-        if (playKeyIn(weapons, next) === play) {
-          compiled ??= compileIn(state, key)
-          if (compiled && !(compiled(candidate).value > floor)) continue
-        }
+        // A different play can gain even when the round's frozen damage goes down, by a little:
+        // a kit that reads the team's stats plays every candidate's own rotation, seconds each.
+        compiled ??= compileIn(state, key)
+        const bar =
+          playKeyIn(weapons, next) === play
+            ? floor
+            : floor - Math.abs(floor) * PLAY_WITHIN
+        if (compiled && !(compiled(candidate).value > bar)) continue
         if (!keepsSetRules(key, artsIn(next, key))) continue
         const score = settledIn(next)
         if (
