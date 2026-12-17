@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  comparisonScorer,
   investmentAllocationCounts,
   investmentAllocations,
   investmentStateKey,
@@ -415,5 +417,93 @@ describe('constellation investment', () => {
         most = Math.max(most, truth(consDelta, sigDelta))
       expect(plan!.bestByCost[cost].dps).toBeCloseTo(most, 6)
     }
+  })
+
+  it('never ranks a cost below the one under it when a pull more can repeat its best', async () => {
+    // additive gains: the members' own gains multiplied overshoot every combination, so the
+    // estimates reach for far ones and pass over the best below with a pull more
+    const gain = [
+      [0, 5, 10, 15, 20, 25, 120],
+      [0, 30, 35, 40, 45, 50, 55],
+      [0, 28, 33, 38, 43, 48, 53],
+      [0, 26, 31, 36, 41, 46, 51],
+    ]
+    const truth = (cons: number[]) =>
+      100 + cons.reduce((s, c, i) => s + gain[i][c], 0)
+    for (const most of [2, 3]) {
+      const plan = await planInvestments({
+        baseCons: [0, 0, 0, 0],
+        maxCons: [6, 6, 6, 6],
+        baseDps: 100,
+        maxBudget: 24,
+        most,
+        evaluate: async ({ cons }) => ({ dps: truth(cons) }),
+      })
+      const rows = plan!.bestByCost
+      expect(rows).toHaveLength(25)
+      rows
+        .slice(1)
+        .forEach((row, i) =>
+          expect(row.dps).toBeGreaterThanOrEqual(rows[i].dps)
+        )
+    }
+  })
+
+  it('measures a pull more again from the builds of the best below when its search fell short', async () => {
+    // [6, 6] searched on its own finds weaker builds than [6, 5] already has
+    const froms: string[] = []
+    const plan = await planInvestments({
+      baseCons: [5, 5],
+      maxCons: [6, 6],
+      baseDps: 100,
+      maxBudget: 2,
+      evaluate: async ({ cons }, from) => {
+        if (from) froms.push(`${cons.join()}<${from.cons.join()}`)
+        const full = cons[0] === 6 && cons[1] === 6
+        return {
+          dps:
+            full && !from ? 90 : 100 + (cons[0] - 5) * 30 + (cons[1] - 5) * 20,
+        }
+      },
+    })
+    expect(plan!.bestByCost.map((row) => row.dps)).toEqual([100, 130, 150])
+    expect(froms).toEqual(['6,6<6,5'])
+    expect(plan!.coverage[2]).toEqual({ evaluated: 1, total: 1 })
+  })
+
+  it('starts a KQM step up from the builds the state below found', async () => {
+    const keys: CharacterKey[] = ['Furina', 'Yelan']
+    const builds = (tag: string) =>
+      Object.fromEntries(keys.map((ck) => [ck, { tag }])) as never
+    const evaluate = vi.fn(async (job: { cons: Record<string, number> }) => ({
+      team: 100 + Object.values(job.cons).reduce((a, b) => a + b, 0),
+      members: {},
+      builds: builds(JSON.stringify(job.cons)),
+    }))
+    const scorer = (kqm: boolean) =>
+      comparisonScorer({
+        run: { evaluate } as never,
+        keys,
+        baseCons: [0, 0],
+        baseSig: [0, 0],
+        cache: new Map(),
+        kqm,
+        resolve: () => ({ isAuto: false }),
+        autoLabel: () => '',
+        inherit: () => {},
+      })
+    const { evaluate: kqmEval } = scorer(true)
+    const below = { cons: [1, 1], sig: [0, 0] }
+    await kqmEval(below)
+    await kqmEval({ cons: [2, 1], sig: [0, 0] }, below)
+    expect(evaluate.mock.calls[1][0]).toMatchObject({
+      start: builds(JSON.stringify({ Furina: 1, Yelan: 1 })),
+    })
+    // (inventory runs keep their own gear: nothing to start from)
+    evaluate.mockClear()
+    const { evaluate: invEval } = scorer(false)
+    await invEval(below)
+    await invEval({ cons: [2, 1], sig: [0, 0] }, below)
+    expect(evaluate.mock.calls[1][0]).toMatchObject({ start: undefined })
   })
 })

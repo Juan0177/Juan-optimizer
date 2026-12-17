@@ -467,11 +467,24 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       const take = (arts: readonly ICachedArtifact[]) =>
         arts.forEach((a) => keep.add(a))
       const asIs = new Map<ICachedArtifact, number>()
+      let feasible: ICachedArtifact | undefined
       for (const [i, art] of candidates.entries()) {
         if (i && i % 32 === 0) await pace()
         const values = ev.valuesOf(art)
         const own = ev.outs(restValues, values)
         asIs.set(art, own[0])
+        // Higher raw scores can fill every quota while missing a minimum.
+        if (
+          (!feasible || own[0] > asIs.get(feasible)!) &&
+          problem.constraints.every(({ min }, j) => own[j + 1] >= min) &&
+          (!problem.allowed ||
+            problem.allowed(
+              build
+                .filter((a, i): a is ICachedArtifact => i !== s && !!a)
+                .concat(art)
+            ))
+        )
+          feasible = art
         if (
           heldSet === art.setKey ||
           (!referenced.has(art.setKey) &&
@@ -485,6 +498,7 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
           byStats.set(art, ev.outs(restValues, swapped))
         }
       }
+      if (feasible) keep.add(feasible)
       take(topBy(candidates, count(KEEP_BY_STATS), (a) => statsScore(a)[0]))
       take(topBy(candidates, count(KEEP_AS_IS), (a) => asIs.get(a)!))
       const tradeOffs = (arts: readonly ICachedArtifact[], n: number) => {

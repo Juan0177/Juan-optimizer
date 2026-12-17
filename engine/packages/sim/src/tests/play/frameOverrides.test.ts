@@ -172,19 +172,19 @@ describe('frame inspector', () => {
       recordFrames,
       frameData,
     })
-  it('exposes Honor before writing it, including the 47a6bc7 dash and delayed spear hits', () => {
+  it('exposes Honor before writing it, including the live dash and delayed spear hits', () => {
     const profiles = actionFrameProfiles(team('Anastasya'), 'Anastasya')
-    expect(profiles.get('dash@honor')?.trace.frames).toBe(14)
+    expect(profiles.get('dash@honor')?.trace.frames).toBe(16)
     expect(profiles.get('dash')?.trace.frames).toBe(21)
     expect(profiles.get('skill@doom3')?.trace.frames).toBe(100)
     const spear = profiles.get('normal3@honor')!.trace
-    expect(spear.framesInto.dash).toBe(64)
+    expect(spear.framesInto.dash).toBe(65)
     expect(spear.normalStarts?.map((n) => n.offset)).toEqual([0, 16, 48])
     expect(
       spear.hits.filter((h) => h.pause === undefined).map((h) => h.at)
-    ).toEqual([8, 22, 38, 62])
+    ).toEqual([8, 22, 38, 63])
     expect(spear.pauses.map((p) => p.frames)).toEqual([2, 2, 2, 2])
-    expect(spear.lastNormal?.into.dash).toBe(14)
+    expect(spear.lastNormal?.into.dash).toBe(15)
   })
   it('keeps existing dash edits and allows an independent pause and dash in Honor', () => {
     const text = 'D hE Q N3 D E'
@@ -208,7 +208,7 @@ describe('frame inspector', () => {
       edited.actions
         .filter((a) => a.text === 'D' || a.text === 'N3')
         .map((a) => a.frames)
-    ).toEqual([24, 67, 18])
+    ).toEqual([24, 68, 18])
   })
   it('records actual windups and flight, and changes only arrival for a travel edit', () => {
     const profiles = actionFrameProfiles(team('Vodyanitsa'), 'Vodyanitsa')

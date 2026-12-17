@@ -33,8 +33,9 @@ const mockDatabase = {
     get: () => undefined,
     followAny: () => () => {},
   },
-  arts: { get: () => undefined },
-  weapons: { get: () => undefined },
+  arts: { get: () => undefined, data: {}, followAny: () => () => {} },
+  weapons: { get: () => undefined, data: {}, followAny: () => () => {} },
+  builds: { followAny: () => () => {} },
   teamOptResults: {
     get: () => ({ runs: savedRuns }),
     getRun: (id: string) => savedRuns[id],
@@ -160,6 +161,34 @@ it('scopes inspector sessions to the team and gear even when save times coincide
     })
   ).not.toBe(session)
   act(() => first.current.clear())
+})
+
+it('keeps a fingerprint across rankings and restores a stale run even when its gear was deleted', async () => {
+  setAutoRankEquipment(true)
+  const { result } = renderHook(() => useTeamOptRun('team_new'))
+  await act(async () => result.current.run())
+  expect(result.current.gearChanged).toBe(false)
+  expect(result.current.gearKey).toBeTruthy()
+  expect(savedRuns.team_new).toMatchObject({ gearKey: result.current.gearKey })
+  savedRuns.team_reload = {
+    ...(savedRuns.team_new as object),
+    gearKey: 'previous gear',
+  }
+  const restored = renderHook(() => useTeamOptRun('team_reload')).result
+  expect(restored.current.state.type).toBe('done')
+  expect(restored.current.gearChanged).toBe(true)
+})
+
+it('does not report changed gear for earlier results without a fingerprint', () => {
+  savedRuns.team_old = {
+    result: { ...sampleResult(), weapons: {} },
+    savedAt: 1,
+    teamOpt: initTeamOpt(),
+    seconds: 1,
+  }
+  const { result } = renderHook(() => useTeamOptRun('team_old'))
+  expect(result.current.state.type).toBe('done')
+  expect(result.current.gearChanged).toBe(false)
 })
 
 describe('useTeamOptRun auto-rank equipment preference', () => {

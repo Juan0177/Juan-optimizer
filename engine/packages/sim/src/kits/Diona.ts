@@ -146,12 +146,14 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
-        // Icy Paws: 2 paws (tap) or 5 (hold), each landing 10 frames of travel after its release
+        // Icy Paws: 2 paws (tap) or 5 (hold). Hold paws fly from where she lands after leaping
+        // back: they hit 12 frames after the release at 29 (Kolibri's count, hitmark 40-41), not
+        // gcsim's travel + release - 5 = 34, which only fits the tap.
         const hold = !!action.hold
         const cast = ++s.casts
         if (hold) {
           for (let i = 0; i < 5; i++) {
-            ctx.hit(34 + i, {
+            ctx.hit(41 + i, {
               path: ['skill', 'skillDmg'],
               tag: 'skill',
               element: 'cryo',
@@ -159,7 +161,7 @@ export const kit = defineKit({
               icd: 'skill',
               label: 'Icy Paw',
             })
-            ctx.at(34 + i, (c) => pawShield(c, s, cast))
+            ctx.at(41 + i, (c) => pawShield(c, s, cast))
           }
           s.revelationUntil = ctx.characterFrame('Diona') + 1201
           return {

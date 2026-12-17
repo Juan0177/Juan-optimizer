@@ -94,7 +94,7 @@ const setups: Partial<Record<CharacterKey, string[]>> = {
 function sourceFor(member: CharacterKey, key: string) {
   const source = kitModels[member]?.source ?? member
   if (member === 'Anastasya' && /@honor|@doom|@c6doom|skillHold/.test(key))
-    return 'kqmsim · 47a6bc7'
+    return 'kqmsim · 47a6bc7 · live 7.3'
   if (member === 'Vodyanitsa' && /^(normal|charged|burst)/.test(key))
     return 'gcsim · 346047506'
   if (member === 'Vodyanitsa' && key.startsWith('skill'))

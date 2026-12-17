@@ -99,12 +99,12 @@ describe('Anastasya', () => {
       expect(windowAt(sim, 'blessing', 100)).toBe('honor')
     })
 
-    it('Blessed Spear N3 D spam takes 78 frames a round (kqmsim 14 + 28 + 14 + a 14-frame dash, 8 of hitlag; footage: 80 at best) and keeps each N3 hit', () => {
+    it('Blessed Spear N3 D spam takes 81 frames a round (14 + 28 + 15 + a 16-frame dash, 8 of hitlag; live 7.3 recordings; footage: 80 at best) and keeps each N3 hit', () => {
       const sim = run('Anastasya hE N3 D N3 D N3 D', ['Anastasya'])
       const n3 = sim.actions.filter((a) => a.text === 'N3').map((a) => a.start)
       expect(n3).toHaveLength(3)
-      expect(n3[1] - n3[0]).toBe(78)
-      expect(n3[2] - n3[1]).toBe(78)
+      expect(n3[1] - n3[0]).toBe(81)
+      expect(n3[2] - n3[1]).toBe(81)
       // every round's N3 thrust still lands, after the dash has started
       expect(
         sim.hits.filter((h) => h.label.startsWith('Blessed Spear N3'))
@@ -114,7 +114,7 @@ describe('Anastasya', () => {
       const [n, burst] = ['N3', 'Q'].map(
         (text) => q.actions.find((a) => a.text === text)!.start
       )
-      expect(burst - n).toBe(14 + 2 + 28 + 4 + 14 + 2)
+      expect(burst - n).toBe(14 + 2 + 28 + 4 + 15 + 2)
     })
 
     it('Evernight Seals the others, Blessed Spear hits shorten it, then Doom runs its three stages', () => {
@@ -210,13 +210,13 @@ describe('Anastasya', () => {
       })
     })
 
-    it('Doom’s stages take kqmsim’s frames, the third the longest (burst.go skillDoomFrames 34/45/100, Stellar hits at 35/19/74)', () => {
+    it('Doom’s stages take kqmsim’s frames, the third the longest (burst.go skillDoomFrames 34/45/100, Stellar hits at 35/19 and the live 110)', () => {
       const sim = run('Anastasya hE Q N5 E E E W2', ['Anastasya'])
       const es = sim.actions.filter((a) => a.text === 'E')
       expect(es.map((a) => a.frames)).toEqual([34, 45, 100])
       ;['doom0Sc', 'doom1Sc', 'doom2Sc'].forEach((stage, i) =>
         expect(sim.hits.find((h) => h.path[1] === stage)!.t - es[i].start).toBe(
-          [35, 19, 74][i]
+          [35, 19, 110][i]
         )
       )
       expect(
@@ -229,7 +229,7 @@ describe('Anastasya', () => {
       expect(strike.frames).toBe(100)
       expect(
         c6.hits.find((h) => h.path[0] === 'constellation6')!.t - strike.start
-      ).toBe(74)
+      ).toBe(110)
     })
 
     it('C6 Honor: the Skill right after the hold Skill is Doom’s third attack, with no cooldown wait', () => {

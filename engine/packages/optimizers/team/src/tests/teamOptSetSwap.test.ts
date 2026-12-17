@@ -29,8 +29,8 @@ import { precompute } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
 import { meetsSetRules } from '../setRules'
-import { optimizeTeam } from '../solve'
 import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
+import { optimizeAndCheck } from './teamOptCertificate'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
@@ -157,7 +157,7 @@ const teamOpt: TeamOpt = {
 
 async function run(noblesseOn: CharacterKey, gladiatorsOn: CharacterKey) {
   const { database, teamId } = setup(noblesseOn, gladiatorsOn)
-  const result = (await optimizeTeam({
+  const result = (await optimizeAndCheck({
     database,
     teamId,
     gender: 'F',

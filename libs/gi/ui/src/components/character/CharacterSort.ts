@@ -58,15 +58,17 @@ export function characterFilterConfigs(
       if (nameSearchFields) {
         return characterMatchesNameSearch(nameSearchFields, ck, filter)
       }
-      const locKey = charKeyToLocGenderedCharKey(ck, database.gender)
       const filterLower = filter?.toLowerCase()
       return (
         filter === undefined ||
         filter === '' ||
-        i18n
-          .t(`charNames_gen:${locKey}`)
-          .toLowerCase()
-          .includes(filterLower ?? '')
+        // the Traveler answers to Aether and Lumine whichever one is picked
+        (['F', 'M'] as const).some((gender) =>
+          i18n
+            .t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
+            .toLowerCase()
+            .includes(filterLower ?? '')
+        )
       )
     },
     new: (ck, filter) =>

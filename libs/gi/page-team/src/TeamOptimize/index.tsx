@@ -357,6 +357,8 @@ export default function TeamBuildWorkspace({
     clear,
     requirementsKey,
     inputsKey,
+    gearKey,
+    gearChanged,
     sessionOf,
     rankEquipment,
   } = useTeamOptRun(teamId)
@@ -673,19 +675,7 @@ export default function TeamBuildWorkspace({
   const inventoryRotationDocument = team?.rotationDocuments?.inventory
   // Expose the preview only while these are still the inputs it was requested for.
   const refreshInputs = useMemo(
-    () =>
-      mode === 'inventory' && shownBase && !running
-        ? {
-            shownBase,
-            teamOpt,
-            teamData,
-            requirementsKey,
-            inputsKey,
-            inventoryRotationDocument,
-            enemyTeam,
-            roster,
-          }
-        : undefined,
+    () => (mode === 'inventory' && shownBase && !running ? {} : undefined),
     [
       mode,
       shownBase,
@@ -694,6 +684,7 @@ export default function TeamBuildWorkspace({
       teamData,
       requirementsKey,
       inputsKey,
+      gearKey,
       inventoryRotationDocument,
       enemyTeam,
       roster,
@@ -791,7 +782,8 @@ export default function TeamBuildWorkspace({
   )
   const teamBaseStale =
     !!result &&
-    (result.requirementsKey !== requirementsKey ||
+    (gearChanged ||
+      result.requirementsKey !== requirementsKey ||
       (!!result.inputsKey && result.inputsKey !== inputsKey) ||
       resultSettingsChanged ||
       enemyChanged(result.enemy))
@@ -2112,7 +2104,7 @@ export default function TeamBuildWorkspace({
             }
             onDiscard={clear}
             teamData={teamData}
-            stale={teamBaseStale}
+            stale={gearChanged ? 'gear' : teamBaseStale}
             enemy={resultEnemy}
             enemyNow={
               !refreshed && enemyChanged(result.enemy) ? team : undefined

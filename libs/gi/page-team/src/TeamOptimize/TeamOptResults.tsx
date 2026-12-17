@@ -120,6 +120,10 @@ import {
 } from './bento'
 import type { TeamBuff } from './buffs'
 import { EquipDiffDialog } from './EquipDiffDialog'
+import {
+  comparisonTooltipProps,
+  EquipmentComparison,
+} from './EquipmentComparison'
 import { expandStore } from './expandStore'
 import type { CocoonEvaluations } from './fightTeam'
 import { fightTeamOf } from './fightTeam'
@@ -220,7 +224,7 @@ export function TeamOptResults({
   onCompareInvestments,
   onDiscard,
   teamData,
-  stale,
+  stale: staleReason,
   onRunAgain,
   timeline,
   enemy,
@@ -278,8 +282,7 @@ export function TeamOptResults({
   enemyNow?: RunEnemy
   /** The team's data now: what names the members' requirements */
   teamData: TeamData | undefined
-  /** The rotation or the settings changed since the run: the result does not include it */
-  stale?: boolean
+  stale?: boolean | 'gear'
   onRunAgain?: () => void
   /** The written rotation as these builds play it (its timeline), under the members */
   timeline?: ReactNode
@@ -294,6 +297,7 @@ export function TeamOptResults({
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
   const team = useTeam(teamId)
+  const stale = !!staleReason
   const [savedFormat, setSavedFormat] = useSavedBuildNameFormat()
   const [saveAnchor, setSaveAnchor] = useState<HTMLElement | null>(null)
   const [saveName, setSaveName] = useState('')
@@ -645,15 +649,20 @@ export function TeamOptResults({
                       tone="neutral"
                       icon={<HistoryRoundedIcon />}
                       tip={
-                        refreshDps?.applied
+                        staleReason === 'gear'
                           ? t(
-                              'teamOpt.result.earlierSearchTip',
-                              'The gear search used earlier settings.'
+                              'teamOpt.result.gearChangedTip',
+                              'Gear changed since this run. Run it again to use what you have now.'
                             )
-                          : t(
-                              'teamOpt.result.stale',
-                              'Found with an earlier rotation or settings: what changed since is not in it.'
-                            )
+                          : refreshDps?.applied
+                            ? t(
+                                'teamOpt.result.earlierSearchTip',
+                                'The gear search used earlier settings.'
+                              )
+                            : t(
+                                'teamOpt.result.stale',
+                                'Found with an earlier rotation or settings: what changed since is not in it.'
+                              )
                       }
                       action={
                         onRunAgain && {
@@ -662,12 +671,25 @@ export function TeamOptResults({
                         }
                       }
                     >
-                      {refreshDps?.applied
-                        ? t(
-                            'teamOpt.result.earlierSearch',
-                            'Earlier optimization'
-                          )
-                        : t('teamOpt.result.staleShort', 'Earlier settings')}
+                      {staleReason === 'gear'
+                        ? t('teamOpt.result.gearChanged', 'Gear changed')
+                        : refreshDps?.applied
+                          ? t(
+                              'teamOpt.result.earlierSearch',
+                              'Earlier optimization'
+                            )
+                          : t('teamOpt.result.staleShort', 'Earlier settings')}
+                    </HeadPill>
+                  )}
+                  {result.finalCheckLimited && (
+                    <HeadPill
+                      tone="warning"
+                      tip={t(
+                        'teamOpt.result.moveLimitTip',
+                        'The final check reached its move limit with another artifact upgrade available.'
+                      )}
+                    >
+                      {t('teamOpt.result.moveLimit', 'Upgrade limit reached')}
                     </HeadPill>
                   )}
                   {refreshDps?.applied && (
@@ -1887,10 +1909,6 @@ export function TeamOptResults({
                 result={result}
                 teamData={teamData}
                 rotationTime={rotationTime}
-                runTeamOpt={runTeamOpt}
-                buffs={buffs}
-                onField={onField ?? member.characterKey}
-                gear={gear}
                 details={details}
                 onViewStats={() => viewStats(member.characterKey)}
                 erMeta={erMeta[member.characterKey]}
@@ -2591,10 +2609,6 @@ function MemberResult({
   result,
   teamData,
   rotationTime,
-  runTeamOpt,
-  buffs,
-  onField,
-  gear,
   details,
   onViewStats,
   erMeta,
@@ -2615,10 +2629,6 @@ function MemberResult({
   result: TeamOptResult
   teamData: TeamData | undefined
   rotationTime?: number
-  runTeamOpt: TeamOpt
-  buffs: readonly TeamBuff[]
-  onField: CharacterKey
-  gear?: MemberGear
   details: ResultDetailsData | undefined
   /** Opens the modal with its stats and damage */
   onViewStats: () => void
@@ -3137,6 +3147,14 @@ function MemberResult({
                           slotProps={comparisonTooltipProps}
                           title={
                             <EquipmentComparison
+                              savedBuild={loadoutDatum.buildType === 'real'}
+                              outgoing={
+                                equippedArtifact && {
+                                  id: equippedArtifact.id,
+                                  slotKey,
+                                  builds: result.builds,
+                                }
+                              }
                               equipped={
                                 equippedArtifact && (
                                   <ArtifactDetails art={equippedArtifact} />
@@ -3256,6 +3274,7 @@ function MemberResult({
                 title={
                   newWeapon ? (
                     <EquipmentComparison
+                      savedBuild={loadoutDatum.buildType === 'real'}
                       equipped={
                         equippedWeapon && (
                           <WeaponDetails weapon={equippedWeapon} />
@@ -3540,61 +3559,6 @@ export function ViewStatsButton({
       />
     </ButtonBase>
   )
-}
-
-/** Reuse the usual item details for both sides of an equipment change. */
-function EquipmentComparison({
-  equipped,
-  optimized,
-}: {
-  equipped: ReactNode
-  optimized: ReactNode
-}) {
-  const { t } = useTranslation('page_team')
-  const columns = [
-    [t('teamOpt.result.equippedShort', 'Equipped'), equipped],
-    [t('teamOpt.result.optimized', 'Optimized'), optimized],
-  ] as const
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        gap: { xs: 1, sm: 2 },
-        p: 0.5,
-      }}
-    >
-      {columns.map(([name, item]) => (
-        <Box key={name} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-          <Typography
-            variant="caption"
-            sx={{ fontWeight: 650, color: 'text.secondary' }}
-          >
-            {name}
-          </Typography>
-          {item ?? (
-            <Typography variant="body2" color="text.secondary">
-              {t('teamOpt.result.emptySlot', 'Empty slot')}
-            </Typography>
-          )}
-        </Box>
-      ))}
-    </Box>
-  )
-}
-
-const comparisonTooltipProps = {
-  // (gone at once on leaving a piece: moving fast between pieces left the last one's wide box
-  // fading out over the next)
-  transition: { timeout: { enter: 150, exit: 0 } },
-  tooltip: {
-    // BootstrapTooltip caps its surface at 500px. Set the comparison width on that surface.
-    style: {
-      boxSizing: 'border-box',
-      width: 'min(688px, calc(100vw - 40px))',
-      maxWidth: 'none',
-    } as const,
-  },
 }
 
 // (moved to gi/ui so the Teams page can show the same tooltip)

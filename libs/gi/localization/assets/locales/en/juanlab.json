@@ -140,6 +140,40 @@
     },
     "entries": [
       {
+        "date": "2026-12-17",
+        "title": "Update to Stellar Optimizer 1.95.7",
+        "summary": "Stellar Optimizer 1.95.7 arrives (from 1.95.1): Team optimize gives every result a last check against each member's artifacts and flags changed gear, the timeline lists every buff of a moment, and Anastasya and Danica get their in-game art.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize**: hovering a changed artifact now shows where the piece it replaces goes: to a teammate, or unused in this team.",
+              "**Team optimize**: a result says \"Gear changed\" when the artifacts or weapons it used were edited, removed or swapped since the run (equipping the result, or undoing that, doesn't count), and pieces from a saved build are labelled \"Current build\" instead of \"Equipped\".",
+              "**Team investment comparison**: the share picture uses the site's colours instead of gold, with the raised constellations in a pill of the member's element."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize** no longer finishes with a member on a weaker artifact while a better one for them sits unused: every result now gets a last check against all of each member's artifacts.",
+              "**Team investment comparison**: a higher cost no longer shows a weaker team than the cost below it (near the top of the chart, a cost could drop to a lower constellation, up to 12% less DPS).",
+              "**Timeline**: a moment's details list every buff in effect then, including what a constellation or another passive adds to a buff, and the buffs the hit there takes on its own (marked \"This hit\").",
+              "**KQM**: picking a weapon at a refinement that is only shown for comparison (such as a Battle Pass weapon at R1 when builds use R5) no longer fails with \"This weapon is not allowed by the run settings\".",
+              "**Character search**: searching for Aether or Lumine now finds the Traveler, whichever one you picked.",
+              "**Simulation**: Anastasya's frames match the live game (Blessing of Honor dash, Blessed Spear N3, hold Skill hit, both Bursts, Palestar Edict: Doom's third strike and Triumph), and Diona's held Elemental Skill hits at its in-game time.",
+              "**Anastasya and Danica**: character cards, namecards and side icons are the in-game ones instead of pre-release art."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The team investment picture follows the site's theme: the Stellar theme gets Stellar's exact colours, JuanLab Night and Genshin Optimizer their theme's night ground and text, without the accent's glow.",
+              "The new Team optimize texts are in Italian (7 new and 1 updated)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-16",
         "title": "Update to Stellar Optimizer 1.95.0",
         "summary": "Stellar Optimizer 1.95.0 arrives: Team optimize's frame data opens in its own window, with every action of each character, the rotation's steps and editable hitlag and projectile travel.",

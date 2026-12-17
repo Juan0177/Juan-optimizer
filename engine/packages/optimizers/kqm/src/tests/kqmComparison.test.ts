@@ -363,6 +363,29 @@ describe('linked KQM comparisons', () => {
     ).toBe(20)
   }, 120_000)
 
+  it('picks a weapon at a refinement ranked for comparison only', async () => {
+    const args = { ...setup(), gender: 'F' as const }
+    args.teamOpt.kqm!.refinementBp = 5
+    args.teamOpt.kqm!.compareRefinements = { bp: [1, 5] }
+    const result = (await optimizeTeamKqm({ ...args, maxRounds: 1 }))!
+    const r1 = result.rankings.KamisatoAyaka!.weapons.find(
+      (o) => o.weapon.key === 'TheBlackSword' && o.weapon.refinement === 1
+    )!
+    expect(r1.compare).toBe(true)
+    const compared = (await compareTeamKqm({
+      ...args,
+      result,
+      characterKey: 'KamisatoAyaka',
+      sets: r1.sets,
+      weapon: r1.weapon,
+    }))!
+    expect(compared.builds.KamisatoAyaka!.weapon).toEqual({
+      key: 'TheBlackSword',
+      refinement: 1,
+    })
+    expect(compared.after.total).toBeCloseTo(r1.total, 0)
+  }, 120_000)
+
   it('recalculates calculator ER for the selected weapon', async () => {
     const args = { ...setup(), gender: 'F' as const }
     const calculator = defaultEnergyCalculator(['KamisatoAyaka', 'Shenhe'], 20)

@@ -24,7 +24,6 @@ import type {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type {
   CharacterSheet,
-  DocumentConditional,
   DocumentSection,
   IFieldDisplay,
 } from '@genshin-optimizer/gi/sheets'
@@ -45,6 +44,7 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { input } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
+import { isConditional, linkedFields } from './sheetLinks'
 import { useTeamOpt } from './useTeamOpt'
 
 /** A conditional that is on in the team, as Team Optimize lists it */
@@ -111,12 +111,6 @@ export function clearToAuto(database: ArtCharDatabase, buff: TeamBuff) {
 
 const samePath = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x, i) => x === b[i])
-
-function isConditional(
-  section: DocumentSection
-): section is DocumentConditional {
-  return 'states' in section && !!section.states
-}
 
 /** A sheet section, and whether it is in use now (its weapon or set equipped, its resonance active) */
 interface SectionEntry {
@@ -324,6 +318,7 @@ function describeFromSheets(
         name: state.name ?? key,
       }))
       const stateName = all.find((s) => s.value === value)?.name
+      const linked = linkedFields(sections, ref.path)
       return {
         ...header,
         // a toggle's state ("on") says nothing: only states of a choice are named
@@ -338,7 +333,10 @@ function describeFromSheets(
         label: section.name,
         ...(all.length > 1 ? { states: all } : {}),
         fields: Object.fromEntries(
-          entries.map(([key, state]) => [key, state.fields ?? []])
+          entries.map(([key, state]) => [
+            key,
+            [...(state.fields ?? []), ...linked],
+          ])
         ),
       }
     }
@@ -356,7 +354,12 @@ function describeFromSheets(
         return {
           ...header,
           name: state.name,
-          fields: { [value]: state.fields ?? [] },
+          fields: {
+            [value]: [
+              ...(state.fields ?? []),
+              ...linkedFields(sections, ref.path),
+            ],
+          },
         }
   }
   // not found in the sheets (e.g. a leftover of a sheet that changed): its path is all there is
