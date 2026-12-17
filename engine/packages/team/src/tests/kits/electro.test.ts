@@ -63,11 +63,11 @@ describe('Danica', () => {
     })
   }
 
-  it('her third normal hits twice (game data: ×2)', () => {
+  it('her third normal hits twice (game data: ×2), 28 frames apart (live 7.3)', () => {
     const sim = run('Danica N3 W1', ['Danica'])
     const third = sim.hits.filter((h) => h.path.join('.') === 'normal.2')
     expect(third).toHaveLength(2)
-    expect(third[0].t).toBe(third[1].t)
+    expect(third[1].t - third[0].t).toBe(28)
   })
 
   it('uses Anchor normals on-field, builds Excitement, then On-Field Skill E2 enters Battle Maid and skips a stage', () => {
@@ -155,11 +155,11 @@ describe('Danica', () => {
     expect(e.start).toBeGreaterThan(entry.start)
     const windows = (path: string) =>
       sim.buffWindows.filter((w) => w.path.join('.') === `Danica.${path}`)
-    // Royal Guard from the Entry until the E's re-summon (its Anchor lands 50 frames in), then no form
+    // Royal Guard from the Entry until the E's re-summon (its Anchor lands 23 frames in), then no form
     const guard = windows('maidForm').filter((w) => w.value === 'defense')
     expect(guard).toHaveLength(1)
     expect(guard[0].start).toBe(entry.start)
-    expect(guard[0].end).toBe(e.start + 50)
+    expect(guard[0].end).toBe(e.start + 23)
     // the Q after it has no form to light: no Royal Guard ATK at any time
     expect(windows('burstEnhanced').some((w) => w.value === 'on')).toBe(false)
     // the Royal Aegis ends with the form (a 0-frame shield of the same kind)
@@ -168,7 +168,7 @@ describe('Danica', () => {
       .map((h) => [h.t, +h.path[2]])
     expect(shields).toEqual([
       [entry.start, 1500],
-      [e.start + 50, 0],
+      [e.start + 23, 0],
     ])
   })
 
@@ -564,7 +564,7 @@ describe('Danica', () => {
     const entryHits = sim.hits.filter(
       (h) => h.path.join('.') === 'skill.entryDmg'
     )
-    expect(entryHits.map((h) => h.t)).toEqual([entry.start + 42])
+    expect(entryHits.map((h) => h.t)).toEqual([entry.start + 28])
     expect(sim.notes.join(' ')).toContain(
       'her first swap-in of the fight plays Will to Protect'
     )
@@ -603,7 +603,7 @@ describe('Danica', () => {
       expect(ca.variant?.key).toBe('cleansingEdict')
       const [decree, ...more] = decrees(sim)
       expect(more).toEqual([])
-      expect(decree.t).toBe(ca.start + 15 + 33)
+      expect(decree.t).toBe(ca.start + 15 + 37)
       expect(decree.tag).toBe('directStellarConduct')
       // (her own Stellar-Conduct hit in Cleaner takes 2 of the Raise a Chorus stacks it reset)
       expect(
@@ -632,7 +632,7 @@ describe('Danica', () => {
     })
   })
 
-  it('on the field plays as a game recording: E, the Anchor string, five Purges, the Burst', () => {
+  it('on the field plays as live 7.3 recordings: E, the Anchor string, five Purges, the Burst', () => {
     const sim = run(
       'Odette E E -> YaeMiko E E E -> Danica E N4 E N2 E N2 E N1 E N1 E Q W3',
       ['Danica', 'Odette', 'YaeMiko']
@@ -647,22 +647,23 @@ describe('Danica', () => {
         .map((h) => h.t)
     const [e, , purge1, , purge2, , purge3, , , , purge5, q] = press
     const anchor = at(/^Anchor N/)
-    // E: the Anchor lands at 50, the first Anchor N1 hit at 65
-    expect(at(/^Anchor Skill$/)[0] - e).toBe(50)
-    expect(anchor[0] - e).toBe(65)
-    // hit to hit: N1→N2 34, N2→N3 46, N3's second +5, N3→N4 25
+    // E: the Anchor lands at 23, the first Anchor N1 hit at 56
+    expect(at(/^Anchor Skill$/)[0] - e).toBe(23)
+    expect(anchor[0] - e).toBe(56)
+    // hit to hit: N1→N2 38, N2→N3 47, N3's second +25, N3→N4 75
     expect(anchor.slice(0, 5).map((t, i) => t - (anchor[i - 1] ?? t))).toEqual([
-      0, 34, 46, 5, 20,
+      0, 38, 47, 25, 50,
     ])
-    // Purge lands at 33; after the 3rd (3 A4 stacks) the next string starts at N4, its hit at 99
+    // Purge lands at 37, sooner with each A4 stack (2nd: 30 in game); Purge → next Anchor hit 91
     const purges = at(/On-Field Skill E2/)
     expect(purges).toHaveLength(5)
-    expect(purges[0] - purge1).toBe(33)
-    expect(purges[1] - purge2).toBe(33)
-    expect(anchor.find((t) => t > purges[2])! - purge3).toBe(99)
-    // the Burst usable 59 after the 5th Purge, its hits at +102/112/120/134/169
+    expect(purges[0] - purge1).toBe(37)
+    expect(purges[1] - purge2).toBe(32)
+    expect(purges[2] - purge3).toBe(28)
+    expect(anchor.find((t) => t > purges[2])! - purge3).toBe(91)
+    // the Burst usable 59 after the 5th Purge, its hits at +102/112/120/134/160
     expect(q - purge5).toBe(59)
-    expect(at(/^Burst$/).map((t) => t - q)).toEqual([102, 112, 120, 134, 169])
+    expect(at(/^Burst$/).map((t) => t - q)).toEqual([102, 112, 120, 134, 160])
   })
 })
 

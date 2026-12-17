@@ -7,21 +7,21 @@ import type {
 } from '../types'
 import { defineKit } from '../types'
 import {
+  atkSpdAdjust,
   KQMSIM,
   type NormalHit,
   normalString,
   particleMarker,
   shieldMarker,
   templateJump,
-  withHitlag,
 } from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), commit 7bdf45f, internal/characters/danica.
  * The pinned source has no Anchor Normal Attacks, On-Field Skill E2 / Battle Maid or C2 Toast;
  * those follow the game text (and the Excitement tooltip), with the frames marked ESTIMATE. */
 /**
- * Her N3 is "×2" in the game data; kqmsim queues one instance. The second instance is added on
- * the same hitmark (ESTIMATE: no timing data), without extra hitlag, so the verified cancels hold.
+ * kqmsim's hitmarks; hit to next hit from live 7.3 recordings: N2→N3 44, N3→N4 87, N4→N1 72, and
+ * N3's second instance ("×2" in the game data, one in kqmsim) 28 after the first, without hitlag.
  */
 const normals: NormalHit[] = [
   {
@@ -35,17 +35,16 @@ const normals: NormalHit[] = [
   {
     hitmarks: [24],
     hitlag: [10],
-    toNormal: 46,
+    toNormal: 39,
     toCharged: 48,
     toAbil: 24,
     frames: 66,
   },
   {
-    hitmarks: [19, 19],
+    hitmarks: [19, 47],
     hitlag: [9, 0],
-    // both instances land together (the second is not pushed back by the first's hitlag)
     worldTimeHits: true,
-    toNormal: 31,
+    toNormal: 56,
     toCharged: 40,
     toAbil: 19,
     frames: 72,
@@ -53,42 +52,40 @@ const normals: NormalHit[] = [
   {
     hitmarks: [41],
     hitlag: [13],
-    toNormal: 106,
+    toNormal: 73,
     toCharged: 109,
     toAbil: 41,
     frames: 112,
   },
 ]
 /**
- * The Anchor's Normal Attacks, from a game recording: hit to next hit N1→N2 34, N2→N3 46 (an upper
- * bound), N3→N4 25 frames, N3's second hit 5 after its first (hitlag included, so none is added);
- * N1 lands 21 frames into its swing (E → first Anchor N1 hit 65 with E's 44 into a Normal Attack).
- * ESTIMATE: N2–N4 land as late into theirs; N4's recovery and its cancel into the next round keep
- * her normal string's.
+ * The Anchor's Normal Attacks, hit to next hit from live 7.3 recordings: N1→N2 38, N2→N3 47,
+ * N3→N4 75, N4→N1 64, N3's second hit 25 after its first. ESTIMATE: each lands 21 frames into
+ * its swing.
  */
 const anchorNormals: NormalHit[] = [
-  { hitmarks: [21], toNormal: 34, toCharged: 34, toAbil: 21, frames: 48 },
-  { hitmarks: [21], toNormal: 46, toCharged: 46, toAbil: 21, frames: 63 },
+  { hitmarks: [21], toNormal: 38, toCharged: 38, toAbil: 21, frames: 48 },
+  { hitmarks: [21], toNormal: 47, toCharged: 47, toAbil: 21, frames: 63 },
   {
-    hitmarks: [21, 26],
+    hitmarks: [21, 46],
     worldTimeHits: true,
-    toNormal: 25,
-    toCharged: 25,
+    toNormal: 75,
+    toCharged: 75,
     toAbil: 21,
-    frames: 74,
+    frames: 92,
   },
-  { hitmarks: [21], toNormal: 86, toCharged: 86, toAbil: 21, frames: 92 },
+  { hitmarks: [21], toNormal: 64, toCharged: 64, toAbil: 21, frames: 92 },
 ]
 /**
- * Will to Purge (On-Field Skill E2), from a game recording: the hit at 33, the Burst usable at 59,
- * a Normal Attack at 78 (Purge → N4 hit 99 at 3 A4 stacks, its hit 21 into the swing)
+ * Will to Purge (On-Field Skill E2): the hit at 37, sooner with A4's ATK SPD (the 2nd at 30), and
+ * a Normal Attack at 70 (live 7.3: Purge → N2 hit 91); the Burst usable at 59 (beta recording)
  */
-const ON_FIELD_HITMARK = 33
+const ON_FIELD_HITMARK = 37
 const ON_FIELD_FRAMES = 59
-const ON_FIELD_INTO_NORMAL = 78
+const ON_FIELD_INTO_NORMAL = 70
 const ANCHOR_DURATION = 1500
-/** Her E's Anchor lands this long after the press (game recording) */
-const ANCHOR_HITMARK = 50
+/** Her E's Anchor lands this long after the press (live 7.3; kqmsim 22) */
+const ANCHOR_HITMARK = 23
 /** Entry Skill E2 (Will to Protect) cooldown: 16 s */
 const ENTRY_CD = 960
 /** Noted when her E is cast with a Storm Anchor out: it keeps its time (beta 7.2.53) */
@@ -261,6 +258,7 @@ function dropBall(c: SimContext, s: State, delay: number, skill: string) {
 /** On-Field Skill E2: consumes all Excitement, enters (or continues) Battle Maid. */
 function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
   s.excite = 0
+  const speed = s.maid === 'battle' ? 0.2 * s.a4 : 0
   if (s.maid !== 'battle') {
     s.maid = 'battle'
     s.a4 = 0
@@ -282,7 +280,7 @@ function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
   // (entering Cleaner inside a lit Burst window fills Will to Cleanse again: Combat_State)
   syncMaid(c, s)
   const lastPurge = s.battleUses >= 5
-  c.at(ON_FIELD_HITMARK, (c2) => {
+  c.at(atkSpdAdjust(ON_FIELD_HITMARK, speed), (c2) => {
     radiance(c2)
     // The strike still has Cleaner's live Burst enhancement and any remaining Toast.
     syncMaid(c2, s)
@@ -322,10 +320,10 @@ function willToProtect(ctx: SimContext, s: State): ActionResult {
   // Defense Maid's party shield (kqmsim newShield), until the form ends: 25 s from the Entry
   // Skill's refreshed Anchor at most
   aegisOn(ctx, s, 'Defense Maid shield')
-  hit(ctx, 42, ['skill', 'entryDmg'], 'Entry Skill (Stellar-Conduct)')
-  dropBall(ctx, s, 42, 'Entry Skill')
-  // (the Burst pressed 63 frames after the swap-in: footage and Lunaris runs)
-  return { frames: 63 }
+  // (live 7.3: the hit 40 frames and the Burst 59 after the swap, less its 12)
+  hit(ctx, 28, ['skill', 'entryDmg'], 'Entry Skill (Stellar-Conduct)')
+  dropBall(ctx, s, 28, 'Entry Skill')
+  return { frames: 47 }
 }
 /**
  * C2 Cleansing Edict (dump Avatar_Danica_ExtraAttack and AnchorAttack_ButtonHold): Normal Attack
@@ -460,7 +458,6 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'skill':
         if (onFieldReady(s, ctx.now)) return onFieldE2(ctx, s)
-        // (the Anchor lands 50 frames after the press, from a game recording; kqmsim has 22)
         hit(
           ctx,
           ANCHOR_HITMARK,
@@ -486,19 +483,16 @@ export const kit = defineKit({
             c.note(E_KEEPS_ANCHOR_TIME)
           } else anchor(c, s, ANCHOR_DURATION)
         })
-        return withHitlag(
-          {
-            frames: 44,
-            // (the Burst usable at 33, from a game recording)
-            framesInto: { burst: 33, dash: 34, jump: 34 },
-            cooldown: { key: 'skill', frames: 1080, delay: 20 },
-          },
-          { hitmarks: [ANCHOR_HITMARK], hitlag: [6] }
-        )
+        // (the Burst usable at 33 and the first Anchor N1 hit at 56: game recordings)
+        return {
+          frames: 44,
+          framesInto: { normal: 35, burst: 33, dash: 34, jump: 34 },
+          cooldown: { key: 'skill', frames: 1080, delay: 20 },
+        }
       case 'burst':
-        // (the first hit 102 frames after the press, then +10/18/32/67: game recording and Lunaris
-        // runs' logs)
-        ;[102, 112, 120, 134, 169].forEach((delay, i) =>
+        // (the first hit 102 frames after the press, then +10/18/32/58: game recordings and
+        // Lunaris runs' logs)
+        ;[102, 112, 120, 134, 160].forEach((delay, i) =>
           ctx.at(delay, (c) => {
             radiance(c)
             hit(
@@ -537,9 +531,10 @@ export const kit = defineKit({
         }
         ctx.at(1200, (c) => syncMaid(c, s))
         // (the 18 s cooldown starts 0.4 s into the cast: 18.4 s from press to press, tested in game)
-        // (the cutscene ends 99 frames after the press)
+        // (live 7.3: the cutscene ends 99 frames after the press, a swap registers at 113)
         return {
           frames: 99,
+          framesInto: { swap: 113 },
           cooldown: { key: 'burst', frames: 1080, delay: 24 },
         }
       case 'normal':
