@@ -3,7 +3,7 @@ import type { SimGear } from './types'
 
 /**
  * Members whose kits need the team's stats while the rotation plays (`calculate`): their HP drains
- * read back (Furina, Dahlia, Vodyanitsa, Wriothesley, Hydro Traveler, Hu Tao, Gaming, Kuki, Lyney,
+ * read back (Furina, Dahlia, Wriothesley, Hydro Traveler, Hu Tao, Gaming, Kuki, Lyney,
  * Neuvillette), heals turned into or clearing Bond of Life (Clorinde, Sigewinne), teammates' damage
  * (Lohen), stat thresholds (Chongyun) and expected crits (Xinyan, Dehya), heal chances (Noelle),
  * Max HP (Kirara C1) and talent-scaled ATK SPD (Mika)
@@ -11,7 +11,6 @@ import type { SimGear } from './types'
 export const ROTATION_CALCULATION_MEMBERS: readonly CharacterKey[] = [
   'Furina',
   'Lohen',
-  'Vodyanitsa',
   'Chongyun',
   'Dahlia',
   'Wriothesley',
@@ -49,6 +48,7 @@ const HP_READING_MEMBERS: readonly CharacterKey[] = [
   'YumemizukiMizuki',
   'Kaeya',
   'Arlecchino',
+  'Vodyanitsa',
 ]
 
 /** Weapons that make or clear Bond of Life or count heal amounts: they need the team's stats */
