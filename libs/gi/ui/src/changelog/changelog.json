@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.97.1",
+    "date": "2026-12-17",
+    "fixed": [
+      "ER calculator: in a fight that starts with no Energy, a first Burst that would need more Energy Recharge than any build can reach now waits for its Energy, and the requirement comes from the Bursts after it, instead of asking for 1000% or more."
+    ]
+  },
+  {
     "version": "1.97.0",
     "date": "2026-12-17",
     "new": [
