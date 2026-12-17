@@ -36,6 +36,7 @@ export async function checkFreeArtifacts(
     useContext(state)
     const play = playKeyIn(weapons)
     let floor = beatOf(base.total)
+    const near = floor - Math.abs(floor) * PLAY_WITHIN
     let best: TeamState | undefined
     for (const member of order) {
       const key = member.characterKey
@@ -57,21 +58,27 @@ export async function checkFreeArtifacts(
         taken
       )
       let compiled: ReturnType<typeof compileIn>
+      let compiledTried = false
       for (const { slotKey, id } of pool) {
         if (id === build[slotKey]) continue
         await yieldBetweenSteps()
         if (isCancelled()) throw new TeamOptCancelled()
         const candidate = { ...build, [slotKey]: id }
         const next = { ...state, builds: { ...state.builds, [key]: candidate } }
+        if (!keepsSetRules(key, artsIn(next, key))) continue
+        if (!compiledTried) {
+          compiledTried = true
+          compiled = compileIn(state, key)
+        }
         // A different play can gain even when the round's frozen damage goes down, by a little:
         // a kit that reads the team's stats plays every candidate's own rotation, seconds each.
-        compiled ??= compileIn(state, key)
-        const bar =
-          playKeyIn(weapons, next) === play
-            ? floor
-            : floor - Math.abs(floor) * PLAY_WITHIN
-        if (compiled && !(compiled(candidate).value > bar)) continue
-        if (!keepsSetRules(key, artsIn(next, key))) continue
+        const value = compiled?.(candidate).value
+        if (
+          value !== undefined &&
+          !(value > floor) &&
+          (!(value > near) || playKeyIn(weapons, next) === play)
+        )
+          continue
         const score = settledIn(next)
         if (
           !score ||

@@ -328,15 +328,23 @@ it('replays only pieces near the bar when each build plays its own rotation', as
       Array.from({ length: 4 }, () => add(slot, { def: 23 }))
     )
   )
+  // (a little below the worn flower on the current play, double the hits on its own)
+  const near = add('flower', { critDMG_: 35 })
   const attack = initTeamOptAttack(['normal', '0'], 1)
   let weakPlays = 0
+  let nearPlays = 0
   const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
     _,
     state
   ) => {
-    if (Object.values(state?.builds.Fischl ?? {}).some((id) => weak.has(id!)))
-      weakPlays++
-    return { attacks: { Fischl: [attack] } }
+    const build = state?.builds.Fischl
+    if (Object.values(build ?? {}).some((id) => weak.has(id!))) weakPlays++
+    if (build?.flower === near) nearPlays++
+    return {
+      attacks: {
+        Fischl: [{ ...attack, hits: build?.flower === near ? 2 : 1 }],
+      },
+    }
   }
   // (a kit that reads the team's stats: a play per set of pieces)
   rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
@@ -347,8 +355,7 @@ it('replays only pieces near the bar when each build plays its own rotation', as
     rotationForWeapons: rotation,
     skipRankings: true,
   })
-  expect(
-    Object.values(result?.builds.Fischl ?? {}).some((id) => weak.has(id!))
-  ).toBe(false)
+  expect(result?.builds.Fischl?.flower).toBe(near)
+  expect(nearPlays).toBeGreaterThan(0)
   expect(weakPlays).toBe(0)
 })
