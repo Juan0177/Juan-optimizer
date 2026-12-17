@@ -1,6 +1,8 @@
+import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import { damageInputsKey } from './useTeamOpt'
+import { damageInputsKey, teamOptRunKey } from './useTeamOpt'
 
 /** A database with one member, Mitya, and the team's switches */
 function database() {
@@ -80,5 +82,31 @@ describe('damageInputsKey: what a result’s damage reads outside its settings (
     const first = damageInputsKey(db, 'team_1')
     team.name = 'Renamed'
     expect(damageInputsKey(db, 'team_1')).toBe(first)
+  })
+})
+
+describe('teamOptRunKey', () => {
+  const settings = (favoniusCrit?: Record<string, number>, burstEvery = 1) => {
+    const energyCalculator = defaultEnergyCalculator(['Faruzan', 'Vesna'], 19)
+    energyCalculator.members.Vesna!.burstEvery = burstEvery
+    return {
+      ...initTeamOpt(),
+      energyCalculator: {
+        ...energyCalculator,
+        ...(favoniusCrit && { favoniusCrit }),
+      },
+    }
+  }
+
+  it('ignores the Favonius CRIT chances, which follow the builds (equipping a result saves them again)', () => {
+    const run = teamOptRunKey(settings({ hit_1: 0.43 }))
+    expect(teamOptRunKey(settings({ hit_1: 0.51 }))).toBe(run)
+    expect(teamOptRunKey(settings())).toBe(run)
+  })
+
+  it('still changes with the rest of the ER calculator', () => {
+    expect(teamOptRunKey(settings({ hit_1: 0.43 }, 2))).not.toBe(
+      teamOptRunKey(settings({ hit_1: 0.43 }))
+    )
   })
 })

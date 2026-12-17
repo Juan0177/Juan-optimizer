@@ -519,6 +519,28 @@ export function TeamOptResults({
     setLastExcluded(exclude ? id : undefined)
   }
   const noChange = !changed.length
+  // (a greyed-out Equip says why: players took it for a broken button)
+  const equipBlocked = stale
+    ? staleReason === 'gear'
+      ? t(
+          'teamOpt.result.equipGearChanged',
+          'Gear changed since this run. Run it again to equip the result.'
+        )
+      : t(
+          'teamOpt.result.equipStale',
+          'Settings changed since this run. Run it again to equip the result.'
+        )
+    : toEquip.length
+      ? ''
+      : noChange
+        ? t(
+            'teamOpt.result.equipNothing',
+            'Nothing to equip: the characters already wear these builds.'
+          )
+        : t(
+            'teamOpt.result.equipSharedWeapon',
+            'Nothing to equip: the only change is a weapon another member keeps.'
+          )
   // whose stats the modal shows; open, the details are computed at once if not yet
   const [statsOf, setStatsOf] = useState<CharacterKey>()
   const [detailsOpen] = useState(() => expandStore(false))
@@ -1028,16 +1050,20 @@ export function TeamOptResults({
                     </AppliedStatus>
                   ) : (
                     <>
-                      <Button
-                        variant="outlined"
-                        color="inherit"
-                        startIcon={<CheckroomIcon />}
-                        disabled={!toEquip.length || stale}
-                        aria-haspopup="dialog"
-                        onClick={() => setConfirm(true)}
-                      >
-                        {t('teamOpt.result.equip', 'Equip')}
-                      </Button>
+                      <Tooltip arrow title={equipBlocked}>
+                        <span>
+                          <Button
+                            variant="outlined"
+                            color="inherit"
+                            startIcon={<CheckroomIcon />}
+                            disabled={!!equipBlocked}
+                            aria-haspopup="dialog"
+                            onClick={() => setConfirm(true)}
+                          >
+                            {t('teamOpt.result.equip', 'Equip')}
+                          </Button>
+                        </span>
+                      </Tooltip>
                       {applied === 'save' ? (
                         <>
                           <AppliedStatus>
