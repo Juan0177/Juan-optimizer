@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.96.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.2) (2026-12-17)
+
+### Fixed
+
+- Danica's frames are updated to match the live game: her Skill's Storm Anchor, her Normal Attacks with and without the Anchor, Will to Purge, her Burst and Will to Protect.
+
 ## [v1.96.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.1) (2026-12-17)
 
 ### Fixed

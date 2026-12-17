@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.96.2",
+    "date": "2026-12-17",
+    "fixed": [
+      "Danica's frames are updated to match the live game: her Skill's Storm Anchor, her Normal Attacks with and without the Anchor, Will to Purge, her Burst and Will to Protect."
+    ]
+  },
+  {
     "version": "1.96.1",
     "date": "2026-12-17",
     "fixed": [
