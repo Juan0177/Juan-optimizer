@@ -458,7 +458,7 @@ describe('flat Energy from constellations and passives', () => {
     })
     const energy = energyFromRotation(sim, members, 2)
     expect(energy.members.HuTao!.shimenawaProcs).toBe(1)
-    expect(energy.members.Xingqiu!.shimenawaProcs).toBeUndefined()
+    expect(energy.members.Xingqiu!.shimenawaProcs).toBe(0)
     const settings = withRotationEnergy(
       defaultEnergyCalculator(members, 20),
       members,
@@ -484,7 +484,15 @@ describe('flat Energy from constellations and passives', () => {
     })
     expect(
       energyFromRotation(worn, members, 2).members.HuTao!.shimenawaProcs
-    ).toBeUndefined()
+    ).toBe(0)
+    // (and a worn play's 0 replaces a candidate play's count filled in before)
+    expect(
+      withRotationEnergy(
+        settings,
+        members,
+        energyFromRotation(worn, members, 2)
+      ).members.HuTao!.shimenawaProcs
+    ).toBe(0)
   })
 
   it('the calculator: Scroll of the Hero of Cinder City’s 2 pieces give 6 per Nightsoul Burst', () => {

@@ -32,7 +32,7 @@ export function candidateDrains(
   key: CharacterKey,
   inWindow: (t: number) => boolean,
   rotations: number
-): { shimenawaProcs?: number } {
+): { shimenawaProcs: number } {
   const n = hits.filter(
     (h) =>
       h.characterKey === key &&
@@ -40,7 +40,8 @@ export function candidateDrains(
       h.path[2] === 'ShimenawasReminiscence' &&
       inWindow(h.t)
   ).length
-  return n ? { shimenawaProcs: n / rotations } : {}
+  // (0 too: a rotation without them clears the count an earlier one filled in)
+  return { shimenawaProcs: n / rotations }
 }
 
 export interface EnergyCalcResult {
