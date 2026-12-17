@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.96.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.0) (2026-12-17)
+
+### New
+
+- Rotation writer: CA[ground] shoots Ganyu's Frostflake Arrow at the ground next to the opponent, so only its bloom hits. In Melt teams the bloom then melts the Pyro aura the arrow would have taken. Her C1 Energy and Cryo RES shred come with the bloom.
+
+### Fixed
+
+- Ganyu's CA[weakspot] now counts as a weak-point hit, so Prototype Crescent's passive triggers.
+- 7.4 beta: Enlightened Ganyu's Ice Lotus bloom refreshes her C1 Cryo RES shred like her other blooms.
+
 ## [v1.95.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.9) (2026-12-17)
 
 ### Improved
