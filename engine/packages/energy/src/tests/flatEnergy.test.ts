@@ -3,7 +3,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { defaultEnergyCalculator } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
-import { energyFromRotation } from '../rotationEnergy'
+import { energyFromRotation, withRotationEnergy } from '../rotationEnergy'
 
 const run = (
   text: string,
@@ -400,6 +400,91 @@ describe('flat Energy from constellations and passives', () => {
       12.5 * (0.4 + 0.6 * er),
       1
     )
+  })
+
+  it('Shimenawa’s Reminiscence: a worn 4-piece’s Skill on the field drains 15 of its Energy, 10 frames after; not a candidate’s', () => {
+    const members: CharacterKey[] = ['HuTao', 'Xingqiu']
+    const play = (gear: object) =>
+      simulateRotation({
+        rotation: parseRotation(
+          'HuTao E N1 W1 -> Xingqiu E -> HuTao E N1 W1 E N1 W1',
+          members.map((characterKey) => ({ characterKey, name: characterKey }))
+        ),
+        members,
+        elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+        constellations: {},
+        gear: gear as never,
+        repeats: 1,
+        keep: 'all',
+      })
+    const drains = (sim: ReturnType<typeof play>) =>
+      sim.hits
+        .filter((h) => h.path[0] === '_marker' && h.path[1] === 'flatEnergy')
+        .map((h) => [h.t, h.characterKey, Number(h.path[2])])
+    const worn = play({ HuTao: { sets: { ShimenawasReminiscence: 4 } } })
+    const skills = worn.actions
+      .filter((a) => a.characterKey === 'HuTao' && a.text === 'E')
+      .map((a) => a.start)
+    // (each Skill: Hu Tao's 16 s cooldown keeps them past the set's 10 s)
+    expect(drains(worn)).toEqual(skills.map((t) => [t + 10, 'HuTao', -15]))
+    expect(skills.length).toBe(3)
+    expect(
+      drains(
+        play({
+          HuTao: { candidates: { sets: ['ShimenawasReminiscence'] } },
+        })
+      )
+    ).toEqual([])
+    const flatOf = (sim: ReturnType<typeof play>) =>
+      energyFromRotation(sim, members, 1).members.HuTao?.flatEnergy ?? 0
+    expect(flatOf(worn) - flatOf(play({}))).toBeCloseTo(-45, 9)
+  })
+
+  it('the calculator: Shimenawa’s Reminiscence as a candidate drains 15 per trigger, only from a build wearing 4 pieces', () => {
+    const members: CharacterKey[] = ['HuTao', 'Xingqiu']
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'HuTao E N1 W1 -> Xingqiu E Q -> HuTao N2 W14',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+      constellations: {},
+      gear: {
+        HuTao: { candidates: { sets: ['ShimenawasReminiscence'] } },
+      } as never,
+      repeats: 4,
+      keep: 'last2',
+    })
+    const energy = energyFromRotation(sim, members, 2)
+    expect(energy.members.HuTao!.shimenawaProcs).toBe(1)
+    expect(energy.members.Xingqiu!.shimenawaProcs).toBeUndefined()
+    const settings = withRotationEnergy(
+      defaultEnergyCalculator(members, 20),
+      members,
+      energy
+    )
+    const gear = (sets: Record<string, number>) =>
+      calculateEnergyRecharge(members, settings, {}, {}, { HuTao: sets })
+        .members.HuTao!.sources.gear
+    expect(gear({ ShimenawasReminiscence: 4 }) - gear({})).toBe(-15)
+    expect(gear({ ShimenawasReminiscence: 2 })).toBe(gear({}))
+    // (a worn set pays with its own drain, the rotation's flat Energy: not counted twice)
+    const worn = simulateRotation({
+      rotation: parseRotation(
+        'HuTao E N1 W1 -> Xingqiu E Q -> HuTao N2 W14',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+      constellations: {},
+      gear: { HuTao: { sets: { ShimenawasReminiscence: 4 } } } as never,
+      repeats: 4,
+      keep: 'last2',
+    })
+    expect(
+      energyFromRotation(worn, members, 2).members.HuTao!.shimenawaProcs
+    ).toBeUndefined()
   })
 
   it('the calculator: Scroll of the Hero of Cinder City’s 2 pieces give 6 per Nightsoul Burst', () => {

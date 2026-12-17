@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { energyCalcData } from '../energyCalcData'
+import { flatEnergy } from '../kits/common'
 import type { RotationAction } from '../parse'
 import type { NormalStateStart, SimContext } from '../types'
 import { GLEAM_STATE } from './constants'
@@ -145,9 +146,10 @@ export function actionEffects(
   // last skill
   if (action.kind === 'skill' && g.opens(actor, 'CrimsonWitchOfFlames'))
     g.stack(actor, ['CrimsonWitchOfFlames', 'stack'], ctx.now, 600, 3)
-  // Shimenawa's Reminiscence (gcsim): the wearer's Skill on the field (with 15 Energy to
-  // spend: not modelled, assumed) gives Normal, Charged and Plunging DMG +50% for 10 s; not
-  // again while it lasts
+  // Shimenawa's Reminiscence (kqmsim reminiscence.go): the wearer's Skill on the field (with 15
+  // Energy to spend: assumed, as the sim keeps no Energy) gives Normal, Charged and Plunging DMG
+  // +50% for 10 s, not again while it lasts, and drains the 15 Energy 10 frames later. A
+  // candidate's drain is the ER calculator's, from the sets each build wears
   if (
     action.kind === 'skill' &&
     g.opens(actor, 'ShimenawasReminiscence') &&
@@ -155,8 +157,19 @@ export function actionEffects(
     // (15 Energy to spend: none for a member whose Burst costs none, Skirk's, Mavuika's)
     energyCalcData[actor]?.burstCost !== 0 &&
     g.ready(`shimenawa.${actor}`, ctx.now, 600)
-  )
+  ) {
     ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600)
+    if (g.wears(actor, 'ShimenawasReminiscence'))
+      flatEnergy(ctx, 10, -15, "Shimenawa's Reminiscence", { owner: actor })
+    else
+      ctx.hit(10, {
+        characterKey: actor,
+        path: ['_marker', 'candidateDrain', 'ShimenawasReminiscence'],
+        tag: 'other',
+        element: 'physical',
+        label: "Shimenawa's Reminiscence (a candidate's 15 Energy)",
+      })
+  }
   // Martial Artist (gcsim): Normal and Charged Attack DMG +25% for 8 s after the Skill
   if (action.kind === 'skill' && g.opens(actor, 'MartialArtist'))
     ctx.buff(actor, ['MartialArtist', 'state'], 'on', 0, 480)

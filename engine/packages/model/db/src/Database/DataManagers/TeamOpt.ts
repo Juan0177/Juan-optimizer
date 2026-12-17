@@ -209,6 +209,7 @@ export const teamOptEnergyRotationFields = [
   'catchShares',
   'turretCatchShares',
   'favoniusCatchShares',
+  'shimenawaProcs',
 ] as const
 
 export type TeamOptEnergyRotationField =
@@ -254,6 +255,11 @@ export interface TeamOptEnergyMember {
   turretCatchShares?: Partial<Record<CharacterKey, number>>
   /** The same for its Favonius triggers' particles, unless `favoniusCatchBy` is set by hand */
   favoniusCatchShares?: Partial<Record<CharacterKey, number>>
+  /**
+   * Shimenawa's Reminiscence triggers a rotation the rotation played for it as a candidate set: a
+   * build wearing its 4 pieces loses 15 Energy with each (a worn one's are in `flatEnergy`)
+   */
+  shimenawaProcs?: number
   /** Inputs set by hand: the written rotation no longer fills them in */
   edited?: TeamOptEnergyRotationField[]
 }

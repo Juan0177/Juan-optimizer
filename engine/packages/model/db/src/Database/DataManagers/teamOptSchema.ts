@@ -74,6 +74,7 @@ const energyMemberSchema = z.object({
     .partialRecord(z.enum(allCharacterKeys), z.number().finite().min(0))
     .optional()
     .catch(undefined),
+  shimenawaProcs: z.number().finite().min(0).optional().catch(undefined),
   edited: z
     .array(z.enum(teamOptEnergyRotationFields))
     .optional()
