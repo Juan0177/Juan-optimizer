@@ -149,12 +149,13 @@ describe('the first rotation from no energy', () => {
   const estimate = (
     opener: string,
     fullEnergy: boolean,
-    method?: 'average' | 'timed'
+    method?: 'average' | 'timed',
+    text = 'Bennett E W6 E W2 Q W12 -> Sucrose N1'
   ) => {
     database.teams.set(teamId, { fightSettings: { fullEnergy } })
     const replay = teamRotationEnergy({
       ...playArgs,
-      text: 'Bennett E W6 E W2 Q W12 -> Sucrose N1',
+      text,
       saved: { opener, timing: playArgs.timing, frameData: {} },
     })!
     const calculator = withRotationEnergy(
@@ -173,15 +174,24 @@ describe('the first rotation from no energy', () => {
     'average',
     'timed',
   ] as const)('raises %s ER to the opener requirement for a custom enemy', (method) => {
-    const startFull = estimate('Bennett E W2 Q', true, method)
-    const startEmpty = estimate('Bennett E W2 Q', false, method)
+    // (two Skills' particles before its Burst: 470.6%, which a build can have)
+    const text = 'Bennett E W6 E W6 E W2 Q W12 -> Sucrose N1'
+    const startFull = estimate('Bennett E W6 E W2 Q', true, method, text)
+    const startEmpty = estimate('Bennett E W6 E W2 Q', false, method, text)
     expect(startFull.opening).toBeUndefined()
+    expect(startEmpty.waiting).toBeUndefined()
     expect(startEmpty.opening?.Bennett?.castTime).toBeGreaterThan(2)
     expect(startEmpty.opening?.Bennett?.required).toBeGreaterThan(
       startFull.targets.Bennett!
     )
     expect(startEmpty.targets.Bennett).toBeGreaterThan(
       startFull.targets.Bennett!
+    )
+    // (one Skill's: more than any build has, so it waits and the ER is for the Bursts after it)
+    const oneSkill = estimate('Bennett E W2 Q', false, method)
+    expect(oneSkill.waiting?.Bennett?.castTime).toBeGreaterThan(2)
+    expect(oneSkill.targets.Bennett).toBe(
+      estimate('Bennett E W2 Q', true, method).targets.Bennett
     )
   })
 

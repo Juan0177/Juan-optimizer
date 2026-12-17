@@ -10,7 +10,7 @@ import type {
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { enemyDropStart, SCALED_ENERGY } from './energyParticles'
 import type { TrackedEnergyRequirement } from './energyTimeline'
-import { trackEnergyRecharge } from './energyTimeline'
+import { MAX_BUILD_ER, trackEnergyRecharge } from './energyTimeline'
 import {
   energyWeaponFlat,
   energyWeaponPerBurst,
@@ -85,8 +85,9 @@ export interface EnergyCalcResult {
     Record<CharacterKey, { castTime: number; required: number }>
   >
   /**
-   * From an empty start, each member's first Burst that no ER charges by its cast (nothing reaches
-   * it before): it waits for its Energy, and the member's target is for the Bursts after it
+   * From an empty start, each member's first Burst that no build's ER charges by its cast (too
+   * little reaches it before): it waits for its Energy, and the member's target is for the Bursts
+   * after it
    */
   waiting?: Partial<Record<CharacterKey, { castTime: number }>>
 }
@@ -531,8 +532,8 @@ export function calculateEnergyRecharge(
         window
       ).members[characterKey]?.required
       if (required === undefined) continue
-      // (a first Burst no ER charges by its cast waits for its Energy)
-      if (!Number.isFinite(required) && fromStart) {
+      // (a first Burst no build's ER charges by its cast waits for its Energy)
+      if (required > MAX_BUILD_ER && fromStart) {
         ;(result.waiting ??= {})[characterKey] ??= { castTime }
         continue
       }
