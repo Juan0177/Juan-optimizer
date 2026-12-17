@@ -86,6 +86,7 @@ import {
   talentLabel,
 } from './buffText'
 import { formatDamage } from './format'
+import { hitStateTracks } from './hitStateTracks'
 import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion, workingSx } from './motion'
@@ -1232,6 +1233,11 @@ export const RotationTimeline = memo(function RotationTimeline({
   }, [store, hitAt])
   useEffect(() => setRested(undefined), [sim])
   const shown = pin ?? (detail ? (rested ?? { frame: start }) : undefined)
+  // (with what the hit there takes beyond the timed buffs)
+  const shownTracks = useMemo(
+    () => [...tracks, ...hitStateTracks(shown?.hit, tracks)],
+    [tracks, shown?.hit]
+  )
   // what is up then, for whoever works out the members' stats at that moment
   const shownFrame = shown?.frame
   const membersKey = members.join('|')
@@ -1497,7 +1503,7 @@ export const RotationTimeline = memo(function RotationTimeline({
     if (!onMoment) return
     if (shownFrame === undefined) return onMoment(undefined)
     // (a kit's resource is no conditional: nothing to work out)
-    const timed = tracks.filter((x) => !x.constant && !x.resource)
+    const timed = shownTracks.filter((x) => !x.constant && !x.resource)
     const onField = onFieldAt(sim, shownFrame)
     onMoment({
       frame: shownFrame,
@@ -1512,12 +1518,12 @@ export const RotationTimeline = memo(function RotationTimeline({
       excluded: timed
         .filter((x) => !trackValueAt(x, shownFrame))
         .map((x) => ({ owner: x.owner, path: x.path })),
-      always: tracks.flatMap((x) => {
+      always: shownTracks.flatMap((x) => {
         const value = x.constant ? trackValueAt(x, shownFrame) : ''
         return value ? [{ owner: x.owner, path: x.path, value }] : []
       }),
     })
-  }, [onMoment, shownFrame, tracks, sim, membersKey])
+  }, [onMoment, shownFrame, shownTracks, sim, membersKey])
 
   const glyphRows = Math.max(0, ...glyphs.map((g) => g.row + 1))
   const reactionRow = !!glyphs.length && (
@@ -2716,7 +2722,7 @@ export const RotationTimeline = memo(function RotationTimeline({
             roomy={detail}
             members={members}
             sim={sim}
-            tracks={tracks}
+            tracks={shownTracks}
             teamData={teamData}
             stats={stats}
             effects={effects}
@@ -5624,9 +5630,12 @@ function BuffRow({
   })
   if (!parts.length) return null
   // (the time left: the soonest and the latest to end when they differ)
-  const ends = parts.filter((p) => !p.track.constant).map((p) => p.end)
+  const ends = parts
+    .filter((p) => !p.track.constant && !p.track.hitOnly)
+    .map((p) => p.end)
   const soonest = ends.length ? Math.min(...ends) : undefined
   const latest = ends.length ? Math.max(...ends) : undefined
+  const thisHit = parts.every((p) => p.track.hitOnly)
   const state =
     parts.length === 1 && parts[0].value !== 'on' ? parts[0].value : undefined
   return (
@@ -5730,6 +5739,19 @@ function BuffRow({
             {soonest === latest
               ? `${seconds(soonest - frame)} s`
               : `${seconds(soonest - frame)}–${seconds(latest - frame)} s`}
+          </Box>
+        )}
+        {thisHit && (
+          <Box
+            component="span"
+            sx={{
+              flexShrink: 0,
+              fontSize: 11.5,
+              whiteSpace: 'nowrap',
+              color: 'text.secondary',
+            }}
+          >
+            {t('teamOpt.timeline.thisHit', 'This hit')}
           </Box>
         )}
       </Box>

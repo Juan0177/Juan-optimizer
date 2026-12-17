@@ -721,6 +721,7 @@ export function createTeamSteps(
     assign,
     belowMinimumsIn,
     ceilingsIn,
+    compileIn,
     erMayDrop,
     estimateIn,
     exchangeIn,

@@ -48,11 +48,20 @@ export interface TimelineTrack {
   constant?: boolean
   /** A kit's resource (`SimulationResult.resources`): no conditional, named by its kit */
   resource?: { name: string; about?: string }
+  /** Set on one hit by its kit, never timed (`hitStateTracks`): up only on that hit's frame */
+  hitOnly?: true
 }
 
 const CHARACTERS: ReadonlySet<string> = new Set(allCharacterKeys)
-const refKey = (b: { owner: string; path: string[] }) =>
+/** A track's key: its owner and conditional */
+export const refKey = (b: { owner: string; path: string[] }) =>
   `${b.owner}|${b.path.join('.')}`
+/** Where a conditional's track belongs: the team's, a member's own kit, or a weapon's or set's */
+export const trackGroup = (
+  owner: string,
+  path: readonly string[]
+): TimelineTrack['group'] =>
+  owner === 'team' ? 'team' : CHARACTERS.has(path[0]) ? 'kit' : 'gear'
 const isNumber = (value: string) => value !== '' && Number.isFinite(+value)
 
 /**
@@ -105,8 +114,7 @@ export function timelineTracks(sim: SimulationResult): TimelineTrack[] {
       owner,
       path,
       kind: steps ? 'steps' : 'ribbon',
-      group:
-        owner === 'team' ? 'team' : CHARACTERS.has(path[0]) ? 'kit' : 'gear',
+      group: trackGroup(owner, path),
       segments,
       max: steps ? Math.max(1, ...segments.map((s) => +s.value)) : 1,
     })

@@ -132,6 +132,8 @@ export interface TeamOptResult {
   after: TeamOptEvaluation
   /** Rounds run (each round optimizes every member once) */
   rounds: number
+  /** The final pass stopped at its move limit with a further gain available. */
+  finalCheckLimited?: boolean
   /** The members that were optimized, in order */
   optimized: CharacterKey[]
   /**

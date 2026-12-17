@@ -140,6 +140,40 @@
     },
     "entries": [
       {
+        "date": "2026-12-17",
+        "title": "Aggiornamento a Stellar Optimizer 1.95.7",
+        "summary": "Arriva Stellar Optimizer 1.95.7 (dalla 1.95.1): Ottimizza squadra fa un ultimo controllo sui manufatti di ogni membro e segnala l'equipaggiamento cambiato, la cronologia elenca tutti i buff di un momento, e Anastasya e Danica hanno la grafica del gioco.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: passando sopra un manufatto cambiato vedi dove va quello che sostituisce: a un compagno di squadra, oppure non usato in questa squadra.",
+              "**Ottimizza squadra**: un risultato indica «Equipaggiamento cambiato» quando i manufatti o le armi che ha usato sono stati modificati, tolti o scambiati dopo l'esecuzione (equipaggiare il risultato, o annullarlo, non conta), e i pezzi di una build salvata sono indicati come «Build attuale» invece di «Equipaggiate».",
+              "**Confronto degli investimenti della squadra**: l'immagine da condividere usa i colori del sito invece dell'oro, con le costellazioni migliorate in una pillola del colore dell'elemento del membro."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: non finisce più con un membro su un manufatto più debole mentre uno migliore per lui resta inutilizzato: ogni risultato fa un ultimo controllo con tutti i manufatti di ogni membro.",
+              "**Confronto degli investimenti della squadra**: un costo più alto non mostra più una squadra più debole del costo sotto di lui (vicino alla cima del grafico un costo poteva scendere a una costellazione più bassa, fino al 12% di DPS in meno).",
+              "**Cronologia**: i dettagli di un momento elencano ogni buff attivo in quel momento, compreso quello che una costellazione o un'altra passiva aggiunge a un buff, e i buff che prende solo il colpo lì (segnati «Questo colpo»).",
+              "**KQM**: scegliere un'arma a una raffinazione mostrata solo per confronto (come un'arma del Pass di battaglia a R1 quando le build usano R5) non dà più l'errore «This weapon is not allowed by the run settings».",
+              "**Ricerca dei personaggi**: cercando Aether o Lumine trovi il Viaggiatore, qualunque dei due tu abbia scelto.",
+              "**Simulazione**: i frame di Anastasya seguono il gioco attuale (scatto di Benedizione d'onore, terzo colpo normale della Lancia benedetta, colpo dell'Abilità tenuta, entrambi i Tripudi, terzo colpo di Editto di Palestar: Rovina e Trionfo), e l'Abilità elementale tenuta di Diona colpisce al momento giusto.",
+              "**Anastasya e Danica**: carte personaggio, sfondi del profilo e icone laterali sono quelli del gioco invece della grafica di anteprima."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "L'immagine degli investimenti della squadra segue il tema del sito: con il tema Stellar ha esattamente i colori di Stellar, con JuanLab Night e Genshin Optimizer il fondo notte e i testi del tema, senza la luce dell'accento.",
+              "I nuovi testi di Ottimizza squadra sono in italiano (7 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-16",
         "title": "Aggiornamento a Stellar Optimizer 1.95.0",
         "summary": "Arriva Stellar Optimizer 1.95.0: i dati dei frame di Ottimizza squadra si aprono in una finestra tutta loro, con ogni azione di ogni personaggio, i passi della rotazione e hitlag e tempo di volo modificabili.",

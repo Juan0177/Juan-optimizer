@@ -129,6 +129,11 @@ export function comparisonScorer({
 }) {
   const seeds = new Map<number, KqmBuild>()
   const seedKey = (i: number, c: number) => i * 7 + c
+  /** The best builds found for each evaluated state (KQM), for a step up from it to start from */
+  const found = new Map<
+    string,
+    { dps: number; builds: Partial<Record<CharacterKey, KqmBuild>> }
+  >()
   function onSingle(state: InvestmentState, ev: InvestmentEval) {
     const i = state.cons.findIndex((c, j) => c > baseCons[j])
     if (i < 0) return
@@ -141,6 +146,8 @@ export function comparisonScorer({
 
   async function evaluate(
     state: InvestmentState,
+    /** A state one step below: start from the builds it found */
+    from?: InvestmentState,
     detail = false
   ): Promise<InvestmentEval | undefined> {
     const res = resolve(state)
@@ -158,7 +165,9 @@ export function comparisonScorer({
         changes++
       }
     }
-    if (kqm && changes > 1) {
+    const below = kqm && from ? found.get(investmentStateKey(from)) : undefined
+    if (below) Object.assign(start, below.builds)
+    else if (kqm && changes > 1) {
       for (const [i, ck] of keys.entries()) {
         if (cons[ck] === undefined) continue
         const seed = seeds.get(seedKey(i, state.cons[i]))
@@ -173,12 +182,19 @@ export function comparisonScorer({
       res.label,
       start,
     ])
+    const keep = (ev: InvestmentEval) => {
+      const at = investmentStateKey(state)
+      if (!ev.builds || (found.get(at)?.dps ?? -1) > ev.dps) return ev
+      found.set(at, { dps: ev.dps, builds: ev.builds })
+      if (found.size > 512) found.delete(found.keys().next().value!)
+      return ev
+    }
     const hit = cache.get(key)
     if (
       hit &&
       (!detail || (hit.point && Object.keys(hit.point.members).length))
     )
-      return hit
+      return keep(hit)
     const point = await run.evaluate({
       cons,
       signatures: Object.keys(signatures).length ? signatures : undefined,
@@ -200,10 +216,11 @@ export function comparisonScorer({
       // Combinations and signature changes never seed a subsequent search.
       point:
         kqm && changes === 1 && Object.keys(cons).length ? point : undefined,
+      builds: kqm ? point.builds : undefined,
     }
     cache.set(key, ev)
     if (cache.size > 512) cache.delete(cache.keys().next().value!)
-    return ev
+    return keep(ev)
   }
   /** The baseline already has its personal damage. Split the six other levels
    * only where a rotation choice could be inherited by a higher constellation. */
@@ -232,7 +249,7 @@ export function comparisonScorer({
             cons: baseCons.map((c, i) => (i === index ? level : c)),
             sig: baseSig,
           }
-          return { level, state, ev: await evaluate(state, true) }
+          return { level, state, ev: await evaluate(state, undefined, true) }
         })
       )
       if (isCancelled()) return undefined

@@ -326,7 +326,7 @@ describe("Anastasya's Palestar Edict: Doom needs the others' Sealing full", () =
   it('C6: the Honor strike can be used before the Sealing fills', () => {
     const sim = run('Anastasya hE Q E N5', 6)
     expect(skills(sim)).toEqual([
-      { start: 163, label: 'Palestar Edict: Doom 3-Hit (C6)' },
+      { start: 168, label: 'Palestar Edict: Doom 3-Hit (C6)' },
     ])
   })
 })

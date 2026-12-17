@@ -66,6 +66,16 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     })
   })
 
+  it('keeps a gear fingerprint when provided and leaves earlier runs without one', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    first.teamOptResults.setRun('team_1', { ...run(), gearKey: 'gear' })
+    first.teamOptResults.setRun('team_2', run())
+    const second = new ArtCharDatabase(1, storage)
+    expect(second.teamOptResults.getRun('team_1')?.gearKey).toBe('gear')
+    expect(second.teamOptResults.getRun('team_2')?.gearKey).toBeUndefined()
+  })
+
   it('keeps each result packed under its own key, the entry only its index', () => {
     const storage = new SandboxStorage()
     const results = new ArtCharDatabase(1, storage).teamOptResults

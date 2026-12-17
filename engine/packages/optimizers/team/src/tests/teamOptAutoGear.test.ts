@@ -9,8 +9,6 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
-import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { constant, dynRead, prod } from '@genshin-optimizer/gi/wr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateTeamNodes } from '../evaluate'
@@ -24,13 +22,10 @@ import {
 } from '../runTeam'
 import { optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo, solveKey, solveMemo } from '../solveMemo'
-import type {
-  TeamOptResult,
-  TeamOptSession,
-  TeamOptSolver,
-} from '../solveTypes'
+import type { TeamOptResult, TeamOptSession } from '../solveTypes'
 import { createTeamSetup } from '../teamSetup'
 import { createTeamSteps } from '../teamSteps'
+import { localSolve, optimizeAndCheck } from './teamOptCertificate'
 
 const MEMBERS: CharacterKey[] = ['Mitya', 'Alyosha', 'Anastasya', 'Escoffier']
 
@@ -177,27 +172,6 @@ function poolPerSlot(count: number) {
       })
     )
   )
-}
-
-/** The character solver in process, every build of a small pool tried */
-const localSolve: TeamOptSolver = async ({
-  arts,
-  objective,
-  constraints,
-  exclusion,
-  mainStatAssumptionLevel,
-}) => {
-  const [best] = solveLocal(
-    preprocess({
-      arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
-      optimizationTarget: objective,
-      constraints,
-      exclusion,
-      topN: 1,
-    }),
-    exclusion
-  ).builds
-  return best && { value: best.value, artifactIds: best.artifactIds }
 }
 
 /**
@@ -653,7 +627,7 @@ describe('gear-dependent team objectives across runs', () => {
     const { database, job } = healerTeam()
     const rotation = teamOptRotationForRun(database, job)!
     let session: TeamOptSession | undefined
-    const result = (await optimizeTeam({
+    const result = (await optimizeAndCheck({
       ...job,
       database,
       teamOpt: { ...job.teamOpt, attacks: rotation.base.attacks },

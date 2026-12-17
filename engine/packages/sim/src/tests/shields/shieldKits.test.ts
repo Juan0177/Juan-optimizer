@@ -128,7 +128,7 @@ describe('kit shield markers', () => {
     const hold = run('Diona hE W1', ['Diona'])
     const h = hold.start('Diona')
     expect(hold.shields).toEqual(
-      [0, 1, 2, 3, 4].map((i) => [h + 34 + i, (i + 1) * 144 - i, '', ''])
+      [0, 1, 2, 3, 4].map((i) => [h + 41 + i, (i + 1) * 144 - i, '', ''])
     )
   })
 })

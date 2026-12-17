@@ -45,7 +45,6 @@ import { evaluateTeamRotation, teamOptArtValues } from '../evaluate'
 import { createRunFailures } from '../runFailures'
 import { teamSensitivity } from '../sensitivity'
 import { meetsSetRules } from '../setRules'
-import { optimizeTeam } from '../solve'
 import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
 import {
   TeamOptRequirementsUnmet,
@@ -53,6 +52,7 @@ import {
   TeamOptSlotsUnfilled,
 } from '../solveTypes'
 import { createTeamSetup } from '../teamSetup'
+import { optimizeAndCheck } from './teamOptCertificate'
 
 const LEVEL_90 = 1446.8535
 const OVERLOADED = 2.75
@@ -218,7 +218,7 @@ const run = (
   teamId: string,
   teamOpt: TeamOpt
 ): Promise<TeamOptResult> =>
-  optimizeTeam({
+  optimizeAndCheck({
     database,
     teamId,
     gender: 'F',

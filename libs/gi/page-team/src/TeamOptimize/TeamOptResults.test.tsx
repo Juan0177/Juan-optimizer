@@ -88,7 +88,9 @@ const mockDatabase = {
   arts: {
     get: (id: string) => {
       const key = id.split(':')[0] as ArtifactSetKey
-      return allArtifactSetKeys.includes(key) ? { setKey: key } : undefined
+      return allArtifactSetKeys.includes(key)
+        ? { id, setKey: key, mainStatKey: 'critRate_' }
+        : undefined
     },
   },
   chars: {
@@ -154,6 +156,8 @@ vi.mock('./MemberAvatar', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  ArtifactDetails: ({ art }: { art: { id: string } }) => <span>{art.id}</span>,
+  ArtifactSlotName: () => null,
   ArtifactCardPico: () => <span data-art="" />,
   ArtifactSetName: ({ setKey }: { setKey: string }) => <>{setKey}</>,
   ArtifactSetTooltip: ({ children }: { children: React.ReactNode }) => (
@@ -209,7 +213,7 @@ const makeMember = (
     },
     teamCharId: `tc_${characterKey}`,
     teamChar: { optConfigId: `opt_${characterKey}` },
-    loadoutDatum: {},
+    loadoutDatum: { buildType: 'equipped' },
   }) as unknown as TeamOptMember
 
 const baseMembers = [
@@ -639,6 +643,96 @@ it('shows each member’s level beside its constellation, one below 90 marked', 
       .find((label) => label.parentElement!.textContent!.endsWith(level))!
       .parentElement!
   expect(badge('80').className).not.toBe(badge('90').className)
+})
+
+function comparisonCard(
+  members: TeamOptMember[],
+  result: TeamOptResult,
+  stale?: 'gear'
+) {
+  return (
+    <ThemeProvider theme={theme}>
+      <TeamOptResults
+        buffs={[]}
+        teamId="team_1"
+        members={members}
+        result={result}
+        stale={stale}
+        seconds={15}
+        runTeamOpt={initTeamOpt()}
+        rotationTime={20}
+        teamData={undefined}
+        onDiscard={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+}
+
+it('shows the outgoing artifact’s destination in the displayed team only', async () => {
+  const outgoing = 'Gambler:flower'
+  const owner = makeMember('Sandrone', 'w_wgs')
+  owner.artifactIds.flower = outgoing
+  const members = [owner, baseMembers[1]]
+  const result = makeResult({ optimized: ['Sandrone'] })
+  result.builds.Sandrone!.flower = 'Instructor:flower'
+  result.builds.Furina!.flower = outgoing
+  const { rerender } = render(comparisonCard(members, result))
+  fireEvent.click(screen.getByText('Compare with equipped'))
+  fireEvent.mouseOver(screen.getByText('Compare artifact').parentElement!)
+  const tooltip = await screen.findByRole('tooltip')
+  expect(within(tooltip).getByText('Equipped')).toBeTruthy()
+  expect(
+    within(tooltip).getByText('Goes to Furina').parentElement?.textContent
+  ).toContain(outgoing)
+  const other = makeResult({ optimized: ['Sandrone'] })
+  other.builds.Sandrone = result.builds.Sandrone
+  rerender(comparisonCard(members, other))
+  expect(await screen.findByText('Not used in this team')).toBeTruthy()
+  expect(screen.queryByText('Goes to Furina')).toBeNull()
+})
+
+it.each([
+  'artifact',
+  'weapon',
+])('compares a saved %s with the current build', async (item) => {
+  const member = makeMember('Furina', 'w_fav')
+  member.loadoutDatum.buildType = 'real'
+  const result = makeResult()
+  if (item === 'artifact') {
+    member.artifactIds.flower = 'Gambler:flower'
+    result.builds.Furina!.flower = 'Instructor:flower'
+  } else result.weapons.Furina = 'w_pjc'
+  render(comparisonCard([baseMembers[0], member], result))
+  fireEvent.click(screen.getByText('Compare with current builds'))
+  const target =
+    item === 'artifact'
+      ? screen.getByText('Compare artifact').parentElement!
+      : screen.getByLabelText('Compare weapons')
+  fireEvent.mouseOver(target)
+  const tooltip = within(await screen.findByRole('tooltip'))
+  expect(tooltip.getByText('Current build')).toBeTruthy()
+  expect(tooltip.queryByText('Equipped')).toBeNull()
+})
+
+it('keeps the result card visible when a selected artifact is missing', () => {
+  const result = makeResult()
+  result.builds.Sandrone!.flower = 'deleted'
+  render(comparisonCard(baseMembers, result, 'gear'))
+  expect(screen.getByText('Gear changed')).toBeTruthy()
+  fireEvent.click(screen.getByText('Compare with equipped'))
+  expect(screen.getByText('Compare artifact')).toBeTruthy()
+})
+
+it('identifies gear changes separately from earlier settings and shows a limited search', async () => {
+  render(
+    comparisonCard(baseMembers, makeResult({ finalCheckLimited: true }), 'gear')
+  )
+  expect(screen.queryByText('Earlier settings')).toBeNull()
+  expect(screen.getByText('Upgrade limit reached')).toBeTruthy()
+  fireEvent.mouseOver(screen.getByText('Gear changed'))
+  expect((await screen.findByRole('tooltip')).textContent).toContain(
+    'Gear changed since this run'
+  )
 })
 
 describe('TeamOptResults ER requirement display', () => {

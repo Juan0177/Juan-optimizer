@@ -22,6 +22,7 @@ import type { Score } from './kqmSpace'
 import { better } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmRunArgs, KqmWeapon } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
+import { kqmCompareRefinements } from './kqmWeapons'
 
 export const optimizeTeamKqm = (args: KqmRunArgs) => runKqm(args)
 
@@ -273,9 +274,15 @@ async function runKqm({
       const space = spaces.get(characterKey)
       if (!space || !builds[characterKey])
         throw new Error('This member has no KQM build to compare.')
+      // (or one of its weapons at a refinement its rankings show for comparison only)
       if (
         !space.weapons.some(
-          (w) => w.key === weapon.key && w.refinement === weapon.refinement
+          (w) =>
+            w.key === weapon.key &&
+            (w.refinement === weapon.refinement ||
+              kqmCompareRefinements(w.key, runSettings.kqm).includes(
+                weapon.refinement
+              ))
         )
       )
         throw new Error('This weapon is not allowed by the run settings.')

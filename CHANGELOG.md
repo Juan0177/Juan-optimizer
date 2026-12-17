@@ -4,6 +4,58 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.7) (2026-12-17)
+
+### Fixed
+
+- Anastasya and Danica now show their in-game character cards, namecards and side icons instead of pre-release art.
+
+## [v1.95.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.6) (2026-12-17)
+
+### Fixed
+
+- Timeline: a moment's details list every buff in effect then, including what a constellation or another passive adds to a buff, and the buffs the hit there takes on its own (marked "This hit").
+
+## [v1.95.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.5) (2026-12-17)
+
+### Improved
+
+- Team investment comparison: the share picture uses the site's current colours instead of gold.
+
+### Fixed
+
+- Team investment comparison: a higher cost no longer shows a weaker team than the cost below it. Near the top of the chart, a cost could drop to a lower constellation (up to 12% less DPS) before climbing back.
+
+## [v1.95.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.4) (2026-12-17)
+
+### Improved
+
+- Team optimize: hovering a changed artifact now shows where the piece it replaces goes: to a teammate, or unused in this team.
+- Team optimize: a result says "Gear changed" when the artifacts or weapons it used were edited, removed or swapped since the run (equipping the result, or undoing that, doesn't count), and pieces from a saved build are labelled "Current build" instead of "Equipped".
+
+### Fixed
+
+- Team optimize no longer finishes with a member on a weaker artifact while a better one for them sits unused: every result now gets a last check against all of each member's artifacts.
+- Diona's held Elemental Skill now hits at its in-game time.
+
+## [v1.95.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.3) (2026-12-17)
+
+### Fixed
+
+- Searching characters for Aether or Lumine now finds the Traveler, whichever one you picked.
+
+## [v1.95.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.2) (2026-12-17)
+
+### Fixed
+
+- KQM: picking a weapon at a refinement that is only shown for comparison (such as a Battle Pass weapon at R1 when builds use R5) no longer fails with "This weapon is not allowed by the run settings".
+
+## [v1.95.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.1) (2026-12-17)
+
+### Fixed
+
+- Anastasya's frames are updated to match the live game: her Blessing of Honor dash, Blessed Spear N3, hold Skill hit, both Bursts, Palestar Edict: Doom's third strike and Triumph.
+
 ## [v1.95.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.0) (2026-12-16)
 
 ### New

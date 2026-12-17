@@ -39,6 +39,8 @@ export interface InvestmentEval {
   /** Who misses a requirement */
   unmetMembers?: CharacterKey[]
   point?: ConsPoint
+  /** The members' builds it found (KQM), so a state one step above can start from them */
+  builds?: ConsPoint['builds']
 }
 
 /** A ranked investment path at a specific pull budget */
@@ -193,7 +195,11 @@ export async function planInvestments({
   most?: number
   /** How many evaluations to run in parallel (typically `kqmInvestmentConcurrency()`) */
   concurrency?: number
-  evaluate: (state: InvestmentState) => Promise<InvestmentEval | undefined>
+  /** `from`: a state one step below, whose builds the evaluation starts from */
+  evaluate: (
+    state: InvestmentState,
+    from?: InvestmentState
+  ) => Promise<InvestmentEval | undefined>
   /** Reusable evaluation cache keyed by `investmentStateKey(state)` */
   cache?: Map<string, InvestmentEval>
   isCancelled?: () => boolean
@@ -376,6 +382,18 @@ export async function planInvestments({
   const bestByCost: InvestmentPath[] = [basePath]
   const allocationCounts = investmentAllocationCounts(consRoom, sigRoom, budget)
   let frontier: InvestmentState[] = [basePath]
+  let lastBest: InvestmentPath = basePath
+  /** Every state one pull above `state` within the members' room */
+  const stepsUp = ({ cons, sig }: InvestmentState) => {
+    const out: InvestmentState[] = []
+    for (let i = 0; i < n; i++) {
+      if (cons[i] - baseCons[i] < consRoom[i])
+        out.push({ cons: cons.map((c, j) => (j === i ? c + 1 : c)), sig })
+      if (sig[i] - baseSig[i] < sigRoom[i])
+        out.push({ cons, sig: sig.map((r, j) => (j === i ? r + 1 : r)) })
+    }
+    return out
+  }
   const statesAt = (cost: number): InvestmentState[] => {
     if (
       most === Number.POSITIVE_INFINITY ||
@@ -390,13 +408,7 @@ export async function planInvestments({
     const next = new Map<string, InvestmentState>()
     const add = (state: InvestmentState) =>
       next.set(investmentStateKey(state), state)
-    for (const { cons, sig } of frontier)
-      for (let i = 0; i < n; i++) {
-        if (cons[i] - baseCons[i] < consRoom[i])
-          add({ cons: cons.map((c, j) => (j === i ? c + 1 : c)), sig })
-        if (sig[i] - baseSig[i] < sigRoom[i])
-          add({ cons, sig: sig.map((r, j) => (j === i ? r + 1 : r)) })
-      }
+    for (const state of frontier) for (const up of stepsUp(state)) add(up)
     return [...next.values()]
   }
 
@@ -491,6 +503,53 @@ export async function planInvestments({
       evaluated.sort(byOrder)
     }
 
+    // A cost one above the best below can repeat it with one more pull. When nothing measured
+    // here does as well (the estimates passed those steps over, or a search found weaker builds
+    // for them), measure the steps up from that best, starting from its builds, closest first.
+    const atLeast = (a: InvestmentPath, b: InvestmentPath) =>
+      !!a.unmet === !!b.unmet ? a.dps >= b.dps : !a.unmet
+    if (
+      cost > 1 &&
+      lastBest.cost === cost - 1 &&
+      !(evaluated[0] && atLeast(evaluated[0], lastBest))
+    ) {
+      const from = lastBest
+      const steps = stepsUp(from)
+        .map((state) => {
+          const key = investmentStateKey(state)
+          const seen = evaluated.find((p) => investmentStateKey(p) === key)
+          return { state, key, rank: seen?.dps ?? estimate(state) ?? 0 }
+        })
+        .sort((a, b) => b.rank - a.rank || tie(a.key, b.key))
+      for (let i = 0; i < steps.length; i += workers) {
+        if (isCancelled()) return undefined
+        const wave = steps.slice(i, i + workers)
+        const results = await Promise.all(
+          wave.map(({ state }) => evaluate(state, from))
+        )
+        if (isCancelled()) return undefined
+        let reached = false
+        for (const [j, { state, key }] of wave.entries()) {
+          const ev = results[j]
+          if (!ev) continue
+          const path = toPath(state, cost, ev)
+          const at = evaluated.findIndex((p) => investmentStateKey(p) === key)
+          if (at >= 0 && !atLeast(path, evaluated[at])) continue
+          if (at >= 0) evaluated[at] = path
+          else evaluated.push(path)
+          const known = byCost[cost].findIndex(
+            (k) => investmentStateKey(k.state) === key
+          )
+          if (known >= 0) byCost[cost][known] = { state, ev }
+          else byCost[cost].push({ state, ev })
+          cache.set(key, ev)
+          if (atLeast(path, from)) reached = true
+        }
+        evaluated.sort(byOrder)
+        if (reached) break
+      }
+    }
+
     if (
       most !== Number.POSITIVE_INFINITY &&
       allocationCounts[cost + 1] > EXHAUSTIVE_ALLOCATIONS
@@ -523,7 +582,10 @@ export async function planInvestments({
     }
     const top = evaluated.slice(0, topK)
     byBudget[cost] = top
-    if (top[0]) bestByCost.push(top[0])
+    if (top[0]) {
+      bestByCost.push(top[0])
+      lastBest = top[0]
+    }
     if (onPartial && cost < budget && !isCancelled()) {
       onPartial({
         base: basePath,

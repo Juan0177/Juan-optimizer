@@ -23,7 +23,11 @@ import {
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOpt,
+  TeamOptSavedRun,
+} from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
@@ -41,6 +45,7 @@ import { useTranslation } from 'react-i18next'
 import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey } from './rotationStore'
+import { captureRunGear, useRunGear } from './runGear'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
 import { damageInputsKey, inventoryRequirementsKey } from './useTeamOpt'
 
@@ -58,6 +63,7 @@ export type TeamOptRunState =
       result: TeamOptResult
       roster?: string
       requirementsKey?: string
+      gearKey?: string
       /** The members' levels, talents and switches it was found with (`damageInputsKey`) */
       inputsKey?: string
       seconds: number
@@ -102,11 +108,13 @@ const remember = (key: string, state: TeamOptRunState) => {
 function inventoryResultFits(
   database: ArtCharDatabase,
   teamId: string,
-  result: {
-    builds: Record<string, Record<string, string | undefined>>
-    weapons: Record<string, string>
-  },
-  roster: string | undefined
+  {
+    result,
+    roster,
+    gearKey,
+  }: Pick<TeamOptSavedRun, 'roster' | 'gearKey'> & {
+    result: Pick<TeamOptSavedRun['result'], 'builds' | 'weapons'>
+  }
 ) {
   // (a run's builds: its members not on a theorycraft build, which it keeps as they are)
   const members = teamOptMembers(database, teamId)
@@ -115,17 +123,17 @@ function inventoryResultFits(
   return (
     sameBuildRoster(result.builds, members) &&
     (roster === undefined || roster === teamRoster(database, teamId)) &&
-    Object.values(result.builds).every((build) =>
-      Object.values(build).every((id) => !id || database.arts.get(id))
-    ) &&
-    Object.values(result.weapons).every((id) => !id || database.weapons.get(id))
+    (gearKey !== undefined ||
+      (Object.values(result.builds).every((build) =>
+        Object.values(build).every((id) => !id || database.arts.get(id))
+      ) &&
+        Object.values(result.weapons).every(
+          (id) => !id || database.weapons.get(id)
+        )))
   )
 }
 
-/**
- * A team's saved last result (see `database.teamOptResults`), when it still fits the team: the
- * same members, and every artifact and weapon still there. One that no longer fits is forgotten.
- */
+// Fingerprinted runs can explain missing gear. Older runs still require every piece.
 function savedRun(
   database: ArtCharDatabase,
   teamId: string
@@ -136,7 +144,7 @@ function savedRun(
       database.teamOptResults.setRun(teamId, undefined)
     return undefined
   }
-  if (!inventoryResultFits(database, teamId, saved.result, saved.roster)) {
+  if (!inventoryResultFits(database, teamId, saved)) {
     database.teamOptResults.setRun(teamId, undefined)
     return undefined
   }
@@ -144,6 +152,7 @@ function savedRun(
     result,
     roster,
     requirementsKey,
+    gearKey,
     inputsKey,
     rotationKey,
     seconds,
@@ -160,6 +169,7 @@ function savedRun(
     savedAt,
     roster,
     requirementsKey,
+    gearKey,
     inputsKey,
     rotationKey,
     rankingBonusStats: (result as unknown as TeamOptResult).rankingBonusStats,
@@ -170,10 +180,7 @@ function savedRun(
 function lastRun(database: ArtCharDatabase, teamId: string): TeamOptRunState {
   const key = teamRunKey(database, teamId)
   const cached = lastRuns.get(key)
-  if (
-    cached?.type === 'done' &&
-    !inventoryResultFits(database, teamId, cached.result, cached.roster)
-  )
+  if (cached?.type === 'done' && !inventoryResultFits(database, teamId, cached))
     lastRuns.delete(key)
   if (!lastRuns.has(key)) {
     const saved = savedRun(database, teamId)
@@ -192,6 +199,7 @@ const sessions = new Map<
     maxWorkers: number
     inputsKey: string
     requirementsKey: string
+    gearKey?: string
     session: Promise<TeamOptSession | undefined>
   }
 >()
@@ -230,6 +238,7 @@ export function useTeamOptRun(teamId: string) {
           seconds: next.seconds,
           roster: next.roster,
           requirementsKey: next.requirementsKey,
+          gearKey: next.gearKey,
           inputsKey: next.inputsKey,
           rotationKey: next.rotationKey,
           sensitivity:
@@ -267,6 +276,11 @@ export function useTeamOptRun(teamId: string) {
       [database, teamId]
     ),
     () => damageInputsKey(database, teamId)
+  )
+  const { gearKey, gearChanged } = useRunGear(
+    database,
+    teamId,
+    state.type === 'done' ? state : undefined
   )
   // A roster edit cancels the active job and rechecks the cached result.
   useEffect(
@@ -347,6 +361,7 @@ export function useTeamOptRun(teamId: string) {
         const teamOpt = team?.teamOpt ?? initTeamOpt()
         const requirementsKey = inventoryRequirementsKey(database, teamId)
         const inputsKey = damageInputsKey(database, teamId)
+        const runGear = captureRunGear(database, teamId)
         const enemy = team && runEnemyOf(team)
         const show = (
           next: TeamOptRunState & { type: 'done' },
@@ -430,6 +445,7 @@ export function useTeamOptRun(teamId: string) {
                 type: 'done',
                 roster,
                 requirementsKey,
+                gearKey: runGear(result),
                 inputsKey,
                 rotationKey:
                   rotation &&
@@ -555,6 +571,7 @@ export function useTeamOptRun(teamId: string) {
         cached.gender === gender &&
         cached.maxWorkers === maxWorkers &&
         cached.inputsKey === inputsKey &&
+        cached.gearKey === gearKey &&
         cached.requirementsKey === requirementsKey
       )
         return cached.session
@@ -574,6 +591,7 @@ export function useTeamOptRun(teamId: string) {
         builds,
         weapons: run.result.weapons,
         inputsKey,
+        gearKey,
         requirementsKey,
         gender,
         maxWorkers,
@@ -582,7 +600,16 @@ export function useTeamOptRun(teamId: string) {
       if (sessions.size > 3) sessions.delete(sessions.keys().next().value!)
       return session
     },
-    [database, teamId, gender, maxWorkers, key, inputsKey, requirementsKey]
+    [
+      database,
+      teamId,
+      gender,
+      maxWorkers,
+      key,
+      inputsKey,
+      gearKey,
+      requirementsKey,
+    ]
   )
 
   const rankEquipment = useCallback(
@@ -723,6 +750,8 @@ export function useTeamOptRun(teamId: string) {
     cancel,
     clear,
     requirementsKey,
+    gearKey,
+    gearChanged,
     inputsKey,
     sessionOf,
     rankEquipment,
