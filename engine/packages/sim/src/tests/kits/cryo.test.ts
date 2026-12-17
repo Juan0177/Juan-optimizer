@@ -442,6 +442,95 @@ describe('Ganyu Cons', () => {
   })
 })
 
+describe('Ganyu aimed shot at the ground', () => {
+  const sim = (
+    text: string,
+    members: CharacterKey[] = ['Ganyu'],
+    cons: Cons = { Ganyu: 1 }
+  ) => play(text, members, { cons })
+  const charged = (text: string, cons?: Cons) =>
+    sim(text, ['Ganyu'], cons).hits.filter((h) => h.tag === 'charged')
+  const energy = (s: ReturnType<typeof sim>) =>
+    s.hits
+      .filter((h) => h.path.join('.').startsWith('_marker.flatEnergy'))
+      .map((h) => h.t)
+  const c1 = (s: ReturnType<typeof sim>) =>
+    s.buffWindows
+      .filter((w) => w.path.join('.') === 'Ganyu.C1')
+      .map((w) => [w.start, w.end])
+
+  it('CA[ground]: only the bloom hits, when it would anyway', () => {
+    const plain = charged('Ganyu CA W8')
+    const ground = charged('Ganyu CA[ground] W8')
+    expect(plain.map((h) => h.label)).toEqual([
+      'Frostflake Arrow',
+      'Frostflake Arrow Bloom',
+    ])
+    expect(ground.map((h) => [h.label, h.t])).toEqual([
+      ['Frostflake Arrow Bloom', plain[1].t],
+    ])
+    // (the same frames: the shot is aimed and loosed as any other)
+    expect(sim('Ganyu CA[ground] W8').actions[0].frames).toBe(
+      sim('Ganyu CA W8').actions[0].frames
+    )
+  })
+
+  it('C1: its Energy and Cryo RES shred come with the bloom, the hit that lands', () => {
+    const plain = sim('Ganyu CA W8')
+    const ground = sim('Ganyu CA[ground] W8')
+    expect(energy(plain)).toEqual([113])
+    expect(energy(ground)).toEqual([131])
+    expect(c1(ground)).toEqual([[131, 131 + 360]])
+    const bloom = ground.hits.find((h) => h.label === 'Frostflake Arrow Bloom')!
+    // (the shred is from after the hit that applies it)
+    expect(
+      bloom.states?.find((x) => x.path.join('.') === 'Ganyu.C1')?.value
+    ).toBe('')
+  })
+
+  it('leaves the Pyro aura to the bloom: it melts instead of the arrow', () => {
+    const reactions = (text: string) =>
+      sim(text, ['Ganyu', 'Bennett'], {})
+        .hits.filter((h) => h.characterKey === 'Ganyu' && h.tag === 'charged')
+        .map((h) => [h.label, h.reaction ?? ''])
+    expect(reactions('Bennett E -> Ganyu CA[ground] W3')).toEqual([
+      ['Frostflake Arrow Bloom', 'melt'],
+    ])
+    expect(reactions('Bennett E -> Ganyu CA W3')[0]).toEqual([
+      'Frostflake Arrow',
+      'melt',
+    ])
+  })
+
+  it('C6: the uncharged shot after an Ice Lotus at the ground is its bloom alone', () => {
+    const s = sim('Ganyu E CA[ground] W8', ['Ganyu'], { Ganyu: 6 })
+    const ca = s.actions.find((a) => a.text === 'CA[ground]')!
+    expect(
+      s.hits
+        .filter((h) => h.tag === 'charged')
+        .map((h) => [h.label, h.t - ca.start])
+    ).toEqual([['Frostflake Arrow Bloom', 131 - 83]])
+  })
+
+  it('Accord, 1 Cryo: a shot at the ground by an Ice Lotus is the 300% bloom alone, with C1', () => {
+    const s = sim('Ganyu E CA[ground] W8', ['Ganyu', 'Yelan'])
+    const hits = s.hits.filter((h) => h.tag === 'charged')
+    expect(hits.map((h) => [h.path.join('.'), h.t])).toEqual([
+      ['lockedPassive.lotusBloom', 28 + 131],
+    ])
+    expect(c1(s)).toEqual([[28 + 131, 28 + 131 + 360]])
+    expect(energy(s)).toEqual([28 + 131])
+  })
+
+  it('a weak point is the arrow’s: CA[weakspot] marks it, a shot at the ground has none', () => {
+    const [arrow, bloom] = charged('Ganyu CA[weakspot] W8')
+    expect([!!arrow.weakspot, !!bloom.weakspot]).toEqual([true, false])
+    expect(
+      charged('Ganyu CA[ground][weakspot] W8').some((h) => h.weakspot)
+    ).toBe(false)
+  })
+})
+
 describe('Ganyu Enlightened (7.4 beta)', () => {
   const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
     play(text, members, { cons })

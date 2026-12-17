@@ -51,7 +51,7 @@ const SIGNED = /(?:^|[^\p{L}])(?:wk|w|out)$/iu
 const REPEAT_GLUED = /(\d+)(?=[a-z])/iy
 /** "[movement=4]", "[recast]" and the like, written where no action is before it */
 const SETTING_ONLY =
-  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|collision|short|pyro|hydro|electro|cryo)\s*$|[a-z_]+\s*=)/i
+  /^\s*(?:(?:recast|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo)\s*$|[a-z_]+\s*=)/i
 
 /** Closing `"` of a double-quoted string at `at` on the same line (-1: unclosed) */
 export function quoteEnd(s: string, at: number) {

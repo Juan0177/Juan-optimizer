@@ -156,6 +156,13 @@ export function teamQuickTokens(
         'Mavuika: C3F spins 3 times then finisher; C2D spins 2 times then dash'
       )
     )
+  if (has('Ganyu'))
+    caNotes.push(
+      t(
+        'teamOpt.writer.token.caGanyu',
+        'Ganyu: CA[ground] shoots the Frostflake Arrow at the ground, so only its bloom hits'
+      )
+    )
   if (has('Arlecchino'))
     caNotes.push(
       t(
@@ -338,6 +345,16 @@ export function teamQuickTokens(
             'teamOpt.writer.syntax.beams',
             'Sandrone: release after 2 condensed beams (3 by default, up to 6 from C1)'
           ),
+    })
+  if (has('Ganyu'))
+    tokens.push({
+      text: 'CA[ground]',
+      key: 'ganyuGround',
+      characterKey: 'Ganyu',
+      label: t(
+        'teamOpt.writer.syntax.ground',
+        'Ganyu: shoot the Frostflake Arrow at the ground next to the opponent. The arrow misses and only its bloom hits, so the arrow’s Cryo leaves the aura alone (Melt teams)'
+      ),
     })
   if (has('Arlecchino'))
     tokens.push({
@@ -551,6 +568,15 @@ export function teamSyntaxRows(
             'teamOpt.writer.syntax.beams',
             'Sandrone: release after 2 condensed beams (3 by default, up to 6 from C1)'
           ),
+    })
+  if (has('Ganyu'))
+    teamRows.push({
+      code: 'CA[ground]',
+      characterKey: 'Ganyu',
+      meaning: t(
+        'teamOpt.writer.syntax.ground',
+        'Ganyu: shoot the Frostflake Arrow at the ground next to the opponent. The arrow misses and only its bloom hits, so the arrow’s Cryo leaves the aura alone (Melt teams)'
+      ),
     })
   if (has('Arlecchino'))
     teamRows.push({

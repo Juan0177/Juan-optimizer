@@ -178,17 +178,20 @@ export const kit = defineKit({
         s.a1Until = snap + 5 * 60
         // C1: 2 Energy as the arrow (or its Bloom) hits
         if (ctx.constellation('Ganyu') >= 1)
-          flatEnergy(ctx, 113 - skip, 2, 'Ganyu C1')
-        ctx.hit(113 - skip, {
-          path: ['charged', 'frostflake'],
-          tag: 'charged',
-          element: 'cryo',
-          applies: true,
-          icd: 'none',
-          travel: 10,
-          label: 'Frostflake Arrow',
-          ...(c6States && { states: c6States }),
-        })
+          flatEnergy(ctx, (action.ground ? 131 : 113) - skip, 2, 'Ganyu C1')
+        // (CA[ground]: the arrow lands by the opponent, so only its bloom hits)
+        if (!action.ground)
+          ctx.hit(113 - skip, {
+            path: ['charged', 'frostflake'],
+            tag: 'charged',
+            element: 'cryo',
+            applies: true,
+            icd: 'none',
+            travel: 10,
+            label: 'Frostflake Arrow',
+            ...(action.weakspot && { weakspot: true }),
+            ...(c6States && { states: c6States }),
+          })
         ctx.hit(131 - skip, {
           path: lotus
             ? ['lockedPassive', 'lotusBloom']
@@ -372,10 +375,12 @@ export const kit = defineKit({
   },
   onHit(ctx, _s: GanyuState, hit) {
     // C1: a Frostflake Arrow or its Bloom lowers the enemy's Cryo RES by 15% for 6 s upon hit (the
-    // game text; gcsim's 300 frames are 5 s), from after the hit that applies it
+    // game text; gcsim's 300 frames are 5 s), from after the hit that applies it. The Ice Lotus's
+    // 300% bloom is the arrow's Bloom too (the only hit of a CA[ground] that consumes a Lotus)
     if (
       hit.characterKey !== 'Ganyu' ||
-      hit.path[0] !== 'charged' ||
+      (hit.path[0] !== 'charged' &&
+        hit.path.join('.') !== 'lockedPassive.lotusBloom') ||
       ctx.constellation('Ganyu') < 1
     )
       return
