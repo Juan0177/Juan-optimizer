@@ -159,6 +159,13 @@ describe('7.4 beta kits as the game files apply them', () => {
       const plain = hit(t, who, [...path], enlightened)
       const both = hit(t, who, [...path], [...c4, ...enlightened])
       expect(both.stat('all_dmg_') - plain.stat('all_dmg_')).toBeCloseTo(0.5, 9)
+      const plainBonus = keys.reduce((sum, key) => sum + plain.stat(key), 0)
+      expect(both.dmg / plain.dmg).toBeCloseTo(
+        (1 + plainBonus + 0.5) / (1 + plainBonus),
+        9
+      )
+      expect(live.stat('enemyDmgTaken_')).toBe(0)
+      expect(both.stat('enemyDmgTaken_')).toBe(0)
     }
   })
 })

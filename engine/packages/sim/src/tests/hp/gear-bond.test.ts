@@ -193,6 +193,41 @@ describe('Flowing Purity', () => {
   })
 })
 
+describe('Finale of the Deep and Flowing Purity candidates with HP untracked', () => {
+  // (no drain in the team: the run plays without the team's stats, so no heal marker)
+  const untracked = (weapon: string, path: string) =>
+    windows(
+      play('Xiangling E -> Bennett E W1', ['Xiangling', 'Bennett'], {
+        kits: {
+          Xiangling: kit('Xiangling', {}),
+          Bennett: kit('Bennett', {
+            skill: [
+              [
+                0,
+                (c) =>
+                  c.hit(0, {
+                    path: ['_heal', 'skill', 'heal'],
+                    tag: 'other',
+                    element: 'pyro',
+                    label: 'heal',
+                    healTargets: ['Xiangling'],
+                  }),
+              ],
+            ],
+          }),
+        },
+        gear: {
+          Xiangling: { weapon: 'DullBlade', candidates: { weapons: [weapon] } },
+        },
+      }),
+      path
+    ).map((w) => w[0])
+  it('the first heal hit on the holder after its Skill clears its own Bond', () => {
+    expect(untracked('FinaleOfTheDeep', 'FinaleOfTheDeep.bond')).toEqual(['on'])
+    expect(untracked('FlowingPurity', 'FlowingPurity.bond')).toEqual(['on'])
+  })
+})
+
 describe('Silvershower Heartstrings', () => {
   it('a Remedy stack from Bond gains only: a heal clearing it is none', () => {
     const sim = run(

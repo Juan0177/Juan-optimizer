@@ -245,7 +245,7 @@ export const sword3: WeaponModule[] = [
     // per 10 s, and that Skill's Bond of Life (25% Max HP, the core's); once its Bond is cleared,
     // flat ATK for 15 s on its clock from the Bond cleared since it grew from 0 (its share of Max
     // HP: the formula's state, capped there). A candidate (not worn) has no Bond of its own: the
-    // first heal after its Skill counts as clearing its 25%.
+    // first heal after its Skill counts as clearing its 25% (a heal hit on it when HP is untracked).
     weapon: 'FinaleOfTheDeep',
     timed: [
       {
@@ -255,7 +255,7 @@ export const sword3: WeaponModule[] = [
         icd: 600,
       },
     ],
-    custom: ({ members, holds, wears, window }) => {
+    custom: ({ members, holds, wears, window, onFieldAt }) => {
       const path = ['FinaleOfTheDeep', 'bond']
       const holders = members.filter(holds)
       const icdUntil = new Map<CharacterKey, number>()
@@ -284,6 +284,11 @@ export const sword3: WeaponModule[] = [
           else owed.add(actor)
         },
         onHit(ctx, hit) {
+          if (!ctx.healthTracked && hit.path[0] === '_heal') {
+            for (const k of healedBy(hit, members, onFieldAt(hit.t)))
+              if (owed.delete(k)) cleared(ctx, k, 'on')
+            return
+          }
           const k = hit.characterKey
           if (!holders.includes(k) || hit.path[0] !== '_marker') return
           if (hit.path[1] === 'healed' && owed.delete(k)) cleared(ctx, k, 'on')
