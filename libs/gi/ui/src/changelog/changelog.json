@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.97.0",
+    "date": "2026-12-17",
+    "new": [
+      "Rotation writer: Furina's high plunge (HP), low plunge (LP) and the collision hit on the way down ([collision]) are now played with Xianyun, as they are for Xiao, Hu Tao and Diluc. Her plunges also count as blunt hits now."
+    ]
+  },
+  {
     "version": "1.96.2",
     "date": "2026-12-17",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.97.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.0) (2026-12-17)
+
+### New
+
+- Rotation writer: Furina's high plunge (HP), low plunge (LP) and the collision hit on the way down ([collision]) are now played with Xianyun, as they are for Xiao, Hu Tao and Diluc. Her plunges also count as blunt hits now.
+
 ## [v1.96.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.2) (2026-12-17)
 
 ### Fixed
