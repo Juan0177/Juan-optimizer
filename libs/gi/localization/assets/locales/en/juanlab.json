@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-17",
+        "title": "Update to Stellar Optimizer 1.96.0",
+        "summary": "Stellar Optimizer 1.96.0 arrives (from 1.95.9): in the rotation writer Ganyu can shoot her Frostflake Arrow at the ground with CA[ground], Team optimize finishes much sooner for teams that read the team's stats, and several fixes for Ganyu.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Rotation writer**: CA[ground] shoots Ganyu's Frostflake Arrow at the ground next to the opponent, so only its bloom hits. In Melt teams the bloom then melts the Pyro aura the arrow would have taken; her C1 Energy and Cryo RES shred come with the bloom."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize**: runs finish much sooner for teams whose rotation reads the team's stats (Vodyanitsa's teams among them), instead of sitting on \"exchanges between members\" for minutes after the last round."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ganyu**: her C4 adds to DMG Bonus again, as in the game, instead of counting as a separate damage multiplier.",
+              "**Ganyu**: CA[weakspot] counts as a weak-point hit, so Prototype Crescent's passive triggers.",
+              "**7.4 beta**: Enlightened Ganyu's Ice Lotus bloom refreshes her C1 Cryo RES shred like her other blooms.",
+              "**Team optimize**: Finale of the Deep and Flowing Purity, tried as weapons for a member, get their bonus from a healer's heals even in teams where nobody loses HP."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new rotation writer texts are in Italian (2 new)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-17",
         "title": "Update to Stellar Optimizer 1.95.8",
         "summary": "Stellar Optimizer 1.95.8 arrives: in Team optimize, equipping a result no longer marks it out of date after a reload, and a greyed-out Equip button says why.",
         "sections": [

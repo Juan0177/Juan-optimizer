@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-17",
+        "title": "Aggiornamento a Stellar Optimizer 1.96.0",
+        "summary": "Arriva Stellar Optimizer 1.96.0 (dalla 1.95.9): nello scrittore di rotazioni Ganyu può tirare la Freccia Fiocco di ghiaccio a terra con CA[ground], Ottimizza squadra finisce molto prima con le squadre che leggono le statistiche della squadra, e diverse correzioni per Ganyu.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Scrittore di rotazioni**: CA[ground] tira la Freccia Fiocco di ghiaccio di Ganyu a terra vicino all'avversario, così colpisce solo la fioritura. Nelle squadre Fusione la fioritura scioglie l'aura Pyro che la freccia avrebbe consumato; l'Energia e la riduzione della RES Cryo della sua C1 arrivano con la fioritura."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: le esecuzioni finiscono molto prima per le squadre la cui rotazione legge le statistiche della squadra (tra cui quelle con Vodyanitsa), invece di restare per minuti su «scambi tra i membri» dopo l'ultimo giro."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ganyu**: la C4 torna a sommarsi al Bonus DAN, come nel gioco, invece di contare come un moltiplicatore di danno a parte.",
+              "**Ganyu**: CA[weakspot] conta come colpo sul punto debole, quindi la passiva del Prototipo di mezzaluna si attiva.",
+              "**Beta 7.4**: la fioritura del Loto di ghiaccio di Ganyu Illuminata rinnova la riduzione della RES Cryo della C1 come le altre fioriture.",
+              "**Ottimizza squadra**: Finale degli abissi e Corrente d'acqua pura, provate come armi di un membro, ricevono il bonus dalle cure di un guaritore anche nelle squadre dove nessuno perde PS."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi dello scrittore di rotazioni sono in italiano (2 nuovi)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-17",
         "title": "Aggiornamento a Stellar Optimizer 1.95.8",
         "summary": "Arriva Stellar Optimizer 1.95.8: in Ottimizza squadra equipaggiare un risultato non lo segna più come superato dopo un ricaricamento, e un pulsante Equipaggia disattivato spiega perché.",
         "sections": [

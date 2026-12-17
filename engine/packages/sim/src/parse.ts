@@ -28,6 +28,8 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *   CA[weakspot]  an aimed shot that hits a weak point (Prototype Crescent's passive)
  *   N3[movement=4]  after any action: the metres the active member moves with it, each normal attack
  *                of a string counted (gcsim's movement param; only Iansan's Scale uses it)
+ *   CA[ground]  Ganyu's Frostflake Arrow shot at the ground by the opponent: the arrow misses and
+ *                only its bloom hits (the arrow's Cryo leaves the aura alone)
  *   CA[cancel]  Arlecchino's Charged Attack cancelled early: she absorbs the Blood-Debt Directive
  *                and the attack never hits (gcsim's charge[early_cancel=1], also accepted)
  *   E[recast]  Fischl's Skill recalling Oz to her side while he is out, the Burst's Oz too (gcsim's
@@ -137,6 +139,8 @@ export interface RotationAction {
   cancel?: boolean
   /** Charged: an aimed shot at a weak point ("CA[weakspot]", gcsim's aim[weakspot=1]) */
   weakspot?: boolean
+  /** Charged: Ganyu's Frostflake Arrow shot at the ground ("CA[ground]"): only its bloom hits */
+  ground?: boolean
   /** Dash: the Sourcewater Droplets Hydro Traveler picks up ("D[pickup=2]"; none when absent) */
   pickup?: number
   /** Plunge: high or low ("HP", "LP"; a plain "P" is the kit's usual one) */

@@ -18,6 +18,13 @@ describe("the writer's codes (parser audit RP-62)", () => {
     const [code] = codes('Mizuki Q?/[OUT0.8 E]')
     expect(parseRotation(`Mizuki ${code}`, members).warnings).toEqual([])
   })
+  it('keeps Ganyu’s shot at the ground, read back the same', () => {
+    const ganyu: RotationMember[] = [{ characterKey: 'Ganyu', name: 'Ganyu' }]
+    const read = (text: string) =>
+      parseRotation(text, ganyu).steps.flatMap((s) => s.actions.map(actionCode))
+    expect(read('Ganyu CA[ground] CA')).toEqual(['CA[ground]', 'CA'])
+    expect(parseRotation('Ganyu CA[ground]', ganyu).warnings).toEqual([])
+  })
   it('keeps Gaming’s Man Chai walk back on his Burst and plunges', () => {
     const gaming: RotationMember[] = [
       { characterKey: 'Gaming', name: 'Gaming' },

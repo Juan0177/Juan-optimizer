@@ -251,6 +251,7 @@ function same(a: RotationAction, b: RotationAction) {
     'final',
     'cancel',
     'weakspot',
+    'ground',
     'height',
     'collision',
     'pickup',

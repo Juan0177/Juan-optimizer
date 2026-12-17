@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.96.0",
+    "date": "2026-12-17",
+    "new": [
+      "Rotation writer: CA[ground] shoots Ganyu's Frostflake Arrow at the ground next to the opponent, so only its bloom hits. In Melt teams the bloom then melts the Pyro aura the arrow would have taken. Her C1 Energy and Cryo RES shred come with the bloom."
+    ],
+    "fixed": [
+      "Ganyu's CA[weakspot] now counts as a weak-point hit, so Prototype Crescent's passive triggers.",
+      "7.4 beta: Enlightened Ganyu's Ice Lotus bloom refreshes her C1 Cryo RES shred like her other blooms."
+    ]
+  },
+  {
+    "version": "1.95.9",
+    "date": "2026-12-17",
+    "improved": [
+      "Team optimize: runs finish much faster for teams whose rotation reads the team's stats (Vodyanitsa's teams among them), instead of sitting on \"exchanges between members\" for minutes after the last round."
+    ],
+    "fixed": [
+      "Ganyu's C4 adds to DMG Bonus again, as in the game, instead of counting as a separate damage multiplier.",
+      "Finale of the Deep and Flowing Purity, tried as weapons for a member, now get their bonus from a healer's heals in teams where nobody loses HP."
+    ]
+  },
+  {
     "version": "1.95.8",
     "date": "2026-12-17",
     "improved": [

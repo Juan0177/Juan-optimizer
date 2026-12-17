@@ -144,9 +144,9 @@ const { cryo_dmg_: a4EleCryo_dmg_, ...a4Ele_dmg_ } = objKeyMap(
 const c4 = dm.constellation4
 /**
  * C4: opponents in Celestial Shower take more DMG (game files: their DMG reduction goes below zero,
- * its own multiplier on every hit and reaction, not DMG Bonus)
+ * which the damage formula takes in the same bracket as DMG Bonus)
  */
-export const c4_enemyDmgTaken_ = greaterEq(
+export const c4_dmg_ = greaterEq(
   input.constellation,
   4,
   sum(
@@ -181,7 +181,7 @@ export const c4_enemyDmgTaken_ = greaterEq(
       )
     )
   ),
-  { path: 'enemyDmgTaken_' }
+  { path: 'all_dmg_' }
 )
 
 export const [condBurstRampPath, condBurstRamp] = cond(key, 'burstRamp')
@@ -334,7 +334,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     premod: {
       ...a4Ele_dmg_,
       cryo_dmg_: sum(cryo_dmg_, a4EleCryo_dmg_),
-      enemyDmgTaken_: c4_enemyDmgTaken_,
+      all_dmg_: c4_dmg_,
       cryo_enemyRes_,
     },
   },
