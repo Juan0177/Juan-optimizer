@@ -8,7 +8,7 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 
 ### Fixed
 
-- Shimenawa's Reminiscence now takes the 15 Energy its 4-piece effect spends on each Skill: the ER calculator and the Energy timeline count it, for KQM's builds too.
+- KQM: Shimenawa's Reminiscence now takes the 15 Energy its 4-piece effect spends on each Skill from the ER its wearer needs.
 - Team optimize stops right away, naming the member, when no build of the pieces they may use fits their allowed sets (say, a 4-piece set whose pieces are below the run's artifact level). It used to run for minutes and then say a slot couldn't be filled.
 - Team optimize finishes much faster for teams whose rotation reads the team's stats (Hu Tao's among them): the last check after the rounds no longer replays every free piece, and the progress line says "checking free pieces" while it runs.
 

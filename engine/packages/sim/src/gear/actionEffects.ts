@@ -1,6 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { energyCalcData } from '../energyCalcData'
-import { flatEnergy } from '../kits/common'
 import type { RotationAction } from '../parse'
 import type { NormalStateStart, SimContext } from '../types'
 import { GLEAM_STATE } from './constants'
@@ -148,8 +147,9 @@ export function actionEffects(
     g.stack(actor, ['CrimsonWitchOfFlames', 'stack'], ctx.now, 600, 3)
   // Shimenawa's Reminiscence (kqmsim reminiscence.go): the wearer's Skill on the field (with 15
   // Energy to spend: assumed, as the sim keeps no Energy) gives Normal, Charged and Plunging DMG
-  // +50% for 10 s, not again while it lasts, and drains the 15 Energy 10 frames later. A
-  // candidate's drain is the ER calculator's, from the sets each build wears
+  // +50% for 10 s, not again while it lasts, and drains the 15 Energy 10 frames later: marked for
+  // the ER calculator, which takes it from a build wearing the 4 pieces (worn or a candidate alike,
+  // so a team's energy inputs don't move with its gear)
   if (
     action.kind === 'skill' &&
     g.opens(actor, 'ShimenawasReminiscence') &&
@@ -159,16 +159,13 @@ export function actionEffects(
     g.ready(`shimenawa.${actor}`, ctx.now, 600)
   ) {
     ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600)
-    if (g.wears(actor, 'ShimenawasReminiscence'))
-      flatEnergy(ctx, 10, -15, "Shimenawa's Reminiscence", { owner: actor })
-    else
-      ctx.hit(10, {
-        characterKey: actor,
-        path: ['_marker', 'candidateDrain', 'ShimenawasReminiscence'],
-        tag: 'other',
-        element: 'physical',
-        label: "Shimenawa's Reminiscence (a candidate's 15 Energy)",
-      })
+    ctx.hit(10, {
+      characterKey: actor,
+      path: ['_marker', 'setDrain', 'ShimenawasReminiscence'],
+      tag: 'other',
+      element: 'physical',
+      label: "Shimenawa's Reminiscence (15 Energy)",
+    })
   }
   // Martial Artist (gcsim): Normal and Charged Attack DMG +25% for 8 s after the Skill
   if (action.kind === 'skill' && g.opens(actor, 'MartialArtist'))

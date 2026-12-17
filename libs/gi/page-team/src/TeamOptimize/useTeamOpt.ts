@@ -64,10 +64,18 @@ export function teamOptRunKey(teamOpt: TeamOpt): string {
     ...rest
   } = teamOpt
   // (the Favonius CRIT chances follow the builds, saved again once a result's gear is equipped:
-  // the builds' changes are told apart, so equipping the result never outdates it)
-  if (rest.energyCalculator?.favoniusCrit) {
+  // the builds' changes are told apart, so equipping the result never outdates it; so do a
+  // member's Shimenawa triggers, the rotation's for whatever it wears)
+  if (rest.energyCalculator) {
     const { favoniusCrit: _fromBuilds, ...energyCalculator } =
       rest.energyCalculator
+    energyCalculator.members = Object.fromEntries(
+      Object.entries(energyCalculator.members ?? {}).map(([k, m]) => {
+        if (!m) return [k, m]
+        const { shimenawaProcs: _fromGear, ...member } = m
+        return [k, member]
+      })
+    )
     return sortedJson({ ...rest, energyCalculator })
   }
   return sortedJson(rest)

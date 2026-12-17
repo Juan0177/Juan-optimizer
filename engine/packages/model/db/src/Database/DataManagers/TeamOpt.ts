@@ -256,8 +256,8 @@ export interface TeamOptEnergyMember {
   /** The same for its Favonius triggers' particles, unless `favoniusCatchBy` is set by hand */
   favoniusCatchShares?: Partial<Record<CharacterKey, number>>
   /**
-   * Shimenawa's Reminiscence triggers a rotation the rotation played for it as a candidate set: a
-   * build wearing its 4 pieces loses 15 Energy with each (a worn one's are in `flatEnergy`)
+   * Shimenawa's Reminiscence triggers a rotation the written rotation played for the member, worn
+   * or a candidate set: a build wearing its 4 pieces loses 15 Energy with each
    */
   shimenawaProcs?: number
   /** Inputs set by hand: the written rotation no longer fills them in */

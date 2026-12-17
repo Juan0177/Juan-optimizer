@@ -24,10 +24,10 @@ import {
 import { filledWeaponTriggers } from './weaponTriggers'
 
 /**
- * Shimenawa's Reminiscence triggers a rotation that `key` played with it as a candidate set
- * (`_marker.candidateDrain`): its build's 15 Energy each when it wears the 4 pieces
+ * Shimenawa's Reminiscence triggers a rotation that `key` played with it open, worn or a candidate
+ * (`_marker.setDrain`): its build's 15 Energy each when it wears the 4 pieces
  */
-export function candidateDrains(
+export function setDrains(
   hits: readonly SimHit[],
   key: CharacterKey,
   inWindow: (t: number) => boolean,
@@ -36,7 +36,7 @@ export function candidateDrains(
   const n = hits.filter(
     (h) =>
       h.characterKey === key &&
-      h.path[1] === 'candidateDrain' &&
+      h.path[1] === 'setDrain' &&
       h.path[2] === 'ShimenawasReminiscence' &&
       inWindow(h.t)
   ).length
@@ -415,8 +415,7 @@ export function calculateEnergyRecharge(
           ? 6 * (settings.nightsoulBursts ?? 0)
           : 0
       sources.bonus = own.flatEnergy
-      // Shimenawa's Reminiscence (4 pieces): 15 Energy for each trigger the rotation played for it as a
-      // candidate (a worn set's drains are the rotation's flat Energy)
+      // Shimenawa's Reminiscence (4 pieces): 15 Energy for each trigger the rotation played
       const shimenawaEnergy =
         (sets?.[recipient]?.['ShimenawasReminiscence'] ?? 0) >= 4
           ? -15 * (own.shimenawaProcs ?? 0)
