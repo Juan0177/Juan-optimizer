@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.95.8",
+    "date": "2026-12-17",
+    "improved": [
+      "Team optimize: a greyed-out Equip button now says why when you hover it.",
+      "Team optimize: when Automatic ER can't be met, the message says how to set your own ER minimums instead (ER requirements: Manual in Optimize gear)."
+    ],
+    "fixed": [
+      "Team optimize: equipping a result no longer marks it out of date after a reload, so the result and its Equip button keep working."
+    ]
+  },
+  {
     "version": "1.95.7",
     "date": "2026-12-17",
     "fixed": [
