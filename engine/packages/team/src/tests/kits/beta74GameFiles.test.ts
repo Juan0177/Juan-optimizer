@@ -136,25 +136,29 @@ describe('7.4 beta kits as the game files apply them', () => {
     ).toBeCloseTo((1 + bonus + 0.75) / (1 + bonus), 9)
   })
 
-  it("Ganyu: C4's DMG taken is its own multiplier (live 25%, Enlightened 50%), not DMG Bonus", () => {
+  it("Ganyu: C4's DMG taken lowers the opponent's DMG reduction, so it adds to DMG Bonus (live 25%, Enlightened 50%)", () => {
     const t = team([
       { key: 'Ganyu', weapon: 'AmosBow', cons: 4 },
       { key: 'Rosaria', weapon: 'FavoniusLance' },
     ])
     const c4 = [st('Ganyu', 'C4', '5')]
     const enlightened = [st('Ganyu', 'lockEnlightened')]
-    for (const [who, path] of [
-      ['Ganyu', ['normal', '0']],
-      ['Rosaria', ['skill', 'hit1']],
+    for (const [who, path, ele] of [
+      ['Ganyu', ['normal', '0'], 'physical'],
+      ['Rosaria', ['skill', 'hit1'], 'cryo'],
     ] as const) {
+      const keys = ['all_dmg_', `${ele}_dmg_`, `${path[0]}_dmg_`]
       const base = hit(t, who, [...path], [])
       const live = hit(t, who, [...path], c4)
-      expect(live.dmg / base.dmg).toBeCloseTo(1.25, 9)
-      expect(live.stat('all_dmg_')).toBe(base.stat('all_dmg_'))
-      expect(
-        hit(t, who, [...path], [...c4, ...enlightened]).dmg /
-          hit(t, who, [...path], enlightened).dmg
-      ).toBeCloseTo(1.5, 9)
+      expect(live.stat('all_dmg_') - base.stat('all_dmg_')).toBeCloseTo(0.25, 9)
+      const bonus = keys.reduce((sum, key) => sum + base.stat(key), 0)
+      expect(live.dmg / base.dmg).toBeCloseTo(
+        (1 + bonus + 0.25) / (1 + bonus),
+        9
+      )
+      const plain = hit(t, who, [...path], enlightened)
+      const both = hit(t, who, [...path], [...c4, ...enlightened])
+      expect(both.stat('all_dmg_') - plain.stat('all_dmg_')).toBeCloseTo(0.5, 9)
     }
   })
 })
