@@ -104,6 +104,17 @@ describe('teamOptRunKey', () => {
     expect(teamOptRunKey(settings())).toBe(run)
   })
 
+  it('ignores a member’s Shimenawa triggers too, filled in again for whatever it wears', () => {
+    const run = teamOptRunKey(settings())
+    const triggers = (shimenawaProcs: number) => {
+      const s = settings()
+      s.energyCalculator.members.Vesna!.shimenawaProcs = shimenawaProcs
+      return teamOptRunKey(s)
+    }
+    expect(triggers(0)).toBe(run)
+    expect(triggers(2)).toBe(run)
+  })
+
   it('still changes with the rest of the ER calculator', () => {
     expect(teamOptRunKey(settings({ hit_1: 0.43 }, 2))).not.toBe(
       teamOptRunKey(settings({ hit_1: 0.43 }))

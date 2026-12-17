@@ -3,7 +3,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { defaultEnergyCalculator } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
-import { energyFromRotation } from '../rotationEnergy'
+import { energyFromRotation, withRotationEnergy } from '../rotationEnergy'
 
 const run = (
   text: string,
@@ -400,6 +400,81 @@ describe('flat Energy from constellations and passives', () => {
       12.5 * (0.4 + 0.6 * er),
       1
     )
+  })
+
+  it('Shimenawa’s Reminiscence: each trigger marks its 15 Energy 10 frames after the Skill, worn or a candidate alike, outside the flat Energy', () => {
+    const members: CharacterKey[] = ['HuTao', 'Xingqiu']
+    const play = (gear: object) =>
+      simulateRotation({
+        rotation: parseRotation(
+          'HuTao E N1 W1 -> Xingqiu E -> HuTao E N1 W1 E N1 W1',
+          members.map((characterKey) => ({ characterKey, name: characterKey }))
+        ),
+        members,
+        elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+        constellations: {},
+        gear: gear as never,
+        repeats: 1,
+        keep: 'all',
+      })
+    const drains = (sim: ReturnType<typeof play>) =>
+      sim.hits
+        .filter((h) => h.path[0] === '_marker' && h.path[1] === 'setDrain')
+        .map((h) => [h.t, h.characterKey])
+    const worn = play({ HuTao: { sets: { ShimenawasReminiscence: 4 } } })
+    const candidate = play({
+      HuTao: { candidates: { sets: ['ShimenawasReminiscence'] } },
+    })
+    const skills = worn.actions
+      .filter((a) => a.characterKey === 'HuTao' && a.text === 'E')
+      .map((a) => a.start)
+    // (each Skill: Hu Tao's 16 s cooldown keeps them past the set's 10 s)
+    expect(skills.length).toBe(3)
+    expect(drains(worn)).toEqual(skills.map((t) => [t + 10, 'HuTao']))
+    expect(drains(candidate)).toEqual(drains(worn))
+    expect(drains(play({}))).toEqual([])
+    const energy = (sim: ReturnType<typeof play>) =>
+      energyFromRotation(sim, members, 1).members.HuTao!
+    // (a team's energy inputs don't move with its gear: equipping a result keeps it current)
+    expect(energy(worn)).toEqual(energy(candidate))
+    expect(energy(worn).shimenawaProcs).toBe(3)
+    expect(energy(worn).flatEnergy).toBe(energy(play({})).flatEnergy)
+  })
+
+  it('the calculator: 15 per Shimenawa’s Reminiscence trigger, only from a build wearing its 4 pieces', () => {
+    const members: CharacterKey[] = ['HuTao', 'Xingqiu']
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'HuTao E N1 W1 -> Xingqiu E Q -> HuTao N2 W14',
+        members.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members,
+      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+      constellations: {},
+      gear: {
+        HuTao: { candidates: { sets: ['ShimenawasReminiscence'] } },
+      } as never,
+      repeats: 4,
+      keep: 'last2',
+    })
+    const energy = energyFromRotation(sim, members, 2)
+    expect(energy.members.HuTao!.shimenawaProcs).toBe(1)
+    expect(energy.members.Xingqiu!.shimenawaProcs).toBe(0)
+    const settings = withRotationEnergy(
+      defaultEnergyCalculator(members, 20),
+      members,
+      energy
+    )
+    const gear = (sets: Record<string, number>) =>
+      calculateEnergyRecharge(members, settings, {}, {}, { HuTao: sets })
+        .members.HuTao!.sources.gear
+    expect(gear({ ShimenawasReminiscence: 4 }) - gear({})).toBe(-15)
+    expect(gear({ ShimenawasReminiscence: 2 })).toBe(gear({}))
+    // (no sets given, as Team optimize asks: no drain)
+    expect(
+      calculateEnergyRecharge(members, settings, {}, {}).members.HuTao!.sources
+        .gear
+    ).toBe(gear({}))
   })
 
   it('the calculator: Scroll of the Hero of Cinder City’s 2 pieces give 6 per Nightsoul Burst', () => {

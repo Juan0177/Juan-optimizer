@@ -61,7 +61,7 @@ describe('rotationWriterHints', () => {
     const row = teamSyntaxRows(members, names, t).generalRows.find((r) =>
       r.code.includes('HP[collision]')
     )!
-    expect(row.meaning).toContain('Xiao, Hu Tao and Diluc')
+    expect(row.meaning).toContain('Xiao, Hu Tao, Diluc and Furina')
     const xiao = makeTeam(['Xiao'])
     for (const code of row.code.split(' · ')) {
       const read = parseRotation(`Xiao J ${code}`, xiao.names)
@@ -167,7 +167,7 @@ describe('rotationWriterHints', () => {
   it('omits entry, plunge, and unrelated kit tips on a standard team', () => {
     const { members, names } = makeTeam([
       'KamisatoAyaka',
-      'Furina',
+      'SangonomiyaKokomi',
       'Xingqiu',
       'Escoffier',
     ])

@@ -1,6 +1,7 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  airbornePlunge,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -376,10 +377,28 @@ function flipArkhe(c: SimContext, s: FurinaState) {
   }
 }
 
+/** Xianyun-assisted plunges (kqmsim plunge.go); the collision hit lands 6 frames before the low one */
+const PLUNGES = {
+  low: {
+    hitmark: 46,
+    poise: 100,
+    frames: 75,
+    into: { normal: 58, charged: 56, skill: 58, burst: 58, dash: 46, swap: 60 },
+  },
+  high: {
+    hitmark: 47,
+    poise: 150,
+    frames: 76,
+    into: { normal: 59, charged: 55, skill: 59, burst: 59, dash: 47, swap: 63 },
+  },
+} as const
+const PLUNGE_COLLISION = 40
+
 export const kit = defineKit({
   characterKey: 'Furina',
   element: 'hydro',
   source: `${GCSIM}/furina`,
+  plungeHeights: true,
   init: (): FurinaState => ({
     particles: new Map(),
     fanfare: 0,
@@ -648,29 +667,48 @@ export const kit = defineKit({
           },
         }
       case 'plunge': {
-        // gcsim's Low Plunge (the rotation's plunge has no high/low choice; collision not used);
-        // C6 is read at the cast
+        // kqmsim's Xianyun-assisted plunges, low and high (a plain P is the low one); after the
+        // airborne jump the high plunge starts later than the low. C6 is read at the cast: its
+        // Hydro and flat DMG on the collision hit too (Pneuma's extra only on the impact, the
+        // formula's), but only the impact counts as a C6 trigger
+        const high = action.height === 'high'
+        const p = PLUNGES[high ? 'high' : 'low']
+        const lead =
+          high &&
+          previous?.kind === 'jump' &&
+          ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+            ? airbornePlunge('sword', 'high') - airbornePlunge('sword', 'low')
+            : 0
         const c6 = c >= 6 && s.c6On
-        ctx.hit(46, {
-          path: ['plunging', 'low'],
+        const states =
+          c >= 6 ? { states: c6States(c6, s.arkhe === 'pneuma') } : {}
+        if (action.collision)
+          ctx.hit(lead + PLUNGE_COLLISION, {
+            path: ['plunging', 'dmg'],
+            tag: 'plunge',
+            element: c6 ? 'hydro' : 'physical',
+            icd: 'none',
+            label: 'Plunge Collision',
+            weight: action.collision,
+            ...states,
+          })
+        ctx.hit(lead + p.hitmark, {
+          path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
           element: c6 ? 'hydro' : 'physical',
           applies: true,
           icd: 'none',
-          label: 'Low Plunge',
-          ...(c >= 6 ? { states: c6States(c6, s.arkhe === 'pneuma') } : {}),
+          blunt: true,
+          poiseDamage: p.poise,
+          label: high ? 'High Plunge' : 'Low Plunge',
+          ...states,
         })
-        if (c6) ctx.at(46, (c2) => c6Trigger(c2, s))
+        if (c6) ctx.at(lead + p.hitmark, (c2) => c6Trigger(c2, s))
         return {
-          frames: 75,
-          framesInto: {
-            normal: 58,
-            charged: 56,
-            skill: 58,
-            burst: 58,
-            dash: 46,
-            swap: 60,
-          },
+          frames: lead + p.frames,
+          framesInto: Object.fromEntries(
+            Object.entries(p.into).map(([k, v]) => [k, lead + v])
+          ),
         }
       }
       case 'dash':

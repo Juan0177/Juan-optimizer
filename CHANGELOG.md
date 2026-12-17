@@ -4,6 +4,26 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.97.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.0) (2026-12-17)
+
+### New
+
+- Rotation writer: Furina's high plunge (HP), low plunge (LP) and the collision hit on the way down ([collision]) are now played with Xianyun, as they are for Xiao, Hu Tao and Diluc. Her plunges also count as blunt hits now.
+
+## [v1.96.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.2) (2026-12-17)
+
+### Fixed
+
+- Danica's frames are updated to match the live game: her Skill's Storm Anchor, her Normal Attacks with and without the Anchor, Will to Purge, her Burst and Will to Protect.
+
+## [v1.96.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.1) (2026-12-17)
+
+### Fixed
+
+- KQM: Shimenawa's Reminiscence now takes the 15 Energy its 4-piece effect spends on each Skill from the ER its wearer needs.
+- Team optimize stops right away, naming the member, when no build of the pieces they may use fits their allowed sets (say, a 4-piece set whose pieces are below the run's artifact level). It used to run for minutes and then say a slot couldn't be filled.
+- Team optimize finishes much faster for teams whose rotation reads the team's stats (Hu Tao's among them): the last check after the rounds no longer replays every free piece, and the progress line says "checking free pieces" while it runs.
+
 ## [v1.96.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.96.0) (2026-12-17)
 
 ### New

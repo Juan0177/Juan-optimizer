@@ -145,9 +145,11 @@ export function actionEffects(
   // last skill
   if (action.kind === 'skill' && g.opens(actor, 'CrimsonWitchOfFlames'))
     g.stack(actor, ['CrimsonWitchOfFlames', 'stack'], ctx.now, 600, 3)
-  // Shimenawa's Reminiscence (gcsim): the wearer's Skill on the field (with 15 Energy to
-  // spend: not modelled, assumed) gives Normal, Charged and Plunging DMG +50% for 10 s; not
-  // again while it lasts
+  // Shimenawa's Reminiscence (kqmsim reminiscence.go): the wearer's Skill on the field (with 15
+  // Energy to spend: assumed, as the sim keeps no Energy) gives Normal, Charged and Plunging DMG
+  // +50% for 10 s, not again while it lasts, and drains the 15 Energy 10 frames later: marked for
+  // the ER calculator, which takes it from a build wearing the 4 pieces (worn or a candidate alike,
+  // so a team's energy inputs don't move with its gear)
   if (
     action.kind === 'skill' &&
     g.opens(actor, 'ShimenawasReminiscence') &&
@@ -155,8 +157,16 @@ export function actionEffects(
     // (15 Energy to spend: none for a member whose Burst costs none, Skirk's, Mavuika's)
     energyCalcData[actor]?.burstCost !== 0 &&
     g.ready(`shimenawa.${actor}`, ctx.now, 600)
-  )
+  ) {
     ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600)
+    ctx.hit(10, {
+      characterKey: actor,
+      path: ['_marker', 'setDrain', 'ShimenawasReminiscence'],
+      tag: 'other',
+      element: 'physical',
+      label: "Shimenawa's Reminiscence (15 Energy)",
+    })
+  }
   // Martial Artist (gcsim): Normal and Charged Attack DMG +25% for 8 s after the Skill
   if (action.kind === 'skill' && g.opens(actor, 'MartialArtist'))
     ctx.buff(actor, ['MartialArtist', 'state'], 'on', 0, 480)

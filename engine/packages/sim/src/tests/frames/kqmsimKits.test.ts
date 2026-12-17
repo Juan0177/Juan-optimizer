@@ -78,8 +78,8 @@ describe('KQM-only character kits', () => {
       (a) => a.characterKey === 'Danica' && a.text === 'Q'
     )
     expect(entry).toBeTruthy()
-    // (Entry → Burst press 63 frames: footage and Lunaris runs)
-    expect(burst!.start).toBe(entry!.start + 63)
+    // (Entry → Burst press 47 frames: live 7.3, 59 after the swap less its 12)
+    expect(burst!.start).toBe(entry!.start + 47)
     expect(
       sim.hits.some((h) => h.label === 'Entry Skill (Stellar-Conduct)')
     ).toBe(true)
@@ -95,6 +95,32 @@ describe('KQM-only character kits', () => {
     expect(danica.warnings.join(' ')).not.toMatch(/not implemented/)
     const honor = run('Tsaritsa hE', ['Anastasya'])
     expect(honor.warnings.join(' ')).not.toMatch(/not implemented/)
+  })
+
+  it('Danica’s frames follow live 7.3 recordings', () => {
+    const at = (text: string, label: string, members = ['Danica']) =>
+      run(text, members as CharacterKey[])
+        .hits.filter((h) => h.characterKey === 'Danica' && h.label === label)
+        .map((h) => h.t)
+    expect(at('Danica E', 'Anchor Skill')).toEqual([23])
+    const anchor = run('Danica E N4 N4', ['Danica']).hits.filter((h) =>
+      h.label.startsWith('Anchor N')
+    )
+    expect(anchor.slice(0, 6).map((h) => h.t)).toEqual([
+      56, 94, 141, 166, 216, 280,
+    ])
+    const plain = run('Danica N4 N1', ['Danica']).hits.filter(
+      (h) => h.path[0] === 'normal'
+    )
+    expect(plain.map((h) => h.t)).toEqual([27, 72, 116, 144, 203, 275])
+    // (Will to Purge at 37, sped up by the A4 stack the first one gave)
+    expect(
+      at('Danica E N4 E N4 E', 'On-Field Skill E2 (Stellar-Conduct)')
+    ).toEqual([253, 498])
+    const swap = run('Danica Q -> Mitya E', ['Danica', 'Mitya']).actions.find(
+      (a) => a.characterKey === 'Mitya'
+    )
+    expect(swap!.start).toBe(113 + 12)
   })
 
   it('Mitya’s burst grants three prisms and his hold charged attack consumes them before the next action', () => {
