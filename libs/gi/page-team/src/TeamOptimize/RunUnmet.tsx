@@ -98,7 +98,7 @@ export function RequirementsUnmet({
           <Box sx={{ mt: 0.75 }}>
             {t(
               'teamOpt.run.automaticErShortfall',
-              'Automatic ER gets its target from the team’s ER calculator. It can change with the rotation and the team’s weapons.'
+              'Automatic ER gets its target from the team’s ER calculator: the rotation, each Burst’s cadence and the team’s weapons. To set your own minimums instead, switch ER requirements to Manual in Optimize gear.'
             )}
           </Box>
         )}

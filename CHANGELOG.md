@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.95.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.8) (2026-12-17)
+
+### Improved
+
+- Team optimize: a greyed-out Equip button now says why when you hover it.
+- Team optimize: when Automatic ER can't be met, the message says how to set your own ER minimums instead (ER requirements: Manual in Optimize gear).
+
+### Fixed
+
+- Team optimize: equipping a result no longer marks it out of date after a reload, so the result and its Equip button keep working.
+
 ## [v1.95.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.95.7) (2026-12-17)
 
 ### Fixed

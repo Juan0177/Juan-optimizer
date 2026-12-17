@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-17",
+        "title": "Aggiornamento a Stellar Optimizer 1.95.8",
+        "summary": "Arriva Stellar Optimizer 1.95.8: in Ottimizza squadra equipaggiare un risultato non lo segna più come superato dopo un ricaricamento, e un pulsante Equipaggia disattivato spiega perché.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: passando sopra un pulsante Equipaggia disattivato vedi perché (impostazioni o equipaggiamento cambiati dopo l'esecuzione, oppure niente da equipaggiare).",
+              "**Ottimizza squadra**: quando l'ER automatica non si può raggiungere, il messaggio spiega come impostare dei minimi di ER tuoi (requisiti di ER: Manuale in Ottimizza l'equipaggiamento)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: equipaggiare un risultato non lo segna più come superato dopo un ricaricamento, quindi il risultato e il suo pulsante Equipaggia continuano a funzionare."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi di Ottimizza squadra sono in italiano (4 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-17",
         "title": "Aggiornamento a Stellar Optimizer 1.95.7",
         "summary": "Arriva Stellar Optimizer 1.95.7 (dalla 1.95.1): Ottimizza squadra fa un ultimo controllo sui manufatti di ogni membro e segnala l'equipaggiamento cambiato, la cronologia elenca tutti i buff di un momento, e Anastasya e Danica hanno la grafica del gioco.",
         "sections": [

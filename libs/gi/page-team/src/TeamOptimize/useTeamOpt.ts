@@ -63,6 +63,13 @@ export function teamOptRunKey(teamOpt: TeamOpt): string {
     fullSearch: _searchOnly,
     ...rest
   } = teamOpt
+  // (the Favonius CRIT chances follow the builds, saved again once a result's gear is equipped:
+  // the builds' changes are told apart, so equipping the result never outdates it)
+  if (rest.energyCalculator?.favoniusCrit) {
+    const { favoniusCrit: _fromBuilds, ...energyCalculator } =
+      rest.energyCalculator
+    return sortedJson({ ...rest, energyCalculator })
+  }
   return sortedJson(rest)
 }
 
