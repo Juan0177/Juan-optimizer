@@ -21,6 +21,7 @@ import type {
 import { yieldBetweenSteps } from './pageTurns'
 import { createRunFailures } from './runFailures'
 import { sessionOf } from './session'
+import { setRulesReachable } from './setRules'
 import type {
   TeamOptAlternative,
   TeamOptBuilds,
@@ -349,6 +350,32 @@ export async function optimizeTeam({
     )
   if (Object.keys(outOfReach).length)
     throw new TeamOptRequirementsUnmet(outOfReach, keptBelow(before))
+  // So does a member whose set rules no build of the pieces they may use keeps, all of them free
+  // (a 4-piece set allowed alone, its pieces below the run's levels): no round can find one
+  if (maxRounds > 0) {
+    const unkept = order.filter((member) => {
+      const optConfig = optConfigs[member.characterKey]
+      return (
+        !!optConfig &&
+        !setRulesReachable(
+          teamOptPool(
+            allArts,
+            member,
+            optConfig,
+            teamOpt,
+            teamLocations,
+            new Set()
+          ),
+          optConfig.artSetExclusion
+        )
+      )
+    })
+    if (unkept.length)
+      throw new TeamOptSetRulesUnmet(
+        unkept.map((m) => m.characterKey),
+        keptBelow(before)
+      )
+  }
 
   await runRounds()
   // The provisional takes can leave the team below where it started: a bigger damage dealer's
@@ -431,7 +458,21 @@ export async function optimizeTeam({
   }
   const finalCheckLimited =
     maxRounds > 0 &&
-    (await checkFreeArtifacts(setup, steps, teamOpt, isCancelled))
+    (await checkFreeArtifacts(
+      setup,
+      steps,
+      teamOpt,
+      isCancelled,
+      (index, characterKey) =>
+        onStep?.({
+          round: roundsRun(),
+          maxRounds,
+          step: index + 1,
+          steps: order.length,
+          characterKey,
+          finalCheck: true,
+        })
+    ))
   const after = settledIn(state)
   if (!after) return undefined
   // (what follows, the alternatives and the session's rankings, with the found builds' effects)

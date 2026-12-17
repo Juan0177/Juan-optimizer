@@ -361,6 +361,7 @@
       "weapon": "weapon {{weapon}}/{{weapons}}",
       "energyFor": "energy check:",
       "exchange": "exchanges between members",
+      "finalCheck": "checking free pieces",
       "setRulesUnmet": "No team build fits the allowed sets of",
       "setRulesUnmetWhy": "Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.",
       "requirementsUnmet": "The search did not find a build that meets the minimums for",

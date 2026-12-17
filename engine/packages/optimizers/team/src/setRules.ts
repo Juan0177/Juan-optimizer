@@ -47,6 +47,51 @@ export function meetsSetRules(
   return allowedCounts(exclusion.rainbow).includes(singles)
 }
 
+/**
+ * Whether some build of `arts` (a piece in each slot they have pieces for) keeps to `exclusion`:
+ * searched slot by slot, a branch dropped once a set can no longer reach a count it allows or more
+ * pieces stay alone than "rainbow" allows; still undecided after `budget` steps, it counts as kept
+ */
+export function setRulesReachable(
+  arts: readonly Pick<ICachedArtifact, 'setKey' | 'slotKey'>[],
+  exclusion: ArtSetExclusion | undefined,
+  budget = 100_000
+): boolean {
+  if (!exclusion || !Object.keys(exclusion).length) return true
+  const bySlot = new Map<ArtifactSlotKey, Set<ArtifactSetKey>>()
+  for (const { slotKey, setKey } of arts)
+    bySlot.set(slotKey, (bySlot.get(slotKey) ?? new Set()).add(setKey))
+  const slots = [...bySlot.values()].map((sets) => [...sets])
+  const alone = Math.max(...allowedCounts(exclusion.rainbow))
+  const counts = new Map<ArtifactSetKey, number>()
+  const chosen: Pick<ICachedArtifact, 'setKey'>[] = []
+  let steps = 0
+  const search = (i: number): boolean => {
+    if (++steps > budget) return true
+    if (i === slots.length) return meetsSetRules(chosen, exclusion)
+    let stuck = 0
+    for (const [setKey, n] of counts) {
+      const allowed = allowedSetCounts(exclusion, setKey)
+      const more = slots.slice(i).filter((s) => s.includes(setKey)).length
+      if (!allowed.some((c) => c >= n && c <= n + more)) return false
+      if (n === 1 && !allowed.some((c) => c > 1 && c <= 1 + more)) stuck++
+    }
+    if (stuck > alone) return false
+    for (const setKey of slots[i]) {
+      counts.set(setKey, (counts.get(setKey) ?? 0) + 1)
+      chosen.push({ setKey })
+      const found = search(i + 1)
+      chosen.pop()
+      const n = counts.get(setKey)! - 1
+      if (n) counts.set(setKey, n)
+      else counts.delete(setKey)
+      if (found) return true
+    }
+    return false
+  }
+  return search(0)
+}
+
 /** `exclusion` with every set of `arts` but `setKey` down to one piece: `setKey`'s 4 pieces in every build */
 export function withOnlySet(
   exclusion: ArtSetExclusion,

@@ -287,9 +287,15 @@ it('takes successive free improvements and respects exclusions', async () => {
 
 it('reports a move limit only when another upgrade is available', async () => {
   const { request, add } = setup([['Fischl', 'SkywardHarp']])
+  // (each next piece a little weaker on the current play, the flowers more than the plumes: the
+  // one the next step needs is among the best few that lose there, the ones played)
   const slot = (key: 'flower' | 'plume') =>
     Array.from({ length: 12 }, (_, i) =>
-      add(key, { def: 23 }, i === 0 ? 'Fischl' : undefined)
+      add(
+        key,
+        { atk_: 20 - i * (key === 'flower' ? 0.4 : 0.2) },
+        i === 0 ? 'Fischl' : undefined
+      )
     )
   const flowers = slot('flower')
   const plumes = slot('plume')
@@ -358,4 +364,46 @@ it('replays only pieces near the bar when each build plays its own rotation', as
   expect(result?.builds.Fischl?.flower).toBe(near)
   expect(nearPlays).toBeGreaterThan(0)
   expect(weakPlays).toBe(0)
+})
+
+it('plays only the best few pieces near the bar whose own play differs, and says it is checking', async () => {
+  const { request, add } = setup([['Fischl', 'SkywardHarp']])
+  for (const slot of allArtifactSlotKeys)
+    add(slot, { critDMG_: 38.9 }, 'Fischl')
+  // (all of them a little below the worn flower on the current play)
+  const near = Array.from({ length: 20 }, (_, i) =>
+    add('flower', { critDMG_: 37 - i * 0.05 })
+  )
+  const attack = initTeamOptAttack(['normal', '0'], 1)
+  const played = new Set<string>()
+  const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+    _,
+    state
+  ) => {
+    const flower = state?.builds.Fischl?.flower
+    if (flower && near.includes(flower)) played.add(flower)
+    return {
+      attacks: {
+        Fischl: [{ ...attack, hits: flower === near[0] ? 2 : 1 }],
+      },
+    }
+  }
+  rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
+  const steps: string[] = []
+  const result = await optimizeTeam({
+    ...request,
+    solve: async () => undefined,
+    teamOpt: { ...initTeamOpt(), attacks: { Fischl: [attack] } },
+    rotationForWeapons: rotation,
+    skipRankings: true,
+    onStep: (step) => {
+      if (step.finalCheck) steps.push(step.characterKey)
+    },
+  })
+  expect(result?.builds.Fischl?.flower).toBe(near[0])
+  // (the best 6 by their damage on the current play each move: the first finds near[0], the second
+  // plays the next 6 from there)
+  expect([...played].sort()).toEqual(near.slice(0, 7).sort())
+  expect(steps.length).toBeGreaterThan(0)
+  expect(new Set(steps)).toEqual(new Set(['Fischl']))
 })

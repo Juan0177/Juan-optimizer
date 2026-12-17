@@ -3042,6 +3042,8 @@ function RunProgress({
               })}`}
             {step.exchange &&
               ` · ${t('teamOpt.run.exchange', 'exchanges between members')}`}
+            {step.finalCheck &&
+              ` · ${t('teamOpt.run.finalCheck', 'checking free pieces')}`}
             {step.energyFor && (
               <>
                 {' · '}
