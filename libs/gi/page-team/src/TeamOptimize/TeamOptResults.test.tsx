@@ -27,7 +27,11 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_BUILD_NAME_FORMAT } from './apply'
+import {
+  changedMembers,
+  DEFAULT_BUILD_NAME_FORMAT,
+  equipChanges,
+} from './apply'
 import {
   readAutoRankEquipment,
   setAutoRankEquipment,
@@ -127,7 +131,7 @@ vi.mock('./useTeamOpt', () => ({
 const mockSaveTeamResult = vi.fn()
 vi.mock('./apply', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  changedMembers: () => ['Sandrone'],
+  changedMembers: vi.fn(() => ['Sandrone']),
   saveTargets: () => [
     {
       characterKey: 'Sandrone',
@@ -136,7 +140,7 @@ vi.mock('./apply', async (importOriginal) => ({
       teamMade: false,
     },
   ],
-  equipChanges: () => [],
+  equipChanges: vi.fn(() => []),
   equipTeamResult: vi.fn(),
   saveTeamResult: (...args: unknown[]) => mockSaveTeamResult(...args),
   undoTeamEquip: vi.fn(),
@@ -648,7 +652,7 @@ it('shows each member’s level beside its constellation, one below 90 marked', 
 function comparisonCard(
   members: TeamOptMember[],
   result: TeamOptResult,
-  stale?: 'gear'
+  stale?: boolean | 'gear'
 ) {
   return (
     <ThemeProvider theme={theme}>
@@ -733,6 +737,54 @@ it('identifies gear changes separately from earlier settings and shows a limited
   expect((await screen.findByRole('tooltip')).textContent).toContain(
     'Gear changed since this run'
   )
+})
+
+describe('a greyed-out Equip says why', () => {
+  const equip = () => screen.getByRole('button', { name: 'Equip' })
+  const reason = async () => {
+    fireEvent.mouseOver(equip().parentElement!)
+    return (await screen.findByRole('tooltip')).textContent
+  }
+  afterEach(() => {
+    vi.mocked(changedMembers).mockImplementation(() => ['Sandrone'] as never)
+    vi.mocked(equipChanges).mockImplementation(() => [])
+  })
+
+  it('after a gear change', async () => {
+    render(comparisonCard(baseMembers, makeResult(), 'gear'))
+    expect(equip()).toHaveProperty('disabled', true)
+    expect(await reason()).toContain('Gear changed since this run')
+  })
+
+  it('after a settings change', async () => {
+    render(comparisonCard(baseMembers, makeResult(), true))
+    expect(equip()).toHaveProperty('disabled', true)
+    expect(await reason()).toContain('Settings changed since this run')
+  })
+
+  it('when the characters already wear the builds', async () => {
+    vi.mocked(changedMembers).mockImplementation(() => [])
+    render(comparisonCard(baseMembers, makeResult()))
+    expect(equip()).toHaveProperty('disabled', true)
+    expect(await reason()).toContain('already wear these builds')
+  })
+
+  it('when the only change is a weapon another member keeps', async () => {
+    render(comparisonCard(baseMembers, makeResult()))
+    expect(equip()).toHaveProperty('disabled', true)
+    expect(await reason()).toContain('a weapon another member keeps')
+  })
+
+  it('has nothing to explain when there is gear to equip', async () => {
+    vi.mocked(equipChanges).mockImplementation(
+      () => [{ ...baseMembers[0], build: {}, weaponId: 'w_wgs' }] as never
+    )
+    render(comparisonCard(baseMembers, makeResult()))
+    expect(equip()).toHaveProperty('disabled', false)
+    fireEvent.mouseOver(equip().parentElement!)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
 })
 
 describe('TeamOptResults ER requirement display', () => {
