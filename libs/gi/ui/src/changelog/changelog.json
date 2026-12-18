@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.98.0",
+    "date": "2026-12-18",
+    "new": [
+      "Rotation writer: choose the order of Qingping's Subtle Foresight buffs on her Skill. E[foresight=crit,er] gives CRIT Rate, then Energy Recharge, then DMG; E[foresight=average] gives a third of a stack of each per White Stone."
+    ],
+    "improved": [
+      "Qingping's Subtle Foresight gives its buffs in turn by default (DMG, CRIT Rate, Energy Recharge), so her stacks are whole numbers as on a real Game Board."
+    ]
+  },
+  {
     "version": "1.97.2",
     "date": "2026-12-18",
     "improved": [

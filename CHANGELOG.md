@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.98.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.0) (2026-12-18)
+
+### New
+
+- Rotation writer: choose the order of Qingping's Subtle Foresight buffs on her Skill. E[foresight=crit,er] gives CRIT Rate, then Energy Recharge, then DMG; E[foresight=average] gives a third of a stack of each per White Stone.
+
+### Improved
+
+- Qingping's Subtle Foresight gives its buffs in turn by default (DMG, CRIT Rate, Energy Recharge), so her stacks are whole numbers as on a real Game Board.
+
 ## [v1.97.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.2) (2026-12-18)
 
 ### Improved
