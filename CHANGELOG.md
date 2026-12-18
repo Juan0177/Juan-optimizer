@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.100.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.100.0) (2026-12-19)
+
+### New
+
+- KQM Theorycrafting can pick Black Tassel (R5) among its 3★ weapons: an HP% option for polearm supports like Zhongli and Chevreuse. Its bonus against Slimes stays off.
+
 ## [v1.99.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.3) (2026-12-19)
 
 ### Fixed

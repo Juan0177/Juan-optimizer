@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.100.0",
+    "date": "2026-12-19",
+    "new": [
+      "KQM Theorycrafting can pick Black Tassel (R5) among its 3★ weapons: an HP% option for polearm supports like Zhongli and Chevreuse. Its bonus against Slimes stays off."
+    ]
+  },
+  {
     "version": "1.99.3",
     "date": "2026-12-19",
     "fixed": [
