@@ -323,10 +323,10 @@ function willToProtect(ctx: SimContext, s: State): ActionResult {
   // Defense Maid's party shield (kqmsim newShield), until the form ends: 25 s from the Entry
   // Skill's refreshed Anchor at most
   aegisOn(ctx, s, 'Defense Maid shield')
-  // (live 7.3: the hit 40 frames and the Burst 59 after the swap, less its 12)
-  hit(ctx, 28, ['skill', 'entryDmg'], 'Entry Skill (Stellar-Conduct)')
-  dropBall(ctx, s, 28, 'Entry Skill')
-  return { frames: 47 }
+  // (live 7.3 hit log: the hit 52 frames and the Burst 72 after the swap, less its 15 at that ping)
+  hit(ctx, 37, ['skill', 'entryDmg'], 'Entry Skill (Stellar-Conduct)')
+  dropBall(ctx, s, 37, 'Entry Skill')
+  return { frames: 57 }
 }
 /**
  * C2 Cleansing Edict (dump Avatar_Danica_ExtraAttack and AnchorAttack_ButtonHold): Normal Attack
@@ -550,12 +550,13 @@ export const kit = defineKit({
         }
         ctx.at(1200, (c) => syncMaid(c, s))
         // (the 18 s cooldown starts 0.4 s into the cast: 18.4 s from press to press, tested in game)
-        // (live 7.3: the cutscene ends 99 frames after the press, a swap registers at 113)
+        // (live 7.3: the cutscene ends 99 frames after the press; the hit log has the swap at 101,
+        // and it shows on screen 12 later)
         return {
           frames: 99,
           framesInto: {
             normal: anchorNormal(s, ctx.now) ? 104 : 99,
-            swap: 113,
+            swap: 101,
           },
           cooldown: { key: 'burst', frames: 1080, delay: 24 },
         }

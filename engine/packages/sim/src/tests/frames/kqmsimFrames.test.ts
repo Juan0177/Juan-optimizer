@@ -55,9 +55,9 @@ describe('Valeriy (kqmsim 080002d)', () => {
 })
 
 describe('Mitya (kqmsim b6d8459, fa5a7f3)', () => {
-  it('press Skill 29 frames (25 into the Burst), its hit at 23; hold 57 (55 into a Normal), its hit at 36', () => {
+  it('press Skill 29 frames (30 into the Burst, live 7.3), its hit at 23; hold 57 (55 into a Normal), its hit at 36', () => {
     const press = play('Mitya E Q', 'Mitya')
-    expect(press.gaps).toEqual([25])
+    expect(press.gaps).toEqual([30])
     expect(press.hitAt('Skill (Press)', 0)).toBe(23)
     const hold = play('Mitya hE N1', 'Mitya')
     expect(hold.gaps).toEqual([55])
@@ -97,9 +97,9 @@ describe('Tsaritsa: the Blessing of Honor (kqmsim fbf58db, live 7.3 where it dif
     expect(hitAt('Skill (Hold)', 0)).toBe(45)
     expect(hitAt('The Evernight Yields to Dawn (Stellar-Conduct)', 1)).toBe(109)
   })
-  it('Blessed Spear: 14 / 28 / 26 / 40 into the next attack and 32 into the Skill, with 2 frames of hitlag a hit (none on the fifth)', () => {
+  it('Blessed Spear: 14 / 28 / 34 / 40 into the next attack and 51 into the Skill, with 2 frames of hitlag a hit (none on the fifth)', () => {
     const { gaps } = play('Anastasya hE N5 D', 'Anastasya')
-    expect(gaps).toEqual([55, 14 + 2 + 28 + 4 + 26 + 2 + 40 + 6 + 32])
+    expect(gaps).toEqual([55, 14 + 2 + 28 + 4 + 34 + 2 + 40 + 6 + 51])
   })
   it('a dash with the Blessing of Honor takes 16 frames', () => {
     expect(play('Anastasya hE D N1', 'Anastasya').gaps).toEqual([55, 16])

@@ -78,8 +78,8 @@ describe('KQM-only character kits', () => {
       (a) => a.characterKey === 'Danica' && a.text === 'Q'
     )
     expect(entry).toBeTruthy()
-    // (Entry → Burst press 47 frames: live 7.3, 59 after the swap less its 12)
-    expect(burst!.start).toBe(entry!.start + 47)
+    // (Entry → Burst press 57 frames: live 7.3 hit log, 72 after the swap less its 15)
+    expect(burst!.start).toBe(entry!.start + 57)
     expect(
       sim.hits.some((h) => h.label === 'Entry Skill (Stellar-Conduct)')
     ).toBe(true)
@@ -131,7 +131,7 @@ describe('KQM-only character kits', () => {
     const swap = run('Danica Q -> Mitya E', ['Danica', 'Mitya']).actions.find(
       (a) => a.characterKey === 'Mitya'
     )
-    expect(swap!.start).toBe(113 + 12)
+    expect(swap!.start).toBe(101 + 12)
   })
 
   it('matches Danica’s live 7.3 hit log with alternating normals and Purges after Burst', () => {

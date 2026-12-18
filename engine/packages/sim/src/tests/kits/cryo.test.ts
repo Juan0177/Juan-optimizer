@@ -291,8 +291,8 @@ describe("Anastasya's Palestar Edict: Doom needs the others' Sealing full", () =
     )?.start
 
   it('an E from 90 waits for the Sealing to fill, then is Doom', () => {
-    const sim = run('Anastasya hE Q N5 E E E')
-    // (the N5's last 30 lands 0.65 s into it, after the string ends)
+    const sim = run('Anastasya hE Q N3 D N3 E E E')
+    // (the E comes from 90, before the Sealing is full; an N5's last 30 now lands before its E)
     expect(skills(sim)).toEqual([
       { start: filledAt(sim), label: 'Palestar Edict: Doom 1-Hit' },
       { start: expect.any(Number), label: 'Palestar Edict: Doom 2-Hit' },

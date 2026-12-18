@@ -564,7 +564,7 @@ describe('Danica', () => {
     const entryHits = sim.hits.filter(
       (h) => h.path.join('.') === 'skill.entryDmg'
     )
-    expect(entryHits.map((h) => h.t)).toEqual([entry.start + 28])
+    expect(entryHits.map((h) => h.t)).toEqual([entry.start + 37])
     expect(sim.notes.join(' ')).toContain(
       'her first swap-in of the fight plays Will to Protect'
     )
