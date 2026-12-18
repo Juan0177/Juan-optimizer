@@ -33,6 +33,7 @@ import { LocationFilterMultiAutocomplete } from '../character/LocationFilterMult
 import { ArtifactSlotToggle, QuietStars } from '../toggles'
 import { ArtifactMainStatMultiAutocomplete } from './ArtifactMainStatMultiAutocomplete'
 import { ArtifactSetMultiAutocomplete } from './ArtifactSetMultiAutocomplete'
+import { ArtifactSetOrderToggle } from './ArtifactSetOrderToggle'
 import { RangeFilterRow } from './RangeFilterRow'
 import { SubstatMultiAutocomplete } from './SubstatMultiAutocomplete'
 import { SubstatToggle } from './SubstatToggle'
@@ -240,6 +241,7 @@ export function ArtifactFilterDisplay({
           artSetKeys={artSetKeys}
           setArtSetKeys={(artSetKeys) => filterOptionDispatch({ artSetKeys })}
         />
+        <ArtifactSetOrderToggle />
         <ArtifactMainStatMultiAutocomplete
           size="small"
           totals={mainStatTotal}

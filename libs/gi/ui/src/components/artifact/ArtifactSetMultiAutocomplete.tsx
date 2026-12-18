@@ -14,7 +14,7 @@ import type { AutocompleteRenderGroupParams } from '@mui/material'
 import { Box, Chip, List, ListSubheader } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { sortByRarityAndName } from './artifactSortByRarityAndName'
+import { sortSetsBy, useArtifactSetOrder } from './artifactSortByRarityAndName'
 
 export function ArtifactSetMultiAutocomplete({
   allowRarities = [...allArtifactRarityKeys],
@@ -30,6 +30,7 @@ export function ArtifactSetMultiAutocomplete({
   size?: 'small' | 'medium'
 }) {
   const { t } = useTranslation(['artifact', 'artifactNames_gen'])
+  const order = useArtifactSetOrder()
 
   const toImg = useCallback(
     (key: ArtifactSetKey) => <ImgIcon src={artifactDefIcon(key)} size={3} />,
@@ -55,8 +56,8 @@ export function ArtifactSetMultiAutocomplete({
           }))
         )
         .filter((group) => allowRarities.includes(group.grouper))
-        .sort(sortByRarityAndName),
-    [t, allowRarities]
+        .sort(sortSetsBy(order)),
+    [t, allowRarities, order]
   )
 
   return (

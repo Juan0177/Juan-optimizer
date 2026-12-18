@@ -46,6 +46,7 @@
     "level": "Level",
     "rarity": "Rarity",
     "artsetkey": "Artifact Set",
+    "artsetrelease": "Set release",
     "efficiency": "Current RV",
     "mefficiency": "Maximum RV",
     "lastEdit": "Recently Edited"
