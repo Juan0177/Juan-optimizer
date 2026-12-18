@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.98.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.2) (2026-12-18)
+
+### Fixed
+
+- Danica's Will to Purge now lands when it does in the live game: it starts a few frames after the Anchor hit that fills Will to Cleanse and hits 44 frames later, however many ATK SPD stacks she has. Her Burst's hits and her first Normal Attack after it are corrected too, so her on-field rotations take a little longer (about 0.8 s on a typical one).
+
 ## [v1.98.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.0) (2026-12-18)
 
 ### New
