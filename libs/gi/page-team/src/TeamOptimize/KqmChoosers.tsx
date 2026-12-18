@@ -974,7 +974,7 @@ export function KqmWeaponChooser({
             [
               'four',
               t('teamOpt.kqm.allFour', 'All 4★'),
-              // (exactly the 4★: the 5★ and the three 3★ off)
+              // (exactly the 4★: the 5★ and the 3★ off)
               all.filter((k) => rarity(k) !== 4),
             ],
             ['all', t('teamOpt.kqm.allWeapons', 'All weapons'), []],
