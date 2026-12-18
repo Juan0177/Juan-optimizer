@@ -210,26 +210,26 @@ describe('Anastasya', () => {
       })
     })
 
-    it('Doom’s stages take kqmsim’s frames, the third the longest (burst.go skillDoomFrames 34/45/100, Stellar hits at 35/19 and the live 110)', () => {
+    it('Doom’s stages take the live 7.3 frames, the third the longest (40/45/100, Stellar hits at 34/24/77; kqmsim 34/45/100, 35/19/74)', () => {
       const sim = run('Anastasya hE Q N5 E E E W2', ['Anastasya'])
       const es = sim.actions.filter((a) => a.text === 'E')
-      expect(es.map((a) => a.frames)).toEqual([34, 45, 100])
+      expect(es.map((a) => a.frames)).toEqual([40, 45, 100])
       ;['doom0Sc', 'doom1Sc', 'doom2Sc'].forEach((stage, i) =>
         expect(sim.hits.find((h) => h.path[1] === stage)!.t - es[i].start).toBe(
-          [35, 19, 110][i]
+          [34, 24, 77][i]
         )
       )
       expect(
         sim.hits
           .filter((h) => h.path.join('.') === 'burst.doom1Dmg')
           .map((h) => h.t - es[0].start)
-      ).toEqual([5, 10, 15, 25, 30])
+      ).toEqual([0, 11, 16, 23, 29])
       const c6 = run('Anastasya hE E W2', ['Anastasya'], { Anastasya: 6 })
       const strike = c6.actions.find((a) => a.variant?.key === 'c6doom')!
       expect(strike.frames).toBe(100)
       expect(
         c6.hits.find((h) => h.path[0] === 'constellation6')!.t - strike.start
-      ).toBe(110)
+      ).toBe(77)
     })
 
     it('C6 Honor: the Skill right after the hold Skill is Doom’s third attack, with no cooldown wait', () => {

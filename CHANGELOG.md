@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.99.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.1) (2026-12-18)
+
+### Fixed
+
+- Anastasya's attacks now land when they do in the live game: her fifth Blessed Spear attack hits three times, its last hit later than before, and rotations wait for that hit before her dash; her fourth attack and Palestar Edict: Doom are corrected too. Her on-field rotations take a little longer (about 1 s on a typical one).
+- Danica's Will to Protect on a swap-in hits and ends a little later, she can swap out a little sooner after her Burst, and Mitya's Burst after a tapped Skill starts a few frames later, all as in the live game.
+
 ## [v1.99.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.0) (2026-12-18)
 
 ### New

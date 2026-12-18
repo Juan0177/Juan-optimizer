@@ -14,7 +14,7 @@ import {
  * own timers and the C6 triggers are implemented from the game text and the ability dump
  * (YuanShenResources 7.2.51 ConfigAbility_Avatar_Anastasya); the Blessing of Honor's frames are
  * kqmsim's later count (47a6bc7), corrected where the live 7.3 game (60 fps recordings) differs:
- * Blessed Spear N3, the Honor dash, the hold Skill's hit, both Bursts, Doom 3 and Triumph. */
+ * Blessed Spear N3 and N4, the Honor dash, the hold Skill's hit, both Bursts, Doom and Triumph. */
 // Hitmarks include the 10-frame arrow travel. gcsim's InitNormalCancelSlice lets aim (and every
 // ability) cancel at the last release frame, so toCharged equals toAbil.
 const normals: NormalHit[] = [
@@ -35,7 +35,9 @@ const normals: NormalHit[] = [
  * skill.go skillHold, burst.go burstHonor and skillDoom, dash.go).
  *
  * The Blessed Spear string (1 / 2 / 1 / 3 / 3 instances): 0.02 s / 0.03 s hitlag on each hit
- * (no defense halt; the fifth attack is deployable, none).
+ * (no defense halt; the fifth attack is deployable, none). Live 7.3 hit logs: N4's hits land at
+ * 96 / 111 / 119 from the string's start (kqmsim 88 / 98 / 110): N3 into N4 at 34; N5's three at
+ * 163 / 172 / 181 (kqmsim all at 154), a dash before the last losing its Stellar-Conduct hit.
  */
 const spear: NormalHit[] = [
   {
@@ -57,13 +59,13 @@ const spear: NormalHit[] = [
   {
     hitmarks: [15],
     hitlag: [2],
-    toNormal: 26,
+    toNormal: 34,
     toCharged: 26,
     toAbil: 15,
     frames: 26,
   },
   {
-    hitmarks: [12, 20, 30],
+    hitmarks: [12, 25, 30],
     hitlag: [2, 2, 2],
     toNormal: 40,
     toCharged: 40,
@@ -71,10 +73,10 @@ const spear: NormalHit[] = [
     frames: 40,
   },
   {
-    hitmarks: [32, 32, 32],
+    hitmarks: [33, 42, 51],
     toNormal: 72,
     toCharged: 72,
-    toAbil: 32,
+    toAbil: 51,
     frames: 72,
   },
 ]
@@ -330,18 +332,18 @@ function c6OnSkill(c: SimContext, s: State, blessing: 'love' | 'honor') {
 }
 /**
  * Palestar Edict: Doom, stage by stage (selecting a just-unsealed member or pressing the Skill;
- * only the Skill press is modelled). Frames from kqmsim (burst.go skillDoomFrames/Hitmarks, 179
- * for the three): stage 1's slashes from 5 to 30 and its Stellar finisher at 35 (34 frames);
- * stage 2's leap slash at 19 (45 frames); stage 3's thrown spear lands at 110 in the live game
- * (kqmsim 74; 100 frames). Stage 3 ends the Evernight freeze.
+ * only the Skill press is modelled). Live 7.3 hit log (kqmsim burst.go skillDoomFrames/Hitmarks
+ * for the rest): stage 1's slashes from the press to 29 and its Stellar finisher at 34, the next
+ * action at 40 (kqmsim 5–30, 35, 34); stage 2's leap slash at 24 (kqmsim 19; 45 frames); stage 3's
+ * thrown spear lands at 77 (kqmsim 74; 100 frames). Stage 3 ends the Evernight freeze.
  */
-const DOOM_FRAMES = [34, 45, 100]
-const DOOM_STELLAR_AT = [35, 19, 110]
+const DOOM_FRAMES = [40, 45, 100]
+const DOOM_STELLAR_AT = [34, 24, 77]
 function doom(c: SimContext, s: State): ActionResult {
   const stage = s.doomStage
   s.doomStage = stage < 3 ? stage + 1 : 0
   if (stage === 1) {
-    for (const d of [5, 10, 15, 25, 30])
+    for (const d of [0, 11, 16, 23, 29])
       c.hit(d, {
         path: ['burst', 'doom1Dmg'],
         label: 'Palestar Edict: Doom 1-Hit (Cryo)',

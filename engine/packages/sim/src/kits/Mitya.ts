@@ -357,12 +357,13 @@ function play(
             cooldown,
           }
         : {
+            // (live 7.3 hit logs: the Burst 30 frames after the tap, kqmsim 25)
             frames: 29,
             framesInto: {
               normal: 27,
               charged: 24,
               skill: 25,
-              burst: 25,
+              burst: 30,
               jump: 27,
               swap: 23,
             },
