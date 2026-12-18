@@ -140,6 +140,19 @@
     },
     "entries": [
       {
+        "date": "2026-12-18",
+        "title": "Update to Stellar Optimizer 1.97.1",
+        "summary": "Stellar Optimizer 1.97.1 arrives: a fix to the ER calculator for fights that start with no Energy.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**ER calculator**: in a fight that starts with no Energy, a first Burst that would need more Energy Recharge than any build can reach now waits for its Energy, and the requirement comes from the Bursts after it, instead of asking for 1000% or more."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-17",
         "title": "Update to Stellar Optimizer 1.97.0",
         "summary": "Stellar Optimizer 1.97.0 arrives (from 1.96.1): in the rotation writer Furina plays her high plunge and collision hit with Xianyun, Team optimize stops at once when a member's allowed sets can't be kept and finishes much sooner for teams that read the team's stats, and Danica's frames follow the live game.",

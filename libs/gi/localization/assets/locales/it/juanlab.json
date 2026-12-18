@@ -140,6 +140,19 @@
     },
     "entries": [
       {
+        "date": "2026-12-18",
+        "title": "Aggiornamento a Stellar Optimizer 1.97.1",
+        "summary": "Arriva Stellar Optimizer 1.97.1: una correzione al Calcolatore ER per i combattimenti che iniziano senza energia.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Calcolatore ER**: in un combattimento che inizia senza energia, un primo Tripudio che richiederebbe più Ricarica di energia di quanta ne possa raggiungere qualsiasi build ora aspetta la sua energia, e il requisito viene dai Tripudi successivi, invece di chiedere il 1000% o più."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-17",
         "title": "Aggiornamento a Stellar Optimizer 1.97.0",
         "summary": "Arriva Stellar Optimizer 1.97.0 (dalla 1.96.1): nello scrittore di rotazioni Furina fa la picchiata alta e il colpo di discesa con Xianyun, Ottimizza squadra si ferma subito quando i set consentiti a un membro non si possono rispettare e finisce molto prima con le squadre che leggono le statistiche della squadra, e i frame di Danica seguono il gioco attuale.",
