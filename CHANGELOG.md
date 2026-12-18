@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.99.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.2) (2026-12-18)
+
+### Fixed
+
+- Long pop-up windows, like the Artifact sets list in Optimize gear, open at their top again instead of a little scrolled down with their title cut off.
+
 ## [v1.99.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.1) (2026-12-18)
 
 ### Fixed
