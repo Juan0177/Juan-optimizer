@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.99.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.0) (2026-12-18)
+
+### New
+
+- Player skill: next to a rotation's Steady DPS setting, pick Pro, Normal or Casual to see the team played at a person's pace. Pro is every input on its earliest frame, as before. Normal and Casual press a few frames late, the most when weaving two buttons (like Danica's Normal Attacks and Will to Purge): a weaving rotation runs about 6% or 11% longer, one that presses the same button again and again only about 2–3%.
+
 ## [v1.98.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.2) (2026-12-18)
 
 ### Fixed

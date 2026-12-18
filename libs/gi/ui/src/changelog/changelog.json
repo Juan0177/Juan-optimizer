@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.99.0",
+    "date": "2026-12-18",
+    "new": [
+      "Player skill: next to a rotation's Steady DPS setting, pick Pro, Normal or Casual to see the team played at a person's pace. Pro is every input on its earliest frame, as before. Normal and Casual press a few frames late, the most when weaving two buttons (like Danica's Normal Attacks and Will to Purge): a weaving rotation runs about 6% or 11% longer, one that presses the same button again and again only about 2–3%."
+    ]
+  },
+  {
     "version": "1.98.2",
     "date": "2026-12-18",
     "fixed": [
