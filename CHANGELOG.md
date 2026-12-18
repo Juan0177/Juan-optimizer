@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.97.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.1) (2026-12-17)
+
+### Fixed
+
+- ER calculator: in a fight that starts with no Energy, a first Burst that would need more Energy Recharge than any build can reach now waits for its Energy, and the requirement comes from the Bursts after it, instead of asking for 1000% or more.
+
 ## [v1.97.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.0) (2026-12-17)
 
 ### New

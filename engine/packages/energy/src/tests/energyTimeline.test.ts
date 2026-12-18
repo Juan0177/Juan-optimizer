@@ -196,11 +196,41 @@ describe('the written rotation Energy gauge', () => {
       },
     })
     expect(broken.targets.Bennett).toBeUndefined()
+    // (one particle before it: 2000%, more than any build has: it waits too)
+    const short = trace(
+      [
+        particles(50, 1),
+        cast(282),
+        particles(372, 5),
+        particles(700, 5),
+        cast(1486),
+      ],
+      false
+    )
+    expect(
+      trackEnergyRecharge({ ...short, frames: 1600 }, settings(), {}, true)
+        .Bennett
+    ).toEqual({ required: 200, castTime: 1486 / 60, waits: 282 / 60 })
+    // (five: 400%, which a build can have: it is paid)
+    const paid = trace(
+      [
+        particles(50, 5),
+        cast(282),
+        particles(372, 5),
+        particles(700, 5),
+        cast(1486),
+      ],
+      false
+    )
+    expect(
+      trackEnergyRecharge({ ...paid, frames: 1600 }, settings(), {}, true)
+        .Bennett?.required
+    ).toBe(400)
   })
 
   it('counts enemy drops in an empty opening from half a drop interval in', () => {
-    // (9 drops in 90 s: one every 10 s, from 5 s on; 2 Energy each, on the field)
-    const config = { ...settings(), enemyParticles: 9 }
+    // (27 drops in 90 s: one every 3⅓ s, from 1⅔ s on; 2 Energy each, on the field)
+    const config = { ...settings(), enemyParticles: 27 }
     const timed = (frame: number) =>
       trackEnergyRecharge(
         { ...trace([cast(frame)], false), frames: 1800 },
@@ -208,9 +238,9 @@ describe('the written rotation Energy gauge', () => {
         {},
         true
       ).Bennett
-    // (a Burst at 4 s, before the first drop: it waits for the drops)
-    expect(timed(240)).toEqual({ required: 100, waits: 4 })
-    expect(timed(1500)?.required).toBe(1500)
+    // (a Burst at 1 s, before the first drop: it waits for the drops)
+    expect(timed(60)).toEqual({ required: 100, waits: 1 })
+    expect(timed(1500)?.required).toBe(434.8)
 
     const members = {
       Bennett: {
@@ -220,9 +250,10 @@ describe('the written rotation Energy gauge', () => {
         favoniusProcs: 0,
       },
     }
-    const window = (castTime: number) =>
+    const window = (castTime: number, enemyParticles = 27) =>
       calculateEnergyRecharge(['Bennett'], {
         ...config,
+        enemyParticles,
         members,
         opening: [
           {
@@ -234,9 +265,11 @@ describe('the written rotation Energy gauge', () => {
             members,
           },
         ],
-      }).opening?.Bennett?.required
-    expect(window(25)).toBeCloseTo(1500)
-    expect(window(35)).toBeCloseTo(1200)
+      })
+    expect(window(25).opening?.Bennett?.required).toBeCloseTo(428.57)
+    expect(window(35).opening?.Bennett?.required).toBeCloseTo(400)
+    // (9 drops: 1500%, more than any build has: it waits for them)
+    expect(window(25, 9).waiting).toEqual({ Bennett: { castTime: 25 } })
   })
 
   // (4 rotations of 10 s, a Burst at 5 s into each, `perRotation` Energy of particles in each

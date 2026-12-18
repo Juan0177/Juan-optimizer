@@ -336,6 +336,8 @@ function flatGain(
 }
 /** An ER past this (×100%) counts as unreachable: 1,000,000%, as `UNREACHABLE_OPENING_ER` */
 const UNREACHABLE_ER = 10_000
+/** More ER (%) than any build has (about 450% at most: ER on every artifact, weapon and ascension) */
+export const MAX_BUILD_ER = 500
 
 /** Exact feasibility of the expected-event gauge, including overflow and drains that floor at 0. */
 function gaugeRequirement(
@@ -456,10 +458,10 @@ function steadyRequirement(
 }
 
 /**
- * An empty start whose first full Burst no ER charges in time (nothing reaches its member before
- * it): that Burst waits for its Energy, as a player would, and the requirement is the later
- * Bursts', from the gauge it empties. Undefined when nothing would ever charge it, or the later
- * Bursts can't be paid either.
+ * An empty start whose first full Burst no build's ER charges in time (too little reaches its
+ * member before it): that Burst waits for its Energy, as a player would, and the requirement is the
+ * later Bursts', from the gauge it empties. Undefined when nothing would ever charge it, or the
+ * later Bursts can't be paid either.
  */
 function waitingFirstBurst(
   events: readonly GaugeEvent[],
@@ -479,7 +481,7 @@ function waitingFirstBurst(
     false,
     true
   )
-  if (Number.isFinite(opening.required)) return undefined
+  if (opening.required <= MAX_BUILD_ER) return undefined
   const cast = events[first]
   // (a cast whose Energy leaves a few frames after it: that drain is its own, paid when it is)
   const drain = cast.minimum
@@ -629,7 +631,7 @@ export function trackEnergyRecharge(
           opening
         )
       const waited =
-        opening && !Number.isFinite(required.required)
+        opening && required.required > MAX_BUILD_ER
           ? waitingFirstBurst(events, capacity, key, er)
           : undefined
       result[key] = waited ?? required
