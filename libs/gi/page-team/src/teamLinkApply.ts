@@ -30,13 +30,21 @@ export async function importTeamFromLink(
 ): Promise<string> {
   const teamId = createTeamFromLink(database, team, { buildName, source })
   if (!teamId || !team.rotation) return teamId
-  const { text, opener, pingMs, swapFrames, rotations, countOpener } =
-    team.rotation
+  const {
+    text,
+    opener,
+    pingMs,
+    swapFrames,
+    rotations,
+    countOpener,
+    playerSkill,
+  } = team.rotation
   let timing: RotationTimingSettings = { edits: {} }
   if (swapFrames !== undefined) timing = withSwapFrames(timing, swapFrames)
   else if (pingMs !== undefined) timing = withPing(timing, pingMs)
   if (rotations)
     timing = { ...timing, rotations, ...(countOpener ? { countOpener } : {}) }
+  if (playerSkill) timing = { ...timing, playerSkill }
   const changed = Object.keys(timing).length > 1
   for (const kqm of [false, true]) {
     setWrittenRotation(database, rotationIdOf(teamId, kqm), {

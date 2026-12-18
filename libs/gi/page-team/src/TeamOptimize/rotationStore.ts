@@ -508,6 +508,7 @@ export function useRotationSettings(teamId: string) {
     !!opener.trim() ||
     timing.swapFrames !== undefined ||
     timing.rotations !== undefined ||
+    timing.playerSkill !== undefined ||
     Object.keys(timing.edits).length > 0 ||
     Object.values(frameData).some((m) => Object.keys(m ?? {}).length > 0)
   return { opener, timing, frameData, edited }

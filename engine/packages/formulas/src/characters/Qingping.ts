@@ -105,6 +105,9 @@ export const a1Conds = {
   enerRech_: cond(key, 'a1EnerRechStacks'),
 } as const
 export const a1StackArr = range(1, a1AccordMaxStacks)
+/** White Stones dropped on the board for the averaged A1 buff (one third of a stack per stone) */
+export const a1AvgArr = range(1, a1AccordMaxStacks * a1Types.length)
+export const [condA1AvgPath, condA1Avg] = cond(key, 'a1Avg')
 /** The most stacks of each type: 6 with Accord */
 export const a1MaxStacksNode = sum(
   a1MaxStacks,
@@ -121,9 +124,13 @@ const a1Value = (type: A1Type) =>
     prod(
       min(
         lookup(
-          a1Conds[type][1],
-          objKeyMap(a1StackArr, (n) => constant(n)),
-          naught
+          condA1Avg,
+          objKeyMap(a1AvgArr, (n) => constant(n / a1Types.length)),
+          lookup(
+            a1Conds[type][1],
+            objKeyMap(a1StackArr, (n) => constant(n)),
+            naught
+          )
         ),
         a1MaxStacksNode
       ),

@@ -4,6 +4,38 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.99.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.0) (2026-12-18)
+
+### New
+
+- Player skill: next to a rotation's Steady DPS setting, pick Pro, Normal or Casual to see the team played at a person's pace. Pro is every input on its earliest frame, as before. Normal and Casual press a few frames late, the most when weaving two buttons (like Danica's Normal Attacks and Will to Purge): a weaving rotation runs about 6% or 11% longer, one that presses the same button again and again only about 2–3%.
+
+## [v1.98.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.2) (2026-12-18)
+
+### Fixed
+
+- Danica's Will to Purge now lands when it does in the live game: it starts a few frames after the Anchor hit that fills Will to Cleanse and hits 44 frames later, however many ATK SPD stacks she has. Her Burst's hits and her first Normal Attack after it are corrected too, so her on-field rotations take a little longer (about 0.8 s on a typical one).
+
+## [v1.98.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.98.0) (2026-12-18)
+
+### New
+
+- Rotation writer: choose the order of Qingping's Subtle Foresight buffs on her Skill. E[foresight=crit,er] gives CRIT Rate, then Energy Recharge, then DMG; E[foresight=average] gives a third of a stack of each per White Stone.
+
+### Improved
+
+- Qingping's Subtle Foresight gives its buffs in turn by default (DMG, CRIT Rate, Energy Recharge), so her stacks are whole numbers as on a real Game Board.
+
+## [v1.97.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.2) (2026-12-18)
+
+### Improved
+
+- Team optimize and the optimizer search faster on long rotations.
+
+### Fixed
+
+- Team optimize no longer stalls on teams with Qingping. Her Subtle Foresight now counts its average buffs (a third of a stack of each per White Stone) instead of playing the rotation 16 times with random draws.
+
 ## [v1.97.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.1) (2026-12-17)
 
 ### Fixed

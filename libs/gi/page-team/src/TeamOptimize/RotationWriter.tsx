@@ -113,6 +113,7 @@ import type { RotationTimingSettings } from './RotationTiming'
 import {
   firstRotations,
   frameOverrides,
+  PlayerSkillDropdown,
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
@@ -1478,6 +1479,11 @@ function WriterModal({
           <RotationsDropdown
             timing={timing}
             hasOpener={openerShown && !!openerText.trim()}
+            onChange={setTiming}
+            variant="outlined"
+          />
+          <PlayerSkillDropdown
+            timing={timing}
             onChange={setTiming}
             variant="outlined"
           />

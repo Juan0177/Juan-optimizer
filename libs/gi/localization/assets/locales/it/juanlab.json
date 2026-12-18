@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-18",
+        "title": "Aggiornamento a Stellar Optimizer 1.99.0",
+        "summary": "Arriva Stellar Optimizer 1.99.0 (dalla 1.97.2): la nuova abilità del giocatore (Pro, Normale, Casual) per giocare la rotazione al ritmo di una persona, l'ordine dei buff di Cogliere i primi segni di Qingping nello scrittore di rotazioni, Ottimizza squadra che non si blocca più con Qingping e i tempi di Volontà annientatrice di Danica come nel gioco.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Abilità del giocatore**: accanto all'impostazione DPS a regime di una rotazione scegli Pro, Normale o Casual per vedere la squadra giocata al ritmo di una persona. Pro è ogni input al suo primo frame utile, come prima. Normale e Casual premono qualche frame in ritardo, soprattutto alternando due tasti (come gli Attacchi normali e Volontà annientatrice di Danica): una rotazione alternata dura circa il 6% o l'11% in più, una che preme sempre lo stesso tasto solo il 2–3% circa.",
+              "**Scrittore di rotazioni**: scegli l'ordine dei buff di Cogliere i primi segni di Qingping sulla sua Abilità. E[foresight=crit,er] dà Tasso di CRIT, poi Ricarica di energia, poi DAN; E[foresight=average] dà un terzo di accumulo di ciascuno per Pietra bianca."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Qingping**: Cogliere i primi segni dà i suoi buff a turno di base (DAN, Tasso di CRIT, Ricarica di energia), così gli accumuli sono numeri interi come su un vero Tavoliere.",
+              "**Ottimizza squadra e ottimizzatore**: la ricerca è più veloce con le rotazioni lunghe."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: non si blocca più con le squadre con Qingping. Cogliere i primi segni conta i buff medi (un terzo di accumulo di ciascuno per Pietra bianca) invece di giocare la rotazione 16 volte con estrazioni casuali.",
+              "**Danica**: Volontà annientatrice arriva quando arriva nel gioco: parte qualche frame dopo il colpo dell'Ancora che riempie Volontà purificatrice e colpisce 44 frame dopo, qualunque sia il numero di accumuli di velocità d'attacco. Sono corretti anche i colpi del Tripudio e il primo Attacco normale dopo, quindi le sue rotazioni in campo durano un po' di più (circa 0,8 s in una tipica)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi dell'abilità del giocatore, dello scrittore di rotazioni, dei link di squadra e di Qingping sono in italiano (22 nuovi)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-18",
         "title": "Aggiornamento a Stellar Optimizer 1.97.1",
         "summary": "Arriva Stellar Optimizer 1.97.1: una correzione al Calcolatore ER per i combattimenti che iniziano senza energia.",
         "sections": [

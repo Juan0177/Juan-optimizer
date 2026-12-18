@@ -123,6 +123,8 @@ export interface SimulationResult {
     during?: string
     /** A written interval outside Mizuki’s Dreamdrifter cloud range. */
     outOfRange?: true
+    /** Frames the player pressed it after it could start (`SimulationRequest.playerSkill`) */
+    late?: number
   }[]
   /** The kept rotation's written waits (W1.5), in the same form as `actions` */
   waits?: SimulationResult['actions']
@@ -164,6 +166,8 @@ export interface SimulationResult {
     cooldown: number
     /** A kit's own swap (Chiori's Tapestry) */
     forced?: boolean
+    /** Frames the player pressed it after it could start (`SimulationRequest.playerSkill`) */
+    late?: number
   }[]
   /**
    * Time spent waiting for an action (or a swap) to be ready, in the kept rotations, frames: by

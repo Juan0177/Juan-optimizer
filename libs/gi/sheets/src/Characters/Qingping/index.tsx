@@ -8,6 +8,7 @@ import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet'
 
 const {
+  a1AvgArr,
   a1Buffs,
   a1Conds,
   a1GrandAccordDisp,
@@ -20,6 +21,8 @@ const {
   burstWhiteStones,
   c2Capture_dmg_,
   c2StackArr,
+  condA1Avg,
+  condA1AvgPath,
   condC2Stacks,
   condC2StacksPath,
   data,
@@ -173,9 +176,8 @@ const sheet: TalentSheet = {
     },
   ]),
 
-  passive1: ct.talentTem(
-    'passive1',
-    a1Types.map((type) =>
+  passive1: ct.talentTem('passive1', [
+    ...a1Types.map((type) =>
       ct.condTem('passive1', {
         path: a1Conds[type][0],
         value: a1Conds[type][1],
@@ -193,8 +195,27 @@ const sheet: TalentSheet = {
             })
           ),
       })
-    )
-  ),
+    ),
+    ct.condTem('passive1', {
+      path: condA1AvgPath,
+      value: condA1Avg,
+      teamBuff: true,
+      name: ct.ch('a1AvgCond'),
+      states: (data) =>
+        objKeyMap(
+          a1AvgArr.filter(
+            (n) => n <= data.get(a1MaxStacksNode).value * a1Types.length
+          ),
+          (n) => ({
+            name: ct.ch('a1Stone', { count: n }),
+            fields: a1Types.flatMap((type) => [
+              { node: a1Buffs[type] },
+              { node: a1GrandAccordDisp[type] },
+            ]),
+          })
+        ),
+    }),
+  ]),
   passive2: ct.talentTem('passive2', [
     ct.fieldsTem('passive2', {
       fields: [

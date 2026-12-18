@@ -7,7 +7,6 @@ import type {
 } from '../types'
 import { defineKit } from '../types'
 import {
-  atkSpdAdjust,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -76,13 +75,18 @@ const anchorNormals: NormalHit[] = [
   },
   { hitmarks: [21], toNormal: 64, toCharged: 64, toAbil: 21, frames: 92 },
 ]
-/**
- * Will to Purge (On-Field Skill E2): the hit at 37, sooner with A4's ATK SPD (the 2nd at 30), and
- * a Normal Attack at 70 (live 7.3: Purge → N2 hit 91); the Burst usable at 59 (beta recording)
- */
-const ON_FIELD_HITMARK = 37
+/** Live 7.3 hit log: the first two Anchor hits out of Burst land at Q+125 and Q+167. */
+const anchorAfterBurst = { ...anchorNormals[0], toNormal: 42 }
+/** Live 7.3 hit logs: N3's two hits at two A4 stacks are 14–16 frames apart. */
+const anchorThirdAtTwoStacks = { ...anchorNormals[2], hitmarks: [21, 36] }
+/** Live 7.3: the Purge icon returns to cooldown 2–4 frames after the filling Anchor hit. */
+const PURGE_AFTER_ANCHOR_HIT = 3
+/** Live 7.3: about 44 frames from icon change to damage, even at full A4. */
+const ON_FIELD_HITMARK = 44
+/** Live 7.3: consecutive Purges hit 59.4 frames apart. */
 const ON_FIELD_FRAMES = 59
-const ON_FIELD_INTO_NORMAL = 70
+/** Live 7.3: Purge hit to next Anchor hit ≈60 frames, including the Anchor's 21-frame swing. */
+const ON_FIELD_INTO_NORMAL = ON_FIELD_HITMARK + 60 - 21
 const ANCHOR_DURATION = 1500
 /** Her E's Anchor lands this long after the press (live 7.3; kqmsim 22) */
 const ANCHOR_HITMARK = 23
@@ -258,7 +262,6 @@ function dropBall(c: SimContext, s: State, delay: number, skill: string) {
 /** On-Field Skill E2: consumes all Excitement, enters (or continues) Battle Maid. */
 function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
   s.excite = 0
-  const speed = s.maid === 'battle' ? 0.2 * s.a4 : 0
   if (s.maid !== 'battle') {
     s.maid = 'battle'
     s.a4 = 0
@@ -280,7 +283,7 @@ function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
   // (entering Cleaner inside a lit Burst window fills Will to Cleanse again: Combat_State)
   syncMaid(c, s)
   const lastPurge = s.battleUses >= 5
-  c.at(atkSpdAdjust(ON_FIELD_HITMARK, speed), (c2) => {
+  c.at(ON_FIELD_HITMARK, (c2) => {
     radiance(c2)
     // The strike still has Cleaner's live Burst enhancement and any remaining Toast.
     syncMaid(c2, s)
@@ -350,7 +353,13 @@ const anchorNormal = (s: State, now: number) =>
 const onFieldReady = (s: State, now: number) =>
   now < s.anchorEnd && s.excite >= 100 && s.maid !== 'defense'
 /** The anchor string with Battle Maid skips: each new round starts at stage min(uses, 3). */
-function anchorString(c: SimContext, s: State, count: number, from?: number) {
+function anchorString(
+  c: SimContext,
+  s: State,
+  count: number,
+  afterBurst: boolean,
+  from?: number
+) {
   const engineFirst = c.normalSequence(4, count)
   const skip = s.maid === 'battle' ? Math.min(3, s.battleUses) : 0
   // ("N3-4": written to carry on from its 3rd hit)
@@ -372,8 +381,14 @@ function anchorString(c: SimContext, s: State, count: number, from?: number) {
     get: (target, prop) =>
       prop === 'normalSequence' ? () => 0 : Reflect.get(target, prop),
   })
-  return normalString(
-    stages.map((i) => anchorNormals[i]),
+  // Will to Cleanse fills once per attack, even on N3's double hit.
+  const gain = s.maid === 'defense' ? 0 : 25 * (1 + s.a4)
+  const result = normalString(
+    stages.map((i, step) => {
+      if (afterBurst && step === 0 && i === 0) return anchorAfterBurst
+      if (i === 2 && s.a4 === 2) return anchorThirdAtTwoStacks
+      return anchorNormals[i]
+    }),
     count,
     (step, t, j) => {
       const i = stages[step]
@@ -385,16 +400,21 @@ function anchorString(c: SimContext, s: State, count: number, from?: number) {
         icd: 'normal',
         label: `Anchor N${i + 1}`,
       })
-      // Excitement: 25 per anchor attack (once per attack), +25 per A4 stack in Battle Maid;
-      // in Defense Maid only the active-member Electro/Cryo rule applies.
-      if (j === 0)
+      if (j === 0 && gain)
         c.at(t, (c2) => {
-          if (s.maid === 'defense' || c2.now >= s.anchorEnd) return
-          addExcite(s, 25 * (1 + (s.maid === 'battle' ? s.a4 : 0)))
+          if (c2.now < s.anchorEnd) addExcite(s, gain)
         })
     },
     ordered
   )
+  const beforeLast = s.excite + (count - 1) * gain
+  if (
+    beforeLast < 100 &&
+    beforeLast + gain >= 100 &&
+    result.framesInto?.skill !== undefined
+  )
+    result.framesInto.skill += PURGE_AFTER_ANCHOR_HIT
+  return result
 }
 
 export const kit = defineKit({
@@ -490,11 +510,17 @@ export const kit = defineKit({
           cooldown: { key: 'skill', frames: 1080, delay: 20 },
         }
       case 'burst':
-        // (the first hit 102 frames after the press, then +10/18/32/58: game recordings and
-        // Lunaris runs' logs)
-        ;[102, 112, 120, 134, 160].forEach((delay, i) =>
+        // Live 7.3 hit logs: Stellar-Conduct lands alongside the first and last hits.
+        ;[102, 109, 118, 137, 168].forEach((delay, i) =>
           ctx.at(delay, (c) => {
             radiance(c)
+            if ((i === 0 || i === 4) && c.radiance === 'conduct')
+              hit(
+                c,
+                0,
+                ['burst', i === 0 ? 'hit1ScDmg' : 'hit5ScDmg'],
+                'Burst (Stellar-Conduct)'
+              )
             hit(
               c,
               0,
@@ -506,13 +532,6 @@ export const kit = defineKit({
               [0, 2, 4].includes(i),
               'burst'
             )
-            if ((i === 0 || i === 4) && c.radiance === 'conduct')
-              hit(
-                c,
-                1,
-                ['burst', i === 0 ? 'hit1ScDmg' : 'hit5ScDmg'],
-                'Burst (Stellar-Conduct)'
-              )
           })
         )
         // FormalDress_State: added at the cast for 20 s, whatever the form (dump
@@ -534,12 +553,21 @@ export const kit = defineKit({
         // (live 7.3: the cutscene ends 99 frames after the press, a swap registers at 113)
         return {
           frames: 99,
-          framesInto: { swap: 113 },
+          framesInto: {
+            normal: anchorNormal(s, ctx.now) ? 104 : 99,
+            swap: 113,
+          },
           cooldown: { key: 'burst', frames: 1080, delay: 24 },
         }
       case 'normal':
         if (anchorNormal(s, ctx.now))
-          return anchorString(ctx, s, action.count ?? 1, action.from)
+          return anchorString(
+            ctx,
+            s,
+            action.count ?? 1,
+            previous?.kind === 'burst' && ctx.now < s.burstEnd,
+            action.from
+          )
         return normalString(
           normals,
           action.count ?? 1,

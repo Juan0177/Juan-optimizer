@@ -80,6 +80,40 @@ describe('7.4 beta formulas', () => {
     expect(value(a1Buffs.all_dmg_, at('4'))).toBe(0)
   })
 
+  it("Qingping's averaged Subtle Foresight (a1Avg): one third of a stack per stone for all three buffs, capped at 4 (6 with Accord), overriding manual stacks", () => {
+    const { a1Buffs, a1Conds, a1Types, condA1AvgPath } =
+      characterFormulas.Qingping
+    const at = (
+      avg: string,
+      opts: { accord?: boolean; manual?: string; constellation?: number } = {}
+    ) => ({
+      asc: constant(6),
+      constellation: constant(opts.constellation ?? 0),
+      tally: opts.accord
+        ? { radiantYang: constant(1), profoundYin: constant(1) }
+        : {},
+      conditional: {
+        Qingping: {
+          ...(opts.accord && { lockEnlightened: constant('on') }),
+          ...(opts.manual && {
+            [a1Conds.critRate_[0][1]]: constant(opts.manual),
+          }),
+          [condA1AvgPath[1]]: constant(avg),
+        },
+      },
+    })
+    for (const type of a1Types)
+      expect(value(a1Buffs[type], at('5', { manual: '4' }))).toBeCloseTo(
+        (5 / 3) * 0.04
+      )
+    // (no Accord: 15 stones caps at 4 stacks each)
+    expect(value(a1Buffs.all_dmg_, at('15'))).toBeCloseTo(0.16)
+    // (with Accord: 18 stones reaches 6 stacks each, 150% at C6)
+    expect(
+      value(a1Buffs.critRate_, at('18', { accord: true, constellation: 6 }))
+    ).toBeCloseTo(0.36)
+  })
+
   it('Empyrean Sojourn 4pc: 30% All Elemental DMG from the wearer whose bonus counts', () => {
     const { set4_ele_dmg_ } = artifactFormulas.PreludeOfTheKingfisherCanopy
     const at = (holder: string) => ({

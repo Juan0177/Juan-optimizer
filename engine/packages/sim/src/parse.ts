@@ -34,6 +34,9 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *                and the attack never hits (gcsim's charge[early_cancel=1], also accepted)
  *   E[recast]  Fischl's Skill recalling Oz to her side while he is out, the Burst's Oz too (gcsim's
  *                skill[recast=1], also accepted); a plain E summons a new Oz once he has left
+ *   E[foresight=crit,er]  Qingping's Subtle Foresight buffs granted in that order from this Skill
+ *                on (the rest after them; DMG, CRIT Rate, ER by default), [foresight=average] a third
+ *                of a stack of each per White Stone
  *   C3 / C3F / CF  Mavuika's Flamestrider Charged Attack held for 3 spins (1 by default), then
  *                its finisher waited for (F): KQM's "C3FD C3FD CF"
  *   D       dash                             J    jump
@@ -87,6 +90,8 @@ export interface RotationAction {
   stacks?: number
   /** Skill: Fischl's recall of the Oz out ("E[recast]"), not a new summon */
   recast?: boolean
+  /** Skill: Qingping's Subtle Foresight order ("E[foresight=crit,er]": "crit,er,dmg"), or "average" */
+  foresight?: string
   /** Normal: how many hits of the string (N4 = 4); wait: seconds */
   count?: number
   /**

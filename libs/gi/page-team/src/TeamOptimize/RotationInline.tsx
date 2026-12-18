@@ -51,6 +51,7 @@ import {
   FIRST_ROTATIONS,
   firstRotations,
   openerCounted,
+  PlayerSkillDropdown,
   RotationsCountedTip,
   RotationsDropdown,
   STEADY_RANGE,
@@ -885,13 +886,21 @@ export function RotationsSetting({
   }
   if (compact)
     return (
-      <RotationsDropdown
-        timing={timing}
-        hasOpener={!!opener.trim()}
-        onChange={apply}
-        disabled={disabled}
-        variant="pill"
-      />
+      <>
+        <RotationsDropdown
+          timing={timing}
+          hasOpener={!!opener.trim()}
+          onChange={apply}
+          disabled={disabled}
+          variant="pill"
+        />
+        <PlayerSkillDropdown
+          timing={timing}
+          onChange={apply}
+          disabled={disabled}
+          variant="pill"
+        />
+      </>
     )
   const steadyLabel = t('teamOpt.timing.steady', {
     defaultValue: 'Steady DPS (rot {{from}}–{{to}})',

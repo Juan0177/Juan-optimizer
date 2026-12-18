@@ -1,6 +1,6 @@
 import { holdsSkill } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
-import { kitModels } from '@genshin-optimizer/engine/sim'
+import { kitModels, skillSetsForesight } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharWeaponType } from '@genshin-optimizer/gi/stats'
 import type { TFunction } from 'i18next'
@@ -52,8 +52,10 @@ function teamCapabilities(
   const plungeHeightMembers = keys.filter((k) => !!kitModels[k]?.plungeHeights)
   const bowMembers = keys.filter((k) => getCharWeaponType(k) === 'bow')
   const aimedBowMembers = keys.filter((k) => AIMED_BOW_CARRIES.has(k))
+  const foresightMember = keys.find(skillSetsForesight)
   return {
     keys,
+    foresightMember,
     has,
     nameOf,
     holdMembers,
@@ -64,6 +66,13 @@ function teamCapabilities(
     aimedBowMembers,
   }
 }
+
+const foresightMeaning = (t: TFunction, name: string) =>
+  t('teamOpt.writer.syntax.foresight', {
+    defaultValue:
+      '{{name}}: from this Skill on, each stone’s buff comes in this order (DMG, CRIT Rate, ER by default; any left out follow). E[foresight=average] gives a third of a stack of each per stone instead',
+    name,
+  })
 
 /**
  * Quick-insert action chips and tooltips tailored to the characters currently in the team:
@@ -84,6 +93,7 @@ export function teamQuickTokens(
     plungeMembers,
     plungeHeightMembers,
     aimedBowMembers,
+    foresightMember,
   } = teamCapabilities(members, names)
   const sandroneC1 = (constellations?.Sandrone ?? 0) >= 1
 
@@ -311,6 +321,13 @@ export function teamQuickTokens(
         'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
       ),
     })
+  if (foresightMember)
+    tokens.push({
+      text: 'E[foresight=crit,er]',
+      key: 'foresight',
+      characterKey: foresightMember,
+      label: foresightMeaning(t, nameOf(foresightMember)),
+    })
   if (has('Beidou'))
     tokens.push({
       text: 'hE[stacks=1]',
@@ -448,6 +465,7 @@ export function teamSyntaxRows(
     entryMembers,
     plungeHeightMembers,
     bowMembers,
+    foresightMember,
   } = teamCapabilities(members, names)
   const sandroneC1 = (constellations?.Sandrone ?? 0) >= 1
   const firstName = names[0]?.name ?? 'Name'
@@ -545,6 +563,12 @@ export function teamSyntaxRows(
         'teamOpt.writer.syntax.fischlRecast',
         'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
       ),
+    })
+  if (foresightMember)
+    teamRows.push({
+      code: 'E[foresight=crit,er]',
+      characterKey: foresightMember,
+      meaning: foresightMeaning(t, nameOf(foresightMember)),
     })
   if (has('Beidou'))
     teamRows.push({
