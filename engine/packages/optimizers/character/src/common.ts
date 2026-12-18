@@ -12,6 +12,7 @@ import {
   mapFormulas,
   max,
   min,
+  prod,
   sum,
   threshold,
 } from '@genshin-optimizer/gi/wr'
@@ -129,11 +130,117 @@ export function pruneExclusion(
   )
 }
 
+type AffineForm = { offset: number; coeffs: Map<string, number> }
+
+function isDynRead(node: OptNode, key: string) {
+  return (
+    node.operation === 'read' && node.path[0] === 'dyn' && node.path[1] === key
+  )
+}
+
+function isReadPlusConst(node: OptNode, key: string, offset: number) {
+  if (node.operation !== 'add' || node.operands.length !== 2) return false
+  const [a, b] = node.operands
+  return (
+    (a.operation === 'const' && a.value === offset && isDynRead(b, key)) ||
+    (b.operation === 'const' && b.value === offset && isDynRead(a, key))
+  )
+}
+
+function decomposeAffine(nodes: readonly OptNode[]) {
+  const memo = new Map<OptNode, AffineForm | undefined>()
+  const parse = (node: OptNode): AffineForm | undefined => {
+    if (memo.has(node)) return memo.get(node)
+    let out: AffineForm | undefined
+    switch (node.operation) {
+      case 'const':
+        if (Number.isFinite(node.value))
+          out = { offset: node.value, coeffs: new Map() }
+        break
+      case 'read':
+        if (node.path[0] === 'dyn')
+          out = { offset: 0, coeffs: new Map([[node.path[1], 1]]) }
+        break
+      case 'add': {
+        let offset = 0
+        const coeffs = new Map<string, number>()
+        let ok = true
+        for (const op of node.operands) {
+          const part = parse(op)
+          if (!part) {
+            ok = false
+            break
+          }
+          offset += part.offset
+          for (const [k, w] of part.coeffs) {
+            const next = (coeffs.get(k) ?? 0) + w
+            if (!Number.isFinite(next)) {
+              ok = false
+              break
+            }
+            if (next === 0) coeffs.delete(k)
+            else coeffs.set(k, next)
+          }
+          if (!ok) break
+        }
+        if (ok && Number.isFinite(offset)) out = { offset, coeffs }
+        break
+      }
+      case 'mul': {
+        let scale = 1
+        let linear: AffineForm | undefined
+        let ok = true
+        for (const op of node.operands) {
+          if (op.operation === 'const') {
+            if (!Number.isFinite(op.value)) {
+              ok = false
+              break
+            }
+            scale *= op.value
+          } else if (linear) {
+            ok = false
+            break
+          } else {
+            linear = parse(op)
+            if (!linear) {
+              ok = false
+              break
+            }
+          }
+        }
+        if (ok && Number.isFinite(scale)) {
+          if (!linear || scale === 0) {
+            const offset = linear ? linear.offset * scale : scale
+            if (Number.isFinite(offset)) out = { offset, coeffs: new Map() }
+          } else {
+            const coeffs = new Map<string, number>()
+            for (const [k, w] of linear.coeffs) {
+              const next = w * scale
+              if (!Number.isFinite(next)) {
+                ok = false
+                break
+              }
+              if (next !== 0) coeffs.set(k, next)
+            }
+            const offset = linear.offset * scale
+            if (ok && Number.isFinite(offset)) out = { offset, coeffs }
+          }
+        }
+        break
+      }
+    }
+    memo.set(node, out)
+    return out
+  }
+  return new Map(nodes.map((node) => [node, parse(node)]))
+}
+
 function reaffine(
   nodes: OptNode[],
   arts: ArtifactsBySlot,
   forceRename = false
 ): { nodes: OptNode[]; arts: ArtifactsBySlot } {
+  const originalNodes = nodes
   const affineNodes = new Set<OptNode>(),
     topLevelAffine = new Set<OptNode>()
 
@@ -205,22 +312,119 @@ function reaffine(
   }
 
   const affine = [...topLevelAffine].filter((f) => f.operation !== 'const')
-  const affineMap = new Map(
-    affine.map((node) => [
-      node as OptNode,
+  const forms = decomposeAffine(affine)
+  type Entry = {
+    node: OptNode
+    offset: number
+    entries: [string, number][]
+  }
+  const groups = new Map<string, Entry[]>()
+  const singletons: OptNode[] = []
+  const affineMap = new Map<OptNode, OptNode>()
+  const keyDefs: [string, OptNode][] = []
+
+  for (const node of affine) {
+    const form = forms.get(node)
+    if (!form) {
+      singletons.push(node)
+      continue
+    }
+    if (form.coeffs.size === 0) {
+      affineMap.set(node, constant(form.offset))
+      continue
+    }
+    const entries = [...form.coeffs.entries()].sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0
+    )
+    const sig = entries
+      .map(([k, w]) => `${k.length}:${k}=${Object.is(w, -0) ? 0 : w}`)
+      .join(',')
+    const group = groups.get(sig)
+    if (group) group.push({ node, offset: form.offset, entries })
+    else groups.set(sig, [{ node, offset: form.offset, entries }])
+  }
+
+  for (const node of singletons) {
+    const keyNode =
       !forceRename && node.operation === 'read' && node.path[0] === 'dyn'
         ? node
-        : dynRead(nextDynKey()),
-    ])
-  )
+        : dynRead(nextDynKey())
+    affineMap.set(node, keyNode)
+    keyDefs.push([keyNode.path[1], node])
+  }
+
+  // Share one dyn key across affine expressions with the same linear weights so multi-part
+  // rotations with differing constant offsets (e.g. critRate_ + c) do not multiply solver keys.
+  for (const group of groups.values()) {
+    const first = group[0]
+    if (group.length === 1) {
+      const { node } = first
+      const keyNode =
+        !forceRename && node.operation === 'read' && node.path[0] === 'dyn'
+          ? node
+          : dynRead(nextDynKey())
+      affineMap.set(node, keyNode)
+      keyDefs.push([keyNode.path[1], node])
+      continue
+    }
+    const { entries } = first
+    const sameOffset = group.every(({ offset }) => offset === first.offset)
+    if (sameOffset) {
+      const existing = !forceRename
+        ? group.find(
+            (entry) =>
+              entry.node.operation === 'read' && entry.node.path[0] === 'dyn'
+          )
+        : undefined
+      const keyNode =
+        existing?.node.operation === 'read'
+          ? existing.node
+          : dynRead(nextDynKey())
+      for (const { node } of group) affineMap.set(node, keyNode)
+      keyDefs.push([keyNode.path[1], existing?.node ?? first.node])
+      continue
+    }
+    const reuseRead =
+      !forceRename && entries.length === 1 && entries[0][1] === 1
+    const keyNode = reuseRead ? dynRead(entries[0][0]) : dynRead(nextDynKey())
+    const key = keyNode.path[1]
+    const linearNode = reuseRead
+      ? keyNode
+      : entries.length === 1
+        ? prod(entries[0][1], dynRead(entries[0][0]))
+        : sum(
+            ...entries.map(([k, w]) =>
+              w === 1 ? dynRead(k) : prod(w, dynRead(k))
+            )
+          )
+    keyDefs.push([key, linearNode])
+    for (const { node, offset } of group) {
+      if (offset === 0) {
+        affineMap.set(node, isDynRead(node, key) ? node : keyNode)
+      } else if (isReadPlusConst(node, key, offset)) {
+        affineMap.set(node, node)
+      } else {
+        affineMap.set(node, sum(constant(offset), keyNode))
+      }
+    }
+  }
+
+  const unchanged =
+    nodes.length === originalNodes.length &&
+    nodes.every((n, i) => n === originalNodes[i]) &&
+    [...affineMap].every(([from, to]) => from === to) &&
+    Object.keys(arts.base).length === keyDefs.length &&
+    keyDefs.every(([key, def]) => isDynRead(def, key))
+  if (unchanged) return { nodes: originalNodes, arts }
+
   nodes = mapFormulas(
     nodes,
     (f) => affineMap.get(f) ?? f,
     (f) => f
   )
 
-  const affineValues = affineEvaluator([...affineMap.keys()])
-  const affineKeys = [...affineMap.values()].map((v) => v.path[1])
+  const affineValues = affineEvaluator(keyDefs.map(([, def]) => def))
+  const affineKeys = keyDefs.map(([key]) => key)
   function reaffineArt(stat: DynStat): DynStat {
     const values = affineValues(stat)
     return Object.fromEntries(affineKeys.map((key, i) => [key, values[i]]))
