@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-18",
+        "title": "Aggiornamento a Stellar Optimizer 1.99.1",
+        "summary": "Arriva Stellar Optimizer 1.99.1: i tempi degli attacchi di Anastasya, di Danica e di Mitya come nel gioco.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Anastasya**: i suoi attacchi arrivano quando arrivano nel gioco. Il quinto attacco dell'Armamento benedetto colpisce tre volte, con l'ultimo colpo più tardi di prima, e le rotazioni aspettano quel colpo prima dello scatto; sono corretti anche il quarto attacco ed Editto della Candida Stella: Rovina. Le sue rotazioni in campo durano un po' di più (circa 1 s in una tipica).",
+              "**Danica e Mitya**: Volontà protettrice all'ingresso in campo di Danica colpisce e finisce un po' più tardi, Danica può uscire dal campo un po' prima dopo il suo Tripudio e il Tripudio di Mitya dopo l'Abilità premuta parte qualche frame dopo, tutto come nel gioco."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-18",
         "title": "Aggiornamento a Stellar Optimizer 1.99.0",
         "summary": "Arriva Stellar Optimizer 1.99.0 (dalla 1.97.2): la nuova abilità del giocatore (Pro, Normale, Casual) per giocare la rotazione al ritmo di una persona, l'ordine dei buff di Cogliere i primi segni di Qingping nello scrittore di rotazioni, Ottimizza squadra che non si blocca più con Qingping e i tempi di Volontà annientatrice di Danica come nel gioco.",
         "sections": [

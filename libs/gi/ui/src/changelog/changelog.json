@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.99.1",
+    "date": "2026-12-18",
+    "fixed": [
+      "Anastasya's attacks now land when they do in the live game: her fifth Blessed Spear attack hits three times, its last hit later than before, and rotations wait for that hit before her dash; her fourth attack and Palestar Edict: Doom are corrected too. Her on-field rotations take a little longer (about 1 s on a typical one).",
+      "Danica's Will to Protect on a swap-in hits and ends a little later, she can swap out a little sooner after her Burst, and Mitya's Burst after a tapped Skill starts a few frames later, all as in the live game."
+    ]
+  },
+  {
     "version": "1.99.0",
     "date": "2026-12-18",
     "new": [
