@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.99.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.3) (2026-12-19)
+
+### Fixed
+
+- Uploading a scan reads Epochal Advent and Empyrean Sojourn pieces as those sets. Before, they were filed as A Day Carved From Rising Winds: upload your scan again with "Delete weapons/artifacts not in import" on to replace them.
+- An artifact from a set the site doesn't know yet is listed as invalid in the upload summary instead of being filed under another set.
+
 ## [v1.99.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.99.2) (2026-12-18)
 
 ### Fixed

@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.99.3",
+    "date": "2026-12-19",
+    "fixed": [
+      "Uploading a scan reads Epochal Advent and Empyrean Sojourn pieces as those sets. Before, they were filed as A Day Carved From Rising Winds: upload your scan again with \"Delete weapons/artifacts not in import\" on to replace them.",
+      "An artifact from a set the site doesn't know yet is listed as invalid in the upload summary instead of being filed under another set."
+    ]
+  },
+  {
     "version": "1.99.2",
     "date": "2026-12-18",
     "fixed": [
