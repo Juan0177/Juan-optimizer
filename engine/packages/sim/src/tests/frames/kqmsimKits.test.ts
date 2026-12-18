@@ -113,14 +113,68 @@ describe('KQM-only character kits', () => {
       (h) => h.path[0] === 'normal'
     )
     expect(plain.map((h) => h.t)).toEqual([27, 72, 116, 144, 203, 275])
-    // (Will to Purge at 37, sped up by the A4 stack the first one gave)
+    // The first N4 fills Will to Cleanse on its last swing. The second string fills it earlier.
     expect(
       at('Danica E N4 E N4 E', 'On-Field Skill E2 (Stellar-Conduct)')
-    ).toEqual([253, 498])
+    ).toEqual([263, 526])
+    const purge = run('Danica E N4 E N4 E', ['Danica'])
+    const presses = purge.actions
+      .filter((a) => a.variant?.key === 'battleMaid')
+      .map((a) => a.start)
+    const anchorBefore = (t: number) =>
+      Math.max(
+        ...purge.hits
+          .filter((h) => h.label.startsWith('Anchor N') && h.t <= t)
+          .map((h) => h.t)
+      )
+    expect(presses.map((t) => t - anchorBefore(t))).toEqual([3, 0])
     const swap = run('Danica Q -> Mitya E', ['Danica', 'Mitya']).actions.find(
       (a) => a.characterKey === 'Mitya'
     )
     expect(swap!.start).toBe(113 + 12)
+  })
+
+  it('matches Danica’s live 7.3 hit log with alternating normals and Purges after Burst', () => {
+    const sim = run(
+      'Anastasya E Q -> Odette E E -> Mitya N1 E -> Danica E N2 Q N2 E E N2 E N1 E N1 E',
+      ['Anastasya', 'Odette', 'Mitya', 'Danica'],
+      { Anastasya: 2, Odette: 2, Mitya: 2 }
+    )
+    expect(sim.warnings).toEqual([])
+    const q = sim.actions.find(
+      (a) => a.characterKey === 'Danica' && a.text === 'Q'
+    )!.start
+    const hits = sim.hits.filter((h) => h.characterKey === 'Danica' && h.t > q)
+    expect(
+      hits.filter((h) => h.path[0] === 'burst').map((h) => [h.path[1], h.t - q])
+    ).toEqual([
+      ['hit1ScDmg', 102],
+      ['hit1Dmg', 102],
+      ['hit234Dmg', 109],
+      ['hit234Dmg', 118],
+      ['hit234Dmg', 137],
+      ['hit5ScDmg', 168],
+      ['hit5Dmg', 168],
+    ])
+    expect(
+      hits.filter((h) => h.tag === 'normal').map((h) => [h.label, h.t - q])
+    ).toEqual([
+      ['Anchor N1', 125],
+      ['Anchor N2', 167],
+      ['Anchor N3', 333],
+      ['Anchor N3', 348],
+      ['Anchor N4', 390],
+      ['Anchor N4', 497],
+      ['Anchor N4', 604],
+    ])
+    const purges = hits.filter((h) => h.path[1] === 'onFieldDmg')
+    const logged = [699.12, 700.11, 702.869, 704.669, 706.41]
+    expect(purges).toHaveLength(logged.length)
+    // Live 7.3 run 3: the first Burst hit at 697.26 s is Q+102. Inputs alternate every ~2 frames.
+    purges.forEach((hit, i) => {
+      const expected = 102 + (logged[i] - 697.26) * 60
+      expect(Math.abs(hit.t - q - expected)).toBeLessThan(3)
+    })
   })
 
   it('Mitya’s burst grants three prisms and his hold charged attack consumes them before the next action', () => {

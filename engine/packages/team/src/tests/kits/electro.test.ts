@@ -603,7 +603,7 @@ describe('Danica', () => {
       expect(ca.variant?.key).toBe('cleansingEdict')
       const [decree, ...more] = decrees(sim)
       expect(more).toEqual([])
-      expect(decree.t).toBe(ca.start + 15 + 37)
+      expect(decree.t).toBe(ca.start + 15 + 44)
       expect(decree.tag).toBe('directStellarConduct')
       // (her own Stellar-Conduct hit in Cleaner takes 2 of the Raise a Chorus stacks it reset)
       expect(
@@ -645,7 +645,7 @@ describe('Danica', () => {
       sim.hits
         .filter((h) => h.characterKey === 'Danica' && label.test(h.label ?? ''))
         .map((h) => h.t)
-    const [e, , purge1, , purge2, , purge3, , , , purge5, q] = press
+    const [e, , purge1, , purge2, , purge3, , purge4, , purge5, q] = press
     const anchor = at(/^Anchor N/)
     // E: the Anchor lands at 23, the first Anchor N1 hit at 56
     expect(at(/^Anchor Skill$/)[0] - e).toBe(23)
@@ -654,16 +654,13 @@ describe('Danica', () => {
     expect(anchor.slice(0, 5).map((t, i) => t - (anchor[i - 1] ?? t))).toEqual([
       0, 38, 47, 25, 50,
     ])
-    // Purge lands at 37, sooner with each A4 stack (2nd: 30 in game); Purge → next Anchor hit 91
     const purges = at(/On-Field Skill E2/)
-    expect(purges).toHaveLength(5)
-    expect(purges[0] - purge1).toBe(37)
-    expect(purges[1] - purge2).toBe(32)
-    expect(purges[2] - purge3).toBe(28)
-    expect(anchor.find((t) => t > purges[2])! - purge3).toBe(91)
-    // the Burst usable 59 after the 5th Purge, its hits at +102/112/120/134/160
+    expect(purges).toEqual(
+      [purge1, purge2, purge3, purge4, purge5].map((t) => t + 44)
+    )
+    expect(anchor.find((t) => t > purges[2])! - purges[2]).toBe(60)
     expect(q - purge5).toBe(59)
-    expect(at(/^Burst$/).map((t) => t - q)).toEqual([102, 112, 120, 134, 160])
+    expect(at(/^Burst$/).map((t) => t - q)).toEqual([102, 109, 118, 137, 168])
   })
 })
 
