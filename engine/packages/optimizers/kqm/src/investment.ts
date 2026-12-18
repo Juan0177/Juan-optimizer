@@ -47,7 +47,6 @@ import type {
   RefinementKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
-import { signatureWeapons } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   ICachedArtifact,
@@ -57,6 +56,11 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import {
+  type InvestmentPull,
+  investmentKqm,
+  investmentWeapon,
+} from './investmentWeapon'
 import { optimizeTeamKqm } from './kqm'
 import { kqmSetsId } from './kqmArtifacts'
 import { kqmEnergyRequirement, kqmMemberConstellation } from './kqmSettings'
@@ -113,7 +117,7 @@ export interface InvestRotationMeta {
   frameData: FrameData
 }
 
-export interface KqmInvestJob {
+export interface KqmInvestJob extends InvestmentPull {
   mode: 'kqm'
   teamId: string
   gender: GenderKey
@@ -133,7 +137,7 @@ export interface KqmInvestJob {
   summaryOnly?: boolean
 }
 
-export interface InventoryInvestJob {
+export interface InventoryInvestJob extends InvestmentPull {
   mode: 'inventory'
   teamId: string
   gender: GenderKey
@@ -297,26 +301,24 @@ async function runKqmInvestJob(
     attackStates,
     cons,
     signatures,
+    pullWeapons,
     rotation,
     text,
     baseEr: jobBaseEr,
     summaryOnly = true,
   } = job
-  const kqm = setup.kqm ?? defaultTeamOptKqm
-  const nextSignature = signatures
-    ? { ...kqm.signature, ...signatures }
-    : kqm.signature
+  const kqm = investmentKqm(
+    setup.kqm ?? defaultTeamOptKqm,
+    signatures,
+    pullWeapons
+  )
   const teamOpt: TeamOpt = {
     ...setup,
     attacks:
       Object.keys(setup.attacks ?? {}).length > 0
         ? setup.attacks
         : (played?.attacks ?? {}),
-    kqm: {
-      ...kqm,
-      constellations: { ...kqm.constellations, ...cons },
-      ...(nextSignature ? { signature: nextSignature } : {}),
-    },
+    kqm: { ...kqm, constellations: { ...kqm.constellations, ...cons } },
   }
   const raisedSet = new Set<CharacterKey>([
     ...(Object.keys(cons) as CharacterKey[]),
@@ -328,7 +330,7 @@ async function runKqmInvestJob(
     CharacterKey,
     number,
   ][]) {
-    const sigKey = signatureWeapons[ck]
+    const sigKey = investmentWeapon(ck, pullWeapons)
     const prev = fromBuilds[ck]
     if (sigKey && ref && prev) {
       if (
@@ -610,7 +612,7 @@ function runInventoryInvestJob(
       : dbWeapon
     const baseWeaponKey = baseWeapon?.key as WeaponKey | undefined
     const sigRef = signatures?.[ck]
-    const sigKey = sigRef ? signatureWeapons[ck] : undefined
+    const sigKey = sigRef ? investmentWeapon(ck, job.pullWeapons) : undefined
     if (sigKey && sigRef) {
       if (
         weaponAffectsSimulation(

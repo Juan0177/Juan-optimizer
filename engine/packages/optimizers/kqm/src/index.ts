@@ -16,6 +16,7 @@ export {
   investmentStateKey,
   planInvestments,
 } from './investmentPlan'
+export { investmentWeapon } from './investmentWeapon'
 export { compareTeamKqm, optimizeTeamKqm } from './kqm'
 export {
   kqmArtData,
