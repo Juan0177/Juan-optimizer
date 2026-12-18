@@ -47,7 +47,7 @@ export {
   writtenParts,
   writtenStepTexts,
 } from './parse'
-export { actionVariants } from './parseActions'
+export { actionVariants, skillSetsForesight } from './parseActions'
 export {
   ELECTRO_RESONANCE_REACTIONS,
   HIT_MARKED,

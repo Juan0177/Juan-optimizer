@@ -25,7 +25,12 @@ const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 const SKILL_RECAST: Partial<Record<CharacterKey, true>> = { Fischl: true }
 
 /** Members whose Skill sets the order of Subtle Foresight's buffs ("E[foresight=crit,er]") */
-const SKILL_FORESIGHT: Partial<Record<CharacterKey, true>> = { Qingping: true }
+const SKILL_FORESIGHT: Partial<Record<CharacterKey, true>> = {
+  Qingping: true,
+}
+/** Whether the member's Skill takes "[foresight]" (the writer's hint for it) */
+export const skillSetsForesight = (characterKey: CharacterKey) =>
+  !!SKILL_FORESIGHT[characterKey]
 /** Subtle Foresight's buffs in the game text's order: the order without "[foresight]" */
 export const FORESIGHT_BUFFS = ['dmg', 'crit', 'er'] as const
 const FORESIGHT_WORDS: Record<string, (typeof FORESIGHT_BUFFS)[number]> = {
@@ -455,7 +460,7 @@ function applySetting(
       if (kind !== 'skill') return ignored()
       if (!characterKey || !SKILL_FORESIGHT[characterKey]) {
         say(
-          `"${text}": only Qingping's Skill sets the order of Subtle Foresight's buffs (played without it)`
+          `"${text}": only a Skill with an order of buffs takes [foresight] (played without it)`
         )
         return
       }
@@ -463,7 +468,7 @@ function applySetting(
       if (order) action.foresight = order
       else
         say(
-          `"${text}": write Subtle Foresight's buffs in order from dmg, crit and er, as [foresight=crit,er], or [foresight=average] (played without it)`
+          `"${text}": write the buffs in order from dmg, crit and er, as [foresight=crit,er], or [foresight=average] (played without it)`
         )
       return
     }

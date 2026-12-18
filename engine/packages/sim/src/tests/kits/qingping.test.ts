@@ -9,6 +9,7 @@ import { shieldMarker } from '../../kits/common'
 import { parseRotation } from '../../parse'
 import { icdTracker } from '../../reactionIcd'
 import { rotationSamples } from '../../rotationSamples'
+import { skillSetsForesight } from '../../rotationTokens'
 import { simulateRotation } from '../../simulate'
 import type { SimulationResult } from '../../simulationTypes'
 import type { KitModel, SimGear } from '../../types'
@@ -160,7 +161,9 @@ describe('Qingping', () => {
     const fischl = [{ characterKey: 'Fischl' as const, name: 'Fischl' }]
     const other = parseRotation('Fischl E[foresight=crit]', fischl)
     expect(other.steps[0].actions[0].foresight).toBeUndefined()
-    expect(other.warnings.join()).toMatch(/only Qingping/)
+    expect(other.warnings.join()).toMatch(/only a Skill with an order of buffs/)
+    expect(skillSetsForesight('Qingping')).toBe(true)
+    expect(skillSetsForesight('Fischl')).toBe(false)
   })
 
   it('C2 stacks once per Capture, up to 3, and a new board starts over', () => {
