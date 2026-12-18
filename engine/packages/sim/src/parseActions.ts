@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationAction } from './parse'
 import { stepSyntax } from './rotationSyntax'
 
-export { actionVariants } from './rotationTokens'
+export { actionVariants, skillSetsForesight } from './rotationTokens'
 
 /**
  * One step's actions: "EQ", "E N1 E N4", "tE CA", "N1E", "W1.5" (seconds), "W90f" (frames), groups,

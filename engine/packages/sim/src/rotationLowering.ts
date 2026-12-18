@@ -245,6 +245,7 @@ function same(a: RotationAction, b: RotationAction) {
     'from',
     'stacks',
     'recast',
+    'foresight',
     'beams',
     'bullets',
     'spins',

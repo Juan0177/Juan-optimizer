@@ -141,6 +141,40 @@
     "entries": [
       {
         "date": "2026-12-18",
+        "title": "Update to Stellar Optimizer 1.99.0",
+        "summary": "Stellar Optimizer 1.99.0 arrives (from 1.97.2): the new player skill (Pro, Normal, Casual) to play a rotation at a person's pace, the order of Qingping's Subtle Foresight buffs in the rotation writer, Team optimize no longer stalling on Qingping, and Danica's Will to Purge timed as in the live game.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Player skill**: next to a rotation's Steady DPS setting, pick Pro, Normal or Casual to see the team played at a person's pace. Pro is every input on its earliest frame, as before. Normal and Casual press a few frames late, the most when weaving two buttons (like Danica's Normal Attacks and Will to Purge): a weaving rotation runs about 6% or 11% longer, one that presses the same button again and again only about 2–3%.",
+              "**Rotation writer**: choose the order of Qingping's Subtle Foresight buffs on her Skill. E[foresight=crit,er] gives CRIT Rate, then Energy Recharge, then DMG; E[foresight=average] gives a third of a stack of each per White Stone."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Qingping**: Subtle Foresight gives its buffs in turn by default (DMG, CRIT Rate, Energy Recharge), so her stacks are whole numbers as on a real Game Board.",
+              "**Team optimize and the optimizer**: they search faster on long rotations."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: no longer stalls on teams with Qingping. Her Subtle Foresight now counts its average buffs (a third of a stack of each per White Stone) instead of playing the rotation 16 times with random draws.",
+              "**Danica**: Will to Purge now lands when it does in the live game: it starts a few frames after the Anchor hit that fills Will to Cleanse and hits 44 frames later, however many ATK SPD stacks she has. Her Burst's hits and her first Normal Attack after it are corrected too, so her on-field rotations take a little longer (about 0.8 s on a typical one)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new player skill, rotation writer, team link and Qingping texts are in Italian (22 new)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-18",
         "title": "Update to Stellar Optimizer 1.97.1",
         "summary": "Stellar Optimizer 1.97.1 arrives: a fix to the ER calculator for fights that start with no Energy.",
         "sections": [

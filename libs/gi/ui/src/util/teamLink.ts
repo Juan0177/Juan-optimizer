@@ -98,6 +98,7 @@ export interface TeamLinkTeamJson {
     swapFrames?: number
     rotations?: 'steady' | number
     countOpener?: boolean
+    playerSkill?: 'pro' | 'normal' | 'casual'
   }
   enemy?: {
     level?: number
@@ -149,6 +150,7 @@ export interface TeamLinkProblem {
     | 'stat'
     | 'number'
     | 'boolean'
+    | 'choice'
     | 'element'
     | 'text'
     | 'url'
@@ -196,6 +198,7 @@ export interface TeamLinkTeam {
     swapFrames?: number
     rotations?: number
     countOpener?: boolean
+    playerSkill?: 'normal' | 'casual'
   }
   enemy?: Pick<
     Team,
@@ -570,7 +573,15 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
     } else {
       unused(
         rotation,
-        ['text', 'opener', 'ping', 'swapFrames', 'rotations', 'countOpener'],
+        [
+          'text',
+          'opener',
+          'ping',
+          'swapFrames',
+          'rotations',
+          'countOpener',
+          'playerSkill',
+        ],
         at,
         problems,
         index
@@ -589,6 +600,20 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
       }
       const counted = rotation['rotations']
       const countOpener = bool(rotation['countOpener'], `${at}.countOpener`)
+      const skill = rotation['playerSkill']
+      if (
+        skill !== undefined &&
+        skill !== 'pro' &&
+        skill !== 'normal' &&
+        skill !== 'casual'
+      )
+        problem({
+          level: 'warning',
+          code: 'choice',
+          at: `${at}.playerSkill`,
+          value: String(skill),
+          used: 'pro',
+        })
       team.rotation = {
         text: long(rotation['text'], 'text'),
         opener: long(rotation['opener'], 'opener'),
@@ -610,6 +635,9 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
           ? { rotations: num(counted, `${at}.rotations`, 1, 6, 1) }
           : {}),
         ...(countOpener ? { countOpener } : {}),
+        ...(skill === 'normal' || skill === 'casual'
+          ? { playerSkill: skill }
+          : {}),
       }
       if (!team.rotation.text) delete team.rotation
     }

@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { Cooldowns } from './cooldowns'
 import type { Health } from './health'
+import type { RotationAction } from './parse'
 import { elementalReactions } from './reactions'
 import { refKey } from './rotationAttacks'
 import type { SimulationRequest } from './simulate'
@@ -30,7 +31,14 @@ export interface SimLive {
   onField: CharacterKey
   /** The action being played (its actor and start), for triggered hitlag that lengthens it */
   currentAction:
-    | { actor: CharacterKey; start: number; trace?: SimContext['frameTrace'] }
+    | {
+        actor: CharacterKey
+        kind: RotationAction['kind']
+        /** The actor's own action before it, when it played one just before */
+        before?: RotationAction['kind']
+        start: number
+        trace?: SimContext['frameTrace']
+      }
     | undefined
   normalCounter: number
   lastNormalActor: CharacterKey | undefined

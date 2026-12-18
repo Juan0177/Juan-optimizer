@@ -1,6 +1,7 @@
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { partyHasAccord } from '../enlightened'
 import type { RotationAction } from '../parse'
+import { FORESIGHT_BUFFS } from '../rotationTokens'
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
@@ -41,14 +42,19 @@ const normals: NormalHit[] = [
   { hitmarks: [47], toNormal: 73, toCharged: 42, toAbil: 37, frames: 73 },
 ]
 
-/** Subtle Foresight's buff types: their sheet conditionals */
+/** Subtle Foresight's buffs (`FORESIGHT_BUFFS`' order): their stacks, and the averaged stone count */
 const A1_CONDS = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks']
+const A1_AVG_COND = 'a1Avg'
+const A1_DEFAULT = FORESIGHT_BUFFS.join(',')
 
 interface Board {
   end: number
   stones: number
   /** The Black Stone on the (one) opponent, spent by the board's first Capture */
   black: boolean
+  /** Subtle Foresight's buffs in the order stones grant them (`A1_CONDS` indices), or averaged */
+  foresight: number[] | 'average'
+  /** Its stacks of each buff, or (averaged) the White Stones counted, a third of a stack of each */
   a1: number[]
   c2: number
   activeReady: number
@@ -59,6 +65,8 @@ interface QingpingState {
   board?: Board
   /** Wake-Up Call (A4): the next Capture after her Burst */
   wakeUp: boolean
+  /** Subtle Foresight's order, from the last Skill that set one ("E[foresight=crit,er]") */
+  foresight: string
   c4Ready: number
 }
 
@@ -71,7 +79,8 @@ function endBoard(ctx: SimContext, s: QingpingState) {
   const b = s.board
   if (!b) return
   s.board = undefined
-  for (const cond of A1_CONDS) ctx.state('Qingping', ['Qingping', cond], '')
+  for (const cond of [...A1_CONDS, A1_AVG_COND])
+    ctx.state('Qingping', ['Qingping', cond], '')
   if (b.c2) ctx.state('Qingping', ['Qingping', 'c2Stacks'], '')
 }
 
@@ -100,12 +109,18 @@ function capture(ctx: SimContext, s: QingpingState, b: Board) {
 /** A White Stone drops: Subtle Foresight (A1), C4's Energy, a Capture every 4 */
 function dropStone(ctx: SimContext, s: QingpingState, b: Board) {
   const max = partyHasAccord(ctx.members) ? A1_ACCORD_MAX : A1_MAX
-  const open = [0, 1, 2].filter((i) => b.a1[i] < max)
-  if (open.length) {
-    const i =
-      open[Math.min(open.length - 1, Math.floor(ctx.random() * open.length))]
-    b.a1[i]++
-    ctx.state('Qingping', ['Qingping', A1_CONDS[i]], `${b.a1[i]}`)
+  if (b.foresight === 'average') {
+    if (b.a1[0] < max * A1_CONDS.length) {
+      b.a1[0]++
+      ctx.state('Qingping', ['Qingping', A1_AVG_COND], `${b.a1[0]}`)
+    }
+  } else {
+    const fewest = Math.min(...b.a1)
+    const buff = b.foresight.find((i) => b.a1[i] === fewest)
+    if (buff !== undefined && fewest < max) {
+      b.a1[buff]++
+      ctx.state('Qingping', ['Qingping', A1_CONDS[buff]], `${b.a1[buff]}`)
+    }
   }
   if (ctx.constellation('Qingping') >= 4 && ctx.now >= s.c4Ready) {
     s.c4Ready = ctx.now + C4_CD
@@ -132,12 +147,23 @@ function startBoard(ctx: SimContext, s: QingpingState) {
     end: ctx.now + frames,
     stones: 0,
     black: true,
-    a1: [0, 0, 0],
+    foresight:
+      s.foresight === 'average'
+        ? 'average'
+        : s.foresight
+            .split(',')
+            .map((buff) =>
+              FORESIGHT_BUFFS.indexOf(buff as (typeof FORESIGHT_BUFFS)[number])
+            ),
+    a1: s.foresight === 'average' ? [0] : [0, 0, 0],
     c2: 0,
     activeReady: ctx.now,
     offReady: ctx.now,
   }
   s.board = b
+  // (all four decided by the play: a saved conditional never adds to the board's)
+  for (const cond of [...A1_CONDS, A1_AVG_COND])
+    ctx.state('Qingping', ['Qingping', cond], '')
   ctx.at(frames, (c) => {
     if (s.board === b) endBoard(c, s)
   })
@@ -192,6 +218,7 @@ function act(
         },
       }
     case 'skill':
+      if (action.foresight) s.foresight = action.foresight
       // Battle for the Throne: the Game Board appears with the carving's hit (onHit)
       ctx.hit(SKILL_HIT, {
         path: ['skill', 'dmg'],
@@ -257,14 +284,16 @@ function act(
 // that makes the board drop no White Stones; each of the Burst's White Stones is a drop (A1, C4),
 // and the Burst's hit, an active character's hit (the White Stone tooltip), drops one more on the
 // 1.5 s cooldown; C2's stack comes with each Capture, the first included (CHS: 触发提子效果时).
-// Subtle Foresight draws its buff at random (ctx.random, averaged over samples).
+// Subtle Foresight's random buff is played in a fixed order instead of sampled: each stone goes to
+// the buff with the fewest stacks, first in the order (DMG, CRIT Rate, ER unless her Skill sets
+// one); [foresight=average] counts a third of a stack of each per stone (`a1Avg`).
 export const kit = defineKit({
   characterKey: 'Qingping',
   element: 'cryo',
   source: `${GCSIM}/yanfei (frames only; mechanics: 7.4 beta game text)`,
-  sampled: 16,
   init: (): QingpingState => ({
     wakeUp: false,
+    foresight: A1_DEFAULT,
     c4Ready: Number.NEGATIVE_INFINITY,
   }),
   act,

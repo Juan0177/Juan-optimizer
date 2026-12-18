@@ -153,6 +153,7 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><td><code>swapFrames</code></td><td>integer</td><td></td><td>0–60 at 60 FPS. Takes precedence over <code>ping</code>. Set <code>12</code> for a 0.2-second swap.</td></tr>
 <tr><td><code>rotations</code></td><td><code>"steady"</code> or integer</td><td><code>"steady"</code></td><td><code>"steady"</code>: the settled pace (rotations 3–4). 1–6: that many rotations counted from the start.</td></tr>
 <tr><td><code>countOpener</code></td><td>boolean</td><td>false</td><td>With <code>rotations</code> 1–6: the opener counts as the first rotation</td></tr>
+<tr><td><code>playerSkill</code></td><td><code>"pro"</code>, <code>"normal"</code> or <code>"casual"</code></td><td><code>"pro"</code></td><td>How the rotation is played. <code>"pro"</code>: every input on its earliest frame. <code>"normal"</code> and <code>"casual"</code> press each input a few frames late, by what the player waits on (swaps, cancels, Burst cutscenes, cooldowns): rotations about 10–15% and 25% longer.</td></tr>
 </table></div>
 <p>Write each step as <code>Who actions -&gt; Who actions -&gt; …</code>. Stellar plays the actions using its own timings, kit rules, and gear effects. Preview the parsed rotation on the import page, then inspect the replay in Team Optimize › Rotation.</p>
 <ul>

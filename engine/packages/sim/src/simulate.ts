@@ -7,6 +7,7 @@ import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
 import type { ParsedRotation } from './parse'
 import { parseRotation } from './parse'
+import type { PlayerSkill } from './playerSkill'
 import { rotationRandom } from './random'
 import type { AuraTrace } from './reactionTables'
 import { createSimCore } from './simCore'
@@ -132,6 +133,11 @@ export interface SimulationRequest {
    * other actions are not delayed by it.
    */
   swapFrames?: number
+  /**
+   * How the rotation is played: every input on its earliest frame (Pro, the default), or later at
+   * each input as people play (`playerSkill.ts`)
+   */
+  playerSkill?: PlayerSkill
   target?: { radius: number; distance: number; maxHp?: number }
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
   gear?: Partial<Record<CharacterKey, SimGear>>
@@ -223,6 +229,7 @@ function simulateWith(
     startHp,
     talents,
     swapFrames = 12,
+    playerSkill,
     target = { radius: 2, distance: 2.4 },
     random = rotationRandom(0),
     sacrificialRandom = random,
@@ -371,6 +378,7 @@ function simulateWith(
       skipOptionalBursts === true ||
       (skipOptionalBursts === 'opener' && opener),
     swapFrames,
+    playerSkill,
   })
   const {
     actionData,

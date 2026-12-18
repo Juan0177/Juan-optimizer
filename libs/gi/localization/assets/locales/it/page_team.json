@@ -1475,7 +1475,8 @@
         "walkTartaglia": "Tartaglia: dopo una camminata la sua abilità successiva è quella in camminata",
         "plunges": "Attacco in picchiata: P all'altezza solita, HP una picchiata alta, LP una bassa; [collision] aggiunge il colpo durante la discesa ([collision=0.5]: su metà delle picchiate). Altezze e colpo di discesa vengono giocati per Xiao, Hu Tao, Diluc e Furina; gli altri fanno la loro picchiata solita",
         "waitString": "Attesa di 1,5 s · 90 frame, da quando l'azione successiva potrebbe iniziare (l'attesa di gcsim); dopo l'attesa la sequenza di attacchi normali continua",
-        "walkString": "Camminata di 1 frame · 11 frame, appena finita l'azione precedente (la camminata di gcsim): l'attacco normale successivo riparte da N1"
+        "walkString": "Camminata di 1 frame · 11 frame, appena finita l'azione precedente (la camminata di gcsim): l'attacco normale successivo riparte da N1",
+        "foresight": "{{name}}: da questa Abilità in poi, il buff di ogni pietra arriva in quest'ordine (DAN, Tasso di CRIT, ER di base; quelli omessi seguono). E[foresight=average] dà invece un terzo di accumulo di ciascuno per pietra"
       },
       "handEdited": "Attacchi modificati",
       "handEditedTip": "Gli attacchi sono stati modificati a mano dopo che la rotazione è stata giocata. Cambiare la rotazione o quante rotazioni contano la rigioca e sostituisce queste modifiche (per qualche secondo si può annullare).",
@@ -2033,7 +2034,25 @@
       "steadyCycleTip": "Una prima rotazione scritta a parte si gioca prima come preparazione. Un Tripudio usato solo ogni 3 rotazioni o più di rado è contato su un ciclo intero: {{to3}} giocate, media delle rotazioni {{from3}}–{{to3}}. L'ER min. controlla i Tripudi nelle rotazioni della media.",
       "defaultFrames": "Predefinito · {{frames}} frame ({{seconds}} s)",
       "draftEdited": "Apertura, tempi o dati dei frame modificati",
-      "hasEdits": "Tempi modificati"
+      "hasEdits": "Tempi modificati",
+      "skill": "Abilità del giocatore",
+      "skillPro": "Pro",
+      "skillNormal": "Normale",
+      "skillCasual": "Casual",
+      "skillProTip": "Ogni input al suo primo frame utile, come lo conta il theorycrafting",
+      "skillNormalTip": "Qualche frame in ritardo, soprattutto alternando due tasti (N E N E): una rotazione stretta dura circa il 6% in più",
+      "skillCasualTip": "Tempi rilassati, molto più lenti alternando due tasti: una rotazione alternata dura circa l'11% in più, una semplice circa il 3%",
+      "skillLateBy": "Frame di ritardo",
+      "skillMoment": {
+        "repeat": "Di nuovo lo stesso tasto",
+        "switch": "Un altro tasto (E → Q)",
+        "weave": "Alternando (N E N E)",
+        "swap": "Cambio",
+        "afterSwap": "Primo input dopo un cambio",
+        "afterBurst": "Dopo un Tripudio",
+        "cue": "Su un tempo di recupero o un indicatore",
+        "hold": "Abilità prolungata, più a lungo"
+      }
     },
     "title": "Ottimizza squadra",
     "transfer": {
@@ -2607,7 +2626,8 @@
       "manualEr": "ER inserita a mano",
       "teamBuffs": "Buff: {{list}}",
       "memberBuffs": "{{name}}: {{list}}",
-      "ping": "Ping {{ms}} ms"
+      "ping": "Ping {{ms}} ms",
+      "playerSkill": "Abilità del giocatore: {{skill}}"
     },
     "inspect": {
       "bestSet": "Il migliore di qualsiasi set",
@@ -3195,7 +3215,8 @@
       "weapon": "Arma sconosciuta «{{value}}»: potrebbe essere più recente di questo sito.",
       "weaponType": "«{{value}}» è un'arma che questo personaggio non può usare ({{at}}).",
       "boolean": "{{at}}: atteso vero o falso. Uso il valore predefinito.",
-      "element": "{{at}}: {{value}} non è un elemento che un nemico può avere (pyro, hydro, electro, cryo o dendro). Ignorato."
+      "element": "{{at}}: {{value}} non è un elemento che un nemico può avere (pyro, hydro, electro, cryo o dendro). Ignorato.",
+      "choice": "{{at}}: «{{value}}» non è una delle sue scelte, usato {{used}}."
     },
     "reference": "DPS, il loro risultato",
     "resMixed": "per elemento",

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  PlayerSkillDropdown,
   RotationsCountedTip,
   RotationsDropdown,
   type RotationTimingSettings,
@@ -131,5 +132,46 @@ describe('RotationsDropdown', () => {
       rotations: 2,
       countOpener: true,
     })
+  })
+})
+
+describe('PlayerSkillDropdown', () => {
+  it('shows Pro by default and saves Normal, keeping the other timing fields', () => {
+    const onChange = vi.fn()
+    render(
+      wrap(
+        <PlayerSkillDropdown
+          timing={{ edits: {}, rotations: 6 }}
+          onChange={onChange}
+          variant="outlined"
+        />
+      )
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Player skill: Pro/i }))
+    // (the frames late at each input, for Normal and Casual)
+    expect(screen.getByText('After a Burst')).toBeTruthy()
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Normal/i }))
+    expect(onChange).toHaveBeenCalledWith({
+      edits: {},
+      rotations: 6,
+      playerSkill: 'normal',
+    })
+  })
+
+  it('returns to Pro by clearing the setting', () => {
+    const onChange = vi.fn()
+    render(
+      wrap(
+        <PlayerSkillDropdown
+          timing={{ edits: {}, playerSkill: 'casual' }}
+          onChange={onChange}
+        />
+      )
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: /Player skill: Casual/i })
+    )
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Pro/i }))
+    expect(onChange).toHaveBeenCalledWith({ edits: {} })
   })
 })

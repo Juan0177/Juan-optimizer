@@ -150,6 +150,40 @@ describe('common.ts', () => {
       expect(Object.keys(z.arts.base).length).toEqual(2)
       testFormulasEqual({ nodes: [node], arts }, z)
     })
+    test('shares one key across affine nodes that differ only by constant offset', () => {
+      const node = sum(
+        prod(
+          sum(0.1, dynRead('atk'), prod(1500, dynRead('atk_'))),
+          threshold(dynRead('glad'), 2, 1.2, 1)
+        ),
+        prod(
+          sum(0.25, dynRead('atk'), prod(1500, dynRead('atk_'))),
+          threshold(dynRead('clam'), 2, 1.3, 1)
+        )
+      )
+      const z = pruneAll(
+        [node],
+        [Number.NEGATIVE_INFINITY],
+        arts,
+        5,
+        {},
+        { reaffine: true }
+      )
+
+      expect(Object.keys(z.arts.base).length).toEqual(3)
+      testFormulasEqual({ nodes: [node], arts }, z)
+      // Idempotent on a second pass: keeps references identical.
+      const again = pruneAll(
+        z.nodes,
+        [Number.NEGATIVE_INFINITY],
+        z.arts,
+        5,
+        {},
+        { reaffine: true }
+      )
+      expect(again.nodes).toBe(z.nodes)
+      expect(again.arts).toBe(z.arts)
+    })
   })
 })
 

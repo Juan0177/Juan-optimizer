@@ -251,6 +251,18 @@ describe('rotationWriterHints', () => {
     expect(teamRows.find((r) => r.code === 'CA[ground]')).toMatchObject({
       characterKey: 'Ganyu',
     })
+    expect(tokens.map((tok) => tok.text)).not.toContain('E[foresight=crit,er]')
+    const qingping = makeTeam(['Qingping', 'Ganyu'])
+    expect(
+      teamQuickTokens(qingping.members, qingping.names, t).find(
+        (tok) => tok.text === 'E[foresight=crit,er]'
+      )
+    ).toMatchObject({ characterKey: 'Qingping' })
+    expect(
+      teamSyntaxRows(qingping.members, qingping.names, t).teamRows.find(
+        (r) => r.code === 'E[foresight=crit,er]'
+      )?.meaning
+    ).toMatch(/DMG, CRIT Rate, ER/)
     const diluc = makeTeam(['Diluc', 'Xiao'])
     expect(
       teamSyntaxRows(diluc.members, diluc.names, t).teamRows.find(
