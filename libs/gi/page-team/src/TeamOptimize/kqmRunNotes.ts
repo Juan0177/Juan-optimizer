@@ -210,5 +210,15 @@ export function kqmRunNotes({
         ms: timingPing(timing),
       })
     )
+  if (timing.playerSkill && timing.playerSkill !== 'pro')
+    notes.push(
+      t('page_team:teamOpt.versions.playerSkill', {
+        defaultValue: 'Player skill: {{skill}}',
+        skill:
+          timing.playerSkill === 'normal'
+            ? t('page_team:teamOpt.timing.skillNormal', 'Normal')
+            : t('page_team:teamOpt.timing.skillCasual', 'Casual'),
+      })
+    )
   return notes
 }

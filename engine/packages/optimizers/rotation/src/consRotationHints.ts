@@ -315,6 +315,7 @@ export function suggestConstellationRotations(
       repeats: STEADY_REPEATS,
       keep: 'last2',
       swapFrames: simContext.timing?.swapFrames,
+      playerSkill: simContext.timing?.playerSkill,
       frameData: simContext.frameData,
     })
   }

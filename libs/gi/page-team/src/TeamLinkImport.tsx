@@ -1296,6 +1296,12 @@ export function problemText(
         defaultValue: '{{at}} expected true or false. Using the default.',
         ...values,
       })
+    case 'choice':
+      return t('teamLink.problem.choice', {
+        defaultValue:
+          '{{at}}: “{{value}}” is not one of its choices, {{used}} used.',
+        ...values,
+      })
     case 'element':
       return t('teamLink.problem.element', {
         defaultValue:

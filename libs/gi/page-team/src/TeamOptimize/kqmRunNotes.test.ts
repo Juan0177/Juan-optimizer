@@ -178,6 +178,13 @@ describe('what a KQM family was run under', () => {
     )
   })
 
+  it('says a player skill other than Pro', () => {
+    expect(notes({}, {}, { edits: {}, playerSkill: 'normal' })).toContain(
+      'Player skill: Normal'
+    )
+    expect(notes({}, {}, { edits: {} }).join()).not.toMatch(/Player skill/)
+  })
+
   it('says Mixed when the members have standards of their own', () => {
     expect(notes({ memberStandards: { Anastasya: 'top' } })[0]).toBe(
       'Mixed · Talents 10/10/10'

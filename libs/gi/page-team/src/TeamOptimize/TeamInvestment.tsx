@@ -513,6 +513,7 @@ export function TeamInvestment({
           repeats: 2,
           keep: 'middle',
           swapFrames: savedRotMeta.timing?.swapFrames,
+          playerSkill: savedRotMeta.timing?.playerSkill,
           frameData: savedRotMeta.frameData,
         })
         return {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { gearEffects } from '../../gearEffects'
 import { normalString } from '../../kits/common'
 import { parseRotation } from '../../parse'
+import type { PlayerSkill } from '../../playerSkill'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { KitModel, SimBuffWindow, SimContext, SimHit } from '../../types'
@@ -517,6 +518,85 @@ function gear(weapon = false) {
   })
   return { fx, windows }
 }
+
+describe('player skill', () => {
+  // (every action 10 frames; the Skill on a 100-frame cooldown; a Skill after a Normal Attack is
+  // a mode's own version, as Danica's Will to Purge)
+  const tenFrames: KitModel = {
+    ...idle,
+    characterKey: 'Xilonen',
+    element: 'geo',
+    act: (_c, _s, action) => ({
+      frames: 10,
+      ...(action.kind === 'skill' &&
+        !action.hold && { cooldown: { key: 'skill', frames: 100 } }),
+    }),
+    variant: (_c, _s, action) =>
+      action.kind === 'skill' ? { key: 'mode', label: 'Mode' } : undefined,
+  }
+  const play = (text: string, playerSkill?: PlayerSkill) =>
+    simulateRotation({
+      rotation: parse(text),
+      members,
+      elements: { Xilonen: 'geo', Neuvillette: 'hydro' },
+      constellations: {},
+      kits: {
+        Xilonen: tenFrames,
+        Neuvillette: {
+          ...tenFrames,
+          characterKey: 'Neuvillette',
+          variant: undefined,
+        },
+      },
+      repeats: 1,
+      playerSkill,
+    })
+  const text = 'Xilonen N1 D Q -> Neuvillette N1 N1'
+
+  it('Pro plays every input on its earliest frame, as without the setting', () => {
+    const pro = play(text, 'pro')
+    expect(pro.actions.map((a) => a.start)).toEqual(
+      play(text).actions.map((a) => a.start)
+    )
+    expect(pro.actions.map((a) => a.start)).toEqual([0, 10, 20, 42, 52])
+    expect(pro.actions.some((a) => a.late)).toBe(false)
+  })
+
+  it('Normal presses each input late by what it follows', () => {
+    const sim = play(text, 'normal')
+    // first input 2, a dash after an attack 2, a Burst after the dash 2; the swap after the
+    // Burst 5, a new member's first input 2, the same button again on time
+    expect(sim.actions.map((a) => a.late ?? 0)).toEqual([2, 2, 2, 2, 0])
+    expect(sim.swaps?.map((w) => w.late)).toEqual([5])
+    expect(sim.actions.map((a) => a.start)).toEqual([2, 14, 26, 55, 65])
+  })
+
+  it('weaves two buttons late, most of all at Casual, and presses one button again on time', () => {
+    const lates = (t: string, skill: PlayerSkill) =>
+      play(t, skill).actions.map((a) => a.late ?? 0)
+    // (the dash is another button; each input back to the one before it is a weave)
+    expect(lates('Xilonen N1 D N1 D N1', 'normal')).toEqual([2, 2, 6, 6, 6])
+    expect(lates('Xilonen N1 D N1 D N1', 'casual')).toEqual([2, 3, 16, 16, 16])
+    expect(lates('Neuvillette N1 N1 N1', 'normal')).toEqual([2, 0, 0])
+    expect(lates('Neuvillette N1 N1 N1', 'casual')).toEqual([2, 0, 0])
+  })
+
+  it('reacts to a cooldown ending and to a mode’s version, not to a planned second press', () => {
+    // (Neuvillette's Skill has no mode version: his first input 2; the second E waits for the
+    // cooldown, then is pressed 5 late)
+    expect(
+      play('Neuvillette E E', 'normal').actions.map((a) => [a.start, a.late])
+    ).toEqual([
+      [2, 2],
+      [107, 5],
+    ])
+    // (after an attack, the Skill's mode version is watched for, 5, and held 2 longer; the same
+    // Skill again right after it is the same button, only held longer)
+    expect(
+      play('Xilonen N1 hE hE', 'normal').actions.map((a) => a.late)
+    ).toEqual([2, 5 + 2, 2])
+  })
+})
 
 describe('timed gear effects', () => {
   it('keeps Scroll’s 15 s base and 20 s Nightsoul windows independent', () => {

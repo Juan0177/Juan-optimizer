@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ParsedRotation } from './parse'
+import type { PlayerSkill } from './playerSkill'
 import { FPS } from './types'
 
 /** A frame edit, kept only while the action at that position is still the same one */
@@ -26,6 +27,8 @@ export interface RotationTimingSettings {
    * before the start, not counted (what it leaves carries into the rotations)
    */
   countOpener?: boolean
+  /** How the rotation is played (undefined: Pro, every input on its earliest frame) */
+  playerSkill?: PlayerSkill
 }
 /** The choices for `RotationTimingSettings.rotations` counted from the start */
 export const FIRST_ROTATIONS = [1, 2, 3, 4, 5, 6] as const

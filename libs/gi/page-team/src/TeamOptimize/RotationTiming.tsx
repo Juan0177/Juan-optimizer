@@ -1,10 +1,14 @@
 import type {
+  InputMoment,
+  PlayerSkill,
   RotationAction,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
 import {
   FIRST_ROTATIONS,
   firstRotations,
+  PLAYER_LATENESS,
+  PLAYER_SKILLS,
   STEADY_COUNTED,
   STEADY_RANGE,
   STEADY_REPEATS,
@@ -14,6 +18,7 @@ import { giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded'
+import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded'
 import {
   alpha,
   Box,
@@ -461,5 +466,253 @@ export function FramesInput({
     >
       {input}
     </Tooltip>
+  )
+}
+
+const SKILL_MOMENT_ROWS: { moment: InputMoment | 'hold'; label: string }[] = [
+  { moment: 'repeat', label: 'Same button again' },
+  { moment: 'switch', label: 'Another button (E → Q)' },
+  { moment: 'weave', label: 'Weaving (N E N E)' },
+  { moment: 'swap', label: 'Swap' },
+  { moment: 'afterSwap', label: 'First input after a swap' },
+  { moment: 'afterBurst', label: 'After a Burst' },
+  { moment: 'cue', label: 'On a cooldown or gauge' },
+  { moment: 'hold', label: 'Held Skill, longer' },
+]
+
+/** A player skill's name */
+export function playerSkillLabel(
+  t: ReturnType<typeof useTranslation>['t'],
+  skill: PlayerSkill
+) {
+  return skill === 'pro'
+    ? t('teamOpt.timing.skillPro', 'Pro')
+    : skill === 'normal'
+      ? t('teamOpt.timing.skillNormal', 'Normal')
+      : t('teamOpt.timing.skillCasual', 'Casual')
+}
+
+/**
+ * How the rotation is played: Pro (every input on its earliest frame, the default) or later as
+ * people play (Normal, Casual). A pill on the rotation's line, an outlined button in the writer.
+ */
+export function PlayerSkillDropdown({
+  timing,
+  onChange,
+  disabled,
+  variant = 'pill',
+}: {
+  timing: RotationTimingSettings
+  onChange: (next: RotationTimingSettings) => void
+  disabled?: boolean
+  variant?: 'pill' | 'outlined'
+}) {
+  const { t } = useTranslation('page_team')
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const skill = timing.playerSkill ?? 'pro'
+  const edited = skill !== 'pro'
+  const label = playerSkillLabel(t, skill)
+  const title = t('teamOpt.timing.skill', 'Player skill')
+  const choose = (next: PlayerSkill) => {
+    setMenu(null)
+    if (next === skill) return
+    const { playerSkill: _previous, ...rest } = timing
+    onChange(next === 'pro' ? rest : { ...rest, playerSkill: next })
+  }
+  const describe = (s: PlayerSkill) =>
+    s === 'pro'
+      ? t(
+          'teamOpt.timing.skillProTip',
+          'Every input on its earliest frame, as theorycrafting counts it'
+        )
+      : s === 'normal'
+        ? t(
+            'teamOpt.timing.skillNormalTip',
+            'A few frames late, mostly when weaving two buttons (N E N E): a tight rotation about 6% longer'
+          )
+        : t(
+            'teamOpt.timing.skillCasualTip',
+            'Relaxed timing, far slower when weaving two buttons: a weaving rotation about 11% longer, a simple one about 3%'
+          )
+  const tip = `${title}: ${label}. ${describe(skill)}.`
+  const icon = (
+    <SportsEsportsRoundedIcon
+      sx={{ fontSize: 15, color: edited ? tokens.gold : 'text.secondary' }}
+    />
+  )
+  return (
+    <>
+      <Tooltip arrow title={menu ? '' : tip} placement="top">
+        <span>
+          {variant === 'outlined' ? (
+            <Button
+              size="small"
+              color="inherit"
+              variant="outlined"
+              disabled={disabled}
+              onClick={(e) => setMenu(e.currentTarget)}
+              startIcon={<SportsEsportsRoundedIcon fontSize="small" />}
+              endIcon={<ExpandMoreRoundedIcon fontSize="small" />}
+              aria-haspopup="menu"
+              aria-expanded={!!menu}
+              aria-label={`${title}: ${label}`}
+              sx={(theme) => ({
+                borderColor: edited
+                  ? alpha(theme.palette.primary.main, 0.6)
+                  : 'divider',
+                color: edited ? 'primary.main' : 'text.primary',
+                bgcolor: edited
+                  ? alpha(theme.palette.primary.main, 0.1)
+                  : 'transparent',
+                whiteSpace: 'nowrap',
+                '& .MuiButton-endIcon': { ml: 0.25 },
+              })}
+            >
+              {label}
+            </Button>
+          ) : (
+            <ButtonBase
+              onClick={(e) => setMenu(e.currentTarget)}
+              disabled={disabled}
+              aria-haspopup="menu"
+              aria-expanded={!!menu}
+              aria-label={`${title}: ${label}`}
+              sx={{
+                ...quickSx,
+                ...focusSx,
+                height: 28,
+                pl: 0.875,
+                pr: 0.5,
+                gap: 0.5,
+                borderRadius: 999,
+                border: '1px solid transparent',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                color: edited ? tokens.gold : 'text.primary',
+                '&:hover': {
+                  bgcolor: alpha(giTokens.parchment, 0.05),
+                  borderColor: tokens.hairlineStrong,
+                },
+                '&.Mui-disabled': { opacity: 0.5 },
+              }}
+            >
+              {icon}
+              {label}
+              <ExpandMoreRoundedIcon
+                sx={{ fontSize: 16, color: 'text.secondary' }}
+              />
+            </ButtonBase>
+          )}
+        </span>
+      </Tooltip>
+      <Menu
+        anchorEl={menu}
+        open={!!menu}
+        onClose={() => setMenu(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        MenuListProps={{ 'aria-label': title }}
+        slotProps={{ paper: { sx: { width: 320, mt: 0.5 } } }}
+      >
+        <Box
+          component="li"
+          role="presentation"
+          sx={{ ...type.label, px: 2, pt: 0.5, pb: 0.75 }}
+        >
+          {title}
+        </Box>
+        {PLAYER_SKILLS.map((s) => (
+          <MenuItem
+            key={s}
+            role="menuitemradio"
+            aria-checked={s === skill}
+            selected={s === skill}
+            onClick={() => choose(s)}
+            sx={{ alignItems: 'flex-start', gap: 1, py: 0.875 }}
+          >
+            <CheckRoundedIcon
+              sx={{
+                fontSize: 16,
+                mt: 0.25,
+                opacity: s === skill ? 1 : 0,
+                color: tokens.gold,
+              }}
+            />
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                {playerSkillLabel(t, s)}
+                {s === 'pro' && (
+                  <Box component="span" sx={{ ...type.label, ml: 1 }}>
+                    {t('teamOpt.timing.default', 'default')}
+                  </Box>
+                )}
+              </Box>
+              <Box
+                sx={{
+                  ...type.label,
+                  whiteSpace: 'normal',
+                  lineHeight: 1.35,
+                  mt: 0.25,
+                }}
+              >
+                {describe(s)}
+              </Box>
+            </Box>
+          </MenuItem>
+        ))}
+        <Divider sx={{ my: '6px !important' }} />
+        <Box
+          component="li"
+          role="presentation"
+          sx={{
+            px: 2,
+            pb: 0.75,
+            display: 'grid',
+            gridTemplateColumns: '1fr auto auto',
+            columnGap: 2,
+            rowGap: 0.25,
+            fontSize: 12,
+            color: 'text.secondary',
+            ...numSx,
+          }}
+        >
+          <Box component="span">
+            {t('teamOpt.timing.skillLateBy', 'Frames late')}
+          </Box>
+          {(['normal', 'casual'] as const).map((s) => (
+            <Box
+              key={s}
+              component="span"
+              sx={{
+                textAlign: 'right',
+                fontWeight: 600,
+                color: s === skill ? 'text.primary' : undefined,
+              }}
+            >
+              {playerSkillLabel(t, s)}
+            </Box>
+          ))}
+          {SKILL_MOMENT_ROWS.map(({ moment, label: row }) => [
+            <Box key={`${moment}-label`} component="span">
+              {t(`teamOpt.timing.skillMoment.${moment}`, row)}
+            </Box>,
+            ...(['normal', 'casual'] as const).map((s) => (
+              <Box
+                key={`${moment}-${s}`}
+                component="span"
+                sx={{
+                  textAlign: 'right',
+                  color: s === skill ? 'text.primary' : undefined,
+                }}
+              >
+                {moment === 'hold' ? '+' : ''}
+                {PLAYER_LATENESS[s][moment]}
+              </Box>
+            )),
+          ])}
+        </Box>
+      </Menu>
+    </>
   )
 }

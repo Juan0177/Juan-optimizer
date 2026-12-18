@@ -209,6 +209,45 @@ describe('a team link imported', () => {
       ).toBe(!freezeImmune)
     }
   })
+  it('plays both tabs at the link’s player skill, and warns of one it doesn’t know', async () => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const link = (playerSkill: unknown): TeamLinkJson => ({
+      format: 'stellar-team',
+      version: 1,
+      teams: [
+        {
+          members: [
+            { character: 'Xiangling', weapon: { key: 'BeginnersProtector' } },
+          ],
+          rotation: {
+            text: 'Xiangling E Q N3',
+            playerSkill: playerSkill as 'normal',
+          },
+        },
+      ],
+    })
+    const read = readTeamLink(link('normal')).teams[0]
+    expect(read.problems).toEqual([])
+    const id = await importTeamFromLink(db, read.team!, {
+      i18n,
+      gender: 'F',
+      buildName: 'Import',
+    })
+    for (const tab of [id, kqmRotationId(id)])
+      expect(JSON.parse(writtenRotationOf(db, tab).timing)).toEqual({
+        edits: {},
+        playerSkill: 'normal',
+      })
+    const unknown = readTeamLink(link('godlike')).teams[0]
+    expect(unknown.team?.rotation?.playerSkill).toBeUndefined()
+    expect(unknown.problems).toEqual([
+      expect.objectContaining({
+        code: 'choice',
+        at: 'teams[0].rotation.playerSkill',
+        value: 'godlike',
+      }),
+    ])
+  })
   it.each([
     undefined,
     'hydro',

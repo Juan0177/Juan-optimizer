@@ -8,7 +8,9 @@ import {
   recordResult,
 } from './frameTrace'
 import { kitFramesInto } from './kits'
+import { ascendantGleam } from './moonsignGleam'
 import { playedText, type RotationAction } from './parse'
+import { actionLateness, swapLateness } from './playerSkill'
 import { createCooldownsAhead } from './simAhead'
 import { createRotationBlocks } from './simBlocks'
 import type { SimCore } from './simCore'
@@ -17,6 +19,7 @@ import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
 import { actionFrameKey } from './simulationTypes'
+import { flatActions, openerActions } from './timing'
 import type { ActionResult } from './types'
 import { FPS } from './types'
 
@@ -43,6 +46,7 @@ export function createSimPlay(
     rotation,
     skipOptionalBursts,
     swapFrames,
+    playerSkill,
   }: {
     energy: ReturnType<typeof createEnergyPlan>
     recordFrames: boolean
@@ -56,6 +60,7 @@ export function createSimPlay(
     rotation: SimulationRequest['rotation']
     skipOptionalBursts: (opener: boolean) => boolean
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
+    playerSkill: SimulationRequest['playerSkill']
   }
 ) {
   const grandAccord = createGrandAccord(members)
@@ -77,20 +82,39 @@ export function createSimPlay(
     windows,
   } = timeline
   const { actionReadyAt, ctxAt, gearFx, geoTeam, refreshGeoResonance } = core
+  // (a player's input after its earliest frame: `playerSkill`)
+  const pressLate = (frames: number) => {
+    if (frames > 0) runUntil((live.now += frames), true)
+    return frames
+  }
+  /** A swap done: the member out, `to` on the field, and `to`'s entry action if it has one */
+  const completeSwap = (to: CharacterKey, written = false) => {
+    const from = live.onField
+    kits[from]?.onSwapOut?.(ctxAt(live.now, from), states.get(from))
+    gearFx.onSwap(live.now, from, to, ctxAt(live.now, from))
+    live.onField = to
+    refreshGeoResonance(live.now)
+    for (const member of members)
+      kits[member]?.onPartySwap?.(
+        ctxAt(live.now, member),
+        states.get(member),
+        from,
+        to
+      )
+    live.normalCounter = 0
+    if (written) live.lastNormalActor = undefined
+    swapReadyAt = live.now + FPS
+    return kits[to]?.onSwapIn?.(ctxAt(live.now, to), states.get(to))
+  }
 
-  const flat: { characterKey: CharacterKey; action: RotationAction }[] = []
-  for (const step of rotation.steps)
-    for (const action of step.actions)
-      flat.push({ characterKey: step.characterKey, action })
+  const flat = flatActions(rotation)
   const loopTo = rotation.loopsTo ?? rotation.steps[0]?.characterKey
   // (after the last action: the swap back, with the first action only when it is that member's)
   const loopNext = loopTo && {
     characterKey: loopTo,
     action: loopTo === flat[0]?.characterKey ? flat[0].action : undefined,
   }
-  const openerFlat: typeof flat = (rotation.opener ?? []).flatMap((step) =>
-    step.actions.map((action) => ({ characterKey: step.characterKey, action }))
-  )
+  const openerFlat = openerActions(rotation)
 
   const bounds: number[] = []
   const nightsoulSpans = createNightsoulPoll(timeline, core, { kits, members })
@@ -248,7 +272,15 @@ export function createSimPlay(
         return
       }
     }
-    if (characterKey !== live.onField) {
+    const swappedIn = characterKey !== live.onField
+    if (swappedIn) {
+      const last = live.currentAction
+      const late = pressLate(
+        swapLateness(
+          playerSkill,
+          last?.actor === live.onField ? last.kind : undefined
+        )
+      )
       const swapWaitStart = live.now
       for (;;) {
         const inReady =
@@ -282,34 +314,11 @@ export function createSimPlay(
         start: swapStart,
         frames: swapFrames,
         cooldown: swapStart - live.now,
+        ...(late && { late }),
       })
       live.now = swapStart + swapFrames
       runUntil(live.now, true)
-      const prev = kits[live.onField]
-      prev?.onSwapOut?.(ctxAt(live.now, live.onField), states.get(live.onField))
-      gearFx.onSwap(
-        live.now,
-        live.onField,
-        characterKey,
-        ctxAt(live.now, live.onField)
-      )
-      const from = live.onField
-      live.onField = characterKey
-      refreshGeoResonance(live.now)
-      for (const member of members)
-        kits[member]?.onPartySwap?.(
-          ctxAt(live.now, member),
-          states.get(member),
-          from,
-          live.onField
-        )
-      live.normalCounter = 0
-      live.lastNormalActor = undefined
-      swapReadyAt = live.now + FPS
-      const entry = kit?.onSwapIn?.(
-        ctxAt(live.now, characterKey),
-        states.get(characterKey)
-      )
+      const entry = completeSwap(characterKey, true)
       if (entry) {
         const frames = kitFramesInto(
           entry,
@@ -484,6 +493,24 @@ export function createSimPlay(
         if (why) notes.add(why)
       }
     }
+    const last = live.currentAction
+    const late = pressLate(
+      actionLateness(
+        playerSkill,
+        action,
+        last?.actor === characterKey ? last : undefined,
+        {
+          swappedIn,
+          waited: live.now > waitStart,
+          cue: () =>
+            !!kit.variant?.(
+              ctxAt(live.now, characterKey),
+              states.get(characterKey),
+              action
+            ),
+        }
+      )
+    )
     const again = energy.skillsBefore(characterKey, action, actions, list, i)
     if (again.length)
       notes.add(
@@ -574,30 +601,12 @@ export function createSimPlay(
       return
     }
     if (action.group !== undefined) groupsPlayed.set(action.group, true)
-    // Moonsign: Ascendant Gleam. With two or more Moonsign members, a member who is not one
-    // gives the party Lunar reaction DMG (from its own stats) for 20 s after its Skill or Burst;
-    // one at a time, the latest one's (kqmsim: the newest replaces it)
     if (
       moonsign >= 2 &&
       !kits[characterKey]?.moonsign &&
       (action.kind === 'skill' || action.kind === 'burst')
-    ) {
-      for (const w of windows)
-        if (
-          w.path[1] === 'moonsignAfterSkillBurst' &&
-          w.owner !== characterKey &&
-          w.start <= live.now &&
-          live.now < w.end
-        )
-          w.end = live.now
-      addWindow({
-        owner: characterKey,
-        path: [characterKey, 'moonsignAfterSkillBurst'],
-        value: 'on',
-        start: live.now,
-        end: live.now + 20 * FPS,
-      })
-    }
+    )
+      ascendantGleam(windows, addWindow, characterKey, live.now)
     live.lastNormalActor = action.kind === 'normal' ? characterKey : undefined
     if (result.cooldown) {
       const { key, delay = 0, use } = result.cooldown
@@ -724,9 +733,16 @@ export function createSimPlay(
       ...(action.optional && { optional: true }),
       ...(alternative && action.kind === 'burst' && { fallback: true }),
       ...(isSkillAgain(action) && { energySkill: true }),
+      ...(late && { late }),
     })
     recordOptionalSkill(true)
-    live.currentAction = { actor: characterKey, start: live.now, trace }
+    live.currentAction = {
+      actor: characterKey,
+      kind: action.kind,
+      before: last?.actor === characterKey ? last.kind : undefined,
+      start: live.now,
+      trace,
+    }
     live.now += frames
     if (result.forcedSwap && result.forcedSwap !== live.onField) {
       swaps.push({
@@ -739,23 +755,8 @@ export function createSimPlay(
       })
       live.now += swapFrames
       runUntil(live.now, true)
-      const from = live.onField
-      const fromCtx = ctxAt(live.now, from)
-      kits[from]?.onSwapOut?.(fromCtx, states.get(from))
-      gearFx.onSwap(live.now, from, result.forcedSwap, fromCtx)
-      live.onField = result.forcedSwap
-      refreshGeoResonance(live.now)
-      for (const m of members)
-        kits[m]?.onPartySwap?.(
-          ctxAt(live.now, m),
-          states.get(m),
-          from,
-          live.onField
-        )
-      live.normalCounter = 0
-      swapReadyAt = live.now + FPS
-      const to = live.onField
-      const entry = kits[to]?.onSwapIn?.(ctxAt(live.now, to), states.get(to))
+      const to = result.forcedSwap
+      const entry = completeSwap(to)
       if (entry) {
         const entryNext =
           next?.characterKey === to && next.action ? next.action.kind : 'swap'
