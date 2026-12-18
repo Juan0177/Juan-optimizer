@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.97.2",
+    "date": "2026-12-18",
+    "improved": [
+      "Team optimize and the optimizer search faster on long rotations."
+    ],
+    "fixed": [
+      "Team optimize no longer stalls on teams with Qingping. Her Subtle Foresight now counts its average buffs (a third of a stack of each per White Stone) instead of playing the rotation 16 times with random draws."
+    ]
+  },
+  {
     "version": "1.97.1",
     "date": "2026-12-17",
     "fixed": [

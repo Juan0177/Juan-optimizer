@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.97.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.2) (2026-12-18)
+
+### Improved
+
+- Team optimize and the optimizer search faster on long rotations.
+
+### Fixed
+
+- Team optimize no longer stalls on teams with Qingping. Her Subtle Foresight now counts its average buffs (a third of a stack of each per White Stone) instead of playing the rotation 16 times with random draws.
+
 ## [v1.97.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.97.1) (2026-12-17)
 
 ### Fixed
