@@ -70,6 +70,12 @@ function teamCapabilities(
  * omits irrelevant chips (like `hE`, `P`, `entry`) when nobody on the team uses them, keeps
  * tooltips focused on this team, and surfaces kit-specific syntax chips for teammates that have them.
  */
+const foresightMeaning = (t: TFunction) =>
+  t(
+    'teamOpt.writer.syntax.foresight',
+    'Qingping: from this Skill on, Subtle Foresight gives its buffs in this order (DMG, CRIT Rate, ER by default; the rest after the ones written). E[foresight=average] gives a third of a stack of each per White Stone instead'
+  )
+
 export function teamQuickTokens(
   members: readonly { characterKey: CharacterKey }[],
   names: readonly RotationMember[],
@@ -311,6 +317,13 @@ export function teamQuickTokens(
         'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
       ),
     })
+  if (has('Qingping'))
+    tokens.push({
+      text: 'E[foresight=crit,er]',
+      key: 'qingpingForesight',
+      characterKey: 'Qingping',
+      label: foresightMeaning(t),
+    })
   if (has('Beidou'))
     tokens.push({
       text: 'hE[stacks=1]',
@@ -545,6 +558,12 @@ export function teamSyntaxRows(
         'teamOpt.writer.syntax.fischlRecast',
         'Fischl: call the Oz out back to her side (the Burst’s Oz too) instead of summoning a new one; a plain E waits for him to leave'
       ),
+    })
+  if (has('Qingping'))
+    teamRows.push({
+      code: 'E[foresight=crit,er]',
+      characterKey: 'Qingping',
+      meaning: foresightMeaning(t),
     })
   if (has('Beidou'))
     teamRows.push({

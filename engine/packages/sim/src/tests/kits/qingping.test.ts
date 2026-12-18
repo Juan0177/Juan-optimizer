@@ -26,6 +26,14 @@ const stateWindows = (sim: SimulationResult, cond: string) =>
     .map((w) => [w.start, w.end, w.value] as const)
 const run = (text: string, members: CharacterKey[], cons: Cons = 0) =>
   play(text, members, { cons })
+const A1_CONDS = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks']
+/** Subtle Foresight's most stacks of each buff on the board, and the most White Stones averaged */
+const foresight = (sim: SimulationResult) => {
+  const most = (c: string) =>
+    Math.max(0, ...stateWindows(sim, c).map(([, , v]) => +v))
+  const [dmg, crit, er] = A1_CONDS.map(most)
+  return { dmg, crit, er, avg: most('a1Avg') }
+}
 
 describe('Qingping', () => {
   it('her hits on the field drop a White Stone once per 1.5 s; the 4th makes a Capture, the first one with the Black Stone', () => {
@@ -70,35 +78,89 @@ describe('Qingping', () => {
     const caps = captures(sim)
     expect(caps.length).toBe(1)
     expect(caps[0].path).toEqual(['passive2', 'captureBlackDmg'])
-    // (one White Stone per drop counted toward Subtle Foresight's averaged buff)
-    const stones = Math.max(
-      0,
-      ...stateWindows(sim, 'a1Avg').map(([, , v]) => +v)
-    )
-    expect(stones).toBe(5)
-    for (const cond of ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks'])
-      expect(stateWindows(sim, cond)).toEqual([])
+    // (5 White Stones, one Subtle Foresight stack each in turn: DMG, CRIT Rate, ER, DMG, CRIT Rate)
+    expect(foresight(sim)).toEqual({ dmg: 2, crit: 2, er: 1, avg: 0 })
   })
 
-  it('Subtle Foresight tracks White Stones deterministically for the averaged buff, capped at 12 (18 with Accord), until the board ends', () => {
+  it('Subtle Foresight grants its buffs in turn, at most 4 of each (6 with Accord), until the board ends', () => {
     expect(rotationSamples(['Qingping'])).toBe(1)
     const sim = run('Qingping E N3 N3 N3 N3 N3 N3 N3 N3 N3 N3', ['Qingping'], 1)
     const skill = hitsOf(sim, 'Qingping', 'skill.dmg')[0]
-    const all = stateWindows(sim, 'a1Avg')
-    expect(all.length).toBeGreaterThan(0)
-    expect(all.every(([, , v]) => +v >= 1 && +v <= 12)).toBe(true)
-    expect(Math.max(...all.map(([, , v]) => +v))).toBe(12)
+    expect(foresight(sim)).toEqual({ dmg: 4, crit: 4, er: 4, avg: 0 })
+    const all = A1_CONDS.flatMap((c) => stateWindows(sim, c))
+    // (never more than one stack apart: each stone goes to the buff with the fewest)
+    const first = A1_CONDS.map((c) => stateWindows(sim, c)[0][0])
+    expect(first).toEqual([...first].sort((a, b) => a - b))
     // (C1: the board lasts 21 s, its stacks to the frame)
     expect(Math.max(...all.map(([, end]) => end))).toBe(skill.t + 21 * 60)
-    // (with Accord: up to 18 stones = 6 stacks each)
     const accord = run(
       'Qingping E Q N3 N3 N3 N3 N3 N3 N3 N3 N3 N3',
       ['Qingping', 'Ganyu'],
       1
     )
-    expect(
-      Math.max(0, ...stateWindows(accord, 'a1Avg').map(([, , v]) => +v))
-    ).toBe(18)
+    expect(foresight(accord)).toEqual({ dmg: 6, crit: 6, er: 6, avg: 0 })
+  })
+
+  it('E[foresight=...] sets the order from that Skill on; [foresight=average] counts a third of each per stone', () => {
+    const order = (text: string) => foresight(run(text, ['Qingping']))
+    expect(order('Qingping E[foresight=er] Q')).toEqual({
+      dmg: 2,
+      crit: 1,
+      er: 2,
+      avg: 0,
+    })
+    expect(order('Qingping E[foresight=crit,er] Q')).toEqual({
+      dmg: 1,
+      crit: 2,
+      er: 2,
+      avg: 0,
+    })
+    // (a later Skill without one keeps it: its board's first stone is ER)
+    const later = run('Qingping E[foresight=er] W16 E N1', ['Qingping'])
+    const board2 = hitsOf(later, 'Qingping', 'skill.dmg')[1].t
+    const onBoard2 = (c: string) =>
+      stateWindows(later, c).filter(([start]) => start >= board2)
+    expect(onBoard2('a1EnerRechStacks')[0][2]).toBe('1')
+    expect(onBoard2('a1DmgStacks')).toEqual([])
+    const avg = run('Qingping E[foresight=average] Q', ['Qingping'])
+    expect(foresight(avg)).toEqual({ dmg: 0, crit: 0, er: 0, avg: 5 })
+    // (the sim decides all four conditionals either way: a saved one never adds to the board's)
+    for (const sim of [avg, run('Qingping E Q', ['Qingping'])])
+      for (const c of [...A1_CONDS, 'a1Avg'])
+        expect(
+          sim.buffWindows.some((w) => w.path.join('.') === `Qingping.${c}`)
+        ).toBe(true)
+  })
+
+  it('[foresight] is read on her Skill only, from dmg, crit and er (the rest in the default order) or average', () => {
+    const qingping = [{ characterKey: 'Qingping' as const, name: 'Qingping' }]
+    const read = (text: string) => parseRotation(text, qingping)
+    const first = (text: string) => read(text).steps[0].actions[0]
+    expect(first('Qingping E[foresight=crit]').foresight).toBe('crit,dmg,er')
+    expect(first('Qingping E[ foresight = ER, crit ]').foresight).toBe(
+      'er,crit,dmg'
+    )
+    expect(first('Qingping E[foresight=er crit dmg]').foresight).toBe(
+      'er,crit,dmg'
+    )
+    expect(first('Qingping E[foresight=avg]').foresight).toBe('average')
+    expect(first('Qingping E[foresight=average]?').foresight).toBe('average')
+    expect(read('Qingping E[foresight=crit] Q').warnings).toEqual([])
+    for (const text of [
+      'Qingping E[foresight=atk]',
+      'Qingping E[foresight=crit,crit]',
+      'Qingping E[foresight=]',
+    ]) {
+      expect(first(text).foresight).toBeUndefined()
+      expect(read(text).warnings.join()).toMatch(/dmg, crit and er/)
+    }
+    expect(read('Qingping Q[foresight=crit]').warnings.join()).toMatch(
+      /not one of its settings/
+    )
+    const fischl = [{ characterKey: 'Fischl' as const, name: 'Fischl' }]
+    const other = parseRotation('Fischl E[foresight=crit]', fischl)
+    expect(other.steps[0].actions[0].foresight).toBeUndefined()
+    expect(other.warnings.join()).toMatch(/only Qingping/)
   })
 
   it('C2 stacks once per Capture, up to 3, and a new board starts over', () => {

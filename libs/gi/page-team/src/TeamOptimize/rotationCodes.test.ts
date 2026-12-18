@@ -25,6 +25,22 @@ describe("the writer's codes (parser audit RP-62)", () => {
     expect(read('Ganyu CA[ground] CA')).toEqual(['CA[ground]', 'CA'])
     expect(parseRotation('Ganyu CA[ground]', ganyu).warnings).toEqual([])
   })
+  it('keeps Qingping’s Subtle Foresight order, read back the same', () => {
+    const qingping: RotationMember[] = [
+      { characterKey: 'Qingping', name: 'Qingping' },
+    ]
+    const read = (text: string) =>
+      parseRotation(text, qingping).steps.flatMap((s) =>
+        s.actions.map(actionCode)
+      )
+    const codes = read('Qingping E[foresight=crit]? E[foresight=avg] E')
+    expect(codes).toEqual([
+      'E[foresight=crit,dmg,er]?',
+      'E[foresight=average]',
+      'E',
+    ])
+    expect(read(`Qingping ${codes.join(' ')}`)).toEqual(codes)
+  })
   it('keeps Gaming’s Man Chai walk back on his Burst and plunges', () => {
     const gaming: RotationMember[] = [
       { characterKey: 'Gaming', name: 'Gaming' },

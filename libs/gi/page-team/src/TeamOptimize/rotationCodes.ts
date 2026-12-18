@@ -22,7 +22,7 @@ const movementCode = (a: RotationAction): string =>
 export const actionCode = (a: RotationAction): string => {
   switch (a.kind) {
     case 'skill':
-      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${movementCode(a)}${a.assumeReset ? '!' : a.optional ? '?' : ''}${otherwiseCode(a)}`
+      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${a.foresight ? `[foresight=${a.foresight}]` : ''}${movementCode(a)}${a.assumeReset ? '!' : a.optional ? '?' : ''}${otherwiseCode(a)}`
     case 'burst':
       return `Q${manChaiCode(a)}${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
     case 'dash':

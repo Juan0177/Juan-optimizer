@@ -23,6 +23,36 @@ const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 
 /** Members whose Skill can recall their summon while it is out ("E[recast]") */
 const SKILL_RECAST: Partial<Record<CharacterKey, true>> = { Fischl: true }
+
+/** Members whose Skill sets the order of Subtle Foresight's buffs ("E[foresight=crit,er]") */
+const SKILL_FORESIGHT: Partial<Record<CharacterKey, true>> = { Qingping: true }
+/** Subtle Foresight's buffs in the game text's order: the order without "[foresight]" */
+export const FORESIGHT_BUFFS = ['dmg', 'crit', 'er'] as const
+const FORESIGHT_WORDS: Record<string, (typeof FORESIGHT_BUFFS)[number]> = {
+  dmg: 'dmg',
+  crit: 'crit',
+  cr: 'crit',
+  er: 'er',
+}
+/** "crit,er" as the whole order ("crit,er,dmg"), "average", or undefined when it isn't one */
+function foresightOrder(value: string | undefined) {
+  const words = (value ?? '')
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+  if (words.length === 1 && (words[0] === 'average' || words[0] === 'avg'))
+    return 'average'
+  const buffs = words.map((word) => FORESIGHT_WORDS[word])
+  if (
+    !buffs.length ||
+    buffs.some((b) => !b) ||
+    new Set(buffs).size < buffs.length
+  )
+    return undefined
+  return [...buffs, ...FORESIGHT_BUFFS.filter((b) => !buffs.includes(b))].join(
+    ','
+  )
+}
 /** Plunges that have a short form (gcsim's low_plunge[short=1]: Alhaitham's after his held Skill) */
 const SHORT_PLUNGE: Partial<Record<CharacterKey, true>> = { Alhaitham: true }
 /** Held Skills that have a short form (gcsim's skill[short_hold=1]: Kirara's) */
@@ -327,6 +357,7 @@ const SETTING_FIELD: Partial<
     | 'movement'
     | 'stacks'
     | 'recast'
+    | 'foresight'
     | 'beams'
     | 'bullets'
     | 'cancel'
@@ -341,6 +372,7 @@ const SETTING_FIELD: Partial<
   movement: 'movement',
   stacks: 'stacks',
   recast: 'recast',
+  foresight: 'foresight',
   beams: 'beams',
   bullets: 'bullets',
   cancel: 'cancel',
@@ -417,6 +449,22 @@ function applySetting(
       if (!on) return
       if (characterKey && SKILL_RECAST[characterKey]) action.recast = true
       else say(`"${text}": only Fischl's Skill recalls a summon (played as E)`)
+      return
+    }
+    case 'foresight': {
+      if (kind !== 'skill') return ignored()
+      if (!characterKey || !SKILL_FORESIGHT[characterKey]) {
+        say(
+          `"${text}": only Qingping's Skill sets the order of Subtle Foresight's buffs (played without it)`
+        )
+        return
+      }
+      const order = foresightOrder(value)
+      if (order) action.foresight = order
+      else
+        say(
+          `"${text}": write Subtle Foresight's buffs in order from dmg, crit and er, as [foresight=crit,er], or [foresight=average] (played without it)`
+        )
       return
     }
     case 'beams':
