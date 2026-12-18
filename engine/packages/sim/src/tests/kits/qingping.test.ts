@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { shieldMarker } from '../../kits/common'
 import { parseRotation } from '../../parse'
 import { icdTracker } from '../../reactionIcd'
+import { rotationSamples } from '../../rotationSamples'
 import { simulateRotation } from '../../simulate'
 import type { SimulationResult } from '../../simulationTypes'
 import type { KitModel, SimGear } from '../../types'
@@ -69,22 +70,35 @@ describe('Qingping', () => {
     const caps = captures(sim)
     expect(caps.length).toBe(1)
     expect(caps[0].path).toEqual(['passive2', 'captureBlackDmg'])
-    // (one Subtle Foresight stack per stone, whichever buff each draws)
-    const stacks = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks'].map(
-      (c) => Math.max(0, ...stateWindows(sim, c).map(([, , v]) => +v))
+    // (one White Stone per drop counted toward Subtle Foresight's averaged buff)
+    const stones = Math.max(
+      0,
+      ...stateWindows(sim, 'a1Avg').map(([, , v]) => +v)
     )
-    expect(stacks.reduce((a, b) => a + b, 0)).toBe(5)
+    expect(stones).toBe(5)
+    for (const cond of ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks'])
+      expect(stateWindows(sim, cond)).toEqual([])
   })
 
-  it('Subtle Foresight gains a random buff per White Stone, at most 4 of each without Accord, until the board ends', () => {
+  it('Subtle Foresight tracks White Stones deterministically for the averaged buff, capped at 12 (18 with Accord), until the board ends', () => {
+    expect(rotationSamples(['Qingping'])).toBe(1)
     const sim = run('Qingping E N3 N3 N3 N3 N3 N3 N3 N3 N3 N3', ['Qingping'], 1)
     const skill = hitsOf(sim, 'Qingping', 'skill.dmg')[0]
-    const conds = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks']
-    const all = conds.flatMap((c) => stateWindows(sim, c))
+    const all = stateWindows(sim, 'a1Avg')
     expect(all.length).toBeGreaterThan(0)
-    expect(all.every(([, , v]) => +v >= 1 && +v <= 4)).toBe(true)
+    expect(all.every(([, , v]) => +v >= 1 && +v <= 12)).toBe(true)
+    expect(Math.max(...all.map(([, , v]) => +v))).toBe(12)
     // (C1: the board lasts 21 s, its stacks to the frame)
     expect(Math.max(...all.map(([, end]) => end))).toBe(skill.t + 21 * 60)
+    // (with Accord: up to 18 stones = 6 stacks each)
+    const accord = run(
+      'Qingping E Q N3 N3 N3 N3 N3 N3 N3 N3 N3 N3',
+      ['Qingping', 'Ganyu'],
+      1
+    )
+    expect(
+      Math.max(0, ...stateWindows(accord, 'a1Avg').map(([, , v]) => +v))
+    ).toBe(18)
   })
 
   it('C2 stacks once per Capture, up to 3, and a new board starts over', () => {
