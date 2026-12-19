@@ -322,7 +322,23 @@ export interface StygianSeason {
   end: string
   bosses: number[]
 }
-export const stygianSeasons: StygianSeason[] = data.seasons
+/**
+ * Seasons shown as this season before the game starts them, once their bosses are in: from that
+ * day, the season before ending then
+ */
+const SHOWN_FROM: Record<number, string> = { 5269014: '2026-12-19' }
+
+export const stygianSeasons: StygianSeason[] = data.seasons.map(
+  (season, i, all) => {
+    const from = SHOWN_FROM[season.id]
+    const nextFrom = all[i + 1] && SHOWN_FROM[all[i + 1].id]
+    return {
+      ...season,
+      ...(from && from < season.start && { start: from }),
+      ...(nextFrom && nextFrom < season.end && { end: nextFrom }),
+    }
+  }
+)
 
 /** The difficulties the presets are for, and their enemy level */
 export const stygianDifficulties = [

@@ -85,11 +85,21 @@ describe('Stygian Onslaught presets', () => {
     expect(currentStygianSeason('2025-06-01')).toBeUndefined()
   })
   it('knows the next season before it starts', () => {
-    expect(nextStygianSeason('2026-12-19')?.bosses).toEqual([
+    expect(nextStygianSeason('2026-12-18')?.bosses).toEqual([
       1014061, 1012063, 1009061,
     ])
-    expect(nextStygianSeason('2026-12-22')?.id).toBe(5269014)
-    expect(currentStygianSeason('2026-12-23')?.id).toBe(5269014)
+    expect(currentStygianSeason('2026-12-18')?.id).toBe(5269013)
     expect(nextStygianSeason('2026-12-23')).toBeUndefined()
+  })
+  it('shows a season from the day its bosses are in, the season before ending then', () => {
+    // (the game starts Frostblade Clash on 23 Dec: shown from 19 Dec)
+    expect(currentStygianSeason('2026-12-19')?.id).toBe(5269014)
+    expect(nextStygianSeason('2026-12-19')).toBeUndefined()
+    const at = (id: number) => stygianSeasons.find((s) => s.id === id)!
+    expect([at(5269013).end, at(5269014).start, at(5269014).end]).toEqual([
+      '2026-12-19',
+      '2026-12-19',
+      '2027-02-03',
+    ])
   })
 })
