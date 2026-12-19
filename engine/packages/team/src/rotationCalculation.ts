@@ -5,7 +5,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import { type UIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { read } from '@genshin-optimizer/gi/wr'
 import { getTeamDataWith, type TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
@@ -16,6 +16,19 @@ import { attackDamageOutcomes } from './teamRotationHits'
  * rotation played with many candidate sets (their states in every context) makes thousands
  */
 const TEAMS_KEPT = 16
+
+interface StatReads {
+  sheets: Set<string>
+  values: Map<string, number | undefined>
+}
+
+// Include missing switches, branch tests and buffs evaluated in another member's data.
+function collectSheets(data: UIData, sheets: Set<string>) {
+  for (const node of data.nodes.keys())
+    if (node.operation === 'read' && node.path[0] === 'conditional')
+      sheets.add(node.path[1])
+  for (const child of data.children.values()) collectSheets(child, sheets)
+}
 
 /**
  * Evaluate a heal or stat in the timeline's buff context, without changing the saved build.
@@ -28,7 +41,7 @@ export function rotationCalculation(
   overrides: TeamDataOverrides = {}
 ): RotationCalculation & { kept: () => number } {
   const teams = new Map<string, ReturnType<typeof uiDataForTeam> | undefined>()
-  const values = new Map<string, number | undefined>()
+  const stats = new Map<string, StatReads>()
   let kept = 0
   const calculate: RotationCalculation = (
     characterKey,
@@ -36,9 +49,21 @@ export function rotationCalculation(
     states,
     onField
   ) => {
-    const key = JSON.stringify([states, onField])
-    const valueKey = `${key}|${characterKey}|${path.join('.')}`
+    const statKey = JSON.stringify([onField, characterKey, path])
+    let stat = stats.get(statKey)
+    if (!stat) {
+      stat = { sheets: new Set(), values: new Map() }
+      stats.set(statKey, stat)
+    }
+    const { sheets, values } = stat
+    // Team switches shadow a member's whole sheet, even when only one switch changed.
+    const keyOf = () =>
+      sheets.size
+        ? JSON.stringify(states.filter((s) => sheets.has(s.path[0])))
+        : ''
+    let valueKey = keyOf()
     if (values.has(valueKey)) return values.get(valueKey)
+    const key = JSON.stringify([states, onField])
     let data = teams.get(key)
     if (teams.has(key)) teams.delete(key)
     else {
@@ -55,11 +80,19 @@ export function rotationCalculation(
       if (teams.size >= TEAMS_KEPT) teams.delete(teams.keys().next().value!)
     }
     teams.set(key, data)
-    const value = data?.[characterKey]?.target.get({ ...read(), path })?.value
+    const target = data?.[characterKey]?.target
+    const value = target?.get({ ...read(), path }).value
     const out =
       typeof value === 'number' && Number.isFinite(value) ? value : undefined
+    const before = sheets.size
+    if (target) collectSheets(target.origin, sheets)
+    // A newly taken branch can read more sheets. Old keys omit those inputs.
+    if (sheets.size !== before) {
+      values.clear()
+      valueKey = keyOf()
+    }
     values.set(valueKey, out)
-    kept += valueKey.length
+    kept += statKey.length + valueKey.length
     return out
   }
   const damageCache = new Map<string, ReturnType<typeof attackDamageOutcomes>>()
