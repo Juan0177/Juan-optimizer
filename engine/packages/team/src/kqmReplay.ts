@@ -90,6 +90,7 @@ export function writtenKqmReplay({
     overrides,
     calculate,
     onPlay,
+    recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
   }) => {
     const playArgs = {
@@ -107,7 +108,7 @@ export function writtenKqmReplay({
       // (two rotations kept: fewer samples, as much as the writer's one rotation of 64)
       samples: 32,
       reuseResetSamples: !calculate && !onPlay,
-      recordMeters: !!onPlay,
+      recordMeters,
     }
     const { played, play } = simulateWrittenWithPlay(playArgs)
     // (written but nothing to play: an error, not the attacks Team optimize played)

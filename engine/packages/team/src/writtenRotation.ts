@@ -87,6 +87,8 @@ export interface KqmReplayInput {
   calculate?: RotationCalculation
   /** Given the counted play and the rotations it holds, for a caller that reads more of it */
   onPlay?: (sim: SimulationResult, rotations: number) => void
+  /** Whether the play samples the kits' meters, which only timelines show (default: with `onPlay`) */
+  recordMeters?: boolean
   /**
    * The Burst cadence to play (`measuredEnergy` measuring one); absent: the tab's Automatic ER
    * cadence (`kqmBurstEvery`, `teamBurstEvery`)

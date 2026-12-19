@@ -63,6 +63,9 @@ export function stygianPhaseName(t: TFunction, key: StygianPhaseKey) {
     stacks2: '2 stacks',
     stacks3: '3 stacks',
     normalMode: 'Normal mode',
+    turtled: 'Turtled up',
+    enragedOnce: 'Enraged once',
+    enraged: 'Enraged State',
   }
   return t(`page_team:enemyEditor.stygian.phase.${key}`, names[key])
 }

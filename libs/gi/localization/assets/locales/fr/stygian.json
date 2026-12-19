@@ -28,7 +28,8 @@
     "1011062": "Opératrice du vent vétérane : Lame traître",
     "1012061": "Sculpteur domovoy vétéran : Coup de mistral",
     "1012063": "Lame gardienne de la neige flottante : Réverbération infinie",
-    "1013061": "Ancravague : Déluge de tempête"
+    "1013061": "Ancravague : Déluge de tempête",
+    "1014061": "Tourne-carapace chimérique : Chitine immuable"
   },
   "lore": {
     "1001061": "Un monstre de forme humaine formé par l'agglomération de l'eau.\nD'innombrables volontés se sont dissoutes dans l'eau qui, comme l'univers, était à l'origine pleine d'âmes désireuses de naître.\nLa souffrance et la haine, imprégnées dans ces eaux, se sont entremêlées pour déformer ce qui était autrefois une forme humaine au milieu du chaos incohérent des lignes énergétiques. La dissolution tragique ne tardera pas à se répéter...",
@@ -59,7 +60,8 @@
     "1011062": "Une agente d'élite des Fatui. En fonction de leurs ordres et du contenu de leurs missions, elles peuvent travailler de concert avec d'autres soldats, seules ou en tandem avec les « taupes » cachées et dispersées à travers le monde. Elles espionnent, mènent du contre-espionnage, protègent, assassinent et accomplissent d'autres tâches.\nTragiquement, au cœur du chaos mortel des lignes énergétiques désordonnées, l'Opératrice a perdu toute conscience d'elle-même, rongée par les courants tumultueux. Il ne reste plus qu'une enveloppe marquée par les combats, agissant par pur instinct et retournant sa lame froide contre quiconque ose s'approcher...",
     "1012061": "Un sculpteur de glace au corps forgé par d'innombrables épreuves, capable de modeler la glace primale en maniant l'élément Anémo comme un marteau et un burin.\nTordu par des courants de lignes énergétiques plus terrifiants encore que son propre goût artistique, le sculpteur a succombé à une frénésie d'inspiration irrépressible. Il cherche désormais à sculpter la chair et les os avec des vents hurlants et à sceller les âmes dans une glace primale incassable, avide de transformer chaque intrus sur son chemin en le dernier chef-d'œuvre de cette exposition de calamités.",
     "1012063": "Une snegovik ancestrale, respectée de tous au sein de son clan, à qui fut jadis confiée la mission de protéger son peuple pour le restant de ses jours.\nDéformée par le déferlement tumultueux des lignes énergétiques, l'illusion qu'elle appelait autrefois « protection » s'est muée en un pur instinct de carnage. Dissimulée dans l'ombre d'un cercueil de glace, elle guette, prête à tout instant à se transformer en une lame de glace insaisissable et tranchante comme un rasoir et à déchiqueter tout être vivant qui s'aventure à proximité.",
-    "1013061": "Ce volkodlak d'une puissance inégalée est né de la grande ambition d'une civilisation ancienne d'explorer librement les profondeurs aquatiques.\nSous l'influence débridée des lignes énergétiques distordues, la lignée ancestrale qui sommeillait en elle est devenue totalement incontrôlable. Sa forme physique défie non seulement les limites écrasantes de la pression des abysses, mais elle déchaîne désormais une puissance sauvage et dévastatrice, capable de rivaliser de front avec des courants obscurs et invisibles. Désormais privée de toute raison, elle est déterminée à réduire en poussière tout ce qui se trouve à sa portée."
+    "1013061": "Ce volkodlak d'une puissance inégalée est né de la grande ambition d'une civilisation ancienne d'explorer librement les profondeurs aquatiques.\nSous l'influence débridée des lignes énergétiques distordues, la lignée ancestrale qui sommeillait en elle est devenue totalement incontrôlable. Sa forme physique défie non seulement les limites écrasantes de la pression des abysses, mais elle déchaîne désormais une puissance sauvage et dévastatrice, capable de rivaliser de front avec des courants obscurs et invisibles. Désormais privée de toute raison, elle est déterminée à réduire en poussière tout ce qui se trouve à sa portée.",
+    "1014061": "Un monstre chimérique créé par alchimie, protégé par une carapace robuste.\nDéformée par les turbulences des lignes énergétiques, sa carapace chitineuse, déjà quasi impénétrable, a été transformée en une armure pratiquement indestructible. Et, au cœur de cette lourde enveloppe, couvent une fureur et une haine dévorantes, vouées à anéantir tout ce qui se trouve sur son passage..."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Assaut vaillant",
         "text": "Sous l'effet des lignes énergétiques, l'Ancravague entre en assaut vaillant une fois son courage au maximum. Pendant l'assaut vaillant, elle consomme de façon continue son courage pour que ses attaques deviennent plus féroces et <color=#FFD780FF>génère un bouclier, tout en augmentant légèrement sa RÉS Électro et considérablement toutes ses autres RÉS élémentaires et physique</color>. Pendant l'assaut vaillant, le courage de l'Ancravague diminue de façon continue, <color=#FFD780FF>les DGT Électro drainent plus de courage que d'habitude</color> et elle sort de l'assaut vaillant et subit d'importants DGT de renvoi lorsque son courage est épuisé. Plus son bouclier absorbe de DGT pendant l'assaut vaillant, plus les DGT de renvoi subis à la fin sont importants. Les <color=#FFD780FF>DGT Électro de réaction astrale</color> augmentent les DGT de renvoi subis lorsque le bouclier est brisé."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Carapace robuste : Renforcée",
+        "text": "Sous l'effet des lignes énergétiques, le Tourne-carapace chimérique se rétracte dans sa carapace rigide au début du combat, obtenant <color=#FFD780FF>des RÉS élémentaires et physique extrêmement élevée</color>. À chaque coup reçu, sa fureur monte : une fois au maximum, il s'énerve. <color=#FFD780FF>Les DGT Cryo augmentent davantage sa fureur, tandis que les DGT Cryo considérés comme des DGT de réaction astrale augmentent encore plus rapidement sa fureur.</color>"
+      },
+      {
+        "name": "Réponse inversée à multi-niveau",
+        "text": "Sous l'effet des lignes énergétiques, le Tourne-carapace chimérique <color=#FFD780FF>perd une partie de ses RÉS supplémentaires</color> la première fois qu'il s'énerve. La seconde fois qu'il s'énerve, il déclenche une puissante attaque tournoyante et, une fois l'attaque tournoyante terminée, il entre en état de rage. Si le Tourne-carapace chimérique est en <color=#FFD780FF>radiance astrale</color>, l'attaque tournoyante est interrompue, ce qui le fait entrer en état de rage prématurément et lui inflige des DGT de renvoi."
+      },
+      {
+        "name": "État de rage",
+        "text": "Dans cet état, le Tourne-carapace chimérique <color=#FFD780FF>perd les bonus de RÉS que sa carapace lui accorde</color>, voit sa RÉS Cryo diminuer davantage et consomme sa fureur de façon continue. Une fois sa fureur épuisée, il sort de l'état et se rétracte dans sa carapace."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Personnage avec réactions astrales | Personnages {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Personnages {SPRITE_PRESET#11001} | Personnage avec réactions astrales | Personnages aux DGT à haute fréquence",
+      "bad": "Personnages aux DGT à faible fréquence"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Secousse terrifiante",
     "5269011": "Bataille de lumière stellaire",
     "5269012": "Front lumineux",
-    "5269013": "Déchaînement des vagues"
+    "5269013": "Déchaînement des vagues",
+    "5269014": "Choc de givre"
   }
 }

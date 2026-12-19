@@ -141,6 +141,31 @@
     "entries": [
       {
         "date": "2026-12-19",
+        "title": "Aggiornamento a Stellar Optimizer 1.101.0",
+        "summary": "Arriva Stellar Optimizer 1.101.0: la nuova stagione di Battaglia nel regno oscuro, Scontro di Lame del gelo, con il Tessiguscio chimerico, e Cerca rotazioni più veloce.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Battaglia nel regno oscuro**: c'è la prossima stagione, Scontro di Lame del gelo, mostrata già come stagione attuale. Il nuovo boss, il Tessiguscio chimerico, resta rintanato nel guscio con il 130% di RES finché la sua Furia non si riempie (i colpi Cryo con Barlume astrale la riempiono più in fretta), poi scende all'80% e, dopo l'attacco rotante, è infuriato per 30 s con il 10% di RES e −30% di RES a Cryo. Interrompere l'attacco rotante con Splendore: Barlume astrale gli toglie il 5% dei PS. La cronologia del combattimento mostra la sua Furia, le fasi e gli attacchi rotanti."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Cerca rotazioni**: è più veloce, anche diverse volte su alcune squadre (come quelle con Mavuika o Citlali), con gli stessi risultati."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi del nemico e della cronologia del combattimento sono in italiano (12 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-19",
         "title": "Aggiornamento a Stellar Optimizer 1.100.0",
         "summary": "Arrivano le versioni da 1.99.2 a 1.100.0 di Stellar Optimizer: Pennacchio nero in KQM Theorycrafting, scansioni che importano bene Epochal Advent ed Empyrean Sojourn e finestre lunghe che si aprono dall'inizio.",
         "sections": [
