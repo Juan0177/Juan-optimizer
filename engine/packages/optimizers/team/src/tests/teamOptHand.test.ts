@@ -498,7 +498,8 @@ describe('hand-checked team: Fischl + Xiangling (Overloaded)', () => {
     const L = transformativeReactionLevelMultipliers
     expect(L[90]).toBeCloseTo(1446.8535, 4)
     expect(L[80]).toBeCloseTo(1077.4437, 4)
-    for (const level of [80, 95, 100] as const)
+    // (level 90, its own: the result as it is)
+    for (const level of [80, 90, 95, 100] as const)
       expectNear(
         sensitivity.character(member(fischl), { level })!,
         (L[level] / L[90]) * fischlPart + xianglingPart

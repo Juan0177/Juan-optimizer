@@ -492,7 +492,8 @@
       "showNoGain": "Show these rows",
       "hideNoGain": "Hide these rows",
       "max": "max",
-      "lastTip": "At its highest: what level {{to}} adds over level {{from}}"
+      "lastTip": "At its highest: what level {{to}} adds over level {{from}}",
+      "now": "now"
     },
     "runDialog": {
       "title": "Optimize team",
