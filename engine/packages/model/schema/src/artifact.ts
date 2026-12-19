@@ -5,7 +5,10 @@ import {
   zodEnumWithDefault,
   zodNumericLiteralWithDefault,
 } from '@genshin-optimizer/common/database'
-import type { ArtifactRarity } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactRarity,
+  ArtifactSetKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allArtifactRarityKeys,
   allArtifactSetKeys,
@@ -43,7 +46,20 @@ export const artifactSchema = z.object({
 export type IArtifact = z.infer<typeof artifactSchema>
 export type ISubstat = IArtifact['substats'][number]
 
+/** Sets other tools key by their official names (scanners' GOOD keys), as ours */
+const SET_KEY_ALIASES: Partial<Record<string, ArtifactSetKey>> = {
+  EpochalAdvent: 'LegacyOfTheFirstChronicle',
+  EmpyreanSojourn: 'PreludeOfTheKingfisherCanopy',
+}
+
+/** An artifact; undefined for a set this version doesn't know (never filed under another set) */
 export function parseArtifact(obj: unknown): IArtifact | undefined {
-  const result = artifactSchema.safeParse(obj)
+  if (!obj || typeof obj !== 'object') return undefined
+  const written = (obj as { setKey?: unknown }).setKey
+  const setKey =
+    typeof written === 'string' ? (SET_KEY_ALIASES[written] ?? written) : ''
+  if (!(allArtifactSetKeys as readonly string[]).includes(setKey))
+    return undefined
+  const result = artifactSchema.safeParse({ ...obj, setKey })
   return result.success ? result.data : undefined
 }

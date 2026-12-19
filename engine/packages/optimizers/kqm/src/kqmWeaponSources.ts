@@ -1,7 +1,7 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 
 /**
- * Where each 4★ and 5★ weapon (and the three 3★ KQM counts) comes from, as the official HoYoLAB
+ * Where each 4★ and 5★ weapon (and the four 3★ KQM counts) comes from, as the official HoYoLAB
  * wiki's "Source" field gives it
  * (fetched 2026-11-09, 143 4★; checked again 2026-11-13 with every 4★ and 5★: only Exaiphanes
  * Blade, a free 5★, was new). KQM mode's default weapons and refinements follow it: free ones
@@ -160,6 +160,7 @@ const sources: Record<
     'HarbingerOfDawn',
     'Slingshot',
     'ThrillingTalesOfDragonSlayers',
+    'BlackTassel',
   ],
   starglitter: [
     'BlackcliffAgate',
@@ -189,6 +190,7 @@ export const KQM_THREE_STARS: readonly WeaponKey[] = [
   'HarbingerOfDawn',
   'Slingshot',
   'ThrillingTalesOfDragonSlayers',
+  'BlackTassel',
 ]
 
 const byKey = new Map<string, KqmWeaponSource>(

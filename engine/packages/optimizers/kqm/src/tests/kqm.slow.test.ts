@@ -145,7 +145,7 @@ describe('KQM Standards builds (slow)', () => {
     expect(quick.builds[ayaka]!.sets).toEqual({ [set!]: 4 })
     expect(quick.after.total).toBeCloseTo(full.after.total, 6)
   }, 300_000)
-  it('uses only free weapons by default (4★, the three 3★ and the free 5★ Exaiphanes Blade), at their source’s refinement', async () => {
+  it('uses only free weapons by default (4★, the four 3★ and the free 5★ Exaiphanes Blade), at their source’s refinement', async () => {
     const { database, teamId, teamOpt } = setup()
     const result = (await run(database, teamId, teamOpt))!
     for (const ck of [ayaka, shenhe])
@@ -204,11 +204,12 @@ describe('KQM Standards builds (slow)', () => {
     expect(kqmWeaponSource('TheCatch')).toBe('fishing')
     expect(kqmRefinement('TheBlackSword')).toBe(1)
     expect(kqmRefinement('PrototypeRancour')).toBe(5)
-    // the only 3★: Harbinger of Dawn, Slingshot, Thrilling Tales of Dragon Slayers, in at R5
+    // the only 3★: Harbinger of Dawn, Slingshot, Thrilling Tales of Dragon Slayers, Black Tassel, in at R5
     for (const [character, weapon] of [
       ['Bennett', 'HarbingerOfDawn'],
       ['Fischl', 'Slingshot'],
       ['Sucrose', 'ThrillingTalesOfDragonSlayers'],
+      ['Chevreuse', 'BlackTassel'],
     ] as const) {
       const offered = kqmWeapons(character)
       expect(offered.find((w) => w.key === weapon)?.refinement).toBe(5)

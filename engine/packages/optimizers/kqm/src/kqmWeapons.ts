@@ -61,8 +61,9 @@ export function kqmLockedWeapons(
 
 /**
  * The weapons a member may get: every 4★ and 5★ of its type, plus the 3★ Harbinger of Dawn,
- * Slingshot and Thrilling Tales of Dragon Slayers (`KQM_THREE_STARS`), at the settings' refinement;
- * a locked member only its locked ones. `all`: every weapon of its type, locked or not.
+ * Slingshot, Thrilling Tales of Dragon Slayers and Black Tassel (`KQM_THREE_STARS`), at the
+ * settings' refinement; a locked member only its locked ones. `all`: every weapon of its type,
+ * locked or not.
  */
 export function kqmWeapons(
   characterKey: CharacterKey,

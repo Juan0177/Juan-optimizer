@@ -140,6 +140,27 @@
     },
     "entries": [
       {
+        "date": "2026-12-19",
+        "title": "Aggiornamento a Stellar Optimizer 1.100.0",
+        "summary": "Arrivano le versioni da 1.99.2 a 1.100.0 di Stellar Optimizer: Pennacchio nero in KQM Theorycrafting, scansioni che importano bene Epochal Advent ed Empyrean Sojourn e finestre lunghe che si aprono dall'inizio.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**KQM Theorycrafting**: tra le armi 3★ che può scegliere c'è Pennacchio nero (R5), un'opzione PS% per i supporti con l'asta come Zhongli e Chevreuse. Il suo bonus contro i Melmosi resta spento."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Caricamento della scansione**: i pezzi di Epochal Advent ed Empyrean Sojourn vengono letti come quei set. Prima finivano sotto Un giorno scolpito dai venti ascendenti: ricarica la scansione con «Elimina armi/manufatti non presenti nell'importazione» attivo per sostituirli.",
+              "**Caricamento della scansione**: un manufatto di un set che il sito non conosce ancora compare come non valido nel riepilogo del caricamento invece di finire sotto un altro set.",
+              "**Finestre a comparsa**: quelle lunghe, come l'elenco dei set di manufatti in Ottimizza l'equipaggiamento, si aprono di nuovo dall'inizio invece che un po' scorse in basso con il titolo tagliato."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-18",
         "title": "Aggiornamento a Stellar Optimizer 1.99.1",
         "summary": "Arriva Stellar Optimizer 1.99.1: i tempi degli attacchi di Anastasya, di Danica e di Mitya come nel gioco.",

@@ -140,6 +140,27 @@
     },
     "entries": [
       {
+        "date": "2026-12-19",
+        "title": "Update to Stellar Optimizer 1.100.0",
+        "summary": "Stellar Optimizer 1.99.2 to 1.100.0 arrives: Black Tassel in KQM Theorycrafting, scans that import Epochal Advent and Empyrean Sojourn correctly, and long pop-ups that open at their top.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**KQM Theorycrafting**: Black Tassel (R5) is among the 3★ weapons it can pick, an HP% option for polearm supports like Zhongli and Chevreuse. Its bonus against Slimes stays off."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Scan upload**: Epochal Advent and Empyrean Sojourn pieces are read as those sets. Before, they were filed as A Day Carved From Rising Winds: upload your scan again with \"Delete weapons/artifacts not in import\" on to replace them.",
+              "**Scan upload**: an artifact from a set the site doesn't know yet is listed as invalid in the upload summary instead of being filed under another set.",
+              "**Pop-up windows**: long ones, like the Artifact sets list in Optimize gear, open at their top again instead of a little scrolled down with their title cut off."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-18",
         "title": "Update to Stellar Optimizer 1.99.1",
         "summary": "Stellar Optimizer 1.99.1 arrives: Anastasya's, Danica's and Mitya's attack timings as in the live game.",
