@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.101.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.0) (2026-12-19)
+
+### New
+
+- Stygian Onslaught's next season, Frostblade Clash, is in and shown as the current season. Its new boss, the Chimeric Shellspinner, is turtled up at 130% RES until its Rage fills (Cryo Stellar Glimmer hits fill it fastest), then at 80%, and after its spin is enraged for 30 s at 10% RES and −30% Cryo RES. Interrupting the spin with Stellar Radiance costs it 5% of its HP. The fight timeline shows its Rage, phases and spins.
+
+### Improved
+
+- Search rotations runs faster, several times faster on some teams (like ones with Mavuika or Citlali), with the same results.
+
 ## [v1.100.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.100.0) (2026-12-19)
 
 ### New
