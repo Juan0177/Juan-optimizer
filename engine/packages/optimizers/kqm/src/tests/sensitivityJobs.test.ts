@@ -191,6 +191,7 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     const skill = table.run({ member: ayaka, talent: 'skill' })
     expect(skill['talent:skill']).toBeUndefined()
     expect(skill['talentLast:skill']).toBeLessThan(base)
+    expect(skill['talentLevel:skill']).toBe(10)
     // exactly the team with her Skill at 9
     database.chars.set(ayaka, {
       ...ayakaChar,
@@ -208,10 +209,12 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     const burst = table.run({ member: ayaka, talent: 'burst' })
     expect(burst['talent:burst']).toBeGreaterThan(base)
     expect('talentLast:burst' in burst).toBe(false)
+    expect('talentLevel:burst' in burst).toBe(false)
     // at the highest its ascension allows
     const shenheSkill = table.run({ member: shenhe, talent: 'skill' })
     expect(shenheSkill['talent:skill']).toBeUndefined()
     expect(shenheSkill['talentLast:skill']).toBeLessThan(base)
+    expect(shenheSkill['talentLevel:skill']).toBe(6)
     expect(
       'talentLast:burst' in table.run({ member: shenhe, talent: 'burst' })
     ).toBe(false)
@@ -234,6 +237,7 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     })
     expect(first['talent:skill']).toBeUndefined()
     expect(first['talentLast:skill']).toBeUndefined()
+    expect(first['talentLevel:skill']).toBe(1)
   })
 
   it('reads a theorycraft build without a character of its own at the member’s', () => {

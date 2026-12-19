@@ -184,20 +184,26 @@ function useTeamSensitivity(
         'substats' in job
           ? job.substats.map((key) => `sub:${key}` as const)
           : 'talent' in job
-            ? [`talent:${job.talent}`, `talentLast:${job.talent}`]
+            ? [
+                `talent:${job.talent}`,
+                `talentLast:${job.talent}`,
+                `talentLevel:${job.talent}`,
+              ]
             : [`level:${job.level}`]
       const row = { ...cells[job.member] }
       for (const id of rows) {
         const total = totals[id]
-        // (a talent's last level: what it adds over the level below)
+        // (a talent's last level: what it adds over the level below; its level: as it is)
         row[id] =
           total === undefined || !base
             ? null
-            : !id.startsWith('talentLast:')
-              ? total / base - 1
-              : total
-                ? base / total - 1
-                : null
+            : id.startsWith('talentLevel:')
+              ? total
+              : !id.startsWith('talentLast:')
+                ? total / base - 1
+                : total
+                  ? base / total - 1
+                  : null
       }
       cells[job.member] = row
       computed = true
@@ -223,7 +229,8 @@ function useTeamSensitivity(
             (talent) =>
               !has(member, `talent:${talent}`) ||
               (cells[member]?.[`talent:${talent}`] === null &&
-                !has(member, `talentLast:${talent}`))
+                (!has(member, `talentLast:${talent}`) ||
+                  !has(member, `talentLevel:${talent}`)))
           )
           .map((talent) => ({ member, talent }))
       ),
@@ -381,7 +388,10 @@ export function TeamSensitivity({
     for (const { characterKey } of members) {
       const own = Object.entries(cells[characterKey] ?? {}).filter(
         (entry): entry is [RowId, number] =>
-          typeof entry[1] === 'number' && !entry[0].startsWith('talentLast:')
+          typeof entry[1] === 'number' &&
+          (entry[0].startsWith('sub:') ||
+            entry[0].startsWith('talent:') ||
+            entry[0].startsWith('level:'))
       )
       for (const [id, value] of own) {
         if (value > max) max = value
@@ -431,15 +441,6 @@ export function TeamSensitivity({
           ids.add(id)
     return ids
   }, [done, cells, members])
-  // (a talent at its highest shows what its last level adds: said under the table)
-  const anyLast = members.some(({ characterKey }) =>
-    sensitivityTalents.some(
-      (talent) =>
-        cells[characterKey]?.[`talent:${talent}`] === null &&
-        Math.abs(lastOf(cells, characterKey, `talent:${talent}`) ?? 0) >=
-          0.00005
-    )
-  )
   const visibleGroups = groups
     .map((group) => ({
       ...group,
@@ -662,6 +663,7 @@ export function TeamSensitivity({
                         key={characterKey}
                         value={cells[characterKey]?.[row.id]}
                         last={lastOf(cells, characterKey, row.id)}
+                        level={levelOf(cells, characterKey, row.id)}
                         max={max}
                         highlight={top.has(`${characterKey}|${row.id}`)}
                       />
@@ -673,17 +675,6 @@ export function TeamSensitivity({
           </tbody>
         </Box>
       </Box>
-      {anyLast && (
-        <Typography
-          component="p"
-          sx={{ ...type.label, fontWeight: 400, mt: 1.25, lineHeight: 1.6 }}
-        >
-          {t(
-            'teamOpt.sens.lastNote',
-            'Talents at their highest show “max” and what their last level adds (9 → 10 for a talent at 10), so they can still be compared.'
-          )}
-        </Typography>
-      )}
       {/* the rows worth nothing here, in one muted line, and the switch to list them */}
       {!!noGainLabels.length && (
         <Typography
@@ -743,6 +734,17 @@ function lastOf(
   return typeof last === 'number' ? last : undefined
 }
 
+/** A talent row's level at its highest (undefined: not a talent row, or not known) */
+function levelOf(
+  cells: Cells,
+  characterKey: CharacterKey,
+  id: RowId
+): number | undefined {
+  if (!id.startsWith('talent:')) return undefined
+  const level = cells[characterKey]?.[`talentLevel:${id.slice(7)}` as RowId]
+  return typeof level === 'number' && level > 1 ? level : undefined
+}
+
 const talentNames: Record<SensitivityTalent, string> = {
   auto: 'Normal Attack',
   skill: 'Elemental Skill',
@@ -756,13 +758,15 @@ const LOSS = '#fb7185'
 function SensitivityCell({
   value,
   last,
+  level,
   max,
   highlight,
 }: {
   /** undefined: still computing; null: not possible (a talent at its highest) */
   value: number | null | undefined
-  /** A talent at its highest: what its last level adds */
+  /** A talent at its highest: what its last level adds, and that level */
   last?: number
+  level?: number
   max: number
   highlight: boolean
 }) {
@@ -828,12 +832,28 @@ function SensitivityCell({
                   }),
         }}
       >
-        {/* "max": a talent already at its highest (with what its last level adds); a faint dash: no
-            gain (quieter than "0.00%") */}
+        {/* a talent already at its highest: its last step and what it adds ("max" alone when it
+            adds nothing); a faint dash: no gain (quieter than "0.00%") */}
         {lastShown ? (
-          <Box component="span" sx={{ display: 'inline-flex', gap: 0.5 }}>
-            <Box component="span" sx={{ color: 'text.disabled' }}>
-              {t('teamOpt.sens.max', 'max')}
+          <Box
+            component="span"
+            title={
+              level
+                ? t('teamOpt.sens.lastTip', {
+                    defaultValue:
+                      'At its highest: what level {{to}} adds over level {{from}}',
+                    from: level - 1,
+                    to: level,
+                  })
+                : undefined
+            }
+            sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.75 }}
+          >
+            <Box
+              component="span"
+              sx={{ fontSize: 11, color: 'text.disabled', ...numSx }}
+            >
+              {level ? `${level - 1}→${level}` : t('teamOpt.sens.max', 'max')}
             </Box>
             {formatChange(last!)}
           </Box>

@@ -129,6 +129,14 @@ export function kqmTeamSensitivity(
     build(member: TeamOptMember, build: KqmBuild): number | undefined {
       return damageOf(member.characterKey)?.(kqmValues(build))
     },
+    /** The level of `member`'s KQM talent the rows change */
+    talentLevel(
+      member: TeamOptMember,
+      talent: SensitivityTalent
+    ): number | undefined {
+      const character = overrides.characters?.[member.characterKey]
+      return character && (character.talent?.[talent] ?? MAX_TALENT_LEVEL)
+    },
     /**
      * The rotation's damage with `member` changed: one more level of a KQM talent (undefined at its
      * highest), the talent one level lower when it is at its highest (`talentBelow`: what its last

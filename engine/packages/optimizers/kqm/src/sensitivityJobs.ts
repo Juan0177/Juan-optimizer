@@ -14,13 +14,15 @@ import { kqmTeamSensitivity } from './kqmSensitivity'
 import type { KqmResult } from './kqmTypes'
 
 /**
- * A cell of the "What raises team damage" table, per member (`talentLast`: a talent at its
- * highest, the team's damage one level lower, for what its last level adds)
+ * A cell of the "What raises team damage" table, per member (a talent at its highest:
+ * `talentLast` the team's damage one level lower, for what its last level adds, and
+ * `talentLevel` that highest level)
  */
 export type SensitivityRow =
   | `sub:${SubstatKey}`
   | `talent:${SensitivityTalent}`
   | `talentLast:${SensitivityTalent}`
+  | `talentLevel:${SensitivityTalent}`
   | `level:${SensitivityLevel}`
 
 /** One step of the table: rolls of a member's substats, or one more talent level or level */
@@ -45,7 +47,10 @@ export interface SensitivityArgs {
       }
 }
 
-/** The team's damage per row of a job (undefined: the change cannot be made) */
+/**
+ * The team's damage per row of a job (undefined: the change cannot be made; `talentLevel`: a
+ * talent's level)
+ */
 export type SensitivityTotals = Partial<
   Record<SensitivityRow, number | undefined>
 >
@@ -88,6 +93,10 @@ export function sensitivityJobs(
             [`talentLast:${job.talent}`]: sensitivity.character(member, {
               talentBelow: job.talent,
             }),
+            [`talentLevel:${job.talent}`]: sensitivity.talentLevel(
+              member,
+              job.talent
+            ),
           }),
         }
       }

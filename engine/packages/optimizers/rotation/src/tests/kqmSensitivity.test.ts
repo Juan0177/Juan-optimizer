@@ -98,6 +98,7 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
     const burst9 = sensitivity.character(first, { talentBelow: 'burst' })!
     expect(burst9).toBeGreaterThan(0)
     expect(burst9).toBeLessThan(sensitivity.base!)
+    expect(sensitivity.talentLevel(first, 'burst')).toBe(10)
     expect(sensitivity.character(first, { level: 80 })).toBeUndefined()
     expect(sensitivity.character(first, { level: 95 })).toBeGreaterThan(
       sensitivity.base!
