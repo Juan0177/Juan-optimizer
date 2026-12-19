@@ -28,7 +28,8 @@
     "1011062": "Đặc Vụ Gió Bách Chiến: Mũi Nhọn Quỷ Dị",
     "1012061": "Nhà Điêu Khắc Domovoy Bách Chiến: Gió Đục",
     "1012063": "Lưỡi Đao Giữa Tuyết: Dư Âm Vô Tận",
-    "1013061": "Kẻ Neo Sóng: Bão Táp Cắn Xé"
+    "1013061": "Kẻ Neo Sóng: Bão Táp Cắn Xé",
+    "1014061": "Thú Hải Bàn Lai Ghép: Vỏ Chitin Bất Diệt"
   },
   "lore": {
     "1001061": "Ma vật hình người được hình thành từ nước ngưng tụ.\nTừng có vô số ý chí bị hòa tan vào nước, nhưng nước vốn dĩ giống như vũ trụ, đầy rẫy những linh hồn khao khát được sinh ra.\nDưới cái bóng của Địa Mạch nhiễu loạn cực đoan, nỗi đau và oán hận sâu dưới làn nước sẽ dung hòa với nhân dạng ban đầu theo một hình thức méo mó nào đó, muốn tái hiện sự tan biến đáng thương một lần nữa...",
@@ -59,7 +60,8 @@
     "1011062": "Đặc vụ tinh nhuệ của Fatui. Căn cứ theo nội dung nhiệm vụ và mệnh lệnh mà họ vừa có thể cùng tiến lui với binh lính, cũng có thể độc lập hoặc cùng với thành viên mai phục ở các nơi tiến hành các công việc như gián điệp, chống trinh sát, bảo vệ, xóa sạch dấu tích.\nĐáng tiếc là trong Nhiễu Loạn Địa Mạch vô cùng nguy hiểm, ý thức của đặc vụ đã bị sự nhiễu loạn ăn mòn và nuốt chửng. Chỉ còn lại một cái vỏ rỗng từng trải qua vô số trận chiến, dựa vào bản năng để vung lưỡi đao lạnh lùng về phía mọi kẻ xâm phạm...",
     "1012061": "Nhà điêu khắc Chân Băng sở hữu thể chất được tôi luyện qua vô số thử thách, có thể biến Nguyên Tố Phong thành rìu đục.\nDưới sự tác động của dòng chảy Địa Mạch tồi tệ và méo mó hơn cả khiếu thẩm mỹ của mình, hắn đã chìm đắm vào nguồn cảm hứng điên loạn vô phương cứu chữa. Hắn quyết dùng cuồng phong gầm thét để điêu khắc xương thịt, dùng Chân Băng vững chãi không thể phá vỡ để phong ấn linh hồn, nóng lòng muốn đục đẽo tất cả những kẻ xâm nhập trước mắt thành kiệt tác mới nhất trong buổi triển lãm tai ương này.",
     "1012063": "Một Snegovik cổ xưa có danh vọng khá lớn trong tộc Snegovik, từng được giao phó trọng trách \"dành trọn đời để bảo vệ chủng tộc\".\nDưới ảnh hưởng của dòng chảy Địa Mạch nhiễu loạn, chấp niệm mang tên \"bảo vệ\" nay chỉ còn lại bản năng giết chóc, cô ấy ẩn mình dưới bóng tối của quan tài băng, luôn sẵn sàng hóa thành thanh kiếm băng sắc bén khó lường, xé nát mọi sinh mệnh cố gắng đến gần.",
-    "1013061": "Volkodlak có sức mạnh vô song được sinh ra để thực hiện khát vọng tự do thám hiểm dưới nước của nền văn minh cổ xưa.\nDưới sự tác động điên cuồng của Địa Mạch dị biến, huyết mạch vô song đang ngủ say trong cơ thể nó đã hoàn toàn bùng phát. Cơ thể không chỉ bỏ qua giới hạn áp lực nặng nề nơi biển sâu, mà còn tràn trề sức mạnh tàn bạo đủ sức đương đầu với những dòng chảy ngầm vô hình. Giờ đây, lý trí đã bị thiêu rụi, nó thề sẽ xé nát mọi thứ trong tầm mắt thành tro bụi."
+    "1013061": "Volkodlak có sức mạnh vô song được sinh ra để thực hiện khát vọng tự do thám hiểm dưới nước của nền văn minh cổ xưa.\nDưới sự tác động điên cuồng của Địa Mạch dị biến, huyết mạch vô song đang ngủ say trong cơ thể nó đã hoàn toàn bùng phát. Cơ thể không chỉ bỏ qua giới hạn áp lực nặng nề nơi biển sâu, mà còn tràn trề sức mạnh tàn bạo đủ sức đương đầu với những dòng chảy ngầm vô hình. Giờ đây, lý trí đã bị thiêu rụi, nó thề sẽ xé nát mọi thứ trong tầm mắt thành tro bụi.",
+    "1014061": "Ma thú tổng hợp giả kim mang lớp vỏ cứng cáp.\nDưới ảnh hưởng méo mó của Địa Mạch nhiễu loạn, lớp vỏ Chitin vốn đã kiên cố được tôi luyện thành một bộ giáp cứng đến mức rất khó phá hủy. Mà thứ thúc đẩy bộ giáp ấy chính là cơn cuồng nộ cùng lòng thù hận muốn hủy diệt tất cả."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Trạng Thái Dũng Mãnh: Tập Kích",
         "text": "Bị Địa Mạch nhiễu loạn ảnh hưởng, sau khi Giá Trị Hào Khí của kẻ địch mạnh tích đầy, sẽ tiến vào \"Trạng Thái Dũng Mãnh: Tập Kích\": Không những đòn tấn công cuồng bạo hơn, mà còn <color=#FFD780FF>triển khai khiên bảo vệ bản thân, tăng mạnh Kháng Tất Cả Nguyên Tố và Kháng Vật Lý ngoại trừ Nguyên Tố Lôi, đồng thời tăng nhẹ Kháng Nguyên Tố Lôi</color>. Khi ở trong trạng thái này, Giá Trị Hào Khí của kẻ địch mạnh sẽ liên tục tiêu hao, và <color=#FFD780FF>tăng lượng Giá Trị Hào Khí bị khấu trừ do chịu Sát Thương Nguyên Tố Lôi</color>, đồng thời sẽ thoát khỏi trạng thái này sau khi Giá Trị Hào Khí cạn kiệt. Khi kẻ địch mạnh thoát khỏi trạng thái này, sẽ nhận lượng lớn sát thương phản đòn. Trong thời gian Trạng Thái Dũng Mãnh: Tập Kích, lượng sát thương mà khiên chặn được càng cao, sát thương phản đòn mà nó phải chịu cũng sẽ càng lớn. <color=#FFD780FF>Sát Thương Nguyên Tố Lôi từ phản ứng Tinh Tú Lấp Lánh</color> sẽ tăng lượng sát thương phản đòn mà kẻ địch mạnh phải chịu khi khiên bị phá hủy."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Vỏ Cứng: Gia Cố",
+        "text": "Bị Địa Mạch nhiễu loạn ảnh hưởng, khi bắt đầu chiến đấu, kẻ địch mạnh sẽ thu mình vào lớp vỏ cứng, đồng thời nhận <color=#FFD780FF>Kháng Tất Cả Nguyên Tố và Kháng Vật Lý cực cao</color>. Khi bị tấn công, kẻ địch mạnh sẽ tích lũy Phẫn Nộ, sau khi tích đầy sẽ nổi giận. <color=#FFD780FF>Khi kẻ địch chịu Sát Thương Nguyên Tố Băng sẽ tích lũy nhiều Phẫn Nộ hơn, nếu chịu Sát Thương Nguyên Tố Băng được xem là sát thương phản ứng Tinh Tú Lấp Lánh tương ứng, sẽ tích lũy cực nhiều Phẫn Nộ</color>."
+      },
+      {
+        "name": "Lật Ngược Nhiều Cấp",
+        "text": "Bị Địa Mạch nhiễu loạn ảnh hưởng, sau lần đầu bị chọc giận, kẻ địch <color=#FFD780FF>sẽ mất đi một phần kháng tính tăng thêm</color>. Sau lần thứ hai bị chọc giận, kẻ địch mạnh sẽ thực hiện một đòn tấn công xoay tròn mạnh mẽ. Sau khi đòn tấn công xoay tròn kết thúc, kẻ địch mạnh sẽ vào Trạng Thái Cuồng Nộ. Nếu trong lúc tấn công, kẻ địch mạnh chịu ảnh hưởng bởi hiệu quả <color=#FFD780FF>Tỏa Sáng: Tinh Tú Lấp Lánh</color>, đòn tấn công xoay tròn sẽ bị gián đoạn, kẻ địch mạnh sẽ vào Trạng Thái Cuồng Nộ sớm hơn và chịu sát thương phản đòn."
+      },
+      {
+        "name": "Trạng Thái Cuồng Nộ",
+        "text": "Ở trạng thái này, kẻ địch mạnh sẽ mất <color=#FFD780FF>kháng tính tăng thêm nhận được khi thu mình trong vỏ</color>, giảm thêm Kháng Nguyên Tố Băng và liên tục tiêu hao Phẫn Nộ. Sau khi tiêu hao hết Phẫn Nộ, kẻ địch mạnh sẽ thoát khỏi trạng thái này và lại thu mình vào vỏ."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Nhân vật Tinh Tú Lấp Lánh | Nhân vật {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Nhân vật {SPRITE_PRESET#11001} | Nhân vật Tinh Tú Lấp Lánh | Sát thương tần suất cao",
+      "bad": "Sát thương tần suất thấp"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Trận Chiến Rung Chuyển",
     "5269011": "Trận Chiến Ánh Sao",
     "5269012": "Trận Chiến Lấp Lánh",
-    "5269013": "Trận Chiến Sóng Dữ"
+    "5269013": "Trận Chiến Sóng Dữ",
+    "5269014": "Trận Chiến Băng Sương"
   }
 }

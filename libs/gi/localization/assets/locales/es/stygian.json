@@ -28,7 +28,8 @@
     "1011062": "Senescal Anemo aguerrida - Filo traicionero",
     "1012061": "Escultor Domovói aguerrido - Viento tallador",
     "1012063": "Espadachina Protectora Surcanieves - Reverberación infinita",
-    "1013061": "Anclamareas - Devoración tempestuosa"
+    "1013061": "Anclamareas - Devoración tempestuosa",
+    "1014061": "Equinodermo Quimérico Marino - Quitina inmutable"
   },
   "lore": {
     "1001061": "Un monstruo con forma humana formado a partir de agua.\nInnumerables voluntades se han disuelto en el agua que, como el universo, estaba originalmente llena de almas ansiosas por nacer.\nInmersos bajo esa agua, y debido a la incipiente perturbación de una línea ley, el sufrimiento y el odio se han entrelazado y retorcido en lo que antes tenía forma humana. Así, esa trágica disolución pronto se repetirá...",
@@ -59,7 +60,8 @@
     "1011062": "Una agente especial de élite de los Fatui. Se mueve junto a los demás soldados según las órdenes y la misión en la que estén. También actúa de manera independiente o colaborando con los soldados de todas partes de Teyvat para labores de espionaje, contravigilancia, protección, eliminación de personas, etc.\nDesgraciadamente, en esta alteración de línea ley tan extremadamente peligrosa, el yo de la Senescal ha sido devorado por la corrosión de una corriente caótica, dejando tan solo un cascarón curtido en innumerables batallas que, guiado por su instinto, desenvaina su filo gélido contra todo aquel que ose acercarse.",
     "1012061": "Un escultor de hielo supremo con un físico curtido en mil batallas, capaz de transformar el elemento Anemo en un hacha y un cincel.\nBajo un desbordamiento de la línea ley más retorcido y grotesco que su ya deplorable sentido estético, este escultor ha caído en una locura inspiradora sin remedio. Está decidido a tallar carne y hueso con unos vientos aullantes, a sellar almas en un hielo supremo indestructible, y arde en deseos de convertir a todos los intrusos en sus obras maestras más recientes de esta exposición de monstruosidades.",
     "1012063": "Una antigua snegovik que goza de gran prestigio entre los de su raza, y a quien se le encomendó la importante misión de “proteger a los snegovik durante toda su vida”.\nBajo la caótica influencia del torrente de la línea ley, su obsesión vacía de proteger se ha reducido a un mero instinto asesino. Ahora acecha entre las sombras del ataúd helado, lista para transformarse en cualquier momento en una despiadada e impredecible espada de hielo que desgarra a todo ser vivo que ose acercarse.",
-    "1013061": "Un volkodlak de fuerza descomunal nacido del gran deseo de una antigua civilización de explorar libremente las profundidades acuáticas.\nBajo las enloquecidas turbulencias de la línea ley distorsionada, el inigualable linaje que dormitaba en su interior se ha desatado por completo, de manera que su cuerpo ya no solo ignora la presión extrema de las profundidades marinas, sino que rebosa de una fuerza brutal capaz de enfrentarse a las invisibles corrientes abisales. Ahora que ha perdido toda su cordura, ha jurado reducir a polvo todo cuanto se cruce en su camino."
+    "1013061": "Un volkodlak de fuerza descomunal nacido del gran deseo de una antigua civilización de explorar libremente las profundidades acuáticas.\nBajo las enloquecidas turbulencias de la línea ley distorsionada, el inigualable linaje que dormitaba en su interior se ha desatado por completo, de manera que su cuerpo ya no solo ignora la presión extrema de las profundidades marinas, sino que rebosa de una fuerza brutal capaz de enfrentarse a las invisibles corrientes abisales. Ahora que ha perdido toda su cordura, ha jurado reducir a polvo todo cuanto se cruce en su camino.",
+    "1014061": "Un monstruo quimérico creado con alquimia y protegido por un duro caparazón.\nDebido a las retorcidas turbulencias de la alteración de línea ley, su caparazón de quitina, ya de por sí inigualablemente duro, se ha templado hasta convertirse en una coraza indestructible, y lo que impulsa a esta pesada armadura no es otra cosa que una furia y un odio extremos que ansían destruirlo todo."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Estado de temeridad: arremetida",
         "text": "Debido a la perturbación de línea ley, cuando el jefe alcance el máximo de audacia, entrará en el “estado de temeridad: arremetida”, en el que sus ataques no solo se volverán más feroces, sino que también <color=#FFD780FF>creará un escudo con el que protegerse a sí mismo, todas sus RES Elementales (a excepción de la RES Electro) y su RES Física aumentarán considerablemente, y su RES Electro aumentará ligeramente</color>. Mientras se encuentre en este estado, la audacia del jefe se consumirá continuamente, <color=#FFD780FF>la cantidad de audacia restada al recibir Daño Electro aumentará</color>, y saldrá de dicho estado cuando se quede sin audacia. Cuando salga de este estado, el jefe recibirá una gran cantidad de daño de contragolpe. Cuanto mayor sea el daño absorbido por el escudo mientras se encuentra en el estado de temeridad: arremetida, más daño de contragolpe recibirá. El <color=#FFD780FF>Daño Electro de Destello Estelar</color> aumentará el daño de contragolpe que reciba el jefe cuando se destruya el escudo."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Caparazón robusto - Endurecimiento",
+        "text": "Debido a la perturbación de línea ley, al comienzo del combate, el jefe se esconderá en su caparazón y <color=#FFD780FF>su RES Física y todas sus RES Elementales aumentarán muchísimo</color>. Al ser atacado, acumulará “furia” y, cuando esta se llene al completo, se enfurecerá. <color=#FFD780FF>El jefe acumulará más furia al recibir Daño Cryo, y si lo que recibe es Daño Cryo considerado como daño de la reacción de Destello Estelar correspondiente, acumulará muchísima furia</color>."
+      },
+      {
+        "name": "Habilidad de giro multinivel",
+        "text": "Debido a la perturbación de línea ley, tras enfurecerse por primera vez, el jefe <color=#FFD780FF>perderá parte de su RES adicional</color>. La segunda vez que enfurezca, realizará un poderoso ataque giratorio y, al finalizar dicho ataque, entrará en estado enfurecido. Si el jefe se encuentra bajo los efectos de <color=#FFD780FF>esplendor: Destello Estelar</color> mientras realiza dicho ataque, este se interrumpirá, entrará en estado enfurecido antes de lo previsto y recibirá daño de contragolpe."
+      },
+      {
+        "name": "Estado enfurecido",
+        "text": "En este estado, el jefe perderá <color=#FFD780FF>la RES adicional que obtuvo al esconderse en su caparazón</color>, su RES Cryo se reducirá adicionalmente y consumirá furia de forma continua. Cuando esta se agote, el jefe saldrá de este estado y volverá a esconderse en su caparazón."
+      }
     ]
   },
   "tags": {
@@ -489,13 +505,17 @@
       "good": "Personajes con pacto vital  | Personajes con escudo"
     },
     "1012061": {
-      "good": "Personajes de reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11005}"
+      "good": "Reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11005}"
     },
     "1012063": {
-      "good": "Personajes de reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11003}"
+      "good": "Reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11003}"
     },
     "1013061": {
-      "good": "Personajes de reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11004}"
+      "good": "Reacciones de Destello Estelar  | Personajes {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Personajes {SPRITE_PRESET#11001}  | Reacciones de Destello Estelar  | Daño de frecuencia alta",
+      "bad": "Daño de frecuencia baja"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Campaña ateridora",
     "5269011": "Campaña sideral",
     "5269012": "Campaña luminosa",
-    "5269013": "Campaña del oleaje"
+    "5269013": "Campaña del oleaje",
+    "5269014": "Campaña filogélido"
   }
 }

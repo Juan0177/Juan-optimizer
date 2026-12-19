@@ -21,6 +21,7 @@ export {
   appliedStygianPreset,
   currentStygianSeason,
   enemyFreezeImmune,
+  nextStygianSeason,
   startsWithoutEnergy,
   stygianBosses,
   stygianDifficulties,

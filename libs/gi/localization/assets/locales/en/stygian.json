@@ -28,7 +28,8 @@
     "1011062": "Veteran Wind Operative: Treacherous Blade",
     "1012061": "Battle-Hardened Domovoy Sculptor: Gale Hewing",
     "1012063": "Guardian Blade of Drifting Snow: Endless Reverberation",
-    "1013061": "Wavebinder: Stormfang"
+    "1013061": "Wavebinder: Stormfang",
+    "1014061": "Chimeric Shellspinner: Immutable Chitin"
   },
   "lore": {
     "1001061": "A humanoid monster formed from the agglomeration of water.\nCountless wills dissolved in the water, which, like the universe, was full of souls that wished to be born.\nSuffering and hatred, suffused into those waters, intersected to warp what was once human shape amidst the inchoate chaos of the Ley Lines. The tragic dissolution is soon to repeat itself...",
@@ -59,7 +60,8 @@
     "1011062": "An elite agent of the Fatui. Depending on her orders and mission objectives, she may advance and retreat alongside soldiers, or act alone or with \"embedded assets\" planted across the land to conduct intelligence gathering, counter-reconnaissance, escort, assassination, and other operations.\nTragically, amid the deadly chaos of the disordered Ley Lines, the Operative's sense of self has been consumed by the erosion of the turbulent currents. All that remains is a battle-worn shell, acting on instinct alone and turning her cold blade upon all who dare approach...",
     "1012061": "An ice sculptor with a body honed through countless trials, capable of shaping Prime Ice by wielding Anemo energy as hammer and chisel.\nTwisted by Ley Line currents even more appalling than his own artistic taste, the sculptor has succumbed to a frenzy of irrepressible inspiration. He now seeks to carve flesh and bone with howling gales and seal souls within unbreakable Prime Ice, eager to turn every intruder before him into the latest masterpiece in this exhibition of calamity.",
     "1012063": "An ancient Snegovik held in high esteem by her clan, she was once entrusted with the lifelong duty of protecting her people.\nWarped by the turbulent flood within the Ley Lines, the hollow delusion she once called \"protection\" has been stripped down to a pure instinct for slaughter. Concealed within the shadow of the Ice Coffin, she lies in wait, ready at any moment to become an elusive, razor-sharp blade of ice and tear apart any living thing that ventures near.",
-    "1013061": "A Volkodlak of unparalleled power, created to fulfill the grand dream an ancient civilization had of free underwater exploration.\nUnder the frenzied influence of the distorted Ley Lines, the peerless bloodline slumbering within it has spiraled completely out of control. Its physical form not only defies the crushing limits of deep-sea pressure, but now surges with a savage, overwhelming power capable of contending head-on with invisible, dark currents. Now, with its reason utterly consumed, it is hell-bent on shredding everything within its sight to dust."
+    "1013061": "A Volkodlak of unparalleled power, created to fulfill the grand dream an ancient civilization had of free underwater exploration.\nUnder the frenzied influence of the distorted Ley Lines, the peerless bloodline slumbering within it has spiraled completely out of control. Its physical form not only defies the crushing limits of deep-sea pressure, but now surges with a savage, overwhelming power capable of contending head-on with invisible, dark currents. Now, with its reason utterly consumed, it is hell-bent on shredding everything within its sight to dust.",
+    "1014061": "A chimeric monster created through alchemy, protected by a sturdy shell.\nTwisted by the turbulence of the Ley Lines, its already near-impenetrable chitinous carapace has been tempered into armor almost impossible to break. And driving that ponderous shell is an all-consuming fury and hatred bent on destroying everything in its path..."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Valiant Assault",
         "text": "Due to the effects of the Ley Line disturbance, once the Nemesis's Courage is full, they will enter the Valiant Assault state. While in this state, their attacks will become more ferocious. They will also <color=#FFD780FF>generate a shield and greatly increase all Elemental and Physical RES other than Electro RES, which will receive a small increase.</color>. While Valiant Assault is active, the Nemesis's Courage will be continuously consumed. <color=#FFD780FF>Electro DMG will also drain more Courage than usual</color>. It will exit this state and suffer massive backlash DMG once its Courage is depleted. The more DMG its shield absorbs during Valiant Assault, the greater the backlash DMG it will suffer when the state ends. <color=#FFD780FF>Stellar Glimmer reaction DMG</color> will increase the backlash DMG taken when the Shield is broken."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Sturdy Shell: Reinforced",
+        "text": "Due to the Ley Line disturbance, the Nemesis pulls into its hard shell at the start of battle, gaining <color=#FFD780FF>extremely high All Elemental RES and Physical RES</color>. Taking hits builds up Rage, and fully building it up will enrage the Nemesis. <color=#FFD780FF>Cryo DMG builds up more Rage, while Cryo DMG treated as the corresponding Stellar Glimmer reaction DMG builds up a massive amount of Rage</color>."
+      },
+      {
+        "name": "Multi-Stage Flip Response",
+        "text": "Due to the Ley Line disturbance, the Nemesis <color=#FFD780FF>loses some of its extra RES</color> the first time it becomes enraged. The second time, it unleashes a powerful spinning attack and enters the Enraged State once the attack ends. If the Nemesis is affected by <color=#FFD780FF>Radiance: Stellar Glimmer</color> during the attack, the spin will be interrupted, forcing it into the Enraged State early and dealing backlash DMG to it."
+      },
+      {
+        "name": "Enraged State",
+        "text": "While in this state, the Nemesis loses the <color=#FFD780FF>extra RES gained while turtled up</color>, has its Cryo RES further reduced, and steadily drains Rage. Once its Rage runs out, it exits the state and retreats back into its shell."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Stellar Glimmer characters  | {SPRITE_PRESET#11004} characters"
+    },
+    "1014061": {
+      "good": "{SPRITE_PRESET#11001} Characters | Stellar Glimmer Characters  | High-Frequency DMG Characters",
+      "bad": "Low-Frequency DMG Characters"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Savage Tremors",
     "5269011": "Battle of the Starburst",
     "5269012": "Luminous Battlefront",
-    "5269013": "Battle Amid the Great Waves"
+    "5269013": "Battle Amid the Great Waves",
+    "5269014": "Frostblade Clash"
   }
 }

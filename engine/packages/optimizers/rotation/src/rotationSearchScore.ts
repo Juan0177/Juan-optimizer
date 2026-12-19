@@ -23,6 +23,7 @@ import {
   kqmBurstEvery,
   rotationCalculation,
   rotationDamage,
+  samePlayedCadence,
   teamBurstEvery,
   teamOptMembers,
   withAttackStates,
@@ -184,11 +185,6 @@ const withCalculator = (
 const playedCadence = (setup: RotationSearchSetup, teamOpt: TeamOpt) =>
   setup.play === 'team' ? teamBurstEvery(teamOpt) : kqmBurstEvery(teamOpt.kqm)
 
-const sameCadence = (
-  a: Partial<Record<CharacterKey, number>> | undefined,
-  b: Partial<Record<CharacterKey, number>> | undefined
-) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {})
-
 /**
  * A rotation search's player: a written rotation played as the KQM tab plays it, with the
  * setup's builds, and its DPS, Energy Recharge needs, warnings and profile (`rotationProfile`).
@@ -272,6 +268,7 @@ export function rotationScorer(
         gear: sim.gear,
         overrides: sim.overrides,
         calculate,
+        recordMeters: false,
         ...(burstEvery !== undefined && { burstEvery }),
         onPlay: (played, rotations) => {
           counted = { sim: played, rotations }
@@ -314,7 +311,7 @@ export function rotationScorer(
       const nextCadence = Object.values(combined).some((n) => n !== 1)
         ? combined
         : undefined
-      if (!sameCadence(nextCadence, savedCadence)) {
+      if (!samePlayedCadence(keys, nextCadence, savedCadence)) {
         played = play(measured, nextCadence ?? {})
         calculator = played?.energy ? calculatorOf(played) : undefined
       }

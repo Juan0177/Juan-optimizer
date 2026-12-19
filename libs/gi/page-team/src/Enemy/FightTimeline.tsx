@@ -56,8 +56,10 @@ function stateColor(theme: Theme, state: FightSegment['state']) {
     case 'rage':
     case 'geohuman':
     case 'enhancedCocoon':
+    case 'turtled':
       return theme.palette.hydro.main
     case 'drinking':
+    case 'enragedOnce':
       return alpha(theme.palette.hydro.main, 0.45)
     case 'cocooned':
       return alpha(theme.palette.hydro.main, 0.7)
@@ -66,6 +68,7 @@ function stateColor(theme: Theme, state: FightSegment['state']) {
       return theme.palette.pyro.main
     case 'weakened':
     case 'stunned':
+    case 'enraged':
       return theme.palette.geo.main
     case 'ward':
       return alpha(theme.palette.geo.main, 0.4)
@@ -76,6 +79,8 @@ function stateColor(theme: Theme, state: FightSegment['state']) {
       return alpha(theme.palette.anemo.main, 0.45)
     case 'cannon':
       return alpha(theme.palette.electro.main, 0.45)
+    case 'spinning':
+      return alpha(theme.palette.pyro.main, 0.45)
     case 'leap':
       return alpha(giTokens.parchment, 0.1)
     case 'disentangled':
@@ -184,6 +189,8 @@ export function FightTimeline({
         return t('enemy.fight.airborne', 'Airborne (its flight and vortex)')
       case 'cannon':
         return t('enemy.fight.cannon', 'Cannon charging (its mechanisms)')
+      case 'spinning':
+        return t('enemy.fight.spinning', 'Spinning (its Rage full)')
       default:
         return state === 'shielded' && preset?.boss.id === 1013061
           ? t('enemy.fight.valiantAssault', 'Valiant Assault (shielded)')
@@ -214,6 +221,8 @@ export function FightTimeline({
       return regular
     if (state === 'cannon')
       return phases.find((p) => p.key === 'recovered')?.res ?? regular
+    if (state === 'spinning')
+      return phases.find((p) => p.key === 'enragedOnce')?.res ?? regular
     const dull = phases.find((p) => p.key === 'dullCarapace')?.res
     if (dull) {
       if (state === 'cocooned')
@@ -245,9 +254,11 @@ export function FightTimeline({
               ? t('enemy.fight.wardGauge', 'Ward durability')
               : meter?.key === 'progress'
                 ? t('enemy.fight.progress', 'Adaptive Countermeasures')
-                : t('enemy.fight.hornGauge', 'Horn gauge')
+                : meter?.key === 'rage'
+                  ? t('enemy.fight.rage', 'Rage')
+                  : t('enemy.fight.hornGauge', 'Horn gauge')
   const meterColor =
-    meter?.key === 'hornGauge'
+    meter?.key === 'hornGauge' || meter?.key === 'rage'
       ? theme.palette.pyro.main
       : meter?.key === 'ward'
         ? theme.palette.geo.main

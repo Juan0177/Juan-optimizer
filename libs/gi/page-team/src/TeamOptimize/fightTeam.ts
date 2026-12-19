@@ -299,6 +299,8 @@ export function fightTeamOf({
   let stellarDamage = 0
   let damageTotal = 0
   let cryoHits = 0
+  // (its damaging hits by kind: the Chimeric Shellspinner's Rage)
+  const damagingHits = { cryoStellar: 0, cryo: 0, other: 0 }
   // (no written rotation: every 3rd hit of an element applying 1U)
   const hitsByElement: Partial<Record<ElementWithPhyKey, number>> = {}
   for (const ck of members) {
@@ -315,6 +317,9 @@ export function fightTeamOf({
       }
       const value = damage[i] ?? 0
       if (value <= 0) return
+      damagingHits[
+        element !== 'cryo' ? 'other' : stellar ? 'cryoStellar' : 'cryo'
+      ] += attack.hits
       damageTotal += value
       if (stellar) stellarDamage += value
     })
@@ -408,6 +413,11 @@ export function fightTeamOf({
     baseRes,
     effRes,
     stellarShare: damageTotal > 0 ? stellarDamage / damageTotal : 0,
+    hitRates: {
+      cryoStellar: damagingHits.cryoStellar / rotationTime,
+      cryo: damagingHits.cryo / rotationTime,
+      other: damagingHits.other / rotationTime,
+    },
     ...(applications
       ? {
           gauge: applications.gauge,

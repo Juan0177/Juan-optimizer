@@ -28,7 +28,8 @@
     "1011062": "Fatui Oficial do Vento Veterano: Lâmina Traiçoeira",
     "1012061": "Escultor Domovoy Veterano: Talho Vendaval",
     "1012063": "Guarda-Lâmina da Neve Errante: Reverberação Incessante",
-    "1013061": "Controlador das Ondas: Presa da Tempestade"
+    "1013061": "Controlador das Ondas: Presa da Tempestade",
+    "1014061": "Caramujo Quimérico: Quitina Imutável"
   },
   "lore": {
     "1001061": "Um monstro humanóide formado pela aglomeração da água.\nIncontáveis vontades se dissolveram na água, que, como o universo, estava repleta de almas desejando nascer.\nSofrimento e ódio infundidos nessas águas se cruzaram, distorcendo o que um dia foi uma forma humana em meio ao caos embrionário das Linhas Ley. A trágica dissolução está prestes a se repetir...",
@@ -59,7 +60,8 @@
     "1011062": "Uma agente de elite entre os Fatui. Dependendo de suas ordens e dos objetivos da missão, ela pode avançar e recuar ao lado de soldados, ou agir sozinha ou em conjunto com \"ativos infiltrados\" posicionados por todo o território para realizar coleta de informações, contrarreconhecimento, escolta, assassinatos e outras operações.\nTragicamente, em meio ao caos mortal das Linhas Ley desordenadas, o senso de identidade da Oficial foi consumido pela erosão de suas correntes turbulentas. Tudo o que resta é uma casca desgastada por batalhas, agindo puramente por instinto e apontando sua lâmina fria contra todos que ousam se aproximar...",
     "1012061": "Um escultor de gelo com um corpo fortalecido por incontáveis testes, capaz de moldar Gelo Puro ao empunhar a Energia Anemo como martelo e cinzel.\nDistorcido pelas correntes da Linha Ley ainda mais assustadoramente do que seu próprio gosto artístico, o escultor sucumbiu a um frenesi de inspiração irreprimível. Ele agora busca talhar carne e osso com lufadas de vento uivantes e selar almas em Gelo Puro inquebrável, ansioso para transformar cada intruso perante ele na obra-prima mais recente nesta exposição da calamidade.",
     "1012063": "Uma Snegovik antiga muito estimada pelo clã dela. No passado, a ela foi confiado o dever vitalício de proteger o povo dela.\nDistorcida pela enchente turbulenta nas Linhas Ley, a ilusão vazia que ela outrora chamou de \"proteção\" foi reduzida a um puro instinto pela matança. Oculta na sombra do Caixão de Gelo, ela aguarda, pronta para se tornar uma lâmina de gelo afiada e elusiva a qualquer momento, e destruir qualquer ser vivo que se aproxime.",
-    "1013061": "Um Volkodlak de poder incomparável, criado para realizar o grande sonho de uma antiga civilização de exploração subaquática.\nSob a influência enlouquecida da perturbação das Linhas Ley, a linhagem inigualável adormecida nela saiu completamente de controle. Sua forma física não só desafia os limites esmagadores da pressão nas profundezas do oceano, como agora surge um poder selvagem e gigantesco capaz de enfrentar diretamente Correntes Escuras invisíveis. Agora, com sua razão completamente consumida, está empenhada em destruir tudo em sua visão até sobrar somente pó."
+    "1013061": "Um Volkodlak de poder incomparável, criado para realizar o grande sonho de uma antiga civilização de exploração subaquática.\nSob a influência enlouquecida da perturbação das Linhas Ley, a linhagem inigualável adormecida nela saiu completamente de controle. Sua forma física não só desafia os limites esmagadores da pressão nas profundezas do oceano, como agora surge um poder selvagem e gigantesco capaz de enfrentar diretamente Correntes Escuras invisíveis. Agora, com sua razão completamente consumida, está empenhada em destruir tudo em sua visão até sobrar somente pó.",
+    "1014061": "Um monstro quimérico criado por alquimia e protegido por uma concha resistente.\nDistorcido pela turbulência das Linhas Ley, sua carapaça quase impenetrável foi forjada numa armadura praticamente impossível de quebrar. Isso impulsionou essa concha a uma fúria e ódio dedicados à destruição de tudo no próprio caminho..."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Ataque Valente",
         "text": "Devido aos efeitos da perturbação da Linha Ley, quando o Valor de Bravura do Vilão atingir o máximo, ele entrará no estado Ataque Valente. Enquanto estiver neste estado, seus ataques serão mais ferozes. Ele também <color=#FFD780FF>gerará um escudo e aumentará imensamente todas as RES, exceto a RES Electro, que receberá um aumento pequeno</color>. Enquanto estiver no estado de Ataque Valente, o Valor de Bravura do Vilão será consumido continuamente. <color=#FFD780FF>Dano Electro também drenará mais Valor de Bravura do que o normal</color>. Ele sairá deste estado e sofrerá um grande Dano de retaliação quando o Valor de Bravura for esgotado. Quanto mais Dano o escudo absorver durante o estado Intrepidez: Investida Furacão, maior será o Dano de retaliação sofrido quando o estado acabar. <color=#FFD780FF>Dano da Reação de Brilho Estelar</color> aumentará o Dano de retaliação sofrido quando o escudo é quebrado."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Concha Resistente: Reforçada",
+        "text": "Devido à perturbação da Linha Ley, o Vilão se encolherá para a concha no início da batalha, ganhando <color=#FFD780FF>RES contra Todos os Elementos e RES Física extremamente altas</color>. Sofrer golpes acumula Fúria, levando o Vilão ao estado Furioso ao acumular totalmente. <color=#FFD780FF>Dano Cryo acumula mais Fúria, enquanto Dano Cryo considerado como Dano da Reação de Brilho Estelar correspondente faz a Fúria acumular drasticamente mais rápido</color>."
+      },
+      {
+        "name": "Resposta Invertida de Múltiplas Fases",
+        "text": "Devido à perturbação da Linha Ley, o Vilão <color=#FFD780FF>perde um pouco da RES extra</color> na primeira vez que fica Furioso. Na segunda vez, ele lança um ataque rodopiante poderoso e entra no estado Furioso quando o ataque termina. Se o Vilão for afetado por <color=#FFD780FF>Brilho Reluzente: Brilho Estelar</color> durante o ataque, o giro será interrompido, fazendo com que entre no estado Furioso antes do tempo, sofrendo Dano de retaliação."
+      },
+      {
+        "name": "Furioso",
+        "text": "Enquanto estiver nesse estado, o Vilão perde a <color=#FFD780FF>RES extra ganha enquanto estava retraído</color>, tem sua RES Cryo reduzida ainda mais e drena a Fúria continuamente. Quando a Fúria acaba, ele sai desse estado e se retrai de volta para a concha."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Personagens de Brilho Estelar  | {SPRITE_PRESET#11004} personagens"
+    },
+    "1014061": {
+      "good": "{SPRITE_PRESET#11001} Personagens  | Personagens de Brilho Estelar  |  Personagens com Dano em Alta Frequência",
+      "bad": "Personagens com Dano em Baixa Frequência"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Tremores Selvagens",
     "5269011": "Batalha da Aura Estelar",
     "5269012": "Batalha do Esplendor Cintilante",
-    "5269013": "Batalha em Meio a Grandes Ondas"
+    "5269013": "Batalha em Meio a Grandes Ondas",
+    "5269014": "Batalha da Lâmina Gelada"
   }
 }

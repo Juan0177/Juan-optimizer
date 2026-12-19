@@ -42,6 +42,7 @@ export {
   burstEveryMeasured,
   measuredEnergy,
   measuredEnergyAsync,
+  samePlayedCadence,
 } from './measuredCadence'
 export type { BonusStats, BuffRef, TeamOptMember } from './members'
 export {

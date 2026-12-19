@@ -20,7 +20,7 @@ A boss is keyed by its Fearless/Dire stage config id (LeyLineLevelConfig, e.g. 1
 Wavebinder: Stormfang): a boss back in a later season keeps its ids.
 
 Usage (from the repo root):
-  python3 -I tools/stygian/gen_stygian.py [YuanShenResources] [--last-season 5269013]
+  python3 -I tools/stygian/gen_stygian.py [YuanShenResources] [--last-season 5269014]
 A season after --last-season is not released yet (the beta dump's dates are placeholders).
 """
 import json
@@ -32,7 +32,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 DUMP = args[0] if args else os.path.join(ROOT, 'YuanShenResources')
-LAST_SEASON = 5269013
+LAST_SEASON = 5269014
 if '--last-season' in sys.argv:
     LAST_SEASON = int(sys.argv[sys.argv.index('--last-season') + 1])
 
@@ -61,6 +61,8 @@ def text_map(lang):
 
 challenges = excel('LeyLineChallengeExcelConfigData')
 levels = {x['id']: x for x in excel('LeyLineLevelExcelConfigData')}
+# the difficulty's field (obfuscated: its name changes between game versions)
+DIFFICULTY = next(k for k in ('LNCOJDMMMLP', 'CMBCFEMLPFO') if k in next(iter(levels.values())))
 configs = {x['id']: x for x in excel('LeyLineLevelConfigExcelConfigData')}
 
 seasons = []
@@ -68,7 +70,7 @@ level_of = {}
 for c in sorted(challenges, key=lambda c: c['scheduleId']):
     if c['scheduleId'] > LAST_SEASON:
         continue
-    by_difficulty = {levels[i]['LNCOJDMMMLP']: levels[i] for i in c['levelIdList']}
+    by_difficulty = {levels[i][DIFFICULTY]: levels[i] for i in c['levelIdList']}
     stage = by_difficulty[5]['levelConfigList']
     # (Fearless and Dire play the same stage, at different levels)
     assert stage == by_difficulty[6]['levelConfigList'], c['scheduleId']
