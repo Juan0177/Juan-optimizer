@@ -102,6 +102,49 @@ function renderRun() {
 }
 
 describe('the Optimize tab after a run', () => {
+  it('says when the equipped build is already the best, or what leaves it out of the results', () => {
+    const { next, buildDate } = renderRun()
+    const equipped = {
+      value: 1000,
+      best: 1000,
+      unmet: [],
+      outside: 0,
+      sets: false,
+    }
+    next(
+      { tested: 1200, total: 1200, found: 5, equipped },
+      { count: 5, buildDate }
+    )
+    expect(
+      screen.getByText(
+        'Your equipped build is already the best for this target'
+      )
+    ).toBeTruthy()
+    next(
+      {
+        tested: 1200,
+        total: 1200,
+        found: 5,
+        equipped: {
+          ...equipped,
+          best: 960,
+          unmet: [{ key: '0', name: 'Energy Recharge', minimum: '150%' }],
+          outside: 2,
+          sets: true,
+        },
+      },
+      { count: 5, buildDate }
+    )
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'P' &&
+          el.textContent ===
+            'Your equipped build scores 4.2% more, but these settings leave it out: it misses Energy Recharge ≥ 150% · 2 of its artifacts are excluded or filtered out (main stat, level) · its sets go against the set rules'
+      )
+    ).toBeTruthy()
+  })
+
   it('says a run whose combinations all fail found no build, and labels the kept builds as an earlier run', () => {
     const { next, onEdit, buildDate } = renderRun()
     next(

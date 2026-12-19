@@ -12,6 +12,7 @@ import {
 import type { MutableRefObject, ReactNode } from 'react'
 import { Fragment, useEffect, useReducer, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { EquippedVerdict } from '../equippedVerdict'
 
 /** A minimum the run's artifacts cannot reach in any build */
 export type UnmetConstraint = { key: string; name: ReactNode; minimum: string }
@@ -32,6 +33,8 @@ export type BuildStatus = {
   found?: number
   /** With none found, the minimums out of reach of the run's artifacts */
   unmet?: UnmetConstraint[]
+  /** When no build found beats the equipped one: it, and what keeps it out of the results */
+  equipped?: EquippedVerdict
 }
 
 /** Build status published outside of React state (see TabOptimize) */
@@ -100,6 +103,7 @@ export default function BuildAlert({
     finishTime,
     found,
     unmet,
+    equipped,
   } =
     status.type === 'active' && live?.current
       ? { ...live.current, type: status.type }
@@ -270,7 +274,66 @@ export default function BuildAlert({
         >
           {details}
         </Typography>
+        {!active && !noBuild && equipped && (
+          <Typography variant="body2" sx={{ gridColumn: '2 / -1' }}>
+            <EquippedNote verdict={equipped} />
+          </Typography>
+        )}
       </CardContent>
     </CardThemed>
+  )
+}
+
+/** The equipped build is the best there is, or what keeps it out of the run's results */
+function EquippedNote({ verdict }: { verdict: EquippedVerdict }) {
+  const { t } = useTranslation('page_character_optimize')
+  const { value, best, unmet, outside, sets } = verdict
+  if (!unmet.length && !outside && !sets)
+    return t(
+      'buildAlert.equippedBest',
+      'Your equipped build is already the best for this target'
+    )
+  const reasons: ReactNode[] = [
+    ...unmet.map(({ key, name, minimum }) => (
+      <Box key={key} component="span" sx={{ color: 'warning.main' }}>
+        {t('buildAlert.equippedMisses', 'it misses')} {name} ≥ {minimum}
+      </Box>
+    )),
+    ...(outside
+      ? [
+          t('buildAlert.equippedOutside', {
+            count: outside,
+            defaultValue_one:
+              '{{count}} of its artifacts is excluded or filtered out (main stat, level)',
+            defaultValue_other:
+              '{{count}} of its artifacts are excluded or filtered out (main stat, level)',
+          }),
+        ]
+      : []),
+    ...(sets
+      ? [t('buildAlert.equippedSets', 'its sets go against the set rules')]
+      : []),
+  ]
+  const more = best > 0 ? ((value / best - 1) * 100).toFixed(1) : undefined
+  return (
+    <>
+      {more && Number(more) > 0
+        ? t('buildAlert.equippedHigher', {
+            more,
+            defaultValue:
+              'Your equipped build scores {{more}}% more, but these settings leave it out:',
+          })
+        : t(
+            'buildAlert.equippedLeftOut',
+            'Your equipped build scores as much, but these settings leave it out:'
+          )}{' '}
+      {reasons.map((reason, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list per render
+        <Fragment key={i}>
+          {i > 0 && ' · '}
+          {reason}
+        </Fragment>
+      ))}
+    </>
   )
 }

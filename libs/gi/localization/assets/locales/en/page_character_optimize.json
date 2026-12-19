@@ -271,7 +271,14 @@
     "unreachable": "Out of reach with the artifacts this run may use:",
     "noneMeet": "{{checked}} combinations checked · none meet the artifact set and stat constraints together",
     "noneCheckable": "No combination can meet the artifact set and stat constraints, so none was checked",
-    "editConstraints": "Edit constraints"
+    "editConstraints": "Edit constraints",
+    "equippedBest": "Your equipped build is already the best for this target",
+    "equippedHigher": "Your equipped build scores {{more}}% more, but these settings leave it out:",
+    "equippedLeftOut": "Your equipped build scores as much, but these settings leave it out:",
+    "equippedMisses": "it misses",
+    "equippedOutside_one": "{{count}} of its artifacts is excluded or filtered out (main stat, level)",
+    "equippedOutside_other": "{{count}} of its artifacts are excluded or filtered out (main stat, level)",
+    "equippedSets": "its sets go against the set rules"
   },
   "targetSelector": {
     "selectOptTarget": "Select an Optimization Target",
