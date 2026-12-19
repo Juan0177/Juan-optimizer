@@ -1962,6 +1962,7 @@
       "talents": "+1 livello del talento",
       "title": "Cosa aumenta il danno della squadra",
       "substatsAverage": "+1 roll medio di statistica secondaria",
+      "lastTip": "Al massimo: cosa aggiunge il livello {{to}} rispetto al livello {{from}}",
       "infoKqm": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è un roll dello Standard KQM (0,8 su un pezzo 4★); talenti e livelli salgono da quelli di KQM.",
       "infoKqmStandard": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è un roll dello standard di manufatti del membro (medio, il più alto per Perfetto; 0,8 su un pezzo 4★); talenti e livelli salgono da quelli di KQM.",
       "substatsKqm": "+1 roll di statistica secondaria KQM",

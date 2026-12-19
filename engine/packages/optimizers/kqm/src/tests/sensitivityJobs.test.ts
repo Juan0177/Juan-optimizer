@@ -9,7 +9,11 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  ArtCharDatabase,
+  initCharTC,
+  initTeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optimizeTeamKqm } from '../kqm'
 import { sensitivitySnapshot } from '../sensitivityClient'
@@ -155,6 +159,115 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
       },
     }).base!
     expect(page.base!).toBeGreaterThan(own)
+  })
+
+  it('values a talent at its highest by its last level (the team a level lower), and only then', () => {
+    const { database, teamId, teamOpt, loose } = setup()
+    const ayakaChar = database.chars.get(ayaka)!
+    database.chars.set(ayaka, {
+      ...ayakaChar,
+      talent: { auto: 8, skill: 10, burst: 8 },
+    })
+    // Shenhe at ascension 4: her talents go up to 6; at ascension 1, to 1 (none below it)
+    database.chars.set(shenhe, {
+      ...database.chars.get(shenhe)!,
+      level: 70,
+      ascension: 4,
+      talent: { auto: 1, skill: 6, burst: 5 },
+    })
+    const args: SensitivityArgs = {
+      teamId,
+      gender: 'F',
+      teamOpt,
+      subject: {
+        result: {
+          builds: { [ayaka]: loose(10.5, 5.8), [shenhe]: loose(3.9, 15.7) },
+          weapons: {},
+        },
+      },
+    }
+    const table = sensitivityJobs(database, args)
+    const base = table.base!
+    const skill = table.run({ member: ayaka, talent: 'skill' })
+    expect(skill['talent:skill']).toBeUndefined()
+    expect(skill['talentLast:skill']).toBeLessThan(base)
+    expect(skill['talentLevel:skill']).toBe(10)
+    // exactly the team with her Skill at 9
+    database.chars.set(ayaka, {
+      ...ayakaChar,
+      talent: { auto: 8, skill: 9, burst: 8 },
+    })
+    expect(skill['talentLast:skill']).toBeCloseTo(
+      sensitivityJobs(database, args).base!,
+      6
+    )
+    database.chars.set(ayaka, {
+      ...ayakaChar,
+      talent: { auto: 8, skill: 10, burst: 8 },
+    })
+    // a talent that can still go up: one more level, and no last level
+    const burst = table.run({ member: ayaka, talent: 'burst' })
+    expect(burst['talent:burst']).toBeGreaterThan(base)
+    expect('talentLast:burst' in burst).toBe(false)
+    expect('talentLevel:burst' in burst).toBe(false)
+    // at the highest its ascension allows
+    const shenheSkill = table.run({ member: shenhe, talent: 'skill' })
+    expect(shenheSkill['talent:skill']).toBeUndefined()
+    expect(shenheSkill['talentLast:skill']).toBeLessThan(base)
+    expect(shenheSkill['talentLevel:skill']).toBe(6)
+    expect(
+      'talentLast:burst' in table.run({ member: shenhe, talent: 'burst' })
+    ).toBe(false)
+    // the same in a worker, on its snapshot
+    const { dbIndex, entries } = sensitivitySnapshot(database, args)
+    const copy = sensitivityJobs(
+      new ArtCharDatabase(dbIndex, new SandboxStorage(entries)),
+      args
+    )
+    expect(copy.run({ member: ayaka, talent: 'skill' })).toEqual(skill)
+    database.chars.set(shenhe, {
+      ...database.chars.get(shenhe)!,
+      level: 20,
+      ascension: 1,
+      talent: { auto: 1, skill: 1, burst: 1 },
+    })
+    const first = sensitivityJobs(database, args).run({
+      member: shenhe,
+      talent: 'skill',
+    })
+    expect(first['talent:skill']).toBeUndefined()
+    expect(first['talentLast:skill']).toBeUndefined()
+    expect(first['talentLevel:skill']).toBe(1)
+  })
+
+  it('reads a theorycraft build without a character of its own at the member’s', () => {
+    const { database, teamId, teamOpt, loose } = setup()
+    const buildTcId = database.buildTcs.new({
+      ...initCharTC(ayaka, 'AmenomaKageuchi'),
+      character: undefined,
+    })
+    const team = database.teams.get(teamId)!
+    database.teams.set(teamId, {
+      loadoutData: [
+        { ...team.loadoutData[0]!, buildType: 'tc', buildTcId },
+        team.loadoutData[1],
+      ],
+    })
+    const table = sensitivityJobs(database, {
+      teamId,
+      gender: 'F',
+      teamOpt,
+      subject: {
+        result: { builds: { [shenhe]: loose(3.9, 15.7) }, weapons: {} },
+      },
+    })
+    // Ayaka's own talents (8) and level (80): one more level of each is worth something
+    expect(
+      table.run({ member: ayaka, talent: 'skill' })['talent:skill']
+    ).toBeGreaterThan(table.base!)
+    expect(
+      table.run({ member: ayaka, level: 100 })['level:100']
+    ).toBeGreaterThan(table.base!)
   })
 
   it('values a KQM result the same on the snapshot', async () => {

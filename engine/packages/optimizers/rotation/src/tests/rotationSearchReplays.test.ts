@@ -1,20 +1,20 @@
-import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import { optimizeTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { KqmReplayInput } from '@genshin-optimizer/engine/team'
-import {
-  parseFrameData,
-  parseTiming,
-  teamOptMembers,
-  writtenKqmReplay,
-} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { kqmRotationSearchSetup } from '../rotationSearchPool'
-import { rotationScorer } from '../rotationSearchScore'
+import type {
+  ArtCharDatabase,
+  LoadoutDatum,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 const plays = vi.hoisted(() => [] as Partial<KqmReplayInput>[])
 vi.mock('@genshin-optimizer/engine/team', async (importOriginal) => {
@@ -35,42 +35,56 @@ vi.mock('@genshin-optimizer/engine/team', async (importOriginal) => {
   }
 })
 
+// (tests share their workers' modules: the scorer and what it plays with are imported anew after
+// the mock, or one loaded by an earlier file would play without it)
+async function load() {
+  vi.resetModules()
+  return {
+    ...(await import('@genshin-optimizer/common/database')),
+    ...(await import('@genshin-optimizer/engine/energy')),
+    ...(await import('@genshin-optimizer/engine/optimizers/kqm')),
+    ...(await import('@genshin-optimizer/engine/team')),
+    ...(await import('@genshin-optimizer/gi/db')),
+    ...(await import('../rotationSearchPool.js')),
+    ...(await import('../rotationSearchScore.js')),
+  }
+}
+let m: Awaited<ReturnType<typeof load>>
+beforeAll(async () => {
+  m = await load()
+}, 300_000)
+afterAll(() => vi.resetModules())
+
 const keys: CharacterKey[] = ['Bennett', 'Xiangling']
 const names = keys.map((characterKey) => ({ characterKey, name: characterKey }))
-const saved = {
-  opener: '',
-  timing: parseTiming(null),
-  frameData: parseFrameData(null),
-}
-const teamOpt: TeamOpt = {
-  ...initTeamOpt(),
+const kqmSettings = (): TeamOpt => ({
+  ...m.initTeamOpt(),
   kqm: {
     refinement5: 1,
     refinement4: 5,
     talents: 10,
     energySource: 'calculator',
-    energyCalculator: defaultEnergyCalculator(keys),
+    energyCalculator: m.defaultEnergyCalculator(keys),
   },
-}
+})
 
 describe('the plays a rotation search scores a rotation with', () => {
-  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  let database: ArtCharDatabase
+  let teamOpt: TeamOpt
   let teamId = ''
   let result: KqmResult
   const score = (text: string) =>
-    rotationScorer(
+    m.rotationScorer(
       database,
-      kqmRotationSearchSetup(
-        database,
-        teamId,
-        'F',
-        names,
-        teamOpt,
-        result,
-        saved
-      )
+      m.kqmRotationSearchSetup(database, teamId, 'F', names, teamOpt, result, {
+        opener: '',
+        timing: m.parseTiming(null),
+        frameData: m.parseFrameData(null),
+      })
     )(text)
   beforeAll(async () => {
+    database = new m.ArtCharDatabase(1, new m.SandboxStorage({}))
+    teamOpt = kqmSettings()
     for (const key of keys)
       database.chars.set(key, {
         key,
@@ -84,7 +98,7 @@ describe('the plays a rotation search scores a rotation with', () => {
         teamCharId: database.teamChars.new(k),
       })) as LoadoutDatum[],
     })
-    result = (await optimizeTeamKqm({
+    result = (await m.optimizeTeamKqm({
       database,
       teamId,
       gender: 'F',
@@ -125,7 +139,7 @@ describe('the plays a rotation search scores a rotation with', () => {
 
 describe('a replay’s meters', () => {
   it('are sampled for a caller reading the play unless it says otherwise', () => {
-    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const database = new m.ArtCharDatabase(1, new m.SandboxStorage({}))
     database.chars.set('AratakiItto', {
       key: 'AratakiItto',
       level: 90,
@@ -138,13 +152,13 @@ describe('a replay’s meters', () => {
         { teamCharId: database.teamChars.new('AratakiItto') },
       ] as LoadoutDatum[],
     })
-    const replay = writtenKqmReplay({
+    const replay = m.writtenKqmReplay({
       database,
       teamId,
-      members: teamOptMembers(database, teamId),
+      members: m.teamOptMembers(database, teamId),
       gender: 'F',
       names: [{ characterKey: 'AratakiItto', name: 'Itto' }],
-      teamOpt: initTeamOpt(),
+      teamOpt: m.initTeamOpt(),
       text: 'Itto E Q N4 N4 CA CA',
       opener: '',
       timing: { edits: {} },
@@ -156,7 +170,7 @@ describe('a replay’s meters', () => {
         constellations: {},
         gear: {},
         overrides: {},
-        onPlay: (sim) => {
+        onPlay: (sim: { resources?: { name: string }[] }) => {
           names = (sim.resources ?? []).map((r) => r.name)
         },
         ...(recordMeters !== undefined && { recordMeters }),

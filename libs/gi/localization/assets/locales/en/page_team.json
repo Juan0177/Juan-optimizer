@@ -618,7 +618,8 @@
       "showNoGain": "Show these rows",
       "hideNoGain": "Hide these rows",
       "max": "max",
-      "substatsAverage": "+1 average substat roll"
+      "substatsAverage": "+1 average substat roll",
+      "lastTip": "At its highest: what level {{to}} adds over level {{from}}"
     },
     "runDialog": {
       "title": "Optimize team",

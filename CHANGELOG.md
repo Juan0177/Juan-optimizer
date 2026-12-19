@@ -4,6 +4,19 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.101.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.2) (2026-12-19)
+
+### Improved
+
+- What raises team damage: a talent at its highest shows its last step in its box (“9→10 2.31%”: what level 10 adds over 9) instead of a note under the table.
+
+## [v1.101.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.1) (2026-12-19)
+
+### Fixed
+
+- What raises team damage: a talent already at its highest (level 10) now shows “max” with what its last level adds, so talents can still be compared, for example on a team imported at talents 10/10/10. Those talents used to be listed under “No gain for this team”.
+- What raises team damage: a theorycraft build without its own character settings no longer shows “max” for every talent and level.
+
 ## [v1.101.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.0) (2026-12-19)
 
 ### New
