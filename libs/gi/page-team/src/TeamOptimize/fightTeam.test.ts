@@ -230,6 +230,32 @@ describe('the team in the Moongecko’s fight', () => {
   })
 })
 
+describe('the team’s hits in the Chimeric Shellspinner’s fight', () => {
+  it('counts the damaging hits per second (its Rage), not an attack that deals none', () => {
+    const team = fightTeamOf({
+      members: ['Bennett', 'Navia'] as never[],
+      attacks: {
+        Bennett: [{ path: ['burst', 'dmg'], hits: 4 }],
+        Navia: [
+          { path: ['skill', 'dmg'], hits: 6 },
+          { path: ['normal', '0'], hits: 9 },
+        ],
+      } as never,
+      evaluation: {
+        total: 5,
+        members: {},
+        unmet: {},
+        attacks: { Bennett: [2], Navia: [3, 0] },
+      } as never,
+      teamData: {} as never,
+      rotationTime: 10,
+      enemyOverride: {},
+    })!
+    // (their elements unknown here: physical, 1 Rage a hit)
+    expect(team.hitRates).toEqual({ cryoStellar: 0, cryo: 0, other: 1 })
+  })
+})
+
 describe('the enemy’s RES under the rotation’s own shred', () => {
   it('is solved from how much the damage rises with every RES 60% lower', () => {
     // (70% RES, 50% shred from the rotation's buffs: 20% effective; 60% lower, -40%: 1.2 / 0.8)

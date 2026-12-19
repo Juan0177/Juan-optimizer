@@ -28,7 +28,8 @@
     "1011062": "Altgediente Winddienerin – Tückische Klinge",
     "1012061": "Altgedienter Domovoy-Schnitzer – Windträger",
     "1012063": "Wandernde Wächterklinge im Schnee – Verweilende Euphonie",
-    "1013061": "Wellenbinder – Reißzahn des Sturms"
+    "1013061": "Wellenbinder – Reißzahn des Sturms",
+    "1014061": "Chimärische Seesternbestie – Unerbittliches Chitin"
   },
   "lore": {
     "1001061": "Ein Monster, welches mittels Kondensation von Wasser eine menschliche Form angenommen hat.\nEinst hat sich der Wille Unzähliger im Wasser aufgelöst, aber ursprünglich verhielt es sich mit dem Wasser wie mit dem Universum; erfüllt von Seelen, denen es danach verlangte, geboren zu werden.\nDas Leid und der Hass, die in diese Gewässer eingeflossen sind, haben das, was einstmals von menschlicher Gestalt war, inmitten des unvollkommenen Chaos des Flusses der Elemente verzerrt. Ein tragisches Ende, das sich schon bald wiederholen soll ...",
@@ -59,7 +60,8 @@
     "1011062": "Eine Eliteagentin der Fatui. Je nachdem, wie ihre Befehle und Missionsziele lauten, kann sie entweder gemeinsam mit Soldaten vorrücken und sich zurückziehen oder sich auf eigene Faust bzw. mit „eingeschleusten Agenten“ agieren, die im ganzen Land stationiert sind, um Aufklärungs-, Gegenaufklärungs-, Begleit-, Attentats- und andere Operationen durchzuführen.\nTragischerweise ging die Fähigkeit zur Selbsterkenntnis dieser Agentin inmitten des tödlichen Chaos’ des aus den Fugen geratenen Flusses der Elemente verloren. Alles, was übrig bleibt, ist eine vom Kampf gezeichnete Hülle, die einzig und allein aus Instinkt handelt und ihre kalte Klinge gegen jeden richtet, der es wagt, sich ihr zu nähern ...",
     "1012061": "Ein Bildhauer für Eisskulpturen, dessen Körper durch unzählige Prüfungen gestählt wurde. Er ist in der Lage, „Ureis“ zu formen, indem er die Anemo-Kraft als Hammer und Meißel einsetzt.\nVon der Strömung des Flusses der Elemente völlig in den Bann gezogen, die nebenbei noch entsetzlicher ist als sein eigener künstlerischer Geschmack, ist dieser Bildhauer mittlerweile einem Rausch unbändiger Inspiration verfallen. Nun versucht er, Fleisch und Knochen mithilfe der heulenden Stürme zu meißeln und Seelen in unzerbrechlichem Ureis einzuschließen. Er ist regelrecht begierig darauf, jeden Eindringling, der sich ihm in den Weg stellt, in das neueste Meisterwerk seiner unheiligen Ausstellung zu verwandeln.",
     "1012063": "Als uralte Snegovik, die von ihrem Klan hoch angesehen war, wurde ihr einst die lebenslange Aufgabe zugeteilt, ihr Volk zu beschützen.\nVerzerrt durch die turbulenten Fluten im Fluss der Elemente ist die hohle Illusion, die sie einst „Schutz“ nannte, zu einem reinen Instinkt verkommen; den zu töten! Verborgen im Schatten des eisigen Sarges lauert sie, allzeit bereit, sich in eine blitzschnelle Klinge aus Eis zu verwandeln und alles, was atmet, in Stücke zu zerfetzen.",
-    "1013061": "Ein Volkodlak von unvergleichlicher Stärke, erschaffen, um den großen Traum einer alten Zivilisation, ungehindert die Gewässer zu erkunden, zu verwirklichen.\nUnter dem rasenden Einfluss des Flusses der Elemente ist die unvergleichliche Blutlinie, die in ihm schlummerte, völlig außer Kontrolle geraten. Sein Körper trotzt nicht nur dem erdrückenden Druck der Tiefsee, sondern wird nun von einer wilden, überwältigenden Kraft durchströmt, mit der er selbst den unsichtbaren, finsteren Strömungen frontal die Stirn bieten kann. Nun, da er jeglichen Verstandes beraubt wurde, ist er fest entschlossen, alles in seinem Blickfeld in Stücke zu reißen und zu zermalmen."
+    "1013061": "Ein Volkodlak von unvergleichlicher Stärke, erschaffen, um den großen Traum einer alten Zivilisation, ungehindert die Gewässer zu erkunden, zu verwirklichen.\nUnter dem rasenden Einfluss des Flusses der Elemente ist die unvergleichliche Blutlinie, die in ihm schlummerte, völlig außer Kontrolle geraten. Sein Körper trotzt nicht nur dem erdrückenden Druck der Tiefsee, sondern wird nun von einer wilden, überwältigenden Kraft durchströmt, mit der er selbst den unsichtbaren, finsteren Strömungen frontal die Stirn bieten kann. Nun, da er jeglichen Verstandes beraubt wurde, ist er fest entschlossen, alles in seinem Blickfeld in Stücke zu reißen und zu zermalmen.",
+    "1014061": "Ein chimärisches Monster, das durch Alchimie erschaffen wurde und durch einen harten Panzer geschützt ist.\nAufgewühlt von den Strömungen des Flusses der Elemente wurde sein ohnehin schon nahezu undurchdringlicher Chitinpanzer zu einer Rüstung gehärtet, die fast unmöglich zu durchbrechen ist. Und hinter dieser massiven Hülle verbirgt sich eine alles verzehrende Wut und ein Hass, die darauf aus sind, alles zu zerstören, was sich ihm in den Weg stellt ..."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Zustand Kampfesrausch – Sturmangriff",
         "text": "Aufgrund des Einflusses des „Flusses der Elemente“ wird der starke Gegner, sobald sein „Mut-Wert“ voll ist, in den Zustand „Kampfesrausch – Sturmangriff“ eintreten: Nicht nur fallen hierdurch seine Angriffe um einiges wilder aus, <color=#FFD780FF>er erzeugt auch einen Schild, um sich zu schützen und erhöht seinen WDS gegen alle Elemente – mit Ausnahme des Elektro-WDS – sowie phys. WDS erheblich, während er seinen Elektro-WDS nur leicht erhöht</color>. Während er sich in diesem Zustand befindet, wird sein „Mut“ fortlaufend verbraucht und <color=#FFD780FF>die Menge an „Mut“, die er durch das Erleiden von Elektro-Schaden verlieren würde, würde sich erhöhen</color>. Sobald der gesamte „Mut“ aufgebraucht ist, verlässt er diesen Zustand, wobei er heftigen Rückschlagschaden erleidet. Je mehr Schaden sein Schild im „Zustand Kampfesrausch – Sturmangriff“ abhält, desto heftiger fällt am Ende der verursachte Rückschlagschaden aus. Ebenso erhöht der mit der <color=#FFD780FF>Reaktion Stellarfunkeln verursachte Elektro-Schaden</color> den Rückschlagschaden, der beim Beseitigen des Schildes zugefügt wird."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Harter Panzer – Verstärkt",
+        "text": "Beeinflusst durch die Störung des Flusses der Elemente wird der starke Gegner zu Beginn des Kampfes in seinen Panzer zurückziehen und einen <color=#FFD780FF>extrem hohen WDS gegen alle Elemente sowie phys. WDS</color> erhalten. Wenn der starke Gegner getroffen wird, sammelt er „Wut“ an. Ist die „Wut“ voll, gerät der starke Gegner in Raserei. <color=#FFD780FF>Wenn er Kryo-Schaden erleidet, sammelt er noch mehr „Wut“ an. Wenn er Kryo-Schaden, der als Schaden der entsprechenden Stellarfunkeln-Reaktion gilt, erleidet, sammelt er eine sehr große Menge an „Wut“ an.</color>"
+      },
+      {
+        "name": "Mehrstufiges Spinnverhalten",
+        "text": "Beeinflusst durch die Störung des Flusses der Elemente verliert der mächtige Gegner einen Teil seines zusätzlichen WDS, nachdem er zum ersten Mal in Raserei geraten ist. Wenn er zum zweiten Mal in Raserei gerät, führt er einen mächtigen Wirbelangriff aus. Nachdem der Angriff beendet ist, geht der starke Gegner in den Zustand „Extreme Wut“ über. Wenn er während des Angriffs dem Effekt <color=#FFD780FF>Leuchten – Stellarfunkeln</color> ausgesetzt ist, wird der Wirbelangriff unterbrochen, wodurch er vorzeitig in den Zustand „Extreme Wut“ übergeht und Rückschlagschaden erleidet."
+      },
+      {
+        "name": "Extreme Wut",
+        "text": "Während sich der starke Gegner in diesem Zustand befindet, <color=#FFD780FF>verliert er den zusätzlichen WDS, den er beim „Zurückziehen“ in seinen Panzer erhalten hat,</color> und verbraucht fortlaufend „Wut“. Gleichzeitig wird sein Kryo-WDS zusätzlich verringert. Sobald seine „Wut“ aufgebraucht ist, verlässt er den Zustand und zieht sich wieder in seinen Panzer zurück."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Stellarfunkeln-Figuren | {SPRITE_PRESET#11004}-Figuren"
+    },
+    "1014061": {
+      "good": "{SPRITE_PRESET#11001}-Figuren | Stellarfunkeln-Figuren  | Hochfrequenter SCH",
+      "bad": "Niedrigfrequenter SCH"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Wilde Beben",
     "5269011": "Krieg des Sternenschimmer",
     "5269012": "Hell erleuchtete Front",
-    "5269013": "Kampf inmitten gewaltiger Wellen"
+    "5269013": "Kampf inmitten gewaltiger Wellen",
+    "5269014": "Frostgeschmiedete Klingen"
   }
 }

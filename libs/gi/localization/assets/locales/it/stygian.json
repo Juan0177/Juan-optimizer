@@ -27,8 +27,9 @@
     "1011061": "Leone alato chimerico - Potenza incontenibile",
     "1011062": "Operativa del Vento veterana - Lama traditrice",
     "1012061": "Scultore Domovoj temprato in battaglia - Intaglio burrascoso",
-    "1012063": "Lama guardiana della neve fluttuante -- Riverbero infinito",
-    "1013061": "Legaonde: Zannatempesta"
+    "1012063": "Lama guardiana della neve fluttuante - Riverbero infinito",
+    "1013061": "Legaonde: Zannatempesta",
+    "1014061": "Tessiguscio chimerico - Chitina immutabile"
   },
   "lore": {
     "1001061": "Un mostro umanoide formato dall'agglomerazione di infinite gocce d'acqua.\nInnumerevoli volontà si sono disciolte nell'acqua che, come l'universo, era piena di anime che desideravano nascere.\nSofferenza e odio, intrise in quelle acque, si sono intersecate, deformando quella che un tempo era una forma umana nel caos indistinto delle linee geomantiche. La tragica dissoluzione si ripeterà presto...",
@@ -59,7 +60,8 @@
     "1011062": "Un'agente d'élite dei Fatui. A seconda degli ordini e degli obiettivi della missione, può avanzare e ritirarsi al fianco dei soldati, oppure agire da sola o con \"risorse integrate\" dislocate sul territorio per condurre attività di raccolta informazioni, contro-ricognizione, scorta, assassinio e altre operazioni.\nTragicamente, nel caos mortale delle linee geomantiche, il suo senso d'identità è stato eroso dalle correnti turbolente. Tutto ciò che resta è un guscio logorato dalla battaglia, che agisce solo d'istinto e rivolge la sua lama gelida contro chiunque osi avvicinarsi...",
     "1012061": "Uno scultore di ghiaccio dal corpo temprato da innumerevoli prove, capace di plasmare il Ghiaccio sublime utilizzando l'energia di Anemo come martello e scalpello.\nStravolto da correnti di linee geomantiche ancor più raccapriccianti del suo stesso gusto artistico, lo scultore è preda di una frenesia d'ispirazione incontenibile. Ora brama scolpire carne e ossa con raffiche ululanti e imprigionare anime nel Ghiaccio sublime infrangibile, impaziente di trasformare ogni intruso al suo cospetto nell'ultima opera di questa mostra di calamità.",
     "1012063": "Un'antica Snegovik tenuta in grande considerazione dal suo clan. Un tempo le era stato affidato l'eterno compito di proteggere il suo popolo.\nDistorta dal flusso turbolento nelle linee geomantiche, la vacua illusione che un tempo chiamava \"protezione\" è stata ridotta a un puro istinto per il massacro. Celata nell'ombra della Bara di ghiaccio, giace in agguato, pronta in qualsiasi momento a trasformarsi in un'inafferrabile e affilatissima lama di ghiaccio, per dilaniare qualunque essere vivente osi avvicinarsi.",
-    "1013061": "Un Volkodlak dalla potenza ineguagliabile, creato per realizzare il grande sogno di un'antica civiltà: esplorare liberamente le profondità acquatiche.\nSotto l'influsso frenetico delle linee geomantiche distorte, il lignaggio senza pari che dormiva in lui è sfuggito completamente al controllo. Il suo corpo, che sfida i soverchianti limiti della pressione degli abissi marini, ora ribolle anche di una forza brutale e travolgente, capace di opporsi apertamente alle invisibili correnti oscure. Ora, avendo perduto ogni briciolo di ragione, è deciso a ridurre in polvere ogni cosa che gli capiti sotto gli occhi."
+    "1013061": "Un Volkodlak dalla potenza ineguagliabile, creato per realizzare il grande sogno di un'antica civiltà: esplorare liberamente le profondità acquatiche.\nSotto l'influsso frenetico delle linee geomantiche distorte, il lignaggio senza pari che dormiva in lui è sfuggito completamente al controllo. Il suo corpo, che sfida i soverchianti limiti della pressione degli abissi marini, ora ribolle anche di una forza brutale e travolgente, capace di opporsi apertamente alle invisibili correnti oscure. Ora, avendo perduto ogni briciolo di ragione, è deciso a ridurre in polvere ogni cosa che gli capiti sotto gli occhi.",
+    "1014061": "Un mostro chimerico creato tramite l'alchimia, protetto da un robusto guscio.\nStravolto dalla turbolenza delle linee geomantiche, il suo carapace chitinoso, già quasi impenetrabile, si è temperato ulteriormente fino a diventare un'armatura quasi impossibile da scalfire. Divorato dalla furia e dall'odio, è deciso a distruggere tutto ciò che incontra sul suo cammino..."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Assalto audace",
         "text": "A causa degli effetti della perturbazione geomantica, quando il Coraggio della Nemesi è al massimo, questa entra nello stato di Assalto audace, che rende i suoi attacchi molto più feroci, oltre a <color=#FFD780FF>generare uno scudo e aumentare notevolmente la RES fisica e la RES a tutti gli elementi, eccetto la RES a Electro che riceve solo un lieve aumento.</color> Mentre Assalto audace è attivo, il Coraggio della Nemesi si consuma costantemente. <color=#FFD780FF>I DAN da Electro riducono il Coraggio più del normale</color>. Una volta esaurito il Coraggio, lo stato si interrompe e la Nemesi subisce ingenti DAN da contraccolpo. Maggiore è la quantità di DAN assorbiti dallo scudo durante Assalto audace, maggiori saranno i DAN da contraccolpo subiti al termine dello stato. I <color=#FFD780FF>DAN da reazione di Barlume astrale</color> aumentano i DAN da contraccolpo subiti quando lo scudo viene infranto."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Guscio robusto: Rinforzo",
+        "text": "A causa della perturbazione geomantica, la Nemesi si rintana nel suo carapace all'inizio della battaglia e ottiene un <color=#FFD780FF>aumento estremo della RES a tutti gli elementi e della RES fisica</color>. Ogni colpo che subisce accumula Furia: una volta raggiunto il massimo, la Nemesi si infuria. <color=#FFD780FF>I DAN da Cryo accelerano l'accumulo di Furia, mentre i DAN da Cryo considerati DAN della reazione di Barlume astrale corrispondente lo accelerano ancora di più</color>."
+      },
+      {
+        "name": "Reazione al ribaltamento multifase",
+        "text": "A causa della perturbazione geomantica, la Nemesi <color=#FFD780FF>perde parte della sua RES aggiuntiva</color> la prima volta che si infuria. La seconda volta, lancia un potente attacco rotante ed entra nello stato di Furore al termine dell'attacco. Se durante l'attacco viene colpita da <color=#FFD780FF>Splendore: Barlume astrale</color>, la rotazione si interrompe e la Nemesi entra anticipatamente nello stato di Furore."
+      },
+      {
+        "name": "Stato di Furore",
+        "text": "Durante questo stato, la Nemesi perde <color=#FFD780FF>l'aumento della RES ottenuto mentre era rintanata nel suo guscio</color>, la sua RES a Cryo si riduce e consuma gradualmente la Furia. Quando quest'ultima si esaurisce, la Nemesi esce dallo stato e si rintana nuovamente nel suo guscio."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Personaggi con Barlume astrale  | Personaggi di {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Personaggi di {SPRITE_PRESET#11001}  | Personaggi con Barlume astrale | Personaggi con DAN ad alta frequenza",
+      "bad": "Personaggi con DAN a bassa frequenza"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Battaglia sismica",
     "5269011": "Battaglia del Tripudio di stelle",
     "5269012": "Fronte di battaglia luminoso",
-    "5269013": "Battaglia tra le grandi onde"
+    "5269013": "Battaglia tra le grandi onde",
+    "5269014": "Scontro di Lame del gelo"
   }
 }

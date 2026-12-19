@@ -10,6 +10,7 @@ import {
 } from './bosses/moongecko'
 import { OVERSEER_BOSS, overseer } from './bosses/overseer'
 import { SCULPTOR_BOSS, sculptor } from './bosses/sculptor'
+import { SHELLSPINNER_BOSS, shellspinner } from './bosses/shellspinner'
 import { wavebinder } from './bosses/wavebinder'
 import { FIGHT_LIMIT, openingOf, plain } from './fightModel'
 import type {
@@ -44,6 +45,7 @@ const models: Partial<
   [DRIFTING_SNOW_BOSS]: driftingSnow,
   [LION_BOSS]: lion,
   [LYSIS_BOSS]: lysis,
+  [SHELLSPINNER_BOSS]: shellspinner,
 }
 
 /** The fight at a difficulty: its mechanics where they are known, else HP ÷ DPS at `phase` */

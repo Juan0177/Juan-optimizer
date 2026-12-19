@@ -6,6 +6,7 @@ import type {
 import {
   appliedStygianPreset,
   currentStygianSeason,
+  nextStygianSeason,
   stygianBosses,
   stygianDifficulties,
   stygianEnemy,
@@ -511,15 +512,22 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
   const now = stygianBosses.filter(
     (b) => season?.bosses.includes(b.id) && shown(b)
   )
-  const earlier = stygianBosses.filter(
-    (b) => !season?.bosses.includes(b.id) && shown(b)
+  const nextSeason = nextStygianSeason()
+  const next = stygianBosses.filter(
+    (b) =>
+      nextSeason?.bosses.includes(b.id) &&
+      !season?.bosses.includes(b.id) &&
+      shown(b)
   )
-  const until =
-    season &&
-    new Date(`${season.end}T00:00:00`).toLocaleDateString(i18n.language, {
+  const earlier = stygianBosses.filter(
+    (b) => !season?.bosses.includes(b.id) && !next.includes(b) && shown(b)
+  )
+  const dayOf = (date: string) =>
+    new Date(`${date}T00:00:00`).toLocaleDateString(i18n.language, {
       month: 'short',
       day: 'numeric',
     })
+  const until = season && dayOf(season.end)
   return (
     <Box sx={{ display: 'grid', gap: 2, minWidth: 0 }}>
       {/* the difficulty, and a search */}
@@ -588,7 +596,7 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
         <InfoOutlinedIcon sx={{ fontSize: 16, flexShrink: 0 }} />
         {t(
           'enemy.mechanicsScope',
-          'Time to defeat: the mechanics of Wavebinder, the Moongecko, the Domovoy Sculptor, the Guardian Blade, the Winged Lion and both Secret Source Automatons are modelled, the Emperor’s horns in part; other bosses are their HP ÷ the team’s DPS.'
+          'Time to defeat: the mechanics of Wavebinder, the Moongecko, the Domovoy Sculptor, the Guardian Blade, the Winged Lion, the Chimeric Shellspinner and both Secret Source Automatons are modelled, the Emperor’s horns in part; other bosses are their HP ÷ the team’s DPS.'
         )}
       </Typography>
       {/* the boss set: its details */}
@@ -622,6 +630,22 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
           large
         />
       )}
+      {next.length > 0 && nextSeason && (
+        <BossSection
+          title={t('enemy.nextSeason', {
+            defaultValue: 'Next season · {{season}}',
+            season: t(`stygian:season.${nextSeason.id}`, ''),
+          })}
+          meta={t('enemy.from', {
+            defaultValue: 'from {{date}}',
+            date: dayOf(nextSeason.start),
+          })}
+          bosses={next}
+          selected={applied?.boss.id}
+          difficulty={difficulty}
+          onPick={apply}
+        />
+      )}
       {earlier.length > 0 && (
         <BossSection
           title={t('enemy.earlier', 'Earlier seasons')}
@@ -631,7 +655,7 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
           onPick={apply}
         />
       )}
-      {!now.length && !earlier.length && (
+      {!now.length && !next.length && !earlier.length && (
         <Typography sx={type.label}>
           {t('enemy.none', 'No boss by that name.')}
         </Typography>
@@ -648,6 +672,15 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
           color="inherit"
         >
           stygian.moe
+        </Link>
+        {t('enemy.sourcesAnd', ' and ')}
+        <Link
+          href="https://alioth.wiki/en/gi/stygian"
+          target="_blank"
+          rel="noreferrer"
+          color="inherit"
+        >
+          alioth.wiki
         </Link>
         {t('enemy.sourcesChecked', ', checked against the game data.')}
       </Typography>

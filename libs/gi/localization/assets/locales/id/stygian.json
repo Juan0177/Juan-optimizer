@@ -28,7 +28,8 @@
     "1011062": "Veteran Wind Operative: Treacherous Blade",
     "1012061": "Battle-Hardened Domovoy Sculptor: Gale Hewing",
     "1012063": "Guardian Blade of Drifting Snow: Endless Reverberation",
-    "1013061": "Wavebinder: Stormfang"
+    "1013061": "Wavebinder: Stormfang",
+    "1014061": "Chimeric Shellspinner: Immutable Chitin"
   },
   "lore": {
     "1001061": "Monster berbentuk manusia yang terbentuk dari gumpalan air.\nBegitu banyak kehendak yang larut dalam air layaknya alam semesta yang dipenuhi oleh jiwa-jiwa yang ingin dilahirkan.\nDi bawah proyeksi Ley Line yang kacau, rasa sakit dan kebencian yang terbenam di dalam air terjalin dengan wujud manusia asli dalam bentuk yang terganggu, hilangnya seseorang secara tragis akan segera terulang kembali ....",
@@ -59,7 +60,8 @@
     "1011062": "Agen elit di kalangan Fatui.\nBerdasarkan perintah dan misi, mereka dapat bekerja sama dengan tentara lain, bekerja sendiri, atau bersama-sama dengan \"pion\" yang tersembunyi dan tersebar di seluruh dunia. Mereka memata-matai, melakukan kontra-spionase, melindungi, membunuh, dan melakukan tugas-tugas lainnya.\nSayangnya, di saat gangguan Ley Line yang sangat berbahaya, kesadaran sang pelayan telah ditelan oleh erosi yang bergejolak, hanya menyisakan cangkang kosong yang sudah lama bertarung. Hanya mengandalkan nalurinya, dia menghadapi semua penyusup dengan pedangnya yang dingin ....",
     "1012061": "Pemahat patung Prime Ice yang bertubuh kokoh karena hasil tempa ribuan latihan, mampu mengubah Anemo menjadi pahatan kapak.\nDi bawah aliran Ley Line yang jauh lebih buruk dan menyimpang dari selera estetikanya, sang pemahat ini terjerumus ke dalam inspirasi gila yang tak terkendali. Ia bertekad memahat daging dan tulang dengan angin yang menderu, mengabadikan jiwa dalam Prime Ice yang tak tergoyahkan, dan tak sabar untuk mengukir semua penyusup di hadapannya menjadi mahakarya terbaru dalam pameran bencana ini.",
     "1012063": "Snegovik kuno yang memiliki reputasi baik di antara sesama Snegovik, pernah diberi tanggung jawab besar untuk \"menjaga kaum Snegovik seumur hidupnya\".\nDi bawah pengaruh kekacauan arus Ley Line, obsesi kosong bernama \"pertahanan\" yang dimilikinya kini hanya menyisakan naluri membunuh. Ia bersembunyi di balik bayangan peti es, selalu siap berubah menjadi pedang es yang tajam dan tak terduga, merobek seluruh makhluk yang berani mendekatinya.",
-    "1013061": "Volkodlak berkekuatan tak tertandingi yang dilahirkan demi mewujudkan cita-cita agung peradaban kuno untuk menjelajahi perairan dengan bebas.\nDi bawah pengaruh gila Ley Line yang bermutasi, garis darah tak tertandingi yang tertidur dalam tubuhnya mengamuk sepenuhnya. Fisiknya bukan cuma mengabaikan batas tekanan laut dalam, tetapi juga dipenuhi kekuatan dahsyat yang mampu melawan arus gelap tak kasat mata. Kini akal sehatnya telah habis terbakar, jadi ia bersumpah untuk merobek segala yang terlihat oleh matanya hingga menjadi debu."
+    "1013061": "Volkodlak berkekuatan tak tertandingi yang dilahirkan demi mewujudkan cita-cita agung peradaban kuno untuk menjelajahi perairan dengan bebas.\nDi bawah pengaruh gila Ley Line yang bermutasi, garis darah tak tertandingi yang tertidur dalam tubuhnya mengamuk sepenuhnya. Fisiknya bukan cuma mengabaikan batas tekanan laut dalam, tetapi juga dipenuhi kekuatan dahsyat yang mampu melawan arus gelap tak kasat mata. Kini akal sehatnya telah habis terbakar, jadi ia bersumpah untuk merobek segala yang terlihat oleh matanya hingga menjadi debu.",
+    "1014061": "Makhluk buas hasil sintesis alkimia yang dilindungi cangkang keras.\nKarena distorsi gangguan Ley Line, cangkang kitinnya yang sejak awal sudah sangat kuat berubah menjadi zirah tangguh yang hampir tak dapat dihancurkan. Namun, zirah berat itu digerakkan oleh amarah dan kebencian ekstrem yang ingin memusnahkan segalanya."
   },
   "mechanics": {
     "1001061": [
@@ -399,6 +401,20 @@
         "name": "Valiant Assault",
         "text": "Karena terpengaruh oleh gangguan Ley Line, setelah Courage terisi penuh, boss akan memasuki status Valiant Assault: Bukan cuma serangannya yang menjadi lebih ganas, <color=#FFD780FF>dan akan membentuk Perisai untuk melindungi diri, semua RES dan Physical RES (selain Electro RES) meningkat drastis, sedangkan Electro RES akan meningkat sedikit</color>. Dalam status ini, Courage musuh akan terus habis, dan <color=#FFD780FF>jumlah pengurangan Courage karena menerima Electro DMG akan meningkat</color>. Selain itu, status ini akan berakhir saat Courage habis terpakai. Boss yang keluar dari status ini akan menerima DMG serangan balik yang kuat. Selama Valiant Assault, makin tinggi DMG yang diserap oleh Perisai, maka makin tinggi pula DMG yang akan diterimanya. <color=#FFD780FF>Electro DMG reaksi Stellar Glimmer</color> akan meningkatkan DMG yang diterima boss saat Perisai dihancurkan."
       }
+    ],
+    "1014061": [
+      {
+        "name": "Cangkang Keras: Diperkuat",
+        "text": "Karena terpengaruh gangguan Ley Line, saat pertempuran dimulai, Boss akan bersembunyi di dalam cangkang keras dan memperoleh <color=#FFD780FF>Semua Elemental RES dan Physical RES yang sangat tinggi</color>. Saat diserang, Boss akan mengumpulkan Rage dan menjadi marah setelah Rage terkumpul penuh. <color=#FFD780FF>Saat menerima Cryo DMG, Boss akan mengumpulkan lebih banyak Rage. Jika Cryo DMG tersebut dianggap sebagai DMG reaksi Stellar Glimmer yang sesuai, Boss akan mengumpulkan Rage dalam jumlah yang sangat besar</color>."
+      },
+      {
+        "name": "Kebiasaan Berbalik Bertahap",
+        "text": "Karena terpengaruh gangguan Ley Line, setelah pertama kali dibuat marah, Boss akan <color=#FFD780FF>kehilangan sebagian RES lagi</color>. Setelah dibuat marah untuk kedua kalinya, Boss akan melancarkan serangan berputar yang kuat, lalu memasuki status Enraged saat serangan selesai. Jika selama serangan berlangsung, Boss terkena efek <color=#FFD780FF>Radiance: Stellar Glimmer</color>, serangan berputar akan terhenti dan Boss akan memasuki status Enraged lebih awal, juga akan menerima DMG serangan balik."
+      },
+      {
+        "name": "Status Enraged",
+        "text": "Dalam status ini, Boss akan kehilangan <color=#FFD780FF>RES tambahan yang diperoleh selama masuk ke cangkang</color>, Cryo RES-nya akan berkurang lagi, juga akan terus mengonsumsi Rage. Setelah Rage habis, musuh akan keluar dari status ini dan kembali masuk ke cangkangnya."
+      }
     ]
   },
   "tags": {
@@ -496,6 +512,10 @@
     },
     "1013061": {
       "good": "Karakter reaksi Stellar Glimmer |  Karakter {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Karakter {SPRITE_PRESET#11001} | Karakter reaksi Stellar Glimmer | Karakter DMG Frekuensi Tinggi",
+      "bad": "Karakter DMG Frekuensi Rendah"
     }
   },
   "season": {
@@ -511,6 +531,7 @@
     "5269010": "Savage Tremors",
     "5269011": "Battle of the Starburst",
     "5269012": "Luminous Battlefront",
-    "5269013": "Pertempuran Antara Gelombang"
+    "5269013": "Pertempuran Antara Gelombang",
+    "5269014": "Frostblade Clash"
   }
 }

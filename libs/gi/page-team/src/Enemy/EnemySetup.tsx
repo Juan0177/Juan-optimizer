@@ -408,6 +408,14 @@ function mechanicsLine(t: TFunction, estimate: FightEstimate) {
             time: formatDuration(t, part.seconds),
           })
         : t('enemy.countermeasuresKeptLine', 'Its shield never breaks')
+    if (part.key === 'spins')
+      return part.count
+        ? t('enemy.spinsLine', {
+            defaultValue: '{{interrupted}} of {{count}} spins interrupted',
+            count: part.count,
+            interrupted: part.interrupted,
+          })
+        : t('enemy.spinsNoneLine', 'Never enraged: its Rage doesn’t fill')
   }
   const phase = estimate.parts.find((p) => p.key === 'phase')
   return phase?.key === 'phase'

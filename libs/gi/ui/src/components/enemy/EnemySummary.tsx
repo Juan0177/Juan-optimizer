@@ -529,6 +529,15 @@ export function FightBreakdown({
           interrupted: part.interrupted,
           hp: pct(part.hp),
         })
+      case 'spins':
+        return t('enemyEditor.fight.spins', {
+          defaultValue:
+            'Rage {{rage}}/s from the team’s hits (Cryo Stellar 10, other Cryo 3, the rest 1): {{count}} spins, {{interrupted}} interrupted by Radiance: Stellar Glimmer (5% of its HP each): {{hp}} of its HP',
+          rage: part.rage.toFixed(1),
+          count: part.count,
+          interrupted: part.interrupted,
+          hp: pct(part.hp),
+        })
       case 'coffins':
         return t('enemyEditor.fight.coffins', {
           defaultValue:

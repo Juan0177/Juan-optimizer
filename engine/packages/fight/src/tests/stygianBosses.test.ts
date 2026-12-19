@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   appliedStygianPreset,
   currentStygianSeason,
+  nextStygianSeason,
   stygianBosses,
   stygianDifficulties,
   stygianEnemy,
@@ -12,7 +13,7 @@ import {
 
 describe('Stygian Onslaught presets', () => {
   it("has every released season's bosses, each with a phase's RES for every element", () => {
-    expect(stygianSeasons.length).toBe(13)
+    expect(stygianSeasons.length).toBe(14)
     const ids = new Set(stygianSeasons.flatMap((s) => s.bosses))
     expect(stygianBosses.map((b) => b.id).sort()).toEqual([...ids].sort())
     for (const boss of stygianBosses) {
@@ -82,5 +83,13 @@ describe('Stygian Onslaught presets', () => {
       1013061, 1006063, 1008061,
     ])
     expect(currentStygianSeason('2025-06-01')).toBeUndefined()
+  })
+  it('knows the next season before it starts', () => {
+    expect(nextStygianSeason('2026-12-19')?.bosses).toEqual([
+      1014061, 1012063, 1009061,
+    ])
+    expect(nextStygianSeason('2026-12-22')?.id).toBe(5269014)
+    expect(currentStygianSeason('2026-12-23')?.id).toBe(5269014)
+    expect(nextStygianSeason('2026-12-23')).toBeUndefined()
   })
 })

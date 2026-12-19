@@ -61,6 +61,11 @@ export interface FightTeam {
   /** Its Cryo DMG instances per second, from the attacks entered (when no `cycle`) */
   cryoRate?: number
   /**
+   * Its damaging hits per second, from the attacks entered: Cryo Stellar Glimmer DMG, other Cryo
+   * DMG, and the rest (the Chimeric Shellspinner's Rage)
+   */
+  hitRates?: { cryoStellar: number; cryo: number; other: number }
+  /**
    * Gauge units per second by element, estimated from the attacks entered (no written rotation:
    * every 3rd hit of an element applying 1U, as the standard ICD lets it)
    */
@@ -205,6 +210,17 @@ export type FightPart =
   | { key: 'countermeasures'; seconds: number | undefined; nightsoul: number }
   /** …its cannon interrupted: the HP it lost (15%) */
   | { key: 'cannon'; hp: number }
+  /**
+   * The Chimeric Shellspinner's spins: their number, how many Radiance interrupted (the HP their
+   * backlash took), and its Rage per second from the team's hits
+   */
+  | {
+      key: 'spins'
+      count: number
+      interrupted: number
+      hp: number
+      rage: number
+    }
 
 export type FightNote =
   | 'noRotation'
@@ -265,6 +281,7 @@ export interface FightSegment {
     | 'barrier'
     | 'airborne'
     | 'cannon'
+    | 'spinning'
   hpStart: number
   hpEnd: number
   /** The team's DPS against it here (a shield state: what its shield takes) */
@@ -316,6 +333,7 @@ export interface FightEstimate {
         | 'stacks'
         | 'wardGauge'
         | 'progress'
+        | 'rage'
       max: number
     }
   }
