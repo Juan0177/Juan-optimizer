@@ -161,10 +161,6 @@ function useTeamSensitivity(
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the parts of `teamOpt` read
   useEffect(() => {
     const start = known()
-    if (start?.done) {
-      setValue(start)
-      return undefined
-    }
     let cancelled = false
     let cancel = () => undefined as void
     // (on from what is known: the cells computed before stay)
@@ -188,12 +184,20 @@ function useTeamSensitivity(
         'substats' in job
           ? job.substats.map((key) => `sub:${key}` as const)
           : 'talent' in job
-            ? [`talent:${job.talent}`]
+            ? [`talent:${job.talent}`, `talentLast:${job.talent}`]
             : [`level:${job.level}`]
       const row = { ...cells[job.member] }
       for (const id of rows) {
         const total = totals[id]
-        row[id] = total === undefined || !base ? null : total / base - 1
+        // (a talent's last level: what it adds over the level below)
+        row[id] =
+          total === undefined || !base
+            ? null
+            : !id.startsWith('talentLast:')
+              ? total / base - 1
+              : total
+                ? base / total - 1
+                : null
       }
       cells[job.member] = row
       computed = true
@@ -215,7 +219,12 @@ function useTeamSensitivity(
       }),
       ...members.flatMap((member) =>
         sensitivityTalents
-          .filter((talent) => !has(member, `talent:${talent}`))
+          .filter(
+            (talent) =>
+              !has(member, `talent:${talent}`) ||
+              (cells[member]?.[`talent:${talent}`] === null &&
+                !has(member, `talentLast:${talent}`))
+          )
           .map((talent) => ({ member, talent }))
       ),
       ...members.flatMap((member) =>
@@ -256,7 +265,8 @@ function useTeamSensitivity(
       cancel = whenIdle(step)
     }
     if (!jobs.length) {
-      publish(true)
+      if (start?.done) setValue(start)
+      else publish(true)
       return undefined
     }
     setValue({ cells: { ...cells }, done: false })
@@ -370,7 +380,8 @@ export function TeamSensitivity({
     const top = new Set<string>()
     for (const { characterKey } of members) {
       const own = Object.entries(cells[characterKey] ?? {}).filter(
-        (entry): entry is [RowId, number] => typeof entry[1] === 'number'
+        (entry): entry is [RowId, number] =>
+          typeof entry[1] === 'number' && !entry[0].startsWith('talentLast:')
       )
       for (const [id, value] of own) {
         if (value > max) max = value
@@ -395,8 +406,9 @@ export function TeamSensitivity({
     return { max, top, best }
   }, [cells, members])
 
-  // Rows worth nothing to every member (no gain, or a talent already at its highest) fold into one
-  // line under the table, once everything is computed, so the rows that matter stand together.
+  // Rows worth nothing to every member (no gain, or a talent already at its highest whose last
+  // level adds nothing either) fold into one line under the table, once everything is computed, so
+  // the rows that matter stand together.
   const [showAll, setShowAll] = useState(false)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `groups` is rebuilt per render from fixed row lists
   const noGain = useMemo(() => {
@@ -408,14 +420,26 @@ export function TeamSensitivity({
           members.every(({ characterKey }) => {
             const value = cells[characterKey]?.[id]
             return (
-              value === null ||
-              (value !== undefined && Math.abs(value) < 0.00005)
+              (value === null &&
+                !(Math.abs(lastOf(cells, characterKey, id) ?? 0) >= 0.00005)) ||
+              (value !== undefined &&
+                value !== null &&
+                Math.abs(value) < 0.00005)
             )
           })
         )
           ids.add(id)
     return ids
   }, [done, cells, members])
+  // (a talent at its highest shows what its last level adds: said under the table)
+  const anyLast = members.some(({ characterKey }) =>
+    sensitivityTalents.some(
+      (talent) =>
+        cells[characterKey]?.[`talent:${talent}`] === null &&
+        Math.abs(lastOf(cells, characterKey, `talent:${talent}`) ?? 0) >=
+          0.00005
+    )
+  )
   const visibleGroups = groups
     .map((group) => ({
       ...group,
@@ -637,6 +661,7 @@ export function TeamSensitivity({
                       <SensitivityCell
                         key={characterKey}
                         value={cells[characterKey]?.[row.id]}
+                        last={lastOf(cells, characterKey, row.id)}
                         max={max}
                         highlight={top.has(`${characterKey}|${row.id}`)}
                       />
@@ -648,6 +673,17 @@ export function TeamSensitivity({
           </tbody>
         </Box>
       </Box>
+      {anyLast && (
+        <Typography
+          component="p"
+          sx={{ ...type.label, fontWeight: 400, mt: 1.25, lineHeight: 1.6 }}
+        >
+          {t(
+            'teamOpt.sens.lastNote',
+            'Talents at their highest show “max” and what their last level adds (9 → 10 for a talent at 10), so they can still be compared.'
+          )}
+        </Typography>
+      )}
       {/* the rows worth nothing here, in one muted line, and the switch to list them */}
       {!!noGainLabels.length && (
         <Typography
@@ -693,6 +729,20 @@ export function TeamSensitivity({
   )
 }
 
+/**
+ * A talent row's cell at its highest: what its last level adds (undefined: not a talent row, the
+ * talent can still go up, or not known or valued)
+ */
+function lastOf(
+  cells: Cells,
+  characterKey: CharacterKey,
+  id: RowId
+): number | undefined {
+  if (!id.startsWith('talent:')) return undefined
+  const last = cells[characterKey]?.[`talentLast:${id.slice(7)}` as RowId]
+  return typeof last === 'number' ? last : undefined
+}
+
 const talentNames: Record<SensitivityTalent, string> = {
   auto: 'Normal Attack',
   skill: 'Elemental Skill',
@@ -705,11 +755,14 @@ const LOSS = '#fb7185'
 
 function SensitivityCell({
   value,
+  last,
   max,
   highlight,
 }: {
   /** undefined: still computing; null: not possible (a talent at its highest) */
   value: number | null | undefined
+  /** A talent at its highest: what its last level adds */
+  last?: number
   max: number
   highlight: boolean
 }) {
@@ -727,6 +780,9 @@ function SensitivityCell({
     )
   const zero = value === null || Math.abs(value) < 0.00005
   const share = !zero && value > 0 && max > 0 ? value / max : 0
+  // (no step to take: a quiet tile, the figure there to compare talents by)
+  const lastShown =
+    value === null && typeof last === 'number' && Math.abs(last) >= 0.00005
   return (
     <Box component="td" sx={cellSx}>
       {/* a heatmap tile: a gain deeper and brighter as it grows (the table's largest, the
@@ -746,33 +802,48 @@ function SensitivityCell({
           ...(highlight && {
             boxShadow: `inset 0 0 0 1px ${alpha(GAIN, 0.55)}`,
           }),
-          ...(zero
+          ...(lastShown
             ? {
-                bgcolor: alpha(giTokens.parchment, 0.025),
-                color: 'text.disabled',
+                bgcolor: alpha(giTokens.parchment, 0.045),
+                color: alpha(giTokens.parchment, 0.7),
               }
-            : value < 0
+            : zero
               ? {
-                  bgcolor: alpha(LOSS, 0.14),
-                  color: '#fecdd3',
-                  fontWeight: 600,
+                  bgcolor: alpha(giTokens.parchment, 0.025),
+                  color: 'text.disabled',
                 }
-              : {
-                  bgcolor: alpha(GAIN, 0.07 + 0.4 * share),
-                  color:
-                    share > 0.55 || highlight
-                      ? '#ecfdf5'
-                      : alpha(giTokens.parchment, 0.82),
-                  fontWeight: highlight ? 700 : share > 0.55 ? 600 : 500,
-                }),
+              : value < 0
+                ? {
+                    bgcolor: alpha(LOSS, 0.14),
+                    color: '#fecdd3',
+                    fontWeight: 600,
+                  }
+                : {
+                    bgcolor: alpha(GAIN, 0.07 + 0.4 * share),
+                    color:
+                      share > 0.55 || highlight
+                        ? '#ecfdf5'
+                        : alpha(giTokens.parchment, 0.82),
+                    fontWeight: highlight ? 700 : share > 0.55 ? 600 : 500,
+                  }),
         }}
       >
-        {/* "max": a talent already at its highest; a faint dash: no gain (quieter than "0.00%") */}
-        {value === null
-          ? t('teamOpt.sens.max', 'max')
-          : zero
-            ? '–'
-            : formatChange(value)}
+        {/* "max": a talent already at its highest (with what its last level adds); a faint dash: no
+            gain (quieter than "0.00%") */}
+        {lastShown ? (
+          <Box component="span" sx={{ display: 'inline-flex', gap: 0.5 }}>
+            <Box component="span" sx={{ color: 'text.disabled' }}>
+              {t('teamOpt.sens.max', 'max')}
+            </Box>
+            {formatChange(last!)}
+          </Box>
+        ) : value === null ? (
+          t('teamOpt.sens.max', 'max')
+        ) : zero ? (
+          '–'
+        ) : (
+          formatChange(value)
+        )}
       </Box>
     </Box>
   )

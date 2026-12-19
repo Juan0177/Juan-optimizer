@@ -491,7 +491,8 @@
       "noGain": "No gain for this team:",
       "showNoGain": "Show these rows",
       "hideNoGain": "Hide these rows",
-      "max": "max"
+      "max": "max",
+      "lastNote": "Talents at their highest show “max” and what their last level adds (9 → 10 for a talent at 10), so they can still be compared."
     },
     "runDialog": {
       "title": "Optimize team",

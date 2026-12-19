@@ -94,6 +94,10 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
     expect(rolls.critDMG_).toBeGreaterThan(sensitivity.base!)
     // KQM's talents (10 here) and level (90), never the members' own (6, level 80)
     expect(sensitivity.character(first, { talent: 'burst' })).toBeUndefined()
+    // at KQM's highest, its last level: the team one Burst level lower (9)
+    const burst9 = sensitivity.character(first, { talentBelow: 'burst' })!
+    expect(burst9).toBeGreaterThan(0)
+    expect(burst9).toBeLessThan(sensitivity.base!)
     expect(sensitivity.character(first, { level: 80 })).toBeUndefined()
     expect(sensitivity.character(first, { level: 95 })).toBeGreaterThan(
       sensitivity.base!

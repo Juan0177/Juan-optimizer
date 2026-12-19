@@ -187,26 +187,36 @@ export function teamSensitivity(
     },
     /**
      * The rotation's damage with `member` changed: one more level of a talent (undefined at its
-     * highest, or the highest its ascension allows), or another level
+     * highest, or the highest its ascension allows), the talent one level lower when it is at that
+     * highest (`talentBelow`: what its last level adds; undefined otherwise), or another level
      */
     character(
       member: TeamOptMember,
-      change: { talent: SensitivityTalent } | { level: SensitivityLevel }
+      change:
+        | { talent: SensitivityTalent }
+        | { talentBelow: SensitivityTalent }
+        | { level: SensitivityLevel }
     ): number | undefined {
-      const character = member.isTc
-        ? database.buildTcs.get(member.loadoutDatum.buildTcId)?.character
-        : database.chars.get(member.characterKey)
+      // (a theorycraft build without its own character plays the member's, as the team's data does)
+      const character =
+        (member.isTc
+          ? database.buildTcs.get(member.loadoutDatum.buildTcId)?.character
+          : undefined) ?? database.chars.get(member.characterKey)
       if (!character) return undefined
-      if ('talent' in change) {
-        const now = character.talent[change.talent]
-        if (
-          now >= Math.min(MAX_TALENT_LEVEL, talentLimits[character.ascension])
+      if ('talent' in change || 'talentBelow' in change) {
+        const talent = 'talent' in change ? change.talent : change.talentBelow
+        const now = character.talent[talent]
+        const highest = Math.min(
+          MAX_TALENT_LEVEL,
+          talentLimits[character.ascension]
         )
+        const to = 'talent' in change ? now + 1 : now - 1
+        if ('talent' in change ? now >= highest : now < highest || to < 1)
           return undefined
         return evaluate({
           characters: {
             [member.characterKey]: {
-              talent: { ...character.talent, [change.talent]: now + 1 },
+              talent: { ...character.talent, [talent]: to },
             },
           },
         })

@@ -13,10 +13,14 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmTeamSensitivity } from './kqmSensitivity'
 import type { KqmResult } from './kqmTypes'
 
-/** A cell of the "What raises team damage" table, per member */
+/**
+ * A cell of the "What raises team damage" table, per member (`talentLast`: a talent at its
+ * highest, the team's damage one level lower, for what its last level adds)
+ */
 export type SensitivityRow =
   | `sub:${SubstatKey}`
   | `talent:${SensitivityTalent}`
+  | `talentLast:${SensitivityTalent}`
   | `level:${SensitivityLevel}`
 
 /** One step of the table: rolls of a member's substats, or one more talent level or level */
@@ -76,12 +80,17 @@ export function sensitivityJobs(
           job.substats.map((key) => [`sub:${key}`, totals[key]])
         )
       }
-      if ('talent' in job)
+      if ('talent' in job) {
+        const up = sensitivity.character(member, { talent: job.talent })
         return {
-          [`talent:${job.talent}`]: sensitivity.character(member, {
-            talent: job.talent,
+          [`talent:${job.talent}`]: up,
+          ...(up === undefined && {
+            [`talentLast:${job.talent}`]: sensitivity.character(member, {
+              talentBelow: job.talent,
+            }),
           }),
         }
+      }
       return {
         [`level:${job.level}`]: sensitivity.character(member, {
           level: job.level,
