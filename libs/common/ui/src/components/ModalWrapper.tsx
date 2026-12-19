@@ -16,12 +16,14 @@ const ModalContainer = styled(Container)(() => ({
     from: { opacity: 0, transform: 'translateY(12px) scale(.978)' },
     to: { opacity: 1, transform: 'none' },
   },
-  animation: 'modalWrapperIn .24s cubic-bezier(.2, .8, .2, 1) backwards',
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   // Allow clicking on the Container to exit modal
   pointerEvents: 'none',
   '& > *': {
     pointerEvents: 'auto',
+    // (on the content, not the container the modal focuses: focusing a scaled, taller-than-screen
+    // container scrolls to its shifted top, and the dialog opens with its top cut off)
+    animation: 'modalWrapperIn .24s cubic-bezier(.2, .8, .2, 1) backwards',
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
 }))
 
