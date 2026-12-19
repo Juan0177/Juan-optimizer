@@ -88,6 +88,44 @@ export function teamOptUIData(
   )
 }
 
+/**
+ * Each member's stats as its character screen shows them, with the builds and weapons of a Team
+ * Optimize result (without one: what is equipped now): the member alone, every effect a switch
+ * turns on off, no teammates' buffs, resonance or extra buffs
+ */
+export function teamOptSheetUIData(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  teamOpt: TeamOpt,
+  result?: Pick<TeamOptResult, 'builds' | 'weapons'>
+): Partial<Record<CharacterKey, UIData>> | undefined {
+  const { arts, weapons } = result
+    ? teamOptResultGear(database, teamId, result)
+    : { arts: {}, weapons: {} }
+  const teamData = getTeamDataWith(database, teamId, {
+    arts,
+    weapons,
+    mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
+    ownBuild: false,
+    ownKit: false,
+    extraConditionals: {},
+    teamConditional: { resonance: {}, reaction: {} },
+  })
+  if (!teamData) return undefined
+  return Object.fromEntries(
+    teamOptMembers(database, teamId).flatMap(({ characterKey }) => {
+      const own = teamData[characterKey]
+      const target =
+        own &&
+        uiDataForTeam({ [characterKey]: own }, gender, characterKey)[
+          characterKey
+        ]?.target
+      return target ? [[characterKey, target]] : []
+    })
+  )
+}
+
 /** A stat a buff changes on the attacker: its key, and by how much (a fraction for percentages) */
 export interface StatGain {
   key: string

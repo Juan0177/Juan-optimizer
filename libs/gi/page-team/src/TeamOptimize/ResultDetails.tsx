@@ -2,6 +2,7 @@ import { objPathValue } from '@genshin-optimizer/common/util'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamOptResultGear,
+  teamOptSheetUIData,
   teamOptUIData,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -64,7 +65,15 @@ import {
   PartName,
   useGroupParts,
 } from './MemberRotation'
-import { focusSx, hairline, numSx, quickSx, tokens, type } from './ui'
+import {
+  focusSx,
+  hairline,
+  numSx,
+  quickSx,
+  Segmented,
+  tokens,
+  type,
+} from './ui'
 
 /** Each member's final stats and attacks with the result, and with what is equipped now */
 export interface ResultDetailsData {
@@ -78,6 +87,13 @@ export interface ResultDetailsData {
   extras: Partial<Record<CharacterKey, [string, CalcResult][]>>
   /** ...and with what is equipped now */
   nowExtras: Partial<Record<CharacterKey, Partial<Record<string, CalcResult>>>>
+  /**
+   * Per member: its Basic Stats unbuffed, as its character screen shows them (`teamOptSheetUIData`),
+   * with the result, its data, and with what is equipped now
+   */
+  sheet?: Partial<Record<CharacterKey, [string, CalcResult][]>>
+  sheetData?: Partial<Record<CharacterKey, UIData>>
+  nowSheet?: Partial<Record<CharacterKey, Partial<Record<string, CalcResult>>>>
   /**
    * Per member and attack: its hits with the result, run by run, each with its formula (absent:
    * still computing, after the stats)
@@ -208,12 +224,17 @@ async function computeDetails(
   }
   const after = teamOptUIData(database, teamId, gender, teamOpt, result)
   const now = teamOptUIData(database, teamId, gender, teamOpt)
+  const sheet = teamOptSheetUIData(database, teamId, gender, teamOpt, result)
+  const nowSheet = teamOptSheetUIData(database, teamId, gender, teamOpt)
   const value: ResultDetailsData = {
     after: {},
     now: {},
     extras: {},
     nowExtras: {},
     data: after ?? {},
+    sheet: {},
+    sheetData: sheet ?? {},
+    nowSheet: {},
   }
   for (const characterKey of keys) {
     const a = after?.[characterKey]
@@ -228,6 +249,10 @@ async function computeDetails(
         attackKinds(a, teamOpt.attacks[characterKey] ?? [])
       )
     }
+    const s = sheet?.[characterKey]
+    if (s) value.sheet![characterKey] = basicStats(s)
+    const ns = nowSheet?.[characterKey]
+    if (ns) value.nowSheet![characterKey] = Object.fromEntries(basicStats(ns))
     if (n) {
       value.now[characterKey] = Object.fromEntries(basicStats(n))
       value.nowExtras[characterKey] = Object.fromEntries(
@@ -465,10 +490,19 @@ export const MemberDetails = memo(function MemberDetails({
   compare?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  const data = details?.data[characterKey]
-  const stats = details?.after[characterKey]
-  const now = compare ? details?.now[characterKey] : undefined
-  const extras = details?.extras[characterKey]
+  const [view, setView] = useState<'final' | 'unbuffed'>('final')
+  const sheetRows = details?.sheet?.[characterKey]
+  const unbuffed = view === 'unbuffed' && !!sheetRows
+  const data = unbuffed
+    ? details?.sheetData?.[characterKey]
+    : details?.data[characterKey]
+  const stats = unbuffed ? sheetRows : details?.after[characterKey]
+  const now = !compare
+    ? undefined
+    : unbuffed
+      ? details?.nowSheet?.[characterKey]
+      : details?.now[characterKey]
+  const extras = unbuffed ? undefined : details?.extras[characterKey]
   const nowExtras = compare ? details?.nowExtras[characterKey] : undefined
   // the rows' formulas are this member's
   const context = useMemo(() => data && { data, teamData: {} as never }, [data])
@@ -513,8 +547,38 @@ export const MemberDetails = memo(function MemberDetails({
   return (
     <DataContext.Provider value={context}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {!!sheetRows && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Segmented
+              size="small"
+              aria-label={t('teamOpt.result.statsView', 'Stats shown')}
+              value={view}
+              onChange={setView}
+              options={[
+                {
+                  value: 'final',
+                  label: t('teamOpt.result.statsFinal', 'Final'),
+                  tip: t(
+                    'teamOpt.result.statsFinalTip',
+                    'With the team: buffs, resonance and effects as the rotation counts them'
+                  ),
+                },
+                {
+                  value: 'unbuffed',
+                  label: t('teamOpt.result.statsUnbuffed', 'Unbuffed'),
+                  tip: t(
+                    'teamOpt.result.statsUnbuffedTip',
+                    'As the character screen shows them: this build alone, without teammates’ buffs, resonance, extra buffs or effects that need a condition'
+                  ),
+                },
+              ]}
+            />
+          </Box>
+        )}
         {section(
-          t('teamOpt.result.stats', 'Final stats'),
+          unbuffed
+            ? t('teamOpt.result.statsSheet', 'Unbuffed stats')
+            : t('teamOpt.result.stats', 'Final stats'),
           <FieldDisplayList sx={statsSx}>
             {stats?.map(([key, calc]) => (
               <NodeFieldDisplay
