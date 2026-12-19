@@ -56,6 +56,13 @@ const playedPrint = (
     })
   )
 
+/** Whether two cadences play alike (`playedPrint`: below every 2nd, every rotation) */
+export const samePlayedCadence = (
+  keys: readonly CharacterKey[],
+  a: BurstEvery | undefined,
+  b: BurstEvery | undefined
+) => playedPrint(keys, a) === playedPrint(keys, b)
+
 interface Tried<T> {
   at: BurstEvery | undefined
   result: T
