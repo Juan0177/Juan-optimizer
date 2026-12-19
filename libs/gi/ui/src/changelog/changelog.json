@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.101.2",
+    "date": "2026-12-19",
+    "improved": [
+      "What raises team damage: a talent at its highest shows its last step in its box (“9→10 2.31%”: what level 10 adds over 9) instead of a note under the table."
+    ]
+  },
+  {
+    "version": "1.101.1",
+    "date": "2026-12-19",
+    "fixed": [
+      "What raises team damage: a talent already at its highest (level 10) now shows “max” with what its last level adds, so talents can still be compared, for example on a team imported at talents 10/10/10. Those talents used to be listed under “No gain for this team”.",
+      "What raises team damage: a theorycraft build without its own character settings no longer shows “max” for every talent and level."
+    ]
+  },
+  {
     "version": "1.101.0",
     "date": "2026-12-19",
     "new": [

@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-19",
+        "title": "Update to Stellar Optimizer 1.101.2",
+        "summary": "Stellar Optimizer 1.101.1 and 1.101.2 arrive: in What raises team damage, talents already at their highest can be compared again.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**What raises team damage**: a talent at its highest shows its last step in its box (\"9→10 2.31%\": what level 10 adds over 9) instead of a note under the table."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**What raises team damage**: a talent already at its highest level (10) shows what its last level adds, so it can still be compared with the others, for example on a team imported at talents 10/10/10. Before, it was listed under \"No gain for this team\".",
+              "**What raises team damage**: a theorycraft build without its own character settings no longer shows \"max\" for every talent and level."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The table's new text (the tip on a talent's last level) is in Italian (1 new)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-19",
         "title": "Update to Stellar Optimizer 1.101.0",
         "summary": "Stellar Optimizer 1.101.0 arrives: Stygian Onslaught's new season, Frostblade Clash, with the Chimeric Shellspinner, and a faster Search rotations.",
         "sections": [

@@ -141,6 +141,32 @@
     "entries": [
       {
         "date": "2026-12-19",
+        "title": "Aggiornamento a Stellar Optimizer 1.101.2",
+        "summary": "Arrivano le versioni 1.101.1 e 1.101.2 di Stellar Optimizer: in Cosa aumenta il danno della squadra i talenti già al massimo si possono di nuovo confrontare.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Cosa aumenta il danno della squadra**: un talento al massimo mostra nella sua cella l'ultimo passo («9→10 2,31%»: cosa aggiunge il livello 10 rispetto al 9) invece di una nota sotto la tabella."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Cosa aumenta il danno della squadra**: un talento già al livello più alto (10) mostra quanto aggiunge il suo ultimo livello, così si può ancora confrontare con gli altri, ad esempio in una squadra importata con talenti 10/10/10. Prima finiva sotto «Nessun guadagno per questa squadra».",
+              "**Cosa aumenta il danno della squadra**: una build di theorycrafting senza impostazioni proprie del personaggio non mostra più «max» per ogni talento e livello."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il nuovo testo della tabella (il suggerimento sull'ultimo livello di un talento) è in italiano (1 nuovo)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-19",
         "title": "Aggiornamento a Stellar Optimizer 1.101.0",
         "summary": "Arriva Stellar Optimizer 1.101.0: la nuova stagione di Battaglia nel regno oscuro, Scontro di Lame del gelo, con il Tessiguscio chimerico, e Cerca rotazioni più veloce.",
         "sections": [

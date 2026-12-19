@@ -129,24 +129,43 @@ export function kqmTeamSensitivity(
     build(member: TeamOptMember, build: KqmBuild): number | undefined {
       return damageOf(member.characterKey)?.(kqmValues(build))
     },
+    /** The level of `member`'s KQM talent the rows change */
+    talentLevel(
+      member: TeamOptMember,
+      talent: SensitivityTalent
+    ): number | undefined {
+      const character = overrides.characters?.[member.characterKey]
+      return character && (character.talent?.[talent] ?? MAX_TALENT_LEVEL)
+    },
     /**
      * The rotation's damage with `member` changed: one more level of a KQM talent (undefined at its
-     * highest), or a level above KQM's 90 (undefined at or below it)
+     * highest), the talent one level lower when it is at its highest (`talentBelow`: what its last
+     * level adds; undefined otherwise), or a level above KQM's 90 (undefined at or below it)
      */
     character(
       member: TeamOptMember,
-      change: { talent: SensitivityTalent } | { level: SensitivityLevel }
+      change:
+        | { talent: SensitivityTalent }
+        | { talentBelow: SensitivityTalent }
+        | { level: SensitivityLevel }
     ): number | undefined {
       const character = overrides.characters?.[member.characterKey]
       if (!character) return undefined
-      if ('talent' in change) {
-        const now = character.talent?.[change.talent] ?? MAX_TALENT_LEVEL
-        if (now >= MAX_TALENT_LEVEL) return undefined
+      if ('talent' in change || 'talentBelow' in change) {
+        const talent = 'talent' in change ? change.talent : change.talentBelow
+        const now = character.talent?.[talent] ?? MAX_TALENT_LEVEL
+        const to = 'talent' in change ? now + 1 : now - 1
+        if (
+          'talent' in change
+            ? now >= MAX_TALENT_LEVEL
+            : now < MAX_TALENT_LEVEL || to < 1 || !character.talent
+        )
+          return undefined
         return evaluate({
           characters: {
             [member.characterKey]: {
               ...character,
-              talent: { ...character.talent, [change.talent]: now + 1 },
+              talent: { ...character.talent, [talent]: to },
             },
           },
         })
