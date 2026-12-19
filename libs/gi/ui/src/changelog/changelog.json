@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.101.2",
+    "date": "2026-12-19",
+    "improved": [
+      "What raises team damage: a talent at its highest shows its last step in its box (“9→10 2.31%”: what level 10 adds over 9) instead of a note under the table."
+    ]
+  },
+  {
     "version": "1.101.1",
     "date": "2026-12-19",
     "fixed": [
