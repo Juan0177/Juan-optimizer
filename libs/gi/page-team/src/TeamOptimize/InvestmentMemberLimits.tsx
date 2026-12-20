@@ -22,17 +22,31 @@ export function pullWeaponChoices(characterKey: CharacterKey): WeaponKey[] {
 }
 
 const selectSx = {
-  height: 26,
-  fontSize: 12,
-  '& .MuiSelect-select': { py: 0.25, pl: 1, display: 'flex', gap: 0.5 },
+  height: 30,
+  width: '100%',
+  fontSize: 12.5,
+  '& .MuiSelect-select': {
+    py: 0.25,
+    pl: 1,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 0.75,
+    minWidth: 0,
+  },
+} as const
+
+/** The grid columns of the Options dialog's member rows (and their header) */
+export const limitColumns = {
+  xs: 'minmax(0, 1fr) minmax(0, 1fr)',
+  sm: 'minmax(170px, 1fr) 104px minmax(200px, 260px) 104px',
 } as const
 
 /**
- * A member's limits in the investment comparison (Options): the highest constellation pulled for,
- * the 5★ weapon its refinements are pulled on (its signature unless another is chosen), and the
- * highest refinement
+ * A member's limits in the investment comparison (Options), as three cells of its row: the
+ * highest constellation pulled for, the 5★ weapon its refinements are pulled on (its signature
+ * unless another is chosen) and the highest refinement; "—" where one doesn't apply
  */
-export function InvestmentMemberLimits({
+export function InvestmentLimitCells({
   characterKey,
   baseCons,
   baseSig,
@@ -40,6 +54,7 @@ export function InvestmentMemberLimits({
   withSig,
   weapon,
   cap,
+  disabled,
   onCap,
   onWeapon,
 }: {
@@ -52,6 +67,8 @@ export function InvestmentMemberLimits({
   withSig: boolean
   weapon?: WeaponKey
   cap: InvestmentCap
+  /** Left out of the comparison: shown, not changed */
+  disabled?: boolean
   onCap: (cap: InvestmentCap) => void
   onWeapon: (weapon: WeaponKey | undefined) => void
 }) {
@@ -59,124 +76,145 @@ export function InvestmentMemberLimits({
   const showCons = consAllowed && baseCons < MAX_CONS
   const choices = withSig ? pullWeaponChoices(characterKey) : []
   const showRefinement = !!weapon && baseSig < 5
-  if (!showCons && !choices.length) return null
   const upTo = (from: number, to: number) =>
     Array.from({ length: to - from }, (_, i) => from + i + 1)
+  const none = (
+    <Typography component="span" sx={{ ...type.label, fontSize: 12, pl: 1 }}>
+      —
+    </Typography>
+  )
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 0.75,
-        pl: 3.75,
-        pb: 0.5,
-      }}
-    >
-      <Typography component="span" sx={{ ...type.label, fontSize: 11.5 }}>
-        {t('teamOpt.invest.upTo', 'Up to')}
-      </Typography>
-      {showCons && (
-        <Select
-          size="small"
-          value={cap.cons ?? MAX_CONS}
-          onChange={(e) => onCap({ ...cap, cons: Number(e.target.value) })}
-          inputProps={{
-            'aria-label': t('teamOpt.invest.upToCons', 'Highest constellation'),
-          }}
-          sx={{ ...selectSx, ...numSx }}
-        >
-          {upTo(baseCons, MAX_CONS).map((c) => (
-            <MenuItem key={c} value={c} sx={{ fontSize: 12.5 }}>
-              C{c}
+    <>
+      <Box sx={{ minWidth: 0 }}>
+        {showCons ? (
+          <Select
+            size="small"
+            disabled={disabled}
+            value={cap.cons ?? MAX_CONS}
+            onChange={(e) => onCap({ ...cap, cons: Number(e.target.value) })}
+            inputProps={{
+              'aria-label': t(
+                'teamOpt.invest.upToCons',
+                'Highest constellation'
+              ),
+            }}
+            sx={{ ...selectSx, ...numSx }}
+          >
+            {upTo(baseCons, MAX_CONS).map((c) => (
+              <MenuItem key={c} value={c} sx={{ fontSize: 12.5 }}>
+                {t('teamOpt.invest.upToC', { defaultValue: 'Up to C{{c}}', c })}
+              </MenuItem>
+            ))}
+          </Select>
+        ) : (
+          none
+        )}
+      </Box>
+      {/* (on a phone: under the constellation and refinement limits, the row's whole width) */}
+      <Box
+        sx={{
+          minWidth: 0,
+          gridColumn: { xs: '1 / -1', sm: 'auto' },
+          order: { xs: 1, sm: 0 },
+        }}
+      >
+        {choices.length ? (
+          <Select
+            size="small"
+            disabled={disabled}
+            displayEmpty
+            value={weapon ?? ''}
+            onChange={(e) =>
+              onWeapon((e.target.value as WeaponKey | '') || undefined)
+            }
+            inputProps={{
+              'aria-label': t('teamOpt.invest.pullWeapon', 'Weapon to pull'),
+            }}
+            renderValue={(key) =>
+              key ? (
+                <>
+                  <Box
+                    component="img"
+                    src={weaponAsset(key as WeaponKey, true)}
+                    alt=""
+                    sx={{ width: 20, height: 20, flexShrink: 0 }}
+                  />
+                  <Box
+                    component="span"
+                    sx={{
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <WeaponName weaponKey={key as WeaponKey} />
+                  </Box>
+                </>
+              ) : (
+                t('teamOpt.invest.noWeapon', 'No weapon')
+              )
+            }
+            sx={selectSx}
+            MenuProps={{ slotProps: { paper: { sx: { maxHeight: 360 } } } }}
+          >
+            <MenuItem value="" sx={{ fontSize: 12.5 }}>
+              {t('teamOpt.invest.noWeapon', 'No weapon')}
             </MenuItem>
-          ))}
-        </Select>
-      )}
-      {!!choices.length && (
-        <Select
-          size="small"
-          displayEmpty
-          value={weapon ?? ''}
-          onChange={(e) =>
-            onWeapon((e.target.value as WeaponKey | '') || undefined)
-          }
-          inputProps={{
-            'aria-label': t('teamOpt.invest.pullWeapon', 'Weapon to pull'),
-          }}
-          renderValue={(key) =>
-            key ? (
-              <>
+            {choices.map((key) => (
+              <MenuItem
+                key={key}
+                value={key}
+                sx={{ fontSize: 12.5, gap: 0.75 }}
+              >
                 <Box
                   component="img"
-                  src={weaponAsset(key as WeaponKey, true)}
+                  src={weaponAsset(key, true)}
                   alt=""
-                  sx={{ width: 18, height: 18 }}
+                  sx={{ width: 20, height: 20 }}
                 />
-                <Box
-                  component="span"
-                  sx={{
-                    maxWidth: 120,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  <WeaponName weaponKey={key as WeaponKey} />
-                </Box>
-              </>
-            ) : (
-              t('teamOpt.invest.noWeapon', 'No weapon')
-            )
-          }
-          sx={{ ...selectSx, maxWidth: 176 }}
-          MenuProps={{ slotProps: { paper: { sx: { maxHeight: 320 } } } }}
-        >
-          <MenuItem value="" sx={{ fontSize: 12.5 }}>
-            {t('teamOpt.invest.noWeapon', 'No weapon')}
-          </MenuItem>
-          {choices.map((key) => (
-            <MenuItem key={key} value={key} sx={{ fontSize: 12.5, gap: 0.75 }}>
-              <Box
-                component="img"
-                src={weaponAsset(key, true)}
-                alt=""
-                sx={{ width: 20, height: 20 }}
-              />
-              <WeaponName weaponKey={key} />
-              {key === signatureWeapons[characterKey] && (
-                <Typography
-                  component="span"
-                  sx={{ ...type.label, fontSize: 11, ml: 'auto', pl: 1 }}
-                >
-                  {t('teamOpt.invest.signature', 'Signature')}
-                </Typography>
-              )}
-            </MenuItem>
-          ))}
-        </Select>
-      )}
-      {showRefinement && (
-        <Select
-          size="small"
-          value={cap.refinement ?? 5}
-          onChange={(e) =>
-            onCap({ ...cap, refinement: Number(e.target.value) })
-          }
-          inputProps={{
-            'aria-label': t(
-              'teamOpt.invest.upToRefinement',
-              'Highest refinement'
-            ),
-          }}
-          sx={{ ...selectSx, ...numSx }}
-        >
-          {upTo(baseSig, 5).map((r) => (
-            <MenuItem key={r} value={r} sx={{ fontSize: 12.5 }}>
-              R{r}
-            </MenuItem>
-          ))}
-        </Select>
-      )}
-    </Box>
+                <WeaponName weaponKey={key} />
+                {key === signatureWeapons[characterKey] && (
+                  <Typography
+                    component="span"
+                    sx={{ ...type.label, fontSize: 11, ml: 'auto', pl: 1 }}
+                  >
+                    {t('teamOpt.invest.signature', 'Signature')}
+                  </Typography>
+                )}
+              </MenuItem>
+            ))}
+          </Select>
+        ) : (
+          none
+        )}
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        {showRefinement ? (
+          <Select
+            size="small"
+            disabled={disabled}
+            value={cap.refinement ?? 5}
+            onChange={(e) =>
+              onCap({ ...cap, refinement: Number(e.target.value) })
+            }
+            inputProps={{
+              'aria-label': t(
+                'teamOpt.invest.upToRefinement',
+                'Highest refinement'
+              ),
+            }}
+            sx={{ ...selectSx, ...numSx }}
+          >
+            {upTo(baseSig, 5).map((r) => (
+              <MenuItem key={r} value={r} sx={{ fontSize: 12.5 }}>
+                {t('teamOpt.invest.upToR', { defaultValue: 'Up to R{{r}}', r })}
+              </MenuItem>
+            ))}
+          </Select>
+        ) : (
+          none
+        )}
+      </Box>
+    </>
   )
 }

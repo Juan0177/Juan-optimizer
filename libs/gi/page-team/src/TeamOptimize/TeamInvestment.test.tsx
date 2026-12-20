@@ -263,10 +263,10 @@ describe('TeamInvestment panel', () => {
       fireEvent.mouseDown(screen.getAllByRole('combobox', { name })[index])
       fireEvent.click(screen.getByRole('option', { name: option }))
     }
-    pick('Highest constellation', 0, 'C1')
+    pick('Highest constellation', 0, 'Up to C1')
     pick('Weapon to pull', 1, 'ThunderingPulse')
-    pick('Highest refinement', 1, 'R2')
-    // (the Options popover: the first of the layers open)
+    pick('Highest refinement', 1, 'Up to R2')
+    // (the Options dialog: the first of the layers open)
     fireEvent.keyDown(screen.getAllByRole('presentation')[0], {
       key: 'Escape',
     })
@@ -331,11 +331,9 @@ describe('TeamInvestment panel', () => {
     expect(screen.getAllByText('R1').length).toBeGreaterThan(0)
     expect(screen.getByText('Best +1')).toBeTruthy()
 
-    // Batched Options editing: toggling checkboxes inside popover applies once on Done
+    // Batched Options editing: toggling switches inside the dialog applies once on Done
     fireEvent.click(screen.getByRole('button', { name: 'Options' }))
-    fireEvent.click(
-      screen.getByLabelText('Signature weapons R1–R5 (+1 pull each)')
-    )
+    fireEvent.click(screen.getByLabelText(/5★ weapon refinements/))
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => {
       expect(screen.queryAllByText('R1').length).toBe(0)
