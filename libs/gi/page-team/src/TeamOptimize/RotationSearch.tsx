@@ -94,6 +94,7 @@ import {
 import { kqmRotationId, useRotationSettings } from './rotationStore'
 import { kqmRollGains } from './TeamSensitivity'
 import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
+import { yieldToPage } from './yieldToPage'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
 export interface SearchFight {
@@ -117,7 +118,7 @@ let lastKinds: RotationEditKinds = allRotationEdits
 type SearchMode = 'quick' | 'full'
 let lastMode: SearchMode = 'quick'
 const FULL_MINUTES = 20
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+const pause = yieldToPage
 
 /** Step orders a Quick search plays first, at most (more: its diagnosis orders the steps) */
 const QUICK_ORDERS = 24
@@ -688,6 +689,9 @@ function RotationSearchDialog({
     }
     let confirmTimer: ReturnType<typeof setTimeout> | undefined
     ;(async () => {
+      // (the click shows the search running before its first work)
+      await pause()
+      if (cancelled.current) return
       // (what Energy Recharge costs the builds: a rotation that needs less gains what it frees)
       const prices = await source.prices(pause).catch(() => ({}))
       const erCost = erCostOf(prices)
@@ -1089,7 +1093,6 @@ function RotationSearchDialog({
               <SearchSetup
                 names={names}
                 funded={funded}
-                need={seedScore?.er}
                 opener={openerWords}
                 openerCounted={!!openers?.counted}
                 team={team}

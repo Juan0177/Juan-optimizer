@@ -273,7 +273,6 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
 export function SearchSetup({
   names,
   funded,
-  need,
   opener,
   openerCounted,
   team,
@@ -282,8 +281,6 @@ export function SearchSetup({
 }: {
   names: RotationMember[]
   funded: Partial<Record<CharacterKey, number>>
-  /** What your rotation needs (its replay's Energy Recharge per member) */
-  need?: Partial<Record<CharacterKey, number>>
   opener?: readonly RotationWordStep[]
   /** The opener is counted as the first rotation (else a setup played before them) */
   openerCounted: boolean
@@ -330,31 +327,13 @@ export function SearchSetup({
               >
                 {name}
               </Box>
-              <Typography
-                sx={{
-                  ...type.label,
-                  ...numSx,
-                  color:
-                    (need?.[characterKey] ?? 0) >
-                    (funded[characterKey] ?? Number.POSITIVE_INFINITY)
-                      ? 'warning.main'
-                      : undefined,
-                }}
-              >
-                {[
-                  need?.[characterKey] !== undefined &&
-                    t('teamOpt.search.setupNeed', {
-                      defaultValue: '{{er}}% ER needed',
-                      er: need[characterKey],
-                    }),
-                  funded[characterKey] !== undefined &&
-                    t('teamOpt.search.setupHas', {
-                      defaultValue: 'build {{er}}%',
-                      er: funded[characterKey],
-                    }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || '—'}
+              <Typography sx={{ ...type.label, ...numSx }}>
+                {funded[characterKey] !== undefined
+                  ? t('teamOpt.search.buildEr', {
+                      defaultValue: '{{er}}% Energy Recharge',
+                      er: Math.round(funded[characterKey]),
+                    })
+                  : '—'}
               </Typography>
             </Box>
           </Box>

@@ -255,9 +255,11 @@ export async function teamErPrices(
   const time = teamOpt.rotationTime ?? 20
   const prices: Partial<Record<CharacterKey, ErPrice>> = {}
   if (!(time > 0)) return prices
+  await pause()
   const sensitivity = teamSensitivity(database, teamId, gender, teamOpt, result)
   const { base } = sensitivity
   if (base === undefined) return prices
+  await pause()
   const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const er = sensitivity.rolls.enerRech_ * 100
@@ -268,6 +270,7 @@ export async function teamErPrices(
       ? (teamOptArtValues(art, mainStatAssumptionLevel)['enerRech_'] ?? 0) * 100
       : 0
   }
+  await pause()
   const maxEr = inventoryMaxEr(database, teamId, teamOpt)
   for (const member of sensitivity.members) {
     const key = member.characterKey

@@ -10,6 +10,7 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { kqmRotationEnergyOf, teamCalculator } from './kqmEnergy'
 import { kqmReplayOf } from './useKqmRun'
+import { yieldToPage } from './yieldToPage'
 
 /** A KQM result's team DPS, as the KQM tab shows it */
 export const kqmResultDps = (result: KqmResult) => {
@@ -54,6 +55,9 @@ export async function kqmRotationRun({
   let runTeamOpt = teamOpt
   const kqm = teamOpt.kqm
   if (kqm?.energySource === 'calculator') {
+    // (a replay of its own: the page paints before it and before the run)
+    await yieldToPage()
+    if (isCancelled?.()) return undefined
     const members = teamOptMembers(database, teamId)
     const { energy, rotationTime } = kqmRotationEnergyOf(
       database,
@@ -80,6 +84,8 @@ export async function kqmRotationRun({
         },
       }
   }
+  await yieldToPage()
+  if (isCancelled?.()) return undefined
   return optimizeTeamKqm({
     builders: kqmBuildWorkers,
     database,

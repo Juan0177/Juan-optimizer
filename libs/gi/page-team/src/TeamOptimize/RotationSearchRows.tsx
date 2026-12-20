@@ -33,7 +33,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
-import { RotationChangeTags, useChangeSummary } from './RotationChangeTags'
+import { ChangeTags, useChangeSummary } from './RotationChangeTags'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
 import type { FoundOpener } from './rotationSearchFull'
@@ -385,12 +385,15 @@ export function ErLine({
   names,
   funded,
   team,
+  checked,
 }: {
   er: RotationCandidate['er']
   names: RotationMember[]
   funded: Partial<Record<CharacterKey, number>>
   /** Team optimize's builds (from the inventory), not KQM's */
   team: boolean
+  /** Its builds are its own (they meet its needs): none marked against the run's */
+  checked?: boolean
 }) {
   const { t } = useTranslation('page_team')
   return (
@@ -410,7 +413,7 @@ export function ErLine({
         const need = er[characterKey]
         if (need === undefined) return null
         const has = funded[characterKey] ?? 0
-        const over = need > has
+        const over = !checked && need > has
         const item = (
           <Box
             key={characterKey}
@@ -885,6 +888,7 @@ export const CandidateRow = memo(function CandidateRow({
               names={names}
               funded={funded}
               team={team}
+              checked={checked}
             />
             {clear !== undefined && (
               <span>
@@ -901,15 +905,7 @@ export const CandidateRow = memo(function CandidateRow({
               </span>
             )}
           </Box>
-          {summary.more && (
-            <RotationChangeTags
-              candidate={candidate}
-              steps={steps}
-              yours={seed}
-              yourSteps={seedSteps}
-              names={names}
-            />
-          )}
+          {summary.more && <ChangeTags tags={summary.tags} />}
           {erOver && !running && (
             <Typography sx={{ ...type.label, color: 'warning.main' }}>
               {t(

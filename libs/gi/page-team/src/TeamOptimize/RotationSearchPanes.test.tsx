@@ -84,12 +84,11 @@ describe('the search settings column', () => {
 })
 
 describe('the search setup', () => {
-  it("shows each member's ER need and build, the opener and what the search does", () => {
+  it("shows each member's build ER, the opener and what the search does", () => {
     view(
       <SearchSetup
         names={names}
         funded={{ Furina: 180, Neuvillette: 120 }}
-        need={{ Furina: 160, Neuvillette: 130 }}
         opener={rotationWords('Furina E', names)}
         openerCounted={false}
         team
@@ -97,12 +96,8 @@ describe('the search setup', () => {
         confirmed={3}
       />
     )
-    expect(screen.getByText('160% ER needed · build 180%')).toBeTruthy()
-    // (short of it: marked)
-    const short = screen.getByText('130% ER needed · build 120%')
-    expect(getComputedStyle(short).color).not.toBe(
-      getComputedStyle(screen.getByText('160% ER needed · build 180%')).color
-    )
+    expect(screen.getByText('180% Energy Recharge')).toBeTruthy()
+    expect(screen.getByText('120% Energy Recharge')).toBeTruthy()
     expect(
       screen.getByText('Opener · played before the counted rotations')
     ).toBeTruthy()

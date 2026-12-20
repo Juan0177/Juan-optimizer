@@ -52,6 +52,7 @@ import type { RefObject } from 'react'
 import { kqmExactDps, kqmRotationRun } from './rotationConfirm'
 import { teamRotationEnergy } from './rotationReplay'
 import { initStatus } from './useTeamOptRun'
+import { yieldToPage } from './yieldToPage'
 
 /** The builds a search starts from: the KQM tab's shown result, or Team optimize's team build */
 export type RotationSearchBase =
@@ -355,6 +356,8 @@ export async function teamRotationRun({
   isCancelled: () => boolean
   onAbort?: (abort: (() => void) | undefined) => void
 }): Promise<{ result: TeamOptResult; teamOpt: TeamOpt } | undefined> {
+  // (each replay is a long step of its own: the page paints between them)
+  await yieldToPage()
   if (isCancelled()) return undefined
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
@@ -379,6 +382,8 @@ export async function teamRotationRun({
     rotationTime: played.rotationTime,
   }
   if (teamOpt.energySource !== 'manual') {
+    await yieldToPage()
+    if (isCancelled()) return undefined
     const worked = teamRotationEnergy({
       database,
       teamId,

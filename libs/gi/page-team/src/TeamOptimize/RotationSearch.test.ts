@@ -316,6 +316,8 @@ describe('fullRotationSearch deadline, threads, and abort handling', () => {
         abortFn = fn
       },
     })
+    // (after letting the page paint: the replay before the run is a long step)
+    await vi.waitFor(() => expect(StubWorker.current).toBeDefined())
     const worker = StubWorker.current
     expect(worker.postMessage).toHaveBeenCalledWith(
       expect.objectContaining({
