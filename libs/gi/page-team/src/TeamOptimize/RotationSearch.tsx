@@ -1101,7 +1101,7 @@ function RotationSearchDialog({
                         stage,
                         progress,
                         team,
-                        !!openers?.counted
+                        !!(openers?.counted || openers?.fromLoop)
                       )
                     : checking && confirmed
                       ? t(
@@ -1117,7 +1117,10 @@ function RotationSearchDialog({
                           }
                         )
                       : running && openerRunning
-                        ? openerSearchText(t, !!openers?.counted)
+                        ? openerSearchText(
+                            t,
+                            !!(openers?.counted || openers?.fromLoop)
+                          )
                         : progress && (!running || progress.round > 0)
                           ? running
                             ? t('teamOpt.search.progress', {
