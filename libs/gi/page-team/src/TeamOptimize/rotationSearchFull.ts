@@ -104,6 +104,8 @@ export interface FoundOpener {
   opener: string
   gain: number
   counted: boolean
+  /** Counted where the one written is a setup: using it turns the opener counted */
+  turnsCounted?: boolean
 }
 
 /** An opener search that kept the one written: the openers it played, and whether it is counted */
@@ -152,6 +154,7 @@ export async function fullRotationSearch({
   onConfirmed,
   onThreads,
   onAbort,
+  onOpenerTrying,
 }: {
   database: ArtCharDatabase
   names: RotationMember[]
@@ -171,6 +174,8 @@ export async function fullRotationSearch({
   onConfirmed?: (dps: Record<string, number | null>) => void
   onThreads?: (threads: number) => void
   onAbort?: (abort: (() => void) | undefined) => void
+  /** Each opener its opener search plays, shown while it searches */
+  onOpenerTrying?: (opener: string, score?: RotationScore) => void
 }): Promise<
   RotationSearchResult & {
     /** Each rotation's DPS with its own builds (null: none found) */
@@ -348,6 +353,7 @@ export async function fullRotationSearch({
           constellations: base.setup.constellations,
           deadline: Math.min(searchDeadline, Date.now() + OPENER_MS),
           isCancelled,
+          onTrying: onOpenerTrying,
         }).catch(() => undefined)
         if (opened) played += opened.played
         opener =
@@ -356,7 +362,8 @@ export async function fullRotationSearch({
                 text: top.text,
                 opener: opened.best,
                 gain: opened.gain,
-                counted: openers.counted,
+                counted: opened.bestCounted,
+                turnsCounted: opened.bestCounted && !openers.counted,
               }
             : undefined
         openerKept =

@@ -43,9 +43,21 @@ export type { RotationVerifier } from './rotationVerify'
  * Plays rotations with the search's builds, several at once; `stop` ends it early (the rotations
  * not played yet are undefined); `opener`: played with them instead of the setup's
  */
+/** A rotation just played, as a search shows it: its estimate's gain over the search's start */
+export interface TriedRotation {
+  text: string
+  /** Undefined: it didn't play */
+  gain?: number
+  /** Whether it can be kept (its energy funded, no new warning, the carry kept) */
+  kept: boolean
+}
+
 export type RotationScorer = (
   texts: string[],
-  progress?: (played: number) => void,
+  progress?: (
+    played: number,
+    part?: { texts: string[]; scores: (RotationScore | undefined)[] }
+  ) => void,
   stop?: () => boolean,
   opener?: OpenerPlay
 ) => Promise<(RotationScore | undefined)[]>
@@ -145,7 +157,12 @@ export interface RotationSearchProgress {
   best: RotationCandidate
   /** The best rotations so far, best first (the seed among them until something beats it) */
   top: RotationCandidate[]
+  /** The last rotations played, newest first (at most `RECENT_SHOWN`) */
+  recent?: TriedRotation[]
 }
+
+/** The rotations just played a search's progress lists */
+export const RECENT_SHOWN = 5
 
 export interface RotationSearchResult {
   seed: RotationCandidate
@@ -383,6 +400,8 @@ export async function searchRotations({
   let pool = [start]
   let played = 1
   let round = 0
+  const startEstimate = start.estimate
+  let recent: TriedRotation[] = []
   /**
    * One round: its rotations played, those that fit merged into the pool (of those that play the
    * same, the shortest written) and the best checked; whether it stopped short, and whether its
@@ -391,7 +410,36 @@ export async function searchRotations({
   const playRound = async (stage: RotationSearchStage, texts: string[]) => {
     const bestBefore = candidateRank(pool[0])
     const top = pool.slice(0, KEPT)
-    const progress = (roundPlayed: number) =>
+    /** What the round has found so far that may be kept, shown before its end checks them */
+    const live: RotationCandidate[] = []
+    const liveTop = () => {
+      const merged: RotationCandidate[] = []
+      for (const c of [...top, ...live].sort(byRank))
+        if (!merged.some((m) => samePlay(m, c))) merged.push(c)
+      return merged.slice(0, KEPT)
+    }
+    const progress = (
+      roundPlayed: number,
+      part?: { texts: string[]; scores: (RotationScore | undefined)[] }
+    ) => {
+      if (part) {
+        const tried = part.texts.map((text, i): TriedRotation => {
+          const s = part.scores[i]
+          const ok = !!s && s.dps > 0
+          const kept =
+            ok &&
+            fits(s) &&
+            keepsRole(s) &&
+            s.warnings.every((w) => known.has(w))
+          if (kept) live.push({ text, ...s, estimate: estimate(s) })
+          return {
+            text,
+            gain: ok ? estimate(s) / startEstimate - 1 : undefined,
+            kept,
+          }
+        })
+        recent = [...tried.reverse(), ...recent].slice(0, RECENT_SHOWN)
+      }
       report(
         {
           round,
@@ -399,9 +447,11 @@ export async function searchRotations({
           played: played + roundPlayed,
           roundPlayed,
           roundSize: texts.length,
+          recent,
         },
-        top
+        live.length ? liveTop() : top
       )
+    }
     progress(0)
     const scores = await score(texts, progress, stop)
     const found: RotationCandidate[] = []

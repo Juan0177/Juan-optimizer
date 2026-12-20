@@ -8,6 +8,7 @@ import type {
   RotationSearchProgress,
   RotationSearchResult,
   RotationSearchStage,
+  TriedRotation,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   allRotationEdits,
@@ -20,6 +21,7 @@ import {
   heldWeapons,
   openerPlan,
   plansFirst,
+  RECENT_SHOWN,
   rotationGuard,
   rotationSearchPlayer,
   searchOpeners,
@@ -518,6 +520,33 @@ function RotationSearchDialog({
   const [openerKept, setOpenerKept] = useState<KeptOpener>()
   /** A Quick search's opener search is running */
   const [openerRunning, setOpenerRunning] = useState(false)
+  /** The rotations (or first rotations) just played, newest first, shown while it searches */
+  const [recent, setRecent] = useState<RecentTry[]>([])
+  /** Your rotation's DPS, what a first rotation tried is compared with */
+  const yoursDps = useRef(0)
+  const openerTries = useRef<RecentTry[]>([])
+  const triedAt = useRef(0)
+  const showOpenerTried = useCallback((text: string, score?: RotationScore) => {
+    const played = !!score && score.dps > 0 && yoursDps.current > 0
+    openerTries.current = [
+      {
+        text,
+        gain: played ? score.dps / yoursDps.current - 1 : undefined,
+        kept: played,
+        first: true,
+      },
+      ...openerTries.current,
+    ].slice(0, RECENT_SHOWN)
+    const now = Date.now()
+    if (now - triedAt.current < RECENT_MS) return
+    triedAt.current = now
+    setRecent(openerTries.current)
+  }, [])
+  const showProgress = useCallback((p: RotationSearchProgress) => {
+    yoursDps.current = p.seed.dps
+    setProgress(p)
+    if (p.recent) setRecent(p.recent.map((r) => ({ ...r, first: false })))
+  }, [])
   /**
    * Openers are searched for too, and how they play (`openerPlan`): one is written, the fight
    * starts with no energy, or the rotations are counted from the start
@@ -543,6 +572,8 @@ function RotationSearchDialog({
     cancelled.current = false
     setOpener(undefined)
     setOpenerKept(undefined)
+    setRecent([])
+    openerTries.current = []
     const scoreFight = startFight()
     setResult(undefined)
     setError(undefined)
@@ -577,14 +608,15 @@ function RotationSearchDialog({
         if (p.round === 0) setYours((y) => y ?? p.seed)
         const now = Date.now()
         if (
-          now - shown < 200 &&
+          now - shown < RECENT_MS &&
           p.roundPlayed > 0 &&
           p.roundPlayed < p.roundSize
         )
           return
         shown = now
-        setProgress(p)
+        showProgress(p)
       },
+      onOpenerTrying: showOpenerTried,
     })
       .then((found) => {
         setOpener(found.opener)
@@ -605,6 +637,7 @@ function RotationSearchDialog({
         setRun((r) => r && { ...r, end: Date.now() })
         setRunning(false)
         setStage(undefined)
+        setRecent([])
       })
   }
 
@@ -624,6 +657,8 @@ function RotationSearchDialog({
     setOpener(undefined)
     setOpenerKept(undefined)
     setOpenerRunning(false)
+    setRecent([])
+    openerTries.current = []
     const scoreFight = startFight()
     let player: ReturnType<typeof rotationSearchPlayer>
     try {
@@ -680,13 +715,13 @@ function RotationSearchDialog({
         onProgress: (p) => {
           const now = Date.now()
           if (
-            now - shown < 200 &&
+            now - shown < RECENT_MS &&
             p.roundPlayed > 0 &&
             p.roundPlayed < p.roundSize
           )
             return
           shown = now
-          setProgress(p)
+          showProgress(p)
           setThreads(player.threads())
         },
       })
@@ -708,14 +743,17 @@ function RotationSearchDialog({
           constellations: source.setup.constellations,
           deadline: openerDeadline,
           isCancelled: () => cancelled.current,
+          onTrying: showOpenerTried,
         }).catch(() => undefined)
         setOpenerRunning(false)
+        setRecent([])
         if (opened && opened.gain > 1e-4)
           setOpener({
             text: best.text,
             opener: opened.best,
             gain: opened.gain,
-            counted: openers.counted,
+            counted: opened.bestCounted,
+            turnsCounted: opened.bestCounted && !openers.counted,
           })
         else if (opened)
           setOpenerKept({ counted: openers.counted, played: opened.played })
@@ -788,6 +826,11 @@ function RotationSearchDialog({
     [source]
   )
   const seedWords = useMemo(() => rotationWords(seed, names), [seed, names])
+  const openerWords = useMemo(
+    () =>
+      saved.opener.trim() ? rotationWords(saved.opener, names) : undefined,
+    [saved.opener, names]
+  )
   const seedScore = yours ?? result?.seed ?? progress?.seed
   /** What the rows' estimates are against: the search's own start (a full search's pass's) */
   const rowSeed = (running ? progress?.seed : undefined) ?? seedScore
@@ -872,6 +915,22 @@ function RotationSearchDialog({
               )}
             </Box>
             <RotationView steps={seedWords} />
+            {openerWords && (
+              <Box sx={{ display: 'grid', gap: 0.5 }}>
+                <Typography sx={type.label}>
+                  {openers?.counted
+                    ? t(
+                        'teamOpt.search.yourFirstCounted',
+                        'First rotation (your opener, counted as rotation 1)'
+                      )
+                    : t(
+                        'teamOpt.search.yourSetup',
+                        'Opener (played before the counted rotations)'
+                      )}
+                </Typography>
+                <RotationView steps={openerWords} />
+              </Box>
+            )}
             {seedScore && (
               <Box
                 sx={{
@@ -1103,6 +1162,16 @@ function RotationSearchDialog({
                   )}
                 <Clock run={run} running={running} />
               </Box>
+              {running &&
+                !!recent.length &&
+                !checking &&
+                stage?.phase !== 'builds' && (
+                  <RecentTried
+                    recent={recent}
+                    names={names}
+                    yours={seedWords}
+                  />
+                )}
             </Box>
           )}
           {error && <Alert severity="error">{error}</Alert>}
@@ -1561,17 +1630,23 @@ function YourOpenerFound({
     >
       <Box sx={{ display: 'grid', gap: 0.5, flex: '1 1 320px', minWidth: 0 }}>
         <Typography sx={{ ...type.label, ...numSx }}>
-          {opener.counted
-            ? t('teamOpt.search.firstFoundYours', {
+          {opener.turnsCounted
+            ? t('teamOpt.search.firstFoundYoursTurns', {
                 defaultValue:
-                  'A better first rotation for your rotation (+{{gain}}%), used as your counted opener:',
+                  'A better first rotation for your rotation (+{{gain}}%), counted as rotation 1 (Use turns on Opener counted):',
                 gain: (opener.gain * 100).toFixed(1),
               })
-            : t('teamOpt.search.openerFoundYours', {
-                defaultValue:
-                  'A better opener for your rotation (+{{gain}}%), used with it:',
-                gain: (opener.gain * 100).toFixed(1),
-              })}
+            : opener.counted
+              ? t('teamOpt.search.firstFoundYours', {
+                  defaultValue:
+                    'A better first rotation for your rotation (+{{gain}}%), used as your counted opener:',
+                  gain: (opener.gain * 100).toFixed(1),
+                })
+              : t('teamOpt.search.openerFoundYours', {
+                  defaultValue:
+                    'A better opener for your rotation (+{{gain}}%), used with it:',
+                  gain: (opener.gain * 100).toFixed(1),
+                })}
         </Typography>
         <RotationView steps={steps} />
       </Box>
@@ -1597,13 +1672,99 @@ function YourOpenerFound({
   )
 }
 
+/** A rotation (or first rotation) a search just played: its estimate's gain over yours */
+type RecentTry = TriedRotation & { first: boolean }
+
+/** How often a running search's lists refresh at most (ms) */
+const RECENT_MS = 100
+
+/** The rotations a search just played, newest first: their changes from yours and their gains */
+function RecentTried({
+  recent,
+  names,
+  yours,
+}: {
+  recent: readonly RecentTry[]
+  names: RotationMember[]
+  yours: readonly RotationWordStep[]
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box sx={{ display: 'grid', gap: 0.5, mt: 1 }}>
+      <Typography sx={type.label}>
+        {recent[0]?.first
+          ? t('teamOpt.search.lastTriedFirst', 'Last first rotations tried')
+          : t('teamOpt.search.lastTried', 'Last tried')}
+      </Typography>
+      {recent.map((r, i) => (
+        <RecentRow
+          key={`${i}:${r.text}`}
+          tried={r}
+          names={names}
+          yours={yours}
+        />
+      ))}
+    </Box>
+  )
+}
+
+function RecentRow({
+  tried,
+  names,
+  yours,
+}: {
+  tried: RecentTry
+  names: RotationMember[]
+  yours: readonly RotationWordStep[]
+}) {
+  const { t } = useTranslation('page_team')
+  const steps = useMemo(
+    () => rotationWords(tried.text, names),
+    [tried.text, names]
+  )
+  const { gain, kept } = tried
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+      <Box sx={{ flex: 1, minWidth: 0, opacity: kept ? 0.9 : 0.5 }}>
+        <RotationView
+          steps={steps}
+          from={tried.first ? undefined : yours}
+          oneLine
+        />
+      </Box>
+      <Typography
+        sx={{
+          ...type.label,
+          ...numSx,
+          whiteSpace: 'nowrap',
+          color:
+            gain === undefined || !kept
+              ? 'text.disabled'
+              : gain > 1e-4
+                ? 'success.main'
+                : 'text.secondary',
+        }}
+      >
+        {gain === undefined
+          ? t('teamOpt.search.triedNotPlayed', "didn't play")
+          : !kept
+            ? t('teamOpt.search.triedNotKept', "doesn't fit")
+            : `${gain > 0 ? '+' : ''}${(gain * 100).toFixed(1)}%`}
+      </Typography>
+    </Box>
+  )
+}
+
 function RotationView({
   steps,
   from,
+  oneLine,
 }: {
   steps: readonly RotationWordStep[]
   /** The rotation it is compared with: its words that differ, marked */
   from?: readonly RotationWordStep[]
+  /** On one line, cut at the end (a list that updates as it searches) */
+  oneLine?: boolean
 }) {
   const changed = useMemo(
     () => from && changedWords(steps, from),
@@ -1613,7 +1774,8 @@ function RotationView({
     <Box
       sx={{
         display: 'flex',
-        flexWrap: 'wrap',
+        flexWrap: oneLine ? 'nowrap' : 'wrap',
+        overflow: oneLine ? 'hidden' : undefined,
         alignItems: 'center',
         columnGap: 0.75,
         rowGap: 0.5,
@@ -1940,17 +2102,23 @@ const CandidateRow = memo(function CandidateRow({
         {openerSteps && opener && (
           <Box sx={{ display: 'grid', gap: 0.5 }}>
             <Typography sx={{ ...type.label, ...numSx }}>
-              {opener.counted
-                ? t('teamOpt.search.firstFound', {
+              {opener.turnsCounted
+                ? t('teamOpt.search.firstFoundTurns', {
                     defaultValue:
-                      'A better first rotation for it (+{{gain}}%), used as your counted opener:',
+                      'A better first rotation for it (+{{gain}}%), counted as rotation 1 (Use turns on Opener counted):',
                     gain: (opener.gain * 100).toFixed(1),
                   })
-                : t('teamOpt.search.openerFound', {
-                    defaultValue:
-                      'A better opener for it (+{{gain}}%), used with it:',
-                    gain: (opener.gain * 100).toFixed(1),
-                  })}
+                : opener.counted
+                  ? t('teamOpt.search.firstFound', {
+                      defaultValue:
+                        'A better first rotation for it (+{{gain}}%), used as your counted opener:',
+                      gain: (opener.gain * 100).toFixed(1),
+                    })
+                  : t('teamOpt.search.openerFound', {
+                      defaultValue:
+                        'A better opener for it (+{{gain}}%), used with it:',
+                      gain: (opener.gain * 100).toFixed(1),
+                    })}
             </Typography>
             <RotationView steps={openerSteps} />
           </Box>

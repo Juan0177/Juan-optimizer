@@ -364,7 +364,7 @@ export function rotationSearchPlayer(
               scores[at + i] = s
             })
             played += part.length
-            progress?.(played)
+            progress?.(played, { texts: part, scores: got })
             resolve()
           }
           const run: Run = {
