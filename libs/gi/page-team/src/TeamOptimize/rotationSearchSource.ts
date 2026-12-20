@@ -3,6 +3,7 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import { backgroundTeamReplay } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ErPrice,
   RotationSearchSetup,
@@ -38,7 +39,6 @@ import {
   teamBurstEvery,
   teamOptExtraBuffs,
   teamOptMembers,
-  writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
@@ -362,7 +362,8 @@ export async function teamRotationRun({
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const own = simTeamOf(members, database)
-  const played = writtenTeamReplay({
+  // (in the replay worker, off the page, where there is one)
+  const player = backgroundTeamReplay({
     database,
     teamId,
     members,
@@ -371,10 +372,16 @@ export async function teamRotationRun({
     teamOpt,
     text,
     ...saved,
-  })?.({
-    gear: teamOptRunGear(database, teamId, teamOpt, own.gear),
-    overrides: {},
   })
+  let played: Awaited<ReturnType<NonNullable<typeof player.replay>>> | undefined
+  try {
+    played = await player.replay?.({
+      gear: teamOptRunGear(database, teamId, teamOpt, own.gear),
+      overrides: {},
+    })
+  } finally {
+    player.close()
+  }
   if (!played?.rotationTime || isCancelled()) return undefined
   const nextTeamOpt: TeamOpt = {
     ...teamOpt,

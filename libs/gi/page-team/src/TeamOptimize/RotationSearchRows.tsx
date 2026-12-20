@@ -270,7 +270,7 @@ function RecentRow({
           ? t('teamOpt.search.triedNotPlayed', "didn't play")
           : !kept
             ? t('teamOpt.search.triedNotKept', "doesn't fit")
-            : `${gain > 0 ? '+' : ''}${(gain * 100).toFixed(1)}%`}
+            : `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain * 100).toFixed(1)}%`}
       </Typography>
     </Box>
   )

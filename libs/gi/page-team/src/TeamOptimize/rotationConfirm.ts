@@ -8,9 +8,8 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
-import { kqmRotationEnergyOf, teamCalculator } from './kqmEnergy'
-import { kqmReplayOf } from './useKqmRun'
-import { yieldToPage } from './yieldToPage'
+import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
+import { kqmBackgroundReplayOf } from './useKqmRun'
 
 /** A KQM result's team DPS, as the KQM tab shows it */
 export const kqmResultDps = (result: KqmResult) => {
@@ -56,12 +55,10 @@ export async function kqmRotationRun({
 }): Promise<KqmResult | undefined> {
   let runTeamOpt = teamOpt
   const kqm = teamOpt.kqm
+  // (the replays in the replay worker, as the KQM tab's own run plays them: the page keeps drawing)
   if (kqm?.energySource === 'calculator') {
-    // (a replay of its own: the page paints before it and before the run)
-    await yieldToPage()
-    if (isCancelled?.()) return undefined
     const members = teamOptMembers(database, teamId)
-    const { energy, rotationTime } = kqmRotationEnergyOf(
+    const { energy, rotationTime } = await kqmRotationEnergyInBackground(
       database,
       gender,
       i18n,
@@ -69,7 +66,8 @@ export async function kqmRotationRun({
       teamOpt,
       members,
       text
-    )
+    ).result
+    if (isCancelled?.()) return undefined
     if (energy)
       runTeamOpt = {
         ...teamOpt,
@@ -86,16 +84,27 @@ export async function kqmRotationRun({
         },
       }
   }
-  await yieldToPage()
-  if (isCancelled?.()) return undefined
-  return optimizeTeamKqm({
-    builders: kqmBuildWorkers,
+  const player = kqmBackgroundReplayOf(
     database,
-    teamId,
     gender,
-    teamOpt: runTeamOpt,
-    replay: kqmReplayOf(database, gender, i18n, teamId, runTeamOpt, text),
-    attackStates,
-    isCancelled,
-  })
+    i18n,
+    teamId,
+    runTeamOpt,
+    text,
+    true
+  )
+  try {
+    return await optimizeTeamKqm({
+      builders: kqmBuildWorkers,
+      database,
+      teamId,
+      gender,
+      teamOpt: runTeamOpt,
+      replay: player?.replay,
+      attackStates,
+      isCancelled,
+    })
+  } finally {
+    player?.close()
+  }
 }
