@@ -43,6 +43,7 @@ import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
+import StopCircleOutlinedIcon from '@mui/icons-material/StopCircleOutlined'
 import {
   Alert,
   alpha,
@@ -1155,11 +1156,16 @@ function RotationSearchDialog({
                           }}
                         />
                       ) : (
-                        ended && (
+                        ended &&
+                        (ended === 'cancelled' ? (
+                          <StopCircleOutlinedIcon
+                            sx={{ fontSize: 16, color: 'text.secondary' }}
+                          />
+                        ) : (
                           <CheckCircleRoundedIcon
                             sx={{ fontSize: 16, color: 'success.main' }}
                           />
-                        )
+                        ))
                       )}
                       <Box
                         component="span"

@@ -162,7 +162,7 @@ export function kqmSearchSource(args: {
         er?.value ?? 0,
       ])
     ),
-    dps: kqmExactDps(result),
+    dps: kqmExactDps(result, teamOpt.rotationTime),
     manualEr,
     prices: (pause) => {
       if (manualEr) return Promise.resolve({})

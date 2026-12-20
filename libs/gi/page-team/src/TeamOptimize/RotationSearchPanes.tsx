@@ -365,19 +365,31 @@ export function SearchSetup({
           borderTop: hairline,
         }}
       >
-        {team
-          ? t('teamOpt.search.setupTeamHow', {
-              defaultValue:
-                'The last build run scored {{dps}} DPS. The search replays changes on these builds, then finds builds from your inventory for the best {{count}}.',
-              dps: formatDamage(runDps, true),
-              count: confirmed,
-            })
-          : t('teamOpt.search.setupKqmHow', {
-              defaultValue:
-                'The KQM run scored {{dps}} DPS. The search replays changes on these builds, then makes KQM builds for the best {{count}}.',
-              dps: formatDamage(runDps, true),
-              count: confirmed,
-            })}
+        {!(runDps > 0)
+          ? team
+            ? t(
+                'teamOpt.search.setupTeamHowNoDps',
+                'The search replays changes on these builds, then finds builds from your inventory for the best {{count}}.',
+                { count: confirmed }
+              )
+            : t(
+                'teamOpt.search.setupKqmHowNoDps',
+                'The search replays changes on these builds, then makes KQM builds for the best {{count}}.',
+                { count: confirmed }
+              )
+          : team
+            ? t('teamOpt.search.setupTeamHow', {
+                defaultValue:
+                  'The last build run scored {{dps}} DPS. The search replays changes on these builds, then finds builds from your inventory for the best {{count}}.',
+                dps: formatDamage(runDps, true),
+                count: confirmed,
+              })
+            : t('teamOpt.search.setupKqmHow', {
+                defaultValue:
+                  'The KQM run scored {{dps}} DPS. The search replays changes on these builds, then makes KQM builds for the best {{count}}.',
+                dps: formatDamage(runDps, true),
+                count: confirmed,
+              })}
       </Typography>
     </Box>
   )
