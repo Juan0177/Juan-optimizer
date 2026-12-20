@@ -21,8 +21,10 @@ import { useRotationWriter } from './RotationWriter'
 import { applySavedRotation, simTeamFor } from './rotationReplay'
 import {
   manualAttacksKey,
+  openerKey,
   rotationIdOf,
   setWrittenRotation,
+  storageKey,
   writeStored,
   writtenRotationOf,
 } from './rotationStore'
@@ -272,3 +274,52 @@ it.each([
   expect(result.current.pending).toBe(false)
   expect(result.current.energy).toBeUndefined()
 })
+
+it("offers the other tab's rotation while nothing is written, and copies it in", async () => {
+  const i18n = createInstance()
+  await i18n.init({
+    lng: 'en',
+    resources: {
+      en: { charNames_gen: Object.fromEntries(keys.map((k) => [k, k])) },
+    },
+  })
+  const { members, teamId, database } = replayTeam(keys, text)
+  const kqmRid = rotationIdOf(teamId, true)
+  writeStored(database, storageKey(kqmRid), text)
+  writeStored(database, openerKey(kqmRid), opener)
+  function Editor() {
+    const [, setTeamOpt] = useTeamOpt(teamId)
+    const writer = useRotationWriter({ teamId, members, setTeamOpt })
+    return (
+      <>
+        <button type="button" onClick={writer.openWriter}>
+          Open writer
+        </button>
+        {writer.element}
+      </>
+    )
+  }
+  render(
+    <DatabaseContext.Provider
+      value={{ database, databases: [database], setDatabase: vi.fn() }}
+    >
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+          <Editor />
+        </ThemeProvider>
+      </I18nextProvider>
+    </DatabaseContext.Provider>
+  )
+  fireEvent.click(screen.getByText('Open writer'))
+  const copy = await screen.findByRole('button', {
+    name: 'Copy from KQM Theorycrafting',
+  })
+  fireEvent.click(copy)
+  const input = screen.getByRole('textbox', {
+    name: 'Rotation',
+  }) as HTMLTextAreaElement
+  await waitFor(() => expect(input.value).toBe(text))
+  expect(
+    screen.queryByRole('button', { name: 'Copy from KQM Theorycrafting' })
+  ).toBeNull()
+}, 60_000)
