@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.102.0",
+    "date": "2026-12-20",
+    "new": [
+      "Search rotations shows the last rotations it tried as it plays them, each with how it compares with yours, and better rotations appear as soon as they're found instead of at the end of each round."
+    ],
+    "fixed": [
+      "Search rotations with First N rotations now also optimizes the first rotation: it tries whole first rotations from a short opener, shows your opener in the dialog, and says what it found for the first rotation even when yours is already the best."
+    ]
+  },
+  {
     "version": "1.101.2",
     "date": "2026-12-19",
     "improved": [

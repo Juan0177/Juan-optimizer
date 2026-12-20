@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.102.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.102.0) (2026-12-20)
+
+### New
+
+- Search rotations shows the last rotations it tried as it plays them, each with how it compares with yours, and better rotations appear as soon as they're found instead of at the end of each round.
+
+### Fixed
+
+- Search rotations with First N rotations now also optimizes the first rotation: it tries whole first rotations from a short opener, shows your opener in the dialog, and says what it found for the first rotation even when yours is already the best.
+
 ## [v1.101.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.2) (2026-12-19)
 
 ### Improved
