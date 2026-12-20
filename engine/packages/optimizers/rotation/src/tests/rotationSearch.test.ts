@@ -37,6 +37,7 @@ import {
 import type { RotationScore, RotationSearchProgress } from '../rotationSearch'
 import {
   candidateRank,
+  RECENT_SHOWN,
   energyFits,
   type RotationScorer,
   searchRotations,
@@ -404,6 +405,39 @@ describe('the hill climb', () => {
       )
     }
     expect(reports.at(-1)?.best).toBe(result.best[0])
+  })
+  it('lists the last rotations played, newest first, with their gain over its start', async () => {
+    // (a scorer that reports each rotation as it plays, as the worker pool does in its runs)
+    const played: string[] = []
+    const reports: RotationSearchProgress[] = []
+    const result = await searchRotations({
+      seed: 'Furina E Q -> Neuvillette Q E N1 CA',
+      members,
+      score: async (texts, progress) => {
+        const scores = await score(texts)
+        texts.forEach((t, i) => {
+          played.push(t)
+          progress?.(i + 1, { texts: [t], scores: [scores[i]] })
+        })
+        return scores
+      },
+      deadline: Date.now() + 60_000,
+      onProgress: (p) => reports.push(p),
+    })
+    const last = reports.filter((p) => p.recent?.length).at(-1)!
+    expect(last.recent!.length).toBe(RECENT_SHOWN)
+    expect(last.recent!.map((r) => r.text)).toEqual(
+      played.slice(-RECENT_SHOWN).reverse()
+    )
+    for (const r of last.recent!) expect(Number.isFinite(r.gain)).toBe(true)
+    // (a better rotation shows as soon as it is played, before its round ends)
+    const firstBetter = reports.findIndex(
+      (p) => p.round > 0 && p.best.estimate > result.seed.estimate
+    )
+    expect(firstBetter).toBeGreaterThan(-1)
+    expect(reports[firstBetter].roundPlayed).toBeLessThan(
+      reports[firstBetter].roundSize
+    )
   })
   it('measures from a reference: searches from different starts compare', async () => {
     const reference: RotationScore = {

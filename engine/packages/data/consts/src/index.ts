@@ -14,6 +14,7 @@ export type {
 export {
   allArtifactRarityKeys,
   allArtifactSetKeys,
+  allArtifactSetKeysByRelease,
   allArtifactSlotKeys,
   allKqmStandardKeys,
   allMainStatKeys,

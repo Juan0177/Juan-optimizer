@@ -22,6 +22,7 @@ export {
 } from './common.js'
 export type { ExclusionMasks, GPUSetRulesOverride } from './GOSolver/index.js'
 export {
+  buildAllowed,
   exclusionMasks,
   GOSolver,
   GPUSolver,

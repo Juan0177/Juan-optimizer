@@ -104,6 +104,14 @@ export interface FoundOpener {
   opener: string
   gain: number
   counted: boolean
+  /** Counted where the one written is a setup: using it turns the opener counted */
+  turnsCounted?: boolean
+}
+
+/** An opener search that kept the one written: the openers it played, and whether it is counted */
+export interface KeptOpener {
+  counted: boolean
+  played: number
 }
 
 /** The most a full search's pass searches its best rotation's opener for (ms) */
@@ -113,7 +121,7 @@ const OPENER_MS = 60_000
 export interface FullSearchStage {
   /** Its search with the builds of the best so far (1: the tab's run's) */
   pass: number
-  phase: 'prices' | 'starts' | 'search' | 'builds'
+  phase: 'prices' | 'starts' | 'search' | 'opener' | 'builds'
   /** Of the builds being found */
   done?: number
   total?: number
@@ -146,6 +154,7 @@ export async function fullRotationSearch({
   onConfirmed,
   onThreads,
   onAbort,
+  onOpenerTrying,
 }: {
   database: ArtCharDatabase
   names: RotationMember[]
@@ -165,6 +174,8 @@ export async function fullRotationSearch({
   onConfirmed?: (dps: Record<string, number | null>) => void
   onThreads?: (threads: number) => void
   onAbort?: (abort: (() => void) | undefined) => void
+  /** Each opener its opener search plays, shown while it searches */
+  onOpenerTrying?: (opener: string, score?: RotationScore) => void
 }): Promise<
   RotationSearchResult & {
     /** Each rotation's DPS with its own builds (null: none found) */
@@ -173,6 +184,8 @@ export async function fullRotationSearch({
     from: RotationCandidate
     /** The opener found for the last pass's best rotation, when better than the one written */
     opener?: FoundOpener
+    /** The opener searched for the last pass's best rotation when none beat the one written */
+    openerKept?: KeptOpener
   }
 > {
   const runDps = source.dps
@@ -198,6 +211,7 @@ export async function fullRotationSearch({
   /** What the last pass's estimates are against: the rotation it searched from, with its builds */
   let lastFrom: RotationCandidate | undefined
   let opener: FoundOpener | undefined
+  let openerKept: KeptOpener | undefined
   let played = 0
   let rounds = 0
   let ended: RotationSearchResult['ended'] = 'converged'
@@ -326,6 +340,7 @@ export async function fullRotationSearch({
         ended = search.ended
       const [top] = distinct(search.best)
       if (openers && top && !stopSearch()) {
+        onStage?.({ pass, phase: 'opener' })
         const opened = await searchOpeners({
           text: top.text,
           opener: base.setup.opener,
@@ -338,6 +353,7 @@ export async function fullRotationSearch({
           constellations: base.setup.constellations,
           deadline: Math.min(searchDeadline, Date.now() + OPENER_MS),
           isCancelled,
+          onTrying: onOpenerTrying,
         }).catch(() => undefined)
         if (opened) played += opened.played
         opener =
@@ -346,8 +362,13 @@ export async function fullRotationSearch({
                 text: top.text,
                 opener: opened.best,
                 gain: opened.gain,
-                counted: openers.counted,
+                counted: opened.bestCounted,
+                turnsCounted: opened.bestCounted && !openers.counted,
               }
+            : undefined
+        openerKept =
+          opened && !opener
+            ? { counted: openers.counted, played: opened.played }
             : undefined
       }
     } finally {
@@ -447,5 +468,6 @@ export async function fullRotationSearch({
     confirmed,
     from: lastFrom ?? yours,
     ...(opener && { opener }),
+    ...(openerKept && { openerKept }),
   }
 }

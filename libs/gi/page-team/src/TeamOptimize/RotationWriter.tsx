@@ -56,6 +56,7 @@ import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
+import SyncAltRoundedIcon from '@mui/icons-material/SyncAltRounded'
 import TuneIcon from '@mui/icons-material/Tune'
 import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
 import type { Theme } from '@mui/material'
@@ -144,6 +145,7 @@ import {
   rotationIdOf,
   saveDrafts,
   scopeAttacks,
+  storageKey,
   timingKey,
   useAppliedRotation,
   useRotationSettings,
@@ -766,6 +768,10 @@ function WriterModal({
   // (what was typed is saved with the team once the writer closes)
   useEffect(() => saveDrafts, [])
   const savedOpener = useStored(openerKey(rid)) ?? ''
+  // (the other tab's written rotation: offered while nothing is written here)
+  const otherRid = rotationIdOf(teamId, !kqm)
+  const otherText = useStored(storageKey(otherRid)) ?? ''
+  const otherOpener = useStored(openerKey(otherRid)) ?? ''
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const openerRef = useRef<HTMLTextAreaElement | null>(null)
   const deferred = useSettled(text)
@@ -1626,6 +1632,30 @@ function WriterModal({
                               setOpenerShown(false)
                             }}
                           />
+                          {!text.trim() &&
+                            !openerText.trim() &&
+                            !!otherText.trim() && (
+                              <Button
+                                size="small"
+                                color="inherit"
+                                startIcon={<SyncAltRoundedIcon />}
+                                onClick={() => {
+                                  setText(otherText)
+                                  setOpenerText(otherOpener)
+                                  setOpenerShown(!!otherOpener.trim())
+                                }}
+                              >
+                                {kqm
+                                  ? t(
+                                      'teamOpt.kqm.copyRotation',
+                                      'Copy from Team optimize'
+                                    )
+                                  : t(
+                                      'teamOpt.copyKqmRotation',
+                                      'Copy from KQM Theorycrafting'
+                                    )}
+                              </Button>
+                            )}
                         </ToolbarGroup>
                         {searchButton && (
                           <ToolbarGroup

@@ -82,10 +82,28 @@ export function kqmRollGains(
   )
 }
 
-/** KQM's builds are at level 90: only the levels above it are offered */
+/**
+ * The levels offered: 90 while a member is below it (KQM's builds are at level 90: only the
+ * levels above it)
+ */
 const KQM_LEVEL = 90
-const levelsFor = (kqm: boolean) =>
-  sensitivityLevels.filter((level) => !kqm || level > KQM_LEVEL)
+export const levelsFor = (kqm: boolean, levels: readonly number[]) =>
+  sensitivityLevels.filter((level) =>
+    kqm
+      ? level > KQM_LEVEL
+      : level !== KQM_LEVEL || levels.some((l) => l < KQM_LEVEL)
+  )
+
+/** A member's level, as its build has it */
+const levelOfMember = (
+  database: ReturnType<typeof useDatabase>,
+  member: TeamOptMember
+) =>
+  (member.isTc
+    ? database.buildTcs.get(member.loadoutDatum.buildTcId)?.character?.level
+    : undefined) ??
+  database.chars.get(member.characterKey)?.level ??
+  KQM_LEVEL
 
 /** Runs `fn` when the page is idle (a timeout where idle callbacks are missing) */
 function whenIdle(fn: () => void): () => void {
@@ -208,7 +226,9 @@ function useTeamSensitivity(
       cells[job.member] = row
       computed = true
     }
-    const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
+    const teamMembers = teamOptMembers(database, teamId)
+    const members = teamMembers.map((m) => m.characterKey)
+    const levels = teamMembers.map((m) => levelOfMember(database, m))
     // the cells still to compute: KQM's rolls one at a time (each evaluates the team's formula),
     // the inventory's together (one compiled problem for them)
     const jobs: SensitivityJob[] = [
@@ -235,7 +255,7 @@ function useTeamSensitivity(
           .map((talent) => ({ member, talent }))
       ),
       ...members.flatMap((member) =>
-        levelsFor(!!kqm)
+        levelsFor(!!kqm, levels)
           .filter((level) => !has(member, `level:${level}`))
           .map((level) => ({ member, level }))
       ),
@@ -334,7 +354,9 @@ export function TeamSensitivity({
 }) {
   const { t } = useTranslation(['page_team', 'statKey_gen'])
   const { gender } = useDBMeta()
+  const database = useDatabase()
   const kqm = 'kqm' in result
+  const levels = members.map((m) => levelOfMember(database, m))
   const { cells, done } = useTeamSensitivity(
     teamId,
     teamOpt,
@@ -366,7 +388,7 @@ export function TeamSensitivity({
     },
     {
       label: t('teamOpt.sens.levels', 'Level'),
-      rows: levelsFor(kqm).map((level) => ({
+      rows: levelsFor(kqm, levels).map((level) => ({
         id: `level:${level}` as const,
         label: t('teamOpt.sens.level', {
           defaultValue: 'Level {{level}}',
@@ -658,12 +680,13 @@ export function TeamSensitivity({
                     >
                       {row.label}
                     </Box>
-                    {members.map(({ characterKey }) => (
+                    {members.map(({ characterKey }, i) => (
                       <SensitivityCell
                         key={characterKey}
                         value={cells[characterKey]?.[row.id]}
                         last={lastOf(cells, characterKey, row.id)}
                         level={levelOf(cells, characterKey, row.id)}
+                        current={!kqm && row.id === `level:${levels[i]}`}
                         max={max}
                         highlight={top.has(`${characterKey}|${row.id}`)}
                       />
@@ -759,6 +782,7 @@ function SensitivityCell({
   value,
   last,
   level,
+  current = false,
   max,
   highlight,
 }: {
@@ -767,6 +791,8 @@ function SensitivityCell({
   /** A talent at its highest: what its last level adds, and that level */
   last?: number
   level?: number
+  /** A level row at the member's own level */
+  current?: boolean
   max: number
   highlight: boolean
 }) {
@@ -860,7 +886,11 @@ function SensitivityCell({
         ) : value === null ? (
           t('teamOpt.sens.max', 'max')
         ) : zero ? (
-          '–'
+          current ? (
+            t('teamOpt.sens.now', 'now')
+          ) : (
+            '–'
+          )
         ) : (
           formatChange(value)
         )}

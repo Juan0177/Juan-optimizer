@@ -72,6 +72,39 @@ const WeaponDetails = lazy(() =>
  * constellation), with its weapon and artifact sets on one row beneath and its main stats under
  * that. The loadout and build are in the tile's tooltip.
  */
+const compact = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumSignificantDigits: 3,
+})
+/** 277,552 → 278K */
+const compactDps = (dps: number) => compact.format(dps)
+
+const sameMembers = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && [...a].sort().join() === [...b].sort().join()
+
+/**
+ * A team's DPS as its last Team optimize result and its last KQM run found it, each while the
+ * team still has the members it ran with (a run without a rotation's length: none)
+ */
+export function teamDps(
+  database: ReturnType<typeof useDatabase>,
+  teamId: string,
+  members: readonly string[]
+): { teamOpt?: number; kqm?: number } {
+  const dpsOf = (
+    summary:
+      | { total: number; rotationTime?: number; members: readonly string[] }
+      | undefined
+  ) =>
+    summary?.rotationTime && sameMembers(summary.members, members)
+      ? summary.total / summary.rotationTime
+      : undefined
+  return {
+    teamOpt: dpsOf(database.teamOptResults.getSummary(teamId)),
+    kqm: dpsOf(database.teamKqmResults.getSummary(teamId)),
+  }
+}
+
 export function TeamCard({
   teamId,
   onClick,
@@ -97,6 +130,7 @@ export function TeamCard({
   const parentTeam = team.versionOf
     ? database.teams.get(team.versionOf)
     : undefined
+  const dps = teamDps(database, teamId, memberKeys)
   const versionCount = !parentTeam
     ? database.teams.keys.filter(
         (id) => id !== teamId && database.teams.get(id)?.versionOf === teamId
@@ -236,6 +270,52 @@ export function TeamCard({
               </Tooltip>
             )}
           </Box>
+          {(dps.teamOpt !== undefined || dps.kqm !== undefined) && (
+            <Typography
+              component="span"
+              data-team-dps=""
+              sx={{
+                fontSize: '0.8125rem',
+                color: 'text.secondary',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {dps.teamOpt !== undefined && (
+                <Tooltip
+                  title={t(
+                    'page_teams:card.teamOptDps',
+                    'Team optimize’s last result'
+                  )}
+                >
+                  <Box
+                    component="span"
+                    sx={{ color: 'text.primary', fontWeight: 600 }}
+                  >
+                    {t('page_teams:card.dps', {
+                      defaultValue: '{{dps}} DPS',
+                      dps: compactDps(dps.teamOpt),
+                    })}
+                  </Box>
+                </Tooltip>
+              )}
+              {dps.teamOpt !== undefined && dps.kqm !== undefined && ' · '}
+              {dps.kqm !== undefined && (
+                <Tooltip
+                  title={t(
+                    'page_teams:card.kqmDps',
+                    'KQM Theorycrafting’s last run'
+                  )}
+                >
+                  <span>
+                    {t('page_teams:card.kqm', {
+                      defaultValue: 'KQM {{dps}}',
+                      dps: compactDps(dps.kqm),
+                    })}
+                  </span>
+                </Tooltip>
+              )}
+            </Typography>
+          )}
           {!!description && (
             <Typography
               component="span"

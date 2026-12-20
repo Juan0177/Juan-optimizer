@@ -194,6 +194,7 @@
       "anySet": "Qualsiasi set",
       "effects": "Effetti dei set",
       "effectsNone": "Nessuno attivo",
+      "forced": "Ogni build indossa 4 pezzi di {{name}}",
       "effectsOn_one": "{{count}} attivo",
       "effectsOn_other": "{{count}} attivi",
       "fourPc": "4 pezzi",
@@ -401,7 +402,14 @@
     "unreachable": "Irraggiungibili con i manufatti che questa ricerca può usare:",
     "noneMeet": "{{checked}} combinazioni verificate · nessuna rispetta insieme i requisiti dei set di manufatti e delle statistiche",
     "noneCheckable": "Nessuna combinazione può rispettare i requisiti dei set di manufatti e delle statistiche, quindi non ne è stata verificata nessuna",
-    "editConstraints": "Modifica i requisiti"
+    "editConstraints": "Modifica i requisiti",
+    "equippedBest": "La build equipaggiata è già la migliore per questo obiettivo",
+    "equippedHigher": "La build equipaggiata rende il {{more}}% in più, ma queste impostazioni la escludono:",
+    "equippedLeftOut": "La build equipaggiata rende altrettanto, ma queste impostazioni la escludono:",
+    "equippedMisses": "non raggiunge",
+    "equippedOutside_one": "{{count}} dei suoi manufatti è escluso o filtrato (statistica principale, livello)",
+    "equippedOutside_other": "{{count}} dei suoi manufatti sono esclusi o filtrati (statistica principale, livello)",
+    "equippedSets": "i suoi set vanno contro le regole dei set"
   },
   "statValuePlaceholder": "Valore",
   "noArtifactsBadge": "Nessun manufatto tuo",

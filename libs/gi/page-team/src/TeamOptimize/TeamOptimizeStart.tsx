@@ -7,6 +7,7 @@ import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import SyncAltRoundedIcon from '@mui/icons-material/SyncAltRounded'
 import { alpha, Box, ButtonBase, Tooltip, Typography } from '@mui/material'
 import { type ReactNode, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,7 +48,7 @@ const PREVIEW_HEIGHT = { xs: 92, sm: 112 }
  * of what it gives (a written line of the team's actions; the members' attack rows). Writing opens
  * the writer; adding attacks shows the members' attack lists (remembered). Under them, the built-in
  * templates for the team's main DPS (one opens in the writer). `onGcsim`: the writer, importing a
- * gcsim config. `footer`: Import.
+ * gcsim config. `copy`: the other tab's rotation, when it has one. `footer`: Import.
  */
 export function TeamOptimizeStart({
   members,
@@ -56,6 +57,7 @@ export function TeamOptimizeStart({
   onStarter,
   onManual,
   onGcsim,
+  copy,
   footer,
   disabled,
 }: {
@@ -65,6 +67,8 @@ export function TeamOptimizeStart({
   onStarter: () => void
   onManual: () => void
   onGcsim?: () => void
+  /** The other tab's rotation, copied here */
+  copy?: { label: string; tip: string; onClick: () => void }
   footer?: ReactNode
   disabled?: boolean
 }) {
@@ -117,6 +121,7 @@ export function TeamOptimizeStart({
           <AttackRows members={members} />
         </Tile>
       </Box>
+      {copy && <CopyStrip {...copy} disabled={disabled} />}
       {onGcsim && <GcsimStrip onClick={onGcsim} disabled={disabled} />}
       {!disabled && (
         <TemplateCards
@@ -410,6 +415,84 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
 }
 
 /** A gcsim config to start from: the writer, its gcsim import open (gcsim's mascot and blue) */
+/** The other tab's rotation, copied into this one (a strip like gcsim's, in the page's own tones) */
+function CopyStrip({
+  label,
+  tip,
+  onClick,
+  disabled,
+}: {
+  label: string
+  tip: string
+  onClick: () => void
+  disabled?: boolean
+}) {
+  return (
+    <ButtonBase
+      onClick={onClick}
+      disabled={disabled}
+      focusRipple
+      sx={{
+        ...quickSx,
+        ...focusSx,
+        ...pressSx,
+        ...riseInSx(120),
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.5,
+        width: '100%',
+        maxWidth: 620,
+        mt: 1.5,
+        px: { xs: 1.5, sm: 2 },
+        py: 1.25,
+        textAlign: 'left',
+        borderRadius: tokens.radius.inset,
+        bgcolor: alpha(giTokens.parchment, 0.04),
+        border: `1px solid ${hairline}`,
+        '&:hover': {
+          bgcolor: alpha(giTokens.parchment, 0.08),
+          borderColor: giTokens.hairlineStrong,
+        },
+        [finePointer]: {
+          '&:hover .tile-arrow': { transform: 'translateX(4px)' },
+        },
+        '&.Mui-disabled': { opacity: 0.5 },
+      }}
+    >
+      <Box
+        aria-hidden
+        sx={{
+          display: 'grid',
+          placeItems: 'center',
+          width: 36,
+          height: 36,
+          flexShrink: 0,
+          borderRadius: '50%',
+          bgcolor: alpha(giTokens.parchment, 0.08),
+          color: 'text.secondary',
+        }}
+      >
+        <SyncAltRoundedIcon sx={{ fontSize: 20 }} />
+      </Box>
+      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 650 }}>{label}</Typography>
+        <Typography sx={{ ...type.label, fontSize: 12, mt: 0.25 }}>
+          {tip}
+        </Typography>
+      </Box>
+      <ArrowForwardRoundedIcon
+        className="tile-arrow"
+        sx={{
+          fontSize: 20,
+          color: 'text.secondary',
+          flexShrink: 0,
+          transition: `transform .22s ${ease.spring}`,
+        }}
+      />
+    </ButtonBase>
+  )
+}
+
 function GcsimStrip({
   onClick,
   disabled,

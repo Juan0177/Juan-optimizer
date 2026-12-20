@@ -61,7 +61,7 @@ import type { EnergyGear } from './energyEstimate'
 import { energyEstimate, kqmEnergyGear } from './energyEstimate'
 import { localizeDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
-import { TimedErExplainer } from './TimedErNotice'
+import { TimedErExplainer } from './TimedErExplainer'
 import {
   controlSx,
   EmptyLine,

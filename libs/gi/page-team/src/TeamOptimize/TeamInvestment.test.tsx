@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TeamInvestment } from './TeamInvestment'
 
 const calls = vi.hoisted(() => vi.fn())
+const started = vi.hoisted(() => vi.fn())
 const rotationFields = new Map<string, string>()
 
 const mockDatabase = {
@@ -87,56 +88,59 @@ vi.mock('./consInvestment', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./consInvestment')>()
   return {
     ...actual,
-    startInvestment: () => ({
-      key: 'snapshot',
-      close: vi.fn(),
-      evaluate: vi.fn(
-        async ({
-          cons,
-          signatures,
-          text,
-          autoCandidates,
-          summaryOnly,
-        }: {
-          cons: Partial<Record<CharacterKey, number>>
-          signatures?: Partial<Record<CharacterKey, number>>
-          text?: string
-          autoCandidates?: string[]
-          summaryOnly?: boolean
-        }) => {
-          calls({ cons, signatures, summaryOnly })
-          const furinaC = cons.Furina ?? 0
-          const yelanC = cons.Yelan ?? 0
-          const flinsC = cons.Flins ?? 0
-          const furinaSig = signatures?.Furina ? 1 : 0
-          const yelanSig = signatures?.Yelan ? 1 : 0
-          const autoRotation =
-            !text && autoCandidates?.length ? autoCandidates[0] : undefined
-          const rotBonus = text || autoRotation ? 1.05 : 1
-          const mult =
-            (1 + furinaC * 0.14 + (furinaC >= 2 ? 0.1 : 0)) *
-            (1 + yelanC * 0.08) *
-            (1 + flinsC * 0.1) *
-            (1 + furinaSig * 0.12) *
-            (1 + yelanSig * 0.16) *
-            rotBonus
-          const total = Math.round(2_000_000 * mult)
-          return {
-            team: total,
-            members: summaryOnly
-              ? {}
-              : {
-                  Furina: Math.round(total * 0.5),
-                  Yelan: Math.round(total * 0.4),
-                  Bennett: Math.round(total * 0.1),
-                },
-            seconds: 20,
-            builds: {},
-            ...(autoRotation ? { autoRotation } : {}),
+    startInvestment: (...args: unknown[]) => (
+      started(args),
+      {
+        key: 'snapshot',
+        close: vi.fn(),
+        evaluate: vi.fn(
+          async ({
+            cons,
+            signatures,
+            text,
+            autoCandidates,
+            summaryOnly,
+          }: {
+            cons: Partial<Record<CharacterKey, number>>
+            signatures?: Partial<Record<CharacterKey, number>>
+            text?: string
+            autoCandidates?: string[]
+            summaryOnly?: boolean
+          }) => {
+            calls({ cons, signatures, summaryOnly })
+            const furinaC = cons.Furina ?? 0
+            const yelanC = cons.Yelan ?? 0
+            const flinsC = cons.Flins ?? 0
+            const furinaSig = signatures?.Furina ? 1 : 0
+            const yelanSig = signatures?.Yelan ? 1 : 0
+            const autoRotation =
+              !text && autoCandidates?.length ? autoCandidates[0] : undefined
+            const rotBonus = text || autoRotation ? 1.05 : 1
+            const mult =
+              (1 + furinaC * 0.14 + (furinaC >= 2 ? 0.1 : 0)) *
+              (1 + yelanC * 0.08) *
+              (1 + flinsC * 0.1) *
+              (1 + furinaSig * 0.12) *
+              (1 + yelanSig * 0.16) *
+              rotBonus
+            const total = Math.round(2_000_000 * mult)
+            return {
+              team: total,
+              members: summaryOnly
+                ? {}
+                : {
+                    Furina: Math.round(total * 0.5),
+                    Yelan: Math.round(total * 0.4),
+                    Bennett: Math.round(total * 0.1),
+                  },
+              seconds: 20,
+              builds: {},
+              ...(autoRotation ? { autoRotation } : {}),
+            }
           }
-        }
-      ),
-    }),
+        ),
+      }
+    ),
   }
 })
 
@@ -233,6 +237,7 @@ const makeResult = (): TeamOptResult => ({
 beforeEach(() => {
   rotationFields.clear()
   calls.mockClear()
+  started.mockClear()
 })
 
 afterEach(() => {
@@ -240,6 +245,73 @@ afterEach(() => {
 })
 
 describe('TeamInvestment panel', () => {
+  it('with weapon refinements off, each member keeps its weapon and refinement limit, both dimmed, and its constellation limit editable', () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_invest_weapons_off"
+          members={[makeMember('Furina'), makeMember('Yelan')]}
+          mode="inventory"
+          setup={initTeamOpt()}
+          result={makeResult()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }))
+    const disabled = (name: string) =>
+      screen
+        .getAllByRole('combobox', { name })
+        .map((c) => c.getAttribute('aria-disabled') === 'true')
+    expect(disabled('Weapon to pull')).toEqual([false, false])
+    expect(disabled('Highest refinement')).toEqual([false, false])
+    fireEvent.click(screen.getByLabelText(/5★ weapon refinements/))
+    expect(disabled('Weapon to pull')).toEqual([true, true])
+    expect(disabled('Highest refinement')).toEqual([true, true])
+    expect(disabled('Highest constellation')).toEqual([false, false])
+  })
+
+  it('pulls each member only up to the constellation chosen, and another 5★ in place of a signature', async () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_invest_caps"
+          members={[makeMember('Furina'), makeMember('Yelan')]}
+          mode="inventory"
+          setup={initTeamOpt()}
+          result={makeResult()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }))
+    const pick = (name: string, index: number, option: string) => {
+      fireEvent.mouseDown(screen.getAllByRole('combobox', { name })[index])
+      fireEvent.click(screen.getByRole('option', { name: option }))
+    }
+    pick('Highest constellation', 0, 'Up to C1')
+    pick('Weapon to pull', 1, 'ThunderingPulse')
+    pick('Highest refinement', 1, 'Up to R2')
+    // (the Options dialog: the first of the layers open)
+    fireEvent.keyDown(screen.getAllByRole('presentation')[0], {
+      key: 'Escape',
+    })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Options (2)' })).toBeTruthy()
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Compare investments' }))
+    await waitFor(() => expect(calls).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Stop/ })).toBeNull()
+    )
+    const evaluated = calls.mock.calls.map(([c]) => c)
+    expect(Math.max(...evaluated.map((c) => c.cons.Furina ?? 0))).toBe(1)
+    expect(Math.max(...evaluated.map((c) => c.cons.Yelan ?? 0))).toBe(6)
+    expect(Math.max(...evaluated.map((c) => c.signatures?.Yelan ?? 0))).toBe(2)
+    expect(started.mock.lastCall?.[0][7]).toEqual({ Yelan: 'ThunderingPulse' })
+  })
+
   it('shows the unified overview (ladder, ranked paths, and per-member impact) with one-click budget switching', async () => {
     const members = [
       makeMember('Furina'),
@@ -285,11 +357,9 @@ describe('TeamInvestment panel', () => {
     expect(screen.getAllByText('R1').length).toBeGreaterThan(0)
     expect(screen.getByText('Best +1')).toBeTruthy()
 
-    // Batched Options editing: toggling checkboxes inside popover applies once on Done
+    // Batched Options editing: toggling switches inside the dialog applies once on Done
     fireEvent.click(screen.getByRole('button', { name: 'Options' }))
-    fireEvent.click(
-      screen.getByLabelText('Signature weapons R1–R5 (+1 pull each)')
-    )
+    fireEvent.click(screen.getByLabelText(/5★ weapon refinements/))
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => {
       expect(screen.queryAllByText('R1').length).toBe(0)

@@ -12,8 +12,14 @@ import {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import { playedAttackStates } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type {
+  CharacterKey,
+  GenderKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 
 export type {
   InvestmentEval,
@@ -27,9 +33,66 @@ export {
   investmentAllocationCounts,
   investmentAllocations,
   investmentStateKey,
+  investmentWeapon,
   kqmInvestmentConcurrency,
   planInvestments,
 } from '@genshin-optimizer/engine/optimizers/kqm'
+
+export const FREE_FIVE_STARS = new Set<string>([...allTravelerKeys, 'Aloy'])
+export const MAX_CONS = 6
+
+/** A member's limits in the comparison: the highest constellation and refinement pulled for */
+export interface InvestmentCap {
+  cons?: number
+  refinement?: number
+}
+
+/**
+ * Who the comparison pulls for and how far: each included member with room under its cap, its
+ * constellations when it is a 5★ to pull (a 4★ with `with4`), its pull weapon's refinements with
+ * `withSig` when it has one (`sigAvailable`)
+ */
+export function investmentScope({
+  keys,
+  baseCons,
+  baseSig,
+  sigAvailable,
+  included,
+  withSig,
+  with4,
+  caps = {},
+}: {
+  keys: CharacterKey[]
+  baseCons: number[]
+  baseSig: number[]
+  sigAvailable: boolean[]
+  included: Set<CharacterKey>
+  withSig: boolean
+  with4: boolean
+  caps?: Partial<Record<CharacterKey, InvestmentCap>>
+}) {
+  const consCap = keys.map((k, i) =>
+    FREE_FIVE_STARS.has(k) || (getCharStat(k).rarity === 4 && !with4)
+      ? baseCons[i]
+      : Math.max(baseCons[i], Math.min(MAX_CONS, caps[k]?.cons ?? MAX_CONS))
+  )
+  const sigCap = keys.map((k, i) =>
+    withSig && sigAvailable[i]
+      ? Math.max(baseSig[i], Math.min(5, caps[k]?.refinement ?? 5))
+      : baseSig[i]
+  )
+  const effective = keys.map(
+    (k, i) =>
+      included.has(k) && (consCap[i] > baseCons[i] || sigCap[i] > baseSig[i])
+  )
+  const maxCons = keys.map((_, i) => (effective[i] ? consCap[i] : baseCons[i]))
+  const maxSig = keys.map((_, i) => (effective[i] ? sigCap[i] : baseSig[i]))
+  const totalRoom = keys.reduce(
+    (sum, _, i) => sum + maxCons[i] - baseCons[i] + maxSig[i] - baseSig[i],
+    0
+  )
+  return { effective, maxCons, maxSig, totalRoom }
+}
 
 export type MemberPoints = Partial<
   Record<CharacterKey, Record<number, { point: InvestResult; text?: string }>>
@@ -45,9 +108,17 @@ export function startInvestment(
   setup: TeamOpt,
   rotation: InvestRotationMeta,
   result: KqmResult | TeamOptResult,
-  mode: 'inventory' | 'kqm'
+  mode: 'inventory' | 'kqm',
+  /** The 5★ each member's refinements are pulled on, when not its signature */
+  pullWeapons?: Partial<Record<CharacterKey, WeaponKey>>
 ) {
-  const common = { teamId, gender, rotation, cons: {} }
+  const common = {
+    teamId,
+    gender,
+    rotation,
+    cons: {},
+    ...(pullWeapons && Object.keys(pullWeapons).length && { pullWeapons }),
+  }
   if (mode === 'inventory') {
     const {
       builds,

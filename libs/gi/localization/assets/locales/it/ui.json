@@ -42,6 +42,7 @@
     "level": "Livello",
     "rarity": "Rarità",
     "artsetkey": "Set di manufatti",
+    "artsetrelease": "Uscita del set",
     "efficiency": "RV attuale",
     "mefficiency": "RV massimo",
     "lastEdit": "Modificati di recente"

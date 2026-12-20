@@ -6,11 +6,16 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { customStringRead, equal } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
+import type { TeamDataOverrides } from '../../data'
 import { rotationCalculation } from '../../rotationCalculation'
 
 /** The team at level 90, talents 9, as given: its calculation in a rotation's buff context */
-function team(members: [CharacterKey, WeaponKey, number][]) {
+function team(
+  members: [CharacterKey, WeaponKey, number][],
+  overrides?: TeamDataOverrides
+) {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
   for (const [key, weapon, constellation] of members) {
     database.chars.set(key, {
@@ -34,8 +39,35 @@ function team(members: [CharacterKey, WeaponKey, number][]) {
       teamCharId: database.teamChars.new(k),
     })) as LoadoutDatum[],
   })
-  return rotationCalculation(database, teamId, 'F')
+  return rotationCalculation(database, teamId, 'F', overrides)
 }
+
+it('reuses a stat across unrelated switches and learns the inputs of a newly opened branch', () => {
+  const gate = customStringRead(['conditional', 'Gate', 'open'])
+  const buff = customStringRead(['conditional', 'Buff', 'heal'])
+  const heal = equal(gate, 'on', equal(buff, 'on', 42))
+  const calculate = team([['Qiqi', 'HarbingerOfDawn', 0]], {
+    arts: { Qiqi: { display: { test: { heal } } } },
+  })
+  const state = (sheet: string, name: string, value = 'on') => ({
+    owner: 'Qiqi' as const,
+    path: [sheet, name],
+    value,
+  })
+  const value = (...states: ReturnType<typeof state>[]) =>
+    calculate('Qiqi', ['display', 'test', 'heal'], states, 'Qiqi')
+  const open = state('Gate', 'open')
+  const on = state('Buff', 'heal')
+  expect(value()).toBe(0)
+  const kept = calculate.kept()
+  expect(value(on)).toBe(0)
+  expect(calculate.kept()).toBe(kept)
+  expect(value(open)).toBe(0)
+  expect(value(open, on)).toBe(42)
+  expect(value(open, on, state('Buff', 'heal', ''))).toBe(0)
+  expect(value(open, on)).toBe(42)
+  expect(value(on)).toBe(0)
+})
 
 describe('Qiqi A1 as the rotation gives it', () => {
   const calculate = team([
@@ -63,6 +95,23 @@ describe('Qiqi A1 as the rotation gives it', () => {
   it('keeps the sheet’s switch for the active member only', () => {
     expect(incHeal('HuTao', 'HuTao', 'QiqiA1')).toBeCloseTo(0.2, 9)
     expect(incHeal('HuTao', 'Qiqi', 'QiqiA1')).toBe(0)
+  })
+
+  it('accounts for the team shadowing a different switch on the same sheet', () => {
+    const recipient = {
+      owner: 'Qiqi' as const,
+      path: ['Qiqi', 'a1Recipient'],
+      value: 'on',
+    }
+    const shadow = {
+      owner: 'team' as const,
+      path: ['Qiqi', 'other'],
+      value: 'on',
+    }
+    const path = ['total', 'incHeal_']
+    expect(calculate('HuTao', path, [recipient], 'Qiqi')).toBe(0.2)
+    expect(calculate('HuTao', path, [recipient, shadow], 'Qiqi')).toBe(0)
+    expect(calculate('HuTao', path, [recipient], 'Qiqi')).toBe(0.2)
   })
 })
 

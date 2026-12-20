@@ -140,6 +140,48 @@
     },
     "entries": [
       {
+        "date": "2026-12-20",
+        "title": "Update to Stellar Optimizer 1.104.0",
+        "summary": "Stellar Optimizer 1.102.0 to 1.104.0 arrive: per-member limits in Compare investments, each team's DPS on the Teams page, unbuffed stats and a Search rotations that shows what it's trying.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Compare investments**: each member can be limited: how far to pull constellations (for example up to C2) and refinements (for example up to R1), and which 5★ weapon to pull, the signature or any other 5★ of their weapon type, including a 5★ for a 4★ character. Its options are now in a dialog with one row per member.",
+              "**Teams**: each team shows its DPS from its last Team optimize result and KQM run.",
+              "**Team optimize**: View stats on a result has an Unbuffed view, with each member's stats without team buffs.",
+              "**What raises team damage**: a Level 90 row for members below level 90.",
+              "**Team optimize**: the weapon list can be searched by name, with All 4–5★ and All 3–5★ quick picks.",
+              "**Artifacts**: set pickers can list sets by release (Newest first), and the Artifacts page can sort by set release.",
+              "A character's **Optimize** tab says when your equipped build is already the best, or when your filters leave it out.",
+              "The empty rotation screen and the empty rotation writer offer to copy the rotation from the other tab (Team optimize or KQM Theorycrafting).",
+              "**Search rotations** shows the last rotations it tried as it plays them, each compared with yours, and better rotations appear as soon as they're found instead of at the end of each round."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Search rotations and Team optimize runs are faster: they play about 10% more rotations in the same time.",
+              "The notice about the changed Energy calculation default is gone."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: while you write a rotation, the members the run will gear play at the Energy Recharge they need instead of their current builds, so the timeline no longer shows Energy waits the run won't have.",
+              "**Search rotations** with First N rotations also optimizes the first rotation: it tries whole first rotations from a short opener, shows your opener in the dialog, and says what it found for the first rotation even when yours is already the best.",
+              "**Search rotations** says it's trying first rotations when it builds them from your opener."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new texts (per-member investment limits, DPS on the Teams page, unbuffed stats, weapon search, set order, equipped-build and Search rotations notices) are in Italian (62 new, plus one set-summary text left behind earlier)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-19",
         "title": "Update to Stellar Optimizer 1.101.2",
         "summary": "Stellar Optimizer 1.101.1 and 1.101.2 arrive: in What raises team damage, talents already at their highest can be compared again.",

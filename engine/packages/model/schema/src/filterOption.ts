@@ -13,6 +13,7 @@ export const artifactSortKeys = [
   'rarity',
   'level',
   'artsetkey',
+  'artsetrelease',
   'efficiency',
   'mefficiency',
 ] as const

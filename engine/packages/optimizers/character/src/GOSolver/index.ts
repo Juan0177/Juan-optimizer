@@ -1,4 +1,8 @@
-export { type ExclusionMasks, exclusionMasks } from './exclusion.js'
+export {
+  buildAllowed,
+  type ExclusionMasks,
+  exclusionMasks,
+} from './exclusion.js'
 export {
   GOSolver,
   OPTIMIZER_GPU_EVENT,
