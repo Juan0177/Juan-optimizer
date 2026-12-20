@@ -66,10 +66,9 @@ import {
 import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { DialogHead } from './OptionTile'
+import { CandidateRow, candidateListSx } from './RotationCandidateRow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import {
-  CandidateRow,
-  candidateListSx,
   type FightScoreOf,
   RECENT_MS,
   RecentTried,

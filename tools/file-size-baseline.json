@@ -19,7 +19,7 @@
   "libs/gi/page-team/src/TeamOptimize/ResultSheet.tsx": 1182,
   "libs/gi/page-team/src/TeamOptimize/RotationCompare.tsx": 2543,
   "libs/gi/page-team/src/TeamOptimize/RotationInline.tsx": 953,
-  "libs/gi/page-team/src/TeamOptimize/RotationSearch.tsx": 1712,
+  "libs/gi/page-team/src/TeamOptimize/RotationSearch.tsx": 1666,
   "libs/gi/page-team/src/TeamOptimize/RotationTimeline.tsx": 3065,
   "libs/gi/page-team/src/TeamOptimize/RotationWriter.tsx": 3217,
   "libs/gi/page-team/src/TeamOptimize/RunDialog.tsx": 1337,

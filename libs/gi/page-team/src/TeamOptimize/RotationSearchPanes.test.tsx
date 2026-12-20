@@ -8,8 +8,8 @@ import { createTheme, ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { CandidateRow } from './RotationCandidateRow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
-import { CandidateRow } from './RotationSearchRows'
 
 vi.mock('./MemberAvatar', () => ({ MemberAvatar: () => null }))
 vi.mock('./RotationTimeline', () => ({ laneColor: () => '#ddd' }))
