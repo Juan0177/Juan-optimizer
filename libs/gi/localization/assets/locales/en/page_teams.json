@@ -22,6 +22,10 @@
     "levelLabel": "Level",
     "talents": "Talents",
     "loadout": "Loadout",
-    "build": "Build"
+    "build": "Build",
+    "dps": "{{dps}} DPS",
+    "teamOptDps": "Team optimize’s last result",
+    "kqm": "KQM {{dps}}",
+    "kqmDps": "KQM Theorycrafting’s last run"
   }
 }

@@ -53,6 +53,40 @@ const sensitivity = {
 }
 
 describe('database.teamOptResults (last Team Optimize results)', () => {
+  it('keeps a summary of each result (damage, rotation time, members) for the Teams page', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    first.teamOptResults.setRun('team_1', run())
+    expect(first.teamOptResults.get().runs['team_1'].summary).toEqual({
+      total: 2,
+      rotationTime: 21,
+      members: ['Mitya'],
+    })
+    const second = new ArtCharDatabase(1, storage)
+    expect(second.teamOptResults.getSummary('team_1')).toEqual({
+      total: 2,
+      rotationTime: 21,
+      members: ['Mitya'],
+    })
+    expect(second.teamOptResults.getSummary('team_2')).toBeUndefined()
+  })
+
+  it('works out the summary of a result saved before summaries were kept, without writing', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    first.teamOptResults.setRun('team_1', run())
+    // (an older index: no summary)
+    const { summary: _, ...index } = first.teamOptResults.get().runs['team_1']
+    first.teamOptResults.set({ runs: { team_1: index } })
+    const second = new ArtCharDatabase(1, storage)
+    expect(second.teamOptResults.get().runs['team_1'].summary).toBeUndefined()
+    expect(second.teamOptResults.getSummary('team_1')).toMatchObject({
+      total: 2,
+      rotationTime: 21,
+    })
+    expect(second.teamOptResults.get().runs['team_1'].summary).toBeUndefined()
+  })
+
   it('keeps a team’s result across a reload of the database', () => {
     const storage = new SandboxStorage()
     const first = new ArtCharDatabase(1, storage)
@@ -63,6 +97,7 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     )
     expect(second.teamOptResults.get().runs['team_1']).toEqual({
       savedAt: run().savedAt,
+      summary: { total: 2, rotationTime: 21, members: ['Mitya'] },
     })
   })
 

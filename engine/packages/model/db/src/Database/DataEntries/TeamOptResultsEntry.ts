@@ -43,8 +43,51 @@ export interface TeamOptSavedSensitivity {
   done: boolean
 }
 
-/** A team's saved result in the entry: when, and its sensitivity (the result is under its own key) */
-export type TeamOptRunIndex = Pick<TeamOptSavedRun, 'savedAt' | 'sensitivity'>
+/** A result in brief: its best team build's damage, the rotation's length and its members */
+export interface TeamOptRunSummary {
+  total: number
+  /** Seconds; absent: damage only */
+  rotationTime?: number
+  members: string[]
+}
+
+/**
+ * A team's saved result in the entry: when, its sensitivity and its summary (the result is under
+ * its own key)
+ */
+export type TeamOptRunIndex = Pick<
+  TeamOptSavedRun,
+  'savedAt' | 'sensitivity'
+> & {
+  summary?: TeamOptRunSummary
+}
+
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v)
+
+/** A saved result's summary (undefined: no total to show) */
+export function teamOptRunSummary(
+  run: Pick<TeamOptSavedRun, 'teamOpt' | 'result'>
+): TeamOptRunSummary | undefined {
+  const after = run.result['after']
+  const total = isObject(after) ? after['total'] : undefined
+  if (!isFiniteNumber(total)) return undefined
+  const time = run.result['rotationTime'] ?? run.teamOpt.rotationTime
+  return {
+    total,
+    ...(isFiniteNumber(time) && time > 0 ? { rotationTime: time } : {}),
+    members: Object.keys(run.result.builds),
+  }
+}
+
+const validSummary = (v: unknown): TeamOptRunSummary | undefined =>
+  isObject(v) &&
+  isFiniteNumber(v['total']) &&
+  Array.isArray(v['members']) &&
+  v['members'].every((m) => typeof m === 'string') &&
+  (v['rotationTime'] === undefined || isFiniteNumber(v['rotationTime']))
+    ? (v as unknown as TeamOptRunSummary)
+    : undefined
 
 /**
  * Per team (id), its last result's index. (One field, replaced whole: `set` merges top-level
@@ -187,9 +230,11 @@ export class TeamOptResultsEntry extends DataEntry<
       if (!packed) continue
       this.packedRuns.set(teamId, packed)
       const sensitivity = validSensitivities(saved['sensitivity'])
+      const summary = validSummary(saved['summary'])
       runs[teamId] = {
         savedAt: typeof saved['savedAt'] === 'number' ? saved['savedAt'] : 0,
         ...(sensitivity ? { sensitivity } : {}),
+        ...(summary ? { summary } : {}),
       }
     }
     return { runs }
@@ -298,11 +343,34 @@ export class TeamOptResultsEntry extends DataEntry<
     }
     this.packedRuns.set(teamId, packed)
     const sensitivities = validSensitivities(sensitivity)
+    const summary = teamOptRunSummary(run)
     runs[teamId] = {
       savedAt,
       ...(sensitivities ? { sensitivity: sensitivities } : {}),
+      ...(summary ? { summary } : {}),
     }
     this.writeIndex(runs)
+  }
+  /**
+   * A team's last result in brief (one saved before summaries were kept: worked out from it once,
+   * kept in memory, so reading it writes nothing)
+   */
+  getSummary(teamId: string): TeamOptRunSummary | undefined {
+    const index = this.get().runs[teamId]
+    if (!index) return undefined
+    if (index.summary) return index.summary
+    const key = `${teamId}|${index.savedAt}`
+    if (!this.derived.has(key)) {
+      const run = this.getRun(teamId)
+      this.derived.set(key, run && teamOptRunSummary(run))
+    }
+    return this.derived.get(key)
+  }
+  /** Summaries worked out from results saved without one (by team and the result's time) */
+  private declare derivedSummaries?: Map<string, TeamOptRunSummary | undefined>
+  private get derived() {
+    this.derivedSummaries ??= new Map()
+    return this.derivedSummaries
   }
   /** A result's packed form under its key; false when the browser's storage is full */
   private writePacked(teamId: string, packed: string) {
