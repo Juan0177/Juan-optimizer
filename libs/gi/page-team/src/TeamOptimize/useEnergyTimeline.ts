@@ -80,6 +80,29 @@ export function useEnergyShown() {
 export type TimelineEnergy = EnergyReplay & {
   er: Partial<Record<CharacterKey, number>>
   need: Partial<Record<CharacterKey, number>>
+  /** Team optimize's writer: the members it gears play at the ER they need (`erAtNeed`) */
+  atNeed?: boolean
+}
+
+/**
+ * Team optimize's writer: each member the run gears plays at the ER the calculator needs, at least
+ * (what the run gives it), not short of it on today's build; kept and TC members on their own
+ */
+export function erAtNeed(
+  er: Partial<Record<CharacterKey, number>>,
+  need: Partial<Record<CharacterKey, number>>,
+  fixed: ReadonlySet<CharacterKey>
+): Partial<Record<CharacterKey, number>> {
+  return Object.fromEntries(
+    Object.entries(er).map(([k, value]) => {
+      const key = k as CharacterKey
+      const floor = fixed.has(key) ? undefined : need[key]
+      return [
+        key,
+        floor === undefined ? value : Math.max(value ?? 1, floor / 100),
+      ]
+    })
+  )
 }
 
 /**
@@ -233,13 +256,31 @@ export function useEnergyTimeline(
   // (once shown, its ER and replay kept while hidden: shown again, it is there at once)
   const [wanted, setWanted] = useState(shown)
   if (shown && !wanted) setWanted(true)
-  const er = useBuildEr(
+  const buildEr = useBuildEr(
     teamId,
     primed && replays && wanted && !!args,
     args?.team.members,
     kqm,
     overrides,
     draft === 'stale' ? undefined : draft?.minEr
+  )
+  const database = useDatabase()
+  const atNeed = !kqm && !overrides
+  const fixed = useMemo(() => {
+    if (!atNeed || !team) return undefined
+    const keep = team.teamOpt?.keep ?? []
+    return new Set(
+      teamOptMembers(database, teamId)
+        .filter((m) => m.isTc || keep.includes(m.characterKey))
+        .map((m) => m.characterKey)
+    )
+  }, [atNeed, database, teamId, team])
+  const er = useMemo(
+    () =>
+      buildEr && fixed && replays && settings && args
+        ? erAtNeed(buildEr, neededEr({ args, settings }), fixed)
+        : buildEr,
+    [buildEr, fixed, replays, settings, args]
   )
   const empty = startsWithoutEnergy(kqm?.enemy ?? team)
   const erKey = JSON.stringify(er ?? null)
@@ -248,9 +289,9 @@ export function useEnergyTimeline(
   const inputs = useMemo(
     () =>
       replays && wanted && settings && er && args
-        ? { args, settings, er, empty }
+        ? { args, settings, er, empty, atNeed: !!fixed }
         : undefined,
-    [replays, wanted, settings, erKey, args, empty]
+    [replays, wanted, settings, erKey, args, empty, fixed]
   )
   const [replay, setReplay] = useState<{
     inputs: typeof inputs
@@ -276,6 +317,7 @@ export function useEnergyTimeline(
                 ...played,
                 er: inputs.er,
                 need: neededEr(inputs),
+                ...(inputs.atNeed && { atNeed: true }),
               },
             })
           )
