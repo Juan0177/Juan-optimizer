@@ -1205,7 +1205,11 @@ function RotationSearchDialog({
                         <Clock run={run} running={running} />
                       </Box>
                     </Box>
-                    <TimeBar run={run} running={running} />
+                    <TimeBar
+                      run={run}
+                      running={running}
+                      stopped={ended === 'cancelled'}
+                    />
                   </Box>
                 )}
                 {running &&
@@ -1587,12 +1591,31 @@ function GroupHead({
  * The time limit's bar: the browser fills it over the time left (nothing re-renders per tick),
  * and it runs to the end when the search ends
  */
-function TimeBar({ run, running }: { run: SearchRun; running: boolean }) {
+function TimeBar({
+  run,
+  running,
+  stopped,
+}: {
+  run: SearchRun
+  running: boolean
+  /** Stopped by hand: the bar stays where it was */
+  stopped: boolean
+}) {
   const bar = useRef<HTMLDivElement>(null)
   const last = useRef<string>()
   useLayoutEffect(() => {
     const el = bar.current
     if (!el || typeof el.animate !== 'function') return undefined
+    if (!running && stopped) {
+      const at = Math.min(
+        1,
+        Math.max(0, ((run.end ?? Date.now()) - run.start) / (run.budget * 1000))
+      )
+      el.style.transform = last.current ?? `scaleX(${at})`
+      last.current = undefined
+      return undefined
+    }
+    el.style.transform = ''
     if (!running) {
       if (last.current && !reducedMotion())
         el.animate([{ transform: last.current }, { transform: 'scaleX(1)' }], {
@@ -1616,7 +1639,7 @@ function TimeBar({ run, running }: { run: SearchRun; running: boolean }) {
       last.current = getComputedStyle(el).transform
       fill.cancel()
     }
-  }, [running, run])
+  }, [running, run, stopped])
   return (
     <Box
       sx={{
