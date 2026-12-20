@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.104.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.104.0) (2026-12-20)
+
+### New
+
+- Compare investments can be limited per member: how far to pull constellations (for example up to C2) and refinements (for example up to R1), and which 5★ weapon to pull, the signature or any other 5★ of their weapon type, including a 5★ for a 4★ character. Its options are now in a dialog with one row per member.
+
 ## [v1.103.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.103.0) (2026-12-20)
 
 ### New
