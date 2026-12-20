@@ -172,7 +172,6 @@ import {
 } from './TeamOptResults'
 import { TeamOptTopBuilds } from './TeamOptTopBuilds'
 import { TeamSensitivity } from './TeamSensitivity'
-import { TimedErNotice } from './TimedErNotice'
 import {
   Disclosure,
   FieldLabel,
@@ -1180,7 +1179,6 @@ export default function TeamBuildWorkspace({
         gap: mode === 'kqm' ? { xs: 2.5, sm: 3.5 } : 2,
       }}
     >
-      <TimedErNotice />
       {kqmTheorycraftingEnabled && mode === 'kqm' && (
         <>
           <Box sx={{ alignSelf: { xs: 'flex-start', sm: 'flex-end' } }}>
@@ -1385,36 +1383,6 @@ export default function TeamBuildWorkspace({
           <BuildCharacterNotice members={members} disabled={running} />
         )}
         {writer.element}
-        {mode === 'kqm' && showStart && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              {t(
-                'teamOpt.kqm.separateRotation',
-                'KQM uses its own rotation. You can copy the current Team optimize rotation here.'
-              )}
-            </Typography>
-            {canCopyInventoryRotation && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="inherit"
-                startIcon={<SyncAltRoundedIcon />}
-                onClick={copyInventoryRotation}
-                disabled={running}
-                sx={copyRotationSx}
-              >
-                {t('teamOpt.kqm.copyRotation', 'Copy from Team optimize')}
-              </Button>
-            )}
-          </Box>
-        )}
         {showStart ? (
           // the first visit: how to start (write the rotation, or enter attacks by hand)
           <TeamOptimizeStart
@@ -1431,6 +1399,33 @@ export default function TeamBuildWorkspace({
             }}
             onManual={chooseManual}
             onGcsim={writer.openGcsim}
+            copy={
+              canCopyInventoryRotation
+                ? {
+                    label: t(
+                      'teamOpt.kqm.copyRotation',
+                      'Copy from Team optimize'
+                    ),
+                    tip: t(
+                      'teamOpt.kqm.separateRotation',
+                      'KQM uses its own rotation. You can copy the current Team optimize rotation here.'
+                    ),
+                    onClick: copyInventoryRotation,
+                  }
+                : canCopyKqmRotation
+                  ? {
+                      label: t(
+                        'teamOpt.copyKqmRotation',
+                        'Copy from KQM Theorycrafting'
+                      ),
+                      tip: t(
+                        'teamOpt.copyKqmRotationStartTip',
+                        'Team optimize uses its own rotation. You can copy the KQM Theorycrafting rotation here.'
+                      ),
+                      onClick: copyKqmRotation,
+                    }
+                  : undefined
+            }
             disabled={running}
             footer={
               <RotationTransfer

@@ -1,4 +1,3 @@
-import BoltIcon from '@mui/icons-material/Bolt'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -6,7 +5,6 @@ import {
   alpha,
   Box,
   Button,
-  Collapse,
   Dialog,
   DialogContent,
   IconButton,
@@ -19,146 +17,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pressSx } from './motion'
 import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
-
-const dismissedKey = 'notice_timed_er'
-const readDismissed = () => {
-  try {
-    return localStorage.getItem(dismissedKey) === 'seen'
-  } catch {
-    return false
-  }
-}
-
-/**
- * Above the tab: the ER calculator's default is now Timed rotation, with how it works
- * (`TimedErExplainer`); dismissed once on this device, it folds away and stays away
- */
-export function TimedErNotice() {
-  const { t } = useTranslation('page_team')
-  const [dismissed, setDismissed] = useState(readDismissed)
-  const [shown, setShown] = useState(!dismissed)
-  const [open, setOpen] = useState(false)
-  const dismiss = () => {
-    try {
-      localStorage.setItem(dismissedKey, 'seen')
-    } catch {
-      // (kept for this visit only)
-    }
-    setShown(false)
-  }
-  if (dismissed) return null
-  return (
-    <>
-      <Collapse in={shown} onExited={() => setDismissed(true)}>
-        <Box
-          role="status"
-          sx={(theme) => ({
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            columnGap: 1.75,
-            rowGap: 1.25,
-            pl: 2.25,
-            pr: 1.25,
-            py: { xs: 1, sm: 1.5 },
-            overflow: 'hidden',
-            borderRadius: tokens.radius.panel,
-            border: `1px solid ${alpha(theme.palette.warning.main, 0.45)}`,
-            bgcolor: alpha(theme.palette.warning.main, 0.08),
-            // (its accent along the left edge)
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 4,
-              bgcolor: 'warning.main',
-            },
-          })}
-        >
-          <Box
-            aria-hidden
-            sx={(theme) => ({
-              // (phones: the title and its buttons only, the explainer says the rest)
-              display: { xs: 'none', sm: 'grid' },
-              placeItems: 'center',
-              width: 38,
-              height: 38,
-              flexShrink: 0,
-              borderRadius: '50%',
-              color: 'warning.main',
-              bgcolor: alpha(theme.palette.warning.main, 0.16),
-              '& svg': { fontSize: 22 },
-            })}
-          >
-            <BoltIcon />
-          </Box>
-          <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
-            <Typography
-              sx={{ fontSize: { xs: 14, sm: 15.5 }, fontWeight: 700 }}
-            >
-              {t(
-                'teamOpt.timedEr.title',
-                'The Energy calculation default has changed'
-              )}
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: 13,
-                color: 'text.secondary',
-                display: { xs: 'none', sm: 'block' },
-              }}
-            >
-              {t(
-                'teamOpt.timedEr.line',
-                'ER is now worked out with Timed rotation: more reliable.'
-              )}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              ml: 'auto',
-            }}
-          >
-            <Button
-              variant="contained"
-              color="warning"
-              onClick={() => setOpen(true)}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 650,
-                whiteSpace: 'nowrap',
-                ...pressSx,
-              }}
-            >
-              {t('teamOpt.timedEr.see', 'See how it works')}
-            </Button>
-            <IconButton
-              aria-label={t('teamOpt.timedEr.dismiss', 'Dismiss')}
-              onClick={dismiss}
-              sx={{ color: 'text.secondary', ...focusSx }}
-            >
-              <CloseIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-          </Box>
-        </Box>
-      </Collapse>
-      <TimedErExplainer
-        open={open}
-        onClose={() => setOpen(false)}
-        onDone={() => {
-          setOpen(false)
-          dismiss()
-        }}
-      />
-    </>
-  )
-}
 
 /* ---------- the example ---------- */
 

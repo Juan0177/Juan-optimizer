@@ -60,7 +60,7 @@ import { ENERGY_HELP } from './energyCalcHelp'
 import type { EnergyGear } from './energyEstimate'
 import { energyEstimate, kqmEnergyGear } from './energyEstimate'
 import { MemberAvatar } from './MemberAvatar'
-import { TimedErExplainer } from './TimedErNotice'
+import { TimedErExplainer } from './TimedErExplainer'
 import {
   controlSx,
   EmptyLine,
