@@ -507,6 +507,24 @@ function RotationSearchDialog({
     total: number
     dps: Record<string, number | null>
   }>()
+  // (what Energy Recharge costs the builds takes a long step: worked out while the dialog waits,
+  // not after Search; kept with the result)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const id = window.requestIdleCallback
+      ? window.requestIdleCallback(
+          () => void source.prices(pause).catch(() => undefined),
+          { timeout: 2000 }
+        )
+      : window.setTimeout(
+          () => void source.prices(pause).catch(() => undefined),
+          500
+        )
+    return () =>
+      window.cancelIdleCallback
+        ? window.cancelIdleCallback(id)
+        : clearTimeout(id)
+  }, [source])
   const cancelled = useRef(false)
   const release = useRef<() => void>()
   const abortConfirm = useRef<() => void>()
