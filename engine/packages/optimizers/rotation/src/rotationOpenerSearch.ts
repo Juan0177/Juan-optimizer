@@ -111,20 +111,25 @@ export async function searchOpeners({
 }): Promise<OpenerSearchResult | undefined> {
   const stop = () => isCancelled() || Date.now() > deadline
   const loopSteps = rotationWords(text, members)
-  const fromSteps = opener.trim()
-    ? rotationWords(opener, members)
-    : fromLoop
-      ? withoutLoopBack(loopSteps)
-      : withoutBursts(loopSteps)
+  const firstPlay = withoutLoopBack(loopSteps)
+  const written = opener.trim() ? rotationWords(opener, members) : undefined
+  const fromSteps =
+    written ?? (fromLoop ? firstPlay : withoutBursts(loopSteps))
   if (!fromSteps.length || stop()) return undefined
   const from = wordsRotationText(fromSteps)
+  // (a counted first rotation may grow past a short opener: the loop's turns after it, or alone)
+  const alsoFrom =
+    written && counted && fromLoop
+      ? [[...written, ...firstPlay], firstPlay].map(wordsRotationText)
+      : []
   const play = async (openers: string[]) =>
     (
       await Promise.all(
         openers.map((o) => score([text], undefined, stop, { text: o, counted }))
       )
     ).map(([s]) => (s && s.dps > 0 ? s : undefined))
-  const [fromScore] = await play([from])
+  const starts = [from, ...alsoFrom.filter((t) => t !== from)]
+  const [fromScore, ...startScores] = await play(starts)
   if (!fromScore) return undefined
   const known = new Set(fromScore.warnings)
   const kept = (s: RotationScore) =>
@@ -132,9 +137,15 @@ export async function searchOpeners({
   const vocabulary = rotationVocabulary(loopSteps, constellations)
   const ranked = (list: { text: string; score: RotationScore }[]) =>
     list.sort((a, b) => estimate(b.score) - estimate(a.score))
-  let pool = [{ text: from, score: fromScore }]
-  const seen = new Set([from])
-  let played = 1
+  let pool = ranked([
+    { text: from, score: fromScore },
+    ...starts.slice(1).flatMap((t, i) => {
+      const s = startScores[i]
+      return s && kept(s) ? [{ text: t, score: s }] : []
+    }),
+  ])
+  const seen = new Set(starts)
+  let played = starts.length
   for (let round = 0; round < OPENER_ROUNDS && !stop(); round++) {
     const texts: string[] = []
     for (const parent of pool.slice(0, OPENER_KEEP))

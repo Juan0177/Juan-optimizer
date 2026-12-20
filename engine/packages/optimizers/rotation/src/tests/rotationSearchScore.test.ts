@@ -85,6 +85,17 @@ describe('a rotation search’s player', () => {
       expect(score?.dps).toBeGreaterThan(0)
       expect(anew(text)).toEqual(score)
     }
+
+    // (the tab's timing plays every candidate: how it's played, and the swap time its ping sets;
+    // counted from the start, so no Burst cooldown wait absorbs it)
+    const timed = (timing: Partial<ReturnType<typeof parseTiming>>) =>
+      rotationScorer(database, {
+        ...setup,
+        timing: { ...parseTiming(null), rotations: 1, ...timing },
+      })(texts[3])!.time
+    const pro = timed({})
+    expect(timed({ playerSkill: 'casual' })).toBeGreaterThan(pro)
+    expect(timed({ swapFrames: 30, pingMs: 250 })).toBeGreaterThan(pro)
   })
 
   it('Team optimize’s player counts a rotation as its tab does: played with the members’ own gear and the build’s set and weapon effects, its damage with the build', () => {

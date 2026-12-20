@@ -106,6 +106,12 @@ export interface FoundOpener {
   counted: boolean
 }
 
+/** An opener search that kept the one written: the openers it played, and whether it is counted */
+export interface KeptOpener {
+  counted: boolean
+  played: number
+}
+
 /** The most a full search's pass searches its best rotation's opener for (ms) */
 const OPENER_MS = 60_000
 
@@ -113,7 +119,7 @@ const OPENER_MS = 60_000
 export interface FullSearchStage {
   /** Its search with the builds of the best so far (1: the tab's run's) */
   pass: number
-  phase: 'prices' | 'starts' | 'search' | 'builds'
+  phase: 'prices' | 'starts' | 'search' | 'opener' | 'builds'
   /** Of the builds being found */
   done?: number
   total?: number
@@ -173,6 +179,8 @@ export async function fullRotationSearch({
     from: RotationCandidate
     /** The opener found for the last pass's best rotation, when better than the one written */
     opener?: FoundOpener
+    /** The opener searched for the last pass's best rotation when none beat the one written */
+    openerKept?: KeptOpener
   }
 > {
   const runDps = source.dps
@@ -198,6 +206,7 @@ export async function fullRotationSearch({
   /** What the last pass's estimates are against: the rotation it searched from, with its builds */
   let lastFrom: RotationCandidate | undefined
   let opener: FoundOpener | undefined
+  let openerKept: KeptOpener | undefined
   let played = 0
   let rounds = 0
   let ended: RotationSearchResult['ended'] = 'converged'
@@ -326,6 +335,7 @@ export async function fullRotationSearch({
         ended = search.ended
       const [top] = distinct(search.best)
       if (openers && top && !stopSearch()) {
+        onStage?.({ pass, phase: 'opener' })
         const opened = await searchOpeners({
           text: top.text,
           opener: base.setup.opener,
@@ -348,6 +358,10 @@ export async function fullRotationSearch({
                 gain: opened.gain,
                 counted: openers.counted,
               }
+            : undefined
+        openerKept =
+          opened && !opener
+            ? { counted: openers.counted, played: opened.played }
             : undefined
       }
     } finally {
@@ -447,5 +461,6 @@ export async function fullRotationSearch({
     confirmed,
     from: lastFrom ?? yours,
     ...(opener && { opener }),
+    ...(openerKept && { openerKept }),
   }
 }

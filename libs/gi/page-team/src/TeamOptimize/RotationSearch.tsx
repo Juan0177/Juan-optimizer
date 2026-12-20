@@ -75,6 +75,7 @@ import {
   type FoundOpener,
   type FullSearchStage,
   fullRotationSearch,
+  type KeptOpener,
   templateSeeds,
 } from './rotationSearchFull'
 import {
@@ -513,6 +514,10 @@ function RotationSearchDialog({
 
   /** The opener found for the best rotation, when it beats the one written */
   const [opener, setOpener] = useState<FoundOpener>()
+  /** The opener searched for the best rotation when none beat the one written */
+  const [openerKept, setOpenerKept] = useState<KeptOpener>()
+  /** A Quick search's opener search is running */
+  const [openerRunning, setOpenerRunning] = useState(false)
   /**
    * Openers are searched for too, and how they play (`openerPlan`): one is written, the fight
    * starts with no energy, or the rotations are counted from the start
@@ -537,6 +542,7 @@ function RotationSearchDialog({
   const startFull = () => {
     cancelled.current = false
     setOpener(undefined)
+    setOpenerKept(undefined)
     const scoreFight = startFight()
     setResult(undefined)
     setError(undefined)
@@ -582,6 +588,7 @@ function RotationSearchDialog({
     })
       .then((found) => {
         setOpener(found.opener)
+        setOpenerKept(found.openerKept)
         setYours(found.seed)
         setConfirmed({
           total: Object.keys(found.confirmed).length,
@@ -615,6 +622,8 @@ function RotationSearchDialog({
     setRun({ start: Date.now(), budget })
     setRunning(true)
     setOpener(undefined)
+    setOpenerKept(undefined)
+    setOpenerRunning(false)
     const scoreFight = startFight()
     let player: ReturnType<typeof rotationSearchPlayer>
     try {
@@ -686,6 +695,7 @@ function RotationSearchDialog({
         const [best] = found.best
         const worth = (s: RotationScore) =>
           (scoreFight?.(s)?.dps ?? s.dps) - erCost(s, found.seed)
+        setOpenerRunning(true)
         const opened = await searchOpeners({
           text: best.text,
           opener: saved.opener,
@@ -699,6 +709,7 @@ function RotationSearchDialog({
           deadline: openerDeadline,
           isCancelled: () => cancelled.current,
         }).catch(() => undefined)
+        setOpenerRunning(false)
         if (opened && opened.gain > 1e-4)
           setOpener({
             text: best.text,
@@ -706,6 +717,8 @@ function RotationSearchDialog({
             gain: opened.gain,
             counted: openers.counted,
           })
+        else if (opened)
+          setOpenerKept({ counted: openers.counted, played: opened.played })
       }
       done()
       // (the best get builds of their own, as the tab's run of the rotation would find them)
@@ -1024,7 +1037,13 @@ function RotationSearchDialog({
                 )}
                 <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
                   {searched === 'full' && running && stage
-                    ? fullStageText(t, stage, progress, team)
+                    ? fullStageText(
+                        t,
+                        stage,
+                        progress,
+                        team,
+                        !!openers?.counted
+                      )
                     : checking && confirmed
                       ? t(
                           team
@@ -1038,33 +1057,36 @@ function RotationSearchDialog({
                             done: Object.keys(confirmed.dps).length + 1,
                           }
                         )
-                      : progress && (!running || progress.round > 0)
-                        ? running
-                          ? t('teamOpt.search.progress', {
-                              defaultValue:
-                                'Round {{round}} · {{stage}} · {{played}} rotations played',
-                              round: progress.round,
-                              stage: searchStageText(t, progress.stage),
-                              played: progress.played.toLocaleString(),
-                            })
-                          : `${t('teamOpt.search.played', {
-                              defaultValue: '{{played}} rotations played',
-                              played: (
-                                result?.played ?? progress.played
-                              ).toLocaleString(),
-                            })}${
-                              ended
-                                ? ` · ${
-                                    searched === 'full' && ended === 'converged'
-                                      ? t(
-                                          'teamOpt.search.fullConverged',
-                                          'the best within reach'
-                                        )
-                                      : endedText(t, ended)
-                                  }`
-                                : ''
-                            }`
-                        : t('teamOpt.search.starting', 'Starting…')}
+                      : running && openerRunning
+                        ? openerSearchText(t, !!openers?.counted)
+                        : progress && (!running || progress.round > 0)
+                          ? running
+                            ? t('teamOpt.search.progress', {
+                                defaultValue:
+                                  'Round {{round}} · {{stage}} · {{played}} rotations played',
+                                round: progress.round,
+                                stage: searchStageText(t, progress.stage),
+                                played: progress.played.toLocaleString(),
+                              })
+                            : `${t('teamOpt.search.played', {
+                                defaultValue: '{{played}} rotations played',
+                                played: (
+                                  result?.played ?? progress.played
+                                ).toLocaleString(),
+                              })}${
+                                ended
+                                  ? ` · ${
+                                      searched === 'full' &&
+                                      ended === 'converged'
+                                        ? t(
+                                            'teamOpt.search.fullConverged',
+                                            'the best within reach'
+                                          )
+                                        : endedText(t, ended)
+                                    }`
+                                  : ''
+                              }`
+                          : t('teamOpt.search.starting', 'Starting…')}
                 </Box>
                 {running &&
                   threads > 0 &&
@@ -1156,6 +1178,26 @@ function RotationSearchDialog({
               </Typography>
             </Box>
           )}
+          {!running &&
+            opener &&
+            !better.some((c) => c.text === opener.text) && (
+              <YourOpenerFound opener={opener} names={names} onUse={onUse} />
+            )}
+          {!running && openerKept && (
+            <Typography sx={{ color: 'text.secondary', ...numSx }}>
+              {openerKept.counted
+                ? t('teamOpt.search.firstKept', {
+                    defaultValue:
+                      'First rotation: none of the {{played}} first rotations tried beats yours.',
+                    played: openerKept.played.toLocaleString(),
+                  })
+                : t('teamOpt.search.openerKept', {
+                    defaultValue:
+                      'Opener: none of the {{played}} openers tried beats yours.',
+                    played: openerKept.played.toLocaleString(),
+                  })}
+            </Typography>
+          )}
         </Box>
       </CardThemed>
     </ModalWrapper>
@@ -1174,7 +1216,8 @@ const fullStageText = (
   t: TFunction,
   stage: FullSearchStage,
   progress: RotationSearchProgress | undefined,
-  team: boolean
+  team: boolean,
+  counted: boolean
 ) =>
   stage.phase === 'builds'
     ? t(team ? 'teamOpt.search.teamFullBuilds' : 'teamOpt.search.fullBuilds', {
@@ -1194,15 +1237,27 @@ const fullStageText = (
           round: progress?.round ?? 0,
           played: (progress?.played ?? 0).toLocaleString(),
         })
-      : stage.phase === 'starts'
-        ? t('teamOpt.search.fullStarts', {
-            defaultValue: 'Pass {{pass}} · playing the rotation it starts from',
+      : stage.phase === 'opener'
+        ? `${t('teamOpt.search.fullPass', {
+            defaultValue: 'Pass {{pass}}',
             pass: stage.pass,
-          })
-        : t('teamOpt.search.fullStarting', {
-            defaultValue: 'Pass {{pass}} · starting…',
-            pass: stage.pass,
-          })
+          })} · ${openerSearchText(t, counted)}`
+        : stage.phase === 'starts'
+          ? t('teamOpt.search.fullStarts', {
+              defaultValue:
+                'Pass {{pass}} · playing the rotation it starts from',
+              pass: stage.pass,
+            })
+          : t('teamOpt.search.fullStarting', {
+              defaultValue: 'Pass {{pass}} · starting…',
+              pass: stage.pass,
+            })
+
+/** A search looking for a better first rotation (counted) or opener for its best rotation */
+const openerSearchText = (t: TFunction, counted: boolean) =>
+  counted
+    ? t('teamOpt.search.firstSearching', 'Trying other first rotations…')
+    : t('teamOpt.search.openerSearching', 'Trying other openers…')
 
 /** What a search is doing in a round, as a player reads it */
 const searchStageText = (t: TFunction, stage: RotationSearchStage) =>
@@ -1476,6 +1531,70 @@ function changedWords(
       else j++
     return changed
   })
+}
+
+/** A better opener found for your own rotation, kept as the best: shown with its own "Use" */
+function YourOpenerFound({
+  opener,
+  names,
+  onUse,
+}: {
+  opener: FoundOpener
+  names: RotationMember[]
+  onUse: (text: string, opener?: FoundOpener) => void
+}) {
+  const { t } = useTranslation('page_team')
+  const steps = useMemo(
+    () => rotationWords(opener.opener, names),
+    [opener.opener, names]
+  )
+  return (
+    <Box
+      sx={{
+        ...insetSx,
+        p: 1.5,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.5,
+        flexWrap: 'wrap',
+      }}
+    >
+      <Box sx={{ display: 'grid', gap: 0.5, flex: '1 1 320px', minWidth: 0 }}>
+        <Typography sx={{ ...type.label, ...numSx }}>
+          {opener.counted
+            ? t('teamOpt.search.firstFoundYours', {
+                defaultValue:
+                  'A better first rotation for your rotation (+{{gain}}%), used as your counted opener:',
+                gain: (opener.gain * 100).toFixed(1),
+              })
+            : t('teamOpt.search.openerFoundYours', {
+                defaultValue:
+                  'A better opener for your rotation (+{{gain}}%), used with it:',
+                gain: (opener.gain * 100).toFixed(1),
+              })}
+        </Typography>
+        <RotationView steps={steps} />
+      </Box>
+      <Button
+        size="small"
+        onClick={() => onUse(opener.text, opener)}
+        sx={{
+          ...focusSx,
+          ml: 'auto',
+          minWidth: 64,
+          color: tokens.gold,
+          bgcolor: alpha(giTokens.gold, 0.1),
+          border: `1px solid ${alpha(giTokens.gold, 0.3)}`,
+          '&:hover': {
+            bgcolor: alpha(giTokens.gold, 0.18),
+            borderColor: alpha(giTokens.gold, 0.55),
+          },
+        }}
+      >
+        {t('teamOpt.search.use', 'Use')}
+      </Button>
+    </Box>
+  )
 }
 
 function RotationView({

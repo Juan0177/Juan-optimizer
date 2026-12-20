@@ -73,6 +73,56 @@ describe('a rotation’s opener', () => {
     expect(result?.best).toMatch(/^Xiangling E/)
     expect(plays.every((p) => p.counted)).toBe(true)
   })
+  it('counted from the start with a short opener written: it also grows into a whole first rotation', async () => {
+    const plays: OpenerPlay[] = []
+    // (only a first rotation that plays the loop's turns after the opener scores higher)
+    const score: RotationScorer = async (texts, _progress, _stop, opener) => {
+      plays.push(opener!)
+      return texts.map(
+        (): RotationScore => ({
+          dps: /Xiangling Q E N3/.test(opener!.text) ? 110 : 100,
+          time: 20,
+          er: {},
+          warnings: [],
+        })
+      )
+    }
+    const result = await searchOpeners({
+      text,
+      opener: 'Bennett E',
+      counted: true,
+      fromLoop: true,
+      members: names,
+      score,
+      estimate: (s) => s.dps,
+      kinds: allRotationEdits,
+      deadline: Date.now() + 60_000,
+    })
+    expect(result?.from).toBe('Bennett E')
+    expect(plays.map((p) => p.text)).toContain(
+      'Bennett E -> Bennett E Q -> Xiangling Q E N3'
+    )
+    expect(plays.map((p) => p.text)).toContain('Bennett E Q -> Xiangling Q E N3')
+    expect(result?.gain).toBeCloseTo(0.1)
+    expect(plays.every((p) => p.counted)).toBe(true)
+  })
+  it('a setup played before the counted rotations is only searched from itself', async () => {
+    const plays: OpenerPlay[] = []
+    await searchOpeners({
+      text,
+      opener: 'Bennett E',
+      counted: false,
+      fromLoop: true,
+      members: names,
+      score: scorer(plays),
+      estimate: (s) => s.dps,
+      kinds: allRotationEdits,
+      deadline: Date.now() + 60_000,
+    })
+    expect(plays.map((p) => p.text)).not.toContain(
+      'Bennett E Q -> Xiangling Q E N3'
+    )
+  })
 })
 
 describe('when a search looks for a better opener', () => {
