@@ -7,6 +7,7 @@ import type {
   RotationMember,
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box } from '@mui/material'
 import type { TFunction } from 'i18next'
@@ -56,6 +57,44 @@ const changeText = (
         to: change.to,
       })
   }
+}
+
+/**
+ * A rotation's changes from yours in one line, for its row: its first two changes besides
+ * Energy Recharge (else its ER changes), "+N" for the rest, and the member it changes first
+ * (`more`: it changes more than the line shows)
+ */
+export function useChangeSummary(
+  candidate: RotationCandidate,
+  steps: readonly RotationWordStep[],
+  yours: RotationCandidate,
+  yourSteps: readonly RotationWordStep[],
+  names: readonly RotationMember[]
+): { text: string; characterKey?: CharacterKey; more: boolean } {
+  const { t } = useTranslation('page_team')
+  return useMemo(() => {
+    const changes = rotationChanges(
+      { steps: yourSteps, er: yours.er },
+      { steps, er: candidate.er }
+    )
+    const nameOf = ({
+      characterKey,
+    }: Exclude<RotationChange, { kind: 'order' }>) =>
+      names.find((n) => n.characterKey === characterKey)?.name ?? characterKey
+    const main = changes.filter((c) => c.kind !== 'er')
+    const shown = (main.length ? main : changes).slice(0, 2)
+    const rest = (main.length ? main : changes).length - shown.length
+    const first = changes.find(
+      (c): c is Exclude<RotationChange, { kind: 'order' }> => c.kind !== 'order'
+    )
+    return {
+      text:
+        shown.map((c) => changeText(t, c, nameOf)).join(' · ') +
+        (rest > 0 ? ` +${rest}` : ''),
+      characterKey: first?.characterKey,
+      more: changes.length > shown.length,
+    }
+  }, [t, candidate.er, steps, yours.er, yourSteps, names])
 }
 
 /**

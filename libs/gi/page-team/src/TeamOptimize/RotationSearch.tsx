@@ -37,11 +37,12 @@ import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import { useNumWorkers } from '@genshin-optimizer/gi/ui'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
 import {
   Alert,
   alpha,
@@ -64,9 +65,10 @@ import {
 import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { DialogHead } from './OptionTile'
+import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import {
   CandidateRow,
-  ErLine,
+  candidateListSx,
   type FightScoreOf,
   RECENT_MS,
   RecentTried,
@@ -91,7 +93,7 @@ import {
 } from './rotationSearchSource'
 import { kqmRotationId, useRotationSettings } from './rotationStore'
 import { kqmRollGains } from './TeamSensitivity'
-import { focusSx, insetSx, numSx, quickSx, Segmented, tokens, type } from './ui'
+import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
 export interface SearchFight {
@@ -518,6 +520,8 @@ function RotationSearchDialog({
   const [opener, setOpener] = useState<FoundOpener>()
   /** The opener searched for the best rotation when none beat the one written */
   const [openerKept, setOpenerKept] = useState<KeptOpener>()
+  /** The unchecked rotations after the checked ones, unfolded */
+  const [showMore, setShowMore] = useState(false)
   /** A Quick search's opener search is running */
   const [openerRunning, setOpenerRunning] = useState(false)
   /** The rotations (or first rotations) just played, newest first, shown while it searches */
@@ -855,9 +859,100 @@ function RotationSearchDialog({
     running &&
     !!confirmed &&
     Object.keys(confirmed.dps).length < confirmed.total
-  const list = useRef<HTMLDivElement>(null)
-  useListMotion(list, better.map((c) => c.text).join('\n'))
+  // (the settings column stays put while a search reports progress)
+  const startNow = useRef(start)
+  startNow.current = start
+  const onStart = useCallback(() => startNow.current(), [])
+  const latestUse = useRef(onUse)
+  latestUse.current = onUse
+  const onUseRow = useCallback(
+    (text: string, found?: FoundOpener) => latestUse.current(text, found),
+    []
+  )
+  const onMode = useCallback((m: SearchMode) => {
+    lastMode = m
+    setMode(m)
+  }, [])
+  const onBudget = useCallback(
+    (b: number) => setBudget(b as (typeof BUDGETS)[number]),
+    []
+  )
+  const onKinds = useCallback((k: RotationEditKinds) => {
+    lastKinds = k
+    setKinds(k)
+  }, [])
+  const kindList = useMemo(() => editKinds(t), [t])
+  const isChecked = (c: RotationCandidate) =>
+    typeof confirmed?.dps[c.text] === 'number'
+  const checkedRows = better.filter(isChecked)
+  const replayRows = better.filter((c) => !isChecked(c))
+  const folded = !running && !!checkedRows.length && !!replayRows.length
+  const checkedList = useRef<HTMLDivElement>(null)
+  useListMotion(checkedList, checkedRows.map((c) => c.text).join('\n'))
+  const replayList = useRef<HTMLDivElement>(null)
+  useListMotion(
+    replayList,
+    folded && !showMore ? '' : replayRows.map((c) => c.text).join('\n')
+  )
   const ended = result?.ended
+  const firstSearch = !!(openers?.counted || openers?.fromLoop)
+  const statusText =
+    searched === 'full' && running && stage
+      ? fullStageText(t, stage, progress, team, firstSearch)
+      : checking && confirmed
+        ? t(team ? 'teamOpt.search.teamChecking' : 'teamOpt.search.checking', {
+            defaultValue: team
+              ? 'Finding builds from your inventory for the best {{total}} · {{done}} of {{total}}'
+              : 'Finding KQM builds for the best {{total}} · {{done}} of {{total}}',
+            total: confirmed.total,
+            done: Object.keys(confirmed.dps).length + 1,
+          })
+        : running && openerRunning
+          ? openerSearchText(t, firstSearch)
+          : progress && (!running || progress.round > 0)
+            ? running
+              ? t('teamOpt.search.progress', {
+                  defaultValue:
+                    'Round {{round}} · {{stage}} · {{played}} rotations played',
+                  round: progress.round,
+                  stage: searchStageText(t, progress.stage),
+                  played: progress.played.toLocaleString(),
+                })
+              : `${t('teamOpt.search.played', {
+                  defaultValue: '{{played}} rotations played',
+                  played: (result?.played ?? progress.played).toLocaleString(),
+                })}${
+                  ended
+                    ? ` · ${
+                        searched === 'full' && ended === 'converged'
+                          ? t(
+                              'teamOpt.search.fullConverged',
+                              'the best within reach'
+                            )
+                          : endedText(t, ended)
+                      }`
+                    : ''
+                }`
+            : t('teamOpt.search.starting', 'Starting…')
+  const row = (c: RotationCandidate, first: boolean) => (
+    <CandidateRow
+      key={c.text}
+      candidate={c}
+      seed={(fullDone ? result?.from : undefined) ?? rowSeed!}
+      names={names}
+      funded={funded}
+      own={confirmed?.dps[c.text]}
+      runDps={runDps}
+      team={team}
+      fightScore={fightScore}
+      opener={opener?.text === c.text ? opener : undefined}
+      defaultOpen={first && !running}
+      running={running}
+      onUse={onUseRow}
+    />
+  )
+  const stopped =
+    ended === 'cancelled' || (searched === 'full' && ended !== 'converged')
   return (
     <ModalWrapper
       open
@@ -884,392 +979,394 @@ function RotationSearchDialog({
         <Box
           sx={{
             px: { xs: 1.5, sm: 2.5 },
-            py: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2,
-            maxHeight: { xs: 'calc(100dvh - 150px)', sm: '72vh' },
-            overflowY: 'auto',
-            '& > *': { flexShrink: 0 },
+            py: 1.5,
+            borderBottom: hairline,
+            display: 'grid',
+            gap: 0.75,
           }}
         >
-          <Box sx={{ ...insetSx, p: 1.5, display: 'grid', gap: 1 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: 0.75,
-                minHeight: 23,
-              }}
-            >
-              <Typography sx={{ ...type.label, flexGrow: 1 }}>
-                {t('teamOpt.search.replayedRotation', 'Your rotation · replay')}
-              </Typography>
-              {seedScore && (
-                <>
-                  <Typography sx={type.stat}>
-                    {formatDamage(seedScore.dps, true)}
-                  </Typography>
-                  <Typography sx={type.label}>DPS</Typography>
-                </>
-              )}
-            </Box>
-            <RotationView steps={seedWords} />
-            {openerWords && (
-              <Box sx={{ display: 'grid', gap: 0.5 }}>
-                <Typography sx={type.label}>
-                  {openers?.counted
-                    ? t(
-                        'teamOpt.search.yourFirstCounted',
-                        'First rotation (your opener, counted as rotation 1)'
-                      )
-                    : t(
-                        'teamOpt.search.yourSetup',
-                        'Opener (played before the counted rotations)'
-                      )}
-                </Typography>
-                <RotationView steps={openerWords} />
-              </Box>
-            )}
-            {seedScore && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  columnGap: 1.5,
-                  rowGap: 0.5,
-                }}
-              >
-                <Typography sx={{ ...type.label, ...numSx }}>
-                  {t('teamOpt.search.length', {
-                    defaultValue: '{{seconds}} s rotation',
-                    seconds: seedScore.time.toFixed(1),
-                  })}
-                </Typography>
-                <ErLine
-                  er={seedScore.er}
-                  names={names}
-                  funded={funded}
-                  team={team}
-                />
-              </Box>
-            )}
-          </Box>
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center',
-              gap: 1,
+              alignItems: 'baseline',
               flexWrap: 'wrap',
+              columnGap: 1,
             }}
           >
-            <Typography sx={{ ...type.label, mr: 0.5 }}>
-              {t('teamOpt.search.canChange', 'It may change')}
+            <Typography sx={{ ...type.label, flexGrow: 1 }}>
+              {t('teamOpt.search.yourRotation', 'Your rotation')}
             </Typography>
-            {editKinds(t).map(({ key, label, tip }) => (
-              <KindPill
-                key={key}
-                label={label}
-                tip={tip}
-                on={kinds[key]}
-                disabled={running}
-                onClick={() =>
-                  setKinds((k) => {
-                    lastKinds = { ...k, [key]: !k[key] }
-                    return lastKinds
-                  })
-                }
-              />
-            ))}
-          </Box>
-          {source.manualEr && (
-            <Alert severity="info" variant="outlined" sx={{ py: 0 }}>
-              {t(
-                'teamOpt.search.manualEr',
-                'Your Energy Recharge requirements are typed in, so a rotation that needs less ER gains nothing here. With the ER calculator (Automatic), the search counts what funneling particles and Burst cadences free.'
-              )}
-            </Alert>
-          )}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Segmented
-              size="small"
-              value={mode}
-              onChange={(m: SearchMode) => {
-                lastMode = m
-                setMode(m)
-              }}
-              aria-label={t('teamOpt.search.mode', 'Search')}
-              options={[
-                {
-                  value: 'quick' as const,
-                  label: t('teamOpt.search.quick', 'Quick'),
-                  disabled: running,
-                },
-                {
-                  value: 'full' as const,
-                  label: t('teamOpt.search.full', 'Full'),
-                  disabled: running,
-                },
-              ]}
-            />
-            {mode === 'quick' ? (
-              <>
-                <Typography sx={type.label}>
-                  {t('teamOpt.search.budget', 'Time limit')}
-                </Typography>
-                <Segmented
-                  size="small"
-                  value={budget}
-                  onChange={setBudget}
-                  aria-label={t('teamOpt.search.budget', 'Time limit')}
-                  options={BUDGETS.map((s) => ({
-                    value: s,
-                    label: s < 60 ? `${s} s` : `${s / 60} min`,
-                    disabled: running,
-                  }))}
-                />
-              </>
-            ) : (
-              <Typography sx={{ ...type.label, maxWidth: 300 }}>
-                {t(
-                  team
-                    ? 'teamOpt.search.teamFullNote'
-                    : 'teamOpt.search.fullNote',
-                  {
-                    defaultValue: team
-                      ? 'Until nothing within reach is better, each with builds from your inventory (up to {{minutes}} min)'
-                      : 'Until nothing within reach is better, each with its own KQM builds (up to {{minutes}} min)',
-                    minutes: FULL_MINUTES,
-                  }
-                )}
+            {seedScore && (
+              <Typography sx={{ ...type.label, ...numSx }}>
+                {seedScore.time.toFixed(1)} s ·{' '}
+                <Box
+                  component="span"
+                  sx={{ color: 'text.primary', fontWeight: 700 }}
+                >
+                  {formatDamage(seedScore.dps, true)} DPS
+                </Box>{' '}
+                {t('teamOpt.search.replayShort', 'replay')}
               </Typography>
             )}
-            <Box sx={{ flexGrow: 1 }} />
-            {running ? (
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={stopAll}
-                sx={{ minWidth: 128, borderColor: tokens.hairlineStrong }}
-              >
-                {t('teamOpt.search.stop', 'Stop')}
-              </Button>
-            ) : (
-              <Button
-                variant="contained"
-                onClick={start}
-                disabled={!Object.values(kinds).some(Boolean)}
-                startIcon={<AutoFixHighIcon />}
-                sx={[{ minWidth: 128 }, giCtaSx]}
-              >
-                {result
-                  ? t('teamOpt.search.again', 'Search again')
-                  : t('teamOpt.search.start', 'Search')}
-              </Button>
-            )}
           </Box>
-          {run && (
-            <Box sx={{ display: 'grid', gap: 0.75 }}>
-              <TimeBar run={run} running={running} />
-              <Box
-                sx={{
-                  ...type.label,
-                  ...numSx,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.75,
-                  minHeight: 20,
-                }}
-              >
-                {!running && ended && (
-                  <CheckCircleRoundedIcon
-                    sx={{ fontSize: 16, color: 'success.main' }}
-                  />
-                )}
-                <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
-                  {searched === 'full' && running && stage
-                    ? fullStageText(
-                        t,
-                        stage,
-                        progress,
-                        team,
-                        !!(openers?.counted || openers?.fromLoop)
-                      )
-                    : checking && confirmed
-                      ? t(
-                          team
-                            ? 'teamOpt.search.teamChecking'
-                            : 'teamOpt.search.checking',
-                          {
-                            defaultValue: team
-                              ? 'Finding builds from your inventory for the best {{total}} · {{done}} of {{total}}'
-                              : 'Finding KQM builds for the best {{total}} · {{done}} of {{total}}',
-                            total: confirmed.total,
-                            done: Object.keys(confirmed.dps).length + 1,
-                          }
-                        )
-                      : running && openerRunning
-                        ? openerSearchText(
-                            t,
-                            !!(openers?.counted || openers?.fromLoop)
-                          )
-                        : progress && (!running || progress.round > 0)
-                          ? running
-                            ? t('teamOpt.search.progress', {
-                                defaultValue:
-                                  'Round {{round}} · {{stage}} · {{played}} rotations played',
-                                round: progress.round,
-                                stage: searchStageText(t, progress.stage),
-                                played: progress.played.toLocaleString(),
-                              })
-                            : `${t('teamOpt.search.played', {
-                                defaultValue: '{{played}} rotations played',
-                                played: (
-                                  result?.played ?? progress.played
-                                ).toLocaleString(),
-                              })}${
-                                ended
-                                  ? ` · ${
-                                      searched === 'full' &&
-                                      ended === 'converged'
-                                        ? t(
-                                            'teamOpt.search.fullConverged',
-                                            'the best within reach'
-                                          )
-                                        : endedText(t, ended)
-                                    }`
-                                  : ''
-                              }`
-                          : t('teamOpt.search.starting', 'Starting…')}
-                </Box>
-                {running &&
-                  threads > 0 &&
-                  !checking &&
-                  stage?.phase !== 'builds' && (
-                    <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
-                      {threads === 1
-                        ? t('teamOpt.search.oneThread', '1 thread')
-                        : t('teamOpt.search.threads', {
-                            defaultValue: '{{threads}} threads',
-                            threads,
-                          })}
-                    </Box>
-                  )}
-                <Clock run={run} running={running} />
-              </Box>
-              {running &&
-                !!recent.length &&
-                !checking &&
-                stage?.phase !== 'builds' && (
-                  <RecentTried
-                    recent={recent}
-                    names={names}
-                    yours={seedWords}
-                  />
-                )}
-            </Box>
-          )}
-          {error && <Alert severity="error">{error}</Alert>}
-          {!!better.length && seedScore && (
-            <Box sx={{ display: 'grid', gap: 1 }}>
-              <Typography sx={type.label}>
-                {running
-                  ? t('teamOpt.search.soFar', 'Better rotations so far')
-                  : t('teamOpt.search.better', 'Better rotations')}
-              </Typography>
-              <Box
-                ref={list}
-                sx={{
-                  position: 'relative',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 1,
-                }}
-              >
-                {better.map((c, i) => (
-                  <CandidateRow
-                    key={c.text}
-                    rank={i + 1}
-                    candidate={c}
-                    seed={(fullDone ? result?.from : undefined) ?? rowSeed!}
-                    names={names}
-                    funded={funded}
-                    own={confirmed?.dps[c.text]}
-                    runDps={runDps}
-                    team={team}
-                    fightScore={fightScore}
-                    opener={opener?.text === c.text ? opener : undefined}
-                    onUse={onUse}
-                  />
-                ))}
-              </Box>
-            </Box>
-          )}
-          {!better.length && !running && result && (
+          <RotationView steps={seedWords} />
+          {openerWords && (
             <Box
               sx={{
-                ...insetSx,
-                p: 1.5,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1,
-                color: 'text.secondary',
+                flexWrap: 'wrap',
+                columnGap: 1,
+                rowGap: 0.5,
               }}
             >
-              <CheckCircleRoundedIcon
-                sx={{ fontSize: 18, color: 'success.main' }}
-              />
-              <Typography>
-                {searched === 'full' && ended !== 'converged'
+              <Typography sx={type.label}>
+                {openers?.counted
                   ? t(
-                      'teamOpt.search.noneStopped',
-                      'Stopped before it found a better rotation.'
+                      'teamOpt.search.yourFirstShort',
+                      'First rotation, counted'
                     )
-                  : searched === 'full'
-                    ? team
-                      ? t(
-                          'teamOpt.search.teamNoneFull',
-                          'No better rotation within reach: yours is the best with builds from your inventory.'
-                        )
-                      : t(
-                          'teamOpt.search.noneFull',
-                          'No better rotation within reach: yours is the best with its own KQM builds.'
-                        )
-                    : t(
-                        'teamOpt.search.none',
-                        'No better rotation one change away: yours is the best of its neighbours.'
-                      )}
+                  : t('teamOpt.search.yourSetupShort', 'Opener')}
               </Typography>
+              <RotationView steps={openerWords} compact />
             </Box>
           )}
-          {!running &&
-            opener &&
-            !better.some((c) => c.text === opener.text) && (
-              <YourOpenerFound opener={opener} names={names} onUse={onUse} />
+        </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '236px minmax(0, 1fr)' },
+            gridTemplateRows: { md: 'minmax(0, 1fr)' },
+            height: { md: 'min(560px, 62vh)' },
+            maxHeight: { xs: 'calc(100dvh - 230px)', md: 'none' },
+            overflowY: { xs: 'auto', md: 'hidden' },
+          }}
+        >
+          <SearchSettingsPane
+            mode={mode}
+            onMode={onMode}
+            budget={budget}
+            budgets={BUDGETS}
+            onBudget={onBudget}
+            fullNote={t(
+              team ? 'teamOpt.search.teamFullNote' : 'teamOpt.search.fullNote',
+              {
+                defaultValue: team
+                  ? 'Until nothing within reach is better, each with builds from your inventory (up to {{minutes}} min)'
+                  : 'Until nothing within reach is better, each with its own KQM builds (up to {{minutes}} min)',
+                minutes: FULL_MINUTES,
+              }
             )}
-          {!running && openerKept && (
-            <Typography sx={{ color: 'text.secondary', ...numSx }}>
-              {openerKept.counted
-                ? t('teamOpt.search.firstKept', {
-                    defaultValue:
-                      'First rotation: none of the {{played}} first rotations tried beats yours.',
-                    played: openerKept.played.toLocaleString(),
-                  })
-                : t('teamOpt.search.openerKept', {
-                    defaultValue:
-                      'Opener: none of the {{played}} openers tried beats yours.',
-                    played: openerKept.played.toLocaleString(),
-                  })}
-            </Typography>
-          )}
+            kinds={kinds}
+            kindList={kindList}
+            onKinds={onKinds}
+            running={running}
+            searched={!!result}
+            onStart={onStart}
+            onStop={stopAll}
+          />
+          <Box
+            sx={{
+              px: { xs: 1.5, sm: 2.5 },
+              py: 2,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.5,
+              overflowY: { md: 'auto' },
+              minWidth: 0,
+              '& > *': { flexShrink: 0 },
+            }}
+          >
+            {source.manualEr && (
+              <Alert severity="info" variant="outlined" sx={{ py: 0 }}>
+                {t(
+                  'teamOpt.search.manualEr',
+                  'Your Energy Recharge requirements are typed in, so a rotation that needs less ER gains nothing here. With the ER calculator (Automatic), the search counts what funneling particles and Burst cadences free.'
+                )}
+              </Alert>
+            )}
+            {!run && !result ? (
+              <SearchSetup
+                names={names}
+                funded={funded}
+                need={seedScore?.er}
+                opener={openerWords}
+                openerCounted={!!openers?.counted}
+                team={team}
+                runDps={runDps}
+                confirmed={CONFIRMED}
+              />
+            ) : (
+              <>
+                {run && (
+                  <Box sx={{ display: 'grid', gap: 0.75 }}>
+                    <Box
+                      sx={{
+                        ...numSx,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        minHeight: 22,
+                      }}
+                    >
+                      {running ? (
+                        <Box
+                          component="span"
+                          sx={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: '50%',
+                            flexShrink: 0,
+                            bgcolor: 'success.main',
+                            animation: 'searchPulse 1.4s ease-in-out infinite',
+                            '@keyframes searchPulse': {
+                              '0%, 100%': { opacity: 1 },
+                              '50%': { opacity: 0.35 },
+                            },
+                            '@media (prefers-reduced-motion: reduce)': {
+                              animation: 'none',
+                            },
+                          }}
+                        />
+                      ) : (
+                        ended && (
+                          <CheckCircleRoundedIcon
+                            sx={{ fontSize: 16, color: 'success.main' }}
+                          />
+                        )
+                      )}
+                      <Box
+                        component="span"
+                        sx={{
+                          flexGrow: 1,
+                          minWidth: 0,
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {statusText}
+                      </Box>
+                      <Box
+                        component="span"
+                        sx={{
+                          ...type.label,
+                          display: 'flex',
+                          gap: 1,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {running &&
+                          threads > 0 &&
+                          !checking &&
+                          stage?.phase !== 'builds' && (
+                            <span>
+                              {threads === 1
+                                ? t('teamOpt.search.oneThread', '1 thread')
+                                : t('teamOpt.search.threads', {
+                                    defaultValue: '{{threads}} threads',
+                                    threads,
+                                  })}
+                            </span>
+                          )}
+                        <Clock run={run} running={running} />
+                      </Box>
+                    </Box>
+                    <TimeBar run={run} running={running} />
+                  </Box>
+                )}
+                {running &&
+                  !!recent.length &&
+                  !checking &&
+                  stage?.phase !== 'builds' && (
+                    <RecentTried
+                      recent={recent}
+                      names={names}
+                      yours={seedWords}
+                    />
+                  )}
+                {error && <Alert severity="error">{error}</Alert>}
+                {!!better.length && seedScore && (
+                  <Box sx={{ display: 'grid' }}>
+                    {!!checkedRows.length && (
+                      <>
+                        <GroupHead
+                          checked
+                          title={t(
+                            'teamOpt.search.checkedBuilds',
+                            'Checked builds'
+                          )}
+                          note={t('teamOpt.search.vsLastRun', {
+                            defaultValue: 'vs {{dps}} DPS · last run',
+                            dps: formatDamage(runDps, true),
+                          })}
+                        />
+                        <Box ref={checkedList} sx={candidateListSx}>
+                          {checkedRows.map((c, i) => row(c, i === 0))}
+                        </Box>
+                      </>
+                    )}
+                    {folded && (
+                      <ButtonBase
+                        onClick={() => setShowMore((v) => !v)}
+                        aria-expanded={showMore}
+                        sx={{
+                          ...focusSx,
+                          justifyContent: 'flex-start',
+                          gap: 0.75,
+                          minHeight: 44,
+                          px: 0.5,
+                          mt: 0.5,
+                          borderTop: hairline,
+                          fontSize: 12.5,
+                          color: showMore ? 'text.primary' : 'text.secondary',
+                          '&:hover': { color: 'text.primary' },
+                        }}
+                      >
+                        <ExpandMoreRoundedIcon
+                          sx={{
+                            fontSize: 18,
+                            transition: `transform 180ms ${tokens.ease}`,
+                            transform: showMore ? 'none' : 'rotate(-90deg)',
+                          }}
+                        />
+                        {t('teamOpt.search.moreReplays', {
+                          defaultValue: '{{count}} more replays',
+                          count: replayRows.length,
+                        })}
+                        <Box
+                          component="span"
+                          sx={{ ml: 'auto', fontSize: 12, fontWeight: 400 }}
+                        >
+                          {t(
+                            'teamOpt.search.sameBuildsUnverified',
+                            'Same builds · unverified'
+                          )}
+                        </Box>
+                      </ButtonBase>
+                    )}
+                    {!!replayRows.length && (!folded || showMore) && (
+                      <>
+                        <GroupHead
+                          title={
+                            running
+                              ? t('teamOpt.search.bestSoFar', 'Best so far')
+                              : t(
+                                  'teamOpt.search.unverified',
+                                  'Unverified replays'
+                                )
+                          }
+                          note={t('teamOpt.search.vsReplayShort', {
+                            defaultValue: 'vs {{dps}} DPS · replay',
+                            dps: formatDamage(
+                              (fullDone ? result?.from : undefined)?.estimate ??
+                                rowSeed!.estimate,
+                              true
+                            ),
+                          })}
+                          divided={folded}
+                        />
+                        <Box ref={replayList} sx={candidateListSx}>
+                          {replayRows.map((c, i) =>
+                            row(c, !checkedRows.length && i === 0)
+                          )}
+                        </Box>
+                      </>
+                    )}
+                  </Box>
+                )}
+                {!better.length && running && !error && (
+                  <Box
+                    sx={{
+                      flexGrow: 1,
+                      minHeight: 120,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 0.5,
+                      color: 'text.secondary',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <HourglassEmptyRoundedIcon
+                      sx={{ fontSize: 20, opacity: 0.7 }}
+                    />
+                    <Typography sx={{ fontSize: 13 }}>
+                      {t(
+                        'teamOpt.search.appearHere',
+                        'Better rotations appear here as they’re found.'
+                      )}
+                    </Typography>
+                  </Box>
+                )}
+                {!better.length && !running && result && (
+                  <Box
+                    sx={{
+                      ...insetSx,
+                      p: 1.5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      color: 'text.secondary',
+                    }}
+                  >
+                    {stopped ? (
+                      <HourglassEmptyRoundedIcon sx={{ fontSize: 18 }} />
+                    ) : (
+                      <CheckCircleRoundedIcon
+                        sx={{ fontSize: 18, color: 'success.main' }}
+                      />
+                    )}
+                    <Typography sx={{ fontSize: 13.5 }}>
+                      {stopped
+                        ? t(
+                            'teamOpt.search.noneStopped',
+                            'Stopped before it found a better rotation. Yours is unchanged.'
+                          )
+                        : searched === 'full'
+                          ? team
+                            ? t(
+                                'teamOpt.search.teamNoneFull',
+                                'No better rotation within reach: yours is the best with builds from your inventory.'
+                              )
+                            : t(
+                                'teamOpt.search.noneFull',
+                                'No better rotation within reach: yours is the best with its own KQM builds.'
+                              )
+                          : t(
+                              'teamOpt.search.none',
+                              'No better rotation one change away: yours is the best of its neighbours.'
+                            )}
+                    </Typography>
+                  </Box>
+                )}
+                {!running &&
+                  opener &&
+                  !better.some((c) => c.text === opener.text) && (
+                    <YourOpenerFound
+                      opener={opener}
+                      names={names}
+                      onUse={onUse}
+                    />
+                  )}
+                {!running && openerKept && (
+                  <Typography sx={{ ...type.label, ...numSx }}>
+                    {openerKept.counted
+                      ? t('teamOpt.search.firstKept', {
+                          defaultValue:
+                            'First rotation: none of the {{played}} first rotations tried beats yours.',
+                          played: openerKept.played.toLocaleString(),
+                        })
+                      : t('teamOpt.search.openerKept', {
+                          defaultValue:
+                            'Opener: none of the {{played}} openers tried beats yours.',
+                          played: openerKept.played.toLocaleString(),
+                        })}
+                  </Typography>
+                )}
+              </>
+            )}
+          </Box>
         </Box>
       </CardThemed>
     </ModalWrapper>
@@ -1394,54 +1491,58 @@ const editKinds = (
   },
 ]
 
-/** One kind of change a search may make, on or off */
-function KindPill({
-  label,
-  tip,
-  on,
-  disabled,
-  onClick,
+/** A group of better rotations: what they are, and what their gains are against */
+function GroupHead({
+  title,
+  note,
+  checked,
+  divided,
 }: {
-  label: string
-  tip: string
-  on: boolean
-  disabled?: boolean
-  onClick: () => void
+  title: string
+  note: string
+  /** Rotations with builds of their own */
+  checked?: boolean
+  /** Under the fold that opened it */
+  divided?: boolean
 }) {
   return (
-    <Tooltip arrow title={tip} placement="top">
-      <span>
-        <ButtonBase
-          role="checkbox"
-          aria-checked={on}
-          disabled={disabled}
-          onClick={onClick}
-          sx={{
-            ...quickSx,
-            ...focusSx,
-            height: 28,
-            px: 1,
-            gap: 0.5,
-            borderRadius: 999,
-            border: `1px solid ${on ? alpha(giTokens.gold, 0.45) : tokens.hairlineStrong}`,
-            bgcolor: on ? alpha(giTokens.gold, 0.1) : 'transparent',
-            fontSize: 12.5,
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-            color: on ? 'text.primary' : 'text.secondary',
-            '&:hover': {
-              bgcolor: on
-                ? alpha(giTokens.gold, 0.16)
-                : alpha(giTokens.parchment, 0.05),
-            },
-            '&.Mui-disabled': { opacity: 0.6 },
-          }}
-        >
-          {on && <CheckRoundedIcon sx={{ fontSize: 15, color: tokens.gold }} />}
-          {label}
-        </ButtonBase>
-      </span>
-    </Tooltip>
+    <Box
+      sx={{
+        ...numSx,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        minHeight: 38,
+        px: 0.25,
+        borderTop: divided ? hairline : undefined,
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          flexGrow: 1,
+          fontSize: 13,
+          fontWeight: 500,
+          color: 'text.secondary',
+        }}
+      >
+        {checked && (
+          <CheckCircleRoundedIcon
+            sx={{ fontSize: 15, color: 'success.main' }}
+          />
+        )}
+        {title}
+      </Box>
+      <Box
+        component="span"
+        sx={{ fontSize: 12, color: 'text.secondary', whiteSpace: 'nowrap' }}
+      >
+        {note}
+      </Box>
+    </Box>
   )
 }
 
