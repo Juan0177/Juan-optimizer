@@ -245,6 +245,32 @@ afterEach(() => {
 })
 
 describe('TeamInvestment panel', () => {
+  it('with weapon refinements off, each member keeps its weapon and refinement limit, both dimmed, and its constellation limit editable', () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_invest_weapons_off"
+          members={[makeMember('Furina'), makeMember('Yelan')]}
+          mode="inventory"
+          setup={initTeamOpt()}
+          result={makeResult()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }))
+    const disabled = (name: string) =>
+      screen
+        .getAllByRole('combobox', { name })
+        .map((c) => c.getAttribute('aria-disabled') === 'true')
+    expect(disabled('Weapon to pull')).toEqual([false, false])
+    expect(disabled('Highest refinement')).toEqual([false, false])
+    fireEvent.click(screen.getByLabelText(/5★ weapon refinements/))
+    expect(disabled('Weapon to pull')).toEqual([true, true])
+    expect(disabled('Highest refinement')).toEqual([true, true])
+    expect(disabled('Highest constellation')).toEqual([false, false])
+  })
+
   it('pulls each member only up to the constellation chosen, and another 5★ in place of a signature', async () => {
     render(
       <ThemeProvider theme={theme}>

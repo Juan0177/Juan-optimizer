@@ -2122,7 +2122,10 @@ export function TeamInvestment({
                         baseCons={baseCons[i]}
                         baseSig={baseSig[i]}
                         consAllowed={!free && (!is4 || includeFourStars)}
-                        withSig={canPullWeapon}
+                        withSig={
+                          baseSig[i] < 5 || pullWeapons[ck] !== undefined
+                        }
+                        weaponsOn={includeSig}
                         weapon={pullWeaponOf(ck)}
                         cap={caps[ck] ?? {}}
                         disabled={!on}

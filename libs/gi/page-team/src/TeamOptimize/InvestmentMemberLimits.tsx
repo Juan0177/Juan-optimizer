@@ -52,6 +52,7 @@ export function InvestmentLimitCells({
   baseSig,
   consAllowed,
   withSig,
+  weaponsOn,
   weapon,
   cap,
   disabled,
@@ -63,8 +64,10 @@ export function InvestmentLimitCells({
   baseSig: number
   /** Whether its constellations are pulled for (a 5★, or a 4★ with 4★ constellations on) */
   consAllowed: boolean
-  /** Whether weapon refinements are pulled for */
+  /** Whether it can be pulled a weapon for (one is left to refine) */
   withSig: boolean
+  /** Whether the comparison pulls weapon refinements now (off: its weapon and limit kept, dimmed) */
+  weaponsOn: boolean
   weapon?: WeaponKey
   cap: InvestmentCap
   /** Left out of the comparison: shown, not changed */
@@ -75,7 +78,8 @@ export function InvestmentLimitCells({
   const { t } = useTranslation('page_team')
   const showCons = consAllowed && baseCons < MAX_CONS
   const choices = withSig ? pullWeaponChoices(characterKey) : []
-  const showRefinement = !!weapon && baseSig < 5
+  const showRefinement = withSig && !!weapon && baseSig < 5
+  const weaponDisabled = disabled || !weaponsOn
   const upTo = (from: number, to: number) =>
     Array.from({ length: to - from }, (_, i) => from + i + 1)
   const none = (
@@ -121,7 +125,7 @@ export function InvestmentLimitCells({
         {choices.length ? (
           <Select
             size="small"
-            disabled={disabled}
+            disabled={weaponDisabled}
             displayEmpty
             value={weapon ?? ''}
             onChange={(e) =>
@@ -192,7 +196,7 @@ export function InvestmentLimitCells({
         {showRefinement ? (
           <Select
             size="small"
-            disabled={disabled}
+            disabled={weaponDisabled}
             value={cap.refinement ?? 5}
             onChange={(e) =>
               onCap({ ...cap, refinement: Number(e.target.value) })
