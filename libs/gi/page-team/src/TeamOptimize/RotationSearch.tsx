@@ -934,14 +934,19 @@ function RotationSearchDialog({
           : progress && (!running || progress.round > 0)
             ? running
               ? t('teamOpt.search.progress', {
-                  defaultValue:
+                  defaultValue_one:
+                    'Round {{round}} · {{stage}} · {{played}} rotation played',
+                  defaultValue_other:
                     'Round {{round}} · {{stage}} · {{played}} rotations played',
+                  count: progress.played,
                   round: progress.round,
                   stage: searchStageText(t, progress.stage),
                   played: progress.played.toLocaleString(),
                 })
               : `${t('teamOpt.search.played', {
-                  defaultValue: '{{played}} rotations played',
+                  defaultValue_one: '{{played}} rotation played',
+                  defaultValue_other: '{{played}} rotations played',
+                  count: result?.played ?? progress.played,
                   played: (result?.played ?? progress.played).toLocaleString(),
                 })}${
                   ended
@@ -1180,14 +1185,17 @@ function RotationSearchDialog({
                           threads > 0 &&
                           !checking &&
                           stage?.phase !== 'builds' && (
-                            <span>
+                            <Box
+                              component="span"
+                              sx={{ display: { xs: 'none', sm: 'inline' } }}
+                            >
                               {threads === 1
                                 ? t('teamOpt.search.oneThread', '1 thread')
                                 : t('teamOpt.search.threads', {
                                     defaultValue: '{{threads}} threads',
                                     threads,
                                   })}
-                            </span>
+                            </Box>
                           )}
                         <Clock run={run} running={running} />
                       </Box>
@@ -1420,8 +1428,11 @@ const fullStageText = (
       })
     : stage.phase === 'search'
       ? t('teamOpt.search.fullRound', {
-          defaultValue:
+          defaultValue_one:
+            'Pass {{pass}} · {{stage}} · round {{round}} · {{played}} rotation played',
+          defaultValue_other:
             'Pass {{pass}} · {{stage}} · round {{round}} · {{played}} rotations played',
+          count: progress?.played ?? 0,
           pass: stage.pass,
           stage: searchStageText(t, progress?.stage ?? 'macro'),
           round: progress?.round ?? 0,

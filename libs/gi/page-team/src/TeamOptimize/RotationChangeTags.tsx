@@ -224,8 +224,11 @@ export function useChangeSummary(
       yourSteps,
       steps
     )
+    // (a member's own changes lead; the order after them, Energy Recharge only alone)
     const main = items.filter((i) => !i.er)
-    const pool = main.length ? main : items
+    const pool = (main.length ? main : items)
+      .slice()
+      .sort((a, b) => Number(!a.characterKey) - Number(!b.characterKey))
     const shown = pool.slice(0, 2)
     const lead = shown.find((i) => i.characterKey)?.characterKey
     const nameOf = (key: CharacterKey) =>

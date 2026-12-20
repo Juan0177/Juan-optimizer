@@ -195,6 +195,9 @@ export function YourOpenerFound({
 export type RecentTry = TriedRotation & { first: boolean }
 
 /** How often a running search's lists refresh at most (ms) */
+/** The tries a phone shows (the rest on a wider screen) */
+const RECENT_PHONE = 3
+
 export const RECENT_MS = 100
 
 /** The rotations a search just played, newest first: their changes from yours and their gains */
@@ -221,6 +224,7 @@ export function RecentTried({
           tried={r}
           names={names}
           yours={yours}
+          wide={i >= RECENT_PHONE}
         />
       ))}
     </Box>
@@ -231,10 +235,13 @@ function RecentRow({
   tried,
   names,
   yours,
+  wide,
 }: {
   tried: RecentTry
   names: RotationMember[]
   yours: readonly RotationWordStep[]
+  /** Shown only on a wider screen */
+  wide: boolean
 }) {
   const { t } = useTranslation('page_team')
   const steps = useMemo(
@@ -243,7 +250,14 @@ function RecentRow({
   )
   const { gain, kept } = tried
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+    <Box
+      sx={{
+        display: { xs: wide ? 'none' : 'flex', sm: 'flex' },
+        alignItems: 'center',
+        gap: 1,
+        minWidth: 0,
+      }}
+    >
       <Box sx={{ flex: 1, minWidth: 0, opacity: kept ? 0.9 : 0.5 }}>
         <RotationView
           steps={steps}
@@ -299,6 +313,10 @@ export function RotationView({
         display: 'flex',
         flexWrap: oneLine ? 'nowrap' : 'wrap',
         overflow: oneLine ? 'hidden' : undefined,
+        ...(oneLine && {
+          maskImage:
+            'linear-gradient(to right, #000 calc(100% - 28px), transparent)',
+        }),
         alignItems: 'center',
         columnGap: 0.75,
         rowGap: 0.5,
@@ -314,7 +332,7 @@ export function RotationView({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 0.625,
-              minWidth: 0,
+              ...(oneLine ? { flexShrink: 0 } : { minWidth: 0 }),
             }}
           >
             <Box
@@ -329,10 +347,11 @@ export function RotationView({
               sx={{
                 display: 'inline-flex',
                 alignItems: 'baseline',
-                flexWrap: 'wrap',
+                flexWrap: oneLine ? 'nowrap' : 'wrap',
                 columnGap: 0.625,
                 rowGap: 0.25,
                 minWidth: 0,
+                whiteSpace: oneLine ? 'nowrap' : undefined,
               }}
             >
               {!compact && (
@@ -386,6 +405,7 @@ export function ErLine({
   funded,
   team,
   checked,
+  allowed,
 }: {
   er: RotationCandidate['er']
   names: RotationMember[]
@@ -394,6 +414,8 @@ export function ErLine({
   team: boolean
   /** Its builds are its own (they meet its needs): none marked against the run's */
   checked?: boolean
+  /** Needs not marked up to these (your rotation's: it already needs them) */
+  allowed?: RotationCandidate['er']
 }) {
   const { t } = useTranslation('page_team')
   return (
@@ -413,7 +435,8 @@ export function ErLine({
         const need = er[characterKey]
         if (need === undefined) return null
         const has = funded[characterKey] ?? 0
-        const over = !checked && need > has
+        const over =
+          !checked && need > Math.max(has, allowed?.[characterKey] ?? 0)
         const item = (
           <Box
             key={characterKey}
@@ -584,12 +607,18 @@ export const CandidateRow = memo(function CandidateRow({
   const who = summary.characterKey ?? steps[0]?.characterKey
   const whoName = names.find((n) => n.characterKey === who)?.name ?? who
   const checked = typeof own === 'number' && runDps > 0
+  // (past what the run's builds have, and past what your rotation already needs)
   const erOver =
     !checked &&
     team &&
     Object.entries(candidate.er).some(
       ([k, need]) =>
-        need !== undefined && need > (funded[k as CharacterKey] ?? 0)
+        need !== undefined &&
+        need >
+          Math.max(
+            funded[k as CharacterKey] ?? 0,
+            seed.er[k as CharacterKey] ?? 0
+          )
     )
   const gain = checked
     ? own / runDps - 1
@@ -889,6 +918,7 @@ export const CandidateRow = memo(function CandidateRow({
               funded={funded}
               team={team}
               checked={checked}
+              allowed={seed.er}
             />
             {clear !== undefined && (
               <span>

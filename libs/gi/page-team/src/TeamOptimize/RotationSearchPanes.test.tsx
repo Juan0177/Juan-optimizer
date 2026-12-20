@@ -151,6 +151,25 @@ describe('a better rotation’s row', () => {
     // (Use doesn't fold the row)
     expect(screen.getAllByRole('button', { expanded: true }).length).toBe(1)
   })
+  it("leads with a member's own change, the order after it", () => {
+    view(
+      <CandidateRow
+        candidate={{
+          ...candidate,
+          text: 'Neuvillette Q E -> Furina E Q',
+        }}
+        seed={seed}
+        names={names}
+        funded={{ Furina: 160 }}
+        runDps={100}
+        team
+        defaultOpen={false}
+        running={false}
+        onUse={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Drops CA · Another order')).toBeTruthy()
+  })
   it('the others are one line until opened, and Use works folded, mid-search too', () => {
     const onUse = row(false, true)
     expect(screen.queryByText('1.0 s shorter')).toBeNull()
