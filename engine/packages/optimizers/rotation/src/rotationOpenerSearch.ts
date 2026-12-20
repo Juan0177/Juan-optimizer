@@ -65,6 +65,8 @@ export interface OpenerSearchResult {
   /** The opener searched from, and the best found (the same when none is better) */
   from: string
   best: string
+  /** Whether the best is played counted as the first rotation (else as a setup before them) */
+  bestCounted: boolean
   /** Their plays with the rotation, and how much the best's estimate gains (a fraction) */
   fromScore: RotationScore
   bestScore: RotationScore
@@ -94,6 +96,7 @@ export async function searchOpeners({
   constellations,
   deadline,
   isCancelled = () => false,
+  onTrying,
 }: {
   text: string
   opener: string
@@ -108,55 +111,85 @@ export async function searchOpeners({
   constellations?: Partial<Record<CharacterKey, number>>
   deadline: number
   isCancelled?: () => boolean
+  /** Each opener as it is played, with its score (none: it didn't play), shown while it searches */
+  onTrying?: (opener: string, score?: RotationScore) => void
 }): Promise<OpenerSearchResult | undefined> {
   const stop = () => isCancelled() || Date.now() > deadline
   const loopSteps = rotationWords(text, members)
-  const fromSteps = opener.trim()
-    ? rotationWords(opener, members)
-    : fromLoop
-      ? withoutLoopBack(loopSteps)
-      : withoutBursts(loopSteps)
+  const firstPlay = withoutLoopBack(loopSteps)
+  const written = opener.trim() ? rotationWords(opener, members) : undefined
+  const fromSteps =
+    written ?? (fromLoop ? firstPlay : withoutBursts(loopSteps))
   if (!fromSteps.length || stop()) return undefined
   const from = wordsRotationText(fromSteps)
-  const play = async (openers: string[]) =>
+  type Opener = { text: string; counted: boolean }
+  // (counted from the start, the first rotation may also grow past a short opener written: the
+  // loop's turns after it, or alone, counted as the first rotation even where the one written is
+  // a setup played before)
+  const grown: Opener[] =
+    written && fromLoop
+      ? [[...written, ...firstPlay], firstPlay].map((steps) => ({
+          text: wordsRotationText(steps),
+          counted: true,
+        }))
+      : []
+  const keyOf = (o: Opener) => `${o.counted ? 'counted' : 'setup'}:${o.text}`
+  const play = async (openers: Opener[]) =>
     (
       await Promise.all(
-        openers.map((o) => score([text], undefined, stop, { text: o, counted }))
+        openers.map((o) =>
+          score([text], undefined, stop, o).then((s) => {
+            onTrying?.(o.text, s[0])
+            return s
+          })
+        )
       )
     ).map(([s]) => (s && s.dps > 0 ? s : undefined))
-  const [fromScore] = await play([from])
+  const fromOpener: Opener = { text: from, counted }
+  const starts = [
+    fromOpener,
+    ...grown.filter((o) => keyOf(o) !== keyOf(fromOpener)),
+  ]
+  const [fromScore, ...startScores] = await play(starts)
   if (!fromScore) return undefined
   const known = new Set(fromScore.warnings)
   const kept = (s: RotationScore) =>
     fits(s) && s.warnings.every((w) => known.has(w))
   const vocabulary = rotationVocabulary(loopSteps, constellations)
-  const ranked = (list: { text: string; score: RotationScore }[]) =>
+  type Played = Opener & { score: RotationScore }
+  const ranked = (list: Played[]) =>
     list.sort((a, b) => estimate(b.score) - estimate(a.score))
-  let pool = [{ text: from, score: fromScore }]
-  const seen = new Set([from])
-  let played = 1
+  let pool = ranked([
+    { ...fromOpener, score: fromScore },
+    ...starts.slice(1).flatMap((o, i) => {
+      const s = startScores[i]
+      return s && kept(s) ? [{ ...o, score: s }] : []
+    }),
+  ])
+  const seen = new Set(starts.map(keyOf))
+  let played = starts.length
   for (let round = 0; round < OPENER_ROUNDS && !stop(); round++) {
-    const texts: string[] = []
+    const next: Opener[] = []
     for (const parent of pool.slice(0, OPENER_KEEP))
       for (const steps of rotationEdits(
         rotationWords(parent.text, members),
         vocabulary,
         { ...kinds, cadence: false }
       )) {
-        const next = wordsRotationText(steps)
-        if (!steps.length || seen.has(next)) continue
-        seen.add(next)
-        texts.push(next)
+        const o = { text: wordsRotationText(steps), counted: parent.counted }
+        if (!steps.length || seen.has(keyOf(o))) continue
+        seen.add(keyOf(o))
+        next.push(o)
       }
-    if (!texts.length) break
-    const scores = await play(texts)
+    if (!next.length) break
+    const scores = await play(next)
     played += scores.length
     const best = estimate(pool[0].score)
     pool = ranked([
       ...pool,
-      ...texts.flatMap((t, i) => {
+      ...next.flatMap((o, i) => {
         const s = scores[i]
-        return s && kept(s) ? [{ text: t, score: s }] : []
+        return s && kept(s) ? [{ ...o, score: s }] : []
       }),
     ])
     if (!(estimate(pool[0].score) > best * (1 + 1e-4))) break
@@ -165,6 +198,7 @@ export async function searchOpeners({
   return {
     from,
     best: top.text,
+    bestCounted: top.counted,
     fromScore,
     bestScore: top.score,
     gain: estimate(top.score) / estimate(fromScore) - 1,

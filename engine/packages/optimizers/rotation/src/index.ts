@@ -51,10 +51,12 @@ export type {
   RotationSearchProgress,
   RotationSearchResult,
   RotationSearchStage,
+  TriedRotation,
 } from './rotationSearch'
 export {
   candidateRank,
   energyFits,
+  RECENT_SHOWN,
   samePlay,
   searchRotations,
 } from './rotationSearch'

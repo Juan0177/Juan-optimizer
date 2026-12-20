@@ -64,7 +64,7 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import type { NumNode } from '@genshin-optimizer/gi/wr'
+import type { NumNode, OptNode } from '@genshin-optimizer/gi/wr'
 import {
   dynamicData,
   mergeData,
@@ -141,6 +141,7 @@ import {
 import StatFilterCard from './Components/StatFilterCard'
 import UseEquipped from './Components/UseEquipped'
 import { useOptimizerGpu } from './Components/useOptimizerGpu'
+import { equippedVerdict } from './equippedVerdict'
 
 function initBuildStatus(): BuildStatus {
   return {
@@ -578,23 +579,45 @@ export default function TabBuild() {
         results.map((x) => x.builds),
         maxBuildsToShow
       )
+      const constraintOf = (i: number): UnmetConstraint => {
+        const { value, minimum, path } = valueFilter[i]
+        const info = path
+          ? (objPathValue(data?.getDisplay(), path) as CalcResult)?.info
+          : value.info
+        const { name, unit } = info ? resolveInfo(info) : {}
+        const percent = unit === '%'
+        return {
+          key: `${i}`,
+          name: name ?? info?.path ?? path?.[path.length - 1],
+          minimum: `${+(percent ? minimum * 100 : minimum).toFixed(2)}${percent ? '%' : ''}`,
+        }
+      }
       const unmet = builds.length
         ? undefined
         : unreachableConstraints(problem.constraints, problem.arts).map(
-            (i): UnmetConstraint => {
-              const { value, minimum, path } = valueFilter[i]
-              const info = path
-                ? (objPathValue(data?.getDisplay(), path) as CalcResult)?.info
-                : value.info
-              const { name, unit } = info ? resolveInfo(info) : {}
-              const percent = unit === '%'
-              return {
-                key: `${i}`,
-                name: name ?? info?.path ?? path?.[path.length - 1],
-                minimum: `${+(percent ? minimum * 100 : minimum).toFixed(2)}${percent ? '%' : ''}`,
-              }
-            }
+            constraintOf
           )
+      // (the equipped build scored as the run scores: none found beats it, say so)
+      const equippedArts = Object.values(
+        database.teams.getLoadoutArtifacts(loadoutDatum)
+      ).filter(notEmpty)
+      const scoreEquipped = (node: OptNode) =>
+        evaluateBuilds(node, [equippedArts], mainStatAssumptionLevel)[0]
+      const equipped =
+        builds.length && equippedArts.length
+          ? equippedVerdict({
+              equipped: equippedArts,
+              value: scoreEquipped(optimizationTargetNode),
+              best: builds[0].value,
+              constraints: valueFilter.map(({ minimum }, i) => ({
+                ...constraintOf(i),
+                value: scoreEquipped(nodes[i]),
+                min: minimum,
+              })),
+              pool: split,
+              exclusion: problem.exclusion,
+            })
+          : undefined
       // Show "done" before committing the builds: re-rendering the build list
       // takes a moment, and the run is over as soon as the solver is.
       finalStatus = {
@@ -603,6 +626,7 @@ export default function TabBuild() {
         finishTime: performance.now(),
         found: builds.length,
         unmet,
+        equipped,
       }
       publishStatus(finalStatus)
       await nextPaint()

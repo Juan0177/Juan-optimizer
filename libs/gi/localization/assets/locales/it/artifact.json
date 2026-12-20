@@ -169,5 +169,10 @@
     "duplicates": "Mostra i duplicati",
     "guide": "Guida"
   },
-  "pieceImage": "Immagine del manufatto"
+  "pieceImage": "Immagine del manufatto",
+  "setOrder": {
+    "label": "Ordina i set",
+    "name": "A–Z",
+    "release": "Più recenti prima"
+  }
 }

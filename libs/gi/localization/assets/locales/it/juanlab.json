@@ -140,6 +140,48 @@
     },
     "entries": [
       {
+        "date": "2026-12-20",
+        "title": "Aggiornamento a Stellar Optimizer 1.104.0",
+        "summary": "Arrivano le versioni da 1.102.0 a 1.104.0 di Stellar Optimizer: limiti per membro in Confronta gli investimenti, il DPS di ogni squadra nella pagina Squadre, le statistiche senza buff e una Cerca rotazioni che mostra cosa sta provando.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Confronta gli investimenti**: si può limitare ogni membro: fin dove arrivano costellazioni (ad esempio fino a C2) e raffinamenti (ad esempio fino a R1) e quale arma 5★ ottenere, la signature o un'altra 5★ del suo tipo di arma, anche una 5★ per un personaggio 4★. Le opzioni ora sono in una finestra con una riga per membro.",
+              "**Squadre**: ogni squadra mostra il suo DPS dall'ultimo risultato di Ottimizza squadra e dall'ultima esecuzione di KQM.",
+              "**Ottimizza squadra**: in Statistiche di un risultato c'è la vista Senza buff, con le statistiche di ogni membro senza i buff della squadra.",
+              "**Cosa aumenta il danno della squadra**: una riga Livello 90 per i membri sotto il livello 90.",
+              "**Ottimizza squadra**: l'elenco delle armi si può cercare per nome, con le scelte rapide Tutte 4–5★ e Tutte 3–5★.",
+              "**Manufatti**: i selettori dei set possono elencarli per uscita (Più recenti prima) e la pagina Manufatti può ordinarli per uscita del set.",
+              "**Ottimizza** di un personaggio dice quando la build equipaggiata è già la migliore, o quando i filtri la escludono.",
+              "La schermata vuota della rotazione e lo scrittore di rotazioni vuoto propongono di copiare la rotazione dall'altra scheda (Ottimizza squadra o KQM Theorycrafting).",
+              "**Cerca rotazioni**: mostra le ultime rotazioni provate mentre le gioca, ognuna confrontata con la tua, e le rotazioni migliori compaiono appena trovate invece che alla fine di ogni giro."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Cerca rotazioni e le esecuzioni di Ottimizza squadra sono più veloci: giocano circa il 10% di rotazioni in più nello stesso tempo.",
+              "Non c'è più l'avviso sul cambio del calcolo predefinito dell'energia."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: mentre scrivi una rotazione, i membri che l'esecuzione equipaggerà giocano con la Ricarica di energia che serve loro invece che con la build attuale, così la cronologia non mostra più attese di energia che l'esecuzione non avrà.",
+              "**Cerca rotazioni** con Prime N rotazioni ottimizza anche la prima rotazione: prova prime rotazioni intere partendo da un'apertura breve, mostra la tua apertura nella finestra e dice cosa ha trovato per la prima rotazione anche quando la tua è già la migliore.",
+              "**Cerca rotazioni** dice che sta provando prime rotazioni quando le costruisce dalla tua apertura."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi (limiti per membro degli investimenti, DPS nella pagina Squadre, statistiche senza buff, ricerca delle armi, ordine dei set, avvisi della build equipaggiata e di Cerca rotazioni) sono in italiano (62 nuovi, più uno dei riepiloghi dei set rimasto indietro)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-19",
         "title": "Aggiornamento a Stellar Optimizer 1.101.2",
         "summary": "Arrivano le versioni 1.101.1 e 1.101.2 di Stellar Optimizer: in Cosa aumenta il danno della squadra i talenti già al massimo si possono di nuovo confrontare.",

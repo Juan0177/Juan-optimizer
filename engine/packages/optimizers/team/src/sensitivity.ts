@@ -47,7 +47,7 @@ export const sensitivitySubstats: readonly SubstatKey[] = [
 ]
 export const sensitivityTalents = ['auto', 'skill', 'burst'] as const
 export type SensitivityTalent = (typeof sensitivityTalents)[number]
-export const sensitivityLevels = [80, 95, 100] as const
+export const sensitivityLevels = [80, 90, 95, 100] as const
 export type SensitivityLevel = (typeof sensitivityLevels)[number]
 /** The highest talent level without constellations */
 export const MAX_TALENT_LEVEL = 10

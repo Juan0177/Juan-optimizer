@@ -5,6 +5,7 @@ export {
   partUncapped,
   statGains,
   teamOptResultGear,
+  teamOptSheetUIData,
   teamOptUIData,
 } from './display'
 export {

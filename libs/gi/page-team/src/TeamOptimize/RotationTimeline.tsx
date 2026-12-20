@@ -3586,7 +3586,11 @@ function EnergyToggle({
           />
         ) : (
           <TipCard
-            title={t('teamOpt.timeline.buildEr', 'Build ER')}
+            title={
+              energy.atNeed
+                ? t('teamOpt.timeline.erPlayed', 'ER played')
+                : t('teamOpt.timeline.buildEr', 'Build ER')
+            }
             rows={members.map((k) => {
               const need = erShort(energy, k)
               return {
@@ -3607,7 +3611,12 @@ function EnergyToggle({
                       defaultValue: 'Waits {{seconds}} s for Energy',
                       seconds: seconds(waited),
                     })
-                  : t('teamOpt.timeline.energyHide', 'Click to hide')
+                  : energy.atNeed
+                    ? t(
+                        'teamOpt.timeline.erAtNeed',
+                        'Team optimize gears each member to the ER it needs'
+                      )
+                    : t('teamOpt.timeline.energyHide', 'Click to hide')
             }
           />
         )

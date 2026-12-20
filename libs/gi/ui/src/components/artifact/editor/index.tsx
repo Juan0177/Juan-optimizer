@@ -81,6 +81,7 @@ import { LocationAutocomplete } from '../../character'
 import { ArtifactCardObj } from '../ArtifactCard'
 import { ArtifactRarityDropdown } from '../ArtifactRarityDropdown'
 import { ArtifactSetAutocomplete } from '../ArtifactSetAutocomplete'
+import { ArtifactSetOrderToggle } from '../ArtifactSetOrderToggle'
 import { ArtifactSlotDropdown } from '../ArtifactSlotDropdown'
 import {
   ArtifactColoredIconStatWithUnit,
@@ -467,6 +468,7 @@ export function ArtifactEditor({
                   disabled={!artStat}
                 />
               </Box>
+              {!disableSet && <ArtifactSetOrderToggle />}
 
               {/* level */}
               <Box component="div" display="flex">

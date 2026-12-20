@@ -1,6 +1,9 @@
 import type { FilterConfigs, SortConfigs } from '@genshin-optimizer/common/util'
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
-import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeysByRelease,
+  allSubstatKeys,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtifactSortKey,
   FilterOption,
@@ -15,6 +18,7 @@ export function artifactSortConfigs(
     rarity: (art) => art.rarity ?? 0,
     level: (art) => art.level ?? 0,
     artsetkey: (art) => art.setKey ?? '',
+    artsetrelease: (art) => allArtifactSetKeysByRelease.indexOf(art.setKey),
     efficiency: (art) =>
       getArtifactEfficiency(art, effFilterSet).currentEfficiency,
     mefficiency: (art) =>
@@ -98,6 +102,7 @@ export const artifactSortMap: Partial<
   level: ['level', 'rarity', 'artsetkey'],
   rarity: ['rarity', 'level', 'artsetkey'],
   artsetkey: ['artsetkey', 'rarity', 'level'],
+  artsetrelease: ['artsetrelease', 'rarity', 'level'],
   efficiency: ['efficiency'],
   mefficiency: ['mefficiency'],
 }

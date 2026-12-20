@@ -4,6 +4,44 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.104.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.104.0) (2026-12-20)
+
+### New
+
+- Compare investments can be limited per member: how far to pull constellations (for example up to C2) and refinements (for example up to R1), and which 5★ weapon to pull, the signature or any other 5★ of their weapon type, including a 5★ for a 4★ character. Its options are now in a dialog with one row per member.
+
+## [v1.103.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.103.0) (2026-12-20)
+
+### New
+
+- The Teams page shows each team's DPS from its last Team optimize result and KQM run.
+- View stats on a Team optimize result has an Unbuffed view: each member's stats without team buffs.
+- What raises team damage shows a Level 90 row for members below level 90.
+- Team optimize's weapon list can be searched by name, with All 4–5★ and All 3–5★ quick picks.
+- Artifact set pickers can list sets by release (Newest first), and the Artifacts page can sort by set release.
+- A character's Optimize tab says when your equipped build is already the best, or when your filters leave it out.
+- The empty rotation screen and the empty rotation writer offer to copy the rotation from the other tab (Team optimize or KQM Theorycrafting).
+
+### Improved
+
+- Rotation searches and Team optimize runs are faster: they play about 10% more rotations in the same time.
+- The notice about the changed Energy calculation default is gone.
+
+### Fixed
+
+- While you write a rotation in Team optimize, the members it will gear play at the Energy Recharge they need instead of their current builds, so the timeline no longer shows Energy waits the run won't have.
+- Search rotations says it's trying first rotations when it builds them from your opener.
+
+## [v1.102.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.102.0) (2026-12-20)
+
+### New
+
+- Search rotations shows the last rotations it tried as it plays them, each with how it compares with yours, and better rotations appear as soon as they're found instead of at the end of each round.
+
+### Fixed
+
+- Search rotations with First N rotations now also optimizes the first rotation: it tries whole first rotations from a short opener, shows your opener in the dialog, and says what it found for the first rotation even when yours is already the best.
+
 ## [v1.101.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.101.2) (2026-12-19)
 
 ### Improved

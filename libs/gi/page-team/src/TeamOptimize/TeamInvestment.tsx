@@ -1,4 +1,8 @@
-import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  InfoTooltipInline,
+  ModalWrapper,
+} from '@genshin-optimizer/common/ui'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import { kqmTalentLevel } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
@@ -33,9 +37,8 @@ import {
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptExtraBuffs } from '@genshin-optimizer/engine/team'
 import { characterAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
-  allTravelerKeys,
   charKeyToLocGenderedCharKey,
   signatureWeapons,
 } from '@genshin-optimizer/gi/consts'
@@ -72,11 +75,9 @@ import {
   ButtonBase,
   Checkbox,
   Collapse,
-  Divider,
   FormControlLabel,
   IconButton,
   LinearProgress,
-  Popover,
   Skeleton,
   Tooltip,
   Typography,
@@ -109,22 +110,28 @@ import {
   type ConsPoint,
   comparisonScorer,
   dpsOf,
+  FREE_FIVE_STARS,
+  type InvestmentCap,
   type InvestmentEval,
   type InvestmentPath,
   type InvestmentPlan,
   type InvestmentPlanProgress,
   type InvestmentState,
+  investmentScope,
   investmentStateKey,
   kqmInvestmentConcurrency,
+  MAX_CONS,
   type MemberPoints,
   planInvestments,
   startInvestment,
 } from './consInvestment'
 import { formatGain, formatRateFull } from './format'
+import { InvestmentLimitCells, limitColumns } from './InvestmentMemberLimits'
 import { InvestmentPicture } from './KqmShareMenu'
 import { kqmStandardText } from './KqmStandard'
 import { betaOf, shareStamp } from './kqmTeamCard' // juanlab: our stamp (Juan-optimizer, the site's date)
 import { MemberAvatar } from './MemberAvatar'
+import { DialogHead, floatSx, OptionTile, TileNote } from './OptionTile'
 import {
   kqmRunRotation,
   teamRunRotation,
@@ -142,9 +149,7 @@ import {
   type,
 } from './ui'
 
-const FREE_FIVE_STARS = new Set<string>([...allTravelerKeys, 'Aloy'])
 const BUDGET_PRESETS = [1, 2, 3, 4, 6] as const
-const MAX_CONS = 6
 
 const isPullableFiveStar = (ck: CharacterKey) =>
   getCharStat(ck).rarity === 5 && !FREE_FIVE_STARS.has(ck)
@@ -308,21 +313,47 @@ export function TeamInvestment({
   }, [result, baseSeconds, kqmResult, keys])
   const baseDps = dpsOf(basePoint)
 
+  /** The 5★ each member's refinements are pulled on (Options): undefined its signature, null none */
+  const [pullWeapons, setPullWeapons] = useState<
+    Partial<Record<CharacterKey, WeaponKey | null>>
+  >({})
+  /** Each member's highest constellation and refinement pulled for (Options) */
+  const [caps, setCaps] = useState<
+    Partial<Record<CharacterKey, InvestmentCap>>
+  >({})
+  const pullWeaponOf = useCallback(
+    (ck: CharacterKey) =>
+      pullWeapons[ck] === null
+        ? undefined
+        : (pullWeapons[ck] ?? signatureWeapons[ck]),
+    [pullWeapons]
+  )
+  /** The weapons chosen in place of a signature, as the comparison's runs take them */
+  const chosenWeapons = useMemo(() => {
+    const chosen: Partial<Record<CharacterKey, WeaponKey>> = {}
+    for (const ck of keys) {
+      const key = pullWeapons[ck]
+      if (key && key !== signatureWeapons[ck]) chosen[ck] = key
+    }
+    return chosen
+  }, [keys, pullWeapons])
   const baseSig = useMemo(
     () =>
       keys.map((k, i) => {
         const w = baseWeapons[i]
-        return w && w.key === signatureWeapons[k] ? w.refinement : 0
+        return w && w.key === pullWeaponOf(k) ? w.refinement : 0
       }),
-    [keys, baseWeapons]
+    [keys, baseWeapons, pullWeaponOf]
   )
   const sigAvailable = useMemo(
     () =>
       keys.map(
         (k, i) =>
-          !!signatureWeapons[k] && isPullableFiveStar(k) && baseSig[i] < 5
+          !!pullWeaponOf(k) &&
+          (isPullableFiveStar(k) || !!chosenWeapons[k]) &&
+          baseSig[i] < 5
       ),
-    [keys, baseSig]
+    [keys, baseSig, pullWeaponOf, chosenWeapons]
   )
 
   const hasAnyFourStarRoom = useMemo(
@@ -366,6 +397,8 @@ export function TeamInvestment({
   useEffect(() => {
     if (lastTeamKey.current === teamKey) return
     lastTeamKey.current = teamKey
+    setPullWeapons({})
+    setCaps({})
     setIncluded(defaultIncluded)
     setIncludeFourStars(
       [...defaultIncluded].some((k) => getCharStat(k).rarity === 4)
@@ -659,42 +692,20 @@ export function TeamInvestment({
     (
       inc: Set<CharacterKey>,
       withSig: boolean,
-      with4: boolean
-    ): {
-      effective: boolean[]
-      maxCons: number[]
-      maxSig: number[]
-      totalRoom: number
-    } => {
-      const effective = keys.map((k, i) => {
-        if (FREE_FIVE_STARS.has(k)) return false
-        const is4 = getCharStat(k).rarity === 4
-        if (is4 && !with4) return false
-        const hasRoom = baseCons[i] < MAX_CONS || (withSig && sigAvailable[i])
-        return hasRoom && inc.has(k)
-      })
-      const nextMaxCons = keys.map((_, i) =>
-        effective[i] ? MAX_CONS : baseCons[i]
-      )
-      const nextMaxSig = keys.map((_, i) =>
-        effective[i] && withSig && sigAvailable[i] ? 5 : baseSig[i]
-      )
-      const room = keys.reduce(
-        (sum, _, i) =>
-          sum +
-          Math.max(0, nextMaxCons[i] - baseCons[i]) +
-          nextMaxSig[i] -
-          baseSig[i],
-        0
-      )
-      return {
-        effective,
-        maxCons: nextMaxCons,
-        maxSig: nextMaxSig,
-        totalRoom: room,
-      }
-    },
-    [keys, baseCons, baseSig, sigAvailable]
+      with4: boolean,
+      withCaps = true
+    ) =>
+      investmentScope({
+        keys,
+        baseCons,
+        baseSig,
+        sigAvailable,
+        included: inc,
+        withSig,
+        with4,
+        caps: withCaps ? caps : undefined,
+      }),
+    [keys, baseCons, baseSig, sigAvailable, caps]
   )
 
   const {
@@ -821,6 +832,7 @@ export function TeamInvestment({
       baseSeconds,
       limits.maxCons,
       limits.maxSig,
+      chosenWeapons,
       keys.map((k) => rotations[k] ?? {}),
       combinations,
       adapt,
@@ -1032,7 +1044,7 @@ export function TeamInvestment({
     const activeRotations = overrides?.rotationsOf ?? rotationsOf
     const activeCombos = overrides?.combos ?? combos
     const scope = chart
-      ? computeScope(new Set(keys), false, true)
+      ? computeScope(new Set(keys), false, true, false)
       : computeScope(
           overrides?.included ?? included,
           overrides?.includeSig ?? includeSig,
@@ -1076,7 +1088,8 @@ export function TeamInvestment({
         { ...setup, rotationTime: baseSeconds },
         savedRotMeta,
         result,
-        mode
+        mode,
+        chosenWeapons
       )
       const context = JSON.stringify([
         run.key,
@@ -1085,6 +1098,7 @@ export function TeamInvestment({
         keys,
         baseCons,
         baseSig,
+        chosenWeapons,
         baseSeconds,
         savedRotMeta,
         {
@@ -1255,7 +1269,7 @@ export function TeamInvestment({
     const is4 = getCharStat(ck).rarity === 4
     let next4 = includeFourStars
     const nextInc = new Set(included)
-    if (is4 && !includeFourStars) {
+    if (is4 && !includeFourStars && !chosenWeapons[ck]) {
       next4 = true
       nextInc.add(ck)
     } else if (nextInc.has(ck)) {
@@ -1313,7 +1327,13 @@ export function TeamInvestment({
     (!includeSig && sigAvailable.some(Boolean) ? 1 : 0) +
     (!autoAdapt && hasAutoAdaptableHints ? 1 : 0) +
     (includeFourStars && hasAnyFourStarRoom ? 1 : 0) +
-    keys.filter((k) => defaultIncluded.has(k) !== included.has(k)).length
+    keys.filter((k) => defaultIncluded.has(k) !== included.has(k)).length +
+    keys.filter(
+      (k) =>
+        pullWeapons[k] !== undefined ||
+        caps[k]?.cons !== undefined ||
+        caps[k]?.refinement !== undefined
+    ).length
 
   // Best single +1 pull upgrade (to subtly highlight on the per-member strip)
   const bestSingleId = useMemo(() => {
@@ -1342,7 +1362,7 @@ export function TeamInvestment({
         return [
           k,
           ...(b ? [b.weapon.key, ...Object.keys(b.sets)] : []),
-          ...(signatureWeapons[k] ? [signatureWeapons[k]!] : []),
+          ...(pullWeaponOf(k) ? [pullWeaponOf(k)!] : []),
         ]
       })
     )
@@ -1401,6 +1421,7 @@ export function TeamInvestment({
     i18n?.language,
     charName,
     unmetWho,
+    pullWeaponOf,
   ])
 
   if (!keys.length) return null
@@ -1574,7 +1595,7 @@ export function TeamInvestment({
         }}
       >
         {items.map(({ key, ck, fromC, toC, fromR, toR }, idx) => {
-          const sigKey = toR > fromR ? signatureWeapons[ck] : undefined
+          const sigKey = toR > fromR ? pullWeaponOf(ck) : undefined
           return (
             <Fragment key={key}>
               {idx > 0 && (
@@ -1894,164 +1915,266 @@ export function TeamInvestment({
         </Box>
       </Box>
 
-      {/* ── Options Popover (smooth multi-toggle, applies once on close) */}
-      <Popover
+      {/* ── Options dialog (several changes apply once, on close) */}
+      <ModalWrapper
         open={!!optionsAnchor}
-        anchorEl={optionsAnchor}
         onClose={closeOptions}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-        slotProps={{
-          paper: {
-            sx: {
-              mt: 0.75,
-              p: 2,
-              width: 284,
-              borderRadius: tokens.radius.inset,
-              bgcolor: tokens.raised,
-              border: `1px solid ${tokens.hairlineStrong}`,
-              boxShadow: '0 14px 36px rgba(0, 0, 0, 0.5)',
-            },
-          },
-        }}
+        containerProps={{ maxWidth: 'md' }}
       >
-        <Typography sx={{ ...type.title, fontSize: 13.5, mb: 1 }}>
-          {t('teamOpt.invest.includeUpgrades', 'Include in comparison')}
-        </Typography>
-        <Box sx={{ display: 'grid', gap: 0.25 }}>
-          {sigAvailable.some(Boolean) && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={includeSig}
-                  onChange={toggleSig}
-                />
-              }
-              label={
-                <Typography sx={{ fontSize: 13 }}>
-                  {t(
-                    'teamOpt.invest.includeSig',
-                    'Signature weapons R1–R5 (+1 pull each)'
+        <CardThemed sx={floatSx}>
+          <DialogHead
+            title={t('teamOpt.invest.optionsTitle', 'Investment options')}
+            info={t(
+              'teamOpt.invest.optionsHelp',
+              'What the comparison may pull: which upgrades it counts, and for each member how far it goes and which 5★ weapon it pulls.'
+            )}
+            onClose={closeOptions}
+          />
+          <Box
+            sx={{
+              px: { xs: 1.5, sm: 2.5 },
+              py: 2,
+              display: 'grid',
+              gap: 2.5,
+              maxHeight: { xs: 'calc(100dvh - 160px)', sm: '70vh' },
+              overflowY: 'auto',
+            }}
+          >
+            {(sigAvailable.some(Boolean) ||
+              hasAnyFourStarRoom ||
+              !!teamText.trim()) && (
+              <Box sx={{ display: 'grid', gap: 1 }}>
+                <Typography sx={type.label}>
+                  {t('teamOpt.invest.includeUpgrades', 'Include in comparison')}
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gap: 1,
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    },
+                  }}
+                >
+                  {sigAvailable.some(Boolean) && (
+                    <OptionTile
+                      label={t(
+                        'teamOpt.invest.includeSigShort',
+                        '5★ weapon refinements'
+                      )}
+                      checked={includeSig}
+                      onChange={toggleSig}
+                      action={
+                        <TileNote>
+                          {t(
+                            'teamOpt.invest.includeSigNote',
+                            'R1–R5, one pull each'
+                          )}
+                        </TileNote>
+                      }
+                    />
                   )}
-                </Typography>
-              }
-              sx={{ m: 0 }}
-            />
-          )}
-          {hasAnyFourStarRoom && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={includeFourStars}
-                  onChange={toggleFourStars}
-                />
-              }
-              label={
-                <Typography sx={{ fontSize: 13 }}>
-                  {t('teamOpt.invest.include4Star', '4★ constellations')}
-                </Typography>
-              }
-              sx={{ m: 0 }}
-            />
-          )}
-          {!!teamText.trim() && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={autoAdapt}
-                  onChange={toggleAutoAdapt}
-                />
-              }
-              label={
-                <Box>
-                  <Typography sx={{ fontSize: 13, lineHeight: 1.25 }}>
-                    {t(
-                      'teamOpt.invest.autoAdaptCons',
-                      'Auto-adapt cons rotations'
-                    )}
-                  </Typography>
-                  <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                    {t(
-                      'teamOpt.invest.autoAdaptConsDesc',
-                      'Test extra skill/beam casts for cons like C1 +E'
-                    )}
-                  </Typography>
+                  {hasAnyFourStarRoom && (
+                    <OptionTile
+                      label={t(
+                        'teamOpt.invest.include4Star',
+                        '4★ constellations'
+                      )}
+                      checked={includeFourStars}
+                      onChange={toggleFourStars}
+                      action={
+                        <TileNote>
+                          {t(
+                            'teamOpt.invest.include4StarNote',
+                            'Counted as pulls too'
+                          )}
+                        </TileNote>
+                      }
+                    />
+                  )}
+                  {!!teamText.trim() && (
+                    <OptionTile
+                      label={t(
+                        'teamOpt.invest.autoAdaptCons',
+                        'Auto-adapt cons rotations'
+                      )}
+                      checked={autoAdapt}
+                      onChange={toggleAutoAdapt}
+                      action={
+                        <TileNote>
+                          {t(
+                            'teamOpt.invest.autoAdaptConsDesc',
+                            'Test extra skill/beam casts for cons like C1 +E'
+                          )}
+                        </TileNote>
+                      }
+                    />
+                  )}
                 </Box>
-              }
-              sx={{
-                m: 0,
-                alignItems: 'flex-start',
-                '& .MuiCheckbox-root': { pt: 0.375 },
-              }}
-            />
-          )}
-        </Box>
-        {(sigAvailable.some(Boolean) ||
-          hasAnyFourStarRoom ||
-          !!teamText.trim()) && (
-          <Divider sx={{ my: 1.25, borderColor: tokens.hairline }} />
-        )}
-        <Typography sx={{ ...type.title, fontSize: 13.5, mb: 0.75 }}>
-          {t('teamOpt.invest.membersPool', 'Members to pull for')}
-        </Typography>
-        <Box sx={{ display: 'grid', gap: 0.25 }}>
-          {keys.map((ck, i) => {
-            const free = FREE_FIVE_STARS.has(ck)
-            const maxed =
-              baseCons[i] >= MAX_CONS && !(includeSig && sigAvailable[i])
-            const on = effectiveIncluded[i]
-            return (
-              <FormControlLabel
-                key={ck}
-                disabled={free || maxed}
-                control={
-                  <Checkbox
-                    size="small"
-                    checked={on}
-                    onChange={() => toggleMember(ck)}
-                  />
-                }
-                label={
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 0.75,
-                      fontSize: 13,
-                    }}
-                  >
-                    <MemberAvatar characterKey={ck} size={20} />
-                    <span>{charName(ck)}</span>
-                    <Typography
-                      component="span"
-                      sx={{ ...type.label, fontSize: 11.5, ...numSx }}
+              </Box>
+            )}
+            <Box sx={{ display: 'grid', gap: 0.5 }}>
+              <Typography sx={type.label}>
+                {t('teamOpt.invest.membersPool', 'Members to pull for')}
+              </Typography>
+              <Box
+                sx={{
+                  display: { xs: 'none', sm: 'grid' },
+                  gridTemplateColumns: limitColumns.sm,
+                  columnGap: 1.5,
+                  px: 1.25,
+                  pt: 0.5,
+                }}
+              >
+                {[
+                  t('teamOpt.invest.colMember', 'Member'),
+                  t('teamOpt.invest.colCons', 'Constellations'),
+                  t('teamOpt.invest.colWeapon', '5★ weapon pulled'),
+                  t('teamOpt.invest.colRefinement', 'Refinements'),
+                ].map((label) => (
+                  <Typography key={label} sx={{ ...type.label, fontSize: 11 }}>
+                    {label}
+                  </Typography>
+                ))}
+              </Box>
+              <Box
+                sx={{
+                  ...insetSx,
+                  display: 'grid',
+                  '& > * + *': { borderTop: hairline },
+                }}
+              >
+                {keys.map((ck, i) => {
+                  const free = FREE_FIVE_STARS.has(ck)
+                  const is4 = getCharStat(ck).rarity === 4
+                  const canPullWeapon =
+                    includeSig &&
+                    (baseSig[i] < 5 || pullWeapons[ck] !== undefined)
+                  const maxed =
+                    !canPullWeapon && (free || baseCons[i] >= MAX_CONS)
+                  const on =
+                    !maxed &&
+                    included.has(ck) &&
+                    !(is4 && !includeFourStars && !chosenWeapons[ck])
+                  return (
+                    <Box
+                      key={ck}
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: limitColumns,
+                        columnGap: 1.5,
+                        rowGap: 0.75,
+                        alignItems: 'center',
+                        px: 1.25,
+                        py: 1,
+                        opacity: on ? 1 : 0.6,
+                      }}
                     >
-                      C{baseCons[i]}
-                      {maxed ? ` · ${t('teamOpt.invest.maxed', 'Maxed')}` : ''}
-                    </Typography>
-                  </Box>
-                }
-                sx={{ m: 0 }}
-              />
-            )
-          })}
-        </Box>
-        {plan && (
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5 }}>
+                      <FormControlLabel
+                        disabled={maxed}
+                        control={
+                          <Checkbox
+                            size="small"
+                            checked={on}
+                            onChange={() => toggleMember(ck)}
+                          />
+                        }
+                        label={
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1,
+                              minWidth: 0,
+                            }}
+                          >
+                            <MemberAvatar characterKey={ck} size={26} />
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontSize: 13.5,
+                                fontWeight: 600,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {charName(ck)}
+                            </Typography>
+                            <Typography
+                              component="span"
+                              sx={{ ...type.label, fontSize: 11.5, ...numSx }}
+                            >
+                              C{baseCons[i]}
+                              {maxed
+                                ? ` · ${t('teamOpt.invest.maxed', 'Maxed')}`
+                                : ''}
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          m: 0,
+                          minWidth: 0,
+                          gridColumn: { xs: '1 / -1', sm: 'auto' },
+                        }}
+                      />
+                      <InvestmentLimitCells
+                        characterKey={ck}
+                        baseCons={baseCons[i]}
+                        baseSig={baseSig[i]}
+                        consAllowed={!free && (!is4 || includeFourStars)}
+                        withSig={
+                          baseSig[i] < 5 || pullWeapons[ck] !== undefined
+                        }
+                        weaponsOn={includeSig}
+                        weapon={pullWeaponOf(ck)}
+                        cap={caps[ck] ?? {}}
+                        disabled={!on}
+                        onCap={(cap) => {
+                          optionsDirtyRef.current = true
+                          setCaps((prev) => ({ ...prev, [ck]: cap }))
+                        }}
+                        onWeapon={(weapon) => {
+                          optionsDirtyRef.current = true
+                          setPullWeapons((prev) => {
+                            const { [ck]: _, ...rest } = prev
+                            return weapon === signatureWeapons[ck] && weapon
+                              ? rest
+                              : { ...rest, [ck]: weapon ?? null }
+                          })
+                          setCaps((prev) => ({
+                            ...prev,
+                            [ck]: { ...prev[ck], refinement: undefined },
+                          }))
+                        }}
+                      />
+                    </Box>
+                  )
+                })}
+              </Box>
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              px: { xs: 1.5, sm: 2.5 },
+              py: 1.5,
+              borderTop: hairline,
+            }}
+          >
             <Button
               size="small"
               variant="contained"
               onClick={closeOptions}
-              sx={{ ...giCtaSx, textTransform: 'none', fontSize: 12.5 }}
+              sx={{ ...giCtaSx, textTransform: 'none', fontSize: 13, px: 2.5 }}
             >
               {t('teamOpt.invest.done', 'Done')}
             </Button>
           </Box>
-        )}
-      </Popover>
+        </CardThemed>
+      </ModalWrapper>
 
       {/* ── Collapsible Conditional Alternative Rotations Editor */}
       <Collapse in={rotationsOpen} unmountOnExit>
@@ -3194,7 +3317,7 @@ export function TeamInvestment({
                 {evaluatedMembers.map(({ ck, index, sigMap, consMap }) => {
                   const baseC = baseCons[index]
                   const baseR = baseSig[index]
-                  const sigKey = signatureWeapons[ck]
+                  const sigKey = pullWeaponOf(ck)
                   const consLevels = Object.keys(consMap)
                     .map(Number)
                     .sort((a, b) => a - b)

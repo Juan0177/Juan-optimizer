@@ -14,7 +14,7 @@ import type { AutocompleteRenderGroupParams } from '@mui/material'
 import { Box, List, ListSubheader } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { sortByRarityAndName } from './artifactSortByRarityAndName'
+import { sortSetsBy, useArtifactSetOrder } from './artifactSortByRarityAndName'
 
 export function ArtifactSetAutocomplete({
   artSetKey,
@@ -30,6 +30,7 @@ export function ArtifactSetAutocomplete({
 >) {
   const { t } = useTranslation(['artifact', 'artifactNames_gen'])
   label = label ? label : t('artifact:autocompleteLabels.set')
+  const order = useArtifactSetOrder()
 
   const options = useMemo(
     () =>
@@ -41,8 +42,8 @@ export function ArtifactSetAutocomplete({
             grouper: +rarity as ArtifactRarity,
           }))
         )
-        .sort(sortByRarityAndName),
-    [t]
+        .sort(sortSetsBy(order)),
+    [t, order]
   )
 
   const toImg = useCallback(
