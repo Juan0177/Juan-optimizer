@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.107.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.1) (2026-12-21)
+
+### Improved
+
+- 7.4 beta 2: the latest descriptions in every language for Pingmo, Qingping, Adeptal Melody and the Enlightened kits of Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe and Xianyun. Each Enlightenment passive now says whether the character counts as Radiant Yang or Profound Yin, and the Grand Accord tooltip gives its 8s window.
+- 7.4 beta 2: Pingmo's and Qingping's talent values use the beta's final names, such as Capture DMG and Enigma Creation Interval.
+- Share pictures of Pingmo, Qingping and Enlightened kits are marked "7.4 beta 2".
+
 ## [v1.107.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.0) (2026-12-21)
 
 ### New
