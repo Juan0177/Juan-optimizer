@@ -67,7 +67,12 @@ export {
   teamRuleInputs,
   teamRuleOptions,
 } from './ruleConditionals'
-export { tabStartHp, tabStartsWithoutEnergy } from './teamEnemy'
+export {
+  tabEnemy,
+  tabEnemyFreezeImmune,
+  tabStartHp,
+  tabStartsWithoutEnergy,
+} from './teamEnemy'
 export { writtenTeamReplay } from './teamReplay'
 export type { AttackHitData, TeamOptHit } from './teamRotationHits'
 export {

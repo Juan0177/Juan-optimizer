@@ -1864,6 +1864,8 @@ function WriterModal({
                     text,
                     opener: openerShown ? openerText : '',
                     names,
+                    timing,
+                    kqm: isKqm,
                   }}
                 />
                 {gcsim && (

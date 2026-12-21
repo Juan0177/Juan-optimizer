@@ -10,7 +10,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 
 /** The enemy a tab's damage is for: the team's, or on the KQM tab its own (else the team's) */
-function tabEnemy(
+export function tabEnemy(
   database: ArtCharDatabase,
   teamId: string,
   kqm?: boolean,

@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { gcsimCharacterName, rotationToGcsim } from '../../gcsimExport'
+import { GCSIM_ROSTER } from '../../gcsimRoster'
 import { gcsimRotation } from '../../gcsimRotation'
 import type { RotationMember } from '../../parse'
 import { parseRotation } from '../../parse'
@@ -143,6 +144,37 @@ describe('rotation to gcsim', () => {
       )
   })
 
+  it("a sword or polearm Charged Attack from idle gets the Normal Attack gcsim needs before it", () => {
+    const team = names(['TravelerCryo', 'HuTao', 'Arlecchino', 'Bennett'] as CharacterKey[])
+    const { script, notes } = rotationToGcsim({
+      text: 'TravelerCryo E CA Q -> HuTao E N2 CA CA -> Arlecchino E CA -> Bennett Q',
+      members: team,
+    })
+    // (after a Skill: one added; after N2 it charges as written, and again after the Charged Attack)
+    expect(script).toContain('  luminecryo skill, attack, charge, burst;')
+    expect(script).toContain('  hutao skill, attack:2, charge, attack, charge;')
+    // (Arlecchino charges from idle in gcsim too)
+    expect(script).toContain('  arlecchino skill, charge;')
+    expect(notes.filter((n) => /Normal Attack right before/.test(n))).toHaveLength(
+      2
+    )
+  })
+
+  it("Anastasya's Doom names the member it unseals, as kqmsim needs, and reads back", () => {
+    const team = names(['Anastasya', 'Odette', 'Danica', 'Mitya'] as CharacterKey[])
+    const { script } = roundTrip(
+      'Odette E E -> Anastasya hE N4 Q N5 E N3 E N3 -> Danica Q',
+      team
+    )
+    // (Odette is 2nd in the party, Danica 3rd; a tap Skill before her Burst is her own Skill)
+    expect(script).toContain(
+      '  anastasya skill[hold=1], attack:4, burst, attack:5, skill[unseal=2], attack:3, skill[unseal=3], attack:3;'
+    )
+    expect(
+      rotationToGcsim({ text: 'Anastasya E N3 Q E', members: team }).script
+    ).toContain('anastasya skill, attack:3, burst, skill;')
+  })
+
   it("names gcsim knows: a Traveler by the player's gender", () => {
     expect(gcsimCharacterName('TravelerAnemo' as CharacterKey, 'M')).toBe(
       'aetheranemo'
@@ -161,5 +193,11 @@ describe('rotation to gcsim', () => {
     })
     expect(notes.join(' ')).toMatch(/Subtle Foresight/)
     expect(rotationToGcsim({ text: '', members: team }).script).toBe('')
+  })
+
+  it('which sim has a character: gcsim, only kqmsim, or neither yet', () => {
+    expect(GCSIM_ROSTER.Furina).toBe('gcsim')
+    expect(GCSIM_ROSTER.Anastasya).toBe('kqmsim')
+    expect(GCSIM_ROSTER.Kachina).toBeUndefined()
   })
 })

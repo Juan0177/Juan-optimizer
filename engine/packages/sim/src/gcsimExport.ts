@@ -30,6 +30,18 @@ type Stmt =
 
 type Item = { characterKey: CharacterKey; action: RotationAction }
 
+/** Sword and polearm users gcsim lets charge without a Normal Attack right before */
+const CHARGE_FROM_IDLE = new Set<CharacterKey>(['Skirk', 'Arlecchino', 'Iansan'])
+
+/**
+ * gcsim takes a Charged Attack only right after a Normal Attack for most sword and polearm users
+ * (`NextQueueItemIsValid`; Wriothesley's too); the rotation may charge from idle
+ */
+const chargeNeedsAttack = (key: CharacterKey) =>
+  key === 'Wriothesley' ||
+  (!CHARGE_FROM_IDLE.has(key) &&
+    ['sword', 'polearm'].includes(getCharStat(key).weaponType))
+
 const frames = (seconds: number) => Math.max(1, Math.round(seconds * 60))
 const params = (list: [string, number | undefined][]) => {
   const set = list.filter(([, v]) => v !== undefined)
@@ -81,6 +93,8 @@ export function rotationToGcsim({
         return { part: `attack${params(moved)}${hits > 1 ? `:${hits}` : ''}` }
       }
       case 'skill': {
+        const unseal = doomOf.get(a)
+        if (unseal !== undefined) return { part: `skill[unseal=${unseal}]` }
         if (a.foresight)
           note(`${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`)
         if (a.assumeReset)
@@ -149,6 +163,36 @@ export function rotationToGcsim({
     }
   }
 
+  /**
+   * Anastasya's Palestar Edict: Doom, the Skill she taps after her Burst on a visit that began
+   * with her held Skill (Honor): kqmsim plays it as `skill[unseal=N]`, N the party place of the
+   * member it unseals (a plain skill is her first Skill again, on its cooldown). Dooms unseal the
+   * others in party order, up to the three of them.
+   */
+  const doomOf = new Map<RotationAction, number>()
+  const unsealed = members
+    .map((m, i) => ({ key: m.characterKey, place: i + 1 }))
+    .filter((m) => m.key !== 'Anastasya')
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'Anastasya') continue
+    let honor = false
+    let burst = false
+    let dooms = 0
+    for (const a of step.actions) {
+      if (a.kind === 'skill' && a.hold && !burst) honor = true
+      else if (a.kind === 'burst' && honor) burst = true
+      else if (a.kind === 'skill' && !a.hold && burst && dooms < unsealed.length)
+        doomOf.set(a, unsealed[dooms++].place)
+    }
+  }
+  /** An action played for certain (its "?" dropped inside its if), its Doom kept */
+  const plain = (a: RotationAction): RotationAction => {
+    const copy = { ...a, optional: false }
+    const unseal = doomOf.get(a)
+    if (unseal !== undefined) doomOf.set(copy, unseal)
+    return copy
+  }
+
   const flat = (steps: readonly RotationStep[]): Item[] =>
     steps.flatMap((s) =>
       s.actions.map((action) => ({ characterKey: s.characterKey, action }))
@@ -165,8 +209,20 @@ export function rotationToGcsim({
       return
     }
     const last = out[out.length - 1]
-    if (last?.kind === 'act' && last.who === key) last.parts.push(got.part)
-    else out.push({ kind: 'act', who: key, parts: [got.part] })
+    const own = last?.kind === 'act' && last.who === key ? last : undefined
+    const parts = [got.part]
+    if (
+      a.kind === 'charged' &&
+      chargeNeedsAttack(key) &&
+      !own?.parts[own.parts.length - 1]?.startsWith('attack')
+    ) {
+      note(
+        `${shownName(key)}: ${a.text}: gcsim needs a Normal Attack right before it, so one is added`
+      )
+      parts.unshift('attack')
+    }
+    if (own) own.parts.push(...parts)
+    else out.push({ kind: 'act', who: key, parts })
   }
   const putAll = (out: Stmt[], key: CharacterKey, list: RotationAction[]) => {
     for (const a of list) put(out, key, a)
@@ -223,14 +279,14 @@ export function rotationToGcsim({
       const out = here()
       // (a block's gate is ready inside its own block)
       if (a.blockLead !== undefined) {
-        put(out, key, { ...a, optional: false })
+        put(out, key, plain(a))
         continue
       }
       if (a.group !== undefined) {
         const rest: Item[] = []
         while (items[i + 1]?.action.inGroup === a.group) rest.push(items[++i])
         const body: Stmt[] = []
-        put(body, key, { ...a, optional: false })
+        put(body, key, plain(a))
         for (const r of rest) put(body, r.characterKey, r.action)
         if (!a.optional) out.push(...body)
         else {
@@ -242,7 +298,7 @@ export function rotationToGcsim({
       }
       if (a.optional) {
         const body: Stmt[] = []
-        put(body, key, { ...a, optional: false })
+        put(body, key, plain(a))
         const otherwise: Stmt[] = []
         putAll(otherwise, key, a.otherwise ?? [])
         out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
