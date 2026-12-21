@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-21",
+        "title": "Update to Stellar Optimizer 1.105.0",
+        "summary": "Stellar Optimizer 1.105.0 arrives: Search rotations has a new two-pane dialog, better rotations can be used while the search runs, and your last search stays when you close the dialog.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Search rotations** has a new layout: its settings beside the results, and each better rotation on one line with what it changes, its DPS and gain. Open a line for the whole rotation.",
+              "**Search rotations**: use a better rotation as soon as it's found, even while the search is still running.",
+              "Closing **Search rotations** keeps your last search: open it again to see it, with a note if your rotation or builds have changed since."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Search rotations is smoother: no freeze when you press Search or while builds are checked.",
+              "Better rotations say what they change in plain words, like \"Adds N1 before E\" or \"Drops D\"."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "A click outside Search rotations no longer closes it by accident.",
+              "**KQM**: rotations found by Search rotations are now compared with your KQM run's DPS.",
+              "A search you stop no longer says your rotation is the best."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new Search rotations texts (settings, result rows, what each rotation changes, last-search notices) are in Italian (48 new, plus one rotation timeline text left behind earlier)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-20",
         "title": "Update to Stellar Optimizer 1.104.0",
         "summary": "Stellar Optimizer 1.102.0 to 1.104.0 arrive: per-member limits in Compare investments, each team's DPS on the Teams page, unbuffed stats and a Search rotations that shows what it's trying.",

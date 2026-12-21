@@ -3,6 +3,7 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import { backgroundTeamReplay } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ErPrice,
   RotationSearchSetup,
@@ -38,7 +39,6 @@ import {
   teamBurstEvery,
   teamOptExtraBuffs,
   teamOptMembers,
-  writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
@@ -52,6 +52,7 @@ import type { RefObject } from 'react'
 import { kqmExactDps, kqmRotationRun } from './rotationConfirm'
 import { teamRotationEnergy } from './rotationReplay'
 import { initStatus } from './useTeamOptRun'
+import { yieldToPage } from './yieldToPage'
 
 /** The builds a search starts from: the KQM tab's shown result, or Team optimize's team build */
 export type RotationSearchBase =
@@ -161,7 +162,7 @@ export function kqmSearchSource(args: {
         er?.value ?? 0,
       ])
     ),
-    dps: kqmExactDps(result),
+    dps: kqmExactDps(result, teamOpt.rotationTime),
     manualEr,
     prices: (pause) => {
       if (manualEr) return Promise.resolve({})
@@ -355,11 +356,14 @@ export async function teamRotationRun({
   isCancelled: () => boolean
   onAbort?: (abort: (() => void) | undefined) => void
 }): Promise<{ result: TeamOptResult; teamOpt: TeamOpt } | undefined> {
+  // (each replay is a long step of its own: the page paints between them)
+  await yieldToPage()
   if (isCancelled()) return undefined
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const own = simTeamOf(members, database)
-  const played = writtenTeamReplay({
+  // (in the replay worker, off the page, where there is one)
+  const player = backgroundTeamReplay({
     database,
     teamId,
     members,
@@ -368,10 +372,16 @@ export async function teamRotationRun({
     teamOpt,
     text,
     ...saved,
-  })?.({
-    gear: teamOptRunGear(database, teamId, teamOpt, own.gear),
-    overrides: {},
   })
+  let played: Awaited<ReturnType<NonNullable<typeof player.replay>>> | undefined
+  try {
+    played = await player.replay?.({
+      gear: teamOptRunGear(database, teamId, teamOpt, own.gear),
+      overrides: {},
+    })
+  } finally {
+    player.close()
+  }
   if (!played?.rotationTime || isCancelled()) return undefined
   const nextTeamOpt: TeamOpt = {
     ...teamOpt,
@@ -379,6 +389,8 @@ export async function teamRotationRun({
     rotationTime: played.rotationTime,
   }
   if (teamOpt.energySource !== 'manual') {
+    await yieldToPage()
+    if (isCancelled()) return undefined
     const worked = teamRotationEnergy({
       database,
       teamId,
