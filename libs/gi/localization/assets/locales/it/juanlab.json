@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-21",
+        "title": "Aggiornamento a Stellar Optimizer 1.105.0",
+        "summary": "Arriva la versione 1.105.0 di Stellar Optimizer: Cerca rotazioni ha una nuova finestra a due colonne, si possono usare le rotazioni migliori già durante la ricerca e l'ultima ricerca resta quando chiudi la finestra.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Cerca rotazioni** ha una nuova disposizione: le impostazioni accanto ai risultati e ogni rotazione migliore su una riga con cosa cambia, il suo DPS e il guadagno. Apri una riga per vedere la rotazione intera.",
+              "**Cerca rotazioni**: una rotazione migliore si può usare appena trovata, anche mentre la ricerca è ancora in corso.",
+              "Chiudendo **Cerca rotazioni** l'ultima ricerca resta: riaprila per vederla, con un avviso se nel frattempo la rotazione o le build sono cambiate."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Cerca rotazioni è più fluida: niente blocchi quando premi Cerca o mentre vengono verificate le build.",
+              "Le rotazioni migliori dicono cosa cambiano a parole, ad esempio «Aggiunge N1 prima di E» o «Toglie D»."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Un clic fuori da Cerca rotazioni non la chiude più per sbaglio.",
+              "**KQM**: le rotazioni trovate da Cerca rotazioni ora sono confrontate con il DPS della tua esecuzione KQM.",
+              "Una ricerca fermata non dice più che la tua rotazione è la migliore."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi di Cerca rotazioni (impostazioni, righe dei risultati, cosa cambia ogni rotazione, avvisi dell'ultima ricerca) sono in italiano (48 nuovi, più uno della cronologia della rotazione rimasto indietro)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-20",
         "title": "Aggiornamento a Stellar Optimizer 1.104.0",
         "summary": "Arrivano le versioni da 1.102.0 a 1.104.0 di Stellar Optimizer: limiti per membro in Confronta gli investimenti, il DPS di ogni squadra nella pagina Squadre, le statistiche senza buff e una Cerca rotazioni che mostra cosa sta provando.",

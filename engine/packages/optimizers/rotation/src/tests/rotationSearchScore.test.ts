@@ -394,5 +394,24 @@ describe('a rotation search’s player', () => {
     expect(keptPrices[ayaka]?.roll).toBeGreaterThan(0)
     expect(keptPrices[shenhe]?.roll).toBe(0)
     expect(keptPrices[shenhe]?.cap).toBe(keptPrices[shenhe]?.floor)
+
+    // (it lets the page paint before its first evaluation and between its long steps: a search
+    // started by a click shows it running at once)
+    let pauses = 0
+    const paused = teamErPrices(
+      database,
+      teamId,
+      'F',
+      teamOpt,
+      { builds: builds as never, weapons: weapons as never },
+      async () => {
+        pauses++
+      }
+    )
+    expect(pauses).toBe(1)
+    const pausedPrices = await paused
+    // (team data, its stats, the inventory's reach, then one per member)
+    expect(pauses).toBe(5)
+    expect(pausedPrices).toEqual(prices)
   })
 })

@@ -291,7 +291,10 @@ describe('fullRotationSearch deadline, threads, and abort handling', () => {
       onmessage?: (event: { data: TeamOptWorkerReply }) => void
       postMessage = vi.fn()
       terminate = vi.fn()
-      constructor() {
+      constructor(url: URL | string) {
+        // (the replay worker can't start here: the rotation plays on the page)
+        if (String(url).includes('kqmReplay'))
+          throw new Error('no replay worker')
         StubWorker.current = this
       }
     }
@@ -316,6 +319,8 @@ describe('fullRotationSearch deadline, threads, and abort handling', () => {
         abortFn = fn
       },
     })
+    // (after letting the page paint: the replay before the run is a long step)
+    await vi.waitFor(() => expect(StubWorker.current).toBeDefined())
     const worker = StubWorker.current
     expect(worker.postMessage).toHaveBeenCalledWith(
       expect.objectContaining({

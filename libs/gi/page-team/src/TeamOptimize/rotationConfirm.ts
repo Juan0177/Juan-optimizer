@@ -8,8 +8,8 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
-import { kqmRotationEnergyOf, teamCalculator } from './kqmEnergy'
-import { kqmReplayOf } from './useKqmRun'
+import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
+import { kqmBackgroundReplayOf } from './useKqmRun'
 
 /** A KQM result's team DPS, as the KQM tab shows it */
 export const kqmResultDps = (result: KqmResult) => {
@@ -19,10 +19,12 @@ export const kqmResultDps = (result: KqmResult) => {
 
 /**
  * A KQM result's team DPS over its rotation's exact time, as a rotation search plays rotations: its
- * builds' are then compared with those found for other rotations without the 0.1 s rounding
+ * builds' are then compared with those found for other rotations without the 0.1 s rounding. A play
+ * without a time of its own is at the team's rotation time (`teamTime`)
  */
-export const kqmExactDps = (result: KqmResult) => {
-  const time = result.played?.exactTime ?? result.played?.rotationTime
+export const kqmExactDps = (result: KqmResult, teamTime?: number) => {
+  const time =
+    result.played?.exactTime ?? result.played?.rotationTime ?? teamTime
   return time ? result.after.total / time : 0
 }
 
@@ -53,9 +55,10 @@ export async function kqmRotationRun({
 }): Promise<KqmResult | undefined> {
   let runTeamOpt = teamOpt
   const kqm = teamOpt.kqm
+  // (the replays in the replay worker, as the KQM tab's own run plays them: the page keeps drawing)
   if (kqm?.energySource === 'calculator') {
     const members = teamOptMembers(database, teamId)
-    const { energy, rotationTime } = kqmRotationEnergyOf(
+    const { energy, rotationTime } = await kqmRotationEnergyInBackground(
       database,
       gender,
       i18n,
@@ -63,7 +66,8 @@ export async function kqmRotationRun({
       teamOpt,
       members,
       text
-    )
+    ).result
+    if (isCancelled?.()) return undefined
     if (energy)
       runTeamOpt = {
         ...teamOpt,
@@ -80,14 +84,27 @@ export async function kqmRotationRun({
         },
       }
   }
-  return optimizeTeamKqm({
-    builders: kqmBuildWorkers,
+  const player = kqmBackgroundReplayOf(
     database,
-    teamId,
     gender,
-    teamOpt: runTeamOpt,
-    replay: kqmReplayOf(database, gender, i18n, teamId, runTeamOpt, text),
-    attackStates,
-    isCancelled,
-  })
+    i18n,
+    teamId,
+    runTeamOpt,
+    text,
+    true
+  )
+  try {
+    return await optimizeTeamKqm({
+      builders: kqmBuildWorkers,
+      database,
+      teamId,
+      gender,
+      teamOpt: runTeamOpt,
+      replay: player?.replay,
+      attackStates,
+      isCancelled,
+    })
+  } finally {
+    player?.close()
+  }
 }
