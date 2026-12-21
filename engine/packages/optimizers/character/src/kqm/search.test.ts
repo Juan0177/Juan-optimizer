@@ -388,3 +388,56 @@ describe('Custom: each substat’s rolls as set', () => {
     ])
   })
 })
+
+describe('main stat eligibility in both searches', () => {
+  const base: KqmMains = {
+    sands: 'hp_',
+    goblet: 'pyro_dmg_',
+    circlet: 'critRate_',
+  }
+  it.each([
+    false,
+    true,
+  ])('retains space for required rolls even when damage ignores the stat (exact %s)', (exact) => {
+    const problem = kqmProblem({
+      source: 'const a=(b[0].values["atk_"] ?? 0);return [a]',
+      scales: ['atk_'],
+      nTerms: 1,
+      mins: [],
+      standard: { rolls: 20, limits: { hp_: { min: 17, max: 17 } } },
+    })
+    const valid = { ...base, sands: 'def_' as const }
+    const best = searchSet(problem, {}, [base, valid], {}, undefined, exact)
+    expect(best?.mains).toEqual(valid)
+    expect(best?.rolls.hp_).toBeCloseTo(17, 8)
+  })
+  it.each([
+    false,
+    true,
+  ])('keeps the five-star main stat in a fixed off-slot (exact %s)', (exact) => {
+    const problem = kqmProblem({
+      source: 'const a=(b[0].values["critRate_"] ?? 0);return [a]',
+      scales: ['critRate_'],
+      nTerms: 1,
+      mins: [],
+    })
+    const values = {
+      fourStarSets: ['Instructor'],
+      critRate_: 0.311,
+      fourStarMains: { critRate_: 0.232 },
+    }
+    const best = searchSet(
+      problem,
+      { Instructor: 4 },
+      [
+        { ...base, off: 'sands' },
+        { ...base, off: 'circlet' },
+      ],
+      values,
+      undefined,
+      exact
+    )
+    expect(best?.mains.off).toBe('circlet')
+    expect(best?.score.total).toBeCloseTo(0.311 + 10 * 0.0331 * 0.84, 9)
+  })
+})

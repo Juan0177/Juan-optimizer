@@ -359,21 +359,15 @@ function placeTierRolls(
     allSubstatKeys.map((k) => !!spec.read?.has(k))
   )
   const hasLine = layout.map(() => new Uint8Array(n))
+  // When all random lines stay on unread stats, a wanted line scores just like an upgrade.
+  const direct = specs.map(
+    (spec, i) =>
+      !tier.limits &&
+      (randomLines[i] > 0 || spec.randomUps === 0) &&
+      eligibleIdx[i].filter((j) => column[j] < 0).length >= randomLines[i] &&
+      eligibleIdx[i].every((j) => column[j] < 0 || wanted[j])
+  )
   const lineTrial = new Float64Array(n)
-  /** Adds (`sign` 1) or takes back (-1) a wanted line of stat `j` on piece `i`, as `pieceRolls` has it */
-  const moveLine = (i: number, j: number, sign: number) => {
-    const piece = layout[i]
-    pieceRolls(
-      { lines: [...piece.lines, allSubstatKeys[j]], ups: piece.ups },
-      specs[i],
-      lineTrial
-    )
-    for (let e = 0; e < n; e++) {
-      const c = column[e]
-      if (c >= 0 && lineTrial[e] !== current[i][e])
-        stats[c] += sign * (lineTrial[e] - current[i][e]) * value[e]
-    }
-  }
   const lineKey = (i: number, j: number) => {
     let mask = 0
     if (randomLines[i] > 0)
@@ -403,17 +397,27 @@ function placeTierRolls(
         if (!short) best = undefined
         short = true
       } else if (short) return
-      const key = up ? upKey(i, j) : lineKey(i, j)
+      const single = up || direct[i]
+      const key = single ? upKey(i, j) : lineKey(i, j)
       let s = scored.get(key)
       if (!s) {
-        const c = column[j]
-        if (up) {
+        if (single) {
+          const c = column[j]
+          const before = stats[c]
           if (c >= 0) stats[c] += specs[i].scale * value[j]
-        } else moveLine(i, j, 1)
-        s = scoreAt(problem, stats)
-        if (up) {
-          if (c >= 0) stats[c] -= specs[i].scale * value[j]
-        } else moveLine(i, j, -1)
+          s = scoreAt(problem, stats)
+          if (c >= 0) stats[c] = before
+        } else {
+          const piece = layout[i]
+          pieceRolls(
+            { lines: [...piece.lines, allSubstatKeys[j]], ups: piece.ups },
+            specs[i],
+            lineTrial
+          )
+          shift(current[i], lineTrial)
+          s = scoreAt(problem, stats)
+          shift(lineTrial, current[i])
+        }
         scored.set(key, s)
       }
       if (!best || betterScore(s, best.score)) best = { i, j, up, score: s }
@@ -438,12 +442,14 @@ function placeTierRolls(
     const { i, j, up } = best
     const k = allSubstatKeys[j]
     const piece = layout[i]
-    if (up)
-      setPiece(i, {
-        lines: piece.lines,
-        ups: { ...piece.ups, [k]: (piece.ups[k] ?? 0) + 1 },
-      })
-    else setPiece(i, { lines: [...piece.lines, k], ups: piece.ups })
+    if (up) piece.ups[k] = (piece.ups[k] ?? 0) + 1
+    else piece.lines.push(k)
+    if (direct[i]) {
+      const c = column[j]
+      const next = (1 + (piece.ups[k] ?? 0)) * specs[i].scale
+      if (c >= 0) stats[c] += (next - current[i][j]) * value[j]
+      current[i][j] = next
+    } else setPiece(i, piece)
     if (up) upsUsed[i]++
     else hasLine[i][j] = 1
     placed[j]++

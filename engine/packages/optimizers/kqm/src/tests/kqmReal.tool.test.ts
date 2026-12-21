@@ -145,3 +145,26 @@ it.each([
   }
   console.log('Runs (ms)', times, 'median', [...times].sort((a, b) => a - b)[2])
 })
+
+it.skipIf(!process.env['TEAM_BENCH'])(
+  'Ayaka and Shenhe with Great artifacts',
+  async () => {
+    for (const fullSearch of [false, true]) {
+      const times: number[] = []
+      for (let i = 0; i < 6; i++) {
+        const { database, teamId, teamOpt } = setup()
+        teamOpt.kqm = { ...teamOpt.kqm!, standard: 'great', fullSearch }
+        const start = performance.now()
+        const result = (await run(database, teamId, teamOpt))!
+        const elapsed = Math.round(performance.now() - start)
+        if (i) times.push(elapsed)
+        expect(result.after.unmet).toEqual({})
+        expect(result.after.total).toBeCloseTo(533885.51444306, 6)
+        console.log(
+          JSON.stringify({ i, fullSearch, elapsed, total: result.after.total })
+        )
+      }
+      console.log('Great median (ms)', times.sort((a, b) => a - b)[2])
+    }
+  }
+)

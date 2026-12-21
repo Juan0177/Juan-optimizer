@@ -167,11 +167,9 @@ function scratchFor(slots: number) {
   if (!scratch) scratch = new WebAssembly.Memory({ initial: pages })
   const have = scratch.buffer.byteLength / 65536
   if (have < pages) scratch.grow(pages - have)
+  // Only setup grows this memory. Accessing Memory.buffer on every trial is costly.
+  if (view.buffer !== scratch.buffer) view = new Float64Array(scratch.buffer)
   return scratch
-}
-const scratchView = () => {
-  if (view.buffer !== scratch!.buffer) view = new Float64Array(scratch!.buffer)
-  return view
 }
 
 export function wasmScore(ir: KqmFormulaIR, nTerms: number, mins: number[]) {
@@ -191,16 +189,14 @@ export function wasmScore(ir: KqmFormulaIR, nTerms: number, mins: number[]) {
     const values = new Float64Array(ir.outputs.length)
     return {
       scoreAt(stats: Float64Array) {
-        const buffer = scratchView()
-        buffer.set(stats)
+        view.set(stats)
         const total = score(0, deficit * 8)
-        return { total, deficit: buffer[deficit] }
+        return { total, deficit: view[deficit] }
       },
       valuesAt(stats: Float64Array) {
-        const buffer = scratchView()
-        buffer.set(stats)
+        view.set(stats)
         score(0, 0)
-        values.set(buffer.subarray(0, values.length))
+        values.set(view.subarray(0, values.length))
         return values
       },
     }

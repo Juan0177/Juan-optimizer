@@ -9,6 +9,8 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
+import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { constant, dynRead, prod } from '@genshin-optimizer/gi/wr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateTeamNodes } from '../evaluate'
@@ -330,6 +332,73 @@ describe('gear-dependent team objectives across runs', () => {
     expect(ceilingsIn([{ value: negative, min: -3 }], arts).reachable).toBe(
       false
     )
+  })
+
+  it('recovers the only legal two-pair build when both pairs fall outside the Quick shortlist', async () => {
+    vi.stubGlobal('navigator', {})
+    const { database, job } = inventory(
+      [['Xingqiu', 'SacrificialSword']],
+      'MistsplitterReforged'
+    )
+    const singles = [
+      'WanderersTroupe',
+      'NoblesseOblige',
+      'BlizzardStrayer',
+      'ThunderingFury',
+      'ViridescentVenerer',
+    ] as const
+    const arts = poolPerSlot(41)
+    for (const [i, art] of arts.entries()) {
+      const slot = Math.floor(i / 41)
+      art.setKey =
+        i % 41 !== 40 || slot === 4
+          ? singles[slot]
+          : slot < 2
+            ? 'GladiatorsFinale'
+            : 'EmblemOfSeveredFate'
+    }
+    const sizes: number[] = []
+    const setup = createTeamSetup({
+      ...job,
+      database,
+      maxRounds: 1,
+      teamOpt: {
+        ...job.teamOpt,
+        attacks: teamOptRotationForRun(database, job)!.base.attacks,
+      },
+      solve: async ({ arts, objective, constraints, exclusion }) => {
+        sizes.push(arts.length)
+        return solveLocal(
+          preprocess({
+            arts: compactArtifacts(arts, 0, false),
+            optimizationTarget: objective,
+            constraints,
+            exclusion,
+            topN: 1,
+          }),
+          exclusion
+        ).builds[0]
+      },
+    })!
+    const input = {
+      characterKey: 'Xingqiu' as const,
+      arts,
+      objective: constant(10),
+      constraints: [],
+      mainStatAssumptionLevel: 0,
+      exclusion: { rainbow: [2, 4] as (2 | 4)[] },
+    }
+    const found = await setup.solve(input, true)
+    expect(found?.artifactIds).toEqual(
+      expect.arrayContaining(
+        allArtifactSlotKeys.slice(0, 4).map((slot) => `${slot}40`)
+      )
+    )
+    expect(found?.value).toBe(10)
+    expect(sizes[0]).toBeLessThan(arts.length)
+    expect(sizes[1]).toBe(arts.length)
+    expect(await setup.solve(input, false)).toEqual(found)
+    expect(sizes).toHaveLength(2)
   })
 
   it('ignores a reduced-pool miss when Quick can search the whole inventory', async () => {
