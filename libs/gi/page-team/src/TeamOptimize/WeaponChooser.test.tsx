@@ -35,15 +35,26 @@ import {
 // the inventory the weapons dialog lists, and weapon names as a player's language shows them
 const mocks = vi.hoisted(() => ({
   inventory: [] as unknown[],
+  // (the inventory's subscribers, as the database's)
+  listeners: new Set<() => void>(),
+  pickerRenders: 0,
   names: {
     HarbingerOfDawn: 'Harbinger of Dawn',
     TheFlute: 'La Flûte',
   } as Record<string, string>,
 }))
-vi.mock('@genshin-optimizer/common/database-ui', () => ({
-  useDataManagerValues: () => mocks.inventory,
-  useDataManagerEntries: () => [],
-}))
+vi.mock('@genshin-optimizer/common/database-ui', async () => {
+  const { useSyncExternalStore } = await import('react')
+  const subscribe = (listener: () => void) => {
+    mocks.listeners.add(listener)
+    return () => mocks.listeners.delete(listener)
+  }
+  return {
+    useDataManagerValues: () =>
+      useSyncExternalStore(subscribe, () => mocks.inventory),
+    useDataManagerEntries: () => [],
+  }
+})
 
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   // (the add-a-weapon picker reads its rarity filter)
@@ -52,6 +63,15 @@ vi.mock('@genshin-optimizer/gi/db-ui', () => ({
       get: () => ({ rarity: [] }),
       follow: () => () => {},
       set: () => {},
+    },
+    weapons: {
+      new: (weapon: object) => {
+        mocks.inventory = [...mocks.inventory, { ...weapon, id: 'w_new' }]
+        for (const listener of mocks.listeners) listener()
+        return 'w_new'
+      },
+      get: (id: string) =>
+        mocks.inventory.find((w) => (w as { id: string }).id === id),
     },
   }),
   useDBMeta: () => ({ gender: 'F' }),
@@ -97,6 +117,26 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
     <>{characterKey}</>
   ),
   WeaponName: ({ weaponKey }: { weaponKey: string }) => <>{weaponKey}</>,
+  // (the add-a-weapon picker and the new weapon's editor)
+  WeaponSelectionModal: ({
+    show,
+    onSelect,
+  }: {
+    show: boolean
+    onSelect: (key: string) => void
+  }) => {
+    mocks.pickerRenders++
+    return show ? (
+      <button type="button" onClick={() => onSelect('HarbingerOfDawn')}>
+        Pick HarbingerOfDawn
+      </button>
+    ) : null
+  },
+  WeaponEditor: ({ onClose }: { onClose: () => void }) => (
+    <button type="button" onClick={onClose}>
+      Close editor
+    </button>
+  ),
 }))
 
 afterEach(cleanup)
@@ -674,5 +714,24 @@ describe('Team optimize weapons dialog: search and quick picks', () => {
     await waitFor(() => expect(card('w_dull')).toBeTruthy())
     for (const id of ['w_flute', 'w_hod', 'w_cool', 'w_dull'])
       expect(ticked(id)).toBe(false)
+  })
+
+  it('adds a weapon from a group: its picker is drawn once opened, and the new one (a 3★ here) shows ticked, in view and lit', async () => {
+    const scrolled: string[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.getAttribute('data-weapon-id') ?? '')
+    }
+    mocks.pickerRenders = 0
+    await open()
+    expect(mocks.pickerRenders).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pick HarbingerOfDawn' })
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Close editor' }))
+    await waitFor(() => expect(card('w_new')).toBeTruthy())
+    expect(ticked('w_new')).toBe(true)
+    expect(scrolled).toEqual(['w_new'])
+    expect(card('w_new')!.className).not.toBe(card('w_azure')!.className)
   })
 })
