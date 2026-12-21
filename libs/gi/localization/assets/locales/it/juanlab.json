@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-21",
+        "title": "Aggiornamento a Stellar Optimizer 1.108.0",
+        "summary": "Arriva la versione 1.108.0 di Stellar Optimizer: KQM e Ottimizza squadra più veloci con gli stessi risultati, una lista delle armi più reattiva e ricerche più affidabili con requisiti di set o statistiche.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "Le esecuzioni di KQM finiscono prima (circa il 10% con manufatti Ottimi o Top) e Ottimizza squadra ripete meno lavoro, trovando le stesse build.",
+              "Aggiungere o modificare un'arma dalla lista delle armi di Ottimizza squadra è molto più rapido: la pagina dietro non viene più ridisegnata a ogni modifica.",
+              "Un'arma aggiunta dalla lista delle armi viene spuntata subito (anche quelle da 1–3★ e di livello basso), e la lista scorre fino a lei e la evidenzia.",
+              "Salvare qualsiasi cosa pesa meno in tutto il sito: le pagine non si ridisegnano più per modifiche che non le riguardano.",
+              "La ricerca completa di Ottimizza squadra fa gli scambi di set in al massimo 2 giri, partendo una volta per ogni combinazione di set; il conteggio dei giri non ricomincia più da capo e l'avanzamento mostra «Scambi di set»."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "La ricerca rapida non resta più a mani vuote quando solo pochi pezzi rispettano insieme i requisiti di set o di statistiche: prova invece tutto l'inventario.",
+              "Ottimizza tiene i manufatti che contano per un requisito con un limite massimo o una penalità, dove una statistica più alta non è sempre meglio.",
+              "KQM Personalizzato tiene le statistiche principali che lasciano spazio ai tiri delle sottostatistiche impostati.",
+              "KQM confronta la posizione del pezzo a cinque stelle nelle build con un set da quattro, e così può trovare più Tasso CRIT."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il nuovo testo dell'avanzamento di Ottimizza squadra («Scambi di set») è in italiano."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-21",
         "title": "Aggiornamento a Stellar Optimizer 1.107.1",
         "summary": "Arriva la versione 1.107.1 di Stellar Optimizer: un nuovo selettore dei personaggi più rapido, l'esportazione in gcsim con la rotazione e i testi della beta 2 della 7.4.",
         "sections": [

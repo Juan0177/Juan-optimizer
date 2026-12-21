@@ -24,6 +24,27 @@ for (let m = 0; m < 32; m++) {
   POPCOUNT[m] = c
 }
 
+// The mask order depends only on the piece count, even across different standards.
+const PIECE_MASKS = Array.from({ length: 6 }, (_, P) => {
+  const fullMask = (1 << P) - 1
+  const subMasksByMask: Uint8Array[] = new Array(1 << P)
+  for (let mask = 0; mask <= fullMask; mask++) {
+    const list: number[] = []
+    for (let sub = mask; sub > 0; sub = (sub - 1) & mask) list.push(sub)
+    list.sort((a, b) => POPCOUNT[b] - POPCOUNT[a] || a - b)
+    subMasksByMask[mask] = new Uint8Array(list)
+  }
+
+  const supersetsOf: Uint8Array[] = new Array(1 << P)
+  for (let mask = 0; mask <= fullMask; mask++) {
+    const list: number[] = []
+    for (let s = mask; s <= fullMask; s++) if ((s & mask) === mask) list.push(s)
+    supersetsOf[mask] = new Uint8Array(list)
+  }
+
+  return { subMasksByMask, supersetsOf }
+})
+
 /** Exact integer max-flow on a small bipartite graph: left supplies -> right capacities. */
 function solveBipartiteFlow(
   leftCaps: readonly number[],
@@ -196,21 +217,7 @@ export function createTierPacker(
     minLinesTable[k] = tbl
   }
 
-  // Precompute non-empty submasks sorted by largest popcount first (relaxes Hall's bound first)
-  const subMasksByMask: Uint8Array[] = new Array(1 << P)
-  for (let mask = 0; mask <= fullMask; mask++) {
-    const list: number[] = []
-    for (let sub = mask; sub > 0; sub = (sub - 1) & mask) list.push(sub)
-    list.sort((a, b) => POPCOUNT[b] - POPCOUNT[a] || a - b)
-    subMasksByMask[mask] = new Uint8Array(list)
-  }
-
-  const supersetsOf: Uint8Array[] = new Array(1 << P)
-  for (let mask = 0; mask <= fullMask; mask++) {
-    const list: number[] = []
-    for (let s = mask; s <= fullMask; s++) if ((s & mask) === mask) list.push(s)
-    supersetsOf[mask] = new Uint8Array(list)
-  }
+  const { subMasksByMask, supersetsOf } = PIECE_MASKS[P]
 
   const restrictedSubsets: { subset: number; statMask: number; cap: number }[] =
     []

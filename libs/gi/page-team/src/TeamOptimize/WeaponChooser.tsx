@@ -229,25 +229,36 @@ function useTeamWeapons(members: TeamOptMember[]) {
   const database = useDatabase()
   // (subscribed: a weapon added or removed here, or anywhere, shows at once)
   const inventory = useDataManagerValues(database.weapons)
-  return useMemo(() => {
-    const types = [
-      ...new Set(members.map((m) => getCharWeaponType(m.characterKey))),
-    ] as WeaponTypeKey[]
-    return types.map((type) => ({
-      type,
-      members: members.filter(
-        (m) => getCharWeaponType(m.characterKey) === type
-      ),
-      weapons: inventory
-        .filter((w) => getWeaponStat(w.key)?.weaponType === type)
-        .sort(
-          (a, b) =>
-            getWeaponStat(b.key).rarity - getWeaponStat(a.key).rarity ||
-            b.level - a.level ||
-            b.refinement - a.refinement
+  // (kept apart: an inventory change leaves the wielder lists, so the cards it doesn't touch stay)
+  const types = useMemo(
+    () =>
+      (
+        [
+          ...new Set(members.map((m) => getCharWeaponType(m.characterKey))),
+        ] as WeaponTypeKey[]
+      ).map((type) => ({
+        type,
+        members: members.filter(
+          (m) => getCharWeaponType(m.characterKey) === type
         ),
-    }))
-  }, [inventory, members])
+      })),
+    [members]
+  )
+  return useMemo(
+    () =>
+      types.map((group) => ({
+        ...group,
+        weapons: inventory
+          .filter((w) => getWeaponStat(w.key)?.weaponType === group.type)
+          .sort(
+            (a, b) =>
+              getWeaponStat(b.key).rarity - getWeaponStat(a.key).rarity ||
+              b.level - a.level ||
+              b.refinement - a.refinement
+          ),
+      })),
+    [inventory, types]
+  )
 }
 
 /** Whether to choose the members' weapons too, and which ones may be chosen */
@@ -728,6 +739,25 @@ function WeaponChooserModal({
       ),
     [groups, t]
   )
+  // A weapon added here is ticked (a 1–3★ or low one too, so it shows) and its card lit a moment;
+  // a search it doesn't match is cleared
+  const [justAdded, setJustAdded] = useState<string>()
+  const onAdded = (weaponId: string) => {
+    const weapon = database.weapons.get(weaponId)
+    if (!weapon) return
+    if (!isDefaultTeamOptWeapon(weapon))
+      update((o) => enableWeaponIn(o, weapon))
+    const text = fold(
+      `${t(`weaponNames_gen:${weapon.key}`, weapon.key)} ${weapon.key}`
+    )
+    if (!words.every((word) => text.includes(word))) setSearch('')
+    setJustAdded(weaponId)
+  }
+  useEffect(() => {
+    if (!justAdded) return undefined
+    const id = setTimeout(() => setJustAdded(undefined), 2000)
+    return () => clearTimeout(id)
+  }, [justAdded])
   // a search finds every weapon of the type, hidden ones too; counts and warnings keep the whole pool
   const visibleGroups = useMemo(
     () =>
@@ -1044,6 +1074,8 @@ function WeaponChooserModal({
                     `page_weapon:weaponType.${group.type}`,
                     group.type
                   )}
+                  onAdded={onAdded}
+                  justAdded={justAdded}
                 />
               )
             })}
@@ -1158,7 +1190,13 @@ export function WeaponGroup({
   visible,
   selectionCounts,
   allSelected,
+  onAdded,
+  justAdded,
 }: {
+  /** A weapon was added from the group's Add (its editor closed) */
+  onAdded?: (weaponId: string) => void
+  /** The weapon just added: its card is brought into view and lit */
+  justAdded?: string
   /** Fewer ticked than this shows `tooFew` (default: one per member, KQM's one) */
   minTicked?: number
   /** A line under the header */
@@ -1363,7 +1401,7 @@ export function WeaponGroup({
             total: selectionCounts?.total ?? pool.length,
           })}
         </Typography>
-        {!virtual && <AddWeaponButton type={type} />}
+        {!virtual && <AddWeaponButton type={type} onAdded={onAdded} />}
       </Box>
       {note && (
         <Box sx={{ ...typo.label, fontWeight: 400, mb: 1.5 }}>{note}</Box>
@@ -1447,6 +1485,7 @@ export function WeaponGroup({
               onRefinement={
                 onRefinement && ((r: number) => onRefinement(weapon, r))
               }
+              justAdded={weapon.id === justAdded}
             />
           )
         )}
@@ -1505,8 +1544,11 @@ function WeaponRowCard({
   virtual = false,
   source,
   onRefinement,
+  justAdded = false,
 }: {
   virtual?: boolean
+  /** Just added from its group's Add: brought into view and lit a moment */
+  justAdded?: boolean
   /** Where it comes from (KQM mode's weapons) */
   source?: ReactNode
   /** Its refinement can be chosen (KQM mode's weapons) */
@@ -1594,10 +1636,34 @@ function WeaponRowCard({
       color: 'text.secondary',
     },
   }
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!justAdded) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    ref.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: reduce?.matches ? 'auto' : 'smooth',
+    })
+  }, [justAdded])
   return (
     <Box
+      ref={ref}
       data-weapon-id={weapon.id}
       sx={(theme) => ({
+        // (comes in softly; the keyframes set only the start, so an unticked card ends dimmed)
+        '@keyframes weaponRowIn': {
+          from: { opacity: 0, transform: 'translateY(4px)' },
+        },
+        // (held while it scrolls into view, then fades)
+        '@keyframes weaponRowAdded': {
+          '0%, 45%': {
+            borderColor: theme.palette.primary.main,
+            boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.55)}, 0 0 22px ${alpha(theme.palette.primary.main, 0.3)}`,
+          },
+        },
+        animation: justAdded
+          ? 'weaponRowIn .22s ease-out backwards, weaponRowAdded 1.8s ease-out'
+          : 'weaponRowIn .18s ease-out backwards',
         display: 'flex',
         flexDirection: 'column',
         minWidth: 0,
@@ -1615,7 +1681,11 @@ function WeaponRowCard({
           borderColor: alpha(theme.palette.text.primary, 0.14),
         },
         '&:focus-within': { opacity: 1 },
-        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+        '@media (prefers-reduced-motion: reduce)': {
+          transition: 'none',
+          animation: 'none',
+          ...(justAdded && { borderColor: theme.palette.primary.main }),
+        },
       })}
     >
       <Box
@@ -2983,10 +3053,18 @@ function PassiveAvatarStates({
  * In a weapon type's header: adds a weapon of that type (picked as on the Weapons page), then
  * opens it in the weapon editor for its level and refinement. A new weapon is ticked.
  */
-function AddWeaponButton({ type }: { type: WeaponTypeKey }) {
+function AddWeaponButton({
+  type,
+  onAdded,
+}: {
+  type: WeaponTypeKey
+  onAdded?: (weaponId: string) => void
+}) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const [picking, setPicking] = useState(false)
+  // (the picker is drawn from its first opening on: one per weapon type, mostly never opened)
+  const [opened, setOpened] = useState(false)
   const [editing, setEditing] = useState<string>()
   return (
     <>
@@ -2994,7 +3072,10 @@ function AddWeaponButton({ type }: { type: WeaponTypeKey }) {
         size="small"
         color="inherit"
         variant="outlined"
-        onClick={() => setPicking(true)}
+        onClick={() => {
+          setOpened(true)
+          setPicking(true)
+        }}
         aria-label={t('teamOpt.weapons.add', 'Add')}
         startIcon={<AddIcon sx={{ fontSize: '16px !important' }} />}
         sx={{
@@ -3010,23 +3091,29 @@ function AddWeaponButton({ type }: { type: WeaponTypeKey }) {
       >
         {t('teamOpt.weapons.add', 'Add')}
       </Button>
-      <Suspense fallback={false}>
-        <WeaponSelectionModal
-          show={picking}
-          onHide={() => setPicking(false)}
-          weaponTypeFilter={type}
-          onSelect={(key) => {
-            setPicking(false)
-            setEditing(database.weapons.new(initialWeapon(key)))
-          }}
-        />
-      </Suspense>
+      {opened && (
+        <Suspense fallback={false}>
+          <WeaponSelectionModal
+            show={picking}
+            onHide={() => setPicking(false)}
+            weaponTypeFilter={type}
+            onSelect={(key) => {
+              setPicking(false)
+              setEditing(database.weapons.new(initialWeapon(key)))
+            }}
+          />
+        </Suspense>
+      )}
       {editing && (
         <Suspense fallback={false}>
           <WeaponEditor
             weaponId={editing}
             footer
-            onClose={() => setEditing(undefined)}
+            onClose={() => {
+              setEditing(undefined)
+              // (unless deleted in its editor)
+              if (database.weapons.get(editing)) onAdded?.(editing)
+            }}
           />
         </Suspense>
       )}

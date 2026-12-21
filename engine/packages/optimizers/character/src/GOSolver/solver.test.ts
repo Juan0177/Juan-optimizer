@@ -1,3 +1,4 @@
+import { objKeyMap } from '@genshin-optimizer/common/util'
 import {
   type ArtifactSetKey,
   allArtifactSlotKeys,
@@ -676,5 +677,98 @@ describe('solver worker lifecycle', () => {
     solver.cancel()
     await expect(done).rejects.toThrow('Solver cancelled')
     expect(current.terminate).toHaveBeenCalledOnce()
+  })
+})
+
+describe('dominance with penalties and upper limits', () => {
+  const arts: ArtifactsBySlot = {
+    base: { atk: 0 },
+    values: objKeyMap(allArtifactSlotKeys, (slot) =>
+      (slot === 'flower' ? [1, 2, 3] : [0]).map((atk) => ({
+        id: slot + atk,
+        values: { atk },
+      }))
+    ),
+  }
+  const atk = r('atk')
+  test.each([
+    true,
+    'minimums',
+    false,
+  ] as const)('keeps a lower stat that wins or is required (range pass %s)', (range) => {
+    for (const [optimizationTarget, constraints, expected] of [
+      [prod(-1, atk), [], -1],
+      [res(atk), [], 1 / 5],
+      [frac(2, atk), [], 2 / 3],
+      [threshold(1, atk, 5, -2), [], 5],
+      [prod(atk, sum(2, prod(-1, atk))), [], 1],
+      [sum(atk, threshold(atk, 3, -10, 0)), [], 2],
+      [atk, [{ value: prod(-1, atk), min: -1 }], 1],
+      [prod(atk, sum(4, prod(-1, atk))), [], 4],
+    ] as const) {
+      const setup = preprocess(
+        {
+          arts,
+          optimizationTarget,
+          constraints: [...constraints],
+          topN: 1,
+          exclusion: {},
+        },
+        range
+      )
+      expect(solveLocal(setup, {}).builds[0]?.value).toBe(expected)
+    }
+  })
+
+  test('agrees with exhaustive scoring across mixed stat effects', () => {
+    const er = r('er')
+    const probes: [OptNode, { value: OptNode; min: number }[]][] = [
+      [sum(atk, threshold(er, 12, -10, 0)), []],
+      [sum(prod(10, atk), er), [{ value: prod(-1, er), min: -9 }]],
+      [prod(atk, sum(10, prod(-1, er))), []],
+      [prod(er, sum(18, prod(-1, er))), []],
+      [prod(atk, res(prod(1 / 16, er))), []],
+      [frac(atk, sum(2, er)), []],
+    ]
+    for (let seed = 1; seed <= 20; seed++) {
+      const random = rng(seed)
+      const pool = {
+        base: { atk: 0, er: 0 },
+        values: objKeyMap(allArtifactSlotKeys, (slot) =>
+          Array.from({ length: 4 }, (_, i) => ({
+            id: slot + i,
+            set: A,
+            values: {
+              atk: Math.floor(random() * 5),
+              er: Math.floor(random() * 5),
+            },
+          }))
+        ),
+      }
+      for (const [
+        index,
+        [optimizationTarget, constraints],
+      ] of probes.entries()) {
+        const expected = bruteForce(
+          pool,
+          [optimizationTarget, ...constraints.map((c) => c.value)],
+          constraints.map((c) => c.min),
+          {},
+          1,
+          false
+        ).top[0]?.value
+        const setup = preprocess({
+          arts: pool,
+          optimizationTarget,
+          constraints,
+          topN: 1,
+          exclusion: {},
+        })
+        const actual = solveLocal(setup, {}).builds[0]?.value
+        const label = JSON.stringify({ seed, index })
+        if (expected === undefined) expect(actual, label).toBeUndefined()
+        else expect(actual, label).toBeCloseTo(expected, 9)
+      }
+    }
   })
 })

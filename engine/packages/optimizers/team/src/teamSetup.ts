@@ -24,19 +24,11 @@ import type {
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, prod, sum } from '@genshin-optimizer/gi/wr'
+import { evaluateNodes, evaluateTeamRotation } from './evaluate'
 import {
-  evaluateNodes,
-  evaluateTeamRotation,
-  teamOptArtValues,
-} from './evaluate'
-import type { PrefilterProblem } from './prefilter'
-import { fastSeedBuild, quickPool, seedBuild } from './prefilter'
-import {
-  GPU_SEED_FROM_BUILDS,
   QUICK_FROM_BUILDS,
   QUICK_FROM_BUILDS_BG,
   QUICK_FROM_BUILDS_CPU,
-  TEAM_GPU_MIN_TOTAL,
 } from './searchSizes'
 import { meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
@@ -48,6 +40,7 @@ import {
   solveKey,
   solveMemo,
 } from './solveMemo'
+import { prepareSolve } from './solvePrepare'
 import type {
   TeamOptBuilds,
   TeamOptEvaluation,
@@ -83,63 +76,6 @@ export function createTeamSetup({
   | 'teamId'
   | 'teamOpt'
 > & { maxRounds: number }) {
-  /**
-   * The search `solveRaw` is given: Quick narrows each slot to the artifacts that can matter
-   * (`quickPool`); both start above a good build found fast, when it meets every requirement and
-   * beats `floor` (a floor cuts the next best builds: only for a top 1)
-   */
-  const prepare = async (
-    input: TeamOptSolveInput,
-    floor: number,
-    narrow: boolean,
-    gpuSpace: number
-  ) => {
-    const problem: PrefilterProblem = {
-      arts: input.arts,
-      objective: input.objective,
-      constraints: input.constraints.filter((c) => c.value !== input.objective),
-      values: (art) => teamOptArtValues(art, input.mainStatAssumptionLevel),
-      allowed: Object.values(input.exclusion).some((rule) => rule?.length)
-        ? (arts) => meetsSetRules(arts, input.exclusion)
-        : undefined,
-    }
-    const { arts, seed, refine } = narrow
-      ? await quickPool(problem)
-      : {
-          arts: input.arts,
-          // A fast single-start climb speeds up very large GPU searches (>= 200M builds)
-          // by establishing a tight floor that prunes >90% of prefixes and skips Pass 1.
-          seed: input.background
-            ? undefined
-            : gpuSpace >= TEAM_GPU_MIN_TOTAL
-              ? gpuSpace >= GPU_SEED_FROM_BUILDS
-                ? await fastSeedBuild(problem)
-                : undefined
-              : await seedBuild(problem),
-          refine: undefined,
-        }
-    const seeded =
-      (input.topN ?? 1) === 1 && seed?.feasible && seed.value >= floor
-        ? seed
-        : undefined
-    return {
-      input: {
-        ...input,
-        arts: [...arts],
-        constraints: seeded
-          ? [
-              ...input.constraints,
-              {
-                value: input.objective,
-                min: seeded.value - Math.abs(seeded.value) * 1e-9,
-              },
-            ]
-          : input.constraints,
-      },
-      seed: seeded,
-      refine,
-    }
-  }
   /** `quick`: Quick or not, whatever the run's search (a preview's own search) */
   const solve = async (
     input: TeamOptSolveInput,
@@ -157,14 +93,15 @@ export function createTeamSetup({
     // several builds: not in the memo (it keeps a problem's top 1)
     if ((input.topN ?? 1) > 1) {
       const result = await solveRaw(
-        (await prepare(input, Number.NEGATIVE_INFINITY, narrow, gpuSpace)).input
+        (await prepareSolve(input, Number.NEGATIVE_INFINITY, narrow, gpuSpace))
+          .input
       )
       return result
     }
     // the same problem solved before (this run or an earlier one): its answer is known.
     // An exact (full) memo entry is also valid for a quick lookup.
     const { key: problemKey, floor } = solveKey(input)
-    const key = narrow ? `${problemKey}|quick` : problemKey
+    let key = narrow ? `${problemKey}|quick` : problemKey
     const exact = solveMemo.get(problemKey)
     if (exact?.below !== undefined && exact.below <= floor) return undefined
     const known = narrow && !exact?.best ? solveMemo.get(key) : exact
@@ -174,7 +111,7 @@ export function createTeamSetup({
     if (known?.below !== undefined && known.below <= floor) {
       return undefined
     }
-    const prepared = await prepare(input, floor, narrow, gpuSpace)
+    const prepared = await prepareSolve(input, floor, narrow, gpuSpace)
     // the solver picks CPU or GPU itself: measured on Apple Silicon, starting members on the
     // CPU's branch and bound was slower than the GPU's sweep, even where the floor pruned it well
     const found = await solveRaw(prepared.input)
@@ -199,7 +136,7 @@ export function createTeamSetup({
         ...prepared.input,
         arts: wider,
         constraints: [
-          ...input.constraints,
+          ...input.constraints.filter((c) => c.value !== input.objective),
           {
             value: input.objective,
             min: result.value + Math.abs(result.value) * 1e-9,
@@ -207,6 +144,16 @@ export function createTeamSetup({
         ],
       })
       if (again && again.value > result.value) result = again
+    }
+    // A shortlist can miss the only build satisfying joint set or stat requirements.
+    if (
+      !result &&
+      narrow &&
+      floor === Number.NEGATIVE_INFINITY &&
+      prepared.input.arts.length < input.arts.length
+    ) {
+      result = await solveRaw(input)
+      key = problemKey
     }
     // A reduced pool can only prove a bound for that same reduced search.
     const entry = result

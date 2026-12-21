@@ -15,7 +15,7 @@ import { computeFullArtRange, computeNodeRange } from '../ranges.js'
 import type { PlotConfig, Setup, SlotFilter, WorkItem } from '../type.js'
 import { linearUB } from './bounds/linearUB.js'
 import type { Kernel, KernelData, KernelState } from './kernel.js'
-import { compileKernel, newKernelState } from './kernel.js'
+import { compileKernel, lastSlotRanges, newKernelState } from './kernel.js'
 import { idsOf, PlotStore } from './plotStore.js'
 import { insertTop } from './schedule.js'
 
@@ -599,7 +599,11 @@ export class SolverWorker {
     const kernel = this.getKernel()
     const state = newKernelState(this.topN, this.insertThreshold())
     if (this.plot) state.plot = this.plot.kernelPlot(lists)
-    kernel({ A, n, base, R }, state)
+    const blocks =
+      !this.plot && countBuilds(arts) >= 50_000
+        ? lastSlotRanges(A[4], n[4], K)
+        : undefined
+    kernel({ A, n, base, R, blocks }, state)
     result.tested += state.tested
     result.failed += state.failed
     result.skipped += state.skipped

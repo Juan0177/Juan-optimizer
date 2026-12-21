@@ -438,12 +438,19 @@ export async function optimizeTeam({
   // (Full) the rounds again from the best set swaps between two members (teamSetSwaps), the better
   // team kept (no requirement or set rule it met broken)
   useContext(state)
+  const stateKey = (s: TeamState) => JSON.stringify([s.builds, s.weaponIds])
   for (const from of setSwaps ? await setSwapStarts(state, roundsRun()) : []) {
     const settled = copyState(state)
+    const settledKey = stateKey(settled)
     const was = settledIn(state)
     state.builds = from.builds
     state.weaponIds = from.weaponIds
-    await rerunWithoutProvisional()
+    await rerunWithoutProvisional({
+      limit: Math.min(maxRounds, 2),
+      exchangeLimit: Math.min(maxExchanges, 1),
+      setSwap: true,
+      stopIf: () => stateKey(state) === settledKey,
+    })
     const now = settledIn(state)
     if (
       !was ||
@@ -540,7 +547,7 @@ export async function optimizeTeam({
       if (isCancelled()) throw new TeamOptCancelled()
       await onStep?.({
         round: roundsRun(),
-        maxRounds,
+        maxRounds: Math.max(maxRounds, roundsRun()),
         step: i + 1,
         steps: order.length,
         characterKey,

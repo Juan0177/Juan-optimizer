@@ -39,10 +39,6 @@ export type { RotationCandidate, RotationScore } from './rotationCandidate'
 export { candidateRank, samePlay } from './rotationCandidate'
 export type { RotationVerifier } from './rotationVerify'
 
-/**
- * Plays rotations with the search's builds, several at once; `stop` ends it early (the rotations
- * not played yet are undefined); `opener`: played with them instead of the setup's
- */
 /** A rotation just played, as a search shows it: its estimate's gain over the search's start */
 export interface TriedRotation {
   text: string
@@ -52,6 +48,10 @@ export interface TriedRotation {
   kept: boolean
 }
 
+/**
+ * Plays rotations with the search's builds, several at once; `stop` ends it early (the rotations
+ * not played yet are undefined); `opener`: played with them instead of the setup's
+ */
 export type RotationScorer = (
   texts: string[],
   progress?: (

@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-21",
+        "title": "Update to Stellar Optimizer 1.108.0",
+        "summary": "Stellar Optimizer 1.108.0 arrives: faster KQM and Team optimize with the same results, a snappier weapon list, and more reliable searches with set or stat requirements.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM runs finish sooner (about 10% with Great or Top artifacts), and Team optimize searches do less repeated work, with the same builds.",
+              "Adding or editing a weapon from Team optimize's weapon list is much snappier: the page behind it no longer redraws on every change.",
+              "A weapon added from the weapon list is ticked straight away (1–3★ and low-level ones too), and the list scrolls to it and lights it up.",
+              "Saving anything is lighter across the site: pages no longer redraw for changes that don't concern them.",
+              "Team optimize's Full search does its set swaps in at most 2 rounds, starting once per set layout; the round count no longer starts over, and the progress says \"Set swaps\"."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Quick search no longer comes up empty when only a few pieces meet the set or stat requirements together: it tries the whole inventory instead.",
+              "Optimize keeps artifacts that matter for a requirement with an upper limit or a penalty, where a bigger stat isn't always better.",
+              "KQM Custom keeps the main stats that leave room for the substat rolls you set.",
+              "KQM compares where the five-star piece sits in builds with a four-star set, which can find more CRIT Rate."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new Team optimize progress text (\"Set swaps\") is in Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-21",
         "title": "Update to Stellar Optimizer 1.107.1",
         "summary": "Stellar Optimizer 1.107.1 arrives: a new, faster character picker, Export to gcsim with your rotation, and the 7.4 beta 2 texts.",
         "sections": [

@@ -57,7 +57,9 @@ function syntheticProblem({
   const nosuCr = `(${setRead('NightOfTheSkysUnveiling')} >= 4 ? 0.30 : 0)`
   const nosuEm = `(${setRead('NightOfTheSkysUnveiling')} >= 2 ? 80 : 0)`
   const nosuDmg = `(${setRead('NightOfTheSkysUnveiling')} >= 4 ? 0.10 : 0)`
-  const instBonus = `(${setRead('Instructor')} >= 4 ? ${instructorTeamBonus} : 0)`
+  const instBonus = instructorTeamBonus
+    ? `(${setRead('Instructor')} >= 4 ? ${instructorTeamBonus} : 0)`
+    : '0'
   const source = `
     const er = 1 + (b[0].values["enerRech_"] ?? 0) + ${erBonus};
     const atk = 1000 * (1 + (b[0].values["atk_"] ?? 0) + ${atkBonus}) + (b[0].values["atk"] ?? 0);
@@ -78,7 +80,7 @@ function syntheticProblem({
     'GladiatorsFinale',
     'ADayCarvedFromRisingWinds',
     'NightOfTheSkysUnveiling',
-    'Instructor',
+    ...(instructorTeamBonus ? ['Instructor'] : []),
   ]
   const spec = {
     id: 'synthetic',
@@ -97,6 +99,22 @@ function syntheticProblem({
 }
 
 describe('KQM requirement-aware set screening', () => {
+  it('reuses equivalent scores while separating active set counts and rarity', () => {
+    const problem = syntheticProblem()
+    expect(problem.columnOf('Instructor')).toBe(-1)
+    const screen = createProblemScreener(
+      problem,
+      { mains: SPACE_MAINS[0], rolls: {} },
+      SPACE_MAINS
+    )
+    const plain = screen({})
+    expect(screen({ BlizzardStrayer: 4 })).toBe(plain)
+    expect(screen({ GladiatorsFinale: 2 })).not.toEqual(plain)
+    expect(screen({ NightOfTheSkysUnveiling: 4 })).not.toEqual(
+      screen({ NightOfTheSkysUnveiling: 2 })
+    )
+    expect(screen({ Instructor: 4 })).not.toEqual(plain)
+  })
   it('ranks a non-ER BiS set ahead of +20% ER sets even when current rolls rely on 2pc ER', () => {
     const problem = syntheticProblem({ minEr: 1.41, standard: 'great' })
     // Current build wears SMS (20% ER) and only 4 ER rolls (~22% ER) -> 142% ER on SMS, 122% without it
