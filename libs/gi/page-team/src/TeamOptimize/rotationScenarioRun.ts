@@ -441,7 +441,7 @@ export function createTeamProgressTracker(
       if (denom > 0) parts.push(`${Math.round(solvePct * 100)}%`)
       return { fraction, detail: parts.join(' · ') }
     }
-    const parts = [`Round ${step.round}`, who]
+    const parts = [step.setSwap ? 'Set swaps' : `Round ${step.round}`, who]
     if (step.energyFor) parts.push(`ER check ${nameOf(names, step.energyFor)}`)
     else if (step.weapons && step.weapons > 1 && step.weapon)
       parts.push(`weapon ${step.weapon}/${step.weapons}`)

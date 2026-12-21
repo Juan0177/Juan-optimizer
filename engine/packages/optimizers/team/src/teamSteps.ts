@@ -21,7 +21,11 @@ import type { PrefilterProblem } from './prefilter'
 import { climbsFrom } from './prefilter'
 import { meetsSetRules } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
-import type { TeamOptEvaluation, TeamOptShortfall } from './solveTypes'
+import type {
+  TeamOptEvaluation,
+  TeamOptShortfall,
+  TeamOptStep,
+} from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { Problem, TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
@@ -481,7 +485,11 @@ export function createTeamSteps(
    * rules break, so each one leaves fewer members outside them (and, for minimums, no more outside
    * their set rules).
    */
-  const repairIn = async (s: TeamState, round: number) => {
+  const repairIn = async (
+    s: TeamState,
+    round: number,
+    stepExtra?: Pick<TeamOptStep, 'setSwap'>
+  ) => {
     let repaired = false
     const kept = new Set<string>(
       members
@@ -498,11 +506,12 @@ export function createTeamSteps(
       if (isCancelled()) throw new TeamOptCancelled()
       await onStep?.({
         round,
-        maxRounds,
+        maxRounds: Math.max(maxRounds, round),
         step: i + 1,
         steps: order.length,
         characterKey,
         exchange: true,
+        ...stepExtra,
       })
       if (isCancelled()) throw new TeamOptCancelled()
       const problem = problemIn(s, characterKey)
@@ -552,7 +561,11 @@ export function createTeamSteps(
    * does), then two members swapping the pieces (or weapons) of a slot. Each is kept only if the
    * team's damage grows, and no requirement that was met is broken.
    */
-  const exchangeIn = async (s: TeamState, round: number) => {
+  const exchangeIn = async (
+    s: TeamState,
+    round: number,
+    stepExtra?: Pick<TeamOptStep, 'setSwap'>
+  ) => {
     let current = evaluateIn(s)
     if (!current) return false
     let improved = false
@@ -585,11 +598,12 @@ export function createTeamSteps(
       if (isCancelled()) throw new TeamOptCancelled()
       await onStep?.({
         round,
-        maxRounds,
+        maxRounds: Math.max(maxRounds, round),
         step: i + 1,
         steps: order.length,
         characterKey,
         exchange: true,
+        ...stepExtra,
       })
       if (isCancelled()) throw new TeamOptCancelled()
       const problem = problemIn(s, characterKey)

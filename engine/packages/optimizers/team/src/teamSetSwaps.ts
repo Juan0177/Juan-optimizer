@@ -60,7 +60,10 @@ export function createSetSwapStarts(
         .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
         .filter(notEmpty)
     )
-    const starts: { state: TeamState; total: number }[] = []
+    const setSig = (st: TeamState) =>
+      order.map((m) => fourPieceSet(artsIn(st, m.characterKey)) ?? '').join('|')
+    const baseSig = setSig(s)
+    const bySig = new Map<string, { state: TeamState; total: number }>()
     for (const [i, a] of order.entries())
       for (const b of order) {
         const setB = fourPieceSet(artsIn(s, b.characterKey))
@@ -86,11 +89,11 @@ export function createSetSwapStarts(
         if (isCancelled()) throw new TeamOptCancelled()
         await onStep?.({
           round,
-          maxRounds,
+          maxRounds: Math.max(maxRounds, round),
           step: i + 1,
           steps: order.length,
           characterKey: a.characterKey,
-          exchange: true,
+          setSwap: true,
         })
         const taken = await solve({
           characterKey: a.characterKey,
@@ -126,10 +129,19 @@ export function createSetSwapStarts(
         if (!again) continue
         assign(next, b, again.artifactIds)
         const total = evaluateIn(next)?.total
-        if (total !== undefined && total >= now - Math.abs(now) * STARTS_WITHIN)
-          starts.push({ state: next, total })
+        if (
+          total !== undefined &&
+          total >= now - Math.abs(now) * STARTS_WITHIN
+        ) {
+          const sig = setSig(next)
+          if (sig !== baseSig) {
+            const prev = bySig.get(sig)
+            if (!prev || total > prev.total)
+              bySig.set(sig, { state: next, total })
+          }
+        }
       }
-    return starts
+    return [...bySig.values()]
       .sort((x, y) => y.total - x.total)
       .slice(0, MAX_STARTS)
       .map(({ state }) => state)

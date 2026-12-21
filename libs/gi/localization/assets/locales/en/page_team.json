@@ -359,6 +359,7 @@
       "autoRank": "Auto-rank equipment",
       "autoRankTip": "Automatically compare alternative weapons and artifact sets right after team optimization finishes.",
       "round": "Round {{round}}",
+      "setSwaps": "Set swaps",
       "setup": "setting up the search",
       "searching": "searching {{total}} builds",
       "summary": "{{count}} of {{total}} members optimized",
