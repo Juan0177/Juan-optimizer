@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "Aydınlanma: Mühür Sözcüsü",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüy, Aydınlanmış karakterler Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması ile bir düşmana <hydro>Su Hasarı</hydro> verdiğinde de tetiklenir, verilen Hasar artar ve tetiklenme sınırına eklenir.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Shenhe'nin Saldırısı %30 artar."
+      "0": "Shenhe, <strong>Aydınlanma Günlükleri: İpleri Bükmek</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüy, Aydınlanmış karakterler Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması ile bir düşmana <hydro>Su Hasarı</hydro> verdiğinde de tetiklenir, verilen Hasar artar ve tetiklenme sınırına eklenir.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Shenhe'nin Saldırısı %30 artar."
     }
   },
   "constellation1": {

@@ -45,22 +45,22 @@
   "skill": {
     "name": "Souches sanctifiantes",
     "description": {
-      "0": "Grâce aux arts des Adeptes, Pingmo délimite une zone d'effet qui constitue un domaine de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Création d'espace secondaire</tooltip></strong> ; ce domaine suit le personnage déployé. Durant cette période, elle fait apparaître, à intervalles réguliers et à proximité des ennemis, des <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Énigmes</tooltip></strong> qui permettent de générer diverses structures mentales.",
+      "0": "Grâce aux arts des Adeptes, Pingmo délimite une zone d'effet qui constitue un domaine de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>création de sous-espace</tooltip></strong> suivant le personnage déployé. Durant cette période, elle fait apparaître des <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigmes</tooltip></strong> à proximité des ennemis de façon régulière, qui permettent de générer diverses structures mentales.",
       "1": "<br/>",
-      "2": "<strong>Énigme</strong>",
+      "2": "<strong>Énigmes</strong>",
       "3": [
-        " Lorsqu'un personnage déployé touche un ennemi avec une attaque normale, chargée ou plongeante, une <strong>Énigme</strong> située à proximité se transforme en <strong>Lotus lacustre</strong>. Cet effet peut se déclencher une fois toutes les 3 s.",
-        " Lorsqu'un membre de l'équipe touche un ennemi avec sa compétence élémentaire ou son déchaînement élémentaire, une <strong>Énigme</strong> située à proximité se transforme en <strong>Pavillon montagneux</strong>. Cet effet peut se déclencher une fois toutes les 4 s.",
-        " Lorsqu'une <strong>Énigme</strong> se manifeste, elle <hydro>applique l'élément Hydro</hydro> aux ennemis proches et confère à Pingmo 1 cumul de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong>."
+        " Lorsque le personnage déployé de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, une <strong>énigme</strong> à proximité se manifeste en <strong>lotus lacustre</strong>, cet effet pouvant être déclenché une fois toutes les 3 s.",
+        " Lorsqu'un personnage de l'équipe touche un ennemi avec une compétence ou un déchaînement élémentaire, une <strong>énigme</strong> à proximité se manifeste en <strong>refuge montagnard</strong>, cet effet pouvant être déclenché une fois toutes les 4 s.",
+        " Lorsqu'une <strong>énigme</strong> se manifeste, elle <hydro>applique l'élément Hydro</hydro> aux ennemis proches et accorde 1 cumul de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> de Pingmo."
       ]
     },
     "skillParams": {
       "0": "DGT compétence",
-      "1": "Durée de la zone",
+      "1": "Durée de champ façonné",
       "2": "Bonus ATQ normale/chargée/plongeante",
-      "3": "DGT des compétences et déchaînements élémentaires augmentés hors terrain",
-      "4": "Limite d'ATQ utilisable par Purification",
-      "5": "Intervalle de génération de vérité percée",
+      "3": "Bonus de DGT de compétence et déchaînement élémentaire (non déployé)",
+      "4": "Limite d'ATQ utilisée par purification",
+      "5": "Intervalle de création d'énigmes",
       "6": "Temps de recharge",
       "7": "",
       "8": "",
@@ -78,22 +78,22 @@
     }
   },
   "burst": {
-    "name": "Cordes du cœur, en triple",
+    "name": "Corde sensible triple",
     "description": {
-      "0": "Utilise le chant de la cithare pour révéler la véritable forme de l'« Alignement des sphères », créant une zone d'effet (AoE) appelée « Épiphanie du sous-espace ». Cette zone suit le personnage déployé, inflige des <hydro>DGT Hydro de zone</hydro> et confère à Pingmo 3 cumuls de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong>. Si une « <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Création du sous-espace</tooltip></strong> » générée par Pingmo est déjà présente sur le terrain, elle est transformée en « Épiphanie du sous-espace » et sa durée est réinitialisée.",
+      "0": "Utilise le chant de la cithare pour manifester la véritable forme de l'alignement des sphères, délimitant une zone d'effet qui constitue un domaine d'<strong>épiphanie de création de sous-espace</strong> qui suit le personnage déployé, inflige <hydro>DGT Hydro de zone</hydro> et accorde 3 cumuls de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong>. Si un domaine de <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>création de sous-espace</tooltip></strong> de Pingmo est déjà sur le terrain, il est amélioré en domaine d'<strong>épiphanie de création de sous-espace</strong> et sa durée est actualisée.",
       "1": "<br/>",
-      "2": "Une « Épiphanie du sous-espace » possède toutes les caractéristiques d'une « <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Création du sous-espace</tooltip></strong> », auxquelles s'ajoutent les effets suivants :",
+      "2": "Un domaine d'<strong>épiphanie de création de sous-espace</strong> conserve les caractéristiques d'un domaine de <strong>création de sous-espace</strong> et obtient les effets suivants :",
       "3": [
-        " Crée 1 « <strong>Énigme</strong> » supplémentaire près des ennemis, sous la forme d'un « <strong>Chant de cithare arboré</strong> ».",
-        " Lorsque des « <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Énigmes</tooltip></strong> » apparaissent, elles infligent des <hydro>DGT Hydro de zone</hydro> aux ennemis proches et confèrent à Pingmo 1 cumul de « <strong>Purification</strong> »."
+        " Crée 1 <strong>énigme</strong> supplémentaire de façon régulière prés des ennemis, la manifestant sous la forme d'une <strong>cithare boisée</strong>.",
+        " Lorsqu'une <strong>énigme</strong> se manifeste, elle inflige à la place des <hydro>DGT Hydro de zone</hydro> aux ennemis proches et accorde 1 cumul de <strong>purification</strong> à Pingmo."
       ]
     },
     "skillParams": {
       "0": "DGT compétence",
-      "1": "DGT déclenchés par le décor sur le terrain de type 1",
-      "2": "DGT déclenchés par le décor hors le terrain de type 2",
-      "3": "DGT déclenchés par le décor de Pingmo de type 3",
-      "4": "Intervalle d'apparition du Paysage de la cithare sous l'arbre",
+      "1": "DGT de lotus lacustre",
+      "2": "DGT de refuge montagnard",
+      "3": "DGT de cithare boisée",
+      "4": "Intervalle de création de cithare boisée",
       "5": "Temps de recharge",
       "6": "Énergie élémentaire",
       "7": "",
@@ -114,45 +114,45 @@
   "passive1": {
     "name": "Grandeur née des nuages",
     "description": {
-      "0": "Chaque personnage de Liyue dans l'équipe (à l'exception de Madame Ping), tous les personnages de <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]> gagnent 1 cumul d'énergie élémentaire.Diminue l'intervalle entre la création de </tooltip></strong> de 0,4 s et le TdR de la manifestation de 0,4 s.Cet effet peut être cumulé 2 fois maximum."
+      "0": "Chaque personnage de Liyue dans l'équipe, à l'exception de Pingmo, diminue l'intervalle de création de toutes les <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigmes</tooltip></strong> et le TdR du déclenchement des manifestations de 0,4 s, cet effet pouvant être cumulé 2 fois maximum."
     }
   },
   "passive2": {
     "name": "La vue grandiose brille sur tous",
     "description": {
-      "0": "Lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Énigme</tooltip></strong> se manifeste, si les 3 types de manifestation distincts ont été déclenchés au cours des 6 dernières secondes (en incluant cette manifestation), Pingmo obtient l'effet <strong>Panorama préservé</strong> pendant 10 s : tous les personnages de l'équipe à proximité bénéficient d'un bonus de Dégâts élémentaires (tous éléments confondus) de 1,6 % pour chaque tranche de 100 points d'ATQ possédés par Pingmo, jusqu'à un maximum de 40 % de bonus de Dégâts élémentaires pouvant être obtenu de cette manière.",
+      "0": "Lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigme</tooltip></strong> se manifeste, Pingmo obtient un <strong>panorama préservé</strong> de 10 s si les 2 autres types de manifestation se sont déclenchés lors des 6 s précédentes : chaque tranche de 100 pts d'ATQ de Pingmo accorde alors un bonus de DGT élémentaires de 1,6 % à tous les personnage de l'équipe à proximité, le bonus de DGT élémentaires pouvant atteindre un maximum de 40 % de cette manière.",
       "1": "<br/>",
-      "2": "Par ailleurs, l'utilisation du déchaînement élémentaire <strong>Triple corde du cœur</strong> est considérée comme la manifestation de 3 types de paysages distincts, ce qui confère à Pingmo l'effet <strong>Panorama préservé</strong> pendant 10 s."
+      "2": "De plus, utiliser le déchaînement élémentaire <strong>Corde sensible triple</strong> est considéré comme déclencher les 3 types de manifestation, ce qui accorde un <strong>panorama préservé</strong> de 10 s à Pingmo."
     }
   },
   "passive3": {
     "name": "Panoramas du royaume",
     "description": {
-      "0": "A 100 % de chances de récupérer une partie des matériaux utilisés lors de la fabrication de paysages, de bâtiments ou de décorations en extérieur."
+      "0": "Lors de la fabrication de décorations de type paysage, bâtiment ou extérieur, une partie des matériaux est récupérée."
     }
   },
   "lockedPassive": {
     "name": "Illumination : Talisman de fléau",
     "description": {
-      "0": "Une fois la quête « Annales de l'Éveil : À la poursuite des vagues » terminée, Pingmo est considérée simultanément comme étant de type <strong>Yang radieux</strong> et <strong>Yin profond</strong>.",
+      "0": "Une fois la chronique d'illumination « Chasser les vagues » terminée, Pingmo est considérée comme un personnage ayant à la fois un <strong>yang radieux</strong> et un <strong>yin profond</strong>.",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong> : Lorsque Pingmo obtient des cumuls de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong>, elle confère également aux autres membres de l'équipe de type « Éveillé » un nombre identique de cumuls de <strong>Purification</strong>.",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong> : Pingmo et tous les membres de l'équipe de type « Éveillé » bénéficient d'une augmentation de 30 % de leur ATQ."
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong> : Lorsque Pingmo obtient des cumuls de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong>, tous les personnages illuminés de l'équipe obtiennent également le même nombre de cumuls de <strong>purification</strong>.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand accord</tooltip></strong> : L'ATQ de Pingmo et de tous les personnages illuminés de l'équipe augmente de 30 %."
     }
   },
   "constellation1": {
     "name": "Parcourir la terre pour cartographier les cieux",
     "description": {
-      "0": "<strong>Le nombre maximum d'augmentations de DGT accordées par <tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong> passe à 3 000.",
-      "1": "De plus,Lorsque <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Yuanhuan </tooltip></strong> apparaît,Augmente également l'ATQ de Pinball de 10 % pendant 6 s. Cet effet peut être cumulé 3 fois maximum.Chaque scène visible permet d'obtenir 1 cumul de panache.",
-      "2": "Débloque l'aptitude d'élévation <strong>.<strong>Sauvegardez la scène</strong> après avoir <tooltip ns=char_Pingmo_gen baseKey18=passive2>peint les neufs coins</tooltip></strong>l'ATQ de Madame Ping augmente de 20 % supplémentaires."
+      "0": "La limite d'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 3 000 pts.",
+      "1": "De plus, l'ATQ de Pingmo augmente de 10 % pendant 6 s lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigme</tooltip></strong> se manifeste. Cet effet peut se cumuler 3 fois maximum, un type de manifestation ne pouvant accorder qu'un seul cumul.",
+      "2": "Après avoir débloqué l'aptitude d'élévation <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>« La vue grandiose brille sur tous »</tooltip></strong>, le <strong>panorama préservé</strong> augmente l'ATQ de Pingmo de 20 % supplémentaires."
     }
   },
   "constellation2": {
     "name": "En profonde contemplation pour traverser les étoiles",
     "description": {
-      "0": "<strong>L'effet d'augmentation des DGT de <tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong> passe à 150 % de son efficacité d'origine.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Sérénade</strong> : </tooltip> : Lorsque Pingmeng obtient de la <strong>Purification</strong>,elle accorde le même nombre de cumuls à tous les autres personnages de l'équipe (et non seulement à Qiming).<strong>Purification</strong>."
+      "0": "L'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 150 % de sa valeur d'origine.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsque Pingmo obtient des cumuls de <strong>purification</strong>, tous les personnages de l'équipe (et pas uniquement ceux illuminé) obtiennent également le même nombre de cumuls de <strong>purification</strong>."
     }
   },
   "constellation3": {
@@ -165,20 +165,20 @@
   "constellation4": {
     "name": "Vents faisant onduler des eaux luxuriantes",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Génesis du néant </tooltip></strong> diminue également la DÉF des ennemis proches de 30 %.Durée : 6 s."
+      "0": "Les <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigmes</tooltip></strong> diminuent également la DÉF des ennemis proches de 30 % pendant 6 s lorsqu'elles se manifestent."
     }
   },
   "constellation5": {
     "name": "À travers les ères en changement, je demeure, affranchi",
     "description": {
-      "0": "Niveau d'aptitude <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cordes du cœur, en triple</tooltip></strong> +3.",
+      "0": "Niveau d'aptitude <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Corde sensible triple</tooltip></strong> +3.",
       "1": "Niveau max : 15"
     }
   },
   "constellation6": {
     "name": "Le soleil et la lune veillent sur le passé et le présent",
     "description": {
-      "0": "Lorsqu'un personnage de l'équipe obtient <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purification</tooltip></strong>,Augmente les DGT CRIT de 100 %. Le déchaînement élémentaire de <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cœur de cithare à 3 cumulsPendant 8 s après avoir utilisé </tooltip></strong>, Pinman bénéficie d'un <hydro>enchantement Hydro</hydro>.Augmente les DGT infligés par les attaques normales des ennemis d'une valeur équivalant à 360 % de l'ATQ de Pingmeng.Cet effet est annulé lorsque Pingmeng inflige 7 fois des DGT à un ennemi avec une attaque normale."
+      "0": "Lorsqu'un personnage de l'équipe obtient une <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong>, ses DGT CRIT augmentent de 100 % pendant 3 s. Pendant 8 s après avoir utilisé son déchaînement élémentaire <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Corde sensible triple</tooltip></strong>, Pingmo obtient un <hydro>enchantement Hydro</hydro> et les DGT de ses attaques normales augmentent d'une valeur équivalant à 360 % de son ATQ, effet qui s'annule lorsqu'elle a infligé 7 fois des DGT aux ennemis avec ses attaques normales."
     }
   }
 }

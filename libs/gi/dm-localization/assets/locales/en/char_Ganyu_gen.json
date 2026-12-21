@@ -202,7 +202,7 @@
       "0": "<strong>Celestial Shower</strong> grants a 20% <cryo>Cryo DMG Bonus</cryo> to active party members in the AoE."
     },
     "upgradedDescription": {
-      "0": "<strong>Celestial Shower</strong> grants a 20% <cryo>Cryo DMG Bonus</cryo> to all party members in the AoE. All party members who have activated the <strong>Liyue Passive Contract</strong> also again a 20% Elemental DMG Bonus."
+      "0": "<strong>Celestial Shower</strong> grants a 20% <cryo>Cryo DMG Bonus</cryo> to all party members in the AoE. Additionally, all Enlightened characters gain a 20% Elemental DMG Bonus."
     }
   },
   "passive3": {
@@ -214,8 +214,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Dawnhorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Elemental Skill <strong>Trail of the Qilin</strong> gains 1 usage. When the party has at least 2 <cryo>Cryo</cryo> characters in it, each use of <strong>Trail of the Qilin</strong> will also grant Ganyu 1 <strong>Sagefrost Codex</strong> stack. Max 2 stacks. The next time she fires a Frostflake Arrow and hits an opponet with it, she will consume 1 <strong>Sagefrost Codex</strong> stack an trigger another effect identical to her <strong>frost-flake burst</strong>, dealing 200% of its original DMG. When the party has only 1 <cryo>Cryo</cryo> character in it, if an Ice Lotus created by <strong>Trail of the Qilin</strong> is nearby when she fires a Frostflake Arrow, then the <strong>frost-flake burst</strong> of the Frostflake Arrow fired this time deals 300% of its original DMG.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Ganyu's CRIT DMG increases by 40%."
+      "0": "Ganyu will count as an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Catching Rain.\"",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Elemental Skill <strong>Trail of the Qilin</strong> gains 1 charge. When your party has only 1 <cryo>Cryo</cryo> character in it, if you fire a Frostflake Arrow while an Ice Lotus created by <strong>Trail of the Qilin</strong> is nearby, an Ice Lotus will be consumed to cause the <strong>frost-flake burst</strong> of the Frostflake Arrow to deal 300% of its original DMG. When the party contains at least 2 <cryo>Cryo</cryo> characters, Ganyu will also gain 1 stack of <strong>Sagefrost Codex</strong> each time <strong>Trail of the Qilin</strong> is used. Max 2 stacks. The next time a Frostflake Arrow hits an opponent, 1 <strong>Sagefrost Codex</strong> stack will be consumed to additionally trigger an effect equivalent to <strong>Sagefrost Codex</strong>, dealing 200% of its original DMG.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Ganyu's CRIT DMG is increased by 40%."
     }
   },
   "constellation1": {

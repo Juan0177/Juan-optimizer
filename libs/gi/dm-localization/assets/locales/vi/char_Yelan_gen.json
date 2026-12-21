@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Trịch Ngọc",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Xúc Xắc Tinh Tế tiến hành tấn công phối hợp, nếu Yelan có hiệu ứng \"Phá Trận\", sẽ tiêu hao \"Phá Trận\" và bắn 1 \"Mũi Tên Phá Trận Tinh Tế\" về phía kẻ địch, gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> bằng 8% Giới Hạn HP của Yelan, sát thương này được tính là sát thương Kỹ Năng Nộ.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát thương của \"Mũi Tên Phá Trận\" và \"Mũi Tên Phá Trận Tinh Tế\" tăng 60%."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Xuyên Sợi</strong>, Yelan sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Xúc Xắc Tinh Tế tiến hành tấn công phối hợp, nếu Yelan có hiệu ứng \"Phá Trận\", sẽ tiêu hao \"Phá Trận\" và bắn 1 \"Mũi Tên Phá Trận Tinh Tế\" về phía kẻ địch, gây <hydro>Sát Thương Phạm Vi Nguyên Tố Thủy</hydro> bằng 8% Giới Hạn HP của Yelan, sát thương này được tính là sát thương Kỹ Năng Nộ.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát thương của \"Mũi Tên Phá Trận\" và \"Mũi Tên Phá Trận Tinh Tế\" tăng 60%."
     }
   },
   "constellation1": {

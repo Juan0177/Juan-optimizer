@@ -120,7 +120,7 @@
   "passive2": {
     "name": "御景照九隅",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的<strong>存服真景</strong>效果：队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。",
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的<strong>存服真景</strong>效果：提升队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。",
       "1": "<br/>",
       "2": "此外，施放元素爆发<strong>琴心三叠</strong>时，会视为显化过三种不同的景色，并使萍末获得持续10秒的<strong>存服真景</strong>效果。"
     }
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "浪迹浮尘步天歌",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>的伤害提升效果上限提高至3000点。",
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>涤尘</tooltip></strong>的伤害提升攻击力利用上限提高至3000点。",
       "1": "此外，<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>显化时，还会使萍末的攻击力提升10%，持续6秒。该效果至多叠加三层，每种显化的景色至多使萍末获得一层。",
       "2": "解锁突破天赋<strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>御景照九隅</tooltip></strong>后，<strong>存服真景</strong>效果还会使萍末自己的攻击力额外提升20%。"
     }

@@ -126,8 +126,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Overbalanced",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: ในช่วงเวลาต่อเนื่องของพื้นที่ที่ก่อตัวขึ้นจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> เมื่อการโจมตีปกติและชาร์จโจมตีของ Chongyun โดนศัตรู จะเรียก<strong>ใบมีดวิญญาณ</strong>ออกมาช่วยโจมตีศัตรูที่อยู่ใกล้เคียง พร้อมสร้างความเสียหายเพิ่มเติมเท่ากับ 40% ของความเสียหายระเบิดน้ำแข็งจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> เอฟเฟกต์นี้เกิดขึ้นได้มากสุดหนึ่งครั้งทุก 3 วินาที ทั้งนี้ต้องปลดล็อกพรสวรรค์เพิ่มเติม <strong>Rimechaser Blade</strong> ก่อน",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ในช่วงเวลาต่อเนื่องของพื้นที่ที่ก่อตัวขึ้นจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> ความเสียหายจากสกิลธาตุที่ Chongyun สร้างขึ้นจะเพิ่มขึ้น 100%"
+      "0": "หลังจากสำเร็จ<strong> \"บันทึกไขศาสตร์ลับ: ไต่ถามความผิดปกติ\"</strong> แล้ว Chongyun จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยาง</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: ในช่วงเวลาต่อเนื่องของพื้นที่ที่ก่อตัวขึ้นจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> เมื่อการโจมตีปกติและชาร์จโจมตีของ Chongyun โดนศัตรู จะเรียก<strong>ใบมีดวิญญาณ</strong>ออกมาช่วยโจมตีศัตรูที่อยู่ใกล้เคียง พร้อมสร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo>เพิ่มเติมเท่ากับ 40% ของความเสียหายระเบิดน้ำแข็งจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> เอฟเฟกต์นี้เกิดขึ้นได้มากสุดหนึ่งครั้งทุก 3 วินาที ทั้งนี้ต้องปลดล็อกพรสวรรค์เพิ่มเติม <strong>Rimechaser Blade</strong> ก่อน",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>มหาสมจารีต</strong></tooltip>: ในช่วงเวลาต่อเนื่องของพื้นที่ที่ก่อตัวขึ้นจากสกิลธาตุ <strong>Spirit Blade: Chonghua's Layered Frost</strong> ความเสียหายจากสกิลธาตุที่ Chongyun สร้างขึ้นจะเพิ่มขึ้น 100%"
     }
   },
   "constellation1": {
@@ -172,7 +174,7 @@
     "upgradedDescription": {
       "0": "เมื่อ <strong>Spirit Blade: Cloud-parting Star</strong> สร้างความเสียหายแก่ศัตรูที่มีเปอร์เซ็นต์พลังชีวิตต่ำกว่า Chongyun ความเสียหายจะเพิ่มขึ้น 15%;",
       "1": "นอกจากนี้ในตอนที่ใช้งาน จะเรียกใบมีดวิญญาณเพิ่มขึ้นมาอีกหนึ่งเล่ม",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: เมื่อปล่อย <strong>Spirit Blade: Chonghua's Layered Frost</strong> หรือ <strong>Spirit Blade: Cloud-Parting Star</strong> ความแรงคริของ Chongyun จะเพิ่มขึ้น 60% เป็นเวลา 12 วินาที"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: เมื่อปล่อย <strong>Spirit Blade: Chonghua's Layered Frost</strong> หรือ <strong>Spirit Blade: Cloud-Parting Star</strong> ความแรงคริของ Chongyun จะเพิ่มขึ้น 60% เป็นเวลา 12 วินาที"
     }
   }
 }

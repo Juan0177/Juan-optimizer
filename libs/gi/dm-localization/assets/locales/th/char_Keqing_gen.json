@@ -27,7 +27,7 @@
       "charged": {
         "0": "<strong>ชาร์จโจมตี</strong>",
         "1": "ใช้พลังกายส่วนหนึ่ง เพื่อปลดปล่อยดาบออกไปข้างหน้า 2 ครั้ง อย่างรวดเร็ว",
-        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: หากมีศัตรูที่ได้รับผลกระทบจาก Thunderbrand อยู่ใกล้เคียง Keqing จะลบ Thunderbrand ของเป้าหมาย และปล่อย <strong>Sublime Starslash</strong> ใส่ศัตรูดังกล่าว 1 ครั้ง สร้าง<electro>ความเสียหายไฟฟ้า</electro>"
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: หากมีศัตรูที่ได้รับผลกระทบจาก Thunderbrand อยู่ใกล้เคียง Keqing จะลบ Thunderbrand ของเป้าหมาย และปล่อย <strong>Sublime Starslash</strong> ใส่ศัตรูดังกล่าว 1 ครั้ง สร้าง<electro>ความเสียหายไฟฟ้า</electro>"
       },
       "plunging": {
         "0": "<strong>โจมตีพุ่งลงจากอากาศ</strong>",
@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Jademorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: เมื่อ Lightning Stiletto ของสกิลธาตุ <strong>Stellar Restoration</strong> โดนศัตรู จะทำให้ศัตรูได้รับ <strong>Thunderbrand</strong> เป็นเวลา 10 วินาที เมื่อการโจมตีครั้งสุดท้ายของท่าไม้ตาย <strong>Starward Sword</strong> โดนศัตรู หากศัตรูตกอยู่ภายใต้ผลกระทบจาก <strong>Thunderbrand</strong> เธอจะปล่อย <strong>Sublime Starslash</strong> ใส่ศัตรู 1 ครั้ง สร้าง<electro>ความเสียหายไฟฟ้า</electro> 280% ของพลังโจมตี โดยความเสียหายนี้นับเป็นความเสียหายจากสกิลธาตุ; หากศัตรูไม่ได้อยู่ภายใต้ผลกระทบของ <strong>Thunderbrand</strong> จะมอบ <strong>Thunderbrand</strong> ให้แก่ศัตรู",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: การโจมตีปกติและชาร์จโจมตีของ Keqing สร้างความเสียหายเท่ากับ 115% ของความเสียหายเดิม ส่วนสกิลธาตุและท่าไม้ตายจะสร้างความเสียหายเท่ากับ 125% ของความเสียหายเดิม"
+      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ: ย่ำปฐพี\"</strong> แล้ว Keqing จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยาง</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: เมื่อ Lightning Stiletto ของสกิลธาตุ <strong>Stellar Restoration</strong> โดนศัตรู จะทำให้ศัตรูได้รับ <strong>Thunderbrand</strong> เป็นเวลา 10 วินาที เมื่อการโจมตีครั้งสุดท้ายของท่าไม้ตาย <strong>Starward Sword</strong> โดนศัตรู หากศัตรูตกอยู่ภายใต้ผลกระทบจาก Thunderbrand เธอจะปล่อย <strong>Sublime Starslash</strong> ใส่ศัตรู 1 ครั้ง สร้าง<electro>ความเสียหายไฟฟ้า</electro> 280% ของพลังโจมตี โดยความเสียหายนี้นับเป็นความเสียหายจากสกิลธาตุ; หากศัตรูไม่ได้อยู่ภายใต้ผลกระทบของ Thunderbrand จะมอบ Thunderbrand ให้แก่ศัตรู",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>มหาสมจารีต</strong></tooltip>: การโจมตีปกติและชาร์จโจมตีของ Keqing สร้างความเสียหายเท่ากับ 115% ของความเสียหายเดิม ส่วนสกิลธาตุและท่าไม้ตายจะสร้างความเสียหาย 125% ของความเสียหายเดิม"
     }
   },
   "constellation1": {
@@ -193,7 +195,7 @@
     "upgradedDescription": {
       "0": "ภายใน 10 วินาที หลังจาก Keqing ทำให้เกิด<electro>ปฏิกิริยาที่เกี่ยวข้องกับธาตุไฟฟ้า</electro> พลังโจมตีจะเพิ่มขึ้น 25%",
       "1": "เมื่อตัวละครในทีมไม่ได้อยู่ในการต่อสู้ หากการโจมตีของตัวละครนั้นโดนศัตรูที่ได้รับผลกระทบจาก <strong>Thunderbrand</strong> จะทำให้ความเสียหายที่เกิดจากการโจมตีปกติและการชาร์จโจมตีของ Keqing เพิ่มขึ้น 20% เป็นเวลา 10 วินาที",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: ความเสียหายจากสกิลธาตุและท่าไม้ตายของตัวละครไขศาสตร์ลับทั้งหมดในทีมเพิ่มขึ้น 20%"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: ความเสียหายจากสกิลธาตุและท่าไม้ตายของตัวละครไขศาสตร์ลับทั้งหมดในทีมเพิ่มขึ้น 20%"
     }
   },
   "constellation5": {

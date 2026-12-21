@@ -135,11 +135,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Fiamma del giuramento",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contratto passivo di Liyue</strong></tooltip>: gli attacchi caricati infliggono un 240% dei loro DAN originali.",
-      "1": "Inoltre, Yanfei ottiene l'effetto <strong>Verdetto sigillato</strong> quando raggiunge il numero massimo di Sigilli scarlatti: il suo attacco caricato successivo ottiene un bonus DAN da Pyro pari a un 20%.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "4": " Yanfei ottiene un bonus DAN da Pyro pari a un 30%."
+      "0": "Yanfei viene considerata un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Dissipare la nebbia\"</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: gli attacchi caricati infliggono un 240% dei loro DAN originali. Inoltre, Yanfei ottiene l'effetto <strong>Verdetto sigillato</strong> quando raggiunge il numero massimo di Sigilli scarlatti: il suo attacco caricato successivo ottiene un <pyro>bonus DAN da Pyro</pyro> pari a un 20%.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: Yanfei ottiene un <pyro>bonus DAN da Pyro</pyro> pari a un 30%."
     }
   },
   "constellation1": {

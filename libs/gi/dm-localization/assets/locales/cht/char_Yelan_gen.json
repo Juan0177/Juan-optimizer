@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "啟玄·擲玉",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：「玄擲玲瓏」進行協同攻擊時，若夜蘭擁有「破局」效果，則會消耗「破局」，並向敵人發射一枚「玲瓏破局矢」，對敵人造成相當於夜蘭生命值上限8%的<hydro>水元素範圍傷害</hydro>，該傷害視為元素爆發傷害。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：「破局矢」與「玲瓏破局矢」造成的傷害提升60%。"
+      "0": "完成<strong>「啟玄存秘錄·穿線」</strong>後，夜蘭將成為<strong>啟玄·洞陰</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：「玄擲玲瓏」進行協同攻擊時，若夜蘭擁有「破局」效果，則會消耗「破局」，並向敵人發射一枚「玲瓏破局矢」，對敵人造成相當於夜蘭生命值上限8%的<hydro>水元素範圍傷害</hydro>，該傷害視為元素爆發傷害。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：「破局矢」與「玲瓏破局矢」造成的傷害提升60%。"
     }
   },
   "constellation1": {

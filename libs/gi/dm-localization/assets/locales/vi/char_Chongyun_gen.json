@@ -126,8 +126,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Việt Hành",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, khi Tấn Công Thường và Trọng Kích của Chongyun đánh trúng kẻ địch sẽ còn triệu hồi <strong>Linh Đao</strong> phối hợp tấn công kẻ địch xung quanh, gây thêm sát thương bằng 40% nổ băng của Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong>, hiệu ứng này mỗi 3s tối đa kích hoạt 1 lần, cần mở khóa Thiên Phú Đột Phá <strong>Truy Băng Kiếm Quyết</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, sát thương Kỹ Năng Nguyên Tố do Chongyun gây ra tăng 100%."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Hỏi Điều Bất Thường</strong>, Chongyun sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, khi Tấn Công Thường và Trọng Kích của Chongyun đánh trúng kẻ địch sẽ còn triệu hồi <strong>Linh Đao</strong> phối hợp tấn công kẻ địch xung quanh, gây thêm <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo> bằng 40% nổ băng của Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong>. Hiệu ứng này mỗi 3s tối đa kích hoạt 1 lần, cần mở khóa Thiên Phú Đột Phá <strong>Truy Băng Kiếm Quyết</strong>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian lĩnh vực do Kỹ Năng Nguyên Tố <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hội tụ duy trì, sát thương Kỹ Năng Nguyên Tố do Chongyun gây ra tăng 100%."
     }
   },
   "constellation1": {

@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Sigilspeaker",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, atau Elemental Burst Karakter Enlightened mengakibatkan <hydro>Hydro DMG</hydro> terhadap musuh, kuota terpicunya Icy Quill juga akan dikonsumsi untuk meningkatkan DMG.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: ATK Shenhe meningkat 30%."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Memilin Tali</strong>, Shenhe akan menjadi Karakter <strong>Tercerahkan: Profound Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, atau Elemental Burst Karakter Tercerahkan mengakibatkan <hydro>Hydro DMG</hydro> terhadap musuh, kuota terpicunya Icy Quill juga akan dikonsumsi untuk meningkatkan DMG.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: ATK Shenhe meningkat 30%."
     }
   },
   "constellation1": {

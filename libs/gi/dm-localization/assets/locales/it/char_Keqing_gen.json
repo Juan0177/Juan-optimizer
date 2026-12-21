@@ -153,10 +153,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Aurora di giada",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: lo <strong>Stiletto saettante</strong> dell'abilità elementale di Keqing <strong>Ripristino stellare</strong> applica inoltre <strong>Marchio fulmineo</strong> per 10 s agli avversari colpiti. Quando il colpo finale del suo Tripudio elementale <strong>Spada celestiale</strong> colpisce un avversario affetto da <strong>Marchio fulmineo</strong>, Keqing scatena contro di esso un attacco <strong>Taglio stellare sublime</strong>, infliggendo DAN da Electro pari a un 280% del suo ATT. Questi DAN sono considerati DAN da abilità elementale. Se l'avversario non è affetto da <strong>Marchio fulmineo</strong>, quest'ultimo gli viene <strong>applicato</strong> tramite il colpo finale.",
+      "0": "Keqing viene considerata un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Percorrere la terra\"</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "3": "Gli attacchi normali e caricati di Keqing infliggono DAN pari a un 115% dei DAN originali. La sua abilità elementale e il suo Tripudio elementale infliggono DAN pari a un 125% dei DAN originali."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: lo Stiletto saettante dell'abilità elementale di Keqing <strong>Ripristino stellare</strong> applica inoltre <strong>Marchio fulmineo</strong> per 10 s agli avversari colpiti. Quando il colpo finale del suo Tripudio elementale <strong>Spada celestiale</strong> colpisce un avversario affetto da Marchio fulmineo, Keqing scatena contro di esso un attacco <strong>Taglio stellare sublime</strong>, infliggendo DAN da Electro pari a un 280% del suo ATT. Questi DAN sono considerati DAN da abilità elementale. Se l'avversario non è affetto da Marchio fulmineo, quest'ultimo gli viene applicato tramite il colpo finale.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: gli attacchi normali e caricati di Keqing infliggono DAN pari a un 115% dei DAN originali. La sua abilità elementale e il suo Tripudio elementale infliggono DAN pari a un 125% dei DAN originali."
     }
   },
   "constellation1": {

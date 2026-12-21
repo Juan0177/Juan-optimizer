@@ -139,7 +139,7 @@
     },
     "upgradedDescription": {
       "0": "<strong>Alacakaranlıkta Beliren Yıldızlar</strong> tarafından oluşturulan Hasır Yıldızın Adeptus Yardımı kademeleri olduğunda, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %200'ü kadar artar. Bu şekilde kazanılabilecek en fazla Hasar artışı 9.000'dir.",
-      "1": "Her bir Havadan Saldırı şok dalgası Hasarı, bu artan Hasar etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir.",
+      "1": "Her bir Havadan Saldırı şok dalgası Hasarı, bu artan Hasar etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir, iki kere tetikleyebilir.",
       "2": "Ayrıca mevcut aktif karakter bir Havadan Saldırıyı tamamladığında yukarıdaki etki iki kez tetiklenmişse Hasır Yıldız, fazladan bir Adeptus Yardımı kademesi tüketerek ek bir Rüzgar Hasarı verir."
     }
   },
@@ -153,7 +153,9 @@
   "lockedPassive": {
     "name": "Aydınlanma: Bulut Konağı",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> süresini 4 sn. uzatır.<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Etki elde edildikten sonraki 30 sn. boyunca düşmanlara isabet eden Hasır Yıldız saldırıları, 4,5 saniyeliğine Element Direncini %40 azaltır. Azaltılan Direnç türü, mevcut aktif grup üyesinin Element Türüyle aynıdır."
+      "0": "Xianyun, <strong>Aydınlanma Günlükleri: Bulutları Çağırmak</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> süresini 4 sn. uzatır.<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Etki elde edildikten sonraki 30 sn. boyunca düşmanlara isabet eden Hasır Yıldız saldırıları, 4,5 saniyeliğine Element Direncini %40 azaltır. Azaltılan Direnç türü, mevcut aktif grup üyesinin Element Türüyle aynıdır."
     }
   },
   "constellation1": {
@@ -177,7 +179,7 @@
     "upgradedDescription": {
       "0": "<strong>Şafaktaki Beyaz Bulutlar</strong> ile oluşturulan bir Göğe Uzanan Merdiven kullandıktan sonra 15sn boyunca Xianyun'un Saldırısı %20 artar. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Bu süre boyunca diğer Aydınlanmış grup üyelerinin Saldırısı %50 artar.",
       "1": "Ayrıca \"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin etkileri gelişir: <strong>Alacakaranlıkta Beliren Yıldızlar</strong> ile oluşturulan Hasır Yıldız, Adeptus Yardımı kademeleri biriktirdiğinde, yakındaki aktif karakterlerin Havadan Saldırı şok dalgası Hasarı Xianyun'un Saldırısının %400'ü kadar artar. Bu şekilde en fazla 18.000 Hasar artışı elde edilebilir.",
-      "2": "Her bir Havadan Saldırı şok dalgası Hasarı, bu Hasar artışı etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir tetikleyebilir.",
+      "2": "Her bir Havadan Saldırı şok dalgası Hasarı, bu Hasar artışı etkisini sadece bir düşmana uygulayabilir. Bu etkiyi her karakter 0,4 saniyede bir, iki kere tetikleyebilir.",
       "3": "Mevcut aktif karakter bir Havadan Saldırıyı tamamladığında yukarıdaki etki iki kez tetiklenmişse Hasır Yıldız, fazladan bir Adeptus Yardımı kademesi tüketerek ek bir <anemo>Rüzgar Hasarı</anemo> verir.",
       "4": "\"Kendi Diyarında Bir Adeptus\" Yükseltme Yeteneğinin açılmış olması gerekir."
     }

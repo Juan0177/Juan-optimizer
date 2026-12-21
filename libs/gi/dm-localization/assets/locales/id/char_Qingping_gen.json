@@ -45,14 +45,14 @@
   "skill": {
     "name": "Battle for the Throne",
     "description": {
-      "0": "Mengukir pola berbentuk sembilan belas garis vertikal dan horizontal di atas tanah, mengakibatkan <cryo>DMG area Cryo</cryo>, dan membuat area di sekitar menjadi sebuah<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>."
+      "0": "Mengukir pola berbentuk sembilan belas garis vertikal dan horizontal di atas tanah, mengakibatkan <cryo>Cryo DMG Area</cryo>, dan membuat area di sekitar menjadi sebuah <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "DMG Skill",
-      "1": "DMG Invigorate",
+      "1": "DMG Capture",
       "2": "Peningkatan DMG Blackstone",
-      "3": "Jeda Penempatan White Stone Karakter Aktif",
-      "4": "Jeda Penempatan Whitestone Karakter di Baris Belakang",
+      "3": "Jeda Jatuhnya White Stone (Di Medan Pertempuran)",
+      "4": "Jeda Jatuhnya White Stone (Tidak di Medan Pertempuran)",
       "5": "Durasi",
       "6": "Cooldown",
       "7": "",
@@ -73,7 +73,7 @@
   "burst": {
     "name": "Phoenix-Wing Formation",
     "description": {
-      "0": "Melangkah di papan bagaikan burung phoenix yang mengepakkan sayap, membunuh batu-batu hitam dan mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika di sekitar terdapat <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>, maka beberapa <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> juga akan dijatuhkan di atasnya."
+      "0": "Melangkah di papan bagaikan burung phoenix yang mengepakkan sayap, menangkap Black Stone dan mengakibatkan <cryo>Cryo DMG Area</cryo>. Jika di sekitar terdapat <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>, maka beberapa <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> juga akan dijatuhkan di atasnya."
     },
     "skillParams": {
       "0": "DMG Skill",
@@ -107,13 +107,13 @@
         "CRIT Rate meningkat 4%.",
         "Energy Recharge meningkat 4%."
       ],
-      "2": "Ketiga buff di atas masing-masing dapat ditumpuk sampai 4 lapis. Buff yang sudah mencapai 4 lapis tidak akan didapatkan lagi setiap kali <strong>White Stone</strong> dijatuhkan."
+      "2": "Ketiga buff di atas masing-masing dapat ditumpuk sampai 4 lapis. Buff yang sudah mencapai batas maksimum tidak akan didapatkan lagi setiap kali <strong>White Stone</strong> dijatuhkan."
     }
   },
   "passive2": {
     "name": "Wake-Up Call",
     "description": {
-      "0": "Setelah melancarkan Elemental Burst <strong>Phoenix-Wing Formation</strong>, maka efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> yang terpicu berikutnya akan mendapatkan peningkatan DMG yang setara dengan 444% ATK Qingping."
+      "0": "Setelah melancarkan Elemental Burst <strong>Phoenix-Wing Formation</strong>, saat efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> terpicu sekali lagi, DMG yang diakibatkan serangan tersebut meningkat sebesar 444% ATK Qingping."
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "Enlightenment: Counsel",
     "description": {
-      "0": "Setelah menyelesaikan <strong>\"Hikayat Pencerahan: Pertandingan Sengit\"</strong>, Qingping akan menjadi Karakter <strong>Tercerahkan: Yin Tersembunyi</strong>.",
+      "0": "Setelah menyelesaikan quest <strong>\"Hikayat Pencerahan: Pertandingan Sengit\"</strong>, Qingping akan menjadi Karakter <strong>Tercerahkan: Profound Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Batas maksimum setiap efek buff dari Talenta Ascension <strong>Subtle Foresight</strong> bertambah menjadi 6 lapis.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Batas maksimum setiap buff dari Talenta Ascension <strong>Subtle Foresight</strong> bertambah menjadi 6 lapis.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama efeknya berlangsung, semua Karakter Tercerahkan lain di party akan mendapatkan 75% dari efek buff Talenta Ascension <strong>Subtle Foresight</strong> yang dimiliki Qingping."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama efek ini berlangsung, semua Karakter Tercerahkan lain dalam party memperoleh 75% dari efek buff Talenta Ascension <strong>Subtle Foresight</strong> yang dimiliki Qingping."
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     "name": "Facts and Fabrications",
     "description": {
       "0": "Talenta Ascension <strong>Subtle Foresight</strong> diperkuat: semua buff diubah menjadi 150% dari nilai awalnya.",
-      "1": "Perlu membuka Talenta Ascension <strong>Subtle Foresight</strong>."
+      "1": "Perlu membuka Talenta Ascension Subtle Foresight."
     }
   }
 }

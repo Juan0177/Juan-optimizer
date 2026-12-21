@@ -147,13 +147,13 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・青金",
+    "name": "啓導・青金",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>。",
-      "1": "魈の落下攻撃は着地時の衝撃で本来の120%のダメージを与える。元素スキル<strong>風輪両立</strong>または元素爆発<strong>靖妖儺舞</strong>を発動すると、魈は<strong>奮羽</strong>を1層獲得する。持続時間は12秒で、最大3層まで重ねられる。魈の元素タイプが<anemo>風元素</anemo>の着地時の衝撃が敵に命中すると、<strong>奮羽</strong>を1層消費し、攻撃力450%の<anemo>風元素範囲ダメージ</anemo>を追加で与える。このダメージは落下攻撃によるダメージとして扱われる。",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>。",
-      "4": "この効果を獲得すると、さらに魈の元素エネルギーを50回復する。戦闘状態に入るたびに、この効果は最大1回まで発動する。"
+      "0": "完成<strong>「玄奥秘伝録・聴風」</strong>を達成すると、魈は<strong>玄奥・顕陽</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>。魈の着地時の落下攻撃は本来の120%のダメージを与える。元素スキル<strong>風輪両立</strong>または元素爆発<strong>靖妖儺舞</strong>を発動すると、魈は<strong>奮羽</strong>を1層獲得する。持続時間は12秒で、最大3層まで重ねられる。魈の元素タイプが<anemo>風元素</anemo>の着地時の衝撃が敵に命中すると、<strong>奮羽</strong>を1層消費し、攻撃力450%の<anemo>風元素範囲ダメージ</anemo>を追加で与える。このダメージは落下攻撃によるダメージとして扱われる。",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>。この効果を獲得すると、さらに魈の元素エネルギーを50回復する。戦闘状態に入るたびに、この効果は最大1回まで発動する。"
     }
   },
   "constellation1": {
@@ -163,7 +163,7 @@
     },
     "upgradedDescription": {
       "0": "元素スキル<strong>風輪両立</strong>の使用可能回数+1。",
-      "1": "さらに、強化天賦<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>啓玄・青金</strong></tooltip>の<strong>奮羽</strong>を消費した時、魈の元素エネルギーを30回復する。この効果は15秒毎に1回のみ発動可能。"
+      "1": "さらに、強化天賦<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>啓導・青金</strong></tooltip>の<strong>奮羽</strong>を消費した時、魈の元素エネルギーを30回復する。この効果は15秒毎に1回のみ発動可能。"
     }
   },
   "constellation2": {
@@ -206,9 +206,9 @@
       "0": "<strong>靖妖儺舞</strong>状態の時、落下攻撃が2体以上の敵に命中すると、<strong>風輪両立</strong>の使用可能回数+1。その後の1秒間以内は、クールタイム関係なく風輪両立を発動できる。"
     },
     "upgradedDescription": {
-      "0": "<strong>靖妖儺舞</strong>状態の時、落下攻撃が2体以上の敵に命中した時、または強化天賦<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>啓玄・青金</strong></tooltip>の<strong>奮羽</strong>を消費する効果が発動した時、元素スキル<strong>風輪両立</strong>の使用可能回数を即座に1回獲得する。さらに、その後1秒間、クールタイムを無視して風輪両立を発動できる。",
+      "0": "<strong>靖妖儺舞</strong>状態の時、落下攻撃が2体以上の敵に命中した時、または強化天賦<tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>啓導・青金</strong></tooltip>の<strong>奮羽</strong>を消費する効果が発動した時、元素スキル<strong>風輪両立</strong>の使用可能回数を即座に1回獲得する。さらにその後1秒間は、クールタイムを無視して風輪両立を発動できる。",
       "1": "<br/>",
-      "2": "また、強化天賦<strong>啓玄・青金</strong>の効果が強化される。落下衝撃が敵に命中した時、すべての<strong>奮羽</strong>を消費するように変更され、1層消費するごとに、攻撃力180%分の<anemo>風元素範囲ダメージ</anemo>を追加で1回与える。"
+      "2": "また、強化天賦<strong>啓導・青金</strong>の効果が強化される。落下衝撃が敵に命中した時、すべての<strong>奮羽</strong>を消費するよう変更され、1層消費するごとに攻撃力180%分の<anemo>風元素範囲ダメージ</anemo>を追加で1回与える。"
     }
   }
 }

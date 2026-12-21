@@ -157,16 +157,16 @@
   "lockedPassive": {
     "name": "Enlightenment: Empyrean",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
-      "1": "Seluruh <strong>Stone Stele</strong> yang diciptakan Zhongli mendapatkan penguatan sebagai berikut:",
-      "2": [
-        "Saat Stone Stele dihancurkan oleh musuh, <strong>Stone Stele: Outcrop</strong> akan terbentuk di lokasi yang sama. <strong>Stone Stele: Outcrop</strong> tidak dianggap sebagai <geo>Geo Construct</geo>, tetapi memiliki karakteristik lain yang sama dengan Stone Stele.",
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menahan Diri</strong>, Zhongli dianggap sebagai Karakter <strong>Radiant Yang</strong> sekaligus <strong>Profound Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Seluruh <strong>Stone Stele</strong> yang diciptakan Zhongli mendapatkan penguatan sebagai berikut:",
+      "3": [
+        "Saat Stone Stele dihancurkan oleh musuh, <strong>Stone Stele: Outcrop</strong> akan terbentuk di lokasi yang sama. Stone Stele: Outcrop tidak dianggap sebagai <geo>Geo Construct</geo>, tetapi memiliki karakteristik lain yang sama dengan Stone Stele.",
         "Karakter aktif yang berada di dekat Stone Stele akan mendapatkan efek <strong>Lithic Unity</strong>.",
-        "Saat Stone Stele beresonansi, Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> akan memicu satu kali <strong>Empyrean Resonance</strong> khusus yang mengakibatkan <geo>Geo DMG Area</geo> sebesar 25,9% Max HP Zhongli terhadap musuh di sekitar. Efek ini dapat terpicu maksimum sekali setiap 1,8 detik. Saat serangan <strong>Empyrean Resonance</strong> mengenai musuh, seluruh Elemental RES dan Physical RES musuh tersebut juga akan berkurang berdasarkan Max HP Zhongli selama 6 detik. Setiap 1000 poin Max HP Zhongli akan mengurangi RES tersebut sebesar 0,25%, hingga maksimum 10%."
+        "Saat Stone Stele beresonansi, Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> akan memicu satu kali <strong>Empyrean Resonance</strong> khusus yang mengakibatkan <geo>Geo DMG Area</geo> sebesar 25,9% Max HP Zhongli terhadap musuh di sekitar. Efek ini dapat terpicu maksimum sekali setiap 1,8 detik. Saat serangan <strong>Empyrean Resonance</strong> mengenai musuh, seluruh Elemental RES dan Physical RES musuh tersebut juga akan berkurang berdasarkan Max HP Zhongli. Setiap 1000 poin Max HP Zhongli akan mengurangi RES tersebut sebesar 0,25%, hingga maksimum 10%, selama 6 detik."
       ],
-      "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
-      "5": "Kekuatan Perisai Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> meningkat 25%."
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Kekuatan Perisai Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> meningkat 25%."
     }
   },
   "constellation1": {

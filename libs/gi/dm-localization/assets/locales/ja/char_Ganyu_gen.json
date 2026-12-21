@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "氷柱ダメージ",
       "1": "継続時間",
+      "2": "巨大氷柱ダメージ",
+      "3": "氷柱ダメージ上昇",
       "4": "クールタイム",
       "5": "元素エネルギー",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "<strong>降衆天華</strong>エリア内のキャラクターの<cryo>氷元素ダメージ</cryo>+20%。"
     },
     "upgradedDescription": {
-      "0": "<strong>降衆天華</strong>の領域内にいるチームの全キャラクターは、<cryo>氷元素ダメージアップ効果</cryo>を20%獲得する。チーム内で<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月パッシブ契約</strong></tooltip>が活性状態にある全キャラクターは、追加で元素ダメージアップ効果を20%獲得する。"
+      "0": "<strong>降衆天華</strong>の領域内にいるチームの全キャラクターは、<cryo>氷元素ダメージアップ効果</cryo>を20%獲得する。さらに、チーム内の全<strong>啓玄</strong>キャラクターは、元素ダメージアップ効果を20%獲得する。"
     }
   },
   "passive3": {
@@ -144,10 +146,12 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・暁角",
+    "name": "啓導・暁角",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>により、元素スキル<strong>山沢麟跡</strong>の使用可能回数が1回増加する。チームに元素タイプが<cryo>氷元素</cryo>のキャラクターが2名以上編入されている場合、元素スキル<strong>山沢麟跡</strong>を発動するたびに、甘雨は<strong>玄霜章典</strong>を1層獲得する。最大2層まで重ね掛けできる。次に霜華の矢を放って敵に命中した時、<strong>玄霜章典</strong>を1層消費し、<strong>霜華の開花</strong>に相当する効果を追加で1回発動させ、本来の200%のダメージを与える。チームに元素タイプが<cryo>氷元素</cryo>のキャラクターが1名のみ編入されている場合、霜華の矢を放つ時、近くに元素スキル<strong>山沢麟跡</strong>が創り出した氷蓮が存在すれば、氷蓮を1つ消費し、この霜華の矢で発動する<strong>霜華の開花</strong>のダメージを本来の300%にする。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>により、甘雨の会心ダメージが40%アップする。"
+      "0": "完成<strong>「玄奥秘伝録・接雨」</strong>後、甘雨は<strong>啓玄・顕陽</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>　元素スキル<strong>山沢麟跡</strong>の使用可能回数が1回増加する。チームに元素タイプが<cryo>氷元素</cryo>のキャラクターが1名のみ編成されている場合、霜華矢を発射する時、付近に元素スキル<strong>山沢麟跡</strong>が生成した氷蓮が存在すれば、氷蓮を1つ消費し、今回の霜華矢の発射で発動する<strong>霜華開花</strong>のダメージが本来の300%になる。チームに元素タイプが<cryo>氷元素</cryo>のキャラクターが2名以上編成されている場合、元素スキル<strong>山沢麟跡</strong>を発動するたびに、甘雨はさらに<strong>玄霜章典</strong>を1層獲得する。最大2層まで重ね掛けできる。次に霜華矢が敵に命中した時、<strong>玄霜章典</strong>を1層消費し、<strong>霜華開花</strong>と同等の効果を追加で1回発動し、本来の200%のダメージを与える。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>　甘雨の会心ダメージが40%アップする。"
     }
   },
   "constellation1": {
@@ -168,7 +172,7 @@
     },
     "upgradedDescription": {
       "0": "元素スキル<strong>山沢麟跡</strong>の使用可能回数が1回増加する。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>の効果で、元素スキル<strong>山沢麟跡</strong>を発動すると、さらに甘雨は<strong>策明</strong>を獲得する。攻撃力+50%、継続時間10秒。また、強化天賦<strong>啓玄・暁角</strong>の<strong>玄霜章典</strong>は最大3層まで重ねられるようになる。"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>の効果で、元素スキル<strong>山沢麟跡</strong>を発動すると、さらに甘雨は<strong>策明</strong>を獲得する。攻撃力+50%、継続時間10秒。また、強化天賦<strong>啓導・暁角</strong>の<strong>玄霜章典</strong>は最大3層まで重ねられるようになる。"
     }
   },
   "constellation3": {
@@ -205,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "元素スキル<strong>山沢麟跡</strong>を発動した後30秒以内の最初の霜華の矢は、力を溜めずに発動できる。",
-      "1": "<strong>小合儀</strong></tooltip>：上記の最初の霜華の矢、およびそれによって発動する霜華開花の会心ダメージ+60%。"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：上記の最初の霜華の矢、およびそれによって発動する霜華開花の会心ダメージ+60%。"
     }
   }
 }

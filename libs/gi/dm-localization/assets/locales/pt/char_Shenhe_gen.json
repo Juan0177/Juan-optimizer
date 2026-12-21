@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "Iluminado: Palavras Seladoras",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Ataque Normal, Carregado, Imersivo, Habilidade Elemental e Supremo do personagem Iluminado causarem <hydro>Dano Hydro</hydro> contra o inimigo, consumirão usos de Pena Gelada para aumentar o Dano causado.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o ATQ de Shenhe em 30%."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Cordas Rodopiantes</strong>, Shenhe se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Ataque Normal, Carregado, Imersivo, Habilidade Elemental e Supremo do personagem Iluminado causarem <hydro>Dano Hydro</hydro> contra o inimigo, consumirão usos de Pena Gelada para aumentar o Dano causado.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o ATQ de Shenhe em 30%."
     }
   },
   "constellation1": {

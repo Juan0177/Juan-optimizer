@@ -746,7 +746,7 @@
   "11420002": {
     "name": "Grande Patto",
     "description": {
-      "0": "Tutti i membri del gruppo ottengono <strong>Grande Patto</strong> per 30 s quando un personaggio <strong>Yang</strong> e un personaggio <strong>Yin</strong> usano ciascuno un'abilità elementale o un Tripudio elementale entro X s l'uno dall'altro. Questo effetto potenzia ulteriormente determinate abilità e talenti e può attivarsi una volta ogni 18 s."
+      "0": "Tutti i membri del gruppo ottengono <strong>Grande Patto</strong> per 30 s quando un personaggio <strong>Yang</strong> e un personaggio <strong>Yin</strong> usano ciascuno un'abilità elementale o un Tripudio elementale entro 8 s l'uno dall'altro. Questo effetto potenzia ulteriormente determinate abilità e talenti e può attivarsi una volta ogni 18 s."
     }
   },
   "11420003": {
@@ -797,7 +797,7 @@
     "description": {
       "0": "Un campo speciale creato da Qingping dopo aver usato l'abilità elementale <strong>Battaglia per la supremazia</strong>.",
       "1": "In base alle circostanze, Qingping fa cadere nel campo <strong>Pietre bianche</strong> o <strong>Pietre nere</strong>.",
-      "2": "Dopo aver fatto cadere almeno 4 <strong>Pietre bianche</strong>, attiva l'attacco <strong>Cattura</strong>, infliggendo <cryo>DAN da Cryo ad area</cryo>. Se l'avversario è affetto da <strong>Pietra nera</strong>, questo attacco infligge DAN aumentati.",
+      "2": "Dopo aver fatto cadere almeno 4 <strong>Pietre bianche</strong>, ne consuma 4 per innescare l'attacco <strong>Cattura</strong>, infliggendo <cryo>DAN da Cryo ad area</cryo>. Se l'avversario è affetto da <strong>Pietra nera</strong>, questo attacco infligge DAN aumentati.",
       "3": "Può esistere 1 solo <strong>Tavoliere</strong> creato da Qingping alla volta."
     }
   }

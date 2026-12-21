@@ -27,7 +27,7 @@
       "charged": {
         "0": "<strong>강공격</strong>",
         "1": "일정 스태미나를 소모해 순간적으로 전방을 향해 검을 2번 휘두른다.",
-        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 근처에 뇌흔의 영향을 받은 적이 존재할 경우, 각청이 대상의 뇌흔을 제거하고 적에게 <strong>신비한 별빛 참격</strong>을 날려 <electro>번개 원소 피해</electro>를 준다."
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 근처에 뇌흔의 영향을 받은 적이 존재할 경우, 각청이 대상의 뇌흔을 제거하고 적에게 <strong>신비한 별빛 참격</strong>을 날려 <electro>번개 원소 피해</electro>를 준다."
       },
       "plunging": {
         "0": "<strong>낙하 공격</strong>",
@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "각성·옥진",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 원소전투 스킬 <strong>성신 회귀</strong>의 뇌설이 적에게 명중하면 적에게 <strong>뇌흔</strong>을 부여한다. 지속 시간: 10초. 원소폭발 <strong>천가 순유</strong>의 마지막 일격이 적에게 명중했을 때 적이 <strong>뇌흔</strong>의 영향을 받고 있다면, 적에게 <strong>신비한 별빛 참격</strong>을 1회 발동해 공격력의 280%에 해당하는 <electro>번개 원소 피해</electro>를 준다. 해당 피해는 원소전투 스킬 피해로 간주한다. 적이 <strong>뇌흔</strong>의 영향을 받고 있지 않다면, 적에게 <strong>뇌흔</strong>을 부여한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: 각청의 일반 공격과 강공격이 기존의 115%에 해당하는 피해를 준다. 원소전투 스킬과 원소폭발이 기존의 125%에 해당하는 피해를 준다"
+      "0": "<strong>「각성 비전록·대지 밟기」</strong> 완료 후, 각청은 <strong>각성·양기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 원소전투 스킬 <strong>성신 회귀</strong>의 뇌설이 적에게 명중하면 적에게 <strong>뇌흔</strong>을 부여한다. 지속 시간: 10초. 원소폭발 <strong>천가 순유</strong>의 마지막 일격이 적에게 명중했을 때 적이 뇌흔의 영향을 받고 있다면, 적에게 <strong>신비한 별빛 참격</strong>을 1회 발동해 공격력의 280%에 해당하는 <electro>번개 원소 피해</electro>를 준다. 해당 피해는 원소전투 스킬 피해로 간주한다. 적이 뇌흔의 영향을 받고 있지 않다면, 적에게 뇌흔을 부여한다.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 각청의 일반 공격과 강공격이 기존의 115%에 해당하는 피해를 주고, 원소전투 스킬과 원소폭발이 기존의 125%에 해당하는 피해를 준다"
     }
   },
   "constellation1": {
@@ -195,7 +197,7 @@
     "upgradedDescription": {
       "0": "각청이 <electro>번개 원소 관련 반응</electro>을 발동한 뒤 10초 동안 공격력이 25% 증가한다.",
       "1": "파티 내 캐릭터가 대기 상태일 시, 공격이 <strong>뇌흔</strong>의 영향을 받고 있는 적에게 명중하면 각청의 일반 공격과 강공격이 주는 피해가 20% 증가한다. 지속 시간: 10초.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 파티 내 모든 각성 캐릭터의 원소전투 스킬과 원소폭발 피해가 20% 증가한다"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 파티 내 모든 각성 캐릭터의 원소전투 스킬과 원소폭발 피해가 20% 증가한다"
     }
   },
   "constellation5": {

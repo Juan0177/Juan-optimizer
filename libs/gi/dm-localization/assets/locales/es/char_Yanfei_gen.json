@@ -135,11 +135,13 @@
   "lockedPassive": {
     "name": "Iluminación: Fuego del juramento",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Pacto pasivo de Liyue</strong></tooltip>",
-      "1": "Aumenta el daño del Ataque Cargado en un 240% de la cantidad original.",
-      "2": "Además, si tiene el máximo de sellos escarlatas, Yanfei obtendrá el efecto de <strong>dictamen sellado</strong>, con lo el daño infligido por el próximo Ataque Cargado contará con un Bono de Daño Pyro del 20%.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran rito</strong></tooltip>",
-      "4": "Obtiene un 30% de Bono de Daño Pyro."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Levantando la niebla»</strong>, Yanfei se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Aumenta el daño del Ataque Cargado en un 240% de la cantidad original.",
+      "4": "Además, si tiene el máximo de sellos escarlatas, Yanfei obtendrá el efecto de <strong>dictamen sellado</strong>, con lo que el daño infligido por el próximo Ataque Cargado contará con un <pyro>Bono de Daño Pyro</pyro> del 20%.",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran rito</strong></tooltip>",
+      "6": "Obtiene un 30% de <pyro>Bono de Daño Pyro</pyro>."
     }
   },
   "constellation1": {

@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "각성·부언",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 각성 캐릭터의 일반 공격, 강공격, 낙하 공격, 원소전투 스킬 및 원소폭발로 적에게 <hydro>물 원소 피해</hydro>를 주면 「얼음의 깃」의 효과 발동 횟수를 소모하고 주는 피해가 증가한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: 신학의 공격력이 30% 증가한다"
+      "0": "<strong>「각성 비전록·매듭 묶기」</strong> 완료 후, 신학은 <strong>각성·음기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 각성 캐릭터의 일반 공격, 강공격, 낙하 공격, 원소전투 스킬 및 원소폭발로 적에게 <hydro>물 원소 피해</hydro>를 주면 「얼음의 깃」의 효과 발동 횟수를 소모하고 주는 피해가 증가한다.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 신학의 공격력이 30% 증가한다"
     }
   },
   "constellation1": {
@@ -169,7 +171,7 @@
     },
     "upgradedDescription": {
       "0": "원소폭발 <strong>신녀 강령 비결</strong>의 지속 시간이 6초 증가한다. 영역 내에 있는 필드 위 캐릭터의 <cryo>얼음 원소 피해</cryo>의 치명타 피해가 15% 증가한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 돌파 특성 「박령통진법인」이 강화된다: 원소전투 스킬 <strong>위령 소환 구사술</strong> 발동 후, 주변에 있는 파티 내 모든 캐릭터의 일반 공격, 강공격, 낙하 공격, 원소전투 스킬 및 원소폭발로 주는 피해가 60% 증가한다. 짧은 터치 또는 홀드에 따라 해당 효과는 각각 10/15초 동안 지속된다"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 돌파 특성 「박령통진법인」이 강화된다: 원소전투 스킬 <strong>위령 소환 구사술</strong> 발동 후, 주변에 있는 파티 내 모든 캐릭터의 일반 공격, 강공격, 낙하 공격, 원소전투 스킬 및 원소폭발로 주는 피해가 60% 증가한다. 짧은 터치 또는 홀드에 따라 해당 효과는 각각 10/15초 동안 지속된다"
     }
   },
   "constellation3": {

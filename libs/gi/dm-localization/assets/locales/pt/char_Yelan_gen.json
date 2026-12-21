@@ -32,7 +32,7 @@
         "1": "Realiza um <strong>disparo com mira</strong> de maior dano e precisão.",
         "2": "Ao mirar, o fluxo de água acumulará continuamente na ponta da flecha. Quando a flecha estiver totalmente carregada com esse fluxo torrencial, infligirá <hydro>Dano Hydro</hydro>.",
         "3": "<strong>Ruptura</strong>",
-        "4": "Nos 4s após Yelan não estar em Ruptura, obtém Ruptura, no qual o carregamento de seu próximo Disparo com Mira terá seu tempo necessário reduzido em 80%, e quando estiver totalmente carregado, ela disparará a sua \"Flecha da Ruptura\", que infligirá <hydro>Dano Hydro em AdE</hydro> baseado em sua Vida Máxima."
+        "4": "Nos 4s após Yelan não estar em Ruptura, obtém Ruptura, no qual o carregamento de seu próximo Disparo com Mira terá seu tempo necessário reduzido em 80%, e quando estiver totalmente carregado, ela disparará a sua \"Flecha da Ruptura\", que infligirá <hydro>Dano Hydro em uma AdE</hydro> baseado em sua Vida Máxima."
       },
       "plunging": {
         "0": "<strong>Ataque Imersivo</strong>",
@@ -166,8 +166,10 @@
   "lockedPassive": {
     "name": "Iluminado: Arremesso de Jade",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Dado Misterioso fizer um Ataque Coordenado, Se Yelan possuir Flecha da Ruptura, consome ela para disparar uma Flecha da Ruptura Refinada, causando 8% da Vida Máxima atual de Yelan como <hydro>Dano Hydro em AdE</hydro>. Esse Dano é considerado Dano de Supremo.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano causado pela Flecha da Ruptura e Flecha da Ruptura Refinada em 60%."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Linhas Cruzadoras</strong>, Yelan se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Dado Misterioso fizer um Ataque Coordenado, Se Yelan possuir Flecha da Ruptura, consome ela para disparar uma Flecha da Ruptura Refinada, causando 8% da Vida Máxima atual de Yelan como <hydro>Dano Hydro em uma AdE</hydro>. Esse Dano é considerado Dano de Supremo.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano causado pela Flecha da Ruptura e Flecha da Ruptura Refinada em 60%."
     }
   },
   "constellation1": {
@@ -206,7 +208,7 @@
       "0": "De acordo com a quantidade de inimigos marcados por <strong>Fio da Vida</strong>, a explosão de cada marca aumentará a Vida Máxima de todos os membros da equipe em 10% por 25s. É possível no máximo obter 40% de aumento da Vida Máxima desta forma."
     },
     "upgradedDescription": {
-      "0": "De acordo com a quantidade de inimigos marcados por <strong>Fio da Vida</strong>, a explosão de cada marca aumentará a Vida Máxima de todos os membros da equipe em 15% por 25s. É possível no máximo obter 40% de aumento da Vida Máxima desta forma."
+      "0": "De acordo com a quantidade de inimigos marcados por <strong>Fio da Vida</strong>, a explosão de cada marca aumentará a Vida Máxima de todos os membros da equipe em 15% por 25s. É possível no máximo obter 60% de aumento da Vida Máxima desta forma."
     }
   },
   "constellation5": {

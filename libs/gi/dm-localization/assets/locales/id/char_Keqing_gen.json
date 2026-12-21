@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Jademorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Lightning Stiletto dari Elemental Skill <strong>Stellar Restoration</strong> mengenai musuh, musuh juga akan diberikan efek <strong>Thunderbrand</strong> selama 10 detik. Saat serangan terakhir Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada di bawah pengaruh <strong>Thunderbrand</strong>, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh dan mengakibatkan <electro>Electro DMG</electro> sebesar 280% ATK. DMG ini dianggap sebagai DMG Elemental Skill. Jika tidak berada di bawah pengaruh <strong>Thunderbrand</strong>, musuh akan terkena efek <strong>Thunderbrand</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Normal Attack dan Charged Attack Keqing mengakibatkan 115% dari DMG awalnya. Elemental Skill dan Elemental Burst mengakibatkan 125% dari DMG awalnya."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menapak Bumi</strong>, Keqing akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Lightning Stiletto dari Elemental Skill <strong>Stellar Restoration</strong> mengenai musuh, musuh juga akan diberikan efek <strong>Thunderbrand</strong> selama 10 detik. Saat serangan terakhir Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada di bawah pengaruh Thunderbrand, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh dan mengakibatkan <electro>Electro DMG</electro> sebesar 280% ATK. DMG ini dianggap sebagai DMG Elemental Skill. Jika tidak berada di bawah pengaruh Thunderbrand, musuh akan terkena efek Thunderbrand.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Normal Attack dan Charged Attack Keqing mengakibatkan 115% dari DMG awalnya, sedangkan Elemental Skill dan Elemental Burst mengakibatkan 125% dari DMG awalnya."
     }
   },
   "constellation1": {

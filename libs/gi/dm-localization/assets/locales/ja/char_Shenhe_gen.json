@@ -146,8 +146,10 @@
   "lockedPassive": {
     "name": "玄啓・符言",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：啓玄キャラクターの通常攻撃、重撃、落下攻撃、元素スキル、元素爆発が敵に<hydro>水元素ダメージ</hydro>を与えた時にも「氷翎」の発動回数を消費し、与えるダメージがアップする。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴の攻撃力+30%。"
+      "0": "「<strong>玄奥秘伝録・捻縄</strong>」を完成させると、申鶴は<strong>玄奥・洞陰</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：玄奥キャラクターの通常攻撃、重撃、落下攻撃、元素スキル、元素爆発が敵に<hydro>水元素ダメージ</hydro>を与えた時にも、「氷翎」の発動回数を消費し、与えるダメージがアップする。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴の攻撃力+30%。"
     }
   },
   "constellation1": {

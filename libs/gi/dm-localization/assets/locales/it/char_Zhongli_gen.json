@@ -157,17 +157,18 @@
   "lockedPassive": {
     "name": "Illuminazione: Empireo",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>:",
-      "1": "Tutte le <strong>Stele di pietra</strong> create da Zhongli vengono potenziate.",
-      "2": "Quando una Stele di pietra viene distrutta da un avversario, in quel punto viene creata una <strong>Stele di pietra: Affioramento</strong>.",
-      "3": "Una <strong>Stele di pietra: Affioramento</strong> non è considerata un <geo>Costrutto di Geo</geo> e, inoltre, condivide le seguenti caratteristiche con le Stele di pietra:",
-      "4": [
+      "0": "Zhongli viene considerato un personaggio con attributo sia <strong>Yang</strong> che <strong>Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Superare sé stessi\"</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: tutte le <strong>Stele di pietra</strong> create da Zhongli vengono potenziate.",
+      "3": "Quando una Stele di pietra viene distrutta da un avversario, in quel punto viene creata una Stele di pietra: Affioramento.",
+      "4": "Una <strong>Stele di pietra: Affioramento</strong> non è considerata un <geo>Costrutto di Geo</geo> e, inoltre, condivide le seguenti caratteristiche con le Stele di pietra:",
+      "5": [
         " i personaggi attivi nelle vicinanze di una Stele di pietra ottengono l'effetto <strong>Unità litica</strong>;",
         " quando la Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> attivano una speciale <strong>Risonanza empirea</strong> una volta, infliggendo agli avversari vicini DAN da Geo ad area pari a un 25,9% dei PS max di Zhongli. Questo effetto può attivarsi una volta ogni 1,8 s. Quando gli attacchi della <strong>Risonanza empirea</strong> colpiscono un avversario, ne riducono anche la RES a tutti gli elementi e la RES fisica di uno 0,25% ogni 1.000 punti dei PS max di Zhongli (fino a un massimo di un 10%) per 6 s."
       ],
-      "5": "<br/>",
-      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "7": "L'efficacia dello scudo dei personaggi affetti da <strong>Unità litica</strong> aumenta di un 25%."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "8": "L'efficacia dello scudo dei personaggi affetti da <strong>Unità litica</strong> aumenta di un 25%."
     }
   },
   "constellation1": {
@@ -223,7 +224,7 @@
     "upgradedDescription": {
       "0": "Quando gli Scudi di giada subiscono DAN, ripristinano i PS del personaggio attivo di una quantità pari a un 40% dei DAN inflitti.",
       "1": "Una singola iterazione di guarigione non può ripristinare più di un 8% dei PS max del personaggio.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando una Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> ottengono <strong></strong> l'effetto <strong>Cieli sfolgoranti</strong>: la volta successiva che colpiscono un avversario, questo effetto viene consumato per evocare una lancia di pietra cadente che infligge DAN da Geo ad area pari a un 59% dei PS di Zhongli. Può attivarsi una volta ogni 3,8 s."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando una Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> ottengono l'effetto <strong>Cieli sfolgoranti</strong>: la volta successiva che colpiscono un avversario, questo effetto viene consumato per evocare una lancia di pietra cadente che infligge <strong>DAN da Geo ad area</strong> pari a un 59% dei PS di Zhongli. Può attivarsi una volta ogni 3,8 s."
     }
   }
 }

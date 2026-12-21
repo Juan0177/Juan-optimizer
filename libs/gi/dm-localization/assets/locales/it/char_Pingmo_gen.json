@@ -58,9 +58,9 @@
       "0": "DAN da abilità",
       "1": "Durata Campo modellato",
       "2": "Bonus DAN da ATT normale/caricato/in picchiata",
-      "3": "Aumento DAN abilità elementale/Tripudio elementale fuori campo",
+      "3": "Aumento DAN abilità elementale o Tripudio elementale fuori campo",
       "4": "ATT usato nella Purificazione",
-      "5": "Intervallo di creazione Verità folgorante",
+      "5": "Intervallo creazione Enigma",
       "6": "TdR",
       "7": "",
       "8": "",
@@ -90,10 +90,10 @@
     },
     "skillParams": {
       "0": "DAN da abilità",
-      "1": "DAN da attivazione elementi scenici in campo (tipo 1)",
-      "2": "DAN da attivazione elementi scenici fuori campo (tipo 2)",
-      "3": "DAN da attivazione elementi scenici di Pingmo (tipo 3)",
-      "4": "Canzone della zither arborea",
+      "1": "DAN da Loto lacustre",
+      "2": "DAN da Padiglione montano",
+      "3": "DAN da Canzone della zither arborea",
+      "4": "Intervallo creazione Canzone della zither arborea",
       "5": "TdR",
       "6": "Costo energia",
       "7": "",
@@ -120,7 +120,7 @@
   "passive2": {
     "name": "La grande veduta risplende su tutto",
     "description": {
-      "0": "Quando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> si manifesta, se negli ultimi 6 s sono stati attivati tutti e 3 i diversi tipi di manifestazione (inclusa questa), Pingmo ottiene <strong>Panorama preservato</strong> per 10 s: tutti i membri vicini del gruppo ottengono un bonus DAN per tutti gli elementi pari a un 1,6% per ogni 100 punti ATT di Pingmo, fino a un massimo di un 40% di bonus DAN per tutti gli elementi ottenibile in questo modo.",
+      "0": "Quando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> si manifesta, se negli ultimi 6 s sono stati attivati tutti e 3 i diversi tipi di manifestazione (inclusa questa), Pingmo ottiene <strong>Panorama preservato</strong> per 10 s: tutti i membri vicini del gruppo ottengono un bonus DAN per tutti gli elementi pari a un 1,6% per ogni 100 punti ATT di Pingmo, fino a un massimo di un 40% di bonus DAN elementali ottenibile in questo modo.",
       "1": "<br/>",
       "2": "Inoltre, l'uso del Tripudio elementale <strong>Triplice corda del cuore</strong> viene considerato come la manifestazione di 3 panorami diversi, conferendo a Pingmo <strong>Panorama preservato</strong> per 10 s."
     }

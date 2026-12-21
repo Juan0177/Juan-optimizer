@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "DMG Ice Shard",
       "1": "Durasi",
+      "2": "DMG Ice Shard Raksasa",
+      "3": "Peningkatan DMG Ice Shard",
       "4": "Cooldown",
       "5": "Konsumsi Energy",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "<strong>Celestial Shower</strong> memberikan 20% <cryo>Cryo DMG Bonus</cryo> kepada anggota party yang berada di dalam lingkup areanya."
     },
     "upgradedDescription": {
-      "0": "<strong>Celestial Shower</strong> memberikan 20% <cryo>Cryo DMG Bonus</cryo> kepada seluruh anggota party yang berada di dalam lingkup areanya. Seluruh anggota party yang mengaktifkan <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月被动契约</strong></tooltip> memperoleh 20% Elemental DMG Bonus tambahan."
+      "0": "<strong>Celestial Shower</strong> memberikan 20% <cryo>Cryo DMG Bonus</cryo> kepada seluruh anggota party yang berada di dalam lingkup areanya. Selain itu, seluruh Karakter <strong>Tercerahkan</strong> dalam party memperoleh 20% Elemental DMG Bonus"
     }
   },
   "passive3": {
@@ -146,8 +148,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Dawnhorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Jumlah penggunaan Elemental Skill <strong>Trail of the Qilin</strong> bertambah 1 kali. Saat terdapat minimal 2 Karakter <cryo>Cryo</cryo> dalam party, setiap kali melancarkan Elemental Skill <strong>Trail of the Qilin</strong>, Ganyu juga akan memperoleh 1 lapis <strong>Sagefrost Codex</strong>, maksimum 2 lapis. Saat Frostflake Arrow berikutnya mengenai musuh, satu lapis <strong>Sagefrost Codex</strong> akan dikonsumsi untuk memicu satu efek tambahan yang setara dengan <strong>Frostflake Arrow Bloom</strong> dan mengakibatkan 200% dari DMG awalnya. Saat hanya terdapat 1 Karakter <cryo>Cryo</cryo> dalam party, jika ada Ice Lotus yang diciptakan oleh Elemental Skill <strong>Trail of the Qilin</strong> di sekitar saat Ganyu menembakkan Frostflake Arrow, satu Ice Lotus akan dikonsumsi agar <strong>Frostflake Arrow Bloom</strong> yang dipicu oleh Frostflake Arrow tersebut mengakibatkan 300% dari DMG awalnya.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: CRIT DMG Ganyu meningkat 40%."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menadah Hujan</strong>, Ganyu akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Jumlah penggunaan Elemental Skill <strong>Trail of the Qilin</strong> bertambah 1 kali. Saat hanya terdapat satu Karakter <cryo>Cryo</cryo> dalam party, jika ada Ice Lotus yang diciptakan oleh Elemental Skill <strong>Trail of the Qilin</strong> di sekitar saat Ganyu menembakkan Frostflake Arrow, satu Ice Lotus akan dikonsumsi agar <strong>Frostflake Arrow Bloom</strong> yang dipicu oleh Frostflake Arrow tersebut mengakibatkan 300% dari DMG awalnya. Saat terdapat minimal 2 Karakter <cryo>Cryo</cryo> dalam party, setiap kali melancarkan Elemental Skill <strong>Trail of the Qilin</strong>, Ganyu juga akan memperoleh satu lapis <strong>Sagefrost Codex</strong>, maksimum 2 lapis. Saat Frostflake Arrow berikutnya mengenai musuh, satu lapis <strong>Sagefrost Codex</strong> akan dikonsumsi untuk memicu satu efek tambahan yang setara dengan <strong>Frostflake Arrow Bloom</strong> dan mengakibatkan 200% dari DMG awalnya.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: CRIT DMG Ganyu meningkat 40%."
     }
   },
   "constellation1": {

@@ -2,7 +2,7 @@
   "name": "청평",
   "title": "",
   "description": "",
-  "constellationName": "",
+  "constellationName": "작은여우자리",
   "auto": {
     "name": "선수 잡기",
     "fields": {
@@ -49,10 +49,10 @@
     },
     "skillParams": {
       "0": "스킬 피해",
-      "1": "기운 피해",
+      "1": "따내기 피해",
       "2": "검정 말 피해 증가",
-      "3": "프런트 캐릭터의 흰색 말 놓는 간격",
-      "4": "대기 캐릭터의 흰색 말 놓는 간격",
+      "3": "백돌 놓기 간격(필드)",
+      "4": "백돌 놓기 간격(대기 상태)",
       "5": "지속 시간",
       "6": "재사용 대기시간",
       "7": "",
@@ -107,13 +107,13 @@
         "치명타 확률 4% 증가.",
         "원소 충전 효율 4% 증가."
       ],
-      "2": "상술한 3가지 버프는 각각 중첩된다. 최대 중첩수: 4스택. <strong>백돌</strong>을 놓을 시 이미 4스택까지 중첩된 버프는 획득하지 않는다"
+      "2": "상술한 3가지 버프는 각각 중첩된다. 최대 중첩수: 4스택. <strong>백돌</strong>을 놓을 시 이미 최대치까지 중첩된 버프는 획득하지 않는다"
     }
   },
   "passive2": {
     "name": "일깨우기",
     "description": {
-      "0": "원소폭발 <strong>봉익세</strong> 발동 후, 다음에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>흰색 돌</strong></tooltip>의 <strong>따내기</strong> 효과가 발동할 시 이번 공격이 주는 피해가 증가하며, 청평 공격력의 444%만큼 증가한다"
+      "0": "원소폭발 <strong>봉익세</strong> 발동 후, 다음에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>흰색 돌</strong></tooltip>의 <strong>따내기</strong> 효과 발동 시 이번 공격이 주는 피해가 증가하며, 청평 공격력의 444%만큼 증가한다"
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "각성·함림",
     "description": {
-      "0": "<strong>「각성 비전록·묘수 찾기」</strong> 완료 시, 청평은 <strong>각성·동음</strong> 캐릭터가 된다.",
+      "0": "<strong>「각성 비전록·묘수 찾기」</strong> 완료 후, 청평은 <strong>각성·음기운</strong> 캐릭터가 된다.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합의</strong></tooltip>: 돌파 특성 <strong>지기</strong>의 각 효과별 최대 중첩수가 6중첩으로 증가한다.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 돌파 특성 <strong>간파하기</strong>의 각 효과별 최대 중첩수가 6회로 증가한다.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합의</strong></tooltip>: 지속 시간 동안, 파티 내 다른 모든 각성 캐릭터가 청평이 보유한 돌파 특성 <strong>지기</strong>의 버프 효과 75%를 획득한다."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 지속 시간 동안, 파티 내 모든 다른 각성 캐릭터가 청평이 보유한 돌파 특성 <strong>간파하기</strong> 버프 효과의 75%를 획득한다"
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     "name": "허와 실",
     "description": {
       "0": "돌파 특성 <strong>간파하기</strong> 의 효과가 강화된다: 모든 버프 효과가 기존의 150%로 변경된다.",
-      "1": "돌파 특성 <strong>간파하기</strong>를 해금해야 한다"
+      "1": "돌파 특성 「간파하기」를 해금해야 한다"
     }
   }
 }

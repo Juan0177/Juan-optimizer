@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Oathflame",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พันธสัญญาติดตัว Liyue</strong></tooltip>: ชาร์จโจมตีสร้างความเสียหาย 240% ของความเสียหายเดิม",
-      "1": "นอกจากนี้ เมื่อ Scarlet Seal ที่มีอยู่ถึงขีดจำกัด Yanfei จะได้รับเอฟเฟกต์ <strong>Sealed Verdict</strong>: การชาร์จโจมตีครั้งต่อไป จะได้รับโบนัสความเสียหายไฟ 20%",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ได้รับโบนัสความเสียหายไฟ 30%"
+      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ: เปิดม่านหมอก\"</strong> แล้ว Yanfei จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยาง</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: ชาร์จโจมตีสร้างความเสียหาย 240% ของความเสียหายเดิม นอกจากนี้ เมื่อ Scarlet Seal ที่มีอยู่ถึงขีดจำกัด Yanfei จะได้รับเอฟเฟกต์ <strong>Sealed Verdict</strong>: ความเสียหายจากการชาร์จโจมตีครั้งต่อไป จะได้รับ<pyro>โบนัสความเสียหายไฟ</pyro> 20%",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>มหาสมจารีต</strong></tooltip>: ได้รับ<pyro>โบนัสความเสียหายไฟ</pyro> 30%"
     }
   },
   "constellation1": {

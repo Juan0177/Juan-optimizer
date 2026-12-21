@@ -148,9 +148,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Oratrice dei sigilli",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i personaggi Illuminati attivano inoltre gli Aculei di ghiaccio quando il loro attacco normale, caricato, abilità elementale o Tripudio elementale infligge <hydro>DAN da Hydro</hydro> a un avversario, aumentando i DAN inflitti e contribuendo al raggiungimento della quota attivazioni.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "2": "L'ATT di Shenhe aumenta di un 30%."
+      "0": "Shenhe viene considerata un personaggio con attributo <strong>Illuminato: Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Aggrovigliare il filo\"</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i personaggi Illuminati attivano inoltre gli Aculei di ghiaccio quando il loro attacco normale, caricato, abilità elementale o Tripudio elementale infligge <hydro>DAN da Hydro</hydro> a un avversario, aumentando i DAN inflitti e contribuendo al raggiungimento della quota attivazioni.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: l'ATT di Shenhe aumenta di un 30%."
     }
   },
   "constellation1": {

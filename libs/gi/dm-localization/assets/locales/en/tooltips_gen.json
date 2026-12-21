@@ -741,7 +741,7 @@
   "11420002": {
     "name": "Grand Accord",
     "description": {
-      "0": "All party members gain <strong>Grand Accord</strong> for 30s when a <strong>Radiant Yang</strong> character and a <strong>Profound Yin</strong> character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s."
+      "0": "All party members gain <strong>Grand Accord</strong> for 30s when a <strong>Radiant Yang</strong> character and a <strong>Profound Yin</strong> character each use an Elemental Skill or Elemental Burst within 8s of each other. This effect further enhances certain skills and talents and can be triggered once every 18s."
     }
   },
   "11420003": {
@@ -792,7 +792,7 @@
     "description": {
       "0": "A unique field created by Qingping after she uses the Elemental Skill <strong>Battle for the Throne</strong>.",
       "1": "Qingping will drop <strong>White Stones</strong> or <strong>Black Stones</strong> into the field based on the circumstances.",
-      "2": "After she has dropped at least 4 <strong>White Stones</strong> in, she will trigger the <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>. If the opponent is affected by <strong>Black Stone</strong>, this attack will deal increased DMG.",
+      "2": "After she has dropped at least 4 <strong>White Stones</strong> in, she will consume 4 <strong>White Stones</strong> to trigger the <strong>Capture</strong> attack, dealing <cryo>AoE Cryo DMG</cryo>. If the opponent is affected by <strong>Black Stone</strong>, this attack will deal increased DMG.",
       "3": "Only 1 <strong>Game Board</strong> created by Qingping herself can exist at any one time."
     }
   }

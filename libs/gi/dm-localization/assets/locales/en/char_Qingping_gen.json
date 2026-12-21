@@ -67,13 +67,13 @@
   "skill": {
     "name": "Battle for the Throne",
     "description": {
-      "0": "Carves a pattern of nineteen rows and columns along the ground, dealing <cryo>AoE Cryo DMG</cryo>, designating the nearby area as a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>."
+      "0": "Carves a pattern of nineteen rows and columns along the ground, dealing <cryo>AoE Cryo DMG</cryo>, designating the nearby area as a <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip></tooltip>"
     },
     "skillParams": {
       "0": "Skill DMG",
       "1": "Capture DMG",
-      "2": "Black Stone DMG Bonus",
-      "3": "White Stone Drop Interval (Active Character)",
+      "2": "Blackstone DMG Bonus",
+      "3": "White Stone Drop Interval (On-Field)",
       "4": "White Stone Drop Interval (Off-Field)",
       "5": "Duration",
       "6": "CD",
@@ -173,7 +173,7 @@
         " CRIT Rate increased by 4%.",
         " Energy Recharge increased by 4%."
       ],
-      "2": "Each of the 3 types have a maximum of 4 stacks. A buff that has already reached 4 stacks cannot be gained on <strong>White Stone</strong> drop."
+      "2": "Each of the 3 types have a maximum of 4 stacks. A buff that has already reached the maximum stacks cannot be gained on <strong>White Stone</strong> drop."
     }
   },
   "passive2": {
@@ -191,7 +191,7 @@
   "lockedPassive": {
     "name": "Enlightenment: Counsel",
     "description": {
-      "0": "After completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an <strong>Enlightened: Profound Yin</strong> character.",
+      "0": "After completing <strong>\"Annals of Enlightenment: Seeking a Match,\"</strong> Qingping will be considered an <strong>Enlightened: Profound Yin</strong> character.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Ascension Talent <strong>Subtle Foresight</strong>'s various buffs now have a maximum of 6 stacks each.",
       "3": "<br/>",
@@ -235,7 +235,7 @@
     "name": "Facts and Fabrications",
     "description": {
       "0": "The Ascension Talent <strong>Subtle Foresight</strong> is enhanced: All buffs now perform at 150% of their original effect.",
-      "1": "You must first unlock the Ascension Talent <strong>Subtle Foresight</strong>."
+      "1": "You must first unlock the Ascension Talent Subtle Foresight."
     }
   }
 }

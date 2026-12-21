@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "각성·서화",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>리월 패시브 계약</strong></tooltip>: 강공격이 기존의 240%에 해당하는 피해를 준다.",
-      "1": "또한, 보유한 단화인이 최대치에 도달하면 연비가 <strong>인장 논정</strong> 효과를 획득한다: 다음 강공격으로 피해를 주면 불 원소 피해 보너스를 20% 획득한다.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: 불 원소 피해 보너스를 30% 획득한다"
+      "0": "<strong>「각성 비전록·안개 걷어내기」</strong> 완료 후, 연비는 <strong>각성·양기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 강공격이 기존의 240%에 해당하는 피해를 준다. 또한, 보유한 단화인이 최대치에 도달하면 연비가 <strong>인장 논정</strong> 효과를 획득한다: 다음 강공격으로 주는 피해가 <pyro>불 원소 피해 보너스</pyro>를 20% 획득한다.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: <pyro>불 원소 피해 보너스</pyro>를 30% 획득한다"
     }
   },
   "constellation1": {

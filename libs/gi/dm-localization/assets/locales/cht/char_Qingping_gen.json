@@ -2,7 +2,7 @@
   "name": "青枰",
   "title": "",
   "description": "",
-  "constellationName": "",
+  "constellationName": "木野狐座",
   "auto": {
     "name": "爭先",
     "fields": {
@@ -45,14 +45,14 @@
   "skill": {
     "name": "逐鹿合戰",
     "description": {
-      "0": "在地面刻下縱橫十九路的紋路，造成<cryo>冰元素範圍傷害</cryo>，並將附近的區域劃定為<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>。"
+      "0": "在地面刻下縱橫十九路的紋路，造成<cryo>冰元素範圍傷害</cryo>，並將附近的區域劃定為<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>。<tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "技能傷害",
-      "1": "提氣傷害",
+      "1": "提子傷害",
       "2": "黑子傷害增加",
-      "3": "出戰角色落白子間隔",
-      "4": "後臺角色落白子間隔",
+      "3": "白子落子間隔（場上）",
+      "4": "白子落子間隔（後臺）",
       "5": "持續時間",
       "6": "冷卻時間",
       "7": "",
@@ -103,23 +103,23 @@
     "description": {
       "0": "青枰落下<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>時，將隨機獲得以下三種增益效果之一，持續至<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>結束：",
       "1": [
-        "造成的傷害提升4%；",
-        "暴擊率提升4%；",
+        "造成的傷害提升4%。",
+        "暴擊率提升4%。",
         "元素充能效率提升4%。"
       ],
-      "2": "上述三種增益效果分別至多疊加4層；每次落下<strong>白子</strong>時，不會獲得已疊加至4層的增益效果。"
+      "2": "上述三種增益效果分別至多疊加4層。每次落下<strong>白子</strong>時，不會獲得已疊加至上限的增益效果。"
     }
   },
   "passive2": {
     "name": "擊蒙",
     "description": {
-      "0": "施放元素爆發<strong>鳳翼勢</strong>後，下一次觸發<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果時，將提升本次攻擊造成的傷害，提升至相當於青枰攻擊力的444%。"
+      "0": "施放元素爆發<strong>鳳翼勢</strong>後，下一次觸發<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果時，將提升本次攻擊造成的傷害，提升值相當於青枰攻擊力的444%。"
     }
   },
   "passive3": {
     "name": "弈旨",
     "description": {
-      "0": "合成角色天賦素材時，有10%機率獲得2倍產出。"
+      "0": "合成角色天賦素材時，有10%機率獲得兩倍產出。"
     }
   },
   "lockedPassive": {
@@ -169,7 +169,7 @@
     "name": "虛實",
     "description": {
       "0": "突破天賦<strong>知幾</strong>獲得強化：所有增益效果改為原本的150%。",
-      "1": "需要解鎖突破天賦<strong>知幾</strong>。"
+      "1": "需要解鎖突破天賦「知幾」。"
     }
   }
 }

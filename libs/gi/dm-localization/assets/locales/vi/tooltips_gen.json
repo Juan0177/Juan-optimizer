@@ -740,7 +740,7 @@
   "11420002": {
     "name": "Đại Hợp Nghi",
     "description": {
-      "0": "Khi nhân vật <strong>Hiển Dương</strong> hoặc <strong>Động Âm</strong> thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, nếu trong X giây trước đó, một nhân vật khác sở hữu đặc tính Khải Huyền tương phản cũng đã thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, thì các nhân vật trong đội sẽ nhận hiệu ứng <strong>Đại Hợp Nghi</strong> kéo dài 30s, giúp một số kỹ năng và thiên phú được cường hóa thêm. Hiệu ứng này mỗi 18s tối đa kích hoạt một lần."
+      "0": "Khi nhân vật <strong>Hiển Dương</strong> hoặc <strong>Động Âm</strong> thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, nếu trong 8s trước đó, một nhân vật khác sở hữu đặc tính Khải Huyền tương phản cũng đã thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, thì các nhân vật trong đội sẽ nhận hiệu ứng <strong>Đại Hợp Nghi</strong> kéo dài 30s, giúp một số kỹ năng và thiên phú được cường hóa thêm. Hiệu ứng này mỗi 18s tối đa kích hoạt một lần."
     }
   },
   "11420003": {
@@ -782,8 +782,8 @@
   "11440002": {
     "name": "Quân Đen",
     "description": {
-      "0": "Hiệu ứng đặc biệt mà Qingping áp dụng lên kẻ địch khi chúng bước vào <strong>Bàn Cờ</strong>.",
-      "1": "Khi đòn tấn công của <strong>Ăn Quân</strong> đánh trúng kẻ địch đang chịu ảnh hưởng của hiệu ứng này, sẽ loại bỏ Quân Đen và tăng sát thương của đòn đánh đó. Trong mỗi lần <strong>Bàn Cờ</strong> duy trì, mỗi kẻ địch chỉ nhận được hiệu ứng <strong>Quân Đen</strong> tối đa một lần."
+      "0": "Hiệu quả đặc biệt mà Qingping áp dụng lên kẻ địch khi chúng tiến vào <strong>Bàn Cờ</strong>.",
+      "1": "Khi đòn tấn công <strong>Ăn Quân</strong> đánh trúng kẻ địch đang chịu ảnh hưởng bởi hiệu quả này, sẽ loại bỏ Quân Đen và tăng sát thương của đòn tấn công lần này. Trong mỗi lần duy trì <strong>Bàn Cờ</strong>, mỗi kẻ địch tối đa chỉ nhận một lần hiệu quả <strong>Quân Đen</strong>."
     }
   },
   "11440003": {

@@ -58,9 +58,9 @@
       "0": "Fähigkeits-SCH",
       "1": "Dauer des Landschaftsfelds",
       "2": "Bonus für Standardangriffe, heftige Schläge und Angriffe aus dem Fall",
-      "3": "Bonus für Elementarfähigkeiten und Spezialfähigkeiten bei Inaktivität",
+      "3": "Bonus für Elementarfähigkeiten oder Spezialfähigkeiten bei Inaktivität",
       "4": "Obergrenze des Reinigungs-ANG",
-      "5": "Intervall für das Generieren von Weißbruch",
+      "5": "Intervall für das Generieren von Gestaltwandler",
       "6": "Abklingzeit",
       "7": "",
       "8": "",
@@ -90,10 +90,10 @@
     },
     "skillParams": {
       "0": "Fähigkeits-SCH",
-      "1": "In aktiver Szene ausgelöster Schaden von Typ 1",
-      "2": "In inaktiver Szene ausgelöster Schaden von Typ 2",
-      "3": "In Pingmo-Szene ausgelöster Schaden von Typ 3",
-      "4": "Generierungsintervall der Musikszene unter dem Baum",
+      "1": "SCH durch Seelotus",
+      "2": "SCH durch Bergpavillon",
+      "3": "SCH durch „Zither unter einem Baum“",
+      "4": "Generierungsintervall von „Zither unter einem Baum“",
       "5": "Abklingzeit",
       "6": "Elementarenergie",
       "7": "",
@@ -132,12 +132,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Schutz vor Unheil",
+    "name": "Erleuchtung – Schutz vor Unheil",
     "description": {
-      "0": "Nach Abschluss des Auftrags „“ zählt Pingmo gleichzeitig als <strong>Xianyang</strong>- und als <strong>Dongyin</strong>-Figur.",
+      "0": "Nach Abschluss des Auftrags „Annalen der Erleuchtung – Wellenjagd“ zählt Pingmo gleichzeitig als <strong>Xianyang</strong>- und als <strong>Dongyin</strong>-Figur.",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Kleine Harmonie</tooltip></strong>: Verleiht, wenn Pingmo <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> erhält, zudem allen anderen Qixuan-Truppenmitgliedern gleich viele Stapelungen <strong>Reinigung</strong>.",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Große Harmonie</tooltip></strong>: Erhöht den ANG von Pingmo und allen anderen Qixuan-Truppenmitgliedern um 30 %."
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Einklang</tooltip></strong>: Verleiht, wenn Pingmo <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> erhält, zudem allen anderen erleuchteten Truppenmitgliedern gleich viele Stapelungen <strong>Reinigung</strong>.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Großer Einklang</tooltip></strong>: Erhöht den ANG von Pingmo und allen anderen erleuchteten Truppenmitgliedern um 30 %."
     }
   },
   "constellation1": {
@@ -152,7 +152,7 @@
     "name": "In tiefer Besinnung, um die Sterne zu überqueren",
     "description": {
       "0": "Ändert den Schadenserhöhungseffekt von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> auf 150 % des ursprünglichen Werts.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht, wenn Pingmo <strong>Reinigung</strong> erhält, zudem allen anderen Figuren in der Truppe (anstatt nur Qixuan-Figuren) gleich viele Stapelungen <strong>Reinigung</strong>."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht, wenn Pingmo <strong>Reinigung</strong> erhält, zudem allen anderen Figuren in der Truppe (anstatt nur erleuchteter Figuren) gleich viele Stapelungen <strong>Reinigung</strong>."
     }
   },
   "constellation3": {

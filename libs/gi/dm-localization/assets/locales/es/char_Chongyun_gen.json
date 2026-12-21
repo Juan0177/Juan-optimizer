@@ -125,10 +125,12 @@
   "lockedPassive": {
     "name": "Iluminación: Superación del equilibrio",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Mientras esté activo el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, cuando Chongyun golpee a un enemigo con un Ataque Normal o Ataque Cargado, se invocará un <strong>filo espiritual</strong> que realizará un ataque coordinado contra los enemigos cercanos para infligir adicionalmente un 40% del daño de la explosión Cryo de su Habilidad Elemental <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>. Este efecto puede ocurrir una vez cada 3 s, y será necesario desbloquear el talento de ascensión <strong>Hoja cazaescarcha</strong> primero.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "Mientras el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, esté activo, el daño de la Habilidad Elemental de Chongyun aumentará en un 100%."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Interrogando lo inusual»</strong>, Chongyun se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Mientras esté activo el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, cuando Chongyun golpee a un enemigo con un Ataque Normal o Ataque Cargado, se invocará un <strong>filo espiritual</strong> que realizará un ataque coordinado contra los enemigos cercanos para infligir adicionalmente un 40% del <cryo>Daño Cryo en el AdE</cryo> de la explosión Cryo de su Habilidad Elemental <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>. Este efecto puede ocurrir una vez cada 3 s, y será necesario desbloquear el talento de ascensión <strong>Hoja cazaescarcha</strong> primero.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "Mientras el campo de condensación de la Habilidad Elemental, <strong>Filo espiritual: Estratos de escarcha Chonghua</strong>, esté activo, el daño de la Habilidad Elemental de Chongyun aumentará en un 100%."
     }
   },
   "constellation1": {
