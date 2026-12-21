@@ -2987,11 +2987,17 @@ function RunProgress({
             : 'pending') as RunMemberState,
   }))
   const rate = status.testedPerSecond
-  useTitlePrefix(
-    step
-      ? `⏳ ${step.alternatives ? t('teamOpt.run.alternatives', 'Next best builds') : t('teamOpt.run.round', { defaultValue: 'Round {{round}}', round: step.round })}`
-      : '⏳'
-  )
+  const phase = !step
+    ? undefined
+    : step.alternatives
+      ? t('teamOpt.run.alternatives', 'Next best builds')
+      : step.setSwap
+        ? t('teamOpt.run.setSwaps', 'Set swaps')
+        : t('teamOpt.run.round', {
+            defaultValue: 'Round {{round}}',
+            round: step.round,
+          })
+  useTitlePrefix(phase ? `⏳ ${phase}` : '⏳')
   return (
     <>
       {/* the searched member's colour, glowing in from the bar's edge */}
@@ -3027,12 +3033,7 @@ function RunProgress({
       >
         {step ? (
           <Box component="span" sx={{ fontWeight: 600 }}>
-            {step.alternatives
-              ? t('teamOpt.run.alternatives', 'Next best builds')
-              : t('teamOpt.run.round', {
-                  defaultValue: 'Round {{round}}',
-                  round: step.round,
-                })}
+            {phase}
             {' · '}
             <CharacterName characterKey={step.characterKey} gender={gender} /> (
             {step.step}/{step.steps})
@@ -3125,11 +3126,14 @@ const compactRate = new Intl.NumberFormat(undefined, {
  * search's share of its combinations), never going back within a round; the members done in it
  */
 function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
-  const kept = useRef({ round: 0, fraction: 0, done: [] as CharacterKey[] })
+  const kept = useRef({ key: '', fraction: 0, done: [] as CharacterKey[] })
   if (!step) return kept.current
-  const round = step.alternatives ? -1 : step.round
-  if (kept.current.round !== round)
-    kept.current = { round, fraction: 0, done: [] }
+  const key = step.alternatives
+    ? 'alt'
+    : step.setSwap
+      ? `swap:${step.round}`
+      : `round:${step.round}`
+  if (kept.current.key !== key) kept.current = { key, fraction: 0, done: [] }
   const total = Number.isFinite(status.total) ? status.total : status.upper
   const search =
     total && total > 0

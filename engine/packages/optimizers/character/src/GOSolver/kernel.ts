@@ -30,6 +30,8 @@ export type KernelData = {
    * (`R[l][2k]`) and maximum (`R[l][2k+1]`)
    */
   R: Float64Array[]
+  /** Optional tighter ranges for consecutive groups of last-slot rows. */
+  blocks?: Float64Array[]
 }
 
 export type KernelPlot = {
@@ -101,17 +103,24 @@ export function newKernelState(topN: number, thr: number): KernelState {
   }
 }
 
-const kernelCache = new Map<string, Kernel>()
+// Floors change with every incumbent. Keep them out of the generated source.
+type SearchLoop = (
+  data: KernelData,
+  state: KernelState,
+  mins: readonly number[]
+) => void
+const kernelCache = new Map<string, SearchLoop>()
 /** Compile (or reuse) the kernel for `spec` */
 export function compileKernel(spec: KernelSpec): Kernel {
   const src = kernelSource(spec)
   let kernel = kernelCache.get(src)
   if (!kernel) {
     if (kernelCache.size >= 64) kernelCache.clear()
-    kernel = new Function(src)() as Kernel
+    kernel = new Function(src)() as SearchLoop
     kernelCache.set(src, kernel)
   }
-  return kernel
+  const mins = spec.mins.slice()
+  return (data, state) => kernel(data, state, mins)
 }
 
 // Same as `res` in `gi/wr` optimization.ts
@@ -176,15 +185,45 @@ const columnOf = (column: Map<string, number>) => (key: string) => {
   return c
 }
 
+const LAST_BLOCK = 6
+
+/** Keep the original order, including ties, while tightening bounds on long inner loops. */
+export function lastSlotRanges(
+  rows: Float64Array,
+  count: number,
+  width: number
+) {
+  if (count < 2 * LAST_BLOCK) return undefined
+  const blocks: Float64Array[] = []
+  for (let first = 0; first < count; first += LAST_BLOCK) {
+    const range = new Float64Array(2 * width)
+    const end = Math.min(first + LAST_BLOCK, count)
+    for (let k = 0; k < width; k++) {
+      let lo = rows[first * width + k],
+        hi = lo
+      for (let j = first + 1; j < end; j++) {
+        const v = rows[j * width + k]
+        lo = Math.min(lo, v)
+        hi = Math.max(hi, v)
+      }
+      range[2 * k] = lo
+      range[2 * k + 1] = hi
+    }
+    blocks.push(range)
+  }
+  return blocks
+}
+
 const SKIP_COUNT = ['c1', 'c2', 'c3', 'c4']
 
-function kernelHead({ boundLevels, plot }: KernelSpec) {
+function kernelHead({ boundLevels, plot }: KernelSpec, blocked: boolean) {
   const out = [
-    'return function kernel(D,S){',
+    'return function kernel(D,S,M){',
     'const A0=D.A[0],A1=D.A[1],A2=D.A[2],A3=D.A[3],A4=D.A[4];',
     'const n0=D.n[0],n1=D.n[1],n2=D.n[2],n3=D.n[3],n4=D.n[4];',
     'const c1=n1*n2*n3*n4,c2=n2*n3*n4,c3=n3*n4,c4=n4;',
   ]
+  if (blocked) out.push('const groups=D.blocks,groupCount=groups?.length??0;')
   if (boundLevels.length)
     out.push('const R0=D.R[0],R1=D.R[1],R2=D.R[2],R3=D.R[3];')
   out.push(
@@ -215,27 +254,42 @@ function kernelLeafTail(plot: boolean, plotValue: string, plotCode: string) {
   return out
 }
 
-const KERNEL_END =
+const kernelEnd = (blocked: boolean) =>
+  (blocked ? '}' : '') +
   '}}}}}\nS.thr=thr;S.tested+=tested;S.failed+=failed;S.skipped+=skipped;}'
+
+// Block -1 checks the whole slot first, so a failed bound skips all its groups.
+const blockHead = `for(let block=-1;block<groupCount;block++){
+const R3=block<0?D.R[3]:groups[block],start=block<0?0:block*${LAST_BLOCK},end=block<0?n4:Math.min(start+${LAST_BLOCK},n4);`
+const blockLeaf = 'if(block<0 && groupCount)continue;'
+
+function loopHead(l: number, K: number, blocked: boolean) {
+  const from = blocked && l === 4 ? 'start' : '0'
+  const to = blocked && l === 4 ? 'end' : `n${l}`
+  return `for(let i${l}=${from};i${l}<${to};i${l}++){const o${l}=i${l}*${K};`
+}
 
 /** The kernel as one function, its stat sums in local variables */
 function wholeKernelSource(spec: KernelSpec): string {
   const { mins, plot, column, K, boundTarget, boundLevels } = spec
   const { nCons, bounded, evaluated } = kernelGroups(spec)
+  const blocked = boundLevels.includes(3) && boundTarget && !plot
   const col = columnOf(column)
   const ks = [...Array(K).keys()]
-  const out = kernelHead(spec)
+  const out = kernelHead(spec, blocked)
   out.push(ks.map((k) => `const b${k}=D.base[${k}];`).join(''))
   const prev = (l: number, k: number) => (l === 0 ? `b${k}` : `p${l - 1}_${k}`)
 
   for (let l = 0; l < 5; l++) {
-    out.push(`for(let i${l}=0;i${l}<n${l};i${l}++){const o${l}=i${l}*${K};`)
+    if (blocked && l === 4) out.push(blockLeaf)
+    out.push(loopHead(l, K, blocked))
     if (l < 4) {
       out.push(
         ks
           .map((k) => `const p${l}_${k}=${prev(l, k)}+A${l}[o${l}+${k}];`)
           .join('')
       )
+      if (blocked && l === 3) out.push(blockHead)
       if (boundLevels.includes(l) && (nCons || boundTarget)) {
         const iv = emitInterval(
           bounded(boundTarget),
@@ -253,7 +307,14 @@ function wholeKernelSource(spec: KernelSpec): string {
         const codes = liveLines(iv.lines, his).map(joined)
         out.push(
           '{',
-          ...boundChecks(codes, (g) => his[g][0], mins, l, boundTarget),
+          ...boundChecks(
+            codes,
+            (g) => his[g][0],
+            mins,
+            l,
+            boundTarget,
+            blocked
+          ),
           '}'
         )
       }
@@ -265,7 +326,7 @@ function wholeKernelSource(spec: KernelSpec): string {
       out.push(...leafChecks(codes, (g) => pe.outs[g][0], mins, plot))
     }
   }
-  out.push(KERNEL_END)
+  out.push(kernelEnd(blocked))
   return ['"use strict";', RES, ...out].join('\n')
 }
 
@@ -275,21 +336,18 @@ function boundChecks(
   hi: (group: number) => string,
   mins: number[],
   l: number,
-  boundTarget: boolean
+  boundTarget: boolean,
+  blocked: boolean
 ) {
+  const skip =
+    blocked && l === 3
+      ? 'skipped+=end-start;if(block<0)break;continue'
+      : `skipped+=${SKIP_COUNT[l]};continue`
   const out: string[] = []
   // NaN bounds never prune
-  mins.forEach((min, i) =>
-    out.push(
-      codes[i],
-      `if(${hi(i)}<${lit(min)}){skipped+=${SKIP_COUNT[l]};continue}`
-    )
-  )
+  mins.forEach((_, i) => out.push(codes[i], `if(${hi(i)}<M[${i}]){${skip}}`))
   if (boundTarget)
-    out.push(
-      codes[mins.length],
-      `if(${hi(mins.length)}<=thr){skipped+=${SKIP_COUNT[l]};continue}`
-    )
+    out.push(codes[mins.length], `if(${hi(mins.length)}<=thr){${skip}}`)
   return out
 }
 
@@ -302,8 +360,8 @@ function leafChecks(
 ) {
   const out: string[] = []
   // `!(c>=m)` so that NaN fails, like `min.every((m, i) => m <= result[i])` did
-  mins.forEach((min, i) =>
-    out.push(codes[i], `if(!(${value(i)}>=${lit(min)})){failed++;continue}`)
+  mins.forEach((_, i) =>
+    out.push(codes[i], `if(!(${value(i)}>=M[${i}])){failed++;continue}`)
   )
   const n = mins.length
   out.push(codes[n], `const v=${value(n)};`)
@@ -325,10 +383,11 @@ function splitKernelSource(
 ) {
   const { mins, plot, column, K, boundTarget, boundLevels } = spec
   const { nCons, bounded, evaluated } = kernelGroups(spec)
+  const blocked = boundLevels.includes(3) && boundTarget && !plot
   const col = columnOf(column)
   const slots = new Map<string, number>()
   const functions: string[] = []
-  const out = kernelHead(spec)
+  const out = kernelHead(spec, blocked)
   out.push('const B=D.base;')
   /** Each group's code in the kernel: an inline group defines the stat values it reads first */
   const segments = (
@@ -349,9 +408,11 @@ function splitKernelSource(
 
   for (let l = 0; l < 5; l++) {
     const sums = l === 0 ? 'B' : `P${l - 1}`
-    out.push(`for(let i${l}=0;i${l}<n${l};i${l}++){const o${l}=i${l}*${K};`)
+    if (blocked && l === 4) out.push(blockLeaf)
+    out.push(loopHead(l, K, blocked))
     if (l < 4) {
       out.push(`for(let k=0;k<${K};k++)P${l}[k]=${sums}[k]+A${l}[o${l}+k];`)
+      if (blocked && l === 3) out.push(blockHead)
       if (boundLevels.includes(l) && (nCons || boundTarget)) {
         const inputs = new Map<string, string>()
         for (let k = 0; k < K; k++) {
@@ -386,7 +447,8 @@ function splitKernelSource(
             (g) => parts.value(his[g][0]),
             mins,
             l,
-            boundTarget
+            boundTarget,
+            blocked
           ),
           '}'
         )
@@ -416,7 +478,7 @@ function splitKernelSource(
       )
     }
   }
-  out.push(KERNEL_END)
+  out.push(kernelEnd(blocked))
   const source = [
     '"use strict";',
     RES,

@@ -4,6 +4,22 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.108.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.108.0) (2026-12-21)
+
+### Improved
+
+- KQM runs finish sooner (about 10% with Great or Top artifacts), and Team optimize searches do less repeated work, with the same builds.
+- Adding or editing a weapon from Team optimize's weapon list is much snappier: the page behind it no longer redraws on every change.
+- A weapon added from the weapon list is ticked straight away (1–3★ and low-level ones too), and the list scrolls to it and lights it up.
+- Saving anything is lighter across the site: pages no longer redraw for changes that don't concern them.
+
+### Fixed
+
+- Quick search no longer comes up empty when only a few pieces meet the set or stat requirements together: it tries the whole inventory instead.
+- Optimize keeps artifacts that matter for a requirement with an upper limit or a penalty, where a bigger stat isn't always better.
+- KQM Custom keeps the main stats that leave room for the substat rolls you set.
+- KQM compares where the five-star piece sits in builds with a four-star set, which can find more CRIT Rate.
+
 ## [v1.107.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.1) (2026-12-21)
 
 ### Improved

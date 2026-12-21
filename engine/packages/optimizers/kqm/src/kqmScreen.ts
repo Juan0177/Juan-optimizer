@@ -355,8 +355,15 @@ export function createProblemScreener(
     return { score: res.score, erGap: res.erGap, crCapped }
   }
 
+  // Within one screen only counts read by this problem and the rarity mix can change a score.
+  const scores = new Map<string, KqmScore>()
   return (sets: KqmSets): KqmScore => {
     const four = kqmRarity(sets, mainValues).four
+    let key = String(four)
+    for (const [set, count] of Object.entries(sets))
+      if (count && problem.columnOf(set) >= 0) key += `|${set}:${count}`
+    const known = scores.get(key)
+    if (known) return known
     let bestMains = current.mains
     let best = evalWithMains(sets, bestMains)
     if (
@@ -391,6 +398,7 @@ export function createProblemScreener(
       const alt = evalWithMains(sets, { ...bestMains, circlet: 'critDMG_' })
       if (betterScore(alt.score, best.score)) best = alt
     }
+    scores.set(key, best.score)
     return best.score
   }
 }

@@ -29,7 +29,7 @@ import { precompute } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
 import { meetsSetRules } from '../setRules'
-import type { TeamOptResult, TeamOptSolver } from '../solveTypes'
+import type { TeamOptResult, TeamOptSolver, TeamOptStep } from '../solveTypes'
 import { optimizeAndCheck } from './teamOptCertificate'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
@@ -155,7 +155,11 @@ const teamOpt: TeamOpt = {
   fullSearch: true,
 }
 
-async function run(noblesseOn: CharacterKey, gladiatorsOn: CharacterKey) {
+async function run(
+  noblesseOn: CharacterKey,
+  gladiatorsOn: CharacterKey,
+  onStep?: (step: TeamOptStep) => void
+) {
   const { database, teamId } = setup(noblesseOn, gladiatorsOn)
   const result = (await optimizeAndCheck({
     database,
@@ -164,6 +168,7 @@ async function run(noblesseOn: CharacterKey, gladiatorsOn: CharacterKey) {
     teamOpt,
     solve: bruteForce,
     skipRankings: true,
+    onStep,
   })) as TeamOptResult
   /** Its pieces of `setKey` */
   const piecesOf = (characterKey: CharacterKey, setKey: ArtifactSetKey) =>
@@ -174,8 +179,9 @@ async function run(noblesseOn: CharacterKey, gladiatorsOn: CharacterKey) {
 }
 
 describe('a set swap between two members (Full search)', () => {
-  it('puts Gladiator’s on Ayaka and Noblesse on Shenhe, whoever wore which', async () => {
-    const swapped = await run(ayaka, shenhe)
+  it('puts Gladiator’s on Ayaka and Noblesse on Shenhe, whoever wore which, without restarting rounds', async () => {
+    const steps: TeamOptStep[] = []
+    const swapped = await run(ayaka, shenhe, (step) => steps.push(step))
     const direct = await run(shenhe, ayaka)
     // (the flowers are alike: either one with the 4 other pieces of a set)
     for (const { piecesOf } of [swapped, direct]) {
@@ -186,5 +192,19 @@ describe('a set swap between two members (Full search)', () => {
     expect(swapped.result.after.total).toBeGreaterThan(
       swapped.result.before.total * 1.01
     )
+    // Rounds must never restart back to 1 when set swaps run, and symmetric swaps deduplicate.
+    expect(steps.length).toBeGreaterThan(0)
+    let maxSeen = 0
+    for (const step of steps) {
+      expect(step.round).toBeGreaterThanOrEqual(maxSeen)
+      expect(step.maxRounds).toBeGreaterThanOrEqual(step.round)
+      maxSeen = step.round
+    }
+    expect(swapped.result.rounds).toBe(maxSeen)
+    const setSwapRounds = new Set(
+      steps.filter((s) => s.setSwap && !s.exchange).map((s) => s.round)
+    )
+    // Probing runs on the settled round; deduplicated swap settles in 1 extra round (not 2 starts).
+    expect(setSwapRounds.size).toBe(2)
   }, 120_000)
 })

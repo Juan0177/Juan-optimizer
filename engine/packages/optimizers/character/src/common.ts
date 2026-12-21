@@ -9,6 +9,7 @@ import type { OptNode } from '@genshin-optimizer/gi/wr'
 import {
   constant,
   dynRead,
+  forEachNodes,
   mapFormulas,
   max,
   min,
@@ -16,6 +17,7 @@ import {
   sum,
   threshold,
 } from '@genshin-optimizer/gi/wr'
+import { statDirections } from './dominance.js'
 import {
   addArtRange,
   affineEvaluator,
@@ -61,7 +63,7 @@ export function pruneAll(
   while (Object.values(should).some((x) => x) && count++ < 20) {
     if (should.pruneOrder) {
       delete should.pruneOrder
-      const newArts = pruneOrder(arts, numTop, exclusion)
+      const newArts = pruneOrder(nodes, arts, numTop, exclusion)
       if (arts !== newArts) {
         arts = newArts
         should = { ...should, ...notOff(deps.pruneOrder) }
@@ -456,22 +458,16 @@ function reaffine(
  * at some plot value matters, not only the overall top builds).
  */
 function pruneOrder(
+  nodes: OptNode[],
   arts: ArtifactsBySlot,
   numTop: number,
   exclusion: ArtSetExclusion
 ): ArtifactsBySlot {
   if (!Number.isFinite(numTop)) return arts
   let progress = false
-  /**
-   * Note:
-   * This function assumes that every base (reaffined) stats are monotonically increasing. That is, artifacts
-   * with higher stats are better. This remains true as long as the main and substats are in increasing. Set
-   * effects that decrease enemy resistance (which is monotonically decreasing) does not violate this assumption
-   * as set effects are not handled here.
-   */
+  const columns = statDirections(nodes, arts)
   // (a shape rule: a piece switched to another set may change the build's shape)
-  const allowRainbow = !exclusion.rainbow?.length && !exclusion.twoTwo?.length,
-    keys = Object.keys(arts.base)
+  const allowRainbow = !exclusion.rainbow?.length && !exclusion.twoTwo?.length
   const noSwitchIn = new Set(
     Object.entries(exclusion)
       .filter(([_, v]) => v.length)
@@ -484,11 +480,14 @@ function pruneOrder(
   )
   const values = objKeyMap(allArtifactSlotKeys, (slot) => {
     const list = arts.values[slot]
-    const stats = list.map((art) => keys.map((k) => art.values[k] ?? 0))
+    const stats = list.map((art) =>
+      columns.map(([k, sign]) => sign * (art.values[k] ?? 0))
+    )
     const newList = list.filter((art, a) => {
       let count = 0
       const mine = stats[a]
       return list.every((other, o) => {
+        if (o === a) return true
         const theirs = stats[o]
         // every stat at least as high (NaN: not), and one of them higher
         let otherBetterEqual = true,
@@ -500,14 +499,14 @@ function pruneOrder(
           }
           if (theirs[k] > mine[k]) otherMaybeBetter = true
         }
-        const otherBetter =
-          otherBetterEqual && (otherMaybeBetter || other.id > art.id)
+        if (!otherBetterEqual || (!otherMaybeBetter && other.id <= art.id))
+          return true
         const canSwitch =
           (allowRainbow &&
             !noSwitchIn.has(other.set!) &&
             !noSwitchOut.has(art.set!)) ||
           art.set === other.set
-        if (otherBetter && canSwitch) count++
+        if (canSwitch) count++
         return count < numTop
       })
     })
@@ -541,6 +540,11 @@ export function pruneArtRange(
   )
   const wrap = { arts }
   const rangesOf = nodeRangeEvaluator(activeNodes)
+  const activeKeys = new Set<string>()
+  forEachNodes(activeNodes, (node) => {
+    if (node.operation === 'read') activeKeys.add(node.path[1])
+  })
+  const keys = [...activeKeys]
   while (true) {
     const artRanges = objKeyMap(allArtifactSlotKeys, (slot) =>
       computeArtRange(wrap.arts.values[slot])
@@ -555,9 +559,19 @@ export function pruneArtRange(
 
     let progress = false
     const values = objKeyMap(allArtifactSlotKeys, (slot) => {
+      // Only the active formulas' columns vary between pieces. Reuse the range objects.
+      const rest = keys.map(
+        (k) => otherArtRanges[slot][k] ?? { min: 0, max: 0 }
+      )
+      const ranges = keys.map(() => ({ min: 0, max: 0 }))
+      const read = Object.fromEntries(keys.map((k, i) => [k, ranges[i]]))
       const result = wrap.arts.values[slot].filter((art) => {
-        const read = addArtRange([computeArtRange([art]), otherArtRanges[slot]])
-        return rangesOf(read).every((range, i) => range.max >= activeMins[i])
+        for (let j = 0; j < keys.length; j++) {
+          const v = art.values[keys[j]] ?? 0
+          ranges[j].min = v + rest[j].min
+          ranges[j].max = v + rest[j].max
+        }
+        return rangesOf(read).every((range, i) => !(range.max < activeMins[i]))
       })
       if (result.length !== wrap.arts.values[slot].length) progress = true
       return result

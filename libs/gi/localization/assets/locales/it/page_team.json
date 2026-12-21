@@ -1880,6 +1880,7 @@
       "searching": "ricerca tra {{total}} build",
       "setRulesUnmet": "Nessuna build della squadra rispetta i set ammessi di",
       "setRulesUnmetWhy": "Anche con i pezzi degli altri membri, nessuna build dei manufatti che possono usare rispetta i set ammessi nella loro scheda Ottimizza (Requisiti → Set di manufatti), con le loro statistiche principali e le impostazioni dell'inventario. Ammetti più set o libera pezzi dei set di cui hanno bisogno.",
+      "setSwaps": "Scambi di set",
       "setup": "preparazione della ricerca",
       "summary": "{{count}} di {{total}} membri ottimizzati",
       "toOptimize": "{{count}} di {{total}} da ottimizzare",

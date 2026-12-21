@@ -44,9 +44,16 @@ export function distinctMains(
   const seen = new Set<string>()
   return mains.filter((m) => {
     const keys = [m.sands, m.goblet, m.circlet].map((k) =>
-      problem.scales.has(k) || tier?.own?.[k as SubstatKey] ? k : '-'
+      problem.scales.has(k) ||
+      tier?.own?.[k as SubstatKey] ||
+      tier?.limits?.[k as SubstatKey]
+        ? k
+        : '-'
     )
-    const id = (alike ? keys.sort() : keys).join('+')
+    // A fixed five-star off-piece cannot trade places with a four-star piece.
+    const id = m.off
+      ? `${m.off}:${keys.join('+')}`
+      : (alike ? keys.sort() : keys).join('+')
     if (seen.has(id)) return false
     seen.add(id)
     return true
