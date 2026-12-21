@@ -1041,7 +1041,8 @@ function RotationSearchDialog({
   return (
     <ModalWrapper
       open
-      onClose={onClose}
+      // (a click beside it doesn't close it: Escape and its close button do)
+      onClose={(_, reason) => reason !== 'backdropClick' && onClose()}
       containerProps={{ maxWidth: 'md' }}
       aria-label={t('teamOpt.search.rotations', 'Search rotations')}
     >
