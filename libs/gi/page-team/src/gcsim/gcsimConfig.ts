@@ -1,9 +1,11 @@
 import { toDecimal } from '@genshin-optimizer/common/util'
+import { gcsimCharacterName } from '@genshin-optimizer/engine/sim'
 import type {
   ArtifactRarity,
   ArtifactSetKey,
   AscensionKey,
   CharacterKey,
+  GenderKey,
   MainStatKey,
   SubstatKey,
   WeaponKey,
@@ -172,10 +174,14 @@ const GCSIM_SET: Partial<Record<ArtifactSetKey, string>> = {
 
 /**
  * A member's lines of a gcsim config: character, weapon, sets, main stats, substats. `startHp`: their
- * HP at the start in % (gcsim's start_hp%, whole numbers 1–100)
+ * HP at the start in % (gcsim's start_hp%, whole numbers 1–100); `gender`: a Traveler's, for its name
  */
-export function gcsimBuildText(build: GcsimBuild, startHp?: number): string {
-  const name = build.characterKey.toLowerCase()
+export function gcsimBuildText(
+  build: GcsimBuild,
+  startHp?: number,
+  gender?: GenderKey
+): string {
+  const name = gcsimCharacterName(build.characterKey, gender)
   const { level, ascension, constellation, talent } = build.character
   const hp =
     startHp === undefined
@@ -214,8 +220,11 @@ export function firstExportOption<T extends { kind: string; active: boolean }>(
 /** Several members' lines, a blank line between them; `startHp`: members' HP at the start in % */
 export const gcsimTeamText = (
   builds: GcsimBuild[],
-  startHp?: Partial<Record<CharacterKey, number>>
+  startHp?: Partial<Record<CharacterKey, number>>,
+  gender?: GenderKey
 ) =>
   builds
-    .map((build) => gcsimBuildText(build, startHp?.[build.characterKey]))
+    .map((build) =>
+      gcsimBuildText(build, startHp?.[build.characterKey], gender)
+    )
     .join('\n\n')

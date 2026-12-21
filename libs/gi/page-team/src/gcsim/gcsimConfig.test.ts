@@ -66,6 +66,17 @@ function setup() {
 }
 
 describe('gcsim config', () => {
+  it("a Traveler as gcsim knows it, by the player's gender (as the rotation names it)", () => {
+    const { database, datum } = setup()
+    const build = {
+      ...gcsimBuildOf(database, datum({}))!,
+      characterKey: 'TravelerAnemo' as const,
+    }
+    expect(gcsimBuildText(build, undefined, 'F').split('\n')[0]).toMatch(
+      /^lumineanemo char /
+    )
+    expect(gcsimTeamText([build], undefined, 'M')).toMatch(/^aetheranemo char /)
+  })
   it('equipped gear: its pieces only, repeated main stats added, a set from 2 pieces', () => {
     const { database, datum } = setup()
     const text = gcsimBuildText(gcsimBuildOf(database, datum({}))!)

@@ -123,6 +123,32 @@ export function GcsimImportButton({
   )
 }
 
+/** Export to gcsim: the rotation as gcsim's actions, with the team's builds; gcsim's blue too */
+export function GcsimExportButton({
+  onClick,
+  open,
+}: {
+  onClick: () => void
+  /** Its window is open */
+  open?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <span>
+      <ButtonBase
+        className="gcsim-import"
+        aria-haspopup="dialog"
+        aria-pressed={!!open}
+        onClick={onClick}
+        sx={focusSx}
+      >
+        <GcsimMark size={20} />
+        {t('teamOpt.gcsim.exportButton', 'Export to gcsim')}
+      </ButtonBase>
+    </span>
+  )
+}
+
 /** How to write it: the syntax sheet, as a "?" beside the groups */
 export function SyntaxHelpButton({
   open,

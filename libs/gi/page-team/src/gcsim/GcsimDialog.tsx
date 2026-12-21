@@ -1,5 +1,9 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { CardThemed, CodeBlock, ImgIcon } from '@genshin-optimizer/common/ui'
+import {
+  type RotationMember,
+  rotationToGcsim,
+} from '@genshin-optimizer/engine/sim'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { CharacterName, CharIconSide } from '@genshin-optimizer/gi/ui'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
@@ -11,8 +15,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   Link,
   MenuItem,
+  Switch,
   TextField,
   Typography,
 } from '@mui/material'
@@ -25,22 +31,34 @@ import {
   memberBuildOptions,
 } from '../BuildSwitcher'
 import gcsimIcon from '../CharacterDisplay/Tabs/TabTheorycraft/gcsim.png'
+import { kqmRunRotation, teamRunRotation } from '../TeamOptimize/rotationReplay'
 import { firstExportOption, gcsimBuildOf, gcsimTeamText } from './gcsimConfig'
+
+/** A rotation to export with the builds: the writer's, as it is now */
+export interface GcsimRotation {
+  text: string
+  /** Its first rotation ("First rotation only"), when written */
+  opener?: string
+  names: RotationMember[]
+}
 
 /**
  * The team's members (or `teamCharIds` alone) as a gcsim config: each on the build it uses, or
- * another of its builds picked here
+ * another of its builds picked here; then its rotation as gcsim's actions (`rotation`, else the
+ * one saved for Team optimize, else KQM's)
  */
 export function GcsimDialog({
   open,
   onClose,
   teamId,
   teamCharIds,
+  rotation,
 }: {
   open: boolean
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
+  rotation?: GcsimRotation
 }) {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -49,6 +67,7 @@ export function GcsimDialog({
           onClose={onClose}
           teamId={teamId}
           teamCharIds={teamCharIds}
+          rotation={rotation}
         />
       )}
     </Dialog>
@@ -59,12 +78,14 @@ function GcsimContent({
   onClose,
   teamId,
   teamCharIds,
+  rotation,
 }: {
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
+  rotation?: GcsimRotation
 }) {
-  const { t } = useTranslation(['page_team', 'page_character'])
+  const { t, i18n } = useTranslation(['page_team', 'page_character'])
   const database = useDatabase()
   const { gender } = useDBMeta()
   const team = useTeam(teamId)
@@ -102,13 +123,39 @@ function GcsimContent({
       onDirectStats: activeOption(options).kind === 'directStats',
     }
   })
-  const text = gcsimTeamText(
-    chosen.flatMap(({ datum, option }) => {
-      const build = gcsimBuildOf(database, { ...datum, ...option.datum })
-      return build ? [build] : []
-    }),
-    team?.fightSettings?.startHp
+  const written = useMemo(() => {
+    if (rotation) return rotation
+    const saved = teamRunRotation(database, gender, i18n, teamId)
+    if (saved) return saved
+    const kqm = kqmRunRotation(database, gender, i18n, teamId)
+    return kqm.text.trim() ? kqm : undefined
+  }, [rotation, database, gender, i18n, teamId])
+  const actions = useMemo(
+    () =>
+      written?.text.trim()
+        ? rotationToGcsim({
+            text: written.text,
+            opener: written.opener,
+            members: written.names,
+            gender,
+          })
+        : undefined,
+    [written, gender]
   )
+  const [withRotation, setWithRotation] = useState(true)
+  const text = [
+    gcsimTeamText(
+      chosen.flatMap(({ datum, option }) => {
+        const build = gcsimBuildOf(database, { ...datum, ...option.datum })
+        return build ? [build] : []
+      }),
+      team?.fightSettings?.startHp,
+      gender
+    ),
+    withRotation && actions?.script,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
   const label = (option: BuildOption) =>
     option.kind === 'equipped'
       ? buildKindLabel(t, 'equipped')
@@ -198,6 +245,25 @@ function GcsimContent({
             )
           )}
         </Box>
+        {actions?.script && (
+          <Box sx={{ display: 'grid', gap: 0.5 }}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={withRotation}
+                  onChange={(e) => setWithRotation(e.target.checked)}
+                />
+              }
+              label={t('gcsim.withRotation', 'The rotation, as gcsim actions')}
+            />
+            {withRotation &&
+              actions.notes.map((n) => (
+                <Typography key={n} variant="caption" color="warning.main">
+                  {n}
+                </Typography>
+              ))}
+          </Box>
+        )}
         <CardThemed>
           <CardContent sx={{ px: { xs: 0, sm: 2 } }}>
             <CodeBlock text={text} />
