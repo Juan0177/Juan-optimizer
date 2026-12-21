@@ -153,16 +153,16 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・天極",
+    "name": "啓導・天極",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：",
-      "1": "鍾離が創生した全ての<strong>岩脊</strong>が強化される：",
-      "2": "・<strong>岩脊</strong>が敵に破壊されると、その場に<strong>岩脊・衍形</strong>を創生する。<strong>岩脊・衍形</strong>は<geo>岩元素創造物</geo>とはみなされないが、それ以外は岩脊と同じ特性を持つ；",
-      "3": "・岩脊の付近にいるフィールド上のキャラクターは<strong>千岩同心</strong>効果を獲得する；",
-      "4": "・岩脊が共鳴する時、<strong>千岩同心</strong>効果の影響下にあるキャラクターは、特殊な<strong>天極共鳴</strong>を1回発動し、付近の敵に鍾離のHP上限の25.9%に相当する<geo>岩元素範囲ダメージ</geo>を与える。この効果は1.8秒に1回まで発動できる；<strong>天極共鳴</strong>の攻撃が敵に命中した時、さらに鍾離のHP上限を基に、その敵の各元素耐性と物理耐性を低下させる。効果時間は6秒で、HP上限1000ごとに上記の耐性を0.25%低下させ、最大10%まで低下させる。",
-      "5": "<br/>",
-      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：",
-      "7": "<strong>千岩同心</strong>効果の影響下にあるキャラクターは、シールド強化が25%アップする。"
+      "0": "完成<strong>「玄奥秘伝録・克服」</strong>後、鍾離は<strong>顕陽</strong>と<strong>洞陰</strong>の両方のキャラクターとみなされる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：鍾離が創生した全ての<strong>岩脊</strong>が強化される：",
+      "3": "・<strong>岩脊</strong>が敵に破壊されると、その場に<strong>岩脊・衍形</strong>を創生する。<strong>岩脊・衍形</strong>は<geo>岩元素創造物</geo>とはみなされないが、それ以外は岩脊と同じ特性を持つ；",
+      "4": "・岩脊の付近にいるフィールド上のキャラクターは<strong>千岩同心</strong>効果を獲得する；",
+      "5": "・岩脊が共鳴する時、<strong>千岩同心</strong>効果の影響下にあるキャラクターは特殊な<strong>天極共鳴</strong>を1回発動し、付近の敵に鍾離のHP上限の25.9%に相当する<geo>岩元素範囲ダメージ</geo>を与える。この効果は1.8秒に1回まで発動できる；<strong>天極共鳴</strong>の攻撃が敵に命中した時、さらに鍾離のHP上限を基に、その敵の各元素耐性と物理耐性を低下させる。効果時間は6秒で、HP上限1000ごとに上記の耐性を0.25%低下させ、最大10%まで低下させる。",
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：<strong>千岩同心</strong>効果の影響下にあるキャラクターは、シールド強化が25%アップする。"
     }
   },
   "constellation1": {

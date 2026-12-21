@@ -142,7 +142,7 @@
       "0": "Keqing obtient pendant 8 s un bonus de taux CRIT et de recharge d'énergie de 15 % lorsqu'elle libère <strong>Promenade céleste</strong>."
     },
     "upgradedDescription": {
-      "0": "Lorsque Keqing utilise <strong>Promenade céleste</strong>, son taux CRIT et sa recharge d'énergie augmentent de 15 % et sa maîtrise élémentaire de 80 points pendant 8 s."
+      "0": "Utiliser son déchaînement élémentaire <strong>Promenade céleste</strong> permet à Keqing d'augmenter son taux CRIT de 15 %, sa recharge d'énergie de 15 % et sa maîtrise élémentaire de 80 pts, le tout pendant 8 s."
     }
   },
   "passive3": {
@@ -152,10 +152,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Illumination : Aube de jade",
+    "name": "Illumination : Matin-jade",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : Lorsque les Lames de foudre de la compétence élémentaire <strong>Retour des étoiles</strong> touchent un ennemi, elles lui infligent aussi <strong>Marque de foudre</strong> pendant 10 s. Lorsque le dernier coup du déchaînement élémentaire <strong>Promenade céleste</strong> touche un ennemi affecté par <strong>Marque de foudre</strong>, il déclenche une <strong>Entaille stellaire</strong> qui inflige 280 % de l'ATQ en <electro>DGT Électro</electro>, ces DGT étant considérés comme des DGT de compétence élémentaire. Si l'ennemi n'est pas affecté par <strong>Marque de foudre</strong>, ce dernier coup lui applique <strong>Marque de foudre</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : Les attaques normales et les attaques chargées de Keqing infligent 115 % de leurs DGT initiaux. Les compétences élémentaires et les déchaînements élémentaires infligent 125 % de leurs DGT initiaux."
+      "0": "Après avoir terminé la <strong>chronique d'illumination « Parcourir la terre »</strong>, Keqing obtient une <strong>illumination « Yang radieux »</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'une lame de foudre de la compétence élémentaire <strong>Retour des étoiles</strong> touche un ennemi, elle lui applique également une <strong>marque de tonnerre</strong> pendant 10 s. Lorsque le dernier coup du déchaînement élémentaire <strong>Promenade céleste</strong> touche un ennemi avec une marque de tonnerre, il déclenche à la place une <strong>sublime entaille stellaire</strong> qui lui inflige des <electro>DGT Électro</electro> d'une valeur équivalant à 280 % de l'ATQ, ces DGT étant considérés comme des DGT de compétence élémentaire. Si l'ennemi n'a pas de marque de tonnerre, il lui applique à la place une marque de tonnerre.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les attaques normales et chargées de Keqing infligent 115 % de leurs DGT d'origine, tandis que ses compétences et déchaînements élémentaires infligent 125 % de leurs DGT d'origine."
     }
   },
   "constellation1": {
@@ -164,8 +166,8 @@
       "0": "Lorsque Keqing libère de nouveau <strong>Retour des étoiles</strong> lorsqu'une Lame de foudre est active, elle inflige des <electro>DGT Électro de zone</electro> équivalant à 50 % de son ATQ aux endroits où elle disparaît puis réapparaît."
     },
     "upgradedDescription": {
-      "0": "Lorsque la compétence élémentaire <strong>Retour des étoiles</strong> est utilisée à nouveau alors que la Lame de foudre est active, inflige des <electro>DGT Électro de zone</electro> équivalant à 50 % de l'ATQ de Keqing, aux endroits où elle disparaît et réapparaît.",
-      "1": "Après avoir appliqué une <strong>Marque de foudre</strong> à un ennemi, Keqing obtient 15 % de <electro>Bonus de DGT Électro</electro> pendant 10 s."
+      "0": "Utiliser à nouveau la compétence élémentaire <strong>Retour des étoiles</strong> pendant la durée d'une lame de foudre permet à Keqing d'infliger des <electro>DGT Électro de zone</electro> d'une valeur équivalant à 50 % de son ATQ aux endroits où elle disparaît puis réapparaît.",
+      "1": "Lorsque Keqing a appliqué une <strong>marque de tonnerre</strong> sur un ennemi, elle bénéficie d'un <electro>bonus de DGT Électro</electro> de 15 % pendant 10 s."
     }
   },
   "constellation2": {
@@ -175,8 +177,8 @@
       "1": "Cet effet peut être déclenché une fois toutes les 5 s."
     },
     "upgradedDescription": {
-      "0": "Lorsque les attaques normales et chargées de Keqing touchent un ennemi affecté par l'<electro>Électro</electro>, elles ont 100 % de chances de générer une Particule élémentaire. Cet effet ne peut se déclencher qu'une fois toutes les 5 s.",
-      "1": "De plus, lorsque la première attaque du déchaînement élémentaire <strong>Promenade céleste</strong> touche un ennemi, une <strong>Frappe stellaire</strong> est infligée à celui-ci s'il est affecté par la <strong>Marque Électro</strong>. S'il n'est pas affecté par la <strong>Marque Électro</strong>, celle-ci lui est appliquée."
+      "0": "Lorsque Keqing touche un ennemi affecté par l'élément <electro>Électro</electro> avec une attaque normale ou chargée, elle a 100 % de chances de générer une particule élémentaire, cet effet pouvant être déclenché une fois toutes les 5 s.",
+      "1": "De plus, lorsque le premier coup du déchaînement élémentaire <strong>Promenade céleste</strong> touche un ennemi affecté par une <strong>marque de tonnerre</strong>, Keqing lui inflige une <strong>sublime entaille stellaire</strong>, tandis qu'elle appliquera une <strong>marque de tonnerre</strong> à tout ennemi n'en ayant pas déjà une<strong></strong>."
     }
   },
   "constellation3": {
@@ -192,9 +194,9 @@
       "0": "Lorsque Keqing déclenche une <electro>réaction liée à l'élément Électro</electro>, son ATQ augmente de 25 % pendant 10 s."
     },
     "upgradedDescription": {
-      "0": "Pendant 10 s après avoir déclenché une <electro>réaction liée à l'Électro</electro>, l'ATQ de Keqing augmente de 25 %.",
-      "1": "Quand un personnage de l'équipe est en retrait, ses attaques qui touchent un ennemi affecté par <strong>Marque Électro</strong> augmentent aussi de 20 % les dégâts infligés par l'Attaque normale et l'Attaque chargée de Keqing, pendant 10 s.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : les dégâts de compétence élémentaire et de déchaînement élémentaire de tous les personnages Éveil mystique de l'équipe augmentent de 20 %."
+      "0": "Lorsque Keqing déclenche une <electro>réaction liée à l'élément Électro</electro>, son ATQ augmente de 25 % pendant 10 s.",
+      "1": "Lorsque l'attaque d'un personnage faisant partie de l'équipe mais n'étant pas déployé a touché un ennemi affecté par une <strong>marque de tonnerre</strong>, les DGT infligés par les attaques normales et chargées de Keqing augmentent de 20 % pendant 10 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Les DGT des compétences et déchaînements élémentaires de tous les personnages illuminés de l'équipe augmentent de 20 %."
     }
   },
   "constellation5": {
@@ -211,8 +213,8 @@
       "1": "Les effets des attaques normales et chargées et des compétences et déchaînements élémentaires existent indépendamment les uns des autres."
     },
     "upgradedDescription": {
-      "0": "Les attaques normales, attaques chargées, compétences élémentaires et déchaînements élémentaires de Keqing lui confèrent un <electro>bonus de DGT Électro</electro> de 6 % et un bonus de DGT CRIT de 6 % pendant 8 s.",
-      "1": "Les effets des attaques normales et chargées et des compétences et déchaînements élémentaires existent indépendamment les uns des autres."
+      "0": "En utilisant une attaque normale, une attaque chargée, une compétence élémentaire ou un déchaînement élémentaire, Keqing bénéficie d'un <electro>bonus de DGT Électro</electro> de 6 % et ses DGT CRIT augmentent de 6 %, le tout pendant 8 s.",
+      "1": "Les effets des attaques normales, des attaques chargées, des compétences élémentaires et des déchaînements élémentaires existent indépendamment les uns des autres."
     }
   }
 }

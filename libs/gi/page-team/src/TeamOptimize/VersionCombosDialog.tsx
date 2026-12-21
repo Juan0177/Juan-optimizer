@@ -12,14 +12,16 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
-  allCharacterKeys,
   charKeyToLocGenderedCharKey,
   signatureWeapons,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import { CharacterSingleSelectionModal } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterSingleSelectionModal,
+  selectableCharacterKeys,
+} from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import CloseIcon from '@mui/icons-material/Close'
@@ -259,15 +261,13 @@ export function VersionCombosDialog({
   )
 
   const autocompleteOptions = useMemo(() => {
-    const owned = new Set(database.chars.keys)
-    const inPool = new Set(pool)
-    return allCharacterKeys
-      .filter((ck) => !inPool.has(ck))
+    return selectableCharacterKeys
+      .filter((ck) => !pool.includes(ck))
       .map((ck) => ({
         key: ck,
         label: t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`),
         favorite: database.charMeta.get(ck).favorite,
-        owned: owned.has(ck),
+        owned: !!database.chars.get(ck),
       }))
       .sort((a, b) => {
         if (a.favorite !== b.favorite) return a.favorite ? -1 : 1

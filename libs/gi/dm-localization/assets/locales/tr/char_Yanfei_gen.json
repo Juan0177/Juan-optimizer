@@ -135,9 +135,9 @@
   "lockedPassive": {
     "name": "Aydınlanma: Yemin Alevi",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Pasif Sözleşmesi</strong></tooltip>: Yüklü Saldırılar, orijinal Hasarının %240'ı kadar Hasar verir.",
-      "1": "Ayrıca Yanfei maksimum Kızıl Mühür sayısına ulaştığında <strong>Mühürlü Karar</strong> etkisi elde eder: Bir sonraki Yüklü Saldırısı %20 Ateş Hasarı Bonusu kazanır.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: %30 Ateş Hasarı Bonusu kazanır."
+      "0": "Yanfei, <strong>Aydınlanma Günlükleri: Sisi Aralamak</strong> görevini tamamladığında <strong>Aydınlanma: Işıltılı Yang</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yüklü Saldırılar, orijinal Hasarının %240'ı kadar Hasar verir. Ayrıca Yanfei maksimum Kızıl Mühür sayısına ulaştığında <strong>Mühürlü Karar</strong> etkisi elde eder: Bir sonraki Yüklü Saldırısı %20 <pyro>Ateş Hasarı Bonusu</pyro> kazanır. <tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: %30 <pyro>Ateş Hasarı Bonusu</pyro> kazanır."
     }
   },
   "constellation1": {

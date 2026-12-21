@@ -223,19 +223,19 @@
   "lockedPassive": {
     "name": "Enlightenment: Empyrean",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
-      "1": "All <strong>Stone Steles</strong> created by Zhongli are enhanced:",
-      "2": [
-        " When a Stone Stele is destroyed by an opponent, a <strong>Stone Stele: Outcrop</strong> will be created at that location."
+      "0": "Zhongli will simultaneously count as a <strong>Radiant Yang</strong> and <strong>Profound Yin</strong> character after completing <strong>\"Annals of Enlightenment: Overcoming Oneself.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: All <strong>Stone Steles</strong> created by Zhongli are enhanced:",
+      "3": [
+        " When a Stone Stele is destroyed by an opponent, a Stone Stele: Outcrop will be created at that location."
       ],
-      "3": "A <strong>Stone Stele: Outcrop</strong> is not considered a <geo>Geo Construct</geo>, and additionally, it has the following specialties in common with Stone Steles:",
-      "4": [
+      "4": "A <strong>Stone Stele: Outcrop</strong> is not considered a <geo>Geo Construct</geo>, and additionally, it has the following specialties in common with Stone Steles:",
+      "5": [
         " Active characters near to a Stone Stele will gain the <strong>Lithic Unity</strong> effect.",
         " When the Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will trigger a special <strong>Empyrean Resonance</strong> once, dealing 25.9% of Zhongli's Max HP to nearby opponents as <geo>AoE Geo DMG</geo>. This effect can trigger once every 1.8s. When <strong>Empyrean Resonance</strong>'s attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s."
       ],
-      "5": "<br/>",
-      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
-      "7": "Shield Strength of characters affected by <strong>Lithic Unity</strong> is increased by 25%."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Shield Strength of characters affected by <strong>Lithic Unity</strong> is increased by 25%."
     }
   },
   "constellation1": {
@@ -255,7 +255,7 @@
     },
     "upgradedDescription": {
       "0": "When <strong>Planet Befall</strong> lands, it will grant nearby active characters a Jade Shield.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip>: Characters protected by Jade Shields deal 50% increased DMG to opponents."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Characters protected by Jade Shields deal 50% increased DMG to opponents."
     }
   },
   "constellation3": {

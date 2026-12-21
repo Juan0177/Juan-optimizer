@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "玄を啓き・玉を擲つ",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：「玲瓏一擲」が連携攻撃を行う時、夜蘭が「打破」効果を持っている場合、「打破」を消費し、敵に「玲瓏打破の矢」を1本放つ。夜蘭のHP上限8%分の<hydro>水元素範囲ダメージ</hydro>を与え、このダメージは元素爆発ダメージと見なされる。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：「打破の矢」と「玲瓏打破の矢」によるダメージ+60%。"
+      "0": "完成<strong>「玄奥秘伝録・穿線」</strong>後、夜蘭は<strong>啓玄・洞陰</strong>キャラクターとなる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：「玲瓏一擲」が連携攻撃を行う際、夜蘭が「打破」効果を所持している場合、「打破」を消費し、敵に「玲瓏打破の矢」を1本放ち、夜蘭のHP上限の8%に相当する<hydro>水元素範囲ダメージ</hydro>を与える。このダメージは元素爆発ダメージと見なされる。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：「打破の矢」と「玲瓏打破の矢」によるダメージ+60%。"
     }
   },
   "constellation1": {
@@ -194,7 +196,7 @@
       "0": "<strong>「玲瓏一擲」</strong>の連携攻撃時、水の矢を追加で1本放ち、夜蘭のHP上限14%相当の水元素ダメージを与える。",
       "1": "この効果は1.8秒に1回まで発動する。",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>の効果は次のとおり。",
-      "3": "放たれる水の矢は強化天賦<strong>啓玄・擲玉</strong>の「玲瓏打破の矢」として扱われる。「打破の矢」と「玲瓏打破の矢」が敵にダメージを与えるたび、固有天賦<strong>気随気儘</strong>のダメージアップ効果とダメージアップ上限が4%上昇し、最大40%まで上昇する。"
+      "3": "放たれる水の矢は強化天賦<strong>啓導・擲玉</strong>の「玲瓏打破の矢」として扱われる。「打破の矢」と「玲瓏打破の矢」が敵にダメージを与えるたび、固有天賦<strong>気随気儘</strong>のダメージアップ効果とダメージアップ上限が4%上昇し、最大40%まで上昇する。"
     }
   },
   "constellation3": {

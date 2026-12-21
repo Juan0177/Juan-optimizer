@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "DAN da Scheggia di ghiaccio",
       "1": "Durata",
+      "2": "DAN da Scheggia di ghiaccio gigante",
+      "3": "Aumento DAN da Scheggia di ghiaccio",
       "4": "TdR",
       "5": "Costo energia",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "<strong>Pioggia celestiale</strong> fornisce un 20% di <cryo>bonus DAN da Cryo</cryo> ai membri attivi del gruppo nell'area d'effetto."
     },
     "upgradedDescription": {
-      "0": "<strong>Pioggia celestiale</strong> fornisce un <cryo>bonus DAN da Cryo</cryo> pari a un 20% a tutti i membri del gruppo nell'area d'effetto. Inoltre, tutti i membri del gruppo che hanno attivato il <strong>Contratto passivo di Liyue</strong> ottengono un bonus DAN elementali di un 20%."
+      "0": "<strong>Pioggia celestiale</strong> fornisce un 20% di <cryo>bonus DAN da Cryo</cryo> a tutti i membri del gruppo nell'area d'effetto. Inoltre, tutti i personaggi Illuminati ottengono un bonus DAN elementali di un 20%."
     }
   },
   "passive3": {
@@ -146,10 +148,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Corno dell'alba",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'abilità elementale <strong>Scia del Qilin</strong> ottiene 1 utilizzo. Quando nel gruppo ci sono almeno 2 personaggi di <cryo>Cryo</cryo>, ogni utilizzo di <strong>Scia del Qilin</strong> conferisce inoltre a Ganyu 1 accumulo di <strong>Codice della brina</strong>, per un massimo di 2 accumuli. La volta successiva in cui scocca una Freccia Fiocco di ghiaccio e colpisce un avversario, consuma 1 accumulo di <strong>Codice della brina</strong> e innesca un altro effetto identico all'<strong>esplosione del Fiocco di ghiaccio</strong>, infliggendo DAN pari a un 200% dei DAN originali. Quando nel gruppo c'è 1 solo personaggio di <cryo>Cryo</cryo>, se nelle vicinanze è presente un Loto di ghiaccio creato da <strong>Scia del Qilin</strong> quando scocca una Freccia Fiocco di ghiaccio, l'<strong>esplosione di quest'ultima</strong> questa volta infligge DAN pari a un 300% dei DAN originali.",
+      "0": "Ganyu viene considerata un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Catturare la pioggia\"</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "3": "I DAN da CRIT di Ganyu aumentano di un 40%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'abilità elementale <strong>Scia del Qilin</strong> ottiene 1 carica. Quando nel tuo gruppo c'è un solo personaggio di <cryo>Cryo</cryo>, se scagli una Freccia Fiocco di ghiaccio mentre nelle vicinanze è presente un Loto di ghiaccio creato da <strong>Scia del Qilin</strong>, il Loto di ghiaccio viene consumato e l'esplosione del <strong>Fiocco di ghiaccio</strong> della Freccia Fiocco di ghiaccio infligge DAN pari a un 300% dei DAN originali. Quando nel gruppo ci sono almeno 2 personaggi di <cryo>Cryo</cryo>, Ganyu ottiene inoltre 1 accumulo di <strong>Codice della brina</strong> ogni volta che usa <strong>Scia del Qilin</strong>. Massimo 2 accumuli. La volta successiva in cui una Freccia Fiocco di ghiaccio colpisce un avversario, 1 accumulo di <strong>Codice della brina</strong> viene consumato per attivare un effetto equivalente a quello di <strong>Codice della brina</strong>, infliggendo DAN pari a un 200% dei DAN originali.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: i DAN da CRIT di Ganyu aumentano di un 40%."
     }
   },
   "constellation1": {

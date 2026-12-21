@@ -99,9 +99,10 @@
     "upgradedDescription": {
       "0": "Balança a sua alma flamejante, causando <pyro>Dano Pyro</pyro> em uma grande AdE.",
       "1": "Ao acertar nos inimigos, restaura a Vida de Hutao baseando na sua Vida Máxima. Esse efeito pode ser aplicado até 5 inimigos acertados.",
-      "2": "Ao acertar, se a Vida de Hutao for inferior ou igual a 50%, pode causar um maior Dano e Cura. Ao ativar um Contrato Passivo de Liyue: quando atingir um 1 alvo, a Habilidade causa 200% da Cura original.",
-      "3": "<br/>",
-      "4": "<i>Se um falecido ainda está ativo no mundo mortal, a Funerária de Wangsheng poderia ficar inquieta. A cremação é uma maneira que pode acalmar Hutao, todavia, quanto mais preocupada ela fica, maior as suas chamas.</i>"
+      "2": "Ao acertar, se a Vida de Hutao for inferior ou igual a 50%, pode causar um maior Dano e Cura. ",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: ao atingir um inimigo, causa uma certa proporão da Cura original.",
+      "4": "<br/>",
+      "5": "<i>Se um falecido ainda está ativo no mundo mortal, a Funerária de Wangsheng poderia ficar inquieta. A cremação é uma maneira que pode acalmar Hutao, todavia, quanto mais preocupada ela fica, maior as suas chamas.</i>"
     },
     "skillParams": {
       "0": "Dano de Habilidade",
@@ -155,8 +156,10 @@
   "lockedPassive": {
     "name": "Iluminado: Florescimento Disperso",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração do estado <strong>Dança de Borboleta</strong> aplicado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal e Carregado de Hutao causarão 175%/110% de Dano original respectivamente.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Hutao em 40%."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Observando Borboletas</strong>, Hutao se torna uma personagem <strong>Iluminado: Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração do estado <strong>Dança de Borboleta</strong> aplicado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal e Carregado de Hutao causarão 175%/110% de Dano original respectivamente.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Hutao em 40%."
     }
   },
   "constellation1": {
@@ -178,7 +181,7 @@
     "upgradedDescription": {
       "0": "<strong>Pétalas Sangrentas</strong> causa Dano adicional equivalente a 10% da Vida Máxima de Hutao.",
       "1": "Além disso, <strong>Pacificadora de Espíritos</strong> pode aplicar efeito de <strong>Pétalas Sangrentas</strong> aos inimigos acertados.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando estiver no estado <strong>Dança de Borboleta</strong> lançado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal de Hutao aplicará <strong>Pétalas Sangrentas</strong> no inimigo atingido. Quando o Ataque Normal e Carregado de Hutao atingirem um inimigo afetado por <strong>Pétalas Sangrentas</strong>, aumenta o Dano causado em 3.33%/3% respectivamente da Vida Máxima de Hutao que ela tinha quando aplicou <strong>Pétalas Sangrentas</strong>."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando estiver no estado <strong>Dança de Borboleta</strong> lançado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal de Hutao aplicará <strong>Pétalas Sangrentas</strong> no inimigo atingido. Quando o Ataque Normal e Carregado de Hutao atingirem um inimigo afetado por <strong>Pétalas Sangrentas</strong>, aumenta o Dano causado em 3%/3.33% respectivamente da Vida Máxima atual de Hutao."
     }
   },
   "constellation3": {
@@ -195,7 +198,7 @@
     },
     "upgradedDescription": {
       "0": "Quando inimigos afetados por <strong>Pétalas Sangrentas</strong> de Hutao forem derrotados, aumenta a Taxa CRIT dos outros membros próximos da equipe em 12% por 15s.",
-      "1": "Além disso, o Supremo <strong>Pacificadora de Espíritos</strong> causa 450% a mais de <pyro>Dano Pyro em AdE</pyro> com base em seu ATQ."
+      "1": "Além disso, aumenta o Dano causado pelo Supremo <strong>Pacificadora de Espíritos</strong> em 450% do ATQ atual de Hutao."
     }
   },
   "constellation5": {
@@ -219,7 +222,7 @@
       "2": "O efeito será ativado automaticamente quando a Vida for 1.",
       "3": "O efeito apenas pode ser ativado a cada 60s.",
       "4": "<br/>",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: os efeitos acima são fortalecidos: nos 10s de quando a Vida de Hutao cair para menos de 50% (e não estiver com menos de 25%), aumenta sua RES contra todos os Elementos e RES Física em 200%, aumenta a Taxa CRIT em 100% e aumenta consideravelmente a RES contra Interrupção. Esse efeito pode ser desencadeado uma vez a cada 30s. Nessa duração, cada ponto de Taxa CRIT de Hutao acima de 100% aumentando o seu Dano CRIT em 150%. É possível aumentar o Dano CRIT de Hutao em 150%.",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: os efeitos acima são fortalecidos: nos 10s de quando a Vida de Hutao cair para menos de 50% (e não estiver com menos de 25%), aumenta sua RES contra todos os Elementos e RES Física em 200%, aumenta a Taxa CRIT em 100% e aumenta consideravelmente a RES contra Interrupção. Esse efeito pode ser desencadeado uma vez a cada 30s. Nessa duração, cada ponto de Taxa CRIT de Hutao acima de 100% aumenta o seu Dano CRIT em 1.5%. É possível aumentar o Dano CRIT de Hutao em 150%.",
       "6": "Além disso, quando Hutao sofrer Danoo suficiente para derrotá-la, regenerará 40% de sua Vida Máxima. Esse efeito pode ocorrer uma vez a cada 60s."
     }
   }

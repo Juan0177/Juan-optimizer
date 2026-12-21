@@ -157,7 +157,7 @@
       "0": "完成<strong>「启玄存秘录·履地」</strong>后，刻晴将成为<strong>启玄·显阳</strong>角色。",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：元素战技<strong>星斗归位</strong>的雷楔命中敌人时，还会为敌人施加<strong>雷痕</strong>，持续10秒。元素爆发<strong>天街巡游</strong>的最后一击命中敌人时，若敌人处于雷痕影响下，则会对敌人进行一次<strong>玄恩星斩</strong>，造成攻击力280%的<electro>雷元素伤害</electro>，该伤害视为元素战技伤害；若敌人不处于雷痕影响下，则会为敌人施加雷痕。",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%的伤害。"
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%。"
     }
   },
   "constellation1": {

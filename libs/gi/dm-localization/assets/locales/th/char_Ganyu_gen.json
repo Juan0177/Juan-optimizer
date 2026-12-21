@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "ความเสียหาย Ice Shard",
       "1": "ระยะเวลาต่อเนื่อง",
+      "2": "ความเสียหายสะเก็ดน้ำแข็งยักษ์",
+      "3": "ความเสียหายสะเก็ดน้ำแข็งเพิ่มขึ้น",
       "4": "คูลดาวน์",
       "5": "พลังงานธาตุ",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "ตัวละครในทีมที่เข้าร่วมการต่อสู้ในขณะนั้น และอยู่ในพื้นที่ของ <strong>Celestial Shower</strong> จะได้รับ<cryo>โบนัสความเสียหายน้ำแข็ง</cryo> 20%"
     },
     "upgradedDescription": {
-      "0": "ตัวละครทั้งหมดในทีมที่อยู่ในพื้นที่ <strong>Celestial Shower</strong> จะได้รับ<cryo>โบนัสความเสียหายน้ำแข็ง</cryo> 20% ตัวละครทั้งหมดในทีมที่<strong>เปิดใช้งาน</strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พันธสัญญาติดตัว Liyue</strong></tooltip> จะได้รับโบนัสความเสียหายธาตุเพิ่มเติม 20%"
+      "0": "ตัวละครทั้งหมดในทีมที่อยู่ในพื้นที่ <strong>Celestial Shower</strong> จะได้รับ<cryo>โบนัสความเสียหายน้ำแข็ง</cryo> 20% นอกจากนี้ ตัวละคร<strong>ไขศาสตร์ลับ</strong>ทั้งหมดในทีมจะได้รับโบนัสความเสียหายธาตุ 20%"
     }
   },
   "passive3": {
@@ -146,8 +148,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Dawnhorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: จำนวนครั้งที่สามารถใช้สกิลธาตุ <strong>Trail of the Qilin</strong> ได้เพิ่มขึ้น 1 ครั้ง เมื่อมีตัวละคร<cryo>ธาตุน้ำแข็ง</cryo>อยู่ในทีมอย่างน้อย 2 ตัว ทุกครั้งที่ใช้สกิลธาตุ <strong>Trail of the Qilin</strong> จะทำให้ Ganyu ได้รับ <strong>Sagefrost Codex</strong> 1 ชั้น ซ้อนทับได้สูงสุด 2 ชั้น เมื่อ Frostflake Arrow ที่ยิงในครั้งถัดไปโดนศัตรู จะใช้ <strong>Sagefrost Codex</strong> 1 ชั้น และทำให้เกิดเอฟเฟกต์เทียบเท่ากับ <strong>Frostflake Arrow Bloom</strong> เพิ่มอีก 1 ครั้ง สร้างความเสียหาย 200% ของความเสียหายเดิม เมื่อมีตัวละคร<cryo>ธาตุน้ำแข็ง</cryo>อยู่ในทีมเพียง 1 ตัว หากขณะยิง Frostflake Arrow มี Ice Lotus ที่สร้างจากสกิลธาตุ <strong>Trail of the Qilin</strong> อยู่ในบริเวณใกล้เคียง จะใช้ Ice Lotus 1 ดอก ทำให้ <strong>Frostflake Arrow Bloom</strong> ที่เกิดจากการยิง Frostflake Arrow ในครั้งนี้ สร้างความเสียหาย 300% ของความเสียหายเดิม",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ความแรงคริของ Ganyu เพิ่มขึ้น 40%"
+      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ: รับพิรุณ\"</strong> แล้ว Ganyu จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยาง</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: จำนวนครั้งที่สามารถใช้สกิลธาตุ <strong>Trail of the Qilin</strong> ได้เพิ่มขึ้น 1 ครั้ง เมื่อมีตัวละคร<cryo>ธาตุน้ำแข็ง</cryo>เพียงตัวเดียว ขณะยิง Frostflake Arrow หากบริเวณใกล้เคียงมี Ice Lotus ที่เกิดจากสกิลธาตุ <strong>Trail of the Qilin</strong> จะใช้ Ice Lotus 1 ดอก ทำให้ <strong>Frostflake Arrow Bloom</strong> ที่เกิดจากการยิง Frostflake Arrow ครั้งนี้ สร้างความเสียหายเป็น 300% ของความเสียหายเดิม เมื่อมีตัวละคร<cryo>ธาตุน้ำแข็ง</cryo> อย่างน้อย 2 ตัวอยู่ในทีม ทุกครั้งที่ใช้สกิลธาตุ <strong>Trail of the Qilin</strong> จะทำให้ Ganyu ได้รับ <strong>Sagefrost Codex</strong> 1 ชั้น ซ้อนทับได้สูงสุด 2 ชั้น เมื่อยิง Frostflake Arrow โดนศัตรูในครั้งถัดไป จะใช้ <strong>Sagefrost Codex</strong> 1 ชั้น เพื่อทำให้เกิดเอฟเฟกต์เทียบเท่า <strong>Frostflake Arrow Bloom</strong> เพิ่มอีกหนึ่งครั้ง สร้างความเสียหายเป็น 200% ของความเสียหายเดิม",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>มหาสมจารีต</strong></tooltip>: ความแรงคริของ Ganyu เพิ่มขึ้น 40%"
     }
   },
   "constellation1": {
@@ -168,7 +172,7 @@
     },
     "upgradedDescription": {
       "0": "จำนวนครั้งที่สามารถใช้ <strong>Trail of the Qilin</strong> ได้ เพิ่มขึ้น 1 ครั้ง",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: เมื่อใช้สกิลธาตุ <strong>Trail of the Qilin</strong> จะทำให้ Ganyu ได้รับเอฟเฟกต์ <strong>Discernment</strong>: พลังโจมตีเพิ่มขึ้น 50% เป็นเวลา 10 วินาที นอกจากนี้ เอฟเฟกต์ <strong>Sagefrost Codex</strong> จากพรสวรรค์เสริมพลัง <strong>Enlightenment: Dawnhorn</strong> จะสามารถซ้อนทับได้สูงสุด 3 ชั้น"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: เมื่อใช้สกิลธาตุ <strong>Trail of the Qilin</strong> จะทำให้ Ganyu ได้รับเอฟเฟกต์ <strong>Discernment</strong>: พลังโจมตีเพิ่มขึ้น 50% เป็นเวลา 10 วินาที นอกจากนี้ เอฟเฟกต์ <strong>Sagefrost Codex</strong> จากพรสวรรค์เสริมพลัง <strong>Enlightenment: Dawnhorn</strong> จะสามารถซ้อนทับได้สูงสุด 3 ชั้น"
     }
   },
   "constellation3": {
@@ -205,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "ภายใน 30 วินาที หลังจากใช้สกิลธาตุ <strong>Trail of the Qilin</strong> จะสามารถใช้ Frostflake Arrow ครั้งแรกได้เลย โดยไม่จำเป็นต้องชาร์จ",
-      "1": "<strong>พิธีประสานย่อย</strong></tooltip>: ความแรงคริของ Frostflake Arrow ครั้งแรกข้างต้น และ Frostflake Arrow Bloom ที่เกิดจากมันจะเพิ่มขึ้น 60%"
+      "1": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>สมจารีต</strong></tooltip>: ความแรงคริของ Frostflake Arrow ครั้งแรกข้างต้น และ Frostflake Arrow Bloom ที่เกิดจากมันจะเพิ่มขึ้น 60%"
     }
   }
 }

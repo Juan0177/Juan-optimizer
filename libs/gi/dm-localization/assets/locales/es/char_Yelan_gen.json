@@ -171,10 +171,12 @@
   "lockedPassive": {
     "name": "Iluminación: Lanzamiento de jade",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Cuando el dado intrincado realice un ataque coordinado, si Yelan tiene el efecto de irrupción, consumirá dicho efecto para lanzar una flecha irruptora intrincada, con la que infligirá <hydro>Daño Hydro en el AdE</hydro> equivalente al 8% de su Vida Máx. Este daño se considera daño de Habilidad Definitiva.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "El daño infligido por la flecha irruptora y la flecha irruptora intrincada aumenta en un 60%."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Enhebrando la aguja»</strong>, Yelan se convertirá en un <strong>personaje iluminado: yin</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Cuando el dado intrincado realice un ataque coordinado, si Yelan tiene el efecto de irrupción, consumirá dicho efecto para lanzar una flecha irruptora intrincada, con la que infligirá <hydro>Daño Hydro en el AdE</hydro> equivalente al 8% de su Vida Máx. Este daño se considera daño de Habilidad Definitiva.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "El daño infligido por la flecha irruptora y la flecha irruptora intrincada aumenta en un 60%."
     }
   },
   "constellation1": {

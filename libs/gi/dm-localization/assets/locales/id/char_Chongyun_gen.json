@@ -125,8 +125,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Overbalanced",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama area yang dibentuk oleh Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> berlangsung, saat Normal Attack atau Charged Attack Chongyun mengenai musuh, <strong>Spirit Blade</strong> juga akan dipanggil untuk melancarkan serangan terkoordinasi terhadap musuh di sekitar dan mengakibatkan DMG tambahan sebesar 40% dari DMG ledakan Cryo Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong>. Efek ini dapat terpicu sekali setiap 3 detik. Harus sudah membuka Talenta Ascension <strong>Rimechaser Blade</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama area yang dibentuk oleh Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> berlangsung, DMG Elemental Skill yang diakibatkan Chongyun meningkat 100%."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menyelidiki Keanehan</strong>, Chongyun akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama area yang dibentuk oleh Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> berlangsung, saat Normal Attack atau Charged Attack Chongyun mengenai musuh, <strong>Spirit Blade</strong> juga akan dipanggil untuk melancarkan serangan terkoordinasi terhadap musuh di sekitar dan mengakibatkan <cryo>Cryo DMG Area</cryo> tambahan sebesar 40% dari DMG ledakan es Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong>. Efek ini dapat terpicu sekali setiap 3 detik. Harus sudah membuka Talenta Ascension <strong>Rimechaser Blade</strong>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama area yang dibentuk oleh Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> berlangsung, DMG Elemental Skill yang diakibatkan Chongyun meningkat 100%."
     }
   },
   "constellation1": {

@@ -214,8 +214,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Sigilspeaker",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals <hydro>Hydro DMG</hydro> to an opponent, increases the DMG dealt and counting towards the trigger quota.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Shenhe's ATK is increased by 30%."
+      "0": "Shenhe will be considered an <strong>Enlightened: Profound Yin</strong> character after completing <strong>\"Annals of Enlightenment: Twisting the Cord.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals <hydro>Hydro DMG</hydro> to an opponent, increases the DMG dealt and counting towards the trigger quota.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Shenhe's ATK is increased by 30%."
     }
   },
   "constellation1": {

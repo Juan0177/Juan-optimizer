@@ -16,7 +16,7 @@
       },
       "plunging": {
         "0": "<strong>Attacco in picchiata</strong>",
-        "1": "Evocando il potere di Cryo, si scaglia verso il suolo da mezz'aria, infliggendo DAN a tutti gli avversari lungo la sua traiettoria. Infligge <dendro>DAN da Cryo ad area</dendro> all'impatto con il suolo."
+        "1": "Evocando il potere di Cryo, si scaglia verso il suolo da mezz'aria, infliggendo DAN a tutti gli avversari lungo la sua traiettoria. Infligge <cryo>DAN da Cryo ad area</cryo> all'impatto con il suolo."
       }
     },
     "skillParams": {
@@ -45,14 +45,14 @@
   "skill": {
     "name": "Battaglia per la supremazia",
     "description": {
-      "0": "Traccia sul terreno una griglia di diciannove righe e colonne, infliggendo <cryo>DAN da Cryo ad area</cryo> e indicando l'area circostante come un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>."
+      "0": "Traccia sul terreno una griglia di diciannove righe e colonne, infliggendo <cryo>DAN da Cryo ad area</cryo> e indicando l'area circostante come un <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip></tooltip>"
     },
     "skillParams": {
       "0": "DAN da abilità",
-      "1": "DAN da Rinvigorimento",
+      "1": "DAN da Cattura",
       "2": "Bonus DAN da Pietra nera",
-      "3": "Intervallo di rilascio Pietra bianca del personaggio attivo",
-      "4": "Intervallo di rilascio Pietra bianca del personaggio fuori campo",
+      "3": "Intervallo rilascio Pietra bianca (in campo)",
+      "4": "Intervallo rilascio Pietra bianca (fuori campo)",
       "5": "Durata",
       "6": "TdR",
       "7": "",
@@ -107,7 +107,7 @@
         " il tasso di CRIT aumenta di un 4%;",
         " la ricarica d'energia aumenta di un 4%."
       ],
-      "2": "Ogni tipo d'effetto può avere un massimo di 4 accumuli. Un effetto positivo che ha già raggiunto 4 accumuli non può essere ottenuto quando cade una <strong>Pietra bianca</strong>."
+      "2": "Ognuno dei 3 tipi d'effetto può avere un massimo di 4 accumuli. Un effetto positivo che ha già raggiunto il numero di accumuli massimo non può essere ottenuto quando cade una <strong>Pietra bianca</strong>."
     }
   },
   "passive2": {
@@ -125,9 +125,9 @@
   "lockedPassive": {
     "name": "Illuminazione: Consiglio",
     "description": {
-      "0": "Dopo aver completato \"Annali dell'Illuminazione: Cercare una partita\", Qingping viene considerata un personaggio <strong>Illuminato: Yin</strong>.",
+      "0": "Dopo aver completato <strong>\"Annali dell'Illuminazione: Cercare una partita\"</strong>, Qingping viene considerata un personaggio <strong>Illuminato: Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i vari effetti positivi del <strong>talento d'ascensione Cogliere i primi segni</strong> hanno ora un massimo di 6 accumuli ciascuno.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i vari effetti positivi del talento d'ascensione <strong>Cogliere i primi segni</strong> hanno ora un massimo di 6 accumuli ciascuno.",
       "3": "<br/>",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: quando gli effetti positivi di <strong>Cogliere i primi segni</strong> sono attivi, tutti gli altri personaggi Illuminati del gruppo ottengono un 75% dei loro effetti."
     }
@@ -169,7 +169,7 @@
     "name": "Fatti e invenzioni",
     "description": {
       "0": "Il talento d'ascensione <strong>Cogliere i primi segni</strong> viene potenziato. Tutti gli effetti positivi ora hanno un'efficacia pari a un 150% di quella originale.",
-      "1": "Richiede il talento d'ascensione <strong>Cogliere i primi segni</strong>."
+      "1": "Richiede il talento d'ascensione Cogliere i primi segni."
     }
   }
 }

@@ -126,8 +126,10 @@
   "lockedPassive": {
     "name": "각성·월형",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 원소전투 스킬 <strong>영도·중첩의 서리</strong>가 모인 영역의 지속 시간 동안, 중운의 일반 공격과 강공격이 적에게 명중하면 <strong>영도</strong>를 소환해 근처의 적을 함께 공격하고, 추가로 원소전투 스킬 <strong>영도·중첩의 서리</strong>의 얼음 폭발 피해의 40%에 해당하는 피해를 준다. 해당 효과는 최대 3초마다 1회 발동되며, 돌파 특성 <strong>빙검 추적의 주문</strong>을 해금해야 한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: 원소전투 스킬 <strong>영도·중첩의 서리</strong>가 모인 영역의 지속 시간 동안, 중운이 주는 원소전투 스킬 피해가 100% 증가한다"
+      "0": "<strong>「각성 비전록·이상함 묻기」</strong> 완료 후, 중운은 <strong>각성·양기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 원소전투 스킬 <strong>영도·중첩의 서리</strong>가 모인 영역의 지속 시간 동안, 중운의 일반 공격과 강공격이 적에게 명중하면 <strong>영도</strong>를 소환해 근처의 적을 함께 공격하고, 추가로 원소전투 스킬 <strong>영도·중첩의 서리</strong>의 얼음 폭발 40%의 <cryo>얼음 원소 범위 피해</cryo>를 준다. 해당 효과는 3초마다 최대 1회 발동되며, 돌파 특성 <strong>빙검 추적의 주문</strong>을 해금해야 한다.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 원소전투 스킬 <strong>영도·중첩의 서리</strong>가 모인 영역의 지속 시간 동안, 중운이 주는 원소전투 스킬 피해가 100% 증가한다"
     }
   },
   "constellation1": {
@@ -172,7 +174,7 @@
     "upgradedDescription": {
       "0": "<strong>영도·떨어지는 별</strong>이 HP 백분율이 중운보다 낮은 적을 공격 시 주는 피해가 15% 증가한다.",
       "1": "또한 발동 시 영도를 추가로 1자루 소환한다.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: <strong>영도·중첩의 서리</strong> 또는 <strong>영도·떨어지는 별</strong>을 발동하면 중운의 치명타 피해가 60% 증가한다. 지속 시간: 12초"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: <strong>영도·중첩의 서리</strong> 또는 <strong>영도·떨어지는 별</strong>을 발동하면 중운의 치명타 피해가 60% 증가한다. 지속 시간: 12초"
     }
   }
 }

@@ -148,10 +148,11 @@
   "lockedPassive": {
     "name": "Aydınlanma: Lacivert",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat Mührü</strong></tooltip>: Xiao'nun Havadan Saldırıları yere vurduğunda orijinal Hasarının %120'si kadar Hasar verir. Xiao, <strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi veya <strong>Tüm Şerlerin Laneti</strong> Element Patlaması kullandığında 12 saniyeliğine 1 <strong>Tüylü Dövüş</strong> kademesi kazanır, 3 kademeye kadar birikebilir. Xiao'nun <anemo>Rüzgar Hasarı</anemo> veren Havadan Saldırıları yere vurduğunda bir düşmana isabet ederse 1 <strong>Tüylü Dövüş</strong> kademesi harcayıp ek olarak Saldırısının %450'si kadar <anemo>Rüzgar Alan Hasarı</anemo> verir. Bu Hasar, Havadan Saldırı Hasarı sayılır.",
+      "0": "Xiao, <strong>Aydınlanma Günlükleri: Rüzgarı Dinlemek</strong> görevini tamamladığında <strong>Aydınlanma: Işıltılı Yang</strong> karakteri haline gelir.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>:",
-      "3": "Xiao bu etkiyi elde ettiğinde 50 Enerji yeniler. Bu etki, her Savaş durumuna girdiğinde bir defa tetiklenebilir."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Xiao'nun Havadan Saldırıları yere vurduğunda orijinal Hasarının %120'si kadar Hasar verir. Xiao, <strong>Sonsuz Rüzgar Türbini</strong> Element Becerisi veya <strong>Tüm Şerlerin Laneti</strong> Element Patlaması kullandığında 12 saniyeliğine 1 <strong>Tüylü Dövüş</strong> kademesi kazanır, 3 kademeye kadar birikebilir. Xiao'nun <anemo>Rüzgar Hasarı</anemo> veren Havadan Saldırıları yere vurduğunda bir düşmana isabet ederse 1 <strong>Tüylü Dövüş</strong> kademesi harcayıp ek olarak Saldırısının %450'si kadar <anemo>Rüzgar Alan Hasarı</anemo> verir. Bu Hasar, Havadan Saldırı Hasarı sayılır.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Xiao bu etkiyi elde ettiğinde 50 Enerji yeniler. Bu etki, her Savaş durumuna girdiğinde bir defa tetiklenebilir."
     }
   },
   "constellation1": {

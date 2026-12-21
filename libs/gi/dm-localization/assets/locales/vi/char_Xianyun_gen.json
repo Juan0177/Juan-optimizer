@@ -153,8 +153,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Thê Vân",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Kéo dài thời gian duy trì của <strong>Hái Sao Chạng Vạng</strong> thêm 4s.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong vòng 30s sau khi nhận hiệu ứng này, khi đòn tấn công của Trúc Tinh đánh trúng kẻ địch, sẽ dựa theo Loại Nguyên Tố của nhân vật hiện tại trên sân trong đội mà giảm 40% kháng nguyên tố tương ứng của kẻ địch, kéo dài 4.5s."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Gọi Mây</strong>, Xianyun sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Kéo dài thời gian duy trì của <strong>Hái Sao Chạng Vạng</strong> thêm 4s.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong vòng 30s sau khi nhận hiệu ứng này, khi đòn tấn công của Trúc Tinh đánh trúng kẻ địch, sẽ dựa theo Loại Nguyên Tố của nhân vật hiện tại trên sân trong đội mà giảm 40% kháng nguyên tố tương ứng của kẻ địch, kéo dài 4.5s."
     }
   },
   "constellation1": {

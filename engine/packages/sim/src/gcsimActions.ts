@@ -115,6 +115,8 @@ export function actionWords(
         if (key !== 'Kirara')
           note(line, `${member.name}: ${said} played as a hold (hE)`)
       } else if (has('hold')) word = take('hold') ? 'hE' : 'E'
+      // (kqmsim's Doom names the member it unseals: the Skill plays it here as it can)
+      if (key === 'Anastasya' && has('unseal')) take('unseal')
       if (has('recast') && take('recast')) {
         if (key === 'Fischl') word += '[recast]'
         else if (key !== 'Mavuika')

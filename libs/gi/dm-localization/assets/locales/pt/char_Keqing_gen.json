@@ -140,7 +140,7 @@
       "0": "Quando lançado <strong>Passeio Celestial</strong>, a Taxa CRIT de Keqing é aumentada em 15%, e sua Recuperação de Energia é aumentada em 15%. Esse efeito dura por 8 segundos."
     },
     "upgradedDescription": {
-      "0": "Quando lançado <strong>Passeio Celestial</strong>, a Taxa CRIT de Keqing é aumentada em 15%, sua Recarga de Energia em 15% e sua Recuperação de Energia é aumentada em 15%. Esse efeito dura por 8 segundos."
+      "0": "Ao lançar <strong>Passeio Celestial</strong>, a Taxa CRIT de Keqing é aumentada em 15%, sua Proficiência Elemental em 80, e sua Recarga de Energia em 15%. Este efeito dura por 8 segundos."
     }
   },
   "passive3": {
@@ -152,8 +152,10 @@
   "lockedPassive": {
     "name": "Iluminado: Alvorada de Jade",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Relâmpago Stiletto da Habilidade Elemental <strong>Restauração Estelar</strong> atinge um inimigo, aplica uma <strong>Marca Electro</strong> por 10s. Quando o último golpe do Supremo <strong>Passeio Celestial</strong> atinge um inimigo, se o inimigo estiver afetado por <strong>Marca Electro</strong>, realiza um <strong>Corte Estelar Gracioso</strong> contra esse inimigo, causando 280% de <electro>Dano Electro</electro>. Esse Dano é considerado Dano de Habilidade Elemental. Se o inimigo não estiver afetado <strong>Marca Electro</strong>, aplica uma <strong>Marca Electro</strong> nele.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Ritual</strong></tooltip>: o Ataque Normal e Carregado de Keqing causam 115% do Dano original. A Habilidade Elemental e Supremo causam 125% do Dano original."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Percorrendo a Terra</strong>, Keqing se tornará uma personagem <strong>Iluminado: Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Relâmpago Stiletto da Habilidade Elemental <strong>Restauração Estelar</strong> atinge um inimigo, aplica uma <strong>Marca Electro</strong> por 10s. Quando o último golpe do Supremo <strong>Passeio Celestial</strong> atinge um inimigo, se o inimigo estiver afetado por Marca Electro, realiza um <strong>Corte Estelar Gracioso</strong> contra esse inimigo, causando 280% de <electro>Dano Electro</electro>. Esse Dano é considerado Dano de Habilidade Elemental. Se o inimigo não estiver afetado Marca Electro, aplica uma Marca Electro nele.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: o Ataque Normal e Carregado de Keqing causam 115% do Dano original. A Habilidade Elemental e Supremo causam 125% do Dano original."
     }
   },
   "constellation1": {

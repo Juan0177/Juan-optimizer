@@ -99,9 +99,11 @@
     "upgradedDescription": {
       "0": "Hu Tao ordena a un espíritu en llamas que ataque, e inflige <pyro>Daño Pyro</pyro> en una gran AdE.",
       "1": "Al golpear a sus enemigos, Hu Tao regenera Vida en proporción a su Vida Máx. Este efecto solo puede tener lugar contra un máximo de 5 enemigos golpeados.",
-      "2": "Si la Vida de Hu Tao es inferior o igual al 50% en el momento de golpear con esta habilidad, infligirá mayor daño y regenerará más Vida. Al activar el pacto pasivo de Liyue, cuando se golpee a un único objetivo, la habilidad causará el 200% de la curación original.",
-      "3": "<br/>",
-      "4": "<i>Si un alma que ya ha dejado este mundo sigue revoloteando por él a sus anchas, causará una gran preocupación a la Funeraria El Camino. La cremación es el método que más tranquiliza a Hu Tao, ya que cuanto más nerviosa está, más grandes son sus llamas.</i>"
+      "2": "Si la Vida de Hu Tao es inferior o igual al 50% en el momento de golpear con esta habilidad, infligirá mayor daño y regenerará más Vida.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "4": "Al golpear a un único enemigo, la habilidad causará cierta proporción de la curación original.",
+      "5": "<br/>",
+      "6": "<i>Si un alma que ya ha dejado este mundo sigue revoloteando por él a sus anchas, causará una gran preocupación a la Funeraria El Camino. La cremación es el método que más tranquiliza a Hu Tao, ya que cuanto más nerviosa está, más grandes son sus llamas.</i>"
     },
     "skillParams": {
       "0": "Daño de habilidad",
@@ -155,10 +157,12 @@
   "lockedPassive": {
     "name": "Iluminación: Flor diseminada",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Mientras el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental, <strong>Guía hacia el más allá</strong> esté activo, los Ataques Normales y los Ataques Cargados de Hu Tao infligirán un 175% y un 110% del daño original respectivamente.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "El Daño CRIT de Hu Tao aumenta en un 40%."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Contemplando mariposas»</strong>, Hu Tao se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Mientras el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental, <strong>Guía hacia el más allá</strong> esté activo, los Ataques Normales y los Ataques Cargados de Hu Tao infligirán un 175% y un 110% del daño original respectivamente.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "El Daño CRIT de Hu Tao aumenta en un 40%."
     }
   },
   "constellation1": {
@@ -179,10 +183,10 @@
       "1": "Además, <strong>Calma de los espíritus</strong> aplicará sobre los enemigos golpeados el efecto de <strong>pétalos sangrientos</strong>."
     },
     "upgradedDescription": {
-      "0": "Aumenta el daño infligido por <strong>pétalos sangrientos</strong> en una cantidad equivalente al 10% de la Vida Máx. que tenía Hu Tao al aplicar dicho efecto.",
+      "0": "Aumenta el daño infligido por <strong>pétalos sangrientos</strong> en una cantidad equivalente al 10% de la Vida Máx. actual de Hu Tao.",
       "1": "Además, <strong>Calma de los espíritus</strong> aplicará sobre los enemigos golpeados el efecto de <strong>pétalos sangrientos</strong>.",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "3": "Cuando esté en el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental <strong>Guía hacia el más allá</strong>, los Ataques Normales de Hu Tao también aplicarán <strong>pétalos sangrientos</strong> a los enemigos golpeados. Cuando Hu Tao golpee a un enemigo afectado por <strong>pétalos sangrientos</strong> con Ataques Normales y Cargados, el daño infligido aumentará respectivamente en un 3.33%/3% de la Vida Máx. que tenía Hu Tao al aplicar los <strong>pétalos sangrientos</strong>."
+      "3": "Cuando esté en el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental <strong>Guía hacia el más allá</strong>, los Ataques Normales de Hu Tao también aplicarán <strong>pétalos sangrientos</strong> a los enemigos golpeados. Cuando Hu Tao golpee a un enemigo afectado por <strong>pétalos sangrientos</strong> con Ataques Normales y Cargados, el daño infligido aumentará respectivamente en un 3%/3.33% de la Vida Máx. actual de Hu Tao."
     }
   },
   "constellation3": {
@@ -198,8 +202,8 @@
       "0": "Al derrotar a un enemigo que está bajo los efectos de <strong>pétalos sangrientos</strong> aplicados por Hu Tao, la Prob. CRIT de todos los miembros del equipo (a excepción de Hu Tao) aumenta en un 12% durante 15 s."
     },
     "upgradedDescription": {
-      "0": "Al derrotar a un enemigo que está bajo los efectos de <strong>pétalos sangrientos</strong> aplicados por Hu Tao, la Prob. CRIT de los demás miembros del equipo aumenta en un 12% durante 15 s.",
-      "1": "Además, la Habilidad Definitiva <strong>Calma de los espíritus</strong> inflige <pyro>Daño Pyro en el AdE</pyro> adicional equivalente a un 450% del ATQ de Hu Tao."
+      "0": "Al derrotar a un enemigo que está bajo los efectos de <strong>pétalos sangrientos</strong> aplicados por Hu Tao, la Prob. CRIT de los demás personajes cercanos del equipo aumenta en un 12% durante 15 s.",
+      "1": "Además, el daño infligido por la Habilidad Definitiva <strong>Calma de los espíritus</strong> aumenta en una cantidad equivalente al 450% del ATQ de Hu Tao."
     }
   },
   "constellation5": {
@@ -228,7 +232,7 @@
       "2": "Solo puede ocurrir una vez cada 60 s.",
       "3": "<br/>",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "5": "El efecto anterior se fortalece, de manera que cuando la Vida de Hu Tao esté por debajo del 50% (pero no por debajo del 25%), todas las RES Elementales y la RES Física de Hu Tao aumentarán en un 200%, su Prob. CRIT en un 100% y su RES a interrupción también se incrementará considerablemente durante 10 s. Dicho efecto solo se puede activar una vez cada 30 s. Durante este tiempo, por cada punto de Prob. CRIT que Hu Tao tenga por encima del 100%, su Daño CRIT aumentará en un 150%. Como mucho, el Daño CRIT de Hu Tao podrá aumentar en un 150% de esta forma.",
+      "5": "El efecto anterior se fortalece, de manera que cuando la Vida de Hu Tao esté por debajo del 50% (pero no por debajo del 25%), todas las RES Elementales y la RES Física de Hu Tao aumentarán en un 200%, su Prob. CRIT en un 100% y su RES a interrupción también se incrementará considerablemente durante 10 s. Dicho efecto solo se puede activar una vez cada 30 s. Durante este tiempo, por cada punto de Prob. CRIT que Hu Tao tenga por encima del 100%, su Daño CRIT aumentará en un 1.5%. Como mucho, el Daño CRIT de Hu Tao podrá aumentar en un 150% de esta forma.",
       "6": "Además, cuando Hu Tao reciba daño letal, recuperará una cantidad de Vida equivalente al 40% de su Vida Máx. Este efecto solo se puede activar una vez cada 60 s."
     }
   }

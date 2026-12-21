@@ -106,7 +106,7 @@ export const dm = {
   },
   constellation2: {
     bloodBlossomDmgInc: skillParam_gen.constellation2[0],
-    // CHS: Normal / Charged Attacks 3% / 3.33% (the EN beta text swaps them)
+    // Normal / Charged Attacks 3% / 3.33%
     chargedHpDmgInc: skillParam_gen.constellation2[1],
     normalHpDmgInc: skillParam_gen.constellation2[2],
   },

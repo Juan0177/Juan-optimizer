@@ -45,14 +45,14 @@
   "skill": {
     "name": "Kampf um den Thron",
     "description": {
-      "0": "Graviert ein Raster aus 19 waagerechten und senkrechten Linien in den Boden, verursacht <cryo>Kryo-Flächenschaden</cryo> und markiert das umliegende Gebiet als <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Spielbrett</strong></tooltip>."
+      "0": "Graviert ein Raster aus 19 waagerechten und senkrechten Linien in den Boden, verursacht <cryo>Kryo-Flächenschaden</cryo> und markiert das umliegende Gebiet als <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Spielbrett</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "Fähigkeits-SCH",
-      "1": "Schaden durch Energietanken",
+      "1": "SCH durch Schlagen von Steinen",
       "2": "SCH-Bonus für schwarze Steine",
-      "3": "Intervall für Setzen weißer Steine durch aktive Figur",
-      "4": "Intervall für Setzen weißer Steine durch inaktive Figur",
+      "3": "Intervall zum Setzen weißer Steine (aktiv)",
+      "4": "Intervall zum Setzen weißer Steine (inaktiv)",
       "5": "Dauer",
       "6": "Abklingzeit",
       "7": "",
@@ -107,13 +107,13 @@
         " Erhöht die KT um 4 %.",
         " Erhöht die Aufladerate um 4 %."
       ],
-      "2": "Jeder der drei Boni ist bis zu 4-fach stapelbar. Ein Bonus, der bereits 4 Stapelungen erreicht, kann nicht mehr durch Setzen von <strong>Weißen Steinen</strong> erhalten werden."
+      "2": "Jeder der drei Boni ist bis zu 4-fach stapelbar. Ein Bonus, der bereits das Stapelungslimit erreicht, kann nicht mehr durch Setzen von <strong>Weißen Steinen</strong> erhalten werden."
     }
   },
   "passive2": {
     "name": "Aufweckschlag",
     "description": {
-      "0": "Erhöht nach dem Anwenden der Spezialfähigkeit <strong>Phönixflügel-Formation</strong> den Schaden des nächsten Angriffs, der den Effekt <strong>Steine schlagen</strong> von <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Weißen Steinen</strong></tooltip> auslöst, auf 444 % von Qingpings ANG."
+      "0": "Erhöht nach dem Anwenden der Spezialfähigkeit <strong>Phönixflügel-Formation</strong> den Schaden des nächsten Angriffs, der den Effekt <strong>Steine schlagen</strong> von <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Weißen Steinen</strong></tooltip> auslöst, um 444 % von Qingpings ANG."
     }
   },
   "passive3": {
@@ -123,13 +123,13 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Ratschlag",
+    "name": "Erleuchtung – Ratschlag",
     "description": {
-      "0": "Nachdem du <strong>„Annalen der Erleuchtung – Suche nach dem Spiel“</strong> abgeschlossen hast, wird Qingping zu einer <strong>Qixuan – Dongyin</strong>-Figur.",
+      "0": "Verwandelt Qingping nach dem Abschluss von <strong>Annalen der Erleuchtung – Suche nach dem Spiel</strong> in eine <strong>„Erleuchtung – Dongyin“</strong>-Figur.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht die Höchstmenge an Stapelungen jedes Effekts des Aufstiegstalents <strong>„Feines Gespür“</strong> auf 6 Stapelungen.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht die Höchstmenge an Stapelungen jedes Effekts des Aufstiegstalents <strong>Feines Gespür</strong> auf 6 Stapelungen.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Verleiht während der Wirkungsdauer allen anderen Qixuan-Figuren in der Truppe 75 % des Verstärkungseffekts des Aufstiegstalents <strong>„Feines Gespür“</strong>, den Qingping besitzt."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Verleiht während der Wirkungsdauer allen anderen erleuchteten Truppenmitgliedern einen Verstärkungseffekt in Höhe von 75 % des Aufstiegstalents <strong>Feines Gespür</strong> von Qingping."
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     "name": "Schein und Sein",
     "description": {
       "0": "Verstärkt das Aufstiegstalent <strong>Feines Gespür</strong>: Ändert alle Verstärkungseffekte auf 150 % ihres ursprünglichen Werts.",
-      "1": "Erfordert das Freischalten des Aufstiegstalents <strong>Feines Gespür</strong>."
+      "1": "Erfordert das Freischalten des Aufstiegstalents „Feines Gespür“."
     }
   }
 }

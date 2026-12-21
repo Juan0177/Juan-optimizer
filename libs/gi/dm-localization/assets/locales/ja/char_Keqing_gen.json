@@ -152,10 +152,12 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・玉晨",
+    "name": "啓導・玉晨",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素スキル<strong>星辰帰位</strong>の雷楔が敵に命中すると、敵に<strong>雷痕</strong>を付与する。効果時間は10秒。元素爆発<strong>天街巡遊</strong>の最後の一撃が敵に命中した時、敵が<strong>雷痕</strong>の影響下にある場合は、敵に対して<strong>玄恩星斬</strong>を1回発動し、攻撃力280%の<electro>雷元素ダメージ</electro>を与える。このダメージは元素スキルダメージとして扱われる。敵が<strong>雷痕</strong>の影響下にない場合は、敵に<strong>雷痕</strong>を付与する。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴の通常攻撃と重撃は本来の115%のダメージを与え、元素スキルと元素爆発は本来の125%のダメージを与える。"
+      "0": "「<strong>玄奥秘伝録・履地</strong>」を完成させると、刻晴は<strong>玄奥・顕陽</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素スキル<strong>星辰帰位</strong>の雷楔が敵に命中すると、さらに敵に<strong>雷痕</strong>を付与する。効果時間は10秒。元素爆発<strong>天街巡遊</strong>の最後の一撃が敵に命中した時、敵が<strong>雷痕</strong>の影響下にある場合は、敵に対して<strong>玄恩星斬</strong>を1回発動し、攻撃力280%の<electro>雷元素ダメージ</electro>を与える。このダメージは元素スキルダメージとして扱われる。敵が<strong>雷痕</strong>の影響下にない場合は、敵に<strong>雷痕</strong>を付与する。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴の通常攻撃と重撃は本来の115%のダメージを与え、元素スキルと元素爆発は本来の125%のダメージを与える。"
     }
   },
   "constellation1": {
@@ -194,7 +196,7 @@
     "upgradedDescription": {
       "0": "刻晴が<electro>雷元素関連反応</electro>を起こした後10秒間、攻撃力+25%。",
       "1": "待機中のチーム内キャラクターの攻撃が<strong>雷痕</strong>の影響を受けている敵に命中すると、さらに刻晴の通常攻撃と重撃のダメージ+20%、継続時間10秒。",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：チーム内にいるすべての啓玄キャラクターの元素スキルと元素爆発のダメージ+20%。"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：チーム内にいるすべての啓導キャラクターの元素スキルと元素爆発のダメージ+20%。"
     }
   },
   "constellation5": {

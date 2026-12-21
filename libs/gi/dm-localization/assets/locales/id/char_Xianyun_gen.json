@@ -153,8 +153,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Nimbusrest",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Durasi <strong>Stars Gather at Dusk</strong> diperpanjang 4 detik.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Dalam durasi 30 detik setelah mendapatkan efek ini, saat serangan Starwicker mengenai musuh, Elemental RES musuh yang sesuai dengan jenis elemen Karakter aktif dalam party akan berkurang 40% selama 4,5 detik."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Memanggil Awan</strong>, Xianyun akan menjadi Karakter <strong>Tercerahkan: Profound Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Durasi <strong>Stars Gather at Dusk</strong> diperpanjang 4 detik.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Dalam durasi 30 detik setelah mendapatkan efek ini, saat serangan Starwicker mengenai musuh, Elemental RES musuh yang sesuai dengan jenis elemen Karakter aktif dalam party akan berkurang 40% selama 4,5 detik."
     }
   },
   "constellation1": {

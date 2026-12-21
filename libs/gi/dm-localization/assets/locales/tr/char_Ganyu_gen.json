@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "Buz Parçası Hasarı",
       "1": "Süre",
+      "2": "Dev Buz Parçası Hasarı",
+      "3": "Buz Parçası Hasar Artışı",
       "4": "BS",
       "5": "Enerji Maliyeti",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki aktif grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir."
     },
     "upgradedDescription": {
-      "0": "<strong>Göklerin Görkemi</strong>, Etki Alanındaki tüm grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir. <strong>Liyue Pasif Sözleşmesi</strong> etkin haldeki tüm grup üyeleri de ayrıca %20 Element Hasarı Bonusu kazanır."
+      "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki aktif grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir. Ayrıca tüm Aydınlanmış karakterler %20 Element Hasarı Bonusu kazanır."
     }
   },
   "passive3": {
@@ -146,8 +148,10 @@
   "lockedPassive": {
     "name": "Aydınlanma: Şafak Boynuzu",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Qilin'in İzi</strong> Element Becerisi 1 kullanım hakkı kazanır. Grupta en az 2 <cryo>Buz</cryo> karakteri olduğunda, her <strong>Qilin'in İzi</strong> kullanımı Ganyu'ya 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi kazandırır. En fazla 2 kademe birikebilir. Ganyu'nun attığı bir sonraki Buzdan Ok bir düşmana isabet ettiğinde 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi tüketerek <strong>buzdan ok patlaması</strong> ile eş değer bir etki tetikler ve orijinal Hasarının %200'ü kadar Hasar verir. Grupta yalnızca 1 <cryo>Buz</cryo> karakteri olduğunda, Ganyu bir Buzdan Ok fırlattığı sırada yakınlarda <strong>Qilin'in İzi</strong> ile oluşturulan bir Buz Nilüferi varsa bu Buzdan Okun <strong>buzdan ok patlaması</strong>, orijinal Hasarının %300'ü kadar Hasar verir.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Ganyu'nun Kritik Hasarı %40 artar."
+      "0": "Ganyu, <strong>Aydınlanma Günlükleri: Yağmuru Yakalamak</strong> görevini tamamladığında <strong>Aydınlanma: Işıltılı Yang</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Qilin'in İzi</strong> Element Becerisi 1 yük kazanır. Grubunda sadece 1 <cryo>Buz</cryo> karakteri varken ve yakında <strong>Qilin'in İzi</strong> ile oluşturulan bir Buz Nilüferi bulunurken bir Buzdan Ok attığında, bir Buz Nilüferi tüketilir ve Buzdan Okun <strong>Buzdan Ok Çiçeği patlaması</strong>, orijinal Hasarının %300'ü kadar Hasar verir. Grupta en az 2 <cryo>Buz</cryo> karakteri varken <strong>Qilin'in İzi</strong> her kullanıldığında 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi elde edilir, en fazla 2 kademe birikebilir. Bir Buzdan Ok rakibe isabet ettiğinde, 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi tüketilerek <strong>Bilge Ayaz Kanunnamesine</strong> eşdeğer bir etki daha tetiklenir ve orijinal Hasarının %200 kadar Hasar verir.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Ganyu'nun Kritik Hasarı %40 artar."
     }
   },
   "constellation1": {

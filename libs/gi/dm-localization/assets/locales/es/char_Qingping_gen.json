@@ -49,10 +49,10 @@
     },
     "skillParams": {
       "0": "Daño de habilidad",
-      "1": "Daño de vigorización",
+      "1": "Daño de captura",
       "2": "Aumento de daño de fichas negras",
-      "3": "Intervalo de colocación de fichas blancas del personaje en uso",
-      "4": "Intervalo de colocación de fichas blancas del personaje en el equipo pero no en uso",
+      "3": "Intervalo de colocación de fichas blancas estando en uso",
+      "4": "Intervalo de colocación de fichas blancas estando en el equipo pero no en uso",
       "5": "Duración",
       "6": "TdE",
       "7": "",
@@ -107,7 +107,7 @@
         "La Prob. CRIT aumenta en un 4%.",
         "La Recarga de Energía aumenta en un 4%."
       ],
-      "2": "Cada una de estas tres bonificaciones puede acumularse hasta 4 veces. Cada vez que se coloque una <strong>ficha blanca</strong>, no se obtendrán las bonificaciones que ya hayan alcanzado 4 cargas."
+      "2": "Cada una de estas tres bonificaciones puede acumularse hasta 4 veces. Cada vez que se coloque una <strong>ficha blanca</strong>, no se obtendrán las bonificaciones que ya hayan alcanzado el máximo de acumulaciones."
     }
   },
   "passive2": {
@@ -125,9 +125,9 @@
   "lockedPassive": {
     "name": "Iluminación: Acercar la unión",
     "description": {
-      "0": "Tras completar «<strong>Compendio de la iluminación: Buscando una partida</strong>», Chingping se convertirá en un personaje <strong>iluminado: yin</strong>.",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Buscando una partida»</strong>, Chingping se convertirá en un personaje <strong>iluminado: yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: aumenta a 6 el límite de acumulaciones de cada efecto del talento de ascensión <strong>Observar los cambios</strong>.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: aumenta a 6 el límite de cargas de los distintos efectos del talento de ascensión <strong>Observar los cambios</strong>.",
       "3": "<br/>",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>: mientras esté activa, todos los demás personajes iluminados del equipo obtendrán el 75% de la bonificación del talento de ascensión <strong>Observar los cambios</strong> que posea Chingping."
     }
@@ -170,7 +170,7 @@
     "name": "Hechos y falsedades",
     "description": {
       "0": "Fortalece el talento de ascensión <strong>Observar los cambios</strong>, de manera que todas las bonificaciones pasan a ser el 150% del efecto original.",
-      "1": "Es necesario desbloquear el talento de ascensión <strong>Observar los cambios</strong>."
+      "1": "Es necesario desbloquear el talento de ascensión “Observar los cambios”."
     }
   }
 }

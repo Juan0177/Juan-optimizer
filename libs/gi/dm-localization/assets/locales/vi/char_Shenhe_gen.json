@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Phù Ngôn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật Khải Huyền gây <hydro>Sát Thương Nguyên Tố Thủy</hydro> lên kẻ địch, cũng sẽ tiêu hao số lần kích hoạt của Băng Linh, đồng thời tăng sát thương gây ra.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công của Shenhe tăng 30%."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Vặn Thừng</strong>, Shenhe sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật Khải Huyền gây <hydro>Sát Thương Nguyên Tố Thủy</hydro> lên kẻ địch, cũng sẽ tiêu hao số lần kích hoạt của Băng Linh, đồng thời tăng sát thương gây ra.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công của Shenhe tăng 30%."
     }
   },
   "constellation1": {

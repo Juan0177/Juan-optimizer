@@ -148,10 +148,12 @@
   "lockedPassive": {
     "name": "Iluminación: Palabras talismánicas",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Cuando un personaje iluminado inflija <hydro>Daño Hydro</hydro> contra un enemigo con un Ataque Normal, Ataque Cargado, Ataque Descendente, o con una Habilidad Elemental o Habilidad Definitiva, consumirá una carga de pluma glacial para aumentar el daño infligido.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "El ATQ de Shenhe aumenta en un 30%."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Girando las cuerdas»</strong>, Shenhe se convertirá en un <strong>personaje iluminado: yin</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Cuando un personaje iluminado inflija <hydro>Daño Hydro</hydro> contra un enemigo con un Ataque Normal, Ataque Cargado, Ataque Descendente, o con una Habilidad Elemental o Habilidad Definitiva, consumirá una carga de pluma glacial para aumentar el daño infligido.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "El ATQ de Shenhe aumenta en un 30%."
     }
   },
   "constellation1": {

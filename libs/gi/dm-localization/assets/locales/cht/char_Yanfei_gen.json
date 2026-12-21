@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "啟玄·誓火",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月被動契約</strong></tooltip>：重擊造成原本240%的傷害。",
-      "1": "此外，持有的丹火印達到上限時，煙緋將獲得<strong>蓋印論定</strong>效果：下一次重擊造成的傷害時獲得20%火元素傷害加成。",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：獲得30%火元素傷害加成。"
+      "0": "完成<strong>「啟玄存秘錄·啟霧」</strong>後，煙緋將成為<strong>啟玄·顯陽</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：重擊造成原本240%的傷害。此外，持有的丹火印達到上限時，煙緋將獲得<strong>蓋印論定</strong>效果：下一次重擊造成的傷害獲得20%<pyro>火元素傷害加成</pyro>。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：獲得30%<pyro>火元素傷害加成</pyro>。"
     }
   },
   "constellation1": {

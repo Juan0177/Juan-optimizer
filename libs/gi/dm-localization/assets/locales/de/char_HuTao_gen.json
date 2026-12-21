@@ -99,9 +99,10 @@
     "upgradedDescription": {
       "0": "Befiehlt einem Flammengeist anzugreifen und verursacht <pyro>Pyro-Flächenschaden</pyro> in einem großen Bereich.",
       "1": "Stellt Hu Tao beim Treffen von Gegnern LP basierend auf ihren max. LP wieder her. Dieser Effekt ist auf 5 getroffene Gegner beschränkt.",
-      "2": "Verursacht bei weniger als 50 % LP beim Treffen von Gegnern mit dieser Fähigkeit mehr Schaden und stellt mehr LP wieder her. Wenn der passive Liyue-Pakt aktiviert ist: Wenn nur 1 Ziel getroffen wird, beträgt die Heilung der Fähigkeit 200 % des ursprünglichen Wertes. ",
-      "3": "<br/>",
-      "4": "<i>Dass sich die Geister verschiedener Menschen weiter in dieser Welt aufhalten, ist eine große Sorge beim Bestattungsunternehmen Wangsheng. Feuerbestattungen helfen Hu Tao, wieder zur Ruhe zu kommen. Je größer ihre Sorge ist, desto stärker sind auch die Flammen.</i>"
+      "2": "Verursacht bei weniger als 50 % LP beim Treffen von Gegnern mit dieser Fähigkeit mehr Schaden und stellt mehr LP wieder her.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Bewirkt, wenn nur 1 Gegner getroffen wird, einen bestimmten Anteil der ursprünglichen Heilung.",
+      "4": "<br/>",
+      "5": "<i>Dass sich die Geister verschiedener Menschen weiter in dieser Welt aufhalten, ist eine große Sorge beim Bestattungsunternehmen Wangsheng. Feuerbestattungen helfen Hu Tao, wieder zur Ruhe zu kommen. Je größer ihre Sorge ist, desto stärker sind auch die Flammen.</i>"
     },
     "skillParams": {
       "0": "Fähigkeits-SCH",
@@ -133,7 +134,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht nach dem Ende des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> angewendeten <strong>Paramita-Schmetterlingstanzes</strong> die KT der anderen Truppenmitglieder 8 s lang um 12 %.",
-      "1": "Verleiht während der Wirkungsdauer des <strong>Paramita-Schmetterlingstanzes</strong> allen anderen Qixuan-Truppenmitgliedern ebenfalls diesen Effekt."
+      "1": "Verleiht während der Wirkungsdauer des <strong>Paramita-Schmetterlingstanzes</strong> allen anderen erleuchteten Truppenmitgliedern ebenfalls diesen Effekt."
     }
   },
   "passive2": {
@@ -153,10 +154,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Blütenregen",
+    "name": "Erleuchtung – Blütenregen",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Während der Wirkungsdauer des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> hervorgerufenen Zustands <strong>Paramita-Schmetterlingstanz</strong> verursachen Hu Taos Standardangriffe und heftige Schläge 175 % bzw. 110 % des ursprünglichen Schadens.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>：Erhöht Hu Taos Kritischen Schaden um 40 %."
+      "0": "Verwandelt Hu Tao nach dem Abschluss von <strong>Annalen der Erleuchtung – Schmetterlingsbeobachtung</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Während der Wirkungsdauer des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> hervorgerufenen Zustands <strong>Paramita-Schmetterlingstanz</strong> verursachen Hu Taos Standardangriffe und heftige Schläge 175 % bzw. 110 % des ursprünglichen Schadens.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>：Erhöht Hu Taos Kritischen Schaden um 40 %."
     }
   },
   "constellation1": {
@@ -166,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "Verbraucht bei heftigen Schlägen von Hu Tao während des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> ausgelösten Zustands <strong>Paramita-Schmetterlingstanz</strong> keine Ausdauer.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht während der Dauer von <strong>Paramita-Schmetterlingstanz</strong> den mit Hu Taos Standardangriffen und heftigen Schlägen verursachten Schaden um 33 % und verleiht nach jedem Standardangriff 1 Stapelung <strong>Schmetterlingsschatten</strong>: Verbraucht beim Ausführen eines heftigen Schlags alle Stapelungen <strong>Schmetterlingsschatten</strong> und erhöht für jede verbrauchte Stapelung den Schaden dieses heftigen Schlags zusätzlich um 30 % des ANG. Verursacht, wenn beim Ausführen eines heftigen Schlags mindestens 4 Stapelungen <strong>Schmetterlingsschatten</strong> verbraucht werden, zusätzlich Schaden in Höhe von 380 % des ANG, 4-fach stapelbar. Während jeder Dauer von <strong>Paramita-Schmetterlingstanz</strong> kann nach 3 heftigen Schlägen kein <strong>Schmetterlingsschatten</strong> mehr erhalten werden."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht während der Dauer von <strong>Paramita-Schmetterlingstanz</strong> den mit Hu Taos Standardangriffen und heftigen Schlägen verursachten Schaden um 33 % und verleiht nach jedem Standardangriff 1 Stapelung <strong>Schmetterlingsschatten</strong>: Verbraucht beim Ausführen eines heftigen Schlags alle Stapelungen <strong>Schmetterlingsschatten</strong> und erhöht für jede verbrauchte Stapelung den Schaden dieses heftigen Schlags zusätzlich um 30 % des ANG. Verursacht, wenn beim Ausführen eines heftigen Schlags mindestens 4 Stapelungen <strong>Schmetterlingsschatten</strong> verbraucht werden, zusätzlich Schaden in Höhe von 380 % des ANG, 4-fach stapelbar. Während jeder Dauer von <strong>Paramita-Schmetterlingstanz</strong> kann nach 3 heftigen Schlägen kein <strong>Schmetterlingsschatten</strong> mehr erhalten werden."
     }
   },
   "constellation2": {
@@ -176,9 +179,9 @@
       "1": "Fügt mit <strong>Geheime Kunst der Besänftigung</strong> getroffenen Gegnern den Effekt <strong>Blutblüten</strong> zu."
     },
     "upgradedDescription": {
-      "0": "Erhöht den durch <strong>Blutblüten</strong> verursachten Schaden um 10 % von Hu Taos max. LP beim Auslösen des Effekts.",
+      "0": "Erhöht den durch <strong>Blutblüten</strong> verursachten Schaden um 10 % von Hu Taos aktuellen max. LP.",
       "1": "Verleiht außerdem von <strong>Geheime Kunst der Besänftigung</strong> getroffenen Gegnern den Effekt <strong>Blutblüten</strong>.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht, wenn während des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> hervorgerufenen Zustands <strong>Paramita-Schmetterlingstanz</strong> Hu Taos Standardangriffe Gegner treffen, diesen ebenfalls <strong>Blutblüten</strong>. Erhöht, wenn Hu Taos Standardangriffe und heftige Schläge Gegner treffen, die von <strong>Blutblüten</strong> betroffen sind, den verursachten Schaden um 3,33 % bzw. 3 % von Hu Taos max. LP beim Anwenden von <strong>Blutblüten</strong>."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht, wenn während des durch die Elementarfähigkeit <strong>Geleit ins Jenseits</strong> hervorgerufenen Zustands <strong>Paramita-Schmetterlingstanz</strong> Hu Taos Standardangriffe Gegner treffen, diesen ebenfalls <strong>Blutblüten</strong>. Erhöht, wenn Hu Taos Standardangriffe und heftige Schläge Gegner treffen, die von <strong>Blutblüten</strong> betroffen sind, den verursachten Schaden um 3 % bzw. 3,33 % von Hu Taos aktuellen max. LP."
     }
   },
   "constellation3": {
@@ -195,7 +198,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht, wenn ein Gegner besiegt wird, der unter dem Einfluss von Hu Taos eigenen <strong>Blutblüten</strong> steht, die KT der anderen Truppenmitglieder in der Nähe 15 s lang um 12 %.",
-      "1": "Die Spezialfähigkeit <strong>Geheime Kunst der Besänftigung</strong> verursacht zusätzlich <pyro>Pyro-Flächenschaden</pyro> in Höhe von 450 % des ANG."
+      "1": "Erhöht außerdem den durch die Spezialfähigkeit <strong>Geheime Kunst der Besänftigung</strong> verursachten Schaden um 450 % von Hu Taos ANG."
     }
   },
   "constellation5": {
@@ -219,8 +222,8 @@
       "2": "Dieser Effekt wird automatisch ausgelöst, wenn Hu Tao nur noch 1 LP hat.",
       "3": "60 s Abklingzeit.",
       "4": "<br/>",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>",
-      "6": "Verstärkt obigen Effekt: Erhöht, wenn Hu Taos LP unter 50 % (statt unter 25 %) fallen, ihren WDS gegen alle Elemente sowie ihren phys. WDS 10 s lang um 200 % sowie ihre KT um 100 %. Erhöht zudem ihren Unterbrechungs-WDS enorm, 30 s Abklingzeit. Erhöht während der Wirkungsdauer Hu Taos kritischen Schaden für jedes 1 % KT über 100 % um 150 %. So sind maximal 150 % kritischer Schaden möglich.",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>",
+      "6": "Verstärkt obigen Effekt: Erhöht, wenn Hu Taos LP unter 50 % (statt unter 25 %) fallen, ihren WDS gegen alle Elemente sowie ihren phys. WDS 10 s lang um 200 % sowie ihre KT um 100 %. Erhöht zudem ihren Unterbrechungs-WDS enorm, 30 s Abklingzeit. Erhöht während der Wirkungsdauer Hu Taos kritischen Schaden für pro 1,5 % KT über 100 % um 150 %. So sind maximal 150 % kritischer Schaden möglich.",
       "7": "Stellt Hu Tao außerdem, wenn sie Schaden erleidet, der sie ohnmächtig werden lässt, LP in Höhe von 40 % ihrer max. LP wieder her, 60 s Abklingzeit."
     }
   }

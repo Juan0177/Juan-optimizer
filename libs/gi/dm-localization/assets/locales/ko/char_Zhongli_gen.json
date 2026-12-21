@@ -157,15 +157,16 @@
   "lockedPassive": {
     "name": "각성·천극",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>:",
-      "1": "종려가 만든 모든 <strong>암주</strong>가 강화되어 다음 특성을 보유하게 된다:",
-      "2": [
-        "적이 암주를 파괴하면 해당 위치에 <strong>암주·정세</strong>를 만든다. <strong>암주·정세</strong>는 <geo>바위 원소 창조물</geo>로 간주하지 않으며, 암주와 동일한 특성을 보유한다.",
+      "0": "<strong>「각성 비전록·자기 극복」</strong> 완료 후, 종려는 동시에 <strong>양기운</strong> 및 <strong>음기운</strong> 캐릭터로 간주한다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 종려가 만든 모든 <strong>암주</strong>가 강화되어 다음 특성을 보유하게 된다:",
+      "3": [
+        "적이 암주를 파괴하면 해당 위치에 <strong>암주·정세</strong>를 만든다. 암주·정세는 <geo>바위 원소 창조물</geo>로 간주하지 않으며, 암주와 동일한 특성을 보유한다.",
         "암주 주변에 있는 현재 필드 위 캐릭터는 <strong>천암 동심</strong> 효과를 획득한다.",
-        "암주가 공명할 때, <strong>천암 동심</strong> 효과의 영향을 받은 캐릭터는 특수한 <strong>천도의 공명</strong>을 1회 발동하고, 주변의 적에게 종려 HP 최대치의 25.9에 해당하는 <geo>바위 원소 범위 피해</geo>를 준다. 해당 효과는 1.8초마다 최대 1회 발동된다. <strong>천도의 공명</strong>에 명중한 적은 종려의 HP 최대치에 따라 모든 원소 내성과 물리 내성이 감소한다. 지속 시간: 6초. HP 최대치 1000pt마다 0.25% 감소하며, 최대 10% 감소한다."
+        "암주가 공명할 때, <strong>천암 동심</strong> 효과의 영향을 받은 캐릭터는 특수한 <strong>천도의 공명</strong>을 1회 발동하고, 주변의 적에게 종려 HP 최대치의 25.9%에 해당하는 <geo>바위 원소 범위 피해</geo>를 준다. 해당 효과는 1.8초마다 최대 1회 발동된다. <strong>천도의 공명</strong>에 명중한 적은 종려의 HP 최대치를 기반으로 모든 원소 내성과 물리 내성이 감소한다. HP 최대치 1000pt마다 0.25% 감소하며, 최대 10% 감소한다. 지속 시간: 6초."
       ],
-      "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: <strong>천암 동심</strong> 효과를 받는 캐릭터가 25%의 보호막 강화 효과를 획득한다"
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: <strong>천암 동심</strong> 효과를 받는 캐릭터가 25%의 보호막 강화 효과를 획득한다"
     }
   },
   "constellation1": {
@@ -175,7 +176,7 @@
     },
     "upgradedDescription": {
       "0": "원소전투 스킬 <strong>지핵</strong>으로 만든 암주는 동시에 최대 2개 존재할 수 있으며, 원소전투 스킬의 사용 가능 횟수가 1회 증가한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>:",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>:",
       "2": "<strong>천암 동심</strong>의 효과를 받는 캐릭터가 동시에 2개 이상의 <strong>암주</strong>에게 영향을 받고 있을 시, <strong>천도의 공명</strong>으로 기존의 130%에 해당하는 피해를 준다"
     }
   },
@@ -186,7 +187,7 @@
     },
     "upgradedDescription": {
       "0": "<strong>천성</strong>이 떨어질 때 근처에 있는 현재 캐릭터에게 옥홀 방패를 부여한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 옥홀 방패의 보호를 받고 있는 캐릭터는 적에게 주는 피해가 50% 증가한다"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 옥홀 방패의 보호를 받고 있는 캐릭터는 적에게 주는 피해가 50% 증가한다"
     }
   },
   "constellation3": {
@@ -223,7 +224,7 @@
     "upgradedDescription": {
       "0": "옥홀 방패가 피해를 받을 경우, 받은 피해의 40%만큼 현재 캐릭터의 HP를 회복한다.",
       "1": "단일 회복량은 현재 캐릭터 HP 최대치의 8%를 초과할 수 없다.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 암주 공명 시, <strong>천암동심</strong>의 효과를 받고 있는 캐릭터는 <strong>찬란한 천도</strong> 효과를 획득한다: 다음 공격이 적에게 명중하면 해당 효과를 소모해 바위창을 소환한 뒤 적에게 내리꽂고, 종려 HP의 59%에 해당하는 <strong>바위 원소 피해</strong>를 준다. 찬란한 천도 효과는 3.8초마다 최대 1회 획득할 수 있다"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 암주 공명 시, <strong>천암동심</strong>의 효과를 받고 있는 캐릭터는 <strong>찬란한 천도</strong> 효과를 획득한다: 다음 공격이 적에게 명중하면 해당 효과를 소모해 바위창을 소환한 뒤 적에게 내리꽂고, 종려 HP의 59%에 해당하는 <strong>바위 원소 피해</strong>를 준다. 찬란한 천도 효과는 3.8초마다 최대 1회 획득할 수 있다"
     }
   }
 }

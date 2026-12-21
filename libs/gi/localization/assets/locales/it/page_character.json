@@ -163,7 +163,10 @@
     "count_one": "Scelto {{count}} personaggio su 4",
     "count_other": "Scelti {{count}} personaggi su 4",
     "done": "Fatto",
-    "hint": "Scegli nell'ordine della squadra. Il primo personaggio è quello in campo."
+    "hint": "Scegli nell'ordine della squadra. Il primo personaggio è quello in campo.",
+    "remove": "Togli {{name}} dallo slot {{slot}}",
+    "first": "Lo slot 1 inizia in campo.",
+    "full": "Togli una scelta per sostituirla."
   },
   "newBadge": "Nuovo",
   "newBadgeUpper": "NUOVO",
@@ -172,5 +175,40 @@
   "unequipArtifacts": "Togli i manufatti",
   "unequipArtifactsTip": "Sposta nell'inventario tutti i manufatti che il personaggio indossa, come quando si equipaggia un'altra squadra. L'arma resta: un personaggio ne tiene sempre una.",
   "unequipArtifactsDone_one": "{{count}} manufatto tolto",
-  "unequipArtifactsDone_other": "{{count}} manufatti tolti"
+  "unequipArtifactsDone_other": "{{count}} manufatti tolti",
+  "picker": {
+    "search": "Cerca per nome, nazione, elemento o arma",
+    "shortSearch": "Nome, elemento o arma",
+    "clearSearch": "Cancella la ricerca",
+    "element": "Elemento",
+    "nation": "Nazione",
+    "allNations": "Tutte le nazioni",
+    "release": "Versione di uscita",
+    "newest": "Più recenti prima",
+    "oldest": "Meno recenti prima",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Altro"
+    },
+    "favorite": "{{name}} tra i preferiti",
+    "favorites": "Preferiti",
+    "rarity_one": "{{count}} stella",
+    "rarity_other": "{{count}} stelle",
+    "clear": "Cancella i filtri",
+    "added": "Già aggiunto",
+    "noResults": "Nessun personaggio trovato",
+    "reset": "Cancella ricerca e filtri",
+    "selectTeam": "Scegli i personaggi",
+    "pickTeam": "Scegli la squadra",
+    "count_one": "{{count}} personaggio",
+    "count_other": "{{count}} personaggi"
+  }
 }

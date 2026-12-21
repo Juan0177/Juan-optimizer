@@ -2,7 +2,7 @@
   "name": "평말",
   "title": "",
   "description": "",
-  "constellationName": "",
+  "constellationName": "물병자리",
   "auto": {
     "name": "정화의 발걸음",
     "fields": {
@@ -58,9 +58,9 @@
       "0": "스킬 피해",
       "1": "조경 영역 지속 시간",
       "2": "일반 공격/강공격/낙하 공격 피해 증가",
-      "3": "대기 상태에서 원소전투 스킬 및 원소폭발 피해 증가",
+      "3": "대기 상태에서 원소전투 스킬 또는 원소폭발 피해 증가",
       "4": "척진이 이용하는 공격력 최대치",
-      "5": "파백 생성 간격",
+      "5": "근원 허공 생성 간격",
       "6": "재사용 대기시간",
       "7": "",
       "8": "",
@@ -90,10 +90,10 @@
     },
     "skillParams": {
       "0": "스킬 피해",
-      "1": "종류 1의 프런트 장면 발동 피해",
-      "2": "종류 2의 대기 상태 장면 발동 피해",
-      "3": "종류 3의 부평초 장면 발동 피해",
-      "4": "나무 밑 거문고 장면 생성 간격",
+      "1": "연못의 연꽃 피해",
+      "2": "산속 정자 피해",
+      "3": "나무 밑 거문고 피해",
+      "4": "나무 밑 거문고 생성 간격",
       "5": "재사용 대기시간",
       "6": "원소 에너지",
       "7": "",
@@ -134,10 +134,10 @@
   "lockedPassive": {
     "name": "각성·피흉의 부적",
     "description": {
-      "0": "임무 「각성 비전록·파도 쫓기」 완료 후, 평말은 동시에 <strong>현양</strong> 및 <strong>동음</strong> 캐릭터로 취급된다.",
+      "0": "임무 「각성 비전록·파도 쫓기」 완료 후, 평말은 동시에 <strong>양기운</strong> 및 <strong>음기운</strong> 캐릭터로 취급된다.",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>작은 화합의 의식</tooltip></strong>: 평말이 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong> 획득 시 파티 내 모든 다른 각성 캐릭터에게도 동일한 중첩 수의 <strong>정화</strong>를 부여한다.",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>큰 화합의 의식</tooltip></strong>: 평말과 파티 내 모든 다른 각성 캐릭터의 공격력이 30% 증가한다"
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>소합일</tooltip></strong>: 평말이 <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong> 획득 시 파티 내 모든 다른 각성 캐릭터에게도 동일한 중첩 수의 <strong>정화</strong>를 부여한다.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>대합일</tooltip></strong>: 평말과 파티 내 모든 다른 각성 캐릭터의 공격력이 30% 증가한다"
     }
   },
   "constellation1": {
@@ -152,7 +152,7 @@
     "name": "정신을 모아 건너는 영혼의 강",
     "description": {
       "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>정화</tooltip></strong>의 피해 증가 효과가 기존의 150%로 변경된다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 평말이 <strong>정화</strong> 획득 시, 파티 내 모든 다른 캐릭터(각성 캐릭터에게만 제한되지 않음)에게 동일한 중첩 수의 <strong>정화</strong>를 부여한다"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 평말이 <strong>정화</strong> 획득 시, 파티 내 모든 다른 캐릭터(각성 캐릭터에게만 제한되지 않음)에게 동일한 중첩 수의 <strong>정화</strong>를 부여한다"
     }
   },
   "constellation3": {

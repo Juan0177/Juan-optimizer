@@ -58,9 +58,9 @@
       "0": "Dano de Habilidade",
       "1": "Duração de Área Paisagística",
       "2": "Aumento de Dano de Golpe de Ataque Normal, Carregado e Imersivo",
-      "3": "Aumento de Dano de Habilidade Elemental e Supremo Fora de Campo",
+      "3": "Aumento de Dano de Habilidade Elemental ou Supremo Fora de Campo",
       "4": "Limite de ATQ Usado em Purificação",
-      "5": "Intervalo de Geração de Verdade Enfeitiçadora",
+      "5": "Intervalo de Geração de Miragem",
       "6": "Tempo de Recarga",
       "7": "",
       "8": "",
@@ -90,10 +90,10 @@
     },
     "skillParams": {
       "0": "Dano de Habilidade",
-      "1": "Dano de Ativação de Cena de Palco de Tipo 1",
-      "2": "Dano de Ativação de Cena de Bastidores de Tipo 2",
-      "3": "Dano de Ativação de Cena de Pingmo de Tipo 3",
-      "4": "Intervalo de Geração da Cena Cítara sob a Árvore",
+      "1": "Dano de Lótus do Lago",
+      "2": "Dano de Pavilhão da Montanha",
+      "3": "Dano de Cítara sob a Árvore",
+      "4": "Intervalo de Geração de Cítara sob a Árvore",
       "5": "Tempo de Recarga",
       "6": "Energia Elemental",
       "7": "",
@@ -120,7 +120,7 @@
   "passive2": {
     "name": "Grande Paisagem Sobre Todos",
     "description": {
-      "0": "Quando <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifestar, se os 3 tipos diferentes de manifestações foram ativados nos últimos 6s, incluindo essa manifestação, Pingo obtém o efeito <strong>Paisagem Preservada</strong> por 10s: aumenta o bônus de todos os Danos Elementais de todos os membros próximos da equipe com base no ATQ de Pingmo. Cada 100 de ATQ aumentam o bônus de Dano Elemental de todos os personagens em 1.6%. É possível obter até 40% de bônus de Dano Elemental dessa forma.",
+      "0": "Quando <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifestar, se os 3 tipos diferentes de manifestações foram ativados nos últimos 6s, incluindo essa manifestação, Pingo obtém o efeito <strong>Paisagem Preservada</strong> por 10s: aumenta o bônus de todos os Danos Elementais de todos os membros da equipe próximos com base no ATQ de Pingmo. Cada 100 de ATQ aumentam o bônus de Dano Elemental de todos os personagens em 1.6%. É possível obter até 40% de bônus de Dano Elemental dessa forma.",
       "1": "<br/>",
       "2": "Além disso, ao lançar o Supremo <strong>Cordas Tríplices do Coração</strong>, será considerado como se manifestou os três tipos de paisagens diferentes, concedendo a Pingmo o efeito <strong>Paisagem Preservada</strong> por 10s."
     }
@@ -128,7 +128,7 @@
   "passive3": {
     "name": "Paisagens do Reino",
     "description": {
-      "0": "Quando Pingmo cria uma decoração dos tipos Paisagem, Estrutura ou Externo, ela tem 100% de chance de reembolsar uma parte dos materiais utilizados."
+      "0": "Quando Pingmo cria uma decoração dos tipos Paisagem, Estrutura ou Exterior, ela tem 100% de chance de reembolsar uma parte dos materiais utilizados."
     }
   },
   "lockedPassive": {
@@ -152,7 +152,7 @@
     "name": "Contemplando para Cruzar as Estrelas",
     "description": {
       "0": "O efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> é alterado para 150% do valor original.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando Pingo obter <strong>Purificação</strong>, concede uma quantidade equivalente de acúmulos de <strong>Purificação</strong> para todos os outros personagens da equipe (não limitado a personagens Iluminados)."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando Pingmo obter <strong>Purificação</strong>, concede uma quantidade equivalente de acúmulos de <strong>Purificação</strong> para todos os outros personagens da equipe (não limitado a personagens Iluminados)."
     }
   },
   "constellation3": {

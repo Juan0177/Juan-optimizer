@@ -153,10 +153,12 @@
   "lockedPassive": {
     "name": "Iluminación: Reposo nebuloso",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Aumenta la duración de <strong>Estrellas del crepúsculo</strong> en 4 s.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "Durante 30 s tras obtener dicho efecto, cuando el lucero de bambú golpee a un enemigo, reducirá en un 40% la RES Elemental correspondiente al tipo elemental del personaje en uso del equipo durante 4.5 s."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Convocando las nubes»</strong>, Xianyun se convertirá en un <strong>personaje iluminado: yin</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Aumenta la duración de <strong>Estrellas del crepúsculo</strong> en 4 s.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "Durante 30 s tras obtener dicho efecto, cuando el lucero de bambú golpee a un enemigo, reducirá en un 40% la RES Elemental correspondiente al tipo elemental del personaje en uso del equipo durante 4.5 s."
     }
   },
   "constellation1": {

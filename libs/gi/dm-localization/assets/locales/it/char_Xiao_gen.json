@@ -149,10 +149,12 @@
   "lockedPassive": {
     "name": "Illuminazione: Lapislazzuli",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Sigillo del Patto</strong></tooltip>: l'impatto a terra degli attacchi in picchiata di Xiao infligge DAN pari a un 120% dei DAN originali. Dopo aver usato la sua abilità elementale <strong>Ciclone lemniscatico</strong> o il suo Tripudio elementale <strong>Castigo di ogni male</strong>, Xiao ottiene 1 accumulo di <strong>Lotta piumata</strong> per 12 s, per un massimo di 3 accumuli. Quando l'impatto a terra degli attacchi in picchiata di Xiao che infliggono <anemo>DAN da Anemo</anemo> colpisce un avversario, consuma 1 accumulo di <strong>Lotta piumata</strong> per infliggere DAN da Anemo ad area aggiuntivi pari a un 450% dell'ATT. Questi DAN sono considerati DAN da attacco in picchiata.",
+      "0": "Xiao viene considerato un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Ascoltare il vento\"</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "3": "Xiao recupera 50 di energia quando ottiene questo effetto. Può attivarsi una volta ogni volta che entra in combattimento."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'impatto a terra degli attacchi in picchiata di Xiao infligge DAN pari a un 120% dei DAN originali. Dopo aver usato la sua abilità elementale <strong>Ciclone lemniscatico</strong> o il suo Tripudio elementale <strong>Castigo di ogni male</strong>, Xiao ottiene 1 accumulo di <strong>Lotta piumata</strong> per 12 s, per un massimo di 3 accumuli. Quando l'impatto a terra degli attacchi in picchiata di Xiao che infliggono <anemo>DAN da Anemo</anemo> colpisce un avversario, consuma 1 accumulo di <strong>Lotta piumata</strong> per infliggere <anemo>DAN da Anemo ad area</anemo> aggiuntivi pari a un 450% dell'ATT. Questi DAN sono considerati DAN da attacco in picchiata.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
+      "5": "Xiao recupera 50 di energia quando ottiene questo effetto. Può attivarsi una volta ogni volta che entra in combattimento."
     }
   },
   "constellation1": {

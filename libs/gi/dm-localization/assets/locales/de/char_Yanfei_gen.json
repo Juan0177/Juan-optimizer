@@ -133,11 +133,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Feuerschwur",
+    "name": "Erleuchtung – Feuerschwur",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Passiver Liyue-Pakt</strong></tooltip>: Heftige Schläge verursachen 240 % des ursprünglichen Schadens.",
-      "1": "Verleiht Yanfei zudem, wenn die Flammensiegel die Obergrenze erreichen, den Effekt <strong>Besiegelt</strong>: Verleiht beim nächsten durch heftige Schläge zugefügten Schaden einen Elementar-SCH-Bonus von 20 %.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Verleiht einen Pyro-SCH-Bonus von 30 %."
+      "0": "Verwandelt Yanfei nach dem Abschluss von <strong>Annalen der Erleuchtung – Der Nebel lichtet sich</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Heftige Schläge verursachen 240 % des ursprünglichen Schadens. Verleiht Yanfei zudem, wenn die Flammensiegel die Obergrenze erreichen, den Effekt <strong>Besiegelt</strong>: Verleiht beim nächsten durch heftige Schläge zugefügten Schaden einen <pyro>Pyro-SCH-Bonus</pyro> von 20 %.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Verleiht einen <pyro>Pyro-SCH-Bonus</pyro> von 30 %."
     }
   },
   "constellation1": {

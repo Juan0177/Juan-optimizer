@@ -98,10 +98,11 @@
     },
     "upgradedDescription": {
       "0": "Memerintahkan roh yang membara untuk menyerang dan mengakibatkan <pyro>Pyro DMG</pyro> pada area yang besar.",
-      "1": "Saat memukul musuh, akan memulihkan HP berdasarkan persentase Max HP Hu Tao. Efek ini dapat terpicu ke 5 musuh berbeda.",
-      "2": "Jika HP Hu Tao sama dengan atau kurang dari 50% saat skill ini mengenai musuh, maka DMG dan pemulihan HP akan meningkat. Saat mengaktifkan kontrak pasif Liyue: Skill akan memberikan pemulihan sebesar 200% DMG awal saat mengenai satu musuh.",
-      "3": "<br/>",
-      "4": "<i>Aktivitas supernatural dari roh-roh gentayangan adalah kecemasan terbesar Wangsheng Funeral Parlor. Tetapi mengadakan kremasi selalu bisa meredakan kecemasan Hu Tao, dan semakin cemas Hu Tao, semakin kuat juga api kremasi yang dia gunakan.</i>"
+      "1": "Saat mengenai musuh, akan memulihkan HP Hu Tao berdasarkan Max HP-nya. Efek ini dapat berlaku terhadap maksimum 5 musuh yang terkena serangan.",
+      "2": "Jika HP Hu Tao sama dengan atau kurang dari 50% saat Skill mengenai musuh, maka DMG dan pemulihan HP akan meningkat.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat hanya mengenai satu musuh, skill akan memulihkan HP sebesar persentase tertentu dari jumlah pemulihan awal. ",
+      "4": "<br/>",
+      "5": "<i>Aktivitas supernatural dari roh-roh gentayangan adalah kecemasan terbesar Wangsheng Funeral Parlor. Tetapi mengadakan kremasi selalu bisa meredakan kecemasan Hu Tao, dan semakin cemas Hu Tao, semakin kuat juga api kremasi yang dia gunakan.</i>"
     },
     "skillParams": {
       "0": "DMG Skill",
@@ -155,8 +156,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Scatterbloom",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama status <strong>Paramita Papilio</strong> yang diberikan oleh Elemental Skill <strong>Guide to Afterlife</strong> berlangsung, Normal Attack dan Charged Attack Hu Tao mengakibatkan masing-masing 175%/110% dari DMG awalnya.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: CRIT DMG Hu Tao meningkat 40%."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Mengamati Kupu-Kupu</strong>, Hu Tao akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama status <strong>Paramita Papilio</strong> yang diberikan oleh Elemental Skill <strong>Guide to Afterlife</strong> berlangsung, Normal Attack dan Charged Attack Hu Tao mengakibatkan masing-masing 175%/110% dari DMG awalnya.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: CRIT DMG Hu Tao meningkat 40%."
     }
   },
   "constellation1": {
@@ -176,9 +179,9 @@
       "1": "Selain itu, <strong>Spirit Soother</strong> juga menyebabkan efek <strong>Blood Blossom</strong> saat mengenai musuh."
     },
     "upgradedDescription": {
-      "0": "Meningkatkan DMG <strong>Blood Blossom</strong> sebesar 10% Max HP Hu Tao ketika efek diterapkan.",
+      "0": "Meningkatkan DMG <strong>Blood Blossom</strong> sebesar 10% Max HP Hu Tao saat ini.",
       "1": "Selain itu, <strong>Spirit Soother</strong> juga menyebabkan efek <strong>Blood Blossom</strong> saat mengenai musuh.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama status <strong>Paramita Papilio</strong> dari Elemental Skill <strong>Guide to Afterlife</strong> berlangsung, Normal Attack Hu Tao juga akan memberikan efek <strong>Blood Blossom</strong> terhadap musuh yang dikenainya. Saat Normal Attack dan Charged Attack Hu Tao mengenai musuh yang berada dalam pengaruh <strong>Blood Blossom</strong>, DMG yang diakibatkan meningkat sebesar 3,33%/3% Max HP Hu Tao saat efek <strong>Blood Blossom</strong> diterapkan."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Selama status <strong>Paramita Papilio</strong> dari Elemental Skill <strong>Guide to Afterlife</strong> berlangsung, Normal Attack Hu Tao juga akan memberikan efek <strong>Blood Blossom</strong> terhadap musuh yang dikenainya. Saat Normal Attack dan Charged Attack Hu Tao mengenai musuh yang berada dalam pengaruh <strong>Blood Blossom</strong>, DMG yang diakibatkan meningkat sebesar 3%/3,33% Max HP Hu Tao saat ini."
     }
   },
   "constellation3": {
@@ -194,8 +197,8 @@
       "0": "Saat musuh yang terkena efek <strong>Blood Blossom</strong> yang disebabkan oleh Hu Tao sendiri dikalahkan, akan meningkatkan 12% CRIT Rate seluruh anggota party yang ada di sekitar (tidak termasuk Hu Tao sendiri) selama 15 detik."
     },
     "upgradedDescription": {
-      "0": "Saat musuh yang terkena efek <strong>Blood Blossom</strong> yang disebabkan oleh Hu Tao sendiri dikalahkan, meningkatkan 12% CRIT Rate anggota party lain di sekitar selama 15 detik.",
-      "1": "Selain itu, Elemental Burst <strong>Spirit Soother</strong> mengakibatkan <pyro>Pyro DMG Area</pyro> tambahan sebesar 450% ATK."
+      "0": "Saat musuh yang terkena efek <strong>Blood Blossom</strong> yang disebabkan oleh Hu Tao sendiri dikalahkan, CRIT Rate anggota party lain di sekitar meningkat 12% selama 15 detik.",
+      "1": "Selain itu, DMG yang diakibatkan Elemental Burst <strong>Spirit Soother</strong> meningkat sebesar 450% ATK Hu Tao."
     }
   },
   "constellation5": {
@@ -214,13 +217,13 @@
       "3": "Hanya dapat terpicu setiap 60 detik."
     },
     "upgradedDescription": {
-      "0": "Efek ini akan terpicu saat HP Hu Tao berada di bawah 25% atau terkena serangan mematikan:",
-      "1": "Hu Tao tidak akan gugur saat terkena serangan tersebut. Selama 10 detik ke depan, meningkatkan 200% Semua Elemental RES dan Physical RES, meningkatkan 100% CRIT Rate dan meningkatkan ketahanan Hu Tao terhadap interupsi secara signifikan.",
+      "0": "Efek ini akan terpicu saat HP Hu Tao turun di bawah 25% atau menerima DMG yang membuatnya gugur:",
+      "1": "Hu Tao tidak akan gugur saat terkena serangan tersebut. Meningkatkan 200% Semua Elemental RES dan Physical RES, meningkatkan 100% CRIT Rate dan meningkatkan ketahanan Hu Tao terhadap interupsi secara signifikan selama 10 detik.",
       "2": "Efek ini akan terpicu otomatis saat HP Hu Tao tersisa 1.",
-      "3": "Hanya dapat terpicu setiap 60 detik.",
+      "3": "Hanya dapat terpicu sekali setiap 60 detik.",
       "4": "<br/>",
       "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>",
-      "6": "Efek di atas diperkuat: Saat HP Hu Tao turun hingga di bawah 50% (bukan 25%), semua Elemental RES dan Physical RES Hu Tao akan meningkat 200%, CRIT Rate meningkat 100%, dan ketahanannya terhadap interupsi meningkat secara signifikan selama 10 detik. Efek ini dapat terpicu sekali setiap 30 detik. Selama efek ini berlangsung, untuk CRIT Rate Hu Tao yang melebihi 100%, setiap 1 poin kelebihannya akan meningkatkan CRIT DMG-nya sebesar 150%, hingga maksimum 150% peningkatan dengan cara ini.",
+      "6": "Efek di atas diperkuat: Saat HP Hu Tao turun hingga di bawah 50% (bukan 25%), selama 10 detik ke depan, semua Elemental RES dan Physical RES Hu Tao akan meningkat 200%, CRIT Rate meningkat 100%, dan ketahanannya terhadap interupsi meningkat secara signifikan. Efek ini dapat terpicu sekali setiap 30 detik. Selama efek ini berlangsung, untuk CRIT Rate Hu Tao yang melebihi 100%, setiap 1 poin kelebihannya akan meningkatkan CRIT DMG-nya sebesar 1,5%, hingga maksimum 150% peningkatan dengan cara ini.",
       "7": "Selain itu, saat menerima DMG yang dapat membuatnya gugur, Hu Tao juga akan memulihkan HP sebesar 40% Max HP. Efek ini dapat terpicu sekali setiap 60 detik."
     }
   }

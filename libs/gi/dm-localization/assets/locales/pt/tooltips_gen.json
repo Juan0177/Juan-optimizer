@@ -738,7 +738,7 @@
   "11420002": {
     "name": "Grande Acordo",
     "description": {
-      "0": "Quando personagens <strong>Yang</strong> ou <strong>Yin</strong> lançam sua Habilidade Elemental ou Supremo, se nos Xs segundos antes outro personagem que possui um atributo Iluminado lançar sua Habilidade ou Supremo, faz todos os membros da equipe obterem <strong>Grande Acordo</strong>, fortalecendo suas Habilidades e Talentos. Esse efeito pode ser desencadeado uma vez a cada 18s."
+      "0": "Quando personagens <strong>Yang</strong> ou <strong>Yin</strong> lançam sua Habilidade Elemental ou Supremo, se nos 8s antes outro personagem que possui um atributo Iluminado lançar sua Habilidade ou Supremo, faz todos os membros da equipe obterem <strong>Grande Acordo</strong>, fortalecendo suas Habilidades e Talentos. Esse efeito pode ser desencadeado uma vez a cada 18s."
     }
   },
   "11420003": {
@@ -750,7 +750,7 @@
       "3": [
         " <strong>Lótus do Lago</strong>: quando o personagem em campo da equipe acerta um inimigo com um Ataque Normal, Ataque Carregado ou Ataque Imersivo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Lótus do Lago</strong>. Este efeito pode ser ativado uma vez a cada 3s.",
         " <strong>Pavilhão da Montanha</strong>: quando um personagem da equipe acerta um inimigo com uma Habilidade Elemental ou um Supremo, uma <strong>Miragem</strong> próxima se manifesta como <strong>Pavilhão da Montanha</strong>. Este efeito pode ser ativado uma vez a cada 4s.",
-        " <strong>Cítara sob a Árvore</strong>: após Pingmo usar o Supremo <strong>Coração de Cítara em Três Dobras</strong>, periodicamente cria uma <strong>Miragem</strong> que imediatamente se manifesta como <strong>Cítara sob a Árvore</strong>."
+        " <strong>Cítara sob a Árvore</strong>: após Pingmo usar o Supremo <strong>Cordas Tríplices do Coração</strong>, periodicamente cria uma <strong>Miragem</strong> que imediatamente se manifesta como <strong>Cítara sob a Árvore</strong>."
       ],
       "4": "<br/>",
       "5": "Quando uma <strong>Miragem</strong> se manifesta, <hydro>aplica Hydro</hydro> aos inimigos próximos e concede a Pingmo um acúmulo de <strong>Purificação</strong>, aumentando o Dano de Ataque Normal, Ataque Carregado e Ataque Imersivo enquanto ela estiver em campo, ou o Dano de Habilidade Elemental e Supremo enquanto estiver fora de campo."
@@ -759,9 +759,8 @@
   "11420004": {
     "name": "Subespaço",
     "description": {
-      "0": "O domínio especial criado após usar a Habilidade Elemental <strong>Cordas Tríplices do Coração</strong> acompanha o personagem em campo e periodicamente cria <strong>Miragens</strong>.",
-      "1": "<br/>",
-      "2": "Após usar o Supremo <strong>Cordas Tríplices do Coração</strong>, cria um domínio de <strong>Subespaço</strong>, que periodicamente cria uma <strong>Miragem</strong> adicional perto dos inimigos com manifestação imediata e faz com que a <strong>Miragem</strong>, ao se manifestar, cause <hydro>DDano Hydro em uma AdE</hydro> aos inimigos."
+      "0": "O domínio especial criado após usar a Habilidade Elemental <strong>Melodias Santificadoras</strong> acompanha o personagem em campo e periodicamente cria <strong>Miragens</strong>.",
+      "1": "Após usar o Supremo <strong>Cordas Tríplices do Coração</strong>, cria um domínio de <strong>Subespaço</strong>, que periodicamente cria uma <strong>Miragem</strong> adicional perto dos inimigos com manifestação imediata e faz com que a <strong>Miragem</strong>, ao se manifestar, cause <hydro>Dano Hydro em uma AdE</hydro> aos inimigos."
     }
   },
   "11420005": {
@@ -774,14 +773,14 @@
     "name": "Pedras Brancas",
     "description": {
       "0": "Quando o ataque personagem ativo da equipe atingir um inimigo dentro do <strong>Tabuleiro de Jogo</strong>, ou quando o ataque de um personagem não ativo atingir esse inimigo, Qingping faz uma <strong>Peça Branca</strong> cair no <strong>Tabuleiro de Jogo</strong>. A recarga dos dois tipos de <strong>Pedras Brancas</strong> caídas são contadas separadamente.",
-      "1": "Quando houver pelo menos 4 <strong>Pedras Brancas</strong> dentro<strong>Tabuleiro de Jogo</strong>, Qingping consome as 4 <strong>Pedras Brancas</strong> para fazer 1 <strong>Captura</strong>, causando <cryo>Dano Cryo em AdE</cryo>."
+      "1": "Quando houver pelo menos 4 <strong>Pedras Brancas</strong> dentro<strong>Tabuleiro de Jogo</strong>, Qingping consome as 4 <strong>Pedras Brancas</strong> para fazer 1 <strong>Captura</strong>, causando <cryo>Dano Cryo em uma AdE</cryo>."
     }
   },
   "11440002": {
     "name": "Pedras Pretas",
     "description": {
-      "0": "Quando o inimigo entra no <strong>Tabuleiro de Jogo</strong>, Qingping aplica a ele esse efeito especial.",
-      "1": "Quando o Ataque de <strong>Captura</strong> atinge um inimigo afetado por esse efeito, remove as Pedras Pretas e aumenta o Dano causado por esse Ataque. A cada duração do <strong>Tabuleiro de Jogo</strong>, cada inimigo pode receber o efeito de <strong>Pedras Pretas</strong> no máximo uma vez."
+      "0": "Quando o inimigo entrar no <strong>Tabuleiro de Jogo</strong>, Qingping aplicará esse efeito especial nele.",
+      "1": "Quando o ataque de <strong>Captura</strong> atingir um inimigo afetado por esse efeito, remove as Pedras Pretas e aumenta o Dano causado por esse ataque. É possível obter o efeito <strong>Pedra Preta</strong> até uma vez por inimigo por duração de <strong>Tabuleiro de Jogo</strong>."
     }
   },
   "11440003": {
@@ -789,7 +788,7 @@
     "description": {
       "0": "Área especial criada depois que Qingping lançar a Habilidade Elemental <strong>Batalha pelo Trono</strong>.",
       "1": "Qingping jogará <strong>Pedras Brancas</strong> e <strong>Pedras Brancas</strong> de acordo com condições diferentes.",
-      "2": "Depois de jogar pelo menos 4 <strong>Pedras Brancas</strong>, Qingping consumirá as 4 <strong>Pedras Brancas</strong> para causar o ataque de <strong>Captura</strong>, causando <cryo>Dano Cryo em AdE</cryo>. Se o inimigo estiver sob influência de <strong>Pedras Pretas</strong>, aumenta o Dano causado por esse ataque.",
+      "2": "Depois de jogar pelo menos 4 <strong>Pedras Brancas</strong>, Qingping consumirá as 4 <strong>Pedras Brancas</strong> para causar o ataque de <strong>Captura</strong>, causando <cryo>Dano Cryo em uma AdE</cryo>. Se o inimigo estiver sob influência de <strong>Pedras Pretas</strong>, aumenta o Dano causado por esse ataque.",
       "3": "Só é possível existir um <strong>Tabuleiro de Jogo</strong> criado por Qingping simultaneamente ativo."
     }
   }

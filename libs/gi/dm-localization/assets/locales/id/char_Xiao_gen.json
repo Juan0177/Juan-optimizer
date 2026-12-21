@@ -149,11 +149,11 @@
   "lockedPassive": {
     "name": "Enlightenment: Lazuli",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
-      "1": "Terjangan Plunging Attack Xiao mengakibatkan 120% dari DMG awalnya. Setelah melancarkan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> atau Elemental Burst <strong>Bane of All Evil</strong>, Xiao akan mendapatkan satu lapis <strong>Feathered Fight</strong> selama 12 detik, maksimum 3 lapis. Saat terjangan Plunging Attack Xiao yang mengakibatkan <anemo>Anemo</anemo> DMG mengenai musuh, satu lapis <strong>Feathered Fight</strong> akan dikonsumsi untuk mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 450% ATK. DMG ini dianggap sebagai DMG Plunging Attack.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
-      "4": "Saat mendapatkan efek ini, Xiao juga akan memulihkan 50 poin Energy. Efek ini dapat terpicu sekali setiap kali memasuki kondisi bertempur."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Mendengar Angin</strong>, Xiao akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Terjangan Plunging Attack Xiao mengakibatkan 120% dari DMG awalnya. Setelah melancarkan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> atau Elemental Burst <strong>Bane of All Evil</strong>, Xiao akan mendapatkan satu lapis <strong>Feathered Fight</strong> selama 12 detik, maksimum 3 lapis. Saat terjangan Plunging Attack Xiao yang mengakibatkan <anemo>Anemo</anemo> DMG mengenai musuh, satu lapis <strong>Feathered Fight</strong> akan dikonsumsi untuk mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 450% ATK. DMG ini dianggap sebagai DMG Plunging Attack.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Saat mendapatkan efek ini, Xiao juga akan memulihkan 50 poin Energy. Efek ini dapat terpicu sekali setiap kali memasuki kondisi bertempur."
     }
   },
   "constellation1": {

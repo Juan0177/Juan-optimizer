@@ -141,6 +141,45 @@
     "entries": [
       {
         "date": "2026-12-21",
+        "title": "Aggiornamento a Stellar Optimizer 1.107.1",
+        "summary": "Arriva la versione 1.107.1 di Stellar Optimizer: un nuovo selettore dei personaggi più rapido, l'esportazione in gcsim con la rotazione e i testi della beta 2 della 7.4.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Scegliere i personaggi** è più veloce: Aggiungi personaggio e la scelta della squadra mostrano tutti i personaggi in una sola schermata, con la ricerca per nome, elemento, arma o nazione (prova «pyro arco») e Invio che aggiunge l'unico risultato.",
+              "Filtra i personaggi per nazione e ordinali per versione di uscita, dai più recenti o dai meno recenti.",
+              "Scegliendo una squadra i quattro slot restano in vista in basso: toccane uno per sostituire quel membro.",
+              "**Esporta in gcsim** include ora la tua rotazione, scritta come azioni di gcsim, e un pulsante Esporta in gcsim è nell'editor della rotazione accanto a Importa da gcsim.",
+              "La config esportata parte in gcsim così com'è: con il nemico, il tempo di cambio preso dal tuo ping e le particelle di energia standard."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Il selettore dei personaggi ricorda filtri e ordinamento per la volta dopo, separatamente per Aggiungi personaggio e per le squadre.",
+              "I personaggi che hai già sono elencati dopo quelli che puoi ancora aggiungere.",
+              "Esporta in gcsim ha una disposizione più pulita: build e opzioni a sinistra, la config a destra con i numeri di riga e un solo pulsante Copia; avvisa se un personaggio non è ancora in gcsim o è solo in kqmsim.",
+              "7.4 beta 2: le descrizioni più recenti per Pingmo, Qingping, Adeptal Melody e i kit Illuminati di Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe e Xianyun, con i nomi finali dei valori dei talenti di Pingmo e Qingping."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Un clic accanto alla scelta della squadra non la chiude più salvando una squadra a metà.",
+              "Esporta in gcsim: gli HP iniziali ora vengono letti da gcsim, un Attacco caricato di spada o lancia da fermo non blocca più l'esecuzione e il Viaggiatore ha il nome giusto per il genere scelto."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I testi del nuovo selettore dei personaggi e della nuova finestra Esporta in gcsim sono in italiano (54 nuovi e 4 aggiornati), compresa l'abbreviazione «Liv.» del livello nelle schede dei personaggi."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-21",
         "title": "Aggiornamento a Stellar Optimizer 1.105.0",
         "summary": "Arriva la versione 1.105.0 di Stellar Optimizer: Cerca rotazioni ha una nuova finestra a due colonne, si possono usare le rotazioni migliori già durante la ricerca e l'ultima ricerca resta quando chiudi la finestra.",
         "sections": [

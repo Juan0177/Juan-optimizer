@@ -730,15 +730,15 @@
     }
   },
   "11420001": {
-    "name": "Kleine Harmonie",
+    "name": "Einklang",
     "description": {
-      "0": "Verleiht, wenn sich gleichzeitig mindestens eine <strong>Xianyang</strong>- und mindestens eine <strong>Dongyin</strong>-Figur in der Truppe befinden, den Qixuan-Truppenmitgliedern den Effekt <strong>Kleine Harmonie</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden."
+      "0": "Verleiht, wenn sich gleichzeitig mindestens eine <strong>Xianyang</strong>- und mindestens eine <strong>Dongyin</strong>-Figur in der Truppe befinden, den erleuchteten Truppenmitgliedern den Effekt <strong>Einklang</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden."
     }
   },
   "11420002": {
-    "name": "Große Harmonie",
+    "name": "Großer Einklang",
     "description": {
-      "0": "Verleiht, wenn eine <strong>Xianyang</strong>- oder <strong>Dongyin</strong>-Figur eine Elementarfähigkeit oder Spezialfähigkeit anwendet und falls innerhalb der vorangegangenen X s eine andere Figur mit der entgegengesetzten Qixuan-Eigenschaft ebenfalls eine Elementarfähigkeit oder Spezialfähigkeit angewendet hat, Truppenmitgliedfern 30 s lang den Effekt <strong>Große Harmonie</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden. Dieser Effekt hat eine Abklingzeit von 18 s."
+      "0": "Verleiht, wenn eine <strong>Xianyang</strong>- oder <strong>Dongyin</strong>-Figur eine Elementarfähigkeit oder Spezialfähigkeit anwendet und falls innerhalb der vorangegangenen 8 s eine andere Figur mit der entgegengesetzten Erleuchtungseigenschaft ebenfalls eine Elementarfähigkeit oder Spezialfähigkeit angewendet hat, Truppenmitgliedern 30 s lang den Effekt <strong>Großer Einklang</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden. Dieser Effekt hat eine Abklingzeit von 18 s."
     }
   },
   "11420003": {

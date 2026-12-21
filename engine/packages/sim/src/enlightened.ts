@@ -48,7 +48,7 @@ const GRAND_ACCORD_DURATION = 30 * 60
 const GRAND_ACCORD_COOLDOWN = 18 * 60
 
 /**
- * Grand Accord (CHS text; the EN beta text still says "Xs"): a Radiant Yang or Profound Yin
+ * Grand Accord: a Radiant Yang or Profound Yin
  * character's Skill or Burst within 8 s after another character of the opposite trait used theirs
  * gives the party Grand Accord for 30 s, at most once every 18 s. Set on the caster's
  * `grandAccord` switch (any member's switch is the party's, through the sheets' tally).

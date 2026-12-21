@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "Aydınlanma: Yeşim Atıcı",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yelan, Del Geç durumundayken Seçkin Zar bir ortak saldırı gerçekleştirdiğinde bir düşmana Seçkin Delici Diken ateşlenir ve Yelan'ın Del Geç durumu tüketilir. Bu diken, Yelan'ın Maks. Canının %8'i kadar <hydro>Su Alan Hasarı</hydro> verir ve Element Patlaması Hasarı sayılır.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Delici Diken ve Seçkin Delici Diken ile verilen Hasar %60 artar."
+      "0": "Yelan, <strong>Aydınlanma Günlükleri: İğneye İplik Geçirmek</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yelan, Del Geç durumundayken Seçkin Zar bir ortak saldırı gerçekleştirdiğinde bir düşmana Seçkin Delici Diken ateşlenir ve Yelan'ın Del Geç durumu tüketilir. Bu diken, Yelan'ın Maks. Canının %8'i kadar <hydro>Su Alan Hasarı</hydro> verir ve Element Patlaması Hasarı sayılır.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Delici Diken ve Seçkin Delici Diken ile verilen Hasar %60 artar."
     }
   },
   "constellation1": {

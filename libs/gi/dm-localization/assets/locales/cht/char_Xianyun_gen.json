@@ -153,8 +153,10 @@
   "lockedPassive": {
     "name": "啟玄·棲雲",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：<strong>暮集竹星</strong>的持續時間延長4秒。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：獲得該效果的30秒內，竹星的攻擊命中敵人時，會依據隊伍中目前場上角色的元素類型，降低敵人40%的對應元素抗性，持續4.5秒。"
+      "0": "完成<strong>「啟玄存秘錄·招雲」</strong>後，閒雲將成為<strong>啟玄·洞陰</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：<strong>暮集竹星</strong>的持續時間延長4秒。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：獲得該效果的30秒內，竹星的攻擊命中敵人時，會依據隊伍中目前場上角色的元素類型，降低敵人40%的對應元素抗性，持續4.5秒。"
     }
   },
   "constellation1": {

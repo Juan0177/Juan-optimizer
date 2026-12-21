@@ -147,13 +147,14 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Lasurit",
+    "name": "Erleuchtung – Lasurit",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>:",
-      "1": "Verursacht, wenn Xiao bei Angriffen aus dem Fall auf dem Boden aufprallt, 120 % des ursprünglichen Schadens. Verleiht Xiao nach dem Anwenden der Elementarfähigkeit <strong>Doppeltes Windrad</strong> oder der Spezialfähigkeit <strong>Geistervertreibung</strong> 12 s lang 1 Stapelung <strong>Schwungfeder</strong>, bis zu 3-fach stapelbar. Verbraucht, wenn Xiao mit dem Elementartyp <anemo>Anemo</anemo> beim Aufprall einen Gegner trifft, 1 Stapelung <strong>Schwungfeder</strong>, und fügt dem Gegner zusätzlich einmalig <anemo>Anemo-Flächenschaden</anemo> in Höhe von 450 % des ANG zu. Hierdurch verursachter Schaden gilt als Schaden von Angriffen aus dem Fall.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>:",
-      "4": "Stellt Xiao beim Erhalt dieses Effekts zusätzlich 50 Punkte Elementarenergie wieder her. Dieser Effekt kann nach jedem Kampfeintritt höchstens einmal ausgelöst werden."
+      "0": "Verwandelt Xiao nach dem Abschluss von <strong>Annalen der Erleuchtung – Dem Wind lauschen</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verursacht, wenn Xiao bei Angriffen aus dem Fall auf dem Boden aufprallt, 120 % des ursprünglichen Schadens. Verleiht Xiao nach dem Anwenden der Elementarfähigkeit <strong>Doppeltes Windrad</strong> oder der Spezialfähigkeit <strong>Geistervertreibung</strong> 12 s lang 1 Stapelung <strong>Schwungfeder</strong>, bis zu 3-fach stapelbar. Verbraucht, wenn Xiao mit dem Elementartyp <anemo>Anemo</anemo> beim Aufprall einen Gegner trifft, 1 Stapelung <strong>Schwungfeder</strong>, und fügt dem Gegner zusätzlich einmalig <anemo>Anemo-Flächenschaden</anemo> in Höhe von 450 % des ANG zu. Hierdurch verursachter Schaden gilt als Schaden von Angriffen aus dem Fall.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>:",
+      "5": "Stellt Xiao beim Erhalt dieses Effekts zusätzlich 50 Punkte Elementarenergie wieder her. Dieser Effekt kann nach jedem Kampfeintritt höchstens einmal ausgelöst werden."
     }
   },
   "constellation1": {
@@ -163,7 +164,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht die Anwendungsmöglichkeiten der Elementarfähigkeit <strong>Doppeltes Windrad</strong> um 1.",
-      "1": "Stellt Xiao beim Verbrauchen von <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Qixuan – Lasurit</strong></tooltip> außerdem 30 Punkte Elementarenergie wieder her, 15 s Abklingzeit."
+      "1": "Stellt Xiao beim Verbrauchen von <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> außerdem 30 Punkte Elementarenergie wieder her, 15 s Abklingzeit."
     }
   },
   "constellation2": {
@@ -206,9 +207,9 @@
       "0": "Ermöglicht beim Treffen von mindestens 2 Gegnern mit einem Angriff aus dem Fall unter Anwendung von <strong>Geistervertreibung</strong> sofort 1 Anwendung von <strong>Doppeltes Windrad</strong>, das innerhalb der folgenden s trotz Abklingzeit angewendet werden kann."
     },
     "upgradedDescription": {
-      "0": "Verleiht, wenn im Zustand <strong>Geistervertreibung</strong> mindestens 2 Gegner mit einem Angriff aus dem Fall getroffen werden oder alle <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Qixuan – Lasurit</strong></tooltip> verbraucht werden, der Elementarfähigkeit <strong>Doppeltes Windrad</strong> sofort 1 Anwendung. Ihre Abklingzeit wird für 1 s ignoriert.",
+      "0": "Verleiht, wenn im Zustand <strong>Geistervertreibung</strong> mindestens 2 Gegner mit einem Angriff aus dem Fall getroffen werden oder alle <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> verbraucht werden, der Elementarfähigkeit <strong>Doppeltes Windrad</strong> sofort 1 Anwendung. Ihre Abklingzeit wird für 1 s ignoriert.",
       "1": "<br/>",
-      "2": "Verbessert zudem den Effekt des Verstärkungstalents <strong>Qixuan – Lasurit</strong>: Verbraucht, wenn beim Aufprall Gegner getroffen werden, stattdessen alle <strong>Schwungfedern</strong> und verursacht pro Stapelung 1-mal <anemo>Anemo-Flächenschaden</anemo> in Höhe von 180 % ANG."
+      "2": "Verbessert zudem den Effekt des Verstärkungstalents <strong>Erleuchtung – Lasurit</strong>: Verbraucht, wenn beim Aufprall Gegner getroffen werden, stattdessen alle <strong>Schwungfedern</strong> und verursacht pro Stapelung 1-mal <anemo>Anemo-Flächenschaden</anemo> in Höhe von 180 % ANG."
     }
   }
 }

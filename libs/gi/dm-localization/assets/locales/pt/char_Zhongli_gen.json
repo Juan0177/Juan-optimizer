@@ -157,15 +157,16 @@
   "lockedPassive": {
     "name": "Iluminado: Empíreo",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: todas as <strong>Estelas de Pedra</strong> criadas por Zhongli são fortalecidas:",
-      "1": [
-        " Quando a Estela de Pedra for destruída por um inimigo, cria uma <strong>Estela de Pedra: Amplificada</strong> no local original. A <strong>Estela de Pedra: Amplificada</strong> não é considerada uma <geo>Construção Geo</geo>. Com exceção disso, ela possui os mesmos atributos.",
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Autodisciplina</strong>, Zhongli se tornará um personagem <strong>Yang</strong> e <strong>Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: todas as <strong>Estelas de Pedra</strong> criadas por Zhongli são fortalecidas:",
+      "3": [
+        " Quando a Estela de Pedra for destruída por um inimigo, cria uma <strong>Estela de Pedra: Amplificada</strong> no local original. A Estela de Pedra: Amplificada não é considerada uma <geo>Construção Geo</geo>. Com exceção disso, ela possui os mesmos atributos.",
         " O personagem ativo próximo de uma Estela de Pedra obtém o efeito <strong>União Milenar</strong>.",
-        " Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> desencadearão a especial <strong>Ressonância Celestial</strong> uma vez, causando 25.9 da Vida Máxima atual de Zhongli como <geo>Dano Geo em AdE</geo>. Esse efeito pode ser desencadeado uma vez a cada 1.8s. Quando o ataque de<strong>Ressonância Celestial</strong> atingir um inimigo, reduz a sua RES para cada tipo de Elemento e RES Física com base na Vida Máxima de Zhongli por 6s. Cada 1000 de Vida Máxima reduzem a RES em 0.25%. É possível reduzir até 10%."
+        " Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> desencadearão a especial <strong>Ressonância Celestial</strong> uma vez, causando 25.9% da Vida Máxima atual de Zhongli como <geo>Dano Geo em AdE</geo>. Esse efeito pode ser desencadeado uma vez a cada 1.8s. Quando o ataque de<strong>Ressonância Celestial</strong> atingir um inimigo, reduz a sua RES para cada tipo de Elemento e RES Física com base na Vida Máxima de Zhongli. Cada 1000 de Vida Máxima reduzem a RES em 0.25% por 6s. É possível reduzir até 10%."
       ],
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>:",
-      "4": "Personagens sob efeito de <strong>União Milenar</strong> ganham 25% de aumento de força do Escudo."
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: personagens sob efeito de <strong>União Milenar</strong> ganham 25% de aumento de força do Escudo."
     }
   },
   "constellation1": {

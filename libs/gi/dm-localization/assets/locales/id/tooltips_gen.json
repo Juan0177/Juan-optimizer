@@ -740,7 +740,7 @@
   "11420002": {
     "name": "Grand Accord",
     "description": {
-      "0": "Saat Karakter <strong>Radiant Yang</strong> atau <strong>Profound Yin</strong> melancarkan Elemental Skill atau Elemental Burst, jika Karakter lain dengan karakteristik Enlightenment yang berlawanan juga telah melancarkan Elemental Skill atau Elemental Burst dalam X detik sebelumnya, Karakter dalam party akan mendapatkan efek <strong>Grand Accord</strong> selama 30 detik, yang memperkuat beberapa skill dan Talenta mereka lebih lanjut. Efek ini dapat terpicu maksimum sekali setiap 18 detik."
+      "0": "Saat Karakter <strong>Radiant Yang</strong> atau <strong>Profound Yin</strong> melancarkan Elemental Skill atau Elemental Burst, jika Karakter lain dengan karakteristik Enlightenment yang berlawanan juga telah melancarkan Elemental Skill atau Elemental Burst dalam 8 detik sebelumnya, Karakter dalam party akan mendapatkan efek <strong>Grand Accord</strong> selama 30 detik, yang memperkuat beberapa skill dan Talenta mereka lebih lanjut. Efek ini dapat terpicu maksimum sekali setiap 18 detik."
     }
   },
   "11420003": {
