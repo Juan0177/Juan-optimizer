@@ -4,6 +4,25 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.105.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.105.0) (2026-12-21)
+
+### New
+
+- Search rotations has a new layout: its settings beside the results, and each better rotation on one line with what it changes, its DPS and gain. Open a line for the whole rotation.
+- Use a better rotation as soon as it's found, even while the search is still running.
+- Closing Search rotations keeps your last search: open it again to see it, with a note if your rotation or builds have changed since.
+
+### Improved
+
+- Searching rotations is smoother: no freeze when you press Search or while builds are checked.
+- Better rotations say what they change in plain words, like "Adds N1 before E" or "Drops D".
+
+### Fixed
+
+- A click outside Search rotations no longer closes it by accident.
+- KQM: rotations found by Search rotations are now compared with your KQM run's DPS.
+- A search you stop no longer says your rotation is the best.
+
 ## [v1.104.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.104.0) (2026-12-20)
 
 ### New
