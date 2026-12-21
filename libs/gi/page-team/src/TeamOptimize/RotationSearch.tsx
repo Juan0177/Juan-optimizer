@@ -30,6 +30,7 @@ import type {
   FrameData,
   RotationMember,
   RotationTimingSettings,
+  RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { RunAttackState } from '@genshin-optimizer/engine/team'
@@ -42,6 +43,7 @@ import { useNumWorkers } from '@genshin-optimizer/gi/ui'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
 import StopCircleOutlinedIcon from '@mui/icons-material/StopCircleOutlined'
 import {
@@ -86,6 +88,11 @@ import {
   templateSeeds,
 } from './rotationSearchFull'
 import {
+  type SearchFrom,
+  useRemembered,
+  useSearchMemory,
+} from './rotationSearchMemory'
+import {
   kqmSearchSource,
   type RotationSearchBase,
   type RotationSearchSource,
@@ -117,6 +124,29 @@ let lastKinds: RotationEditKinds = allRotationEdits
 /** Quick: a time limit; Full: until nothing within reach is better (at most `FULL_MINUTES`) */
 type SearchMode = 'quick' | 'full'
 let lastMode: SearchMode = 'quick'
+let lastBudget: (typeof BUDGETS)[number] = 120
+
+/** A search, as its dialog shows it (kept in `useSearchMemory` when the dialog closes) */
+interface RememberedSearch {
+  run: SearchRun
+  running: boolean
+  progress: RotationSearchProgress
+  /** A full search's: `from`, what the last pass's estimates are against */
+  result: RotationSearchResult & { from?: RotationCandidate }
+  error: string
+  /** Its mode */
+  searched: SearchMode
+  /** The written rotation as the search played it */
+  yours: RotationCandidate
+  /** The best rotations' own builds: their DPS (null: none found), as they are run */
+  confirmed: { total: number; dps: Record<string, number | null> }
+  /** The opener found for the best rotation, when it beats the one written */
+  opener: FoundOpener
+  /** The opener searched for the best rotation when none beat the one written */
+  openerKept: KeptOpener
+  /** Its fight (`fightObjective`): set as it starts, for its rows' clear times */
+  fightScore: FightScoreOf
+}
 const FULL_MINUTES = 20
 const pause = yieldToPage
 
@@ -484,29 +514,23 @@ function RotationSearchDialog({
     attackStates,
     maxWorkers,
   ])
-  const [budget, setBudget] = useState<(typeof BUDGETS)[number]>(120)
-  const [run, setRun] = useState<SearchRun>()
-  const [running, setRunning] = useState(false)
-  const [progress, setProgress] = useState<RotationSearchProgress>()
-  /** A full search's: `from`, what the last pass's estimates are against */
-  const [result, setResult] = useState<
-    RotationSearchResult & { from?: RotationCandidate }
-  >()
-  const [error, setError] = useState<string>()
+  const [budget, setBudget] = useState(lastBudget)
+  // (the last search, kept when the dialog closes: shown again when it opens)
+  const memory = useSearchMemory<RememberedSearch>(`${base.tab}:${teamId}`)
+  const [run, setRun] = useRemembered(memory, 'run')
+  const [runningNow, setRunning] = useRemembered(memory, 'running')
+  const running = !!runningNow
+  const [progress, setProgress] = useRemembered(memory, 'progress')
+  const [result, setResult] = useRemembered(memory, 'result')
+  const [error, setError] = useRemembered(memory, 'error')
   const [threads, setThreads] = useState(0)
   const [kinds, setKinds] = useState(lastKinds)
   const [mode, setMode] = useState(lastMode)
-  /** The mode of the search shown */
-  const [searched, setSearched] = useState<SearchMode>()
+  const [searched, setSearched] = useRemembered(memory, 'searched')
   /** A full search's stage, while it runs */
   const [stage, setStage] = useState<FullSearchStage>()
-  /** The written rotation as the search played it */
-  const [yours, setYours] = useState<RotationCandidate>()
-  /** The best rotations' own KQM builds: their DPS (null: none found), as they are run */
-  const [confirmed, setConfirmed] = useState<{
-    total: number
-    dps: Record<string, number | null>
-  }>()
+  const [yours, setYours] = useRemembered(memory, 'yours')
+  const [confirmed, setConfirmed] = useRemembered(memory, 'confirmed')
   // (what Energy Recharge costs the builds takes a long step: worked out while the dialog waits,
   // not after Search; kept with the result)
   useEffect(() => {
@@ -535,10 +559,8 @@ function RotationSearchDialog({
   }, [])
   useEffect(() => () => stopAll(), [stopAll])
 
-  /** The opener found for the best rotation, when it beats the one written */
-  const [opener, setOpener] = useState<FoundOpener>()
-  /** The opener searched for the best rotation when none beat the one written */
-  const [openerKept, setOpenerKept] = useState<KeptOpener>()
+  const [opener, setOpener] = useRemembered(memory, 'opener')
+  const [openerKept, setOpenerKept] = useRemembered(memory, 'openerKept')
   /** The unchecked rotations after the checked ones, unfolded */
   const [showMore, setShowMore] = useState(false)
   /** A Quick search's opener search is running */
@@ -565,11 +587,14 @@ function RotationSearchDialog({
     triedAt.current = now
     setRecent(openerTries.current)
   }, [])
-  const showProgress = useCallback((p: RotationSearchProgress) => {
-    yoursDps.current = p.seed.dps
-    setProgress(p)
-    if (p.recent) setRecent(p.recent.map((r) => ({ ...r, first: false })))
-  }, [])
+  const showProgress = useCallback(
+    (p: RotationSearchProgress) => {
+      yoursDps.current = p.seed.dps
+      setProgress(p)
+      if (p.recent) setRecent(p.recent.map((r) => ({ ...r, first: false })))
+    },
+    [setProgress]
+  )
   /**
    * Openers are searched for too, and how they play (`openerPlan`): one is written, the fight
    * starts with no energy, or the rotations are counted from the start
@@ -579,8 +604,7 @@ function RotationSearchDialog({
     saved.opener,
     tabStartsWithoutEnergy(database, teamId, !team, base.teamOpt)
   )
-  /** The search's fight (`fightObjective`): set as it starts, for its rows' clear times */
-  const [fightScore, setFightScore] = useState<FightScoreOf>()
+  const [fightScore, setFightScore] = useRemembered(memory, 'fightScore')
   /** The fight against the tab's enemy now, for a search starting: none without its HP */
   const startFight = () => {
     const shown = fight?.current
@@ -592,6 +616,7 @@ function RotationSearchDialog({
   }
 
   const startFull = () => {
+    memory.from = fromNow
     cancelled.current = false
     setOpener(undefined)
     setOpenerKept(undefined)
@@ -666,6 +691,7 @@ function RotationSearchDialog({
 
   const start = () => {
     if (mode === 'full') return startFull()
+    memory.from = fromNow
     cancelled.current = false
     setResult(undefined)
     setError(undefined)
@@ -861,6 +887,37 @@ function RotationSearchDialog({
   /** What the rows' estimates are against: the search's own start (a full search's pass's) */
   const rowSeed = (running ? progress?.seed : undefined) ?? seedScore
   const top = result?.best ?? progress?.top
+  /** What a search would start from now */
+  const fromNow = useMemo<SearchFrom>(
+    () => ({
+      seed,
+      opener: saved.opener,
+      settings: JSON.stringify([saved.timing, saved.frameData]),
+      builds: searchBuildsKey(base),
+    }),
+    [seed, saved.opener, saved.timing, saved.frameData, base]
+  )
+  // (a search kept from before the tab changed: shown, and said to be from before)
+  const from = memory.from
+  const stale: StaleReason | undefined =
+    !run || running || !from
+      ? undefined
+      : from.seed !== fromNow.seed || from.opener !== fromNow.opener
+        ? top?.some((c) => c.text === seed && c.text !== from.seed)
+          ? 'used'
+          : 'rotation'
+        : from.builds !== fromNow.builds
+          ? 'builds'
+          : from.settings !== fromNow.settings
+            ? 'settings'
+            : undefined
+  const staleSeed = useMemo(
+    () =>
+      stale === 'rotation' && from
+        ? rotationWords(from.seed, names)
+        : undefined,
+    [stale, from, names]
+  )
   const runDps = source.dps
   const fullDone = searched === 'full' && !!result && !running
   const better = useMemo(
@@ -895,10 +952,10 @@ function RotationSearchDialog({
     lastMode = m
     setMode(m)
   }, [])
-  const onBudget = useCallback(
-    (b: number) => setBudget(b as (typeof BUDGETS)[number]),
-    []
-  )
+  const onBudget = useCallback((b: number) => {
+    lastBudget = b as (typeof BUDGETS)[number]
+    setBudget(lastBudget)
+  }, [])
   const onKinds = useCallback((k: RotationEditKinds) => {
     lastKinds = k
     setKinds(k)
@@ -975,6 +1032,7 @@ function RotationSearchDialog({
       opener={opener?.text === c.text ? opener : undefined}
       defaultOpen={first && !running}
       running={running}
+      inUse={stale === 'used' && c.text === seed}
       onUse={onUseRow}
     />
   )
@@ -1023,7 +1081,7 @@ function RotationSearchDialog({
             <Typography sx={{ ...type.label, flexGrow: 1 }}>
               {t('teamOpt.search.yourRotation', 'Your rotation')}
             </Typography>
-            {seedScore && (
+            {seedScore && !stale && (
               <Typography sx={{ ...type.label, ...numSx }}>
                 {seedScore.time.toFixed(1)} s ·{' '}
                 <Box
@@ -1075,15 +1133,6 @@ function RotationSearchDialog({
             budget={budget}
             budgets={BUDGETS}
             onBudget={onBudget}
-            fullNote={t(
-              team ? 'teamOpt.search.teamFullNote' : 'teamOpt.search.fullNote',
-              {
-                defaultValue: team
-                  ? 'Until nothing within reach is better, each with builds from your inventory (up to {{minutes}} min)'
-                  : 'Until nothing within reach is better, each with its own KQM builds (up to {{minutes}} min)',
-                minutes: FULL_MINUTES,
-              }
-            )}
             kinds={kinds}
             kindList={kindList}
             onKinds={onKinds}
@@ -1124,6 +1173,7 @@ function RotationSearchDialog({
               />
             ) : (
               <>
+                {stale && <StaleNote reason={stale} searchedFrom={staleSeed} />}
                 {run && (
                   <Box sx={{ display: 'grid', gap: 0.75 }}>
                     <Box
@@ -1531,6 +1581,77 @@ const editKinds = (
     ),
   },
 ]
+
+/** The builds a search plays with, as a key: another run, or other builds picked, changes it */
+const searchBuildsKey = (base: RotationSearchBase) =>
+  JSON.stringify([
+    base.rotationKey,
+    base.result.after.total,
+    base.result.builds,
+    'weapons' in base.result ? base.result.weapons : undefined,
+  ])
+
+/** Why the search shown is from before: what changed in the tab since */
+type StaleReason = 'used' | 'rotation' | 'builds' | 'settings'
+
+/** A search kept from before the tab changed: what changed, and that searching again refreshes it */
+function StaleNote({
+  reason,
+  searchedFrom,
+}: {
+  reason: StaleReason
+  /** The rotation it searched from, when yours changed */
+  searchedFrom?: readonly RotationWordStep[]
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Box
+      sx={{
+        ...insetSx,
+        px: 1.5,
+        py: 1.25,
+        display: 'grid',
+        gridTemplateColumns: 'auto minmax(0, 1fr)',
+        columnGap: 1,
+        rowGap: 0.75,
+        alignItems: 'start',
+      }}
+    >
+      <HistoryRoundedIcon
+        sx={{ fontSize: 18, color: 'text.secondary', mt: 0.125 }}
+      />
+      <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+        {reason === 'used'
+          ? t(
+              'teamOpt.search.staleUsed',
+              'From your last search: you’ve since used one of its rotations. Search again to search from it.'
+            )
+          : reason === 'rotation'
+            ? t(
+                'teamOpt.search.staleRotation',
+                'From your last search, before your rotation changed. Search again to search from the one you have now.'
+              )
+            : reason === 'builds'
+              ? t(
+                  'teamOpt.search.staleBuilds',
+                  'From your last search, before the builds changed: its gains are against the earlier builds. Search again to refresh it.'
+                )
+              : t(
+                  'teamOpt.search.staleSettings',
+                  'From your last search, before the rotation’s timing settings changed. Search again to refresh it.'
+                )}
+      </Typography>
+      {searchedFrom && (
+        <Box sx={{ gridColumn: 2, display: 'grid', gap: 0.5, minWidth: 0 }}>
+          <Typography sx={type.label}>
+            {t('teamOpt.search.searchedFrom', 'It searched from')}
+          </Typography>
+          <RotationView steps={searchedFrom} compact />
+        </Box>
+      )}
+    </Box>
+  )
+}
 
 /** A group of better rotations: what they are, and what their gains are against */
 function GroupHead({

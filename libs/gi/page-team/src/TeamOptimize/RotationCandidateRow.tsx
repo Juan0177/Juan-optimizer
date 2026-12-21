@@ -3,6 +3,7 @@ import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import {
   alpha,
@@ -105,6 +106,7 @@ export const CandidateRow = memo(function CandidateRow({
   opener,
   defaultOpen,
   running,
+  inUse,
   onUse,
 }: {
   candidate: RotationCandidate
@@ -125,6 +127,8 @@ export const CandidateRow = memo(function CandidateRow({
   defaultOpen: boolean
   /** The search still runs ("Use" stops it) */
   running: boolean
+  /** The rotation written now: no "Use" */
+  inUse?: boolean
   onUse: (text: string, opener?: FoundOpener) => void
 }) {
   const { t } = useTranslation('page_team')
@@ -406,17 +410,38 @@ export const CandidateRow = memo(function CandidateRow({
             }}
           />
         </ButtonBase>
-        <UseButton
-          solid={open}
-          label={t('teamOpt.search.useRow', {
-            defaultValue: 'Use {{name}} · {{change}}, {{dps}} DPS',
-            name: whoName,
-            change: summary.text,
-            dps: dpsText,
-          })}
-          tip={useTip}
-          onClick={() => onUse(candidate.text, opener)}
-        />
+        {inUse ? (
+          <Box
+            component="span"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.5,
+              minWidth: 48,
+              height: { xs: 34, sm: 29 },
+              mr: { xs: 0.75, sm: 1.25 },
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'success.main',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <CheckRoundedIcon sx={{ fontSize: 16 }} />
+            {t('teamOpt.search.inUse', 'In use')}
+          </Box>
+        ) : (
+          <UseButton
+            solid={open}
+            label={t('teamOpt.search.useRow', {
+              defaultValue: 'Use {{name}} · {{change}}, {{dps}} DPS',
+              name: whoName,
+              change: summary.text,
+              dps: dpsText,
+            })}
+            tip={useTip}
+            onClick={() => onUse(candidate.text, opener)}
+          />
+        )}
       </Box>
       <Collapse in={open} unmountOnExit timeout={180}>
         <Box

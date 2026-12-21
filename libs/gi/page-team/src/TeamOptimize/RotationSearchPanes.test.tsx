@@ -35,7 +35,6 @@ describe('the search settings column', () => {
       budget: 120,
       budgets: [30, 120, 300] as const,
       onBudget: vi.fn(),
-      fullNote: 'until nothing is better',
       kinds: allRotationEdits,
       kindList,
       onKinds: vi.fn(),
@@ -75,10 +74,10 @@ describe('the search settings column', () => {
       true
     )
   })
-  it('after a search: Search again; Full shows what it does instead of a time limit', () => {
+  it('after a search: Search again; Full has no time limit to pick', () => {
     pane({ searched: true, mode: 'full' })
     expect(screen.getByRole('button', { name: 'Search again' })).toBeTruthy()
-    expect(screen.getByText('until nothing is better')).toBeTruthy()
+    expect(screen.queryByText('Time limit')).toBeNull()
     expect(screen.queryByRole('radio', { name: '2 min' })).toBeNull()
   })
 })
@@ -169,6 +168,24 @@ describe('a better rotation’s row', () => {
       />
     )
     expect(screen.getByText('Drops CA · Another order')).toBeTruthy()
+  })
+  it('the rotation in use has no Use', () => {
+    view(
+      <CandidateRow
+        candidate={candidate}
+        seed={seed}
+        names={names}
+        funded={{ Furina: 160 }}
+        runDps={100}
+        team
+        defaultOpen={false}
+        running={false}
+        inUse
+        onUse={vi.fn()}
+      />
+    )
+    expect(screen.getByText('In use')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Use / })).toBeNull()
   })
   it('the others are one line until opened, and Use works folded, mid-search too', () => {
     const onUse = row(false, true)

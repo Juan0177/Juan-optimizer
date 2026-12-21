@@ -21,7 +21,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { memo, type ReactNode, useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
@@ -42,7 +42,6 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   budget,
   budgets,
   onBudget,
-  fullNote,
   kinds,
   kindList,
   onKinds,
@@ -56,8 +55,6 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   budget: number
   budgets: readonly number[]
   onBudget: (budget: number) => void
-  /** What Full does (in place of the time limit) */
-  fullNote: ReactNode
   kinds: RotationEditKinds
   kindList: { key: keyof RotationEditKinds; label: string; tip: string }[]
   onKinds: (kinds: RotationEditKinds) => void
@@ -125,7 +122,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           ]}
         />
       </Box>
-      {mode === 'quick' ? (
+      {mode === 'quick' && (
         <Box sx={{ display: 'grid', gap: 0.75 }}>
           <Typography sx={type.label}>
             {t('teamOpt.search.budget', 'Time limit')}
@@ -143,10 +140,6 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
             }))}
           />
         </Box>
-      ) : (
-        <Typography sx={{ ...type.label, lineHeight: 1.45 }}>
-          {fullNote}
-        </Typography>
       )}
       <Box sx={{ display: 'grid', gap: 0.25 }}>
         <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 0.25 }}>
