@@ -4,6 +4,23 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.107.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.0) (2026-12-21)
+
+### New
+
+- Picking characters is faster: Add character and team selection show every character on one screen, with search by name, element, weapon or nation (try "pyro bow"), and Enter adds the only match.
+- Filter characters by nation, and sort them by release version, newest or oldest first.
+- Picking a team keeps all four slots in view at the bottom: tap one to swap that teammate out.
+
+### Improved
+
+- The character picker remembers your filters and sort for next time, separately for Add character and for teams.
+- Characters you already have are listed after the ones you can still add.
+
+### Fixed
+
+- A click beside the team picker no longer closes it and saves a half-picked team.
+
 ## [v1.106.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.106.0) (2026-12-21)
 
 ### New

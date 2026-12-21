@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.107.0",
+    "date": "2026-12-21",
+    "new": [
+      "Picking characters is faster: Add character and team selection show every character on one screen, with search by name, element, weapon or nation (try \"pyro bow\"), and Enter adds the only match.",
+      "Filter characters by nation, and sort them by release version, newest or oldest first.",
+      "Picking a team keeps all four slots in view at the bottom: tap one to swap that teammate out."
+    ],
+    "improved": [
+      "The character picker remembers your filters and sort for next time, separately for Add character and for teams.",
+      "Characters you already have are listed after the ones you can still add."
+    ],
+    "fixed": [
+      "A click beside the team picker no longer closes it and saves a half-picked team."
+    ]
+  },
+  {
     "version": "1.106.0",
     "date": "2026-12-21",
     "new": [
