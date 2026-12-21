@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Ngọc Thần",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Đá Lôi của Kỹ Năng Nguyên Tố <strong>Tinh Đẩu Quy Vị</strong> đánh trúng kẻ địch, còn gây thêm <strong>Vết Lôi</strong> lên kẻ địch, kéo dài 10s. Khi đòn đánh cuối cùng của Kỹ Năng Nộ <strong>Tuần Du Thiên Nhai</strong> đánh trúng kẻ địch, nếu kẻ địch đang chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ thi triển một lần <strong>Huyền Ân Tinh Trảm</strong> lên kẻ địch, gây <electro>Sát Thương Nguyên Tố Lôi</electro> bằng 280% Tấn Công, sát thương này được tính là sát thương Kỹ Năng Nguyên Tố, nếu kẻ địch không chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ gây <strong>Vết Lôi</strong> lên kẻ địch.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công Thường và Trọng Kích của Keqing gây 115% sát thương gốc. Kỹ Năng Nguyên Tố và Kỹ Năng Nộ gây 125% sát thương gốc."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Đạp Đất</strong>, Keqing sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Đá Lôi của Kỹ Năng Nguyên Tố <strong>Tinh Đẩu Quy Vị</strong> đánh trúng kẻ địch, còn gây thêm <strong>Vết Lôi</strong> lên kẻ địch, kéo dài 10s. Khi đòn đánh cuối cùng của Kỹ Năng Nộ <strong>Tuần Du Thiên Nhai</strong> đánh trúng kẻ địch, nếu kẻ địch đang chịu ảnh hưởng của <strong>Vết Lôi</strong> thì sẽ thi triển một lần <strong>Huyền Ân Tinh Trảm</strong> lên kẻ địch, gây <electro>Sát Thương Nguyên Tố Lôi</electro> bằng 280% Tấn Công, sát thương này được tính là sát thương Kỹ Năng Nguyên Tố, nếu kẻ địch không chịu ảnh hưởng của Vết Lôi thì sẽ gây Vết Lôi lên kẻ địch.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công Thường và Trọng Kích của Keqing gây 115% sát thương gốc, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ gây 125% sát thương gốc."
     }
   },
   "constellation1": {

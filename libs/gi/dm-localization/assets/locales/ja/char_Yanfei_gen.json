@@ -133,11 +133,12 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・誓炎",
+    "name": "啓導・誓炎",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>璃月のパッシブ契約</strong></tooltip>：重撃は本来の240%のダメージを与える。",
-      "1": "さらに、所持している丹火の印が上限に達すると、煙緋は<strong>蓋印論定</strong>効果を獲得する。次の重撃でダメージを与える際、炎元素ダメージアップ効果を20%獲得する。",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：炎元素ダメージアップ効果を30%獲得する。"
+      "0": "<strong>「玄奥秘伝録・啓霧」</strong>を完成させると、煙緋は<strong>玄奥・顕陽</strong>キャラクターになる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：重撃は本来の240%のダメージを与える。さらに、所持している丹火の印が上限に達すると、煙緋は<strong>蓋印論定</strong>効果を獲得する。次の重撃で与えるダメージは、20%の<pyro>炎元素ダメージアップ効果</pyro>を獲得する。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：30%の<pyro>炎元素ダメージアップ効果</pyro>を獲得する。"
     }
   },
   "constellation1": {

@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "Sát thương Nhũ Băng",
       "1": "Thời Gian Kéo Dài",
+      "2": "Sát Thương Nhũ Băng Siêu Lớn",
+      "3": "Sát thương tăng thêm của Nhũ Băng",
       "4": "CD",
       "5": "Năng Lượng Nguyên Tố",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "Nhân vật trong đội đang trong trận ở khu vực <strong>Thiên Hoa Hạ Phàm</strong> sẽ nhận 20% <cryo>tăng sát thương Nguyên Tố Băng</cryo>."
     },
     "upgradedDescription": {
-      "0": "Tất cả nhân vật trong đội đang ở trong khu vực <strong>Thiên Hoa Hạ Phàm</strong> sẽ nhận 20% <cryo>Sát Thương Nguyên Tố Băng</cryo>. Tất cả nhân vật trong đội đã kích hoạt <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Khế Ước Liyue Bị Động</strong></tooltip> nhận thêm 20% buff Sát Thương Nguyên Tố."
+      "0": "Tất cả nhân vật trong đội đang ở trong khu vực <strong>Thiên Hoa Hạ Phàm</strong> sẽ nhận 20% <cryo>Sát Thương Nguyên Tố Băng</cryo>. Ngoài ra, tất cả nhân vật <strong>Khải Huyền</strong> trong đội nhận 20% buff Sát Thương Nguyên Tố"
     }
   },
   "passive3": {
@@ -146,8 +148,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Hiểu Giác",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Số lần sử dụng Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tăng thêm 1 lần. Khi đội có ít nhất 2 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, mỗi lần thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> còn giúp Ganyu nhận 1 tầng <strong>Huyền Sương Chương Điển</strong>, cộng dồn tối đa 2 tầng. Lần tiếp theo bắn Cung Sương Hoa trúng kẻ địch sẽ tiêu hao 1 tầng <strong>Huyền Sương Chương Điển</strong>, kích hoạt thêm một lần hiệu ứng tương đương <strong>Sương Hoa Bung Nở</strong>, gây 200% sát thương gốc. Khi đội chỉ có 1 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, khi bắn Cung Sương Hoa, nếu gần đó có Sen Băng do Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tạo ra thì sẽ tiêu hao một Sen Băng, khiến <strong>Sương Hoa Bung Nở</strong> kích hoạt bởi lần bắn Cung Sương Hoa này gây 300% sát thương gốc.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Ganyu tăng 40%."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Đón Mưa</strong>, Ganyu sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Số lần sử dụng Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tăng thêm 1 lần. Khi đội chỉ có 1 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, khi bắn Cung Sương Hoa, nếu gần đó có Sen Băng do Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> tạo ra thì sẽ tiêu hao một Sen Băng, khiến <strong>Sương Hoa Bung Nở</strong> kích hoạt bởi lần bắn Cung Sương Hoa này gây 300% sát thương gốc. Khi đội có ít nhất 2 nhân vật có Loại Nguyên Tố là <cryo>Nguyên Tố Băng</cryo>, mỗi lần thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong> còn giúp Ganyu nhận 1 tầng <strong>Huyền Sương Chương Điển</strong>, cộng dồn tối đa 2 tầng. Lần tiếp theo bắn Cung Sương Hoa trúng kẻ địch sẽ tiêu hao 1 tầng <strong>Huyền Sương Chương Điển</strong>, kích hoạt thêm một lần hiệu ứng tương đương <strong>Sương Hoa Bung Nở</strong>, gây 200% sát thương gốc.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Ganyu tăng 40%."
     }
   },
   "constellation1": {
@@ -205,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "Trong 30s sau khi thi triển Kỹ Năng Nguyên Tố <strong>Sơn Trạch Lân Tích</strong>, không cần tụ lực cũng có thể thi triển Cung Sương Hoa lần đầu.",
-      "1": "<strong>Tiểu Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Cung Sương Hoa lần đầu nêu trên và Sương Hoa Bung Nở mà nó kích hoạt tăng 60%."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]></tooltip><strong>Tiểu Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Cung Sương Hoa lần đầu nêu trên và Sương Hoa Bung Nở mà nó kích hoạt tăng 60%."
     }
   }
 }

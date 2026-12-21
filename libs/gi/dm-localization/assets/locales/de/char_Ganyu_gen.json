@@ -104,6 +104,8 @@
     "skillParams": {
       "0": "Eiszapfen-SCH",
       "1": "Dauer",
+      "2": "SCH durch riesige Eiszapfen",
+      "3": "SCH-Bonus für Eiszapfen",
       "4": "Abklingzeit",
       "5": "Elementarenergie",
       "6": "",
@@ -134,7 +136,7 @@
       "0": "Erhöht den <cryo>Kryo-Schaden</cryo> der aktuellen Figuren in der Truppe im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> um 20 %."
     },
     "upgradedDescription": {
-      "0": "Erhöht den <cryo>Kryo-SCH-Bonus</cryo> aller Truppenmitglieder im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> um 20 %. Erhöht zusätzlich den Elementar-SCH-Bonus aller Truppenmitglieder, die den <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>passiven Liyue-Pakt</strong></tooltip> aktiviert haben, um 20 %."
+      "0": "Erhöht den <cryo>Kryo-SCH-Bonus</cryo> aller Truppenmitglieder im Wirkungsbereich von <strong>Bändigender Niederschlag</strong> um 20 %. Erhöht außerdem den Elementar-SCH-Bonus aller <strong>erleuchteten</strong> Truppenmitglieder um 20 %."
     }
   },
   "passive3": {
@@ -144,10 +146,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Horn der Morgenröte",
+    "name": "Erleuchtung – Horn der Morgenröte",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht die Anzahl möglicher Anwendungen der Elementarfähigkeit <strong>Spuren des Qilins</strong> um 1. Verleiht Ganyu, wenn sich mindestens 2 <cryo>Kryo</cryo>-Figuren in der Truppe befinden, bei jeder Anwendung der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich 1 Stapelung <strong>Tieffrost-Kanon</strong>, 2-fach stapelbar. Verbraucht, wenn der nächste abgefeuerte Frostblütenpfeil einen Gegner trifft, 1 Stapelung <strong>Tieffrost-Kanon</strong> und löst zusätzlich einen Effekt aus, der dem der <strong>Frostblüte</strong> entspricht und 200 % des ursprünglichen Schadens verursacht. Verbraucht, wenn nur 1 <cryo>Kryo</cryo>-Figur in der Truppe ist und sich beim Abfeuern eines Frostblütenpfeils ein durch die Elementarfähigkeit <strong>Spuren des Qilins</strong> erschaffener Eislotos in der Nähe befindet, einen Eislotos, wodurch die durch diesen Frostblütenpfeil ausgelöste <strong>Frostblüte</strong> 300 % des ursprünglichen Schadens verursacht.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht Ganyus kritischen Schaden um 40 %."
+      "0": "Verwandelt Ganyu nach dem Abschluss von <strong>Annalen der Erleuchtung – Regenempfang</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht die Anzahl möglicher Anwendungen der Elementarfähigkeit <strong>Spuren des Qilins</strong> um 1. Verbraucht, wenn nur 1 <cryo>Kryo</cryo>-Figur in der Truppe ist und sich beim Abfeuern eines Frostblütenpfeils ein durch die Elementarfähigkeit <strong>Spuren des Qilins</strong> erschaffener Eislotos in der Nähe befindet, einen Eislotos, wodurch die durch diesen Frostblütenpfeil ausgelöste <strong>Frostblüte</strong> 300 % des ursprünglichen Schadens verursacht. Verleiht Ganyu, wenn sich mindestens 2 <cryo>Kryo</cryo>-Figuren in der Truppe befinden, bei jeder Anwendung der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich 1 Stapelung <strong>Tieffrost-Kanon</strong>, 2-fach stapelbar. Verbraucht, wenn der nächste abgefeuerte Frostblütenpfeil einen Gegner trifft, 1 Stapelung <strong>Tieffrost-Kanon</strong> und löst einen zusätzlichen Effekt aus, der der <strong>aufblühenden Frostblüte</strong> entspricht und 200 % des ursprünglichen Schadens verursacht.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht Ganyus kritischen Schaden um 40 %."
     }
   },
   "constellation1": {
@@ -168,7 +172,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht die möglichen Anwendungen der Elementarfähigkeit <strong>Spuren des Qilins</strong> um 1.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verleiht Ganyu beim Anwenden der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich <strong>Urteilsvermögen</strong>: Erhöht den ANG 10 s lang um 50 %. <strong>Tieffrost-Kanon</strong> des Verstärkungstalents <strong>Qixuan – Horn der Morgenröte</strong> ist zudem bis zu 3-fach stapelbar."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht Ganyu beim Anwenden der Elementarfähigkeit <strong>Spuren des Qilins</strong> zusätzlich <strong>Urteilsvermögen</strong>: Erhöht den ANG 10 s lang um 50 %. <strong>Tieffrost-Kanon</strong> des Verstärkungstalents <strong>Erleuchtung – Horn der Morgenröte</strong> ist zudem bis zu 3-fach stapelbar."
     }
   },
   "constellation3": {
@@ -205,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "Der erste Frostblütenpfeil innerhalb von 30 s nach dem Anwenden der Elementarfähigkeit <strong>Spuren des Qilins</strong> kann ohne Aufladen abgefeuert werden.",
-      "1": "<strong>Kleine Harmonie</strong></tooltip>: Erhöht den kritischen Schaden des oben genannten ersten Frostblütenpfeils und der dadurch ausgelösten Frostblüte um 60 %."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht den kritischen Schaden des oben genannten ersten Frostblütenpfeils und der dadurch ausgelösten Frostblüte um 60 %."
     }
   }
 }

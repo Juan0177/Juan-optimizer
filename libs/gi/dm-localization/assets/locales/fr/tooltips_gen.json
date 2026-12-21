@@ -737,61 +737,65 @@
   "11420001": {
     "name": "Accord",
     "description": {
-      "0": "Lorsque l'équipe comprend au moins un personnage <strong>Yang radieux</strong> et au moins un personnage <strong>Yin profond</strong>, les personnages illuminés de l'équipe bénéficient de l'effet <strong>Petite Harmonie</strong>, qui renforce davantage certaines compétences et aptitudes."
+      "0": "Les personnages illuminés de l'équipe obtiennent un <strong>accord</strong> lorsque l'équipe contient au moins un personnage avec un <strong>yang radieux</strong> et un personnage avec un <strong>yin profond</strong>. Cet effet renforce davantage certaines capacités et certains talents."
     }
   },
   "11420002": {
     "name": "Grand accord",
     "description": {
-      "0": "Lorsqu'un personnage <strong>Yang radieux</strong> ou <strong>Yin profond</strong> utilise une compétence élémentaire ou un déchaînement élémentaire, si un autre personnage possédant le trait d'illumination opposé a également utilisé une compétence élémentaire ou un déchaînement élémentaire au cours des X dernières secondes, les personnages de l'équipe bénéficient de l'effet <strong>Grand Rituel d'Union</strong> de façon continue pendant 30 s, ce qui renforce davantage certaines compétences et aptitudes ; cet effet peut être déclenché une fois toutes les 18 s."
+      "0": "Tous les personnages de l'équipe obtiennent un <strong>grand accord</strong> pendant 30 s lorsqu'un personnage avec un <strong>yang radieux</strong> ou un <strong>yin profond</strong> utilise une compétence ou un déchaînement élémentaire moins de 8 s après qu'un personnage de type opposé a utilisé une compétence ou un déchaînement élémentaire. Cet effet renforce davantage certaines capacités et certains talents et peut être déclenché une fois toutes les 18 s."
     }
   },
   "11420003": {
-    "name": "Énigme",
+    "name": "Énigmes",
     "description": {
-      "0": "Des modèles spéciaux permettant de concevoir différentes structures mentales. Après avoir utilisé la compétence élémentaire <strong>Accords sanctifiants</strong> ou le déchaînement élémentaire <strong>Corde sensible triple</strong>, Pingmo crée les domaines correspondants et génère des <strong>Énigmes</strong> à intervalles réguliers.",
+      "0": "Des modèles spéciaux permettant de concevoir différentes structures mentales. Après avoir utilisé la compétence élémentaire <strong>Souches sanctifiantes</strong> ou le déchaînement élémentaire <strong>Corde sensible triple</strong>, Pingmo crée le domaine correspondant et génère des <strong>énigmes</strong> à intervalles réguliers.",
       "1": "<br/>",
-      "2": "Les <strong>Énigmes</strong> peuvent prendre l'une des trois formes suivantes :",
+      "2": "Les <strong>énigmes</strong> peuvent se manifeste en l'une des trois formes suivantes :",
       "3": [
-        " <strong>Lotus lacustre</strong> : lorsqu'un personnage déployé touche un ennemi avec une attaque normale, chargée ou plongeante, une <strong>Énigme</strong> à proximité se transforme en <strong>Lotus lacustre</strong>. Cet effet peut se déclencher une fois toutes les 3 secondes.",
-        " <strong>Pavillon montagneux</strong> : lorsqu'un membre de l'équipe touche un ennemi avec sa compétence élémentaire ou son déchaînement élémentaire, une <strong>Énigme</strong> à proximité se transforme en <strong>Pavillon montagneux</strong>. Cet effet peut se déclencher une fois toutes les 4 s. ",
-        " <strong>Chant de cithare arboré</strong> : Après que Pingmo a utilisé son déchaînement élémentaire <strong>Cordes du cœur triple</strong>, elle crée périodiquement des <strong>Énigmes</strong>, qui se manifestent sous la forme d'un <strong>Chant de cithare arboré</strong>. "
+        " <strong>Lotus lacustre</strong> : lorsque le personnage déployé de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, une <strong>énigme</strong> à proximité se manifeste en <strong>lotus lacustre</strong>, cet effet pouvant être déclenché une fois toutes les 3 s.",
+        " <strong>Refuge montagnard</strong> : lorsqu'un personnage de l'équipe touche un ennemi avec une compétence ou un déchaînement élémentaire, une <strong>énigme</strong> à proximité se manifeste en <strong>refuge montagnard</strong>, cet effet pouvant être déclenché une fois toutes les 4 s.",
+        " <strong>Cithare boisée</strong> : lorsque Pingmo a utilisé son déchaînement élémentaire <strong>Corde sensible triple</strong>, elle crée régulièrement une <strong>énigme</strong> se manifestant sous la forme d'une <strong>cithare boisée</strong>."
       ],
       "4": "<br/>",
-      "5": "Lorsqu'une <strong>Énigme</strong> apparaît, elle <hydro>applique l'élément Hydro</hydro> aux ennemis proches et confère à Pingmo 1 cumul de <strong>Purification</strong>. Ce cumul augmente les DGT infligés par les attaques normales, chargées et plongeantes du personnage déployé, ou les DGT des compétences et déchaînements élémentaires des personnages hors champ."
+      "5": "Lorsqu'une <strong>énigme</strong> se manifeste, elle <hydro>applique l'élément Hydro</hydro> aux ennemis proches et accorde un cumul de <strong>purification</strong> à Pingmo, augmentant les DGT des attaques normales, chargées et plongeantes en étant déployée ou les DGT des compétences et des déchaînements élémentaires en n'étant pas déployée."
     }
   },
   "11420004": {
     "name": "Création de sous-espace",
     "description": {
-      "0": "Un champ créé par la compétence élémentaire <strong>Véhémence divine</strong>Se déplace avec le personnage déployé et crée de façon régulière un <strong>vantage</strong> à proximité de l'ennemi.",
+      "0": "Un domaine particulier créé suite à l'utilisation de la compétence élémentaire <strong>Souches sanctifiantes</strong>, qui suit le personnage déployé et génère régulièrement des <strong>énigmes</strong> à proximité des ennemis.",
       "1": "<br/>",
-      "2": "Après avoir utilisé <strong>Cœur de cithare x3</strong> avec son déchaînement élémentaire, vous obtenez un cœur de cithare de niveau supérieur.Un champ de <strong>scène dimensionnelle</strong> qui apparaît de façon régulière près des ennemis.<strong>Anéantissement primordial</strong>. Lorsque <strong>Anéantissement primordial</strong> apparaît, il inflige des DGT aux ennemis.<hydro>DGT Hydro de zone</hydro>"
+      "2": "Utiliser le déchaînement élémentaire <strong>Corde sensible triple</strong> permet de créer un domaine de <strong>création de sous-espace</strong> de niveau supérieur qui génère une <strong>énigme</strong> supplémentaire à proximité des ennemis à intervalles réguliers et convertit les <strong>énigmes</strong> pour qu'elles infligent des <hydro>DGT Hydro de zone</hydro> lorsqu'elles se manifestent."
     }
   },
   "11420005": {
     "name": "Purification",
     "description": {
-      "0": "lorsque le personnage déployé sous l'effet <strong>Purification</strong> utilise une attaque normale,Lorsqu'une attaque chargée ou plongeante touche un ennemi,Lorsqu'une compétence ou un déchaînement élémentaires d'un personnage de l'équipe ou non déployé touche un ennemi, 1 cumul est consommé.Les DGT infligés par <strong>Purification</strong> augmentent en fonction de l'ATQ actuelle de Pinmen.<strong>Purification</strong> dure 20 s et peut être cumulé 5 fois maximumLorsque plusieurs ennemis sont touchés par une attaque, des cumuls sont consommés en fonction du nombre d'ennemis touchés. L'équipe possède :Les personnages affectés par <strong>Purification</strong> ont un nombre d'effets indépendant."
+      "0": "Lorsqu'un personnage déployé possédant des cumuls de <strong>purification</strong> touche un ennemi avec une attaque normale, chargée ou plongeante, ou lorsqu'un tel personnage non déployé touche un ennemi avec une compétence ou un déchaînement élémentaire, il consomme 1 cumul de <strong>purification</strong> pour augmenter les DGT selon l'ATQ actuelle de Pingmo. La <strong>purification</strong> dure 20 s et peut se cumuler 5 fois. Si une instance de DGT touche plusieurs ennemis, le nombre de cumuls consommés correspond au nombre d'ennemis touchés. Le nombre de déclenchements de l'effet est calculé indépendamment pour chaque personnage de l'équipe possédant des cumuls de <strong>purification</strong>."
     }
   },
   "11440001": {
     "name": "Pierre blanche",
     "description": {
-      "0": "Lorsque les personnages actifs de l'équipe à proximité frappent des adversaires se trouvant sur le <strong>Plateau de jeu</strong>, ou lorsque les attaques de personnages de l'équipe qui ne sont pas sur le terrain touchent des adversaires dans cet état, Qingping place une <strong>Pierre blanche</strong> sur le <strong>Plateau de jeu</strong>. Ces deux méthodes de placement des <strong>Pierres blanches</strong> disposent de temps de recharge (TDR) calculés indépendamment. Lorsqu'au moins 4 <strong>Pierres blanches</strong> ont été placées sur le <strong>Plateau de jeu</strong>, Qingping en consomme 4 pour déclencher une attaque de <strong>Capture</strong>, infligeant des <cryo>DGT Cryo de zone</cryo>."
+      "0": "Lorsque l'attaque d'un personnage déployé de l'équipe à proximité touche un ennemi sur le <strong>plateau de jeu</strong> ou lorsque l'attaque d'un personnage non déployé touche un tel ennemi, Qingping place une <strong>pierre blanche</strong> sur le <strong>plateau de jeu</strong>, ces deux façons de placer une <strong>pierre blanche</strong> ayant des TdR indépendants.",
+      "1": "Lorsqu'au moins 4 <strong>pierres blanches</strong> sont sur le <strong>plateau de jeu</strong>, Qingping consomme 4 <strong>pierres blanches</strong> pour déclencher une attaque de <strong>capture</strong> qui inflige des <cryo>DGT Cryo de zone</cryo>."
     }
   },
   "11440002": {
     "name": "Pierre noire",
     "description": {
-      "0": "Effet spécial appliqué par Qingping aux ennemis lorsqu'ils entrent dans <strong>Qiu Ping</strong>.",
-      "1": "Lorsque les attaques de <strong>Ti Zi</strong> touchent un ennemi affecté par cet effet, les pierres noires sont retirées et les DGT infligés par cette attaque sont augmentés. Pendant chaque durée de <strong>Qiu Ping</strong>, chaque ennemi ne peut recevoir l'effet <strong>pierre noire</strong> qu'une seule fois."
+      "0": "Qingping applique cet effet spécial à un ennemi lorsque ce dernier entre sur un <strong>plateau de jeu</strong>.",
+      "1": "Lorsqu'une attaque de <strong>capture</strong> touche un ennemi affecté, sa pierre noire est consommée pour augmenter les DGT infligés. Chaque ennemi ne peut subir l'effet que d'une seule <strong>pierre noire</strong> pendant la durée d'un <strong>plateau de jeu</strong>."
     }
   },
   "11440003": {
     "name": "Plateau de jeu",
     "description": {
-      "0": "Un champ unique créé par Qingping après l'utilisation de sa compétence élémentaire, <strong>Bataille pour le trône</strong>. Qingping y dépose des <strong>Pierres blanches</strong> ou des <strong>Pierres noires</strong> en fonction de la situation. Lorsqu'elle a déposé au moins 4 <strong>Pierres blanches</strong>, elle déclenche l'attaque <strong>Capture</strong>, infligeant des <cryo>dégâts Cryo de zone</cryo>. Si l'adversaire est affecté par une <strong>Pierre noire</strong>, cette attaque inflige des dégâts accrus. Un seul <strong>Plateau de jeu</strong> créé par Qingping peut être présent sur le terrain simultanément."
+      "0": "Un champ unique créé par Qingping après l'utilisation de sa compétence élémentaire <strong>Bataille pour le trône</strong>.",
+      "1": "Qingping déposera des <strong>pierres blanches</strong> et des <strong>pierres noires</strong> sur le plateau en fonction de la situation.",
+      "2": "Lorsqu'elle a placé au moins 4 <strong>pierres blanches</strong>, elle consomme 4 <strong>pierres blanches</strong> pour déclencher une attaque de <strong>capture</strong> infligeant des <cryo>DGT Cryo de zone</cryo>, DGT qui augmentent si un ennemi est affecté par une <strong>pierre noire</strong>.",
+      "3": "Il ne peut exister qu'un seul <strong>plateau de jeu</strong> créé par Qingping à la fois sur le champ de bataille."
     }
   }
 }

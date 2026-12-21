@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "Iluminado: Juramento de Fogo",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contrato Passivo de Liyue</strong></tooltip>: o Ataque Carregado causa 240% do Dano original.",
-      "1": "Além disso, quando possuir o máximo de Insígnia de Chamas, Yanfei obtém o efeito <strong>Veredito Carimbado</strong>: quando o próximo Ataque Carregado causar Dano, obtém 20% de Bônus de Dano Pyro.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: obtém 30% de Bônus de Dano Pyro."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Neblina</strong>, Yanfei se torna uma personagem <strong>Iluminado: Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: o Ataque Carregado causa 240% do Dano original. Além disso, quando possuir o máximo de Insígnia de Chamas, Yanfei obtém o efeito <strong>Veredito Carimbado</strong>: quando o próximo Ataque Carregado causar Dano, obtém 20% de <pyro>Bônus de Dano Pyro</pyro>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: obtém 30% de <pyro>Bônus de Dano Pyro</pyro>."
     }
   },
   "constellation1": {

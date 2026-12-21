@@ -123,9 +123,10 @@
       "1": "Cumul maximum : 25 % de DGT supplémentaires."
     },
     "upgradedDescription": {
-      "0": "Pendant l'état <strong>Fléau du mal</strong>, tous les DGT infligés par Xiao augmentent de 5 %. Ensuite, tant que la compétence est active, les DGT infligés augmentent de 5 % supplémentaires toutes les 3 s.",
-      "1": "Xiao inflige 5 % de DGT supplémentaires tant que <strong>Fléau du mal</strong> est actif. Un cumul de 5 % de DGT supplémentaires est ensuite appliqué toutes les 3 s tant que dure la compétence. Cet effet peut être déclenché une fois toutes les 0,1 s.",
-      "2": "Grâce à ces effets, Xiao peut obtenir un bonus de DGT pouvant atteindre 25%."
+      "0": "Pendant la durée du déchaînement élémentaire <strong>Fléau du mal</strong>, les DGT de Xiao augmentent de 5 %, puis de 5 % supplémentaires toutes les 3 s.",
+      "1": "Pendant la durée du déchaînement élémentaire <strong>Fléau du mal</strong>, les DGT infligés par Xiao augmentent de 5 % supplémentaires lorsqu'il touche un ennemi avec une attaque plongeante ou avec sa compétence élémentaire <strong>Cycle du vent lemniscatique</strong>, cet effet pouvant être déclenché une fois toutes les 0,1 s.",
+      "2": "<br/>",
+      "3": "Xiao peut obtenir un bonus de DGT max de 25 % grâce aux effets susmentionnés."
     }
   },
   "passive2": {
@@ -135,7 +136,7 @@
       "1": "Cet effet dure 7 s et peut être cumulé 3 fois maximum. Le délai est réinitialisé à chaque nouveau cumul."
     },
     "upgradedDescription": {
-      "0": "Lancer la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> augmente de 15 % les DGT infligés par Cycle du vent lemniscatique durant les 7 s suivantes ; cet effet dure 7 s et peut être cumulé 3 fois maximum. La durée est réinitialisée à chaque nouveau cumul.",
+      "0": "La compétence élémentaire <strong>Cycle du vent lemniscatique</strong> inflige 15 % de DGT en plus lorsqu'elle est relancée dans les 7 s. Cet effet dure 7 s et peut être cumulé 3 fois maximum. Le délai est réinitialisé à chaque nouveau cumul.",
       "1": "De plus, la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> inflige 150 % de ses DGT d'origine."
     }
   },
@@ -149,11 +150,11 @@
   "lockedPassive": {
     "name": "Illumination : Lazuli",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit harmonie</strong></tooltip> :",
-      "1": "L'impact au sol de l'attaque plongeante de Xiao inflige 120 % des DGT d'origine. Après avoir lancé la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> ou le déchaînement élémentaire <strong>Fléau du mal</strong>, Xiao obtient une charge d'<strong>Ailes déployées</strong>, qui dure 12 s, cumulable jusqu'à 3 fois. Lorsque l'impact au sol de Xiao, dont le type élémentaire est <anemo>Anémo</anemo>, touche des ennemis, il consomme une charge d'<strong>Ailes déployées</strong> pour infliger une fois des <anemo>DGT de zone Anémo</anemo> supplémentaires équivalents à 450 % de l'ATQ ; ces DGT étant considérés comme des DGT d'attaque plongeante.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> :",
-      "4": "Lorsque cet effet est obtenu, 50 pts d'énergie élémentaire sont également restaurés à Xiao ; cet effet ne peut être déclenché qu'une fois par entrée en état de combat."
+      "0": "Après avoir terminé la <strong>chronique d'illumination « Écouter le vent »</strong>, Xiao obtient une <strong>illumination « Yang radieux »</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : L'impact au sol de ses attaques plongeantes permet à Xiao d'infliger 120 % de leurs DGT d'origine. Après avoir utilisé sa compétence élémentaire <strong>Cycle du vent lemniscatique</strong> ou son déchaînement élémentaire <strong>Fléau du mal</strong>, Xiao obtient une <strong>plume combative</strong> pendant 12 s, jusqu'à un maximum de 3 plumes. Lorsque l'impact au sol de type <anemo>Anémo</anemo> de Xiao touche un ennemi, il consomme une <strong>plume combative</strong> pour infliger en plus une instance de <anemo>DGT Anémo de zone</anemo> d'une valeur équivalant à 450 % de son ATQ, ces DGT étant considérés comme des DGT d'attaque plongeante.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Xiao récupère 50 pts d'énergie élémentaire en obtenant cet effet, ceci pouvant se produire une seule fois après son entrée en combat."
     }
   },
   "constellation1": {
@@ -162,8 +163,8 @@
       "0": "Confère une utilisation supplémentaire de <strong>Cycle du vent lemniscatique</strong>."
     },
     "upgradedDescription": {
-      "0": "Augmente de 1 le nombre d'utilisations de la compétence élémentaire <strong>Cycle du vent lemniscatique</strong>.",
-      "1": "De plus, lorsque les <strong>plumes fougueuses</strong> de l'aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Qingjin primordial</strong></tooltip> sont consommées, Xiao récupère 30 pts d'énergie élémentaire. Cet effet peut être déclenché une fois toutes les 15 s."
+      "0": "Confère une utilisation supplémentaire de la compétence élémentaire <strong>Cycle du vent lemniscatique</strong>.",
+      "1": "De plus, consommer une <strong>plume combative</strong> de l'aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lazuli</strong></tooltip> restaure 30 pts d'énergie élémentaire à Xiao, cet effet pouvant être déclenché une fois toutes les 15 s."
     }
   },
   "constellation2": {
@@ -172,8 +173,8 @@
       "0": "La recharge d'énergie de Xiao augmente de 25 % lorsqu'il fait partie de l'équipe mais n'est pas déployé."
     },
     "upgradedDescription": {
-      "0": "Lorsque Xiao fait partie de l'équipe mais n'est pas déployé, sa recharge d'énergie augmente de 25 %.",
-      "1": "Lorsqu'il est déployé, chaque fois que Xiao subit des DGT, ses DGT CRIT augmentent de 25 % pendant 15 s, cumulable 3 fois maximum."
+      "0": "La recharge d'énergie de Xiao augmente de 25 % lorsqu'il fait partie de l'équipe mais n'est pas déployé.",
+      "1": "Lorsqu'il est déployé, ses DGT CRIT augmentent de 25 % pendant 15 s chaque fois qu'il subit des DGT, cet effet pouvant se cumuler 3 fois maximum."
     }
   },
   "constellation3": {
@@ -189,8 +190,8 @@
       "0": "Xiao bénéficie d'un bonus de DÉF de 100 % quand ses PV sont inférieurs à 50 %."
     },
     "upgradedDescription": {
-      "0": "Lorsque les PV de Xiao sont inférieurs à 50 %, sa DÉF augmente de 100 %.",
-      "1": "De plus, dans l'état <strong>Fléau du mal</strong>, les dégâts subis par Xiao sont réduits de 50 % ; dans cet état, lorsque les PV de Xiao sont inférieurs à 50 %, les dégâts qu'il subit sont de nouveau réduits de 20 %."
+      "0": "Xiao bénéficie d'un bonus de DÉF de 100 % lorsque ses PV sont inférieurs à 50 %.",
+      "1": "De plus, les DGT subis par Xiao diminuent de 50 % pendant la durée du déchaînement élémentaire <strong>Fléau du mal</strong>, les DGT diminuant de 20 % supplémentaires si ses PV sont inférieurs à 50 %."
     }
   },
   "constellation5": {
@@ -206,9 +207,9 @@
       "0": "Lorsque <strong>Fléau du mal</strong> est actif, les attaques plongeantes touchant au moins 2 ennemis confèrent immédiatement un cumul de <strong>cycle du vent lemniscatique</strong> supplémentaire, qui peut être activé dans la seconde qui suit même s'il n'est pas entièrement rechargé."
     },
     "upgradedDescription": {
-      "0": "Sous l'effet <strong>Fléau du mal</strong>, lorsqu'une attaque plongeante touche au moins 2 ennemis, ou lorsque l'effet de l'aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lapis</strong></tooltip> qui consomme des <strong>Plumes vaillantes</strong> se déclenche, la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> gagne immédiatement 1 charge, et pendant la seconde qui suit, elle peut être utilisée sans tenir compte du TdR.",
+      "0": "Pendant la durée du déchaînement élémentaire <strong>Fléau du mal</strong>, toucher au moins 2 ennemis avec son attaque plongeante ou déclencher l'effet d'une <strong>plume combative</strong> de son aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lazuli</strong></tooltip> accorde immédiatement à Xiao une utilisation de la compétence élémentaire <strong>Cycle du vent lemniscatique</strong>, qui, pendant la seconde qui suit, peut être déclenchée peu importe son TdR.",
       "1": "<br/>",
-      "2": "Par ailleurs, l'effet de l'aptitude renforcée <strong>Illumination : Lapis</strong> est amélioré : lorsque l'impact de la chute touche des ennemis, toutes les <strong>Plumes vaillantes</strong> sont consommées à la place, et chaque cumul consommé inflige en plus une attaque de 180 % d'ATQ en <anemo>DGT de zone Anémo</anemo>."
+      "2": "De plus, l'aptitude renforcée <strong>Illumination : Lazuli</strong> est améliorée : Lorsque l'impact au sol touche un ennemi, Xiao consomme maintenant toutes les <strong>plumes combatives</strong>, chaque plume consommée infligeant une instance supplémentaire de <anemo>DGT Anémo de zone</anemo> d'une valeur équivalant à 180 % de l'ATQ."
     }
   }
 }

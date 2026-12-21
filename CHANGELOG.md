@@ -4,6 +4,48 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.107.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.1) (2026-12-21)
+
+### Improved
+
+- 7.4 beta 2: the latest descriptions in every language for Pingmo, Qingping, Adeptal Melody and the Enlightened kits of Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao, Yanfei, Yelan, Shenhe and Xianyun. Each Enlightenment passive now says whether the character counts as Radiant Yang or Profound Yin, and the Grand Accord tooltip gives its 8s window.
+- 7.4 beta 2: Pingmo's and Qingping's talent values use the beta's final names, such as Capture DMG and Enigma Creation Interval.
+- Share pictures of Pingmo, Qingping and Enlightened kits are marked "7.4 beta 2".
+
+## [v1.107.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.107.0) (2026-12-21)
+
+### New
+
+- Picking characters is faster: Add character and team selection show every character on one screen, with search by name, element, weapon or nation (try "pyro bow"), and Enter adds the only match.
+- Filter characters by nation, and sort them by release version, newest or oldest first.
+- Picking a team keeps all four slots in view at the bottom: tap one to swap that teammate out.
+
+### Improved
+
+- The character picker remembers your filters and sort for next time, separately for Add character and for teams.
+- Characters you already have are listed after the ones you can still add.
+
+### Fixed
+
+- A click beside the team picker no longer closes it and saves a half-picked team.
+
+## [v1.106.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.106.0) (2026-12-21)
+
+### New
+
+- Export to gcsim now includes your rotation, written as gcsim actions, and an Export to gcsim button sits in the rotation writer next to Import from gcsim.
+- The exported config runs in gcsim as it is: it includes the enemy, the swap time from your ping and standard energy drops.
+
+### Improved
+
+- Export to gcsim has a cleaner layout: builds and options on the left, the config on the right with line numbers, and one Copy button.
+- Export to gcsim tells you when a character isn't in gcsim yet, or is only in kqmsim.
+
+### Fixed
+
+- Export to gcsim: HP at the start is now read by gcsim, and a sword or polearm Charged Attack from idle no longer stops the run in gcsim.
+- Export to gcsim: a Traveler is named for your gender, as gcsim expects.
+
 ## [v1.105.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.105.0) (2026-12-21)
 
 ### New

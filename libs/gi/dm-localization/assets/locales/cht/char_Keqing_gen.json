@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "啟玄·玉晨",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>星斗歸位</strong>的雷楔命中敵人時，還會為敵人施加<strong>雷痕</strong>，持續10秒。元素爆發<strong>天街巡遊</strong>的最後一擊命中敵人時，若敵人處於<strong>雷痕</strong>影響下，則會對敵人進行一次<strong>玄恩星斬</strong>，造成攻擊力280%的<electro>雷元素傷害</electro>，該傷害視為元素戰技傷害。若敵人不處於<strong>雷痕</strong>影響下，則會為敵人施加<strong>雷痕</strong>。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴的普通攻擊與重擊造成原本115%的傷害。元素戰技與元素爆發造成原本125%的傷害"
+      "0": "完成<strong>「啟玄存秘錄·履地」</strong>後，刻晴將成為<strong>啟玄·顯陽</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>星斗歸位</strong>的雷楔命中敵人時，還會為敵人施加<strong>雷痕</strong>，持續10秒。元素爆發<strong>天街巡遊</strong>的最後一擊命中敵人時，若敵人處於雷痕影響下，則會對敵人進行一次<strong>玄恩星斬</strong>，造成攻擊力280%的<electro>雷元素傷害</electro>，該傷害視為元素戰技傷害。若敵人不處於雷痕影響下，則會為敵人施加雷痕。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴的普通攻擊與重擊造成原本115%的傷害，元素戰技與元素爆發造成原本125%。"
     }
   },
   "constellation1": {

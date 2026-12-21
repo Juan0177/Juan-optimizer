@@ -236,8 +236,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Jadecaster",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals <hydro>AoE Hydro DMG</hydro> equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%."
+      "0": "Yelan will be considered an <strong>Enlightened: Profound Yin</strong> character after completing <strong>\"Annals of Enlightenment: Threading the Needle.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals <hydro>AoE Hydro DMG</hydro> equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%."
     }
   },
   "constellation1": {

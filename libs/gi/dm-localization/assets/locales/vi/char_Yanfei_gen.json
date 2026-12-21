@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Thệ Hỏa",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Khế Ước Bị Động Liyue</strong></tooltip>: Trọng Kích gây 240% sát thương gốc.",
-      "1": "Ngoài ra, khi số Đan Hỏa Ấn đang sở hữu đạt giới hạn, Yanfei sẽ nhận hiệu ứng <strong>Đóng Ấn Phán Quyết</strong>: Lần Trọng Kích tiếp theo khi gây sát thương sẽ tăng 20% Sát Thương Nguyên Tố Hỏa.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhận 30% tăng Sát Thương Nguyên Tố Hỏa."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Vén Sương</strong>, Yanfei sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trọng Kích gây 240% sát thương gốc. Ngoài ra, khi số Đan Hỏa Ấn đang sở hữu đạt giới hạn, Yanfei sẽ nhận hiệu ứng <strong>Đóng Ấn Phán Quyết</strong>: Sát thương do lần Trọng Kích tiếp theo gây ra tăng 20% <pyro>Sát Thương Nguyên Tố Hỏa</pyro>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhận 30% <pyro>tăng Sát Thương Nguyên Tố Hỏa</pyro>."
     }
   },
   "constellation1": {

@@ -201,9 +201,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Oathflame",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Passive Contract</strong></tooltip>: Charged Attacks deal 240% of their original DMG.",
-      "1": "Additionally, Yanfei gains the <strong>Sealed Verdict</strong> effect when she reaches the maximum number of Scarlet Seals: Her next Charged Attack gains a 20% Pyro DMG Bonus.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Gain a 30% Pyro DMG Bonus."
+      "0": "Yanfei will be considered an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Parting the Mist.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Charged Attacks deal 240% of their original DMG. Additionally, Yanfei gains the <strong>Sealed Verdict</strong> effect when she reaches the maximum number of Scarlet Seals: Her next Charged Attack gains a 20% <pyro>Pyro DMG Bonus</pyro>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Gain a 30% <pyro>Pyro DMG Bonus</pyro>."
     }
   },
   "constellation1": {

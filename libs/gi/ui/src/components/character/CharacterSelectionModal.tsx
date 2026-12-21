@@ -1,599 +1,304 @@
-import {
-  useDataEntryBase,
-  useDataManagerValues,
-} from '@genshin-optimizer/common/database-ui'
-import { useBoolState } from '@genshin-optimizer/common/react-util'
-import {
-  CardThemed,
-  ModalWrapper,
-  SortByButton,
-  SqBadge,
-  StarsDisplay,
-} from '@genshin-optimizer/common/ui'
-import {
-  catTotal,
-  filterFunction,
-  sortFunction,
-} from '@genshin-optimizer/common/util'
-import { characterAsset } from '@genshin-optimizer/gi/assets'
-import type {
-  CharacterKey,
-  ElementKey,
-  WeaponTypeKey,
-} from '@genshin-optimizer/gi/consts'
-import {
-  allCharacterKeys,
-  allElementKeys,
-  allWeaponTypeKeys,
-  getCharMaxLevel,
-} from '@genshin-optimizer/gi/consts'
+import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
+import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import {
-  useCharacter,
-  useCharMeta,
-  useDatabase,
-  useDBMeta,
-} from '@genshin-optimizer/gi/db-ui'
-import { Translate } from '@genshin-optimizer/gi/i18n'
-import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import { giCtaSx } from '@genshin-optimizer/gi/theme'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import CloseIcon from '@mui/icons-material/Close'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
+import KeyboardReturnIcon from '@mui/icons-material/KeyboardReturn'
 import SearchIcon from '@mui/icons-material/Search'
-import type { TooltipProps } from '@mui/material'
+import SearchOffIcon from '@mui/icons-material/SearchOff'
+import SortIcon from '@mui/icons-material/Sort'
+import TuneIcon from '@mui/icons-material/Tune'
 import {
+  Badge,
   Box,
   Button,
-  CardActionArea,
-  CardContent,
   Divider,
-  Grid,
   IconButton,
   InputAdornment,
-  keyframes,
-  styled,
+  MenuItem,
+  Select,
   TextField,
-  Tooltip,
   Typography,
-  tooltipClasses,
+  useMediaQuery,
 } from '@mui/material'
-import type React from 'react'
-import type { ChangeEvent } from 'react'
 import {
-  memo,
+  type KeyboardEvent,
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DataContext } from '../../context'
-import { commandSearchInputProps } from '../../util/commandPaletteSearch'
-import { iconAsset } from '../../util/iconAsset'
-import { ElementToggle, WeaponToggle } from '../toggles'
-import { CharacterCard } from './CharacterCard'
-import type { CharacterSortKey } from './CharacterSort'
+import { DataContext, type dataContextObj } from '../../context'
+import {
+  commandSearchInputProps,
+  normalizeCommandSearch,
+} from '../../util/commandPaletteSearch'
+import { CharacterPickerCard, pickerName } from './CharacterPickerCard'
+import {
+  CharacterPickerFilters,
+  emptyFilters,
+  type PickerFilters,
+} from './CharacterPickerFilters'
+import { CharacterPickerTeam } from './CharacterPickerTeam'
 import {
   characterFilterConfigs,
   characterSortConfigs,
   characterSortMap,
 } from './CharacterSort'
 import { useCharacterNameSearchFieldsCache } from './characterNameSearchFields'
-import { CharacterName } from './Trans'
+import { nations, pickerNation } from './characterNation'
+import { characterRelease, compareRelease } from './characterRelease'
+import {
+  isSelectableCharacter,
+  type SelectableCharacterKey,
+  selectableCharacterKeys,
+} from './selectableCharacters'
+import {
+  type PickerSort,
+  sortOptions,
+  useCharacterPickerSettings,
+} from './useCharacterPickerSettings'
 
-export function CharacterSingleSelectionModal({
-  show,
-  onHide,
-  onSelect,
-  selectedIndex = -1,
-  loadoutData = [undefined, undefined, undefined, undefined],
-  teamKeys,
-  newFirst = false,
-}: {
+type Slot = CharacterKey | ''
+type SelectionProps = {
   show: boolean
   onHide: () => void
+  newFirst?: boolean
+}
+
+type SingleProps = SelectionProps & {
   onSelect: (cKey: CharacterKey) => void
   selectedIndex?: number
   loadoutData?: (LoadoutDatum | undefined)[]
-  /** The team's members by slot, for a team not saved yet (over `loadoutData`'s) */
-  teamKeys?: readonly (CharacterKey | '')[]
-  newFirst?: boolean
-}) {
-  const database = useDatabase()
-  const state = useDataEntryBase(database.displayCharacter)
-
-  const teamKeysKey = teamKeys?.join()
-  const teamCharKeys = useMemo(
-    () =>
-      teamKeysKey !== undefined
-        ? (teamKeysKey.split(',') as (CharacterKey | '')[])
-        : loadoutData.map(
-            (loadoutDatum) =>
-              database.teamChars.get(loadoutDatum?.teamCharId)?.key ?? ''
-          ),
-    [database, loadoutData, teamKeysKey]
-  )
-
-  const [searchQuery, setSearchQuery] = useState('')
-  const onDeferredSearchChange = useCallback((query: string) => {
-    setSearchQuery(query)
-  }, [])
-  const deferredState = useDeferredValue(state)
-  const charMetaDirty = useDataManagerValues(database.charMeta)
-  const nameSearchFields = useCharacterNameSearchFieldsCache(database.gender)
-  const filterConfigs = useMemo(
-    () => characterFilterConfigs(database, nameSearchFields),
-    [database, nameSearchFields]
-  )
-  const sortConfigs = useMemo(() => characterSortConfigs(database), [database])
-  const teamSlotByKey = useMemo(() => {
-    const map = new Map<CharacterKey, number>()
-    teamCharKeys.forEach((key, index) => {
-      if (key) map.set(key as CharacterKey, index)
-    })
-    return map
-  }, [teamCharKeys])
-
-  const characterKeyList = useMemo(() => {
-    const { element, weaponType, sortType, ascending } = deferredState
-    const sortByKeys = [
-      ...(newFirst ? ['new'] : []),
-      ...(characterSortMap[sortType] ?? []),
-    ] as CharacterSortKey[]
-    const filteredKeys =
-      charMetaDirty &&
-      allCharacterKeys
-        .filter((key) => teamCharKeys.indexOf(key) === -1)
-        .filter(
-          filterFunction(
-            { element, weaponType, name: searchQuery },
-            filterConfigs
-          )
-        )
-        .sort(
-          sortFunction(sortByKeys, ascending, sortConfigs, ['new', 'favorite'])
-        )
-    return teamCharKeys.filter((key) => key !== '').concat(filteredKeys)
-  }, [
-    deferredState,
-    newFirst,
-    charMetaDirty,
-    searchQuery,
-    filterConfigs,
-    sortConfigs,
-    teamCharKeys,
-  ])
-
-  const onClose = useCallback(() => {
-    onHide()
-  }, [onHide])
-
-  const onChangeWeaponFilter = useCallback(
-    (weaponType: WeaponTypeKey[]) => {
-      database.displayCharacter.set({ weaponType })
-    },
-    [database]
-  )
-  const onChangeElementFilter = useCallback(
-    (element: ElementKey[]) => {
-      database.displayCharacter.set({ element })
-    },
-    [database]
-  )
-  const onChangeSort = useCallback(
-    (sortType: CharacterSortKey) => {
-      if (sortType !== 'new') database.displayCharacter.set({ sortType })
-    },
-    [database]
-  )
-  const onChangeAsc = useCallback(
-    (ascending: boolean) => {
-      database.displayCharacter.set({ ascending })
-    },
-    [database]
-  )
-
-  const filterSortProps = useMemo(
-    () => ({
-      onChangeWeaponFilter,
-      onChangeElementFilter,
-      onChangeSort,
-      onChangeAsc,
-    }),
-    [onChangeWeaponFilter, onChangeElementFilter, onChangeSort, onChangeAsc]
-  )
-
-  const handleSelect = useCallback(
-    (characterKey: CharacterKey) => {
-      onHide()
-      onSelect(characterKey)
-    },
-    [onHide, onSelect]
-  )
-
-  return (
-    <CharacterSelectionModalBase
-      show={show}
-      charactersToShow={characterKeyList}
-      filterSortProps={filterSortProps}
-      onDeferredSearchChange={onDeferredSearchChange}
-      onClose={onClose}
-    >
-      <CardContent sx={{ flex: '1', overflow: 'auto' }}>
-        <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
-          {characterKeyList.map((characterKey) => (
-            <SingleSelectGridRow
-              key={characterKey}
-              characterKey={characterKey}
-              selectedIndex={selectedIndex}
-              teamSlotIndex={teamSlotByKey.get(characterKey) ?? -1}
-              onSelect={handleSelect}
-            />
-          ))}
-        </Grid>
-      </CardContent>
-    </CharacterSelectionModalBase>
-  )
+  /** A draft team's slots take precedence over saved loadouts. */
+  teamKeys?: readonly Slot[]
 }
 
-export function CharacterMultiSelectionModal({
-  show,
-  onHide,
-  onSelect,
-  loadoutData = [undefined, undefined, undefined, undefined],
-  newFirst = false,
-}: {
-  show: boolean
-  onHide: () => void
-  onSelect: (cKeys: (CharacterKey | '')[]) => void
+type MultiProps = SelectionProps & {
+  onSelect: (cKeys: Slot[]) => void
   loadoutData: (LoadoutDatum | undefined)[]
-  newFirst?: boolean
-}) {
+}
+
+// Each opening starts with a fresh search and team draft.
+export function CharacterSingleSelectionModal(props: SingleProps) {
+  return props.show ? <CharacterPicker {...props} multi={false} /> : null
+}
+
+export function CharacterMultiSelectionModal(props: MultiProps) {
+  return props.show ? <CharacterPicker {...props} multi /> : null
+}
+
+type PickerProps =
+  | (SingleProps & { multi: false })
+  | (MultiProps & { multi: true })
+
+// Equipment previews should always use the character's own build.
+const noTeam = {} as dataContextObj
+
+function toggleMember(team: Slot[], key: CharacterKey) {
+  const index = team.includes(key) ? team.indexOf(key) : team.indexOf('')
+  if (index === -1) return team
+  return team.map((slot, i) => (i === index ? (slot ? '' : key) : slot))
+}
+
+function CharacterPicker(props: PickerProps) {
+  const { multi, newFirst, loadoutData, onSelect, onHide } = props
   const database = useDatabase()
-  const state = useDataEntryBase(database.displayCharacter)
-
-  const [teamCharKeys, setTeamCharKeys] = useState(['', '', '', ''] as (
-    | CharacterKey
-    | ''
-  )[])
-  // update teamCharKeys when loadoutData changes
-  useEffect(
-    () =>
-      setTeamCharKeys(
-        loadoutData.map(
-          (loadoutDatum) =>
-            database.teamChars.get(loadoutDatum?.teamCharId)?.key ?? ''
-        )
-      ),
-    [database, loadoutData]
-  )
-
-  // used for generating characterKeyList below, only updated when filter/sort/search is applied to prevent characters
-  // from moving around as soon as they as selected/deselected for the team
-  const [cachedTeamCharKeys, setCachedTeamCharKeys] = useState([
-    '',
-    '',
-    '',
-    '',
-  ] as (CharacterKey | '')[])
-  useEffect(
-    () =>
-      setCachedTeamCharKeys(
-        loadoutData.map(
-          (loadoutDatum) =>
-            database.teamChars.get(loadoutDatum?.teamCharId)?.key ?? ''
-        )
-      ),
-    [database, loadoutData]
-  )
-
-  const [searchQuery, setSearchQuery] = useState('')
-  const onDeferredSearchChange = useCallback((query: string) => {
-    setSearchQuery(query)
-  }, [])
-  const deferredState = useDeferredValue(state)
-  const charMetaDirty = useDataManagerValues(database.charMeta)
-  const nameSearchFields = useCharacterNameSearchFieldsCache(database.gender)
-  const filterConfigs = useMemo(
-    () => characterFilterConfigs(database, nameSearchFields),
-    [database, nameSearchFields]
-  )
-  const sortConfigs = useMemo(() => characterSortConfigs(database), [database])
-
-  const teamCharKeysRef = useRef(teamCharKeys)
-  useEffect(() => {
-    teamCharKeysRef.current = teamCharKeys
-  }, [teamCharKeys])
-  useEffect(() => {
-    setCachedTeamCharKeys(teamCharKeysRef.current)
-  }, [searchQuery])
-
-  const teamSlotByKey = useMemo(() => {
-    const map = new Map<CharacterKey, number>()
-    teamCharKeys.forEach((key, index) => {
-      if (key) map.set(key as CharacterKey, index)
-    })
-    return map
-  }, [teamCharKeys])
-
-  const characterKeyList = useMemo(() => {
-    const { element, weaponType, sortType, ascending } = deferredState
-    const sortByKeys = [
-      ...(newFirst ? ['new'] : []),
-      ...(characterSortMap[sortType] ?? []),
-    ] as CharacterSortKey[]
-    const filteredKeys =
-      charMetaDirty &&
-      allCharacterKeys
-        .filter((key) => cachedTeamCharKeys.indexOf(key) === -1)
-        .filter(
-          filterFunction(
-            { element, weaponType, name: searchQuery },
-            filterConfigs
-          )
-        )
-        .sort(
-          sortFunction(sortByKeys, ascending, sortConfigs, ['new', 'favorite'])
-        )
-    return cachedTeamCharKeys.filter((key) => key !== '').concat(filteredKeys)
-  }, [
-    deferredState,
-    newFirst,
-    charMetaDirty,
-    searchQuery,
-    filterConfigs,
-    sortConfigs,
-    cachedTeamCharKeys,
-  ])
-
-  const onClick = useCallback((key: CharacterKey) => {
-    setTeamCharKeys((prev) => {
-      const keySlotIndex = prev.indexOf(key)
-      const firstOpenIndex = prev.indexOf('')
-      if (keySlotIndex === -1) {
-        if (firstOpenIndex === -1) return prev
-        return [
-          ...prev.slice(0, firstOpenIndex),
-          key,
-          ...prev.slice(firstOpenIndex + 1),
-        ]
-      }
-      return [
-        ...prev.slice(0, keySlotIndex),
-        '',
-        ...prev.slice(keySlotIndex + 1),
-      ]
-    })
-  }, [])
-
-  const onClose = useCallback(() => {
-    onSelect(teamCharKeys)
-    onHide()
-  }, [onHide, onSelect, teamCharKeys])
-
-  const syncCachedTeam = useCallback(() => {
-    setCachedTeamCharKeys(teamCharKeys)
-  }, [teamCharKeys])
-
-  const onChangeWeaponFilter = useCallback(
-    (weaponType: WeaponTypeKey[]) => {
-      database.displayCharacter.set({ weaponType })
-      syncCachedTeam()
-    },
-    [database, syncCachedTeam]
-  )
-  const onChangeElementFilter = useCallback(
-    (element: ElementKey[]) => {
-      database.displayCharacter.set({ element })
-      syncCachedTeam()
-    },
-    [database, syncCachedTeam]
-  )
-  const onChangeSort = useCallback(
-    (sortType: CharacterSortKey) => {
-      if (sortType !== 'new') database.displayCharacter.set({ sortType })
-      syncCachedTeam()
-    },
-    [database, syncCachedTeam]
-  )
-  const onChangeAsc = useCallback(
-    (ascending: boolean) => {
-      database.displayCharacter.set({ ascending })
-      syncCachedTeam()
-    },
-    [database, syncCachedTeam]
-  )
-
-  const filterSortProps = useMemo(
-    () => ({
-      onChangeWeaponFilter,
-      onChangeElementFilter,
-      onChangeSort,
-      onChangeAsc,
-    }),
-    [onChangeWeaponFilter, onChangeElementFilter, onChangeSort, onChangeAsc]
-  )
-
-  return (
-    <CharacterSelectionModalBase
-      show={show}
-      charactersToShow={characterKeyList}
-      filterSortProps={filterSortProps}
-      onDeferredSearchChange={onDeferredSearchChange}
-      onClose={onClose}
-    >
-      <CardContent sx={{ flex: '1', overflow: 'auto' }}>
-        <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
-          {characterKeyList.map((characterKey) => (
-            <MultiSelectGridRow
-              key={characterKey}
-              characterKey={characterKey}
-              teamSlotIndex={teamSlotByKey.get(characterKey) ?? -1}
-              onSelect={onClick}
-            />
-          ))}
-        </Grid>
-      </CardContent>
-      <MultiSelectFooter
-        count={teamCharKeys.filter((key) => key !== '').length}
-        onDone={onClose}
-      />
-    </CharacterSelectionModalBase>
-  )
-}
-
-/** The selection is applied when the modal closes; this makes that step visible. */
-function MultiSelectFooter({
-  count,
-  onDone,
-}: {
-  count: number
-  onDone: () => void
-}) {
-  const { t } = useTranslation('page_character')
-  return (
-    <>
-      <Divider />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          px: 2,
-          py: 1.5,
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* (Done beside the count at any width: never pushed under it) */}
-        <Box sx={{ mr: 'auto', flex: '1 1 0', minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 600 }}>
-            {t('multiSelect.count', { count })}
-          </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ fontSize: { xs: 12.5, sm: 14 } }}
-          >
-            {t('multiSelect.hint')}
-          </Typography>
-        </Box>
-        {/* (the step that applies the picks: gold once there are some) */}
-        <Button
-          variant={count ? 'contained' : 'outlined'}
-          color="inherit"
-          onClick={onDone}
-          sx={[{ px: 2.5, flexShrink: 0 }, !!count && giCtaSx]}
-        >
-          {t('multiSelect.done')}
-        </Button>
-      </Box>
-    </>
-  )
-}
-
-type CharacterSelectionFilterSortProps = {
-  onChangeWeaponFilter: (weaps: WeaponTypeKey[]) => void
-  onChangeElementFilter: (elements: ElementKey[]) => void
-  onChangeSort: (sortType: CharacterSortKey) => void
-  onChangeAsc: (asc: boolean) => void
-}
-
-type CharacterSelectionModalBaseProps = {
-  show: boolean
-  charactersToShow: CharacterKey[]
-  filterSortProps: CharacterSelectionFilterSortProps
-  onDeferredSearchChange: (search: string) => void
-  onClose: () => void
-  children: React.ReactNode
-}
-const sortKeys = Object.keys(characterSortMap)
-
-function CharacterSelectionModalBase({
-  show,
-  charactersToShow,
-  filterSortProps,
-  onDeferredSearchChange,
-  onClose,
-  children,
-}: CharacterSelectionModalBaseProps) {
+  const { gender } = useDBMeta()
+  const compact = useMediaQuery('(max-width: 599px)')
   const { t } = useTranslation([
     'page_character',
-    // Always load these 2 so character names are loaded for searching/sorting
     'charNames_gen',
+    'sheet_gen',
+    'page_weapon',
+    'ui',
   ])
-  const database = useDatabase()
-  const state = useDataEntryBase(database.displayCharacter)
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  const [searchTerm, setSearchTerm] = useState('')
-  const deferredSearchTerm = useDeferredValue(searchTerm)
+  const title = newFirst
+    ? t('header.add')
+    : multi
+      ? t(compact ? 'picker.pickTeam' : 'picker.selectTeam')
+      : t('selectCharacter')
+  const [team, setTeam] = useState<Slot[]>(() =>
+    !props.multi && props.teamKeys
+      ? [...props.teamKeys]
+      : (loadoutData?.map(
+          (slot) => database.teamChars.get(slot?.teamCharId)?.key ?? ''
+        ) ?? [])
+  )
+  const full = multi && !team.includes('')
+  const [search, setSearch] = useState('')
+  const characters = useDataManagerValues(database.chars)
+  const {
+    filters,
+    expanded,
+    sort: preferredSort,
+    updateSettings,
+  } = useCharacterPickerSettings(newFirst ? 'add' : 'team')
+  const sort =
+    preferredSort ?? (newFirst || !characters.length ? 'az' : 'highLevel')
+  const byRelease = sortOptions[sort].key === 'release'
+  // Keep the grid stable during team assembly and preserve release chronology.
+  const pinned = multi || byRelease ? [] : team.filter(isSelectableCharacter)
+  const input = useRef<HTMLInputElement>(null)
+  const results = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    onDeferredSearchChange(deferredSearchTerm)
-  }, [deferredSearchTerm, onDeferredSearchChange])
-
-  useEffect(() => {
-    if (show) return
-    setSearchTerm('')
-    onDeferredSearchChange('')
-  }, [show, onDeferredSearchChange])
-
-  useEffect(() => {
-    if (!show) return
-    // (not on touch screens: the keyboard would cover half the characters at once)
     if (window.matchMedia?.('(pointer: coarse)').matches) return
-    const id = requestAnimationFrame(() => searchInputRef.current?.focus())
+    const id = requestAnimationFrame(() => input.current?.focus())
     return () => cancelAnimationFrame(id)
-  }, [show])
+  }, [])
 
-  const charactersShownSet = useMemo(
-    () => new Set(charactersToShow),
-    [charactersToShow]
+  const meta = useDataManagerValues(database.charMeta)
+  const searchFields = useCharacterNameSearchFieldsCache(gender)
+  const sorted = useMemo(() => {
+    const { key, ascending } = sortOptions[sort]
+    const configs = characterSortConfigs(database)
+    const name = (ck: CharacterKey) => pickerName(String(configs.name(ck)))
+    if (key === 'release')
+      return [...selectableCharacterKeys].sort(
+        (a, b) =>
+          compareRelease(a, b, ascending) || name(a).localeCompare(name(b))
+      )
+    const compare = sortFunction(
+      characterSortMap[key] ?? [],
+      ascending,
+      { ...configs, name },
+      ['favorite']
+    )
+    return [...selectableCharacterKeys].sort(compare)
+  }, [sort, database, characters, meta, searchFields])
+
+  const { element, weaponType, rarity, favorites, nation } = filters
+  const matches = filterFunction(
+    {
+      ...(element.length && { element }),
+      ...(weaponType.length && { weaponType }),
+      ...(rarity && { rarity: [rarity] }),
+      name: search,
+    },
+    characterFilterConfigs(database, searchFields)
+  )
+  const keys = [
+    ...pinned,
+    ...sorted.filter((key) => !pinned.includes(key)),
+  ].filter(
+    (key) =>
+      (!nation || pickerNation(key) === nation) &&
+      matches(key) &&
+      (!favorites || database.charMeta.get(key).favorite)
+  )
+  // Prioritize name prefixes unless the user is browsing by release version.
+  const query = normalizeCommandSearch(search)
+  if (query && searchFields && !byRelease) {
+    const prefixes = new Set(
+      keys.filter((key) =>
+        searchFields
+          .get(key)
+          ?.names.some(
+            (name) => name.startsWith(query) || name.includes(` ${query}`)
+          )
+      )
+    )
+    keys.sort((a, b) => Number(prefixes.has(b)) - Number(prefixes.has(a)))
+  }
+  const available = newFirst
+    ? keys.filter((key) => !database.chars.get(key))
+    : keys
+  const added = newFirst ? keys.filter((key) => database.chars.get(key)) : []
+  const count = keys.length
+  const singleResult =
+    count === 1 && query && (!full || team.includes(keys[0]))
+      ? keys[0]
+      : undefined
+  const moreFilters = !!(weaponType.length || rarity || favorites)
+
+  const resetPosition = () => {
+    if (results.current) results.current.scrollTop = 0
+  }
+  const setFilters = (filters: PickerFilters) => {
+    updateSettings({ filters })
+    resetPosition()
+  }
+  const clearSearch = () => {
+    setSearch('')
+    resetPosition()
+    input.current?.focus()
+  }
+
+  const select = useCallback(
+    (key: CharacterKey) => {
+      if (!multi) {
+        onHide()
+        onSelect(key)
+        return
+      }
+      setTeam((prev) => toggleMember(prev, key))
+      // After a name pick the next query can be typed immediately.
+      if (input.current?.value) {
+        setSearch('')
+        if (results.current) results.current.scrollTop = 0
+      }
+      if (!window.matchMedia?.('(pointer: coarse)').matches)
+        input.current?.focus()
+    },
+    [multi, onHide, onSelect]
   )
 
-  const weaponTotals = useMemo(
-    () =>
-      catTotal(allWeaponTypeKeys, (ct) =>
-        allCharacterKeys.forEach((ck) => {
-          const wtk = getCharStat(ck).weaponType
-          ct[wtk].total++
-          if (charactersShownSet.has(ck)) ct[wtk].current++
-        })
-      ),
-    [charactersShownSet]
+  const close = () => {
+    if (multi) onSelect(team)
+    onHide()
+  }
+
+  const renderCard = (key: SelectableCharacterKey) => (
+    <CharacterPickerCard
+      key={key}
+      characterKey={key}
+      version={byRelease ? characterRelease[key] : null}
+      gender={gender}
+      multi={multi}
+      full={full}
+      slot={team.indexOf(key)}
+      current={
+        !multi &&
+        props.selectedIndex !== undefined &&
+        team[props.selectedIndex] === key
+      }
+      onSelect={select}
+    />
   )
 
-  const elementTotals = useMemo(
-    () =>
-      catTotal(allElementKeys, (ct) =>
-        allCharacterKeys.forEach((ck) => {
-          const ele = getCharEle(ck)
-          ct[ele].total++
-          if (charactersShownSet.has(ck)) ct[ele].current++
-        })
-      ),
-    [charactersShownSet]
-  )
-
-  const { weaponType, element, sortType, ascending } = state
-  const teamDataContextValue = useMemo(
-    () => ({ teamData: undefined }) as any,
-    []
-  )
+  const onSearchKey = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'Enter' && singleResult) {
+      event.preventDefault()
+      select(singleResult)
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      results.current
+        ?.querySelector<HTMLButtonElement>('[data-character]')
+        ?.focus()
+    }
+  }
 
   return (
     <ModalWrapper
-      open={show}
-      onClose={onClose}
+      open
+      aria-label={title}
+      // (a click beside it doesn't close it: a team being picked would be saved half done)
+      onClose={(_, reason) => reason !== 'backdropClick' && close()}
       containerProps={{
+        maxWidth: false,
         sx: {
+          maxWidth: 1400,
           height: '100vh',
-          // (the visible screen: on Android Chrome 100vh runs under the bottom address bar,
-          // and the picker's Done went under it)
           '@supports (height: 100dvh)': { height: '100dvh' },
-          p: { xs: 1 },
+          p: { xs: 0, sm: 1.5, md: 2 },
         },
       }}
     >
@@ -602,418 +307,353 @@ function CharacterSelectionModalBase({
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
+          maxHeight: { sm: 1040 },
+          borderRadius: { xs: 0, sm: '16px' },
+          boxShadow: '0 24px 80px rgba(0,0,0,.45)',
         }}
       >
-        <CardContent
+        <Box
           sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1,
+            px: { xs: 1.5, sm: 2 },
+            pt: { xs: 0.75, sm: 1.5 },
+            pb: { xs: 0.5, sm: 1 },
           }}
         >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              <WeaponToggle
-                onChange={(weaponType) =>
-                  filterSortProps.onChangeWeaponFilter(weaponType)
-                }
-                value={weaponType}
-                totals={weaponTotals}
-                size="small"
-              />
-              <ElementToggle
-                onChange={(element) =>
-                  filterSortProps.onChangeElementFilter(element)
-                }
-                value={element}
-                totals={elementTotals}
-                size="small"
-              />
+          <Box
+            sx={{
+              display: 'grid',
+              alignItems: 'center',
+              gap: { xs: 0.5, sm: 1.25 },
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr) auto auto auto',
+                md: 'auto minmax(0, 1fr) auto auto auto',
+              },
+              gridTemplateAreas: {
+                xs: '"title nation sort close" "search search search search"',
+                md: '"title search nation sort close"',
+              },
+              mb: { xs: 0.25, sm: 0.75 },
+            }}
+          >
+            <Box
+              sx={{
+                gridArea: 'title',
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: 1,
+                mr: { md: 2 },
+              }}
+            >
+              <Typography
+                component="h2"
+                sx={{
+                  fontSize: { xs: 17, sm: 21 },
+                  fontWeight: 650,
+                  letterSpacing: '-.02em',
+                }}
+              >
+                {title}
+              </Typography>
+              <Typography
+                component="span"
+                role="status"
+                aria-label={t('picker.count', { count })}
+                sx={{
+                  fontSize: 14,
+                  minWidth: '3ch',
+                  color: 'text.secondary',
+                  '@media(max-width: 419px)': { display: 'none' },
+                }}
+              >
+                {count}
+              </Typography>
             </Box>
-            <IconButton sx={{ ml: 'auto' }} onClick={() => onClose()}>
+            <Box
+              sx={{
+                gridArea: 'search',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <TextField
+                fullWidth
+                inputRef={input}
+                placeholder={
+                  compact ? t('picker.shortSearch') : t('picker.search')
+                }
+                size="small"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  resetPosition()
+                }}
+                onKeyDown={onSearchKey}
+                inputProps={{
+                  ...commandSearchInputProps,
+                  autoComplete: 'off',
+                  'aria-label': t('picker.search'),
+                  enterKeyHint: 'search',
+                }}
+                InputProps={{
+                  sx: {
+                    bgcolor: giTokens.panelDark,
+                    height: 40,
+                    '& input::placeholder': {
+                      opacity: 1,
+                      color: 'text.secondary',
+                      fontSize: { xs: 14, sm: 15 },
+                    },
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                      borderColor: giTokens.parchmentMuted,
+                      borderWidth: 1,
+                    },
+                  },
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: search && (
+                    <InputAdornment position="end">
+                      {singleResult && (
+                        <KeyboardReturnIcon
+                          sx={{
+                            display: { xs: 'none', sm: 'block' },
+                            mr: 1,
+                            fontSize: 17,
+                          }}
+                        />
+                      )}
+                      <IconButton
+                        size="small"
+                        edge="end"
+                        aria-label={t('picker.clearSearch')}
+                        onClick={clearSearch}
+                      >
+                        <CloseIcon fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <IconButton
+                sx={{ display: { sm: 'none' } }}
+                aria-label={t('page_weapon:filters.title')}
+                aria-expanded={expanded}
+                onClick={() => updateSettings({ expanded: !expanded })}
+              >
+                <Badge variant="dot" color="primary" invisible={!moreFilters}>
+                  <TuneIcon />
+                </Badge>
+              </IconButton>
+            </Box>
+            <Select
+              size="small"
+              displayEmpty
+              value={nation}
+              inputProps={{ 'aria-label': t('picker.nation') }}
+              sx={{
+                gridArea: 'nation',
+                fontSize: { xs: 13, sm: 14 },
+                height: { xs: 34, md: 40 },
+                minWidth: { sm: 132 },
+                maxWidth: { xs: 112, sm: 'none' },
+                bgcolor: nation ? giTokens.panelHover : undefined,
+                '& .MuiSelect-select': { py: 0, pl: { xs: 1, sm: 1.5 } },
+                '& .MuiOutlinedInput-notchedOutline': nation
+                  ? { borderColor: giTokens.parchmentMuted }
+                  : {},
+              }}
+              renderValue={(v) =>
+                v
+                  ? t(`picker.nations.${v}`)
+                  : t(compact ? 'picker.nation' : 'picker.allNations')
+              }
+              onChange={(event) => {
+                setFilters({
+                  ...filters,
+                  nation: event.target.value as PickerFilters['nation'],
+                })
+              }}
+            >
+              <MenuItem value="">{t('picker.allNations')}</MenuItem>
+              {nations.map((key) => (
+                <MenuItem key={key} value={key}>
+                  {t(`picker.nations.${key}`)}
+                </MenuItem>
+              ))}
+            </Select>
+            <Select
+              size="small"
+              value={sort}
+              renderValue={
+                compact
+                  ? () => <SortIcon sx={{ display: 'block', fontSize: 19 }} />
+                  : byRelease
+                    ? () => `${t('picker.release')} ${sortOptions[sort].suffix}`
+                    : undefined
+              }
+              inputProps={{ 'aria-label': t('ui:sortBy') }}
+              sx={{
+                gridArea: 'sort',
+                fontSize: { xs: 13, sm: 14 },
+                height: { xs: 34, md: 40 },
+                ...(compact && {
+                  width: 36,
+                  '& .MuiSelect-icon, & fieldset': { display: 'none' },
+                  '&& .MuiSelect-select': {
+                    p: 0,
+                    display: 'grid',
+                    placeItems: 'center',
+                    height: 34,
+                  },
+                }),
+                '& .MuiSelect-select': { py: 0 },
+              }}
+              onChange={(event) => {
+                updateSettings({ sort: event.target.value as PickerSort })
+                resetPosition()
+              }}
+            >
+              {Object.entries(sortOptions).map(
+                ([id, { key, suffix, ascending }]) =>
+                  key === 'level' &&
+                  !characters.length &&
+                  sort !== id ? null : (
+                    <MenuItem key={id} value={id}>
+                      {key === 'release'
+                        ? `${t('picker.release')} · ${t(ascending ? 'picker.oldest' : 'picker.newest')}`
+                        : `${t(`ui:sortMap.${key}`)} ${suffix}`}
+                    </MenuItem>
+                  )
+              )}
+            </Select>
+            <IconButton
+              sx={{ gridArea: 'close' }}
+              onClick={close}
+              aria-label={t('ui:close')}
+            >
               <CloseIcon />
             </IconButton>
           </Box>
-          {/* (phones: the search on its own line, sorting under it) */}
-          <Box
-            display="flex"
-            gap={1}
-            sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
-          >
-            <TextField
-              inputRef={searchInputRef}
-              value={searchTerm}
-              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                setSearchTerm(e.target.value)
-              }
-              label={t('characterName')}
-              size="small"
-              sx={{
-                height: { xs: 'auto', sm: '100%' },
-                mr: 'auto',
-                flex: { xs: '1 1 100%', sm: '0 1 auto' },
-              }}
-              inputProps={commandSearchInputProps}
-              InputProps={{
-                sx: { height: { xs: 'auto', sm: '100%' } },
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <SortByButton
-              sortKeys={sortKeys}
-              value={sortType}
-              onChange={(sortType) => filterSortProps.onChangeSort(sortType)}
-              ascending={ascending}
-              onChangeAsc={(ascending) =>
-                filterSortProps.onChangeAsc(ascending)
-              }
-            />
-          </Box>
-        </CardContent>
+          <CharacterPickerFilters
+            value={filters}
+            expanded={expanded}
+            onChange={setFilters}
+          />
+        </Box>
         <Divider />
-        <DataContext.Provider value={teamDataContextValue}>
-          {children}
-        </DataContext.Provider>
+        <Box
+          ref={results}
+          onKeyDown={(event) => navigateCards(event, input.current)}
+          sx={{
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+            flex: 1,
+            p: { xs: 1, sm: 1.75 },
+            '--portrait': { xs: 'min(13vw, 52px)', sm: '52px' },
+            '@supports (height: 100dvh)': {
+              '--portrait': { sm: 'clamp(46px, 6dvh, 56px)' },
+            },
+            // Touch users can manage favorites alongside the expanded filters.
+            '@media (hover: none)': {
+              '& .favorite[aria-pressed="false"]': {
+                opacity: { xs: expanded ? 1 : 0, sm: 1 },
+                pointerEvents: { xs: expanded ? 'auto' : 'none', sm: 'auto' },
+              },
+            },
+            bgcolor: giTokens.panelDark,
+            display: 'grid',
+            alignContent: 'start',
+            columnGap: 0.5,
+            rowGap: 1,
+            gridTemplateColumns: {
+              xs: 'repeat(auto-fill, minmax(62px, 1fr))',
+              sm: 'repeat(auto-fill, minmax(61px, 1fr))',
+            },
+          }}
+        >
+          <DataContext.Provider value={noTeam}>
+            {available.map(renderCard)}
+            {!!added.length && (
+              <Typography
+                component="h3"
+                variant="subtitle2"
+                color="text.secondary"
+                sx={{ gridColumn: '1 / -1', mt: available.length ? 1.5 : 0 }}
+              >
+                {t('picker.added')} · {added.length}
+              </Typography>
+            )}
+            {added.map(renderCard)}
+          </DataContext.Provider>
+          {!count && (
+            <Box
+              sx={{
+                gridColumn: '1 / -1',
+                textAlign: 'center',
+                py: 'min(10vh, 80px)',
+              }}
+            >
+              <SearchOffIcon sx={{ fontSize: 36, color: 'text.secondary' }} />
+              <Typography sx={{ fontWeight: 600, mb: 1.5 }}>
+                {t('picker.noResults')}
+              </Typography>
+              <Button
+                variant="outlined"
+                color="inherit"
+                onClick={() => {
+                  setFilters(emptyFilters)
+                  clearSearch()
+                }}
+              >
+                {t('picker.reset')}
+              </Button>
+            </Box>
+          )}
+        </Box>
+        {multi && (
+          <CharacterPickerTeam
+            team={team}
+            gender={gender}
+            onRemove={(key) => setTeam((prev) => toggleMember(prev, key))}
+            onDone={close}
+          />
+        )}
       </CardThemed>
     </ModalWrapper>
   )
 }
 
-const CustomTooltip = styled(({ className, ...props }: TooltipProps) => (
-  <Tooltip {...props} classes={{ popper: className }} />
-))({
-  [`& .${tooltipClasses.tooltip}`]: {
-    padding: 0,
-  },
-})
-
-// used for wrapping SelectionCards for the single selection variant - passing
-// in the appropriate selectedIndex and teamSlotIndex controls whether outlining
-// and flashing the selected outline is enabled, favorite icon and the character
-// tooltip are always present
-const SingleSelectCardWrapper = memo(function SingleSelectCardWrapper({
-  characterKey,
-  children,
-  selectedIndex = -1,
-  teamSlotIndex = -1,
-}: {
-  characterKey: CharacterKey
-  children: React.ReactNode
-  selectedIndex: number
-  teamSlotIndex: number
-}) {
-  const { favorite } = useCharMeta(characterKey)
-  const database = useDatabase()
-  // the preview shows the character's equipment; for one not added yet it would only repeat
-  // the card at a larger size and cover its neighbours
-  const owned = !!useCharacter(characterKey)
-
-  const [open, onOpen, onClose] = useBoolState()
-
-  const isInTeam = teamSlotIndex !== -1
-  return (
-    <CustomTooltip
-      enterDelay={600}
-      enterNextDelay={600}
-      arrow
-      placement="bottom"
-      open={owned && open}
-      onClose={onClose}
-      onOpen={onOpen}
-      title={
-        owned ? (
-          <Box sx={{ width: 300 }}>
-            <CharacterCard hideStats characterKey={characterKey} />
-          </Box>
-        ) : (
-          ''
-        )
-      }
-    >
-      <CardThemed
-        bgt="light"
-        sx={(theme) => {
-          const warning = theme.palette.warning.main
-          const contentNormal = theme.palette.contentNormal.main
-          const flash = keyframes`
-            0% {outline-color: ${warning}}
-            33% {outline-color: ${contentNormal}}
-            66% {outline-color: ${warning}}
-            100% {outline-color: ${warning}}
-          `
-          return {
-            position: 'relative',
-            flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            outline: isInTeam ? `solid ${warning}` : undefined,
-            animation:
-              isInTeam && selectedIndex === teamSlotIndex
-                ? `${flash} 3s ease infinite`
-                : undefined,
-          }
-        }}
-      >
-        <IconButton
-          sx={{ p: 0.25, position: 'absolute', zIndex: 2, opacity: 0.7 }}
-          onClick={(_) => {
-            onClose()
-            database.charMeta.set(characterKey, { favorite: !favorite })
-          }}
-        >
-          {favorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-        </IconButton>
-        {children}
-      </CardThemed>
-    </CustomTooltip>
+function navigateCards(
+  event: KeyboardEvent<HTMLDivElement>,
+  input: HTMLInputElement | null
+) {
+  if (
+    !(event.target instanceof HTMLButtonElement) ||
+    !event.target.hasAttribute('data-character') ||
+    !event.key.startsWith('Arrow')
   )
-})
-
-// used for wrapping SelectionCards for the multi select variant - components
-// using this must provide the teamSlotIndex of the character this card is for
-// (0-3 if the character is in the team being selected for, -1 otherwise)
-const MultiSelectCardWrapper = memo(function MultiSelectCardWrapper({
-  characterKey,
-  teamSlotIndex,
-  children,
-}: {
-  characterKey: CharacterKey
-  teamSlotIndex: number
-  children: React.ReactNode
-}) {
-  const { favorite } = useCharMeta(characterKey)
-  const database = useDatabase()
-  // the preview shows the character's equipment; for one not added yet it would only repeat
-  // the card at a larger size and cover its neighbours
-  const owned = !!useCharacter(characterKey)
-
-  const [open, onOpen, onClose] = useBoolState()
-
-  const isInTeam = teamSlotIndex !== -1
-  return (
-    <CustomTooltip
-      enterDelay={600}
-      enterNextDelay={600}
-      arrow
-      placement="bottom"
-      open={owned && open}
-      onClose={onClose}
-      onOpen={onOpen}
-      title={
-        owned ? (
-          <Box sx={{ width: 300 }}>
-            <CharacterCard hideStats characterKey={characterKey} />
-          </Box>
-        ) : (
-          ''
-        )
-      }
-    >
-      <CardThemed
-        bgt="light"
-        sx={(theme) => ({
-          position: 'relative',
-          flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          outline: isInTeam ? `solid ${theme.palette.warning.main}` : undefined,
-        })}
-      >
-        <IconButton
-          sx={{ p: 0.25, position: 'absolute', zIndex: 2, opacity: 0.7 }}
-          onClick={(_) => {
-            onClose()
-            database.charMeta.set(characterKey, { favorite: !favorite })
-          }}
-        >
-          {favorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-        </IconButton>
-        {isInTeam && (
-          <Typography variant="body2" sx={{ flexGrow: 1 }}>
-            <SqBadge
-              color={'warning'}
-              // (its place in the team, at the card's top right: inside the card at any width)
-              sx={{
-                position: 'absolute',
-                top: 6,
-                right: 8,
-                zIndex: 2,
-                textShadow: '0 0 5px gray',
-              }}
-            >
-              {teamSlotIndex + 1}
-            </SqBadge>
-          </Typography>
-        )}
-        {children}
-      </CardThemed>
-    </CustomTooltip>
+    return
+  const buttons = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-character]')
   )
-})
-
-const SelectionCard = memo(function SelectionCard({
-  characterKey,
-  onSelect,
-}: {
-  characterKey: CharacterKey
-  onSelect: (ck: CharacterKey) => void
-}) {
-  const { t } = useTranslation('page_character')
-  const { gender } = useDBMeta()
-  const character = useCharacter(characterKey)
-
-  const { level = 1, ascension = 0, constellation = 0 } = character ?? {}
-  const banner = characterAsset(characterKey, 'banner', gender)
-  const rarity = getCharStat(characterKey).rarity
-
-  return (
-    <CardActionArea
-      onClick={() => onSelect(characterKey)}
-      // The picker shows every character at once: let the browser skip rendering (and the
-      // name-card download of) cards that are scrolled out of view. Set here, inside the
-      // wrapper that draws the selection outline, so the outline is never clipped.
-      sx={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 80px' }}
-    >
-      <Box
-        display="flex"
-        position="relative"
-        className={!banner ? `grad-${rarity}star` : undefined}
-        sx={{
-          '&::before': {
-            content: '""',
-            display: 'block',
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width: '100%',
-            height: '100%',
-            opacity: 0.7,
-            backgroundImage: banner ? `url(${banner})` : undefined,
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
-          },
-        }}
-        width="100%"
-      >
-        <Box
-          flexShrink={1}
-          sx={{ maxWidth: { xs: '33%', lg: '30%' } }}
-          alignSelf="flex-end"
-          display="flex"
-          flexDirection="column"
-          zIndex={1}
-        >
-          <Box
-            component="img"
-            loading="lazy"
-            src={iconAsset(characterKey, gender)}
-            width="100%"
-            height="auto"
-            maxWidth={256}
-            sx={{ mt: 'auto', aspectRatio: '1' }}
-          />
-        </Box>
-        <Box
-          flexGrow={1}
-          sx={{ pr: 1, pt: 1 }}
-          display="flex"
-          flexDirection="column"
-          zIndex={1}
-          justifyContent="space-evenly"
-        >
-          <Typography variant="body2" sx={{ flexGrow: 1 }}>
-            <SqBadge
-              color={getCharEle(characterKey)}
-              sx={{ opacity: 0.85, textShadow: '0 0 5px gray' }}
-            >
-              <CharacterName characterKey={characterKey} gender={gender} />
-            </SqBadge>
-          </Typography>
-          {character ? (
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <Box sx={{ textShadow: '0 0 5px gray' }}>
-                <Typography
-                  variant="body2"
-                  component="span"
-                  whiteSpace="nowrap"
-                >
-                  <Translate ns="ui" key18="levelShort" /> {level}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  component="span"
-                  color="text.secondary"
-                >
-                  /{getCharMaxLevel(level, ascension)}
-                </Typography>
-              </Box>
-              <Typography variant="body2">C{constellation}</Typography>
-            </Box>
-          ) : (
-            <Typography component="span" variant="body2">
-              <SqBadge color="secondary">{t('newBadge', 'New')}</SqBadge>
-            </Typography>
-          )}
-          {/* (one line at any width: smaller stars on phones) */}
-          <Box
-            sx={{
-              whiteSpace: 'nowrap',
-              '& svg': { fontSize: { xs: 15, sm: 'inherit' } },
-            }}
-          >
-            <StarsDisplay stars={rarity} colored />
-          </Box>
-        </Box>
-      </Box>
-    </CardActionArea>
-  )
-})
-
-const SingleSelectGridRow = memo(function SingleSelectGridRow({
-  characterKey,
-  selectedIndex,
-  teamSlotIndex,
-  onSelect,
-}: {
-  characterKey: CharacterKey
-  selectedIndex: number
-  teamSlotIndex: number
-  onSelect: (ck: CharacterKey) => void
-}) {
-  return (
-    <Grid item xs={1}>
-      <SingleSelectCardWrapper
-        characterKey={characterKey}
-        selectedIndex={selectedIndex}
-        teamSlotIndex={teamSlotIndex}
-      >
-        <SelectionCard characterKey={characterKey} onSelect={onSelect} />
-      </SingleSelectCardWrapper>
-    </Grid>
-  )
-})
-
-const MultiSelectGridRow = memo(function MultiSelectGridRow({
-  characterKey,
-  teamSlotIndex,
-  onSelect,
-}: {
-  characterKey: CharacterKey
-  teamSlotIndex: number
-  onSelect: (ck: CharacterKey) => void
-}) {
-  return (
-    <Grid item xs={1}>
-      <MultiSelectCardWrapper
-        characterKey={characterKey}
-        teamSlotIndex={teamSlotIndex}
-      >
-        <SelectionCard characterKey={characterKey} onSelect={onSelect} />
-      </MultiSelectCardWrapper>
-    </Grid>
-  )
-})
+  const index = buttons.indexOf(event.target)
+  const columns = getComputedStyle(
+    event.currentTarget
+  ).gridTemplateColumns.split(' ').length
+  const delta = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -columns,
+    ArrowDown: columns,
+  }[event.key]
+  if (!delta) return
+  event.preventDefault()
+  if (event.key === 'ArrowUp' && index < columns) {
+    input?.focus()
+    return
+  }
+  buttons[index + delta]?.focus()
+}

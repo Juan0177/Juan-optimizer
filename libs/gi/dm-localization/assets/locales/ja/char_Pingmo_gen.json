@@ -56,9 +56,9 @@
       "0": "スキルダメージ",
       "1": "造景領域継続時間",
       "2": "通常攻撃/重撃/落下攻撃ダメージアップ",
-      "3": "待機中の元素スキル・元素爆発ダメージアップ",
+      "3": "待機中の元素スキルまたは元素爆発ダメージアップ",
       "4": "滌塵が利用する攻撃力上限",
-      "5": "破白生成間隔",
+      "5": "元虚生成間隔",
       "6": "クールタイム",
       "7": "",
       "8": "",
@@ -86,10 +86,10 @@
     },
     "skillParams": {
       "0": "スキルダメージ",
-      "1": "種類1のフロントシーン発動ダメージ",
-      "2": "種類2のオフフィールド（塔登り-タグ）シーン発動ダメージ",
-      "3": "種類3の萍末景の発動ダメージ",
-      "4": "樹下ジン景の生成間隔",
+      "1": "池中荷ダメージ",
+      "2": "山中亭ダメージ",
+      "3": "樹下のジンのダメージ",
+      "4": "樹下のジン生成間隔",
       "5": "クールタイム",
       "6": "元素エネルギー",
       "7": "",
@@ -128,12 +128,12 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・直符避凶",
+    "name": "啓導・直符避凶",
     "description": {
-      "0": "任務「玄奥秘伝録・追瀾」をクリアすると、萍末は<strong>顕陽</strong>と<strong>洞陰</strong>の両方の役割を兼ねるようになる。",
+      "0": "任務「啓導玄奥秘録・追瀾」をクリアすると、萍末は<strong>顕陽</strong>と<strong>洞陰</strong>の両方の役割を兼ねるようになる。",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>小合儀</tooltip></strong>の効果で、萍末が<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>を獲得した時、チーム内の他のすべての啓玄キャラクターにも同じ層数の<strong>滌塵</strong>を付与する。",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>大合儀</tooltip></strong>の効果で、萍末とチーム内の他のすべての啓玄キャラクターの攻撃力が30%アップする。"
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>小合儀</tooltip></strong>の効果で、萍末が<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>を獲得した時、チーム内の他のすべての啓導キャラクターにも同じ層数の<strong>滌塵</strong>を付与する。",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>大合儀</tooltip></strong>の効果で、萍末とチーム内の他のすべての啓導キャラクターの攻撃力が30%アップする。"
     }
   },
   "constellation1": {
@@ -148,7 +148,7 @@
     "name": "凝神存思越霊川",
     "description": {
       "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>のダメージアップ効果が本来の150%に変更される。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：萍末が<strong>滌塵</strong>を獲得した際、チーム内のその他のすべてのキャラクター（啓玄キャラクターに限らず）にも同じ層数の<strong>滌塵</strong>を付与する。"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：萍末が<strong>滌塵</strong>を獲得した際、チーム内のその他のすべてのキャラクター（啓導キャラクターに限らず）にも同じ層数の<strong>滌塵</strong>を付与する。"
     }
   },
   "constellation3": {

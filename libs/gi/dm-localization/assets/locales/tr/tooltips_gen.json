@@ -743,7 +743,7 @@
   "11420002": {
     "name": "Büyük Mutabakat",
     "description": {
-      "0": "Bir <strong>Işıltılı Yang</strong> ve bir <strong>Derin Yin</strong> karakteri birbirinden en fazla Xsn. arayla Element Becerisi veya Element Patlaması kullandığında tüm grup üyeleri 30 saniyeliğine <strong>Büyük Mutabakat</strong> kazanır. Bu etki belirli becerileri ve yetenekleri daha da geliştirir ve her 18 saniyede bir tetiklenebilir."
+      "0": "Bir <strong>Işıltılı Yang</strong> ve bir <strong>Derin Yin</strong> karakteri birbirinden en fazla 8sn arayla Element Becerisi veya Element Patlaması kullandığında tüm grup üyeleri 30 saniyeliğine <strong>Büyük Mutabakat</strong> kazanır. Bu etki belirli becerileri ve yetenekleri daha da geliştirir ve her 18 saniyede bir tetiklenebilir."
     }
   },
   "11420003": {
@@ -783,7 +783,7 @@
   "11440002": {
     "name": "Siyah Taş",
     "description": {
-      "0": "Düşmanlar <strong>{LINK#}Oyun Tahtasına</tooltip></strong> girdiğinde Qingping onlara bu özel etkiyi uygular.",
+      "0": "Düşmanlar <strong>Oyun Tahtasına</strong> girdiğinde Qingping onlara bu özel etkiyi uygular.",
       "1": "Bir <strong>Ele Geçirme</strong> saldırısı Siyah Taş etkisindeki düşmanlara isabet ettiğinde, Siyah Taş kaldırılır ve bu saldırının verdiği Hasar artar. Her düşman <strong>Oyun Tahtası</strong> başına yalnızca 1 <strong>Siyah Taş</strong> etkisi kazanabilir."
     }
   },
@@ -792,7 +792,7 @@
     "description": {
       "0": "Qingping, <strong>Taht Mücadelesi</strong> Element Becerisini kullandıktan sonra oluşturulan özel bir alan.",
       "1": "Duruma bağlı olarak Qingping alana <strong>Beyaz Taşlar</strong> veya <strong>Siyah Taşlar</strong> bırakır.",
-      "2": "Alana en az 4 <strong>Beyaz Taş</strong> bıraktıktan sonra <cryo>Buz Alan Hasarı</cryo> veren <strong>Ele Geçirme</strong> saldırısını tetikler. Rakip <strong>Siyah Taş</strong> etkisindeyse bu saldırı daha fazla Hasar verir.",
+      "2": "Alana en az 4 <strong>Beyaz Taş</strong> bıraktıktan sonra 4 <strong>Beyaz Taş</strong> tüketerek <cryo>Buz Alan Hasarı</cryo> veren <strong>Ele Geçirme</strong> saldırısını tetikler. Rakip <strong>Siyah Taş</strong> etkisindeyse bu saldırı daha fazla Hasar verir.",
       "3": "Aynı anda Qingping'in kendisinin oluşturduğu yalnızca 1 <strong>Oyun Tahtası</strong> bulunabilir."
     }
   }

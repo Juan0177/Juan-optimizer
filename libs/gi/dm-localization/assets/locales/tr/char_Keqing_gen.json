@@ -154,8 +154,10 @@
   "lockedPassive": {
     "name": "Aydınlanma: Yeşim Şafağı",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Keqing'in <strong>Yıldızların Düzeni</strong> Element Becerisi ile oluşturulan Yıldırım Hançeri, isabet ettiği düşmanlara ayrıca 10 saniyeliğine <strong>Yıldırım Damgası</strong> uygular. <strong>Yıldız Çarpışması</strong> Element Patlamasının son vuruşu, <strong>Yıldırım Damgası</strong> etkisi altındaki bir düşmana isabet ettiğinde Keqing bu düşmana bir <strong>Yüce Yıldız Darbesi</strong> saldırısı gerçekleştirerek Saldırısının %280'i kadar <electro>Elektrik Hasarı</electro> verir. Bu Hasar, Element Becerisi Hasarı sayılır. Düşman <strong>Yıldırım Damgası</strong> etkisi altında değilse son vuruş bunun yerine <strong>Yıldırım Damgası</strong> uygular.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Keqing'in Normal ve Yüklü Saldırıları orijinal Hasarlarının %115'i kadar Hasar verir. Element Becerisi ve Element Patlaması ise orijinal Hasarlarının %125'i kadar Hasar verir."
+      "0": "Keqing, <strong>Aydınlanma Günlükleri: Yeryüzünü Adımlamak</strong> görevini tamamladığında <strong>Aydınlanma: Işıltılı Yang</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Keqing'in <strong>Yıldızların Düzeni</strong> Element Becerisi ile oluşturulan Yıldırım Hançeri, isabet ettiği düşmanlara ayrıca 10 saniyeliğine <strong>Yıldırım Damgası</strong> uygular. <strong>Yıldız Çarpışması</strong> Element Patlamasının son vuruşu, Yıldırım Damgası etkisi altındaki bir düşmana isabet ettiğinde Keqing bu düşmana bir <strong>Yüce Yıldız Darbesi</strong> saldırısı gerçekleştirerek Saldırısının %280'i kadar <electro>Elektrik Hasarı</electro> verir. Bu Hasar, Element Becerisi Hasarı sayılır. Düşman Yıldırım Damgası etkisi altında değilse son vuruş bunun yerine Yıldırım Damgası uygular.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Keqing'in Normal ve Yüklü Saldırıları orijinal Hasarlarının %115'i kadar Hasar verir. Element Becerisi ve Element Patlaması ise orijinal Hasarlarının %125'i kadar Hasar verir."
     }
   },
   "constellation1": {

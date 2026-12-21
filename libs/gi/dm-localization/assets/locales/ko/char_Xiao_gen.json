@@ -135,8 +135,8 @@
       "1": "지속 시간: 7초. 중첩 시 지속 시간이 갱신된다. 최대 중첩수: 3회"
     },
     "upgradedDescription": {
-      "0": "원소전투 스킬 <strong>풍륜양립</strong> 발동 후 7초 동안 풍륜양립으로 주는 피해가 15% 증가한다. 해당 효과는 7초 동안 지속되며, 최대 3회 중첩된다. 중첩 시 지속 시간이 갱신된다.",
-      "1": "또한, 원소전투 스킬 <strong>풍륜양립</strong>이 기존의 150%에 해당하는 피해를 준다."
+      "0": "원소전투 스킬 <strong>풍륜양립</strong> 발동 후 7초 동안 풍륜양립으로 주는 피해가 15% 증가한다. 지속 시간: 7초. 중첩 시 지속 시간이 갱신된다. 최대 중첩수: 3회.",
+      "1": "또한, 원소전투 스킬 <strong>풍륜양립</strong>이 기존의 150%에 해당하는 피해를 준다"
     }
   },
   "passive3": {
@@ -149,11 +149,11 @@
   "lockedPassive": {
     "name": "각성·청금",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>:",
-      "1": "소가 낙하 공격의 추락 충격으로 기존의 120%에 해당하는 피해를 준다. 원소전투 스킬 <strong>풍륜양립</strong> 또는 원소폭발 <strong>나자의 춤</strong> 발동 후, 소가 <strong>힘찬 날갯짓</strong>을 1스택 획득한다. 지속 시간: 12초. 최대 중첩수: 3스택. 또한, 소는 원소 타입이 <anemo>바람 원소</anemo>인 추락 충격이 적에게 명중하면 <strong>힘찬 날갯짓</strong>을 1스택 소모해 공격력의 450%에 해당하는 <anemo>바람 원소 범위 피해</anemo>를 추가로 1회 준다. 해당 피해는 낙하 공격이 주는 피해로 간주된다.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>:",
-      "4": "해당 효과를 획득했을 때 소는 원소 에너지를 50pt 회복한다. 전투 상태에 진입할 때마다 해당 효과는 최대 1회 발동한다"
+      "0": "<strong>「각성 비전록·바람 듣기」</strong> 완료 후, 소는 <strong>각성·양기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 소가 낙하 공격의 추락 충격으로 기존의 120%에 해당하는 피해를 준다. 원소전투 스킬 <strong>풍륜양립</strong> 또는 원소폭발 <strong>나자의 춤</strong> 발동 후, 소가 <strong>힘찬 날갯짓</strong>을 1스택 획득한다. 지속 시간: 12초. 최대 중첩수: 3스택. 또한, 소는 원소 타입이 <anemo>바람 원소</anemo>인 추락 충격이 적에게 명중하면 <strong>힘찬 날갯짓</strong>을 1스택 소모해 공격력의 450%에 해당하는 <anemo>바람 원소 범위 피해</anemo>를 추가로 1회 준다. 해당 피해는 낙하 공격이 주는 피해로 간주된다.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 해당 효과를 획득했을 때 소는 원소 에너지를 50pt 회복한다. 전투 상태에 진입할 때마다 해당 효과는 최대 1회 발동한다"
     }
   },
   "constellation1": {

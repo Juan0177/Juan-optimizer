@@ -113,7 +113,7 @@
   "passive2": {
     "name": "击蒙",
     "description": {
-      "0": "施放元素爆发<strong>凤翼势</strong>后，下一次触发<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果时，将提升本次攻击造成的伤害，提升至相当于青枰攻击力的444%。"
+      "0": "施放元素爆发<strong>凤翼势</strong>后，下一次触发<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果时，将提升本次攻击造成的伤害，提升值相当于青枰攻击力的444%。"
     }
   },
   "passive3": {

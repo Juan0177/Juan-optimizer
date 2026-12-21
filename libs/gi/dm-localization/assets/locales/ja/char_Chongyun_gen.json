@@ -124,10 +124,12 @@
     }
   },
   "lockedPassive": {
-    "name": "啓玄・越衡",
+    "name": "啓導・越衡",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の通常攻撃と重撃が敵に命中すると、さらに<strong>霊刃</strong>を召喚し、近くの敵に連携攻撃を行う。この攻撃は元素スキル<strong>霊刃・重華積霜</strong>の氷爆ダメージ40%分の追加ダメージを与える。この効果は3秒毎に最大1回まで発動し、固有天賦<strong>追氷剣訣</strong>を解放する必要がある。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の与える元素スキルダメージ+100%。"
+      "0": "完成<strong>「玄奥秘伝録・問異」</strong>後、重雲は<strong>啓玄・顕陽</strong>キャラクターとなる。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の通常攻撃と重撃が敵に命中すると、さらに<strong>霊刃</strong>を召喚し、近くの敵に連携攻撃を行って、元素スキル<strong>霊刃・重華積霜</strong>の氷爆40%に相当する<cryo>氷元素範囲ダメージ</cryo>を追加で与える。この効果は3秒毎に最大1回まで発動し、固有天賦<strong>追氷剣訣</strong>を解放する必要がある。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：元素スキル<strong>霊刃・重華積霜</strong>によって形成された領域の継続期間中、重雲の与える元素スキルダメージ+100%。"
     }
   },
   "constellation1": {

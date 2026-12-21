@@ -6,6 +6,7 @@ import {
   firstExportOption,
   gcsimBuildOf,
   gcsimBuildText,
+  gcsimSettingsText,
   gcsimTeamText,
 } from './gcsimConfig'
 
@@ -66,6 +67,19 @@ function setup() {
 }
 
 describe('gcsim config', () => {
+  it("a Traveler as gcsim knows it, by the player's gender (as the rotation names it)", () => {
+    const { database, datum } = setup()
+    const build = {
+      ...gcsimBuildOf(database, datum({}))!,
+      characterKey: 'TravelerAnemo' as const,
+    }
+    expect(gcsimBuildText(build, { gender: 'F' }).split('\n')[0]).toMatch(
+      /^lumineanemo char /
+    )
+    expect(gcsimTeamText([build], { gender: 'M' })).toMatch(
+      /^aetheranemo char /
+    )
+  })
   it('equipped gear: its pieces only, repeated main stats added, a set from 2 pieces', () => {
     const { database, datum } = setup()
     const text = gcsimBuildText(gcsimBuildOf(database, datum({}))!)
@@ -139,13 +153,50 @@ describe('gcsim config', () => {
     )
   })
 
-  it('sets a member’s HP at the start as start_hp% on their char line, in whole percent', () => {
+  it("sets how a member starts in its char line's +params, the only place gcsim reads it", () => {
     const { database, datum } = setup()
     const build = gcsimBuildOf(database, datum({}))!
     const key = build.characterKey
-    const [line] = gcsimTeamText([build], { [key]: 40.4 }).split('\n')
-    expect(line).toMatch(/ talent=\d+,\d+,\d+ start_hp%=40;$/)
-    expect(gcsimTeamText([build]).split('\n')[0]).not.toContain('start_hp')
+    const [line] = gcsimTeamText([build], { startHp: { [key]: 40.4 } }).split(
+      '\n'
+    )
+    // (a bare start_hp%=40 is read by neither gcsim nor kqmsim: checked in both)
+    expect(line).toMatch(/ talent=\d+,\d+,\d+ \+params=\[start_hp%=40\];$/)
+    expect(
+      gcsimTeamText([build], { startHp: { [key]: 40 }, noEnergy: true }).split(
+        '\n'
+      )[0]
+    ).toMatch(/ \+params=\[start_hp%=40,start_energy=0\];$/)
+    expect(gcsimTeamText([build]).split('\n')[0]).not.toContain('params')
+  })
+
+  it("the options, the tab's enemy and energy drops that gcsim needs to run", () => {
+    expect(gcsimSettingsText({ swapFrames: 12 }).split('\n')).toEqual([
+      'options iteration=1000 duration=90 swap_delay=12;',
+      'target lvl=100 resist=0.1 radius=2 pos=0,2.4;',
+      'energy every interval=480,720 amount=1;',
+    ])
+    // (RES most elements share as `resist`, the others after it; a freeze-immune boss)
+    const enemy = {
+      enemyLevel: 95,
+      pyro_enemyRes_: 10,
+      hydro_enemyRes_: 10,
+      electro_enemyRes_: 10,
+      cryo_enemyRes_: 70,
+      anemo_enemyRes_: 10,
+      geo_enemyRes_: 10,
+      dendro_enemyRes_: 10,
+      physical_enemyRes_: -20,
+    }
+    expect(
+      gcsimSettingsText({ enemy, freezeImmune: true, swapFrames: 4.4 }).split(
+        '\n'
+      )
+    ).toEqual([
+      'options iteration=1000 duration=90 swap_delay=4;',
+      'target lvl=95 resist=0.1 physical=-0.2 cryo=0.7 freeze_resist=1 radius=2 pos=0,2.4;',
+      'energy every interval=480,720 amount=1;',
+    ])
   })
 
   it('names the sets keyed from the beta’s provisional names as gcsim does (player report)', () => {

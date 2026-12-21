@@ -149,11 +149,11 @@
   "lockedPassive": {
     "name": "Khải Huyền - Thanh Kim",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>:",
-      "1": "Xung kích đáp đất trong Tấn Công Khi Đáp của Xiao sẽ gây 120% sát thương gốc. Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> hoặc Kỹ Năng Nộ <strong>Vũ Điệu Trừ Yêu</strong>, Xiao nhận được một tầng <strong>Phấn Vũ</strong>, kéo dài 12s, cộng dồn tối đa 3 tầng. Khi xung kích đáp đất của Xiao có Loại Nguyên Tố là <anemo>Nguyên Tố Phong</anemo> đánh trúng kẻ địch, sẽ tiêu hao một tầng <strong>Phấn Vũ</strong>, gây thêm một lần <anemo>Sát Thương Phạm Vi Nguyên Tố Phong</anemo> bằng 450% Tấn Công. Sát thương này được tính là sát thương Tấn Công Khi Đáp.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>:",
-      "4": "Khi nhận hiệu ứng này, còn giúp Xiao hồi phục 50 điểm Năng Lượng Nguyên Tố. Mỗi lần bước vào trạng thái chiến đấu, hiệu ứng này chỉ kích hoạt tối đa một lần."
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Nghe Gió</strong>, Xiao sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Xung kích đáp đất trong Tấn Công Khi Đáp của Xiao sẽ gây 120% sát thương gốc. Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Đôi Bánh Xe Gió</strong> hoặc Kỹ Năng Nộ <strong>Vũ Điệu Trừ Yêu</strong>, Xiao nhận được một tầng <strong>Phấn Vũ</strong>, kéo dài 12s, cộng dồn tối đa 3 tầng. Khi xung kích đáp đất của Xiao có Loại Nguyên Tố là <anemo>Nguyên Tố Phong</anemo> đánh trúng kẻ địch, sẽ tiêu hao một tầng <strong>Phấn Vũ</strong>, gây thêm một lần <anemo>Sát Thương Phạm Vi Nguyên Tố Phong</anemo> bằng 450% Tấn Công. Sát thương này được tính là sát thương Tấn Công Khi Đáp.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Khi nhận hiệu ứng này, còn giúp Xiao hồi phục 50 điểm Năng Lượng Nguyên Tố. Mỗi lần bước vào trạng thái chiến đấu, hiệu ứng này chỉ kích hoạt tối đa một lần."
     }
   },
   "constellation1": {

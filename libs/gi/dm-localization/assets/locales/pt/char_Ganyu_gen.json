@@ -102,6 +102,8 @@
     "skillParams": {
       "0": "Dano de Fragmento de Gelo",
       "1": "Duração",
+      "2": "Dano de Prisma Glacial Gigante",
+      "3": "Aumento de Dano de Prisma Glacial",
       "4": "Tempo de Recarga",
       "5": "Energia Elemental",
       "6": "",
@@ -132,7 +134,7 @@
       "0": "<strong>Chuva Celestial</strong> concede 20% de <cryo>Bônus de Dano Cryo</cryo> aos membros ativos no grupo em uma AdE."
     },
     "upgradedDescription": {
-      "0": "<strong>Chuva Celestial</strong> concede 20% de <cryo>Bônus de Dano Cryo</cryo> de todos os membros da equipe no grupo em uma AdE. Todos os membros da equipe que ativarem um <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Contrato Passivo de Liyue</strong></tooltip> obtêm 20% de Bônus de Dano Elemental adicional."
+      "0": "<strong>Chuva Celestial</strong> concede 20% de <cryo>Bônus de Dano Cryo</cryo> de todos os membros da equipe no grupo em uma AdE. Além disso, todos os personagens <strong>Iluminados</strong> da equipe ganham 20% de Bônus de Dano Elemental."
     }
   },
   "passive3": {
@@ -144,8 +146,10 @@
   "lockedPassive": {
     "name": "Iluminado: Chifre da Alvorada",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta os Usos da Habilidade Elemental <strong>Rastros de Qilin</strong> em 1. Quando a equipe possuir pelo menos 2 personagens <cryo>Cryo</cryo>, cada vez que lançar a Habilidade Elemental <strong>Rastros de Qilin</strong> faz Ganyu obter 1 acúmulo de <strong>Cânone Gélido</strong>. Acumula até 2 vezes. Na próxima vez que a Flecha Congelante atingir um inimigo, consome 1 acúmulo de <strong>Cânone Gélido</strong>, causando um efeito adicional equivalente a <strong>Florescimento Gélido</strong>, causando 200% do Dano original. Quando a equipe possui apenas 1 personagem <cryo>Cryo</cryo>, ao disparar uma Flecha Congelante, se houver uma Lótus de Gelo por perto criada pela Habilidade Elemental <strong>Rastros de Qilin</strong>, consome essa Lótus de Gelo e aumenta o Dano causado por <strong>Florescimento Gélido</strong> da Flecha Congelante em 300%.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Ganyu em 40%."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Cumprimentando a Chuva</strong>, Ganyu se tornará uma personagem <strong>Iluminado: Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta os Usos da Habilidade Elemental <strong>Rastros de Qilin</strong> em 1. Quando a equipe possuir pelo menos 1 personagem <cryo>Cryo</cryo>, ao disparar uma Flecha Congelante, se hover uma Lótus de Gelo por perto criada pela Habilidade Elemental <strong>Rastros de Qilin</strong>, faz o <strong>Florescimento Gélido</strong> da Flecha Congelante disparada causar 300% do Dano original. Quando a equipe possuir pelo menos 2 personagens <cryo>Cryo</cryo>, cada vez que lançar a Habilidade Elemental <strong>Rastros de Qilin</strong> faz Ganyu obter 1 acúmulo de <strong>Cânone Gélido</strong>. Máximo de 2 acúmulos. Na próxima vez que a Flecha Congelante atingir um inimigo, consome 1 acúmulo de <strong>Cânone Gélido</strong> para causar um efeito equivalente a <strong>Desabrochar Gélido</strong>, causando 200% do Dano original.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Ganyu em 40%."
     }
   },
   "constellation1": {
@@ -166,7 +170,7 @@
     },
     "upgradedDescription": {
       "0": "Aumenta os Usos da Habilidade Elemental <strong>Rastros de Qilin</strong> em 1.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: ao lançar a Habilidade Elemental <strong>Rastros de Qilin</strong>, Ganyu obtém <strong>Plano Claro</strong>: aumenta o ATQ em 50% por 10s. Além disso, <strong>Cânone Gélido</strong> do Talento fortalecido <strong>Iluminado: Conhecimento dos Chifres</strong> pode acumular até 3 vezes."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: ao lançar a Habilidade Elemental <strong>Rastros de Qilin</strong>, Ganyu obtém <strong>Plano Claro</strong>: aumenta o ATQ em 50% por 10s. Além disso, <strong>Cânone Gélido</strong> do Talento fortalecido <strong>Iluminado: Chifre da Alvorada</strong> pode acumular até 3 vezes."
     }
   },
   "constellation3": {
@@ -185,7 +189,7 @@
     },
     "upgradedDescription": {
       "0": "Os inimigos dentro da AdE da <strong>Chuva Celestial</strong> recebem Dano aumentado. Este efeito fica mais forte com o tempo.",
-      "1": "O Dano aumentado recebido começa em 5% e aumenta 15% a cada 3s, chegando no máximo a 25%.",
+      "1": "O Dano aumentado recebido começa em 5% e aumenta 15% a cada 3s, chegando no máximo a 50%.",
       "2": "Este efeito permanece por 3s após o inimigo sair da AdE."
     }
   },
@@ -203,7 +207,7 @@
     },
     "upgradedDescription": {
       "0": "A primeira Flecha Congelante Nos 30s após lançar a Habilidade Elemental <strong>Rastros de Qilin</strong> não precisará ser carregada para ser lançada.",
-      "1": "<strong>Acordo</strong>: essa primeira Flecha Congelante, bem como a sua explosão têm seu Dano CRIT aumentado em 60%."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: essa primeira Flecha Congelante, bem como seu Florescimento Gélido têm seu Dano CRIT aumentado em 60%."
     }
   }
 }

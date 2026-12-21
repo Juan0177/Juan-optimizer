@@ -750,7 +750,7 @@
   "11420002": {
     "name": "Gran avenencia",
     "description": {
-      "0": "Cuando un personaje <strong>yang</strong> o <strong>yin</strong> usa una Habilidad Elemental o Definitiva, si en los X s anteriores otro personaje con la iluminación opuesta también usó una Habilidad Elemental o Definitiva, los personajes del equipo obtendrán el efecto de <strong>gran avenencia</strong> durante 30 s, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos. Este efecto solo se puede activar una vez cada 18 s."
+      "0": "Cuando un personaje <strong>yang</strong> o <strong>yin</strong> usa una Habilidad Elemental o Definitiva, si en los 8 s anteriores otro personaje con la iluminación opuesta también usó una Habilidad Elemental o Definitiva, los personajes del equipo obtendrán el efecto de <strong>gran avenencia</strong> durante 30 s, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos. Este efecto solo se puede activar una vez cada 18 s."
     }
   },
   "11420003": {
@@ -793,7 +793,7 @@
     "name": "Ficha negra",
     "description": {
       "0": "Efecto especial que Chingping aplica a los enemigos que entran en el <strong>tablero de weiqi</strong>.",
-      "1": "Cuando el ataque de <strong>captura</strong> golpea a un enemigo bajo este efecto, se elimina su ficha negra y aumenta el daño infligido por ese ataque. Durante cada activación del <strong>tablero de weiqi</strong>, cada enemigo solo puede recibir una vez el efecto de <strong>ficha negra</strong>."
+      "1": "Al golpear con el ataque de <strong>captura</strong> a un enemigo que esté bajo este efecto, la ficha negra se anulará y aumentará el daño infligido por dicho ataque. Cada vez que el <strong>tablero de weiqi</strong> esté activo, cada enemigo solo podrá ser afectado una vez por la <strong>ficha negra</strong>."
     }
   },
   "11440003": {

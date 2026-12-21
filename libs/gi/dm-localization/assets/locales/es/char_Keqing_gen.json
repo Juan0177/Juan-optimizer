@@ -155,10 +155,12 @@
   "lockedPassive": {
     "name": "Iluminación: Alba de jade",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "Al golpear con la cuña relámpago de la Habilidad Elemental <strong>Retorno estelar</strong> a un enemigo, se le aplicará al mismo una <strong>marca del trueno</strong> durante 10 s. Al golpear a un enemigo con el último ataque de su Habilidad Definitiva, <strong>Paseo celestial</strong>, si el enemigo está afectado por la <strong>marca del trueno</strong>, Keching realizará contra el mismo un <strong>tajo estelar del favor enigmático</strong>, que inflige un 280% de su ATQ como <electro>Daño Electro</electro>. Esto se considerará daño de Habilidad Elemental. Si el enemigo no está afectado por una <strong>marca del trueno</strong>, se le aplicará dicho efecto al mismo.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "3": "Los Ataques Normales y Ataques Cargados de Keching infligen un 115% del daño original. Además, la Habilidad Elemental y la Habilidad Definitiva infligen un 125% del daño original."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Pisando la tierra»</strong>, Keching se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Al golpear con la cuña relámpago de la Habilidad Elemental <strong>Retorno estelar</strong> a un enemigo, se le aplicará al mismo una <strong>marca del trueno</strong> durante 10 s. Al golpear a un enemigo con el último ataque de su Habilidad Definitiva, <strong>Paseo celestial</strong>, si el enemigo está afectado por la marca del trueno, Keching realizará contra el mismo un <strong>tajo estelar del favor enigmático</strong>, que inflige un 280% de su ATQ como <electro>Daño Electro</electro>. Esto se considerará daño de Habilidad Elemental. Si el enemigo no está afectado por una marca del trueno, se le aplicará dicho efecto al mismo.",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "5": "Los Ataques Normales y Ataques Cargados de Keching infligen un 115% del daño original. Además, la Habilidad Elemental y la Habilidad Definitiva infligen un 125% del daño original."
     }
   },
   "constellation1": {

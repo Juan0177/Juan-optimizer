@@ -146,10 +146,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Talismanworte",
+    "name": "Erleuchtung – Talismanworte",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verbraucht, wenn Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten von Qixuan-Figuren Gegnern <hydro>Hydro-SCH</hydro> zufügen, zudem die Auslösemöglichkeiten von „Eisfeder“ und erhöht den verursachten Schaden.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht Shenhes ANG um 30 %."
+      "0": "Verwandelt Shenhe nach dem Abschluss von <strong>Annalen der Erleuchtung – Seildrehen</strong> in eine <strong>„Erleuchtung – Dongyin“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verbraucht, wenn Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten von erleuchteten Figuren Gegnern <hydro>Hydro-SCH</hydro> zufügen, zudem die Auslösemöglichkeiten von „Eisfeder“ und erhöht den verursachten Schaden.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht Shenhes ANG um 30 %."
     }
   },
   "constellation1": {
@@ -169,7 +171,7 @@
     },
     "upgradedDescription": {
       "0": "Verlängert die Dauer der Spezialfähigkeit <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht den kritischen Schaden von Kryo-Schaden der aktuellen Figur im Feld des Talismangeists um 15 %.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Verstärkt das Aufstiegstalent „Siegel der Geisterbindung“: Erhöht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> den durch Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden aller Truppenmitglieder in der Nähe um 60 %. Dieser Effekt hält bei Drücken 10, bei Gedrückthalten 15 s an."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verstärkt das Aufstiegstalent „Siegel der Geisterbindung“: Erhöht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> den durch Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden aller Truppenmitglieder in der Nähe um 60 %. Dieser Effekt hält bei Drücken 10, bei Gedrückthalten 15 s an."
     }
   },
   "constellation3": {

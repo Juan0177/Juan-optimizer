@@ -33,7 +33,6 @@
   "libs/gi/page-team/src/TeamOptimize/rotationScenarioRun.ts": 1598,
   "libs/gi/page-team/src/TeamOptimize/ui.tsx": 879,
   "libs/gi/ui/src/components/artifact/editor/index.tsx": 948,
-  "libs/gi/ui/src/components/character/CharacterSelectionModal.tsx": 1018,
   "libs/gi/ui/src/components/character/buildCard/renderBuildCard.tsx": 1176,
   "libs/gi/ui/src/util/teamLink.ts": 1138
 }

@@ -1572,7 +1572,8 @@
       "erRetry": "Riprova",
       "discard": "Scarta",
       "startGroup": "Parti da",
-      "toolsGroup": "Strumenti"
+      "toolsGroup": "Strumenti",
+      "shareGroup": "Condividi"
     },
     "timeline": {
       "aura": {
@@ -3044,7 +3045,8 @@
         "busy": "Troppi link caricati in questo momento: riprova tra un minuto.",
         "failed": "Impossibile raggiungere {{host}}. Riprova, oppure incolla direttamente la config.",
         "retry": "Riprova"
-      }
+      },
+      "exportButton": "Esporta in gcsim"
     },
     "newTeam": {
       "list": "{{first}} e {{last}}",
@@ -3524,13 +3526,33 @@
   },
   "gcsim": {
     "title": "Esporta in gcsim",
-    "info": "Incolla queste righe in una configurazione di <2>gcsim</2>. Ogni membro è sulla build che usa qui; scegline un'altra tra le sue build per esportare quella.",
-    "onDirectStats": "Questa squadra usa la build Statistiche dirette: solo i totali, niente equipaggiamento da esportare",
-    "buildFor": "Build da esportare",
+    "info": "Una config di gcsim di questa squadra, pronta da incollare in gcsim ed eseguire. Ogni membro è sulla build che usa qui (scegline un'altra per esportare quella); il nemico è quello della scheda, il tempo di cambio è quello del tuo ping e le particelle di energia seguono lo standard di KQM.",
+    "onDirectStats": "Usa le Statistiche dirette qui: niente equipaggiamento da esportare",
+    "buildFor": "Build da esportare per {{name}}",
     "noGear": "solo i totali, niente equipaggiamento da esportare",
     "close": "Chiudi",
     "copied": "Copiato",
-    "copy": "Copia"
+    "copy": "Copia config",
+    "enemyLevel": "Liv. {{level}}",
+    "res": "RES {{res}}%",
+    "resMixed": "RES miste",
+    "swap": "cambio {{frames}} f",
+    "startsEmpty": "si parte senza energia",
+    "inNeither": "{{names}}: non ancora in gcsim, quindi la config non partirà finché gcsim non li aggiunge.",
+    "kqmsimOnly": "{{names}}: per ora solo in kqmsim (il gcsim di KQM), quindi eseguila lì.",
+    "build": "Build",
+    "builds": "Build",
+    "include": "Includi",
+    "settings": "Nemico e impostazioni",
+    "rotation": "Rotazione",
+    "noRotation": "Nessuna rotazione scritta",
+    "rotationOpener": "Prima rotazione, poi in ciclo",
+    "rotationLoop": "In ciclo",
+    "needsTarget": "gcsim ha bisogno di un nemico (una riga target) per partire: incollala in una config che ne ha uno.",
+    "open": "Apri gcsim",
+    "config": "Config di gcsim",
+    "lines_one": "{{count}} riga",
+    "lines_other": "{{count}} righe"
   },
   "teamBuilds": {
     "button": "Build della squadra",

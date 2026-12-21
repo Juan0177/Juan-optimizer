@@ -124,10 +124,12 @@
     }
   },
   "lockedPassive": {
-    "name": "Qixuan – Ungleichgewicht",
+    "name": "Erleuchtung – Ungleichgewicht",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Beschwört während der Dauer des durch die Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> erschaffenen Felds beim Treffen von Gegnern mit Chongyuns Standardangriffen und heftigen Schlägen zusätzlich eine <strong>Seelenklinge</strong> herbei, die einen abgestimmten Angriff auf Gegner in der Nähe ausführt und zusätzlichen Schaden in Höhe von 40 % des Eisklingensturms der Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> verursacht. Dieser Effekt kann alle 3 s höchstens einmal ausgelöst werden. Erfordert das Freischalten des Aufstiegstalents <strong>Eisjägerschwert</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Große Harmonie</strong></tooltip>: Erhöht während der Dauer des durch die Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> erschaffenen Felds den durch Chongyun verursachten Schaden der Elementarfähigkeit um 100 %."
+      "0": "Verwandelt Chongyun nach dem Abschluss von <strong>Annalen der Erleuchtung – Erforschung des Seltsamen</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Beschwört während der Dauer des durch die Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> erschaffenen Felds beim Treffen von Gegnern mit Chongyuns Standardangriffen und heftigen Schlägen zusätzlich eine <strong>Seelenklinge</strong> herbei, die einen abgestimmten Angriff auf Gegner in der Nähe ausführt und zusätzlichen <cryo>Kryo-Flächenschaden</cryo> in Höhe von 40 % des Eisklingensturms der Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> verursacht. Dieser Effekt kann alle 3 s höchstens einmal ausgelöst werden. Erfordert das Freischalten des Aufstiegstalents <strong>Eisjägerschwert</strong>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht während der Dauer des durch die Elementarfähigkeit <strong>Seelenklinge – Schichtfrost</strong> erschaffenen Felds den durch Chongyun verursachten Schaden der Elementarfähigkeit um 100 %."
     }
   },
   "constellation1": {
@@ -172,7 +174,7 @@
     "upgradedDescription": {
       "0": "Erhöht den Schaden von <strong>Seelenklinge – Wolken teilender Stern</strong> gegenüber Gegnern mit geringerem LP-Anteil als Chongyun um 15 %.",
       "1": "Beschwört bei Anwendung der Fähigkeit außerdem eine weitere Seelenklinge.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Kleine Harmonie</strong></tooltip>: Erhöht beim Anwenden von <strong>Seelenklinge – Schichtfrost</strong> oder <strong>Seelenklinge – Wolken teilender Stern</strong> Chongyuns kritischen Schaden 15 s lang um 60 %."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht beim Anwenden von <strong>Seelenklinge – Schichtfrost</strong> oder <strong>Seelenklinge – Wolken teilender Stern</strong> Chongyuns kritischen Schaden 15 s lang um 60 %."
     }
   }
 }

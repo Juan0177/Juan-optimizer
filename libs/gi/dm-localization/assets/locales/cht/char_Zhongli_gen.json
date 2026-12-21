@@ -157,16 +157,16 @@
   "lockedPassive": {
     "name": "啟玄·天極",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：",
-      "1": "鍾離創造的所有<strong>岩脊</strong>獲得強化：",
-      "2": [
-        "岩脊被敵人摧毀時，會在原地創造<strong>岩脊·衍形</strong>。<strong>岩脊·衍形</strong>不視為<geo>岩元素創造物</geo>，除此之外，與岩脊擁有相同的特性。",
+      "0": "完成<strong>「啟玄存秘錄·克己」</strong>後，鍾離同時視為<strong>顯陽</strong>與<strong>洞陰</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：鍾離創造的所有<strong>岩脊</strong>獲得強化：",
+      "3": [
+        "岩脊被敵人摧毀時，會在原地創造<strong>岩脊·衍形</strong>。岩脊·衍形不視為<geo>岩元素創造物</geo>，除此之外，與岩脊擁有相同的特性。",
         "處於岩脊附近的目前場上角色會獲得<strong>千岩同心</strong>效果。",
-        "岩脊進行共鳴時，處於<strong>千岩同心</strong>效果影響下的角色將觸發一次特殊的<strong>天極共鳴</strong>，對附近的敵人造成相當於鍾離生命值上限25.9的<geo>岩元素範圍傷害</geo>，該效果每1.8秒至多觸發一次。<strong>天極共鳴</strong>的攻擊命中敵人時，還會基於鍾離的生命值上限，降低其每種元素抗性與物理抗性，持續6秒，每1000點生命值上限會降低0.25%上述抗性，至多降低10%。"
+        "岩脊進行共鳴時，處於<strong>千岩同心</strong>效果影響下的角色將觸發一次特殊的<strong>天極共鳴</strong>，對附近的敵人造成相當於鍾離生命值上限25.9%的<geo>岩元素範圍傷害</geo>，該效果每1.8秒至多觸發一次。<strong>天極共鳴</strong>的攻擊命中敵人時，還會基於鍾離的生命值上限，降低其每種元素抗性與物理抗性，每1000點生命值上限會降低0.25%上述抗性，至多降低10%，持續6秒。"
       ],
-      "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：",
-      "5": "處於<strong>千岩同心</strong>效果影響下的角色，護盾強效提升25%。"
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：處於<strong>千岩同心</strong>效果影響下的角色，護盾強效提升25%。"
     }
   },
   "constellation1": {

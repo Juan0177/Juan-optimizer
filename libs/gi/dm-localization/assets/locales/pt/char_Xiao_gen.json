@@ -123,7 +123,7 @@
     },
     "upgradedDescription": {
       "0": "Enquanto estiver sob efeito da <strong>Dança Nuo da Conquista do Mal</strong>, todos os Danos causado por Xiao aumentam em 5%. O Dano aumenta por mais 5% a cada 3 segundos em que a habilidade persistir.",
-      "1": "Na duração de <strong>Dança Nuo da Conquista do Mal</strong>, quando Xiao atingir o inimigo com seu Ataque Imersivou ou Habilidade Elemental <strong>Vento Lemniscático</strong>, aumenta o Dano causado em mais 5%. Esse efeito pode ser desencadeado uma vez a cada 0.1s.",
+      "1": "Na duração de <strong>Dança Nuo da Conquista do Mal</strong>, quando Xiao atingir o inimigo com seu Ataque Imersivo ou Habilidade Elemental <strong>Vento Lemniscático</strong>, aumenta o Dano causado em mais 5%. Esse efeito pode ser desencadeado uma vez a cada 0.1s.",
       "2": "<br/>",
       "3": "O Bônus máximo de Dano é de 25%."
     }
@@ -147,13 +147,13 @@
     }
   },
   "lockedPassive": {
-    "name": "Iluminado: Ouro Esverdeado",
+    "name": "Iluminado: Lazurita",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
-      "1": "Aumenta o Dano causado pela onda mergulhadora do Ataque Imersivo de Xiao em 120% do Dano original. Depois de lançar a Habilidade Elemental <strong>Vento Lemniscático</strong> ou o Supremo <strong>Dança Nuo da Conquista do Mal</strong>, Xiao consome 1 acúmulo de <strong>Penas da Agitação</strong> por 12s. Acumula até 3 vezes. Quando a onda mergulhadora <anemo>Anemo</anemo> de Xiao atingir 1 inimigo, consome 1 acúmulo de <strong>Penas da Agitação</strong> para fazer um ataque que causa 450% do ATQ como <anemo>Dano Anemo em AdE</anemo>. Esse Dano é considerado Dano de Ataque Imersivo.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>:",
-      "4": "Ao obter esse efeito, regenera 50 de Energia Elemental para Xiao. É possível desencadear esse efeito uma vez por vez que entrar em combate."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Escutando o Vento</strong>, Xiao se tornará um personagem <strong>Iluminado: Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o Dano causado pela onda mergulhadora do Ataque Imersivo de Xiao em 120% do Dano original. Depois de lançar a Habilidade Elemental <strong>Vento Lemniscático</strong> ou o Supremo <strong>Dança Nuo da Conquista do Mal</strong>, Xiao consome 1 acúmulo de <strong>Penas da Agitação</strong> por 12s. Acumula até 3 vezes. Quando a onda mergulhadora <anemo>Anemo</anemo> de Xiao atingir 1 inimigo, consome 1 acúmulo de <strong>Penas da Agitação</strong> para fazer um ataque que causa 450% do ATQ como <anemo>Dano Anemo em AdE</anemo>. Esse Dano é considerado Dano de Ataque Imersivo.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: ao obter esse efeito, regenera 50 de Energia Elemental para Xiao. É possível desencadear esse efeito uma vez por vez que entrar em combate."
     }
   },
   "constellation1": {

@@ -45,14 +45,14 @@
   "skill": {
     "name": "Batalha pelo Trono",
     "description": {
-      "0": "Marca no solo um padrão de dezenove linhas e colunas, causando <cryo>Dano Cryo em uma AdE</cryo>, e designando a área próxima como um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip>."
+      "0": "Marca no solo um padrão de dezenove linhas e colunas, causando <cryo>Dano Cryo em uma AdE</cryo>, e designando a área próxima como um <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "Dano de Habilidade",
-      "1": "Dano de Elevação Espiritual",
+      "1": "Dano de Captura",
       "2": "Bônus de Dano de Pedras Pretas",
-      "3": "Intervalo de Colocação de Pedras Brancas pelo Personagem Ativo",
-      "4": "Pedras Brancas de Colocação de Pedras Brancas pelo Personagem Inativo",
+      "3": "Intervalo de Colocação de Pedras Brancas (Ativo)",
+      "4": "Intervalo de Colocação de Pedras Brancas (Não Ativo)",
       "5": "Duração",
       "6": "Tempo de Recarga",
       "7": "",
@@ -107,7 +107,7 @@
         " Aumenta a Taxa CRIT em 4%.",
         " Aumenta a Recarga de Energia de 4%."
       ],
-      "2": "Esses efeitos podem ser acumulados até 4 vezes. Não poderá obter mais nenhum acúmulo de um efeito que já alcançou 4 acúmulos por vez que jogar <strong>Pedras Brancas.</strong>"
+      "2": "Esses efeitos podem ser acumulados até 4 vezes. Não poderá obter mais nenhum acúmulo de um efeito que já alcançou o máximo por vez que jogar <strong>Pedras Brancas.</strong>"
     }
   },
   "passive2": {
@@ -119,17 +119,17 @@
   "passive3": {
     "name": "Caminho de Weiqi",
     "description": {
-      "0": "Quando Pingmo sintetiza Materiais de Talento de Personagem, tem uma chance de 10% de obter o dobro da Produção."
+      "0": "Quando Qingping sintetiza Materiais de Talento de Personagem, tem uma chance de 10% de obter o dobro da Produção."
     }
   },
   "lockedPassive": {
     "name": "Iluminado: Conselho",
     "description": {
-      "0": "Depois de completar <strong>\"Crônicas da Iluminação: Em Busca de uma Partida\"</strong>, Qingping se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Em Busca de uma Partida</strong>, Qingping se torna uma personagem <strong>Iluminado: Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o limite de acúmulo de cada efeito do Talento de Ascensão <strong>Previsão</strong> para 6.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o máximo de cada tipo de acúmulos do Talento de Ascensão <strong>Previsão</strong> em 6.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: durante sua duração, todos os outros personagens Iluminados da equipe recebem 75% dos efeitos de bônus do Talento de Ascensão <strong>Previsão</strong> que Qingping possui."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: na sua duração, todos os personagens Iluminados da equipe obtêm 75% do efeito bônus que Qingping possui do Talento de Ascensão <strong>Previsão</strong>."
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     "name": "Verdade",
     "description": {
       "0": "O Talento de Ascensão <strong>Previsão</strong> é fortalecido: todos os efeitos de bônus mudam para 150% do valor original.",
-      "1": "É necessário desbloquear o Talento de Ascensão <strong>Previsão</strong>."
+      "1": "É necessário desbloquear o Talento de Ascensão \"Previsão\"."
     }
   }
 }

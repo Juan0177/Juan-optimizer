@@ -192,8 +192,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Overbalanced",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, his Normal and Charged Attacks will also summon <strong>Spirit Blades</strong> to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong>. This effect can trigger once every 3s. You must first unlock the Ascension Talent <strong>Rimechaser Blade</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, Chongyun deals 100% increased Elemental Skill DMG."
+      "0": "Chongyun will count as an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Probing the Strange.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, his Normal and Charged Attacks will also summon <strong>Spirit Blades</strong> to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> as <cryo>AoE Cryo DMG</cryo>. This effect can trigger once every 3s. You must first unlock the Ascension Talent <strong>Rimechaser Blade</strong>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, Chongyun deals 100% increased Elemental Skill DMG."
     }
   },
   "constellation1": {

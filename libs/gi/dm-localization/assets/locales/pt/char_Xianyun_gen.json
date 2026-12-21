@@ -137,7 +137,7 @@
     },
     "upgradedDescription": {
       "0": "Quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> tem acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 200% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 9.000.",
-      "1": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito uma vez a cada 0.4s.",
+      "1": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito 2 vezes a cada 0.4s.",
       "2": "Além disso, quando o Ataque Imersivo do personagem ativo acabar, se causo o efeito acima 2 vezes, Bambu Estelar consumirá 1 acúmulo de Ajuda Adepti adicional para causar Dano Anemo adicional uma vez."
     }
   },
@@ -151,8 +151,10 @@
   "lockedPassive": {
     "name": "Iluminado: Morada Entre Nuvens",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: prolonga a duração de <strong>As Estrelas se Reúnem no Crepúsculo</strong> em 4s.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: nos 30s após obter esse efeito, quando o ataque do Bambu Estelar atingir um inimigo, reduz a RES Elemental desse inimigo em 40% de acordo com o Tipo Elemental do personagem ativo por 4.5s."
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Convocando as Nuvens</strong>, Shenhe se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: prolonga a duração de <strong>As Estrelas se Reúnem no Crepúsculo</strong> em 4s.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: nos 30s após obter esse efeito, quando o ataque do Bambu Estelar atingir um inimigo, reduz a RES Elemental desse inimigo em 40% de acordo com o Tipo Elemental do personagem ativo por 4.5s."
     }
   },
   "constellation1": {
@@ -162,7 +164,7 @@
     },
     "upgradedDescription": {
       "0": "A Habilidade Elemental <strong>Nuvens Brancas na Alvorada</strong> ganha mais 1 Uso.",
-      "1": "O Talento de Ascensão <strong>Perseguição da Pena Gelada</strong> é fortalecido: quando a onda de choque de Xianyun atingir um inimigo e gerar Pena da Tempestade, concede 1 acúmulo dela para todos os personagens da equipe. Esse efeito pode ser desencadeado uma vez a cada 0.5s. É necessário desbloquear o Talento de Ascensão <strong>Perseguição da Pena Gelada</strong>."
+      "1": "O Talento de Ascensão <strong>Perseguição da Pena Gelada</strong> é fortalecido: quando a onda de choque de Xianyun atingir um inimigo e gerar Pena da Tempestade, concede 1 acúmulo dela para todos os membros da equipe próximos. Esse efeito pode ser desencadeado uma vez a cada 0.5s. É necessário desbloquear o Talento de Ascensão <strong>Perseguição da Pena Gelada</strong>."
     }
   },
   "constellation2": {
@@ -174,7 +176,7 @@
       "3": "É necessário desbloquear primeiro o Talento de Ascensão \"Pense a Adeptus em seu Reino\"."
     },
     "upgradedDescription": {
-      "0": "Depois de lançar a Escada Celestial de <strong>Nuvens Brancas na Alvorada</strong>, aumenta o ATQ de Xianyun em 20% por 15s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o ATQ dos outros personagens Iluminados na duração.",
+      "0": "Depois de lançar a Escada Celestial de <strong>Nuvens Brancas na Alvorada</strong>, aumenta o ATQ de Xianyun em 20% por 15s. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: durante a duração, o ATQ dos outros personagens Iluminados da equipe aumenta em 50%.",
       "1": "Além disso, o efeito do Talento de Ascensão \"Pense a Adeptus em seu Reino\" obtém um aumento: quando o Bambu Estelar criado por <strong>As Estrelas se Reúnem no Crepúsculo</strong> possuir acúmulos de Ajuda Adepti, aumentará o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo. O aumento é equivalente a 400% do ATQ de Xianyun. É possível aumentar o Dano da onda de choque do Ataque Imersivo do personagem ativo próximo em até 18.000.",
       "2": "Só um oponente pode sofrer o aumento de Dano de uma onda de choque de um Ataque. Cada personagem pode desencadear esse efeito duas vezes a cada 0.4s.",
       "3": "Quando o Ataque Imersivo do personagem ativo acabar, se desencadeou o efeito acima 2 vezes, Bambu Estelar consumirá 1 acúmulo adicional de Ajuda Adepti para causar <anemo>Dano Anemo</anemo> mais uma vez.",

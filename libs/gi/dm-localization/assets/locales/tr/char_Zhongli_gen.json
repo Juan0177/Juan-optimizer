@@ -157,19 +157,20 @@
   "lockedPassive": {
     "name": "Aydınlanma: Göksel",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>:",
-      "1": "Zhongli tarafından oluşturulan tüm <strong>Dikili Taşlar</strong> güçlendirilir:",
-      "2": [
-        "Bir Dikili Taş, bir düşman tarafından yok edildiğinde o konumda <strong>Dikili Taş: Mostra</strong> oluşur."
-      ],
-      "3": "<strong>Dikili Taş: Mostra</strong>, bir <geo>Toprak Yapısı</geo> sayılmaz ve Dikili Taşlarla aşağıdaki ortak özelliklere sahiptir:",
+      "0": "Zhongli, <strong>Aydınlanma Günlükleri: Kendini Aşmak</strong> görevini tamamladığında aynı anda hem <strong>Işıltılı Yang</strong> ve <strong>Derin Yin</strong> karakteri haline gelir.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>:",
+      "3": "Zhongli tarafından oluşturulan tüm <strong>Dikili Taşlar</strong> güçlendirilir:",
       "4": [
+        "Bir Dikili Taş, bir düşman tarafından yok edildiğinde o konumda Dikili Taş: Mostra oluşur."
+      ],
+      "5": "<strong>Dikili Taş: Mostra</strong>, bir <geo>Toprak Yapısı</geo> sayılmaz ve Dikili Taşlarla aşağıdaki ortak özelliklere sahiptir:",
+      "6": [
         "Bir Dikili Taşın yakınındaki aktif karakterler <strong>Taş Birliği</strong> etkisi kazanır.",
         "Dikili Taş rezonansa girdiğinde, <strong>Taş Birliği</strong> etkisindeki karakterler bir defalığına özel bir <strong>Göksel Rezonans</strong> tetikleyerek yakındaki düşmanlara Zhongli'nin Maks. Canının %25,9'u kadar <geo>Toprak Alan Hasarı</geo> verir. Bu etki her 1,8 saniyede bir tetiklenebilir. <strong>Göksel Rezonans</strong> saldırıları bir düşmana isabet ettiğinde, Zhongli'nin Maks. Canının her 1.000 puanı için 6 saniyeliğine düşmanın Tüm Element Direncini ve Fiziksel Direncini %0,25 azaltır (en fazla %10)."
       ],
-      "5": "<br/>",
-      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>:",
-      "7": "<strong>Taş Birliği</strong> etkisindeki karakterlerin Kalkan Gücü %25 artar."
+      "7": "<br/>",
+      "8": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>Taş Birliği</strong> etkisindeki karakterlerin Kalkan Gücü %25 artar."
     }
   },
   "constellation1": {
@@ -189,7 +190,7 @@
     },
     "upgradedDescription": {
       "0": "<strong>Düşen Gezegen</strong> indiğinde yakındaki aktif karakterlere bir Yeşim Kalkan verir.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Mutabakat</tooltip>: Yeşim Kalkan ile korunan karakterler düşmanlara %50 daha fazla Hasar verir."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yeşim Kalkan ile korunan karakterler düşmanlara %50 daha fazla Hasar verir."
     }
   },
   "constellation3": {

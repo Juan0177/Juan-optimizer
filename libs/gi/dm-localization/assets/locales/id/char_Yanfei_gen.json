@@ -135,9 +135,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Oathflame",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Liyue Passive Contract</strong></tooltip>: Charged Attack mengakibatkan 240% dari DMG awalnya.",
-      "1": "Selain itu, saat jumlah Scarlet Seal yang dimiliki mencapai batas maksimum, Yanfei akan memperoleh efek <strong>Sealed Verdict</strong>: Charged Attack berikutnya akan mendapatkan 20% Pyro DMG Bonus.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Mendapatkan 30% Pyro DMG Bonus."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menyingkap Kabut</strong>, Yanfei akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Charged Attack mengakibatkan 240% dari DMG awalnya. Selain itu, saat jumlah Scarlet Seal yang dimiliki mencapai batas maksimum, Yanfei akan memperoleh efek <strong>Sealed Verdict</strong>: Charged Attack berikutnya akan mendapatkan 20% <pyro>Pyro DMG Bonus</pyro>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Mendapatkan 30% <pyro>Pyro DMG Bonus</pyro>."
     }
   },
   "constellation1": {

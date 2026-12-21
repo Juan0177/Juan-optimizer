@@ -148,8 +148,10 @@
   "lockedPassive": {
     "name": "啟玄·符言",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：啟玄角色的普通攻擊、重擊、下落攻擊、元素戰技與元素爆發對敵人造成<hydro>水元素傷害</hydro>時，也會消耗「冰翎」的生效次數，提升造成的傷害。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴的攻擊力提升30%。"
+      "0": "完成<strong>「啟玄存秘錄·捻繩」</strong>後，申鶴將成為<strong>啟玄·洞陰</strong>角色。",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：啟玄角色的普通攻擊、重擊、下落攻擊、元素戰技與元素爆發對敵人造成<hydro>水元素傷害</hydro>時，也會消耗「冰翎」的生效次數，提升造成的傷害。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴的攻擊力提升30%。"
     }
   },
   "constellation1": {

@@ -126,8 +126,10 @@
   "lockedPassive": {
     "name": "Illumination : Déséquilibre",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petite harmonie</strong></tooltip> : tant que le champ créé par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est actif, lorsque les attaques normales et les attaques chargées de Chongyun touchent des ennemis, des <strong>Lames de l'esprit</strong> apparaissent et lancent une attaque coordonnée contre les ennemis proches, infligeant des dégâts supplémentaires équivalant à 40 % de ceux de l'explosion Cryo de la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong>. Cet effet ne peut se déclencher qu'une fois toutes les 3 secondes au maximum et nécessite de débloquer l'aptitude d'Élévation <strong>Lame du chasseur de glace</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande harmonie</strong></tooltip> : tant que le champ créé par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est actif, les dégâts de compétence élémentaire de Chongyun augmentent de 100 %."
+      "0": "Après avoir terminé la <strong>chronique d'illumination « Sonder l'étrange »</strong>, Chongyun obtient une <strong>illumination « Yang radieux »</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'une zone condensée par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est active, toucher un ennemi avec une attaque normale ou chargée permet à Chongyun d'invoquer une <strong>lame d'esprit</strong> pour effectuer une attaque coordonnée sur les ennemis proches, infligeant des <cryo>DGT Cryo de zone</cryo> supplémentaires d'une valeur équivalant à 40 % des DGT de l'explosion Cryo de la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong>. Cet effet peut être déclenché une fois toutes les 3 s et l'aptitude d'élévation <strong>« Lame du chasseur de glace »</strong> doit être déjà débloquée.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Lorsqu'une zone condensée par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est active, les DGT des compétences élémentaires de Chongyun augmentent de 100 %."
     }
   },
   "constellation1": {
@@ -170,9 +172,9 @@
       "1": "De plus, une lame supplémentaire est générée à l'activation de la compétence."
     },
     "upgradedDescription": {
-      "0": "<strong>Lame de l'esprit : Chute d'étoiles</strong> inflige 15 % de DGT supplémentaires aux ennemis dont le pourcentage de PV est inférieur à celui de Chongyun ;",
-      "1": "De plus, lors de son utilisation, invoque une Lame de l'esprit supplémentaire.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Petit Coquillage</strong></tooltip> : lors de l'utilisation de <strong>Lame de l'esprit : Givre superposé</strong> ou de <strong>Lame de l'esprit : Chute d'étoiles</strong>, les DGT CRIT de Chongyun augmentent de 60 % pendant 12 s."
+      "0": "Les DGT de <strong>Lame de l'esprit : Chute d'étoiles</strong> augmentent de 15 % face aux ennemis dont le pourcentage de PV est inférieur à celui de Chongyun.",
+      "1": "De plus, cette capacité invoque une lame d'esprit supplémentaire.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Utiliser <strong>Lame de l'esprit : Givre superposé</strong> ou <strong>Lame de l'esprit : Chute d'étoiles</strong> augmente les DGT CRIT de Chongyun de 60 % pendant 12 s."
     }
   }
 }

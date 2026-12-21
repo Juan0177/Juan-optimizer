@@ -220,8 +220,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Jademorn",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Lightning Stiletto from Keqing's Elemental Skill <strong>Stellar Restoration</strong> also applies <strong>Thunderbrand</strong> for 10s to opponents it hits. When the final strike of her Elemental Burst <strong>Starward Sword</strong> hits an opponent affected by <strong>Thunderbrand</strong>, she unleashes a <strong>Sublime Starslash</strong> attack against them, dealing <electro>Electro DMG</electro> equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. If the opponent is not affected by <strong>Thunderbrand</strong>, the final strike applies <strong>Thunderbrand</strong> to them instead.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Greater Accord</strong></tooltip>: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
+      "0": "Keqing will be considered an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Treading the Earth.\"</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Lightning Stiletto from Keqing's Elemental Skill <strong>Stellar Restoration</strong> also applies <strong>Thunderbrand</strong> for 10s to opponents it hits. When the final strike of her Elemental Burst <strong>Starward Sword</strong> hits an opponent affected by Thunderbrand, she unleashes a <strong>Sublime Starslash</strong> attack against them, dealing <electro>Electro DMG</electro> equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. If the opponent is not affected by Thunderbrand, the final strike applies Thunderbrand to them instead.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Greater Accord</strong></tooltip>: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
     }
   },
   "constellation1": {

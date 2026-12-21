@@ -156,16 +156,18 @@
   "lockedPassive": {
     "name": "Iluminación: Empíreo",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>:",
-      "1": "Todas las <strong>crestas de piedra</strong> creadas por Zhongli se fortalecen:",
-      "2": [
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Ejerciendo autocontrol»</strong>, Zhongli se considerará al mismo tiempo un personaje <strong>yang</strong> y uno <strong>yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>:",
+      "3": "Todas las <strong>crestas de piedra</strong> creadas por Zhongli se fortalecen:",
+      "4": [
         "Cuando un enemigo destruya una cresta de piedra, se creará una <strong>cresta de piedra: afloramiento</strong> en su ubicación original, que no se considerará una <geo>creación Geo</geo>. A excepción de esto, compartirá las demás características con las crestas de piedra.",
         "Al encontrarse en las inmediaciones de una cresta de piedra, el personaje en uso obtendrá el efecto de <strong>unidad lítica</strong>.",
         "Cuando una cresta de piedra resuene, los personajes que se encuentren bajo los efectos de <strong>unidad lítica</strong> causarán una <strong>resonancia empírea</strong> especial que infligirá <geo>Daño Geo en el AdE</geo> equivalente al 25.9% de la Vida Máx. de Zhongli a los enemigos cercanos. Este efecto podrá activarse una vez cada 1.8 s. Cuando la <strong>resonancia empírea</strong> golpee a un enemigo, reducirá sus RES Elementales y RES Física en un 0.25% por cada 1000 pts. de Vida Máx. que tenga Zhongli durante 6 s. Como máximo, podrá reducirse en un 10%."
       ],
-      "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "5": "Mejora la Protección de Escudo de los personajes que se encuentren bajo los efectos de <strong>unidad lítica</strong> en un 25%."
+      "5": "<br/>",
+      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "7": "Mejora la Protección de Escudo de los personajes que se encuentren bajo los efectos de <strong>unidad lítica</strong> en un 25%."
     }
   },
   "constellation1": {

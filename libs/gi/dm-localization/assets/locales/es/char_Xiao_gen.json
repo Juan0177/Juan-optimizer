@@ -146,11 +146,13 @@
   "lockedPassive": {
     "name": "Iluminación: Lazurita",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "1": "El impacto de caída del Ataque Descendente de Xiao inflige un 120% del daño original. Al usar la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, o la Habilidad Definitiva, <strong>Azote de todos los males</strong>, Xiao obtendrá una carga de <strong>pugna emplumada</strong> durante 12 s. Esto podrá acumularse hasta 3 veces. Cuando Xiao golpee a un enemigo con el impacto de caída de un Ataque Descendente de tipo <anemo>Anemo</anemo>, consumirá una carga de <strong>pugna emplumada</strong> e infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 450% de su ATQ. Esto se considerará daño de Ataque Descendente.",
-      "2": "<br/>",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "4": "Al obtener dicho efecto, Xiao recuperará 50 pts. de Energía Elemental. Cada vez que se entre en combate, esto solo podrá activarse una vez."
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Escuchando al viento»</strong>, Xiao se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "El impacto de caída del Ataque Descendente de Xiao inflige un 120% del daño original. Al usar la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, o la Habilidad Definitiva, <strong>Azote de todos los males</strong>, Xiao obtendrá una carga de <strong>pugna emplumada</strong> durante 12 s. Esto podrá acumularse hasta 3 veces. Cuando Xiao golpee a un enemigo con el impacto de caída de un Ataque Descendente de tipo <anemo>Anemo</anemo>, consumirá una carga de <strong>pugna emplumada</strong> e infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 450% de su ATQ. Esto se considerará daño de Ataque Descendente.",
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
+      "6": "Al obtener dicho efecto, Xiao recuperará 50 pts. de Energía Elemental. Cada vez que se entre en combate, esto solo podrá activarse una vez."
     }
   },
   "constellation1": {

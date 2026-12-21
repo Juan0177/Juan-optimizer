@@ -158,7 +158,7 @@
     "upgradedDescription": {
       "0": "<strong>「던져진 영롱」</strong>이 존재하는 동안 파티 내 필드 위에 있는 자신의 캐릭터가 주는 피해가 1% 증가하고, 1초마다 3.5%만큼 추가로 증가한다. 최대 50%까지 증가할 수 있다.",
       "1": "해당 효과가 존재하는 동안 심오하고 영롱한 주사위를 다시 발동 시, 원래 존재하던 효과가 소멸한다",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>작은 화합의 의식</tooltip>: 캐릭터가 대기 상태일 때도 상술한 피해 증가 효과의 60%를 획득한다"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>소합일</tooltip>: 캐릭터가 대기 상태일 때도 상술한 피해 증가 효과의 60%를 획득한다"
     }
   },
   "passive3": {
@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "각성·척옥",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>: 「던져진 영롱」이 협동 공격 시 야란이 「타파」 효과를 보유하고 있는 경우, 「타파」를 소모해 「영롱한 타파의 화살」을 1발 발사하고, 적에게 야란 HP 최대치의 8%에 해당하는 <hydro>물 원소 범위 피해</hydro>를 준다. 해당 피해는 원소폭발 피해로 간주한다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>큰 화합의 의식</strong></tooltip>: 야란이 「타파의 화살」 및 「영롱한 타파의 화살」로 주는 피해가 60% 증가한다"
+      "0": "<strong>「각성 비전록·실 꿰기」</strong> 완료 후, 야란은 <strong>각성·음기운</strong> 캐릭터가 된다.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 「던져진 영롱」이 협동 공격 시 야란이 「타파」 효과를 보유하고 있는 경우, 「타파」를 소모해 「영롱한 타파의 화살」을 1발 발사하고, 적에게 야란 HP 최대치의 8%에 해당하는 <hydro>물 원소 범위 피해</hydro>를 준다. 해당 피해는 원소폭발 피해로 간주한다.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 야란이 「타파의 화살」 및 「영롱한 타파의 화살」로 주는 피해가 60% 증가한다"
     }
   },
   "constellation1": {
@@ -193,7 +195,7 @@
     "upgradedDescription": {
       "0": "<strong>「던져진 영롱」</strong> 협동 공격 시 추가로 물 화살 한 발을 발사해 야란 HP 최대치의 14%에 해당하는 물 원소 피해를 준다.",
       "1": "해당 효과는 1.8초마다 최대 1회 발동된다.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>:",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>:",
       "3": "발사한 물 화살이 강화 특성 <strong>각성·척옥</strong>의 「영롱한 타파의 화살」로 간주된다. 「타파의 화살」과 「영롱한 타파의 화살」이 적에게 피해를 줄 때마다 돌파 특성 <strong>마음 가는 대로</strong>의 피해 증가 효과와 피해 증가 상한이 4% 증가하며, 최대 40%까지 증가한다"
     }
   },
@@ -233,7 +235,7 @@
       "1": "야란의 일반 공격이 특수한 「타파의 화살」 발사로 전환된다. 이 화살은 「타파의 화살」과 비슷한 특성을 지니며 해당 피해는 강공격 피해로 간주되고, 타파의 화살의 156%에 해당하는 피해를 준다.",
       "2": "<br/>",
       "3": "「전략 설계」 상태는 최대 20초 동안 지속되며, 야란이 화살 5발을 발사한 후 사라진다",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>작은 화합의 의식</strong></tooltip>:",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>:",
       "5": "「타파의 화살」 및 「영롱한 타파의 화살」이 주는 치명타 피해가 100% 증가한다"
     }
   }

@@ -138,7 +138,7 @@
     },
     "upgradedDescription": {
       "0": "Quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN da onde d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 200% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 9.000.",
-      "1": " Ogni iterazione di DAN da onde d'urto degli attacchi in picchiata può applicare questo effetto a un solo avversario. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s.",
+      "1": " Ogni iterazione di DAN da onde d'urto degli attacchi in picchiata può applicare questo effetto a un solo avversario. Ciascun personaggio può attivare quest'effetto due volte ogni 0,4 s.",
       "2": "Inoltre, se l'effetto sopracitato si attiva due volte prima che il personaggio attivo completi un attacco in picchiata, Giuncostella consuma un accumulo aggiuntivo di Assistenza adeptica per infliggere DAN da Anemo aggiuntivi."
     }
   },
@@ -152,9 +152,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Riposo tra le nubi",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: aumenta la durata di <strong>Riunione astrale del tramonto</strong> di 4 s.",
+      "0": "Xianyun viene considerata un personaggio con attributo <strong>Illuminato: Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Richiamare le nuvole\"</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: per 30 s dopo aver ottenuto l'effetto, gli attacchi di Giuncostella riducono la RES elementale degli avversari di un 40% per 4,5 s quando li colpiscono. Il tipo di RES ridotta corrisponde al tipo elementale dell'attuale membro attivo del gruppo."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: aumenta la durata di <strong>Riunione astrale del tramonto</strong> di 4 s.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: per 30 s dopo aver ottenuto l'effetto, gli attacchi di Giuncostella riducono la RES elementale degli avversari di un 40% per 4,5 s quando li colpiscono. Il tipo di RES ridotta corrisponde al tipo elementale dell'attuale membro attivo del gruppo."
     }
   },
   "constellation1": {
@@ -177,8 +178,8 @@
     "upgradedDescription": {
       "0": "Dopo aver usato Scala celeste di <strong>Candide nuvole dell'alba</strong>, l'ATT di Xianyun aumenta di un 20% per 15 s.",
       "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'ATT degli altri personaggi Illuminati nel gruppo aumenta di un 50% per questo periodo di tempo.",
-      "2": "Inoltre, l'effetto del talento d'ascensione Rimira l'Adepta nel suo regno riceve un potenziamento: quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN dell'onda d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 400% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 18.000, e può essere applicato a un solo avversario per ogni onda d'urto sprigionata dagli attacchi in picchiata. Ciascun personaggio può attivare quest'effetto una volta ogni 0,4 s.",
-      "3": "Inoltre, se l'effetto sopracitato si attiva due volte prima che il personaggio attivo completi un attacco in picchiata, Giuncostella consuma un accumulo aggiuntivo di Assistenza adeptica per infliggere DAN da Anemo aggiuntivi.",
+      "2": "Inoltre, l'effetto del talento d'ascensione Rimira l'Adepta nel suo regno riceve un potenziamento: quando il Giuncostella creato da <strong>Riunione astrale del tramonto</strong> ha degli accumuli di Assistenza adeptica a disposizione, i DAN dell'onda d'urto degli attacchi in picchiata sferrati dai personaggi attivi vicini aumentano di un 400% dell'ATT di Xianyun. L'aumento di DAN massimo che è possibile ottenere in questo modo è pari a 18.000, e può essere applicato a un solo avversario per ogni onda d'urto sprigionata dagli attacchi in picchiata. Ciascun personaggio può attivare quest'effetto due volte ogni 0,4 s.",
+      "3": "Inoltre, se l'effetto sopracitato si attiva due volte prima che il personaggio attivo completi un attacco in picchiata, Giuncostella consuma un accumulo aggiuntivo di Assistenza adeptica per infliggere <anemo>DAN da Anemo</anemo> aggiuntivi.",
       "4": "Richiede il talento d'ascensione Rimira l'Adepta nel suo regno."
     }
   },

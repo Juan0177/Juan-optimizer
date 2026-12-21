@@ -157,16 +157,16 @@
   "lockedPassive": {
     "name": "Khải Huyền - Thiên Cực",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>:",
-      "1": "Tất cả <strong>Vách Đá</strong> do Zhongli tạo ra được cường hóa:",
-      "2": [
-        "Khi Vách Đá bị kẻ địch phá hủy, sẽ tạo ra <strong>Vách Đá - Diễn Hình</strong> tại chỗ. <strong>Vách Đá - Diễn Hình</strong> không được xem là <geo>tạo vật Nguyên Tố Nham</geo>, ngoài ra có đặc tính giống Vách Đá.",
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Khắc Kỷ</strong>, Zhongli sẽ trở thành nhân vật <strong>Hiển Dương</strong> và <strong>Động Âm</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Tất cả <strong>Vách Đá</strong> do Zhongli tạo ra được cường hóa:",
+      "3": [
+        "Khi Vách Đá bị kẻ địch phá hủy, sẽ tạo ra <strong>Vách Đá - Diễn Hình</strong> tại chỗ. Vách Đá - Diễn Hình không được xem là <geo>tạo vật Nguyên Tố Nham</geo>, ngoài ra có đặc tính giống Vách Đá.",
         "Nhân vật đang trong trận ở gần Vách Đá sẽ nhận được hiệu ứng <strong>Thiên Nham Đồng Tâm</strong>.",
-        "Khi Vách Đá cộng hưởng, nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> sẽ kích hoạt một lần <strong>Cộng Hưởng Thiên Cực</strong> đặc biệt, gây <geo>Sát Thương Phạm Vi Nguyên Tố Nham</geo> bằng 25.9 Giới Hạn HP của Zhongli lên kẻ địch xung quanh, hiệu ứng này mỗi 1.8s kích hoạt tối đa 1 lần. Khi đòn tấn công của <strong>Cộng Hưởng Thiên Cực</strong> trúng kẻ địch, còn giảm kháng từng loại nguyên tố và Kháng Vật Lý của kẻ địch dựa trên Giới Hạn HP của Zhongli, kéo dài 6s, mỗi 1000 điểm Giới Hạn HP sẽ giảm 0.25% các loại kháng nói trên, tối đa giảm 10%."
+        "Khi Vách Đá cộng hưởng, nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> sẽ kích hoạt một lần <strong>Cộng Hưởng Thiên Cực</strong> đặc biệt, gây <geo>Sát Thương Phạm Vi Nguyên Tố Nham</geo> bằng 25.9% Giới Hạn HP của Zhongli lên kẻ địch xung quanh, hiệu ứng này mỗi 1.8s kích hoạt tối đa 1 lần. Khi đòn tấn công của <strong>Cộng Hưởng Thiên Cực</strong> trúng kẻ địch, còn giảm kháng từng loại nguyên tố và Kháng Vật Lý của kẻ địch dựa trên Giới Hạn HP của Zhongli, mỗi 1000 điểm Giới Hạn HP sẽ giảm 0.25% các loại kháng nói trên, tối đa giảm 10%, kéo dài 6s."
       ],
-      "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>:",
-      "5": "Nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> được tăng 25% Hiệu Quả Khiên."
+      "4": "<br/>",
+      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhân vật đang mang hiệu ứng <strong>Thiên Nham Đồng Tâm</strong> được tăng 25% Hiệu Quả Khiên."
     }
   },
   "constellation1": {

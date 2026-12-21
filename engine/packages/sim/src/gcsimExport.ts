@@ -1,0 +1,361 @@
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
+import {
+  parseRotation,
+  type RotationAction,
+  type RotationBlockRef,
+  type RotationMember,
+  type RotationStep,
+} from './parse'
+
+export interface GcsimExport {
+  /** gcsim's action lines: who starts, the first rotation, then the rotation in a loop */
+  script: string
+  /** What gcsim can't say the way the rotation does, played as near as it can */
+  notes: string[]
+}
+
+/** The name gcsim knows a character by: its key in lower case; a Traveler as Aether or Lumine */
+export function gcsimCharacterName(key: CharacterKey, gender: GenderKey = 'F') {
+  return key.startsWith('Traveler')
+    ? `${gender === 'M' ? 'aether' : 'lumine'}${key.slice('Traveler'.length).toLowerCase()}`
+    : key.toLowerCase()
+}
+
+type Stmt =
+  | { kind: 'act'; who: CharacterKey; parts: string[] }
+  | { kind: 'line'; text: string }
+  | { kind: 'if'; cond: string; body: Stmt[]; otherwise: Stmt[] }
+  | { kind: 'while'; cond: string; body: Stmt[] }
+
+type Item = { characterKey: CharacterKey; action: RotationAction }
+
+/** Sword and polearm users gcsim lets charge without a Normal Attack right before */
+const CHARGE_FROM_IDLE = new Set<CharacterKey>(['Skirk', 'Arlecchino', 'Iansan'])
+
+/**
+ * gcsim takes a Charged Attack only right after a Normal Attack for most sword and polearm users
+ * (`NextQueueItemIsValid`; Wriothesley's too); the rotation may charge from idle
+ */
+const chargeNeedsAttack = (key: CharacterKey) =>
+  key === 'Wriothesley' ||
+  (!CHARGE_FROM_IDLE.has(key) &&
+    ['sword', 'polearm'].includes(getCharStat(key).weaponType))
+
+const frames = (seconds: number) => Math.max(1, Math.round(seconds * 60))
+const params = (list: [string, number | undefined][]) => {
+  const set = list.filter(([, v]) => v !== undefined)
+  return set.length ? `[${set.map(([k, v]) => `${k}=${v}`).join(',')}]` : ''
+}
+
+/**
+ * A rotation (and its first rotation, `opener`) in gcsim's action syntax, the way gcsim's import
+ * reads it back: `active` for who starts, the first rotation, then the rotation in `while 1 { … }`.
+ * "E?"/"Q?" become `if .name.skill.ready { … } else { … }` (the fallback after "/"), groups and
+ * blocks the same; waits `wait(frames)`.
+ */
+export function rotationToGcsim({
+  text,
+  opener = '',
+  members,
+  gender,
+}: {
+  text: string
+  opener?: string
+  members: readonly RotationMember[]
+  gender?: GenderKey
+}): GcsimExport {
+  const notes: string[] = []
+  const noted = new Set<string>()
+  const note = (s: string) => {
+    if (noted.has(s)) return
+    noted.add(s)
+    notes.push(s)
+  }
+  const nameOf = (key: CharacterKey) => gcsimCharacterName(key, gender)
+  const shownName = (key: CharacterKey) =>
+    members.find((m) => m.characterKey === key)?.name ?? key
+  const rotation = parseRotation(text, members)
+  const first = opener.trim() ? parseRotation(opener, members) : undefined
+
+  /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line */
+  const actionOf = (
+    key: CharacterKey,
+    a: RotationAction
+  ): { part: string } | { line: string } | undefined => {
+    const who = shownName(key)
+    const moved = a.movement !== undefined ? ([['movement', a.movement]] as [string, number][]) : []
+    switch (a.kind) {
+      case 'normal': {
+        const count = a.count ?? 1
+        const hits = a.from && a.from > 1 ? count - a.from + 1 : count
+        if (hits < 1) return undefined
+        return { part: `attack${params(moved)}${hits > 1 ? `:${hits}` : ''}` }
+      }
+      case 'skill': {
+        const unseal = doomOf.get(a)
+        if (unseal !== undefined) return { part: `skill[unseal=${unseal}]` }
+        if (a.foresight)
+          note(`${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`)
+        if (a.assumeReset)
+          note(`${who}: ${a.text}: played as a Skill used when ready`)
+        return {
+          part: `skill${params([
+            ['hold', a.hold && a.stacks === undefined && !a.short ? 1 : undefined],
+            ['counter', a.stacks],
+            ['short_hold', a.short ? 1 : undefined],
+            ['recast', a.recast ? 1 : undefined],
+            ...moved,
+          ])}`,
+        }
+      }
+      case 'burst':
+        if (a.onlyShort) note(`${who}: ${a.text}: played as a full Burst`)
+        return { part: `burst${params([['man_chai_delay', a.manChaiDelay], ...moved])}` }
+      case 'charged': {
+        if (a.ground) note(`${who}: ${a.text}: gcsim has no ground shot (a plain aimed shot)`)
+        if (getCharStat(key).weaponType === 'bow')
+          return {
+            part: `aim${params([
+              ['bullets', a.bullets],
+              ['weakspot', a.weakspot ? 1 : undefined],
+              ...moved,
+            ])}`,
+          }
+        return {
+          part: `charge${params([
+            ['hold', a.spins ? a.spins * 45 : undefined],
+            ['final', a.final ? 1 : undefined],
+            ['beams', a.beams],
+            ['early_cancel', a.cancel ? 1 : undefined],
+            ...moved,
+          ])}`,
+        }
+      }
+      case 'plunge': {
+        if (!a.height) note(`${who}: ${a.text}: written as a high plunge`)
+        return {
+          part: `${a.height === 'low' ? 'low' : 'high'}_plunge${params([
+            ['collision', a.collision],
+            ['short', a.short ? 1 : undefined],
+            ['man_chai_delay', a.manChaiDelay],
+          ])}`,
+        }
+      }
+      case 'dash':
+        return { part: `dash${params([['pickup_droplets', a.pickup]])}` }
+      case 'jump':
+        return { part: 'jump' }
+      case 'swap':
+        return { part: 'swap' }
+      case 'wait': {
+        if (a.shard) {
+          note(`${who}: ${a.text}: picking up a shard is left out`)
+          return undefined
+        }
+        if (a.outOfRange)
+          note(`${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`)
+        const f = frames(a.count ?? 0)
+        return a.walk || a.outOfRange
+          ? { part: `walk[f=${f}]` }
+          : { line: `wait(${f});` }
+      }
+    }
+  }
+
+  /**
+   * Anastasya's Palestar Edict: Doom, the Skill she taps after her Burst on a visit that began
+   * with her held Skill (Honor): kqmsim plays it as `skill[unseal=N]`, N the party place of the
+   * member it unseals (a plain skill is her first Skill again, on its cooldown). Dooms unseal the
+   * others in party order, up to the three of them.
+   */
+  const doomOf = new Map<RotationAction, number>()
+  const unsealed = members
+    .map((m, i) => ({ key: m.characterKey, place: i + 1 }))
+    .filter((m) => m.key !== 'Anastasya')
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'Anastasya') continue
+    let honor = false
+    let burst = false
+    let dooms = 0
+    for (const a of step.actions) {
+      if (a.kind === 'skill' && a.hold && !burst) honor = true
+      else if (a.kind === 'burst' && honor) burst = true
+      else if (a.kind === 'skill' && !a.hold && burst && dooms < unsealed.length)
+        doomOf.set(a, unsealed[dooms++].place)
+    }
+  }
+  /** An action played for certain (its "?" dropped inside its if), its Doom kept */
+  const plain = (a: RotationAction): RotationAction => {
+    const copy = { ...a, optional: false }
+    const unseal = doomOf.get(a)
+    if (unseal !== undefined) doomOf.set(copy, unseal)
+    return copy
+  }
+
+  const flat = (steps: readonly RotationStep[]): Item[] =>
+    steps.flatMap((s) =>
+      s.actions.map((action) => ({ characterKey: s.characterKey, action }))
+    )
+  const ready = (key: CharacterKey, a: RotationAction) =>
+    `.${nameOf(key)}.${a.kind === 'burst' ? 'burst' : 'skill'}.ready`
+
+  /** Plain actions into `out`, one line per member while it stays on the field */
+  const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
+    const got = actionOf(key, a)
+    if (!got) return
+    if ('line' in got) {
+      out.push({ kind: 'line', text: got.line })
+      return
+    }
+    const last = out[out.length - 1]
+    const own = last?.kind === 'act' && last.who === key ? last : undefined
+    const parts = [got.part]
+    if (
+      a.kind === 'charged' &&
+      chargeNeedsAttack(key) &&
+      !own?.parts[own.parts.length - 1]?.startsWith('attack')
+    ) {
+      note(
+        `${shownName(key)}: ${a.text}: gcsim needs a Normal Attack right before it, so one is added`
+      )
+      parts.unshift('attack')
+    }
+    if (own) own.parts.push(...parts)
+    else out.push({ kind: 'act', who: key, parts })
+  }
+  const putAll = (out: Stmt[], key: CharacterKey, list: RotationAction[]) => {
+    for (const a of list) put(out, key, a)
+  }
+
+  const build = (items: Item[]): Stmt[] => {
+    const root: Stmt[] = []
+    // (the blocks open now, outermost first, each with the list its branch writes into)
+    const open: { ref: RotationBlockRef; stmt: Stmt; into: Stmt[] }[] = []
+    const gateOf = (id: number) => {
+      const gate = items.find((i) => i.action.blockLead === id)
+      return gate && ready(gate.characterKey, gate.action)
+    }
+    const here = () => (open.length ? open[open.length - 1].into : root)
+    for (let i = 0; i < items.length; i++) {
+      const { characterKey: key, action: a } = items[i]
+      const path = a.blocks ?? []
+      // (close what this action is not in, then open what it is)
+      let keep = 0
+      while (
+        keep < open.length &&
+        keep < path.length &&
+        open[keep].ref.id === path[keep].id
+      )
+        keep++
+      while (open.length > keep) open.pop()
+      for (let d = 0; d < path.length; d++) {
+        const ref = path[d]
+        const top = open[d]
+        if (top && top.ref.id === ref.id) {
+          if (top.ref.branch !== ref.branch && top.stmt.kind === 'if') {
+            top.ref = ref
+            top.into = top.stmt.otherwise
+          }
+          continue
+        }
+        const cond = ref.condText ?? gateOf(ref.id) ?? '1'
+        const parent = d ? open[d - 1].into : root
+        const stmt: Stmt = ref.loop
+          ? { kind: 'while', cond, body: [] }
+          : { kind: 'if', cond, body: [], otherwise: [] }
+        parent.push(stmt)
+        open.push({
+          ref,
+          stmt,
+          into:
+            stmt.kind === 'while'
+              ? stmt.body
+              : ref.branch === 'then'
+                ? stmt.body
+                : stmt.otherwise,
+        })
+      }
+      const out = here()
+      // (a block's gate is ready inside its own block)
+      if (a.blockLead !== undefined) {
+        put(out, key, plain(a))
+        continue
+      }
+      if (a.group !== undefined) {
+        const rest: Item[] = []
+        while (items[i + 1]?.action.inGroup === a.group) rest.push(items[++i])
+        const body: Stmt[] = []
+        put(body, key, plain(a))
+        for (const r of rest) put(body, r.characterKey, r.action)
+        if (!a.optional) out.push(...body)
+        else {
+          const otherwise: Stmt[] = []
+          putAll(otherwise, key, a.otherwise ?? [])
+          out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+        }
+        continue
+      }
+      if (a.optional) {
+        const body: Stmt[] = []
+        put(body, key, plain(a))
+        const otherwise: Stmt[] = []
+        putAll(otherwise, key, a.otherwise ?? [])
+        out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+        continue
+      }
+      put(out, key, a)
+    }
+    return root
+  }
+
+  const write = (list: Stmt[], depth: number): string[] => {
+    const pad = '  '.repeat(depth)
+    return list.flatMap((s): string[] => {
+      switch (s.kind) {
+        case 'act':
+          return [`${pad}${nameOf(s.who)} ${s.parts.join(', ')};`]
+        case 'line':
+          return [`${pad}${s.text}`]
+        case 'while':
+          return [
+            `${pad}while ${s.cond} {`,
+            ...write(s.body, depth + 1),
+            `${pad}}`,
+          ]
+        case 'if':
+          return [
+            `${pad}if ${s.cond} {`,
+            ...write(s.body, depth + 1),
+            ...(s.otherwise.length
+              ? [`${pad}} else {`, ...write(s.otherwise, depth + 1)]
+              : []),
+            `${pad}}`,
+          ]
+      }
+    })
+  }
+
+  const loop = build(flat(rotation.steps))
+  // (the swap back to the member the rotation loops to: not one on the field, or starting it)
+  const starts = rotation.steps[0]?.characterKey
+  const ends = [...rotation.steps].reverse().find((s) => s.actions.length)
+    ?.characterKey
+  if (
+    rotation.loopsTo &&
+    rotation.loopsTo !== starts &&
+    rotation.loopsTo !== ends
+  )
+    loop.push({ kind: 'act', who: rotation.loopsTo, parts: ['swap'] })
+  const before = first ? build(flat(first.steps)) : []
+  const active = first?.steps[0]?.characterKey ?? starts
+  if (!active) return { script: '', notes }
+  const lines = [
+    `active ${nameOf(active)};`,
+    ...write(before, 0),
+    'while 1 {',
+    ...write(loop, 1),
+    '}',
+  ]
+  return { script: lines.join('\n'), notes }
+}

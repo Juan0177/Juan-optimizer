@@ -8,7 +8,7 @@
     "fields": {
       "normal": {
         "0": "<strong>Normal Saldırı</strong>",
-        "1": "Buzdan dövülmüş weiqi taşlarını kullanarak önündeki düşmanlara <cryo>Buz Hasarı</cryo> veren en fazla 3 saldırı yapar."
+        "1": "Buzdan dövülmüş Weiqi taşlarını kullanarak önündeki düşmanlara <cryo>Buz Hasarı</cryo> veren en fazla 3 saldırı yapar."
       },
       "charged": {
         "0": "<strong>Yüklü Saldırı</strong>",
@@ -49,10 +49,10 @@
     },
     "skillParams": {
       "0": "Beceri Hasarı",
-      "1": "Canlandırma Hasarı",
+      "1": "Ele Geçirme Hasarı",
       "2": "Siyah Taş Hasar Bonusu",
-      "3": "Aktif Karakter Beyaz Taş Düşürme Aralığı",
-      "4": "Alan Dışı Karakter Beyaz Taş Düşürme Aralığı",
+      "3": "Beyaz Taş Düşürme Aralığı (Savaş Alanında)",
+      "4": "Beyaz Taş Düşürme Aralığı (Alan Dışında)",
       "5": "Süre",
       "6": "BS",
       "7": "",
@@ -107,7 +107,7 @@
         "Kritik Oranı %4 artar.",
         "Enerji Yüklemesi %4 artar."
       ],
-      "2": "3 türün her biri en fazla 4 kademeye kadar birikebilir. 4 kademeye ulaşan bir güçlendirme <strong>Beyaz Taş</strong> bırakıldığında elde edilemez."
+      "2": "3 türün her biri en fazla 4 kademeye kadar birikebilir. En yüksek kademeye ulaşan bir güçlendirme <strong>Beyaz Taş</strong> bırakıldığında elde edilemez."
     }
   },
   "passive2": {
@@ -125,7 +125,7 @@
   "lockedPassive": {
     "name": "Aydınlanma: Öğüt",
     "description": {
-      "0": "\"Aydınlanma Günlükleri: Karşılaşma Aramak\" tamamlandıktan sonra Qingping bir <strong>Derin Yin</strong> karakteri olarak kabul edilir.",
+      "0": "Qingping, <strong>Aydınlanma Günlükleri: Dengini Aramak</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
       "3": "<br/>",
@@ -169,7 +169,7 @@
     "name": "Hakikatler ve Uydurmalar",
     "description": {
       "0": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneği gelişir: Tüm güçlendirmeler artık orijinal etkilerinin %150'si kadar etki gösterir.",
-      "1": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneğinin açılmış olması gerekir."
+      "1": "Hassas Öngörü Yükseltme Yeteneğinin açılmış olması gerekir."
     }
   }
 }

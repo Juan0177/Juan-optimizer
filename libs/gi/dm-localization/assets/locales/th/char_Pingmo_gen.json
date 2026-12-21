@@ -58,9 +58,9 @@
       "0": "ความเสียหายสกิล",
       "1": "ระยะเวลาของพื้นที่แดนนิรมิต",
       "2": "เพิ่มความเสียหายโจมตีปกติ/ชาร์จโจมตี/โจมตีพุ่งลงจากอากาศ",
-      "3": "ความเสียหายของสกิลธาตุและท่าไม้ตายขณะอยู่นอกสนามเพิ่มขึ้น",
+      "3": "ความเสียหายของสกิลธาตุหรือท่าไม้ตายขณะอยู่นอกสนามเพิ่มขึ้น",
       "4": "พลังโจมตีสูงสุดที่ Cleansing ใช้",
-      "5": "ระยะเวลาของ Transfixing Truth Creation",
+      "5": "ช่วงเวลาการเกิดปฐมสุญตา",
       "6": "คูลดาวน์",
       "7": "",
       "8": "",
@@ -90,10 +90,10 @@
     },
     "skillParams": {
       "0": "ความเสียหายสกิล",
-      "1": "ความเสียหายที่เกิดขึ้นขณะอยู่ในสนามประเภท 1",
-      "2": "ความเสียหายที่เกิดขึ้นขณะอยู่นอกสนามประเภท 2",
-      "3": "ความเสียหายที่เกิดจากทิวทัศน์ของ Pingmo ประเภท 3",
-      "4": "ช่วงเวลาการเกิดทิวทัศน์พิณใต้ร่มไม้",
+      "1": "ความเสียหายของปทุมในสระ",
+      "2": "ความเสียหายของศาลากลางเขา",
+      "3": "ความเสียหายของพิณใต้ร่มไม้",
+      "4": "ช่วงเวลาการเกิดพิณใต้ร่มไม้",
       "5": "คูลดาวน์",
       "6": "พลังงานธาตุ",
       "7": "",
@@ -134,10 +134,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Baneward",
     "description": {
-      "0": "หลังจากสำเร็จเควสต์ \"บันทึกไขศาสตร์ลับ - ไล่ตามคลื่น\" แล้ว Pingmo จะถูกนับว่าเป็นตัวละคร<strong>วิถีหยาง</strong>และ<strong>วิถีหยิน</strong>ในเวลาเดียวกัน",
+      "0": "หลังจากสำเร็จเควสต์ \"บันทึกไขศาสตร์ลับ: ไล่ตามคลื่น\" แล้ว Pingmo จะถูกนับว่าเป็นตัวละคร<strong>วิถีหยาง</strong>และ<strong>วิถีหยิน</strong>ในเวลาเดียวกัน",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>พิธีประสานย่อย</tooltip></strong>: เมื่อ Pingmo ได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะมอบ <strong>Cleansing</strong> ในจำนวนชั้นที่เท่ากันให้แก่ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมด้วย",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>พิธีประสานใหญ่</tooltip></strong>: พลังโจมตีของ Pingmo และตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะเพิ่มขึ้น 30%"
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>สมจารีต</tooltip></strong>: เมื่อ Pingmo ได้รับ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะมอบ <strong>Cleansing</strong> ในจำนวนชั้นที่เท่ากันให้แก่ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมด้วย",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>มหาสมจารีต</tooltip></strong>: พลังโจมตีของ Pingmo และตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะเพิ่มขึ้น 30%"
     }
   },
   "constellation1": {
@@ -152,7 +152,7 @@
     "name": "In Deep Contemplation to Cross the Stars",
     "description": {
       "0": "เอฟเฟกต์เพิ่มความเสียหายของ <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> จะเปลี่ยนเป็น 150% ของค่าเดิม",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: เมื่อ Pingmo ได้รับ <strong>Cleansing</strong> ก็จะมอบ <strong>Cleansing</strong> จำนวนชั้นที่เท่ากันให้แก่ตัวละครอื่นทั้งหมดในทีม (ไม่ใช่แค่ตัวละครไขศาสตร์ลับเท่านั้น) ด้วยเช่นกัน"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: เมื่อ Pingmo ได้รับ <strong>Cleansing</strong> ก็จะมอบ <strong>Cleansing</strong> จำนวนชั้นที่เท่ากันให้แก่ตัวละครอื่นทั้งหมดในทีม (ไม่ใช่แค่ตัวละครไขศาสตร์ลับเท่านั้น) ด้วยเช่นกัน"
     }
   },
   "constellation3": {

@@ -214,10 +214,11 @@
   "lockedPassive": {
     "name": "Enlightenment: Lazuli",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG. After using his Elemental Skill <strong>Lemniscatic Wind Cycling</strong> or Elemental Burst <strong>Bane of All Evil</strong>, Xiao will obtain 1 <strong>Feathered Fight</strong> stack for 12s. Mas 3 stacks. When the ground impact of Xiao's <anemo>Anemo DMG</anemo>-dealing Plunging Attacks hits an opponent, 1 <strong>Feathered Fight</strong> stack will be consumed to additionally deal 450% ATK as <anemo>AoE Anemo DMG</anemo>. This DMG is considerd DMG dealt by a Plunging Attack.",
+      "0": "Xiao will count as an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Listening to the Wind.\"</strong>",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>:",
-      "3": "Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG. After using his Elemental Skill <strong>Lemniscatic Wind Cycling</strong> or Elemental Burst <strong>Bane of All Evil</strong>, Xiao will obtain 1 <strong>Feathered Fight</strong> stack for 12s. Max 3 stacks. When the ground impact of Xiao's <anemo>Anemo DMG</anemo>-dealing Plunging Attacks hits an opponent, 1 <strong>Feathered Fight</strong> stack will be consumed to additionally deal 450% ATK as <anemo>AoE Anemo DMG</anemo>. This DMG is considered DMG dealt by a Plunging Attack.",
+      "3": "<br/>",
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state."
     }
   },
   "constellation1": {

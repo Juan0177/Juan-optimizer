@@ -45,14 +45,14 @@
   "skill": {
     "name": "Trục Lộc Hợp Chiến",
     "description": {
-      "0": "Khắc lên mặt đất mười chính đường vân ngang dọc, gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>, đồng thời hoạch định vùng lân cận là <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>."
+      "0": "Khắc lên mặt đất mười chín đường vân ngang dọc, gây <cryo>Sát Thương Phạm Vi Nguyên Tố Băng</cryo>, đồng thời hoạch định vùng lân cận là <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip>.<tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "Sát Thương Kỹ Năng",
-      "1": "Sát Thương Đề Khí",
+      "1": "Sát Thương Ăn Quân",
       "2": "Tăng sát thương quân đen",
-      "3": "Khoảng cách nhân vật trong sân đặt quân trắng",
-      "4": "Khoảng cách nhân vật ngoài sân đặt quân trắng",
+      "3": "Khoảng cách đặt quân trắng (trên sân)",
+      "4": "Khoảng cách đặt quân trắng (ngoài sân)",
       "5": "Thời Gian Kéo Dài",
       "6": "CD",
       "7": "",
@@ -107,13 +107,13 @@
         "Tỷ Lệ Bạo Kích tăng 4%.",
         "Hiệu Quả Nạp Nguyên Tố tăng 4%."
       ],
-      "2": "Mỗi loại hiệu quả buff kể trên tối đa cộng dồn 4 tầng. Mỗi lần đặt <strong>Quân Trắng</strong>, sẽ không nhận hiệu quả buff đã cộng dồn đủ 4 tầng."
+      "2": "Mỗi loại hiệu quả buff kể trên tối đa cộng dồn 4 tầng. Mỗi lần đặt <strong>Quân Trắng</strong>, sẽ không nhận hiệu quả buff đã cộng dồn đến giới hạn."
     }
   },
   "passive2": {
     "name": "Đánh Mạnh",
     "description": {
-      "0": "Sau khi thi triển Kỹ Năng Nộ <strong>Thế Cánh Phượng</strong>, lần sau kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> sẽ tăng sát thương gây ra bởi đòn tấn công này đến mức tương đương 444% Tấn Công của Qingping."
+      "0": "Sau khi thi triển Kỹ Năng Nộ <strong>Thế Cánh Phượng</strong>, lần sau kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> sẽ tăng sát thương gây ra bởi đòn tấn công này với mức tăng tương đương 444% Tấn Công của Qingping."
     }
   },
   "passive3": {
@@ -169,7 +169,7 @@
     "name": "Hư Thực",
     "description": {
       "0": "Thiên Phú Đột Phá <strong>Biết Rõ</strong> sẽ được cường hóa: Tất cả hiệu quả buff sẽ chuyển thành 150% mức gốc.",
-      "1": "Cần mở khóa Thiên Phú Đột Phá <strong>Biết Rõ</strong>."
+      "1": "Cần mở khóa Thiên Phú Đột Phá Biết Rõ."
     }
   }
 }

@@ -171,9 +171,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Giadomante",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Dado raffinato esegue un attacco coordinato mentre Yelan è nello stato di Squarcio, viene scoccata contro un avversario una Freccia squarciante raffinata e lo Squarcio di Yelan viene consumato. Questa freccia infligge <hydro>DAN da Hydro ad area</hydro> pari a un 8% dei PS max di Yelan e tali DAN sono considerati DAN da Tripudio elementale.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "2": "I DAN inflitti da Freccia squarciante e Freccia squarciante raffinata aumentano di un 60%."
+      "0": "Yelan viene considerata un personaggio con attributo <strong>Illuminato: Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Infilare l'ago\"</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Dado raffinato esegue un attacco coordinato mentre Yelan è nello stato di Squarcio, viene scoccata contro un avversario una Freccia squarciante raffinata e lo Squarcio di Yelan viene consumato. Questa Freccia infligge <hydro>DAN da Hydro ad area</hydro> pari a un 8% dei PS max di Yelan e tali DAN sono considerati DAN da Tripudio elementale.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: i DAN inflitti da Freccia squarciante e Freccia squarciante raffinata aumentano di un 60%."
     }
   },
   "constellation1": {

@@ -45,14 +45,14 @@
   "skill": {
     "name": "Battle for the Throne",
     "description": {
-      "0": "สลักลายตารางสิบเก้าเส้นลงบนพื้น สร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> และกำหนดพื้นที่โดยรอบให้เป็น<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip>"
+      "0": "สลักลายตารางสิบเก้าเส้นลงบนพื้น สร้าง<cryo>ความเสียหายน้ำแข็งวงกว้าง</cryo> และกำหนดพื้นที่โดยรอบให้เป็น<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>กระดานหมาก</strong></tooltip><tooltip ns=tooltips_gen baseKey18=11440001 values=[]></tooltip><tooltip ns=tooltips_gen baseKey18=11440002 values=[]></tooltip>"
     },
     "skillParams": {
       "0": "ความเสียหายสกิล",
-      "1": "ความเสียหาย Invigorate",
+      "1": "ความเสียหายจับกิน",
       "2": "โบนัสความเสียหายของหมากดำ",
-      "3": "ช่วงเวลาวางหมากขาวของตัวละครในสนาม",
-      "4": "ช่วงเวลาวางหมากขาวของตัวละครนอกสนาม",
+      "3": "ช่วงเวลาวางหมากขาว (บนสนาม)",
+      "4": "ช่วงเวลาวางหมากขาว (นอกสนาม)",
       "5": "ระยะเวลาต่อเนื่อง",
       "6": "คูลดาวน์",
       "7": "",
@@ -107,13 +107,13 @@
         " อัตราคริเพิ่มขึ้น 4%;",
         " ประสิทธิภาพการฟื้นฟูพลังงานธาตุเพิ่มขึ้น 4%"
       ],
-      "2": "เอฟเฟกต์บัฟทั้ง 3 ชนิดข้างต้น แต่ละชนิดซ้อนทับได้มากสุด 4 ชั้น; ทุกครั้งที่วาง<strong>หมากขาว</strong> จะไม่ได้รับเอฟเฟกต์บัฟที่ซ้อนทับครบ 4 ชั้นแล้ว"
+      "2": "เอฟเฟกต์บัฟทั้ง 3 ชนิดข้างต้น แต่ละชนิดซ้อนทับได้มากสุด 4 ชั้น; ทุกครั้งที่วาง<strong>หมากขาว</strong> จะไม่ได้รับเอฟเฟกต์บัฟที่ซ้อนทับจนถึงขีดจำกัดแล้ว"
     }
   },
   "passive2": {
     "name": "Wake-Up Call",
     "description": {
-      "0": "หลังจากใช้ท่าไม้ตาย <strong>Phoenix-Wing Formation</strong> เมื่อทำให้เกิดเอฟเฟกต์ <strong>จับกิน</strong> ของ <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> ในครั้งถัดไป จะเพิ่มความเสียหายที่เกิดจากการโจมตีในครั้งนี้ โดยจะเพิ่มขึ้นจนเท่ากับ 444% ของพลังโจมตีของ Qingping"
+      "0": "หลังจากใช้ท่าไม้ตาย <strong>Phoenix-Wing Formation</strong> เมื่อทำให้เกิดเอฟเฟกต์ <strong>จับกิน</strong> ของ <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>หมากขาว</strong></tooltip> ในครั้งถัดไป จะเพิ่มความเสียหายที่เกิดจากการโจมตีในครั้งนี้ โดยค่าที่เพิ่มขึ้นจะเท่ากับ 444% ของพลังโจมตีของ Qingping"
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "Enlightenment: Counsel",
     "description": {
-      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ - เสาะหาหมาก\"</strong> แล้ว Qingping จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยิน</strong>",
+      "0": "หลังจากสำเร็จ <strong>\"บันทึกไขศาสตร์ลับ: เสาะหาหมาก\"</strong> แล้ว Qingping จะกลายเป็นตัวละคร<strong>ไขศาสตร์ลับ - วิถีหยิน</strong>",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>พิธีประสานย่อย</strong></tooltip>: การซ้อนทับสูงสุดของเอฟเฟกต์แต่ละชนิดจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> เพิ่มขึ้นเป็น 6 ชั้น",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>สมจารีต</strong></tooltip>: การซ้อนทับสูงสุดของเอฟเฟกต์แต่ละชนิดจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> เพิ่มขึ้นเป็น 6 ชั้น",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>พิธีประสานใหญ่</strong></tooltip>: ในช่วงเวลาต่อเนื่อง ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะได้รับเอฟเฟกต์บัฟ 75% ของเอฟเฟกต์บัฟจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ที่ Qingping มี"
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>มหาสมจารีต</strong></tooltip>: ในช่วงเวลาต่อเนื่อง ตัวละครไขศาสตร์ลับอื่นทั้งหมดในทีมจะได้รับเอฟเฟกต์ 75% ของเอฟเฟกต์บัฟจากพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ที่ Qingping มี"
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     "name": "Facts and Fabrications",
     "description": {
       "0": "พรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ได้รับการเสริมพลัง: เอฟเฟกต์บัฟทั้งหมดเปลี่ยนเป็น 150% ของเอฟเฟกต์เดิม",
-      "1": "จำเป็นต้องปลดล็อกพรสวรรค์เพิ่มเติม <strong>Subtle Foresight</strong> ก่อน"
+      "1": "จำเป็นต้องปลดล็อกพรสวรรค์เพิ่มเติม \"Subtle Foresight\" ก่อน"
     }
   }
 }

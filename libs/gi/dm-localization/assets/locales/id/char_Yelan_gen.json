@@ -170,8 +170,10 @@
   "lockedPassive": {
     "name": "Enlightenment: Jadecaster",
     "description": {
-      "0": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Exquisite Throw melancarkan serangan terkoordinasi, jika Yelan memiliki efek Breakthrough, efek ini akan dikonsumsi dan Yelan akan menembakkan 1 Exquisite Breakthrough Barb ke arah musuh untuk mengakibatkan <hydro>Hydro DMG Area</hydro> sebesar 8% Max HP Yelan. DMG ini dianggap sebagai DMG Elemental Burst.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG yang diakibatkan Breakthrough Barb dan Exquisite Breakthrough Barb meningkat 60%."
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menguntai Benang</strong>, Yelan akan menjadi Karakter <strong>Tercerahkan: Profound Yin</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Exquisite Throw melancarkan serangan terkoordinasi, jika Yelan memiliki efek Breakthrough, efek ini akan dikonsumsi dan Yelan akan menembakkan satu Exquisite Breakthrough Barb ke arah musuh untuk mengakibatkan <hydro>Hydro DMG Area</hydro> sebesar 8% Max HP Yelan. DMG ini dianggap sebagai DMG Elemental Burst.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: DMG yang diakibatkan Breakthrough Barb dan Exquisite Breakthrough Barb meningkat 60%."
     }
   },
   "constellation1": {
