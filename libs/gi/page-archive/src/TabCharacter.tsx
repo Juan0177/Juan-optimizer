@@ -5,10 +5,7 @@ import type { SortConfigs } from '@genshin-optimizer/common/util'
 import { handleMultiSelect, sortFunction } from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import {
-  allCharacterKeys,
-  allWeaponTypeKeys,
-} from '@genshin-optimizer/gi/consts'
+import { allWeaponTypeKeys } from '@genshin-optimizer/gi/consts'
 import type {
   ArchiveCharacterOption,
   ICachedCharacter,
@@ -17,7 +14,11 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { i18n } from '@genshin-optimizer/gi/i18n'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import { CharacterName, iconAsset } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterName,
+  iconAsset,
+  selectableCharacterKeys,
+} from '@genshin-optimizer/gi/ui'
 import SearchIcon from '@mui/icons-material/Search'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import type { Palette } from '@mui/material'
@@ -64,7 +65,7 @@ export default function TabCharacter() {
     [database, character]
   )
   const charKeys = useMemo(() => {
-    return allCharacterKeys.filter((cKey) => {
+    return selectableCharacterKeys.filter((cKey) => {
       const { rarity, weaponType } = getCharStat(cKey)
       if (!character.rarity.includes(rarity as (typeof rarties)[number]))
         return false

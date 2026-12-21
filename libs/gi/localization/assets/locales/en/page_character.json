@@ -29,6 +29,40 @@
     "unequipArts": "Unequip all artifacts"
   },
   "characterName": "Character Name",
+  "picker": {
+    "search": "Search by name, nation, element or weapon",
+    "shortSearch": "Name, element or weapon",
+    "clearSearch": "Clear search",
+    "element": "Element",
+    "nation": "Nation",
+    "allNations": "All nations",
+    "release": "Release version",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Other"
+    },
+    "favorite": "Favorite {{name}}",
+    "favorites": "Favorites",
+    "rarity": "{{count}}-star",
+    "clear": "Clear filters",
+    "added": "Already added",
+    "noResults": "No characters found",
+    "reset": "Clear search and filters",
+    "selectTeam": "Select characters",
+    "pickTeam": "Pick team",
+    "count_one": "{{count}} character",
+    "count_other": "{{count}} characters"
+  },
   "teammate": "Teammate {{count}}",
   "multiTarget": {
     "title": "Multi-Optimization Target Config",
@@ -136,6 +170,9 @@
     "add": "Add by hand"
   },
   "multiSelect": {
+    "remove": "Remove {{name}} from slot {{slot}}",
+    "first": "Slot 1 starts on field.",
+    "full": "Remove a pick to replace it.",
     "count_one": "{{count}} of 4 characters picked",
     "count_other": "{{count}} of 4 characters picked",
     "hint": "Pick in team order. The first character is the one on the field.",
