@@ -88,50 +88,50 @@ interface ZhongliState {
   steles: { src: number; expiry: number }[]
   /** The latest stele's snapshot: every stele's ticks use it (gcsim's steleSnapshot) */
   snap?: { t: number; onField: CharacterKey }
-  /** Accord: Empyrean Resonance's 1.8 s cooldown ends */
-  empyreanReady: number
-  /** Enlightened C6 (Accord): Splendorous Heavens is held, and the frame it can be gained again */
-  splendorous: boolean
+  /** Accord: Empyrean Resonance's 1.8 s cooldown ends, for each active character */
+  empyreanReady: Map<CharacterKey, number>
+  /** Enlightened C6 (Accord): who holds Splendorous Heavens, and the frame it can be gained again */
+  splendorous: Set<CharacterKey>
   splendorousReady: number
 }
 
 /**
- * Enlightenment: Empyrean (game text; no reference sim yet). With Accord (Zhongli alone is both a
- * Radiant Yang and a Profound Yin character) the active character near a stele has Lithic Unity,
- * taken as always (every stele is near): a stele's resonance (its tick) plays Empyrean Resonance
- * on that frame, at most once every 1.8 s, and its hits lower every RES for 6 s
+ * Enlightenment: Empyrean (game files 7.3.51; no reference sim yet). With Accord (Zhongli alone is
+ * both a Radiant Yang and a Profound Yin character) the active character near a stele has Lithic
+ * Unity, taken as always (every stele is near): a stele's resonance (its tick) plays Empyrean
+ * Resonance 0.1 s later, at most once every 1.8 s for each active character, and its hits lower
+ * every RES for 6 s
  */
+const EMPYREAN_DELAY = 6
 const EMPYREAN_CD = 108
 const EMPYREAN_SHRED = 360
 /** Enlightened C6: Splendorous Heavens, gained on a resonance once every 3.8 s */
 const SPLENDOROUS_CD = 228
-
-/** A stele's own hits and Empyrean Resonance: not the character hitting */
-const STELE_PATHS = new Set([
-  'skill.stele',
-  'skill.resonance',
-  'lockedPassive.empyreanDmg',
-])
+const SPEAR_DELAY = 27
 
 const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
 
 /** A stele's resonance, with Accord: Empyrean Resonance and (C6) Splendorous Heavens */
-function empyrean(c: SimContext, s: ZhongliState, own: number) {
+function empyrean(c: SimContext, s: ZhongliState) {
   if (!accord(c)) return
-  if (c.now >= s.empyreanReady) {
-    s.empyreanReady = c.now + EMPYREAN_CD
-    c.hit(0, {
-      characterKey: 'Zhongli',
-      path: ['lockedPassive', 'empyreanDmg'],
-      tag: 'skill',
-      element: 'geo',
-      applies: true,
-      icd: 'skill',
-      blunt: true,
-      label: 'Empyrean Resonance',
+  const active = c.onField
+  const cons = c.constellation('Zhongli')
+  if (c.now >= (s.empyreanReady.get(active) ?? 0)) {
+    s.empyreanReady.set(active, c.now + EMPYREAN_CD)
+    c.at(EMPYREAN_DELAY, (c2) => {
       // C1: 130% while two steles reach the character (both taken as near)
-      ...(c.constellation('Zhongli') >= 1 &&
-        own >= 2 && {
+      const two =
+        cons >= 1 && s.steles.filter((x) => x.expiry > c2.now).length >= 2
+      c2.hit(0, {
+        characterKey: 'Zhongli',
+        path: ['lockedPassive', 'empyreanDmg'],
+        tag: 'skill',
+        element: 'geo',
+        icd: 'none',
+        blunt: true,
+        poiseDamage: 30,
+        label: 'Empyrean Resonance',
+        ...(two && {
           states: [
             {
               owner: 'Zhongli' as const,
@@ -140,14 +140,16 @@ function empyrean(c: SimContext, s: ZhongliState, own: number) {
             },
           ],
         }),
-    })
-    c.buff('Zhongli', ['Zhongli', 'empyreanHit'], 'on', 0, EMPYREAN_SHRED, {
-      hitlag: 'enemy',
+      })
+      c2.buff('Zhongli', ['Zhongli', 'empyreanHit'], 'on', 0, EMPYREAN_SHRED, {
+        hitlag: 'enemy',
+      })
     })
   }
-  if (c.constellation('Zhongli') >= 6 && c.now >= s.splendorousReady) {
+  if (cons >= 6 && c.now >= s.splendorousReady) {
     s.splendorousReady = c.now + SPLENDOROUS_CD
-    s.splendorous = true
+    // (after the tick's own hits)
+    c.at(0, () => s.splendorous.add(active))
   }
 }
 
@@ -223,7 +225,7 @@ function steleTick(s: ZhongliState, src: number): (c: SimContext) => void {
         label: k === 0 ? 'Stone Stele (tick)' : 'Stone Stele (resonance)',
         ...(s.snap ? { statSnapshots: snapshotStats(s.snap) } : {}),
       })
-    empyrean(c, s, own)
+    empyrean(c, s)
     steleParticles(c, s)
     c.at(120, steleTick(s, src))
   }
@@ -236,34 +238,31 @@ export const kit = defineKit({
   init: (): ZhongliState => ({
     steles: [],
     particles: new Map(),
-    empyreanReady: -1,
-    splendorous: false,
+    empyreanReady: new Map(),
+    splendorous: new Set(),
     splendorousReady: -1,
   }),
   // Enlightened C1: one more Skill charge
   charges: (cons): Record<string, number> =>
     betaKits && cons >= 1 ? { skill: 2 } : {},
-  // Enlightened C6 (Accord): the active character's next hit spends Splendorous Heavens for a stone
-  // spear (59% of his Max HP, AoE Geo), taken to land on that hit's frame
+  // Enlightened C6 (Accord): Splendorous Heavens stays with its holder until their next hit, off the
+  // field too (Zhongli's steles count), which calls a stone spear: 59% of Zhongli's Max HP, AoE Geo
   onHit(ctx, s: ZhongliState, hit) {
     if (
-      !s.splendorous ||
-      hit.characterKey !== hit.onField ||
+      !s.splendorous.has(hit.characterKey) ||
       hit.path[0].startsWith('_') ||
       hit.path[0] === 'reaction' ||
-      hit.tag === 'other' ||
-      (hit.characterKey === 'Zhongli' && STELE_PATHS.has(hit.path.join('.')))
+      hit.tag === 'other'
     )
       return
-    s.splendorous = false
-    ctx.hit(0, {
+    s.splendorous.delete(hit.characterKey)
+    ctx.hit(SPEAR_DELAY, {
       characterKey: 'Zhongli',
       path: ['constellation6', 'spearDmg'],
       tag: 'other',
       element: 'geo',
-      applies: true,
       icd: 'none',
-      blunt: true,
+      poiseDamage: 75,
       label: 'Splendorous Heavens (C6)',
     })
   },

@@ -6,28 +6,33 @@ import { defineKit } from '../types'
 import {
   GCSIM,
   type NormalHit,
+  type NormalWatcher,
+  newNormalWatcher,
   normalString,
   particleMarker,
   templateJump,
   warnHeldPress,
+  watchAction,
 } from './common'
 
 /*
- * 7.4 beta kit (gachabase beta_7.3.50): no reference sim has it yet. Frames are Shenhe's from gcsim
+ * 7.4 beta kit (gachabase beta_7.3.51): no reference sim has it yet. Frames are Shenhe's from gcsim
  * (https://github.com/genshinsim/gcsim, AGPLv3, internal/characters/shenhe: a Liyue 5★ polearm
  * support, lady body), with Lohen's three-hit N3 (kqmsim) for her N3 and Escoffier's low plunge
- * (gcsim). The Enigma rules follow the beta text (CHS); what it leaves open is assumed here:
- * - a realm (Skill or Burst) lasts the Skill's 20 s and follows the active character (always in
- *   range); the Skill makes its first Enigma as it appears, then one every interval, and at most
- *   one waits to manifest (ENIGMA_CAP); a Skill recast restarts the timer, the Burst keeps it
- * - Arbored Zithersong: its own Enigma every 3.4 s from the Burst (the first one interval in)
- * - a manifestation lands one frame after the hit that triggered it (that hit takes none of its
- *   effects), applies 1U Hydro; Enigma hits never trigger a Mountain Pavilion
+ * (gcsim). The rest follows the game files:
+ * - a realm (from the Skill's or the Burst's hit) lasts 20 s and follows the active character
+ *   (always in range): its first Enigma comes 18 frames in, then one every interval; a recast
+ *   extends it and its timers go on. An Enigma waits 10 s to manifest, past the realm's end too
+ * - Lake Lotus: the active character starts a Normal Attack (the trigger of Yelan's Burst) or lands
+ *   a Normal, Charged or Plunging hit; Mountain Pavilion: a member's Skill or Burst hit, the
+ *   sceneries' own DMG included; Arbored Zithersong: its own Enigma every 3.4 s of the Epiphany
+ *   realm, landing 45 frames later
+ * - a manifestation lands one frame after its trigger (assumed), and Cleansing, A4, C1, C4 and C6
+ *   count from it, for its own hit too; so do the Burst's, from its hit
  * - Cleansing: each gain refreshes the 20 s of the member's stacks; one stack per hit (one target)
- * Element applications and particles follow the game's attack data: her Skill's and Burst's own
- * hits apply 1U with no ICD and each drop her 5 particles, one drop per 12 s between them; the
- * Vista triggers and the Enigma manifestations (no DMG) share one gadget group, one application
- * per 1.5 s (Pingmo_GadgetAttack)
+ * - her Skill's and Burst's own hits apply 1U Hydro with no ICD and each drop her 5 particles, one
+ *   drop per 12 s between them; the sceneries share one gadget group, one application per 1.5 s
+ *   (Pingmo_GadgetAttack)
  */
 
 const p = allStats.char.skillParam.Pingmo
@@ -41,17 +46,18 @@ const PANORAMA = sec(p.passive2[1][0])
 const C4_DURATION = sec(p.constellation4[1])
 const C6_CRIT = sec(p.constellation6[1])
 const C6_WINDOW = sec(p.constellation6[3])
-// from the texts (no params): trigger CDs, A1, A4's window, Cleansing, C1, C6's hit count
+// from the texts (no params): trigger CDs, A1, the 6 s of A4 and C1, Cleansing, C6's hit count
 const LOTUS_CD = 3
 const PAVILION_CD = 4
 const A1_STEP = 0.4
 const A1_MAX = 2
-const A4_WINDOW = sec(6)
+const SCENERY = sec(6)
 const CLEANSING = sec(20)
 const CLEANSING_MAX = 5
-const C1_DURATION = sec(6)
 const C6_HITS = 7
-const ENIGMA_CAP = 1
+const FIRST_ENIGMA = 18
+const ENIGMA_LIFE = sec(10)
+const ZITHER_DELAY = 45
 const MANIFEST_DELAY = 1
 const PARTICLE_CD = sec(12)
 const SKILL_HIT = 4
@@ -106,8 +112,12 @@ const VISTA: Record<Scenery, { path: string; label: string }> = {
   pavilion: { path: 'pavilionDmg', label: 'Mountain Pavilion' },
   zither: { path: 'zitherDmg', label: 'Arbored Zithersong' },
 }
-const VISTA_PATHS = new Set(Object.values(VISTA).map((v) => v.path))
+const SCENERIES = Object.keys(VISTA) as Scenery[]
 const ACTIVE_TAGS: readonly HitTag[] = ['normal', 'charged', 'plunge']
+
+interface Realm {
+  end: number
+}
 
 interface State {
   /** Who gains Cleansing with Pingmo (Accord: Enlightened members; C2: everyone) */
@@ -116,17 +126,15 @@ interface State {
   /** A1 timings, in frames */
   enigmaEvery: number
   zitherEvery: number
-  lotusCd: number
-  pavilionCd: number
-  realmEnd: number
-  epiphanyEnd: number
-  enigmaToken: number
-  zitherToken: number
-  enigmas: number
-  lotusReady: number
-  pavilionReady: number
-  last: Record<Scenery, number>
-  c1Until: Record<Scenery, number>
+  cd: Record<'lotus' | 'pavilion', number>
+  realm: Realm
+  epiphany: Realm
+  /** The waiting Enigmas: when each one disappears */
+  enigmas: number[]
+  ready: Record<'lotus' | 'pavilion', number>
+  watch: NormalWatcher
+  /** Until when each scenery counts for A4 and C1 */
+  sceneries: Record<Scenery, number>
   c6Until: number
   c6Left: number
   particleReady: number
@@ -147,88 +155,96 @@ function gain(c: SimContext, s: State, n: number) {
     s.cleansing.set(m, own)
   }
   if (c.constellation('Pingmo') >= 6)
-    c.buff('Pingmo', ['Pingmo', 'c6Cleansing'], 'on', MANIFEST_DELAY, C6_CRIT)
+    c.buff('Pingmo', ['Pingmo', 'c6Cleansing'], 'on', 0, C6_CRIT)
 }
 
 function syncC1(c: SimContext, s: State) {
-  const n = Object.values(s.c1Until).filter((t) => t > c.now).length
+  const n = SCENERIES.filter((type) => c.now < s.sceneries[type]).length
   c.state('Pingmo', ['Pingmo', 'c1Atk'], n ? `${n}` : '')
 }
 
+/** These sceneries manifest now: A4 with all three in the last 6 s, C1's stack for each */
+function countSceneries(c: SimContext, s: State, types: readonly Scenery[]) {
+  for (const type of types) s.sceneries[type] = c.now + SCENERY
+  if (SCENERIES.every((type) => c.now < s.sceneries[type]))
+    c.buff('Pingmo', ['Pingmo', 'a4Panorama'], 'on', 0, PANORAMA)
+  if (c.constellation('Pingmo') >= 1) {
+    syncC1(c, s)
+    c.at(SCENERY, (c2) => syncC1(c2, s))
+  }
+}
+
 function manifest(c: SimContext, s: State, type: Scenery) {
-  const t = c.now
-  const cons = c.constellation('Pingmo')
-  s.last[type] = t
-  gain(c, s, 1)
-  if (t < s.epiphanyEnd)
-    c.hit(MANIFEST_DELAY, {
-      characterKey: 'Pingmo',
-      path: ['burst', VISTA[type].path],
-      tag: 'burst',
-      element: 'hydro',
-      applies: true,
-      icd: 'gadget',
-      icdGroup: 'PingmoGadgetAttack',
-      label: VISTA[type].label,
-    })
-  else
-    c.hit(MANIFEST_DELAY, {
-      characterKey: 'Pingmo',
-      path: ['skill', 'dmg'],
-      tag: 'other',
-      element: 'hydro',
-      applies: true,
-      icd: 'gadget',
-      icdGroup: 'PingmoGadgetAttack',
-      damage: false,
-      label: `${VISTA[type].label} (Hydro)`,
-    })
-  if (Object.values(s.last).every((at) => t - at <= A4_WINDOW))
-    c.buff('Pingmo', ['Pingmo', 'a4Panorama'], 'on', MANIFEST_DELAY, PANORAMA)
-  if (cons >= 4)
-    c.buff(
-      'Pingmo',
-      ['Pingmo', 'c4Manifest'],
-      'on',
-      MANIFEST_DELAY,
-      C4_DURATION
-    )
-  if (cons >= 1) {
-    s.c1Until[type] = t + MANIFEST_DELAY + C1_DURATION
-    c.at(MANIFEST_DELAY, (c2) => syncC1(c2, s))
-    c.at(MANIFEST_DELAY + C1_DURATION, (c2) => syncC1(c2, s))
-  }
+  c.at(MANIFEST_DELAY, (c2) => {
+    gain(c2, s, 1)
+    countSceneries(c2, s, [type])
+    if (c2.constellation('Pingmo') >= 4)
+      c2.buff('Pingmo', ['Pingmo', 'c4Manifest'], 'on', 0, C4_DURATION)
+  })
+  const damage = type === 'zither' || c.now < s.epiphany.end
+  c.hit(MANIFEST_DELAY, {
+    characterKey: 'Pingmo',
+    element: 'hydro',
+    applies: true,
+    icd: 'gadget',
+    icdGroup: 'PingmoGadgetAttack',
+    ...(damage
+      ? {
+          path: ['burst', VISTA[type].path],
+          tag: 'burst',
+          label: VISTA[type].label,
+        }
+      : {
+          path: ['skill', 'dmg'],
+          tag: 'other',
+          damage: false,
+          label: `${VISTA[type].label} (Hydro)`,
+        }),
+  })
 }
 
-function startEnigmas(c: SimContext, s: State) {
-  const token = ++s.enigmaToken
-  s.enigmas = ENIGMA_CAP
-  const tick = (c2: SimContext) => {
-    if (token !== s.enigmaToken || c2.now >= s.realmEnd) return
-    s.enigmas = Math.min(ENIGMA_CAP, s.enigmas + 1)
-    c2.at(s.enigmaEvery, tick)
-  }
-  c.at(s.enigmaEvery, tick)
+/** An Enigma waiting manifests (the oldest first), unless this scenery is on cooldown */
+function trigger(c: SimContext, s: State, type: 'lotus' | 'pavilion') {
+  s.enigmas = s.enigmas.filter((until) => c.now < until)
+  if (c.now < s.ready[type] || !s.enigmas.length) return
+  s.enigmas.shift()
+  s.ready[type] = c.now + s.cd[type]
+  manifest(c, s, type)
 }
 
-function startZithers(c: SimContext, s: State) {
-  const token = ++s.zitherToken
-  const tick = (c2: SimContext) => {
-    if (token !== s.zitherToken || c2.now >= s.epiphanyEnd) return
-    manifest(c2, s, 'zither')
-    c2.at(s.zitherEvery, tick)
+/** Opens a realm running `tick` every `every` frames, or extends the one standing */
+function openRealm(
+  c: SimContext,
+  standing: Realm,
+  first: number,
+  every: number,
+  tick: (c: SimContext) => void
+): Realm {
+  if (c.now < standing.end) {
+    standing.end = c.now + REALM
+    return standing
   }
-  c.at(s.zitherEvery, tick)
+  const realm = { end: c.now + REALM }
+  const run = (c2: SimContext) => {
+    if (c2.now >= realm.end) return
+    tick(c2)
+    c2.at(every, run)
+  }
+  c.at(first, run)
+  return realm
 }
 
-function openRealm(c: SimContext, s: State, epiphany: boolean) {
-  const fresh = c.now >= s.realmEnd
-  s.realmEnd = c.now + REALM
-  if (epiphany) {
-    s.epiphanyEnd = c.now + REALM
-    startZithers(c, s)
-  }
-  if (fresh || !epiphany) startEnigmas(c, s)
+function openCreation(c: SimContext, s: State) {
+  s.realm = openRealm(c, s.realm, FIRST_ENIGMA, s.enigmaEvery, (c2) =>
+    s.enigmas.push(c2.now + ENIGMA_LIFE)
+  )
+}
+
+function openEpiphany(c: SimContext, s: State) {
+  openCreation(c, s)
+  s.epiphany = openRealm(c, s.epiphany, s.zitherEvery, s.zitherEvery, (c2) =>
+    c2.at(ZITHER_DELAY - MANIFEST_DELAY, (c3) => manifest(c3, s, 'zither'))
+  )
 }
 
 function dropParticles(c: SimContext, s: State, label: string) {
@@ -262,21 +278,13 @@ export const kit = defineKit({
     cleansing: new Map(),
     enigmaEvery: sec(ENIGMA_INTERVAL),
     zitherEvery: sec(ZITHER_INTERVAL),
-    lotusCd: sec(LOTUS_CD),
-    pavilionCd: sec(PAVILION_CD),
-    realmEnd: -1,
-    epiphanyEnd: -1,
-    enigmaToken: 0,
-    zitherToken: 0,
-    enigmas: 0,
-    lotusReady: 0,
-    pavilionReady: 0,
-    last: {
-      lotus: Number.NEGATIVE_INFINITY,
-      pavilion: Number.NEGATIVE_INFINITY,
-      zither: Number.NEGATIVE_INFINITY,
-    },
-    c1Until: { lotus: -1, pavilion: -1, zither: -1 },
+    cd: { lotus: sec(LOTUS_CD), pavilion: sec(PAVILION_CD) },
+    realm: { end: -1 },
+    epiphany: { end: -1 },
+    enigmas: [],
+    ready: { lotus: 0, pavilion: 0 },
+    watch: newNormalWatcher(),
+    sceneries: { lotus: -1, pavilion: -1, zither: -1 },
     c6Until: -1,
     c6Left: 0,
     particleReady: Number.NEGATIVE_INFINITY,
@@ -293,10 +301,25 @@ export const kit = defineKit({
     const red = A1_STEP * Math.min(A1_MAX, liyue)
     s.enigmaEvery = sec(ENIGMA_INTERVAL - red)
     s.zitherEvery = sec(ZITHER_INTERVAL - red)
-    s.lotusCd = sec(LOTUS_CD - red)
-    s.pavilionCd = sec(PAVILION_CD - red)
+    s.cd = { lotus: sec(LOTUS_CD - red), pavilion: sec(PAVILION_CD - red) }
     ctx.note(
-      'Pingmo: beta kit without a reference sim: Shenhe’s frames, Enigma timings from the game text (at most one Enigma waits to manifest; realms 20 s).'
+      'Pingmo: beta kit without a reference sim: Shenhe’s frames, Enigma timings from the game files (realms last 20 s; an Enigma waits up to 10 s to manifest).'
+    )
+  },
+  onPartyAction(ctx, s: State, actor, action, frames, normalStarts) {
+    watchAction(
+      ctx,
+      s.watch,
+      action,
+      frames,
+      {
+        delay: ctx.normalAnimationDelay(actor, 'yelan'),
+        clock: 'Pingmo',
+        active: (c) => c.now < s.realm.end + ENIGMA_LIFE,
+        fire: (c) => trigger(c, s, 'lotus'),
+        icd: 60,
+      },
+      normalStarts
     )
   },
   act(ctx, s: State, action, previous) {
@@ -362,7 +385,7 @@ export const kit = defineKit({
       case 'skill':
         warnHeldPress(ctx, 'Pingmo', action, 'Sanctifying Strains')
         ctx.at(SKILL_HIT, (c2) => {
-          openRealm(c2, s, false)
+          openCreation(c2, s)
           dropParticles(c2, s, 'Sanctifying Strains')
         })
         ctx.hit(SKILL_HIT, {
@@ -386,15 +409,14 @@ export const kit = defineKit({
           },
         }
       case 'burst':
-        // A4: the Burst counts as all three sceneries manifested
-        s.last = { lotus: ctx.now, pavilion: ctx.now, zither: ctx.now }
-        ctx.buff('Pingmo', ['Pingmo', 'a4Panorama'], 'on', 0, PANORAMA)
-        if (cons >= 6) {
-          s.c6Until = ctx.now + C6_WINDOW
-          s.c6Left = C6_HITS
-        }
         ctx.at(BURST_HIT, (c2) => {
-          openRealm(c2, s, true)
+          gain(c2, s, 3)
+          countSceneries(c2, s, SCENERIES)
+          openEpiphany(c2, s)
+          if (cons >= 6) {
+            s.c6Until = c2.now + C6_WINDOW
+            s.c6Left = C6_HITS
+          }
           dropParticles(c2, s, 'Threefold Heart-Strings')
         })
         ctx.hit(BURST_HIT, {
@@ -405,7 +427,6 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Threefold Heart-Strings',
         })
-        ctx.at(BURST_HIT, (c2) => gain(c2, s, 3))
         return {
           cooldown: { key: 'burst', frames: BURST_CD },
           frames: 100,
@@ -433,23 +454,10 @@ export const kit = defineKit({
     hit.states = [...(hit.states ?? []), cond('cleansing', 'on')]
   },
   onHit(ctx, s: State, hit: SimHit) {
-    if (hit.path[0].startsWith('_') || ctx.now >= s.realmEnd) return
-    if (
-      hit.characterKey === 'Pingmo' &&
-      hit.path[0] === 'burst' &&
-      VISTA_PATHS.has(hit.path[1])
-    )
-      return
-    if (hit.characterKey === hit.onField && ACTIVE_TAGS.includes(hit.tag)) {
-      if (ctx.now < s.lotusReady || s.enigmas <= 0) return
-      s.lotusReady = ctx.now + s.lotusCd
-      s.enigmas--
-      manifest(ctx, s, 'lotus')
-    } else if (hit.tag === 'skill' || hit.tag === 'burst') {
-      if (ctx.now < s.pavilionReady || s.enigmas <= 0) return
-      s.pavilionReady = ctx.now + s.pavilionCd
-      s.enigmas--
-      manifest(ctx, s, 'pavilion')
-    }
+    if (hit.path[0].startsWith('_')) return
+    if (hit.characterKey === hit.onField && ACTIVE_TAGS.includes(hit.tag))
+      trigger(ctx, s, 'lotus')
+    else if (hit.tag === 'skill' || hit.tag === 'burst')
+      trigger(ctx, s, 'pavilion')
   },
 })

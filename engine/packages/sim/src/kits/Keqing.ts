@@ -69,13 +69,13 @@ interface KeqingState {
 }
 
 /**
- * Enlightenment: Jademorn and the Enlightened constellations (game text; no reference sim yet).
+ * Enlightenment: Jademorn and the Enlightened constellations (game files; no reference sim yet).
  * Thunderbrand lasts 10 s on the enemy: with Accord the Lightning Stiletto's hit applies it, and
  * Starward Sword's final strike (C2: its first strike too) spends a Sublime Starslash on a
  * Thunderbranded enemy (keeping the Thunderbrand), else applies it; with Accord a Charged Attack's
- * first hit dispels it for a Sublime Starslash. Each Sublime Starslash is taken to land on the
- * triggering hit's frame. C1: +15% Electro DMG for 10 s on applying it; C4: an off-field member's
- * hit on it gives the sheet's 10 s window.
+ * first hit dispels it for a Sublime Starslash. Each Sublime Starslash lands on the triggering
+ * hit's frame and has an ICD of its own. C1: +15% Electro DMG for 10 s on applying it; C4: an
+ * off-field member's hit on it gives the sheet's 10 s window.
  */
 const THUNDERBRAND = 600
 const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
@@ -95,7 +95,7 @@ function starslash(ctx: SimContext) {
     tag: 'skill',
     element: 'electro',
     applies: true,
-    icd: 'none',
+    icd: 'KeqingMarkExplode',
     label: 'Sublime Starslash',
   })
 }

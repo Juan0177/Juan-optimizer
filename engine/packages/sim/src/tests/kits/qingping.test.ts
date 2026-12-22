@@ -28,6 +28,11 @@ const stateWindows = (sim: SimulationResult, cond: string) =>
 const run = (text: string, members: CharacterKey[], cons: Cons = 0) =>
   play(text, members, { cons })
 const A1_CONDS = ['a1DmgStacks', 'a1CritRateStacks', 'a1EnerRechStacks']
+/** The White Stones' frames (each one adds a Subtle Foresight stack, 12 at most) */
+const stones = (sim: SimulationResult) =>
+  A1_CONDS.flatMap((c) => stateWindows(sim, c).map(([start]) => start)).sort(
+    (a, b) => a - b
+  )
 /** Subtle Foresight's most stacks of each buff on the board, and the most White Stones averaged */
 const foresight = (sim: SimulationResult) => {
   const most = (c: string) =>
@@ -44,24 +49,27 @@ describe('Qingping', () => {
     const [board1, board2] = hitsOf(sim, 'Qingping', 'skill.dmg').map(
       (h) => h.t
     )
-    // the stones: her normal hits on a board, 90 frames apart at least
-    const stones: number[] = []
-    for (const h of hitsOf(sim, 'Qingping').filter((h) => h.tag === 'normal')) {
+    // the stones: her normal hits (and Captures) on a board, 90 frames apart at least
+    const dropped: number[] = []
+    for (const h of hitsOf(sim, 'Qingping').filter(
+      (h) => h.tag === 'normal' || h.label.startsWith('Capture')
+    )) {
       const board = h.t >= board2 ? board2 : board1
       if (h.t >= board + 900) continue
-      const last = stones.filter((t) => t >= board).at(-1)
-      if (last === undefined || h.t >= last + 90) stones.push(h.t)
+      const last = dropped.filter((t) => t >= board).at(-1)
+      if (last === undefined || h.t >= last + 90) dropped.push(h.t)
     }
-    const onBoard1 = stones.filter((t) => t < board2)
+    expect(stones(sim)).toEqual(dropped)
+    const onBoard1 = dropped.filter((t) => t < board2)
     const caps = captures(sim)
     expect(caps.map((h) => h.t)).toEqual(
       [onBoard1[3], ...(onBoard1[7] !== undefined ? [onBoard1[7]] : [])].map(
-        (t) => t + 20
+        (t) => t + 12
       )
     )
     expect(caps[0].path).toEqual(['skill', 'captureBlackDmg'])
     // (the second board's stones start from none: no Capture in its first 3 normal strings)
-    expect(caps.every((h) => h.t < board2 + 20)).toBe(true)
+    expect(caps.every((h) => h.t < board2 + 12)).toBe(true)
   })
 
   it('off-field members drop White Stones on their own 1 s cooldown', () => {
@@ -71,16 +79,50 @@ describe('Qingping', () => {
     const oz = hitsOf(sim, 'Fischl', 'skill.ozDmg').map((h) => h.t)
     const caps = captures(sim)
     expect(caps.length).toBe(1)
-    expect(caps[0].t).toBe(oz[5] + 20)
+    expect(caps[0].t).toBe(oz[5] + 12)
   })
 
-  it('her Burst drops 4 White Stones (Lv. 10) on the board, its hit one more, and the next Capture is Wake-Up Call', () => {
+  it('a Capture drops a White Stone as any other hit of hers, on the same cooldowns', () => {
+    // (hers on the field: only Oz has hit since the board, so the active cooldown is ready)
+    const field = run('Fischl E -> Qingping E W600', ['Qingping', 'Fischl'])
+    const [cap] = captures(field)
+    expect(stones(field)).toContain(cap.t)
+    // (her own hit completed it 12 frames before: the cooldown still runs)
+    const own = run('Qingping E N3 N3 N3 N3', ['Qingping'])
+    expect(captures(own).length).toBeGreaterThan(0)
+    for (const { t } of captures(own)) expect(stones(own)).not.toContain(t)
+  })
+
+  it('her Burst drops its White Stones from its start, one every 0.1 s, while a board stands', () => {
     const sim = run('Qingping E Q', ['Qingping'])
+    const start = sim.actions.find((a) => a.text === 'Q')!.start
+    // (the 5th is the Burst's own hit, on the active cooldown)
+    expect(stones(sim)).toEqual([0, 6, 12, 18, 24].map((d) => start + d))
+    expect(captures(sim)[0].t).toBe(start + 18 + 12)
+    // (no board, or one that starts after them: none)
+    expect(stones(run('Qingping Q', ['Qingping']))).toEqual([])
+    const late = run('Qingping Q E N1', ['Qingping'])
+    expect(captures(late)).toEqual([])
+  })
+
+  it('Wake-Up Call and the C2 stack go to the Capture that lands, one completed just before the Burst too', () => {
+    // (C1's stones every 3 s complete a Capture 12 s into the board, 5 frames before the Burst)
+    const sim = run('Qingping E W12.13 Q', ['Qingping'], 2)
+    const board = hitsOf(sim, 'Qingping', 'skill.dmg')[0].t
+    const start = sim.actions.find((a) => a.text === 'Q')!.start
+    expect(start).toBe(board + 725)
     const caps = captures(sim)
-    expect(caps.length).toBe(1)
-    expect(caps[0].path).toEqual(['passive2', 'captureBlackDmg'])
-    // (5 White Stones, one Subtle Foresight stack each in turn: DMG, CRIT Rate, ER, DMG, CRIT Rate)
-    expect(foresight(sim)).toEqual({ dmg: 2, crit: 2, er: 1, avg: 0 })
+    // (3 of the Burst's stones and the first Capture's own complete the second)
+    expect(caps.map((h) => [h.t, h.path.join('.')])).toEqual([
+      [board + 732, 'passive2.captureBlackDmg'],
+      [start + 12 + 12, 'skill.captureDmg'],
+    ])
+    expect(
+      stateWindows(sim, 'c2Stacks').map(([from, , value]) => [from, value])
+    ).toEqual([
+      [caps[0].t, '1'],
+      [caps[1].t, '2'],
+    ])
   })
 
   it('Subtle Foresight grants its buffs in turn, at most 4 of each (6 with Accord), until the board ends', () => {

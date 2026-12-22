@@ -64,45 +64,58 @@ interface ChongyunState {
   c4Ready: number
   /** Accord: the coordinated Spirit Blades' 3 s cooldown ends */
   bladeReady: number
+  /** His hits call them until this frame of his clock (each of the field's ticks on him) */
+  bladeUntil: number
 }
 
 /**
- * Enlightenment: Overbalanced (game text; no reference sim yet): with Accord (and A4, taken as
+ * Enlightenment: Overbalanced (game files; no reference sim yet): with Accord (and A4, taken as
  * unlocked) his normal and charged hits in the field call Spirit Blades for 40% of Layered Frost's
- * DMG once every 3 s, taken to land on the triggering hit's frame; Grand Accord's Skill DMG and
+ * DMG once every 3 s, 0.7 s after the hit, with A4's Cryo RES cut; Grand Accord's Skill DMG and
  * C6's CRIT DMG are the sheet's windows
  */
 const BLADE_CD = 180
+const BLADE_DELAY = 42
 const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
 
-/** A1's attack speed and C2's cooldown cut last 2.1 s, not the infusion's duration (game files) */
+/**
+ * A1's attack speed, C2's cooldown cut and the Spirit Blades' trigger last 2.1 s from each of the
+ * field's ticks, not the infusion's duration (game files)
+ */
 const FIELD_MODIFIER_FRAMES = 126
 
-function infuseField(ctx: SimContext, member: CharacterKey, duration: number) {
+function infuseField(ctx: SimContext, s: ChongyunState, member: CharacterKey) {
+  if (member === 'Chongyun')
+    s.bladeUntil = ctx.characterFrame('Chongyun') + FIELD_MODIFIER_FRAMES
   if (ctx.constellation('Chongyun') >= 2)
     ctx.modifyCooldown('Chongyun', -0.15, FIELD_MODIFIER_FRAMES, member)
   if (
     !['sword', 'claymore', 'polearm'].includes(getCharStat(member).weaponType)
   )
     return
-  ctx.infuse('cryo', 0, duration, member)
+  ctx.infuse('cryo', 0, s.linger, member)
   ctx.modifyAttackSpeed('Chongyun', 0.08, FIELD_MODIFIER_FRAMES, member)
-  ctx.buff('Chongyun', ['Chongyun', 'skill'], 'activeInArea', 0, duration, {
+  ctx.buff('Chongyun', ['Chongyun', 'skill'], 'activeInArea', 0, s.linger, {
     recipient: member,
     hitlag: 'recipient',
   })
 }
 
-/** Layered Frost's A4 blade (on the field's expiry), with its Cryo RES -10% for 8 s */
-const a4Blade = (c: SimContext, snapshot?: ChongyunState['snapshot']) => {
+/** A spirit blade's hit, then A4's Cryo RES -10% for 8 s */
+const spiritBlade = (
+  c: SimContext,
+  path: string[],
+  label: string,
+  snapshot?: ChongyunState['snapshot']
+) => {
   c.hit(0, {
-    path: ['passive2', 'dmg'],
+    path,
     tag: 'skill',
     element: 'cryo',
     applies: true,
     durability: 25,
     icd: 'none',
-    label: 'Spirit Blade (A4, field expiry)',
+    label,
     blunt: true,
     poiseDamage: 100,
     states: [
@@ -118,6 +131,15 @@ const a4Blade = (c: SimContext, snapshot?: ChongyunState['snapshot']) => {
   })
   c.buff('Chongyun', ['Chongyun', 'asc4'], 'hit', 0, 480, { hitlag: 'enemy' })
 }
+
+/** Layered Frost's A4 blade (on the field's expiry) */
+const a4Blade = (c: SimContext, snapshot?: ChongyunState['snapshot']) =>
+  spiritBlade(
+    c,
+    ['passive2', 'dmg'],
+    'Spirit Blade (A4, field expiry)',
+    snapshot
+  )
 
 /** Enlightened C6 (Accord): +60% CRIT DMG for 12 s from his Skill or Burst */
 function c6Cast(ctx: SimContext) {
@@ -137,6 +159,7 @@ export const kit = defineKit({
     enemyHit: false,
     c4Ready: -1,
     bladeReady: -1,
+    bladeUntil: -1,
   }),
   // C4: his hits on a Cryo-affected enemy restore 1 Energy (the game text; the reference 2), once
   // per 2 s, while he is on the field; checked after the hit applied its own Cryo (kqmsim's callback)
@@ -144,21 +167,18 @@ export const kit = defineKit({
     if (
       hit.characterKey === 'Chongyun' &&
       (hit.tag === 'normal' || hit.tag === 'charged') &&
-      ctx.now >= s.fieldStart &&
-      ctx.now < s.fieldEnd &&
+      ctx.characterFrame('Chongyun') < s.bladeUntil &&
       ctx.now >= s.bladeReady &&
       accord(ctx)
     ) {
       s.bladeReady = ctx.now + BLADE_CD
-      ctx.hit(0, {
-        path: ['lockedPassive', 'bladeDmg'],
-        tag: 'skill',
-        element: 'cryo',
-        applies: true,
-        icd: 'none',
-        blunt: true,
-        label: 'Spirit Blade (Enlightenment)',
-      })
+      ctx.at(BLADE_DELAY, (c) =>
+        spiritBlade(
+          c,
+          ['lockedPassive', 'bladeDmg'],
+          'Spirit Blade (Enlightenment)'
+        )
+      )
     }
     if (
       hit.characterKey !== 'Chongyun' ||
@@ -224,8 +244,7 @@ export const kit = defineKit({
     )
   },
   onPartySwap(ctx, s: ChongyunState, _from, to) {
-    if (ctx.now >= s.fieldStart && ctx.now < s.fieldEnd)
-      infuseField(ctx, to, s.linger)
+    if (ctx.now >= s.fieldStart && ctx.now < s.fieldEnd) infuseField(ctx, s, to)
   },
   act(ctx, s: ChongyunState, action, previous) {
     switch (action.kind) {
@@ -304,7 +323,7 @@ export const kit = defineKit({
         c6Cast(ctx)
         for (let delay = 36; delay <= 636; delay += 60)
           ctx.at(delay, (at) => {
-            if (s.src === src) infuseField(at, at.onField, s.linger)
+            if (s.src === src) infuseField(at, s, at.onField)
           })
         ctx.hit(36, {
           path: ['_marker', 'hitlag'],

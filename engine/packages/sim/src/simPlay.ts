@@ -64,7 +64,6 @@ export function createSimPlay(
     playerSkill: SimulationRequest['playerSkill']
   }
 ) {
-  const grandAccord = createGrandAccord(members)
   const {
     addWindow,
     cooldownFrames,
@@ -83,6 +82,7 @@ export function createSimPlay(
     windows,
   } = timeline
   const { actionReadyAt, ctxAt, gearFx, geoTeam, refreshGeoResonance } = core
+  const grandAccord = createGrandAccord(members, kits, states)
   // (a player's input after its earliest frame: `playerSkill`)
   const pressLate = (frames: number) => {
     if (frames > 0) runUntil((live.now += frames), true)
@@ -625,7 +625,6 @@ export function createSimPlay(
       list[i + 1] ?? (alternative ? alternative.next : after)
     const ctxNow = ctxAt(live.now, characterKey)
     gearFx.onAction(ctxNow, characterKey, action, result.normalStarts)
-    grandAccord.onCast(ctxNow, characterKey, action.kind)
     const notifyParty = (f: number, sf: number) => {
       for (const m of members)
         kits[m]?.onPartyAction?.(
@@ -642,6 +641,7 @@ export function createSimPlay(
       result.frames,
       ...Object.values(result.framesInto ?? {}).filter((n) => n !== undefined)
     )
+    grandAccord.onCast(ctxNow, characterKey, action.kind, earliestCancel)
     const minCancel = Math.min(
       earliestCancel,
       result.walkFrames ?? Number.POSITIVE_INFINITY

@@ -1039,6 +1039,12 @@ describe('Yanfei Enlightened (7.4 beta text)', () => {
   it('Accord: reaching the most seals gives Sealed Verdict to the next Charged Attack only', () => {
     const sim = play('Yanfei E CA N1 CA W2', ['Yanfei', 'Xianyun'])
     expect(verdicts(sim)).toEqual(['3:on', '1:'])
+    // (A4's Blazing Eye with its Charged Attack: game files)
+    expect(
+      sim.hits
+        .filter((h) => h.path[0] === 'passive2')
+        .map((h) => h.states?.find((s) => s.path[1] === 'sealedVerdict')?.value)
+    ).toEqual(['on', ''])
     // no Profound Yin character: no Accord, no state
     expect(verdicts(play('Yanfei E CA W2', ['Yanfei', 'Xingqiu']))).toEqual([
       '3:-',
