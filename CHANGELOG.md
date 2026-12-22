@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.110.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.110.0) (2026-12-23)
+
+### Improved
+
+- The weapon, artifact set and constellation pictures in KQM's Share menu have a cleaner look without the yellow tint: the character's element colour marks the 100% option and what better ones add to it.
+- Weapon and artifact set pictures show percentages to one decimal, so close options are easy to tell apart, and options short on Energy Recharge are grouped under one heading.
+
 ## [v1.109.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.109.0) (2026-12-22)
 
 ### New
