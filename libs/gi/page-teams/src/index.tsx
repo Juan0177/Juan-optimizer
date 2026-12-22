@@ -16,7 +16,7 @@ import {
   useInfScroll,
   useTitle,
 } from '@genshin-optimizer/common/ui'
-import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
+import { filterFunction } from '@genshin-optimizer/common/util'
 import type { TeamSortKey } from '@genshin-optimizer/gi/db'
 import {
   teamSortKeys,
@@ -65,7 +65,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { teamFilterConfigs, teamSortConfigs, teamSortMap } from './TeamSort'
+import { sortTeamIds, teamFilterConfigs } from './TeamSort'
 
 const numToShowMap = { xs: 6, sm: 12, md: 18, lg: 24, xl: 24 }
 
@@ -181,20 +181,17 @@ export default function PageTeams() {
   const totalTeamNum = visibleBaseIds.length
   const filteredTeamIds = useMemo(
     () =>
-      visibleBaseIds
-        .filter(
+      sortTeamIds(
+        database,
+        visibleBaseIds.filter(
           filterFunction(
             { charKeys, name: deferredSearchTerm },
             teamFilterConfigs(database)
           )
-        )
-        .sort((k1, k2) => {
-          return sortFunction(
-            teamSortMap[sortType],
-            ascending,
-            teamSortConfigs()
-          )(database.teams.get(k1)!, database.teams.get(k2)!)
-        }),
+        ),
+        sortType,
+        ascending
+      ),
     [
       visibleBaseIds,
       database,

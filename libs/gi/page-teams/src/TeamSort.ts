@@ -2,24 +2,55 @@ import {
   type FilterConfigs,
   notEmpty,
   type SortConfigs,
+  sortFunction,
 } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type {
-  ArtCharDatabase,
-  Team,
-  TeamSortKey,
-} from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamSortKey } from '@genshin-optimizer/gi/db'
+import { teamDps, teamMemberKeys } from '@genshin-optimizer/gi/ui'
 
-export function teamSortConfigs(): SortConfigs<TeamSortKey, Team> {
-  return {
-    name: (team) => team.name ?? '',
-    lastEdit: (team) => team.lastEdit ?? 0,
-  }
-}
+type SortValueKey = TeamSortKey | 'hasTeamOptDps'
 
-export const teamSortMap: Record<TeamSortKey, TeamSortKey[]> = {
+const teamSortMap: Record<TeamSortKey, SortValueKey[]> = {
   name: ['name', 'lastEdit'],
   lastEdit: ['lastEdit'],
+  teamOptDps: ['hasTeamOptDps', 'teamOptDps', 'name'],
+}
+/** Kept in the same order whether the list goes up or down: teams without a DPS stay last */
+const fixedOrder: Partial<Record<TeamSortKey, SortValueKey[]>> = {
+  teamOptDps: ['hasTeamOptDps', 'name'],
+}
+
+/** The teams in the order chosen on the page (a new list) */
+export function sortTeamIds(
+  database: ArtCharDatabase,
+  teamIds: readonly string[],
+  sortType: TeamSortKey,
+  ascending: boolean
+): string[] {
+  const dps = new Map<string, number>()
+  if (sortType === 'teamOptDps')
+    for (const id of teamIds) {
+      const members = teamMemberKeys(
+        database,
+        database.teams.get(id)?.loadoutData ?? []
+      )
+      const { teamOpt } = teamDps(database, id, members)
+      if (teamOpt !== undefined) dps.set(id, teamOpt)
+    }
+  const configs: SortConfigs<SortValueKey, string> = {
+    name: (id) => database.teams.get(id)?.name ?? '',
+    lastEdit: (id) => database.teams.get(id)?.lastEdit ?? 0,
+    teamOptDps: (id) => dps.get(id) ?? 0,
+    hasTeamOptDps: (id) => (dps.has(id) ? 1 : 0),
+  }
+  return [...teamIds].sort(
+    sortFunction(
+      teamSortMap[sortType],
+      ascending,
+      configs,
+      fixedOrder[sortType]
+    )
+  )
 }
 
 export const teamFilterKeys = ['charKeys', 'name'] as const

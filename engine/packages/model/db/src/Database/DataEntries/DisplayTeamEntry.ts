@@ -9,7 +9,7 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 
-export const teamSortKeys = ['name', 'lastEdit'] as const
+export const teamSortKeys = ['name', 'lastEdit', 'teamOptDps'] as const
 export type TeamSortKey = (typeof teamSortKeys)[number]
 
 const displayTeamSchema = z.object({

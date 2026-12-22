@@ -11,7 +11,7 @@ import {
   charKeyToLocCharKey,
   getCharLevelString,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtifactData } from '@genshin-optimizer/gi/db'
+import type { ArtifactData, Team } from '@genshin-optimizer/gi/db'
 import {
   useCharacter,
   useDatabase,
@@ -105,6 +105,17 @@ export function teamDps(
   }
 }
 
+/** The characters in a team, in its order */
+export const teamMemberKeys = (
+  database: ReturnType<typeof useDatabase>,
+  loadoutData: Team['loadoutData']
+): CharacterKey[] =>
+  loadoutData.flatMap((datum) => {
+    const key =
+      datum?.teamCharId && database.teamChars.get(datum.teamCharId)?.key
+    return key ? [key] : []
+  })
+
 export function TeamCard({
   teamId,
   onClick,
@@ -122,11 +133,7 @@ export function TeamCard({
   if (showDel && !delMounted) setDelMounted(true)
   const { t } = useTranslation(['page_team', 'page_teams'])
   const deleteLabel = t('page_team:teamSettings.deleteBtn')
-  const memberKeys = loadoutData.flatMap((datum) => {
-    const key =
-      datum?.teamCharId && database.teamChars.get(datum.teamCharId)?.key
-    return key ? [key] : []
-  })
+  const memberKeys = teamMemberKeys(database, loadoutData)
   const parentTeam = team.versionOf
     ? database.teams.get(team.versionOf)
     : undefined
