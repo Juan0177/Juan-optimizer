@@ -5,7 +5,12 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import type { DamageOutcome } from './calculation'
+import type { ChargeRule } from './chargedAttacks'
 import type { RotationAction } from './parse'
+import type { StaminaContext, StaminaKit } from './stamina'
+
+export type { DamageOutcome, RotationCalculation } from './calculation'
 
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
 export const FPS = 60
@@ -257,10 +262,7 @@ export interface ActionResult {
   frames: number
   /** Actual starts of the individual normal states in a grouped N string. */
   normalStarts?: NormalStateStart[]
-  /**
-   * Frames until a specific next action can start (cancels); swap = the next action is another
-   * member's
-   */
+  /** Frames until a specific next action can start (cancels); swap = it is another member's */
   framesInto?: Partial<Record<RotationAction['kind'] | 'swap', number>>
   /**
    * A written wait after this action is a walk (Mualani on Sharky in her blessing): it starts at
@@ -282,7 +284,7 @@ export interface ActionResult {
 }
 
 /** The simulation, as a character's kit sees it */
-export interface SimContext {
+export interface SimContext extends StaminaContext {
   frameTrace?: import('./frameTrace').FrameTrace
   hitlagEdit?: Record<string, number>
   /** Frame the current action started */
@@ -323,7 +325,6 @@ export interface SimContext {
   /** Report an explicit resource spend, including one that immediately exits the blessing. */
   consumeNightsoul(amount: number, actor?: CharacterKey): void
   readonly teamNightsoul: number
-  /** Active Geo constructs, rather than just Geo members in the roster. */
   readonly healthTracked: boolean
   readonly damageTracked: boolean
   hpRatio(characterKey: CharacterKey): number | undefined
@@ -378,8 +379,8 @@ export interface SimContext {
   readonly isBurning: boolean
   readonly isFrozen: boolean
   readonly moondrifts: number
+  /** Geo constructs up now, and created so far, replacements included (kqmsim's OnConstructSpawned) */
   readonly constructs: number
-  /** Geo constructs created so far, replacements included (kqmsim's OnConstructSpawned) */
   readonly constructsSpawned: number
   /**
    * A Geo construct appears for `duration` frames (kqmsim's Constructs.New). One of a `kind`
@@ -523,21 +524,6 @@ export interface NormalStateStart {
   index: number
 }
 
-export interface DamageOutcome {
-  damage: number
-  probability: number
-}
-export type RotationCalculation = ((
-  characterKey: CharacterKey,
-  path: string[],
-  states: NonNullable<TeamOptAttack['states']>,
-  onField: CharacterKey
-) => number | undefined) & {
-  damage?: (
-    characterKey: CharacterKey,
-    attack: TeamOptAttack
-  ) => DamageOutcome[] | undefined
-}
 export interface HpChange {
   kind: 'heal' | 'drain'
   characterKey: CharacterKey
@@ -594,7 +580,7 @@ export interface ActionVariant {
 export const defineKit = <S>(kit: KitModel<S>) => kit
 
 /** A character's kit: what its actions do, and what it reacts to */
-export interface KitModel<S = unknown> {
+export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
   characterKey: CharacterKey
   /** gcsim fields a condition reads ("bolratio", "status.x"), now (method-typed: any kit's state) */
   gcsimFields?: Record<string, { read(ctx: SimContext, s: S): number }['read']>

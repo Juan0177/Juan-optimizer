@@ -65,6 +65,9 @@ export const kit = defineKit({
     c1Credit: 0,
     c6Used: Number.NEGATIVE_INFINITY,
   }),
+  // Her alternate sprint starts at 10
+  staminaCost: (_ctx, _s: AyakaState, action) =>
+    action.kind === 'dash' ? 10 : undefined,
   act(ctx, _s: AyakaState, action, previous) {
     switch (action.kind) {
       case 'normal':
@@ -230,6 +233,7 @@ export const kit = defineKit({
           600,
           { hitlag: 'recipient' }
         )
+        ctx.at(20, (c) => c.stamina.restore(10))
         return { frames: 35, framesInto: { dash: 30, swap: 34 } }
       // template jump (Girl body): 34 frames after a dash, else 31
       case 'jump':

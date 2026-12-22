@@ -1,8 +1,8 @@
-import { assertUnreachable, objPathValue } from '@genshin-optimizer/common/util'
-import { customMapper, forEachNodes, mapFormulas } from './internal'
+import { assertUnreachable } from '@genshin-optimizer/common/util'
+import { constantFold } from './constantFold'
+import { forEachNodes, mapFormulas } from './internal'
+import { allCommutativeMonoidOperations } from './operations'
 import type {
-  AnyNode,
-  CommutativeMonoidOperation,
   ComputeNode,
   ConstantNode,
   Data,
@@ -10,40 +10,18 @@ import type {
   Operation,
   ReadNode,
   StrNode,
-  StrPrioNode,
   ThresholdNode,
 } from './type'
 import { constant } from './utils'
+
+export { constantFold, constantFolder } from './constantFold'
+export { allOperations } from './operations'
 
 export type OptNode =
   | ComputeNode<OptNode, OptNode>
   | ThresholdNode<OptNode, OptNode, OptNode>
   | ReadNode<number>
   | ConstantNode<number>
-
-const allCommutativeMonoidOperations: Record<
-  CommutativeMonoidOperation,
-  (_: number[]) => number
-> = {
-  min: (x: number[]): number => Math.min(...x),
-  max: (x: number[]): number => Math.max(...x),
-  add: (x: number[]): number => x.reduce((a, b) => a + b, 0),
-  mul: (x: number[]): number => x.reduce((a, b) => a * b, 1),
-}
-export const allOperations: Record<
-  Operation | 'threshold',
-  (_: number[]) => number
-> = {
-  ...allCommutativeMonoidOperations,
-  res: ([res]: number[]): number => {
-    if (res < 0) return 1 - res / 2
-    else if (res >= 0.75) return 1 / (res * 4 + 1)
-    return 1 - res
-  },
-  sum_frac: (x: number[]): number => x[0] / x.reduce((a, b) => a + b),
-  threshold: ([value, threshold, pass, fail]: number[]): number =>
-    value >= threshold ? pass : fail,
-}
 
 const commutativeMonoidOperationSet = new Set(
   Object.keys(allCommutativeMonoidOperations) as NumNode['operation'][]
@@ -94,39 +72,63 @@ export function precompute<C extends number>(
  * for bit what it was; only the work to compute them shrinks.
  */
 export function mergeIdentical(formulas: OptNode[]): OptNode[] {
-  const merged = new Map<OptNode, OptNode>()
-  const byKey = new Map<string, OptNode>()
-  const ids = new Map<OptNode, number>()
-  forEachNodes(
-    formulas,
-    () => {},
-    (f) => {
-      let key: string
-      let node = f
-      switch (f.operation) {
-        case 'const':
-          key = `c${Object.is(f.value, -0) ? '-0' : f.value}`
-          break
-        case 'read':
-          key = `r${JSON.stringify(f.path)}`
-          break
-        default: {
-          const operands = f.operands.map((x) => merged.get(x)!)
-          key = `${f.operation}(${operands.map((x) => ids.get(x))})`
-          if (operands.some((x, i) => x !== f.operands[i]))
-            node = { ...f, operands } as OptNode
+  type Kept = { node: OptNode; id: number }
+  const kept = new Map<OptNode, Kept>()
+  const constants = new Map<number, Kept>()
+  const reads = new Map<string, Kept>()
+  const operations = new Map<number, Kept[]>()
+  let negativeZero: Kept | undefined
+  let count = 0
+  const added = (node: OptNode): Kept => ({ node, id: count++ })
+  const keep = (f: OptNode): Kept => {
+    let found = kept.get(f)
+    if (found) return found
+    switch (f.operation) {
+      case 'const':
+        // (a `Map` takes -0 for 0)
+        if (Object.is(f.value, -0)) found = negativeZero ??= added(f)
+        else {
+          found = constants.get(f.value)
+          if (!found) constants.set(f.value, (found = added(f)))
+        }
+        break
+      case 'read': {
+        const key = JSON.stringify(f.path)
+        found = reads.get(key)
+        if (!found) reads.set(key, (found = added(f)))
+        break
+      }
+      default: {
+        const { operation } = f
+        const operands = (f.operands as readonly OptNode[]).map(keep)
+        // by a number from the operation and its operands: the few that share one are compared
+        let hash = operation.charCodeAt(0) * 31 + operation.charCodeAt(1)
+        for (const { id } of operands) {
+          hash = Math.imul(hash ^ id, 0x9e3779b1)
+          hash ^= hash >>> 15
+        }
+        let same = operations.get(hash)
+        if (!same) operations.set(hash, (same = []))
+        found = same.find(
+          ({ node }) =>
+            node.operation === operation &&
+            node.operands.length === operands.length &&
+            operands.every((o, i) => o.node === node.operands[i])
+        )
+        if (!found) {
+          found = added(
+            operands.some((o, i) => o.node !== f.operands[i])
+              ? ({ ...f, operands: operands.map((o) => o.node) } as OptNode)
+              : f
+          )
+          same.push(found)
         }
       }
-      const seen = byKey.get(key)
-      if (seen) merged.set(f, seen)
-      else {
-        byKey.set(key, node)
-        ids.set(node, ids.size)
-        merged.set(f, node)
-      }
     }
-  )
-  return formulas.map((f) => merged.get(f)!)
+    kept.set(f, found)
+    return found
+  }
+  return formulas.map((f) => keep(f).node)
 }
 
 /**
@@ -380,258 +382,6 @@ function deduplicate(formulas: OptNode[]): OptNode[] {
 }
 
 /**
- * Replace nodes with known values with appropriate constants,
- * and remove read nodes where `shouldFold(node)` is `true`
- */
-export function constantFold(
-  formulas: NumNode[],
-  topLevelData: Data,
-  shouldFold = (_formula: ReadNode<number | string | undefined>) => false
-): OptNode[] {
-  return constantFolder(shouldFold)(formulas, topLevelData)
-}
-
-/**
- * `constantFold` that remembers what it folded: formulas folded later (other calls) reuse the
- * parts already folded in the same data (the same `Data` objects, which must not change
- * meanwhile). For many formulas over one team calculation, folded a few at a time.
- */
-export function constantFolder(
-  shouldFold = (_formula: ReadNode<number | string | undefined>) => false
-): (formulas: NumNode[], topLevelData: Data) => OptNode[] {
-  type Context = {
-    data: Data[]
-    next: WeakMap<Data, Context>
-  }
-  const origin: Context = { data: [], next: new WeakMap() }
-
-  const mapper = customMapper<Context, OptNode | StrNode, AnyNode>(
-    (formula, context, map) => {
-      const { operation } = formula,
-        fold = (x: NumNode, c: typeof context) => map(x, c) as OptNode
-      const foldStr = (x: StrNode, c: typeof context) => map(x, c) as StrNode
-      let result: OptNode | StrNode
-      switch (operation) {
-        case 'const':
-          result = formula
-          break
-        case 'add':
-        case 'mul':
-        case 'max':
-        case 'min': {
-          const f = allOperations[operation]
-          const numericOperands: number[] = []
-          const formulaOperands: OptNode[] = []
-          for (const operand of formula.operands) {
-            const folded = fold(operand, context)
-            if (folded.operation === 'const') numericOperands.push(folded.value)
-            else formulaOperands.push(folded)
-          }
-          const numericValue = f(numericOperands)
-
-          // Fold degenerate cases. This may incorrectly compute NaN
-          // results, which shouldn't appear under expected usage.
-          // - zero
-          //   - 0 * ... = 0
-          // - infinity
-          //   - max(infinity, ...) = infinity
-          //   - infinity + ... = infinity
-          // - (-infinity)
-          //   - min(-infinity, ...) - infinity
-          //   - (-infinity) + ... = -infinity
-          // - NaN
-          //   - operation(NaN, ...) = NaN
-          if (!Number.isFinite(numericValue)) {
-            if (
-              operation !== 'mul' &&
-              (operation !== 'max' || numericValue > 0) &&
-              (operation !== 'min' || numericValue < 0)
-            ) {
-              result = constant(numericValue)
-              break
-            }
-          } else if (operation === 'mul' && numericValue === 0) {
-            result = constant(numericValue)
-            break
-          }
-
-          if (numericValue !== f([]))
-            // Skip vacuous values
-            formulaOperands.push(constant(numericValue))
-          if (formulaOperands.length <= 1)
-            result = formulaOperands[0] ?? constant(f([]))
-          else result = { operation, operands: formulaOperands }
-          break
-        }
-        case 'res':
-        case 'sum_frac': {
-          const operands = formula.operands.map((x) => fold(x, context))
-          const f = allOperations[operation]
-          if (operands.every((x) => x.operation === 'const'))
-            result = constant(
-              f(operands.map((x) => (x as ConstantNode<number>).value))
-            )
-          else result = { ...formula, operands }
-          break
-        }
-        case 'lookup': {
-          const index = foldStr(formula.operands[0], context)
-          if (index.operation === 'const') {
-            const selected = formula.table[index.value!] ?? formula.operands[1]
-            if (selected) {
-              result = map(selected, context)
-              break
-            }
-            throw new Error(`Unsupported ${operation} node while folding`)
-          }
-          result = map(transpose(formula.operands[0], index, formula), context)
-          break
-        }
-        case 'prio': {
-          let first: StrNode | undefined
-          let moved: OptNode | StrNode | undefined
-          for (const op of formula.operands) {
-            const folded = foldStr(op, context)
-            if (folded.operation !== 'const') {
-              // (a branch that is not decided yet: the choice is made in each of its outcomes)
-              moved = map(transpose(op, folded, formula), context)
-              break
-            }
-            if (folded.value !== undefined) {
-              first = folded
-              break
-            }
-          }
-          result = moved ?? first ?? constant(undefined)
-          break
-        }
-        case 'small': {
-          let smallest = undefined as
-            | ConstantNode<string | undefined>
-            | undefined
-          for (const operand of formula.operands) {
-            const folded = foldStr(operand, context)
-            if (folded.operation !== 'const') {
-              smallest = map(
-                transpose(operand, folded, formula),
-                context
-              ) as any // wrong type, but immediately assigned to `result` anyway
-              break
-            }
-            if (
-              smallest?.value === undefined ||
-              (folded.value !== undefined && folded.value < smallest.value)
-            )
-              smallest = folded
-          }
-          result = smallest ?? constant(undefined)
-          break
-        }
-        case 'match': {
-          const [v1, v2, match, unmatch] = formula.operands.map(
-            (x: NumNode | StrNode) => map(x, context)
-          )
-          if (v1.operation !== 'const')
-            result = map(transpose(formula.operands[0], v1, formula), context)
-          else if (v2.operation !== 'const')
-            result = map(transpose(formula.operands[1], v2, formula), context)
-          else result = v1.value === v2.value ? match : unmatch
-          break
-        }
-        case 'threshold': {
-          const [value, threshold, pass, fail] = formula.operands.map(
-            (x) => map(x, context) as OptNode
-          )
-          if (
-            pass.operation === 'const' &&
-            fail.operation === 'const' &&
-            pass.value === fail.value
-          )
-            result = pass
-          else if (
-            value.operation === 'const' &&
-            threshold.operation === 'const'
-          )
-            result = value.value >= threshold.value ? pass : fail
-          else result = { ...formula, operands: [value, threshold, pass, fail] }
-          break
-        }
-        case 'subscript': {
-          const index = fold(formula.operands[0], context)
-          if (index.operation !== 'const') {
-            if (index.operation !== 'threshold')
-              throw new Error('Found non-constant subscript node while folding')
-            result = map(
-              transpose(formula.operands[0], index, formula),
-              context
-            )
-            break
-          }
-          result = constant(formula.list[index.value])
-          break
-        }
-        case 'read': {
-          const operands = context.data
-            .map((x) => objPathValue(x, formula.path) as NumNode | StrNode)
-            .filter((x) => x)
-
-          if (operands.length === 0) {
-            if (shouldFold(formula)) {
-              const { accu } = formula
-              if (accu === undefined || accu === 'small')
-                result =
-                  formula.type === 'string'
-                    ? constant(undefined)
-                    : constant(Number.NaN)
-              else result = constant(allOperations[accu]([]))
-            } else result = formula
-          } else if (formula.accu === undefined || operands.length === 1)
-            result = map(operands[operands.length - 1], context)
-          else
-            result = map(
-              { operation: formula.accu, operands } as
-                | ComputeNode
-                | StrPrioNode,
-              context
-            )
-          break
-        }
-        case 'data': {
-          if (formula.reset) context = origin
-          let nextContext = context.next.get(formula.data)
-          if (!nextContext) {
-            nextContext = {
-              data: [...context.data, formula.data],
-              next: new WeakMap(),
-            }
-            context.next.set(formula.data, nextContext)
-          }
-          result = map(formula.operands[0], nextContext)
-          break
-        }
-        default:
-          assertUnreachable(operation)
-      }
-
-      if (result.info) {
-        // Destructuring keeps V8 fast hidden classes (avoiding `delete`'s dictionary-mode transition).
-        const { info: _, ...clean } = result
-        result = clean as OptNode | StrNode
-      }
-      return result
-    }
-  )
-  return (formulas, topLevelData) => {
-    let context = origin.next.get(topLevelData)
-    if (!context) {
-      context = { data: [topLevelData], next: new WeakMap() }
-      origin.next.set(topLevelData, context)
-    }
-    return formulas.map((formula) => mapper(formula, context)) as OptNode[]
-  }
-}
-
-/**
  * `formulas` with the reads `value` knows (it gives a number for them) replaced by their values,
  * and each threshold they decide by the branch taken (the other is not visited). `holds`
  * remembers which nodes hold such reads, for formulas given again (the same nodes, in other
@@ -690,32 +440,6 @@ export function optimizeFolded(
   opts = flatten(opts)
   opts = constantFold(opts as NumNode[], {})
   return canonical ? deduplicate(opts) : opts
-}
-
-/** "Move" branching `br`, which must be inside `parent` and folded to `fold`, to be the "container" of `parent` instead */
-function transpose(br: AnyNode, fold: AnyNode, parent: AnyNode): AnyNode {
-  if (
-    process.env['NODE_ENV'] === 'development' &&
-    !parent.operands.includes(br as any as never)
-  )
-    throw new Error('ill-formed transpose')
-  function replace(newNode: AnyNode): AnyNode {
-    return {
-      ...parent,
-      operands: parent.operands.map((n) => (n === br ? newNode : n)),
-    } as AnyNode
-  }
-
-  // (whatever its outcomes are: an outcome that is a branch itself is moved out in turn, when
-  // the parent is folded with it)
-  if (fold.operation === 'threshold') {
-    const [v0, v1, v2, v3] = fold.operands
-    return {
-      operation: 'threshold',
-      operands: [v0, v1, replace(v2) as any, replace(v3) as any],
-    }
-  }
-  throw new Error(`Unsupported dynamic operand ${fold.operation}`)
 }
 
 export const testing = {

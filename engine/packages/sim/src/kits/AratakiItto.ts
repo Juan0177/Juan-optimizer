@@ -279,6 +279,11 @@ export const kit = defineKit({
         return undefined
     }
   },
+  // Arataki Kesagiri takes none
+  staminaCost: (_ctx, s: IttoState, action) =>
+    action.kind === 'charged' && nextSlash(s.slash, s.sss, s.c6Proc) !== SAICHI
+      ? 0
+      : undefined,
   act(ctx, s: IttoState, action, previous) {
     const prevSlash = s.slash
     if (action.kind !== 'charged') {

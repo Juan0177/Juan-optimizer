@@ -66,24 +66,22 @@ it('summons Wind Pinions only in Armed for Action', () => {
 })
 
 it.each([
-  ['Vesna E N1 E C W1', 1, 0],
-  ['Vesna E N6 C W1', 6, 0],
-  ['Vesna E N1 C E W1', 2, 1],
-  ['Vesna E N1 W1 C E W1', 2, 1],
-])('checks the Charged Attack input in %s', (text, pinions, charges) => {
+  ['Vesna E N1 E C W1', 1, 0, 'needs a Normal Attack right before it'],
+  ['Vesna E N6 C W1', 6, 0, "a Normal Attack string's last hit"],
+  ['Vesna E N1 C E W1', 2, 1, undefined],
+  ['Vesna E N1 W1 C E W1', 2, 1, undefined],
+])('checks the Charged Attack input in %s', (text, pinions, charges, warning) => {
   const sim = run(text)
   expect(sim.hits.filter(({ label }) => label === 'Wind Pinion')).toHaveLength(
     pinions
   )
   expect(sim.hits.filter(({ tag }) => tag === 'charged')).toHaveLength(charges)
-  if (charges) expect(sim.warnings).toEqual([])
-  else
-    expect(sim.warnings).toEqual([
-      expect.stringContaining('requires a Normal Attack'),
-    ])
+  expect(sim.warnings).toEqual(
+    warning ? [expect.stringContaining(warning)] : []
+  )
 })
 
-it('does not recommend putting a Skill between N1 and Charged Attack', async () => {
+it('does not try putting a Skill between N1 and Charged Attack', async () => {
   const invalid = 'Vesna E N1 E C'
   const tried = new Set<string>()
   const result = await searchRotations({
@@ -102,7 +100,8 @@ it('does not recommend putting a Skill between N1 and Charged Attack', async () 
         }
       }),
   })
-  expect(tried.has(invalid)).toBe(true)
+  expect(tried.size).toBeGreaterThan(10)
+  expect(tried.has(invalid)).toBe(false)
   expect(result.best.every(({ warnings }) => !warnings.length)).toBe(true)
 })
 

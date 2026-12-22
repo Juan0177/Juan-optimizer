@@ -155,6 +155,7 @@ function exitNightsoul(
   if (s.ns === undefined) return
   s.ns = undefined
   s.nsGen++
+  ctx.stamina.holdRecovery(false)
   // gcsim's exitNightsoul deletes C6's DMG window
   c6Off(ctx, s)
   // the last Sampler RES shred lingers 1 s after its application (gcsim: 60-frame mod)
@@ -344,6 +345,12 @@ export const kit = defineKit({
       ? { key: 'nightsoul', label, mode: "Nightsoul's Blessing" }
       : undefined
   },
+  staminaCost: (ctx, s: XilonenState, action) =>
+    action.kind === 'dash' &&
+    (nsActive(s, ctx.now, ctx.constellation('Xilonen')) ||
+      (s.ns !== undefined && ctx.now < s.c6End))
+      ? 0
+      : undefined,
   act(ctx, s: XilonenState, action, previous) {
     const c = ctx.constellation('Xilonen')
     // Nightsoul ran out (timer or points) before this action: its exit already started the cooldown
@@ -437,6 +444,9 @@ export const kit = defineKit({
         }
         s.entry++
         s.shredCover = -1
+        // 5 Stamina, up to 15 at least; none comes back during the blessing
+        ctx.stamina.restore(Math.max(5, 15 - ctx.stamina.value))
+        ctx.stamina.holdRecovery(true)
         // the skill cannot be recast for 1 s (gcsim's xilonen-e-recast-cd)
         ctx.setCooldown('skillRecast', 60)
         // the Geo Sampler's shred and A1's Normal Attack DMG (the sheet's Nightsoul conditional)

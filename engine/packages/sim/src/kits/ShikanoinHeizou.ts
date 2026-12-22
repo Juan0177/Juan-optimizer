@@ -79,6 +79,7 @@ export const kit = defineKit({
   characterKey: 'ShikanoinHeizou',
   element: 'anemo',
   source: `${GCSIM}/heizou`,
+  chargeFollows: 'open',
   meters: (_ctx, s: HeizouState) => [
     {
       name: 'Declension',
@@ -89,6 +90,8 @@ export const kit = defineKit({
     },
   ],
   init: (): HeizouState => ({ stacks: 0, c1Ready: 0, a1Ready: -1 }),
+  staminaCost: (_ctx, _s: HeizouState, action) =>
+    action.kind === 'charged' ? 25 : undefined,
   act(ctx, s: HeizouState, action, previous) {
     switch (action.kind) {
       case 'normal':

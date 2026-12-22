@@ -293,6 +293,7 @@ export const kit = defineKit({
       ? { key: 'windfavored', label, mode: 'Windfavored' }
       : undefined
   },
+  staminaCost: (ctx, s: WandererState) => (inWf(s, ctx.now) ? 0 : undefined),
   act(ctx, s: WandererState, action, previous) {
     const now = ctx.now
     // Windfavored's points ran out: it ends as this action starts (with the fall), unless it is

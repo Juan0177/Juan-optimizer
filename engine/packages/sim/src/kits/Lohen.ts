@@ -267,6 +267,8 @@ export const kit = defineKit({
         }
       : undefined
   },
+  staminaCost: (ctx, s: State, action) =>
+    action.kind === 'charged' && active(ctx, s) ? 10 : undefined,
   act(c, s: State, action, previous) {
     switch (action.kind) {
       case 'skill':

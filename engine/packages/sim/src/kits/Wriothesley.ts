@@ -209,10 +209,23 @@ function repellingFist(
   })
 }
 
+const lowHp = (ctx: SimContext) => (ctx.hpRatio('Wriothesley') ?? 1) < 0.6
+
+/** A Gracious Rebuke: below 60% HP every 5 s (C1: every 2.5 s, or from the fifth Repelling Fist) */
+const rebukeReady = (ctx: SimContext, s: WriothesleyState) =>
+  ctx.constellation('Wriothesley') >= 1
+    ? s.c1Rebuke || (lowHp(ctx) && ctx.now >= s.c1IcdUntil)
+    : lowHp(ctx) && ctx.now >= s.a1IcdUntil
+
+/** Rebuke or Luster: Vaulting Fist (radiance, A1 or C1), not a plain Charged Attack */
+const enhancedCharge = (ctx: SimContext, s: WriothesleyState) =>
+  (stellar(ctx) && lowHp(ctx)) || rebukeReady(ctx, s)
+
 export const kit = defineKit({
   characterKey: 'Wriothesley',
   element: 'cryo',
   source: `${GCSIM}/wriothesley`,
+  chargeFollows: 'normal',
   init: (): WriothesleyState => ({
     skillEnd: -1,
     edictEnd: -1,
@@ -325,6 +338,12 @@ export const kit = defineKit({
       { hitlag: 'recipient' }
     )
   },
+  // (without tracked HP nothing tells a Rebuke from a plain one: free, so it never waits wrongly)
+  staminaCost: (ctx, s: WriothesleyState, action) =>
+    action.kind === 'charged' &&
+    (ctx.hpRatio('Wriothesley') === undefined || enhancedCharge(ctx, s))
+      ? 0
+      : undefined,
   act(ctx, s: WriothesleyState, action, previous) {
     const c = ctx.constellation('Wriothesley')
     switch (action.kind) {
@@ -344,13 +363,8 @@ export const kit = defineKit({
         )
       }
       case 'charged': {
-        const hp = ctx.hpRatio('Wriothesley')
-        const low = hp !== undefined && hp < 0.6
         // (gcsim: a plain Charged Attack halts 0.09 s, 6 frames; a Rebuke or Luster 0.12 s)
-        const plain =
-          !(stellar(ctx) && low) &&
-          !(c < 1 && low && ctx.now >= s.a1IcdUntil) &&
-          !(s.c1Rebuke && c >= 1)
+        const plain = !enhancedCharge(ctx, s)
         ctx.hit(19, {
           path: ['_marker', 'hitlag'],
           tag: 'other',
@@ -359,7 +373,7 @@ export const kit = defineKit({
           label: 'Charged attack hitlag',
         })
         // Revelation (A1, radiance): below 60% HP, Luster: Vaulting Fist (Stellar-Conduct DMG)
-        if (stellar(ctx) && low) {
+        if (stellar(ctx) && lowHp(ctx)) {
           const c15 = c >= 1 && ctx.now + 19 < s.c15HitUntil
           if (c15) s.c15HitUntil = -1
           ctx.hit(19, {
@@ -423,7 +437,7 @@ export const kit = defineKit({
         }
         // A1 (without C1): below 60% HP, the next charged attack is Rebuke: Vaulting Fist (+50%
         // DMG, heals 30% Max HP; once per 5 s)
-        if (c < 1 && hp !== undefined && hp < 0.6 && ctx.now >= s.a1IcdUntil) {
+        if (c < 1 && !plain) {
           ctx.hit(19, {
             path: ['charged', 'rebukeDmg'],
             tag: 'charged',
@@ -438,7 +452,7 @@ export const kit = defineKit({
             s.a1IcdUntil = c2.now + 301
             c2.healPercent('Wriothesley', 0.3, ['Wriothesley'])
           })
-        } else if (s.c1Rebuke && c >= 1) {
+        } else if (!plain) {
           // Rebuke: Vaulting Fist (C1: +200% DMG, from the sheet's rebukeDmg)
           s.c1Rebuke = false
           ctx.hit(19, {

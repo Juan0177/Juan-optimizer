@@ -483,6 +483,8 @@ export const kit = defineKit({
       return { key: 'honor', label: 'The Evernight Yields to Dawn', mode }
     return undefined
   },
+  staminaCost: (ctx, s: State, action) =>
+    action.kind === 'dash' && honorActive(ctx, s) ? 20 : undefined,
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
     switch (action.kind) {

@@ -35,6 +35,8 @@ export interface Lowering {
   /** Actions played so far, against `MOST_STEP_ACTIONS` */
   made: number
   capped: boolean
+  /** Where `s` starts in the rotation's text, when each Charged Attack's place is asked for */
+  at?: number
   /** Each action played: the node it was written as */
   places?: Map<RotationAction, { from: number; to: number }>
 }
@@ -68,6 +70,8 @@ export function lower(
   for (const node of nodes) {
     if (node.type === 'action') {
       const action = { ...node.action }
+      if (L.at !== undefined && action.kind === 'charged')
+        action.at = L.at + node.from
       L.places?.set(action, node)
       out.push(action)
       L.made++

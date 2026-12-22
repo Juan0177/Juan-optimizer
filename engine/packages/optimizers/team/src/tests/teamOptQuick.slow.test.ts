@@ -17,6 +17,7 @@ import {
   threshold,
 } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
+import { fastSearch } from '../fastSearch'
 import { quickPool } from '../prefilter'
 
 function rng(seed: number) {
@@ -142,7 +143,7 @@ function exactBest(arts: Art[], erMin: number, erOnly = false) {
 }
 
 const SEEDS = Number(process.env['SEEDS'] ?? 40)
-/** Quick's shortfall from the exact best on random inventories (0: it found it), and its pool share */
+/** How far below the exact best Quick's build, and the best one of its pool, are on random inventories */
 async function quickGaps(
   erMins: [number, number],
   erOnly = false,
@@ -151,93 +152,56 @@ async function quickGaps(
     perSlot = Number(process.env['PER_SLOT'] ?? 70),
   }: { seeds?: number; perSlot?: number } = {}
 ) {
-  const gaps: number[] = []
-  let narrowed = 0
+  const quick: number[] = []
+  const pool: number[] = []
+  let kept = 0
   for (let seed = 1; seed <= seeds; seed++) {
     const rand = rng(seed)
     const arts = makeArts(rand, perSlot)
-    const erMin = erMins[0] + rand() * (erMins[1] - erMins[0])
-    const fullBuild = exactBest(arts, erMin, erOnly)
-    const full = fullBuild?.value
+    const min = erMins[0] + rand() * (erMins[1] - erMins[0])
     const { target, er } = formula(erOnly)
-    const {
-      arts: pool,
-      seed: qseed,
-      refine,
-    } = await quickPool({
+    const problem = {
       arts,
       objective: target,
-      constraints: [{ value: er, min: erMin }],
-      values: (a) => (a as Art).stats,
-      allowed: () => true,
-    })
-    narrowed += pool.length / arts.length
-    const first = exactBest(pool as Art[], erMin, erOnly)
-    const byIdAll = new Map(arts.map((a) => [a.id, a]))
-    const wider =
-      first && (await refine(first.ids.map((id) => byIdAll.get(id)!)))
-    const second = wider && exactBest(wider as Art[], erMin, erOnly)
-    const quickBuild =
-      second && first && second.value > first.value ? second : first
-    const quick = quickBuild?.value
-    if (
-      process.env['DEBUG'] &&
-      full !== undefined &&
-      quick !== undefined &&
-      full - quick > 1e-9
-    ) {
-      const inPool = new Set(pool.map((a) => a.id))
-      const byId = new Map(arts.map((a) => [a.id, a]))
-      console.log(
-        JSON.stringify({
-          seed,
-          erMin: +erMin.toFixed(3),
-          full: Math.round(full),
-          quick: Math.round(quick),
-          seedValue: Math.round(qseed?.value ?? 0),
-          seedSets: qseed?.arts.map((a) => a.setKey.slice(0, 4)),
-          best: fullBuild!.ids.map((id) => ({
-            id,
-            set: byId.get(id)!.setKey.slice(0, 4),
-            kept: inPool.has(id),
-            stats: byId.get(id)!.stats,
-          })),
-          quickSets: quickBuild!.ids.map((id) =>
-            byId.get(id)!.setKey.slice(0, 4)
-          ),
-        })
-      )
+      constraints: [{ value: er, min }],
+      values: (a: ICachedArtifact) => (a as Art).stats,
     }
-    if (full === undefined) {
-      expect(quick).toBeUndefined()
+    const found = await fastSearch(problem, undefined, true)
+    const narrowed = await quickPool(problem)
+    kept += narrowed.length / arts.length / seeds
+    const best = exactBest(arts, min, erOnly)?.value
+    const inPool = exactBest(narrowed as Art[], min, erOnly)?.value
+    if (best === undefined) {
+      expect(found?.feasible).toBe(false)
+      expect(inPool).toBeUndefined()
       continue
     }
-    gaps.push(quick === undefined ? 1 : (full - quick) / full)
+    quick.push(found?.feasible ? (best - found.value) / best : 1)
+    pool.push(inPool === undefined ? 1 : (best - inPool) / best)
   }
-  return { gaps, narrowed: narrowed / seeds }
+  const missed = (gaps: number[]) => gaps.filter((g) => g > 1e-9).length
+  const worst = (gaps: number[]) => Math.max(0, ...gaps)
+  console.log(
+    `Quick missed ${missed(quick)}/${quick.length}, worst ${(worst(quick) * 100).toFixed(3)}%; its pool (${(kept * 100).toFixed(0)}% of the artifacts) ${missed(pool)}/${pool.length}, worst ${(worst(pool) * 100).toFixed(3)}%`
+  )
+  return { quick, pool, missed, worst }
 }
 describe('Team optimize Quick search', () => {
-  it('rarely misses the best build, and then by little', async () => {
-    const { gaps, narrowed } = await quickGaps([1.2, 1.8])
-    const missed = gaps.filter((g) => g > 1e-9)
-    console.log(
-      `Quick: kept ${(narrowed * 100).toFixed(0)}% of artifacts; missed ${missed.length}/${gaps.length}, worst ${(Math.max(0, ...gaps) * 100).toFixed(3)}%`
-    )
-    expect(missed.length).toBeLessThanOrEqual(Math.ceil(gaps.length * 0.05))
-    expect(Math.max(0, ...gaps)).toBeLessThan(0.01)
+  it('finds the best build, and keeps it in its pool', async () => {
+    const { quick, pool, missed, worst } = await quickGaps([1.2, 1.8])
+    expect(missed(quick)).toBe(0)
+    expect(missed(pool)).toBeLessThanOrEqual(Math.ceil(pool.length * 0.05))
+    expect(worst(pool)).toBeLessThan(0.01)
   }, 600_000)
 
   it('keeps a 2-piece set that gives a requirement Energy Recharge and no damage', async () => {
     // (a high requirement: seed 42 needs the set's pieces, which add no damage, to reach it)
-    const { gaps, narrowed } = await quickGaps([2.3, 2.7], true, {
+    const { quick, pool, missed, worst } = await quickGaps([2.3, 2.7], true, {
       seeds: 50,
       perSlot: 50,
     })
-    const missed = gaps.filter((g) => g > 1e-9)
-    console.log(
-      `Quick, an ER-only 2-piece: kept ${(narrowed * 100).toFixed(0)}% of artifacts; missed ${missed.length}/${gaps.length}, worst ${(Math.max(0, ...gaps) * 100).toFixed(3)}%`
-    )
-    expect(missed.length).toBeLessThanOrEqual(Math.ceil(gaps.length * 0.05))
-    expect(Math.max(0, ...gaps)).toBeLessThan(0.01)
+    expect(missed(quick)).toBe(0)
+    expect(missed(pool)).toBeLessThanOrEqual(Math.ceil(pool.length * 0.05))
+    expect(worst(pool)).toBeLessThan(0.01)
   }, 600_000)
 })

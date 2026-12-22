@@ -56,6 +56,7 @@ import {
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
+import { RotationWarnings } from './RotationWarnings'
 import {
   editorSx,
   insertWord,
@@ -81,7 +82,6 @@ import {
   useRotationSettings,
   useRotationText,
 } from './rotationStore'
-import { useSimText } from './simText'
 import {
   FieldLabel,
   focusSx,
@@ -134,7 +134,6 @@ export function RotationInline({
   replaces: boolean
   disabled?: boolean
 }) {
-  const simText = useSimText()
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -529,11 +528,12 @@ export function RotationInline({
             opacity: stale ? 0.55 : 1,
           }}
         >
-          {warnings.map((w, i) => (
-            <Typography key={`${i}:${w}`} variant="body2" color="warning.main">
-              {simText(w)}
-            </Typography>
-          ))}
+          <RotationWarnings
+            warnings={warnings}
+            unledCharges={result?.sim?.unledCharges}
+            loop={{ text, setText }}
+            disabled={disabled || stale}
+          />
         </Box>
       )}
     </Box>

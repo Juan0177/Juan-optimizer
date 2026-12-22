@@ -119,6 +119,7 @@ import {
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
+import { RotationWarnings } from './RotationWarnings'
 import {
   applySavedRotationAsync,
   applyWritten,
@@ -157,6 +158,7 @@ import {
 import { starterRotation, templateText } from './rotationText'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
 import { useSimText } from './simText'
+import { staminaWaitsText } from './staminaWaits'
 import { TimelineDetailDialog } from './TimelineDetailDialog'
 import { useMomentFigures, useTimelineFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
@@ -753,7 +755,6 @@ function WriterModal({
   /** Whether it opens importing from gcsim */
   takeGcsim?: () => boolean
 }) {
-  const simText = useSimText()
   const { t, i18n } = useTranslation(['page_team', 'charNames_gen'])
   // "19.8" in English, "19,8" in Italian
   const dec1 = (n: number) =>
@@ -1976,11 +1977,18 @@ function WriterModal({
                     border: `1px solid ${alpha(theme.palette.warning.main, 0.22)}`,
                   })}
                 >
-                  {warnings.map((w) => (
-                    <Typography key={w} variant="body2" color="warning.main">
-                      {simText(w)}
-                    </Typography>
-                  ))}
+                  <RotationWarnings
+                    warnings={warnings}
+                    unledCharges={result?.sim?.unledCharges}
+                    loop={{ text, setText }}
+                    opener={
+                      openerShown
+                        ? { text: openerText, setText: setOpenerText }
+                        : undefined
+                    }
+                    // (the play shown can be the one before, until the new one's Energy is in)
+                    disabled={unsettled || preview?.args !== playArgs}
+                  />
                 </Box>
               )}
             </WriterSection>
@@ -2440,6 +2448,7 @@ function WaitsWarning({
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     })
+  const onCooldown = waited.waits.some((w) => !w.stamina)
   return (
     <Box
       role="status"
@@ -2502,6 +2511,11 @@ function WaitsWarning({
             >
               {w.action ?? t('teamOpt.writer.waitsSwap', 'swap')}
             </Box>
+            {w.stamina && (
+              <Box component="span">
+                {t('teamOpt.frames.stamina', 'Stamina')}
+              </Box>
+            )}
             <Box component="span" sx={{ color: 'text.secondary', ...numSx }}>
               {dec1(w.seconds)} s
             </Box>
@@ -2517,12 +2531,20 @@ function WaitsWarning({
           ml: { sm: 'auto' },
         }}
       >
-        {t('teamOpt.writer.waitsShortHint', 'Not ready in time')}
+        {onCooldown
+          ? t('teamOpt.writer.waitsShortHint', 'Not ready in time')
+          : t('teamOpt.writer.waitsStaminaHint', 'Not enough Stamina')}
         <InfoTooltipInline
-          title={t(
-            'teamOpt.writer.waitsTip',
-            'Played back to back, an action can still be on cooldown when the rotation reaches it again (a Burst used late in one rotation and early in the next): the team stands idle until it is ready. The time per rotation includes the waits, so they lower DPS. Use it later in the rotation, make the rotation longer, or write E? / Q? (or Q?/N4) to skip or replace it when not ready. The timeline shows each wait hatched, where it happens.'
-          )}
+          title={[
+            onCooldown &&
+              t(
+                'teamOpt.writer.waitsTip',
+                'Played back to back, an action can still be on cooldown when the rotation reaches it again (a Burst used late in one rotation and early in the next): the team stands idle until it is ready. The time per rotation includes the waits, so they lower DPS. Use it later in the rotation, make the rotation longer, or write E? / Q? (or Q?/N4) to skip or replace it when not ready. The timeline shows each wait hatched, where it happens.'
+              ),
+            waited.waits.some((w) => w.stamina) && staminaWaitsText(t),
+          ]
+            .filter(Boolean)
+            .join(' ')}
         />
       </Typography>
     </Box>

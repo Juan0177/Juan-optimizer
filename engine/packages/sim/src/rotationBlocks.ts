@@ -12,15 +12,15 @@ export interface ReadStep {
   text: string
 }
 
-/** "{…}" (notes before it left out): its inside; `unclosed` when no "}" ends it */
+/** "{…}" (notes before it left out): its inside, `from` where; `unclosed` when no "}" ends it */
 export function blockInside(
   text: string
-): { inside: string } | { unclosed: true } | undefined {
+): { inside: string; from: number } | { unclosed: true } | undefined {
   const t = text.trim()
   if (t[0] !== '{') return undefined
   const close = closings(t)
   if (close[0] !== t.length - 1) return { unclosed: true }
-  return { inside: t.slice(1, -1) }
+  return { inside: t.slice(1, -1), from: text.indexOf('{') + 1 }
 }
 
 /** Where a block's inside has "|" outside brackets and quoted strings */
@@ -108,14 +108,14 @@ const decidesBlock = (a: RotationAction) =>
   (a.kind === 'skill' || a.kind === 'burst' || a.kind === 'dash')
 
 /**
- * "{Xiangling Q? -> Bennett E | Bennett N1}": the steps of both parts, read by `read`, each action
- * tagged with the block and its part; decided by its condition ("{if .airborne: …}", "{while …:
- * …}") or else by the first "?" Skill, Burst or dash of the first part (not one in a group or an
- * inner block), its gate
+ * "{Xiangling Q? -> Bennett E | Bennett N1}": the steps of both parts, read by `read` (`from`:
+ * where the part starts in `inside`), each action tagged with the block and its part; decided by its
+ * condition ("{if .airborne: …}", "{while …: …}") or else by the first "?" Skill, Burst or dash of
+ * the first part (not one in a group or an inner block), its gate
  */
 export function readBlock(
   inside: string,
-  read: (text: string) => ReadStep[],
+  read: (text: string, from: number) => ReadStep[],
   ids: { next: number },
   warn: (message: string) => void
 ): ReadStep[] {
@@ -131,9 +131,12 @@ export function readBlock(
   if (head?.loop && parts.second !== undefined)
     warn(`"${written}": a "while" block has no "|" part (left out)`)
   const id = ++ids.next
-  const thenSteps = read(parts.first)
+  const bodyFrom = inside.length - (head?.body ?? inside).length
+  const thenSteps = read(parts.first, bodyFrom)
   const elseSteps =
-    parts.second?.trim() && !head?.loop ? read(parts.second) : []
+    parts.second?.trim() && !head?.loop
+      ? read(parts.second, bodyFrom + parts.first.length + 1)
+      : []
   const cond = head?.cond
   const lead = cond
     ? undefined

@@ -21,8 +21,10 @@ import {
   type RotationMember,
   type RotationStep,
   type RotationTimingSettings,
+  type RotationWait,
   rotationAttacks,
   rotationSamples,
+  rotationWaits,
   type SimBuffOwner,
   type SimGear,
   type SimulationResult,
@@ -63,7 +65,7 @@ export interface KqmPlayed {
   /** The same rotation's pace with Sacrificial resets disabled, when applicable. */
   energyRotationTime?: number
   /** What each rotation waits for to be ready, seconds */
-  stalls?: { label: string; seconds: number }[]
+  stalls?: RotationWait[]
   /**
    * Seconds each member is on the field a rotation, as played with the builds' weapons (the ER
    * calculator's field time is from the play without Sacrificial resets, `energyRotationTime`)
@@ -340,10 +342,11 @@ function prepareWritten({
   current?: (owner: SimBuffOwner, path: string[]) => string | undefined
 }) {
   if (!text.trim()) return undefined
-  const rotation = parseRotation(text, names)
+  // (with each Charged Attack's place, for the writer's fix to one that can't be played there)
+  const rotation = parseRotation(text, names, true)
   // the opener: the first rotation (counted from the start; else a setup before the loop)
   if (opener.trim()) {
-    const parsed = parseRotation(opener, names)
+    const parsed = parseRotation(opener, names, true)
     rotation.opener = parsed.steps
     rotation.warnings.push(...parsed.warnings.map(openerWarning))
   }
@@ -665,26 +668,24 @@ export const writtenSeconds = (result: WrittenRotation) =>
       : undefined
 /**
  * What the rotation waits for, per rotation as counted (an action not ready in time, or a swap):
- * each wait (its member, its action unless it is a swap, seconds; the longest first) and their
- * sum. Undefined when it waits less than 0.2 s.
+ * each wait (its member, its action unless it is a swap, seconds, whether for Stamina; the longest
+ * first) and their sum. Undefined when it waits less than 0.2 s.
  */
 export function writtenWaits(result: WrittenRotation) {
   const counted = result.counted
   if (!counted) return undefined
-  const waits = Object.entries(counted.sim.stalls ?? {})
-    .map(([label, frames]) => {
+  const waits = rotationWaits(counted.sim, counted.rotations)
+    .filter((w) => w.seconds >= 0.1)
+    .map((w) => {
       // (`<member> <action>`, or `swap <member>`)
-      const [first, ...rest] = label.split(' ')
+      const [first, ...rest] = w.label.split(' ')
       const swap = first === 'swap'
       return {
-        label,
+        ...w,
         characterKey: (swap ? rest[0] : first) as CharacterKey,
         action: swap ? undefined : rest.join(' '),
-        seconds: frames / 60 / counted.rotations,
       }
     })
-    .filter((w) => w.seconds >= 0.1)
-    .sort((a, b) => b.seconds - a.seconds)
   const seconds = waits.reduce((n, w) => n + w.seconds, 0)
   return seconds >= 0.2 ? { seconds, waits } : undefined
 }

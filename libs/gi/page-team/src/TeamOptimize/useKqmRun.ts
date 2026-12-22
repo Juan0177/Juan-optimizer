@@ -12,6 +12,7 @@ import {
   hash53,
   TeamOptCancelled,
 } from '@genshin-optimizer/engine/optimizers/team'
+import type { RotationWait } from '@genshin-optimizer/engine/sim'
 import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
@@ -71,7 +72,7 @@ export interface KqmDoneRun {
   rotation: 'played' | 'entered'
   rotationKey?: string
   /** What each rotation waited for to be ready (seconds), when played as KQM plays it */
-  stalls?: { label: string; seconds: number }[]
+  stalls?: RotationWait[]
   /** When it was found: which saved run it is (`database.teamKqmResults`) */
   savedAt?: number
   /** When its run started, in this visit (its early builds and its result are the same run's) */

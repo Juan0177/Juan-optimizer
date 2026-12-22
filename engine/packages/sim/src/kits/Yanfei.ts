@@ -291,6 +291,12 @@ export const kit = defineKit({
     a1: 0,
     verdict: false,
   }),
+  staminaCost(ctx, s: YanfeiState, action) {
+    if (action.kind !== 'charged') return undefined
+    const seals = yanfeiClock(ctx) > s.sealEnd ? 0 : s.seals
+    const each = ctx.constellation('Yanfei') >= 1 ? 0.25 : 0.15
+    return 50 * Math.max(0, 1 - each * seals)
+  },
   act(ctx, s: YanfeiState, action, previous) {
     const result = act(ctx, s, action, previous)
     if (!result.failed) s.animEnd = ctx.now + result.frames

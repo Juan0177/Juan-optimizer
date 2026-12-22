@@ -37,6 +37,7 @@ export {
   objMultiplication,
   objPathValue,
   removeUndefinedFields,
+  sameData,
   verifyObjKeys,
 } from './lib/object'
 export { getRandomElementFromArray, getRandomIntInclusive } from './lib/random'

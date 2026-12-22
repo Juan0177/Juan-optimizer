@@ -1,12 +1,9 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { yieldBetweenSteps } from './pageTurns'
-import { seedBuild } from './prefilter'
-import { teamOptScreen } from './searchSizes'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptShortfall,
@@ -17,18 +14,14 @@ import type {
 import { TeamOptCancelled } from './solveTypes'
 import type { Problem, TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { beatOf, buildsOf, copyState, teamOptPool } from './teamState'
+import { beatOf, copyState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 /**
- * Quick searches a member's weapon in full when a climb with it from the member's build (one slot
- * changed at a time) reaches within this share of the best weapon's climb, or ranks among the
- * first `SCREEN_KEEP`; only for pools of at least this many builds (smaller searches are quick as
- * they are)
+ * Quick searches a weapon carefully when its draft comes within this share of the best weapon's
+ * (`teamOptDrafts`: a draft is seldom off, by a third of this at most in what was measured)
  */
-const SCREEN_SHARE = 0.05
-
-const SCREEN_KEEP = 3
+const SCREEN_SHARE = 0.009
 
 /** A run's rounds over the members, then the exchanges between them; once more without provisional takes when those left the team worse */
 export function createTeamRounds(
@@ -63,7 +56,10 @@ export function createTeamRounds(
     artsIn,
     breaksSetRules,
     currentIn,
+    drafting,
+    drafts,
     evaluateIn,
+    isDrafting,
     mainStatAssumptionLevel,
     members,
     optConfigs,
@@ -82,13 +78,11 @@ export function createTeamRounds(
     assign,
     belowMinimumsIn,
     ceilingsIn,
-    estimateIn,
     exchangeIn,
     isFull,
     minimumNotes,
     minimumsIn,
     noteMinimums,
-    prefilterProblem,
     reoptimizeIn,
     repairIn,
   } = steps
@@ -349,96 +343,6 @@ export function createTeamRounds(
           return { problem, needWith, affected }
         }
         const plans = candidates.map(plan)
-        /** Whether a weapon only raises teammates' Energy Recharge requirements */
-        const raisesOthers = ({
-          affected,
-          needWith,
-        }: NonNullable<(typeof plans)[number]>) =>
-          affected.length > 0 &&
-          !affected.some(
-            (m) => (needWith[m.characterKey] ?? 0) < (need[m.characterKey] ?? 0)
-          )
-        // Quick: only the weapons worth it are searched in full (`SCREEN_SHARE`); an energy weapon
-        // counts what the teammates whose requirement it lowers gain too
-        if (
-          !teamOpt.fullSearch &&
-          plans.filter(notEmpty).length > SCREEN_KEEP &&
-          buildsOf(arts) >=
-            (optimizerGpuSupported()
-              ? teamOptScreen.fromBuilds
-              : teamOptScreen.fromBuildsCpu)
-        ) {
-          // (a good build found fast for the first weapon: the climbs start from it too, as the
-          // member's own build may be far from its best)
-          const first = plans.find(notEmpty)
-          const seed =
-            first &&
-            (await seedBuild(
-              prefilterProblem(characterKey, arts, first.problem)
-            ))
-          const starts = seed
-            ? [
-                allArtifactSlotKeys.map((slotKey) =>
-                  seed.arts.find((art) => art.slotKey === slotKey)
-                ),
-              ]
-            : []
-          const estimates: number[] = []
-          for (const [w, p] of plans.entries()) {
-            if (!p) continue
-            if (isCancelled()) throw new TeamOptCancelled()
-            await yieldBetweenSteps()
-            const lowered = p.affected.filter(
-              (m) =>
-                (p.needWith[m.characterKey] ?? 0) < (need[m.characterKey] ?? 0)
-            )
-            estimates[w] = await estimateIn(
-              state,
-              member,
-              candidates[w].weapon,
-              p.problem,
-              arts,
-              lowered,
-              starts
-            )
-          }
-          const ranked = (raising: boolean) =>
-            plans
-              .flatMap((p, w) =>
-                p &&
-                Number.isFinite(estimates[w]) &&
-                raisesOthers(p) === raising
-                  ? [w]
-                  : []
-              )
-              .sort((a, b) => estimates[b] - estimates[a])
-          const below = (w: number, top: number) =>
-            estimates[w] < top - Math.abs(top) * SCREEN_SHARE
-          const drop = (w: number) => {
-            plans[w] = undefined
-          }
-          const comparable = ranked(false)
-          const top = comparable.length ? estimates[comparable[0]] : Number.NaN
-          for (const [rank, w] of comparable.entries())
-            if (
-              rank >= SCREEN_KEEP &&
-              candidates[w].weapon.id !== currentWeaponId &&
-              !plans[w]?.affected.some(
-                ({ characterKey: key }) =>
-                  unmetBefore().has(key) &&
-                  (plans[w]?.needWith[key] ?? 0) < (need[key] ?? 0)
-              ) &&
-              below(w, top)
-            )
-              drop(w)
-          // (one that raises teammates' requirements counts them as met: held to the others' best
-          // too, and ranked among its kind)
-          const raising = ranked(true)
-          const topRaising = raising.length ? estimates[raising[0]] : Number.NaN
-          for (const [rank, w] of raising.entries())
-            if (below(w, top) || (rank >= SCREEN_KEEP && below(w, topRaising)))
-              drop(w)
-        }
         // only a build that beats the floor is of interest: it also prunes the search
         const inputFor = (
           { objective, constraints }: Problem,
@@ -453,11 +357,108 @@ export function createTeamRounds(
           exclusion: optConfig.artSetExclusion,
           mainStatAssumptionLevel,
         })
+        /**
+         * What an energy weapon is worth to the team is known once the members whose requirement it
+         * changes are re-optimized with it, along with this one (in order, each taking what it
+         * needs first). When they only lose, this member must first beat the floor on its own.
+         */
+        const teamWith = async (
+          w: number,
+          beat: number,
+          report: (energyFor?: CharacterKey) => void | Promise<void>
+        ) => {
+          const { problem, needWith, affected } = plans[w]!
+          const gains = affected.some(
+            (m) => (needWith[m.characterKey] ?? 0) < (need[m.characterKey] ?? 0)
+          )
+          if (
+            !gains &&
+            Number.isFinite(beat) &&
+            !(await solve(inputFor(problem, beat)))
+          )
+            return undefined
+          if (isCancelled()) throw new TeamOptCancelled()
+          const next = copyState(state)
+          assign(next, member, undefined, candidates[w].weapon.id)
+          const reoptimized = await reoptimizeIn(
+            next,
+            order.filter((m) => m === member || affected.includes(m)),
+            passRound === 1 && provisional
+              ? order.slice(i + 1).filter((m) => !affected.includes(m))
+              : [],
+            unmetBefore(),
+            (other) => report(other === member ? undefined : other.characterKey)
+          )
+          const evaluation = reoptimized && evaluateIn(reoptimized)
+          if (
+            !evaluation ||
+            members.some(
+              (m) =>
+                evaluation.unmet[m.characterKey]?.length &&
+                !unmetBefore().has(m.characterKey)
+            )
+          )
+            return undefined
+          // An energy weapon can make a teammate's build viable even when the
+          // team deals less damage. Keep that repair ahead of damage gains,
+          // but only for teammates that already had a turn to meet their own
+          // requirements (so an unoptimized starting build never forces the
+          // main carry onto an energy weapon in round 1).
+          const repaired = order.filter(
+            (m) =>
+              m !== member &&
+              optimizedOnce.has(m.characterKey) &&
+              unmetBefore().has(m.characterKey) &&
+              !evaluation.unmet[m.characterKey]?.length
+          ).length
+          if (repaired && breaksSetRules(state, next)) return undefined
+          return { next, total: evaluation.total, repaired }
+        }
+        // Quick: only the weapons whose draft comes close to the best one's are searched carefully
+        // (its own always is, and one that repairs a teammate's requirement)
+        if (
+          !teamOpt.fullSearch &&
+          !isDrafting() &&
+          plans.filter(notEmpty).length > 1 &&
+          drafts(arts)
+        ) {
+          const worth: (number | undefined)[] = []
+          let most = floor
+          const close = () =>
+            Number.isFinite(most)
+              ? most - Math.abs(most) * SCREEN_SHARE
+              : Number.NEGATIVE_INFINITY
+          await drafting(async () => {
+            for (const [w, p] of plans.entries()) {
+              if (!p) continue
+              if (isCancelled()) throw new TeamOptCancelled()
+              await yieldBetweenSteps()
+              if (p.affected.length) {
+                const tried = await teamWith(w, close(), () => {})
+                worth[w] = tried?.repaired
+                  ? Number.POSITIVE_INFINITY
+                  : tried?.total
+              } else
+                worth[w] = (await solve(inputFor(p.problem, close())))?.value
+              const value = worth[w]
+              if (value !== undefined && Number.isFinite(value))
+                most = Math.max(most, value)
+            }
+          })
+          if (worth.some((value) => value !== undefined))
+            for (const [w, { weapon }] of candidates.entries())
+              if (
+                weapon.id !== currentWeaponId &&
+                !((worth[w] ?? Number.NEGATIVE_INFINITY) >= close())
+              )
+                plans[w] = undefined
+        }
         // The next weapons solved on their own start early, above the floor known then: a floor
         // only prunes, so each finds what it would have found later, and is then held to the
         // floor reached by its turn (as when solved one after another). Scan past screened-out
         // weapons so Quick mode actually keeps `parallel` solves overlapped.
-        const parallel = optimizerGpuSupported() ? parallelWeaponSolves : 1
+        const parallel =
+          optimizerGpuSupported() && !isDrafting() ? parallelWeaponSolves : 1
         const early = new Map<number, ReturnType<TeamOptSolver>>()
         const startEarly = (from: number) => {
           for (
@@ -486,71 +487,28 @@ export function createTeamRounds(
               ? { ...step, weapon: searching, weapons: searched }
               : step
           if (searched > 1) await onStep?.(weaponStep)
-          const { problem, needWith, affected } = p
           const beat = beatOf(floor)
-          const input = inputFor(problem, beat)
-          if (affected.length) {
-            // What the weapon is worth to the team is known once the members whose requirement it
-            // changes are re-optimized with it, along with this one (in order, each taking what it
-            // needs first). When they only lose, this member must first beat the floor on its own.
-            const gains = affected.some(
-              (m) =>
-                (needWith[m.characterKey] ?? 0) < (need[m.characterKey] ?? 0)
+          if (p.affected.length) {
+            const tried = await teamWith(w, beat, (energyFor) =>
+              onStep?.(energyFor ? { ...weaponStep, energyFor } : weaponStep)
             )
-            if (!gains && Number.isFinite(beat) && !(await solve(input)))
-              continue
-            if (isCancelled()) throw new TeamOptCancelled()
-            const next = copyState(state)
-            assign(next, member, undefined, weapon.id)
-            const reoptimized = await reoptimizeIn(
-              next,
-              order.filter((m) => m === member || affected.includes(m)),
-              passRound === 1 && provisional
-                ? order.slice(i + 1).filter((m) => !affected.includes(m))
-                : [],
-              unmetBefore(),
-              (other) =>
-                onStep?.(
-                  other === member
-                    ? weaponStep
-                    : { ...weaponStep, energyFor: other.characterKey }
-                )
-            )
-            const evaluation = reoptimized && evaluateIn(reoptimized)
             if (
-              !evaluation ||
-              members.some(
-                (m) =>
-                  evaluation.unmet[m.characterKey]?.length &&
-                  !unmetBefore().has(m.characterKey)
-              )
-            )
-              continue
-            // An energy weapon can make a teammate's build viable even when the
-            // team deals less damage. Keep that repair ahead of damage gains,
-            // but only for teammates that already had a turn to meet their own
-            // requirements (so an unoptimized starting build never forces the
-            // main carry onto an energy weapon in round 1).
-            const repaired = order.filter(
-              (m) =>
-                m !== member &&
-                optimizedOnce.has(m.characterKey) &&
-                unmetBefore().has(m.characterKey) &&
-                !evaluation.unmet[m.characterKey]?.length
-            ).length
-            if (repaired && breaksSetRules(state, next)) continue
-            if (
-              (repaired === bestRepairCount && evaluation.total >= beat) ||
-              repaired > bestRepairCount
+              tried &&
+              (tried.repaired > bestRepairCount ||
+                (tried.repaired === bestRepairCount && tried.total >= beat))
             ) {
-              bestRepairCount = repaired
-              best = { value: evaluation.total, weaponId: weapon.id, next }
-              floor = evaluation.total
+              bestRepairCount = tried.repaired
+              best = {
+                value: tried.total,
+                weaponId: weapon.id,
+                next: tried.next,
+              }
+              floor = tried.total
             }
             continue
           }
           if (bestRepairCount) continue
-          const current = early.get(w) ?? solve(input)
+          const current = early.get(w) ?? solve(inputFor(p.problem, beat))
           early.delete(w)
           startEarly(w)
           const result = await current
@@ -606,8 +564,13 @@ export function createTeamRounds(
     await runRounds(options)
   }
   const roundsRun = () => rounds
+  /** Counts the rounds from here (those on drafts are not the run's) */
+  const countAnew = () => {
+    rounds = 0
+  }
 
   return {
+    countAnew,
     rerunWithoutProvisional,
     roundsRun,
     runRounds,

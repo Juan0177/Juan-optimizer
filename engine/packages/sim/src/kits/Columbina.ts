@@ -529,6 +529,8 @@ export const kit = defineKit({
       ? { key: 'moondew', label: 'Moondew Cleanse' }
       : undefined
   },
+  staminaCost: (ctx, _s: ColumbinaState, action) =>
+    action.kind === 'charged' && ctx.dew > 0 ? 0 : undefined,
   act(ctx, s: ColumbinaState, action, previous) {
     const r = columbinaAct(ctx, s, action, previous)
     s.lastKind = action.kind

@@ -172,6 +172,7 @@ export const kit = defineKit({
   characterKey: 'Arlecchino',
   element: 'pyro',
   source: `${GCSIM}/arlecchino`,
+  chargeFollows: 'nothing',
   init: (): ArleState => ({
     skillEpoch: 0,
     c2Icd: -1e9,

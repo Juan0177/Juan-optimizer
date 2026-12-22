@@ -788,7 +788,7 @@ export function teamSyntaxRows(
       code: `{if .element.t0.pyro: ${firstName} E | ${firstName} N1} · {while f() < 600: ${firstName} N1}`,
       meaning: t(
         'teamOpt.writer.syntax.conditions',
-        'A block decided by a gcsim condition, read in the fight as it starts: readiness and cooldowns (.x.skill.ready, .x.burst.cd), the Normal Attack count (.x.normal), the enemy\'s aura (.element.t0.pyro), f() and rand(), and what a kit adds. "while" plays its steps again while it holds (for up to 60 s).'
+        'A block decided by a gcsim condition, read in the fight as it starts: readiness and cooldowns (.x.skill.ready, .x.burst.cd), the party\'s Stamina (.stam), the Normal Attack count (.x.normal), the enemy\'s aura (.element.t0.pyro), f() and rand(), and what a kit adds. "while" plays its steps again while it holds (for up to 60 s).'
       ),
     },
     {

@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { windowReader } from './buffWindows'
+import { extendHitlagEnd, windowReader } from './buffWindows'
 import { GEAR_KEYS } from './gearEffects'
 import { ownerSnapshots } from './ownerSnapshots'
 import type { SimulationResult } from './simulationTypes'
@@ -148,41 +148,6 @@ export const sameRef = (
 export const refKey = (a: { owner: string; path: string[] }) =>
   `${a.owner}|${a.path.join('.')}`
 
-/** A hitlag window's end so far, and the enemy's pause read last (`extendHitlagEnd`) */
-export type HitlagEnd = { end: number; enemyPauseEnd: number }
-
-/**
- * A hitlag window's end for a character: lengthened by the pauses in it, read in order from the
- * `from`th (the character's own, or the enemy's for an enemy window). Updates `at` and returns it
- */
-export function extendHitlagEnd(
-  window: SimBuffWindow,
-  character: CharacterKey,
-  pauses: readonly Pick<
-    SimHit,
-    'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
-  >[],
-  from: number,
-  at: HitlagEnd
-) {
-  for (let i = from; i < pauses.length; i++) {
-    const pause = pauses[i]
-    if (
-      (window.hitlag === 'enemy' || pause.characterKey === character) &&
-      pause.t >= window.start &&
-      pause.t < at.end
-    ) {
-      if (window.hitlag === 'enemy') {
-        const next =
-          pause.t + (pause.enemyAnimationPause ?? pause.animationPause ?? 0)
-        at.end += Math.max(0, next - Math.max(pause.t, at.enemyPauseEnd))
-        at.enemyPauseEnd = Math.max(at.enemyPauseEnd, next)
-      } else at.end += pause.animationPause ?? 0
-    }
-  }
-  return at
-}
-
 /** Append every modelled buff ref in `sim` not already in `known` (in simulation order). */
 function collectBuffRefs(
   sim: SimulationResult,
@@ -291,14 +256,14 @@ function buffStates(
     endAt,
     keyOf: refKey,
   })
-  const valuesOf = new WeakMap<object, string[]>()
+  const valuesOf = new WeakMap<object, readonly string[]>()
   /** A list of states as each buff's value (the first one for a buff; '' if none) */
   const valuesFrom = (
     states: { owner: string; path: string[]; value: string }[]
-  ) => {
-    // (an owner's snapshot is one list shared by every hit that takes it: read once)
+  ): readonly string[] => {
+    // (a snapshot is one list shared by every stat and hit that takes it: read once)
     const known = valuesOf.get(states)
-    if (known) return [...known]
+    if (known) return known
     const by = new Map<string, string>()
     for (const s of states) {
       const key = refKey(s)
@@ -306,7 +271,7 @@ function buffStates(
     }
     const values = keys.map((key) => by.get(key) ?? '')
     valuesOf.set(states, values)
-    return [...values]
+    return values
   }
   return { refs, keys, stateAt, valuesFrom, lateAt, offOnly, givenSnapshots }
 }
@@ -415,20 +380,23 @@ function mergedSamples(
   for (const { probability, result } of samples) {
     const own: HitAttacks | undefined = hitAttacks && new Map()
     const attacks = rotationAttacks(result, current, refs, own, explicitGear)
+    const keysOf: Partial<Record<string, string[]>> = {}
     for (const [member, list] of Object.entries(attacks))
-      for (const attack of list) {
-        const group = groups.get(mergeKey(member, attack))
+      keysOf[member] = list.map((attack) => {
+        const key = mergeKey(member, attack)
+        const group = groups.get(key)
         if (group) group.attack.hits += attack.hits * probability
         else
-          groups.set(mergeKey(member, attack), {
+          groups.set(key, {
             member: member as CharacterKey,
             attack: { ...attack, hits: attack.hits * probability },
             index: 0,
           })
-      }
+        return key
+      })
     for (const [hit, at] of own ?? []) {
-      const attack = attacks[at.characterKey]?.[at.index]
-      if (attack) hitKeys.push([hit, mergeKey(at.characterKey, attack)])
+      const key = keysOf[at.characterKey]?.[at.index]
+      if (key !== undefined) hitKeys.push([hit, key])
     }
   }
   const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
@@ -531,7 +499,7 @@ export function rotationAttacks(
   // contributors and stat snapshots) only need entries that differ from that baseline (or
   // explicit gear entries), matching `on`/`off` below. Without `current`, keep every ref so
   // callers evaluating against unknown defaults still turn off simulated buffs.
-  const capturedStates = (values: string[]) => {
+  const capturedStates = (values: readonly string[]) => {
     if (!hasCurrent) return refs.map((_, i) => stateEntry(i, values[i]))
     const list: { owner: SimBuffOwner; path: string[]; value: string }[] = []
     for (let i = 0; i < refs.length; i++) {
@@ -551,18 +519,18 @@ export function rotationAttacks(
         )
       : undefined
     const key = [
-      JSON.stringify(contributorStates ?? {}),
+      contributorStates ? JSON.stringify(contributorStates) : '',
       hit.characterKey,
       hit.path.join('.'),
       hit.label,
       hit.element,
-      JSON.stringify(hit.contributors ?? []),
+      hit.contributors ? JSON.stringify(hit.contributors) : '',
       hit.onField,
       hit.reaction ?? '',
-      JSON.stringify(hit.healing ?? []),
-      snapshotKeys.get(hit) ?? JSON.stringify(hit.statSnapshots ?? []),
+      hit.healing ? JSON.stringify(hit.healing) : '',
+      snapshotKeys.get(hit) ?? snapshotsKey(hit),
       hit.talentMultiplier ?? 1,
-      JSON.stringify(hit.bonusStats ?? {}),
+      hit.bonusStats ? JSON.stringify(hit.bonusStats) : '',
       ...states,
     ].join('|')
     const g = groups.get(key)
@@ -583,6 +551,8 @@ export function rotationAttacks(
    * impact takes its offensive stats as they were at the snapshot (enemy debuffs at impact).
    */
   const snapshotKeys = new WeakMap<SimHit, string>()
+  const snapshotsKey = (hit: SimHit) =>
+    hit.statSnapshots?.length ? JSON.stringify(hit.statSnapshots) : ''
   const withCastSnapshot = (
     hit: SimHit,
     states: string[],
@@ -627,6 +597,17 @@ export function rotationAttacks(
       `${hit.element}_dmg_`,
       ...(move ? [`${move}_dmg_`] : []),
     ] as InputPremodKey[]
+    // (the hit's own states hold at the snapshot too, unless it snapshotted another value)
+    const taken = snapshotStates && {
+      states: hit.states?.length
+        ? [
+            ...snapshotStates,
+            ...hit.states.filter(
+              (x) => !snapshotStates!.some((y) => sameRef(x, y))
+            ),
+          ]
+        : snapshotStates,
+    }
     const out: SimHit = {
       ...hit,
       statSnapshots: [
@@ -646,24 +627,14 @@ export function rotationAttacks(
             path: ['total', stat],
             t: hit.snapshotT!,
             onField,
-            // (the hit's own states hold at the snapshot too, unless it snapshotted another value)
-            ...(snapshotStates
-              ? {
-                  states: [
-                    ...snapshotStates,
-                    ...(hit.states ?? []).filter(
-                      (x) => !snapshotStates!.some((y) => sameRef(x, y))
-                    ),
-                  ],
-                }
-              : {}),
+            ...taken,
           })),
       ],
     }
     // (grouped by the buffs it snapshotted, not by its frame)
     snapshotKeys.set(
       out,
-      `${onField}|${stats.join(',')}|${then.join('|')}|${JSON.stringify(hit.statSnapshots ?? [])}`
+      `${onField}|${stats.join(',')}|${then.join('|')}|${snapshotsKey(hit)}`
     )
     return out
   }
@@ -682,13 +653,28 @@ export function rotationAttacks(
     if (given.snapshots.length)
       snapshotKeys.set(
         hit,
-        `${snapshotKeys.get(cast) ?? JSON.stringify(cast.statSnapshots ?? [])}|${given.key}`
+        `${snapshotKeys.get(cast) ?? snapshotsKey(cast)}|${given.key}`
       )
     const w = hit.weight ?? 1
     // (a reaction with contributors stays on its trigger: they roll crit independently before
     // ranking, so a static split of average damage cannot represent the native expectation)
     add(hit, states, w, h)
   })
+  const liveAt = new Map<string, number[]>()
+  /** The buffs a snapshotted stat takes at the hit (`LIVE_SNAPSHOT_STATES`) */
+  const liveRefs = (stat: string) => {
+    let at = liveAt.get(stat)
+    if (!at) {
+      const names = LIVE_SNAPSHOT_STATES[stat]
+      at = names
+        ? refs.flatMap((ref, i) =>
+            names.includes(ref.path.join('.')) ? i : []
+          )
+        : []
+      liveAt.set(stat, at)
+    }
+    return at
+  }
   const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
   for (const {
     hit,
@@ -718,7 +704,7 @@ export function rotationAttacks(
       ...(hit.statSnapshots
         ? {
             statSnapshots: hit.statSnapshots.map((snapshot) => {
-              const values = snapshot.states
+              let values = snapshot.states
                 ? valuesFrom(snapshot.states)
                 : stateAt(
                     {
@@ -731,19 +717,17 @@ export function rotationAttacks(
                     -1
                   )
               // Native attack modifiers stay live even when the attack's base stats snapshot.
-              if (
+              const live =
                 ['total', 'premod'].includes(snapshot.path[0]) &&
                 (!snapshot.characterKey ||
                   snapshot.characterKey === hit.characterKey)
-              )
-                refs.forEach((ref, i) => {
-                  if (
-                    LIVE_SNAPSHOT_STATES[snapshot.stat]?.includes(
-                      ref.path.join('.')
-                    )
-                  )
-                    values[i] = states[i]
-                })
+                  ? liveRefs(snapshot.stat)
+                  : []
+              if (live.length) {
+                const mixed = [...values]
+                for (const i of live) mixed[i] = states[i]
+                values = mixed
+              }
               return {
                 ...(snapshot.characterKey
                   ? { characterKey: snapshot.characterKey }

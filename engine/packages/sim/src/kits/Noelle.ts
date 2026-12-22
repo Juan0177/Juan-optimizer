@@ -116,6 +116,10 @@ const HEAL_CHANCE = [
 const inBurst = (ctx: SimContext, s: NoelleState) =>
   ctx.characterFrame('Noelle') <= s.burstEnd
 
+/** What her spin takes in `frames`: 40 a second (C2: 20% less) */
+const spinStamina = (ctx: SimContext, frames: number) =>
+  ((40 * frames) / 60) * (ctx.constellation('Noelle') >= 2 ? 0.8 : 1)
+
 /** The windup before a Charged Attack, by Noelle's state (gcsim's windupFrames) */
 function caWindup(
   ctx: SimContext,
@@ -197,6 +201,8 @@ export const kit = defineKit({
         'Noelle C6: Sweeping Time is not extended (it needs defeated opponents; gcsim assumes 10 by default).'
       )
   },
+  staminaCost: (ctx, _s: NoelleState, action) =>
+    action.kind === 'charged' ? spinStamina(ctx, CA_SPIN_HIT) : undefined,
   act(ctx, s: NoelleState, action, previous) {
     const burst = inBurst(ctx, s)
     const c = ctx.constellation('Noelle')
@@ -247,6 +253,11 @@ export const kit = defineKit({
         const frames = windup + CA_SPIN_END + 108
         s.caFinalStart = clock + windup + CA_SPIN_END
         s.caEnd = clock + frames
+        // (the hit's 23 frames are the action's cost; the rest of the spin when nothing cuts it)
+        ctx.atCharacter('Noelle', windup + CA_SPIN_END, (c2: SimContext) => {
+          if (s.caToken === token)
+            c2.stamina.spend(spinStamina(c2, CA_SPIN_END - CA_SPIN_HIT))
+        })
         ctx.atCharacter('Noelle', finalAt, (c2: SimContext) => {
           // a later action (another Charged Attack continuing the spin, or anything else) has
           // replaced this one before its final

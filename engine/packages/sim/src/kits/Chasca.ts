@@ -335,6 +335,12 @@ export const kit = defineKit({
         return undefined
     }
   },
+  staminaCost: (ctx, s: ChascaState, action) =>
+    action.kind === 'dash' &&
+    s.blessingEnd !== undefined &&
+    ctx.now < s.blessingEnd
+      ? 0
+      : undefined,
   act(ctx, s: ChascaState, action, previous) {
     const now = ctx.now
     const kind = previous?.kind

@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ParsedRotation } from './parse'
+import type { ParsedRotation, RotationAction } from './parse'
 import type { PlayerSkill } from './playerSkill'
 import { FPS } from './types'
 
@@ -89,6 +89,20 @@ export function flatActions(rotation: ParsedRotation) {
       action,
     }))
   )
+}
+
+/** What follows the group `list[i]` starts, its inner groups too (it starts none: the next action) */
+export function afterGroup<T extends { action: RotationAction }>(
+  list: readonly T[],
+  i: number
+): T | undefined {
+  const lead = list[i].action.group
+  const inside = new Set(lead === undefined ? [] : [lead])
+  return list.slice(i + 1).find(({ action }) => {
+    if (!inside.has(action.inGroup ?? -1)) return true
+    if (action.group !== undefined) inside.add(action.group)
+    return false
+  })
 }
 
 /** The opener's actions in order (the simulator's `openerIndex` positions) */

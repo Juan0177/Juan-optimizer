@@ -64,6 +64,7 @@ export const kit = defineKit({
   characterKey: 'Xiangling',
   element: 'pyro',
   source: `${GCSIM}/xiangling`,
+  dropsUnledCharge: true,
   init: (): XianglingState => ({ c2Until: -1 }),
   // the timeline turns off the sheet's anti-C6 correction on Pyronado: its own snapshot (before
   // C6's buff starts) already leaves C6 out
@@ -103,19 +104,6 @@ export const kit = defineKit({
         )
       }
       case 'charged': {
-        // gcsim: a Charged Attack needs a normal attack just before it (any other action resets the
-        // normal counter, and a finished 5-hit string leaves it at 0)
-        if (
-          !(
-            previous?.kind === 'normal' &&
-            Math.min(previous.count ?? 1, 5) % 5 !== 0
-          )
-        )
-          return {
-            frames: 0,
-            failed:
-              'Xiangling: a Charged Attack needs a normal attack just before it',
-          }
         ctx.hit(24, {
           path: ['charged', 'dmg1'],
           tag: 'charged',

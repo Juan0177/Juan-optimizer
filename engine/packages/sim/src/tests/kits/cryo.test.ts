@@ -1594,10 +1594,10 @@ describe('Cryo Traveler', () => {
   }
 
   it('converts ordinary on-field attacks during Stellar Conduct and queues their coordinated crystals', () => {
-    const sim = run('TravelerCryo E N5 C Q W1')
+    const sim = run('TravelerCryo E N5 N1 C Q W1')
     expect(sim.warnings).toEqual([])
     const normal = sim.hits.filter((h) => h.tag === 'normal')
-    expect(normal).toHaveLength(5)
+    expect(normal).toHaveLength(6)
     expect(
       normal.every(
         (h) =>

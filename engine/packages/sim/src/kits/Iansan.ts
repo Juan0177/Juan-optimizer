@@ -311,6 +311,7 @@ export const kit = defineKit({
   characterKey: 'Iansan',
   element: 'electro',
   source: `${GCSIM}/iansan`,
+  chargesFreely: (ctx, s: IansanState) => ctx.now < s.fastUntil,
   nightsoul(ctx, s: IansanState) {
     return {
       active: s.blessing && ctx.now < s.blessEnd,
@@ -392,6 +393,11 @@ export const kit = defineKit({
         }
       : undefined
   },
+  // A dash in the blessing spends its points; a press within 5 s of her E is the free stomp
+  staminaCost: (ctx, s: IansanState, action) =>
+    (action.kind === 'dash' ? s.blessing : ctx.now < s.fastUntil)
+      ? 0
+      : undefined,
   act(ctx, s: IansanState, action, previous) {
     ctx.note('Iansan: A1 is assumed (Ascension 1+).')
     const c6 = ctx.constellation('Iansan') >= 6

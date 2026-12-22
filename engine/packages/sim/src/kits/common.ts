@@ -57,6 +57,12 @@ export const normalInto = (hit: NormalHit): ActionResult['framesInto'] => ({
   wait: hit.toAbil,
 })
 
+/** A context with some of its methods replaced (its own sit on its prototype: a copy has none) */
+export const layered = (
+  ctx: SimContext,
+  own: Partial<SimContext>
+): SimContext => Object.assign(Object.create(ctx), own)
+
 /** Native frames.AtkSpdAdjust: the rate above 10% has half effect, capped at 60%. */
 export function atkSpdAdjust(frames: number, speed: number) {
   const capped = Math.min(speed, 0.6)

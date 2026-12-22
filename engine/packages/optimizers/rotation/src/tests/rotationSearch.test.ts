@@ -528,7 +528,10 @@ describe('support vocabulary and meaningless cancel pruning', () => {
   })
 
   it('prunes leading, consecutive, and trailing non-attack cancels', () => {
-    const steps = rotationWords('Odette E E -> Wriothesley E N3 C D', members)
+    const steps = rotationWords(
+      'Odette E E -> Wriothesley E N3 C N3 C D',
+      members
+    )
     const edits = rotationEdits(steps, {
       Odette: ['D', 'J', 'E'],
       Wriothesley: ['D', 'J', 'N3', 'C'],
@@ -538,7 +541,9 @@ describe('support vocabulary and meaningless cancel pruning', () => {
     expect(edits.some((t) => /\b(D|J) (D|J)\b/.test(t))).toBe(false)
     expect(edits.some((t) => /Wriothesley (D|J) E/.test(t))).toBe(false)
     // Valid cancel right after a field attack is still allowed
-    expect(edits).toContain('Odette E E -> Wriothesley E N3 D C D')
+    expect(edits).toContain('Odette E E -> Wriothesley E N3 C D N3 C D')
+    // (but not between a Normal Attack and the Charged Attack that needs it)
+    expect(edits.some((t) => /N3 (D|J) C\b/.test(t))).toBe(false)
   })
 
   it('clamps and deduplicates jitter swap offsets for small base swapFrames', () => {
@@ -903,10 +908,7 @@ describe('Normal Attack strings a search offers', () => {
     )
     expect(rotationVocabulary(steps).Neuvillette).not.toContain('N4')
     const raiden = wordsOf(
-      edited('Furina E -> RaidenShogun Q N4 CA N4 CA', [
-        'Furina',
-        'RaidenShogun',
-      ]),
+      edited('Furina E -> RaidenShogun Q N4 CA N4', ['Furina', 'RaidenShogun']),
       'RaidenShogun'
     )
     expect(raiden.has('N5')).toBe(true)

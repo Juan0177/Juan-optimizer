@@ -4,6 +4,7 @@ import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { prewarmSolver, setGpuPageVisible } from '@genshin-optimizer/gi/solver'
 import {
   optionsReply,
+  progressReports,
   type TeamOptWorkerMessage,
   type TeamOptWorkerReply,
 } from './runClient'
@@ -38,7 +39,7 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
     return
   }
   const status = initStatus()
-  const timer = setInterval(() => post({ type: 'progress', status }), 300)
+  const progress = progressReports(status, post)
   try {
     post({ type: 'ready' })
     const { dbIndex, entries, visible: _v, useSavedAttacks, ...job } = req
@@ -51,8 +52,9 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
     let sent = 0
     const setsSent = new Set<CharacterKey>()
     await runTeamOpt(database, job, status, {
+      onStep: progress.atStep,
       onResult: (result) => {
-        clearInterval(timer)
+        progress.stop()
         post({ type: 'result', result })
       },
       onOptions: (characterKey, options) =>
@@ -88,6 +90,6 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
         message: error instanceof Error ? error.message : String(error),
       })
   } finally {
-    clearInterval(timer)
+    progress.stop()
   }
 }

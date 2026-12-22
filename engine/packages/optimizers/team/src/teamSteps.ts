@@ -17,9 +17,6 @@ import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { dynRead, precompute } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
-import type { PrefilterProblem } from './prefilter'
-import { climbsFrom } from './prefilter'
-import { meetsSetRules } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptEvaluation,
@@ -27,7 +24,7 @@ import type {
   TeamOptStep,
 } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
-import type { Problem, TeamSetup } from './teamSetup'
+import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { beatOf, bySlot, copyState, MIN_GAIN, teamOptPool } from './teamState'
 
@@ -192,85 +189,6 @@ export function createTeamSteps(
   }
   const isFull = (s: TeamState, characterKey: CharacterKey) =>
     allArtifactSlotKeys.every((slotKey) => s.builds[characterKey]?.[slotKey])
-  /** The member's build in `s`, in slot order */
-  const slotsIn = (s: TeamState, characterKey: CharacterKey) =>
-    allArtifactSlotKeys.map((slotKey) => {
-      const id = s.builds[characterKey]?.[slotKey]
-      return id ? database.arts.get(id) : undefined
-    })
-  const prefilterProblem = (
-    characterKey: CharacterKey,
-    pool: readonly ICachedArtifact[],
-    { objective, constraints }: Problem
-  ): PrefilterProblem => ({
-    arts: pool,
-    objective,
-    constraints,
-    values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
-    allowed: (build) =>
-      meetsSetRules(build, optConfigs[characterKey]?.artSetExclusion),
-  })
-  /**
-   * The best a climb (`climbsFrom`) reaches from the member's build in `s` and from each of `starts`
-   * (a build in slot order); not `feasible` when none meets the requirements
-   */
-  const climbIn = async (
-    s: TeamState,
-    characterKey: CharacterKey,
-    pool: readonly ICachedArtifact[],
-    problem: Problem,
-    starts: readonly (ICachedArtifact | undefined)[][] = []
-  ) => {
-    const climbed = await climbsFrom(
-      prefilterProblem(characterKey, pool, problem),
-      [slotsIn(s, characterKey), ...starts]
-    )
-    return climbed.reduce((a, b) =>
-      b.feasible && (!a.feasible || b.value > a.value) ? b : a
-    )
-  }
-  /**
-   * What `member` is worth to the team in `s` with `weapon` by a climb from its build, plus what
-   * each of `lowered` (teammates whose Energy Recharge requirement the weapon lowers) gains by a
-   * climb from its own. `Infinity` when a climb meets no requirement: no estimate.
-   */
-  const estimateIn = async (
-    s: TeamState,
-    member: TeamOptMember,
-    weapon: ICachedWeapon,
-    problem: Problem,
-    pool: readonly ICachedArtifact[],
-    lowered: readonly TeamOptMember[],
-    starts: readonly (ICachedArtifact | undefined)[][]
-  ) => {
-    const own = await climbIn(s, member.characterKey, pool, problem, starts)
-    if (!own.feasible) return Number.POSITIVE_INFINITY
-    let estimate = own.value
-    if (!lowered.length) return estimate
-    const next = copyState(s)
-    assign(next, member, undefined, weapon.id)
-    for (const other of lowered) {
-      const ck = other.characterKey
-      const optConfig = optConfigs[ck]
-      const theirs = problemIn(next, ck)
-      if (!optConfig || !theirs) return Number.POSITIVE_INFINITY
-      const taken = new Set(
-        members
-          .filter((m) => m.characterKey !== ck)
-          .flatMap((m) => Object.values(next.builds[m.characterKey] ?? {}))
-          .filter(notEmpty)
-      )
-      const climbed = await climbIn(
-        next,
-        ck,
-        teamOptPool(allArts, other, optConfig, teamOpt, teamLocations, taken),
-        theirs
-      )
-      if (!climbed.feasible) return Number.POSITIVE_INFINITY
-      estimate += Math.max(0, climbed.value - currentIn(next, ck, theirs).value)
-    }
-    return estimate
-  }
   /**
    * Gives `member` a build and/or a weapon in `s`. A piece it takes from another member is
    * swapped, as equipping does: that member gets this one's previous piece of the slot (if it may
@@ -420,7 +338,10 @@ export function createTeamSteps(
       (r) => r.path[1],
       allArtifactSlotKeys.length
     )
-    return (build: Partial<Record<ArtifactSlotKey, string | undefined>>) => {
+    return (
+      build: Partial<Record<ArtifactSlotKey, string | undefined>>,
+      from?: { values: readonly number[] }
+    ) => {
       const [value, ...values] = compute(
         allArtifactSlotKeys.map((slotKey) => {
           const id = build[slotKey]
@@ -433,6 +354,21 @@ export function createTeamSteps(
       return {
         value,
         ok: problem.constraints.every(({ min }, j) => values[j] >= min),
+        /** The requirements' values, in the problem's order */
+        values: values as readonly number[],
+        /**
+         * Whether it misses one of its own requirements, or leaves a teammate's further from what
+         * it needs than `from` (`worsened`): no play of the build would change that
+         */
+        breaks: problem.constraints.some(({ characterKey: owner, min }, j) => {
+          const rounding = Math.abs(min) * 1e-9
+          if (values[j] >= min - rounding) return false
+          if (owner === characterKey || !from) return true
+          return (
+            from.values[j] >= min ||
+            from.values[j] - values[j] > Math.abs(min) * MIN_GAIN + rounding
+          )
+        }),
       }
     }
   }
@@ -737,7 +673,6 @@ export function createTeamSteps(
     ceilingsIn,
     compileIn,
     erMayDrop,
-    estimateIn,
     exchangeIn,
     isFull,
     mayUse,
@@ -745,7 +680,6 @@ export function createTeamSteps(
     minimumsIn,
     noteMinimums,
     outsideSetRules,
-    prefilterProblem,
     reoptimizeIn,
     repairIn,
     worsened,

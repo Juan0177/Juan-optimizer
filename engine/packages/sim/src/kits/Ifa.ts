@@ -185,6 +185,7 @@ export const kit = defineKit({
       ? { key: 'nightsoul', label, mode: "Nightsoul's Blessing" }
       : undefined
   },
+  staminaCost: (_ctx, s: IfaState) => (s.ns ? 0 : undefined),
   act(ctx, s: IfaState, action, previous) {
     const c = ctx.constellation('Ifa')
     switch (action.kind) {

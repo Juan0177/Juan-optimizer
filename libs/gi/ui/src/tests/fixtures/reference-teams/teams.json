@@ -1431,7 +1431,7 @@
       "name": "Sandrone Swirl · Sucrose",
       "archetype": "Stellar Swirl",
       "members": ["Sandrone", "Odette", "TravelerCryo", "SucroseEr"],
-      "rotation": "Odette E E -> TravelerCryo E -> Sucrose N1 E? D Q? -> Sandrone CA E [Q CA E]?/[CA E CA E] -> Sucrose N1 E? -> TravelerCryo CA Q",
+      "rotation": "Odette E E -> TravelerCryo E -> Sucrose N1 E? D Q? -> Sandrone CA E [Q CA E]?/[CA E CA E] -> Sucrose N1 E? -> TravelerCryo N1 CA Q",
       "sources": [
         [
           "Prydwen",
@@ -1446,8 +1446,8 @@
       "reaction": "stellarSwirl",
       "notes": "Prydwen support order with the short Stellar Swirl carry window. Use two CA–Skill pairs with Burst when ready and three pairs on the no-Burst branch. Sucrose’s Anemo normals maintain Swirl when her Skill is on cooldown.",
       "replay": {
-        "dps": 105125,
-        "seconds": 18.02,
+        "dps": 100146,
+        "seconds": 18.66,
         "checkDps": true
       }
     },
@@ -1496,7 +1496,7 @@
       "name": "Mizuki Swirl · Sucrose and Cryo Traveler",
       "archetype": "Stellar Swirl",
       "members": ["YumemizukiMizuki", "Odette", "TravelerCryo", "Sucrose"],
-      "rotation": "Odette E E -> TravelerCryo E CA Q -> Sucrose N1 E? D -> YumemizukiMizuki E W8 (Dreamdrifter ticks) Q? -> Sucrose N1 E? D",
+      "rotation": "Odette E E -> TravelerCryo E N1 CA Q -> Sucrose N1 E? D -> YumemizukiMizuki E W8 (Dreamdrifter ticks) Q? -> Sucrose N1 E? D",
       "sources": [
         [
           "Prydwen",
@@ -1511,8 +1511,8 @@
       "notes": "Mizuki remains on-field for eight seconds of Dreamdrifter ticks. Sucrose uses Anemo normals to refresh Swirl and casts each Skill only when a charge is ready.",
       "reaction": "stellarSwirl",
       "replay": {
-        "dps": 105152,
-        "seconds": 18.17,
+        "dps": 103560,
+        "seconds": 18.23,
         "checkDps": true
       }
     },

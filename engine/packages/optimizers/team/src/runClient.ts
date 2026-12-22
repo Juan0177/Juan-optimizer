@@ -72,6 +72,34 @@ export type TeamOptWorkerReply =
     }
   | { type: 'error'; message: string }
 
+/**
+ * Posts a run's progress until `stop`: on a timer, and at the run's steps, since a search on the
+ * worker's own thread leaves the timer no turn
+ */
+export function progressReports(
+  status: TeamOptStatus,
+  post: (reply: TeamOptWorkerReply) => void
+) {
+  let last = Number.NEGATIVE_INFINITY
+  const report = () => {
+    last = performance.now()
+    post({ type: 'progress', status })
+  }
+  let timer: ReturnType<typeof setInterval> | undefined = setInterval(
+    report,
+    300
+  )
+  return {
+    atStep() {
+      if (timer !== undefined && performance.now() - last >= 100) report()
+    },
+    stop() {
+      clearInterval(timer)
+      timer = undefined
+    },
+  }
+}
+
 export class TeamOptWorkerUnavailable extends Error {}
 
 /** Keep one finished worker warm across consecutive runs (memo, GPU device, pipelines, solver pool). */

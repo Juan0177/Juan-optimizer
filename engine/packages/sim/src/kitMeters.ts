@@ -24,7 +24,7 @@ export function sampleKitMeters(
     setResource,
     states,
   }: Pick<SimTimeline, 'live' | 'meters' | 'setResource' | 'states'>,
-  { nightsoulCtx }: Pick<SimCore, 'nightsoulCtx'>,
+  { ctxAt }: Pick<SimCore, 'ctxAt'>,
   members: CharacterKey[],
   kits: NonNullable<SimulationRequest['kits']>
 ) {
@@ -37,7 +37,7 @@ export function sampleKitMeters(
     for (let frame = sampledTo; frame <= t; frame++)
       for (const m of metered) {
         const kit = kits[m]!
-        const ctx = nightsoulCtx(frame, m)
+        const ctx = ctxAt(frame, m)
         const state = states.get(m)
         const nightsoul = kit.nightsoul?.(ctx, state)
         if (nightsoul?.max)

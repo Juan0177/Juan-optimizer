@@ -41,6 +41,11 @@ export interface SimLive {
       }
     | undefined
   normalCounter: number
+  /**
+   * The Normal Attack right before, a wait aside: its string goes on (`open`), or not (`closed`: its
+   * last hit, or a special attack on the button)
+   */
+  normalBefore: 'open' | 'closed' | undefined
   lastNormalActor: CharacterKey | undefined
   /** HP and Bond of Life: always kept, in Max HP units (1) when HP isn't tracked */
   health: Health | undefined
@@ -88,6 +93,7 @@ export function createSimTimeline({
       members[0],
     currentAction: undefined,
     normalCounter: 0,
+    normalBefore: undefined,
     lastNormalActor: undefined,
     health: undefined,
     healthTracked: false,

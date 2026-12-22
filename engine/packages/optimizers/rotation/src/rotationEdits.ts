@@ -4,6 +4,7 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   actionVariants,
+  chargeFollows,
   isSacrificialWeapon,
   kitModels,
   simulateRotation,
@@ -63,12 +64,26 @@ const edgeWord = (word: string, end: 'first' | 'last'): string => {
 }
 
 /**
- * Count unplayable adjacent patterns inside a step or repeating group: consecutive Normal Attack
- * strings without an intervening cancel (`N2 N3`, `N4 N1`, `2[N3]`), back-to-back Bursts
- * (`Q Q`, `Q Q?`), or an optional action adjacent to the same action (`E E?`, `Q? Q`).
+ * Whether a member's Charged Attack may follow a word (undefined: the start of its step), as far as
+ * the words tell: not one that surely plays something other than the Normal Attack it needs. The
+ * simulation knows the rest (a string's last hit, a state that frees it, what "[Q? N1 : E]" plays).
+ */
+function canCharge(characterKey: CharacterKey, after: string | undefined) {
+  const kit = kitModels[characterKey]
+  if (!kit || kit.chargesFreely || chargeFollows(kit) === 'nothing') return true
+  if (after === undefined) return false
+  return /[?/]/.test(after) || !(isCancel(after) || actionOf(after))
+}
+
+/**
+ * Count unplayable adjacent patterns inside a member's step or repeating group: consecutive Normal
+ * Attack strings without an intervening cancel (`N2 N3`, `N4 N1`, `2[N3]`), back-to-back Bursts
+ * (`Q Q`, `Q Q?`), an optional action adjacent to the same action (`E E?`, `Q? Q`), or a Charged
+ * Attack without the Normal Attack it has to follow (Keqing's `E CA`, `CA CA`).
  */
 function countBadAdjacentWords(
   words: readonly string[],
+  characterKey: CharacterKey,
   cyclic = false
 ): number {
   const badPair = (a: string, b: string) => {
@@ -78,6 +93,7 @@ function countBadAdjacentWords(
     const leftAct = actionOf(left)
     const rightAct = actionOf(right)
     if (leftAct === 'burst' && rightAct === 'burst') return true
+    if (rightAct === 'charged' && !canCharge(characterKey, left)) return true
     if (
       leftAct &&
       leftAct === rightAct &&
@@ -90,6 +106,13 @@ function countBadAdjacentWords(
   for (let k = 0; k + 1 < words.length; k++)
     if (badPair(words[k], words[k + 1])) n++
   if (cyclic && words.length > 0 && badPair(words[words.length - 1], words[0]))
+    n++
+  if (
+    !cyclic &&
+    words.length > 0 &&
+    actionOf(edgeWord(words[0], 'first')) === 'charged' &&
+    !canCharge(characterKey, undefined)
+  )
     n++
   return n
 }
@@ -319,7 +342,10 @@ export function keepsPlayable(
   after: readonly RotationWordStep[]
 ): boolean {
   const bad = (steps: readonly RotationWordStep[]) =>
-    steps.reduce((n, s) => n + countBadAdjacentWords(s.words), 0)
+    steps.reduce(
+      (n, s) => n + countBadAdjacentWords(s.words, s.characterKey),
+      0
+    )
   const stepKey = (s: RotationWordStep) =>
     `${s.characterKey}|${s.words.join(' ')}`
   const kept = new Set(before.map(stepKey))
@@ -339,13 +365,15 @@ export function keepsPlayable(
  */
 function groupEdits(
   words: readonly string[],
+  characterKey: CharacterKey,
   alternatives: (word: string) => string[],
   most = 6
 ): string[][] {
   const out: string[][] = []
-  const baseBad = countBadAdjacentWords(words, true)
+  const baseBad = countBadAdjacentWords(words, characterKey, true)
   const valid = (next: string[]) =>
-    !hasBadCancel(next, false) && countBadAdjacentWords(next, true) <= baseBad
+    !hasBadCancel(next, false) &&
+    countBadAdjacentWords(next, characterKey, true) <= baseBad
   words.forEach((word, j) => {
     if (words.length > 1 && !isPlungeJump(words, j)) {
       const next = [...words.slice(0, j), ...words.slice(j + 1)]
@@ -483,7 +511,7 @@ export function rotationEdits(
   steps.forEach(({ characterKey, words }, i) => {
     if (!words.length) return
     const allowLeadingDash = DASH_KIT_MEMBERS.has(characterKey)
-    const baseBad = countBadAdjacentWords(words)
+    const baseBad = countBadAdjacentWords(words, characterKey)
     const most = normalMost(characterKey, memberWords(steps, characterKey))
     const alternatives = (word: string) => {
       const action = actionOf(word)
@@ -498,7 +526,7 @@ export function rotationEdits(
         const next = [...words.slice(0, j), ...words.slice(j + 1)]
         if (
           !hasBadCancel(next, allowLeadingDash) &&
-          countBadAdjacentWords(next) <= baseBad
+          countBadAdjacentWords(next, characterKey) <= baseBad
         )
           out.push(withStep(i, next))
       }
@@ -506,7 +534,7 @@ export function rotationEdits(
         const next = [...words.slice(0, j), ...as, ...words.slice(j + 1)]
         if (
           !hasBadCancel(next, allowLeadingDash) &&
-          countBadAdjacentWords(next) <= baseBad
+          countBadAdjacentWords(next, characterKey) <= baseBad
         )
           out.push(withStep(i, next))
       }
@@ -524,7 +552,12 @@ export function rotationEdits(
           if (next < 1 || next > 20) continue
           replace(next === 1 ? group.motif : [`${next}[${group.inner}]`])
         }
-        for (const inner of groupEdits(group.motif, alternatives, most))
+        for (const inner of groupEdits(
+          group.motif,
+          characterKey,
+          alternatives,
+          most
+        ))
           replace([`${times}[${inner.join(' ')}]`])
       }
       if (
@@ -537,7 +570,7 @@ export function rotationEdits(
         swapped[j + 1] = word
         if (
           !hasBadCancel(swapped, allowLeadingDash) &&
-          countBadAdjacentWords(swapped) <= baseBad
+          countBadAdjacentWords(swapped, characterKey) <= baseBad
         )
           out.push(withStep(i, swapped))
       }
@@ -548,7 +581,7 @@ export function rotationEdits(
         const cancels =
           isCancel(edgeWord(word, 'first')) || isCancel(edgeWord(word, 'last'))
         if (cancels && hasBadCancel(next, allowLeadingDash)) continue
-        if (countBadAdjacentWords(next) > baseBad) continue
+        if (countBadAdjacentWords(next, characterKey) > baseBad) continue
         out.push(withStep(i, next))
       }
   })
@@ -625,7 +658,8 @@ export const teamPlunges = (steps: readonly RotationWordStep[]) =>
 /**
  * Each member's words to add: its own (not its waits, swaps or groups), common words appropriate
  * to its role (off-field supports get Skills, Bursts and N1 without idle dashes/jumps/multi-hit
- * combos), its kit's own ways of writing them (`actionVariants`) and words (`KIT_WORDS`), every
+ * combos), its kit's own ways of writing them (`actionVariants`) and words (`KIT_WORDS`), a Charged
+ * Attack with the Normal Attack it has to follow ("N1 CA", one word: neither is a step alone), every
  * plunge for a member that plunges or a melee one in a team with a plunger's buff, a held weapon's
  * own ("E!" with a Sacrificial weapon, "CA[weakspot]" with Prototype Crescent). A member on the
  * field 20% of the time (`fieldShare`, as played) or with 3 field attacks counts as on the field.
@@ -682,7 +716,11 @@ export function rotationVocabulary(
       )
         list.push(word)
     const weapon = weapons[characterKey]
+    const kit = kitModels[characterKey]
     for (const word of [
+      ...(list.includes('CA') && kit && chargeFollows(kit) !== 'nothing'
+        ? ['N1 CA']
+        : []),
       ...(KIT_WORDS[characterKey]?.(constellations[characterKey] ?? 0) ?? []),
       ...(plunges && onField.has(characterKey) && melee(characterKey)
         ? TEAM_PLUNGES

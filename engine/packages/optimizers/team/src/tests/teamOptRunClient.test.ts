@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   disposeTeamOptWorkerPool,
   optionsReply,
+  progressReports,
   startTeamOptWorker,
   type TeamOptWorkerReply,
   TeamOptWorkerUnavailable,
@@ -61,6 +62,42 @@ function start(
 afterEach(() => {
   disposeTeamOptWorkerPool()
   vi.unstubAllGlobals()
+})
+
+describe('progressReports', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('posts at the steps of a run that gives its timer no turn, not each of them', () => {
+    vi.useFakeTimers()
+    const status = initStatus()
+    const post = vi.fn()
+    const progress = progressReports(status, post)
+    progress.atStep()
+    expect(post.mock.calls).toEqual([[{ type: 'progress', status }]])
+    // (time passes, the timer's turn never comes)
+    const start = performance.now()
+    const now = vi.spyOn(performance, 'now')
+    for (let ms = 10; ms <= 300; ms += 10) {
+      now.mockReturnValue(start + ms)
+      progress.atStep()
+    }
+    expect(post).toHaveBeenCalledTimes(4)
+    now.mockRestore()
+  })
+
+  it('posts between the steps too, and nothing once stopped', () => {
+    vi.useFakeTimers()
+    const post = vi.fn()
+    const progress = progressReports(initStatus(), post)
+    vi.advanceTimersByTime(900)
+    expect(post).toHaveBeenCalledTimes(3)
+    progress.stop()
+    vi.advanceTimersByTime(900)
+    progress.atStep()
+    expect(post).toHaveBeenCalledTimes(3)
+  })
 })
 
 describe('Team Optimize worker', () => {

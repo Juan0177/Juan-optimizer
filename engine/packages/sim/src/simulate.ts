@@ -394,6 +394,7 @@ function simulateWith(
     skippedOptionalBursts,
     stalled,
     swaps,
+    unledCharges,
     waits,
   } = player
 
@@ -527,6 +528,7 @@ function simulateWith(
     notes: [...notes],
     warnings,
     ...(keep === 'play' && failedAt.length && { failedAt }),
+    ...(unledCharges.length && { unledCharges }),
     unsupported,
     actions: actions.filter((a) => a.start >= start && a.start < end),
     waits: waits.filter((a) => a.start >= start && a.start < end),

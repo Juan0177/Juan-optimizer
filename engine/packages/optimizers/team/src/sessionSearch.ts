@@ -6,9 +6,17 @@ import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported, yieldTask } from '@genshin-optimizer/gi/solver'
 import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
+import { fastSearch } from './fastSearch'
 import { quickPool } from './prefilter'
+import type { SearchProblem } from './searchProblem'
+import { answerOf } from './searchProblem'
 import type { SessionRequest } from './session'
-import { meetsSetRules, wearablePairs, wearableSets } from './setRules'
+import {
+  fourPieceSet,
+  meetsSetRules,
+  wearablePairs,
+  wearableSets,
+} from './setRules'
 import type {
   TeamOptOption,
   TeamOptPick,
@@ -24,8 +32,12 @@ import type { TeamState } from './teamState'
 import { bySlot, copyState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
-/** Rank this many distinct mixed pairs without searching every pair separately. */
+/** The most pairs of sets ranked: the best ones */
 const MIXED_SET_RANKS = 3
+
+/** A set ranker for the searches that need the exact solver: made once one does */
+type RankerSource = () => Promise<TeamOptSetRanker | undefined> | undefined
+type WornSets = readonly Pick<ICachedArtifact, 'setKey'>[]
 
 /** A result's member searches: its shortlists, mixed-set rankings and option rankings */
 export function createSessionSearch(
@@ -204,17 +216,41 @@ export function createSessionSearch(
     }
     return { problem, input }
   }
+  const fastProblem = (
+    input: TeamOptSolveInput,
+    wears?: (build: WornSets) => boolean
+  ): SearchProblem => ({
+    arts: input.arts,
+    objective: input.objective,
+    constraints: input.constraints,
+    values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
+    allowed: (build) =>
+      (!wears || wears(build)) && meetsSetRules(build, input.exclusion),
+  })
+  /**
+   * The best build of each of the best `count` choices of sets (`choiceOf` a build, if it is one),
+   * over every piece, in one search
+   */
+  const bestOfEach = async <T>(
+    input: TeamOptSolveInput,
+    choiceOf: (build: WornSets) => T | undefined,
+    count: number
+  ) => {
+    const problem = fastProblem(input, (build) => choiceOf(build) !== undefined)
+    // (of a single one, the others would be builds seen on the way)
+    const best = count
+      ? await fastSearch(problem, undefined, true, Math.max(count, 2))
+      : undefined
+    return new Map(
+      (best?.others ?? [])
+        .filter(({ feasible }) => feasible)
+        .map((build) => [choiceOf(build.arts)!, answerOf(build)])
+    )
+  }
   const shortlist = (key: string, input: TeamOptSolveInput) => {
-    const { arts, objective, constraints, exclusion } = input
     let keeping = kept.get(key)
     if (!keeping) {
-      keeping = quickPool({
-        arts,
-        objective,
-        constraints,
-        values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
-        allowed: (build) => meetsSetRules(build, exclusion),
-      }).then((q) => q.arts)
+      keeping = quickPool(fastProblem(input))
       kept.set(key, keeping)
       if (kept.size > 32) kept.delete(kept.keys().next().value!)
       keeping.catch(() => {
@@ -223,14 +259,18 @@ export function createSessionSearch(
     }
     return keeping
   }
-  /** Quick keeps some pieces for the remaining slots; search every piece of a picked set. */
+  /**
+   * The member's best build, of a choice's sets if it has any. A set no build of which seems to
+   * meet the requirements: the exact search has the last word, over its pieces and those Quick
+   * keeps for the other slots.
+   */
   const search = async (
     s: TeamState,
     member: TeamOptMember,
     weapon: ICachedWeapon,
     { set, setPair }: TeamOptSetChoice,
     background = false,
-    ranker?: TeamOptSetRanker
+    rankerOf?: RankerSource
   ) => {
     const base = searchInput(s, member, weapon, background)
     if (!base) return undefined
@@ -248,6 +288,16 @@ export function createSessionSearch(
       new Set(slots.flatMap((s) => [...s])).size < 4
     )
       return { problem, found: undefined }
+    const near = await fastSearch(
+      fastProblem(input, (build) =>
+        required.every(
+          (key) => build.filter((art) => art.setKey === key).length >= min
+        )
+      ),
+      undefined,
+      true
+    )
+    if (near?.feasible) return { problem, found: answerOf(near) }
     const ck = member.characterKey
     const key = `${keyOf(s)}#${ck}#${weapon.id}`
     const equipped = setPair ? equippedIds(s, ck) : undefined
@@ -264,6 +314,7 @@ export function createSessionSearch(
           s.size > min || !s.has(art.slotKey) || art.setKey === required[i]
       )
     )
+    const ranker = await rankerOf?.()
     if (ranker) {
       const fast = await ranker.solveSet(arts, required, min)
       if (fast !== 'fallback') return { problem, found: fast }
@@ -308,96 +359,122 @@ export function createSessionSearch(
   const byValue = (a: TeamOptOption, b: TeamOptOption) =>
     (Number.isNaN(b.value) ? Number.NEGATIVE_INFINITY : b.value) -
     (Number.isNaN(a.value) ? Number.NEGATIVE_INFINITY : a.value)
+  /**
+   * The best build of the pieces Quick keeps with the bonuses of two sets, not of a pair in
+   * `forbidPairs`: the exact search's, where the fast one has nothing to follow or finds none
+   */
+  const shortlistedPair = async (
+    s: TeamState,
+    member: TeamOptMember,
+    weapon: ICachedWeapon,
+    input: TeamOptSolveInput,
+    forbidPairs: readonly TeamOptSetPair[],
+    rankerOf: RankerSource
+  ): Promise<ICachedArtifact[] | undefined> => {
+    const ck = member.characterKey
+    const equipped = equippedIds(s, ck)
+    const quick = new Set(
+      await shortlist(`${keyOf(s)}#${ck}#${weapon.id}`, input)
+    )
+    const some = input.arts.filter(
+      (art) => quick.has(art) || equipped.has(art.id)
+    )
+    const somePairs = wearablePairs(some, input.exclusion)
+    const useShortlist = somePairs.length > 0
+    const arts = useShortlist ? some : input.arts
+    const pairs = useShortlist
+      ? somePairs
+      : wearablePairs(input.arts, input.exclusion)
+    const ranker = await rankerOf()
+    const fast = ranker
+      ? await ranker.solveMixed(arts, forbidPairs)
+      : 'fallback'
+    const hasBonus = (key: ArtifactSetKey) =>
+      greaterEq(dynRead(key), constant(2), constant(1))
+    const found =
+      fast !== 'fallback'
+        ? fast
+        : await solve(
+            {
+              ...input,
+              arts,
+              constraints: [
+                ...input.constraints,
+                {
+                  value: sum(...[...new Set(pairs.flat())].map(hasBonus)),
+                  min: 2,
+                },
+                ...forbidPairs.map((pair) => ({
+                  value: greaterEq(
+                    constant(1),
+                    sum(...pair.map(hasBonus)),
+                    constant(1)
+                  ),
+                  min: 1,
+                })),
+              ],
+            },
+            !useShortlist
+          )
+    return found?.artifactIds
+      .map((id) => database.arts.get(id))
+      .filter(notEmpty)
+  }
   const rankMixedSets = async (
     s: TeamState,
     member: TeamOptMember,
     weapon: ICachedWeapon,
     unmetNow: ReadonlySet<string>,
     cancelled: () => boolean,
-    ranker?: TeamOptSetRanker
+    rankerOf: RankerSource
   ): Promise<TeamOptOption[]> => {
     const base = searchInput(s, member, weapon, true)
     if (!base || base.input.exclusion.twoTwo?.length || cancelled()) return []
-    const { input } = base
+    const { input, problem } = base
+    const pairs = new Map(
+      wearablePairs(input.arts, input.exclusion).map((pair) => [
+        pair.join(),
+        pair,
+      ])
+    )
+    /** The two sets a build wears */
+    const pairOf = (build: WornSets) => {
+      const keys = build.map((art) => art.setKey)
+      const worn = [...new Set(keys)].filter(
+        (key) => keys.indexOf(key) !== keys.lastIndexOf(key)
+      )
+      return pairs.get(worn.sort().join())
+    }
+    const count = Math.min(pairs.size, MIXED_SET_RANKS)
     const ranked: TeamOptOption[] = []
-    const rankPair = async (setPair: TeamOptSetPair) => {
-      const choice = { setPair }
-      const searched = await search(s, member, weapon, choice, true, ranker)
-      const option = optionOf(unmetNow, weapon, searched, choice)
+    const add = (
+      setPair: TeamOptSetPair,
+      searched: Awaited<ReturnType<typeof search>>
+    ) => {
+      const option = optionOf(unmetNow, weapon, searched, { setPair })
       if (option?.artifactIds) ranked.push(option)
     }
-    const allPairs = wearablePairs(input.arts, input.exclusion)
-    if (allPairs.length <= MIXED_SET_RANKS) {
-      for (const pair of allPairs) {
-        await breathe()
-        if (cancelled()) break
-        await rankPair(pair)
-      }
-      return ranked
-    }
-
-    const ck = member.characterKey
-    const key = `${keyOf(s)}#${ck}#${weapon.id}`
-    const equipped = equippedIds(s, ck)
-    const arts = [
-      ...new Set([
-        ...(await shortlist(key, input)),
-        ...input.arts.filter((art) => equipped.has(art.id)),
-      ]),
-    ]
-    const shortlistedPairs = wearablePairs(arts, input.exclusion)
-    const useShortlist = shortlistedPairs.length > 0
-    const pairs = useShortlist ? shortlistedPairs : allPairs
-    const keys = [...new Set(pairs.flat())]
-    const hasBonus = (key: ArtifactSetKey) =>
-      greaterEq(dynRead(key), constant(2), constant(1))
-    const constraints = [
-      ...input.constraints,
-      { value: sum(...keys.map(hasBonus)), min: 2 },
-    ]
-    const forbidPairs: TeamOptSetPair[] = []
-    // Discover several pairs in the shortlist without running a solve for each pair.
-    for (let i = 0; i < MIXED_SET_RANKS; i++) {
+    const best = await bestOfEach(input, pairOf, count)
+    for (const [pair, found] of best) add(pair, { problem, found })
+    const known = [...best.keys()]
+    while (known.length < count) {
       await breathe()
       if (cancelled()) break
-      let found: { value: number; artifactIds: string[] } | undefined
-      let usedRanker = false
-      if (ranker && forbidPairs.length <= 2) {
-        const fast = await ranker.solveMixed(
-          useShortlist ? arts : input.arts,
-          forbidPairs
-        )
-        if (fast !== 'fallback') {
-          found = fast
-          usedRanker = true
-        }
-      }
-      if (!usedRanker) {
-        found = await solve(
-          {
-            ...input,
-            arts: useShortlist ? arts : input.arts,
-            constraints: [...constraints],
-          },
-          !useShortlist
-        )
-      }
-      if (!found || cancelled()) break
-      const counts = new Map<ArtifactSetKey, number>()
-      for (const id of found.artifactIds) {
-        const setKey = database.arts.get(id)!.setKey
-        counts.set(setKey, (counts.get(setKey) ?? 0) + 1)
-      }
-      const pair = pairs.find(
-        ([a, b]) => (counts.get(a) ?? 0) >= 2 && (counts.get(b) ?? 0) >= 2
+      const build = await shortlistedPair(
+        s,
+        member,
+        weapon,
+        input,
+        known,
+        rankerOf
       )
-      if (!pair) break
-      await rankPair(pair)
-      forbidPairs.push(pair)
-      constraints.push({
-        value: greaterEq(constant(1), sum(...pair.map(hasBonus)), constant(1)),
-        min: 1,
-      })
+      const pair = build && pairOf(build)
+      if (!pair || cancelled()) break
+      add(
+        pair,
+        await search(s, member, weapon, { setPair: pair }, true, rankerOf)
+      )
+      known.push(pair)
     }
     return ranked
   }
@@ -484,29 +561,44 @@ export function createSessionSearch(
     if (scope === 'weapons')
       return { best, weapons: weapons.sort(byValue), sets: [] }
     const sets: TeamOptOption[] = []
-    const wearable = wearableSets(poolIn(s, member), optConfig.artSetExclusion)
-    const baseSetSearch = searchInput(s, member, weapon, true)
-    const ranker =
-      baseSetSearch &&
-      solveRaw.createSetRanker &&
-      (wearable.length > 0 || !optConfig.artSetExclusion.twoTwo?.length)
-        ? await solveRaw.createSetRanker(baseSetSearch.input)
-        : undefined
+    const base = searchInput(s, member, weapon, true)
+    let making: ReturnType<RankerSource>
+    const rankerOf = () => {
+      making ??= base && solveRaw.createSetRanker?.(base.input)
+      return making
+    }
     try {
+      const wearable = wearableSets(
+        poolIn(s, member),
+        optConfig.artSetExclusion
+      )
+      const near =
+        base && (await bestOfEach(base.input, fourPieceSet, wearable.length))
       for (const set of wearable) {
         await breathe()
         if (cancelled()) return undefined
         const choice = { set }
-        const searched = await search(s, member, weapon, choice, true, ranker)
+        const found = near?.get(set)
+        const searched =
+          base && found
+            ? { problem: base.problem, found }
+            : await search(s, member, weapon, choice, true, rankerOf)
         // Keep an eligible set visible even if its builds miss a requirement.
         const option = optionOf(unmetNow, weapon, searched, choice)
         if (option) sets.push(option)
       }
       sets.push(
-        ...(await rankMixedSets(s, member, weapon, unmetNow, cancelled, ranker))
+        ...(await rankMixedSets(
+          s,
+          member,
+          weapon,
+          unmetNow,
+          cancelled,
+          rankerOf
+        ))
       )
     } finally {
-      ranker?.destroy()
+      ;(await making)?.destroy()
     }
     if (cancelled()) return undefined
     return { best, weapons: weapons.sort(byValue), sets: sets.sort(byValue) }

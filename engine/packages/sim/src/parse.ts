@@ -164,6 +164,8 @@ export interface RotationAction {
   short?: true
   /** As written (for messages) */
   text: string
+  /** Charged: where it is written in `plainRotationText`, when asked for (`parseRotation`) */
+  at?: number
   /**
    * A Burst every Nth rotation, in a copy without it (KQM's ER calculator): played only when it is
    * the member's short Burst (Varesa's Volcanic Kablam, Flins' Thunderous Symphony)
@@ -255,7 +257,7 @@ export const plainRotationText = (text: string) =>
     .replace(new RegExp(INVISIBLE.source, 'g'), '')
 
 /** Where each character of `plainRotationText(text)` is in `text`, and its end (none: the same) */
-function plainPlaces(text: string) {
+export function plainPlaces(text: string) {
   if (!INVISIBLE.test(text)) return undefined
   const places: number[] = []
   for (let i = 0; i < text.length; i++)
@@ -386,7 +388,8 @@ export function writtenParts(
 function readParts(
   text: string,
   members: readonly RotationMember[],
-  ids = { next: 0 }
+  ids = { next: 0 },
+  at?: number
 ) {
   const { s, parts } = writtenParts(text, members)
   const read = parts.map((part) => {
@@ -406,7 +409,12 @@ function readParts(
     const rest = head
       ? s.slice(head.restFrom, part.to)
       : s.slice(part.from, part.to)
-    const syntax = stepSyntax(rest, head?.characterKey, head ? ids : undefined)
+    const syntax = stepSyntax(
+      rest,
+      head?.characterKey,
+      head ? ids : undefined,
+      head && at !== undefined ? at + head.restFrom : undefined
+    )
     const before =
       head && part.notesTo !== undefined
         ? s.slice(part.from, part.notesTo).trim()
@@ -436,24 +444,34 @@ function readParts(
   }))
 }
 
+/** `placed`: with where each Charged Attack is written (`RotationAction.at`), for a fix to the text */
 export function parseRotation(
   text: string,
-  members: readonly RotationMember[]
+  members: readonly RotationMember[],
+  placed = false
 ): ParsedRotation {
   const warnings: string[] = []
-  const { steps, loopsTo } = readSteps(text, members, { next: 0 }, warnings)
+  const { steps, loopsTo } = readSteps(
+    text,
+    members,
+    { next: 0 },
+    warnings,
+    placed ? 0 : undefined
+  )
   return { steps: steps.map((r) => r.step), loopsTo, warnings }
 }
 
 /**
  * The text's steps, each with its actions as written (`ids`: the rotation's group and block ids so
- * far; `inner`: a block's part, with no loop back)
+ * far; `at`: where the text starts, when each Charged Attack's place is asked for; `inner`: a
+ * block's part, with no loop back)
  */
 function readSteps(
   text: string,
   members: readonly RotationMember[],
   ids: { next: number },
   warnings: string[],
+  at?: number,
   inner = false,
   depth = 0
 ): { steps: ReadStep[]; loopsTo?: CharacterKey } {
@@ -472,7 +490,7 @@ function readSteps(
     broken,
     notesOnly,
     misplaced,
-  } of readParts(text, members, ids)) {
+  } of readParts(text, members, ids, at)) {
     // (a block, "{A Q? -> B E | B N1}", even where its first word reads as a name)
     if (block && 'inside' in block) {
       if (depth >= MAX_BLOCK_DEPTH) {
@@ -482,7 +500,18 @@ function readSteps(
       steps.push(
         ...readBlock(
           block.inside,
-          (t) => readSteps(t, members, ids, warnings, true, depth + 1).steps,
+          (t, from) =>
+            readSteps(
+              t,
+              members,
+              ids,
+              warnings,
+              at === undefined
+                ? undefined
+                : at + (written.notesTo ?? written.from) + block.from + from,
+              true,
+              depth + 1
+            ).steps,
           ids,
           (m) => warnings.push(m)
         )

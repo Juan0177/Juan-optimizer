@@ -45,12 +45,28 @@ function nodePrint(node: OptNode): string {
  * with), or a value its best is proven to be below (a search that found nothing above a floor).
  * Kept across runs: re-running after a small change, most members' problems are the same.
  */
-export const solveMemo = new Map<
+export type SolveMemo = Map<
   string,
   { best?: { value: number; artifactIds: string[] }; below?: number }
->()
+>
+export const solveMemo: SolveMemo = new Map()
+/** The same for the drafts (`fastSearch`): near enough, not proven */
+export const draftMemo: SolveMemo = new Map()
 
 export const SOLVE_MEMO_SIZE = 400
+export const DRAFT_MEMO_SIZE = 2000
+
+/** Keeps an answer as the memo's newest, the oldest forgotten beyond `size` */
+export function remember<T>(
+  memo: Map<string, T>,
+  key: string,
+  entry: T,
+  size: number
+) {
+  memo.delete(key)
+  memo.set(key, entry)
+  if (memo.size > size) memo.delete(memo.keys().next().value as string)
+}
 
 export const PROBLEM_MEMO_SIZE = 1024
 
@@ -72,6 +88,7 @@ export const problemMemo = new Map<
 /** Forgets every solve and compiled problem cached across runs (tests; or clean benchmarks). */
 export function clearTeamOptSolveMemo() {
   solveMemo.clear()
+  draftMemo.clear()
   problemMemo.clear()
 }
 

@@ -154,6 +154,8 @@ export const kit = defineKit({
         const src = ++s.skillSrc
         ctx.at(3, (c2) => {
           s.skillEnd = c2.now + LOOP
+          // A1
+          c2.stamina.cutCost('Barbara', { share: 0.12, frames: LOOP })
           const melody = (c3: SimContext) => {
             if (src !== s.skillSrc || c3.now >= s.skillEnd) return
             c3.hit(0, {

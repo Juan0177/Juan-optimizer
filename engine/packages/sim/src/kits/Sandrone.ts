@@ -558,6 +558,8 @@ export const kit = defineKit({
     decreased: 0,
     c4Ready: -1,
   }),
+  staminaCost: (_ctx, _s: SandroneState, action) =>
+    action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: SandroneState, action, previous) {
     const result = playAction(ctx, s, action, previous)
     // gcsim's AnimationLength (her longest cancel), on her clock (hitlag lengthens it): a charge

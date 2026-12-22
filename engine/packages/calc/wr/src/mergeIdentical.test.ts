@@ -61,4 +61,56 @@ describe('mergeIdentical', () => {
       expect(g([{ values }])).toEqual(f([{ values }]))
     }
   })
+  it('merges all equal parts of a large graph, and nothing else', () => {
+    // (what is equal, written out: one text per value)
+    const texts = new Map<OptNode, string>()
+    const text = (n: OptNode): string => {
+      let t = texts.get(n)
+      if (t === undefined) {
+        t =
+          n.operation === 'const'
+            ? `c${Object.is(n.value, -0) ? '-0' : n.value}`
+            : n.operation === 'read'
+              ? `r${n.path.join()}`
+              : `${n.operation}(${(n.operands as readonly OptNode[]).map(text).join()})`
+        texts.set(n, t)
+      }
+      return t
+    }
+    let state = 7
+    const below = (n: number) => (state = (state * 16807) % 2147483647) % n
+    const leaves = () =>
+      [0, -0, 1, 2.5, Number.NaN].map(c).concat(['a', 'b', 'c'].map(read))
+    const nodes = [...leaves(), ...leaves()]
+    const operations = ['add', 'mul', 'min', 'max', 'threshold', 'res']
+    for (let i = 0; i < 3000; i++) {
+      const operation = operations[below(operations.length)]
+      const count =
+        operation === 'res' ? 1 : operation === 'threshold' ? 4 : 2 + below(2)
+      nodes.push(
+        op(
+          operation,
+          // (mostly shallow, so that many come out equal)
+          ...Array.from(
+            { length: count },
+            () => nodes[below(i % 7 ? 16 : nodes.length)]
+          )
+        )
+      )
+    }
+    const merged = mergeIdentical(nodes)
+    const byText = new Map<string, OptNode>()
+    const met = new Set<OptNode>()
+    for (const [i, n] of nodes.entries()) {
+      expect(text(merged[i])).toBe(text(n))
+      const known = byText.get(text(n))
+      if (known) expect(merged[i]).toBe(known)
+      else {
+        expect(met.has(merged[i])).toBe(false)
+        byText.set(text(n), merged[i])
+        met.add(merged[i])
+      }
+    }
+    expect(byText.size).toBeLessThan(nodes.length / 1.2)
+  })
 })

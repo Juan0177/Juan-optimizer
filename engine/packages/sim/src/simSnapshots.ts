@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { windowsValue } from './buffWindows'
-import type { HitlagEnd } from './rotationAttacks'
-import { extendHitlagEnd, refKey } from './rotationAttacks'
+import type { HitlagEnd } from './buffWindows'
+import { extendHitlagEnd, windowsValue } from './buffWindows'
+import { refKey } from './rotationAttacks'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type {
@@ -80,7 +80,12 @@ export function createSimSnapshots(
     known.read = hits.length
     return known.end
   }
-  const snapshotAt = (t: number, member: CharacterKey) => {
+  /** `sheets`: only these sheets' states */
+  const snapshotAt = (
+    t: number,
+    member: CharacterKey,
+    sheets?: ReadonlySet<string>
+  ) => {
     for (; windowsIndexed < windows.length; windowsIndexed++) {
       const w = windows[windowsIndexed]
       if (w.path[1]?.startsWith('_')) continue
@@ -100,6 +105,7 @@ export function createSimSnapshots(
     const states: { owner: SimBuffOwner; path: string[]; value: string }[] = []
     for (const refs of [windowRefs, stateRefs])
       for (const ref of refs.values()) {
+        if (sheets && !sheets.has(ref.path[0])) continue
         const on: SimBuffWindow[] = []
         for (const w of ref.windows)
           if (
@@ -124,7 +130,14 @@ export function createSimSnapshots(
         ? talents?.[member]?.[talent]
         : undefined
     }
-    return calculate(member, path, snapshotAt(t, member).states, live.onField)
+    return calculate.read
+      ? calculate.read(
+          member,
+          path,
+          (sheets) => snapshotAt(t, member, sheets).states,
+          live.onField
+        )
+      : calculate(member, path, snapshotAt(t, member).states, live.onField)
   }
 
   return {

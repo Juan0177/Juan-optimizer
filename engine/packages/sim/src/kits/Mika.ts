@@ -4,6 +4,7 @@ import { defineKit } from '../types'
 import {
   flatEnergy,
   GCSIM,
+  layered,
   type NormalHit,
   normalString,
   templateJump,
@@ -133,15 +134,14 @@ export const kit = defineKit({
         let stepStart = 0
         let paused = 0
         let stepHitlag = 0
-        const speedCtx: SimContext = {
-          ...ctx,
+        const speedCtx = layered(ctx, {
           normalAttackSpeed: (continuing) => {
             const speed = ctx.normalAttackSpeed(continuing)
             return covered && clock0 + stepStart - paused >= s.soulwindClockEnd
               ? speed - s.soulwindSpeed
               : speed
           },
-        }
+        })
         return normalString(
           mikaNormals,
           action.count ?? 1,

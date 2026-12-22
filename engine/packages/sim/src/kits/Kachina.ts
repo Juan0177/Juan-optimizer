@@ -234,6 +234,12 @@ export const kit = defineKit({
       return { key: 'riding', label: 'Turbo Twirly Slam', mode }
     return undefined
   },
+  // (riding it she has none, whatever is before it: `act` says so)
+  chargesFreely(ctx, state: KachinaState) {
+    const s = { ...state }
+    settle(ctx, s)
+    return s.riding
+  },
   act(ctx, s: KachinaState, action, previous) {
     settle(ctx, s)
     switch (action.kind) {
@@ -298,6 +304,10 @@ export const kit = defineKit({
           ctx
         )
       case 'charged':
+        if (s.riding)
+          ctx.warn(
+            'Kachina: no Charged Attack while she rides Turbo Twirly (E dismounts it)'
+          )
         // (Yaoyao's charged attack animation)
         ctx.hit(24, {
           path: ['charged', 'dmg'],
