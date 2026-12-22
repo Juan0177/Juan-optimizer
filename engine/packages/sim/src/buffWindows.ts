@@ -72,3 +72,38 @@ export function windowReader(
     return read(t)
   }
 }
+
+/** A hitlag window's end so far, and the enemy's pause read last (`extendHitlagEnd`) */
+export type HitlagEnd = { end: number; enemyPauseEnd: number }
+
+/**
+ * A hitlag window's end for a character: lengthened by the pauses in it, read in order from the
+ * `from`th (the character's own, or the enemy's for an enemy window). Updates `at` and returns it
+ */
+export function extendHitlagEnd(
+  window: SimBuffWindow,
+  character: CharacterKey,
+  pauses: readonly Pick<
+    SimHit,
+    'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
+  >[],
+  from: number,
+  at: HitlagEnd
+) {
+  for (let i = from; i < pauses.length; i++) {
+    const pause = pauses[i]
+    if (
+      (window.hitlag === 'enemy' || pause.characterKey === character) &&
+      pause.t >= window.start &&
+      pause.t < at.end
+    ) {
+      if (window.hitlag === 'enemy') {
+        const next =
+          pause.t + (pause.enemyAnimationPause ?? pause.animationPause ?? 0)
+        at.end += Math.max(0, next - Math.max(pause.t, at.enemyPauseEnd))
+        at.enemyPauseEnd = Math.max(at.enemyPauseEnd, next)
+      } else at.end += pause.animationPause ?? 0
+    }
+  }
+  return at
+}

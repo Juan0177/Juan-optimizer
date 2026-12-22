@@ -1,68 +1,72 @@
 import { teamOptArtValues } from './evaluate'
-import type { PrefilterProblem } from './prefilter'
-import { fastSeedBuild, quickPool, seedBuild } from './prefilter'
+import { fastSearch } from './fastSearch'
+import { quickPool } from './prefilter'
+import type { SearchProblem } from './searchProblem'
 import { GPU_SEED_FROM_BUILDS, TEAM_GPU_MIN_TOTAL } from './searchSizes'
 import { meetsSetRules } from './setRules'
 import type { TeamOptSolveInput } from './solveTypes'
 
+/** A member's search as the fast search and the pre-filter read it, without its floors */
+export const searchProblemOf = (
+  input: Pick<
+    TeamOptSolveInput,
+    | 'arts'
+    | 'objective'
+    | 'constraints'
+    | 'exclusion'
+    | 'mainStatAssumptionLevel'
+  >
+): SearchProblem => ({
+  arts: input.arts,
+  objective: input.objective,
+  constraints: input.constraints.filter((c) => c.value !== input.objective),
+  values: (art) => teamOptArtValues(art, input.mainStatAssumptionLevel),
+  allowed: Object.values(input.exclusion).some((rule) => rule?.length)
+    ? (arts) => meetsSetRules(arts, input.exclusion)
+    : undefined,
+})
+
+/** `input` with each slot narrowed to the artifacts that can matter (`quickPool`) */
+export const narrowed = async (
+  input: TeamOptSolveInput
+): Promise<TeamOptSolveInput> => ({
+  ...input,
+  arts: await quickPool(searchProblemOf(input)),
+})
+
 /**
- * The search `solveRaw` is given: Quick narrows each slot to the artifacts that can matter
- * (`quickPool`); both start above a good build found fast, when it meets every requirement and
- * beats `floor` (a floor cuts the next best builds: only for a top 1)
+ * An exact search `above` a good build found fast (`seed`), when that one meets every requirement
+ * and beats `floor`: a good floor prunes most of a very large GPU search, and a small one's branch
+ * and bound
  */
-export async function prepareSolve(
+export async function seeded(
   input: TeamOptSolveInput,
   floor: number,
-  narrow: boolean,
   gpuSpace: number
-) {
-  const problem: PrefilterProblem = {
-    arts: input.arts,
-    objective: input.objective,
-    constraints: input.constraints.filter((c) => c.value !== input.objective),
-    values: (art) => teamOptArtValues(art, input.mainStatAssumptionLevel),
-    allowed: Object.values(input.exclusion).some((rule) => rule?.length)
-      ? (arts) => meetsSetRules(arts, input.exclusion)
-      : undefined,
-  }
-  const { arts, seed, refine } = narrow
-    ? await quickPool(problem)
-    : {
-        arts: input.arts,
-        // A fast single-start climb speeds up very large GPU searches (>= 200M builds)
-        // by establishing a tight floor that prunes >90% of prefixes and skips Pass 1.
-        seed:
-          input.background || (input.topN ?? 1) > 1
-            ? undefined
-            : gpuSpace >= TEAM_GPU_MIN_TOTAL
-              ? gpuSpace >= GPU_SEED_FROM_BUILDS
-                ? await fastSeedBuild(problem)
-                : undefined
-              : await seedBuild(problem),
-        refine: undefined,
-      }
-  const seeded =
-    (input.topN ?? 1) === 1 && seed?.feasible && seed.value >= floor
-      ? seed
-      : undefined
+): Promise<{
+  above: TeamOptSolveInput
+  seed?: { value: number; artifactIds: string[] }
+}> {
+  if (
+    input.background ||
+    (gpuSpace >= TEAM_GPU_MIN_TOTAL && gpuSpace < GPU_SEED_FROM_BUILDS)
+  )
+    return { above: input }
+  const problem = searchProblemOf(input)
+  const seed = await fastSearch(problem, floor)
+  if (!seed?.feasible || !(seed.value >= floor)) return { above: input }
+  const { value, arts } = seed
   return {
-    input: {
+    above: {
       ...input,
-      arts: [...arts],
-      constraints: seeded
-        ? [
-            ...problem.constraints,
-            {
-              value: input.objective,
-              min: Math.max(
-                floor,
-                seeded.value - Math.abs(seeded.value) * 1e-9
-              ),
-            },
-          ]
-        : input.constraints,
+      constraints: [
+        ...problem.constraints,
+        {
+          value: input.objective,
+          min: Math.max(floor, value - Math.abs(value) * 1e-9),
+        },
+      ],
     },
-    seed: seeded,
-    refine,
+    seed: { value, artifactIds: arts.map((a) => a.id) },
   }
 }

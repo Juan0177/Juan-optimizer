@@ -5,9 +5,12 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import type { DamageOutcome } from './calculation'
 import type { ChargeRule } from './chargedAttacks'
 import type { RotationAction } from './parse'
 import type { StaminaContext, StaminaKit } from './stamina'
+
+export type { DamageOutcome, RotationCalculation } from './calculation'
 
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
 export const FPS = 60
@@ -521,21 +524,6 @@ export interface NormalStateStart {
   index: number
 }
 
-export interface DamageOutcome {
-  damage: number
-  probability: number
-}
-export type RotationCalculation = ((
-  characterKey: CharacterKey,
-  path: string[],
-  states: NonNullable<TeamOptAttack['states']>,
-  onField: CharacterKey
-) => number | undefined) & {
-  damage?: (
-    characterKey: CharacterKey,
-    attack: TeamOptAttack
-  ) => DamageOutcome[] | undefined
-}
 export interface HpChange {
   kind: 'heal' | 'drain'
   characterKey: CharacterKey

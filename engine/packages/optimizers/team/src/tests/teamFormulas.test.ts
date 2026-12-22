@@ -268,36 +268,33 @@ describe('createTeamFormulas', () => {
 describe('createFormulaCache', () => {
   const made = (name: string) => ({ name }) as unknown as TeamFormulas
 
-  it("builds a play's formulas when it is asked for again, once", () => {
-    const formulasOf = createFormulaCache(false)
+  it("builds a play's formulas once", () => {
+    const formulasOf = createFormulaCache()
     const build = vi.fn(() => made('a'))
-    expect(formulasOf('a', build)).toBeUndefined()
-    expect(build).not.toHaveBeenCalled()
     const first = formulasOf('a', build)
     expect(first).toEqual(made('a'))
     expect(formulasOf('a', build)).toBe(first)
     expect(build).toHaveBeenCalledTimes(1)
   })
 
-  it('builds at once when one play serves the run', () => {
-    expect(createFormulaCache(true)('a', () => made('a'))).toEqual(made('a'))
-  })
-
   it('remembers a play whose formulas cannot be built', () => {
-    const formulasOf = createFormulaCache(true)
+    const formulasOf = createFormulaCache()
     const build = vi.fn(() => undefined)
     expect(formulasOf('a', build)).toBeUndefined()
     expect(formulasOf('a', build)).toBeUndefined()
     expect(build).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the last few plays only', () => {
-    const formulasOf = createFormulaCache(true)
+  it('keeps the plays asked for last', () => {
+    const formulasOf = createFormulaCache()
     const build = vi.fn(() => made('x'))
-    for (const play of ['a', 'b', 'c', 'd', 'a', 'e', 'a'])
-      formulasOf(play, build)
-    expect(build).toHaveBeenCalledTimes(5)
-    formulasOf('b', build)
-    expect(build).toHaveBeenCalledTimes(6)
+    for (let i = 0; i < 24; i++) formulasOf(`${i}`, build)
+    formulasOf('0', build)
+    expect(build).toHaveBeenCalledTimes(24)
+    formulasOf('new', build)
+    formulasOf('0', build)
+    expect(build).toHaveBeenCalledTimes(25)
+    formulasOf('1', build)
+    expect(build).toHaveBeenCalledTimes(26)
   })
 })

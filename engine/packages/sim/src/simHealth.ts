@@ -4,18 +4,6 @@ import type { SimLive, SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { BondChange, HpChange, SimContext, SimHit } from './types'
 
-type HealthContext = Pick<
-  SimContext,
-  | 'hpRatio'
-  | 'bondRatio'
-  | 'drainHp'
-  | 'healAmount'
-  | 'healPercent'
-  | 'addBond'
-  | 'consumeBond'
-  | 'clearBond'
->
-
 /**
  * The members' HP and Bond of Life as the rotation plays: the kits' context for them, heals from
  * heal hits, and the markers and hooks every change sends
@@ -178,72 +166,101 @@ export function createSimHealth({
       healAt(hit.t, source, target, raw, targets.length > 1)
   }
 
-  const context = (t: number, actor: CharacterKey): HealthContext => ({
-    hpRatio: (member) => {
-      if (!live.healthTracked) return undefined
-      live.healthFrame = t
-      return live.health?.ratio(member)
-    },
-    bondRatio: (member) => live.health?.bondRatio(member) ?? 0,
-    drainHp(member, fraction, threshold = 0, options = {}) {
-      if (!live.health || !live.healthTracked) return 0
-      live.healthFrame = t
-      const result = live.health.drain(member, fraction, {
-        ...options,
-        threshold,
-      })
-      hpChanged(t, {
-        ...result,
-        source: actor,
-        characterKey: member,
-        kind: 'drain',
-        party: false,
-      })
-      return result.amount
-    },
-    healAmount(source, target, amount, label) {
-      ctxAt(t, source).hit(0, {
-        characterKey: source,
-        path: ['_heal', '_amount'],
-        tag: 'other',
-        element: 'physical',
-        healTargets: [target],
-        label: label ?? 'Heal',
-      })
-      applyHeal(t, source, target, amount, false, label)
-    },
-    healPercent(source, fraction, targets = members) {
-      // (a heal event for what heals trigger, as kit heals are: Tidal Shadow, Dialogues; no sheet
-      // node, so it heals nothing itself: the tracked HP below does)
-      ctxAt(t, source).hit(0, {
-        characterKey: source,
-        path: ['_heal', '_percent'],
-        tag: 'other',
-        element: 'physical',
-        healTargets: [...targets],
-        label: 'Heal (Max HP %)',
-      })
-      for (const member of targets) {
-        const max = calculateAt(t, member, ['total', 'hp'])
-        if (max) healAt(t, source, member, max * fraction, targets.length > 1)
-      }
-    },
-    addBond(member, fraction, cap) {
-      if (!live.health) return
-      live.healthFrame = t
-      bondChanged(t, member, actor, live.health.addBond(member, fraction, cap))
-    },
-    consumeBond(member, fraction) {
-      if (!live.health) return
-      live.healthFrame = t
-      bondChanged(t, member, actor, live.health.consumeBond(member, fraction))
-    },
-    clearBond(member) {
-      if (!live.health) return
-      live.healthFrame = t
-      bondChanged(t, member, actor, live.health.clearBond(member))
-    },
-  })
+  const hpRatio = (t: number, member: CharacterKey) => {
+    if (!live.healthTracked) return undefined
+    live.healthFrame = t
+    return live.health?.ratio(member)
+  }
+  const bondRatio = (member: CharacterKey) =>
+    live.health?.bondRatio(member) ?? 0
+  /** `source` lowers a member's HP (`SimContext.drainHp`) */
+  const drainHp = (
+    t: number,
+    source: CharacterKey,
+    member: CharacterKey,
+    fraction: number,
+    threshold = 0,
+    options: Parameters<SimContext['drainHp']>[3] = {}
+  ) => {
+    if (!live.health || !live.healthTracked) return 0
+    live.healthFrame = t
+    const result = live.health.drain(member, fraction, {
+      ...options,
+      threshold,
+    })
+    hpChanged(t, {
+      ...result,
+      source,
+      characterKey: member,
+      kind: 'drain',
+      party: false,
+    })
+    return result.amount
+  }
+  const healAmount = (
+    t: number,
+    source: CharacterKey,
+    target: CharacterKey,
+    amount: number,
+    label?: string
+  ) => {
+    ctxAt(t, source).hit(0, {
+      characterKey: source,
+      path: ['_heal', '_amount'],
+      tag: 'other',
+      element: 'physical',
+      healTargets: [target],
+      label: label ?? 'Heal',
+    })
+    applyHeal(t, source, target, amount, false, label)
+  }
+  const healPercent = (
+    t: number,
+    source: CharacterKey,
+    fraction: number,
+    targets: readonly CharacterKey[] = members
+  ) => {
+    // (a heal event for what heals trigger, as kit heals are: Tidal Shadow, Dialogues; no sheet
+    // node, so it heals nothing itself: the tracked HP below does)
+    ctxAt(t, source).hit(0, {
+      characterKey: source,
+      path: ['_heal', '_percent'],
+      tag: 'other',
+      element: 'physical',
+      healTargets: [...targets],
+      label: 'Heal (Max HP %)',
+    })
+    for (const member of targets) {
+      const max = calculateAt(t, member, ['total', 'hp'])
+      if (max) healAt(t, source, member, max * fraction, targets.length > 1)
+    }
+  }
+  const addBond = (
+    t: number,
+    source: CharacterKey,
+    member: CharacterKey,
+    fraction: number,
+    cap?: number
+  ) => {
+    if (!live.health) return
+    live.healthFrame = t
+    bondChanged(t, member, source, live.health.addBond(member, fraction, cap))
+  }
+  const consumeBond = (
+    t: number,
+    source: CharacterKey,
+    member: CharacterKey,
+    fraction: number
+  ) => {
+    if (!live.health) return
+    live.healthFrame = t
+    bondChanged(t, member, source, live.health.consumeBond(member, fraction))
+  }
+  const clearBond = (t: number, source: CharacterKey, member: CharacterKey) => {
+    if (!live.health) return
+    live.healthFrame = t
+    bondChanged(t, member, source, live.health.clearBond(member))
+  }
 
   /** The timeline's HP row from the start for members who start below full (tracked HP) */
   const showStart = () => {
@@ -254,8 +271,21 @@ export function createSimHealth({
     }
   }
 
-  return { context, healFromHit, showStart }
+  return {
+    addBond,
+    bondRatio,
+    clearBond,
+    consumeBond,
+    drainHp,
+    healAmount,
+    healFromHit,
+    healPercent,
+    hpRatio,
+    showStart,
+  }
 }
+
+export type SimHealth = ReturnType<typeof createSimHealth>
 
 /** A share of Max HP as the timeline shows it: a percentage to 0.1 */
 const percent = (share: number) => Math.round(share * 1000) / 10

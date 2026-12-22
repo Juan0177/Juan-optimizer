@@ -26,10 +26,14 @@ import type {
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precompute } from '@genshin-optimizer/gi/wr'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
+import * as fast from '../fastSearch'
+import { teamOptDrafts } from '../searchSizes'
 import { meetsSetRules } from '../setRules'
+import { clearTeamOptSolveMemo } from '../solveMemo'
 import type { TeamOptResult, TeamOptSolver, TeamOptStep } from '../solveTypes'
+import { TeamOptCancelled } from '../solveTypes'
 import { optimizeAndCheck } from './teamOptCertificate'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
@@ -158,9 +162,18 @@ async function run(
   noblesseOn: CharacterKey,
   gladiatorsOn: CharacterKey,
   onStep?: (step: TeamOptStep) => void,
-  fullSearch = true
+  fullSearch = true,
+  {
+    prepare,
+    ...request
+  }: {
+    prepare?: (database: ArtCharDatabase) => void
+    solve?: TeamOptSolver
+    isCancelled?: () => boolean
+  } = {}
 ) {
   const { database, teamId } = setup(noblesseOn, gladiatorsOn)
+  prepare?.(database)
   const result = (await optimizeAndCheck({
     database,
     teamId,
@@ -169,6 +182,7 @@ async function run(
     solve: bruteForce,
     skipRankings: true,
     onStep,
+    ...request,
   })) as TeamOptResult
   /** Its pieces of `setKey` */
   const piecesOf = (characterKey: CharacterKey, setKey: ArtifactSetKey) =>
@@ -222,4 +236,106 @@ describe('a set swap between two members', () => {
       probed.filter((s) => s.round === settled).map((s) => s.characterKey)
     ).toEqual([shenhe])
   }, 120_000)
+})
+
+describe('a team settled on drafts first', () => {
+  const { fromBuildsCpu } = teamOptDrafts
+  const { fastSearch } = fast
+  /** Pieces the drafts do not see */
+  const unseen = new Set<string>()
+  // (these pools are small: drafted as large ones are)
+  beforeEach(() => {
+    teamOptDrafts.fromBuildsCpu = 0
+    clearTeamOptSolveMemo()
+    vi.spyOn(fast, 'fastSearch').mockImplementation((problem, above, careful) =>
+      fastSearch(
+        {
+          ...problem,
+          arts: problem.arts.filter((a) => careful || !unseen.has(a.id)),
+        },
+        above,
+        careful
+      )
+    )
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    teamOptDrafts.fromBuildsCpu = fromBuildsCpu
+    unseen.clear()
+  })
+
+  it.each([
+    false,
+    true,
+  ])('finds the trade on drafts, then only confirms it (Full %s)', async (fullSearch) => {
+    const steps: TeamOptStep[] = []
+    let searches = 0
+    const solve: TeamOptSolver = (input) => {
+      searches++
+      return bruteForce(input)
+    }
+    const drafted = await run(ayaka, shenhe, (s) => steps.push(s), fullSearch, {
+      solve,
+    })
+    // (each member's step, then its exchange with the other: exact ones for Full)
+    const careful = vi.mocked(fast.fastSearch).mock.calls.filter((c) => c[2])
+    expect(searches).toBe(fullSearch ? 4 : 0)
+    expect(careful).toHaveLength(fullSearch ? 0 : 4)
+    expect(drafted.piecesOf(ayaka, gladiators)).toBeGreaterThanOrEqual(4)
+    expect(drafted.piecesOf(shenhe, noblesse)).toBeGreaterThanOrEqual(4)
+    // The drafts' steps come first; the rounds are counted from 1 after them
+    const rounds = steps.filter((s) => !s.draft)
+    expect(steps.findLastIndex((s) => s.draft)).toBeLessThan(
+      steps.indexOf(rounds[0])
+    )
+    expect(rounds[0].round).toBe(1)
+    expect(rounds.some((s) => s.setSwap)).toBe(false)
+    expect(drafted.result.rounds).toBe(Math.max(...rounds.map((s) => s.round)))
+
+    teamOptDrafts.fromBuildsCpu = Number.POSITIVE_INFINITY
+    clearTeamOptSolveMemo()
+    const searched = await run(ayaka, shenhe, undefined, fullSearch)
+    expect(drafted.result.after.total).toBeCloseTo(
+      searched.result.after.total,
+      6
+    )
+  }, 120_000)
+
+  it.each([
+    false,
+    true,
+  ])('takes a better piece the drafts missed (Full %s)', async (fullSearch) => {
+    let better = ''
+    const { result } = await run(shenhe, ayaka, undefined, fullSearch, {
+      prepare: (database) => {
+        better = database.arts.new({
+          setKey: gladiators,
+          slotKey: 'circlet',
+          level: 20,
+          rarity: 5,
+          mainStatKey: 'critDMG_',
+          location: '',
+          lock: false,
+          substats: [
+            { key: 'critRate_', value: 14 },
+            { key: 'atk_', value: 11.7 },
+            { key: 'atk', value: 35 },
+            { key: 'hp', value: 299 },
+          ],
+        })
+        unseen.add(better)
+      },
+    })
+    expect(result.builds[ayaka]?.circlet).toBe(better)
+  }, 120_000)
+
+  it('stops while drafting when the run is cancelled', async () => {
+    let steps = 0
+    await expect(
+      run(ayaka, shenhe, () => void steps++, false, {
+        isCancelled: () => steps > 1,
+      })
+    ).rejects.toBeInstanceOf(TeamOptCancelled)
+    expect(steps).toBe(2)
+  })
 })

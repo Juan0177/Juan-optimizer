@@ -170,8 +170,8 @@ export interface TeamOpt {
   /** How many team builds to find, best first (2 to 5); absent: 1 */
   topN?: number
   /**
-   * Search every artifact (exact); absent: Quick, which first narrows each slot to the artifacts
-   * that can matter (it may rarely miss the best build, by a little)
+   * Search every artifact (exact); absent: Quick, which tries the builds an estimate puts near the
+   * best (it may rarely miss the best build, by a little)
    */
   fullSearch?: boolean
   /**

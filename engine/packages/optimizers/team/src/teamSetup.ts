@@ -21,29 +21,14 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
-import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { evaluateNodes, evaluateTeamRotation } from './evaluate'
-import {
-  QUICK_FROM_BUILDS,
-  QUICK_FROM_BUILDS_BG,
-  QUICK_FROM_BUILDS_CPU,
-} from './searchSizes'
 import { meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
-import {
-  hash53,
-  PROBLEM_MEMO_SIZE,
-  problemMemo,
-  SOLVE_MEMO_SIZE,
-  solveKey,
-  solveMemo,
-} from './solveMemo'
-import { prepareSolve } from './solvePrepare'
+import { hash53, PROBLEM_MEMO_SIZE, problemMemo } from './solveMemo'
 import type {
   TeamOptBuilds,
   TeamOptEvaluation,
   TeamOptSolveInput,
-  TeamOptSolver,
 } from './solveTypes'
 import {
   createFormulaCache,
@@ -51,8 +36,9 @@ import {
   damageNode,
   memberProblem,
 } from './teamFormulas'
+import { createTeamSolver } from './teamSolver'
 import type { TeamGearContext, TeamState } from './teamState'
-import { buildsOf, copyState, teamOptPool } from './teamState'
+import { copyState, teamOptPool } from './teamState'
 
 /** A run's members, gear pools, evaluation, solver problems and set rules, from its request */
 export function createTeamSetup({
@@ -80,95 +66,10 @@ export function createTeamSetup({
   | 'teamId'
   | 'teamOpt'
 > & { maxRounds: number }) {
-  /** `quick`: Quick or not, whatever the run's search (a preview's own search) */
-  const solve = async (
-    input: TeamOptSolveInput,
-    quick = !teamOpt.fullSearch
-  ): ReturnType<TeamOptSolver> => {
-    const gpu = optimizerGpuSupported()
-    const space = gpu || quick ? buildsOf(input.arts) : 0
-    const limit = gpu
-      ? input.background
-        ? QUICK_FROM_BUILDS_BG
-        : QUICK_FROM_BUILDS
-      : QUICK_FROM_BUILDS_CPU
-    const narrow = quick && space > limit
-    const gpuSpace = gpu ? space : 0
-    // several builds: not in the memo (it keeps a problem's top 1)
-    if ((input.topN ?? 1) > 1) {
-      const result = await solveRaw(
-        (await prepareSolve(input, Number.NEGATIVE_INFINITY, narrow, gpuSpace))
-          .input
-      )
-      return result
-    }
-    // the same problem solved before (this run or an earlier one): its answer is known.
-    // An exact (full) memo entry is also valid for a quick lookup.
-    const { key: problemKey, floor } = solveKey(input)
-    let key = narrow ? `${problemKey}|quick` : problemKey
-    const exact = solveMemo.get(problemKey)
-    if (exact?.below !== undefined && exact.below <= floor) return undefined
-    const known = narrow && !exact?.best ? solveMemo.get(key) : exact
-    if (known?.best) {
-      return known.best.value >= floor ? known.best : undefined
-    }
-    if (known?.below !== undefined && known.below <= floor) {
-      return undefined
-    }
-    const prepared = await prepareSolve(input, floor, narrow, gpuSpace)
-    // the solver picks CPU or GPU itself: measured on Apple Silicon, starting members on the
-    // CPU's branch and bound was slower than the GPU's sweep, even where the floor pruned it well
-    const found = await solveRaw(prepared.input)
-    // (nothing above the seed's floor: the seed is the best, as its value was computed apart)
-    let result =
-      found ??
-      (prepared.seed && {
-        value: prepared.seed.value,
-        artifactIds: prepared.seed.arts.map((a) => a.id),
-      })
-    // Quick: once more with the artifacts that can matter around the build found, if any were left
-    // out (a piece can count only next to others: crit rate from them for a crit damage circlet)
-    const wider =
-      result &&
-      (await prepared.refine?.(
-        result.artifactIds
-          .map((id) => input.arts.find((a) => a.id === id))
-          .filter((a): a is ICachedArtifact => !!a)
-      ))
-    if (result && wider) {
-      const again = await solveRaw({
-        ...prepared.input,
-        arts: wider,
-        constraints: [
-          ...input.constraints.filter((c) => c.value !== input.objective),
-          {
-            value: input.objective,
-            min: result.value + Math.abs(result.value) * 1e-9,
-          },
-        ],
-      })
-      if (again && again.value > result.value) result = again
-    }
-    // A shortlist can miss the only build satisfying joint set or stat requirements.
-    if (
-      !result &&
-      narrow &&
-      floor === Number.NEGATIVE_INFINITY &&
-      prepared.input.arts.length < input.arts.length
-    ) {
-      result = await solveRaw(input)
-      key = problemKey
-    }
-    // A reduced pool can only prove a bound for that same reduced search.
-    const entry = result
-      ? { best: result }
-      : { ...known, below: Math.min(known?.below ?? floor, floor) }
-    solveMemo.delete(key)
-    solveMemo.set(key, entry)
-    if (solveMemo.size > SOLVE_MEMO_SIZE)
-      solveMemo.delete(solveMemo.keys().next().value as string)
-    return result
-  }
+  const { solve, draft, drafting, drafts, isDrafting } = createTeamSolver(
+    solveRaw,
+    !teamOpt.fullSearch
+  )
   const members = teamOptMembers(database, teamId)
   // (one set left on among the sets the inventory has pieces of: its 4 pieces in every build)
   const owned = new Set<string>(database.arts.values.map((a) => a.setKey))
@@ -435,15 +336,15 @@ export function createTeamSetup({
     ) as TeamOpt['attacks']
   }
   // (`rotationForWeapons`: a play per set of weapons, or of builds when a kit reads their stats)
-  const formulasOf = createFormulaCache(
-    maxRounds > 0 && !teamOpt.optimizeWeapons && !rotationForWeapons
-  )
-  /** The team's formulas in this play, once it is worth building them (`createFormulaCache`) */
+  const formulasOf = createFormulaCache()
+  /** The team's formulas in this play */
   const formulasIn = (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
     ctx: TeamGearContext = context
-  ) =>
-    formulasOf(
+  ) => {
+    // (played first: its key is then the one of whatever builds play the same)
+    playIn(weapons, ctx)
+    return formulasOf(
       JSON.stringify([
         members.map((m) => weapons[m.characterKey]?.id),
         playKeyIn(weapons, ctx),
@@ -474,18 +375,18 @@ export function createTeamSetup({
         )
       }
     )
+  }
   // (a state is evaluated once: several steps ask for the same one)
   const evaluations = new Map<string, ReturnType<typeof evaluateInRaw>>()
   /** `s`'s damage, its stat-driven effects with `ctx`'s builds (the round's) */
   const evaluateIn = (s: TeamState, ctx: TeamGearContext = context) => {
-    const key = JSON.stringify([
-      s.builds,
-      s.weaponIds,
-      playKeyIn(weaponsIn(s), ctx),
-    ])
-    if (evaluations.has(key)) return evaluations.get(key)
+    const key = () =>
+      JSON.stringify([s.builds, s.weaponIds, playKeyIn(weaponsIn(s), ctx)])
+    const known = key()
+    if (evaluations.has(known)) return evaluations.get(known)
     const result = evaluateInRaw(s, false, ctx)
-    evaluations.set(key, result)
+    // (its play's key once played: the same as other builds' that play the same)
+    evaluations.set(key(), result)
     return result
   }
   /** `s`'s damage with its own builds' stat-driven effects, as its replay counts it */
@@ -719,8 +620,12 @@ export function createTeamSetup({
     ownBonusStats,
     breaksSetRules,
     currentIn,
+    draft,
+    drafting,
+    drafts,
     evaluateIn,
     fixedArtsIn,
+    isDrafting,
     keepsSetRules,
     mainStatAssumptionLevel,
     members,

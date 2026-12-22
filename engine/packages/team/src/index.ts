@@ -60,7 +60,13 @@ export {
   teamRotationEngine,
   teamRotationNodes,
 } from './objective'
-export { rotationCalculation } from './rotationCalculation'
+export type { ArtifactAmounts } from './rotationCalculation'
+export {
+  artifactData,
+  hasAmounts,
+  rotationCalculation,
+  StatReadsKept,
+} from './rotationCalculation'
 export {
   memberCtx,
   teamRuleConditionals,

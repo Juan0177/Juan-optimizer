@@ -79,7 +79,7 @@ export function writtenTeamReplay({
     calculate,
     constellations,
     onPlay,
-    recordMeters,
+    recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
   }) => {
     const teamConstellations = constellations

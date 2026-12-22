@@ -9,9 +9,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
-import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
-import { constant, dynRead, prod } from '@genshin-optimizer/gi/wr'
+import { constant, dynRead, prod, threshold } from '@genshin-optimizer/gi/wr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateTeamNodes } from '../evaluate'
 
@@ -23,7 +21,7 @@ import {
   withReplayedPicks,
 } from '../runTeam'
 import { optimizeTeam } from '../solve'
-import { clearTeamOptSolveMemo, solveKey, solveMemo } from '../solveMemo'
+import { clearTeamOptSolveMemo } from '../solveMemo'
 import type { TeamOptResult, TeamOptSession } from '../solveTypes'
 import { createTeamSetup } from '../teamSetup'
 import { createTeamSteps } from '../teamSteps'
@@ -334,12 +332,39 @@ describe('gear-dependent team objectives across runs', () => {
     )
   })
 
-  it('recovers the only legal two-pair build when both pairs fall outside the Quick shortlist', async () => {
+  /** A Quick member search over `arts`, and the sizes of the pools its solver was given */
+  const quickSearch = (arts: ICachedArtifact[]) => {
     vi.stubGlobal('navigator', {})
     const { database, job } = inventory(
       [['Xingqiu', 'SacrificialSword']],
       'MistsplitterReforged'
     )
+    const sizes: number[] = []
+    const { solve } = createTeamSetup({
+      ...job,
+      database,
+      maxRounds: 1,
+      teamOpt: {
+        ...job.teamOpt,
+        attacks: teamOptRotationForRun(database, job)!.base.attacks,
+      },
+      solve: async (input) => {
+        sizes.push(input.arts.length)
+        return localSolve(input)
+      },
+    })!
+    const input = {
+      characterKey: 'Xingqiu' as const,
+      arts,
+      objective: constant(10),
+      constraints: [],
+      mainStatAssumptionLevel: 0,
+      exclusion: {},
+    }
+    return { solve, input, sizes }
+  }
+
+  it('finds the only legal two-pair build when both pairs count for no damage', async () => {
     const singles = [
       'WanderersTroupe',
       'NoblesseOblige',
@@ -357,85 +382,44 @@ describe('gear-dependent team objectives across runs', () => {
             ? 'GladiatorsFinale'
             : 'EmblemOfSeveredFate'
     }
-    const sizes: number[] = []
-    const setup = createTeamSetup({
-      ...job,
-      database,
-      maxRounds: 1,
-      teamOpt: {
-        ...job.teamOpt,
-        attacks: teamOptRotationForRun(database, job)!.base.attacks,
-      },
-      solve: async ({ arts, objective, constraints, exclusion }) => {
-        sizes.push(arts.length)
-        return solveLocal(
-          preprocess({
-            arts: compactArtifacts(arts, 0, false),
-            optimizationTarget: objective,
-            constraints,
-            exclusion,
-            topN: 1,
-          }),
-          exclusion
-        ).builds[0]
-      },
-    })!
-    const input = {
-      characterKey: 'Xingqiu' as const,
-      arts,
-      objective: constant(10),
-      constraints: [],
-      mainStatAssumptionLevel: 0,
-      exclusion: { rainbow: [2, 4] as (2 | 4)[] },
-    }
-    const found = await setup.solve(input, true)
+    const { solve, input: any, sizes } = quickSearch(arts)
+    const input = { ...any, exclusion: { rainbow: [2, 4] as (2 | 4)[] } }
+    const found = await solve(input, true)
     expect(found?.artifactIds).toEqual(
       expect.arrayContaining(
         allArtifactSlotKeys.slice(0, 4).map((slot) => `${slot}40`)
       )
     )
     expect(found?.value).toBe(10)
-    expect(sizes[0]).toBeLessThan(arts.length)
-    expect(sizes[1]).toBe(arts.length)
-    expect(await setup.solve(input, false)).toEqual(found)
-    expect(sizes).toHaveLength(2)
+    expect(sizes).toHaveLength(0)
+    expect((await solve(input, false))?.value).toBe(10)
   })
 
-  it('ignores a reduced-pool miss when Quick can search the whole inventory', async () => {
-    const { database, job } = inventory(
-      [['Xingqiu', 'SacrificialSword']],
-      'MistsplitterReforged'
-    )
-    const best = { value: 10, artifactIds: ['flower0'] }
-    const solve = vi.fn(async () => best)
-    const setup = createTeamSetup({
-      ...job,
-      database,
-      teamOpt: {
-        ...job.teamOpt,
-        attacks: teamOptRotationForRun(database, job)!.base.attacks,
-      },
-      maxRounds: 1,
-      solve,
-    })!
-    // 41^5 fits the GPU background limit but exceeds the CPU limit.
+  it('searches exactly when Quick sees no build that meets a requirement', async () => {
+    // Four pieces meet it together, and one of them alone shows nothing of it
+    const arts = poolPerSlot(41)
+    const four = allArtifactSlotKeys.slice(0, 4).map((slot) => `${slot}40`)
+    for (const art of arts)
+      if (four.includes(art.id))
+        art.substats = [
+          {
+            key: 'def',
+            value: 20,
+            rolls: [20],
+            efficiency: 1,
+            accurateValue: 20,
+          },
+        ]
+    const { solve, input: any, sizes } = quickSearch(arts)
     const input = {
-      characterKey: 'Xingqiu' as const,
-      arts: poolPerSlot(41),
-      objective: constant(10),
-      constraints: [],
-      mainStatAssumptionLevel: 0,
-      exclusion: {},
-      background: true,
+      ...any,
+      constraints: [{ value: threshold(dynRead('def'), 80, 1, 0), min: 1 }],
     }
-    const { key } = solveKey(input)
-    solveMemo.set(`${key}|quick`, { below: Number.NEGATIVE_INFINITY })
-    vi.stubGlobal('navigator', { gpu: {} })
-    expect(await setup.solve(input, true)).toEqual(best)
-    vi.stubGlobal('navigator', {})
-    expect(await setup.solve(input, true)).toEqual(best)
-    expect(await setup.solve(input, false)).toEqual(best)
-    expect(solve).toHaveBeenCalledTimes(1)
+    const found = await solve(input, true)
+    expect(found?.artifactIds).toEqual(expect.arrayContaining(four))
+    expect(sizes).toEqual([arts.length])
+    expect(await solve(input, false)).toEqual(found)
+    expect(sizes).toHaveLength(1)
   })
 
   it('compiles the Full proc timeline even when Quick already replayed a Sacrificial teammate', () => {

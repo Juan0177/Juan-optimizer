@@ -36,6 +36,10 @@ export async function checkFreeArtifacts(
   for (let moves = 0; ; moves++) {
     const base = settledIn(state)
     if (!base) return false
+    // (a requirement still unmet: the rounds found no member's build that meets it, so no single
+    // piece does, and the run has no result)
+    if (order.some(({ characterKey }) => base.unmet[characterKey]?.length))
+      return false
     useContext(state)
     const play = playKeyIn(weapons)
     let floor = beatOf(base.total)
@@ -76,6 +80,7 @@ export async function checkFreeArtifacts(
         return true
       }
       let compiled: ReturnType<typeof compileIn>
+      let worn: ReturnType<NonNullable<typeof compiled>> | undefined
       let compiledTried = false
       // A different play can gain even when the round's frozen damage goes down, by a little: a kit
       // that reads the team's stats plays every candidate's own rotation, seconds each, so only the
@@ -91,11 +96,13 @@ export async function checkFreeArtifacts(
         if (!compiledTried) {
           compiledTried = true
           compiled = compileIn(state, key)
+          worn = compiled?.(build)
         }
-        const value = compiled?.(candidate).value
-        if (value !== undefined && !(value > floor)) {
-          if (value > near && playKeyIn(weapons, next) !== play)
-            ownPlays.push({ next, value })
+        const tried = compiled?.(candidate, worn)
+        if (tried?.breaks) continue
+        if (tried && !(tried.value > floor)) {
+          if (tried.value > near && playKeyIn(weapons, next) !== play)
+            ownPlays.push({ next, value: tried.value })
           continue
         }
         if (beats(next) && moves === MAX_MOVES) return true

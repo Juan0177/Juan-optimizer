@@ -5,6 +5,7 @@ import type { ActionResult, HitElement, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   KQMSIM,
+  layered,
   type NormalHit,
   normalString,
   templateJump,
@@ -141,10 +142,9 @@ function normals(
   sturm: boolean,
   windup: number
 ): ActionResult {
-  const attackContext: SimContext = {
-    ...ctx,
+  const attackContext = layered(ctx, {
     hit: (delay, hit) => ctx.hit(delay + windup, hit),
-  }
+  })
   const r = normalString(
     varkaNormals,
     count,

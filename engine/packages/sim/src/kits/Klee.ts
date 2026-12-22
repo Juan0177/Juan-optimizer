@@ -5,6 +5,7 @@ import {
   critChance,
   flatEnergy,
   KQMSIM,
+  layered,
   type NormalHit,
   normalString,
   templateJump,
@@ -314,13 +315,12 @@ export const kit = defineKit({
                 c1(c, s, 20)
               })
           },
-          {
-            ...ctx,
+          layered(ctx, {
             normalSequence(length, count) {
               s.normalCounter = (first + count) % length
               return first
             },
-          }
+          })
         )
         const last = hits[(first + n - 1) % hits.length]
         const start = r.frames - last.frames

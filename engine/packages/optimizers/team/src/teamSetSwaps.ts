@@ -12,7 +12,7 @@ import { copyState, teamOptPool } from './teamState'
 
 /** A swap this close below the team (a share of its damage) is worth the rounds again */
 const STARTS_WITHIN = 0.03
-/** At most this many swaps run the rounds again: in a Full search, and in a Quick one */
+/** At most this many swaps run the rounds again: in a Full search or on drafts, and in a Quick one */
 const MAX_STARTS = 2
 const MAX_STARTS_QUICK = 1
 
@@ -21,7 +21,8 @@ const MAX_STARTS_QUICK = 1
  * again around it. A member's own step sees a team buff the other's set gives as already there (ToM
  * on one, a personal set on the other), so neither moves alone; and the swap pays only once the
  * others' builds and weapons follow, so it is a start for the rounds, not a result. A Quick search
- * tries only the sets with a team buff: a personal set's hand-over is found by the members' steps.
+ * without drafts tries only the sets with a team buff: a personal set's hand-over is found by the
+ * members' steps.
  */
 export function createSetSwapStarts(
   setup: TeamSetup,
@@ -49,6 +50,7 @@ export function createSetSwapStarts(
     allArts,
     artsIn,
     evaluateIn,
+    isDrafting,
     mainStatAssumptionLevel,
     members,
     optConfigs,
@@ -57,6 +59,7 @@ export function createSetSwapStarts(
     solve,
     teamLocations,
   } = setup
+  const thorough = () => !!teamOpt.fullSearch || isDrafting()
   /** The swaps from `s` worth the rounds again, best first */
   return async (s: TeamState, round: number): Promise<TeamState[]> => {
     const now = evaluateIn(s)?.total
@@ -82,8 +85,7 @@ export function createSetSwapStarts(
       const optB = optConfigs[b.characterKey]
       if (
         !setB ||
-        (!teamOpt.fullSearch &&
-          !artifactData(setB as ArtifactSetKey)?.teamBuff) ||
+        (!thorough() && !artifactData(setB as ArtifactSetKey)?.teamBuff) ||
         !optA ||
         !optB ||
         setB === fourPieceSet(artsIn(s, a.characterKey)) ||
@@ -144,7 +146,8 @@ export function createSetSwapStarts(
       order.filter((b) => b !== a).map((b) => [i + 1, a, b] as const)
     )
     const bySig = new Map<string, { state: TeamState; total: number }>()
-    const parallel = optimizerGpuSupported() ? parallelWeaponSolves : 1
+    const parallel =
+      optimizerGpuSupported() && !isDrafting() ? parallelWeaponSolves : 1
     // (kept in the pairs' order, whichever is found first: a tie goes the same way every run)
     const found: Awaited<ReturnType<typeof probe>>[] = pairs.map(
       () => undefined
@@ -167,7 +170,7 @@ export function createSetSwapStarts(
     }
     return [...bySig.values()]
       .sort((x, y) => y.total - x.total)
-      .slice(0, teamOpt.fullSearch ? MAX_STARTS : MAX_STARTS_QUICK)
+      .slice(0, thorough() ? MAX_STARTS : MAX_STARTS_QUICK)
       .map(({ state }) => state)
   }
 }

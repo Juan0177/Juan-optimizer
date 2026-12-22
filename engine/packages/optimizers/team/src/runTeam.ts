@@ -1,3 +1,4 @@
+import { sameData } from '@genshin-optimizer/common/util'
 import {
   syncEnergyCalculator,
   withRotationEnergy,
@@ -14,9 +15,13 @@ import {
   rotationWeaponKey,
 } from '@genshin-optimizer/engine/sim'
 import {
+  type ArtifactAmounts,
+  artifactData,
   type BonusStats,
+  hasAmounts,
   type RunAttackState,
   rotationCalculation,
+  StatReadsKept,
   simTeamOf,
   tabStartHp,
   teamOptExtraBuffs,
@@ -53,6 +58,9 @@ import type {
 import { type TeamGearContext, teamOptRunGear } from './teamState'
 
 const ROTATION_CALCULATION_CACHE_CHARS = 4_000_000
+/** Plays kept (a few MB each), and for each the last builds that gave it */
+const PLAYS_KEPT = 32
+const INPUTS_KEPT = 8
 
 export interface TeamOptRunRotation {
   names: RotationMember[]
@@ -89,6 +97,8 @@ export interface TeamOptRunUpdates {
     options: TeamOptMemberOptions
   ) => void
   onGearComparisons?: (comparisons: TeamOptGearComparison[]) => void
+  /** The run is at another step (`TeamOptStatus.step`) */
+  onStep?: () => void
 }
 
 export function teamOptRotationForRun(
@@ -131,55 +141,56 @@ export function teamOptRotationForRun(
      * The stats a play reads (HP drains and heals, CRIT for Energy...) as `scoreInventoryGear`'s
      * replay reads them: with these builds and their weapons, and the extra buffs (a candidate
      * weapon's play reads them with the builds' weapon too: a set of stats per weapon would be a
-     * play per weapon). Its key: what the pieces and weapons are, so a run can keep its problems.
+     * play per weapon). `key`: what the pieces and weapons are, so a run can keep its problems.
      */
     const statsOf = (builds: Pick<TeamOptResult, 'builds' | 'weapons'>) => {
       const found = teamOptResultGear(database, teamId, builds)
+      const weapons = keys.map((k) => {
+        const weapon = found.weapons[k]
+        return (
+          weapon &&
+          `${weapon.key}:${weapon.level}:${weapon.ascension}:${weapon.refinement}`
+        )
+      })
       return {
-        key: JSON.stringify(
-          keys.map((k) => [
+        weapons,
+        key: JSON.stringify([
+          weapons,
+          keys.map((k) =>
             found.arts[k]
               ?.map(
                 (a) =>
                   `${a.setKey}:${a.slotKey}:${a.rarity}:${a.level}:${a.mainStatKey}:${a.substats.map((x) => `${x.key}=${x.accurateValue}`)}`
               )
-              .sort(),
-            found.weapons[k] &&
-              `${found.weapons[k].key}:${found.weapons[k].level}:${found.weapons[k].ascension}:${found.weapons[k].refinement}`,
-          ])
-        ),
+              .sort()
+          ),
+        ]),
         overrides: { ...found, ...extraBuffs, mainStatAssumptionLevel },
       }
     }
-    // Stat reads keyed by their exact buff state and active member, kept across the plays of the
-    // same builds (the candidates' timelines)
-    const calculations = new Map<
-      string,
-      ReturnType<typeof rotationCalculation>
-    >()
+    // (stat reads by what they depend on, kept across the plays of every set of builds)
+    let reads = new StatReadsKept()
     const play = (
       equipped: typeof gear,
       stats?: ReturnType<typeof statsOf>
     ) => {
-      const key = stats?.key ?? ''
-      let calculate = calculations.get(key)
-      if (!calculate || calculate.kept() > ROTATION_CALCULATION_CACHE_CHARS) {
-        calculate = rotationCalculation(
-          database,
-          teamId,
-          gender,
-          stats?.overrides
-        )
-        if (calculations.size >= 2)
-          calculations.delete(calculations.keys().next().value!)
-      }
-      calculations.delete(key)
-      calculations.set(key, calculate)
-      return replay({
-        gear: equipped,
-        overrides: stats?.overrides ?? {},
+      if (reads.kept > ROTATION_CALCULATION_CACHE_CHARS)
+        reads = new StatReadsKept()
+      const calculate = rotationCalculation(
+        database,
+        teamId,
+        gender,
+        stats?.overrides,
+        reads
+      )
+      return {
         calculate,
-      })
+        played: replay({
+          gear: equipped,
+          overrides: stats?.overrides ?? {},
+          calculate,
+        }),
+      }
     }
     // (a weapon whose play is its own when worn, not a candidate's buff windows, is played with
     // it, the others share one play: in a full search every such weapon (a Sacrificial one's extra
@@ -201,7 +212,7 @@ export function teamOptRotationForRun(
     const fromStats = statsOf(
       warmStartGear(database, teamId, from ?? { builds: {}, weapons: {} })
     )
-    /** The play for these weapons with `context`'s stats (else the starting builds'), and its key */
+    /** What is played for these weapons with `context`'s stats (else the starting builds') */
     const variant = (
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
@@ -221,39 +232,87 @@ export function teamOptRotationForRun(
         : context
           ? statsOf({ builds: context.builds, weapons: context.weaponIds })
           : fromStats
+      const worn = wearers.map((key) => rotationWeaponKey(next[key]))
       return {
         next,
         stats,
-        key: JSON.stringify([
-          wearers.map((key) => rotationWeaponKey(next[key])),
-          stats?.key,
-        ]),
+        /** All its play depends on but the builds */
+        weapons: JSON.stringify([worn, stats?.weapons]),
+        key: JSON.stringify([worn, stats?.key]),
       }
     }
+    interface Play {
+      /** The key it was first played for: any other play is another key's */
+      id: string
+      weapons: string
+      played: ReturnType<typeof replay>
+      /** What it read of the builds it was played with: others with the same play the same */
+      inputs: (ArtifactAmounts | undefined)[]
+    }
     const first = variant({})
-    const base = play(gear, first.stats)
+    const { played: base, calculate } = play(gear, first.stats)
     if (!wearers.length && !first.stats) return { base }
     // A stat-aware kit can play without ever reading the builds.
-    const fixedPlay =
-      !wearers.length && !calculations.get(fromStats.key)?.kept()
-    const cache = new Map([[first.key, base]])
+    const fixedPlay = !wearers.length && !calculate.kept()
+    // The plays kept, the last used at the end, and the ones found for each key
+    const plays: Play[] = [
+      {
+        id: first.key,
+        weapons: first.weapons,
+        played: base,
+        inputs: [calculate.inputs()],
+      },
+    ]
+    const found = new Map([[first.key, plays[0]]])
+    const use = (key: string, play: Play) => {
+      found.set(key, play)
+      const at = plays.indexOf(play)
+      if (at >= 0) plays.splice(at, 1)
+      plays.push(play)
+      if (plays.length > PLAYS_KEPT) {
+        const dropped = plays.shift()
+        for (const [k, p] of found) if (p === dropped) found.delete(k)
+      }
+      return play
+    }
+    /** A play already made for it: this one, or one that read nothing these builds change */
+    const madeFor = ({ key, weapons, stats }: ReturnType<typeof variant>) => {
+      let made = found.get(key)
+      if (!made && stats) {
+        const worn = artifactData(stats.overrides.arts, mainStatAssumptionLevel)
+        made = plays.find(
+          (p) =>
+            p.weapons === weapons &&
+            p.inputs.some((amounts) => amounts && hasAmounts(worn, amounts))
+        )
+      }
+      return made && use(key, made)
+    }
     const forWeapons = (
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
     ) => {
       if (fixedPlay) return base
-      const { next, stats, key } = variant(weapons, context)
-      const found = cache.get(key)
-      if (found) {
-        cache.delete(key)
-        cache.set(key, found)
-        return found
-      }
+      const wanted = variant(weapons, context)
+      const made = madeFor(wanted)
+      if (made) return made.played
       try {
-        const played = play(next, stats)
-        cache.set(key, played)
-        if (cache.size > 32) cache.delete(cache.keys().next().value!)
-        return played
+        const { played, calculate } = play(wanted.next, wanted.stats)
+        // (other builds often play the same all the same: Max HP counts for a drain's amount only)
+        const same = plays.find(
+          (p) => p.weapons === wanted.weapons && sameData(p.played, played)
+        )
+        const inputs = calculate.inputs()
+        if (same) same.inputs = [...same.inputs.slice(1 - INPUTS_KEPT), inputs]
+        return use(
+          wanted.key,
+          same ?? {
+            id: wanted.key,
+            weapons: wanted.weapons,
+            played,
+            inputs: [inputs],
+          }
+        ).played
       } catch {
         return undefined
       }
@@ -265,7 +324,11 @@ export function teamOptRotationForRun(
         playKey: (
           weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
           context?: TeamGearContext
-        ) => (fixedPlay ? '' : variant(weapons, context).key),
+        ) => {
+          if (fixedPlay) return ''
+          const wanted = variant(weapons, context)
+          return madeFor(wanted)?.id ?? wanted.key
+        },
       }),
     }
   } catch {
@@ -581,7 +644,13 @@ export async function runTeamOpt(
   database: ArtCharDatabase,
   job: TeamOptRunJob,
   status: TeamOptStatus,
-  { onResult, onOptions, onSetOptions, onGearComparisons }: TeamOptRunUpdates,
+  {
+    onResult,
+    onOptions,
+    onSetOptions,
+    onGearComparisons,
+    onStep,
+  }: TeamOptRunUpdates,
   isCancelled?: () => boolean,
   onSolver: (stop: (() => void) | undefined) => void = () => {}
 ) {
@@ -625,6 +694,7 @@ export async function runTeamOpt(
     isCancelled,
     onStep: async (step) => {
       status.step = step
+      onStep?.()
       // Let the progress line paint between steps when the run falls back to the page.
       if (
         typeof document === 'undefined' ||

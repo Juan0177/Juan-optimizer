@@ -219,3 +219,5 @@ export function createStamina(
     }),
   }
 }
+
+export type PartyStamina = ReturnType<typeof createStamina>

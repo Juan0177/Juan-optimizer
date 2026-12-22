@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { layered } from './kits/common'
 import type { RotationAction } from './parse'
 import type { ActionFrameEdit, FrameKind } from './simulationTypes'
 import type { ActionResult, ActionVariant, SimContext } from './types'
@@ -246,10 +247,7 @@ export function actionContext(
       }
     : undefined
   const observe = (c: SimContext, direct = false): SimContext => {
-    const layer: SimContext = Object.create(
-      null,
-      Object.getOwnPropertyDescriptors(c)
-    )
+    const layer = layered(c, {})
     if (trace) {
       const wrap = (fn: (task: SimContext) => void) => (task: SimContext) =>
         fn(observe(task))

@@ -14,10 +14,10 @@ import {
   initTeamOptAttack,
   type LoadoutDatum,
 } from '@genshin-optimizer/gi/db'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { type OptimizeTeamRequest, optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo } from '../solveMemo'
-import type { TeamOptResult } from '../solveTypes'
+import { TeamOptRequirementsUnmet, type TeamOptResult } from '../solveTypes'
 import { localSolve, optimizeAndCheck } from './teamOptCertificate'
 
 afterEach(clearTeamOptSolveMemo)
@@ -218,17 +218,20 @@ it('keeps a feasible upgrade when higher scoring pieces miss the CRIT Rate minim
       initTeamOptAttack(['skill', 'tapDmg'], 10),
     ],
   }
+  // (the only pools searched exactly: the next best builds', narrowed to the pieces that can matter)
   const pools: string[][] = []
   const result = await optimizeTeam({
     ...request,
     teamOpt: { ...initTeamOpt(), attacks, fullSearch: false },
+    builds: 2,
     solve: (input) => {
       pools.push(input.arts.map((a) => a.id))
       return localSolve(input)
     },
   })
+  expect(pools).toHaveLength(1)
   expect(pools[0].length).toBeLessThan(database.arts.values.length)
-  expect(pools.some((pool) => pool.includes(better))).toBe(true)
+  expect(pools[0]).toContain(better)
   expect(result?.builds.Anastasya?.goblet).toBe(better)
   expect(result?.after.total).toBeCloseTo(77056.642229, 4)
   expect(result?.after.unmet).toEqual({})
@@ -406,4 +409,99 @@ it('plays only the best few pieces near the bar whose own play differs, and says
   expect([...played].sort()).toEqual(near.slice(0, 7).sort())
   expect(steps.length).toBeGreaterThan(0)
   expect(new Set(steps)).toEqual(new Set(['Fischl']))
+})
+
+const minimum = (path: string[], value: number) => ({
+  statFilters: { [JSON.stringify(path)]: [{ value, disabled: false }] },
+})
+
+it('plays no piece that misses a requirement of its wearer', async () => {
+  const { request, database, add, config } = setup([['Fischl', 'SkywardHarp']])
+  for (const slot of allArtifactSlotKeys)
+    add(slot, { enerRech_: 6.5, critDMG_: 7 }, 'Fischl')
+  // (more damage, less Energy Recharge; and a little less damage, where its own play may win)
+  const short = new Set([
+    ...Array.from({ length: 5 }, (_, i) =>
+      add('flower', { critDMG_: 38.9 - i })
+    ),
+    ...Array.from({ length: 5 }, () => add('plume', { critDMG_: 6.2 })),
+  ])
+  const fits = add('sands', { enerRech_: 6.5, critDMG_: 14 })
+  database.optConfigs.set(config(0), minimum(['basic', 'enerRech_'], 132))
+  const attack = initTeamOptAttack(['normal', '0'], 1)
+  const played = new Set<string>()
+  const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+    _,
+    state
+  ) => {
+    for (const id of Object.values(state?.builds.Fischl ?? {})) played.add(id!)
+    return { attacks: { Fischl: [attack] } }
+  }
+  rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
+  const result = await optimizeTeam({
+    ...request,
+    solve: async () => undefined,
+    teamOpt: { ...initTeamOpt(), attacks: { Fischl: [attack] } },
+    rotationForWeapons: rotation,
+    skipRankings: true,
+  })
+  expect(result?.builds.Fischl?.sands).toBe(fits)
+  expect(result?.after.unmet).toEqual({})
+  expect(played).toContain(fits)
+  expect([...short].filter((id) => played.has(id))).toEqual([])
+})
+
+describe('a requirement no build of its member meets', () => {
+  /** Fischl short of Elemental Mastery, of which Sucrose shares 20% of hers (`shares`) or none */
+  const team = async (shares: boolean) => {
+    const { request, database, add, config } = setup([
+      ['Fischl', 'SkywardHarp'],
+      ['Sucrose', 'SacrificialFragments'],
+    ])
+    for (const slot of allArtifactSlotKeys) {
+      add(slot, { critDMG_: 7 }, 'Fischl')
+      add(slot, { atk_: 5.8 }, 'Sucrose')
+    }
+    const mastery = add('flower', { eleMas: 93, atk_: 5.3 })
+    database.optConfigs.set(config(0), {
+      ...minimum(['basic', 'eleMas'], 60),
+      artExclusion: [mastery],
+    })
+    const sucrose = database.teamChars.keys.find(
+      (id) => database.teamChars.get(id)?.key === 'Sucrose'
+    )!
+    database.teamChars.set(sucrose, {
+      conditional: { Sucrose: { skillHit: shares ? 'hit' : '' } },
+    } as never)
+    const steps: string[] = []
+    const run = optimizeTeam({
+      ...request,
+      solve: async () => undefined,
+      teamOpt: {
+        ...initTeamOpt(),
+        attacks: {
+          Fischl: [initTeamOptAttack(['normal', '0'], 1)],
+          Sucrose: [initTeamOptAttack(['normal', '0'], 1)],
+        },
+      },
+      skipRankings: true,
+      onStep: (step) => {
+        if (step.finalCheck) steps.push(step.characterKey)
+      },
+    })
+    return { run, steps, mastery }
+  }
+
+  it('is met by a piece of a teammate that shares the stat', async () => {
+    const { run, mastery } = await team(true)
+    const result = await run
+    expect(result?.builds.Sucrose?.flower).toBe(mastery)
+    expect(result?.after.unmet).toEqual({})
+  })
+
+  it('else ends the run without checking free pieces', async () => {
+    const { run, steps } = await team(false)
+    await expect(run).rejects.toThrow(TeamOptRequirementsUnmet)
+    expect(steps).toEqual([])
+  })
 })

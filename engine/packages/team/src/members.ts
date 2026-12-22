@@ -70,6 +70,32 @@ export interface BuffRef {
 export const buffRefKey = ({ owner, path }: BuffRef) =>
   `${owner}|${path.join('|')}`
 
+const numbers = new Map<string, number>()
+const numbersByPath = new WeakMap<
+  readonly string[],
+  { owner: string; number: number }[]
+>()
+/** A number for each buff, as long as the app runs: for keys of many buffs, compared often */
+export function buffNumber({ owner, path }: BuffRef): number {
+  const known = numbersByPath.get(path)
+  if (known) for (const k of known) if (k.owner === owner) return k.number
+  const key = buffRefKey({ owner, path })
+  const number = numbers.get(key) ?? numbers.size
+  numbers.set(key, number)
+  if (known) known.push({ owner, number })
+  else numbersByPath.set(path, [{ owner, number }])
+  return number
+}
+const states: Map<string, number>[] = []
+let stateCount = 0
+/** A number for each state of a buff */
+export function stateNumber(state: BuffRef & { value: string }): number {
+  const ofBuff = (states[buffNumber(state)] ??= new Map())
+  let number = ofBuff.get(state.value)
+  if (number === undefined) ofBuff.set(state.value, (number = stateCount++))
+  return number
+}
+
 export const sameBuff = (a: BuffRef, b: BuffRef) =>
   buffRefKey(a) === buffRefKey(b)
 

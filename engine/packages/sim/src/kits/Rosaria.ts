@@ -1,9 +1,9 @@
-import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   critChance,
   flatEnergy,
   GCSIM,
+  layered,
   type NormalHit,
   normalString,
   templateJump,
@@ -82,9 +82,8 @@ export const kit = defineKit({
         const c1 = ctx.constellation('Rosaria') >= 1
         let stepStart = 0
         let trigger = Number.POSITIVE_INFINITY
-        const speedCtx: SimContext = c1
-          ? {
-              ...ctx,
+        const speedCtx = c1
+          ? layered(ctx, {
               normalAttackSpeed: (continuing) => {
                 const at = ctx.now + stepStart
                 const on =
@@ -94,7 +93,7 @@ export const kit = defineKit({
                   (continuing && on ? 0.1 : 0)
                 )
               },
-            }
+            })
           : ctx
         return normalString(
           rosariaNormals,

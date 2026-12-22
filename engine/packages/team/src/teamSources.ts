@@ -28,8 +28,9 @@ import {
   sum,
 } from '@genshin-optimizer/gi/wr'
 import type { BuffContext, TeamDataOverrides } from './data'
-import { buffContextKey, getTeamDataSelect, getTeamDataWith } from './data'
+import { buffContextKey, getTeamDataWith } from './data'
 import { teamRuleConditionals } from './ruleConditionals'
+import { getTeamDataSelect } from './teamDataSelect'
 
 type Team = ReturnType<typeof uiDataForTeam>
 
@@ -202,7 +203,8 @@ export function sharedSource(
   gender: GenderKey,
   overrides: TeamDataOverrides,
   dyn: RotationVariables | undefined,
-  contexts: readonly BuffContext[],
+  /** By key (`contextKey`) */
+  contexts: ReadonlyMap<string, BuffContext>,
   /** `buffContextKey`, as the caller has them already (the same keys) */
   contextKey: (context: BuffContext) => string = buffContextKey
 ): TeamSource | undefined {
@@ -250,7 +252,7 @@ export function sharedSource(
       // a switch's read: under `dyn`, its key marked (see `getTeamDataSelect`)
       const value = (read: { path: readonly string[] }) =>
         read.path[0] === 'dyn' && read.path[1].charCodeAt(0) === 0xa7
-          ? values[read.path[1]]
+          ? values(read.path[1])
           : undefined
       views.set(
         id,

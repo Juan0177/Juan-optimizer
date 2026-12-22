@@ -63,6 +63,7 @@ import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { i18n } from 'i18next'
+import { draftProgress } from './draftProgress'
 import { kqmEnergyEstimate } from './energyEstimate'
 import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
 import { kqmResultDps } from './rotationConfirm'
@@ -393,11 +394,12 @@ export function createTeamProgressTracker(
   names: readonly RotationMember[]
 ): TeamProgressTracker {
   const START = 0.04
+  const DRAFTED = 0.25
   const CEILING = 0.97
 
   let shown = START
   let current: TeamOptStep | undefined
-  let phase: 'init' | 'normal' | 'exchange' | 'alternatives' = 'init'
+  let phase: 'init' | 'draft' | 'normal' | 'exchange' | 'alternatives' = 'init'
   let pass = 0
   let lastNormalRound = 0
   let plannedRounds = 0
@@ -437,12 +439,19 @@ export function createTeamProgressTracker(
     fraction: number
   ): ScenarioLiveStep => {
     const who = nameOf(names, step.characterKey)
-    if (step.exchange || step.finalCheck) {
+    if (!step.draft && (step.exchange || step.finalCheck)) {
       const parts = [step.exchange ? 'Trading pieces' : 'Free pieces', who]
       if (denom > 0) parts.push(`${Math.round(solvePct * 100)}%`)
       return { fraction, detail: parts.join(' · ') }
     }
-    const parts = [step.setSwap ? 'Set swaps' : `Round ${step.round}`, who]
+    const parts = [
+      step.draft
+        ? 'First draft'
+        : step.setSwap
+          ? 'Set swaps'
+          : `Round ${step.round}`,
+      who,
+    ]
     if (step.energyFor) parts.push(`ER check ${nameOf(names, step.energyFor)}`)
     else if (step.weapons && step.weapons > 1 && step.weapon)
       parts.push(`weapon ${step.weapon}/${step.weapons}`)
@@ -451,6 +460,7 @@ export function createTeamProgressTracker(
   }
 
   const computeUnits = (step: TeamOptStep, solvePct: number) => {
+    if (step.draft) return draftProgress(step)
     const steps = Math.max(1, step.steps)
     if (step.exchange) {
       return Math.max(0, step.step - 1 - exchangeStartStep + solvePct)
@@ -474,6 +484,14 @@ export function createTeamProgressTracker(
     onStep(step) {
       current = step
       const steps = Math.max(1, step.steps)
+
+      if (step.draft) {
+        if (phase !== 'draft') {
+          phase = 'draft'
+          setRebase(0, 1, DRAFTED)
+        }
+        return format(step, 0, 0, project(computeUnits(step, 0)))
+      }
 
       if (step.exchange) {
         const entering = phase !== 'exchange' || step.step < prevExchangeStep
@@ -551,8 +569,10 @@ export function createTeamProgressTracker(
 
     onPoll(done, total, upper) {
       if (!current) return { fraction: shown, detail: 'Preparing builds…' }
-      const denom =
-        Number.isFinite(total) && total > 0
+      // (a draft counts no builds)
+      const denom = current.draft
+        ? 0
+        : Number.isFinite(total) && total > 0
           ? total
           : upper && Number.isFinite(upper) && upper > 0
             ? upper
