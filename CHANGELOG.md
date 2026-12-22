@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.109.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.109.0) (2026-12-22)
+
+### New
+
+- The rotation writer warns when a Charged Attack is missing the Normal Attack it needs, and can add it in one click.
+
+### Improved
+
+- Team optimize is several times faster, with weapon search and in browsers without WebGPU too, and Quick can find better teams than before.
+- Rank equipment, after a Team optimize run, now takes only a few seconds.
+- KQM runs finish sooner, with the same builds.
+- Rotations count the party's Stamina: a Charged Attack or dash waits when there isn't enough left, and the rotation writer, the timeline and the KQM notes say when a wait is for Stamina.
+- Rotation search no longer adds Charged Attacks without the Normal Attack they need.
+
 ## [v1.108.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.108.0) (2026-12-21)
 
 ### Improved

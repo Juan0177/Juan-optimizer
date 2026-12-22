@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.109.0",
+    "date": "2026-12-22",
+    "new": [
+      "The rotation writer warns when a Charged Attack is missing the Normal Attack it needs, and can add it in one click."
+    ],
+    "improved": [
+      "Team optimize is several times faster, with weapon search and in browsers without WebGPU too, and Quick can find better teams than before.",
+      "Rank equipment, after a Team optimize run, now takes only a few seconds.",
+      "KQM runs finish sooner, with the same builds.",
+      "Rotations count the party's Stamina: a Charged Attack or dash waits when there isn't enough left, and the rotation writer, the timeline and the KQM notes say when a wait is for Stamina.",
+      "Rotation search no longer adds Charged Attacks without the Normal Attack they need."
+    ]
+  },
+  {
     "version": "1.108.0",
     "date": "2026-12-21",
     "improved": [
