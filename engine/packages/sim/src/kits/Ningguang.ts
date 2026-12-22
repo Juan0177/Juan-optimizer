@@ -174,6 +174,8 @@ export const kit = defineKit({
         hitlag: 'recipient',
       })
   },
+  staminaCost: (_ctx, s: NingguangState, action) =>
+    action.kind === 'charged' && s.jades > 0 ? 0 : undefined,
   act(ctx, s: NingguangState, action, previous) {
     switch (action.kind) {
       case 'normal': {

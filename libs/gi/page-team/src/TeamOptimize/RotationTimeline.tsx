@@ -139,6 +139,15 @@ const FPS = 60
 const RULER_STEPS = [1, 2, 5, 10, 15, 30, 60]
 /** Pixels per second at the narrowest (the strip scrolls sideways beyond it) */
 const MIN_PX_PER_SECOND = 22
+/** A wait on a member's lane: for an action, or (none) to swap in */
+interface Stall {
+  t: number
+  frames: number
+  action?: string
+  energy?: boolean
+  stamina?: boolean
+}
+
 /** The chart's measures: compact in the writer, roomy in the detailed window */
 interface Sizes {
   lane: number
@@ -485,10 +494,7 @@ export const RotationTimeline = memo(function RotationTimeline({
   )
   // the time spent waiting for an action (or a swap) to be ready: on its member's lane
   const stalls = useMemo(() => {
-    const byMember = new Map<
-      CharacterKey,
-      { t: number; frames: number; action?: string; energy?: boolean }[]
-    >()
+    const byMember = new Map<CharacterKey, Stall[]>()
     for (const w of sim.stallSpans ?? []) {
       if (w.frames < 6 || w.t < start || w.t >= start + length) continue
       // (`<member> <action>`, or `swap <member>`)
@@ -502,6 +508,7 @@ export const RotationTimeline = memo(function RotationTimeline({
           frames: w.frames,
           action: swap ? undefined : rest.join(' '),
           energy: w.energy,
+          stamina: w.stamina,
         },
       ])
     }
@@ -526,10 +533,7 @@ export const RotationTimeline = memo(function RotationTimeline({
         ]
       : undefined
   }
-  const stallTip = (
-    characterKey: CharacterKey,
-    w: { frames: number; action?: string; energy?: boolean }
-  ) =>
+  const stallTip = (characterKey: CharacterKey, w: Omit<Stall, 't'>) =>
     w.energy ? (
       <TipCard
         title={t('teamOpt.timeline.energyWait', {
@@ -539,6 +543,18 @@ export const RotationTimeline = memo(function RotationTimeline({
         rows={energyWaitRows(characterKey)}
         note={t('teamOpt.timeline.energyWaitNote', {
           defaultValue: '{{action}} needs a full gauge',
+          action: w.action,
+        })}
+      />
+    ) : w.stamina ? (
+      <TipCard
+        title={t('teamOpt.timeline.staminaWait', {
+          defaultValue: 'Waits {{seconds}} s for Stamina',
+          seconds: seconds(w.frames),
+        })}
+        note={t('teamOpt.timeline.staminaWaitNote', {
+          defaultValue:
+            '{{action}} needs more than is left. It recovers 25 a second, from 1.5 s after its last use.',
           action: w.action,
         })}
       />
@@ -841,13 +857,7 @@ export const RotationTimeline = memo(function RotationTimeline({
     [sim, start, length]
   )
   const waitMarks = useMemo(() => {
-    const marks: {
-      characterKey: CharacterKey
-      t: number
-      frames: number
-      action?: string
-      energy?: boolean
-    }[] = []
+    const marks: (Stall & { characterKey: CharacterKey })[] = []
     for (const [characterKey, list] of stalls)
       for (const w of list) marks.push({ characterKey, ...w })
     for (const w of sim.swaps ?? []) {
@@ -1833,6 +1843,12 @@ export const RotationTimeline = memo(function RotationTimeline({
                               seconds: seconds(w.frames),
                             })}
                           </>
+                        ) : w.stamina ? (
+                          t('teamOpt.timeline.markerStamina', {
+                            defaultValue: '{{action}} Stamina {{seconds}} s',
+                            action: w.action,
+                            seconds: seconds(w.frames),
+                          })
                         ) : w.action ? (
                           t('teamOpt.timeline.markerCooldown', {
                             defaultValue: '{{action}} cooldown {{seconds}} s',

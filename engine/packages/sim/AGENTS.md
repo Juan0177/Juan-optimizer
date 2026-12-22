@@ -177,6 +177,13 @@ runs scheduled events and rechecks until the channel ends. Action listeners run 
 - **Lunar/Stellar direct damage**: a kit's own "considered Lunar-Charged/-Bloom/-Crystallize or
   Stellar DMG" hits are ordinary `ctx.hit`s on the sheet's node for them (they are not reactions).
 - `ctx.sets(characterKey)` gives a member's artifact set pieces when known.
+- **Stamina** (`src/stamina.ts`): the party's 240, back at 25 a second from 1.5 s after its last use. The
+  engine takes what a Charged Attack or dash costs, and one that needs more than is left waits. Give a
+  kit `staminaCost` only where it differs from the default (`undefined`: the default; asked before
+  `act`), and use `ctx.stamina` for what else spends, restores, holds or cuts it. Costs and what an
+  attack needs to start are the game files' (`Avatar_<Name>_ExtraAttack`: most need 2 less than they
+  cost, a claymore's spin needs nothing), over gcsim's. Where an unknown (untracked HP) decides whether
+  an attack is free, make it free: it must never wait when the game would not.
 - **HP changes**: emit a `['_marker', 'hpChange']` hit when HP actually changes. Gear effects use
   these for Marechaussee Hunter. Overhealing alone does not create an HP-change marker.
 - **Healing**: emit `['_heal', ...healingNodePath]`, e.g. `['_heal', 'skill', 'heal']`, with

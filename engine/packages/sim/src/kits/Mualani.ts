@@ -376,6 +376,11 @@ export const kit = defineKit({
         return undefined
     }
   },
+  staminaCost(ctx, state: MualaniState, action) {
+    const s = { ...state }
+    settle(s, ctx.now)
+    return s.blessing && action.kind === 'dash' ? 0 : undefined
+  },
   act(ctx, s: MualaniState, action, previous) {
     settle(s, ctx.now)
     const swappedIn = s.swappedIn

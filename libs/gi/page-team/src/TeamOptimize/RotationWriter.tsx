@@ -157,6 +157,7 @@ import {
 } from './rotationStore'
 import { starterRotation, templateText } from './rotationText'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
+import { staminaWaitsText } from './staminaWaits'
 import { TimelineDetailDialog } from './TimelineDetailDialog'
 import { useMomentFigures, useTimelineFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
@@ -2434,6 +2435,7 @@ function WaitsWarning({
   waited: NonNullable<ReturnType<typeof writtenWaits>>
 }) {
   const { t } = useTranslation('page_team')
+  const onCooldown = waited.waits.some((w) => !w.stamina)
   return (
     <Box
       role="status"
@@ -2496,6 +2498,11 @@ function WaitsWarning({
             >
               {w.action ?? t('teamOpt.writer.waitsSwap', 'swap')}
             </Box>
+            {w.stamina && (
+              <Box component="span">
+                {t('teamOpt.frames.stamina', 'Stamina')}
+              </Box>
+            )}
             <Box component="span" sx={{ color: 'text.secondary', ...numSx }}>
               {w.seconds.toFixed(1)} s
             </Box>
@@ -2511,12 +2518,20 @@ function WaitsWarning({
           ml: { sm: 'auto' },
         }}
       >
-        {t('teamOpt.writer.waitsShortHint', 'Not ready in time')}
+        {onCooldown
+          ? t('teamOpt.writer.waitsShortHint', 'Not ready in time')
+          : t('teamOpt.writer.waitsStaminaHint', 'Not enough Stamina')}
         <InfoTooltipInline
-          title={t(
-            'teamOpt.writer.waitsTip',
-            'Played back to back, an action can still be on cooldown when the rotation reaches it again (a Burst used late in one rotation and early in the next): the team stands idle until it is ready. The time per rotation includes the waits, so they lower DPS. Use it later in the rotation, make the rotation longer, or write E? / Q? (or Q?/N4) to skip or replace it when not ready. The timeline shows each wait hatched, where it happens.'
-          )}
+          title={[
+            onCooldown &&
+              t(
+                'teamOpt.writer.waitsTip',
+                'Played back to back, an action can still be on cooldown when the rotation reaches it again (a Burst used late in one rotation and early in the next): the team stands idle until it is ready. The time per rotation includes the waits, so they lower DPS. Use it later in the rotation, make the rotation longer, or write E? / Q? (or Q?/N4) to skip or replace it when not ready. The timeline shows each wait hatched, where it happens.'
+              ),
+            waited.waits.some((w) => w.stamina) && staminaWaitsText(t),
+          ]
+            .filter(Boolean)
+            .join(' ')}
         />
       </Typography>
     </Box>

@@ -113,6 +113,9 @@ function lunar(c: SimContext, delay: number, path: string[], label: string) {
   })
 }
 
+const inShadowDance = (s: NeferState, t: number) =>
+  s.inShadow && t < s.shadowEnd && s.performances < PERFORMANCES
+
 export const kit = defineKit({
   characterKey: 'Nefer',
   element: 'dendro',
@@ -155,9 +158,7 @@ export const kit = defineKit({
   },
   variant(ctx, s: NeferState, action) {
     return action.kind === 'charged' &&
-      s.inShadow &&
-      ctx.now < s.shadowEnd &&
-      s.performances < PERFORMANCES &&
+      inShadowDance(s, ctx.now) &&
       ctx.dew >= 1
       ? {
           key: 'phantasm',
@@ -166,10 +167,14 @@ export const kit = defineKit({
         }
       : undefined
   },
+  staminaCost(ctx, s: NeferState, action) {
+    if (action.kind !== 'charged' || !inShadowDance(s, ctx.now))
+      return undefined
+    return ctx.dew >= 1 ? 0 : 25
+  },
   act(ctx, s: NeferState, action, previous) {
     const c = ctx.constellation('Nefer')
-    const shadow =
-      s.inShadow && ctx.now < s.shadowEnd && s.performances < PERFORMANCES
+    const shadow = inShadowDance(s, ctx.now)
     switch (action.kind) {
       case 'normal':
         return normalString(

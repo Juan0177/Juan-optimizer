@@ -384,6 +384,9 @@ export const kit = defineKit({
     ctx.state('Mona', ['Mona', 'lockHomework'], 'on')
     if (ctx.constellation('Mona') >= 6) c6OmenTicker(ctx, s)
   },
+  // Her alternate sprint starts at 10
+  staminaCost: (_ctx, _s: MonaState, action) =>
+    action.kind === 'dash' ? 10 : undefined,
   act(ctx, s: MonaState, action, previous) {
     s.dashing = action.kind === 'dash'
     const r = monaAct(ctx, s, action, previous)

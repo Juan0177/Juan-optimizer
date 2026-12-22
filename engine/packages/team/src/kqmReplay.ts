@@ -5,7 +5,10 @@ import type {
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
+import {
+  isSacrificialWeapon,
+  rotationWaits,
+} from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamOptMember } from './members'
@@ -131,10 +134,9 @@ export function writtenKqmReplay({
             ...a,
             hits: a.hits / counted,
           }))
-    const stalls = Object.entries(played.sim.stalls ?? {})
-      .map(([label, frames]) => ({ label, seconds: frames / 60 / counted }))
-      .filter((s) => s.seconds >= 0.3)
-      .sort((a, b) => b.seconds - a.seconds)
+    const stalls = rotationWaits(played.sim, counted).filter(
+      (s) => s.seconds >= 0.3
+    )
     const energyPlay = keys.some((key) =>
       isSacrificialWeapon(gear[key]?.weapon)
     )

@@ -246,6 +246,8 @@ export const kit = defineKit({
         return undefined
     }
   },
+  staminaCost: (_ctx, s: TartagliaState, action) =>
+    action.kind === 'charged' && s.melee ? 20 : undefined,
   act(ctx, s: TartagliaState, action, previous) {
     const c = ctx.constellation('Tartaglia')
     const afterDash = previous?.kind === 'dash'

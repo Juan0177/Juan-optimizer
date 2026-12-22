@@ -137,6 +137,12 @@ interface HuTaoState {
   umbraCharged: number
 }
 
+/** When Paramita ends for her next action: a Charged Attack's extension only lasts into the burst */
+const paramitaEndFor = (s: HuTaoState) =>
+  s.slide && s.paramitaEnd !== undefined
+    ? s.paramitaEnd - PARAMITA_CA_EXTENSION
+    : s.paramitaEnd
+
 const inStance = (s: HuTaoState, t: number) =>
   s.paramitaEnd !== undefined && t < s.paramitaEnd
 
@@ -391,10 +397,7 @@ export const kit = defineKit({
       action.kind !== 'plunge'
     )
       return undefined
-    const end =
-      s.slide && s.paramitaEnd !== undefined
-        ? s.paramitaEnd - PARAMITA_CA_EXTENSION
-        : s.paramitaEnd
+    const end = paramitaEndFor(s)
     if (end === undefined || ctx.now >= end) return undefined
     const mode = 'Paramita Papilio'
     return action.kind === 'normal'
@@ -402,6 +405,15 @@ export const kit = defineKit({
       : action.kind === 'charged'
         ? { key: 'paramita', label: 'Charged Attack', mode }
         : { key: 'paramita', label: 'Plunging Attack', mode }
+  },
+  staminaCost(ctx, s: HuTaoState, action) {
+    const end = paramitaEndFor(s)
+    return action.kind === 'charged' &&
+      ctx.constellation('HuTao') >= 1 &&
+      end !== undefined &&
+      ctx.now < end
+      ? 0
+      : undefined
   },
   act(ctx, s: HuTaoState, action, previous) {
     const cons = ctx.constellation('HuTao')

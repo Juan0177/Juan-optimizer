@@ -179,6 +179,14 @@ export const sword2: WeaponModule[] = [
             ctx.onField === actor
           )
             buff.open(ctx, actor, 420, 18)
+          // its wielder's dashes take 15% less
+          if (api.wears(actor))
+            ctx.stamina.cutCost(`SturdyBone ${actor}`, {
+              share: 0.15,
+              frames: Number.POSITIVE_INFINITY,
+              dashOnly: true,
+              member: actor,
+            })
         },
         onHit: (ctx, hit) => {
           const k = hit.characterKey

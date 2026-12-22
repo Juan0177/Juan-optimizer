@@ -323,3 +323,47 @@ it("offers the other tab's rotation while nothing is written, and copies it in",
     screen.queryByRole('button', { name: 'Copy from KQM Theorycrafting' })
   ).toBeNull()
 }, 60_000)
+
+it('names Stamina, not a cooldown, as what a rotation of Charged Attacks waits for', async () => {
+  const pair: CharacterKey[] = ['Barbara', 'Bennett']
+  const i18n = createInstance()
+  await i18n.init({
+    lng: 'en',
+    resources: {
+      en: { charNames_gen: Object.fromEntries(pair.map((k) => [k, k])) },
+    },
+  })
+  const rotation = 'Barbara 6[N1 CA] -> Bennett N1'
+  const { members, teamId, database } = replayTeam(pair, rotation)
+  function Editor() {
+    const [, setTeamOpt] = useTeamOpt(teamId)
+    const writer = useRotationWriter({ teamId, members, setTeamOpt })
+    return (
+      <>
+        <button type="button" onClick={writer.openWriter}>
+          Open writer
+        </button>
+        {writer.element}
+      </>
+    )
+  }
+  render(
+    <DatabaseContext.Provider
+      value={{ database, databases: [database], setDatabase: vi.fn() }}
+    >
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+          <Editor />
+        </ThemeProvider>
+      </I18nextProvider>
+    </DatabaseContext.Provider>
+  )
+  fireEvent.click(screen.getByText('Open writer'))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Rotation' }), {
+    target: { value: rotation },
+  })
+  await screen.findByText(/^Waits \d+\.\d s per rotation$/, {}, SETTLED)
+  expect(screen.getByText('Not enough Stamina')).toBeTruthy()
+  expect(screen.queryByText('Not ready in time')).toBeNull()
+  expect(screen.getByLabelText(/^The party has 240 Stamina/)).toBeTruthy()
+}, 60_000)

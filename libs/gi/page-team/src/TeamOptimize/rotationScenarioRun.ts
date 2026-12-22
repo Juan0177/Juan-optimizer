@@ -32,6 +32,7 @@ import type {
   FrameData,
   RotationMember,
   RotationTimingSettings,
+  RotationWait,
 } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
@@ -76,7 +77,7 @@ export interface ScenarioPreview {
   scenarioId: string
   rotationTime?: number
   erTargets: Partial<Record<CharacterKey, number>>
-  stalls: { label: string; seconds: number }[]
+  stalls: RotationWait[]
   warnings: string[]
   error?: string
 }
@@ -106,7 +107,7 @@ export interface ScenarioRunResult {
   unmetCount: number
   unmetMembers?: CharacterKey[]
   shortfalls?: TeamOptEvaluation['shortfalls']
-  stalls: { label: string; seconds: number }[]
+  stalls: RotationWait[]
   warnings: string[]
   /** Seconds spent optimizing this scenario */
   elapsedSeconds?: number
@@ -155,7 +156,7 @@ function teamScenarioSettings(
   baseCalc?: TeamOptEnergyCalculator
 ): {
   runTeamOpt: TeamOpt
-  stalls: { label: string; seconds: number }[]
+  stalls: RotationWait[]
   warnings: string[]
 } {
   const { database, gender, teamId, names, teamOpt, saved } = ctx
@@ -622,7 +623,7 @@ function toTeamScenarioResult(
   members: TeamOptMember[],
   runTeamOpt: TeamOpt,
   result: TeamOptResult,
-  stalls: { label: string; seconds: number }[],
+  stalls: RotationWait[],
   warnings: string[],
   elapsedSeconds: number,
   reused?: boolean

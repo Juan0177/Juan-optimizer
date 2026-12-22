@@ -203,6 +203,8 @@ export const kit = defineKit({
         }
       : undefined
   },
+  staminaCost: (_ctx, _s: KeqingState, action) =>
+    action.kind === 'charged' ? 25 : undefined,
   act(ctx, s: KeqingState, action, previous) {
     const c = ctx.constellation('Keqing')
     switch (action.kind) {

@@ -2165,7 +2165,7 @@ function ScenarioRow({
         </Box>
       </Box>
 
-      {/* Expanded breakdown: separated rotation inset + structured 4-column member table + cooldown waits */}
+      {/* Expanded breakdown: separated rotation inset + structured 4-column member table + waits */}
       <Collapse in={expanded} timeout={180}>
         <Box
           sx={{
@@ -2499,7 +2499,7 @@ function ScenarioRow({
             </Box>
           )}
 
-          {/* Refined cooldown waits callout */}
+          {/* What each rotation waits for */}
           {stalls.length > 0 && (
             <Box
               sx={{
@@ -2523,7 +2523,7 @@ function ScenarioRow({
                 component="span"
                 sx={{ fontWeight: 600, color: 'warning.main' }}
               >
-                {t('teamOpt.compare.stalls', 'Cooldown waits')}
+                {t('teamOpt.compare.waits', 'Waits')}
               </Box>
               <Box
                 component="span"
@@ -2541,7 +2541,9 @@ function ScenarioRow({
                     component="span"
                     sx={{ overflowWrap: 'anywhere' }}
                   >
-                    {s.label}{' '}
+                    {s.label}
+                    {s.stamina &&
+                      ` (${t('teamOpt.frames.stamina', 'Stamina')})`}{' '}
                     <Box component="span" sx={{ color: 'warning.main' }}>
                       {s.seconds.toFixed(1)} s
                     </Box>

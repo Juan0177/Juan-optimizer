@@ -210,6 +210,7 @@ export function frameBaseKey(key: string) {
     : base
 }
 
+/** The context an action plays in: `ctx`, or a layer over it that records its frames or edits them */
 export function actionContext(
   ctx: SimContext,
   member: CharacterKey,
@@ -219,6 +220,8 @@ export function actionContext(
   edit: ActionFrameEdit | undefined,
   record: boolean
 ) {
+  if (!record && !edit?.hitDelay && !edit?.hitlag && edit?.travel === undefined)
+    return ctx
   const travel = flight(member, action.kind, variant)
   const trace: FrameTrace | undefined = record
     ? {

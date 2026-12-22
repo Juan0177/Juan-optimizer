@@ -512,6 +512,12 @@ function varkaAct(
   }
 }
 
+/** Whether his charged attack is Azure Devour: a Four Winds charge (or C6's free one) in his state */
+const azureReady = (ctx: SimContext, s: VarkaState) =>
+  s.timed.sturm !== undefined &&
+  convOf(ctx) !== 'physical' &&
+  (s.timed.c6Ca !== undefined || ctx.cooldownReadyAt('special') <= ctx.now)
+
 export const kit = defineKit({
   characterKey: 'Varka',
   element: 'anemo',
@@ -612,13 +618,12 @@ export const kit = defineKit({
       return s.timed.c6Ca !== undefined
         ? { key: 'azure', label: 'Azure Devour', mode }
         : { key: 'sturm', label: "Four Winds' Ascension", mode }
-    if (
-      action.kind === 'charged' &&
-      (s.timed.c6Ca !== undefined || ctx.cooldownReadyAt('special') <= ctx.now)
-    )
+    if (action.kind === 'charged' && azureReady(ctx, s))
       return { key: 'sturm', label: 'Azure Devour', mode }
     return undefined
   },
+  staminaCost: (ctx, s: VarkaState, action) =>
+    action.kind === 'charged' ? (azureReady(ctx, s) ? 0 : 50) : undefined,
   act(ctx, s: VarkaState, action, previous) {
     const r = varkaAct(ctx, s, action, previous)
     // gcsim's state stays the action's until its animation (default frames) ends, then Idle

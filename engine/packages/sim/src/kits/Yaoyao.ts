@@ -95,6 +95,11 @@ function radishHeal(
     healTargets: burst ? [...c.members] : [c.onField],
     label: 'Radish (Heal)',
   })
+  if (
+    c.constellation('Yaoyao') >= 1 &&
+    turretReady(s.particles, 'c1', c.now, 300)
+  )
+    c.stamina.restore(15)
   a4Start(c, s)
 }
 

@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { unledCharge } from './chargedAttacks'
 import { gearEffects } from './gearEffects'
 import { NORMAL_START_DELAYS } from './normalDelays'
 import type { RotationAction } from './parse'
@@ -9,6 +10,7 @@ import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import { MELEE } from './simulationTypes'
+import { createStamina } from './stamina'
 import type { SimBuffWindow, SimContext, SimHit } from './types'
 
 /**
@@ -101,6 +103,12 @@ export function createSimCore(
             : Reflect.get((full ??= ctxAt(t, actor)), key),
     })
   }
+  const stamina = createStamina(timeline, {
+    ctxAt: nightsoulCtx,
+    elements,
+    kits,
+    members,
+  })
   /** Whether a member is in their own Nightsoul's Blessing (their kit's state, else its windows) */
   const inNightsoulAt = (k: CharacterKey, t: number): boolean =>
     kits[k]?.nightsoul?.(nightsoulCtx(t, k), states.get(k)).active ??
@@ -111,7 +119,22 @@ export function createSimCore(
         w.start <= t &&
         t < w.end
     )
-  /** When a member's action is ready: its cooldown and its kit's resources */
+  /** Whether its kit leaves an action out: a Charged Attack no Normal Attack leads (it waits for nothing) */
+  const leavesOut = (characterKey: CharacterKey, action: RotationAction) => {
+    const kit = kits[characterKey]
+    return (
+      !!kit?.dropsUnledCharge &&
+      !!unledCharge(
+        kit,
+        ctxAt(live.now, characterKey),
+        states.get(characterKey),
+        action,
+        live,
+        { opener: false, r: 0 }
+      )
+    )
+  }
+  /** When a member's action is ready: its cooldown, its kit's resources and the Stamina it takes */
   const actionReadyAt = (
     characterKey: CharacterKey,
     action: RotationAction,
@@ -133,7 +156,11 @@ export function createSimCore(
         states.get(characterKey),
         action
       ) ?? t
-    return Math.max(cooldownReady, resourceReady)
+    return Math.max(
+      cooldownReady,
+      resourceReady,
+      stamina.readyAt(characterKey, action, t)
+    )
   }
   /**
    * The cooldowns an effect on `key` acts on at `t`: a Skill's is the kit's own key then (Kazuha's
@@ -251,6 +278,9 @@ export function createSimCore(
     damageTracked: !!calculate?.damage,
     calculate: (member, path) => calculateAt(t, member, path),
     snapshot: (member = actor) => snapshotAt(t, member),
+    get stamina() {
+      return stamina.at(t, actor)
+    },
     members,
     moonsign,
     random,
@@ -724,6 +754,7 @@ export function createSimCore(
 
   return {
     actionReadyAt,
+    leavesOut,
     ctxAt,
     gearFx,
     geoTeam,
@@ -732,6 +763,7 @@ export function createSimCore(
     nightsoulCtx,
     refreshGeoResonance,
     reportedConsumption,
+    stamina,
   }
 }
 

@@ -5,7 +5,10 @@ import type {
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
+import {
+  isSacrificialWeapon,
+  rotationWaits,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamOptMember } from './members'
@@ -116,10 +119,7 @@ export function writtenTeamReplay({
       attacks[k] = sim.unsupported.includes(k)
         ? (teamOpt.attacks[k] ?? [])
         : (played.attacks[k] ?? [])
-    const stalls = Object.entries(sim.stalls ?? {})
-      .map(([label, frames]) => ({ label, seconds: frames / 60 / rotations }))
-      .filter((s) => s.seconds >= 0.3)
-      .sort((a, b) => b.seconds - a.seconds)
+    const stalls = rotationWaits(sim, rotations).filter((s) => s.seconds >= 0.3)
     const energyPlay =
       includeEnergy &&
       own.members.some((key) => isSacrificialWeapon(gear[key]?.weapon))

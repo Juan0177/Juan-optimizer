@@ -391,12 +391,13 @@ export function createSimPlay(
       actionReadyAt(characterKey, action, live.now) <= live.now &&
       energy.skips(characterKey, action, actions, !!alternative)
     let decided = notReady || short
+    let forStamina = false
     decidedNotReady = undefined
     for (;;) {
       const readyAt = decided
         ? Number.POSITIVE_INFINITY
         : actionReadyAt(characterKey, action, live.now)
-      if (readyAt <= live.now) break
+      if (readyAt <= live.now || core.leavesOut(characterKey, action)) break
       // "E!": its Sacrificial weapon is taken to have reset the Skill (when it could have)
       if (action.assumeReset && action.kind === 'skill') {
         const reset = gearFx.assumeSacrificialReset(
@@ -459,6 +460,8 @@ export function createSimPlay(
         )
         return
       }
+      forStamina =
+        core.stamina.readyAt(characterKey, action, live.now) >= readyAt
       live.now = Math.min(readyAt, ...events.map((e) => e.t))
       runUntil(live.now, true)
     }
@@ -467,10 +470,11 @@ export function createSimPlay(
         label: `${characterKey} ${action.text}`,
         t: waitStart,
         frames: live.now - waitStart,
+        ...(forStamina && { stamina: true }),
       })
       if (r === Math.min(1, repeats - 1))
         notes.add(
-          `Waited ${((live.now - waitStart) / FPS).toFixed(1)} s for ${characterKey}'s ${action.text}.`
+          `Waited ${((live.now - waitStart) / FPS).toFixed(1)} s for ${characterKey}'s ${action.text}${forStamina ? ' (not enough Stamina)' : ''}.`
         )
       // (a charge spent in the first rotations runs out later: Steady DPS waits from the 3rd)
       if (r === Math.min(1, repeats - 1) || keep !== 'middle') {
@@ -548,21 +552,16 @@ export function createSimPlay(
     // (the kit's string says which, `normalSequence`; one hit that isn't of it is a special attack)
     if (action.kind === 'normal')
       live.normalBefore = (action.count ?? 1) > 1 ? 'open' : 'closed'
-    const context =
-      recordFrames ||
-      edit?.hitDelay ||
-      edit?.hitlag ||
-      edit?.travel !== undefined
-        ? actionContext(
-            actCtx,
-            characterKey,
-            action,
-            variant?.key,
-            profileKey,
-            edit,
-            recordFrames
-          )
-        : actCtx
+    const staminaCost = core.stamina.costOf(characterKey, action, live.now)
+    const context = actionContext(
+      actCtx,
+      characterKey,
+      action,
+      variant?.key,
+      profileKey,
+      edit,
+      recordFrames
+    )
     const kitResult =
       unled && kit.dropsUnledCharge
         ? { frames: 0, failed: unled.warning }
@@ -600,6 +599,7 @@ export function createSimPlay(
       }
       if (result.failed) return
     }
+    core.stamina.pay(action, staminaCost, live.now, result.frames)
     if (action.group !== undefined) groupsPlayed.set(action.group, true)
     if (
       moonsign >= 2 &&

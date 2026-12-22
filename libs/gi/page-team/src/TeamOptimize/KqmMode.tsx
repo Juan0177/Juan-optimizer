@@ -38,6 +38,7 @@ import {
   setKqmBuildThreads,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type { RotationWait } from '@genshin-optimizer/engine/sim'
 import type {
   FightApplications,
   TeamOptMember,
@@ -167,6 +168,7 @@ import {
   useAppliedRotation,
   useRotationSettings,
 } from './rotationStore'
+import { staminaWaitsText } from './staminaWaits'
 import { ViewStatsButton } from './TeamOptResults'
 import { memberAccents, TeamShareRows } from './TeamShare'
 import {
@@ -1871,7 +1873,7 @@ function KqmRunNotes({
   rotationChanged,
   stale,
 }: {
-  stalls?: { label: string; seconds: number }[]
+  stalls?: RotationWait[]
   rotationChanged?: boolean
   stale?: boolean
 }) {
@@ -1900,13 +1902,21 @@ function KqmRunNotes({
           arrow
           title={
             <Box>
-              {t(
-                'teamOpt.kqm.stallsTip',
-                'Played several times in a row, the rotation reaches these before they are ready again, and waits each time (its time and DPS include the wait). Write them with a ? to use them only when ready ("Sucrose N1 E? D"), or use something else there (a Charged Attack).'
+              {stalls.some((s) => !s.stamina) &&
+                t(
+                  'teamOpt.kqm.stallsTip',
+                  'Played several times in a row, the rotation reaches these before they are ready again, and waits each time (its time and DPS include the wait). Write them with a ? to use them only when ready ("Sucrose N1 E? D"), or use something else there (a Charged Attack).'
+                )}
+              {stalls.some((s) => s.stamina) && (
+                <Box sx={{ mt: stalls.some((s) => !s.stamina) ? 1 : 0 }}>
+                  {staminaWaitsText(t)}
+                </Box>
               )}
-              {stalls.map(({ label, seconds }) => (
+              {stalls.map(({ label, seconds, stamina }) => (
                 <Box key={label} sx={{ mt: 0.5, ...numSx }}>
-                  {stallLabel(label)}: {seconds.toFixed(1)} s
+                  {stallLabel(label)}
+                  {stamina && ` (${t('teamOpt.frames.stamina', 'Stamina')})`}:{' '}
+                  {seconds.toFixed(1)} s
                 </Box>
               ))}
             </Box>
@@ -2424,7 +2434,7 @@ export function KqmResults({
   /** The rotation's attacks: the written rotation as KQM played it, or the attacks entered */
   rotation?: 'played' | 'entered'
   /** What each rotation waited for to be ready, played as KQM plays it */
-  stalls?: { label: string; seconds: number }[]
+  stalls?: RotationWait[]
   members: TeamOptMember[]
   result: KqmResult
   seconds: number

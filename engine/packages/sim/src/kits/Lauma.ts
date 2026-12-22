@@ -103,6 +103,14 @@ function moonSong(ctx: SimContext, s: LaumaState, count: number) {
   }
 }
 
+/** The Spirit Envoy state takes 25 a second (C1: 40% less) and ends when none is left */
+function deerDrain(ctx: SimContext, s: LaumaState) {
+  if (!deerActive(s, ctx.now)) return
+  ctx.stamina.spend(ctx.constellation('Lauma') >= 1 ? 1.5 : 2.5)
+  if (ctx.stamina.value <= 0) endDeer(s, ctx.now)
+  else ctx.at(6, (c) => deerDrain(c, s))
+}
+
 export const kit = defineKit({
   characterKey: 'Lauma',
   moonsign: 1,
@@ -183,6 +191,13 @@ export const kit = defineKit({
       ? { key: 'prayer', label: 'Spiritcall Prayer' }
       : undefined
   },
+  // Entering the Spirit Envoy state takes nothing by itself: the state drains it (deerDrain)
+  staminaCost: (ctx, s: LaumaState, action) =>
+    action.kind === 'charged' &&
+    !deerActive(s, ctx.now) &&
+    deerReady(s, ctx.now)
+      ? 0
+      : undefined,
   act(ctx, s: LaumaState, action, previous) {
     const c = ctx.constellation('Lauma')
     const now = ctx.now
@@ -229,6 +244,7 @@ export const kit = defineKit({
           // lasting 10 s (+5 s at C1)
           s.deerStart = now + deerTransformation
           s.deerEnd = now + deerTransformation + 600 + (c >= 1 ? 300 : 0)
+          ctx.at(deerTransformation, (c2) => deerDrain(c2, s))
           return {
             frames: 64,
             framesInto: {

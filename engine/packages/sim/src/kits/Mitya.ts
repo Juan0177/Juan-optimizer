@@ -223,6 +223,10 @@ export const kit = defineKit({
       }
     return undefined
   },
+  staminaCost: (ctx, s: State, action) =>
+    action.kind === 'charged' && s.mode === 'overloaded' && ctx.now < s.end
+      ? 0
+      : undefined,
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
     const idle =

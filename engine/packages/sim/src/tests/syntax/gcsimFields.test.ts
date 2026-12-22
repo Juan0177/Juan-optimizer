@@ -116,6 +116,7 @@ describe('gcsim fields', () => {
       gcsimFieldRead(f.slice(1).split('.'), team, kitModels)
     for (const f of [
       '.airborne',
+      '.stam',
       '.bennett.normal',
       '.bennett.onfield',
       '.clorinde.bolratio',
@@ -139,7 +140,7 @@ describe('gcsim fields', () => {
       '.bennett.energy',
       '.bennett.mods.favonius-cd',
       '.bennett.nightsoul.state',
-      '.stam',
+      '.state',
       '.element.pyro',
     ])
       expect(read(f), f).toBe(false)

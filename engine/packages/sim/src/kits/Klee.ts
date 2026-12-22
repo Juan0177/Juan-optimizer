@@ -267,6 +267,8 @@ export const kit = defineKit({
       return
     s.badges[hit.tag] = frame + 1200
   },
+  staminaCost: (ctx, s: KleeState, action) =>
+    action.kind === 'charged' && sparkCount(ctx, s) > 0 ? 0 : undefined,
   act(ctx, s: KleeState, action, previous) {
     switch (action.kind) {
       case 'normal': {

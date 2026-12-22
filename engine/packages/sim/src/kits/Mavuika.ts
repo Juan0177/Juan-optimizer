@@ -267,6 +267,12 @@ export const kit = defineKit({
       ? { key: 'flamestrider', label, mode: 'Flamestrider' }
       : undefined
   },
+  staminaCost(ctx, state: MavuikaState, action) {
+    const s = { ...state }
+    settle(s, ctx.now, ctx.constellation('Mavuika'))
+    if (s.bike && s.blessing) return 0
+    return action.kind === 'charged' ? 50 : undefined
+  },
   act(ctx, s: MavuikaState, action, previous) {
     const cons = ctx.constellation('Mavuika')
     s.cons = cons

@@ -164,6 +164,8 @@ export const kit = defineKit({
           weight: 2.67,
           label: 'Gale Blade (particles)',
         })
+        // Holding it takes 20 a second
+        if (hold) ctx.at(hold, (c) => c.stamina.spend((20 * hold) / 60))
         return {
           cooldown: { key: 'skill', frames: 360, delay: hitmark - 2 },
           frames: 46 + hold,
