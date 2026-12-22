@@ -1,4 +1,8 @@
-import { charIllustration, charSplash } from '@genshin-optimizer/gi/char-cards'
+import {
+  charIllustration,
+  charSplash,
+  charSplashFace,
+} from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { hexRgb, offscreen } from './renderBuildCard'
 import {
@@ -15,6 +19,8 @@ import {
 /** A bar of a comparison: an option (a weapon, sets or a constellation) and the team's damage with it */
 export type CompareRow = {
   label: string
+  /** after the label, quieter: a weapon's refinement ("R5") */
+  tag?: string
   /** its icons (two for 2+2 sets) */
   icons: { src: string; rarity?: number }[]
   /** the team's damage with it, in any unit (bars and percentages are relative) */
@@ -24,7 +30,7 @@ export type CompareRow = {
    * team's, with its own percentage of the 100%'s
    */
   personal?: number
-  /** the 100%: the option the others are measured against (its bar in the member's color) */
+  /** the 100%: the option the others are measured against */
   base?: boolean
   /** it misses a requirement the chosen build meets (an Energy Recharge target) */
   unmet?: boolean
@@ -41,6 +47,8 @@ export type CompareChartData = {
     elementColor: string
     /** its splash art (transparent), or official art (opaque): on the right, full strength */
     splash?: string
+    /** where the face is in `splash` (fractions of its width and height), if known */
+    splashFace?: readonly [number, number]
   }
   /** the team, at the foot: each member's face and line ("C0 Mitya") */
   team?: { face: string; elementColor: string; label: string }[]
@@ -58,117 +66,68 @@ export type CompareChartData = {
 }
 
 /** A member's art beside a chart: its splash art, else (unreleased) its official art */
-export const compareChartSplash = (ck: CharacterKey, gender: GenderKey) =>
-  charSplash(ck, gender) ?? charIllustration(ck)
+export const compareChartArt = (ck: CharacterKey, gender: GenderKey) => {
+  const splash = charSplash(ck, gender)
+  return splash
+    ? { splash, splashFace: charSplashFace(ck, gender) }
+    : { splash: charIllustration(ck) }
+}
 
 export const COMPARE_CHART_WIDTH = 1500
-/** The usual height of a ranking of 20 (for placeholders) */
-export const COMPARE_CHART_HEIGHT = 1900
 
+const W = COMPARE_CHART_WIDTH
 const M = 56
 const MAX_ROWS = 20
-const ROW_H = 80
-const BAR_H = 62
-/** where the bars start (after the icons), and the longest bar's length */
-const BAR_X = M + 92
-const BAR_MAX = 840
-/** The longest bar beside art: the column right of the percentages is the character's */
+const ICON = 54
+const BAR_X = M + ICON + 16
+/** The longest bar beside art, and without any */
 const BAR_MAX_ART = 700
+const BAR_MAX = W - M - 120 - BAR_X
+const FACE = 120
+const RULE_Y = 168
+const GROUP_H = 48
+const FOOT_H = 104
 
-// the charts' palette, the site's own (graphite, parchment, one gold), the same for every
-// character: a graphite-night ground with the member's element glowing where its art stands,
-// parchment bars (the 100%'s gold), gold figures, parchment type
-const GROUND_TOP = '#15161d'
-const GROUND_BOTTOM = '#1f2029'
-export const BAR = '#ece5d8'
-export const BAR_BASE = '#d3bc8e'
-export const BAR_TEXT = '#1b1914'
-export const FIGURE = '#e6d5b1'
-export const TITLE = '#f5f0e6'
-export const SUBTITLE = '#d3bc8e'
-export const SHADOW = 'rgba(6, 6, 10, 0.7)'
-/** The night's two ends and the glow at its top left */
-export type NightTone = {
-  top: string
-  bottom: string
-  corner: string
-  cornerAlpha: number
-}
-const NIGHT: NightTone = {
-  top: GROUND_TOP,
-  bottom: GROUND_BOTTOM,
-  corner: '211, 188, 142',
-  cornerAlpha: 0.1,
+// neutral graphite and white: the member's element colour is the only hue
+const GROUND_TOP = '#0f1013'
+const GROUND_BOTTOM = '#191a1f'
+const BAR = '#e6e8ec'
+const BAR_TEXT = '#15161a'
+const BAR_UNMET = '#33353d'
+const TEXT = '#f4f5f7'
+const MUTED = 'rgba(228, 231, 238, 0.62)'
+const HAIRLINE = 'rgba(228, 231, 238, 0.14)'
+const SHADOW = 'rgba(6, 6, 10, 0.7)'
+
+/** The rows a chart shows (the 100% always, last if it did not make the list) and where */
+function chartLayout(all: CompareRow[]) {
+  const rows = all.slice(0, MAX_ROWS)
+  const base = all.find((r) => r.base)
+  if (base && !rows.includes(base)) rows[rows.length - 1] = base
+  const dual = rows.some((r) => r.personal !== undefined)
+  const firstUnmet = rows.findIndex((r) => r.unmet)
+  // one heading over the options that miss a requirement, when they are all at the end
+  const unmetFrom =
+    !dual && firstUnmet >= 0 && rows.slice(firstUnmet).every((r) => r.unmet)
+      ? firstUnmet
+      : rows.length
+  const rowH = dual ? 92 : 66
+  const top = RULE_Y + (dual ? 66 : 18)
+  const rowTop = (i: number) =>
+    top + i * rowH + (i >= unmetFrom && unmetFrom < rows.length ? GROUP_H : 0)
+  const bottom = rowTop(rows.length - 1) + rowH
+  return { rows, base, dual, unmetFrom, rowH, rowTop, bottom }
 }
 
-/**
- * The charts' ground (drawn: sharp at any size): graphite night, glows (an element's where its
- * character stands; always one at the top left, gold unless `tone` says otherwise), faint stars
- * (the same for the same `seedText`, denser toward the right), the corners deeper
- */
-export function nightGround(
-  ctx: CanvasRenderingContext2D,
-  W: number,
-  H: number,
-  seedText: string,
-  glows: { x: number; y: number; r: number; color: string; alpha: number }[],
-  tone: NightTone = NIGHT
-) {
-  const ground = ctx.createLinearGradient(0, 0, W * 0.4, H)
-  ground.addColorStop(0, tone.top)
-  ground.addColorStop(1, tone.bottom)
-  ctx.fillStyle = ground
-  ctx.fillRect(0, 0, W, H)
-  const glowAt = (
-    x: number,
-    y: number,
-    r: number,
-    color: string,
-    alpha: number
-  ) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-    g.addColorStop(0, `rgba(${color}, ${alpha})`)
-    g.addColorStop(0.55, `rgba(${color}, ${alpha * 0.35})`)
-    g.addColorStop(1, `rgba(${color}, 0)`)
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-  }
-  for (const g of glows) glowAt(g.x, g.y, g.r, hexRgb(g.color), g.alpha)
-  glowAt(W * 0.06, 0, W * 0.55, tone.corner, tone.cornerAlpha)
-  let seed = [...seedText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  for (let i = 0; i < 160; i++) {
-    const x = W * Math.sqrt(random())
-    const y = H * random()
-    const r = 0.5 + random() * random() * 1.6
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(245, 238, 222, ${0.15 + random() * 0.45})`
-    ctx.fill()
-  }
-  const vignette = ctx.createRadialGradient(
-    W / 2,
-    H / 2,
-    Math.min(W, H) * 0.35,
-    W / 2,
-    H / 2,
-    Math.hypot(W, H) / 2
-  )
-  vignette.addColorStop(0, 'rgba(6, 6, 10, 0)')
-  vignette.addColorStop(1, 'rgba(6, 6, 10, 0.5)')
-  ctx.fillStyle = vignette
-  ctx.fillRect(0, 0, W, H)
-}
+/** A chart's height at scale 1 (for placeholders); 20 rows while its data is not ready */
+export const compareChartHeight = (rows?: CompareRow[]) =>
+  (rows?.length ? chartLayout(rows).bottom : RULE_Y + 18 + MAX_ROWS * 66) +
+  FOOT_H
 
 /**
  * Where the character is in a transparent splash, as fractions of it: the columns and rows that
  * hold most of its opaque pixels (a few stray sparkles and effects at the edges left out) and the
- * middle of its weight across. Opaque art (no transparency to go by), or nothing drawn: undefined.
+ * middle of its weight across; and whether the art is cut off at its top and foot. Opaque art (no transparency to go by), or nothing drawn: undefined.
  */
 function subjectOf(img: HTMLImageElement) {
   const w = 160
@@ -209,24 +168,107 @@ function subjectOf(img: HTMLImageElement) {
   }
   const [x0, x1] = range(cols, 0.1, 0.1)
   const [y0, y1] = range(lines, 0.02, 0.06)
-  return { x0, x1, y0, y1, cx: sumX / total / w }
+  return {
+    x0,
+    x1,
+    y0,
+    y1,
+    cx: sumX / total / w,
+    cutTop: lines[0] > w * 0.01,
+    cutFoot: lines[h - 1] > w * 0.01,
+  }
+}
+
+/** A member's art, its edges faded: `left` is where the figures end */
+function drawArt(
+  ctx: CanvasRenderingContext2D,
+  splash: HTMLImageElement,
+  faceAt: readonly [number, number] | undefined,
+  left: number,
+  H: number,
+  scale: number
+) {
+  const art = offscreen(Math.round(W * scale), Math.round(H * scale))
+  const a = art.getContext('2d')
+  if (!a) return
+  a.scale(scale, scale)
+  a.imageSmoothingQuality = 'high'
+  const width = W - left
+  const ratio = splash.naturalWidth / splash.naturalHeight
+  // (at most 1.3 times its own pixels: sharp)
+  const sharp = (splash.naturalHeight * 1.3) / scale
+  const subject = subjectOf(splash)
+  const box = subject ?? { x0: 0, x1: 1, y0: 0, y1: 1, cx: 0.5 }
+  // (very wide art would be a small band beside a long list: it leaves on the right instead)
+  const dh = Math.min(
+    sharp,
+    Math.max(
+      (width * (subject ? 1.75 : 1.25)) / ((box.x1 - box.x0) * ratio),
+      subject ? H * 0.62 : 0
+    ),
+    (H * 0.98) / (box.y1 - box.y0)
+  )
+  const dw = dh * ratio
+  const x = left + width * 0.54 - (faceAt?.[0] ?? box.cx) * dw
+  const faceY = faceAt?.[1] ?? 0.3
+  // (room over the head, on a short list too)
+  const y = Math.max(
+    H * 0.5 - ((box.y0 + box.y1) / 2) * dh,
+    H * 0.22 - faceY * dh
+  )
+  a.drawImage(splash, x, y, dw, dh)
+
+  // (destination-in clears what a fill does not cover: each paints the whole picture)
+  a.globalCompositeOperation = 'destination-in'
+  const fade = (x0: number, y0: number, x1: number, y1: number) => {
+    const g = a.createLinearGradient(x0, y0, x1, y1)
+    for (const t of [0, 0.25, 0.5, 0.75, 1])
+      g.addColorStop(t, `rgba(0, 0, 0, ${t * t * (3 - 2 * t)})`)
+    a.fillStyle = g
+    a.fillRect(0, 0, W, H)
+  }
+  fade(left - 70, 0, left + 190, 0)
+  // (where the art is cut off inside the picture; done above the head)
+  if (y > 1 && subject?.cutTop !== false)
+    fade(0, y, 0, y + dh * Math.min(0.2, Math.max(0.05, faceY - 0.1)))
+  if (y + dh < H - 1 && subject?.cutFoot !== false)
+    fade(0, y + dh, 0, y + dh * 0.7)
+  const oval = (cx: number, cy: number, rx: number, ry: number) => {
+    a.save()
+    a.translate(cx, cy)
+    a.scale(1, ry / rx)
+    const g = a.createRadialGradient(0, 0, 0, 0, 0, rx)
+    g.addColorStop(0.5, 'rgba(0, 0, 0, 1)')
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    a.fillStyle = g
+    a.fillRect(-W * 4, -H * 4, W * 8, H * 8)
+    a.restore()
+  }
+  // (opaque art: tighter, so that no box shows whatever its background)
+  if (subject)
+    oval(
+      x + ((box.x0 + box.x1) / 2) * dw,
+      y + ((box.y0 + box.y1) / 2) * dh,
+      (box.x1 - box.x0) * dw,
+      (box.y1 - box.y0) * dh * 0.82
+    )
+  else oval(x + dw * 0.54, y + dh * 0.45, dw * 0.5, dh * 0.47)
+  ctx.drawImage(art, 0, 0, W, H)
 }
 
 /**
  * A comparison to share: options as bars of the team's damage relative to a base one (100%), best
- * first, on a graphite-night ground (drawn: sharp at any size). The member's splash
- * art stands full strength on the right; the bars are solid and end a little past the middle at
- * most, so the art shows beside them; each percentage follows its bar.
+ * first. The 100% is in the member's element colour, and so is what a better option adds past it.
+ * The member's splash art stands on the right, clear of the bars and their figures.
  */
 export async function renderCompareChart(
   data: CompareChartData,
   /** 1: 1500 px across, the splash art at about its own size (sharp); larger only enlarges it */
   scale = 1
 ): Promise<HTMLCanvasElement> {
-  const rows = data.rows.slice(0, MAX_ROWS)
-  // (the 100% is always shown, last if it did not make the list)
-  const base = data.rows.find((r) => r.base)
-  if (base && !rows.includes(base)) rows[rows.length - 1] = base
+  const { rows, base, dual, unmetFrom, rowH, rowTop, bottom } = chartLayout(
+    data.rows
+  )
   const font = loadShareFont()
   const team = data.team ?? []
   const [[faceImg, splash, ...icons], teamFaces] = await Promise.all([
@@ -240,450 +282,246 @@ export async function renderCompareChart(
   await font
   await document.fonts?.ready
 
-  const W = COMPARE_CHART_WIDTH
-  // (shorter bars beside art: room for the character)
-  const barMax = splash ? BAR_MAX_ART : BAR_MAX
-  // (rows with the member's own damage too: taller, two bars each, a legend over them)
-  const dual = rows.some((r) => r.personal !== undefined)
-  const rowH = dual ? 96 : ROW_H
-  const top = dual ? 232 : 196
-  const FOOT_H = 64
-  // (as tall as its rows need)
-  const H = top + rows.length * rowH + 28 + FOOT_H + 24
+  const H = bottom + FOOT_H
   const { canvas, ctx } = page(W, H, scale)
+  const element = data.member.elementColor
+  const rgb = hexRgb(element)
+  const barMax = splash ? BAR_MAX_ART : BAR_MAX
+  const artLeft = BAR_X + barMax + 122
 
-  // ── the ground, drawn (sharp at any size): graphite night, a glow of the member's element where
-  // the character stands, a cooler one at the top left, a few faint stars
-  nightGround(ctx, W, H, data.title, [
-    {
-      x: W * 0.74,
-      y: H * 0.45,
-      r: Math.max(H, W) * 0.62,
-      color: data.member.elementColor,
-      alpha: 0.3,
-    },
-  ])
-
-  // ── the splash art, sharp and full strength, in the column right of the bars and their
-  // percentages: never blurred or dimmed, enlarged at most a little (the game's 2048×1024 is the
-  // largest there is). A transparent splash is placed by where its character is (`subjectOf`):
-  // the character fills the column, centred on the list (short or long), anything of the art left
-  // of the column fading out; its top and foot fade where the picture goes on past them. Opaque
-  // official art (unreleased characters) stands at the right, faded in from its own left edge.
-  if (splash) {
-    const art = offscreen(Math.round(W * scale), Math.round(H * scale))
-    const a = art.getContext('2d')
-    if (a) {
-      a.scale(scale, scale)
-      a.imageSmoothingQuality = 'high'
-      const ratio = splash.naturalWidth / splash.naturalHeight
-      // (at most 1.3 times its own pixels: sharp)
-      const sharp = (splash.naturalHeight * 1.3) / scale
-      // the column: from the longest bar's percentage to the right edge; the list, top to bottom
-      const colLeft = BAR_X + barMax + 96
-      const colWidth = W - colLeft
-      const listTop = top - 24
-      const listBottom = top + rows.length * rowH + 12
-      const listMid = (listTop + listBottom) / 2
-      const subject = subjectOf(splash)
-      let x: number
-      let y: number
-      let dh: number
-      if (subject) {
-        const sw = subject.x1 - subject.x0
-        const sh = subject.y1 - subject.y0
-        // as large as is sharp, the character as wide as the column (a little may leave the
-        // picture on the right) and no taller than the picture
-        // (a long list has the height for a larger character: more of it may leave on the right)
-        const tall = Math.min(1, Math.max(0, (rows.length - 8) / 12))
-        dh = Math.min(
-          sharp,
-          (colWidth * (1.25 + 0.35 * tall)) / (sw * ratio),
-          (H * 0.98) / sh
-        )
-        const dw = dh * ratio
-        // its middle a little right of the column's (room from the percentages)
-        x = colLeft + colWidth * 0.62 - subject.cx * dw
-        // its middle on the list's (a little above it on a long list: the face nearer the top), its
-        // top not above the picture's
-        y =
-          listMid -
-          (listBottom - listTop) * 0.06 * tall -
-          ((subject.y0 + subject.y1) / 2) * dh
-        y = Math.min(Math.max(y, 8 - subject.y0 * dh), H - subject.y1 * dh - 8)
-      } else {
-        // opaque art: the column and a little more (its left edge fades in), at the right
-        dh = Math.min(sharp, H, (colWidth + 140) / ratio)
-        x = W - dh * ratio
-        y = Math.max(0, Math.min(listMid - dh / 2, H - dh))
-      }
-      const dw = dh * ratio
-      a.drawImage(splash, x, y, dw, dh)
-      a.globalCompositeOperation = 'destination-in'
-      if (subject) {
-        // (left of the column, out)
-        const fade = a.createLinearGradient(colLeft - 150, 0, colLeft + 30, 0)
-        fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
-        fade.addColorStop(1, 'rgba(0, 0, 0, 1)')
-        a.fillStyle = fade
-        a.fillRect(0, 0, W, H)
-        // (its top and foot, where the picture goes on past them: the whole picture is painted,
-        // as destination-in clears what it does not cover)
-        const edge = (from: number, to: number) => {
-          const g = a.createLinearGradient(0, from, 0, to)
-          g.addColorStop(0, 'rgba(0, 0, 0, 0)')
-          g.addColorStop(1, 'rgba(0, 0, 0, 1)')
-          a.fillStyle = g
-          a.fillRect(0, 0, W, H)
-        }
-        if (y > 1) edge(y, y + Math.min(200, dh * 0.2))
-        if (y + dh < H - 1) edge(y + dh, y + dh - Math.min(300, dh * 0.3))
-        // (a wide oval around the character: the whole figure kept, a splash's background
-        // effects far from it, a half-transparent backdrop's corners, faded)
-        const sx = x + ((subject.x0 + subject.x1) / 2) * dw
-        const sy = y + ((subject.y0 + subject.y1) / 2) * dh
-        const ox = Math.max((subject.x1 - subject.x0) * dw * 1, 1)
-        const oy = (subject.y1 - subject.y0) * dh * 0.82
-        a.save()
-        a.translate(sx, sy)
-        a.scale(1, oy / ox)
-        const oval = a.createRadialGradient(0, 0, 0, 0, 0, ox)
-        oval.addColorStop(0, 'rgba(0, 0, 0, 1)')
-        oval.addColorStop(0.5, 'rgba(0, 0, 0, 1)')
-        oval.addColorStop(1, 'rgba(0, 0, 0, 0)')
-        a.fillStyle = oval
-        a.fillRect(-W * 4, -H * 4, W * 8, H * 8)
-        a.restore()
-      } else {
-        // opaque art: an oval around the character, its background fading out on every side (no
-        // box shows, whatever its colour)
-        const rx = dw * 0.5
-        const ry = dh * 0.47
-        a.save()
-        a.translate(x + dw * 0.54, y + dh * 0.45)
-        a.scale(1, ry / rx)
-        const oval = a.createRadialGradient(0, 0, 0, 0, 0, rx)
-        oval.addColorStop(0, 'rgba(0, 0, 0, 1)')
-        oval.addColorStop(0.5, 'rgba(0, 0, 0, 1)')
-        oval.addColorStop(1, 'rgba(0, 0, 0, 0)')
-        a.fillStyle = oval
-        a.fillRect(-W * 4, -H * 4, W * 8, H * 8)
-        a.restore()
-      }
-      ctx.drawImage(art, 0, 0, W, H)
-    }
-  }
-  // (the foot a little darker, for the team's line)
-  const foot = ctx.createLinearGradient(0, H - 200, 0, H)
-  foot.addColorStop(0, 'rgba(10, 10, 14, 0)')
-  foot.addColorStop(1, 'rgba(10, 10, 14, 0.6)')
-  ctx.fillStyle = foot
-  ctx.fillRect(0, H - 200, W, 200)
-
-  // white type with a soft dark shadow, clear on the art
-  const shaded = (draw: () => void) => {
-    ctx.save()
-    ctx.shadowColor = SHADOW
-    ctx.shadowBlur = 12
-    ctx.shadowOffsetY = 2
-    draw()
-    ctx.restore()
-  }
-
-  /**
-   * How much the picture so far would disrupt light type in a box (0 calm … 1 bad): a light
-   * patch, or a busy one (its lightness varying a lot), from a few thousand of its pixels;
-   * unreadable: assumed bad
-   */
-  const disruption = (x: number, y: number, w: number, h: number) => {
-    try {
-      const sx = Math.max(0, Math.floor(x * scale))
-      const sy = Math.max(0, Math.floor(y * scale))
-      const sw = Math.min(canvas.width - sx, Math.ceil(w * scale))
-      const sh = Math.min(canvas.height - sy, Math.ceil(h * scale))
-      if (sw <= 0 || sh <= 0) return 0
-      const d = ctx.getImageData(sx, sy, sw, sh).data
-      const step = Math.max(1, Math.floor(Math.sqrt((sw * sh) / 3000)))
-      let n = 0
-      let sum = 0
-      let sum2 = 0
-      for (let j = 0; j < sh; j += step)
-        for (let i = 0; i < sw; i += step) {
-          const k = (j * sw + i) * 4
-          const l =
-            (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255
-          sum += l
-          sum2 += l * l
-          n++
-        }
-      const mean = sum / n
-      const sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean))
-      return Math.min(1, Math.max(0, (mean - 0.22) * 1.8 + sd * 2.4))
-    } catch {
-      return 1
-    }
-  }
-  /**
-   * Under light type, a box of the picture made calm enough to read on, as much as it needs: a
-   * calm patch is left as it is; a disruptive one gets a frosted chip (the patch blurred, then
-   * darkened the more, the worse it was)
-   */
-  const settle = (x: number, y: number, w: number, h: number, r: number) => {
-    const risk = disruption(x, y, w, h)
-    if (risk < 0.3) return
-    const tiny = offscreen(
-      Math.max(1, Math.round(w / 12)),
-      Math.max(1, Math.round(h / 12))
-    )
-    tiny
-      .getContext('2d')
-      ?.drawImage(
-        canvas,
-        x * scale,
-        y * scale,
-        w * scale,
-        h * scale,
-        0,
-        0,
-        tiny.width,
-        tiny.height
-      )
-    ctx.save()
-    rounded(ctx, x, y, w, h, r)
-    ctx.clip()
-    ctx.drawImage(tiny, x, y, w, h)
-    ctx.fillStyle = `rgba(14, 14, 20, ${0.3 + 0.45 * risk})`
-    ctx.fillRect(x, y, w, h)
-    ctx.restore()
-    rounded(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r)
-    ctx.strokeStyle = 'rgba(236, 229, 216, 0.12)'
-    ctx.lineWidth = 1
-    ctx.stroke()
-  }
-
-  // ── the member's face and the title, centred together; what it measures under it
-  const FACE = 118
-  ctx.font = `800 52px ${FONT}`
-  ;(ctx as { letterSpacing?: string }).letterSpacing = '-0.6px'
-  const titleW = Math.min(
-    ctx.measureText(data.title).width,
-    W - 2 * M - FACE - 24
+  const ground = ctx.createLinearGradient(0, 0, 0, H)
+  ground.addColorStop(0, GROUND_TOP)
+  ground.addColorStop(1, GROUND_BOTTOM)
+  ctx.fillStyle = ground
+  ctx.fillRect(0, 0, W, H)
+  const glow = ctx.createRadialGradient(
+    W * 0.82,
+    H * 0.45,
+    0,
+    W * 0.82,
+    H * 0.45,
+    H * 0.62
   )
-  ;(ctx as { letterSpacing?: string }).letterSpacing = '0px'
-  const blockX = (W - (FACE + 24 + titleW)) / 2
-  if (faceImg) {
-    ctx.save()
-    ctx.shadowColor = SHADOW
-    ctx.shadowBlur = 14
-    ctx.drawImage(faceImg, blockX, 40, FACE, FACE)
-    ctx.restore()
-  }
-  const textMid = blockX + FACE + 24 + titleW / 2
-  ctx.font = `650 25px ${FONT}`
-  const subW = Math.min(ctx.measureText(data.subtitle).width, W - 2 * M)
-  const blockW = Math.max(titleW, subW) + 48
-  settle(textMid - blockW / 2, 50, blockW, 116, 22)
-  shaded(() => {
-    ink(ctx, data.title, textMid, 104, {
-      size: 52,
-      weight: 800,
-      tracking: -0.6,
-      color: TITLE,
-      align: 'center',
-      maxWidth: titleW,
-      minSize: 30,
-    })
-    ink(ctx, data.subtitle, textMid, 146, {
-      size: 25,
-      weight: 650,
-      color: SUBTITLE,
-      align: 'center',
-      maxWidth: W - 2 * M,
-      minSize: 16,
-    })
+  glow.addColorStop(0, `rgba(${rgb}, 0.26)`)
+  glow.addColorStop(0.55, `rgba(${rgb}, 0.09)`)
+  glow.addColorStop(1, `rgba(${rgb}, 0)`)
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, W, H)
+
+  if (splash) drawArt(ctx, splash, data.member.splashFace, artLeft, H, scale)
+  const foot = ctx.createLinearGradient(0, H - 180, 0, H)
+  foot.addColorStop(0, 'rgba(12, 12, 15, 0)')
+  foot.addColorStop(1, 'rgba(12, 12, 15, 0.72)')
+  ctx.fillStyle = foot
+  ctx.fillRect(0, H - 180, W, 180)
+
+  // ── the head: the face icon is cut at its foot, so it stands on the rule
+  if (faceImg) ctx.drawImage(faceImg, M - 2, RULE_Y - FACE, FACE, FACE)
+  ctx.fillStyle = HAIRLINE
+  ctx.fillRect(M, RULE_Y, BAR_X + barMax - M, 1)
+  const titleX = M + FACE + 18
+  const titleW = (splash ? artLeft : W - M) - titleX
+  ink(ctx, data.title, titleX, 108, {
+    size: 54,
+    weight: 800,
+    tracking: -1,
+    color: TEXT,
+    maxWidth: titleW,
+    minSize: 30,
+  })
+  ink(ctx, data.subtitle, titleX, 146, {
+    size: 24,
+    weight: 550,
+    color: MUTED,
+    maxWidth: titleW,
+    minSize: 16,
   })
 
-  // ── the bars: solid, the 100%'s deeper; the line they start from
-  ctx.fillStyle = 'rgba(211, 188, 142, 0.55)'
-  ctx.fillRect(BAR_X - 2, top - 8, 2, rows.length * rowH + 16)
+  if (dual) {
+    let x = BAR_X
+    for (const [label, color, h] of [
+      [data.labels.team ?? '', BAR, 14],
+      [data.labels.personal ?? '', element, 8],
+    ] as const) {
+      rounded(ctx, x, RULE_Y + 36 - h / 2, 36, h, 3)
+      ctx.fillStyle = color
+      ctx.fill()
+      x += 46
+      x +=
+        ink(ctx, label, x, RULE_Y + 43, {
+          size: 19,
+          weight: 600,
+          color: TEXT,
+        }) + 32
+    }
+  }
+
+  // ── the rows
   const best = Math.max(...rows.map((r) => r.value), 1)
   const baseValue = base?.value || best
+  const baseW = (baseValue / best) * barMax
   const bestOwn = Math.max(...rows.map((r) => r.personal ?? 0), 1)
   const baseOwn = base?.personal || bestOwn
-  const own = hexRgb(data.member.elementColor)
-  /** A percentage after its bar, outlined (clear on any part of the art) */
+  /** A percentage: its whole number large, the rest smaller */
   const figure = (
-    text: string,
+    ratio: number,
+    digits: number,
     x: number,
     y: number,
     size: number,
     color: string
   ) => {
-    ctx.font = `750 ${size}px ${FONT}`
-    settle(
-      x - 8,
-      y - size * 0.95,
-      ctx.measureText(text).width + 18,
-      size * 1.5,
-      14
-    )
+    const [whole, part] = (ratio * 100).toFixed(digits).split('.')
+    const w = ink(ctx, whole, x, y, { size, weight: 750, color })
     ctx.save()
-    ctx.font = `750 ${size}px ${FONT}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-    ctx.lineJoin = 'round'
-    ctx.lineWidth = size / 5
-    ctx.strokeStyle = 'rgba(12, 12, 16, 0.8)'
-    ctx.shadowColor = SHADOW
-    ctx.shadowBlur = 10
-    ctx.strokeText(text, x, y)
-    ctx.restore()
-    ink(ctx, text, x, y, { size, weight: 750, color })
-  }
-  // (the legend: which bar is which)
-  if (dual) {
-    ctx.font = `650 19px ${FONT}`
-    const items = [
-      { label: data.labels.team ?? '', fill: BAR, h: 14 },
-      { label: data.labels.personal ?? '', fill: `rgb(${own})`, h: 8 },
-    ]
-    const widths = items.map((x) => 40 + 10 + ctx.measureText(x.label).width)
-    let lx = (W - widths.reduce((a, b) => a + b, 0) - 36) / 2
-    const ly = 186
-    items.forEach((item, k) => {
-      rounded(ctx, lx, ly - item.h / 2, 40, item.h, [0, 4, 4, 0])
-      ctx.fillStyle = item.fill
-      ctx.fill()
-      shaded(() =>
-        ink(ctx, item.label, lx + 50, ly + 7, {
-          size: 19,
-          weight: 650,
-          color: TITLE,
-        })
-      )
-      lx += widths[k] + 36
+    ctx.globalAlpha = 0.72
+    ink(ctx, `${part ? `.${part}` : ''}%`, x + w + 1, y, {
+      size: Math.round(size * 0.7),
+      weight: 650,
+      color,
     })
+    ctx.restore()
   }
+
+  if (unmetFrom < rows.length) {
+    const y = rowTop(unmetFrom) - 15
+    const w = ink(ctx, data.labels.unmet, BAR_X, y, {
+      size: 19,
+      weight: 650,
+      color: MUTED,
+    })
+    ctx.fillStyle = HAIRLINE
+    ctx.fillRect(BAR_X + w + 16, y - 7, barMax - w - 16, 1)
+  }
+
   let iconIndex = 0
   rows.forEach((row, i) => {
-    const cy = top + i * rowH + rowH / 2
-    // its icons, straight on the ground (two sets overlapping)
+    const cy = rowTop(i) + rowH / 2
     const two = row.icons.length > 1
     row.icons.forEach((_, k) => {
       const img = icons[iconIndex++]
       if (!img) return
-      const size = two ? 52 : 70
-      const ix = two ? M - 8 + k * 30 : M + (BAR_X - M - size) / 2 - 4
-      const iy = cy - size / 2 + (two ? (k ? 9 : -9) : 0)
-      ctx.save()
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-      ctx.shadowBlur = 8
-      ctx.shadowOffsetY = 2
+      const size = two ? 42 : ICON
+      const ix = two ? M - 8 + k * 26 : M
+      const iy = cy - size / 2 + (two ? (k ? 7 : -7) : 0)
       ctx.drawImage(img, ix, iy, size, size)
-      ctx.restore()
     })
-    ctx.save()
-    if (row.unmet) ctx.globalAlpha = 0.62
-    const w = Math.max(BAR_H * 2, (row.value / best) * barMax)
-    // (with the member's own bar under it: the team's a little slimmer, higher)
-    const barH = dual ? 46 : BAR_H
+
+    const barH = dual ? 44 : 50
     const mid = dual ? cy - 14 : cy
-    const by = mid - barH / 2
-    ctx.save()
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)'
-    ctx.shadowBlur = 10
-    ctx.shadowOffsetY = 3
-    rounded(ctx, BAR_X, by, w, barH, [0, 10, 10, 0])
-    ctx.fillStyle = row.base ? BAR_BASE : BAR
-    ctx.fill()
-    ctx.restore()
-    // its name in the bar
-    const nameW = ink(ctx, row.label, BAR_X + 18, mid + 9, {
-      size: 26,
-      weight: 700,
-      color: BAR_TEXT,
-      maxWidth: w - 36,
-      minSize: 15,
-    })
-    if (row.unmet)
-      ink(ctx, data.labels.unmet, BAR_X + 18 + nameW + 12, mid + 7, {
-        size: 16,
-        weight: 600,
-        color: 'rgba(27, 25, 20, 0.6)',
+    const w = Math.max(barH * 2, (row.value / best) * barMax)
+    const outlined = dual && row.base
+    const quiet = (row.unmet && !row.base) || outlined
+    rounded(ctx, BAR_X, mid - barH / 2, w, barH, [3, 8, 8, 3])
+    if (outlined) {
+      ctx.fillStyle = 'rgba(228, 231, 238, 0.14)'
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(228, 231, 238, 0.6)'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+    } else if (quiet) {
+      ctx.fillStyle = BAR_UNMET
+      ctx.fill()
+    }
+    const fillBar = () => {
+      ctx.fillStyle = row.base && !dual ? element : BAR
+      ctx.fillRect(BAR_X, mid - barH / 2, w, barH)
+      if (dual || row.unmet || w - baseW < 3) return
+      ctx.fillStyle = element
+      ctx.fillRect(BAR_X + baseW, mid - barH / 2, w - baseW, barH)
+    }
+
+    const tag = [
+      row.tag,
+      row.unmet && unmetFrom === rows.length ? data.labels.unmet : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    ctx.font = `600 21px ${FONT}`
+    const tagW = tag ? ctx.measureText(tag).width + 10 : 0
+    ctx.font = `700 19px ${FONT}`
+    const fits = ctx.measureText(row.label).width + tagW <= w - 36
+    const name = (color: string) => {
+      const nameW = ink(ctx, row.label, BAR_X + 18, mid + 9, {
+        size: 25,
+        weight: 700,
+        color,
+        maxWidth: (fits ? w : barMax) - 36 - tagW,
+        minSize: 15,
       })
-    ctx.restore()
-    // its percentage, after the bar
+      ctx.save()
+      ctx.globalAlpha = 0.6
+      ink(ctx, tag, BAR_X + 28 + nameW, mid + 9, {
+        size: 21,
+        weight: 600,
+        color,
+      })
+      ctx.restore()
+      return nameW + tagW
+    }
+    // a name longer than its bar runs on past it, light on the ground
+    const nameEnd = quiet || !fits ? BAR_X + 18 + name(TEXT) : 0
+    if (!quiet) {
+      ctx.save()
+      rounded(ctx, BAR_X, mid - barH / 2, w, barH, [3, 8, 8, 3])
+      ctx.clip()
+      fillBar()
+      name(BAR_TEXT)
+      ctx.restore()
+    }
     figure(
-      `${Math.round((row.value / baseValue) * 100)}%`,
-      BAR_X + w + 12,
+      row.value / baseValue,
+      dual || row.base ? 0 : 1,
+      Math.max(BAR_X + w, fits ? 0 : nameEnd) + 14,
       mid + 10,
-      dual ? 26 : 30,
-      row.unmet ? 'rgba(230, 213, 177, 0.6)' : FIGURE
+      dual ? 26 : 29,
+      row.unmet ? MUTED : TEXT
     )
-    // the member's own damage: a slim bar in its colour under the team's, its percentage after
+
     if (dual && row.personal !== undefined) {
       const ownW = Math.max(24, (row.personal / bestOwn) * barMax)
-      const oy = cy + 16
-      ctx.save()
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.25)'
-      ctx.shadowBlur = 8
-      ctx.shadowOffsetY = 2
-      rounded(ctx, BAR_X, oy, ownW, 18, [0, 7, 7, 0])
-      ctx.fillStyle = `rgba(${own}, ${row.base ? 1 : 0.82})`
+      const oy = mid + barH / 2 + 5
+      rounded(ctx, BAR_X, oy, ownW, 16, [3, 6, 6, 3])
+      ctx.fillStyle = element
       ctx.fill()
-      ctx.restore()
-      figure(
-        `${Math.round((row.personal / baseOwn) * 100)}%`,
-        BAR_X + ownW + 12,
-        oy + 16,
-        19,
-        `rgb(${own})`
-      )
+      figure(row.personal / baseOwn, 0, BAR_X + ownW + 14, oy + 15, 19, element)
     }
   })
 
-  // ── the team, by face and constellation; the site
-  const fmid = top + rows.length * rowH + 28 + FOOT_H / 2
+  // ── the foot: the team, by face and constellation; the site
+  const fmid = bottom + 58
+  const SMALL = 42
   let fx = M
-  const SMALL = 40
-  ctx.font = `700 20px ${FONT}`
-  const teamW = team.reduce(
-    (sum, m) =>
-      sum + SMALL + 10 + Math.min(ctx.measureText(m.label).width, 220) + 26,
-    -26
-  )
-  if (team.length) settle(M - 12, fmid - 30, teamW + 24, 60, 18)
-  ctx.font = `500 15px ${FONT}`
-  const stampW = ctx.measureText(data.labels.siteName).width
-  settle(W - M - stampW - 12, fmid - 18, stampW + 24, 34, 12)
-  shaded(() => {
-    team.forEach((m, k) => {
-      face(ctx, teamFaces[k], fx, fmid - SMALL / 2, SMALL, m.elementColor)
-      fx += SMALL + 10
-      fx +=
-        ink(ctx, m.label, fx, fmid + 7, {
-          size: 20,
-          weight: 700,
-          color: TITLE,
-          maxWidth: 220,
-          minSize: 13,
-        }) + 26
-    })
-    if (!team.length)
-      ink(ctx, data.footer, M, fmid + 7, {
+  ctx.save()
+  ctx.shadowColor = SHADOW
+  ctx.shadowBlur = 10
+  team.forEach((m, k) => {
+    face(ctx, teamFaces[k], fx, fmid - SMALL / 2, SMALL, m.elementColor)
+    fx += SMALL + 10
+    fx +=
+      ink(ctx, m.label, fx, fmid + 7, {
         size: 20,
         weight: 650,
-        color: TITLE,
-        maxWidth: W - 2 * M - 300,
+        color: TEXT,
+        maxWidth: 220,
         minSize: 13,
-      })
-    ink(ctx, data.labels.siteName, W - M, fmid + 6, {
-      size: 15,
-      weight: 500,
-      color: 'rgba(236, 229, 216, 0.7)',
-      align: 'right',
-    })
+      }) + 26
   })
-  if (data.beta) betaMark(ctx, W, H, data.beta)
+  if (!team.length)
+    ink(ctx, data.footer, M, fmid + 7, {
+      size: 20,
+      weight: 650,
+      color: TEXT,
+      maxWidth: W - 2 * M - 300,
+      minSize: 13,
+    })
+  ink(ctx, data.labels.siteName, W - M, fmid + 6, {
+    size: 15,
+    weight: 500,
+    color: 'rgba(228, 231, 238, 0.7)',
+    align: 'right',
+  })
+  ctx.restore()
+  if (data.beta) betaMark(ctx, W, H, data.beta, 'rgba(128, 133, 146, 0.13)')
   return canvas
 }

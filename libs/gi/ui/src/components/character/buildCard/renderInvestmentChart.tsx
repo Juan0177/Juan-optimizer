@@ -1,13 +1,5 @@
 import { hexRgb } from './renderBuildCard'
 import {
-  BAR,
-  BAR_TEXT,
-  type NightTone,
-  nightGround,
-  SHADOW,
-  TITLE,
-} from './renderCompareChart'
-import {
   betaMark,
   FONT,
   face,
@@ -65,11 +57,74 @@ const FACE = 84
 const PARCHMENT = '#ece5d8'
 const MUTED = 'rgba(236, 229, 216, 0.64)'
 const RAISED = '#fbf8f2'
-const GRAPHITE: NightTone = {
-  top: '#0e0e11',
-  bottom: '#1a1a1d',
-  corner: '236, 229, 216',
-  cornerAlpha: 0.05,
+const TITLE = '#f5f0e6'
+const BAR = '#ece5d8'
+const BAR_TEXT = '#1b1914'
+const SHADOW = 'rgba(6, 6, 10, 0.7)'
+const GROUND_TOP = '#0e0e11'
+const GROUND_BOTTOM = '#1a1a1d'
+
+/**
+ * The chart's ground (drawn: sharp at any size): graphite night, the members' glows and one at the
+ * top left, faint stars (the same for the same `seedText`, denser toward the right), the corners
+ * deeper
+ */
+function nightGround(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  seedText: string,
+  glows: { x: number; y: number; r: number; color: string; alpha: number }[]
+) {
+  const ground = ctx.createLinearGradient(0, 0, W * 0.4, H)
+  ground.addColorStop(0, GROUND_TOP)
+  ground.addColorStop(1, GROUND_BOTTOM)
+  ctx.fillStyle = ground
+  ctx.fillRect(0, 0, W, H)
+  const glowAt = (
+    x: number,
+    y: number,
+    r: number,
+    color: string,
+    alpha: number
+  ) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, `rgba(${color}, ${alpha})`)
+    g.addColorStop(0.55, `rgba(${color}, ${alpha * 0.35})`)
+    g.addColorStop(1, `rgba(${color}, 0)`)
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
+  }
+  for (const g of glows) glowAt(g.x, g.y, g.r, hexRgb(g.color), g.alpha)
+  glowAt(W * 0.06, 0, W * 0.55, '236, 229, 216', 0.05)
+  let seed = [...seedText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  for (let i = 0; i < 160; i++) {
+    const x = W * Math.sqrt(random())
+    const y = H * random()
+    const r = 0.5 + random() * random() * 1.6
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fillStyle = `rgba(245, 238, 222, ${0.15 + random() * 0.45})`
+    ctx.fill()
+  }
+  const vignette = ctx.createRadialGradient(
+    W / 2,
+    H / 2,
+    Math.min(W, H) * 0.35,
+    W / 2,
+    H / 2,
+    Math.hypot(W, H) / 2
+  )
+  vignette.addColorStop(0, 'rgba(6, 6, 10, 0)')
+  vignette.addColorStop(1, 'rgba(6, 6, 10, 0.5)')
+  ctx.fillStyle = vignette
+  ctx.fillRect(0, 0, W, H)
 }
 
 /**
@@ -107,8 +162,7 @@ export async function renderInvestmentChart(
       r: 300,
       color: m.elementColor,
       alpha: 0.22,
-    })),
-    GRAPHITE
+    }))
   )
   const shaded = (draw: () => void) => {
     ctx.save()

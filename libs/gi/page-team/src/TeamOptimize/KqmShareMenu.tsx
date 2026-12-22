@@ -27,9 +27,9 @@ import {
   BETA_KEYS,
   BETA_LABEL,
   CardImageDialog,
-  COMPARE_CHART_HEIGHT,
   COMPARE_CHART_WIDTH,
-  compareChartSplash,
+  compareChartArt,
+  compareChartHeight,
   currentRelease,
   enemyDetails,
   KQM_CARD_HEIGHT,
@@ -676,7 +676,7 @@ function useCompareChart(
       rows,
       member: {
         ...kqmCardFace(ck, s.gender),
-        splash: compareChartSplash(ck, s.gender),
+        ...compareChartArt(ck, s.gender),
       },
       team: s.keys.map((k) => ({
         ...kqmCardFace(k, s.gender),
@@ -745,7 +745,8 @@ function ComparePicture({
         o.weapon.key === own.weapon.key &&
         o.weapon.refinement === own.weapon.refinement
       return ranking.weapons.map((o) => ({
-        label: `${s.weaponName(o.weapon.key)} R${o.weapon.refinement}`,
+        label: s.weaponName(o.weapon.key),
+        tag: `R${o.weapon.refinement}`,
         icons: [
           {
             src: weaponAsset(o.weapon.key, true),
@@ -797,8 +798,8 @@ function ComparePicture({
   const render = useMemo(() => data && (() => renderCompareChart(data)), [data])
   const watermark = () =>
     shareRecord(database, props, s, kind, beta, {
-      rows: rows?.map(({ label, value, base, unmet }) => ({
-        label,
+      rows: rows?.map(({ label, tag, value, base, unmet }) => ({
+        label: tag ? `${label} ${tag}` : label,
         value,
         base,
         unmet,
@@ -809,7 +810,7 @@ function ComparePicture({
       title={title}
       alt={title}
       fileName={`${safeName(s.charName(ck))}-${kind}`}
-      aspectRatio={`${COMPARE_CHART_WIDTH} / ${COMPARE_CHART_HEIGHT}`}
+      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows)}`}
       render={render}
       watermark={watermark}
       header={tabs}
@@ -948,7 +949,7 @@ export function InvestmentPicture({
           ? `${safeName(s.teamName || 'team')}-constellation-investment`
           : `${safeName(s.charName(view))}-constellations`
       }
-      aspectRatio={`${COMPARE_CHART_WIDTH} / ${COMPARE_CHART_HEIGHT}`}
+      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(memberRows)}`}
       render={render}
       watermark={watermark}
       header={tabs}
