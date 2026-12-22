@@ -10,7 +10,7 @@ export {
 export { getBuildTcArtifactData, getBuildTcWeaponData } from './buildTcData'
 export { formulaString } from './debug'
 export { ddx, zero_deriv } from './differentiate'
-export { dynamicData } from './dynamic'
+export { dynamicData, dynamicDataOf } from './dynamic'
 export {
   active,
   common,
@@ -35,6 +35,7 @@ export {
   forEachNodes,
   mapFormulas,
 } from './internal'
+export { mergeTerms } from './mergeTerms'
 export type { OptNode } from './optimization'
 export {
   allOperations,

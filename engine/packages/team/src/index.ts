@@ -53,7 +53,7 @@ export {
   teamOptExtraBuffs,
   teamOptMembers,
 } from './members'
-export type { RotationDamageCache } from './objective'
+export type { RotationDamageCache, TeamRotationNodes } from './objective'
 export {
   constValue,
   rotationDamage,

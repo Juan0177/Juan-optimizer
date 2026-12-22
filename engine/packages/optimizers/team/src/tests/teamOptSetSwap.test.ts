@@ -152,20 +152,20 @@ const teamOpt: TeamOpt = {
     [ayaka]: [attack(['burst', 'cutting'], 19), attack(['normal', '0'], 30)],
     [shenhe]: [attack(['skill', 'press'], 2)],
   },
-  fullSearch: true,
 }
 
 async function run(
   noblesseOn: CharacterKey,
   gladiatorsOn: CharacterKey,
-  onStep?: (step: TeamOptStep) => void
+  onStep?: (step: TeamOptStep) => void,
+  fullSearch = true
 ) {
   const { database, teamId } = setup(noblesseOn, gladiatorsOn)
   const result = (await optimizeAndCheck({
     database,
     teamId,
     gender: 'F',
-    teamOpt,
+    teamOpt: { ...teamOpt, fullSearch },
     solve: bruteForce,
     skipRankings: true,
     onStep,
@@ -178,7 +178,7 @@ async function run(
   return { result, piecesOf }
 }
 
-describe('a set swap between two members (Full search)', () => {
+describe('a set swap between two members', () => {
   it('puts Gladiator’s on Ayaka and Noblesse on Shenhe, whoever wore which, without restarting rounds', async () => {
     const steps: TeamOptStep[] = []
     const swapped = await run(ayaka, shenhe, (step) => steps.push(step))
@@ -206,5 +206,20 @@ describe('a set swap between two members (Full search)', () => {
     )
     // Probing runs on the settled round; deduplicated swap settles in 1 extra round (not 2 starts).
     expect(setSwapRounds.size).toBe(2)
+  }, 120_000)
+
+  it('hands a team-buff set over in a Quick search too, with one restart', async () => {
+    const steps: TeamOptStep[] = []
+    const quick = await run(ayaka, shenhe, (step) => steps.push(step), false)
+    const full = await run(ayaka, shenhe)
+    expect(quick.piecesOf(ayaka, gladiators)).toBeGreaterThanOrEqual(4)
+    expect(quick.piecesOf(shenhe, noblesse)).toBeGreaterThanOrEqual(4)
+    expect(quick.result.after.total).toBeCloseTo(full.result.after.total, 6)
+    // Only Noblesse (Ayaka's) is offered: Gladiator's has no team buff
+    const probed = steps.filter((s) => s.setSwap && !s.exchange)
+    const settled = Math.min(...probed.map((s) => s.round))
+    expect(
+      probed.filter((s) => s.round === settled).map((s) => s.characterKey)
+    ).toEqual([shenhe])
   }, 120_000)
 })

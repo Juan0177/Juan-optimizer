@@ -101,7 +101,7 @@ export interface OptimizeTeamRequest {
   skipProvisional?: boolean
   /** Max pairwise piece-exchange passes after member rounds (defaults to 2; 0 skips exchanges) */
   maxExchanges?: number
-  /** The rounds again from set swaps between two members (defaults to a Full search with rounds) */
+  /** The rounds again from set swaps between two members (defaults to a search with rounds) */
   setSwaps?: boolean
   /** Restrict candidate weapon IDs considered per member (current weapon is always allowed) */
   weaponFilter?: Partial<Record<CharacterKey, ReadonlySet<string>>>
@@ -167,7 +167,7 @@ export async function optimizeTeam({
   from,
   skipProvisional,
   maxExchanges = 2,
-  setSwaps = !!teamOpt.fullSearch && maxRounds > 0,
+  setSwaps = maxRounds > 0,
   weaponFilter,
   rotationForWeapons,
   rotationKey,
@@ -247,6 +247,7 @@ export async function optimizeTeam({
     isCancelled,
     maxRounds,
     onStep,
+    parallelWeaponSolves,
     teamOpt,
   })
   const { emptySlots, setRuleShortfalls } = createRunFailures(setup, {
@@ -435,8 +436,8 @@ export async function optimizeTeam({
       state.weaponIds = { ...start.weaponIds }
     }
   }
-  // (Full) the rounds again from the best set swaps between two members (teamSetSwaps), the better
-  // team kept (no requirement or set rule it met broken)
+  // The rounds again from the best set swaps between two members (teamSetSwaps), the better team
+  // kept (no requirement or set rule it met broken)
   useContext(state)
   const stateKey = (s: TeamState) => JSON.stringify([s.builds, s.weaponIds])
   for (const from of setSwaps ? await setSwapStarts(state, roundsRun()) : []) {

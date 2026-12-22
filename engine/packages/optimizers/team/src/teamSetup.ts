@@ -2,7 +2,6 @@ import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
-  constValue,
   energyNeedsFromFilters,
   tabStartsWithoutEnergy,
   teamOptBonusStats,
@@ -23,7 +22,6 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
-import { constant, optimize, prod, sum } from '@genshin-optimizer/gi/wr'
 import { evaluateNodes, evaluateTeamRotation } from './evaluate'
 import {
   QUICK_FROM_BUILDS,
@@ -47,6 +45,12 @@ import type {
   TeamOptSolveInput,
   TeamOptSolver,
 } from './solveTypes'
+import {
+  createFormulaCache,
+  createTeamFormulas,
+  damageNode,
+  memberProblem,
+} from './teamFormulas'
 import type { TeamGearContext, TeamState } from './teamState'
 import { buildsOf, copyState, teamOptPool } from './teamState'
 
@@ -430,6 +434,46 @@ export function createTeamSetup({
       ])
     ) as TeamOpt['attacks']
   }
+  // (`rotationForWeapons`: a play per set of weapons, or of builds when a kit reads their stats)
+  const formulasOf = createFormulaCache(
+    maxRounds > 0 && !teamOpt.optimizeWeapons && !rotationForWeapons
+  )
+  /** The team's formulas in this play, once it is worth building them (`createFormulaCache`) */
+  const formulasIn = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) =>
+    formulasOf(
+      JSON.stringify([
+        members.map((m) => weapons[m.characterKey]?.id),
+        playKeyIn(weapons, ctx),
+      ]),
+      () => {
+        const attacks = heldAttacksIn({}, weapons, undefined, ctx)
+        const nodes = teamRotationNodes(database, teamId, gender, {
+          dyn: members.filter((m) => !m.isTc).map((m) => m.characterKey),
+          arts: {},
+          attacks,
+          mainStatAssumptionLevel,
+          statFilters: requirementsFor(weapons).filters,
+          weapons,
+          onField: teamOpt.onField,
+          bonusStats,
+          ownBonusStats,
+        })
+        return (
+          nodes &&
+          createTeamFormulas({
+            database,
+            teamId,
+            attacks,
+            nodes,
+            scale: timeScaleOf(weapons, ctx),
+            mainStatAssumptionLevel,
+          })
+        )
+      }
+    )
   // (a state is evaluated once: several steps ask for the same one)
   const evaluations = new Map<string, ReturnType<typeof evaluateInRaw>>()
   /** `s`'s damage, its stat-driven effects with `ctx`'s builds (the round's) */
@@ -453,16 +497,18 @@ export function createTeamSetup({
   ) => {
     const weapons = weaponsIn(s)
     const arts = fixedArtsIn(s)
-    const evaluation = evaluateTeamRotation(database, teamId, gender, {
-      arts,
-      attacks: heldAttacksIn(arts, weapons, undefined, ctx),
-      mainStatAssumptionLevel,
-      statFilters: requirementsFor(weapons).filters,
-      weapons,
-      onField: teamOpt.onField,
-      bonusStats: shown ? shownBonusStats : bonusStats,
-      ownBonusStats,
-    })
+    const evaluation =
+      (shown ? undefined : formulasIn(weapons, ctx))?.evaluate(arts) ??
+      evaluateTeamRotation(database, teamId, gender, {
+        arts,
+        attacks: heldAttacksIn(arts, weapons, undefined, ctx),
+        mainStatAssumptionLevel,
+        statFilters: requirementsFor(weapons).filters,
+        weapons,
+        onField: teamOpt.onField,
+        bonusStats: shown ? shownBonusStats : bonusStats,
+        ownBonusStats,
+      })
     const scale = shown ? 1 : timeScaleOf(weapons, ctx)
     return evaluation && scale !== 1 ? scaled(evaluation, scale) : evaluation
   }
@@ -495,7 +541,6 @@ export function createTeamSetup({
           (before.members[a.characterKey] ?? 0)
     )
   const allArts = database.arts.values
-  const shouldFold = ({ path: [p] }: { path: readonly string[] }) => p !== 'dyn'
 
   /**
    * A member's problem in `s`, with `weapon` (else its weapon in `s`): the team's damage as a
@@ -606,6 +651,8 @@ export function createTeamSetup({
   ) => {
     const weapons = weaponsIn(s, characterKey, weapon)
     const arts = fixedArtsIn(s, characterKey)
+    const formulas = formulasIn(weapons)
+    if (formulas) return formulas.problem(arts, characterKey)
     const nodes = teamRotationNodes(database, teamId, gender, {
       dyn: characterKey,
       arts,
@@ -619,35 +666,11 @@ export function createTeamSetup({
       ownBonusStats,
     })
     if (!nodes) return undefined
-    const scale = timeScaleOf(weapons)
-    const damage = nodes.terms.length
-      ? sum(...nodes.terms.map((t) => t.node))
-      : constant(0)
-    const [objective] = optimize(
-      [scale === 1 ? damage : prod(scale, damage)],
-      {},
-      shouldFold
-    )
-    // constraints its build can't move: nothing to optimize (a teammate's keeps its owner)
-    const constraints = nodes.constraints
-      .filter(({ value }) => value.operation !== 'const')
-      .map(({ characterKey, value, min, path }) => ({
-        characterKey,
-        value,
-        min,
-        path,
-      }))
-    const unmetOthers = new Set(
+    return memberProblem(
+      characterKey,
+      damageNode(nodes, timeScaleOf(weapons)),
       nodes.constraints
-        .filter(
-          (c) =>
-            c.characterKey !== characterKey &&
-            c.value.operation === 'const' &&
-            !(constValue(c.value) >= c.min)
-        )
-        .map((c) => c.characterKey)
     )
-    return { objective, constraints, unmetOthers }
   }
   /** A member's build in `s`: its value (the team's damage) and whether it meets its constraints */
   const currentIn = (

@@ -117,12 +117,16 @@ export function evaluateTeamRotation(
   return evaluateTeamNodes(database, teamId, attacks, nodes)
 }
 
-/** `evaluateTeamRotation` from the team's formulas already built (`teamRotationNodes`) */
+/**
+ * `evaluateTeamRotation` from the team's formulas already built (`teamRotationNodes`): constants,
+ * or with `amountOf` each
+ */
 export function evaluateTeamNodes(
   database: ArtCharDatabase,
   teamId: string,
   attacks: TeamOpt['attacks'],
-  nodes: NonNullable<ReturnType<typeof teamRotationNodes>>
+  nodes: NonNullable<ReturnType<typeof teamRotationNodes>>,
+  amountOf: (node: OptNode) => number = constValue
 ): TeamOptEvaluation {
   const result: TeamOptEvaluation = {
     total: 0,
@@ -135,14 +139,14 @@ export function evaluateTeamNodes(
     result.attacks[characterKey] = (attacks[characterKey] ?? []).map(() => 0)
   }
   for (const { characterKey, attack, node } of nodes.terms) {
-    const value = constValue(node) || 0
+    const value = amountOf(node) || 0
     result.total += value
     result.members[characterKey] = (result.members[characterKey] ?? 0) + value
     const perAttack = (result.attacks[characterKey] ??= [])
     perAttack[attack] = (perAttack[attack] ?? 0) + value
   }
   for (const { characterKey, index, path, value, min } of nodes.constraints) {
-    const reached = constValue(value)
+    const reached = amountOf(value)
     if (reached >= min) continue
     ;(result.unmet[characterKey] ??= []).push(index)
     ;((result.shortfalls ??= {})[characterKey] ??= []).push({
