@@ -303,10 +303,10 @@ export const frameDataKey = 'teamOpt.frameData'
 export const exampleRotation = (names: string[]) => {
   if (!names.length) return 'Zibai E N1 E N4 Q -> Zibai'
   const [main, ...supports] = names
-  if (!supports.length) return `${main} E Q N3 CA N3 CA`
+  if (!supports.length) return `${main} E Q N2 CA N2 CA`
   return [
     ...supports.map((n) => `${n} E Q`),
-    `${main} E N3 CA N3 CA`,
+    `${main} E N2 CA N2 CA`,
     supports[0],
   ].join(' -> ')
 }

@@ -92,6 +92,7 @@ import {
 } from './buffs'
 import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
+import { draftProgress } from './draftProgress'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
 import {
@@ -2991,12 +2992,14 @@ function RunProgress({
     ? undefined
     : step.alternatives
       ? t('teamOpt.run.alternatives', 'Next best builds')
-      : step.setSwap
-        ? t('teamOpt.run.setSwaps', 'Set swaps')
-        : t('teamOpt.run.round', {
-            defaultValue: 'Round {{round}}',
-            round: step.round,
-          })
+      : step.draft
+        ? t('teamOpt.run.draft', 'First draft')
+        : step.setSwap
+          ? t('teamOpt.run.setSwaps', 'Set swaps')
+          : t('teamOpt.run.round', {
+              defaultValue: 'Round {{round}}',
+              round: step.round,
+            })
   useTitlePrefix(phase ? `⏳ ${phase}` : '⏳')
   return (
     <>
@@ -3130,9 +3133,11 @@ function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
   if (!step) return kept.current
   const key = step.alternatives
     ? 'alt'
-    : step.setSwap
-      ? `swap:${step.round}`
-      : `round:${step.round}`
+    : step.draft
+      ? 'draft'
+      : step.setSwap
+        ? `swap:${step.round}`
+        : `round:${step.round}`
   if (kept.current.key !== key) kept.current = { key, fraction: 0, done: [] }
   const total = Number.isFinite(status.total) ? status.total : status.upper
   const search =
@@ -3142,10 +3147,13 @@ function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
   const inner = step.weapons
     ? (Math.max(0, (step.weapon ?? 1) - 1) + search) / step.weapons
     : search
-  const fraction = Math.min(
-    1,
-    (Math.max(0, step.step - 1) + Math.min(1, inner)) / Math.max(1, step.steps)
-  )
+  const fraction = step.draft
+    ? draftProgress(step)
+    : Math.min(
+        1,
+        (Math.max(0, step.step - 1) + Math.min(1, inner)) /
+          Math.max(1, step.steps)
+      )
   // (the members searched in this round: all but the current one are done)
   const seen = kept.current.done
   if (!seen.includes(step.characterKey)) seen.push(step.characterKey)

@@ -282,5 +282,23 @@ export const catalyst1: WeaponModule[] = [
         duration: 300,
       },
     ],
+    // its Normal Attack hits take 14-22% off the wielder's dashes for 5 s
+    custom: (api) => ({
+      onHit(ctx, hit) {
+        const k = hit.characterKey
+        if (
+          api.wears(k) &&
+          hit.onField === k &&
+          hit.tag === 'normal' &&
+          isDamage(hit.path)
+        )
+          ctx.stamina.cutCost(`WineAndSong ${k}`, {
+            share: 0.12 + 0.02 * api.refinement(k),
+            frames: 300,
+            dashOnly: true,
+            member: k,
+          })
+      },
+    }),
   },
 ]

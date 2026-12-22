@@ -1,7 +1,5 @@
 import {
   crawlObject,
-  deepClone,
-  deletePropPath,
   layeredAssignment,
   notEmpty,
   objPathValue,
@@ -20,15 +18,15 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { ICharacter } from '@genshin-optimizer/gi/good'
 import type { Data, StrNode } from '@genshin-optimizer/gi/wr'
-import {
-  constant,
-  customRead,
-  getBuildTcArtifactData,
-  threshold,
-} from '@genshin-optimizer/gi/wr'
+import { constant, getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 /** Every conditional that is set in the team: the members' and the team's own */
 import type { BonusStats, BuffRef } from './members'
-import { addBonusStats, buffRefKey, teamOptMembers } from './members'
+import {
+  addBonusStats,
+  buffNumber,
+  stateNumber,
+  teamOptMembers,
+} from './members'
 import { teamRuleConditionals } from './ruleConditionals'
 
 export function teamConditionals(
@@ -67,44 +65,73 @@ export function mergeConditionals(
   return result as IConditionalValues
 }
 
+type Tree = Record<string, unknown>
+const isTree = (x: unknown): x is Tree => typeof x === 'object' && x !== null
+
+/** A copy of `conditional` to change: only the objects a change is in are copied, once each */
+export function changing<T extends object>(conditional: T) {
+  const result = { ...conditional } as Tree
+  const copied = new Set<unknown>([result])
+  /** What holds the end of `path`, made where it is missing */
+  const holderOf = (path: readonly string[]) => {
+    let at = result
+    for (const key of path.slice(0, -1)) {
+      let next = at[key]
+      if (!copied.has(next)) {
+        next = isTree(next) ? { ...next } : {}
+        copied.add(next)
+        at[key] = next
+      }
+      at = next as Tree
+    }
+    return at
+  }
+  return {
+    result: result as T,
+    set(path: readonly string[], value: unknown) {
+      if (objPathValue(result, path) !== value)
+        holderOf(path)[path[path.length - 1]] = value
+    },
+    remove(path: readonly string[]) {
+      if (path.length && objPathValue(result, path) !== undefined)
+        delete holderOf(path)[path[path.length - 1]]
+    },
+  }
+}
+
 /** `conditional` with `overrides` on top: a state per path, `''` deletes it */
 function withOverrides<T extends object>(
   conditional: T,
   overrides: Record<string, Record<string, string>> | undefined
 ): T {
   if (!overrides) return conditional
-  const result = deepClone(conditional) as unknown as Record<string, unknown>
+  const { result, set, remove } = changing(conditional)
   for (const [item, conds] of Object.entries(overrides))
     for (const [cond, value] of Object.entries(conds))
-      if (value) layeredAssignment(result, [item, cond], value)
-      else deletePropPath(result, [item, cond])
-  return result as unknown as T
+      if (value) set([item, cond], value)
+      else remove([item, cond])
+  return result
 }
 
-/** `conditional` with the conditionals at `values`' paths in those states */
-function withValues<T extends object>(
+/**
+ * `conditional` with the ones at `states`' paths in those states (`leaf`: as this tree holds them),
+ * then without those of `off`
+ */
+function inContext<T extends object>(
   conditional: T,
-  values: readonly { path: readonly string[]; value: string }[]
+  states: readonly { path: readonly string[]; value: string }[],
+  off: readonly { path: readonly string[] }[],
+  leaf: (value: string) => unknown = (value) => value
 ): T {
-  if (!values.length) return conditional
-  const result = deepClone(conditional) as unknown as Record<string, unknown>
+  if (!states.length && !off.length) return conditional
+  const { result, set, remove } = changing(conditional)
   // (an off state is no state: a sheet testing `unequal(cond, undefined, …)` reads '' as on)
-  for (const { path, value } of values)
-    if (value === '') deletePropPath(result, path as string[])
+  for (const { path, value } of states)
+    if (value === '') remove(path)
     // (an 'avg' state, The Widsith's random song, keeps the variant a switch picked)
-    else if (value === 'avg' && objPathValue(result, path as string[])) continue
-    else layeredAssignment(result, path as string[], value)
-  return result as unknown as T
-}
-
-function withoutPaths<T extends object>(
-  conditional: T,
-  paths: readonly (readonly string[])[]
-): T {
-  if (!paths.length) return conditional
-  const result = deepClone(conditional)
-  for (const path of paths)
-    deletePropPath(result as unknown as Record<string, unknown>, path)
+    else if (value === 'avg' && objPathValue(result, path)) continue
+    else set(path, leaf(value))
+  for (const { path } of off) remove(path)
   return result
 }
 
@@ -170,17 +197,22 @@ export type CharacterOverride = Partial<
   Pick<ICharacter, 'level' | 'ascension' | 'talent' | 'constellation'>
 >
 
-/**
- * The team's calculation data, as `getTeamData` builds it, with overrides for any member: its
- * artifacts, and conditionals turned off.
- */
-export function getTeamDataWith(
+/** What a member's calculation data is made from, its conditionals aside */
+interface MemberData {
+  characterKey: CharacterKey
+  arts: ICachedArtifact[] | Data
+  /** Its own conditionals before any buff context's: the rules' under them, the overrides on top */
+  conditional: object
+  /** Its data with these conditionals (its own and the team's) */
+  build: (conditional: object) => Data[] | undefined
+}
+
+/** The members' data as the overrides change it, and the team's own conditionals */
+export function membersData(
   database: ArtCharDatabase,
   teamId: string,
   {
     arts = {},
-    excluded = [],
-    states = [],
     mainStatAssumptionLevel = 0,
     weapons = {},
     extraConditionals: extra,
@@ -191,10 +223,10 @@ export function getTeamDataWith(
     ownBuild = true,
     ownBonusStats = true,
     ownKit = true,
-    teamConditional: teamSwitches,
+    teamConditional,
     enemy,
   }: TeamDataOverrides
-): Partial<Record<CharacterKey, Data[]>> | undefined {
+): { members: MemberData[]; teamConditional: object } | undefined {
   const team = database.teams.get(teamId)
   if (!team) return undefined
   // (with the members' own builds, the gear effects nobody set are decided by rule)
@@ -204,84 +236,186 @@ export function getTeamDataWith(
       ? teamRuleConditionals(database, teamId, team.teamOpt?.attacks ?? {})
       : {})
   const enemyOverride = { ...(enemy ?? team.enemyOverride), ...enemyExtra }
-  const teamConditional = withoutPaths(
-    withValues(
-      teamSwitches ?? team.conditional,
-      states.filter((s) => s.owner === 'team')
-    ),
-    excluded.filter((e) => e.owner === 'team').map((e) => e.path)
-  )
-  const teamData: Partial<Record<CharacterKey, Data[]>> = {}
-  for (const member of teamOptMembers(database, teamId)) {
-    const { characterKey, teamChar, loadoutDatum, isTc } = member
-    const {
-      infusionAura,
-      customMultiTargets,
-      conditional,
-      bonusStats,
-      hitMode,
-      reaction,
-    } = teamChar
-    const dbChar = database.chars.get(characterKey)
-    if (!dbChar) continue
-    const buildTc = isTc
-      ? database.buildTcs.get(loadoutDatum.buildTcId)
-      : undefined
-    const char: Omit<ICharacter, 'key'> = {
-      ...(buildTc?.character ?? dbChar),
-      ...characters[characterKey],
-    }
-    const { level, constellation, ascension, talent } = char
-
-    const memberArts =
-      arts[characterKey] ??
-      (buildTc
-        ? getBuildTcArtifactData(buildTc)
-        : (Object.values(
-            database.teams.getLoadoutArtifacts(loadoutDatum)
-          ).filter(notEmpty) as ICachedArtifact[]))
-    const ownConditional = withoutPaths(
-      withValues(
-        withOverrides(
-          mergeConditionals(
-            extraConditionals[characterKey],
-            ownConditionalOf(conditional, ownBuild, ownKit)
-          ),
-          conditionalOverrides[characterKey]
-        ),
-        states.filter((s) => s.owner === characterKey)
-      ),
-      excluded.filter((e) => e.owner === characterKey).map((e) => e.path)
-    )
-    const sheetData = charData(
-      database.gender,
-      false,
-      mainStatAssumptionLevel,
-      {
-        key: characterKey,
-        level,
-        constellation,
-        ascension,
-        talent,
+  const members = teamOptMembers(database, teamId).flatMap(
+    ({ characterKey, teamChar, loadoutDatum, isTc }): MemberData[] => {
+      const {
         infusionAura,
         customMultiTargets,
-        conditional: { ...ownConditional, ...teamConditional },
-        bonusStats:
-          ownBuild && ownBonusStats
-            ? extraBonusStats[characterKey]
-              ? addBonusStats(bonusStats, extraBonusStats[characterKey])
-              : bonusStats
-            : (extraBonusStats[characterKey] ?? {}),
-        enemyOverride,
+        conditional,
+        bonusStats,
         hitMode,
         reaction,
-      },
-      weapons[characterKey] ?? database.teams.getLoadoutWeapon(loadoutDatum),
-      memberArts
-    )
-    if (sheetData) teamData[characterKey] = sheetData
+      } = teamChar
+      const dbChar = database.chars.get(characterKey)
+      if (!dbChar) return []
+      const buildTc = isTc
+        ? database.buildTcs.get(loadoutDatum.buildTcId)
+        : undefined
+      const char: Omit<ICharacter, 'key'> = {
+        ...(buildTc?.character ?? dbChar),
+        ...characters[characterKey],
+      }
+      const { level, constellation, ascension, talent } = char
+      const memberArts =
+        arts[characterKey] ??
+        (buildTc
+          ? getBuildTcArtifactData(buildTc)
+          : (Object.values(
+              database.teams.getLoadoutArtifacts(loadoutDatum)
+            ).filter(notEmpty) as ICachedArtifact[]))
+      const build = (conditional: object) =>
+        charData(
+          database.gender,
+          false,
+          mainStatAssumptionLevel,
+          {
+            key: characterKey,
+            level,
+            constellation,
+            ascension,
+            talent,
+            infusionAura,
+            customMultiTargets,
+            conditional: conditional as TeamCharacter['conditional'] &
+              Team['conditional'],
+            bonusStats:
+              ownBuild && ownBonusStats
+                ? extraBonusStats[characterKey]
+                  ? addBonusStats(bonusStats, extraBonusStats[characterKey])
+                  : bonusStats
+                : (extraBonusStats[characterKey] ?? {}),
+            enemyOverride,
+            hitMode,
+            reaction,
+          },
+          weapons[characterKey] ??
+            database.teams.getLoadoutWeapon(loadoutDatum),
+          memberArts
+        )
+      return [
+        {
+          characterKey,
+          arts: memberArts,
+          conditional: withOverrides(
+            mergeConditionals(
+              extraConditionals[characterKey],
+              ownConditionalOf(conditional, ownBuild, ownKit)
+            ),
+            conditionalOverrides[characterKey]
+          ),
+          build,
+        },
+      ]
+    }
+  )
+  return { members, teamConditional: teamConditional ?? team.conditional }
+}
+
+const ownedBy =
+  (owner: TeamOptBuffOwner) => (ref: { owner: TeamOptBuffOwner }) =>
+    ref.owner === owner
+
+/**
+ * The team's calculation data, as `getTeamData` builds it, with overrides for any member: its
+ * artifacts, and conditionals turned off.
+ */
+export function getTeamDataWith(
+  database: ArtCharDatabase,
+  teamId: string,
+  { excluded = [], states = [], ...overrides }: TeamDataOverrides
+): Partial<Record<CharacterKey, Data[]>> | undefined {
+  const team = membersData(database, teamId, overrides)
+  if (!team) return undefined
+  const teamConditional = inContext(
+    team.teamConditional,
+    states.filter(ownedBy('team')),
+    excluded.filter(ownedBy('team'))
+  )
+  const teamData: Partial<Record<CharacterKey, Data[]>> = {}
+  for (const { characterKey, conditional, build } of team.members) {
+    const data = build({
+      ...inContext(
+        conditional,
+        states.filter(ownedBy(characterKey)),
+        excluded.filter(ownedBy(characterKey))
+      ),
+      ...teamConditional,
+    })
+    if (data) teamData[characterKey] = data
   }
   return teamData
+}
+
+/**
+ * `getTeamDataWith` in one set of buff states after another (a play's stat reads): only the
+ * members' conditionals differ between them, so their data is made once and `conditionals` gives
+ * the `conditional` part of it in `states`.
+ */
+export function getTeamDataInStates(
+  database: ArtCharDatabase,
+  teamId: string,
+  { excluded = [], ...overrides }: Omit<TeamDataOverrides, 'states'>
+):
+  | {
+      teamData: Partial<Record<CharacterKey, Data[]>>
+      conditionals: (
+        states: BuffContext['states']
+      ) => Partial<Record<CharacterKey, object>>
+    }
+  | undefined {
+  const team = membersData(database, teamId, overrides)
+  if (!team) return undefined
+  const nodes = new Map<string, StrNode>()
+  const nodeOf = (value: string) => {
+    let node = nodes.get(value)
+    if (!node) nodes.set(value, (node = constant(value)))
+    return node
+  }
+  const asNodes = (conditional: object): object => {
+    const result = {}
+    crawlObject(
+      conditional,
+      [],
+      (x: unknown) => typeof x === 'string',
+      (x: string, path: string[]) => layeredAssignment(result, path, nodeOf(x))
+    )
+    return result
+  }
+  const teamData: Partial<Record<CharacterKey, Data[]>> = {}
+  for (const { characterKey, conditional, build } of team.members) {
+    const data = build({ ...conditional, ...team.teamConditional })
+    if (data) teamData[characterKey] = data
+  }
+  const teamOwn = asNodes(team.teamConditional)
+  const own = team.members.map(({ characterKey, conditional }) => ({
+    characterKey,
+    conditional: asNodes(conditional),
+  }))
+  return {
+    teamData,
+    conditionals(states) {
+      const ofTeam = inContext(
+        teamOwn,
+        states.filter(ownedBy('team')),
+        excluded.filter(ownedBy('team')),
+        nodeOf
+      )
+      return Object.fromEntries(
+        own.map(({ characterKey, conditional }) => [
+          characterKey,
+          {
+            ...inContext(
+              conditional,
+              states.filter(ownedBy(characterKey)),
+              excluded.filter(ownedBy(characterKey)),
+              nodeOf
+            ),
+            ...ofTeam,
+          },
+        ])
+      )
+    },
+  }
 }
 
 /** A buff context: the conditionals in another state (`states`), and the ones that are off */
@@ -289,224 +423,13 @@ export interface BuffContext {
   excluded: readonly BuffRef[]
   states: readonly (BuffRef & { value: string })[]
 }
+const inOrder = (numbers: number[]) => numbers.sort((a, b) => a - b).join()
 /** `buffContextKey`'s first half: the buffs that are off */
 export const excludedKey = (excluded: BuffContext['excluded']) =>
-  excluded.map(buffRefKey).sort().join('/')
+  inOrder(excluded.map(buffNumber))
 /** `buffContextKey`'s second half: the buffs in another state */
 export const statesKey = (states: BuffContext['states']) =>
-  states
-    .map((s) => `${buffRefKey(s)}=${s.value}`)
-    .sort()
-    .join('/')
+  inOrder(states.map(stateNumber))
+/** Tells buff contexts apart (while the app runs: buffs are numbered as they come) */
 export const buffContextKey = ({ excluded, states }: BuffContext) =>
   `${excludedKey(excluded)}#${statesKey(states)}`
-
-/** The team's calculation data for several buff contexts at once (`getTeamDataSelect`) */
-export interface TeamDataSelect {
-  teamData: Partial<Record<CharacterKey, Data[]>>
-  /**
-   * A context's values of the switches (by `buffContextKey`): each switch's read (`dyn`, then
-   * its key) and the number it reads there; undefined: not one of the contexts given
-   */
-  values: (contextKey: string) => Record<string, number> | undefined
-}
-
-/**
- * `getTeamDataWith` for many buff contexts in one calculation: a conditional whose state differs
- * between `contexts` is a switch in the data (a read under `dyn`, with a branch per state)
- * instead of a constant, so formulas folded once in this data hold every context's version, and
- * a context's own comes from folding them again with its `values` (cheap). The same numbers as
- * one `getTeamDataWith` per context, for a fraction of the work.
- */
-export function getTeamDataSelect(
-  database: ArtCharDatabase,
-  teamId: string,
-  {
-    arts = {},
-    mainStatAssumptionLevel = 0,
-    weapons = {},
-    extraConditionals: extra,
-    bonusStats: extraBonusStats = {},
-    characters = {},
-    conditionalOverrides = {},
-    enemyOverride: enemyExtra,
-    ownBuild = true,
-    ownBonusStats = true,
-    ownKit = true,
-    teamConditional: teamSwitches,
-    enemy,
-  }: Omit<TeamDataOverrides, 'excluded' | 'states'>,
-  contexts: readonly BuffContext[]
-): TeamDataSelect | undefined {
-  const team = database.teams.get(teamId)
-  if (!team || !contexts.length) return undefined
-  // (with the members' own builds, the gear effects nobody set are decided by rule)
-  const extraConditionals =
-    extra ??
-    (ownBuild
-      ? teamRuleConditionals(database, teamId, team.teamOpt?.attacks ?? {})
-      : {})
-  const enemyOverride = { ...(enemy ?? team.enemyOverride), ...enemyExtra }
-  const teamSwitchesNow = teamSwitches ?? team.conditional
-  // each context's buffs keyed once, in key order: a member's part of it (its own buffs and the
-  // team's) keeps that order, so its key is `buffContextKey` of that part, not sorted again
-  const byKey = (a: { key: string }, b: { key: string }) =>
-    a.key < b.key ? -1 : a.key > b.key ? 1 : 0
-  const keyed = contexts.map(({ excluded, states }) => ({
-    excluded: excluded
-      .map((e) => ({ owner: e.owner, key: buffRefKey(e) }))
-      .sort(byKey),
-    states: states
-      .map((s) => ({ owner: s.owner, key: `${buffRefKey(s)}=${s.value}` }))
-      .sort(byKey),
-  }))
-  const joined = (keys: readonly { key: string }[]) =>
-    keys.map((k) => k.key).join('/')
-  const contextKeys = keyed.map(
-    ({ excluded, states }) => `${joined(excluded)}#${joined(states)}`
-  )
-  const switches: Record<string, number>[] = contexts.map(() => ({}))
-  const flat = (conditional: object) => {
-    const out = new Map<string, { path: string[]; value: string }>()
-    crawlObject(
-      conditional,
-      [],
-      (x: unknown) => typeof x === 'string',
-      (value: string, path: string[]) =>
-        out.set(JSON.stringify(path), { path, value })
-    )
-    return out
-  }
-  const teamData: Partial<Record<CharacterKey, Data[]>> = {}
-  for (const member of teamOptMembers(database, teamId)) {
-    const { characterKey, teamChar, loadoutDatum, isTc } = member
-    const {
-      infusionAura,
-      customMultiTargets,
-      conditional,
-      bonusStats,
-      hitMode,
-      reaction,
-    } = teamChar
-    const dbChar = database.chars.get(characterKey)
-    if (!dbChar) continue
-    const buildTc = isTc
-      ? database.buildTcs.get(loadoutDatum.buildTcId)
-      : undefined
-    const char: Omit<ICharacter, 'key'> = {
-      ...(buildTc?.character ?? dbChar),
-      ...characters[characterKey],
-    }
-    const { level, constellation, ascension, talent } = char
-    const memberArts =
-      arts[characterKey] ??
-      (buildTc
-        ? getBuildTcArtifactData(buildTc)
-        : (Object.values(
-            database.teams.getLoadoutArtifacts(loadoutDatum)
-          ).filter(notEmpty) as ICachedArtifact[]))
-    // the member's conditionals in each context, as `getTeamDataWith` makes them
-    const base = withOverrides(
-      mergeConditionals(
-        extraConditionals[characterKey],
-        ownConditionalOf(conditional, ownBuild, ownKit)
-      ),
-      conditionalOverrides[characterKey]
-    )
-    // (most contexts differ in other members' conditionals only: each distinct one once)
-    const distinctContexts = new Map<string, ReturnType<typeof flat>>()
-    const theirs = ({ owner }: { owner: string }) =>
-      owner === characterKey || owner === 'team'
-    const perContext = contexts.map(({ states, excluded }, c) => {
-      const id = `${joined(keyed[c].excluded.filter(theirs))}#${joined(keyed[c].states.filter(theirs))}`
-      let one = distinctContexts.get(id)
-      if (!one) {
-        const own = states.filter((s) => s.owner === characterKey)
-        const ownOff = excluded.filter((e) => e.owner === characterKey)
-        const teams = states.filter((s) => s.owner === 'team')
-        const teamOff = excluded.filter((e) => e.owner === 'team')
-        one = flat({
-          ...withoutPaths(
-            withValues(base, own),
-            ownOff.map((e) => e.path)
-          ),
-          ...withoutPaths(
-            withValues(teamSwitchesNow, teams),
-            teamOff.map((e) => e.path)
-          ),
-        })
-        distinctContexts.set(id, one)
-      }
-      return one
-    })
-    // one conditional for all of them: the same state everywhere as it is, else a switch
-    const universal: Record<string, unknown> = {}
-    const switched: { path: string[]; node: StrNode }[] = []
-    const seen = new Set<string>()
-    for (const one of perContext)
-      for (const [id, { path }] of one) {
-        if (seen.has(id)) continue
-        seen.add(id)
-        const values = perContext.map((c) => c.get(id)?.value)
-        if (values.every((v) => v === values[0])) {
-          layeredAssignment(universal, path, values[0]!)
-          continue
-        }
-        const distinct = [
-          ...new Set(values.filter((v): v is string => v !== undefined)),
-        ]
-        const key = `§${characterKey}§${path.join('.')}`
-        const read = customRead(['dyn', key])
-        // 0: no state (the conditional is absent); i: the i-th state
-        let node: StrNode = constant(undefined)
-        distinct.forEach((value, i) => {
-          node = threshold(read, i + 1, constant(value), node)
-        })
-        values.forEach((v, c) => {
-          switches[c][key] = v === undefined ? 0 : distinct.indexOf(v) + 1
-        })
-        // (a placeholder: the data is built with a state there, then given the switch)
-        layeredAssignment(universal, path, distinct[0])
-        switched.push({ path, node })
-      }
-    const sheetData = charData(
-      database.gender,
-      false,
-      mainStatAssumptionLevel,
-      {
-        key: characterKey,
-        level,
-        constellation,
-        ascension,
-        talent,
-        infusionAura,
-        customMultiTargets,
-        conditional: universal as unknown as TeamCharacter['conditional'] &
-          typeof team.conditional,
-        bonusStats:
-          ownBuild && ownBonusStats
-            ? extraBonusStats[characterKey]
-              ? addBonusStats(bonusStats, extraBonusStats[characterKey])
-              : bonusStats
-            : (extraBonusStats[characterKey] ?? {}),
-        enemyOverride,
-        hitMode,
-        reaction,
-      },
-      weapons[characterKey] ?? database.teams.getLoadoutWeapon(loadoutDatum),
-      memberArts
-    )
-    if (!sheetData) continue
-    if (switched.length) {
-      // (the character's own data: after its artifacts', before its weapon's)
-      const own = sheetData[Array.isArray(memberArts) ? memberArts.length : 1]
-      if (!own?.['conditional'])
-        throw new Error('No conditional data to switch')
-      for (const { path, node } of switched)
-        layeredAssignment(own, ['conditional', ...path], node)
-    }
-    teamData[characterKey] = sheetData
-  }
-  const values = new Map(contextKeys.map((key, c) => [key, switches[c]]))
-  return { teamData, values: (key) => values.get(key) }
-}

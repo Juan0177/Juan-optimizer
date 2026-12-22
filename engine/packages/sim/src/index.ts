@@ -1,4 +1,9 @@
 export { actionFrameDefaults, FRAME_ACTIONS } from './actionFrames'
+export {
+  chargeFollows,
+  leadCharges,
+  type UnledCharge,
+} from './chargedAttacks'
 export { Cooldowns } from './cooldowns'
 export { ENERGY_CALC_SOURCE, energyCalcData } from './energyCalcData'
 export {
@@ -17,8 +22,8 @@ export {
 export { type FrameTrace, frameBaseKey, frameResult } from './frameTrace'
 export { isFrostbreathReaction } from './frostbreath'
 export type { GcsimExport } from './gcsimExport'
-export { GCSIM_ROSTER } from './gcsimRoster'
 export { gcsimCharacterName, rotationToGcsim } from './gcsimExport'
+export { GCSIM_ROSTER } from './gcsimRoster'
 export type { GcsimConversion, GcsimNote } from './gcsimRotation'
 export { gcsimRotation } from './gcsimRotation'
 export { looksLikeGcsim } from './gcsimScript'
@@ -90,6 +95,8 @@ export type { RotationSpan } from './rotationSpans'
 export { rotationSpans } from './rotationSpans'
 export type { SyntaxNode } from './rotationSyntax'
 export { compactText, nodeWord, stepSyntax } from './rotationSyntax'
+export type { RotationWait } from './rotationWaits'
+export { rotationWaits } from './rotationWaits'
 export type { RotationWordStep } from './rotationWords'
 export { rotationWords, wordsRotationText } from './rotationWords'
 export { isSacrificialWeapon } from './sacrificial'

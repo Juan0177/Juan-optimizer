@@ -91,11 +91,15 @@ export function closings(s: string) {
   return close
 }
 
-/** A step's text read as one tree, then played out (`ids`: the rotation's group ids so far) */
+/**
+ * A step's text read as one tree, then played out (`ids`: the rotation's group ids so far; `at`:
+ * where the text starts, when each Charged Attack's place is asked for)
+ */
 export function stepSyntax(
   text: string,
   characterKey?: CharacterKey,
-  ids: { next: number } = { next: 0 }
+  ids: { next: number } = { next: 0 },
+  at?: number
 ): StepSyntax {
   const c: Context = {
     s: text,
@@ -110,6 +114,7 @@ export function stepSyntax(
     ids,
     made: 0,
     capped: false,
+    at,
     // (only a step with a cancel needs to know where each action was written)
     places: /cancel/i.test(text) ? new Map() : undefined,
   }

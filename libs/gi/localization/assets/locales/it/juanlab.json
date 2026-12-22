@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-22",
+        "title": "Aggiornamento a Stellar Optimizer 1.109.0",
+        "summary": "Arriva la versione 1.109.0 di Stellar Optimizer: Ottimizza squadra molto più veloce, rotazioni che tengono conto della Resistenza della squadra e una correzione in un clic per gli Attacchi caricati senza il loro Attacco normale.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "L'editor della rotazione avvisa quando a un Attacco caricato manca l'Attacco normale di cui ha bisogno, e lo aggiunge in un clic (**Scrivi N1 CA**), nella rotazione e nella prima."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Ottimizza squadra è parecchie volte più veloce, anche con la ricerca delle armi e nei browser senza WebGPU, e la ricerca rapida può trovare squadre migliori di prima (l'avanzamento mostra un passaggio «Prima bozza»).",
+              "Classifica equipaggiamento, dopo un'esecuzione di Ottimizza squadra, ora richiede solo pochi secondi.",
+              "Le esecuzioni di KQM finiscono prima, con le stesse build.",
+              "Le rotazioni tengono conto della Resistenza della squadra: un Attacco caricato o uno scatto aspetta quando non ne resta abbastanza, e l'editor della rotazione, la cronologia e le note di KQM dicono quando un'attesa è per la Resistenza.",
+              "La ricerca della rotazione non aggiunge più Attacchi caricati senza l'Attacco normale di cui hanno bisogno."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Gli avvisi della rotazione, ora con la correzione in un clic, restano in italiano, compresi i due nuovi avvisi sugli Attacchi caricati, e le attese per la Resistenza usano la virgola decimale nell'editor della rotazione e nelle note di KQM.",
+              "I nuovi testi sulla Resistenza e su Ottimizza squadra sono in italiano (11 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-22",
         "title": "Aggiornamento a Stellar Optimizer 1.108.0 (novità dopo la release)",
         "summary": "Arrivano le novità di Stellar Optimizer uscite dopo la 1.108.0: la ricerca rapida di Ottimizza squadra si scambia anche i set che potenziano la squadra, la ricerca completa è più veloce e KQM non ripete più gli stessi scambi perdenti.",
         "sections": [

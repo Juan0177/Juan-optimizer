@@ -5,6 +5,7 @@ import {
   ObjNotMatchError,
   objMultiplication,
   objPathValue,
+  sameData,
   verifyObjKeys,
 } from './object'
 
@@ -32,6 +33,47 @@ test('objMultiplication', () => {
   const obj = { a: { b: { c: 3 }, d: 'e', f: 5 } }
   objMultiplication(obj, 2)
   expect(obj).toEqual({ a: { b: { c: 6 }, d: 'e', f: 10 } })
+})
+
+describe('sameData', () => {
+  const shared = { path: ['a', 'b'], value: 'on' }
+  const data = () => ({
+    list: [
+      { hits: 1.5, states: [shared, { ...shared }] },
+      { hits: Number.NaN },
+    ],
+    none: undefined,
+    zero: 0,
+  })
+  test('should find equal data in other objects', () => {
+    expect(sameData(data(), data())).toBe(true)
+    expect(sameData(undefined, undefined)).toBe(true)
+  })
+  test.each([
+    ['a number', { ...data(), zero: 1 }],
+    ['a deep value', { ...data(), list: [{ hits: 1.5, states: [] }] }],
+    [
+      'one of two shared parts',
+      {
+        ...data(),
+        list: [
+          { hits: 1.5, states: [shared, { ...shared, value: '' }] },
+          { hits: Number.NaN },
+        ],
+      },
+    ],
+    ['a key more', { ...data(), more: undefined }],
+    [
+      'another key with no value',
+      { list: data().list, nil: undefined, zero: 0 },
+    ],
+    ['an object for a list', { ...data(), list: { ...data().list } }],
+    ['nothing', null],
+    ['text', 'data'],
+  ])('should tell %s apart', (_, other) => {
+    expect(sameData(data(), other)).toBe(false)
+    expect(sameData(other, data())).toBe(false)
+  })
 })
 
 describe('getObjectKeysRecursive', () => {

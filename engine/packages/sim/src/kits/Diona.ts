@@ -60,6 +60,11 @@ function pawShield(ctx: SimContext, s: DionaState, cast: number) {
   s.shieldCast = cast
   s.shieldUntil = Math.min(s.shieldUntil, ctx.now + 5 * dur)
   shieldMarker(ctx, 0, s.shieldUntil - ctx.now, 'Icy Paws shield')
+  // A1
+  ctx.stamina.cutCost('Diona', {
+    share: 0.1,
+    frames: s.shieldUntil - ctx.now,
+  })
 }
 
 /** Revelation (Choice Treasures): the reactions that fire 3 Icy Paws */

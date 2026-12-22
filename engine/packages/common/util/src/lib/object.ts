@@ -121,6 +121,35 @@ export function objPathValue(
   return keys.reduce((a, k) => (a as any)?.[k], obj)
 }
 
+/**
+ * Whether two values hold the same data (plain objects and arrays, `undefined` as a value).
+ * `known`: the objects found the same so far, so that shared parts are compared once.
+ */
+export function sameData(
+  a: unknown,
+  b: unknown,
+  known = new Map<object, object>()
+): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  if (known.get(a) === b) return true
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  for (const key of keys)
+    if (
+      !(key in b) ||
+      !sameData(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key],
+        known
+      )
+    )
+      return false
+  known.set(a, b)
+  return true
+}
+
 export function objClearEmpties(o: Record<string, unknown>) {
   for (const k in o) {
     if (typeof o[k] !== 'object') continue

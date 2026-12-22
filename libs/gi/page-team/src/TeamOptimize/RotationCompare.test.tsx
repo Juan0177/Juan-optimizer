@@ -374,7 +374,10 @@ describe('RotationCompare', () => {
         weapons: {},
         sets: {},
         unmetCount: 0,
-        stalls: [],
+        stalls: [
+          { label: 'Zibai CA', seconds: 1.3, stamina: true },
+          { label: 'Columbina Q', seconds: 0.5 },
+        ],
         warnings: [],
       }
     })
@@ -428,6 +431,9 @@ describe('RotationCompare', () => {
     await waitFor(() => {
       expect(screen.getAllByText('300,000').length).toBe(2)
     })
+    // Each result's waits, with what they are for
+    expect(screen.getAllByText('Zibai CA (Stamina)').length).toBe(2)
+    expect(screen.getAllByText('Columbina Q').length).toBe(2)
   })
 
   it('never lets scenario or overall progress percentage move backwards', async () => {

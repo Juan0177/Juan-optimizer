@@ -231,7 +231,7 @@ function Tile({
   )
 }
 
-/** A key of the written rotation (E, Q, N3, CA); on the tile's hover, pressed in its turn */
+/** A key of the written rotation (E, Q, N2, CA); on the tile's hover, pressed in its turn */
 function Key({ children, index }: { children: string; index: number }) {
   return (
     <Box
@@ -304,7 +304,7 @@ const rowsHoverSx = {
   },
 } as const
 
-/** "Support E Q → Main N3 CA", with the team's own faces, and the writer's caret */
+/** "Support E Q → Main N2 CA", with the team's own faces, and the writer's caret */
 function WrittenLine({ members }: { members: CharacterKey[] }) {
   const [main, support] = members
   let key = 0
@@ -329,7 +329,7 @@ function WrittenLine({ members }: { members: CharacterKey[] }) {
       )}
       {main && <MemberAvatar characterKey={main} size={24} />}
       {!support && <Key index={key++}>E</Key>}
-      <Key index={key++}>N3</Key>
+      <Key index={key++}>N2</Key>
       <Key index={key++}>CA</Key>
       <Box
         component="span"

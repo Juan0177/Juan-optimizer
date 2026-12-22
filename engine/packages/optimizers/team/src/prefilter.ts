@@ -1,28 +1,9 @@
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
-import { yieldTask } from '@genshin-optimizer/gi/solver'
-import type { OptNode } from '@genshin-optimizer/gi/wr'
-import { forEachNodes, precompute } from '@genshin-optimizer/gi/wr'
-
-/** One member's search, as the pre-filter reads it */
-export interface PrefilterProblem {
-  arts: readonly ICachedArtifact[]
-  objective: OptNode
-  /** The requirements a build must meet (not floors on the objective) */
-  constraints: readonly { value: OptNode; min: number }[]
-  /** An artifact's stats as the solver sees them */
-  values: (art: ICachedArtifact) => Record<string, number>
-  /** Whether a build keeps to the member's set rules */
-  allowed?: (arts: readonly ICachedArtifact[]) => boolean
-}
-
-/** A build found by climbing: one artifact per slot that has any */
-export interface SeedBuild {
-  arts: ICachedArtifact[]
-  value: number
-  /** Meets every requirement and the set rules */
-  feasible: boolean
-}
+import { kqmFormulaIR, kqmProblem } from '@genshin-optimizer/gi/solver'
+import { fastSearch } from './fastSearch'
+import type { SearchProblem } from './searchProblem'
+import { pacer } from './searchProblem'
 
 /**
  * Per slot, artifacts kept: the best by their stats in the best build found, the best by what they
@@ -39,268 +20,55 @@ const KEEP_PER_MAIN_REQUIREMENT = 3
 const KEEP_PER_SET = 6
 const KEEP_PER_SET_REQUIREMENT = 5
 const SET_WORTH = 0.003
-/** Sets climbed from (their pieces in every slot first) */
-const SET_STARTS = 3
-/** Around the other builds climbed to, this share of each count */
+/** Around the best builds with other set bonuses, this share of each count */
 const OTHER_BUILDS_SHARE = 0.4
-const MAX_PASSES = 4
-/** The page thread is given back after this long (ms) */
-const SLICE_MS = 12
-
-type Values = Record<string, number>
-interface Scored {
-  value: number
-  /** How far the build is from its requirements and set rules (0: meets them) */
-  miss: number
-  outs: number[]
-}
-
-/** Gives the page thread back once a slice of work has run (workers are already off-thread). */
-function pacer() {
-  if (typeof document === 'undefined') return () => Promise.resolve()
-  let since = performance.now()
-  return async () => {
-    if (performance.now() - since < SLICE_MS) return
-    await yieldTask()
-    since = performance.now()
-  }
-}
-type Pace = ReturnType<typeof pacer>
-
-const better = (a: Scored, b: Scored) =>
-  a.miss < b.miss - 1e-12 || (a.miss <= b.miss + 1e-12 && a.value > b.value)
-
-function addInto(target: Values, values: Values) {
-  for (const key in values) target[key] = (target[key] ?? 0) + values[key]
-}
+/** Stats in the order the problem's formulas take them (`columns`) */
+type Stats = Float64Array
 
 /** Evaluates builds of `problem` (a slot's candidate against the rest of a build) */
-function evaluator(problem: PrefilterProblem) {
-  const compute = precompute(
-    [problem.objective, ...problem.constraints.map((c) => c.value)],
-    {},
-    (r) => r.path[1],
-    2
-  )
-  const cache = new Map<ICachedArtifact, Values>()
-  const valuesOf = (art: ICachedArtifact | undefined): Values => {
-    if (!art) return {}
+function evaluator(problem: SearchProblem) {
+  const formulas = [
+    problem.objective,
+    ...problem.constraints.map((c) => c.value),
+  ]
+  const { columns, columnOf, statsOf, valuesAt } = kqmProblem({
+    graph: kqmFormulaIR(formulas),
+    nTerms: formulas.length,
+    mins: [],
+    scales: [],
+  })
+  const none = statsOf({})
+  const cache = new Map<ICachedArtifact, Stats>()
+  const valuesOf = (art: ICachedArtifact | undefined): Stats => {
+    if (!art) return none
     let v = cache.get(art)
-    if (!v) cache.set(art, (v = problem.values(art)))
+    if (!v) {
+      v = new Float64Array(none.length)
+      const values = problem.values(art)
+      for (const key in values) {
+        const k = columnOf(key)
+        if (k >= 0) v[k] = values[key]
+      }
+      cache.set(art, v)
+    }
     return v
   }
   const rest = (build: (ICachedArtifact | undefined)[], skip: number) => {
-    const sum: Values = {}
+    const sum = new Float64Array(none.length)
     build.forEach((art, i) => {
-      if (i !== skip && art) addInto(sum, valuesOf(art))
+      if (i === skip || !art) return
+      const values = valuesOf(art)
+      for (let k = 0; k < sum.length; k++) sum[k] += values[k]
     })
     return sum
   }
-  const score = (
-    restValues: Values,
-    art: ICachedArtifact | undefined,
-    build: (ICachedArtifact | undefined)[]
-  ): Scored => {
-    const outs = compute([{ values: restValues }, { values: valuesOf(art) }])
-    let miss = 0
-    problem.constraints.forEach(({ min }, i) => {
-      const reached = outs[i + 1]
-      // (a value that is no number reaches nothing of it)
-      if (!(reached >= min))
-        miss += Number.isNaN(reached)
-          ? 1
-          : (min - reached) / Math.max(Math.abs(min), 1)
-    })
-    if (
-      problem.allowed &&
-      !problem.allowed(build.filter((a): a is ICachedArtifact => !!a))
-    )
-      miss += 1000
-    return { value: outs[0], miss, outs }
+  const stats = new Float64Array(none.length)
+  /** The formulas' values (the same array each time) */
+  const outs = (restValues: Stats, values: Stats) => {
+    for (let k = 0; k < stats.length; k++) stats[k] = restValues[k] + values[k]
+    return valuesAt(stats)
   }
-  const outs = (restValues: Values, values: Values) =>
-    compute([{ values: restValues }, { values }])
-  return { rest, score, outs, valuesOf }
-}
-
-function readKeys(nodes: OptNode[]): Set<string> {
-  const keys = new Set<string>()
-  forEachNodes(
-    nodes,
-    () => {},
-    (f) => {
-      if (f.operation === 'read' && f.path[0] === 'dyn' && f.path[1])
-        keys.add(f.path[1])
-    }
-  )
-  return keys
-}
-
-/**
- * The best build reached by changing one slot at a time from `start`, the change that helps most
- * first, until none helps (or `maxPasses` rounds)
- */
-async function climb(
-  bySlot: ICachedArtifact[][],
-  start: (ICachedArtifact | undefined)[],
-  ev: ReturnType<typeof evaluator>,
-  pace: Pace,
-  maxPasses = MAX_PASSES
-) {
-  const build = [...start]
-  let current = ev.score(ev.rest(build, -1), undefined, build)
-  for (let pass = 0; pass < maxPasses; pass++) {
-    let moved = false
-    for (const [s, candidates] of bySlot.entries()) {
-      await pace()
-      if (!candidates.length) continue
-      const restValues = ev.rest(build, s)
-      const kept = build[s]
-      let chosen = kept
-      for (const [i, art] of candidates.entries()) {
-        if (i && i % 32 === 0) await pace()
-        if (art === kept) continue
-        build[s] = art
-        const scored = ev.score(restValues, art, build)
-        if (better(scored, current)) {
-          current = scored
-          chosen = art
-          moved = true
-        }
-      }
-      build[s] = chosen
-    }
-    if (!moved) break
-  }
-  return { build, scored: current }
-}
-
-/** Climbs from a greedy start and from the best sets' pieces; the best builds reached */
-async function climbs(
-  problem: PrefilterProblem,
-  ev: ReturnType<typeof evaluator>,
-  pace: Pace,
-  opts?: {
-    setStarts?: number
-    maxPasses?: number
-    onlyReferencedSets?: boolean
-  }
-) {
-  const maxPasses = opts?.maxPasses ?? MAX_PASSES
-  const setStarts = opts?.setStarts ?? SET_STARTS
-  const bySlot = allArtifactSlotKeys.map((slot) =>
-    problem.arts.filter((a) => a.slotKey === slot)
-  )
-  const greedy: (ICachedArtifact | undefined)[] = bySlot.map(() => undefined)
-  for (const [s, candidates] of bySlot.entries()) {
-    await pace()
-    const restValues = ev.rest(greedy, s)
-    let best: { art: ICachedArtifact; scored: Scored } | undefined
-    for (const [i, art] of candidates.entries()) {
-      if (i && i % 32 === 0) await pace()
-      greedy[s] = art
-      const scored = ev.score(restValues, art, greedy)
-      if (!best || better(scored, best.scored)) best = { art, scored }
-    }
-    greedy[s] = best?.art
-  }
-  const general = await climb(bySlot, greedy, ev, pace, maxPasses)
-
-  // Group artifacts by set and slot once so sets with fewer than 4 slots are skipped without
-  // evaluating any candidate pieces.
-  const bySet = new Map<string, ICachedArtifact[][]>()
-  for (const [s, candidates] of bySlot.entries()) {
-    for (const art of candidates) {
-      let slots = bySet.get(art.setKey)
-      if (!slots) {
-        slots = allArtifactSlotKeys.map(() => [])
-        bySet.set(art.setKey, slots)
-      }
-      slots[s].push(art)
-    }
-  }
-  const referenced =
-    opts?.onlyReferencedSets && general.scored.miss === 0
-      ? readKeys([
-          problem.objective,
-          ...problem.constraints.map((c) => c.value),
-        ])
-      : undefined
-  // each set with pieces in at least 4 slots: its best piece per slot, in the general build
-  const starts: {
-    setKey: string
-    start: (ICachedArtifact | undefined)[]
-    scored: Scored
-  }[] = []
-  for (const [setKey, slotPieces] of bySet) {
-    if (referenced && !referenced.has(setKey)) continue
-    let slotCount = 0
-    for (const pieces of slotPieces) if (pieces.length) slotCount++
-    if (slotCount < 4) continue
-    const start = [...general.build]
-    for (const [s, pieces] of slotPieces.entries()) {
-      await pace()
-      if (!pieces.length) continue
-      const restValues = ev.rest(start, s)
-      let best: { art: ICachedArtifact; scored: Scored } | undefined
-      for (const [i, art] of pieces.entries()) {
-        if (i && i % 32 === 0) await pace()
-        start[s] = art
-        const scored = ev.score(restValues, art, start)
-        if (!best || better(scored, best.scored)) best = { art, scored }
-      }
-      start[s] = best!.art
-    }
-    starts.push({
-      setKey,
-      start,
-      scored: ev.score(ev.rest(start, -1), undefined, start),
-    })
-  }
-  // (starts no better than each other keep their order)
-  starts.sort((a, b) =>
-    better(a.scored, b.scored) ? -1 : better(b.scored, a.scored) ? 1 : 0
-  )
-  const perSet: ({ setKey: string } & Awaited<ReturnType<typeof climb>>)[] = []
-  for (const { setKey, start } of starts.slice(0, setStarts))
-    perSet.push({
-      setKey,
-      ...(await climb(bySlot, start, ev, pace, maxPasses)),
-    })
-  return { bySlot, general, perSet }
-}
-
-function toSeed({
-  build,
-  scored,
-}: {
-  build: (ICachedArtifact | undefined)[]
-  scored: Scored
-}): SeedBuild {
-  return {
-    arts: build.filter((a): a is ICachedArtifact => !!a),
-    value: scored.value,
-    feasible: scored.miss === 0,
-  }
-}
-
-/**
- * What `problem` reaches from each of `starts` (builds in slot order) by changing one slot at a
- * time: a quick estimate of what it is worth near a known build (the problem compiled once)
- */
-export async function climbsFrom(
-  problem: PrefilterProblem,
-  starts: readonly (readonly (ICachedArtifact | undefined)[])[]
-): Promise<SeedBuild[]> {
-  const bySlot = allArtifactSlotKeys.map((slot) =>
-    problem.arts.filter((a) => a.slotKey === slot)
-  )
-  const ev = evaluator(problem)
-  return Promise.all(
-    starts.map(async (start) =>
-      toSeed(await climb(bySlot, [...start], ev, pacer()))
-    )
-  )
+  return { rest, outs, valuesOf, statsOf, columns, columnOf }
 }
 
 /** The artifacts with the highest `score`, `count` of them (all when there are no more) */
@@ -311,43 +79,6 @@ function topBy<T>(items: readonly T[], count: number, score: (t: T) => number) {
     .sort((a, b) => b.s - a.s)
     .slice(0, count)
     .map(({ item }) => item)
-}
-
-/**
- * Fast seed climb for huge GPU searches: climbs from the greedy start and the top referenced
- * 4-piece set (2 passes) to establish a tight lower bound near the optimum without full 3-set
- * prefilter cost. Used only as an exact-search pruning floor, never to drop artifacts.
- */
-export async function fastSeedBuild(
-  problem: PrefilterProblem
-): Promise<SeedBuild | undefined> {
-  if (!problem.arts.length) return undefined
-  const ev = evaluator(problem)
-  const { general, perSet } = await climbs(problem, ev, pacer(), {
-    setStarts: 1,
-    maxPasses: 2,
-    onlyReferencedSets: true,
-  })
-  const best = [general, ...perSet].reduce((a, b) =>
-    better(b.scored, a.scored) ? b : a
-  )
-  return toSeed(best)
-}
-
-/**
- * A good build of `problem` found fast: climbs from a greedy start and from the best sets. Its
- * value is a floor an exact search can start from (`feasible`: it meets every requirement).
- */
-export async function seedBuild(
-  problem: PrefilterProblem
-): Promise<SeedBuild | undefined> {
-  if (!problem.arts.length) return undefined
-  const ev = evaluator(problem)
-  const { general, perSet } = await climbs(problem, ev, pacer())
-  const best = [general, ...perSet].reduce((a, b) =>
-    better(b.scored, a.scored) ? b : a
-  )
-  return toSeed(best)
 }
 
 /**
@@ -381,54 +112,51 @@ function paretoLayers<T>(
 }
 
 /**
- * Quick search: the artifacts that can matter, per slot, around each build climbed to (the best
- * one counts most). The best by their stats (their set held as the build's), the best as they
+ * The artifacts that can matter, per slot, around the best build found fast, and around the best
+ * ones with other set bonuses (the best one counts most): what a search of several builds, or of
+ * a set's, goes through. The best by their stats (their set held as the build's), the best as they
  * are, the best pieces of each set whose bonuses are worth something, and for each requirement the
- * best trade-offs between it and damage. A slot with few artifacts keeps all. The exact search
- * over them rarely misses the best build of the whole pool, and then by little.
+ * best trade-offs between it and damage. A slot with few artifacts keeps all.
  */
-export async function quickPool(problem: PrefilterProblem): Promise<{
-  arts: ICachedArtifact[]
-  seed: SeedBuild | undefined
-  /** The pool with the artifacts that can matter around `build` too, if that adds any */
-  refine: (
-    build: readonly ICachedArtifact[]
-  ) => Promise<ICachedArtifact[] | undefined>
-}> {
-  if (!problem.arts.length)
-    return { arts: [], seed: undefined, refine: async () => undefined }
+export async function quickPool(
+  problem: SearchProblem
+): Promise<ICachedArtifact[]> {
+  const seed = await fastSearch(problem)
+  // (no damage to follow: nothing to narrow by)
+  if (!seed) return [...problem.arts]
   const ev = evaluator(problem)
   const pace = pacer()
-  const { bySlot, general, perSet } = await climbs(problem, ev, pace)
-  const best = [general, ...perSet].reduce((a, b) =>
-    better(b.scored, a.scored) ? b : a
+  const bySlot = allArtifactSlotKeys.map((slot) =>
+    problem.arts.filter((a) => a.slotKey === slot)
   )
-  const others = [general, ...perSet].filter(
-    (c, i, all) =>
-      c !== best &&
-      all.findIndex((d) => d.build.every((a, s) => a === c.build[s])) === i
-  )
+  type Build = (ICachedArtifact | undefined)[]
+  const inSlots = (arts: readonly ICachedArtifact[]): Build =>
+    allArtifactSlotKeys.map((slot) => arts.find((a) => a.slotKey === slot))
+  const same = (a: Build, b: Build) => a.every((art, s) => art === b[s])
+  const best = inSlots(seed.arts)
+  const others = seed.others
+    .map(({ arts }) => inSlots(arts))
+    .filter((build) => !same(build, best))
   const keep = new Set<ICachedArtifact>()
-  for (const { build } of [best, ...others])
+  for (const build of [best, ...others])
     for (const art of build) if (art) keep.add(art)
 
   // what each set's 2- or 4-piece bonus is worth, on the best build's stats without any set
-  const statsOnly: Values = {}
+  const statsOnly = ev.rest(best, -1)
   const setKeys = new Set(problem.arts.map((a) => a.setKey as string))
-  for (const [key, value] of Object.entries(ev.rest(best.build, -1)))
-    if (!setKeys.has(key)) statsOnly[key] = value
+  for (const [k, key] of ev.columns.entries())
+    if (setKeys.has(key)) statsOnly[k] = 0
   // (a bonus is worth it for the damage it adds, or for what it gives a requirement: a 2-piece
   // Energy Recharge set adds no damage, but frees the rolls the requirement takes)
-  const [base, ...baseReached] = ev.outs(statsOnly, {})
-  const referenced = readKeys([
-    problem.objective,
-    ...problem.constraints.map((c) => c.value),
-  ])
+  const [base, ...baseReached] = ev.outs(statsOnly, ev.statsOf({}))
   const worthSets = [...setKeys].filter(
     (setKey) =>
-      referenced.has(setKey) &&
+      ev.columnOf(setKey) >= 0 &&
       [2, 4].some((n) => {
-        const [value, ...reached] = ev.outs(statsOnly, { [setKey]: n })
+        const [value, ...reached] = ev.outs(
+          statsOnly,
+          ev.statsOf({ [setKey]: n })
+        )
         return (
           value - base > Math.abs(base) * SET_WORTH ||
           problem.constraints.some(
@@ -462,7 +190,8 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       await pace()
       const restValues = ev.rest(build, s)
       const heldSet = build[s]?.setKey
-      const byStats = new Map<ICachedArtifact, number[]>()
+      const heldColumn = heldSet ? ev.columnOf(heldSet) : -1
+      const byStats = new Map<ICachedArtifact, Stats>()
       const statsScore = (art: ICachedArtifact) => byStats.get(art)!
       const take = (arts: readonly ICachedArtifact[]) =>
         arts.forEach((a) => keep.add(a))
@@ -471,7 +200,7 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       for (const [i, art] of candidates.entries()) {
         if (i && i % 32 === 0) await pace()
         const values = ev.valuesOf(art)
-        const own = ev.outs(restValues, values)
+        const own = ev.outs(restValues, values).slice()
         asIs.set(art, own[0])
         // Higher raw scores can fill every quota while missing a minimum.
         if (
@@ -485,17 +214,13 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
             ))
         )
           feasible = art
-        if (
-          heldSet === art.setKey ||
-          (!referenced.has(art.setKey) &&
-            (!heldSet || !referenced.has(heldSet)))
-        ) {
-          byStats.set(art, own)
-        } else {
-          const swapped = { ...values }
-          delete swapped[art.setKey]
-          if (heldSet) swapped[heldSet] = (swapped[heldSet] ?? 0) + 1
-          byStats.set(art, ev.outs(restValues, swapped))
+        const ownColumn = ev.columnOf(art.setKey)
+        if (heldColumn === ownColumn) byStats.set(art, own)
+        else {
+          const swapped = values.slice()
+          if (ownColumn >= 0) swapped[ownColumn] = 0
+          if (heldColumn >= 0) swapped[heldColumn]++
+          byStats.set(art, ev.outs(restValues, swapped).slice())
         }
       }
       if (feasible) keep.add(feasible)
@@ -512,13 +237,15 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       }
       tradeOffs(candidates, KEEP_PER_REQUIREMENT)
       const { mains, sets } = groups[s]
-      const plain = ev.outs(restValues, heldSet ? { [heldSet]: 1 } : {})
+      const held = ev.statsOf(heldSet ? { [heldSet]: 1 } : {})
+      const plain = ev.outs(restValues, held).slice()
       for (const [main, pieces] of mains) {
-        const alone = ev.outs(restValues, {
-          ...(heldSet ? { [heldSet]: 1 } : {}),
-          [main]: ev.valuesOf(pieces[0])[main] ?? 0,
-        })
-        if (alone.every((v, k) => v === plain[k])) continue
+        // (a main stat nothing reads changes nothing)
+        const column = ev.columnOf(main)
+        if (column < 0) continue
+        const alone = held.slice()
+        alone[column] = ev.valuesOf(pieces[0])[column]
+        if (ev.outs(restValues, alone).every((v, k) => v === plain[k])) continue
         take(topBy(pieces, count(KEEP_PER_MAIN), (a) => statsScore(a)[0]))
         tradeOffs(pieces, KEEP_PER_MAIN_REQUIREMENT)
       }
@@ -530,21 +257,7 @@ export async function quickPool(problem: PrefilterProblem): Promise<{
       }
     }
   }
-  await around(best.build, 1)
-  for (const { build } of others) await around(build, OTHER_BUILDS_SHARE)
-  return {
-    arts: problem.arts.filter((a) => keep.has(a)),
-    seed: toSeed(best),
-    refine: async (found) => {
-      const size = keep.size
-      const picked = allArtifactSlotKeys.map((slot) =>
-        found.find((a) => a.slotKey === slot)
-      )
-      if (picked.every((a, s) => a === best.build[s])) return undefined
-      await around(picked, 1)
-      return keep.size > size
-        ? problem.arts.filter((a) => keep.has(a))
-        : undefined
-    },
-  }
+  await around(best, 1)
+  for (const build of others) await around(build, OTHER_BUILDS_SHARE)
+  return problem.arts.filter((a) => keep.has(a))
 }

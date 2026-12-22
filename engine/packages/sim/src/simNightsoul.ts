@@ -20,7 +20,7 @@ export function createNightsoulPoll(
   }
 ) {
   const { codexConsumed, live, push, setState, states } = timeline
-  const { ctxAt, natlan, nightsoulCtx, reportedConsumption } = core
+  const { ctxAt, natlan, reportedConsumption } = core
   const previousNightsoul = new Map<
     CharacterKey,
     { active: boolean; points: number }
@@ -33,7 +33,7 @@ export function createNightsoulPoll(
     for (const m of members) {
       const kit = kits[m]
       if (!kit?.nightsoul) continue
-      const next = kit.nightsoul(nightsoulCtx(frame, m), states.get(m))
+      const next = kit.nightsoul(ctxAt(frame, m), states.get(m))
       const previous = previousNightsoul.get(m)
       if (
         previous?.active &&
@@ -44,11 +44,10 @@ export function createNightsoulPoll(
           0,
           previous.points - next.points - (reportedConsumption.get(m) ?? 0)
         )
-        // (a draining blessing consumes points every frame: its hooks get a light context)
         if (amount > 0 && m === live.onField) codexConsumed(m, frame)
         for (const recipient of amount > 0 ? members : [])
           kits[recipient]?.onNightsoulConsume?.(
-            nightsoulCtx(frame, recipient),
+            ctxAt(frame, recipient),
             states.get(recipient),
             m,
             amount
@@ -58,7 +57,7 @@ export function createNightsoulPoll(
         const gain = next.points - previous.points
         for (const recipient of members)
           kits[recipient]?.onNightsoulGain?.(
-            nightsoulCtx(frame, recipient),
+            ctxAt(frame, recipient),
             states.get(recipient),
             m,
             gain

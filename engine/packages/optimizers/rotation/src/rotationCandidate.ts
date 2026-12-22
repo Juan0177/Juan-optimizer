@@ -1,3 +1,4 @@
+import type { RotationWait } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationProfile } from './rotationProfile'
 
@@ -11,7 +12,7 @@ export interface RotationScore {
   /** The parser's and the simulation's warnings */
   warnings: string[]
   /** What each rotation waits for to be ready, seconds */
-  waits?: { label: string; seconds: number }[]
+  waits?: RotationWait[]
   /** How it spends its time and damage, member by member */
   profile?: RotationProfile
 }

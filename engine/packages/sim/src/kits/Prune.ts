@@ -107,6 +107,7 @@ export const kit = defineKit({
   characterKey: 'Prune',
   element: 'anemo',
   source: `${KQMSIM}/prune`,
+  chargeFollows: 'open',
   init: (): PruneState => ({
     a1Ready: -1,
     c4Ready: -1,

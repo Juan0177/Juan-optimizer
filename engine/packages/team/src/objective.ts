@@ -262,7 +262,7 @@ function rotationNodes(
       gender,
       overrides,
       dyn,
-      [...contexts.values()],
+      contexts,
       (context) => keyOf(context.excluded, context.states)
     )
   }

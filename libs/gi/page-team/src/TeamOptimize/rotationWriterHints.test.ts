@@ -1,8 +1,13 @@
-import { parseRotation, simulateRotation } from '@genshin-optimizer/engine/sim'
+import {
+  kitModels,
+  parseRotation,
+  simulateRotation,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
+import { exampleRotation } from './rotationStore'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
 
 const t = ((
@@ -49,6 +54,23 @@ describe('rotationWriterHints', () => {
         .map((h) => h.path[1])
     expect(new Set(normals('HuTao N2 W0.3 N2'))).toContain('3')
     expect(new Set(normals('HuTao N2 WK N2'))).not.toContain('2')
+  })
+
+  it('shows an empty writer an example its first member can play, whoever it is', () => {
+    for (const key of Object.keys(kitModels) as CharacterKey[])
+      for (const keys of [[key], [key, 'Mona']] as CharacterKey[][]) {
+        const { names } = makeTeam(keys)
+        const text = exampleRotation(keys)
+        const { warnings, unledCharges } = simulateRotation({
+          rotation: parseRotation(text, names),
+          members: keys,
+          constellations: {},
+          elements: Object.fromEntries(keys.map((k) => [k, getCharEle(k)])),
+          repeats: 1,
+          keep: 'all',
+        })
+        expect(unledCharges, `${text}: ${warnings}`).toBeUndefined()
+      }
   })
 
   it('documents high and low plunges and the collision hit on every team', () => {

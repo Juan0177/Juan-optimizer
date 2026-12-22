@@ -170,6 +170,48 @@ describe('createTeamProgressTracker', () => {
     }
   })
 
+  it('gives the first draft a small share of the bar, and counts the rounds from 1 after it', () => {
+    const tracker = createTeamProgressTracker(names)
+    const step = (characterKey: TeamOptStep['characterKey'], i: number) => ({
+      round: 1,
+      maxRounds: 4,
+      step: i,
+      steps: 4,
+      characterKey,
+    })
+    const shown: number[] = []
+    const show = (out: { fraction: number; detail: string }) => {
+      expect(out.fraction).toBeGreaterThanOrEqual(shown.at(-1) ?? 0)
+      shown.push(out.fraction)
+      return out.detail
+    }
+    for (const round of [1, 2, 3])
+      for (const [i, { characterKey }] of names.entries()) {
+        const draft = { ...step(characterKey, i + 1), round, draft: true }
+        expect(show(tracker.onStep(draft))).toMatch(/^First draft · \w+$/)
+        // (the counters still hold the last exact search)
+        expect(show(tracker.onPoll(100, 100))).toMatch(/^First draft · \w+$/)
+      }
+    show(
+      tracker.onStep({
+        ...step('Varesa', 4),
+        round: 3,
+        draft: true,
+        setSwap: true,
+      })
+    )
+    const drafted = shown.at(-1)!
+    expect(drafted).toBeGreaterThan(0.15)
+    expect(drafted).toBeLessThanOrEqual(0.25)
+
+    expect(show(tracker.onStep(step('Varesa', 1)))).toBe('Round 1 · Varesa')
+    expect(shown.at(-1)).toBe(drafted)
+    show(tracker.onPoll(100, 100))
+    show(tracker.onStep(step('Chevreuse', 4)))
+    show(tracker.onPoll(100, 100))
+    expect(shown.at(-1)).toBeGreaterThan(0.45)
+  })
+
   it('never shows stale 100% detail text on step transition before the new solve starts', () => {
     const tracker = createTeamProgressTracker(names)
     tracker.onStep({

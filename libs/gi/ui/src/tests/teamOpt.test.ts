@@ -24,10 +24,10 @@ import {
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
   teamOptArtValues,
+  teamOptDrafts,
   teamOptPool,
   teamOptResultGear,
   teamOptRunGear,
-  teamOptScreen,
   teamOptUIData,
   teamSensitivity,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -1441,11 +1441,29 @@ describe('team optimize', () => {
     expect(result.after.total).toBeCloseTo(shown.total, 6)
   })
 
-  it('only searches the four required set slots when ranking a set with one missing slot', async () => {
+  it.each([
+    { name: 'fast', er: undefined },
+    // (no four Blizzard Strayer pieces reach it: the exact search has the last word)
+    { name: 'and exact where that finds none', er: 113 },
+  ])('only searches the four required set slots when ranking a set with one missing slot: $name', async ({
+    er,
+  }) => {
     const { database, teamId, ids } = setup()
     for (const id of Object.values(ids.weak))
       database.arts.set(id, { location: shenhe })
     database.arts.remove(ids.crit.circlet)
+    if (er) {
+      const { optConfigId } = teamOptMembers(database, teamId).find(
+        (m) => m.characterKey === ayaka
+      )!.teamChar
+      database.optConfigs.set(optConfigId, {
+        statFilters: {
+          [JSON.stringify(['basic', 'enerRech_'])]: [
+            { value: er, disabled: false },
+          ],
+        },
+      })
+    }
     let searched = false
     const result = (await optimizeTeam({
       database,
@@ -1478,11 +1496,12 @@ describe('team optimize', () => {
       },
       onResult: () => {},
     }))!
-    expect(searched).toBe(true)
-    expect(
-      result.options?.[ayaka]?.sets.find((o) => o.set === 'BlizzardStrayer')
-        ?.artifactIds?.circlet
-    ).toBe(ids.atk.circlet)
+    expect(searched).toBe(!!er)
+    const row = result.options?.[ayaka]?.sets.find(
+      (o) => o.set === 'BlizzardStrayer'
+    )
+    expect(row).toBeDefined()
+    expect(row!.artifactIds?.circlet).toBe(er ? undefined : ids.atk.circlet)
   })
 
   it('forces the one set left on among those the inventory has pieces of', async () => {
@@ -2181,7 +2200,7 @@ describe('team optimize', () => {
     expect(shared.after.total).toBeGreaterThan(alone.after.total)
   })
 
-  it('Quick searches only the weapons a climb puts near the best, Full every one, to the same team', async () => {
+  it('Quick searches only the weapons a draft puts near the best, Full every one, to the same team', async () => {
     const { database, teamId } = setup()
     // Ayaka wields her Mistsplitter; six level-1 swords lie unequipped (explicitly opted in)
     const extraSwords = (
@@ -2227,10 +2246,10 @@ describe('team optimize', () => {
       return { result, calls }
     }
     // (this pool is small: screened as a big one would be)
-    teamOptScreen.fromBuildsCpu = 0
+    teamOptDrafts.fromBuildsCpu = 0
     const full = await run(true)
     const quick = await run(false).finally(() => {
-      teamOptScreen.fromBuildsCpu = 1e5
+      teamOptDrafts.fromBuildsCpu = 1e5
     })
     expect(quick.result.weapons[ayaka]).toBe(full.result.weapons[ayaka])
     expect(quick.result.builds).toEqual(full.result.builds)

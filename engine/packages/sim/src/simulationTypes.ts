@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { UnledCharge } from './chargedAttacks'
 import type { FrameTrace } from './frameTrace'
 import type { RotationAction } from './parse'
 import type {
@@ -94,6 +95,8 @@ export interface SimulationResult {
    * the rotation they failed in (-1: an opener before the loops), so `keptRotations` can cut it
    */
   failedAt?: { warning: number; rotation: number }[]
+  /** Its Charged Attacks without the Normal Attack they have to follow, by where they are written */
+  unledCharges?: UnledCharge[]
   /** Members without a kit model: their actions were skipped */
   unsupported: CharacterKey[]
   /** The kept rotation's actions: who, which, when it started (frame) and how long it took */
@@ -177,9 +180,15 @@ export interface SimulationResult {
   stalls?: Record<string, number>
   /**
    * The same waits one by one: what waited, from which frame, for how long (`energy`: a Burst
-   * waiting for its Energy, `SimulationRequest.energyWaits`)
+   * waiting for its Energy, `SimulationRequest.energyWaits`; `stamina`: for enough Stamina)
    */
-  stallSpans?: { label: string; t: number; frames: number; energy?: true }[]
+  stallSpans?: {
+    label: string
+    t: number
+    frames: number
+    energy?: true
+    stamina?: true
+  }[]
   /** Each member's actions' own frame data (before `frameData` edits), by `actionFrameKey` */
   actionData?: Partial<
     Record<

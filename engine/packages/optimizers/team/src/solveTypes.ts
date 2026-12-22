@@ -83,6 +83,8 @@ export interface TeamOptStep {
    * requirement the weapon gives it
    */
   energyFor?: CharacterKey
+  /** Settling the team on drafts (`teamOptDrafts`), before the rounds */
+  draft?: boolean
   /** Trying exchanges with the other members (see `optimizeTeam`) */
   exchange?: boolean
   /** Checking whether trading 4-piece sets between members improves the team (Full search) */

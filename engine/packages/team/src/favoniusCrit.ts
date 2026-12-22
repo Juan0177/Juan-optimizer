@@ -156,9 +156,8 @@ export function favoniusCritChances(
   }
   // (one team calculation for them all, each read with its own switches: `sharedSource`)
   const source =
-    sharedSource(database, teamId, gender, shared, undefined, [
-      ...contexts.values(),
-    ]) ?? contextSource(database, teamId, gender, overrides)
+    sharedSource(database, teamId, gender, shared, undefined, contexts) ??
+    contextSource(database, teamId, gender, overrides)
   const snapshotFor = snapshotReader(source)
   for (const { key, hit, context, active } of prepared) {
     const member = members.find((m) => m.characterKey === hit.characterKey)

@@ -1,5 +1,7 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { chargeFollows } from './chargedAttacks'
+import { kitModels } from './kits'
 import {
   parseRotation,
   type RotationAction,
@@ -30,17 +32,17 @@ type Stmt =
 
 type Item = { characterKey: CharacterKey; action: RotationAction }
 
-/** Sword and polearm users gcsim lets charge without a Normal Attack right before */
-const CHARGE_FROM_IDLE = new Set<CharacterKey>(['Skirk', 'Arlecchino', 'Iansan'])
+/** Whose Skill lets them charge from idle until they attack (`chargesFreely`) */
+const CHARGE_AFTER_SKILL = new Set<CharacterKey>(['Iansan', 'Valeriy'])
 
 /**
- * gcsim takes a Charged Attack only right after a Normal Attack for most sword and polearm users
- * (`NextQueueItemIsValid`; Wriothesley's too); the rotation may charge from idle
+ * gcsim takes a `charge` only right after an `attack` for most sword and polearm users
+ * (`chargeFollows`); the rotation may be written without one
  */
-const chargeNeedsAttack = (key: CharacterKey) =>
-  key === 'Wriothesley' ||
-  (!CHARGE_FROM_IDLE.has(key) &&
-    ['sword', 'polearm'].includes(getCharStat(key).weaponType))
+const chargeNeedsAttack = (key: CharacterKey) => {
+  const kit = kitModels[key]
+  return !!kit && chargeFollows(kit) !== 'nothing'
+}
 
 const frames = (seconds: number) => Math.max(1, Math.round(seconds * 60))
 const params = (list: [string, number | undefined][]) => {
@@ -200,6 +202,9 @@ export function rotationToGcsim({
   const ready = (key: CharacterKey, a: RotationAction) =>
     `.${nameOf(key)}.${a.kind === 'burst' ? 'burst' : 'skill'}.ready`
 
+  /** Members of `CHARGE_AFTER_SKILL` after their Skill, with no attack since */
+  const freed = new Set<CharacterKey>()
+
   /** Plain actions into `out`, one line per member while it stays on the field */
   const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
     const got = actionOf(key, a)
@@ -212,8 +217,9 @@ export function rotationToGcsim({
     const own = last?.kind === 'act' && last.who === key ? last : undefined
     const parts = [got.part]
     if (
-      a.kind === 'charged' &&
+      got.part.startsWith('charge') &&
       chargeNeedsAttack(key) &&
+      !freed.has(key) &&
       !own?.parts[own.parts.length - 1]?.startsWith('attack')
     ) {
       note(
@@ -221,6 +227,8 @@ export function rotationToGcsim({
       )
       parts.unshift('attack')
     }
+    if (a.kind === 'skill' && CHARGE_AFTER_SKILL.has(key)) freed.add(key)
+    else if (a.kind === 'normal' || a.kind === 'charged') freed.delete(key)
     if (own) own.parts.push(...parts)
     else out.push({ kind: 'act', who: key, parts })
   }

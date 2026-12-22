@@ -171,9 +171,13 @@ export function summarizeSamples(samples: RotationSample[]): SimulationResult {
   ]
   // (a whole play's failures index one sample's warnings: `keptRotations` cuts each sample)
   const { failedAt: _, ...first } = samples[0].result
+  const unledCharges = samples.flatMap(
+    ({ result }) => result.unledCharges ?? []
+  )
   return {
     ...first,
     samples,
+    ...(unledCharges.length && { unledCharges }),
     frames: samples.reduce(
       (sum, s) => sum + s.probability * s.result.frames,
       0

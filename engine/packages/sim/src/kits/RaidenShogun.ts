@@ -205,6 +205,8 @@ export const kit = defineKit({
         return undefined
     }
   },
+  staminaCost: (ctx, s: RaidenState, action) =>
+    action.kind === 'charged' && inMusou(s, ctx) ? 20 : undefined,
   act(ctx, s: RaidenState, action, previous) {
     switch (action.kind) {
       case 'normal':

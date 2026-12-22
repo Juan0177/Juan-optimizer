@@ -207,6 +207,8 @@ export const kit = defineKit({
         ? { key: 'nightsoul', label: 'Scalespiker Cannon', mode }
         : undefined
   },
+  staminaCost: (_ctx, _s: KinichState, action) =>
+    action.kind === 'charged' ? 50 : undefined,
   act(ctx, s: KinichState, action, previous) {
     const c = ctx.constellation('Kinich')
     switch (action.kind) {

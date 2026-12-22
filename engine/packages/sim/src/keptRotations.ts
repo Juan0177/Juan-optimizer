@@ -56,6 +56,9 @@ export function keptRotations(
       ],
     }),
     warnings: sim.warnings.filter((_, i) => !failedBefore.has(i)),
+    ...(sim.unledCharges && {
+      unledCharges: sim.unledCharges.filter((c) => c.rotation >= from),
+    }),
     actions: sim.actions.filter((a) => within(a.start)),
     ...(sim.waits && { waits: sim.waits.filter((a) => within(a.start)) }),
     ...(sim.skillUses && {

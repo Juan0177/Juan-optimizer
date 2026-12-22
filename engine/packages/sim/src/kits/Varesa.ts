@@ -454,6 +454,8 @@ export const kit = defineKit({
         return undefined
     }
   },
+  staminaCost: (ctx, s: VaresaState, action) =>
+    action.kind === 'charged' && ctx.now < s.followUntil ? 0 : undefined,
   act(ctx, s: VaresaState, action, previous) {
     // the blessing ends at the next action after a Fiery Passion plunge (a burst keeps it)
     if (s.exitNS && action.kind !== 'burst') exitBlessing(s)

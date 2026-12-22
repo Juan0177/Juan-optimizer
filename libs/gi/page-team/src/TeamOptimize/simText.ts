@@ -239,6 +239,20 @@ const patterns: {
     english: "Waited {{seconds}} s for {{who}}'s {{action}}.",
     values: (m) => ({ seconds: m[1], who: m[2], action: m[3] }),
   },
+  {
+    re: /^(.+): a Charged Attack needs a Normal Attack right before it \("N1 CA"\)$/,
+    key: 'chargeNeedsNormal',
+    english:
+      '{{who}}: a Charged Attack needs a Normal Attack right before it ("N1 CA")',
+    values: (m) => ({ who: m[1] }),
+  },
+  {
+    re: /^(.+): a Charged Attack can't follow a Normal Attack string's last hit or a special attack \(N1 goes between them\)$/,
+    key: 'chargeAfterLastHit',
+    english:
+      "{{who}}: a Charged Attack can't follow a Normal Attack string's last hit or a special attack (N1 goes between them)",
+    values: (m) => ({ who: m[1] }),
+  },
 ]
 
 /** One message in the site's language (see `patterns`) */

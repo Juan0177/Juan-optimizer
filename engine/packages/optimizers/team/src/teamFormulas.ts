@@ -178,25 +178,19 @@ export function createTeamFormulas({
 
 export type TeamFormulas = ReturnType<typeof createTeamFormulas>
 
-/** Plays whose formulas are kept: a run goes back and forth between a few sets of weapons */
-const PLAYS_KEPT = 4
+/** Plays whose formulas are kept (1 to 3 MB each): a weapon search goes back and forth between 20 to 30 */
+const PLAYS_KEPT = 24
 
 /**
- * The team's formulas by play. Building them takes about as long as two direct calculations, so
- * unless one play serves the whole run (`onePlay`), a play's are built when it is asked for again:
- * many of a weapon search's plays never are.
+ * The team's formulas by play. Building them takes less than two direct calculations and answers
+ * every later question about the play, and most plays are asked for again.
  */
-export function createFormulaCache(onePlay: boolean) {
-  const asked = new Set<string>()
+export function createFormulaCache() {
   const kept = new Map<string, TeamFormulas | undefined>()
   return (
     play: string,
     build: () => TeamFormulas | undefined
   ): TeamFormulas | undefined => {
-    if (!onePlay && !asked.has(play)) {
-      asked.add(play)
-      return undefined
-    }
     const found = kept.has(play) ? kept.get(play) : build()
     kept.delete(play)
     kept.set(play, found)

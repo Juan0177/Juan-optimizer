@@ -181,6 +181,9 @@ export const kit = defineKit({
       ? { key: 'onslaught2', label: 'Searing Onslaught 2-Hit' }
       : { key: 'onslaught3', label: 'Searing Onslaught 3-Hit' }
   },
+  // A1: half of what a claymore's takes
+  staminaCost: (_ctx, _s: DilucState, action) =>
+    action.kind === 'charged' ? 10 : undefined,
   act(ctx, s: DilucState, action, previous) {
     const c = ctx.constellation('Diluc')
     switch (action.kind) {

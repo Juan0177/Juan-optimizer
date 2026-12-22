@@ -5,6 +5,7 @@ import {
   critChance,
   flatEnergy,
   KQMSIM,
+  layered,
   type NormalHit,
   normalString,
   templateJump,
@@ -267,6 +268,8 @@ export const kit = defineKit({
       return
     s.badges[hit.tag] = frame + 1200
   },
+  staminaCost: (ctx, s: KleeState, action) =>
+    action.kind === 'charged' && sparkCount(ctx, s) > 0 ? 0 : undefined,
   act(ctx, s: KleeState, action, previous) {
     switch (action.kind) {
       case 'normal': {
@@ -312,13 +315,12 @@ export const kit = defineKit({
                 c1(c, s, 20)
               })
           },
-          {
-            ...ctx,
+          layered(ctx, {
             normalSequence(length, count) {
               s.normalCounter = (first + count) % length
               return first
             },
-          }
+          })
         )
         const last = hits[(first + n - 1) % hits.length]
         const start = r.frames - last.frames

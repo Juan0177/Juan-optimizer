@@ -151,7 +151,7 @@ export async function optimizeTeam({
   gender,
   teamOpt,
   solve: solveRaw,
-  onStep,
+  onStep: reportStep,
   isCancelled = () => false,
   maxRounds = 4,
   parallelWeaponSolves = PARALLEL_SOLVES,
@@ -191,7 +191,10 @@ export async function optimizeTeam({
     artsIn,
     before,
     breaksSetRules,
+    drafting,
+    drafts,
     evaluateIn,
+    isDrafting,
     keepsSetRules,
     mainStatAssumptionLevel,
     members,
@@ -209,6 +212,9 @@ export async function optimizeTeam({
     weaponsIn,
     worn,
   } = setup
+  const onStep: typeof reportStep =
+    reportStep &&
+    ((step) => reportStep(isDrafting() ? { ...step, draft: true } : step))
   const steps = createTeamSteps(setup, {
     database,
     gender,
@@ -240,7 +246,8 @@ export async function optimizeTeam({
     teamOpt,
     weaponFilter,
   })
-  const { rerunWithoutProvisional, roundsRun, runRounds } = teamRounds
+  const { countAnew, rerunWithoutProvisional, roundsRun, runRounds } =
+    teamRounds
   const setSwapStarts = createSetSwapStarts(setup, {
     assign,
     isFull,
@@ -268,6 +275,20 @@ export async function optimizeTeam({
   // search, unless the team's energy weapons may lower it (the ER calculator's, or a weapon's Energy
   // for the member): the run sees those.
   const outOfReach: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+  /** Every piece `member` may use, whoever holds it */
+  const poolOf = (member: TeamOptMember) => {
+    const optConfig = optConfigs[member.characterKey]
+    return optConfig
+      ? teamOptPool(
+          allArts,
+          member,
+          optConfig,
+          teamOpt,
+          teamLocations,
+          new Set()
+        )
+      : []
+  }
   // (a member the run gives other gear who holds or may take a weapon that gives its teammates
   // Energy Recharge: their requirements move with that gear)
   const givesTeamEr = order.filter((member) =>
@@ -298,14 +319,7 @@ export async function optimizeTeam({
       !hasEnergyRequirement(statFilters[characterKey])
     )
       continue
-    const pool = teamOptPool(
-      allArts,
-      member,
-      optConfig,
-      teamOpt,
-      teamLocations,
-      new Set()
-    )
+    const pool = poolOf(member)
     const own = start.weaponIds[characterKey] ?? member.weaponId
     const weapons = teamOpt.optimizeWeapons
       ? teamOptWeaponCandidates(
@@ -358,17 +372,7 @@ export async function optimizeTeam({
       const optConfig = optConfigs[member.characterKey]
       return (
         !!optConfig &&
-        !setRulesReachable(
-          teamOptPool(
-            allArts,
-            member,
-            optConfig,
-            teamOpt,
-            teamLocations,
-            new Set()
-          ),
-          optConfig.artSetExclusion
-        )
+        !setRulesReachable(poolOf(member), optConfig.artSetExclusion)
       )
     })
     if (unkept.length)
@@ -378,7 +382,6 @@ export async function optimizeTeam({
       )
   }
 
-  await runRounds()
   // The provisional takes can leave the team below where it started: a bigger damage dealer's
   // step counts the later members' builds as they were, and those then lose what it took (say
   // its weapon, which another member keeps once settled). The result is never worse than the
@@ -414,56 +417,75 @@ export async function optimizeTeam({
           !weaponLeftOut(m, weaponOf(than, m))
       )
       .map((m) => m.characterKey)
-  if (!notBelowStart()) {
-    const first = copyState(state)
-    const firstRun = settledIn(state)
-    const firstTotal = firstRun?.total ?? Number.NEGATIVE_INFINITY
-    state.builds = copyState(start).builds
-    state.weaponIds = { ...start.weaponIds }
-    await rerunWithoutProvisional()
-    const again = settledIn(state)
-    // (the first run, if the second did no better: requirements first, so not when the second
-    // meets one the first missed, whatever its damage)
-    if (
-      !again ||
-      (again.total < firstTotal && !(firstRun && worsened(again, firstRun)))
-    ) {
-      state.builds = first.builds
-      state.weaponIds = first.weaponIds
+  const restore = (s: TeamState) => {
+    state.builds = copyState(s).builds
+    state.weaponIds = { ...s.weaponIds }
+  }
+  const stateKey = (s: TeamState) => JSON.stringify([s.builds, s.weaponIds])
+  const settle = async () => {
+    await runRounds()
+    if (!notBelowStart()) {
+      const first = copyState(state)
+      const firstRun = settledIn(state)
+      const firstTotal = firstRun?.total ?? Number.NEGATIVE_INFINITY
+      restore(start)
+      await rerunWithoutProvisional()
+      const again = settledIn(state)
+      // (the first run, if the second did no better: requirements first, so not when the second
+      // meets one the first missed, whatever its damage)
+      if (
+        !again ||
+        (again.total < firstTotal && !(firstRun && worsened(again, firstRun)))
+      )
+        restore(first)
+      if (!notBelowStart() && !untickedAgainst(start, state).length)
+        restore(start)
     }
-    if (!notBelowStart() && !untickedAgainst(start, state).length) {
-      state.builds = copyState(start).builds
-      state.weaponIds = { ...start.weaponIds }
+    // The rounds again from the best set swaps between two members (teamSetSwaps), the better team
+    // kept (no requirement or set rule it met broken)
+    useContext(state)
+    for (const from of setSwaps
+      ? await setSwapStarts(state, roundsRun())
+      : []) {
+      const settled = copyState(state)
+      const settledKey = stateKey(settled)
+      const was = settledIn(state)
+      restore(from)
+      await rerunWithoutProvisional({
+        limit: Math.min(maxRounds, 2),
+        exchangeLimit: Math.min(maxExchanges, 1),
+        setSwap: true,
+        stopIf: () => stateKey(state) === settledKey,
+      })
+      const now = settledIn(state)
+      if (
+        !was ||
+        !now ||
+        !(now.total >= beatOf(was.total)) ||
+        worsened(was, now) ||
+        breaksSetRules(settled, state)
+      )
+        restore(settled)
     }
   }
-  // The rounds again from the best set swaps between two members (teamSetSwaps), the better team
-  // kept (no requirement or set rule it met broken)
-  useContext(state)
-  const stateKey = (s: TeamState) => JSON.stringify([s.builds, s.weaponIds])
-  for (const from of setSwaps ? await setSwapStarts(state, roundsRun()) : []) {
-    const settled = copyState(state)
-    const settledKey = stateKey(settled)
+  if (maxRounds > 0 && order.some((member) => drafts(poolOf(member)))) {
+    await drafting(settle)
+    const drafted = copyState(state)
     const was = settledIn(state)
-    state.builds = from.builds
-    state.weaponIds = from.weaponIds
-    await rerunWithoutProvisional({
-      limit: Math.min(maxRounds, 2),
-      exchangeLimit: Math.min(maxExchanges, 1),
-      setSwap: true,
-      stopIf: () => stateKey(state) === settledKey,
-    })
+    useContext(state)
+    countAnew()
+    await rerunWithoutProvisional()
+    // (each step only adds damage in its round's play, not always in the team's own replay)
     const now = settledIn(state)
     if (
-      !was ||
-      !now ||
-      !(now.total >= beatOf(was.total)) ||
-      worsened(was, now) ||
-      breaksSetRules(settled, state)
-    ) {
-      state.builds = settled.builds
-      state.weaponIds = settled.weaponIds
-    }
-  }
+      was &&
+      now &&
+      now.total < was.total &&
+      !worsened(now, was) &&
+      !breaksSetRules(state, drafted)
+    )
+      restore(drafted)
+  } else await settle()
   const finalCheckLimited =
     maxRounds > 0 &&
     (await checkFreeArtifacts(

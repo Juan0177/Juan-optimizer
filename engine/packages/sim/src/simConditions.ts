@@ -69,7 +69,7 @@ export function gcsimMember(
 
 /**
  * Whether the simulation reads this gcsim field (".xiangling.burst.ready", ".element.t0.pyro",
- * ".clorinde.bolratio"): the import writes a condition only when it reads all of its fields
+ * ".clorinde.bolratio", ".stam"): the import writes a condition only when it reads all of its fields
  */
 export function gcsimFieldRead(
   path: readonly string[],
@@ -80,6 +80,7 @@ export function gcsimFieldRead(
   if (first === 'keys') return true
   if (first === 'element') return rest.length === 2 && ELEMENTS.has(rest[1])
   if (first === 'airborne') return members.includes('Xianyun')
+  if (first === 'stam') return true
   const ck = gcsimMember(first, members)
   if (!ck) return false
   const name = rest.join('.')
@@ -146,6 +147,7 @@ export function gcsimLookup(
         const element = rest[1] as HitElement
         return ctxAt(t, live.onField).absorb([element]) === element ? 1 : 0
       }
+      if (first === 'stam') return ctxAt(t, live.onField).stamina.value
       // (gcsim: a jump under Xianyun's airborne buff leaves the player airborne until it plunges)
       if (first === 'airborne') {
         const last = current?.() ?? actions.at(-1)

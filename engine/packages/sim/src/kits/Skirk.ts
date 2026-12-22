@@ -368,6 +368,7 @@ export const kit = defineKit({
   characterKey: 'Skirk',
   element: 'cryo',
   source: `${GCSIM}/skirk`,
+  chargeFollows: 'nothing',
   meters: (ctx, s: SkirkState) => [
     {
       name: "Serpent's Subtlety",

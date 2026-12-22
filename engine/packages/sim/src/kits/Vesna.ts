@@ -260,6 +260,7 @@ export const kit = defineKit({
   element: 'anemo',
   moonsign: 1,
   source: `${KQMSIM}/vesna`,
+  dropsUnledCharge: true,
   init: (): State => ({
     end: -1,
     token: 0,
@@ -527,13 +528,6 @@ export const kit = defineKit({
         }
       }
       case 'charged': {
-        // Vesna uses KQMSim's sword-input rule: the normal string must still be open.
-        if (c.normalSequence(normals.length, 0) === 0)
-          return {
-            frames: 0,
-            failed:
-              'Vesna: Charged Attack requires a Normal Attack that leaves the combo open.',
-          }
         const armed = active(c, s)
         c.hit(31, {
           path: ['charged', 'dmg'],

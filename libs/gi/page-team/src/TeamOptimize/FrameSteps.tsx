@@ -132,9 +132,11 @@ export function FrameSteps({
     if (within(w.t)) {
       const reason = w.energy
         ? t('teamOpt.frames.energy', 'Energy')
-        : w.label.startsWith('swap ')
-          ? t('teamOpt.frames.swapBlocked', 'Swap locked')
-          : t('teamOpt.frames.readiness', 'Cooldown or resource')
+        : w.stamina
+          ? t('teamOpt.frames.stamina', 'Stamina')
+          : w.label.startsWith('swap ')
+            ? t('teamOpt.frames.swapBlocked', 'Swap locked')
+            : t('teamOpt.frames.readiness', 'Cooldown or resource')
       gaps.push({
         at: w.t,
         duration: w.frames,

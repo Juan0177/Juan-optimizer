@@ -295,4 +295,30 @@ describe('Wriothesley', () => {
       punches.length
     )
   })
+
+  it('turns a Charged Attack into a Rebuke below 60% HP: every 5 s, every 2.5 s at C1', () => {
+    const attacks = (cons: number, hp: number) =>
+      play(
+        'Wriothesley CA W1 CA W1.5 CA W3 CA W1',
+        ['Wriothesley', 'Bennett'],
+        {
+          cons: { Wriothesley: cons },
+          calculate: calc(),
+          startHp: { Wriothesley: hp },
+          kits: {
+            ...kitModels,
+            // (each Rebuke heals 30%: taken off again)
+            Bennett: probe(
+              'Bennett',
+              [30, 300].map((t) => ({ t, target: 'Wriothesley', drain: 6000 }))
+            ),
+          },
+        }
+      )
+        .hits.filter((h) => h.path[0] === 'charged')
+        .map((h) => (h.path[1] === 'rebukeDmg' ? 'Rebuke' : 'plain'))
+    expect(attacks(0, 0.5)).toEqual(['Rebuke', 'plain', 'plain', 'Rebuke'])
+    expect(attacks(1, 0.5)).toEqual(['Rebuke', 'plain', 'Rebuke', 'Rebuke'])
+    expect(attacks(1, 1)[0]).toBe('plain')
+  })
 })
