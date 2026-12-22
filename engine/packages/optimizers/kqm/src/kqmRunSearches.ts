@@ -97,7 +97,7 @@ export function createKqmRunSearches(
     kqm,
     optimized,
     replay,
-    rotationTimeNow,
+    exactTimeNow,
     standardOf,
   } = runSettings
   const {
@@ -494,11 +494,10 @@ export function createKqmRunSearches(
       const { arts, weapons } = gearOf(withWeapon, ck)
       // (a candidate played longer or shorter than the play now: its damage counted over the play
       // now's length, so that problems of both compare as damage per second)
-      const now = rotationTimeNow()
+      const now = exactTimeNow()
+      const time = candidate?.exactTime ?? candidate?.rotationTime
       const objectiveScale =
-        candidate?.rotationTime && now && candidate.rotationTime !== now
-          ? now / candidate.rotationTime
-          : undefined
+        time && now && time !== now ? now / time : undefined
       const problemSettings = {
         ...(objectiveScale !== undefined && { objectiveScale }),
         dyn: ck,

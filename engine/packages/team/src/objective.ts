@@ -20,7 +20,7 @@ import type { BuffContext, CharacterOverride, TeamDataOverrides } from './data'
 import { excludedKey, statesKey } from './data'
 import type { BonusStats, BuffRef } from './members'
 import { teamOptMembers } from './members'
-import type { TeamSource } from './teamSources'
+import type { RotationVariables, TeamSource } from './teamSources'
 import {
   contextSource,
   reactionAttackNode,
@@ -54,9 +54,9 @@ export interface TeamRotationNodes {
 
 /**
  * The team's rotation damage, attack by attack, and every member's stat constraints, as nodes.
- * With `dyn`, that member's artifact stats are variables (`dyn` reads, as in the optimizer) and
- * everything else is folded in; without, every node is a constant: the rotation's damage with
- * the given builds.
+ * With `dyn`, that member's artifact stats are variables (`dyn` reads, as in the optimizer; a list
+ * of members': by `member|stat`) and everything else is folded in; without, every node is a
+ * constant: the rotation's damage with the given builds.
  *
  * Each hit is computed with whoever is on the field during it as the active character (the
  * attack's `onField`, else `onField`, else the first member, as in the app), and with the
@@ -91,7 +91,7 @@ export const teamRotationEngine: {
 } = { shared: true, fallbacks: 0 }
 
 export interface TeamRotationSettings {
-  dyn?: CharacterKey
+  dyn?: RotationVariables
   /** Builds of the members (missing: their loadout's) */
   arts: Partial<Record<CharacterKey, ICachedArtifact[] | Data>>
   attacks: TeamOpt['attacks']
@@ -154,7 +154,8 @@ function rotationNodes(
   const defaultActive =
     onField && memberKeys.includes(onField) ? onField : memberKeys[0]
   if (!defaultActive) return undefined
-  if (dyn && !memberKeys.includes(dyn)) return undefined
+  const variable = typeof dyn === 'string' ? [dyn] : (dyn ?? [])
+  if (variable.some((key) => !memberKeys.includes(key))) return undefined
 
   type Item = {
     characterKey: CharacterKey
@@ -213,7 +214,10 @@ function rotationNodes(
     })
 
   const overrides: TeamDataOverrides = {
-    arts: dyn ? { ...arts, [dyn]: [] } : arts,
+    arts: {
+      ...arts,
+      ...Object.fromEntries(variable.map((key) => [key, []])),
+    },
     mainStatAssumptionLevel,
     weapons,
     extraConditionals: withRules(
@@ -274,7 +278,7 @@ function rotationNodes(
       const view = source.group(group, active)
       if (!view) continue
       const uiData = view.team
-      if (dyn && !uiData[dyn]?.target.data[0]) return undefined
+      if (variable.some((key) => !uiData[key]?.target.data[0])) return undefined
       // Every member's hits and requirements are folded together, each in its own data: the
       // teammates' parts they share (buffs, auras) are folded once, not once per member
       const batch: { node: NumNode; add: (node: OptNode) => void }[] = []

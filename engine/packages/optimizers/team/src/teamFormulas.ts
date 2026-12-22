@@ -1,0 +1,206 @@
+import type { TeamRotationNodes } from '@genshin-optimizer/engine/team'
+import { constValue } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
+import type { OptNode } from '@genshin-optimizer/gi/wr'
+import {
+  assignReads,
+  constant,
+  mapFormulas,
+  mergeTerms,
+  optimize,
+  optimizeFolded,
+  precompute,
+  prod,
+  sum,
+} from '@genshin-optimizer/gi/wr'
+import { evaluateTeamNodes, teamOptArtValues } from './evaluate'
+import type { TeamOptEvaluation, TeamOptSolveInput } from './solveTypes'
+
+/** The team's damage as a function of one member's artifacts, with the requirements it can move */
+export interface MemberProblem extends Pick<TeamOptSolveInput, 'objective'> {
+  constraints: {
+    characterKey: CharacterKey
+    value: OptNode
+    min: number
+    path: string[]
+  }[]
+  /** The other members whose (fixed) builds do not meet theirs */
+  unmetOthers: Set<CharacterKey>
+}
+
+type TeamArtifacts = Partial<Record<CharacterKey, readonly ICachedArtifact[]>>
+
+const keepVariables = ({ path: [p] }: { path: readonly string[] }) =>
+  p !== 'dyn'
+
+/** The rotation's damage, over a play `scale` times as short */
+export function damageNode(
+  { terms }: Pick<TeamRotationNodes, 'terms'>,
+  scale: number
+): OptNode {
+  const damage = terms.length ? sum(...terms.map((t) => t.node)) : constant(0)
+  return optimize(
+    [scale === 1 ? damage : prod(scale, damage)],
+    {},
+    keepVariables
+  )[0]
+}
+
+export function memberProblem(
+  characterKey: CharacterKey,
+  objective: OptNode,
+  constraints: TeamRotationNodes['constraints']
+): MemberProblem {
+  return {
+    objective,
+    // constraints its build can't move: nothing to optimize (a teammate's keeps its owner)
+    constraints: constraints
+      .filter(({ value }) => value.operation !== 'const')
+      .map(({ characterKey, value, min, path }) => ({
+        characterKey,
+        value,
+        min,
+        path,
+      })),
+    unmetOthers: new Set(
+      constraints
+        .filter(
+          (c) =>
+            c.characterKey !== characterKey &&
+            c.value.operation === 'const' &&
+            !(constValue(c.value) >= c.min)
+        )
+        .map((c) => c.characterKey)
+    ),
+  }
+}
+
+/**
+ * The team's formulas in one play with one set of weapons, `members`' artifacts all variables
+ * (`nodes`: `teamRotationNodes` with `dyn: members`): any builds' damage and any member's problem
+ * follow from the builds' stats, without calculating the team again.
+ */
+export function createTeamFormulas({
+  database,
+  teamId,
+  attacks,
+  nodes,
+  scale,
+  mainStatAssumptionLevel,
+}: {
+  database: ArtCharDatabase
+  teamId: string
+  attacks: TeamOpt['attacks']
+  nodes: TeamRotationNodes
+  scale: number
+  mainStatAssumptionLevel: number
+}) {
+  const requirements = nodes.constraints.map((c) => c.value)
+  const outputs = [...nodes.terms.map((t) => t.node), ...requirements]
+  let compute: ReturnType<typeof precompute<1>> | undefined
+  let whole: OptNode[] | undefined
+  /** By member: the formulas with its variables as the solver reads them, and where the others' are */
+  const own = new Map<
+    CharacterKey,
+    { formulas: OptNode[]; holds: WeakMap<OptNode, boolean> }
+  >()
+  const ownOf = (characterKey: CharacterKey) => {
+    let found = own.get(characterKey)
+    if (!found) {
+      whole ??= mergeTerms([damageNode(nodes, scale), ...requirements])
+      const prefix = `${characterKey}|`
+      found = {
+        formulas: mapFormulas(
+          whole,
+          (n) => n,
+          (n) =>
+            n.operation === 'read' && n.path[1].startsWith(prefix)
+              ? { ...n, path: ['dyn', n.path[1].slice(prefix.length)] }
+              : n
+        ),
+        holds: new WeakMap(),
+      }
+      own.set(characterKey, found)
+    }
+    return found
+  }
+  const statsOf = (arts: TeamArtifacts) => {
+    const stats: Record<string, number> = {}
+    for (const [member, pieces] of Object.entries(arts))
+      for (const piece of pieces ?? [])
+        for (const [stat, value] of Object.entries(
+          teamOptArtValues(piece, mainStatAssumptionLevel)
+        )) {
+          const key = `${member}|${stat}`
+          stats[key] = (stats[key] ?? 0) + value
+        }
+    return stats
+  }
+  return {
+    /** The rotation's damage with these builds, not scaled */
+    evaluate(arts: TeamArtifacts): TeamOptEvaluation {
+      compute ??= precompute(outputs, {}, (read) => read.path[1], 1)
+      const values = compute([{ values: statsOf(arts) }])
+      const byNode = new Map(outputs.map((node, i) => [node, values[i]]))
+      return evaluateTeamNodes(
+        database,
+        teamId,
+        attacks,
+        nodes,
+        (node) => byNode.get(node)!
+      )
+    },
+    /** `characterKey`'s problem around the others' builds */
+    problem(arts: TeamArtifacts, characterKey: CharacterKey): MemberProblem {
+      const { formulas, holds } = ownOf(characterKey)
+      const stats = statsOf({ ...arts, [characterKey]: [] })
+      const [damage, ...values] = optimizeFolded(
+        assignReads(
+          formulas,
+          ({ path: [, key] }) =>
+            key.includes('|') ? (stats[key] ?? 0) : undefined,
+          holds
+        )
+      )
+      return memberProblem(
+        characterKey,
+        damage,
+        nodes.constraints.map((c, i) => ({ ...c, value: values[i] }))
+      )
+    },
+  }
+}
+
+export type TeamFormulas = ReturnType<typeof createTeamFormulas>
+
+/** Plays whose formulas are kept: a run goes back and forth between a few sets of weapons */
+const PLAYS_KEPT = 4
+
+/**
+ * The team's formulas by play. Building them takes about as long as two direct calculations, so
+ * unless one play serves the whole run (`onePlay`), a play's are built when it is asked for again:
+ * many of a weapon search's plays never are.
+ */
+export function createFormulaCache(onePlay: boolean) {
+  const asked = new Set<string>()
+  const kept = new Map<string, TeamFormulas | undefined>()
+  return (
+    play: string,
+    build: () => TeamFormulas | undefined
+  ): TeamFormulas | undefined => {
+    if (!onePlay && !asked.has(play)) {
+      asked.add(play)
+      return undefined
+    }
+    const found = kept.has(play) ? kept.get(play) : build()
+    kept.delete(play)
+    kept.set(play, found)
+    if (kept.size > PLAYS_KEPT) kept.delete(kept.keys().next().value!)
+    return found
+  }
+}
