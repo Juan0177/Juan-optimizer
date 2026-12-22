@@ -403,7 +403,7 @@ export function RunDialog({
               <FieldLabel
                 tip={t(
                   'teamOpt.run.searchTip',
-                  'Quick tries only the builds and weapons an estimate puts near the best: much faster, and it rarely misses the best build (by a little when it does). Full searches every artifact and every weapon.'
+                  'Both search every artifact. Quick tries only the weapons an estimate puts near the best: faster, and it rarely misses the best build (by a little when it does). Full tries every weapon.'
                 )}
               >
                 {t('teamOpt.kqm.search', 'Search')}

@@ -2,13 +2,11 @@ import { notEmpty } from '@genshin-optimizer/common/util'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
-import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { yieldBetweenSteps } from './pageTurns'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptShortfall,
   TeamOptSolveInput,
-  TeamOptSolver,
   TeamOptStep,
 } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
@@ -18,7 +16,7 @@ import { beatOf, copyState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 /**
- * Quick searches a weapon carefully when its draft comes within this share of the best weapon's
+ * Quick searches a weapon when its draft comes within this share of the best weapon's
  * (`teamOptDrafts`: a draft is seldom off, by a third of this at most in what was measured)
  */
 const SCREEN_SHARE = 0.009
@@ -33,7 +31,6 @@ export function createTeamRounds(
     maxExchanges,
     maxRounds,
     onStep,
-    parallelWeaponSolves,
     skipProvisional,
     teamOpt,
     weaponFilter,
@@ -43,9 +40,6 @@ export function createTeamRounds(
     maxExchanges: NonNullable<OptimizeTeamRequest['maxExchanges']>
     maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
     onStep: OptimizeTeamRequest['onStep']
-    parallelWeaponSolves: NonNullable<
-      OptimizeTeamRequest['parallelWeaponSolves']
-    >
     skipProvisional: OptimizeTeamRequest['skipProvisional']
     teamOpt: OptimizeTeamRequest['teamOpt']
     weaponFilter: OptimizeTeamRequest['weaponFilter']
@@ -414,8 +408,8 @@ export function createTeamRounds(
           if (repaired && breaksSetRules(state, next)) return undefined
           return { next, total: evaluation.total, repaired }
         }
-        // Quick: only the weapons whose draft comes close to the best one's are searched carefully
-        // (its own always is, and one that repairs a teammate's requirement)
+        // Quick: only the weapons whose draft comes close to the best one's are searched (its own
+        // always is, and one that repairs a teammate's requirement)
         if (
           !teamOpt.fullSearch &&
           !isDrafting() &&
@@ -453,27 +447,6 @@ export function createTeamRounds(
               )
                 plans[w] = undefined
         }
-        // The next weapons solved on their own start early, above the floor known then: a floor
-        // only prunes, so each finds what it would have found later, and is then held to the
-        // floor reached by its turn (as when solved one after another). Scan past screened-out
-        // weapons so Quick mode actually keeps `parallel` solves overlapped.
-        const parallel =
-          optimizerGpuSupported() && !isDrafting() ? parallelWeaponSolves : 1
-        const early = new Map<number, ReturnType<TeamOptSolver>>()
-        const startEarly = (from: number) => {
-          for (
-            let j = from + 1;
-            j < candidates.length && early.size < parallel - 1;
-            j++
-          ) {
-            const p = plans[j]
-            if (!p || p.affected.length || early.has(j)) continue
-            const solving = solve(inputFor(p.problem, beatOf(floor)))
-            // (a run cancelled meanwhile stops it: nobody waits for it then)
-            solving.catch(() => {})
-            early.set(j, solving)
-          }
-        }
         // (progress counts the weapons searched)
         const searched = plans.filter(notEmpty).length
         let searching = 0
@@ -508,19 +481,13 @@ export function createTeamRounds(
             continue
           }
           if (bestRepairCount) continue
-          const current = early.get(w) ?? solve(inputFor(p.problem, beat))
-          early.delete(w)
-          startEarly(w)
-          const result = await current
+          const result = await solve(inputFor(p.problem, beat))
           if (isCancelled()) throw new TeamOptCancelled()
           if (result && result.value >= beat) {
             best = { ...result, weaponId: weapon.id }
             floor = Math.max(floor, result.value)
           }
         }
-        // (solves started early for weapons a repair then left out: done before the next member's,
-        // which would wait behind them for the GPU)
-        await Promise.allSettled(early.values())
         if (isCancelled()) throw new TeamOptCancelled()
         // (no build reaches its minimums, whatever the weapon: it keeps what it has; a repair may
         // free the pieces that do, else the run stops below them)

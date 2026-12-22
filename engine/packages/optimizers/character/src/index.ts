@@ -38,6 +38,7 @@ export {
   yieldTask,
 } from './GOSolver/index.js'
 export type {
+  KqmFormulaIR,
   KqmMains,
   KqmMainValues,
   KqmPiece,
@@ -77,6 +78,7 @@ export {
   kqmCustomTier,
   kqmFormulaIR,
   kqmFourStarPieces,
+  kqmOperations,
   kqmOwnOf,
   kqmParallelism,
   kqmProblem,

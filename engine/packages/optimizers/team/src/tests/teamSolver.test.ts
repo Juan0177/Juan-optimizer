@@ -3,6 +3,7 @@ import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { dynRead } from '@genshin-optimizer/gi/wr'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as fast from '../fastSearch'
+import * as proof from '../proof'
 import { clearTeamOptSolveMemo } from '../solveMemo'
 import type { TeamOptSolveInput } from '../solveTypes'
 import { createTeamSolver } from '../teamSolver'
@@ -37,6 +38,22 @@ const exactBest = { value: 101, artifactIds: ids }
 const solveRaw = vi.fn(async ({ constraints }: TeamOptSolveInput) =>
   constraints.every(({ min }) => exactBest.value >= min) ? exactBest : undefined
 )
+/** What the proof says: a build is the best, none is (`null`), or nothing */
+const proving = (value: number | null | undefined) =>
+  vi.spyOn(proof, 'provenBest').mockImplementation(async ({ arts }) =>
+    value === undefined
+      ? undefined
+      : {
+          best:
+            value === null
+              ? undefined
+              : {
+                  arts: arts.filter((a) => ids.includes(a.id)),
+                  value,
+                  feasible: true,
+                },
+        }
+  )
 /** What the fast search finds: a draft, and when it looks carefully */
 const drafted = (value: number, feasible = true, careful = value) =>
   vi
@@ -52,10 +69,63 @@ beforeEach(() => {
   vi.clearAllMocks()
   clearTeamOptSolveMemo()
   drafted(100)
+  proving(undefined)
 })
 afterEach(() => {
   vi.restoreAllMocks()
   clearTeamOptSolveMemo()
+})
+
+it.each([
+  { name: 'Quick', quick: true },
+  { name: 'Full', quick: false },
+])('answers with what is proven, for $name too', async ({ quick }) => {
+  proving(100.7)
+  const { solve, drafting } = createTeamSolver(solveRaw, quick)
+  // (not while drafting)
+  await drafting(async () => expect((await solve(input()))?.value).toBe(100))
+  expect(await solve(input())).toEqual({ value: 100.7, artifactIds: ids })
+  // (remembered, for either search and for drafts, and for what it has to beat)
+  expect((await solve(input(100.7), true))?.value).toBe(100.7)
+  expect((await solve(input(100.7), false))?.value).toBe(100.7)
+  expect(await solve(input(100.8))).toBeUndefined()
+  await drafting(async () => expect((await solve(input()))?.value).toBe(100.7))
+  expect(proof.provenBest).toHaveBeenCalledOnce()
+  // (a small pool's best is proven as well)
+  expect((await solve(input(undefined, 3)))?.value).toBe(100.7)
+  expect(solveRaw).not.toHaveBeenCalled()
+})
+
+it('takes the word of a proof that no build is good enough, down to where it looked', async () => {
+  proving(null)
+  const { solve } = createTeamSolver(solveRaw, false)
+  expect(await solve(input(120))).toBeUndefined()
+  expect(await solve(input(130))).toBeUndefined()
+  expect(proof.provenBest).toHaveBeenCalledOnce()
+  proving(110)
+  expect((await solve(input(105)))?.value).toBe(110)
+  expect(solveRaw).not.toHaveBeenCalled()
+})
+
+it('sweeps above the best build known when nothing is proven', async () => {
+  const { solve } = createTeamSolver(solveRaw, false)
+  const above = () =>
+    vi
+      .mocked(solveRaw)
+      .mock.lastCall![0].constraints.map(({ min }) => min)
+      .at(0)
+  expect((await solve(input()))?.value).toBe(101)
+  expect(above()).toBeCloseTo(100, 6)
+  // (nothing above it: it is the best)
+  clearTeamOptSolveMemo()
+  drafted(102)
+  expect(await solve(input())).toEqual({ value: 102, artifactIds: ids })
+  expect(above()).toBeCloseTo(102, 6)
+  clearTeamOptSolveMemo()
+  drafted(100, false)
+  expect((await solve(input(90)))?.value).toBe(101)
+  expect(above()).toBe(90)
+  expect(solveRaw).toHaveBeenCalledTimes(3)
 })
 
 it('answers with drafts only while drafting, and only for large pools', async () => {
@@ -74,12 +144,18 @@ it('answers with drafts only while drafting, and only for large pools', async ()
   expect(solveRaw).toHaveBeenCalledTimes(2)
 })
 
-it('looks carefully for Quick, and searches exactly only small pools', async () => {
+it('looks carefully for Quick where the proof gives up, and sweeps only small pools', async () => {
   drafted(100, true, 100.5)
   const { solve, drafting } = createTeamSolver(solveRaw, true)
   await drafting(async () => expect((await solve(input()))?.value).toBe(100))
   expect((await solve(input()))?.value).toBe(100.5)
+  // (the proof starts from the draft)
   expect(fast.fastSearch).toHaveBeenCalledTimes(2)
+  expect(vi.mocked(proof.provenBest).mock.lastCall![2]).toEqual({
+    arts: ids.map((id) => expect.objectContaining({ id })),
+    value: 100,
+    feasible: true,
+  })
   // (remembered, for what it has to beat too)
   expect((await solve(input(100.5)))?.value).toBe(100.5)
   expect(await solve(input(100.6))).toBeUndefined()

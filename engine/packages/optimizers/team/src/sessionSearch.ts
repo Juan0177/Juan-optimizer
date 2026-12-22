@@ -3,7 +3,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
-import { optimizerGpuSupported, yieldTask } from '@genshin-optimizer/gi/solver'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { fastSearch } from './fastSearch'
@@ -45,13 +45,11 @@ export function createSessionSearch(
   {
     database,
     found,
-    parallelWeaponSolves,
     solve: solveRaw,
     teamOpt,
   }: {
     database: SessionRequest['database']
     found: SessionRequest['found']
-    parallelWeaponSolves: SessionRequest['parallelWeaponSolves']
     solve: SessionRequest['solve']
     teamOpt: SessionRequest['teamOpt']
   }
@@ -537,24 +535,10 @@ export function createSessionSearch(
       return option
     }
     const weapons: TeamOptOption[] = []
-    const plainWeapons: ICachedWeapon[] = []
-    const erWeapons: ICachedWeapon[] = []
-    for (const w of weaponCandidates)
-      (changesTeamEr(w) ? erWeapons : plainWeapons).push(w)
-    const rankConcurrency = optimizerGpuSupported()
-      ? Math.max(1, parallelWeaponSolves)
-      : 1
-    for (let i = 0; i < plainWeapons.length; i += rankConcurrency) {
+    for (const w of weaponCandidates) {
       await breathe()
       if (cancelled()) return undefined
-      const batch = plainWeapons.slice(i, i + rankConcurrency)
-      const opts = await Promise.all(batch.map((w) => rankWeapon(w, false)))
-      for (const option of opts) if (option) weapons.push(option)
-    }
-    for (const w of erWeapons) {
-      await breathe()
-      if (cancelled()) return undefined
-      const option = await rankWeapon(w, true)
+      const option = await rankWeapon(w, changesTeamEr(w))
       if (option) weapons.push(option)
     }
     if (cancelled()) return undefined

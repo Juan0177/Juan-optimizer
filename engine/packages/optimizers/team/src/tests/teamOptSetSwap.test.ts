@@ -29,6 +29,7 @@ import { precompute } from '@genshin-optimizer/gi/wr'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
 import * as fast from '../fastSearch'
+import * as proof from '../proof'
 import { teamOptDrafts } from '../searchSizes'
 import { meetsSetRules } from '../setRules'
 import { clearTeamOptSolveMemo } from '../solveMemo'
@@ -257,6 +258,7 @@ describe('a team settled on drafts first', () => {
         careful
       )
     )
+    vi.spyOn(proof, 'provenBest')
   })
   afterEach(() => {
     vi.restoreAllMocks()
@@ -277,10 +279,9 @@ describe('a team settled on drafts first', () => {
     const drafted = await run(ayaka, shenhe, (s) => steps.push(s), fullSearch, {
       solve,
     })
-    // (each member's step, then its exchange with the other: exact ones for Full)
-    const careful = vi.mocked(fast.fastSearch).mock.calls.filter((c) => c[2])
-    expect(searches).toBe(fullSearch ? 4 : 0)
-    expect(careful).toHaveLength(fullSearch ? 0 : 4)
+    // (each member's step, then its exchange with the other: proven, with nothing left to sweep)
+    expect(proof.provenBest).toHaveBeenCalledTimes(4)
+    expect(searches).toBe(0)
     expect(drafted.piecesOf(ayaka, gladiators)).toBeGreaterThanOrEqual(4)
     expect(drafted.piecesOf(shenhe, noblesse)).toBeGreaterThanOrEqual(4)
     // The drafts' steps come first; the rounds are counted from 1 after them
@@ -327,6 +328,24 @@ describe('a team settled on drafts first', () => {
       },
     })
     expect(result.builds[ayaka]?.circlet).toBe(better)
+  }, 120_000)
+
+  it('proves nothing again in a second run of the same team, until a piece changes', async () => {
+    const proofsOf = async (prepare?: (database: ArtCharDatabase) => void) => {
+      vi.mocked(proof.provenBest).mockClear()
+      const { result } = await run(ayaka, shenhe, undefined, true, { prepare })
+      return { result, proofs: vi.mocked(proof.provenBest).mock.calls.length }
+    }
+    const first = await proofsOf()
+    expect(first.proofs).toBeGreaterThan(0)
+    const again = await proofsOf()
+    expect(again.proofs).toBe(0)
+    expect(again.result.builds).toEqual(first.result.builds)
+    expect(again.result.after.total).toBe(first.result.after.total)
+    const changed = await proofsOf((database) =>
+      database.arts.set(database.arts.keys[0], { substats: [substats[0]] })
+    )
+    expect(changed.proofs).toBeGreaterThan(0)
   }, 120_000)
 
   it('stops while drafting when the run is cancelled', async () => {

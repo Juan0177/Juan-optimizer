@@ -686,7 +686,6 @@ export async function runTeamOpt(
     rotationKey: rotation?.key,
     attackStates,
     rankingBonusStats,
-    parallelWeaponSolves: lowImpact ? 1 : Math.max(1, Math.min(3, maxWorkers)),
     solve: teamOptSolver(status, maxWorkers, onSolver, {
       responsive: true,
       lowImpact,

@@ -2,7 +2,6 @@ import { notEmpty } from '@genshin-optimizer/common/util'
 import { artifactData } from '@genshin-optimizer/engine/formulas'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
-import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { fourPieceSet, wearableSets, withOnlySet } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import { TeamOptCancelled } from './solveTypes'
@@ -32,7 +31,6 @@ export function createSetSwapStarts(
     isCancelled,
     maxRounds,
     onStep,
-    parallelWeaponSolves,
     teamOpt,
   }: {
     assign: (s: TeamState, member: TeamOptMember, artifactIds: string[]) => void
@@ -40,9 +38,6 @@ export function createSetSwapStarts(
     isCancelled: NonNullable<OptimizeTeamRequest['isCancelled']>
     maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
     onStep: OptimizeTeamRequest['onStep']
-    parallelWeaponSolves: NonNullable<
-      OptimizeTeamRequest['parallelWeaponSolves']
-    >
     teamOpt: OptimizeTeamRequest['teamOpt']
   }
 ) {
@@ -146,21 +141,8 @@ export function createSetSwapStarts(
       order.filter((b) => b !== a).map((b) => [i + 1, a, b] as const)
     )
     const bySig = new Map<string, { state: TeamState; total: number }>()
-    const parallel =
-      optimizerGpuSupported() && !isDrafting() ? parallelWeaponSolves : 1
-    // (kept in the pairs' order, whichever is found first: a tie goes the same way every run)
-    const found: Awaited<ReturnType<typeof probe>>[] = pairs.map(
-      () => undefined
-    )
-    let next = 0
-    const work = async () => {
-      while (next < pairs.length) {
-        const i = next++
-        found[i] = await probe(...pairs[i])
-      }
-    }
-    await Promise.all(Array.from({ length: Math.max(1, parallel) }, work))
-    for (const start of found) {
+    for (const pair of pairs) {
+      const start = await probe(...pair)
       if (!start || !(start.total >= now - Math.abs(now) * STARTS_WITHIN))
         continue
       const sig = setSig(start.state)

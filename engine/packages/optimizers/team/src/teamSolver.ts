@@ -1,6 +1,8 @@
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { fastSearch } from './fastSearch'
+import { provenBest } from './proof'
+import type { SearchProblem, SeedBuild } from './searchProblem'
 import { answerOf } from './searchProblem'
 import {
   QUICK_FROM_BUILDS,
@@ -17,7 +19,7 @@ import {
   solveKey,
   solveMemo,
 } from './solveMemo'
-import { narrowed, searchProblemOf, seeded } from './solvePrepare'
+import { aboveSeed, narrowed, searchProblemOf } from './solvePrepare'
 import type { TeamOptSolveInput, TeamOptSolver } from './solveTypes'
 import { buildsOf } from './teamState'
 
@@ -30,8 +32,9 @@ function knownAbove(entry: ReturnType<SolveMemo['get']>, floor: number) {
 }
 
 /**
- * A run's searches of one member's builds: exact (`solveRaw`), or with many builds the fast
- * search's answer, a careful one for Quick and a quick look while `drafting`
+ * A run's searches of one member's builds: the best one, proven (`provenBest`), or while `drafting`
+ * the fast search's answer when there are many. Where the proof gives up: every build swept
+ * (`solveRaw`), or for Quick a careful fast search.
  */
 export function createTeamSolver(solveRaw: TeamOptSolver, quickRun: boolean) {
   let isDrafting = false
@@ -72,10 +75,26 @@ export function createTeamSolver(solveRaw: TeamOptSolver, quickRun: boolean) {
     return best && best.value >= wanted ? best : undefined
   }
 
+  /** A good build for a proof to start from: the draft already known, or a new one */
+  const startOf = async (
+    key: string,
+    problem: SearchProblem,
+    floor: number
+  ): Promise<SeedBuild | undefined> => {
+    const drafted = draftMemo.get(key)?.best
+    if (!drafted) return fastSearch(problem, floor)
+    const byId = new Map(problem.arts.map((art) => [art.id, art]))
+    return {
+      arts: drafted.artifactIds.map((id) => byId.get(id)!),
+      value: drafted.value,
+      feasible: true,
+    }
+  }
+
   /**
-   * Quick's answer: the careful fast search's best build at or above `floor` (`null`: none), never
-   * below a draft already known. `undefined` when it has no damage to follow, or saw no build at
-   * all that meets the requirements: the exact search has the last word then.
+   * Quick's answer without a proof: the careful fast search's best build at or above `floor`
+   * (`null`: none), never below a draft already known. `undefined` when it has no damage to follow,
+   * or saw no build at all that meets the requirements: the exact search has the last word then.
    */
   const careful = async (
     input: TeamOptSolveInput,
@@ -97,16 +116,16 @@ export function createTeamSolver(solveRaw: TeamOptSolver, quickRun: boolean) {
     input: TeamOptSolveInput,
     quick = quickRun
   ): Promise<Answer> => {
-    const gpu = optimizerGpuSupported()
-    const space = buildsOf(input.arts)
     // several builds: not in the memo (it keeps a problem's top 1)
     if ((input.topN ?? 1) > 1) {
-      const limit = gpu
+      const limit = optimizerGpuSupported()
         ? input.background
           ? QUICK_FROM_BUILDS_BG
           : QUICK_FROM_BUILDS
         : QUICK_FROM_BUILDS_CPU
-      return solveRaw(quick && space > limit ? await narrowed(input) : input)
+      return solveRaw(
+        quick && buildsOf(input.arts) > limit ? await narrowed(input) : input
+      )
     }
     // the same problem solved before (this run or an earlier one): its answer is known.
     // An exact (full) memo entry is also valid for a quick lookup.
@@ -122,16 +141,21 @@ export function createTeamSolver(solveRaw: TeamOptSolver, quickRun: boolean) {
       remember(solveMemo, k, best ? { best } : { below }, SOLVE_MEMO_SIZE)
       return best ?? undefined
     }
+    const problem = searchProblemOf(input)
+    const start = await startOf(key, problem, floor)
+    const proven = await provenBest(problem, floor, start)
+    if (proven) return keep(key, proven.best ? answerOf(proven.best) : null)
     if (quick && drafts(input.arts)) {
-      const near = await careful(input, key, floor)
-      if (near !== undefined) return keep(quickKey, near)
+      const best = await careful(input, key, floor)
+      if (best !== undefined) return keep(quickKey, best)
     }
-    const { seed, above } = await seeded(input, floor, gpu ? space : 0)
-    // the solver picks CPU or GPU itself: measured on Apple Silicon, starting members on the
-    // CPU's branch and bound was slower than the GPU's sweep, even where the floor pruned it well
-    const found = await solveRaw(above)
+    // Every build is swept. The solver picks CPU or GPU itself: measured on Apple Silicon, starting
+    // members on the CPU's branch and bound was slower than the GPU's sweep, even where the floor
+    // pruned it well
+    const seed = start?.feasible && start.value >= floor ? start : undefined
+    const found = await solveRaw(seed ? aboveSeed(input, floor, seed) : input)
     // (nothing above the seed's floor: the seed is the best, as its value was computed apart)
-    return keep(key, found ?? seed)
+    return keep(key, found ?? (seed ? answerOf(seed) : null))
   }
 
   const solve = (input: TeamOptSolveInput, quick?: boolean): Promise<Answer> =>

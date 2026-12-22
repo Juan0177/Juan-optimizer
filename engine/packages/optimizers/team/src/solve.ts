@@ -48,12 +48,6 @@ import type { TeamGearContext, TeamState } from './teamState'
 import { beatOf, copyState, MIN_GAIN, teamOptPool } from './teamState'
 import { createTeamSteps } from './teamSteps'
 
-/**
- * A member's weapons solved at once, on the GPU: each solve mostly waits (its worker preparing the
- * problem, the browser compiling its shader), so the next ones overlap that instead of queuing
- */
-const PARALLEL_SOLVES = 3
-
 export interface OptimizeTeamRequest {
   database: ArtCharDatabase
   teamId: string
@@ -63,8 +57,6 @@ export interface OptimizeTeamRequest {
   onStep?: (step: TeamOptStep) => void | Promise<void>
   isCancelled?: () => boolean
   maxRounds?: number
-  /** Limit concurrent GPU searches for different weapons. */
-  parallelWeaponSolves?: number
   /** Team builds to find (the best, and `builds` − 1 alternatives) */
   builds?: number
   /**
@@ -154,7 +146,6 @@ export async function optimizeTeam({
   onStep: reportStep,
   isCancelled = () => false,
   maxRounds = 4,
-  parallelWeaponSolves = PARALLEL_SOLVES,
   builds = 1,
   attackStates,
   rankingBonusStats,
@@ -241,7 +232,6 @@ export async function optimizeTeam({
     maxExchanges,
     maxRounds,
     onStep,
-    parallelWeaponSolves,
     skipProvisional,
     teamOpt,
     weaponFilter,
@@ -254,7 +244,6 @@ export async function optimizeTeam({
     isCancelled,
     maxRounds,
     onStep,
-    parallelWeaponSolves,
     teamOpt,
   })
   const { emptySlots, setRuleShortfalls } = createRunFailures(setup, {
@@ -707,7 +696,6 @@ export async function optimizeTeam({
       played,
       database,
       isCancelled,
-      parallelWeaponSolves,
       rotationForWeapons,
       teamOpt,
       solve: solveRaw,
