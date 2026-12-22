@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.111.0",
+    "date": "2026-12-23",
+    "improved": [
+      "Team optimize now also looks at the whole team's artifacts together, not only one member at a time, and can find better teams when several members have to change at once.",
+      "Team optimize has one search: it tries every weapon and artifact you allow and is nearly as fast as Quick was, so there is no Quick or Full to choose any more. KQM keeps its own choice."
+    ]
+  },
+  {
     "version": "1.110.1",
     "date": "2026-12-23",
     "fixed": [

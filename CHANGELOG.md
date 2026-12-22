@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.111.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.111.0) (2026-12-23)
+
+### Improved
+
+- Team optimize now also looks at the whole team's artifacts together, not only one member at a time, and can find better teams when several members have to change at once.
+- Team optimize has one search: it tries every weapon and artifact you allow and is nearly as fast as Quick was, so there is no Quick or Full to choose any more. KQM keeps its own choice.
+
 ## [v1.110.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.110.1) (2026-12-23)
 
 ### Fixed
