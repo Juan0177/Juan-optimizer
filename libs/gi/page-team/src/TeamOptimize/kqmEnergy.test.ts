@@ -1,6 +1,17 @@
-import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import type {
+  TeamEnergyCritHit,
+  TeamEnergyTrace,
+} from '@genshin-optimizer/gi/db'
+import {
+  ArtCharDatabase,
+  defaultTeamOptKqm,
+  initTeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { kqmEnergyUpdate } from './kqmEnergy'
+import { settingsJson } from './settingsJson'
 
 /**
  * A user request: Automatic and Manual ER are a choice. Manual, chosen, stays Manual: a rotation
@@ -66,8 +77,8 @@ describe('KQM ER: nothing written while the rotation’s energy is worked out', 
  * The same settings with their keys in another order (computed: a trace's `repeat` last; saved:
  * in the schema's order) are the same settings: nothing is written again
  */
-describe('KQM ER: the same settings in another key order', () => {
-  it('writes nothing', () => {
+describe('KQM ER: the same settings, as computed and as saved', () => {
+  it('writes nothing for keys in another order', () => {
     const teamOpt = {
       ...initTeamOpt(),
       rotationTime: 20,
@@ -96,5 +107,46 @@ describe('KQM ER: the same settings in another key order', () => {
         ready: false,
       })
     ).toBeUndefined()
+  })
+
+  // (each run started by saving the team again, and drawing its whole page)
+  it('is the same text for a calculator read back, without what is never saved', () => {
+    const trace: TeamEnergyTrace = {
+      members: ['Bennett'],
+      frames: 1200,
+      repeat: true,
+      active: [{ frame: 0, character: 'Bennett' }],
+      events: [
+        { kind: 'favonius', frame: 60, character: 'Bennett', crit: 'one' },
+      ],
+    }
+    const calculator = {
+      ...defaultEnergyCalculator(['Bennett'], 20, 'Bennett', {}),
+      timeline: { rotation: trace },
+    }
+    const context = (key: string): TeamEnergyCritHit => ({
+      key,
+      characterKey: 'Bennett',
+      attack: { path: ['skill', 'press'], hits: 1, hitMode: 'avgHit' },
+    })
+    const worked = (key: string) => ({
+      ...calculator,
+      timeline: {
+        rotation: {
+          ...trace,
+          events: trace.events.map((e) => ({ ...e, crit: key })),
+          critHits: [context(key)],
+        },
+      },
+    })
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const teamId = database.teams.new({
+      teamOpt: { ...initTeamOpt(), energyCalculator: worked('one') },
+    })
+    const saved = database.teams.get(teamId)?.teamOpt?.energyCalculator
+    expect(saved?.timeline?.rotation?.critHits).toBeUndefined()
+    expect(settingsJson(saved)).toBe(settingsJson(worked('one')))
+    // (another build of theirs crits differently: its events' keys say so)
+    expect(settingsJson(saved)).not.toBe(settingsJson(worked('two')))
   })
 })
