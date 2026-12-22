@@ -11,6 +11,7 @@ export function SortByButton<Key extends string>({
   onChange,
   ascending,
   onChangeAsc,
+  noDirection,
   ...props
 }: Omit<ButtonGroupProps, 'onChange'> & {
   sortKeys: Key[]
@@ -18,6 +19,8 @@ export function SortByButton<Key extends string>({
   onChange: (value: Key) => void
   ascending: boolean
   onChangeAsc: (value: boolean) => void
+  /** The chosen order has no reverse */
+  noDirection?: boolean
 }) {
   const { t } = useTranslation('ui')
   return (
@@ -44,24 +47,26 @@ export function SortByButton<Key extends string>({
             </MenuItem>
           ))}
         </DropdownButton>
-        <Button
-          onClick={() => onChangeAsc(!ascending)}
-          startIcon={
-            <SortIcon
-              sx={{ transform: ascending ? 'scale(1, -1)' : 'scale(1)' }}
-            />
-          }
-        >
-          {ascending ? (
-            <Trans t={t} i18nKey="ascending">
-              Ascending
-            </Trans>
-          ) : (
-            <Trans t={t} i18nKey="descending">
-              Descending
-            </Trans>
-          )}
-        </Button>
+        {!noDirection && (
+          <Button
+            onClick={() => onChangeAsc(!ascending)}
+            startIcon={
+              <SortIcon
+                sx={{ transform: ascending ? 'scale(1, -1)' : 'scale(1)' }}
+              />
+            }
+          >
+            {ascending ? (
+              <Trans t={t} i18nKey="ascending">
+                Ascending
+              </Trans>
+            ) : (
+              <Trans t={t} i18nKey="descending">
+                Descending
+              </Trans>
+            )}
+          </Button>
+        )}
       </ButtonGroup>
     </Box>
   )

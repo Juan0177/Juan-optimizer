@@ -50,7 +50,8 @@
     "efficiency": "Current RV",
     "mefficiency": "Maximum RV",
     "lastEdit": "Recently Edited",
-    "teamOptDps": "Team optimize DPS"
+    "teamOptDps": "Team optimize DPS",
+    "custom": "Your order"
   },
   "delete": "Delete",
   "locked": "Locked",

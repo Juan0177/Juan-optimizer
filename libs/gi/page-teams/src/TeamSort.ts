@@ -7,10 +7,11 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamSortKey } from '@genshin-optimizer/gi/db'
 import { teamDps, teamMemberKeys } from '@genshin-optimizer/gi/ui'
+import { savedTeamOrder } from './TeamOrder'
 
-type SortValueKey = TeamSortKey | 'hasTeamOptDps'
+type SortValueKey = Exclude<TeamSortKey, 'custom'> | 'hasTeamOptDps'
 
-const teamSortMap: Record<TeamSortKey, SortValueKey[]> = {
+const teamSortMap: Record<Exclude<TeamSortKey, 'custom'>, SortValueKey[]> = {
   name: ['name', 'lastEdit'],
   lastEdit: ['lastEdit'],
   teamOptDps: ['hasTeamOptDps', 'teamOptDps', 'name'],
@@ -20,13 +21,17 @@ const fixedOrder: Partial<Record<TeamSortKey, SortValueKey[]>> = {
   teamOptDps: ['hasTeamOptDps', 'name'],
 }
 
-/** The teams in the order chosen on the page (a new list) */
+/** The teams in the order chosen on the page (a new list; the player's own has no direction) */
 export function sortTeamIds(
   database: ArtCharDatabase,
   teamIds: readonly string[],
   sortType: TeamSortKey,
   ascending: boolean
 ): string[] {
+  if (sortType === 'custom') {
+    const listed = new Set(teamIds)
+    return savedTeamOrder(database).filter((id) => listed.has(id))
+  }
   const dps = new Map<string, number>()
   if (sortType === 'teamOptDps')
     for (const id of teamIds) {
