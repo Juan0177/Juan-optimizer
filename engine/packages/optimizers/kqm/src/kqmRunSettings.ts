@@ -72,6 +72,8 @@ export function createKqmRunSettings({
   const attacksNow = () => played.value?.attacks ?? teamOpt.attacks
   const rotationTimeNow = () =>
     played.value?.rotationTime ?? teamOpt.rotationTime
+  /** Not rounded to 0.1 s: for comparing damage per second between plays */
+  const exactTimeNow = () => played.value?.exactTime ?? rotationTimeNow()
   // the calculator's settings as they fit the team now (members, rotation time, constellations
   // may have changed since they were saved)
   const calculatorFor = (
@@ -128,6 +130,7 @@ export function createKqmRunSettings({
     attacksNow,
     calculator,
     calculatorFor,
+    exactTimeNow,
     isRefit,
     keys,
     kqm,

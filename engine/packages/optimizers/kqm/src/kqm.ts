@@ -18,7 +18,6 @@ import {
   ADOPT_ROUNDS,
   REPLAYS,
 } from './kqmSearchSizes'
-import type { Score } from './kqmSpace'
 import { better } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmRunArgs, KqmWeapon } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
@@ -172,6 +171,7 @@ async function runKqm({
   const {
     finish,
     gearId,
+    keepBestTeam,
     lostOnOwnPlay,
     missedBest,
     missedEnergyPair,
@@ -180,20 +180,12 @@ async function runKqm({
     missedHandoff,
     missedOneCopy,
     missedPair,
+    noteAdopted,
     rankOneCopy,
     replayFor,
     settlePlay,
-    teamScore,
     warmUp,
   } = runAdoption
-  // (the best team a pass reached, settled or just adopted: a pass's rounds can drift away from
-  // what it took, so the last pass's team is not always the best one)
-  let best: { builds: typeof builds; score: Score } | undefined
-  const keepBest = async () => {
-    const score = await teamScore(builds)
-    if (score && (!best || better(score, best.score)))
-      best = { builds: { ...builds }, score }
-  }
 
   let preview: KqmResult | undefined
   try {
@@ -364,9 +356,11 @@ async function runKqm({
       }
       if (!comparison && maxRounds > 0) await settlePlay()
       if (skipRankings) break
-      await rankAll()
-      await rankOneCopy()
-      if (!comparison) await keepBest()
+      const wentBack = !comparison && maxRounds > 0 && (await keepBestTeam())
+      if (!wentBack) {
+        await rankAll()
+        await rankOneCopy()
+      }
       const adoptPasses = runSettings.kqm.fullSearch
         ? ADOPT_PASSES_FULL
         : ADOPT_PASSES
@@ -398,27 +392,11 @@ async function runKqm({
         lastChange[j] = ++descent.changes
         delete settled[j]
       }
-      await keepBest()
+      await noteAdopted()
       progressState.plannedRounds = descent.rounds + ADOPT_ROUNDS
       progressState.ceiling = ceilingOf(pass + 1)
       progressState.improving = true
       await descend(descent.rounds + 1, descent.rounds + ADOPT_ROUNDS)
-    }
-    // (a better team than the last one: taken back when it still is with its own play)
-    if (best && !comparison && !from && maxRounds > 0) {
-      const end = { builds: { ...builds }, score: await teamScore(builds) }
-      if (!end.score || better(best.score, end.score)) {
-        Object.assign(builds, best.builds)
-        await replayFor(builds, true)
-        const restored = await teamScore(builds)
-        if (restored && (!end.score || better(restored, end.score))) {
-          await rankAll()
-          await rankOneCopy()
-        } else {
-          Object.assign(builds, end.builds)
-          await replayFor(builds, true)
-        }
-      }
     }
   } catch (e) {
     throw cancelled(e)

@@ -151,6 +151,8 @@ export const ADOPT_PASSES_FULL = 6
 export const PAIR_WEAPONS = 5
 
 export const PAIR_SETS = 5
+/** Better weapons short of only their holder's Energy Recharge, tried with every set */
+export const PAIR_SHORT_WEAPONS = 2
 
 /** A Favonius or Sacrificial holder's best other ranked weapons tried on a hand-over */
 export const HANDOFF_WEAPONS = 2
