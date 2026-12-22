@@ -13,10 +13,12 @@ import {
   constantFolder,
   data,
   dynamicData,
+  dynamicDataOf,
   greaterEq,
   input,
   max,
   mergeData,
+  mergeIdentical,
   min,
   none,
   optimize,
@@ -61,10 +63,22 @@ export interface TeamSource {
   finish?: (nodes: OptNode[]) => OptNode[]
 }
 
-/** The optimized member's artifact stats become variables, also in the buffs it gives */
-function withDynamic(team: Team, dyn: CharacterKey | undefined): Team {
-  const own = dyn && team[dyn]?.target.data[0]
-  if (own) Object.assign(own, mergeData([own, dynamicData]))
+/** The members whose artifact stats are variables: one (`stat`), or several (`member|stat`) */
+export type RotationVariables = CharacterKey | readonly CharacterKey[]
+
+/** The optimized members' artifact stats become variables, also in the buffs they give */
+function withDynamic(team: Team, dyn: RotationVariables | undefined): Team {
+  for (const key of typeof dyn === 'string' ? [dyn] : (dyn ?? [])) {
+    const own = team[key]?.target.data[0]
+    if (own)
+      Object.assign(
+        own,
+        mergeData([
+          own,
+          typeof dyn === 'string' ? dynamicData : dynamicDataOf(key),
+        ])
+      )
+  }
   return team
 }
 
@@ -108,7 +122,7 @@ export function contextSource(
   teamId: string,
   gender: GenderKey,
   overrides: TeamDataOverrides,
-  dyn?: CharacterKey
+  dyn?: RotationVariables
 ): TeamSource {
   const view = (team: Team | undefined): TeamView | undefined =>
     team && {
@@ -173,7 +187,8 @@ export function contextSource(
 
 // (simplified, not put in one canonical order: what takes the formulas does its own sharing; kept
 // at module scope so calling `finish` never retains `sharedSource`'s folder caches in a closure)
-const finishShared = (all: OptNode[]) => optimizeFolded(all, {}, false)
+const finishShared = (all: OptNode[]) =>
+  optimizeFolded(mergeIdentical(all), {}, false)
 
 /**
  * One team calculation for every buff context (`getTeamDataSelect`: a conditional that differs
@@ -186,7 +201,7 @@ export function sharedSource(
   teamId: string,
   gender: GenderKey,
   overrides: TeamDataOverrides,
-  dyn: CharacterKey | undefined,
+  dyn: RotationVariables | undefined,
   contexts: readonly BuffContext[],
   /** `buffContextKey`, as the caller has them already (the same keys) */
   contextKey: (context: BuffContext) => string = buffContextKey

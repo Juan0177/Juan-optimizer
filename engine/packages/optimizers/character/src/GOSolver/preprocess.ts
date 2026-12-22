@@ -1,4 +1,4 @@
-import { optimize } from '@genshin-optimizer/gi/wr'
+import { mergeTerms, optimize } from '@genshin-optimizer/gi/wr'
 import { pruneAll, pruneExclusion } from '../common.js'
 import type { OptProblemInput, Setup } from '../type.js'
 
@@ -56,7 +56,7 @@ export function preprocess(
       pruneOrder,
     }
   ))
-  nodes = optimize(nodes, {}, (_) => false)
+  nodes = mergeTerms(optimize(nodes, {}, (_) => false))
 
   if (plotBase) plotBase = nodes.pop()
   const optTarget = nodes.pop()!
