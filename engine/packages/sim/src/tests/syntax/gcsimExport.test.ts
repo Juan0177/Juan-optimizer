@@ -144,7 +144,7 @@ describe('rotation to gcsim', () => {
       )
   })
 
-  it("a sword or polearm Charged Attack from idle gets the Normal Attack gcsim needs before it", () => {
+  it("a Charged Attack gets the Normal Attack gcsim needs before it (`chargeFollows`)", () => {
     const team = names(['TravelerCryo', 'HuTao', 'Arlecchino', 'Bennett'] as CharacterKey[])
     const { script, notes } = rotationToGcsim({
       text: 'TravelerCryo E CA Q -> HuTao E N2 CA CA -> Arlecchino E CA -> Bennett Q',
@@ -158,6 +158,48 @@ describe('rotation to gcsim', () => {
     expect(notes.filter((n) => /Normal Attack right before/.test(n))).toHaveLength(
       2
     )
+  })
+
+  it.each([
+    ['Skirk E CA', 'skirk skill, charge;'],
+    ['Furina E CA', 'furina skill, charge;'],
+    ['Yanfei E CA', 'yanfei skill, charge;'],
+    ['Diluc E CA', 'diluc skill, charge;'],
+    ['Wriothesley E CA', 'wriothesley skill, attack, charge;'],
+    ['ShikanoinHeizou E CA', 'shikanoinheizou skill, attack, charge;'],
+    ['Prune E CA', 'prune skill, attack, charge;'],
+    // (freed by their Skill until they attack)
+    ['Iansan E CA CA', 'iansan skill, charge, attack, charge;'],
+    ['Iansan E D CA', 'iansan skill, dash, charge;'],
+    ['Iansan E W1 CA', 'iansan charge;'],
+    ['Iansan E N1 D CA', 'iansan skill, attack, dash, attack, charge;'],
+    ['Iansan CA', 'iansan attack, charge;'],
+    ['Valeriy E Q CA', 'valeriy skill, burst, charge;'],
+    ['Valeriy E N1 D CA', 'valeriy skill, attack, dash, attack, charge;'],
+    // (an aimed shot)
+    ['Tartaglia CA', 'tartaglia aim;'],
+  ])('%s: %s', (text, line) => {
+    const [who] = text.split(' ')
+    const { script } = rotationToGcsim({
+      text,
+      members: names([who as CharacterKey]),
+    })
+    expect(script).toContain(`  ${line}`)
+  })
+
+  it('a charge their Skill freed is still free after a swap', () => {
+    const { script, notes } = rotationToGcsim({
+      text: 'Iansan E -> Bennett E -> Iansan CA -> Bennett Q -> Iansan CA',
+      members: names(['Iansan', 'Bennett']),
+    })
+    expect(script.split('\n').slice(2, -1)).toEqual([
+      '  iansan skill;',
+      '  bennett skill;',
+      '  iansan charge;',
+      '  bennett burst;',
+      '  iansan attack, charge;',
+    ])
+    expect(notes).toHaveLength(1)
   })
 
   it("Anastasya's Doom names the member it unseals, as kqmsim needs, and reads back", () => {

@@ -36,6 +36,21 @@ describe('a written rotation played once for its damage and its energy', () => {
     expect(data(once.played)).toEqual(data(simulateWritten(unreset)))
   })
 
+  it('tells where a Charged Attack without its Normal Attack is written, in the first rotation’s text too', () => {
+    const text = 'Keqing E CA -> Bennett E Q'
+    const opener = 'Bennett E -> Keqing N1 CA CA'
+    const args = playArgs(['Keqing', 'Bennett'], text, 'team')
+    // (counted from the start: the opener, then the loop twice)
+    const timing = { ...args.timing, rotations: 2 }
+    const sim = simulateWritten({ ...args, opener, timing })!.sim!
+    expect(sim.unledCharges?.map((c) => [c.opener ?? false, c.at])).toEqual([
+      [true, opener.lastIndexOf('CA')],
+      [false, text.indexOf('CA')],
+      [false, text.indexOf('CA')],
+    ])
+    for (const c of sim.unledCharges!) expect(sim.warnings).toContain(c.warning)
+  })
+
   it('drops stale ex-member attack keys carried in teamOpt.attacks', () => {
     const members: CharacterKey[] = ['Xingqiu', 'Bennett', 'Xiangling']
     const text = 'Xingqiu E Q -> Bennett E Q -> Xiangling Q E N3'

@@ -5,6 +5,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import type { ChargeRule } from './chargedAttacks'
 import type { RotationAction } from './parse'
 
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
@@ -257,10 +258,7 @@ export interface ActionResult {
   frames: number
   /** Actual starts of the individual normal states in a grouped N string. */
   normalStarts?: NormalStateStart[]
-  /**
-   * Frames until a specific next action can start (cancels); swap = the next action is another
-   * member's
-   */
+  /** Frames until a specific next action can start (cancels); swap = it is another member's */
   framesInto?: Partial<Record<RotationAction['kind'] | 'swap', number>>
   /**
    * A written wait after this action is a walk (Mualani on Sharky in her blessing): it starts at
@@ -594,7 +592,7 @@ export interface ActionVariant {
 export const defineKit = <S>(kit: KitModel<S>) => kit
 
 /** A character's kit: what its actions do, and what it reacts to */
-export interface KitModel<S = unknown> {
+export interface KitModel<S = unknown> extends ChargeRule<S> {
   characterKey: CharacterKey
   /** gcsim fields a condition reads ("bolratio", "status.x"), now (method-typed: any kit's state) */
   gcsimFields?: Record<string, { read(ctx: SimContext, s: S): number }['read']>

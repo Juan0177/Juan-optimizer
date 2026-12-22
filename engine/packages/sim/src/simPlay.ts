@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { endString, type UnledCharge, unledCharge } from './chargedAttacks'
 import { type createEnergyPlan, isSkillAgain } from './energyWait'
 import { createGrandAccord } from './enlightened'
 import {
@@ -19,7 +20,7 @@ import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
 import { actionFrameKey } from './simulationTypes'
-import { flatActions, openerActions } from './timing'
+import { afterGroup, flatActions, openerActions } from './timing'
 import type { ActionResult } from './types'
 import { FPS } from './types'
 
@@ -101,7 +102,7 @@ export function createSimPlay(
         from,
         to
       )
-    live.normalCounter = 0
+    endString(live)
     if (written) live.lastNormalActor = undefined
     swapReadyAt = live.now + FPS
     return kits[to]?.onSwapIn?.(ctxAt(live.now, to), states.get(to))
@@ -130,6 +131,7 @@ export function createSimPlay(
   /** Waits for readiness: what waited, when it began, how long */
   const stalled: NonNullable<SimulationResult['stallSpans']> = []
   const actionData: NonNullable<SimulationResult['actionData']> = {}
+  const unledCharges: UnledCharge[] = []
   /** Groups ("[Q EEE]?"): whether each one's first action played this time */
   const groupsPlayed = new Map<number, boolean>()
   /** Blocks ("{A Q? -> B E | B N1}", "{if …}", "{while …}") as they play */
@@ -201,15 +203,9 @@ export function createSimPlay(
     }
     // an action's alternative ("Q/N3": N3 when Q is not played), then on to what follows it
     const playOtherwise = (otherwise: RotationAction[]) => {
-      // (a group's alternative is followed by what comes after the whole group, its inner
-      // groups too)
-      const inside = new Set(action.group === undefined ? [] : [action.group])
+      // (a group's alternative is followed by what comes after the whole group)
       const after =
-        list.slice(i + 1).find((x) => {
-          if (!inside.has(x.action.inGroup ?? -1)) return true
-          if (x.action.group !== undefined) inside.add(x.action.group)
-          return false
-        }) ??
+        afterGroup(list, i) ??
         (alternative
           ? alternative.next
           : opener
@@ -348,9 +344,8 @@ export function createSimPlay(
     }
     if (action.kind === 'wait') {
       live.lastNormalActor = undefined
-      // a walk ends the Normal Attack string (gcsim resets it on any action but an attack); idle
-      // time does not
-      if (action.walk) live.normalCounter = 0
+      // a walk ends the Normal Attack string (as any action but an attack); idle time does not
+      if (action.walk) endString(live)
       const defaultFrames = finiteFrames(Math.round((action.count ?? 0) * FPS))
       // (a length that is not a number would never end the wait: 0 instead)
       const frames = finiteFrames(
@@ -548,6 +543,11 @@ export function createSimPlay(
     // "N3-4": the string carries on from its 3rd hit, whatever came before
     if (action.kind === 'normal' && action.from)
       live.normalCounter = action.from - 1
+    const state = states.get(characterKey)
+    const unled = unledCharge(kit, actCtx, state, action, live, { opener, r })
+    // (the kit's string says which, `normalSequence`; one hit that isn't of it is a special attack)
+    if (action.kind === 'normal')
+      live.normalBefore = (action.count ?? 1) > 1 ? 'open' : 'closed'
     const context =
       recordFrames ||
       edit?.hitDelay ||
@@ -563,12 +563,10 @@ export function createSimPlay(
             recordFrames
           )
         : actCtx
-    const kitResult = kit.act(
-      context,
-      states.get(characterKey),
-      action,
-      list[i - 1]?.action
-    )
+    const kitResult =
+      unled && kit.dropsUnledCharge
+        ? { frames: 0, failed: unled.warning }
+        : kit.act(context, state, action, list[i - 1]?.action)
     if (!kitResult.failed) {
       const data = (actionData[characterKey] ??= {})
       data[frameKey] ??= {
@@ -586,8 +584,9 @@ export function createSimPlay(
     const result = frameResult(kitResult, edit)
     const trace = context.frameTrace
     if (trace) recordResult(trace, kitResult, timingVariant)
-    if (action.kind !== 'normal') live.normalCounter = 0
-    if (result.failed) {
+    if (action.kind !== 'normal') endString(live)
+    const warning = result.failed ?? unled?.warning
+    if (warning) {
       if (
         keep === 'all' ||
         keep === 'play' ||
@@ -596,9 +595,10 @@ export function createSimPlay(
           : r === Math.min(1, repeats - 1))
       ) {
         failedAt.push({ warning: warnings.length, rotation: r })
-        warnings.push(result.failed)
+        warnings.push(warning)
+        if (unled && warning === unled.warning) unledCharges.push(unled)
       }
-      return
+      if (result.failed) return
     }
     if (action.group !== undefined) groupsPlayed.set(action.group, true)
     if (
@@ -791,6 +791,7 @@ export function createSimPlay(
     skippedOptionalBursts,
     stalled,
     swaps,
+    unledCharges,
     waits,
   }
 }

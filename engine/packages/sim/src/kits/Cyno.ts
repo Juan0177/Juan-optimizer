@@ -284,8 +284,9 @@ function skillCooldowns(ctx: SimContext, delay: number) {
 
 /**
  * gcsim keeps separate normal counters for Pactsworn and the plain string (both reset by any
- * other action): the engine's shared counter only tells whether the combo continues. Returns a
- * context whose `normalSequence` gives this mode's position.
+ * other action): the engine's shared counter only tells whether the combo continues, so it is kept
+ * at this mode's position, 0 after the string's last hit. Returns a context whose `normalSequence`
+ * gives that position.
  */
 function comboContext(
   ctx: SimContext,
@@ -294,14 +295,18 @@ function comboContext(
   count: number
 ): SimContext {
   const n = Math.max(1, count)
-  if (ctx.normalSequence(1e6, n) === 0) {
+  const at = ctx.normalSequence(1e6, 0)
+  if (at === 0) {
     s.pactCombo = 0
     s.plainCombo = 0
   }
   const length = pact ? cynoPactNormals.length : cynoNormals.length
   const first = pact ? s.pactCombo : s.plainCombo
-  if (pact) s.pactCombo = (first + n) % length
-  else s.plainCombo = (first + n) % length
+  const next = (first + n) % length
+  if (pact) s.pactCombo = next
+  else s.plainCombo = next
+  // (all the way around when it is there already: the string's last hit)
+  ctx.normalSequence(1e6, (next - at + 1e6) % 1e6 || 1e6)
   const wrapped = Object.create(ctx) as SimContext
   wrapped.normalSequence = () => first
   return wrapped

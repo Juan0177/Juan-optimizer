@@ -173,6 +173,7 @@ export const kit = defineKit({
   characterKey: 'Valeriy',
   element: 'electro',
   source: `${KQMSIM}/valeriy`,
+  chargesFreely: (_c, s: State) => s.momentum >= 40,
   init: (): State => ({
     momentum: 0,
     firstSkill: true,

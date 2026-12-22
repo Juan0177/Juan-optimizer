@@ -874,8 +874,15 @@ describe('a mode or stance’s version of an action (Raiden to Zhongli)', () => 
     'Valeriy: Direct-Fire Mortar (charged, and a normal right after E)': {
       member: 'Valeriy',
       element: 'electro',
-      text: 'Valeriy C E C E N2',
-      keys: ['charged', 'skill', 'charged@mortar', 'skill', 'normal2@mortar'],
+      text: 'Valeriy N1 C E C E N2',
+      keys: [
+        'normal1',
+        'charged',
+        'skill',
+        'charged@mortar',
+        'skill',
+        'normal2@mortar',
+      ],
       versions: {
         'charged@mortar': ['Direct-Fire Mortar'],
         'normal2@mortar': ['Direct-Fire Mortar'],

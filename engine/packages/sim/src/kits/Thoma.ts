@@ -96,7 +96,6 @@ export const kit = defineKit({
           ctx
         )
       case 'charged':
-        // (gcsim: needs a normal attack right before it; not checked here)
         ctx.hit(27, {
           path: ['charged', 'dmg1'],
           tag: 'charged',

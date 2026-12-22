@@ -55,6 +55,7 @@ import {
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
+import { RotationWarnings } from './RotationWarnings'
 import {
   editorSx,
   insertWord,
@@ -526,11 +527,12 @@ export function RotationInline({
             opacity: stale ? 0.55 : 1,
           }}
         >
-          {warnings.map((w, i) => (
-            <Typography key={`${i}:${w}`} variant="body2" color="warning.main">
-              {w}
-            </Typography>
-          ))}
+          <RotationWarnings
+            warnings={warnings}
+            unledCharges={result?.sim?.unledCharges}
+            loop={{ text, setText }}
+            disabled={disabled || stale}
+          />
         </Box>
       )}
     </Box>

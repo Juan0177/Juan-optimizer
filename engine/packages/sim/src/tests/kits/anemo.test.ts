@@ -945,7 +945,7 @@ describe('Vesna Cons', () => {
       const sim = run('Vesna E E E Q E N1 C W1', ['Vesna'], { Vesna: 6 })
       expect(sim.hits.some((h) => h.tag === 'charged')).toBe(false)
       expect(sim.warnings).toEqual([
-        expect.stringContaining('requires a Normal Attack'),
+        expect.stringContaining("a Charged Attack can't follow"),
       ])
 
       const withNormal = run('Vesna E E E Q E N2 C W1', ['Vesna'], { Vesna: 6 })

@@ -340,10 +340,11 @@ function prepareWritten({
   current?: (owner: SimBuffOwner, path: string[]) => string | undefined
 }) {
   if (!text.trim()) return undefined
-  const rotation = parseRotation(text, names)
+  // (with each Charged Attack's place, for the writer's fix to one that can't be played there)
+  const rotation = parseRotation(text, names, true)
   // the opener: the first rotation (counted from the start; else a setup before the loop)
   if (opener.trim()) {
-    const parsed = parseRotation(opener, names)
+    const parsed = parseRotation(opener, names, true)
     rotation.opener = parsed.steps
     rotation.warnings.push(...parsed.warnings.map(openerWarning))
   }

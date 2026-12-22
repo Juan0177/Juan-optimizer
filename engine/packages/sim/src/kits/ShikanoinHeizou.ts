@@ -79,6 +79,7 @@ export const kit = defineKit({
   characterKey: 'ShikanoinHeizou',
   element: 'anemo',
   source: `${GCSIM}/heizou`,
+  chargeFollows: 'open',
   meters: (_ctx, s: HeizouState) => [
     {
       name: 'Declension',

@@ -119,6 +119,7 @@ import {
   RotationsDropdown,
   STEADY_RANGE,
 } from './RotationTiming'
+import { RotationWarnings } from './RotationWarnings'
 import {
   applySavedRotationAsync,
   applyWritten,
@@ -1968,11 +1969,18 @@ function WriterModal({
                     border: `1px solid ${alpha(theme.palette.warning.main, 0.22)}`,
                   })}
                 >
-                  {warnings.map((w) => (
-                    <Typography key={w} variant="body2" color="warning.main">
-                      {w}
-                    </Typography>
-                  ))}
+                  <RotationWarnings
+                    warnings={warnings}
+                    unledCharges={result?.sim?.unledCharges}
+                    loop={{ text, setText }}
+                    opener={
+                      openerShown
+                        ? { text: openerText, setText: setOpenerText }
+                        : undefined
+                    }
+                    // (the play shown can be the one before, until the new one's Energy is in)
+                    disabled={unsettled || preview?.args !== playArgs}
+                  />
                 </Box>
               )}
             </WriterSection>

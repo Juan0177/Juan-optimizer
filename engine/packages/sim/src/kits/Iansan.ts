@@ -311,6 +311,7 @@ export const kit = defineKit({
   characterKey: 'Iansan',
   element: 'electro',
   source: `${GCSIM}/iansan`,
+  chargesFreely: (ctx, s: IansanState) => ctx.now < s.fastUntil,
   nightsoul(ctx, s: IansanState) {
     return {
       active: s.blessing && ctx.now < s.blessEnd,

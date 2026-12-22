@@ -303,6 +303,7 @@ export function createSimCore(
         )
       const first = live.normalCounter % length
       live.normalCounter = (first + count) % length
+      if (count) live.normalBefore = live.normalCounter ? 'open' : 'closed'
       return first
     },
     target,

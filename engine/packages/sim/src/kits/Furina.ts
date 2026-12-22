@@ -398,6 +398,7 @@ export const kit = defineKit({
   characterKey: 'Furina',
   element: 'hydro',
   source: `${GCSIM}/furina`,
+  chargeFollows: 'nothing',
   plungeHeights: true,
   init: (): FurinaState => ({
     particles: new Map(),

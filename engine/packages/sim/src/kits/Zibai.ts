@@ -130,6 +130,9 @@ export const kit = defineKit({
   moonsign: 1,
   element: 'geo',
   source: `${GCSIM}/zibai`,
+  // (C4: her string goes on after other actions in the mode)
+  chargesFreely: (ctx, s: ZibaiState) =>
+    ctx.constellation('Zibai') >= 4 && s.seq > 0,
   init: (): ZibaiState => ({
     radiance: 0,
     radianceAt: 0,
@@ -185,7 +188,10 @@ export const kit = defineKit({
                 normalSequence: (length, count) => {
                   const first = s.seq % length
                   s.seq = (first + count) % length
-                  return first
+                  // (the engine's brought to hers: what a Charged Attack may follow)
+                  const at = ctx.normalSequence(length, 0)
+                  ctx.normalSequence(length, (first - at + length) % length)
+                  return ctx.normalSequence(length, count)
                 },
               }
             : ctx

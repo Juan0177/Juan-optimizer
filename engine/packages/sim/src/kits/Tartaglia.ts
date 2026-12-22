@@ -212,6 +212,9 @@ export const kit = defineKit({
   characterKey: 'Tartaglia',
   element: 'hydro',
   source: `${GCSIM}/tartaglia`,
+  // (his Melee Stance's; out of it, an aimed shot)
+  chargeFollows: 'normal',
+  chargesFreely: (_ctx, s: TartagliaState) => !s.melee,
   normalAnimationDelay: (_ctx, s: TartagliaState, kind) =>
     kind === 'xingqiu' ? (s.melee ? 12 : 9) : 0,
   init: (): TartagliaState => ({

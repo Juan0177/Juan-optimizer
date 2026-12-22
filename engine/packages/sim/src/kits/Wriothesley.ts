@@ -213,6 +213,7 @@ export const kit = defineKit({
   characterKey: 'Wriothesley',
   element: 'cryo',
   source: `${GCSIM}/wriothesley`,
+  chargeFollows: 'normal',
   init: (): WriothesleyState => ({
     skillEnd: -1,
     edictEnd: -1,
