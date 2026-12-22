@@ -5,7 +5,15 @@ import { alpha, Box, type Theme, useTheme } from '@mui/material'
 import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, ease, reducedMotion } from './motion'
 
-export type RunMemberState = 'pending' | 'current' | 'done' | 'off'
+/** `found`: has a build, and may still get a better one */
+export type RunMemberState = 'pending' | 'current' | 'found' | 'done' | 'off'
+
+export interface RunMemberView {
+  characterKey: CharacterKey
+  state: RunMemberState
+  /** Its turn, whatever its state (a `current` one always is) */
+  turn?: boolean
+}
 
 /** A member's element's colour */
 export function elementColor(theme: Theme, characterKey: CharacterKey) {
@@ -20,26 +28,45 @@ export function useElementColor(characterKey: CharacterKey | undefined) {
   return characterKey ? elementColor(theme, characterKey) : giTokens.parchment
 }
 
+/** The searched member's colour, glowing in from the bar's edge (it fades into the next one's) */
+export function RunGlow({ color }: { color: string }) {
+  const shape =
+    'radial-gradient(90% 160% at 0% 50%, #000, rgba(0, 0, 0, 0) 60%)'
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: -1,
+        pointerEvents: 'none',
+        WebkitMask: shape,
+        mask: shape,
+        bgcolor: alpha(color, 0.13),
+        transition: 'background-color .6s',
+        '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
+        animation: 'runGlowIn .6s ease both',
+        [reducedMotion]: { animation: 'none', transition: 'none' },
+      }}
+    />
+  )
+}
+
 /**
- * The members of a run in progress: the one being searched rides a turning ring of its element's
- * colour, the ones done get a check, the others wait dimmed
+ * The members of a run: the one being searched rides a turning ring of its element's colour, the
+ * ones done get a check, those without a build yet wait dimmed
  */
 export function RunMembers({
   members,
   size = 26,
 }: {
-  members: { characterKey: CharacterKey; state: RunMemberState }[]
+  members: RunMemberView[]
   size?: number
 }) {
   return (
     <Box sx={{ display: 'flex', gap: 0.75, flexShrink: 0 }} aria-hidden>
-      {members.map(({ characterKey, state }) => (
-        <RunMember
-          key={characterKey}
-          characterKey={characterKey}
-          state={state}
-          size={size}
-        />
+      {members.map((member) => (
+        <RunMember key={member.characterKey} {...member} size={size} />
       ))}
     </Box>
   )
@@ -48,14 +75,11 @@ export function RunMembers({
 function RunMember({
   characterKey,
   state,
+  turn,
   size,
-}: {
-  characterKey: CharacterKey
-  state: RunMemberState
-  size: number
-}) {
+}: RunMemberView & { size: number }) {
   const color = useElementColor(characterKey)
-  const current = state === 'current'
+  const current = state === 'current' || !!turn
   return (
     <Box
       sx={{

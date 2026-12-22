@@ -43,7 +43,7 @@ import type {
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { teamOptResultGear } from './display'
 import { evaluateTeamRotation } from './evaluate'
-import { type TeamOptStatus, teamOptSolver } from './runSolver'
+import { initStatus, type TeamOptStatus, teamOptSolver } from './runSolver'
 import { optimizeTeam } from './solve'
 import type {
   TeamOptBuilds,
@@ -692,7 +692,8 @@ export async function runTeamOpt(
     }),
     isCancelled,
     onStep: async (step) => {
-      status.step = step
+      // (the counters are the step's own: it starts with none of the last search's)
+      Object.assign(status, initStatus(), { step })
       onStep?.()
       // Let the progress line paint between steps when the run falls back to the page.
       if (

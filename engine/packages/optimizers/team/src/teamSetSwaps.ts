@@ -2,6 +2,7 @@ import { notEmpty } from '@genshin-optimizer/common/util'
 import { artifactData } from '@genshin-optimizer/engine/formulas'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { OnTurn } from './runProgress'
 import { fourPieceSet, wearableSets, withOnlySet } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import { TeamOptCancelled } from './solveTypes'
@@ -37,7 +38,7 @@ export function createSetSwapStarts(
     isFull: (s: TeamState, characterKey: CharacterKey) => boolean
     isCancelled: NonNullable<OptimizeTeamRequest['isCancelled']>
     maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
-    onStep: OptimizeTeamRequest['onStep']
+    onStep: OnTurn
     teamOpt: OptimizeTeamRequest['teamOpt']
   }
 ) {

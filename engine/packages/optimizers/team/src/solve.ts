@@ -20,6 +20,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
 import { createRunFailures } from './runFailures'
+import { createBestSoFar, createRunProgress, type OnTurn } from './runProgress'
 import { sessionOf } from './session'
 import { setRulesReachable } from './setRules'
 import type {
@@ -203,9 +204,20 @@ export async function optimizeTeam({
     weaponsIn,
     worn,
   } = setup
-  const onStep: typeof reportStep =
+  const progressAt = createRunProgress()
+  const bestSoFar = createBestSoFar(setup)
+  let drafted = false
+  const onStep: OnTurn =
     reportStep &&
-    ((step) => reportStep(isDrafting() ? { ...step, draft: true } : step))
+    ((step) => {
+      const turn = isDrafting() ? { ...step, draft: true } : step
+      const best = bestSoFar()
+      return reportStep({
+        ...turn,
+        ...progressAt(turn, drafted),
+        ...(best && { best }),
+      })
+    })
   const steps = createTeamSteps(setup, {
     database,
     gender,
@@ -458,8 +470,9 @@ export async function optimizeTeam({
     }
   }
   if (maxRounds > 0 && order.some((member) => drafts(poolOf(member)))) {
+    drafted = true
     await drafting(settle)
-    const drafted = copyState(state)
+    const settled = copyState(state)
     const was = settledIn(state)
     useContext(state)
     countAnew()
@@ -471,9 +484,9 @@ export async function optimizeTeam({
       now &&
       now.total < was.total &&
       !worsened(now, was) &&
-      !breaksSetRules(state, drafted)
+      !breaksSetRules(state, settled)
     )
-      restore(drafted)
+      restore(settled)
   } else await settle()
   const finalCheckLimited =
     maxRounds > 0 &&

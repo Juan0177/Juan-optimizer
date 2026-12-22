@@ -3,11 +3,12 @@ import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
+import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptShortfall,
   TeamOptSolveInput,
-  TeamOptStep,
+  TeamOptTurn,
 } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { Problem, TeamSetup } from './teamSetup'
@@ -39,7 +40,7 @@ export function createTeamRounds(
     isCancelled: NonNullable<OptimizeTeamRequest['isCancelled']>
     maxExchanges: NonNullable<OptimizeTeamRequest['maxExchanges']>
     maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
-    onStep: OptimizeTeamRequest['onStep']
+    onStep: OnTurn
     skipProvisional: OptimizeTeamRequest['skipProvisional']
     teamOpt: OptimizeTeamRequest['teamOpt']
     weaponFilter: OptimizeTeamRequest['weaponFilter']
@@ -123,7 +124,7 @@ export function createTeamRounds(
       const roundOrder = repairing ? [...order].reverse() : order
       for (const [i, member] of roundOrder.entries()) {
         const { characterKey } = member
-        const step: TeamOptStep = {
+        const step: TeamOptTurn = {
           round,
           maxRounds: totalMax,
           step: i + 1,
@@ -455,7 +456,7 @@ export function createTeamRounds(
           const p = plans[w]
           if (!p) continue
           searching++
-          const weaponStep: TeamOptStep =
+          const weaponStep: TeamOptTurn =
             searched > 1
               ? { ...step, weapon: searching, weapons: searched }
               : step

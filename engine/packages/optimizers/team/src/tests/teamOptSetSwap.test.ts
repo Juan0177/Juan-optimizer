@@ -293,6 +293,23 @@ describe('a team settled on drafts first', () => {
     expect(rounds.some((s) => s.setSwap)).toBe(false)
     expect(drafted.result.rounds).toBe(Math.max(...rounds.map((s) => s.round)))
 
+    // The stages only move on (no member's own step changes anything here: nothing to improve
+    // before the swaps), and the best team so far only gets better, up to the result
+    expect([...new Set(steps.map((s) => s.stage))]).toEqual([
+      'find',
+      'swap',
+      'check',
+    ])
+    const found = steps.map((s) => s.best!.total)
+    expect(found).toEqual([...found].sort((a, b) => a - b))
+    expect(found[0]).toBeCloseTo(drafted.result.before.total, 6)
+    expect(found.at(-1)).toBeCloseTo(drafted.result.after.total, 6)
+    expect(steps.at(-1)?.best?.gain).toBeCloseTo(
+      drafted.result.after.total / drafted.result.before.total - 1,
+      6
+    )
+    expect(steps.at(-1)?.done).toEqual(expect.arrayContaining([ayaka, shenhe]))
+
     teamOptDrafts.fromBuildsCpu = Number.POSITIVE_INFINITY
     clearTeamOptSolveMemo()
     const searched = await run(ayaka, shenhe, undefined, fullSearch)

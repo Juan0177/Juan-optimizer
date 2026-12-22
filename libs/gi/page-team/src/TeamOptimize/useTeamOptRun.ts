@@ -6,7 +6,6 @@ import type {
   TeamOptSession,
   TeamOptShortfall,
   TeamOptStatus,
-  TeamOptStep,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   initStatus,
@@ -57,7 +56,12 @@ export {
 
 export type TeamOptRunState =
   | { type: 'idle' }
-  | { type: 'running'; step?: TeamOptStep; startTime: number }
+  | {
+      type: 'running'
+      startTime: number
+      /** It only works out the damage of the builds chosen: no search */
+      evaluateOnly?: boolean
+    }
   | {
       type: 'done'
       result: TeamOptResult
@@ -353,7 +357,7 @@ export function useTeamOptRun(teamId: string) {
       }
       const startTime = performance.now()
       Object.assign(status.current, initStatus(), { step: undefined })
-      setState({ type: 'running', startTime })
+      setState({ type: 'running', startTime, evaluateOnly })
       try {
         await nextPaint()
         if (cancelled) throw new TeamOptCancelled()

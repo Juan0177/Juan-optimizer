@@ -17,11 +17,12 @@ import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { dynRead, precompute } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
+import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptEvaluation,
   TeamOptShortfall,
-  TeamOptStep,
+  TeamOptTurn,
 } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
@@ -44,7 +45,7 @@ export function createTeamSteps(
     gender: OptimizeTeamRequest['gender']
     isCancelled: NonNullable<OptimizeTeamRequest['isCancelled']>
     maxRounds: NonNullable<OptimizeTeamRequest['maxRounds']>
-    onStep: OptimizeTeamRequest['onStep']
+    onStep: OnTurn
     teamId: OptimizeTeamRequest['teamId']
     teamOpt: OptimizeTeamRequest['teamOpt']
   }
@@ -424,7 +425,7 @@ export function createTeamSteps(
   const repairIn = async (
     s: TeamState,
     round: number,
-    stepExtra?: Pick<TeamOptStep, 'setSwap'>
+    stepExtra?: Pick<TeamOptTurn, 'setSwap'>
   ) => {
     let repaired = false
     const kept = new Set<string>(
@@ -446,7 +447,7 @@ export function createTeamSteps(
         step: i + 1,
         steps: order.length,
         characterKey,
-        exchange: true,
+        repair: true,
         ...stepExtra,
       })
       if (isCancelled()) throw new TeamOptCancelled()
@@ -500,7 +501,7 @@ export function createTeamSteps(
   const exchangeIn = async (
     s: TeamState,
     round: number,
-    stepExtra?: Pick<TeamOptStep, 'setSwap'>
+    stepExtra?: Pick<TeamOptTurn, 'setSwap'>
   ) => {
     let current = evaluateIn(s)
     if (!current) return false

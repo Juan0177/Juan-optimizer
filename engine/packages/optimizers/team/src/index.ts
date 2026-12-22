@@ -21,6 +21,7 @@ export {
   startTeamOptWorker,
   TeamOptWorkerUnavailable,
 } from './runClient'
+export { createLiveProgress } from './runProgress'
 export type { TeamOptStatus } from './runSolver'
 export { initStatus, teamOptSolver } from './runSolver'
 export type { TeamOptRunJob, TeamOptRunRotation } from './runTeam'
@@ -57,6 +58,7 @@ export type {
   TeamOptSetChoice,
   TeamOptShortfall,
   TeamOptSolver,
+  TeamOptStage,
   TeamOptStep,
 } from './solveTypes'
 export {

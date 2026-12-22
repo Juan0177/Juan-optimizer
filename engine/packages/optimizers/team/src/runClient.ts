@@ -91,7 +91,7 @@ export function progressReports(
   )
   return {
     atStep() {
-      if (timer !== undefined && performance.now() - last >= 100) report()
+      if (timer !== undefined && performance.now() - last >= 50) report()
     },
     stop() {
       clearInterval(timer)

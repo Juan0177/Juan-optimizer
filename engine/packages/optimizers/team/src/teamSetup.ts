@@ -275,6 +275,9 @@ export function createTeamSetup({
     const time = baseTime && playIn(weapons, ctx)?.rotationTime
     return baseTime && time && time !== baseTime ? baseTime / time : 1
   }
+  /** The length of the rotation `s` plays (seconds) */
+  const timeIn = (s: TeamState) =>
+    playIn(weaponsIn(s))?.rotationTime ?? teamOpt.rotationTime
   // The states of sets and weapons that `s` gives nobody (the run's candidates, `teamOptRunGear`)
   // count nowhere: dropped, so the hits they split share buff contexts again. `dyn`'s sets stay
   // (its artifacts are the variables).
@@ -641,6 +644,7 @@ export function createTeamSetup({
     statFilters,
     state,
     teamLocations,
+    timeIn,
     useContext,
     weaponsIn,
     worn,

@@ -848,10 +848,9 @@ export function TeamOptResults({
                 >
                   <span>
                     {t('teamOpt.result.meta', {
-                      defaultValue: 'Found in {{seconds}} s, {{count}} rounds',
+                      defaultValue: 'Found in {{seconds}} s',
                       seconds:
                         seconds < 10 ? seconds.toFixed(1) : Math.round(seconds),
-                      count: result.rounds,
                     })}
                   </span>
                   {enemy && (
