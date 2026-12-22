@@ -32,7 +32,6 @@ export {
   teamOptRotationForRun,
   withReplayedPicks,
 } from './runTeam'
-export { teamOptDrafts } from './searchSizes'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'
 export {
   MAX_TALENT_LEVEL,

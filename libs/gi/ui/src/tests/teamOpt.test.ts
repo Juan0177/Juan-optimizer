@@ -24,7 +24,6 @@ import {
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
   teamOptArtValues,
-  teamOptDrafts,
   teamOptPool,
   teamOptResultGear,
   teamOptRunGear,
@@ -2178,7 +2177,7 @@ describe('team optimize', () => {
     expect(shared.after.total).toBeGreaterThan(alone.after.total)
   })
 
-  it('Quick searches only the weapons a draft puts near the best, Full every one, to the same team', async () => {
+  it('searches every weapon it may use', async () => {
     const { database, teamId } = setup()
     // Ayaka wields her Mistsplitter; six level-1 swords lie unequipped (explicitly opted in)
     const extraSwords = (
@@ -2206,32 +2205,21 @@ describe('team optimize', () => {
       includedWeapons: extraSwords,
       attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
     }
-    const run = async (fullSearch: boolean) => {
-      clearTeamOptSolveMemo()
-      let searched = 1
-      const result = (await optimizeTeam({
-        database,
-        teamId,
-        gender: 'F',
-        teamOpt: { ...teamOpt, fullSearch },
-        solve: bruteForce,
-        onStep: ({ draft, weapons = 1 }) => {
-          if (!draft) searched = Math.max(searched, weapons)
-        },
-      })) as TeamOptResult
-      return { result, searched }
-    }
-    // (this pool is small: screened as a big one would be)
-    teamOptDrafts.fromBuildsCpu = 0
-    const full = await run(true)
-    const quick = await run(false).finally(() => {
-      teamOptDrafts.fromBuildsCpu = 1e5
-    })
-    expect(quick.result.weapons[ayaka]).toBe(full.result.weapons[ayaka])
-    expect(quick.result.builds).toEqual(full.result.builds)
-    expect(quick.result.after.total).toBeCloseTo(full.result.after.total, 6)
-    expect(full.searched).toBe(1 + extraSwords.length)
-    expect(quick.searched).toBeLessThan(full.searched)
+    let searched = 1
+    const result = (await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      solve: bruteForce,
+      onStep: ({ draft, weapons = 1 }) => {
+        if (!draft) searched = Math.max(searched, weapons)
+      },
+    })) as TeamOptResult
+    expect(searched).toBe(1 + extraSwords.length)
+    expect(database.weapons.get(result.weapons[ayaka]!)?.key).toBe(
+      'MistsplitterReforged'
+    )
   })
 
   it('replaces a weapon left out even when the team ends below its own builds, and says why', async () => {

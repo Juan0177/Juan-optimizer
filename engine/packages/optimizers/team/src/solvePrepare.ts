@@ -1,5 +1,5 @@
 import { teamOptArtValues } from './evaluate'
-import { quickPool } from './prefilter'
+import { likelyPool } from './prefilter'
 import type { SearchProblem, SeedBuild } from './searchProblem'
 import { meetsSetRules } from './setRules'
 import type { TeamOptSolveInput } from './solveTypes'
@@ -24,12 +24,12 @@ export const searchProblemOf = (
     : undefined,
 })
 
-/** `input` with each slot narrowed to the artifacts that can matter (`quickPool`) */
+/** `input` with each slot narrowed to the artifacts that can matter (`likelyPool`) */
 export const narrowed = async (
   input: TeamOptSolveInput
 ): Promise<TeamOptSolveInput> => ({
   ...input,
-  arts: await quickPool(searchProblemOf(input)),
+  arts: await likelyPool(searchProblemOf(input)),
 })
 
 /** An exact search `above` a good build found fast: a good floor prunes most of it */

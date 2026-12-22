@@ -7,7 +7,7 @@ import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { fastSearch } from './fastSearch'
-import { quickPool } from './prefilter'
+import { likelyPool } from './prefilter'
 import type { SearchProblem } from './searchProblem'
 import { answerOf } from './searchProblem'
 import type { SessionRequest } from './session'
@@ -190,7 +190,7 @@ export function createSessionSearch(
   }
   const equippedIds = (s: TeamState, ck: CharacterKey) =>
     new Set<string | undefined>(Object.values(s.builds[ck] ?? {}))
-  // (per state, member and weapon: the pieces Quick keeps for its build, any set)
+  // (per state, member and weapon: the pieces likely to matter for its build, any set)
   const kept = new Map<string, Promise<ICachedArtifact[]>>()
   const searchInput = (
     s: TeamState,
@@ -248,7 +248,7 @@ export function createSessionSearch(
   const shortlist = (key: string, input: TeamOptSolveInput) => {
     let keeping = kept.get(key)
     if (!keeping) {
-      keeping = quickPool(fastProblem(input))
+      keeping = likelyPool(fastProblem(input))
       kept.set(key, keeping)
       if (kept.size > 32) kept.delete(kept.keys().next().value!)
       keeping.catch(() => {
@@ -259,8 +259,8 @@ export function createSessionSearch(
   }
   /**
    * The member's best build, of a choice's sets if it has any. A set no build of which seems to
-   * meet the requirements: the exact search has the last word, over its pieces and those Quick
-   * keeps for the other slots.
+   * meet the requirements: the exact search has the last word, over its pieces and those likely to
+   * matter in the other slots.
    */
   const search = async (
     s: TeamState,
@@ -273,7 +273,7 @@ export function createSessionSearch(
     const base = searchInput(s, member, weapon, background)
     if (!base) return undefined
     const { problem, input } = base
-    if (!set && !setPair) return { problem, found: await solve(input, true) }
+    if (!set && !setPair) return { problem, found: await solve(input) }
     const required = setPair ?? [set!]
     const min = setPair ? 2 : 4
     const setArts = input.arts.filter((art) => required.includes(art.setKey))
@@ -317,18 +317,14 @@ export function createSessionSearch(
       const fast = await ranker.solveSet(arts, required, min)
       if (fast !== 'fallback') return { problem, found: fast }
     }
-    // (the pool narrowed already: searched as it is)
-    const found = await solve(
-      {
-        ...input,
-        arts,
-        constraints: [
-          ...problem.constraints,
-          ...required.map((key) => ({ value: dynRead(key), min })),
-        ],
-      },
-      false
-    )
+    const found = await solve({
+      ...input,
+      arts,
+      constraints: [
+        ...problem.constraints,
+        ...required.map((key) => ({ value: dynRead(key), min })),
+      ],
+    })
     return { problem, found }
   }
   const unmetIn = (s: TeamState) =>
@@ -358,7 +354,7 @@ export function createSessionSearch(
     (Number.isNaN(b.value) ? Number.NEGATIVE_INFINITY : b.value) -
     (Number.isNaN(a.value) ? Number.NEGATIVE_INFINITY : a.value)
   /**
-   * The best build of the pieces Quick keeps with the bonuses of two sets, not of a pair in
+   * The best build of the pieces likely to matter with the bonuses of two sets, not of a pair in
    * `forbidPairs`: the exact search's, where the fast one has nothing to follow or finds none
    */
   const shortlistedPair = async (
@@ -371,11 +367,11 @@ export function createSessionSearch(
   ): Promise<ICachedArtifact[] | undefined> => {
     const ck = member.characterKey
     const equipped = equippedIds(s, ck)
-    const quick = new Set(
+    const likely = new Set(
       await shortlist(`${keyOf(s)}#${ck}#${weapon.id}`, input)
     )
     const some = input.arts.filter(
-      (art) => quick.has(art) || equipped.has(art.id)
+      (art) => likely.has(art) || equipped.has(art.id)
     )
     const somePairs = wearablePairs(some, input.exclusion)
     const useShortlist = somePairs.length > 0
@@ -392,28 +388,25 @@ export function createSessionSearch(
     const found =
       fast !== 'fallback'
         ? fast
-        : await solve(
-            {
-              ...input,
-              arts,
-              constraints: [
-                ...input.constraints,
-                {
-                  value: sum(...[...new Set(pairs.flat())].map(hasBonus)),
-                  min: 2,
-                },
-                ...forbidPairs.map((pair) => ({
-                  value: greaterEq(
-                    constant(1),
-                    sum(...pair.map(hasBonus)),
-                    constant(1)
-                  ),
-                  min: 1,
-                })),
-              ],
-            },
-            !useShortlist
-          )
+        : await solve({
+            ...input,
+            arts,
+            constraints: [
+              ...input.constraints,
+              {
+                value: sum(...[...new Set(pairs.flat())].map(hasBonus)),
+                min: 2,
+              },
+              ...forbidPairs.map((pair) => ({
+                value: greaterEq(
+                  constant(1),
+                  sum(...pair.map(hasBonus)),
+                  constant(1)
+                ),
+                min: 1,
+              })),
+            ],
+          })
     return found?.artifactIds
       .map((id) => database.arts.get(id))
       .filter(notEmpty)

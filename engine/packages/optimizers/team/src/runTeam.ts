@@ -9,7 +9,6 @@ import type {
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
 import {
-  isSacrificialWeapon,
   needsRotationCalculation,
   playsOwnRotation,
   rotationWeaponKey,
@@ -193,15 +192,12 @@ export function teamOptRotationForRun(
       }
     }
     // (a weapon whose play is its own when worn, not a candidate's buff windows, is played with
-    // it, the others share one play: in a full search every such weapon (a Sacrificial one's extra
-    // Skill, a damage proc, a custom effect like Song of Broken Pines' Normal Attack SPD, Prototype
-    // Amber's heals), in a quick one only the Sacrificial ones, whose extra Skill moves the rest of
-    // the rotation: a play can take seconds, and a team of proc weapons needs many)
-    const ownPlay = teamOpt.fullSearch ? playsOwnRotation : isSacrificialWeapon
+    // it (a Sacrificial one's extra Skill, a damage proc, a custom effect like Song of Broken
+    // Pines' Normal Attack SPD, Prototype Amber's heals), the others share one play)
     const wearers = teamOpt.optimizeWeapons
       ? keys.filter((key) =>
           [gear[key]?.weapon, ...(gear[key]?.candidates?.weapons ?? [])].some(
-            ownPlay
+            playsOwnRotation
           )
         )
       : []

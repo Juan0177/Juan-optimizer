@@ -16,12 +16,6 @@ import type { TeamState } from './teamState'
 import { beatOf, copyState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
-/**
- * Quick searches a weapon when its draft comes within this share of the best weapon's
- * (`teamOptDrafts`: a draft is seldom off, by a third of this at most in what was measured)
- */
-const SCREEN_SHARE = 0.009
-
 /** A run's rounds over the members, then the exchanges between them; once more without provisional takes when those left the team worse */
 export function createTeamRounds(
   setup: TeamSetup,
@@ -51,10 +45,7 @@ export function createTeamRounds(
     artsIn,
     breaksSetRules,
     currentIn,
-    drafting,
-    drafts,
     evaluateIn,
-    isDrafting,
     mainStatAssumptionLevel,
     members,
     optConfigs,
@@ -408,45 +399,6 @@ export function createTeamRounds(
           ).length
           if (repaired && breaksSetRules(state, next)) return undefined
           return { next, total: evaluation.total, repaired }
-        }
-        // Quick: only the weapons whose draft comes close to the best one's are searched (its own
-        // always is, and one that repairs a teammate's requirement)
-        if (
-          !teamOpt.fullSearch &&
-          !isDrafting() &&
-          plans.filter(notEmpty).length > 1 &&
-          drafts(arts)
-        ) {
-          const worth: (number | undefined)[] = []
-          let most = floor
-          const close = () =>
-            Number.isFinite(most)
-              ? most - Math.abs(most) * SCREEN_SHARE
-              : Number.NEGATIVE_INFINITY
-          await drafting(async () => {
-            for (const [w, p] of plans.entries()) {
-              if (!p) continue
-              if (isCancelled()) throw new TeamOptCancelled()
-              await yieldBetweenSteps()
-              if (p.affected.length) {
-                const tried = await teamWith(w, close(), () => {})
-                worth[w] = tried?.repaired
-                  ? Number.POSITIVE_INFINITY
-                  : tried?.total
-              } else
-                worth[w] = (await solve(inputFor(p.problem, close())))?.value
-              const value = worth[w]
-              if (value !== undefined && Number.isFinite(value))
-                most = Math.max(most, value)
-            }
-          })
-          if (worth.some((value) => value !== undefined))
-            for (const [w, { weapon }] of candidates.entries())
-              if (
-                weapon.id !== currentWeaponId &&
-                !((worth[w] ?? Number.NEGATIVE_INFINITY) >= close())
-              )
-                plans[w] = undefined
         }
         // (progress counts the weapons searched)
         const searched = plans.filter(notEmpty).length

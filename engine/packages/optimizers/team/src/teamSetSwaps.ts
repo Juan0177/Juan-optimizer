@@ -1,7 +1,6 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
-import { artifactData } from '@genshin-optimizer/engine/formulas'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { OnTurn } from './runProgress'
 import { fourPieceSet, wearableSets, withOnlySet } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
@@ -12,17 +11,14 @@ import { copyState, teamOptPool } from './teamState'
 
 /** A swap this close below the team (a share of its damage) is worth the rounds again */
 const STARTS_WITHIN = 0.03
-/** At most this many swaps run the rounds again: in a Full search or on drafts, and in a Quick one */
+/** At most this many swaps run the rounds again */
 const MAX_STARTS = 2
-const MAX_STARTS_QUICK = 1
 
 /**
  * Set swaps: one member takes the 4-piece set another wears, then the other searches
  * again around it. A member's own step sees a team buff the other's set gives as already there (ToM
  * on one, a personal set on the other), so neither moves alone; and the swap pays only once the
- * others' builds and weapons follow, so it is a start for the rounds, not a result. A Quick search
- * without drafts tries only the sets with a team buff: a personal set's hand-over is found by the
- * members' steps.
+ * others' builds and weapons follow, so it is a start for the rounds, not a result.
  */
 export function createSetSwapStarts(
   setup: TeamSetup,
@@ -46,16 +42,15 @@ export function createSetSwapStarts(
     allArts,
     artsIn,
     evaluateIn,
-    isDrafting,
     mainStatAssumptionLevel,
     members,
     optConfigs,
     order,
     problemIn,
+    setsIn,
     solve,
     teamLocations,
   } = setup
-  const thorough = () => !!teamOpt.fullSearch || isDrafting()
   /** The swaps from `s` worth the rounds again, best first */
   return async (s: TeamState, round: number): Promise<TeamState[]> => {
     const now = evaluateIn(s)?.total
@@ -67,9 +62,7 @@ export function createSetSwapStarts(
         .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
         .filter(notEmpty)
     )
-    const setSig = (st: TeamState) =>
-      order.map((m) => fourPieceSet(artsIn(st, m.characterKey)) ?? '').join('|')
-    const baseSig = setSig(s)
+    const sets = setsIn(s)
     /** The team once `a` wears `setB` and `b` has searched again around it */
     const probe = async (
       step: number,
@@ -81,7 +74,6 @@ export function createSetSwapStarts(
       const optB = optConfigs[b.characterKey]
       if (
         !setB ||
-        (!thorough() && !artifactData(setB as ArtifactSetKey)?.teamBuff) ||
         !optA ||
         !optB ||
         setB === fourPieceSet(artsIn(s, a.characterKey)) ||
@@ -141,19 +133,20 @@ export function createSetSwapStarts(
     const pairs = order.flatMap((a, i) =>
       order.filter((b) => b !== a).map((b) => [i + 1, a, b] as const)
     )
-    const bySig = new Map<string, { state: TeamState; total: number }>()
+    /** The best swap to each choice of sets */
+    const found = new Map<string, { state: TeamState; total: number }>()
     for (const pair of pairs) {
       const start = await probe(...pair)
       if (!start || !(start.total >= now - Math.abs(now) * STARTS_WITHIN))
         continue
-      const sig = setSig(start.state)
-      if (sig === baseSig) continue
-      const known = bySig.get(sig)
-      if (!known || start.total > known.total) bySig.set(sig, start)
+      const taken = setsIn(start.state)
+      if (taken === sets) continue
+      const known = found.get(taken)
+      if (!known || start.total > known.total) found.set(taken, start)
     }
-    return [...bySig.values()]
+    return [...found.values()]
       .sort((x, y) => y.total - x.total)
-      .slice(0, thorough() ? MAX_STARTS : MAX_STARTS_QUICK)
+      .slice(0, MAX_STARTS)
       .map(({ state }) => state)
   }
 }

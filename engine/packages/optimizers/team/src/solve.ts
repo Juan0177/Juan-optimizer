@@ -48,6 +48,7 @@ import { createTeamSetup } from './teamSetup'
 import type { TeamGearContext, TeamState } from './teamState'
 import { beatOf, copyState, MIN_GAIN, teamOptPool } from './teamState'
 import { createTeamSteps } from './teamSteps'
+import { createTogetherStarts } from './teamTogether'
 
 export interface OptimizeTeamRequest {
   database: ArtCharDatabase
@@ -193,6 +194,7 @@ export async function optimizeTeam({
     optConfigs,
     order,
     problemIn,
+    setsIn,
     settledIn,
     shownIn,
     solve,
@@ -258,6 +260,7 @@ export async function optimizeTeam({
     onStep,
     teamOpt,
   })
+  const togetherStarts = createTogetherStarts(setup, { isCancelled, teamOpt })
   const { emptySlots, setRuleShortfalls } = createRunFailures(setup, {
     database,
     isCancelled,
@@ -423,6 +426,39 @@ export async function optimizeTeam({
     state.weaponIds = { ...s.weaponIds }
   }
   const stateKey = (s: TeamState) => JSON.stringify([s.builds, s.weaponIds])
+  /**
+   * The rounds again from each of `starts`, the better team kept (no requirement or set rule it
+   * met broken): whether one was better
+   */
+  const runFrom = async (starts: readonly TeamState[]) => {
+    let gained = false
+    for (const from of starts) {
+      // (no better in the same sets, once an earlier start led there: nothing new)
+      const beat = beatOf(evaluateIn(state)?.total ?? Number.NEGATIVE_INFINITY)
+      const total = evaluateIn(from)?.total ?? beat
+      if (setsIn(from) === setsIn(state) && !(total >= beat)) continue
+      const settled = copyState(state)
+      const settledKey = stateKey(settled)
+      const was = settledIn(state)
+      restore(from)
+      await rerunWithoutProvisional({
+        limit: Math.min(maxRounds, 2),
+        exchangeLimit: Math.min(maxExchanges, 1),
+        setSwap: true,
+        stopIf: () => stateKey(state) === settledKey,
+      })
+      const now = settledIn(state)
+      const kept =
+        !was ||
+        !now ||
+        !(now.total >= beatOf(was.total)) ||
+        worsened(was, now) ||
+        breaksSetRules(settled, state)
+      if (kept) restore(settled)
+      else gained = true
+    }
+    return gained
+  }
   const settle = async () => {
     await runRounds()
     if (!notBelowStart()) {
@@ -442,32 +478,16 @@ export async function optimizeTeam({
       if (!notBelowStart() && !untickedAgainst(start, state).length)
         restore(start)
     }
-    // The rounds again from the best set swaps between two members (teamSetSwaps), the better team
-    // kept (no requirement or set rule it met broken)
+    // The rounds again from the best set swaps between two members (teamSetSwaps), then from the
+    // best teams found with everyone's artifacts chosen at once (teamTogether)
     useContext(state)
-    for (const from of setSwaps
-      ? await setSwapStarts(state, roundsRun())
-      : []) {
-      const settled = copyState(state)
-      const settledKey = stateKey(settled)
-      const was = settledIn(state)
-      restore(from)
-      await rerunWithoutProvisional({
-        limit: Math.min(maxRounds, 2),
-        exchangeLimit: Math.min(maxExchanges, 1),
-        setSwap: true,
-        stopIf: () => stateKey(state) === settledKey,
-      })
-      const now = settledIn(state)
-      if (
-        !was ||
-        !now ||
-        !(now.total >= beatOf(was.total)) ||
-        worsened(was, now) ||
-        breaksSetRules(settled, state)
-      )
-        restore(settled)
-    }
+    if (!setSwaps) return
+    const swaps = await setSwapStarts(state, roundsRun())
+    const together = await togetherStarts(state)
+    await runFrom(swaps)
+    if (!(await runFrom(together))) return
+    useContext(state)
+    await runFrom(await togetherStarts(state))
   }
   if (maxRounds > 0 && order.some((member) => drafts(poolOf(member)))) {
     drafted = true

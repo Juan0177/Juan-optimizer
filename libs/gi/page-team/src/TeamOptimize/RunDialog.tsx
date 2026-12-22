@@ -300,7 +300,7 @@ export function RunDialog({
               title={t('teamOpt.runDialog.members', 'Members')}
               info={t(
                 'teamOpt.runDialog.scopeHint',
-                'Raw artifact combinations are counted before set rules and Quick pruning. More weapon candidates add work. Narrow the pool or keep a member’s current build to shorten the search.'
+                'Raw artifact combinations are counted before set rules. More weapon candidates add work. Narrow the pool or keep a member’s current build to shorten the search.'
               )}
               actions={
                 <>
@@ -399,46 +399,6 @@ export function RunDialog({
               rowGap: 1,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <FieldLabel
-                tip={t(
-                  'teamOpt.run.searchTip',
-                  'Both search every artifact. Quick tries only the weapons an estimate puts near the best: faster, and it rarely misses the best build (by a little when it does). Full tries every weapon.'
-                )}
-              >
-                {t('teamOpt.kqm.search', 'Search')}
-              </FieldLabel>
-              <Segmented
-                size="small"
-                aria-label={t('teamOpt.kqm.search', 'Search')}
-                value={teamOpt.fullSearch ? 'full' : 'quick'}
-                onChange={(search) =>
-                  setTeamOpt((o) => {
-                    if (search === 'full') o.fullSearch = true
-                    else delete o.fullSearch
-                  })
-                }
-                options={[
-                  {
-                    value: 'quick',
-                    label: t('teamOpt.kqm.searchQuick', 'Quick'),
-                  },
-                  {
-                    value: 'full',
-                    label: t('teamOpt.kqm.searchFull', 'Full'),
-                  },
-                ]}
-              />
-            </Box>
-            <Box
-              aria-hidden
-              sx={{
-                display: { xs: 'none', sm: 'block' },
-                width: '1px',
-                height: 20,
-                bgcolor: tokens.hairlineStrong,
-              }}
-            />
             <AutoRankToggle
               label={t('teamOpt.run.autoRank', 'Auto-rank equipment')}
             />

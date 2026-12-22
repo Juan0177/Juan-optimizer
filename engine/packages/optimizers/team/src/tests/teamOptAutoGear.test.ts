@@ -332,8 +332,8 @@ describe('gear-dependent team objectives across runs', () => {
     )
   })
 
-  /** A Quick member search over `arts`, and the sizes of the pools its solver was given */
-  const quickSearch = (arts: ICachedArtifact[]) => {
+  /** A member's search over `arts`, and the sizes of the pools swept for it */
+  const memberSearch = (arts: ICachedArtifact[]) => {
     vi.stubGlobal('navigator', {})
     const { database, job } = inventory(
       [['Xingqiu', 'SacrificialSword']],
@@ -382,9 +382,9 @@ describe('gear-dependent team objectives across runs', () => {
             ? 'GladiatorsFinale'
             : 'EmblemOfSeveredFate'
     }
-    const { solve, input: any, sizes } = quickSearch(arts)
+    const { solve, input: any, sizes } = memberSearch(arts)
     const input = { ...any, exclusion: { rainbow: [2, 4] as (2 | 4)[] } }
-    const found = await solve(input, true)
+    const found = await solve(input)
     expect(found?.artifactIds).toEqual(
       expect.arrayContaining(
         allArtifactSlotKeys.slice(0, 4).map((slot) => `${slot}40`)
@@ -392,10 +392,9 @@ describe('gear-dependent team objectives across runs', () => {
     )
     expect(found?.value).toBe(10)
     expect(sizes).toHaveLength(0)
-    expect((await solve(input, false))?.value).toBe(10)
   })
 
-  it('searches exactly when Quick sees no build that meets a requirement', async () => {
+  it('sweeps every build when none seems to meet a requirement', async () => {
     // Four pieces meet it together, and one of them alone shows nothing of it
     const arts = poolPerSlot(41)
     const four = allArtifactSlotKeys.slice(0, 4).map((slot) => `${slot}40`)
@@ -410,19 +409,19 @@ describe('gear-dependent team objectives across runs', () => {
             accurateValue: 20,
           },
         ]
-    const { solve, input: any, sizes } = quickSearch(arts)
+    const { solve, input: any, sizes } = memberSearch(arts)
     const input = {
       ...any,
       constraints: [{ value: threshold(dynRead('def'), 80, 1, 0), min: 1 }],
     }
-    const found = await solve(input, true)
+    const found = await solve(input)
     expect(found?.artifactIds).toEqual(expect.arrayContaining(four))
     expect(sizes).toEqual([arts.length])
-    expect(await solve(input, false)).toEqual(found)
+    expect(await solve(input)).toEqual(found)
     expect(sizes).toHaveLength(1)
   })
 
-  it('compiles the Full proc timeline even when Quick already replayed a Sacrificial teammate', () => {
+  it('scores a proc weapon with its own play next to a Sacrificial teammate', () => {
     const { database, job, weapon } = inventory(
       [
         ['Fischl', 'TheStringless'],
@@ -431,9 +430,9 @@ describe('gear-dependent team objectives across runs', () => {
       'SkywardHarp'
     )
     job.rotation.text += '\nFischl N5 N5 N5 N5'
-    const score = (fullSearch: boolean) => {
-      const teamOpt = { ...job.teamOpt, fullSearch }
-      const rotation = teamOptRotationForRun(database, { ...job, teamOpt })!
+    const score = () => {
+      const { teamOpt } = job
+      const rotation = teamOptRotationForRun(database, job)!
       const setup = createTeamSetup({
         ...job,
         database,
@@ -456,15 +455,12 @@ describe('gear-dependent team objectives across runs', () => {
       )
       return expected
     }
-    const quick = score(false)
-    const full = score(true)
-    expect(full).toBeGreaterThan(quick)
+    const first = score()
     clearTeamOptSolveMemo()
-    expect(score(true)).toBeCloseTo(full, 6)
-    expect(score(false)).toBeCloseTo(quick, 6)
+    expect(score()).toBeCloseTo(first, 6)
   })
 
-  it('shows the Quick finalist with its own weapon proc, matching Recalculate', async () => {
+  it('shows a result with its own weapon proc, matching Recalculate', async () => {
     const { database, job, weapon } = inventory(
       [['Fischl', 'TheStringless']],
       'SkywardHarp'
@@ -495,7 +491,7 @@ describe('gear-dependent team objectives across runs', () => {
     expect(result?.before.total).toBeCloseTo(refreshed.after.total, 6)
   })
 
-  it("shows a pick's figures with its own replay, as the run's result: a Quick candidate's proc counts once picked", async () => {
+  it("shows a pick's figures with its own replay, as the run's result: a candidate's proc counts once picked", async () => {
     const { database, job, weapon } = inventory(
       [['Fischl', 'TheStringless']],
       'SkywardHarp'
@@ -593,7 +589,7 @@ describe('gear-dependent team objectives across runs', () => {
     }
     const request = {
       ...job,
-      teamOpt: { ...job.teamOpt, fullSearch: true, optimizeWeapons: false },
+      teamOpt: { ...job.teamOpt, optimizeWeapons: false },
       rankFrom,
       ranking: false,
     }
@@ -617,7 +613,7 @@ describe('gear-dependent team objectives across runs', () => {
       [['KamisatoAyaka', 'AmenomaKageuchi']],
       'HarbingerOfDawn'
     )
-    const teamOpt = { ...job.teamOpt, fullSearch: true }
+    const teamOpt = { ...job.teamOpt }
     teamOpt.attacks = {
       KamisatoAyaka: [
         { path: ['burst', 'cutting'], hits: 19, hitMode: 'avgHit' },
