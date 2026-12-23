@@ -1,6 +1,7 @@
 /**
  * Pingmo (7.4 beta) played by the simulator: no reference sim has her yet, so these check the kit
- * against the beta text (CHS) and the assumptions written in `kits/Pingmo.ts` (Shenhe's frames).
+ * against the beta text, the game files and the assumptions written in `kits/Pingmo.ts` (Shenhe's
+ * frames).
  */
 
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -9,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { energyCalcData } from '../../energyCalcData'
 import { kitModels } from '../../kits'
 import { icdTracker } from '../../reactionIcd'
-import type { KitModel, SimHit } from '../../types'
+import type { HitTag, KitModel, SimHit } from '../../types'
 import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
 const p = allStats.char.skillParam.Pingmo
@@ -25,51 +26,147 @@ const windows = (sim: ReturnType<typeof play>, path: string) =>
     .filter((w) => w.path.join('.') === `Pingmo.${path}`)
     .map((w) => [w.value, w.start, w.end])
 
+/** A member whose Skill only lands hits of this tag, at these frames after it */
+const probe = (
+  characterKey: CharacterKey,
+  tag: HitTag,
+  frames: number[]
+): KitModel => ({
+  characterKey,
+  element: 'pyro',
+  source: 'test',
+  act(ctx) {
+    for (const t of frames)
+      ctx.hit(t, {
+        path: [tag, 'dmg'],
+        tag,
+        element: 'pyro',
+        label: 'Probe',
+      })
+    return { frames: 1 }
+  },
+})
+
 describe('Pingmo', () => {
   const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
     play(text, members, { cons })
+  const enigmaEvery = sec(p.skill[5][0])
 
-  it('makes an Enigma as the Skill realm appears: its own hit manifests a Mountain Pavilion (Hydro, no DMG), the next one waits 3.2 s', () => {
-    const sim = run('Pingmo E -> Bennett N5 N5', ['Pingmo', 'Bennett'])
+  /** Bennett landing these hits on the field, his Skill starting `at` */
+  const active = (text: string, frames: (at: number) => number[]) => {
+    const at = play(text, ['Pingmo', 'Bennett'], {
+      kits: { ...kitModels, Bennett: probe('Bennett', 'normal', []) },
+    }).actions.at(-1)!.start
+    const kits = {
+      ...kitModels,
+      Bennett: probe(
+        'Bennett',
+        'normal',
+        frames(at).map((t) => t - at)
+      ),
+    }
+    return play(`${text} W40`, ['Pingmo', 'Bennett'], { kits })
+  }
+  const from = (start: number, n: number, step = 1) =>
+    Array.from({ length: n }, (_, i) => start + i * step)
+
+  it("the Skill's realm makes its first Enigma 18 frames in, then one every 3.2 s for 20 s: an active hit manifests each as a Lake Lotus (Hydro, no DMG)", () => {
+    // (a hit on every frame takes each Enigma as it appears)
+    const sim = active('Pingmo E -> Bennett E', (at) => from(at, 1500))
     expect(hitFrames(sim, 'Sanctifying Strains')).toEqual([4])
-    const pavilion = sim.hits.find(
-      (h) => h.label === 'Mountain Pavilion (Hydro)'
-    )!
-    expect([pavilion.t, pavilion.element, pavilion.damage]).toEqual([
-      5,
-      'hydro',
-      false,
-    ])
-    // Lake Lotus on the first active Normal Attack hit after the next Enigma (4 + 192), then
-    // after both its 3 s CD and another Enigma
-    const normals = sim.hits.filter((h) => h.characterKey === 'Bennett')
-    const firstAfter = (t: number) => normals.find((h) => h.t >= t)!.t
-    const lotus = hitFrames(sim, 'Lake Lotus (Hydro)')
-    expect(lotus[0]).toBe(firstAfter(4 + sec(p.skill[5][0])) + 1)
-    expect(lotus[1]).toBe(
-      firstAfter(Math.max(lotus[0] - 1 + sec(3), 4 + 2 * sec(p.skill[5][0]))) +
-        1
+    const lotuses = sim.hits.filter((h) => h.label === 'Lake Lotus (Hydro)')
+    // (the hit a frame after the Enigma, or once the 3 s cooldown is over)
+    let ready = sim.hits.find((h) => h.label === 'Probe')!.t
+    const taken = from(4 + 18, 7, enigmaEvery).map((made) => {
+      const t = Math.max(ready, made + 1)
+      ready = t + sec(3)
+      return t
+    })
+    expect(lotuses.map((h) => h.t)).toEqual(taken.map((t) => t + 1))
+    expect([lotuses[0].element, lotuses[0].damage]).toEqual(['hydro', false])
+    // (none left for the Skill's own hit)
+    expect(hitFrames(sim, 'Mountain Pavilion (Hydro)')).toEqual([])
+  })
+
+  it('Enigmas wait up to 10 s to manifest, past the end of the realm too', () => {
+    // the realm ends at 1204; the Enigmas of 790, 982 and 1174 still wait
+    const waiting = [5, 6, 7].map((k) => 22 + (k - 1) * enigmaEvery)
+    const lotus = (frames: number[]) =>
+      hitFrames(
+        active('Pingmo E -> Bennett E', () => frames),
+        'Lake Lotus (Hydro)'
+      )
+    const late = [waiting[0] + 599, waiting[1] + 599, waiting[2] + 599]
+    expect(late[0]).toBeGreaterThan(4 + 1200)
+    expect(lotus(late)).toEqual(late.map((t) => t + 1))
+    expect(lotus([waiting[2] + 600])).toEqual([])
+  })
+
+  it('a recast extends the realm and its Enigma timer goes on', () => {
+    const sim = play(
+      'Pingmo E -> Bennett E W18 -> Pingmo E -> Bennett E W40',
+      ['Pingmo', 'Bennett'],
+      {
+        kits: {
+          ...kitModels,
+          Bennett: probe('Bennett', 'normal', from(0, 1500)),
+        },
+      }
+    )
+    const recast = hitFrames(sim, 'Sanctifying Strains')[1]
+    expect(recast).toBeLessThan(4 + 1200)
+    // (from the cast's timer: 2 frames later, taken by the next frame's hit)
+    const made = from(22, 40, enigmaEvery).filter((t) => t < recast + 1200)
+    expect(made).toHaveLength(13)
+    expect(hitFrames(sim, 'Lake Lotus (Hydro)').slice(-4)).toEqual(
+      made.slice(-4).map((t) => t + 2)
     )
   })
 
-  it('Burst: an Epiphany realm whose Enigmas deal Burst DMG, an Arbored Zithersong every 3.4 s for 20 s, Preserved Panorama on the cast', () => {
+  it('a Lake Lotus manifests as the active character starts a Normal Attack, so its hit has the Cleansing', () => {
+    // (C2: Bennett gains it too)
+    const sim = run('Pingmo E W1 -> Bennett N1', ['Pingmo', 'Bennett'], {
+      Pingmo: 2,
+    })
+    const start = sim.actions.find((a) => a.text === 'N1')!.start
+    const n1 = sim.hits.find((h) => h.characterKey === 'Bennett')!
+    expect(hitFrames(sim, 'Lake Lotus (Hydro)')).toEqual([start + 1])
+    expect(n1.t).toBeGreaterThan(start + 1)
+    expect(state(n1, 'Pingmo.cleansing')).toBe('on')
+  })
+
+  it('Burst: an Epiphany realm whose Enigmas deal Burst DMG, an Arbored Zithersong every 3.4 s for 20 s, landing 45 frames later', () => {
     const sim = run('Pingmo Q W20', ['Pingmo'])
     expect(hitFrames(sim, 'Threefold Heart-Strings')).toEqual([78])
-    // its own hit takes the realm's first Enigma (a Burst hit by a party member)
-    expect(hitFrames(sim, 'Mountain Pavilion')).toEqual([79])
-    const every = sec(p.burst[6][0])
-    expect(hitFrames(sim, 'Arbored Zithersong')).toEqual(
-      [1, 2, 3, 4, 5].map((k) => 78 + k * every + 1)
-    )
+    const zithers = from(78, 6, sec(p.burst[6][0]))
+      .slice(1)
+      .map((t) => t + 45)
+    expect(hitFrames(sim, 'Arbored Zithersong')).toEqual(zithers)
     expect(
       sim.hits.find((h) => h.label === 'Arbored Zithersong')?.path
     ).toEqual(['burst', 'zitherDmg'])
-    // A4: the cast counts as all three sceneries; then a manifestation within 6 s of all three
-    expect(windows(sim, 'a4Panorama')).toEqual([
-      ['on', 0, 600],
-      ['on', 79, 679],
-      ['on', 283, 883],
+    // a Zithersong is a Burst hit: with an Enigma waiting, it manifests a Mountain Pavilion (4 s CD)
+    expect(hitFrames(sim, 'Mountain Pavilion')).toEqual(
+      [zithers[0], zithers[2], zithers[4]].map((t) => t + 1)
+    )
+  })
+
+  it("the Burst's hit has its own buffs: A4 and C1 (as all three sceneries) and C6's CRIT DMG", () => {
+    const sim = run('Pingmo Q W20', ['Pingmo'], { Pingmo: 6 })
+    const [zither, second] = hitFrames(sim, 'Arbored Zithersong')
+    expect(windows(sim, 'a4Panorama')[0]).toEqual(['on', 78, 78 + 600])
+    expect(windows(sim, 'c1Atk').slice(0, 2)).toEqual([
+      ['3', 78, 78 + sec(6)],
+      ['2', 78 + sec(6), zither + 1 + sec(6)],
     ])
+    expect(windows(sim, 'c6Cleansing')[0]).toEqual(['on', 78, 78 + 180])
+    // the first Zithersong and its Pavilion are within 6 s of the Burst's Lake Lotus: A4 again
+    expect(windows(sim, 'a4Panorama').map(([, start]) => start)).toEqual([
+      78,
+      zither,
+      zither + 1,
+    ])
+    expect(second).toBeGreaterThan(78 + sec(6))
   })
 
   it('A1: each other Liyue member (at most 2) takes 0.4 s off the Enigma intervals', () => {
@@ -86,9 +183,9 @@ describe('Pingmo', () => {
 
   it('Cleansing: her stacks and, with Accord, the Enlightened members’ (C2: everyone’s), one per active NA/CA/plunge or off-field Skill/Burst hit', () => {
     const members: CharacterKey[] = ['Pingmo', 'Xiao', 'Bennett']
-    const text = 'Pingmo Q -> Xiao N3 -> Bennett N3'
+    const text = 'Pingmo Q -> Xiao N3 -> Bennett N3 W2'
     const c0 = run(text, members).hits
-    // the Burst's 3 and its Mountain Pavilion's 1: Xiao's N1 (2 hits), N2 and N3
+    // the Burst's 3 and a Lake Lotus's 1: Xiao's N1 (2 hits), N2 and N3
     expect(cleansed(c0, 'Xiao')).toBe(4)
     expect(cleansed(c0, 'Bennett')).toBe(0)
     // Pingmo off the field: her own Burst-DMG Enigma hits use her stacks
@@ -98,9 +195,9 @@ describe('Pingmo', () => {
         .map((h) => [h.label, state(h, 'Pingmo.cleansing')])
     ).toEqual([
       ['Threefold Heart-Strings', ''],
-      ['Mountain Pavilion', ''],
-      ['Arbored Zithersong', 'on'],
       ['Lake Lotus', 'on'],
+      ['Arbored Zithersong', 'on'],
+      ['Mountain Pavilion', 'on'],
     ])
     const c2 = run(text, members, { Pingmo: 2 }).hits
     expect(cleansed(c2, 'Bennett')).toBeGreaterThan(0)
@@ -127,26 +224,28 @@ describe('Pingmo', () => {
       kits: { ...kitModels, Xiao: probe },
     })
     const probes = sim.hits.filter((h) => h.label === 'Off-field probe')
-    // 3 + 1 (Pavilion) at the Burst, + 3 Zithersongs before them: 5 (not 7); the first probe hit
-    // manifests a Mountain Pavilion: one more
-    expect(
-      hitFrames(sim, 'Arbored Zithersong').filter((t) => t < probes[0].t)
-    ).toHaveLength(3)
-    expect(cleansed(probes, 'Xiao')).toBe(6)
+    // 3 at the Burst, 3 Zithersongs and their 2 Mountain Pavilions before them: 5, not 8
+    const beforeProbes = (label: string) =>
+      hitFrames(sim, label).filter((t) => t < probes[0].t)
+    expect(beforeProbes('Arbored Zithersong')).toHaveLength(3)
+    expect(beforeProbes('Mountain Pavilion')).toHaveLength(2)
+    expect(cleansed(probes, 'Xiao')).toBe(5)
   })
 
   it('C1: 10% ATK per scenery manifested in the last 6 s (one stack each)', () => {
-    const sim = run('Pingmo E -> Bennett N5 N5', ['Pingmo', 'Bennett'], {
+    const sim = run('Pingmo E -> Bennett E W4 N1 W6', ['Pingmo', 'Bennett'], {
       Pingmo: 1,
     })
-    const lotus = hitFrames(sim, 'Lake Lotus (Hydro)')[0]
-    expect(windows(sim, 'c1Atk').slice(0, 2)).toEqual([
-      ['1', 5, lotus],
-      ['2', lotus, 5 + sec(6)],
+    const [pavilion] = hitFrames(sim, 'Mountain Pavilion (Hydro)')
+    const [lotus] = hitFrames(sim, 'Lake Lotus (Hydro)')
+    expect(windows(sim, 'c1Atk').slice(0, 3)).toEqual([
+      ['1', pavilion, lotus],
+      ['2', lotus, pavilion + sec(6)],
+      ['1', pavilion + sec(6), lotus + sec(6)],
     ])
   })
 
-  it('C6: Hydro infusion and the NA DMG increase on her next 7 Normal Attack hits within 8 s of the Burst; CRIT DMG 3 s after each Cleansing gain', () => {
+  it('C6: Hydro infusion and the NA DMG increase on her next 7 Normal Attack hits within 8 s of the Burst', () => {
     const sim = run('Pingmo Q N5 N5', ['Pingmo'], { Pingmo: 6 })
     const normals = sim.hits.filter((h) => h.tag === 'normal')
     expect(normals.map((h) => h.element)).toEqual([
@@ -156,7 +255,6 @@ describe('Pingmo', () => {
     expect(
       normals.map((h) => state(h, 'Pingmo.c6Burst')).filter(Boolean).length
     ).toBe(7)
-    expect(windows(sim, 'c6Cleansing')[0]).toEqual(['on', 79, 79 + 180])
   })
 
   it('attack data: her Skill and Burst hits apply Hydro with no ICD; Vista triggers and Enigma manifestations share one application per 1.5 s', () => {

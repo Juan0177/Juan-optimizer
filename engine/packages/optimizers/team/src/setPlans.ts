@@ -29,7 +29,7 @@ const layout = (a: readonly number[], b: readonly number[] = []): Layout => ({
     (set === plan.a && s < a[a.length - 1]) ||
     (set === plan.b && s < b[b.length - 1]),
 })
-const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
+export const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
 const pairsOf = (from: readonly number[]) =>
   from.flatMap((x, i) => from.slice(i + 1).map((y) => [x, y]))
 /** Each pair of slots 2 pieces of a set can be in, and for each the pairs that leave them free */
@@ -45,6 +45,41 @@ const TWO_TWO = TWO_SLOTS.flatMap((a) =>
 const FOUR = allSlots.map((free) => layout(allSlots.filter((s) => s !== free)))
 export const layoutsOf = ({ a, n, b }: SetPlan): readonly Layout[] =>
   n === 4 ? FOUR : a < 0 ? FREE : b < 0 ? TWO : TWO_TWO
+
+/**
+ * Whether the set rules allow some build of a plan, `more` pieces of its sets on top and the rest
+ * each of another set (2 more of one: a build of the plan with 4)
+ */
+const fits = (
+  { a, n, b }: SetPlan,
+  more: number,
+  setKeys: readonly string[],
+  allowed: NonNullable<SearchProblem['allowed']>
+) => {
+  const needed = [...Array<number>(n).fill(a), ...(b < 0 ? [] : [b, b])].map(
+    (i) => setKeys[i]
+  )
+  const others = setKeys
+    .filter((_, i) => i !== a && i !== b)
+    .slice(0, SLOTS - needed.length - more)
+  if (needed.length + more + others.length < SLOTS) return false
+  return [...(more ? new Set(needed) : [''])].some((extra) =>
+    allowed(
+      [...needed, ...Array<string>(more).fill(extra), ...others].map(
+        (setKey) => ({ setKey }) as ICachedArtifact
+      )
+    )
+  )
+}
+/** Whether the set rules leave a plan no build */
+export const ruledOut = (
+  plan: SetPlan,
+  setKeys: readonly string[],
+  allowed: SearchProblem['allowed']
+) =>
+  !!allowed &&
+  !fits(plan, 0, setKeys, allowed) &&
+  !(plan.n && fits(plan, 1, setKeys, allowed))
 
 /** The set plans worth a look, in a pool of `setKeys` */
 export function setPlans({
@@ -63,27 +98,6 @@ export function setPlans({
   valuesOf: (plan: SetPlan) => ArrayLike<number>
   allowed: SearchProblem['allowed']
 }): SetPlan[] {
-  /** Whether the rules allow a plan's sets with `more` pieces of them, the rest each of another set */
-  const fits = ({ a, n, b }: SetPlan, more: number) => {
-    if (!allowed) return true
-    const needed = [...Array<number>(n).fill(a), ...(b < 0 ? [] : [b, b])].map(
-      (i) => setKeys[i]
-    )
-    const others = setKeys
-      .filter((_, i) => i !== a && i !== b)
-      .slice(0, SLOTS - needed.length - more)
-    if (needed.length + more + others.length < SLOTS) return false
-    return [...(more ? new Set(needed) : [''])].some((extra) =>
-      allowed(
-        [...needed, ...Array<string>(more).fill(extra), ...others].map(
-          (setKey) => ({ setKey }) as ICachedArtifact
-        )
-      )
-    )
-  }
-  // (one more piece of its own sets: with 2 more of one, a build is of the plan with 4)
-  const ruledOut = (plan: SetPlan) =>
-    !fits(plan, 0) && !(plan.n && fits(plan, 1))
   const none = valuesOf(NO_SETS)
   const changes = (n: 2 | 4) =>
     setKeys.map((_, a) => {
@@ -118,6 +132,9 @@ export function setPlans({
     ]),
   ].filter((plan) => {
     const same = plainer(plan)
-    return !(same && fits(same, 0)) && !ruledOut(plan)
+    return (
+      !(same && (!allowed || fits(same, 0, setKeys, allowed))) &&
+      !ruledOut(plan, setKeys, allowed)
+    )
   })
 }

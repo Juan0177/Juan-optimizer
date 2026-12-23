@@ -6,6 +6,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
+import { betaKits } from '../../enlightened'
 import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
@@ -539,11 +540,13 @@ describe('Ganyu Enlightened (7.4 beta)', () => {
     path: string
   ) => hit.states?.find((s) => s.path.join('.') === path)?.value ?? ''
 
-  it('rains giant shards when she is the only Cryo character (every 1.8 s, assumed)', () => {
+  it('rains 3 giant shards when she is the only Cryo character, 3, 7.5 and 12 s in (game files: armed every 4.5 s, 3 s to fall)', () => {
     const sim = run('Ganyu Q W1000f', ['Ganyu', 'Xingqiu'])
-    expect(hitFrames(sim, 'Celestial Shower (giant shard)')).toEqual(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => 130 + 108 * i)
-    )
+    expect(hitFrames(sim, 'Celestial Shower (giant shard)')).toEqual([
+      130 + 180,
+      130 + 450,
+      130 + 720,
+    ])
     expect(hitFrames(sim, 'Celestial Shower')).toEqual([])
   })
 
@@ -582,25 +585,30 @@ describe('Ganyu Enlightened (7.4 beta)', () => {
       (h) => h.path.join('.') === 'lockedPassive.lotusBloom'
     )
     expect(lotus.map((h) => h.t)).toEqual([28 + 131])
-    // the consumed Lotus vanishes without exploding, dropping its explosion's particles as the
-    // arrow is fired (game files: the Lotus's onKill skips its EndBoom once an arrow selected it)
+    // the consumed Lotus vanishes without exploding (game files: its onKill skips its EndBoom once
+    // an arrow selected it); its particles all came with its first hit
     expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([])
     expect(
       sim.hits
         .filter((h) => h.path[1] === 'turretParticles')
         .map((h) => [h.t, h.path[2]])
-    ).toEqual([
-      [13, '2'],
-      [28 + 103, '2'],
-    ])
+    ).toEqual([[13, '4']])
     expect(hitFrames(sim, 'Frostflake Arrow Bloom')).toHaveLength(1)
   })
 
-  it('Accord, 2+ Cryo: each Trail of the Qilin gives a Sagefrost Codex stack for a 200% bloom', () => {
+  it('Accord, 2+ Cryo: each Trail of the Qilin gives a Sagefrost Codex stack for a 200% bloom 0.3 s after the arrow’s', () => {
     const sim = run('Ganyu E CA CA W5', ['Ganyu', 'Yelan', 'Rosaria'])
-    expect(hitFrames(sim, 'Sagefrost Codex Bloom')).toEqual([28 + 131])
+    expect(hitFrames(sim, 'Sagefrost Codex Bloom')).toEqual([28 + 131 + 18])
     expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([373])
     expect(hitFrames(sim, 'Frostflake Arrow Bloom')).toHaveLength(2)
+    // (A1's +20% CRIT Rate from an earlier arrow is on that bloom too)
+    const second = run('Ganyu CA E CA W5', ['Ganyu', 'Yelan', 'Rosaria'])
+    const [codex] = hitFrames(second, 'Sagefrost Codex Bloom')
+    expect(
+      second.buffWindows
+        .filter((w) => w.path.join('.') === 'Ganyu.A1')
+        .some((w) => w.start <= codex && codex < w.end)
+    ).toBe(true)
   })
 
   it('C2 Accord: Discernment ATK +50% for 10 s on Trail of the Qilin', () => {
@@ -1778,18 +1786,23 @@ describe('Chongyun field modifiers and C4', () => {
   })
 })
 
-describe('Chongyun Enlightened (7.4 beta text)', () => {
+describe('Chongyun Enlightened (7.4 beta game files)', () => {
   const blades = (sim: ReturnType<typeof play>) =>
     hitFrames(sim, 'Spirit Blade (Enlightenment)')
 
-  it('Accord: his normal hits in the field call Spirit Blades (40% of Layered Frost, Skill DMG) once every 3 s', () => {
+  it('Accord: his normal hits in the field call Spirit Blades (40% of Layered Frost, Skill DMG) once every 3 s, 0.7 s after the hit', () => {
     const sim = play('Chongyun E N4 N4 N4 W1', ['Chongyun', 'Xianyun'])
     const n = sim.hits
       .filter((h) => h.characterKey === 'Chongyun' && h.tag === 'normal')
       .map((h) => h.t)
     const b = blades(sim)
-    expect(b[0]).toBe(n[0])
+    expect(b[0]).toBe(n[0] + 42)
     expect(b.every((t, i) => i === 0 || t - b[i - 1] >= 180)).toBe(true)
+    // each lowers Cryo RES as A4's own blade does
+    const res = sim.buffWindows.filter((w) => w.path[1] === 'asc4')
+    expect(res.map((w) => [w.start, w.end - w.start])).toEqual(
+      expect.arrayContaining(b.map((t) => [t, 480]))
+    )
     const blade = sim.hits.find(
       (h) => h.label === 'Spirit Blade (Enlightenment)'
     )!
@@ -1802,6 +1815,14 @@ describe('Chongyun Enlightened (7.4 beta text)', () => {
     expect(blades(play('Chongyun E N4 W1', ['Chongyun', 'Bennett']))).toEqual(
       []
     )
+  })
+
+  it('calls them for 2.1 s after the field’s last tick too', () => {
+    const bladesAt = (wait: number) =>
+      blades(play(`Chongyun E W${wait}f N1 W2`, ['Chongyun', 'Xianyun'])).length
+    // (the last tick is at 636: the N1 lands at 761, then at 763)
+    expect(bladesAt(700)).toBe(1)
+    expect(bladesAt(702)).toBe(0)
   })
 
   it('Grand Accord’s Skill DMG window follows the field; C6 (Accord): CRIT DMG 12 s from E and Q', () => {
@@ -1822,16 +1843,20 @@ describe('Chongyun Enlightened (7.4 beta text)', () => {
 })
 
 describe('Ganyu Ice Lotus particles', () => {
-  it('2 at the Lotus’s first hit and 2 at its explosion (game files: IceBreaker_Dummy and _Dummy_EndBoom drops; kqmsim skill.go)', () => {
+  it('2 at the Lotus’s first hit and 2 at its explosion, all 4 at the first once Enlightened (game files: IceBreaker_Dummy and _Dummy_EndBoom drops; kqmsim skill.go)', () => {
     const sim = play('Ganyu E W400f', ['Ganyu'])
     expect(
       sim.hits
         .filter((h) => h.path[1] === 'turretParticles')
         .map((h) => [h.t, h.path[2]])
-    ).toEqual([
-      [13, '2'],
-      [373, '2'],
-    ])
+    ).toEqual(
+      betaKits
+        ? [[13, '4']]
+        : [
+            [13, '2'],
+            [373, '2'],
+          ]
+    )
     expect(hitFrames(sim, 'Ice Lotus explosion')).toEqual([373])
   })
 })

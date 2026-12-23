@@ -14,6 +14,7 @@ import {
   percent,
   prod,
   subscript,
+  data as withData,
 } from '@genshin-optimizer/gi/wr'
 import { enemyHpUptime } from '../runShares'
 import { cond } from '../sheetUtil'
@@ -146,15 +147,6 @@ export const c2EnemyHp_critRate_ = greaterEq(
 
 /** Accord: Charged Attacks deal 240% of their original DMG */
 const chargedMult = compareEq(en.accord, 1, dm.lockedPassive.chargedMult, 1)
-/** A4's 80% hit is Charged Attack DMG: Accord's 240% too (game files) */
-const a4_dmg = greaterEq(
-  input.asc,
-  4,
-  customDmgNode(
-    prod(input.total.atk, dm.passive2.dmg, infoMut(chargedMult, { unit: '%' })),
-    'charged'
-  )
-)
 /** Accord: Sealed Verdict (from reaching the most Scarlet Seals): the next Charged Attack's Pyro DMG Bonus */
 export const [condSealedVerdictPath, condSealedVerdict] = cond(
   key,
@@ -182,6 +174,29 @@ const chargedAddl = (seals: number) => ({
     ...(seals > 0 && { charged_critRate_: c6Seals_critRate_(seals) }),
   },
 })
+/**
+ * A4's 80% hit is Charged Attack DMG: Accord's 240%, Sealed Verdict and C6's CRIT Rate (from the
+ * seals its Charged Attack consumed) too (game files)
+ */
+const a4Addl = {
+  premod: {
+    pyro_dmg_: { ...sealedVerdict_pyro_dmg_disp },
+    charged_critRate_: lookup(
+      condP1Seals,
+      objKeyMap(sealsArr, (seals) => c6Seals_critRate_(seals)),
+      naught
+    ),
+  },
+}
+const a4_dmg = greaterEq(
+  input.asc,
+  4,
+  customDmgNode(
+    prod(input.total.atk, dm.passive2.dmg, infoMut(chargedMult, { unit: '%' })),
+    'charged',
+    a4Addl
+  )
+)
 /** Grand Accord: +30% Pyro DMG Bonus */
 export const grandAccord_pyro_dmg_ = equal(
   en.isEnlightened,
@@ -220,7 +235,11 @@ export const dmgFormulas = {
         {
           hit: naught,
           critHit: one,
-          avgHit: input.total.cappedCritRate,
+          // (the CRIT Rate of the Charged Attack that calls it)
+          avgHit: withData(input.total.cappedCritRate, {
+            hit: { move: constant('charged') },
+            ...a4Addl,
+          }),
         },
         naught
       ),

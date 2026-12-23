@@ -299,14 +299,31 @@ describe('Zhongli kit', () => {
     expect(hitFrames(sim, 'Stone Stele (resonance)')).toEqual([])
   })
 
-  describe('Enlightened (7.4 beta text; Zhongli alone has Accord)', () => {
-    it('a stele’s resonance plays Empyrean Resonance, at most once every 1.8 s, and its 6 s RES shred', () => {
+  describe('Enlightened (7.4 beta text and game files; Zhongli alone has Accord)', () => {
+    it('a stele’s resonance plays Empyrean Resonance 0.1 s later (0U, no ICD), at most once every 1.8 s, and its 6 s RES shred', () => {
       const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
-      expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([144, 264, 384, 504])
+      expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([150, 270, 390, 510])
+      const hit = sim.hits.find((h) => h.label === 'Empyrean Resonance')!
+      expect([hit.applies ?? false, hit.icd]).toEqual([false, 'none'])
       const shred = sim.buffWindows.filter(
         (w) => w.path.join('.') === 'Zhongli.empyreanHit'
       )
-      expect([shred[0].start, shred[0].end]).toEqual([144, 144 + 360])
+      expect([shred[0].start, shred[0].end]).toEqual([150, 150 + 360])
+    })
+
+    it('Empyrean Resonance’s cooldown is each active character’s own', () => {
+      const sim = playOnce(
+        'Zhongli E W1 E W1 -> Bennett N1 W4',
+        ['Zhongli', 'Bennett'],
+        1
+      )
+      // ticks at 144 (Zhongli active), 227 (Bennett), 264 (Bennett, on cooldown), 347, 384...
+      const n1 = sim.actions.at(-1)!.start
+      expect(n1).toBeGreaterThan(144)
+      expect(n1).toBeLessThan(227)
+      expect(hitFrames(sim, 'Empyrean Resonance').slice(0, 3)).toEqual([
+        150, 233, 353,
+      ])
     })
 
     it('C1: 130% with two steles standing', () => {
@@ -324,7 +341,7 @@ describe('Zhongli kit', () => {
 
     it('C6: a resonance gives Splendorous Heavens (once every 3.8 s), spent by the active character’s next hit', () => {
       const sim = play(
-        'Zhongli E W3 -> Bennett N1 W5 N1',
+        'Zhongli E -> Bennett W3 N1 W5 N1 W1',
         ['Zhongli', 'Bennett'],
         {
           cons: { Zhongli: 6 },
@@ -336,8 +353,25 @@ describe('Zhongli kit', () => {
       const spear = sim.hits.filter(
         (h) => h.label === 'Splendorous Heavens (C6)'
       )
-      expect(spear.map((h) => h.t)).toEqual(n1)
+      expect(spear.map((h) => h.t)).toEqual(n1.map((t) => t + 27))
       expect(spear[0].characterKey).toBe('Zhongli')
+      expect(spear[0].applies ?? false).toBe(false)
+    })
+
+    it('C6: Splendorous Heavens stays with a character who leaves the field, and Zhongli’s own steles spend his', () => {
+      const members: CharacterKey[] = ['Zhongli', 'Fischl', 'Bennett']
+      const spears = (text: string) => {
+        const sim = play(text, members, { cons: { Zhongli: 6 } })
+        return { sim, at: hitFrames(sim, 'Splendorous Heavens (C6)') }
+      }
+      // Fischl, active at the first tick (144), leaves; her Oz’s hit off the field spends it
+      const off = spears('Zhongli E -> Fischl W2 E -> Bennett W2')
+      const oz = off.sim.hits.find(
+        (h) => h.characterKey === 'Fischl' && h.t > 144 && h.tag === 'skill'
+      )!
+      expect(off.at[0]).toBe(oz.t + 27)
+      // Zhongli, active at the tick: the Empyrean Resonance after it is his next hit
+      expect(spears('Zhongli E W3').at[0]).toBe(144 + 6 + 27)
     })
 
     it('C4: Max HP +50% for 15 s after the Burst', () => {
@@ -469,8 +503,10 @@ describe("Zhongli's Jade Shield shred", () => {
     expect(shredded('Zhongli hE W5', 0)).toEqual([
       ['skill.holdDMG', ''],
       ['skill.stele', ''],
+      // (the first tick, before the first Empyrean Resonance's RES shred, and the later ones)
       ['skill.resonance', 'on'],
       ['lockedPassive.empyreanDmg', 'on'],
+      ['skill.resonance', 'on'],
     ])
   })
 

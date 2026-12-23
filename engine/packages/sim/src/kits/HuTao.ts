@@ -109,6 +109,12 @@ const A1_FRAMES = 8 * 60
 const BB_DURATION = 570
 const BB_INTERVAL = 240
 
+/**
+ * 7.4: her N2, N3 and N4 mark her for 0.7 s (from 6 to 12% into their animation, so about this many
+ * frames from their start), and marked she goes from a walk straight into a Charged Attack
+ */
+const CHARGE_MARK = 48
+
 type HuTaoHit = Parameters<SimContext['hit']>[1]
 
 interface HuTaoState {
@@ -124,6 +130,8 @@ interface HuTaoState {
   bbSrc: number
   /** The last normal attack string's last hit (0-based), while it is her last action */
   lastNormal?: number
+  /** The mark of her last N2, N3 or N4 ends (her clock's frame) */
+  chargeMarkEnd: number
   /** A Paramita charged attack's pending 1.8 s extension (its id; 0: none) */
   slide: number
   /** C6's 60 s cooldown ends */
@@ -361,6 +369,7 @@ export const kit = defineKit({
     bbLive: false,
     bbVersion: 0,
     bbSrc: -1,
+    chargeMarkEnd: -1,
     slide: 0,
     c6Ready: 0,
     particleReady: -1e9,
@@ -406,6 +415,9 @@ export const kit = defineKit({
         ? { key: 'paramita', label: 'Charged Attack', mode }
         : { key: 'paramita', label: 'Plunging Attack', mode }
   },
+  chargesFromWalk: (ctx, s: HuTaoState) =>
+    s.lastNormal !== undefined &&
+    ctx.characterFrame('HuTao') <= s.chargeMarkEnd,
   staminaCost(ctx, s: HuTaoState, action) {
     const end = paramitaEndFor(s)
     return action.kind === 'charged' &&
@@ -447,7 +459,13 @@ export const kit = defineKit({
           ctx
         )
         // (the string's own counter: a written "N1 N1" ends on its N2)
-        s.lastNormal = result.normalStarts?.at(-1)?.index
+        const last = result.normalStarts?.at(-1)
+        s.lastNormal = last?.index
+        s.chargeMarkEnd = -1
+        if (betaKits && last && last.index >= 1 && last.index <= 3)
+          ctx.at(last.offset, (c2) => {
+            s.chargeMarkEnd = c2.characterFrame('HuTao') + CHARGE_MARK
+          })
         return result
       }
       case 'charged': {
@@ -526,7 +544,8 @@ export const kit = defineKit({
           high &&
           previous?.kind === 'jump' &&
           ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
-            ? airbornePlunge('polearm', 'high') - airbornePlunge('polearm', 'low')
+            ? airbornePlunge('polearm', 'high') -
+              airbornePlunge('polearm', 'low')
             : 0
         const element = stanceNow ? 'pyro' : 'physical'
         const mode = stanceNow ? ' (Paramita Papilio)' : ''

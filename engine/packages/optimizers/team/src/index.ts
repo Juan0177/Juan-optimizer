@@ -21,6 +21,7 @@ export {
   startTeamOptWorker,
   TeamOptWorkerUnavailable,
 } from './runClient'
+export { createLiveProgress } from './runProgress'
 export type { TeamOptStatus } from './runSolver'
 export { initStatus, teamOptSolver } from './runSolver'
 export type { TeamOptRunJob, TeamOptRunRotation } from './runTeam'
@@ -31,7 +32,6 @@ export {
   teamOptRotationForRun,
   withReplayedPicks,
 } from './runTeam'
-export { teamOptDrafts } from './searchSizes'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'
 export {
   MAX_TALENT_LEVEL,
@@ -57,6 +57,7 @@ export type {
   TeamOptSetChoice,
   TeamOptShortfall,
   TeamOptSolver,
+  TeamOptStage,
   TeamOptStep,
 } from './solveTypes'
 export {

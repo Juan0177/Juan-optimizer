@@ -109,6 +109,10 @@ export const bySlot = (
     artifactIds.find((id) => database.arts.get(id)?.slotKey === slotKey)
   )
 
+/** A build from the piece in each slot (by its place among the slots) */
+export const bySlotOf = (idAt: (slot: number) => string) =>
+  objKeyMap(allArtifactSlotKeys, (_, slot) => idAt(slot))
+
 /** How many builds `arts` make (one piece per slot that has any) */
 export const buildsOf = (arts: readonly ICachedArtifact[]) => {
   const perSlot = new Map<string, number>()

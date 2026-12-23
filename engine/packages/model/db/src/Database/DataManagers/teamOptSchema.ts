@@ -245,7 +245,6 @@ const teamOptSchema = z.object({
     .optional()
     .catch(undefined),
   topN: z.number().int().min(2).max(5).optional().catch(undefined),
-  fullSearch: z.boolean().optional().catch(undefined),
   shareWeapons: z.boolean().optional().catch(undefined),
   energySource: z.enum(['manual', 'calculator']).optional().catch(undefined),
   energyCalculator: energyCalculatorSchema.optional().catch(undefined),

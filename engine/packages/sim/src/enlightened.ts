@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimContext } from './types'
+import type { KitModel, SimContext } from './types'
 
 declare const __GO_BETA_KITS__: boolean
 /** 7.4 beta kit updates are on in beta builds, off in the released-only build (GO_RELEASED=1) */
@@ -46,33 +46,63 @@ export const partyHasAccord = (members: readonly CharacterKey[]) =>
 const GRAND_ACCORD_WINDOW = 8 * 60
 const GRAND_ACCORD_DURATION = 30 * 60
 const GRAND_ACCORD_COOLDOWN = 18 * 60
+/** A cast counts 0.1 s after a Skill's start or a Burst's state's end */
+const GRAND_ACCORD_CAST_DELAY = 6
+/** Bursts whose state ends at their first hit, not as they can be cancelled */
+const BURST_STATE_ENDS: Partial<Record<CharacterKey, number>> = {
+  Keqing: 56,
+  Yanfei: 24,
+}
 
 /**
- * Grand Accord: a Radiant Yang or Profound Yin
- * character's Skill or Burst within 8 s after another character of the opposite trait used theirs
- * gives the party Grand Accord for 30 s, at most once every 18 s. Set on the caster's
- * `grandAccord` switch (any member's switch is the party's, through the sheets' tally).
+ * Grand Accord (game files: ConfigAbility_Team's TeamAbility_LydwtSkill): a Radiant Yang or
+ * Profound Yin character's Skill or Burst within 8 s after another character of the opposite trait
+ * used theirs gives the party Grand Accord for 30 s, at most once every 18 s (a cast in those 18 s
+ * does not count for the next). Set on the caster's `grandAccord` switch (any member's switch is
+ * the party's, through the sheets' tally).
  */
-export function createGrandAccord(members: readonly CharacterKey[]) {
-  const lastCast = new Map<CharacterKey, number>()
+export function createGrandAccord(
+  members: readonly CharacterKey[],
+  kits: Partial<Record<CharacterKey, KitModel>>,
+  states: ReadonlyMap<CharacterKey, unknown>
+) {
+  const casts = new Map<CharacterKey, number>()
   let readyAt = Number.NEGATIVE_INFINITY
   const enabled = partyHasAccord(members)
+  const opposite = (a: CharacterKey, b: CharacterKey) =>
+    (isRadiantYang(a) && isProfoundYin(b)) ||
+    (isProfoundYin(a) && isRadiantYang(b))
+  const count = (ctx: SimContext, member: CharacterKey) => {
+    const paired = [...casts].some(
+      ([m, at]) =>
+        m !== member &&
+        ctx.now - at <= GRAND_ACCORD_WINDOW &&
+        opposite(member, m)
+    )
+    if (!paired) {
+      casts.set(member, ctx.now)
+      return
+    }
+    casts.clear()
+    readyAt = ctx.now + GRAND_ACCORD_COOLDOWN
+    ctx.buff(member, [member, 'grandAccord'], 'on', 0, GRAND_ACCORD_DURATION)
+    for (const m of members) kits[m]?.onGrandAccord?.(ctx, states.get(m))
+  }
   return {
-    onCast(ctx: SimContext, member: CharacterKey, kind: string) {
+    /** A member acts; `cancel`: the earliest frame its action can be cancelled */
+    onCast(
+      ctx: SimContext,
+      member: CharacterKey,
+      kind: string,
+      cancel: number
+    ) {
       if (!enabled || (kind !== 'skill' && kind !== 'burst')) return
       if (!isRadiantYang(member) && !isProfoundYin(member)) return
-      const t = ctx.now
-      const opposite = [...lastCast].some(
-        ([m, at]) =>
-          m !== member &&
-          t - at <= GRAND_ACCORD_WINDOW &&
-          ((isRadiantYang(member) && isProfoundYin(m)) ||
-            (isProfoundYin(member) && isRadiantYang(m)))
-      )
-      lastCast.set(member, t)
-      if (!opposite || t < readyAt) return
-      readyAt = t + GRAND_ACCORD_COOLDOWN
-      ctx.buff(member, [member, 'grandAccord'], 'on', 0, GRAND_ACCORD_DURATION)
+      const end = kind === 'burst' ? (BURST_STATE_ENDS[member] ?? cancel) : 0
+      ctx.at(end, (c) => {
+        if (c.now >= readyAt)
+          c.at(GRAND_ACCORD_CAST_DELAY, (c2) => count(c2, member))
+      })
     },
   }
 }

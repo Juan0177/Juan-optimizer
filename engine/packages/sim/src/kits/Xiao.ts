@@ -1,5 +1,5 @@
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { betaKits, grandAccordActive, partyHasAccord } from '../enlightened'
+import { betaKits, partyHasAccord } from '../enlightened'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -146,48 +146,50 @@ interface XiaoState {
   /** Enlightened A1: the 5% steps from his plunge and Skill hits in this Bane, and the next frame one counts */
   a1Hits: number
   a1HitReady: number
-  /** Accord: each Feathered Fight stack's expiry frame */
-  feathered: number[]
+  /** Accord: Feathered Fight stacks, all until featheredEnd */
+  feathered: number
+  featheredEnd: number
   /** Enlightened C1: its Energy's 15 s cooldown ends */
   c1Ready: number
-  /** Enlightened C2: each CRIT DMG stack's expiry frame */
-  c2Stacks: number[]
+  /** Enlightened C2: CRIT DMG stacks, all until c2End */
+  c2Stacks: number
+  c2End: number
   /** Enlightened C6: until this frame his Skill ignores its cooldown (no charge used) */
   c6FreeUntil: number
   /** Grand Accord's 50 Energy, once per combat */
   grandAccordEnergy: boolean
 }
 
-/** Enlightened C2 (game text; no reference sim yet): 25% CRIT DMG for 15 s per DMG taken, 3 stacks */
+/** Enlightened C2 (game files 7.3.51; no reference sim yet): 25% CRIT DMG for 15 s per DMG taken, 3 stacks */
 const C2_FRAMES = 900
 const C2_MAX = 3
 
 /**
- * Enlightened C2: DMG he takes on the field gives a CRIT DMG stack (the oldest goes at 3). Bane of
- * All Evil's HP drain counts as DMG taken (player report: in game it gives the stacks)
+ * Enlightened C2: DMG he takes on the field gives a CRIT DMG stack and refreshes the others. Bane
+ * of All Evil's HP drain counts as DMG taken (player report: in game it gives the stacks)
  */
 function gainC2(ctx: SimContext, s: XiaoState) {
   if (!betaKits || ctx.constellation('Xiao') < 2) return
-  s.c2Stacks = s.c2Stacks.filter((end) => end > ctx.now)
-  if (s.c2Stacks.length >= C2_MAX) s.c2Stacks.shift()
-  s.c2Stacks.push(ctx.now + C2_FRAMES)
-  ctx.state('Xiao', ['Xiao', 'c2CritStack'], `${s.c2Stacks.length}`)
+  s.c2Stacks = Math.min(C2_MAX, s.c2Stacks + 1)
+  const end = ctx.now + C2_FRAMES
+  s.c2End = end
+  ctx.state('Xiao', ['Xiao', 'c2CritStack'], `${s.c2Stacks}`)
   ctx.at(C2_FRAMES, (c) => {
-    s.c2Stacks = s.c2Stacks.filter((end) => end > c.now)
-    c.state(
-      'Xiao',
-      ['Xiao', 'c2CritStack'],
-      s.c2Stacks.length ? `${s.c2Stacks.length}` : ''
-    )
+    if (s.c2End !== end) return
+    s.c2Stacks = 0
+    c.state('Xiao', ['Xiao', 'c2CritStack'], '')
   })
 }
 
 /** Enlightened C6: "for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD" */
 const C6_FREE_FRAMES = 60
 
-/** Enlightenment: Lazuli (game text; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
+/** Enlightenment: Lazuli (game files 7.3.51; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
 const FEATHERED_FRAMES = 720
 const FEATHERED_MAX = 3
+/** Its hits land this long after the plunge's impact (at C6 the first stack's, then the others') */
+const FEATHERED_DELAY = 18
+const FEATHERED_NEXT_DELAY = 30
 
 function endBurst(ctx: SimContext, s: XiaoState) {
   s.inQ = false
@@ -199,28 +201,27 @@ function endBurst(ctx: SimContext, s: XiaoState) {
   }
 }
 
-/** Accord: a Skill or Burst cast gives a Feathered Fight stack (the oldest goes at 3) */
+/** Accord: a Skill or Burst cast gives a Feathered Fight stack and refreshes the others */
 function gainFeathered(ctx: SimContext, s: XiaoState) {
   if (!betaKits || !partyHasAccord(ctx.members)) return
-  s.feathered = s.feathered.filter((end) => end > ctx.now)
-  if (s.feathered.length >= FEATHERED_MAX) s.feathered.shift()
-  s.feathered.push(ctx.now + FEATHERED_FRAMES)
+  if (ctx.now >= s.featheredEnd) s.feathered = 0
+  s.feathered = Math.min(FEATHERED_MAX, s.feathered + 1)
+  s.featheredEnd = ctx.now + FEATHERED_FRAMES
 }
 
 /**
  * Accord: an Anemo plunge's ground impact spends a Feathered Fight stack for an AoE Anemo hit (450%
- * ATK, Plunging DMG) on the impact's frame. C6 spends all of them instead, 180% ATK per stack and
- * no 450% hit (game files: C6's stacks fire only the 180% attacks), plus a Skill charge; C1 30
- * Energy (once every 15 s)
+ * ATK, Plunging DMG) 0.3 s later. C6 spends all of them instead, 180% ATK per stack and no 450% hit
+ * (game files: C6's stacks fire only the 180% attacks), plus a Skill charge; C1 30 Energy (once
+ * every 15 s)
  */
 function spendFeathered(ctx: SimContext, s: XiaoState) {
-  s.feathered = s.feathered.filter((end) => end > ctx.now)
-  if (!s.feathered.length) return
+  if (!s.feathered || ctx.now >= s.featheredEnd) return
   const c = ctx.constellation('Xiao')
-  const spent = c >= 6 ? s.feathered.length : 1
-  s.feathered.splice(0, spent)
+  const spent = c >= 6 ? s.feathered : 1
+  s.feathered -= spent
   for (let k = 0; k < spent; k++)
-    ctx.hit(0, {
+    ctx.hit(k ? FEATHERED_NEXT_DELAY : FEATHERED_DELAY, {
       characterKey: 'Xiao',
       path:
         c >= 6
@@ -257,9 +258,11 @@ export const kit = defineKit({
     highLead: 0,
     a1Hits: 0,
     a1HitReady: -1,
-    feathered: [],
+    feathered: 0,
+    featheredEnd: -1,
     c1Ready: -1,
-    c2Stacks: [],
+    c2Stacks: 0,
+    c2End: -1,
     c6FreeUntil: -1,
     grandAccordEnergy: false,
   }),
@@ -491,11 +494,10 @@ export const kit = defineKit({
     )
       spendFeathered(ctx, s)
   },
-  onPartyAction(ctx, s: XiaoState) {
-    // Grand Accord: 50 Energy as the party gains it, once per combat
-    if (!s.grandAccordEnergy && grandAccordActive(ctx)) {
-      s.grandAccordEnergy = true
-      flatEnergy(ctx, 0, 50, 'Xiao (Enlightenment)', { owner: 'Xiao' })
-    }
+  // 50 Energy, once per combat
+  onGrandAccord(ctx, s: XiaoState) {
+    if (s.grandAccordEnergy) return
+    s.grandAccordEnergy = true
+    flatEnergy(ctx, 0, 50, 'Xiao (Enlightenment)', { owner: 'Xiao' })
   },
 })

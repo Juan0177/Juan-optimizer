@@ -1,6 +1,7 @@
+import type { TeamOptStage } from '@genshin-optimizer/engine/optimizers/team'
 import { statName } from '@genshin-optimizer/gi/ui'
-import i18next from 'i18next'
 import type { TFunction } from 'i18next'
+import i18next from 'i18next'
 
 const compact = new Intl.NumberFormat('en', {
   notation: 'compact',
@@ -116,6 +117,14 @@ export function formatGain(ratio: number, locale?: string) {
   const text = Math.abs(pct).toFixed(digits)
   if (text === (0).toFixed(digits)) return '±0%'
   return `${pct > 0 ? '+' : '−'}${localizeDecimal(text, locale)}%`
+}
+
+/** What a Team optimize run is doing (translated as `teamOpt.run.stage`) */
+export const stageNames: Record<TeamOptStage, string> = {
+  find: 'Finding builds',
+  improve: 'Improving builds',
+  swap: 'Swapping gear',
+  check: 'Final check',
 }
 
 /** Hits per rotation: integers as they are, averages with up to two decimals */

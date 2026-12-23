@@ -6,6 +6,8 @@ import { getThemeChoice } from '@genshin-optimizer/gi/theme'
  * theme keeps Stellar's own picture colours exactly; JuanLab Night and Genshin Optimizer use theirs
  * (the light KQM and versions cards are neutral and stay as they are).
  *
+ * neutral*: the weapon/set/constellation charts' neutral graphite and white (Stellar's exact
+ * colours; our themes' night and white).
  * plain*: the investments picture's ground, without the accent's glow (Stellar's graphite; our
  * themes' night). raisedHex: its raised constellations' figures.
  *
@@ -36,6 +38,14 @@ const PALETTES = {
     plainTopHex: '#0e0e11',
     plainBottomHex: '#1a1a1d',
     raisedHex: '#fbf8f2',
+    neutral: '228, 231, 238',
+    neutralFoot: '12, 12, 15',
+    neutralTopHex: '#0f1013',
+    neutralBottomHex: '#191a1f',
+    neutralBarHex: '#e6e8ec',
+    neutralBarTextHex: '#15161a',
+    neutralUnmetHex: '#33353d',
+    neutralTextHex: '#f4f5f7',
   },
   juanlab: {
     night: '11, 16, 27',
@@ -61,6 +71,14 @@ const PALETTES = {
     plainTopHex: '#0b101b',
     plainBottomHex: '#151e31',
     raisedHex: '#f6faff',
+    neutral: '226, 234, 245',
+    neutralFoot: '6, 8, 16',
+    neutralTopHex: '#0d111a',
+    neutralBottomHex: '#151a26',
+    neutralBarHex: '#e4ecf6',
+    neutralBarTextHex: '#0b101b',
+    neutralUnmetHex: '#2c3444',
+    neutralTextHex: '#f3f7fd',
   },
   go: {
     night: '12, 16, 32',
@@ -86,6 +104,14 @@ const PALETTES = {
     plainTopHex: '#0c1020',
     plainBottomHex: '#1b263b',
     raisedHex: '#f8faff',
+    neutral: '230, 236, 248',
+    neutralFoot: '8, 11, 23',
+    neutralTopHex: '#0f1220',
+    neutralBottomHex: '#171c2c',
+    neutralBarHex: '#e8eef8',
+    neutralBarTextHex: '#0c1020',
+    neutralUnmetHex: '#2e3548',
+    neutralTextHex: '#f8faff',
   },
 } as const
 

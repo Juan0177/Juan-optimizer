@@ -175,76 +175,67 @@ it.skipIf(!process.env['TEAM_BENCH'])(
         })
       }
     expect(database.arts.values).toHaveLength(300)
-    const times: number[][] = [[], []]
-    for (let round = 0; round < 6; round++)
-      for (const fullSearch of round % 2 ? [true, false] : [false, true]) {
-        clearTeamOptSolveMemo()
-        let solves = 0,
-          tested = 0
-        const start = performance.now()
-        const result = await optimizeTeam({
-          database,
-          teamId,
-          gender: 'F',
-          teamOpt: {
-            ...initTeamOpt(),
-            fullSearch,
-            optimizeWeapons: false,
-            attacks: {
-              KamisatoAyaka: [
-                { path: ['burst', 'cutting'], hits: 19, hitMode: 'avgHit' },
-                { path: ['skill', 'press'], hits: 2, hitMode: 'avgHit' },
-              ],
-              Shenhe: [
-                { path: ['skill', 'press'], hits: 2, hitMode: 'avgHit' },
-              ],
-            },
+    const times: number[] = []
+    for (let round = 0; round < 6; round++) {
+      clearTeamOptSolveMemo()
+      let solves = 0,
+        tested = 0
+      const start = performance.now()
+      const result = await optimizeTeam({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt: {
+          ...initTeamOpt(),
+          optimizeWeapons: false,
+          attacks: {
+            KamisatoAyaka: [
+              { path: ['burst', 'cutting'], hits: 19, hitMode: 'avgHit' },
+              { path: ['skill', 'press'], hits: 2, hitMode: 'avgHit' },
+            ],
+            Shenhe: [{ path: ['skill', 'press'], hits: 2, hitMode: 'avgHit' }],
           },
-          solve: async ({
-            arts,
-            objective,
+        },
+        solve: async ({
+          arts,
+          objective,
+          constraints,
+          exclusion,
+          mainStatAssumptionLevel,
+          topN = 1,
+        }) => {
+          const setup = preprocess({
+            arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
+            optimizationTarget: objective,
             constraints,
             exclusion,
-            mainStatAssumptionLevel,
-            topN = 1,
-          }) => {
-            const setup = preprocess({
-              arts: compactArtifacts(arts, mainStatAssumptionLevel, false),
-              optimizationTarget: objective,
-              constraints,
-              exclusion,
-              topN,
-            })
-            const found = solveLocal(setup, exclusion)
-            solves++
-            tested += found.tested
-            return found.builds[0]
-          },
-        })
-        const elapsed = performance.now() - start
-        if (round) times[Number(fullSearch)].push(Math.round(elapsed))
-        expect(result?.after.unmet).toEqual({})
-        expect(result!.after.total).toBeCloseTo(320151.25556456647, 6)
-        expect(
-          new Set(
-            Object.values(result!.builds).flatMap((b) => Object.values(b!))
-          ).size
-        ).toBe(10)
-        console.log(
-          JSON.stringify({
-            round,
-            fullSearch,
-            solves,
-            tested,
-            total: result!.after.total,
-            elapsed,
+            topN,
           })
-        )
-      }
+          const found = solveLocal(setup, exclusion)
+          solves++
+          tested += found.tested
+          return found.builds[0]
+        },
+      })
+      const elapsed = performance.now() - start
+      if (round) times.push(Math.round(elapsed))
+      expect(result?.after.unmet).toEqual({})
+      expect(result!.after.total).toBeCloseTo(320151.25556456647, 6)
+      expect(
+        new Set(Object.values(result!.builds).flatMap((b) => Object.values(b!)))
+          .size
+      ).toBe(10)
+      console.log(
+        JSON.stringify({
+          round,
+          solves,
+          tested,
+          total: result!.after.total,
+          elapsed,
+        })
+      )
+    }
     clearTeamOptSolveMemo()
-    console.log(
-      'Quick / Full medians (ms)',
-      times.map((t) => t.sort((a, b) => a - b)[2])
-    )
+    console.log('Median (ms)', times.sort((a, b) => a - b)[2])
   }
 )

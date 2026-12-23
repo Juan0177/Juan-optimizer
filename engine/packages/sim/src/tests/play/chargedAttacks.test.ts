@@ -130,6 +130,29 @@ describe('members with a rule of their own', () => {
     expect(warned('Wriothesley E N5 CA CA', 'Wriothesley')).toHaveLength(1)
   })
 
+  it('Hu Tao: a short walk after N2, N3 or N4 (7.4 beta game files)', () => {
+    const told = (text: string) => warned(`HuTao ${text}`, 'HuTao').length
+    for (const text of [
+      'N2 WK0.3 CA',
+      'E N2 WK0.3 CA',
+      'E N3 WK0.3 CA',
+      'E N4 WK0.2 CA',
+      'E N1 N1 WK0.3 CA',
+    ])
+      expect(told(text), text).toBe(0)
+    // past 0.7 s, after any other attack of hers, and after anything but a walk
+    for (const text of [
+      'E N2 WK0.6 CA',
+      'E N1 WK0.2 CA',
+      'E N5 WK0.1 CA',
+      'E N2 WK0.1 N1 WK0.1 CA',
+      'E N2 D CA',
+      'E N2 J CA',
+      'E N2 -> Bennett entry -> HuTao CA',
+    ])
+      expect(told(text), text).toBe(1)
+  })
+
   it('Heizou and Prune: as a sword user', () => {
     expect(warned('ShikanoinHeizou E N5 CA', 'ShikanoinHeizou')).toHaveLength(1)
     expect(warned('ShikanoinHeizou E N4 CA', 'ShikanoinHeizou')).toEqual([])

@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-23",
+        "title": "Aggiornamento a Stellar Optimizer 1.111.0",
+        "summary": "Arriva la versione 1.111.0 di Stellar Optimizer: Ottimizza squadra sceglie insieme i manufatti di tutta la squadra con un'unica ricerca, mostra cosa sta facendo mentre lavora, e le immagini di armi, set e costellazioni hanno un aspetto più pulito.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Durante un'esecuzione, Ottimizza squadra mostra cosa sta facendo (ricerca, miglioramento e scambio delle build, controllo finale), a che punto è e il DPS della squadra migliore trovata finora."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Ottimizza squadra ora guarda anche i manufatti di tutta la squadra insieme, non solo un membro alla volta, e può trovare squadre migliori quando più membri devono cambiare insieme.",
+              "Ottimizza squadra ha un'unica ricerca: prova ogni arma e ogni manufatto ammessi ed è veloce quasi quanto la Rapida, quindi non c'è più da scegliere tra Rapida e Completa. KQM mantiene la sua scelta.",
+              "Le immagini di armi, set di manufatti e costellazioni nel menu Condividi di KQM hanno un aspetto più pulito, senza la tinta gialla: il colore dell'elemento del personaggio segna l'opzione al 100% e quanto aggiungono quelle migliori.",
+              "Le immagini di armi e set di manufatti mostrano le percentuali con un decimale, così le opzioni vicine si distinguono facilmente, e le opzioni senza abbastanza Ricarica energia sono raggruppate sotto un'unica intestazione."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "7.4 beta 2: colpi, buff e tempi di ricarica dei kit di Pingmo, Qingping e degli Illuminati ora funzionano come nella beta 2, quindi il DPS delle loro squadre può salire o scendere.",
+              "7.4 beta 2: Abilità e Tripudi usati durante i 18 s di ricarica del Grande Patto non contano più per il successivo, quindi alcune rotazioni lo attivano meno spesso.",
+              "7.4 beta 2: Hu Tao Illuminata può fare una breve camminata dopo N2, N3 o N4 e passare subito a un Attacco caricato, e l'editor della rotazione non avvisa più.",
+              "Yanfei: il colpo in più della sua passiva Sguardo di fuoco ora conta il Tasso CRIT che hanno solo i suoi Attacchi caricati, come quello della sua C2 o di Risoluzione del viandante.",
+              "L'ER automatica non viene più salvata di nuovo, e la pagina non viene ridisegnata, quando non è cambiato niente."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le nuove immagini di armi, set e costellazioni seguono il tema del sito: con il tema Stellar hanno esattamente i colori di Stellar, con JuanLab Night e Genshin Optimizer i loro.",
+              "Le percentuali con un decimale nelle immagini usano la virgola decimale in italiano.",
+              "I nuovi testi di Ottimizza squadra sono in italiano (10 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-22",
         "title": "Aggiornamento a Stellar Optimizer 1.109.0",
         "summary": "Arriva la versione 1.109.0 di Stellar Optimizer: Ottimizza squadra molto più veloce, rotazioni che tengono conto della Resistenza della squadra e una correzione in un clic per gli Attacchi caricati senza il loro Attacco normale.",

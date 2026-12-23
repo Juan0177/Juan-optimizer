@@ -162,7 +162,7 @@ const a1GrandAccord = objKeyMap(a1Types, (type) =>
 
 export const [condC2StacksPath, condC2Stacks] = cond(key, 'c2Stacks')
 export const c2StackArr = range(1, c2MaxStacks)
-/** C2: +25% per stack on her Captures only (game files: an opponent's be-hit bonus for the Capture tag) */
+/** C2: +25% DMG Bonus per stack on her Captures only (game files: the Capture tag) */
 export const c2Capture_dmg_ = greaterEq(
   input.constellation,
   2,

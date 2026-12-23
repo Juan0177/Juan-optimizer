@@ -9,7 +9,6 @@ import type {
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
 import {
-  isSacrificialWeapon,
   needsRotationCalculation,
   playsOwnRotation,
   rotationWeaponKey,
@@ -43,7 +42,7 @@ import type {
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { teamOptResultGear } from './display'
 import { evaluateTeamRotation } from './evaluate'
-import { type TeamOptStatus, teamOptSolver } from './runSolver'
+import { initStatus, type TeamOptStatus, teamOptSolver } from './runSolver'
 import { optimizeTeam } from './solve'
 import type {
   TeamOptBuilds,
@@ -193,15 +192,12 @@ export function teamOptRotationForRun(
       }
     }
     // (a weapon whose play is its own when worn, not a candidate's buff windows, is played with
-    // it, the others share one play: in a full search every such weapon (a Sacrificial one's extra
-    // Skill, a damage proc, a custom effect like Song of Broken Pines' Normal Attack SPD, Prototype
-    // Amber's heals), in a quick one only the Sacrificial ones, whose extra Skill moves the rest of
-    // the rotation: a play can take seconds, and a team of proc weapons needs many)
-    const ownPlay = teamOpt.fullSearch ? playsOwnRotation : isSacrificialWeapon
+    // it (a Sacrificial one's extra Skill, a damage proc, a custom effect like Song of Broken
+    // Pines' Normal Attack SPD, Prototype Amber's heals), the others share one play)
     const wearers = teamOpt.optimizeWeapons
       ? keys.filter((key) =>
           [gear[key]?.weapon, ...(gear[key]?.candidates?.weapons ?? [])].some(
-            ownPlay
+            playsOwnRotation
           )
         )
       : []
@@ -686,14 +682,14 @@ export async function runTeamOpt(
     rotationKey: rotation?.key,
     attackStates,
     rankingBonusStats,
-    parallelWeaponSolves: lowImpact ? 1 : Math.max(1, Math.min(3, maxWorkers)),
     solve: teamOptSolver(status, maxWorkers, onSolver, {
       responsive: true,
       lowImpact,
     }),
     isCancelled,
     onStep: async (step) => {
-      status.step = step
+      // (the counters are the step's own: it starts with none of the last search's)
+      Object.assign(status, initStatus(), { step })
       onStep?.()
       // Let the progress line paint between steps when the run falls back to the page.
       if (

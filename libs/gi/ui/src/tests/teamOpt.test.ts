@@ -24,7 +24,6 @@ import {
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
   teamOptArtValues,
-  teamOptDrafts,
   teamOptPool,
   teamOptResultGear,
   teamOptRunGear,
@@ -1442,10 +1441,9 @@ describe('team optimize', () => {
   })
 
   it.each([
-    { name: 'fast', er: undefined },
-    // (no four Blizzard Strayer pieces reach it: the exact search has the last word)
-    { name: 'and exact where that finds none', er: 113 },
-  ])('only searches the four required set slots when ranking a set with one missing slot: $name', async ({
+    { name: 'with the best other piece', er: undefined },
+    { name: 'with no build where they miss a requirement', er: 113 },
+  ])('ranks a set with one missing slot by the four pieces it has: $name', async ({
     er,
   }) => {
     const { database, teamId, ids } = setup()
@@ -1464,7 +1462,6 @@ describe('team optimize', () => {
         },
       })
     }
-    let searched = false
     const result = (await optimizeTeam({
       database,
       teamId,
@@ -1474,29 +1471,9 @@ describe('team optimize', () => {
         keep: [shenhe],
         attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
       },
-      solve: (input) => {
-        const blizzard = input.constraints.some(
-          ({ value, min }) =>
-            value.operation === 'read' &&
-            value.path[1] === 'BlizzardStrayer' &&
-            min === 4
-        )
-        if (blizzard) {
-          searched = true
-          expect(input.background).toBe(true)
-          expect(input.arts.length).toBe(5)
-          expect(
-            input.arts.every(
-              (art) =>
-                art.setKey === 'BlizzardStrayer' || art.slotKey === 'circlet'
-            )
-          ).toBe(true)
-        }
-        return bruteForce(input)
-      },
+      solve: bruteForce,
       onResult: () => {},
     }))!
-    expect(searched).toBe(!!er)
     const row = result.options?.[ayaka]?.sets.find(
       (o) => o.set === 'BlizzardStrayer'
     )
@@ -2200,7 +2177,7 @@ describe('team optimize', () => {
     expect(shared.after.total).toBeGreaterThan(alone.after.total)
   })
 
-  it('Quick searches only the weapons a draft puts near the best, Full every one, to the same team', async () => {
+  it('searches every weapon it may use', async () => {
     const { database, teamId } = setup()
     // Ayaka wields her Mistsplitter; six level-1 swords lie unequipped (explicitly opted in)
     const extraSwords = (
@@ -2228,33 +2205,21 @@ describe('team optimize', () => {
       includedWeapons: extraSwords,
       attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
     }
-    let calls = 0
-    const counting: TeamOptSolver = (input) => {
-      calls++
-      return bruteForce(input)
-    }
-    const run = async (fullSearch: boolean) => {
-      clearTeamOptSolveMemo()
-      calls = 0
-      const result = (await optimizeTeam({
-        database,
-        teamId,
-        gender: 'F',
-        teamOpt: { ...teamOpt, fullSearch },
-        solve: counting,
-      })) as TeamOptResult
-      return { result, calls }
-    }
-    // (this pool is small: screened as a big one would be)
-    teamOptDrafts.fromBuildsCpu = 0
-    const full = await run(true)
-    const quick = await run(false).finally(() => {
-      teamOptDrafts.fromBuildsCpu = 1e5
-    })
-    expect(quick.result.weapons[ayaka]).toBe(full.result.weapons[ayaka])
-    expect(quick.result.builds).toEqual(full.result.builds)
-    expect(quick.result.after.total).toBeCloseTo(full.result.after.total, 6)
-    expect(quick.calls).toBeLessThan(full.calls)
+    let searched = 1
+    const result = (await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      solve: bruteForce,
+      onStep: ({ draft, weapons = 1 }) => {
+        if (!draft) searched = Math.max(searched, weapons)
+      },
+    })) as TeamOptResult
+    expect(searched).toBe(1 + extraSwords.length)
+    expect(database.weapons.get(result.weapons[ayaka]!)?.key).toBe(
+      'MistsplitterReforged'
+    )
   })
 
   it('replaces a weapon left out even when the team ends below its own builds, and says why', async () => {
@@ -2452,35 +2417,6 @@ describe('team optimize', () => {
     expect(candidates()).toContain(best)
     expect(candidates()).not.toContain(low)
     expect(candidates()).not.toContain(spare)
-  })
-
-  it('reuses the solves already done: a second run on the same team solves nothing again', async () => {
-    clearTeamOptSolveMemo()
-    const { database, teamId } = setup()
-    const teamOpt: TeamOpt = {
-      ...initTeamOpt(),
-      attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
-    }
-    let calls = 0
-    const counting: TeamOptSolver = (input) => {
-      calls++
-      return bruteForce(input)
-    }
-    const run = () =>
-      optimizeTeam({ database, teamId, gender: 'F', teamOpt, solve: counting })
-    const first = (await run())!
-    expect(calls).toBeGreaterThan(0)
-    calls = 0
-    const second = (await run())!
-    expect(calls).toBe(0)
-    expect(second.builds).toEqual(first.builds)
-    expect(second.after.total).toBeCloseTo(first.after.total, 6)
-    // an artifact changes: the problems it is in are solved again
-    const piece = database.arts.values.find((a) => a.location === '')!
-    database.arts.set(piece.id, { level: 16 })
-    calls = 0
-    await run()
-    expect(calls).toBeGreaterThan(0)
   })
 
   it('finds the next best team builds: one member changes at a time, best first', async () => {

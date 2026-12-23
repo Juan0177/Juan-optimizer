@@ -1,7 +1,8 @@
 /**
- * Ganyu's Ice Lotus drops 2 particles at its first hit and 2 at its explosion 6 s later (game
- * files: the Ball modifiers on SkillObj_Ganyu_IceBreaker_Dummy and _Dummy_EndBoom; kqmsim
- * ganyu/skill.go): each lot is caught by whoever is on the field as it arrives.
+ * Enlightened (7.4 beta), Ganyu's Ice Lotus drops its 4 particles at its first hit; before that, 2 at
+ * its first hit and 2 at its explosion 6 s later (game files 7.3.51: the Ball modifiers on
+ * SkillObj_Ganyu_IceBreaker_Dummy and _Dummy_EndBoom): caught by whoever is on the field as they
+ * arrive.
  */
 
 import {
@@ -39,7 +40,7 @@ describe('Ganyu’s Ice Lotus particles', () => {
   const template =
     'Ganyu E -> Furina E D N1 Q -> Shenhe Q E -> Escoffier E Q -> Ganyu CA E Q CA -> Shenhe D N1 E N1 -> Ganyu 2[CA] -> Ganyu'
 
-  it('2 at the first hit and 2 at the explosion, each caught by the member on the field as it arrives', () => {
+  it('4 at the first hit, caught by the member on the field as they arrive', () => {
     const sim = play(template, team)
     const lotus = sim.hits
       .filter(
@@ -67,8 +68,7 @@ describe('Ganyu’s Ice Lotus particles', () => {
     expect(energyCalcData.Ganyu!.skills[0].particles).toBe(4)
     expect(ganyu.turretParticles).toBe(8)
     expect(ganyu.turretCatchShares).toEqual({
-      Furina: 25,
-      Escoffier: 25,
+      Furina: 50,
       Ganyu: 50,
     })
     const lots = events.flatMap((e) =>
@@ -77,10 +77,8 @@ describe('Ganyu’s Ice Lotus particles', () => {
         : []
     )
     expect(lots).toEqual([
-      [lotus[0] + 100, 2, 'Furina'],
-      [lotus[0] + 360 + 100, 2, 'Escoffier'],
-      [lotus[1] + 100, 2, 'Ganyu'],
-      [lotus[1] + 360 + 100, 2, 'Ganyu'],
+      [lotus[0] + 100, 4, 'Furina'],
+      [lotus[1] + 100, 4, 'Ganyu'],
     ])
     const member = withRotationEnergy(
       defaultEnergyCalculator(team, sim.frames / 60),
@@ -90,15 +88,15 @@ describe('Ganyu’s Ice Lotus particles', () => {
     expect(turretParticlesOf('Ganyu', member, energyCalcData.Ganyu!)).toBe(8)
   })
 
-  it('a 0-Energy opening counts only the lots that arrived before the Burst', () => {
+  it('a 0-Energy opening counts them only when they arrived before the Burst', () => {
     const made = (text: string) => {
       const sim = play(text, ['Ganyu', 'Bennett'], { repeats: 1, keep: 'all' })
       return openingEnergyFromRotation(sim, ['Ganyu', 'Bennett'], {}).find(
         (w) => w.characterKey === 'Ganyu'
       )!.members.Ganyu!.turretParticles
     }
-    // (the Lotus at 13 and 373: its lots arrive at 113 and 473)
-    expect(made('Ganyu E -> Bennett W5 -> Ganyu Q')).toBe(2)
-    expect(made('Ganyu E -> Bennett W8 -> Ganyu Q')).toBe(4)
+    // (the Lotus at 13: they arrive at 113)
+    expect(made('Ganyu E -> Bennett W0.5 -> Ganyu Q')).toBe(0)
+    expect(made('Ganyu E -> Bennett W5 -> Ganyu Q')).toBe(4)
   })
 })

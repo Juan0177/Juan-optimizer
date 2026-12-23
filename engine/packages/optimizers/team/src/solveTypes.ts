@@ -68,7 +68,15 @@ export type TeamOptSolver = ((input: TeamOptSolveInput) => Promise<
   }) => Promise<TeamOptSetRanker | undefined>
 }
 
-export interface TeamOptStep {
+/**
+ * What a run is doing, in order (it never goes back to an earlier one): each member's first build,
+ * the same again around the others' new ones, gear moved between members, and the last search of
+ * the builds it settled on
+ */
+export type TeamOptStage = 'find' | 'improve' | 'swap' | 'check'
+
+/** A step of a run: whose turn it is, and in what */
+export interface TeamOptTurn {
   round: number
   maxRounds: number
   /** Position of `characterKey` among the members being optimized */
@@ -87,12 +95,30 @@ export interface TeamOptStep {
   draft?: boolean
   /** Trying exchanges with the other members (see `optimizeTeam`) */
   exchange?: boolean
+  /** Taking the pieces its set rules or minimums need from the other members */
+  repair?: boolean
   /** Checking whether trading 4-piece sets between members improves the team (Full search) */
   setSwap?: boolean
   /** Checking the member's free pieces one slot at a time, once the rounds are done */
   finalCheck?: boolean
   /** Finding the next best team builds (`TeamOpt.topN`), once the best one is found */
   alternatives?: boolean
+}
+
+/** A step, with how far the run is */
+export interface TeamOptStep extends TeamOptTurn {
+  stage: TeamOptStage
+  /** How far through the run's steps it starts (0 to 1, estimated; it never goes back) */
+  progress: number
+  /** What the step is taken to add to `progress` */
+  covers: number
+  /** The members who already had their turn in this stage */
+  done: CharacterKey[]
+  /**
+   * The best team so far that meets every requirement: its damage in a rotation of this length, and
+   * what its damage per second gains over the equipped team's (0.1: a tenth)
+   */
+  best?: { total: number; rotationTime?: number; gain: number }
 }
 
 export type TeamOptBuilds = Partial<

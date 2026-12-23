@@ -28,9 +28,7 @@ export interface SessionRequest
       OptimizeTeamRequest,
       'database' | 'rotationForWeapons' | 'solve' | 'teamOpt'
     >,
-    Required<
-      Pick<OptimizeTeamRequest, 'isCancelled' | 'parallelWeaponSolves'>
-    > {
+    Required<Pick<OptimizeTeamRequest, 'isCancelled'>> {
   found: TeamState
   played:
     | ReturnType<NonNullable<OptimizeTeamRequest['rotationForWeapons']>>
@@ -47,7 +45,6 @@ export function sessionOf(
     played,
     database,
     isCancelled,
-    parallelWeaponSolves,
     rotationForWeapons,
     teamOpt,
     solve: solveRaw,
@@ -74,7 +71,6 @@ export function sessionOf(
   const sessionSearch = createSessionSearch(run, {
     database,
     found,
-    parallelWeaponSolves,
     solve: solveRaw,
     teamOpt,
   })

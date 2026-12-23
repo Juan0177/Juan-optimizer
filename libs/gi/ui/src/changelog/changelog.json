@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.111.0",
+    "date": "2026-12-23",
+    "improved": [
+      "Team optimize now also looks at the whole team's artifacts together, not only one member at a time, and can find better teams when several members have to change at once.",
+      "Team optimize has one search: it tries every weapon and artifact you allow and is nearly as fast as Quick was, so there is no Quick or Full to choose any more. KQM keeps its own choice."
+    ]
+  },
+  {
+    "version": "1.110.1",
+    "date": "2026-12-23",
+    "fixed": [
+      "7.4 beta 2: Pingmo's, Qingping's and the Enlightened kits' hits, buffs and cooldowns now work as they do in beta 2, so the DPS of their teams can go up or down.",
+      "7.4 beta 2: Skills and Bursts used during Grand Accord's 18 s cooldown no longer count towards the next one, so some rotations have it less often.",
+      "7.4 beta 2: Enlightened Hu Tao can take a short walk after N2, N3 or N4 and go straight into a Charged Attack, and the rotation writer no longer warns about it.",
+      "Yanfei: the extra hit from her passive Blazing Eye now counts CRIT Rate that only her Charged Attacks get, such as from her C2 or Resolution of Sojourner."
+    ]
+  },
+  {
+    "version": "1.110.0",
+    "date": "2026-12-23",
+    "improved": [
+      "The weapon, artifact set and constellation pictures in KQM's Share menu have a cleaner look without the yellow tint: the character's element colour marks the 100% option and what better ones add to it.",
+      "Weapon and artifact set pictures show percentages to one decimal, so close options are easy to tell apart, and options short on Energy Recharge are grouped under one heading."
+    ]
+  },
+  {
     "version": "1.109.0",
     "date": "2026-12-22",
     "new": [

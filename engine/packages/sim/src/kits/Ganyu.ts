@@ -12,8 +12,8 @@ import {
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/ganyu, main as of 2026-11-10. */
-/* 7.4 Enlightened kit (beta 7.3.50 text; no reference sim yet): giant shards, Ice Lotus and
- * Sagefrost Codex blooms, Discernment, C1/C6 Accord. Timings marked "assumed" below. */
+/* 7.4 Enlightened kit (game files 7.3.51; no reference sim yet): giant shards, Ice Lotus and
+ * Sagefrost Codex blooms, Discernment, C1/C6 Accord. */
 
 /** A normal attack's arrow travels 10f (gcsim's default `travel`) before it hits */
 const TRAVEL = 10
@@ -81,13 +81,15 @@ interface GanyuState {
 }
 
 /**
- * Enlightened, 1 Cryo character: giant ice shards fall less often. Assumed: one every 108 f (6× the
- * 18 f tick, as their DMG is 6× a shard's), each on the target (no reference yet)
+ * Enlightened, 1 Cryo character: giant ice shards, one 3 s after the Sacred Cryo Pearl appears and
+ * then every 4.5 s (the Pearl is gone before a fourth)
  */
-const GIANT_SHARD_INTERVAL = 108
+const GIANT_SHARDS = [180, 450, 720]
+/** The Sagefrost Codex's bloom follows the arrow's own */
+const CODEX_DELAY = 18
 
 const lotusExplosion = (ctx: SimContext, delay: number) => {
-  turretParticles(ctx, delay, 2)
+  if (!betaKits) turretParticles(ctx, delay, 2)
   ctx.hit(delay, {
     path: ['skill', 'dmg'],
     tag: 'skill',
@@ -158,23 +160,26 @@ export const kit = defineKit({
               ]
             : undefined
         // Accord, 1 Cryo: firing near an Ice Lotus consumes it for a 300% bloom. The consumed
-        // Lotus drops its explosion's particles and vanishes without exploding (game files:
-        // Ganyu_P3_Shoot_1IceAvatarHasSelected, the Lotus's onKill skips its EndBoom)
+        // Lotus vanishes without exploding (game files: Ganyu_P3_Shoot_1IceAvatarHasSelected, the
+        // Lotus's onKill skips its EndBoom)
         const lotus =
           accord && oneCryo
             ? s.lotuses.find((l) => !l.done && l.end > ctx.now + 103 - skip)
             : undefined
-        if (lotus) {
-          lotus.done = true
-          turretParticles(ctx, 103 - skip, 2)
-        }
-        // Accord, 2+ Cryo: a Sagefrost Codex stack adds a 200% bloom with the arrow's
+        if (lotus) lotus.done = true
+        // Accord, 2+ Cryo: a Sagefrost Codex stack adds a 200% bloom after the arrow's
         const codex = accord && !oneCryo && s.codex > 0
         if (codex) s.codex--
         const snap = ctx.now + 103 - skip
         // A1: an arrow fired within 5 s of an earlier one gets +20% CRIT (the first does not)
         if (snap < s.a1Until)
-          ctx.buff('Ganyu', ['Ganyu', 'A1'], 'on', 103 - skip, 29)
+          ctx.buff(
+            'Ganyu',
+            ['Ganyu', 'A1'],
+            'on',
+            103 - skip,
+            29 + (codex ? CODEX_DELAY : 0)
+          )
         s.a1Until = snap + 5 * 60
         // C1: 2 Energy as the arrow (or its Bloom) hits
         if (ctx.constellation('Ganyu') >= 1)
@@ -208,13 +213,13 @@ export const kit = defineKit({
           ...(c6States && { states: c6States }),
         })
         if (codex)
-          ctx.hit(131 - skip, {
+          ctx.hit(131 - skip + CODEX_DELAY, {
             path: ['lockedPassive', 'codexBloom'],
             tag: 'charged',
             element: 'cryo',
             applies: true,
             icd: 'none',
-            travel: 28,
+            travel: 28 + CODEX_DELAY,
             label: 'Sagefrost Codex Bloom',
             ...(c6States && { states: c6States }),
           })
@@ -226,7 +231,8 @@ export const kit = defineKit({
       }
       case 'skill': {
         // Ice Lotus: the flower at 13f, its explosion at 373f, 2 particles each (game files'
-        // IceBreaker_Dummy and _Dummy_EndBoom drops, kqmsim's particle callbacks)
+        // IceBreaker_Dummy and _Dummy_EndBoom drops, kqmsim's particle callbacks). Enlightened: all
+        // 4 at the flower's hit
         ctx.hit(13, {
           path: ['skill', 'dmg'],
           tag: 'skill',
@@ -235,7 +241,7 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Ice Lotus',
         })
-        turretParticles(ctx, 13, 2)
+        turretParticles(ctx, 13, betaKits ? 4 : 2)
         const accord = partyHasAccord(ctx.members)
         if (accord && ctx.partyCount('cryo') === 1) {
           const lotus = { end: ctx.now + 373, done: false }
@@ -264,8 +270,8 @@ export const kit = defineKit({
         const snapshot = { t: ctx.now, onField: ctx.onField }
         const giant = betaKits && ctx.partyCount('cryo') === 1
         if (giant)
-          for (let i = 0; i < 900; i += GIANT_SHARD_INTERVAL)
-            ctx.at(122 + i, (at) =>
+          for (const fall of GIANT_SHARDS)
+            ctx.at(122 + fall, (at) =>
               at.hit(8, {
                 path: ['burst', 'giantDmg'],
                 tag: 'burst',
@@ -316,7 +322,7 @@ export const kit = defineKit({
           })
         if (giant)
           ctx.note(
-            'Ganyu: Enlightened giant ice shards are assumed to fall every 1.8 s, each on the target (no reference yet).'
+            'Ganyu: Enlightened giant ice shards fall 3, 7.5 and 12 s into the Burst, each on the target.'
           )
         else
           ctx.note(

@@ -53,16 +53,10 @@ export function useTeamOpt(teamId: string) {
 
 /**
  * What a run's result depends on among the settings: all but how the result is shown (its
- * rotation time) and how hard it was searched for, as JSON with the keys sorted. A result found
- * with another key is out of date.
+ * rotation time), as JSON with the keys sorted. A result found with another key is out of date.
  */
 export function teamOptRunKey(teamOpt: TeamOpt): string {
-  const {
-    rotationTime: _shownOnly,
-    kqm: _kqmOnly,
-    fullSearch: _searchOnly,
-    ...rest
-  } = teamOpt
+  const { rotationTime: _shownOnly, kqm: _kqmOnly, ...rest } = teamOpt
   // (the Favonius CRIT chances follow the builds, saved again once a result's gear is equipped:
   // the builds' changes are told apart, so equipping the result never outdates it; so do a
   // member's Shimenawa triggers, the rotation's for whatever it wears)

@@ -109,14 +109,15 @@ export function createTeamFormulas({
     CharacterKey,
     { formulas: OptNode[]; holds: WeakMap<OptNode, boolean> }
   >()
+  const wholeOf = () =>
+    (whole ??= mergeTerms([damageNode(nodes, scale), ...requirements]))
   const ownOf = (characterKey: CharacterKey) => {
     let found = own.get(characterKey)
     if (!found) {
-      whole ??= mergeTerms([damageNode(nodes, scale), ...requirements])
       const prefix = `${characterKey}|`
       found = {
         formulas: mapFormulas(
-          whole,
+          wholeOf(),
           (n) => n,
           (n) =>
             n.operation === 'read' && n.path[1].startsWith(prefix)
@@ -173,6 +174,15 @@ export function createTeamFormulas({
         nodes.constraints.map((c, i) => ({ ...c, value: values[i] }))
       )
     },
+    /**
+     * The damage, then each requirement, as formulas of every member's pieces (`member|stat`), with
+     * the requirements' minimums and whose they are
+     */
+    whole: () => ({
+      formulas: wholeOf(),
+      mins: nodes.constraints.map((c) => c.min),
+      owners: nodes.constraints.map((c) => c.characterKey),
+    }),
   }
 }
 
