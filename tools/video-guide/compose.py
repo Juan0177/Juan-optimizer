@@ -19,7 +19,6 @@ FPS = 30
 W, H = 2560, 1440  # la finestra è di 1778x1000: a 1080p i testi sarebbero piccoli
 K = H / 1080  # le misure qui sotto sono pensate per 1080 righe
 UI = (170, 13, 2220, 1249)  # riquadro del sito: i sottotitoli stanno sotto e non coprono nulla
-SCALE = 2  # deviceScaleFactor della registrazione
 BG, GOLD, TEXT, DIM = (6, 9, 18), (250, 212, 122), (240, 243, 250), (150, 160, 182)
 CHARS_PER_SECOND = 15
 INTRO, OUTRO = 3.0, 7.0
@@ -61,18 +60,12 @@ def plan():
 
 LINES, SEGS, END = plan()
 TOTAL = END + OUTRO
-FULL = [0, 0, 1778, 1000]
-
-
-@lru_cache(8)
-def source(name):
-    return Image.open(os.path.join(SRC, name)).convert('RGB')
+WINDOW = 1778  # larghezza della finestra registrata
 
 
 @lru_cache(4)
-def view(name, z):
-    x, y, w, h = z
-    return source(name).resize(UI[2:], Image.LANCZOS, box=[v * SCALE for v in (x, y, x + w, y + h)])
+def view(name):
+    return Image.open(os.path.join(SRC, name)).convert('RGB').resize(UI[2:], Image.LANCZOS)
 
 
 @lru_cache(2)
@@ -122,7 +115,7 @@ def frame(t):
             [
                 ('juan0177.github.io/Juan-optimizer', 'Bold', 60, GOLD),
                 ('Basato su Stellar Optimizer (s-naveen) e Genshin Optimizer (frzyc)', 'Medium', 32, TEXT),
-                ('Vetrine da Enka.network. Personaggi e manufatti del video sono dati dimostrativi.', 'Regular', 26, DIM),
+                ('Vetrine da Enka.network. I manufatti vengono da più account, uniti per il video.', 'Regular', 26, DIM),
                 ('Genshin Impact è di HoYoverse. Progetto non affiliato né approvato da HoYoverse.', 'Regular', 26, DIM),
             ],
             min(ease((t - END) / 0.4), ease((TOTAL - t) / 0.6)),
@@ -130,29 +123,28 @@ def frame(t):
     i = max(k for k, s in enumerate(SEGS) if s['t0'] <= t + 1e-6)
     s, prev = SEGS[i], SEGS[i - 1] if i else SEGS[i]
     dt = t - s['t0']
-    # zoom: dal riquadro precedente a quello nuovo in mezzo secondo
-    a, b = prev['zoom'] or FULL, s['zoom'] or FULL
-    k = ease(dt / 0.5)
-    z = tuple(round(p + (q - p) * k, 2) for p, q in zip(a, b))
     im = band(LINES.index(s['line'])).copy()
-    ui = view(s['img'], z)
+    ui = view(s['img'])
     # dissolvenza quando la schermata cambia dopo un clic o una nuova riga, non mentre scorre o si scrive
     if dt < 0.2 and prev['img'] != s['img'] and (prev.get('click') or prev['line'] is not s['line']):
-        ui = Image.blend(view(prev['img'], z), ui, ease(dt / 0.2))
+        ui = Image.blend(view(prev['img']), ui, ease(dt / 0.2))
     ui = ui.copy()
-    kx = UI[2] / z[2]
+    kx = UI[2] / WINDOW
     d = ImageDraw.Draw(ui, 'RGBA')
     if s['mark']:
         x, y, w, h = s['mark']
         q = 1 if prev['mark'] == s['mark'] else ease((dt - 0.25) / 0.3)
         pad = (6 + 14 * (1 - q)) * K
-        rect = [(x - z[0]) * kx - pad, (y - z[1]) * kx - pad, (x + w - z[0]) * kx + pad, (y + h - z[1]) * kx + pad]
+        rect = [x * kx - pad, y * kx - pad, (x + w) * kx + pad, (y + h) * kx + pad]
+        shade = Image.new('L', ui.size, int(120 * q))
+        ImageDraw.Draw(shade).rounded_rectangle(rect, 16, fill=0)
+        ui.paste(BG, (0, 0), shade)
         d.rounded_rectangle(rect, 16, outline=(*GOLD, int(255 * q)), width=6)
     cx, cy = s['cursor']
     if s.get('to'):
         m = ease(dt / (s['dur'] - 0.1))
         cx, cy = cx + (s['to'][0] - cx) * m, cy + (s['to'][1] - cy) * m
-    cx, cy = (cx - z[0]) * kx, (cy - z[1]) * kx
+    cx, cy = cx * kx, cy * kx
     if s.get('click'):
         r = (12 + 34 * dt / s['dur']) * K
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(*GOLD, int(255 * (1 - dt / s['dur']))), width=8)
