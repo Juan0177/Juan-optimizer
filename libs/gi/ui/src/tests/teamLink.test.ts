@@ -259,6 +259,38 @@ describe('team links', () => {
     })
   })
 
+  it('reads the 7.3 sets by their official names as well as by the site’s own keys', () => {
+    const setsOf = (sets: Record<string, number>) => {
+      const data = link()
+      data.teams[0].members[0].artifacts!.sets = sets
+      const [{ team, problems }] = readTeamLink(data).teams
+      return { sets: team?.members[0].build?.sets, problems }
+    }
+    expect(setsOf({ EmpyreanSojourn: 4 })).toEqual({
+      sets: { PreludeOfTheKingfisherCanopy: 4 },
+      problems: [],
+    })
+    expect(
+      setsOf({ EpochalAdvent: 2, PreludeOfTheKingfisherCanopy: 2 })
+    ).toEqual({
+      sets: { LegacyOfTheFirstChronicle: 2, PreludeOfTheKingfisherCanopy: 2 },
+      problems: [],
+    })
+    expect(
+      setsOf({ EmpyreanSojourn: 2, PreludeOfTheKingfisherCanopy: 2 }).sets
+    ).toEqual({ PreludeOfTheKingfisherCanopy: 4 })
+    const unknown = setsOf({ NotASetYet: 4 })
+    expect(unknown.sets).toBeUndefined()
+    expect(unknown.problems).toContainEqual(
+      expect.objectContaining({
+        level: 'error',
+        code: 'set',
+        at: 'teams[0].members[0].artifacts.sets.NotASetYet',
+        value: 'NotASetYet',
+      })
+    )
+  })
+
   it('warns about malformed optional URL and freeze fields while preserving the team', () => {
     const data = link()
     data.source = { url: 'https://[' }

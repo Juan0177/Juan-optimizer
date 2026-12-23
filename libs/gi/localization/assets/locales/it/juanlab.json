@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-23",
+        "title": "Aggiornamento a Stellar Optimizer 1.112.0 (novità dopo la release)",
+        "summary": "Arriva una correzione di Stellar Optimizer uscita dopo la 1.112.0: i link delle squadre leggono Epochal Advent ed Empyrean Sojourn anche con i loro nomi ufficiali.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "I link delle squadre che indicano i set Epochal Advent o Empyrean Sojourn con i nomi ufficiali usati da altri strumenti (`EpochalAdvent`, `EmpyreanSojourn`) ora li importano come quei set, invece di segnarli come set sconosciuti; due pezzi indicati con il nome ufficiale e due con quello del sito contano come un set da quattro."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
         "title": "Aggiornamento a Stellar Optimizer 1.112.0",
         "summary": "Arriva la versione 1.112.0 di Stellar Optimizer: le rotazioni si giocano più vicine al gioco per quasi tutti i personaggi, la barra di un'esecuzione KQM dice cosa sta facendo, e l'immagine degli investimenti in costellazioni ha lo stesso aspetto degli altri grafici.",
         "sections": [
