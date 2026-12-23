@@ -6,14 +6,25 @@ import {
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { hexRgb, offscreen } from './renderBuildCard'
 import {
+  BAR,
+  BAR_TEXT,
+  BAR_UNMET,
+  BETA_GRAY,
   betaMark,
   FONT,
   face,
+  figure,
+  GROUND_BOTTOM,
+  GROUND_TOP,
+  HAIRLINE,
   ink,
   loadImage,
   loadShareFont,
+  MUTED,
   page,
+  pale,
   rounded,
+  TEXT,
 } from './shareStyle'
 
 /** A bar of a comparison: an option (a weapon, sets or a constellation) and the team's damage with it */
@@ -88,15 +99,6 @@ const RULE_Y = 168
 const GROUP_H = 48
 const FOOT_H = 104
 
-// neutral graphite and white: the member's element colour is the only hue
-const GROUND_TOP = '#0f1013'
-const GROUND_BOTTOM = '#191a1f'
-const BAR = '#e6e8ec'
-const BAR_TEXT = '#15161a'
-const BAR_UNMET = '#33353d'
-const TEXT = '#f4f5f7'
-const MUTED = 'rgba(228, 231, 238, 0.62)'
-const HAIRLINE = 'rgba(228, 231, 238, 0.14)'
 const SHADOW = 'rgba(6, 6, 10, 0.7)'
 
 /** The rows a chart shows (the 100% always, last if it did not make the list) and where */
@@ -362,26 +364,6 @@ export async function renderCompareChart(
   const baseW = (baseValue / best) * barMax
   const bestOwn = Math.max(...rows.map((r) => r.personal ?? 0), 1)
   const baseOwn = base?.personal || bestOwn
-  /** A percentage: its whole number large, the rest smaller */
-  const figure = (
-    ratio: number,
-    digits: number,
-    x: number,
-    y: number,
-    size: number,
-    color: string
-  ) => {
-    const [whole, part] = (ratio * 100).toFixed(digits).split('.')
-    const w = ink(ctx, whole, x, y, { size, weight: 750, color })
-    ctx.save()
-    ctx.globalAlpha = 0.72
-    ink(ctx, `${part ? `.${part}` : ''}%`, x + w + 1, y, {
-      size: Math.round(size * 0.7),
-      weight: 650,
-      color,
-    })
-    ctx.restore()
-  }
 
   if (unmetFrom < rows.length) {
     const y = rowTop(unmetFrom) - 15
@@ -414,9 +396,9 @@ export async function renderCompareChart(
     const quiet = (row.unmet && !row.base) || outlined
     rounded(ctx, BAR_X, mid - barH / 2, w, barH, [3, 8, 8, 3])
     if (outlined) {
-      ctx.fillStyle = 'rgba(228, 231, 238, 0.14)'
+      ctx.fillStyle = pale(0.14)
       ctx.fill()
-      ctx.strokeStyle = 'rgba(228, 231, 238, 0.6)'
+      ctx.strokeStyle = pale(0.6)
       ctx.lineWidth = 1.5
       ctx.stroke()
     } else if (quiet) {
@@ -470,6 +452,7 @@ export async function renderCompareChart(
       ctx.restore()
     }
     figure(
+      ctx,
       row.value / baseValue,
       dual || row.base ? 0 : 1,
       Math.max(BAR_X + w, fits ? 0 : nameEnd) + 14,
@@ -484,7 +467,15 @@ export async function renderCompareChart(
       rounded(ctx, BAR_X, oy, ownW, 16, [3, 6, 6, 3])
       ctx.fillStyle = element
       ctx.fill()
-      figure(row.personal / baseOwn, 0, BAR_X + ownW + 14, oy + 15, 19, element)
+      figure(
+        ctx,
+        row.personal / baseOwn,
+        0,
+        BAR_X + ownW + 14,
+        oy + 15,
+        19,
+        element
+      )
     }
   })
 
@@ -518,10 +509,10 @@ export async function renderCompareChart(
   ink(ctx, data.labels.siteName, W - M, fmid + 6, {
     size: 15,
     weight: 500,
-    color: 'rgba(228, 231, 238, 0.7)',
+    color: pale(0.7),
     align: 'right',
   })
   ctx.restore()
-  if (data.beta) betaMark(ctx, W, H, data.beta, 'rgba(128, 133, 146, 0.13)')
+  if (data.beta) betaMark(ctx, W, H, data.beta, BETA_GRAY)
   return canvas
 }
