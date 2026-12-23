@@ -243,7 +243,7 @@ async function tour() {
   await hold()
   say(
     one,
-    'Per Flins scegliamo il Tripudio, Sinfonia tonante: i danni aggiuntivi sono il suo colpo più forte.'
+    'Per Flins scegliamo il Tripudio, Sinfonia tonante: i danni aggiuntivi sono tra i suoi colpi più forti.'
   )
   const goal = 'DAN aggiuntivi da Sinfonia tonante'
   const hit = modal().getByText(goal, { exact: true }).last()
@@ -268,7 +268,7 @@ async function tour() {
   await hold()
   say(
     one,
-    'Premi «Genera build». Il sito controlla milioni di combinazioni in pochi istanti.'
+    'Premi «Genera build». Il sito controlla miliardi di combinazioni in pochi secondi.'
   )
   await click(btn('Genera build'), 4000)
   const equip = btn('Equipaggia nella build attuale').first()
