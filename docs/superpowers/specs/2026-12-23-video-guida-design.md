@@ -2,10 +2,14 @@
 
 **Perché:** chi arriva su Juan-optimizer senza aver mai usato un optimizer deve riuscire a fare la prima build.
 
-**Cosa:** un video di circa 6 minuti, 1440p (finestra 1778x1000), in italiano, con sottotitoli. Copione pronto per una voce registrata a parte.
+**Cosa:** un video di circa 8 minuti, 1440p (finestra 1778x1000), in italiano, con sottotitoli. Copione pronto per una voce registrata a parte.
 
 **Scaletta:** cos'è; import con l'UID; file GOOD; creare una squadra; ottimizzare un personaggio;
-ottimizzare la squadra; provare in KQM Theorycrafting una squadra che non si ha; dove trovare il resto e crediti.
+ottimizzare la squadra; studiare in KQM Theorycrafting una squadra non ancora buildata; dove trovare il resto e crediti.
+
+**Un personaggio, a sezioni come la pagina «Ottimizza»:** buff e passive da accendere prima (Flins in squadra; Hu Tao con
+l'abilità attiva, altrimenti i colpi contano come fisici); reazione e obiettivo; livello e statistiche principali; set;
+manufatti equipaggiati da altri, da escludere; requisiti minimi; risultato, compreso quello che scende.
 
 **Fuori:** gc-web, contenuti della beta, UID veri.
 

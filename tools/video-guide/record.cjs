@@ -101,6 +101,7 @@ const btn = (name, exact = false) => page.getByRole('button', { name, exact })
 const modal = () => page.locator('.MuiModal-root').last()
 
 const mila = (n) => Math.round(n / 1000)
+const it = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 })
 const openTeams = () =>
   click(
     page
@@ -229,32 +230,233 @@ async function tour() {
   await click(btn('Fatto'), 1500)
   await hold(1)
 
-  const one = '4 · Ottimizza un personaggio'
-  say(one, 'Apri un personaggio, per esempio Flins, e vai su «Ottimizza».')
-  await click(page.getByText('Flins', { exact: true }).first(), 1500)
-  await hold()
-  await click(page.getByText('Ottimizza', { exact: true }).first(), 1500)
+  // ---- sezioni nell'ordine della pagina «Ottimizza» ----
+  const goal = 'DAN aggiuntivi da Sinfonia tonante'
+  const number = async (loc, label) =>
+    Number(
+      (await loc.innerText())
+        .replace(label, '')
+        .match(/\d[\d.,]*/)[0]
+        .replace(',', '')
+    )
+  const row = (scope, label) =>
+    scope
+      .getByText(label, { exact: true })
+      .first()
+      .locator('xpath=ancestor::li[1]')
+  // fuori scena: schede e squadre aperte senza riprenderle
+  const tab = async (name) => {
+    mark = null
+    await page.getByText(name, { exact: true }).first().click()
+    await page.waitForTimeout(1300)
+    await top()
+    await page.waitForTimeout(300)
+  }
+
+  await tab('Flins')
+  await tab('Talenti')
+  const cold = await number(row(page, goal), goal)
+  await tab('Impostazioni squadra')
+
+  const buffs = '4 · Ottimizza un personaggio: buff e passive'
   say(
-    one,
-    'Per prima cosa scegli l’obiettivo, cioè il numero da rendere più alto. Di solito è il danno del colpo più importante.'
+    buffs,
+    'Prima di ottimizzare accendi i buff: il sito conta solo quelli attivi. In «Impostazioni squadra» ogni personaggio ha le sue caselle.'
+  )
+  await hold()
+  const on = async (name, y = 520) => {
+    await scrollTo(btn(name).first(), y)
+    await click(btn(name).first(), 600)
+  }
+  say(
+    buffs,
+    'Flins indossa 4 pezzi della Notte della rivelazione celeste: il bonus parte dopo una reazione lunare. Se la casella è spenta, l’ottimizzatore lo ignora.'
+  )
+  const night = /Dopo che un membro del gruppo innesca una reazione lunare/
+  await on(night)
+  await look(
+    btn(night).locator('xpath=ancestor::*[contains(., "Set da 4")][1]')
+  )
+  await hold()
+  say(
+    buffs,
+    'Poi i compagni: scudo e Tripudio di Ineffa, campo di Colombina, passive di Sucrose. Accendi solo ciò che è davvero attivo quando fai quel colpo.'
+  )
+  await click(btn(/Dopo aver creato uno scudo/), 500)
+  await click(btn(/Il personaggio è nel campo dell'abilità/), 500)
+  await click(btn(/Dopo aver usato l'abilità o il Tripudio elementale/), 500)
+  await on(/^Dopo aver usato il Tripudio elementale/)
+  await on(/Turbinio di\s*Electro/)
+  await click(btn(/Dopo aver colpito un avversario con un'abilità/), 500)
+  await on(/Sotto l'effetto Splendore selenico/)
+  await hold()
+
+  await tab('Flins')
+  await tab('Talenti')
+  const warm = await number(row(page, goal), goal)
+  console.log('buff', cold, warm)
+  say(
+    buffs,
+    `Con i buff accesi lo stesso colpo di Flins passa da ${mila(cold)} a ${mila(warm)} mila danni, senza toccare un manufatto. Con i buff spenti può scegliere la build sbagliata.`
+  )
+  await scrollTo(row(page, goal), 560)
+  await look(row(page, goal))
+  await hold()
+
+  // Hu Tao: squadra preparata fuori scena
+  const flins = page.url()
+  await page.evaluate(() => (location.hash = '#/teams'))
+  await page.waitForTimeout(1200)
+  await btn('Crea squadra').first().click()
+  await page.waitForTimeout(1200)
+  for (const n of ['Hu Tao', 'Xingqiu', 'Yelan', 'Zhongli'])
+    await btn(new RegExp(n)).first().click()
+  await btn('Fatto').click()
+  await page.waitForTimeout(1500)
+  await tab('Hu Tao')
+  await tab('Talenti')
+  const charged = row(page, 'ATT caricato')
+  const physical = await number(charged, 'ATT caricato')
+  say(
+    buffs,
+    'Lo stesso vale per le abilità. Esempio: Hu Tao. Finché la sua abilità è spenta, i suoi attacchi contano come fisici: qui sono scritti in grigio.'
+  )
+  await look(charged)
+  await hold()
+  const papilio = btn(/Nello stato di Paramita Papilio/).first()
+  await click(papilio, 900)
+  const pyro = await number(charged, 'ATT caricato')
+  say(
+    buffs,
+    `In «Talenti» accendi «Nello stato di Paramita Papilio»: gli attacchi diventano Pyro e il caricato passa da ${it(physical / 1000)} a ${it(pyro / 1000)} mila danni.`
+  )
+  await look(papilio)
+  await hold(0.8)
+  await look(charged)
+  await hold(0.8)
+
+  const aim = '4 · Ottimizza un personaggio: reazione e obiettivo'
+  say(
+    aim,
+    'Poi la reazione, in base alla squadra. Con Xingqiu e Yelan, che sono Hydro, scegli «Vaporizzazione». Con un compagno Cryo scegli «Fusione», cioè Melt.'
+  )
+  await look(btn(/^Vaporizzazione/).locator('..'))
+  await hold()
+  await click(btn(/^Vaporizzazione/), 900)
+  const vape = await number(charged, 'ATT caricato')
+  console.log('Hu Tao', physical, pyro, vape)
+  say(
+    aim,
+    `Ora il caricato vale ${it(vape / 1000)} mila. Ottimizzi sul colpo che farai davvero: con la reazione conta molto di più anche la Maestria elementale.`
+  )
+  await look(charged)
+  await hold()
+
+  await page.goto(flins)
+  await page.waitForTimeout(2500)
+  await tab('Flins')
+  await tab('Ottimizza')
+  say(
+    aim,
+    'Torniamo a Flins, nella scheda «Ottimizza». Scegli l’obiettivo, cioè il numero da rendere più alto: di solito il danno del colpo più importante.'
   )
   await hold(0.5)
   await click(btn('Seleziona un obiettivo di ottimizzazione'), 1200)
   await hold()
   say(
-    one,
-    'Per Flins scegliamo il Tripudio, Sinfonia tonante: i danni aggiuntivi sono tra i suoi colpi più forti.'
+    aim,
+    'Per Flins scegliamo il Tripudio, Sinfonia tonante. È già un danno da Carica lunare, quindi qui non devi scegliere nessuna reazione.'
   )
-  const goal = 'DAN aggiuntivi da Sinfonia tonante'
   const hit = modal().getByText(goal, { exact: true }).last()
   await scrollTo(hit, 450)
   await look(hit)
   await hold()
   await click(hit, 1200)
+  await top()
+  await page.waitForTimeout(400)
+
+  const card = (title, inside) =>
+    page
+      .getByText(title, { exact: true })
+      .first()
+      .locator(`xpath=ancestor::*[contains(., "${inside}")][1]`)
+  const main = '4 · Ottimizza un personaggio: livello e statistiche principali'
   say(
-    one,
-    'Poi aggiungi i requisiti minimi. Un danno altissimo non serve se il Tripudio non è mai pronto: chiediamo almeno 110 di Ricarica di energia.'
+    main,
+    '«Filtro livello manufatti»: di base usa solo quelli a +20. Se ne hai pochi, abbassa il minimo e considera anche quelli ancora da potenziare.'
   )
+  await look(card('Filtro livello manufatti', 'Livello'))
+  await hold()
+  say(
+    main,
+    '«Livello della statistica principale» li valuta come se la principale fosse già salita. Le statistiche secondarie invece restano quelle di adesso.'
+  )
+  await look(
+    page.getByText('Livello della statistica principale').first().locator('..')
+  )
+  await hold()
+  say(
+    main,
+    '«Statistiche principali»: puoi fissare quelle di sabbie, calice e corona. Se non sei sicuro lascia tutto libero: le prova tutte il sito.'
+  )
+  await look(card('Sabbie del tempo', 'Corona del logos'))
+  await hold()
+
+  const sets = '4 · Ottimizza un personaggio: set di manufatti'
+  say(
+    sets,
+    '«Set di manufatti»: decidi quali set può usare. Di base sono tutti ammessi. Per cambiarli premi «Modifica».'
+  )
+  await look(card('Set di manufatti', 'Effetti dei set'))
+  await hold()
+  await click(
+    card('Set di manufatti', 'Effetti dei set').getByRole('button', {
+      name: 'Modifica',
+    }),
+    1200
+  )
+  say(
+    sets,
+    'Con l’interruttore a destra escludi un set. Al centro ci sono i bonus con una condizione: se vuoi provare un set da 4, accendi anche la sua casella.'
+  )
+  await hold()
+  await click(btn('Fatto').last(), 900)
+
+  const used = '4 · Ottimizza un personaggio: manufatti equipaggiati'
+  say(
+    used,
+    '«Usa manufatti equipaggiati»: attenzione, di base il sito prende i pezzi anche agli altri personaggi. Potrebbe spogliare Arlecchino per vestire Flins.'
+  )
+  const worn = card('Usa manufatti equipaggiati', 'Prendi dai personaggi')
+  await look(worn)
+  await hold()
+  say(
+    used,
+    'Per evitarlo premi «Modifica», poi «Rimuovi tutti»: restano solo i pezzi liberi. Oppure togli solo chi non vuoi toccare, cliccando sul personaggio.'
+  )
+  await click(worn.getByRole('button', { name: 'Modifica' }), 1200)
+  await look(btn(/^Rimuovi tutti i personaggi/))
+  await hold()
+  await click(btn(/^Rimuovi tutti i personaggi/), 900)
+  await hold(0.8)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(800)
+  await look(worn)
+  await hold(0.8)
+  say(
+    used,
+    'In «Manufatti disponibili» puoi escludere un singolo pezzo. I manufatti dei compagni di squadra invece sono già esclusi, se non accendi l’interruttore.'
+  )
+  await scrollTo(page.getByText('Manufatti disponibili', { exact: true }), 420)
+  await look(card('Manufatti disponibili', 'Consenti build parziali'))
+  await hold()
+
+  const need = '4 · Ottimizza un personaggio: requisiti minimi'
+  say(
+    need,
+    '«Requisiti minimi»: un danno altissimo non serve se il Tripudio non è mai pronto. Per Flins chiediamo almeno 110 di Ricarica di energia.'
+  )
+  await scrollTo(page.getByText('Requisiti minimi della build'), 560)
   await click(btn(/Aggiungi un requisito/), 1000)
   await click(
     modal().getByText('Ricarica di energia', { exact: true }).first(),
@@ -266,64 +468,61 @@ async function tour() {
   await page.waitForTimeout(400)
   await look(page.getByText('Requisiti minimi della build').locator('../..'))
   await hold()
+
+  const one = '4 · Ottimizza un personaggio: il risultato'
   say(
     one,
-    'Premi «Genera build». Il sito controlla miliardi di combinazioni in pochi secondi.'
+    'Ora premi «Genera build». Il sito controlla miliardi di combinazioni in pochi secondi.'
   )
   await click(btn('Genera build'), 4000)
+  await page.getByText(/^Verificate/).waitFor({ timeout: 60000 })
+  await page.waitForTimeout(1200)
   const equip = btn('Equipaggia nella build attuale').first()
   await scrollTo(equip, 560)
   await look(page.getByText(/^Verificate/).locator('../..'))
   await hold()
   say(
     one,
-    'La build numero uno è la migliore. Sopra ci sono i manufatti, sotto le statistiche e i danni.'
+    'La build numero uno è la migliore per il tuo obiettivo. La valigetta su un pezzo vuol dire che è libero; se è di qualcuno, vedi il suo volto.'
   )
   await scrollTo(equip, 92)
   await hold()
   say(
     one,
-    'Se ti convince premi «Equipaggia». Vedi il confronto tra prima e dopo: in verde quello che sale, in rosso quello che scende.'
+    'Premi «Equipaggia nella build attuale» per il confronto: in verde quello che sale, in rosso quello che scende.'
   )
   await click(equip, 1300)
   await hold()
-  const row = modal()
-    .getByText(goal, { exact: true })
-    .first()
-    .locator('xpath=ancestor::li[1]')
-  const [after, diff, pct] = (await row.innerText())
+  const result = row(modal(), goal)
+  const [after, diff, pct] = (await result.innerText())
     .replace(goal, '')
     .match(/[\d.,]+/g)
     .map((n) => Number(n.replace(',', '')))
   console.log('Flins', after - diff, after, pct)
-
   say(
     one,
-    'Stesso personaggio, stessa arma, inventario vero: cambiano solo i manufatti.'
+    `Il colpo scelto passa da ${mila(after - diff)} a ${mila(after)} mila: +${it(pct)}%, solo con pezzi che nessuno usava. Flins era già messo bene; con una build acerba si guadagna di più.`
   )
+  await scrollTo(result, 450)
+  await look(result)
   await hold()
   say(
     one,
-    `Il Tripudio di Flins passa da ${mila(after - diff)} a ${mila(after)} mila danni: +${Math.round(pct)}%.`
+    'Attenzione: ha ottimizzato solo quel colpo. Il normale DAN da Carica lunare qui scende. Per questo tra poco useremo la rotazione intera.'
   )
-  await scrollTo(row, 450)
-  await look(row)
+  const lunar = row(modal(), 'DAN da Carica lunare')
+  await scrollTo(lunar, 450)
+  await look(lunar)
   await hold()
-
   say(
     one,
-    'Con «Equipaggia» confermi, e poi rimetti gli stessi manufatti nel gioco: il sito non può farlo per te. Qui annullo: tra poco ottimizziamo tutti e quattro.'
+    'Con «Equipaggia» confermi, e poi rimetti gli stessi manufatti nel gioco: il sito non può farlo per te. Qui annullo: ora ottimizziamo tutti e quattro.'
   )
-  await scrollTo(
-    modal().getByRole('button', { name: 'Annulla', exact: true }),
-    210
-  )
+  const cancel = modal().getByRole('button', { name: 'Annulla', exact: true })
+  await scrollTo(cancel, 210)
   await look(modal().getByRole('button', { name: 'Equipaggia', exact: true }))
   await hold()
-  await click(
-    modal().getByRole('button', { name: 'Annulla', exact: true }),
-    1000
-  )
+  await click(cancel, 1000)
 
   const team = '5 · Ottimizza la squadra'
   say(
@@ -364,7 +563,7 @@ async function tour() {
   await click(btn("Ottimizza l'equipaggiamento"), 1500)
   say(
     team,
-    'La Ricarica di energia minima è già calcolata per ognuno. Per iniziare lascia tutto com’è e premi «Avvia».'
+    'La Ricarica minima è già calcolata. «Manufatti degli altri personaggi» qui è spento: nessun altro resta senza pezzi. Premi «Avvia».'
   )
   await hold()
   await click(btn('Avvia').last(), 1200)
@@ -386,10 +585,10 @@ async function tour() {
   await move(btn('Equipaggia', true).first())
   await hold(0.8)
 
-  const tc = '6 · Prova una squadra che non hai'
+  const tc = '6 · Studia una squadra che non hai ancora buildato'
   say(
     tc,
-    'E se un personaggio non ce l’hai? Crea un’altra squadra. Proviamo la Tsaritsa, che nel sito si chiama Anastasya, con Yae Miko, Odette e Danica.'
+    'Non hai ancora buildato una squadra, o non sai come farlo? Prima studiala. Esempio: la Tsaritsa, qui Anastasya, con Yae Miko, Odette e Danica.'
   )
   await openTeams()
   await click(btn('Crea squadra').first(), 1300)
@@ -400,7 +599,7 @@ async function tour() {
   await click(btn('Fatto'), 1500)
   say(
     tc,
-    'Apri «KQM Theorycrafting»: usa manufatti standard uguali per tutti, quindi il tuo inventario non conta. Per questa squadra il modello c’è già.'
+    'Apri «KQM Theorycrafting»: non usa il tuo inventario, ma manufatti standard uguali per tutti. Così vedi a quale build puntare prima di farmare.'
   )
   await click(page.getByText('KQM Theorycrafting').first(), 2200)
   const model = btn(/^Stellar-Conduct/)
@@ -462,12 +661,19 @@ async function tour() {
   await hold()
   say(
     tc,
-    'Più sotto c’è la classifica dei set: quello scelto e quanto perdi con gli altri. Comoda per decidere cosa farmare.'
+    'Ecco cosa conviene farmare: la classifica dei set dice quanto perdi con gli altri. A sinistra ci sono le statistiche principali da cercare.'
   )
   const ranking = page.getByText('Set di manufatti', { exact: true }).last()
   await scrollTo(ranking, 330)
   await look(
     ranking.locator('xpath=ancestor::*[contains(., "roll indietro")][1]')
+  )
+  await hold()
+  await look(
+    page
+      .getByText('Statistiche principali', { exact: true })
+      .last()
+      .locator('xpath=ancestor::*[contains(., "Corona")][1]')
   )
   await hold()
 
