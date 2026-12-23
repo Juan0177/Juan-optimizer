@@ -1,11 +1,14 @@
 // Percorre il sito vero con dati inventati e salva i fotogrammi e la sequenza per compose.py.
-// Uso: node record.cjs <indirizzo del sito> <cartella di uscita>
+// Uso: node record.cjs <indirizzo del sito> <cartella di uscita> [file di build-db.ts]
 const fs = require('node:fs')
 const path = require('node:path')
 const { chromium } = require('playwright')
-const { enka, good } = require('./demo-data.cjs')
+const demo = require('./demo-data.cjs')
 
-const [url = 'http://localhost:4300/', out = 'out'] = process.argv.slice(2)
+// Sotto i 1440 pixel di larghezza la barra della squadra e alcune icone vengono tagliate
+const VIEW = { width: 1778, height: 1000 }
+const [url = 'http://localhost:4300/', out = 'out', db] = process.argv.slice(2)
+const { enka, good } = db ? JSON.parse(fs.readFileSync(db, 'utf8')) : demo
 fs.mkdirSync(out, { recursive: true })
 const inventory = path.join(out, 'inventario.json')
 fs.writeFileSync(inventory, JSON.stringify(good))
@@ -15,7 +18,7 @@ const BETA = require('../../apps/frontend/beta-content.json').characters
 const lines = [] // { chapter, text, segs: [...] }
 let page,
   frame = 0,
-  cursor = [640, 420],
+  cursor = [889, 500],
   zoom = null,
   mark = null
 
@@ -43,14 +46,14 @@ const hold = async (dur = 0.6) => seg({ img: await shot(), dur, stretch: true })
 const look = async (loc, k = 1) => {
   mark = await box(loc)
   const [x, y, w, h] = mark
-  const W = 1280 / k
-  const H = 720 / k
+  const W = VIEW.width / k
+  const H = VIEW.height / k
   const clamp = (v, max) => Math.max(0, Math.min(v, max))
   zoom =
     k > 1
       ? [
-          clamp(x + w / 2 - W / 2, 1280 - W),
-          clamp(y + h / 2 - H / 2, 720 - H),
+          clamp(x + w / 2 - W / 2, VIEW.width - W),
+          clamp(y + h / 2 - H / 2, VIEW.height - H),
           W,
           H,
         ]
@@ -144,7 +147,7 @@ async function tour() {
       .getByRole('button', { name: /^Enka · / })
       .first()
       .locator('..'),
-    1.5
+    1.3
   )
   await hold()
   await click(btn('Carica la vetrina'), 2000)
@@ -153,7 +156,7 @@ async function tour() {
     'Prima di salvare vedi l’anteprima: ogni personaggio arriva con la sua arma e i suoi manufatti. Conferma con «Importa».'
   )
   await hold()
-  await click(btn('Importa 4 personaggi'), 1500)
+  await click(btn(/^Importa \d+ personaggi/), 1500)
   await hold(1.5)
   await click(btn('Chiudi', true), 900)
 
@@ -192,7 +195,7 @@ async function tour() {
   await page.waitForTimeout(1200)
   await look(
     modal().getByText('Elimina armi/manufatti non presenti').locator('..'),
-    1.6
+    1.3
   )
   await hold()
   mark = null
@@ -261,7 +264,7 @@ async function tour() {
   )
   const hit = modal().getByText('DAN da Musou no Hitotachi')
   await scrollTo(hit, 330)
-  await look(hit, 1.4)
+  await look(hit, 1.3)
   await hold()
   await click(hit, 1200)
   say(
@@ -276,7 +279,7 @@ async function tour() {
   await page.waitForTimeout(400)
   const req = page.getByText('Requisiti minimi della build')
   await scrollTo(req, 230)
-  await look(req.locator('../..'), 1.5)
+  await look(req.locator('../..'), 1.3)
   await hold()
   mark = null
   say(
@@ -313,7 +316,7 @@ async function tour() {
     'Il colpo più forte passa da 15 a 27 mila danni: +78%. In questo video vediamo come si fa, partendo da zero.'
   )
   await scrollTo(gain, 330)
-  await look(gain.locator('xpath=ancestor::li[1]').or(gain).first(), 1.9)
+  await look(gain.locator('xpath=ancestor::li[1]').or(gain).first(), 1.3)
   await hold()
 
   say(
@@ -343,7 +346,7 @@ async function tour() {
     '5 · Ottimizza la squadra',
     'Serve una rotazione, cioè l’ordine degli attacchi. Se per la tua squadra c’è un modello, usalo: qui c’è «National».'
   )
-  await look(btn(/^National/), 1.5)
+  await look(btn(/^National/), 1.3)
   await hold()
   await click(btn(/^National/), 2300)
   say(
@@ -357,7 +360,7 @@ async function tour() {
     'Ora vedi il DPS, cioè il danno al secondo della squadra, e quanto fa ogni membro. Premi «Ottimizza l’equipaggiamento».'
   )
   const dps = page.getByText('DPS della squadra').first().locator('../..')
-  await look(dps, 1.6)
+  await look(dps, 1.3)
   await hold()
   await click(btn("Ottimizza l'equipaggiamento"), 1500)
   // il messaggio copre l'elenco dei membri: si chiude da solo
@@ -376,7 +379,7 @@ async function tour() {
     '5 · Ottimizza la squadra',
     'Fatto: +31% di DPS, usando solo pezzi che erano già nell’inventario. Con «Equipaggia» li assegni a tutta la squadra.'
   )
-  await look(page.getByText('Migliori build trovate').locator('../..'), 1.6)
+  await look(page.getByText('Migliori build trovate').locator('../..'), 1.3)
   await hold()
   mark = null
   await move(btn('Equipaggia', true).first())
@@ -389,7 +392,7 @@ async function tour() {
   await click(btn('Impostazioni', true))
   await click(page.getByRole('menuitem', { name: 'Impostazioni' }), 1200)
   await top()
-  await look(btn('Scarica', true).first(), 1.5)
+  await look(btn('Scarica', true).first(), 1.3)
   await hold()
   mark = null
   say(
@@ -404,7 +407,7 @@ async function tour() {
 ;(async () => {
   const browser = await chromium.launch()
   page = await browser.newPage({
-    viewport: { width: 1280, height: 720 },
+    viewport: VIEW,
     deviceScaleFactor: 2,
     locale: 'it-IT',
   })

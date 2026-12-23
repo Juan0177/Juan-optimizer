@@ -1,4 +1,4 @@
-"""Monta i fotogrammi di record.cjs: video 1080p, sottotitoli .srt e copione per la voce.
+"""Monta i fotogrammi di record.cjs: video 1440p, sottotitoli .srt e copione per la voce.
 
 Uso: python3 compose.py <cartella di record.cjs> <cartella di uscita>
 """
@@ -16,8 +16,9 @@ SRC, OUT = sys.argv[1:3]
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(HERE, '../../apps/frontend/public/android-chrome-512x512.png')
 FPS = 30
-W, H = 1920, 1080
-UI = (160, 24, 1600, 900)  # riquadro del sito: i sottotitoli stanno sotto e non coprono nulla
+W, H = 2560, 1440  # la finestra è di 1778x1000: a 1080p i testi sarebbero piccoli
+K = H / 1080  # le misure qui sotto sono pensate per 1080 righe
+UI = (170, 13, 2220, 1249)  # riquadro del sito: i sottotitoli stanno sotto e non coprono nulla
 SCALE = 2  # deviceScaleFactor della registrazione
 BG, GOLD, TEXT, DIM = (6, 9, 18), (250, 212, 122), (240, 243, 250), (150, 160, 182)
 CHARS_PER_SECOND = 15
@@ -27,7 +28,7 @@ FONTS = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
 
 @lru_cache(None)
 def font(weight, size):
-    return ImageFont.truetype(FONTS % weight, size)
+    return ImageFont.truetype(FONTS % weight, round(size * K))
 
 
 def ease(t):
@@ -60,7 +61,7 @@ def plan():
 
 LINES, SEGS, END = plan()
 TOTAL = END + OUTRO
-FULL = [0, 0, 1280, 720]
+FULL = [0, 0, 1778, 1000]
 
 
 @lru_cache(8)
@@ -91,21 +92,21 @@ def band(index):
     rows.append(row)
     if len(rows) > 2:
         raise SystemExit(f'Sottotitolo troppo lungo: {line["text"]}')
-    d.text((W / 2, 948), line['chapter'], font=font('SemiBold', 22), fill=GOLD, anchor='mm')
+    d.text((W / 2, 970 * K), line['chapter'], font=font('SemiBold', 22), fill=GOLD, anchor='mm')
     for i, r in enumerate(rows):
-        d.text((W / 2, 988 + i * 44), r, font=f, fill=TEXT, anchor='mm')
+        d.text((W / 2, (1008 + i * 42) * K), r, font=f, fill=TEXT, anchor='mm')
     d.rectangle((UI[0] - 2, UI[1] - 2, UI[0] + UI[2] + 1, UI[1] + UI[3] + 1), outline=(44, 54, 78), width=2)
     return im
 
 
 def card(rows, alpha):
     im = Image.new('RGB', (W, H), BG)
-    logo = Image.open(LOGO).convert('RGBA').resize((180, 180), Image.LANCZOS)
-    im.paste(logo, (W // 2 - 90, 250), logo)
+    logo = Image.open(LOGO).convert('RGBA').resize((240, 240), Image.LANCZOS)
+    im.paste(logo, (W // 2 - 120, 333), logo)
     d = ImageDraw.Draw(im)
     y = 500
     for text, weight, size, color in rows:
-        d.text((W / 2, y), text, font=font(weight, size), fill=color, anchor='mm')
+        d.text((W / 2, y * K), text, font=font(weight, size), fill=color, anchor='mm')
         y += int(size * 1.35) + 18
     return Image.blend(Image.new('RGB', (W, H), BG), im, alpha)
 
@@ -144,18 +145,19 @@ def frame(t):
     if s['mark']:
         x, y, w, h = s['mark']
         q = 1 if prev['mark'] == s['mark'] else ease((dt - 0.25) / 0.3)
-        pad = 6 + 14 * (1 - q)
+        pad = (6 + 14 * (1 - q)) * K
         rect = [(x - z[0]) * kx - pad, (y - z[1]) * kx - pad, (x + w - z[0]) * kx + pad, (y + h - z[1]) * kx + pad]
-        d.rounded_rectangle(rect, 12, outline=(*GOLD, int(255 * q)), width=5)
+        d.rounded_rectangle(rect, 16, outline=(*GOLD, int(255 * q)), width=6)
     cx, cy = s['cursor']
     if s.get('to'):
         m = ease(dt / (s['dur'] - 0.1))
         cx, cy = cx + (s['to'][0] - cx) * m, cy + (s['to'][1] - cy) * m
     cx, cy = (cx - z[0]) * kx, (cy - z[1]) * kx
     if s.get('click'):
-        r = 12 + 34 * dt / s['dur']
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(*GOLD, int(255 * (1 - dt / s['dur']))), width=6)
+        r = (12 + 34 * dt / s['dur']) * K
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(*GOLD, int(255 * (1 - dt / s['dur']))), width=8)
     arrow = [(0, 0), (0, 34), (8, 27), (14, 40), (20, 37), (14, 25), (25, 25)]
+    arrow = [(px * K, py * K) for px, py in arrow]
     d.polygon([(cx + px, cy + py) for px, py in arrow], fill=(255, 255, 255, 255))
     d.line([(cx + px, cy + py) for px, py in [*arrow, arrow[0]]], fill=(10, 12, 20, 255), width=3, joint='curve')
     im.paste(ui, UI[:2])
