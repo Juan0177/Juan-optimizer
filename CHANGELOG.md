@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.112.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.112.0) (2026-12-23)
+
+### Improved
+
+- Rotations play closer to the game for almost every character: when hits land, what an action can be cancelled into, how long buffs and stances last, and how often attacks apply their element. The DPS of many teams changes a little, up or down.
+- Attacks that go on after a swap keep the buffs they were cast with, for every character that works this way in the game.
+- Dendro Cores burst only when an attack reaches them, heavy attacks shatter Frozen enemies, and where several weapon infusions meet, the one that wins in the game counts.
+- An action marked "?" that is left out no longer takes any time, and a third dash in a row waits as it does in the game.
+- Walking (WK) starts as soon as the game allows after each action, and a character's frame data shows when.
+- gcsim import and export keep more of a rotation's details.
+
 ## [v1.111.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.111.0) (2026-12-23)
 
 ### Improved
