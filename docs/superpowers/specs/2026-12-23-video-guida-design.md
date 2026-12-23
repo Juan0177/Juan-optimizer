@@ -21,4 +21,5 @@ e Danica C0R0 per la TC.
 3. Schermate montate: semplice, ma non si vede come si usa il sito.
 
 **Come:** `tools/video-guide/` contiene copione e script. Il video non entra nel repository.
+Nel montaggio lo zoom inquadra il punto evidenziato, sempre intero; la pagina registrata resta a grandezza normale.
 La risposta di Enka è simulata con la vetrina del primo account, senza UID né nome; tutto il resto è il sito vero.

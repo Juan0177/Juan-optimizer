@@ -21,6 +21,8 @@ K = H / 1080  # le misure qui sotto sono pensate per 1080 righe
 UI = (170, 13, 2220, 1249)  # riquadro del sito: i sottotitoli stanno sotto e non coprono nulla
 BG, GOLD, TEXT, DIM = (6, 9, 18), (250, 212, 122), (240, 243, 250), (150, 160, 182)
 CHARS_PER_SECOND = 15
+FULL = (0.0, 0.0, 1778.0, 1000.0)  # finestra registrata
+ZOOM, ZOOM_TIME = 1.6, 0.7
 INTRO, OUTRO = 3.0, 7.0
 FONTS = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
 
@@ -33,6 +35,26 @@ def font(weight, size):
 def ease(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
+
+
+def framing(mark):
+    """Inquadratura sul riquadro evidenziato: lo contiene sempre tutto, con un po' di margine."""
+    if not mark:
+        return FULL
+    x, y, w, h = mark
+    k = max(1.0, min(ZOOM, FULL[2] / (w + 160), FULL[3] / (h + 120)))
+    zw, zh = FULL[2] / k, FULL[3] / k
+    return (
+        max(0.0, min(FULL[2] - zw, x + w / 2 - zw / 2)),
+        max(0.0, min(FULL[3] - zh, y + h / 2 - zh / 2)),
+        zw,
+        zh,
+    )
+
+
+def zoom_at(s, t):
+    q = ease((t - s['zt']) / ZOOM_TIME)
+    return tuple(a + (b - a) * q for a, b in zip(s['zfrom'], s['z']))
 
 
 def plan():
@@ -53,6 +75,12 @@ def plan():
             s['dur'] += extra if s.get('stretch') else 0
             t += s['dur']
             s['line'] = line
+            s['z'] = framing(s['mark'])
+            last = segs[-1] if segs else None
+            if last and last['z'] == s['z']:
+                s['zfrom'], s['zt'] = last['zfrom'], last['zt']
+            else:
+                s['zfrom'], s['zt'] = zoom_at(last, s['t0']) if last else FULL, s['t0']
             segs.append(s)
         line['end'] = t
     return lines, segs, t
@@ -60,12 +88,19 @@ def plan():
 
 LINES, SEGS, END = plan()
 TOTAL = END + OUTRO
-WINDOW = 1778  # larghezza della finestra registrata
 
 
 @lru_cache(4)
-def view(name):
-    return Image.open(os.path.join(SRC, name)).convert('RGB').resize(UI[2:], Image.LANCZOS)
+def source(name):
+    return Image.open(os.path.join(SRC, name)).convert('RGB')
+
+
+@lru_cache(4)
+def view(name, z):
+    im = source(name)
+    k = im.width / FULL[2]
+    box = (z[0] * k, z[1] * k, (z[0] + z[2]) * k, (z[1] + z[3]) * k)
+    return im.resize(UI[2:], Image.LANCZOS, box)
 
 
 @lru_cache(2)
@@ -124,19 +159,20 @@ def frame(t):
     s, prev = SEGS[i], SEGS[i - 1] if i else SEGS[i]
     dt = t - s['t0']
     im = band(LINES.index(s['line'])).copy()
-    ui = view(s['img'])
+    z = zoom_at(s, t)
+    ui = view(s['img'], z)
     # dissolvenza quando la schermata cambia dopo un clic o una nuova riga, non mentre scorre o si scrive
     if dt < 0.2 and prev['img'] != s['img'] and (prev.get('click') or prev['line'] is not s['line']):
-        ui = Image.blend(view(prev['img']), ui, ease(dt / 0.2))
+        ui = Image.blend(view(prev['img'], z), ui, ease(dt / 0.2))
     ui = ui.copy()
-    kx = UI[2] / WINDOW
+    kx = UI[2] / z[2]
     d = ImageDraw.Draw(ui, 'RGBA')
     if s['mark']:
         x, y, w, h = s['mark']
         q = 1 if prev['mark'] == s['mark'] else ease((dt - 0.25) / 0.3)
         pad = (6 + 14 * (1 - q)) * K
-        rect = [x * kx - pad, y * kx - pad, (x + w) * kx + pad, (y + h) * kx + pad]
-        shade = Image.new('L', ui.size, int(120 * q))
+        rect = [(x - z[0]) * kx - pad, (y - z[1]) * kx - pad, (x + w - z[0]) * kx + pad, (y + h - z[1]) * kx + pad]
+        shade = Image.new('L', ui.size, int(90 * q))
         ImageDraw.Draw(shade).rounded_rectangle(rect, 16, fill=0)
         ui.paste(BG, (0, 0), shade)
         d.rounded_rectangle(rect, 16, outline=(*GOLD, int(255 * q)), width=6)
@@ -144,7 +180,7 @@ def frame(t):
     if s.get('to'):
         m = ease(dt / (s['dur'] - 0.1))
         cx, cy = cx + (s['to'][0] - cx) * m, cy + (s['to'][1] - cy) * m
-    cx, cy = cx * kx, cy * kx
+    cx, cy = (cx - z[0]) * kx, (cy - z[1]) * kx
     if s.get('click'):
         r = (12 + 34 * dt / s['dur']) * K
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(*GOLD, int(255 * (1 - dt / s['dur']))), width=8)
