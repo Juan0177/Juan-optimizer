@@ -212,15 +212,16 @@ export function betaMark(
   ctx: CanvasRenderingContext2D,
   W: number,
   H: number,
-  word: string
+  word: string,
+  /** a muted gold: it shows on every tint and still lets the text read */
+  color = 'rgba(176, 132, 44, 0.12)'
 ) {
   ctx.save()
   ctx.font = `700 30px ${FONT}`
   ;(ctx as { letterSpacing?: string }).letterSpacing = '1px'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  // (a muted gold, the site's accent: it shows on every tint and still lets the text read)
-  ctx.fillStyle = 'rgba(176, 132, 44, 0.12)'
+  ctx.fillStyle = color
   const stepX = ctx.measureText(word).width + 90
   const stepY = 92
   ctx.translate(W / 2, H / 2)

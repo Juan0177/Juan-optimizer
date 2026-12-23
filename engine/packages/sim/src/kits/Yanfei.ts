@@ -120,7 +120,16 @@ function act(
         const n = s.seals
         s.seals = 0
         s.sealEnd = -1
-        const verdict = s.verdict
+        const verdict = betaKits &&
+          partyHasAccord(c.members) && {
+            states: [
+              {
+                owner: 'Yanfei' as const,
+                path: ['Yanfei', 'sealedVerdict'],
+                value: s.verdict ? 'on' : '',
+              },
+            ],
+          }
         s.verdict = false
         // A1: +5% Pyro DMG per seal consumed for 6 s; this Charged Attack dispels the previous one
         const a1 = ++s.a1
@@ -136,31 +145,23 @@ function act(
           durability: 25,
           icd: 'none',
           label: n ? `Charged Attack (${n} seals)` : 'Charged Attack',
-          ...(betaKits &&
-            partyHasAccord(c.members) && {
-              states: [
-                {
-                  owner: 'Yanfei' as const,
-                  path: ['Yanfei', 'sealedVerdict'],
-                  value: verdict ? 'on' : '',
-                },
-              ],
-            }),
+          ...verdict,
         })
-      })
-      // A4: a crit Charged Attack's extra hit, 10 frames later, while she is on the field (the
-      // crit chance is the node's hit mode)
-      ctx.at(63 - w, (c) => {
-        if (c.onField === 'Yanfei')
-          c.hit(10, {
-            path: ['passive2', 'probabilistic_dmg'],
-            tag: 'charged',
-            element: 'pyro',
-            applies: true,
-            durability: 25,
-            icd: 'none',
-            label: 'Blazing Eye (A4)',
-          })
+        // A4: a crit Charged Attack's extra hit, 10 frames later, while she is on the field (the
+        // crit chance is the node's hit mode)
+        c.at(CA_SPAWN, (c2) => {
+          if (c2.onField === 'Yanfei')
+            c2.hit(10, {
+              path: ['passive2', 'probabilistic_dmg'],
+              tag: 'charged',
+              element: 'pyro',
+              applies: true,
+              durability: 25,
+              icd: 'none',
+              label: 'Blazing Eye (A4)',
+              ...verdict,
+            })
+        })
       })
       return {
         frames: 79 - w,

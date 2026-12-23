@@ -170,11 +170,6 @@ export interface TeamOpt {
   /** How many team builds to find, best first (2 to 5); absent: 1 */
   topN?: number
   /**
-   * Search every artifact (exact); absent: Quick, which tries the builds an estimate puts near the
-   * best (it may rarely miss the best build, by a little)
-   */
-  fullSearch?: boolean
-  /**
    * Where the members' Energy Recharge requirements come from: the ER calculator (`energyCalculator`,
    * worked out for the weapons each build holds), or each member's own Optimize settings
    * (`manual`); absent: the calculator once a written rotation fills it in

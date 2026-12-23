@@ -18,7 +18,7 @@ import {
 } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { fastSearch } from '../fastSearch'
-import { quickPool } from '../prefilter'
+import { likelyPool } from '../prefilter'
 
 function rng(seed: number) {
   return () => {
@@ -143,8 +143,8 @@ function exactBest(arts: Art[], erMin: number, erOnly = false) {
 }
 
 const SEEDS = Number(process.env['SEEDS'] ?? 40)
-/** How far below the exact best Quick's build, and the best one of its pool, are on random inventories */
-async function quickGaps(
+/** How far below the exact best the fast search's build, and the best one of the likely pieces, are on random inventories */
+async function gapsOf(
   erMins: [number, number],
   erOnly = false,
   {
@@ -152,7 +152,7 @@ async function quickGaps(
     perSlot = Number(process.env['PER_SLOT'] ?? 70),
   }: { seeds?: number; perSlot?: number } = {}
 ) {
-  const quick: number[] = []
+  const fast: number[] = []
   const pool: number[] = []
   let kept = 0
   for (let seed = 1; seed <= seeds; seed++) {
@@ -167,7 +167,7 @@ async function quickGaps(
       values: (a: ICachedArtifact) => (a as Art).stats,
     }
     const found = await fastSearch(problem, undefined, true)
-    const narrowed = await quickPool(problem)
+    const narrowed = await likelyPool(problem)
     kept += narrowed.length / arts.length / seeds
     const best = exactBest(arts, min, erOnly)?.value
     const inPool = exactBest(narrowed as Art[], min, erOnly)?.value
@@ -176,31 +176,31 @@ async function quickGaps(
       expect(inPool).toBeUndefined()
       continue
     }
-    quick.push(found?.feasible ? (best - found.value) / best : 1)
+    fast.push(found?.feasible ? (best - found.value) / best : 1)
     pool.push(inPool === undefined ? 1 : (best - inPool) / best)
   }
   const missed = (gaps: number[]) => gaps.filter((g) => g > 1e-9).length
   const worst = (gaps: number[]) => Math.max(0, ...gaps)
   console.log(
-    `Quick missed ${missed(quick)}/${quick.length}, worst ${(worst(quick) * 100).toFixed(3)}%; its pool (${(kept * 100).toFixed(0)}% of the artifacts) ${missed(pool)}/${pool.length}, worst ${(worst(pool) * 100).toFixed(3)}%`
+    `The fast search missed ${missed(fast)}/${fast.length}, worst ${(worst(fast) * 100).toFixed(3)}%; the likely pieces (${(kept * 100).toFixed(0)}% of the artifacts) ${missed(pool)}/${pool.length}, worst ${(worst(pool) * 100).toFixed(3)}%`
   )
-  return { quick, pool, missed, worst }
+  return { fast, pool, missed, worst }
 }
-describe('Team optimize Quick search', () => {
-  it('finds the best build, and keeps it in its pool', async () => {
-    const { quick, pool, missed, worst } = await quickGaps([1.2, 1.8])
-    expect(missed(quick)).toBe(0)
+describe('the fast search and the likely pieces', () => {
+  it('finds the best build, and keeps its pieces', async () => {
+    const { fast, pool, missed, worst } = await gapsOf([1.2, 1.8])
+    expect(missed(fast)).toBe(0)
     expect(missed(pool)).toBeLessThanOrEqual(Math.ceil(pool.length * 0.05))
     expect(worst(pool)).toBeLessThan(0.01)
   }, 600_000)
 
   it('keeps a 2-piece set that gives a requirement Energy Recharge and no damage', async () => {
     // (a high requirement: seed 42 needs the set's pieces, which add no damage, to reach it)
-    const { quick, pool, missed, worst } = await quickGaps([2.3, 2.7], true, {
+    const { fast, pool, missed, worst } = await gapsOf([2.3, 2.7], true, {
       seeds: 50,
       perSlot: 50,
     })
-    expect(missed(quick)).toBe(0)
+    expect(missed(fast)).toBe(0)
     expect(missed(pool)).toBeLessThanOrEqual(Math.ceil(pool.length * 0.05))
     expect(worst(pool)).toBeLessThan(0.01)
   }, 600_000)

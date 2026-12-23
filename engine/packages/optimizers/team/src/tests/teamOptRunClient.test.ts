@@ -83,7 +83,7 @@ describe('progressReports', () => {
       now.mockReturnValue(start + ms)
       progress.atStep()
     }
-    expect(post).toHaveBeenCalledTimes(4)
+    expect(post).toHaveBeenCalledTimes(7)
     now.mockRestore()
   })
 

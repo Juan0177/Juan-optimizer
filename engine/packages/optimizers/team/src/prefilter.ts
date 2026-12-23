@@ -118,7 +118,7 @@ function paretoLayers<T>(
  * are, the best pieces of each set whose bonuses are worth something, and for each requirement the
  * best trade-offs between it and damage. A slot with few artifacts keeps all.
  */
-export async function quickPool(
+export async function likelyPool(
   problem: SearchProblem
 ): Promise<ICachedArtifact[]> {
   const seed = await fastSearch(problem)

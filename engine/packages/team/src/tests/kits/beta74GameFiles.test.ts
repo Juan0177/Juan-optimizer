@@ -118,6 +118,38 @@ describe('7.4 beta kits as the game files apply them', () => {
       ).toBeCloseTo(2.4, 9)
   })
 
+  it("Yanfei: Sealed Verdict's 20% and C6's CRIT Rate per seal on A4's Blazing Eye too", () => {
+    const t = team([
+      { key: 'Yanfei', weapon: 'LostPrayerToTheSacredWinds', cons: 6 },
+      { key: 'Shenhe', weapon: 'FavoniusLance' },
+    ])
+    const accord = [
+      st('Yanfei', 'lockEnlightened'),
+      st('Shenhe', 'lockEnlightened'),
+    ]
+    const verdict = [...accord, st('Yanfei', 'sealedVerdict')]
+    const base = hit(t, 'Yanfei', ['passive2', 'dmg'], accord)
+    const bonus = ['all_dmg_', 'pyro_dmg_', 'charged_dmg_'].reduce(
+      (sum, key) => sum + base.stat(key),
+      0
+    )
+    expect(
+      hit(t, 'Yanfei', ['passive2', 'dmg'], verdict).dmg / base.dmg
+    ).toBeCloseTo((1 + bonus + 0.2) / (1 + bonus), 9)
+
+    // the expected Blazing Eye: its chance (the Charged Attack's CRIT Rate) times its average hit
+    const expected = (path: string[], states: TeamOptAttack['states']) =>
+      attackHitData(t.database, t.teamId, 'F', {
+        characterKey: 'Yanfei',
+        attack: { path, hits: 1, hitMode: 'avgHit', onField: 'Yanfei', states },
+      })!.hit!.value
+    const chance = (states: TeamOptAttack['states']) =>
+      expected(['passive2', 'probabilistic_dmg'], states) /
+      expected(['passive2', 'dmg'], states)
+    const seals = [...accord, st('Yanfei', 'p1Seals', '4')]
+    expect(chance(seals)).toBeCloseTo(chance(accord) + 0.2, 9)
+  })
+
   it("Qingping: C2's +25% per stack is on her Captures only", () => {
     const t = team([
       { key: 'Qingping', weapon: 'SacrificialFragments', cons: 2 },

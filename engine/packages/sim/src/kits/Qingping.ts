@@ -2,15 +2,16 @@ import { allStats } from '@genshin-optimizer/gi/stats'
 import { partyHasAccord } from '../enlightened'
 import type { RotationAction } from '../parse'
 import { FORESIGHT_BUFFS } from '../rotationTokens'
-import type { ActionResult, SimContext, SimHit } from '../types'
+import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import { GCSIM, type NormalHit, normalString, templateJump } from './common'
 
 /*
- * Qingping (7.4 beta, 10000144): mechanics from the beta's game text (CHS authoritative), element
- * applications from the game's attack data (Normal Attacks 1U on standard ICD; her Charged Attack,
- * plunges, Skill, Capture and Burst 1U with no ICD); no reference sim has her yet. Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the
- * nearest 4★ Liyue catalyst: her real animations are unknown.
+ * Qingping (7.4 beta, 10000144): mechanics from the beta's game text (CHS authoritative) and game
+ * files, element applications from the game's attack data (Normal Attacks 1U on standard ICD; her
+ * Charged Attack, plunges, Skill, Capture and Burst 1U with no ICD); no reference sim has her yet.
+ * Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the nearest 4★ Liyue catalyst:
+ * her real animations are unknown.
  */
 
 const params = allStats.char.skillParam.Qingping
@@ -30,8 +31,10 @@ const STONES_PER_CAPTURE = 4
 const A1_MAX = 4
 const A1_ACCORD_MAX = 6
 const C2_MAX = 3
-/** Assumed: the Capture lands this long after its 4th White Stone (no data) */
-const CAPTURE_DELAY = 20
+/** Game files: a Capture lands 0.2 s after its 4th White Stone */
+const CAPTURE_DELAY = 12
+/** Game files: the Burst drops its first White Stone as it starts, then one every 0.1 s */
+const BURST_STONE_INTERVAL = 6
 /** The Skill's hit: the Game Board appears with it (Yanfei's Signed Edict frames) */
 const SKILL_HIT = 32
 const BURST_HIT = 24
@@ -70,11 +73,6 @@ interface QingpingState {
   c4Ready: number
 }
 
-const isCapture = (hit: SimHit) =>
-  hit.characterKey === 'Qingping' &&
-  (hit.path[0] === 'skill' || hit.path[0] === 'passive2') &&
-  hit.path[1]?.startsWith('capture')
-
 function endBoard(ctx: SimContext, s: QingpingState) {
   const b = s.board
   if (!b) return
@@ -84,26 +82,40 @@ function endBoard(ctx: SimContext, s: QingpingState) {
   if (b.c2) ctx.state('Qingping', ['Qingping', 'c2Stacks'], '')
 }
 
+/** C2's stack, the Black Stone and Wake-Up Call go to the Capture that lands (game files) */
 function capture(ctx: SimContext, s: QingpingState, b: Board) {
-  if (ctx.constellation('Qingping') >= 2 && b.c2 < C2_MAX) {
-    b.c2++
-    ctx.state('Qingping', ['Qingping', 'c2Stacks'], `${b.c2}`)
-  }
-  const black = b.black
-  b.black = false
-  const wakeUp = s.wakeUp
-  s.wakeUp = false
-  const node = black ? 'captureBlackDmg' : 'captureDmg'
-  ctx.hit(CAPTURE_DELAY, {
-    characterKey: 'Qingping',
-    path: [wakeUp ? 'passive2' : 'skill', node],
-    tag: 'skill',
-    element: 'cryo',
-    applies: true,
-    durability: 25,
-    icd: 'none',
-    label: `Capture${black ? ' (Black Stone)' : ''}${wakeUp ? ' (Wake-Up Call)' : ''}`,
+  ctx.at(CAPTURE_DELAY, (c) => {
+    if (s.board === b && c.constellation('Qingping') >= 2 && b.c2 < C2_MAX) {
+      b.c2++
+      c.state('Qingping', ['Qingping', 'c2Stacks'], `${b.c2}`)
+    }
+    const black = b.black
+    b.black = false
+    const wakeUp = s.wakeUp
+    s.wakeUp = false
+    c.hit(0, {
+      characterKey: 'Qingping',
+      path: [
+        wakeUp ? 'passive2' : 'skill',
+        black ? 'captureBlackDmg' : 'captureDmg',
+      ],
+      tag: 'skill',
+      element: 'cryo',
+      applies: true,
+      durability: 25,
+      icd: 'none',
+      label: `Capture${black ? ' (Black Stone)' : ''}${wakeUp ? ' (Wake-Up Call)' : ''}`,
+    })
   })
+}
+
+/** The White Stones her Burst drops at its level */
+function burstStones(ctx: SimContext) {
+  const level = Math.round(
+    ctx.calculate('Qingping', ['total', 'burstIndex']) ??
+      9 + (ctx.constellation('Qingping') >= 5 ? 3 : 0)
+  )
+  return BURST_STONES[Math.min(BURST_STONES.length - 1, Math.max(0, level))]
 }
 
 /** A White Stone drops: Subtle Foresight (A1), C4's Energy, a Capture every 4 */
@@ -236,6 +248,11 @@ function act(
       }
     case 'burst':
       s.wakeUp = true
+      for (let i = 0; i < burstStones(ctx); i++)
+        ctx.at(i * BURST_STONE_INTERVAL, (c) => {
+          const b = s.board
+          if (b && c.now < b.end) dropStone(c, s, b)
+        })
       ctx.hit(BURST_HIT, {
         path: ['burst', 'dmg'],
         tag: 'burst',
@@ -280,13 +297,11 @@ function act(
   }
 }
 
-// Assumed (no data): the one opponent stays inside the Game Board; her Captures and the carving
-// that makes the board drop no White Stones; each of the Burst's White Stones is a drop (A1, C4),
-// and the Burst's hit, an active character's hit (the White Stone tooltip), drops one more on the
-// 1.5 s cooldown; C2's stack comes with each Capture, the first included (CHS: 触发提子效果时).
-// Subtle Foresight's random buff is played in a fixed order instead of sampled: each stone goes to
-// the buff with the fewest stacks, first in the order (DMG, CRIT Rate, ER unless her Skill sets
-// one); [foresight=average] counts a third of a stack of each per stone (`a1Avg`).
+// Game files: any hit on the board drops a White Stone on the cooldowns, her Captures' and her
+// Burst's included; only the carving that makes the board does not. Assumed: the one opponent stays
+// inside the board. Subtle Foresight's random buff is played in a fixed order instead of sampled:
+// each stone goes to the buff with the fewest stacks, first in the order (DMG, CRIT Rate, ER unless
+// her Skill sets one); [foresight=average] counts a third of a stack of each per stone (`a1Avg`).
 export const kit = defineKit({
   characterKey: 'Qingping',
   element: 'cryo',
@@ -304,24 +319,10 @@ export const kit = defineKit({
     }
     const b = s.board
     if (!b || ctx.now >= b.end) return
-    if (hit.characterKey === 'Qingping' && hit.path.join('.') === 'burst.dmg') {
-      const level = Math.min(
-        BURST_STONES.length - 1,
-        Math.max(
-          0,
-          Math.round(
-            ctx.calculate('Qingping', ['total', 'burstIndex']) ??
-              9 + (ctx.constellation('Qingping') >= 5 ? 3 : 0)
-          )
-        )
-      )
-      for (let i = 0; i < BURST_STONES[level]; i++) dropStone(ctx, s, b)
-    }
     if (
       hit.path[0].startsWith('_') ||
       hit.path[0] === 'reaction' ||
-      hit.damage === false ||
-      isCapture(hit)
+      hit.damage === false
     )
       return
     // the active character's hits and off-field members' hits drop White Stones on their own

@@ -92,10 +92,7 @@ function setup(roster: [CharacterKey, WeaponKey][]) {
   return { request, database, config, add, pair }
 }
 
-it.each([
-  false,
-  true,
-])('rechecks free pieces after the last exchange (Full %s)', async (fullSearch) => {
+it('rechecks free pieces after the last exchange', async () => {
   const roster: [CharacterKey, WeaponKey][] = [
     ['Anastasya', 'Silverdawn'],
     ['Fischl', 'SkywardHarp'],
@@ -140,9 +137,11 @@ it.each([
   let published: TeamOptResult | undefined
   const result = await optimizeAndCheck({
     ...request,
-    teamOpt: { ...initTeamOpt(), attacks, fullSearch },
+    teamOpt: { ...initTeamOpt(), attacks },
     builds: 2,
     skipRankings: true,
+    // (the rounds alone: the set swaps, or everyone's pieces chosen at once, would find it first)
+    setSwaps: false,
     onStep: (step) => {
       if (step.exchange) exchanges.add(step.round)
     },
@@ -167,7 +166,7 @@ it('keeps a feasible upgrade when higher scoring pieces miss the CRIT Rate minim
   const { request, database, config, add, pair } = setup([
     ['Anastasya', 'Silverdawn'],
   ])
-  // Repeated profiles cross the CPU Quick threshold without an expensive solve.
+  // (repeated profiles: too many builds to sweep on the CPU, and still quick to search)
   for (let i = 0; i < 46; i++) {
     add(
       'flower',
@@ -218,11 +217,11 @@ it('keeps a feasible upgrade when higher scoring pieces miss the CRIT Rate minim
       initTeamOptAttack(['skill', 'tapDmg'], 10),
     ],
   }
-  // (the only pools searched exactly: the next best builds', narrowed to the pieces that can matter)
+  // (the only pool swept: the next best builds', narrowed to the pieces that can matter)
   const pools: string[][] = []
   const result = await optimizeTeam({
     ...request,
-    teamOpt: { ...initTeamOpt(), attacks, fullSearch: false },
+    teamOpt: { ...initTeamOpt(), attacks },
     builds: 2,
     solve: (input) => {
       pools.push(input.arts.map((a) => a.id))

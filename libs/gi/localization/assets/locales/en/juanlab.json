@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-23",
+        "title": "Update to Stellar Optimizer 1.111.0",
+        "summary": "Stellar Optimizer 1.111.0 arrives: Team optimize chooses the whole team's artifacts together with a single search, shows what it is doing while it works, and the weapon, set and constellation pictures have a cleaner look.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "During a run, Team optimize shows what it is doing (finding, improving and swapping builds, the final check), how far it is and the DPS of the best team found so far."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Team optimize now also looks at the whole team's artifacts together, not only one member at a time, and can find better teams when several members have to change at once.",
+              "Team optimize has one search: it tries every weapon and artifact you allow and is nearly as fast as Quick was, so there is no Quick or Full to choose any more. KQM keeps its own choice.",
+              "The weapon, artifact set and constellation pictures in KQM's Share menu have a cleaner look without the yellow tint: the character's element colour marks the 100% option and what better ones add to it.",
+              "Weapon and artifact set pictures show percentages to one decimal, so close options are easy to tell apart, and options short on Energy Recharge are grouped under one heading."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "7.4 beta 2: Pingmo's, Qingping's and the Enlightened kits' hits, buffs and cooldowns now work as they do in beta 2, so the DPS of their teams can go up or down.",
+              "7.4 beta 2: Skills and Bursts used during Grand Accord's 18 s cooldown no longer count towards the next one, so some rotations have it less often.",
+              "7.4 beta 2: Enlightened Hu Tao can take a short walk after N2, N3 or N4 and go straight into a Charged Attack, and the rotation writer no longer warns about it.",
+              "Yanfei: the extra hit from her passive Blazing Eye now counts CRIT Rate that only her Charged Attacks get, such as from her C2 or Resolution of Sojourner.",
+              "Automatic ER is no longer saved again, and the page no longer redrawn, when nothing changed."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new weapon, set and constellation pictures follow the site's theme: with the Stellar theme they have Stellar's exact colours, with JuanLab Night and Genshin Optimizer their own.",
+              "The one-decimal percentages in the pictures use the decimal comma in Italian.",
+              "The new Team optimize texts are in Italian (10 new and 1 updated)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-22",
         "title": "Update to Stellar Optimizer 1.109.0",
         "summary": "Stellar Optimizer 1.109.0 arrives: a much faster Team optimize, rotations that count the party's Stamina, and a one-click fix for Charged Attacks missing their Normal Attack.",

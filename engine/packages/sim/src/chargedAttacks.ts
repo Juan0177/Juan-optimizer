@@ -16,6 +16,8 @@ export interface ChargeRule<S> {
   chargeFollows?: ChargeFollows
   /** Whether it follows nothing in the member's current state (Valeriy with 40 Impact Momentum) */
   chargesFreely?(ctx: SimContext, state: S): boolean
+  /** Whether a walk goes straight into one now (Hu Tao, 7.4: a moment after her N2, N3 or N4) */
+  chargesFromWalk?(ctx: SimContext, state: S): boolean
   /** One that doesn't follow what it has to is left out (unset: said, and played all the same) */
   dropsUnledCharge?: true
 }
@@ -63,7 +65,8 @@ export function unledCharge(
   if (
     follows === 'nothing' ||
     (follows === 'normal' && normalBefore) ||
-    kit.chargesFreely?.(ctx, state)
+    kit.chargesFreely?.(ctx, state) ||
+    kit.chargesFromWalk?.(ctx, state)
   )
     return undefined
   return {

@@ -169,7 +169,12 @@ import {
 } from './motion'
 import { useOverrideDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
-import { elementColor, RunMembers, useElementColor } from './RunMembers'
+import {
+  elementColor,
+  RunGlow,
+  RunMembers,
+  useElementColor,
+} from './RunMembers'
 import { useResultView } from './resultView'
 import { conditionsKey } from './rotationConditionsStore'
 import { enemyPrint } from './rotationReplay'
@@ -2124,21 +2129,7 @@ export function KqmProgress({
         : `${t('teamOpt.kqm.progress.weapons', 'trying weapons')}${counts}`
   return (
     <>
-      {/* the searched member's colour, glowing in from the bar's edge */}
-      <Box
-        key={step && !ranking ? step.characterKey : ''}
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: -1,
-          pointerEvents: 'none',
-          background: `radial-gradient(90% 160% at 0% 50%, ${alpha(color, 0.13)}, transparent 60%)`,
-          '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
-          animation: 'runGlowIn .6s ease both',
-          [reducedMotion]: { animation: 'none' },
-        }}
-      />
+      <RunGlow color={color} />
       <Box
         sx={{
           display: 'flex',

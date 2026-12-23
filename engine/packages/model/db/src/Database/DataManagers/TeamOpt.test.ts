@@ -834,6 +834,12 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     expect('topN' in validateTeamOpt(initTeamOpt())!).toBe(false)
   })
 
+  it('drops the quick or full search older data picks: there is one now', () => {
+    expect(validateTeamOpt({ ...initTeamOpt(), fullSearch: true })).toEqual(
+      validateTeamOpt(initTeamOpt())
+    )
+  })
+
   it('loads a save from before the newer settings', () => {
     const old = good()
     // a team saved before per-member energy, on-field, buff states, extra buffs and DPS

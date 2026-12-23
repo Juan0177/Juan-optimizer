@@ -322,7 +322,10 @@ describe('Yelan Enlightened (7.4 beta)', () => {
       (h) => h.label === 'Exquisite Breakthrough Barb'
     )
     expect(waves.length).toBeGreaterThanOrEqual(6)
-    expect(barbs.map((h) => [h.t, h.weight])).toEqual([[waves[0], 1]])
+    // (3 frames before the wave's first hit, as C2's arrow; no ICD: game files)
+    expect(barbs.map((h) => [h.t, h.weight, h.icd])).toEqual([
+      [waves[0] - 3, 1, 'none'],
+    ])
     expect(barbs[0].path.join('.')).toBe('lockedPassive.exquisiteBarb')
     // no Accord without a Radiant Yang character
     expect(
@@ -339,7 +342,7 @@ describe('Yelan Enlightened (7.4 beta)', () => {
       sim.buffWindows
         .filter((w) => w.path.join('.') === 'Yelan.c1Em')
         .map((w) => [w.start, w.end])
-    ).toEqual([[36, 36 + 900]])
+    ).toEqual([[37, 37 + 900]])
   })
 
   it('C2 Accord: each Exquisite Breakthrough Barb (its extra arrow too) raises A4', () => {
@@ -355,7 +358,7 @@ describe('Yelan Enlightened (7.4 beta)', () => {
             w.end > w.start
         )
         .map((w) => w.value)
-    ).toEqual(['1', '2'])
+    ).toEqual(['2'])
   })
 })
 

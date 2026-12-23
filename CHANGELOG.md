@@ -4,6 +4,29 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.111.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.111.0) (2026-12-23)
+
+### Improved
+
+- Team optimize now also looks at the whole team's artifacts together, not only one member at a time, and can find better teams when several members have to change at once.
+- Team optimize has one search: it tries every weapon and artifact you allow and is nearly as fast as Quick was, so there is no Quick or Full to choose any more. KQM keeps its own choice.
+
+## [v1.110.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.110.1) (2026-12-23)
+
+### Fixed
+
+- 7.4 beta 2: Pingmo's, Qingping's and the Enlightened kits' hits, buffs and cooldowns now work as they do in beta 2, so the DPS of their teams can go up or down.
+- 7.4 beta 2: Skills and Bursts used during Grand Accord's 18 s cooldown no longer count towards the next one, so some rotations have it less often.
+- 7.4 beta 2: Enlightened Hu Tao can take a short walk after N2, N3 or N4 and go straight into a Charged Attack, and the rotation writer no longer warns about it.
+- Yanfei: the extra hit from her passive Blazing Eye now counts CRIT Rate that only her Charged Attacks get, such as from her C2 or Resolution of Sojourner.
+
+## [v1.110.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.110.0) (2026-12-23)
+
+### Improved
+
+- The weapon, artifact set and constellation pictures in KQM's Share menu have a cleaner look without the yellow tint: the character's element colour marks the 100% option and what better ones add to it.
+- Weapon and artifact set pictures show percentages to one decimal, so close options are easy to tell apart, and options short on Energy Recharge are grouped under one heading.
+
 ## [v1.109.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.109.0) (2026-12-22)
 
 ### New

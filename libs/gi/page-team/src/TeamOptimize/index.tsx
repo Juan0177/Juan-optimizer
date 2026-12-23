@@ -92,7 +92,6 @@ import {
 } from './buffs'
 import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
-import { draftProgress } from './draftProgress'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
 import {
@@ -115,14 +114,11 @@ import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
 import {
   AnimatedNumber,
-  Elapsed,
   FinishLight,
-  ProgressBeam,
   prefersReducedMotion,
   pressSx,
   reducedMotion,
   useRunFinish,
-  useTitlePrefix,
   useTransientDelta,
 } from './motion'
 import { RotationCompareButton } from './RotationCompare'
@@ -135,7 +131,7 @@ import {
   useRotationWriter,
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
-import { type RunMemberState, RunMembers, useElementColor } from './RunMembers'
+import { TeamRunLine } from './RunProgress'
 import { RequirementsUnmet, SetRulesUnmet } from './RunUnmet'
 import { useResultSession } from './resultSession'
 import { conditionsKey } from './rotationConditionsStore'
@@ -2203,6 +2199,7 @@ export default function TeamBuildWorkspace({
           members={members}
           attackCount={attackCount}
           optimizable={optimizable}
+          poolSize={poolSize}
           ownGear={ownGear}
           calculateSelected={calculateSelected}
           onRun={openInventoryRun}
@@ -2719,6 +2716,7 @@ function RunBar({
   members,
   attackCount,
   optimizable,
+  poolSize,
   ownGear,
   calculateSelected,
   onRun,
@@ -2731,6 +2729,8 @@ function RunBar({
   members: TeamOptMember[]
   attackCount: number
   optimizable: TeamOptMember[]
+  /** How many artifacts it chooses from (`usePoolSize`) */
+  poolSize: number
   /** An imported team's members that came with builds (`teamLinkOwnGear`) */
   ownGear?: {
     switchable: CharacterKey[]
@@ -2746,13 +2746,16 @@ function RunBar({
   teamId: string
 }) {
   const { t } = useTranslation('page_team')
-  const { gender } = useDBMeta()
   const barRef = useBottomBar<HTMLDivElement>()
   const kqmRunning = kqmState.type === 'running'
   const running = state.type === 'running' || kqmRunning
   const finished = useRunFinish(
-    running,
-    state.type === 'done' || kqmState.type === 'done'
+    state.type === 'running',
+    state.type === 'done' ? state.savedAt : undefined
+  )
+  const kqmFinished = useRunFinish(
+    kqmRunning,
+    kqmState.type === 'done' ? kqmState.savedAt : undefined
   )
   // (the header logo's ring orbits while it runs)
   useBusySignal(running)
@@ -2822,7 +2825,9 @@ function RunBar({
         boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
       }}
     >
-      {!!finished && <FinishLight key={finished} />}
+      {!!(finished ?? kqmFinished) && (
+        <FinishLight key={finished ?? kqmFinished} />
+      )}
       <Box
         sx={{
           flexGrow: 1,
@@ -2838,43 +2843,17 @@ function RunBar({
             members={members.map((m) => m.characterKey)}
             startTime={kqmState.startTime}
           />
-        ) : state.type === 'running' ? (
-          <RunProgress
+        ) : (
+          <TeamRunLine
+            teamId={teamId}
             state={state}
             status={status}
-            gender={gender}
+            finished={!!finished}
             members={members}
             optimizable={optimizable}
-          />
-        ) : (
-          <>
-            {!blocked && (
-              <Box
-                sx={{ display: { xs: 'none', sm: 'flex' }, gap: 0.5 }}
-                aria-hidden
-              >
-                {members.map(({ characterKey }) => {
-                  const on = optimizable.some(
-                    (m) => m.characterKey === characterKey
-                  )
-                  return (
-                    <Box
-                      key={characterKey}
-                      sx={{
-                        display: 'flex',
-                        borderRadius: '50%',
-                        opacity: on ? 1 : 0.3,
-                        filter: on ? 'none' : 'grayscale(1)',
-                        transition: 'opacity .3s, filter .3s',
-                        [reducedMotion]: { transition: 'none' },
-                      }}
-                    >
-                      <MemberAvatar characterKey={characterKey} size={26} />
-                    </Box>
-                  )
-                })}
-              </Box>
-            )}
+            poolSize={poolSize}
+            blocked={!!blocked}
+          >
             <Typography
               sx={{
                 ...type.body,
@@ -2906,7 +2885,7 @@ function RunBar({
                   total: members.length,
                 })}
             </Typography>
-          </>
+          </TeamRunLine>
         )}
       </Box>
 
@@ -2939,229 +2918,6 @@ function RunBar({
       )}
     </Box>
   )
-}
-
-function RunProgress({
-  state,
-  status,
-  gender,
-  members,
-  optimizable,
-}: {
-  state: Extract<TeamOptRunState, { type: 'running' }>
-  status: TeamOptStatus
-  gender: 'F' | 'M'
-  members: TeamOptMember[]
-  optimizable: TeamOptMember[]
-}) {
-  const { t } = useTranslation('page_team')
-  // the solver's counters are updated in place: poll them
-  const [, setTick] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => setTick((n) => n + 1), 300)
-    return () => clearInterval(timer)
-  }, [])
-  // the run's step, kept with its counters (see `TeamOptStatus.step`)
-  const step = status.step ?? state.step
-  const round = useRoundProgress(step, status)
-  const color = useElementColor(step?.characterKey)
-  // (as many done as the round's step says: steps faster than the poll are not seen, and
-  // exchanges visit members again)
-  const done = new Set<CharacterKey>()
-  for (const characterKey of [
-    ...round.done,
-    ...optimizable.map((m) => m.characterKey),
-  ]) {
-    if (!step || done.size >= step.step - 1) break
-    if (characterKey !== step.characterKey) done.add(characterKey)
-  }
-  const memberStates = members.map(({ characterKey }) => ({
-    characterKey,
-    state: (!optimizable.some((m) => m.characterKey === characterKey)
-      ? 'off'
-      : !step
-        ? 'pending'
-        : step.alternatives || done.has(characterKey)
-          ? 'done'
-          : step.characterKey === characterKey
-            ? 'current'
-            : 'pending') as RunMemberState,
-  }))
-  const rate = status.testedPerSecond
-  const phase = !step
-    ? undefined
-    : step.alternatives
-      ? t('teamOpt.run.alternatives', 'Next best builds')
-      : step.draft
-        ? t('teamOpt.run.draft', 'First draft')
-        : step.setSwap
-          ? t('teamOpt.run.setSwaps', 'Set swaps')
-          : t('teamOpt.run.round', {
-              defaultValue: 'Round {{round}}',
-              round: step.round,
-            })
-  useTitlePrefix(phase ? `⏳ ${phase}` : '⏳')
-  return (
-    <>
-      {/* the searched member's colour, glowing in from the bar's edge */}
-      <Box
-        key={step?.characterKey ?? ''}
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: -1,
-          pointerEvents: 'none',
-          background: `radial-gradient(90% 160% at 0% 50%, ${alpha(color, 0.13)}, transparent 60%)`,
-          '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
-          animation: 'runGlowIn .6s ease both',
-          [reducedMotion]: { animation: 'none' },
-        }}
-      />
-      <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
-        <RunMembers members={memberStates} />
-      </Box>
-      {step && (
-        <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexShrink: 0 }}>
-          <RunMembers
-            members={[{ characterKey: step.characterKey, state: 'current' }]}
-            size={24}
-          />
-        </Box>
-      )}
-      <Typography
-        noWrap
-        role="status"
-        sx={{ ...type.body, ...numSx, minWidth: 0 }}
-      >
-        {step ? (
-          <Box component="span" sx={{ fontWeight: 600 }}>
-            {phase}
-            {' · '}
-            <CharacterName characterKey={step.characterKey} gender={gender} /> (
-            {step.step}/{step.steps})
-            {!!step.weapons &&
-              !!step.weapon &&
-              ` · ${t('teamOpt.run.weaponCandidate', {
-                defaultValue: 'weapon candidate {{weapon}}/{{weapons}}',
-                weapon: step.weapon,
-                weapons: step.weapons,
-              })}`}
-            {step.exchange &&
-              ` · ${t('teamOpt.run.exchange', 'exchanges between members')}`}
-            {step.finalCheck &&
-              ` · ${t('teamOpt.run.finalCheck', 'checking free pieces')}`}
-            {step.energyFor && (
-              <>
-                {' · '}
-                {t('teamOpt.run.energyFor', 'energy check:')}{' '}
-                <CharacterName characterKey={step.energyFor} gender={gender} />
-              </>
-            )}
-          </Box>
-        ) : (
-          t('teamOpt.run.preparing', 'Preparing…')
-        )}
-      </Typography>
-      <Box
-        component="span"
-        sx={{
-          ...type.label,
-          ...numSx,
-          flexShrink: 0,
-          ml: 'auto',
-          pl: 1,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {rate > 0 && (
-          <Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
-            <Box
-              component="span"
-              sx={{
-                display: 'inline-block',
-                minWidth: '13ch',
-                textAlign: 'end',
-              }}
-            >
-              <AnimatedNumber
-                value={rate}
-                duration={280}
-                reserve="end"
-                format={(v) =>
-                  t('teamOpt.run.buildsPerSecond', {
-                    defaultValue: '{{rate}} builds/s',
-                    rate: compactRate.format(v),
-                  })
-                }
-              />
-            </Box>
-            {' · '}
-          </Box>
-        )}
-        <Box
-          component="span"
-          sx={{ display: 'inline-block', minWidth: '4ch', textAlign: 'end' }}
-        >
-          <Elapsed
-            startTime={state.startTime}
-            format={(seconds) =>
-              t('teamOpt.run.elapsed', {
-                defaultValue: '{{seconds}} s',
-                seconds,
-              })
-            }
-          />
-        </Box>
-      </Box>
-      <ProgressBeam value={step ? round.fraction : undefined} color={color} />
-    </>
-  )
-}
-
-const compactRate = new Intl.NumberFormat(undefined, {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
-
-/**
- * How far the run is through its round (the members searched, the weapons tried, the current
- * search's share of its combinations), never going back within a round; the members done in it
- */
-function useRoundProgress(step: TeamOptStatus['step'], status: TeamOptStatus) {
-  const kept = useRef({ key: '', fraction: 0, done: [] as CharacterKey[] })
-  if (!step) return kept.current
-  const key = step.alternatives
-    ? 'alt'
-    : step.draft
-      ? 'draft'
-      : step.setSwap
-        ? `swap:${step.round}`
-        : `round:${step.round}`
-  if (kept.current.key !== key) kept.current = { key, fraction: 0, done: [] }
-  const total = Number.isFinite(status.total) ? status.total : status.upper
-  const search =
-    total && total > 0
-      ? Math.min(1, (status.tested + status.skipped) / total)
-      : 0
-  const inner = step.weapons
-    ? (Math.max(0, (step.weapon ?? 1) - 1) + search) / step.weapons
-    : search
-  const fraction = step.draft
-    ? draftProgress(step)
-    : Math.min(
-        1,
-        (Math.max(0, step.step - 1) + Math.min(1, inner)) /
-          Math.max(1, step.steps)
-      )
-  // (the members searched in this round: all but the current one are done)
-  const seen = kept.current.done
-  if (!seen.includes(step.characterKey)) seen.push(step.characterKey)
-  kept.current.fraction = Math.max(kept.current.fraction, fraction)
-  return {
-    fraction: kept.current.fraction,
-    done: seen.filter((ck) => ck !== step.characterKey),
-  }
 }
 
 /** How many artifacts the team may use (any member, before main-stat filters) */

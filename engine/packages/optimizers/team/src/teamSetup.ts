@@ -22,7 +22,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import { evaluateNodes, evaluateTeamRotation } from './evaluate'
-import { meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
+import { fourPieceSet, meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import { hash53, PROBLEM_MEMO_SIZE, problemMemo } from './solveMemo'
 import type {
@@ -66,10 +66,7 @@ export function createTeamSetup({
   | 'teamId'
   | 'teamOpt'
 > & { maxRounds: number }) {
-  const { solve, draft, drafting, drafts, isDrafting } = createTeamSolver(
-    solveRaw,
-    !teamOpt.fullSearch
-  )
+  const { solve, drafting, drafts, isDrafting } = createTeamSolver(solveRaw)
   const members = teamOptMembers(database, teamId)
   // (one set left on among the sets the inventory has pieces of: its 4 pieces in every build)
   const owned = new Set<string>(database.arts.values.map((a) => a.setKey))
@@ -233,6 +230,9 @@ export function createTeamSetup({
     Object.values(s.builds[characterKey] ?? {})
       .map((id) => id && database.arts.get(id))
       .filter(notEmpty)
+  /** The 4-piece set each optimized member wears */
+  const setsIn = (s: TeamState) =>
+    order.map((m) => fourPieceSet(artsIn(s, m.characterKey)) ?? '').join('|')
   const fixedArtsIn = (s: TeamState, except?: CharacterKey) =>
     Object.fromEntries(
       members
@@ -275,6 +275,9 @@ export function createTeamSetup({
     const time = baseTime && playIn(weapons, ctx)?.rotationTime
     return baseTime && time && time !== baseTime ? baseTime / time : 1
   }
+  /** The length of the rotation `s` plays (seconds) */
+  const timeIn = (s: TeamState) =>
+    playIn(weaponsIn(s))?.rotationTime ?? teamOpt.rotationTime
   // The states of sets and weapons that `s` gives nobody (the run's candidates, `teamOptRunGear`)
   // count nowhere: dropped, so the hits they split share buff contexts again. `dyn`'s sets stay
   // (its artifacts are the variables).
@@ -620,11 +623,11 @@ export function createTeamSetup({
     ownBonusStats,
     breaksSetRules,
     currentIn,
-    draft,
     drafting,
     drafts,
     evaluateIn,
     fixedArtsIn,
+    formulasIn,
     isDrafting,
     keepsSetRules,
     mainStatAssumptionLevel,
@@ -634,6 +637,7 @@ export function createTeamSetup({
     playKeyIn,
     problemIn,
     requirementsFor,
+    setsIn,
     settledIn,
     shownIn,
     solve,
@@ -641,6 +645,7 @@ export function createTeamSetup({
     statFilters,
     state,
     teamLocations,
+    timeIn,
     useContext,
     weaponsIn,
     worn,

@@ -169,7 +169,8 @@ export function AnimatedNumber({
     const began = performance.now()
     let frame = 0
     const step = (now: number) => {
-      const k = Math.min(1, (now - began) / duration)
+      // (a frame may be from before the change)
+      const k = Math.max(0, Math.min(1, (now - began) / duration))
       const v = start + (value - start) * (1 - (1 - k) ** 3)
       shown.current = v
       el.textContent = latestFormat.current(k < 1 ? v : value)
@@ -251,23 +252,37 @@ export function useTitlePrefix(prefix: string | undefined) {
   }, [prefix])
 }
 
+/** How long a run's bar says it is done, and what it found (ms) */
+const FINISH_MS = 6000
+
 /**
- * A run that just ended with a result: `true` for a moment (the bar's completion light). Ended
+ * `foundAt` for a moment once a run ended with a result (the bar's completion light, and what it
+ * found): when the result shown was found, as a cancelled run shows the one before it again. Ended
  * while the page was in another tab, its title says so (✓) until the page is seen again.
  */
-export function useRunFinish(running: boolean, succeeded: boolean) {
-  const was = useRef(running)
-  const [finished, setFinished] = useState(0)
+export function useRunFinish(running: boolean, foundAt: number | undefined) {
+  // (worked out while rendering: the bar goes from its last step to what was found at once)
+  const [run, setRun] = useState<{
+    running: boolean
+    shown?: number
+    finished?: number
+  }>({ running, shown: foundAt })
+  let { finished } = run
+  if (running !== run.running || (!running && foundAt !== run.shown)) {
+    const found = run.running && !running && foundAt !== run.shown
+    finished = found ? foundAt : undefined
+    setRun({ running, shown: running ? run.shown : foundAt, finished })
+  }
   const [unseen, setUnseen] = useState(false)
   useEffect(() => {
-    const ended = was.current && !running && succeeded
-    was.current = running
-    if (!ended) return undefined
-    setFinished(performance.now())
+    if (finished === undefined) return undefined
     if (document.hidden) setUnseen(true)
-    const timer = setTimeout(() => setFinished(0), 1400)
+    const timer = setTimeout(
+      () => setRun((last) => ({ ...last, finished: undefined })),
+      FINISH_MS
+    )
     return () => clearTimeout(timer)
-  }, [running, succeeded])
+  }, [finished])
   useEffect(() => {
     if (!unseen) return undefined
     const seen = () => !document.hidden && setUnseen(false)

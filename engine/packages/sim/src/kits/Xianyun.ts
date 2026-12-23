@@ -12,7 +12,7 @@ import {
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xianyun, main as of 2026-11-10. */
-/* 7.4 Enlightened kit (beta 7.3.50 text, no reference sim yet): A4 twice per 0.4 s and its extra
+/* 7.4 Enlightened kit (game files 7.3.51, no reference sim yet): A4 twice per 0.4 s and its extra
  * Starwicker hit, C1's extra Storm Pinion, C4's recovered stacks, Accord's +4 s, C6 Accord's DEF
  * shred, Grand Accord's RES shred. */
 
@@ -20,6 +20,11 @@ import {
 const ACCORD_EXTRA = 240
 /** Starwicker's Adeptal Assistance stacks */
 const STACKS = 8
+/** Enlightened A4's window for a second trigger, from the first */
+const A4_WINDOW = 24
+/** Its extra Starwicker hit: 0.32 s after the plunge's, or 0.12 s after a later second trigger */
+const EXTRA_AFTER_STRIKE = 19
+const EXTRA_AFTER_TRIGGER = 7
 
 // Normal hits: damage at the hitmark + 10 frames of travel; cancels are from the hitmark
 const xianyunNormals: NormalHit[] = [
@@ -141,8 +146,10 @@ interface XianyunState {
   free: boolean
   /** kqmsim's ICDs (gcsim statuses): a stack's loss, A4 per character, C4's heal */
   clocks: Map<string, number>
-  /** Enlightened A4: each character's triggers in the last 0.4 s */
-  a4Hits: Map<string, number[]>
+  /** Enlightened A4: each character's first trigger, and whether the second followed */
+  a4Hits: Map<string, { at: number; second: boolean }>
+  /** The frame of the last plunge's own Starwicker hit */
+  strike: number
   /** C4 Enlightened: stacks this Starwicker got back from Driftcloud Waves (2 at most) */
   c4Recovered: number
 }
@@ -153,16 +160,15 @@ const c6Free = (s: XianyunState, now: number) => now < s.c6End && s.c6Uses > 0
 const cycling = (s: XianyunState, now: number) =>
   s.lastE && s.presses > 0 && s.presses < 3 && now < s.cycleEnd
 
-/** Starwicker: a plunge while the airborne buff lasts and stacks are left; 5 frames after its hit */
+/** Starwicker spends an Adeptal Assistance stack for a hit `delay` frames from now */
 function starwicker(
   ctx: SimContext,
   s: XianyunState,
-  plungeHit: number,
+  delay: number,
   label = 'Starwicker'
 ) {
-  if (s.stacks <= 0 || ctx.now + plungeHit >= s.airEnd) return
   s.stacks--
-  ctx.hit(plungeHit + 5, {
+  ctx.hit(delay, {
     path: ['burst', 'coordinatedDmg'],
     tag: 'burst',
     element: 'anemo',
@@ -171,24 +177,40 @@ function starwicker(
     icd: 'burst',
     label,
   })
-  // Grand Accord: its hits shred the active member's element's RES by 40% for 4.5 s
-  if (betaKits && grandAccordActive(ctx))
-    ctx.buff(
-      'Xianyun',
-      ['Xianyun', 'grandAccordRes'],
-      getCharEle(ctx.onField),
-      plungeHit + 5,
-      270
-    )
+  // Grand Accord: its hits then shred the active member's element's RES by 40% for 4.5 s
+  if (betaKits)
+    ctx.at(delay, (c) => {
+      if (grandAccordActive(c))
+        c.buff(
+          'Xianyun',
+          ['Xianyun', 'grandAccordRes'],
+          getCharEle(c.onField),
+          1,
+          270
+        )
+    })
+  if (s.stacks === 0) ctx.state('Xianyun', ['Xianyun', '_airborne'], '')
 }
 
-/** Enlightened A4: twice per 0.4 s per character; which trigger this is (0: none) */
-function a4Trigger(s: XianyunState, member: string, now: number) {
-  const recent = (s.a4Hits.get(member) ?? []).filter((t) => now - t < 24)
-  if (recent.length >= 2) return 0
-  recent.push(now)
-  s.a4Hits.set(member, recent)
-  return recent.length
+/**
+ * Enlightened A4: twice per character in the 0.4 s from the first; which trigger this is (0: none).
+ * A hit that follows a plunge (Feathered Fight) can only be the second: the first needs the plunge
+ */
+function a4Trigger(
+  s: XianyunState,
+  member: string,
+  now: number,
+  follows: boolean
+) {
+  const first = s.a4Hits.get(member)
+  if (first && now - first.at < A4_WINDOW) {
+    if (first.second) return 0
+    first.second = true
+    return 2
+  }
+  if (follows) return 0
+  s.a4Hits.set(member, { at: now, second: false })
+  return 1
 }
 
 export const kit = defineKit({
@@ -213,6 +235,7 @@ export const kit = defineKit({
     free: false,
     clocks: new Map(),
     a4Hits: new Map(),
+    strike: -1,
     c4Recovered: 0,
   }),
   // C1: two charges of White Clouds at Dawn
@@ -441,15 +464,14 @@ export const kit = defineKit({
           // C4 Enlightened: Starwicker gets a stack back (2 per Starwicker)
           if (betaKits && cons >= 4)
             ctx.at(at, (c) => {
-              if (s.c4Recovered >= 2 || c.now >= s.airEnd || s.stacks >= STACKS)
-                return
+              if (s.c4Recovered >= 2 || c.now >= s.airEnd) return
               s.c4Recovered++
               if (s.stacks++ === 0)
                 c.state('Xianyun', ['Xianyun', '_airborne'], 'on')
             })
-          // C6 Accord: the opponent's DEF −30% for 16 s
+          // C6 Accord: the opponent's DEF −30% for 16 s, after the hit
           if (cons >= 6 && partyHasAccord(ctx.members))
-            ctx.buff('Xianyun', ['Xianyun', 'c6DefRed'], 'on', at, 960)
+            ctx.buff('Xianyun', ['Xianyun', 'c6DefRed'], 'on', at + 1, 960)
           s.presses = 0
           s.cycleEnd = -1
           s.pressSrc = -1
@@ -532,13 +554,27 @@ export const kit = defineKit({
         value: 'on',
       })
     if (betaKits) {
-      // Enlightened A4: twice per 0.4 s; its second in a plunge spends a stack for another hit
-      // (at once: assumed, the text says as the plunge ends)
+      // Enlightened A4: twice per 0.4 s; its second spends a stack for another Starwicker hit
+      const follows = hit.path[1] === 'featheredDmg'
       const n =
-        hit.tag === 'plunge' ? a4Trigger(s, hit.characterKey, ctx.now) : 0
+        hit.tag === 'plunge'
+          ? a4Trigger(s, hit.characterKey, ctx.now, follows)
+          : 0
       if (n) a4()
-      if (turretReady(s.clocks, 'loss', ctx.now, 3)) starwicker(ctx, s, 0)
-      if (n === 2) starwicker(ctx, s, 0, 'Starwicker (A4, 2nd trigger)')
+      if (!follows && turretReady(s.clocks, 'loss', ctx.now, 3)) {
+        s.strike = ctx.now + 5
+        starwicker(ctx, s, 5)
+      }
+      if (n === 2) {
+        const at = Math.max(
+          s.strike + EXTRA_AFTER_STRIKE,
+          ctx.now + EXTRA_AFTER_TRIGGER
+        )
+        ctx.at(at - ctx.now, (c) => {
+          if (s.stacks > 0 && c.now < s.airEnd)
+            starwicker(c, s, 0, 'Starwicker (A4, 2nd trigger)')
+        })
+      }
     } else {
       if (!turretReady(s.clocks, 'loss', ctx.now, 3)) return
       if (
@@ -546,8 +582,7 @@ export const kit = defineKit({
         turretReady(s.clocks, `a4${hit.characterKey}`, ctx.now, 24)
       )
         a4()
-      starwicker(ctx, s, 0)
+      starwicker(ctx, s, 5)
     }
-    if (s.stacks === 0) ctx.state('Xianyun', ['Xianyun', '_airborne'], '')
   },
 })

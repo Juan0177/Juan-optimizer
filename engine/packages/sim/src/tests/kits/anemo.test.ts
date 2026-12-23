@@ -14,7 +14,7 @@ import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { RotationReactions } from '../../simulationTypes'
 import type { HitElement, KitModel } from '../../types'
-import { type Cons, play } from '../kit'
+import { type Cons, hitFrames, play } from '../kit'
 
 describe('Chasca', () => {
   const members: CharacterKey[] = ['Chasca', 'Bennett', 'Furina', 'Ororon']
@@ -1144,7 +1144,7 @@ describe('Xiao Cons', () => {
   })
 })
 
-describe('Xiao (Enlightened, 7.4 beta text)', () => {
+describe('Xiao (Enlightened, 7.4 beta game files)', () => {
   const feathered = (sim: ReturnType<typeof play>) =>
     sim.hits.filter((h) => h.path[0] === 'lockedPassive').map((h) => h.t)
   const impacts = (sim: ReturnType<typeof play>) =>
@@ -1152,15 +1152,23 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
       .filter((h) => h.characterKey === 'Xiao' && h.path[0] === 'plunging')
       .map((h) => h.t)
 
-  it('Accord: E and Q each give a Feathered Fight stack; an Anemo plunge impact spends one for a 450% hit', () => {
+  it('Accord: E and Q each give a Feathered Fight stack; an Anemo plunge impact spends one for a 450% hit 18 frames later', () => {
     const sim = play('Xiao E Q J LP J LP J LP W1', ['Xiao', 'Xianyun'])
     const lp = impacts(sim)
     expect(lp).toHaveLength(3)
-    expect(feathered(sim)).toEqual(lp.slice(0, 2))
+    expect(feathered(sim)).toEqual(lp.slice(0, 2).map((t) => t + 18))
     const ff = sim.hits.find((h) => h.label === 'Feathered Fight')!
     expect([ff.tag, ff.element]).toEqual(['plunge', 'anemo'])
     // without a Profound Yin character: no Accord, no Feathered Fight
     expect(feathered(play('Xiao E Q J LP W1', ['Xiao']))).toEqual([])
+  })
+
+  it('Accord: a new Feathered Fight stack refreshes the others (game files: MultipleAllRefresh)', () => {
+    const plunges = (text: string) =>
+      feathered(play(text, ['Xiao', 'Xianyun'])).length
+    // the first E's stack is 12.4 s old at the plunges: alone it is gone, but the Q refreshed it
+    expect(plunges('Xiao E W10 Q J LP J LP W1')).toBe(2)
+    expect(plunges('Xiao E W12 Q J LP J LP W1')).toBe(1)
   })
 
   it('A1: his plunge and Skill hits in Bane of All Evil add 5% steps (once every 0.1 s), up to 4', () => {
@@ -1172,7 +1180,7 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
   })
 
   it('C6 spends every stack (180% each, no 450% hit) and gives a Skill charge; C1 restores 30 Energy once every 15 s', () => {
-    const sim = play('Xiao E Q J LP J LP W1', ['Xiao', 'Xianyun'], {
+    const sim = play('Xiao E E Q J LP J LP W1', ['Xiao', 'Xianyun'], {
       cons: { Xiao: 6 },
     })
     const lp = impacts(sim)
@@ -1180,14 +1188,14 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
     expect(feathered(sim)).toEqual([])
     expect(
       sim.hits.filter((h) => h.label === 'Feathered Fight (C6)').map((h) => h.t)
-    ).toEqual([lp[0], lp[0]])
+    ).toEqual([lp[0] + 18, lp[0] + 30, lp[0] + 30])
     const c1 = sim.hits.filter(
       (h) => h.path[1] === 'flatEnergy' && h.label.startsWith('Xiao C1')
     )
     expect(c1.map((h) => [h.t, h.path[2]])).toEqual([[lp[0], '30']])
   })
 
-  it("C2: Bane of All Evil's HP drain is DMG he takes, a 25% CRIT DMG stack each drain (15 s, up to 3)", () => {
+  it("C2: Bane of All Evil's HP drain is DMG he takes, a 25% CRIT DMG stack each drain (up to 3, all for 15 s from the last)", () => {
     // (a player report: in game the drain gives him the stacks)
     const sim = play('Xiao Q W2 J LP W25', ['Xiao'], { cons: { Xiao: 2 } })
     const q = sim.actions.find(
@@ -1197,12 +1205,13 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
       sim.buffWindows.find(
         (w) => w.path[1] === 'c2CritStack' && w.start <= t && t < w.end
       )?.value ?? ''
-    // drains each second from 117 frames on, the last at 897; each stack lasts 900 frames
+    // drains each second from 117 frames on, the last at 897, each refreshing all three (game
+    // files: MultipleAllRefresh)
     expect(
-      [116, 117, 177, 237, 897, 1676, 1677, 1737, 1797].map((d) =>
+      [116, 117, 177, 237, 897, 1677, 1796, 1797].map((d) =>
         stacks(q.start + d)
       )
-    ).toEqual(['', '1', '2', '3', '3', '3', '2', '1', ''])
+    ).toEqual(['', '1', '2', '3', '3', '3', '3', ''])
     // (his plunge in Bane lands with stacks up)
     const plunge = sim.hits.find((h) => h.label === 'Low Plunge')!
     expect(stacks(plunge.t)).not.toBe('')
@@ -1245,7 +1254,8 @@ describe('Xiao (Enlightened, 7.4 beta text)', () => {
     const xiaoE = sim.actions.find(
       (a) => a.characterKey === 'Xiao' && a.text === 'E'
     )!
-    expect(ga[0].t).toBe(xiaoE.start)
+    // (his Skill, the second cast, counts 6 frames in)
+    expect(ga[0].t).toBe(xiaoE.start + 6)
   })
 })
 
@@ -1671,32 +1681,66 @@ describe('Xianyun Enlightened (7.4 beta)', () => {
     expect(ticks(['Xianyun', 'HuTao'])).toBe(9)
   })
 
-  it('A4: a second trigger in one plunge spends another stack for another Starwicker hit', () => {
+  /** Bennett's plunge as hits at these offsets */
+  const plungeAt = (...offsets: number[]): KitModel => ({
+    ...plunger,
+    act(c) {
+      for (const t of offsets)
+        c.hit(t, {
+          path: ['plunging', 'low'],
+          tag: 'plunge',
+          element: 'physical',
+          applies: true,
+          label: 'Low Plunge',
+        })
+      return { frames: 40 }
+    },
+  })
+  const EXTRA = 'Starwicker (A4, 2nd trigger)'
+
+  it('A4: a second trigger in one plunge spends another stack for another Starwicker hit, 0.32 s after the first', () => {
     const sim = play('Xianyun Q -> Bennett P W1', ['Xianyun', 'Bennett'], {
-      kits: {
-        Xianyun: kitModels.Xianyun,
-        Bennett: {
-          ...plunger,
-          act(c) {
-            for (const t of [0, 1])
-              c.hit(t, {
-                path: ['plunging', 'low'],
-                tag: 'plunge',
-                element: 'physical',
-                applies: true,
-                label: 'Low Plunge',
-              })
-            return { frames: 40 }
-          },
-        },
-      },
+      kits: { Xianyun: kitModels.Xianyun, Bennett: plungeAt(0, 1) },
     })
-    const first = sim.hits.find((h) => h.label === 'Starwicker')!
+    const [first] = hitFrames(sim, 'Starwicker')
+    expect(hitFrames(sim, EXTRA)).toEqual([first + 19])
+  })
+
+  it('A4: the two triggers are counted from the first, not over the last 0.4 s', () => {
+    const sim = play('Xianyun Q -> Bennett P W1', ['Xianyun', 'Bennett'], {
+      kits: { Xianyun: kitModels.Xianyun, Bennett: plungeAt(0, 18, 26, 30) },
+    })
     expect(
       sim.hits
-        .filter((h) => h.label === 'Starwicker (A4, 2nd trigger)')
-        .map((h) => h.t)
-    ).toEqual([first.t + 1])
+        .filter((h) => h.characterKey === 'Bennett')
+        .map((h) => h.states?.some((s) => s.path[1] === 'a4HasStacks'))
+    ).toEqual([true, true, true, true])
+    expect(hitFrames(sim, EXTRA)).toHaveLength(2)
+  })
+
+  it("A4: Xiao's Feathered Fight is the second trigger of its plunge, and no plunge of its own", () => {
+    const run = (cons: number) => {
+      const sim = play('Xianyun Q -> Xiao E E Q J LP W2', ['Xianyun', 'Xiao'], {
+        cons: { Xiao: cons },
+      })
+      const plunge = sim.hits.find((h) => h.label === 'Low Plunge')!
+      const from = (label: string) =>
+        hitFrames(sim, label).map((t) => t - plunge.t)
+      return {
+        starwicker: from('Starwicker'),
+        extra: from(EXTRA),
+        a4: sim.hits
+          .filter((h) => h.path[1] === 'featheredDmg')
+          .map((h) => !!h.states?.some((s) => s.path[1] === 'a4HasStacks')),
+      }
+    }
+    expect(run(0)).toEqual({ starwicker: [5], extra: [25], a4: [true] })
+    // (C6's second and third land past the 0.4 s)
+    expect(run(6)).toEqual({
+      starwicker: [5],
+      extra: [25],
+      a4: [true, false, false],
+    })
   })
 
   it('C1: a Driftcloud Wave gives one more Storm Pinion', () => {
@@ -1724,7 +1768,8 @@ describe('Xianyun Enlightened (7.4 beta)', () => {
   it('C6 Accord: Driftcloud Waves lower DEF by 30% for 16 s', () => {
     const sim = run('Xianyun E P W1', ['Xianyun', 'HuTao'], { Xianyun: 6 })
     const wave = sim.hits.find((h) => h.label.startsWith('Driftcloud'))!
-    expect(windows(sim, 'c6DefRed')).toEqual([['on', wave.t, wave.t + 960]])
+    // (after the hit: game files, onAttackLanded)
+    expect(windows(sim, 'c6DefRed')).toEqual([['on', wave.t + 1, wave.t + 961]])
     expect(
       windows(run('Xianyun E P W1', ['Xianyun'], { Xianyun: 6 }), 'c6DefRed')
     ).toEqual([])
@@ -1738,7 +1783,7 @@ describe('Xianyun Enlightened (7.4 beta)', () => {
     )
     const hit = sim.hits.find((h) => h.label === 'Starwicker')!
     expect(windows(sim, 'grandAccordRes')).toEqual([
-      ['pyro', hit.t, hit.t + 270],
+      ['pyro', hit.t + 1, hit.t + 271],
     ])
   })
 })

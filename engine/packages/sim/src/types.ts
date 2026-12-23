@@ -771,6 +771,8 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
     normalStarts?: readonly NormalStateStart[],
     stateFrames?: number
   ): void
+  /** The party gains Grand Accord (enlightened.ts) */
+  onGrandAccord?(ctx: SimContext, state: S): void
   /**
    * Its buffs (paths in its sheet) that only its actions turn on: when the rotation never does,
    * they are off for every hit, whatever its loadout's conditionals say

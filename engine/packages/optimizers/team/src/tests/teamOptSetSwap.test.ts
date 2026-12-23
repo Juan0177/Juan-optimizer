@@ -29,6 +29,7 @@ import { precompute } from '@genshin-optimizer/gi/wr'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
 import * as fast from '../fastSearch'
+import * as proof from '../proof'
 import { teamOptDrafts } from '../searchSizes'
 import { meetsSetRules } from '../setRules'
 import { clearTeamOptSolveMemo } from '../solveMemo'
@@ -162,7 +163,6 @@ async function run(
   noblesseOn: CharacterKey,
   gladiatorsOn: CharacterKey,
   onStep?: (step: TeamOptStep) => void,
-  fullSearch = true,
   {
     prepare,
     ...request
@@ -178,7 +178,7 @@ async function run(
     database,
     teamId,
     gender: 'F',
-    teamOpt: { ...teamOpt, fullSearch },
+    teamOpt,
     solve: bruteForce,
     skipRankings: true,
     onStep,
@@ -221,21 +221,6 @@ describe('a set swap between two members', () => {
     // Probing runs on the settled round; deduplicated swap settles in 1 extra round (not 2 starts).
     expect(setSwapRounds.size).toBe(2)
   }, 120_000)
-
-  it('hands a team-buff set over in a Quick search too, with one restart', async () => {
-    const steps: TeamOptStep[] = []
-    const quick = await run(ayaka, shenhe, (step) => steps.push(step), false)
-    const full = await run(ayaka, shenhe)
-    expect(quick.piecesOf(ayaka, gladiators)).toBeGreaterThanOrEqual(4)
-    expect(quick.piecesOf(shenhe, noblesse)).toBeGreaterThanOrEqual(4)
-    expect(quick.result.after.total).toBeCloseTo(full.result.after.total, 6)
-    // Only Noblesse (Ayaka's) is offered: Gladiator's has no team buff
-    const probed = steps.filter((s) => s.setSwap && !s.exchange)
-    const settled = Math.min(...probed.map((s) => s.round))
-    expect(
-      probed.filter((s) => s.round === settled).map((s) => s.characterKey)
-    ).toEqual([shenhe])
-  }, 120_000)
 })
 
 describe('a team settled on drafts first', () => {
@@ -257,6 +242,7 @@ describe('a team settled on drafts first', () => {
         careful
       )
     )
+    vi.spyOn(proof, 'provenBest')
   })
   afterEach(() => {
     vi.restoreAllMocks()
@@ -264,23 +250,19 @@ describe('a team settled on drafts first', () => {
     unseen.clear()
   })
 
-  it.each([
-    false,
-    true,
-  ])('finds the trade on drafts, then only confirms it (Full %s)', async (fullSearch) => {
+  it('finds the trade on drafts, then only confirms it', async () => {
     const steps: TeamOptStep[] = []
     let searches = 0
     const solve: TeamOptSolver = (input) => {
       searches++
       return bruteForce(input)
     }
-    const drafted = await run(ayaka, shenhe, (s) => steps.push(s), fullSearch, {
+    const drafted = await run(ayaka, shenhe, (s) => steps.push(s), {
       solve,
     })
-    // (each member's step, then its exchange with the other: exact ones for Full)
-    const careful = vi.mocked(fast.fastSearch).mock.calls.filter((c) => c[2])
-    expect(searches).toBe(fullSearch ? 4 : 0)
-    expect(careful).toHaveLength(fullSearch ? 0 : 4)
+    // (each member's step, then its exchange with the other: proven, with nothing left to sweep)
+    expect(proof.provenBest).toHaveBeenCalledTimes(4)
+    expect(searches).toBe(0)
     expect(drafted.piecesOf(ayaka, gladiators)).toBeGreaterThanOrEqual(4)
     expect(drafted.piecesOf(shenhe, noblesse)).toBeGreaterThanOrEqual(4)
     // The drafts' steps come first; the rounds are counted from 1 after them
@@ -292,21 +274,35 @@ describe('a team settled on drafts first', () => {
     expect(rounds.some((s) => s.setSwap)).toBe(false)
     expect(drafted.result.rounds).toBe(Math.max(...rounds.map((s) => s.round)))
 
+    // The stages only move on (no member's own step changes anything here: nothing to improve
+    // before the swaps), and the best team so far only gets better, up to the result
+    expect([...new Set(steps.map((s) => s.stage))]).toEqual([
+      'find',
+      'swap',
+      'check',
+    ])
+    const found = steps.map((s) => s.best!.total)
+    expect(found).toEqual([...found].sort((a, b) => a - b))
+    expect(found[0]).toBeCloseTo(drafted.result.before.total, 6)
+    expect(found.at(-1)).toBeCloseTo(drafted.result.after.total, 6)
+    expect(steps.at(-1)?.best?.gain).toBeCloseTo(
+      drafted.result.after.total / drafted.result.before.total - 1,
+      6
+    )
+    expect(steps.at(-1)?.done).toEqual(expect.arrayContaining([ayaka, shenhe]))
+
     teamOptDrafts.fromBuildsCpu = Number.POSITIVE_INFINITY
     clearTeamOptSolveMemo()
-    const searched = await run(ayaka, shenhe, undefined, fullSearch)
+    const searched = await run(ayaka, shenhe)
     expect(drafted.result.after.total).toBeCloseTo(
       searched.result.after.total,
       6
     )
   }, 120_000)
 
-  it.each([
-    false,
-    true,
-  ])('takes a better piece the drafts missed (Full %s)', async (fullSearch) => {
+  it('takes a better piece the drafts missed', async () => {
     let better = ''
-    const { result } = await run(shenhe, ayaka, undefined, fullSearch, {
+    const { result } = await run(shenhe, ayaka, undefined, {
       prepare: (database) => {
         better = database.arts.new({
           setKey: gladiators,
@@ -329,10 +325,28 @@ describe('a team settled on drafts first', () => {
     expect(result.builds[ayaka]?.circlet).toBe(better)
   }, 120_000)
 
+  it('proves nothing again in a second run of the same team, until a piece changes', async () => {
+    const proofsOf = async (prepare?: (database: ArtCharDatabase) => void) => {
+      vi.mocked(proof.provenBest).mockClear()
+      const { result } = await run(ayaka, shenhe, undefined, { prepare })
+      return { result, proofs: vi.mocked(proof.provenBest).mock.calls.length }
+    }
+    const first = await proofsOf()
+    expect(first.proofs).toBeGreaterThan(0)
+    const again = await proofsOf()
+    expect(again.proofs).toBe(0)
+    expect(again.result.builds).toEqual(first.result.builds)
+    expect(again.result.after.total).toBe(first.result.after.total)
+    const changed = await proofsOf((database) =>
+      database.arts.set(database.arts.keys[0], { substats: [substats[0]] })
+    )
+    expect(changed.proofs).toBeGreaterThan(0)
+  }, 120_000)
+
   it('stops while drafting when the run is cancelled', async () => {
     let steps = 0
     await expect(
-      run(ayaka, shenhe, () => void steps++, false, {
+      run(ayaka, shenhe, () => void steps++, {
         isCancelled: () => steps > 1,
       })
     ).rejects.toBeInstanceOf(TeamOptCancelled)

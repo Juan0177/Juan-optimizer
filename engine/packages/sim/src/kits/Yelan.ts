@@ -12,7 +12,7 @@ import {
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/yelan, main as of 2026-11-10. */
-/* 7.4 Enlightened kit (beta 7.3.50 text, no reference sim yet): Breakthrough back 4 s after use,
+/* 7.4 Enlightened kit (game files 7.3.51, no reference sim yet): Breakthrough back 4 s after use,
  * the Exquisite Breakthrough Barb, C1 EM, C2 Accord's A4 stacks. */
 
 /** Normal attacks and aimed shots: gcsim's default travel time (frames after the hitmark) */
@@ -101,6 +101,9 @@ function useBreakthrough(c: SimContext, s: YelanState) {
   if (betaKits) s.breakthroughAt = c.now + BREAKTHROUGH_RETURN
 }
 
+/** kqmsim's c2Hitmark */
+const C2_HITMARK = 17
+
 /** An Exquisite Throw wave: three hits (20, 26 and 32 frames in), and C2's extra hit */
 function throwWave(c: SimContext, s: YelanState) {
   for (const delay of [20, 26, 32])
@@ -118,8 +121,7 @@ function throwWave(c: SimContext, s: YelanState) {
     })
   if (c.constellation('Yelan') >= 2 && c.now >= s.c2Ready) {
     s.c2Ready = c.now + 108
-    // (kqmsim's c2Hitmark)
-    c.hit(17, {
+    c.hit(C2_HITMARK, {
       characterKey: 'Yelan',
       path: ['constellation2', 'arrowDmg'],
       tag: 'burst',
@@ -131,18 +133,18 @@ function throwWave(c: SimContext, s: YelanState) {
       label: 'Exquisite Throw (C2)',
     })
   }
-  // Accord: with Breakthrough, the wave also fires an Exquisite Breakthrough Barb (Burst DMG) and
-  // uses Breakthrough (no reference: assumed to land with the wave's first hit, the Barb's ICD)
+  // Accord: with Breakthrough, the wave also fires an Exquisite Breakthrough Barb (Burst DMG, no
+  // ICD) as it does C2's arrow, and uses Breakthrough
   const p = partyHasAccord(c.members) ? breakthroughNow(c, s) : 0
   if (p > 0) {
-    c.hit(20, {
+    c.hit(C2_HITMARK, {
       characterKey: 'Yelan',
       path: ['lockedPassive', 'exquisiteBarb'],
       tag: 'burst',
       element: 'hydro',
       applies: true,
       durability: 25,
-      icd: 'YelanBreakthrough',
+      icd: 'none',
       weight: p,
       snapshotDelay: 0,
       label: 'Exquisite Breakthrough Barb',
@@ -271,9 +273,9 @@ export const kit = defineKit({
           s.breakthrough += (1 - s.breakthrough) * BREAKTHROUGH_CHANCE
           if (c2.now < s.burstEnd) throwWave(c2, s)
         })
-        // C1 Enlightened: the party's EM +80 for 15 s once the Skill hits
+        // C1 Enlightened: the party's EM +80 for 15 s after the Skill's hit
         if (betaKits && cons >= 1)
-          ctx.buff('Yelan', ['Yelan', 'c1Em'], 'on', 36, 15 * 60)
+          ctx.buff('Yelan', ['Yelan', 'c1Em'], 'on', 37, 15 * 60)
         // C4: the party's Max HP +10% per marked enemy for 25 s (40% max): a single target is
         // marked per cast; the count builds while the status lasts (gcsim resets it at a cast
         // after the status ended)

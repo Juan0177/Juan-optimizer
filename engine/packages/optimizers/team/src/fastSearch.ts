@@ -6,6 +6,7 @@ import type { Scored, SearchProblem, SeedBuild } from './searchProblem'
 import { better, missOf, OUTSIDE_RULES, pacer } from './searchProblem'
 import type { Layout, SetPlan } from './setPlans'
 import {
+  allSlots,
   BESIDE,
   layoutsOf,
   NO_SETS,
@@ -69,7 +70,6 @@ const FIXED_SHARE = 0.999
 const OTHERS = 4
 
 const NONE = Number.NEGATIVE_INFINITY
-const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
 
 /** The part of `node` no stat changes: the constants of its sum */
 function fixedPart(node: OptNode): number {
@@ -136,7 +136,7 @@ function readPieces(
  * artifacts move is a product of sums of stats: its logarithm is (nearly) concave, so the slope at
  * one good build bounds what every other build can reach, a requirement counted at the price that
  * bounds it tightest. Only builds whose bound beats the best one known are tried, set plan by set
- * plan. Not a proof (`solve` has one), but it misses the best build rarely, and by little:
+ * plan. Not a proof (`provenBest` is one), but it misses the best build rarely, and by little:
  * `careful` looks further, for an answer to keep.
  *
  * `above`: a damage already reached: builds below it may be left unsearched. `wanted`: how many set
