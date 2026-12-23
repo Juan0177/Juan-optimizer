@@ -1,12 +1,13 @@
-import type { ActionResult, SimContext } from '../types'
+import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
   type NormalHit,
   normalString,
   particleMarker,
+  pausedBy,
   templateJump,
-  withHitlag,
+  triggeredHitlag,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/wriothesley, main as of 2026-11-10. */
@@ -19,6 +20,9 @@ import {
  * Max HP, 2 s ICD), with C1's 5 s cross bonuses and C6's extra 20% icicles. Outside radiance, C2 at
  * 5 Edict stacks makes Chilling Penalty's normals deal 125% and charged attacks 130% (the sheet).
  * HP thresholds need health tracking (A1's Rebuke and Luster are skipped without it).
+ *
+ * From the game files: a Gracious Rebuke stays until it is used, even above 60% HP again; there is
+ * none in a Polestar Field; the Edict stacks end with Icefang Rush (a swap too).
  */
 
 // Hitlag per hit: gcsim's halt frames plus its default defense halt (defhalt=true: +3.6 frames on
@@ -66,46 +70,42 @@ const wrioNormals: NormalHit[] = [
   },
 ]
 
-/** Icefang Rush: 10 s (C1 extends it by 4 s, once per cast); its cooldown is 16 s */
+/** Icefang Rush: 10 s, from a frame in (C1 extends it by 4 s, once per cast), every 16 s */
 const SKILL_DURATION = 601
 const SKILL_CD = 960
 const C1_EXTENSION = 240
 /** Chilling Penalty: a drain at most every 6 frames, and each drain is a Prosecution Edict stack */
 const DRAIN_ICD = 6
 const EDICT_MAX = 5
-/** C1: Gracious Rebuke's 2.5 s ICD (from its hit) */
-const C1_ICD = 150
+/** C1 (Revelation): its +50% lasts 5 s */
+const C1_BONUS = 300
 
+/** Every frame here is his own clock's, which his hitlag holds: the last one a state is active */
 interface WriothesleyState {
-  /**
-   * Icefang Rush runs until this frame of his own clock (the enhanced normal attacks; gcsim's
-   * status is extended by his hitlag)
-   */
+  /** Icefang Rush (the enhanced normal attacks) and its Prosecution Edict stacks */
   skillEnd: number
-  /** The Prosecution Edict stacks' ATK runs until this frame (it is not cut short by a swap) */
-  edictEnd: number
   edictStacks: number
-  /** Chilling Penalty's drain ICD runs until this frame */
+  /** Chilling Penalty's drain ICD */
   drainIcd: number
   /** C1's extension of Icefang Rush has been used this cast */
   c1Extended: boolean
-  /** C1: the next Charged Attack is a Rebuke (the fifth Repelling Fist made it) */
-  c1Rebuke: boolean
-  /** C1: the Rebuke's ICD runs until this frame */
-  c1IcdUntil: number
-  /** A1: Gracious Rebuke's 5 s ICD (without C1) runs until this frame */
-  a1IcdUntil: number
-  /** Revelation: Luster's 2 s heal ICD runs until this frame */
+  /** A Gracious Rebuke: the next Charged Attack is a Rebuke */
+  rebuke: boolean
+  /** Its 5 s ICD (C1: 2.5 s), from the Rebuke's hit */
+  rebukeIcd: number
+  /** Revelation: Luster's 2 s heal ICD */
   lusterHealIcd: number
   /** C1 (Revelation): the next Stellar N5 within 5 s of a Luster hit deals +50% */
   c1LusterUntil: number
-  /** C1 (Revelation): Lusters within 5 s of a Stellar N5 hit deal +50% */
+  /** C1 (Revelation): the next Luster within 5 s of a Stellar N5 hit deals +50% */
   c15HitUntil: number
-  /** The particle ICD (2 s) runs until this frame (his own clock) */
+  /** The particle ICD (2 s) */
   particleUntil: number
   /** C4 (outside radiance): an overflowing heal's ATK SPD, his own (on field) or the party's */
   c4SelfUntil: number
   c4TeamUntil: number
+  /** The Normal Attack a string goes on from after a dash or Icefang Rush */
+  savedNormal: number
 }
 
 /** His hits that make a particle (gcsim's particleCB), by the ER sheet's option they are */
@@ -117,28 +117,36 @@ const PARTICLE_HITS: Record<string, string> = {
   'constellation6.icicleDmg': 'Vaulting Fist',
 }
 
-/**
- * C1: Chilling Penalty is extended by 4 s (once per cast), and its Prosecution Edict stacks
- * (the ATK and C2's burst bonus) with it
- */
-function extendPenalty(ctx: SimContext, s: WriothesleyState) {
-  s.c1Extended = true
-  s.skillEnd += C1_EXTENSION
-  s.edictEnd += C1_EXTENSION
-  // (a lone '1' window would be counted as a second stack by the engine's stack rule)
-  if (s.edictStacks > 1)
-    ctx.buff(
-      'Wriothesley',
-      ['Wriothesley', 'a4EdictStacks'],
-      String(s.edictStacks),
-      0,
-      Math.max(0, s.edictEnd - ctx.now),
-      { hitlag: 'recipient' }
-    )
+/** His own clock */
+const clock = (c: SimContext) => c.characterFrame('Wriothesley')
+/** Chilling Penalty (Icefang Rush) is on */
+const penalty = (ctx: SimContext, s: WriothesleyState) =>
+  clock(ctx) <= s.skillEnd
+
+const EDICT_PATH = ['Wriothesley', 'a4EdictStacks']
+/** The Prosecution Edict stacks' ATK (and C2's bonuses), as long as Chilling Penalty */
+const edictWindow = (ctx: SimContext, s: WriothesleyState) =>
+  ctx.buff(
+    'Wriothesley',
+    EDICT_PATH,
+    String(s.edictStacks),
+    0,
+    s.skillEnd + 1 - clock(ctx),
+    { hitlag: 'recipient' }
+  )
+function gainEdict(ctx: SimContext, s: WriothesleyState) {
+  s.edictStacks = Math.min(EDICT_MAX, s.edictStacks + 1)
+  edictWindow(ctx, s)
 }
 
-/** His own clock: Icefang Rush's end is on it */
-const clock = (c: SimContext) => c.characterFrame('Wriothesley')
+/** C1: Chilling Penalty is extended by 4 s (once per cast), and its Edict stacks with it */
+function extendPenalty(ctx: SimContext, s: WriothesleyState) {
+  if (s.c1Extended || !penalty(ctx, s)) return
+  s.c1Extended = true
+  s.skillEnd += C1_EXTENSION
+  // (a lone '1' window would be counted as a second stack by the engine's stack rule)
+  if (s.edictStacks > 1) edictWindow(ctx, s)
+}
 
 /** Radiance: Stellar-Conduct (in a Polestar Field) */
 const stellar = (ctx: { radiance?: string }) => ctx.radiance === 'conduct'
@@ -147,39 +155,33 @@ const RADIANCE = {
   path: ['Wriothesley', 'lockStellarRadianceSc'],
   value: 'on',
 }
+/** C1's +50% (Revelation) for one hit and C6's icicle of it */
+const bonus = (path: 'c1Luster' | 'c15Hit', on: boolean) => ({
+  owner: 'Wriothesley' as const,
+  path: ['Wriothesley', path],
+  value: on ? 'on' : '',
+})
 
 /**
- * Normal attack hit `i` as it lands (`own`: its frame on his clock). Icefang Rush's enhancement
- * (HP above 50%) and radiance's Stellar N3 / N5 are decided then (gcsim attack.go: at the hitmark)
+ * Normal attack hit `i` as it lands. Icefang Rush's enhancement (HP above 50%) and radiance's
+ * Stellar N3 / N5 are decided then (gcsim attack.go: at the hitmark)
  */
-function repellingFist(
-  ctx: SimContext,
-  s: WriothesleyState,
-  i: number,
-  own: number
-) {
+function repellingFist(ctx: SimContext, s: WriothesleyState, i: number) {
   const c = ctx.constellation('Wriothesley')
-  const t = ctx.now
-  const enhanced = own < s.skillEnd && (ctx.hpRatio('Wriothesley') ?? 1) > 0.5
+  const enhanced = penalty(ctx, s) && (ctx.hpRatio('Wriothesley') ?? 1) > 0.5
   // Revelation: in Stellar-Conduct radiance, N3 / N5 become Stellar-Conduct DMG
   if (enhanced && stellar(ctx) && (i === 2 || i === 4)) {
     const n5 = i === 4
-    const c1Luster = n5 && c >= 1 && t < s.c1LusterUntil
+    const c1Luster = n5 && c >= 1 && clock(ctx) <= s.c1LusterUntil
     if (c1Luster) s.c1LusterUntil = -1
+    const states = [RADIANCE, bonus('c1Luster', c1Luster)]
     ctx.hit(0, {
       path: ['passive1', n5 ? 'hit5' : 'hit3'],
       tag: 'directStellarConduct',
       element: 'cryo',
       applies: false,
       label: `Repelling Fist ${i + 1} (Stellar-Conduct)`,
-      states: [
-        RADIANCE,
-        {
-          owner: 'Wriothesley',
-          path: ['Wriothesley', 'c1Luster'],
-          value: c1Luster ? 'on' : '',
-        },
-      ],
+      states,
     })
     if (n5) {
       // C6: an icicle of 20% of its DMG
@@ -190,15 +192,15 @@ function repellingFist(
           element: 'cryo',
           applies: false,
           label: 'Repelling Fist 5 (C6, Stellar-Conduct)',
-          states: [RADIANCE],
+          states,
         })
-      // C1 (Revelation): Lusters within 5 s deal +50% (instead of a Rebuke)
-      if (c >= 1) s.c15HitUntil = t + 301
+      // C1 (Revelation): a Luster within 5 s deals +50% (instead of a Rebuke)
+      if (c >= 1) s.c15HitUntil = clock(ctx) + C1_BONUS
     }
     return
   }
   // C1: the fifth hit of a Repelling Fist during Icefang Rush makes a Gracious Rebuke
-  if (i === 4 && enhanced && c >= 1 && t >= s.c1IcdUntil) s.c1Rebuke = true
+  if (i === 4 && enhanced && c >= 1 && clock(ctx) > s.rebukeIcd) s.rebuke = true
   ctx.hit(0, {
     path: enhanced ? ['skill', `enhanced_${i}`] : ['normal', `${i}`],
     tag: 'normal',
@@ -211,13 +213,14 @@ function repellingFist(
 
 const lowHp = (ctx: SimContext) => (ctx.hpRatio('Wriothesley') ?? 1) < 0.6
 
-/** A Gracious Rebuke: below 60% HP every 5 s (C1: every 2.5 s, or from the fifth Repelling Fist) */
+/** A1: a Gracious Rebuke as his HP is below 60% (C1: or from the fifth Repelling Fist) */
+function gainRebuke(ctx: SimContext, s: WriothesleyState) {
+  if (!stellar(ctx) && lowHp(ctx) && clock(ctx) > s.rebukeIcd) s.rebuke = true
+}
 const rebukeReady = (ctx: SimContext, s: WriothesleyState) =>
-  ctx.constellation('Wriothesley') >= 1
-    ? s.c1Rebuke || (lowHp(ctx) && ctx.now >= s.c1IcdUntil)
-    : lowHp(ctx) && ctx.now >= s.a1IcdUntil
+  !stellar(ctx) && (s.rebuke || (lowHp(ctx) && clock(ctx) > s.rebukeIcd))
 
-/** Rebuke or Luster: Vaulting Fist (radiance, A1 or C1), not a plain Charged Attack */
+/** Rebuke or Luster: Vaulting Fist, not a plain Charged Attack */
 const enhancedCharge = (ctx: SimContext, s: WriothesleyState) =>
   (stellar(ctx) && lowHp(ctx)) || rebukeReady(ctx, s)
 
@@ -228,25 +231,25 @@ export const kit = defineKit({
   chargeFollows: 'normal',
   init: (): WriothesleyState => ({
     skillEnd: -1,
-    edictEnd: -1,
     edictStacks: 0,
     drainIcd: -1,
     c1Extended: false,
-    c1Rebuke: false,
-    c1IcdUntil: -1,
-    a1IcdUntil: -1,
+    rebuke: false,
+    rebukeIcd: -1,
     lusterHealIcd: -1,
     c1LusterUntil: -1,
     c15HitUntil: -1,
     particleUntil: -1,
     c4SelfUntil: -1,
     c4TeamUntil: -1,
+    savedNormal: 0,
   }),
   onStart(ctx) {
     // Revelation is unlocked (gcsim's default)
     ctx.state('Wriothesley', ['Wriothesley', 'lockRevelation'], 'on')
   },
   onHit(ctx, s: WriothesleyState, hit) {
+    if (stellar(ctx)) s.rebuke = false
     ctx.state(
       'Wriothesley',
       ['Wriothesley', 'lockStellarRadianceSc'],
@@ -259,9 +262,8 @@ export const kit = defineKit({
       const option = path.startsWith('skill.enhanced_')
         ? 'NA during skill'
         : PARTICLE_HITS[path]
-      const own = ctx.characterFrame('Wriothesley')
-      if (option && own >= s.particleUntil) {
-        s.particleUntil = own + 121
+      if (option && clock(ctx) > s.particleUntil) {
+        s.particleUntil = clock(ctx) + 120
         particleMarker(ctx, 0, 'Wriothesley particle', option)
       }
     }
@@ -274,29 +276,21 @@ export const kit = defineKit({
     if (
       hit.characterKey !== 'Wriothesley' ||
       !repelling ||
-      clock(ctx) >= s.skillEnd ||
-      ctx.now < s.drainIcd
+      !penalty(ctx, s) ||
+      clock(ctx) <= s.drainIcd
     )
       return
-    s.drainIcd = ctx.now + DRAIN_ICD
+    s.drainIcd = clock(ctx) + DRAIN_ICD
     // Damage is resolved before Chilling Penalty drains HP and grants its next Edict.
     hit.states = [
       ...(hit.states ?? []),
       {
         owner: 'Wriothesley',
-        path: ['Wriothesley', 'a4EdictStacks'],
+        path: EDICT_PATH,
         value: String(s.edictStacks),
       },
     ]
-    s.edictStacks = Math.min(EDICT_MAX, s.edictStacks + 1)
-    ctx.buff(
-      'Wriothesley',
-      ['Wriothesley', 'a4EdictStacks'],
-      String(s.edictStacks),
-      0,
-      Math.max(0, s.edictEnd - ctx.now),
-      { hitlag: 'recipient' }
-    )
+    gainEdict(ctx, s)
     ctx.drainHp('Wriothesley', 0.045)
   },
   // C4: in radiance (dump: _Is_In_StarSCMode) +20% ATK SPD for him and +10% for the others, no
@@ -305,38 +299,26 @@ export const kit = defineKit({
   normalAttackSpeed(ctx, s: WriothesleyState, attacker) {
     if (ctx.constellation('Wriothesley') < 4) return 0
     if (stellar(ctx)) return attacker === 'Wriothesley' ? 0.2 : 0.1
-    if (attacker === 'Wriothesley' && ctx.now < s.c4SelfUntil) return 0.2
-    return ctx.now < s.c4TeamUntil ? 0.1 : 0
+    if (attacker === 'Wriothesley' && clock(ctx) <= s.c4SelfUntil) return 0.2
+    return clock(ctx) <= s.c4TeamUntil ? 0.1 : 0
   },
   onHpChange(ctx, s: WriothesleyState, change) {
+    if (change.characterKey !== 'Wriothesley') return
+    gainRebuke(ctx, s)
     if (
       change.kind === 'heal' &&
-      change.characterKey === 'Wriothesley' &&
       change.overheal > 0 &&
       ctx.constellation('Wriothesley') >= 4 &&
       !stellar(ctx)
     ) {
       const onField = ctx.onField === 'Wriothesley'
-      s.c4SelfUntil = onField ? ctx.now + 240 : -1
-      s.c4TeamUntil = onField ? -1 : ctx.now + 360
+      s.c4SelfUntil = onField ? clock(ctx) + 240 : -1
+      s.c4TeamUntil = onField ? -1 : clock(ctx) + 360
     }
-    if (
-      change.characterKey !== 'Wriothesley' ||
-      ctx.onField !== 'Wriothesley' ||
-      change.amount <= 0 ||
-      clock(ctx) >= s.skillEnd
-    )
+    if (ctx.onField !== 'Wriothesley' || change.amount <= 0 || !penalty(ctx, s))
       return
     if (change.kind === 'drain' && change.source === 'Wriothesley') return
-    s.edictStacks = Math.min(EDICT_MAX, s.edictStacks + 1)
-    ctx.buff(
-      'Wriothesley',
-      ['Wriothesley', 'a4EdictStacks'],
-      String(s.edictStacks),
-      0,
-      Math.max(0, s.edictEnd - ctx.now),
-      { hitlag: 'recipient' }
-    )
+    gainEdict(ctx, s)
   },
   // (without tracked HP nothing tells a Rebuke from a plain one: free, so it never waits wrongly)
   staminaCost: (ctx, s: WriothesleyState, action) =>
@@ -346,159 +328,100 @@ export const kit = defineKit({
       : undefined,
   act(ctx, s: WriothesleyState, action, previous) {
     const c = ctx.constellation('Wriothesley')
+    // the string isn't reset for a short time by a dash or Icefang Rush (gcsim: used right after a
+    // Normal Attack or Icefang Rush)
+    if (
+      (action.kind === 'dash' || action.kind === 'skill') &&
+      previous?.kind !== 'normal' &&
+      previous?.kind !== 'skill'
+    )
+      s.savedNormal = 0
     switch (action.kind) {
       case 'normal': {
-        const start = clock(ctx)
-        let lag = 0
-        return normalString(
+        if (
+          (previous?.kind === 'dash' || previous?.kind === 'skill') &&
+          !action.from
+        )
+          ctx.normalSequence(wrioNormals.length, s.savedNormal)
+        const result = normalString(
           wrioNormals,
           action.count ?? 1,
-          (i, d, j) => {
-            // his clock at the hit: the string's earlier hitlag does not count
-            const own = start + d - lag
-            lag += wrioNormals[i].hitlag?.[j] ?? 0
-            ctx.at(d, (at) => repellingFist(at, s, i, own))
-          },
+          (i, d) => ctx.at(d, (at) => repellingFist(at, s, i)),
           ctx
         )
+        s.savedNormal = ctx.normalSequence(wrioNormals.length, 0)
+        return result
       }
       case 'charged': {
-        // (gcsim: a plain Charged Attack halts 0.09 s, 6 frames; a Rebuke or Luster 0.12 s)
-        const plain = !enhancedCharge(ctx, s)
-        ctx.hit(19, {
-          path: ['_marker', 'hitlag'],
-          tag: 'other',
-          element: 'physical',
-          animationPause: plain ? 6 : 7,
-          label: 'Charged attack hitlag',
-        })
-        // Revelation (A1, radiance): below 60% HP, Luster: Vaulting Fist (Stellar-Conduct DMG)
-        if (stellar(ctx) && lowHp(ctx)) {
-          const c15 = c >= 1 && ctx.now + 19 < s.c15HitUntil
-          if (c15) s.c15HitUntil = -1
+        const luster = stellar(ctx) && lowHp(ctx)
+        const rebuke = rebukeReady(ctx, s)
+        const blow = (hit: Partial<SimHit> & Pick<SimHit, 'path' | 'label'>) =>
           ctx.hit(19, {
-            path: ['passive1', 'lusterDmg'],
-            tag: 'directStellarConduct',
+            tag: 'charged',
+            element: 'cryo',
+            applies: true,
+            icd: 'none',
             blunt: true,
             poiseDamage: 110,
-            element: 'cryo',
-            applies: false,
-            label: 'Luster: Vaulting Fist (Stellar-Conduct)',
-            states: [
-              RADIANCE,
-              {
-                owner: 'Wriothesley',
-                path: ['Wriothesley', 'c15Hit'],
-                value: c15 ? 'on' : '',
-              },
-            ],
+            ...hit,
           })
-          // C6: an icicle of 20% of its DMG (in or out of Chilling Penalty)
+        if (luster) {
+          // Revelation (A1, radiance): below 60% HP, Luster: Vaulting Fist (Stellar-Conduct DMG);
+          // C6 adds an icicle of 20% of its DMG
+          const c15 = c >= 1 && clock(ctx) + 19 <= s.c15HitUntil
+          if (c15) s.c15HitUntil = -1
+          const stellarHit = {
+            tag: 'directStellarConduct' as const,
+            applies: false,
+            states: [RADIANCE, bonus('c15Hit', c15)],
+          }
+          blow({
+            ...stellarHit,
+            path: ['passive1', 'lusterDmg'],
+            label: 'Luster: Vaulting Fist (Stellar-Conduct)',
+          })
           if (c >= 6)
-            ctx.hit(19, {
+            blow({
+              ...stellarHit,
               path: ['constellation6', 'lusterDmg'],
-              tag: 'directStellarConduct',
-              element: 'cryo',
-              applies: false,
               label: 'Luster: Vaulting Fist (C6, Stellar-Conduct)',
-              states: [RADIANCE],
             })
           ctx.at(19, (c2) => {
             // the heal (30% Max HP, 2 s ICD)
-            if (c2.now >= s.lusterHealIcd) {
-              s.lusterHealIcd = c2.now + 121
+            if (clock(c2) > s.lusterHealIcd) {
+              s.lusterHealIcd = clock(c2) + 120
               c2.healPercent('Wriothesley', 0.3, ['Wriothesley'])
             }
-            // C1 (Revelation): the next Stellar N5 within 5 s deals +50%; once per Chilling
-            // Penalty, it is extended by 4 s
+            // C1 (Revelation): the next Stellar N5 within 5 s deals +50%
             if (c >= 1) {
-              s.c1LusterUntil = c2.now + 301
-              if (!s.c1Extended && clock(c2) < s.skillEnd) {
-                s.c1Extended = true
-                extendPenalty(c2, s)
-              }
-            }
-          })
-          return withHitlag(
-            {
-              frames: 51,
-              framesInto: {
-                normal: 52,
-                charged: 52,
-                skill: 52,
-                burst: 52,
-                dash: 19,
-                jump: 19,
-                swap: 49,
-              },
-            },
-            { hitmarks: [19], hitlag: [8] }
-          )
-        }
-        // A1 (without C1): below 60% HP, the next charged attack is Rebuke: Vaulting Fist (+50%
-        // DMG, heals 30% Max HP; once per 5 s)
-        if (c < 1 && !plain) {
-          ctx.hit(19, {
-            path: ['charged', 'rebukeDmg'],
-            tag: 'charged',
-            blunt: true,
-            poiseDamage: 110,
-            element: 'cryo',
-            applies: true,
-            icd: 'none',
-            label: 'Rebuke: Vaulting Fist',
-          })
-          ctx.at(19, (c2) => {
-            s.a1IcdUntil = c2.now + 301
-            c2.healPercent('Wriothesley', 0.3, ['Wriothesley'])
-          })
-        } else if (!plain) {
-          // Rebuke: Vaulting Fist (C1: +200% DMG, from the sheet's rebukeDmg)
-          s.c1Rebuke = false
-          ctx.hit(19, {
-            path: ['charged', 'rebukeDmg'],
-            tag: 'charged',
-            blunt: true,
-            poiseDamage: 110,
-            element: 'cryo',
-            applies: true,
-            icd: 'none',
-            label: 'Rebuke: Vaulting Fist (C1)',
-          })
-          // C6: an extra icicle of the Rebuke's base DMG
-          if (c >= 6)
-            ctx.hit(19, {
-              path: ['constellation6', 'icicleDmg'],
-              tag: 'charged',
-              blunt: true,
-              poiseDamage: 110,
-              element: 'cryo',
-              applies: true,
-              icd: 'none',
-              label: 'Rebuke icicle (C6)',
-            })
-          // its hit heals as the A1 Rebuke (C4: 50% Max HP; gcsim cons.go caHeal), starts the
-          // 2.5 s ICD and, once per Icefang Rush, extends it by 4 s
-          ctx.at(19, (c2) => {
-            c2.healPercent('Wriothesley', c >= 4 ? 0.5 : 0.3, ['Wriothesley'])
-            s.c1IcdUntil = c2.now + C1_ICD
-            if (!s.c1Extended && clock(c2) < s.skillEnd) {
-              s.c1Extended = true
+              s.c1LusterUntil = clock(c2) + C1_BONUS
               extendPenalty(c2, s)
             }
           })
-        } else
-          ctx.hit(19, {
-            path: ['charged', 'dmg'],
-            tag: 'charged',
-            blunt: true,
-            poiseDamage: 110,
-            element: 'cryo',
-            applies: true,
-            icd: 'none',
-            label: 'Charged Attack',
+        } else if (rebuke) {
+          // Rebuke: Vaulting Fist (+50% DMG; C1: +200%, in the sheet's rebukeDmg): it heals 30%
+          // Max HP (C4: 50%); C6 adds an icicle of its base DMG
+          s.rebuke = false
+          blow({
+            path: ['charged', 'rebukeDmg'],
+            label: `Rebuke: Vaulting Fist${c >= 1 ? ' (C1)' : ''}`,
           })
-        return withHitlag(
+          if (c >= 6)
+            blow({
+              path: ['constellation6', 'icicleDmg'],
+              label: 'Rebuke icicle (C6)',
+            })
+          ctx.at(19, (c2) => {
+            const icd = c >= 1 ? 150 : 300
+            s.rebukeIcd = clock(c2) + icd
+            c2.atCharacter('Wriothesley', icd + 1, (c3) => gainRebuke(c3, s))
+            c2.healPercent('Wriothesley', c >= 4 ? 0.5 : 0.3, ['Wriothesley'])
+            if (c >= 1) extendPenalty(c2, s)
+          })
+        } else blow({ path: ['charged', 'dmg'], label: 'Charged Attack' })
+        // (a plain one halts 0.09 s, a Rebuke or Luster 0.12 s)
+        return pausedBy(
+          ctx,
           {
             frames: 51,
             framesInto: {
@@ -511,16 +434,15 @@ export const kit = defineKit({
               swap: 49,
             },
           },
-          { hitmarks: [19], hitlag: [plain ? 6 : 7] }
+          { hitmarks: [19], hitlag: [luster || rebuke ? 7 : 6] }
         )
       }
       case 'skill': {
         // Icefang Rush: no damage of its own; it enhances the normal attacks, and the Prosecution
         // Edict stacks start over
         s.skillEnd = clock(ctx) + SKILL_DURATION
-        s.edictEnd = ctx.now + SKILL_DURATION
         s.edictStacks = 0
-        ctx.state('Wriothesley', ['Wriothesley', 'a4EdictStacks'], '')
+        ctx.state('Wriothesley', EDICT_PATH, '')
         s.c1Extended = false
         const result: ActionResult = {
           frames: 29,
@@ -550,14 +472,18 @@ export const kit = defineKit({
             label: 'Darkgold Wolfbite',
             snapshotDelay: 0,
           })
-        ctx.hit(160, {
-          path: ['burst', 'bladeDmg'],
-          tag: 'burst',
-          element: 'cryo',
-          applies: false,
-          icd: 'none',
-          label: 'Surging Blade',
-          snapshotDelay: 0,
+        const cast = { snapshotT: ctx.now, snapshotOnField: ctx.onField }
+        ctx.atCharacter('Wriothesley', 160, (c2) => {
+          c2.hit(0, {
+            path: ['burst', 'bladeDmg'],
+            tag: 'burst',
+            element: 'cryo',
+            applies: false,
+            icd: 'none',
+            label: 'Surging Blade',
+            ...cast,
+          })
+          triggeredHitlag(c2, 'Wriothesley', 0, 2, 'Surging Blade hitlag')
         })
         return {
           cooldown: { key: 'burst', frames: 15 * 60 },
@@ -607,7 +533,8 @@ export const kit = defineKit({
     }
   },
   onSwapOut(ctx, s: WriothesleyState) {
-    // leaving the field ends Icefang Rush (its enhancement; the Edict ATK stays)
-    s.skillEnd = clock(ctx)
+    s.skillEnd = -1
+    s.edictStacks = 0
+    ctx.state('Wriothesley', EDICT_PATH, '')
   },
 })

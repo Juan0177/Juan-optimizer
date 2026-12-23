@@ -70,6 +70,7 @@ function spiritvein(ctx: SimContext) {
     applies: true,
     icd: 'none',
     label: 'Spiritvein',
+    snapshotDelay: SPIRITVEIN_DELAY - 8,
   })
 }
 
@@ -88,7 +89,9 @@ function a1(ctx: SimContext, active: CharacterKey) {
 
 /** Seamless Shield heal: starts A4's 6 s buff (the heal goes to the active member) */
 function shieldHeal(ctx: SimContext) {
-  ctx.buff('Baizhu', ['Baizhu', 'a4AfterHeal'], 'on', 0, A4_DURATION)
+  ctx.buff('Baizhu', ['Baizhu', 'a4AfterHeal'], 'on', 0, A4_DURATION, {
+    hitlag: 'recipient',
+  })
   ctx.hit(0, {
     path: ['_heal', 'burst', 'heal'],
     tag: 'other',
@@ -185,6 +188,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'skill',
           label: 'Universal Diagnosis (1st)',
+          snapshotDelay: 0,
         })
         ctx.hit(61, {
           path: ['skill', 'dmg'],
@@ -193,6 +197,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'skill',
           label: 'Universal Diagnosis (2nd)',
+          snapshotDelay: 0,
         })
         ctx.hit(109, {
           path: ['skill', 'dmg'],
@@ -201,6 +206,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'skill',
           label: 'Universal Diagnosis (3rd)',
+          snapshotDelay: 0,
         })
         // Returns 51 frames after the third hit, healing the whole party. Overhealing
         // counts for Clam; the damage formula reads the healing node with the optimized stats.
@@ -252,7 +258,10 @@ export const kit = defineKit({
             shieldHeal(c2)
           })
         // C4: +80 Elemental Mastery to the party for 15 s
-        if (c >= 4) ctx.buff('Baizhu', ['Baizhu', 'c4AfterBurst'], 'on', 0, 900)
+        if (c >= 4)
+          ctx.buff('Baizhu', ['Baizhu', 'c4AfterBurst'], 'on', 0, 900, {
+            hitlag: 'recipient',
+          })
         return {
           cooldown: { key: 'burst', frames: BURST_CD },
           frames: 104,
@@ -290,7 +299,7 @@ export const kit = defineKit({
     if (
       hit.path[0].startsWith('_') ||
       hit.characterKey !== hit.onField ||
-      hit.t < s.c2Until
+      hit.t <= s.c2Until
     )
       return
     s.c2Until = hit.t + C2_ICD

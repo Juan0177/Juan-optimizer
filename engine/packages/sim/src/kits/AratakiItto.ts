@@ -1,8 +1,9 @@
 import type { RotationAction } from '../parse'
-import type { ActionResult, SimContext } from '../types'
+import type { ActionResult, NormalStateStart, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   atkSpdAdjust,
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   templateJump,
@@ -78,6 +79,22 @@ interface IttoState {
 const inBurst = (ctx: SimContext, s: IttoState, d = 0) =>
   ctx.characterFrame('AratakiItto') + d <= s.burstEnd
 
+/** The state's Geo and its ATK (his DEF at the cast), as the hit lands */
+const oniKing = (s: IttoState) => (c: SimContext) =>
+  inBurst(c, s)
+    ? {
+        element: 'geo' as const,
+        statSnapshots: [
+          {
+            stat: 'atk' as const,
+            path: ['display', 'burst', 'defConv'],
+            t: s.burstSnapshotAt,
+            onField: 'AratakiItto' as const,
+          },
+        ],
+      }
+    : undefined
+
 /** C6: whether the next Charged Attack keeps its stack (deterministic 50%: every other one) */
 function rollC6(ctx: SimContext, s: IttoState) {
   if (ctx.constellation('AratakiItto') < 6) {
@@ -150,11 +167,16 @@ function normals(
   let lastStart = 0
   let lastSpeed = 0
   let lastLag = 9
+  /** The hitlag of the steps so far (his clock waits through it) */
+  let lagged = 0
   const n = Math.max(1, count)
   const first = ctx.normalSequence(4, n)
+  const normalStarts: NormalStateStart[] = []
   for (let step = 0; step < n; step++) {
     const i = (first + step) % 4
-    const burst = inBurst(ctx, s, start)
+    normalStarts.push({ offset: start, index: i })
+    ctx.queueFrom(start)
+    const burst = inBurst(ctx, s, start - lagged)
     // Superlative Superstrength: N2 +1, N4 +2, and in the Raging Oni King state N1 and N3 +1
     // (gcsim adds them as the attack starts: they decide its frames)
     if (i === 1) addStacks(s, 1)
@@ -164,29 +186,19 @@ function normals(
     ctx.hit(start + row.hit, {
       path: ['normal', `${i}`],
       tag: 'normal',
-      element: burst ? 'geo' : 'physical',
+      element: 'physical',
+      convert: oniKing(s),
       applies: true,
       icd: 'normal',
       blunt: true,
       poiseDamage: attackPoise[i],
       label: `N${i + 1}`,
-      ...(burst
-        ? {
-            statSnapshots: [
-              {
-                stat: 'atk' as const,
-                path: ['display', 'burst', 'defConv'],
-                t: s.burstSnapshotAt,
-                onField: 'AratakiItto' as const,
-              },
-            ],
-          }
-        : {}),
     })
     last = row
     lastStart = start
     const lag = i < 2 ? 9 : 10
     lastLag = lag
+    lagged += lag
     ctx.hit(start + row.hit, {
       path: ['_marker', 'hitlag'],
       tag: 'other',
@@ -205,6 +217,7 @@ function normals(
   const cancel = (frames: number) =>
     ls + Math.max(last.hit, atkSpdAdjust(frames, lastSpeed)) + lastLag
   return {
+    normalStarts,
     frames:
       ls + Math.max(last.hit, atkSpdAdjust(last.frames, lastSpeed)) + lastLag,
     framesInto: {
@@ -327,7 +340,6 @@ export const kit = defineKit({
         }
         const w = windupFrames(ctx, previous, prev, cur)
         ctx.frameTrace?.windups.push({ at: 0, frames: -w })
-        const burst = inBurst(ctx, s)
         const hitAt = CA_HITMARKS[cur] - w
         const path =
           cur === SAICHI
@@ -338,7 +350,8 @@ export const kit = defineKit({
         ctx.hit(hitAt, {
           path,
           tag: 'charged',
-          element: burst ? 'geo' : 'physical',
+          element: 'physical',
+          convert: oniKing(s),
           applies: true,
           icd: 'normal',
           blunt: true,
@@ -354,18 +367,6 @@ export const kit = defineKit({
               : cur === FINAL
                 ? 'Arataki Kesagiri Final Slash'
                 : 'Arataki Kesagiri Combo Slash',
-          ...(burst
-            ? {
-                statSnapshots: [
-                  {
-                    stat: 'atk' as const,
-                    path: ['display', 'burst', 'defConv'],
-                    t: s.burstSnapshotAt,
-                    onField: 'AratakiItto' as const,
-                  },
-                ],
-              }
-            : {}),
         })
         // the combo slashes' hitlag falls with the stacks consumed so far in the chain
         const lag =
@@ -390,15 +391,11 @@ export const kit = defineKit({
           animationPause: lag,
           label: 'Melee hitlag',
         })
-        // A1: each combo slash adds 10% ATK SPD (3 at most) to what follows it in the chain; gcsim
-        // reads the ATK SPD as the slash starts, so it counts only from a Charged Attack state.
-        // The burst's +10% counts from a normal attack state
+        // A1: each combo slash speeds up what follows it in the chain by 10% (30% at most), not the
+        // one out of a Normal Attack. No other ATK SPD does: it is for Normal Attacks
         if (cur === SAICHI) s.a1Stacks = 0
         else if (cur !== FINAL) s.a1Stacks = Math.min(3, s.a1Stacks + 1)
-        const speed =
-          ctx.attackSpeed +
-          (previous?.kind === 'charged' ? 0.1 * s.a1Stacks : 0) +
-          (previous?.kind === 'normal' && burst ? 0.1 : 0)
+        const speed = previous?.kind === 'charged' ? 0.1 * s.a1Stacks : 0
         // (nothing follows before the hit, gcsim's CanQueueAfter, however fast the slash)
         const finish = (result: ActionResult) =>
           withHitlag(
@@ -406,12 +403,13 @@ export const kit = defineKit({
               ...result,
               framesInto: {
                 ...Object.fromEntries(
-                  Object.entries(result.framesInto ?? {}).map(
-                    ([kind, frames]) => [
-                      kind,
-                      Math.max(hitAt, atkSpdAdjust(frames!, speed)),
-                    ]
-                  )
+                  Object.entries({
+                    walk: result.frames,
+                    ...result.framesInto,
+                  }).map(([kind, frames]) => [
+                    kind,
+                    Math.max(hitAt, atkSpdAdjust(frames, speed)),
+                  ])
                 ),
                 // a wait queues at the hit (CanQueueAfter, not sped up), before its hitlag
                 wait: hitAt,
@@ -508,14 +506,7 @@ export const kit = defineKit({
               }
             : {}),
         })
-        ctx.hit(18, {
-          path: ['_marker', 'hitlag'],
-          tag: 'other',
-          element: 'physical',
-          animationPause: 0,
-          enemyAnimationPause: 2,
-          label: 'Ushi enemy hitlag (deployable)',
-        })
+        enemyHitlag(ctx, 18, 2)
         ctx.at(18, (c2) => {
           addStacks(s, 1)
           if (s.ushiEnd > c2.now) addStacks(s, 1)
@@ -604,7 +595,8 @@ export const kit = defineKit({
         ctx.hit(37, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: inBurst(ctx, s, 37) ? 'geo' : 'physical',
+          element: 'physical',
+          convert: oniKing(s),
           applies: true,
           poiseDamage: 150,
           label: 'Low Plunge',

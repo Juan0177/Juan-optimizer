@@ -1,6 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimBuffWindow, SimHit } from './types'
 
+/** The same buff: its owner and path */
+export const sameRef = (
+  a: { owner: string; path: string[] },
+  b: { owner: string; path: string[] }
+) => a.owner === b.owner && a.path.join('.') === b.path.join('.')
+
 /** A buff's state from its windows on at a moment ('' when none is) */
 export function windowsValue(path: string[], on: SimBuffWindow[]) {
   if (!on.length) return ''

@@ -2,6 +2,7 @@ import { allStats } from '@genshin-optimizer/gi/stats'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   layered,
@@ -53,6 +54,7 @@ const mikaNormals: NormalHit[] = [
     toNormal: 71,
     toCharged: 71,
     toAbil: 30,
+    into: { walk: 63 },
     frames: 71,
   },
 ]
@@ -175,6 +177,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charge Attack',
         })
+        enemyHitlag(ctx, 26)
         return {
           frames: 66,
           framesInto: {
@@ -205,12 +208,13 @@ export const kit = defineKit({
               ['Mika', 'a1DetectorStacks'],
               '1',
               15,
-              12 + SOULWIND - 15
+              12 + SOULWIND - 15,
+              { hitlag: 'recipient' }
             )
           return {
             cooldown: { key: 'skill', frames: 900, delay: 12 },
             frames: 46,
-            framesInto: { normal: 38, burst: 37, dash: 30, jump: 30 },
+            framesInto: { normal: 38, burst: 37, dash: 30, jump: 30, walk: 30 },
           }
         }
         // Flowfrost Arrow: hit 17 frames in, 1 frame of travel; Soulwind starts 16 frames in
@@ -243,7 +247,7 @@ export const kit = defineKit({
           {
             cooldown: { key: 'skill', frames: 900, delay: 16 },
             frames: 39,
-            framesInto: { dash: 34, jump: 35, swap: 37, wait: 19 },
+            framesInto: { dash: 34, jump: 35, swap: 37, wait: 19, walk: 19 },
           },
           { hitmarks: [18], hitlag: [4] }
         )

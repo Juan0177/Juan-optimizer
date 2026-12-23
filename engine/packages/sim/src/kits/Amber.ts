@@ -55,13 +55,16 @@ const amberNormals: NormalHit[] = [
   },
 ]
 
-/** Fiery Rain's 18 arrows: 72 + the spawn offsets (5 every 0.4 s, 3 every 0.6 s, 10 every 0.2 s) */
+/**
+ * Fiery Rain's 18 arrows, from 60 frames in: 5 every 0.4 s, 3 every 0.6 s, 10 every 0.2 s (the first
+ * lands at 72 in gcsim's count sheet; its kit adds the intervals to that)
+ */
 const fieryRainArrows = [
   ...[24, 48, 72, 96, 120],
   ...[36, 72, 108],
   ...[12, 24, 36, 48, 60, 72, 84, 96, 108, 120],
 ]
-  .map((t) => 72 + t)
+  .map((t) => 60 + t)
   .sort((a, b) => a - b)
 
 interface AmberState {
@@ -150,6 +153,8 @@ export const kit = defineKit({
         // expires (484 frames), 1 frame later
         ctx.hit(530 + hold, {
           path: ['skill', 'dmg'],
+          blunt: true,
+          poiseDamage: 260,
           tag: 'skill',
           element: 'pyro',
           applies: true,
@@ -201,7 +206,7 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 720, delay: 56 },
           frames: 111,
-          framesInto: { dash: 57, jump: 58, swap: 60 },
+          framesInto: { dash: 57, jump: 58, swap: 60, walk: 62 },
         }
       }
       case 'plunge':

@@ -232,11 +232,7 @@ it('keeps Mona’s phantom and Oz attacks on their captured ATK context', () => 
   )
   expect(mona.length).toBeGreaterThan(0)
   expect(
-    mona.every((h) =>
-      h.statSnapshots?.some(
-        (s) => s.stat === 'atk' && s.t === 0 && s.onField === 'Mona'
-      )
-    )
+    mona.every((h) => h.snapshotT === 0 && h.snapshotOnField === 'Mona')
   ).toBe(true)
   const oz = sim.hits.filter((h) => h.label === 'Oz')
   expect(oz.length).toBeGreaterThan(0)

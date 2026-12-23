@@ -55,6 +55,7 @@ const A1_REACTIONS = [
   'quicken',
   'aggravate',
   'electroSwirl',
+  'hyperbloom',
 ]
 
 /** The Connector's Energy to the active character a tick, by Burst talent level (gcsim's) */
@@ -77,10 +78,9 @@ export const kit = defineKit({
   // cuts the Skill's cooldown by 1 s (3 s ICD)
   onHit(ctx, s: DoriState, hit) {
     const proc =
-      (hit.path[0] === '_reaction' &&
-        (A1_REACTIONS.includes(hit.path[1]) ||
-          (hit.path[1] === 'crystallize' && hit.element === 'electro'))) ||
-      (hit.path[0] === 'reaction' && hit.path[1] === 'hyperbloom')
+      hit.path[0] === '_reaction' &&
+      (A1_REACTIONS.includes(hit.path[1]) ||
+        (hit.path[1] === 'crystallize' && hit.element === 'electro'))
     if (!proc || hit.characterKey !== hit.onField || hit.t > s.jinniUntil)
       return
     // (the ICD is active on its expiry frame)
@@ -90,7 +90,6 @@ export const kit = defineKit({
   },
   act(ctx, s: DoriState, action, previous) {
     const c = ctx.constellation('Dori')
-    const infused = (t: number) => t < s.infusedUntil
     switch (action.kind) {
       case 'normal':
         return normalString(
@@ -101,7 +100,7 @@ export const kit = defineKit({
               // the 2-hit's instances are sheet nodes 1 and 2; the 3-hit is node 3
               path: ['normal', i === 0 ? '0' : i === 1 ? `${j + 1}` : '3'],
               tag: 'normal',
-              element: infused(ctx.now + d) ? 'electro' : 'physical',
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
@@ -109,9 +108,8 @@ export const kit = defineKit({
             // C6: an infused normal hit heals the party for 4% of her Max HP (0.1 s ICD, gcsim)
             if (ctx.constellation('Dori') >= 6)
               ctx.at(d, (c) => {
-                if (!infused(c.now)) return
                 const f = c.characterFrame('Dori')
-                if (f < s.c6HealIcd) return
+                if (f >= s.infusedUntil || f < s.c6HealIcd) return
                 s.c6HealIcd = f + 6
                 c.hit(0, {
                   path: ['_heal', 'constellation6', 'heal'],
@@ -151,8 +149,11 @@ export const kit = defineKit({
           })
         // C6: normal attacks and plunges are Electro for 3 s after the skill
         if (c >= 6) {
-          s.infusedUntil = ctx.now + 228
-          ctx.buff('Dori', ['Dori', 'c6AfterSkill'], 'on', 0, 228)
+          s.infusedUntil = ctx.characterFrame('Dori') + 228
+          ctx.infuse('electro', 0, 228, 'Dori', 'self')
+          ctx.buff('Dori', ['Dori', 'c6AfterSkill'], 'on', 0, 228, {
+            hitlag: 'recipient',
+          })
         }
         return {
           cooldown: { key: 'skill', frames: 540, delay: 16 },
@@ -231,7 +232,7 @@ export const kit = defineKit({
         ctx.hit(38, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: infused(ctx.now + 38) ? 'electro' : 'physical',
+          element: 'physical',
           applies: true,
           icd: 'none',
           label: 'Low Plunge',

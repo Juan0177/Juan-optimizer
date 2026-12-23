@@ -22,8 +22,9 @@ import type { SimHit } from './types'
  * - Stellar reactions (Sandrone, Odette or the Cryo Traveler in the party): Stellar-Conduct (instead
  *   of Superconduct, the Polestar Field and its stacks) and Stellar Swirl (Anemo on Cryo: a hit,
  *   stacks and the vortex's detonation).
- * One enemy, no positions: every Electro or Pyro hit that applies reaches the dendro cores, and the
- * party stands in the Polestar Field. Not modelled: crystallize shards (shields), poise.
+ * One enemy, no positions: an Electro or Pyro hit that applies reaches the dendro cores its area
+ * covers (`coreReach`), and the party stands in the Polestar Field. Not modelled: crystallize
+ * shards (shields), poise.
  */
 
 export type Mod =
@@ -108,8 +109,9 @@ export const vortexInitStacks: Partial<Record<CharacterKey, number>> = {
  * Marker hits (no damage) the kits can react to in `onHit`: path ['_reaction', <reaction>], the
  * trigger as `characterKey`, at the reaction's frame. Reactions: vaporize, melt, aggravate, spread,
  * overloaded, superconduct, electroCharged, lunarCharged, frozen, shattered, quicken, burning,
- * bloom, lunarBloom, crystallize, lunarCrystallize, moondriftHarmony, moondrift, stellarConduct,
- * stellarSwirl, and <element>Swirl (pyroSwirl, hydroSwirl, electroSwirl, cryoSwirl).
+ * bloom, lunarBloom, hyperbloom, burgeon (as the core is hit), crystallize, lunarCrystallize,
+ * moondriftHarmony, moondrift, stellarConduct, stellarSwirl, and <element>Swirl (pyroSwirl,
+ * hydroSwirl, electroSwirl, cryoSwirl).
  */
 export const reactionMark = (reaction: string) => ['_reaction', reaction]
 

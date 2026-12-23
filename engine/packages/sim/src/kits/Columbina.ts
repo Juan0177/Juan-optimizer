@@ -1,16 +1,12 @@
 import type { RotationAction } from '../parse'
-import type {
-  ActionResult,
-  NormalStateStart,
-  SimContext,
-  SimHit,
-} from '../types'
+import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
-  atkSpdAdjust,
   flatEnergy,
   KQMSIM,
   type NormalHit,
+  normalString,
+  renewedBuff,
   shieldMarker,
   turretParticles,
   turretReady,
@@ -146,10 +142,6 @@ interface ColumbinaState {
   moonCount: number
   moonTimerEnd: number
   moonIcd: number
-  /** Her last action, while she stays on the field, and when its animation ends (gcsim's
-   * windups) */
-  lastKind?: string
-  lastEnd: number
 }
 
 const total = (s: ColumbinaState) => s.gravity[0] + s.gravity[1] + s.gravity[2]
@@ -272,48 +264,25 @@ function gravityTick(ctx: SimContext, s: ColumbinaState, clear: boolean) {
  * Columbina's normal string (gcsim attack.go): an N1 that restarts the string straight out of a
  * normal or charged attack has a 2-frame windup on its hitmark and cancels
  */
-function columbinaString(ctx: SimContext, count: number, fromAttack: boolean) {
-  const n = Math.max(1, count)
-  const first = ctx.normalSequence(columbinaNormals.length, n)
-  const normalStarts: NormalStateStart[] = []
-  let start = 0
-  let into: Record<string, number> = {}
-  let frames = 0
-  for (let step = 0; step < n; step++) {
-    const i = (first + step) % columbinaNormals.length
-    const h = columbinaNormals[i]
-    const windup = i === 0 && (step > 0 || fromAttack) ? 2 : 0
-    if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
-    normalStarts.push({ offset: start, index: i })
-    ctx.hit(start + h.hitmarks[0] + windup, {
-      path: ['normal', `${i}`],
-      tag: 'normal',
-      element: 'hydro',
-      applies: true,
-      icd: 'normal',
-      label: `N${i + 1}`,
+const columbinaString = (ctx: SimContext, count: number, fromAttack: boolean) =>
+  normalString(
+    columbinaNormals,
+    count,
+    (i, d) =>
+      ctx.hit(d, {
+        path: ['normal', `${i}`],
+        tag: 'normal',
+        element: 'hydro',
+        applies: true,
+        icd: 'normal',
+        label: `N${i + 1}`,
+      }),
+    ctx,
+    (hit, i, step) => ({
+      ...hit,
+      windup: i === 0 && (step > 0 || fromAttack) ? 2 : 0,
     })
-    const speed = ctx.normalAttackSpeed(step > 0)
-    const adj = (f: number) =>
-      Math.max(h.toAbil, atkSpdAdjust(f, speed)) + windup
-    if (step < n - 1) {
-      start += adj(h.toNormal)
-      continue
-    }
-    frames = start + adj(h.frames)
-    into = {
-      normal: start + adj(h.toNormal),
-      charged: start + adj(h.toCharged),
-      skill: start + adj(h.toAbil),
-      burst: start + adj(h.toAbil),
-      dash: start + adj(h.toAbil),
-      jump: start + adj(h.toAbil),
-      swap: start + adj(h.toAbil),
-      wait: start + adj(h.toAbil),
-    }
-  }
-  return { normalStarts, frames, framesInto: into }
-}
+  )
 
 function columbinaAct(
   ctx: SimContext,
@@ -323,9 +292,7 @@ function columbinaAct(
 ): ActionResult {
   const now = ctx.now
   const c = ctx.constellation('Columbina')
-  // gcsim's windups depend on her current state: her own normal or charged attack whose
-  // animation is still running (not after a swap, nor once it has ended)
-  const prevKind = ctx.now < s.lastEnd ? s.lastKind : undefined
+  const prevKind = previous?.kind
   switch (action.kind) {
     case 'normal':
       return columbinaString(
@@ -382,6 +349,7 @@ function columbinaAct(
           dash: 57,
           jump: 57,
           swap: 57,
+          walk: 99,
         },
       }
     }
@@ -463,7 +431,15 @@ function columbinaAct(
       // the Lunar Domain: Lunar DMG bonus for party members inside it (assumed: always)
       s.domainStart = now + 86
       s.domainEnd = now + 86 + 1200 + 72
-      ctx.buff('Columbina', ['Columbina', 'burstDomain'], 'on', 86, 1200 + 72)
+      renewedBuff(
+        ctx,
+        'Columbina',
+        ['Columbina', 'burstDomain'],
+        'on',
+        [86, 86 + 1200],
+        72,
+        'recipient'
+      )
       return {
         cooldown: { key: 'burst', frames: 900 },
         frames: 131,
@@ -521,7 +497,6 @@ export const kit = defineKit({
     moonCount: 0,
     moonTimerEnd: -1,
     moonIcd: -1,
-    lastEnd: -1,
   }),
   // With Verdant or Moonridge Dew her charged attack is Moondew Cleanse (frames of its own)
   variant(ctx, _s: ColumbinaState, action) {
@@ -531,15 +506,7 @@ export const kit = defineKit({
   },
   staminaCost: (ctx, _s: ColumbinaState, action) =>
     action.kind === 'charged' && ctx.dew > 0 ? 0 : undefined,
-  act(ctx, s: ColumbinaState, action, previous) {
-    const r = columbinaAct(ctx, s, action, previous)
-    s.lastKind = action.kind
-    s.lastEnd = ctx.now + r.frames
-    return r
-  },
-  onSwapOut(_ctx, s: ColumbinaState) {
-    s.lastKind = undefined
-  },
+  act: columbinaAct,
   onHit(ctx, s: ColumbinaState, hit) {
     const c = ctx.constellation('Columbina')
     const type = lunarType(hit)

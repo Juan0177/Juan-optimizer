@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import type { CoreReach } from './coreReach'
 import { icdTracker } from './reactionIcd'
 import type { Attack, Mod, ReactionOptions } from './reactionTables'
 import {
@@ -20,6 +21,8 @@ export interface Core {
   owner: CharacterKey
   born: number
   alive: boolean
+  /** The largest `coreReach` of the attacks that have missed it, by their side */
+  missedBy: Record<CoreReach['side'], number>
 }
 
 export function createReactionCore({

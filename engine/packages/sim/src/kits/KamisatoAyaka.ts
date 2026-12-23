@@ -39,7 +39,7 @@ const ayakaNormals: NormalHit[] = [
   },
   {
     hitmarks: [27],
-    hitlag: [0],
+    hitlag: [4],
     toNormal: 66,
     toCharged: 66,
     toAbil: 27,
@@ -68,6 +68,7 @@ export const kit = defineKit({
   // Her alternate sprint starts at 10
   staminaCost: (_ctx, _s: AyakaState, action) =>
     action.kind === 'dash' ? 10 : undefined,
+  freeDash: () => true,
   act(ctx, _s: AyakaState, action, previous) {
     switch (action.kind) {
       case 'normal':
@@ -215,7 +216,7 @@ export const kit = defineKit({
         })
         // Her Normal, Charged and Plunging Attacks are Cryo for 5 s on her clock (gcsim's
         // hitlag-extended weapon infusion)
-        ctx.infuse('cryo', 20, 300, 'KamisatoAyaka')
+        ctx.infuse('cryo', 20, 300, 'KamisatoAyaka', 'self')
         ctx.buff(
           'KamisatoAyaka',
           ['KamisatoAyaka', 'afterSprint'],

@@ -1,12 +1,12 @@
-import type { HitElement, SimContext } from '../types'
+import type { ActionResult, HitElement, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
+  ledString,
   type NormalHit,
   normalString,
   shieldMarker,
   templateJump,
-  withHitlag,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/lanyan, main as of 2026-11-10. */
@@ -27,6 +27,8 @@ const lanyanNormals: NormalHit[] = [
     toNormal: 46,
     toCharged: 30,
     toAbil: 37,
+    // (gcsim leaves N2 before its 2nd hit)
+    into: { wait: 30 },
     frames: 46,
   },
   {
@@ -36,6 +38,7 @@ const lanyanNormals: NormalHit[] = [
     toNormal: 53,
     toCharged: 37,
     toAbil: 21,
+    into: { walk: 47 },
     frames: 53,
   },
   {
@@ -50,9 +53,6 @@ const lanyanNormals: NormalHit[] = [
 
 /** Our sheet's node for each hit of each string step (N2 is 2.1 and 2.2, N3 is 3.1 and 3.2) */
 const lanyanNodes = [[0], [1, 2], [3, 4], [5]]
-
-/** gcsim's N2 CanQueueAfter (a written wait starts there, before its 2nd hit's 37) */
-const n2QueueAfter = 30
 
 /** Swallow-Wisp Pinion Dance: the Detect hits at 7 frames; the leap back lasts 66 frames */
 const detectHitmark = 7
@@ -96,7 +96,7 @@ interface LanYanState {
  * element (A1), a 50% ring of that element with each (their own ICD). C1: with an absorbed element
  * another set of rings is thrown. Each ring hit pauses Lan Yan by the default defense halt (3.6).
  */
-function feathermoonRings(ctx: SimContext, s: LanYanState) {
+function feathermoonRings(ctx: SimContext, s: LanYanState): ActionResult {
   s.leapEnd = undefined
   s.leapOn = false
   s.leapGen++
@@ -127,6 +127,7 @@ function feathermoonRings(ctx: SimContext, s: LanYanState) {
         tag: 'other',
         element: 'physical',
         animationPause: 4,
+        extendsAction: true,
         label: 'Feathermoon Ring hitlag',
       })
     }
@@ -168,34 +169,27 @@ export const kit = defineKit({
   act(ctx, s: LanYanState, action, previous) {
     switch (action.kind) {
       case 'normal': {
+        const count = action.count ?? 1
+        const string = (c: SimContext, n: number) =>
+          normalString(
+            lanyanNormals,
+            n,
+            (i, d, j) =>
+              c.hit(d, {
+                path: ['normal', `${lanyanNodes[i][j]}`],
+                tag: 'normal',
+                element: 'anemo',
+                applies: true,
+                durability: 25,
+                icd: 'normal',
+                label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
+              }),
+            c
+          )
         // During the Leap Back a Normal Attack press throws the Feathermoon Rings instead
-        if (s.leapEnd !== undefined && ctx.now < s.leapEnd)
-          return feathermoonRings(ctx, s)
-        const result = normalString(
-          lanyanNormals,
-          action.count ?? 1,
-          (i, d, j) =>
-            ctx.hit(d, {
-              path: ['normal', `${lanyanNodes[i][j]}`],
-              tag: 'normal',
-              element: 'anemo',
-              applies: true,
-              durability: 25,
-              icd: 'normal',
-              label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
-            }),
-          ctx
-        )
-        // A written wait after N2 starts at its CanQueueAfter (30), not its 2nd hit
-        const last = result.normalStarts?.at(-1)
-        if (last?.index === 1 && result.framesInto)
-          result.framesInto.wait =
-            last.offset +
-            withHitlag(
-              { frames: n2QueueAfter, framesInto: { wait: n2QueueAfter } },
-              lanyanNormals[1]
-            ).framesInto!.wait!
-        return result
+        return s.leapEnd !== undefined && ctx.now < s.leapEnd
+          ? ledString(ctx, feathermoonRings(ctx, s), count, string)
+          : string(ctx, count)
       }
       case 'charged':
         for (const hitmark of [42, 49, 56])
@@ -210,7 +204,14 @@ export const kit = defineKit({
           })
         return {
           frames: 70,
-          framesInto: { normal: 41, skill: 44, burst: 44, dash: 59, swap: 45 },
+          framesInto: {
+            normal: 41,
+            skill: 44,
+            burst: 44,
+            dash: 59,
+            swap: 45,
+            walk: 59,
+          },
         }
       case 'skill': {
         // Pressed again during the Leap Back: Feathermoon Rings (no cooldown)
@@ -264,7 +265,9 @@ export const kit = defineKit({
           })
         // C4: party Elemental Mastery for 12 s
         if (ctx.constellation('LanYan') >= 4)
-          ctx.buff('LanYan', ['LanYan', 'c4AfterBurst'], 'on', 0, 12 * 60)
+          ctx.buff('LanYan', ['LanYan', 'c4AfterBurst'], 'on', 0, 12 * 60, {
+            hitlag: 'recipient',
+          })
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 100,

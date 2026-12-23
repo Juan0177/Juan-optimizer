@@ -78,6 +78,13 @@ const play = (
       .map((w) => ({ recipient: w.recipient, frames: w.end - w.start })),
     starts: windows.filter((w) => w.end > w.start).map((w) => w.start),
     arrivals,
+    returns: sim.actions
+      .filter(
+        (a, i) =>
+          a.characterKey === 'Sucrose' &&
+          sim.actions[i - 1]?.characterKey === 'Xiangling'
+      )
+      .map((a) => a.start),
   }
 }
 
@@ -111,27 +118,44 @@ describe('Thrilling Tales of Dragon Slayers', () => {
     ])
   })
 
-  it('uses the holder’s clock at the cooldown boundary', () => {
-    // Hold the swap frames fixed and freeze only one character’s clock.
-    const loop = (wait = '') =>
-      `Sucrose E -> Xiangling E ${wait} -> Sucrose E -> Xiangling E`
-    const [first, second] = play(loop()).arrivals
-    const untilReady = 1200 - (second - first)
-    for (const [elapsed, expectCount] of [
-      [1199, 1],
-      [1200, 2],
-      [1218, 2],
-    ]) {
-      const result = play(loop(`W${untilReady + elapsed - 1200}f`))
-      expect(result.arrivals[1] - result.arrivals[0]).toBe(elapsed)
-      expect(result.on).toHaveLength(expectCount)
-    }
-    const short = loop(`W${untilReady + 18}f`)
-    expect(play(short, { Sucrose: 24 }).on).toHaveLength(1)
-    expect(play(short, { Xiangling: 24 }).on).toHaveLength(2)
-    expect(play(loop(`W${untilReady + 24}f`), { Sucrose: 24 }).on).toHaveLength(
-      2
+  /**
+   * Sucrose takes the field again `back` frames after her first swap-out and leaves it `leave`
+   * frames after it: how often it played
+   */
+  const again = (
+    back: number,
+    leave: number,
+    pauses?: Parameters<typeof play>[1]
+  ) => {
+    const loop = (away: number, stay: number) =>
+      play(
+        `Sucrose E -> Xiangling E W${away}f -> Sucrose E W${stay}f -> Xiangling E W1`,
+        pauses
+      )
+    const first = loop(100, 100)
+    const from = (t: number) => t - first.arrivals[0]
+    const result = loop(
+      100 + back - from(first.returns[0]),
+      100 + leave - back - (first.arrivals[1] - first.returns[0])
     )
+    expect(result.returns[0] - result.arrivals[0]).toBe(back)
+    expect(result.arrivals[1] - result.arrivals[0]).toBe(leave)
+    return result.on.length
+  }
+
+  it('arms again as the wielder takes the field after 20 s, or 1 s after them while they stay on it', () => {
+    expect(again(1120, 1220)).toBe(1)
+    expect(again(1188, 1260)).toBe(1)
+    expect(again(1189, 1261)).toBe(2)
+    expect(again(1150, 1261)).toBe(2)
+    expect(again(1210, 1290)).toBe(2)
+  })
+
+  it('counts the cooldown on the holder’s clock', () => {
+    // (a pause of her own holds it up while she is on the field; the others' never do)
+    expect(again(1180, 1284, { Sucrose: 24 })).toBe(1)
+    expect(again(1180, 1285, { Sucrose: 24 })).toBe(2)
+    expect(again(1189, 1261, { Xiangling: 24 })).toBe(2)
   })
 })
 

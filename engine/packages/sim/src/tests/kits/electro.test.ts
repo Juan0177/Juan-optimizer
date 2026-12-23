@@ -33,11 +33,12 @@ describe('Clorinde kit', () => {
   }
 
   it('runs Night Vigil on her clock: Surging Blade’s hitlag extends it (gcsim’s hitlag status)', () => {
-    // E at 0: 6 + 450 frames, and the shot's Surging Blade pauses her for 4 (at 81): until 460
-    const inVigil = playOnce('Clorinde E N1 W415f E W1')
-    expect(inVigil.actions[2].start).toBe(458)
+    // E at 0: 6 + 450 frames, and the shot's Surging Blade pauses her for 4 (at 81, in the written
+    // wait, which it does not lengthen): until 460
+    const inVigil = playOnce('Clorinde E N1 W420f E W1')
+    expect(inVigil.actions[2].start).toBe(459)
     expect(inVigil.actions[2].variant?.key).toBe('nightVigil')
-    const after = playOnce('Clorinde E N1 W419f E W1')
+    const after = playOnce('Clorinde E N1 W422f E W1')
     expect(after.actions[2].variant?.key).toBeUndefined()
   })
   it('marks Impale the Night’s heal as clearing the whole Bond of Life', () => {
@@ -407,6 +408,23 @@ describe("Fischl's E[recast]: the Oz out called back, not a new summon", () => {
     expect(sim.notes.join(' ')).toMatch(/no Oz out summons him/)
   })
 
+  it('waits for a new summon at most 2 s away, rather than recall an Oz about to leave', () => {
+    // (the first summon at 0 is ready again at 1518; the Burst's Oz, out for 12 s, is gone by then)
+    const at = (wait: number) =>
+      run(
+        `Fischl E -> Yoimiya W10 -> Fischl Q -> Yoimiya W${wait}f -> Fischl E W1`
+      )
+    const base = at(300).skill!.start - 300
+    const late = at(1518 - 120 - base)
+    expect(late.skill?.start).toBeGreaterThanOrEqual(1518)
+    expect(late.skill?.variant).toBeUndefined()
+    expect(summons(late.sim)).toBe(2)
+    const early = at(1518 - 400 - base)
+    expect(early.skill?.start).toBe(1518 - 400)
+    expect(early.skill?.variant?.key).toBe('recast')
+    expect(summons(early.sim)).toBe(1)
+  })
+
   it('still recalls on its own while the skill is on cooldown (unchanged)', () => {
     const { sim, skill } = run('Fischl E -> Yoimiya N3 -> Fischl E W1')
     expect(skill?.variant?.key).toBe('recast')
@@ -599,15 +617,26 @@ describe('Kujou Sara', () => {
 
 describe('Raiden Shogun', () => {
   const level9 = { auto: 8, skill: 8, burst: 8 }
-  const resolveAt = (text: string, members: CharacterKey[], cons: Cons = {}) =>
-    play(text, members, {
+  const resolveAt = (
+    text: string,
+    members: CharacterKey[],
+    cons: Cons = {}
+  ) => {
+    const sim = play(text, members, {
       cons,
       talents: Object.fromEntries(members.map((k) => [k, level9])),
     })
-      .buffWindows.filter(
-        (w) => w.path.join('.') === 'RaidenShogun.burstResolve'
+    const windows = sim.buffWindows.filter(
+      (w) => w.path.join('.') === 'RaidenShogun.burstResolve'
+    )
+    // (two Bursts with the same Resolve are one window)
+    return sim.hits
+      .filter((h) => h.path.join('.') === 'burst.dmg')
+      .filter((h) => h.characterKey === 'RaidenShogun')
+      .map((h) =>
+        Number(windows.find((w) => w.start <= h.t && h.t < w.end)?.value)
       )
-      .map((w) => Number(w.value))
+  }
 
   it('A1: a teammate’s Skill particles give 2 Resolve, kept to a tenth (Bennett’s Burst 60 × 0.19 = 11.4)', () => {
     expect(
@@ -647,7 +676,7 @@ describe('Raiden Shogun', () => {
       expect(Math.abs(c0[i]! - kqmsim)).toBeLessThanOrEqual(2)
     )
     // (C1's ×1.8 and ×1.2 reach the cap from the three Bursts)
-    expect(at(2)).toEqual([60])
+    expect(at(2)).toEqual([60, 60, 60, 60])
   })
 })
 
@@ -672,39 +701,40 @@ describe('Razor', () => {
 
   it('applies Razor’s burst speed to normals without requiring Dahlia', () => {
     const sim = run('Razor Q N4 N4 W1')
-    expect(sim.actions.filter((a) => a.text === 'N4')[0].frames).toBe(198)
+    expect(sim.actions.filter((a) => a.text === 'N4')[0].frames).toBe(225)
   })
 
   it('uses Dahlia’s normal-state-only speed after the first normal, including inside grouped strings', () => {
     const sim = run('Dahlia Q -> Razor Q N4 N4 W1')
     const actions = sim.actions.filter((a) => a.text === 'N4')
-    // W1 queues at N4's hitmark, before that hit's four-frame pause.
-    expect(actions.map((a) => a.frames)).toEqual([179, 133])
+    // W1 queues at N4's hitmark, before that hit's 13-frame pause.
+    expect(actions.map((a) => a.frames)).toEqual([206, 151])
     const first = actions[0].start
     expect(
       sim.hits
         .filter((h) => h.characterKey === 'Razor' && h.tag === 'normal')
         .slice(0, 4)
         .map((h) => h.t - first)
-    ).toEqual([25, 54, 77, 137])
+    ).toEqual([25, 60, 89, 155])
   })
 
   it('scales Dahlia A4 from evaluated HP and adds C6 separately', () => {
     const text = 'Dahlia Q -> Razor Q N4 N4 W1'
     expect(
       run(text, 20000, 0).actions.filter((a) => a.text === 'N4')[0].frames
-    ).toBe(189)
+    ).toBe(216)
     expect(
       run(text, 20000, 6).actions.filter((a) => a.text === 'N4')[0].frames
-    ).toBe(179)
+    ).toBe(206)
     expect(
       run(text, 80000, 6).actions.filter((a) => a.text === 'N4')[0].frames
-    ).toBe(179)
+    ).toBe(206)
   })
 
   it('expires Dahlia’s speed and Razor’s stance before later unbuffed normals', () => {
     const sim = run('Dahlia Q -> Razor Q W17 N4 N4 W1')
-    expect(sim.actions.filter((a) => a.text === 'N4')[0].frames).toBe(257)
+    // (KQM's counts with hitlag: 54 + 43 + 57 + 129 = 283)
+    expect(sim.actions.filter((a) => a.text === 'N4')[0].frames).toBe(284)
   })
 
   it('keeps the C6 discharge cooldown on Razor’s paused character clock', () => {

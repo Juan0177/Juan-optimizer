@@ -1,6 +1,13 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, type NormalHit, normalString } from './common'
+import {
+  enemyHitlag,
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  renewedBuff,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/traveler/geo/lumine (Lumine's female frames), main as of 2026-11-10. */
 
@@ -88,6 +95,7 @@ function explode(ctx: SimContext, stone: Stone) {
     icd: 'skill',
     label: 'Rockcore Meltdown (C2)',
   })
+  enemyHitlag(ctx, 0, 7)
 }
 
 /** Foreign Adamantine: a Geo construct (or a shield) appears: one stack, once per second */
@@ -184,6 +192,7 @@ export const kit = defineKit({
           snapshotDelay: 24,
           label: hold ? 'Starfell Sword (hold)' : 'Starfell Sword',
         })
+        enemyHitlag(ctx, hitmark, 7)
         const life = 30 * 60 + (c >= 6 ? 600 : 0)
         ctx.at(hitmark, (c2) => {
           // At most 3 limited Geo constructs stand at once (gcsim's construct handler): a new
@@ -242,12 +251,14 @@ export const kit = defineKit({
         // CRIT Rate for 2 s, while the walls stand (15 ticks, 20 at C6; gcsim's c1)
         if (c >= 1) {
           const lastTick = 35 + 60 * (wall / 60 - 1)
-          ctx.buff(
+          renewedBuff(
+            ctx,
             'TravelerGeo',
             ['TravelerGeo', 'geoC1BurstArea'],
             'on',
-            95,
-            lastTick + 120 - 95
+            [95, lastTick],
+            120,
+            'recipient'
           )
         }
         ctx.note(

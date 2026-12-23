@@ -283,6 +283,7 @@ function skirkString(
         : 0
     if (remove) ctx.frameTrace?.windups.push({ at: start, frames: -remove })
     normalStarts.push({ offset: start, index: i })
+    ctx.queueFrom(start)
     const hit = table[i]
     const hitShift = flash ? remove : 0
     const hitmarks = hit.hitmarks.map((h) => h - hitShift)
@@ -309,7 +310,8 @@ function skirkString(
       pause += hit.hitlag?.[j] ?? 0
     })
     const speed = ctx.normalAttackSpeed?.(step > 0) ?? ctx.attackSpeed
-    const adj = (f: number) => Math.max(0, atkSpdAdjust(f, speed) - remove)
+    const adj = (f: number) =>
+      Math.max(hit.toAbil, atkSpdAdjust(f, speed)) - remove
     last = withHitlag(
       {
         frames: adj(hit.frames),
@@ -463,6 +465,7 @@ export const kit = defineKit({
               dash: 27,
               jump: 28,
               swap: 42,
+              walk: 52,
             },
           }
         }

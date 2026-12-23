@@ -4,11 +4,15 @@ import type { RotationAction } from '../parse'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
+  inStance,
+  joined,
   type NormalHit,
   normalString,
   particleMarker,
+  pressFrames,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xilonen, main as of 2026-11-10. */
@@ -96,6 +100,7 @@ const NIGHTSOUL_MOVES: Partial<Record<RotationAction['kind'], string>> = {
   plunge: 'High Plunge (Nightsoul)',
 }
 
+/** Nightsoul's Blessing, on Xilonen's clock (hitlag holds it) */
 interface Nightsoul {
   /** Points at frame `at` */
   points: number
@@ -105,26 +110,27 @@ interface Nightsoul {
 }
 
 interface XilonenState {
+  /** (these times are frames of her clock) */
   ns?: Nightsoul
-  /** Nightsoul's planned end (frame), for the skill's cooldown check */
-  planEnd: number
-  /** The last Geo Sampler RES-shred application (frame) and the frame its window is on until */
-  shredTick: number
-  shredCover: number
-  /** A4's 14 s ICD ends (frame) */
+  /** When this Nightsoul began */
+  entered: number
+  /** Her Normal or Plunging Attack's state ends */
+  attackUntil: number
+  /** A4's 14 s ICD ends */
   a4Until: number
   /** Bumped whenever the plan changes or Nightsoul ends: stale end timers do nothing */
   nsGen: number
-  /** Identifies one Nightsoul (its buff pulses stop when it ends) */
-  entry: number
-  /** C6's pause ICD ends (frame) */
+  /** C6's pause ICD ends */
   c6Until: number
-  /** C6's 5 s window ends (frame): Nightsoul points are not spent in it */
+  /** C6's 5 s window ends: Nightsoul points are not spent in it */
   c6End: number
   /** C6's +300% DEF window is on (it also ends with Nightsoul); its token */
   c6On: boolean
   c6Token: number
 }
+
+/** Her own clock: hitlag holds it */
+const clock = (ctx: SimContext) => ctx.characterFrame('Xilonen')
 
 /** Points left at frame t (no drain before `at`, which C6 moves later to pause it) */
 const pointsAt = (ns: Nightsoul, t: number, mul: number) =>
@@ -145,71 +151,44 @@ function spend(ns: Nightsoul, t: number, amount: number, mul: number) {
 
 /**
  * Nightsoul ends (timer, points, recast or swap): gcsim's exitNightsoul starts the skill's 7 s
- * cooldown at that moment. `endedAt` is the frame it really ended, when that was before now.
+ * cooldown at that moment
  */
-function exitNightsoul(
-  ctx: SimContext,
-  s: XilonenState,
-  endedAt: number = ctx.now
-) {
+function exitNightsoul(ctx: SimContext, s: XilonenState) {
   if (s.ns === undefined) return
   s.ns = undefined
   s.nsGen++
   ctx.stamina.holdRecovery(false)
   // gcsim's exitNightsoul deletes C6's DMG window
   c6Off(ctx, s)
-  // the last Sampler RES shred lingers 1 s after its application (gcsim: 60-frame mod)
-  const until = s.shredTick + 60
-  const from = Math.max(ctx.now, s.shredCover)
-  if (until > from) {
-    ctx.buff(
-      'Xilonen',
-      ['Xilonen', 'nsBlessing'],
-      'on',
-      from - ctx.now,
-      until - from
-    )
-    s.shredCover = until
-  }
-  ctx.setCooldown('skill', Math.max(0, Math.round(420 - (ctx.now - endedAt))))
-}
-
-/** (Re)plans Nightsoul's end after a spend or C6: a timer exits it when the plan holds */
-function replan(ctx: SimContext, s: XilonenState, ns: Nightsoul, c: number) {
-  const end = nsEndAt(ns, nsMul(c))
-  const gen = ++s.nsGen
-  s.planEnd = end
-  if (end <= ctx.now) {
-    exitNightsoul(ctx, s, end)
-    return
-  }
-  ctx.at(Math.ceil(end - ctx.now), (cx) => {
-    if (s.nsGen === gen) exitNightsoul(cx, s, end)
-  })
+  // the Geo Sampler applied its RES shred every 0.3 s, 1 s of the enemy's clock each: the last one
+  // outlasts the blessing
+  ctx.state('Xilonen', ['Xilonen', 'nsBlessing'], '')
+  ctx.buff(
+    'Xilonen',
+    ['Xilonen', 'nsBlessing'],
+    'on',
+    0,
+    60 - ((clock(ctx) - s.entered) % 18),
+    { hitlag: 'enemy' }
+  )
+  ctx.setCooldown('skill', 420)
 }
 
 /**
- * The Geo Sampler's RES shred (the sheet's Nightsoul conditional): gcsim re-applies a 1 s shred
- * every 0.3 s while Nightsoul is up, from the first frame (before Yohual's Scratch lands)
+ * (Re)plans Nightsoul's end after its points or timer change. It outlasts a Normal or Plunging
+ * Attack: gcsim ends it with the attack's state
  */
-function shredPulse(ctx: SimContext, s: XilonenState, c: number, id: number) {
-  if (s.ns === undefined || s.entry !== id) return
-  const end = nsEndAt(s.ns, nsMul(c))
-  if (ctx.now >= end) return
-  const len = ctx.now + 18 >= end ? 60 : 18
-  const start = Math.max(ctx.now, s.shredCover)
-  const stop = ctx.now + len
-  if (stop > start)
-    ctx.buff(
-      'Xilonen',
-      ['Xilonen', 'nsBlessing'],
-      'on',
-      start - ctx.now,
-      stop - start
-    )
-  s.shredTick = ctx.now
-  s.shredCover = Math.max(s.shredCover, stop)
-  ctx.at(18, (cx) => shredPulse(cx, s, c, id))
+function replan(ctx: SimContext, s: XilonenState, ns: Nightsoul, c: number) {
+  const gen = ++s.nsGen
+  const leave = (cx: SimContext) => {
+    if (s.nsGen !== gen) return
+    const attacking = s.attackUntil - clock(cx)
+    if (attacking > 0) cx.atCharacter('Xilonen', attacking, leave)
+    else exitNightsoul(cx, s)
+  }
+  const left = Math.ceil(nsEndAt(ns, nsMul(c)) - clock(ctx))
+  if (left > 0) ctx.atCharacter('Xilonen', left, leave)
+  else leave(ctx)
 }
 
 /**
@@ -228,22 +207,34 @@ const converted = (ctx: SimContext) =>
     0
   )
 
+/** A1: a Blade Roller hit's 35 points at frame `t`. True if they reach 90: they are all spent */
+function a1Points(ns: Nightsoul, t: number, c: number) {
+  const points = pointsAt(ns, t, nsMul(c))
+  // (no points while they are spent: C6 can hold the blessing at 0, gcsim's a1cb)
+  if (points < 0.001) return false
+  const full = points + 35 >= 90
+  ns.points = full ? 0 : points + 35
+  ns.at = Math.max(ns.at, t)
+  return full
+}
+
+/** C6's 5 s pause from frame `t` */
+function pauseNightsoul(ns: Nightsoul, t: number, c: number) {
+  ns.points = pointsAt(ns, t, nsMul(c))
+  ns.at = t + 5 * 60
+  ns.timerEnd += 5 * 60
+}
+
 /**
  * A1 (with two or more converted Samplers): each Blade Roller hit gives 35 Nightsoul points. At
  * the 90-point limit they burst: the points are spent (Nightsoul ends unless C6 holds it), every
  * Sampler's RES shred lasts 15 s, and A4 gives +20% DEF for 15 s (14 s ICD).
  */
 function rollerHit(ctx: SimContext, s: XilonenState, c: number) {
-  if (s.ns === undefined || !nsActive(s, ctx.now, c) || converted(ctx) < 2)
-    return
   const ns = s.ns
-  // (no points while they are spent: C6 can hold the blessing at 0, gcsim's a1cb)
-  if (pointsAt(ns, ctx.now, nsMul(c)) < 0.001) return
-  ns.points = Math.min(90, pointsAt(ns, ctx.now, nsMul(c)) + 35)
-  ns.at = Math.max(ns.at, ctx.now)
-  if (ns.points >= 90) {
+  if (ns === undefined || converted(ctx) < 2) return
+  if (a1Points(ns, clock(ctx), c)) {
     ctx.consumeNightsoul(90)
-    ns.points = 0
     // shred refreshed every 0.3 s for 15 s, each lasting 1 s
     ctx.buff('Xilonen', ['Xilonen', 'sourceActive'], 'on', 0, 15 * 60 + 48)
     // C2: Electro members get their Elemental Burst CD reduced by 6 s (and 25 Energy)
@@ -253,36 +244,59 @@ function rollerHit(ctx: SimContext, s: XilonenState, c: number) {
           ctx.reduceCooldown('burst', 360, m)
           flatEnergy(ctx, 0, 25, 'Xilonen C2', { owner: 'Xilonen', to: m })
         }
-    if (ctx.now >= s.a4Until) {
-      s.a4Until = ctx.now + 14 * 60
+    if (clock(ctx) >= s.a4Until) {
+      s.a4Until = clock(ctx) + 14 * 60
       ctx.nightsoulBurst()
     }
   }
   replan(ctx, s, ns, c)
 }
 
+/**
+ * How many of `count` presses are Blade Rollers: those that start while Nightsoul lasts, with what
+ * A1's points and C6's pause change on the way. Her attack's state then lasts until `s.attackUntil`
+ */
+function rollerPresses(
+  ctx: SimContext,
+  s: XilonenState,
+  count: number,
+  c: number
+) {
+  const first = ctx.normalSequence(rollerNormals.length, 0, true)
+  const ns = { ...s.ns! }
+  let { c6Until } = s
+  let t = clock(ctx)
+  for (let k = 0; k < count; k++) {
+    s.attackUntil = t
+    if (k && t >= nsEndAt(ns, nsMul(c))) return k
+    if (c >= 6 && t >= c6Until) {
+      c6Until = t + 15 * 60
+      pauseNightsoul(ns, t, c)
+    }
+    const row = rollerNormals[(first + k) % rollerNormals.length]
+    if (converted(ctx) >= 2) a1Points(ns, t + row.hitmarks[0], c)
+    s.attackUntil = t + row.frames
+    t += pressFrames(row, ctx.normalAttackSpeed(k > 0)).framesInto.normal
+  }
+  return count
+}
+
 /** C6 (Imperishable Night Carnival): attacks, dashes and plunges in Nightsoul pause it 5 s */
 function c6(ctx: SimContext, s: XilonenState, c: number) {
-  if (
-    c < 6 ||
-    s.ns === undefined ||
-    !nsActive(s, ctx.now, c) ||
-    ctx.now < s.c6Until
-  )
-    return
-  s.c6Until = ctx.now + 15 * 60
-  s.c6End = ctx.now + 5 * 60
   const ns = s.ns
-  ns.points = pointsAt(ns, ctx.now, nsMul(c))
-  ns.at = ctx.now + 5 * 60
-  ns.timerEnd += 5 * 60
+  const now = clock(ctx)
+  if (c < 6 || ns === undefined || !nsActive(s, now, c) || now < s.c6Until)
+    return
+  s.c6Until = now + 15 * 60
+  s.c6End = now + 5 * 60
+  pauseNightsoul(ns, now, c)
   // +300% DEF as Normal and Plunging DMG for 5 s, cut short when Nightsoul ends
   const token = ++s.c6Token
   if (!s.c6On) {
     s.c6On = true
     ctx.state('Xilonen', ['Xilonen', 'c6Imperishable'], 'on')
   }
-  ctx.at(5 * 60, (cx) => {
+  ctx.atCharacter('Xilonen', 5 * 60, (cx) => {
     if (s.c6Token === token) c6Off(cx, s)
   })
   // and heals the party for 120% DEF every 1.5 s while it lasts
@@ -314,8 +328,8 @@ export const kit = defineKit({
   nightsoul(ctx, s: XilonenState) {
     const c = ctx.constellation('Xilonen')
     return {
-      active: nsActive(s, ctx.now, c),
-      points: s.ns ? pointsAt(s.ns, ctx.now, nsMul(c)) : 0,
+      active: s.ns !== undefined,
+      points: s.ns ? pointsAt(s.ns, clock(ctx), nsMul(c)) : 0,
       max: 90,
     }
   },
@@ -325,12 +339,10 @@ export const kit = defineKit({
     })
   },
   init: (): XilonenState => ({
-    planEnd: 0,
-    shredTick: -1e9,
-    shredCover: -1,
+    entered: 0,
+    attackUntil: -1,
     a4Until: -1,
     nsGen: 0,
-    entry: 0,
     c6Until: -1,
     c6End: -1,
     c6On: false,
@@ -339,84 +351,83 @@ export const kit = defineKit({
   // In Nightsoul's Blessing her normal attacks are Blade Roller, her E ends the blessing and her
   // plunge is the Nightsoul high plunge: each with frames of its own
   variant(ctx, s: XilonenState, action) {
-    if (!nsActive(s, ctx.now, ctx.constellation('Xilonen'))) return undefined
     const label = NIGHTSOUL_MOVES[action.kind]
-    return label
+    const on =
+      action.kind === 'skill'
+        ? s.ns !== undefined
+        : nsActive(s, clock(ctx), ctx.constellation('Xilonen'))
+    return label && on
       ? { key: 'nightsoul', label, mode: "Nightsoul's Blessing" }
       : undefined
   },
   staminaCost: (ctx, s: XilonenState, action) =>
     action.kind === 'dash' &&
-    (nsActive(s, ctx.now, ctx.constellation('Xilonen')) ||
-      (s.ns !== undefined && ctx.now < s.c6End))
+    nsActive(s, clock(ctx), ctx.constellation('Xilonen'))
       ? 0
       : undefined,
   act(ctx, s: XilonenState, action, previous) {
     const c = ctx.constellation('Xilonen')
-    // Nightsoul ran out (timer or points) before this action: its exit already started the cooldown
-    if (s.ns !== undefined && !nsActive(s, ctx.now, c))
-      exitNightsoul(ctx, s, nsEndAt(s.ns, nsMul(c)))
+    // Nightsoul ran out (timer or points) in her last attack: it ends as she does something else
+    s.attackUntil = -1
+    if (action.kind !== 'skill' && !nsActive(s, clock(ctx), c))
+      exitNightsoul(ctx, s)
     switch (action.kind) {
       case 'normal': {
         const count = action.count ?? 1
-        if (nsActive(s, ctx.now, c)) {
-          // each Blade Roller lands only while Nightsoul lasts: A1's 90-point burst ends it
-          // (without C6), and gcsim's next attack is then a physical N1 (not modelled: noted)
-          const r = normalString(
-            rollerNormals,
-            count,
-            (i, d) =>
-              ctx.at(d, (cx) => {
-                if (!nsActive(s, cx.now, c)) {
-                  cx.note(
-                    'Xilonen: Nightsoul ended mid-string (A1 spent its 90 points); the rest of the string is not modelled.'
-                  )
-                  return
-                }
-                cx.hit(0, {
-                  characterKey: 'Xilonen',
-                  path: ['normal', `ns${i}`],
-                  tag: 'normal',
-                  element: 'geo',
-                  applies: true,
-                  durability: 25,
-                  icd: 'XilonenSkate',
-                  nightsoul: true,
-                  label: `Blade Roller ${i + 1}`,
-                })
-                rollerHit(cx, s, c)
+        const plain = (c2: SimContext, n: number) =>
+          normalString(
+            xilonenNormals,
+            n,
+            (i, d, j) =>
+              c2.hit(d, {
+                path: ['normal', `${xilonenNodes[i][j]}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                durability: 25,
+                icd: 'normal',
+                label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
+                states: notNightsoul,
               }),
-            ctx
+            c2
           )
-          c6(ctx, s, c)
-          return r
-        }
-        return normalString(
-          xilonenNormals,
-          count,
-          (i, d, j) =>
+        if (!nsActive(s, clock(ctx), c)) return plain(ctx, count)
+        // each press is a Blade Roller only while Nightsoul lasts
+        const rollers = rollerPresses(ctx, s, count, c)
+        const string = normalString(
+          rollerNormals,
+          rollers,
+          (i, d) => {
             ctx.hit(d, {
-              path: ['normal', `${xilonenNodes[i][j]}`],
+              path: ['normal', `ns${i}`],
               tag: 'normal',
-              element: 'physical',
+              element: 'geo',
               applies: true,
               durability: 25,
-              icd: 'normal',
-              label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
-              states: notNightsoul,
-            }),
-          ctx
+              icd: 'XilonenSkate',
+              nightsoul: true,
+              label: `Blade Roller ${i + 1}`,
+            })
+            ctx.at(d, (c2) => rollerHit(c2, s, c))
+          },
+          inStance(ctx)
         )
+        c6(ctx, s, c)
+        for (const { offset } of string.normalStarts!.slice(1))
+          ctx.at(offset, (c2) => c6(c2, s, c))
+        return joined(ctx, string, count - rollers, plain)
       }
       case 'charged':
         // gcsim: Xilonen cannot Charged Attack in Nightsoul
-        if (nsActive(s, ctx.now, c))
+        if (nsActive(s, clock(ctx), c))
           return {
             frames: 0,
             failed: 'Xilonen cannot Charged Attack in Nightsoul',
           }
         ctx.hit(23, {
           path: ['charged', 'dmg'],
+          blunt: true,
+          poiseDamage: 120,
           tag: 'charged',
           element: 'physical',
           applies: true,
@@ -430,27 +441,26 @@ export const kit = defineKit({
           framesInto: { burst: 40, dash: 23, jump: 23, swap: 27 },
         }
       case 'skill': {
-        if (nsActive(s, ctx.now, c)) {
+        if (s.ns !== undefined) {
           // Nightsoul is up: the skill ends it (1 frame), and the cooldown starts now
           exitNightsoul(ctx, s)
           return { frames: 1 }
         }
         // Yohual's Scratch: enters Nightsoul (its Geo hit at 6 frames)
         ctx.note('Xilonen: A1 and A4 are assumed unlocked.')
+        s.entered = clock(ctx)
         s.ns = {
           points: nsStartPoints,
-          at: ctx.now,
-          timerEnd: ctx.now + nsTimer(c),
+          at: s.entered,
+          timerEnd: s.entered + nsTimer(c),
         }
-        s.entry++
-        s.shredCover = -1
         // 5 Stamina, up to 15 at least; none comes back during the blessing
         ctx.stamina.restore(Math.max(5, 15 - ctx.stamina.value))
         ctx.stamina.holdRecovery(true)
         // the skill cannot be recast for 1 s (gcsim's xilonen-e-recast-cd)
         ctx.setCooldown('skillRecast', 60)
         // the Geo Sampler's shred and A1's Normal Attack DMG (the sheet's Nightsoul conditional)
-        shredPulse(ctx, s, c, s.entry)
+        ctx.state('Xilonen', ['Xilonen', 'nsBlessing'], 'on')
         replan(ctx, s, s.ns, c)
         ctx.hit(6, {
           path: ['skill', 'rushDmg'],
@@ -463,6 +473,7 @@ export const kit = defineKit({
           label: "Yohual's Scratch",
           snapshotDelay: 6,
         })
+        enemyHitlag(ctx, 6)
         // its 4 particles (gcsim's particleCB on this hit)
         particleMarker(ctx, 6, "Yohual's Scratch particles")
         return {
@@ -514,7 +525,8 @@ export const kit = defineKit({
       }
       case 'plunge': {
         // In Nightsoul the plunge is the Geo, DEF-based high plunge (gcsim's only Nightsoul plunge)
-        if (nsActive(s, ctx.now, c)) {
+        if (nsActive(s, clock(ctx), c)) {
+          s.attackUntil = clock(ctx) + 77
           ctx.hit(39, {
             path: ['plunging', 'ns_high'],
             tag: 'plunge',
@@ -557,8 +569,8 @@ export const kit = defineKit({
       }
       case 'dash': {
         // a dash in Nightsoul costs 5 points (none while C6's 5 s window holds the points)
-        if (s.ns !== undefined && ctx.now >= s.c6End) {
-          spend(s.ns, ctx.now, 5, nsMul(c))
+        if (s.ns !== undefined && clock(ctx) >= s.c6End) {
+          spend(s.ns, clock(ctx), 5, nsMul(c))
           replan(ctx, s, s.ns, c)
         }
         c6(ctx, s, c)
@@ -567,8 +579,8 @@ export const kit = defineKit({
       case 'jump': {
         // a jump right after a dash costs 20 points in Nightsoul
         const afterDash = previous?.kind === 'dash'
-        if (afterDash && s.ns !== undefined && ctx.now >= s.c6End) {
-          spend(s.ns, ctx.now, 20, nsMul(c))
+        if (afterDash && s.ns !== undefined && clock(ctx) >= s.c6End) {
+          spend(s.ns, clock(ctx), 20, nsMul(c))
           replan(ctx, s, s.ns, c)
         }
         return {
@@ -616,9 +628,9 @@ export const kit = defineKit({
       extraHits: [],
     }
   },
-  cooldownKey: (s: XilonenState, action, now) =>
+  cooldownKey: (s: XilonenState, action) =>
     action.kind === 'skill'
-      ? s.ns !== undefined && now < s.planEnd
+      ? s.ns !== undefined
         ? 'skillRecast'
         : 'skill'
       : action.kind === 'burst'

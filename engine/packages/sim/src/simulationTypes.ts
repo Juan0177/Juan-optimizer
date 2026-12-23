@@ -39,6 +39,8 @@ export interface RotationReactions {
   /** Bursts every live Dendro Core */
   ruptureCores?: (ctx: SimContext) => void
   suppressCores?: (now: number, duration: number) => number
+  /** A Bloom away from the enemy's aura: its reaction and its Dendro Core */
+  bloom?: (ctx: SimContext, owner: CharacterKey) => void
   triggerForcedHarmony?: (
     ctx: SimContext,
     owner: CharacterKey,

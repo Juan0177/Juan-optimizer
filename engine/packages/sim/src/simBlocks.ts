@@ -327,6 +327,20 @@ export function createRotationBlocks(
         return { item: (blocks.next(list, i + 1, t, context) as I) ?? after }
       return undefined
     },
+    /**
+     * What plays past the item at `i`, left out as the one at `now` can be cancelled (`t`): the
+     * blocks up to it are decided then, and stay so if `enter` is not told of what was left out
+     */
+    past<I extends Item>(
+      list: readonly I[],
+      i: number,
+      t: number,
+      context: Context,
+      now: number
+    ) {
+      current = list[now]
+      return blocks.next(list, i + 1, t, context) as I | undefined
+    },
     wrap<L extends readonly Item[]>(
       playAction: (
         list: L,

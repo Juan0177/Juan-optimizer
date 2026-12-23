@@ -165,6 +165,7 @@ export const kit = defineKit({
               applies: true,
               icd: 'skill',
               label: 'Icy Paw',
+              snapshotDelay: 0,
             })
             ctx.at(41 + i, (c) => pawShield(c, s, cast))
           }
@@ -183,6 +184,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'skill',
             label: 'Icy Paw',
+            snapshotDelay: 0,
           })
           ctx.at(10 + i, (c) => pawShield(c, s, cast))
         }
@@ -202,6 +204,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'burst',
           label: 'Signature Mix',
+          snapshotDelay: 0,
         })
         for (let i = 0; i < 6; i++) {
           ctx.hit(178 + 120 * i, {
@@ -211,6 +214,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Signature Mix (field)',
+            snapshotDelay: 0,
           })
           // each tick heals the active member, in the field (kqmsim diona/burst.go:64)
           ctx.at(178 + 120 * i, (c) =>
@@ -243,7 +247,8 @@ export const kit = defineKit({
                 ['Diona', 'Constellation6'],
                 (c.hpRatio(c.onField) ?? 1) > 0.5 ? 'higher' : 'lower',
                 0,
-                120
+                120,
+                { hitlag: 'recipient' }
               )
             )
         return {

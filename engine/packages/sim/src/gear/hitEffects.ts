@@ -13,6 +13,7 @@ import {
 } from './constants'
 import type { GearState } from './gearState'
 import { fullHeal } from './hpGear'
+import { nighttimeShard } from './nighttimeWhispers'
 
 /** Every hit, marker and reaction mark (shield markers aside) */
 export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
@@ -105,7 +106,9 @@ export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
   if (g.dendroResonance && hit.path[0] === '_reaction') {
     if (['burning', 'bloom', 'lunarBloom', 'quicken'].includes(hit.path[1]))
       ctx.buff('team', ['resonance', 'SprawlingCanopy2ele'], 'on', 0, 360)
-    else if (['aggravate', 'spread'].includes(hit.path[1]))
+    else if (
+      ['aggravate', 'spread', 'hyperbloom', 'burgeon'].includes(hit.path[1])
+    )
       ctx.buff('team', ['resonance', 'SprawlingCanopy3ele'], 'on', 0, 360)
   }
   if (hit.path[0] === '_reaction') {
@@ -116,7 +119,11 @@ export function anyHitEffects(g: GearState, ctx: SimContext, hit: SimHit) {
         pickable: t + 54,
         expiry: t + 23 + 900,
       })
-      if (g.petra.length && g.autoShards) ctx.at(54, (c) => g.pickUp(c))
+      if ((g.petra.length || g.nighttime.size) && g.autoShards)
+        ctx.at(54, (c) => {
+          g.pickUp(c)
+          nighttimeShard(g, g.live.active, c.now)
+        })
     } else if (
       hit.path[1] === 'lunarCrystallize' &&
       g.petra.includes(g.live.active)
@@ -291,10 +298,10 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
           ? ['dendro']
           : (REACTION_ELEMENTS[reaction] ?? [])
     )
-  // Flower of Paradise Lost: a stack per Bloom (1 s ICD), 10 s, up to 4
+  // Flower of Paradise Lost: a stack per Bloom, Hyperbloom or Burgeon (1 s ICD), 10 s, up to 4
   if (
     g.opens(k, 'FlowerOfParadiseLost') &&
-    (reaction === 'bloom' || reaction === 'lunarBloom') &&
+    ['bloom', 'lunarBloom', 'hyperbloom', 'burgeon'].includes(reaction) &&
     g.ready(`fopl.${k}`, t, 60)
   )
     ctx.buff(k, ['FlowerOfParadiseLost', 'stacks'], '1', 0, 600, 4)
@@ -310,53 +317,8 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
       'stellarConduct',
       'quicken',
       'aggravate',
+      'hyperbloom',
     ].includes(reaction) &&
-    g.ready(`tf.${k}`, t, 48)
-  )
-    g.reduceCooldown(k, 'skill', 60, t)
-}
-
-/** A reaction's own damage (`reaction`) */
-export function reactionDamageEffects(
-  g: GearState,
-  ctx: SimContext,
-  hit: SimHit
-) {
-  const k = hit.characterKey
-  const t = hit.t
-  const node = hit.path[1]
-  if (node === 'hyperbloom' || node === 'burgeon') {
-    // Sapwood Blade / Forest Regalia / Moonpiercer: a Leaf from the wielder's own Hyperbloom
-    // or Burgeon too (they have no reaction marker: their damage)
-    for (const weapon of LEAF_WEAPONS)
-      if (
-        g.holds(k, weapon) &&
-        g.ready(`leaf.${k}.${weapon}`, ctx.characterFrame(k), 1200)
-      )
-        ctx.buff(k, [weapon, 'passive'], 'on', 0, 720)
-    if (g.opens(k, 'ScrollOfTheHeroOfCinderCity'))
-      g.cinderCity(
-        ctx,
-        k,
-        t,
-        node === 'hyperbloom' ? ['dendro', 'electro'] : ['dendro', 'pyro']
-      )
-    if (g.opens(k, 'Instructor') && hit.onField === k)
-      ctx.buff(k, ['Instructor', 'set4'], 'on', 0, 480)
-    if (g.opens(k, 'GildedDreams') && g.ready(`gilded.${k}`, t, 480))
-      ctx.buff(k, ['GildedDreams', 'passive'], 'on', 0, 480)
-  }
-  if (node === 'hyperbloom') g.hakushin(ctx, hit, node)
-  if (
-    g.opens(k, 'FlowerOfParadiseLost') &&
-    (node === 'hyperbloom' || node === 'burgeon') &&
-    g.ready(`fopl.${k}`, t, 60)
-  )
-    ctx.buff(k, ['FlowerOfParadiseLost', 'stacks'], '1', 0, 600, 4)
-  if (
-    g.wears(k, 'ThunderingFury') &&
-    node === 'hyperbloom' &&
-    hit.onField === k &&
     g.ready(`tf.${k}`, t, 48)
   )
     g.reduceCooldown(k, 'skill', 60, t)

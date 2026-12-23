@@ -1,10 +1,12 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { KitModel } from '@genshin-optimizer/engine/sim'
+import { kitModels } from '@genshin-optimizer/engine/sim'
 import {
   teamOptMembers,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { optimizeTeamKqm } from '../kqm'
 import team from './fixtures/favonius-settle/team.json'
 
@@ -14,6 +16,12 @@ describe('a Favonius holder settled for a teammate’s weapon', () => {
     // the search that makes it up lowers her CRIT: fewer procs, a higher requirement. Settled
     // once, she fell short and every bow but Favonius Warbow was unmet; settled to her own CRIT,
     // an ER sands meets it and Amos is taken, +22%)
+    // Without his C1's Energy, which the report's rotation did not count: with it the requirement is
+    // low enough for an ATK sands
+    vi.spyOn(
+      kitModels.Alyosha as Required<KitModel>,
+      'onHit'
+    ).mockImplementation(() => {})
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     const teamId = database.teams.import(structuredClone(team) as never)
     expect(teamId).toBeTruthy()

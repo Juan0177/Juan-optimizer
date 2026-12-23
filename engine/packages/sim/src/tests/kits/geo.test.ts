@@ -144,7 +144,7 @@ describe('Linnea (frames and constellations)', () => {
 
   it('releases the aimed shot at the normal attack’s release and dashes in 20 frames', () => {
     const sim = run('Linnea N1 C D W1', 0)
-    expect(sim.actions.map((a) => a.start)).toEqual([0, 17, 103])
+    expect(sim.actions.map((a) => a.start)).toEqual([0, 15, 101])
   })
 
   it('C1: a Skill gives 6 Field Catalog stacks, one per Lunar-Crystallize hit (C6: 18, two per hit)', () => {
@@ -235,10 +235,10 @@ describe('Geo Traveler', () => {
     const sim = run('TravelerGeo Q W16', ['TravelerGeo'], { TravelerGeo: 1 })
     const q = sim.hits.filter((h) => h.path.join('.') === 'burst.dmg')
     expect(q.every((h) => h.snapshotT === sim.actions[0].start)).toBe(true)
-    const c1 = sim.buffWindows.find(
+    const c1 = sim.buffWindows.filter(
       (w) => w.path.join('.') === 'TravelerGeo.geoC1BurstArea'
-    )!
-    expect(c1.end - c1.start).toBe(900)
+    )
+    expect(c1.at(-1)!.end - c1[0].start).toBe(900)
   })
 })
 
@@ -277,7 +277,11 @@ describe('Xilonen', () => {
     const window = sim.buffWindows.find(
       (w) => w.path.join('.') === 'Xilonen.c6Imperishable' && w.value === 'on'
     )!
-    expect(window.end - window.start).toBeLessThanOrEqual(5 * 60)
+    // (5 s on her clock: N1's hitlag comes on top)
+    const [n1] = sim.hits.filter((h) => h.label === 'Blade Roller hitlag')
+    expect(window.end - window.start).toBeLessThanOrEqual(
+      5 * 60 + (n1?.animationPause ?? 6)
+    )
   })
 })
 

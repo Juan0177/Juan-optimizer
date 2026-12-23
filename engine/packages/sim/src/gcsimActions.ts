@@ -1,5 +1,5 @@
 import type { GcsimAction, GcsimExpr } from './gcsimScript'
-import type { Note } from './gcsimSteps'
+import { HELD_SPIN, type Note } from './gcsimSteps'
 import type { RotationMember } from './parse'
 import { MOST_NORMALS } from './rotationTokens'
 
@@ -109,7 +109,7 @@ export function actionWords(
           0,
           Math.min(2, finiteNonNeg(take('counter')) ?? 0)
         )
-        word = stacks ? `hE[stacks=${Math.round(stacks)}]` : 'E'
+        word = stacks ? `E[counter=${Math.round(stacks)}]` : 'E'
       } else if (has('short_hold') && take('short_hold')) {
         word = key === 'Kirara' ? 'hE[short]' : 'hE'
         if (key !== 'Kirara')
@@ -131,10 +131,13 @@ export function actionWords(
     case 'charge': {
       let word = 'CA'
       if (key === 'Mavuika' && (has('hold') || has('final'))) {
-        const hold = finiteNonNeg(take('hold'))
-        const spins = hold ? Math.max(1, Math.round(hold / 45)) : 0
-        word = `C${spins || ''}${take('final') ? 'F' : ''}` || 'CA'
-        if (word === 'C') word = 'CA'
+        // (a turn is 45 frames, the most one `charge` is held on for, and hits after 42: a longer
+        // hold is that many turns, as this writer's exports once had it)
+        const hold = finiteNonNeg(take('hold')) ?? 0
+        const spins = hold > 45 ? Math.round(hold / 45) : 0
+        if (take('final')) word = spins ? `C${spins}F` : 'CF'
+        else if (spins) word = `C${spins}`
+        else if (hold && hold < 42) word = HELD_SPIN
       } else if (key === 'Sandrone' && has('frames')) {
         const frames = finiteNonNeg(take('frames')) ?? 180
         word = `CA[beams=${Math.max(1, Math.min(6, Math.floor(frames / 60)))}]`
@@ -190,6 +193,8 @@ export function actionWords(
         if (pickup !== undefined) word = `D[pickup=${Math.round(pickup)}]`
         else note(line, `${member.name}: ${said} played as a plain Dash`)
       }
+      // (her bike's dash is cancelled into the next Charged Attack wherever the game allows it)
+      if (key === 'Mavuika' && has('charge_cancel')) take('charge_cancel')
       tokens = Array(count).fill(word)
       break
     }

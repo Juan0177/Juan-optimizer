@@ -11,7 +11,6 @@ import {
   damageEffects,
   healEffects,
   markerEffects,
-  reactionDamageEffects,
   reactionEffects,
 } from './gear/hitEffects'
 import { hpGear } from './gear/hpGear'
@@ -84,6 +83,8 @@ export interface GearEffects {
   ): void
   /** The run ends at `t` (open windows close) */
   end(t: number): void
+  /** The gear `k`'s HP turns on or off, at an HP ratio (only hits and snapshots carry it) */
+  hpStates(k: CharacterKey, hp: number): NonNullable<SimHit['states']>
   /** Whether `k` is protected by a shield at `t` (a party shield while on the field, or its own) */
   shieldedAt(k: CharacterKey, t: number): boolean
   /**
@@ -127,10 +128,7 @@ export function gearEffects(
         reactionEffects(g, ctx, hit)
         return
       }
-      if (hit.path[0] === 'reaction') {
-        reactionDamageEffects(g, ctx, hit)
-        return
-      }
+      if (hit.path[0] === 'reaction') return
       markerEffects(g, ctx, hit)
       if (hit.path[0].startsWith('_')) return
       damageEffects(g, ctx, hit)
@@ -141,6 +139,7 @@ export function gearEffects(
       actionEffects(g, ctx, actor, action, normalStarts),
     onSwap: (t, from, to, ctx) => swapEffects(g, t, from, to, ctx),
     end: (t) => endEffects(g, t),
+    hpStates: hp.states,
     shieldedAt: (k, t) => shieldedAt(g, k, t),
     takeShards: (ctx, who, arrive) => takeShards(g, ctx, who, arrive),
     pickShard: (ctx, who, element) => {

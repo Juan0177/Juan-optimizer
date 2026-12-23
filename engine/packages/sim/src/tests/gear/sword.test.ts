@@ -693,14 +693,9 @@ describe('procs of weapons/sword3.ts', () => {
                 // (in the 20 s cooldown: none)
                 { at: 900, path: ['_reaction', 'melt'], tag: 'other' },
                 { at: 1000, path: ['_reaction', 'melt'], tag: 'other' },
-                // (after it: Hyperbloom's damage counts, it has no marker)
+                // (after it: Hyperbloom counts too)
                 { at: 1300, path: ['_reaction', 'quicken'], tag: 'other' },
-                {
-                  at: 1340,
-                  path: ['reaction', 'hyperbloom'],
-                  tag: 'other',
-                  element: 'dendro',
-                },
+                { at: 1340, path: ['_reaction', 'hyperbloom'], tag: 'other' },
               ],
               frames: 60,
             },

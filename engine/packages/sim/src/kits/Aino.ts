@@ -1,7 +1,13 @@
 import { annulusHitChance } from '../geometry'
 import { defineKit } from '../types'
 
-import { KQMSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  KQMSIM,
+  type NormalHit,
+  normalString,
+  pausedBy,
+  templateJump,
+} from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), commit 7bdf45f, internal/characters/aino. */
 
@@ -93,6 +99,8 @@ export const kit = defineKit({
         })
         ctx.hit(33, {
           path: ['skill', 'dmg2'],
+          blunt: true,
+          poiseDamage: 60,
           tag: 'skill',
           element: 'hydro',
           applies: true,
@@ -102,11 +110,23 @@ export const kit = defineKit({
         // C1: +EM for the party for 15 s after a skill or burst
         if (ctx.constellation('Aino') >= 1)
           ctx.buff('Aino', ['Aino', 'c1AfterSkillOrBurst'], 'on', 0, 15 * 60)
-        return {
-          cooldown: { key: 'skill', frames: 10 * 60, delay: 13 },
-          frames: 52,
-          framesInto: { normal: 50, burst: 50, dash: 39, jump: 38, swap: 49 },
-        }
+        // (the game file's 0.03 s halt; gcsim sets it on a copy of the hit that it doesn't use)
+        return pausedBy(
+          ctx,
+          {
+            cooldown: { key: 'skill', frames: 10 * 60, delay: 13 },
+            frames: 52,
+            framesInto: {
+              normal: 50,
+              burst: 50,
+              dash: 39,
+              jump: 38,
+              swap: 49,
+              walk: 50,
+            },
+          },
+          { hitmarks: [33], hitlag: [2] }
+        )
       }
       case 'burst': {
         // Cool Your Jets Ducky: Water Balls from frame 123 for 14.2 s, one every 1.5 s, each
@@ -127,10 +147,10 @@ export const kit = defineKit({
         for (let i = 0; i < 14.2 * 60; i += a1 ? 42 : 90)
           ctx.at(123 + i, (c) => {
             if (
-              c.now >= s.targetReady &&
+              c.enemyFrame() > s.targetReady &&
               c.target.distance <= 10 + c.target.radius
             )
-              s.targetReady = c.now + 48
+              s.targetReady = c.enemyFrame() + 48
             else {
               s.randomCredit += chance
               if (s.randomCredit < 1) return

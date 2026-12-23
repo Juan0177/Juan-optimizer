@@ -7,10 +7,15 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
 import type { DamageOutcome } from './calculation'
 import type { ChargeRule } from './chargedAttacks'
+import type { BondChange, HpChange, PendingHeal } from './healthEvents'
+import type { NormalStateStart } from './normalStates'
 import type { RotationAction } from './parse'
 import type { StaminaContext, StaminaKit } from './stamina'
+import type { InfusionSource } from './weaponInfusion'
 
 export type { DamageOutcome, RotationCalculation } from './calculation'
+export type { BondChange, HpChange, PendingHeal } from './healthEvents'
+export { type NormalStateStart, SPECIAL_NORMAL } from './normalStates'
 
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
 export const FPS = 60
@@ -70,6 +75,13 @@ export interface SimHit {
   path: string[]
   tag: HitTag
   element: HitElement
+  /** The user's own infusion on this Physical hit alone (Pingmo's C6): the party's replace it */
+  infused?: HitElement
+  /**
+   * What a state of its user makes of it as it lands (the game swaps an attack's pattern while the
+   * state is up); no infusion overrides that
+   */
+  convert?: (ctx: SimContext) => Partial<SimHit> | undefined
   /** false: no damage (gcsim's zero-damage hit, for what triggers on a hit): no attack of its own */
   damage?: false
   /** Applies its element (durability > 0): can trigger reactions */
@@ -95,6 +107,11 @@ export interface SimHit {
    * actor's animation)
    */
   extendsAction?: boolean
+  /**
+   * When its action queued it: a hitlag marker landing in a later action pauses that one, and it
+   * orders a hit and its ICD counter's reset on the same frame
+   */
+  queuedAt?: number
   /** Full target pause, before overlapping pauses on the attacker are deduplicated. */
   enemyAnimationPause?: number
   poiseDamage?: number
@@ -260,10 +277,18 @@ export interface SimCountedBuff {
 export interface ActionResult {
   /** Frames until the next action can start (by default; see `framesInto`) */
   frames: number
-  /** Actual starts of the individual normal states in a grouped N string. */
+  /**
+   * Starts of the string's Normal Attack states, when they aren't evenly spread or some presses are
+   * other attacks (none: no press is a Normal Attack)
+   */
   normalStarts?: NormalStateStart[]
-  /** Frames until a specific next action can start (cancels); swap = it is another member's */
-  framesInto?: Partial<Record<RotationAction['kind'] | 'swap', number>>
+  /** How long its state lasts with nothing after it, if not `frames`: ATK SPD doesn't shorten it */
+  stateFrames?: number
+  /**
+   * Frames until a specific next action can start (cancels); swap = it is another member's, walk =
+   * a written walk ("WK")
+   */
+  framesInto?: Partial<Record<RotationAction['kind'] | 'swap' | 'walk', number>>
   /**
    * A written wait after this action is a walk (Mualani on Sharky in her blessing): it starts at
    * this frame, gcsim's walk cancel, rather than at the earliest cancel (gcsim's wait)
@@ -278,7 +303,7 @@ export interface ActionResult {
    */
   cooldown?: { key: string; frames: number; delay?: number; use?: false }
   /** Channel duration can grow when resource events land during the action (Mitya). */
-  duration?: (next?: RotationAction['kind'] | 'swap') => number
+  duration?: (next?: RotationAction['kind'] | 'swap' | 'walk') => number
   /** A kit-driven swap (Chiori's Tapestry), which bypasses the ordinary swap cooldown. */
   forcedSwap?: CharacterKey
 }
@@ -295,8 +320,18 @@ export interface SimContext extends StaminaContext {
   random(): number
   readonly constellation: (characterKey: CharacterKey) => number
   readonly partyCount: (element: HitElement) => number
-  /** Continue the current normal combo, wrapping at its length. Non-normal actions reset it. */
-  normalSequence(length: number, count: number): number
+  /**
+   * Continue the current normal combo, wrapping at its length. Non-normal actions reset it.
+   * `stance`: the combo of a stance that counts its attacks apart from the ordinary ones
+   */
+  normalSequence(length: number, count: number, stance?: boolean): number
+  /**
+   * What is scheduled from here on belongs to a press `delay` frames from now, a later one of a
+   * string: hits are queued then, and hitlag before it moves them all
+   */
+  queueFrom(delay: number): void
+  /** The frame now on a clock that triggered hitlag stops while it holds an action on the field */
+  readonly actionFrame: number
   readonly attackSpeed: number
   /** Normal-only buffs may require an already active normal state. Later steps
    * in one grouped string pass `continuing`, like separate native attacks. */
@@ -370,6 +405,8 @@ export interface SimContext extends StaminaContext {
   endDewBoost(): void
   /** Bursts every Dendro Core now (Kaveh): each blooms a frame later, owned by its creator */
   ruptureDendroCores(): void
+  /** A Bloom on a Dendro object of a kit's (the Traveler's Lamp), which `owner`'s Hydro set off */
+  bloomObject(owner: CharacterKey): void
   /** Keeps a Polestar Field up for `duration` frames from now, without a Stellar-Conduct (Mitya's Beacons) */
   holdPolestarField(duration: number): void
   /** Converts live Dendro Cores into Seeds of Deceit and suppresses new cores for `duration` frames. */
@@ -450,12 +487,14 @@ export interface SimContext extends StaminaContext {
    * Infuse the on-field Sword, Claymore and Polearm users' Physical normal, charged and plunge hits
    * with `element` for `duration` frames from `delay` (Chongyun's field, Candace's burst, Bennett
    * C6: gcsim's AddWeaponInfuse on the active character). Hits a kit gives an element keep it.
+   * `source`: a member's own infusion gives way to the party's, unless it's `fixed`.
    */
   infuse(
     element: HitElement,
     delay: number,
     duration: number,
-    recipient?: CharacterKey
+    recipient?: CharacterKey,
+    source?: InfusionSource
   ): void
   /**
    * Run `fn` at `delay` frames from now. Same-frame tasks run in the order they were scheduled
@@ -467,6 +506,8 @@ export interface SimContext extends StaminaContext {
    * back, e.g. Burning ticks, Blood Blossom
    */
   atEnemy(delay: number, fn: (ctx: SimContext) => void): void
+  /** Elapsed frames on the enemy's clock, excluding its hitlag freezes (statuses on it). */
+  enemyFrame(): number
   /** A character's task clock pauses during that character's hitlag. */
   atCharacter(
     characterKey: CharacterKey,
@@ -518,51 +559,6 @@ export interface SimContext extends StaminaContext {
   warn(text: string): void
 }
 
-export interface NormalStateStart {
-  offset: number
-  /** Zero-based position in the character's normal string. */
-  index: number
-}
-
-export interface HpChange {
-  kind: 'heal' | 'drain'
-  characterKey: CharacterKey
-  source: CharacterKey
-  amount: number
-  ratio: number
-  /** Healing beyond full HP the target received (not what its kit blocked) */
-  overheal: number
-  /** Healing the target's kit withheld (`onBeforeHeal`: Arlecchino's immunity, Night Vigil) */
-  blocked?: number
-  party: boolean
-  /** HP before and after, as shares of Max HP */
-  before: number
-  after: number
-  /** Healing that paid off Bond of Life instead of restoring HP */
-  bondAbsorbed: number
-}
-
-/** A Bond of Life change, as shares of the member's Max HP */
-export interface BondChange {
-  kind: 'gain' | 'loss'
-  characterKey: CharacterKey
-  source: CharacterKey
-  before: number
-  after: number
-  /** Bond paid off since it last grew from 0, as an amount (Finale of the Deep, Flowing Purity) */
-  cleared: number
-}
-
-/** A heal about to land: the target's kit may lower or block it (`onBeforeHeal`) */
-export interface PendingHeal {
-  characterKey: CharacterKey
-  source: CharacterKey
-  /** HP it would restore, bonuses included */
-  amount: number
-  /** What gave it, when a kit needs to tell its own heals apart (Arlecchino's Burst) */
-  label?: string
-}
-
 /**
  * A version of an action that a member's state makes it: a mode or stance doing something else with
  * the same button (Zibai's E in Lunar Phase Shift is Spirit Steed's Stride). Its frame data and
@@ -583,7 +579,10 @@ export const defineKit = <S>(kit: KitModel<S>) => kit
 export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
   characterKey: CharacterKey
   /** gcsim fields a condition reads ("bolratio", "status.x"), now (method-typed: any kit's state) */
-  gcsimFields?: Record<string, { read(ctx: SimContext, s: S): number }['read']>
+  gcsimFields?: Record<
+    string,
+    { read(ctx: SimContext, s: S): number | undefined }['read']
+  >
   /**
    * Its held Skill differs from a tap only in a state of its own (Nightsoul's Blessing): played
    * alone, the two look alike (`holdsSkill`)
@@ -626,11 +625,11 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
     attacker: CharacterKey,
     alreadyNormal: boolean
   ): number
-  normalAnimationDelay?(
-    ctx: SimContext,
-    state: S,
-    kind: 'xingqiu' | 'yelan'
-  ): number | undefined
+  /**
+   * `previous`: what the member is still doing as the action starts, written waits aside. None from
+   * idle: straight after a swap, or once the last animation is over (a wait for Stamina). A plunge
+   * gets the member's last action either way
+   */
   act(
     ctx: SimContext,
     state: S,
@@ -642,7 +641,12 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
    * Flins' 'symphony'): it still plays in a rotation copy without the member's full Burst
    */
   shortBurstVariant?: string
-  timingVariant?: KitModel<S>['variant']
+  timingVariant?(
+    ctx: SimContext,
+    state: S,
+    action: RotationAction,
+    previous: RotationAction | undefined
+  ): ActionVariant | undefined
   /**
    * The version an action is in the member's current state, asked just before it is played (no
    * side effects): undefined for the ordinary one
@@ -652,6 +656,8 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
     state: S,
     action: RotationAction
   ): ActionVariant | undefined
+  /** Whether its dash now is outside the game's limit of two in a row (an alternate sprint) */
+  freeDash?(ctx: SimContext, state: S): boolean
   /** Next possible frame for a resource-gated action; rechecked as queued events land. */
   actionReadyAt?(ctx: SimContext, state: S, action: RotationAction): number
   /**
@@ -760,7 +766,7 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
   /**
    * Called when any member acts, itself included (at the action's start, after its `act`, with
    * how long it lasts before the next action): for mechanics that watch the active character
-   * (Xingqiu's Raincutter on normal attacks: see `watchAction` in kits/common.ts)
+   * (Xingqiu's Raincutter on normal attacks: see `watchAction` in kits/normalWatcher.ts)
    */
   onPartyAction?(
     ctx: SimContext,

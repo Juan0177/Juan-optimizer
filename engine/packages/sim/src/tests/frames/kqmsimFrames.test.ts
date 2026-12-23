@@ -49,7 +49,7 @@ describe('Valeriy (kqmsim 080002d)', () => {
     const { gaps } = play('Valeriy N1 E', 'Valeriy')
     expect(gaps).toEqual([13 + 6])
     expect(play('Valeriy N3 E', 'Valeriy').gaps).toEqual([
-      16 + 6 + 20 + 6 + 33 + 10,
+      16 + 6 + 20 + 6 + 33 + 7,
     ])
   })
 })

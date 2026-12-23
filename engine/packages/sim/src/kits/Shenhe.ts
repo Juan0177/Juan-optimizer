@@ -6,7 +6,14 @@ import {
 } from '../enlightened'
 import type { ActionResult, SimContext, SimCountedBuff, SimHit } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  enemyHitlag,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  renewedBuff,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/shenhe, main as of 2026-11-10. */
 /* 7.4 Enlightened kit (beta 7.3.50 text, no reference sim yet): C1 quota, C6 normals/charged
@@ -185,9 +192,12 @@ function press(ctx: SimContext, s: ShenheState): ActionResult {
     applies: true,
     label: 'Spring Spirit Summoning (press)',
   })
+  enemyHitlag(ctx, 4)
   mantraBonus(ctx, s, 4)
   // A4: the team's Skill and Burst DMG, 10 s from the quill (3 frames in)
-  ctx.buff('Shenhe', ['Shenhe', 'asc4'], 'press', 3, 600)
+  ctx.buff('Shenhe', ['Shenhe', 'asc4'], 'press', 3, 600, {
+    hitlag: 'recipient',
+  })
   return {
     cooldown: { key: 'skill', frames: spendCharge(ctx, s, 600, 2) },
     frames: 38,
@@ -213,7 +223,9 @@ function hold(ctx: SimContext, s: ShenheState): ActionResult {
   })
   mantraBonus(ctx, s, 33)
   // A4: the team's Normal, Charged and Plunging DMG, 15 s from the quill (32 frames in)
-  ctx.buff('Shenhe', ['Shenhe', 'asc4Hold'], 'hold', 32, 900)
+  ctx.buff('Shenhe', ['Shenhe', 'asc4Hold'], 'hold', 32, 900, {
+    hitlag: 'recipient',
+  })
   return {
     cooldown: { key: 'skill', frames: spendCharge(ctx, s, 900, 32) },
     frames: 78,
@@ -263,6 +275,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 25)
         return {
           frames: 81,
           framesInto: {
@@ -279,6 +292,8 @@ export const kit = defineKit({
       case 'burst': {
         ctx.hit(78, {
           path: ['burst', 'dmg'],
+          blunt: true,
+          poiseDamage: 250,
           tag: 'burst',
           element: 'cryo',
           applies: true,
@@ -288,7 +303,6 @@ export const kit = defineKit({
         // (gcsim snapshots the DoT when the field appears)
         const ticks = c >= 2 ? 9 : 6
         // (its snapshot task runs before the field's first A1 tick on that frame)
-        const snapshot = { t: ctx.now + 46, onField: ctx.onField }
         for (let i = 0; i < ticks; i++)
           for (let j = 0; j < 2; j++)
             ctx.hit(129 + 117 * i + j * (30 + burstTickOffset[i]), {
@@ -298,21 +312,30 @@ export const kit = defineKit({
               applies: true,
               icd: 'burst',
               label: "Divine Maiden's Deliverance (DoT)",
-              statSnapshots: [
-                { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-                {
-                  stat: 'cryo_dmg_',
-                  path: ['total', 'cryo_dmg_'],
-                  ...snapshot,
-                },
-              ],
+              snapshotDelay: 46,
             })
         // the field: 12 s (18 s at C2), its RES shred and A1 (C2 and A1 use the same field state),
         // refreshed for 0.6 s every 18 frames while it lasts: up to 0.6 s after its last check
         const duration = c >= 2 ? 1080 : 720
-        const covered = 18 * Math.floor((duration - 1) / 18) + 36
-        ctx.buff('Shenhe', ['Shenhe', 'burst'], 'burst', 47, covered)
-        ctx.buff('Shenhe', ['Shenhe', 'asc1'], 'field', 47, covered)
+        const checks = [47, 47 + 18 * Math.floor((duration - 1) / 18)] as const
+        renewedBuff(
+          ctx,
+          'Shenhe',
+          ['Shenhe', 'burst'],
+          'burst',
+          checks,
+          36,
+          'enemy'
+        )
+        renewedBuff(
+          ctx,
+          'Shenhe',
+          ['Shenhe', 'asc1'],
+          'field',
+          checks,
+          36,
+          'recipient'
+        )
         return {
           cooldown: { key: 'burst', frames: 1200 },
           frames: 100,

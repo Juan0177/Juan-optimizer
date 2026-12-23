@@ -194,13 +194,30 @@ for let i = 0; i < 4; i = i + 1 {
       [
         'Beidou',
         'beidou skill[counter=1], skill[counter=0];',
-        'hE[stacks=1] E',
+        'E[counter=1] E',
       ],
       ['Mavuika', 'mavuika skill[recast=1];', 'E'],
       [
         'Mavuika',
         'mavuika charge[hold=135, final=1], charge[final=1];',
         'C3F CF',
+      ],
+      // (each "charge" goes on until her next hit, and the finisher adds no turn)
+      ['Mavuika', 'mavuika charge:3, charge[hold=6], charge[final=1];', 'C3F'],
+      ['Mavuika', 'mavuika charge:2, charge[final=1], dash;', 'C2F D'],
+      ['Mavuika', 'mavuika charge, charge[final=1];', 'CF'],
+      ['Mavuika', 'mavuika charge[hold=40], charge[final=1];', 'CF'],
+      ['Mavuika', 'mavuika charge, charge[hold=45], charge[final=1];', 'C2F'],
+      ['Mavuika', 'mavuika charge, dash, charge[final=1];', 'CA D CF'],
+      [
+        'Mavuika',
+        'mavuika charge:9, charge[final=1], charge:2, charge[final=1];',
+        'CA C8F C2F',
+      ],
+      [
+        'Mavuika',
+        'mavuika charge:2, dash[charge_cancel=1], charge:2;',
+        'CA CA D CA CA',
       ],
       ['Sandrone', 'sandrone charge[frames=130];', 'CA[beams=2]'],
       [
@@ -392,6 +409,33 @@ citlali skill; delay(12); citlali attack;`,
         team
       ).rotation
     ).toBe('Xingqiu E -> Bennett swap -> Xiangling E -> Xingqiu')
+  })
+
+  it('what comes between a swap and its member acting is theirs: a wait, a shard picked up', () => {
+    const team = names(['Xingqiu', 'Bennett', 'Zhongli'])
+    const of = (script: string) => convert(script, team).rotation
+    expect(of('xingqiu skill; bennett swap; wait(20); bennett attack:2;')).toBe(
+      'Xingqiu E -> Bennett W20f N2 -> Xingqiu'
+    )
+    expect(
+      of(
+        'xingqiu skill; zhongli swap; pick_up_crystallize("hydro"); wait(5); zhongli attack;'
+      )
+    ).toBe('Xingqiu E -> Zhongli PU[hydro] W5f N1 -> Xingqiu')
+    // (without the swap they are the member's before)
+    expect(of('xingqiu skill; wait(20); bennett attack:2;')).toBe(
+      'Xingqiu E W20f -> Bennett N2 -> Xingqiu'
+    )
+    // (already on the field)
+    expect(of('bennett skill; bennett swap; wait(20); bennett attack;')).toBe(
+      'Bennett E W20f N1'
+    )
+    // (a check right after it)
+    expect(
+      of(
+        'xingqiu skill; bennett swap; wait(20); if .bennett.skill.ready { bennett skill, attack; } else { bennett attack:2; }'
+      )
+    ).toBe('Xingqiu E -> Bennett W20f [E? N1 : N2] -> Xingqiu')
   })
 
   it('follows switch, nested loops with a count, break and return', () => {

@@ -1,17 +1,20 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   type NormalHit,
-  type NormalWatcher,
-  newNormalWatcher,
   normalString,
   shieldMarker,
   templateJump,
-  watchAction,
   withHitlag,
 } from './common'
+import {
+  type NormalWatcher,
+  newNormalWatcher,
+  watchAction,
+} from './normalWatcher'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/thoma, main as of 2026-11-10. */
 
@@ -37,7 +40,7 @@ const thomaNormals: NormalHit[] = [
 ]
 
 interface ThomaState {
-  /** Crimson Ooyoroi's Scorching Ooyoroi (the Fiery Collapse window) ends */
+  /** Crimson Ooyoroi's Scorching Ooyoroi (the Fiery Collapse window) lasts to this frame of his clock */
   burstEnd: number
   /** Fiery Collapse's trigger: the active character's normal attacks (60-frame ICD, 1 s ticks) */
   watch: NormalWatcher
@@ -63,7 +66,9 @@ function fieryCollapse(c: SimContext) {
     snapshotDelay: 0,
   })
   if (c.constellation('Thoma') >= 6)
-    c.buff('Thoma', ['Thoma', 'c6AfterBarrier'], 'on', 11, 360)
+    c.buff('Thoma', ['Thoma', 'c6AfterBarrier'], 'on', 11, 360, {
+      hitlag: 'recipient',
+    })
   // the hit's callback creates (or refreshes) the Blazing Barrier a frame later
   shieldMarker(c, 12, BARRIER, 'Blazing Barrier (Fiery Collapse)')
 }
@@ -105,9 +110,10 @@ export const kit = defineKit({
           icd: 'poleExtra',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 27)
         return {
           frames: 64,
-          framesInto: { dash: 34, jump: 34, swap: 63 },
+          framesInto: { dash: 34, jump: 34, swap: 63, wait: 27 },
         }
       case 'skill': {
         ctx.hit(11, {
@@ -128,7 +134,10 @@ export const kit = defineKit({
         })
         // C6: the Blazing Barrier (9 frames in) gives the party +15% Normal, Charged and Plunging
         // DMG for 6 s
-        if (c >= 6) ctx.buff('Thoma', ['Thoma', 'c6AfterBarrier'], 'on', 9, 360)
+        if (c >= 6)
+          ctx.buff('Thoma', ['Thoma', 'c6AfterBarrier'], 'on', 9, 360, {
+            hitlag: 'recipient',
+          })
         // the Blazing Barrier itself: kqmsim adds it a frame after that (10 frames in)
         shieldMarker(ctx, 10, BARRIER, 'Blazing Barrier')
         // C1: the cooldown is 12 s (gcsim's sim value)
@@ -143,7 +152,7 @@ export const kit = defineKit({
       }
       case 'burst': {
         // Scorching Ooyoroi lasts 15 s (18 s at C2)
-        s.burstEnd = ctx.now + (c >= 2 ? 1080 : 900)
+        s.burstEnd = ctx.characterFrame('Thoma') + (c >= 2 ? 1080 : 900)
         ctx.hit(40, {
           path: ['burst', 'pressDmg'],
           tag: 'burst',
@@ -176,7 +185,7 @@ export const kit = defineKit({
   onPartyAction(
     ctx,
     s: ThomaState,
-    actor,
+    _actor,
     action,
     frames,
     normalStarts,
@@ -188,9 +197,9 @@ export const kit = defineKit({
       action,
       frames,
       {
-        delay: ctx.normalAnimationDelay(actor, 'xingqiu'),
+        delay: 'xingqiu',
         clock: 'Thoma',
-        active: (c) => c.now < s.burstEnd,
+        active: (c) => c.characterFrame('Thoma') <= s.burstEnd,
         fire: fieryCollapse,
         icd: 60,
       },

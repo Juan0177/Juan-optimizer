@@ -1,11 +1,13 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
+  ledString,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
-  withHitlag,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/iansan, main as of 2026-11-10. */
@@ -42,8 +44,6 @@ const BURST_BLESSING_DELAY = 40
 const BURST_POINTS = 15
 /** Fast Skill: the next normal attack or charged attack is a Swift Stormflight, for 5 s */
 const FAST_SKILL = 300
-/** Swift Stormflight's normal attack cancel */
-const SWIFT_TO_NORMAL = 32
 /** A1 Precise Movement: 15 s, with an ICD of 2.8 s for its points */
 const A1_DURATION = 900
 const A1_ICD = 168
@@ -63,10 +63,10 @@ const DEFAULT_MOVEMENT = 6
 interface IansanState {
   /** Nightsoul's blessing is on */
   blessing: boolean
-  /** Its points as of `pointsAt` */
+  /** Its points as of `pointsAt` (they drain on her clock) */
   points: number
   pointsAt: number
-  /** The blessing's timed end (frame) */
+  /** The blessing's timed end (a frame of her clock) */
   blessEnd: number
   /** Bumped on each change, so a scheduled exit only runs if it is still the latest */
   gen: number
@@ -92,12 +92,15 @@ interface IansanState {
   a4Icd: number
 }
 
+/** Her own clock: hitlag holds it */
+const clock = (ctx: SimContext) => ctx.characterFrame('Iansan')
+
 /**
  * A4 (assumed: ascension 4): within 10 s of a Nightsoul Burst, a Scale restore of 1+ point heals
  * the active member, once per 2.8 s of her clock (kqmsim iansan/asc.go:94-116, burst.go:130)
  */
 function a4Heal(ctx: SimContext, s: IansanState) {
-  const frame = ctx.characterFrame('Iansan')
+  const frame = clock(ctx)
   if (frame > s.a4Until || frame <= s.a4Icd) return
   s.a4Icd = frame + 168
   ctx.hit(0, {
@@ -110,7 +113,7 @@ function a4Heal(ctx: SimContext, s: IansanState) {
   })
 }
 
-/** Points at frame `t` (the blessing is on, or they are gone) */
+/** Points at frame `t` of her clock (the blessing is on, or they are gone) */
 const pointsAt = (s: IansanState, t: number) =>
   s.blessing ? Math.max(0, s.points - NS_DECAY * (t - s.pointsAt)) : 0
 
@@ -127,7 +130,7 @@ function scheduleExit(ctx: SimContext, s: IansanState) {
     s.blessEnd,
     s.pointsAt + Math.max(0, s.points - NS_EXIT_POINTS) / NS_DECAY
   )
-  ctx.at(Math.max(0, end - ctx.now), (c2) => {
+  ctx.atCharacter('Iansan', Math.max(0, end - clock(ctx)), (c2) => {
     if (s.gen === gen) exitBlessing(c2, s)
   })
 }
@@ -136,7 +139,7 @@ function scheduleExit(ctx: SimContext, s: IansanState) {
 function exitBlessing(ctx: SimContext, s: IansanState) {
   s.blessing = false
   s.points = 0
-  s.pointsAt = ctx.now
+  s.pointsAt = clock(ctx)
   s.gen++
   s.burstUntil = Math.min(s.burstUntil, ctx.now)
   a1End(ctx, s)
@@ -169,21 +172,21 @@ function a1End(ctx: SimContext, s: IansanState) {
 function enterBlessing(ctx: SimContext, s: IansanState, points: number) {
   s.blessing = true
   s.points = points
-  s.pointsAt = ctx.now
-  s.blessEnd = ctx.now + NS_BLESSING
+  s.pointsAt = clock(ctx)
+  s.blessEnd = s.pointsAt + NS_BLESSING
   scheduleExit(ctx, s)
 }
 
 /** A points change: consumed (dash, jump) or generated; ends the blessing if they run out */
 function consume(ctx: SimContext, s: IansanState, amount: number) {
-  settle(s, ctx.now)
+  settle(s, clock(ctx))
   s.points = Math.max(0, s.points - amount)
   if (s.points <= NS_EXIT_POINTS) exitBlessing(ctx, s)
   else scheduleExit(ctx, s)
 }
 
 function generate(ctx: SimContext, s: IansanState, amount: number) {
-  settle(s, ctx.now)
+  settle(s, clock(ctx))
   s.points = Math.min(NS_MAX, s.points + amount)
   scheduleExit(ctx, s)
 }
@@ -194,7 +197,7 @@ function generate(ctx: SimContext, s: IansanState, amount: number) {
  */
 function burstSample(ctx: SimContext, s: IansanState, gen: number) {
   if (gen !== s.burstGen || ctx.now >= s.burstUntil) return
-  const points = pointsAt(s, ctx.now)
+  const points = pointsAt(s, clock(ctx))
   if (points >= 1)
     ctx.buff(
       'Iansan',
@@ -235,10 +238,12 @@ function restore(ctx: SimContext, s: IansanState, gen: number, c6: boolean) {
       s.c4Stacks--
     }
   }
-  settle(s, ctx.now)
+  settle(s, clock(ctx))
   s.overflow = Math.max(0, s.points + gain - NS_MAX)
   if (c6 && s.overflow > 0)
-    ctx.buff('Iansan', ['Iansan', 'c6Extreme'], 'on', 0, 180)
+    ctx.buff('Iansan', ['Iansan', 'c6Extreme'], 'on', 0, 180, {
+      hitlag: 'recipient',
+    })
   if (gain > 0) {
     s.points = Math.min(NS_MAX, s.points + gain)
     scheduleExit(ctx, s)
@@ -254,6 +259,8 @@ function restore(ctx: SimContext, s: IansanState, gen: number, c6: boolean) {
 function swift(ctx: SimContext, s: IansanState): ActionResult {
   ctx.hit(25, {
     path: ['charged', 'swiftDmg'],
+    blunt: true,
+    poiseDamage: 120,
     tag: 'charged',
     element: 'electro',
     applies: true,
@@ -263,30 +270,25 @@ function swift(ctx: SimContext, s: IansanState): ActionResult {
   })
   // A1 Precise Movement: from the Swift's hit (once per Swift)
   ctx.at(25, (c2) => a1Start(c2, s))
-  return {
-    frames: 33,
-    framesInto: {
-      normal: SWIFT_TO_NORMAL,
-      burst: 24,
-      dash: 30,
-      jump: 27,
-      swap: 31,
+  return pausedBy(
+    ctx,
+    {
+      frames: 33,
+      framesInto: { normal: 32, burst: 24, dash: 30, jump: 27, swap: 31 },
     },
-  }
+    { hitmarks: [25], hitlag: [3] }
+  )
 }
 
-/** A normal attack string, starting `offset` frames into the action */
-function normalAt(
-  ctx: SimContext,
-  count: number,
-  offset: number
-): ActionResult {
-  const r = normalString(
+/** A normal attack string */
+const string = (ctx: SimContext, count: number): ActionResult =>
+  normalString(
     iansanNormals,
     count,
     (i, d) =>
-      ctx.hit(offset + d, {
+      ctx.hit(d, {
         path: ['normal', `${i}`],
+        ...(i === 2 && { blunt: true, poiseDamage: 60 }),
         tag: 'normal',
         element: 'physical',
         applies: true,
@@ -295,17 +297,6 @@ function normalAt(
       }),
     ctx
   )
-  if (offset === 0) return r
-  return {
-    frames: offset + r.frames,
-    framesInto: Object.fromEntries(
-      Object.entries(r.framesInto ?? {}).map(([k, v]) => [
-        k,
-        offset + (v as number),
-      ])
-    ),
-  }
-}
 
 export const kit = defineKit({
   characterKey: 'Iansan',
@@ -314,8 +305,8 @@ export const kit = defineKit({
   chargesFreely: (ctx, s: IansanState) => ctx.now < s.fastUntil,
   nightsoul(ctx, s: IansanState) {
     return {
-      active: s.blessing && ctx.now < s.blessEnd,
-      points: pointsAt(s, ctx.now),
+      active: s.blessing && clock(ctx) < s.blessEnd,
+      points: pointsAt(s, clock(ctx)),
       max: NS_MAX,
     }
   },
@@ -340,7 +331,7 @@ export const kit = defineKit({
   }),
   // A4: 10 s after any Nightsoul Burst (a status on her clock)
   onNightsoulBurst(ctx, s: IansanState) {
-    s.a4Until = ctx.characterFrame('Iansan') + 600
+    s.a4Until = clock(ctx) + 600
   },
   onPartyAction(ctx, s: IansanState, actor, action, _frames, normalStarts) {
     // movement (gcsim's OnMovement at each action's start, logged while the Scale is up and Iansan
@@ -353,11 +344,12 @@ export const kit = defineKit({
       (action.kind !== 'wait' || (action.walk && action.movement))
     ) {
       const metres = action.movement ?? DEFAULT_MOVEMENT
-      const starts =
-        action.kind === 'normal'
-          ? (normalStarts?.map((n) => n.offset) ??
-            Array(action.count ?? 1).fill(0))
-          : [0]
+      const presses = action.kind === 'normal' ? (action.count ?? 1) : 1
+      const later = (normalStarts ?? []).filter((n) => n.offset > 0)
+      const starts = [
+        ...Array(Math.max(1, presses - later.length)).fill(0),
+        ...later.map((n) => n.offset),
+      ]
       if (metres > 0)
         for (const offset of starts)
           ctx.at(offset, (c2) => {
@@ -407,11 +399,9 @@ export const kit = defineKit({
         if (ctx.now < s.fastUntil) {
           // Fast Skill: this attack is a Swift Stormflight; the rest of the string is normal
           s.fastUntil = -1
-          const first = swift(ctx, s)
-          if (count <= 1) return first
-          return normalAt(ctx, count - 1, SWIFT_TO_NORMAL)
+          return ledString(ctx, swift(ctx, s), count, string)
         }
-        return normalAt(ctx, count, 0)
+        return string(ctx, count)
       }
       case 'charged':
         if (s.blessing || ctx.now < s.fastUntil) {
@@ -426,6 +416,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 21)
         return {
           frames: 55,
           framesInto: {
@@ -447,16 +438,26 @@ export const kit = defineKit({
           nightsoul: true,
           label: 'Thunderbolt Rush',
         })
+        enemyHitlag(ctx, 9)
         s.fastUntil = ctx.now + FAST_SKILL
         ctx.at(E_BLESSING_DELAY, (c2) => enterBlessing(c2, s, NS_MAX))
         return {
           cooldown: { key: 'skill', frames: 960 },
           frames: 137,
-          framesInto: { normal: 32, burst: 31, dash: 27, jump: 32, swap: 33 },
+          framesInto: {
+            normal: 32,
+            burst: 31,
+            dash: 27,
+            jump: 32,
+            swap: 33,
+            walk: 38,
+          },
         }
       case 'burst': {
         ctx.hit(38, {
           path: ['burst', 'skillDmg'],
+          blunt: true,
+          poiseDamage: 180,
           tag: 'burst',
           element: 'electro',
           applies: true,
@@ -482,7 +483,8 @@ export const kit = defineKit({
         burstSample(ctx, s, gen)
         ctx.at(RESTORE, (c2) => restore(c2, s, gen, c6))
         // the hit pauses her 2 frames (gcsim's 0.02 s HitlagHaltFrames)
-        return withHitlag(
+        return pausedBy(
+          ctx,
           {
             cooldown: { key: 'burst', frames: BURST_CD },
             frames: 45,

@@ -32,6 +32,7 @@ import type { Data, Info, NodeData, NumNode, ReadNode, StrNode } from './type'
 import {
   constant,
   equal,
+  equalStr,
   frac,
   infoMut,
   lookup,
@@ -151,6 +152,8 @@ const inputBase = {
     overridableSelf: stringRead('small'),
     nonOverridableSelf: stringRead('small'),
     team: stringRead('small'),
+    /** The party's Pyro one again: it melts away the Cryo that `team` reads first */
+    teamPyro: stringRead('small'),
   },
 
   base: objKeyMap(['atk', 'hp', 'def'], (key) => read('add', info(key))),
@@ -567,8 +570,19 @@ const tally = {
  */
 const uiInput = input
 
+/**
+ * Infusions that can be overridden are elements on the weapon, and react there (KQM's library,
+ * Weapon Infusion, and its Candace guide): Pyro melts Cryo away, Hydro overtakes Pyro, Cryo freezes
+ * a Hydro weapon, which then deals Cryo DMG, and the party's overtake the character's own.
+ */
 export const infusionNode = stringPrio(
   input.infusion.nonOverridableSelf,
+  equalStr(input.infusion.team, 'cryo', input.infusion.teamPyro),
+  equalStr(
+    input.infusion.team,
+    'hydro',
+    equalStr(input.infusion.overridableSelf, 'cryo', 'cryo')
+  ),
   unequalStr(input.infusion.team, none, input.infusion.team),
   input.infusion.overridableSelf
 )

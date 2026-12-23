@@ -1,48 +1,67 @@
 import type { RotationAction } from '../parse'
-import type { ActionResult, SimContext, SimHit } from '../types'
+import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   atkSpdAdjust,
+  delayed,
   flatEnergy,
   GCSIM,
   hitParticles,
   type NormalHit,
   normalString,
   particleMarker,
+  startDelays,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/wanderer, main as of 2026-11-10. */
 
 /** Normal attack string N1..N3 (N3 has two hits), gcsim's attackFrames; hits include the 5-frame travel */
 const wandererNormals: NormalHit[] = [
-  { hitmarks: [16], toNormal: 26, toCharged: 24, toAbil: 11, frames: 35 },
-  { hitmarks: [11], toNormal: 18, toCharged: 27, toAbil: 5, frames: 39 },
-  { hitmarks: [37, 46], toNormal: 64, toCharged: 50, toAbil: 33, frames: 76 },
+  {
+    hitmarks: [16],
+    toNormal: 26,
+    toCharged: 24,
+    toAbil: 12,
+    into: { jump: 11, swap: 11 },
+    frames: 35,
+  },
+  {
+    hitmarks: [11],
+    toNormal: 18,
+    toCharged: 27,
+    toAbil: 5,
+    into: { dash: 6 },
+    frames: 39,
+  },
+  {
+    hitmarks: [37, 46],
+    toNormal: 64,
+    toCharged: 50,
+    toAbil: 33,
+    into: { dash: 34, jump: 34 },
+    frames: 76,
+  },
 ]
 
 /** Windfavored (Kuugo) normal attacks: the same string, quicker */
 const windNormals: NormalHit[] = [
   { hitmarks: [20], toNormal: 30, toCharged: 31, toAbil: 15, frames: 43 },
-  { hitmarks: [8], toNormal: 17, toCharged: 23, toAbil: 3, frames: 34 },
-  { hitmarks: [37, 45], toNormal: 54, toCharged: 53, toAbil: 33, frames: 70 },
-]
-
-type Cancels = Required<
-  Pick<
-    NonNullable<ActionResult['framesInto']>,
-    'skill' | 'burst' | 'dash' | 'jump' | 'swap' | 'wait'
-  >
->
-/** gcsim's per-hit cancels into the other actions (InitNormalCancelSlice and its overrides) */
-const normalCancels: Cancels[] = [
-  { skill: 12, burst: 12, dash: 12, jump: 11, swap: 11, wait: 11 },
-  { skill: 5, burst: 5, dash: 6, jump: 5, swap: 5, wait: 5 },
-  { skill: 33, burst: 33, dash: 34, jump: 34, swap: 33, wait: 33 },
-]
-const windCancels: Cancels[] = [
-  { skill: 15, burst: 15, dash: 15, jump: 15, swap: 15, wait: 15 },
-  { skill: 4, burst: 6, dash: 5, jump: 5, swap: 3, wait: 3 },
-  { skill: 33, burst: 33, dash: 40, jump: 33, swap: 40, wait: 33 },
+  {
+    hitmarks: [8],
+    toNormal: 17,
+    toCharged: 23,
+    toAbil: 5,
+    into: { skill: 4, burst: 6, swap: 3 },
+    frames: 34,
+  },
+  {
+    hitmarks: [37, 45],
+    toNormal: 54,
+    toCharged: 53,
+    toAbil: 33,
+    into: { dash: 40, swap: 40 },
+    frames: 70,
+  },
 ]
 
 /** Windfavored: 100 Kuugoryoku Points (120 with A1's Hydro), one per 6 frames; a dash costs 15 */
@@ -164,7 +183,6 @@ function poll(c: SimContext, s: WandererState, id: number) {
 /** The windup before a normal attack (gcsim's attackWindupNormal / attackWindupE) */
 function normalWindup(wf: boolean, prev: RotationAction | undefined): number {
   if (!wf) {
-    if (prev?.kind === 'normal') return prev.count === 3 ? 3 : 0
     if (prev?.kind === 'charged' || prev?.kind === 'burst') return -2
     return 0
   }
@@ -185,20 +203,6 @@ function chargeWindup(wf: boolean, prev: RotationAction | undefined): number {
   if (prev?.kind === 'burst') return -2
   if (prev?.kind === 'dash') return -9
   return 0
-}
-
-/** Moves a result's frames (the whole action) by `by` */
-function shifted(r: ActionResult, by: number): ActionResult {
-  if (by === 0) return r
-  return {
-    ...r,
-    frames: r.frames + by,
-    framesInto:
-      r.framesInto &&
-      Object.fromEntries(
-        Object.entries(r.framesInto).map(([k, v]) => [k, (v as number) + by])
-      ),
-  }
 }
 
 /**
@@ -251,8 +255,6 @@ export const kit = defineKit({
   source: `${GCSIM}/wanderer`,
   // A4's Descent and C4's extra buff are random
   sampled: true,
-  normalAnimationDelay: (ctx, s: WandererState, kind) =>
-    kind === 'xingqiu' && inWf(s, ctx.now) ? 12 : 0,
   // "D?": a dash only with A4's Descent in Windfavored (gcsim's `if .wanderer.mods.wanderer-a4`)
   actionReadyAt: (ctx, s: WandererState, action) =>
     action.kind === 'dash' &&
@@ -260,6 +262,7 @@ export const kit = defineKit({
     !(inWf(s, ctx.now) && s.descent)
       ? Number.POSITIVE_INFINITY
       : ctx.now,
+  freeDash: (ctx, s: WandererState) => inWf(s, ctx.now),
   meters: (ctx, s: WandererState) => [
     {
       name: 'Kuugoryoku Points',
@@ -308,15 +311,11 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'normal': {
         const windup = normalWindup(wf, previous) + fall
-        ctx.frameTrace?.windups.push({ at: 0, frames: windup })
-        const table = wf ? windNormals : wandererNormals
-        const cancels = wf ? windCancels : normalCancels
-        const n = action.count ?? 1
-        const r = normalString(
-          table,
-          n,
+        const string = normalString(
+          wf ? windNormals : wandererNormals,
+          action.count ?? 1,
           (i, d) => {
-            ctx.hit(windup + d, {
+            ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
               element: 'anemo',
@@ -327,17 +326,20 @@ export const kit = defineKit({
               // even if Windfavored ends before the hit (a burst cancel)
               ...(wf ? { states: wfStates(s) } : {}),
             })
-            if (wf && c >= 6) ctx.at(windup + d, (c2) => c6Hit(c2, s, i))
+            if (wf && c >= 6) ctx.at(d, (c2) => c6Hit(c2, s, i))
           },
-          ctx
+          ctx,
+          (hit, i, step) => {
+            // N1 right after N3 comes 3 frames later (not in Windfavored)
+            const afterN3 =
+              !wf && !i && (step > 0 || previous?.kind === 'normal')
+            return {
+              ...hit,
+              windup: (step ? 0 : windup) + (afterN3 ? 3 : 0),
+            }
+          }
         )
-        // gcsim's per-hit cancels for the last hit of the string
-        const last = r.normalStarts![r.normalStarts!.length - 1]
-        const speed = ctx.normalAttackSpeed(n > 1)
-        const into = { ...r.framesInto }
-        for (const [k, v] of Object.entries(cancels[last.index]))
-          into[k as keyof Cancels] = last.offset + atkSpdAdjust(v, speed)
-        return shifted({ ...r, framesInto: into }, windup)
+        return wf ? startDelays(string, 12, 0) : string
       }
       case 'charged': {
         const windup = chargeWindup(wf, previous) + fall
@@ -350,7 +352,10 @@ export const kit = defineKit({
           label: wf ? 'Kuugo: Toufukai' : 'Charged Attack',
           ...(wf ? { states: wfStates(s) } : {}),
         })
-        const adj = (f: number) => windup + atkSpdAdjust(f, ctx.attackSpeed)
+        // (ATK SPD is for Normal Attacks, in the game's files too: only C1 speeds this up as well)
+        const adj = (f: number) =>
+          windup +
+          Math.max(wf ? 38 : 37, atkSpdAdjust(f, wf && c >= 1 ? 0.1 : 0))
         if (wf)
           return {
             frames: adj(70),
@@ -394,7 +399,7 @@ export const kit = defineKit({
           applies: true,
           label: 'Low Plunge',
         })
-        return shifted(
+        return delayed(
           {
             frames: 72,
             framesInto: {
@@ -485,7 +490,7 @@ export const kit = defineKit({
             },
           }
         }
-        return shifted(
+        return delayed(
           {
             cooldown: { key: 'burst', frames: 900 },
             frames: 101,

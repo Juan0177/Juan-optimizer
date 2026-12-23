@@ -1,6 +1,7 @@
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -375,6 +376,7 @@ export const kit = defineKit({
           ctx.atCharacter('Odette', d, (at) => {
             at.hit(0, {
               path: ['burst', 'slashDmg'],
+              ...(d === 112 && { blunt: true, poiseDamage: 30 }),
               tag: 'burst',
               element: 'cryo',
               applies: true,
@@ -497,6 +499,7 @@ export const kit = defineKit({
           },
         ],
       })
+      enemyHitlag(ctx, 5, 3)
     }
   },
   cooldownKey: (s: OdetteState, action) =>

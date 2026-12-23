@@ -186,11 +186,14 @@ export function gcsimLookup(
         return undefined
       }
       const name = rest.join('.')
-      // (gcsim's NextNormalCounter: the next Normal Attack's hit, 1 after the string's last)
-      if (name === 'normal')
-        return live.onField === ck ? live.normalCounter + 1 : 1
       if (name === 'onfield') return live.onField === ck ? 1 : 0
       const ctx = ctxAt(t, ck)
+      const own = kits[ck]?.gcsimFields?.[name]
+      // (gcsim's NextNormalCounter: the next Normal Attack's hit, 1 after the string's last)
+      if (name === 'normal')
+        return live.onField === ck
+          ? (own?.(ctx, states.get(ck)) ?? live.normalCounter + 1)
+          : 1
       if (name === 'cons') return ctx.constellation(ck)
       if (name === 'hpratio') return ctx.hpRatio(ck) ?? 1
       if (name === 'bolratio') return ctx.bondRatio(ck)
@@ -201,8 +204,7 @@ export function gcsimLookup(
         if (!ns) return undefined
         return name === 'nightsoul.state' ? (ns.active ? 1 : 0) : ns.points
       }
-      const get = kits[ck]?.gcsimFields?.[name]
-      return get ? get(ctx, states.get(ck)) : undefined
+      return own?.(ctx, states.get(ck))
     },
     call(name) {
       if (name === 'f') return t

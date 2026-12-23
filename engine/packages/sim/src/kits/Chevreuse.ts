@@ -2,6 +2,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -173,6 +174,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 27)
         return {
           frames: 65,
           framesInto: {
@@ -197,6 +199,7 @@ export const kit = defineKit({
             'skill',
             overcharged ? 'ballDmg' : hold ? 'holdDmg' : 'pressDmg',
           ],
+          ...(overcharged && { blunt: true, poiseDamage: 125 }),
           tag: 'skill',
           element: 'pyro',
           applies: true,
@@ -249,6 +252,8 @@ export const kit = defineKit({
           for (let b = 0; b < 2; b++)
             ctx.hit(hitmark + 48, {
               path: ['constellation2', 'dmg'],
+              blunt: true,
+              poiseDamage: 25,
               tag: 'skill',
               element: 'pyro',
               applies: true,
@@ -275,6 +280,7 @@ export const kit = defineKit({
                 dash: 21,
                 jump: 23,
                 swap: 23,
+                walk: 24,
               },
             }
           : {
@@ -287,6 +293,7 @@ export const kit = defineKit({
                 dash: 23,
                 jump: 25,
                 swap: 24,
+                walk: 24,
               },
             }
         if (!noCooldown)
@@ -296,12 +303,15 @@ export const kit = defineKit({
       case 'burst': {
         ctx.hit(59, {
           path: ['burst', 'grenadeDmg'],
+          blunt: true,
+          poiseDamage: 100,
           tag: 'burst',
           element: 'pyro',
           applies: true,
           durability: 50,
           icd: 'none',
           label: 'Explosive Grenade',
+          snapshotDelay: 43,
         })
         // 8 shells in 5 groups, exploding 24-60 frames after the grenade's hit
         const groups: [delay: number, count: number][] = [
@@ -315,11 +325,14 @@ export const kit = defineKit({
           for (let j = 0; j < count; j++)
             ctx.hit(59 + delay, {
               path: ['burst', 'shellDmg'],
+              blunt: true,
+              poiseDamage: 25,
               tag: 'burst',
               element: 'pyro',
               applies: true,
               icd: 'ChevreuseBurstMines',
               label: 'Secondary Explosive Shell',
+              snapshotDelay: 43,
             })
         if (c >= 4) {
           s.c4Until = ctx.now + 6 * 60
@@ -376,6 +389,8 @@ export const kit = defineKit({
       })
     }
     s.ball = true
-    ctx.buff('Chevreuse', ['Chevreuse', 'a1AfterOverload'], 'on', 1, 360)
+    ctx.buff('Chevreuse', ['Chevreuse', 'a1AfterOverload'], 'on', 1, 360, {
+      hitlag: 'enemy',
+    })
   },
 })

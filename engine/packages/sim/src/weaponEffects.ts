@@ -151,14 +151,11 @@ export const byRefinement = (v: ByRefinement | undefined, r: number) =>
 /** Reaction marks that are no reaction event (gcsim has none for them) */
 const NOT_REACTIONS = new Set(['moondrift', 'moondriftHarmony'])
 /**
- * A reaction event, once per reaction as gcsim fires them: its mark (`_reaction`), or for
- * Hyperbloom and Burgeon (no mark) their damage. A reaction's own damage hits (Overloaded's,
- * Swirl's) and Burning's ticks are not more of them
+ * A reaction event, once per reaction as gcsim fires them: its mark (`_reaction`). A reaction's own
+ * damage hits (Overloaded's, Swirl's) and Burning's ticks are not more of them
  */
 export const isReactionEvent = (hit: SimHit) =>
-  (hit.path[0] === '_reaction' && !NOT_REACTIONS.has(hit.path[1] ?? '')) ||
-  (hit.path[0] === 'reaction' &&
-    (hit.path[1] === 'hyperbloom' || hit.path[1] === 'burgeon'))
+  hit.path[0] === '_reaction' && !NOT_REACTIONS.has(hit.path[1] ?? '')
 
 /** A damage hit (not a marker or a reaction's own damage) */
 const isDamage = (hit: SimHit) =>

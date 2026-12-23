@@ -546,14 +546,14 @@ export const kit = defineKit({
             failed:
               'Anastasya: she cannot use Charged Attacks with the Blessing of Honor.',
           }
-        hit(
-          ctx,
-          96,
-          ['charged', 'fullyCharged'],
-          'Fully-Charged Aimed Shot',
-          'charged',
-          true
-        )
+        ctx.hit(96, {
+          path: ['charged', 'fullyCharged'],
+          tag: 'charged',
+          element: 'cryo',
+          applies: true,
+          icd: 'charged',
+          label: 'Fully-Charged Aimed Shot',
+        })
         return { frames: 96, framesInto: { dash: 86, jump: 86 } }
       case 'skill': {
         if (ctx.now < s.triumphUntil) {

@@ -213,8 +213,7 @@ export const claymore2: WeaponModule[] = [
   },
   {
     // Any party Pyro reaction refreshes the wielder's 8 s Skill bonus, off field
-    // too; as kqmsim earthshaker.go. Pyro damage alone is not a trigger; Burgeon has no
-    // reaction mark (its damage is the event).
+    // too; as kqmsim earthshaker.go. Pyro damage alone is not a trigger.
     weapon: 'EarthShaker',
     custom: (api) => {
       const path = ['EarthShaker', 'pyroReaction']
@@ -225,18 +224,17 @@ export const claymore2: WeaponModule[] = [
         },
         onHit(ctx, hit) {
           const reaction = hit.path[1]
-          const burgeon = hit.path[0] === 'reaction' && reaction === 'burgeon'
           if (
-            !burgeon &&
-            (hit.path[0] !== '_reaction' ||
-              (![
-                'overloaded',
-                'vaporize',
-                'melt',
-                'pyroSwirl',
-                'burning',
-              ].includes(reaction) &&
-                !(reaction === 'crystallize' && hit.element === 'pyro')))
+            hit.path[0] !== '_reaction' ||
+            (![
+              'overloaded',
+              'vaporize',
+              'melt',
+              'pyroSwirl',
+              'burning',
+              'burgeon',
+            ].includes(reaction) &&
+              !(reaction === 'crystallize' && hit.element === 'pyro'))
           )
             return
           for (const k of api.members.filter(api.holds))

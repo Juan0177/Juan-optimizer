@@ -96,6 +96,7 @@ export const kit = defineKit({
               applies: true,
               icd: 'Tighnari',
               label: 'Clusterbloom Arrow',
+              snapshotDelay: wreath,
             })
           if (c >= 6)
             ctx.hit(wreath + 35, {
@@ -105,6 +106,7 @@ export const kit = defineKit({
               applies: true,
               icd: 'none',
               label: 'Karma Adjudged (C6)',
+              snapshotDelay: wreath,
             })
           // A1: EM +50 for 4 s, from 1 frame after the wreath's cast point (the sheet gates A1)
           ctx.buff(
@@ -172,8 +174,16 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Tanglevine Shaft',
+            snapshotDelay: 77,
           })
-        for (const t of [147, 153, 160, 161, 171, 175])
+        for (const [t, first] of [
+          [147, 112],
+          [153, 117],
+          [160, 120],
+          [161, 121],
+          [171, 126],
+          [175, 128],
+        ])
           ctx.hit(t, {
             path: ['burst', 'secondaryDmg'],
             tag: 'burst',
@@ -181,6 +191,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Secondary Tanglevine Shaft',
+            snapshotDelay: first,
           })
         // C4: the party gets EM for 8 s when the burst is cast (gcsim: while he is on the field);
         // a reaction by a Tanglevine Shaft raises it and restarts the 8 s (see onHit)

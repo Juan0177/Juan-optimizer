@@ -4,7 +4,9 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  onGadgetTouched,
   templateJump,
+  triggeredHitlag,
   withHitlag,
 } from './common'
 
@@ -62,7 +64,7 @@ const surging: Hit = {
   label: 'Surging Blade',
 }
 
-/** C6's infusion and Anemo DMG Bonus: 6 s */
+/** C6's infusion and Anemo DMG Bonus (gcsim: 6.4 s; the game text says 6 s) */
 const C6_DURATION = 360
 
 /** The Bogglecat Box lasts 754 frames from its appearance (14 frames after the burst) */
@@ -79,9 +81,6 @@ interface LynetteState {
   boxEnd: number
   /** It has absorbed its element (it does once, then it is gone) */
   absorbed: boolean
-  /** C6's Anemo infusion lasts from infuseFrom to infuseTo */
-  infuseFrom: number
-  infuseTo: number
   /** Surging Blade's ICD: the next one from this frame */
   bladeReady: number
 }
@@ -122,15 +121,10 @@ export const kit = defineKit({
     boxStart: -1,
     boxEnd: -1,
     absorbed: false,
-    infuseFrom: -1,
-    infuseTo: -1,
     bladeReady: -1,
   }),
   act(ctx, s: LynetteState, action, previous) {
     const c = ctx.constellation('Lynette')
-    /** Her attacks are Anemo while C6's infusion is on, else physical */
-    const infused = (t: number): HitElement =>
-      t >= s.infuseFrom && t < s.infuseTo ? 'anemo' : 'physical'
     switch (action.kind) {
       case 'normal':
         return normalString(
@@ -140,7 +134,7 @@ export const kit = defineKit({
             ctx.hit(d, {
               path: ['normal', lynetteNodes[i][j]],
               tag: 'normal',
-              element: infused(ctx.now + d),
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}${lynetteNodes[i].length > 1 ? ` (hit ${j + 1})` : ''}`,
@@ -151,7 +145,7 @@ export const kit = defineKit({
         ctx.hit(12, {
           path: ['charged', 'dmg1'],
           tag: 'charged',
-          element: infused(ctx.now + 12),
+          element: 'physical',
           applies: true,
           icd: 'normal',
           label: 'Charged Attack',
@@ -159,7 +153,7 @@ export const kit = defineKit({
         ctx.hit(13, {
           path: ['charged', 'dmg2'],
           tag: 'charged',
-          element: infused(ctx.now + 13),
+          element: 'physical',
           applies: true,
           icd: 'normal',
           label: 'Charged Attack (2nd hit)',
@@ -205,20 +199,21 @@ export const kit = defineKit({
           ctx.atCharacter('Lynette', thrustAt + 60 * k, (c2) =>
             c2.drainHp('Lynette', 0.06, 0, { ofCurrent: true })
           )
-        if (ctx.now + thrustAt >= s.bladeReady) {
+        const own = ctx.characterFrame('Lynette') + thrustAt
+        if (own >= s.bladeReady) {
           ctx.hit(bladeAt, surging)
-          s.bladeReady = ctx.now + thrustAt + 600
+          triggeredHitlag(ctx, 'Lynette', bladeAt, 4, 'Surging Blade hitlag')
+          s.bladeReady = own + 601
         }
         if (c >= 6) {
-          // (gcsim: 6.4 s; the game text says 6 s)
-          s.infuseFrom = ctx.now + c6At
-          s.infuseTo = ctx.now + c6At + C6_DURATION
+          ctx.infuse('anemo', c6At, C6_DURATION, 'Lynette', 'self')
           ctx.buff(
             'Lynette',
             ['Lynette', 'c6AfterThrust'],
             'on',
             c6At,
-            C6_DURATION
+            C6_DURATION,
+            { hitlag: 'recipient' }
           )
         }
         return withHitlag(
@@ -274,8 +269,8 @@ export const kit = defineKit({
         s.boxStart = ctx.now + 14
         s.boxEnd = ctx.now + 14 + BOX_DURATION
         s.absorbed = false
-        // Elemental Conversion: the box checks every 0.3 s for an aura it touches (Cryo > Pyro >
-        // Hydro > Electro, gcsim's AbsorbCheck), once per box
+        // Elemental Conversion, once per box: from the first attack that hits it (`onHit`), or an
+        // aura it touches, checked every 0.3 s (Cryo > Pyro > Hydro > Electro, gcsim's AbsorbCheck)
         const boxEnd = s.boxEnd
         const check = (c2: SimContext) => {
           if (s.boxEnd !== boxEnd || s.absorbed || c2.now >= boxEnd) return
@@ -285,11 +280,13 @@ export const kit = defineKit({
         }
         ctx.at(14 + 18, check)
         // A1: the party's ATK +8-20% for 10 s
-        ctx.buff('Lynette', ['Lynette', 'a1AfterBurst'], 'on', 0, 600)
+        ctx.buff('Lynette', ['Lynette', 'a1AfterBurst'], 'on', 0, 600, {
+          hitlag: 'recipient',
+        })
         return {
           cooldown: { key: 'burst', frames: 1080 },
           frames: 56,
-          framesInto: { normal: 55, dash: 46, jump: 44, swap: 43 },
+          framesInto: { normal: 55, dash: 46, jump: 44, swap: 43, walk: 50 },
         }
       }
       case 'dash':
@@ -301,7 +298,7 @@ export const kit = defineKit({
         ctx.hit(45, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: infused(ctx.now + 45),
+          element: 'physical',
           applies: true,
           durability: 25,
           icd: 'none',
@@ -320,6 +317,12 @@ export const kit = defineKit({
       default:
         return { frames: 30 }
     }
+  },
+  onHit(ctx, s: LynetteState, hit) {
+    onGadgetTouched(ctx, hit, ABSORBABLE, (c, element) => {
+      if (!s.absorbed && c.now >= s.boxStart && c.now < s.boxEnd)
+        convert(c, s, element)
+    })
   },
   // C4: two charges of Enigmatic Feint
   charges: (cons) => ({ skill: cons >= 4 ? 2 : 1 }),

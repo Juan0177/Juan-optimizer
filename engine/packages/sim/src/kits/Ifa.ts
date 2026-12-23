@@ -1,9 +1,10 @@
 import type { RotationAction } from '../parse'
-import type { ActionResult, SimContext } from '../types'
-import { defineKit } from '../types'
+import type { ActionResult, NormalStateStart, SimContext } from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
   atkSpdAdjust,
   flatEnergy,
+  joined,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -16,7 +17,14 @@ import {
 const ifaNormals: NormalHit[] = [
   { hitmarks: [10], toNormal: 15, toCharged: 18, toAbil: 10, frames: 27 },
   { hitmarks: [13], toNormal: 20, toCharged: 19, toAbil: 13, frames: 31 },
-  { hitmarks: [42], toNormal: 90, toCharged: 81, toAbil: 42, frames: 90 },
+  {
+    hitmarks: [42],
+    toNormal: 90,
+    toCharged: 81,
+    toAbil: 42,
+    into: { walk: 88 },
+    frames: 90,
+  },
 ]
 
 /** Nightsoul Blessing: 80 points, 0.8 per 6f, the last drain at 598f */
@@ -190,43 +198,57 @@ export const kit = defineKit({
     const c = ctx.constellation('Ifa')
     switch (action.kind) {
       case 'normal': {
-        if (s.ns) {
-          // Tonic Shot taps: one per normal attack, 54f apart (attack speed applies), the hit 3f
-          // in if the blessing is still on
-          const n = action.count ?? 1
-          let start = 0
-          for (let i = 0; i < n; i++) {
-            tonicShot(ctx, s, start + 3, ['skill', 'tonicDmg'], 'Tonic Shot')
-            if (i < n - 1)
-              start += atkSpdAdjust(54, ctx.normalAttackSpeed(i > 0))
-          }
-          const speed = ctx.normalAttackSpeed(n > 1)
-          return holdSwap(ctx, s, {
-            frames: start + atkSpdAdjust(54, speed),
-            framesInto: {
-              normal: start + atkSpdAdjust(54, speed),
-              charged: start + atkSpdAdjust(42, speed),
-              skill: start,
-              burst: start,
-              dash: start,
-              jump: start,
-              swap: start,
-            },
-          })
+        const string = (c2: SimContext, count: number) =>
+          normalString(
+            ifaNormals,
+            count,
+            (i, d) =>
+              c2.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'anemo',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}`,
+              }),
+            c2
+          )
+        const n = action.count ?? 1
+        if (!s.ns) return string(ctx, n)
+        // Tonic Shot taps: one per press while the blessing is on, 54f apart (attack speed applies),
+        // the hit 3f in if it still is
+        const normalStarts: NormalStateStart[] = []
+        let start = 0
+        let next = 0
+        while (normalStarts.length < n && (!next || ctx.now + next < s.nsEnd)) {
+          start = next
+          normalStarts.push({ offset: start, index: SPECIAL_NORMAL })
+          ctx.queueFrom(start)
+          tonicShot(ctx, s, start + 3, ['skill', 'tonicDmg'], 'Tonic Shot')
+          next += atkSpdAdjust(
+            54,
+            ctx.normalAttackSpeed(normalStarts.length > 1)
+          )
         }
-        return normalString(
-          ifaNormals,
-          action.count ?? 1,
-          (i, d) =>
-            ctx.hit(d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'anemo',
-              applies: true,
-              icd: 'normal',
-              label: `N${i + 1}`,
-            }),
-          ctx
+        const taps: ActionResult = {
+          normalStarts,
+          frames: next,
+          framesInto: {
+            normal: next,
+            charged:
+              start +
+              atkSpdAdjust(42, ctx.normalAttackSpeed(normalStarts.length > 1)),
+            skill: start,
+            burst: start,
+            dash: start,
+            jump: start,
+            swap: start,
+          },
+        }
+        return holdSwap(
+          ctx,
+          s,
+          joined(ctx, taps, n - normalStarts.length, string)
         )
       }
       case 'charged': {
@@ -383,7 +405,10 @@ export const kit = defineKit({
           label: 'Compound Sedation Field',
         })
         // C4: EM for 15 s after the burst (the sheet's c4AfterBurst condition)
-        if (c >= 4) ctx.buff('Ifa', ['Ifa', 'c4AfterBurst'], 'on', 0, 900)
+        if (c >= 4)
+          ctx.buff('Ifa', ['Ifa', 'c4AfterBurst'], 'on', 0, 900, {
+            hitlag: 'recipient',
+          })
         // a following wait starts at 64 frames either way (gcsim's CanQueueAfter is the
         // blessing's dash cancel)
         return holdSwap(ctx, s, {

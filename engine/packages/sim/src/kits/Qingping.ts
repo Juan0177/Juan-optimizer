@@ -255,6 +255,8 @@ function act(
         })
       ctx.hit(BURST_HIT, {
         path: ['burst', 'dmg'],
+        blunt: true,
+        poiseDamage: 100,
         tag: 'burst',
         element: 'cryo',
         applies: true,

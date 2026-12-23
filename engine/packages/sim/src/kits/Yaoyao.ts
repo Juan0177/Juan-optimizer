@@ -1,11 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimBuffSnapshot, SimContext } from '../types'
+import type { SimBuffSnapshot, SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   type NormalHit,
   normalString,
+  statsOf,
   templateJump,
   turretParticles,
   turretReady,
@@ -46,6 +48,7 @@ const yaoyaoNormals: NormalHit[] = [
     toNormal: 59,
     toCharged: 59,
     toAbil: 21,
+    into: { walk: 54 },
     frames: 59,
   },
 ]
@@ -156,8 +159,8 @@ const throwRadish = (
   icd: string,
   label: string,
   icdGroup: string,
-  snapshotAt?: number
-) =>
+  stats: SimSnapshot
+) => {
   c.hit(13, {
     path,
     tag: path[0] === 'burst' ? 'burst' : 'skill',
@@ -167,37 +170,16 @@ const throwRadish = (
     icd,
     icdGroup,
     label,
-    ...(snapshotAt === undefined
-      ? {}
-      : {
-          statSnapshots: [
-            {
-              stat: 'atk' as const,
-              path: ['total', 'atk'],
-              t: snapshotAt,
-              onField: 'Yaoyao' as const,
-            },
-            {
-              stat: 'dendro_dmg_' as const,
-              path: ['total', 'dendro_dmg_'],
-              t: snapshotAt,
-              onField: 'Yaoyao' as const,
-            },
-            {
-              stat: 'eleMas' as const,
-              path: ['total', 'eleMas'],
-              t: snapshotAt,
-              onField: 'Yaoyao' as const,
-            },
-          ],
-        }),
+    ...statsOf(stats),
   })
+  enemyHitlag(c, 13)
+}
 
 /**
  * C6: the Mega Radish of every 3rd and 6th throw of the summoned Yuegui, 20 frames after it; it
  * heals the active member within its radius, with no A4 (kqmsim cons.go:73-96, radish.go:8)
  */
-const megaRadish = (c: SimContext, atPlayer: boolean) => {
+const megaRadish = (c: SimContext, atPlayer: boolean, stats: SimSnapshot) => {
   if (c.constellation('Yaoyao') < 6) return
   c.hit(20, {
     path: ['constellation6', 'dmg'],
@@ -207,7 +189,9 @@ const megaRadish = (c: SimContext, atPlayer: boolean) => {
     durability: 25,
     icd: 'none',
     label: 'Mega Radish (C6)',
+    ...statsOf(stats),
   })
+  enemyHitlag(c, 20)
   if (atPlayer || c.target.distance <= MEGA_RADISH_RADIUS)
     c.at(20, (c2) =>
       c2.hit(0, {
@@ -225,7 +209,7 @@ const megaRadish = (c: SimContext, atPlayer: boolean) => {
  * it lasts (600 frames from the summon, `end`); `n` is the throw number
  */
 const skillThrow =
-  (s: YaoyaoState, end: number, n: number, snapshotAt: number) =>
+  (s: YaoyaoState, end: number, n: number, stats: SimSnapshot) =>
   (c: SimContext): void => {
     if (c.now >= end) return
     const atPlayer = throwsAtPlayer(c)
@@ -246,7 +230,7 @@ const skillThrow =
         'yaoyaoRadishBurst',
         'Radish (Moonjade, Yuegui)',
         'YaoyaoRadishBurst',
-        snapshotAt
+        stats
       )
     else
       throwRadish(
@@ -255,20 +239,20 @@ const skillThrow =
         'yaoyaoRadishSkill',
         'Radish (Yuegui)',
         'YaoyaoRadishSkill',
-        snapshotAt
+        stats
       )
     // the Yuegui's particles: 1, 1.5 s ICD on Yaoyao's clock (kqmsim makeParticleCB)
     c.at(13, (c2) => {
       if (turretReady(s.particles, 'yuegui', c2.characterFrame('Yaoyao'), 90))
         turretParticles(c2, 0, 1, 'Yaoyao')
     })
-    if (n === 2 || n === 5) megaRadish(c, atPlayer)
-    c.at(60, skillThrow(s, end, n + 1, snapshotAt))
+    if (n === 2 || n === 5) megaRadish(c, atPlayer, stats)
+    c.at(60, skillThrow(s, end, n + 1, stats))
   }
 
 /** A jumping Yuegui of Moonjade Descent: throws every 60 frames while the burst lasts */
 const jumpThrow =
-  (s: YaoyaoState, tok: number) =>
+  (s: YaoyaoState, tok: number, stats: SimSnapshot) =>
   (c: SimContext): void => {
     if (s.burstTok !== tok || c.now >= tok + BURST_DUR) return
     const atPlayer = throwsAtPlayer(c)
@@ -277,10 +261,11 @@ const jumpThrow =
       ['burst', 'radish'],
       'yaoyaoRadishBurst',
       'Radish (Moonjade, Yuegui)',
-      'YaoyaoRadishBurst'
+      'YaoyaoRadishBurst',
+      stats
     )
     c.at(13, (c2) => radishHeal(c2, s, true, atPlayer))
-    c.at(60, jumpThrow(s, tok))
+    c.at(60, jumpThrow(s, tok, stats))
   }
 
 /** A1: every 36 frames while the burst lasts, a radish on an enemy if she is dashing or jumping */
@@ -295,7 +280,8 @@ const a1Tick =
           ['burst', 'radish'],
           'yaoyaoRadishBurst',
           'Radish (A1, in the air)',
-          'YaoyaoRadishBurst'
+          'YaoyaoRadishBurst',
+          c2.snapshot()
         )
         // (always thrown at an enemy)
         c2.at(13, (c3) => radishHeal(c3, s, true, false))
@@ -335,6 +321,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charge',
         })
+        enemyHitlag(ctx, 24)
         return {
           frames: 55,
           framesInto: {
@@ -351,7 +338,7 @@ export const kit = defineKit({
         // (a throw every 60 frames until 663). The radish lands on an enemy in reach (assumed),
         // or on the player at 70% HP or less (tracked HP), and heals only within 2 m of the player:
         // at KQM's standard 2.4 m an enemy-bound radish does not heal (as kqmsim).
-        ctx.at(92, skillThrow(s, ctx.now + 663, 0, ctx.now + 63))
+        ctx.at(63, (c) => c.at(29, skillThrow(s, c.now + 600, 0, c.snapshot())))
         // C4: Elemental Mastery for 8 s after the skill (a sheet conditional)
         if (ctx.constellation('Yaoyao') >= 4)
           ctx.buff('Yaoyao', ['Yaoyao', 'c4AfterSkillBurst'], 'on', 0, C4_DUR, {
@@ -380,7 +367,7 @@ export const kit = defineKit({
         // three jumping Yuegui, at 104, 162 and 221 frames: each throws 29 frames after it appears
         for (const spawn of [104, 162, 221])
           ctx.at(spawn, (c) => {
-            if (s.burstTok === tok) c.at(29, jumpThrow(s, tok))
+            if (s.burstTok === tok) c.at(29, jumpThrow(s, tok, c.snapshot()))
           })
         // A1 (assumed: ascension 1+): a radish every 36 frames while she is dashing or jumping
         ctx.at(36, a1Tick(s, tok))

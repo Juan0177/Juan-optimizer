@@ -3,18 +3,13 @@ import type { SimHit } from '../types'
 import type { WeaponModule } from '../weaponEffects'
 import { stoicSymbols } from './sword3'
 
-/**
- * A reaction its character triggers, as kqmsim's reaction events: a reaction mark (not Moondrift,
- * no gcsim event), or Hyperbloom's or Burgeon's damage (they have no mark)
- */
+/** A reaction its character triggers, as kqmsim's reaction events (it has none for Moondrift) */
 const ownReaction = (hit: SimHit) => {
   const [kind, reaction = ''] = hit.path
   return (
-    (kind === '_reaction' &&
-      reaction !== 'moondrift' &&
-      reaction !== 'moondriftHarmony') ||
-    (kind === 'reaction' &&
-      (reaction === 'hyperbloom' || reaction === 'burgeon'))
+    kind === '_reaction' &&
+    reaction !== 'moondrift' &&
+    reaction !== 'moondriftHarmony'
   )
 }
 const stellarReaction = (hit: SimHit) =>

@@ -78,7 +78,7 @@ const cancelFrames = {
   jump: 48,
   swap: 41,
   skill: 48,
-  wait: 44,
+  walk: 44,
 }
 function pursuitFrames(
   s: JahodaState,
@@ -127,6 +127,7 @@ function meowTick(
       icd: 'Jahoda_Constellation_1',
       icdGroup: 'JahodaCons',
       label: 'Meowball (C1 bounce)',
+      snapshotDelay: 0,
     })
   }
   c.at(116, (c2) => meowTick(c2, s, src, end, ele))
@@ -275,6 +276,7 @@ export const kit = defineKit({
         // E -> E can drain early. Every other action waits for actual aura-dependent filling.
         return {
           ...initial,
+          // (a walk too waits for the pursuit to end, a written wait doesn't)
           duration: (next) =>
             next === 'skill'
               ? 42
@@ -393,7 +395,8 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 1080, delay: 1 },
           frames: 55,
-          framesInto: { normal: 48, skill: 53, dash: 54, jump: 54, swap: 36 },
+          // (the swap from gcsim's count sheet; its kit has 36)
+          framesInto: { normal: 48, skill: 53, dash: 54, jump: 54, swap: 46 },
         }
       }
       case 'plunge':

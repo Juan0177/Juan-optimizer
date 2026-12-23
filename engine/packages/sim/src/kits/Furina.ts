@@ -134,8 +134,8 @@ interface FurinaState {
   skillEnd: number
   /** The summon the Salon ticks belong to: a new summon ends the old ticks */
   salonSrc: number
-  /** The latest burst animation in the party (its actor and frames), for the Salon's drain */
-  burstAction?: { actor: string; start: number; end: number }
+  /** The latest burst animation in the party (its end: `actionFrame`), for the Salon's drain */
+  burstAction?: { actor: string; end: number }
   /** C6 Center of Attention (10 s from the skill, hitlag-affected; ends after 6 triggers) */
   c6On: boolean
   c6Src: number
@@ -218,8 +218,7 @@ function salonTick(
       if (
         member === c.onField &&
         s.burstAction?.actor === member &&
-        c.now >= s.burstAction.start &&
-        c.now < s.burstAction.end
+        c.actionFrame <= s.burstAction.end
       )
         continue
       c.drainHp(member, m.drain / 100, 0.5)
@@ -461,11 +460,11 @@ export const kit = defineKit({
     }
     s.waltzEnd = ctx.now + 240
   },
-  onPartyAction(ctx, s: FurinaState, actor, action, frames) {
+  onPartyAction(ctx, s: FurinaState, actor, action, frames, _, stateFrames) {
+    const now = ctx.actionFrame
     if (action.kind === 'burst')
-      s.burstAction = { actor, start: ctx.now, end: ctx.now + frames }
-    else if (s.burstAction && s.burstAction.end > ctx.now)
-      s.burstAction.end = ctx.now
+      s.burstAction = { actor, end: now + (stateFrames ?? frames) }
+    else if (s.burstAction && s.burstAction.end > now) s.burstAction.end = now
   },
   // her hitlag (on the field) extends Fanfare's status
   onHitlag(ctx, s: FurinaState, frames) {
@@ -504,8 +503,9 @@ export const kit = defineKit({
               // Arkhe: the hit starts the thorn (30 frames later), 6 s ICD per arkhe (a
               // hitlag-affected status, active on its expiry frame)
               const idx = s.arkhe === 'ousia' ? 0 : 1
-              if (c2.now < s.arkheIcd[idx]) return
-              s.arkheIcd[idx] = c2.now + 361
+              const own = c2.characterFrame('Furina')
+              if (own < s.arkheIcd[idx]) return
+              s.arkheIcd[idx] = own + 361
               c2.at(30, (c3) =>
                 c3.hit(0, {
                   path: ['normal', 'thornBladeDmg'],
@@ -607,6 +607,7 @@ export const kit = defineKit({
               dash: 18,
               jump: 18,
               swap: 53,
+              walk: 42,
             },
           }
         }
@@ -616,7 +617,14 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'skill', frames: 1200, delay: 10 },
           frames: 57,
-          framesInto: { normal: 56, charged: 56, dash: 15, jump: 18, swap: 56 },
+          framesInto: {
+            normal: 56,
+            charged: 56,
+            dash: 15,
+            jump: 18,
+            swap: 56,
+            walk: 41,
+          },
         }
       }
       case 'burst':

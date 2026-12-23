@@ -10,7 +10,10 @@ const CHARGE_BEAMS: Partial<
 const CHARGE_BULLETS: Partial<Record<CharacterKey, number>> = { Chasca: 6 }
 
 /** The Charged Attacks held for spins with a finisher (KQM's "C3F"), at most this many spins */
-const CHARGE_SPINS: Partial<Record<CharacterKey, number>> = { Mavuika: 8 }
+export const MOST_SPINS = 8
+const CHARGE_SPINS: Partial<Record<CharacterKey, number>> = {
+  Mavuika: MOST_SPINS,
+}
 
 /** Members whose Charged Attack can be cancelled before it hits ("CA[cancel]") */
 const CHARGE_CANCEL: Partial<Record<CharacterKey, true>> = { Arlecchino: true }
@@ -18,7 +21,10 @@ const CHARGE_CANCEL: Partial<Record<CharacterKey, true>> = { Arlecchino: true }
 /** Members whose aimed shot can be fired at the ground, only its bloom hitting ("CA[ground]") */
 const CHARGE_GROUND: Partial<Record<CharacterKey, true>> = { Ganyu: true }
 
-/** Members whose held Skill is held for a number of stacks ("hE[stacks=1]"), and the most */
+/**
+ * Members whose held Skill is held for a number of stacks ("hE[stacks=1]"), or whose tap catches
+ * that many hits ("E[counter=1]"), and the most
+ */
 const SKILL_STACKS: Partial<Record<CharacterKey, number>> = { Beidou: 2 }
 
 /** Members whose Skill can recall their summon while it is out ("E[recast]") */
@@ -361,6 +367,7 @@ const SETTING_FIELD: Partial<
     string,
     | 'movement'
     | 'stacks'
+    | 'counter'
     | 'recast'
     | 'foresight'
     | 'beams'
@@ -376,6 +383,7 @@ const SETTING_FIELD: Partial<
 > = {
   movement: 'movement',
   stacks: 'stacks',
+  counter: 'counter',
   recast: 'recast',
   foresight: 'foresight',
   beams: 'beams',
@@ -446,6 +454,21 @@ function applySetting(
       else if (n === undefined || n < 1 || n > most)
         say(`"${text}": 1 to ${most} stacks (played as hE, ${most} stacks)`)
       else action.stacks = n
+      return
+    }
+    case 'counter': {
+      if (kind !== 'skill') return ignored()
+      const n = whole(value)
+      const most = characterKey && SKILL_STACKS[characterKey]
+      if (!most)
+        say(`"${text}": only Beidou's Skill parries (played without it)`)
+      else if (action.hold)
+        say(
+          `"${text}": a parry is a tap, write E[counter=${value}] (played as a full hold)`
+        )
+      else if (n === undefined || n > most)
+        say(`"${text}": 0 to ${most} hits (played as a tap without any)`)
+      else if (n) action.counter = n
       return
     }
     case 'recast': {

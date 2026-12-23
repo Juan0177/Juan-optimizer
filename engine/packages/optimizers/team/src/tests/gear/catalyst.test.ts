@@ -337,12 +337,13 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
             path: ['_reaction', 'lunarBloom'],
             tag: 'other',
           })
+          // (off the field, she doesn't feel her own attack's pause)
           hit(ctx, 100, 'pause', {
             path: ['_marker', 'hitlag'],
             tag: 'other',
             animationPause: 20,
           })
-          for (const t of [21, 31, 310, 311, 650, 651])
+          for (const t of [21, 31, 290, 291, 630, 631])
             hit(ctx, t, `team probe ${t}`, { characterKey: 'Bennett' })
         },
         5,
@@ -365,7 +366,7 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
         )
       ).toBe('')
       expect(
-        [21, 31, 310, 311].map((t) =>
+        [21, 31, 290, 291].map((t) =>
           state(
             sim,
             `team probe ${t}`,
@@ -375,7 +376,7 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
         )
       ).toEqual(['on', 'on', 'on', ''])
       expect(
-        [21, 31, 650, 651].map((t) =>
+        [21, 31, 630, 631].map((t) =>
           state(
             sim,
             `team probe ${t}`,

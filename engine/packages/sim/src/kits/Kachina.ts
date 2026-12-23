@@ -1,7 +1,9 @@
-import type { SimContext } from '../types'
-import { defineKit } from '../types'
+import type { NormalStateStart, SimContext } from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
+  joined,
   type NormalHit,
   normalString,
   templateJump,
@@ -17,14 +19,13 @@ import {
  *   - a mounted slam costs 10 Nightsoul points; dismounting costs 2
  * Action frames are ESTIMATES: no frame data is published. Her normal/charged attacks use the
  * Loli polearm rig her charged attack shares with Yaoyao (gcsim's Yaoyao frames), and the skill and
- * burst animation lengths are estimated. Defense halt (+3.6 frames, gcsim's default) is applied to
- * her melee normal hits.
+ * burst animation lengths are estimated. The hits' pauses are the game's own.
  */
 
 const kachinaNormals: NormalHit[] = [
   {
     hitmarks: [13],
-    hitlag: [4],
+    hitlag: [8],
     toNormal: 22,
     toCharged: 22,
     toAbil: 13,
@@ -33,7 +34,7 @@ const kachinaNormals: NormalHit[] = [
   // N2: two strikes (the sheet's nodes 1 and 2)
   {
     hitmarks: [11, 22],
-    hitlag: [4, 4],
+    hitlag: [8, 8],
     toNormal: 31,
     toCharged: 34,
     toAbil: 22,
@@ -41,7 +42,7 @@ const kachinaNormals: NormalHit[] = [
   },
   {
     hitmarks: [18],
-    hitlag: [4],
+    hitlag: [0],
     toNormal: 33,
     toCharged: 33,
     toAbil: 18,
@@ -49,7 +50,7 @@ const kachinaNormals: NormalHit[] = [
   },
   {
     hitmarks: [21],
-    hitlag: [4],
+    hitlag: [5],
     toNormal: 59,
     toCharged: 59,
     toAbil: 21,
@@ -65,6 +66,8 @@ const NS_GAIN = 60
 const NS_DRAIN = 2.5 / 60
 const SLAM_COST = 10
 const DISMOUNT_COST = 2
+/** Between two mounted slams (an estimate) */
+const SLAM_INTERVAL = 50
 /** The independent Twirly: a slam every 120 frames, its hit 12 frames after the trigger */
 const TWIRLY_INTERVAL = 120
 const TWIRLY_HIT = 12
@@ -128,6 +131,16 @@ function spend(c: SimContext, s: KachinaState, points: number) {
   s.points = Math.max(0, s.points - points)
   if (s.points <= 0) end(c, s)
   else scheduleEnd(c, s)
+}
+
+/** How many of `count` mounted slams in a row the points last for: the first, now, always */
+function slamsWithin(s: KachinaState, count: number) {
+  let { points } = s
+  for (let k = 1; k < count; k++) {
+    points -= SLAM_COST + SLAM_INTERVAL * NS_DRAIN
+    if (points <= 0.001) return k
+  }
+  return count
 }
 
 /** Turbo Twirly's Nightsoul-aligned Geo hit (independent or mounted) */
@@ -211,7 +224,9 @@ export const kit = defineKit({
   },
   onNightsoulBurst(c) {
     // A1: Geo DMG +20% for 12 s after a party member's Nightsoul Burst
-    c.buff('Kachina', ['Kachina', 'a1NightsoulBurst'], 'on', 0, 720)
+    c.buff('Kachina', ['Kachina', 'a1NightsoulBurst'], 'on', 0, 720, {
+      hitlag: 'recipient',
+    })
   },
   // With Turbo Twirly out, the skill becomes Mount / Dismount (no cooldown)
   cooldownKey: (s: KachinaState, action) =>
@@ -276,33 +291,42 @@ export const kit = defineKit({
               cooldown: { key: 'skill', frames: 1200, delay: 20 },
             }
       }
-      case 'normal':
-        if (s.riding) {
-          // Mounted: each normal attack is a Twirly slam (10 points); 50 frames apart (estimate)
-          const n = action.count ?? 1
-          let t = 0
-          for (let i = 0; i < n; i++) {
-            if (!s.twirly) break
-            twirlyHit(ctx, t + 26, true)
-            ctx.at(t, (c2) => spend(c2, s, SLAM_COST))
-            t += 50
-          }
-          return { frames: t, framesInto: { skill: t - 10, swap: t - 10 } }
+      case 'normal': {
+        const count = action.count ?? 1
+        const onFoot = (c: SimContext, n: number) =>
+          normalString(
+            kachinaNormals,
+            n,
+            (i, d, j) =>
+              c.hit(d, {
+                path: ['normal', `${normalNode(i, j)}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}${i === 1 ? ` (${j + 1})` : ''}`,
+              }),
+            c
+          )
+        if (!s.riding) return onFoot(ctx, count)
+        // Mounted: each normal attack is a Twirly slam, until the points run out
+        const n = slamsWithin(s, count)
+        const normalStarts: NormalStateStart[] = []
+        for (let i = 0; i < n; i++) {
+          const t = i * SLAM_INTERVAL
+          normalStarts.push({ offset: t, index: SPECIAL_NORMAL })
+          ctx.queueFrom(t)
+          twirlyHit(ctx, t + 26, true)
+          ctx.at(t, (c2) => spend(c2, s, SLAM_COST))
         }
-        return normalString(
-          kachinaNormals,
-          action.count ?? 1,
-          (i, d, j) =>
-            ctx.hit(d, {
-              path: ['normal', `${normalNode(i, j)}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `N${i + 1}${i === 1 ? ` (${j + 1})` : ''}`,
-            }),
-          ctx
-        )
+        const frames = n * SLAM_INTERVAL
+        const slams = {
+          normalStarts,
+          frames,
+          framesInto: { skill: frames - 10, swap: frames - 10 },
+        }
+        return joined(ctx, slams, count - n, onFoot)
+      }
       case 'charged':
         if (s.riding)
           ctx.warn(
@@ -318,6 +342,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 24)
         return {
           frames: 55,
           framesInto: {
@@ -336,7 +361,7 @@ export const kit = defineKit({
           tag: 'burst',
           element: 'geo',
           applies: true,
-          durability: 50,
+          durability: 25,
           icd: 'none',
           label: 'Time to Get Serious!',
         })

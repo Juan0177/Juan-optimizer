@@ -6,11 +6,9 @@ const damage = (hit: SimHit) =>
   !hit.path[0].startsWith('_') && hit.path[0] !== 'reaction'
 
 const isReaction = (hit: SimHit) =>
-  (hit.path[0] === '_reaction' &&
-    hit.path[1] !== 'moondrift' &&
-    hit.path[1] !== 'moondriftHarmony') ||
-  (hit.path[0] === 'reaction' &&
-    (hit.path[1] === 'hyperbloom' || hit.path[1] === 'burgeon'))
+  hit.path[0] === '_reaction' &&
+  hit.path[1] !== 'moondrift' &&
+  hit.path[1] !== 'moondriftHarmony'
 
 const isStellarGlimmer = (hit: SimHit) =>
   (hit.path[0] === '_reaction' &&

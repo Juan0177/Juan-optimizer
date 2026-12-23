@@ -45,8 +45,6 @@ interface Totem {
 }
 
 interface YaeState {
-  /** Yae was on the field at the last action */
-  onField: boolean
   totems: Totem[]
   /** Revelation: the next Sakura lightning is enhanced until (Yae's clock; 8 s after the reaction) */
   revelationUntil: number
@@ -83,7 +81,7 @@ function c2Level(c: SimContext, s: YaeState) {
 /** C1 (Revelation): +50% Electro and Stellar-Conduct DMG for the party, 10 s, after the hit */
 function c1Buff(c: SimContext) {
   if (c.constellation('YaeMiko') >= 1)
-    c.buff('YaeMiko', ['YaeMiko', 'c1'], 'on', 1, 600)
+    c.buff('YaeMiko', ['YaeMiko', 'c1'], 'on', 1, 600, { hitlag: 'recipient' })
 }
 
 /** Sesshou Sakura's ticks: one per totem every 176f from 120f (E's start), on a random target */
@@ -175,7 +173,6 @@ export const kit = defineKit({
   source: `${GCSIM}/yaemiko`,
   charges: () => ({ skill: 3 }),
   init: (): YaeState => ({
-    onField: false,
     totems: [],
     revelationUntil: -1,
     revelationIcd: -1e9,
@@ -193,14 +190,12 @@ export const kit = defineKit({
     ['YaeMiko', 'lockStellarRadianceSc'],
   ],
   act(ctx, s: YaeState, action, previous) {
-    const swappedIn = !s.onField
-    s.onField = true
     switch (action.kind) {
       case 'normal':
         return normalString(
           yaeNormals,
           action.count ?? 1,
-          (i, d) =>
+          (i, d, _hit, start) =>
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
@@ -208,12 +203,13 @@ export const kit = defineKit({
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
+              snapshotDelay: start,
             }),
           ctx
         )
       case 'charged': {
         // The windup (14f) is skipped after a normal attack
-        const windup = !swappedIn && previous?.kind === 'normal' ? 14 : 0
+        const windup = previous?.kind === 'normal' ? 14 : 0
         ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         // Five 2×2 m boxes, 9f apart from 90f, centred 1.65 m, 3.3 m, ... ahead: those touching the
         // target's disk hit it, but the YaeCharged group deals damage once per 0.5 s (kqmsim
@@ -238,6 +234,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'YaeCharged',
             label: 'Charged Attack',
+            snapshotDelay: 0,
           })
         }
         return {
@@ -333,9 +330,6 @@ export const kit = defineKit({
       default:
         return { frames: 30 }
     }
-  },
-  onSwapOut(_ctx, s: YaeState) {
-    s.onField = false
   },
   onHit(ctx, s: YaeState, hit) {
     ctx.state(

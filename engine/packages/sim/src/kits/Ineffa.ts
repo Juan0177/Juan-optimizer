@@ -4,6 +4,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   shieldMarker,
   templateJump,
   turretParticles,
@@ -152,17 +153,21 @@ export const kit = defineKit({
           applies: true,
           label: 'Charged Attack',
         })
-        return {
-          frames: 60,
-          framesInto: {
-            normal: 45,
-            skill: 45,
-            burst: 45,
-            dash: 23,
-            jump: 23,
-            swap: 43,
+        return pausedBy(
+          ctx,
+          {
+            frames: 60,
+            framesInto: {
+              normal: 45,
+              skill: 45,
+              burst: 45,
+              dash: 23,
+              jump: 23,
+              swap: 43,
+            },
           },
-        }
+          { hitmarks: [23], hitlag: [8] }
+        )
       case 'skill':
         ctx.hit(26, {
           path: ['skill', 'skillDmg'],
@@ -173,7 +178,7 @@ export const kit = defineKit({
           label: 'Cleaning Mode: Carrier Frequency',
         })
         // Birgitta is summoned 42 frames after the hit
-        ctx.at(68, (c2) => summonBirgitta(c2, s))
+        ctx.atCharacter('Ineffa', 68, (c2) => summonBirgitta(c2, s))
         // the Optical Flow Shield Barrier: a party shield for 20 s, 4 frames in; it starts C1's
         // Lunar-Charged buff
         shieldMarker(ctx, 4, 20 * 60, 'Optical Flow Shield Barrier')
@@ -197,7 +202,7 @@ export const kit = defineKit({
         })
         // the burst dismisses Birgitta, and summons her again with its hit
         s.birgittaEnd = now
-        ctx.at(111, (c2) => summonBirgitta(c2, s))
+        ctx.atCharacter('Ineffa', 111, (c2) => summonBirgitta(c2, s))
         // C2: the Punishment Edit comes at the next hit on the enemy, or 60 frames after the hit
         if (c >= 2) {
           s.c2At = now + 111

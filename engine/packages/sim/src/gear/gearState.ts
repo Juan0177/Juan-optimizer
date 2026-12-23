@@ -20,6 +20,7 @@ import {
   STARSPARK_SETS,
   SWIRLED,
 } from './constants'
+import { NIGHTTIME_WHISPERS, type NighttimeWearer } from './nighttimeWhispers'
 
 export function gearState({
   members,
@@ -105,6 +106,10 @@ export function gearState({
     if (t < (icd.get(key) ?? Number.NEGATIVE_INFINITY)) return false
     icd.set(key, t + frames)
     return true
+  }
+  /** Ends a cooldown that has `left` frames or fewer to go */
+  const rearm = (key: string, t: number, left: number) => {
+    if ((icd.get(key) ?? 0) - t <= left) icd.delete(key)
   }
   // Golden Troupe: off the field (until 2 s after taking it), from the start for the others
   const offSince = new Map<CharacterKey, number>()
@@ -192,12 +197,10 @@ export function gearState({
     const other =
       reaction === 'crystallize' && hit.element === 'electro'
         ? 'geo'
-        : reaction === 'hyperbloom'
-          ? 'dendro'
-          : reaction !== 'spread' &&
-              REACTION_ELEMENTS[reaction]?.includes('electro')
-            ? REACTION_ELEMENTS[reaction].find((e) => e !== 'electro')
-            : undefined
+        : reaction !== 'spread' &&
+            REACTION_ELEMENTS[reaction]?.includes('electro')
+          ? REACTION_ELEMENTS[reaction].find((e) => e !== 'electro')
+          : undefined
     // (kqmsim hakushin.go: the 1 s cooldown and the 6 s buff on the wielder's clock)
     if (other && ready(`hakushin.${k}.${other}`, ctx.characterFrame(k), 60))
       ctx.buff(k, ['HakushinRing', 'SakuraSaiguu'], other, 0, 360, {
@@ -297,6 +300,7 @@ export function gearState({
     start: number
     end: number
   }[] = []
+  const nighttime = new Map<CharacterKey, NighttimeWearer>()
   /** Who is on the field from when, in turn */
   const fieldLog: [number, CharacterKey][] = [[0, onField]]
   for (const k of members) {
@@ -335,14 +339,18 @@ export function gearState({
    * When `k` is protected by a shield up to `end` (kqmsim's CharacterIsShielded): a party shield
    * protects the member on the field, a targeted one its target
    */
-  const protectedSpans = (k: CharacterKey, end: number) => {
+  const protectedSpans = (
+    k: CharacterKey,
+    end: number,
+    list: { target?: CharacterKey; start: number; end: number }[] = shields
+  ) => {
     const fields = fieldLog.map(([from, member], i) => ({
       member,
       from,
       to: Math.min(end, fieldLog[i + 1]?.[0] ?? end),
     }))
     const spans: [number, number][] = []
-    for (const s of shields) {
+    for (const s of list) {
       const until = Math.min(s.end, end)
       if (s.target) {
         if (s.target === k && s.start < until) spans.push([s.start, until])
@@ -413,6 +421,11 @@ export function gearState({
       window(k, ['MartialArtist', 'state'], 'on', 0, 0)
     if (opens(k, 'MaidenBeloved'))
       window(k, ['MaidenBeloved', 'state'], 'on', 0, 0)
+    if (opens(k, NIGHTTIME_WHISPERS)) {
+      nighttime.set(k, { cover: [], until: -1, run: 0 })
+      window(k, [NIGHTTIME_WHISPERS, 'afterSkill'], 'on', 0, 0)
+      window(k, [NIGHTTIME_WHISPERS, 'crystallize'], 'on', 0, 0)
+    }
     for (const [set, [conditional]] of Object.entries(SKILL_BURST_HIT_SETS))
       if (opens(k, set)) window(k, [set, conditional], 'on', 0, 0)
   }
@@ -617,6 +630,7 @@ export function gearState({
     triedGear,
     icd,
     ready,
+    rearm,
     offSince,
     aubadeOff,
     stacks,
@@ -639,6 +653,7 @@ export function gearState({
     fieldLog,
     shieldCreated,
     protectedSpans,
+    nighttime,
     intervals,
     intervalsOf,
     nymphLast,

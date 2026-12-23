@@ -4,9 +4,12 @@ import { defineKit } from '../types'
 import {
   GCSIM,
   hitParticles,
+  joined,
   layered,
   type NormalHit,
   normalString,
+  pausedBy,
+  pressesWithin,
   templateJump,
   withHitlag,
 } from './common'
@@ -40,10 +43,11 @@ const zibaiNormals: NormalHit[] = [
   },
   {
     hitmarks: [17, 27],
-    hitlag: [5, 2],
+    hitlag: [5, 1],
     toNormal: 40,
     toCharged: 45,
     toAbil: 27,
+    into: { walk: 40 },
     frames: 45,
   },
   {
@@ -56,32 +60,36 @@ const zibaiNormals: NormalHit[] = [
   },
 ]
 
+/** In Lunar Phase Shift, the same frames: only N3's 2nd hit pauses longer */
+const shiftNormals = zibaiNormals.map((row, i) =>
+  i === 2 ? { ...row, hitlag: [5, 2] } : row
+)
+
+/** Lunar Phase Shift, on her clock. The mode, its Radiance and its buffs follow the game files */
 interface ZibaiState {
-  /** Frame the Lunar Phase Shift mode ends (undefined: not in it) */
+  /** Frames the mode began and ends (its last), undefined out of it */
+  modeStart: number
   modeEnd?: number
+  /** Identifies one mode, and one plan of its end: the timers of another do nothing */
+  mode: number
+  endPlan: number
   radiance: number
-  /** Last frame radiance was settled (the ticker adds 10/s while in the mode) */
+  /** Last frame radiance was settled (the mode adds 5 every 0.5 s) */
   radianceAt: number
-  /** Radiance per tick (C6: 1.5) */
+  /** How much of a gain she gets (C6: 1.5) */
   rate: number
   strides: number
-  /** Frames: ICDs of radiance from normal hits and from Lunar-Crystallize */
+  /** The last radiance from a normal hit and from Lunar-Crystallize (0.5 s and 4 s ICDs) */
   normalIcd: number
   lcrIcd: number
-  /** C2's party buff is on (follows the mode) and its expiry check */
-  c2On: boolean
-  modeCheck: number
-  /** C4: her own normal sequence (it does not reset while in the mode), and Scattermoon
-   * Splendor until */
+  /** C4: her own normal sequence (it does not reset while in the mode), and Scattermoon Splendor */
   seq: number
-  c4Until: number
+  splendor: boolean
   /** Her clock's frame the next Lunar Phase Shift particle can drop */
   particleUntil: number
 }
 
-/** C6: Radiance gains are 50% larger */
-const gain = (c: number) => (c >= 6 ? 1.5 : 1)
-
+const modeFrames = 900
 const zibaiMaxStrides = (c: number) => (c >= 1 ? 5 : 4)
 /** Her hits in the mode that can drop a particle: Normal Attacks (and N4's gleam) and Strides */
 const PARTICLE_HITS = new Set([
@@ -94,35 +102,65 @@ const PARTICLE_HITS = new Set([
   'stride2Dmg',
 ])
 
-/** Bring Zibai's radiance up to `t` (the mode's ticker: +1 every 6 frames) */
-function zibaiSettle(s: ZibaiState, t: number) {
-  if (s.modeEnd === undefined) {
-    s.radianceAt = t
-    return
+/** Her own clock: hitlag holds it */
+const clock = (ctx: SimContext) => ctx.characterFrame('Zibai')
+
+const inMode = (ctx: SimContext, s: ZibaiState) =>
+  s.modeEnd !== undefined && clock(ctx) <= s.modeEnd
+
+/** Radiance at frame `t` of her clock, and the last tick before it */
+function radianceAt(s: ZibaiState, t: number) {
+  if (s.modeEnd === undefined) return { radiance: 0, tick: t }
+  const ticks = Math.max(
+    0,
+    Math.floor((Math.min(t, s.modeEnd) - s.radianceAt) / 30)
+  )
+  return {
+    radiance: Math.min(100, s.radiance + ticks * 5 * s.rate),
+    tick: s.radianceAt + ticks * 30,
   }
-  const until = Math.min(t, s.modeEnd)
-  if (until > s.radianceAt)
-    s.radiance = Math.min(
-      100,
-      s.radiance + Math.floor((until - s.radianceAt) / 6) * s.rate
-    )
-  s.radianceAt += Math.max(0, Math.floor((until - s.radianceAt) / 6)) * 6
-  if (t >= s.modeEnd) s.modeEnd = undefined
 }
 
-/** C2: the party's Lunar-Crystallize bonus follows the mode (rechecked when the mode may end) */
-function syncMode(ctx: SimContext, s: ZibaiState) {
+function settle(ctx: SimContext, s: ZibaiState) {
+  const { radiance, tick } = radianceAt(s, clock(ctx))
+  s.radiance = radiance
+  s.radianceAt = tick
+}
+
+function enterMode(ctx: SimContext, s: ZibaiState) {
+  const c = ctx.constellation('Zibai')
+  s.mode++
+  s.modeStart = s.radianceAt = clock(ctx)
+  s.radiance = c >= 1 ? 100 : 0
+  s.strides = 0
+  if (c >= 2) ctx.state('Zibai', ['Zibai', 'c2ShiftMode'], 'on')
+  keepMode(ctx, s, modeFrames)
+}
+
+/** The mode lasts `left` more frames of her clock */
+function keepMode(ctx: SimContext, s: ZibaiState, left: number) {
+  s.modeEnd = clock(ctx) + left
+  const plan = ++s.endPlan
+  ctx.atCharacter('Zibai', left + 1, (c) => {
+    if (s.endPlan === plan) leaveMode(c, s)
+  })
+}
+
+function leaveMode(ctx: SimContext, s: ZibaiState) {
+  if (s.modeEnd === undefined) return
+  s.modeEnd = undefined
+  s.endPlan++
+  s.radiance = 0
+  const { mode } = s
+  // C4's Splendor and C2's buff stay another second, unless the mode starts again by then
+  ctx.at(60, () => {
+    if (s.mode === mode) s.splendor = false
+  })
   if (ctx.constellation('Zibai') < 2) return
-  zibaiSettle(s, ctx.now)
-  const on = s.modeEnd !== undefined
-  if (on !== s.c2On) {
-    s.c2On = on
-    ctx.state('Zibai', ['Zibai', 'c2ShiftMode'], on ? 'on' : '')
-  }
-  if (!on) return
-  const id = ++s.modeCheck
-  ctx.at(Math.max(1, s.modeEnd! - ctx.now), (c) => {
-    if (id === s.modeCheck) syncMode(c, s)
+  // (C2 renews its 2.5 s on the party every 2 s until then)
+  const renewed = (clock(ctx) + 60 - s.modeStart) % 120
+  ctx.at(60 - renewed + 150, (c) => {
+    if (s.mode === mode) c.state('Zibai', ['Zibai', 'c2ShiftMode'], '')
   })
 }
 
@@ -135,48 +173,45 @@ export const kit = defineKit({
   chargesFreely: (ctx, s: ZibaiState) =>
     ctx.constellation('Zibai') >= 4 && s.seq > 0,
   init: (): ZibaiState => ({
+    modeStart: 0,
+    mode: 0,
+    endPlan: 0,
     radiance: 0,
     radianceAt: 0,
     strides: 0,
     normalIcd: -1e9,
     lcrIcd: -1e9,
     rate: 1,
-    c2On: false,
-    modeCheck: 0,
     seq: 0,
-    c4Until: -1,
+    splendor: false,
     particleUntil: -1e9,
   }),
-  actionReadyAt(ctx, state: ZibaiState, action) {
-    if (action.kind !== 'skill') return ctx.now
-    const s = { ...state }
-    zibaiSettle(s, ctx.now)
-    return s.modeEnd !== undefined && s.radiance < 70 ? ctx.now + 1 : ctx.now
-  },
+  actionReadyAt: (ctx, s: ZibaiState, action) =>
+    action.kind === 'skill' &&
+    inMode(ctx, s) &&
+    radianceAt(s, clock(ctx)).radiance < 70
+      ? ctx.now + 1
+      : ctx.now,
   // In Lunar Phase Shift her E is Spirit Steed's Stride (its own frames); her normal and charged
   // attacks keep their frames there
-  variant(ctx, state: ZibaiState, action) {
-    if (action.kind !== 'skill') return undefined
-    const s = { ...state }
-    zibaiSettle(s, ctx.now)
-    return s.modeEnd !== undefined
+  variant: (ctx, s: ZibaiState, action) =>
+    action.kind === 'skill' && inMode(ctx, s)
       ? {
           key: 'stride',
           label: "Spirit Steed's Stride",
           mode: 'Lunar Phase Shift',
         }
-      : undefined
-  },
+      : undefined,
   act(ctx, s: ZibaiState, action, previous) {
-    zibaiSettle(s, ctx.now)
-    const inMode = s.modeEnd !== undefined
+    const shifted = inMode(ctx, s)
     const c = ctx.constellation('Zibai')
-    s.rate = gain(c)
+    s.rate = c >= 6 ? 1.5 : 1
+    settle(ctx, s)
     // gcsim resets the normal sequence on any other action, except (C4) while in the mode; an
     // E that starts the mode counts as in it
     if (
       action.kind !== 'normal' &&
-      !(c >= 4 && (inMode || action.kind === 'skill'))
+      !(c >= 4 && (shifted || action.kind === 'skill'))
     )
       s.seq = 0
     switch (action.kind) {
@@ -195,21 +230,33 @@ export const kit = defineKit({
                 },
               })
             : ctx
-        return normalString(
-          zibaiNormals,
-          action.count ?? 1,
-          (i, d, j) => {
-            if (!inMode) {
-              ctx.hit(d, {
+        const count = action.count ?? 1
+        const plain = (c2: SimContext, n: number) =>
+          normalString(
+            zibaiNormals,
+            n,
+            (i, d) =>
+              c2.hit(d, {
                 path: ['normal', `${i}`],
                 tag: 'normal',
                 element: 'physical',
                 applies: true,
                 icd: 'normal',
                 label: `N${i + 1}`,
-              })
-              return
-            }
+              }),
+            c2
+          )
+        if (!shifted) return plain(seqCtx, count)
+        const shifts = pressesWithin(
+          seqCtx,
+          shiftNormals,
+          count,
+          s.modeEnd! - clock(ctx)
+        )
+        const string = normalString(
+          shiftNormals,
+          shifts,
+          (i, d, j) => {
             ctx.hit(d, {
               path: ['skill', `shift${i + 1}Dmg`],
               tag: 'normal',
@@ -231,33 +278,31 @@ export const kit = defineKit({
           },
           seqCtx
         )
+        return joined(seqCtx, string, count - shifts, plain)
       }
       case 'charged': {
         for (let j = 0; j < 2; j++)
           ctx.hit(32, {
-            path: inMode ? ['skill', 'shiftCaDmg'] : ['charged', 'dmg'],
+            path: shifted ? ['skill', 'shiftCaDmg'] : ['charged', 'dmg'],
             tag: 'charged',
-            element: inMode ? 'geo' : 'physical',
+            element: shifted ? 'geo' : 'physical',
             applies: true,
             icd: 'normal',
-            label: inMode ? 'Phase Shift Charged Attack' : 'Charged Attack',
+            label: shifted ? 'Phase Shift Charged Attack' : 'Charged Attack',
           })
-        return {
-          frames: 72,
-          framesInto: { skill: 70, burst: 70, dash: 32, jump: 32, swap: 69 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 72,
+            framesInto: { skill: 70, burst: 70, dash: 32, jump: 32, swap: 69 },
+          },
+          { hitmarks: [32], hitlag: [8] }
+        )
       }
       case 'skill': {
-        if (!inMode) {
-          // Heaven and Earth Made Manifest: the Lunar Phase Shift mode, 918 frames
-          ctx.at(18, (c2) => {
-            s.modeEnd = c2.now + 900
-            s.radianceAt = c2.now
-            s.radiance = Math.min(100, s.radiance + gain(c))
-            s.strides = 0
-            if (c >= 1) s.radiance = 100
-            syncMode(c2, s)
-          })
+        if (!shifted) {
+          // Heaven and Earth Made Manifest: the Lunar Phase Shift mode
+          ctx.at(18, (c2) => enterMode(c2, s))
           // gcsim's zero-damage hit where the mode starts (also C1's first-Stride reset)
           ctx.hit(18, {
             path: ['skill', 'castDmg'],
@@ -266,7 +311,9 @@ export const kit = defineKit({
             label: 'Lunar Phase Shift (0 DMG)',
             damage: false,
           })
-          ctx.buff('Zibai', ['Zibai', 'a1Moonfall'], 'on', 18, 240)
+          ctx.buff('Zibai', ['Zibai', 'a1Moonfall'], 'on', 18, 240, {
+            hitlag: 'recipient',
+          })
           if (c >= 1)
             // the first Stride's 2nd hit of this mode: +220% (see `countedBuffs`)
             ctx.note('Zibai C1: the first Stride of each mode gets +220%.')
@@ -279,6 +326,7 @@ export const kit = defineKit({
               dash: 27,
               jump: 27,
               swap: 52,
+              walk: 41,
             },
             cooldown: { key: 'skill', frames: 1080, delay: 18 },
           }
@@ -293,13 +341,16 @@ export const kit = defineKit({
         // for 3 s (on her hitlag clock)
         if (c >= 6) {
           const points = Math.min(30, Math.round(s.radiance - 70))
-          if (points > 0)
-            ctx.buff('Zibai', ['Zibai', 'c6Point'], `${points}`, 0, 180, {
-              hitlag: 'recipient',
-            })
+          ctx.buff(
+            'Zibai',
+            ['Zibai', 'c6Point'],
+            points ? `${points}` : '',
+            0,
+            180,
+            { hitlag: 'recipient' }
+          )
           s.radiance = 0
         } else s.radiance -= 70
-        s.lcrIcd = -1e9
         s.strides++
         ctx.hit(30, {
           path: ['skill', 'stride1Dmg'],
@@ -314,10 +365,13 @@ export const kit = defineKit({
           element: 'geo',
           label: "Spirit Steed's Stride (2nd, Lunar-Crystallize)",
         })
-        if (s.strides >= zibaiMaxStrides(c)) {
-          s.modeEnd = ctx.now
-          syncMode(ctx, s)
-        }
+        // the last Stride's first hit ends the mode, and any 2nd hit resets the 4 s between gains
+        // from Lunar-Crystallize
+        if (s.strides >= zibaiMaxStrides(c))
+          ctx.at(30, (c2) => leaveMode(c2, s))
+        ctx.at(36, () => {
+          s.lcrIcd = -1e9
+        })
         for (const t of [30, 36])
           ctx.hit(t, {
             path: ['_marker', 'hitlag'],
@@ -355,10 +409,9 @@ export const kit = defineKit({
           element: 'geo',
           label: 'Burst (Lunar-Crystallize)',
         })
-        if (inMode) {
-          s.modeEnd = (s.modeEnd ?? ctx.now) + 102
-          syncMode(ctx, s)
-        }
+        // the mode lasts 1.7 s longer, but no more than its 15 s from now
+        if (shifted)
+          keepMode(ctx, s, Math.min(modeFrames, s.modeEnd! - clock(ctx) + 102))
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 103,
@@ -389,22 +442,25 @@ export const kit = defineKit({
   onHit(ctx, s: ZibaiState, hit) {
     // A1 Selenic Descent: also on any Moondrift Harmony
     if (hit.path[0] === HARMONY_MARK[0] && hit.path[1] === HARMONY_MARK[1])
-      ctx.buff('Zibai', ['Zibai', 'a1Moonfall'], 'on', 0, 240)
+      ctx.buff('Zibai', ['Zibai', 'a1Moonfall'], 'on', 0, 240, {
+        hitlag: 'recipient',
+      })
     if (hit.characterKey === 'Zibai' && ctx.constellation('Zibai') >= 4) {
-      // C4: a Stride that hits gives Scattermoon Splendor (30 s); the next N4 Lunar-Crystallize
-      // hit uses it up for 250%
+      // C4: a Stride that hits gives Scattermoon Splendor; the next N4 Lunar-Crystallize hit uses
+      // it up for 250%
       if (hit.path[1] === 'stride1Dmg' || hit.path[1] === 'stride2Dmg')
-        s.c4Until = hit.t + 1800
-      else if (hit.path[1] === 'shift4GleamDmg' && hit.t < s.c4Until) {
-        s.c4Until = -1
+        s.splendor = true
+      else if (hit.path[1] === 'shift4GleamDmg' && s.splendor) {
+        s.splendor = false
         hit.states = [
           ...(hit.states ?? []),
           { owner: 'Zibai', path: ['Zibai', 'c4Splendor'], value: 'on' },
         ]
       }
     }
-    zibaiSettle(s, hit.t)
-    if (s.modeEnd === undefined) return
+    if (!inMode(ctx, s)) return
+    settle(ctx, s)
+    const now = clock(ctx)
     // game files' Zibai_Elemball_Drop: a Normal Attack or Skill hit in the mode drops 1 particle,
     // then 2 s of cooldown on her clock (no chance roll; kqmsim's 67% is not in them)
     if (hit.characterKey === 'Zibai' && PARTICLE_HITS.has(hit.path[1] ?? ''))
@@ -413,64 +469,44 @@ export const kit = defineKit({
     // reaction (240-frame ICD, reset by Stride)
     if (
       hit.characterKey === 'Zibai' &&
-      (hit.path[1]?.startsWith('shift') ?? false) &&
-      hit.path[1] !== 'shiftCaDmg' &&
-      hit.t - s.normalIcd >= 30
+      /^shift\dDmg$/.test(hit.path[1] ?? '') &&
+      now - s.normalIcd > 30
     ) {
       s.radiance = Math.min(100, s.radiance + 5 * s.rate)
-      s.normalIcd = hit.t
+      s.normalIcd = now
     }
     if (
       hit.path[1] === REACTION_MARK[1] &&
       hit.path[0] === REACTION_MARK[0] &&
-      hit.t - s.lcrIcd >= 240
+      now - s.lcrIcd > 240
     ) {
       s.radiance = Math.min(100, s.radiance + 35 * s.rate)
-      s.lcrIcd = hit.t
+      s.lcrIcd = now
     }
   },
   meters(ctx, s: ZibaiState) {
-    // (zibaiSettle's ticker, read without settling)
-    const until =
-      s.modeEnd === undefined ? s.radianceAt : Math.min(ctx.now, s.modeEnd)
-    const radiance =
-      until > s.radianceAt
-        ? Math.min(
-            100,
-            s.radiance + Math.floor((until - s.radianceAt) / 6) * s.rate
-          )
-        : s.radiance
-    const inMode = s.modeEnd !== undefined && ctx.now < s.modeEnd
+    const on = inMode(ctx, s)
     return [
       {
         name: 'Phase Shift Radiance',
-        value: Math.floor(radiance),
+        value: Math.floor(on ? radianceAt(s, clock(ctx)).radiance : 0),
         max: 100,
         about:
-          'In Lunar Phase Shift: +1 every 0.1 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.',
+          'In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.',
       },
       {
         name: 'Lunar Phase Shift',
-        value: inMode ? 1 : 0,
+        value: on ? 1 : 0,
         max: 1,
-        ...(inMode && { text: 'on' }),
+        ...(on && { text: 'on' }),
         about:
           'The mode her Skill starts: 15 s, longer by her own hitlag. Leaving the field ends it.',
       },
     ]
   },
   onSwapOut(ctx, s: ZibaiState) {
-    zibaiSettle(s, ctx.now)
-    s.modeEnd = undefined
     s.seq = 0
-    // (upstream gcsim's C4 also drops Scattermoon Splendor when she leaves the field)
-    s.c4Until = -1
-    syncMode(ctx, s)
-  },
-  // her hitlag extends the mode (gcsim AddStatus(…, true)); the Radiance ticker keeps world time
-  onHitlag(ctx, s: ZibaiState, frames) {
-    zibaiSettle(s, ctx.now)
-    if (s.modeEnd !== undefined) s.modeEnd += frames
+    leaveMode(ctx, s)
   },
   countedBuffs(hits, c) {
     // C1: the first Stride's 2nd hit after each mode entry

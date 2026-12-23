@@ -2,14 +2,17 @@ import { betaKits, partyHasAccord } from '../enlightened'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
-  type NormalWatcher,
-  newNormalWatcher,
   normalString,
   templateJump,
-  watchAction,
 } from './common'
+import {
+  type NormalWatcher,
+  newNormalWatcher,
+  watchAction,
+} from './normalWatcher'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/yelan, main as of 2026-11-10. */
 /* 7.4 Enlightened kit (game files 7.3.51, no reference sim yet): Breakthrough back 4 s after use,
@@ -172,20 +175,29 @@ export const kit = defineKit({
   // C1: Lingering Lifeline gains a second charge
   charges: (cons) => ({ skill: cons >= 1 ? 2 : 1 }),
   // Exquisite Throw: on the active character's normal attacks (gcsim's watcher, kits/common.ts)
-  onPartyAction(ctx, s: YelanState, actor, action, frames, normalStarts) {
+  onPartyAction(
+    ctx,
+    s: YelanState,
+    _actor,
+    action,
+    frames,
+    normalStarts,
+    stateFrames
+  ) {
     watchAction(
       ctx,
       s.watch,
       action,
       frames,
       {
-        delay: ctx.normalAnimationDelay(actor, 'yelan'),
+        delay: 'yelan',
         clock: 'Yelan',
         active: (c) => c.now < s.burstEnd,
         fire: (c) => throwWave(c, s),
         icd: 60,
       },
-      normalStarts
+      normalStarts,
+      stateFrames
     )
   },
   act(ctx, s: YelanState, action, previous) {
@@ -275,7 +287,9 @@ export const kit = defineKit({
         })
         // C1 Enlightened: the party's EM +80 for 15 s after the Skill's hit
         if (betaKits && cons >= 1)
-          ctx.buff('Yelan', ['Yelan', 'c1Em'], 'on', 37, 15 * 60)
+          ctx.buff('Yelan', ['Yelan', 'c1Em'], 'on', 37, 15 * 60, {
+            hitlag: 'recipient',
+          })
         // C4: the party's Max HP +10% per marked enemy for 25 s (40% max): a single target is
         // marked per cast; the count builds while the status lasts (gcsim resets it at a cast
         // after the status ended)
@@ -314,6 +328,7 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Depth-Clarion Dice',
         })
+        enemyHitlag(ctx, 76, 3)
         // 15 s from the hit: Exquisite Throw waves on the active character's normal attacks
         s.burstEnd = ctx.now + 76 + 15 * 60
         s.c2Barbs = 0

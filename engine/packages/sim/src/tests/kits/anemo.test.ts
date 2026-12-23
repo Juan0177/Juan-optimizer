@@ -14,7 +14,7 @@ import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { RotationReactions } from '../../simulationTypes'
 import type { HitElement, KitModel } from '../../types'
-import { type Cons, hitFrames, play } from '../kit'
+import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
 describe('Chasca', () => {
   const members: CharacterKey[] = ['Chasca', 'Bennett', 'Furina', 'Ororon']
@@ -687,11 +687,11 @@ describe('Anemo Traveler', () => {
     expect(absorbed.some((h) => h.path[1] === 'storm_ele_max')).toBe(true)
     const q = sim.hits.filter((h) => h.path.join('.') === 'burst.dmg')
     expect(q).toHaveLength(9)
-    const c6 = sim.buffWindows.find(
+    const c6 = sim.buffWindows.filter(
       (w) => w.path.join('.') === 'TravelerAnemo.anemoC6Hit'
-    )!
-    expect(c6.start).toBe(q[0].t + 1)
-    expect(c6.end).toBe(q[8].t + 600)
+    )
+    expect(c6[0].start).toBe(q[0].t + 1)
+    expect(c6.at(-1)!.end).toBe(q[8].t + 600)
   })
   it('Slitting Wind lands after the N5 hit and its hitlag', () => {
     const sim = run('TravelerAnemo N5 W1', ['TravelerAnemo'])
@@ -815,7 +815,7 @@ describe('Varka', () => {
     const sim = run('Varka E W12', {
       kits: {
         Varka: kitModels.Varka,
-        Venti: pulse('Venti', [10, 30, 70]),
+        Venti: pulse('Venti', [10, 30, 70, 71]),
         Bennett: pulse('Bennett', [30]),
       },
     })
@@ -827,10 +827,10 @@ describe('Varka', () => {
     ).toEqual([
       [10, '1'],
       [30, '2'],
-      [70, '3'],
+      [71, '3'],
     ])
-    expect(stacks.find((w) => w.value === '3')?.end).toBe(550)
-    // No pause after the last refresh, so the final 480f status ends exactly at 550.
+    // (a status is still active on its last frame: Venti's 60-frame ICD at 70, A4 at 71 + 480)
+    expect(stacks.find((w) => w.value === '3')?.end).toBe(552)
   })
 })
 
@@ -1867,5 +1867,31 @@ describe('Xianyun (kqmsim internal/characters/xianyun)', () => {
     expect(foam?.healing).toEqual([
       { path: ['constellation4', 'heal2'], count: 2 },
     ])
+  })
+})
+
+describe('Venti’s Windsunder Arrows (with a second Hexerei member)', () => {
+  /** His Normal Attack arrows: when each lands, and whether it is a Windsunder Arrow */
+  const arrows = (text: string) => {
+    const sim = play(text, ['Venti', 'Durin'])
+    return hitsOf(sim, 'Venti')
+      .filter((h) => h.path[0] === 'normal')
+      .map((h) => [h.t, h.element] as const)
+  }
+  /** Wind's Grand Ode is over 93 + 480 frames after the cast; an arrow flies for 10 */
+  const OVER = 573
+
+  it('one let go before Wind’s Grand Ode is over lands as one', () => {
+    const [first, second] = arrows('Venti Q W460f N1 W2')
+    expect(first).toEqual([OVER + 7, 'anemo'])
+    expect(second).toEqual([OVER + 17, 'physical'])
+  })
+
+  it('a string counts the time its own first arrows add', () => {
+    const string = arrows('Venti Q W440f N5 W2')
+    expect(string[0][0]).toBeLessThan(OVER)
+    const later = string.filter(([t]) => t > OVER + 10)
+    expect(later.length).toBeGreaterThan(1)
+    expect(later.every(([, element]) => element === 'anemo')).toBe(true)
   })
 })

@@ -1,10 +1,11 @@
-import type { SimContext } from '../types'
+import type { SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
   type NormalHit,
   normalString,
   shieldMarker,
+  statsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -63,7 +64,7 @@ const stormbreakerFrames = 900
  * Polaris (Revelation): a held Tidecaller gains a stack every 0.8 s even when not attacked (the
  * game files' Charge_Timer raises the hit's CounterStage, so its DMG Bonus and particles). "hE"
  * holds for 2 stacks (the maximum DMG Bonus), "hE[stacks=1]" for 1. Neither gcsim nor the pinned
- * kqmsim models the hold (their counter is taken at the tap's timing), so the hold before the
+ * kqmsim models the hold (their counter is a tap's, ours "E[counter=1]"), so the hold before the
  * tap's release timeline is 48 frames a stack.
  */
 const POLARIS_STACK = 48
@@ -77,7 +78,7 @@ interface BeidouState {
   /** Polaris' CD reduction (once per 15 s) is ready again at this frame */
   polarisReady: number
   /** The burst's cast (its discharges' snapshot) */
-  castSnapshot?: { t: number; onField: SimContext['onField'] }
+  castSnapshot?: SimSnapshot
 }
 
 export const kit = defineKit({
@@ -115,11 +116,13 @@ export const kit = defineKit({
         ctx.note('Beidou: the charged attack is not in gcsim; not modelled')
         return { frames: 30 }
       case 'skill': {
-        // Tap: the base hit. Hold (Polaris): a stack each 0.8 s, then the same release
-        const stacks = action.hold
-          ? Math.min(action.stacks ?? MAX_STACKS, MAX_STACKS)
-          : 0
-        const hold = stacks * POLARIS_STACK
+        // Tap: the base hit, more for each hit it parries. Hold (Polaris): a stack each 0.8 s, then
+        // the same release
+        const stacks = Math.min(
+          action.hold ? (action.stacks ?? MAX_STACKS) : (action.counter ?? 0),
+          MAX_STACKS
+        )
+        const hold = action.hold ? stacks * POLARIS_STACK : 0
         const hitmark = hold + 23
         // Tidecaller's shield on Beidou from the cast until the hitmark (kqmsim)
         shieldMarker(ctx, 0, hitmark, 'Tidecaller shield', {
@@ -128,6 +131,8 @@ export const kit = defineKit({
         })
         ctx.hit(hitmark, {
           path: ['skill', ['baseDmg', 'dmgOneHit', 'dmgTwoHits'][stacks]],
+          blunt: true,
+          poiseDamage: 100 * (stacks + 1),
           tag: 'skill',
           element: 'electro',
           applies: true,
@@ -154,7 +159,7 @@ export const kit = defineKit({
           })
           ctx.at(hold, (c) => c.modifyAttackSpeed('BeidouA4', 0.15, 600))
         }
-        if (stacks)
+        if (hold)
           // Polaris: on hit, each stack cuts the skill CD by 4 s and restores 8 flat Energy (once
           // per 15 s; the Energy is the ER calculator's, from this marker)
           ctx.at(hitmark, (c) => {
@@ -168,9 +173,7 @@ export const kit = defineKit({
               label: 'Polaris',
             })
           })
-        ctx.note(
-          'Beidou: A1 (perfect counter) and C4 (being hit) need enemy attacks; not modelled'
-        )
+        ctx.note('Beidou: C4 (being hit) needs enemy attacks; not modelled')
         return withHitlag(
           {
             cooldown: { key: 'skill', frames: 450, delay: hold + 4 },
@@ -209,7 +212,7 @@ export const kit = defineKit({
             kind: 'BeidouC1',
           })
         // The discharges use the stats at the cast (gcsim snapshots them then)
-        s.castSnapshot = { t: ctx.now, onField: ctx.onField }
+        s.castSnapshot = ctx.snapshot()
         // the sheet's burst condition (C6's RES shred): gcsim applies it every 0.5 s from 30
         // frames, each for 1.5 s, so from 30 frames to 1.5 s past the last
         ctx.buff(
@@ -262,22 +265,7 @@ export const kit = defineKit({
       durability: 25,
       icd: 'burst',
       label: 'Stormbreaker (single target)',
-      statSnapshots: s.castSnapshot
-        ? (
-            [
-              'atk',
-              'critRate_',
-              'critDMG_',
-              'all_dmg_',
-              'burst_dmg_',
-              'electro_dmg_',
-            ] as const
-          ).map((stat) => ({
-            stat,
-            path: ['total', stat],
-            ...s.castSnapshot!,
-          }))
-        : undefined,
+      ...(s.castSnapshot && statsOf(s.castSnapshot)),
     })
   },
 })

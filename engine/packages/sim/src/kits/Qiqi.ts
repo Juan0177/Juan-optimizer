@@ -233,13 +233,6 @@ export const kit = defineKit({
             statSnapshots,
           })
           heraldParticles(c2, s)
-          c2.hit(0, {
-            path: ['_marker', 'hitlag'],
-            tag: 'other',
-            element: 'physical',
-            animationPause: 7,
-            label: 'Qiqi Herald initial hitlag',
-          })
           c2.at(64, (c3) => tick(c3, 60))
           // the active member's regen: at the initial hit, then every 4.5 s while Herald lasts
           // (kqmsim qiqi/skill.go:68, :159)
@@ -254,6 +247,14 @@ export const kit = defineKit({
             t.at(270, regen)
           }
           regen(c2)
+        })
+        // (queued by the cast: it pauses whatever she is doing by then)
+        ctx.hit(32, {
+          path: ['_marker', 'hitlag'],
+          tag: 'other',
+          element: 'physical',
+          animationPause: 7,
+          label: 'Qiqi Herald initial hitlag',
         })
         // Revelation (gcsim's default): her E cooldown is 15 s
         return withHitlag(

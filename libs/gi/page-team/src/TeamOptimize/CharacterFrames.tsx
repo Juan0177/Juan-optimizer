@@ -706,7 +706,7 @@ function EditProfile({
             ? (actual.framesInto?.wait ?? actual.frames)
             : earliest)
         }
-        walkAt={actual.walkFrames ?? actual.frames}
+        walkAt={actual.framesInto?.walk ?? actual.walkFrames ?? actual.frames}
       >
         <PanelHeader
           title={t('teamOpt.frames.cancels', 'Cancel into')}

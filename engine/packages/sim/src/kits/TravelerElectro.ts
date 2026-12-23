@@ -179,7 +179,7 @@ export const kit = defineKit({
             'on',
             0,
             360,
-            { recipient: c2.onField }
+            { hitlag: 'recipient', recipient: c2.onField }
           )
           if (c2.onField !== 'TravelerElectro')
             c2.reduceCooldown('skill', 90, 'TravelerElectro')
@@ -194,6 +194,8 @@ export const kit = defineKit({
         // Bellowing Thunder: one Electro hit at 37 frames, then 12 s of Falling Thunder procs
         ctx.hit(37, {
           path: ['burst', 'pressDmg'],
+          blunt: true,
+          poiseDamage: 150,
           tag: 'burst',
           element: 'electro',
           applies: true,
@@ -281,7 +283,8 @@ export const kit = defineKit({
         'on',
         // (after the Falling Thunder's own damage: gcsim's callback)
         2,
-        480
+        480,
+        { hitlag: 'enemy' }
       )
   },
 })

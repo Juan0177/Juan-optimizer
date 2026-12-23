@@ -1,12 +1,13 @@
 import { annulusHitChance } from '../geometry'
 import { HEXEREI_CHARACTERS } from '../hexerei'
-import type { SimContext, SimHit } from '../types'
+import type { SimContext, SimHit, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
   flatEnergy,
   KQMSIM,
   type NormalHit,
   normalString,
+  statsOf,
   templateJump,
   turretParticles,
 } from './common'
@@ -67,6 +68,12 @@ interface AlbedoState {
   /** C2: Fatal Reckoning stacks, which lapse `c2Until` (30 s after the last one) */
   c2Stacks: number
   c2Until: number
+  /**
+   * His stats as the Solar Isotoma was cast, which its Fatal Blossoms and (with C1's DEF) its
+   * Transient Blossoms keep
+   */
+  fatal?: SimSnapshot
+  transient?: SimSnapshot
 }
 
 const FIELD_DURATION = 30 * 60
@@ -140,12 +147,14 @@ export const kit = defineKit({
         }
       case 'skill': {
         ctx.at(25, (c) => c.construct(FIELD_DURATION, { kind: 'SolarIsotoma' }))
+        s.fatal = ctx.snapshot()
         ctx.hit(25, {
           path: ['skill', 'dmg'],
           tag: 'skill',
           element: 'geo',
           applies: true,
           label: 'Abiogenesis: Solar Isotoma',
+          ...statsOf(s.fatal),
         })
         // the field lasts 30 s from its creation at 25 frames; its blossom ICD resets then
         s.fieldStart = ctx.now + 25
@@ -169,6 +178,7 @@ export const kit = defineKit({
         // C1 (Hexerei): DEF +50% for 20 s from the cast (before the blossoms' snapshot)
         if (ctx.constellation('Albedo') >= 1)
           ctx.buff('Albedo', ['Albedo', 'c1LockAfterSkill'], 'on', 0, 1200)
+        s.transient = ctx.snapshot()
         return {
           cooldown: { key: 'skill', frames: 240, delay: 23 },
           frames: 33,
@@ -211,7 +221,9 @@ export const kit = defineKit({
           label: 'Rite of Progeniture: Tectonic Tide',
         })
         // A4: the party's EM for 10 s from the burst (the sheet's burstUsed cond)
-        ctx.buff('Albedo', ['Albedo', 'burstUsed'], 'burstUsed', 75, 600)
+        ctx.buff('Albedo', ['Albedo', 'burstUsed'], 'burstUsed', 75, 600, {
+          hitlag: 'recipient',
+        })
         // Fatal Blossoms: 7, from 145 frames and 5 apart, if the field is up at 75 frames. The
         // first hits the enemy; the other 6 land at random in the field (gcsim: 0.5 to 9.5 m
         // from its centre, 3 m ahead of Albedo; a 3 m blast), weighted by their chance to hit
@@ -225,6 +237,7 @@ export const kit = defineKit({
               icd: 'burst',
               weight: i === 0 ? 1 : blossomChance(ctx),
               label: 'Fatal Blossom',
+              ...(s.fatal && statsOf(s.fatal)),
             })
         return {
           cooldown: { key: 'burst', frames: 720, delay: 74 },
@@ -306,6 +319,7 @@ export const kit = defineKit({
       applies: true,
       icd: 'skill',
       label: 'Transient Blossom',
+      ...(s.transient && statsOf(s.transient)),
     })
     // its particles: a 67% chance of 1 (kqmsim particleCB; the 1 s ICD never binds at 2 s apart)
     turretParticles(ctx, 1, 0.67, 'Albedo')
@@ -332,8 +346,11 @@ export const kit = defineKit({
             blunt: true,
             poiseDamage: 100,
             label: 'Fatal Blossom (C2)',
+            ...(s.fatal && statsOf(s.fatal)),
           })
-        ctx.buff('Albedo', ['Albedo', 'burstUsed'], 'burstUsed', 1, 600)
+        ctx.buff('Albedo', ['Albedo', 'burstUsed'], 'burstUsed', 1, 600, {
+          hitlag: 'recipient',
+        })
       }
     }
   },

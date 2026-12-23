@@ -14,8 +14,22 @@ import {
 
 // Normal attack string: gcsim's InitNormalCancelSlice, with the charged override (17, 19, 33)
 const laumaNormals: NormalHit[] = [
-  { hitmarks: [14], toNormal: 29, toCharged: 17, toAbil: 14, frames: 29 },
-  { hitmarks: [11], toNormal: 33, toCharged: 19, toAbil: 11, frames: 33 },
+  {
+    hitmarks: [14],
+    toNormal: 29,
+    toCharged: 17,
+    toAbil: 14,
+    into: { walk: 26 },
+    frames: 29,
+  },
+  {
+    hitmarks: [11],
+    toNormal: 33,
+    toCharged: 19,
+    toAbil: 11,
+    into: { walk: 28 },
+    frames: 33,
+  },
   { hitmarks: [16], toNormal: 38, toCharged: 33, toAbil: 16, frames: 38 },
 ]
 
@@ -305,7 +319,8 @@ export const kit = defineKit({
             'Lauma: Hold Skill needs at least 1 Verdant Dew; played as Tap Skill.'
           )
         }
-        ctx.hit(16, {
+        // (gcsim's count sheet; its kit has the tap's hit at 16 and the hold's at 45)
+        ctx.hit(31, {
           path: ['skill', 'pressDmg'],
           tag: 'skill',
           element: 'dendro',
@@ -313,7 +328,9 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Hymn of Hunting',
         })
-        ctx.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 16, 600)
+        ctx.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 31, 600, {
+          hitlag: 'enemy',
+        })
         return {
           cooldown: { key: 'skill', frames: 720, delay: 13 },
           frames: 42,
@@ -324,6 +341,7 @@ export const kit = defineKit({
             dash: 37,
             jump: 38,
             swap: 36,
+            walk: 38,
           },
         }
       }
@@ -345,7 +363,9 @@ export const kit = defineKit({
             charged: deerReady(s, now) ? 115 : 110,
             skill: 110,
             dash: 111,
+            jump: 112,
             swap: 109,
+            walk: 111,
           },
         }
       }
@@ -374,9 +394,9 @@ export const kit = defineKit({
   },
 })
 
-/** The Hymn of Eternal Rest (hold): a Dendro hit, and a Lunar-Bloom hit 45 frames in */
+/** The Hymn of Eternal Rest (hold): a Dendro hit, and a Lunar-Bloom hit 38 frames in */
 function holdSkill(ctx: SimContext, s: LaumaState) {
-  ctx.hit(45, {
+  ctx.hit(38, {
     path: ['skill', 'hold1Dmg'],
     tag: 'skill',
     element: 'dendro',
@@ -388,7 +408,7 @@ function holdSkill(ctx: SimContext, s: LaumaState) {
     const dew = c.consumeDew(Math.min(c.dew, 3))
     moonSong(c, s, dew)
     if (!dew) return
-    c.hit(16, {
+    c.hit(9, {
       path: ['skill', 'hold2Dmg'],
       tag: 'other',
       element: 'dendro',
@@ -404,11 +424,20 @@ function holdSkill(ctx: SimContext, s: LaumaState) {
       ],
     })
   })
-  ctx.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 45, 600)
+  ctx.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 38, 600, {
+    hitlag: 'enemy',
+  })
   return {
     cooldown: { key: 'skill', frames: 720, delay: 13 },
     frames: 64,
-    framesInto: { normal: 57, charged: 57, burst: 58, jump: 57, swap: 56 },
+    framesInto: {
+      normal: 57,
+      charged: 57,
+      burst: 58,
+      dash: 58,
+      jump: 57,
+      swap: 56,
+    },
   }
 }
 
@@ -430,7 +459,7 @@ function frostgroveTick(c: SimContext, s: LaumaState) {
     turretReady(s.particles, 'c4', c.characterFrame('Lauma'), 300)
   )
     flatEnergy(c, 0, 4, 'Lauma C4', { owner: 'Lauma' })
-  c.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 0, 600)
+  c.buff('Lauma', ['Lauma', 'skillAfterHit'], 'on', 0, 600, { hitlag: 'enemy' })
   if (c.constellation('Lauma') >= 6 && s.c6Count < 8) {
     s.c6Count++
     c.hit(16, {
