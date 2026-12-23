@@ -14,6 +14,7 @@ export const teamSortKeys = [
   'name',
   'lastEdit',
   'teamOptDps',
+  'teamCost',
   'custom',
 ] as const
 export type TeamSortKey = (typeof teamSortKeys)[number]

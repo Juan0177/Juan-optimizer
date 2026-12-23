@@ -29,6 +29,8 @@
     "teamOptDps": "Team optimize’s last result",
     "kqm": "KQM {{dps}}",
     "kqmDps": "KQM Theorycrafting’s last run",
+    "cost": "Cost {{cost}}",
+    "costTip": "Limited 5★ copies: 1 for each character or weapon, and 1 more for each constellation or refinement above the first",
     "move": "Move {{name}}",
     "moveTip": "Drag to move, or press the arrow keys"
   },

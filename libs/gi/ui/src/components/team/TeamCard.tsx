@@ -37,7 +37,7 @@ import {
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { iconAsset } from '../../util'
 import {
@@ -47,6 +47,7 @@ import {
 } from '../artifact'
 import { defaultLoadoutNumber, LoadoutName } from '../character/LoadoutName'
 import { CharacterName } from '../character/Trans'
+import { WeaponName } from '../weapon/WeaponTrans'
 import {
   darkChip,
   memberCardSx,
@@ -56,6 +57,7 @@ import {
   tileRadius,
   WeaponThumb,
 } from './itemTile'
+import { type TeamCostPart, teamCost } from './teamCost'
 
 const TeamDelModal = lazy(() =>
   import('./TeamDelModal.js').then((m) => ({ default: m.TeamDelModal }))
@@ -124,12 +126,15 @@ export function TeamCard({
   onClick,
   bgt,
   row = false,
+  showCost = false,
   handle,
 }: {
   teamId: string
   bgt?: 'light' | 'dark'
   /** On one row where it is wide enough */
   row?: boolean
+  /** Its cost in limited 5★ copies beside its DPS */
+  showCost?: boolean
   /** Before the name: what moves the card in a list */
   handle?: ReactNode
   onClick: (cid?: CharacterKey) => void
@@ -147,6 +152,8 @@ export function TeamCard({
     ? database.teams.get(team.versionOf)
     : undefined
   const dps = teamDps(database, teamId, memberKeys)
+  const cost =
+    showCost && memberKeys.length ? teamCost(database, teamId) : undefined
   const versionCount = !parentTeam
     ? database.teams.keys.filter(
         (id) => id !== teamId && database.teams.get(id)?.versionOf === teamId
@@ -339,7 +346,7 @@ export function TeamCard({
                 </Tooltip>
               )}
             </Box>
-            {(dps.teamOpt !== undefined || dps.kqm !== undefined) && (
+            {(dps.teamOpt !== undefined || dps.kqm !== undefined || cost) && (
               <Typography
                 component="span"
                 data-team-dps=""
@@ -381,6 +388,21 @@ export function TeamCard({
                         dps: compactDps(dps.kqm),
                       })}
                     </span>
+                  </Tooltip>
+                )}
+                {cost && (dps.teamOpt ?? dps.kqm) !== undefined && ' · '}
+                {cost && (
+                  <Tooltip title={<TeamCostParts parts={cost.parts} />}>
+                    <Box
+                      component="span"
+                      data-team-cost=""
+                      sx={{ color: 'text.primary', fontWeight: 600 }}
+                    >
+                      {t('page_teams:card.cost', {
+                        defaultValue: 'Cost {{cost}}',
+                        cost: cost.total,
+                      })}
+                    </Box>
                   </Tooltip>
                 )}
               </Typography>
@@ -467,6 +489,55 @@ export function TeamCard({
         </Box>
       </Box>
     </CardThemed>
+  )
+}
+
+/** What a team's cost is made of, one line for each character and weapon that counts */
+function TeamCostParts({ parts }: { parts: TeamCostPart[] }) {
+  const { t } = useTranslation('page_teams')
+  const { gender } = useDBMeta()
+  return (
+    <Suspense fallback={<Skeleton variant="text" width={160} />}>
+      <Box sx={{ maxWidth: 240, py: 0.25 }}>
+        {t(
+          'card.costTip',
+          'Limited 5★ copies: 1 for each character or weapon, and 1 more for each constellation or refinement above the first'
+        )}
+        {!!parts.length && (
+          <Box
+            sx={{
+              mt: 0.75,
+              display: 'grid',
+              gridTemplateColumns: '1fr auto',
+              columnGap: 2,
+              rowGap: 0.25,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {parts.map((part, i) => (
+              <Fragment key={i}>
+                <span>
+                  {'character' in part ? (
+                    <>
+                      <CharacterName
+                        characterKey={part.character}
+                        gender={gender}
+                      />{' '}
+                      C{part.constellation}
+                    </>
+                  ) : (
+                    <>
+                      <WeaponName weaponKey={part.weapon} /> R{part.refinement}
+                    </>
+                  )}
+                </span>
+                <span>{part.copies}</span>
+              </Fragment>
+            ))}
+          </Box>
+        )}
+      </Box>
+    </Suspense>
   )
 }
 

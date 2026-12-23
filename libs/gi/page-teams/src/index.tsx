@@ -629,6 +629,7 @@ export default function PageTeams() {
                         teamId={tid}
                         bgt="light"
                         row={listView}
+                        showCost={sortType === 'teamCost'}
                         handle={
                           sortType === 'custom' && (
                             <MoveHandle
