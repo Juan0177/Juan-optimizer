@@ -1433,7 +1433,7 @@ function VersionLine({
   const theme = useTheme()
   const narrow = useMediaQuery(theme.breakpoints.down('sm'))
   const { state } = useKqmRun(row.id)
-  const step = useKqmProgress(row.id)
+  const progressPct = Math.round(useKqmProgress(row.id).progress * 100)
   const [confirm, setConfirm] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const runningNow = state.type === 'running'
@@ -1448,7 +1448,7 @@ function VersionLine({
   const status = runningNow
     ? t('page_team:teamOpt.versions.statusRunning', {
         defaultValue: 'Running {{percent}}%',
-        percent: Math.round((step?.progress ?? 0) * 100),
+        percent: progressPct,
       })
     : queued
       ? t('page_team:teamOpt.versions.statusQueued', 'Waiting')
@@ -1501,8 +1501,6 @@ function VersionLine({
           seconds: shown.rotationTime.toFixed(1),
         })
       : t('page_team:teamOpt.versions.done', 'Up to date'))
-
-  const progressPct = Math.round((step?.progress ?? 0) * 100)
 
   return (
     <Box

@@ -43,6 +43,11 @@ import { better } from './kqmSpace'
 import type { KqmBuild, KqmOption, KqmRanking, KqmWeapon } from './kqmTypes'
 import { kqmCompareRefinements } from './kqmWeapons'
 
+/** Trying the weapons' share of a member's search (a problem is built for each), by its time */
+const WEAPONS_SHARE = 0.85
+/** Searching the options' share of the rankings, by its time; then their rows are worked out */
+const OPTIONS_SHARE = 0.85
+
 /**
  * The run's rounds: a member's step (its best weapon and sets among the others' builds),
  * narrowing to the contenders a quick search tries in full, the descent over rounds until nothing
@@ -56,7 +61,6 @@ export function createKqmRunRounds(
 ) {
   const { calculator, kqm, optimized, tick } = runSettings
   const {
-    RANK_UNITS,
     builds,
     keptMembers,
     rankedMembers,
@@ -67,11 +71,11 @@ export function createKqmRunRounds(
   } = runProblems
   const {
     descent,
-    emit,
     lastChange,
     narrowed,
+    noteScore,
     problemFor,
-    progressState,
+    progress,
     quick,
     rankings,
     screenedOut,
@@ -80,6 +84,7 @@ export function createKqmRunRounds(
     setCombos,
     settleTeammates,
     settled,
+    soFar,
     weaponScreens,
   } = runSearches
 
@@ -88,11 +93,7 @@ export function createKqmRunRounds(
     ck: CharacterKey,
     state: Partial<Record<CharacterKey, KqmBuild>>,
     currentProblem: Problem | undefined,
-    report: (
-      stage: 'weapons' | 'artifacts',
-      done: number,
-      total: number
-    ) => void,
+    report: (of: 'weapons' | 'artifacts', done: number, total: number) => void,
     /** Work for this thread while the workers search (it stops once they are done) */
     whileSearching?: (done: () => boolean) => Promise<void>
   ) => {
@@ -112,7 +113,7 @@ export function createKqmRunRounds(
           two.every((key) => current.sets[key] === 2)))
     ) {
       await tick()
-      progressState.tried++
+      soFar.tried++
       if (!currentProblem) return undefined
       return (
         await searchWith(ck, current.weapon, state, currentProblem, {
@@ -180,7 +181,7 @@ export function createKqmRunRounds(
       found.catch(() => undefined)
       withCurrentSets[index] = found
     }
-    progressState.tried += allowed.length
+    soFar.tried += allowed.length
     // Both tie breaks follow the original weapon order, independent of worker completion.
     const screened = screens.filter(Boolean)
     screened.sort((a, b) => compareScores(a.score, b.score))
@@ -353,11 +354,18 @@ export function createKqmRunRounds(
         const ck = m.characterKey
         // (members refitted or kept: the others keep their builds)
         if ((refitted && !refitted.has(ck)) || keptMembers.has(ck)) continue
-        const base = (round - 1) * steps + i
-        await emit(
-          { phase: 'search', round, step: i + 1, steps, characterKey: ck },
-          base
+        const first = round === 1
+        progress.begin(
+          first ? 'find' : 'improve',
+          (first ? 1 : progress.checking() ? 4 : 2) * steps - i
         )
+        const turn = {
+          characterKey: ck,
+          ...(first && {
+            found: optimized.slice(0, i).map((m) => m.characterKey),
+          }),
+        }
+        await progress.report(turn)
         if (isCancelled()) throw new TeamOptCancelled()
         const known =
           settled[ck] !== undefined &&
@@ -384,84 +392,53 @@ export function createKqmRunRounds(
           ck,
           builds,
           problem,
-          (stage, done, total) =>
-            emit(
-              {
-                phase: 'search',
-                round,
-                step: i + 1,
-                steps,
-                characterKey: ck,
-                stage,
-                done,
-                total,
-              },
-              base +
-                // (trying the weapons builds a problem for each: most of a step's time)
-                (stage === 'weapons'
-                  ? 0.75 * (total ? done / total : 0)
-                  : 0.75 + 0.25 * (total ? done / total : 0))
-            ),
+          (of, done, total) => {
+            const part = done / Math.max(1, total)
+            void progress.report(
+              { ...turn, count: { of, done, total } },
+              of === 'weapons'
+                ? WEAPONS_SHARE * part
+                : WEAPONS_SHARE + (1 - WEAPONS_SHARE) * part
+            )
+          },
           round > 1 && next !== ck ? prebuild(next, builds) : undefined
         )
-        if (
-          best &&
-          (!beforeScore || better(best.score, beforeScore)) &&
-          buildId(best.build) !== buildId(before)
-        ) {
+        const taken =
+          best && (!beforeScore || better(best.score, beforeScore))
+            ? best
+            : undefined
+        if (taken) builds[ck] = taken.build
+        const score = taken?.score ?? beforeScore
+        if (score) {
+          descent.lastDescendScore = score
+          noteScore(ck, score)
+        }
+        if (taken && buildId(taken.build) !== buildId(before)) {
           changed = true
-          builds[ck] = best.build
-          descent.lastDescendScore = best.score
           lastChange[ck] = ++descent.changes
           delete settled[ck]
-        } else {
-          if (best && (!beforeScore || better(best.score, beforeScore))) {
-            builds[ck] = best.build
-            descent.lastDescendScore = best.score
-          } else if (beforeScore) {
-            descent.lastDescendScore = beforeScore
-          }
-          settled[ck] = descent.changes
-        }
+        } else settled[ck] = descent.changes
       }
       if (quick && !narrowed.value) await narrowToContenders()
       if (!changed) break
       if (round === end && end < last + CRIT_ROUNDS && (await shortOfEr()))
         end++
-      if (round === progressState.plannedRounds && round < end)
-        progressState.plannedRounds++
     }
-    progressState.plannedRounds = descent.rounds
   }
 
   /** Each ranked member's rankings: each list varies one item, the rest of the team fixed */
   const rankAll = async () => {
     // Each list varies one item; the selected weapon/set and every teammate stay fixed. The
     // members are ranked together, their searches in the workers.
-    const rankBase = descent.rounds * steps
     // The options ranked (every set with the member's weapon, every weapon with its sets), all
     // known before any is searched: the count's total stays. A weapon's weighs more in the
     // progress (`WEAPON_OPTION`).
     const count = { done: 0, total: 0, weighed: 0, weight: 0 }
-    const rankedDone = new Set<CharacterKey>()
+    progress.begin('rank', progress.checking() ? 4 : 1)
     const reportRanking = () =>
-      emit(
-        {
-          phase: 'ranking',
-          round: descent.rounds,
-          step: rankedDone.size,
-          steps: rankedMembers.length,
-          characterKey: (
-            rankedMembers.find((m) => !rankedDone.has(m.characterKey)) ??
-            rankedMembers[rankedMembers.length - 1]
-          ).characterKey,
-          done: count.done,
-          total: count.total,
-        },
-        rankBase +
-          RANK_UNITS *
-            rankedMembers.length *
-            (count.weight ? count.weighed / count.weight : 0)
+      progress.report(
+        { count: { of: 'options', done: count.done, total: count.total } },
+        (OPTIONS_SHARE * count.weighed) / Math.max(1, count.weight)
       )
     const optionDone = (weight: number) => {
       count.done++
@@ -603,14 +580,11 @@ export function createKqmRunRounds(
             setsList: [best.sets],
             setsKept: 1,
           })
-          if (!top) {
-            byWeaponResults[idx] = undefined
-            continue
-          }
           // (a weapon that changes a teammate's ER requirement: with that teammate's artifacts
           // searched again)
-          const withTeam = await settleTeammates(ck, top.build, builds)
+          const withTeam = top && (await settleTeammates(ck, top.build, builds))
           byWeaponResults[idx] = withTeam ? { ...top, ...withTeam } : top
+          await optionDone(WEAPON_OPTION)
         }
       }
       const byWeaponAll = Promise.all(
@@ -621,7 +595,7 @@ export function createKqmRunRounds(
       )
       byWeaponAll.catch(() => undefined)
       // (an option with teammates searched again builds its own problem: one at a time, the
-      // page drawn between them; a weapon's option is done once built)
+      // page drawn between them)
       const optionsOf = async (
         found: readonly (Parameters<typeof option>[0] | undefined)[],
         weapons = false
@@ -652,7 +626,6 @@ export function createKqmRunRounds(
           } else {
             enqueueOption(i + PREFETCH)
           }
-          if (weapons) await optionDone(WEAPON_OPTION)
         }
         return options
       }
@@ -683,13 +656,10 @@ export function createKqmRunRounds(
         }
         return options
       }
-      const ranking = {
+      return {
         sets: await withCatchUp(bySets, problem),
         weapons: await withCatchUp(byWeapon),
       }
-      rankedDone.add(ck)
-      await reportRanking()
-      return ranking
     }
     const ranked = await Promise.all(
       rankedMembers.map((m) => rankMember(m.characterKey))

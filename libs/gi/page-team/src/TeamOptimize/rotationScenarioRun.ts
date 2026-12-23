@@ -395,28 +395,22 @@ export function teamLiveStep(
   return { fraction, detail: parts.join(' · ') }
 }
 
-/** Format a live `KqmStep` into progress fraction & concise text. */
-function kqmLiveStep(
+/** A KQM scenario's progress, in the words of the run bar */
+export function kqmLiveStep(
   names: readonly RotationMember[],
-  step: KqmStep
+  { stage, characterKey, count, progress }: KqmStep
 ): ScenarioLiveStep {
-  const who = nameOf(names, step.characterKey)
-  const fraction = Math.min(0.97, Math.max(0.04, step.progress ?? 0.04))
-  const counts =
-    step.total && step.total > 0
-      ? ` ${Math.min(step.done ?? 0, step.total)}/${step.total}`
-      : ''
-  const stage =
-    step.stage === 'artifacts'
-      ? `artifacts${counts}`
-      : step.stage === 'weapons'
-        ? `weapons${counts}`
-        : undefined
+  const parts = [stageNames[stage]]
+  if (characterKey) parts.push(nameOf(names, characterKey))
+  if (count?.total)
+    parts.push(
+      count.of === 'weapons'
+        ? `weapon ${Math.min(count.done + 1, count.total)}/${count.total}`
+        : `${count.of} ${Math.min(count.done, count.total)}/${count.total}`
+    )
   return {
-    fraction,
-    detail: stage
-      ? `Round ${step.round} · ${who} (${stage})`
-      : `Round ${step.round} · ${who}`,
+    fraction: Math.min(0.97, Math.max(0.04, progress)),
+    detail: parts.join(' · '),
   }
 }
 

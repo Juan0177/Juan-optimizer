@@ -33,12 +33,7 @@ import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
 import { createProblemCache } from './kqmProblemCache'
 import type { KqmRunSettings } from './kqmRunSettings'
-import {
-  ADOPT_PASSES,
-  ADOPT_PASSES_FULL,
-  teamSet,
-  teamWeapon,
-} from './kqmSearchSizes'
+import { teamSet, teamWeapon } from './kqmSearchSizes'
 import {
   kqmEnergyRequirement,
   kqmMemberConstellation,
@@ -169,7 +164,6 @@ export function createKqmRunProblems(
     gender,
     inline,
     isCancelled,
-    maxRounds,
     only,
     seedScreenedOut,
     skipRankings,
@@ -184,7 +178,6 @@ export function createKqmRunProblems(
     gender: KqmRunRequest['gender']
     inline: KqmRunRequest['inline']
     isCancelled: NonNullable<KqmRunRequest['isCancelled']>
-    maxRounds: NonNullable<KqmRunRequest['maxRounds']>
     only: KqmRunRequest['only']
     seedScreenedOut: KqmRunRequest['seedScreenedOut']
     skipRankings: KqmRunRequest['skipRankings']
@@ -671,33 +664,18 @@ export function createKqmRunProblems(
   }
   const builder = inline ? undefined : builders?.builder(database, isCancelled)
 
-  // Progress: a member's search is a unit, a member's rankings 2.5 (every weapon and every set
-  // tried, the teammates searched again for the energy weapons); two rounds are expected (one to
-  // find the builds, one to confirm them), a third is added when the second changes one
   const steps = optimized.length
   const rankedMembers = comparison
     ? optimized.filter((m) => m.characterKey === comparison.characterKey)
     : from || skipRankings
       ? []
       : optimized
-  const RANK_UNITS = 2.5
-  // The rankings may find a better build, then more rounds and rankings follow (`ADOPT_PASSES`):
-  // the line stops short of the end until they are known (`CEILINGS`, by pass), and the room left
-  // is what they fill. With none, the run ends there.
-  const CEILINGS = [0.7, 0.88]
-  const adoptPasses = kqm.fullSearch ? ADOPT_PASSES_FULL : ADOPT_PASSES
-  const ceilingOf = (pass: number) =>
-    comparison || from || skipRankings || maxRounds === 0 || pass >= adoptPasses
-      ? 1
-      : (CEILINGS[pass] ?? 1)
 
   return {
-    RANK_UNITS,
     bonusStats,
     builder,
     builds,
     candidatesOf,
-    ceilingOf,
     characters,
     conditionalOverrides,
     conditionals,

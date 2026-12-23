@@ -8,6 +8,7 @@ import {
   releaseKqmWorkers,
 } from '@genshin-optimizer/gi/solver'
 import { createKqmRunAdoption } from './kqmRunAdoption'
+import type { Missed } from './kqmRunEnergyMoves'
 import { createKqmRunProblems, keepRunWork, rootOf } from './kqmRunProblems'
 import { createKqmRunRounds } from './kqmRunRounds'
 import { createKqmRunSearches } from './kqmRunSearches'
@@ -113,7 +114,6 @@ async function runKqm({
     gender,
     inline,
     isCancelled,
-    maxRounds,
     only,
     seedScreenedOut,
     skipRankings,
@@ -123,7 +123,6 @@ async function runKqm({
   })
   const {
     builds,
-    ceilingOf,
     constellations,
     filtersFor,
     keptMembers,
@@ -142,7 +141,6 @@ async function runKqm({
     inline,
     isCancelled,
     mainsSearched,
-    maxRounds,
     onStep,
     skipRankings,
     teamId,
@@ -152,7 +150,7 @@ async function runKqm({
     cancelled,
     descent,
     lastChange,
-    progressState,
+    progress,
     rankings,
     searchArtifacts,
     settleTeammates,
@@ -186,6 +184,16 @@ async function runKqm({
     settlePlay,
     warmUp,
   } = runAdoption
+  /** After the rankings: where a better build may be, the first one found is taken */
+  const looks: readonly (() => Promise<Missed | undefined>)[] = [
+    missedEnergyPair,
+    missedFavonius,
+    missedOneCopy,
+    missedBest,
+    missedPair,
+    missedHandoff,
+    missedFavoniusTrim,
+  ]
 
   let preview: KqmResult | undefined
   try {
@@ -256,7 +264,6 @@ async function runKqm({
     ) {
       for (const ck of Object.keys(settled) as CharacterKey[])
         delete settled[ck]
-      progressState.plannedRounds = descent.rounds + 1
       await descend(descent.rounds + 1, descent.rounds + maxRounds)
     }
     if (comparison) {
@@ -351,7 +358,6 @@ async function runKqm({
       ) {
         for (const ck of Object.keys(settled) as CharacterKey[])
           delete settled[ck]
-        progressState.plannedRounds = descent.rounds + ADOPT_ROUNDS
         await descend(descent.rounds + 1, descent.rounds + ADOPT_ROUNDS)
       }
       if (!comparison && maxRounds > 0) await settlePlay()
@@ -371,14 +377,13 @@ async function runKqm({
         const early = finish()
         if (early) onEarly({ ...early, rankings: { ...rankings } })
       }
-      const missed =
-        (await missedEnergyPair()) ??
-        (await missedFavonius()) ??
-        (await missedOneCopy()) ??
-        (await missedBest()) ??
-        (await missedPair()) ??
-        (await missedHandoff()) ??
-        (await missedFavoniusTrim())
+      progress.begin('check', 3)
+      let missed: Missed | undefined
+      for (const [i, look] of looks.entries()) {
+        await progress.report({}, i / looks.length)
+        missed = await look()
+        if (missed) break
+      }
       if (!missed || lostOnOwnPlay.has(gearId(missed.ck, missed.build))) break
       // taken, and the rounds go on from there (the others' best builds may change with it)
       builds[missed.ck] = missed.build
@@ -393,9 +398,6 @@ async function runKqm({
         delete settled[j]
       }
       await noteAdopted()
-      progressState.plannedRounds = descent.rounds + ADOPT_ROUNDS
-      progressState.ceiling = ceilingOf(pass + 1)
-      progressState.improving = true
       await descend(descent.rounds + 1, descent.rounds + ADOPT_ROUNDS)
     }
   } catch (e) {

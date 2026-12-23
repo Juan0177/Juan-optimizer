@@ -124,30 +124,37 @@ export interface KqmResult {
   >
 }
 
+/**
+ * What a KQM run is doing, never going back to an earlier one: everyone's first build, the rounds
+ * that improve them, every weapon and set ranked, then what the rankings found better, taken and
+ * ranked again
+ */
+export type KqmStage = 'find' | 'improve' | 'rank' | 'check'
+
 /** A KQM run's progress */
 export interface KqmStep {
-  phase: 'search' | 'ranking'
-  round: number
-  maxRounds: number
-  /** Search: the member's place in the round; ranking: members ranked so far */
-  step: number
-  steps: number
-  /** The member being searched (ranking: the first one not ranked yet) */
-  characterKey: CharacterKey
-  /** A member's search: its weapons tried with its current artifacts, then the best few searched */
-  stage?: 'weapons' | 'artifacts'
+  stage: KqmStage
+  /** The member being searched (none: something for the whole team) */
+  characterKey?: CharacterKey
+  /** While first builds are found: the members who have one */
+  found?: CharacterKey[]
   /**
-   * Search: a round after the rankings found a better build than the rounds had (it is taken, and
-   * the others' builds are searched again around it)
+   * How much of it is done: a member's weapons tried with its current artifacts, then the searches
+   * for the best few of them; or the options ranked
    */
-  improving?: boolean
-  /** The stage's progress (weapons tried, or searches done) */
-  done?: number
-  total?: number
-  /** The whole run's estimated progress (0 to 1; it never goes back) */
-  progress?: number
+  count?: {
+    of: 'weapons' | 'artifacts' | 'options'
+    done: number
+    total: number
+  }
+  /** How far through the run it starts (0 to 1, estimated; it never goes back) */
+  progress: number
+  /** What it is taken to add to `progress` */
+  covers: number
   /** Builds tried so far (main stats and rolls placed for a weapon and sets) */
-  tried?: number
+  tried: number
+  /** The team so far, once it meets its requirements: its damage in a rotation of this length */
+  best?: { total: number; rotationTime?: number }
 }
 
 /** A team's equipment at a glance: one of `kqmTopTeams` */

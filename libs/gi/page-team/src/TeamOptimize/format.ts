@@ -1,3 +1,4 @@
+import type { KqmStage } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptStage } from '@genshin-optimizer/engine/optimizers/team'
 import { statName } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
@@ -73,11 +74,12 @@ export function formatGain(ratio: number) {
   return `${pct > 0 ? '+' : '−'}${text}%`
 }
 
-/** What a Team optimize run is doing (translated as `teamOpt.run.stage`) */
-export const stageNames: Record<TeamOptStage, string> = {
+/** What a Team optimize or KQM run is doing (translated as `teamOpt.run.stage`) */
+export const stageNames: Record<TeamOptStage | KqmStage, string> = {
   find: 'Finding builds',
   improve: 'Improving builds',
   swap: 'Swapping gear',
+  rank: 'Ranking gear',
   check: 'Final check',
 }
 

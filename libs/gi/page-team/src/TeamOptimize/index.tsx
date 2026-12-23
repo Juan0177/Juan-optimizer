@@ -105,7 +105,8 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
-import { KqmInterrupted, KqmProgress, KqmResults, KqmSettings } from './KqmMode'
+import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
+import { KqmProgress } from './KqmProgress'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'

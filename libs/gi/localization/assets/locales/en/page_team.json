@@ -356,6 +356,7 @@
         "find": "Finding builds",
         "improve": "Improving builds",
         "swap": "Swapping gear",
+        "rank": "Ranking gear",
         "check": "Final check"
       },
       "soFar": "DPS so far",
@@ -371,6 +372,8 @@
       "resetSetupTip": "Undo the changes made since this window opened",
       "how": "Each member is optimized in turn for the whole rotation’s damage, the others fixed, the biggest damage dealer first. Rounds repeat until no build changes; then members trade pieces and weapons where the team gains.",
       "weapon": "weapon {{weapon}}/{{weapons}}",
+      "artifacts": "artifacts {{done}}/{{total}}",
+      "ranking": "ranking {{done}}/{{total}}",
       "setRulesUnmet": "No team build fits the allowed sets of",
       "setRulesUnmetWhy": "Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.",
       "requirementsUnmet": "The search did not find a build that meets the minimums for",
@@ -550,6 +553,10 @@
       "rotationDamage": "Damage per rotation"
     },
     "kqm": {
+      "progress": {
+        "builds": "{{n}} builds",
+        "tried": "{{n}} builds tried"
+      },
       "tab": "KQM Theorycrafting",
       "shortTab": "KQM",
       "generateShort": "Generate builds",

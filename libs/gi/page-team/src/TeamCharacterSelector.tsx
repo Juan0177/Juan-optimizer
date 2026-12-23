@@ -273,7 +273,7 @@ function KqmTabIcon({
 }) {
   const { t } = useTranslation('page_team')
   const running = useKqmRunning(teamId)
-  const step = useKqmProgress(teamId)
+  const { step, progress } = useKqmProgress(teamId)
   // a run that just finished (seen running here): a check blooms in for a moment
   const [finished, setFinished] = useState(false)
   const wasRunning = useRef(running)
@@ -311,7 +311,7 @@ function KqmTabIcon({
       </Box>
     )
   if (!running) return <TheorycraftIcon className={className} />
-  const percent = Math.round((step?.progress ?? 0) * 100)
+  const percent = Math.round(progress * 100)
   return (
     <Box
       component="span"

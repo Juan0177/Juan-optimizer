@@ -9,6 +9,7 @@ import {
   optimizeTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  createLiveProgress,
   hash53,
   TeamOptCancelled,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -40,6 +41,7 @@ import { kqmSharedKey } from './kqmVersions'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, runPlayedRotationKey } from './rotationStore'
 import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
+import { createShownStep } from './runSteps'
 import { kqmRunKey, kqmRunTeamOpt } from './useTeamOpt'
 
 export type KqmRunState =
@@ -125,32 +127,69 @@ function lastRun(database: ArtCharDatabase, teamId: string): KqmRunState {
   return lastRuns[key] ?? { type: 'idle' }
 }
 
+/** A run's progress as the page shows it */
+export interface KqmProgress {
+  /** What it is doing (none: getting ready) */
+  step?: KqmStep
+  /** Its turn takes long */
+  long: boolean
+  /** 0 to 1; it moves on between the run's steps too, and never goes back */
+  progress: number
+}
 /*
  * A run's progress, per team, outside React state: a run reports many times a second, and only
  * the progress line reads it (at most every `PROGRESS_MS`), not the whole page
  */
 const PROGRESS_MS = 120
-const progress = new Map<string, KqmStep | undefined>()
+/** Getting ready (the rotation's first play) is a small part of a KQM run */
+const START_ROOM = 0.08
+const notStarted: KqmProgress = { long: false, progress: 0 }
+const progress = new Map<string, KqmProgress>()
 const listeners = new Map<string, Set<() => void>>()
-const pending = new Set<string>()
-function setProgress(teamId: string, step: KqmStep | undefined) {
-  progress.set(teamId, step)
-  if (pending.has(teamId)) return
-  pending.add(teamId)
-  setTimeout(() => {
-    pending.delete(teamId)
-    for (const l of listeners.get(teamId) ?? []) l()
-  }, PROGRESS_MS)
+/** Shows a run's progress from its start on: its steps go in `onStep`, until `stop` */
+function followProgress(key: string, startTime: number) {
+  const progressAt = createLiveProgress(startTime, START_ROOM)
+  const shownAt = createShownStep<KqmStep>(
+    ({ stage, characterKey }) => `${stage}:${characterKey}`,
+    startTime
+  )
+  let latest: KqmStep | undefined
+  const show = () => {
+    const now = performance.now()
+    const last = progress.get(key)
+    const next = {
+      ...shownAt(latest, now),
+      progress: progressAt({ step: latest }, now),
+    }
+    if (
+      last &&
+      last.step === next.step &&
+      last.long === next.long &&
+      Math.abs(last.progress - next.progress) < 0.001
+    )
+      return
+    progress.set(key, next)
+    for (const l of listeners.get(key) ?? []) l()
+  }
+  progress.delete(key)
+  show()
+  const timer = setInterval(show, PROGRESS_MS)
+  return {
+    onStep: (step: KqmStep) => {
+      latest = step
+    },
+    stop: () => clearInterval(timer),
+  }
 }
 /**
  * The team's KQM run progress (updated a few times a second). State, not an external store: a
  * store's update renders at once, and would restart the page's render of new results every time
  */
-export function useKqmProgress(teamId: string) {
+export function useKqmProgress(teamId: string): KqmProgress {
   const key = teamRunKey(useDatabase(), teamId)
-  const [step, setStep] = useState(() => progress.get(key))
+  const [shown, setShown] = useState(() => progress.get(key))
   useEffect(() => {
-    const onChange = () => setStep(progress.get(key))
+    const onChange = () => setShown(progress.get(key))
     onChange()
     const set = listeners.get(key) ?? new Set()
     listeners.set(key, set)
@@ -159,7 +198,7 @@ export function useKqmProgress(teamId: string) {
       set.delete(onChange)
     }
   }, [key])
-  return step
+  return shown ?? notStarted
 }
 
 /*
@@ -169,11 +208,13 @@ export function useKqmProgress(teamId: string) {
 interface KqmJob {
   state: Extract<KqmRunState, { type: 'running' }>
   cancelled: boolean
+  line: ReturnType<typeof followProgress>
   closeReplay?: () => void
 }
 const cancelJob = (job: KqmJob | undefined) => {
   if (!job) return
   job.cancelled = true
+  job.line.stop()
   job.closeReplay?.()
 }
 const jobs = new Map<string, KqmJob>()
@@ -471,13 +512,14 @@ export async function startKqmRun(
   }
   // (a run already going for the team is replaced)
   cancelJob(jobs.get(key))
+  const startTime = performance.now()
   const job: KqmJob = {
-    state: { type: 'running', startTime: performance.now() },
+    state: { type: 'running', startTime },
     cancelled: false,
+    line: followProgress(key, startTime),
   }
   jobs.set(key, job)
   markRunning(database, teamId, Date.now())
-  setProgress(key, undefined)
   notifyRun(key)
   const isCancelled = () => job.cancelled
   const stopFollowing = database.teams.follow(teamId, () => {
@@ -485,6 +527,7 @@ export async function startKqmRun(
   })
   const end = (s?: KqmRunState) => {
     stopFollowing()
+    job.line.stop()
     if (jobs.get(key) !== job) return
     markRunning(database, teamId)
     if (s) keep(database, teamId, s, start)
@@ -541,9 +584,7 @@ export async function startKqmRun(
       replay: player?.replay,
       attackStates,
       isCancelled,
-      onStep: (step) => {
-        if (jobs.get(key) === job && !isCancelled()) setProgress(key, step)
-      },
+      onStep: job.line.onStep,
       onEarly: (early) => {
         if (isCancelled() || jobs.get(key) !== job) return
         job.state = { ...job.state, early: doneOf(early) }
