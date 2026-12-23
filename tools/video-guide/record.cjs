@@ -298,13 +298,13 @@ async function tour() {
   console.log('Flins', after - diff, after, pct)
 
   say(
-    'Il risultato',
+    one,
     'Stesso personaggio, stessa arma, inventario vero: cambiano solo i manufatti.'
   )
   await hold()
   say(
-    'Il risultato',
-    `Il Tripudio di Flins passa da ${mila(after - diff)} a ${mila(after)} mila danni: +${Math.round(pct)}%. Vediamo come si fa, partendo da zero.`
+    one,
+    `Il Tripudio di Flins passa da ${mila(after - diff)} a ${mila(after)} mila danni: +${Math.round(pct)}%.`
   )
   await scrollTo(row, 450)
   await look(row)

@@ -4,7 +4,7 @@
 
 **Cosa:** un video di circa 6 minuti, 1440p (finestra 1778x1000), in italiano, con sottotitoli. Copione pronto per una voce registrata a parte.
 
-**Scaletta:** risultato finale; cos'è; import con l'UID; file GOOD; creare una squadra; ottimizzare un personaggio;
+**Scaletta:** cos'è; import con l'UID; file GOOD; creare una squadra; ottimizzare un personaggio;
 ottimizzare la squadra; provare in KQM Theorycrafting una squadra che non si ha; dove trovare il resto e crediti.
 
 **Fuori:** gc-web, contenuti della beta, UID veri.

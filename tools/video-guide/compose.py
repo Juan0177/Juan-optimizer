@@ -61,8 +61,6 @@ def plan():
     """Le righe con i tempi: ogni riga dura almeno quanto serve a leggerla ad alta voce."""
     with open(os.path.join(SRC, 'timeline.json')) as f:
         lines = json.load(f)
-    # il risultato si vede per primo
-    lines.sort(key=lambda l: l['chapter'] != 'Il risultato')
     segs, t = [], INTRO
     for line in lines:
         need = len(line['text']) / CHARS_PER_SECOND + 0.7
