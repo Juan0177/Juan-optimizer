@@ -10,12 +10,12 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import {
-  allArtifactSetKeys,
   allCharacterKeys,
   allElementWithPhyKeys,
   allMainStatKeys,
   allSubstatKeys,
   allWeaponKeys,
+  artifactSetKeyOf,
   artMaxLevel,
   artSlotMainKeys,
   validateCharLevelAsc,
@@ -833,16 +833,18 @@ function readBuild(
 
   const arts = isObject(m['artifacts']) ? m['artifacts'] : {}
   const sets: TeamLinkBuild['sets'] = {}
+  const worn: Record<string, number> = {}
   let pieces = 0
-  for (const [key, count] of Object.entries(
+  for (const [written, count] of Object.entries(
     isObject(arts['sets']) ? arts['sets'] : {}
   )) {
-    if (!(allArtifactSetKeys as readonly string[]).includes(key)) {
+    const key = artifactSetKeyOf(written)
+    if (!key) {
       problem({
         level: 'error',
         code: 'set',
-        at: `${at}.artifacts.sets.${key}`,
-        value: key,
+        at: `${at}.artifacts.sets.${written}`,
+        value: written,
       })
       return undefined
     }
@@ -856,14 +858,15 @@ function readBuild(
       problem({
         level: 'error',
         code: 'setCount',
-        at: `${at}.artifacts.sets.${key}`,
+        at: `${at}.artifacts.sets.${written}`,
         value: String(count),
       })
       return undefined
     }
     pieces += count
-    if (count >= 4) sets[key] = 4
-    else if (count >= 2) sets[key] = 2
+    const total = (worn[key] = (worn[key] ?? 0) + count)
+    if (total >= 4) sets[key] = 4
+    else if (total >= 2) sets[key] = 2
     else if (prayer) sets[key] = 1
   }
   if (pieces > 5) {

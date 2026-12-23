@@ -137,6 +137,18 @@ export const allArtifactSetKeysByRelease: readonly ArtifactSetKey[] = [
   'PreludeOfTheKingfisherCanopy',
 ]
 
+/** Sets other tools key by their official names, as ours */
+const SET_KEY_ALIASES: Partial<Record<string, ArtifactSetKey>> = {
+  EpochalAdvent: 'LegacyOfTheFirstChronicle',
+  EmpyreanSojourn: 'PreludeOfTheKingfisherCanopy',
+}
+
+/** The set another tool's key means; undefined for one this version doesn't know */
+export function artifactSetKeyOf(written: string): ArtifactSetKey | undefined {
+  const key = SET_KEY_ALIASES[written] ?? written
+  return allArtifactSetKeys.find((setKey) => setKey === key)
+}
+
 export const allArtifactSlotKeys = [
   'flower',
   'plume',

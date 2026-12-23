@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-23",
+        "title": "Update to Stellar Optimizer 1.112.0 (changes after the release)",
+        "summary": "A Stellar Optimizer fix released after 1.112.0 arrives: team links read Epochal Advent and Empyrean Sojourn by their official names too.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "Team links that name the Epochal Advent or Empyrean Sojourn sets by the official names other tools use (`EpochalAdvent`, `EmpyreanSojourn`) now import them as those sets instead of flagging them as unknown; two pieces named the official way and two the site's way count as a four-piece set."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
         "title": "Update to Stellar Optimizer 1.112.0",
         "summary": "Stellar Optimizer 1.112.0 arrives: rotations play closer to the game for almost every character, a KQM run's bar says what it is doing, and the constellation investment picture looks like the other charts.",
         "sections": [

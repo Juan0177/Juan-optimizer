@@ -23,6 +23,7 @@ export {
   artifactCircletStatKeys,
   artifactGobletStatKeys,
   artifactSandsStatKeys,
+  artifactSetKeyOf,
   artMaxLevel,
   artSlotMainKeys,
   artSubstatRollData,
