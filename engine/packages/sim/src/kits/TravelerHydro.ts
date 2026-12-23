@@ -1,7 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { HpChange, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, shieldMarker } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  shieldMarker,
+  triggeredHitlag,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/traveler/hydro/lumine (Lumine's female frames), main as of 2026-11-10. */
 
@@ -202,6 +208,14 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
+        const thornHitlag = (at: number) =>
+          triggeredHitlag(
+            ctx,
+            'TravelerHydro',
+            at,
+            4,
+            'Spiritbreath Thorn hitlag'
+          )
         if (action.hold) {
           // Aquacrest Saber (hold): gcsim's hold of 22 ticks (its default for hE). A Dewdrop
           // every 15 frames from frame 61. Suffusion: while the HP is above half, a Dewdrop
@@ -265,7 +279,7 @@ export const kit = defineKit({
               ],
             })
           })
-          if (ctx.now >= s.thornReady) {
+          if (ctx.characterFrame('TravelerHydro') >= s.thornReady) {
             ctx.hit(103 + extend, {
               path: ['skill', 'thornDmg'],
               tag: 'skill',
@@ -275,7 +289,8 @@ export const kit = defineKit({
               icd: 'none',
               label: 'Spiritbreath Thorn',
             })
-            s.thornReady = ctx.now + 9 * 60
+            thornHitlag(103 + extend)
+            s.thornReady = ctx.characterFrame('TravelerHydro') + 541
           }
           return {
             cooldown: { key: 'skill', frames: 600, delay: 56 + extend },
@@ -299,7 +314,7 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Torrent Surge',
         })
-        if (ctx.now >= s.thornReady) {
+        if (ctx.characterFrame('TravelerHydro') >= s.thornReady) {
           ctx.hit(70, {
             path: ['skill', 'thornDmg'],
             tag: 'skill',
@@ -309,7 +324,8 @@ export const kit = defineKit({
             icd: 'none',
             label: 'Spiritbreath Thorn',
           })
-          s.thornReady = ctx.now + 9 * 60
+          thornHitlag(70)
+          s.thornReady = ctx.characterFrame('TravelerHydro') + 541
         }
         ctx.note(
           "TravelerHydro: C1's Energy from Droplet pickups and the C4 shield's absorption are not modelled."

@@ -66,6 +66,13 @@ const ROTATION_CALCULATION_SETS: readonly string[] = [
   'SongOfDaysPast',
 ]
 
+/**
+ * Ocean-Hued Clam counts its wearer's heals; Prototype Amber's are shares of each member's Max HP,
+ * which only the team's stats give
+ */
+const clamCountsAmber = (gear: SimGear | undefined) =>
+  gear?.weapon === 'PrototypeAmber' && (gear.sets?.['OceanHuedClam'] ?? 0) >= 4
+
 /** Weapons that only read HP or its changes (as `HP_READING_MEMBERS`) */
 const HP_READING_WEAPONS: readonly string[] = [
   'StaffOfHoma',
@@ -122,6 +129,7 @@ export const needsRotationCalculation = (
         ROTATION_CALCULATION_SETS,
         false
       ) ||
+      clamCountsAmber(gear?.[m]) ||
       (hpCanFall &&
         (HP_READING_MEMBERS.includes(m) ||
           wears(gear?.[m], HP_READING_WEAPONS, HP_READING_SETS, true)))

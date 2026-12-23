@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  renewedBuff,
   templateJump,
 } from './common'
 
@@ -28,8 +29,9 @@ const lisaNormals: NormalHit[] = [
   },
   {
     hitmarks: [17],
-    toNormal: 40,
-    toCharged: 34,
+    // (gcsim's count sheet; its code has the two swapped)
+    toNormal: 34,
+    toCharged: 40,
     toAbil: 17,
     frames: 40,
   },
@@ -47,9 +49,6 @@ interface LisaState {
   conductive: number
   /** C6: the swap-in Conductive is ready again at this frame */
   c6Ready: number
-  /** Her last action's animation ends, and whether it was a normal attack or a Hold E */
-  animEnd: number
-  lastKind?: 'normal' | 'hold' | 'other'
 }
 
 const addConductive = (s: LisaState) => {
@@ -79,11 +78,10 @@ function act(
         ctx
       )
     case 'charged': {
-      // The charged attack's windup (14f) is skipped while a normal attack or a Hold E is still
-      // animating, its last frame included (gcsim: CurrentState)
+      // The charged attack's windup (14f) is skipped out of a normal attack or a Hold E
       const windup =
-        ctx.now <= s.animEnd &&
-        (s.lastKind === 'normal' || s.lastKind === 'hold')
+        previous?.kind === 'normal' ||
+        (previous?.kind === 'skill' && previous.hold)
           ? 14
           : 0
       ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
@@ -192,7 +190,15 @@ function act(
           snapshotDelay: 55,
         })
       // A4: the enemy's DEF -15% for 10 s after each zap (from 119f to the last zap + 10 s)
-      ctx.buff('Lisa', ['Lisa', 'LisaA4'], 'on', 119, 870 + 600)
+      renewedBuff(
+        ctx,
+        'Lisa',
+        ['Lisa', 'LisaA4'],
+        'on',
+        [119, 119 + 870],
+        600,
+        'enemy'
+      )
       return {
         cooldown: { key: 'burst', frames: 20 * 60, delay: 53 },
         frames: 88,
@@ -241,23 +247,10 @@ export const kit = defineKit({
   characterKey: 'Lisa',
   element: 'electro',
   source: `${GCSIM}/lisa`,
-  init: (): LisaState => ({ conductive: 0, c6Ready: -1, animEnd: -1 }),
-  act(ctx, s: LisaState, action, previous) {
-    const result = act(ctx, s, action, previous)
-    if (!result.failed) {
-      s.animEnd = ctx.now + result.frames
-      s.lastKind =
-        action.kind === 'normal'
-          ? 'normal'
-          : action.kind === 'skill' && action.hold
-            ? 'hold'
-            : 'other'
-    }
-    return result
-  },
+  init: (): LisaState => ({ conductive: 0, c6Ready: -1 }),
+  act,
   onPartySwap(ctx, s: LisaState, _from, to) {
     if (to !== 'Lisa') return
-    s.lastKind = undefined
     // C6: taking the field gives the enemy 3 Conductive stacks (5 s cooldown)
     if (ctx.constellation('Lisa') >= 6 && ctx.now >= s.c6Ready) {
       s.conductive = 3

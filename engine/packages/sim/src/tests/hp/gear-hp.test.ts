@@ -165,6 +165,40 @@ describe('HP threshold gear: stamped on the wielder’s hits from its HP then', 
       )
     ).toEqual({ 'hit 1': 'on' })
   })
+
+  it('an attack that keeps its stats has them from its HP then, whatever it is as it lands', () => {
+    /** Queued at the start with the stats of that frame, it lands at 30 */
+    const kept: Step = (c) =>
+      c.hit(30, {
+        path: ['skill', 'dmg'],
+        tag: 'skill',
+        element: 'pyro',
+        label: 'hit 1',
+        snapshotDelay: 0,
+      })
+    const at = (gear: SimGear, path: string, startHp?: number) =>
+      stamped(
+        run(
+          {
+            skill: [
+              [0, kept],
+              [10, drain(0.5)],
+            ],
+          },
+          gear,
+          { startHp }
+        ),
+        path
+      )['hit 1']
+    expect(
+      at(
+        { weapon: 'HarbingerOfDawn', refinement: 1 },
+        'HarbingerOfDawn.SkyPiercingMight'
+      )
+    ).toBe('on')
+    expect(at({ sets: { Berserker: 4 } }, 'Berserker.hp')).toBe('')
+    expect(at({ sets: { Berserker: 4 } }, 'Berserker.hp', 0.6)).toBe('70')
+  })
 })
 
 describe('HP-change stacks', () => {

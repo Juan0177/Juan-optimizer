@@ -141,6 +141,44 @@
     "entries": [
       {
         "date": "2026-12-23",
+        "title": "Update to Stellar Optimizer 1.112.0",
+        "summary": "Stellar Optimizer 1.112.0 arrives: rotations play closer to the game for almost every character, a KQM run's bar says what it is doing, and the constellation investment picture looks like the other charts.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "During a KQM Theorycrafting run, the bar at the top says what it is doing (searching artifacts, ranking gear, trying weapons), for which member, how many builds it has tried and the DPS of the best team found so far."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Rotations play closer to the game for almost every character: when hits land, what an action can be cancelled into, how long buffs and stances last, and how often attacks apply their element. The DPS of many teams changes a little, up or down.",
+              "Attacks that go on after a swap keep the buffs they were cast with, for every character that works this way in the game.",
+              "Dendro Cores burst only when an attack reaches them, heavy attacks shatter Frozen enemies, and where several weapon infusions meet, the one that wins in the game counts.",
+              "An action marked \"?\" that is left out no longer takes any time, and a third dash in a row waits as it does in the game.",
+              "Walking (WK) starts as soon as the game allows after each action, and a character's frame data shows when.",
+              "gcsim import and export keep more of a rotation's details.",
+              "The constellation investment picture has the same neutral white as the weapon, set and constellation pictures."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "On small phones the run bar's labels are no longer cut off."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new investment picture follows the site's theme like the others: with the Stellar theme it has Stellar's exact colours, with JuanLab Night and Genshin Optimizer their own.",
+              "The run bar's new texts are in Italian (3 new and 1 updated)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
         "title": "Update to Stellar Optimizer 1.111.0",
         "summary": "Stellar Optimizer 1.111.0 arrives: Team optimize chooses the whole team's artifacts together with a single search, shows what it is doing while it works, and the weapon, set and constellation pictures have a cleaner look.",
         "sections": [

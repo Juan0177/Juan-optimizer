@@ -1,6 +1,14 @@
-import type { SimContext } from '../types'
+import { REACTION_ELEMENTS } from '../gear/constants'
+import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  enemyHitlag,
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/alyosha, main as of 2026-11-10. */
 
@@ -10,8 +18,7 @@ import { GCSIM, type NormalHit, normalString, templateJump } from './common'
  * (a missing `* 60`, so about 1 frame of hitlag), N4 lands at 18, N2 into N1 is 22, the field
  * ticks every 119 frames and the tap skill dashes at 28. Those rows of the kqmsim frame matrix are
  * reference differences, not kit errors.
- * Not modelled: C1's energy (the sim tracks no energy). A1's and C4's healing are emitted as
- * healing events on Tugarin's attacks.
+ * A1's and C4's healing are emitted as healing events on Tugarin's attacks.
  */
 
 /** N1..N4 from gcsim's attack.go (hitmarks, cancels). N3 has two instances (17 and 32). */
@@ -42,7 +49,7 @@ const alyoshaNodes = [[0], [1], [2, 3], [4]]
 const HUNTERS_DURATION = 902
 
 interface AlyoshaState {
-  /** Hunter's Mark on the enemy: until (frame) */
+  /** Hunter's Mark on the enemy: until (a frame of the enemy's clock) */
   markUntil: number
   /** Hunter's Precision: until (frame; his hitlag extends it), and its stacks */
   precisionUntil: number
@@ -54,7 +61,16 @@ interface AlyoshaState {
   fieldUntil: number
   /** The Stellar-Conduct radiance state last written (A0) */
   radiance: string
+  /** C1's Energy: ready from (a frame of his clock) */
+  c1Ready: number
 }
+
+const isElectroReaction = ({ path: [mark, reaction], element }: SimHit) =>
+  mark === '_reaction' &&
+  (reaction === 'crystallize'
+    ? element === 'electro'
+    : reaction !== 'spread' &&
+      !!REACTION_ELEMENTS[reaction]?.includes('electro'))
 
 /** Hunter's Precision ends at `precisionUntil`, rechecked when his hitlag pushed it back */
 function precisionExpiry(ctx: SimContext, s: AlyoshaState, id: number) {
@@ -72,14 +88,14 @@ function precisionExpiry(ctx: SimContext, s: AlyoshaState, id: number) {
  * `canApply`, it applies the mark. The stack count is a state, so a second stack counts at once.
  */
 function triggerMark(ctx: SimContext, s: AlyoshaState, canApply: boolean) {
-  if (ctx.now < s.markUntil) {
+  if (ctx.enemyFrame() < s.markUntil) {
     s.markUntil = -1
     if (ctx.now >= s.precisionUntil) s.stacks = 0
     s.stacks = Math.min(s.stacks + 1, ctx.constellation('Alyosha') >= 6 ? 2 : 1)
     s.precisionUntil = ctx.now + HUNTERS_DURATION
     ctx.state('Alyosha', ['Alyosha', 'skillPrecision'], `${s.stacks}`)
     precisionExpiry(ctx, s, ++s.precisionId)
-  } else if (canApply) s.markUntil = ctx.now + HUNTERS_DURATION
+  } else if (canApply) s.markUntil = ctx.enemyFrame() + HUNTERS_DURATION
 }
 
 /** gcsim's A1 and C4: Tugarin's attack heals the active member, and (C4) the lowest-HP one */
@@ -121,6 +137,7 @@ export const kit = defineKit({
     fieldSrc: -1,
     fieldUntil: -1,
     radiance: '',
+    c1Ready: -1,
   }),
   act(ctx, s: AlyoshaState, action, previous) {
     switch (action.kind) {
@@ -152,6 +169,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 24)
         return {
           frames: 63,
           framesInto: {
@@ -219,7 +237,7 @@ export const kit = defineKit({
             label: 'Fulgurite Hunting Field',
           })
           // C2: the field's tick marks the primary target
-          if (c2) s.markUntil = c.now + HUNTERS_DURATION
+          if (c2) s.markUntil = c.enemyFrame() + HUNTERS_DURATION
           // Tugarin bites 39 frames after each tick; its hit triggers a mark (never applies one)
           c.at(39, (t) => {
             t.hit(0, {
@@ -254,6 +272,18 @@ export const kit = defineKit({
       default:
         return { frames: 30 }
     }
+  },
+  // C1: 15 Energy from the party's Electro-related reactions, once every 18 s
+  onHit(ctx, s: AlyoshaState, hit) {
+    const now = ctx.characterFrame('Alyosha')
+    if (
+      ctx.constellation('Alyosha') < 1 ||
+      now < s.c1Ready ||
+      !isElectroReaction(hit)
+    )
+      return
+    s.c1Ready = now + 18 * 60
+    flatEnergy(ctx, 0, 15, 'Alyosha C1', { owner: 'Alyosha' })
   },
   // his hitlag extends the field's and Hunter's Precision's statuses (gcsim AddStatus(…, true))
   onHitlag(ctx, s: AlyoshaState, frames) {

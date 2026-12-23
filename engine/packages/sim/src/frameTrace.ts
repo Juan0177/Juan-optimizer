@@ -2,7 +2,12 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { layered } from './kits/common'
 import type { RotationAction } from './parse'
 import type { ActionFrameEdit, FrameKind } from './simulationTypes'
-import type { ActionResult, ActionVariant, SimContext } from './types'
+import type {
+  ActionResult,
+  ActionVariant,
+  NormalStateStart,
+  SimContext,
+} from './types'
 
 export interface FrameTrace {
   key: string
@@ -17,7 +22,7 @@ export interface FrameTrace {
   normalStarts?: ActionResult['normalStarts']
   stringLength?: number
   speed: number[]
-  delays?: [number, number]
+  delays?: NormalStateStart['delays']
   hits: {
     id: number
     at: number
@@ -300,9 +305,9 @@ export function actionContext(
   layer.frameTrace = trace
   layer.hitlagEdit = edit?.hitlag
   if (trace) {
-    layer.normalSequence = (length, count) => {
+    layer.normalSequence = (length, count, stance) => {
       trace.stringLength = length
-      return ctx.normalSequence(length, count)
+      return ctx.normalSequence(length, count, stance)
     }
     layer.normalAttackSpeed = (continuing) => {
       const speed = ctx.normalAttackSpeed(continuing)
@@ -344,6 +349,7 @@ export function recordResult(
   trace.frames = result.frames
   trace.framesInto = { ...result.framesInto }
   trace.normalStarts = result.normalStarts
+  trace.delays = result.normalStarts?.[0]?.delays ?? trace.delays
   trace.walkFrames = result.walkFrames
   trace.cooldown = result.cooldown
 }

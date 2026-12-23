@@ -15,6 +15,7 @@ import { actionLateness, swapLateness } from './playerSkill'
 import { createCooldownsAhead } from './simAhead'
 import { createRotationBlocks } from './simBlocks'
 import type { SimCore } from './simCore'
+import { createCancels } from './simNext'
 import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
@@ -69,6 +70,7 @@ export function createSimPlay(
     cooldownFrames,
     cooldowns,
     events,
+    later,
     live,
     moonsign,
     notes,
@@ -94,6 +96,7 @@ export function createSimPlay(
     kits[from]?.onSwapOut?.(ctxAt(live.now, from), states.get(from))
     gearFx.onSwap(live.now, from, to, ctxAt(live.now, from))
     live.onField = to
+    core.dashLock.swap(from, to, live.now)
     refreshGeoResonance(live.now)
     for (const member of members)
       kits[member]?.onPartySwap?.(
@@ -162,8 +165,17 @@ export function createSimPlay(
     states,
     warnings,
   })
-  /** An optional action already found not ready when the action before it was cancelled */
-  let decidedNotReady: RotationAction | undefined
+  const cancels = createCancels(timeline, core, {
+    actionReadyAt: ahead.readyAt,
+    actions,
+    blocks,
+    energy,
+    flat,
+    kits,
+    loopNext: loopNext || undefined,
+    openerFlat,
+    skipOptionalBursts,
+  })
   let swapReadyAt = 0
   /** The action before a written wait: the action after the wait respects its cancels */
   let animationLock:
@@ -180,7 +192,7 @@ export function createSimPlay(
   ) => {
     const { characterKey, action } = list[i]
     // (a block's actions: only its part as decided, nothing of the other, not even a swap)
-    if (!alternative) blocks.enter(list, i)
+    if (!alternative && !cancels.passed.has(action)) blocks.enter(list, i)
     if (!blocks.plays(list, i, live.now, { opener, r })) return
     // (a group's first action is not played until it is; an inner group's, left out with the
     // group around it, leaves its own out too)
@@ -222,18 +234,21 @@ export function createSimPlay(
     }
     // after a wait, the next action still waits for the action before the wait to allow it
     if (animationLock && action.kind !== 'wait') {
-      const lock = animationLock
-      animationLock = undefined
-      const until =
-        lock.start +
-        kitFramesInto(
-          lock.result,
-          characterKey !== lock.actor ? 'swap' : action.kind
-        )
-      if (until > live.now) {
-        live.now = until
-        runUntil(live.now, true)
-      }
+      const { actor, result, start } = animationLock
+      const into = characterKey !== actor ? 'swap' : action.kind
+      const until = () =>
+        start +
+        (live.currentAction?.paused ?? 0) +
+        Math.max(kitFramesInto(result, into), result.duration?.(into) ?? 0)
+      // (what plays instead of one left out waits for its own cancel)
+      if (
+        into === 'swap' ||
+        !cancels.isLeftOut(characterKey, action, until(), opener)
+      )
+        while (until() > live.now) {
+          live.now = until()
+          runUntil(live.now, true)
+        }
     }
     // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
     // Volcanic Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
@@ -270,6 +285,7 @@ export function createSimPlay(
     }
     const swappedIn = characterKey !== live.onField
     if (swappedIn) {
+      animationLock = undefined
       const last = live.currentAction
       const late = pressLate(
         swapLateness(
@@ -312,7 +328,9 @@ export function createSimPlay(
         cooldown: swapStart - live.now,
         ...(late && { late }),
       })
+      if (live.currentAction) live.currentAction.waitFrom ??= swapStart
       live.now = swapStart + swapFrames
+      live.doing = undefined
       runUntil(live.now, true)
       const entry = completeSwap(characterKey, true)
       if (entry) {
@@ -345,7 +363,14 @@ export function createSimPlay(
     if (action.kind === 'wait') {
       live.lastNormalActor = undefined
       // a walk ends the Normal Attack string (as any action but an attack); idle time does not
-      if (action.walk) endString(live)
+      if (action.walk) {
+        endString(live)
+        live.doing = { action, until: Number.POSITIVE_INFINITY }
+      }
+      if (live.currentAction)
+        live.currentAction.waitFrom = action.walk
+          ? undefined
+          : (live.currentAction.waitFrom ?? live.now)
       const defaultFrames = finiteFrames(Math.round((action.count ?? 0) * FPS))
       // (a length that is not a number would never end the wait: 0 instead)
       const frames = finiteFrames(
@@ -383,7 +408,7 @@ export function createSimPlay(
     // reaction can fill a resource, expire a mode, or change the cooldown being checked.
     const waitStart = live.now
     const notReady =
-      decidedNotReady === action ||
+      cancels.leftOut.delete(action) ||
       (skipOptionalBursts(opener) && action.kind === 'burst' && action.optional)
     // (only a Burst that would play takes the replay's skip: its attempts count only those)
     const short =
@@ -392,7 +417,6 @@ export function createSimPlay(
       energy.skips(characterKey, action, actions, !!alternative)
     let decided = notReady || short
     let forStamina = false
-    decidedNotReady = undefined
     for (;;) {
       const readyAt = decided
         ? Number.POSITIVE_INFINITY
@@ -474,7 +498,7 @@ export function createSimPlay(
       })
       if (r === Math.min(1, repeats - 1))
         notes.add(
-          `Waited ${((live.now - waitStart) / FPS).toFixed(1)} s for ${characterKey}'s ${action.text}${forStamina ? ' (not enough Stamina)' : ''}.`
+          `Waited ${((live.now - waitStart) / FPS).toFixed(1)} s for ${characterKey}'s ${action.text}${forStamina ? ' (not enough Stamina)' : action.kind === 'dash' ? ' (no third dash in a row)' : ''}.`
         )
       // (a charge spent in the first rotations runs out later: Steady DPS waits from the 3rd)
       if (r === Math.min(1, repeats - 1) || keep !== 'middle') {
@@ -521,18 +545,26 @@ export function createSimPlay(
     const actCtx = ctxAt(live.now, characterKey)
     // a mode or stance's version of the action has its own frame data and edits
     const variant = kit.variant?.(actCtx, states.get(characterKey), action)
-    const prior = list[i - 1]
+    const { doing } = live
     const previous =
-      prior?.characterKey === characterKey ? prior.action : undefined
+      doing && (action.kind === 'plunge' || live.now <= doing.until)
+        ? doing.action
+        : undefined
     const frameKey = actionFrameKey(action, variant)
     const saved = frameData[characterKey]
     const inspect = recordFrames || saved
     const timingVariant = inspect
-      ? kit.timingVariant?.(actCtx, states.get(characterKey), action)
+      ? kit.timingVariant?.(actCtx, states.get(characterKey), action, previous)
       : undefined
     const profileKey = inspect
       ? actionFrameKey(action, timingVariant ?? variant) +
-        frameSuffix(action, characterKey, previous, live.normalCounter, actCtx)
+        frameSuffix(
+          action,
+          characterKey,
+          previous,
+          (variant && live.stanceCounter) || live.normalCounter,
+          actCtx
+        )
       : frameKey
     const edit = saved?.[profileKey] ?? saved?.[frameKey]
     gearFx.beforeAction(actCtx, characterKey, action)
@@ -546,13 +578,15 @@ export function createSimPlay(
       )
     // "N3-4": the string carries on from its 3rd hit, whatever came before
     if (action.kind === 'normal' && action.from)
-      live.normalCounter = action.from - 1
+      live.normalCounter = live.stanceCounter = action.from - 1
     const state = states.get(characterKey)
     const unled = unledCharge(kit, actCtx, state, action, live, { opener, r })
     // (the kit's string says which, `normalSequence`; one hit that isn't of it is a special attack)
     if (action.kind === 'normal')
       live.normalBefore = (action.count ?? 1) > 1 ? 'open' : 'closed'
     const staminaCost = core.stamina.costOf(characterKey, action, live.now)
+    if (core.limitedDash(characterKey, action, live.now))
+      core.dashLock.dash(characterKey, live.now)
     const context = actionContext(
       actCtx,
       characterKey,
@@ -562,10 +596,12 @@ export function createSimPlay(
       edit,
       recordFrames
     )
+    later.length = 0
     const kitResult =
       unled && kit.dropsUnledCharge
         ? { frames: 0, failed: unled.warning }
-        : kit.act(context, state, action, list[i - 1]?.action)
+        : kit.act(context, state, action, previous)
+    live.queueDelay = 0
     if (!kitResult.failed) {
       const data = (actionData[characterKey] ??= {})
       data[frameKey] ??= {
@@ -620,105 +656,48 @@ export function createSimPlay(
         })
       ahead.start(characterKey, result.cooldown, live.now)
     }
-    const after = opener ? flat[0] : loopNext || undefined
-    let next: (typeof flat)[number] | typeof loopNext | undefined =
-      list[i + 1] ?? (alternative ? alternative.next : after)
     const ctxNow = ctxAt(live.now, characterKey)
     gearFx.onAction(ctxNow, characterKey, action, result.normalStarts)
-    const notifyParty = (f: number, sf: number) => {
-      for (const m of members)
-        kits[m]?.onPartyAction?.(
-          ctxAt(live.now, m),
-          states.get(m),
-          characterKey,
-          action,
-          f,
-          result.normalStarts,
-          sf
-        )
-    }
     const earliestCancel = Math.min(
       result.frames,
       ...Object.values(result.framesInto ?? {}).filter((n) => n !== undefined)
     )
     grandAccord.onCast(ctxNow, characterKey, action.kind, earliestCancel)
-    const minCancel = Math.min(
+    const override = own ? frameOverrides[i] : undefined
+    const edited =
+      override !== undefined && Number.isFinite(override)
+        ? Math.max(1, Math.round(override))
+        : undefined
+    const cancel = cancels.decide({
+      action,
+      alternative,
+      characterKey,
       earliestCancel,
-      result.walkFrames ?? Number.POSITIVE_INFINITY
-    )
-    // (a block next, or a "while" block's next round: settle events up to earliest cancel first)
-    const lookedAhead =
-      !alternative && !result.duration && blocks.needsLookahead(list, i)
-    if (lookedAhead) {
-      notifyParty(result.frames, result.frames + 1)
-      const at = live.now + minCancel
-      runUntil(at, true)
-      next = blocks.lookahead(list, i, at, { opener, r }, after)?.item ?? next
-    }
-    const nextKind =
-      next && next.characterKey !== characterKey ? 'swap' : next?.action?.kind
-    if (trace) trace.next = nextKind
-    let frames = kitFramesInto(result, nextKind)
-    let stateFrames = frames
-    if (
-      nextKind === 'wait' &&
-      (next?.action?.walk ||
-        (result.walkFrames !== undefined && !next?.action?.shard))
-    ) {
-      if (trace) trace.walk = true
-      frames = result.walkFrames ?? result.frames
-      stateFrames = frames
-    } else if (nextKind === 'wait' && !result.duration) {
-      frames = earliestCancel
-      animationLock = { start: live.now, result, actor: characterKey }
-      stateFrames = Math.max(frames, result.frames) + 1
-    }
-    if (!lookedAhead) notifyParty(frames, stateFrames)
-    if (result.duration) {
-      for (;;) {
-        runUntil(live.now + frames, true)
-        const updated = result.duration(nextKind)
-        if (updated <= frames) break
-        frames = updated
-      }
-    }
-    // the next action is optional and has an alternative ("N2 D?/CA"): gcsim decides it when this
-    // one can be cancelled, then cancels into what is played (the Charged Attack's frames)
-    const alt = next?.action?.otherwise?.[0]
-    if (
-      next?.action?.optional &&
-      alt &&
-      nextKind === next.action.kind &&
-      !result.duration
-    ) {
-      // (no event past where the fallback would start: it may start earlier)
-      runUntil(
-        live.now + Math.min(frames, kitFramesInto(result, alt.kind)),
-        true
-      )
-      // ("E E!/N2": a Skill its Sacrificial weapon is taken to reset is played, after this one's
-      // own cancel into it)
-      const resets =
-        !!next.action.assumeReset &&
-        next.action.kind === 'skill' &&
-        gearFx.canAssumeSacrificialReset(
-          ctxAt(live.now + frames, characterKey),
-          characterKey
-        )
-      if (
-        !resets &&
-        actionReadyAt(characterKey, next.action, live.now + frames) >
-          live.now + frames
-      ) {
-        if (trace) trace.next = alt.kind
-        frames = kitFramesInto(result, alt.kind)
-        decidedNotReady = next.action
-      }
-    }
-    const defaultFrames = frames
-    const edited = own ? frameOverrides[i] : undefined
-    if (edited !== undefined && Number.isFinite(edited))
-      frames = Math.max(1, Math.round(edited))
+      edited,
+      i,
+      list,
+      notifyParty: (f, sf) => {
+        for (const m of members)
+          kits[m]?.onPartyAction?.(
+            ctxAt(live.now, m),
+            states.get(m),
+            characterKey,
+            action,
+            f,
+            result.normalStarts,
+            sf
+          )
+      },
+      opener,
+      r,
+      result,
+      trace,
+    })
+    const { frames: defaultFrames, next } = cancel
+    const frames = edited ?? defaultFrames
+    animationLock = cancel.waits
+      ? { start: live.now, result, actor: characterKey }
+      : undefined
     actions.push({
       characterKey,
       text: playedText(action),
@@ -741,9 +720,19 @@ export function createSimPlay(
       kind: action.kind,
       before: last?.actor === characterKey ? last.kind : undefined,
       start: live.now,
+      paused: cancel.pause,
       trace,
     }
-    live.now += frames
+    if (trace && cancel.pause)
+      trace.extension = (trace.extension ?? 0) + cancel.pause
+    live.doing = {
+      action,
+      until:
+        live.now +
+        cancel.pause +
+        Math.max(frames, result.stateFrames ?? result.frames),
+    }
+    live.now += frames + cancel.pause
     if (result.forcedSwap && result.forcedSwap !== live.onField) {
       swaps.push({
         from: live.onField,
@@ -753,7 +742,9 @@ export function createSimPlay(
         cooldown: 0,
         forced: true,
       })
+      live.currentAction.waitFrom = live.now
       live.now += swapFrames
+      live.doing = undefined
       runUntil(live.now, true)
       const to = result.forcedSwap
       const entry = completeSwap(to)

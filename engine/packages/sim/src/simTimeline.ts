@@ -16,13 +16,14 @@ import type {
   SimResourceDisplay,
   SimResourceWindow,
 } from './types'
+import type { InfusionSource } from './weaponInfusion'
 
 /** Native queues run enemy tasks, character tasks, then core tasks each frame. */
 export type Event = {
   t: number
   priority: number
   seq: number
-  run: () => void
+  run: (t: number) => void
 }
 
 /** What the simulation's steps share while it runs */
@@ -38,9 +39,19 @@ export interface SimLive {
         before?: RotationAction['kind']
         start: number
         trace?: SimContext['frameTrace']
+        /** A written wait after it: when it began */
+        waitFrom?: number
+        /** How long triggered hitlag has held it, in that wait too */
+        paused?: number
       }
     | undefined
+  /** The action whose cancel is being decided, its events settled ahead, and what its pauses add */
+  ahead: { actor: CharacterKey; start: number; pause: number } | undefined
+  /** What the member on the field did last since swapping in, and its animation's last frame */
+  doing: { action: RotationAction; until: number } | undefined
   normalCounter: number
+  /** The same for a stance that counts its attacks apart (`normalSequence`) */
+  stanceCounter: number
   /**
    * The Normal Attack right before, a wait aside: its string goes on (`open`), or not (`closed`: its
    * last hit, or a special attack on the button)
@@ -56,6 +67,10 @@ export interface SimLive {
   /** The frame of the event being run (a zero-delay hit queued from it lands next, as gcsim's
    * QueueAttack with no delay applies at once, before other tasks queued for that frame) */
   processingT: number | undefined
+  /** Frames until the press of a grouped string whose hits are being scheduled (`queueFrom`) */
+  queueDelay: number
+  /** How long triggered hitlag has held the actions on the field so far */
+  held: number
 }
 
 /**
@@ -92,7 +107,10 @@ export function createSimTimeline({
       rotation.steps[0]?.characterKey ??
       members[0],
     currentAction: undefined,
+    ahead: undefined,
+    doing: undefined,
     normalCounter: 0,
+    stanceCounter: 0,
     normalBefore: undefined,
     lastNormalActor: undefined,
     health: undefined,
@@ -100,6 +118,8 @@ export function createSimTimeline({
     healthFrame: 0,
     resourcePolling: true,
     processingT: undefined,
+    queueDelay: 0,
+    held: 0,
   }
   const notes = new Set<string>()
   const warnings = [...rotation.warnings]
@@ -112,8 +132,28 @@ export function createSimTimeline({
   )
   const events: Event[] = []
   let seq = 0
-  const push = (t: number, run: () => void, priority = 2) => {
-    events.push({ t, priority, seq: seq++, run })
+  /** What the later presses of the string being played scheduled, by the frame each starts */
+  const later: { from: number; move: (by: number) => void }[] = []
+  /** Something for frame `t` was scheduled: `move` takes it along with its press (`queueFrom`) */
+  const movesWithPress = (t: number, move: (by: number) => void) => {
+    const from = live.now + live.queueDelay
+    if (live.queueDelay > 0 && t >= from) later.push({ from, move })
+  }
+  const push = (t: number, run: Event['run'], priority = 2) => {
+    const event = { t, priority, seq: seq++, run }
+    events.push(event)
+    movesWithPress(t, (by) => {
+      event.t += by
+    })
+  }
+  /** Triggered hitlag at `t` holds the action on the field: its later presses start `by` later */
+  const holdAction = (t: number, by: number) => {
+    live.held += by
+    for (const item of later)
+      if (item.from >= t) {
+        item.from += by
+        item.move(by)
+      }
   }
   const hits: SimHit[] = []
   const windows: SimBuffWindow[] = []
@@ -217,8 +257,11 @@ export function createSimTimeline({
     resources.push(next)
   }
   const characterTasks = new Set<{ member: CharacterKey; end: number }>()
-  /** The enemy's task queue (atEnemy) and the end of its current hitlag freeze */
+  /** The enemy's task queue (atEnemy), the end of its current hitlag freeze and their total */
   const enemyTasks = new Set<{ end: number }>()
+  const enemyFreeze = { until: 0, total: 0 }
+  const enemyFrameAt = (t: number) =>
+    t - enemyFreeze.total + Math.max(0, enemyFreeze.until - t)
   const pauseEnds = new Map<CharacterKey, number>()
   const pauseTotals = new Map<CharacterKey, number>()
   const characterFrameAt = (member: CharacterKey, t: number) =>
@@ -286,7 +329,7 @@ export function createSimTimeline({
     start: number
     end: number
     recipient?: CharacterKey
-    characterEnd?: number
+    source: InfusionSource
   }[] = []
   const windowOn = (owner: string, cond: string, t: number) =>
     windows.some(
@@ -375,7 +418,7 @@ export function createSimTimeline({
       meters.sample?.(events[best].t)
       const [e] = events.splice(best, 1)
       live.processingT = e.t
-      e.run()
+      e.run(e.t)
       live.processingT = undefined
     }
   }
@@ -384,6 +427,9 @@ export function createSimTimeline({
     actionModifierAt,
     actionModifiers,
     addWindow,
+    holdAction,
+    later,
+    movesWithPress,
     applicationLog,
     auraLog,
     characterFrameAt,
@@ -392,6 +438,8 @@ export function createSimTimeline({
     constructs,
     cooldownFrames,
     cooldowns,
+    enemyFrameAt,
+    enemyFreeze,
     enemyTasks,
     events,
     hits,

@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
   withHitlag,
 } from './common'
@@ -65,9 +66,9 @@ const irisEles: HitElement[] = ['pyro', 'hydro', 'electro', 'cryo']
 interface HeizouState {
   /** Declension stacks (0-4) */
   stacks: number
-  /** C1: the next swap-in works from this frame (once every 10 s) */
+  /** C1: the next swap-in works from this frame of his clock (once every 10 s) */
   c1Ready: number
-  /** A1: the next Swirl stack from this frame (0.1 s ICD) */
+  /** A1: the next Swirl stack from this frame of his clock (0.1 s ICD) */
   a1Ready: number
 }
 
@@ -118,10 +119,20 @@ export const kit = defineKit({
           icd: 'none',
           label: 'Charged Attack',
         })
-        return {
-          frames: 46,
-          framesInto: { normal: 38, skill: 38, burst: 38, dash: 24, jump: 24 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 46,
+            framesInto: {
+              normal: 38,
+              skill: 38,
+              burst: 38,
+              dash: 24,
+              jump: 24,
+            },
+          },
+          { hitmarks: [24], hitlag: [6] }
+        )
       case 'skill': {
         const hold = !!action.hold
         const d0 = s.stacks
@@ -164,7 +175,8 @@ export const kit = defineKit({
           ['ShikanoinHeizou', 'skillHit'],
           'on',
           hitAt,
-          600
+          600,
+          { hitlag: 'recipient' }
         )
         return withHitlag(
           {
@@ -205,6 +217,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'none',
             label: 'Windmuster Iris',
+            snapshotDelay: 0,
           })
           // C4: the Kick's first Iris explosion restores 9 Energy
           if (c.constellation('ShikanoinHeizou') >= 4)
@@ -264,10 +277,10 @@ export const kit = defineKit({
     if (
       to !== 'ShikanoinHeizou' ||
       ctx.constellation('ShikanoinHeizou') < 1 ||
-      ctx.now < s.c1Ready
+      ctx.characterFrame('ShikanoinHeizou') < s.c1Ready
     )
       return
-    s.c1Ready = ctx.now + 600
+    s.c1Ready = ctx.characterFrame('ShikanoinHeizou') + 601
     addStack(s)
     ctx.modifyAttackSpeed('HeizouC1', 0.15, 300, 'ShikanoinHeizou')
   },
@@ -279,10 +292,10 @@ export const kit = defineKit({
       hit.characterKey !== 'ShikanoinHeizou' ||
       ctx.onField !== 'ShikanoinHeizou' ||
       !/Swirl$/.test(hit.path[1]) ||
-      ctx.now < s.a1Ready
+      ctx.characterFrame('ShikanoinHeizou') < s.a1Ready
     )
       return
-    s.a1Ready = ctx.now + 7
+    s.a1Ready = ctx.characterFrame('ShikanoinHeizou') + 7
     addStack(s)
   },
 })

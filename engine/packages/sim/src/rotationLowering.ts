@@ -248,6 +248,7 @@ function same(a: RotationAction, b: RotationAction) {
     'count',
     'from',
     'stacks',
+    'counter',
     'recast',
     'foresight',
     'beams',

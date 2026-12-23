@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 
 /** gcsim/kqmsim (AGPLv3), 7bdf45f (Mitya, Valeriy: 47a6bc7): AnimationStartDelay in internal/characters.
  * Native default is zero. Traveler uses the app's Lumine frames.
- * Mode-dependent delays use kit overrides. Ningguang's random attack direction is unvalidated. */
+ * A form with its own gives them with its presses (`NormalStateStart.delays`). */
 export const NORMAL_START_DELAYS: Partial<
   Record<CharacterKey, readonly [xingqiu: number, yelan: number]>
 > = {
@@ -27,6 +27,7 @@ export const NORMAL_START_DELAYS: Partial<
   Clorinde: [14, 4],
   Collei: [11, 0],
   Columbina: [10, 10],
+  Cyno: [10, 0],
   Dahlia: [10, 0],
   Danica: [24, 18],
   Dehya: [22, 22],
@@ -54,22 +55,23 @@ export const NORMAL_START_DELAYS: Partial<
   KaedeharaKazuha: [10, 0],
   Kaeya: [6, 0],
   KamisatoAyaka: [7, 0],
+  KamisatoAyato: [15, 0],
   Kaveh: [25, 23],
   Keqing: [8, 0],
-  Kinich: [17, 0],
+  Kinich: [17, 18],
   Kirara: [13, 6],
   KujouSara: [14, 0],
   KukiShinobu: [15, 0],
   Lauma: [10, 10],
   Layla: [12, 0],
-  Linnea: [12, 5],
+  Linnea: [13, 5],
   Lisa: [5, 4],
   Lohen: [16, 0],
   Lyney: [12, 5],
   Mavuika: [22, 22],
   Mika: [10, 0],
   Mitya: [15, 14],
-  Mualani: [11, 0],
+  Mualani: [11, 11],
   Nahida: [11, 11],
   Navia: [19, 19],
   Nicole: [8, 5],
@@ -92,6 +94,7 @@ export const NORMAL_START_DELAYS: Partial<
   ShikanoinHeizou: [10, 0],
   Sigewinne: [13, 5],
   Skirk: [12, 0],
+  Tartaglia: [9, 0],
   Thoma: [11, 0],
   TravelerAnemo: [7, 0],
   TravelerCryo: [7, 0],
@@ -105,7 +108,7 @@ export const NORMAL_START_DELAYS: Partial<
   Varka: [21, 4],
   Venti: [9, 0],
   Vesna: [9, 0],
-  Vodyanitsa: [11, 0],
+  Vodyanitsa: [5, 5],
   Wriothesley: [12, 4],
   Xiangling: [7, 0],
   Xianyun: [10, 10],

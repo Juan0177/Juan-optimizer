@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
 } from './common'
 
@@ -62,7 +63,7 @@ interface EscoffierState {
   coldEnd?: number
   /** The Surging Blade's ICD ends (frame) */
   bladeIcdEnd: number
-  /** C6: Special-Grade Frozen Parfait triggers left, and its ICD ends (frame) */
+  /** C6: Special-Grade Frozen Parfait triggers left, and its ICD ends (her clock) */
   c6Count: number
   c6IcdEnd: number
   /** C4's extra heals: their chance accumulated over the Rehab Diet heals (the expected ones) */
@@ -71,7 +72,9 @@ interface EscoffierState {
 
 /** A4: the shred from a Skill or Burst hit, `delay` frames from now */
 const a4 = (ctx: SimContext, delay: number) =>
-  ctx.buff('Escoffier', ['Escoffier', 'a4SkillBurstHit'], 'on', delay, A4_DUR)
+  ctx.buff('Escoffier', ['Escoffier', 'a4SkillBurstHit'], 'on', delay, A4_DUR, {
+    hitlag: 'enemy',
+  })
 
 export const kit = defineKit({
   characterKey: 'Escoffier',
@@ -82,7 +85,7 @@ export const kit = defineKit({
     healToken: 0,
     bladeIcdEnd: 0,
     c6Count: 0,
-    c6IcdEnd: 0,
+    c6IcdEnd: -1,
     c4Chance: 0,
   }),
   act(ctx, s: EscoffierState, action, previous) {
@@ -110,17 +113,21 @@ export const kit = defineKit({
           applies: true,
           label: 'Charged Attack',
         })
-        return {
-          frames: 65,
-          framesInto: {
-            normal: 53,
-            skill: 52,
-            burst: 52,
-            dash: 20,
-            jump: 20,
-            swap: 52,
+        return pausedBy(
+          ctx,
+          {
+            frames: 65,
+            framesInto: {
+              normal: 53,
+              skill: 52,
+              burst: 52,
+              dash: 20,
+              jump: 20,
+              swap: 52,
+            },
           },
-        }
+          { hitmarks: [20], hitlag: [10] }
+        )
       case 'plunge':
         // gcsim has low and high plunges (the rotation has no height): modelled as a low plunge
         ctx.hit(41, {
@@ -164,7 +171,7 @@ export const kit = defineKit({
             a4(c2, TRAVEL)
           })
         // Surging Blade (Arkhe is not modelled: gcsim does not model it yet)
-        ctx.at(BLADE_HIT, (c2) => {
+        ctx.atCharacter('Escoffier', BLADE_HIT, (c2) => {
           if (s.bladeIcdEnd > c2.now) return
           s.bladeIcdEnd = c2.now + BLADE_ICD
           c2.hit(0, {
@@ -182,13 +189,14 @@ export const kit = defineKit({
             ['Escoffier', 'c1AfterSkillBurst'],
             'on',
             0,
-            15 * 60
+            15 * 60,
+            { hitlag: 'recipient' }
           )
         if (c >= 6) s.c6Count = 6
         return {
           cooldown: { key: 'skill', frames: 15 * 60, delay: 22 },
           frames: 35,
-          framesInto: { normal: 32, burst: 32, swap: 31 },
+          framesInto: { normal: 32, burst: 32, swap: 31, walk: 32 },
         }
       }
       case 'burst': {
@@ -247,7 +255,8 @@ export const kit = defineKit({
             ['Escoffier', 'c1AfterSkillBurst'],
             'on',
             0,
-            15 * 60
+            15 * 60,
+            { hitlag: 'recipient' }
           )
         return {
           cooldown: { key: 'burst', frames: 15 * 60 },
@@ -272,9 +281,10 @@ export const kit = defineKit({
     if (s.coldEnd === undefined || hit.t >= s.coldEnd) return
     if (hit.characterKey !== hit.onField) return
     if (!['normal', 'charged', 'plunge'].includes(hit.tag)) return
-    if (s.c6Count <= 0 || hit.t < s.c6IcdEnd) return
+    const frame = ctx.characterFrame('Escoffier')
+    if (s.c6Count <= 0 || frame <= s.c6IcdEnd) return
     s.c6Count--
-    s.c6IcdEnd = hit.t + 30
+    s.c6IcdEnd = frame + 30
     ctx.hit(TRAVEL, {
       characterKey: 'Escoffier',
       path: ['constellation6', 'dmg'],

@@ -198,6 +198,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     },
     infusion: {
       team: activeInAreaC6Infusion,
+      teamPyro: activeInAreaC6Infusion,
     },
   },
   premod: {

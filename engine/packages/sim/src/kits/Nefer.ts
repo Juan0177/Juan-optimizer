@@ -1,6 +1,6 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { type NormalHit, normalString, templateJump } from './common'
+import { type NormalHit, normalString, pausedBy, templateJump } from './common'
 
 /*
  * Nefer. Neither gcsim nor the pinned kqmsim has her, so this kit follows the in-game text and the
@@ -14,17 +14,39 @@ import { type NormalHit, normalString, templateJump } from './common'
  */
 
 const neferNormals: NormalHit[] = [
-  { hitmarks: [18], toNormal: 26, toCharged: 30, toAbil: 18, frames: 32 },
-  { hitmarks: [16], toNormal: 27, toCharged: 30, toAbil: 16, frames: 34 },
+  {
+    hitmarks: [18],
+    hitlag: [3],
+    toNormal: 26,
+    toCharged: 30,
+    toAbil: 18,
+    frames: 32,
+  },
+  {
+    hitmarks: [16],
+    hitlag: [3],
+    toNormal: 27,
+    toCharged: 30,
+    toAbil: 16,
+    frames: 34,
+  },
   // N3: two hits (both on the sheet's node 2)
   {
     hitmarks: [14, 26],
+    hitlag: [2, 2],
     toNormal: 40,
     toCharged: 42,
     toAbil: 26,
     frames: 48,
   },
-  { hitmarks: [24], toNormal: 62, toCharged: 62, toAbil: 24, frames: 62 },
+  {
+    hitmarks: [24],
+    hitlag: [3],
+    toNormal: 62,
+    toCharged: 62,
+    toAbil: 24,
+    frames: 62,
+  },
 ]
 // (N3's two hits share the sheet's node 2: the game lists it as one ×2 multiplier)
 const normalNode = (i: number, _j: number) => (i < 3 ? i : 3)
@@ -69,7 +91,9 @@ function addVeils(c: SimContext, s: NeferState, n: number) {
   const reachedCap = veils.length >= cap
   s.veils = veils.slice(-cap)
   if (reachedCap && c.moonsign >= 2)
-    c.buff('Nefer', ['Nefer', 'a1MaxVeilEm'], 'on', 0, 480)
+    c.buff('Nefer', ['Nefer', 'a1MaxVeilEm'], 'on', 0, 480, {
+      hitlag: 'recipient',
+    })
   syncVeils(c, s)
 }
 
@@ -306,13 +330,23 @@ export const kit = defineKit({
           tag: 'charged',
           element: 'dendro',
           applies: true,
-          icd: 'charged',
+          icd: 'none',
           label: 'Charged Attack',
         })
-        return {
-          frames: 66,
-          framesInto: { normal: 62, skill: 62, burst: 62, dash: 52, swap: 62 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 66,
+            framesInto: {
+              normal: 62,
+              skill: 62,
+              burst: 62,
+              dash: 52,
+              swap: 62,
+            },
+          },
+          { hitmarks: [52], hitlag: [5] }
+        )
       }
       case 'burst': {
         // Consumes every Veil for its DMG bonus

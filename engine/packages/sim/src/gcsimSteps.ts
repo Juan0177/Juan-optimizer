@@ -1,5 +1,5 @@
 import type { RotationMember } from './parse'
-import { MOST_NORMALS } from './rotationTokens'
+import { MOST_NORMALS, MOST_SPINS } from './rotationTokens'
 
 /**
  * gcsim's rotation as the writer's words: what a script played (actions, waits, ready checks with
@@ -34,9 +34,25 @@ const NORMAL = /^N(\d+)$/
 const WAIT = /^W(\d+)f$/
 const isSkill = (token: string) => /^[th]?E(\[|$)/.test(token)
 
-/** A word after others: Normal Attacks one string (N1 N2 is N3), waits one wait (W1f W3f is W4f) */
+/** Mavuika's `charge[hold=6]`: her spin held on without another hit, a new one if none goes on */
+export const HELD_SPIN = 'C+'
+
+/**
+ * A word after others: Normal Attacks one string (N1 N2 is N3), waits one wait (W1f W3f is W4f), the
+ * spins before Mavuika's finisher with it (CA CA CF is C2F: her `charge[final=1]` adds none)
+ */
 function pushWord(words: string[], word: string) {
   const last = words.at(-1)
+  if (word === HELD_SPIN) {
+    if (last !== 'CA') words.push('CA')
+    return
+  }
+  if (word === 'CF') {
+    let spins = 0
+    for (; spins < MOST_SPINS && words.at(-1) === 'CA'; spins++) words.pop()
+    words.push(spins > 1 ? `C${spins}F` : 'CF')
+    return
+  }
   for (const [form, most, make] of [
     [NORMAL, MOST_NORMALS, (n: number) => `N${n}`],
     [WAIT, Number.POSITIVE_INFINITY, (n: number) => `W${n}f`],
@@ -127,13 +143,11 @@ export function toSteps(
     }
     if (item.kind === 'act') {
       if (item.tokens[0] === 'swap') {
-        // (a swap to someone who acts next is their step; a swap on its own is an entry)
-        if (
-          nextMember(i + 1) === item.member ||
-          steps.at(-1)?.member === item.member
-        )
-          return
-        add(item.member, ['swap'])
+        // (a swap to someone who acts next is their step, what comes before they act with it: a
+        // wait, a shard picked up; a swap on its own is an entry)
+        if (steps.at(-1)?.member === item.member) return
+        if (nextMember(i + 1) !== item.member) add(item.member, ['swap'])
+        else if (items[i + 1].kind === 'wait') add(item.member, [])
         return
       }
       add(item.member, taken.has(i) ? item.tokens.slice(1) : item.tokens)

@@ -92,11 +92,12 @@ describe('Alhaitham Projection', () => {
     const projections = sim.hits
       .filter((h) => h.label.startsWith('Projection Attack') && h.t < 1400)
       .map((h) => h.t)
-    // kqmsim's Projection Attack hits (its sample log's damage events, frames from the start)
+    // kqmsim's Projection Attack hits (its sample log's damage events, frames from the start), 2
+    // later: Aino's Skill pauses her 2 frames in the game files, not in kqmsim
     const kqmsim = [
       614, 623, 633, 743, 752, 762, 871, 880, 890, 1000, 1009, 1019, 1114, 1123,
       1133, 1245, 1254, 1367, 1376,
-    ]
+    ].map((t) => t + 2)
     const start = sim.actions[0].start
     const ours = projections.map((t) => t - start)
     expect(ours).toHaveLength(kqmsim.length)
@@ -152,18 +153,32 @@ describe('Kaveh bursts Dendro Cores', () => {
     })
   }
 
-  it('his skill blooms the existing cores at once instead of at their 5 s expiry', () => {
-    // Xingqiu's rain swords + Nahida's mark make cores; Kaveh's E then bursts them
+  it('his skill blooms the existing core at once instead of at its 5 s expiry', () => {
+    // Nahida's Skill blooms Xingqiu's Hydro; Kaveh's E then bursts that core
     const blooms = (text: string) =>
       run(text, ['Xingqiu', 'Nahida', 'Kaveh'])
         .hits.filter((h) => h.label?.startsWith('Bloom'))
         .map((h) => h.t)
     const base = blooms('Xingqiu E -> Nahida E -> Kaveh W6')
-    const burst = blooms('Xingqiu E -> Nahida E -> Kaveh E W6')
-    expect(base.length).toBeGreaterThan(0)
-    expect(burst.length).toBe(base.length)
-    // at least one core bursts earlier than it would have expired
-    expect(Math.min(...burst)).toBeLessThan(Math.min(...base))
+    const sim = run('Xingqiu E -> Nahida E -> Kaveh E W6', [
+      'Xingqiu',
+      'Nahida',
+      'Kaveh',
+    ])
+    const skill = sim.hits.find((h) => h.label === 'Artistic Ingenuity')!
+    const [burst] = sim.hits.filter((h) => h.label?.startsWith('Bloom'))
+    expect(burst.t - skill.t).toBeLessThan(10)
+    expect(burst.t).toBeLessThan(base[0] - 200)
+  })
+
+  it('Nahida’s own Skill marks after its hit: the reaction it causes is not a Tri-Karma, the next one is', () => {
+    const { hits } = run('Xingqiu E -> Nahida E -> Kaveh E W2', [
+      'Xingqiu',
+      'Nahida',
+      'Kaveh',
+    ])
+    const t = (label: string) => hits.find((h) => h.label === label)!.t
+    expect(t('Tri-Karma Purification')).toBe(t('Artistic Ingenuity') + 3)
   })
 })
 
@@ -221,7 +236,7 @@ describe('Kirara Cons', () => {
 
   it('Kirara C4 waits 3.8 s on her clock between coordinated attacks', () => {
     const sim = run('Kirara E N4 N4 N4 N4 W1', ['Kirara'], { Kirara: 4 })
-    const c4 = sim.hits.filter((h) => h.label.startsWith('Steed of Skanda'))
+    const c4 = sim.hits.filter((h) => h.label === 'Steed of Skanda (C4)')
     expect(c4.length).toBeGreaterThanOrEqual(2)
     expect(c4[1].t - c4[0].t).toBeGreaterThan(229)
   })

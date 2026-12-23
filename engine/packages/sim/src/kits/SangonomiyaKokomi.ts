@@ -17,7 +17,14 @@ import {
 const kokomiNormals: NormalHit[] = [
   { hitmarks: [12], toNormal: 14, toCharged: 19, toAbil: 2, frames: 30 },
   { hitmarks: [19], toNormal: 30, toCharged: 34, toAbil: 9, frames: 34 },
-  { hitmarks: [36], toNormal: 65, toCharged: 60, toAbil: 26, frames: 65 },
+  {
+    hitmarks: [36],
+    toNormal: 65,
+    toCharged: 60,
+    toAbil: 26,
+    into: { walk: 61 },
+    frames: 65,
+  },
 ]
 
 /** The Ceremonial Garment lasts 10 s (and ends when she leaves the field: see countedBuffs) */
@@ -34,8 +41,6 @@ interface KokomiState {
   kurageEnd: number
   /** The current Bake-Kurage's tick chain: a new cast stops the old chain */
   kurageId: number
-  /** Swapped out since the last action */
-  away: boolean
   /** C4: its Energy's 0.2 s ICD ends (Kokomi's clock) */
   c4Ready: number
 }
@@ -134,7 +139,6 @@ export const kit = defineKit({
     burstEnd: -1,
     kurageEnd: -1,
     kurageId: 0,
-    away: false,
     c4Ready: -1,
   }),
   // (C2's bonus goes to the members low enough: kokomiHeal, not the sheet's switch)
@@ -143,15 +147,12 @@ export const kit = defineKit({
       ctx.state('SangonomiyaKokomi', ['SangonomiyaKokomi', 'c2'], '')
   },
   act(ctx, s: KokomiState, action, previous) {
-    const swapped = s.away
-    s.away = false
-    const garment = ctx.now < s.burstEnd
     switch (action.kind) {
       case 'normal':
         return normalString(
           kokomiNormals,
           action.count ?? 1,
-          (i, d) => {
+          (i, d, _, start) => {
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
@@ -164,7 +165,7 @@ export const kit = defineKit({
             // C1: during the Garment, the 3rd hit also hits (same frame)
             if (
               i === 2 &&
-              garment &&
+              ctx.now + start < s.burstEnd &&
               ctx.constellation('SangonomiyaKokomi') >= 1
             )
               ctx.hit(d, {
@@ -179,8 +180,8 @@ export const kit = defineKit({
           ctx
         )
       case 'charged': {
-        // a Charged Attack straight after a normal attack has 14 frames of windup (not after a swap)
-        const windup = previous?.kind === 'normal' && !swapped ? 14 : 0
+        // a Charged Attack out of a normal attack skips 14 frames of windup
+        const windup = previous?.kind === 'normal' ? 14 : 0
         ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(48 - windup, {
           path: ['charged', 'dmg'],
@@ -291,7 +292,6 @@ export const kit = defineKit({
   },
   // the Garment is cleared when she leaves the field
   onSwapOut(ctx, s: KokomiState) {
-    s.away = true
     if (ctx.now < s.burstEnd) {
       s.burstEnd = ctx.now
       ctx.hit(0, {

@@ -75,9 +75,9 @@ describe.skipIf(!file)('KQM mode on a real export', () => {
       teamOpt,
       onStep: (s) => {
         steps++
-        if (s.stage) return
+        if (s.count) return
         console.log(
-          `  ${((performance.now() - t0) / 1000).toFixed(1)}s ${s.phase} r${s.round} ${s.characterKey}`
+          `  ${((performance.now() - t0) / 1000).toFixed(1)}s ${s.stage} ${s.characterKey ?? ''}`
         )
       },
     })

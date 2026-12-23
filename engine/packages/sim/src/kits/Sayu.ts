@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { HitElement, KitModel, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -128,6 +129,7 @@ export const kit = defineKit({
             snapshotDelay: 0,
             label: 'Fuufuu Windwheel (DoT)',
           })
+          enemyHitlag(ctx, 18, 1)
           // C2: +3.3% per 0.5 s rolled (one tick here) on its kicks, the absorbed one included
           if (ctx.constellation('Sayu') >= 2)
             ctx.buff('Sayu', ['Sayu', 'c2SkillStack'], '1', 18, 32)

@@ -81,10 +81,10 @@ const FILL = 0.8
 
 /**
  * A run's progress from its start at `startTime` on: 0 to 1, never going back. Its steps share what
- * its start left of the line. Within a step it follows the search's share of its combinations;
- * without such a count, the time, at the pace of the run so far.
+ * its start left of the line (it fills up to `startRoom`). Within a step it follows the search's
+ * share of its combinations; without such a count, the time, at the pace of the run so far.
  */
-export function createLiveProgress(startTime: number) {
+export function createLiveProgress(startTime: number, startRoom = START_ROOM) {
   let shown = 0
   let begun = 0
   let last = ''
@@ -95,16 +95,17 @@ export function createLiveProgress(startTime: number) {
   return (
     {
       step,
-      tested,
-      skipped,
-      total,
+      tested = 0,
+      skipped = 0,
+      total = 0,
       upper = 0,
-    }: Pick<TeamOptStatus, 'step' | 'tested' | 'skipped' | 'total' | 'upper'>,
+    }: {
+      step?: Pick<TeamOptStep, 'progress' | 'covers'> & { stage: string }
+    } & Partial<Pick<TeamOptStatus, 'tested' | 'skipped' | 'total' | 'upper'>>,
     now = performance.now()
   ) => {
     if (!step) {
-      shown = begun =
-        START_ROOM * (1 - Math.exp((startTime - now) / START_PACE))
+      shown = begun = startRoom * (1 - Math.exp((startTime - now) / START_PACE))
       return shown
     }
     const progress = begun + step.progress * (1 - begun)

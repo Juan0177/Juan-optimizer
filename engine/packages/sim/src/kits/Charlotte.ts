@@ -11,19 +11,31 @@ import {
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/charlotte, main as of 2026-11-10. */
 
-// Normal attack string (gcsim's InitNormalCancelSlice): the hitmark into charged, the animation
-// into the next normal. The cancels into abilities differ per hit: see `abilCancel`.
 const charlotteNormals: NormalHit[] = [
-  { hitmarks: [13], toNormal: 23, toCharged: 25, toAbil: 5, frames: 32 },
-  { hitmarks: [25], toNormal: 35, toCharged: 26, toAbil: 15, frames: 45 },
-  { hitmarks: [31], toNormal: 74, toCharged: 66, toAbil: 14, frames: 74 },
-]
-
-/** Cancels into skill, burst, dash, jump and swap, per hit (gcsim's per-action overrides) */
-const abilCancel = [
-  { skill: 5, burst: 5, dash: 5, jump: 6, swap: 12 },
-  { skill: 15, burst: 17, dash: 16, jump: 16, swap: 16 },
-  { skill: 14, burst: 7, dash: 8, jump: 7, swap: 4 },
+  {
+    hitmarks: [13],
+    toNormal: 23,
+    toCharged: 25,
+    toAbil: 5,
+    into: { jump: 6, swap: 12 },
+    frames: 32,
+  },
+  {
+    hitmarks: [25],
+    toNormal: 35,
+    toCharged: 26,
+    toAbil: 16,
+    into: { skill: 15, burst: 17 },
+    frames: 45,
+  },
+  {
+    hitmarks: [31],
+    toNormal: 74,
+    toCharged: 66,
+    toAbil: 7,
+    into: { skill: 14, dash: 8, swap: 4, walk: 70 },
+    frames: 74,
+  },
 ]
 
 interface CharlotteState {
@@ -174,11 +186,10 @@ export const kit = defineKit({
   act(ctx, s: CharlotteState, action, previous) {
     const c = ctx.constellation('Charlotte')
     switch (action.kind) {
-      case 'normal': {
-        const count = action.count ?? 1
-        const result = normalString(
+      case 'normal':
+        return normalString(
           charlotteNormals,
-          count,
+          action.count ?? 1,
           (i, d) =>
             ctx.hit(d, {
               path: ['normal', `${i}`],
@@ -190,22 +201,6 @@ export const kit = defineKit({
             }),
           ctx
         )
-        // the string's cancels into abilities (its last step's, which need not be N{count}: the
-        // combo continues), from that step's start; a written wait starts at its earliest cancel
-        const last = result.normalStarts![result.normalStarts!.length - 1]
-        const start = last.offset
-        const cancel = abilCancel[last.index]
-        result.framesInto = {
-          ...result.framesInto,
-          skill: start + cancel.skill,
-          burst: start + cancel.burst,
-          dash: start + cancel.dash,
-          jump: start + cancel.jump,
-          swap: start + cancel.swap,
-          wait: start + Math.min(...Object.values(cancel)),
-        }
-        return result
-      }
       case 'charged': {
         // gcsim starts the charge earlier after a normal (14), a tap skill (8) or a burst (3)
         const windup =
@@ -236,6 +231,7 @@ export const kit = defineKit({
             dash: 21 - windup,
             jump: 21 - windup,
             swap: 60 - windup,
+            walk: 74 - windup,
           },
         }
       }
@@ -265,7 +261,9 @@ export const kit = defineKit({
             true
           )
           if (c >= 2)
-            ctx.buff('Charlotte', ['Charlotte', 'c2Hit'], '1', hitAt, 720)
+            ctx.buff('Charlotte', ['Charlotte', 'c2Hit'], '1', hitAt, 720, {
+              hitlag: 'recipient',
+            })
           return {
             cooldown: { key: 'skill', frames: 1080, delay: hitAt - 2 },
             frames: hold + 137,
@@ -301,7 +299,9 @@ export const kit = defineKit({
         )
         // C2: the opponents hit by the skill (1: a single target assumed) give ATK for 12 s
         if (c >= 2)
-          ctx.buff('Charlotte', ['Charlotte', 'c2Hit'], '1', hitAt, 720)
+          ctx.buff('Charlotte', ['Charlotte', 'c2Hit'], '1', hitAt, 720, {
+            hitlag: 'recipient',
+          })
         return {
           cooldown: { key: 'skill', frames: 720, delay: 29 },
           frames: 49,
@@ -312,6 +312,7 @@ export const kit = defineKit({
             dash: 42,
             jump: 42,
             swap: 41,
+            walk: 42,
           },
         }
       }
@@ -325,6 +326,7 @@ export const kit = defineKit({
           durability: 50,
           icd: 'none',
           label: 'Still Photo: Comprehensive Confirmation',
+          snapshotDelay: 0,
         })
         // C4: a hit on the marked enemy restores 2 Energy, 5 times per 20 s
         for (const t of [53, 95, 119, 143, 166, 179, 203, 226, 249])
@@ -356,6 +358,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'CharlotteKamera',
             label: 'Still Photo: Kamera',
+            snapshotDelay: 0,
           })
           // each Kamera tick heals the active member (its 7 m area, 4.5 m ahead, always covers the
           // player: kqmsim burst.go:87)
@@ -430,6 +433,15 @@ export const kit = defineKit({
       applies: true,
       icd: 'none',
       label: 'A Summation of Interest (C6)',
+    })
+    ctx.hit(14, {
+      characterKey: 'Charlotte',
+      path: ['_marker', 'hitlag'],
+      tag: 'other',
+      element: 'physical',
+      animationPause: 0,
+      enemyAnimationPause: 4,
+      label: 'A Summation of Interest hitlag',
     })
     // it heals the active member when the player is within 5 m of the enemy (kqmsim cons.go:150)
     if (ctx.target.distance <= 5)

@@ -148,8 +148,8 @@ describe('Lynette', () => {
     expect(heal).toMatchObject({ t: thrust.t, amount: 5000 })
     expect(heal.after).toBeCloseTo(0.75)
     const drains = changes(sim, 'Lynette', 'drain')
-    // (on her clock: the thrust's 4 frames of hitlag come first)
-    expect(drains.map((d) => d.t - thrust.t)).toEqual([64, 124, 184])
+    // (on her clock: the thrust and its Surging Blade pause her 4 frames each)
+    expect(drains.map((d) => d.t - thrust.t)).toEqual([68, 128, 188])
     expect(drains.map((d) => d.after)).toEqual([
       expect.closeTo(0.75 * 0.94),
       expect.closeTo(0.75 * 0.94 ** 2),
@@ -320,5 +320,45 @@ describe('Wriothesley', () => {
     expect(attacks(0, 0.5)).toEqual(['Rebuke', 'plain', 'plain', 'Rebuke'])
     expect(attacks(1, 0.5)).toEqual(['Rebuke', 'plain', 'Rebuke', 'Rebuke'])
     expect(attacks(1, 1)[0]).toBe('plain')
+  })
+})
+
+describe('Furina', () => {
+  // (a Burst of 300 frames that a Normal Attack can cancel after 40)
+  const long: KitModel = {
+    ...probe('Bennett', []),
+    act: (_c, _s, { kind }) =>
+      kind === 'burst'
+        ? { frames: 300, framesInto: { normal: 40 } }
+        : { frames: 20 },
+  }
+  const drained = (then: string) => {
+    const sim = play(
+      `Furina E -> Bennett W2 Q ${then}`,
+      ['Furina', 'Bennett'],
+      {
+        kits: { ...kitModels, Bennett: long },
+        calculate: calc(),
+      }
+    )
+    const start = sim.actions.find((a) => a.text === 'Q')!.start
+    const during = (member: CharacterKey, from: number, to: number) =>
+      changes(sim, member, 'drain').filter(
+        ({ t }) => t >= start + from && t <= start + to
+      ).length
+    return { during, party: during('Furina', 41, 300) }
+  }
+
+  it('her Salon spares the active member for the whole Burst, a wait after its cancel included', () => {
+    const { during, party } = drained('W6')
+    expect(party).toBeGreaterThan(2)
+    expect(during('Bennett', 0, 300)).toBe(0)
+    expect(during('Bennett', 301, 400)).toBeGreaterThan(0)
+  })
+
+  it('but not once another action has cancelled it', () => {
+    const { during, party } = drained('N1 W6')
+    expect(during('Bennett', 0, 40)).toBe(0)
+    expect(during('Bennett', 41, 300)).toBe(party)
   })
 })

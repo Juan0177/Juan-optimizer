@@ -1,6 +1,13 @@
 import type { ActionResult, SimContext } from '../types'
-import { defineKit } from '../types'
-import { atkSpdAdjust, flatEnergy, GCSIM, templateJump } from './common'
+import { defineKit, SPECIAL_NORMAL } from '../types'
+import {
+  flatEnergy,
+  GCSIM,
+  joined,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/mualani, main as of 2026-11-10. */
 
@@ -18,6 +25,8 @@ interface MualaniState {
   /** Its points as of frame `at` */
   points: number
   at: number
+  /** The points to come from the Puffers of bites played already, in order */
+  gains: { t: number; points: number }[]
   /** Wave Momentum stacks (0-3) */
   momentum: number
   /** Frame the next Wave Momentum stack may come (0.7 s ICD on the enemy) */
@@ -29,109 +38,43 @@ interface MualaniState {
   a4Stacks: number
   /** A4's stacks expire at this frame */
   a4End: number
-  /** Her first action since being swapped in (still in gcsim's swap state) */
-  swappedIn: boolean
-}
-
-interface NormalStep {
-  hitmarks: number[]
-  /** gcsim's CanQueueAfter */
-  queueAfter: number
-  into: Into
-  frames: number
 }
 
 /** Outside the blessing: N1..N3 (the string ends at N3) */
-const mualaniNormals: NormalStep[] = [
+const mualaniNormals: NormalHit[] = [
   {
     hitmarks: [11],
-    queueAfter: 11,
-    into: {
-      normal: 23,
-      charged: 22,
-      skill: 13,
-      burst: 11,
-      dash: 12,
-      jump: 13,
-      swap: 11,
-    },
+    toNormal: 23,
+    toCharged: 22,
+    toAbil: 13,
+    into: { burst: 11, dash: 12, swap: 11 },
     frames: 33,
   },
   {
     hitmarks: [9],
-    queueAfter: 8,
-    into: {
-      normal: 22,
-      charged: 24,
-      skill: 11,
-      burst: 11,
-      dash: 10,
-      jump: 10,
-      swap: 8,
-    },
+    toNormal: 22,
+    toCharged: 24,
+    toAbil: 11,
+    into: { dash: 10, jump: 10, swap: 8 },
     frames: 32,
   },
   {
     hitmarks: [31],
-    queueAfter: 31,
-    into: {
-      normal: 54,
-      charged: 52,
-      skill: 32,
-      burst: 33,
-      dash: 32,
-      jump: 34,
-      swap: 32,
-    },
+    toNormal: 54,
+    toCharged: 52,
+    toAbil: 32,
+    into: { burst: 33, jump: 34, wait: 31 },
     frames: 67,
   },
 ]
-
-/**
- * A normal attack string outside the blessing. It continues the combo (gcsim's NormalCounter
- * survives a wait), every cancel scales with attack speed (gcsim's NewAttackFunc), and a following
- * wait starts at the last hit's CanQueueAfter (attackCQA).
- */
-function normalsOut(
-  ctx: SimContext,
-  count: number,
-  onHit: (i: number, delay: number) => void
-): ActionResult {
-  let start = 0
-  const n = Math.max(1, count)
-  const first = ctx.normalSequence(mualaniNormals.length, n)
-  let last = mualaniNormals[first]
-  for (let step = 0; step < n; step++) {
-    const i = (first + step) % mualaniNormals.length
-    last = mualaniNormals[i]
-    last.hitmarks.forEach((h) => onHit(i, start + h))
-    if (step < n - 1)
-      start += atkSpdAdjust(
-        last.into.normal ?? 0,
-        ctx.normalAttackSpeed(step > 0)
-      )
-  }
-  const speed = ctx.normalAttackSpeed(n > 1)
-  const ls = start
-  return {
-    frames: ls + atkSpdAdjust(last.frames, speed),
-    framesInto: {
-      ...Object.fromEntries(
-        Object.entries(last.into).map(([k, v]) => [
-          k,
-          ls + atkSpdAdjust(v as number, speed),
-        ])
-      ),
-      wait: ls + last.queueAfter,
-    },
-  }
-}
 
 /** Sharky's Bite at Wave Momentum stacks 0-2, Surging Bite at 3: its hit, its length and its cancels */
 function biteTiming(stacks: number): {
   hit: number
   frames: number
   into: Into
+  /** Into a Normal Attack once the blessing is over (the bite's cooldown holds back only bites) */
+  plain: number
   /** Into a walk (a wait in the blessing): gcsim's ActionWalk */
   walk: number
 } {
@@ -148,6 +91,7 @@ function biteTiming(stacks: number): {
           jump: 81,
           swap: 258,
         },
+        plain: 144,
         walk: 81,
       }
     : {
@@ -161,50 +105,48 @@ function biteTiming(stacks: number): {
           jump: 40,
           swap: 215,
         },
+        plain: 109,
         walk: 39,
       }
 }
 
-/**
- * The last bite of a `count`-bite string played now (as `bites` plays it) is a Surging Bite: its
- * frames are the action's
- */
-function lastBiteSurging(
-  ctx: SimContext,
-  s: MualaniState,
-  count: number
-): boolean {
-  const c = ctx.constellation('Mualani')
-  let momentum = s.momentum
-  let a1Count = s.a1Count
-  let start = 0
-  let surging = false
-  for (let i = 0; i < count; i++) {
-    if (i > 0 && s.points - (ctx.now + start - s.at) / DRAIN <= 0) break
-    const stacks = momentum
-    momentum = 0
-    if (stacks >= 3 && a1Count < 2) {
-      a1Count++
-      if (c >= 2) momentum = Math.min(3, momentum + 1)
-    }
-    surging = stacks >= 3
-    start += biteTiming(stacks).into.normal ?? 0
-  }
-  return surging
-}
-
 /** Bring the blessing's points up to frame `t` */
 function settle(s: MualaniState, t: number) {
-  if (!s.blessing || t <= s.at) return
-  s.points -= (t - s.at) / DRAIN
-  s.at = t
-  if (s.points <= 0) endBlessing(s)
+  if (!s.blessing) return
+  for (const gain of [...s.gains, { t, points: 0 }]) {
+    if (gain.t > t) break
+    s.points -= Math.max(0, gain.t - s.at) / DRAIN
+    s.at = Math.max(s.at, gain.t)
+    if (s.points <= 0) return endBlessing(s)
+    s.points = Math.min(POINTS_MAX, s.points + gain.points)
+  }
+  s.gains = s.gains.filter((gain) => gain.t > t)
+}
+
+/** Whether the blessing still runs at frame `t` */
+function surfing(state: MualaniState, t: number) {
+  const s = { ...state }
+  settle(s, t)
+  return s.blessing
 }
 
 function endBlessing(s: MualaniState) {
   s.blessing = false
   s.points = 0
   s.momentum = 0
+  s.gains = []
+}
+
+/** The frame the blessing's points run out */
+function blessingEnd(s: MualaniState) {
+  let { at, points } = s
+  for (const gain of s.gains) {
+    const left = points - (gain.t - at) / DRAIN
+    if (left <= 0) break
+    at = gain.t
+    points = Math.min(POINTS_MAX, left + gain.points)
+  }
+  return Math.ceil(at + points * DRAIN - 1e-6)
 }
 
 /**
@@ -212,7 +154,7 @@ function endBlessing(s: MualaniState) {
  * points run out or (approximated) when Mualani swaps out right after this action (`swapAt`)
  */
 function skillCd(s: MualaniState, now: number, swapAt: number) {
-  const end = Math.min(s.at + s.points * DRAIN, now + swapAt)
+  const end = Math.min(blessingEnd(s), now + swapAt)
   return { key: 'skill', frames: end + 6 * 60 - now }
 }
 
@@ -224,6 +166,8 @@ function resetSkillCd(ctx: SimContext, cd: { key: string; frames: number }) {
   ctx.setCooldown(cd.key, cd.frames)
 }
 
+/** Frames between two stacks of Wave Momentum (0.7 s; counted: 42 or 43) */
+const MOMENTUM = 43
 /** Wave Momentum: while she surfs (dash, jump in the blessing), +1 stack per 0.7 s, max 3 */
 function surf(s: MualaniState, from: number, to: number) {
   let t = from
@@ -231,87 +175,119 @@ function surf(s: MualaniState, from: number, to: number) {
     t = Math.max(t, s.momentumIcd)
     if (t >= to) break
     s.momentum = Math.min(3, s.momentum + 1)
-    s.momentumIcd = t + 42
+    s.momentumIcd = t + MOMENTUM
   }
 }
 
-/** In the blessing a normal attack is a Sharky's Bite, one per hit of the string */
-function bites(ctx: SimContext, s: MualaniState, count: number): ActionResult {
+interface Bite {
+  start: number
+  stacks: number
+  /** A1: the Puffer its hit creates, picked up at this frame */
+  puffer?: number
+}
+
+/**
+ * The bites of a string of `count` presses started now, for as long as the blessing lasts, and her
+ * state after them.
+ * A1: a Surging Bite's hit creates a Puffer (at most 2 per blessing), picked up 20 frames later for
+ * 20 points (gcsim gives one to any bite; the game text, only to Surging Bites). C2: the pickup also
+ * gives +1 Wave Momentum, and the second one 12 more points over 2 s.
+ */
+function planBites(
+  ctx: SimContext,
+  state: MualaniState,
+  count: number
+): { after: MualaniState; bites: Bite[] } {
+  const c2 = ctx.constellation('Mualani') >= 2
+  const s = { ...state, gains: [...state.gains] }
+  const bites: Bite[] = []
+  let start = 0
+  while (
+    bites.length < count &&
+    (!bites.length || ctx.now + start < blessingEnd(s))
+  ) {
+    const bite: Bite = { start, stacks: s.momentum }
+    const { hit, into } = biteTiming(bite.stacks)
+    s.momentum = 0 // spent at the bite's hit
+    if (bite.stacks >= 3 && s.a1Count < 2) {
+      s.a1Count++
+      const t = start + hit + 20
+      if (ctx.now + t < blessingEnd(s)) {
+        bite.puffer = t
+        s.gains.push({ t: ctx.now + t, points: 20 })
+        if (c2) {
+          s.momentum = 1
+          if (s.a1Count === 2)
+            for (let k = 1; k <= 12; k++)
+              s.gains.push({ t: ctx.now + t + 10 * k, points: 1 })
+        }
+      }
+    }
+    bites.push(bite)
+    start += into.normal!
+  }
+  return { after: s, bites }
+}
+
+/** In the blessing a normal attack is a Sharky's Bite, one per press of the string while it lasts */
+function sharkyBites(
+  ctx: SimContext,
+  s: MualaniState,
+  count: number
+): ActionResult {
   // a bite resets the normal combo (gcsim's sharkBite sets NormalCounter = 0)
   ctx.normalSequence(1, 1)
   const c = ctx.constellation('Mualani')
-  let momentum = s.momentum
-  let start = 0
-  let lastStart = 0
-  let last = biteTiming(0)
-  for (let i = 0; i < count; i++) {
-    // the blessing ran out before this bite: the rest of the string is not modelled
-    if (i > 0 && s.points - (ctx.now + start - s.at) / DRAIN <= 0) {
-      ctx.note(
-        "Mualani: Nightsoul's Blessing ran out mid-string: the remaining bites are not modelled"
-      )
-      break
-    }
-    const stacks = momentum
-    const t = biteTiming(stacks)
-    momentum = 0 // spent at the bite's hit
-    if (stacks >= 3) {
-      // C1: +66% Max HP on the first Surging Bite of a blessing (C6: on every one)
-      const c1 = c >= 1 && (!s.c1Done || c >= 6)
-      if (c1) s.c1Done = true
-      ctx.hit(start + t.hit, {
-        path: c1 ? ['constellation1', 'surgingDmg'] : ['skill', 'surgingDmg'],
-        tag: 'normal',
-        element: 'hydro',
-        applies: true,
-        nightsoul: true,
-        label: `Sharky's Surging Bite${c1 ? ' (C1)' : ''}`,
-      })
-    } else
-      ctx.hit(start + t.hit, {
-        path: ['skill', ['basicDmg', 'stack1Dmg', 'stack2Dmg'][stacks]],
-        tag: 'normal',
-        element: 'hydro',
-        applies: true,
-        nightsoul: true,
-        label: stacks ? `Sharky's Bite (${stacks} momentum)` : "Sharky's Bite",
-      })
-    // A1: a Surging Bite's hit creates a Puffer (at most 2 per blessing), picked up 20 frames
-    // later for 20 points (gcsim gives one to any bite; the game text, only to Surging Bites).
-    // C2: the pickup also gives +1 Wave Momentum, and the second one 12 more points over 2 s.
-    if (stacks >= 3 && s.a1Count < 2) {
-      s.a1Count++
-      const second = s.a1Count === 2
-      ctx.at(start + t.hit + 20, (c2) => {
-        settle(s, c2.now)
-        if (s.blessing) s.points = Math.min(POINTS_MAX, s.points + 20)
-      })
-      // C4: 8 Energy with each Puffer
-      if (c >= 4) flatEnergy(ctx, start + t.hit + 20, 8, 'Mualani C4')
-      if (c >= 2) {
-        momentum = Math.min(3, momentum + 1)
-        if (second)
-          for (let k = 1; k <= 12; k++)
-            ctx.at(start + t.hit + 20 + 10 * k, (c2) => {
-              settle(s, c2.now)
-              if (s.blessing) s.points = Math.min(POINTS_MAX, s.points + 1)
-            })
-      }
-    }
-    lastStart = start
-    last = t
-    start += t.into.normal ?? 0
+  const { after, bites } = planBites(ctx, s, count)
+  Object.assign(s, after)
+  for (const { start, stacks, puffer } of bites) {
+    const surging = stacks >= 3
+    // C1: +66% Max HP on the first Surging Bite of a blessing (C6: on every one)
+    const c1 = surging && c >= 1 && (!s.c1Done || c >= 6)
+    if (c1) s.c1Done = true
+    ctx.queueFrom(start)
+    ctx.hit(start + biteTiming(stacks).hit, {
+      path: c1
+        ? ['constellation1', 'surgingDmg']
+        : [
+            'skill',
+            ['basicDmg', 'stack1Dmg', 'stack2Dmg', 'surgingDmg'][stacks],
+          ],
+      tag: 'normal',
+      element: 'hydro',
+      applies: true,
+      nightsoul: true,
+      label: surging
+        ? `Sharky's Surging Bite${c1 ? ' (C1)' : ''}`
+        : stacks
+          ? `Sharky's Bite (${stacks} momentum)`
+          : "Sharky's Bite",
+    })
+    // C4: 8 Energy with each Puffer
+    if (c >= 4 && puffer !== undefined) flatEnergy(ctx, puffer, 8, 'Mualani C4')
   }
-  s.momentum = momentum
-  settle(s, ctx.now + lastStart)
-  const ls = lastStart
-  if (s.blessing) resetSkillCd(ctx, skillCd(s, ctx.now, ls + last.frames))
+  const { start, stacks } = bites[bites.length - 1]
+  const last = biteTiming(stacks)
+  const end = blessingEnd(s)
+  resetSkillCd(ctx, skillCd(s, ctx.now, start + last.frames))
+  // (a plain Normal Attack does not wait for the bite's cooldown)
+  const normal = Math.max(
+    last.plain,
+    Math.min(last.into.normal!, end - ctx.now - start)
+  )
   return {
-    frames: ls + last.frames,
+    // (a bite sets off attacks that follow Normal Attacks only once)
+    normalStarts: bites.map((bite) => ({
+      offset: bite.start,
+      index: SPECIAL_NORMAL,
+      length: 60,
+      delays: bite.stacks >= 3 ? [44, 37] : [11, 9],
+    })),
+    frames: start + last.frames,
     framesInto: Object.fromEntries(
-      Object.entries(last.into).map(([k, v]) => [k, ls + (v as number)])
+      Object.entries({ ...last.into, normal }).map(([k, v]) => [k, start + v])
     ),
-    ...(s.blessing && { walkFrames: ls + last.walk }),
+    ...(end > ctx.now + start && { walkFrames: start + last.walk }),
   }
 }
 
@@ -343,17 +319,14 @@ export const kit = defineKit({
     blessing: false,
     points: 0,
     at: 0,
+    gains: [],
     momentum: 0,
     momentumIcd: -1e9,
     a1Count: 0,
     c1Done: false,
     a4Stacks: 0,
     a4End: -1,
-    swappedIn: false,
   }),
-  onPartySwap(_ctx, s: MualaniState, _from, to) {
-    s.swappedIn = to === 'Mualani'
-  },
   // In the blessing she surfs on Sharky: her normal attacks are Sharky's Bites (a Surging Bite at
   // 3 Wave Momentum: its own frames), E ends the blessing, and dash and jump are surfing moves
   variant(ctx, state: MualaniState, action) {
@@ -363,7 +336,7 @@ export const kit = defineKit({
     const mode = "Nightsoul's Blessing"
     switch (action.kind) {
       case 'normal':
-        return lastBiteSurging(ctx, s, action.count ?? 1)
+        return planBites(ctx, s, action.count ?? 1).bites.at(-1)!.stacks >= 3
           ? { key: 'surging', label: "Sharky's Surging Bite", mode }
           : { key: 'sharky', label: "Sharky's Bite", mode }
       case 'skill':
@@ -376,28 +349,33 @@ export const kit = defineKit({
         return undefined
     }
   },
-  staminaCost(ctx, state: MualaniState, action) {
-    const s = { ...state }
-    settle(s, ctx.now)
-    return s.blessing && action.kind === 'dash' ? 0 : undefined
-  },
+  staminaCost: (ctx, s: MualaniState, action) =>
+    surfing(s, ctx.now) && action.kind === 'dash' ? 0 : undefined,
+  freeDash: (ctx, s: MualaniState) => surfing(s, ctx.now),
   act(ctx, s: MualaniState, action, previous) {
     settle(s, ctx.now)
-    const swappedIn = s.swappedIn
-    s.swappedIn = false
     switch (action.kind) {
-      case 'normal':
-        if (s.blessing) return bites(ctx, s, action.count ?? 1)
-        return normalsOut(ctx, action.count ?? 1, (i, d) =>
-          ctx.hit(d, {
-            path: ['normal', `${i}`],
-            tag: 'normal',
-            element: 'hydro',
-            applies: true,
-            icd: 'normal',
-            label: `N${i + 1}`,
-          })
-        )
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c: SimContext, n: number) =>
+          normalString(
+            mualaniNormals,
+            n,
+            (i, d) =>
+              c.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'hydro',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        if (!s.blessing) return plain(ctx, count)
+        const bites = sharkyBites(ctx, s, count)
+        return joined(ctx, bites, count - bites.normalStarts!.length, plain)
+      }
       case 'charged': {
         if (s.blessing)
           return {
@@ -407,7 +385,6 @@ export const kit = defineKit({
         // a windup (13 frames) out of idle (after a wait), a dash, a jump or a swap; otherwise it
         // is rolled into the previous action's cancel (gcsim's CurrentState check)
         const w =
-          swappedIn ||
           previous === undefined ||
           previous.kind === 'dash' ||
           previous.kind === 'jump' ||
@@ -494,6 +471,7 @@ export const kit = defineKit({
             dash: 167,
             jump: 167,
             swap: 108,
+            walk: 167,
             wait: 108,
           },
           ...(walking && { walkFrames: 167 }),
@@ -550,7 +528,7 @@ export const kit = defineKit({
   onWait(ctx, s: MualaniState, frames) {
     settle(s, ctx.now)
     if (!s.blessing) return
-    surf(s, ctx.now, Math.min(ctx.now + frames, s.at + s.points * DRAIN))
+    surf(s, ctx.now, Math.min(ctx.now + frames, blessingEnd(s)))
     resetSkillCd(ctx, skillCd(s, ctx.now, frames))
   },
   onSwapOut(ctx, s: MualaniState) {
@@ -559,8 +537,8 @@ export const kit = defineKit({
     endBlessing(s)
   },
   // Skill (E) waits its cooldown only outside the blessing, where E cancels it; burst always waits
-  cooldownKey: (s: MualaniState, action) =>
-    action.kind === 'skill' && !s.blessing
+  cooldownKey: (s: MualaniState, action, now) =>
+    action.kind === 'skill' && !(s.blessing && now < blessingEnd(s))
       ? 'skill'
       : action.kind === 'burst'
         ? 'burst'

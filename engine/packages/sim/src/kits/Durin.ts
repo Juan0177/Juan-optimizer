@@ -1,10 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import type { SimContext, SimHit } from '../types'
+import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   flatEnergy,
   KQMSIM,
+  ledString,
   type NormalHit,
   normalString,
   particleMarker,
@@ -94,14 +95,44 @@ interface DurinState {
 }
 
 function skillEnergy(ctx: SimContext, s: DurinState, delay: number) {
-  if (ctx.now < s.energyIcdUntil) return
-  s.energyIcdUntil = ctx.now + SKILL_ENERGY_ICD
+  const own = ctx.characterFrame('Durin')
+  if (own <= s.energyIcdUntil) return
+  s.energyIcdUntil = own + SKILL_ENERGY_ICD
   const idx = ctx.calculate('Durin', ['total', 'skillIndex']) ?? 8
   const amount =
     SKILL_ENERGY[
       Math.min(SKILL_ENERGY.length - 1, Math.max(0, Math.round(idx)))
     ]!
   flatEnergy(ctx, delay, amount, 'Binary Form: Energy')
+}
+
+/** Transmutation: Denial of Darkness, the first Normal Attack press in the window after his E */
+function denialOfDarkness(ctx: SimContext, s: DurinState): ActionResult {
+  s.window = false
+  s.windowId++
+  s.blackUntil = ctx.characterFrame('Durin') + 30 * 60
+  skillEnergy(ctx, s, 0)
+  particleMarker(ctx, 32, 'Durin Skill particles')
+  for (let i = 0; i < 3; i++)
+    ctx.hit([32, 37, 42][i], {
+      path: ['skill', `darkDmg${i + 1}`],
+      tag: 'skill',
+      element: 'pyro',
+      applies: true,
+      icd: 'DurinSkill',
+      label: `Denial of Darkness ${i + 1}`,
+    })
+  return {
+    frames: 67,
+    framesInto: {
+      normal: 64,
+      skill: 48,
+      burst: 45,
+      dash: 42,
+      jump: 41,
+      swap: 43,
+    },
+  }
 }
 
 /** C2: the reactions (by anyone) that buff Pyro and the element involved, as the sheet's flags */
@@ -216,47 +247,25 @@ export const kit = defineKit({
   act(ctx, s: DurinState, action, previous) {
     switch (action.kind) {
       case 'normal': {
-        if (s.window) {
-          s.window = false
-          s.windowId++
-          s.blackUntil = ctx.now + 30 * 60
-          skillEnergy(ctx, s, 0)
-          particleMarker(ctx, 32, 'Durin Skill particles')
-          for (let i = 0; i < 3; i++)
-            ctx.hit([32, 37, 42][i], {
-              path: ['skill', `darkDmg${i + 1}`],
-              tag: 'skill',
-              element: 'pyro',
-              applies: true,
-              icd: 'DurinSkill',
-              label: `Denial of Darkness ${i + 1}`,
-            })
-          return {
-            frames: 67,
-            framesInto: {
-              normal: 64,
-              skill: 48,
-              burst: 45,
-              dash: 42,
-              jump: 41,
-              swap: 43,
-            },
-          }
-        }
-        return normalString(
-          durinNormals,
-          action.count ?? 1,
-          (i, d) =>
-            ctx.hit(d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `N${i + 1}`,
-            }),
-          ctx
-        )
+        const count = action.count ?? 1
+        const string = (c: SimContext, n: number) =>
+          normalString(
+            durinNormals,
+            n,
+            (i, d) =>
+              c.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        return s.window
+          ? ledString(ctx, denialOfDarkness(ctx, s), count, string)
+          : string(ctx, count)
       }
       case 'charged':
         ctx.hit(17, {
@@ -325,7 +334,7 @@ export const kit = defineKit({
         }
       }
       case 'burst': {
-        const dark = ctx.now < s.blackUntil
+        const dark = ctx.characterFrame('Durin') <= s.blackUntil
         const id = ++s.burstId
         const c6 = ctx.constellation('Durin') >= 6
         const prevForm =
@@ -419,6 +428,7 @@ export const kit = defineKit({
             dash: 102,
             jump: 104,
             swap: 102,
+            walk: 102,
           },
         }
       }

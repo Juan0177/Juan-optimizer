@@ -318,6 +318,33 @@ describe('buffs that take their owner’s stats when applied (game: a modifier p
     )
   })
 
+  it('Yelan’s A4 is for the active member only: an attack loses it as its user leaves, stats kept or not', () => {
+    const sim = simulate(
+      'Yelan Q -> Xiangling E W3 -> Yelan W8',
+      ['Yelan', 'Xiangling'],
+      [
+        { at: 100, cast: true },
+        { at: 101 },
+        { at: 400, cast: true },
+        { at: 401 },
+      ]
+    )
+    const damage = team({ Yelan: 'TheStringless', Xiangling: 'TheCatch' })
+    /** How much of an attack's damage her A4 is */
+    const a4 = (at: number) => {
+      const attack = probeAttack(sim, at)
+      const without = {
+        ...plain(attack),
+        states: attack.states?.filter((s) => s.path[1] !== 'a4Stacks'),
+      }
+      return damage(attack) / damage(without) - 1
+    }
+    expect(a4(100)).toBeGreaterThan(0.01)
+    expect(a4(100)).toBeCloseTo(a4(101), 6)
+    expect(a4(400)).toBeCloseTo(0, 6)
+    expect(a4(401)).toBeCloseTo(0, 6)
+  })
+
   it('a hit that took its stats before the buff was applied takes none of it', () => {
     const sim = simulate(
       'Xiangling E -> Sucrose E -> KaedeharaKazuha W8',

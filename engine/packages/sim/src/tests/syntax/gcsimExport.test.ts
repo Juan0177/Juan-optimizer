@@ -108,10 +108,7 @@ describe('rotation to gcsim', () => {
       rotation: 'Xiangling [Q? E E E : N6] -> Bennett E -> Xiangling',
       notes: [],
     })
-    const block = roundTrip(
-      '{Fischl N1 E? | Fischl N2 Q} -> Bennett E',
-      team
-    )
+    const block = roundTrip('{Fischl N1 E? | Fischl N2 Q} -> Bennett E', team)
     expect(block.script).toContain(
       '  if .fischl.skill.ready {\n    fischl attack, skill;\n  } else {\n    fischl attack:2, burst;\n  }'
     )
@@ -119,11 +116,49 @@ describe('rotation to gcsim', () => {
 
   it('waits in frames, walks, plunges and dashes', () => {
     const team = names(['Xiao', 'Furina'])
-    const { script } = roundTrip('Furina E W0.5 -> Xiao Q HP HP LP D J WK30f', team)
+    const { script } = roundTrip(
+      'Furina E W0.5 -> Xiao Q HP HP LP D J WK30f',
+      team
+    )
     expect(script).toContain('  furina skill;\n  wait(30);')
     expect(script).toContain(
       '  xiao burst, high_plunge, high_plunge, low_plunge, dash, jump, walk[f=30];'
     )
+  })
+
+  it('a wait or a pickup that opens a turn comes after the swap to its member', () => {
+    const team = names(['Xingqiu', 'Bennett', 'Zhongli'])
+    const { script, notes } = roundTrip(
+      'Xingqiu E W10f -> Bennett W20f N2 W5f -> Zhongli PU[hydro] N1 PU -> Bennett [E? N1 : W8f N1] W3f',
+      team
+    )
+    expect(script).toBe(
+      [
+        'active xingqiu;',
+        'while 1 {',
+        '  xingqiu skill;',
+        '  wait(10);',
+        '  bennett swap;',
+        '  wait(20);',
+        '  bennett attack:2;',
+        '  wait(5);',
+        '  zhongli swap;',
+        '  pick_up_crystallize("hydro");',
+        '  zhongli attack;',
+        '  pick_up_crystallize("any");',
+        '  if .bennett.skill.ready {',
+        '    bennett skill, attack;',
+        '  } else {',
+        '    bennett swap;',
+        '    wait(8);',
+        '    bennett attack;',
+        '  }',
+        '  bennett swap;',
+        '  wait(3);',
+        '}',
+      ].join('\n')
+    )
+    expect(notes).toEqual([])
   })
 
   it('swaps back to the member the rotation loops to, only when another is on the field', () => {
@@ -132,9 +167,9 @@ describe('rotation to gcsim', () => {
       text: 'Xiangling E Q -> Bennett E -> Xingqiu E -> Bennett',
       members: team,
     })
-    expect(toThird.script.endsWith('  xingqiu skill;\n  bennett swap;\n}')).toBe(
-      true
-    )
+    expect(
+      toThird.script.endsWith('  xingqiu skill;\n  bennett swap;\n}')
+    ).toBe(true)
     for (const text of [
       'Xiangling E Q -> Bennett E -> Xiangling',
       'Xiangling E Q -> Bennett E Q -> Bennett',
@@ -144,8 +179,13 @@ describe('rotation to gcsim', () => {
       )
   })
 
-  it("a Charged Attack gets the Normal Attack gcsim needs before it (`chargeFollows`)", () => {
-    const team = names(['TravelerCryo', 'HuTao', 'Arlecchino', 'Bennett'] as CharacterKey[])
+  it('a Charged Attack gets the Normal Attack gcsim needs before it (`chargeFollows`)', () => {
+    const team = names([
+      'TravelerCryo',
+      'HuTao',
+      'Arlecchino',
+      'Bennett',
+    ] as CharacterKey[])
     const { script, notes } = rotationToGcsim({
       text: 'TravelerCryo E CA Q -> HuTao E N2 CA CA -> Arlecchino E CA -> Bennett Q',
       members: team,
@@ -155,9 +195,9 @@ describe('rotation to gcsim', () => {
     expect(script).toContain('  hutao skill, attack:2, charge, attack, charge;')
     // (Arlecchino charges from idle in gcsim too)
     expect(script).toContain('  arlecchino skill, charge;')
-    expect(notes.filter((n) => /Normal Attack right before/.test(n))).toHaveLength(
-      2
-    )
+    expect(
+      notes.filter((n) => /Normal Attack right before/.test(n))
+    ).toHaveLength(2)
   })
 
   it.each([
@@ -203,7 +243,12 @@ describe('rotation to gcsim', () => {
   })
 
   it("Anastasya's Doom names the member it unseals, as kqmsim needs, and reads back", () => {
-    const team = names(['Anastasya', 'Odette', 'Danica', 'Mitya'] as CharacterKey[])
+    const team = names([
+      'Anastasya',
+      'Odette',
+      'Danica',
+      'Mitya',
+    ] as CharacterKey[])
     const { script } = roundTrip(
       'Odette E E -> Anastasya hE N4 Q N5 E N3 E N3 -> Danica Q',
       team
@@ -215,6 +260,41 @@ describe('rotation to gcsim', () => {
     expect(
       rotationToGcsim({ text: 'Anastasya E N3 Q E', members: team }).script
     ).toContain('anastasya skill, attack:3, burst, skill;')
+  })
+
+  it("Mavuika's Flamestrider: a `charge` for each spin and one for the finisher, early dashes", () => {
+    const team = names(['Mavuika'])
+    const line = (script: string) => script.split('\n').at(-2)?.trim()
+    expect(
+      line(roundTrip('Mavuika Q CF D C3F D C2F N1 C5F D N1', team).script)
+    ).toBe(
+      'mavuika burst, charge, charge[final=1], dash[charge_cancel=1], ' +
+        'charge:3, charge[hold=6], charge[final=1], dash[charge_cancel=1], ' +
+        'charge:2, charge[final=1], attack, charge:5, charge[final=1], dash, attack;'
+    )
+    // (spins written one by one go on with each other: this is C3F, then C2)
+    const { script } = rotationToGcsim({
+      text: 'Mavuika Q CA CA CF D C2 D CA D CA',
+      members: team,
+    })
+    expect(line(script)).toBe(
+      'mavuika burst, charge, charge, charge, charge[hold=6], charge[final=1], ' +
+        'dash[charge_cancel=1], charge:2, dash, charge, dash[charge_cancel=1], charge;'
+    )
+    // (on foot gcsim refuses the early dash)
+    expect(
+      line(rotationToGcsim({ text: 'Mavuika E CA D CA', members: team }).script)
+    ).toBe('mavuika skill, charge, dash, charge;')
+  })
+
+  it("Linnea's Million Ton Crush: four Es get the fifth press gcsim waits for", () => {
+    const team = names(['Linnea', 'Zibai'])
+    const lines = (text: string) =>
+      rotationToGcsim({ text, members: team }).script.split('\n')
+    const five = '  linnea skill, skill, skill, skill, skill;'
+    expect(lines('Linnea E E E E -> Zibai E')).toContain(five)
+    expect(lines('Linnea E E E E E -> Zibai E')).toContain(five)
+    expect(lines('Linnea E E E -> Zibai E')).toContain('  linnea skill, skill, skill;')
   })
 
   it("names gcsim knows: a Traveler by the player's gender", () => {

@@ -21,6 +21,8 @@ const ELEMENTS: Partial<Record<CharacterKey, HitElement>> = {
   Diona: 'cryo',
   SangonomiyaKokomi: 'hydro',
   Skirk: 'cryo',
+  Noelle: 'geo',
+  Bennett: 'pyro',
 }
 
 /** Max HP 20000, every sheet node 3000 (a heal restores 15% of Max HP), other totals as given */
@@ -453,5 +455,20 @@ describe('Kokomi', () => {
         (w) => w.start
       )
     ).toEqual([heals[1].t + 1])
+  })
+})
+
+describe('Noelle’s Breastplate', () => {
+  it('heals the party from her Skill’s and Burst’s own hits too (C1: every hit in Sweeping Time)', () => {
+    const sim = play(['Noelle', 'Bennett'], 'Noelle E Q W3', {
+      constellations: { Noelle: 1 },
+      startHp: { Noelle: 0.3, Bennett: 0.3 },
+    })
+    const strikes = sim.hits
+      .filter((h) => h.characterKey === 'Noelle' && h.path[0] === 'burst')
+      .map((h) => h.t)
+    expect(strikes).toHaveLength(2)
+    for (const member of ['Noelle', 'Bennett'] as const)
+      expect(healed(sim, member).map((h) => h.t)).toEqual(strikes)
   })
 })

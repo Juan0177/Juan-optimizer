@@ -1,14 +1,17 @@
+import {
+  type ParticleWatch,
+  particleWatch,
+  watchParticles,
+  watchSkillUse,
+} from '../particleWatch'
 import { defineKit } from '../types'
 
 import {
   GCSIM,
   type NormalHit,
   normalString,
-  type ParticleWatch,
-  particleWatch,
+  renewedBuff,
   templateJump,
-  watchParticles,
-  watchSkillUse,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/jean, main as of 2026-11-10. */
@@ -228,7 +231,7 @@ export const kit = defineKit({
         // C4: enemies in the field have Anemo RES -40%: refreshed by each field tick (every 1 s)
         // for 1.2 s, from just before activation to the last tick's 1.2 s
         if (ctx.constellation('Jean') >= 4)
-          ctx.buff('Jean', ['Jean', 'c4'], 'on', 39, 673)
+          renewedBuff(ctx, 'Jean', ['Jean', 'c4'], 'on', [39, 640], 72, 'enemy')
         return {
           cooldown: { key: 'burst', frames: 1200, delay: 38 },
           frames: 90,

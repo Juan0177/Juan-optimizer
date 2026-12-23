@@ -64,7 +64,7 @@ const setups: Partial<Record<CharacterKey, string[]>> = {
   KujouSara: ['E'],
   LanYan: ['E'],
   Lauma: ['CA N1'],
-  Linnea: ['E'],
+  Linnea: ['E', 'E E E E'],
   Lohen: ['E N4'],
   Lyney: ['Q'],
   Mavuika: ['hE', 'Q'],
@@ -98,7 +98,8 @@ function sourceFor(member: CharacterKey, key: string) {
   if (member === 'Vodyanitsa' && /^(normal|charged|burst)/.test(key))
     return 'gcsim · 346047506'
   if (member === 'Vodyanitsa' && key.startsWith('skill'))
-    return 'Vodyanitsa.ts · 37 / 56 f'
+    return "gcsim's count sheet"
+  if (member === 'Linnea' && !/^charged/.test(key)) return "gcsim's count sheet"
   if (member === 'Danica' && /anchor|battleMaid|cleansingEdict/.test(key))
     return 'Danica.ts · live 7.3'
   if (member === 'Danica') return 'kqmsim · 7bdf45f · live 7.3'
@@ -129,9 +130,11 @@ export function playedProfile(
         : step.characterKey === 'Anastasya' &&
             /@honor|@doom|@c6doom|skillHold/.test(step.trace.key)
           ? 'count'
-          : step.characterKey === 'Vodyanitsa' &&
-              step.frameKey.startsWith('skill')
-            ? 'play'
+          : (step.characterKey === 'Vodyanitsa' &&
+                step.frameKey.startsWith('skill')) ||
+              (step.characterKey === 'Linnea' &&
+                !step.frameKey.startsWith('charged'))
+            ? 'count'
             : undefined,
   }
 }

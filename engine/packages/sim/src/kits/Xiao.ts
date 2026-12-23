@@ -292,7 +292,7 @@ export const kit = defineKit({
   act(ctx, s: XiaoState, action, previous) {
     const inQ = s.inQ
     // Bane of All Evil makes normal, charged and plunging attacks Anemo (the sheet's inBurst)
-    const element = inQ ? 'anemo' : 'physical'
+    const convert = () => (s.inQ ? ({ element: 'anemo' } as const) : undefined)
     switch (action.kind) {
       case 'normal':
         return normalString(
@@ -302,7 +302,8 @@ export const kit = defineKit({
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
-              element,
+              element: 'physical',
+              convert,
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
@@ -313,10 +314,11 @@ export const kit = defineKit({
         ctx.hit(16, {
           path: ['charged', 'dmg1'],
           tag: 'charged',
-          element,
+          element: 'physical',
           applies: true,
           // gcsim: charged attacks share the normal attacks' ICD during Bane of All Evil
           icd: inQ ? 'normal' : 'ExtraAttack',
+          convert,
           label: 'Charged Attack',
         })
         // gcsim: 0.02 s of hitlag (0.04 s in Bane of All Evil) plus the 0.06 s defense halt
@@ -425,7 +427,8 @@ export const kit = defineKit({
         ctx.hit(lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
-          element,
+          element: 'physical',
+          convert,
           applies: true,
           icd: 'none',
           label: high ? 'High Plunge' : 'Low Plunge',
@@ -434,7 +437,8 @@ export const kit = defineKit({
           ctx.hit(lead + p.collision, {
             path: ['plunging', 'dmg'],
             tag: 'plunge',
-            element,
+            element: 'physical',
+            convert,
             icd: 'none',
             label: 'Plunge Collision',
             weight: action.collision,

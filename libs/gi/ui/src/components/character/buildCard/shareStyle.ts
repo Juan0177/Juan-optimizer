@@ -1,3 +1,4 @@
+import { CARD } from './cardTheme' // juanlab: the charts' colours follow the site's theme
 import { hexRgb, loadImage, offscreen } from './renderBuildCard'
 
 /*
@@ -12,6 +13,23 @@ export const RULE = '#e1e5ed'
 export const INK = '#1a2130'
 export const SLATE = '#5b6577'
 export const MIST = 'rgba(26, 33, 48, 0.4)'
+/*
+ * The charts' look (weapons, sets, constellations, investment): neutral graphite and white, the
+ * members' element colours the only hues (juanlab: per site theme, from cardTheme.ts; the Stellar
+ * theme keeps Stellar's exact colours)
+ */
+export const GROUND_TOP = CARD.neutralTopHex
+export const GROUND_BOTTOM = CARD.neutralBottomHex
+export const BAR = CARD.neutralBarHex
+export const BAR_TEXT = CARD.neutralBarTextHex
+export const BAR_UNMET = CARD.neutralUnmetHex
+export const TEXT = CARD.neutralTextHex
+/** The charts' quieter white */
+export const pale = (alpha: number) => `rgba(${CARD.neutral}, ${alpha})`
+export const MUTED = pale(0.62)
+export const HAIRLINE = pale(0.14)
+/** `betaMark` on graphite and on white bars alike */
+export const BETA_GRAY = 'rgba(128, 133, 146, 0.13)'
 /** The pictures' type: Inter (from a CDN, `loadShareFont`), else the system's */
 export const FONT =
   '"Inter", "SF Pro Display", system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
@@ -111,6 +129,30 @@ export function ink(
   const width = ctx.measureText(shown).width
   ;(ctx as { letterSpacing?: string }).letterSpacing = '0px'
   return width
+}
+
+/** A chart's percentage: its whole number large, the rest smaller */
+export function figure(
+  ctx: CanvasRenderingContext2D,
+  ratio: number,
+  digits: number,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  /** juanlab: the language's decimal separator ("," in Italian); absent: "." */
+  decimal = '.'
+) {
+  const [whole, part] = (ratio * 100).toFixed(digits).split('.')
+  const w = ink(ctx, whole, x, y, { size, weight: 750, color })
+  ctx.save()
+  ctx.globalAlpha = 0.72
+  ink(ctx, `${part ? `${decimal}${part}` : ''}%`, x + w + 1, y, {
+    size: Math.round(size * 0.7),
+    weight: 650,
+    color,
+  })
+  ctx.restore()
 }
 
 export function rounded(

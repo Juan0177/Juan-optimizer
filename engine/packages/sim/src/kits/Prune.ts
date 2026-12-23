@@ -8,6 +8,7 @@ import {
   kitFramesInto,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
   withHitlag,
 } from './common'
@@ -22,6 +23,7 @@ const pruneNormals: NormalHit[] = [
     toNormal: 23,
     toCharged: 47,
     toAbil: 19,
+    into: { walk: 43 },
     frames: 47,
   },
   {
@@ -62,8 +64,6 @@ interface PruneState {
 
   /** The convert window is open until this frame */
   recastUntil: number
-  /** Swapped out since the last action */
-  away: boolean
 }
 
 function rally(c: SimContext, s: PruneState) {
@@ -120,7 +120,6 @@ export const kit = defineKit({
     burstEnd: -1,
     c2Stacks: 0,
     recastUntil: -1,
-    away: false,
   }),
   onStart(ctx) {
     ctx.state('Prune', ['Prune', 'timeline'], 'on')
@@ -277,8 +276,6 @@ export const kit = defineKit({
       : undefined
   },
   act(ctx, s: PruneState, action, previous) {
-    const swapped = s.away
-    s.away = false
     switch (action.kind) {
       case 'normal':
         return normalString(
@@ -298,8 +295,8 @@ export const kit = defineKit({
           ctx
         )
       case 'charged': {
-        // the Charged Attack has 10 frames of windup, unless it follows a swap (or starts the rotation)
-        const windup = previous && !swapped ? 10 : 0
+        // the Charged Attack skips 10 frames of windup, unless she was idle or has just swapped in
+        const windup = previous ? 10 : 0
         ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(46 - windup, {
           path: ['charged', 'dmg'],
@@ -308,18 +305,22 @@ export const kit = defineKit({
           applies: true,
           label: 'Charge Attack',
         })
-        return {
-          frames: 116 - windup,
-          framesInto: {
-            normal: 96 - windup,
-            charged: 97 - windup,
-            skill: 97 - windup,
-            burst: 97 - windup,
-            dash: 46 - windup,
-            jump: 46 - windup,
-            swap: 95 - windup,
+        return pausedBy(
+          ctx,
+          {
+            frames: 116 - windup,
+            framesInto: {
+              normal: 96 - windup,
+              charged: 97 - windup,
+              skill: 97 - windup,
+              burst: 97 - windup,
+              dash: 46 - windup,
+              jump: 46 - windup,
+              swap: 95 - windup,
+            },
           },
-        }
+          { hitmarks: [46 - windup], hitlag: [6] }
+        )
       }
       case 'skill': {
         if (ctx.now < s.recastUntil && s.convertEle) {
@@ -390,6 +391,7 @@ export const kit = defineKit({
               swap: 27,
               // gcsim's CanQueueAfter (the swap cancel): where a written wait starts
               wait: 27,
+              walk: 44,
             },
           },
           { hitmarks: [26], hitlag: [2] }
@@ -434,7 +436,14 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 1080 },
           frames: 82,
-          framesInto: { normal: 73, skill: 72, dash: 74, jump: 73, swap: 71 },
+          framesInto: {
+            normal: 73,
+            skill: 72,
+            dash: 74,
+            jump: 73,
+            swap: 71,
+            walk: 73,
+          },
         }
       }
       case 'dash':
@@ -457,9 +466,6 @@ export const kit = defineKit({
       : action.kind === 'burst'
         ? 'burst'
         : undefined,
-  onSwapOut(_ctx, s: PruneState) {
-    s.away = true
-  },
   onHitlag(ctx, s: PruneState, frames) {
     if (ctx.now < s.recastUntil) s.recastUntil += frames
   },

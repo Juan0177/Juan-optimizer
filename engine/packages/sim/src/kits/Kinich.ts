@@ -1,11 +1,14 @@
 import type { SimContext } from '../types'
-import { defineKit } from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
   flatEnergy,
   GCSIM,
+  joined,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
+  triggeredHitlag,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/kinich, main as of 2026-11-10. */
@@ -59,8 +62,8 @@ const LOOP_TO_LOOP = 40
  * earliest cancel, where a written wait starts (gcsim's CanQueueAfter), is the dash
  */
 const loopInto = [
-  { charged: 38, skill: 33, burst: 35, dash: 26, jump: 32, swap: 53 },
-  { charged: 38, skill: 33, burst: 32, dash: 21, jump: 34, swap: 53 },
+  { charged: 38, skill: 33, burst: 35, dash: 26, jump: 32, swap: 53, walk: 50 },
+  { charged: 38, skill: 33, burst: 32, dash: 21, jump: 34, swap: 53, walk: 51 },
 ]
 
 /** Nightsoul Blessing: 610 frames, from 9 frames into the cast; the Skill goes on cooldown then */
@@ -88,8 +91,6 @@ interface KinichState {
   buildFrom: number
   /** A blind spot is up from this frame (undefined: none) */
   blindAt?: number
-  /** The next Loop Shot (0 or 1) */
-  shot: number
   /** C2: the first Scalespiker Cannon of this blessing has its +100% DMG */
   c2FirstUsed: boolean
   /** A1: the enemy is in Desolation (from a Skill hit in the blessing, until it ends) */
@@ -148,8 +149,9 @@ export const kit = defineKit({
     }
   },
   onNightsoulBurst(ctx, s: KinichState) {
-    s.a4Stacks = Math.min(2, (ctx.now < s.a4End ? s.a4Stacks : 0) + 1)
-    s.a4End = ctx.now + 900
+    const own = ctx.characterFrame('Kinich')
+    s.a4Stacks = Math.min(2, (own <= s.a4End ? s.a4Stacks : 0) + 1)
+    s.a4End = own + 900
   },
   onHit(ctx, s: KinichState, hit) {
     const blessed = s.blessingEnd !== undefined && ctx.now < s.blessingEnd
@@ -179,7 +181,6 @@ export const kit = defineKit({
     points: 0,
     pointsAt: 0,
     buildFrom: 0,
-    shot: 0,
     c2FirstUsed: false,
     desolation: false,
     a1Ready: -1,
@@ -213,14 +214,35 @@ export const kit = defineKit({
     const c = ctx.constellation('Kinich')
     switch (action.kind) {
       case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c2: SimContext, n: number) =>
+          normalString(
+            kinichNormals,
+            n,
+            (i, d) =>
+              c2.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                label: `N${i + 1}`,
+              }),
+            c2
+          )
         if (s.blessingEnd !== undefined) {
-          // Loop Shots: each one is a normal attack of the blessing (count = shots)
-          let start = 0
-          let last = s.shot
-          for (let i = 0; i < (action.count ?? 1); i++) {
-            const k = s.shot
-            last = k
+          // Loop Shots: each one is a normal attack of the blessing, as long as it lasts
+          const n = Math.min(
+            count,
+            Math.max(1, Math.ceil((s.blessingEnd - ctx.now) / LOOP_TO_LOOP))
+          )
+          const first = ctx.normalSequence(LOOP_HITMARKS.length, n, true)
+          const shots = Array.from({ length: n }, (_, i) => ({
+            offset: i * LOOP_TO_LOOP,
+            index: (first + i) % LOOP_HITMARKS.length,
+          }))
+          for (const { offset: start, index: k } of shots) {
             const t = ctx.now + start
+            ctx.queueFrom(start)
             settle(s, t)
             if (s.blindAt !== undefined && t >= s.blindAt) {
               s.points = Math.min(POINTS_MAX, s.points + BLIND_POINTS)
@@ -251,32 +273,25 @@ export const kit = defineKit({
                   { hitlag: 'enemy' }
                 )
             }
-            s.shot = 1 - k
-            if (i < (action.count ?? 1) - 1) start += LOOP_TO_LOOP
           }
-          return {
-            frames: start + LOOP_FRAMES,
+          const last = shots[n - 1]
+          const loops = {
+            normalStarts: shots.map(({ offset }) => ({
+              offset,
+              index: SPECIAL_NORMAL,
+              delays: [26, 26] as const,
+            })),
+            frames: last.offset + LOOP_FRAMES,
             framesInto: Object.fromEntries(
               Object.entries({
                 normal: LOOP_TO_LOOP,
-                ...loopInto[last],
-              }).map(([kind, v]) => [kind, start + v])
+                ...loopInto[last.index],
+              }).map(([kind, v]) => [kind, last.offset + v])
             ),
           }
+          return joined(ctx, loops, count - n, plain)
         }
-        return normalString(
-          kinichNormals,
-          action.count ?? 1,
-          (i, d) =>
-            ctx.hit(d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              label: `N${i + 1}`,
-            }),
-          ctx
-        )
+        return plain(ctx, count)
       }
       case 'charged':
         // gcsim: no Charged Attack in the Nightsoul Blessing
@@ -294,10 +309,13 @@ export const kit = defineKit({
             applies: true,
             label: 'Charged Attack',
           })
-        return {
-          frames: 87,
-          framesInto: { dash: 71, jump: 71, swap: 71 },
-        }
+        for (const late of [95, 119])
+          triggeredHitlag(ctx, 'Kinich', late, 1, 'Charged Attack hitlag')
+        return pausedBy(
+          ctx,
+          { frames: 87, framesInto: { dash: 71, jump: 71, swap: 71 } },
+          { hitmarks: [71], hitlag: [1] }
+        )
       case 'plunge':
         // gcsim has no plunge for Kinich (its low_plunge is not implemented): no damage here
         ctx.note('Kinich: plunge is not in gcsim, so no damage is modelled.')
@@ -324,7 +342,8 @@ export const kit = defineKit({
             {
               owner: 'Kinich' as const,
               path: ['Kinich', 'a4Stacks'],
-              value: ctx.now < s.a4End ? `${s.a4Stacks}` : '',
+              value:
+                ctx.characterFrame('Kinich') <= s.a4End ? `${s.a4Stacks}` : '',
             },
             {
               owner: 'Kinich' as const,

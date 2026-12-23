@@ -250,7 +250,8 @@ export const kit = defineKit({
         })
         hitlag(ctx, windup + CA_SPIN_HIT, CA_SPIN_LAG, 'Charged Attack hitlag')
         const finalAt = windup + CA_SPIN_END + CA_FINAL_HIT
-        const frames = windup + CA_SPIN_END + 108
+        const cancel = (f: number) => windup + CA_SPIN_END + f
+        const frames = cancel(108)
         s.caFinalStart = clock + windup + CA_SPIN_END
         s.caEnd = clock + frames
         // (the hit's 23 frames are the action's cost; the rest of the spin when nothing cuts it)
@@ -278,13 +279,14 @@ export const kit = defineKit({
             {
               frames,
               framesInto: {
-                normal: windup + CA_SPIN_END + 106,
+                normal: cancel(106),
                 charged: windup + CA_SPIN_HIT,
-                skill: windup + CA_SPIN_END + 63,
-                burst: windup + CA_SPIN_END + 63,
+                skill: cancel(63),
+                burst: cancel(63),
                 dash: windup + CA_SPIN_HIT,
                 jump: windup + CA_SPIN_HIT,
                 swap: windup + CA_SPIN_HIT,
+                walk: cancel(103),
                 wait: windup + CA_SPIN_HIT,
               },
             },
@@ -356,6 +358,7 @@ export const kit = defineKit({
               burst: 14,
               dash: 11,
               jump: 11,
+              walk: 43,
             },
           },
           { hitmarks: [14], hitlag: [4] }
@@ -366,7 +369,7 @@ export const kit = defineKit({
         // extension needs defeated opponents); the ATK is her DEF at the cast (the game's modifier
         // takes her NONEXTRA DEF on attach, as gcsim's burst does)
         s.burstEnd = ctx.characterFrame('Noelle') + BURST_DUR
-        ctx.infuse('geo', 0, BURST_DUR + 1, 'Noelle')
+        ctx.infuse('geo', 0, BURST_DUR + 1, 'Noelle', 'fixed')
         ctx.buff('Noelle', ['Noelle', 'SweepingTime'], 'on', 0, BURST_DUR + 1, {
           hitlag: 'recipient',
           snapshot: [
@@ -412,6 +415,7 @@ export const kit = defineKit({
               skill: 82,
               dash: 81,
               jump: 81,
+              walk: 90,
             },
           },
           { hitmarks: [24, 65], hitlag: [13, 13] }
@@ -435,15 +439,15 @@ export const kit = defineKit({
     s.caToken++
   },
   onHit(ctx, s: NoelleState, hit) {
+    if (hit.characterKey !== 'Noelle' || hit.path[0].startsWith('_')) return
+    const strike = hit.tag === 'normal' || hit.tag === 'charged'
+    // Breastplate: while it is up, her Normal and Charged Attack hits may heal the party, and so
+    // may her Skill's and Burst's own hits (the game's attack tags, KQM's library). C1: always in
+    // Sweeping Time. The expected heals: the chance accumulated over the hits
     if (
-      hit.characterKey !== 'Noelle' ||
-      (hit.tag !== 'normal' && hit.tag !== 'charged') ||
-      hit.path[0].startsWith('_')
-    )
-      return
-    // Breastplate: while it is up, her normal and charged attack hits may heal the party
-    // (C1: always in Sweeping Time); the expected heals, the chance accumulated over the hits
-    if (ctx.now < s.shieldUntil) {
+      ctx.now < s.shieldUntil &&
+      (strike || hit.path[0] === 'skill' || hit.path[0] === 'burst')
+    ) {
       const level = ctx.calculate('Noelle', ['total', 'skillIndex'])
       const chance =
         ctx.constellation('Noelle') >= 1 && inBurst(ctx, s)
@@ -462,7 +466,7 @@ export const kit = defineKit({
       }
     }
     // A4: every 4 normal or charged hits (one per 0.1 s) cut Breastplate's cooldown by 1 s
-    if (ctx.now < s.a4Ready) return
+    if (!strike || ctx.now < s.a4Ready) return
     s.a4Ready = ctx.now + 6
     if (++s.a4Count < 4) return
     s.a4Count = 0

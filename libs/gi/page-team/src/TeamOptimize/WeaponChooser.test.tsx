@@ -139,7 +139,11 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ),
 }))
 
-afterEach(cleanup)
+afterEach(async () => {
+  cleanup()
+  // (the dialog saves a frame after it closes: wait, or that save may run once jsdom is gone)
+  await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+})
 
 const theme = createTheme({ palette: { mode: 'dark' } })
 

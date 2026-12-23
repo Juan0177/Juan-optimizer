@@ -1,10 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
   normalString,
   shieldMarker,
+  triggeredHitlag,
   withHitlag,
 } from './common'
 
@@ -95,24 +97,9 @@ function c2Status(ctx: SimContext, s: CandaceState) {
   })
 }
 
-/**
- * Hitlag on Candace: gcsim applies an attack's pause to its attacker only while that attacker is
- * on the field (player.ApplyHitlag). `pause` is the halt plus the 3.6-frame defense halt, rounded up.
- */
-function hitlag(ctx: SimContext, delay: number, pause: number, label: string) {
-  ctx.at(delay, (c) => {
-    if (c.onField !== 'Candace') return
-    c.hit(0, {
-      characterKey: 'Candace',
-      path: ['_marker', 'hitlag'],
-      tag: 'other',
-      element: 'physical',
-      animationPause: pause,
-      extendsAction: true,
-      label,
-    })
-  })
-}
+/** `pause`: the halt plus the 3.6-frame defense halt, rounded up */
+const hitlag = (ctx: SimContext, delay: number, pause: number, label: string) =>
+  triggeredHitlag(ctx, 'Candace', delay, pause, label)
 
 /** A swap while the burst is up: one wave, 1 frame later (up to 3 per burst) */
 function swapWave(ctx: SimContext, s: CandaceState) {
@@ -155,6 +142,7 @@ export const kit = defineKit({
           (i, d, j) =>
             ctx.hit(d, {
               path: ['normal', `${candaceNodes[i][j]}`],
+              ...(i === 1 && { blunt: true, poiseDamage: 60 }),
               tag: 'normal',
               element: 'physical',
               applies: true,
@@ -174,6 +162,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 25)
         return {
           frames: 53,
           framesInto: { skill: 52, burst: 52, dash: 29, jump: 28, swap: 51 },
@@ -187,6 +176,8 @@ export const kit = defineKit({
         if (!action.hold) {
           ctx.hit(16, {
             path: ['skill', 'basicDmg'],
+            blunt: true,
+            poiseDamage: 150,
             tag: 'skill',
             element: 'hydro',
             applies: true,
@@ -215,6 +206,8 @@ export const kit = defineKit({
         }
         ctx.hit(91, {
           path: ['skill', 'chargedDmg'],
+          blunt: true,
+          poiseDamage: 300,
           tag: 'skill',
           element: 'hydro',
           applies: true,

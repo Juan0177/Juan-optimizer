@@ -180,6 +180,8 @@ function radianceHit(
         : `${base}Dmg`
   ctx.hit(0, {
     path: [group, node],
+    blunt: true,
+    poiseDamage: group === 'burst' ? (radiance ? 100 : 70) : radiance ? 45 : 30,
     tag:
       radiance === 'conduct'
         ? 'directStellarConduct'
@@ -263,8 +265,7 @@ function playAction(
           swappedIn ||
           idle ||
           !previous ||
-          previous.kind === 'dash' ||
-          previous.kind === 'jump'
+          ['wait', 'dash', 'jump'].includes(previous.kind)
             ? 25
             : 0
         const first = odWindup + 18
@@ -312,13 +313,12 @@ function playAction(
             ? `Sandrone: a charge fires ${maxBeams(c >= 1)} beams at most${c >= 1 ? '' : ' before C1'} ("${action.text}" fired ${channel.beams.length}).`
             : `Sandrone: "${action.text}" fired ${channel.beams.length} of ${action.beams} beams: Fagio's Decoding Power was too high for more.`
         )
-      // Windup 25f from idle (the start, a dash, a jump or a swap); otherwise in the endlag
+      // Windup 25f from idle (the start, a walk, a dash, a jump or a swap); otherwise in the endlag
       const windup =
         swappedIn ||
         idle ||
         !previous ||
-        previous.kind === 'dash' ||
-        previous.kind === 'jump'
+        ['wait', 'dash', 'jump'].includes(previous.kind)
           ? 25
           : 0
       ctx.frameTrace?.windups.push({ at: 0, frames: windup })
@@ -426,7 +426,7 @@ function playAction(
           tag: 'skill',
           element: 'cryo',
           applies: true,
-          icd: 'none',
+          icd: 'skill',
           label: 'Prism Shot',
         })
         c2.at(10, (c3) => {
@@ -450,7 +450,7 @@ function playAction(
             element: 'cryo',
             applies: !radiance,
             durability: radiance ? 0 : 25,
-            icd: 'none',
+            icd: radiance ? 'none' : 'skill',
             label: radiance
               ? `Prism Shot (Stellar-${radiance === 'conduct' ? 'Conduct' : 'Swirl'})`
               : 'Prism Shot (2nd)',
@@ -523,6 +523,7 @@ function playAction(
           dash: 103,
           jump: 103,
           swap: 102,
+          walk: 105,
         },
       }
     }

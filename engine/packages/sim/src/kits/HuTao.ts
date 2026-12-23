@@ -3,6 +3,7 @@ import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
   airbornePlunge,
+  enemyHitlag,
   GCSIM,
   hitParticles,
   type NormalHit,
@@ -226,7 +227,8 @@ function a4State(c: SimContext, s: HuTaoState, ratio: number) {
   if (!betaKits) return c.state('HuTao', A4_PATH, ratio <= 0.5 ? 'on' : '')
   const low = ratio < 0.5
   c.state('HuTao', A4_PATH, low ? 'on' : '')
-  if (s.a4Low && !low) c.buff('HuTao', A4_PATH, 'on', 0, 8 * 60)
+  if (s.a4Low && !low)
+    c.buff('HuTao', A4_PATH, 'on', 0, 8 * 60, { hitlag: 'recipient' })
   s.a4Low = low
   c.state('HuTao', A4_MID_PATH, !low && ratio <= 0.75 ? 'on' : '')
 }
@@ -245,20 +247,6 @@ function c6(c: SimContext, s: HuTaoState) {
 const a1Papilio = (c: SimContext, on: boolean) => {
   if (betaKits) c.state('HuTao', A1_PAPILIO_PATH, on ? 'on' : '')
 }
-
-/**
- * gcsim's charged attacks are deployable: no hitlag for her, but the enemy freezes for the defense
- * halt (3.6 frames, so 4)
- */
-const chargedEnemyHitlag = (ctx: SimContext, delay: number) =>
-  ctx.hit(delay, {
-    path: ['_marker', 'hitlag'],
-    tag: 'other',
-    element: 'physical',
-    animationPause: 0,
-    enemyAnimationPause: 4,
-    label: 'Enemy hitlag (deployable)',
-  })
 
 /**
  * Blood Blossom is applied (its ticks restart if it was off). (gcsim: an enemy status refreshed to
@@ -305,7 +293,9 @@ function endStance(c: SimContext, s: HuTaoState, end: number) {
   s.umbra = 0
   if (s.a1Owed) {
     s.a1Owed = false
-    c.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES)
+    c.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES, {
+      hitlag: 'recipient',
+    })
   }
 }
 
@@ -438,7 +428,7 @@ export const kit = defineKit({
     const accord = partyHasAccord(ctx.members)
     switch (action.kind) {
       case 'normal': {
-        const count = Math.min(action.count ?? 1, normals.length)
+        const count = action.count ?? 1
         // C1 Accord: a stack per Normal Attack in the stance, until its 3rd charged attack
         if (accord && cons >= 1 && stanceNow && s.umbraCharged < UMBRA_CHARGED)
           s.umbra = Math.min(UMBRA_MAX, s.umbra + count)
@@ -511,12 +501,17 @@ export const kit = defineKit({
             },
             0
           )
-          chargedEnemyHitlag(ctx, 3)
+          enemyHitlag(ctx, 3)
           ctx.at(3, (c2) => applyBB(c2, s))
           const cancels = ppChargeCancels(last)
           return {
             frames: PP_CHARGE_FRAMES,
-            framesInto: { burst: 33, dash: cancels.dash, jump: cancels.jump },
+            framesInto: {
+              burst: 33,
+              dash: cancels.dash,
+              jump: cancels.jump,
+              wait: 1,
+            },
           }
         }
         hitAt(ctx, s, 19, {
@@ -528,10 +523,18 @@ export const kit = defineKit({
           label: 'Charged Attack',
           ...umbra,
         })
-        chargedEnemyHitlag(ctx, 19)
+        enemyHitlag(ctx, 19)
+        // (gcsim's count sheet; its kit has a Skill at 60, a Dash and a Jump at the hit)
         return {
           frames: 62,
-          framesInto: { normal: 57, skill: 60, dash: 19, jump: 19 },
+          framesInto: {
+            normal: 57,
+            skill: 53,
+            burst: 54,
+            dash: 26,
+            jump: 24,
+            wait: 19,
+          },
         }
       }
       case 'plunge': {
@@ -547,13 +550,14 @@ export const kit = defineKit({
             ? airbornePlunge('polearm', 'high') -
               airbornePlunge('polearm', 'low')
             : 0
-        const element = stanceNow ? 'pyro' : 'physical'
+        const elementAt = (delay: number) =>
+          inStance(s, ctx.now + delay) ? 'pyro' : 'physical'
         const mode = stanceNow ? ' (Paramita Papilio)' : ''
         if (action.collision)
           hitAt(ctx, s, lead + p.collision, {
             path: ['plunging', 'dmg'],
             tag: 'plunge',
-            element,
+            element: elementAt(lead + p.collision),
             icd: 'none',
             label: `Plunge Collision${mode}`,
             weight: action.collision,
@@ -561,7 +565,7 @@ export const kit = defineKit({
         hitAt(ctx, s, lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],
           tag: 'plunge',
-          element,
+          element: elementAt(lead + p.hitmark),
           applies: true,
           icd: 'none',
           label: `${high ? 'High' : 'Low'} Plunge${mode}`,
@@ -732,7 +736,9 @@ export const kit = defineKit({
     s.umbra = 0
     if (s.a1Owed) {
       s.a1Owed = false
-      ctx.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES)
+      ctx.buff('HuTao', ['HuTao', 'FlutterBy'], 'on', 0, A1_FRAMES, {
+        hitlag: 'recipient',
+      })
     }
   },
 })

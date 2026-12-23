@@ -1,6 +1,7 @@
 import { defineKit } from '../types'
 import {
   critChance,
+  enemyHitlag,
   flatEnergy,
   GCSIM,
   layered,
@@ -125,9 +126,11 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 22)
         return {
           frames: 69,
-          framesInto: { dash: 22, jump: 22, swap: 66 },
+          // (gcsim's count sheet; its kit has a Dash and a Jump at the hit)
+          framesInto: { dash: 39, jump: 25, swap: 66, wait: 22 },
         }
       case 'skill': {
         ctx.hit(24, {

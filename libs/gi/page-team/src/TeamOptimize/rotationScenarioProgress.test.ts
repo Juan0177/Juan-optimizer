@@ -1,10 +1,11 @@
+import type { KqmStep } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptStep } from '@genshin-optimizer/engine/optimizers/team'
 import {
   createLiveProgress,
   initStatus,
 } from '@genshin-optimizer/engine/optimizers/team'
 import { describe, expect, it } from 'vitest'
-import { teamLiveStep } from './rotationScenarioRun'
+import { kqmLiveStep, teamLiveStep } from './rotationScenarioRun'
 
 const names = [
   { characterKey: 'Varesa' as const, name: 'Varesa' },
@@ -62,5 +63,32 @@ describe('teamLiveStep', () => {
     expect(shown).toEqual([...shown].sort((a, b) => a - b))
     expect(shown[0]).toBeGreaterThan(0)
     expect(shown.at(-1)).toBeLessThanOrEqual(0.97)
+  })
+})
+
+describe('kqmLiveStep', () => {
+  it('says the same of a KQM run, with the gear it is at', () => {
+    const run: KqmStep = {
+      stage: 'find',
+      characterKey: 'Varesa',
+      progress: 0.3,
+      covers: 0.1,
+      tried: 0,
+    }
+    const detail = (extra: Partial<KqmStep>) =>
+      kqmLiveStep(names, { ...run, ...extra }).detail
+    expect(detail({})).toBe('Finding builds · Varesa')
+    expect(detail({ count: { of: 'weapons', done: 2, total: 45 } })).toBe(
+      'Finding builds · Varesa · weapon 3/45'
+    )
+    expect(
+      detail({
+        stage: 'rank',
+        characterKey: undefined,
+        count: { of: 'options', done: 120, total: 373 },
+      })
+    ).toBe('Ranking gear · options 120/373')
+    expect(kqmLiveStep(names, run).fraction).toBe(0.3)
+    expect(kqmLiveStep(names, { ...run, progress: 1 }).fraction).toBeLessThan(1)
   })
 })

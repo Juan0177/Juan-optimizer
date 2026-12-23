@@ -52,16 +52,17 @@ describe('kit meters on the timeline', () => {
       resources: undefined,
     })
   })
-  it("Zibai's Phase Shift Radiance: 1 at the mode's entry, +1 every 6 frames, +5 a Normal Attack hit; the mode as a band", () => {
+  it("Zibai's Phase Shift Radiance: +5 every 30 frames of her clock and +5 a Normal Attack hit; the mode as a band", () => {
     const sim = run(['Zibai', 'Columbina'], 'Zibai E N3 N3 N3 N3 E N3 W1')
     const radiance = meter(sim, 'Zibai', 'Phase Shift Radiance')
-    expect(at(radiance, 17)).toBe(0)
-    expect(at(radiance, 18)).toBe(1)
-    expect(at(radiance, 30)).toBe(3)
     const firstHit = sim.hits.find(
       (h) => h.characterKey === 'Zibai' && h.path[1] === 'shift1Dmg'
     )!
-    expect(at(radiance, firstHit.t)).toBe(at(radiance, firstHit.t - 1)! + 5)
+    expect(at(radiance, firstHit.t - 1)).toBe(0)
+    expect(at(radiance, firstHit.t)).toBe(5)
+    // the mode starts at 18; N1's hit pauses her 5 frames
+    expect(at(radiance, 18 + 30 + 5 - 1)).toBe(5)
+    expect(at(radiance, 18 + 30 + 5)).toBe(10)
     expect(radiance.every((w) => w.max === 100 && w.value <= 100)).toBe(true)
     const mode = meter(sim, 'Zibai', 'Lunar Phase Shift').filter(
       (w) => w.value === 1

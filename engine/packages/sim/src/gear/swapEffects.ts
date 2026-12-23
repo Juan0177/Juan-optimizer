@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext } from '../types'
 import type { GearState } from './gearState'
+import { nighttimeLook, nighttimeShard } from './nighttimeWhispers'
 
 /** The member on the field changes */
 export function swapEffects(
@@ -17,11 +18,18 @@ export function swapEffects(
   g.settleSparks(to, t)
   g.live.active = to
   g.fieldLog.push([t, to])
-  if (ctx && g.autoShards) g.pickUp(ctx)
+  if (ctx && g.autoShards) {
+    g.pickUp(ctx)
+    nighttimeShard(g, to, t)
+  }
+  if (ctx) nighttimeLook(g, ctx, to)
   // Thrilling Tales of Dragon Slayers: the wielder's swap-out gives the incoming member
-  // its ATK for 10 s. The 20 s cooldown runs on the holder's clock (gcsim).
+  // its ATK for 10 s. The 20 s cooldown runs on the holder's clock; it arms the next one as the
+  // holder takes the field, or 1 s after its end while they stay on it (the game file's handler)
   const ttds = g.triedGear(from, 'ThrillingTalesOfDragonSlayers')
-  if (ctx && ttds && g.ready(`ttds.${from}`, ctx.characterFrame(from), 1200))
+  if (ctx && g.triedGear(to, 'ThrillingTalesOfDragonSlayers'))
+    g.rearm(`ttds.${to}`, ctx.characterFrame(to), 60)
+  if (ctx && ttds && g.ready(`ttds.${from}`, ctx.characterFrame(from), 1261))
     ctx.buff(
       from,
       ['ThrillingTalesOfDragonSlayers', 'Heritage'],

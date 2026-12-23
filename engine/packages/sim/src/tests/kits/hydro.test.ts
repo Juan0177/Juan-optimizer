@@ -91,7 +91,8 @@ describe('Tartaglia', () => {
 
   describe('Tartaglia kit', () => {
     it('casts his walking Skill after a walk (WK), his standing one after a wait', () => {
-      const walk = playOnce('Tartaglia WK E N1 W1', ['Tartaglia'])
+      const walk = playOnce('Tartaglia WK4f E N1 W1', ['Tartaglia'])
+      const step = playOnce('Tartaglia WK E N1 W1', ['Tartaglia'])
       const wait = playOnce('Tartaglia W1f E N1 W1', ['Tartaglia'])
       const tide = (sim: ReturnType<typeof simulateRotation>) =>
         sim.hits.find((h) => h.label === 'Foul Legacy: Raging Tide')!.t -
@@ -100,12 +101,16 @@ describe('Tartaglia', () => {
       expect([tide(walk), startOf(walk, 'N1') - startOf(walk, 'E')]).toEqual([
         3, 5,
       ])
+      // (his walk takes 4 frames at least before it: 3 more after a 1-frame one)
+      expect([tide(step), startOf(step, 'N1') - startOf(step, 'E')]).toEqual([
+        6, 8,
+      ])
       expect([tide(wait), startOf(wait, 'N1') - startOf(wait, 'E')]).toEqual([
         16, 19,
       ])
     })
     it('leaves the Melee Stance with the walking frames after a walk', () => {
-      const sim = playOnce('Tartaglia E N1 WK E N1 W1', ['Tartaglia'])
+      const sim = playOnce('Tartaglia E N1 WK4f E N1 W1', ['Tartaglia'])
       expect(startOf(sim, 'N1', 1) - startOf(sim, 'E', 1)).toBe(5)
     })
   })
@@ -163,15 +168,20 @@ describe('Vodyanitsa frames (gcsim normals, charged attack and Burst)', () => {
     expect(hitTimes('Vodyanitsa Q N1 W2', 'normal.0')).toEqual([126])
   })
 
-  it('keeps the Skill as the real runs show it (hit at 37, swap at 56)', () => {
-    const sim = play('Vodyanitsa E -> Bennett N1', ['Vodyanitsa', 'Bennett'])
-    expect(
-      sim.hits
-        .filter((h) => h.path.join('.') === 'skill.skillDmg')
-        .map((h) => h.t)
-    ).toEqual([37])
+  it('takes the Skill from gcsim’s count sheet: hit, Horns, ten heals, swap', () => {
+    const sim = play('Vodyanitsa E -> Bennett N1 W18', [
+      'Vodyanitsa',
+      'Bennett',
+    ])
+    const at = (path: string) =>
+      sim.hits.filter((h) => h.path.join('.') === path).map((h) => h.t)
+    expect(at('skill.skillDmg')).toEqual([34])
+    expect(at('skill.hornDmg')).toEqual([224, 400, 576, 752, 928])
+    expect(at('_heal.skill.songHeal')).toEqual(
+      Array.from({ length: 10 }, (_, i) => 139 + 88 * i)
+    )
     expect(sim.actions.find((a) => a.text === 'N1')?.start).toBe(
-      56 + DEFAULT_SWAP_FRAMES
+      57 + DEFAULT_SWAP_FRAMES
     )
   })
 })

@@ -13,6 +13,18 @@ const seq = (sim: ReturnType<typeof play>, who?: CharacterKey) =>
   sim.actions.filter((a) => !who || a.characterKey === who).map((a) => a.text)
 
 describe('gcsim fields', () => {
+  it("counts a stance's own string where gcsim does (Cyno's Burst, Clorinde's Skill)", () => {
+    const strings = (text: string, who: CharacterKey) =>
+      play(text, [who]).actions.map((a) => a.text)
+    // (N2 before it: his ordinary string is at its 3rd hit, his Burst's own at its 1st)
+    const next = (who: CharacterKey, lead: string) =>
+      strings(
+        `${who} N2 ${lead} N1 -> {if .${who.toLowerCase()}.normal == 2: ${who} D | ${who} J}`,
+        who
+      ).at(-1)
+    expect(next('Cyno', 'Q')).toBe('D')
+    expect(next('Clorinde', 'E')).toBe('D')
+  })
   it('".x.normal": the next hit of the string, 1 again after its last (Razor\'s 4)', () => {
     const after3 = play(
       'Razor N3 -> {if .razor.normal > 3: Razor E | Razor N1}',

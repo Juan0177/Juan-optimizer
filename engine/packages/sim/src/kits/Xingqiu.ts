@@ -4,13 +4,15 @@ import {
   flatEnergy,
   GCSIM,
   type NormalHit,
-  type NormalWatcher,
-  newNormalWatcher,
   normalString,
   templateJump,
-  watchAction,
   withHitlag,
 } from './common'
+import {
+  type NormalWatcher,
+  newNormalWatcher,
+  watchAction,
+} from './normalWatcher'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xingqiu, main as of 2026-11-10. */
 
@@ -149,7 +151,7 @@ export const kit = defineKit({
   onPartyAction(
     ctx,
     s: XingqiuState,
-    actor,
+    _actor,
     action,
     frames,
     normalStarts,
@@ -161,7 +163,7 @@ export const kit = defineKit({
       action,
       frames,
       {
-        delay: ctx.normalAnimationDelay(actor, 'xingqiu'),
+        delay: 'xingqiu',
         clock: 'Xingqiu',
         active: (c) => c.characterFrame('Xingqiu') < s.burstEnd,
         fire: (c) => summonWave(c, s),

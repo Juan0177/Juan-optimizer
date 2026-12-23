@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
   turretParticles,
   turretReady,
@@ -300,13 +301,23 @@ export const kit = defineKit({
           tag: 'charged',
           element: covered ? 'dendro' : 'physical',
           applies: true,
-          icd: 'ExtraAttack',
+          icd: 'none',
           label: 'Charged Attack',
         })
-        return {
-          frames: 50,
-          framesInto: { normal: 39, skill: 42, burst: 39, swap: 47 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 50,
+            framesInto: {
+              normal: 39,
+              skill: 42,
+              burst: 39,
+              swap: 47,
+              wait: 26,
+            },
+          },
+          { hitmarks: [26], hitlag: [9] }
+        )
       }
       case 'skill': {
         // Fragrance Extraction: the summon's hit
@@ -400,7 +411,7 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 810 },
           frames: 111,
-          framesInto: { normal: 108, dash: 97, jump: 98, swap: 105 },
+          framesInto: { normal: 108, dash: 97, jump: 98, swap: 105, walk: 96 },
         }
       }
       case 'plunge':

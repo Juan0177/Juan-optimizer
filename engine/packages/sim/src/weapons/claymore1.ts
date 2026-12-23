@@ -128,8 +128,8 @@ export const claymore1: WeaponModule[] = [
       onHit(ctx, hit) {
         const [kind, reaction] = hit.path
         if (
-          !(kind === '_reaction' && reaction === 'burning') &&
-          !(kind === 'reaction' && reaction === 'burgeon')
+          kind !== '_reaction' ||
+          (reaction !== 'burning' && reaction !== 'burgeon')
         )
           return
         for (const k of members)
@@ -340,11 +340,9 @@ export const claymore1: WeaponModule[] = [
         onHit(ctx, hit) {
           const [kind, reaction = ''] = hit.path
           const reacted =
-            (kind === '_reaction' &&
-              reaction !== 'moondrift' &&
-              reaction !== 'moondriftHarmony') ||
-            (kind === 'reaction' &&
-              (reaction === 'hyperbloom' || reaction === 'burgeon'))
+            kind === '_reaction' &&
+            reaction !== 'moondrift' &&
+            reaction !== 'moondriftHarmony'
           if (reacted && holds(hit.characterKey))
             selfBuff(ctx, hit.characterKey, path, 720)
         },

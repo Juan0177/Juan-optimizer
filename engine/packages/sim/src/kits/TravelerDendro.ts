@@ -1,7 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimContext } from '../types'
+import type { HitElement, SimContext } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, type NormalHit, normalString } from './common'
+import {
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  onGadgetTouched,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/traveler/dendro/lumine (Lumine's female frames), main as of 2026-11-10. */
 
@@ -108,6 +114,55 @@ function closeLamp(ctx: SimContext, s: TravelerState, lamp: Lamp) {
   ctx.state('TravelerDendro', ['TravelerDendro', 'a1Stacks'], '')
   ctx.state('TravelerDendro', ['TravelerDendro', 'c6BurstEffect'], '')
   ctx.state('TravelerDendro', ['TravelerDendro', 'c6BurstEle'], '')
+}
+
+/** Elements that transfigure the Lamp (Cryo leaves its Dendro as it is) */
+const TRANSFIGURES: HitElement[] = ['hydro', 'pyro', 'electro']
+
+function transfigure(
+  ctx: SimContext,
+  s: TravelerState,
+  lamp: Lamp,
+  element: HitElement,
+  by: CharacterKey
+) {
+  lamp.transfig = element as Lamp['transfig']
+  // (the Lamp holds a Dendro aura: Hydro blooms on it)
+  if (lamp.transfig === 'hydro') ctx.bloomObject(by)
+  if (ctx.constellation('TravelerDendro') >= 4) {
+    lamp.stacks = Math.min(10, lamp.stacks + 5)
+    ctx.state(
+      'TravelerDendro',
+      ['TravelerDendro', 'a1Stacks'],
+      `${lamp.stacks}`
+    )
+  }
+  ctx.state('TravelerDendro', ['TravelerDendro', 'c6BurstEle'], element)
+  if (lamp.transfig === 'pyro') {
+    lamp.end = ctx.now + 60
+    ctx.at(60, (c) => {
+      if (s.lamp !== lamp) return
+      c.hit(0, {
+        path: ['burst', 'explosionDmg'],
+        tag: 'burst',
+        element: 'dendro',
+        applies: true,
+        durability: 50,
+        icd: 'none',
+        label: 'Lea Lotus Lamp (Explosion)',
+        statSnapshots: lampSnapshot(lamp),
+      })
+      closeLamp(c, s, lamp)
+    })
+    return
+  }
+  const interval = lamp.transfig === 'electro' ? 54 : 90
+  const tick = (c: SimContext) => {
+    if (s.lamp !== lamp || c.now >= lamp.end) return
+    lampHit(c, lamp)
+    c.at(interval, tick)
+  }
+  ctx.at(15, tick)
 }
 
 export const kit = defineKit({
@@ -282,56 +337,9 @@ export const kit = defineKit({
       s.blades = Math.min(3, s.blades + 1)
     }
     s.lastDew = dew
-    const lamp = s.lamp
-    if (
-      !lamp ||
-      lamp.transfig ||
-      ctx.now >= lamp.end ||
-      !hit.applies ||
-      (hit.durability ?? 25) <= 0 ||
-      !['hydro', 'pyro', 'electro'].includes(hit.element) ||
-      hit.path[0].startsWith('_')
-    )
-      return
-    // The single-target model assumes these attacks also reach the nearby lamp.
-    lamp.transfig = hit.element as Lamp['transfig']
-    if (ctx.constellation('TravelerDendro') >= 4) {
-      lamp.stacks = Math.min(10, lamp.stacks + 5)
-      ctx.state(
-        'TravelerDendro',
-        ['TravelerDendro', 'a1Stacks'],
-        `${lamp.stacks}`
-      )
-    }
-    ctx.state(
-      'TravelerDendro',
-      ['TravelerDendro', 'c6BurstEle'],
-      lamp.transfig!
-    )
-    if (lamp.transfig === 'pyro') {
-      lamp.end = ctx.now + 60
-      ctx.at(60, (c) => {
-        if (s.lamp !== lamp) return
-        c.hit(0, {
-          path: ['burst', 'explosionDmg'],
-          tag: 'burst',
-          element: 'dendro',
-          applies: true,
-          durability: 50,
-          icd: 'none',
-          label: 'Lea Lotus Lamp (Explosion)',
-          statSnapshots: lampSnapshot(lamp),
-        })
-        closeLamp(c, s, lamp)
-      })
-    } else {
-      const interval = lamp.transfig === 'electro' ? 54 : 90
-      const tick = (c: SimContext) => {
-        if (s.lamp !== lamp || c.now >= lamp.end) return
-        lampHit(c, lamp)
-        c.at(interval, tick)
-      }
-      ctx.at(15, tick)
-    }
+    onGadgetTouched(ctx, hit, TRANSFIGURES, (c, element) => {
+      if (s.lamp && !s.lamp.transfig && c.now < s.lamp.end)
+        transfigure(c, s, s.lamp, element, hit.characterKey)
+    })
   },
 })

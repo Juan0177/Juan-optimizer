@@ -1,6 +1,12 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
-import { KQMSIM, type NormalHit, normalString, withHitlag } from './common'
+import {
+  KQMSIM,
+  ledString,
+  type NormalHit,
+  normalString,
+  pausedBy,
+} from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM, internal/characters/vesna. */
 const normals: NormalHit[] = [
@@ -75,20 +81,6 @@ interface State {
   c6End: number
   /** Armed for Action has not ended (its last Lv. 3, its duration or leaving the field ends it) */
   inMode: boolean
-}
-/** The same context with every scheduled event `offset` frames later (a string after a lead-in). */
-function shifted(c: SimContext, offset: number): SimContext {
-  return new Proxy(c, {
-    get(target, prop) {
-      if (prop === 'hit')
-        return (d: number, h: Parameters<SimContext['hit']>[1]) =>
-          target.hit(d + offset, h)
-      if (prop === 'at')
-        return (d: number, fn: (x: SimContext) => void) =>
-          target.at(d + offset, fn)
-      return Reflect.get(target, prop)
-    },
-  })
 }
 const active = (c: SimContext, s: State) => c.now < s.end
 /**
@@ -225,7 +217,7 @@ function transpose(c: SimContext, s: State): ActionResult {
     tag: 'skill',
     element: 'anemo',
     applies: true,
-    icd: 'skill',
+    icd: 'transpose',
     icdGroup: 'VesnaSkill',
     label: 'Windborne Sword: Transpose (C6)',
   })
@@ -234,7 +226,7 @@ function transpose(c: SimContext, s: State): ActionResult {
     tag: stellar ? 'directStellarSwirl' : 'skill',
     element: 'anemo',
     applies: !stellar,
-    icd: 'skill',
+    icd: 'transpose',
     icdGroup: 'VesnaSkill',
     label: `Windborne Sword: Transpose Spirit Blade (C6)${stellar ? ' (Stellar Swirl)' : ''}`,
     states: [
@@ -467,65 +459,51 @@ export const kit = defineKit({
       case 'normal': {
         // C6: the first press within the window is Transpose; the rest of the string follows it.
         const lead = transposeReady(c, s) ? transpose(c, s) : undefined
-        const count = (action.count ?? 1) - (lead ? 1 : 0)
-        if (lead && count <= 0) return lead
-        const sc = lead ? shifted(c, lead.frames) : c
         const armed = active(c, s)
         const queued = new Set<number>()
-        const result = normalString(
-          normals,
-          count,
-          (i, delay, j) => {
-            sc.hit(delay, {
-              path: ['normal', String(i)],
-              tag: 'normal',
-              element: armed ? 'anemo' : 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `Normal ${i + 1}`,
-              states: [
-                {
-                  owner: 'Vesna',
-                  path: ['Vesna', 'skillArmed'],
-                  value: armed ? 'on' : '',
-                },
-                ...(armed
-                  ? [
-                      {
-                        owner: 'Vesna' as const,
-                        path: ['Vesna', '_swordEssence'],
-                        value: String(essencePoints[i]),
-                      },
-                    ]
-                  : []),
-              ],
-            })
-            // (Wind Pinions only in Armed for Action: dump _ABILITY_Vesna_MagicSword_Enabled)
-            if (j === 0 && armed) {
-              const start = delay - normals[i].hitmarks[0]
-              if (!queued.has(start)) {
-                queued.add(start)
-                pinion(sc, start + 30)
+        const string = (sc: SimContext, count: number) =>
+          normalString(
+            normals,
+            count,
+            (i, delay, j) => {
+              sc.hit(delay, {
+                path: ['normal', String(i)],
+                tag: 'normal',
+                element: armed ? 'anemo' : 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `Normal ${i + 1}`,
+                states: [
+                  {
+                    owner: 'Vesna',
+                    path: ['Vesna', 'skillArmed'],
+                    value: armed ? 'on' : '',
+                  },
+                  ...(armed
+                    ? [
+                        {
+                          owner: 'Vesna' as const,
+                          path: ['Vesna', '_swordEssence'],
+                          value: String(essencePoints[i]),
+                        },
+                      ]
+                    : []),
+                ],
+              })
+              // (Wind Pinions only in Armed for Action: dump _ABILITY_Vesna_MagicSword_Enabled)
+              if (j === 0 && armed) {
+                const start = delay - normals[i].hitmarks[0]
+                if (!queued.has(start)) {
+                  queued.add(start)
+                  pinion(sc, start + 30)
+                }
               }
-            }
-          },
-          sc
-        )
-        if (!lead) return result
-        return {
-          ...result,
-          frames: lead.frames + result.frames,
-          normalStarts: result.normalStarts?.map((n) => ({
-            ...n,
-            offset: n.offset + lead.frames,
-          })),
-          framesInto: Object.fromEntries(
-            Object.entries(result.framesInto ?? {}).map(([k, v]) => [
-              k,
-              lead.frames + (v as number),
-            ])
-          ),
-        }
+            },
+            sc
+          )
+        return lead
+          ? ledString(c, lead, action.count ?? 1, string)
+          : string(c, action.count ?? 1)
       }
       case 'charged': {
         const armed = active(c, s)
@@ -554,14 +532,8 @@ export const kit = defineKit({
           ],
         })
         if (armed) pinion(c, 30)
-        c.hit(31, {
-          path: ['_marker', 'hitlag'],
-          tag: 'other',
-          element: 'physical',
-          animationPause: 6,
-          label: 'Melee hitlag',
-        })
-        return withHitlag(
+        return pausedBy(
+          c,
           {
             frames: 59,
             framesInto: {
@@ -574,7 +546,7 @@ export const kit = defineKit({
               wait: 31,
             },
           },
-          { hitmarks: [31], hitlag: [6], worldTimeHits: true }
+          { hitmarks: [31], hitlag: [2] }
         )
       }
       case 'burst':
@@ -593,6 +565,7 @@ export const kit = defineKit({
             dash: 126,
             swap: 126,
             wait: 112,
+            walk: 112,
           },
           cooldown: { key: 'burst', frames: 900 },
         }

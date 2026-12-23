@@ -4,6 +4,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
   turretParticles,
   turretReady,
@@ -53,7 +54,7 @@ interface KukiState {
   ringSrc: number
   ringStart: number
   ringEnd: number
-  /** C4 Thundergrass Mark's ICD (5 s) */
+  /** C4 Thundergrass Mark's ICD (5 s, on her clock) */
   c4Until: number
   /** C6's ICD (60 s) */
   c6Until: number
@@ -133,15 +134,21 @@ export const kit = defineKit({
           icd: 'normal',
           label: 'Charged Attack (2)',
         })
-        return {
-          frames: 35,
-          framesInto: { dash: 31, jump: 31, swap: 29 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 35,
+            framesInto: { dash: 31, jump: 31, swap: 29, wait: 25 },
+          },
+          { hitmarks: [25], hitlag: [10] }
+        )
       case 'skill': {
         // Sanctifying Ring drains 30% of her current HP, never below 20% (tracked HP only)
         ctx.drainHp('KukiShinobu', 0.3, 0, { ofCurrent: true, floor: 0.2 })
         ctx.hit(11, {
           path: ['skill', 'pressDmg'],
+          blunt: true,
+          poiseDamage: 30,
           tag: 'skill',
           element: 'electro',
           applies: true,
@@ -235,8 +242,9 @@ export const kit = defineKit({
     if (hit.characterKey !== hit.onField) return
     if (hit.t < s.ringStart || hit.t >= s.ringEnd) return
     if (!['normal', 'charged', 'plunge'].includes(hit.tag)) return
-    if (hit.t <= s.c4Until) return
-    s.c4Until = hit.t + 300
+    const frame = ctx.characterFrame('KukiShinobu')
+    if (frame <= s.c4Until) return
+    s.c4Until = frame + 300
     ctx.hit(5, {
       characterKey: 'KukiShinobu',
       path: ['constellation4', 'markDmg'],

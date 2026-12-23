@@ -39,27 +39,27 @@ function run(
 const a4 = (hit: SimHit) =>
   hit.states?.find((s) => s.path.join('.') === 'Vodyanitsa.a4Hit')?.value
 
-it('casts 37 frames in with Song (dump: one ability; real runs 0.57-0.63 s), five Horn attacks and ten healing ticks within Song', () => {
+it('casts 34 frames in with Song (dump: one ability; gcsim’s count sheet), five Horn attacks and ten healing ticks within Song', () => {
   const sim = run(['Vodyanitsa'], 'Vodyanitsa E W18')
   expect(sim.warnings).toEqual([])
   expect(sim.hits.find((h) => h.path.join('.') === 'skill.skillDmg')?.t).toBe(
-    37
+    34
   )
   expect(
     sim.hits.filter((h) => h.path.join('.') === 'skill.hornDmg').map((h) => h.t)
-  ).toEqual([226, 406, 586, 766, 946])
+  ).toEqual([224, 400, 576, 752, 928])
   expect(
     sim.hits
       .filter((h) => h.path.join('.') === '_heal.skill.songHeal')
       .map((h) => h.t)
-  ).toEqual(Array.from({ length: 10 }, (_, i) => 136 + 90 * i))
+  ).toEqual(Array.from({ length: 10 }, (_, i) => 139 + 88 * i))
   const first = sim.hits.find((h) => h.path.join('.') === 'skill.skillDmg')!
   expect(a4(first)).toBeUndefined()
   expect(first.states?.find((s) => s.path[1] === 'skillHit')?.value).toBe('')
   expect(
     sim.buffWindows.find((b) => b.path[1] === 'skillSong' && b.value === 'on')
       ?.end
-  ).toBe(37 + 960)
+  ).toBe(34 + 960)
 })
 
 it('shares 25 active and 10 off-field uses across characters, with no bonus after exhaustion', () => {

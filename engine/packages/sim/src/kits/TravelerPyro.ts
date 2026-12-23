@@ -1,4 +1,4 @@
-import type { HitElement, SimContext, SimHit } from '../types'
+import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   flatEnergy,
@@ -89,6 +89,7 @@ const C2_REACTIONS = [
   'overloaded',
   'pyroSwirl',
   'crystallize',
+  'burgeon',
 ]
 function sync(ctx: SimContext, s: PyroState) {
   ctx.state(
@@ -122,12 +123,14 @@ function enter(ctx: SimContext, s: PyroState, token: number) {
   })
 }
 
-/** Nightsoul (C6): a normal, charged or plunging attack made in the blessing is Pyro */
-function nightsoulEle(ctx: SimContext, s: PyroState): HitElement {
-  return ctx.constellation('TravelerPyro') >= 6 && s.active
-    ? 'pyro'
-    : 'physical'
-}
+/**
+ * C6: in the blessing normal, charged and plunging attacks are Pyro and Nightsoul-aligned, on the
+ * enhanced attacks' ICD
+ */
+const inBlessing = (s: PyroState, icd: string) => (c: SimContext) =>
+  c.constellation('TravelerPyro') >= 6 && s.active
+    ? { element: 'pyro' as const, nightsoul: true, icd }
+    : undefined
 
 export const kit = defineKit({
   characterKey: 'TravelerPyro',
@@ -169,8 +172,8 @@ export const kit = defineKit({
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
-              element: nightsoulEle(ctx, s),
-              nightsoul: ctx.constellation('TravelerPyro') >= 6 && s.active,
+              element: 'physical',
+              convert: inBlessing(s, 'normal'),
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
@@ -191,17 +194,16 @@ export const kit = defineKit({
           s.blades = 0
           s.infernoReady = ctx.now + 15 * 60
         }
-        // C6 in the blessing: Pyro and Nightsoul-aligned, on the enhanced Charged Attack's ICD
-        const c6 = ctx.constellation('TravelerPyro') >= 6 && s.active
         // Charged Attack: two hits, 14 and 25 frames in
         ;[14, 25].forEach((d, i) =>
           ctx.hit(d, {
             path: [inferno ? 'lockedPassive' : 'charged', `dmg${i + 1}`],
             tag: 'charged',
-            element: inferno ? 'pyro' : nightsoulEle(ctx, s),
-            nightsoul: inferno || c6,
+            element: inferno ? 'pyro' : 'physical',
+            nightsoul: inferno,
+            convert: inBlessing(s, 'travelerEnhancedCA'),
             applies: true,
-            icd: inferno || c6 ? 'travelerEnhancedCA' : 'normal',
+            icd: inferno ? 'travelerEnhancedCA' : 'normal',
             label: `${inferno ? 'Charged Attack: Inferno' : 'Charged Attack'} (${i + 1})`,
           })
         )
@@ -293,7 +295,8 @@ export const kit = defineKit({
             ['TravelerPyro', 'c4AfterBurst'],
             'on',
             0,
-            9 * 60
+            9 * 60,
+            { hitlag: 'recipient' }
           )
         return {
           cooldown: { key: 'burst', frames: 1080 },
@@ -306,8 +309,8 @@ export const kit = defineKit({
         ctx.hit(47, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: nightsoulEle(ctx, s),
-          nightsoul: ctx.constellation('TravelerPyro') >= 6 && s.active,
+          element: 'physical',
+          convert: inBlessing(s, 'none'),
           applies: true,
           icd: 'none',
           label: 'Low Plunge',
@@ -376,10 +379,9 @@ export const kit = defineKit({
       s.active &&
       hit.characterKey === hit.onField &&
       frame >= s.a4Ready &&
-      ((hit.path[0] === '_reaction' &&
-        C2_REACTIONS.includes(hit.path[1]) &&
-        (hit.path[1] !== 'crystallize' || hit.element === 'pyro')) ||
-        hit.path.join('.') === 'reaction.burgeon')
+      hit.path[0] === '_reaction' &&
+      C2_REACTIONS.includes(hit.path[1]) &&
+      (hit.path[1] !== 'crystallize' || hit.element === 'pyro')
     ) {
       s.a4Ready = frame + 721
       flatEnergy(ctx, 0, 5, 'Traveler (Pyro) A4', { owner: 'TravelerPyro' })
@@ -389,10 +391,9 @@ export const kit = defineKit({
       ctx.constellation('TravelerPyro') >= 2 &&
       ctx.now < s.c2Until &&
       s.c2Count < 2 &&
-      ((hit.path[0] === '_reaction' &&
-        C2_REACTIONS.includes(hit.path[1]) &&
-        (hit.path[1] !== 'crystallize' || hit.element === 'pyro')) ||
-        hit.path.join('.') === 'reaction.burgeon')
+      hit.path[0] === '_reaction' &&
+      C2_REACTIONS.includes(hit.path[1]) &&
+      (hit.path[1] !== 'crystallize' || hit.element === 'pyro')
     ) {
       s.c2Count++
       s.points = Math.min(NS_MAX, s.points + 14)

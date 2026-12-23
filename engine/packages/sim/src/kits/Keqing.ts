@@ -1,5 +1,5 @@
 import { betaKits, partyHasAccord } from '../enlightened'
-import type { HitElement, SimContext } from '../types'
+import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
@@ -58,13 +58,11 @@ interface KeqingState {
   /** The Lightning Stiletto is up (until `stilettoEnd`): the next E is a recast */
   stiletto: boolean
   stilettoEnd: number
-  /** A1: the weapon's Electro infusion runs until this frame of her clock (hitlag extends it) */
-  infuseEnd: number
   /** C6: each source's stack runs until this frame of her clock (hitlag extends it) */
   c6Until: Record<C6Source, number>
   /** C2: each drop that may be the latest (its chance) and its cooldown's last frame on her clock */
   c2Drops: { chance: number; until: number }[]
-  /** Enlightened: the enemy's Thunderbrand lasts until this frame */
+  /** Enlightened: the enemy's Thunderbrand lasts until this frame of the enemy's clock */
   thunderbrandUntil: number
 }
 
@@ -80,12 +78,14 @@ interface KeqingState {
 const THUNDERBRAND = 600
 const accord = (ctx: SimContext) => betaKits && partyHasAccord(ctx.members)
 const thunderbranded = (ctx: SimContext, s: KeqingState) =>
-  ctx.now < s.thunderbrandUntil
+  ctx.enemyFrame() <= s.thunderbrandUntil
 
 function applyThunderbrand(ctx: SimContext, s: KeqingState) {
-  s.thunderbrandUntil = ctx.now + THUNDERBRAND
+  s.thunderbrandUntil = ctx.enemyFrame() + THUNDERBRAND
   if (ctx.constellation('Keqing') >= 1)
-    ctx.buff('Keqing', ['Keqing', 'c1Thunderbrand'], 'on', 0, THUNDERBRAND)
+    ctx.buff('Keqing', ['Keqing', 'c1Thunderbrand'], 'on', 0, THUNDERBRAND, {
+      hitlag: 'recipient',
+    })
 }
 
 function starslash(ctx: SimContext) {
@@ -106,23 +106,10 @@ function burstStrike(ctx: SimContext, s: KeqingState) {
   else applyThunderbrand(ctx, s)
 }
 
-/** Normal, charged and plunging attacks are Electro while the A1 infusion is up (at the hit) */
-const attackElement = (c: SimContext, s: KeqingState): HitElement =>
-  c.characterFrame('Keqing') < s.infuseEnd ? 'electro' : 'physical'
-
-type Hit = Parameters<SimContext['hit']>[1]
-/** A hit whose element (the A1 infusion) is decided when it lands */
-const infusableHit = (
-  ctx: SimContext,
-  s: KeqingState,
-  delay: number,
-  hit: Omit<Hit, 'element'>
-) => ctx.at(delay, (c) => c.hit(0, { ...hit, element: attackElement(c, s) }))
-
 /** C6: the stacks up now, one per source (four independent sources: up to 4) */
 function c6Stacks(ctx: SimContext, s: KeqingState) {
   const own = ctx.characterFrame('Keqing')
-  const stacks = Object.values(s.c6Until).filter((until) => own < until).length
+  const stacks = Object.values(s.c6Until).filter((until) => own <= until).length
   ctx.state('Keqing', ['Keqing', 'c6Stack'], stacks ? `${stacks}` : '')
 }
 
@@ -132,7 +119,7 @@ function c6Use(ctx: SimContext, s: KeqingState, src: C6Source, delay = 0) {
   const use = (c: SimContext) => {
     s.c6Until[src] = c.characterFrame('Keqing') + 480
     c6Stacks(c, s)
-    c.atCharacter('Keqing', 480, (end) => c6Stacks(end, s))
+    c.atCharacter('Keqing', 481, (end) => c6Stacks(end, s))
   }
   if (delay > 0) ctx.at(delay, use)
   else use(ctx)
@@ -170,6 +157,7 @@ const C4_REACTIONS = new Set([
   'stellarConduct',
   'quicken',
   'aggravate',
+  'hyperbloom',
 ])
 
 export const kit = defineKit({
@@ -179,7 +167,6 @@ export const kit = defineKit({
   init: (): KeqingState => ({
     stiletto: false,
     stilettoEnd: -1e9,
-    infuseEnd: -1e9,
     c6Until: { attack: -1e9, charge: -1e9, skill: -1e9, burst: -1e9 },
     c2Drops: [],
     thunderbrandUntil: -1,
@@ -218,9 +205,10 @@ export const kit = defineKit({
               c6Use(ctx, s, 'attack', d - keqingNormals[i].hitmarks[0])
             // the 4th Normal Attack has two hits: the sheet's nodes 3 and 4
             const node = i < 3 ? i : i === 3 ? 3 + j : 5
-            infusableHit(ctx, s, d, {
+            ctx.hit(d, {
               path: ['normal', `${node}`],
               tag: 'normal',
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}${i === 3 ? ` (${j + 1})` : ''}`,
@@ -237,9 +225,10 @@ export const kit = defineKit({
           ['dmg1', 21],
           ['dmg2', 24],
         ] as const) {
-          infusableHit(ctx, s, d, {
+          ctx.hit(d, {
             path: ['charged', node],
             tag: 'charged',
+            element: 'physical',
             applies: true,
             icd: 'normal',
             label: 'Charged Attack',
@@ -303,7 +292,7 @@ export const kit = defineKit({
             recipient: 'Keqing',
             hitlag: 'recipient',
           })
-          s.infuseEnd = ctx.characterFrame('Keqing') + 300
+          ctx.infuse('electro', 0, 300, 'Keqing', 'self')
           s.stiletto = false
           // C6: the recast is an Elemental Skill too (game text: "when initiating ... Elemental
           // Skill"; gcsim only counts the first cast)
@@ -382,9 +371,10 @@ export const kit = defineKit({
         ctx.note(
           'Keqing: a plunging attack is modelled as the low plunge (no collision)'
         )
-        infusableHit(ctx, s, 46, {
+        ctx.hit(46, {
           path: ['plunging', 'low'],
           tag: 'plunge',
+          element: 'physical',
           applies: true,
           icd: 'none',
           label: 'Low Plunge',
@@ -434,14 +424,16 @@ export const kit = defineKit({
         ctx.constellation('Keqing') >= 4 &&
         thunderbranded(ctx, s)
       )
-        ctx.buff('Keqing', ['Keqing', 'c4Thunderbrand'], 'on', 0, 600)
+        ctx.buff('Keqing', ['Keqing', 'c4Thunderbrand'], 'on', 0, 600, {
+          hitlag: 'recipient',
+        })
     }
     // C4: an Electro reaction she triggers gives +25% ATK for 10 s
     if (
       hit.characterKey === 'Keqing' &&
       ctx.constellation('Keqing') >= 4 &&
-      ((hit.path[0] === '_reaction' && C4_REACTIONS.has(hit.path[1])) ||
-        (hit.path[0] === 'reaction' && hit.path[1] === 'hyperbloom'))
+      hit.path[0] === '_reaction' &&
+      C4_REACTIONS.has(hit.path[1])
     )
       ctx.buff('Keqing', ['Keqing', 'afterReact'], 'afterReact', 0, 600, {
         hitlag: 'recipient',

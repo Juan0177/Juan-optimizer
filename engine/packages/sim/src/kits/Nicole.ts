@@ -2,18 +2,12 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { HEXEREI_CHARACTERS } from '../hexerei'
 import type { RotationAction } from '../parse'
-import type {
-  ActionResult,
-  NormalStateStart,
-  SimContext,
-  SimCountedBuff,
-  SimHit,
-} from '../types'
+import type { ActionResult, SimContext, SimCountedBuff, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
-  atkSpdAdjust,
   GCSIM,
   type NormalHit,
+  normalString,
   shieldMarker,
   templateJump,
 } from './common'
@@ -51,57 +45,34 @@ const nicoleNormals: NormalHit[] = [
  * restarts the string out of a normal attack (also inside one written string, N3 into N1), 3 on
  * the first attack straight out of a charged attack
  */
-function nicoleString(
+const nicoleString = (
   ctx: SimContext,
   count: number,
   from: 'normal' | 'charged' | undefined
-) {
-  const n = Math.max(1, count)
-  const first = ctx.normalSequence(nicoleNormals.length, n)
-  const normalStarts: NormalStateStart[] = []
-  let start = 0
-  let frames = 0
-  let into: Record<string, number> = {}
-  for (let step = 0; step < n; step++) {
-    const i = (first + step) % nicoleNormals.length
-    const h = nicoleNormals[i]
-    const windup =
-      step === 0 && from === 'charged'
-        ? 3
-        : i === 0 && (step > 0 || from === 'normal')
-          ? 7
-          : 0
-    if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
-    normalStarts.push({ offset: start, index: i })
-    ctx.hit(start + h.hitmarks[0] + windup, {
-      path: ['normal', `${i}`],
-      tag: 'normal',
-      element: 'pyro',
-      applies: true,
-      icd: 'normal',
-      label: `N${i + 1}`,
+) =>
+  normalString(
+    nicoleNormals,
+    count,
+    (i, d) =>
+      ctx.hit(d, {
+        path: ['normal', `${i}`],
+        tag: 'normal',
+        element: 'pyro',
+        applies: true,
+        icd: 'normal',
+        label: `N${i + 1}`,
+      }),
+    ctx,
+    (hit, i, step) => ({
+      ...hit,
+      windup:
+        step === 0 && from === 'charged'
+          ? 3
+          : i === 0 && (step > 0 || from === 'normal')
+            ? 7
+            : 0,
     })
-    const speed = ctx.normalAttackSpeed(step > 0)
-    const adj = (f: number) =>
-      Math.max(h.toAbil, atkSpdAdjust(f, speed)) + windup
-    if (step < n - 1) {
-      start += adj(h.toNormal)
-      continue
-    }
-    frames = start + adj(h.frames)
-    into = {
-      normal: start + adj(h.toNormal),
-      charged: start + adj(h.toCharged),
-      skill: start + adj(h.toAbil),
-      burst: start + adj(h.toAbil),
-      dash: start + adj(h.toAbil),
-      jump: start + adj(h.toAbil),
-      swap: start + adj(h.toAbil),
-      wait: start + adj(h.toAbil),
-    }
-  }
-  return { normalStarts, frames, framesInto: into }
-}
+  )
 
 interface NicoleState {
   graceSnapshot?: { t: number; onField: SimContext['onField'] }

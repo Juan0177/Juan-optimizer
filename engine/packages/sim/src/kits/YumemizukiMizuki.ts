@@ -1,56 +1,40 @@
 import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext, SimHit, SimSnapshot } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, templateJump } from './common'
+import {
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/mizuki, main as of 2026-11-10. */
 
-/** Normal attacks: the hit is the hitmark + the arrow's 10f travel; the cancels are from the hitmark */
-const TRAVEL = 10
-interface MizukiNormal {
-  hit: number
-  toNormal: number
-  toCharged: number
-  skill: number
-  burst: number
-  dash: number
-  jump: number
-  swap: number
-  /** Default (nothing queued) */
-  frames: number
-}
-const mizukiNormals: MizukiNormal[] = [
+/** Normal attacks: the hits land after the orb's 10 frames of travel; a written wait doesn't */
+const mizukiNormals: NormalHit[] = [
   {
-    hit: 7 + TRAVEL,
+    hitmarks: [17],
     toNormal: 18,
     toCharged: 20,
-    skill: 10,
-    burst: 9,
-    dash: 10,
-    jump: 7,
-    swap: 13,
+    toAbil: 10,
+    into: { burst: 9, jump: 10, swap: 13, wait: 7 },
     frames: 34,
   },
   {
-    hit: 19 + TRAVEL,
+    hitmarks: [29],
     toNormal: 37,
     toCharged: 36,
-    skill: 21,
-    burst: 20,
-    dash: 21,
-    jump: 21,
-    swap: 21,
+    toAbil: 21,
+    into: { burst: 20, wait: 19 },
     frames: 38,
   },
   {
-    hit: 37 + TRAVEL,
+    hitmarks: [47],
     toNormal: 73,
     toCharged: 98,
-    skill: 41,
-    burst: 40,
-    dash: 41,
-    jump: 41,
-    swap: 41,
+    toAbil: 41,
+    into: { burst: 40, wait: 37 },
     frames: 98,
   },
 ]
@@ -228,7 +212,7 @@ function c1Awaiting(c: SimContext, s: MizukiState, src: number) {
   setC1(c, s, false)
   setC1(c, s, true)
   const gen = s.c1Gen
-  c.at(C1_DURATION, (c2) => {
+  c.atEnemy(C1_DURATION, (c2) => {
     if (s.c1Gen === gen) setC1(c2, s, false)
   })
   c.atCharacter('YumemizukiMizuki', C1_INTERVAL, (c2) => c1Awaiting(c2, s, src))
@@ -376,7 +360,7 @@ export const kit = defineKit({
   onSwapIn(ctx, s: MizukiState) {
     // the swap's own animation is still on when her first action starts (not idle: a CA then
     // has its windup)
-    s.animEnd = ctx.now + 1
+    s.animEnd = ctx.now
     return undefined
   },
 })
@@ -389,45 +373,25 @@ function act(
 ): ActionResult {
   const c = ctx.constellation('YumemizukiMizuki')
   switch (action.kind) {
-    case 'normal': {
-      // the arrow-like orbs are deployable: no hitlag; a written wait starts at the hitmark
-      const n = Math.max(1, action.count ?? 1)
-      const first = ctx.normalSequence(mizukiNormals.length, n)
-      let start = 0
-      const normalStarts: { offset: number; index: number }[] = []
-      for (let step = 0; step < n; step++) {
-        const i = (first + step) % mizukiNormals.length
-        normalStarts.push({ offset: start, index: i })
-        ctx.hit(start + mizukiNormals[i].hit, {
-          path: ['normal', `${i}`],
-          tag: 'normal',
-          element: 'anemo',
-          applies: true,
-          icd: 'normal',
-          label: `N${i + 1}`,
-        })
-        if (step < n - 1) start += mizukiNormals[i].toNormal
-      }
-      const last = mizukiNormals[(first + n - 1) % mizukiNormals.length]
-      return {
-        normalStarts,
-        frames: start + last.frames,
-        framesInto: {
-          normal: start + last.toNormal,
-          charged: start + last.toCharged,
-          skill: start + last.skill,
-          burst: start + last.burst,
-          dash: start + last.dash,
-          jump: start + last.jump,
-          swap: start + last.swap,
-          wait: start + last.hit - TRAVEL,
-        },
-      }
-    }
+    case 'normal':
+      return normalString(
+        mizukiNormals,
+        action.count ?? 1,
+        (i, d) =>
+          ctx.hit(d, {
+            path: ['normal', `${i}`],
+            tag: 'normal',
+            element: 'anemo',
+            applies: true,
+            icd: 'normal',
+            label: `N${i + 1}`,
+          }),
+        ctx
+      )
     case 'charged': {
       // gcsim: the CA's windup (14f) is skipped only when it starts from idle (the previous
       // action's animation, or the swap's, is over)
-      const windup = ctx.now < s.animEnd ? CA_WINDUP : 0
+      const windup = ctx.now <= s.animEnd ? CA_WINDUP : 0
       ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
       ctx.hit(39 - windup, {
         path: ['charged', 'dmg'],
@@ -532,6 +496,7 @@ function act(
           skill: 93,
           dash: 91,
           jump: 93,
+          walk: 92,
         },
       }
     }

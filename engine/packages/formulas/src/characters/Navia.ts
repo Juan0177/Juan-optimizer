@@ -239,6 +239,10 @@ export const dmgFormulas = {
       })
     ),
     bladeDmg: dmgNode('atk', dm.skill.bladeDmg, 'skill', {
+      premod: {
+        skill_critRate_: c2Shot_critRate_,
+        skill_critDMG_: c6Shot_critDMG_,
+      },
       hit: { reaction: constant('') },
     }),
   },

@@ -30,7 +30,7 @@ describe('gcsim params', () => {
     )
   })
 
-  it('"hE[short]": Kirara\'s short hold, one parcel then the kick at 48 frames and an 8.2 s cooldown', () => {
+  it('"hE[short]": Kirara\'s short hold, one parcel then the kick at 48 frames (its pause 10) and an 8.2 s cooldown', () => {
     const sim = play('Kirara hE[short] N1', ['Kirara'], { repeats: 1 })
     const own = sim.hits.filter(
       (h) => h.characterKey === 'Kirara' && h.tag === 'skill'
@@ -40,7 +40,9 @@ describe('gcsim params', () => {
       'Flipclaw Strike',
     ])
     expect(own.map((h) => h.t)).toEqual([17, 48])
-    expect(sim.actions.find((a) => a.text.startsWith('hE'))!.frames).toBe(72)
+    expect(sim.actions.find((a) => a.text.startsWith('hE'))!.frames).toBe(
+      72 + 10
+    )
     const team = names(['Kirara'])
     expect(gcsimRotation('kirara skill[short_hold=1];', team).rotation).toBe(
       'Kirara hE[short]'

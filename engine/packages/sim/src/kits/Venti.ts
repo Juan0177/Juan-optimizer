@@ -7,14 +7,17 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  renewedBuff,
   templateJump,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/venti, main as of 2026-11-10. */
 
+/** The arrows' frames of travel (gcsim's default) */
+const TRAVEL = 10
 /**
- * Hitmarks include the arrows' 10 frames of travel. The charged attack is the aimed shot: gcsim's
- * normal cancel slice lets it start at the (last) hitmark, like the abilities.
+ * Hitmarks include the arrows' travel. The charged attack is the aimed shot: gcsim's normal cancel
+ * slice lets it start at the (last) hitmark, like the abilities.
  */
 const ventiNormals: NormalHit[] = [
   { hitmarks: [27, 37], toNormal: 30, toCharged: 27, toAbil: 27, frames: 30 },
@@ -55,7 +58,9 @@ function c4(ctx: SimContext, pickupDelay: number) {
     hitlag: 'recipient',
   })
   if (pickupDelay > 0)
-    ctx.buff('Venti', ['Venti', 'c4'], 'pickup', pickupDelay, 600)
+    ctx.buff('Venti', ['Venti', 'c4'], 'pickup', pickupDelay, 600, {
+      hitlag: 'recipient',
+    })
 }
 
 export const kit = defineKit({
@@ -131,32 +136,32 @@ export const kit = defineKit({
           ventiNormals,
           action.count ?? 1,
           (i, d) => {
-            // Secret Rite: during the burst the arrows are Windsunder Arrows (Anemo)
-            const hex = hexerei(ctx) && ctx.now + d < s.burstEnd
-            ctx.hit(d, {
-              path: ['normal', hex ? `hex${i}` : `${i}`],
-              tag: 'normal',
-              element: hex ? 'anemo' : 'physical',
-              applies: true,
-              icd: hex ? 'normal' : 'none',
-              label: hex ? `N${i + 1} (Windsunder)` : `N${i + 1}`,
-            })
-            // C1 (Hexerei): 2 tracking arrows per Windsunder Arrow at 20%, once per 0.25 s (game
-            // text; the pinned kqmsim has no ICD)
-            if (hex && c >= 1)
-              ctx.at(d, (at) => {
-                if (at.now < s.c1Ready) return
-                s.c1Ready = at.now + 15
-                for (let j = 0; j < 2; j++)
-                  at.hit(0, {
-                    path: ['constellation1', `hex${i}`],
-                    tag: 'normal',
-                    element: 'anemo',
-                    applies: true,
-                    icd: 'normal',
-                    label: `N${i + 1} (C1 Windsunder)`,
-                  })
+            // Secret Rite: an arrow let go during the burst is a Windsunder Arrow (Anemo)
+            ctx.at(d - TRAVEL, (at) => {
+              const hex = hexerei(at) && at.now < s.burstEnd
+              at.hit(TRAVEL, {
+                path: ['normal', hex ? `hex${i}` : `${i}`],
+                tag: 'normal',
+                element: hex ? 'anemo' : 'physical',
+                applies: true,
+                icd: hex ? 'normal' : 'none',
+                label: hex ? `N${i + 1} (Windsunder)` : `N${i + 1}`,
               })
+              // C1 (Hexerei): 2 tracking arrows per Windsunder Arrow at 20%, once per 0.25 s (game
+              // text; the pinned kqmsim has no ICD)
+              if (!hex || c < 1 || at.now < s.c1Ready) return
+              s.c1Ready = at.now + 15
+              for (let j = 0; j < 2; j++)
+                at.hit(TRAVEL, {
+                  path: ['constellation1', `hex${i}`],
+                  tag: 'normal',
+                  element: 'anemo',
+                  applies: true,
+                  icd: 'c1',
+                  icdGroup: 'VentiConstellation1',
+                  label: `N${i + 1} (C1 Windsunder)`,
+                })
+            })
           },
           ctx
         )
@@ -197,7 +202,10 @@ export const kit = defineKit({
             icd: 'none',
             label: 'Skyward Sonnet (hold)',
           })
-          if (c >= 2) ctx.buff('Venti', ['Venti', 'c2'], 'hit', 74, 600)
+          if (c >= 2)
+            ctx.buff('Venti', ['Venti', 'c2'], 'hit', 74, 600, {
+              hitlag: 'enemy',
+            })
           if (c >= 4) c4(ctx, 74 + 100)
           return {
             cooldown: { key: 'skill', frames: 900, delay: 34 },
@@ -223,7 +231,10 @@ export const kit = defineKit({
             : 'Skyward Sonnet',
         })
         // C2: the enemy's Anemo and Physical RES -12% for 10 s
-        if (c >= 2) ctx.buff('Venti', ['Venti', 'c2'], 'hit', 51, 600)
+        if (c >= 2)
+          ctx.buff('Venti', ['Venti', 'c2'], 'hit', 51, 600, {
+            hitlag: 'enemy',
+          })
         if (c >= 4) c4(ctx, 51 + 100)
         return {
           cooldown: { key: 'skill', frames: 360, delay: 21 },
@@ -354,7 +365,15 @@ export const kit = defineKit({
         if (c >= 6)
           // (from the snapshot at 104: gcsim applies C6's CRIT DMG as an attack mod at impact, so it
           // must not be left out of the ticks' snapshotted stats)
-          ctx.buff('Venti', ['Venti', 'c6'], 'takeDmg', 104, 24 * 19 + 602)
+          renewedBuff(
+            ctx,
+            'Venti',
+            ['Venti', 'c6'],
+            'takeDmg',
+            [104, 106 + 24 * 19],
+            600,
+            'enemy'
+          )
         return {
           cooldown: { key: 'burst', frames: 900, delay: 81 },
           frames: 95,

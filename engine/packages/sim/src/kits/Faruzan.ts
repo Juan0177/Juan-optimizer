@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  renewedBuff,
   templateJump,
 } from './common'
 
@@ -216,9 +217,18 @@ export const kit = defineKit({
         // Dazzling Polyhedron from frame 43 for 745 frames (+360 with C2). Its Prayerful Wind's Gift
         // (240 frames, refreshed every 239) runs the whole time, and C6's Anemo CRIT DMG with it.
         const dur = 745 + (ctx.constellation('Faruzan') >= 2 ? 360 : 0)
-        ctx.buff('Faruzan', ['Faruzan', 'burstBenefit'], 'on', 43, dur + 240)
-        if (ctx.constellation('Faruzan') >= 6)
-          ctx.buff('Faruzan', ['Faruzan', 'c6Crit'], 'on', 43, dur + 240)
+        for (const cond of ctx.constellation('Faruzan') >= 6
+          ? ['burstBenefit', 'c6Crit']
+          : ['burstBenefit'])
+          renewedBuff(
+            ctx,
+            'Faruzan',
+            ['Faruzan', cond],
+            'on',
+            [43, 43 + dur],
+            240,
+            'recipient'
+          )
         s.giftFrom = ctx.now + 43
         s.giftEnd = ctx.now + 43 + dur + 240
         // Anemo RES shred (240 frames): the burst's hit (see onHit), then each Whirlwind Pulse (every

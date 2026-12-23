@@ -970,7 +970,7 @@ describe('energy inputs: Tartaglia’s stance', () => {
     // (a longer stance, left by the swap: 4 particles)
     const sim = playTeam(
       team,
-      'Bennett E Q -> KaedeharaKazuha E -> Tartaglia Q E N3 N3 N3 N3 N3 N3 N3 -> Xiangling Q E'
+      'Bennett E Q -> KaedeharaKazuha E -> Tartaglia Q E N3 N3 N3 N3 N3 N3 N3 N3 -> Xiangling Q E'
     )
     const slashes = sim.hits
       .filter((h) => h.path.join('.') === 'skill.riptideSlash')

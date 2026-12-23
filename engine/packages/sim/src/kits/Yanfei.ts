@@ -33,10 +33,6 @@ interface YanfeiState {
   seals: number
   /** The Scarlet Seal buff (10 s, refreshed by each seal) lasts until this frame */
   sealEnd: number
-  /** Off the field since her last action: a Charged Attack that follows a swap has no windup */
-  away: boolean
-  /** Her last action's animation ends (after it she is idle: no Charged Attack windup) */
-  animEnd: number
   /** Brilliance (Done Deal): its run, ended early when she leaves the field */
   brilliance: number
   /** A1's latest Charged Attack (a new one dispels the previous effect) */
@@ -86,8 +82,6 @@ function act(
   action: RotationAction,
   previous: RotationAction | undefined
 ): ActionResult {
-  const away = s.away
-  s.away = false
   switch (action.kind) {
     case 'normal':
       return normalString(
@@ -107,9 +101,8 @@ function act(
         ctx
       )
     case 'charged': {
-      // The Charged Attack has a 16-frame windup, unless she is idle (her last action's animation
-      // is over) or has just swapped in (gcsim: CurrentState Idle or SwapState)
-      const w = away || previous === undefined || ctx.now > s.animEnd ? 0 : 16
+      // The Charged Attack skips 16 frames of windup, unless she was idle or has just swapped in
+      const w = previous ? 16 : 0
       ctx.frameTrace?.windups.push({ at: 0, frames: -w })
       // The seals are read and consumed as its damage object spawns at the release, 6 frames
       // before the hit (game files: Avatar_FeiyanGadgetSkill_ExtraAttack_Damage copies the count
@@ -139,6 +132,8 @@ function act(
         })
         c.hit(CA_SPAWN, {
           path: ['charged', `${n}`],
+          blunt: true,
+          poiseDamage: 80,
           tag: 'charged',
           element: 'pyro',
           applies: true,
@@ -159,6 +154,7 @@ function act(
               durability: 25,
               icd: 'none',
               label: 'Blazing Eye (A4)',
+              animationPause: 4,
               ...verdict,
             })
         })
@@ -179,6 +175,8 @@ function act(
       // Signed Edict: snapshotted at the cast, it lands at 32 (max seals on hit, see onHit)
       ctx.hit(32, {
         path: ['skill', 'dmg'],
+        blunt: true,
+        poiseDamage: 120,
         tag: 'skill',
         element: 'pyro',
         applies: true,
@@ -195,6 +193,8 @@ function act(
     case 'burst': {
       ctx.hit(24, {
         path: ['burst', 'dmg'],
+        blunt: true,
+        poiseDamage: 200,
         tag: 'burst',
         element: 'pyro',
         applies: true,
@@ -204,8 +204,7 @@ function act(
         snapshotDelay: 0,
         label: 'Done Deal',
       })
-      // its hit pauses her: gcsim's default defense halt (3.6 frames, applied as 4); Blazing
-      // Eye (A4) does too, but only on a crit, so it is left out of the expected timeline
+      // its hit pauses her: gcsim's default defense halt (3.6 frames, applied as 4)
       ctx.hit(24, {
         path: ['_marker', 'hitlag'],
         tag: 'other',
@@ -217,7 +216,7 @@ function act(
       if (ctx.constellation('Yanfei') >= 4)
         shieldMarker(ctx, 0, 15 * 60, 'Supreme Amnesty (Shield)')
       // Brilliance: Charged Attack DMG for 15 s and a Scarlet Seal every second. "The effects of
-      // Brilliance will end if Yanfei leaves the field" (game text; gcsim keeps both off-field)
+      // Brilliance will end if Yanfei leaves the field" (game text)
       const run = ++s.brilliance
       ctx.state('Yanfei', ['Yanfei', 'afterBurst'], 'on')
       ctx.atCharacter('Yanfei', 900, (c) => {
@@ -286,8 +285,6 @@ export const kit = defineKit({
   init: (): YanfeiState => ({
     seals: 0,
     sealEnd: -1,
-    away: false,
-    animEnd: -1,
     brilliance: 0,
     a1: 0,
     verdict: false,
@@ -298,11 +295,7 @@ export const kit = defineKit({
     const each = ctx.constellation('Yanfei') >= 1 ? 0.25 : 0.15
     return 50 * Math.max(0, 1 - each * seals)
   },
-  act(ctx, s: YanfeiState, action, previous) {
-    const result = act(ctx, s, action, previous)
-    if (!result.failed) s.animEnd = ctx.now + result.frames
-    return result
-  },
+  act,
   onHit(ctx, s: YanfeiState, hit) {
     if (hit.characterKey !== 'Yanfei') return
     if (hit.tag === 'normal' && hit.onField === 'Yanfei') {
@@ -320,7 +313,6 @@ export const kit = defineKit({
     // Leaving the field clears the seals and their buff, and ends Brilliance
     s.seals = 0
     s.sealEnd = -1
-    s.away = true
     ctx.state('Yanfei', ['Yanfei', 'afterBurst'], '')
     s.brilliance++
   },

@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { coreReach } from './coreReach'
 import { createDendroCores } from './dendroCores'
 import { createMoondriftReactions } from './moondriftReactions'
 import { createPolestarField } from './polestarField'
@@ -20,6 +21,9 @@ const DECAYING_MODS: readonly Mod[] = [
 ]
 /** The auras Burning's fuel speeds up */
 const DENDRO_MODS: readonly Mod[] = ['dendro', 'quicken']
+/** What Anemo and Geo react with, in this order */
+const SWIRLED = ['electro', 'pyro', 'hydro', 'cryo', 'frozen'] as const
+const CRYSTALLIZED = ['electro', 'hydro', 'cryo', 'pyro', 'frozen'] as const
 
 export function elementalReactions({
   members,
@@ -429,8 +433,8 @@ export function elementalReactions({
       )
       removeMod('burning')
       set('burning', 50, a.hit.characterKey)
+      // (the hit isn't used up: its element stays on the enemy as well)
       mark(ctx, a.hit.characterKey, 'burning')
-      a.reacted = true
       if (burningTickSrc === -1) {
         burningTickSrc = ctx.now
         const src = burningTickSrc
@@ -496,15 +500,19 @@ export function elementalReactions({
       element as SimHit['element'],
       a.hit
     )
-    if (offGcd(`swirl${element}`, a.hit.t, 6))
+    if (offGcd(`swirl${element}`, a.hit.t, 6)) {
+      const owner = a.hit.characterKey
       transformative(
         ctx,
         1,
-        a.hit.characterKey,
+        owner,
         `${element}Swirl`,
         element as SimHit['element'],
         `Swirl (${element[0].toUpperCase()}${element.slice(1)})`
       )
+      // the spread element hits the area 4 frames later: Dendro Cores too
+      ctx.at(5, (c) => hitCores(c, element, owner))
+    }
     if (m === 'electro' && a.dur > ZERO && aura('hydro') > ZERO) {
       trySwirl(ctx, a, 'hydro')
       // Native cleans up immediately after double Swirl. The target can still be in hitlag;
@@ -582,18 +590,10 @@ export function elementalReactions({
         tryElectroCharged(ctx, a)
         break
       case 'anemo':
-        trySwirl(ctx, a, 'electro')
-        trySwirl(ctx, a, 'pyro')
-        trySwirl(ctx, a, 'hydro')
-        trySwirl(ctx, a, 'cryo')
-        trySwirl(ctx, a, 'frozen')
+        for (const m of SWIRLED) trySwirl(ctx, a, m)
         break
       case 'geo':
-        tryCrystallize(ctx, a, 'electro')
-        tryCrystallize(ctx, a, 'hydro')
-        tryCrystallize(ctx, a, 'cryo')
-        tryCrystallize(ctx, a, 'pyro')
-        tryCrystallize(ctx, a, 'frozen')
+        for (const m of CRYSTALLIZED) tryCrystallize(ctx, a, m)
         break
       case 'dendro':
         trySpread(a)
@@ -645,11 +645,8 @@ export function elementalReactions({
     // gcsim's ruptureDendroCores: a core's duration drops to 1, so it blooms on the next frame
     ruptureCores,
     suppressCores,
-    triggerForcedHarmony: (
-      ctx: SimContext,
-      owner: CharacterKey,
-      emitSync?: (hit: SimHit) => void
-    ) => forcedHarmony(ctx, owner, emitSync),
+    bloom,
+    triggerForcedHarmony: forcedHarmony,
     consumeDewAt,
     onHit(ctx, hit) {
       // (reaction markers are not attacks; kit markers that apply an element are, e.g. Xingqiu's
@@ -755,7 +752,7 @@ export function elementalReactions({
         reacted: false,
       }
       if (a.dur <= 0) return auraStates()
-      hitCores(ctx, a)
+      hitCores(ctx, a.element, hit.characterKey, coreReach(hit))
       if (!passesIcd(hit)) return auraStates()
       // the Polestar Field's stacks: Cryo/Electro applications (0.1 s ICD per member)
       if (

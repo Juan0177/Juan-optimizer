@@ -1,6 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, type NormalHit, normalString } from './common'
+import {
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  statsOf,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/kaeya, main as of 2026-11-10. */
 
@@ -132,10 +138,10 @@ export const kit = defineKit({
         }
       case 'burst': {
         // Glacial Waltz: 3 icicles (4 at C6), each hitting every 120 frames from frame 53, while
-        // the cast lasts. C2's extension on defeats and C6's 15 Energy are not modelled.
+        // the cast lasts. C2's extension on defeats is not modelled.
         const src = ctx.now
         // (gcsim: the icicles keep the stats of the cast)
-        const snapshot = { t: ctx.now, onField: ctx.onField }
+        const cast = statsOf(ctx.snapshot())
         s.waltzSrc = src
         s.waltzUntil = src + WALTZ_LIFE
         const icicles = ctx.constellation('Kaeya') >= 6 ? 4 : 3
@@ -149,10 +155,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Glacial Waltz',
-            statSnapshots: [
-              { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-              { stat: 'cryo_dmg_', path: ['total', 'cryo_dmg_'], ...snapshot },
-            ],
+            ...cast,
           })
           c.at(120, tick)
         }

@@ -138,7 +138,7 @@ describe.skipIf(!teams.length).each(teams.length ? teams : [''])(
         calculate: needsRotationCalculation(
           members,
           Object.fromEntries(
-            builds.map((b) => [b.key, { weapon: b.weapon[0] }])
+            builds.map((b) => [b.key, { weapon: b.weapon[0], sets: b.sets }])
           )
         )
           ? rotationCalculation(db, teamId, 'F')

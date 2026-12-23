@@ -37,6 +37,7 @@ export const chargeFollows = (
 /** The Normal Attack string is over: after a swap, a walk or any action but a Normal Attack */
 export function endString(live: SimLive) {
   live.normalCounter = 0
+  live.stanceCounter = 0
   live.normalBefore = undefined
 }
 

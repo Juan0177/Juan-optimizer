@@ -1,18 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { energyCalcData } from '../energyCalcData'
+import { coreReach } from '../coreReach'
 import type { RotationAction } from '../parse'
-import {
-  ELECTRO_RESONANCE_REACTIONS,
-  PARTICLE_MARKED,
-  particleDelay,
-  particlesMarked,
-} from '../particleSources'
 import type {
   ActionResult,
+  HitElement,
   NormalStateStart,
   SimContext,
   SimHit,
+  SimSnapshot,
 } from '../types'
 
 /** Where gcsim-derived frame data comes from (credited in each kit's `source`) */
@@ -40,22 +35,62 @@ export interface NormalHit {
   toCharged: number
   /** Into skill, burst, dash, jump and swap */
   toAbil: number
+  /** Its cancels that aren't `toAbil`; a written wait starts at the earliest one unless given */
+  into?: ActionResult['framesInto']
   /** Default (walk / nothing queued) */
   frames: number
+  /** Frames before the press starts (negative: how far in it starts); ATK SPD leaves them alone */
+  windup?: number
 }
 
-/** Frames until `next` can start after a normal attack ending with `hit` */
-export const normalInto = (hit: NormalHit): ActionResult['framesInto'] => ({
-  normal: hit.toNormal,
-  charged: hit.toCharged,
-  skill: hit.toAbil,
-  burst: hit.toAbil,
-  dash: hit.toAbil,
-  jump: hit.toAbil,
-  swap: hit.toAbil,
-  // gcsim wait() starts once the next action can be queued, without waiting for full recovery.
-  wait: hit.toAbil,
-})
+/**
+ * Calls `touch` as a gadget standing by the enemy meets one of the elements: with the attack that
+ * carries it, or 5 frames after a Swirl, which spreads it there (attacks on the enemy alone, those
+ * that reach no Dendro Core, pass it by)
+ */
+export function onGadgetTouched(
+  ctx: SimContext,
+  hit: SimHit,
+  elements: readonly HitElement[],
+  touch: (ctx: SimContext, element: HitElement) => void
+) {
+  const { element } = hit
+  if (!elements.includes(element)) return
+  const [kind, reaction] = hit.path
+  if (kind === '_reaction') {
+    if (reaction === `${element}Swirl`) ctx.at(5, (c) => touch(c, element))
+    return
+  }
+  if (
+    hit.applies &&
+    hit.durability !== 0 &&
+    !kind.startsWith('_') &&
+    coreReach(hit).share > 0
+  )
+    touch(ctx, element)
+}
+
+/** A press's frames with ATK SPD: no cancel before its earliest (gcsim's CanQueueAfter) */
+export function pressFrames(hit: NormalHit, speed: number) {
+  const { windup = 0, toAbil, into = {} } = hit
+  const earliest = Math.min(toAbil, ...Object.values(into))
+  const at = (frames: number) =>
+    windup + Math.max(earliest, atkSpdAdjust(frames, speed))
+  return {
+    frames: at(hit.frames),
+    framesInto: {
+      normal: at(hit.toNormal),
+      charged: at(hit.toCharged),
+      skill: at(into.skill ?? toAbil),
+      burst: at(into.burst ?? toAbil),
+      dash: at(into.dash ?? toAbil),
+      jump: at(into.jump ?? toAbil),
+      swap: at(into.swap ?? toAbil),
+      ...(into.walk !== undefined && { walk: at(into.walk) }),
+      wait: windup + (into.wait ?? earliest),
+    },
+  }
+}
 
 /** A context with some of its methods replaced (its own sit on its prototype: a copy has none) */
 export const layered = (
@@ -73,14 +108,16 @@ export function atkSpdAdjust(frames: number, speed: number) {
 
 /**
  * A normal attack string (N1..Nn): each hit after the previous one's cancel into a normal attack;
- * `onHit(i, delay, j)` schedules hit i's j-th damage instance. The result's frames are the last
- * hit's.
+ * `onHit(i, delay, j, start)` schedules hit i's j-th damage instance, of the press `start` frames
+ * in. The result's frames are the last hit's. `press` changes the row of a press whose frames depend
+ * on what came before it.
  */
 export function normalString(
   hits: NormalHit[],
   count: number,
-  onHit: (i: number, delay: number, hitIndex: number) => void,
-  ctx?: SimContext
+  onHit: (i: number, delay: number, hitIndex: number, start: number) => void,
+  ctx?: SimContext,
+  press?: (hit: NormalHit, i: number, step: number) => NormalHit
 ): ActionResult {
   const trace = ctx?.frameTrace
   const pauses = ctx?.hitlagEdit
@@ -95,66 +132,190 @@ export function normalString(
   const n = Math.max(1, count)
   const first = ctx?.normalSequence(hits.length, n) ?? 0
   const normalStarts: NormalStateStart[] = []
+  const rowOf = (step: number): NormalHit => {
+    const i = (first + step) % hits.length
+    const hit = press?.(hits[i], i, step) ?? hits[i]
+    const { windup } = hit
+    return windup
+      ? { ...hit, hitmarks: hit.hitmarks.map((at) => at + windup) }
+      : hit
+  }
+  const framesOf = (row: NormalHit, step: number) =>
+    pressFrames(
+      row,
+      ctx?.normalAttackSpeed?.(step > 0) ?? ctx?.attackSpeed ?? 0
+    )
   for (let step = 0; step < n; step++) {
     const i = (first + step) % hits.length
+    const row = rowOf(step)
     normalStarts.push({ offset: start, index: i })
+    if (row.windup) trace?.windups.push({ at: start, frames: row.windup })
     let pause = 0
-    hits[i].hitmarks.forEach((h, j) => {
-      const at = start + h + (hits[i].worldTimeHits ? 0 : pause)
+    ctx?.queueFrom?.(start)
+    row.hitmarks.forEach((h, j) => {
+      const at = start + h + (row.worldTimeHits ? 0 : pause)
       if (trace && original[i].hitlag?.[j] !== undefined)
         trace.pauses.push({
           key: `${i}.${j}`,
           at,
-          frames: hits[i].hitlag![j],
+          frames: row.hitlag![j],
           base: original[i].hitlag![j],
         })
-      onHit(i, at, j)
-      if (ctx && hits[i].hitlag?.[j])
+      onHit(i, at, j, start)
+      if (ctx && row.hitlag?.[j])
         ctx.hit(at, {
           path: ['_marker', 'hitlag'],
           tag: 'other',
           element: 'physical',
-          animationPause: hits[i].hitlag![j],
+          animationPause: row.hitlag![j],
           label: 'Melee hitlag',
         })
-      pause += hits[i].hitlag?.[j] ?? 0
+      pause += row.hitlag?.[j] ?? 0
     })
     if (step < n - 1)
       start += withHitlag(
-        {
-          frames: Math.max(
-            hits[i].toAbil,
-            atkSpdAdjust(
-              hits[i].toNormal,
-              ctx?.normalAttackSpeed?.(step > 0) ?? ctx?.attackSpeed ?? 0
-            )
-          ),
-        },
-        hits[i]
+        { frames: framesOf(row, step).framesInto.normal },
+        row
       ).frames
   }
-  const last = hits[(first + n - 1) % hits.length]
-  const speed = ctx?.normalAttackSpeed?.(n > 1) ?? ctx?.attackSpeed ?? 0
-  const into = Object.fromEntries(
-    Object.entries(normalInto(last)!).map(([kind, frames]) => [
-      kind,
-      Math.max(last.toAbil, atkSpdAdjust(frames!, speed)),
-    ])
-  )
-  const frames = Math.max(last.toAbil, atkSpdAdjust(last.frames, speed))
+  const last = rowOf(n - 1)
+  const { frames, framesInto: into } = framesOf(last, n - 1)
   if (trace) trace.lastNormal = { frames, into }
-  const result = withHitlag({ frames, framesInto: into }, last)
+  const state = (last.windup ?? 0) + last.frames
   return {
+    ...delayed(withHitlag({ frames, framesInto: into }, last), start),
+    ...(state !== frames && {
+      stateFrames: start + withHitlag({ frames: state }, last).frames,
+    }),
     normalStarts,
-    frames: start + result.frames,
-    framesInto: Object.fromEntries(
-      Object.entries(result.framesInto!).map(([k, v]) => [
-        k,
-        start + (v as number),
-      ])
-    ),
   }
 }
+
+/** `result` with a form's own `delays` at each of its presses (`NormalStateStart.delays`) */
+export const startDelays = (
+  result: ActionResult,
+  ...delays: NonNullable<NormalStateStart['delays']>
+): ActionResult => ({
+  ...result,
+  normalStarts: result.normalStarts?.map((start) => ({ ...start, delays })),
+})
+
+/** `result` `by` frames later (a string's first press still starts at 0) */
+export const delayed = (result: ActionResult, by: number): ActionResult =>
+  by === 0
+    ? result
+    : {
+        ...result,
+        frames: result.frames + by,
+        ...(result.stateFrames && { stateFrames: result.stateFrames + by }),
+        ...(result.framesInto && {
+          framesInto: Object.fromEntries(
+            Object.entries(result.framesInto).map(([kind, frames]) => [
+              kind,
+              (frames as number) + by,
+            ])
+          ),
+        }),
+        ...(result.normalStarts && {
+          normalStarts: result.normalStarts.map((start, step) =>
+            step ? { ...start, offset: start.offset + by } : start
+          ),
+        }),
+      }
+
+/**
+ * A buff each tick from `first` to `last` renews for `duration` frames: hitlag lengthens what is
+ * left after the last one
+ */
+export function renewedBuff(
+  ctx: SimContext,
+  owner: CharacterKey,
+  path: string[],
+  value: string,
+  [first, last]: readonly [number, number],
+  duration: number,
+  hitlag: 'recipient' | 'enemy'
+) {
+  ctx.buff(owner, path, value, first, last - first)
+  ctx.buff(owner, path, value, last, duration, { hitlag })
+}
+
+/** `ctx` with every hit, buff and task `offset` frames later (an attack played after another) */
+export const shifted = (ctx: SimContext, offset: number): SimContext =>
+  layered(ctx, {
+    hit: (delay, hit, travel) => ctx.hit(offset + delay, hit, travel),
+    buff: (owner, path, value, delay, duration, options) =>
+      ctx.buff(owner, path, value, offset + delay, duration, options),
+    at: (delay, fn) => ctx.at(offset + delay, fn),
+    atCharacter: (key, delay, fn) => ctx.atCharacter(key, offset + delay, fn),
+    queueFrom: (delay) => ctx.queueFrom(offset + delay),
+  })
+
+/** `ctx` for the string of a stance that counts its attacks apart from the ordinary ones */
+export const inStance = (ctx: SimContext): SimContext =>
+  layered(ctx, {
+    normalSequence: (length, count) => ctx.normalSequence(length, count, true),
+  })
+
+/**
+ * How many of `count` presses of `hits` start in a stance with `left` frames of its user's clock to
+ * go: the first one, played now, always does
+ */
+export function pressesWithin(
+  ctx: SimContext,
+  hits: NormalHit[],
+  count: number,
+  left: number
+) {
+  const first = ctx.normalSequence(hits.length, 0)
+  let start = 0
+  for (let k = 0; k < count; k++) {
+    if (k && start > left) return k
+    const row = hits[(first + k) % hits.length]
+    start += pressFrames(row, ctx.normalAttackSpeed(k > 0)).framesInto.normal
+  }
+  return count
+}
+
+/**
+ * `lead`'s presses, then the `count` left after them (`rest`), from its cancel into a Normal Attack:
+ * one Normal Attack string, as when a stance ends in the middle of it
+ */
+export function joined(
+  ctx: SimContext,
+  lead: ActionResult,
+  count: number,
+  rest: (ctx: SimContext, count: number) => ActionResult
+): ActionResult {
+  if (count <= 0) return lead
+  const offset = lead.framesInto?.normal ?? lead.frames
+  const pauses = ctx.frameTrace?.pauses
+  const before = pauses?.length
+  const string = rest(shifted(ctx, offset), count)
+  for (const pause of pauses?.slice(before) ?? []) pause.at += offset
+  return {
+    ...delayed(string, offset),
+    cooldown: lead.cooldown,
+    normalStarts: [
+      ...(lead.normalStarts ?? []),
+      ...(string.normalStarts ?? []).map((n) => ({
+        ...n,
+        offset: offset + n.offset,
+      })),
+    ],
+  }
+}
+
+/**
+ * `count` Normal Attack presses, the first of which is another attack (`lead`): it, then the rest
+ * of the string (`rest`). That first press isn't a Normal Attack: `normalStarts` has only the others
+ */
+export const ledString = (
+  ctx: SimContext,
+  lead: ActionResult,
+  count: number,
+  rest: (ctx: SimContext, count: number) => ActionResult
+): ActionResult => joined(ctx, { ...lead, normalStarts: [] }, count - 1, rest)
 
 /** Add a hit's animation pause to cancels that occur on or after it. Timers keep real time. */
 export function withHitlag(
@@ -188,13 +349,18 @@ export function withHitlag(
       )
     )
   }
+  // gcsim queues a written wait at the earliest cancel (CanQueueAfter)
+  const into = result.framesInto && {
+    wait: Math.min(result.frames, ...Object.values(result.framesInto)),
+    ...result.framesInto,
+  }
   return {
     ...result,
     frames: frames(result.frames),
-    ...(result.framesInto
+    ...(into
       ? {
           framesInto: Object.fromEntries(
-            Object.entries(result.framesInto).map(([kind, base]) => [
+            Object.entries(into).map(([kind, base]) => [
               kind,
               hit.normalizedInto?.includes(kind as never)
                 ? base!
@@ -205,6 +371,61 @@ export function withHitlag(
         }
       : {}),
   }
+}
+
+/** `withHitlag`, plus the markers that pause its user's clock (and the enemy) at each hit */
+export function pausedBy(
+  ctx: SimContext,
+  result: ActionResult,
+  hit: Pick<NormalHit, 'hitmarks' | 'hitlag'>
+): ActionResult {
+  hit.hitmarks.forEach((at, i) => {
+    if (hit.hitlag?.[i])
+      ctx.hit(at, {
+        path: ['_marker', 'hitlag'],
+        tag: 'other',
+        element: 'physical',
+        animationPause: hit.hitlag[i],
+        label: 'Melee hitlag',
+      })
+  })
+  return withHitlag(result, hit)
+}
+
+/** A projectile's or a gadget's hit pauses only the enemy: its aura and the statuses on it */
+export const enemyHitlag = (ctx: SimContext, delay: number, frames = 4) =>
+  ctx.hit(delay, {
+    path: ['_marker', 'hitlag'],
+    tag: 'other',
+    element: 'physical',
+    animationPause: 0,
+    enemyAnimationPause: frames,
+    label: 'Enemy hitlag',
+  })
+
+/**
+ * The pause of a hit that isn't part of its user's action (a triggered or a late one): gcsim
+ * applies it to the user while on the field, in whatever action it is then (player.ApplyHitlag)
+ */
+export function triggeredHitlag(
+  ctx: SimContext,
+  characterKey: CharacterKey,
+  delay: number,
+  frames: number,
+  label: string
+) {
+  ctx.at(delay, (c) => {
+    if (c.onField !== characterKey) return
+    c.hit(0, {
+      characterKey,
+      path: ['_marker', 'hitlag'],
+      tag: 'other',
+      element: 'physical',
+      animationPause: frames,
+      extendsAction: true,
+      label,
+    })
+  })
 }
 
 /** A character's body type, for the template jump (gcsim's CharBody) */
@@ -247,99 +468,13 @@ export const templateJump = (
   }
 }
 
-export const kitFramesInto = (r: ActionResult, next: Kind | undefined) =>
+export const kitFramesInto = (
+  r: ActionResult,
+  next: Kind | 'walk' | undefined
+) =>
   next !== undefined && r.framesInto?.[next] !== undefined
     ? r.framesInto[next]!
     : r.frames
-
-/**
- * gcsim's normal-attack watcher (internal/template/minazuki): while `active`, the active character
- * entering a normal attack state fires `fire` (unless within `icd` frames of the last one), then
- * every `every` frames while that normal attack state lasts. Used by Xingqiu's and Yelan's bursts,
- * Thoma's burst and Fischl's C6.
- */
-export interface NormalWatcher {
-  last: number
-  tickId: number
-  /** The current normal attack state's end */
-  normalEnd: number
-  normalStart: number
-  firstNormal: boolean
-  /** The current normal attack's start delay (gcsim reads the active one's at each tick) */
-  startDelay: number
-}
-export const newNormalWatcher = (): NormalWatcher => ({
-  last: Number.NEGATIVE_INFINITY,
-  tickId: 0,
-  normalEnd: -1,
-  normalStart: -1,
-  firstNormal: false,
-  startDelay: 0,
-})
-
-export function watchAction(
-  ctx: SimContext,
-  w: NormalWatcher,
-  action: RotationAction,
-  /** How long the action lasts before the next one */
-  frames: number,
-  hooks: {
-    active: (c: SimContext) => boolean
-    fire: (c: SimContext) => void
-    icd?: number
-    every?: number
-    /** Frames into each normal attack its state is checked (the attack's start delay) */
-    delay?: number
-    /** Native periodic checks and cooldowns pause on this character's clock. */
-    clock?: CharacterKey
-  },
-  normalStarts?: readonly NormalStateStart[],
-  /** How long the normal-attack state lasts (through a following wait); default `frames` */
-  stateFrames?: number
-) {
-  if (action.kind !== 'normal') {
-    w.normalEnd = ctx.now
-    return
-  }
-  w.normalEnd = ctx.now + (stateFrames ?? frames)
-  const count = Math.max(1, action.count ?? 1)
-  const starts =
-    normalStarts ??
-    Array.from({ length: count }, (_, i) => ({
-      offset: Math.round((i * frames) / count),
-      index: i,
-    }))
-  for (const { offset, index } of starts) {
-    ctx.at(offset, (c) => {
-      w.normalStart = c.now
-      w.firstNormal = index === 0
-      w.startDelay = hooks.delay ?? 0
-    })
-    ctx.at(offset + (hooks.delay ?? 0), (c) => stateStart(c, w, hooks))
-  }
-}
-
-function stateStart(
-  c: SimContext,
-  w: NormalWatcher,
-  hooks: Parameters<typeof watchAction>[4]
-) {
-  const clock = hooks.clock ?? c.onField
-  const now = c.characterFrame(clock)
-  if (!hooks.active(c) || (hooks.icd !== undefined && now - w.last < hooks.icd))
-    return
-  const id = ++w.tickId
-  w.last = now
-  hooks.fire(c)
-  const tick = (c2: SimContext) => {
-    if (id !== w.tickId || c2.now >= w.normalEnd || !hooks.active(c2)) return
-    if (w.firstNormal && c2.now - w.normalStart < w.startDelay) return
-    w.last = c2.characterFrame(clock)
-    hooks.fire(c2)
-    c2.atCharacter(clock, hooks.every ?? 60, tick)
-  }
-  c.atCharacter(clock, hooks.every ?? 60, tick)
-}
 
 /**
  * A shield created (kqmsim's Shields.Add, which emits OnShielded) `delay` frames from now, lasting
@@ -369,6 +504,13 @@ export function shieldMarker(
     label,
   })
 }
+
+/** What gives a later hit the stats of an earlier `ctx.snapshot()` */
+export const statsOf = ({ t, onField, states }: SimSnapshot) => ({
+  snapshotT: t,
+  snapshotOnField: onField,
+  snapshotStates: states,
+})
 
 /**
  * A turret's particles from one of its hits (kqmsim's particle callback), `delay` frames from now:
@@ -408,93 +550,6 @@ export function hitParticles(
   if (own < ready) return ready
   turretParticles(ctx, 0, expected, key)
   return own + icd + 1
-}
-
-/** The particles a kit reacts to picking up (Raiden's A1, Jean's C2), kept in its state */
-export interface ParticleWatch {
-  /** Each member's marked turret particles short of a whole one */
-  owed: Partial<Record<CharacterKey, number>>
-  /** Members whose Skill was used and has not hit yet (its first hit makes the particles) */
-  skillUsed: Partial<Record<CharacterKey, RotationAction>>
-  /** The last reaction that made Electro Resonance's particle */
-  resonance: number
-}
-
-export const particleWatch = (): ParticleWatch => ({
-  owed: {},
-  skillUsed: {},
-  resonance: Number.NEGATIVE_INFINITY,
-})
-
-/** In `onPartyAction`: a member's Skill, for `watchParticles` */
-export function watchSkillUse(
-  watch: ParticleWatch,
-  actor: CharacterKey,
-  action: RotationAction
-) {
-  if (action.kind === 'skill') watch.skillUsed[actor] = action
-}
-
-/** Electro Resonance: a party of four with two Electro members */
-const electroResonance = (members: readonly CharacterKey[]) =>
-  members.length === 4 &&
-  members.filter((key) => getCharEle(key) === 'electro').length >= 2
-
-/**
- * In `onHit`: runs `pickup` as the party picks up particles, `particleDelay` after the hit that
- * makes them, as the energy timeline has them: kits' particle hits, marked turret and hit
- * particles (a whole one at a time), marked Skill particles, other Skills' first hit (a turret
- * option's each second) and Electro Resonance's. Favonius and enemy drops are not simulated.
- */
-export function watchParticles(
-  ctx: SimContext,
-  watch: ParticleWatch,
-  hit: SimHit,
-  pickup: (ctx: SimContext) => void
-) {
-  const maker = hit.characterKey
-  const arrive = (delay: number) => ctx.at(delay, pickup)
-  switch (hit.path[0]) {
-    case '_particle':
-      pickup(ctx)
-      return
-    case '_marker':
-      if (hit.path[1] === 'particles') arrive(particleDelay(maker))
-      else if (hit.path[1] === 'turretParticles') {
-        const owed = (watch.owed[maker] ?? 0) + (Number(hit.path[2]) || 0)
-        watch.owed[maker] = owed % 1
-        if (owed >= 1) arrive(particleDelay(maker))
-      }
-      return
-    case '_reaction':
-      if (
-        electroResonance(ctx.members) &&
-        ELECTRO_RESONANCE_REACTIONS.includes(hit.path[1]) &&
-        hit.t - watch.resonance >= 300
-      ) {
-        watch.resonance = hit.t
-        arrive(100)
-      }
-      return
-  }
-  const use = watch.skillUsed[maker]
-  if (
-    !use ||
-    hit.path[0].startsWith('_') ||
-    (hit.tag !== 'skill' && hit.path[0] !== 'skill')
-  )
-    return
-  delete watch.skillUsed[maker]
-  if (particlesMarked(maker) || PARTICLE_MARKED.has(maker)) return
-  const options = energyCalcData[maker]?.skills ?? []
-  const option =
-    options.find((skill) =>
-      (use.hold ? /hold/i : /press|tap/i).test(skill.label)
-    ) ?? options[0]
-  if (option?.perSecond)
-    for (let second = 0; second < option.duration; second++)
-      arrive((second + 1) * 60 + particleDelay(maker))
-  else if (option?.particles) arrive(particleDelay(maker))
 }
 
 /**

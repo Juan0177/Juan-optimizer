@@ -34,6 +34,7 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *                and the attack never hits (gcsim's charge[early_cancel=1], also accepted)
  *   E[recast]  Fischl's Skill recalling Oz to her side while he is out, the Burst's Oz too (gcsim's
  *                skill[recast=1], also accepted); a plain E summons a new Oz once he has left
+ *   E[counter=1]  Beidou's tap catches 1 hit (2: its maximum bonus; the enemy has to attack)
  *   E[foresight=crit,er]  Qingping's Subtle Foresight buffs granted in that order from this Skill
  *                on (the rest after them; DMG, CRIT Rate, ER by default), [foresight=average] a third
  *                of a stack of each per White Stone
@@ -88,6 +89,8 @@ export interface RotationAction {
   hold?: boolean
   /** Skill: the stacks a hold is held for (Beidou's Polaris, "hE[stacks=1]"; the kit's most when absent) */
   stacks?: number
+  /** Skill: the hits a tap parries (Beidou's Tidecaller, "E[counter=1]", gcsim's counter) */
+  counter?: number
   /** Skill: Fischl's recall of the Oz out ("E[recast]"), not a new summon */
   recast?: boolean
   /** Skill: Qingping's Subtle Foresight order ("E[foresight=crit,er]": "crit,er,dmg"), or "average" */

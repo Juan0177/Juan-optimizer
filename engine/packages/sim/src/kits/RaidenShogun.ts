@@ -1,6 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats, getCharEle } from '@genshin-optimizer/gi/stats'
 import { energyCalcData } from '../energyCalcData'
+import {
+  type ParticleWatch,
+  particleWatch,
+  watchParticles,
+  watchSkillUse,
+} from '../particleWatch'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -8,11 +14,8 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
-  type ParticleWatch,
-  particleWatch,
+  pausedBy,
   turretParticles,
-  watchParticles,
-  watchSkillUse,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/raiden, main as of 2026-11-10. */
@@ -147,7 +150,9 @@ const inMusou = (s: RaidenState, ctx: SimContext) =>
 
 /** C4: party members (not Raiden) gain ATK +30% for 10 s when the Musou state ends */
 const c4Buff = (ctx: SimContext) =>
-  ctx.buff('RaidenShogun', ['RaidenShogun', 'c4'], 'c4', 0, 10 * 60)
+  ctx.buff('RaidenShogun', ['RaidenShogun', 'c4'], 'c4', 0, 10 * 60, {
+    hitlag: 'recipient',
+  })
 
 /** Musou Isshin ends (by time or by leaving the field): C2's DEF ignore stops, C4 starts */
 function endMusou(ctx: SimContext, s: RaidenState) {
@@ -261,7 +266,11 @@ export const kit = defineKit({
             icd: 'normal',
             label: 'Musou Isshin (Charged Attack 2)',
           })
-          return { frames: 56, framesInto: { dash: 32, jump: 32 } }
+          return pausedBy(
+            ctx,
+            { frames: 56, framesInto: { dash: 32, jump: 32 } },
+            { hitmarks: [32], hitlag: [5] }
+          )
         }
         ctx.hit(22, {
           path: ['charged', 'dmg'],
@@ -272,10 +281,14 @@ export const kit = defineKit({
           icd: 'ExtraAttack',
           label: 'Charged Attack',
         })
-        return {
-          frames: 37,
-          framesInto: { dash: 22, jump: 22, swap: 36 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 37,
+            framesInto: { dash: 22, jump: 22, swap: 36 },
+          },
+          { hitmarks: [22], hitlag: [5] }
+        )
       case 'skill': {
         ctx.hit(51, {
           path: ['skill', 'dmg'],

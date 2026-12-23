@@ -76,12 +76,14 @@ export const kit = defineKit({
           ? hit.path[1].slice(0, -5)
           : ''
     if (['pyro', 'hydro', 'electro', 'cryo'].includes(e))
-      ctx.buff('Sucrose', ['Sucrose', `swirl${e}`], e, 0, 480)
+      ctx.buff('Sucrose', ['Sucrose', `swirl${e}`], e, 0, 480, {
+        hitlag: 'recipient',
+      })
   },
   act(ctx, s: SucroseState, action, previous) {
     switch (action.kind) {
       case 'normal': {
-        const count = Math.min(action.count ?? 1, sucroseNormals.length)
+        const count = action.count ?? 1
         const r = normalString(
           sucroseNormals,
           count,
@@ -136,10 +138,13 @@ export const kit = defineKit({
         })
         // A4: the party's EM for 8 s after a skill hit (the sheet's skillHit cond)
         ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', 42, 8 * 60, {
+          hitlag: 'recipient',
           snapshot: a4Snapshot(ctx),
         })
         // Hexerei: the party's DMG for 15 s after the Skill (the sheet's lockAfterSkill cond)
-        ctx.buff('Sucrose', ['Sucrose', 'lockAfterSkill'], 'on', 0, 15 * 60)
+        ctx.buff('Sucrose', ['Sucrose', 'lockAfterSkill'], 'on', 0, 15 * 60, {
+          hitlag: 'recipient',
+        })
         return {
           cooldown: { key: 'skill', frames: 900, delay: 9 },
           frames: 68,
@@ -197,6 +202,7 @@ export const kit = defineKit({
             statSnapshots,
           })
           ctx.buff('Sucrose', ['Sucrose', 'skillHit'], 'hit', t, 8 * 60, {
+            hitlag: 'recipient',
             snapshot: a4Snapshot(ctx),
           })
           ctx.at(t, (c) => {
@@ -220,7 +226,9 @@ export const kit = defineKit({
           })
         }
         // Hexerei: the Hexerei members' DMG for 20 s after the burst (sheet's lockAfterBurst cond)
-        ctx.buff('Sucrose', ['Sucrose', 'lockAfterBurst'], 'on', 0, 20 * 60)
+        ctx.buff('Sucrose', ['Sucrose', 'lockAfterBurst'], 'on', 0, 20 * 60, {
+          hitlag: 'recipient',
+        })
         return {
           cooldown: { key: 'burst', frames: 1200, delay: 18 },
           frames: 65,

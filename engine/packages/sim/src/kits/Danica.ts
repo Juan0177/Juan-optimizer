@@ -19,14 +19,15 @@ import {
  * The pinned source has no Anchor Normal Attacks, On-Field Skill E2 / Battle Maid or C2 Toast;
  * those follow the game text (and the Excitement tooltip), with the frames marked ESTIMATE. */
 /**
- * kqmsim's hitmarks; hit to next hit from live 7.3 recordings: N2→N3 44, N3→N4 87, N4→N1 72, and
- * N3's second instance ("×2" in the game data, one in kqmsim) 28 after the first, without hitlag.
+ * kqmsim's hitmarks and the game's pauses; hit to next hit from live 7.3 recordings (pauses
+ * included): N2→N3 44, N3→N4 87, N4→N1 72, and N3's second instance ("×2" in the game data, one in
+ * kqmsim) 28 after the first.
  */
 const normals: NormalHit[] = [
   {
     hitmarks: [27],
-    hitlag: [10],
-    toNormal: 38,
+    hitlag: [9],
+    toNormal: 39,
     toCharged: 41,
     toAbil: 27,
     frames: 54,
@@ -40,18 +41,17 @@ const normals: NormalHit[] = [
     frames: 66,
   },
   {
-    hitmarks: [19, 47],
-    hitlag: [9, 0],
-    worldTimeHits: true,
-    toNormal: 56,
+    hitmarks: [19, 38],
+    hitlag: [9, 9],
+    toNormal: 47,
     toCharged: 40,
     toAbil: 19,
     frames: 72,
   },
   {
     hitmarks: [41],
-    hitlag: [13],
-    toNormal: 73,
+    hitlag: [11],
+    toNormal: 75,
     toCharged: 109,
     toAbil: 41,
     frames: 112,
@@ -153,7 +153,9 @@ const hit = (
   path: string[],
   label: string,
   applies = false,
-  tag: SimHit['tag'] = 'directStellarConduct'
+  tag: SimHit['tag'] = 'directStellarConduct',
+  /** A heavy hit's poise */
+  poise?: number
 ) =>
   c.hit(delay, {
     path,
@@ -162,7 +164,10 @@ const hit = (
     element: tag === 'normal' ? 'physical' : 'electro',
     applies,
     icd: 'none',
+    ...(poise && { blunt: true, poiseDamage: poise }),
   })
+/** Her anchor's Normal Attacks' poise (they are heavy hits, as are her Skill's) */
+const ANCHOR_POISE = [84.9, 77.7, 50.6, 124.1]
 const set = (c: SimContext, name: string, value: string) =>
   c.state('Danica', ['Danica', name], value)
 const radiance = (c: SimContext) =>
@@ -295,7 +300,15 @@ function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
         'Will to Purge (C2 Cleansing Edict, Stellar-Conduct)'
       )
     else
-      hit(c2, 0, ['skill', 'onFieldDmg'], 'On-Field Skill E2 (Stellar-Conduct)')
+      hit(
+        c2,
+        0,
+        ['skill', 'onFieldDmg'],
+        'On-Field Skill E2 (Stellar-Conduct)',
+        false,
+        undefined,
+        100
+      )
     if (lastPurge)
       c2.at(1, (after) => {
         s.anchorEnd = after.now
@@ -324,7 +337,15 @@ function willToProtect(ctx: SimContext, s: State): ActionResult {
   // Skill's refreshed Anchor at most
   aegisOn(ctx, s, 'Defense Maid shield')
   // (live 7.3 hit log: the hit 52 frames and the Burst 72 after the swap, less its 15 at that ping)
-  hit(ctx, 37, ['skill', 'entryDmg'], 'Entry Skill (Stellar-Conduct)')
+  hit(
+    ctx,
+    37,
+    ['skill', 'entryDmg'],
+    'Entry Skill (Stellar-Conduct)',
+    false,
+    undefined,
+    100
+  )
   dropBall(ctx, s, 37, 'Entry Skill')
   return { frames: 57 }
 }
@@ -394,6 +415,8 @@ function anchorString(
       const i = stages[step]
       c.hit(t, {
         path: ['skill', `anchor${i}`],
+        blunt: true,
+        poiseDamage: ANCHOR_POISE[i],
         tag: 'normal',
         element: 'electro',
         applies: true,
@@ -519,7 +542,10 @@ export const kit = defineKit({
                 c,
                 0,
                 ['burst', i === 0 ? 'hit1ScDmg' : 'hit5ScDmg'],
-                'Burst (Stellar-Conduct)'
+                'Burst (Stellar-Conduct)',
+                false,
+                undefined,
+                20
               )
             hit(
               c,
@@ -530,7 +556,8 @@ export const kit = defineKit({
               ],
               'Burst',
               [0, 2, 4].includes(i),
-              'burst'
+              'burst',
+              i === 0 ? 60 : i === 4 ? 90 : undefined
             )
           })
         )

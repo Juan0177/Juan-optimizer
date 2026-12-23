@@ -1,12 +1,14 @@
 import { betaKits, partyHasAccord } from '../enlightened'
 import { annulusHitChance } from '../geometry'
-import { defineKit, type SimContext } from '../types'
+import { defineKit, type SimContext, type SimSnapshot } from '../types'
 
 import {
   flatEnergy,
   GCSIM,
   type NormalHit,
   normalString,
+  renewedBuff,
+  statsOf,
   templateJump,
   turretParticles,
 } from './common'
@@ -88,7 +90,8 @@ const GIANT_SHARDS = [180, 450, 720]
 /** The Sagefrost Codex's bloom follows the arrow's own */
 const CODEX_DELAY = 18
 
-const lotusExplosion = (ctx: SimContext, delay: number) => {
+/** An Ice Lotus explodes, with the stats of its cast */
+const lotusExplosion = (ctx: SimContext, delay: number, cast: SimSnapshot) => {
   if (!betaKits) turretParticles(ctx, delay, 2)
   ctx.hit(delay, {
     path: ['skill', 'dmg'],
@@ -97,6 +100,7 @@ const lotusExplosion = (ctx: SimContext, delay: number) => {
     applies: true,
     icd: 'none',
     label: 'Ice Lotus explosion',
+    ...statsOf(cast),
   })
 }
 
@@ -194,6 +198,7 @@ export const kit = defineKit({
             icd: 'none',
             travel: 10,
             label: 'Frostflake Arrow',
+            snapshotDelay: 103 - skip,
             ...(action.weakspot && { weakspot: true }),
             ...(c6States && { states: c6States }),
           })
@@ -210,6 +215,7 @@ export const kit = defineKit({
           label: lotus
             ? 'Frostflake Arrow Bloom (Ice Lotus)'
             : 'Frostflake Arrow Bloom',
+          snapshotDelay: 103 - skip,
           ...(c6States && { states: c6States }),
         })
         if (codex)
@@ -221,6 +227,7 @@ export const kit = defineKit({
             icd: 'none',
             travel: 28 + CODEX_DELAY,
             label: 'Sagefrost Codex Bloom',
+            snapshotDelay: 103 - skip,
             ...(c6States && { states: c6States }),
           })
         // (C1's Cryo RES shred follows each arrow and bloom hit: see onHit)
@@ -230,6 +237,13 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
+        const accord = partyHasAccord(ctx.members)
+        // C2 Accord: Discernment, ATK +50% for 10 s
+        if (accord && c >= 2)
+          ctx.buff('Ganyu', ['Ganyu', 'c2Discernment'], 'on', 0, 600, {
+            hitlag: 'recipient',
+          })
+        const cast = ctx.snapshot()
         // Ice Lotus: the flower at 13f, its explosion at 373f, 2 particles each (game files'
         // IceBreaker_Dummy and _Dummy_EndBoom drops, kqmsim's particle callbacks). Enlightened: all
         // 4 at the flower's hit
@@ -240,23 +254,20 @@ export const kit = defineKit({
           applies: true,
           icd: 'none',
           label: 'Ice Lotus',
+          ...statsOf(cast),
         })
         turretParticles(ctx, 13, betaKits ? 4 : 2)
-        const accord = partyHasAccord(ctx.members)
         if (accord && ctx.partyCount('cryo') === 1) {
           const lotus = { end: ctx.now + 373, done: false }
           s.lotuses = [...s.lotuses.filter((l) => l.end > ctx.now), lotus]
           ctx.at(373, (at) => {
             if (lotus.done) return
             lotus.done = true
-            lotusExplosion(at, 0)
+            lotusExplosion(at, 0, cast)
           })
-        } else lotusExplosion(ctx, 373)
+        } else lotusExplosion(ctx, 373, cast)
         if (accord && ctx.partyCount('cryo') >= 2)
           s.codex = Math.min(s.codex + 1, c >= 2 ? 3 : 2)
-        // C2 Accord: Discernment, ATK +50% for 10 s
-        if (accord && c >= 2)
-          ctx.buff('Ganyu', ['Ganyu', 'c2Discernment'], 'on', 0, 600)
         if (c >= 6) s.c6Until = ctx.now + 30 * 60
         return {
           cooldown: { key: 'skill', frames: 10 * 60, delay: 10 },
@@ -267,7 +278,7 @@ export const kit = defineKit({
       case 'burst': {
         // Native targets this enemy at most once every 1.45 s. Other shards land uniformly
         // in the field's annulus; deterministic probability preserves real aura applications.
-        const snapshot = { t: ctx.now, onField: ctx.onField }
+        const cast = statsOf(ctx.snapshot())
         const giant = betaKits && ctx.partyCount('cryo') === 1
         if (giant)
           for (const fall of GIANT_SHARDS)
@@ -279,20 +290,13 @@ export const kit = defineKit({
                 applies: true,
                 icd: 'burst',
                 label: 'Celestial Shower (giant shard)',
-                statSnapshots: [
-                  { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-                  {
-                    stat: 'cryo_dmg_',
-                    path: ['total', 'cryo_dmg_'],
-                    ...snapshot,
-                  },
-                ],
+                ...cast,
               })
             )
         for (let i = 0; i < 900 && !giant; i += 18)
           ctx.at(122 + i, (at) => {
-            const targeted = at.now >= s.burstMarkedUntil
-            if (targeted) s.burstMarkedUntil = at.now + 87
+            const targeted = at.enemyFrame() > s.burstMarkedUntil
+            if (targeted) s.burstMarkedUntil = at.enemyFrame() + 87
             else
               s.collateralCredit += annulusHitChance(
                 0.5,
@@ -310,14 +314,7 @@ export const kit = defineKit({
                 applies: true,
                 icd: 'burst',
                 label: 'Celestial Shower',
-                statSnapshots: [
-                  { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-                  {
-                    stat: 'cryo_dmg_',
-                    path: ['total', 'cryo_dmg_'],
-                    ...snapshot,
-                  },
-                ],
+                ...cast,
               })
           })
         if (giant)
@@ -345,7 +342,15 @@ export const kit = defineKit({
         if (betaKits && c >= 1)
           ctx.buff('Ganyu', ['Ganyu', 'c1Field'], 'on', 122, 900)
         // A4: the active member in the area gets +20% Cryo DMG, refreshed by each tick (60f)
-        ctx.buff('Ganyu', ['Ganyu', 'A4'], 'on', 122, 882 + 60)
+        renewedBuff(
+          ctx,
+          'Ganyu',
+          ['Ganyu', 'A4'],
+          'on',
+          [122, 122 + 882],
+          60,
+          'recipient'
+        )
         // C4: the enemies' stacks (+5% DMG each, up to 5) go up every 3 s, and last 3 s after the
         // last tick
         if (c >= 4)

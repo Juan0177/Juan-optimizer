@@ -69,6 +69,7 @@ export type {
   KqmOption,
   KqmRanking,
   KqmResult,
+  KqmStage,
   KqmStep,
   KqmTeamOption,
   KqmWeapon,

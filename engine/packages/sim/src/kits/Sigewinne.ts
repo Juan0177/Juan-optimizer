@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   shieldMarker,
+  statsOf,
   templateJump,
 } from './common'
 
@@ -36,6 +37,7 @@ const sigewinneNormals: NormalHit[] = [
     toNormal: 82,
     toCharged: 38,
     toAbil: 38,
+    into: { walk: 67 },
     frames: 82,
   },
 ]
@@ -166,6 +168,7 @@ export const kit = defineKit({
         let tier = hold ? 1 : 0
         const bubbles = c >= 1 ? 8 : 5
         const src = ++s.skillSrc
+        const cast = statsOf(ctx.snapshot())
         const healsOthers = ctx.members.length > 1
         // a marker: A1's Convalescence starts with the skill (for `countedBuffs`)
         ctx.hit(0, {
@@ -187,6 +190,7 @@ export const kit = defineKit({
               icd: 'Sigewinne_ElementalArt',
               icdGroup: 'Sigewinne',
               label: 'Rebound Hydrotherapy',
+              ...cast,
             })
             // the thorn: on a bubble, if the ICD is over
             if (c2.now >= s.thornIcdUntil) {

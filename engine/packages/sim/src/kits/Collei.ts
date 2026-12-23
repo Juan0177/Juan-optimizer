@@ -1,6 +1,14 @@
-import type { SimContext, SimHit } from '../types'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { SimContext, SimHit, SimSnapshot } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  enemyHitlag,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  statsOf,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/collei, main as of 2026-11-10. */
 
@@ -47,12 +55,11 @@ const DENDRO_MARKS = [
   'spread',
   'bloom',
   'lunarBloom',
+  'hyperbloom',
+  'burgeon',
 ]
-/** Hyperbloom and Burgeon have no marker: their damage hits stand in (gcsim's events) */
-const DENDRO_HITS = ['hyperbloom', 'burgeon']
 const isDendroReaction = (hit: SimHit) =>
-  (hit.path[0] === '_reaction' && DENDRO_MARKS.includes(hit.path[1])) ||
-  (hit.path[0] === 'reaction' && DENDRO_HITS.includes(hit.path[1]))
+  hit.path[0] === '_reaction' && DENDRO_MARKS.includes(hit.path[1])
 
 /** Floral Brush: the ring is out from 20 frames (its release) until it returns at 157 */
 const RING_OUT = 20
@@ -65,6 +72,8 @@ const SPROUT_PERIOD = 89
 interface ColleiState {
   /** Trump-Card Kitty lasts until this frame */
   burstEnd: number
+  /** A4: who was in the Zone, until this frame of their clock (1 s, renewed every 0.5 s) */
+  inZone: Map<CharacterKey, number>
   extensions: number
   /** The current Floral Brush: its cast frame, while its ring is out or its Sprout lasts */
   brush: number
@@ -77,7 +86,7 @@ interface ColleiState {
 
 /** The Sprout's ticks from its start (the ring's return) while it lasts */
 function sproutTicks(ctx: SimContext, s: ColleiState, brush: number) {
-  const snapshot = { t: ctx.now, onField: ctx.onField }
+  const stats = statsOf(ctx.snapshot())
   const tick = (c: SimContext) => {
     if (s.brush !== brush || s.sproutEnd === undefined) return
     if (c.characterFrame('Collei') > s.sproutEnd) return
@@ -88,10 +97,7 @@ function sproutTicks(ctx: SimContext, s: ColleiState, brush: number) {
       applies: true,
       icd: 'ColleiSprout',
       label: 'Floral Sidewinder (Sprout)',
-      statSnapshots: [
-        { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-        { stat: 'dendro_dmg_', path: ['total', 'dendro_dmg_'], ...snapshot },
-      ],
+      ...stats,
     })
     c.at(SPROUT_PERIOD, tick)
   }
@@ -104,6 +110,7 @@ export const kit = defineKit({
   source: `${GCSIM}/collei`,
   init: (): ColleiState => ({
     burstEnd: -1,
+    inZone: new Map(),
     extensions: 0,
     brush: -1,
     sproutProc: false,
@@ -146,7 +153,7 @@ export const kit = defineKit({
         for (const [t, label] of [
           [34, 'Floral Brush'],
           [138, 'Floral Brush (return)'],
-        ] as const)
+        ] as const) {
           ctx.hit(t, {
             path: ['skill', 'dmg'],
             tag: 'skill',
@@ -156,6 +163,8 @@ export const kit = defineKit({
             snapshotDelay: RING_OUT,
             label,
           })
+          enemyHitlag(ctx, t)
+        }
         // A1: a party Dendro reaction while the ring is out gives the Sprout at its return (C2:
         // always, and one such reaction from the cast until the Sprout ends extends it by 3 s)
         const brush = ctx.now
@@ -178,6 +187,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'none',
             label: 'Forest of Falling Arrows (C6)',
+            snapshotDelay: 34,
           })
         return {
           cooldown: { key: 'skill', frames: 720, delay: 20 },
@@ -207,8 +217,14 @@ export const kit = defineKit({
         // the leaps keep the stats of that moment
         s.burstEnd = ctx.now + 25 + 378 + 1
         s.extensions = 0
-        const snapshot = { t: ctx.now + 25, onField: ctx.onField }
-        const tick = (c2: SimContext) => {
+        s.inZone.clear()
+        const zone = (c2: SimContext) => {
+          if (c2.now >= s.burstEnd) return
+          s.inZone.set(c2.onField, c2.characterFrame(c2.onField) + 60)
+          c2.at(30, zone)
+        }
+        ctx.at(25, zone)
+        const leap = (stats: SimSnapshot) => (c2: SimContext) => {
           if (c2.now >= s.burstEnd) return
           c2.hit(0, {
             path: ['burst', 'leapDmg'],
@@ -218,18 +234,11 @@ export const kit = defineKit({
             icd: 'Collei_Elemental_Burst',
             icdGroup: 'ColleiBurst',
             label: 'Trump-Card Kitty (Leap)',
-            statSnapshots: [
-              { stat: 'atk', path: ['total', 'atk'], ...snapshot },
-              {
-                stat: 'dendro_dmg_',
-                path: ['total', 'dendro_dmg_'],
-                ...snapshot,
-              },
-            ],
+            ...statsOf(stats),
           })
-          c2.at(30, tick)
+          c2.at(30, leap(stats))
         }
-        ctx.at(68, tick)
+        ctx.at(25, (c2) => c2.at(43, leap(c2.snapshot())))
         // C4: the others' EM for 12 s after the burst (the sheet's afterBurst condition)
         if (c >= 4)
           ctx.buff('Collei', ['Collei', 'afterBurst'], 'on', 0, 720, {
@@ -270,9 +279,10 @@ export const kit = defineKit({
         if (sproutOn) s.sproutEnd! += SPROUT
       }
     }
-    // A4: the active member's Dendro reaction in the Zone adds 1 s to it, up to 3 times
+    // A4: a Dendro reaction by a member in the Zone adds 1 s to it, up to 3 times
     if (
-      hit.characterKey === hit.onField &&
+      ctx.characterFrame(hit.characterKey) <=
+        (s.inZone.get(hit.characterKey) ?? -1) &&
       ctx.now < s.burstEnd &&
       s.extensions < 3
     ) {

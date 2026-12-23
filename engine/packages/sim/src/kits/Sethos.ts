@@ -119,6 +119,7 @@ const REFUND_REACTIONS = new Set([
   'stellarConduct',
   'quicken',
   'aggravate',
+  'hyperbloom',
 ])
 
 export const kit = defineKit({
@@ -224,6 +225,7 @@ export const kit = defineKit({
             swap: 30,
             // gcsim's CanQueueAfter is the walk cancel
             wait: 25,
+            walk: 25,
           },
         }
       case 'burst':
@@ -232,7 +234,16 @@ export const kit = defineKit({
         c2Stack(ctx, s, 'burst')
         return {
           cooldown: { key: 'burst', frames: 15 * 60 },
-          frames: 50,
+          // (gcsim's count sheet; its kit has 50 into everything)
+          frames: 53,
+          framesInto: {
+            skill: 51,
+            dash: 46,
+            jump: 42,
+            swap: 45,
+            wait: 41,
+            walk: 41,
+          },
         }
       case 'dash':
         // (Boy body: the template's dash)
@@ -248,15 +259,11 @@ export const kit = defineKit({
   },
   onHit(ctx, s: SethosState, hit) {
     // the skill's Energy refund on an Electro reaction it triggers: C2's regaining stack
-    // (a Hyperbloom has no marker of its own: its damage lands 60 frames after the core is hit)
     if (
       hit.characterKey === 'Sethos' &&
-      ((hit.path[0] === '_reaction' &&
-        hit.t === s.skillHitAt &&
-        REFUND_REACTIONS.has(hit.path[1])) ||
-        (hit.path[0] === 'reaction' &&
-          hit.path[1] === 'hyperbloom' &&
-          hit.t === s.skillHitAt + 60))
+      hit.path[0] === '_reaction' &&
+      hit.t === s.skillHitAt &&
+      REFUND_REACTIONS.has(hit.path[1])
     ) {
       s.skillHitAt = -1
       c2Stack(ctx, s, 'regaining')
