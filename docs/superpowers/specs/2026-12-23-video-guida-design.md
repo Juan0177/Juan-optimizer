@@ -9,12 +9,11 @@ ottimizzare la squadra; provare in KQM Theorycrafting una squadra che non si ha;
 
 **Fuori:** gc-web, contenuti della beta, UID veri.
 
-**Dati:** personaggi, armi e manufatti veri, presi dalle vetrine Enka di quattro account e uniti in un solo inventario:
+**Dati:** personaggi, armi e manufatti veri, presi da Enka e Akasha per quattro account e uniti in un solo inventario:
 con pezzi inventati il miglioramento sembra costruito apposta. Il file non entra nel repository.
 
-**Squadre:** per l'inventario una squadra con Flins, compagni e rotazione da decidere con Juan (Mavuika, Ineffa e
-Colombina, ora in `record.cjs`, sono scartati). Per la TC, scelta da Juan: Tsaritsa C0R1, Yae C1R0, Odette C0R0 e
-Danica C0R0.
+**Squadre (scelte da Juan):** Flins, Ineffa, Colombina e Sucrose per l'inventario; Tsaritsa C0R1, Yae C1R0, Odette C0R0
+e Danica C0R0 per la TC.
 
 **Approcci**
 1. Sequenza guidata nel browser, registrata da uno script (scelto): si rifà quando cambia l'interfaccia.

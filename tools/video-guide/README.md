@@ -13,7 +13,7 @@ python3 tools/video-guide/compose.py /tmp/registrazione /tmp/video
 
 Servono Playwright, ffmpeg, Pillow e il font Inter. Escono il video a 1440p, i sottotitoli `.srt` e il copione con i tempi.
 
-`build-db.ts` unisce le vetrine Enka degli UID in un solo inventario; il primo UID è l'account mostrato. Il file ha dati
+`build-db.ts` unisce le vetrine Enka e le build salvate su Akasha degli UID in un solo inventario; il primo UID è l'account mostrato. Il file ha dati
 di giocatori veri: va tenuto fuori dal repository. Nel video non compaiono né UID né nomi degli account.
 
 Percentuali e DPS detti nel video sono letti dal sito durante la registrazione. Squadre, obiettivo e rotazione sono

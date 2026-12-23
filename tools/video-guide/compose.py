@@ -115,7 +115,7 @@ def frame(t):
             [
                 ('juan0177.github.io/Juan-optimizer', 'Bold', 60, GOLD),
                 ('Basato su Stellar Optimizer (s-naveen) e Genshin Optimizer (frzyc)', 'Medium', 32, TEXT),
-                ('Vetrine da Enka.network. I manufatti vengono da più account, uniti per il video.', 'Regular', 26, DIM),
+                ('Dati da Enka.network e Akasha. I manufatti vengono da più account, uniti per il video.', 'Regular', 26, DIM),
                 ('Genshin Impact è di HoYoverse. Progetto non affiliato né approvato da HoYoverse.', 'Regular', 26, DIM),
             ],
             min(ease((t - END) / 0.4), ease((TOTAL - t) / 0.6)),

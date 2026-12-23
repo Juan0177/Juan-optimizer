@@ -221,9 +221,9 @@ async function tour() {
   await hideBeta()
   say(
     '3 · Crea la squadra',
-    'I personaggi che hai già sono in cima. Scegline quattro: qui Flins, Mavuika, Ineffa e Colombina. Così contano anche buff, risonanze e reazioni.'
+    'I personaggi che hai già sono in cima. Scegline quattro: qui Flins, Ineffa, Colombina e Sucrose. Così contano anche buff, risonanze e reazioni.'
   )
-  for (const n of ['Flins', 'Mavuika', 'Ineffa', 'Colombina'])
+  for (const n of ['Flins', 'Ineffa', 'Colombina', 'Sucrose'])
     await click(btn(new RegExp(n)).first(), 350)
   await hold()
   await click(btn('Fatto'), 1500)
@@ -335,30 +335,17 @@ async function tour() {
   await hold()
   say(
     team,
-    'Serve la rotazione, cioè l’ordine degli attacchi. Per molte squadre c’è un modello pronto; per questa premi «Scrivi la rotazione».'
+    'Serve la rotazione, cioè l’ordine degli attacchi. Per molte squadre c’è un modello pronto, e per questa ce ne sono due: usiamo il primo.'
   )
-  await click(btn(/^Scrivi la rotazione/).first(), 1500)
+  const ready = btn(/\d s$/).filter({ hasNotText: 'Non in questa' }).first()
+  await look(ready)
   await hold()
+  await click(ready, 2500)
   say(
     team,
-    'Scrivi il nome e gli attacchi: E è l’Abilità, Q il Tripudio, N4 quattro attacchi normali, D lo scatto. Q con il punto interrogativo: solo se è pronto.'
+    'Come si legge: E è l’Abilità, Q il Tripudio, N4 quattro attacchi normali, D lo scatto. Se la tua squadra non ha un modello, la scrivi qui tu.'
   )
-  await click(
-    modal().locator('[contenteditable=true],textarea:visible').first(),
-    300
-  )
-  for (const part of [
-    'Ineffa E Q? ',
-    '-> Colombina E Q? N1 ',
-    '-> Mavuika E N1 ',
-    '-> Flins E E N4 D N3 Q? N4 E Q? N4 D N4 ',
-    '-> Ineffa',
-  ]) {
-    await page.keyboard.insertText(part)
-    await page.waitForTimeout(500)
-    seg({ img: await shot(), dur: 0.7 })
-  }
-  await page.waitForTimeout(1500)
+  await look(modal().locator('[contenteditable=true],textarea:visible').first())
   await hold()
   await click(btn('Usa questa rotazione'), 2500)
   say(
