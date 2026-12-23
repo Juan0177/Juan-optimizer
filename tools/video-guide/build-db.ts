@@ -66,7 +66,7 @@ const same = (a: Artifact) =>
       .sort(),
   ].join()
 
-const add = (good: Good) => {
+const add = (good: Good, old = false) => {
   const worn = new Set<string>()
   for (const c of good.characters as Character[]) {
     // il Viaggiatore è uno solo, qualunque elemento abbia
@@ -79,7 +79,7 @@ const add = (good: Good) => {
     if (worn.has(w.location)) weapons.push(w)
   for (const { id: _, ...a } of good.artifacts as Artifact[]) {
     // Akasha tiene anche le versioni vecchie di un manufatto poi potenziato
-    if (a.rarity !== 5 || a.level !== 20) continue
+    if (old && (a.rarity !== 5 || a.level !== 20)) continue
     const location = worn.has(a.location) ? a.location : ''
     const known = artifacts.get(same(a))
     if (!known) artifacts.set(same(a), { ...a, location })
@@ -87,7 +87,7 @@ const add = (good: Good) => {
   }
 }
 for (const r of read) add(r.showcase.good as Good)
-for (const r of read) add(r.saved.good as Good)
+for (const r of read) add(r.saved.good as Good, true)
 
 const good = {
   format: 'GOOD',
