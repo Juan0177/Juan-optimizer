@@ -56,7 +56,7 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <h2 id="json">2. The JSON</h2>
 <p>Smallest valid link data:</p>
 <pre><code>{ "format": "stellar-team", "version": 1, "teams": [ { "members": [ { "character": "Bennett" } ] } ] }</code></pre>
-<p>Keys are case-sensitive <a href="https://stellaroptimizer.com/#/doc/KeyNaming">GOOD keys</a>: <a href="https://stellaroptimizer.com/#/doc/CharacterKey">characters</a>, <a href="https://stellaroptimizer.com/#/doc/WeaponKey">weapons</a>, <a href="https://stellaroptimizer.com/#/doc/ArtifactSetKey">artifact sets</a>, <a href="https://stellaroptimizer.com/#/doc/StatKey">stats</a>. Percent stats are written as shown in game: <code>26.4</code> means 26.4%, not 0.264.</p>
+<p>Keys are case-sensitive <a href="https://stellaroptimizer.com/#/doc/KeyNaming">GOOD keys</a>: <a href="https://stellaroptimizer.com/#/doc/CharacterKey">characters</a>, <a href="https://stellaroptimizer.com/#/doc/WeaponKey">weapons</a>, <a href="https://stellaroptimizer.com/#/doc/ArtifactSetKey">artifact sets</a>, <a href="https://stellaroptimizer.com/#/doc/StatKey">stats</a>. Percent stats are written as shown in game: <code>26.4</code> means 26.4%, not 0.264. Two artifact sets can also be sent by their in-game names: <code>EpochalAdvent</code> (<code>LegacyOfTheFirstChronicle</code>) and <code>EmpyreanSojourn</code> (<code>PreludeOfTheKingfisherCanopy</code>).</p>
 
 <p><span class="req">*</span> marks a required field. Every other field is optional and takes its default.</p>
 <h3>Top level</h3>
