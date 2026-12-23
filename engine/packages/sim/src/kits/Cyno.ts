@@ -2,11 +2,16 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   flatEnergy,
   GCSIM,
+  inStance,
+  joined,
   type NormalHit,
   normalString,
   particleMarker,
+  pressFrames,
+  startDelays,
   templateJump,
   withHitlag,
 } from './common'
@@ -35,7 +40,7 @@ const cynoNormals: NormalHit[] = [
   },
   {
     hitmarks: [17],
-    hitlag: [4],
+    hitlag: [8],
     toNormal: 22,
     toCharged: 23,
     toAbil: 17,
@@ -43,7 +48,7 @@ const cynoNormals: NormalHit[] = [
   },
   {
     hitmarks: [13, 22],
-    hitlag: [0, 4],
+    hitlag: [0, 5],
     toNormal: 27,
     toCharged: 26,
     toAbil: 22,
@@ -51,7 +56,7 @@ const cynoNormals: NormalHit[] = [
   },
   {
     hitmarks: [27],
-    hitlag: [4],
+    hitlag: [6],
     toNormal: 58,
     toCharged: 58,
     toAbil: 27,
@@ -60,9 +65,9 @@ const cynoNormals: NormalHit[] = [
 ]
 
 /**
- * Pactsworn Pathclearer's normal attacks (their own string). gcsim's halt frames are raw frames
- * (0.01 to 0.05, not seconds): any pause rounds up to a frame; N5 adds the defense halt (3.6).
- * Hits are character tasks, so N4's second hit waits for the first's pause.
+ * Pactsworn Pathclearer's normal attacks (their own string). The pauses of both strings are the
+ * game's (0.01 to 0.06 s; gcsim reads those seconds as frames). Hits are character tasks, so N4's
+ * second hit waits for the first's pause.
  */
 const cynoPactNormals: NormalHit[] = [
   {
@@ -83,7 +88,7 @@ const cynoPactNormals: NormalHit[] = [
   },
   {
     hitmarks: [18],
-    hitlag: [1],
+    hitlag: [2],
     toNormal: 41,
     toCharged: 39,
     toAbil: 18,
@@ -91,7 +96,7 @@ const cynoPactNormals: NormalHit[] = [
   },
   {
     hitmarks: [5, 14],
-    hitlag: [1, 1],
+    hitlag: [1, 2],
     toNormal: 27,
     toCharged: 36,
     toAbil: 14,
@@ -99,7 +104,7 @@ const cynoPactNormals: NormalHit[] = [
   },
   {
     hitmarks: [40],
-    hitlag: [4],
+    hitlag: [7],
     toNormal: 62,
     toCharged: 62,
     toAbil: 40,
@@ -148,9 +153,6 @@ interface CynoState {
   c6Icd: number
   /** C6: the current normal attack was queued with Day of the Jackal ready */
   c6Armed: boolean
-  /** gcsim's two normal counters (Pactsworn's and the plain string) */
-  pactCombo: number
-  plainCombo: number
 }
 
 /**
@@ -170,6 +172,7 @@ const C4_REACTIONS = [
   'quicken',
   'aggravate',
   'electroSwirl',
+  'hyperbloom',
 ]
 
 /** A1: is an Endseer window up now */
@@ -239,6 +242,21 @@ function ppSlide(ctx: SimContext, s: CynoState, hitmark: number) {
     extendPact(ctx, s, hitmark - left + 1)
 }
 
+/** How many of `count` presses start in Pactsworn, each keeping it up to its hit: the rest are plain */
+function pactPresses(ctx: SimContext, s: CynoState, count: number) {
+  const first = ctx.normalSequence(cynoPactNormals.length, 0)
+  let end = s.pactEnd - 1 - clock(ctx)
+  let start = 0
+  for (let k = 0; k < count; k++) {
+    if (k && start > end) return k
+    const row = cynoPactNormals[(first + k) % cynoPactNormals.length]
+    const hitmark = start + row.hitmarks[row.hitmarks.length - 1]
+    if (start < end && end < hitmark) end = hitmark + 1
+    start += pressFrames(row, ctx.normalAttackSpeed(k > 0)).framesInto.normal
+  }
+  return count
+}
+
 /**
  * C1 (Revelation): Together We Rise on Cyno until `end` (Cyno's clock): the c1Together conditional
  * names its holder
@@ -282,42 +300,10 @@ function skillCooldowns(ctx: SimContext, delay: number) {
   })
 }
 
-/**
- * gcsim keeps separate normal counters for Pactsworn and the plain string (both reset by any
- * other action): the engine's shared counter only tells whether the combo continues, so it is kept
- * at this mode's position, 0 after the string's last hit. Returns a context whose `normalSequence`
- * gives that position.
- */
-function comboContext(
-  ctx: SimContext,
-  s: CynoState,
-  pact: boolean,
-  count: number
-): SimContext {
-  const n = Math.max(1, count)
-  const at = ctx.normalSequence(1e6, 0)
-  if (at === 0) {
-    s.pactCombo = 0
-    s.plainCombo = 0
-  }
-  const length = pact ? cynoPactNormals.length : cynoNormals.length
-  const first = pact ? s.pactCombo : s.plainCombo
-  const next = (first + n) % length
-  if (pact) s.pactCombo = next
-  else s.plainCombo = next
-  // (all the way around when it is there already: the string's last hit)
-  ctx.normalSequence(1e6, (next - at + 1e6) % 1e6 || 1e6)
-  const wrapped = Object.create(ctx) as SimContext
-  wrapped.normalSequence = () => first
-  return wrapped
-}
-
 export const kit = defineKit({
   characterKey: 'Cyno',
   element: 'electro',
   source: `${GCSIM}/cyno`,
-  normalAnimationDelay: (_ctx, s: CynoState, kind) =>
-    kind === 'xingqiu' ? (s.pactActive ? 12 : 10) : 0,
   init: (): CynoState => ({
     c4Left: 0,
     c4TeamReady: -1,
@@ -340,8 +326,6 @@ export const kit = defineKit({
     c6End: -1e9,
     c6Icd: -1e9,
     c6Armed: false,
-    pactCombo: 0,
-    plainCombo: 0,
   }),
   onStart(ctx) {
     // Revelation is unlocked (gcsim's default)
@@ -360,6 +344,12 @@ export const kit = defineKit({
     actor === 'Cyno' && alreadyNormal && clock(ctx) < s.c1End ? 0.2 : 0,
   // In Pactsworn Pathclearer his normal, charged and plunging attacks and his E (Mortuary Rite)
   // have frames of their own
+  gcsimFields: {
+    normal: (ctx, s: CynoState) =>
+      s.pactActive
+        ? ctx.normalSequence(cynoPactNormals.length, 0, true) + 1
+        : undefined,
+  },
   variant(_ctx, s: CynoState, action) {
     if (!s.pactActive) return undefined
     const mode = 'Pactsworn Pathclearer'
@@ -381,14 +371,13 @@ export const kit = defineKit({
     const pact = s.pactActive
     switch (action.kind) {
       case 'normal': {
-        const combo = comboContext(ctx, s, pact, action.count ?? 1)
-        if (!pact) {
-          s.c6Armed = false
-          return normalString(
+        const count = Math.max(1, action.count ?? 1)
+        const plain = (c2: SimContext, n: number) =>
+          normalString(
             cynoNormals,
-            action.count ?? 1,
+            n,
             (i, d) =>
-              ctx.hit(d, {
+              c2.hit(d, {
                 path: ['normal', `${i}`],
                 tag: 'normal',
                 element: 'physical',
@@ -396,14 +385,19 @@ export const kit = defineKit({
                 icd: 'normal',
                 label: `N${i + 1}`,
               }),
-            combo
+            c2
           )
+        if (!pact) {
+          s.c6Armed = false
+          return plain(ctx, count)
         }
         // C6: the bolts need Day of the Jackal when the attack is queued
         s.c6Armed = c >= 6 && s.c6Stacks > 0 && clock(ctx) < s.c6End
+        const stance = inStance(ctx)
+        const sworn = pactPresses(stance, s, count)
         const result = normalString(
           cynoPactNormals,
-          action.count ?? 1,
+          sworn,
           (i, d) =>
             ctx.hit(d, {
               path: ['burst', `normal_${i}`],
@@ -414,7 +408,7 @@ export const kit = defineKit({
               ...(i === 2 || i === 4 ? { blunt: true } : {}),
               label: `Pactsworn N${i + 1}`,
             }),
-          combo
+          stance
         )
         // Each step keeps Pactsworn up to its last hitmark (the PP slide), at its own start
         for (const step of result.normalStarts ?? []) {
@@ -422,7 +416,7 @@ export const kit = defineKit({
           if (step.offset === 0) ppSlide(ctx, s, hm[hm.length - 1])
           else ctx.at(step.offset, (c2) => ppSlide(c2, s, hm[hm.length - 1]))
         }
-        return result
+        return joined(ctx, startDelays(result, 12, 0), count - sworn, plain)
       }
       case 'charged': {
         if (!pact) {
@@ -435,6 +429,7 @@ export const kit = defineKit({
             icdGroup: 'PoleExtraAttack',
             label: 'Charged Attack',
           })
+          enemyHitlag(ctx, 24)
           return {
             frames: 63,
             framesInto: { burst: 62, dash: 24, jump: 24, swap: 61 },
@@ -450,6 +445,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Pactsworn Charged Attack',
         })
+        enemyHitlag(ctx, 27)
         return {
           frames: 65,
           framesInto: { skill: 63, dash: 27, jump: 27, swap: 63 },
@@ -654,8 +650,7 @@ export const kit = defineKit({
     // C4: his Electro reactions in Pactsworn give the others 3 Energy, 5 times a Sacred Rite;
     // (Revelation) a Together We Rise holder's give him 20, once per 18 s
     const c4Reaction =
-      (hit.path[0] === '_reaction' && C4_REACTIONS.includes(hit.path[1])) ||
-      hit.path.join('.') === 'reaction.hyperbloom'
+      hit.path[0] === '_reaction' && C4_REACTIONS.includes(hit.path[1])
     if (c >= 4 && c4Reaction) {
       if (hit.characterKey === 'Cyno' && s.pactActive && s.c4Left > 0) {
         s.c4Left--

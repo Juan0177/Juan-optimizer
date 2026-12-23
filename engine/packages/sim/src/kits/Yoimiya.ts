@@ -23,18 +23,16 @@ const yoimiyaNormals: NormalHit[] = [
   { hitmarks: [17], toNormal: 52, toCharged: 17, toAbil: 17, frames: 52 },
 ]
 
-/** Niwabi Fire-Dance: 10 s (+ 11 frames of start-up), on Yoimiya's clock */
+/** Niwabi Fire-Dance: 10 s (+ 11 frames of start-up), on Yoimiya's clock, its last frame included */
 const NIWABI = 611
 
 interface YoimiyaState {
-  /** Niwabi Fire-Dance is on (it ends on swap out) */
-  skillOn: boolean
-  /** Bumped per cast: a timer stops if a newer one has started */
-  skillGen: number
+  /** Niwabi Fire-Dance is on, until this frame of her clock (it ends on swap out) */
+  skillEnd?: number
   /** A1: Pyro DMG stacks from Normal Attack hits, and until when they last (3 s from the last) */
   a1Stacks: number
   a1Until: number
-  /** Aurous Blaze on the enemy: until (frame), and its 2 s ICD */
+  /** Aurous Blaze on the enemy (until, on the enemy's clock), and its 2 s ICD */
   abUntil: number
   abIcdUntil: number
   /** C2: the accumulated CRIT chance of her Pyro hits (a CRIT Hit at each whole one) */
@@ -44,14 +42,14 @@ interface YoimiyaState {
 }
 
 function endNiwabi(ctx: SimContext, s: YoimiyaState) {
-  if (!s.skillOn) return
-  s.skillOn = false
+  if (s.skillEnd === undefined) return
+  s.skillEnd = undefined
   ctx.state('Yoimiya', ['Yoimiya', 'skill'], '')
 }
 
 /** A1: a Blazing Arrow's hit while Niwabi is on and she is on the field adds a stack (3 s) */
 function a1Hit(ctx: SimContext, s: YoimiyaState) {
-  if (!s.skillOn || ctx.onField !== 'Yoimiya') return
+  if (s.skillEnd === undefined || ctx.onField !== 'Yoimiya') return
   // (gcsim: the stacks are active on their expiry frame)
   if (ctx.now > s.a1Until) s.a1Stacks = 0
   s.a1Stacks = Math.min(10, s.a1Stacks + 1)
@@ -63,32 +61,46 @@ function a1Hit(ctx: SimContext, s: YoimiyaState) {
   })
 }
 
+/** Niwabi as an arrow leaves the bow: its element and damage keep it (gcsim's Snapshot override) */
+const firedIn = (niwabi: boolean) => ({
+  states: [
+    {
+      owner: 'Yoimiya' as const,
+      path: ['Yoimiya', 'skill'],
+      value: niwabi ? 'skill' : '',
+    },
+  ],
+})
+
 /**
- * A Normal Attack: Pyro while Niwabi is on (each arrow snapshots as it is fired, gcsim's Snapshot
- * override), with A1's stacks on each hit and C6's Kindling attack (a 50% chance per attack, so a
- * weight of 0.5; snapshotted as the attack starts)
+ * A Normal Attack: Pyro for the arrows fired while Niwabi is on (each snapshots then, gcsim's
+ * Snapshot override), and for the presses that start in it A1's stacks on each hit and C6's Kindling
+ * attack (a 50% chance per attack, so a weight of 0.5; snapshotted as the attack starts)
  */
 function normal(
   ctx: SimContext,
   s: YoimiyaState,
   count: number,
-  c: number,
-  infused: boolean
+  c: number
 ): ActionResult {
+  const left =
+    s.skillEnd === undefined ? -1 : s.skillEnd - ctx.characterFrame('Yoimiya')
   return normalString(
     yoimiyaNormals,
     count,
-    (i, d, j) => {
+    (i, d, j, start) => {
       const at = d + TRAVEL
+      const infused = start <= left
       ctx.hit(at, {
         path: ['normal', `${i}`],
         tag: 'normal',
-        element: infused ? 'pyro' : 'physical',
+        element: d <= left ? 'pyro' : 'physical',
         applies: true,
         // (gcsim: the Normal Attack ICD tag only in Niwabi Fire-Dance; her Physical arrows have none)
         icd: infused ? 'normal' : 'none',
         label: `N${i + 1}`,
         snapshotDelay: d,
+        ...firedIn(d <= left),
       })
       if (!infused) return
       ctx.at(at, (c2) => a1Hit(c2, s))
@@ -102,7 +114,8 @@ function normal(
           icd: 'normal',
           weight: 0.5,
           label: `Kindling (C6) N${i + 1}`,
-          snapshotDelay: d - yoimiyaNormals[i].hitmarks[0],
+          snapshotDelay: start,
+          ...firedIn(true),
         })
     },
     ctx
@@ -114,8 +127,6 @@ export const kit = defineKit({
   element: 'pyro',
   source: `${GCSIM}/yoimiya`,
   init: (): YoimiyaState => ({
-    skillOn: false,
-    skillGen: 0,
     a1Stacks: 0,
     a1Until: -1,
     abUntil: -1,
@@ -133,7 +144,7 @@ export const kit = defineKit({
     const c = ctx.constellation('Yoimiya')
     switch (action.kind) {
       case 'normal':
-        return normal(ctx, s, action.count ?? 1, c, s.skillOn)
+        return normal(ctx, s, action.count ?? 1, c)
       case 'charged':
         // the fully-charged Aimed Shot (no Kindling Arrows): fired 86 frames in, 10 of travel
         ctx.hit(96, {
@@ -148,11 +159,11 @@ export const kit = defineKit({
       case 'skill': {
         // a new Niwabi resets stale A1 stacks
         if (ctx.now > s.a1Until) s.a1Stacks = 0
-        s.skillOn = true
-        const gen = ++s.skillGen
+        const end = ctx.characterFrame('Yoimiya') + NIWABI
+        s.skillEnd = end
         ctx.state('Yoimiya', ['Yoimiya', 'skill'], 'skill')
-        ctx.atCharacter('Yoimiya', NIWABI, (c2) => {
-          if (s.skillGen === gen) endNiwabi(c2, s)
+        ctx.atCharacter('Yoimiya', NIWABI + 1, (c2) => {
+          if (s.skillEnd === end) endNiwabi(c2, s)
         })
         // no damage: Niwabi Fire-Dance is a buff
         return {
@@ -171,6 +182,8 @@ export const kit = defineKit({
         // Aurous Blaze: the initial hit (75 frames in) marks the enemy for 10 s (14 s at C1)
         ctx.hit(75, {
           path: ['burst', 'dmg'],
+          blunt: true,
+          poiseDamage: 220,
           tag: 'burst',
           element: 'pyro',
           applies: true,
@@ -181,14 +194,18 @@ export const kit = defineKit({
           label: 'Aurous Blaze (initial)',
         })
         ctx.at(75, (c2) => {
-          s.abUntil = c2.now + (c >= 1 ? 840 : 600)
+          s.abUntil = c2.enemyFrame() + (c >= 1 ? 840 : 600)
         })
         // A4: the other members' ATK for 15 s from 75 frames in, +1% per A1 stack she has when
         // she uses the burst (gcsim counts expired stacks too)
         const stacks = ctx.now <= s.a1Until ? s.a1Stacks : 0
-        ctx.buff('Yoimiya', ['Yoimiya', 'burst'], 'on', 75, 900)
+        ctx.buff('Yoimiya', ['Yoimiya', 'burst'], 'on', 75, 900, {
+          hitlag: 'recipient',
+        })
         if (stacks)
-          ctx.buff('Yoimiya', ['Yoimiya', 'a4Stacks'], `${stacks}`, 75, 900)
+          ctx.buff('Yoimiya', ['Yoimiya', 'a4Stacks'], `${stacks}`, 75, 900, {
+            hitlag: 'recipient',
+          })
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 113,
@@ -241,15 +258,17 @@ export const kit = defineKit({
     if (
       hit.characterKey === 'Yoimiya' ||
       // (gcsim: the mark and its ICD are active on their expiry frame)
-      hit.t > s.abUntil ||
-      hit.t <= s.abIcdUntil ||
+      ctx.enemyFrame() > s.abUntil ||
+      ctx.enemyFrame() <= s.abIcdUntil ||
       !['normal', 'charged', 'plunge', 'skill', 'burst'].includes(hit.tag)
     )
       return
-    s.abIcdUntil = hit.t + 120
+    s.abIcdUntil = ctx.enemyFrame() + 120
     ctx.hit(1, {
       characterKey: 'Yoimiya',
       path: ['burst', 'exp'],
+      blunt: true,
+      poiseDamage: 60,
       tag: 'burst',
       element: 'pyro',
       applies: true,

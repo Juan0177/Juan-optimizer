@@ -69,7 +69,6 @@ describe('KQM with the ER calculator', () => {
         ...args,
         gender: 'F',
         inline: true,
-        maxRounds: 1,
         builders: undefined,
         seedScreenedOut: undefined,
         skipRankings: undefined,

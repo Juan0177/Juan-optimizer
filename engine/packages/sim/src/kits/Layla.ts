@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   shieldMarker,
   templateJump,
   turretParticles,
@@ -94,9 +95,9 @@ const startTicks = (ctx: SimContext, s: LaylaState) => {
   const tick = (c: SimContext) => {
     if (gen !== s.tickGen || c.now >= s.shieldUntil) return
     addStars(c, s, 1, 'skill')
-    c.at(interval, tick)
+    c.atCharacter('Layla', interval, tick)
   }
-  ctx.at(interval, tick)
+  ctx.atCharacter('Layla', interval, tick)
 }
 
 /**
@@ -126,6 +127,7 @@ const shootStars = (ctx: SimContext, s: LaylaState) => {
       applies: true,
       icd: 'layla',
       label: `Shooting Star ${i + 1}`,
+      snapshotDelay: at,
     })
     // C2: 1 Energy as each Shooting Star hits
     if (ctx.constellation('Layla') >= 2)
@@ -237,10 +239,14 @@ export const kit = defineKit({
           icd: 'normal',
           label: 'Charged Attack (2)',
         })
-        return {
-          frames: 49,
-          framesInto: { skill: 34, burst: 34, dash: 27, jump: 27, swap: 29 },
-        }
+        return pausedBy(
+          ctx,
+          {
+            frames: 49,
+            framesInto: { skill: 34, burst: 34, dash: 27, jump: 27, swap: 29 },
+          },
+          { hitmarks: [27], hitlag: [8] }
+        )
       case 'skill': {
         ctx.hit(32, {
           path: ['skill', 'skillDmg'],
@@ -252,7 +258,7 @@ export const kit = defineKit({
           label: 'Nights of Formal Focus',
         })
         // the Curtain of Slumber 19 frames in (refreshed if it is up); the star ticks start with it
-        ctx.at(19, (c) => {
+        ctx.atCharacter('Layla', 19, (c) => {
           if (c.now >= s.shieldUntil && c.now >= s.shootingUntil) s.stars = 0
           // a party shield. kqmsim only extends one still up (no new shield), which only the
           // shield-creation weapons tell apart, none a sword; her cooldown outlasts it anyway.
@@ -276,6 +282,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Starlight Slug',
+            snapshotDelay: delay + 56,
           })
           // a Slug that lands while the Curtain is up gains a Night Star
           ctx.at(delay + 78, (c) => {

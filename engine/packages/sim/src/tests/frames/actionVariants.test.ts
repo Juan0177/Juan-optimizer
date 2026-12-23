@@ -599,9 +599,19 @@ describe('mode and stance versions of actions (kits I–Q)', () => {
     {
       member: 'Linnea',
       members: ['Linnea', 'Zibai'],
-      text: 'Linnea E E E E W1',
-      keys: ['skill', 'skill@feed', 'skill@feed', 'skill@feed'],
-      labels: { 'skill@feed': 'Continuous Tapping (feed Lumi)' },
+      text: 'Linnea E E E E E W1',
+      keys: [
+        'skill',
+        'skill@feed',
+        'skill@feed',
+        'skill@crush',
+        'skill@fifthTap',
+      ],
+      labels: {
+        'skill@feed': 'Continuous Tapping (feed Lumi)',
+        'skill@crush': 'Continuous Tapping (Million Ton Crush)',
+        'skill@fifthTap': 'Continuous Tapping (fifth tap)',
+      },
     },
     {
       member: 'Lohen',

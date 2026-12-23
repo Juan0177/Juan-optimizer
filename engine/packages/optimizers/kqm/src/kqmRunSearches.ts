@@ -23,6 +23,7 @@ import type { KqmRunRequest } from './kqm'
 import { kqmMainValues, kqmSetsId, kqmValues, pref } from './kqmArtifacts'
 import { buildKqmProblem } from './kqmBuild'
 import type { KqmRunProblems } from './kqmRunProblems'
+import { createKqmRunProgress } from './kqmRunProgress'
 import type { KqmRunSettings } from './kqmRunSettings'
 import { createProblemScreener } from './kqmScreen'
 import {
@@ -70,7 +71,6 @@ export function createKqmRunSearches(
     inline,
     isCancelled,
     mainsSearched,
-    maxRounds,
     onStep,
     skipRankings,
     teamId,
@@ -83,7 +83,6 @@ export function createKqmRunSearches(
     inline: KqmRunRequest['inline']
     isCancelled: NonNullable<KqmRunRequest['isCancelled']>
     mainsSearched: KqmRunRequest['mainsSearched']
-    maxRounds: NonNullable<KqmRunRequest['maxRounds']>
     onStep: KqmRunRequest['onStep']
     skipRankings: KqmRunRequest['skipRankings']
     teamId: KqmRunRequest['teamId']
@@ -98,14 +97,13 @@ export function createKqmRunSearches(
     optimized,
     replay,
     exactTimeNow,
+    rotationTimeNow,
     standardOf,
   } = runSettings
   const {
-    RANK_UNITS,
     bonusStats,
     builder,
     candidatesOf,
-    ceilingOf,
     characters,
     conditionalOverrides,
     conditionals,
@@ -116,44 +114,23 @@ export function createKqmRunSearches(
     rankedMembers,
     setsOf,
     spaces,
-    steps,
     work,
   } = runProblems
 
-  const progressState = {
-    ceiling: ceilingOf(0),
-    improving: false,
-    plannedRounds: Math.min(maxRounds, 2),
-    tried: 0,
-  }
-  let shown = 0
-  // when more work is planned (another round), the rest of the line is shared out from where
-  // it is, so that it keeps moving instead of waiting for the estimate to catch up
-  let rebase = { shown: 0, units: 0, total: 0, ceiling: progressState.ceiling }
-  const emit = (
-    step: Omit<KqmStep, 'maxRounds' | 'progress' | 'tried'>,
-    units: number
-  ) => {
-    const total =
-      progressState.plannedRounds * steps + RANK_UNITS * rankedMembers.length
-    if (total !== rebase.total || progressState.ceiling !== rebase.ceiling)
-      rebase = { shown, units, total, ceiling: progressState.ceiling }
-    const left = total - rebase.units
-    const progress =
-      left > 0
-        ? rebase.shown +
-          ((progressState.ceiling - rebase.shown) * (units - rebase.units)) /
-            left
-        : progressState.ceiling
-    shown = Math.max(shown, Math.min(progressState.ceiling, progress))
-    return onStep?.({
-      ...step,
-      ...(progressState.improving &&
-        step.phase === 'search' && { improving: true }),
-      maxRounds,
-      progress: shown,
-      tried: progressState.tried,
-    })
+  const soFar: Pick<KqmStep, 'tried' | 'best'> = { tried: 0 }
+  const progress = createKqmRunProgress({
+    full: !!kqm.fullSearch,
+    ranks: !!rankedMembers.length,
+    onStep: (step) => onStep?.({ ...step, ...soFar }),
+  })
+  /** Members short of a requirement, by their last score (the ER calculator's has everyone's) */
+  const short = new Set<CharacterKey>()
+  /** The team as just scored in `ck`'s search, on the rotation as it plays now */
+  const noteScore = (ck: CharacterKey, { total, deficit }: Score) => {
+    if (calculator.value) short.clear()
+    if (deficit > DEFICIT_TOL) short.add(ck)
+    else short.delete(ck)
+    if (!short.size) soFar.best = { total, rotationTime: rotationTimeNow() }
   }
   const cancelled = (e: unknown) =>
     e instanceof KqmSearchCancelled ? new TeamOptCancelled() : e
@@ -210,7 +187,7 @@ export function createKqmRunSearches(
           )
         : queueKqmSetTasks([task], kqmMainValues(), isCancelled)[0]
       search = rawSearch.then((r) => {
-        progressState.tried += r?.tried ?? 0
+        soFar.tried += r?.tried ?? 0
         // (kept for the comparisons after; the oldest go first)
         searches.set(key, r)
         if (searches.size > SEARCHES_KEPT)
@@ -609,13 +586,13 @@ export function createKqmRunSearches(
   return {
     cancelled,
     descent,
-    emit,
     lastChange,
     lastReplayed,
     narrowed,
+    noteScore,
     playBuilds,
     problemFor,
-    progressState,
+    progress,
     quick,
     rankings,
     sacrificialPlays,
@@ -626,6 +603,7 @@ export function createKqmRunSearches(
     setSearches,
     settleTeammates,
     settled,
+    soFar,
     weaponScreens,
   }
 }

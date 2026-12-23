@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { sameRef } from '../buffWindows'
 import type { HpChange, SimContext, SimHit } from '../types'
 import type { GearState } from './gearState'
 
@@ -8,7 +9,8 @@ const EPSILON = 1e-9
 
 /**
  * Gear on while its wielder's HP is at or under a share of its Max HP (Harbinger of Dawn: at or
- * over), stamped on each of the wielder's hits from its HP then; HP not tracked is full
+ * over), stamped on each of the wielder's hits from its HP then (at the snapshot, for a hit that
+ * takes its stats earlier); HP not tracked is full
  */
 const HP_THRESHOLDS: readonly {
   item: string
@@ -100,7 +102,17 @@ export function hpGear(g: GearState) {
   ) => {
     hit.states = [...(hit.states ?? []), { owner, path, value }]
   }
+  /** The threshold gear of `k` at an HP ratio, on or off */
+  const states = (k: CharacterKey, hp: number) => {
+    const refinement = Math.min(5, Math.max(1, g.gear[k]?.refinement ?? 1))
+    return HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set)).map((x) => ({
+      owner: k,
+      path: x.path,
+      value: x.on(hp, refinement) ? x.value : '',
+    }))
+  }
   return {
+    states,
     onHit(ctx: SimContext, hit: SimHit) {
       const k = hit.characterKey
       if (
@@ -111,12 +123,10 @@ export function hpGear(g: GearState) {
       )
         record(ctx, hit.hpChange)
       if (hit.path[0].startsWith('_')) return
-      const holding = HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set))
-      if (holding.length) {
-        const hp = ctx.hpRatio(k) ?? 1
-        const refinement = Math.min(5, Math.max(1, g.gear[k]?.refinement ?? 1))
-        for (const { path, value, on } of holding)
-          stamp(hit, k, path, on(hp, refinement) ? value : '')
+      for (const state of states(k, ctx.hpRatio(k) ?? 1)) {
+        const { path, value } =
+          hit.snapshotStates?.find((s) => sameRef(s, state)) ?? state
+        stamp(hit, k, path, value)
       }
       if (
         waves &&

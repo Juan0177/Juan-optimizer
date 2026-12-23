@@ -232,14 +232,7 @@ function monaAct(
           applies: true,
           icd: 'skill',
           label: 'Mirror Reflection of Doom (DoT)',
-          statSnapshots: [
-            {
-              stat: 'atk',
-              path: ['total', 'atk'],
-              t: now,
-              onField: ctx.onField,
-            },
-          ],
+          snapshotDelay: 0,
         })
       ctx.hit(first + 243, {
         path: ['skill', 'dmg'],
@@ -247,12 +240,8 @@ function monaAct(
         element: 'hydro',
         applies: true,
         icd: 'none',
-        // gcsim snapshots her stats at the cast (ATK here) but applies attack mods such as the
-        // Omen's DMG bonus at impact, so the other stats are left to the impact
         label: 'Mirror Reflection of Doom (explosion)',
-        statSnapshots: [
-          { stat: 'atk', path: ['total', 'atk'], t: now, onField: ctx.onField },
-        ],
+        snapshotDelay: 0,
       })
       // her particles come with the explosion, not the ticks (gcsim's particleCB)
       particleMarker(ctx, first + 243, 'Mirror Reflection of Doom particles')
@@ -387,6 +376,7 @@ export const kit = defineKit({
   // Her alternate sprint starts at 10
   staminaCost: (_ctx, _s: MonaState, action) =>
     action.kind === 'dash' ? 10 : undefined,
+  freeDash: () => true,
   act(ctx, s: MonaState, action, previous) {
     s.dashing = action.kind === 'dash'
     const r = monaAct(ctx, s, action, previous)
@@ -409,7 +399,9 @@ export const kit = defineKit({
     const omen = s.omenActive
     // C1: a hit on an Omen-affected enemy enhances the Hydro reactions for 8 s (from 1 frame later)
     if (c >= 1 && omen)
-      ctx.buff('Mona', ['Mona', 'ProphecyOfSubmersion'], 'on', 1, 8 * 60)
+      ctx.buff('Mona', ['Mona', 'ProphecyOfSubmersion'], 'on', 1, 8 * 60, {
+        hitlag: 'recipient',
+      })
     const marker = hit.path[0]?.startsWith('_') ?? false
     const own =
       !marker &&

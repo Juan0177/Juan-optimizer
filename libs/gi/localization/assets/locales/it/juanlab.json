@@ -141,6 +141,44 @@
     "entries": [
       {
         "date": "2026-12-23",
+        "title": "Aggiornamento a Stellar Optimizer 1.112.0",
+        "summary": "Arriva la versione 1.112.0 di Stellar Optimizer: le rotazioni si giocano più vicine al gioco per quasi tutti i personaggi, la barra di un'esecuzione KQM dice cosa sta facendo, e l'immagine degli investimenti in costellazioni ha lo stesso aspetto degli altri grafici.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Durante un'esecuzione di KQM Theorycrafting, la barra in alto dice cosa sta facendo (ricerca dei manufatti, classificazione dell'equipaggiamento, prova delle armi), per quale membro, quante build ha provato e il DPS della squadra migliore trovata finora."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Le rotazioni si giocano più vicine al gioco per quasi tutti i personaggi: quando arrivano i colpi, in cosa si può annullare un'azione, quanto durano buff e posture e quanto spesso gli attacchi applicano il loro elemento. Il DPS di molte squadre cambia un po', in su o in giù.",
+              "Gli attacchi che continuano dopo un cambio di personaggio tengono i buff con cui sono stati lanciati, per ogni personaggio che nel gioco funziona così.",
+              "I Nuclei Dendro esplodono solo quando un attacco li raggiunge, gli attacchi pesanti frantumano i nemici Congelati e, dove si incontrano più infusioni dell'arma, conta quella che vince nel gioco.",
+              "Un'azione segnata con «?» che viene saltata non prende più tempo, e un terzo scatto di fila aspetta come nel gioco.",
+              "La camminata (WK) parte appena il gioco lo permette dopo ogni azione, e i dati dei frame di un personaggio mostrano quando.",
+              "L'importazione e l'esportazione da gcsim mantengono più dettagli della rotazione.",
+              "L'immagine degli investimenti in costellazioni ha lo stesso bianco neutro delle immagini di armi, set e costellazioni."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Sui telefoni piccoli le scritte della barra di un'esecuzione non vengono più tagliate."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La nuova immagine degli investimenti segue il tema del sito come le altre: con il tema Stellar ha esattamente i colori di Stellar, con JuanLab Night e Genshin Optimizer i loro.",
+              "I nuovi testi della barra di un'esecuzione sono in italiano (3 nuovi e 1 aggiornato)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
         "title": "Aggiornamento a Stellar Optimizer 1.111.0",
         "summary": "Arriva la versione 1.111.0 di Stellar Optimizer: Ottimizza squadra sceglie insieme i manufatti di tutta la squadra con un'unica ricerca, mostra cosa sta facendo mentre lavora, e le immagini di armi, set e costellazioni hanno un aspetto più pulito.",
         "sections": [

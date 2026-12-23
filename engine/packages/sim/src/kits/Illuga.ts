@@ -1,7 +1,13 @@
 import { MOONDRIFT_MARK } from '../lunarCrystallize'
 import type { HitTag, SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  enemyHitlag,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/illuga, main as of 2026-11-10. */
 
@@ -146,6 +152,7 @@ export const kit = defineKit({
           applies: true,
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 23)
         return {
           frames: 66,
           framesInto: {

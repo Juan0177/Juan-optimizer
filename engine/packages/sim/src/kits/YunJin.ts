@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimContext, SimCountedBuff, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
   normalString,
@@ -137,6 +138,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 25)
         return {
           frames: 59,
           framesInto: { skill: 58, burst: 58, dash: 29, jump: 29, swap: 57 },

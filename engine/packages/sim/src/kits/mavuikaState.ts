@@ -5,14 +5,14 @@ import type { SimContext } from '../types'
 /** Nightsoul points drain per frame: 0.5 every 6 frames in Ring form, 0.9 in Flamestrider */
 const RING_RATE = 0.5 / 6
 const BIKE_RATE = 0.9 / 6
+/** Spinning on the Flamestrider (its Charged Attack before the finisher) */
+const SPIN_RATE = 1.1 / 6
 /** Fighting Spirit: 0 to 200; a burst needs 100 */
 export const MAX_SPIRIT = 200
 export const BURST_SPIRIT = 100
 /** The burst's buff (no Nightsoul drain, the Spirit it spent as a stat) starts 105 frames in, 7 s long */
 export const BURST_BUFF_START = 105
-export const BURST_BUFF = 7 * 60
-/** One revolution of the Flamestrider's held Charged Attack (gcsim's bikeChargeAttackSpinFrames) */
-export const BIKE_SPIN = 45
+export const BURST_BUFF = 7 * 60 + 1
 export const BIKE_FINISHER_HITLAG = 3
 /** Skill recast (form switch) cooldown (gcsim's skillRecastCD) */
 export const SKILL_RECAST_CD = 60
@@ -27,6 +27,12 @@ const C6_REFUND_CD = 15 * 60
 
 export type MavHit = Parameters<SimContext['hit']>[1]
 
+/**
+ * Her own clock, which her hitlag pauses: the Nightsoul drain, the burst's buff and C1's are kept on
+ * it. The Rings are gadgets with timers of their own (game files; gcsim has them on her clock).
+ */
+export const clock = (c: SimContext) => c.characterFrame('Mavuika')
+
 export interface MavuikaState {
   /** Nightsoul points, as of `pointsAt` */
   points: number
@@ -37,24 +43,26 @@ export interface MavuikaState {
   spirit: number
   /** Flamestrider form (otherwise Ring) */
   bike: boolean
-  /**
-   * The burst's buff is from burstStart to burstEnd (it ends early on a swap). Its end is unknown
-   * (MAX_SAFE_INTEGER) until her own clock reaches it: gcsim's Crucible status is a hitlag one
-   */
+  /** The burst's buff is from burstStart to burstEnd (it ends early on a swap) */
   burstStart: number
   burstEnd: number
-  /** Only the latest burst's buff ends on its clock */
-  burstToken: number
   /** The Fighting Spirit the burst spent: its buff's state */
-  chargeToken: number
   burstStacks: number
+  /** Only the latest Flamestrider Charged Attack has its finisher */
+  chargeToken: number
+  /** That attack's spin until the finisher is on: when it began, and its last hit's frame of it */
+  spin?: { from: number; last: number }
+  /** The frame of her clock the spin (and its Nightsoul use) ends at */
+  spinUntil: number
   /** The Ring form's radiance chain, and the Flamestrider form's C6 chain (their start frames) */
   ringSrc: number
   bikeSrc: number
   /** A normal attack hit may gain Fighting Spirit from this frame (0.1 s ICD) */
   naIcd: number
-  /** The last normal attack string's last hit (0-based), while it is her last action */
-  lastNormal?: number
+  /** The step after her last Flamestrider Normal Attack: a Sprint and the end of the blessing keep it */
+  savedNormal: number
+  /** The hitlag she had so far: the game's time less her clock, for `cooldownKey` */
+  lag: number
   /** C1: the last frame she gained Fighting Spirit, and whether its ATK buff is on */
   lastGain: number
   c1On: boolean
@@ -72,8 +80,6 @@ export interface MavuikaState {
   skillReadyAt: number
   /** End frame of gcsim's `skillRecastCDKey` (60 f): used by CA windup skip after Skill */
   recastCdEnd: number
-  /** Whether a Flamestrider Dash immediately after her last Charged Attack can charge-cancel (6 f) */
-  canChargeCancelDash: boolean
 }
 
 export const maxPoints = (c: number) => (c >= 1 ? 120 : 80)
@@ -103,7 +109,7 @@ function tryC6Refund(s: MavuikaState, t: number, cons: number) {
  * blessing is up, and become Fighting Spirit (C1: the last frame that happened)
  */
 function drain(s: MavuikaState, from: number, frames: number, cons: number) {
-  const rate = s.bike ? BIKE_RATE : RING_RATE
+  const rate = !s.bike ? RING_RATE : from < s.spinUntil ? SPIN_RATE : BIKE_RATE
   let at = from
   const end = from + frames
   while (at < end && s.blessing) {
@@ -136,38 +142,43 @@ function drain(s: MavuikaState, from: number, frames: number, cons: number) {
 export function settle(s: MavuikaState, t: number, cons: number) {
   let at = s.pointsAt
   while (at < t) {
-    const burst = inBurst(s, at)
     // (the burst's buff stops the drain; each piece runs to the next change)
-    const end = burst
-      ? Math.min(t, s.burstEnd)
-      : at < s.burstStart
-        ? Math.min(t, s.burstStart)
-        : t
-    if (!burst && s.blessing) drain(s, at, end - at, cons)
+    const end = Math.min(
+      t,
+      ...[s.burstStart, s.burstEnd, s.spinUntil].filter((change) => change > at)
+    )
+    if (!inBurst(s, at) && s.blessing) drain(s, at, end - at, cons)
     at = end
   }
   s.pointsAt = t
 }
 
-/** A discrete Nightsoul use (a dash, a Flamestrider hit, a radiance tick) */
-export function consume(c: SimContext, s: MavuikaState, amount: number) {
-  const cons = c.constellation('Mavuika')
-  settle(s, c.now, cons)
-  if (!s.blessing || inBurst(s, c.now)) return
+/** A discrete Nightsoul use (a dash, a Flamestrider hit, a radiance tick) at frame `t` of her clock */
+export function spend(
+  s: MavuikaState,
+  t: number,
+  amount: number,
+  cons: number
+) {
+  settle(s, t, cons)
+  if (!s.blessing || inBurst(s, t)) return
   const used = Math.min(s.points, amount)
   s.points -= used
   s.spirit = Math.min(MAX_SPIRIT, s.spirit + used * spiritMul(cons))
-  if (used > 0) s.lastGain = c.now
-  if (!tryC6Refund(s, c.now, cons) && s.points < 0.001) {
+  if (used > 0) s.lastGain = t
+  if (!tryC6Refund(s, t, cons) && s.points < 0.001) {
     s.points = 0
     s.blessing = false
   }
 }
 
+export const consume = (c: SimContext, s: MavuikaState, amount: number) =>
+  spend(s, clock(c), amount, c.constellation('Mavuika'))
+
 /** Nightsoul points generated now: the blessing starts with them, or they are added to it */
 export function gainPoints(c: SimContext, s: MavuikaState, amount: number) {
   const cons = c.constellation('Mavuika')
-  settle(s, c.now, cons)
+  settle(s, clock(c), cons)
   const wasBlessing = s.blessing
   if (!s.blessing) {
     s.blessing = true
@@ -181,7 +192,7 @@ export function gainPoints(c: SimContext, s: MavuikaState, amount: number) {
  * 3 s while the form lasts (gcsim's c6RingAtk uses 400%, the game text says 500%)
  */
 const c6Tick = (s: MavuikaState, src: number) => (c: SimContext) => {
-  settle(s, c.now, c.constellation('Mavuika'))
+  settle(s, clock(c), c.constellation('Mavuika'))
   if (s.bikeSrc !== src || !s.bike || !s.blessing) return
   s.c6BikeReady = c.now + C6_INTERVAL
   hitAt(c, s, 0, {
@@ -212,7 +223,7 @@ export function enterBike(c: SimContext, s: MavuikaState) {
 /** Rings of Searing Radiance: a hit and a Nightsoul cost every 2 s, while in Ring form */
 const radianceTick = (s: MavuikaState, src: number) => (c: SimContext) => {
   const cons = c.constellation('Mavuika')
-  settle(s, c.now, cons)
+  settle(s, clock(c), cons)
   if (s.ringSrc !== src || s.bike || !s.blessing) return
   hitAt(c, s, 0, {
     characterKey: 'Mavuika',
@@ -229,6 +240,8 @@ const radianceTick = (s: MavuikaState, src: number) => (c: SimContext) => {
     hitAt(c, s, 3, {
       characterKey: 'Mavuika',
       path: ['constellation6', 'flamestriderDmg'],
+      blunt: true,
+      poiseDamage: 75,
       tag: 'skill',
       element: 'pyro',
       applies: false,
@@ -260,9 +273,10 @@ export function hitAt(
   delay: number,
   hit: MavHit
 ) {
-  // (the burst's buff as the hit lands, as gcsim reads it then: its end follows her own clock)
-  const crucible = (c: SimContext) => {
-    if (inBurst(s, c.now))
+  const buffs = (c: SimContext) => {
+    const cons = c.constellation('Mavuika')
+    settle(s, clock(c), cons)
+    if (inBurst(s, clock(c)))
       c.buff(
         'Mavuika',
         ['Mavuika', 'burstSpirit'],
@@ -270,13 +284,13 @@ export function hitAt(
         0,
         1
       )
+    // C2 in the blessing, Flamestrider form: her own hits deal more (+200 base ATK); in Ring form
+    // the base ATK comes with the Ring's shred state (c2Update)
+    if (cons >= 2 && s.bike && s.blessing)
+      c.buff('Mavuika', ['Mavuika', 'c2FlameForm'], 'on', 0, 1)
   }
-  if (delay <= 0) crucible(ctx)
-  else ctx.at(delay, crucible)
-  // C2 in the blessing, Flamestrider form: her own hits deal more (+200 base ATK); in Ring form
-  // the base ATK comes with the Ring's shred state (c2Update)
-  if (ctx.constellation('Mavuika') >= 2 && s.bike && s.blessing)
-    ctx.buff('Mavuika', ['Mavuika', 'c2FlameForm'], 'on', delay, 1)
+  if (delay <= 0) buffs(ctx)
+  else ctx.at(delay, buffs)
   ctx.hit(delay, hit)
 }
 
@@ -291,7 +305,7 @@ const C1_DURATION = 8 * 60
 export function consUpdate(ctx: SimContext, s: MavuikaState) {
   const cons = ctx.constellation('Mavuika')
   if (cons >= 1) {
-    const on = ctx.now < s.lastGain + C1_DURATION
+    const on = clock(ctx) < s.lastGain + C1_DURATION
     if (on !== s.c1On) {
       s.c1On = on
       ctx.state('Mavuika', ['Mavuika', 'c1GainSpirit'], on ? 'on' : '')

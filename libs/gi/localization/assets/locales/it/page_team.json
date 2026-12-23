@@ -673,16 +673,8 @@
       "poolCount": "{{on}} di {{count}} attivi",
       "poolGroups": "Gruppi di armi",
       "progress": {
-        "artifacts": "ricerca dei manufatti",
         "builds": "{{n}} build",
-        "improving": "Miglioramento",
-        "ranking": "Classificazione di set e armi",
-        "round": "Giro {{round}}",
-        "start": "Preparazione della squadra",
-        "tried": "{{count}} build provate",
-        "weapons": "prova delle armi",
-        "tried_one": "{{count}} build provata",
-        "tried_other": "{{count}} build provate"
+        "tried": "{{n}} build provate"
       },
       "ranking": "confronto di set e armi",
       "readySummary": "Membri: {{members}} · Armi: {{weapons}} · Set: {{sets}}",
@@ -1884,6 +1876,8 @@
       "summary": "{{count}} di {{total}} membri ottimizzati",
       "toOptimize": "{{count}} di {{total}} da ottimizzare",
       "weapon": "arma {{weapon}}/{{weapons}}",
+      "artifacts": "manufatti {{done}}/{{total}}",
+      "ranking": "classificazione {{done}}/{{total}}",
       "noTeam": "Non è stato possibile calcolare la squadra.",
       "allTc": "La build di ogni membro resta com'è: niente da ottimizzare. Scegli Ottimizza per un membro in Equipaggiamento della squadra, o usa KQM Theorycrafting.",
       "allSwitchedOff": "Tutti i membri sono disattivati: attivane alcuni in «Ottimizza l'equipaggiamento».",
@@ -1919,6 +1913,7 @@
         "find": "Ricerca delle build",
         "improve": "Miglioramento delle build",
         "swap": "Scambio dell'equipaggiamento",
+        "rank": "Classificazione dell'equipaggiamento",
         "check": "Controllo finale"
       },
       "soFar": "DPS finora",

@@ -1,4 +1,4 @@
-import type { ActionResult, SimContext } from '../types'
+import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
@@ -111,11 +111,8 @@ interface DilucState {
   /** Searing Onslaught casts in the combo so far (the 3rd ends it); token guards stale resets */
   casts: number
   windowToken: number
-  /** The last cast's C4 window (2–4 s after its hitmark, world frames) */
+  /** C4: the combo's next cast is boosted from this frame (2 s after the last one's hitmark) */
   c4Start: number
-  c4End: number
-  /** Skill state lasts until this frame (C6: a normal attack then continues the combo) */
-  skillStateEnd: number
   /** The normal combo position before the skill (C6) */
   savedNormal: number
   /** C6: boosted normal hits so far in this window (2 at most), those before the current
@@ -156,8 +153,6 @@ export const kit = defineKit({
     casts: 0,
     windowToken: 0,
     c4Start: -1e9,
-    c4End: -1e9,
-    skillStateEnd: -1e9,
     savedNormal: 0,
     c6Used: 2,
     c6Before: 2,
@@ -189,7 +184,7 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'normal': {
         // C6: Searing Onslaught does not interrupt the combo (a normal attack made in its state)
-        if (c >= 6 && ctx.now <= s.skillStateEnd)
+        if (c >= 6 && previous?.kind === 'skill')
           ctx.normalSequence(dilucNormals.length, s.savedNormal)
         const result = normalString(
           dilucNormals,
@@ -239,14 +234,10 @@ export const kit = defineKit({
         // (no hold in gcsim: a held E is the same press)
         const k = s.casts
         const hm = skillHitmarks[k]
-        // C4: 2 s after a cast's hit, for 2 s, the next Searing Onslaught in the combo deals +40%
-        // (gcsim boosts any skill hit in that window, a new combo's first one included; the game
-        // text and the sheet's nodes boost only the combo's 2nd and 3rd)
-        const boosted =
-          c >= 4 &&
-          k > 0 &&
-          ctx.now + hm >= s.c4Start &&
-          ctx.now + hm <= s.c4End
+        // C4: from 2 s after a cast's hit, the next Searing Onslaught in the combo deals +40%
+        // (gcsim boosts any skill hit in the next 2 s, a new combo's first one included; the game
+        // files boost only the combo's 2nd and 3rd, as long as the combo is on)
+        const boosted = c >= 4 && k > 0 && ctx.now + hm >= s.c4Start
         ctx.hit(hm, {
           path: boosted
             ? ['constellation4', k === 1 ? 'secondHitBoost' : 'thirdHitBoost']
@@ -261,7 +252,6 @@ export const kit = defineKit({
         })
         hitlag(ctx, hm, skillHitlag[k], 'Searing Onslaught hitlag')
         s.c4Start = ctx.now + hm + 120
-        s.c4End = s.c4Start + 120
         if (c >= 6) {
           s.c6Used = 0
           s.c6End = ctx.characterFrame('Diluc') + 360
@@ -279,7 +269,6 @@ export const kit = defineKit({
           hitmarks: [hm],
           hitlag: [skillHitlag[k]],
         })
-        s.skillStateEnd = ctx.now + result.frames
         // the 1st cast starts the 10 s cooldown; the casts inside the window do not wait for it
         return k === 0
           ? { ...result, cooldown: { key: 'skill', frames: 600 } }
@@ -288,13 +277,18 @@ export const kit = defineKit({
       case 'burst': {
         // Dawn's Pyro Infusion: 8 s, +4 s and Pyro DMG +20% with A4 (assumed unlocked), on
         // Diluc's clock
-        ctx.infuse('pyro', 0, 721, 'Diluc')
+        ctx.infuse('pyro', 0, 721, 'Diluc', 'fixed')
         ctx.buff('Diluc', ['Diluc', 'Burst'], 'on', 0, 721, {
           hitlag: 'recipient',
         })
         // the slash lands at 101 (a world task at 100), 8 DoT ticks 12 frames apart, the
         // explosion at 202, as far as the phoenix's path reaches the target
-        const dawn = (d: number, node: string, label: string) =>
+        const dawn = (
+          d: number,
+          node: string,
+          label: string,
+          heavy?: Pick<SimHit, 'blunt' | 'poiseDamage'>
+        ) =>
           ctx.hit(d, {
             path: ['burst', node],
             tag: 'burst',
@@ -304,9 +298,15 @@ export const kit = defineKit({
             // (gcsim's ICDGroupDiluc: all of Dawn's hits share one group)
             icd: 'Diluc',
             label,
+            // (the phoenix keeps the stats of the slash)
+            snapshotDelay: 100,
+            ...heavy,
           })
         if (phoenixReaches(ctx, -1, 5)) {
-          dawn(101, 'slashDmg', 'Dawn (slash)')
+          dawn(101, 'slashDmg', 'Dawn (slash)', {
+            blunt: true,
+            poiseDamage: 100,
+          })
           ctx.hit(101, {
             path: ['_marker', 'hitlag'],
             tag: 'other',

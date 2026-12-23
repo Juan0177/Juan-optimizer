@@ -102,19 +102,12 @@ function settle(s: AlhaithamState, t: number) {
 
 /** C6: an excess mirror adds 6 s to the Excess Mirror buff (or starts it) */
 function extendExcessMirror(c: SimContext, s: AlhaithamState) {
-  if (c.now < s.c6Until) {
-    c.buff(
-      'Alhaitham',
-      ['Alhaitham', 'excessMirror'],
-      'on',
-      s.c6Until - c.now,
-      360
-    )
-    s.c6Until += 360
-  } else {
-    c.buff('Alhaitham', ['Alhaitham', 'excessMirror'], 'on', 0, 360)
-    s.c6Until = c.now + 360
-  }
+  const clock = c.characterFrame('Alhaitham')
+  const left = Math.max(0, s.c6Until - clock)
+  s.c6Until = clock + left + 360
+  c.buff('Alhaitham', ['Alhaitham', 'excessMirror'], 'on', 0, left + 360, {
+    hitlag: 'recipient',
+  })
 }
 
 /** Chisel-Light Mirrors made at `c.now` (C2 stacks for each one, even past the cap; C6 for the excess) */
@@ -274,6 +267,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: `Particular Field: Fetters of Phenomena (${i + 1})`,
+            snapshotDelay: 67,
           })
         // C4: the consumed mirrors are the others' EM buff, 15 s from the cast; the Dendro DMG from
         // the new ones is on the same conditional but runs 15 s from when they are made (184
@@ -301,7 +295,7 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 1080 },
           frames: 91,
-          framesInto: { normal: 88, skill: 89, dash: 89, swap: 87 },
+          framesInto: { normal: 88, skill: 89, dash: 89, swap: 87, walk: 89 },
         }
       }
       case 'plunge': {

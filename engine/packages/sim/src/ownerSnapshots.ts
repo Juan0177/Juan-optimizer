@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
+import { isTakenLive } from './liveSnapshots'
 import type { SimBuffOwner, SimBuffWindow, SimHit, SimSnapshot } from './types'
 
 type BuffRef = { owner: SimBuffOwner; path: string[] }
@@ -59,13 +60,15 @@ export function ownerSnapshots({
    * its impact. A buff on then is the one it takes, as it was when its owner applied it.
    */
   const statTime = (hit: SimHit, stat: InputPremodKey) =>
-    hit.statSnapshots?.find(
-      (s) =>
-        (!s.characterKey || s.characterKey === hit.characterKey) &&
-        s.path.join('.') === `total.${stat}`
-    )?.t ??
-    hit.snapshotT ??
-    hit.t
+    isTakenLive(stat)
+      ? hit.t
+      : (hit.statSnapshots?.find(
+          (s) =>
+            (!s.characterKey || s.characterKey === hit.characterKey) &&
+            s.path.join('.') === `total.${stat}`
+        )?.t ??
+        hit.snapshotT ??
+        hit.t)
   /**
    * An owner's buffs at a snapshot's frame, once (Nahida's field ticks share one): as one string
    * (`key`) and that string's number among the distinct ones (`id`)

@@ -1,4 +1,10 @@
 import { HEXEREI_CHARACTERS } from '../hexerei'
+import {
+  type ParticleWatch,
+  particleWatch,
+  watchParticles,
+  watchSkillUse,
+} from '../particleWatch'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
@@ -16,7 +22,7 @@ import {
 const razorNormals: NormalHit[] = [
   {
     hitmarks: [25],
-    hitlag: [4],
+    hitlag: [10],
     toNormal: 45,
     toCharged: 45,
     toAbil: 25,
@@ -24,7 +30,7 @@ const razorNormals: NormalHit[] = [
   },
   {
     hitmarks: [16],
-    hitlag: [4],
+    hitlag: [10],
     toNormal: 33,
     toCharged: 33,
     toAbil: 16,
@@ -32,7 +38,7 @@ const razorNormals: NormalHit[] = [
   },
   {
     hitmarks: [13],
-    hitlag: [4],
+    hitlag: [10],
     toNormal: 47,
     toCharged: 47,
     toAbil: 13,
@@ -40,7 +46,7 @@ const razorNormals: NormalHit[] = [
   },
   {
     hitmarks: [38],
-    hitlag: [4],
+    hitlag: [13],
     toNormal: 116,
     toCharged: 116,
     toAbil: 38,
@@ -50,7 +56,7 @@ const razorNormals: NormalHit[] = [
 
 interface RazorState {
   noted: boolean
-  /** The Wolf Within (burst buff) runs over [wolfStart, wolfEnd) */
+  /** The Wolf Within (burst buff) runs over [wolfStart, wolfEnd): his hitlag pushes its end back */
   wolfStart: number
   wolfEnd: number
   /** Electro Sigils, and the frame they expire (18 s after the last one was added) */
@@ -60,8 +66,8 @@ interface RazorState {
   surgeIcd: number
   /** C6 Lupus Fulguris: its 10 s ICD */
   c6Icd: number
-  /** The last frame a particle stand-in was counted (one per frame) */
-  particleAt: number
+  /** C1: the party's particle pickups */
+  particles: ParticleWatch
 }
 
 const wolfAt = (s: RazorState, t: number) => t >= s.wolfStart && t < s.wolfEnd
@@ -73,19 +79,6 @@ const hexereiMod = (c: SimContext) =>
 /** Hexerei: Secret Rite needs 2 Hexerei members in the party */
 const secretRite = (c: SimContext) =>
   c.members.filter((k) => HEXEREI_CHARACTERS.includes(k)).length >= 2
-
-/**
- * C1: picking up a particle on the field gives +10% DMG for 8 s. The engine has no particles: a
- * party member's skill hit stands for one, received 100 frames later (gcsim's default particle
- * delay) by Razor if he is on the field then.
- */
-function particle(c: SimContext, delay: number) {
-  if (c.constellation('Razor') < 1) return
-  c.at(delay, (c2) => {
-    if (c2.onField === 'Razor')
-      c2.buff('Razor', ['Razor', 'C1'], 'on', 0, 481, { hitlag: 'recipient' })
-  })
-}
 
 /** Surge of Lightning on the 4th sigil (Hexerei: Secret Rite): 37 frames later, 134-frame ICD */
 function surge(c: SimContext, s: RazorState) {
@@ -99,6 +92,7 @@ function surge(c: SimContext, s: RazorState) {
     applies: true,
     icd: 'none',
     label: 'Surge of Lightning',
+    snapshotDelay: 0,
   })
 }
 
@@ -135,6 +129,9 @@ export const kit = defineKit({
       wolfAt(s, ctx.now) ? s.wolfEnd - ctx.now : 0,
   },
   source: `${GCSIM}/razor`,
+  onHitlag(ctx, s: RazorState, frames) {
+    if (wolfAt(s, ctx.now)) s.wolfEnd += frames
+  },
   init: (): RazorState => ({
     noted: false,
     wolfStart: -1,
@@ -143,7 +140,7 @@ export const kit = defineKit({
     sigilEnd: -1,
     surgeIcd: -1e9,
     c6Icd: -1e9,
-    particleAt: -1,
+    particles: particleWatch(),
   }),
   onStart(ctx) {
     // Witch's Homework completed (gcsim's default): Razor is Hexerei (the Wolf Within's +70% ATK
@@ -167,7 +164,7 @@ export const kit = defineKit({
     if (!s.noted) {
       s.noted = true
       ctx.note(
-        "Razor: charged attack (no gcsim frame data), C2 (enemy below 30% HP), A4 and the Electro Sigil ER not modelled; C1's particles are stood in for by the party's skill hits; A1 assumed; plunge is the Low Plunge; Witch's Homework assumed complete"
+        "Razor: charged attack (no gcsim frame data), C2 (enemy below 30% HP), A4 and the Electro Sigil ER not modelled; A1 assumed; plunge is the Low Plunge; Witch's Homework assumed complete"
       )
     }
     switch (action.kind) {
@@ -200,7 +197,7 @@ export const kit = defineKit({
             if (c >= 6)
               ctx.at(d, (at) => {
                 const frame = at.characterFrame('Razor')
-                if (frame < s.c6Icd) return
+                if (frame <= s.c6Icd) return
                 s.c6Icd = frame + 600
                 at.hit(1, {
                   path: ['constellation6', 'dmg'],
@@ -227,9 +224,12 @@ export const kit = defineKit({
         if (action.hold) {
           ctx.hit(55, {
             path: ['skill', 'hold'],
+            blunt: true,
+            poiseDamage: 300,
             tag: 'skill',
             element: 'electro',
             applies: true,
+            durability: 50,
             icd: 'none',
             label: 'Claw and Thunder (hold)',
           })
@@ -253,11 +253,15 @@ export const kit = defineKit({
           tag: 'skill',
           element: 'electro',
           applies: true,
+          durability: 50,
           icd: 'none',
           label: 'Claw and Thunder (tap)',
         })
         ctx.at(hitAt, (c2) => addSigils(c2, s, c >= 6 ? 3 : 1))
-        if (c >= 4) ctx.buff('Razor', ['Razor', 'C4'], 'on', hitAt, 420)
+        if (c >= 4)
+          ctx.buff('Razor', ['Razor', 'C4'], 'on', hitAt, 420, {
+            hitlag: 'enemy',
+          })
         // the slash's pause: 0.1 s at a 0.03 factor plus the defense halt (9.6, rounded up)
         ctx.hit(hitAt, {
           path: ['_marker', 'hitlag'],
@@ -284,6 +288,8 @@ export const kit = defineKit({
       case 'burst': {
         ctx.hit(32, {
           path: ['burst', 'dmg'],
+          blunt: true,
+          poiseDamage: 51.75,
           tag: 'burst',
           element: 'electro',
           applies: true,
@@ -293,8 +299,10 @@ export const kit = defineKit({
         })
         // The Wolf Within: 15 s from 32 frames on
         s.wolfStart = ctx.now + 32
-        s.wolfEnd = ctx.now + 32 + 900
-        ctx.buff('Razor', ['Razor', 'TheWolfWithin'], 'on', 32, 900)
+        s.wolfEnd = ctx.now + 32 + 901
+        ctx.buff('Razor', ['Razor', 'TheWolfWithin'], 'on', 32, 901, {
+          hitlag: 'recipient',
+        })
         ctx.at(7, (c2) => clearSigils(c2, s))
         // A1: Lightning Fang resets Claw and Thunder's CD (at its hitmark)
         ctx.at(32, (c2) => c2.resetCooldown('skill'))
@@ -330,10 +338,15 @@ export const kit = defineKit({
     }
   },
   onHit(ctx, s: RazorState, hit) {
-    if (hit.tag !== 'skill' || hit.path[0].startsWith('_')) return
-    if (ctx.constellation('Razor') < 1 || hit.t === s.particleAt) return
-    s.particleAt = hit.t
-    particle(ctx, 100)
+    // C1: a particle picked up on the field gives +10% DMG for 8 s
+    if (ctx.constellation('Razor') < 1) return
+    watchParticles(ctx, s.particles, hit, (c) => {
+      if (c.onField === 'Razor')
+        c.buff('Razor', ['Razor', 'C1'], 'on', 0, 481, { hitlag: 'recipient' })
+    })
+  },
+  onPartyAction(_ctx, s: RazorState, actor, action) {
+    watchSkillUse(s.particles, actor, action)
   },
   onSwapOut(ctx, s: RazorState) {
     // Lightning Fang's Wolf Within ends when Razor leaves the field

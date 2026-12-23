@@ -1,6 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+  triggeredHitlag,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/kaveh, main as of 2026-11-10. */
 
@@ -49,10 +55,16 @@ interface KavehState {
   /** A4: Elemental Mastery stacks (max 4) and their 0.1 s ICD (Kaveh's clock) */
   a4Stacks: number
   a4Ready: number
+  /** A1: its 0.5 s internal cooldown (Kaveh's clock, inclusive) */
+  a1Until: number
 }
 
-const inDome = (ctx: SimContext, s: KavehState, d = 0) =>
-  ctx.now + d >= s.domeStart && ctx.characterFrame('Kaveh') + d <= s.domeEnd
+const inDome = (ctx: SimContext, s: KavehState) =>
+  ctx.now >= s.domeStart && ctx.characterFrame('Kaveh') <= s.domeEnd
+
+/** Painted Dome makes his attacks Dendro */
+const inBloom = (s: KavehState) => (c: SimContext) =>
+  inDome(c, s) ? ({ element: 'dendro' } as const) : undefined
 
 /** Painted Dome's effects end (its duration, or Kaveh leaving the field) */
 function endDome(ctx: SimContext, s: KavehState) {
@@ -65,14 +77,13 @@ function endDome(ctx: SimContext, s: KavehState) {
 
 /**
  * C6: while the dome is up, a normal, charged or plunge hit on an enemy triggers Pairidaeza's
- * Dreams 18 frames later (once per 3 s). `d` is the hit's delay from the action's start.
+ * Dreams 18 frames later (once per 3 s)
  */
-function c6Trigger(ctx: SimContext, s: KavehState, d: number) {
-  const t = ctx.now + d
-  if (ctx.constellation('Kaveh') < 6 || !inDome(ctx, s, d) || t <= s.c6Until)
+function c6Trigger(ctx: SimContext, s: KavehState) {
+  if (ctx.constellation('Kaveh') < 6 || !inDome(ctx, s) || ctx.now <= s.c6Until)
     return
-  s.c6Until = t + 180
-  ctx.hit(d + 18, {
+  s.c6Until = ctx.now + 180
+  ctx.hit(18, {
     path: ['constellation6', 'dmg'],
     tag: 'other',
     element: 'dendro',
@@ -81,20 +92,9 @@ function c6Trigger(ctx: SimContext, s: KavehState, d: number) {
     label: "Pairidaeza's Dreams (C6)",
   })
   // and bursts the Dendro Cores with it
-  ctx.at(d + 18, (c) => c.ruptureDendroCores())
+  ctx.at(18, (c) => c.ruptureDendroCores())
   // its 0.09 s halt on Kaveh (when on the field)
-  ctx.at(d + 18, (c) => {
-    if (c.onField === 'Kaveh')
-      c.hit(0, {
-        characterKey: 'Kaveh',
-        path: ['_marker', 'hitlag'],
-        tag: 'other',
-        element: 'physical',
-        animationPause: 6,
-        extendsAction: true,
-        label: "Pairidaeza's Dreams hitlag",
-      })
-  })
+  triggeredHitlag(ctx, 'Kaveh', 18, 6, "Pairidaeza's Dreams hitlag")
 }
 
 export const kit = defineKit({
@@ -108,6 +108,7 @@ export const kit = defineKit({
     c6Until: -1,
     a4Stacks: 0,
     a4Ready: -1,
+    a1Until: -1,
   }),
   // C2: Normal Attack SPD +15% during Painted Dome
   normalAttackSpeed: (ctx, s: KavehState, attacker) =>
@@ -124,12 +125,13 @@ export const kit = defineKit({
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
-              element: inDome(ctx, s, d) ? 'dendro' : 'physical',
+              element: 'physical',
+              convert: inBloom(s),
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
             })
-            c6Trigger(ctx, s, d)
+            ctx.at(d, (c) => c6Trigger(c, s))
           },
           ctx
         )
@@ -138,13 +140,14 @@ export const kit = defineKit({
         ctx.hit(41, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: inDome(ctx, s, 41) ? 'dendro' : 'physical',
+          element: 'physical',
+          convert: inBloom(s),
           poiseDamage: 150,
           applies: true,
           icd: 'none',
           label: 'Low Plunge',
         })
-        c6Trigger(ctx, s, 41)
+        ctx.at(41, (c) => c6Trigger(c, s))
         return {
           frames: 85,
           framesInto: { normal: 54, skill: 54, burst: 55, dash: 41, swap: 65 },
@@ -234,6 +237,23 @@ export const kit = defineKit({
     if (ctx.characterFrame('Kaveh') <= s.domeEnd) endDome(ctx, s)
   },
   onHit(ctx, s: KavehState, hit) {
+    // A1: a Dendro Core bursting around him heals him, once per 0.5 s (a Hyperbloom hits only around
+    // the enemy)
+    if (
+      hit.path[0] === 'reaction' &&
+      ['bloom', 'burgeon'].includes(hit.path[1]) &&
+      ctx.onField === 'Kaveh' &&
+      ctx.characterFrame('Kaveh') > s.a1Until
+    ) {
+      s.a1Until = ctx.characterFrame('Kaveh') + 30
+      ctx.hit(0, {
+        path: ['_heal', 'passive1', 'heal'],
+        tag: 'other',
+        element: 'dendro',
+        label: "An Architect's Undertaking",
+      })
+      return
+    }
     // A4: during Painted Dome, Kaveh's normal, charged and plunge hits add 25 EM (max 4 stacks,
     // once per 0.1 s)
     if (

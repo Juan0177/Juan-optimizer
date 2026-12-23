@@ -1,11 +1,13 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  delayed,
   flatEnergy,
   GCSIM,
   hitParticles,
   type NormalHit,
   normalString,
+  startDelays,
   templateJump,
 } from './common'
 
@@ -84,10 +86,11 @@ const meleeNodes = ['normal1', 'normal2', 'normal3', 'normal4', 'normal5']
 
 /** Riptide lasts 10 s, +8 s from A1 (assumed); enemy statuses are active on their expiry frame */
 const RIPTIDE = 18 * 60 + 1
-/** Riptide Flash: 0.7 s ICD; Riptide Slash: 1.5 s ICD (shared with Riptide Blast, as in gcsim) */
+/** Riptide Flash: 0.7 s ICD; Riptide Slash: 1.5 s ICD */
 const FLASH_ICD = 43
 const SLASH_ICD = 91
-/** C4: Riptide ticks every 4 s (the game text; gcsim uses 3.9 s) */
+const BLAST_DELAY = 48
+/** C4: Riptide ticks every 4 s (the game text and files; gcsim uses 3.9 s) */
 const C4_INTERVAL = 240
 
 interface TartagliaState {
@@ -95,11 +98,11 @@ interface TartagliaState {
   melee: boolean
   /** Frame Foul Legacy was cast (the stance's time sets its cooldown when it is left) */
   eCast: number
-  /** The enemy's Riptide ends (frame) */
+  /** The enemy's Riptide ends (a frame of the enemy's clock, like its cooldowns) */
   riptideUntil: number
-  /** Riptide Flash's ICD ends (frame) */
+  /** Riptide Flash's ICD ends */
   flashIcd: number
-  /** Riptide Slash's ICD ends (frame): Riptide Blast waits for it too */
+  /** Riptide Slash's ICD ends */
   slashIcd: number
   /** C4's chain of Riptide ticks, by the Riptide that started it */
   c4Src: number
@@ -114,14 +117,17 @@ interface TartagliaState {
   particleReady: number
 }
 
+const riptide = (c: SimContext, s: TartagliaState) =>
+  c.enemyFrame() < s.riptideUntil
+
 /** Riptide on the enemy (a fresh application starts C4's ticks when there was none) */
 function applyRiptide(c: SimContext, s: TartagliaState) {
-  if (c.constellation('Tartaglia') >= 4 && c.now >= s.riptideUntil) {
+  if (c.constellation('Tartaglia') >= 4 && !riptide(c, s)) {
     const src = c.now
     s.c4Src = src
     c.atEnemy(C4_INTERVAL, (c2) => c4Tick(c2, s, src))
   }
-  s.riptideUntil = c.now + RIPTIDE
+  s.riptideUntil = c.enemyFrame() + RIPTIDE
 }
 
 /** A4: a melee Normal or Charged hit applies Riptide on a crit (its crit chance accumulated) */
@@ -139,16 +145,16 @@ function a4OnMelee(c: SimContext, s: TartagliaState) {
 
 /** C4: a Riptide Slash in the stance, else a Riptide Flash, every 3.9 s while the Riptide lasts */
 function c4Tick(c: SimContext, s: TartagliaState, src: number) {
-  if (src !== s.c4Src || c.now >= s.riptideUntil) return
+  if (src !== s.c4Src || !riptide(c, s)) return
   if (s.melee) riptideSlash(c)
   else riptideFlash(c)
   c.atEnemy(C4_INTERVAL, (c2) => c4Tick(c2, s, src))
 }
 
-/** Riptide Flash: three hits 1 frame after it is triggered (no ICD of its own) */
+/** Riptide Flash: three hits, 0.3 s apart in the game files (gcsim: all at once) */
 function riptideFlash(c: SimContext) {
-  for (let i = 0; i < 3; i++)
-    c.hit(1, {
+  const flash = (at: SimContext) =>
+    at.hit(1, {
       characterKey: 'Tartaglia',
       path: ['charged', 'flashDmg'],
       tag: 'normal',
@@ -157,12 +163,15 @@ function riptideFlash(c: SimContext) {
       icd: 'TartagliaRiptideFlash',
       label: 'Riptide Flash',
     })
+  flash(c)
+  c.atEnemy(18, flash)
+  c.atEnemy(36, flash)
 }
 
 /** Riptide Flash on a fully-charged Aimed Shot that hits a Riptide enemy (before the Riptide is applied) */
 function flashOnAim(c: SimContext, s: TartagliaState) {
-  if (c.now >= s.riptideUntil || c.now < s.flashIcd) return
-  s.flashIcd = c.now + FLASH_ICD
+  if (!riptide(c, s) || c.enemyFrame() < s.flashIcd) return
+  s.flashIcd = c.enemyFrame() + FLASH_ICD
   riptideFlash(c)
 }
 
@@ -181,8 +190,8 @@ function riptideSlash(c: SimContext) {
 
 /** The melee hit's callback: a Riptide Slash, if the stance is on and the enemy has Riptide off ICD */
 function slashOnMelee(c: SimContext, s: TartagliaState) {
-  if (!s.melee || c.now >= s.riptideUntil || c.now < s.slashIcd) return
-  s.slashIcd = c.now + SLASH_ICD
+  if (!s.melee || !riptide(c, s) || c.enemyFrame() < s.slashIcd) return
+  s.slashIcd = c.enemyFrame() + SLASH_ICD
   riptideSlash(c)
 }
 
@@ -215,8 +224,6 @@ export const kit = defineKit({
   // (his Melee Stance's; out of it, an aimed shot)
   chargeFollows: 'normal',
   chargesFreely: (_ctx, s: TartagliaState) => !s.melee,
-  normalAnimationDelay: (_ctx, s: TartagliaState, kind) =>
-    kind === 'xingqiu' ? (s.melee ? 12 : 9) : 0,
   init: (): TartagliaState => ({
     melee: false,
     eCast: -1,
@@ -252,30 +259,38 @@ export const kit = defineKit({
     const c = ctx.constellation('Tartaglia')
     const afterDash = previous?.kind === 'dash'
     const afterWalk = previous?.kind === 'wait' && !!previous.walk
+    // (a walk goes into his Skill after 4 frames at the earliest)
+    const lead = afterWalk
+      ? Math.max(0, 4 - Math.round((previous.count ?? 0) * 60))
+      : 0
     switch (action.kind) {
       case 'normal':
         if (s.melee)
-          return normalString(
-            meleeNormals,
-            action.count ?? 1,
-            (i, d, j) => {
-              const node =
-                i < 5 ? meleeNodes[i] : j === 0 ? 'normal61' : 'normal62'
-              ctx.hit(d, {
-                path: ['skill', node],
-                tag: 'normal',
-                element: 'hydro',
-                applies: true,
-                icd: 'normal',
-                label: `Melee N${i + 1}`,
-              })
-              // (A4's Riptide first, so the hit that applies it can also Slash)
-              ctx.at(d, (c2) => {
-                a4OnMelee(c2, s)
-                slashOnMelee(c2, s)
-              })
-            },
-            ctx
+          return startDelays(
+            normalString(
+              meleeNormals,
+              action.count ?? 1,
+              (i, d, j) => {
+                const node =
+                  i < 5 ? meleeNodes[i] : j === 0 ? 'normal61' : 'normal62'
+                ctx.hit(d, {
+                  path: ['skill', node],
+                  tag: 'normal',
+                  element: 'hydro',
+                  applies: true,
+                  icd: 'normal',
+                  label: `Melee N${i + 1}`,
+                })
+                // (A4's Riptide first, so the hit that applies it can also Slash)
+                ctx.at(d, (c2) => {
+                  a4OnMelee(c2, s)
+                  slashOnMelee(c2, s)
+                })
+              },
+              ctx
+            ),
+            12,
+            0
           )
         return normalString(
           rangedNormals,
@@ -363,19 +378,22 @@ export const kit = defineKit({
           if (s.mlBurst) {
             // C6: Light of Obliteration was used: no cooldown
             s.mlBurst = false
-            return {
-              cooldown: { key: 'skill', frames: 0, delay: 0, use: false },
-              ...exit,
-            }
+            return delayed(
+              {
+                cooldown: { key: 'skill', frames: 0, delay: 0, use: false },
+                ...exit,
+              },
+              lead
+            )
           }
           // (not a new use of the Skill: the stance its entry began ends)
           const cooldown = {
             key: 'skill',
             frames: stanceCooldown(inStance, c),
-            delay: afterDash || afterWalk ? 0 : 11,
+            delay: afterDash || afterWalk ? lead : 11,
             use: false as const,
           }
-          return { cooldown, ...exit }
+          return delayed({ cooldown, ...exit }, lead)
         }
         // entering the Melee Stance (for 30 s): the Raging Tide hit (Hydro, 16 frames, 3 after a
         // dash or a walk)
@@ -388,8 +406,10 @@ export const kit = defineKit({
         ctx.atCharacter('Tartaglia', 30 * 60, (c2) => {
           if (s.eCast === cast && s.melee) leaveStance(c2, s)
         })
-        ctx.hit(afterDash || afterWalk ? 3 : 16, {
+        ctx.hit(afterDash || afterWalk ? lead + 3 : 16, {
           path: ['skill', 'stanceDmg'],
+          blunt: true,
+          poiseDamage: 51.75,
           tag: 'skill',
           element: 'hydro',
           applies: true,
@@ -399,11 +419,14 @@ export const kit = defineKit({
         })
         // (ranged stance cast: the 1 s cooldown; the stance's own cooldown is set when it is left)
         if (afterWalk)
-          return {
-            cooldown: { key: 'skill', frames: 60, delay: 0 },
-            frames: 24,
-            framesInto: { normal: 5, burst: 4, dash: 5, jump: 4 },
-          }
+          return delayed(
+            {
+              cooldown: { key: 'skill', frames: 60, delay: lead },
+              frames: 24,
+              framesInto: { normal: 5, burst: 4, dash: 5, jump: 4 },
+            },
+            lead
+          )
         return afterDash
           ? {
               cooldown: { key: 'skill', frames: 60, delay: 0 },
@@ -418,9 +441,8 @@ export const kit = defineKit({
       }
       case 'burst': {
         if (s.melee) {
-          // (Riptide Blast shares Riptide Slash's ICD, as in gcsim: the text gives it none, nor
-          // says it has none)
-          // Light of Obliteration: Hydro AoE; a Riptide enemy takes a Riptide Blast (which clears it)
+          // Light of Obliteration: Hydro AoE; a Riptide enemy takes a Riptide Blast 0.8 s later,
+          // which clears it (game files; gcsim's comes at once, not within Riptide Slash's ICD)
           if (c >= 6) s.mlBurst = true
           ctx.hit(69, {
             path: ['burst', 'meleeDmg'],
@@ -432,17 +454,19 @@ export const kit = defineKit({
             label: 'Light of Obliteration',
           })
           ctx.at(69, (c2) => {
-            if (c2.now >= s.riptideUntil || c2.now < s.slashIcd) return
-            s.riptideUntil = -1
-            c2.hit(1, {
-              characterKey: 'Tartaglia',
-              path: ['burst', 'riptideBlastDmg'],
-              tag: 'burst',
-              element: 'hydro',
-              applies: true,
-              durability: 50,
-              icd: 'none',
-              label: 'Riptide Blast',
+            if (!riptide(c2, s)) return
+            c2.atEnemy(BLAST_DELAY, (c3) => {
+              s.riptideUntil = -1
+              c3.hit(0, {
+                characterKey: 'Tartaglia',
+                path: ['burst', 'riptideBlastDmg'],
+                tag: 'burst',
+                element: 'hydro',
+                applies: true,
+                durability: 50,
+                icd: 'none',
+                label: 'Riptide Blast',
+              })
             })
           })
           return {

@@ -6,10 +6,8 @@ import { getThemeChoice } from '@genshin-optimizer/gi/theme'
  * theme keeps Stellar's own picture colours exactly; JuanLab Night and Genshin Optimizer use theirs
  * (the light KQM and versions cards are neutral and stay as they are).
  *
- * neutral*: the weapon/set/constellation charts' neutral graphite and white (Stellar's exact
- * colours; our themes' night and white).
- * plain*: the investments picture's ground, without the accent's glow (Stellar's graphite; our
- * themes' night). raisedHex: its raised constellations' figures.
+ * neutral*: the weapon/set/constellation/investment charts' neutral graphite and white (Stellar's
+ * exact colours, from shareStyle.ts; our themes' night and white).
  *
  * Colours as "r, g, b" (for `rgba(${…}, a)`) or as hex.
  */
@@ -35,9 +33,6 @@ const PALETTES = {
     barTextHex: '#1b1914',
     groundTopHex: '#15161d',
     groundBottomHex: '#1f2029',
-    plainTopHex: '#0e0e11',
-    plainBottomHex: '#1a1a1d',
-    raisedHex: '#fbf8f2',
     neutral: '228, 231, 238',
     neutralFoot: '12, 12, 15',
     neutralTopHex: '#0f1013',
@@ -68,9 +63,6 @@ const PALETTES = {
     barTextHex: '#0b101b',
     groundTopHex: '#0f1626',
     groundBottomHex: '#151e31',
-    plainTopHex: '#0b101b',
-    plainBottomHex: '#151e31',
-    raisedHex: '#f6faff',
     neutral: '226, 234, 245',
     neutralFoot: '6, 8, 16',
     neutralTopHex: '#0d111a',
@@ -101,9 +93,6 @@ const PALETTES = {
     barTextHex: '#0c1020',
     groundTopHex: '#172032',
     groundBottomHex: '#1b263b',
-    plainTopHex: '#0c1020',
-    plainBottomHex: '#1b263b',
-    raisedHex: '#f8faff',
     neutral: '230, 236, 248',
     neutralFoot: '8, 11, 23',
     neutralTopHex: '#0f1220',

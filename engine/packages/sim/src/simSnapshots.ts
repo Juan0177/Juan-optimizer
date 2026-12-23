@@ -18,10 +18,17 @@ import type {
  * and hits each time was most of its play (seconds). The same states, in the same order, as
  * `buffStates` reads them: the windows' buffs, then those only hits' own states name.
  */
-export type SnapshotRef = {
+type SnapshotRef = {
   owner: SimBuffOwner
   path: string[]
-  windows: SimBuffWindow[]
+  windows: SnapshotWindow[]
+}
+type SnapshotWindow = {
+  window: SimBuffWindow
+  /** The first hit that is not from before it */
+  from: number
+  /** A hitlag window's end for each character so far (`characterIds`), and the pauses read for it */
+  ends: (HitlagEnd & { base: number; read: number; settled: number })[]
 }
 
 const TALENT_INDEX = new Map<string, keyof TalentIndices>([
@@ -58,27 +65,39 @@ export function createSimSnapshots(
         stateRefs.set(key, { owner: s.owner, path: s.path, windows: [] })
     }
   }
-  /** Each hitlag window's end for a character so far: the pauses read, continued from there */
-  const hitlagEnds = new WeakMap<
-    SimBuffWindow,
-    Map<CharacterKey, HitlagEnd & { base: number; read: number }>
-  >()
-  const snapshotEnd = (w: SimBuffWindow, character: CharacterKey) => {
-    if (!w.hitlag) return w.end
-    let byCharacter = hitlagEnds.get(w)
-    if (!byCharacter) hitlagEnds.set(w, (byCharacter = new Map()))
-    let known = byCharacter.get(character)
+  const characterIds = new Map<CharacterKey, number>()
+  /** The hits' latest time so far, and how many came with an earlier one than a hit before them */
+  let hitsTimed = 0
+  let latestHit = Number.NEGATIVE_INFINITY
+  let outOfOrder = 0
+  const isOn = (
+    { window: w, from, ends }: SnapshotWindow,
+    character: CharacterKey,
+    id: number,
+    t: number
+  ) => {
+    if (w.start > t || (w.recipient && w.recipient !== character)) return false
+    // (pauses only lengthen it)
+    if (t < w.end || !w.hitlag) return t < w.end
+    let known = ends[id]
     // (a window ended early again: its pauses read anew)
     if (!known || known.base !== w.end)
-      byCharacter.set(
-        character,
-        (known = { base: w.end, read: 0, end: w.end, enemyPauseEnd: -1 })
-      )
-    // (every hit is a pause, as a calculation's snapshot reads them; the last one may still be
-    // landing, but its pause is set as it lands, before anything calculates)
-    extendHitlagEnd(w, character, hits, known.read, known)
-    known.read = hits.length
-    return known.end
+      known = ends[id] = {
+        base: w.end,
+        read: from,
+        end: w.end,
+        enemyPauseEnd: -1,
+        settled: -1,
+      }
+    // (over before the latest hit: no later one lengthens it, unless one comes out of order)
+    if (known.settled !== outOfOrder) {
+      // (every hit is a pause, as a calculation's snapshot reads them; the last one may still be
+      // landing, but its pause is set as it lands, before anything calculates)
+      extendHitlagEnd(w, character, hits, known.read, known)
+      known.read = hits.length
+      if (known.end <= latestHit) known.settled = outOfOrder
+    }
+    return t < known.end
   }
   /** `sheets`: only these sheets' states */
   const snapshotAt = (
@@ -86,6 +105,11 @@ export function createSimSnapshots(
     member: CharacterKey,
     sheets?: ReadonlySet<string>
   ) => {
+    for (; hitsTimed < hits.length; hitsTimed++) {
+      const { t: landed } = hits[hitsTimed]
+      if (landed < latestHit) outOfOrder++
+      else latestHit = landed
+    }
     for (; windowsIndexed < windows.length; windowsIndexed++) {
       const w = windows[windowsIndexed]
       if (w.path[1]?.startsWith('_')) continue
@@ -96,8 +120,12 @@ export function createSimSnapshots(
         stateRefs.delete(key)
         windowRefs.set(key, ref)
       }
-      ref.windows.push(w)
+      let from = outOfOrder ? 0 : hits.length
+      while (from > 0 && hits[from - 1].t >= w.start) from--
+      ref.windows.push({ window: w, from, ends: [] })
     }
+    let id = characterIds.get(member)
+    if (id === undefined) characterIds.set(member, (id = characterIds.size))
     // (the last hit may still be landing: the kits give it states as it lands, read again)
     for (; hitsIndexed < hits.length - 1; hitsIndexed++)
       indexStates(hits[hitsIndexed])
@@ -108,12 +136,7 @@ export function createSimSnapshots(
         if (sheets && !sheets.has(ref.path[0])) continue
         const on: SimBuffWindow[] = []
         for (const w of ref.windows)
-          if (
-            w.start <= t &&
-            t < snapshotEnd(w, member) &&
-            (!w.recipient || w.recipient === member)
-          )
-            on.push(w)
+          if (isOn(w, member, id, t)) on.push(w.window)
         states.push({
           owner: ref.owner,
           path: ref.path,

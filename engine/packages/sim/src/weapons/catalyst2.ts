@@ -17,14 +17,12 @@ const ownDamage = (hit: SimHit, k: CharacterKey) =>
 const NOT_REACTIONS = new Set(['moondrift', 'moondriftHarmony'])
 /**
  * A reaction the wielder triggers, once per reaction as kqmsim's reaction events: the simulation's
- * reaction marks, and Hyperbloom and Burgeon by their damage (they have no mark). A reaction's
- * other damage (a Swirl's hit, Burning's ticks) is no new reaction.
+ * reaction marks. A reaction's damage (a Swirl's hit, Burning's ticks) is no new reaction.
  */
 const ownReaction = (hit: SimHit, k: CharacterKey) =>
   hit.characterKey === k &&
-  ((hit.path[0] === '_reaction' && !NOT_REACTIONS.has(hit.path[1] ?? '')) ||
-    (hit.path[0] === 'reaction' &&
-      (hit.path[1] === 'hyperbloom' || hit.path[1] === 'burgeon')))
+  hit.path[0] === '_reaction' &&
+  !NOT_REACTIONS.has(hit.path[1] ?? '')
 
 const SWIRLS = new Set([
   'pyroSwirl',

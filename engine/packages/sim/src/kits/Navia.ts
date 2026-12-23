@@ -34,6 +34,7 @@ const naviaNormals: NormalHit[] = [
     toNormal: 48,
     toCharged: 48,
     toAbil: 29,
+    into: { skill: 30 },
     frames: 48,
   },
   {
@@ -56,8 +57,6 @@ interface NaviaState {
   /** Surging Blade's ICD: from 28 frames after a Crystalshot for 7 s (Navia's clock, inclusive) */
   arkheFrom: number
   arkheUntil: number
-  /** A1: Geo infusion and +40% NA/CA/plunge DMG until this frame (Navia's clock, inclusive) */
-  a1Until: number
   /** The latest Crystalshot fired 3 or more Shrapnel */
   firedMany: boolean
 }
@@ -98,6 +97,7 @@ function naviaFire(c: SimContext, s: NaviaState) {
     poiseDamage: 150,
     label: `Rosula Shardshot (${shots} shots)`,
     states,
+    snapshotDelay: 0,
   })
   // Surging Blade (its ICD is checked at firing, as gcsim does; it starts 28 frames later)
   const now = c.characterFrame('Navia')
@@ -135,20 +135,17 @@ function naviaFire(c: SimContext, s: NaviaState) {
       blunt: true,
       poiseDamage: 50,
       label: 'Cannon Fire Support (C2)',
+      snapshotDelay: 9,
     })
   }
   // A1: 4 s (Navia's clock)
   c.buff('Navia', ['Navia', 'a1AfterSkill'], 'on', 0, 241, {
     hitlag: 'recipient',
   })
-  s.a1Until = now + 240
+  c.infuse('geo', 0, 241, 'Navia', 'fixed')
   // the Shrapnel is used up (C6 keeps 3 more)
   s.shrapnel = c.constellation('Navia') >= 6 ? Math.max(n - 3, 0) : 0
 }
-
-/** A1's Geo conversion for a hit `d` frames from now */
-const a1Geo = (ctx: SimContext, s: NaviaState, d: number) =>
-  ctx.characterFrame('Navia') + d <= s.a1Until
 
 // Not modelled: her Charged Attack (gcsim has none).
 // Crystallize shards are picked up by her held skill and by the party's dashes (the engine's).
@@ -173,32 +170,25 @@ export const kit = defineKit({
     lcrIcdEnd: -1e9,
     arkheFrom: -1e9,
     arkheUntil: -1e9,
-    a1Until: -1e9,
   }),
   act(ctx, s: NaviaState, action, previous) {
     switch (action.kind) {
-      case 'normal': {
+      case 'normal':
         // A1: Geo while the Crystalshot's 4 s last
-        const result = normalString(
+        return normalString(
           naviaNormals,
           action.count ?? 1,
           (i, d) =>
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
-              element: a1Geo(ctx, s, d) ? 'geo' : 'physical',
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
             }),
           ctx
         )
-        // N3 cancels into the skill 1 frame later than the other abilities (30 vs 29)
-        const into = result.framesInto
-        if ((action.count ?? 1) === 3 && into && into.skill !== undefined)
-          into.skill += 1
-        return result
-      }
       case 'charged':
         ctx.note(
           'Navia: Charged Attack not modelled (gcsim has no frames for it)'
@@ -225,6 +215,7 @@ export const kit = defineKit({
                   dash: 56 + extra,
                   jump: 56 + extra,
                   swap: 71 + extra,
+                  walk: 70 + extra,
                 },
               },
               few: {
@@ -234,17 +225,30 @@ export const kit = defineKit({
                   dash: 54 + extra,
                   jump: 54 + extra,
                   swap: 69 + extra,
+                  walk: 65 + extra,
                 },
               },
             }
           : {
               many: {
                 frames: 41,
-                framesInto: { normal: 40, dash: 26, jump: 24, swap: 40 },
+                framesInto: {
+                  normal: 40,
+                  dash: 26,
+                  jump: 24,
+                  swap: 40,
+                  walk: 39,
+                },
               },
               few: {
                 frames: 40,
-                framesInto: { normal: 38, dash: 24, jump: 24, swap: 38 },
+                framesInto: {
+                  normal: 38,
+                  dash: 24,
+                  jump: 24,
+                  swap: 38,
+                  walk: 35,
+                },
               },
             }
         if (s.shrapnel >= 3) return { cooldown, ...tables.many }
@@ -267,8 +271,9 @@ export const kit = defineKit({
         }
       }
       case 'burst': {
-        // the initial shot (104 frames), then Cannon Fire Support (gcsim's ticks: 154 frames in,
-        // then every 42 or 48 frames for 12 s, each landing 9 frames after it is fired)
+        // the initial shot (104 frames), then Cannon Fire Support (gcsim's ticks: 154 frames in on
+        // Navia's clock, then every 42 or 48 frames for 12 s, each landing 9 frames after it is
+        // fired)
         ctx.hit(104, {
           path: ['burst', 'skillDmg'],
           tag: 'burst',
@@ -280,24 +285,25 @@ export const kit = defineKit({
           poiseDamage: 100,
           label: 'Singing Salute',
         })
-        let tick = 0
-        let next = 0
-        for (let i = 0; i <= 720; i += next) {
-          tick++
-          const d = 154 + i + 9
-          ctx.hit(d, {
-            path: ['burst', 'supportDmg'],
-            tag: 'burst',
-            element: 'geo',
-            applies: true,
-            durability: 25,
-            icd: 'NaviaBurst',
-            blunt: true,
-            poiseDamage: 50,
-            label: 'Cannon Fire Support',
-          })
-          next = tick % 3 === 2 ? 48 : 42
-        }
+        ctx.atCharacter('Navia', 154, (c2) => {
+          let tick = 0
+          let next = 0
+          for (let i = 0; i <= 720; i += next) {
+            tick++
+            c2.hit(i + 9, {
+              path: ['burst', 'supportDmg'],
+              tag: 'burst',
+              element: 'geo',
+              applies: true,
+              durability: 25,
+              icd: 'NaviaBurst',
+              blunt: true,
+              poiseDamage: 50,
+              label: 'Cannon Fire Support',
+            })
+            next = tick % 3 === 2 ? 48 : 42
+          }
+        })
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 127,
@@ -315,7 +321,7 @@ export const kit = defineKit({
         ctx.hit(37, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: a1Geo(ctx, s, 37) ? 'geo' : 'physical',
+          element: 'physical',
           poiseDamage: 150,
           applies: true,
           icd: 'none',

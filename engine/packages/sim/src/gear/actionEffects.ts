@@ -4,6 +4,7 @@ import type { RotationAction } from '../parse'
 import type { NormalStateStart, SimContext } from '../types'
 import { GLEAM_STATE } from './constants'
 import type { GearState } from './gearState'
+import { nighttimeLook, nighttimeShard } from './nighttimeWhispers'
 
 /** Before a member acts */
 export function beforeActionEffects(
@@ -25,7 +26,10 @@ export function actionEffects(
   action: RotationAction,
   normalStarts?: readonly NormalStateStart[]
 ) {
-  if (g.autoShards && actor === g.live.active) g.pickUp(ctx)
+  if (g.autoShards && actor === g.live.active) {
+    g.pickUp(ctx)
+    nighttimeShard(g, actor, ctx.now)
+  }
   // Clash of Kings (gcsim): the wielder's Skill on the field grants Laws of the Board (ATK, EM)
   // for 6 s (hitlag-extended), once per 12 s on its own clock
   if (
@@ -65,18 +69,20 @@ export function actionEffects(
       c.state(actor, ['HereticsMoltenBlade', 'passive'], '')
     })
   }
-  // a Starspark per Skill, Burst and Normal Attack performed (each Normal of a string)
-  if (action.kind === 'normal' && normalStarts?.length)
-    for (const start of normalStarts)
-      if (start.offset > 0)
-        ctx.at(start.offset, (c) => g.gainSpark(actor, c.now))
-      else g.gainSpark(actor, ctx.now)
-  else if (
+  // a Starspark per Skill, Burst and Normal Attack performed (each press of a string)
+  if (
     action.kind === 'skill' ||
     action.kind === 'burst' ||
     action.kind === 'normal'
-  )
+  ) {
     g.gainSpark(actor, ctx.now)
+    for (const { offset } of normalStarts ?? [])
+      if (offset > 0) {
+        ctx.queueFrom(offset)
+        ctx.at(offset, (c) => g.gainSpark(actor, c.now))
+      }
+    ctx.queueFrom(0)
+  }
   if (action.kind === 'burst' && g.gear[actor]?.weapon === 'PrototypeAmber') {
     const refinement = Math.max(1, Math.min(5, g.gear[actor]?.refinement ?? 1))
     const fraction = (3.5 + 0.5 * refinement) / 100
@@ -176,16 +182,5 @@ export function actionEffects(
     g.opens(actor, 'MaidenBeloved')
   )
     ctx.buff(actor, ['MaidenBeloved', 'state'], 'on', 0, 600)
-  // Nighttime Whispers in the Echoing Woods: Geo DMG +20% for 10 s after the skill
-  if (
-    action.kind === 'skill' &&
-    g.opens(actor, 'NighttimeWhispersInTheEchoingWoods')
-  )
-    ctx.buff(
-      actor,
-      ['NighttimeWhispersInTheEchoingWoods', 'afterSkill'],
-      'on',
-      0,
-      600
-    )
+  if (action.kind === 'skill') nighttimeLook(g, ctx, actor, true)
 }

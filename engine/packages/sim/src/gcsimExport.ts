@@ -101,10 +101,11 @@ export function rotationToGcsim({
           note(`${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`)
         if (a.assumeReset)
           note(`${who}: ${a.text}: played as a Skill used when ready`)
+        if (crushTap.has(a)) return { part: 'skill, skill' }
         return {
           part: `skill${params([
             ['hold', a.hold && a.stacks === undefined && !a.short ? 1 : undefined],
-            ['counter', a.stacks],
+            ['counter', a.counter ?? a.stacks],
             ['short_hold', a.short ? 1 : undefined],
             ['recast', a.recast ? 1 : undefined],
             ...moved,
@@ -124,10 +125,19 @@ export function rotationToGcsim({
               ...moved,
             ])}`,
           }
+        if (key === 'Mavuika' && (a.spins || a.final)) {
+          const spins = a.spins ?? 1
+          // (KQM's C3F: held 6 frames more, so its finisher comes as soon as it can)
+          const held = (spinsBefore.get(a) ?? 0) + spins === 3
+          return {
+            part: [
+              `charge${spins > 1 ? `:${spins}` : ''}`,
+              ...(a.final ? [...(held ? ['charge[hold=6]'] : []), 'charge[final=1]'] : []),
+            ].join(', '),
+          }
+        }
         return {
           part: `charge${params([
-            ['hold', a.spins ? a.spins * 45 : undefined],
-            ['final', a.final ? 1 : undefined],
             ['beams', a.beams],
             ['early_cancel', a.cancel ? 1 : undefined],
             ...moved,
@@ -145,16 +155,18 @@ export function rotationToGcsim({
         }
       }
       case 'dash':
-        return { part: `dash${params([['pickup_droplets', a.pickup]])}` }
+        return {
+          part: `dash${params([
+            ['pickup_droplets', a.pickup],
+            ['charge_cancel', earlyDash.has(a) ? 1 : undefined],
+          ])}`,
+        }
       case 'jump':
         return { part: 'jump' }
       case 'swap':
         return { part: 'swap' }
       case 'wait': {
-        if (a.shard) {
-          note(`${who}: ${a.text}: picking up a shard is left out`)
-          return undefined
-        }
+        if (a.shard) return { line: `pick_up_crystallize("${a.shard}");` }
         if (a.outOfRange)
           note(`${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`)
         const f = frames(a.count ?? 0)
@@ -187,6 +199,46 @@ export function rotationToGcsim({
         doomOf.set(a, unsealed[dooms++].place)
     }
   }
+  /**
+   * Mavuika on her Flamestrider: the spins before a Charged Attack that goes on with them, and the
+   * dashes cut short by the next one (`charge_cancel`), after a spin's first hit or its finisher
+   */
+  const spinsBefore = new Map<RotationAction, number>()
+  const earlyDash = new Set<RotationAction>()
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'Mavuika') continue
+    let spins = 0
+    let riding = false
+    step.actions.forEach((a, i) => {
+      if (a.kind === 'skill') riding = !!a.hold
+      if (a.kind === 'burst' || a.spins || a.final) riding = true
+      if (a.kind === 'charged') {
+        spinsBefore.set(a, spins)
+        spins = a.final ? 0 : spins + (a.spins ?? 1)
+        return
+      }
+      const before = step.actions[i - 1]
+      if (
+        a.kind === 'dash' &&
+        riding &&
+        before?.kind === 'charged' &&
+        (before.final || spins === 1) &&
+        step.actions[i + 1]?.kind === 'charged'
+      )
+        earlyDash.add(a)
+      spins = 0
+    })
+  }
+  /** The last of Linnea's four Es for her Million Ton Crush: gcsim waits for a fifth */
+  const crushTap = new Set<RotationAction>()
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'Linnea') continue
+    let taps = 0
+    step.actions.forEach((a, i) => {
+      taps = a.kind === 'skill' ? taps + 1 : 0
+      if (taps === 4 && step.actions[i + 1]?.kind !== 'skill') crushTap.add(a)
+    })
+  }
   /** An action played for certain (its "?" dropped inside its if), its Doom kept */
   const plain = (a: RotationAction): RotationAction => {
     const copy = { ...a, optional: false }
@@ -205,11 +257,30 @@ export function rotationToGcsim({
   /** Members of `CHARGE_AFTER_SKILL` after their Skill, with no attack since */
   const freed = new Set<CharacterKey>()
 
+  /** Where each block's branch starts: the list around it and how much of it comes before */
+  const around = new Map<Stmt[], { list: Stmt[]; end: number }>()
+  const branch = (out: Stmt[]): Stmt[] => {
+    const list: Stmt[] = []
+    around.set(list, { list: out, end: out.length })
+    return list
+  }
+  /** Whether this member is on the field for certain after what a list has */
+  const onField = (list: Stmt[], key: CharacterKey, end = list.length): boolean => {
+    for (let i = end - 1; i >= 0; i--) {
+      const s = list[i]
+      if (s.kind !== 'line') return s.kind === 'act' && s.who === key
+    }
+    const outer = around.get(list)
+    return !!outer && onField(outer.list, key, outer.end)
+  }
+
   /** Plain actions into `out`, one line per member while it stays on the field */
   const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
     const got = actionOf(key, a)
     if (!got) return
     if ('line' in got) {
+      // (a wait or a pickup that opens a member's turn: they swap in first)
+      if (!onField(out, key)) out.push({ kind: 'act', who: key, parts: ['swap'] })
       out.push({ kind: 'line', text: got.line })
       return
     }
@@ -270,8 +341,8 @@ export function rotationToGcsim({
         const cond = ref.condText ?? gateOf(ref.id) ?? '1'
         const parent = d ? open[d - 1].into : root
         const stmt: Stmt = ref.loop
-          ? { kind: 'while', cond, body: [] }
-          : { kind: 'if', cond, body: [], otherwise: [] }
+          ? { kind: 'while', cond, body: branch(parent) }
+          : { kind: 'if', cond, body: branch(parent), otherwise: branch(parent) }
         parent.push(stmt)
         open.push({
           ref,
@@ -293,21 +364,21 @@ export function rotationToGcsim({
       if (a.group !== undefined) {
         const rest: Item[] = []
         while (items[i + 1]?.action.inGroup === a.group) rest.push(items[++i])
-        const body: Stmt[] = []
+        const body = branch(out)
         put(body, key, plain(a))
         for (const r of rest) put(body, r.characterKey, r.action)
         if (!a.optional) out.push(...body)
         else {
-          const otherwise: Stmt[] = []
+          const otherwise = branch(out)
           putAll(otherwise, key, a.otherwise ?? [])
           out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
         }
         continue
       }
       if (a.optional) {
-        const body: Stmt[] = []
+        const body = branch(out)
         put(body, key, plain(a))
-        const otherwise: Stmt[] = []
+        const otherwise = branch(out)
         putAll(otherwise, key, a.otherwise ?? [])
         out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
         continue

@@ -1,4 +1,5 @@
 import { HARMONY_MARK } from '../lunarCrystallize'
+import type { RotationAction } from '../parse'
 import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
@@ -19,13 +20,60 @@ import {
  * every Hydro and Geo member (kqmsim stops at the first other element).
  */
 
-/** gcsim attack.go: release at 17 / 12 / 27, 10 frames of travel; a normal waits for the walk
- * frames, an aimed shot (gcsim's aim) only for the release */
+/*
+ * Her frames are gcsim's count sheet's (its own kit still has placeholders): Lumi's intervals there
+ * count from the attack's last hit, as her attack cooldowns in the game files (2 s, the hammer 4 s,
+ * 5 s in Standard Power Form) and the eleven Pummelers of a 25 s Lumi show; gcsim counts them from
+ * the first, and its Standard Power interval (2 s) contradicts the game's "longer intervals".
+ */
+
+/** Release at 15 / 12 / 47, 10 frames of travel; anything but a normal or a walk may follow it */
 const normals: NormalHit[] = [
-  { hitmarks: [27], toNormal: 21, toCharged: 17, toAbil: 17, frames: 21 },
-  { hitmarks: [22], toNormal: 26, toCharged: 12, toAbil: 12, frames: 26 },
-  { hitmarks: [37], toNormal: 43, toCharged: 27, toAbil: 27, frames: 43 },
+  {
+    hitmarks: [25],
+    toNormal: 28,
+    toCharged: 15,
+    toAbil: 15,
+    frames: 41,
+  },
+  {
+    hitmarks: [22],
+    toNormal: 27,
+    toCharged: 12,
+    toAbil: 12,
+    frames: 42,
+  },
+  {
+    hitmarks: [57],
+    toNormal: 85,
+    toCharged: 47,
+    toAbil: 47,
+    frames: 85,
+  },
 ]
+/**
+ * Taps after the Skill until the Million Ton Crush. The game wants a fourth (KQM writes "5[E]"):
+ * "E E E E" stands for the same combo with the same timing, and a fifth E is that last tap
+ */
+const FEEDS = 3
+/** From one tap to the next, and how long the next one may take */
+const TAP = 16
+const TAP_WINDOW = 34
+/** Lumi: from her summon to her first attack */
+const BORN = 77
+/** The Pummeler's second hit */
+const SECOND_POUND = 21
+/** From a Pummeler's first hit to the end of its animation, when she picks her next attack */
+const POUND_END = 53
+/** From picking the Hammer to its hit */
+const HAMMER_HIT = 56
+/** From one attack's (first) hit to the next Pummeler's: after a Pummeler, a Hammer, and in
+ * Standard Power Form */
+const POUND_TO_POUND = 143
+const HAMMER_TO_POUND = 62
+const STANDARD_INTERVAL = 322
+/** An attack under way when her time is up still lands */
+const WINDUP = 22
 interface LinneaState {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
   particles: Map<string, number>
@@ -33,9 +81,12 @@ interface LinneaState {
   token: number
   recastEnd: number
   recasts: number
+  /** The press that began the combo */
+  cast?: RotationAction
   recastToken: number
   standard: boolean
-  index: number
+  /** Lumi's last Hammer (4 s cooldown) */
+  hammerAt: number
   /** C1's Field Catalog stacks, until (her clock, 10 s) */
   c1Stacks: number
   c1End: number
@@ -58,45 +109,63 @@ const isLunarCrystallize = (hit: SimHit) =>
   hit.tag === 'directLunarCrystallize' ||
   hit.tag === 'reactionLunarCrystallize' ||
   (hit.path[0] === 'reaction' && hit.path[1] === 'lunarcrystallize')
-const intervals = [111, 63, 144]
 /** Lumi's particles from a hit now: 3, 9 s ICD on Linnea's clock (kqmsim particleCB) */
 function lumiParticles(ctx: SimContext, s: LinneaState) {
   if (turretReady(s.particles, 'lumi', ctx.characterFrame('Linnea'), 540))
     turretParticles(ctx, 0, 3, 'Linnea')
 }
 
-function lumiAttack(ctx: SimContext, s: LinneaState, token: number) {
-  if (token !== s.token || ctx.now >= s.end) return
-  if (!s.standard && s.index === 1) {
-    if (ctx.constellation('Linnea') >= 2 && ctx.moonsign >= 2)
-      ctx.triggerHarmony()
-    ctx.hit(0, {
+const lumiActs = (ctx: SimContext, s: LinneaState, token: number) =>
+  token === s.token && ctx.now - WINDUP < s.end
+
+function pummeler(ctx: SimContext, s: LinneaState, token: number) {
+  if (!lumiActs(ctx, s, token)) return
+  for (const delay of [0, SECOND_POUND])
+    ctx.at(delay, (c) => {
+      if (token !== s.token) return
+      c.hit(0, {
+        path: ['skill', 'pummelerDmg'],
+        tag: 'skill',
+        element: 'geo',
+        applies: true,
+        icd: 'skill',
+        label: `Lumi Pound-Pound Pummeler ${delay ? 2 : 1}`,
+      })
+      lumiParticles(c, s)
+    })
+  if (s.standard) ctx.at(STANDARD_INTERVAL, (c) => pummeler(c, s, token))
+  else
+    ctx.at(POUND_END, (c) =>
+      nextAttack(c, s, token, POUND_TO_POUND - POUND_END)
+    )
+}
+/** In Super Power Form: the Hammer if a Moondrift is near and it is ready, else the Pummeler */
+function nextAttack(
+  ctx: SimContext,
+  s: LinneaState,
+  token: number,
+  pound: number
+) {
+  if (ctx.moondrifts <= 0 || ctx.now < s.hammerAt + 240) {
+    ctx.at(pound, (c) => pummeler(c, s, token))
+    return
+  }
+  ctx.at(HAMMER_HIT, (c) => {
+    if (!lumiActs(c, s, token)) return
+    s.hammerAt = c.now
+    if (c.constellation('Linnea') >= 2 && c.moonsign >= 2) c.triggerHarmony()
+    c.hit(0, {
       path: ['skill', 'hammerDmg'],
       tag: 'directLunarCrystallize',
       element: 'geo',
       label: 'Lumi Heavy Overdrive Hammer (Lunar-Crystallize)',
     })
-    lumiParticles(ctx, s)
-  } else {
-    for (const delay of [0, 12])
-      ctx.at(delay, (c) => {
-        if (token !== s.token) return
-        c.hit(0, {
-          path: ['skill', 'pummelerDmg'],
-          tag: 'skill',
-          element: 'geo',
-          applies: true,
-          icd: 'skill',
-          label: `Lumi Pound-Pound Pummeler ${delay ? 2 : 1}`,
-        })
-        lumiParticles(c, s)
-      })
-  }
-  const delay = s.standard ? 340 : intervals[s.index]
-  if (!s.standard) s.index = ctx.moondrifts > 0 ? (s.index + 1) % 3 : 0
-  ctx.at(delay, (c) => lumiAttack(c, s, token))
+    lumiParticles(c, s)
+    c.at(HAMMER_TO_POUND, (d) => pummeler(d, s, token))
+  })
 }
-function activate(
+/** Summons Lumi, whose first attack comes `first` frames later */
+function summon(
   ctx: SimContext,
   s: LinneaState,
   standard: boolean,
@@ -105,23 +174,54 @@ function activate(
   const token = ++s.token
   s.standard = standard
   s.end = ctx.now + 1500
-  if (!standard && ctx.moondrifts > 0) s.index = 1
+  s.hammerAt = Number.NEGATIVE_INFINITY
   const shred = (c: SimContext) => {
     if (token !== s.token || c.now >= s.end) return
-    c.buff('Linnea', ['Linnea', 'a1Lumi'], 'on', 0, 120)
+    c.buff('Linnea', ['Linnea', 'a1Lumi'], 'on', 0, 90, { hitlag: 'enemy' })
     c.at(60, shred)
   }
   shred(ctx)
-  ctx.at(first, (c) => lumiAttack(c, s, token))
+  if (standard) ctx.at(first, (c) => pummeler(c, s, token))
+  else ctx.at(first - HAMMER_HIT, (c) => nextAttack(c, s, token, HAMMER_HIT))
 }
-function expireRecast(ctx: SimContext, s: LinneaState) {
+/** Without another tap within `frames`, Lumi appears in Super Power Form */
+function waitForTap(ctx: SimContext, s: LinneaState, frames: number) {
   const token = ++s.recastToken
-  s.recastEnd = ctx.now + 36
-  ctx.at(36, (c) => {
-    if (token !== s.recastToken) return
-    activate(c, s, false, 78)
+  s.recastEnd = ctx.now + frames
+  ctx.at(frames, (c) => {
+    if (token === s.recastToken) summon(c, s, false, BORN)
   })
 }
+/** What the Skill cancels into; a tap (`skill`) as soon as its button lights up */
+const skillInto = {
+  normal: 33,
+  skill: 13,
+  burst: 15,
+  dash: 14,
+  jump: 14,
+  swap: 13,
+  walk: 32,
+}
+/** Whether an E is a tap for Lumi. After the crush's, only a fifth written with it: a rotation that
+ * loops right back to the press that began the combo casts anew */
+const isTap = (s: LinneaState, action: RotationAction, now: number) =>
+  action.kind === 'skill' &&
+  now < s.recastEnd &&
+  (s.recasts < FEEDS || action !== s.cast)
+/** The crush's cancels, `before` frames ahead of the last tap (its swap isn't counted: with the first
+ * ungreyed frame, like the Skill's own) */
+const crushFrames = (before: number) => ({
+  frames: before + 63,
+  framesInto: {
+    normal: before + 61,
+    skill: before || 63,
+    dash: before + 9,
+    jump: before + 9,
+    swap: before + 8,
+    walk: before + 107,
+  },
+})
+
 export const kit = defineKit({
   characterKey: 'Linnea',
   moonsign: 1,
@@ -142,12 +242,12 @@ export const kit = defineKit({
     recasts: 0,
     recastToken: 0,
     standard: false,
-    index: 0,
+    hammerAt: Number.NEGATIVE_INFINITY,
     c1Stacks: 0,
     c1End: -1,
   }),
   cooldownKey: (s: LinneaState, action, now) =>
-    action.kind === 'skill' && now < s.recastEnd
+    isTap(s, action, now)
       ? undefined
       : action.kind === 'skill'
         ? 'skill'
@@ -189,11 +289,15 @@ export const kit = defineKit({
         : { owner: 'Linnea', path: ['Linnea', 'c1TeamStacks'], value: 'on' },
     ]
   },
-  // E tapped again within the window after it feeds Lumi (Continuous Tapping): its own frames
+  // E tapped again within the window after it feeds Lumi (Continuous Tapping), the last tap for the
+  // Million Ton Crush: their own frames
   variant(ctx, s: LinneaState, action) {
-    return action.kind === 'skill' && ctx.now < s.recastEnd
-      ? { key: 'feed', label: 'Continuous Tapping (feed Lumi)' }
-      : undefined
+    if (!isTap(s, action, ctx.now)) return
+    if (s.recasts >= FEEDS)
+      return { key: 'fifthTap', label: 'Continuous Tapping (fifth tap)' }
+    return s.recasts === FEEDS - 1
+      ? { key: 'crush', label: 'Continuous Tapping (Million Ton Crush)' }
+      : { key: 'feed', label: 'Continuous Tapping (feed Lumi)' }
   },
   act(ctx, s: LinneaState, action, previous) {
     switch (action.kind) {
@@ -223,51 +327,48 @@ export const kit = defineKit({
         })
         return { frames: 94, framesInto: { dash: 86, jump: 86 } }
       case 'skill':
-        if (ctx.now < s.recastEnd) {
+        if (isTap(s, action, ctx.now)) {
           s.recasts++
-          if (s.recasts === 3) {
-            ++s.recastToken
+          if (s.recasts < FEEDS) {
+            waitForTap(ctx, s, TAP_WINDOW)
+            return { frames: 44, framesInto: { ...skillInto, skill: TAP } }
+          }
+          if (s.recasts > FEEDS) {
             s.recastEnd = ctx.now
-            s.index = 0
-            activate(ctx, s, true, 98)
-            ctx.at(50, (c) => {
-              if (c.constellation('Linnea') >= 2 && c.moonsign >= 2)
-                c.triggerHarmony()
-              c.hit(0, {
-                path: ['skill', 'crushDmg'],
-                tag: 'directLunarCrystallize',
-                element: 'geo',
-                label: 'Lumi Million Ton Crush (Lunar-Crystallize)',
-              })
-              lumiParticles(c, s)
+            return crushFrames(0)
+          }
+          ++s.recastToken
+          s.recastEnd = ctx.now + TAP_WINDOW
+          ctx.at(TAP + 4, (c) => summon(c, s, true, 177))
+          ctx.at(TAP + 46, (c) => {
+            if (c.constellation('Linnea') >= 2 && c.moonsign >= 2)
+              c.triggerHarmony()
+            c.hit(0, {
+              path: ['skill', 'crushDmg'],
+              tag: 'directLunarCrystallize',
+              element: 'geo',
+              label: 'Lumi Million Ton Crush (Lunar-Crystallize)',
             })
-          } else expireRecast(ctx, s)
-          return { frames: 10 }
+            lumiParticles(c, s)
+          })
+          return crushFrames(TAP)
         }
         s.recasts = 0
+        s.cast = action
         s.end = ctx.now
         ++s.token
-        expireRecast(ctx, s)
+        waitForTap(ctx, s, 33)
         // C1: the cast (not a recast) gives Field Catalog stacks
         catalog(ctx, s, 6)
         return {
-          frames: 33,
-          framesInto: {
-            normal: 20,
-            charged: 20,
-            skill: 20,
-            burst: 20,
-            jump: 20,
-            swap: 20,
-          },
+          frames: 44,
+          framesInto: skillInto,
           cooldown: { key: 'skill', frames: 1080, delay: 1 },
         }
       case 'burst':
-        ctx.at(92, (c) => {
-          if (c.now < s.end) s.end = c.now + 1500
-          else activate(c, s, false, 78)
-        })
-        ctx.hit(97, {
+        // a new Lumi takes the place of the one on the field, in the same form
+        ctx.at(137, (c) => summon(c, s, s.standard && c.now < s.end, BORN))
+        ctx.hit(96, {
           path: ['_heal', 'burst', 'initialHeal'],
           tag: 'other',
           element: 'physical',
@@ -275,15 +376,22 @@ export const kit = defineKit({
           label: 'Survival Guide (Initial Heal)',
         })
         for (let i = 1; i <= 12; i++)
-          ctx.hit(97 + i * 60, {
+          ctx.hit(96 + i * 59, {
             path: ['_heal', 'burst', 'continuousHeal'],
             tag: 'other',
             element: 'physical',
             label: 'Survival Guide (Heal)',
           })
         return {
-          frames: 110,
-          framesInto: { skill: 109, swap: 108 },
+          frames: 151,
+          framesInto: {
+            normal: 147,
+            skill: 95,
+            dash: 98,
+            jump: 99,
+            swap: 97,
+            walk: 119,
+          },
           cooldown: { key: 'burst', frames: 900 },
         }
       case 'dash':

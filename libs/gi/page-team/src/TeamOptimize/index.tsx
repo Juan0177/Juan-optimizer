@@ -105,7 +105,8 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
-import { KqmInterrupted, KqmProgress, KqmResults, KqmSettings } from './KqmMode'
+import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
+import { KqmProgress } from './KqmProgress'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
@@ -2708,6 +2709,11 @@ function OnFieldPicker({
   )
 }
 
+/** The run bar's buttons: a phone has no room for an icon beside what the run says */
+const noIconOnPhoneSx = {
+  '& .MuiButton-startIcon': { display: { xs: 'none', sm: 'inherit' } },
+} as const
+
 /** The page's one main action (Cancel while running), with the run's progress */
 function RunBar({
   teamId,
@@ -2895,7 +2901,13 @@ function RunBar({
           color="inherit"
           startIcon={<CloseIcon />}
           onClick={kqmRunning ? onKqmCancel : onCancel}
-          sx={{ flexShrink: 0, minHeight: 36, ...quickSx, ...pressSx }}
+          sx={{
+            flexShrink: 0,
+            minHeight: 36,
+            ...noIconOnPhoneSx,
+            ...quickSx,
+            ...pressSx,
+          }}
         >
           {t('teamOpt.run.cancel', 'Cancel')}
         </Button>
@@ -2907,7 +2919,13 @@ function RunBar({
           disabled={!!blocked}
           onClick={onRun}
           sx={[
-            { flexShrink: 0, minHeight: 36, px: 2, fontWeight: 650 },
+            {
+              flexShrink: 0,
+              minHeight: 36,
+              px: { xs: 1.75, sm: 2 },
+              fontWeight: 650,
+              ...noIconOnPhoneSx,
+            },
             !blocked && giCtaSx,
           ]}
         >

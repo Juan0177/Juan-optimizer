@@ -42,6 +42,7 @@ const dahliaNormals: NormalHit[] = [
     toNormal: 71,
     toCharged: 71,
     toAbil: 21,
+    into: { walk: 62 },
     frames: 71,
   },
 ]

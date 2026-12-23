@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { particleWatch, watchParticles, watchSkillUse } from '../particleWatch'
 import type { SimContext, SimHit } from '../types'
 import type { WeaponModule } from '../weaponEffects'
 
@@ -258,37 +259,27 @@ export const polearm1: WeaponModule[] = [
   {
     // Crescent Pike (as kqmsim crescent.go): for 5 s (its clock) after the wielder picks up a
     // particle on the field, each of its Normal and Charged Attack hits deals 20–40% ATK as
-    // Physical DMG 1 frame later. Particles arrive 100 frames (kqmsim's default ParticleDelay) after
-    // a kit's particle marker, or else after the first hit of each member's Skill.
+    // Physical DMG 1 frame later
     weapon: 'CrescentPike',
     custom: ({ members, wears }) => {
       const wielders = members.filter(wears)
       /** Its status's end, on the wielder's clock */
       const until = new Map<CharacterKey, number>()
-      /** Members whose Skill's first hit is still to come (it makes the particles) */
-      const casting = new Set<CharacterKey>()
-      /** Members whose kit marks its own particles */
-      const marks = new Set<CharacterKey>()
-      const pickUp = (ctx: SimContext) => {
-        const k = ctx.onField
-        if (wielders.includes(k)) until.set(k, ctx.characterFrame(k) + 300)
-      }
+      const particles = particleWatch()
       return {
         onAction(_ctx, actor, action) {
-          if (wielders.length && action.kind === 'skill') casting.add(actor)
+          if (wielders.length) watchSkillUse(particles, actor, action)
         },
         onHit(ctx, hit) {
           if (!wielders.length) return
+          watchParticles(ctx, particles, hit, (c) => {
+            const k = c.onField
+            if (wielders.includes(k)) until.set(k, c.characterFrame(k) + 301)
+          })
           const m = hit.characterKey
-          if (hit.path[0] === '_marker' && hit.path[1] === 'particles') {
-            marks.add(m)
-            ctx.at(100, pickUp)
-            return
-          }
-          if (!isDamage(hit) || hit.path[0] === 'reaction') return
-          if (hit.tag === 'skill' && casting.delete(m) && !marks.has(m))
-            ctx.at(100, pickUp)
           if (
+            !isDamage(hit) ||
+            hit.path[0] === 'reaction' ||
             !wielders.includes(m) ||
             (hit.tag !== 'normal' && hit.tag !== 'charged') ||
             ctx.characterFrame(m) >= (until.get(m) ?? Number.NEGATIVE_INFINITY)

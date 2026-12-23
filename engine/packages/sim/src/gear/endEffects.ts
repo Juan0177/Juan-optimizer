@@ -1,5 +1,6 @@
 import { SHIELDED } from './constants'
 import type { GearState } from './gearState'
+import { nighttimeEnd } from './nighttimeWhispers'
 
 /** The run ends at `t` */
 export function endEffects(g: GearState, t: number) {
@@ -23,6 +24,7 @@ export function endEffects(g: GearState, t: number) {
       }
       if (t > from) g.window(k, [item, path], value, from, t, offOnly)
     }
+  nighttimeEnd(g, t)
   g.shields.length = 0
   for (const [k, s] of g.sparks) {
     g.settleSparks(k, t)

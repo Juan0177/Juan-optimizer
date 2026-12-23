@@ -1,6 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  enemyHitlag,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/aloy, main as of 2026-11-10. */
 
@@ -147,6 +153,7 @@ export const kit = defineKit({
             snapshotDelay: 25,
             label: 'Chillwater Bomblet',
           })
+          enemyHitlag(ctx, d)
           ctx.at(d, (c) => aloyCoil(c, s))
         }
         return {

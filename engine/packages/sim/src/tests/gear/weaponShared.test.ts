@@ -130,9 +130,8 @@ describe('weapon effects in gearEffects', () => {
   })
   it('Sapwood Blade: a Leaf from the wielder’s Hyperbloom, once per 20 s', () => {
     const bloom: Partial<SimHit> = {
-      path: ['reaction', 'hyperbloom'],
+      path: ['_reaction', 'hyperbloom'],
       tag: 'other',
-      element: 'dendro',
     }
     expect(
       spans('SapwoodBlade', hits([0, bloom], [100, bloom]), 'passive')

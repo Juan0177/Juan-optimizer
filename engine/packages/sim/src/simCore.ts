@@ -1,9 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { sameRef } from './buffWindows'
 import { unledCharge } from './chargedAttacks'
+import { createDashLock } from './dashLock'
 import { gearEffects } from './gearEffects'
 import type { RotationAction } from './parse'
-import { rotationAttacks, sameRef } from './rotationAttacks'
+import { rotationAttacks } from './rotationAttacks'
 import type { ContextSources } from './simContext'
 import { contextAt } from './simContext'
 import { createSimHealth } from './simHealth'
@@ -13,6 +15,7 @@ import type { SimulationRequest } from './simulate'
 import { MELEE } from './simulationTypes'
 import { createStamina } from './stamina'
 import type { SimHit } from './types'
+import { weaponElement } from './weaponInfusion'
 
 /**
  * The kits' context (ctxAt) and what a landing hit does (land), with the gear effects, Geo
@@ -58,6 +61,8 @@ export function createSimCore(
     characterFrameAt,
     characterTasks,
     cooldowns,
+    enemyFreeze,
+    holdAction,
     enemyTasks,
     hits,
     infusions,
@@ -74,13 +79,24 @@ export function createSimCore(
   } = timeline
   const { calculateAt } = snapshots
 
-  let enemyFrozenUntil = 0
   const stamina = createStamina(timeline, {
     ctxAt: (t, actor) => ctxAt(t, actor),
     elements,
     kits,
     members,
   })
+  const dashLock = createDashLock(characterFrameAt)
+  /** Whether it is a dash the game limits to two in a row */
+  const limitedDash = (
+    characterKey: CharacterKey,
+    action: RotationAction,
+    t: number
+  ) =>
+    action.kind === 'dash' &&
+    !kits[characterKey]?.freeDash?.(
+      ctxAt(t, characterKey),
+      states.get(characterKey)
+    )
   /** Whether a member is in their own Nightsoul's Blessing (their kit's state, else its windows) */
   const inNightsoulAt = (k: CharacterKey, t: number): boolean =>
     kits[k]?.nightsoul?.(ctxAt(t, k), states.get(k)).active ??
@@ -131,7 +147,10 @@ export function createSimCore(
     return Math.max(
       cooldownReady,
       resourceReady,
-      stamina.readyAt(characterKey, action, t)
+      stamina.readyAt(characterKey, action, t),
+      limitedDash(characterKey, action, t)
+        ? dashLock.readyAt(characterKey, t)
+        : t
     )
   }
   /**
@@ -285,27 +304,30 @@ export function createSimCore(
     contextAt(contexts, t, actor)
 
   const land = (hit: SimHit) => {
-    // a party infusion on the on-field melee member's Physical attacks (the first one up)
-    if (
+    const converted = hit.convert?.(ctxAt(hit.t, hit.characterKey))
+    if (hit.convert) delete hit.convert
+    if (converted) Object.assign(hit, converted)
+    // the infusions on the on-field melee member's Physical attacks
+    else if (
       hit.element === 'physical' &&
       (hit.tag === 'normal' || hit.tag === 'charged' || hit.tag === 'plunge') &&
       hit.characterKey === hit.onField &&
       MELEE.includes(getCharStat(hit.characterKey).weaponType)
     ) {
-      const inf = infusions.find(
+      const up = infusions.filter(
         (i) =>
           i.start <= hit.t &&
-          (!i.recipient || i.recipient === hit.characterKey) &&
-          (i.recipient && i.characterEnd !== undefined
-            ? characterFrameAt(i.recipient, hit.t) < i.characterEnd
-            : hit.t < i.end)
+          hit.t < i.end &&
+          (!i.recipient || i.recipient === hit.characterKey)
       )
-      if (inf) hit.element = inf.element
+      hit.element = weaponElement(up, hit.infused) ?? hit.element
     }
     hits.push(hit)
     // Character-clock pauses carry no attack, element application, or coordinated-hit proc.
     if (hit.path.join('.') === '_marker.hitlag') {
       hit.enemyAnimationPause ??= hit.animationPause
+      // (a character off the field isn't paused: only the enemy is)
+      if (hit.characterKey !== hit.onField) hit.animationPause = 0
       const oldEnd = pauseEnds.get(hit.characterKey) ?? hit.t
       const end = Math.max(oldEnd, hit.t + (hit.animationPause ?? 0))
       hit.animationPause = Math.max(0, end - Math.max(hit.t, oldEnd))
@@ -317,17 +339,37 @@ export function createSimCore(
       for (const task of characterTasks)
         if (task.member === hit.characterKey && task.end >= hit.t)
           task.end += hit.animationPause ?? 0
-      // a triggered hitlag on the acting character pauses its current action too
+      // (as `extendHitlagEnd` lengthens a buff's window)
+      for (const i of infusions)
+        if (
+          i.recipient === hit.characterKey &&
+          i.start <= hit.t &&
+          hit.t < i.end
+        )
+          i.end += hit.animationPause ?? 0
+      // a triggered hitlag on the acting character pauses its current action too, and so does one
+      // of an earlier action that was cancelled before the hit
+      const acting = live.ahead ?? live.currentAction
       if (
-        hit.extendsAction &&
-        live.currentAction?.actor === hit.characterKey &&
-        hit.t >= live.currentAction.start &&
-        hit.t < live.now
+        acting?.actor === hit.characterKey &&
+        (hit.extendsAction ||
+          (hit.queuedAt !== undefined && hit.queuedAt < acting.start)) &&
+        hit.t >= acting.start &&
+        (live.ahead || hit.t <= live.now)
       ) {
-        const trace = live.currentAction.trace
-        if (trace)
-          trace.extension = (trace.extension ?? 0) + (hit.animationPause ?? 0)
-        live.now += hit.animationPause ?? 0
+        const pause = hit.animationPause ?? 0
+        holdAction(hit.t, pause)
+        if (live.ahead) live.ahead.pause += pause
+        else if (live.currentAction) {
+          const { trace, waitFrom, paused = 0 } = live.currentAction
+          live.currentAction.paused = paused + pause
+          if (live.doing) live.doing.until += pause
+          // (a written wait or a swap counts real frames: only the cancel after it comes later)
+          if (waitFrom === undefined || hit.t < waitFrom) {
+            if (trace) trace.extension = (trace.extension ?? 0) + pause
+            live.now += pause
+          }
+        }
       }
       kits[hit.characterKey]?.onHitlag?.(
         ctxAt(hit.t, hit.characterKey),
@@ -337,12 +379,15 @@ export function createSimCore(
       // the enemy is frozen too (its aura decay and hitlag statuses pause) and its task queue
       // waits (gcsim: max(new, frozen) − frozen frames)
       const enemyEnd = Math.max(
-        enemyFrozenUntil,
+        enemyFreeze.until,
         hit.t + Math.ceil(hit.enemyAnimationPause ?? 0)
       )
-      const ext = enemyEnd - Math.max(enemyFrozenUntil, hit.t)
-      enemyFrozenUntil = enemyEnd
-      if (ext > 0) for (const task of enemyTasks) task.end += ext
+      const ext = enemyEnd - Math.max(enemyFreeze.until, hit.t)
+      enemyFreeze.until = enemyEnd
+      if (ext > 0) {
+        enemyFreeze.total += ext
+        for (const task of enemyTasks) task.end += ext
+      }
       reactions?.onHit(ctxAt(hit.t, hit.characterKey), hit)
       return
     }
@@ -444,6 +489,8 @@ export function createSimCore(
     actionReadyAt,
     leavesOut,
     ctxAt,
+    dashLock,
+    limitedDash,
     gearFx,
     geoTeam,
     health,

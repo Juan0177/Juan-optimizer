@@ -121,7 +121,7 @@ describe('Chongyun', () => {
       (h) => h.label === 'Spirit Blade (A4, field expiry)'
     )!
     expect(blade.t).toBe(655)
-    expect(blade.statSnapshots?.[0].t).toBe(0)
+    expect(blade.snapshotT).toBe(0)
     expect(blade.blunt).toBe(true)
     expect(blade.states?.find((s) => s.path[1] === 'asc4')?.value).toBe('')
   })
@@ -666,11 +666,7 @@ describe('Kaeya Cons', () => {
     const sim = run('Kaeya Q W5', ['Kaeya'])
     const ticks = sim.hits.filter((h) => h.label === 'Glacial Waltz')
     expect(ticks.length).toBeGreaterThan(0)
-    expect(
-      ticks.every((h) =>
-        h.statSnapshots?.some((s) => s.stat === 'atk' && s.t === 0)
-      )
-    ).toBe(true)
+    expect(ticks.every((h) => h.snapshotT === 0)).toBe(true)
   })
 })
 
@@ -1383,13 +1379,11 @@ describe('Shenhe Cons', () => {
     const sim = run('Shenhe Q W20', ['Shenhe'], { Shenhe: 2 })
     const dot = sim.hits.filter((h) => h.label.endsWith('(DoT)'))
     expect(dot).toHaveLength(18)
-    expect(dot.every((h) => h.statSnapshots?.every((s) => s.t === 46))).toBe(
-      true
-    )
+    expect(dot.every((h) => h.snapshotT === 46)).toBe(true)
     // the field's buffs last until 0.6 s after its last 18-frame check
-    const field = sim.buffWindows.find((w) => w.path[1] === 'asc1')!
-    expect(field.start).toBe(47)
-    expect(field.end).toBe(47 + 18 * Math.floor(1079 / 18) + 36)
+    const field = sim.buffWindows.filter((w) => w.path[1] === 'asc1')
+    expect(field[0].start).toBe(47)
+    expect(field.at(-1)!.end).toBe(47 + 18 * Math.floor(1079 / 18) + 36)
   })
 })
 

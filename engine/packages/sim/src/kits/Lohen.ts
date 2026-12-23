@@ -7,8 +7,8 @@ import {
   KQMSIM,
   type NormalHit,
   normalString,
+  pausedBy,
   templateJump,
-  withHitlag,
 } from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM below.
@@ -17,7 +17,7 @@ import {
 const normals: NormalHit[] = [
   {
     hitmarks: [8],
-    hitlag: [6],
+    hitlag: [0],
     toNormal: 12,
     toCharged: 12,
     toAbil: 8,
@@ -25,7 +25,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [16],
-    hitlag: [6],
+    hitlag: [5],
     toNormal: 23,
     toCharged: 18,
     toAbil: 16,
@@ -33,7 +33,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [13, 24, 35],
-    hitlag: [4, 4, 6],
+    hitlag: [0, 0, 2],
     toNormal: 37,
     toCharged: 36,
     toAbil: 35,
@@ -41,7 +41,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [10],
-    hitlag: [6],
+    hitlag: [0],
     toNormal: 30,
     toCharged: 16,
     toAbil: 10,
@@ -49,7 +49,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [18, 38],
-    hitlag: [4, 9],
+    hitlag: [2, 6],
     toNormal: 69,
     toCharged: 73,
     toAbil: 38,
@@ -347,33 +347,26 @@ export const kit = defineKit({
               element: masterstroke ? 'cryo' : 'physical',
               applies: true,
               icd: 'normal',
+              icdGroup: 'LohenElementalArt',
               label: `Normal ${i + 1}${masterstroke ? ' (Masterstroke)' : ''}`,
             }),
           c
         )
       }
       case 'charged': {
-        // two hits on the world clock (gcsim QueueAttack at 18 and 26), each with 4 frames of
-        // defense hitlag
         const masterstroke = active(c, s)
-        for (const delay of [18, 26]) {
+        for (const delay of [18, 26])
           c.hit(delay, {
             path: masterstroke ? ['skill', 'chargedDmg'] : ['charged', 'dmg'],
             tag: 'charged',
             element: masterstroke ? 'cryo' : 'physical',
             applies: true,
-            icd: 'charged',
+            icd: 'normal',
+            icdGroup: 'LohenElementalArt',
             label: 'Charged Attack',
           })
-          c.hit(delay, {
-            path: ['_marker', 'hitlag'],
-            tag: 'other',
-            element: 'physical',
-            animationPause: 4,
-            label: 'Melee hitlag',
-          })
-        }
-        return withHitlag(
+        return pausedBy(
+          c,
           {
             frames: 40,
             framesInto: {
@@ -386,7 +379,7 @@ export const kit = defineKit({
               wait: 26,
             },
           },
-          { hitmarks: [18, 26], hitlag: [4, 4], worldTimeHits: true }
+          { hitmarks: [26], hitlag: [2] }
         )
       }
       case 'burst':

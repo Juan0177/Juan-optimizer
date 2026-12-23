@@ -158,10 +158,9 @@ describe('Pingmo formulas', () => {
         },
         'critDMG_'
       )
-    expect(critDMG('Bennett', enlightened) - critDMG('Bennett', [])).toBeCloseTo(
-      1,
-      6
-    )
+    expect(
+      critDMG('Bennett', enlightened) - critDMG('Bennett', [])
+    ).toBeCloseTo(1, 6)
     expect(critDMG('Pingmo', []) - 0.5 - 0.384).toBeCloseTo(1, 6)
   })
 })

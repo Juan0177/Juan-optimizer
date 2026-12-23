@@ -310,7 +310,7 @@ describe('Deepwood Memories', () => {
 })
 
 describe('Instructor and Gilded Dreams: Hyperbloom and Burgeon count as reactions', () => {
-  const hyper: Mark = { t: 5, tag: 'other', path: ['reaction', 'hyperbloom'] }
+  const hyper: Mark = { t: 5, reaction: 'hyperbloom' }
   it('a Hyperbloom the wearer triggers on the field', () => {
     const instructor = play(
       ['Fischl', 'Bennett'],
@@ -358,7 +358,7 @@ describe('Scroll of the Hero of Cinder City', () => {
     const { sim } = play(
       ['Fischl', 'Nahida'],
       'Fischl E',
-      [[{ t: 5, tag: 'other', path: ['reaction', 'hyperbloom'] }], []],
+      [[{ t: 5, reaction: 'hyperbloom' }], []],
       sets('ScrollOfTheHeroOfCinderCity')
     )
     expect(on(sim)).toEqual(['react_dendro', 'react_electro'])

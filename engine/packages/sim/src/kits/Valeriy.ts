@@ -1,6 +1,12 @@
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
-import { KQMSIM, type NormalHit, normalString, shieldMarker } from './common'
+import {
+  KQMSIM,
+  ledString,
+  type NormalHit,
+  normalString,
+  shieldMarker,
+} from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM, internal/characters/valeriy; frames from
  * its 47a6bc7 recount (080002d). */
@@ -23,7 +29,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [33],
-    hitlag: [10],
+    hitlag: [7],
     toNormal: 43,
     toCharged: 40,
     toAbil: 33,
@@ -63,26 +69,6 @@ interface State {
  * cast itself it could never follow the 60-frame burst).
  */
 const CONVERT_WINDOW = 48
-/** The same context with every scheduled event `offset` frames later (a string after a lead-in). */
-function shifted(c: SimContext, offset: number): SimContext {
-  return new Proxy(c, {
-    get(target, prop) {
-      if (prop === 'hit')
-        return (d: number, h: Parameters<SimContext['hit']>[1]) =>
-          target.hit(d + offset, h)
-      if (prop === 'at')
-        return (d: number, fn: (x: SimContext) => void) =>
-          target.at(d + offset, fn)
-      if (prop === 'atCharacter')
-        return (
-          k: Parameters<SimContext['atCharacter']>[0],
-          d: number,
-          fn: (x: SimContext) => void
-        ) => target.atCharacter(k, d + offset, fn)
-      return Reflect.get(target, prop)
-    },
-  })
-}
 const cons = (c: SimContext) => c.constellation('Valeriy')
 function addMomentum(c: SimContext, s: State, amount: number) {
   const old = s.momentum
@@ -285,42 +271,28 @@ export const kit = defineKit({
         const convert = c.now <= s.convertUntil && s.momentum >= 40
         s.convertUntil = -1
         const lead = convert ? mortar(c, s) : undefined
-        const count = (action.count ?? 1) - (lead ? 1 : 0)
-        if (lead && count <= 0) return lead
-        if (lead)
+        const count = action.count ?? 1
+        const string = (sc: SimContext, n: number) =>
+          normalString(
+            normals,
+            n,
+            (i, delay) =>
+              sc.hit(delay, {
+                path: ['normal', String(i)],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `Normal ${i + 1}`,
+              }),
+            sc
+          )
+        if (!lead) return string(c, count)
+        if (count > 1)
           c.note(
             'Valeriy: a Normal Attack right after his Skill or Burst (with 40+ Impact Momentum) is played as Direct-Fire Mortar.'
           )
-        const sc = lead ? shifted(c, lead.frames) : c
-        const result = normalString(
-          normals,
-          count,
-          (i, delay) =>
-            sc.hit(delay, {
-              path: ['normal', String(i)],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `Normal ${i + 1}`,
-            }),
-          sc
-        )
-        if (!lead) return result
-        return {
-          ...result,
-          frames: lead.frames + result.frames,
-          normalStarts: result.normalStarts?.map((n) => ({
-            ...n,
-            offset: n.offset + lead.frames,
-          })),
-          framesInto: Object.fromEntries(
-            Object.entries(result.framesInto ?? {}).map(([k, v]) => [
-              k,
-              lead.frames + (v as number),
-            ])
-          ),
-        }
+        return ledString(c, lead, count, string)
       }
       case 'dash':
         s.dashed = true
@@ -391,6 +363,6 @@ export const kit = defineKit({
     )
       s.burstMomentum += addMomentum(c, s, 5)
     if (cons(c) >= 6 && special(hit))
-      c.buff('Valeriy', ['Valeriy', 'c6Hit'], 'on', 0, 420)
+      c.buff('Valeriy', ['Valeriy', 'c6Hit'], 'on', 0, 420, { hitlag: 'enemy' })
   },
 })

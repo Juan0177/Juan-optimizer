@@ -7,14 +7,25 @@ import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 import { hexRgb, offscreen } from './renderBuildCard'
 import {
+  BAR,
+  BAR_TEXT,
+  BAR_UNMET,
+  BETA_GRAY,
   betaMark,
   FONT,
   face,
+  figure,
+  GROUND_BOTTOM,
+  GROUND_TOP,
+  HAIRLINE,
   ink,
   loadImage,
   loadShareFont,
+  MUTED,
   page,
+  pale,
   rounded,
+  TEXT,
 } from './shareStyle'
 
 /** A bar of a comparison: an option (a weapon, sets or a constellation) and the team's damage with it */
@@ -60,11 +71,11 @@ export type CompareChartData = {
   labels: {
     unmet: string
     siteName: string
+    /** juanlab: the language's decimal separator in the percentages ("," in Italian); absent: "." */
+    decimal?: string
     /** the two bars' names when rows have a `personal` value: "Team DPS", "Mitya's DPS" */
     team?: string
     personal?: string
-    /** juanlab: the language's decimal separator in the percentages ("," in Italian); absent: "." */
-    decimal?: string
   }
 }
 
@@ -91,17 +102,7 @@ const RULE_Y = 168
 const GROUP_H = 48
 const FOOT_H = 104
 
-// neutral graphite and white: the member's element colour is the only hue (juanlab: per site
-// theme, from cardTheme.ts; the Stellar theme keeps Stellar's exact colours)
-const GROUND_TOP = CARD.neutralTopHex
-const GROUND_BOTTOM = CARD.neutralBottomHex
-const BAR = CARD.neutralBarHex
-const BAR_TEXT = CARD.neutralBarTextHex
-const BAR_UNMET = CARD.neutralUnmetHex
-const TEXT = CARD.neutralTextHex
-const MUTED = `rgba(${CARD.neutral}, 0.62)`
-const HAIRLINE = `rgba(${CARD.neutral}, 0.14)`
-const SHADOW = `rgba(${CARD.shade}, 0.7)`
+const SHADOW = `rgba(${CARD.shade}, 0.7)` // juanlab: per site theme (cardTheme.ts)
 
 /** The rows a chart shows (the 100% always, last if it did not make the list) and where */
 function chartLayout(all: CompareRow[]) {
@@ -366,32 +367,6 @@ export async function renderCompareChart(
   const baseW = (baseValue / best) * barMax
   const bestOwn = Math.max(...rows.map((r) => r.personal ?? 0), 1)
   const baseOwn = base?.personal || bestOwn
-  /** A percentage: its whole number large, the rest smaller */
-  const figure = (
-    ratio: number,
-    digits: number,
-    x: number,
-    y: number,
-    size: number,
-    color: string
-  ) => {
-    const [whole, part] = (ratio * 100).toFixed(digits).split('.')
-    const w = ink(ctx, whole, x, y, { size, weight: 750, color })
-    ctx.save()
-    ctx.globalAlpha = 0.72
-    ink(
-      ctx,
-      `${part ? `${data.labels.decimal ?? '.'}${part}` : ''}%`,
-      x + w + 1,
-      y,
-      {
-        size: Math.round(size * 0.7),
-        weight: 650,
-        color,
-      }
-    )
-    ctx.restore()
-  }
 
   if (unmetFrom < rows.length) {
     const y = rowTop(unmetFrom) - 15
@@ -424,9 +399,9 @@ export async function renderCompareChart(
     const quiet = (row.unmet && !row.base) || outlined
     rounded(ctx, BAR_X, mid - barH / 2, w, barH, [3, 8, 8, 3])
     if (outlined) {
-      ctx.fillStyle = `rgba(${CARD.neutral}, 0.14)`
+      ctx.fillStyle = pale(0.14)
       ctx.fill()
-      ctx.strokeStyle = `rgba(${CARD.neutral}, 0.6)`
+      ctx.strokeStyle = pale(0.6)
       ctx.lineWidth = 1.5
       ctx.stroke()
     } else if (quiet) {
@@ -480,12 +455,14 @@ export async function renderCompareChart(
       ctx.restore()
     }
     figure(
+      ctx,
       row.value / baseValue,
       dual || row.base ? 0 : 1,
       Math.max(BAR_X + w, fits ? 0 : nameEnd) + 14,
       mid + 10,
       dual ? 26 : 29,
-      row.unmet ? MUTED : TEXT
+      row.unmet ? MUTED : TEXT,
+      data.labels.decimal
     )
 
     if (dual && row.personal !== undefined) {
@@ -494,7 +471,16 @@ export async function renderCompareChart(
       rounded(ctx, BAR_X, oy, ownW, 16, [3, 6, 6, 3])
       ctx.fillStyle = element
       ctx.fill()
-      figure(row.personal / baseOwn, 0, BAR_X + ownW + 14, oy + 15, 19, element)
+      figure(
+        ctx,
+        row.personal / baseOwn,
+        0,
+        BAR_X + ownW + 14,
+        oy + 15,
+        19,
+        element,
+        data.labels.decimal
+      )
     }
   })
 
@@ -528,10 +514,10 @@ export async function renderCompareChart(
   ink(ctx, data.labels.siteName, W - M, fmid + 6, {
     size: 15,
     weight: 500,
-    color: `rgba(${CARD.neutral}, 0.7)`,
+    color: pale(0.7),
     align: 'right',
   })
   ctx.restore()
-  if (data.beta) betaMark(ctx, W, H, data.beta, 'rgba(128, 133, 146, 0.13)')
+  if (data.beta) betaMark(ctx, W, H, data.beta, BETA_GRAY)
   return canvas
 }

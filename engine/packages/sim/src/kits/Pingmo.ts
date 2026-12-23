@@ -4,16 +4,19 @@ import { betaKits, ENLIGHTENED_TYPES, partyHasAccord } from '../enlightened'
 import type { HitTag, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
-  type NormalWatcher,
-  newNormalWatcher,
   normalString,
   particleMarker,
   templateJump,
   warnHeldPress,
-  watchAction,
 } from './common'
+import {
+  type NormalWatcher,
+  newNormalWatcher,
+  watchAction,
+} from './normalWatcher'
 
 /*
  * 7.4 beta kit (gachabase beta_7.3.51): no reference sim has it yet. Frames are Shenhe's from gcsim
@@ -82,7 +85,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [13, 24, 35],
-    hitlag: [4, 4, 6],
+    hitlag: [2, 2, 2],
     toNormal: 37,
     toCharged: 36,
     toAbil: 35,
@@ -90,7 +93,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [18],
-    hitlag: [5],
+    hitlag: [0],
     toNormal: 25,
     toCharged: 27,
     toAbil: 18,
@@ -98,7 +101,7 @@ const normals: NormalHit[] = [
   },
   {
     hitmarks: [26],
-    hitlag: [10],
+    hitlag: [7],
     toNormal: 49,
     toCharged: 49,
     toAbil: 26,
@@ -155,7 +158,9 @@ function gain(c: SimContext, s: State, n: number) {
     s.cleansing.set(m, own)
   }
   if (c.constellation('Pingmo') >= 6)
-    c.buff('Pingmo', ['Pingmo', 'c6Cleansing'], 'on', 0, C6_CRIT)
+    c.buff('Pingmo', ['Pingmo', 'c6Cleansing'], 'on', 0, C6_CRIT, {
+      hitlag: 'recipient',
+    })
 }
 
 function syncC1(c: SimContext, s: State) {
@@ -167,7 +172,9 @@ function syncC1(c: SimContext, s: State) {
 function countSceneries(c: SimContext, s: State, types: readonly Scenery[]) {
   for (const type of types) s.sceneries[type] = c.now + SCENERY
   if (SCENERIES.every((type) => c.now < s.sceneries[type]))
-    c.buff('Pingmo', ['Pingmo', 'a4Panorama'], 'on', 0, PANORAMA)
+    c.buff('Pingmo', ['Pingmo', 'a4Panorama'], 'on', 0, PANORAMA, {
+      hitlag: 'recipient',
+    })
   if (c.constellation('Pingmo') >= 1) {
     syncC1(c, s)
     c.at(SCENERY, (c2) => syncC1(c2, s))
@@ -179,7 +186,9 @@ function manifest(c: SimContext, s: State, type: Scenery) {
     gain(c2, s, 1)
     countSceneries(c2, s, [type])
     if (c2.constellation('Pingmo') >= 4)
-      c2.buff('Pingmo', ['Pingmo', 'c4Manifest'], 'on', 0, C4_DURATION)
+      c2.buff('Pingmo', ['Pingmo', 'c4Manifest'], 'on', 0, C4_DURATION, {
+        hitlag: 'recipient',
+      })
   })
   const damage = type === 'zither' || c.now < s.epiphany.end
   c.hit(MANIFEST_DELAY, {
@@ -306,20 +315,29 @@ export const kit = defineKit({
       'Pingmo: beta kit without a reference sim: Shenhe’s frames, Enigma timings from the game files (realms last 20 s; an Enigma waits up to 10 s to manifest).'
     )
   },
-  onPartyAction(ctx, s: State, actor, action, frames, normalStarts) {
+  onPartyAction(
+    ctx,
+    s: State,
+    _actor,
+    action,
+    frames,
+    normalStarts,
+    stateFrames
+  ) {
     watchAction(
       ctx,
       s.watch,
       action,
       frames,
       {
-        delay: ctx.normalAnimationDelay(actor, 'yelan'),
+        delay: 'yelan',
         clock: 'Pingmo',
         active: (c) => c.now < s.realm.end + ENIGMA_LIFE,
         fire: (c) => trigger(c, s, 'lotus'),
         icd: 60,
       },
-      normalStarts
+      normalStarts,
+      stateFrames
     )
   },
   act(ctx, s: State, action, previous) {
@@ -335,11 +353,11 @@ export const kit = defineKit({
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
-              element: c6 ? 'hydro' : 'physical',
+              element: 'physical',
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
-              ...(c6 && { states: c6States }),
+              ...(c6 && { infused: 'hydro', states: c6States }),
             })
           },
           ctx
@@ -349,12 +367,13 @@ export const kit = defineKit({
         ctx.hit(25, {
           path: ['charged', 'dmg'],
           tag: 'charged',
-          element: c6 ? 'hydro' : 'physical',
+          element: 'physical',
           applies: true,
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
-          ...(c6 && { states: c6States }),
+          ...(c6 && { infused: 'hydro', states: c6States }),
         })
+        enemyHitlag(ctx, 25)
         return {
           frames: 81,
           framesInto: {
@@ -372,10 +391,10 @@ export const kit = defineKit({
         ctx.hit(41, {
           path: ['plunging', 'low'],
           tag: 'plunge',
-          element: c6 ? 'hydro' : 'physical',
+          element: 'physical',
           applies: true,
           label: 'Low Plunge',
-          ...(c6 && { states: c6States }),
+          ...(c6 && { infused: 'hydro', states: c6States }),
         })
         return {
           frames: 76,

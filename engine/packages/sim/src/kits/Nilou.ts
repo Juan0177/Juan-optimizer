@@ -1,11 +1,18 @@
-import type { ActionResult, HitElement, SimContext } from '../types'
-import { defineKit } from '../types'
+import type {
+  ActionResult,
+  HitElement,
+  NormalStateStart,
+  SimContext,
+} from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
+  delayed,
   flatEnergy,
   GCSIM,
+  joined,
   type NormalHit,
-  normalInto,
   normalString,
+  pressFrames,
   templateJump,
 } from './common'
 
@@ -24,8 +31,9 @@ const nilouNormals: NormalHit[] = [
   {
     hitmarks: [9],
     hitlag: [6],
-    toNormal: 21,
-    toCharged: 27,
+    // (gcsim's count sheet; its code has the two swapped)
+    toNormal: 27,
+    toCharged: 21,
     toAbil: 9,
     frames: 27,
   },
@@ -107,6 +115,9 @@ const whirl: {
   },
 ]
 
+/** Lunar Prayer, after Pirouette's 3rd Sword Dance step: 8 s */
+const LUNAR_PRAYER = 8 * 60
+
 interface NilouState {
   /** The Sword Dance / Whirling Steps step (0..2) of the cycle; reset when she swaps out */
   step: number
@@ -116,7 +127,7 @@ interface NilouState {
   aura: number
 }
 
-/** Sets a timed status to end at `end`; it is cleared when that frame passes (a later end is set by its own call) */
+/** Sets a timed status to end after `end`, its last frame; it is cleared then (a later end is set by its own call) */
 function arm<K extends string>(
   ctx: SimContext,
   timed: Partial<Record<K, number>>,
@@ -124,9 +135,9 @@ function arm<K extends string>(
   end: number
 ) {
   timed[key] = end
-  ctx.at(end - ctx.now, (c2) => {
+  ctx.at(end - ctx.now + 1, (c2) => {
     const e = timed[key]
-    if (e !== undefined && c2.now >= e) delete timed[key]
+    if (e !== undefined && c2.now > e) delete timed[key]
   })
 }
 
@@ -149,16 +160,6 @@ function bloomParty(ctx: SimContext): boolean {
     ctx.partyCount('hydro') + ctx.partyCount('dendro') === total
   )
 }
-
-/** The cancel frames of a step that starts `by` frames into the action */
-const shiftInto = (
-  into: ActionResult['framesInto'] | undefined,
-  by: number
-): ActionResult['framesInto'] =>
-  into &&
-  (Object.fromEntries(
-    Object.entries(into).map(([k, v]) => [k, by + (v as number)])
-  ) as ActionResult['framesInto'])
 
 /**
  * Tranquility Aura: a Hydro application (no damage, 25 durability, the Nilou ICD group) every 0.5 s
@@ -198,27 +199,34 @@ function pirouetteEnd(c: SimContext, s: NilouState, dance: boolean) {
   delete s.timed.pirouette
   if (bloomParty(c)) {
     arm(c, s.timed, 'bounty', c.now + 30 * 60)
-    c.buff('Nilou', ['Nilou', 'a1AfterSkill'], 'on', 0, 30 * 60)
+    c.buff('Nilou', ['Nilou', 'a1AfterSkill'], 'on', 0, 30 * 60, {
+      hitlag: 'recipient',
+    })
   }
-  if (dance) arm(c, s.timed, 'lunar', c.now + 8 * 60)
+  if (dance) arm(c, s.timed, 'lunar', c.now + LUNAR_PRAYER)
   else tranquility(c, s)
 }
 
 /**
- * Normal attacks in Pirouette or Lunar Prayer: `count` Sword Dance steps from the current step. In
- * Pirouette the 3rd step (frame 35) ends it, 30 frames after the step starts; C4 gives +50% burst DMG
- * for 8 s after that step's hit.
+ * Normal attacks in Pirouette or Lunar Prayer: `count` Sword Dance steps from the current step (fewer
+ * when it ends first). In Pirouette the 3rd step (frame 35) ends it, 30 frames after the step starts,
+ * for Lunar Prayer; C4 gives +50% burst DMG for 8 s after that step's hit.
  */
 function swordDance(
   ctx: SimContext,
   s: NilouState,
-  count: number,
-  inPirouette: boolean
+  count: number
 ): ActionResult {
-  let start = 0
+  let pirouette = s.timed.pirouette !== undefined
+  let left = (s.timed.pirouette ?? s.timed.lunar!) - ctx.now
+  let next = 0
   let lastStart = 0
   let lastIdx = s.step
-  for (let n = 0; n < count; n++) {
+  const normalStarts: NormalStateStart[] = []
+  for (let n = 0; n < count && (!n || next <= left); n++) {
+    const start = next
+    normalStarts.push({ offset: start, index: SPECIAL_NORMAL })
+    ctx.queueFrom(start)
     const idx = s.step
     const step = sword[idx]
     lastStart = start
@@ -232,23 +240,28 @@ function swordDance(
       icd: 'skill',
       label: step.label,
     })
-    if (inPirouette && idx === 2) {
+    if (pirouette && idx === 2) {
+      pirouette = false
+      left = start + 30 + LUNAR_PRAYER
       // C4: the third step's hit restores 15 Energy (and +50% burst DMG for 8 s)
       if (ctx.constellation('Nilou') >= 4) {
-        ctx.buff('Nilou', ['Nilou', 'c4AfterPirHit'], 'on', hitAt, 8 * 60)
+        ctx.buff('Nilou', ['Nilou', 'c4AfterPirHit'], 'on', hitAt, 8 * 60, {
+          hitlag: 'recipient',
+        })
         flatEnergy(ctx, hitAt, 15, 'Nilou C4')
       }
       const endAt = start + 30
       ctx.at(endAt, (c2) => pirouetteEnd(c2, s, true))
     }
     s.step = (idx + 1) % 3
-    if (n < count - 1) start += step.hit.toNormal
+    next += pressFrames(step.hit, ctx.normalAttackSpeed(n > 0)).framesInto
+      .normal
   }
-  const last = sword[lastIdx].hit
-  return {
-    frames: lastStart + last.frames,
-    framesInto: shiftInto(normalInto(last), lastStart),
-  }
+  const last = pressFrames(
+    sword[lastIdx].hit,
+    ctx.normalAttackSpeed(normalStarts.length > 1)
+  )
+  return { normalStarts, ...delayed(last, lastStart) }
 }
 
 /** Whirling Steps (the Skill in Pirouette): one step; the 3rd step ends the Pirouette (40 frames) */
@@ -265,7 +278,9 @@ function whirlingSteps(ctx: SimContext, s: NilouState): ActionResult {
   })
   if (idx === 2) {
     if (ctx.constellation('Nilou') >= 4) {
-      ctx.buff('Nilou', ['Nilou', 'c4AfterPirHit'], 'on', w.hit, 8 * 60)
+      ctx.buff('Nilou', ['Nilou', 'c4AfterPirHit'], 'on', w.hit, 8 * 60, {
+        hitlag: 'recipient',
+      })
       flatEnergy(ctx, w.hit, 15, 'Nilou C4')
     }
     ctx.at(40, (c2) => pirouetteEnd(c2, s, false))
@@ -295,25 +310,28 @@ export const kit = defineKit({
   },
   act(ctx, s: NilouState, action, previous) {
     switch (action.kind) {
-      case 'normal':
-        if (s.timed.pirouette !== undefined)
-          return swordDance(ctx, s, action.count ?? 1, true)
-        if (s.timed.lunar !== undefined)
-          return swordDance(ctx, s, action.count ?? 1, false)
-        return normalString(
-          nilouNormals,
-          action.count ?? 1,
-          (i, d) =>
-            ctx.hit(d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `N${i + 1}`,
-            }),
-          ctx
-        )
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c: SimContext, n: number) =>
+          normalString(
+            nilouNormals,
+            n,
+            (i, d) =>
+              c.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        if (s.timed.pirouette === undefined && s.timed.lunar === undefined)
+          return plain(ctx, count)
+        const dance = swordDance(ctx, s, count)
+        return joined(ctx, dance, count - dance.normalStarts!.length, plain)
+      }
       case 'charged':
         // (no Charged Attacks under Pirouette or Lunar Prayer)
         if (s.timed.pirouette !== undefined || s.timed.lunar !== undefined)
@@ -423,7 +441,9 @@ export const kit = defineKit({
       hit.path[1] === 'bloom' &&
       hit.label === 'Bloom (Bountiful Core)'
     )
-      ctx.buff('Nilou', ['Nilou', 'a1AfterHit'], 'on', 0, 600)
+      ctx.buff('Nilou', ['Nilou', 'a1AfterHit'], 'on', 0, 600, {
+        hitlag: 'recipient',
+      })
     // the Tranquility Aura and reactions deal no damage: C2 needs a damaging hit
     if (
       !hit.path[0].startsWith('_') &&
@@ -431,7 +451,9 @@ export const kit = defineKit({
       s.timed.bounty !== undefined &&
       ctx.constellation('Nilou') >= 2
     )
-      ctx.buff('Nilou', ['Nilou', 'c2Hydro'], 'hydro', 0, 10 * 60)
+      ctx.buff('Nilou', ['Nilou', 'c2Hydro'], 'hydro', 0, 10 * 60, {
+        hitlag: 'enemy',
+      })
     // C2: Bloom or Lunar-Bloom DMG under the Bounty lowers the enemy's Dendro RES by 35% for 10 s
     if (
       hit.path[0] === 'reaction' &&
@@ -439,6 +461,8 @@ export const kit = defineKit({
       s.timed.bounty !== undefined &&
       ctx.constellation('Nilou') >= 2
     )
-      ctx.buff('Nilou', ['Nilou', 'c2Dendro'], 'dendro', 0, 10 * 60)
+      ctx.buff('Nilou', ['Nilou', 'c2Dendro'], 'dendro', 0, 10 * 60, {
+        hitlag: 'enemy',
+      })
   },
 })

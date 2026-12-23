@@ -22,6 +22,8 @@ export const REACTION_ELEMENTS: Record<string, string[]> = {
   quicken: ['dendro', 'electro'],
   aggravate: ['dendro', 'electro'],
   spread: ['dendro', 'electro'],
+  hyperbloom: ['dendro', 'electro'],
+  burgeon: ['dendro', 'pyro'],
   pyroSwirl: ['anemo', 'pyro'],
   hydroSwirl: ['anemo', 'hydro'],
   electroSwirl: ['anemo', 'electro'],

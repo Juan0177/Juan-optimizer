@@ -183,7 +183,7 @@ describe('Pingmo', () => {
 
   it('Cleansing: her stacks and, with Accord, the Enlightened members’ (C2: everyone’s), one per active NA/CA/plunge or off-field Skill/Burst hit', () => {
     const members: CharacterKey[] = ['Pingmo', 'Xiao', 'Bennett']
-    const text = 'Pingmo Q -> Xiao N3 -> Bennett N3 W2'
+    const text = 'Pingmo Q -> Xiao N3 -> Bennett N2 W2'
     const c0 = run(text, members).hits
     // the Burst's 3 and a Lake Lotus's 1: Xiao's N1 (2 hits), N2 and N3
     expect(cleansed(c0, 'Xiao')).toBe(4)

@@ -43,6 +43,16 @@ describe('when a rotation tracks HP (plays with the team’s stats)', () => {
     ).toBe(false)
   })
 
+  it('for Prototype Amber’s heals (shares of Max HP) only where its wielder’s Ocean-Hued Clam counts them', () => {
+    const kokomi = (weapon: string, set: string) =>
+      needsRotationCalculation(['SangonomiyaKokomi', 'Xingqiu'], {
+        SangonomiyaKokomi: { weapon, sets: { [set]: 4 } },
+      })
+    expect(kokomi('PrototypeAmber', 'OceanHuedClam')).toBe(true)
+    expect(kokomi('PrototypeAmber', 'TenacityOfTheMillelith')).toBe(false)
+    expect(kokomi('ThrillingTalesOfDragonSlayers', 'OceanHuedClam')).toBe(false)
+  })
+
   it('for gear: Bond and heal amounts always, HP thresholds only with a starting HP below full', () => {
     expect(
       needsRotationCalculation(['Xingqiu'], {

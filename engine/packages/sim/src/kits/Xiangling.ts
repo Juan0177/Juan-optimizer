@@ -1,6 +1,8 @@
+import type { SimContext } from '../types'
 import { defineKit } from '../types'
 
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
   normalString,
@@ -56,8 +58,23 @@ const xianglingNormals: NormalHit[] = [
 ]
 
 interface XianglingState {
-  /** C2: the Oil Meets Fire debuff on the enemy lasts until this frame */
-  c2Until: number
+  /** C2: Oil Meets Fire is on the enemy */
+  c2Pending: boolean
+}
+
+function oilMeetsFire(ctx: SimContext, s: XianglingState) {
+  if (s.c2Pending) return
+  s.c2Pending = true
+  ctx.atEnemy(120, (c) => {
+    s.c2Pending = false
+    c.hit(0, {
+      path: ['constellation2', 'dmg'],
+      tag: 'other',
+      element: 'pyro',
+      applies: true,
+      label: 'Oil Meets Fire (C2)',
+    })
+  })
 }
 
 export const kit = defineKit({
@@ -65,7 +82,7 @@ export const kit = defineKit({
   element: 'pyro',
   source: `${GCSIM}/xiangling`,
   dropsUnledCharge: true,
-  init: (): XianglingState => ({ c2Until: -1 }),
+  init: (): XianglingState => ({ c2Pending: false }),
   // the timeline turns off the sheet's anti-C6 correction on Pyronado: its own snapshot (before
   // C6's buff starts) already leaves C6 out
   onStart(ctx) {
@@ -87,18 +104,10 @@ export const kit = defineKit({
               icd: 'normal',
               label: `N${i + 1}`,
             })
-            // C2: the 5th hit sets off Oil Meets Fire 120 frames later, unless one is pending
-            // (gcsim: the debuff is active on its expiry frame)
-            if (i === 4 && c2 && ctx.now + d > s.c2Until) {
-              s.c2Until = ctx.now + d + 120
-              ctx.hit(d + 120, {
-                path: ['constellation2', 'dmg'],
-                tag: 'other',
-                element: 'pyro',
-                applies: true,
-                label: 'Oil Meets Fire (C2)',
-              })
-            }
+            // C2: the 5th hit sets off Oil Meets Fire 2 s later on the enemy's clock (from after
+            // the hit's own pause), unless one is pending
+            if (i === 4 && c2)
+              ctx.at(d, (c) => c.at(0, (c3) => oilMeetsFire(c3, s)))
           },
           ctx
         )
@@ -112,6 +121,7 @@ export const kit = defineKit({
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
+        enemyHitlag(ctx, 24)
         return {
           frames: 69,
           framesInto: { normal: 67, dash: 24, jump: 24, burst: 67, swap: 66 },
@@ -138,7 +148,8 @@ export const kit = defineKit({
               ['Xiangling', 'afterGuobaHit'],
               'afterGuobaHit',
               t,
-              6 * 60
+              6 * 60,
+              { hitlag: 'enemy' }
             )
         }
         // A4's chili pepper (needs a pick-up delay, which the rotation does not give): not modelled
@@ -187,7 +198,8 @@ export const kit = defineKit({
               ['Xiangling', 'afterPyronado'],
               'duringPyronado',
               0,
-              duration
+              duration,
+              { hitlag: 'recipient' }
             )
         })
         return withHitlag(

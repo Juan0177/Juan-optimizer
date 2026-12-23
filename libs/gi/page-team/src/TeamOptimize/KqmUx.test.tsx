@@ -357,6 +357,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/rotation', () => ({
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/team', () => ({
   TeamOptCancelled: class extends Error {},
+  createLiveProgress: () => () => 0,
   hash53: (text: string) => text,
 }))
 vi.mock('@genshin-optimizer/engine/team', () => ({

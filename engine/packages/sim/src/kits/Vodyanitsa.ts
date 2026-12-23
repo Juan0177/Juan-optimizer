@@ -1,15 +1,10 @@
 import type { RotationAction } from '../parse'
-import type {
-  ActionResult,
-  NormalStateStart,
-  SimContext,
-  SimHit,
-} from '../types'
+import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
-  atkSpdAdjust,
   KQMSIM,
   type NormalHit,
+  normalString,
   turretParticles,
   turretReady,
 } from './common'
@@ -18,7 +13,8 @@ import {
  * Adapted from KQM-git/kqmsim (AGPLv3), commit pinned by KQMSIM, internal/characters/vodyanitsa.
  * Normal attack, charged attack and Burst frames from gcsim (https://github.com/genshinsim/gcsim,
  * AGPLv3), internal/characters/vodyanitsa as of 346047506 (2026-12-14): kqmsim's were its beta
- * estimates. The Skill keeps the real runs' timing (hit 37, swap 56).
+ * estimates. The Skill's from gcsim's count sheet; Song of Ages Past lasts 16 s from the hit (its
+ * ten heals there), not gcsim's 1042 frames.
  */
 /** Normal and charged attack projectiles: gcsim's default travel (frames) */
 const TRAVEL = 10
@@ -26,7 +22,14 @@ const normals: NormalHit[] = [
   { hitmarks: [13], toNormal: 20, toCharged: 26, toAbil: 13, frames: 26 },
   { hitmarks: [13], toNormal: 30, toCharged: 28, toAbil: 13, frames: 34 },
   { hitmarks: [23], toNormal: 37, toCharged: 36, toAbil: 23, frames: 48 },
-  { hitmarks: [34], toNormal: 67, toCharged: 105, toAbil: 34, frames: 105 },
+  {
+    hitmarks: [34],
+    toNormal: 67,
+    toCharged: 105,
+    toAbil: 34,
+    into: { walk: 99 },
+    frames: 105,
+  },
 ]
 /** An N1 out of her own normal, charged attack or Skill has a 9-frame windup, out of the Burst 2 */
 const n1Windup = (prev: RotationAction['kind'] | undefined) =>
@@ -45,7 +48,7 @@ const chargedWindup = (prev: RotationAction['kind'] | undefined) =>
         ? 32
         : 15
 /** Rechitativ's cast hit and Song of Ages Past's start, frames after the press */
-const CAST_HIT = 37
+const CAST_HIT = 34
 interface State {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
   particles: Map<string, number>
@@ -158,8 +161,8 @@ export const kit = defineKit({
         'Vodyanitsa C4: HP is not tracked, so every Song heal is assumed to land on a character at 40% HP or more (Max HP stacks).'
       )
   },
-  timingVariant(c, s: State, action) {
-    const prev = c.now <= s.lastEnd ? s.lastKind : undefined
+  timingVariant(c, s: State, action, previous) {
+    const prev = stillDoing(c, s, previous)
     if (!prev || (action.kind !== 'charged' && action.kind !== 'normal'))
       return undefined
     const code = {
@@ -179,13 +182,8 @@ export const kit = defineKit({
       mode: `After ${code}`,
     }
   },
-  act(c, s: State, action) {
-    const r = vodyanitsaAct(
-      c,
-      s,
-      action,
-      c.now <= s.lastEnd ? s.lastKind : undefined
-    )
+  act(c, s: State, action, previous) {
+    const r = vodyanitsaAct(c, s, action, stillDoing(c, s, previous))
     s.lastKind = action.kind
     s.lastEnd = c.now + r.frames
     return r
@@ -208,7 +206,9 @@ export const kit = defineKit({
     if (c.now < s.skillEnd) s.wanderingUntil = c.now + 182
     if (c.now < s.wanderingUntil) {
       s.recentSwirlEnd = c.now + 300
-      c.buff('Vodyanitsa', ['Vodyanitsa', 'a1Vortex'], 'on', 0, 360)
+      c.buff('Vodyanitsa', ['Vodyanitsa', 'a1Vortex'], 'on', 0, 360, {
+        hitlag: 'enemy',
+      })
     }
     markBonus(hit, recentVortex(c, s) && pool(c, s, hit) ? 'stellar' : '')
     markC2(c, s, hit)
@@ -249,10 +249,19 @@ export const kit = defineKit({
             : '',
         },
       ]
-      c.buff('Vodyanitsa', ['Vodyanitsa', 'skillHit'], 'on', 0, 360)
+      c.buff('Vodyanitsa', ['Vodyanitsa', 'skillHit'], 'on', 0, 360, {
+        hitlag: 'enemy',
+      })
     }
   },
 })
+
+/** Her own action whose animation is still running (a walk ends it) */
+const stillDoing = (
+  c: SimContext,
+  s: State,
+  previous: RotationAction | undefined
+) => (c.now <= s.lastEnd && previous?.kind !== 'wait' ? s.lastKind : undefined)
 
 /** Her actions; `prev`: her own action whose animation is still running (gcsim's current state) */
 function vodyanitsaAct(
@@ -279,9 +288,7 @@ function vodyanitsaAct(
         )
           turretParticles(at, 0, 1, 'Vodyanitsa')
       }
-      // The cast hit and Song of Ages Past start together (dump: one ability's actions), 37 frames
-      // in: real runs land the hit 0.57-0.63 s after the press, and the Song's first Horn 3 s later
-      // fits it (226); kqmsim has the hit at 0
+      // The cast hit and Song of Ages Past start together (dump: one ability's actions)
       c.at(CAST_HIT, (cast) => {
         particle(cast)
         cast.hit(0, {
@@ -327,13 +334,15 @@ function vodyanitsaAct(
         })
         // C1: each heal grants the party ATK equal to 0.8% of her Max HP for 5 s.
         if (cons >= 1)
-          at.buff('Vodyanitsa', ['Vodyanitsa', 'c1Heal'], 'on', 0, 300)
+          at.buff('Vodyanitsa', ['Vodyanitsa', 'c1Heal'], 'on', 0, 300, {
+            hitlag: 'recipient',
+          })
         if (cons >= 4 && !low) {
           s.c4Stacks = [...s.c4Stacks, at.now + 360].slice(-3)
           syncC4(at, s)
           at.at(360, (end) => syncC4(end, s))
         }
-        at.at(90, heal)
+        at.at(88, heal)
       }
       const attack = (at: SimContext) => {
         if (id !== s.skillId || at.now >= s.skillEnd) return
@@ -351,14 +360,23 @@ function vodyanitsaAct(
           at.at(0, (after) => {
             s.c2End = after.now + 300
           })
-        at.at(180, attack)
+        at.at(176, attack)
       }
-      c.at(136, heal)
-      c.at(226, attack)
+      c.at(139, heal)
+      c.at(CAST_HIT + 190, attack)
       return {
-        frames: 56,
-        framesInto: { wait: 32 },
-        cooldown: { key: 'skill', frames: 960 },
+        frames: 59,
+        framesInto: {
+          normal: 57,
+          charged: 57,
+          skill: 58,
+          burst: 58,
+          dash: 57,
+          swap: 57,
+          wait: CAST_HIT,
+          walk: 57,
+        },
+        cooldown: { key: 'skill', frames: 960, delay: 31 },
       }
     }
     case 'burst':
@@ -387,6 +405,7 @@ function vodyanitsaAct(
           dash: 101,
           jump: 101,
           swap: 99,
+          walk: 100,
         },
         cooldown: { key: 'burst', frames: 900 },
       }
@@ -412,6 +431,7 @@ function vodyanitsaAct(
           dash: 37 + w,
           jump: 37 + w,
           swap: 45 + w,
+          walk: 53 + w,
         },
       }
     }
@@ -429,49 +449,26 @@ function vodyanitsaAct(
 }
 
 /** Her normal string: an N1 restarting it out of her own action has a windup (gcsim attack.go) */
-function normalAttacks(
+const normalAttacks = (
   c: SimContext,
   count: number,
   prev: RotationAction['kind'] | undefined
-): ActionResult {
-  const n = Math.max(1, count)
-  const first = c.normalSequence(normals.length, n)
-  const normalStarts: NormalStateStart[] = []
-  let start = 0
-  let frames = 0
-  let into: ActionResult['framesInto'] = {}
-  for (let step = 0; step < n; step++) {
-    const i = (first + step) % normals.length
-    const h = normals[i]
-    const windup = i === 0 ? (step > 0 ? 9 : n1Windup(prev)) : 0
-    if (i === 0) c.frameTrace?.windups.push({ at: start, frames: windup })
-    normalStarts.push({ offset: start, index: i })
-    c.hit(start + h.hitmarks[0] + windup + TRAVEL, {
-      path: ['normal', String(i)],
-      tag: 'normal',
-      element: 'hydro',
-      applies: true,
-      icd: 'normal',
-      label: `Normal ${i + 1}`,
+): ActionResult =>
+  normalString(
+    normals,
+    count,
+    (i, d) =>
+      c.hit(d + TRAVEL, {
+        path: ['normal', String(i)],
+        tag: 'normal',
+        element: 'hydro',
+        applies: true,
+        icd: 'normal',
+        label: `Normal ${i + 1}`,
+      }),
+    c,
+    (hit, i, step) => ({
+      ...hit,
+      windup: i ? 0 : step ? 9 : n1Windup(prev),
     })
-    const speed = c.normalAttackSpeed(step > 0)
-    const adj = (f: number) =>
-      Math.max(h.toAbil, atkSpdAdjust(f, speed)) + windup
-    if (step < n - 1) {
-      start += adj(h.toNormal)
-      continue
-    }
-    frames = start + adj(h.frames)
-    into = {
-      normal: start + adj(h.toNormal),
-      charged: start + adj(h.toCharged),
-      skill: start + adj(h.toAbil),
-      burst: start + adj(h.toAbil),
-      dash: start + adj(h.toAbil),
-      jump: start + adj(h.toAbil),
-      swap: start + adj(h.toAbil),
-      wait: start + adj(h.toAbil),
-    }
-  }
-  return { normalStarts, frames, framesInto: into }
-}
+  )

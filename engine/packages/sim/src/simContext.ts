@@ -16,6 +16,7 @@ import type {
   SimHit,
   SimResourceDisplay,
 } from './types'
+import type { InfusionSource } from './weaponInfusion'
 
 /** What the contexts of one simulation read and drive */
 export interface ContextSources {
@@ -43,6 +44,22 @@ export interface ContextSources {
   reportedConsumption: Map<CharacterKey, number>
   /** Geo constructs created so far */
   constructsSpawned: number
+}
+
+/** A member's buff states at a frame, with the gear their HP turns on (windows can't tell those) */
+const snapshotAt = (
+  { gearFx, health, snapshots }: ContextSources,
+  t: number,
+  member: CharacterKey
+) => {
+  const snapshot = snapshots.snapshotAt(t, member)
+  const byHp = gearFx.hpStates(member, health.hpRatio(t, member) ?? 1)
+  if (!byHp.length) return snapshot
+  const set = new Set(byHp.map(refKey))
+  return {
+    ...snapshot,
+    states: [...snapshot.states.filter((s) => !set.has(refKey(s))), ...byHp],
+  }
 }
 
 /**
@@ -107,7 +124,7 @@ class KitContext implements SimContext {
     return this.sim.snapshots.calculateAt(this.now, member, path)
   }
   snapshot(member: CharacterKey = this.actor) {
-    return this.sim.snapshots.snapshotAt(this.now, member)
+    return snapshotAt(this.sim, this.now, member)
   }
   get stamina() {
     return this.sim.stamina.at(this.now, this.actor)
@@ -136,6 +153,9 @@ class KitContext implements SimContext {
   }
   ruptureDendroCores() {
     this.reactions?.ruptureCores?.(this.here())
+  }
+  bloomObject(owner: CharacterKey) {
+    this.reactions?.bloom?.(this.here(), owner)
   }
   suppressCores(duration: number) {
     return this.reactions?.suppressCores?.(this.now, duration) ?? 0
@@ -173,17 +193,18 @@ class KitContext implements SimContext {
     this.sim.timeline.selfInfuse(element, durability, frames, this.now)
   }
 
-  normalSequence(length: number, count: number) {
+  normalSequence(length: number, count: number, stance = false) {
     const { normalStrings, timeline } = this.sim
     const { live, notes } = timeline
+    const counter = stance ? 'stanceCounter' : 'normalCounter'
     normalStrings?.(this.actor, length)
-    if (count > length)
+    if (count > length && !stance)
       notes.add(
         `${this.actor}: N${count} is longer than the ${length}-hit Normal Attack string: the string starts again after N${length}.`
       )
-    const first = live.normalCounter % length
-    live.normalCounter = (first + count) % length
-    if (count) live.normalBefore = live.normalCounter ? 'open' : 'closed'
+    const first = live[counter] % length
+    live[counter] = (first + count) % length
+    if (count) live.normalBefore = live[counter] ? 'open' : 'closed'
     return first
   }
   get attackSpeed() {
@@ -219,16 +240,7 @@ class KitContext implements SimContext {
     )
   }
   normalAnimationDelay(member: CharacterKey, kind: 'xingqiu' | 'yelan') {
-    const { kits, timeline } = this.sim
-    return (
-      kits[member]?.normalAnimationDelay?.(
-        this.of(member),
-        timeline.states.get(member),
-        kind
-      ) ??
-      NORMAL_START_DELAYS[member]?.[kind === 'xingqiu' ? 0 : 1] ??
-      0
-    )
+    return NORMAL_START_DELAYS[member]?.[kind === 'xingqiu' ? 0 : 1] ?? 0
   }
 
   inNightsoul(member: CharacterKey) {
@@ -301,31 +313,52 @@ class KitContext implements SimContext {
     return this.sim.gearFx.takeShards(this.here(), this.actor, arrive)
   }
 
+  queueFrom(delay: number) {
+    this.sim.timeline.live.queueDelay = delay
+  }
+  get actionFrame() {
+    return this.now - this.sim.timeline.live.held
+  }
+
   hit(delay: number, h: Parameters<SimContext['hit']>[1]) {
     const { actor, now, sim } = this
-    const { kits, land, members, snapshots } = sim
+    const { kits, land, members } = sim
     const { live, push, states } = sim.timeline
+    const { queueDelay } = live
     const at = now + Math.max(0, delay)
     const characterKey = h.characterKey ?? actor
-    const hit: SimHit = { ...h, characterKey, t: at, onField: live.onField }
+    const hit: SimHit = {
+      ...h,
+      characterKey,
+      t: at,
+      onField: live.onField,
+      queuedAt: now + queueDelay,
+    }
     if (h.snapshotDelay !== undefined && h.snapshotDelay <= delay) {
       const s = Math.max(0, h.snapshotDelay)
       hit.snapshotT = now + s
       hit.snapshotOnField = live.onField
-      const capture = () => {
-        const snapshot = snapshots.snapshotAt(now + s, characterKey)
+      const capture = (t: number) => {
+        const snapshot = snapshotAt(sim, t, characterKey)
+        hit.snapshotT = t
         hit.snapshotOnField = snapshot.onField
         hit.snapshotStates = snapshot.states
       }
       if (s > 0) push(now + s, capture)
-      else capture()
+      else capture(now)
     }
     if (hit.contributors?.length)
       for (const m of members)
         kits[m]?.onReactionSnapshot?.(this.of(m), states.get(m), hit)
     push(
       at,
-      () => land({ ...hit, onField: live.onField }),
+      (t) =>
+        land({
+          ...hit,
+          t,
+          queuedAt: now + queueDelay + t - at,
+          onField: live.onField,
+        }),
       delay <= 0 && live.processingT === at ? -1 : 2
     )
   }
@@ -338,7 +371,7 @@ class KitContext implements SimContext {
     duration: number,
     options?: Parameters<SimContext['buff']>[5]
   ) {
-    const { addWindow, live, push } = this.sim.timeline
+    const { addWindow, live, movesWithPress, push } = this.sim.timeline
     const start = this.now + Math.max(0, delay)
     const { snapshotDelay, ...opts } =
       typeof options === 'number' ? { max: options } : (options ?? {})
@@ -351,14 +384,18 @@ class KitContext implements SimContext {
       ...opts,
     }
     addWindow(window)
+    movesWithPress(start, (by) => {
+      window.start += by
+      window.end += by
+    })
     if (!window.snapshot?.length) return
     const at = this.now + Math.max(0, snapshotDelay ?? delay)
-    const capture = () => {
-      window.snapshotT = at
+    const capture = (t: number) => {
+      window.snapshotT = t
       window.snapshotOnField = live.onField
     }
     if (at > this.now) push(at, capture)
-    else capture()
+    else capture(at)
   }
   hasBuff(owner: SimBuffOwner, path: string[]) {
     const { now } = this
@@ -386,18 +423,22 @@ class KitContext implements SimContext {
     element: HitElement,
     delay: number,
     duration: number,
-    recipient?: CharacterKey
+    recipient?: CharacterKey,
+    source: InfusionSource = 'party'
   ) {
-    const { characterFrameAt, infusions } = this.sim.timeline
-    const wait = Math.max(0, delay)
-    infusions.push({
+    const { infusions, movesWithPress } = this.sim.timeline
+    const start = this.now + Math.max(0, delay)
+    const infusion = {
       element,
-      start: this.now + wait,
-      end: this.now + wait + duration,
+      start,
+      end: start + duration,
       recipient,
-      characterEnd: recipient
-        ? characterFrameAt(recipient, this.now) + wait + duration
-        : undefined,
+      source,
+    }
+    infusions.push(infusion)
+    movesWithPress(infusion.start, (by) => {
+      infusion.start += by
+      infusion.end += by
     })
   }
 
@@ -405,7 +446,7 @@ class KitContext implements SimContext {
     const { actor, sim } = this
     const at = this.now + Math.max(0, delay)
     // (same-frame tasks run in scheduling order: lower seq first)
-    sim.timeline.push(at, () => fn(contextAt(sim, at, actor)))
+    sim.timeline.push(at, (t) => fn(contextAt(sim, t, actor)))
   }
   atEnemy(delay: number, fn: (ctx: SimContext) => void) {
     if (delay <= 0) return fn(this.here())
@@ -415,16 +456,13 @@ class KitContext implements SimContext {
     enemyTasks.add(task)
     const run = (frame: number) => {
       if (frame < task.end) {
-        const next = task.end
-        push(next, () => run(next), 0)
+        push(task.end, run, 0)
         return
       }
       enemyTasks.delete(task)
       fn(contextAt(sim, frame, actor))
     }
-    // (the frame it was queued for: a later hitlag extension reschedules it from there)
-    const first = task.end
-    push(first, () => run(first), 0)
+    push(task.end, run, 0)
   }
   atCharacter(
     member: CharacterKey,
@@ -437,15 +475,16 @@ class KitContext implements SimContext {
     characterTasks.add(task)
     const run = (frame: number) => {
       if (frame < task.end) {
-        const next = task.end
-        push(next, () => run(next), 1)
+        push(task.end, run, 1)
         return
       }
       characterTasks.delete(task)
       fn(contextAt(sim, frame, actor))
     }
-    const first = task.end
-    push(first, () => run(first), 1)
+    push(task.end, run, 1)
+  }
+  enemyFrame() {
+    return this.sim.timeline.enemyFrameAt(this.now)
   }
   characterFrame(member: CharacterKey) {
     return this.sim.timeline.characterFrameAt(member, this.now)

@@ -1,8 +1,15 @@
-import type { ActionResult, HitElement, SimContext } from '../types'
-import { defineKit } from '../types'
+import type {
+  ActionResult,
+  HitElement,
+  NormalStateStart,
+  SimContext,
+} from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
+  atkSpdAdjust,
   flatEnergy,
   GCSIM,
+  joined,
   type NormalHit,
   normalString,
   templateJump,
@@ -49,8 +56,19 @@ const BLESSING = 600
 const DASH_COST = (13.3 / 8) * 60
 /** The Elemental Skill's cooldown (6.5 s) starts when the blessing ends */
 const SKILL_CD = 390
+/** A Burst holds her in the air for 102 frames, however early the blessing ends */
+const BURST_FALL = 102
 /** A plunge is available for 26 frames after the blessing ends (or after a Burst, 102 frames in) */
 const PLUNGE_WINDOW = 26
+/** The blessing over, she falls: what can follow, in frames from its end (gcsim's skillCancelFrames) */
+const FALL: Partial<Record<Cancel, number>> = {
+  normal: 38,
+  charged: 38,
+  plunge: 2,
+  burst: 39,
+  swap: 37,
+}
+const FALL_END = 40
 /** ICD groups (gcsim's overrides): Shadowhunt and Tap share one; Shining and the Burst's shells have their own */
 const GROUP_EXTRA = 'Chasca_MultiAimAttack_Extra'
 const GROUP_BASE = 'Chasca_MultiAimAttack_Base'
@@ -58,6 +76,8 @@ const GROUP_BURST = 'Chasca_MultiAimAttack_ElementalBurst'
 
 const PHEC = ['pyro', 'hydro', 'cryo', 'electro'] as const
 type Phec = (typeof PHEC)[number]
+
+type Cancel = keyof NonNullable<ActionResult['framesInto']>
 
 interface ChascaState {
   /** The blessing ends at this frame (undefined: not in it) */
@@ -67,6 +87,9 @@ interface ChascaState {
   /** A plunge is available from `plungeFrom` until `plungeUntil` */
   plungeFrom: number
   plungeUntil: number
+  /** When the last blessing ended, and when her last action started */
+  endedAt: number
+  lastStart: number
   /** C6 Fatal Rounds: on until this frame, and its ICD */
   fatalUntil: number
   fatalIcdUntil: number
@@ -76,18 +99,10 @@ interface ChascaState {
 
 const endBlessing = (c: SimContext, s: ChascaState) => {
   s.blessingEnd = undefined
+  s.endedAt = c.now
   s.plungeFrom = c.now
   s.plungeUntil = c.now + PLUNGE_WINDOW
 }
-
-/** Adds gcsim's windup to an action's frames (the cancels are relative to the same start) */
-const shiftBy = (r: ActionResult, w: number): ActionResult => ({
-  ...r,
-  frames: r.frames + w,
-  framesInto: Object.fromEntries(
-    Object.entries(r.framesInto ?? {}).map(([k, v]) => [k, (v ?? 0) + w])
-  ),
-})
 
 /** The party's Pyro / Hydro / Cryo / Electro members, one entry each */
 const phecPool = (ctx: SimContext): Phec[] => {
@@ -128,42 +143,115 @@ const shadowhuntBullets = (ctx: SimContext, c: number): HitElement[] => {
   return b
 }
 
-/** A Normal Attack in the blessing: one Multitarget Fire Tap per hit (N4 = four taps), 34 frames apart */
+/**
+ * An action started with `left` frames of the blessing to go. What could follow it only once the blessing
+ * is over waits for her fall, which starts `from` frames in at the earliest, takes `delay` longer and is
+ * over by `max`. There is no swap before the blessing is over. (gcsim's skillNextFrames; there she can also
+ * act, still in the air, as soon as the animation of a tap, a dash or a Burst would have ended)
+ */
+function orFall(
+  result: ActionResult,
+  left: number,
+  { from = 0, delay = 0, max = Number.POSITIVE_INFINITY } = {}
+): ActionResult {
+  const fall = (kind?: Cancel) =>
+    Math.min(
+      max,
+      Math.max(left, from) + delay + ((kind && FALL[kind]) ?? FALL_END)
+    )
+  const own = (kind: Cancel) => result.framesInto?.[kind] ?? result.frames
+  const into = (kind: Cancel) => (own(kind) < left ? own(kind) : fall(kind))
+  return {
+    ...result,
+    frames: result.frames < left ? result.frames : fall(),
+    framesInto: {
+      normal: into('normal'),
+      charged: into('charged'),
+      skill: into('skill'),
+      burst: into('burst'),
+      dash: into('dash'),
+      jump: into('jump'),
+      plunge: into('plunge'),
+      swap: own('swap') < left ? left + FALL.swap! : fall('swap'),
+    },
+  }
+}
+
+/** The physical normal string outside the blessing, its first attack after `windup` frames */
+const groundString = (ctx: SimContext, count: number, windup: number) =>
+  normalString(
+    chascaNormals,
+    count,
+    (i, d, j) =>
+      ctx.hit(d, {
+        path: ['normal', `${i}`],
+        tag: 'normal',
+        element: 'physical',
+        applies: true,
+        label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
+      }),
+    ctx,
+    (hit, _, step) => (step ? hit : { ...hit, windup })
+  )
+
+/**
+ * A Normal Attack in the blessing: one Multitarget Fire Tap per hit (N4 = four taps), 34 frames apart. The
+ * attacks left when the blessing ends are ordinary ones, after her fall
+ */
 function tapString(
   ctx: SimContext,
   s: ChascaState,
   count: number,
   chained: boolean
 ): ActionResult {
+  const left = s.blessingEnd! - ctx.now
   let start = 0
-  for (let j = 0; j < count; j++) {
+  let taps = 0
+  let speed = 0
+  const normalStarts: NormalStateStart[] = []
+  for (;;) {
+    normalStarts.push({
+      offset: start,
+      index: SPECIAL_NORMAL,
+      delays: [5, 0],
+    })
+    ctx.queueFrom(start)
     // gcsim: windup 7 frames, none when chained into a Normal Attack. Damage: the sheet's Multitarget
     // Fire Tap node (gcsim applies its 1-Hit DMG table to the tap instead)
-    const windup = j === 0 && !chained ? 7 : 0
+    const windup = taps === 0 && !chained ? 7 : 0
     if (windup) ctx.frameTrace?.windups.push({ at: start, frames: windup })
-    ctx.hit(start + windup + 11, {
-      path: ['skill', 'pressDmg'],
-      tag: 'normal',
-      nightsoul: true,
-      element: 'anemo',
-      applies: true,
-      icd: GROUP_EXTRA,
-      label: `Multitarget Fire Tap ${j + 1}`,
-    })
-    start += 34
+    if (start + windup + 11 <= left)
+      ctx.hit(start + windup + 11, {
+        path: ['skill', 'pressDmg'],
+        tag: 'normal',
+        nightsoul: true,
+        element: 'anemo',
+        applies: true,
+        icd: GROUP_EXTRA,
+        label: `Multitarget Fire Tap ${taps + 1}`,
+      })
+    speed = ctx.normalAttackSpeed(taps > 0)
+    taps++
+    const next = start + atkSpdAdjust(34, speed)
+    if (taps === count || next >= left) break
+    start = next
   }
-  const last = start - 34
-  return {
-    frames: last + 39,
-    framesInto: {
-      normal: start,
-      skill: last + 31,
-      burst: last + 11,
-      dash: last + 11,
-      // no swap until the blessing is over (+37 frames)
-      swap: Math.max(last + 39, (s.blessingEnd ?? ctx.now) - ctx.now + 37),
+  const cancel = (frames: number) => start + atkSpdAdjust(frames, speed)
+  const lead = orFall(
+    {
+      normalStarts,
+      frames: cancel(39),
+      framesInto: {
+        normal: cancel(34),
+        skill: cancel(31),
+        burst: cancel(11),
+        dash: cancel(11),
+      },
     },
-  }
+    left
+  )
+  if (taps < count) s.lastStart += lead.framesInto!.normal!
+  return joined(ctx, lead, count - taps, (c, n) => groundString(c, n, 5))
 }
 
 /**
@@ -197,6 +285,11 @@ function aimInBlessing(
     : c >= 6
       ? [14, 28, 42, 55, 69, 83]
       : [21, 38, 56, 70, 91, 108]
+  const full = load[count - 1] + windup
+  // the blessing ending while she loads, what is loaded 10 frames later is fired then
+  const left = s.blessingEnd! - now
+  const fire = Math.min(full, left + 10)
+  count = load.slice(0, count).filter((t) => t + windup <= fire).length
   const bullets = shadowhuntBullets(ctx, c).slice(0, count)
   // C6: A1's Spiritbinding Conversion (the 3rd bullet, and the 2nd at C1) starts Fatal Rounds
   // when the converted bullet loads (3 s, once per 3 s). gcsim starts it on any non-Anemo bullet,
@@ -208,7 +301,6 @@ function aimInBlessing(
       s.fatalUntil = t + 180
     }
   }
-  const fire = load[count - 1] + windup
   const shots = [4, 7, 10, 13, 16, 19].slice(0, count)
   // This shot's own buffs, fixed at the shot: A1's Shining DMG bonus and C6's +120% CRIT DMG
   // on both kinds of shells (gcsim applies the C6 buff to their snapshot)
@@ -268,26 +360,14 @@ function aimInBlessing(
       })
     }
   })
-  // gcsim: when the blessing ends before the next action may start, she falls and the action
-  // runs to its whole length (charge + 19 + 40), the next one starting a frame later
-  const fall = fire + 60
-  const after = (frames: number) =>
-    s.blessingEnd !== undefined && now + frames > s.blessingEnd ? fall : frames
-  return {
-    frames: after(fire + 19),
-    framesInto: {
-      normal: after(fire + 19),
-      charged: after(fire + 18),
-      skill: after(fire + 19),
-      burst: after(fire + 14),
-      dash: after(fire),
-      jump: after(fire + 19),
-      swap:
-        after(fire + 19) === fall
-          ? fall
-          : Math.max(fire + 19, (s.blessingEnd ?? now) - now + 37),
+  return orFall(
+    {
+      frames: full + 19,
+      framesInto: { charged: full + 18, burst: full + 14, dash: full },
     },
-  }
+    left,
+    { delay: 29, max: full + 60 }
+  )
 }
 
 export const kit = defineKit({
@@ -308,6 +388,8 @@ export const kit = defineKit({
     gen: 0,
     plungeFrom: 0,
     plungeUntil: 0,
+    endedAt: -1,
+    lastStart: -1,
     fatalUntil: -1,
     fatalIcdUntil: -1,
     nsBurstIcdUntil: -1,
@@ -345,29 +427,16 @@ export const kit = defineKit({
     const now = ctx.now
     const kind = previous?.kind
     const inBlessing = s.blessingEnd !== undefined && now < s.blessingEnd
+    // the blessing ended during her last action
+    const fell = s.lastStart < s.endedAt
+    s.lastStart = now
     switch (action.kind) {
       case 'normal': {
         if (inBlessing)
           return tapString(ctx, s, action.count ?? 1, kind === 'normal')
         // gcsim: windup 5 frames, none when chained into a Normal Attack or an aim
-        const w = kind === 'normal' || kind === 'charged' ? 0 : 5
-        ctx.frameTrace?.windups.push({ at: 0, frames: w })
-        return shiftBy(
-          normalString(
-            chascaNormals,
-            action.count ?? 1,
-            (i, d, j) =>
-              ctx.hit(d + w, {
-                path: ['normal', `${i}`],
-                tag: 'normal',
-                element: 'physical',
-                applies: true,
-                label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
-              }),
-            ctx
-          ),
-          w
-        )
+        const chained = !fell && (kind === 'normal' || kind === 'charged')
+        return groundString(ctx, action.count ?? 1, chained ? 0 : 5)
       }
       case 'charged': {
         if (inBlessing)
@@ -395,17 +464,10 @@ export const kit = defineKit({
           // pressing the skill again ends the blessing; its cooldown starts now
           s.gen++
           endBlessing(ctx, s)
-          return {
-            cooldown: { key: 'skill', frames: SKILL_CD },
-            frames: 40,
-            framesInto: {
-              normal: 38,
-              charged: 38,
-              plunge: 2,
-              burst: 39,
-              swap: 37,
-            },
-          }
+          return orFall(
+            { cooldown: { key: 'skill', frames: SKILL_CD }, frames: 0 },
+            0
+          )
         }
         ctx.hit(3, {
           path: ['skill', 'activationDmg'],
@@ -495,23 +557,22 @@ export const kit = defineKit({
             label: 'Radiant Shadowhunt Shell (C4)',
           })
         // gcsim: 102 frames in, a plunge is available if the blessing is over
-        ctx.at(102, (c2) => {
+        ctx.at(BURST_FALL, (c2) => {
           if (s.blessingEnd === undefined) {
             s.plungeFrom = c2.now
             s.plungeUntil = c2.now + PLUNGE_WINDOW
           }
         })
         if (inBlessing)
-          return {
-            cooldown: { key: 'burst', frames: 900 },
-            frames: 111,
-            framesInto: {
-              normal: 106,
-              skill: 104,
-              dash: 103,
-              swap: Math.max(111, (s.blessingEnd ?? now) - now + 37),
+          return orFall(
+            {
+              cooldown: { key: 'burst', frames: 900 },
+              frames: 111,
+              framesInto: { normal: 106, skill: 104, dash: 103 },
             },
-          }
+            s.blessingEnd! - now,
+            { from: BURST_FALL }
+          )
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 114,
@@ -532,11 +593,10 @@ export const kit = defineKit({
           // the points run out on the dash: the blessing ends here
           s.gen++
           endBlessing(ctx, s)
-          return {
-            cooldown: { key: 'skill', frames: SKILL_CD },
-            frames: 22,
-            framesInto: { jump: 3 },
-          }
+          return orFall(
+            { cooldown: { key: 'skill', frames: SKILL_CD }, frames: 22 },
+            0
+          )
         }
         // the dash spends 13.3 points: the blessing (and so the cooldown) ends earlier
         const newEnd = end - DASH_COST
@@ -546,11 +606,13 @@ export const kit = defineKit({
         ctx.at(newEnd - now, (c2) => {
           if (s.gen === gen) endBlessing(c2, s)
         })
-        return {
-          cooldown: { key: 'skill', frames: newEnd - now + SKILL_CD },
-          frames: 22,
-          framesInto: { jump: 3 },
-        }
+        return orFall(
+          {
+            cooldown: { key: 'skill', frames: newEnd - now + SKILL_CD },
+            frames: 22,
+          },
+          newEnd - now
+        )
       }
       case 'jump':
         if (inBlessing)
@@ -605,6 +667,7 @@ export const kit = defineKit({
       element: el,
       applies: true,
       label: 'Burning Shadowhunt Shot (A4)',
+      snapshotDelay: 0,
     })
   },
 })

@@ -832,7 +832,7 @@ describe('procs of sim weapons/polearm2.ts on a team', () => {
       )
       expect(on(sim, 'MissiveWindspear.passive')).toEqual([[1, 601, 'on']])
     })
-    it('Hyperbloom from its damage; no Moondrift', () => {
+    it('Hyperbloom counts; no Moondrift', () => {
       const sim = play(
         'Cyno E',
         {
@@ -840,15 +840,7 @@ describe('procs of sim weapons/polearm2.ts on a team', () => {
             frames: 900,
             hits: [
               [0, mark('moondrift')],
-              [
-                50,
-                {
-                  path: ['reaction', 'hyperbloom'],
-                  tag: 'other',
-                  element: 'dendro',
-                  label: 'Hyperbloom',
-                },
-              ],
+              [50, mark('hyperbloom')],
             ],
           })),
         },

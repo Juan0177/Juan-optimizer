@@ -51,6 +51,7 @@ const leapFrames: {
       jump: 41,
       swap: 36,
       plunge: 14,
+      walk: 43,
     },
   },
   {
@@ -63,6 +64,7 @@ const leapFrames: {
       jump: 60,
       swap: 59,
       plunge: 15,
+      walk: 66,
     },
   },
   {
@@ -75,6 +77,7 @@ const leapFrames: {
       jump: 129,
       swap: 126,
       plunge: 18,
+      walk: 125,
     },
   },
 ]
@@ -137,8 +140,6 @@ interface XianyunState {
   airEnd: number
   /** Jumped under the airborne buff: a high plunge can follow */
   airborne: boolean
-  /** Swapped out since the last action */
-  away: boolean
   /** C6: White Clouds at Dawn does not go on cooldown until c6End, for c6Uses more cycles */
   c6End: number
   c6Uses: number
@@ -186,7 +187,8 @@ function starwicker(
           ['Xianyun', 'grandAccordRes'],
           getCharEle(c.onField),
           1,
-          270
+          270,
+          { hitlag: 'enemy' }
         )
     })
   if (s.stacks === 0) ctx.state('Xianyun', ['Xianyun', '_airborne'], '')
@@ -229,7 +231,6 @@ export const kit = defineKit({
     stacks: 0,
     airEnd: -1,
     airborne: false,
-    away: false,
     c6End: -1,
     c6Uses: 0,
     free: false,
@@ -273,9 +274,7 @@ export const kit = defineKit({
   },
   act(ctx, s: XianyunState, action, previous) {
     const afterE = s.lastE
-    const swapped = s.away
     s.lastE = false
-    s.away = false
     switch (action.kind) {
       case 'normal':
         return normalString(
@@ -293,8 +292,8 @@ export const kit = defineKit({
           ctx
         )
       case 'charged': {
-        // 14 frames of windup after a normal attack (not after a swap)
-        const windup = previous?.kind === 'normal' && !swapped ? 14 : 0
+        // out of a normal attack it skips 14 frames of windup
+        const windup = previous?.kind === 'normal' ? 14 : 0
         ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
         ctx.hit(66 - windup, {
           path: ['charged', 'dmg'],
@@ -351,7 +350,9 @@ export const kit = defineKit({
           c2.reduceCooldown('skill', 180, 'Xianyun')
         })
         if (ctx.constellation('Xianyun') >= 2)
-          ctx.buff('Xianyun', ['Xianyun', 'c2AfterSkill'], 'on', 0, 900)
+          ctx.buff('Xianyun', ['Xianyun', 'c2AfterSkill'], 'on', 0, 900, {
+            hitlag: 'recipient',
+          })
         return {
           ...(cooldown ? { cooldown } : {}),
           frames: press.frames,
@@ -409,6 +410,7 @@ export const kit = defineKit({
             skill: 101,
             dash: 101,
             swap: 99,
+            walk: 101,
           },
         }
       }
@@ -449,6 +451,7 @@ export const kit = defineKit({
             })
           // A1: each hit gives the party a Storm Pinion for 20 s (4 at most, each on its own)
           ctx.buff('Xianyun', ['Xianyun', 'a1Stacks'], '1', at + 1, 1200, {
+            hitlag: 'recipient',
             max: 4,
           })
           const cons = ctx.constellation('Xianyun')
@@ -459,6 +462,7 @@ export const kit = defineKit({
             turretReady(s.clocks, 'c1', ctx.now + at, 30)
           )
             ctx.buff('Xianyun', ['Xianyun', 'a1Stacks'], '1', at + 1, 1200, {
+              hitlag: 'recipient',
               max: 4,
             })
           // C4 Enlightened: Starwicker gets a stack back (2 per Starwicker)
@@ -471,7 +475,9 @@ export const kit = defineKit({
             })
           // C6 Accord: the opponent's DEF −30% for 16 s, after the hit
           if (cons >= 6 && partyHasAccord(ctx.members))
-            ctx.buff('Xianyun', ['Xianyun', 'c6DefRed'], 'on', at + 1, 960)
+            ctx.buff('Xianyun', ['Xianyun', 'c6DefRed'], 'on', at + 1, 960, {
+              hitlag: 'enemy',
+            })
           s.presses = 0
           s.cycleEnd = -1
           s.pressSrc = -1
@@ -531,7 +537,6 @@ export const kit = defineKit({
         ? 'burst'
         : undefined,
   onSwapOut(_ctx, s: XianyunState) {
-    s.away = true
     s.lastE = false
   },
   onHit(ctx, s: XianyunState, hit) {

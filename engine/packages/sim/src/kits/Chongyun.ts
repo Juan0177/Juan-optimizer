@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { betaKits, partyHasAccord } from '../enlightened'
-import type { SimContext } from '../types'
+import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
   airbornePlunge,
@@ -9,6 +9,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  statsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -57,7 +58,7 @@ interface ChongyunState {
   fieldStart: number
   fieldEnd: number
   linger: number
-  snapshot?: { t: number; onField: CharacterKey }
+  snapshot?: SimSnapshot
   enemyDamage: number
   enemyHit: boolean
   /** C4: its Energy's 2 s ICD ends (Chongyun's clock) */
@@ -125,9 +126,7 @@ const spiritBlade = (
         value: c.hasBuff('Chongyun', ['Chongyun', 'asc4']) ? 'hit' : '',
       },
     ],
-    statSnapshots: snapshot
-      ? [{ stat: 'atk', path: ['total', 'atk'], ...snapshot }]
-      : undefined,
+    ...(snapshot && statsOf(snapshot)),
   })
   c.buff('Chongyun', ['Chongyun', 'asc4'], 'hit', 0, 480, { hitlag: 'enemy' })
 }
@@ -144,7 +143,9 @@ const a4Blade = (c: SimContext, snapshot?: ChongyunState['snapshot']) =>
 /** Enlightened C6 (Accord): +60% CRIT DMG for 12 s from his Skill or Burst */
 function c6Cast(ctx: SimContext) {
   if (ctx.constellation('Chongyun') >= 6 && accord(ctx))
-    ctx.buff('Chongyun', ['Chongyun', 'c6AfterCast'], 'on', 0, 720)
+    ctx.buff('Chongyun', ['Chongyun', 'c6AfterCast'], 'on', 0, 720, {
+      hitlag: 'recipient',
+    })
 }
 
 export const kit = defineKit({
@@ -289,7 +290,7 @@ export const kit = defineKit({
         // cast's hitmark (gcsim's A4 replacement), and the older expiry task is dropped
         const fieldUp = ctx.now >= s.fieldStart && ctx.now < s.fieldEnd
         const previousSnapshot = s.snapshot
-        const snapshot = { t: ctx.now, onField: ctx.onField }
+        const snapshot = ctx.snapshot()
         s.snapshot = snapshot
         s.src = src
         if (fieldUp)
@@ -307,7 +308,7 @@ export const kit = defineKit({
           label: "Spirit Blade: Chonghua's Layered Frost",
           blunt: true,
           poiseDamage: 150,
-          statSnapshots: [{ stat: 'atk', path: ['total', 'atk'], ...snapshot }],
+          ...statsOf(snapshot),
         })
         const index =
           ctx.calculate('Chongyun', ['total', 'skillIndex']) ??

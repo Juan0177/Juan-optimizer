@@ -38,7 +38,7 @@ export { keptRotations } from './keptRotations'
 export { kitModels } from './kits'
 export { normalString, withHitlag } from './kits/common'
 export { lohenWillAfterHit } from './kits/Lohen'
-export { bikeChargeTiming } from './kits/Mavuika'
+export { bikeChargeTiming } from './kits/mavuikaSpin'
 export { sandroneChannel } from './kits/Sandrone'
 export type {
   ParsedRotation,

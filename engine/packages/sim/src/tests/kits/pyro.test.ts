@@ -15,7 +15,7 @@ import { rotationSpans } from '../../rotationSpans'
 import { simulateRotation } from '../../simulate'
 import type { RotationReactions } from '../../simulationTypes'
 import type { KitModel, RotationCalculation, SimGear } from '../../types'
-import { type Cons, hitFrames, play } from '../kit'
+import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
 describe("Arlecchino's Charged Attack cancelled before it hits (a player request)", () => {
   const names = (keys: CharacterKey[]) =>
@@ -959,10 +959,10 @@ describe('Amber (kqmsim internal/characters/amber)', () => {
   const frames = (sim: ReturnType<typeof play>, path: string) =>
     sim.hits.filter((h) => h.path.join('.') === path).map((h) => h.t)
 
-  it('Q: Fiery Rain’s 18 waves from 72 f, every 0.2, 0.4 and 0.6 s for 2 s (burst.go)', () => {
+  it('Q: Fiery Rain’s 18 waves, the first at 72 f, every 0.2, 0.4 and 0.6 s for 2 s (gcsim’s count sheet)', () => {
     expect(frames(play('Amber Q W3', ['Amber']), 'burst.dmgPerWave')).toEqual([
-      84, 96, 96, 108, 108, 120, 120, 132, 144, 144, 144, 156, 168, 168, 180,
-      180, 192, 192,
+      72, 84, 84, 96, 96, 108, 108, 120, 132, 132, 132, 144, 156, 156, 168, 168,
+      180, 180,
     ])
   })
 
@@ -1094,5 +1094,58 @@ describe('Hu Tao: Xianyun-assisted plunges', () => {
       jumps[3] + low + 45,
     ])
     expect(sim.notes.join(' ')).not.toContain('not modelled')
+  })
+})
+
+describe('Lyney: the two element counters of his strikes', () => {
+  it('a hat blown up by his Skill and one by its timer both apply Pyro, though 7 frames apart', () => {
+    const sim = play('Lyney CA CA E W2', ['Lyney'], { innateAura: 'hydro' })
+    const strikes = hitsOf(sim, 'Lyney', 'charged.pyrotechnic').map((h) => h.t)
+    expect(strikes).toHaveLength(2)
+    expect(strikes[1] - strikes[0]).toBeLessThan(60)
+    const vaporized = sim.hits
+      .filter((h) => h.path.join('.') === '_reaction.vaporize')
+      .map((h) => h.t)
+    expect(vaporized).toEqual(expect.arrayContaining(strikes))
+  })
+})
+
+describe('Mavuika’s Flamestrider', () => {
+  const run = (text: string) => {
+    const sim = play(text, ['Mavuika'])
+    const starts = sim.actions.map((a) => a.start)
+    const at = (path: string) =>
+      hitsOf(sim, 'Mavuika', path).map((h) => h.t - starts[1])
+    return {
+      sim,
+      starts,
+      turns: at('skill.chargedCyclicDmg'),
+      finisher: at('skill.chargedFinalDmg'),
+    }
+  }
+
+  it.each([
+    ['CF', 1, 85],
+    ['C2F', 2, 107],
+    ['C3F', 3, 175],
+    ['C4F', 4, 191],
+  ])('%s: %i turns 42 frames apart, the finisher at %i', (text, turns, at) => {
+    const spin = run(`Mavuika hE ${text} W1`)
+    expect(spin.turns).toEqual(
+      Array.from({ length: turns }, (_, i) => 19 + 42 * i)
+    )
+    expect(spin.finisher).toEqual([at])
+  })
+
+  it('a third dash in a row waits, on the bike too', () => {
+    const dashes = (text: string) => {
+      const { actions } = play(text, ['Mavuika'])
+      return actions.filter((a) => a.text === 'D').map((a) => a.start)
+    }
+    const [, second, third] = dashes('Mavuika hE D D D W1')
+    expect(third - second).toBe(90)
+    const spins = dashes('Mavuika hE CF D CF D CF D CF W1')
+    expect(spins[2] - spins[1]).toBeGreaterThanOrEqual(90)
+    expect(spins[1] - spins[0]).toBe(spins[2] - spins[1])
   })
 })

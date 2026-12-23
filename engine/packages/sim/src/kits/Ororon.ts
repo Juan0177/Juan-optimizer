@@ -6,7 +6,6 @@ import {
   type NormalHit,
   normalString,
   templateJump,
-  withHitlag,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/ororon, main as of 2026-11-10. */
@@ -15,7 +14,14 @@ import {
 const ororonNormals: NormalHit[] = [
   { hitmarks: [22], toNormal: 24, toCharged: 19, toAbil: 12, frames: 32 },
   { hitmarks: [20], toNormal: 27, toCharged: 19, toAbil: 10, frames: 53 },
-  { hitmarks: [30], toNormal: 70, toCharged: 20, toAbil: 20, frames: 70 },
+  {
+    hitmarks: [30],
+    toNormal: 70,
+    toCharged: 20,
+    toAbil: 20,
+    into: { walk: 61 },
+    frames: 70,
+  },
 ]
 
 /** Dark Voices' Echo lasts 9 s from the burst */
@@ -43,7 +49,8 @@ function hypersense(ctx: SimContext, c6 = false) {
     element: 'electro',
     nightsoul: true,
     applies: true,
-    icd: 'none',
+    // (the game files' tag, his Spirit Orb's too; gcsim has none)
+    icd: 'skill',
     label: c6 ? 'Hypersense (C6)' : 'Hypersense',
   })
   // the hit pauses Ororon 4 frames (gcsim's 3.6-frame defense halt), on or off the field
@@ -52,9 +59,8 @@ function hypersense(ctx: SimContext, c6 = false) {
     tag: 'other',
     element: 'physical',
     animationPause: 4,
-    // (a triggered one pauses whatever action Ororon is in; the C6 burst's own is already in the
-    // burst's frames)
-    extendsAction: !c6,
+    // (it pauses whatever action Ororon is in; A1's and C6's in the Burst overlap)
+    extendsAction: true,
     label: 'Hypersense hitlag',
   })
   if (ctx.constellation('Ororon') >= 6)
@@ -270,7 +276,9 @@ export const kit = defineKit({
             { hitlag: 'recipient' }
           )
         }
-        const result = {
+        // C6: the burst's Hypersense hits 12 frames in and pauses the burst's animation
+        if (ctx.constellation('Ororon') >= 6) hypersense(ctx, true)
+        return {
           cooldown: { key: 'burst', frames: 15 * 60 },
           frames: 62,
           framesInto: {
@@ -282,12 +290,6 @@ export const kit = defineKit({
             swap: 61,
           },
         }
-        // C6: the burst's Hypersense hits 12 frames in and pauses the burst's animation
-        if (ctx.constellation('Ororon') >= 6) {
-          hypersense(ctx, true)
-          return withHitlag(result, { hitmarks: [12], hitlag: [4] })
-        }
-        return result
       }
       case 'plunge':
         // gcsim has no plunge for Ororon

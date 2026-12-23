@@ -14,7 +14,14 @@ import {
 const normals: NormalHit[] = [
   { hitmarks: [19], toNormal: 28, toCharged: 40, toAbil: 19, frames: 42 },
   { hitmarks: [20], toNormal: 33, toCharged: 45, toAbil: 20, frames: 52 },
-  { hitmarks: [32], toNormal: 51, toCharged: 63, toAbil: 32, frames: 63 },
+  {
+    hitmarks: [32],
+    toNormal: 51,
+    toCharged: 63,
+    toAbil: 32,
+    into: { walk: 59 },
+    frames: 63,
+  },
 ]
 /** With the Overload core every Normal Attack cancels at its hit (kqmsim attack.go) */
 const overloadNormals: NormalHit[] = normals.map((n) => ({
@@ -375,7 +382,15 @@ function play(
           }
     }
     case 'burst':
-      hit(ctx, 116, ['burst', 'dmg'], 'Burst', 'burst', true)
+      ctx.hit(116, {
+        path: ['burst', 'dmg'],
+        tag: 'burst',
+        element: 'electro',
+        applies: true,
+        durability: 50,
+        icd: 'none',
+        label: 'Burst',
+      })
       for (let i = 0; i < 3; i++) ctx.at(119, (c) => addPrism(c, s))
       return {
         frames: 130,

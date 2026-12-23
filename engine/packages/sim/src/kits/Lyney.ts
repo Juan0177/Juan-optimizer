@@ -1,10 +1,11 @@
-import type { SimContext } from '../types'
+import type { SimContext, SimSnapshot } from '../types'
 import { defineKit } from '../types'
 import {
   flatEnergy,
   GCSIM,
   type NormalHit,
   normalString,
+  statsOf,
   templateJump,
 } from './common'
 
@@ -14,15 +15,26 @@ import {
 // below are release + 10, the cancels are from the release.
 const lyneyNormals: NormalHit[] = [
   { hitmarks: [27], toNormal: 22, toCharged: 22, toAbil: 17, frames: 32 },
-  { hitmarks: [22], toNormal: 24, toCharged: 12, toAbil: 12, frames: 34 },
+  // (gcsim's count sheet: N2 into a Charged Attack 34, none out of N4 before it ends; its code
+  // cancels both at the release)
+  {
+    hitmarks: [22],
+    toNormal: 24,
+    toCharged: 34,
+    toAbil: 12,
+    into: { walk: 31 },
+    frames: 34,
+  },
   { hitmarks: [30, 39], toNormal: 39, toCharged: 81, toAbil: 29, frames: 86 },
-  { hitmarks: [39], toNormal: 59, toCharged: 29, toAbil: 29, frames: 66 },
+  { hitmarks: [39], toNormal: 59, toCharged: 66, toAbil: 29, frames: 66 },
 ]
 
 interface Hat {
   alive: boolean
   /** Its Prop Arrow drained HP: A1 (+80% ATK on its Pyrotechnic Strike) */
   drained: boolean
+  /** His stats as it appeared, which its strike keeps */
+  stats: SimSnapshot
 }
 
 interface LyneyState {
@@ -48,11 +60,18 @@ interface LyneyState {
 /** C4: the enemy's Pyro RES -20% for 6 s after a charged hit */
 const c4 = (c: SimContext, delay: number) => {
   if (c.constellation('Lyney') >= 4)
-    c.buff('Lyney', ['Lyney', 'c4Hit'], 'on', delay, 360)
+    c.buff('Lyney', ['Lyney', 'c4Hit'], 'on', delay, 360, { hitlag: 'enemy' })
 }
 
 /** A Pyrotechnic Strike from a hat, `delay` frames from now (the hat is gone) */
-function hatPyro(c: SimContext, hat: Hat, delay: number, label: string) {
+function hatPyro(
+  c: SimContext,
+  hat: Hat,
+  delay: number,
+  label: string,
+  /** His Skill detonated it: a heavy hit with an ICD counter of its own */
+  detonated = false
+) {
   hat.alive = false
   // A1: the drained hat's strike has +80% ATK (a conditional on until the hit)
   // and restores 3 Energy to Lyney
@@ -65,8 +84,11 @@ function hatPyro(c: SimContext, hat: Hat, delay: number, label: string) {
     tag: 'charged',
     element: 'pyro',
     applies: true,
-    icd: 'lyneyExtra',
+    icd: detonated ? 'lyneyEndBoomEnhanced' : 'lyneyExtra',
+    icdGroup: 'LyneyExtra',
+    ...(detonated && { blunt: true, poiseDamage: 90 }),
     label,
+    ...statsOf(hat.stats),
   })
   c4(c, delay)
 }
@@ -84,7 +106,7 @@ function spawnHat(
     hatPyro(c, alive[0], 36, 'Pyrotechnic Strike (hat killed)')
     alive = alive.slice(1)
   }
-  const hat: Hat = { alive: true, drained }
+  const hat: Hat = { alive: true, drained, stats: c.snapshot('Lyney') }
   s.hats = [...alive, hat]
   c.at(life, (c2) => {
     if (hat.alive) hatPyro(c2, hat, 36, 'Pyrotechnic Strike (hat expired)')
@@ -268,7 +290,7 @@ export const kit = defineKit({
         ctx.at(18, (c) => {
           for (const h of s.hats)
             if (h.alive)
-              hatPyro(c, h, 13, 'Pyrotechnic Strike (Bewildering Lights)')
+              hatPyro(c, h, 13, 'Pyrotechnic Strike (Bewildering Lights)', true)
         })
         // its heal (18 frames in): 20% of his Max HP per Prop Surplus stack, the active character
         if (stacks)

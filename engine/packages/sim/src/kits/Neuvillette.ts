@@ -1,6 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  templateJump,
+  triggeredHitlag,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/neuvillette, main as of 2026-11-10. */
 
@@ -17,8 +23,6 @@ const DROPLET_LIFE = 878
 const LEGAL_EVAL = [209, 152, 98, 0]
 /** The judgment lasts 173 frames (C6: +60 per droplet absorbed while it lasts) */
 const JUDGMENT = 173
-/** Animation lengths (gcsim's AnimationLength): after them he is idle (a Charged Attack winds up) */
-const ANIMATION = { skill: 42, burst: 135, charged: 1200, dash: 19 }
 
 /**
  * Past Draconic Glories (A1): each of these reactions, triggered by anyone on the enemy, counts
@@ -51,10 +55,6 @@ interface NeuvilletteState {
   thornUntil: number
   /** Equitable Judgment's C6 projectile ICD (2 s): until (frame) */
   c6Until: number
-  /** Swapped out since its last action: the next action starts from a swap (a windup) */
-  away: boolean
-  /** His last action's animation ends (frame): idle after it */
-  animEnd: number
   /** C4's droplet ICD (4 s, active on its expiry frame): until (frame) */
   c4Until: number
 }
@@ -93,8 +93,6 @@ export const kit = defineKit({
     droplets: [],
     thornUntil: -1,
     c6Until: -1,
-    away: false,
-    animEnd: -1,
     c4Until: -1,
   }),
   onStart(ctx) {
@@ -111,8 +109,6 @@ export const kit = defineKit({
   staminaCost: (_ctx, _s: NeuvilletteState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: NeuvilletteState, action, previous) {
-    const swapped = s.away
-    s.away = false
     // C1: the A1 starts with one stack, always
     if (!s.c1Set) {
       s.c1Set = true
@@ -120,8 +116,8 @@ export const kit = defineKit({
         ctx.buff('Neuvillette', ['Neuvillette', 'a1Stacks'], '1', 0, 1e7, 3)
     }
     switch (action.kind) {
-      case 'normal': {
-        const result = normalString(
+      case 'normal':
+        return normalString(
           neuvNormals,
           action.count ?? 1,
           (i, d) =>
@@ -135,21 +131,16 @@ export const kit = defineKit({
             }),
           ctx
         )
-        s.animEnd = ctx.now + result.frames
-        return result
-      }
       case 'charged': {
-        // Equitable Judgment: a windup of 14 frames out of dash, jump, swap or idle (gcsim's
-        // CurrentState); otherwise it is rolled into the previous action's cancel
+        // Equitable Judgment: a windup of 14 frames out of idle, a swap, a walk, a dash or a jump;
+        // otherwise it is rolled into the previous action's cancel
         const windup =
-          swapped ||
           previous === undefined ||
+          previous.kind === 'wait' ||
           previous.kind === 'dash' ||
-          previous.kind === 'jump' ||
-          ctx.now >= s.animEnd
+          previous.kind === 'jump'
             ? 14
             : 0
-        s.animEnd = ctx.now + ANIMATION.charged
         const c = ctx.constellation('Neuvillette')
         // the legal evaluation starts 3 frames after the windup and picks up to 3 droplets alive
         const start = windup + 3
@@ -255,6 +246,7 @@ export const kit = defineKit({
             dash: base,
             jump: base,
             swap: base + 27,
+            walk: base + 36,
             wait: start,
           },
         }
@@ -274,7 +266,6 @@ export const kit = defineKit({
             at: ctx.now + 23,
             end: ctx.now + 23 + DROPLET_LIFE,
           })
-        s.animEnd = ctx.now + ANIMATION.skill
         // Spiritbreath Thorn 37 frames after the hit (60 from the cast), at most once per 10 s (a
         // status active on its expiry frame)
         ctx.at(23, (c) => {
@@ -292,17 +283,7 @@ export const kit = defineKit({
           })
           // (not a deployable in gcsim: its hit pauses him, by the default defense halt, when he
           // is on the field, whatever action he is in)
-          c.at(37, (c2) => {
-            if (c2.onField !== 'Neuvillette') return
-            c2.hit(0, {
-              path: ['_marker', 'hitlag'],
-              tag: 'other',
-              element: 'physical',
-              animationPause: 4,
-              extendsAction: true,
-              label: 'Spiritbreath Thorn hitlag',
-            })
-          })
+          triggeredHitlag(c, 'Neuvillette', 37, 4, 'Spiritbreath Thorn hitlag')
         })
         return {
           cooldown: { key: 'skill', frames: 720, delay: 20 },
@@ -333,7 +314,6 @@ export const kit = defineKit({
               end: ctx.now + t + DROPLET_LIFE,
             })
         }
-        s.animEnd = ctx.now + ANIMATION.burst
         return {
           cooldown: { key: 'burst', frames: 1080 },
           frames: 135,
@@ -348,14 +328,10 @@ export const kit = defineKit({
       }
       case 'dash':
         // gcsim's template for this body (Male): 19 frames, 3 to the jump
-        s.animEnd = ctx.now + ANIMATION.dash
         return { frames: 19, framesInto: { jump: 3 } }
-      case 'jump': {
+      case 'jump':
         // gcsim's template: 28 frames, 37 right after a dash
-        const result = templateJump('male', 'catalyst', previous, ctx)
-        s.animEnd = ctx.now + result.frames
-        return result
-      }
+        return templateJump('male', 'catalyst', previous, ctx)
       case 'plunge':
         ctx.note('Neuvillette: gcsim has no plunge, not modelled')
         return { frames: 30 }
@@ -385,12 +361,5 @@ export const kit = defineKit({
         end - from,
         3
       )
-  },
-  // his hitlag pauses his animation (its end moves; the thorn can land during his next action)
-  onHitlag(ctx, s: NeuvilletteState, frames) {
-    if (ctx.now < s.animEnd) s.animEnd += frames
-  },
-  onSwapOut(_ctx, s: NeuvilletteState) {
-    s.away = true
   },
 })

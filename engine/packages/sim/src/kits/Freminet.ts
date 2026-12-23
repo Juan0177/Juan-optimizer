@@ -1,12 +1,13 @@
-import type { ActionResult, SimContext } from '../types'
+import type { ActionResult, NormalStateStart, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  delayed,
   flatEnergy,
   GCSIM,
   kitFramesInto,
   type NormalHit,
-  normalInto,
   particleMarker,
+  pressFrames,
   withHitlag,
 } from './common'
 
@@ -43,6 +44,7 @@ const freminetNormals: NormalHit[] = [
     toNormal: 86,
     toCharged: 86,
     toAbil: 42,
+    into: { walk: 68 },
     frames: 86,
   },
 ]
@@ -104,6 +106,7 @@ function detonate(ctx: SimContext, s: FreminetState, at: number): ActionResult {
       blunt: true,
       poiseDamage: stacks > 0 ? 70 : 150,
       label: `Shattering Pressure (Cryo Lv ${stacks})`,
+      snapshotDelay: at,
     })
     // 0.1 s halt
     hitlagMarker(ctx, hm, 6, 'Shattering Pressure hitlag')
@@ -124,6 +127,7 @@ function detonate(ctx: SimContext, s: FreminetState, at: number): ActionResult {
       blunt: true,
       poiseDamage: lv4 ? 150 : 70,
       label: `Shattering Pressure (Physical Lv ${stacks})`,
+      snapshotDelay: at,
     })
     // Level 4: 0.09 s halt
     if (lv4) hitlagMarker(ctx, hm, 6, 'Shattering Pressure hitlag')
@@ -162,7 +166,7 @@ function detonate(ctx: SimContext, s: FreminetState, at: number): ActionResult {
         },
     { hitmarks: [lv4 ? 37 : 42], hitlag: [6] }
   )
-  return shift(result, at)
+  return delayed(result, at)
 }
 
 /** Upward Thrust: starts Pers Time (10 s) with no stacks; a Spiritbreath Thorn every 9 s */
@@ -185,6 +189,7 @@ function thrust(ctx: SimContext, s: FreminetState): ActionResult {
     blunt: true,
     poiseDamage: 75,
     label: 'Upward Thrust',
+    snapshotDelay: 0,
   })
   // 0.08 s halt
   hitlagMarker(ctx, 29, 5, 'Upward Thrust hitlag')
@@ -255,14 +260,16 @@ function normal(
   /** The hitlag of the steps so far (Freminet's clock waits through it) */
   let lag = 0
   let last: ActionResult | undefined
+  const normalStarts: NormalStateStart[] = []
   for (let step = 0; step < n; step++) {
     if (step > 0) start += kitFramesInto(last!, 'normal')
+    ctx.queueFrom(start)
     // each step is its own attack in gcsim: Pers Time and Stalking as of that step's start
     const clock = ctx.characterFrame('Freminet') + start - lag
     if (s.stacks >= 4) {
       last = detonate(ctx, s, start)
       // (the detonation's own frames are relative to the string's start: make them relative)
-      last = shift(last, -start)
+      last = delayed(last, -start)
       // (its 0.09 s halt)
       lag += 6
       idx = 0
@@ -270,6 +277,7 @@ function normal(
     }
     const i = idx
     const step_ = freminetNormals[i]
+    normalStarts.push({ offset: start, index: i })
     const hm = start + step_.hitmarks[0]
     ctx.hit(hm, {
       path: ['normal', `${i}`],
@@ -306,10 +314,7 @@ function normal(
       })
     }
     last = withHitlag(
-      {
-        frames: step_.frames,
-        framesInto: normalInto(step_),
-      },
+      pressFrames(step_, ctx.normalAttackSpeed(step > 0)),
       step_
     )
     lag += step_.hitlag![0]
@@ -319,21 +324,8 @@ function normal(
     freminetNormals.length,
     (idx - first + freminetNormals.length) % freminetNormals.length
   )
-  return shift(last!, start)
+  return { ...delayed(last!, start), normalStarts }
 }
-
-/** An action result `by` frames later */
-const shift = (r: ActionResult, by: number): ActionResult => ({
-  ...r,
-  frames: r.frames + by,
-  ...(r.framesInto
-    ? {
-        framesInto: Object.fromEntries(
-          Object.entries(r.framesInto).map(([k, v]) => [k, (v as number) + by])
-        ),
-      }
-    : {}),
-})
 
 export const kit = defineKit({
   characterKey: 'Freminet',
@@ -386,6 +378,8 @@ export const kit = defineKit({
       case 'burst':
         ctx.hit(44, {
           path: ['burst', 'dmg'],
+          blunt: true,
+          poiseDamage: 200,
           tag: 'burst',
           element: 'cryo',
           applies: true,

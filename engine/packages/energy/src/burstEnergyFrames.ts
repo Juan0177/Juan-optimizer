@@ -69,7 +69,7 @@ export const burstEnergyFrames: Partial<Record<CharacterKey, number>> = {
   LanYan: 4,
   Lauma: 8,
   Layla: 6,
-  Linnea: 5,
+  Linnea: 4,
   Lisa: 63,
   Lohen: 7,
   Lynette: 6,

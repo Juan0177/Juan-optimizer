@@ -20,7 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { teamRotationEnergy } from './rotationReplay'
 
 const MEMBERS: CharacterKey[] = ['Columbina', 'Linnea', 'Illuga', 'Zibai']
-const ER = { Columbina: 1.44, Linnea: 1.3, Illuga: 2.095, Zibai: 1.168 }
+const ER = { Columbina: 1.44, Linnea: 1.3, Illuga: 2.095, Zibai: 1.1 }
 const stored = new Map<string, string>()
 const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
 beforeAll(() => {

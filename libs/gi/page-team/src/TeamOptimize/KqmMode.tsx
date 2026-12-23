@@ -159,22 +159,15 @@ import { ConsBadge, erPillSx } from './memberBadges'
 import {
   AnimatedNumber,
   DrawnCheck,
-  Elapsed,
   ease,
   finePointer,
   ProgressBeam,
   reducedMotion,
   sheenOnceSx,
-  useTitlePrefix,
 } from './motion'
 import { useOverrideDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
-import {
-  elementColor,
-  RunGlow,
-  RunMembers,
-  useElementColor,
-} from './RunMembers'
+import { elementColor } from './RunMembers'
 import { useResultView } from './resultView'
 import { conditionsKey } from './rotationConditionsStore'
 import { enemyPrint } from './rotationReplay'
@@ -2072,177 +2065,6 @@ function KqmConstellationSelect({
   )
 }
 
-/** A figure's place in a run's progress line: as wide as it gets, so the line does not move */
-const metaSlot = (minWidth: string) =>
-  ({ display: 'inline-block', minWidth, textAlign: 'end' }) as const
-
-const compactCount = new Intl.NumberFormat(undefined, {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
-
-/**
- * A KQM run's progress in the run bar: the round, the member and what is being searched for it
- * (weapons, then artifacts), then the rankings; the members done; the estimated progress line
- */
-export function KqmProgress({
-  teamId,
-  members,
-  startTime,
-}: {
-  teamId: string
-  members: CharacterKey[]
-  startTime: number
-}) {
-  const { t } = useTranslation('page_team')
-  const { gender } = useDBMeta()
-  const step = useKqmProgress(teamId)
-  const progress = step?.progress ?? 0
-  const ranking = step?.phase === 'ranking'
-  const at = step ? members.indexOf(step.characterKey) : -1
-  useTitlePrefix(`⏳ ${Math.round(progress * 100)}%`)
-  const memberState = (i: number) =>
-    !step
-      ? 'pending'
-      : ranking
-        ? i < step.step
-          ? 'done'
-          : 'pending'
-        : i < at
-          ? 'done'
-          : i === at
-            ? 'current'
-            : 'pending'
-  const color = useElementColor(
-    step && !ranking ? step.characterKey : undefined
-  )
-  const counts =
-    step?.total !== undefined && step.total > 0
-      ? ` ${Math.min(step.done ?? 0, step.total)}/${step.total}`
-      : ''
-  const what = !step
-    ? t('teamOpt.kqm.progress.start', 'Building the team')
-    : ranking
-      ? `${t('teamOpt.kqm.progress.ranking', 'Ranking sets and weapons')}${counts}`
-      : step.stage === 'artifacts'
-        ? `${t('teamOpt.kqm.progress.artifacts', 'searching artifacts')}${counts}`
-        : `${t('teamOpt.kqm.progress.weapons', 'trying weapons')}${counts}`
-  return (
-    <>
-      <RunGlow color={color} />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.25,
-          minWidth: 0,
-          flexGrow: 1,
-        }}
-        role="status"
-        aria-live="polite"
-      >
-        <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
-          <RunMembers
-            members={members.map((characterKey, i) => ({
-              characterKey,
-              state: memberState(i),
-            }))}
-          />
-        </Box>
-        {step && !ranking && (
-          <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexShrink: 0 }}>
-            <RunMembers
-              members={[{ characterKey: step.characterKey, state: 'current' }]}
-              size={24}
-            />
-          </Box>
-        )}
-        <Typography noWrap sx={{ ...type.body, ...numSx, minWidth: 0 }}>
-          {step && !ranking && (
-            <>
-              <Box component="span" sx={{ fontWeight: 600 }}>
-                {step.improving
-                  ? t('teamOpt.kqm.progress.improving', 'Improving')
-                  : t('teamOpt.kqm.progress.round', {
-                      defaultValue: 'Round {{round}}',
-                      round: step.round,
-                    })}
-                {' · '}
-                <CharacterName
-                  characterKey={step.characterKey}
-                  gender={gender}
-                />
-              </Box>
-              {' · '}
-            </>
-          )}
-          <Box
-            component="span"
-            sx={{ fontWeight: ranking || !step ? 600 : 400 }}
-          >
-            {what}
-          </Box>
-        </Typography>
-        <Tooltip
-          title={t('teamOpt.kqm.progress.tried', {
-            defaultValue: '{{count}} builds tried',
-            count: step?.tried ?? 0,
-          })}
-        >
-          <Box
-            component="span"
-            sx={{
-              ...type.label,
-              ...numSx,
-              flexShrink: 0,
-              ml: 'auto',
-              pl: 1,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Box component="span" sx={metaSlot('4ch')}>
-              <AnimatedNumber
-                value={Math.round(progress * 100)}
-                duration={450}
-                reserve="end"
-                format={(v) => `${Math.round(v)}%`}
-              />
-            </Box>
-            <Box
-              component="span"
-              sx={{ display: { xs: 'none', md: 'inline' } }}
-            >
-              {' · '}
-              <Box component="span" sx={metaSlot('12ch')}>
-                <AnimatedNumber
-                  value={step?.tried ?? 0}
-                  duration={450}
-                  reserve="end"
-                  format={(v) =>
-                    t('teamOpt.kqm.progress.builds', {
-                      defaultValue: '{{n}} builds',
-                      n: compactCount.format(v),
-                      count: Math.round(v),
-                    })
-                  }
-                />
-              </Box>
-            </Box>
-            {' · '}
-            <Box component="span" sx={metaSlot('4ch')}>
-              <Elapsed
-                startTime={startTime}
-                format={(seconds) => `${seconds} s`}
-              />
-            </Box>
-          </Box>
-        </Tooltip>
-      </Box>
-      <ProgressBeam value={progress} color={color} />
-    </>
-  )
-}
-
 /** A compact team overview; the selected member is explored in a single inspector. */
 /** A member's Energy Recharge as a tag: amber below its requirement (the requirement on hover) */
 function ErTag({ er }: { er: { value: number; minimum: number } }) {
@@ -2351,8 +2173,8 @@ function KqmPreliminary({
   finalLabel?: string
 }) {
   const { t } = useTranslation('page_team')
-  const step = useKqmProgress(teamId)
-  const progress = givenProgress ?? step?.progress ?? 0
+  const own = useKqmProgress(teamId).progress
+  const progress = givenProgress ?? own
   const tone = final ? 'success.main' : tokens.gold
   return (
     <Box

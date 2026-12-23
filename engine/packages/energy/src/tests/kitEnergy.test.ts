@@ -106,6 +106,26 @@ describe('Beidou: Polaris stacks', () => {
     expect(starts(two)[1]).toEqual(['E', 96 + 45 + 13])
   })
 
+  it('a tap that parries: its DMG Bonus at the tap’s timing, without Polaris', () => {
+    const one = run('Beidou E[counter=1] E')
+    expect(skillHits(one)).toEqual([
+      ['dmgOneHit', 23],
+      ['baseDmg', 477],
+    ])
+    expect(one.hits.some((h) => h.path[1] === 'flatEnergy')).toBe(false)
+    expect(skillHits(run('Beidou E[counter=2]'))).toEqual([['dmgTwoHits', 23]])
+    expect(a4(run('Beidou E[counter=2]'))).toEqual([0])
+    const beidou = [{ characterKey: 'Beidou' as const, name: 'Beidou' }]
+    const warned = (text: string) => parseRotation(text, beidou).warnings
+    expect(warned('Beidou E[counter=1] E[counter=2]? E[counter=0]')).toEqual([])
+    expect(warned('Beidou E[counter=3]')).toEqual([
+      'Beidou: "E[counter=3]": 0 to 2 hits (played as a tap without any)',
+    ])
+    expect(warned('Beidou hE[counter=1]')).toEqual([
+      'Beidou: "hE[counter=1]": a parry is a tap, write E[counter=1] (played as a full hold)',
+    ])
+  })
+
   it('A4 only at the maximum bonus, from the release', () => {
     expect(a4(run('Beidou hE'))).toEqual([96])
     expect(a4(run('Beidou hE[stacks=1]'))).toEqual([])
@@ -353,7 +373,7 @@ describe('Mavuika', () => {
       )
       expect(other.steps[0].actions[0].spins).toBeUndefined()
     })
-    it('spins 45 frames apart and dashes after the finisher hitlag', () => {
+    it('hits every 42 frames of a spin and dashes after the finisher hitlag', () => {
       const sim = simulateRotation({
         rotation: parseRotation(text, names),
         members: team,
@@ -380,8 +400,8 @@ describe('Mavuika', () => {
       // (3 + 3 + 1 spins, 3 finishers: none cancelled)
       expect(cyclic.length).toBe(7)
       expect(final.length).toBe(3)
-      expect(cyclic[1].t - cyclic[0].t).toBe(45)
-      expect(cyclic[2].t - cyclic[1].t).toBe(45)
+      expect(cyclic[1].t - cyclic[0].t).toBe(42)
+      expect(cyclic[2].t - cyclic[1].t).toBe(42)
       const dashes = (sim.actions ?? []).filter(
         (a) => a.characterKey === 'Mavuika' && a.text === 'D'
       )
@@ -497,9 +517,10 @@ describe('Mavuika', () => {
       const samples = sim.samples ?? [{ probability: 1, result: sim }]
       const avg = (fn: (r: typeof sim) => number) =>
         samples.reduce((sum, s) => sum + s.probability * fn(s.result), 0) / 2
-      // ~18.2 s with no cooldown stalls (previously stretched to 30.6 s without recast)
-      expect(sim.frames / 120).toBeLessThan(18.5)
-      expect(sim.stalls).toEqual({})
+      // ~18.5 s with no cooldown stalls (previously stretched to 30.6 s without recast): only the
+      // last dash waits, the third in a row
+      expect(sim.frames / 120).toBeLessThan(18.6)
+      expect(sim.stalls).toEqual({ 'Mavuika D': 46 })
       // Sunfell Slice + 2 Cyclic + 3 Final Charged Attacks Melt across all Citlali Skull samples
       expect(
         avg(

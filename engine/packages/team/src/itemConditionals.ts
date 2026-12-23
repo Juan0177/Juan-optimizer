@@ -156,6 +156,17 @@ const OVERRIDES: Partial<
           : null,
   // needs a Geo teammate's Crystallize shard
   ArchaicPetra: () => null,
+  // its larger bonus needs a Crystallize shield (or Moondrifts) on the field: a Geo attacker's own
+  NighttimeWhispersInTheEchoingWoods: (ctx, cond) =>
+    cond !== 'crystallize'
+      ? undefined
+      : (ctx.element ?? 'geo') === 'geo' &&
+          ctx.attacks.some((a) => a === 'normal' || a === 'charged') &&
+          ['pyro', 'hydro', 'electro', 'cryo'].some((e) =>
+            ctx.auras.includes(e)
+          )
+        ? 'on'
+        : null,
   // needs a healer
   SongOfDaysPast: () => null,
   // needs Burning enemies nearby
@@ -276,6 +287,8 @@ const OVERRIDES: Partial<
   Hamayumi: () => null,
   // a stack per 0.1 s of each arrow's flight: gcsim's default flight (10 frames) is 1
   AmosBow: () => '1',
+  // more DMG from an arrow in flight for 0.3 s or less, as those are
+  Slingshot: () => 'less',
   // after the wielder's Skill (or its Lunar-Crystallize hits)
   GoldenFrostboundOath: (ctx, cond) =>
     cond === 'skillOrLc' && !ctx.attacks.includes('skill') ? null : undefined,

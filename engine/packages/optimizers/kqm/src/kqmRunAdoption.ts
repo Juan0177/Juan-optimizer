@@ -77,12 +77,12 @@ export function createKqmRunAdoption(
   } = runProblems
   const {
     descent,
-    emit,
     lastChange,
     lastReplayed,
     narrowed,
     playBuilds,
     problemFor,
+    progress,
     quick,
     rankings,
     sacrificialPlays,
@@ -391,17 +391,9 @@ export function createKqmRunAdoption(
     const state = { ...from }
     let score: Score | undefined
     for (const [i, ck] of order.entries()) {
-      await emit(
-        {
-          phase: 'search',
-          round: 1,
-          step: i + 1,
-          steps,
-          characterKey: ck,
-          stage: 'artifacts',
-        },
-        (0.25 * (pass * steps + i)) / (2 * steps)
-      )
+      // (a member's search in the first round takes as long as 8 of these)
+      progress.begin('find', (2 - pass) * steps - i + 8 * steps)
+      await progress.report({ characterKey: ck })
       const start = state[ck]!
       const problem = await problemFor(ck, start.weapon, state)
       if (!problem) continue

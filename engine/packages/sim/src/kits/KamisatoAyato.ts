@@ -2,11 +2,15 @@ import { annulusHitChance } from '../geometry'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
-  atkSpdAdjust,
+  enemyHitlag,
   GCSIM,
   hitParticles,
+  joined,
   type NormalHit,
   normalString,
+  pressesWithin,
+  renewedBuff,
+  startDelays,
   templateJump,
 } from './common'
 
@@ -18,9 +22,10 @@ const ayatoNormals: NormalHit[] = [
     hitmarks: [12],
     hitlag: [6],
     toNormal: 15,
-    toCharged: 21,
+    // (gcsim's count sheet; its kit has 21)
+    toCharged: 24,
     toAbil: 12,
-    frames: 21,
+    frames: 24,
   },
   {
     hitmarks: [18],
@@ -53,17 +58,21 @@ const ayatoNormals: NormalHit[] = [
 const KYOUKA = 6 * 60
 /** The Water Illusion explodes this many frames after the cast (gcsim's default illusion delay) */
 const ILLUSION_DELAY = 35
-/** Shunsuiken (in Kyouka): hitmark and animation */
-const SHUN_HITMARK = 5
-const SHUN_FRAMES = 23
+/** The three Shunsuiken, his Normal Attacks in Kyouka (gcsim's shunsuikenFrames) */
+const shunsuikens: NormalHit[] = [0, 1, 2].map(() => ({
+  hitmarks: [5],
+  hitlag: [2],
+  toNormal: 23,
+  toCharged: 23,
+  toAbil: 5,
+  frames: 23,
+}))
 
 interface AyatoState {
-  /** Kyouka (Namisen) ends at this frame (undefined: not in it) */
+  /** Kyouka (Namisen) lasts to this frame of his clock (undefined: not in it) */
   kyoukaEnd?: number
   /** Namisen stacks now (A1: 2 on the cast, the max when the illusion explodes) */
   stacks: number
-  /** The next Shunsuiken (0..2) */
-  shun: number
   /** C6: the next Shunsuiken adds two strikes */
   c6: boolean
   /** C4: the party's Normal Attack SPD +15% until this frame (15 s from the burst) */
@@ -85,6 +94,10 @@ const setStacks = (ctx: SimContext, s: AyatoState, stacks: number) => {
   )
 }
 
+const inKyouka = (ctx: SimContext, s: AyatoState) =>
+  s.kyoukaEnd !== undefined &&
+  ctx.characterFrame('KamisatoAyato') <= s.kyoukaEnd
+
 /**
  * Kyouka's Shunsuiken: one hit per normal attack, the three in turn. Each one uses the stacks it
  * has when it starts, then adds a stack from its hit (up to the max).
@@ -92,73 +105,52 @@ const setStacks = (ctx: SimContext, s: AyatoState, stacks: number) => {
 function shunsuiken(
   ctx: SimContext,
   s: AyatoState,
-  count: number,
-  end: number
+  count: number
 ): ActionResult {
   const max = ctx.constellation('KamisatoAyato') >= 2 ? 5 : 4
-  let start = 0
-  // (Shunsuiken's animation follows Normal Attack SPD: gcsim's AtkSpdAdjust)
-  const step = (i: number) =>
-    atkSpdAdjust(SHUN_FRAMES, ctx.normalAttackSpeed(i > 0))
-  for (let i = 0; i < count; i++) {
-    const idx = s.shun
-    s.shun = (s.shun + 1) % 3
-    ctx.hit(start + SHUN_HITMARK, {
-      path: ['skill', `dmg${idx}`],
-      tag: 'normal',
-      element: 'hydro',
-      applies: true,
-      icd: 'normal',
-      label: `Shunsuiken ${idx + 1}`,
-    })
-    // C6: the first Shunsuiken after the cast adds two strikes (20 and 22 frames after its hit)
-    if (s.c6) {
-      s.c6 = false
-      for (const extra of [20, 22])
-        ctx.hit(start + SHUN_HITMARK + extra, {
-          path: ['constellation6', 'dmg'],
-          tag: 'normal',
-          element: 'hydro',
-          applies: true,
-          label: 'Boundless Origin (C6)',
-        })
-    }
-    // the stack it adds, from its hit (+1 frame, so the hit itself does not count it)
-    const from = start + SHUN_HITMARK + 1
-    if (ctx.now + from < end)
-      ctx.at(from, (c2) => {
+  const end = s.kyoukaEnd
+  return normalString(
+    shunsuikens,
+    count,
+    (i, d) => {
+      ctx.hit(d, {
+        path: ['skill', `dmg${i}`],
+        tag: 'normal',
+        element: 'hydro',
+        applies: true,
+        icd: 'normal',
+        label: `Shunsuiken ${i + 1}`,
+      })
+      // C6: the first Shunsuiken after the cast adds two strikes (20 and 22 frames after its hit)
+      if (s.c6) {
+        s.c6 = false
+        for (const extra of [20, 22]) {
+          ctx.hit(d + extra, {
+            path: ['constellation6', 'dmg'],
+            tag: 'normal',
+            element: 'hydro',
+            applies: true,
+            label: 'Boundless Origin (C6)',
+          })
+          enemyHitlag(ctx, d + extra, 2)
+        }
+      }
+      // the stack it adds, from its hit (+1 frame, so the hit itself does not count it)
+      ctx.at(d + 1, (c2) => {
         if (s.kyoukaEnd === end && s.stacks < max)
           setStacks(c2, s, s.stacks + 1)
       })
-    if (i < count - 1) start += step(i)
-  }
-  return {
-    frames: start + step(count - 1),
-    framesInto: {
-      normal: start + step(count - 1),
-      charged: start + step(count - 1),
-      skill: start + SHUN_HITMARK,
-      burst: start + SHUN_HITMARK,
-      dash: start + SHUN_HITMARK,
-      jump: start + SHUN_HITMARK,
-      swap: start + SHUN_HITMARK,
     },
-  }
+    ctx
+  )
 }
 
 export const kit = defineKit({
   characterKey: 'KamisatoAyato',
   element: 'hydro',
   source: `${GCSIM}/ayato`,
-  normalAnimationDelay: (ctx, s: AyatoState, kind) =>
-    kind === 'xingqiu'
-      ? s.kyoukaEnd !== undefined && ctx.now < s.kyoukaEnd
-        ? 17
-        : 15
-      : 0,
   init: (): AyatoState => ({
     stacks: 0,
-    shun: 0,
     c6: false,
     particleReady: -1e9,
   }),
@@ -169,33 +161,41 @@ export const kit = defineKit({
       : 0,
   // In Takimeguri Kanka his normal attacks are Shunsuiken slashes (their own frames)
   variant(ctx, s: AyatoState, action) {
-    return action.kind === 'normal' &&
-      s.kyoukaEnd !== undefined &&
-      ctx.now < s.kyoukaEnd
+    return action.kind === 'normal' && inKyouka(ctx, s)
       ? { key: 'shunsuiken', label: 'Shunsuiken', mode: 'Takimeguri Kanka' }
       : undefined
   },
   act(ctx, s: AyatoState, action, previous) {
-    const inKyouka = s.kyoukaEnd !== undefined && ctx.now < s.kyoukaEnd
     switch (action.kind) {
-      case 'normal':
-        if (inKyouka) return shunsuiken(ctx, s, action.count ?? 1, s.kyoukaEnd!)
-        return normalString(
-          ayatoNormals,
-          action.count ?? 1,
-          (i, d) =>
-            ctx.hit(d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              label: `N${i + 1}`,
-            }),
-          ctx
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c: SimContext, n: number) =>
+          normalString(
+            ayatoNormals,
+            n,
+            (i, d) =>
+              c.hit(d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        if (!inKyouka(ctx, s)) return plain(ctx, count)
+        const left = s.kyoukaEnd! - ctx.characterFrame('KamisatoAyato')
+        const slashes = pressesWithin(ctx, shunsuikens, count, left)
+        return joined(
+          ctx,
+          startDelays(shunsuiken(ctx, s, slashes), 17, 0),
+          count - slashes,
+          plain
         )
+      }
       case 'charged':
         // gcsim: "charged attack called in skill state"
-        if (inKyouka)
+        if (inKyouka(ctx, s))
           return {
             frames: 0,
             failed: 'Ayato: no Charged Attack during Kamisato Art: Kyouka',
@@ -222,7 +222,7 @@ export const kit = defineKit({
         }
       case 'plunge':
         // gcsim has low and high plunges (the rotation has no height): modelled as a low plunge
-        if (inKyouka)
+        if (inKyouka(ctx, s))
           return {
             frames: 0,
             failed: 'Ayato: no plunge during Kamisato Art: Kyouka',
@@ -256,15 +256,14 @@ export const kit = defineKit({
           label: 'Water Illusion',
         })
         // Kyouka: 6 s from the cast; A1: 2 Namisen stacks on use, the max when the illusion explodes
-        s.kyoukaEnd = ctx.now + KYOUKA
+        s.kyoukaEnd = ctx.characterFrame('KamisatoAyato') + KYOUKA
         setStacks(ctx, s, 2)
         const end = s.kyoukaEnd
         const max = c >= 2 ? 5 : 4
         ctx.at(ILLUSION_DELAY, (c2) => {
-          if (s.kyoukaEnd !== end || c2.now >= end) return
-          setStacks(c2, s, max)
+          if (s.kyoukaEnd === end) setStacks(c2, s, max)
         })
-        ctx.at(KYOUKA, (c2) => {
+        ctx.atCharacter('KamisatoAyato', KYOUKA + 1, (c2) => {
           if (s.kyoukaEnd === end) setStacks(c2, s, 0)
         })
         if (c >= 6) s.c6 = true
@@ -302,16 +301,19 @@ export const kit = defineKit({
             applies: true,
             icd: 'burst',
             label: 'Bloomwater Blade',
+            snapshotDelay: 101,
           })
         }
         // the burst's Normal Attack DMG for the active member: from the first tick until 90
         // frames after the last one
-        ctx.buff(
+        renewedBuff(
+          ctx,
           'KamisatoAyato',
           ['KamisatoAyato', 'burstInArea'],
           'on',
-          101,
-          1151 + 90 - 101
+          [101, 1151],
+          90,
+          'recipient'
         )
         if (ctx.constellation('KamisatoAyato') >= 4) {
           ctx.buff(
@@ -319,7 +321,8 @@ export const kit = defineKit({
             ['KamisatoAyato', 'c4AfterBurst'],
             'on',
             0,
-            15 * 60
+            15 * 60,
+            { hitlag: 'recipient' }
           )
           s.c4End = ctx.now + 15 * 60
         }

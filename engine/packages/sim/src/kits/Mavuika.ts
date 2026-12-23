@@ -1,21 +1,26 @@
 import type { RotationAction } from '../parse'
-import { defineKit } from '../types'
+import type { SimContext } from '../types'
+import { defineKit, SPECIAL_NORMAL } from '../types'
 import type { NormalHit } from './common'
 import {
   GCSIM,
+  joined,
   normalString,
   particleMarker,
+  pausedBy,
+  pressFrames,
+  startDelays,
   templateJump,
-  withHitlag,
 } from './common'
+import { bikeChargeTiming, SPIN, spinLeft } from './mavuikaSpin'
 import type { MavHit, MavuikaState } from './mavuikaState'
 import {
   BIKE_FINISHER_HITLAG,
-  BIKE_SPIN,
   BURST_BUFF,
   BURST_BUFF_START,
   BURST_SPIRIT,
   burstState,
+  clock,
   consUpdate,
   consume,
   enterBike,
@@ -26,6 +31,7 @@ import {
   maxPoints,
   SKILL_RECAST_CD,
   settle,
+  spend,
   spiritMul,
 } from './mavuikaState'
 
@@ -116,48 +122,20 @@ const FLAMESTRIDER_MOVES: Partial<Record<RotationAction['kind'], string>> = {
   jump: 'Flamestrider Jump',
 }
 
-/** Native single-target bike collision and finisher timing (charge.go). */
-export function bikeChargeTiming(
-  target: { radius: number; distance: number },
-  skip: number
-) {
-  const { radius: r, distance: d } = target
-  if (d + r <= 1 || d - r >= 7) return undefined
-  const angleFrame = (degrees: number) => {
-    const angle = (degrees + 360) % 360
-    const quadrant = Math.floor(angle / 90)
-    const spin = 3 - quadrant
-    const lengths = [9, 7, 15, 14]
-    let accumulated = lengths.slice(0, spin).reduce((a, b) => a + b, 0)
-    if (accumulated > 0) accumulated--
-    return (
-      accumulated +
-      Math.round(lengths[spin] - ((angle - quadrant * 90) * lengths[spin]) / 90)
-    )
+/** How many of `count` presses start on the Flamestrider, before its Nightsoul runs out */
+function bikePresses(ctx: SimContext, state: MavuikaState, count: number) {
+  const s = { ...state }
+  const cons = ctx.constellation('Mavuika')
+  const first = ctx.normalSequence(bikeNormals.length, 0)
+  let start = clock(ctx)
+  for (let k = 0; k < count; k++) {
+    settle(s, start, cons)
+    if (k && !s.blessing) return k
+    const row = bikeNormals[(first + k) % bikeNormals.length]
+    spend(s, start + row.hitmarks[0], 1, cons)
+    start += pressFrames(row, ctx.normalAttackSpeed(k > 0)).framesInto.normal
   }
-  const theta =
-    (Math.acos(
-      Math.max(-1, Math.min(1, (16 + d * d - (3 + r) ** 2) / (8 * d)))
-    ) *
-      180) /
-    Math.PI
-  const start = angleFrame(90 + theta)
-  const end = angleFrame(90 - theta)
-  const covers = (frame: number) =>
-    r - d > 1 ||
-    (start <= end
-      ? frame >= start && frame <= end
-      : frame >= start || frame <= end)
-  let raw = 35
-  while (raw < 375 && !covers(raw % 45)) raw++
-  const phase = raw % 45
-  const delay = phase < 10 ? 10 - phase : phase >= 35 ? 55 - phase : 0
-  const hit = raw - skip
-  return {
-    hit,
-    final: hit + 1 + delay + 45,
-    normal: hit + 1 + delay + 74 + BIKE_FINISHER_HITLAG,
-  }
+  return count
 }
 
 export const kit = defineKit({
@@ -167,7 +145,7 @@ export const kit = defineKit({
   source: `${GCSIM}/mavuika`,
   nightsoul(ctx, state: MavuikaState) {
     const s = { ...state }
-    settle(s, ctx.now, ctx.constellation('Mavuika'))
+    settle(s, clock(ctx), ctx.constellation('Mavuika'))
     return {
       active: s.blessing,
       points: s.points,
@@ -185,7 +163,7 @@ export const kit = defineKit({
         MAX_SPIRIT,
         s.spirit + amount * spiritMul(ctx.constellation('Mavuika'))
       )
-      s.lastGain = ctx.now
+      s.lastGain = clock(ctx)
     }
   },
   meters: (_ctx, s: MavuikaState) => [
@@ -205,9 +183,9 @@ export const kit = defineKit({
     bike: false,
     burstStart: -1,
     burstEnd: -1,
-    burstToken: 0,
     burstStacks: 0,
     chargeToken: 0,
+    spinUntil: -1,
     ringSrc: -1,
     bikeSrc: -1,
     naIcd: -1,
@@ -217,11 +195,12 @@ export const kit = defineKit({
     c6BikeReady: Number.NEGATIVE_INFINITY,
     c6RefundReady: Number.NEGATIVE_INFINITY,
     a4Token: 0,
+    savedNormal: 0,
+    lag: 0,
     lastJump: false,
     cons: 0,
     skillReadyAt: 0,
     recastCdEnd: Number.NEGATIVE_INFINITY,
-    canChargeCancelDash: false,
   }),
   onStart(ctx, s: MavuikaState) {
     s.cons = ctx.constellation('Mavuika')
@@ -231,7 +210,7 @@ export const kit = defineKit({
     if (action.kind !== 'skill') return undefined
     if (!action.hold && now < state.skillReadyAt) {
       const s = { ...state }
-      settle(s, now, s.cons)
+      settle(s, now - s.lag, s.cons)
       if (s.blessing) return 'skillRecast'
     }
     return 'skill'
@@ -242,7 +221,7 @@ export const kit = defineKit({
   variant(ctx, state: MavuikaState, action) {
     const s = { ...state }
     const cons = ctx.constellation('Mavuika')
-    settle(s, ctx.now, cons)
+    settle(s, clock(ctx), cons)
     if (
       action.kind === 'skill' &&
       !action.hold &&
@@ -269,31 +248,55 @@ export const kit = defineKit({
   },
   staminaCost(ctx, state: MavuikaState, action) {
     const s = { ...state }
-    settle(s, ctx.now, ctx.constellation('Mavuika'))
+    settle(s, clock(ctx), ctx.constellation('Mavuika'))
     if (s.bike && s.blessing) return 0
     return action.kind === 'charged' ? 50 : undefined
   },
   act(ctx, s: MavuikaState, action, previous) {
     const cons = ctx.constellation('Mavuika')
     s.cons = cons
-    settle(s, ctx.now, cons)
+    settle(s, clock(ctx), cons)
     consUpdate(ctx, s)
     const flame = s.bike && s.blessing
     s.lastJump = action.kind === 'jump'
     // Any non-charged action exits ChargeAttackState and cancels an unreached finisher (gcsim OnRemoved).
-    const prevChargeCancelDash = s.canChargeCancelDash
+    const { spin } = s
     if (action.kind !== 'charged') {
       s.chargeToken++
-      s.canChargeCancelDash = false
+      s.spin = undefined
+      s.spinUntil = Math.min(s.spinUntil, clock(ctx))
     }
     switch (action.kind) {
       case 'normal': {
         const count = action.count ?? 1
-        if (flame) {
-          s.lastNormal = undefined
+        // (gcsim: a string begun on the Flamestrider goes on without it, at its 4th hit at most)
+        const onFoot = (c: SimContext, n: number) => {
+          if (s.savedNormal === ringNormals.length)
+            c.normalSequence(ringNormals.length, ringNormals.length - 1)
+          s.savedNormal = 0
           return normalString(
+            ringNormals,
+            n,
+            (i, d) =>
+              hitAt(c, s, d, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'normal',
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        }
+        const goesOn = flame ? 'dash' : 'normal'
+        if (previous?.kind !== goesOn || action.from) s.savedNormal = 0
+        if (flame) {
+          ctx.normalSequence(bikeNormals.length, s.savedNormal)
+          const presses = bikePresses(ctx, s, count)
+          const string = normalString(
             bikeNormals,
-            count,
+            presses,
             (i, d) => {
               hitAt(ctx, s, d, {
                 path: ['skill', `normal${i + 1}Dmg`],
@@ -309,25 +312,12 @@ export const kit = defineKit({
             },
             ctx
           )
+          s.savedNormal = ctx.normalSequence(bikeNormals.length, 0)
+          return joined(ctx, startDelays(string, 0, 0), count - presses, onFoot)
         }
-        s.lastNormal = Math.min(count, ringNormals.length) - 1
-        return normalString(
-          ringNormals,
-          count,
-          (i, d) =>
-            hitAt(ctx, s, d, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'normal',
-              label: `N${i + 1}`,
-            }),
-          ctx
-        )
+        return onFoot(ctx, count)
       }
       case 'charged': {
-        s.lastNormal = undefined
         if (flame) {
           const recastLeft = s.recastCdEnd - ctx.now
           const skipped = ['normal', 'charged', 'dash', 'burst'].includes(
@@ -341,29 +331,32 @@ export const kit = defineKit({
               : previous?.kind === 'plunge'
                 ? 13
                 : 0
-          const timing = bikeChargeTiming(ctx.target, skipped)
+          // (another Charged Attack goes on with a spin whose finisher hasn't landed: gcsim)
+          const on = previous?.kind === 'charged' ? spin : undefined
+          const count = action.spins ?? 1
+          const timing = bikeChargeTiming(ctx.target, {
+            at: on?.last ?? skipped,
+            spinning: !!on,
+            count,
+            final: action.final,
+            left: spinLeft(ctx, s),
+          })
           if (!timing)
             return {
               frames: 0,
               failed:
                 'Mavuika: the target is outside the Flamestrider spin hitbox.',
             }
+          const { hits, last, finisher, final, normal } = timing
           const token = ++s.chargeToken
-          // (held for `spins` revolutions, KQM's "C3F": a cyclic hit each, 45 frames apart as
-          // gcsim's bikeChargeAttackSpinFrames, the finisher after the last one)
-          const spins = Math.max(1, action.spins ?? 1)
-          const held = (spins - 1) * BIKE_SPIN
-          const final = timing.final + held
-          // gcsim cdcLockout: while actively spinning (not after a Finisher), CDC is locked out
-          // on raw frames 79..87 + 45k (e.g. C2D at raw 80 is locked out; CD at 35 and C3FD are not).
-          const rawCancel = timing.hit + held + skipped
-          s.canChargeCancelDash =
-            !!action.final ||
-            !(rawCancel >= 79 && (rawCancel - 79) % BIKE_SPIN <= 8)
-          // a Flamestrider charged attack drains 0.2 more per 6 frames
-          consume(ctx, s, (0.2 / 6) * Math.max(0, final - 45))
-          for (let spin = 0; spin < spins; spin++)
-            hitAt(ctx, s, timing.hit + spin * BIKE_SPIN, {
+          // "F" commits to the finisher, and so does running out of Nightsoul
+          const committed = !!action.final || hits.length < count
+          s.spin = committed
+            ? undefined
+            : { from: on?.from ?? ctx.now - skipped, last }
+          s.spinUntil = clock(ctx) + finisher
+          for (const hit of hits)
+            hitAt(ctx, s, hit, {
               path: ['skill', 'chargedCyclicDmg'],
               tag: 'charged',
               element: 'pyro',
@@ -375,6 +368,7 @@ export const kit = defineKit({
           ctx.at(final, (c) => {
             if (token !== s.chargeToken || c.onField !== 'Mavuika' || !s.bike)
               return
+            s.spin = undefined
             hitAt(c, s, 0, {
               path: ['skill', 'chargedFinalDmg'],
               tag: 'charged',
@@ -394,24 +388,33 @@ export const kit = defineKit({
               label: 'Flamestrider finisher hitlag',
             })
           })
-          // "F" commits to the finisher. A new charge shares the normal recovery;
-          // the other cancels can start as soon as the hitlag ends.
-          const recovery = timing.normal + held
-          const cancel = action.final
+          const cancel = committed
             ? final + BIKE_FINISHER_HITLAG
-            : timing.hit + held
+            : hits[count - 1]
           return {
-            frames: recovery,
+            frames: normal,
             framesInto: {
-              normal: recovery,
-              charged: action.final ? recovery : cancel,
+              normal,
+              charged: committed ? normal : cancel,
               skill: cancel,
               burst: cancel,
               dash: cancel,
               jump: cancel,
               swap: cancel,
-              wait: action.final ? final : cancel,
+              wait: committed ? final : cancel,
             },
+            // (a windup that isn't skipped starts as a Normal Attack: gcsim)
+            ...(!on &&
+              skipped < 15 && {
+                normalStarts: [
+                  {
+                    offset: 0,
+                    index: SPECIAL_NORMAL,
+                    length: 1,
+                    delays: [0, 0],
+                  },
+                ],
+              }),
           }
         }
         hitAt(ctx, s, 79, {
@@ -424,7 +427,8 @@ export const kit = defineKit({
         })
         // the hit pauses her 13 frames (0.15 s halt + the 3.6-frame defense halt); a following
         // wait starts at the hit (gcsim's CanQueueAfter)
-        return withHitlag(
+        return pausedBy(
+          ctx,
           {
             frames: 99,
             framesInto: {
@@ -440,7 +444,6 @@ export const kit = defineKit({
         )
       }
       case 'skill': {
-        s.lastNormal = undefined
         // Skill recast (gcsim skill[recast=1]): switches Ring <-> Flamestrider during Nightsoul's
         // Blessing while E is on its 15 s cooldown (60-frame recast CD, no hit or particles).
         if (
@@ -499,6 +502,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'none',
           nightsoul: true,
+          ...((flame || action.hold) && { blunt: true, poiseDamage: 75 }),
           label: flame ? 'The Named Moment (Flamestrider)' : 'The Named Moment',
         }
         if (flame) {
@@ -550,7 +554,6 @@ export const kit = defineKit({
         }
       }
       case 'burst': {
-        s.lastNormal = undefined
         if (s.spirit < BURST_SPIRIT)
           return {
             frames: 0,
@@ -558,23 +561,15 @@ export const kit = defineKit({
           }
         s.burstStacks = s.spirit
         s.spirit = 0
-        s.burstStart = ctx.now + BURST_BUFF_START
-        // (gcsim's Crucible status is a hitlag one: 7 s of her own clock, which her hitlag pauses,
-        // so its end is set when her clock gets there)
-        s.burstEnd = Number.MAX_SAFE_INTEGER
-        const crucible = ++s.burstToken
-        ctx.atCharacter('Mavuika', BURST_BUFF_START + BURST_BUFF, (c) => {
-          if (s.burstToken !== crucible) return
-          settle(s, c.now, c.constellation('Mavuika'))
-          s.burstEnd = Math.min(s.burstEnd, c.now)
-        })
+        s.burstStart = clock(ctx) + BURST_BUFF_START
+        s.burstEnd = s.burstStart + BURST_BUFF
         // A4 buffs the active party member for 20 seconds, independently of the
         // seven-second Crucible window that adds flat damage to Mavuika's attacks.
         // (states, so a burst within 20 s of the last one replaces its buff instead of overlapping)
         const a4 = ++s.a4Token
         const spirit = burstState(s.burstStacks)
         for (let second = 0; second <= 20; second++)
-          ctx.at(BURST_BUFF_START + second * 60, (c2) => {
+          ctx.atCharacter('Mavuika', BURST_BUFF_START + second * 60, (c2) => {
             if (s.a4Token !== a4) return
             const on = second < 20
             c2.state('Mavuika', ['Mavuika', 'a4Spirit'], on ? spirit : '')
@@ -588,6 +583,8 @@ export const kit = defineKit({
         ctx.at(87, (c2) => gainPoints(c2, s, 10))
         hitAt(ctx, s, 106, {
           path: ['burst', 'skillDmg'],
+          blunt: true,
+          poiseDamage: 150,
           tag: 'burst',
           element: 'pyro',
           applies: true,
@@ -610,7 +607,6 @@ export const kit = defineKit({
         }
       }
       case 'plunge': {
-        s.lastNormal = undefined
         if (flame && previous?.kind === 'jump') {
           // Flamestrider plunge (after its jump): the impact
           hitAt(ctx, s, 41, {
@@ -656,15 +652,17 @@ export const kit = defineKit({
         }
       }
       case 'dash': {
-        s.lastNormal = undefined
         if (flame) {
           // Flamestrider Sprint: a hit 6 frames in, and 10 Nightsoul points.
-          // Following a Flamestrider Charged Attack (outside CDC lockout), dashing into CA can
-          // early charge-cancel at frame 6 (gcsim dash[charge_cancel=1]).
-          const chargeCancel =
-            previous?.kind === 'charged' && prevChargeCancelDash
+          // After the spin's first hit or the finisher, the next Charged Attack cancels it at that
+          // hit (gcsim's dash[charge_cancel=1]). A dash after a later hit falls into the lockout
+          // 79 to 87 f into a turn (the second hit is at 76), and takes its ordinary 20 f.
+          const early =
+            previous?.kind === 'charged' && (!spin || spin.last <= SPIN)
           hitAt(ctx, s, 6, {
             path: ['skill', 'sprintDmg'],
+            blunt: true,
+            poiseDamage: 75,
             tag: 'other',
             element: 'pyro',
             applies: true,
@@ -672,11 +670,13 @@ export const kit = defineKit({
             nightsoul: true,
             label: 'Flamestrider Sprint',
           })
+          // (game files: the sprint keeps the Normal Attack combo it comes from; gcsim means to)
+          if (previous?.kind !== 'normal') s.savedNormal = 0
           consume(ctx, s, 10)
           return {
             frames: 24,
             framesInto: {
-              charged: chargeCancel ? 6 : 20,
+              charged: early ? 6 : 20,
               normal: 18,
               skill: 20,
               burst: 20,
@@ -689,7 +689,6 @@ export const kit = defineKit({
         return { frames: 22, framesInto: { jump: 3 } }
       }
       case 'jump':
-        s.lastNormal = undefined
         // Flamestrider jump (its plunge is available after it); Ring form: the Lady jump
         // (gcsim's bikeJumpFrames: 42, its low plunge at 16)
         if (flame) return { frames: 42, framesInto: { plunge: 16 } }
@@ -701,24 +700,28 @@ export const kit = defineKit({
   onHit(ctx, s: MavuikaState, hit) {
     const cons = ctx.constellation('Mavuika')
     s.cons = cons
-    settle(s, hit.t, cons)
+    settle(s, clock(ctx), cons)
     // Fighting Spirit: any member's normal attack hit gives 1.5 (0.1 s ICD)
     if (hit.tag === 'normal' && hit.t >= s.naIcd) {
       s.naIcd = hit.t + 6
       s.spirit = Math.min(MAX_SPIRIT, s.spirit + 1.5 * spiritMul(cons))
-      s.lastGain = hit.t
+      s.lastGain = clock(ctx)
     }
     consUpdate(ctx, s)
+  },
+  onHitlag(_ctx, s: MavuikaState, frames) {
+    s.lag += frames
   },
   onSwapOut(ctx, s: MavuikaState) {
     // a swap ends the burst's buff, cancels any pending CA finisher, and resets her last normal
     const cons = ctx.constellation('Mavuika')
     s.cons = cons
-    settle(s, ctx.now, cons)
-    s.lastNormal = undefined
+    settle(s, clock(ctx), cons)
+    s.savedNormal = 0
     s.chargeToken++
-    s.canChargeCancelDash = false
-    s.burstEnd = Math.min(s.burstEnd, ctx.now)
+    s.spin = undefined
+    s.spinUntil = Math.min(s.spinUntil, clock(ctx))
+    s.burstEnd = Math.min(s.burstEnd, clock(ctx))
     s.burstStart = Math.min(s.burstStart, s.burstEnd)
     // leaving the field on the Flamestrider turns it back into the Ring (gcsim's onExitField:
     // exitBike), which then follows the active member

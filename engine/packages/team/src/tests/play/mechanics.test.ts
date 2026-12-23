@@ -371,7 +371,8 @@ describe('native combat rules shared across character kits', () => {
       },
     }
     const sim = simulateRotation({
-      rotation: parse('Amber E', members),
+      // (Kaeya on the field: an off-field character takes no hitlag)
+      rotation: parse('Kaeya E', members),
       members,
       elements: { Amber: 'pyro', Kaeya: 'cryo' },
       constellations: {},
@@ -708,7 +709,7 @@ describe('native combat rules shared across character kits', () => {
     expect(sim.warnings).toContain('startup resource missing')
   })
 
-  it('uses Linnea’s native summon sequence and supports her third recast', () => {
+  it('summons Linnea’s Lumi with the counted rhythm, and crushes on the fourth E or the fifth', () => {
     const members: CharacterKey[] = ['Linnea']
     const run = (text: string) =>
       simulateRotation({
@@ -718,20 +719,71 @@ describe('native combat rules shared across character kits', () => {
         constellations: {},
         repeats: 1,
       })
-    const single = run('Linnea E W7')
+    const single = run('Linnea E W27')
     expect(single.notes).toEqual([])
+    const pounds = (sim: typeof single) =>
+      sim.hits.filter((h) => h.path[1] === 'pummelerDmg').map((h) => h.t)
+    // eleven double hits: the last is under way when her 25 s end
+    expect(pounds(single).slice(0, 4)).toEqual([110, 131, 253, 274])
+    expect(pounds(single)).toHaveLength(22)
+    expect(pounds(single).at(-1)).toBe(1561)
+
+    const crush = run('Linnea E E E E W27')
+    expect(crush.warnings).toEqual([])
+    expect(crush.actions.map((a) => a.start)).toEqual([0, 13, 29, 45])
     expect(
-      single.hits
-        .filter((h) => h.path[1] === 'pummelerDmg')
-        .slice(0, 4)
-        .map((h) => h.t)
-    ).toEqual([114, 126, 225, 237])
-    const recast = run('Linnea E E E E W3')
-    expect(recast.warnings).toEqual([])
-    expect(recast.hits.filter((h) => h.path[1] === 'crushDmg')).toHaveLength(1)
-    expect(recast.actions.slice(0, 4).map((a) => a.start)).toEqual([
-      0, 20, 30, 40,
+      crush.hits.filter((h) => h.path[1] === 'crushDmg').map((h) => h.t)
+    ).toEqual([107])
+    // then Standard Power Form's longer intervals
+    expect(pounds(crush)).toEqual([
+      242, 263, 564, 585, 886, 907, 1208, 1229, 1530, 1551,
     ])
+
+    // KQM's "5[E]" is the same combo: same hits, and what follows starts at the same time
+    for (const next of ['W27', 'D W9', 'J W9', 'Q W9', 'N1 W9', 'WK W9']) {
+      const four = run(`Linnea E E E E ${next}`)
+      const five = run(`Linnea E E E E E ${next}`)
+      expect(five.warnings).toEqual(four.warnings)
+      expect(five.notes).toEqual(four.notes)
+      expect(five.hits.map((h) => [h.t, h.label])).toEqual(
+        four.hits.map((h) => [h.t, h.label])
+      )
+      expect(five.actions.slice(5).map((a) => a.start)).toEqual(
+        four.actions.slice(4).map((a) => a.start)
+      )
+    }
+
+    // a rotation that is only her combo casts anew each time it loops
+    const looped = (text: string) =>
+      simulateRotation({
+        rotation: parse(text, members),
+        members,
+        elements: { Linnea: 'geo' },
+        constellations: {},
+        repeats: 3,
+      }).actions.map((a) => a.variant?.key)
+    expect(looped('Linnea E E E E')).toEqual([
+      undefined,
+      'feed',
+      'feed',
+      'crush',
+    ])
+    expect(looped('Linnea E E E E E')).toEqual([
+      undefined,
+      'feed',
+      'feed',
+      'crush',
+      'fifthTap',
+    ])
+
+    // three taps aren't enough: she stays in Super Power Form
+    const three = run('Linnea E E E W5')
+    expect(three.hits.some((h) => h.path[1] === 'crushDmg')).toBe(false)
+    expect(pounds(three)).toEqual([140, 161, 283, 304])
+
+    // the Burst replaces her, in the form she has
+    const after = pounds(run('Linnea E E E E Q W8'))
+    expect(after).toEqual([242, 338, 359, 660, 681])
   })
 
   it('executes Illuga’s C2 in the live timeline after every seventh consumed Song', () => {
@@ -773,17 +825,27 @@ describe('native combat rules shared across character kits', () => {
     ).toHaveLength(7)
   })
   it('uses native Mavuika spin collision, buffered startup, and wait cancellation', () => {
-    expect(bikeChargeTiming({ radius: 2, distance: 2.4 }, 15)).toEqual({
-      hit: 20,
-      final: 86,
-      normal: 118,
+    const near = { radius: 2, distance: 2.4 }
+    expect(bikeChargeTiming(near, { at: 15 })).toEqual({
+      hits: [19],
+      last: 34,
+      finisher: 40,
+      final: 85,
+      normal: 117,
     })
-    expect(bikeChargeTiming({ radius: 2, distance: 2.4 }, 0)).toEqual({
-      hit: 35,
-      final: 101,
-      normal: 133,
+    expect(bikeChargeTiming(near, { at: 0 })).toEqual({
+      hits: [34],
+      last: 34,
+      finisher: 55,
+      final: 100,
+      normal: 132,
     })
-    expect(bikeChargeTiming({ radius: 1, distance: 9 }, 15)).toBeUndefined()
+    expect(bikeChargeTiming(near, { at: 15, count: 3 })?.hits).toEqual([
+      19, 61, 103,
+    ])
+    expect(
+      bikeChargeTiming({ radius: 1, distance: 9 }, { at: 15 })
+    ).toBeUndefined()
     const members: CharacterKey[] = ['Mavuika']
     const sim = simulateRotation({
       rotation: parse('Mavuika E Q N3 CA W3', members),
@@ -793,15 +855,15 @@ describe('native combat rules shared across character kits', () => {
       repeats: 1,
     })
     const charge = sim.actions.find((a) => a.text === 'CA')!
-    expect(charge.frames).toBe(20)
+    expect(charge.frames).toBe(19)
     const cyclic = sim.hits.find(
       (h) => h.label === 'Flamestrider Charged Attack (Cyclic)'
     )!
     const final = sim.hits.find(
       (h) => h.label === 'Flamestrider Charged Attack (Final)'
     )!
-    expect(cyclic.t - charge.start).toBe(20)
-    expect(final.t - charge.start).toBe(86)
+    expect(cyclic.t - charge.start).toBe(19)
+    expect(final.t - charge.start).toBe(85)
     expect(
       sim.buffWindows.some(
         (w) => w.path[1] === 'a4TimeSinceBurst' && w.value === '19'

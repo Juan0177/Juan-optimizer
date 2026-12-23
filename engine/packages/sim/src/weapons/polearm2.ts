@@ -165,10 +165,7 @@ export const polearm2: WeaponModule[] = [
           const k = hit.characterKey
           const [kind, reaction = ''] = hit.path
           const reacted =
-            (kind === '_reaction' && !NOT_REACTIONS.includes(reaction)) ||
-            // (Hyperbloom and Burgeon have no mark: their damage)
-            (kind === 'reaction' &&
-              (reaction === 'hyperbloom' || reaction === 'burgeon'))
+            kind === '_reaction' && !NOT_REACTIONS.includes(reaction)
           if (!reacted || hit.onField !== k || !holds(k)) return
           ctx.buff(k, path, 'on', 1, 600, { recipient: k, hitlag: 'recipient' })
         },

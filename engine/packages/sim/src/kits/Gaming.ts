@@ -157,7 +157,7 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'skill', frames: SKILL_CD, delay: SKILL_DELAY },
           frames: 64,
-          framesInto: { plunge: 23, jump: 63, swap: 63 },
+          framesInto: { plunge: 23, jump: 63, swap: 63, walk: 62 },
         }
       case 'burst': {
         ctx.hit(60, {
@@ -178,7 +178,7 @@ export const kit = defineKit({
         return {
           cooldown: { key: 'burst', frames: 900 },
           frames: 77,
-          framesInto: { normal: 63, skill: 63, dash: 66, jump: 65 },
+          framesInto: { normal: 63, skill: 63, dash: 66, jump: 65, walk: 63 },
         }
       }
       case 'plunge': {
@@ -222,6 +222,7 @@ export const kit = defineKit({
               burst: 52,
               dash: 32,
               swap: 69,
+              walk: 74,
             },
           }
         }

@@ -3,6 +3,7 @@ import { betaKits, partyHasAccord } from '../enlightened'
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  enemyHitlag,
   GCSIM,
   type NormalHit,
   normalString,
@@ -56,12 +57,12 @@ const zhongliNormals: NormalHit[] = [
     toAbil: 16,
     frames: 34,
   },
-  // (the last hit's cancels into skill, burst, dash and jump are at 5 frames; swap at 4)
   {
     hitmarks: [11, 18, 23, 29],
     toNormal: 27,
     toCharged: 31,
     toAbil: 5,
+    into: { swap: 4 },
     frames: 31,
   },
   {
@@ -295,15 +296,7 @@ export const kit = defineKit({
           icdGroup: 'PoleExtraAttack',
           label: 'Charged Attack',
         })
-        // (deployable: the enemy alone takes its hitlag)
-        ctx.hit(4, {
-          path: ['_marker', 'hitlag'],
-          tag: 'other',
-          element: 'physical',
-          animationPause: 0,
-          enemyAnimationPause: 8,
-          label: 'Charged Attack enemy hitlag',
-        })
+        enemyHitlag(ctx, 4, 8)
         return {
           frames: 47,
           framesInto: { skill: 33, burst: 33, dash: 4, jump: 4, swap: 31 },
@@ -353,7 +346,9 @@ export const kit = defineKit({
       case 'burst':
         // Enlightened C4: his Max HP +50% for 15 s after the Burst
         if (betaKits && c >= 4)
-          ctx.buff('Zhongli', ['Zhongli', 'c4AfterBurst'], 'on', 0, 900)
+          ctx.buff('Zhongli', ['Zhongli', 'c4AfterBurst'], 'on', 0, 900, {
+            hitlag: 'recipient',
+          })
         // Planet Befall: Geo DMG at 101 frames (Durability 100); C2: a Jade Shield "when it
         // descends" (game files; kqmsim grants it at the cast)
         ctx.hit(101, {

@@ -148,13 +148,7 @@ describe('procs of weapons/claymore1.ts', () => {
               // a teammate starts Burning (+3), again within 2 s (none), then Burgeon (+3)
               reaction(100, 'burning', 'Emilie'),
               reaction(150, 'burning', 'Emilie'),
-              {
-                at: 300,
-                tag: 'other',
-                path: ['reaction', 'burgeon'],
-                element: 'dendro',
-                characterKey: 'Emilie',
-              },
+              reaction(300, 'burgeon', 'Emilie'),
               { at: 310, tag: 'skill', label: 'probe' },
             ],
           },
@@ -389,12 +383,7 @@ describe('procs of weapons/claymore1.ts', () => {
                 reaction(600, 'overloaded'),
                 reaction(1500, 'moondrift'), // not a reaction
                 reaction(1600, 'overloaded', 'Bennett'), // a teammate's
-                {
-                  at: 2000,
-                  tag: 'other',
-                  path: ['reaction', 'hyperbloom'],
-                  element: 'dendro',
-                },
+                reaction(2000, 'hyperbloom'),
               ],
             },
           }),
@@ -524,15 +513,6 @@ describe('procs of weapons/claymore2.ts', () => {
       tag: 'other',
       ...extra,
     })
-  /** A reaction event as the simulation makes it: a mark, or (Hyperbloom, Burgeon) its damage */
-  const reactionEvent = (reaction: string, extra: Partial<Hit> = {}): Hit =>
-    reaction === 'burgeon' || reaction === 'hyperbloom'
-      ? normal(reaction, {
-          path: ['reaction', reaction],
-          tag: 'other',
-          ...extra,
-        })
-      : mark(reaction, extra)
   const probe = (ctx: SimContext, times: number[]) => {
     for (const t of times)
       ctx.hit(t, normal(`${t}`, { path: ['burst', 'probe'], tag: 'burst' }))
@@ -914,10 +894,7 @@ describe('procs of weapons/claymore2.ts', () => {
         for (const t of [10, 100])
           ctx.hit(
             t,
-            reactionEvent(reaction, {
-              characterKey: 'Bennett',
-              element: 'pyro',
-            })
+            mark(reaction, { characterKey: 'Bennett', element: 'pyro' })
           )
         ctx.hit(
           200,
@@ -976,7 +953,7 @@ describe('procs of weapons/claymore2.ts', () => {
     it.each([
       'hyperbloom',
       'burgeon',
-    ])('counts the wielder’s own %s (its damage, no mark) but not a reaction’s own damage', (reaction) => {
+    ])('counts the wielder’s own %s but not a reaction’s own damage', (reaction) => {
       const sim = run('MailedFlower', (ctx) => {
         ctx.hit(
           0,
@@ -985,7 +962,7 @@ describe('procs of weapons/claymore2.ts', () => {
             tag: 'other',
           })
         )
-        ctx.hit(10, reactionEvent(reaction))
+        ctx.hit(10, mark(reaction))
         probe(ctx, [1, 11, 489, 490])
       })
       expect(states(sim, [1, 11, 489, 490], 'MailedFlower', 'passive')).toEqual(

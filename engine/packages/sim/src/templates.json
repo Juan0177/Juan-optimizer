@@ -2144,7 +2144,7 @@
       "members": ["Razor", "Chevreuse", "Durin", "Nicole"],
       "text": "Chevreuse Q hE hE -> Durin E E Q -> Nicole E Q -> Razor E D N1 Q N1 E D 2[N3 D] N3 E D 2[N3 D] N2 E D -> Chevreuse",
       "opener": "Razor E D -> Chevreuse Q hE hE -> Durin E E Q -> Nicole E Q -> Razor E D N1 Q N1 E D 2[N3 D] N3 E D 2[N3 D] N2 E D",
-      "seconds": 23,
+      "seconds": 25.4,
       "source": {
         "name": "KQM sim database",
         "url": "https://db.kqm.gg/KCKW6LmfDCkz"

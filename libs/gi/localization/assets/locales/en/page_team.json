@@ -473,6 +473,7 @@
         "find": "Finding builds",
         "improve": "Improving builds",
         "swap": "Swapping gear",
+        "rank": "Ranking gear",
         "check": "Final check"
       },
       "soFar": "DPS so far",
@@ -488,6 +489,8 @@
       "resetSetupTip": "Undo the changes made since this window opened",
       "how": "Each member is optimized in turn for the whole rotation’s damage, the others fixed, the biggest damage dealer first. Rounds repeat until no build changes; then members trade pieces and weapons where the team gains.",
       "weapon": "weapon {{weapon}}/{{weapons}}",
+      "artifacts": "artifacts {{done}}/{{total}}",
+      "ranking": "ranking {{done}}/{{total}}",
       "setRulesUnmet": "No team build fits the allowed sets of",
       "setRulesUnmetWhy": "Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.",
       "toOptimize": "{{count}} of {{total}} to optimize",
@@ -697,6 +700,10 @@
       "erNote": "Out-of-combat stats: no conditional effects or teammates. The ER in the table is the rotation's."
     },
     "kqm": {
+      "progress": {
+        "builds": "{{n}} builds",
+        "tried": "{{n}} builds tried"
+      },
       "tab": "KQM Theorycrafting",
       "shortTab": "KQM",
       "generateShort": "Generate builds",
@@ -1100,18 +1107,6 @@
       "stallSwap": "swap to",
       "consLabel": "{{character}} constellation",
       "consStandard": "KQM standard",
-      "progress": {
-        "start": "Building the team",
-        "ranking": "Ranking sets and weapons",
-        "artifacts": "searching artifacts",
-        "weapons": "trying weapons",
-        "improving": "Improving",
-        "round": "Round {{round}}",
-        "tried": "{{count}} builds tried",
-        "builds": "{{n}} builds",
-        "tried_one": "{{count}} build tried",
-        "tried_other": "{{count}} builds tried"
-      },
       "threads": "Threads",
       "threadsTip": "Background threads that build the team’s formulas during a run. More finish sooner; each uses about 200 MB of memory while a run lasts. Auto picks from this device’s memory and cores.",
       "threadsAuto": "Auto ({{n}})",

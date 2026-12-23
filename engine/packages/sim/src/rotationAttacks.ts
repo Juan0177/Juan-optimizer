@@ -1,28 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { extendHitlagEnd, windowReader } from './buffWindows'
+import { extendHitlagEnd, sameRef, windowReader } from './buffWindows'
 import { GEAR_KEYS } from './gearEffects'
+import { isTakenLive, liveSnapshotRefs } from './liveSnapshots'
 import { ownerSnapshots } from './ownerSnapshots'
 import type { SimulationResult } from './simulationTypes'
 import type { SimBuffOwner, SimBuffWindow, SimHit } from './types'
-
-/**
- * States a snapshotted attack takes at its hit, by the stat they give: the enemy's aura (Cryo
- * Resonance's and Blizzard Strayer's CRIT Rate, Lavawalker's and Thundersoother's DMG Bonus),
- * Furina's Fanfare, and kqmsim's attack modifiers (Yelan's A4, Mona's Omen and its C4)
- */
-const LIVE_SNAPSHOT_STATES: Partial<Record<string, readonly string[]>> = {
-  critRate_: ['resonance.ShatteringIce', 'BlizzardStrayer.state', 'Mona.Omen'],
-  critDMG_: ['Mona.Omen'],
-  all_dmg_: [
-    'Lavawalker.state',
-    'Thundersoother.state',
-    'Furina.burstFanfare',
-    'Yelan.a4Stacks',
-    'Mona.Omen',
-  ],
-}
 
 /**
  * The last of the kept rotations alone (what a timeline shows), from a run that kept several:
@@ -138,11 +122,6 @@ export const REACTION_NAMES: Record<string, string> = {
   aggravate: 'Aggravate',
   spread: 'Spread',
 }
-
-export const sameRef = (
-  a: { owner: string; path: string[] },
-  b: { owner: string; path: string[] }
-) => a.owner === b.owner && a.path.join('.') === b.path.join('.')
 
 /** A buff's key: its owner and path (`sameRef` as one string) */
 export const refKey = (a: { owner: string; path: string[] }) =>
@@ -580,12 +559,6 @@ export function rotationAttacks(
     // (the hit's own snapshotted states stand at both times)
     const own = new Set(hit.states?.map(refKey))
     if (then.every((v, i) => v === states[i] || own.has(keys[i]))) return hit
-    const move =
-      hit.tag === 'plunge'
-        ? 'plunging'
-        : (['normal', 'charged', 'skill', 'burst'] as const).find(
-            (m) => m === hit.tag
-          )
     const stats = [
       'atk',
       'hp',
@@ -595,19 +568,27 @@ export function rotationAttacks(
       'critDMG_',
       'all_dmg_',
       `${hit.element}_dmg_`,
-      ...(move ? [`${move}_dmg_`] : []),
-    ] as InputPremodKey[]
+    ].filter(
+      (stat) => !isTakenLive(stat as InputPremodKey, hit.reaction)
+    ) as InputPremodKey[]
     // (the hit's own states hold at the snapshot too, unless it snapshotted another value)
-    const taken = snapshotStates && {
-      states: hit.states?.length
-        ? [
-            ...snapshotStates,
-            ...hit.states.filter(
-              (x) => !snapshotStates!.some((y) => sameRef(x, y))
-            ),
-          ]
-        : snapshotStates,
-    }
+    const taken = snapshotStates
+      ? {
+          states: hit.states?.length
+            ? [
+                ...snapshotStates,
+                ...hit.states.filter(
+                  (x) => !snapshotStates!.some((y) => sameRef(x, y))
+                ),
+              ]
+            : snapshotStates,
+        }
+      : own.size && {
+          states: refs.map((ref, i) => ({
+            ...ref,
+            value: own.has(keys[i]) ? states[i] : then[i],
+          })),
+        }
     const out: SimHit = {
       ...hit,
       statSnapshots: [
@@ -627,7 +608,7 @@ export function rotationAttacks(
             path: ['total', stat],
             t: hit.snapshotT!,
             onField,
-            ...taken,
+            ...(taken || {}),
           })),
       ],
     }
@@ -638,10 +619,22 @@ export function rotationAttacks(
     )
     return out
   }
+  /** Without a kit's snapshots of what counts as the attack hits */
+  const withoutLive = (hit: SimHit): SimHit => {
+    const kept = hit.statSnapshots?.filter(
+      (s) =>
+        !isTakenLive(s.stat, hit.reaction) ||
+        !['total', 'premod'].includes(s.path[0]) ||
+        (s.characterKey && s.characterKey !== hit.characterKey)
+    )
+    return kept?.length === hit.statSnapshots?.length
+      ? hit
+      : { ...hit, statSnapshots: kept?.length ? kept : undefined }
+  }
   sim.hits.forEach((h, index) => {
     if (h.path[0].startsWith('_') || (h.damage === false && !noDamage)) return
     const states = stateAt(h, index)
-    const cast = withCastSnapshot(h, states, index)
+    const cast = withCastSnapshot(withoutLive(h), states, index)
     const given = givenSnapshots(h, states)
     const hit = given.snapshots.length
       ? {
@@ -660,21 +653,7 @@ export function rotationAttacks(
     // ranking, so a static split of average damage cannot represent the native expectation)
     add(hit, states, w, h)
   })
-  const liveAt = new Map<string, number[]>()
-  /** The buffs a snapshotted stat takes at the hit (`LIVE_SNAPSHOT_STATES`) */
-  const liveRefs = (stat: string) => {
-    let at = liveAt.get(stat)
-    if (!at) {
-      const names = LIVE_SNAPSHOT_STATES[stat]
-      at = names
-        ? refs.flatMap((ref, i) =>
-            names.includes(ref.path.join('.')) ? i : []
-          )
-        : []
-      liveAt.set(stat, at)
-    }
-    return at
-  }
+  const liveRefs = liveSnapshotRefs(refs)
   const out: Partial<Record<CharacterKey, TeamOptAttack[]>> = {}
   for (const {
     hit,
@@ -723,9 +702,15 @@ export function rotationAttacks(
                   snapshot.characterKey === hit.characterKey)
                   ? liveRefs(snapshot.stat)
                   : []
+              let onField = snapshot.onField
               if (live.length) {
                 const mixed = [...values]
-                for (const i of live) mixed[i] = states[i]
+                for (const { index, activeOnly } of live) {
+                  mixed[index] = states[index]
+                  // (the sheet gives it to the active member: who that is as the attack hits)
+                  if (activeOnly && states[index] && hit.onField)
+                    onField = hit.onField
+                }
                 values = mixed
               }
               return {
@@ -739,7 +724,7 @@ export function rotationAttacks(
                 ...(snapshot.buff ? { buff: snapshot.buff } : {}),
                 stat: snapshot.stat,
                 path: snapshot.path,
-                onField: snapshot.onField,
+                onField,
                 states: capturedStates(values),
               }
             }),
