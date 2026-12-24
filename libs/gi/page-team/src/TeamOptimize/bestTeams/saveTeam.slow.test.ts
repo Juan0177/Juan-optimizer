@@ -5,7 +5,7 @@ import {
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import { initTeamOpt, TEAM_OPT_MAX_ATTACKS } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { expect, it } from 'vitest'
 import { applySavedRotationAsync } from '../rotationReplay'
@@ -66,6 +66,13 @@ async function searchAndSave(
     kqm,
     ...names,
   })
+  // (it says so when Team optimize drops attacks of theirs, and only then)
+  const { attacks } = database.teams.get(teamId)!.teamOpt!
+  expect
+    .soft(row.overCap)
+    .toEqual(
+      row.members.filter((k) => attacks[k]!.length >= TEAM_OPT_MAX_ATTACKS)
+    )
   const ratio = shown(database, teamId) / row.dps
   // (played again, as its page does when something changed)
   await applySavedRotationAsync(database, teamId, { kqm: false, ...names })

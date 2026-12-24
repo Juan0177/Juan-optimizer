@@ -64,7 +64,7 @@ export function BestTeamsButton({
         disabled={disabled}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        sx={{ minHeight: 34, flexShrink: 0 }}
+        sx={{ minHeight: props.kqm ? 34 : 30, flexShrink: 0 }}
       >
         {t('bestTeams.title', 'Find the best teams')}
       </Button>

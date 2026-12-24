@@ -23,6 +23,7 @@ import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import type { CandidateTeam } from './candidateTeam'
 import { standardRolls } from './rollChoice'
 import type { ChosenRotation } from './rotationFor'
+import { storedAttacks } from './storedAttacks'
 
 export type RowSource =
   /**
@@ -203,7 +204,10 @@ export function rowOf(
     ),
     erShort: row.members.filter((k) => result.after.unmet[k]?.length),
     overCap: row.members.filter(
-      (k) => (result.played?.attacks[k]?.length ?? 0) > TEAM_OPT_MAX_ATTACKS
+      (k) =>
+        // (counted only past it: the count is never more than the run's own)
+        (result.played?.attacks[k]?.length ?? 0) > TEAM_OPT_MAX_ATTACKS &&
+        storedAttacks(result, k) > TEAM_OPT_MAX_ATTACKS
     ),
     standard,
     result,

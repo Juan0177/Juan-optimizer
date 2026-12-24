@@ -409,4 +409,34 @@ describe('findBestTeams', () => {
     expect(over(A)).toEqual(['Zhongli'])
     expect(over(C)).toEqual([])
   })
+
+  it('counts once the attacks that differ only by gear the run tried and nobody has', async () => {
+    const states = (n: number, item: string) =>
+      Array.from({ length: n }, (_, i) => ({
+        path: ['burst', 'dmg'],
+        hits: 1,
+        hitMode: 'avgHit' as const,
+        states: [
+          { owner: 'Zhongli' as const, path: [item, 'stack'], value: `${i}` },
+        ],
+        limits: [
+          { owner: 'Zhongli' as const, path: [item, 'on'], hits: i % 2 },
+        ],
+      }))
+    const run = mocked(async (a) => {
+      const result = resultOf(a, 100)
+      const build = result.builds.Zhongli
+      if (build)
+        result.played!.attacks.Zhongli = states(
+          TEAM_OPT_MAX_ATTACKS + 1,
+          companions(a) === A ? build.weapon.key : 'SongOfStillness'
+        )
+      return result
+    })
+    const { rows } = await findBestTeams({ ...args, run })
+    const over = (team: string) =>
+      rows.find((r) => companionsOf(r.members) === team)!.overCap
+    expect(over(A)).toEqual(['Zhongli'])
+    expect(rows.flatMap((r) => r.overCap)).toEqual(['Zhongli'])
+  })
 })

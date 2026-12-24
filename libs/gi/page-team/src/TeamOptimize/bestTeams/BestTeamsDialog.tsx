@@ -90,8 +90,12 @@ function OpenDialog({
     if (!running) return undefined
     stopButton.current?.focus()
     return () => {
+      // (on Stop's going the page or the dialog around it takes the focus)
+      const { activeElement } = document
       const lost =
-        !document.activeElement || document.activeElement === document.body
+        !activeElement ||
+        (activeElement !== searchButton.current &&
+          activeElement.contains(searchButton.current))
       if (lost)
         (results.current ?? searchButton.current)?.focus({
           preventScroll: true,

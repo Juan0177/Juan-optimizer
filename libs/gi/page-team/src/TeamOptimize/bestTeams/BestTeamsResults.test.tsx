@@ -437,6 +437,26 @@ describe('while it runs', () => {
     expect(screen.queryByText('The search failed. Try again.')).toBeNull()
   })
 
+  it('after Stop too, though the dialog takes the focus of the button switched off', async () => {
+    await open()
+    const held = heldSearch()
+    fireEvent.click(button('Search'))
+    await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
+    await waitFor(() => expect(document.activeElement).toBe(button('Stop')))
+    fireEvent.click(button('Stop'))
+    // (as the browser and MUI's focus trap do while the last run ends)
+    const trap = screen
+      .getByRole('dialog')
+      .closest<HTMLElement>('[tabindex="-1"]')!
+    act(() => trap.focus())
+    expect(document.activeElement).toBe(trap)
+    await held.end(outcome())
+    expect(
+      within(document.activeElement as HTMLElement).queryByText('Top 3')
+    ).toBeTruthy()
+    expect(document.activeElement!.contains(button('Search'))).toBe(false)
+  })
+
   it('after a failure the focus is on Search, after a result on the results', async () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {})
     findBestTeams.mockRejectedValueOnce(new Error('broken'))
