@@ -24,6 +24,10 @@ const TOTALS = allSubstatKeys.length * TRIES
 const DEFICITS = TOTALS + TRIES
 const FIXED = DEFICITS + TRIES
 const PAGES = 4
+const NUMBERS_A_PAGE = 8192
+/** After what the tries use: a problem's stats and then its values (`wasmValues`) */
+const PLAIN = PAGES * NUMBERS_A_PAGE
+const PLAIN_PAGES = 1
 
 const NOTHING = {
   add: 0,
@@ -38,6 +42,73 @@ const fold: Record<Many, (a: number, b: number) => number> = {
   mul: (a, b) => a * b,
   min: Math.min,
   max: Math.max,
+}
+
+/** A place in the memory (after the address on the stack: 0, or a try's) */
+const address = (code: WasmCode, place: number, align: number) => {
+  code.byte(align)
+  code.unsigned(place * 8)
+}
+/** The number at a place */
+const load = (code: WasmCode, place: number) => {
+  code.byte(0x41) // i32.const 0
+  code.byte(0)
+  code.byte(0x2b) // f64.load
+  address(code, place, 3)
+}
+
+/** Any instruction but a read or one of `Many`, with its operands' values */
+function calculate(
+  code: WasmCode,
+  m: WasmMath,
+  op: string,
+  args: Int32Array,
+  start: number,
+  value: (id: number) => void
+) {
+  const x = args[start]
+  switch (op) {
+    case 'threshold':
+      value(args[start + 2])
+      value(args[start + 3])
+      value(x)
+      value(args[start + 1])
+      m.choose(code)
+      break
+    case 'sum_frac':
+      value(x)
+      value(x)
+      value(args[start + 1])
+      m.add(code)
+      m.div(code)
+      break
+    case 'res':
+      // x < 0 ? 1 - x/2 : x >= .75 ? 1/(4*x + 1) : 1 - x
+      m.constant(code, 1)
+      value(x)
+      m.constant(code, 0.5)
+      m.mul(code)
+      m.sub(code)
+      m.constant(code, 1)
+      value(x)
+      m.constant(code, 4)
+      m.mul(code)
+      m.constant(code, 1)
+      m.add(code)
+      m.div(code)
+      m.constant(code, 1)
+      value(x)
+      m.sub(code)
+      value(x)
+      m.constant(code, 0.75)
+      m.choose(code)
+      value(x)
+      m.constant(code, 0)
+      m.chooseLess(code)
+      break
+    default:
+      throw new Error(`Unknown operation ${op}`)
+  }
 }
 
 function compile(
@@ -74,10 +145,6 @@ function compile(
 
   const fixed = new WasmCode()
   const own = new WasmCode()
-  const address = (code: WasmCode, place: number, align: number) => {
-    code.byte(align)
-    code.unsigned(place * 8)
-  }
   /** What `f` keeps for `s`: by what it is */
   const kept = new Map<string, number>()
   const keep = (key: string, value: () => void) => {
@@ -123,59 +190,6 @@ function compile(
     else constantOf('add', [id])
   }
 
-  /** Any instruction but a read, with its operands' values */
-  function calculate(
-    code: WasmCode,
-    m: WasmMath,
-    op: string,
-    start: number,
-    value: (id: number) => void
-  ) {
-    const x = args[start]
-    switch (op) {
-      case 'threshold':
-        value(args[start + 2])
-        value(args[start + 3])
-        value(x)
-        value(args[start + 1])
-        m.choose(code)
-        break
-      case 'sum_frac':
-        value(x)
-        value(x)
-        value(args[start + 1])
-        m.add(code)
-        m.div(code)
-        break
-      case 'res':
-        // x < 0 ? 1 - x/2 : x >= .75 ? 1/(4*x + 1) : 1 - x
-        m.constant(code, 1)
-        value(x)
-        m.constant(code, 0.5)
-        m.mul(code)
-        m.sub(code)
-        m.constant(code, 1)
-        value(x)
-        m.constant(code, 4)
-        m.mul(code)
-        m.constant(code, 1)
-        m.add(code)
-        m.div(code)
-        m.constant(code, 1)
-        value(x)
-        m.sub(code)
-        value(x)
-        m.constant(code, 0.75)
-        m.choose(code)
-        value(x)
-        m.constant(code, 0)
-        m.chooseLess(code)
-        break
-      default:
-        throw new Error(`Unknown operation ${op}`)
-    }
-  }
-
   own.byte(0x03) // loop
   own.byte(0x40)
   for (let i = 0; i < count; i++) {
@@ -194,15 +208,10 @@ function compile(
           own.byte(0x2b)
           address(own, rows[column] * TRIES, 3)
         }
-      } else {
-        fixed.byte(0x41)
-        fixed.byte(0)
-        fixed.byte(0x2b)
-        address(fixed, places[column], 3)
-      }
+      } else load(fixed, places[column])
     } else if (!isMany(op)) {
-      if (changes[i]) calculate(own, math, op, start, ownValue)
-      else calculate(fixed, oneAtATime, op, start, fixedValue)
+      if (changes[i]) calculate(own, math, op, args, start, ownValue)
+      else calculate(fixed, oneAtATime, op, args, start, fixedValue)
     } else if (changes[i]) {
       const stays: number[] = []
       let first = true
@@ -332,6 +341,65 @@ function compile(
   return new WebAssembly.Module(module.written())
 }
 
+/** Every formula's value from the stats (`PLAIN`), written after them */
+function compileValues({
+  ops,
+  starts,
+  args,
+  constants,
+  outputs,
+  columns,
+}: KqmFormulaIR) {
+  if (columns.length + outputs.length > PLAIN_PAGES * NUMBERS_A_PAGE)
+    return undefined
+  const code = new WasmCode()
+  const value = (id: number) =>
+    id < 0 ? oneAtATime.constant(code, constants[~id]) : getLocal(code, id)
+  for (let i = 0; i < ops.length; i++) {
+    const op = operations[ops[i]]
+    const start = starts[i]
+    const end = starts[i + 1]
+    if (op === 'read') load(code, PLAIN + args[start])
+    else if (!isMany(op)) calculate(code, oneAtATime, op, args, start, value)
+    else if (start === end) oneAtATime.constant(code, NOTHING[op])
+    else
+      for (let j = start; j < end; j++) {
+        value(args[j])
+        if (j > start) oneAtATime[op](code)
+      }
+    setLocal(code, i)
+  }
+  outputs.forEach((id, i) => {
+    code.byte(0x41)
+    code.byte(0)
+    value(id)
+    code.byte(0x39)
+    address(code, PLAIN + columns.length + i, 3)
+  })
+  code.byte(0x0b)
+
+  const body = new WasmCode()
+  body.byte(1)
+  body.unsigned(ops.length)
+  body.byte(oneAtATime.type)
+  body.append(code)
+  const bodies = new WasmCode()
+  bodies.byte(1)
+  bodies.unsigned(body.length)
+  bodies.append(body)
+  const module = new WasmCode()
+  // v: () -> (), over the memory e.m
+  module.append(
+    new Uint8Array([
+      0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 0x60, 0, 0, 2, 8, 1, 1, 101, 1, 109,
+      2, 0, 1, 3, 2, 1, 0, 7, 5, 1, 1, 118, 0, 0, 10,
+    ])
+  )
+  module.unsigned(bodies.length)
+  module.append(bodies)
+  return new WebAssembly.Module(module.written())
+}
+
 // One memory per thread for every problem's scorer: a Chrome tab keeps only ~125 Wasm memories
 // alive across the page and its workers, and a run compiles hundreds of problems.
 let shared:
@@ -340,19 +408,21 @@ let shared:
       values: Float64Array
       totals: Float64Array
       deficits: Float64Array
+      plain: Float64Array
       /** The problem whose fixed part it holds */
       holds?: object
     }
   | undefined
 function sharedMemory() {
   if (!shared) {
-    const memory = new WebAssembly.Memory({ initial: PAGES })
-    const values = new Float64Array(memory.buffer)
+    const memory = new WebAssembly.Memory({ initial: PAGES + PLAIN_PAGES })
+    const values = new Float64Array(memory.buffer, 0, PLAIN)
     shared = {
       memory,
       values,
       totals: values.subarray(TOTALS, TOTALS + TRIES),
       deficits: values.subarray(DEFICITS, DEFICITS + TRIES),
+      plain: new Float64Array(memory.buffer).subarray(PLAIN),
     }
   }
   return shared
@@ -409,6 +479,34 @@ export function wasmTries(
     }
   } catch {
     // Browser policy and synchronous compilation limits vary by worker and module size.
+    return undefined
+  }
+}
+
+/**
+ * Every formula's value, for stats in `columns` order, by WebAssembly (undefined: this browser
+ * cannot): the same array each time
+ */
+export function wasmValues(
+  graph: KqmFormulaIR
+): ((stats: Float64Array) => Float64Array) | undefined {
+  if (typeof WebAssembly === 'undefined') return undefined
+  try {
+    const { memory, plain } = sharedMemory()
+    const module = compileValues(graph)
+    if (!module) return undefined
+    const { v: calculateAll } = new WebAssembly.Instance(module, {
+      e: { m: memory },
+    }).exports as { v: () => void }
+    const count = graph.columns.length
+    const values = new Float64Array(graph.outputs.length)
+    return (stats) => {
+      for (let i = 0; i < count; i++) plain[i] = stats[i]
+      calculateAll()
+      for (let i = 0; i < values.length; i++) values[i] = plain[count + i]
+      return values
+    }
+  } catch {
     return undefined
   }
 }

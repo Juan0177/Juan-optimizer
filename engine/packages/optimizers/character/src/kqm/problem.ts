@@ -8,7 +8,7 @@ import type { KqmStandard } from './standards.js'
 import { kqmStandardOf } from './standards.js'
 import type { KqmTries } from './tries.js'
 import { TRIES, triesOf } from './tries.js'
-import { wasmTries } from './wasmScore.js'
+import { wasmTries, wasmValues } from './wasmScore.js'
 
 /** A compiled problem as it is sent to a worker */
 export interface KqmProblemSpec {
@@ -29,7 +29,8 @@ export interface KqmProblem {
   /** Team damage, and each requirement's value */
   run: (values: Record<string, number>) => { total: number; cons: number[] }
   /**
-   * Every formula's value (the damage terms, then the requirements) for stats in `columns` order
+   * Every formula's value (the damage terms, then the requirements) for stats in `columns` order:
+   * the same array each time
    */
   valuesAt: (stats: Float64Array) => Float64Array
   /** The requirements' values alone */
@@ -150,6 +151,22 @@ function javascriptFormulas(
   return { valuesAt: (stats) => compute(stats, out), dag }
 }
 
+/** Values asked for before they are worth compiling: a KQM problem's are asked for once or twice */
+const STEPPED = 32
+
+/** A graph's values, compiled once they are asked for again and again (`compiled`: as JavaScript) */
+function valuesOfGraph(
+  graph: KqmFormulaIR,
+  compiled: () => KqmProblem['valuesAt']
+): KqmProblem['valuesAt'] {
+  let left = STEPPED
+  let values = graphValues(graph)
+  return (stats) => {
+    if (left && !--left) values = wasmValues(graph) ?? compiled()
+    return values(stats)
+  }
+}
+
 /** `inParts` controls the JS evaluator. Use 'auto' for repeated worker searches. */
 export function kqmProblem(
   spec: Omit<KqmProblemSpec, 'id'>,
@@ -161,12 +178,11 @@ export function kqmProblem(
   const index = new Map(columns.map((key, i) => [key, i]))
   const standard = kqmStandardOf(spec.standard)
   const scales = new Set(spec.scales)
-  const wasm =
-    graph && backend === 'auto' ? wasmTries(graph, nTerms, mins) : undefined
-  const evaluator: Evaluator =
-    graph && wasm
-      ? { valuesAt: graphValues(graph) }
-      : javascriptFormulas(spec, inParts, columns, index)
+  const inJavascript = () => javascriptFormulas(spec, inParts, columns, index)
+  const compiles = !!graph && backend === 'auto'
+  const evaluator: Evaluator = compiles
+    ? { valuesAt: valuesOfGraph(graph, () => inJavascript().valuesAt) }
+    : inJavascript()
   const { valuesAt } = evaluator
   const statsOf = (v: Record<string, number>) => {
     const stats = new Float64Array(columns.length)
@@ -183,6 +199,7 @@ export function kqmProblem(
       return expanded ?? undefined
     }
   }
+  let tries: KqmTries | undefined
   return {
     run: (v) => {
       const o = valuesAt(statsOf(v))
@@ -195,7 +212,16 @@ export function kqmProblem(
     requirementsAt: graph
       ? graphValues(graph, graph.outputs.subarray(nTerms))
       : (stats) => valuesAt(stats).slice(nTerms),
-    tries: wasm ? checked(wasm, columns, scoreOne) : triesOf(columns, scoreOne),
+    // (compiled for the searches that try rolls: others only ask for values)
+    get tries() {
+      if (!tries) {
+        const wasm = compiles ? wasmTries(graph, nTerms, mins) : undefined
+        tries = wasm
+          ? checked(wasm, columns, scoreOne)
+          : triesOf(columns, scoreOne)
+      }
+      return tries
+    },
     columns,
     columnOf: (key) => index.get(key) ?? -1,
     statsOf,

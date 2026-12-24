@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { kqmFormulaIR } from './formulaIR.js'
 import type { KqmScore } from './problem.js'
 import { kqmProblem, scoreAt } from './problem.js'
+import { TRIES } from './tries.js'
 import { wasmTries } from './wasmScore.js'
 
 /** problem.js loaded anew with parseFormulaDag spied on (other files may have loaded it already) */
@@ -44,7 +45,8 @@ describe('a KQM problem', () => {
     operands: [],
   })
 
-  it('matches the original JS outputs, score and analysis across Wasm branches', () => {
+  /** Formulas with every operation */
+  const everyOperation = (): OptNode[] => {
     const x = read('atk_')
     const set = read('set')
     const two: OptNode = {
@@ -55,7 +57,7 @@ describe('a KQM problem', () => {
     }
     const fraction: OptNode = { operation: 'sum_frac', operands: [x, set] }
     const res: OptNode = { operation: 'res', operands: [x] }
-    const formulas: OptNode[] = [
+    return [
       { operation: 'threshold', operands: [set, two, res, fraction] },
       { operation: 'mul', operands: [two, res, fraction] },
       { operation: 'add', operands: [two, res, x, res] },
@@ -65,6 +67,10 @@ describe('a KQM problem', () => {
       fraction,
       x,
     ]
+  }
+
+  it('matches the original JS outputs, score and analysis across Wasm branches', () => {
+    const formulas = everyOperation()
     const graph = structuredClone(kqmFormulaIR(formulas))
     const common = { nTerms: 6, mins: [0.5, 0], scales: graph.columns }
     const source = precomputeSource(formulas, {}, (r) => r.path[1], 1)
@@ -87,6 +93,33 @@ describe('a KQM problem', () => {
         expectSame(scoreAt(problem, stats), scoreAt(original, stats))
       }
     }
+  })
+
+  it('works values out step by step at first, by Wasm once they are asked for again and again', () => {
+    const graph = kqmFormulaIR(everyOperation())
+    const common = { nTerms: 6, mins: [0.5, 0], scales: graph.columns }
+    const js = kqmProblem({ ...common, graph }, false, 'javascript')
+    const compiled = vi.spyOn(WebAssembly, 'Module')
+    const problem = kqmProblem({ ...common, graph })
+    const statsOf = (i: number) =>
+      js.statsOf({ atk_: (i % 13) * 0.15 - 0.5, set: i % 5 })
+    for (let i = 0; i < 100; i++) {
+      expect(problem.valuesAt(statsOf(i))).toEqual(js.valuesAt(statsOf(i)))
+      if (i === 5) expect(compiled).not.toHaveBeenCalled()
+    }
+    expect(compiled).toHaveBeenCalledTimes(1)
+    // (a search's tries are compiled when they are needed, and values asked for amid them change none)
+    const { tries } = problem
+    expect(compiled).toHaveBeenCalledTimes(2)
+    compiled.mockRestore()
+    tries.fix(statsOf(7))
+    tries.values[tries.rows.findIndex((column) => column >= 0) * TRIES] = 0.3
+    problem.valuesAt(statsOf(3))
+    tries.score(1)
+    expectSame(
+      { total: tries.totals[0], deficit: tries.deficits[0] },
+      scoreAt(js, js.statsOf({ atk_: 0.3, set: 2 }))
+    )
   })
 
   it('keeps each Wasm problem its own values on the thread’s shared scratch memory, also after it grows', () => {
