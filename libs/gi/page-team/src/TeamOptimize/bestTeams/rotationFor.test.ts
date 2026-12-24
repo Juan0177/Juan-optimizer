@@ -1,0 +1,253 @@
+// juanlab: find the best teams, tests of a team's rotation
+import { templateProblems } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { describe, expect, it, vi } from 'vitest'
+import { kqmRotationId } from '../rotationStore'
+import type { RotationArgs } from './rotationFor'
+import { rotationFor } from './rotationFor'
+import {
+  entry,
+  libraryOf,
+  libraryTeam,
+  stored,
+  TEXT,
+  testDatabase,
+  testNames,
+} from './testTeams'
+
+const { database, team } = testDatabase()
+const openMembers: CharacterKey[] = ['HuTao', 'Bennett', 'Diona', 'Sucrose']
+const openText =
+  'Bennett E Q -> Diona hE -> Sucrose E -> HuTao E 8[N2 CA J] 3[N5]'
+const openTeamId = team(openMembers, openText)
+const emptyTeamId = team(['Dori', 'Yelan', 'Xingqiu', 'Layla'])
+const layla: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Layla']
+
+const base: Omit<RotationArgs, 'members'> = {
+  database,
+  openTeamId,
+  main: 'HuTao',
+  constellations: {},
+  library: libraryOf(entry(libraryTeam, TEXT)),
+  names: testNames(),
+}
+
+describe('rotationFor', () => {
+  it('prefers the written rotation, then a ready one, then adapts and says so', () => {
+    const before = stored(database)
+    expect(rotationFor({ ...base, members: openMembers })).toEqual({
+      kind: 'written',
+      text: openText,
+      opener: '',
+    })
+    expect(rotationFor({ ...base, members: libraryTeam })).toMatchObject({
+      kind: 'library',
+      text: TEXT,
+      seconds: 20,
+      source: { name: 'KQM database' },
+    })
+    const adapted = rotationFor({ ...base, members: layla })!
+    expect(adapted.kind).toBe('adapted')
+    expect(adapted.adaptedFrom).toEqual(libraryTeam)
+    expect(adapted.text).toContain('Layla')
+    expect(adapted.text).not.toContain('Zhongli')
+    expect(adapted.source).toEqual({
+      name: 'HuTao | Yelan | Xingqiu | Zhongli',
+    })
+    expect(adapted.seconds).toBeGreaterThan(5)
+    expect(stored(database)).toBe(before)
+  })
+
+  it('a main with nothing to adapt from has no rotation', () => {
+    expect(
+      rotationFor({
+        ...base,
+        main: 'Dori',
+        members: ['Dori', 'Yelan', 'Xingqiu', 'Layla'],
+        openTeamId: emptyTeamId,
+      })
+    ).toBeUndefined()
+  })
+
+  it('a built-in template comes before the library', () => {
+    const members: CharacterKey[] = ['HuTao', 'Ineffa', 'Yelan', 'Columbina']
+    const library = libraryOf(entry(members, 'HuTao E 8[N2 CA J] 3[N5]'))
+    expect(rotationFor({ ...base, library, members })).toMatchObject({
+      kind: 'template',
+      source: { url: expect.any(String) },
+    })
+  })
+
+  it('attacks entered by hand: the text saved before them is not the written rotation', () => {
+    const byHand = team(openMembers, openText)
+    database.teams.setRotationField(kqmRotationId(byHand), 'UseAttacks', '1')
+    expect(
+      rotationFor({ ...base, openTeamId: byHand, members: openMembers })?.kind
+    ).not.toBe('written')
+  })
+
+  it("adapts the open team's rotation, written with the page's names, only for its main", () => {
+    const names = testNames({ HuTao: 'Hu Tao', Sucrose: 'Saccarosio' })
+    const openTeamId = team(
+      openMembers,
+      'Bennett E Q -> Diona hE -> Saccarosio E -> Hu Tao E 8[N2 CA J] 3[N5] -> Bennett'
+    )
+    const args = { ...base, names, openTeamId, library: {} }
+    const members: CharacterKey[] = ['HuTao', 'Bennett', 'Diona', 'Layla']
+    const adapted = rotationFor({ ...args, members })!
+    expect(adapted.adaptedFrom).toEqual(openMembers)
+    expect(adapted.text).toMatch(
+      /^Bennett E Q -> Diona hE -> Layla .+ -> Hu Tao E 8\[N2 CA J\] 3\[N5\] -> Bennett$/
+    )
+    expect(adapted.source!.name).toBe('Hu Tao | Bennett | Diona | Saccarosio')
+    const others: CharacterKey[] = ['Sucrose', 'Bennett', 'Diona', 'Layla']
+    const other = rotationFor({ ...args, main: 'Sucrose', members: others })
+    expect(other?.adaptedFrom).not.toEqual(openMembers)
+  })
+})
+
+describe('rotations written at higher constellations', () => {
+  const at = (constellations: object, dps: number, text = TEXT) =>
+    entry(libraryTeam, text, { constellations, dps })
+
+  it('one that plays clean at the members’ is used, with where it was written and its own time', () => {
+    const library = libraryOf(at({ HuTao: 6, Xingqiu: 6, Yelan: 1 }, 90000))
+    const chosen = rotationFor({
+      ...base,
+      library,
+      members: libraryTeam,
+      constellations: { Xingqiu: 6, Yelan: 0 },
+    })!
+    expect(chosen).toMatchObject({ kind: 'library', text: TEXT })
+    expect(chosen.writtenAt).toEqual({ HuTao: 6, Yelan: 1 })
+    const { seconds } = templateProblems({ members: libraryTeam, text: TEXT })
+    expect(chosen.seconds).toBe(seconds)
+    expect(seconds).not.toBe(20)
+  })
+
+  it('one that needs them is refused and the team gets an adapted rotation', () => {
+    // (Yelan's second Skill use is her C1)
+    const needsC1 = at(
+      { Yelan: 1 },
+      90000,
+      TEXT.replace('Yelan E', 'Yelan E E')
+    )
+    const donor: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Albedo']
+    const library = libraryOf(
+      needsC1,
+      entry(
+        donor,
+        TEXT.replaceAll('Zhongli hE', 'Albedo E').replaceAll(
+          'Zhongli',
+          'Albedo'
+        )
+      )
+    )
+    const args = { ...base, library, members: libraryTeam }
+    expect(rotationFor({ ...args, constellations: { Yelan: 1 } })!.kind).toBe(
+      'library'
+    )
+    const chosen = rotationFor(args)!
+    expect(chosen.kind).toBe('adapted')
+    expect(chosen.adaptedFrom).toEqual(donor)
+    expect(chosen.writtenAt).toBeUndefined()
+  })
+
+  it('takes one that asks for none above first, then the least above, then the DPS', () => {
+    const none = at({ Xingqiu: 6 }, 50000, `${TEXT} `)
+    const one = at({ HuTao: 1 }, 60000, TEXT.replace('8[', '7['))
+    const oneToo = at({ HuTao: 1 }, 65000, TEXT.replace('8[', '6['))
+    const six = at({ HuTao: 6 }, 500000)
+    const text = (constellations: object, ...list: (typeof six)[]) =>
+      rotationFor({
+        ...base,
+        members: libraryTeam,
+        constellations,
+        library: libraryOf(...list),
+      })!.text
+    expect(text({ Xingqiu: 6 }, six, one, oneToo, none)).toBe(none.text)
+    expect(text({}, six, one, oneToo, none)).toBe(oneToo.text)
+    expect(text({ HuTao: 6 }, six, one, oneToo, none)).toBe(six.text)
+  })
+})
+
+describe('adapted rotations are played before they are given', () => {
+  it('an unclean one is refused, and the next nearest team tried, five at most', () => {
+    const companions: CharacterKey[] = ['Albedo', 'Diona', 'Thoma', 'Kaeya']
+    const library = libraryOf(
+      ...companions.flatMap((k, i) => [
+        entry(
+          ['HuTao', 'Yelan', 'Xingqiu', k],
+          TEXT.replaceAll('Zhongli hE', `${k} E`).replaceAll('Zhongli', k),
+          { dps: 9000 - i }
+        ),
+        entry(
+          ['HuTao', 'Yelan', 'Xingqiu', k],
+          TEXT.replaceAll('Zhongli hE', `${k} E`).replaceAll('Zhongli', k),
+          { dps: 8000 - i }
+        ),
+      ])
+    )
+    const unclean = vi.fn(() => ({
+      problems: ['long wait: HuTao E'],
+      seconds: 20,
+      fieldFrames: {},
+    }))
+    const args = { ...base, library, members: layla }
+    expect(rotationFor({ ...args, check: unclean })).toBeUndefined()
+    expect(unclean).toHaveBeenCalledTimes(5)
+    let calls = 0
+    const second = rotationFor({
+      ...args,
+      check: (t) => (calls++ ? templateProblems(t) : unclean()),
+    })
+    expect(second!.adaptedFrom).toEqual(['HuTao', 'Yelan', 'Xingqiu', 'Diona'])
+  })
+
+  it('is played at the members’ constellations', () => {
+    // (the donor's Yelan uses her Skill twice: clean at C1 only)
+    const library = libraryOf(
+      entry(libraryTeam, TEXT.replace('Yelan E', 'Yelan E E'), {
+        constellations: { Yelan: 1 },
+      })
+    )
+    const args = {
+      ...base,
+      library,
+      openTeamId: emptyTeamId,
+      members: layla,
+    }
+    const at1 = rotationFor({ ...args, constellations: { Yelan: 1 } })!
+    expect(at1.adaptedFrom).toEqual(libraryTeam)
+    expect(rotationFor(args)?.adaptedFrom).not.toEqual(libraryTeam)
+  })
+
+  it('is refused when a member never comes on the field', () => {
+    const idle = rotationFor({
+      ...base,
+      members: layla,
+      check: (t) => {
+        const played = templateProblems(t)
+        return { ...played, fieldFrames: { ...played.fieldFrames, Layla: 0 } }
+      },
+    })
+    expect(idle).toBeUndefined()
+  })
+
+  it('is refused when a condition reads the member swapped out', () => {
+    const library = libraryOf(
+      entry(
+        libraryTeam,
+        TEXT.replace(
+          'Yelan E Q N2',
+          '{if .zhongli.burst.ready: Yelan E Q | Yelan E Q N2}'
+        )
+      )
+    )
+    const args = { ...base, library, openTeamId: emptyTeamId }
+    expect(rotationFor({ ...args, members: libraryTeam })!.kind).toBe('library')
+    expect(rotationFor({ ...args, members: layla })?.adaptedFrom).not.toEqual(
+      libraryTeam
+    )
+  })
+})

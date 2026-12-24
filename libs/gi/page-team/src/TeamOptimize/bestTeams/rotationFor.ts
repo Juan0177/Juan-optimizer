@@ -1,0 +1,300 @@
+// juanlab: find the best teams, the rotation of a candidate team
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import {
+  gcsimMember,
+  rotationTemplates,
+  supportPart,
+  swapRotationMembers,
+  templateProblems,
+} from '@genshin-optimizer/engine/sim'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { i18n } from 'i18next'
+import { comboMainMember, swapsForCombo } from '../kqmVersionCombos'
+import { memberNamesOf } from '../memberNames'
+import {
+  kqmRotationId,
+  manualAttacksKey,
+  readStored,
+  writtenRotationOf,
+} from '../rotationStore'
+import { templateText } from '../rotationText'
+import type { RotationLibrary } from './rotationLibrary'
+
+export type Constellations = Partial<Record<CharacterKey, number>>
+
+/** Plays a rotation (names: the character keys) at the members' constellations; about 25 ms */
+export type RotationCheck = typeof templateProblems
+
+export interface ChosenRotation {
+  /** With the members' names as the page shows them, as is `opener` ('' without one) */
+  text: string
+  opener: string
+  kind: 'written' | 'template' | 'library' | 'adapted'
+  /** Where it comes from; adapted: the team it was adapted from (never a link) */
+  source?: { name: string; url?: string; author?: string }
+  adaptedFrom?: CharacterKey[]
+  /** How long it plays (a template's: all of its rotations); not known for the written one */
+  seconds?: number
+  /** Written at higher constellations, but plays clean at the members': theirs there, only those */
+  writtenAt?: Constellations
+}
+
+export interface RotationArgs {
+  database: ArtCharDatabase
+  openTeamId: string
+  main: CharacterKey
+  /** The main first */
+  members: readonly CharacterKey[]
+  /** The members' real ones (a missing one: 0) */
+  constellations: Constellations
+  library: RotationLibrary
+  names: { i18n: i18n; gender: GenderKey }
+  /** For tests */
+  check?: RotationCheck
+}
+
+/** A rotation for a main's team, its steps led by the character keys */
+export interface MainRotation {
+  kind: 'written' | 'template' | 'library'
+  members: readonly CharacterKey[]
+  text: string
+  opener?: string
+  seconds?: number
+  constellations: Constellations
+  /** The source's own DPS (library only) */
+  dps?: number
+  source?: ChosenRotation['source']
+}
+
+/** How many nearest teams an adapted rotation is tried from */
+const MAX_DONORS = 5
+
+const keyNames = (members: readonly CharacterKey[]): RotationMember[] =>
+  members.map((characterKey) => ({ characterKey, name: characterKey }))
+
+const namesOf = (
+  members: readonly CharacterKey[],
+  { i18n, gender }: RotationArgs['names']
+) =>
+  memberNamesOf(
+    members.map((characterKey) => ({ characterKey })),
+    i18n,
+    gender
+  )
+
+const sameMembers = (a: readonly CharacterKey[], b: readonly CharacterKey[]) =>
+  a.length === b.length && a.every((k) => b.includes(k))
+
+/** The open team's members and KQM rotation; undefined when none is written (or attacks are entered by hand) */
+export function openRotation(database: ArtCharDatabase, openTeamId: string) {
+  const rid = kqmRotationId(openTeamId)
+  const { text, opener } = writtenRotationOf(database, rid)
+  if (!text.trim() || readStored(database, manualAttacksKey(rid)) === '1')
+    return undefined
+  const members = teamOptMembers(database, openTeamId).map(
+    (m) => m.characterKey
+  )
+  return { members, text, opener }
+}
+
+/** Every rotation there is with this main: the open team's when it is its main too, the templates', the library's */
+export function rotationsOfMain({
+  database,
+  openTeamId,
+  main,
+  library,
+  names,
+}: Pick<
+  RotationArgs,
+  'database' | 'openTeamId' | 'main' | 'library' | 'names'
+>): MainRotation[] {
+  const out: MainRotation[] = []
+  const open = openRotation(database, openTeamId)
+  if (open && comboMainMember(database, openTeamId, names) === main) {
+    const written = namesOf(open.members, names)
+    const keys = keyNames(open.members)
+    out.push({
+      kind: 'written',
+      members: open.members,
+      text: templateText(open.text, keys, written),
+      opener: templateText(open.opener, keys, written),
+      constellations: {},
+    })
+  }
+  for (const t of rotationTemplates)
+    if (t.characterKey === main)
+      out.push({
+        kind: 'template',
+        members: t.members,
+        text: t.text,
+        opener: t.opener,
+        seconds: t.seconds,
+        constellations: t.checked?.constellations ?? {},
+        source: t.source,
+      })
+  for (const list of Object.values(library[main] ?? {}))
+    for (const r of list) out.push({ kind: 'library', ...r })
+  return out
+}
+
+/** How many constellations above the members' a rotation was written at, over `members` */
+export const constellationsAbove = (
+  written: Constellations,
+  members: readonly CharacterKey[],
+  constellations: Constellations
+) =>
+  members.reduce(
+    (sum, k) => sum + Math.max(0, (written[k] ?? 0) - (constellations[k] ?? 0)),
+    0
+  )
+
+const KINDS = ['written', 'template', 'library'] as const
+const byKind = (a: MainRotation, b: MainRotation) =>
+  KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)
+
+/** The open team's written rotation, for its own members: used as it is */
+function writtenRotation({
+  database,
+  openTeamId,
+  members,
+}: RotationArgs): ChosenRotation | undefined {
+  const open = openRotation(database, openTeamId)
+  if (!open || !sameMembers(open.members, members)) return undefined
+  return { text: open.text, opener: open.opener, kind: 'written' }
+}
+
+/**
+ * The rotation made for exactly these members and main: the open team's written one, else a
+ * template, else the library's. One written at higher constellations must play clean at theirs.
+ */
+export function readyRotation(
+  args: RotationArgs,
+  rotations = rotationsOfMain(args)
+): ChosenRotation | undefined {
+  const written = writtenRotation(args)
+  if (written) return written
+  const { members, constellations, check = templateProblems } = args
+  const names = namesOf(members, args.names)
+  const exact = rotations
+    .filter((r) => r.kind !== 'written' && sameMembers(r.members, members))
+    .map((r) => ({
+      r,
+      above: constellationsAbove(r.constellations, members, constellations),
+    }))
+    .sort(
+      (a, b) =>
+        byKind(a.r, b.r) || a.above - b.above || (b.r.dps ?? 0) - (a.r.dps ?? 0)
+    )
+  for (const { r, above } of exact) {
+    let seconds = r.seconds
+    if (above) {
+      const played = check({
+        members: [...members],
+        text: r.text,
+        opener: r.opener,
+        checked: { constellations },
+      })
+      if (played.problems.length) continue
+      seconds = played.seconds
+    }
+    return {
+      text: templateText(r.text, names),
+      opener: r.opener ? templateText(r.opener, names) : '',
+      kind: r.kind,
+      source: r.source,
+      seconds,
+      ...(above && {
+        writtenAt: Object.fromEntries(
+          members.flatMap((k) => {
+            const c = r.constellations[k] ?? 0
+            return c > (constellations[k] ?? 0) ? [[k, c]] : []
+          })
+        ),
+      }),
+    }
+  }
+  return undefined
+}
+
+/** Whether a rotation's conditions read a character (".xingqiu.burst.ready"): out of the team, they never hold */
+const readsMember = (text: string, gone: readonly CharacterKey[]) =>
+  [...text.matchAll(/\.([a-z_]\w*)\./gi)].some(
+    ([, name]) => !!gcsimMember(name, gone)
+  )
+
+/**
+ * The nearest team's rotation with the same main, each companion it lacks playing its usual support
+ * part in the place of one of its own; it must play clean, everyone in it, or the next is tried
+ */
+export function adaptedRotation(
+  args: RotationArgs,
+  rotations = rotationsOfMain(args)
+): ChosenRotation | undefined {
+  const { main, members, constellations, check = templateProblems } = args
+  const donors = rotations
+    .map((r) => {
+      const kept = r.members.filter((k) => members.includes(k))
+      return {
+        r,
+        swaps: members.length - kept.length,
+        above: constellationsAbove(r.constellations, kept, constellations),
+      }
+    })
+    .filter(({ r, swaps }) => swaps && r.members.length === members.length)
+    .sort(
+      (a, b) =>
+        a.swaps - b.swaps ||
+        byKind(a.r, b.r) ||
+        a.above - b.above ||
+        (b.r.dps ?? 0) - (a.r.dps ?? 0)
+    )
+  for (const { r } of donors.slice(0, MAX_DONORS)) {
+    const from = keyNames(r.members)
+    const swaps = swapsForCombo(r.members, members, main)
+    const text = swapRotationMembers(
+      r.text,
+      from,
+      swaps.map((s) => ({ from: s.from, name: s.to, part: supportPart(s.to) }))
+    )
+    // (an opener's setup is only left out, as in a KQM version)
+    const opener = r.opener?.trim()
+      ? swapRotationMembers(
+          r.opener,
+          from,
+          swaps.map((s) => ({ from: s.from, name: s.to }))
+        )
+      : ''
+    const gone = swaps.map((s) => s.from)
+    if (!text.trim() || readsMember(`${text} ${opener}`, gone)) continue
+    const played = check({
+      members: [...members],
+      text,
+      opener,
+      checked: { constellations },
+    })
+    if (played.problems.length || members.some((k) => !played.fieldFrames[k]))
+      continue
+    const names = namesOf(members, args.names)
+    return {
+      text: templateText(text, names),
+      opener: opener && templateText(opener, names),
+      kind: 'adapted',
+      source: {
+        name: namesOf(r.members, args.names)
+          .map((n) => n.name)
+          .join(' | '),
+      },
+      adaptedFrom: [...r.members],
+      seconds: played.seconds,
+    }
+  }
+  return undefined
+}
+
+/** A candidate team's rotation: written, made for this team, or adapted; undefined when none can be played */
+export const rotationFor = (args: RotationArgs): ChosenRotation | undefined => {
+  const rotations = rotationsOfMain(args)
+  return readyRotation(args, rotations) ?? adaptedRotation(args, rotations)
+}
