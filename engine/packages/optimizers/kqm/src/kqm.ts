@@ -80,6 +80,7 @@ async function runKqm({
   onEarly,
   from,
   only,
+  own: ownRaw,
   searchOnly,
   skipRankings,
   keepWorkers,
@@ -101,13 +102,15 @@ async function runKqm({
     initialPlayed,
     isCancelled,
     only,
+    // (juanlab: a gear pick's are its run's)
+    own: ownRaw ?? comparison?.result.own,
     replay: replayRaw,
     teamId,
     teamOpt,
   })
-  const { calculator, optimized, played } = runSettings
+  const { calculator, optimized, own, played } = runSettings
 
-  if (!optimized.length) return undefined
+  if (!optimized.length && !own.length) return undefined
   const runProblems = createKqmRunProblems(runSettings, {
     builders,
     comparison,
@@ -188,6 +191,11 @@ async function runKqm({
     settlePlay,
     warmUp,
   } = runAdoption
+  // (juanlab: every member keeps its build: nothing to search, the rotation played with them)
+  if (!optimized.length) {
+    if (!initialPlayed) await replayFor(builds, true)
+    return finish()
+  }
   /** After the rankings: where a better build may be, the first one found is taken */
   const looks: readonly (() => Promise<Missed | undefined>)[] = [
     missedEnergyPair,
@@ -473,6 +481,8 @@ async function runKqm({
       rankings,
       assumed: {},
       optimized: optimized.map((m) => m.characterKey),
+      // (juanlab)
+      ...(own.length && { own }),
       rounds: descent.rounds,
       tiers: KQM_TIER_MODEL,
       played: withoutTriedHits(played.value, builds),

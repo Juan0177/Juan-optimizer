@@ -1,0 +1,231 @@
+// juanlab: find the best teams, a saved row opened in Team optimize shows the DPS of the row
+import { deepClone } from '@genshin-optimizer/common/util'
+import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { optimizeTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  evaluateTeamRotation,
+  teamOptCurrentSettings,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import {
+  defaultTeamOptKqm,
+  initTeamOpt,
+  TEAM_OPT_MAX_ATTACKS,
+} from '@genshin-optimizer/gi/db'
+import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
+import { describe, expect, it } from 'vitest'
+import { applySavedRotationAsync } from '../rotationReplay'
+import { kqmRotationId } from '../rotationStore'
+import { kqmBackgroundReplayOf } from '../useKqmRun'
+import { tabTeamOpt } from './candidateTeam'
+import { saveBestTeam } from './saveTeam'
+import { findBestTeams } from './search'
+import { built } from './testRuns'
+import { entry, libraryOf, TEXT, testDatabase, testNames } from './testTeams'
+
+const HU_TAO: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
+const WANDERER: CharacterKey[] = ['Wanderer', 'Faruzan', 'Bennett', 'Zhongli']
+const WANDERER_TEXT =
+  'Zhongli hE -> Faruzan E Q -> Bennett E Q -> Wanderer E N3 CA N3 CA N3 CA Q'
+
+/** What Team optimize shows for its saved attacks */
+function shown(database: ArtCharDatabase, teamId: string) {
+  const teamOpt = database.teams.get(teamId)!.teamOpt!
+  const { total } = evaluateTeamRotation(
+    database,
+    teamId,
+    'F',
+    teamOptCurrentSettings(database, teamId, teamOpt)
+  )!
+  return total / teamOpt.rotationTime!
+}
+
+async function searchAndSave(
+  members: CharacterKey[],
+  text: string,
+  real: CharacterKey[],
+  kqm = false,
+  setUp: (database: ArtCharDatabase, teamId: string) => void = () => {}
+) {
+  const { database, team } = testDatabase()
+  for (const k of real) built(database, k)
+  // (the open team is another one)
+  const openTeamId = team([members[0]!, 'Diona'])
+  database.teams.set(openTeamId, { teamOpt: initTeamOpt() })
+  setUp(database, openTeamId)
+  const names = testNames()
+  const { rows } = await findBestTeams({
+    database,
+    openTeamId,
+    kqmTab: kqm,
+    main: members[0]!,
+    pool: members.slice(1),
+    locked: members.slice(1),
+    standard: kqmStandardOf({ rolls: 28 }),
+    rollKey: 'custom:28',
+    library: libraryOf(entry(members, text)),
+    ...names,
+  })
+  const row = rows[0]!
+  expect(row.stage).toBe('full')
+  expect(members.filter((k) => row.sources[k]!.kind === 'own')).toEqual(real)
+  const teamId = await saveBestTeam(database, row, {
+    name: 'Saved',
+    openTeamId,
+    kqm,
+    ...names,
+  })
+  // (it says so when Team optimize drops attacks of theirs, and only then)
+  const { attacks } = database.teams.get(teamId)!.teamOpt!
+  expect
+    .soft(row.overCap)
+    .toEqual(
+      row.members.filter((k) => attacks[k]!.length >= TEAM_OPT_MAX_ATTACKS)
+    )
+  const ratio = shown(database, teamId) / row.dps
+  // (played again, as its page does when something changed)
+  await applySavedRotationAsync(database, teamId, { kqm: false, ...names })
+  const again = shown(database, teamId) / row.dps
+  console.info(members[0], real.length, kqm, row.dps, ratio, again)
+  expect.soft(ratio).toBeCloseTo(1, 3)
+  expect.soft(again).toBeCloseTo(1, 3)
+  return { database, teamId, row }
+}
+
+it('with one TC member', async () => {
+  await searchAndSave(HU_TAO, TEXT, ['HuTao', 'Yelan', 'Xingqiu'])
+})
+
+it('with three TC members', async () => {
+  await searchAndSave(HU_TAO, TEXT, ['HuTao'])
+})
+
+it('with nobody built, from KQM Theorycrafting, on its enemy, buffs and switches', async () => {
+  await searchAndSave(HU_TAO, TEXT, [], true, (database, teamId) =>
+    database.teams.set(teamId, (team) => {
+      team.teamOpt!.kqm = {
+        ...team.teamOpt!.kqm!,
+        refinement4: 5,
+        refinement5: 1,
+        attacks: {},
+        talents: 9,
+        enemy: {
+          enemyOverride: {
+            ...team.enemyOverride,
+            enemyLevel: 110,
+            pyro_enemyRes_: 70,
+          },
+        },
+        bonusStats: { team: { atk_: 20 }, HuTao: { eleMas: 100 } },
+        passives: { HuTao: { StaffOfHoma: { RecklessCinnabar: '' } } },
+      }
+    })
+  )
+})
+
+it('with real builds only', async () => {
+  await searchAndSave(HU_TAO, TEXT, HU_TAO)
+})
+
+it('with random hits and three TC members', async () => {
+  await searchAndSave(WANDERER, WANDERER_TEXT, ['Wanderer'])
+})
+
+describe('the open team’s own written rotation', () => {
+  /** What the KQM tab shows once run on the saved team: it has no figure of its own before */
+  async function shownOnKqm(database: ArtCharDatabase, teamId: string) {
+    const { gender, i18n } = testNames()
+    const teamOpt = tabTeamOpt(database, teamId, true)
+    const player = kqmBackgroundReplayOf(
+      database,
+      gender,
+      i18n,
+      teamId,
+      teamOpt
+    )!
+    try {
+      const { after, played } = (await optimizeTeamKqm({
+        database,
+        teamId,
+        gender,
+        teamOpt,
+        replay: player.replay,
+      }))!
+      return after.total / played!.rotationTime!
+    } finally {
+      player.close()
+    }
+  }
+
+  it.each([
+    [false, 'calculator'],
+    [true, 'calculator'],
+    [false, 'manual'],
+    [true, 'manual'],
+  ] as const)('from its tab (KQM Theorycrafting: %s), a Burst set by hand to one rotation in three, Energy Recharge: %s', async (kqm, energySource) => {
+    const { database, team } = testDatabase()
+    // (a KQM run gives everyone a TC build)
+    if (!kqm) for (const k of HU_TAO.slice(0, 3)) built(database, k)
+    const openTeamId = team(HU_TAO)
+    for (const id of [openTeamId, kqmRotationId(openTeamId)])
+      database.teams.setRotationField(id, 'Text', TEXT)
+    const calculator = automaticEnergyCalculator(
+      HU_TAO,
+      undefined,
+      25,
+      'HuTao',
+      {},
+      undefined
+    )
+    const search = async (burstEvery: number) => {
+      Object.assign(calculator.members.Yelan!, {
+        burstEvery,
+        edited: ['burstEvery'],
+      })
+      const energy = { energySource, energyCalculator: calculator }
+      database.teams.set(openTeamId, (t) => {
+        t.teamOpt = initTeamOpt()
+        // (the other tab keeps the measured one)
+        if (kqm)
+          t.teamOpt.kqm = {
+            ...deepClone(defaultTeamOptKqm),
+            attacks: {},
+            ...deepClone(energy),
+          }
+        else Object.assign(t.teamOpt, deepClone(energy))
+      })
+      const { rows } = await findBestTeams({
+        database,
+        openTeamId,
+        kqmTab: kqm,
+        main: 'HuTao',
+        pool: HU_TAO.slice(1),
+        locked: HU_TAO.slice(1),
+        standard: kqmStandardOf({ rolls: 28 }),
+        rollKey: 'custom:28',
+        library: libraryOf(),
+        ...testNames(),
+      })
+      return rows[0]!
+    }
+    const row = await search(3)
+    expect(row.rotation.kind).toBe('written')
+    expect(row.current).toBe(true)
+    const teamId = await saveBestTeam(database, row, {
+      name: 'Saved',
+      openTeamId,
+      kqm,
+      ...testNames(),
+    })
+    const ratio =
+      (kqm ? await shownOnKqm(database, teamId) : shown(database, teamId)) /
+      row.dps
+    console.info('written', kqm, energySource, row.dps, ratio)
+    expect(ratio).toBeCloseTo(1, 3)
+    // (the cadence counts: at every rotation it is another figure; with manual it is not played)
+    const everyBurst = Math.abs((await search(1)).dps / row.dps - 1)
+    if (energySource === 'calculator') expect(everyBurst).toBeGreaterThan(0.01)
+    else expect(everyBurst).toBeLessThan(1e-9)
+  })
+})

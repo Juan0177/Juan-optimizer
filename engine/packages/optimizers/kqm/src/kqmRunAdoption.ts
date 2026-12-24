@@ -56,6 +56,7 @@ export function createKqmRunAdoption(
     isRefit,
     kqm,
     optimized,
+    own,
     played,
     replay,
     rotationTimeNow,
@@ -658,6 +659,8 @@ export function createKqmRunAdoption(
       rankings,
       assumed,
       optimized: optimized.map((m) => m.characterKey),
+      // (juanlab)
+      ...(own.length && { own }),
       rounds: descent.rounds,
       tiers: KQM_TIER_MODEL,
       played: withoutTriedHits(played.value, builds),

@@ -82,6 +82,13 @@ export {
   rotationBuffs,
   sampledAttacks,
 } from './rotationAttacks'
+// juanlab: a block's branches, to name the members inside it
+export {
+  blockBars,
+  blockHeaderEnd,
+  blockInside,
+  MAX_BLOCK_DEPTH,
+} from './rotationBlocks'
 export {
   needsRotationCalculation,
   TALENT_LEVEL_KITS,
@@ -101,6 +108,8 @@ export { rotationWaits } from './rotationWaits'
 export type { RotationWordStep } from './rotationWords'
 export { rotationWords, wordsRotationText } from './rotationWords'
 export { isSacrificialWeapon } from './sacrificial'
+// juanlab: a condition's field that needs a member swapped out of the rotation
+export { gcsimFieldLost } from './simConditions'
 export { simulateRotation } from './simulate'
 export type {
   ActionFrameEdit,
@@ -110,6 +119,8 @@ export type {
   SimulationResult,
 } from './simulationTypes'
 export { actionFrameKey } from './simulationTypes'
+// juanlab: the checks a listed rotation passes, run by the site when it replays one
+export { templateProblems } from './templateProblems'
 export type { RotationTemplate } from './templates'
 export {
   mainPart,

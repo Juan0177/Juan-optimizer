@@ -23,6 +23,7 @@ import {
   within,
 } from '@testing-library/react'
 import { useState } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import {
   afterEach,
   beforeAll,
@@ -154,6 +155,12 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
   SolidToggleButtonGroup: (props: object) => <ToggleButtonGroup {...props} />,
   BootstrapTooltip: (props: object) => <Tooltip {...props} />,
   SuspenseTooltip: Tooltip,
+}))
+// (juanlab: its own tests are in bestTeams/)
+vi.mock('./bestTeams/BestTeamsDialog', () => ({
+  BestTeamsDialog: ({ teamId, kqm }: { teamId: string; kqm: boolean }) => (
+    <div role="dialog">{`${teamId} ${kqm ? 'kqm' : 'optimize'}`}</div>
+  ),
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -611,6 +618,14 @@ describe('KQM first-time setup', () => {
         .mockReturnValue(undefined as never)
   )
   afterEach(() => void vi.mocked(mocks.database.teams.get).mockRestore())
+  // juanlab: find the best teams
+  it('has the button of the best teams, which opens their dialog for this team’s KQM tab', async () => {
+    const ui = <MemoryRouter>{wrap({ children: <Setup /> })}</MemoryRouter>
+    render(ui)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Find the best teams' }))
+    expect((await screen.findByRole('dialog')).textContent).toBe('ui kqm')
+  })
   it('starts every ER target at 100%, blocks one typed below it, and runs with the targets typed', () => {
     const start = vi.fn()
     render(<Setup start={start} />, { wrapper: wrap })

@@ -1,5 +1,9 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import {
+  blockBars,
+  blockHeaderEnd,
+  blockInside,
+  MAX_BLOCK_DEPTH,
   mainPart,
   supportPart,
   writtenParts,
@@ -28,19 +32,41 @@ export function starterRotation(
  */
 export function templateText(
   text: string,
-  names: { characterKey: CharacterKey; name: string }[]
-) {
+  names: { characterKey: CharacterKey; name: string }[],
+  /** juanlab: the names the text is written with (a template's: the keys) */
+  written: { characterKey: CharacterKey; name: string }[] = names.map(
+    ({ characterKey }) => ({ characterKey, name: characterKey })
+  ),
+  depth = 0
+): string {
+  if (depth >= MAX_BLOCK_DEPTH) return text
   const nameOf = new Map(names.map((n) => [n.characterKey, n.name]))
-  const { parts, places } = writtenParts(
-    text,
-    names.map(({ characterKey }) => ({ characterKey, name: characterKey }))
-  )
+  const { s, parts, places } = writtenParts(text, written)
   // (with invisible characters left out of `s`: each place where `text` has it)
   const start = (i: number) => (places ? places[i] : i)
   const end = (i: number) => (places && i > 0 ? places[i - 1] + 1 : i)
   let out = ''
   let at = 0
-  for (const { head } of parts) {
+  for (const { head, from, notesTo, to } of parts) {
+    // juanlab: a block's branches are texts of their own ("{Ben Q? | Ben E}")
+    const opens = notesTo ?? from
+    const block = blockInside(s.slice(opens, to))
+    if (block) {
+      if (!('inside' in block)) continue
+      const { inside } = block
+      const inner = opens + block.from
+      let branch = blockHeaderEnd(inside) ?? 0
+      const bars = blockBars(inside.slice(branch)).map((bar) => bar + branch)
+      for (const bar of [...bars, inside.length]) {
+        const [a, b] = [start(inner + branch), start(inner + bar)]
+        out +=
+          text.slice(at, a) +
+          templateText(text.slice(a, b), names, written, depth + 1)
+        at = b
+        branch = bar + 1
+      }
+      continue
+    }
     const first = head?.words[0]
     const last = head?.words[head.words.length - 1]
     if (!head || !first || !last) continue

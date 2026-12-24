@@ -32,6 +32,7 @@ import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { kqmArtData, kqmSetsId } from './kqmArtifacts'
+import { kqmOwnOverrides, withKqmOwn } from './kqmOwnMembers'
 import { kqmMemberConstellation, kqmTalentLevel } from './kqmSettings'
 import type { MemberSpace } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmTeamOption } from './kqmTypes'
@@ -111,13 +112,14 @@ export function kqmRuleConditionals(
  * The calculation overrides of a KQM result's builds, as its run counts them: their weapons and
  * artifacts, level 90 at the result's constellations and the KQM talents, the gear effects on by
  * rule for the rotation it played, KQM mode's own passive switches and the extra buffs. What a
- * page reads one of its builds' attacks or stats with (never the members' own builds).
+ * page reads one of its builds' attacks or stats with (never the members' own builds; juanlab: but
+ * those of `result.own`, left to their loadout).
  */
 export function kqmTeamOverrides(
   database: ArtCharDatabase,
   teamId: string,
   teamOpt: TeamOpt,
-  result: Pick<KqmResult, 'builds' | 'constellations' | 'played'>
+  result: Pick<KqmResult, 'builds' | 'constellations' | 'own' | 'played'>
 ): TeamDataOverrides {
   const kqm = teamOpt.kqm ?? defaultTeamOptKqm
   const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
@@ -129,6 +131,8 @@ export function kqmTeamOverrides(
     CharacterKey,
     KqmBuild,
   ][]) {
+    // (juanlab: left to its loadout)
+    if (result.own?.includes(ck)) continue
     arts[ck] = kqmArtData(build)
     weapons[ck] = kqmWeaponData(build.weapon, ck)
     characters[ck] = {
@@ -139,19 +143,27 @@ export function kqmTeamOverrides(
       talent: { auto: talent, skill: talent, burst: talent },
     }
   }
+  const attacks = result.played?.attacks ?? teamOpt.attacks
   const rules = kqmRuleConditionals(database, teamId, {
-    attacks: result.played?.attacks ?? teamOpt.attacks,
+    attacks,
     rotationTime: result.played ? undefined : teamOpt.rotationTime,
   })
   return {
     arts,
     weapons,
     characters,
-    extraConditionals: Object.fromEntries(
-      Object.entries(rules).map(([ck, rule]) => [ck, rule!.conditional])
-    ) as NonNullable<TeamDataOverrides['extraConditionals']>,
-    conditionalOverrides: kqm.passives,
-    bonusStats: teamOptBonusStats(teamOpt, keys),
+    // (juanlab: with the own members' settings)
+    ...withKqmOwn(
+      {
+        extraConditionals: Object.fromEntries(
+          Object.entries(rules).map(([ck, rule]) => [ck, rule!.conditional])
+        ) as NonNullable<TeamDataOverrides['extraConditionals']>,
+        conditionalOverrides: kqm.passives,
+        bonusStats: teamOptBonusStats(teamOpt, keys),
+      },
+      kqmOwnOverrides(database, teamId, result.own ?? [], attacks),
+      teamOpt.extraBuffsOff
+    ),
     ...kqmOwnSettings(kqm),
   }
 }

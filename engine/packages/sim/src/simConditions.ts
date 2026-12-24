@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { createEnergyPlan } from './energyWait'
 import type { GcsimLookup } from './gcsimEval'
 import { GCSIM_NAMES } from './gcsimNames'
@@ -94,6 +95,35 @@ export function gcsimFieldRead(
     return members.includes(PARTY_STATUS[rest[1]].from)
   if (NIGHTSOUL.has(name)) return !!kits[ck]?.nightsoul
   return !!kits[ck]?.gcsimFields?.[name]
+}
+
+/** The elements an enemy aura made of two needs */
+const AURA_PARTS: Record<string, readonly string[]> = {
+  quicken: ['electro', 'dendro'],
+  frozen: ['cryo', 'hydro'],
+  burning: ['pyro', 'dendro'],
+}
+
+/**
+ * juanlab: whether this gcsim field only means something with a member swapped out (`gone`; `members`:
+ * the team after): the member's own, a status it gives, or an aura no one else has the element for
+ */
+export function gcsimFieldLost(
+  path: readonly string[],
+  gone: readonly CharacterKey[],
+  members: readonly CharacterKey[]
+): boolean {
+  const [first, ...rest] = path
+  if (first === 'airborne') return gone.includes('Xianyun')
+  if (first === 'element')
+    return (AURA_PARTS[rest[1]] ?? [rest[1]]).some(
+      (el) =>
+        gone.some((k) => getCharEle(k) === el) &&
+        !members.some((k) => getCharEle(k) === el)
+    )
+  if (gcsimMember(first, gone)) return true
+  const status = rest[0] === 'status' ? PARTY_STATUS[rest[1]] : undefined
+  return !!status && gone.includes(status.from)
 }
 
 /** The calls a condition reads: the frame now, a random number */
